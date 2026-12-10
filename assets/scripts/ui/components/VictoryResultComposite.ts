@@ -12,7 +12,6 @@ import { _decorator, Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteF
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
-import { setSpriteFillColor } from './SolidBackground';
 import type { VictoryResultPresentation } from './VictoryResultPresenter';
 import { VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
 
@@ -21,13 +20,13 @@ const { ccclass } = _decorator;
 /** 結算窗 screen id（對應 ui-spec/screens/result-popup-victory-screen.json） */
 export const VICTORY_RESULT_SCREEN_ID = 'result-popup-victory-screen';
 
-/** 戰利品格底色（依稀有度）；N 與版面皮膚底色相同 */
-const LOOT_RARITY_FILL: Readonly<Record<string, string>> = {
-    N: '#1C1410',
-    R: '#1E3350',
-    SR: '#3A2250',
-    SSR: '#5A3A10',
+/** 戰利品格外框色（依稀有度）；N 沿用皮膚的銅色邊框，不另畫 */
+const LOOT_RARITY_RIM: Readonly<Record<string, string>> = {
+    R: '#5FA0E0',
+    SR: '#B070E0',
+    SSR: '#FFB030',
 };
+const LOOT_RIM_NODE = 'LootRim';
 
 /** 星形（五角星）：外半徑／內半徑佔格寬一半的比例，亮暗兩套顏色 */
 const STAR_OUTER = 0.46;
@@ -60,6 +59,8 @@ export class VictoryResultComposite extends CompositePanel {
     private _avatarSeq = 0;
     /** 經驗區標題原文（掛載時的 i18n 結果）；「另有 N 位」附加在它後面，不累加 */
     private _expTitle = '';
+    /** 各戰利品格外框目前畫的稀有度（沒變就不重畫） */
+    private readonly _lootRimRarity: string[] = [];
     /** 三顆星目前畫成亮或暗（避免每次 apply 重畫 Graphics） */
     private readonly _starDrawn: Array<boolean | null> = [null, null, null];
 
@@ -135,8 +136,7 @@ export class VictoryResultComposite extends CompositePanel {
                 [`lootIcon${i}`]: drop.iconText,
                 [`lootQty${i}`]: drop.qtyText,
             });
-            const slot = binder.getSprite(`lootSlot${i}`);
-            if (slot) setSpriteFillColor(slot, hexColor(LOOT_RARITY_FILL[drop.rarity] ?? LOOT_RARITY_FILL.N));
+            this._setLootRim(i, drop.rarity);
         }
     }
 
@@ -201,6 +201,33 @@ export class VictoryResultComposite extends CompositePanel {
         g.fill();
         g.stroke();
         this._starDrawn[index] = lit;
+    }
+
+    /** 稀有度外框：只在 R／SR／SSR 畫一圈圓角框；節點第一次需要時才建、之後重用，換稀有度才重畫。 */
+    private _setLootRim(index: number, rarity: string): void {
+        const slot = this._binder?.getNode(`lootSlot${index}`);
+        if (!slot) return;
+        const color = LOOT_RARITY_RIM[rarity];
+        let rim = slot.getChildByName(LOOT_RIM_NODE);
+        if (!color && !rim) return;
+        if (!rim) {
+            rim = new Node(LOOT_RIM_NODE);
+            rim.layer = slot.layer;
+            rim.addComponent(UITransform);
+            slot.addChild(rim);
+        }
+        rim.active = color !== undefined;
+        if (!color || this._lootRimRarity[index] === rarity) return;
+        const size = slot.getComponent(UITransform)?.contentSize;
+        const w = size?.width ?? 124;
+        const h = size?.height ?? 124;
+        const g = rim.getComponent(Graphics) ?? rim.addComponent(Graphics);
+        g.clear();
+        g.lineWidth = 5;
+        g.strokeColor = hexColor(color);
+        g.roundRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 12);
+        g.stroke();
+        this._lootRimRarity[index] = rarity;
     }
 
     private _setButtonText(id: string, text: string): void {

@@ -1,7 +1,7 @@
 {
   "id": "result-popup-victory",
   "version": 1,
-  "_comment": "勝利結算版面（PROG-2-11486，規格 doc_spec_1605 §2）：獎勵置中、戰報折疊於下。812x375 與 1920x1080 共用同一份，寬高皆用百分比與錨點，不寫死像素；節點全部預建重用，演出中不增減節點。 2026-12-10（PROG-2-11545）：標題置中＋裝飾線、三星改 Graphics 星形、經驗頭像圓形 112／遮罩 100、戰利品 8 欄 124 方格（圖示＝首字、數量右下角）、卡底不透明；heroPoseSlot 與 ribbonLayer 為下一張卡（勝利姿勢、彩帶）預留的空容器。",
+  "_comment": "勝利結算版面（PROG-2-11486，規格 doc_spec_1605 §2）：獎勵置中、戰報折疊於下。812x375 與 1920x1080 共用同一份，寬高皆用百分比與錨點，不寫死像素；節點全部預建重用，演出中不增減節點。 2026-12-10（PROG-2-11545）：標題置中＋裝飾線、三星改 Graphics 星形、經驗頭像圓形 110／遮罩 98、戰利品 8 欄 124 方格（圖示＝首字、數量右下角）、卡底與全螢幕底不透明（遮住戰場 HUD 殘影）；heroPoseSlot 與 ribbonLayer 為下一張卡（勝利姿勢、彩帶）預留的空容器。",
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -34,6 +34,20 @@
           "bottom": 0
         },
         "skinSlot": "popup.overlay"
+      },
+      {
+        "type": "panel",
+        "name": "Backdrop",
+        "id": "backdrop",
+        "width": "100%",
+        "height": "100%",
+        "skinSlot": "result.backdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        }
       },
       {
         "type": "panel",
@@ -80,7 +94,7 @@
                 "type": "label",
                 "name": "TitleLabel",
                 "id": "titleLabel",
-                "width": 440,
+                "width": 400,
                 "height": "100%",
                 "styleSlot": "result.label.victoryTitle",
                 "textKey": "ui.result.victory.title"
@@ -214,7 +228,7 @@
                     "name": "ExpPanel",
                     "id": "expPanel",
                     "width": "100%",
-                    "height": "46%",
+                    "height": "48%",
                     "skinSlot": "popup.detail.bg",
                     "layout": {
                       "type": "vertical",
@@ -238,7 +252,7 @@
                         "name": "ExpRow",
                         "id": "expRow",
                         "width": "100%",
-                        "height": "74%",
+                        "height": "80%",
                         "layout": {
                           "type": "horizontal",
                           "spacing": 6,
@@ -261,16 +275,16 @@
                                 "type": "panel",
                                 "name": "ExpAvatarRing0",
                                 "id": "expAvatarRing0",
-                                "width": 112,
-                                "height": 112,
+                                "width": 110,
+                                "height": 110,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask0",
                                     "id": "expAvatarMask0",
-                                    "width": 100,
-                                    "height": 100,
+                                    "width": 98,
+                                    "height": 98,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -295,12 +309,12 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge0",
                                     "id": "expLvBadge0",
-                                    "width": 64,
-                                    "height": 30,
+                                    "width": 76,
+                                    "height": 34,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
-                                      "top": -6,
-                                      "right": -26
+                                      "top": -8,
+                                      "right": -34
                                     },
                                     "children": [
                                       {
@@ -317,12 +331,12 @@
                                     "type": "label",
                                     "name": "ExpMvp0",
                                     "id": "expMvp0",
-                                    "width": 64,
-                                    "height": 28,
+                                    "width": 76,
+                                    "height": 32,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
-                                      "top": -6,
-                                      "left": -26
+                                      "top": -8,
+                                      "left": -76
                                     },
                                     "active": false
                                   }
@@ -333,7 +347,7 @@
                                 "name": "ExpName0",
                                 "id": "expName0",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.center"
                               },
                               {
@@ -341,7 +355,7 @@
                                 "name": "ExpGain0",
                                 "id": "expGain0",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.gain"
                               },
                               {
@@ -372,7 +386,7 @@
                                 "name": "ExpNote0",
                                 "id": "expNote0",
                                 "width": "100%",
-                                "height": 28,
+                                "height": 30,
                                 "styleSlot": "result.label.note",
                                 "active": false
                               }
@@ -394,16 +408,16 @@
                                 "type": "panel",
                                 "name": "ExpAvatarRing1",
                                 "id": "expAvatarRing1",
-                                "width": 112,
-                                "height": 112,
+                                "width": 110,
+                                "height": 110,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask1",
                                     "id": "expAvatarMask1",
-                                    "width": 100,
-                                    "height": 100,
+                                    "width": 98,
+                                    "height": 98,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -428,12 +442,12 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge1",
                                     "id": "expLvBadge1",
-                                    "width": 64,
-                                    "height": 30,
+                                    "width": 76,
+                                    "height": 34,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
-                                      "top": -6,
-                                      "right": -26
+                                      "top": -8,
+                                      "right": -34
                                     },
                                     "children": [
                                       {
@@ -450,12 +464,12 @@
                                     "type": "label",
                                     "name": "ExpMvp1",
                                     "id": "expMvp1",
-                                    "width": 64,
-                                    "height": 28,
+                                    "width": 76,
+                                    "height": 32,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
-                                      "top": -6,
-                                      "left": -26
+                                      "top": -8,
+                                      "left": -76
                                     },
                                     "active": false
                                   }
@@ -466,7 +480,7 @@
                                 "name": "ExpName1",
                                 "id": "expName1",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.center"
                               },
                               {
@@ -474,7 +488,7 @@
                                 "name": "ExpGain1",
                                 "id": "expGain1",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.gain"
                               },
                               {
@@ -505,7 +519,7 @@
                                 "name": "ExpNote1",
                                 "id": "expNote1",
                                 "width": "100%",
-                                "height": 28,
+                                "height": 30,
                                 "styleSlot": "result.label.note",
                                 "active": false
                               }
@@ -527,16 +541,16 @@
                                 "type": "panel",
                                 "name": "ExpAvatarRing2",
                                 "id": "expAvatarRing2",
-                                "width": 112,
-                                "height": 112,
+                                "width": 110,
+                                "height": 110,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask2",
                                     "id": "expAvatarMask2",
-                                    "width": 100,
-                                    "height": 100,
+                                    "width": 98,
+                                    "height": 98,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -561,12 +575,12 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge2",
                                     "id": "expLvBadge2",
-                                    "width": 64,
-                                    "height": 30,
+                                    "width": 76,
+                                    "height": 34,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
-                                      "top": -6,
-                                      "right": -26
+                                      "top": -8,
+                                      "right": -34
                                     },
                                     "children": [
                                       {
@@ -583,12 +597,12 @@
                                     "type": "label",
                                     "name": "ExpMvp2",
                                     "id": "expMvp2",
-                                    "width": 64,
-                                    "height": 28,
+                                    "width": 76,
+                                    "height": 32,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
-                                      "top": -6,
-                                      "left": -26
+                                      "top": -8,
+                                      "left": -76
                                     },
                                     "active": false
                                   }
@@ -599,7 +613,7 @@
                                 "name": "ExpName2",
                                 "id": "expName2",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.center"
                               },
                               {
@@ -607,7 +621,7 @@
                                 "name": "ExpGain2",
                                 "id": "expGain2",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.gain"
                               },
                               {
@@ -638,7 +652,7 @@
                                 "name": "ExpNote2",
                                 "id": "expNote2",
                                 "width": "100%",
-                                "height": 28,
+                                "height": 30,
                                 "styleSlot": "result.label.note",
                                 "active": false
                               }
@@ -660,16 +674,16 @@
                                 "type": "panel",
                                 "name": "ExpAvatarRing3",
                                 "id": "expAvatarRing3",
-                                "width": 112,
-                                "height": 112,
+                                "width": 110,
+                                "height": 110,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask3",
                                     "id": "expAvatarMask3",
-                                    "width": 100,
-                                    "height": 100,
+                                    "width": 98,
+                                    "height": 98,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -694,12 +708,12 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge3",
                                     "id": "expLvBadge3",
-                                    "width": 64,
-                                    "height": 30,
+                                    "width": 76,
+                                    "height": 34,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
-                                      "top": -6,
-                                      "right": -26
+                                      "top": -8,
+                                      "right": -34
                                     },
                                     "children": [
                                       {
@@ -716,12 +730,12 @@
                                     "type": "label",
                                     "name": "ExpMvp3",
                                     "id": "expMvp3",
-                                    "width": 64,
-                                    "height": 28,
+                                    "width": 76,
+                                    "height": 32,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
-                                      "top": -6,
-                                      "left": -26
+                                      "top": -8,
+                                      "left": -76
                                     },
                                     "active": false
                                   }
@@ -732,7 +746,7 @@
                                 "name": "ExpName3",
                                 "id": "expName3",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.center"
                               },
                               {
@@ -740,7 +754,7 @@
                                 "name": "ExpGain3",
                                 "id": "expGain3",
                                 "width": "100%",
-                                "height": 32,
+                                "height": 36,
                                 "styleSlot": "result.label.gain"
                               },
                               {
@@ -771,7 +785,7 @@
                                 "name": "ExpNote3",
                                 "id": "expNote3",
                                 "width": "100%",
-                                "height": 28,
+                                "height": 30,
                                 "styleSlot": "result.label.note",
                                 "active": false
                               }
@@ -786,7 +800,7 @@
                     "name": "LootPanel",
                     "id": "lootPanel",
                     "width": "100%",
-                    "height": "52%",
+                    "height": "50%",
                     "skinSlot": "popup.detail.bg",
                     "layout": {
                       "type": "vertical",
@@ -866,11 +880,11 @@
                                 "type": "label",
                                 "name": "LootName0",
                                 "id": "lootName0",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -879,7 +893,7 @@
                                 "name": "LootQty0",
                                 "id": "lootQty0",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -912,11 +926,11 @@
                                 "type": "label",
                                 "name": "LootName1",
                                 "id": "lootName1",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -925,7 +939,7 @@
                                 "name": "LootQty1",
                                 "id": "lootQty1",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -958,11 +972,11 @@
                                 "type": "label",
                                 "name": "LootName2",
                                 "id": "lootName2",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -971,7 +985,7 @@
                                 "name": "LootQty2",
                                 "id": "lootQty2",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -1004,11 +1018,11 @@
                                 "type": "label",
                                 "name": "LootName3",
                                 "id": "lootName3",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -1017,7 +1031,7 @@
                                 "name": "LootQty3",
                                 "id": "lootQty3",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -1050,11 +1064,11 @@
                                 "type": "label",
                                 "name": "LootName4",
                                 "id": "lootName4",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -1063,7 +1077,7 @@
                                 "name": "LootQty4",
                                 "id": "lootQty4",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -1096,11 +1110,11 @@
                                 "type": "label",
                                 "name": "LootName5",
                                 "id": "lootName5",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -1109,7 +1123,7 @@
                                 "name": "LootQty5",
                                 "id": "lootQty5",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -1142,11 +1156,11 @@
                                 "type": "label",
                                 "name": "LootName6",
                                 "id": "lootName6",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -1155,7 +1169,7 @@
                                 "name": "LootQty6",
                                 "id": "lootQty6",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -1188,11 +1202,11 @@
                                 "type": "label",
                                 "name": "LootName7",
                                 "id": "lootName7",
-                                "width": 116,
-                                "height": 30,
+                                "width": 118,
+                                "height": 36,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
-                                  "top": 4,
+                                  "top": 2,
                                   "hCenter": true
                                 }
                               },
@@ -1201,7 +1215,7 @@
                                 "name": "LootQty7",
                                 "id": "lootQty7",
                                 "width": 116,
-                                "height": 34,
+                                "height": 40,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
                                   "bottom": 2,
@@ -1246,7 +1260,7 @@
                     "name": "PrestigeTitle",
                     "id": "sectionPrestige",
                     "width": "100%",
-                    "height": 48,
+                    "height": 52,
                     "textKey": "ui.result.victory.section.prestige",
                     "styleSlot": "result.label.section"
                   },
@@ -1255,7 +1269,7 @@
                     "name": "PrestigeFame",
                     "id": "prestigeFame",
                     "width": "100%",
-                    "height": 48,
+                    "height": 52,
                     "styleSlot": "result.label.row"
                   },
                   {
@@ -1263,7 +1277,7 @@
                     "name": "PrestigeRankUp",
                     "id": "prestigeRankUp",
                     "width": "100%",
-                    "height": 48,
+                    "height": 52,
                     "styleSlot": "result.label.row",
                     "active": false
                   },
@@ -1272,7 +1286,7 @@
                     "name": "PrestigeCity",
                     "id": "prestigeCity",
                     "width": "100%",
-                    "height": 48,
+                    "height": 52,
                     "styleSlot": "result.label.row",
                     "active": false
                   },
@@ -1281,7 +1295,7 @@
                     "name": "PrestigeFaction",
                     "id": "prestigeFaction",
                     "width": "100%",
-                    "height": 48,
+                    "height": 52,
                     "styleSlot": "result.label.row",
                     "active": false
                   },
@@ -1290,7 +1304,7 @@
                     "name": "PrestigeWorld",
                     "id": "prestigeWorld",
                     "width": "100%",
-                    "height": 48,
+                    "height": 52,
                     "styleSlot": "result.label.row"
                   }
                 ]

@@ -201,7 +201,7 @@
       "alpha": 255,
       "cornerRadius": 12,
       "borderWidth": 3,
-      "borderColor": "#8A6A2F"
+      "borderColor": "#6B5226"
     },
     "result.lv.badge": {
       "kind": "color-rect",
@@ -226,8 +226,8 @@
     },
     "result.label.section": {
       "kind": "label-style",
-      "fontSize": 30,
-      "lineHeight": 40,
+      "fontSize": 34,
+      "lineHeight": 44,
       "color": "#E8BE60",
       "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
@@ -236,8 +236,8 @@
     },
     "result.label.center": {
       "kind": "label-style",
-      "fontSize": 28,
-      "lineHeight": 36,
+      "fontSize": 32,
+      "lineHeight": 40,
       "color": "#F3E3B8",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -245,8 +245,8 @@
     },
     "result.label.gain": {
       "kind": "label-style",
-      "fontSize": 28,
-      "lineHeight": 36,
+      "fontSize": 32,
+      "lineHeight": 40,
       "color": "#7BC67B",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -255,8 +255,8 @@
     },
     "result.label.note": {
       "kind": "label-style",
-      "fontSize": 22,
-      "lineHeight": 28,
+      "fontSize": 26,
+      "lineHeight": 32,
       "color": "#FFD24A",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -264,8 +264,8 @@
     },
     "result.label.badge": {
       "kind": "label-style",
-      "fontSize": 22,
-      "lineHeight": 28,
+      "fontSize": 26,
+      "lineHeight": 32,
       "color": "#F3E3B8",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -273,8 +273,8 @@
     },
     "result.label.mvp": {
       "kind": "label-style",
-      "fontSize": 22,
-      "lineHeight": 28,
+      "fontSize": 26,
+      "lineHeight": 32,
       "color": "#FFD24A",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -283,8 +283,8 @@
     },
     "result.label.row": {
       "kind": "label-style",
-      "fontSize": 30,
-      "lineHeight": 40,
+      "fontSize": 34,
+      "lineHeight": 44,
       "color": "#F3E3B8",
       "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
@@ -292,8 +292,8 @@
     },
     "result.label.lootIcon": {
       "kind": "label-style",
-      "fontSize": 60,
-      "lineHeight": 68,
+      "fontSize": 64,
+      "lineHeight": 72,
       "color": "#E8BE60",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -302,8 +302,8 @@
     },
     "result.label.lootName": {
       "kind": "label-style",
-      "fontSize": 22,
-      "lineHeight": 28,
+      "fontSize": 30,
+      "lineHeight": 36,
       "color": "#F3E3B8",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -311,8 +311,8 @@
     },
     "result.label.lootQty": {
       "kind": "label-style",
-      "fontSize": 28,
-      "lineHeight": 34,
+      "fontSize": 34,
+      "lineHeight": 40,
       "color": "#FFFFFF",
       "horizontalAlign": "RIGHT",
       "verticalAlign": "BOTTOM",
@@ -320,6 +320,13 @@
       "isBold": true,
       "outlineColor": "#000000",
       "outlineWidth": 3
+    },
+    "result.backdrop": {
+      "kind": "color-rect",
+      "color": "#0D0907",
+      "alpha": 255,
+      "cornerRadius": 0,
+      "_doc": "PROG-2-11545：結算全螢幕不透明底，擋住戰場 HUD 殘影"
     }
   }
 }
