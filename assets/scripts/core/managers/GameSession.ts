@@ -1231,6 +1231,8 @@ export class GameSession implements AcademyRecordPort {
     private _seasonPass: SeasonPassState = createSeasonPassState();
     /** 進行中的學府修業紀錄（PROG-2-9189）；有值且未結業時外界時間凍結 */
     private _academyRecord: PersistedAcademyRecord | null = null;
+    /** 已套用到結緣好感的外出相遇冪等鍵（PROG-2-11561）；同一筆寫入重入時不再加分 */
+    private _outingBondAppliedKeys = new Set<string>();
     private _skillApi: IApiClient | null = null;
     private _skillService: SkillService | null = null;
     private _skillHost: SkillHost | null = null;
@@ -5373,7 +5375,32 @@ export class GameSession implements AcademyRecordPort {
     }
 
     public setAcademyRecord(record: PersistedAcademyRecord | null): void {
-        this._setAcademyRecord(record);
+        this._setAcademyRecord(record ? this._applyOutingBondWrites(record) : null);
+    }
+
+    /**
+     * 外出相遇好感寫入（PROG-2-11561）：快照的 outingBondFavorWrites 逐筆交給 giftToFemale 套到送禮好感，
+     * 套用後從快照清空（回傳新紀錄，不改傳入物件）。寫入與冪等鍵一一對應（同一批相遇同時追加），
+     * 冪等鍵已套用過者不再加分，所以重入或重複寫入不會重複加。
+     */
+    private _applyOutingBondWrites(record: PersistedAcademyRecord): PersistedAcademyRecord {
+        const committed = record.committed;
+        const writes = committed.outingBondFavorWrites;
+        if (!writes || writes.length === 0) return record;
+        const keys = committed.outingBondWriteKeys ?? [];
+        const offset = keys.length - writes.length;
+        // 已套用的鍵：目前存著的紀錄裡，待寫項目以外的冪等鍵（讀檔後重寫舊快照也擋得住）＋本場已套用的鍵
+        const stored = this._academyRecord?.committed;
+        const storedKeys = stored?.outingBondWriteKeys ?? [];
+        const storedPending = stored?.outingBondFavorWrites?.length ?? 0;
+        const appliedBefore = new Set(storedKeys.slice(0, Math.max(0, storedKeys.length - storedPending)));
+        writes.forEach((write, i) => {
+            const key = offset >= 0 ? keys[offset + i] : `${i}|${write.generalId}|${write.giftValue}`;
+            if (appliedBefore.has(key) || this._outingBondAppliedKeys.has(key)) return;
+            this._outingBondAppliedKeys.add(key);
+            this._femaleSystem = giftToFemale(this._femaleSystem, write.generalId, write.giftValue);
+        });
+        return { ...record, committed: { ...committed, outingBondFavorWrites: [] } };
     }
 
     /** 有未結業的學府修業：外界時間凍結、大廳「下一季」被擋 */
