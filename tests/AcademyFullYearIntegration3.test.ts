@@ -185,7 +185,7 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
             assert.isTrue(hasGoddessPrayerFor(run.snap, year), `第 ${year} 學年沒有祈禱紀錄（每年都要演）`);
         }
         assert.equals(ACADEMY_YEARS, readGoddessPrayerResults(run.snap).length, '祈禱紀錄應恰為 2 筆（不重領）');
-        const prayerLog = run.snap.chronicles.filter((c) => c.title === '女神祈禱');
+        const prayerLog = run.snap.chronicles.filter((c) => c.kind === 'GODDESS_PRAYER');
         assert.equals(ACADEMY_YEARS, prayerLog.length, '年鑑應記 2 次女神祈禱');
         for (const k of ACADEMY_STAT_KEYS) {
             assert.equals(0, run.snap.yearTrainByStat?.[k] ?? 0, `${k} 結業後年度訓練累計應已重置`);
@@ -262,7 +262,7 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
             assert.isTrue((run.snap as unknown as Record<string, unknown>)[f] === undefined, `舊存檔不應有 ${f}`);
         }
         assert.isFalse(run.snap.injury !== undefined && isInjured(readAcademyInjury(run.snap.injury)), '舊存檔不應受傷');
-        assert.equals(0, run.snap.chronicles.filter((c) => c.title === '女神祈禱').length, '引擎不應在舊存檔上祈禱');
+        assert.equals(0, run.snap.chronicles.filter((c) => c.kind === 'GODDESS_PRAYER').length, '引擎不應在舊存檔上祈禱');
         assert.isTrue(run.trains > 0, '舊存檔整年仍應有訓練');
         const result = settle(run, run.snap);
         assert.isTrue(result.prayer.applied, '舊存檔沒有祈禱紀錄，結算時應祈禱一次');

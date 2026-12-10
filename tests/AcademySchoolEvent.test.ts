@@ -175,7 +175,7 @@ export function createAcademySchoolEventSuite(): TestSuite {
         assert.equals('SCHOOL_EVENT', pending.pendingInterrupt ?? '', '輸入快照的打斷點應保持');
         assert.equals(null, next.pendingInterrupt);
         const last = next.chronicles[next.chronicles.length - 1];
-        assert.equals('校內事件', last.title);
+        assert.equals('SCHOOL_EVENT', last.kind, '類別為校內事件');
         assert.contains(last.description, zhTwOf(ACADEMY_SCHOOL_EVENTS[0].title));
         assert.contains(last.description, '雙手穩穩接住');
     });
