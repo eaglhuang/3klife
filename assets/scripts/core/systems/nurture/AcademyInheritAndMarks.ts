@@ -22,7 +22,7 @@ export interface CareerMarkRecord {
 }
 
 export interface AncestralInheritEventRecord {
-    turn: 12 | 24;
+    turn: number;
     triggered: boolean;
     probability: number;
     targetStat: AcademyStatKey;
@@ -156,7 +156,7 @@ export function computePinkAptitudeProbability(
 
 export function rollAncestralInheritEvent(
     input: {
-        turn: 12 | 24;
+        turn: number;
         weightedBlueStars: number;
         targetStat: AcademyStatKey;
         midtermMissedBonus?: boolean;

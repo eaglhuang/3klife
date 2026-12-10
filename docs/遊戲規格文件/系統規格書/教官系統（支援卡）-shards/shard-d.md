@@ -97,6 +97,35 @@ if (session.card_A.template_id ∈ synergy_group.partners &&
 }
 ```
 
+### L-4. 學府支援卡來源：借用好友或他玩家武將（12/09 裁定）
+
+> 支援卡來源除轉蛋池外，也可借用**好友或其他玩家**的武將。純邏輯見 `AcademyBorrowedSupport.ts`，數值見 `academy-borrow-rules.json`（建議值，待 PM 校準）。與 L-1～L-3 的好友展示教官槽（MENT-14，每日 1 次）是不同來源，互不取代。
+
+| 規則 | 說明 |
+|---|---|
+| 借用來源 | 好友或他玩家的武將快照（羈絆、點撥戰法）；不限好友 |
+| 不消耗對方 | 借用不消耗、不鎖定、不寫回原主存檔，只給借用者這次學府培育加成 |
+| 羈絆上限降級 | 借來的卡羈絆 = min(原值, `bondCap`)，建議 3 |
+| 每學年次數 | 每學年最多借 `yearlyBorrowLimit` 次（建議 2），學年 = 4 季 |
+| 同卡冷卻 | 同一原主的同一張武將借用後，隔 `sameCardCooldownSeasons` 季（建議 2）才能再借 |
+| 點撥戰法 | 最多保留兩招（hintTactics） |
+| 卡面倍率 | 固定 `borrowMult`（建議 1），不隨原主武將變動 |
+| 擋下順序 | 快照不合法 → 借自己 → 本學年次數已滿 → 同卡冷卻中 |
+
+Schema（借用紀錄，只存借用人端）：
+```json
+{
+  "schema": "academy.borrowLedger.v1",
+  "records": [
+    { "borrowerId": "P_001", "ownerId": "P_002", "generalId": "GEN_ZHAO_YUN", "turn": 3 }
+  ]
+}
+```
+
+借用卡輸出（可序列化）：`schema: academy.borrowedSupport.v1`、`cardKey: borrowed:<ownerId>:<generalId>`、`bond`、`mult`、`hintTactics`、`borrowedAtTurn`。
+
+> **實作狀態（PROG-2-11479）**：純函式與規則檔已完成，測試 11 案通過（`tests/AcademyBorrowedSupport.test.ts`）。尚未接線：畫面入口、ServiceLoader 載入 `academy-borrow-rules.json`、存檔欄位、與學府培育的支援卡站位對接，待後續卡處理。
+
 ---
 
 ## M. 溢出轉化系統
