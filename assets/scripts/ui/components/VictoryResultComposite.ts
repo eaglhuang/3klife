@@ -8,12 +8,16 @@
  *
  * 目前未接進 ResultPopupComposite（勝利分支切換屬實作卡 9）；本元件可獨立 show() 測試。
  */
-import { _decorator, Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import type { VictoryResultPresentation } from './VictoryResultPresenter';
 import { VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { planVictoryCelebration, type VictoryConfettiConfig, type VictoryPosePlan } from '../../core/systems/VictoryCelebrationPlan';
+import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
+import { VictoryConfettiPool } from './VictoryConfettiPool';
 
 const { ccclass } = _decorator;
 
@@ -35,6 +39,9 @@ const STAR_LIT = { fill: '#FFD24A', stroke: '#FFF3B0', glow: '#FFD24A' };
 const STAR_DIM = { fill: '#4A3A2A', stroke: '#6B5236' };
 const NOTE_LEVEL_UP = '#FF7A5C';
 const NOTE_NEAR = '#FFD24A';
+const HERO_GLOW_NODE = 'HeroGlow';
+/** 結算窗開啟後延遲多久開始慶祝（秒）：等 Widget 對齊出正確尺寸，約與規格 0.2 秒起彩帶一致 */
+const CELEBRATE_DELAY_SEC = 0.1;
 
 /** 十六進位色（#RRGGBB）轉 Color；執行時才建立，避免模組載入時依賴引擎 */
 function hexColor(hex: string, alpha = 255): Color {
@@ -63,6 +70,8 @@ export class VictoryResultComposite extends CompositePanel {
     private readonly _lootRimRarity: string[] = [];
     /** 三顆星目前畫成亮或暗（避免每次 apply 重畫 Graphics） */
     private readonly _starDrawn: Array<boolean | null> = [null, null, null];
+    private readonly _confetti = new VictoryConfettiPool();
+    private _celebrateToken = 0;
 
     /** 掛載（只掛一次）並寫入本場結算。 */
     async show(view: VictoryResultPresentation, handlers: VictoryResultHandlers = {}): Promise<void> {
@@ -72,6 +81,90 @@ export class VictoryResultComposite extends CompositePanel {
         }
         await this._mounting;
         this.apply(view);
+        this.celebrate(true);
+    }
+
+    /**
+     * 慶祝演出：彩帶（RibbonLayer 節點池）＋主將勝利姿勢。只有玩家勝利才播（isVictory=false 直接略過）；
+     * 減少動態時彩帶改靜態點綴、不彈跳。重複呼叫會先收回上一輪。
+     */
+    celebrate(isVictory: boolean, spineAnim: string | null = null): void {
+        this.stopCelebration();
+        const plan = planVictoryCelebration(
+            isVictory,
+            victoryResultConfigJson.celebration as VictoryConfettiConfig,
+            loadReduceMotionPref(),
+            false, // 目前沒有機型分級來源；有了再傳入（規格 lowEnd 16 枚）
+            spineAnim,
+        );
+        if (!plan) return;
+        const token = this._celebrateToken;
+        this.scheduleOnce(() => {
+            if (token !== this._celebrateToken) return;
+            const layer = this._binder?.getNode('ribbonLayer');
+            if (layer && plan.confetti.length > 0) this._confetti.play(layer, plan.confetti, plan.confetti.length);
+            this._playPose(plan.pose);
+        }, CELEBRATE_DELAY_SEC);
+    }
+
+    /** 停掉並收回所有慶祝節點（關窗、重播前呼叫） */
+    stopCelebration(): void {
+        this._celebrateToken += 1;
+        this._confetti.recycleAll();
+        const avatar = this._binder?.getNode('heroAvatar');
+        if (avatar) {
+            tween(avatar).stop();
+            avatar.setScale(1, 1, 1);
+        }
+        const glow = this._binder?.getNode('heroPoseSlot')?.getChildByName(HERO_GLOW_NODE);
+        if (glow) {
+            const op = glow.getComponent(UIOpacity);
+            if (op) tween(op).stop();
+            glow.active = false;
+        }
+    }
+
+    protected onDisable(): void {
+        this.stopCelebration();
+    }
+
+    /** 主角姿勢：Spine 勝利動畫由外部接管（此處只留位置）；立繪走 scale 1→峰值→1 彈跳＋金色光暈。 */
+    private _playPose(pose: VictoryPosePlan): void {
+        if (pose.kind !== 'bounce') return;
+        const avatar = this._binder?.getNode('heroAvatar');
+        const slot = this._binder?.getNode('heroPoseSlot');
+        if (!avatar || !slot) return;
+        const half = pose.sec / 2;
+        tween(avatar)
+            .to(half, { scale: new Vec3(pose.peakScale, pose.peakScale, 1) })
+            .to(half, { scale: new Vec3(1, 1, 1) })
+            .start();
+        if (!pose.glow) return;
+        let glow = slot.getChildByName(HERO_GLOW_NODE);
+        if (!glow) {
+            glow = new Node(HERO_GLOW_NODE);
+            glow.layer = slot.layer;
+            glow.addComponent(UITransform);
+            glow.addComponent(UIOpacity);
+            const g = glow.addComponent(Graphics);
+            const size = slot.getComponent(UITransform)?.contentSize;
+            const w = size?.width ?? 200;
+            const h = size?.height ?? 200;
+            g.fillColor = hexColor('#FFD24A', 90);
+            g.ellipse(0, 0, w * 0.46, h * 0.46);
+            g.fill();
+            g.fillColor = hexColor('#FFF3B0', 70);
+            g.ellipse(0, 0, w * 0.3, h * 0.3);
+            g.fill();
+            slot.addChild(glow);
+            glow.setSiblingIndex(0);
+        }
+        glow.active = true;
+        const op = glow.getComponent(UIOpacity);
+        if (op) {
+            op.opacity = 0;
+            tween(op).to(half, { opacity: 255 }).to(pose.sec + 0.3, { opacity: 0 }).start();
+        }
     }
 
     /** 把結算資料寫進已預建的節點；不增減節點。 */
