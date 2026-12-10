@@ -67,6 +67,33 @@ export function createAcademyOutingWireSuite(): TestSuite {
         assert.throws(() => resolveAcademyAction(s, { actionType: 'RECUPERATE' }));
     });
 
+    suite.test('出遊帶地點：選哪個去處就抽哪個去處的事件（tutor 對庭園）', () => {
+        const cases: Array<[string, string]> = [
+            ['market', 'ui.academy.outing.place.market'],
+            ['teahouse', 'ui.academy.outing.place.teahouse'],
+            ['hill', 'ui.academy.outing.place.hill'],
+            ['tutor', 'ui.academy.outing.place.garden'],
+        ];
+        for (const [dest, placeKey] of cases) {
+            const after = resolveAcademyAction(fresh(), { actionType: 'OUTING', selectedOptionId: dest });
+            assert.equals(placeKey, after.lastOutingEvent?.placeKey, `選 ${dest} 得 ${placeKey}`);
+        }
+    });
+
+    suite.test('出遊帶地點：未帶或不認得的地點，結果與舊版位元相同', () => {
+        const plain = resolveAcademyAction(fresh(), { actionType: 'OUTING' });
+        const bogus = resolveAcademyAction(fresh(), { actionType: 'OUTING', selectedOptionId: 'nowhere' });
+        assert.equals(JSON.stringify(plain), JSON.stringify(bogus), '不認得的地點同舊版');
+    });
+
+    suite.test('出遊帶地點：相遇判定也用所選地點', () => {
+        const s = fresh();
+        s.outingEncounterCandidates = ['g1', 'g2', 'g3'];
+        const a = resolveAcademyAction(s, { actionType: 'OUTING', selectedOptionId: 'market' });
+        const b = resolveAcademyAction(s, { actionType: 'OUTING', selectedOptionId: 'market' });
+        assert.equals(JSON.stringify(a.lastOutingEncounter), JSON.stringify(b.lastOutingEncounter), '同種子同結果');
+    });
+
     suite.test('存檔往返與舊快照缺欄', () => {
         const s = resolveAcademyAction(fresh(), { actionType: 'OUTING' });
         const back = JSON.parse(JSON.stringify(s)) as AcademyStateSnapshot;

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "_note": "送禮換盟軍答應率（規格 §5.9，12/09 裁決）。全部數值為暫定，待 PM 校準。禮物反應依君主喜好決定：like／neutral／dislike。個性只做小幅修正（百分比整數，110 = ×1.1），且只放大正向加成。",
+  "toneTerm": {
+    "like": 0.10,
+    "neutral": 0.05,
+    "dislike": -0.02
+  },
+  "termCap": 0.15,
+  "termFloor": -0.02,
+  "durationSeasons": 1,
+  "greedThreshold": 70,
+  "greedMultPct": 110,
+  "charmThreshold": 60,
+  "charmMultPct": 110
+}

@@ -1,0 +1,19 @@
+{
+  "ui.seatBonus.line": "{0}: {1}",
+  "ui.seatBonus.food": "grain +{0}%",
+  "ui.seatBonus.gold": "tax gold +{0}%",
+  "ui.seatBonus.sep": ", ",
+  "ui.seatBonus.name.sili": "Sili stipends",
+  "ui.seatBonus.name.yu": "Yu fields",
+  "ui.seatBonus.name.yan": "Yan farmland",
+  "ui.seatBonus.name.xu": "Xu salt",
+  "ui.seatBonus.name.qing": "Qing salt flats",
+  "ui.seatBonus.name.ji": "Ji farmland",
+  "ui.seatBonus.name.you": "You border market",
+  "ui.seatBonus.name.bing": "Bing border market",
+  "ui.seatBonus.name.liang": "Liang trade road",
+  "ui.seatBonus.name.jing": "Jing fertile land",
+  "ui.seatBonus.name.yang": "Yang boats",
+  "ui.seatBonus.name.yi": "Yi brocade",
+  "ui.seatBonus.name.jiao": "Jiao sea trade"
+}

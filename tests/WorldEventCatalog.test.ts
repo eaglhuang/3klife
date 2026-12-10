@@ -76,7 +76,7 @@ export function createWorldEventCatalogSuite(): TestSuite {
             assert.isTrue(STRENGTHS.includes(e.trigger.strength));
             const [lo, hi] = e.trigger.relation;
             assert.isTrue(lo >= -100 && hi <= 100 && lo <= hi);
-            assert.isTrue(e.baseWeight > 0);
+            assert.isTrue(e.baseWeight >= 0);  // 0 = 停用（PROG-2-11397 marriage_player_offer）
             for (const [trait, coef] of Object.entries(e.personalityCoef)) {
                 assert.isTrue(TRAITS.includes(trait));
                 assert.isTrue(coef >= -1 && coef <= 1);

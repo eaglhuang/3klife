@@ -9,6 +9,7 @@ import {
 import {
     normalizeWorldNewsState, storeSeasonWorldNews, takeWorldNewsForDay, WORLD_NEWS_PER_DAY, worldNewsSourcesOf, type WorldNewsState,
 } from '../assets/scripts/core/systems/DailyWorldNews';
+import textData from '../assets/resources/data/daily-world-news.json';
 import type { SeasonWorldReport, WorldStageEvent } from '../assets/scripts/core/systems/WorldStageTypes';
 import { EVENT_WORLD_SEASON_REPORT } from '../assets/scripts/core/systems/WorldStageTypes';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -122,7 +123,7 @@ export function createDailyWorldNewsSuite(): TestSuite {
         assert.equals(2, worldItems.length);
         assert.equals(WORLD_NEWS_PER_DAY, worldItems.length);
         assert.equals(2, day1.worldNews?.cursor ?? -1);
-        assert.isTrue(day1.news[day1.news.length - 1].type === 'WORLD', '天下大勢段接在最後');
+        assert.isTrue(day1.news[day1.news.length - 2].type === 'WORLD' && day1.news[day1.news.length - 1].type === 'RUMOR', '天下段在市井傳聞之前');
 
         const sameDay = refreshDailyNews(day1, [], ROSTER, DAY1 + 60_000, ZERO_RANDOM);
         assert.equals(day1.news.length, sameDay.news.length, '同日重登日報不變');
@@ -169,6 +170,83 @@ export function createDailyWorldNewsSuite(): TestSuite {
         assert.isTrue(normalizeWorldNewsState({ season: 'two', cursor: 0, events: [] }) === undefined);
         const clamped = normalizeWorldNewsState({ season: 2, cursor: 9, events: [{ id: 'a', group: 'world', headlineKey: 'k', message: 'm', involvesPlayer: false }] });
         assert.equals(0, clamped?.cursor ?? -1, '游標超出時夾回範圍');
+    });
+
+    suite.test('四語系：署名、情緒、結果句與標題依語系取，標題佔位值填入', () => {
+        const state = storeSeasonWorldNews(report([
+            ev('war_declare_formal', 'military', '魏向主公下了戰書', true),
+        ]));
+        const first = takeWorldNewsForDay(state, 'en').items[0];
+        assert.equals('The realm', first.character);
+        assert.equals('Report', first.emotion);
+        assert.equals('This touches the lord, so keep an eye on it.', first.result);
+        const withVars = storeSeasonWorldNews(report([{
+            ...ev('war_declare_formal', 'military', '魏向主公下了戰書', true), headlineVars: { actor: '魏' },
+        } as unknown as WorldStageEvent]));
+        assert.equals('魏 has sent a declaration of war to the lord', takeWorldNewsForDay(withVars, 'en').items[0].action);
+        assert.equals('魏が主君に宣戦布告した', takeWorldNewsForDay(withVars, 'ja').items[0].action);
+        assert.equals('魏向主公下了戰書', takeWorldNewsForDay(withVars, 'zh-TW').items[0].action);
+        assert.equals('魏向主公下了戰書', takeWorldNewsForDay(withVars).items[0].action, '預設 zh-TW');
+    });
+
+    suite.test('四語系：沒有譯文或佔位值缺漏（舊存檔）時退回季報原文', () => {
+        const legacy = storeSeasonWorldNews(report([ev('war_declare_formal', 'military', '魏向主公下了戰書')]));
+        assert.equals('魏向主公下了戰書', takeWorldNewsForDay(legacy, 'en').items[0].action);
+        const unknown = storeSeasonWorldNews(report([ev('trade_silk', 'diplomacy', '西域絲綢商隊路過，順便把貨賣了個好價錢。')]));
+        assert.equals('西域絲綢商隊路過，順便把貨賣了個好價錢。', takeWorldNewsForDay(unknown, 'en').items[0].action);
+    });
+
+    suite.test('zh-TW 的固定句與舊版完全相同（不因改成四語系而變）', () => {
+        const state = storeSeasonWorldNews(report([
+            ev('a', 'diplomacy', 'A'), ev('b', 'military', 'B'), ev('c', 'intrigue', 'C'), ev('d', 'world', 'D'), ev('e', 'other', 'E'),
+            ev('p', 'world', 'P', true),
+        ]));
+        // 排序後：p（主公相關）, a, b, c, d, e；游標依序取
+        const at = (cursor: number) => takeWorldNewsForDay({ ...state, cursor }, 'zh-TW').items[0].result;
+        assert.equals('這件事和主公有關，記得留意。', at(0));
+        assert.equals('天下的交情又換了一番。', at(1));
+        assert.equals('戰火又往外延燒了一點。', at(2));
+        assert.equals('暗地裡的較量，不會寫在明面上。', at(3));
+        assert.equals('市井間又多了一段閒話。', at(4));
+        assert.equals('天下風向又變了。', at(5));
+    });
+
+    suite.test('headlineVars 存讀檔：只收字串值，壞的欄位丟掉、整段保留', () => {
+        const restored = normalizeWorldNewsState({
+            season: 2, cursor: 0,
+            events: [{ id: 'a', group: 'military', headlineKey: 'world.event.war_declare_formal.headline', message: 'm', involvesPlayer: false, headlineVars: { actor: '魏', n: 3 } }],
+        });
+        assert.equals('魏', restored?.events[0].headlineVars?.actor ?? '');
+        assert.equals(undefined, restored?.events[0].headlineVars?.n);
+        const noVars = normalizeWorldNewsState({ season: 2, cursor: 0, events: [{ id: 'a', group: 'world', headlineKey: 'k', message: 'm', involvesPlayer: false }] });
+        assert.isTrue(noVars?.events[0].headlineVars === undefined);
+        const sources = worldNewsSourcesOf(report([{ ...ev('x', 'world', 'X'), headlineVars: { name: '張三' } } as unknown as WorldStageEvent]));
+        assert.equals('張三', sources[0].headlineVars?.name ?? '');
+    });
+
+    suite.test('daily-world-news.json 四語系齊全，每個結果分組都有', () => {
+        const text = textData as unknown as { character: Record<string, string>; emotion: Record<string, string>; result: Record<string, Record<string, string>> };
+        for (const loc of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            assert.isTrue(!!text.character[loc], `character.${loc}`);
+            assert.isTrue(!!text.emotion[loc], `emotion.${loc}`);
+            for (const key of ['player', 'diplomacy', 'military', 'intrigue', 'world', 'default']) {
+                assert.isTrue(!!text.result[key]?.[loc], `result.${key}.${loc}`);
+            }
+        }
+    });
+
+    suite.test('refreshDailyNews 帶 en：天下段與主公小事都用英文', () => {
+        const base: DailyNewsState = {
+            ...EMPTY_DAILY_NEWS,
+            worldNews: storeSeasonWorldNews(report([ev('trade_silk', 'diplomacy', '西域絲綢商隊路過，順便把貨賣了個好價錢。')])),
+            seasonDeeds: { season: 'S-2026-4', counts: { gift: 2, prison: 0, practice: 0, trade: 0 } },
+        };
+        const next = refreshDailyNews(base, [], ROSTER, DAY1, ZERO_RANDOM, 'en');
+        const world = next.news.find((n) => n.type === 'WORLD');
+        assert.equals('The realm', world?.character);
+        assert.equals('Report', world?.emotion);
+        const lord = next.news.find((n) => n.type === 'LORD');
+        assert.isTrue(!!lord && !/[一-鿿]/.test(lord.action + lord.result), '主公小事英文不含中文');
     });
 
     return suite;
