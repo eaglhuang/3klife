@@ -30,6 +30,8 @@ export interface AcademySummerCampPolicyRule {
 
 export interface AcademySummerCampRules {
     readonly schemaVersion: number;
+    /** 夏訓開始的回合（第二學年第 1 回合為第 19 回合）；缺值時 summerCampStartTurn 退回 19 */
+    readonly startTurn?: number;
     /** 連練回合數 */
     readonly turns: number;
     /** 每回合精力消耗 */
@@ -49,6 +51,12 @@ export interface AcademySummerCampState {
 }
 
 const RULES = summerCampJson as unknown as AcademySummerCampRules;
+
+/** 夏訓開始的回合，由 JSON startTurn 讀取；不合法或缺值時為 19。 */
+export function summerCampStartTurn(): number {
+    const t = RULES.startTurn;
+    return typeof t === 'number' && Number.isInteger(t) && t > 0 ? t : 19;
+}
 
 /** 夏訓數值（讀自 academy-summer-camp.json）。 */
 export function summerCampRules(): Readonly<AcademySummerCampRules> {
