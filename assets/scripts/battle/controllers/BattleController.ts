@@ -32,6 +32,7 @@ import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
+import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
 import { BattleFlowStateMachine } from './BattleFlowStateMachine';
 import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchestrator';
@@ -785,7 +786,7 @@ export class BattleController {
     if (!def) return null;
     this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
     const cooldown = this.supportCooldowns.cooldownOf(role);
-    return cooldown ? { name: def.name, skillId: def.battleSkillId, cooldown } : null;
+    return cooldown ? { name: battleSkillDisplayName(def.battleSkillId, def.name), skillId: def.battleSkillId, cooldown } : null;
   }
 
   /**
