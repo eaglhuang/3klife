@@ -1,0 +1,20 @@
+{
+  "schema": "food-to-grain.v1",
+  "provisional": true,
+  "i18nPrefix": "FOODGRAIN",
+  "_note": "食物成品換府庫軍糧（12/03 經濟循環口述：食物換糧草）。ratios 為每單位成品可換得的糧數，鍵為 ITEM_<GOOD_ID 大寫>（與 LifeProductStock.productItemIdOf 一致）。perSeasonCapGrain 為每季食物換糧累計上限（糧）。全部數值暫定，待 PM 校準；換算比例目前與 market-goods-provisional.json 的 grainValue 同值。",
+  "perSeasonCapGrain": 120,
+  "ratios": {
+    "ITEM_GOOD_COOKING_BREW": 18,
+    "ITEM_GOOD_FISHING": 10,
+    "ITEM_GOOD_FARMING": 12,
+    "ITEM_GOOD_HUNTING": 16,
+    "ITEM_GOOD_SNACKS": 14,
+    "ITEM_GOOD_TOFU": 10,
+    "ITEM_GOOD_PICKLING": 22,
+    "ITEM_GOOD_NOODLES": 12,
+    "ITEM_GOOD_TEA_ROAST": 8,
+    "ITEM_GOOD_FORAGING": 10,
+    "ITEM_GOOD_BEEKEEPING": 12
+  }
+}

@@ -8,7 +8,9 @@ import {
     type AcademyGraduationFactorConfig,
 } from '../assets/scripts/core/systems/nurture/AcademyGraduationFactors';
 import { AcademyRng } from '../assets/scripts/core/systems/nurture/AcademyDeterministicRng';
-import type { AcademyGrade } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { applyAcademyGraduation, type AcademyGrade } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -123,6 +125,57 @@ export function createAcademyGraduationFactorsSuite(): TestSuite {
         };
         const out = rollGraduationFactors({ grade: 'S' }, new AcademyRng(seedOf(11)), config);
         assert.lengthEquals(0, out);
+    });
+
+    suite.test('applyAcademyGraduation：新快照擲因子並寫回武將；舊快照不補擲、綠色候選排除已學會', () => {
+        const child = { id: 'child-g09', name: '少主', str: 1, lea: 1, int: 1, pol: 1, cha: 1, learnedTactics: ['tac_known'] } as unknown as GeneralConfig;
+        const base = {
+            graduated: true, childId: 'child-g09',
+            stats: { str: 300, lea: 300, int: 300, pol: 300, cha: 300 },
+            learnedTactics: [], learnedTraits: [], gimmickStatePayload: {}, chronicles: [],
+        };
+        const snap = (extra: Record<string, unknown>) => ({ ...base, ...extra } as unknown as AcademyStateSnapshot);
+        const fresh = applyAcademyGraduation(child, snap({ inheritSeedHex: seedOf(9) }), { greenCandidates: ['tac_known', 'tac_x'] });
+        assert.equals('S', fresh.grade);
+        assert.isTrue((fresh.graduationFactors ?? []).length >= 2);
+        assert.equals(JSON.stringify(fresh.graduationFactors), JSON.stringify(fresh.general.academyGraduationFactors));
+        assert.isTrue((fresh.graduationFactors ?? []).every((f) => f.color !== 'green' || f.key === 'tac_x'));
+        const again = applyAcademyGraduation(child, snap({ inheritSeedHex: seedOf(9) }), { greenCandidates: ['tac_known', 'tac_x'] });
+        assert.equals(JSON.stringify(fresh.graduationFactors), JSON.stringify(again.graduationFactors));
+        const old = applyAcademyGraduation(child, snap({}), { greenCandidates: ['tac_x'] });
+        assert.lengthEquals(0, old.graduationFactors ?? []);
+        assert.isTrue(old.general.academyGraduationFactors === undefined);
+        const kept = applyAcademyGraduation(child, snap({ inheritSeedHex: seedOf(9), graduatedFactors: [{ color: 'red', key: 'lifespan', stars: 2 }] }));
+        assert.lengthEquals(1, kept.graduationFactors ?? []);
+        assert.equals('red', kept.graduationFactors![0].color);
+    });
+
+    suite.test('結算旗標為空因子清單（C 級或沒擲到因子）時，武將未寫回仍要套用適性加成（審查中 3）', () => {
+        const child = { id: 'child-grad-flag', name: '少主', troopAptitude: { CAVALRY: 'C' }, learnedTactics: [] } as unknown as GeneralConfig;
+        const snapEmptySettled = {
+            graduated: true, childId: 'child-grad-flag',
+            stats: { str: 100, lea: 100, int: 100, pol: 100, cha: 100 },
+            learnedTactics: [], learnedTraits: [], gimmickStatePayload: {}, chronicles: [],
+            graduatedFactors: [], pendingAptitudeBoosts: ['troop:CAVALRY'],
+        } as unknown as AcademyStateSnapshot;
+        const out = applyAcademyGraduation(child, snapEmptySettled);
+        assert.equals('B', (out.general as unknown as { troopAptitude: Record<string, string> }).troopAptitude.CAVALRY);
+        assert.equals(1, out.aptitudeBoosts?.length ?? 0);
+    });
+
+    suite.test('空因子清單的重入：武將已寫回結算旗標後再結算，適性加成不得重複加', () => {
+        const child = { id: 'child-grad-reentry', name: '少主', troopAptitude: { CAVALRY: 'C' }, learnedTactics: [] } as unknown as GeneralConfig;
+        const pre = {
+            graduated: true, childId: 'child-grad-reentry',
+            stats: { str: 100, lea: 100, int: 100, pol: 100, cha: 100 },
+            learnedTactics: [], learnedTraits: [], gimmickStatePayload: {}, chronicles: [],
+            pendingAptitudeBoosts: ['troop:CAVALRY'],
+        } as unknown as AcademyStateSnapshot;
+        const first = applyAcademyGraduation(child, pre);
+        const finalSnap = { ...pre, graduatedFactors: [] } as unknown as AcademyStateSnapshot;
+        const second = applyAcademyGraduation(first.general, finalSnap);
+        assert.equals('B', (second.general as unknown as { troopAptitude: Record<string, string> }).troopAptitude.CAVALRY);
+        assert.equals(JSON.stringify(first.general), JSON.stringify(second.general));
     });
 
     return suite;

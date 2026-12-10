@@ -10,7 +10,7 @@ import type { GachaConfig } from '../assets/scripts/core/models/GachaConfig';
 import type { GachaMainPoolConfig, GachaPoolDto, GachaWalletDto } from '../assets/scripts/core/gacha/GachaApi';
 import {
     buildPoolDetailRows, checkGachaAffordable, describeGachaAction, formatGachaWalletStrip, formatPoolBalance, formatResultBalance,
-    planGachaButton, syncMainPoolCosts, GACHA_WALLET_DISPLAY_ORDER,
+    planGachaButton, syncMainPoolCosts, GACHA_WALLET_DISPLAY_ORDER, describeGachaSpend,
 } from '../assets/scripts/core/gacha/GachaButtonRules';
 import { gachaApiView } from '../assets/scripts/ui/core/GachaApiTexts';
 import { GACHA_ACTION_NODES } from '../assets/scripts/ui/core/GachaActionBindings';
@@ -48,6 +48,12 @@ function hasNodeNamed(tree: unknown, name: string): boolean {
 
 export function createGachaButtonRulesSuite(): TestSuite {
     const suite = new TestSuite('GachaButtonRules (轉蛋按鈕稽核 / 資源顯示)');
+
+    suite.test('抽卡前確認文字：拆分扣券與靈玉、單一貨幣都寫清楚各扣多少', () => {
+        assert.equals('本次 10 抽將扣：召喚券 3 張＋靈玉 1050', describeGachaSpend(10, { currency: 'gems', cost: 1050, tickets: 3 }));
+        assert.equals('本次 10 抽將扣：召喚券 10 張', describeGachaSpend(10, { currency: 'tickets', cost: 10, tickets: 10 }));
+        assert.equals('本次 1 抽將扣：靈玉 150', describeGachaSpend(1, { currency: 'gems', cost: 150, tickets: 0 }));
+    });
 
     suite.test('資源列：七種資源全部顯示並帶數量', () => {
         const text = formatGachaWalletStrip(WALLET);
@@ -94,7 +100,7 @@ export function createGachaButtonRulesSuite(): TestSuite {
         assert.isFalse(blocked.ok);
     });
 
-    suite.test('價格鎖定（12/08、12/09 使用者裁定）：名將與限定 150／1500、紅顏 1／10 召喚券，主畫面資料與 config 一致', () => {
+    suite.test('價格鎖定（12/08、12/09 使用者裁定）：名將與限定 150／1500、紅顏券或靈玉 150／1500，主畫面資料與 config 一致', () => {
         const readRel = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
         const mainPools: Array<{ key: string; currencies: string[]; singleCost: number; tenCost: number }> = readRel('assets/resources/data/gacha-main-pools.json').pools;
         const configs: GachaConfig[] = readRel('assets/resources/data/gacha-config.json');
@@ -107,12 +113,12 @@ export function createGachaButtonRulesSuite(): TestSuite {
         assert.equals(150, limited.singleCost);
         assert.equals(1500, limited.tenCost);
         assert.equals(150, configs.find((c) => c.poolId === 'limited-pool')!.singlePullCost);
-        assert.equals('tickets', heroine.currencies.join(','));
-        assert.equals(1, heroine.singleCost);
-        assert.equals(10, heroine.tenCost);
+        assert.equals('tickets,gems', heroine.currencies.join(','));
+        assert.equals(150, heroine.singleCost);
+        assert.equals(1500, heroine.tenCost);
         const heroineCfg = configs.find((c) => c.poolId === 'support-pool')!;
         assert.equals('ticket', heroineCfg.currencyType!);
-        assert.equals(1, heroineCfg.singlePullCost!);
+        assert.equals(150, heroineCfg.singlePullCost!);
         const barTexts = gachaPullBarTexts();
         assert.equals('150', barTexts[GACHA_NODES.pullSingleCost]);
         assert.equals('1500', barTexts[GACHA_NODES.pullTenCost]);

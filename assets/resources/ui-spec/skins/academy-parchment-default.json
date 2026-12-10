@@ -1,0 +1,100 @@
+{
+  "id": "academy-parchment-default",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "academy.ux.page.bg": {
+      "kind": "color-rect",
+      "color": "#EFE4C8",
+      "alpha": 255
+    },
+    "academy.ux.topbar.bg": {
+      "kind": "color-rect",
+      "color": "#2A1F16",
+      "alpha": 255
+    },
+    "academy.ux.panel.bg": {
+      "kind": "color-rect",
+      "color": "#F8F1DE",
+      "alpha": 255
+    },
+    "academy.ux.panel.inner.bg": {
+      "kind": "color-rect",
+      "color": "#FBF6E8",
+      "alpha": 255
+    },
+    "academy.ux.card.bg": {
+      "kind": "color-rect",
+      "color": "#FFFDF5",
+      "alpha": 255
+    },
+    "academy.ux.drawer.bg": {
+      "kind": "color-rect",
+      "color": "#F4EAD2",
+      "alpha": 255
+    },
+    "academy.ux.button.bg": {
+      "kind": "color-rect",
+      "color": "#E0D3B2",
+      "alpha": 255
+    },
+    "academy.ux.button.primary.bg": {
+      "kind": "color-rect",
+      "color": "#7A5C3A",
+      "alpha": 255
+    },
+    "academy.ux.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 40,
+      "lineHeight": 48,
+      "color": "#3B2A17",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.ux.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 38,
+      "color": "#2B2118",
+      "overflow": "CLAMP"
+    },
+    "academy.ux.label.small": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#6B5230",
+      "overflow": "CLAMP"
+    },
+    "academy.ux.label.topbar": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 38,
+      "color": "#F3E9D2",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.ux.label.button": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 38,
+      "color": "#F3E9D2",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.ux.label.stat": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#7A5C3A",
+      "overflow": "CLAMP",
+      "isBold": true
+    }
+  }
+}
