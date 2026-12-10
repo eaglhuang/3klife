@@ -1285,6 +1285,8 @@ export class GameSession implements AcademyRecordPort {
     private _lineageQueue: LineageMilestone[] = [];
     /** 傳承分區（開蒙紀錄與傳承次數，PROG-2-11178）；存檔欄位 lineage */
     private _lineage: LineageSaveSlice = normalizeLineageSlice(undefined);
+    /** 開蒙紀錄與傳承次數（唯讀，傳承頁用） */
+    get lineage(): LineageSaveSlice { return this._lineage; }
     /** 傳承分區讀寫口：KaimengRiteService 用；只收 lineage 鍵，寫入後由呼叫端 save() 落地 */
     public get lineageSlicePort(): ISaveSlicePort {
         return {
