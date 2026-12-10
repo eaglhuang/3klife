@@ -1,0 +1,30 @@
+{
+  "_comment": "首戰前 3 回合補充提示（PROG-2-11581）：只在教學戰、只出一次、可跳過。不改任何戰場規則。第 1 回合教部署與結束回合、第 2 回合教放招（既有步驟），本檔提示 showFromTurn=3 起才換上浮窗，避免蓋掉既有步驟。trigger.kind=turn：回合落在 [minTurn,maxTurn] 時排入；vitality-drop：我方主將精力首次下降且回合 <= maxTurn 時排入。沿用首戰教學浮窗（battle.guide 卡），文字走 i18n 鍵（parts/BTLTIPS），message 為 zh-TW 後備。",
+  "autoDismissMs": 8000,
+  "tips": [
+    {
+      "id": "tactic",
+      "key": "battle.guide.early.tactic",
+      "message": "戰法：回合中可點「戰法」放主將戰法，會花計謀點和精力；不夠時按鈕會告訴你缺什麼。",
+      "target": "BattleHudScreen_button_1",
+      "showFromTurn": 3,
+      "trigger": { "kind": "turn", "minTurn": 3, "maxTurn": 3 }
+    },
+    {
+      "id": "food",
+      "key": "battle.guide.early.food",
+      "message": "糧草：每回合會回一些糧草，沒花完的可以留著，下一回合再派新兵上前線。",
+      "target": "TigerTallyRoot",
+      "showFromTurn": 3,
+      "trigger": { "kind": "turn", "minTurn": 3, "maxTurn": 3 }
+    },
+    {
+      "id": "vitality",
+      "key": "battle.guide.early.vitality",
+      "message": "精力：放戰法、奧義會消耗主將精力，見底就放不出來；奧義要精力超過一半才能發動。",
+      "target": "BattleHudScreen_div_12",
+      "showFromTurn": 3,
+      "trigger": { "kind": "vitality-drop", "maxTurn": 3 }
+    }
+  ]
+}
