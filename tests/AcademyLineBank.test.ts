@@ -53,7 +53,7 @@ export function createAcademyLineBankSuite(): TestSuite {
     suite.test('每把鍵至少 3 句；簡中無夾英文單字、期中不出現補考、答應過不過量', () => {
         const perKey = new Map<string, number>();
         for (const line of LIBRARY.lines) perKey.set(line.key, (perKey.get(line.key) ?? 0) + 1);
-        assert.equals(224, perKey.size, '224 把鍵都有句');
+        assert.equals(260, perKey.size, '260 把鍵都有句');
         for (const [key, n] of perKey) assert.isTrue(n >= 3, `${key} 只有 ${n} 句`);
         for (const line of LIBRARY.lines) {
             assert.isFalse(/[A-Za-z]{2,}/.test(line.textZhCn ?? ''), `簡中夾英文：${line.textZhCn}`);
@@ -64,7 +64,7 @@ export function createAcademyLineBankSuite(): TestSuite {
     });
 
     suite.test('情境目錄：互動類別、場景、心情、性格都在中台封閉集合內', () => {
-        assert.equals(56, contextCatalog.contexts.length, '56 個情境（48＋外出相遇 8）');
+        assert.equals(65, contextCatalog.contexts.length, '65 個情境（56＋學府節點 9）');
         const seen = new Set<string>();
         for (const ctx of contextCatalog.contexts) {
             assert.isFalse(seen.has(ctx.contextKey), `${ctx.contextKey} 不重複`);
@@ -127,7 +127,7 @@ export function createAcademyLineBankSuite(): TestSuite {
         assert.isTrue(await bank.ensure(), '重複 ensure 為真');
         assert.equals(1, loader.loads, '只讀檔一次');
         const keys = bank.keys();
-        assert.equals(224, keys.length, '56 情境 × 4 性格');
+        assert.equals(260, keys.length, '65 情境 × 4 性格');
         for (const key of keys) {
             const pick = bank.pickByKey(key);
             assert.isTrue(!!pick, `${key} 取得到句子`);
