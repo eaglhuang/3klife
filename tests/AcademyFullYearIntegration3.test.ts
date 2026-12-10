@@ -236,7 +236,7 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
         const again = settle(run, first.snapshot);
         assert.isFalse(again.prayer.applied, '重進不應再套用祈禱');
         assert.equals(statsOf(first.snapshot.stats), statsOf(again.snapshot.stats), '重進五維不應再加');
-        assert.equals(3, readGoddessPrayerResults(again.snapshot).length, '重進祈禱紀錄不應重複');
+        assert.equals(ACADEMY_YEARS, readGoddessPrayerResults(again.snapshot).length, '重進祈禱紀錄不應重複');
         assert.equals(first.rating.grade, again.rating.grade, '重進評級應一致');
         assert.equals(first.rating.score, again.rating.score, '重進評分應一致');
     });

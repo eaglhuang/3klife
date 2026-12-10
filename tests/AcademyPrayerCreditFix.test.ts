@@ -91,21 +91,21 @@ export function createAcademyPrayerCreditFixSuite(): TestSuite {
     });
 
     suite.test('舊檔補值：學年中途以本季訓練紀錄回補，不歸零', () => {
-        const n = normalizeAcademySnapshotP2(legacyMidYear(18, { str: 2, int: 1 }) as never) as unknown as AcademyStateSnapshot;
+        const n = normalizeAcademySnapshotP2(legacyMidYear(14, { str: 2, int: 1 }) as never) as unknown as AcademyStateSnapshot;
         assert.equals(2, n.yearTrainByStat!.str, '本季力量訓練保留');
         assert.equals(1, n.yearTrainByStat!.int);
         assert.isTrue(n.yearRingByStat !== undefined, '彩圈累計仍補空物件');
     });
 
     suite.test('舊檔補值：學年交界或沒有本季紀錄時補空，不憑空造值', () => {
-        const a = normalizeAcademySnapshotP2(legacyMidYear(24, { str: 3 }) as never) as unknown as AcademyStateSnapshot;
-        assert.equals(0, Object.keys(a.yearTrainByStat!).length, '第 24 回合剛結算完，新學年從空開始');
-        const b = normalizeAcademySnapshotP2(legacyMidYear(18) as never) as unknown as AcademyStateSnapshot;
+        const a = normalizeAcademySnapshotP2(legacyMidYear(18, { str: 3 }) as never) as unknown as AcademyStateSnapshot;
+        assert.equals(0, Object.keys(a.yearTrainByStat!).length, '第 18 回合剛結算完，新學年從空開始');
+        const b = normalizeAcademySnapshotP2(legacyMidYear(14) as never) as unknown as AcademyStateSnapshot;
         assert.equals(0, Object.keys(b.yearTrainByStat!).length);
     });
 
     suite.test('新檔已有累計時不被覆蓋', () => {
-        const s = { ...legacyMidYear(18, { str: 2 }), yearTrainByStat: { lea: 5 } } as unknown as AcademyStateSnapshot;
+        const s = { ...legacyMidYear(14, { str: 2 }), yearTrainByStat: { lea: 5 } } as unknown as AcademyStateSnapshot;
         const n = normalizeAcademySnapshotP2(s as never) as unknown as AcademyStateSnapshot;
         assert.equals(5, n.yearTrainByStat!.lea);
         assert.isTrue(n.yearTrainByStat!.str === undefined);
