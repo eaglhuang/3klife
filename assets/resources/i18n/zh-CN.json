@@ -6064,6 +6064,7 @@
   "ui.academy.outingmenu.reason.seasonLimit": "本季外出次数已用完",
   "ui.academy.outingmenu.reason.noNegative": "没有负面状态，不需要疗养",
   "ui.academy.outingmenu.reason.tutorBond": "羁绊未达门槛",
+  "ui.academy.moodhint.text": "心情差，训练容易失败，建议外出散心",
   "ui.academy.outingmenu.title": "外出与疗养",
   "ui.academy.outingmenu.effect": "心情 {0}　体力 {1}",
   "ui.academy.outingmenu.close": "返回",
