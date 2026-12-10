@@ -94,8 +94,8 @@ export class VictoryConfettiPool {
             node.angle = spec.x * 90 - 45;
             return;
         }
-        const top = height / 2 + PIECE_H;
-        const bottom = -height / 2 - PIECE_H;
+        const top = height / 2 + spec.h;
+        const bottom = -height / 2 - spec.h;
         node.angle = 0;
         let t;
         if (spec.burst) {

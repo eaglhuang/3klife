@@ -44,7 +44,7 @@ export function createVictoryCelebrationSuite(): TestSuite {
     suite.test('彩帶：尺寸放大、長條與方片混搭，約三分之一為 0.2 秒開場爆開片', () => {
         const a = planVictoryConfetti(CFG, false, false);
         assert.isTrue(a.some(s => s.shape === 'strip') && a.some(s => s.shape === 'square'));
-        for (const s of a) assert.isTrue(s.w >= 4 && s.w <= 8 && s.h >= 6 && s.h <= 14);
+        for (const s of a) assert.isTrue(s.w >= 13 && s.w <= 22 && s.h >= 18 && s.h <= 44);
         const burst = a.filter(s => s.burst);
         assert.equals(Math.floor(48 * 0.33), burst.length);
         for (const s of burst) assert.isTrue(s.delay >= 0.2 && s.delay < 0.3 && s.burstDx !== 0);

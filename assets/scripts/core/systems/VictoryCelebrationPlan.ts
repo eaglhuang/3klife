@@ -36,7 +36,7 @@ export interface VictoryConfettiSpec {
     readonly isStatic: boolean;
     /** 形狀：長條或小方片（混搭） */
     readonly shape: 'strip' | 'square';
-    /** 片寬、片長（像素）；長條 4～6 × 8～14，方片 6～8 見方 */
+    /** 片寬、片長（設計解析度像素，812x375 螢幕約 ×0.35）；長條 13～17 × 26～44，方片 18～22 見方 */
     readonly w: number;
     readonly h: number;
     /** 開場爆開片：從 (x, y) 出發向外噴 (burstDx, burstDy)（像素，y 向上為正），再落下 */
@@ -51,15 +51,15 @@ export const VICTORY_BURST_SEC = 0.35;
 /** 爆開片占比（鞭炮炸開），其餘為一般落下 */
 export const VICTORY_BURST_RATIO = 0.33;
 /** 爆開起點：標題兩側（橫向比例）與標題高度（由上緣起算的比例） */
-export const VICTORY_BURST_ORIGIN_X = 0.3;
+export const VICTORY_BURST_ORIGIN_X = 0.22;
 export const VICTORY_BURST_ORIGIN_Y = 0.12;
 
 function pieceShape(i: number): { shape: 'strip' | 'square'; w: number; h: number } {
     if (i % 3 === 2) {
-        const sz = 6 + (i % 2) * 2;
+        const sz = 18 + (i % 2) * 4;
         return { shape: 'square', w: sz, h: sz };
     }
-    return { shape: 'strip', w: 4 + (i % 3), h: 8 + (i % 4) * 2 };
+    return { shape: 'strip', w: 13 + (i % 3) * 2, h: 26 + (i % 4) * 6 };
 }
 
 export function clampConfettiDuration(durationSec: number): number {
@@ -96,14 +96,14 @@ export function planVictoryConfetti(config: VictoryConfettiConfig, reduceMotion:
                 y: VICTORY_BURST_ORIGIN_Y,
                 delay: bDelay,
                 fall: Math.min(1.7 + (i % 3) * 0.15, total - bDelay),
-                sway: side * (10 + (i % 4) * 5),
+                sway: side * (24 + (i % 4) * 10),
                 spin: side * (360 + (i % 3) * 120),
                 colorIndex,
                 isStatic: false,
                 ...look,
                 burst: true,
-                burstDx: side * (50 + (i % 5) * 26),
-                burstDy: 10 + (i % 4) * 16,
+                burstDx: side * (130 + (i % 5) * 55),
+                burstDy: 30 + (i % 4) * 30,
             });
             continue;
         }
@@ -114,7 +114,7 @@ export function planVictoryConfetti(config: VictoryConfettiConfig, reduceMotion:
             y: 0,
             delay,
             fall,
-            sway: side * (14 + (i % 4) * 6),
+            sway: side * (30 + (i % 4) * 12),
             spin: side * (200 + (i % 3) * 90),
             colorIndex,
             isStatic: false,
