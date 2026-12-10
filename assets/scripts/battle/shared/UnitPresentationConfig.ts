@@ -201,7 +201,7 @@ const ELITE_ART: Record<string, { troop: string; art: string }> = {
  * - 隊形比步兵拉開：馬身寬，用步兵站位三匹馬會疊成一團。
  * - gallop 週期 0.567 秒（橫向襲步：後遠→後近→前遠→前近→騰空），揚塵與蹄聲取每半週期一拍（每拍兩聲蹄響）；馬骨架本身有起伏，不再加整隊起伏。
  * - 合成骨架 v2（PROG-2-9738，50 個動作）已有 attack_spear／dodge／fall／retreat；舊骨架缺這些動作時由 fallback 退回 thrust／hit／gallop。
- * - 敵方（PROG-2-9959）：沒有紅騎兵骨架，沿用藍騎兵騎馬骨架加 ENEMY_CAVALRY_TINT 紅色調暫代，不再退回紅方步矛兵。
+ * - 敵方（PROG-2-9959）：原先沒有紅騎兵骨架，暫以藍騎兵騎馬骨架加 ENEMY_CAVALRY_TINT 紅色調暫代；現已接上紅騎兵骨架（見 CAVALRY_RED_NAME），僅紅骨架缺檔時才退回此暫代，不退回紅方步矛兵。
  */
 const CAVALRY_GALLOP_PERIOD_SEC = 0.5667;
 const CAVALRY_NAME = 'soldier_cavalry_blue';
@@ -241,7 +241,7 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
   soldierCache.set(cacheKey, config);
   return config;
 }
-/** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵目前只有我方藍色版。 */
+/** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵我方用藍骨架、敵方用紅骨架（見 cavalrySpineConfig）。 */
 export function troopSpineConfig(troop: string, isEnemy = false, tallyTemplateId?: string | null): UnitSpineConfig {
   // PROG-2-11072：騎兵系（虎符模板）我方依 troop-attack-profiles.json 的 cavalryLooks 染色；共用同一副骨架，不另載素材。敵方是紅骨架，不再疊色。
   if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig(true, cavalryLookFor(tallyTemplateId)?.tint);
