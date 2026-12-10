@@ -99,13 +99,22 @@
       "color": "#F2EDE4",
       "overflow": "SHRINK"
     },
+    "academy.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 18,
+      "lineHeight": 24,
+      "color": "#E8C677",
+      "overflow": "SHRINK",
+      "enableWrapText": true
+    },
     "academy.label.log": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 24,
       "lineHeight": 32,
       "color": "#F2EDE4",
-      "overflow": "CLAMP",
+      "overflow": "SHRINK",
       "enableWrapText": true
     },
     "academy.label.stat": {

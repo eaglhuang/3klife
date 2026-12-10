@@ -101,6 +101,33 @@
         "help.tip.intel.2",
         "help.tip.intel.3"
       ]
+    },
+    {
+      "id": "prisoner_ransom",
+      "titleKey": "help.tip.prisoner_ransom.title",
+      "lineKeys": [
+        "help.tip.prisoner_ransom.1",
+        "help.tip.prisoner_ransom.2",
+        "help.tip.prisoner_ransom.3"
+      ]
+    },
+    {
+      "id": "alliance",
+      "titleKey": "help.tip.alliance.title",
+      "lineKeys": [
+        "help.tip.alliance.1",
+        "help.tip.alliance.2",
+        "help.tip.alliance.3"
+      ]
+    },
+    {
+      "id": "fame",
+      "titleKey": "help.tip.fame.title",
+      "lineKeys": [
+        "help.tip.fame.1",
+        "help.tip.fame.2",
+        "help.tip.fame.3"
+      ]
     }
   ]
 }
