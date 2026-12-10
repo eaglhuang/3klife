@@ -31,6 +31,8 @@ export const API_COMMANDS = Object.freeze({
     'item.count': { kind: 'query', revGuard: false },
     'item.list': { kind: 'query', revGuard: false },
     'item.ledger': { kind: 'query', revGuard: false },
+    // 糧草入帳（府庫軍糧 military.food，夾在上限內）：開局出身等系統來源入帳
+    'grain.grant': { kind: 'cmd', revGuard: false },
     'shop.sell': { kind: 'cmd', revGuard: false },
     'shop.sell.prices': { kind: 'query', revGuard: false },
     'market.list.sell': { kind: 'cmd', revGuard: false },
@@ -197,6 +199,13 @@ export interface ShopSellResult {
 export interface ShopSellPricesResult {
     currency: string;
     prices: { itemId: string; unitSilver: number; band: 'high' | 'low' | 'normal' }[];
+}
+
+/** grain.grant：糧草入帳。granted 為實際入帳量；超過糧草上限的部分記在 lost（不折金）；value 為入帳後糧草。 */
+export interface GrainGrantResult {
+    granted: number;
+    lost: number;
+    value: number;
 }
 
 export interface ItemGrantResult {

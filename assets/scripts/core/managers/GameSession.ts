@@ -5108,6 +5108,14 @@ export class GameSession implements AcademyRecordPort {
         return { applied: value - before, value };
     }
 
+    /** 糧草入帳（grain.grant 的宿主端）：府庫軍糧加上 amount，夾在 0～糧草上限；超出部分不入帳也不折金。不寫檔，由呼叫端存檔。 */
+    public creditMilitaryFood(amount: number): { applied: number; value: number } {
+        const before = this._military.food;
+        const value = Math.max(0, Math.min(this._military.foodCap, before + Math.trunc(amount)));
+        this._military = { ...this._military, food: value };
+        return { applied: value - before, value };
+    }
+
     /** 測試工具 2.0：直接設定數值（recruitRegen／woundedCamp／discoveryLevel）；不寫檔 */
     public debugSetStat(key: 'recruitRegen' | 'woundedCamp' | 'discoveryLevel', value: number): number {
         const next = Math.max(0, Math.trunc(value));

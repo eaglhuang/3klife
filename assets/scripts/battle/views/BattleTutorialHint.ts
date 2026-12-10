@@ -2,7 +2,7 @@
 import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL } from '../../core/config/Constants';
 import { FirstBattleOperationGuide, type OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 /** 放招講完（④ 勝負）後，提示自己收掉的秒數：放完即消失、不霸佔畫面（PROG-2-10136） */
 export const TUTORIAL_HINT_AUTO_DISMISS_MS = 10000;
 
