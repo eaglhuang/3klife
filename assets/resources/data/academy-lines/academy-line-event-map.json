@@ -59,6 +59,15 @@
     "encounter.hill.met": "academy-encounter-hill-met",
     "encounter.hill.bond": "academy-encounter-hill-bond",
     "encounter.garden.met": "academy-encounter-garden-met",
-    "encounter.garden.bond": "academy-encounter-garden-bond"
+    "encounter.garden.bond": "academy-encounter-garden-bond",
+    "enroll": "academy-enroll-greet",
+    "training.success": "academy-train-success",
+    "training.fail": "academy-train-fail",
+    "rest": "academy-rest",
+    "summer_camp": "academy-summer-camp",
+    "coming_of_age": "academy-coming-of-age",
+    "buy_skill": "academy-buy-skill",
+    "hall_upgrade": "academy-hall-upgrade",
+    "mentor_thanks": "academy-mentor-thanks"
   }
 }
