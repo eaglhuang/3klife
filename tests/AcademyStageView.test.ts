@@ -90,6 +90,8 @@ export function createAcademyStageViewSuite(): TestSuite {
         assert.equals('normal', normal.tier);
         const fail = trainFxScript({ ...FX, failed: true }, stats(20), stats(20), {}, same);
         assert.equals('fail', fail.tier);
+        assert.equals('', normal.reward);
+        assert.equals('學識點 +2', trainFxScript(FX, stats(20), stats(20), {}, same, '學識點 +2').reward);
         assert.isTrue(rainbow.durationSec > normal.durationSec && rainbow.sparks > normal.sparks);
     });
 

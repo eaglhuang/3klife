@@ -141,6 +141,11 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
     }
     state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    // 五維總分歷史：缺值或壞值回空陣列；只留有限非負數，截成最新 36 筆
+    const history: unknown = state.turnTotalHistory;
+    state.turnTotalHistory = Array.isArray(history)
+        ? history.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0).slice(-36)
+        : [];
     state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
     if (state.talentAwakenEffect !== undefined) {
         const effect = readTalentAwakenEffect(state.talentAwakenEffect);
