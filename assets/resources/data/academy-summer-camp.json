@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "_note": "夏訓（避暑講學）提案數值，建議值待 PM 校準（12/09，依畫面稿 71-summer-camp）。效果倍率以百分比整數表示（150 = ×1.5）；focusPct 為主修屬性倍率，其餘屬性用 otherPct；outingEvents 為本次夏訓附帶的出遊事件次數。",
+  "turns": 4,
+  "energyCostPerTurn": 8,
+  "energyFloor": 50,
+  "policies": {
+    "WEN": {
+      "label": "文院",
+      "description": "智、政為主，適合謀士、內政路線",
+      "focusPct": { "int": 150, "pol": 150 },
+      "otherPct": 80,
+      "outingEvents": 0
+    },
+    "WU": {
+      "label": "武館",
+      "description": "力、統為主，適合猛將、統帥路線",
+      "focusPct": { "str": 150, "lea": 150 },
+      "otherPct": 80,
+      "outingEvents": 0
+    },
+    "YOUXUE": {
+      "label": "遊學",
+      "description": "魅為主，附帶一次外出事件",
+      "focusPct": { "cha": 150 },
+      "otherPct": 100,
+      "outingEvents": 1
+    },
+    "BALANCED": {
+      "label": "均衡",
+      "description": "五維平均加成，不冒險",
+      "focusPct": { "str": 120, "lea": 120, "int": 120, "pol": 120, "cha": 120 },
+      "otherPct": 120,
+      "outingEvents": 0
+    }
+  }
+}
