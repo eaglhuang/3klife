@@ -14,6 +14,7 @@ import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
+import type { BurstContributor, BurstPolicyId, BurstState } from '../LineageBurst';
 import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
 import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
 import type { AcademyGuideProgress } from './AcademyGuideSteps';
@@ -231,6 +232,10 @@ export interface AcademyStateSnapshot {
     outingEncounterCandidates?: string[];
     /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
     lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+    /** 傳承爆發輸入（傳承師與祖代、方針、存檔種子）；缺值＝這一局沒有爆發（舊快照；爆發回合由 lineage-burst-config.json 決定） */
+    lineageBurst?: { policy: BurstPolicyId; contributors: BurstContributor[]; saveSeed: number; childKey: string };
+    /** 傳承爆發累計結果；有爆發資料且經過爆發回合後才出現 */
+    burstState?: BurstState;
     /** 每回合結束時的五維總分，最多 36 筆（最新在尾端），供期中目標畫面算趨勢；舊存檔缺值讀為空陣列 */
     turnTotalHistory?: number[];
     /** 外出相遇產生、尚未交給結緣系統套用的好感寫入指令（giftToFemale 用）；缺值為沒有 */

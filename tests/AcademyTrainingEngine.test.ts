@@ -397,7 +397,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(gainHigh > gainLow);
     });
 
-    suite.test('第 18 回合期中達標（五維合計 ≥ 620）：各項 +5、心情 +10，寫入「期中達標」', () => {
+    suite.test('第 18 回合期中達標（五維合計 ≥ 600）：各項 +5、心情 +10，寫入「期中達標」', () => {
         const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
@@ -502,11 +502,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(null, dueSeasonEventIndex(36, [0, 1, 2, 3]));
     });
 
-    suite.test('期中達標門檻（midtermGoalMet）：五維合計 619 未達、620 達標；門檻取自規則表', () => {
-        assert.equals(620, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
-        assert.isFalse(midtermGoalMet({ str: 124, lea: 124, int: 124, pol: 124, cha: 123 }));
-        assert.isTrue(midtermGoalMet({ str: 124, lea: 124, int: 124, pol: 124, cha: 124 }));
-        assert.isTrue(midtermGoalMet({ str: 124, lea: 124, int: 124, pol: 124, cha: 125 }));
+    suite.test('期中達標門檻（midtermGoalMet）：五維合計 599 未達、600 達標；門檻取自規則表', () => {
+        assert.equals(600, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
+        assert.isFalse(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 119 }));
+        assert.isTrue(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 120 }));
+        assert.isTrue(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 121 }));
         assert.isFalse(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 0 }));
     });
 
