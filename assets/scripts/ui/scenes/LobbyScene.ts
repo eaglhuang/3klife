@@ -115,6 +115,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
+import { isFullscreenPageOpen, isFullscreenPageNode, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
@@ -224,6 +225,7 @@ import { OpeningOfferPopupController } from '../core/OpeningOfferPopupController
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
+import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedbackPopupController';
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
@@ -721,6 +723,13 @@ export class LobbyScene extends Component {
     /** 登入讀檔時擷取的未讀日報／晨報；面板掛好後開啟（PROG-2-1192） */
     private _dailyReport: DailyReportController | null = null;
     private _dailyReportHost: UIScreenPreviewHost | null = null;
+    /** 全畫面頁（學府修業）開著時延後的日報，關閉後補開（FullscreenPageGate） */
+    private _dailyReportDeferred = false;
+    /** 全畫面頁開著時延後的季報開啟動作，關閉後補開 */
+    private _deferredSeasonReportOpen: (() => void) | null = null;
+    /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
+    private readonly _suppressedOverlayNames = new Set<string>();
+    private readonly _watchedFullscreenNodes = new WeakSet<Node>();
     private _rival: RivalDiplomacyController | null = null;
     private _hallBoardHost: UIScreenPreviewHost | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
@@ -1083,6 +1092,7 @@ export class LobbyScene extends Component {
             { id: 'SeasonEventPopup', run: () => this._mountSeasonEventPopup() },
             { id: 'MindMailbox', run: () => this._mountMindMailbox() },
             { id: 'LineagePopup', run: () => this._mountLineagePopup() },
+            { id: 'FactorFeedbackPopup', run: () => this._mountFactorFeedbackPopup() },
             { id: 'QuickSortiePopup', run: () => this._mountQuickSortiePopup() },
             { id: 'SeasonPass', run: () => this._mountSeasonPass() },
             { id: 'MentorBorrow', run: () => this._mountMentorBorrow() },
@@ -1889,6 +1899,24 @@ export class LobbyScene extends Component {
         if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
     }
 
+    /** 第二代因子回饋彈窗（PROG-2-11327）：季末出現及冠隊首時開一次 */
+    private async _mountFactorFeedbackPopup(): Promise<void> {
+        const popup = new FactorInheritFeedbackPopupController<UIScreenPreviewHost>({
+            mountHost: (bindings) => this._mountPreviewScreenHost('FactorFeedbackHost', 'factor-inherit-feedback-screen', bindings),
+            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            translate: (key, fallback) => { const text = services().i18n.t(key); return text && text !== key ? text : fallback; },
+        });
+        await popup.mount();
+        let shownFor: string | null = null;
+        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => {
+            const session = services().session;
+            const head = session.pendingLineageMilestone;
+            if (head?.kind !== 'coming-of-age' || shownFor === head.generalId) return;
+            const child = session.roster.find((g) => g.id === head.generalId);
+            if (popup.open(head.generalName, child?.genes, session.factorDictionary)) shownFor = head.generalId;
+        }));
+    }
+
     private _openSeasonChronicle(trigger: ChronicleTrigger): void {
         const popup = this._seasonChroniclePopup;
         if (!popup?.host || !services().session.chronicleShouldOpen(trigger)) return;
@@ -2001,8 +2029,8 @@ export class LobbyScene extends Component {
         await this._ensureTacticNames();
         const session = services().session;
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
-            mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
-            mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
+            mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
+            mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
             tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
             // 修業舞台（PROG-2-11272）：課程卡、立繪、訓練演出
@@ -3413,6 +3441,60 @@ export class LobbyScene extends Component {
         this._tournamentHost.node.active = false;
     }
 
+    /** 全畫面頁宿主（修業）顯示狀態變化時，排到下一幀同步大廳浮層與報表讓位（同幀切換不閃） */
+    private _watchFullscreenHost(host: UIScreenPreviewHost): UIScreenPreviewHost {
+        if (isFullscreenPageNode(host.node.name) && !this._watchedFullscreenNodes.has(host.node)) {
+            this._watchedFullscreenNodes.add(host.node);
+            host.node.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
+        }
+        this._scheduleFullscreenSync();
+        return host;
+    }
+
+    private _scheduleFullscreenSync(): void {
+        this.unschedule(this._syncFullscreenPages);
+        this.scheduleOnce(this._syncFullscreenPages, 0);
+    }
+
+    private readonly _syncFullscreenPages = (): void => {
+        if (!this.node?.isValid) return;
+        const open = isFullscreenPageOpen(this.node.children);
+        if (open) {
+            // 全畫面頁開著：首年目標面板與榮譽牆收起，日報顯示中就延後到回大廳再開
+            this._suppressLobbyOverlays(true);
+            if (this._dailyReportHost?.node.active) {
+                this._dailyReportHost.node.active = false;
+                this._dailyReportDeferred = true;
+            }
+            return;
+        }
+        this._suppressLobbyOverlays(false);
+        // 回大廳：年份首年目標面板由進度刷新決定顯示與否；延後的日報與季報依序補開
+        void this._settleYear1Goals();
+        if (this._dailyReportDeferred) {
+            this._dailyReportDeferred = false;
+            this._openDailyReportIfPending();
+        }
+        const deferredSeason = this._deferredSeasonReportOpen;
+        this._deferredSeasonReportOpen = null;
+        deferredSeason?.();
+    };
+
+    /** 收起／還原大廳浮層（首年目標面板、榮譽牆全頁與入口）。首年面板還原交給 _settleYear1Goals 依進度決定 */
+    private _suppressLobbyOverlays(hide: boolean): void {
+        if (hide) {
+            for (const name of LOBBY_OVERLAY_NODE_NAMES) {
+                const node = this.node.getChildByName(name);
+                if (node?.active) { node.active = false; this._suppressedOverlayNames.add(name); }
+            }
+            return;
+        }
+        for (const name of this._suppressedOverlayNames) {
+            if (name !== 'Year1GoalsHost') this.node.getChildByName(name)?.setActive?.(true);
+        }
+        this._suppressedOverlayNames.clear();
+    }
+
     /** 諸侯來訪互動（PROG-2-11255）：掛載宿主並綁定台詞、玩家資源與諸侯邦交寫回；面板維持隱藏，季報來了才顯示 */
     private _mountLordInteraction(): void {
         const hostNode = this.node.getChildByName('LordInteractionHost') ?? new Node('LordInteractionHost');
@@ -3465,6 +3547,12 @@ export class LobbyScene extends Component {
         if (!this._dailyReportHost) return;
         // 新玩家／開場進行中不開日報（issue #2099 第 10 項）：首日日報只是「首次生成」，疊在開場與載入上反而擋路
         const report = this._isNewPlayer || this._isOpeningInProgress() ? null : this._dailyReport;
+        // 學府修業等全畫面頁開著：日報延後，關閉全畫面頁回大廳後再開（FullscreenPageGate）
+        if (report && isFullscreenPageOpen(this.node.children)) {
+            this._dailyReportHost.node.active = false;
+            this._dailyReportDeferred = true;
+            return;
+        }
         this._dailyReportHost.node.active = report !== null;
         if (!report) return;
         this._bringNodeToFront(this._dailyReportHost.node);
@@ -4357,6 +4445,8 @@ export class LobbyScene extends Component {
         const goals = this._year1Goals;
         const panel = this._year1Panel;
         if (!goals || !panel) return;
+        // 全畫面頁（修業）開著時不刷新、不顯示首年目標面板；回大廳後由同步流程再刷新
+        if (isFullscreenPageOpen(this.node.children)) { panel.node.active = false; return; }
         // 新玩家開場（信、名將登場、宿命轉蛋）期間不顯示進度條也不領獎；開場結束後再接手
         if (this._isOpeningInProgress() || services().session.openingPhase !== null) {
             panel.node.active = false;
@@ -8291,10 +8381,15 @@ export class LobbyScene extends Component {
                 // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
                 this._seasonFlowPending = true;
                 // 開啟失敗（例如面板控制器拋錯）要留 warn 並照常走後續流程，不能變成未處理的 pageerror 把季報佇列卡住
-                void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) resolve(); else this._seasonSkipButton.raise(); }, (error) => {
-                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季報開啟失敗，略過直接進後續流程', error);
-                    resolve();
-                });
+                const openSeasonReport = (): void => {
+                    void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) resolve(); else this._seasonSkipButton.raise(); }, (error) => {
+                        UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季報開啟失敗，略過直接進後續流程', error);
+                        resolve();
+                    });
+                };
+                // 全畫面頁（修業）開著時季報延後，回大廳後才開；等待中的流程不會因此被跳過
+                if (isFullscreenPageOpen(this.node.children)) this._deferredSeasonReportOpen = openSeasonReport;
+                else openSeasonReport();
             });
             // 前段佇列：任務回報疊（有開才排）→ 季報 → 季末小報，一次只開一則，收起後才輪下一則（PROG-2-11020）
             const queue = new SeasonPopupQueue();
