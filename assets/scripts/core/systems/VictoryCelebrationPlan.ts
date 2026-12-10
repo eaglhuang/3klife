@@ -34,6 +34,32 @@ export interface VictoryConfettiSpec {
     readonly colorIndex: number;
     /** 靜態點綴：不位移不轉動 */
     readonly isStatic: boolean;
+    /** 形狀：長條或小方片（混搭） */
+    readonly shape: 'strip' | 'square';
+    /** 片寬、片長（像素）；長條 4～6 × 8～14，方片 6～8 見方 */
+    readonly w: number;
+    readonly h: number;
+    /** 開場爆開片：從 (x, y) 出發向外噴 (burstDx, burstDy)（像素，y 向上為正），再落下 */
+    readonly burst: boolean;
+    readonly burstDx: number;
+    readonly burstDy: number;
+}
+
+/** 開場爆開時間點（秒）與噴出歷時（秒） */
+export const VICTORY_BURST_DELAY_SEC = 0.2;
+export const VICTORY_BURST_SEC = 0.35;
+/** 爆開片占比（鞭炮炸開），其餘為一般落下 */
+export const VICTORY_BURST_RATIO = 0.33;
+/** 爆開起點：標題兩側（橫向比例）與標題高度（由上緣起算的比例） */
+export const VICTORY_BURST_ORIGIN_X = 0.3;
+export const VICTORY_BURST_ORIGIN_Y = 0.12;
+
+function pieceShape(i: number): { shape: 'strip' | 'square'; w: number; h: number } {
+    if (i % 3 === 2) {
+        const sz = 6 + (i % 2) * 2;
+        return { shape: 'square', w: sz, h: sz };
+    }
+    return { shape: 'strip', w: 4 + (i % 3), h: 8 + (i % 4) * 2 };
 }
 
 export function clampConfettiDuration(durationSec: number): number {
@@ -53,12 +79,32 @@ export function planVictoryConfetti(config: VictoryConfettiConfig, reduceMotion:
     const count = resolveConfettiCount(config, reduceMotion, lowEnd);
     const total = clampConfettiDuration(config.durationSec);
     const specs: VictoryConfettiSpec[] = [];
+    const burstCount = reduceMotion ? 0 : Math.floor(count * VICTORY_BURST_RATIO);
     for (let i = 0; i < count; i++) {
         const side = i % 2 === 0 ? 1 : -1;
         const x = (0.07 + i * 0.618034) % 1;
         const colorIndex = i % VICTORY_CONFETTI_COLORS.length;
+        const look = pieceShape(i);
         if (reduceMotion) {
-            specs.push({ x, y: 0.04 + (i % 3) * 0.05, delay: 0, fall: 0, sway: 0, spin: 0, colorIndex, isStatic: true });
+            specs.push({ x, y: 0.04 + (i % 3) * 0.05, delay: 0, fall: 0, sway: 0, spin: 0, colorIndex, isStatic: true, ...look, burst: false, burstDx: 0, burstDy: 0 });
+            continue;
+        }
+        if (i < burstCount) {
+            const bDelay = VICTORY_BURST_DELAY_SEC + (i % 3) * 0.02;
+            specs.push({
+                x: 0.5 + side * VICTORY_BURST_ORIGIN_X,
+                y: VICTORY_BURST_ORIGIN_Y,
+                delay: bDelay,
+                fall: Math.min(1.7 + (i % 3) * 0.15, total - bDelay),
+                sway: side * (10 + (i % 4) * 5),
+                spin: side * (360 + (i % 3) * 120),
+                colorIndex,
+                isStatic: false,
+                ...look,
+                burst: true,
+                burstDx: side * (50 + (i % 5) * 26),
+                burstDy: 10 + (i % 4) * 16,
+            });
             continue;
         }
         const delay = (i % 6) * 0.1;
@@ -72,6 +118,10 @@ export function planVictoryConfetti(config: VictoryConfettiConfig, reduceMotion:
             spin: side * (200 + (i % 3) * 90),
             colorIndex,
             isStatic: false,
+            ...look,
+            burst: false,
+            burstDx: 0,
+            burstDy: 0,
         });
     }
     return specs;

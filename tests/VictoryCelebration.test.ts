@@ -26,10 +26,10 @@ const CFG = cfgJson.celebration as VictoryConfettiConfig;
 export function createVictoryCelebrationSuite(): TestSuite {
     const suite = new TestSuite('VictoryCelebration (勝利彩帶與主將姿勢)');
 
-    suite.test('彩帶：預設 36 枚、低階 16 枚，節點數不超過設定上限', () => {
+    suite.test('彩帶：預設 48 枚、低階 16 枚，節點數不超過設定上限', () => {
         assert.equals(CFG.confettiCount.default, planVictoryConfetti(CFG, false, false).length);
         assert.equals(CFG.confettiCount.lowEnd, planVictoryConfetti(CFG, false, true).length);
-        assert.isTrue(planVictoryConfetti(CFG, false, false).length <= 36);
+        assert.isTrue(planVictoryConfetti(CFG, false, false).length <= 48);
     });
 
     suite.test('彩帶：全部在 1.5～2.5 秒內落完並停止', () => {
@@ -39,6 +39,15 @@ export function createVictoryCelebrationSuite(): TestSuite {
             const e = confettiEndSec(planVictoryConfetti({ ...CFG, durationSec: sec }, false, false));
             assert.isTrue(e <= VICTORY_CONFETTI_MAX_SEC + 1e-9);
         }
+    });
+
+    suite.test('彩帶：尺寸放大、長條與方片混搭，約三分之一為 0.2 秒開場爆開片', () => {
+        const a = planVictoryConfetti(CFG, false, false);
+        assert.isTrue(a.some(s => s.shape === 'strip') && a.some(s => s.shape === 'square'));
+        for (const s of a) assert.isTrue(s.w >= 4 && s.w <= 8 && s.h >= 6 && s.h <= 14);
+        const burst = a.filter(s => s.burst);
+        assert.equals(Math.floor(48 * 0.33), burst.length);
+        for (const s of burst) assert.isTrue(s.delay >= 0.2 && s.delay < 0.3 && s.burstDx !== 0);
     });
 
     suite.test('彩帶：顏色索引都在金紅色表內、同輸入同輸出', () => {

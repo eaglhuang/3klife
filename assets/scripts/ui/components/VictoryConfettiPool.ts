@@ -1,9 +1,10 @@
 // @spec-source → 戰鬥勝利結算畫面規格書.md (doc_spec_1605) §3 慶祝演出、實作卡 PROG-2-11577
 import { Color, Graphics, Node, tween, UIOpacity, UITransform, Vec3 } from 'cc';
-import { VICTORY_CONFETTI_COLORS, type VictoryConfettiSpec } from '../../core/systems/VictoryCelebrationPlan';
+import { VICTORY_BURST_SEC, VICTORY_CONFETTI_COLORS, type VictoryConfettiSpec } from '../../core/systems/VictoryCelebrationPlan';
 
-const PIECE_W = 9;
-const PIECE_H = 20;
+/** 節點預設尺寸；每次啟動依 spec 重設 */
+const PIECE_W = 6;
+const PIECE_H = 12;
 const FADE_SEC = 0.35;
 
 function hexColor(hex: string): Color {
@@ -75,10 +76,11 @@ export class VictoryConfettiPool {
 
     private _launch(node: Node, spec: VictoryConfettiSpec, width: number, height: number): void {
         const g = node.getComponent(Graphics);
+        node.getComponent(UITransform)?.setContentSize(spec.w, spec.h);
         if (g) {
             g.clear();
             g.fillColor = hexColor(VICTORY_CONFETTI_COLORS[spec.colorIndex % VICTORY_CONFETTI_COLORS.length]);
-            g.rect(-PIECE_W / 2, -PIECE_H / 2, PIECE_W, PIECE_H);
+            g.rect(-spec.w / 2, -spec.h / 2, spec.w, spec.h);
             g.fill();
         }
         const opacity = node.getComponent(UIOpacity);
@@ -94,14 +96,29 @@ export class VictoryConfettiPool {
         }
         const top = height / 2 + PIECE_H;
         const bottom = -height / 2 - PIECE_H;
-        node.setPosition(x, top, 0);
         node.angle = 0;
-        const half = spec.fall / 2;
-        const t = tween(node)
-            .delay(spec.delay)
-            .to(half, { position: new Vec3(x + spec.sway, (top + bottom) / 2, 0), angle: spec.spin / 2 })
-            .to(half, { position: new Vec3(x - spec.sway * 0.5, bottom, 0), angle: spec.spin })
-            .call(() => this._release(node));
+        let t;
+        if (spec.burst) {
+            // 鞭炮炸開：先從標題兩側快速向外噴，再自然落下
+            const y0 = height / 2 - spec.y * height;
+            const bx = x + spec.burstDx;
+            const by = y0 + spec.burstDy;
+            const rest = Math.max(0.2, spec.fall - VICTORY_BURST_SEC);
+            node.setPosition(x, y0, 0);
+            t = tween(node)
+                .delay(spec.delay)
+                .to(VICTORY_BURST_SEC, { position: new Vec3(bx, by, 0), angle: spec.spin * 0.3 }, { easing: 'quadOut' })
+                .to(rest, { position: new Vec3(bx + spec.sway, bottom, 0), angle: spec.spin }, { easing: 'quadIn' })
+                .call(() => this._release(node));
+        } else {
+            node.setPosition(x, top, 0);
+            const half = spec.fall / 2;
+            t = tween(node)
+                .delay(spec.delay)
+                .to(half, { position: new Vec3(x + spec.sway, (top + bottom) / 2, 0), angle: spec.spin / 2 })
+                .to(half, { position: new Vec3(x - spec.sway * 0.5, bottom, 0), angle: spec.spin })
+                .call(() => this._release(node));
+        }
         t.start();
         // 落到後半段逐漸淡出，避免硬切
         if (opacity) {
