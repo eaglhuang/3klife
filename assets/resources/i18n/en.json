@@ -6058,6 +6058,7 @@
   "ui.academy.outingmenu.reason.seasonLimit": "No outings left this season",
   "ui.academy.outingmenu.reason.noNegative": "No negative status to recover from",
   "ui.academy.outingmenu.reason.tutorBond": "Bond not high enough yet",
+  "ui.academy.moodhint.text": "Low spirits: training is more likely to fail. Consider going out to relax.",
   "ui.academy.outingmenu.title": "Outings & Recovery",
   "ui.academy.outingmenu.effect": "Mood {0}  Energy {1}",
   "ui.academy.outingmenu.close": "Back",

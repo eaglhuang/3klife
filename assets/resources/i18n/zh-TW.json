@@ -6058,6 +6058,7 @@
   "ui.academy.outingmenu.reason.seasonLimit": "本季外出次數已用完",
   "ui.academy.outingmenu.reason.noNegative": "沒有負面狀態，不需要療養",
   "ui.academy.outingmenu.reason.tutorBond": "羈絆未達門檻",
+  "ui.academy.moodhint.text": "心情差，訓練容易失敗，建議外出散心",
   "ui.academy.outingmenu.title": "外出與療養",
   "ui.academy.outingmenu.effect": "心情 {0}　體力 {1}",
   "ui.academy.outingmenu.close": "返回",

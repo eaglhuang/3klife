@@ -6058,6 +6058,7 @@
   "ui.academy.outingmenu.reason.seasonLimit": "今季の外出回数は使い切りました",
   "ui.academy.outingmenu.reason.noNegative": "負の状態がないので療養は不要です",
   "ui.academy.outingmenu.reason.tutorBond": "絆がまだ足りません",
+  "ui.academy.moodhint.text": "気分が沈んでいます。訓練に失敗しやすいので、外出して気分転換しましょう。",
   "ui.academy.outingmenu.title": "外出と療養",
   "ui.academy.outingmenu.effect": "気分 {0}　体力 {1}",
   "ui.academy.outingmenu.close": "戻る",
