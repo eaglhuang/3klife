@@ -14,6 +14,7 @@ import {
     ACADEMY_TOTAL_TURNS,
     ACADEMY_YEAR_TURNS,
     type AcademyActionPayload,
+    type AcademyChronicle,
     type AcademyInterruptKind,
     type AcademyStateSnapshot,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -60,7 +61,7 @@ function legacySave(turn: number, prayerYears: number[]): Record<string, unknown
     base.interruptOptions = [];
     base.yearTrainByStat = { int: 6 };
     // 舊制特徵：舊期中（第 12 回合）、舊弱冠（第 24 回合）已發生時留下的紀事（回合早於新制 18／27）
-    const chron = (t: number, kind: string, title: string) => ({ turn: t, kind, title, description: '', highlightScore: 1 });
+    const chron = (t: number, kind: AcademyChronicle['kind'], title: string): AcademyChronicle => ({ turn: t, kind, title, description: '', highlightScore: 1 });
     if (turn >= 13) base.chronicles = [...base.chronicles, chron(12, 'MIDTERM_CHOICE', '期中考評')];
     if (turn >= 25) base.chronicles = [...base.chronicles, chron(24, 'COMING_OF_AGE', '弱冠加冠禮')];
     if (prayerYears.length > 0) {
