@@ -14,8 +14,10 @@ import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
+import type { BurstContributor, BurstPolicyId, BurstState } from '../LineageBurst';
 import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
 import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
+import type { AcademyGuideProgress } from './AcademyGuideSteps';
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
@@ -206,6 +208,8 @@ export interface AcademyStateSnapshot {
     seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
+    /** 阿米第一年導覽進度（PROG-2-11294 資料與邏輯、PROG-2-11341 接線）；缺值為尚未看過任何一步，見 readAcademyGuideProgress */
+    academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
     graduatedFactors?: AcademyFactorRecord[];
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
@@ -228,6 +232,10 @@ export interface AcademyStateSnapshot {
     outingEncounterCandidates?: string[];
     /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
     lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+    /** 傳承爆發輸入（傳承師與祖代、方針、存檔種子）；缺值＝這一局沒有爆發（舊快照；爆發回合由 lineage-burst-config.json 決定） */
+    lineageBurst?: { policy: BurstPolicyId; contributors: BurstContributor[]; saveSeed: number; childKey: string };
+    /** 傳承爆發累計結果；有爆發資料且經過爆發回合後才出現 */
+    burstState?: BurstState;
     /** 每回合結束時的五維總分，最多 36 筆（最新在尾端），供期中目標畫面算趨勢；舊存檔缺值讀為空陣列 */
     turnTotalHistory?: number[];
     /** 外出相遇產生、尚未交給結緣系統套用的好感寫入指令（giftToFemale 用）；缺值為沒有 */

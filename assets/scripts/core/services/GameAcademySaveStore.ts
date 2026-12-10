@@ -19,6 +19,7 @@ import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
 import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
+import { readAcademyGuideProgress } from '../systems/nurture/AcademyGuideSteps';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
 import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
@@ -153,6 +154,7 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         else delete state.talentAwakenEffect;
     }
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    if (state.academyGuide !== undefined) state.academyGuide = readAcademyGuideProgress(state.academyGuide);
     // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）
     if (state.midtermMissed !== undefined && typeof state.midtermMissed !== 'boolean') {
         const flag: unknown = state.midtermMissed;

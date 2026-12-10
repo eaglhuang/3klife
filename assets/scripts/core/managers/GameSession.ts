@@ -508,6 +508,7 @@ import {
     recoverVitalityOneSeason,
     settleBattle,
 } from '../systems/BattleRoster';
+import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
 
 /** 倉庫擴容次數的庫存標記道具 id（PROG-2-1103） */
 export const WAREHOUSE_EXPANSION_ITEM = 'warehouse.expansion';
@@ -2383,6 +2384,17 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeWorks(): LifeWorksLedger { return this._lifeWorks; }
 
+    /** 雜貨鋪市場狀態（季價、近期成交紀錄）：存檔欄位 groceryMarket，舊檔缺值讀回空市場 */
+    private _groceryMarket: GroceryMarketSave = EMPTY_GROCERY_MARKET;
+
+    public get groceryMarket(): GroceryMarketSave { return this._groceryMarket; }
+
+    /** 寫入雜貨鋪市場狀態；有自動存檔就存一次 */
+    public setGroceryMarket(save: GroceryMarketSave): void {
+        this._groceryMarket = save;
+        if (this._autoSave && this._save) void this.save();
+    }
+
     /** 人員占用宿主：ServiceLoader 把它掛到本機 API 的 occupancy.* 命令 */
     public get occupancyHost(): OccupancyHost {
         return { service: this._occupancy };
@@ -3934,6 +3946,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
         this._lifeWorks = new LifeWorksLedger();
+        this._groceryMarket = EMPTY_GROCERY_MARKET;
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
         this._inventoryRecords = [];
@@ -9474,6 +9487,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
             ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
+            ...(this._groceryMarket.log.length > 0 || Object.keys(this._groceryMarket.prevPrice).length > 0 ? { groceryMarket: this._groceryMarket } : {}),
         };
     }
 
@@ -9707,6 +9721,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
+        this._groceryMarket = normalizeGroceryMarket(snapshot.groceryMarket);
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);

@@ -1409,5 +1409,10 @@
         }
       }
     ]
+  },
+  "validation": {
+    "exceptions": {
+      "no-empty-container": "Star0~2 為執行期 Graphics 繪製星形、RibbonLayer 為執行期彩帶容器，皆由程式填充，不需預設子節點"
+    }
   }
 }
