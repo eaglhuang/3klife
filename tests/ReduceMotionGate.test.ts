@@ -7,11 +7,12 @@
  * 4. 呼叫處守門（原始碼掃描）：震動入口、脈動呼叫處都讀 loadReduceMotionPref()，避免日後漏掉。
  * 5. 放招閃白（BattleJuiceFx）與 SP 條擊殺脈動（KillSpFlyIn）：減少動態時閃白 ×0.4、SP 條不縮放改一次淡亮（PROG-2-11096）。
  * 6. 減益命中特效（虛弱／恐懼上身）：減少動態時整段關掉，關閉時照播；BattleUIBridge 呼叫處守門。
+ * 7. 戰鬥中途切換減少動態（PROG-2-11322）：地形循環材質脈動參數保存基礎值，偏好變更時即時重設；onDestroy 取消訂閱。
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp } from '../assets/scripts/battle/shared/ReduceMotionGate';
+import { cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams } from '../assets/scripts/battle/shared/ReduceMotionGate';
 
 const near = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
 const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
@@ -79,8 +80,27 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.isTrue(head(unit, 'const pulseScale = loadReduceMotionPref()', 120).length > 0, '邊界縮放脈衝缺守門');
         assert.isTrue(unit.includes('if (loadReduceMotionPref()) return; // 減少動態：停在靜態光暈'), '攻擊光暈呼吸缺守門');
         const board = read('assets/scripts/battle/views/BoardRenderer.ts');
-        const pulseCalls = board.split('reduceMotionPulseAmp(').length - 1; // import 行不含 "("，不會被算進去
+        const pulseCalls = board.split('this.terrainPulseVec(TERRAIN_PULSE_BASE.').length - 1; // 四組地形材質建立時各一處
         assert.isTrue(pulseCalls === 4, `環境 shader 脈動應有 4 處守門，實際 ${pulseCalls}`);
+    });
+
+    suite.test('脈動參數四元組：減少動態時只歸 0 振幅（第 2 分量），其餘保留；關閉時原值', () => {
+        const base: [number, number, number, number] = [1.8, 0.4, 0.45, 0.68];
+        const on = reduceMotionPulseParams(base, true);
+        assert.isTrue(near(on[0], 1.8) && on[1] === 0 && near(on[2], 0.45) && near(on[3], 0.68), JSON.stringify(on));
+        const off = reduceMotionPulseParams(base, false);
+        assert.isTrue(near(off[0], 1.8) && near(off[1], 0.4) && near(off[2], 0.45) && near(off[3], 0.68), JSON.stringify(off));
+    });
+
+    suite.test('戰鬥中途切換：BoardRenderer 在 onLoad 訂閱減少動態變更、onDestroy 取消訂閱，且切換時重設四組地形材質脈動', () => {
+        const board = read('assets/scripts/battle/views/BoardRenderer.ts');
+        assert.isTrue(board.includes('this.unsubReduceMotion = onReduceMotionChanged((enabled) => this.refreshTerrainPulse(enabled));'), '缺 onReduceMotionChanged 訂閱');
+        assert.isTrue(head(board, 'onDestroy(): void {', 120).includes('this.unsubReduceMotion?.();'), 'onDestroy 缺取消訂閱');
+        const refresh = head(board, 'private refreshTerrainPulse(', 900);
+        for (const name of ['lightningArcFillMaterial', 'poisonFogFillMaterial', 'windVortexFillMaterial', 'iceCrystalFillMaterial']) {
+            assert.isTrue(refresh.includes(name), `refreshTerrainPulse 未涵蓋 ${name}`);
+        }
+        assert.isTrue(refresh.includes('this.terrainPulseVec(base, reduceMotion)'), 'refreshTerrainPulse 未以基礎值重算');
     });
 
     return suite;
