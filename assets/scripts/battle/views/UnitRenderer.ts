@@ -13,6 +13,8 @@ import { UnitHpBarSprites } from "./UnitHpBarSprites";
 import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_H, UNIT_TERRAIN_TAG_W, hudScaleFor, terrainTagBoostFor, terrainTagCenterX } from "../shared/UnitHudLayout";
 import { troopTypeGlyph } from "../../shared/TallyCardContract";
 import { battleTr } from "./BattleTr";
+import { troopLabelKey, troopFallbackName } from "../shared/TroopLabel";
+import { battleGeneralDisplayName } from "../shared/BattleLogLabel";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import {
   _decorator,
@@ -85,7 +87,7 @@ import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedLi
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
-import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, valueScalePunchTargets, type CastProfile, type HitKind } from "../shared/BattleJuice";
+import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, valueScalePunchTargets, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
@@ -1034,7 +1036,8 @@ export class UnitRenderer extends Component {
       const ease = attackEaseFor();
       const isArcher = troopType === TroopType.Archer;
       const isCavalry = troopType === TroopType.Cavalry;
-      if (ease && !isArcher && !isCavalry) this.spineUnits.lunge(attackerId, ease);
+      // PROG-2-11432：弓兵、騎兵補上出手前搖（純位移）；減少動態時不播
+      if (ease && shouldPlayAttackLunge(isArcher || isCavalry, loadReduceMotionPref())) this.spineUnits.lunge(attackerId, ease);
       if (isArcher) return;
       // overlayPoint 回傳的是共用緩衝，第二次呼叫會蓋掉第一次，所以先把數字取出來
       const a = this.overlayPoint(attackerNode.worldPosition);
@@ -2029,7 +2032,9 @@ export class UnitRenderer extends Component {
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
     view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
-    if (view.nameLabel && view.nameLabel.string !== general.name) view.nameLabel.string = general.name;
+    // 名牌走武將名多語（life.find.name.<id>）；未收錄者退回原名
+    const generalShownName = battleGeneralDisplayName(general.id, general.name, battleTr);
+    if (view.nameLabel && view.nameLabel.string !== generalShownName) view.nameLabel.string = generalShownName;
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
     view.labelOpacity.opacity = 255;
     const label = this.projectClampedGeneralLabel(view);
@@ -2791,8 +2796,9 @@ export class UnitRenderer extends Component {
 
     // 更新下排兵種名稱（小兵顯示完整對應名稱，將軍化身只顯示武將名；「將」徽章已另外標示，不加開發用括號字）
     if (view.bottomNameLabel) {
+      const avatarGeneral = this.isGeneralAvatarUnit(unit) ? this.latestState?.getGeneral(unit.faction) : undefined;
       view.bottomNameLabel.string = this.isGeneralAvatarUnit(unit)
-        ? (this.latestState?.getGeneral(unit.faction)?.name ?? unit.name)
+        ? (avatarGeneral ? battleGeneralDisplayName(avatarGeneral.id, avatarGeneral.name, battleTr) : unit.name)
         : view.formationLoading ? battleTr("battle.unit.name_loading", "{0}（模型載入中）", unit.name)
           : view.formationLoad && !view.usingTroopFormation ? battleTr("battle.unit.name_tactic_piece", "{0}（戰術棋子）", unit.name) : unit.name;
     }
@@ -4348,14 +4354,7 @@ export class UnitRenderer extends Component {
   }
 
   private toTroopName(type: TroopType): string {
-    if (type === TroopType.Cavalry) return "騎兵";
-    if (type === TroopType.Infantry) return "步兵";
-    if (type === TroopType.Shield) return "盾兵";
-    if (type === TroopType.Archer) return "弓兵";
-    if (type === TroopType.Pikeman) return "長槍兵";
-    if (type === TroopType.Engineer) return "工兵";
-    if (type === TroopType.Medic) return "醫護兵";
-    return "水軍";
+    return battleTr(troopLabelKey(type), troopFallbackName(type));
   }
 
   private playCavalryChargeAnimation(node: Node, targetWorldPos: Vec3): void {

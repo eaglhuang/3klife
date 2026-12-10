@@ -140,6 +140,7 @@ import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from 
 import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
 import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+import { tryHallPairTalk } from '../core/HallPairTalkRunner';
 import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
 import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
 import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
@@ -240,6 +241,7 @@ import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatur
 import { YEAR1_STRIP, year1StripTop } from '../core/Year1StripLayout';
 import { buildLockReason, buildYear1StripWire, lockReasonText } from '../../core/systems/Year1ProgressHint';
 import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
+import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
 import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
@@ -390,6 +392,9 @@ import { DailyReportController } from '../core/DailyReportController';
 import { dailySubsidyText, economySubsidyBannerText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
+import { GiftPickPanel } from '../components/character-ds3/GiftPickPanel';
+import { GIFT_TAGS, type GiftTag } from '../../core/dialogue/GiftReactionService';
+import { workDisplayName } from '../../core/life/LifeWorks';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
@@ -431,7 +436,8 @@ const FACTOR_HEX_POSITION = { x: 90, y: -260 };
 
 /** 圖鑑入口的暫定位置（PROVISIONAL：畫面沒有預留節點，程式掛在 CharacterDs3Host 下，待 Codex 實機微調） */
 const GALLERY_ENTRY_NODE_NAME = 'GeneralVersionGalleryEntry';
-const CHARACTER_DS3_SIDE_ACTION_INDEX = { journal: 0, soulInject: 1, gallery: 2, totalTp: 3, expertView: 4, volunteer: 5, jobChange: 6 };
+const CHARACTER_DS3_SIDE_ACTION_INDEX = { journal: 0, soulInject: 1, gallery: 2, totalTp: 3, expertView: 4, volunteer: 5, jobChange: 6, gift: 7 };
+const GIFT_ENTRY_NODE_NAME = 'btnGeneralGift';
 const JOB_CHANGE_ENTRY_NODE_NAME = 'btnGeneralJobChange';
 const VOLUNTEER_TASK_NODE_NAME = 'btnVolunteerTask';
 /** 晉升導流頭頂「！」的樣式名（hall-stage-decor.json 的 markStyles） */
@@ -821,6 +827,7 @@ export class LobbyScene extends Component {
     private _characterDs3ActiveTab: TabKey = 'Overview';
     /** 目前人物頁顯示的武將（寄宿戰魂用，PROG-2-1058） */
     private _characterDs3General: GeneralConfig | null = null;
+    private _giftPanel: GiftPickPanel | null = null;
     /** 人物頁 < > 翻頁清單：只等於開頁時傳入的來源清單；null＝不可翻（隱藏按鈕），不可退回全武將表 */
     private _characterNavPool: readonly GeneralConfig[] | null = null;
     /** 寄宿戰魂兩段確認：第一次點按後記下待確認的亡者 uid */
@@ -2800,6 +2807,7 @@ export class LobbyScene extends Component {
             nowMs: () => Date.now(),
             random: () => session.randomSource(),
             onStageIds: () => this._lobbyHall?.talkableIds() ?? [],
+            pairTalk: () => (this._lobbyHall ? tryHallPairTalk(this._lobbyHall) : false),
             canTalk: () => this._canLobbyTalk(),
             mindMoodOf: (id) => session.mindMoodOf(id),
             talk: (id, situation) => this._lobbySpeak(id, situation),
@@ -6146,6 +6154,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         const profile = session.hallStageProfile(generalId);
         if (!profile) return null;
+        seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), isAlive: () => this.isValid }, generalId);
         // 孩童（未滿 16 歲）不講成年台詞：任務自薦、心智記憶、中台成年句都跳過，走孩童版短句
         if (isChildSpeaker(session.roster.find((g) => g.id === generalId)?.age)) {
             return { name: profile.name, text: pickChildLine(this._mindBarkTaps++) };
@@ -8847,6 +8856,53 @@ export class LobbyScene extends Component {
         setDs3SideActionEnabled(button, state.enabled);
     }
 
+    /** 送禮鈕（PROG-2-11334）：放在動作欄第 7 格，點開選禮面板。 */
+    private _bindCharacterDs3Gift(): void {
+        const host = this._characterDs3Surface()?.node;
+        if (!host) return;
+        const button = host.getChildByName(GIFT_ENTRY_NODE_NAME)?.getComponent(Button)
+            ?? ensureDs3SideAction(host, GIFT_ENTRY_NODE_NAME, services().i18n.t('ui.gift.button'), CHARACTER_DS3_SIDE_ACTION_INDEX.gift);
+        button.node.off(Button.EventType.CLICK, this._onCharacterDs3GiftClick, this);
+        button.node.on(Button.EventType.CLICK, this._onCharacterDs3GiftClick, this);
+    }
+
+    private readonly _onCharacterDs3GiftClick = (): void => {
+        const general = this._characterDs3General;
+        if (general) this._openGiftPanel(general.id);
+    };
+
+    /** 列出可送的作品（傳家寶不列），點一件就送出。 */
+    private _openGiftPanel(generalId: string): void {
+        const host = this._characterDs3Surface()?.node;
+        if (!host) return;
+        const i18n = services().i18n;
+        const rows = services().session.lifeWorks.allWorks()
+            .filter((w) => !w.heirloom)
+            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
+        this._giftPanel?.hide();
+        this._giftPanel = new GiftPickPanel(host, (uid) => { void this._giftWork(generalId, uid); }, () => this._giftPanel?.hide());
+        this._giftPanel.show(rows, { title: i18n.t('ui.gift.panel.title'), empty: i18n.t('ui.gift.panel.empty'), close: i18n.t('ui.gift.panel.close') });
+    }
+
+    /** 送出作品：好感與移出帳本由 GameSession 做；反應台詞依作品第一個送禮 tag 取句，沒有就說好感數字。 */
+    private async _giftWork(generalId: string, uid: string): Promise<void> {
+        this._giftPanel?.hide();
+        const i18n = services().i18n;
+        const res = await services().session.giftLifeWork(generalId, uid);
+        if (!res) {
+            this._showToast(i18n.t('ui.gift.failed'));
+            return;
+        }
+        let line: string | null = null;
+        if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
+            const tag = res.reactionTag as GiftTag;
+            const source = services().dialogue.giftReactionSource(() => i18n.currentLocale);
+            await source.ensureTag(tag);
+            line = source.pick(generalId, tag, res.level)?.text ?? null;
+        }
+        this._showToast(line ?? i18n.t('ui.gift.result', String(res.delta)));
+    }
+
     private readonly _onCharacterDs3JobChangeClick = (): void => {
         const general = this._characterDs3General;
         if (!general) return;
@@ -8877,6 +8933,7 @@ export class LobbyScene extends Component {
     private _bindCharacterDs3SoulInject(): void {
         this._bindCharacterDs3Volunteer();
         this._bindCharacterDs3JobChange();
+        this._bindCharacterDs3Gift();
         this._refreshCharacterDs3JournalPeek();
         const button = this._characterDs3SoulInjectButton();
         if (!button) {
@@ -9875,6 +9932,7 @@ export class LobbyScene extends Component {
      * Unity 對照：等同把 roster item click 統一路由到新版 Character Detail scene/prefab host。
      */
     private async _openGeneralDetailDirect(config: GeneralConfig, navPool: readonly GeneralConfig[] | null = null): Promise<void> {
+        seeGeneralFirstMet({ session: services().session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), isAlive: () => this.isValid }, config.id);
         await this._openCharacterFormalPanel(config, navPool);
     }
 

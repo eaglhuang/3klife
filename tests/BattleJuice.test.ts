@@ -13,7 +13,7 @@ import {
     castProfileOf, sampleGather, sampleSlam, ultDimAlpha, ultDimTotalSec, type GatherSample, type SlamSample,
     DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset, floatCritTiltDeg,
     fxSpecFor, hitStopSecFor, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, sampleAttackLunge, sampleRing, sampleShake, shakeEnvelope,
-    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake, valueScalePunchTargets,
+    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldPlayAttackLunge, shouldReplaceShake, valueScalePunchTargets,
     type BattleJuiceConfig, type EaseName, type RingSample,
 } from '../assets/scripts/battle/shared/BattleJuice';
 
@@ -246,6 +246,13 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(near(sampleAttackLunge(attackLungeTotalSec(a), a), 0));
         assert.isTrue(near(sampleAttackLunge(attackLungeTotalSec(a) + 5, a), 0));
         assert.isTrue(attackLungeTotalSec(a) > a.windUpSec + a.strikeSec);
+    });
+
+    suite.test('攻擊前搖補齊（PROG-2-11432）：步兵照舊；弓兵騎兵一般播、減少動態不播', () => {
+        assert.isTrue(shouldPlayAttackLunge(false, false), '步兵一般播');
+        assert.isTrue(shouldPlayAttackLunge(false, true), '步兵減少動態仍照舊播');
+        assert.isTrue(shouldPlayAttackLunge(true, false), '弓兵騎兵一般播');
+        assert.isFalse(shouldPlayAttackLunge(true, true), '弓兵騎兵減少動態不播');
     });
 
     suite.test('攻擊三段與移動緩動：關閉時回舊版（無三段、移動 linear）', () => {
