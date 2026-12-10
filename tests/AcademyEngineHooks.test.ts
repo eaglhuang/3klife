@@ -29,7 +29,8 @@ function makeSnapshot(childId: string, extra: Partial<AcademyStateSnapshot> = {}
         admissionTurn: 48,
         initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 },
     });
-    return { ...base, ...extra };
+    const { injury: _i, yearTrainByStat: _t, yearRingByStat: _r, ...legacy } = base;
+    return { ...legacy, ...extra } as AcademyStateSnapshot;
 }
 
 const TRAIN_STR = { actionType: 'TRAIN' as const, targetStat: 'str' as const };

@@ -173,7 +173,7 @@ export function createDialogueContextBuilderSuite(): TestSuite {
 
     suite.test('規則檔與中台情境登錄一致：互動類型、場景合法，覆寫與反應用到的情境都已登錄', () => {
         const ctxKeys = Object.keys(RULES.contexts);
-        assert.equals(100, ctxKeys.length); // 52 個原有情境＋48 個學府情境（PROG-2-11449 後續）
+        assert.equals(108, ctxKeys.length); // 52 個原有情境＋56 個學府情境（48＋外出相遇 8）
         // 任務派出／返回三個觸發點（PROG-2-9966）：都已登錄，且不掛 actionContexts（不然友誼事件會多彈一次台詞）
         for (const k of ['mission-dispatch', 'mission-return', 'mission-return-bad']) {
             assert.isTrue(!!RULES.contexts[k], `${k} 未登錄`);
@@ -189,7 +189,7 @@ export function createDialogueContextBuilderSuite(): TestSuite {
         for (const k of RULES.jealousy.contexts) assert.isTrue(!!RULES.contexts[k], `吃醋情境 ${k} 未登錄`);
     });
 
-    suite.test('學府 48 情境併入後：原有 52 情境與 20 列覆寫逐字不變，學府情境心情釘死', () => {
+    suite.test('學府 56 情境併入後：原有 52 情境與 20 列覆寫逐字不變，學府情境心情釘死', () => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const fs = require('fs') as typeof import('fs');
         // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -202,7 +202,7 @@ export function createDialogueContextBuilderSuite(): TestSuite {
         const digest = crypto.createHash('sha256').update(JSON.stringify(orig) + '|' + JSON.stringify(raw.contextOverrides.slice(0, 20))).digest('hex').slice(0, 16);
         assert.equals('91bbe6abc26d6b20', digest);
         const catalog = JSON.parse(fs.readFileSync(path.join(root, 'academy-lines', 'academy-line-contexts.json'), 'utf-8')) as { contexts: Array<{ contextKey: string; mood: DialogueMood; interactionType: string; scene: string }> };
-        assert.equals(48, catalog.contexts.length);
+        assert.equals(56, catalog.contexts.length);
         const minds: MindMoodName[] = ['EAGER', 'HIGH', 'NORMAL', 'LOW'];
         for (const c of catalog.contexts) {
             const def = RULES.contexts[c.contextKey];

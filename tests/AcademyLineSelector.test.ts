@@ -1,7 +1,7 @@
 /**
  * AcademyLineSelector.test.ts — 學府事件 → 台詞情境 → 取句（lineselect）：
  * 每類事件都對得到情境、缺句會退回同情境他性格、全部缺句回空字串、
- * 連續取句不重複、對照表涵蓋 48 個情境、真實台詞庫每組「情境 × 性格」都取得到句。
+ * 連續取句不重複、對照表涵蓋 56 個情境（含外出相遇 8）、真實台詞庫每組「情境 × 性格」都取得到句。
  */
 import { assert, TestSuite } from './TestRunner';
 import {
@@ -9,10 +9,11 @@ import {
 } from '../assets/scripts/core/dialogue/AcademyLineBank';
 import {
     ACADEMY_LINE_EVENT_MAP, academyEventContextKey, selectAcademyLine,
-    type AcademyLineEvent, type AcademyLineEventMap,
+    type AcademyEncounterPlace, type AcademyLineEvent, type AcademyLineEventMap,
 } from '../assets/scripts/core/dialogue/AcademyLineSelector';
 import contextCatalog from '../assets/resources/data/academy-lines/academy-line-contexts.json';
 import libraryJson from '../assets/resources/data/academy-lines/academy-lines.library.json';
+import encounterRules from '../assets/resources/data/academy-outing-encounter.json';
 
 const LIBRARY = libraryJson as unknown as DialogueLibraryPayload;
 const CATALOG_KEYS = new Set<string>(contextCatalog.contexts.map((c) => c.contextKey));
@@ -38,10 +39,11 @@ function fakeBank(lines: Record<string, string>): Pick<AcademyLineBank, 'pickByC
     } as unknown as Pick<AcademyLineBank, 'pickByContext'>;
 }
 
-/** 每類事件各一個代表值（覆蓋 11 種 kind） */
+/** 每類事件各一個代表值（覆蓋 13 種 kind） */
 const SAMPLE_EVENTS: AcademyLineEvent[] = [
     { kind: 'outing', season: 'spring' },
     { kind: 'outing', season: 'summer', place: 'river' },
+    { kind: 'encounter', place: 'market', bond: true },
     { kind: 'recuperate_done' },
     { kind: 'injured' },
     { kind: 'mood', state: 'low' },
@@ -57,7 +59,7 @@ const SAMPLE_EVENTS: AcademyLineEvent[] = [
 export function createAcademyLineSelectorSuite(): TestSuite {
     const suite = new TestSuite('AcademyLineSelector (學府事件對照與選句)');
 
-    suite.test('每類事件都對得到情境鍵，且情境在 48 個目錄內', () => {
+    suite.test('每類事件都對得到情境鍵，且情境在 56 個目錄內', () => {
         for (const event of SAMPLE_EVENTS) {
             const key = academyEventContextKey(event);
             assert.isTrue(!!key, `${JSON.stringify(event)} 有對應情境`);
@@ -163,12 +165,12 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         }
     });
 
-    suite.test('對照表涵蓋全部 48 個情境，且每個值都在情境目錄內', () => {
+    suite.test('對照表涵蓋全部 56 個情境，且每個值都在情境目錄內', () => {
         const map: AcademyLineEventMap = ACADEMY_LINE_EVENT_MAP;
         assert.equals(PERSONALITIES.join(','), map.personalities.join(','), '性格順序與目錄一致');
         const mapped = new Set<string>(Object.values(map.entries));
         for (const value of mapped) assert.isTrue(CATALOG_KEYS.has(value), `${value} 在情境目錄內`);
-        assert.equals(48, mapped.size, '對照表對應 48 個不同情境');
+        assert.equals(56, mapped.size, '對照表對應 56 個不同情境');
         for (const key of CATALOG_KEYS) assert.isTrue(mapped.has(key), `${key} 有事件對應`);
     });
 
@@ -179,6 +181,90 @@ export function createAcademyLineSelectorSuite(): TestSuite {
                 const pick = bank.pickByContext(contextKey, personality, 'zh-TW', null);
                 assert.isTrue(!!pick && pick.text.length > 0, `${contextKey}/${personality} 有句`);
             }
+        }
+    });
+
+    // ── 外出相遇（encline2）：四個地點 × 兩種結果（相遇／結緣候選）共 8 個專屬情境 ──
+    const ENCOUNTER_PLACE_RULES = encounterRules.places as Record<string, { placeKey: string; favorGain: { min: number; max: number }; lineKeys: string[] }>;
+    const ENCOUNTER_PLACES = Object.keys(ENCOUNTER_PLACE_RULES);
+
+    suite.test('相遇地點為 market／teahouse／hill／garden 四處，與 academy-outing-encounter.json 一致', () => {
+        assert.equals('garden,hill,market,teahouse', [...ENCOUNTER_PLACES].sort().join(','), '相遇地點清單');
+        for (const place of ENCOUNTER_PLACES) {
+            assert.equals(`ui.academy.outing.place.${place}`, ENCOUNTER_PLACE_RULES[place].placeKey, `${place} placeKey`);
+        }
+    });
+
+    suite.test('相遇：對照表有 8 個 encounter.<地點>.<結果> 鍵，各對應專屬情境', () => {
+        const encounterKeys = Object.keys(ACADEMY_LINE_EVENT_MAP.entries).filter((k) => k.startsWith('encounter.'));
+        assert.equals(8, encounterKeys.length, '4 地點 × 2 結果');
+        for (const place of ENCOUNTER_PLACES) {
+            for (const result of ['met', 'bond']) {
+                const key = academyEventContextKey({ kind: 'encounter', place: place as AcademyEncounterPlace, bond: result === 'bond' });
+                assert.equals(`academy-encounter-${place}-${result}`, key, `${place}/${result} 情境鍵`);
+                const row = contextCatalog.contexts.find((c) => c.contextKey === key);
+                assert.isTrue(!!row, `${key} 在情境目錄內`);
+                assert.equals('encounter', row!.group, `${key} 群組`);
+                assert.isTrue(/武將/.test(row!.situation), `${key} 情境描述含遇到武將`);
+            }
+        }
+    });
+
+    suite.test('相遇結緣候選：情境態度比單純相遇更親近（relationBucket 較高）', () => {
+        for (const place of ENCOUNTER_PLACES) {
+            const met = contextCatalog.contexts.find((c) => c.contextKey === `academy-encounter-${place}-met`)!;
+            const bond = contextCatalog.contexts.find((c) => c.contextKey === `academy-encounter-${place}-bond`)!;
+            assert.isTrue(bond.relationBucket > met.relationBucket, `${place} 結緣情境態度較親近`);
+        }
+    });
+
+    suite.test('相遇：真實台詞庫每個相遇情境 × 四種性格都取得到句，且不含「AI」「系統」', () => {
+        const bank = realBank();
+        for (const place of ENCOUNTER_PLACES) {
+            for (const bond of [false, true]) {
+                for (const personality of PERSONALITIES) {
+                    const sel = selectAcademyLine(bank, { kind: 'encounter', place: place as AcademyEncounterPlace, bond }, personality);
+                    assert.equals('same', sel.source, `${place}/${bond}/${personality} 不走退回`);
+                    assert.isTrue(sel.text.length > 0 && !/AI|系統/.test(sel.text), `${place}/${bond}/${personality} 句子可用`);
+                }
+            }
+        }
+    });
+
+    suite.test('相遇台詞庫：每個相遇鍵剛好 3 句', () => {
+        const perKey = new Map<string, number>();
+        for (const line of LIBRARY.lines) {
+            if (String(line.extra?.contextKey ?? '').startsWith('academy-encounter-')) perKey.set(line.key, (perKey.get(line.key) ?? 0) + 1);
+        }
+        assert.equals(32, perKey.size, '8 情境 × 4 性格');
+        for (const [key, n] of perKey) assert.equals(3, n, `${key} 句數`);
+    });
+
+    suite.test('相遇台詞鍵（ui.academy.encounter.*）與情境目錄鍵分開，不會誤被當成情境', () => {
+        for (const rule of Object.values(ENCOUNTER_PLACE_RULES)) {
+            for (const lineKey of rule.lineKeys) {
+                assert.isTrue(lineKey.startsWith('ui.academy.encounter.'), `${lineKey} 是 i18n 鍵`);
+                assert.isTrue(!CATALOG_KEYS.has(lineKey), `${lineKey} 不是情境鍵`);
+            }
+        }
+    });
+
+    suite.test('相遇情境鍵若未登錄：selectAcademyLine 回空字串、不丟錯（source=none）', () => {
+        const map: AcademyLineEventMap = {
+            ...ACADEMY_LINE_EVENT_MAP,
+            entries: { ...ACADEMY_LINE_EVENT_MAP.entries, 'encounter.market.met': 'academy-encounter-market-met' },
+        };
+        const sel = selectAcademyLine(fakeBank({}), { kind: 'outing', season: 'spring', place: 'market' }, 'Loyal', { map });
+        assert.equals('academy-outing-market', sel.contextKey, '出遊事件仍走地點情境');
+        assert.equals('', selectAcademyLine(fakeBank({}), { kind: 'injured' }, 'Loyal', { map: { ...map, entries: {} } }).text, '對照表缺鍵回空');
+        assert.equals('none', selectAcademyLine(fakeBank({}), { kind: 'injured' }, 'Loyal', { map: { ...map, entries: {} } }).source, 'source=none');
+    });
+
+    suite.test('相遇地點各自有好感範圍與結緣門檻，供日後建立相遇情境鍵時對應', () => {
+        assert.isTrue(encounterRules.favor.bondCandidateAt > encounterRules.favor.min, '結緣門檻高於好感下限');
+        for (const place of ENCOUNTER_PLACES) {
+            const gain = ENCOUNTER_PLACE_RULES[place].favorGain;
+            assert.isTrue(gain.min <= gain.max, `${place} 好感增量範圍合法`);
         }
     });
 
