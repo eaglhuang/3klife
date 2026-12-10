@@ -207,6 +207,7 @@ import { MentorHoldingsController } from '../core/MentorHoldingsController';
 import { MentorBorrowController } from '../core/MentorBorrowController';
 import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
+import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { createAcademyStagePort } from '../core/AcademyStageHost';
 import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
@@ -2007,6 +2008,13 @@ export class LobbyScene extends Component {
                 tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
             }),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
+            // 結業後用剩餘學識點買戰法（PROG-2-11575）：候選取自檔位表（奧義、已學會由控制器擋），授予走 skill.grant
+            shop: {
+                candidates: () => Object.entries(ACADEMY_TACTIC_TIER_TABLE.tiers).map(([id, tier]) => ({ id, tier, hintLevel: 0 })),
+                grantTactic: async (generalId, tacticId) => !isApiFail(await services().api.cmd('skill.grant', {
+                    holder: { kind: 'general', id: generalId }, skillIds: [tacticId], source: 'academy',
+                }, { idemKey: `skill.grant:academy-buy:${generalId}:${tacticId}` })),
+            },
         });
         await this._academyGraduation.mount();
     }

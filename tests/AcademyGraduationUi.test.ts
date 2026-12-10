@@ -8,6 +8,12 @@ import type { MentorHoldingsButtonBinding } from '../assets/scripts/ui/core/Ment
 import type { AcademyGraduationResult } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { ACADEMY_TACTIC_TIER_TABLE } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
+import { createKnowledgeLedger, earnKnowledge, type AcademyKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
+import { previewSeasonBuyFromSnapshot } from '../assets/scripts/core/systems/nurture/AcademySkillBuyEntry';
+import { settleAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduationSettle';
+import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function resultOf(patch: Partial<AcademyGraduationResult> = {}): AcademyGraduationResult {
     return {
@@ -22,17 +28,66 @@ function resultOf(patch: Partial<AcademyGraduationResult> = {}): AcademyGraduati
 
 function fakeHost() {
     const texts: Record<string, string> = {};
+    const actives: Record<string, boolean> = {};
     const host = {
         node: { active: true },
         binder: {
             setTexts: (t: Record<string, string>) => { Object.assign(texts, t); },
-            setActives: () => undefined,
+            setActives: (a: Record<string, boolean>) => { Object.assign(actives, a); },
         },
     };
-    return { host, texts };
+    return { host, texts, actives };
 }
 
 const SNAPSHOT = { graduated: true, childId: 'g1' } as unknown as AcademyStateSnapshot;
+
+
+function ledgerOf(points: number): AcademyKnowledgeLedger {
+    const r = earnKnowledge(createKnowledgeLedger(), 'course', points);
+    if (!r.ok) throw new Error('入帳失敗');
+    return r.ledger;
+}
+
+const SECRET_ID = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
+const CANDIDATES = [
+    { id: 'TAC_BUY_A', tier: 'small' as const, hintLevel: 0 },
+    { id: SECRET_ID, tier: 'small' as const, hintLevel: 0 },
+    { id: 'TAC_LEARNED', tier: 'small' as const, hintLevel: 0 },
+    { id: 'TAC_BUY_B', tier: 'medium' as const, hintLevel: 0 },
+];
+
+function shopSnapshot(points: number): AcademyStateSnapshot {
+    return { graduated: true, childId: 'g1', knowledgeLedger: ledgerOf(points), learnedTactics: ['TAC_LEARNED'] } as unknown as AcademyStateSnapshot;
+}
+
+function priceOf(snapshot: AcademyStateSnapshot, id: string): number {
+    const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0, candidates: CANDIDATES, secretIds: [] });
+    return rows.find((r) => r.id === id)?.price ?? -1;
+}
+
+async function shopController(points: number, grant: (id: string) => boolean = () => true) {
+    const { host, texts, actives } = fakeHost();
+    let bindings: MentorHoldingsButtonBinding[] = [];
+    const granted: string[] = [];
+    const saved: AcademyKnowledgeLedger[] = [];
+    const toasts: string[] = [];
+    const ctrl = new AcademyGraduationController({
+        mountHost: async (b) => { bindings = b; return host; },
+        graduate: async () => resultOf(),
+        view: () => ({}),
+        toast: (m) => { toasts.push(m); },
+        shop: {
+            candidates: () => CANDIDATES,
+            grantTactic: async (_g, id) => { granted.push(id); return grant(id); },
+            saveLedger: async (_g, l) => { saved.push(l); },
+        },
+    });
+    await ctrl.mount();
+    const snapshot = shopSnapshot(points);
+    await ctrl.show('g1', snapshot);
+    const click = (i: number) => bindings.find((b) => b.buttonId === `btnAcademyGradBuy${i}`)?.handler();
+    return { ctrl, texts, actives, granted, saved, toasts, snapshot, click };
+}
 
 export function createAcademyGraduationUiSuite(): TestSuite {
     const suite = new TestSuite('AcademyGraduationUi (學府結業結算 PROG-2-1956)');
@@ -96,6 +151,76 @@ export function createAcademyGraduationUiSuite(): TestSuite {
             assert.isFalse(host.node.active);
             assert.equals(1, toasts.length);
         }
+    });
+
+    suite.test('買戰法：顯示學識點餘額，清單擋掉奧義與已學會', async () => {
+        const { texts, actives } = await shopController(100);
+        assert.isTrue(texts.academyGradShopBalance.includes('100'), '顯示剩餘學識點');
+        assert.isTrue(texts.academyGradShopRow0.includes('TAC_BUY_A'));
+        assert.isTrue(texts.academyGradShopRow1.includes('TAC_BUY_B'));
+        const all = Object.values(texts).join('|');
+        assert.isFalse(all.includes(SECRET_ID), '奧義不列');
+        assert.isFalse(all.includes('TAC_LEARNED'), '已學會不列');
+        assert.isTrue(actives.btnAcademyGradBuy0);
+        assert.isTrue(actives.btnAcademyGradBuy1);
+        assert.isFalse(actives.btnAcademyGradBuy2, '沒有第三列');
+    });
+
+    suite.test('買戰法：購買後授予、扣點、存帳本並更新畫面，買過的不再列出', async () => {
+        const probe = shopSnapshot(100);
+        const price = priceOf(probe, 'TAC_BUY_A');
+        assert.isTrue(price > 0 && price <= 100);
+        const { texts, actives, granted, saved, click } = await shopController(100);
+        click(0);
+        await new Promise((r) => setTimeout(r, 0));
+        assert.equals('TAC_BUY_A', granted[0]);
+        assert.equals(100 - price, saved[0].balance);
+        assert.isTrue(texts.academyGradShopBalance.includes(String(100 - price)), '餘額更新');
+        assert.isFalse(texts.academyGradShopRow0.includes('TAC_BUY_A'), '買過的不再列');
+        assert.isTrue(texts.academyGradShopRow0.includes('TAC_BUY_B'));
+        assert.isFalse(actives.btnAcademyGradBuy1);
+    });
+
+    suite.test('買戰法：授予失敗不扣點、提示玩家', async () => {
+        const { texts, saved, toasts, click } = await shopController(100, () => false);
+        click(0);
+        await new Promise((r) => setTimeout(r, 0));
+        assert.equals(0, saved.length);
+        assert.equals(1, toasts.length);
+        assert.isTrue(texts.academyGradShopBalance.includes('100'));
+    });
+
+    suite.test('買戰法：點數不足不授予、提示玩家', async () => {
+        const { granted, toasts, click } = await shopController(0);
+        click(0);
+        await new Promise((r) => setTimeout(r, 0));
+        assert.equals(0, granted.length);
+        assert.equals(1, toasts.length);
+    });
+
+    suite.test('買戰法：沒給 shop 注入時不顯示買戰法區', async () => {
+        const { host, actives } = fakeHost();
+        const ctrl = new AcademyGraduationController({ mountHost: async () => host, graduate: async () => resultOf(), view: () => ({}), toast: () => undefined });
+        await ctrl.mount();
+        await ctrl.show('g1', SNAPSHOT);
+        assert.isFalse(actives.academyGradShopBox === true);
+    });
+
+    suite.test('典禮：結算結果帶回時用 buildGraduationCeremonyModel 組出逐步文字', async () => {
+        const kid = { id: 'k', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: [] } as unknown as GeneralConfig;
+        const snap = createAcademySnapshot({ worldSeed: 'gw', clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN, admissionTurn: 1, initialStats: { str: 150, lea: 150, int: 150, pol: 150, cha: 150 } });
+        const settled = settleAcademyGraduation(kid, snap, { year: 1, prayerMentors: [] });
+        const { host, texts } = fakeHost();
+        const ctrl = new AcademyGraduationController({
+            mountHost: async () => host,
+            graduate: async () => ({ ...resultOf({ general: kid }), snapshot: settled.snapshot, steps: settled.steps }),
+            view: () => ({ lookup: (k: string) => k }),
+            toast: () => undefined,
+        });
+        await ctrl.mount();
+        await ctrl.show('k', snap);
+        assert.isTrue(texts.academyGradCeremony.split('\n').length >= 4, '祈禱、評級、師恩、因子四段');
+        assert.isTrue(texts.academyGradCeremony.includes(settled.rating.grade));
     });
 
     return suite;
