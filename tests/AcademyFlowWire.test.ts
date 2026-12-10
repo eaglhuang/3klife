@@ -78,7 +78,7 @@ export function createAcademyFlowWireSuite(): TestSuite {
         });
         const log = h.session.last!.texts.acSessLog;
         assert.isTrue(log.indexOf('統率 +3、適性提升(水域地形)') >= 0, log);
-        assert.isTrue(log.indexOf('獲得提示 識人慧眼（Lv 2）') >= 0, log);
+        assert.isTrue(log.indexOf('師承提示 識人慧眼（Lv 2）') >= 0, log);
         assert.equals(false, /terrain|TACA_|LEA/.test(log), log);
     });
 
