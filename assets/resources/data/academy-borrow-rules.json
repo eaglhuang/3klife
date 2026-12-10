@@ -1,9 +1,9 @@
 {
   "ver": "1.0.0",
   "_note": "學府支援卡：借用好友或他玩家武將的規則（教官系統（支援卡）§L-4）。全部為建議值，待 PM 校準。",
-  "seasonsPerYear": 4,
+  "turnsPerYear": 18,
   "yearlyBorrowLimit": 2,
-  "sameCardCooldownSeasons": 2,
+  "sameCardCooldownTurns": 2,
   "bondCap": 3,
   "borrowMult": 1
 }

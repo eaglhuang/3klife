@@ -72,6 +72,7 @@ import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnaps
 import { services } from '../../core/managers/ServiceLoader';
 import { BattlePerformanceTracker, EMPTY_PERFORMANCE, formatPerformance, type BattlePerformance } from '../../core/systems/BattleRecordStats';
 import { BattleHighlightTracker, buildBattleHighlights } from '../../core/systems/BattleHighlights';
+import { BattleFeatsDirector } from './BattleFeatsDirector';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
 import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
@@ -345,6 +346,8 @@ export class BattleUIBridge {
   /** 戰報重點（PROG-2-10137）：首功單位與最強技能；結算時取走 */
   private readonly highlights = new BattleHighlightTracker();
   private _lastPerformance: BattlePerformance = { ...EMPTY_PERFORMANCE };
+  /** 每場小戰功目標（PROG-2-11204） */
+  private _feats: BattleFeatsDirector | null = null;
   /** 本場收到的單挑勝負事件，戰後交給 recordBattle 結算名聲與斬將傳承（PROG-2-9132） */
   private duelOutcomes: DuelOutcomeRecord[] = [];
   /** 本場主將被擒的紀錄，戰後交給 recordBattle 走君主處置（PROG-2-9393） */
@@ -588,6 +591,8 @@ export class BattleUIBridge {
     );
     // 戰中事件音效（PROG-2-11090）：依 data/battle-event-sfx 表為沒有聲音的既有事件照表播一聲
     this.unsubs.push(bindBattleEventSfx(svc.event));
+    this._feats ??= new BattleFeatsDirector(this.ctx, this.scene);
+    this.unsubs.push(this._feats.attach((event, handler) => svc.event.on(event, handler)));
     this.unsubs.push(this.createHighlightFx().bind(svc.event));
 
     // 敵方回合看得懂（PROG-2-11101）：敵方增益寫進戰報、一般戰出兵路線提示
@@ -673,6 +678,7 @@ export class BattleUIBridge {
   public refreshTacticSummary(): void {
     const c = this.ctx;
     if (!c.ctrl) return;
+    this._feats?.sync();
     const state = c.ctrl.state;
     if (state.playerGeneral) {
       // 戰法按鈕可用狀態與原因（PROG-2-0408）：Presenter 判定，這裡只套用
@@ -2092,7 +2098,8 @@ export class BattleUIBridge {
     const outcome = data.result === 'player-win' ? 'victory' : data.result === 'enemy-win' ? 'defeat' : 'stalemate';
     // 援兵救場：解圍標題、敗因直接展開，且不列勝因（PROG-2-10601）
     c.resultPopup?.setRelief?.(relief);
-    c.resultPopup?.setHighlights?.(buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up'));
+    const featRows = this._feats?.settle(data.result, relief !== null, data.cause) ?? [];
+    c.resultPopup?.setHighlights?.([...featRows, ...buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up')]);
     this.highlights.reset();
     const popup = c.resultPopup;
     const generalId = c.pg?.id;

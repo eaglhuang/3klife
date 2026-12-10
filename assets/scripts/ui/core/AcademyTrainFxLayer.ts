@@ -220,6 +220,8 @@ export class AcademyTrainFxLayer extends Component {
             // 數值列放在主數字上方，不壓五維評級卡（卡片在畫面中央以下）
             h * (rainbow ? 0.11 : 0.08), fail || t < 0.25 ? 0 : 1);
         place('Notes', script.notes.join('　'), 40, STAGE_COLORS.friend, -h * 0.28, script.notes.length && t > 0.5 ? 1 : 0);
+        // 獲得跳字：由下往上彈出
+        place('Reward', script.reward, 34, STAGE_COLORS.gold, -h * 0.34 - 36 * (1 - easeOut((t - 0.2) / 0.4)), script.reward ? pop(0.2) : 0);
         place('Skip', script.skipText, 28, STAGE_COLORS.dim, -h * 0.4, t > SKIP_GUARD_SEC ? 1 : 0);
     }
 }

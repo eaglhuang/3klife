@@ -248,6 +248,8 @@ export interface TrainFxScript {
     from: number;
     to: number;
     notes: string[];
+    /** 獲得跳字（學識點、師承提示）；沒有時為空字串 */
+    reward: string;
     skipText: string;
 }
 
@@ -260,6 +262,7 @@ export function trainFxScript(
     after: Readonly<AcademyStats>,
     mentorNames: Readonly<Record<string, string>>,
     lookup: AcademyFlowTextLookup,
+    reward = '',
 ): TrainFxScript {
     const t = stageTextOf(lookup);
     const tier: TrainFxTier = fx.failed ? 'fail' : fx.rainbow ? 'rainbow' : 'normal';
@@ -275,7 +278,7 @@ export function trainFxScript(
         fail: { durationSec: 1.2, sparks: 10, rays: 0, rings: 0, shakePx: 9, sounds: ['hurt'] },
     }[tier];
     return {
-        tier, ...base, title, notes,
+        tier, ...base, title, notes, reward,
         statLabel: statLabelText(lookup, fx.stat),
         // 數字必須與結算、五維卡同源：增量取 before→after 的實際差，不用引擎的訓練基礎值
         gain: after[fx.stat] - before[fx.stat],

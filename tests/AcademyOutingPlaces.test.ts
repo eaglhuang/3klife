@@ -1,6 +1,6 @@
 /**
  * AcademyOutingPlaces.test.ts — 學府外出四個去處（市場／茶館／山丘／庭園）的單一對照：
- * 選單、出遊事件挑選、相遇判定讀同一組地點鍵；舊寫法（去處 id tutor、完整 placeKey）相容；河畔、寺廟不抽。
+ * 選單、出遊事件挑選、相遇判定讀同一組地點鍵；舊寫法（去處 id tutor、完整 placeKey）相容；河畔、寺廟對映到山丘、庭園，事件與相遇只產生四種地點。
  */
 import { assert, TestSuite } from './TestRunner';
 import outingEvents from '../assets/resources/data/academy-outing-events.json';
@@ -54,15 +54,28 @@ export function createAcademyOutingPlacesSuite(): TestSuite {
         assert.equals('market', canonicalOutingPlaceId('ui.academy.outing.place.market'), '市場完整 key');
     });
 
-    suite.test('不在四個去處內的地點（河畔、寺廟、未知、空值）對不到，不屬於外出去處', () => {
-        assert.isTrue(canonicalOutingPlaceId('ui.academy.outing.place.river') === null, '河畔不在去處內');
-        assert.isTrue(canonicalOutingPlaceId('ui.academy.outing.place.temple') === null, '寺廟不在去處內');
+    suite.test('舊寫法河畔（river）對到山丘、寺廟（temple）對到庭園：舊存檔與舊事件 key 讀得到', () => {
+        assert.equals('hill', canonicalOutingPlaceId('ui.academy.outing.place.river'), '舊完整 key 河畔 → 山丘');
+        assert.equals('hill', canonicalOutingPlaceId('river'), '河畔地點 id → 山丘');
+        assert.equals('garden', canonicalOutingPlaceId('ui.academy.outing.place.temple'), '舊完整 key 寺廟 → 庭園');
+        assert.equals('garden', canonicalOutingPlaceId('temple'), '寺廟地點 id → 庭園');
+        assert.isTrue(isOutingPlaceKey('ui.academy.outing.place.river'), '舊河畔 key 仍視為外出去處');
+        assert.isTrue(isOutingPlaceKey('ui.academy.outing.place.temple'), '舊寺廟 key 仍視為外出去處');
+    });
+
+    suite.test('不認得的地點（未知、空值）對不到，不屬於外出去處', () => {
         assert.isTrue(canonicalOutingPlaceId('no-such-place') === null, '未知地點');
         assert.isTrue(canonicalOutingPlaceId('') === null, '空字串');
         assert.isTrue(canonicalOutingPlaceId(null) === null, 'null');
         assert.isTrue(canonicalOutingPlaceId(undefined) === null, 'undefined');
-        assert.isFalse(isOutingPlaceKey('ui.academy.outing.place.river'), 'isOutingPlaceKey 河畔為假');
-        assert.isTrue(isOutingPlaceKey('ui.academy.outing.place.hill'), 'isOutingPlaceKey 山丘為真');
+        assert.isFalse(isOutingPlaceKey('ui.academy.outing.place.unknown'), 'isOutingPlaceKey 未知為假');
+    });
+
+    suite.test('出遊事件資料層的 placeKey 只有四個去處的完整 key（河畔、寺廟已對映，不再寫在資料裡）', () => {
+        const allowed = ACADEMY_OUTING_PLACE_IDS.map((id) => outingPlaceKeyOf(id));
+        for (const e of outingEvents.outingEvents) {
+            assert.isTrue(allowed.indexOf(e.placeKey) >= 0, `${e.id} placeKey=${e.placeKey} 必須是四去處之一`);
+        }
     });
 
     suite.test('選單四個去處的 placeKey 都屬於四個地點，且與去處表一致', () => {
@@ -73,11 +86,12 @@ export function createAcademyOutingPlacesSuite(): TestSuite {
         }
     });
 
-    suite.test('出遊事件池只剩四個去處：河畔、寺廟的事件不會被抽到', () => {
+    suite.test('出遊事件池抽出的 placeKey 只有四個去處的完整 key', () => {
+        const allowedKeys: string[] = ACADEMY_OUTING_PLACE_IDS.map((id) => outingPlaceKeyOf(id));
         for (let idx = 0; idx < 8; idx++) {
             for (let turn = 1; turn <= 60; turn++) {
                 const pick = pickAcademyOutingEvent(ROOT, turn, idx);
-                assert.isTrue(canonicalOutingPlaceId(pick.placeKey) !== null, `季序 ${idx} 回合 ${turn} 抽到 ${pick.placeKey}`);
+                assert.isTrue(allowedKeys.indexOf(pick.placeKey) >= 0, `季序 ${idx} 回合 ${turn} 抽到 ${pick.placeKey}`);
             }
         }
     });
@@ -113,7 +127,7 @@ export function createAcademyOutingPlacesSuite(): TestSuite {
         }
     });
 
-    suite.test('選單的 outingPlaceKeys 只列四個去處，不含河畔與寺廟', () => {
+    suite.test('選單的 outingPlaceKeys 只列四個去處', () => {
         const keys = outingEventPlaceKeys().slice().sort();
         const expected = ACADEMY_OUTING_PLACE_IDS.map((id) => outingPlaceKeyOf(id)).sort();
         assert.equals(expected.join(','), keys.join(','), '四個去處的 placeKey');
