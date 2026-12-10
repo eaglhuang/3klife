@@ -18,6 +18,19 @@ import {
     type GachaCurrencyId, type GachaMainPoolConfig, type GachaPoolDto, type GachaWalletDto,
 } from './GachaApi';
 
+/**
+ * 抽卡前確認文字（名將池、紅顏池共用）：寫清楚各扣多少。
+ * 券＋靈玉拆分時為「召喚券 3 張＋靈玉 1050」；只扣一種時為「靈玉 150」等。
+ */
+export function describeGachaSpend(
+    drawCount: number,
+    pick: { currency: GachaCurrencyId; cost: number; tickets: number },
+): string {
+    if (pick.currency === 'tickets') return `本次 ${drawCount} 抽將扣：召喚券 ${pick.cost} 張`;
+    if (pick.tickets > 0) return `本次 ${drawCount} 抽將扣：召喚券 ${pick.tickets} 張＋${CURRENCY_LABELS[pick.currency]} ${pick.cost}`;
+    return `本次 ${drawCount} 抽將扣：${CURRENCY_LABELS[pick.currency]} ${pick.cost}`;
+}
+
 /** 結果畫面顯示「抽完還剩多少」：靈玉池（名將／限定／紅顏）同時列銅錢符，因為名將池兩種都能付 */
 export function formatResultBalance(currency: 'gems' | 'gold' | 'tickets' | 'mentorTickets', wallet: Readonly<Partial<GachaWalletDto>>): string {
     return formatPoolBalance(currency === 'gems' ? ['gems', 'bronze'] : [currency], wallet);

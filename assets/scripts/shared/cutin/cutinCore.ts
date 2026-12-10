@@ -808,7 +808,9 @@ export class CutinPlayer {
       letterbox = 1;
       const u = stage.duration > 0 ? local / stage.duration : 1;
       scale = lerp(p.zoomFrom, p.zoomTo, applyEase(p.zoomEase, u));
-      const sh = shakeOffset(local, p.shakeFrames ?? 0, p.shakeAmp ?? 0, this.fps, this.seed + stage.sourceIndex, stage.timeScale);
+      // 減少動態：分鏡圖不震（PROG-2-11203）
+      const shakeAmp = this.opts.reduceMotion === true ? 0 : p.shakeAmp ?? 0;
+      const sh = shakeOffset(local, p.shakeFrames ?? 0, shakeAmp, this.fps, this.seed + stage.sourceIndex, stage.timeScale);
       shakeX = sh.x;
       shakeY = sh.y;
       const peak = introFlashPeak(p.flashPeak, this.opts.reduceMotion === true);

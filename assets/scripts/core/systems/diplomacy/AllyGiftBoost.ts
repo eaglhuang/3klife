@@ -4,7 +4,7 @@
  *
  * - 附禮對象是君主（國家層），不是武將；不依賴送禮系統 #3679。
  * - 加成依禮物喜好：like +0.10、neutral +0.05、dislike −0.02（JSON 可調）。
- * - 個性小幅修正：貪財 greed 達門檻、好排場 charm 達門檻時，正向加成 ×1.1（只放大正向）。
+ * - 個性小幅修正（§5.9，12/10 PM 裁決）：貪財 greed ≥ 70 時正向加成 ×1.3；重信 honor ≥ 80 時正向加成 ×0.7（不收禮也會幫）。只作用於正向加成。
  * - 上限：單一盟友一季內的總加成夾在 [termFloor, termCap]。
  * - 有效期：只在附禮當季生效（durationSeasons = 1）；過季自動失效。
  * - 待定：附禮先掛在 pending，AllyAidDecision 擲完骰後呼叫 settleAllyGift：
@@ -24,11 +24,11 @@ export interface AllyGiftTuning {
     readonly termFloor: number;
     readonly durationSeasons: number;
     readonly greedThreshold: number;
-    /** 百分比整數，110 = ×1.1 */
+    /** 百分比整數，130 = ×1.3 */
     readonly greedMultPct: number;
-    readonly charmThreshold: number;
-    /** 百分比整數，110 = ×1.1 */
-    readonly charmMultPct: number;
+    readonly honorThreshold: number;
+    /** 百分比整數，70 = ×0.7 */
+    readonly honorMultPct: number;
 }
 
 /** 一件掛在請援上、尚未結算的禮物。 */
@@ -46,7 +46,7 @@ export interface AllyGiftState {
 
 export interface AllyGiftPersonality {
     readonly greed: number;
-    readonly charm: number;
+    readonly honor: number;
 }
 
 /** AllyAidDecision 讀取答應率加成用的小介面（AllyAidDecision 合併後改接它）。 */
@@ -78,7 +78,7 @@ export function computeAllyGiftTerm(tone: AllyGiftTone, personality: AllyGiftPer
     let term = tuning.toneTerm[tone];
     if (term > 0) {
         if (personality.greed >= tuning.greedThreshold) term = term * tuning.greedMultPct / 100;
-        if (personality.charm >= tuning.charmThreshold) term = term * tuning.charmMultPct / 100;
+        if (personality.honor >= tuning.honorThreshold) term = term * tuning.honorMultPct / 100;
     }
     return round4(term);
 }

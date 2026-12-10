@@ -13,8 +13,8 @@ import {
     settleAllyGift,
 } from '../assets/scripts/core/systems/diplomacy/AllyGiftBoost';
 
-const NEUTRAL_PERSONALITY = { greed: 50, charm: 50 };
-const GREEDY_CHARMING = { greed: 80, charm: 80 };
+const NEUTRAL_PERSONALITY = { greed: 50, honor: 50 };
+const GREEDY_HONORABLE = { greed: 80, honor: 85 };
 
 export function createAllyGiftBoostSuite(): TestSuite {
     const suite = new TestSuite('AllyGiftBoost');
@@ -34,21 +34,30 @@ export function createAllyGiftBoostSuite(): TestSuite {
         assert.equals(-0.02, computeAllyGiftTerm('dislike', NEUTRAL_PERSONALITY));
     });
 
-    suite.test('個性小幅修正：貪財與好排場都達門檻時各乘 ×1.1（疊乘 ×1.21），dislike 不放大', () => {
-        assert.equals(0.121, computeAllyGiftTerm('like', GREEDY_CHARMING));
-        assert.equals(0.0605, computeAllyGiftTerm('neutral', GREEDY_CHARMING));
-        assert.equals(-0.02, computeAllyGiftTerm('dislike', GREEDY_CHARMING));
+    suite.test('JSON 個性數值：貪財 ≥70 ×1.3、重信 ≥80 ×0.7', () => {
+        const t = allyGiftTuning();
+        assert.equals(70, t.greedThreshold);
+        assert.equals(130, t.greedMultPct);
+        assert.equals(80, t.honorThreshold);
+        assert.equals(70, t.honorMultPct);
     });
 
-    suite.test('個性只達單一門檻時只乘一次', () => {
-        assert.equals(0.11, computeAllyGiftTerm('like', { greed: 70, charm: 59 }));
-        assert.equals(0.11, computeAllyGiftTerm('like', { greed: 69, charm: 60 }));
+    suite.test('個性修正：貪財與重信都達門檻時疊乘（×1.3×0.7＝×0.91），dislike 不受影響', () => {
+        assert.equals(0.091, computeAllyGiftTerm('like', GREEDY_HONORABLE));
+        assert.equals(0.0455, computeAllyGiftTerm('neutral', GREEDY_HONORABLE));
+        assert.equals(-0.02, computeAllyGiftTerm('dislike', GREEDY_HONORABLE));
+    });
+
+    suite.test('個性只達單一門檻時只套用一次', () => {
+        assert.equals(0.13, computeAllyGiftTerm('like', { greed: 70, honor: 79 }));
+        assert.equals(0.07, computeAllyGiftTerm('like', { greed: 69, honor: 80 }));
+        assert.equals(0.035, computeAllyGiftTerm('neutral', { greed: 50, honor: 90 }));
     });
 
     suite.test('上限：同季多件禮物加總不超過 0.15', () => {
         let state = EMPTY_ALLY_GIFT_STATE;
         for (let i = 0; i < 3; i++) {
-            state = attachAllyGift(state, { nationId: 'liu_bei', season: 10, tone: 'like', personality: GREEDY_CHARMING });
+            state = attachAllyGift(state, { nationId: 'liu_bei', season: 10, tone: 'like', personality: GREEDY_HONORABLE });
         }
         assert.equals(0.15, allyGiftTermFor(state, 'liu_bei', 10));
     });
@@ -85,9 +94,9 @@ export function createAllyGiftBoostSuite(): TestSuite {
     });
 
     suite.test('AllyGiftTermReader 小介面讀到的值與 allyGiftTermFor 一致', () => {
-        const state = attachAllyGift(EMPTY_ALLY_GIFT_STATE, { nationId: 'liu_bei', season: 10, tone: 'like', personality: GREEDY_CHARMING });
+        const state = attachAllyGift(EMPTY_ALLY_GIFT_STATE, { nationId: 'liu_bei', season: 10, tone: 'like', personality: GREEDY_HONORABLE });
         const reader = createAllyGiftTermReader(() => state);
-        assert.equals(0.121, reader.giftTermFor('liu_bei', 10));
+        assert.equals(0.091, reader.giftTermFor('liu_bei', 10));
         assert.equals(0, reader.giftTermFor('liu_bei', 12));
     });
 
