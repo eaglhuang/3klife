@@ -1,0 +1,135 @@
+{
+  "$note": "名駒事件任務資料（PROG-2-11518，依 2026-11-23 裁決：騎術可追求，名駒只從事件任務取得）。名單與 id 以 data/riding-tiers.json 的 famousMounts 為準（PM 裁決），不另建名單。所有數值與步驟皆為暫定，由 PM 設計，平衡先不管；程式不寫死此檔數值。i18n 前綴 HORSE。",
+  "schemaVersion": 1,
+  "i18nPrefix": "HORSE",
+  "gachaAllowed": false,
+  "tradable": false,
+  "riderTierMin": 2,
+  "defaultCapture": {
+    "chance": 0.3,
+    "pityEvery": 3,
+    "note": "收服失敗累計達 pityEvery 次，下次必收服（暫定）"
+  },
+  "horses": [
+    {
+      "id": "mount_chitu",
+      "nameKey": "HORSE.chitu.name",
+      "name": "赤兔",
+      "effectTentative": true,
+      "bonus": { "moveSpeedMul": 0.15 },
+      "ultimate": "chitu_gallop",
+      "historicalRiders": ["lu-bu", "guan-yu"],
+      "event": {
+        "id": "HORSE_EVENT_CHITU",
+        "trigger": { "type": "defeat_general", "targetId": "lu-bu", "note": "擊敗呂布後才有機會收服" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.35, "pityEvery": 3 },
+        "steps": [
+          { "id": "chitu_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.chitu.step1", "note": "追查赤兔的去向，找到馬群蹤跡" },
+          { "id": "chitu_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.chitu.step2", "note": "與赤兔並行一段路，騎術不足會被甩下" },
+          { "id": "chitu_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.chitu.step3", "note": "上前套住韁繩，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_dilu",
+      "nameKey": "HORSE.dilu.name",
+      "name": "的盧",
+      "effectTentative": true,
+      "bonus": { "surviveLethalOncePerBattle": true, "invulnSecAfterSurvive": 2 },
+      "ultimate": "dilu_leap",
+      "historicalRiders": ["liu-bei"],
+      "event": {
+        "id": "HORSE_EVENT_DILU",
+        "trigger": { "type": "quest", "targetId": "quest_dilu_river_escape", "note": "追兵緊迫時的渡河任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.3, "pityEvery": 3 },
+        "steps": [
+          { "id": "dilu_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.dilu.step1", "note": "在河邊找到受驚的的盧" },
+          { "id": "dilu_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.dilu.step2", "note": "躍過溪流，考驗騎者的膽識與騎術" },
+          { "id": "dilu_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.dilu.step3", "note": "安撫後套上馬具，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_jueying",
+      "nameKey": "HORSE.jueying.name",
+      "name": "絕影",
+      "effectTentative": true,
+      "bonus": { "dodgeChance": 0.08 },
+      "ultimate": "jueying_shadow",
+      "historicalRiders": ["cao-cao"],
+      "event": {
+        "id": "HORSE_EVENT_JUEYING",
+        "trigger": { "type": "quest", "targetId": "quest_jueying_lost_horse", "note": "尋回走失的良駒" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.3, "pityEvery": 3 },
+        "steps": [
+          { "id": "jueying_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.jueying.step1", "note": "循夜影追查馬跡" },
+          { "id": "jueying_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.jueying.step2", "note": "夜間林道追逐，考驗閃避與騎術" },
+          { "id": "jueying_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.jueying.step3", "note": "在林間空地上前收服，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_zhuahuang",
+      "nameKey": "HORSE.zhuahuang.name",
+      "name": "爪黃飛電",
+      "effectTentative": true,
+      "bonus": { "chargeFirstHitDamageMul": 0.15 },
+      "ultimate": "zhuahuang_flash",
+      "historicalRiders": ["cao-cao"],
+      "event": {
+        "id": "HORSE_EVENT_ZHUAHUANG",
+        "trigger": { "type": "quest", "targetId": "quest_zhuahuang_horse_market", "note": "馬市高價競標任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.3, "pityEvery": 3 },
+        "steps": [
+          { "id": "zhuahuang_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.zhuahuang.step1", "note": "打聽馬市中的神駒下落" },
+          { "id": "zhuahuang_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.zhuahuang.step2", "note": "當場試騎，衝刺首擊考驗" },
+          { "id": "zhuahuang_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.zhuahuang.step3", "note": "與馬商議定，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_bailong",
+      "nameKey": "HORSE.bailong.name",
+      "name": "白龍駒",
+      "effectTentative": true,
+      "bonus": { "counterDamageMul": 0.2 },
+      "ultimate": "bailong_return",
+      "historicalRiders": ["zhao-yun"],
+      "event": {
+        "id": "HORSE_EVENT_BAILONG",
+        "trigger": { "type": "quest", "targetId": "quest_bailong_river_rescue", "note": "趙雲系事件：護主突圍的任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.3, "pityEvery": 3 },
+        "steps": [
+          { "id": "bailong_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.bailong.step1", "note": "在亂軍中找到白龍駒的蹤影" },
+          { "id": "bailong_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.bailong.step2", "note": "穿越箭雨突圍，考驗回身反擊" },
+          { "id": "bailong_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.bailong.step3", "note": "獲得馬背認可後收服，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_susuang",
+      "nameKey": "HORSE.susuang.name",
+      "name": "驌驦",
+      "effectTentative": true,
+      "bonus": { "moveSpeedMul": 0.08, "dodgeChance": 0.04 },
+      "ultimate": "susuang_west",
+      "historicalRiders": ["ma-chao"],
+      "event": {
+        "id": "HORSE_EVENT_SUSUANG",
+        "trigger": { "type": "quest", "targetId": "quest_susuang_western_run", "note": "馬超系事件：西涼奔襲的任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.3, "pityEvery": 3 },
+        "steps": [
+          { "id": "susuang_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.susuang.step1", "note": "西涼邊地傳聞有良駒出沒" },
+          { "id": "susuang_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.susuang.step2", "note": "荒原奔馳，考驗移速與閃避" },
+          { "id": "susuang_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.susuang.step3", "note": "馴服後收服，依收服機率判定" }
+        ]
+      }
+    }
+  ]
+}
