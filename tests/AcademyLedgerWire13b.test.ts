@@ -4,6 +4,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
+    ACADEMY_TACTIC_TIER_TABLE,
     applySeasonDiscount,
     purchaseTacticFromKnowledge,
 } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
@@ -130,6 +131,54 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
         const s = seasonBuySummary({ ledger: ledgerWith(30), seasonStartEarned: 10, spentThisSeason: 5, seasonCap: 60, learnedCount: 1 });
         assert.equals(20, s.earnedThisSeason);
         assert.equals(30, s.balance);
+    });
+
+    suite.test('買戰法守門：奧義不可用學識點買，點數與帳本都不動', () => {
+        const secretId = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
+        const ledger = ledgerWith(2000);
+        const r = purchaseTacticFromKnowledge(ledger, secretId, 'large', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        assert.isTrue(!r.ok && r.reason === 'secret', '奧義回傳 secret');
+        assert.isTrue(r.ledger === ledger, '帳本原物件不變');
+        assert.equals(0, r.price);
+        const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true };
+        const b = buySeasonTacticFromSnapshot(snapshot, { id: secretId, tier: 'large', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
+        assert.isTrue(!b.ok && b.reason === 'secret', '快照購買同樣擋奧義');
+        assert.equals(2000, b.knowledgeLedger.balance);
+    });
+
+    suite.test('買戰法守門：已學會的不可重買，回傳 learned 且不扣點', () => {
+        const ledger = ledgerWith(500);
+        const r = purchaseTacticFromKnowledge(ledger, 'T-HAVE', 'small', {
+            purchasesThisSeason: 0, spentThisSeason: 0, learnedIds: new Set(['T-HAVE']),
+        });
+        assert.isTrue(!r.ok && r.reason === 'learned', '已學會回傳 learned');
+        assert.isTrue(r.ledger === ledger, '帳本原物件不變');
+        const r2 = purchaseTacticFromKnowledge(ledger, 'T-HAVE', 'small', {
+            purchasesThisSeason: 0, spentThisSeason: 0, learnedIds: ['T-HAVE'],
+        });
+        assert.isTrue(!r2.ok && r2.reason === 'learned', '陣列形式同樣擋');
+        const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true, learnedTactics: ['T-HAVE'] };
+        const b = buySeasonTacticFromSnapshot(snapshot, { id: 'T-HAVE', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
+        assert.isTrue(!b.ok && b.reason === 'learned', '快照的 learnedTactics 也要擋');
+        assert.equals(500, b.knowledgeLedger.balance);
+    });
+
+    suite.test('季末預覽標不可買：奧義與已學會列為不可買、價格 0，即使呼叫端漏傳名單', () => {
+        const secretId = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
+        const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true, learnedTactics: ['L-OWNED'] };
+        const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, {
+            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+            candidates: [
+                { id: secretId, tier: 'large', hintLevel: 0 },
+                { id: 'L-OWNED', tier: 'small', hintLevel: 0 },
+                { id: 'L-FREE', tier: 'small', hintLevel: 0 },
+            ],
+        });
+        assert.isTrue(!rows[0].affordable && rows[0].blockedReason === 'secret', '奧義預覽標 secret');
+        assert.equals(0, rows[0].price);
+        assert.isTrue(!rows[1].affordable && rows[1].blockedReason === 'learned', '已學會預覽標 learned');
+        assert.equals(0, rows[1].price);
+        assert.isTrue(rows[2].affordable && rows[2].blockedReason === 'none', '其他戰法照常可買');
     });
 
     return suite;

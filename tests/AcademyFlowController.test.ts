@@ -10,7 +10,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
-import { ACADEMY_FLOW_FALLBACK_ZH_TW, ACADEMY_ORDER, enrollView, sessionView, type AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
+import { ACADEMY_FLOW_FALLBACK_ZH_TW, ACADEMY_ORDER, enrollView, sessionView, settleText, type AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
 import { standaloneAcademyRig, type AcademyApiRig } from './AcademyApiRig';
 import { type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { academyEnrollRules, checkEnrollAge, configureAcademyEnrollRules, resetAcademyEnrollRules, shouldRecommendAncestor } from '../assets/scripts/core/systems/nurture/AcademyEnrollRules';
@@ -474,6 +474,53 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(view.enabled.btnAcRest);
         assert.isFalse(view.enabled.btnAcTrain_int);
         assert.isTrue(view.texts.acEventALabel.indexOf('兵爭') >= 0);
+    });
+
+    suite.test('學識點與師承提示：畫面顯示餘額、提示用戰法名，紀事不露原始 id', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const snap = JSON.parse(JSON.stringify(h.port.record!.committed)) as AcademyStateSnapshot;
+        snap.academyHintCandidates = ['TACA_01', 'TACA_02', 'TACA_03', 'TACA_04', 'TACA_99'];
+        snap.academyHintCounts = {};
+        const base = { childName: '少主', mode: 'idle' as const, settle: null, notice: '', pickedCards: [] };
+        const empty = sessionView({ ...base, snapshot: snap });
+        assert.equals('學識點 20', empty.texts.acSessPoints);
+        assert.equals('', empty.texts.acSessHints);
+
+        snap.academyHintCounts = { TACA_01: 2, TACA_99: 1 };
+        snap.chronicles = [{ turn: 3, title: '師承提示', description: '獲得提示 TACA_01（Lv 2）', highlightScore: 1 }];
+        const view = sessionView({ ...base, snapshot: snap });
+        assert.equals('師承提示：識人慧眼 Lv2（便宜 20%）、未命名戰法 Lv1（便宜 10%）', view.texts.acSessHints);
+        assert.equals('紀事：師承提示 識人慧眼（Lv 2）（3）', view.texts.acSessLog);
+
+        snap.academyHintCounts = { TACA_01: 1, TACA_02: 1, TACA_03: 1, TACA_04: 1 };
+        assert.contains(sessionView({ ...base, snapshot: snap }).texts.acSessHints, '等 4 項');
+
+        const settle = settleText((key) => key, {
+            turn: 3, gains: [], energyBefore: 80, energyAfter: 60, pointsBefore: 20, pointsAfter: 22,
+            hintsGained: [{ tacticId: 'TACA_01', level: 1, discountPct: 10 }],
+            chronicles: [
+                { turn: 3, title: '師承提示', description: '獲得提示 TACA_01（Lv 1）' },
+                { turn: 3, title: '重大共鳴' }, { turn: 3, title: '天賦覺醒' },
+            ],
+            recovered: false, crashWarning: 0,
+        });
+        assert.contains(settle, '學識點 20 → 22');
+        assert.contains(settle, '師承提示：識人慧眼 Lv1（便宜 10%）');
+        assert.contains(settle, '天賦覺醒');
+        assert.isTrue(settle.indexOf('TACA_') < 0);
+        assert.isTrue(settle.indexOf('紀事：師承提示') < 0);
+    });
+
+    suite.test('學識點：訓練結算畫面顯示前後值', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+        assert.equals('settling', h.ctrl.mode);
+        assert.contains(h.session.last!.texts.acSessLog, '學識點 20 → 22');
+        assert.equals('學識點 22', h.session.last!.texts.acSessPoints);
     });
 
     suite.test('季事件打斷點：借用 A／B 按鈕二選一，顯示事件名與兩個選項，並顯示心情數值', async () => {

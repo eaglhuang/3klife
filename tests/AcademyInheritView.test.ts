@@ -15,7 +15,7 @@ import {
     createAcademySnapshot,
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
-import { AcademyControlMode, AcademyId, type AcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, AcademyControlMode, AcademyId, type AcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { BondingSetupController } from '../assets/scripts/ui/core/BondingSetupController';
 import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
 import { BreedingService } from '../assets/scripts/core/services/BreedingService';
@@ -71,7 +71,7 @@ export function createAcademyInheritViewSuite(): TestSuite {
         assert.equals('宗族學府印記', careerMarkDisplayName('mark_unknown_id'));
     });
 
-    suite.test('無頭跑完 36 回合：第 12 / 24 回合打斷點皆產出中文開獎文案（含未觸發安慰句與保底提示），結業寫入印記顯示模型', () => {
+    suite.test('無頭跑完 36 回合：期中／弱冠回合打斷點皆產出中文開獎文案（含未觸發安慰句與保底提示），結業寫入印記顯示模型', () => {
         let state = createAcademySnapshot({
             worldSeed: '20261120',
             clanUuid: 'clan-ui',
@@ -106,21 +106,23 @@ export function createAcademyInheritViewSuite(): TestSuite {
         }
 
         const history = state.ancestralInheritHistory ?? [];
-        assert.equals(2, history.length, '第 12 與第 24 回合應各有 1 筆開獎紀錄');
+        assert.equals(2, history.length, '期中與弱冠回合應各有 1 筆開獎紀錄');
 
         const midtermView = buildAncestralInheritView(history[0], { ancestorName: '張飛' });
         assert.isTrue(midtermView.body.includes('張飛'));
         assert.equals(false, midtermView.body.includes('mark_'));
+        assert.isTrue(midtermView.title.includes(`第 ${ACADEMY_MIDTERM_TURN} 回合`) && midtermView.title.includes('期中'), '期中標題讀常數回合');
 
         const riteView = buildAncestralInheritView(history[1], {
             ancestorName: '張飛',
             pityActive: !history[0].triggered,
         });
+        assert.isTrue(riteView.title.includes(`第 ${ACADEMY_COMING_OF_AGE_TURN} 回合`) && riteView.title.includes('弱冠'), '弱冠標題讀常數回合');
         if (!history[0].triggered) {
             assert.isTrue(riteView.body.includes('保底感應 +10%'), '期中未中時弱冠應顯示保底提示');
         }
         const missSample = buildAncestralInheritView(
-            { turn: 12, triggered: false, probability: 0.2, targetStat: 'str', statDelta: 0 },
+            { turn: ACADEMY_MIDTERM_TURN, triggered: false, probability: 0.2, targetStat: 'str', statDelta: 0 },
             { ancestorName: '張飛' },
         );
         assert.isTrue(missSample.body.includes('尚未顯靈'));
@@ -159,20 +161,20 @@ export function createAcademyInheritViewSuite(): TestSuite {
         assert.isTrue(view.texts.fatherFactors.includes('遺傳採計最高 2 枚'));
     });
 
-    suite.test('打斷點前後快照比對：只取新開獎、第 24 回合期中未中帶保底提示（接線入口）', () => {
+    suite.test('打斷點前後快照比對：只取新開獎、弱冠回合期中未中帶保底提示（接線入口）', () => {
         const base = createAcademySnapshot({
             worldSeed: '1', clanUuid: 'c', childId: 'k', academyId: AcademyId.LONGZHONG,
             controlMode: AcademyControlMode.AUTO, initialStats: makeStats(100), admissionTurn: 1,
         });
-        const miss12 = { turn: 12 as const, triggered: false, probability: 0.2, targetStat: 'str' as const, statDelta: 0 };
-        const hit24 = { turn: 24 as const, triggered: true, probability: 0.3, targetStat: 'int' as const, statDelta: 6, aptitudeBoostTarget: 'cavalry' };
+        const miss12 = { turn: ACADEMY_MIDTERM_TURN, triggered: false, probability: 0.2, targetStat: 'str' as const, statDelta: 0 };
+        const hit24 = { turn: ACADEMY_COMING_OF_AGE_TURN, triggered: true, probability: 0.3, targetStat: 'int' as const, statDelta: 6, aptitudeBoostTarget: 'cavalry' };
         const s12 = { ...base, ancestralInheritHistory: [miss12] };
         const s24 = { ...base, ancestralInheritHistory: [miss12, hit24] };
         const v12 = newAncestralInheritViews(base, s12, { ancestorName: '張飛' });
         assert.equals(1, v12.length);
         assert.isTrue(v12[0].body.includes('尚未顯靈'));
         const v24 = newAncestralInheritViews(s12, s24, { ancestorName: '張飛' });
-        assert.equals(1, v24.length, '第 12 回合已顯示過不重播');
+        assert.equals(1, v24.length, '期中已顯示過不重播');
         assert.isTrue(v24[0].body.includes('智力 +6') && v24[0].body.includes('騎兵'));
         assert.isTrue(v24[0].body.includes('保底感應 +10%'));
         assert.equals(0, newAncestralInheritViews(s24, s24).length);
