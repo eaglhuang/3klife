@@ -55,6 +55,20 @@
         "en": "the old masters say he has improved",
         "ja": "府中の師匠たちも腕が上がったと感心している"
       }
+    },
+    "trade": {
+      "act": {
+        "zh-TW": "主公這季在雜貨鋪做了{n}次買賣",
+        "zh-CN": "主公这季在杂货铺做了{n}次买卖",
+        "en": "The lord made {n} trades at the general store this season",
+        "ja": "主君は今季、雑貨屋で{n}回取引をした"
+      },
+      "talk": {
+        "zh-TW": "街坊都說主公很會做生意",
+        "zh-CN": "街坊都说主公很会做生意",
+        "en": "the neighbors say the lord has a good head for business",
+        "ja": "近所では商売上手だと評判"
+      }
     }
   }
 }

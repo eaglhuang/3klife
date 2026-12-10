@@ -13,6 +13,7 @@ import { playTitleFreeze } from '../core/TitleFreezeOverlay';
 import type { AwakeningFreezeTiming } from '../../shared/interfaces/IBattleUIComponents';
 import { resultPopupTone } from '../../shared/ResultPopupTone';
 import { bringNodeToFront } from '../core/NodeBringToFront';
+import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
 import { stretchWidgetToParent } from '../core/WidgetStretch';
 import { ResultDetailsBuffer } from '../../shared/ResultDetailsBuffer';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
@@ -173,7 +174,16 @@ export class ResultPopupComposite extends CompositePanel {
         this._mounting = null;
     }
 
+    /**
+     * 結算窗開著時登記 result 層（PROG-2-11308）：一般提示與撤退提示讓路，不被結算窗蓋住；
+     * 節點停用（收窗或離開戰場）才釋放，被壓下的提示在收窗後補播。
+     */
+    protected onDisable(): void {
+        battleOverlayArbiter().release('result');
+    }
+
     public async show(result: BattleResult): Promise<void> {
+        battleOverlayArbiter().claimOpen('result');
         // BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
         // 必須在 mount 前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
         this.node.active = true;
