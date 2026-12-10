@@ -53,7 +53,9 @@ export interface CoachPlacementConfig {
     blockedZone: CoachRatioRect | null;
     /** 哪些提示步驟要避開 blockedZone */
     blockedZoneKeys: string[];
-    /** 理想位置放不下時的後備擺放（PROG-2-ID） */
+    /** 小螢幕版型（PROG-2-11098） */
+    compactScreen: CoachCompactScreen;
+    /** 理想位置放不下時的後備擺放（PROG-2-11114） */
     fallback: CoachFallback;
 }
 /**
@@ -70,6 +72,14 @@ export interface CoachFallback {
     /** 超過畫面面積此比例的節點視為容器或遮罩，不列入不可蓋 */
     maxKeepClearAreaRatio: number;
 }
+/**
+ * 小螢幕（實際像素／設計像素低於 belowScale）：展開卡改成貼底的一列，蓋在底排軍師資訊列上、不蓋棋盤；
+ * 四顆鈕與收起頁籤的實高 = touchPx。widthRatio 為卡片右緣上限（畫面寬比例），tabLeftRatio 為頁籤左緣。
+ */
+export interface CoachCompactScreen { belowScale: number; touchPx: number; widthRatio: number; margin: number; tabLeftRatio: number }
+export const COACH_CARD_BUTTONS = 4;
+/** 貼底卡的文字區最小寬（設計 px），放不下就退回頁籤 */
+export const COACH_COMPACT_MIN_TEXT = 300;
 export const DEFAULT_COACH_PLACEMENT: CoachPlacementConfig = {
     anchor: 'bottom-left',
     margin: 16,
@@ -83,6 +93,7 @@ export const DEFAULT_COACH_PLACEMENT: CoachPlacementConfig = {
     tabHintKeys: ['battle.guide.step.deploy'],
     blockedZone: { x: 0.2, y: 0.4, width: 0.35, height: 0.48 },
     blockedZoneKeys: ['battle.guide.step.deploy'],
+    compactScreen: { belowScale: 0.5, touchPx: 48, widthRatio: 0.8, margin: 8, tabLeftRatio: 0.155 },
     fallback: {
         prefer: { x: 0.15, y: 0.2 },
         cards: [
@@ -124,7 +135,36 @@ export function parseCoachPlacementConfig(raw: unknown): CoachPlacementConfig {
     const blockedZone = c.blockedZone === undefined ? DEFAULT_COACH_PLACEMENT.blockedZone : parseRatioRect(c.blockedZone);
     if (c.blockedZone !== null && c.blockedZone !== undefined && !blockedZone) return DEFAULT_COACH_PLACEMENT;
     const blockedZoneKeys = Array.isArray(c.blockedZoneKeys) && c.blockedZoneKeys.every(k => typeof k === 'string') ? c.blockedZoneKeys : DEFAULT_COACH_PLACEMENT.blockedZoneKeys;
-    return { anchor: c.anchor as CoachAnchor, margin: c.margin, step: c.step, region, forbidden: forbidden as CoachRatioRect[], cards, tabHintKeys, blockedZone, blockedZoneKeys, fallback: parseFallback(c.fallback) };
+    const s = c.compactScreen;
+    const compactScreen = s && [s.belowScale, s.touchPx, s.widthRatio, s.margin, s.tabLeftRatio].every(finite) ? s : DEFAULT_COACH_PLACEMENT.compactScreen;
+    return { anchor: c.anchor as CoachAnchor, margin: c.margin, step: c.step, region, forbidden: forbidden as CoachRatioRect[], cards, tabHintKeys, blockedZone, blockedZoneKeys, compactScreen, fallback: parseFallback(c.fallback) };
+}
+export function isCompactCoachScreen(screenScale: number, cfg: CoachPlacementConfig): boolean {
+    return screenScale > 0 && screenScale < cfg.compactScreen.belowScale;
+}
+/** 小螢幕觸控邊長（設計 px） */
+export const coachTouchSide = (screenScale: number, cfg: CoachPlacementConfig): number => Math.ceil(cfg.compactScreen.touchPx / screenScale);
+/** 小螢幕收起頁籤：貼頂、讓出左側虎符列 */
+export function compactCoachTab(width: number, screenScale: number, cfg: CoachPlacementConfig): CoachRect {
+    const side = coachTouchSide(screenScale, cfg);
+    return { x: width * cfg.compactScreen.tabLeftRatio, y: 0, width: Math.max(COACH_TAB_WIDTH, side), height: side };
+}
+/** 小螢幕展開卡：貼底一列；右緣不超過 widthRatio，也不壓到同高度的指令鈕（keepClear）。太窄回 null */
+export function compactCoachCard(width: number, height: number, screenScale: number, keepClear: readonly CoachRect[],
+    cfg: CoachPlacementConfig): CoachRect | null {
+    const { margin, widthRatio } = cfg.compactScreen;
+    const side = coachTouchSide(screenScale, cfg);
+    const h = side + 2 * margin;
+    const y = height - h;
+    const right = Math.min(width * widthRatio, ...keepClear.filter(r => r.y + r.height > y).map(r => r.x - margin));
+    const w = right - margin;
+    if (w < COACH_CARD_BUTTONS * (side + margin) + COACH_COMPACT_MIN_TEXT) return null;
+    return { x: margin, y, width: w, height: h };
+}
+/** 貼底卡內部：文字在左，四顆方鈕靠右排成一列（皆為相對卡片左緣／下緣的距離） */
+export function compactCoachInner(cardWidth: number, side: number, margin: number): { textRight: number; buttonLefts: number[] } {
+    const first = cardWidth - COACH_CARD_BUTTONS * (side + margin);
+    return { textRight: cardWidth - first + margin, buttonLefts: Array.from({ length: COACH_CARD_BUTTONS }, (_, i) => first + i * (side + margin)) };
 }
 const toRect = (r: CoachRatioRect, width: number, height: number): CoachRect =>
     ({ x: r.x * width, y: r.y * height, width: r.width * width, height: r.height * height });

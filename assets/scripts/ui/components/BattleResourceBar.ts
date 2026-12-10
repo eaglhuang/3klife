@@ -9,7 +9,7 @@
  *
  * Unity 對照：像一個 HUD 上的 ResourceMeter prefab，Presenter（DeployComposite）只呼叫 SetSnapshot。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Node, ResolutionPolicy, UITransform, Widget, view } from 'cc';
 import {
     resourceAfterDeploy,
     resourceFillRatio,
@@ -17,7 +17,13 @@ import {
     type ResourceSnapshot,
     type ResourceTone,
 } from '../../core/systems/SortieDeployScripts';
+import { resourceInfoHitSide } from '../../core/systems/BattleTouchEnlarge';
+import { designToScreenScale } from '../core/TouchTargetMin';
+import { pickResolutionPolicy } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
+
+/** Info 判定區原本的設計邊長（節點 44；小螢幕由 resourceInfoHitSide 放大） */
+const INFO_HIT_BASE_DESIGN = 44;
 
 const { ccclass } = _decorator;
 
@@ -295,11 +301,21 @@ export class BattleResourceBar extends Component {
         return { w: ui?.width ?? 1920, h: ui?.height ?? 1080 };
     }
 
+    /** Info 判定區邊長（設計 px）：小螢幕放大到 48 CSS px，大螢幕維持 44 */
+    private infoHitSide(): number {
+        const frame = view.getFrameSize();
+        const design = view.getDesignResolutionSize();
+        const fixedWidth = pickResolutionPolicy(frame.width, frame.height, design.width, design.height) === ResolutionPolicy.FIXED_WIDTH;
+        const screenScale = designToScreenScale(frame.width, frame.height, design.width, design.height, fixedWidth);
+        return resourceInfoHitSide(screenScale, INFO_HIT_BASE_DESIGN);
+    }
+
     private layout(): void {
         const host = this.hostSize();
         const portrait = host.w < host.h;
         const visible = this.sections.filter((s) => s.root.active);
-        const key = `${Math.round(host.w)}x${Math.round(host.h)}:${visible.length}:${this.sections[0].name.string}`;
+        const infoSide = this.infoHitSide();
+        const key = `${Math.round(host.w)}x${Math.round(host.h)}:${visible.length}:${this.sections[0].name.string}:${infoSide.toFixed(1)}`;
         if (key === this.laidOutFor) return;
         this.laidOutFor = key;
 
@@ -317,14 +333,14 @@ export class BattleResourceBar extends Component {
             const cy = portrait ? height / 2 - cellH * (i + 0.5) : 0;
             s.root.setPosition(cx, cy, 0);
             s.root.getComponent(UITransform)!.setContentSize(cellW, cellH);
-            this.layoutSection(s, cellW, cellH);
+            this.layoutSection(s, cellW, cellH, infoSide);
         });
         this.drawPanel(width, height, count, portrait);
         this.placeTip(width, height);
         this.placeMaxLabels();
     }
 
-    private layoutSection(s: Section, w: number, h: number): void {
+    private layoutSection(s: Section, w: number, h: number, infoSide: number): void {
         const compact = h < 60;
         const left = -w / 2 + 14;
         const topY = compact ? 0 : 10;
@@ -345,6 +361,8 @@ export class BattleResourceBar extends Component {
         s.value.node.setPosition(valueRight, topY, 0);
         this.setAnchor(s.value.node, 1, 0.5);
         this.setAnchor(s.max.node, 0, 0.5);
+        // 判定區以節點中心為準（圖示文字置中），小螢幕時只放大判定邊長、不改位置與圖示
+        s.infoHit.getComponent(UITransform)!.setContentSize(infoSide, infoSide);
         s.infoHit.setPosition(w / 2 - 26, topY, 0);
     }
 

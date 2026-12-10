@@ -39,6 +39,28 @@ export interface BattleTouchEnlargeConfig {
     groups: Record<string, TouchEnlargeGroup[]>;
     /** 不可見觸控判定區（以 composite 名稱分組，見 hitAreasFor） */
     hitAreas: Record<string, TouchHitArea[]>;
+    /** 小螢幕上移的控制項（以 composite 名稱分組，見 liftsFor） */
+    lifts: Record<string, TouchLift[]>;
+    /** 右上角功能鈕的小螢幕版面（null＝沿用原版面） */
+    topRight: TopRightGrid | null;
+}
+
+/** 右上版面的一格：col 由右往左、row 由上往下，皆從 0 起算 */
+export interface TopRightSlot {
+    node: string;
+    col: number;
+    row: number;
+}
+
+/** 右上角功能鈕版面（PROG-2-11098 方案 B）：靠畫面右上角錨定，尺寸單位為螢幕 CSS px */
+export interface TopRightGrid {
+    cellPx: number;
+    gapPx: number;
+    marginRightPx: number;
+    marginTopPx: number;
+    slots: Record<string, TopRightSlot[]>;
+    /** 戰報面板排在第 row 排之下；底緣不超過畫面高度的 maxBottomRatio */
+    logPanel: { row: number; headerPx: number; expandWidthPx: number; maxBottomRatio: number };
 }
 
 export const DEFAULT_BATTLE_TOUCH_ENLARGE: BattleTouchEnlargeConfig = {
@@ -46,6 +68,8 @@ export const DEFAULT_BATTLE_TOUCH_ENLARGE: BattleTouchEnlargeConfig = {
     targetMinPx: BATTLE_TOUCH_TARGET_PX,
     groups: {},
     hitAreas: {},
+    lifts: {},
+    topRight: null,
 };
 
 function finiteOr(v: unknown, fallback: number): number {
@@ -78,24 +102,110 @@ export interface TouchHitArea {
     /** 控制項節點名稱（在所屬 composite 節點樹內以名稱尋找） */
     node: string;
     ext: TouchHitExt;
+    /** 指定的同層節點隱藏時改用的延伸量（例如戰報面板收合時，收合鈕可往下長） */
+    whenHidden?: { node: string; ext: TouchHitExt };
+}
+
+/** 小螢幕時把控制項往上移（設計 px），替下方按鈕讓出觸控高度；大螢幕還原 */
+export interface TouchLift {
+    node: string;
+    dy: number;
+    /** 小螢幕向左移（設計 px）；靠右對齊者加大右邊距 */
+    dx: number;
+}
+
+function parseExt(raw: unknown): TouchHitExt {
+    const e = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const pos = (v: unknown) => Math.max(0, finiteOr(v, 0));
+    return { left: pos(e.left), right: pos(e.right), top: pos(e.top), bottom: pos(e.bottom) };
+}
+
+function parseLift(raw: unknown): TouchLift | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const r = raw as Record<string, unknown>;
+    if (typeof r.node !== 'string' || r.node.length === 0) return null;
+    return { node: r.node, dy: Math.max(0, finiteOr(r.dy, 0)), dx: Math.max(0, finiteOr(r.dx, 0)) };
 }
 
 function parseHitArea(raw: unknown): TouchHitArea | null {
     if (!raw || typeof raw !== 'object') return null;
     const r = raw as Record<string, unknown>;
     if (typeof r.node !== 'string' || r.node.length === 0) return null;
-    const e = (r.ext && typeof r.ext === 'object' ? r.ext : {}) as Record<string, unknown>;
-    const pos = (v: unknown) => Math.max(0, finiteOr(v, 0));
-    return { node: r.node, ext: { left: pos(e.left), right: pos(e.right), top: pos(e.top), bottom: pos(e.bottom) } };
+    const area: TouchHitArea = { node: r.node, ext: parseExt(r.ext) };
+    const h = r.whenHidden as Record<string, unknown> | undefined;
+    if (h && typeof h.node === 'string') area.whenHidden = { node: h.node, ext: parseExt(h.ext) };
+    return area;
+}
+
+function parseTopRight(raw: unknown): TopRightGrid | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const r = raw as Record<string, unknown>;
+    const cellPx = finiteOr(r.cellPx, 0);
+    if (!(cellPx > 0) || !r.slots || typeof r.slots !== 'object') return null;
+    const slots: Record<string, TopRightSlot[]> = {};
+    for (const [owner, list] of Object.entries(r.slots as Record<string, unknown>)) {
+        if (!Array.isArray(list)) continue;
+        slots[owner] = list
+            .filter((s): s is Record<string, unknown> => !!s && typeof s === 'object' && typeof (s as Record<string, unknown>).node === 'string')
+            .map(s => ({ node: s.node as string, col: Math.max(0, finiteOr(s.col, 0)), row: Math.max(0, finiteOr(s.row, 0)) }));
+    }
+    const p = (r.logPanel && typeof r.logPanel === 'object' ? r.logPanel : {}) as Record<string, unknown>;
+    return {
+        cellPx,
+        gapPx: Math.max(0, finiteOr(r.gapPx, 0)),
+        marginRightPx: Math.max(0, finiteOr(r.marginRightPx, 0)),
+        marginTopPx: Math.max(0, finiteOr(r.marginTopPx, 0)),
+        slots,
+        logPanel: {
+            row: Math.max(0, finiteOr(p.row, 3)),
+            headerPx: Math.max(1, finiteOr(p.headerPx, cellPx)),
+            expandWidthPx: Math.max(1, finiteOr(p.expandWidthPx, cellPx)),
+            maxBottomRatio: Math.min(1, Math.max(0, finiteOr(p.maxBottomRatio, 0.74))),
+        },
+    };
+}
+
+/** 右上版面中屬於某 composite 的格子 */
+export function topRightSlotsFor(cfg: BattleTouchEnlargeConfig, owner: string): TopRightSlot[] {
+    return cfg.topRight?.slots[owner] ?? [];
+}
+
+/** 一格的設計尺寸與中心離畫面右緣、上緣的設計距離 */
+export function topRightSlotDesign(grid: TopRightGrid, slot: TopRightSlot, screenScale: number): { size: number; fromRight: number; fromTop: number } {
+    const step = grid.cellPx + grid.gapPx;
+    return {
+        size: grid.cellPx / screenScale,
+        fromRight: (grid.marginRightPx + slot.col * step + grid.cellPx / 2) / screenScale,
+        fromTop: (grid.marginTopPx + slot.row * step + grid.cellPx / 2) / screenScale,
+    };
+}
+
+/** 小螢幕戰報面板的版面（設計 px） */
+export interface CompactLogLayout {
+    top: number;
+    header: number;
+    expandWidth: number;
+    maxBottomRatio: number;
+}
+
+export function compactLogLayout(grid: TopRightGrid, screenScale: number): CompactLogLayout {
+    const p = grid.logPanel;
+    return {
+        top: (grid.marginTopPx + p.row * (grid.cellPx + grid.gapPx)) / screenScale,
+        header: p.headerPx / screenScale,
+        expandWidth: p.expandWidthPx / screenScale,
+        maxBottomRatio: p.maxBottomRatio,
+    };
 }
 
 /** 解析資料檔；欄位缺漏或壞掉時逐欄退回預設值（不丟例外） */
 export function parseBattleTouchEnlargeConfig(raw: unknown): BattleTouchEnlargeConfig {
-    const out: BattleTouchEnlargeConfig = { ...DEFAULT_BATTLE_TOUCH_ENLARGE, groups: {}, hitAreas: {} };
+    const out: BattleTouchEnlargeConfig = { ...DEFAULT_BATTLE_TOUCH_ENLARGE, groups: {}, hitAreas: {}, lifts: {} };
     if (!raw || typeof raw !== 'object') return out;
     const r = raw as Record<string, unknown>;
     out.activeBelowScale = finiteOr(r.activeBelowScale, DEFAULT_BATTLE_TOUCH_ENLARGE.activeBelowScale);
     out.targetMinPx = Math.max(1, finiteOr(r.targetMinPx, BATTLE_TOUCH_TARGET_PX));
+    out.topRight = parseTopRight(r.topRight);
     if (r.groups && typeof r.groups === 'object') {
         for (const [owner, list] of Object.entries(r.groups as Record<string, unknown>)) {
             if (!Array.isArray(list)) continue;
@@ -110,12 +220,24 @@ export function parseBattleTouchEnlargeConfig(raw: unknown): BattleTouchEnlargeC
             if (areas.length > 0) out.hitAreas[owner] = areas;
         }
     }
+    if (r.lifts && typeof r.lifts === 'object') {
+        for (const [owner, list] of Object.entries(r.lifts as Record<string, unknown>)) {
+            if (!Array.isArray(list)) continue;
+            const lifts = list.map(parseLift).filter((l): l is TouchLift => l !== null);
+            if (lifts.length > 0) out.lifts[owner] = lifts;
+        }
+    }
     return out;
 }
 
 /** 判定區列表（供 composite 套用） */
 export function hitAreasFor(cfg: BattleTouchEnlargeConfig, owner: string): TouchHitArea[] {
     return cfg.hitAreas[owner] ?? [];
+}
+
+/** 上移列表 */
+export function liftsFor(cfg: BattleTouchEnlargeConfig, owner: string): TouchLift[] {
+    return cfg.lifts[owner] ?? [];
 }
 
 /**
@@ -171,4 +293,22 @@ export function computeTouchEnlargeScale(
 /** 群組的錨點與倍率是否需要套用（供單元測試與 composite 共用） */
 export function groupsFor(cfg: BattleTouchEnlargeConfig, owner: string): TouchEnlargeGroup[] {
     return cfg.groups[owner] ?? [];
+}
+
+/** 資源條 Info 圖示的觸控下限（螢幕 CSS px，PROG-2-11109） */
+export const RESOURCE_INFO_TARGET_PX = 48;
+
+/**
+ * 資源條 Info 判定區的設計邊長。
+ * 小螢幕（screenScale < activeBelowScale）時放大到 targetPx 螢幕 px，大螢幕維持 baseDesign。
+ * @param baseDesign 原本的設計邊長（Info 節點為 44）
+ */
+export function resourceInfoHitSide(
+    screenScale: number,
+    baseDesign: number,
+    targetPx: number = RESOURCE_INFO_TARGET_PX,
+    activeBelowScale: number = DEFAULT_BATTLE_TOUCH_ENLARGE.activeBelowScale,
+): number {
+    if (!(screenScale > 0 && screenScale < activeBelowScale)) return baseDesign;
+    return Math.max(baseDesign, targetPx / screenScale);
 }

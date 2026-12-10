@@ -31,6 +31,7 @@ import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defense
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { nudgeExitX, type ExitNudgeState } from './BattleOperationGate';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
 import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
 import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
@@ -162,6 +163,7 @@ export class BattleHUDComposite extends CompositePanel {
         // 版面全交給錨點與相對比例（日後改直式只要換版型資料）。
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
         services().initialize(this.node);
+        this._touchEnlarge.load();
         // 建構前就接收 SP，避免掛載期間漏掉已知上限（各將可能為 80 或 100）。
         this._subscribeEvents();
         await this.show();
@@ -184,6 +186,13 @@ export class BattleHUDComposite extends CompositePanel {
         this._subscribeEvents();
         this._replayPendingCalls();
         this.node.active = true;
+    }
+
+    /** 小螢幕時退出鈕併入右上兩排功能鈕（PROG-2-11098）；1920 不套用 */
+    private readonly _touchEnlarge = new BattleTouchEnlargeApplier('BattleHUDComposite');
+
+    protected update(): void {
+        if (this._buildCompleted) this._touchEnlarge.refresh(this.node);
     }
 
     protected onDestroy(): void {

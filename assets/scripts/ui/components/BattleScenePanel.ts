@@ -13,7 +13,7 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
-import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
+import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, isCompactCoachScreen, compactCoachTab, compactCoachCard, compactCoachInner, coachTouchSide, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -32,6 +32,7 @@ import { TigerTallyComposite } from './TigerTallyComposite';
 import { UnitInfoComposite } from './UnitInfoComposite';
 import { UltimateSkillItem } from './UltimateSelectPopup';
 import { registerBattleUIDiag } from './BattleUIDiag';
+import { currentRealPerDesign } from '../core/BattleReadableScale';
 import type { DeployShortfall } from '../../core/systems/SortieDeployScripts';
 
 const { ccclass, property } = _decorator;
@@ -160,6 +161,7 @@ export class BattleScenePanel extends Component {
         const root = host.node.getComponent(UITransform);
         if (!root) return;
         const obstacles: CoachRect[] = [];
+        const commandRects: CoachRect[] = [];
         const keepClear: CoachRect[] = [];
         let target: Node | null = null;
         const visit = (n: Node, covered = false): void => {
@@ -173,6 +175,7 @@ export class BattleScenePanel extends Component {
                 const z = root.convertToNodeSpaceAR(new Vec3(b.x+b.width,b.y+b.height,0));
                 const r = { x: Math.min(a.x,z.x)+root.width*root.anchorX,
                     y: root.height*(1-root.anchorY)-Math.max(a.y,z.y), width: Math.abs(z.x-a.x), height: Math.abs(z.y-a.y) };
+                if (n.name === 'ActionCommandRoot') commandRects.push(r);
                 blocks = battleCoachIsObstacle(n.name, r, root.width, root.height, !!n.getComponent(Label));
                 if (!covered && blocks) obstacles.push(r);
                 if (coachIsKeepClear(n.name, !!n.getComponent(Button), r, root.width, root.height, this._coachConfig)) keepClear.push(r);
@@ -186,17 +189,24 @@ export class BattleScenePanel extends Component {
         const deployZone = coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height);
         keepClear.push(...deployZone);
         const tabbedStep = !!current.key && this._coachConfig.tabHintKeys.includes(current.key) && this._guideTabOverrideKey !== current.key;
+        // 小螢幕走貼底一列＋放大鈕；大螢幕（或貼底列放不下）走避障掃描與後備位置
+        const scale = currentRealPerDesign();
+        const small = isCompactCoachScreen(scale, this._coachConfig);
         let expanded: CoachRect | null = null;
+        let bottomRow = false;
         if (!this._guideMinimized && !tabbedStep) {
+            if (small) expanded = compactCoachCard(root.width, root.height, scale, commandRects, this._coachConfig);
+            bottomRow = !!expanded;
             // 要展開就一定要看得到：理想位置放不下時改用後備位置（不蓋部署格、兵卡與按鈕）
-            expanded = battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],false,this._coachConfig);
+            expanded ??= battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],false,this._coachConfig);
             this._guideFallbackRect = expanded ? null
                 : coachFallbackPlacement(root.width,root.height,keepClear,obstacles,this._coachConfig,this._guideFallbackRect);
             expanded ??= this._guideFallbackRect;
         }
         const compact = !expanded;
         this._setTutorialCardOpen(!compact);
-        const rect = expanded || battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],true,this._coachConfig);
+        const rect = expanded || (small ? compactCoachTab(root.width, scale, this._coachConfig)
+            : battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],true,this._coachConfig));
         const text = this._guideText(current);
         // 版面與文字都未變就略過寫入（setActives／setTexts／setContentSize／updateAlignment／setPosition 都會觸發重排）
         const tb = (target as Node | null)?.getComponent(UITransform)?.getBoundingBoxToWorld();
@@ -211,6 +221,7 @@ export class BattleScenePanel extends Component {
             const widget = panel.getComponent(Widget);
             if (widget) widget.enabled = false;
             panel.getComponent(UITransform)?.setContentSize(rect.width,rect.height);
+            if (!compact) this._fitGuideCard(rect.width, bottomRow ? coachTouchSide(scale, this._coachConfig) : 0);
             // 先排子節點：引擎的 Widget.updateAlignment 會連父節點的（已停用）版面 widget 一起套回，
             // 把位置拉回版面預設的上方置中；所以最後才設定浮窗位置。
             for (const child of panel.children) child.getComponent(Widget)?.updateAlignment();
@@ -218,6 +229,52 @@ export class BattleScenePanel extends Component {
                 root.height*(1-root.anchorY)-rect.y-rect.height/2,0);
         }
         placeTutorialTarget(binder, compact ? null : target);
+    }
+
+    /** 版型原值（大螢幕還原用） */
+    private readonly _guideCardBase = new Map<Node, { width: number; height: number; top: number; bottom: number; left: number; right: number }>();
+    private _guideCardSide = 0;
+    private _guideLabelBase: { fontSize: number; lineHeight: number; overflow: number } | null = null;
+
+    /** side>0：小螢幕貼底一列（文字左、四鈕右，鈕邊長 side）；side=0：還原版型 */
+    private _fitGuideCard(cardWidth: number, side: number): void {
+        if (side === 0 && this._guideCardSide === 0) return;
+        this._guideCardSide = side;
+        const binder = this._guideHost?.binder;
+        const margin = this._coachConfig.compactScreen.margin;
+        const inner = compactCoachInner(cardWidth, side, margin);
+        const apply = (node: Node, patch: Partial<{ width: number; height: number; top: number; bottom: number; left: number; right: number }>): void => {
+            const tf = node.getComponent(UITransform);
+            const widget = node.getComponent(Widget);
+            if (!tf || !widget) return;
+            let base = this._guideCardBase.get(node);
+            if (!base) {
+                base = { width: tf.width, height: tf.height, top: widget.top, bottom: widget.bottom, left: widget.left, right: widget.right };
+                this._guideCardBase.set(node, base);
+            }
+            const next = side > 0 ? { ...base, ...patch } : base;
+            widget.top = next.top; widget.bottom = next.bottom; widget.left = next.left; widget.right = next.right;
+            tf.setContentSize(next.width, next.height);
+        };
+        const text = binder?.getNode('guideText');
+        if (text) {
+            apply(text, { top: margin, bottom: margin, left: margin * 2, right: inner.textRight });
+            const label = text.getComponent(Label);
+            if (label) {
+                this._guideLabelBase ??= { fontSize: label.fontSize, lineHeight: label.lineHeight, overflow: label.overflow };
+                const font = side > 0 ? Math.round(side / 4) : this._guideLabelBase.fontSize;
+                label.overflow = side > 0 ? Label.Overflow.SHRINK : this._guideLabelBase.overflow;
+                label.fontSize = font;
+                label.lineHeight = side > 0 ? font + 6 : this._guideLabelBase.lineHeight;
+            }
+        }
+        ['guidePrevious', 'guideNext', 'guideMinimize', 'guideSkip'].forEach((id, i) => {
+            const node = binder?.getNode(id);
+            if (!node) return;
+            apply(node, { width: side, height: side, left: inner.buttonLefts[i], bottom: margin });
+            node.getComponent(Widget)?.updateAlignment();
+            styleBattleDialogButton(node, { variant: id === 'guideNext' ? 'gold' : 'secondary', fontSize: side > 0 ? Math.round(side / 4) : undefined });
+        });
     }
 
     onLoad(): void {

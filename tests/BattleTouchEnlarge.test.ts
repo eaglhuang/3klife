@@ -8,14 +8,20 @@ import {
     computeTouchEnlargeScale,
     groupsFor,
     hitAreasFor,
+    liftsFor,
     isTouchEnlargeActive,
+    compactLogLayout,
+    topRightSlotDesign,
+    topRightSlotsFor,
+    resourceInfoHitSide,
     parseBattleTouchEnlargeConfig,
     touchHitLocalRect,
 } from '../assets/scripts/core/systems/BattleTouchEnlarge';
 import { designToScreenScale } from '../assets/scripts/ui/core/TouchTargetMin';
 import dataJson from '../assets/resources/data/battle-touch-enlarge.json';
+import { computeBattleLogHeights } from '../assets/scripts/shared/BattleLogExpand';
 import actionLayoutJson from '../assets/resources/ui-spec/layouts/action-command-main.json';
-import battleLogLayoutJson from '../assets/resources/ui-spec/layouts/battle-log-main.json';
+
 
 interface LayoutNodeLike {
     name?: string;
@@ -80,6 +86,11 @@ function layoutGeometry(
         if (!child.name) continue;
         const rect = designRectOf(child, root.width ?? 0, root.height ?? 0);
         if (rect && (rect.w > 0 && rect.h > 0)) visuals[child.name] = { x: rect.x * k, y: rect.y * k, w: rect.w * k, h: rect.h * k };
+    }
+    for (const lift of liftsFor(cfg, owner)) {
+        if (!visuals[lift.node]) continue;
+        visuals[lift.node].y -= lift.dy * k;
+        visuals[lift.node].x -= lift.dx * k;
     }
     const hits: Record<string, CssRect> = {};
     for (const area of hitAreasFor(cfg, owner)) {
@@ -147,8 +158,8 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
 
     suite.test('資料檔的群組都指定錨點與 minChildren', () => {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
-        const all = [...groupsFor(cfg, 'ActionCommandComposite'), ...groupsFor(cfg, 'BattleLogComposite')];
-        assert.equals(true, all.length >= 3);
+        const all = groupsFor(cfg, 'ActionCommandComposite');
+        assert.equals(true, all.length >= 1);
         for (const g of all) {
             assert.equals(true, g.minChildren.length >= 1);
             assert.equals(true, g.anchor[0] >= 0 && g.anchor[0] <= 1 && g.anchor[1] >= 0 && g.anchor[1] <= 1);
@@ -174,11 +185,11 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         assert.equals(true, Math.abs(cssH - (72 * s * 1.04 + 23)) < 1e-6);
     });
 
-    suite.test('判定區資料：BattleLogComposite 與 ActionCommandComposite 各有列表，延伸皆非負', () => {
+    suite.test('判定區資料：ActionCommandComposite 有列表、戰報控制列改走右上版面，延伸皆非負', () => {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
         const log = hitAreasFor(cfg, 'BattleLogComposite');
         const act = hitAreasFor(cfg, 'ActionCommandComposite');
-        assert.equals(true, log.some(a => a.node === 'BtnSetting'));
+        assert.equals(0, log.length);
         assert.equals(true, act.some(a => a.node === 'DuelBtn'));
         for (const a of [...log, ...act]) {
             assert.equals(true, a.ext.left >= 0 && a.ext.right >= 0 && a.ext.top >= 0 && a.ext.bottom >= 0);
@@ -202,9 +213,7 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
         const s = designToScreenScale(812, 375, 1920, 1080, false);
         const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
-        const sideK = s * computeTouchEnlargeScale(s, 72, cfg, groupsFor(cfg, 'BattleLogComposite')[0].maxScale);
-        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', sideK, cfg, 'BattleLogComposite');
-        for (const geo of [action, log]) {
+        for (const geo of [action]) {
             const names = Object.keys(geo.hits);
             assert.equals(true, names.length >= 3);
             for (let i = 0; i < names.length; i++) {
@@ -219,11 +228,62 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         }
     });
 
-    suite.test('側欄群放大上限為 1（不向上方頂欄與智謀條延伸，避免蓋住天氣標籤與右上條）', () => {
+    suite.test('812x375 觸控寬高 ≥48：指令座四鈕（PROG-2-11098）', () => {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
-        const side = groupsFor(cfg, 'BattleLogComposite')[0];
-        assert.equals('SidePanelRoot', side.node);
-        assert.equals(1, side.maxScale);
+        const s = designToScreenScale(812, 375, 1920, 1080, false);
+        const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
+        for (const [name, hit] of Object.entries(action.hits)) assert.isTrue(hit.w >= 48 && hit.h >= 48, `${name} ${hit.w}x${hit.h}`);
+        // 判定區右緣不超出指令座右緣外的畫面邊距（root 右邊距 12 設計px）
+        const rootRight = (360 + 12) * s * 1.04;
+        for (const [name, hit] of Object.entries(action.hits)) assert.isTrue(hit.x + hit.w <= rootRight + 1e-6, name);
+        assert.equals(4, Object.keys(action.hits).length);
+    });
+
+    suite.test('右上兩排版面：七顆鈕寬高 ≥48、互不重疊、不超出 812x375，戰報面板排在其下', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const s = designToScreenScale(812, 375, 1920, 1080, false);
+        const grid = cfg.topRight!;
+        const slots = [...topRightSlotsFor(cfg, 'BattleLogComposite'), ...topRightSlotsFor(cfg, 'BattleHUDComposite')];
+        assert.equals(7, slots.length);
+        const rects = slots.map(slot => {
+            const d = topRightSlotDesign(grid, slot, s);
+            return { x: 812 - (d.fromRight + d.size / 2) * s, y: (d.fromTop - d.size / 2) * s, w: d.size * s, h: d.size * s };
+        });
+        for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            assert.isTrue(r.w >= 48 && r.h >= 48, `${slots[i].node} ${r.w}x${r.h}`);
+            assert.isTrue(r.x >= 0 && r.y >= 0 && r.x + r.w <= 812 && r.y + r.h <= 375, slots[i].node);
+            for (let j = i + 1; j < rects.length; j++) assert.isFalse(rectsOverlap(r, rects[j]), `${slots[i].node}/${slots[j].node}`);
+        }
+        const panel = compactLogLayout(grid, s);
+        assert.isTrue(panel.top * s >= Math.max(...rects.map(r => r.y + r.h)));
+        assert.isTrue(panel.header * s >= 48 && panel.expandWidth * s >= 48);
+        assert.isTrue(panel.maxBottomRatio > panel.top * s / 375);
+    });
+
+    suite.test('右上版面資料缺漏時不啟用；戰報面板高度受小螢幕底緣上限限制', () => {
+        assert.equals(null, parseBattleTouchEnlargeConfig({ topRight: { cellPx: 0 } }).topRight);
+        assert.equals(0, topRightSlotsFor(parseBattleTouchEnlargeConfig({}), 'BattleLogComposite').length);
+        const h = computeBattleLogHeights(312, 140, 1080, true, 0, { topRatio: 0.4, maxBottomRatio: 0.74 });
+        assert.isTrue(h.panel <= Math.round(1080 * 0.34));
+    });
+
+    suite.test('指令座上排上移後，智謀條上移量足以讓開（1920 不啟用）', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const lift = liftsFor(cfg, 'ActionCommandComposite')[0].dy;
+        const wisdom = liftsFor(cfg, 'StrategistHudComposite')[0].dy;
+        const commandTop = 20 + (156 + lift) * groupsFor(cfg, 'ActionCommandComposite')[0].maxScale;
+        assert.isTrue(184 + wisdom >= commandTop);
+        assert.isFalse(isTouchEnlargeActive(1, cfg));
+        assert.equals(0, liftsFor(parseBattleTouchEnlargeConfig({ lifts: { X: [{ node: '' }] } }), 'X').length);
+    });
+
+    suite.test('資源條 Info：812x375 放大到 48 CSS px（138 設計px），1920x1080 維持 44', () => {
+        const s812 = designToScreenScale(812, 375, 1920, 1080, false);
+        const side = resourceInfoHitSide(s812, 44);
+        assert.isTrue(Math.abs(side * s812 - 48) < 0.01);
+        assert.equals(44, resourceInfoHitSide(1, 44));
+        assert.equals(44, resourceInfoHitSide(0, 44));
     });
 
     return suite;

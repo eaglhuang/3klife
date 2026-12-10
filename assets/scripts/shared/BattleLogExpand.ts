@@ -33,11 +33,13 @@ export interface BattleLogPanelHeights {
  * 日誌面板高度：收合時回到原始高度；展開時取「畫面高度 × 比例」，但不小於原始高度，
  * 也不讓底緣越過底排頂緣。給 lineHeight 時捲動區吃成「整數行＋上下留白」，
  * 貼底捲動時最舊那行不會被捲動區上緣切掉一半。
+ * bounds 可改面板頂緣與底緣上限（小螢幕面板下移時用）。
  * 全部走相對比例，不寫死像素，直式／平板／手機橫式都跟著畫面高度走。
  */
-export function computeBattleLogHeights(baseHeight: number, headerHeight: number, canvasHeight: number, expanded: boolean, lineHeight = 0): BattleLogPanelHeights {
+export function computeBattleLogHeights(baseHeight: number, headerHeight: number, canvasHeight: number, expanded: boolean, lineHeight = 0,
+    bounds: { topRatio: number; maxBottomRatio: number } = { topRatio: BATTLE_LOG_TOP_RATIO, maxBottomRatio: BATTLE_BOTTOM_ROW_TOP_RATIO }): BattleLogPanelHeights {
     const base = Math.max(headerHeight + 1, Math.round(baseHeight));
-    const ceiling = Math.round(canvasHeight * (BATTLE_BOTTOM_ROW_TOP_RATIO - BATTLE_LOG_TOP_RATIO));
+    const ceiling = Math.round(canvasHeight * (bounds.maxBottomRatio - bounds.topRatio));
     let panel = expanded ? Math.max(base, Math.round(canvasHeight * BATTLE_LOG_EXPANDED_HEIGHT_RATIO)) : base;
     panel = Math.max(headerHeight + 1, Math.min(panel, Math.max(ceiling, headerHeight + 1)));
     let scroll = Math.max(1, panel - headerHeight);

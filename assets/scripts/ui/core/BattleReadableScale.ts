@@ -24,11 +24,11 @@ export function readableScaleFor(realPerDesign: number, target: number, maxScale
     return Math.min(maxScale, Math.max(1, target / realPerDesign));
 }
 
-/** 觸控目標在面板局部座標的尺寸：實際像素 ≥ TOUCH_MIN_REAL_PX；不足時放大，原尺寸夠大就不動 */
-export function touchLocalSizeFor(realPerDesign: number, k: number, baseLocal: number): number {
+/** 觸控目標在面板局部座標的尺寸：實際像素 ≥ minReal（預設 TOUCH_MIN_REAL_PX）；不足時放大，原尺寸夠大就不動 */
+export function touchLocalSizeFor(realPerDesign: number, k: number, baseLocal: number, minReal = TOUCH_MIN_REAL_PX): number {
     const real = realPerDesign * k;
     if (!(real > 0) || real >= 1) return baseLocal;
-    return Math.max(baseLocal, Math.ceil(TOUCH_MIN_REAL_PX / real));
+    return Math.max(baseLocal, Math.ceil(minReal / real));
 }
 
 /** 目前視窗的實際像素／設計像素（FIXED_HEIGHT 與 FIXED_WIDTH 皆取較小者，等同 showAll 的比例） */
@@ -45,6 +45,6 @@ export function readablePanelScale(target = 0.7, maxScale = READABLE_MAX_SCALE):
 }
 
 /** 觸控目標局部尺寸（依目前視窗） */
-export function touchLocalSize(k: number, baseLocal: number): number {
-    return touchLocalSizeFor(currentRealPerDesign(), k, baseLocal);
+export function touchLocalSize(k: number, baseLocal: number, minReal = TOUCH_MIN_REAL_PX): number {
+    return touchLocalSizeFor(currentRealPerDesign(), k, baseLocal, minReal);
 }

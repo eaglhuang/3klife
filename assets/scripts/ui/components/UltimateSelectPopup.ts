@@ -31,6 +31,10 @@ const POPUP_ROW_BASE_HEIGHT = 48;
 const POPUP_ROW_GAP = 8;
 const POPUP_CLOSE_BASE = 36;
 const POPUP_CANCEL_BASE_HEIGHT = 48;
+const POPUP_HEADER_BASE_HEIGHT = 56;
+const POPUP_FOOTER_BASE_HEIGHT = 72;
+/** 本小窗的觸控實高下限（CSS px，PROG-2-11098） */
+export const ULTIMATE_POPUP_TOUCH_MIN_PX = 48;
 
 const { ccclass } = _decorator;
 
@@ -390,16 +394,19 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         if (this._dialogCard) this._dialogCard.setScale(k, k, 1);
         const closeTf = this._closeNode?.getComponent(UITransform);
         if (closeTf) {
-            const size = touchLocalSize(k, POPUP_CLOSE_BASE);
+            const size = touchLocalSize(k, POPUP_CLOSE_BASE, ULTIMATE_POPUP_TOUCH_MIN_PX);
             closeTf.setContentSize(size, size);
+            // 標題讓出放大後的關閉鈕寬度
+            const titleWidget = this._binder?.getNode('headerTitle')?.getComponent(Widget);
+            if (titleWidget) { titleWidget.right = 10 + size + 8; titleWidget.updateAlignment(); }
         }
         const cancelTf = this._cancelNode?.getComponent(UITransform);
-        if (cancelTf) cancelTf.setContentSize(cancelTf.width, touchLocalSize(k, POPUP_CANCEL_BASE_HEIGHT));
+        if (cancelTf) cancelTf.setContentSize(cancelTf.width, touchLocalSize(k, POPUP_CANCEL_BASE_HEIGHT, ULTIMATE_POPUP_TOUCH_MIN_PX));
     }
 
     /** 技能列高度（局部座標）；窄螢幕時加高到觸控下限 */
     private _rowHeight(): number {
-        return touchLocalSize(this._readableK, POPUP_ROW_BASE_HEIGHT);
+        return touchLocalSize(this._readableK, POPUP_ROW_BASE_HEIGHT, ULTIMATE_POPUP_TOUCH_MIN_PX);
     }
 
     private _ensureVerticalLayout(contentNode: Node): void {
@@ -450,7 +457,20 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
     private _resizePopup(skillCount: number): void {
         const pitch = this._rowHeight() + POPUP_ROW_GAP;
         const listHeight = Math.min(280, Math.max(pitch, skillCount * pitch + 16));
-        const cardHeight = 56 + listHeight + 72;
+        // 標題列與按鈕列跟著放大後的鈕長高；1920 時鈕未放大，維持 56／72
+        const closeH = this._closeNode?.getComponent(UITransform)?.height ?? 0;
+        const cancelH = this._cancelNode?.getComponent(UITransform)?.height ?? 0;
+        const headerHeight = Math.max(POPUP_HEADER_BASE_HEIGHT, closeH + 8);
+        const footerHeight = Math.max(POPUP_FOOTER_BASE_HEIGHT, cancelH + 8);
+        if (headerHeight > POPUP_HEADER_BASE_HEIGHT) {
+            const header = this._closeNode?.parent?.getComponent(UITransform);
+            header?.setContentSize(header.width, headerHeight);
+        }
+        if (footerHeight > POPUP_FOOTER_BASE_HEIGHT) {
+            const footer = this._cancelNode?.parent?.getComponent(UITransform);
+            footer?.setContentSize(footer.width, footerHeight);
+        }
+        const cardHeight = headerHeight + listHeight + footerHeight;
 
         const scrollTransform = this._scrollPanel?.getComponent(UITransform);
         if (scrollTransform) {

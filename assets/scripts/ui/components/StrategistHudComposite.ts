@@ -13,6 +13,7 @@ import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { services } from '../../core/managers/ServiceLoader';
 import type { StrategistHudView } from '../../battle/shared/StrategistHudView';
 import type { IStrategistHudLike } from '../../shared/interfaces/IBattleUIComponents';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 
 const { ccclass } = _decorator;
 
@@ -39,10 +40,13 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
     private _mounting = false;
     private _unsubLocale: (() => void) | null = null;
     private _subscribedI18n: unknown = null;
+    /** 小螢幕時智謀條跟著指令座上排上移（PROG-2-11098）；大螢幕不動 */
+    private readonly _touchEnlarge = new BattleTouchEnlargeApplier('StrategistHudComposite');
 
     public async ensureMounted(): Promise<void> {
         if (this._mounting) return;
         this._mounting = true;
+        this._touchEnlarge.load();
         await this.mount(SCREEN_ID);
     }
 
@@ -61,6 +65,10 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
         for (let i = 0; i < SPARK_COUNT; i += 1) {
             this._spawnSpark(track, origin, (Math.PI * 2 * i) / SPARK_COUNT);
         }
+    }
+
+    protected update(): void {
+        if (this._templateBinder) this._touchEnlarge.refresh(this.node);
     }
 
     protected onDestroy(): void {
