@@ -65,6 +65,7 @@ import {
 import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
@@ -213,6 +214,8 @@ export class LifeProtoScene extends Component {
     /** 右上角府庫條（黃金、銀兩）；設定讀取失敗時為 null */
     private treasuryBar: LifeTreasuryBar | null = null;
     private btnBackLabel: Label | null = null;
+    private btnWorks: Node | null = null;
+    private btnWorksLabel: Label | null = null;
 
     // 引擎
     private lifeData!: LifeData;
@@ -423,6 +426,7 @@ export class LifeProtoScene extends Component {
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
+        this.buildWorksButton();
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
@@ -669,6 +673,17 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => this.onExit());
         this.btnBack = btn;
         this.btnBackLabel = label;
+    }
+
+    /** 「我的作品」入口：開作品清單與同步按鈕（LifeWorksPanel） */
+    private buildWorksButton(): void {
+        const btn = makeBox(this.node, 'LifeWorksEntry', new Color(120, 90, 50, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        label.string = this.t('life.works.entry');
+        btn.on(Node.EventType.TOUCH_END, () => { LifeWorksPanel.open(this.node, this.t, () => undefined); });
+        this.btnWorks = btn;
+        this.btnWorksLabel = label;
+        this.relayout();
     }
 
     /** 回大廳鈕與首訪 HUD（只有從大廳進來才有） */
@@ -990,6 +1005,13 @@ export class LifeProtoScene extends Component {
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnBack, w / 2 - bw - w * 0.02, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnBackLabel, bw, bh, 6);
+        }
+        if (this.btnWorks && this.btnWorksLabel) {
+            // 緊靠回大廳鈕左側（同一排，手機拇指可點）
+            const bw = Math.max(180, Math.min(w * 0.14, 260));
+            const bh = Math.max(56, h * 0.07);
+            placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
+            fitLabel(this.btnWorksLabel, bw, bh, 6);
         }
         // 除錯按鈕：左上，高 ≥ 56
         const bh = Math.max(56, h * 0.06);
