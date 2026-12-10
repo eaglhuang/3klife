@@ -1,0 +1,52 @@
+{
+  "schema": "tea-brewing.v1",
+  "note": "新手開場茶館小玩法「泡茶」（§19，12/10 裁決：開場首教泡茶）。數值與文字鍵皆暫定；i18n 前綴 TEABREW。skillId 暫定為 tea_brew（生活技能目錄尚無此 id，待確認）。新手保底：第一次泡茶評等至少為普通。",
+  "titleKey": "TEABREW.title",
+  "skillId": "tea_brew",
+  "shopId": "mkt_teahouse",
+  "tastes": ["light", "warm", "rich"],
+  "leaves": [
+    {
+      "id": "green",
+      "taste": "light",
+      "nameKey": "TEABREW.leaf.green.name",
+      "idealTemp": [75, 80],
+      "steep": { "good": [2000, 3000], "ok": [1500, 4000] }
+    },
+    {
+      "id": "oolong",
+      "taste": "warm",
+      "nameKey": "TEABREW.leaf.oolong.name",
+      "idealTemp": [85, 90],
+      "steep": { "good": [3500, 4500], "ok": [3000, 5500] }
+    },
+    {
+      "id": "black",
+      "taste": "rich",
+      "nameKey": "TEABREW.leaf.black.name",
+      "idealTemp": [95, 100],
+      "steep": { "good": [4500, 5500], "ok": [4000, 6500] }
+    }
+  ],
+  "water": {
+    "min": 60,
+    "max": 100,
+    "cycleMs": 2000,
+    "nearDegrees": 5
+  },
+  "rating": {
+    "good": 5,
+    "ok": 3
+  },
+  "firstBrewFloor": "ok",
+  "stepKeys": {
+    "leaf": { "titleKey": "TEABREW.step.leaf.title", "hintKey": "TEABREW.step.leaf.hint" },
+    "water": { "titleKey": "TEABREW.step.water.title", "hintKey": "TEABREW.step.water.hint" },
+    "steep": { "titleKey": "TEABREW.step.steep.title", "hintKey": "TEABREW.step.steep.hint" }
+  },
+  "rewards": {
+    "good": { "skillExp": 3, "shopAffinity": 2, "msgKey": "TEABREW.msg.good" },
+    "ok": { "skillExp": 2, "shopAffinity": 1, "msgKey": "TEABREW.msg.ok" },
+    "bad": { "skillExp": 1, "shopAffinity": 0, "msgKey": "TEABREW.msg.bad" }
+  }
+}
