@@ -38,9 +38,10 @@ import {
     type YingchuanMentorDef,
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
+import { computeAncestralStars, type AncestorRecord } from '../../core/systems/nurture/AcademyInheritAndMarks';
+import { attachAncestralStars, attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
 import { hintCandidatesFromCards } from '../../core/systems/nurture/AcademyHintSource';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
-import { attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
 import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMentorDeck, type MentorDeck } from '../../core/systems/MentorDeck';
@@ -180,6 +181,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _candidates: MentorCard[] = [];
     private _guest = false;
     private _ancestors: ReadonlySet<string> = new Set();
+    /** 全部教官卡（含鎖定中）：退役祖先不在名冊時，從卡上快照取父母與因子 */
+    private _mentorArchive: readonly MentorCard[] = [];
     private _controlMode: AcademyControlMode = AcademyControlMode.MANUAL;
     private _notice = '';
     private _mode: AcademySessionMode = 'idle';
@@ -381,7 +384,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private async _loadMentors(): Promise<void> {
         const child = this._currentChild();
         const locked = new Set(this._deps.lockedMentorIds());
-        const owned = (await this._deps.loadMentorCards()).filter((c) => !locked.has(c.uid));
+        this._mentorArchive = await this._deps.loadMentorCards();
+        const owned = this._mentorArchive.filter((c) => !locked.has(c.uid));
         const roster = this._deps.roster() as unknown as LineageGeneral[];
         const self = child ? roster.find((g) => g.id === child.id) : undefined;
         this._ancestors = self ? ancestorIdsOf(self, roster, owned) : new Set<string>();
@@ -532,8 +536,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))
             .map((c) => extractLegendaryMentor(c, { isBloodline: true }));
         if (legends.length > 0) snap = attachLegacySupport(snap, legends);
+        // 先祖遺風看血緣，不看有沒有帶先祖教官
+        snap = attachAncestralStars(snap, computeAncestralStars(child.id, (id) => this._ancestorRecord(id)));
         const defs: YingchuanMentorDef[] = cards.map((card, i) => this._mentorDef(card, i, ancestors));
         return assignYingchuanMentors(snap, defs);
+    }
+
+    /** 祖位資料：名冊優先，缺的欄位用教官卡上的武將快照補 */
+    private _ancestorRecord(id: string): AncestorRecord | undefined {
+        const live = this._deps.roster().find((g) => g.id === id) as AncestorRecord | undefined;
+        const kept = this._mentorArchive.find((c) => c.sourceGeneralId === id)?.generalSnapshot as unknown as AncestorRecord | undefined;
+        if (!live || !kept) return live ?? kept;
+        return { fatherId: live.fatherId ?? kept.fatherId, motherId: live.motherId ?? kept.motherId, genes: live.genes ?? kept.genes };
     }
 
     /** 教官卡 → 潁川教官；卡片沒有傳授戰法（例如客卿）時，依序借用規格點名教官的系別與戰法 */
@@ -604,8 +618,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const host = this._interruptHost;
         if (!host) return;
         const snap = this._snapshot();
-        // 季事件、校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主，否則彈窗會顯示空白並誤送第一個選項
-        const sessionEvent = snap?.pendingInterrupt === 'SEASON_EVENT' || snap?.pendingInterrupt === 'SCHOOL_EVENT';
+        // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
+        const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT';
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
             this._interruptPick = null;
             host.node.active = false;
@@ -618,6 +632,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             picked: this._interruptPick,
             traitSeeds: snap.legacySupport?.traitSeeds ?? [],
             tacticName: (id) => this._deps.tacticName?.(id),
+            seasonEventId: snap.seasonEventPending,
         }, this._lookup));
         host.node.active = true;
         this._deps.bringToFront(host);
@@ -799,7 +814,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         await this.act({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: option });
     }
 
-    /** 打斷彈窗的選項鈕：只在期中／弱冠（選擇型）生效，點選後高亮，等確認鈕 */
+    /** 打斷彈窗的選項鈕：只在期中／弱冠／季事件（選擇型）生效，點選後高亮，等確認鈕 */
     public selectInterruptOption(index: number): void {
         const snap = this._snapshot();
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || !isChoiceInterrupt(snap.pendingInterrupt)) return;
