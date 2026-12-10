@@ -138,7 +138,7 @@
   },
   "midtermGoal": {
     "turn": 12,
-    "fiveStatTotalAtLeast": 500,
+    "fiveStatTotalAtLeast": 620,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
   },
@@ -147,8 +147,8 @@
     "perStatDivisor": 2,
     "softCapStat": 200,
     "overSlopeDivisor": 4,
-    "_thresholdsNote": "數值標「建議值待 PM 校準，12/10 依真引擎模擬報告」（academy-sim-calib2-1210.md，三次祈禱口徑）：S620／A580／B530。",
-    "thresholds": { "S": 620, "A": 580, "B": 530 },
+    "_thresholdsNote": "數值標「建議值待 PM 校準」：兩學年制（每年 18 回合、祈禱 2 次）真引擎模擬，取自 academy-sim-2year-1210.md（2000 局）；全體 S 約 15%、A 約 30%、B 約 35%、C 約 20%。12/10 PM 決定：S602／A569／B530。",
+    "thresholds": { "S": 602, "A": 569, "B": 530 },
     "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。20 為建議值（數值標「建議值待 PM 校準，12/10 依模擬報告」），待 PM 校準；扣完不低於 0。",
     "midtermMissDeduction": 20
   }
