@@ -104,6 +104,7 @@ export function createAcademyPrayerCreditFixSuite(): TestSuite {
         assert.equals(0, Object.keys(b.yearTrainByStat!).length);
     });
 
+suite.test('兩學年制舊檔補值：第 12 回合已是學年中途（保留本季紀錄），第 18、36 回合才是學年交界（補空）', () => {        const mid = normalizeAcademySnapshotP2(legacyMidYear(12, { str: 2 }) as never) as unknown as AcademyStateSnapshot;        assert.equals(2, mid.yearTrainByStat!.str, '第 12 回合不再是學年交界');        for (const turn of [18, 36]) {            const edge = normalizeAcademySnapshotP2(legacyMidYear(turn, { str: 3 }) as never) as unknown as AcademyStateSnapshot;            assert.equals(0, Object.keys(edge.yearTrainByStat!).length, `第 ${turn} 回合為學年交界`);        }    });
     suite.test('新檔已有累計時不被覆蓋', () => {
         const s = { ...legacyMidYear(14, { str: 2 }), yearTrainByStat: { lea: 5 } } as unknown as AcademyStateSnapshot;
         const n = normalizeAcademySnapshotP2(s as never) as unknown as AcademyStateSnapshot;
