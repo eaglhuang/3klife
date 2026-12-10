@@ -571,6 +571,27 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(h.interruptHost.node.active);
     });
 
+    suite.test('季事件只出現一次：有彈窗宿主時以彈窗為主，修業畫面不再同時顯示 A／B 選項框', async () => {
+        const h = await harness({ interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SEASON_EVENT');
+        assert.isTrue(h.interruptHost.node.active, '彈窗應顯示');
+        const view = h.session.last!;
+        assert.isFalse(view.actives.acGimmickBox === true, '彈窗已顯示，修業畫面的選項框不可重複出現');
+        assert.isFalse(view.actives.btnAcEventA === true || view.actives.btnAcEventB === true, '修業畫面的 A／B 鈕不可重複出現');
+        assert.isFalse(view.actives.acInterruptBox === true, '占位框也不可出現');
+    });
+
+    suite.test('季事件只出現一次：沒有彈窗宿主時，由修業畫面 A／B 選項框承接', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SEASON_EVENT');
+        const view = h.session.last!;
+        assert.isTrue(view.actives.acGimmickBox === true && view.actives.btnAcEventA === true && view.actives.btnAcEventB === true);
+    });
+
     suite.test('先祖遺風：不帶先祖教官的子嗣，入學時寫入祖位藍因子星數，期中結算後開獎一次', async () => {
         const blue = (id: string, level: number): { id: string; type: string; level: number } => ({ id, type: 'blue', level });
         const roster = [

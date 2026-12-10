@@ -160,6 +160,24 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.season.SE_HERB_SHOP.title": "藥鋪抓藥",
     "ui.academy.flow.season.SE_HERB_SHOP.a": "跟老大夫認藥",
     "ui.academy.flow.season.SE_HERB_SHOP.b": "回舍歇息",
+    "ui.academy.flow.season.SE_NEW_STUDENT.title": "迷路的新生",
+    "ui.academy.flow.season.SE_NEW_STUDENT.a": "一路帶他走到講堂",
+    "ui.academy.flow.season.SE_NEW_STUDENT.b": "把指路木牌讓他看",
+    "ui.academy.flow.season.SE_BROKEN_BRUSH.title": "斷了的筆",
+    "ui.academy.flow.season.SE_BROKEN_BRUSH.a": "換一支新筆重寫",
+    "ui.academy.flow.season.SE_BROKEN_BRUSH.b": "削竹自己做筆",
+    "ui.academy.flow.season.SE_OVERSLEPT.title": "睡過頭了",
+    "ui.academy.flow.season.SE_OVERSLEPT.a": "一路狂奔趕上晨課",
+    "ui.academy.flow.season.SE_OVERSLEPT.b": "乾脆補個回籠覺",
+    "ui.academy.flow.season.SE_BLAMED_SEAL.title": "印章蓋錯了",
+    "ui.academy.flow.season.SE_BLAMED_SEAL.a": "立刻認錯賠不是",
+    "ui.academy.flow.season.SE_BLAMED_SEAL.b": "笑著打圓場帶過",
+    "ui.academy.flow.season.SE_KITCHEN_HELP.title": "廚房缺人手",
+    "ui.academy.flow.season.SE_KITCHEN_HELP.a": "留下來幫忙炒菜",
+    "ui.academy.flow.season.SE_KITCHEN_HELP.b": "回房抄寫筆記",
+    "ui.academy.flow.season.SE_GHOST_STORY.title": "夜半鬼故事",
+    "ui.academy.flow.season.SE_GHOST_STORY.a": "膽大聽到最後",
+    "ui.academy.flow.season.SE_GHOST_STORY.b": "早早熄燈睡覺",
     "ui.academy.flow.int.continue": "以預設選項繼續",
     "ui.academy.flow.graduated": "修業圓滿！結業結算已寫回武將。",
     "ui.academy.flow.lobby.resume_toast": "學府修業進行中，請回到學府繼續",
@@ -565,8 +583,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     actives.btnAcDecline = idle && g.pendingCard !== null && !showEvent;
     enabled.btnAcDecline = idle && g.pendingCard !== null;
 
-    // 季事件（打斷點）：借用潁川事件的 A／B 按鈕做二選一，打斷點文字與按鈕改由季事件定義
-    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT'
+    // 季事件（打斷點）：沒有彈窗宿主時，借用潁川事件的 A／B 按鈕做二選一；有彈窗宿主就只讓彈窗顯示，避免同一則事件出現兩次
+    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted
         ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區

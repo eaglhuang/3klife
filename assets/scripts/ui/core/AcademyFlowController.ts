@@ -9,7 +9,7 @@
  * （save.write／task.advance／rng.issueSeed，PROG-2-9215），本檔不認識 GameSession。
  *
  * 預留給後續卡的呼叫點：
- *   - deps.mountInterruptHost（PROG-2-9190）：第 12／24／36 回合打斷點的獨立彈窗宿主（AcademyInterruptView，
+ *   - deps.mountInterruptHost（PROG-2-9190）：期中／弱冠／結業回合打斷點的獨立彈窗宿主（AcademyInterruptView，
  *     四種打斷共用一組節點）；選項鈕呼叫 selectInterruptOption、確認鈕呼叫 confirmInterrupt。沒掛宿主時
  *     修業畫面顯示占位框，按「以預設選項繼續」走第一個選項。
  *   - deps.onInheritDraw（PROG-2-9183）：期中／弱冠結算後，取結算前後快照呼叫 showAcademyInheritDraw。
@@ -145,7 +145,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     mountInterruptHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 戰法顯示名（tactic-library，查無回 undefined）；打斷彈窗的戰法選項用 */
     tacticName?(id: string): string | undefined;
-    /** PROG-2-9183：期中（12）、弱冠（24）打斷結算後呼叫，傳結算前後快照與先祖教官名 */
+    /** PROG-2-9183：期中、弱冠打斷結算後呼叫，傳結算前後快照與先祖教官名 */
     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;

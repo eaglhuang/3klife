@@ -128,6 +128,60 @@
           { "id": "A", "label": "跟老大夫認藥", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -1 },
           { "id": "B", "label": "回舍歇息", "statDelta": {}, "moodDelta": 6 }
         ]
+      },
+      {
+        "id": "SE_NEW_STUDENT",
+        "title": "迷路的新生",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路帶他走到講堂", "statDelta": { "lea": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "把指路木牌讓他看", "statDelta": { "pol": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_BROKEN_BRUSH",
+        "title": "斷了的筆",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "換一支新筆重寫", "statDelta": { "int": 2 }, "moodDelta": 4 },
+          { "id": "B", "label": "削竹自己做筆", "statDelta": { "str": 2, "pol": 1 }, "moodDelta": -1 }
+        ]
+      },
+      {
+        "id": "SE_OVERSLEPT",
+        "title": "睡過頭了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路狂奔趕上晨課", "statDelta": { "str": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "乾脆補個回籠覺", "statDelta": {}, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_BLAMED_SEAL",
+        "title": "印章蓋錯了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "立刻認錯賠不是", "statDelta": { "lea": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "笑著打圓場帶過", "statDelta": { "cha": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_KITCHEN_HELP",
+        "title": "廚房缺人手",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "留下來幫忙炒菜", "statDelta": { "lea": 2, "cha": 2 }, "moodDelta": -2 },
+          { "id": "B", "label": "回房抄寫筆記", "statDelta": { "int": 3 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_GHOST_STORY",
+        "title": "夜半鬼故事",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "膽大聽到最後", "statDelta": { "str": 2, "cha": 1 }, "moodDelta": -4 },
+          { "id": "B", "label": "早早熄燈睡覺", "statDelta": {}, "moodDelta": 3 }
+        ]
       }
     ]
   },
@@ -139,7 +193,7 @@
   "midtermGoal": {
     "turn": 18,
     "comingOfAgeTurn": 27,
-    "fiveStatTotalAtLeast": 620,
+    "fiveStatTotalAtLeast": 600,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
   },
@@ -148,8 +202,8 @@
     "perStatDivisor": 2,
     "softCapStat": 200,
     "overSlopeDivisor": 4,
-    "_thresholdsNote": "數值標「建議值待 PM 校準」：兩學年制（每年 18 回合、祈禱 2 次）真引擎模擬，取自 academy-sim-2year-1210.md（2000 局）；全體 S 約 15%、A 約 30%、B 約 35%、C 約 20%。12/10 PM 決定：S602／A569／B530。",
-    "thresholds": { "S": 602, "A": 569, "B": 530 },
+    "_thresholdsNote": "數值標「建議值待 PM 校準」：兩學年制（每年 18 回合、祈禱 2 次）真引擎模擬，取自 academy-sim-2year-1210.md（2000 局）；全體 S 約 15%、A 約 30%、B 約 35%、C 約 20%。12/10 PM 決定：S602／A569／B530。12/11 burstcalib 以傳承爆發已接引擎的真引擎重跑 2000 局（期中 600）：S606／A572／B520 → 全體 S 約 15.5%、A 約 29.6%、B 約 35.0%、C 約 19.9%，建議值待 PM 校準。",
+    "thresholds": { "S": 606, "A": 572, "B": 520 },
     "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。20 為建議值（數值標「建議值待 PM 校準，12/10 依模擬報告」），待 PM 校準；扣完不低於 0。",
     "midtermMissDeduction": 20
   }
