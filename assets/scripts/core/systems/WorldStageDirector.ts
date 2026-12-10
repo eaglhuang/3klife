@@ -18,6 +18,7 @@ import { AI_STARTING_RESOURCES, INTEL_CAP } from './RivalGovernance';
 import { clampResource } from './ResourceCap';
 import { SeededRandom } from './SeededRandom';
 import type { WorldEvent, WorldEventEffect, WorldEventInput, WorldEventPlayerChoice } from './RivalWorldEvents';
+import { beautyShowText, drawBeautyShow, isBeautyShowSeason, loadBeautyShowData, type BeautyCandidate, type BeautyRivalEntry } from './BeautyShowContest';
 import {
     EMPTY_WORLD_STAGE_SAVE, LORD_AXES, WORLD_ACTION_KINDS,
     type CatalogEffect, type CatalogStrength, type LordAxis, type LordPersonality, type SeasonWorldReport, type WorldActionKind,
@@ -252,6 +253,8 @@ export interface WorldStageInput {
     readonly regionOf?: (nationId: string) => string | undefined;
     readonly save?: WorldStageSave;
     readonly data?: WorldStageData;
+    /** 美女大會參賽名冊（每年一季）；不給就本季不辦賽 */
+    readonly beauty?: { readonly rivals: readonly BeautyRivalEntry[]; readonly player?: BeautyCandidate };
 }
 
 export interface WorldStageResult {
@@ -346,12 +349,14 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
         }
         // 刺殺成功：可能有非主要武將陣亡，事件文字改成白話的陣亡句（只寫天下層）
         let headlineKey = entry.headlineKey;
-        let message = fill(entry.headlineKey, { actor: nameOf(actorId) });
+        let headlineVars: Readonly<Record<string, string>> = { actor: nameOf(actorId) };
+        let message = fill(entry.headlineKey, headlineVars);
         if (entry.kind === 'assassination' && targetId && targetId !== PLAYER) {
             const dead = rollGeneralDeath(targetId);
             if (dead) {
                 headlineKey = ASSASSINATION_DEATH_KEYS[Math.floor(rng.next() * ASSASSINATION_DEATH_KEYS.length)];
-                message = fill(headlineKey, { name: dead });
+                headlineVars = { name: dead };
+                message = fill(headlineKey, headlineVars);
             }
         }
         const effects = entry.effects.map((e) => resolveEffect(e, actorId, targetId, tuning)).filter((e): e is WorldEventEffect => !!e);
@@ -367,6 +372,7 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
             entryId: entry.id,
             ...(entry.tribeId ? { tribeId: entry.tribeId } : {}),
             headlineKey,
+            headlineVars,
             ...(targetId ? { targetNationId: targetId } : {}),
             ...(regionId ? { regionId } : {}),
             effects, involvesPlayer: entry.involvesPlayer,
@@ -428,6 +434,25 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
             }
         }
     }
+    // 1.6) 美女大會（每年一季，由 beauty_show 事件帶出結果；佔一件名額）
+    const beautyData = loadBeautyShowData();
+    if (input.beauty && isBeautyShowSeason(season, beautyData) && events.length < count) {
+        const show = drawBeautyShow({ season, ...(input.seed !== undefined ? { seed: input.seed } : {}), rivals: input.beauty.rivals, ...(input.beauty.player ? { player: input.beauty.player } : {}), data: beautyData });
+        if (show) {
+            const regionId = input.regionOf?.(show.nationId);
+            events.push({
+                season, kind: 'beauty_show', source: 'ai', nationId: show.nationId,
+                id: `ws-${season}-${events.length + 1}-beauty_show_annual`,
+                message: beautyShowText(beautyData.headlineKey),
+                entryId: 'beauty_show_annual',
+                headlineKey: beautyData.headlineKey,
+                ...(show.playerEntered ? { targetNationId: PLAYER } : {}),
+                ...(regionId ? { regionId } : {}),
+                effects: show.effects, involvesPlayer: show.playerEntered,
+                ...(show.bondOpportunity ? { bondOpportunity: show.bondOpportunity } : {}),
+            });
+        }
+    }
     // 2) 至少 1 件涉及玩家
     if (!events.some((e) => e.involvesPlayer)) drawFrom(catalog.filter((e) => e.involvesPlayer));
     // 3) 其餘依個性權重抽
@@ -471,6 +496,8 @@ export interface WorldStageSeasonInput {
     readonly nationNames: Readonly<Record<string, string>>;
     /** 地圖州歸屬（州 id → 持有者勢力 id）；用來決定演出位置 */
     readonly mapOwners: Readonly<Record<string, string>>;
+    /** 美女大會參賽名冊（可不給） */
+    readonly beauty?: WorldStageInput['beauty'];
     readonly save: WorldStageSave;
 }
 
@@ -487,7 +514,7 @@ export interface WorldStageSeasonOutput {
 export function runWorldStageSeason(input: WorldStageSeasonInput): WorldStageSeasonOutput {
     const regionByNation = new Map<string, string>();
     for (const [provinceId, ownerId] of Object.entries(input.mapOwners)) if (!regionByNation.has(ownerId)) regionByNation.set(ownerId, provinceId);
-    const directed = directWorldStage({ season: input.season, nations: input.nations, nationNames: input.nationNames, regionOf: (id) => regionByNation.get(id), save: input.save });
+    const directed = directWorldStage({ season: input.season, nations: input.nations, nationNames: input.nationNames, regionOf: (id) => regionByNation.get(id), save: input.save, ...(input.beauty ? { beauty: input.beauty } : {}) });
     const marriages = rollSeasonLordMarriages(input.season, input.nations, loadWorldStageData());
     const inputs = [...directed.events, ...marriages];
     return { nations: applyWorldEffects(input.nations, inputs.flatMap((e) => e.effects ?? [])), inputs, save: directed.save };

@@ -39,6 +39,7 @@ import {
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
 import { hintCandidatesFromCards } from '../../core/systems/nurture/AcademyHintSource';
+import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -53,6 +54,7 @@ import {
     type AcademyFlowTextLookup,
     type AcademyFlowViewState,
     type AcademySessionMode,
+    academyHintLineText,
     type AcademySettleSummary,
     type EnrollViewModel,
     type PrepUpcomingStudent,
@@ -62,6 +64,7 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
+import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -103,7 +106,7 @@ export interface AcademyChildLike {
 /** 修業舞台（PROG-2-11272）：課程卡繪製與訓練演出；實作在 AcademyStageHost */
 export interface AcademyStagePort<H> {
     render(host: H, input: StageInput): void;
-    playTrain(host: H, fx: IAcademyTrainFx, before: Readonly<AcademyStateSnapshot['stats']>, after: Readonly<AcademyStateSnapshot['stats']>, mentorNames: Readonly<Record<string, string>>): void;
+    playTrain(host: H, fx: IAcademyTrainFx, before: Readonly<AcademyStateSnapshot['stats']>, after: Readonly<AcademyStateSnapshot['stats']>, mentorNames: Readonly<Record<string, string>>, reward?: string): void;
     stop(): void;
 }
 
@@ -153,7 +156,8 @@ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademySt
         gains: ACADEMY_STAT_KEYS.map((key) => ({ key, delta: next.stats[key] - prev.stats[key] })),
         energyBefore: prev.energy,
         energyAfter: next.energy,
-        chronicles: next.chronicles.slice(prev.chronicles.length).map((c) => ({ title: c.title, turn: c.turn })),
+        chronicles: next.chronicles.slice(prev.chronicles.length).map((c) => ({ title: c.title, turn: c.turn, description: c.description })),
+        ...academySettlePointsFields(prev, next),
         recovered,
         crashWarning: 0,
     };
@@ -626,6 +630,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deps.apply(this._sessionHost, sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
+            tacticName: (id) => this._deps.tacticName?.(id),
         }, this._lookup));
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
     }
@@ -692,6 +697,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 await this._persistQuiet();
                 this._settle = null;
                 this._mode = this._modeOf(next);
+                // 打斷點與專屬互動沒有結算畫面，學識點入帳改用提示訊息
+                const { pointsBefore, pointsAfter } = academySettlePointsFields(before.committed, next);
+                if (pointsAfter > pointsBefore) this._deps.toast(this._t('points_gain', pointsAfter - pointsBefore));
             }
             this._deps.onChanged?.();
         } finally {
@@ -699,9 +707,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         this._afterStep();
         if (trained && this._sessionHost) {
-            this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names);
+            const reward = this._trainRewardText(before.committed, trained.after);
+            this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names, reward);
         }
         return true;
+    }
+
+    /** 訓練演出的獲得跳字：學識點增量與新師承提示 */
+    private _trainRewardText(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): string {
+        const { pointsBefore, pointsAfter, hintsGained } = academySettlePointsFields(prev, next);
+        return [
+            pointsAfter > pointsBefore ? this._t('points_gain', pointsAfter - pointsBefore) : '',
+            academyHintLineText(this._lookup, hintsGained, (id) => this._deps.tacticName?.(id)),
+        ].filter(Boolean).join('　');
     }
 
     private _afterStep(): void {
@@ -714,12 +732,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /**
-     * 先祖遺風開獎（PROG-2-9183）：這一步新產生第 12 或 24 回合的開獎紀錄時，呼叫一次 onInheritDraw。
+     * 先祖遺風開獎（PROG-2-9183）：這一步新產生期中或弱冠回合的開獎紀錄時，呼叫一次 onInheritDraw。
      * AUTO 模式的打斷由引擎代選，畫面也從這裡拿到結果。
      */
     private _reportInheritDraws(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
         const seen = new Set((prev.ancestralInheritHistory ?? []).map((r) => r.turn));
-        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === 12 || r.turn === 24) && !seen.has(r.turn));
+        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === ACADEMY_GROWTH_RULES.midtermGoal.turn || r.turn === ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn) && !seen.has(r.turn));
         if (fresh) this._deps.onInheritDraw?.(prev, next, this._ancestorNameOf(next));
     }
 

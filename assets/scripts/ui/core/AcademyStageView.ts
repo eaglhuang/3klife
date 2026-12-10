@@ -10,8 +10,7 @@
  */
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
-import { ACADEMY_GRADE_SCORE_MIN } from '../../core/systems/nurture/AcademyGraduation';
-import { computeRatingScore } from '../../core/systems/NurtureSystem';
+import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction } from '../../core/systems/nurture/AcademyGraduation';
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { academyTextOf, statLabelText, type AcademyFlowTextLookup, type AcademySessionMode } from './AcademyFlowView';
@@ -159,13 +158,13 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
             status: met ? 'met' : 'short', ratio: Math.min(1, total / need), history,
         };
     }
-    if (turn < 24) {
+    if (turn < midterm.comingOfAgeTurn) {
         return {
-            title: t(`${K}goal.rite`, 24), left: left(24), progress: t(`${K}goal.total_only`, total),
+            title: t(`${K}goal.rite`, midterm.comingOfAgeTurn), left: left(midterm.comingOfAgeTurn), progress: t(`${K}goal.total_only`, total),
             statusText: t(`${K}goal.rite_note`), status: 'info', ratio: null, history,
         };
     }
-    const score = computeRatingScore(snapshot.stats as Record<AcademyStatKey, number>);
+    const score = academyRatingScore(snapshot.stats, midtermMissRatingDeduction(snapshot.midtermMissed));
     const next = (['B', 'A', 'S'] as const).find((g) => score < ACADEMY_GRADE_SCORE_MIN[g]);
     const need = ACADEMY_GRADE_SCORE_MIN[next ?? 'S'];
     return {
@@ -249,6 +248,8 @@ export interface TrainFxScript {
     from: number;
     to: number;
     notes: string[];
+    /** 獲得跳字（學識點、師承提示）；沒有時為空字串 */
+    reward: string;
     skipText: string;
 }
 
@@ -261,6 +262,7 @@ export function trainFxScript(
     after: Readonly<AcademyStats>,
     mentorNames: Readonly<Record<string, string>>,
     lookup: AcademyFlowTextLookup,
+    reward = '',
 ): TrainFxScript {
     const t = stageTextOf(lookup);
     const tier: TrainFxTier = fx.failed ? 'fail' : fx.rainbow ? 'rainbow' : 'normal';
@@ -276,7 +278,7 @@ export function trainFxScript(
         fail: { durationSec: 1.2, sparks: 10, rays: 0, rings: 0, shakePx: 9, sounds: ['hurt'] },
     }[tier];
     return {
-        tier, ...base, title, notes,
+        tier, ...base, title, notes, reward,
         statLabel: statLabelText(lookup, fx.stat),
         // 數字必須與結算、五維卡同源：增量取 before→after 的實際差，不用引擎的訓練基礎值
         gain: after[fx.stat] - before[fx.stat],

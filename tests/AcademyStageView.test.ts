@@ -54,11 +54,11 @@ export function createAcademyStageViewSuite(): TestSuite {
     });
 
     suite.test('期中之後依序換成弱冠禮與結業目標，並保留期中結果', () => {
-        const rite = stageGoalOf(snap({ currentTurn: 15, chronicles: [{ turn: 12, title: '期中達標', description: '', highlightScore: 2 }] }), same);
+        const rite = stageGoalOf(snap({ currentTurn: 20, chronicles: [{ turn: 18, title: '期中達標', description: '', highlightScore: 2 }] }), same);
         assert.equals(null, rite.ratio);
         assert.isTrue(rite.history.length > 0);
         const grad = stageGoalOf(snap({ currentTurn: 30, stats: stats(120) }), same);
-        assert.isTrue(grad.progress.indexOf('300 / 400') >= 0, grad.progress);
+        assert.isTrue(grad.progress.indexOf('300 / 530') >= 0, grad.progress);
     });
 
     suite.test('課程卡：彩圈教官排前、超出格數顯示 +N、選取才有確認提示', () => {
@@ -90,6 +90,8 @@ export function createAcademyStageViewSuite(): TestSuite {
         assert.equals('normal', normal.tier);
         const fail = trainFxScript({ ...FX, failed: true }, stats(20), stats(20), {}, same);
         assert.equals('fail', fail.tier);
+        assert.equals('', normal.reward);
+        assert.equals('學識點 +2', trainFxScript(FX, stats(20), stats(20), {}, same, '學識點 +2').reward);
         assert.isTrue(rainbow.durationSec > normal.durationSec && rainbow.sparks > normal.sparks);
     });
 

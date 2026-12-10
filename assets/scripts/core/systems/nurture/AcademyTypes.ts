@@ -2,14 +2,15 @@
 /**
  * AcademyTypes — 學府培育共用型別與常數（純邏輯，不依賴 cc）。
  *
- * - 36 回合修業：1~12 建基期、13~24 造詣期、25~36 大成期。
- * - 第 12 回合期中考評、第 24 回合弱冠禮、第 36 回合結業，都在該回合開始前打斷。
+ * - 36 回合修業（兩學年，每年 18 回合）：1~12 建基期、13~24 造詣期、25~36 大成期（階段與學年無關）。
+ * - 第 18 回合期中考評（全程只一次）、第 27 回合弱冠禮、第 36 回合結業，都在該回合開始前打斷。
  * - 五維單項上限 500、總量上限 2000；終生最多 3 戰法 + 2 門風特質。
  *
  * Unity 對照：像一組 ScriptableObject 定義檔 + enum，Engine 與各學府 Gimmick 共用。
  */
 
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
+import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
@@ -18,6 +19,8 @@ import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwake
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
+import type { AcademySummerCampState } from './AcademySummerCamp';
+import type { AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -38,8 +41,35 @@ export const ACADEMY_STAT_KEYS: readonly AcademyStatKey[] = ['str', 'lea', 'int'
 export type AcademyStats = Record<AcademyStatKey, number>;
 
 export const ACADEMY_TOTAL_TURNS = 36;
+/** 學制：兩學年共 36 回合（12/10 使用者裁定，取代舊三學年×12）；學年換算一律用這組常數，不要在別處寫死回合數 */
+export const ACADEMY_YEARS = 2;
+export const ACADEMY_YEAR_TURNS = ACADEMY_TOTAL_TURNS / ACADEMY_YEARS;
+/** 期中考評（全程只考一次）：第一學年末回合，該回合開始前打斷；實際回合另由 academy-growth-rules.json midtermGoal.turn 提供，這裡是缺值預設 */
+export const ACADEMY_MIDTERM_TURN = 18;
+/** 弱冠加冠禮：第二學年中點回合；實際回合另由 academy-growth-rules.json midtermGoal.comingOfAgeTurn 提供，這裡是缺值預設 */
+export const ACADEMY_COMING_OF_AGE_TURN = 27;
 export const ACADEMY_STAT_CAP = 500;
 export const ACADEMY_STAT_TOTAL_CAP = 2000;
+
+export function academyStatTotal(stats: AcademyStats): number {
+    let total = 0;
+    for (const key of ACADEMY_STAT_KEYS) total += stats[key];
+    return total;
+}
+
+/** 五維硬天花板：單項 ≤500、總量 ≤2000（超出時從最後一項往前扣） */
+export function clampAcademyStats(stats: AcademyStats): AcademyStats {
+    const out = { ...stats };
+    for (const key of ACADEMY_STAT_KEYS) out[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(out[key])));
+    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
+    for (let i = ACADEMY_STAT_KEYS.length - 1; i >= 0 && excess > 0; i--) {
+        const key = ACADEMY_STAT_KEYS[i];
+        const cut = Math.min(out[key], excess);
+        out[key] -= cut;
+        excess -= cut;
+    }
+    return out;
+}
 export const ACADEMY_ENERGY_MAX = 100;
 export const ACADEMY_TACTIC_SLOTS = 3;
 export const ACADEMY_TRAIT_SLOTS = 2;
@@ -148,11 +178,13 @@ export interface AcademyStateSnapshot {
     /** 通用負面狀態（G15）；缺值時讀潁川舊欄位 gimmickStatePayload.negativeTraits */
     negativeStatuses?: string[];
     /** 最近一次出遊／療養的紀事文案 key，供畫面顯示（turn 為發生回合） */
-    lastOutingEvent?: { turn: number; titleKey: string; lineKey: string } | null;
+    lastOutingEvent?: { turn: number; titleKey: string; lineKey: string; placeKey?: string } | null;
     /** 校內事件的教官好感（導師 id → 好感）；學府本身沒有好感欄位，獨立保存（PROG-2-11179） */
     schoolMentorBond?: Record<string, number>;
-    /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
+    /** 【舊版唯讀，S13 起不再寫入】學識點舊帳本（PM 裁定 12/07 方案 A）；現行唯一來源是 knowledgeLedger，讀取走 readSnapshotKnowledgeLedger */
     academyPoints?: AcademySkillPointLedger;
+    /** S13：舊 academyPoints 已收斂進 knowledgeLedger（一次性遷移旗標）；true 之後學識點只認 knowledgeLedger，舊欄位唯讀不再讀取 */
+    academyPointsMigrated?: boolean;
     /** 入學時固定的師承提示候選戰法（支援卡 hintTactics，G07）；缺值為空，不補 */
     academyHintCandidates?: string[];
     /** 各戰法已獲得的師承提示次數（G07）；缺值為空，級數用 hintLevelFor */
@@ -177,6 +209,41 @@ export interface AcademyStateSnapshot {
     graduatedFactors?: AcademyFactorRecord[];
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
     goddessPrayer?: AcademyGoddessPrayerState;
+    /** 本學年各維訓練次數累計（女神祈禱用；不像 seasonTrainByStat 每季歸零）；缺值為空，見 AcademyYearTally */
+    yearTrainByStat?: Partial<AcademyStats>;
+    /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
+    yearRingByStat?: Partial<AcademyStats>;
+    /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
+    summerCamp?: AcademySummerCampState | null;
+    /** 第 12 回合期中未達標（12/09 使用者裁定：不補考，結業評級分固定扣 midtermMissDeduction）；缺值或 false 為未扣 */
+    midtermMissed?: boolean;
+    /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
+    injury?: AcademyInjuryState;
+    /** 統一學識點帳本（買戰法與升學堂共用，AcademyKnowledgeLedger）；缺值讀為空帳本，見 readKnowledgeLedger */
+    knowledgeLedger?: AcademyKnowledgeLedger;
+    /** 教官師恩（結業時由各教官羈絆算出，影響道場傳承；缺值視為尚未結下師恩，見 AcademyMentorGratitude.ts，PROG-2-11462） */
+    mentorGratitude?: AcademyMentorGratitudeState;
+    /** 外出相遇候選武將 id（教官池／同學名冊）；缺值或空陣列＝外出不抽相遇（PROG-2-11471） */
+    outingEncounterCandidates?: string[];
+    /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
+    lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+}
+
+/** 外出相遇紀錄：好感增量已同步寫入 schoolMentorBond[generalId] */
+export interface AcademyOutingEncounterRecord {
+    turn: number;
+    generalId: string;
+    titleKey: string;
+    lineKey: string;
+    favorDelta: number;
+    newFavor: number;
+    bondCandidate: boolean;
+}
+
+/** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */
+export interface AcademyInjuryState {
+    readonly kind: 'none' | 'sprain';
+    readonly turnsLeft: number;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
@@ -255,15 +322,28 @@ export interface IAcademyGimmickHandler {
     onGraduate?(state: AcademyStateSnapshot): void;
 }
 
+/** 依回合推算學年（1 起算；舊存檔 currentTurn 不變，學年只由回合換算） */
+export function academyYearOf(turn: number): number {
+    return Math.floor((Math.max(1, turn) - 1) / ACADEMY_YEAR_TURNS) + 1;
+}
+
+/** 該回合是否為學年末（第 18、36 回合；女神祈禱在這些回合結束時演） */
+export function isAcademyYearEnd(turn: number): boolean {
+    return Number.isInteger(turn) && turn > 0 && turn % ACADEMY_YEAR_TURNS === 0;
+}
+
+/** 三階段（建基／造詣／大成）與學年無關，仍照 36 回合均分：1~12、13~24、25~36 */
+const ACADEMY_PHASE_TURNS = ACADEMY_TOTAL_TURNS / 3;
+
 export function academyPhaseOf(turn: number): AcademyPhase {
-    if (turn <= 12) return 'FOUNDATION';
-    if (turn <= 24) return 'MASTERY';
+    if (turn <= ACADEMY_PHASE_TURNS) return 'FOUNDATION';
+    if (turn <= ACADEMY_PHASE_TURNS * 2) return 'MASTERY';
     return 'CULMINATION';
 }
 
 /** 該回合開始前要觸發的固定打斷點 */
-export function scheduledInterruptAt(turn: number, midtermTurn = 12): AcademyInterruptKind | null {
+export function scheduledInterruptAt(turn: number, midtermTurn = ACADEMY_MIDTERM_TURN, comingOfAgeTurn = ACADEMY_COMING_OF_AGE_TURN): AcademyInterruptKind | null {
     if (turn === midtermTurn) return 'MIDTERM';
-    if (turn === 24) return 'COMING_OF_AGE';
+    if (turn === comingOfAgeTurn) return 'COMING_OF_AGE';
     return null;
 }

@@ -91,6 +91,8 @@ export interface WorldEvent {
     readonly regionId?: string;
     /** i18n 標題 key（白話） */
     readonly headlineKey?: string;
+    /** 標題的佔位值（{actor}、{name}），日報重組四語系標題用；舊事件皆無 */
+    readonly headlineVars?: Readonly<Record<string, string>>;
     /** 已套到勢力狀態的效果（含玩家效果，供演出顯示） */
     readonly effects?: readonly WorldEventEffect[];
     /** true 時互動端要彈出互動 */
@@ -100,6 +102,8 @@ export interface WorldEvent {
     readonly tribeId?: string;
     /** 事件所屬目錄條目 id（演出分流用） */
     readonly entryId?: string;
+    /** 結緣機會旗標（美女大會等）：只是旗標，不改傳承檔；由互動端決定要不要用 */
+    readonly bondOpportunity?: { readonly playerGeneralId: string; readonly rivalNationId: string; readonly rivalGeneralId: string };
 }
 
 /** 呼叫端提供的事件內容；seq 與 group 由佇列補上 */
