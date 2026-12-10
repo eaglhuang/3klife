@@ -9,8 +9,9 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from '../assets/scripts/core/systems/nurture/AcademyTypes';
-import { academyGradeOf, applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
-import { computeRatingScore, TRAINING_KINDS } from '../assets/scripts/core/systems/NurtureSystem';
+import { academyGradeOf, academyRatingScore, applyAcademyGraduation, midtermMissRatingDeduction, midtermPenaltyNoteOf } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { TRAINING_KINDS } from '../assets/scripts/core/systems/NurtureSystem';
 import { ACADEMY_GRADE_SCORE_MIN } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 
 /** 五維實力（學府 stats，0～500）→ 評級；用來對照 doc_spec_1150 的邊界 */
@@ -74,19 +75,25 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals([...TRAINING_KINDS].sort().join(','), [...ACADEMY_STAT_KEYS].sort().join(','));
     });
 
-    suite.test('結業評級邊界（學府 RatingScore，門檻 ACADEMY_GRADE_SCORE_MIN S≥430、A≥400、B≥250）', () => {
-        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 200)));   // 500
-        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 60)));    // 430
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 58)));    // 429
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 0)));     // 400
-        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 198, 0)));     // 399
-        assert.equals('B', academyGradeOf(statsOf(200, 200, 100, 0, 0)));       // 250
-        assert.equals('C', academyGradeOf(statsOf(200, 200, 99, 0, 0)));        // 249
+    suite.test('結業評級邊界（academyRatingScore：200 內每 2 點 1 分、200 以上每 4 點 1 分；門檻 S≥620、A≥580、B≥530，12/10 依真引擎模擬校準（建議值待 PM 校準））', () => {
+        // 前四維固定 200（各 100 分），第五維 >200 時 100 + floor((stat-200)/4)
+        assert.equals('S', academyGradeOf(statsOf(300, 300, 300, 300, 300)));   // 625
+        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 680)));   // 620
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 679)));   // 619
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 520)));   // 580
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 519)));   // 579
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 320)));   // 530
+        assert.equals('C', academyGradeOf(statsOf(200, 200, 200, 200, 319)));   // 529
     });
 
-    suite.test('單項上限 100：某項 500 只計 100 分，不會靠一科撐成 S', () => {
-        assert.equals(100, computeRatingScore(statsOf(500, 0, 0, 0, 0)));
-        assert.equals('C', academyGradeOf(statsOf(500, 0, 0, 0, 0)));
+    suite.test('200 以上每 4 點算 1 分：單項 500 算 175，三維堆滿即達 S，不再被硬封頂', () => {
+        assert.equals(175, academyRatingScore(statsOf(500, 0, 0, 0, 0)));
+        assert.equals(100, academyRatingScore(statsOf(200, 0, 0, 0, 0)));
+        assert.equals(100, academyRatingScore(statsOf(203, 0, 0, 0, 0)), '203 還不到下一分');
+        assert.equals(101, academyRatingScore(statsOf(204, 0, 0, 0, 0)));
+        assert.equals(875, academyRatingScore(statsOf(500, 500, 500, 500, 500)), '滿分 875');
+        assert.equals('C', academyGradeOf(statsOf(500, 0, 0, 0, 0)));           // 175
+        assert.equals('S', academyGradeOf(statsOf(500, 500, 500, 200, 0)));     // 625
     });
 
     suite.test('學府評級＝RatingScore 分數套用學府門檻（ACADEMY_GRADE_SCORE_MIN），不沿用培育門檻', () => {
@@ -98,18 +105,49 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
             statsOf(137, 260, 44, 401, 90),
         ];
         for (const stats of samples) {
-            const score = computeRatingScore(stats);
+            const score = academyRatingScore(stats);
             const expected = score >= ACADEMY_GRADE_SCORE_MIN.S ? 'S' : score >= ACADEMY_GRADE_SCORE_MIN.A ? 'A' : score >= ACADEMY_GRADE_SCORE_MIN.B ? 'B' : 'C';
             assert.equals(expected, academyGradeOf(stats));
         }
     });
 
     suite.test('結業寫回的評級走新公式（applyAcademyGraduation.grade 與 academyGradeOf 一致）', () => {
-        const stats = statsOf(200, 200, 200, 200, 30);
+        const stats = statsOf(200, 200, 200, 200, 520);           // 580 → A
         const result = applyAcademyGraduation(CHILD, snapshot({ stats }));
         assert.equals('A', result.grade);
         assert.equals(academyGradeOf(stats), result.grade);
-        assert.equals(830, result.statTotal);
+        assert.equals(1320, result.statTotal);
+    });
+
+    suite.test('期中未達標：結業評級分固定扣 midtermMissDeduction（12/09 裁定，不補考），扣完不低於 0', () => {
+        const deduction = ACADEMY_GROWTH_RULES.rating.midtermMissDeduction;
+        const stats = statsOf(200, 200, 200, 200, 520);           // 原始 580 → A
+        assert.equals(0, midtermMissRatingDeduction(false));
+        assert.equals(0, midtermMissRatingDeduction(undefined));
+        assert.equals(deduction, midtermMissRatingDeduction(true));
+        assert.equals(580, academyRatingScore(stats));
+        assert.equals(580 - deduction, academyRatingScore(stats, deduction));
+        assert.equals('A', academyGradeOf(stats));
+        assert.equals('B', academyGradeOf(stats, deduction));     // 580 - 20 = 560 → B
+        assert.equals(0, academyRatingScore(statsOf(0, 0, 0, 0, 0), deduction), '扣完不低於 0');
+    });
+
+    suite.test('期中未達標快照結業寫回：評級與 academyGradeOf(stats, 扣分) 一致；未達標旗標缺值不扣', () => {
+        const stats = statsOf(200, 200, 200, 200, 520);
+        const plain =applyAcademyGraduation(CHILD, snapshot({ stats }));
+        const missed = applyAcademyGraduation(CHILD, snapshot({ stats, midtermMissed: true }));
+        const notMissed = applyAcademyGraduation(CHILD, snapshot({ stats, midtermMissed: false }));
+        assert.equals('A', plain.grade);
+        assert.equals('B', missed.grade);
+        assert.equals('A', notMissed.grade);
+        assert.equals(academyGradeOf(stats, ACADEMY_GROWTH_RULES.rating.midtermMissDeduction), missed.grade);
+    });
+
+    suite.test('期中未達標說明資料：扣分為 0 回 null，有扣分回 ui.academy.rating.midterm_penalty 與扣分值', () => {
+        assert.equals(null, midtermPenaltyNoteOf(0));
+        const note = midtermPenaltyNoteOf(20);
+        assert.equals('ui.academy.rating.midterm_penalty', note!.key);
+        assert.equals('20', note!.args[0]);
     });
 
     return suite;

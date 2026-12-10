@@ -346,12 +346,14 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
         }
         // 刺殺成功：可能有非主要武將陣亡，事件文字改成白話的陣亡句（只寫天下層）
         let headlineKey = entry.headlineKey;
-        let message = fill(entry.headlineKey, { actor: nameOf(actorId) });
+        let headlineVars: Readonly<Record<string, string>> = { actor: nameOf(actorId) };
+        let message = fill(entry.headlineKey, headlineVars);
         if (entry.kind === 'assassination' && targetId && targetId !== PLAYER) {
             const dead = rollGeneralDeath(targetId);
             if (dead) {
                 headlineKey = ASSASSINATION_DEATH_KEYS[Math.floor(rng.next() * ASSASSINATION_DEATH_KEYS.length)];
-                message = fill(headlineKey, { name: dead });
+                headlineVars = { name: dead };
+                message = fill(headlineKey, headlineVars);
             }
         }
         const effects = entry.effects.map((e) => resolveEffect(e, actorId, targetId, tuning)).filter((e): e is WorldEventEffect => !!e);
@@ -367,6 +369,7 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
             entryId: entry.id,
             ...(entry.tribeId ? { tribeId: entry.tribeId } : {}),
             headlineKey,
+            headlineVars,
             ...(targetId ? { targetNationId: targetId } : {}),
             ...(regionId ? { regionId } : {}),
             effects, involvesPlayer: entry.involvesPlayer,

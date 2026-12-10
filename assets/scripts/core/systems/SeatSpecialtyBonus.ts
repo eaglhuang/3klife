@@ -66,3 +66,11 @@ export function nationBonusMultipliers(nationId: string, table: SeatSpecialtyTab
 export function seatSpecialtyName(seatId: string | null | undefined, table: SeatSpecialtyTable = SEAT_SPECIALTY_BONUS): string {
     return (seatId ? table.provinces[seatId]?.specialty : undefined) ?? '';
 }
+
+/** 季報提示用：糧食與黃金收入的加成百分比（四捨五入；都沒加成回 null）。 */
+export function seatIncomeNote(seatId: string | null | undefined, table: SeatSpecialtyTable = SEAT_SPECIALTY_BONUS): { seat: string; foodPercent: number; goldPercent: number } | null {
+    if (!seatId) return null;
+    const foodPercent = Math.round((seatBonusMultiplier(seatId, 'food', table) - 1) * 100);
+    const goldPercent = Math.round((seatBonusMultiplier(seatId, 'gold', table) - 1) * 100);
+    return foodPercent > 0 || goldPercent > 0 ? { seat: seatId, foodPercent, goldPercent } : null;
+}
