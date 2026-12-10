@@ -126,6 +126,13 @@ Schema（借用紀錄，只存借用人端）：
 
 > **實作狀態（PROG-2-11479）**：純函式與規則檔已完成，測試 11 案通過（`tests/AcademyBorrowedSupport.test.ts`）。尚未接線：畫面入口、ServiceLoader 載入 `academy-borrow-rules.json`、存檔欄位、與學府培育的支援卡站位對接，待後續卡處理。
 
+**入學卡組轉接（PROG-2-11512）**：純邏輯見 `AcademyBorrowedDeck.ts`，不改 `AcademyBorrowedSupport.ts` 與 `MentorDeck.ts` 簽名。
+- 借用卡不占自有 5 格（MentorDeck），放第 6 格；自有格與借用格分開輸出（`academy.enrollDeck.v1`：`ownDeck` 5 格＋`borrowedCard`）。
+- 每局最多借 1 張（`ACADEMY_BORROWED_DECK_MAX_PER_RUN`）：超出或 cardKey 重複的借用卡不進可選清單，列為 dropped。
+- 借用卡在清單中標記 `borrowed: true`，key 為 cardKey；羈絆再依 `academy-borrow-rules.json` 的 `bondCap` 夾限一次。
+- 預設編成只放自有卡（依清單順序前 5 位），第 6 格不自動借用，由玩家選擇。
+- 測試 12 案（`tests/AcademyBorrowedDeck.test.ts`）。尚未接線：入學選卡畫面、ServiceLoader、存檔欄位。
+
 ---
 
 ## M. 溢出轉化系統
