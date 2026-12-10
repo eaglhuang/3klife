@@ -32,15 +32,7 @@ export const KNOWLEDGE_RECENT_LIMIT = 10;
  * 目前缺少、需要交 i18nwave 補進四語系 ui.academy.ledger.* 的鍵。
  * 補齊後從這裡移除（測試會檢查：清單內的鍵不得已存在於 zh-TW.json）。
  */
-export const PENDING_I18N_KEYS: readonly string[] = [
-    'ui.academy.ledger.source.prayer',
-    'ui.academy.ledger.section.income',
-    'ui.academy.ledger.section.spend',
-    'ui.academy.ledger.section.recent',
-    'ui.academy.ledger.next.need',
-    'ui.academy.ledger.next.enough',
-    'ui.academy.ledger.next.short',
-];
+export const PENDING_I18N_KEYS: readonly string[] = [];
 
 export const KNOWLEDGE_VIEW_KEYS = {
     title: 'ui.academy.ledger.title',

@@ -1,0 +1,8 @@
+{
+  "ui.gift.button": "贈る",
+  "ui.gift.panel.title": "作品を一つ選んで渡す",
+  "ui.gift.panel.empty": "今は渡せる作品がありません。",
+  "ui.gift.panel.close": "閉じる",
+  "ui.gift.result": "好感度 +{0}。",
+  "ui.gift.failed": "この作品は今は渡せません。"
+}
