@@ -10,6 +10,7 @@ import { buildBattleHandLoadout, buildOrderLoyalty, buildTacticSummary, buildUlt
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
 import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
 import type { IBattleEntryParams } from '../../shared/BattleEntryParams';
+import { stageThemeVisionRadius } from '../shared/StageThemeSalvage';
 import { scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import type { TerrainGrid } from '../models/BattleState';
 import type { GeneralUnit } from '../../core/models/GeneralUnit';
@@ -97,6 +98,8 @@ export class BattleSceneFlow {
       difficulty,
       enemyScale?.difficulty.difficultyBonus ?? 0,
     );
+    // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
+    ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
     if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
     // QA 直進入口指定敵兵種（PROG-2-9127）：initBattle 會重設敵方部署偏好，與首開一樣在其後重套
     if (battleParams?.enemyDeployTroops?.length) ctrl.overrideEnemyDeployTroops(battleParams.enemyDeployTroops);
@@ -159,6 +162,8 @@ export class BattleSceneFlow {
     }
     this.presentSceneGambitFeedback();
     this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);
+    // 敵方下一手預告（PROG-2-11205）：再戰的第一回合同樣推估一次
+    ctrl.publishEnemyIntent();
 
     this.ctx.refreshBattleViews();
     return true;

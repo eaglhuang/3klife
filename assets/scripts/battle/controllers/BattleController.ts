@@ -28,6 +28,7 @@ import type { BattleResult } from "../BattleTypes";
 import { detectWeatherTransition, validateWeatherSchedule, weatherForTurn, type WeatherScheduleEntry } from "../../core/systems/WeatherSchedule";
 import { WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
 import { EnemyAI, AI_USABLE_TYPES } from "./EnemyAI";
+import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
@@ -384,6 +385,7 @@ export class BattleController {
     this.unitSpawner.resetForBattle();
     this.pendingAdvanceTurnResult = null;
     this.pendingEnemyTurnResult = null;
+    services().event.emit(EVENT_NAMES.EnemyIntentChanged, null);
     this.sortie = null;
     this.previewSortie = false;
     this.defenseGuardCharge = 0;
@@ -1774,6 +1776,26 @@ export class BattleController {
   // ─── 回合推進（玩家部署完畢後由 UI 呼叫）────────────────────────────────
 
   /**
+   * 敵方下一手預告（PROG-2-11205）：依「當下局面」推估敵軍本回合可能出兵的路線並發事件，回傳推估路線（0 起算）。
+   * 只是推估：用另一個 EnemyAI 套同樣設定、自帶固定亂數試算，不吃存檔亂數源、不改任何戰場狀態；
+   * 敵軍仍在自己的回合當場決定，可能臨時改手。教學戰與戰鬥結束後不推估，回傳 null。
+   */
+  public publishEnemyIntent(): readonly number[] | null {
+    if (this._tutorialBattle || this.flowStateMachine.isFinished()) return null;
+    const turn = services().battle.getSnapshot().turn;
+    let seed = turn;
+    const estimator = new EnemyAI(() => (seed = (seed * 9301 + 49297) % 233280) / 233280);
+    estimator.laneStrategy = this.enemyAi.laneStrategy;
+    estimator.iq = this.enemyAi.iq;
+    estimator.deployPreference = this.enemyAi.deployPreference;
+    estimator.tallyTroopTypes = this.enemyAi.tallyTroopTypes;
+    const deployCount = getAIDeployCount({ difficultyBonus: this.state.aiDifficultyBonus }, turn);
+    const lanes = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
+    services().event.emit(EVENT_NAMES.EnemyIntentChanged, { turn, lanes });
+    return lanes;
+  }
+
+  /**
    * 執行一個完整的回合自動流程：
    *   敵方部署 → 自動移動 → 戰鬥結算 → 特殊行動 → 勝敗判定
    *
@@ -1953,6 +1975,8 @@ export class BattleController {
   private executeRuntimePhase(phaseName: BattleRuntimePhaseName): BattleRuntimePhaseOutcome {
     switch (phaseName) {
       case 'enemy-deploy':
+        // 敵軍要出兵了，收起預告
+        services().event.emit(EVENT_NAMES.EnemyIntentChanged, null);
         executeBattleEnemyDeployPhase({
           state: this.state,
           enemyAi: this.enemyAi,
@@ -2218,6 +2242,7 @@ export class BattleController {
     );
     this.refreshKinAura();
     this.tileBuffLifecycleManager.spawnTileBuffsForTurn();
+    this.publishEnemyIntent();
   }
 
   private commitBattleResult(result: BattleResult): BattleResult {
