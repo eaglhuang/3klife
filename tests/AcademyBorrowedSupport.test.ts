@@ -6,6 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { ACADEMY_YEAR_TURNS } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import {
     ACADEMY_BORROWED_SUPPORT_SCHEMA,
     DEFAULT_ACADEMY_BORROW_RULES,
@@ -41,14 +42,14 @@ export function createAcademyBorrowedSupportSuite(): TestSuite {
     suite.test('JSON 規則檔可讀入，數值與預設一致', () => {
         assert.equals(DEFAULT_ACADEMY_BORROW_RULES.yearlyBorrowLimit, JSON_RULES.yearlyBorrowLimit);
         assert.equals(DEFAULT_ACADEMY_BORROW_RULES.bondCap, JSON_RULES.bondCap);
-        assert.equals(DEFAULT_ACADEMY_BORROW_RULES.seasonsPerYear, JSON_RULES.seasonsPerYear);
+        assert.equals(DEFAULT_ACADEMY_BORROW_RULES.turnsPerYear, JSON_RULES.turnsPerYear);
     });
 
     suite.test('規則壞值退回預設：缺欄位、負數、非數字', () => {
-        const r = normalizeAcademyBorrowRules({ yearlyBorrowLimit: -1, bondCap: 'x', seasonsPerYear: 0, borrowMult: -2 });
+        const r = normalizeAcademyBorrowRules({ yearlyBorrowLimit: -1, bondCap: 'x', turnsPerYear: 0, borrowMult: -2 });
         assert.equals(DEFAULT_ACADEMY_BORROW_RULES.yearlyBorrowLimit, r.yearlyBorrowLimit);
         assert.equals(DEFAULT_ACADEMY_BORROW_RULES.bondCap, r.bondCap);
-        assert.equals(DEFAULT_ACADEMY_BORROW_RULES.seasonsPerYear, r.seasonsPerYear);
+        assert.equals(DEFAULT_ACADEMY_BORROW_RULES.turnsPerYear, r.turnsPerYear);
         assert.equals(DEFAULT_ACADEMY_BORROW_RULES.borrowMult, r.borrowMult);
     });
 
@@ -65,25 +66,41 @@ export function createAcademyBorrowedSupportSuite(): TestSuite {
 
     suite.test('同一學年借滿上限後擋下（YEARLY_LIMIT），跨學年又可借', () => {
         let ledger: AcademyBorrowLedger = createEmptyAcademyBorrowLedger();
-        const rules = { ...JSON_RULES, yearlyBorrowLimit: 2, sameCardCooldownSeasons: 0 };
+        const rules = { ...JSON_RULES, yearlyBorrowLimit: 2, sameCardCooldownTurns: 0 };
         const other = (id: string): BorrowableGeneralSnapshot => ({ ...FRIEND_SNAP, generalId: id });
         ledger = commitBorrow(ledger, rules, req({ snapshot: other('G1'), turn: 0 }))!.ledger;
         ledger = commitBorrow(ledger, rules, req({ snapshot: other('G2'), turn: 1 }))!.ledger;
-        const blocked = checkBorrowable(ledger, rules, req({ snapshot: other('G3'), turn: 3 }));
+        // 學年以回合計（每年 18 回合）：第 0、17 回合同屬第一學年，第 17 回合仍擋下
+        const blocked = checkBorrowable(ledger, rules, req({ snapshot: other('G3'), turn: 17 }));
         assert.equals('YEARLY_LIMIT', (blocked as { blocked: string }).blocked);
-        // 第 4 季（index 4）已是下一學年
-        assert.equals(true, checkBorrowable(ledger, rules, req({ snapshot: other('G3'), turn: 4 })).ok);
+        // 第 18 回合（index 18）已是下一學年
+        assert.equals(true, checkBorrowable(ledger, rules, req({ snapshot: other('G3'), turn: 18 })).ok);
+    });
+
+    suite.test('學年長度跟隨兩學年常數：預設 turnsPerYear 等於 ACADEMY_YEAR_TURNS（18），不是 4', () => {
+        assert.equals(ACADEMY_YEAR_TURNS, DEFAULT_ACADEMY_BORROW_RULES.turnsPerYear);
+        assert.equals(ACADEMY_YEAR_TURNS, JSON_RULES.turnsPerYear);
+        assert.equals(18, JSON_RULES.turnsPerYear);
+    });
+
+    suite.test('第 4、5 回合仍在同一學年：借滿 2 次後第 4 回合即擋下（舊版以季計會誤放行）', () => {
+        let ledger: AcademyBorrowLedger = createEmptyAcademyBorrowLedger();
+        const rules = { ...JSON_RULES, yearlyBorrowLimit: 2, sameCardCooldownTurns: 0 };
+        const other = (id: string): BorrowableGeneralSnapshot => ({ ...FRIEND_SNAP, generalId: id });
+        ledger = commitBorrow(ledger, rules, req({ snapshot: other('G1'), turn: 0 }))!.ledger;
+        ledger = commitBorrow(ledger, rules, req({ snapshot: other('G2'), turn: 4 }))!.ledger;
+        assert.equals('YEARLY_LIMIT', (checkBorrowable(ledger, rules, req({ snapshot: other('G3'), turn: 5 })) as { blocked: string }).blocked);
     });
 
     suite.test('同一原主同一張卡在冷卻期內不能再借（COOLDOWN），過了冷卻可借', () => {
-        const rules = { ...JSON_RULES, sameCardCooldownSeasons: 2, yearlyBorrowLimit: 9 };
+        const rules = { ...JSON_RULES, sameCardCooldownTurns: 2, yearlyBorrowLimit: 9 };
         const ledger = commitBorrow(createEmptyAcademyBorrowLedger(), rules, req({ turn: 0 }))!.ledger;
         assert.equals('COOLDOWN', (checkBorrowable(ledger, rules, req({ turn: 1 })) as { blocked: string }).blocked);
         assert.equals(true, checkBorrowable(ledger, rules, req({ turn: 2 })).ok);
     });
 
     suite.test('冷卻只針對同一張卡：同原主不同武將、不同原主同名武將都可借', () => {
-        const rules = { ...JSON_RULES, sameCardCooldownSeasons: 2, yearlyBorrowLimit: 9 };
+        const rules = { ...JSON_RULES, sameCardCooldownTurns: 2, yearlyBorrowLimit: 9 };
         const ledger = commitBorrow(createEmptyAcademyBorrowLedger(), rules, req({ turn: 0 }))!.ledger;
         assert.equals(true, checkBorrowable(ledger, rules, req({ turn: 1, snapshot: { ...FRIEND_SNAP, generalId: 'GEN_OTHER' } })).ok);
         assert.equals(true, checkBorrowable(ledger, rules, req({ turn: 1, snapshot: { ...FRIEND_SNAP, ownerId: 'P_STRANGER' } })).ok);

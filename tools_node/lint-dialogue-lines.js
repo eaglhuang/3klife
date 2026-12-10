@@ -91,6 +91,9 @@ const CANDIDATE_RE = /(^|[/_.-])(lines?|dialogues?|news|talk|praise|chat|speech)
 /** 生活台詞禁字表（子字串比對，所有語系都套用）。 */
 const LEXICON_FILE = 'dialogue/life/banned-words.json';
 
+/** 生活禁字表子字串比對時排除的慣用語（不是粗口）。 */
+const LEXICON_FALSE_POSITIVE_PHRASES = ['婆婆媽媽', '婆婆妈妈'];
+
 const PLACEHOLDER_RE = /\{[A-Za-z_][A-Za-z0-9_]*\}|\{\d+\}|%[sd]/g;
 
 function toPosix(p) {
@@ -246,8 +249,10 @@ function lintLeaves(leaves, options = {}) {
         for (const rule of BLOOD_RULES) {
             if (rule.re.test(leaf.text)) findings.push(finding('blood', leaf, { term: rule.label }));
         }
+        // 「婆婆媽媽」「婆婆妈妈」是「婆婆/媽媽」的慣用語，子字串會誤中「媽的」，先移除再比對。
+        const lexText = LEXICON_FALSE_POSITIVE_PHRASES.reduce((t, p) => t.split(p).join(''), leaf.text);
         for (const word of options.lexicon || []) {
-            if (word && leaf.text.includes(word)) findings.push(finding('lexicon', leaf, { term: word }));
+            if (word && lexText.includes(word)) findings.push(finding('lexicon', leaf, { term: word }));
         }
         const limit = isCjk(leaf.text) ? maxZh : maxEn;
         const len = [...leaf.text].length;
