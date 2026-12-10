@@ -6024,5 +6024,7 @@
   "ui.academy.gratitude.level": "師恩 Lv.{0}",
   "ui.academy.gratitude.bonus": "道場傳承ボーナス +{0}%",
   "ui.academy.gratitude.none": "まだ師恩はありません",
-  "ui.academy.gratitude.note": "教官との絆が深いほど、卒業時に残る師恩も厚くなり、道場の傳承に加わります。"
+  "ui.academy.gratitude.note": "教官との絆が深いほど、卒業時に残る師恩も厚くなり、道場の傳承に加わります。",
+  "ui.general.bloodline.ancestors": "14人マトリクス：",
+  "ui.general.bloodline.ancestors_hint": "🔒 タップで完全な血統マトリクスを表示"
 }
