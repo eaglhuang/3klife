@@ -3,7 +3,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset, director, Director } from 'cc';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { releaseImpactFxMaterial } from './BoardImpactFxMaterial';
-import { reduceMotionPulseAmp } from '../shared/ReduceMotionGate';
+import { decorativeFxEnabled, reduceMotionPulseAmp } from '../shared/ReduceMotionGate';
 import { BattleTactic, Faction, GAME_CONFIG } from '../../core/config/Constants';
 import { BattleState } from '../models/BattleState';
 
@@ -1254,6 +1254,7 @@ export class BoardRenderer extends Component {
     }
 
     public playCellImpact(lane: number, depth: number, tint = new Color(255, 220, 140, 200)): void {
+        if (!decorativeFxEnabled(loadReduceMotionPref())) return; // 減少動態：格子落地閃光不生成（材質相關程式未改）
         if (!this.boardRoot?.isValid) {
             UCUFLogger.error(LogCategory.LIFECYCLE, `[BoardRenderer] playCellImpact: boardRoot 無效 lane=${lane} depth=${depth} revision=${this.boardRevision}`);
             return;
