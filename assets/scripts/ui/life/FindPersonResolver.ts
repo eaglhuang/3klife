@@ -22,10 +22,12 @@ export const ACQUAINTANCE_FRIENDSHIP = 30;
 
 export interface FindPersonEntry {
     generalId: string;
-    name: string;
+    /** 名字的 i18n key（武將資料接上前用假資料） */
+    nameKey: string;
     pinyin: string;
-    faction: string;
-    office: string;
+    /** 勢力、官職的 i18n key */
+    factionKey: string;
+    officeKey: string;
     /** 友誼值（-100～100） */
     friendship: number;
     hasBond: boolean;
@@ -47,7 +49,8 @@ export interface FindJumpTarget {
 
 export interface FindResultView {
     generalId: string;
-    name: string;
+    /** 名字的 i18n key（由 UI 翻譯） */
+    nameKey: string;
     /** 實際套用的等級（含熟人加成） */
     level: IntelLevel;
     friendBoost: boolean;
@@ -82,13 +85,16 @@ export function effectiveIntelLevel(baseLevel: IntelLevel, acquaintance: boolean
     return Math.min(5, baseLevel + (acquaintance ? 1 : 0)) as IntelLevel;
 }
 
-export function matchesQuery(entry: FindPersonEntry, query: string): boolean {
+/** 搜尋用的翻譯函式；未傳入時以 key 本身比對（測試與無語系情境） */
+export type FindTranslate = (key: string) => string;
+
+export function matchesQuery(entry: FindPersonEntry, query: string, t: FindTranslate = (k) => k): boolean {
     const q = query.trim().toLowerCase();
     if (q.length === 0) return true;
-    return entry.name.toLowerCase().includes(q)
+    return t(entry.nameKey).toLowerCase().includes(q)
         || entry.pinyin.toLowerCase().includes(q)
-        || entry.faction.toLowerCase().includes(q)
-        || entry.office.toLowerCase().includes(q);
+        || t(entry.factionKey).toLowerCase().includes(q)
+        || t(entry.officeKey).toLowerCase().includes(q);
 }
 
 export class FindPersonResolver {
@@ -108,7 +114,7 @@ export class FindPersonResolver {
         const friendBoost = boost && level > base;
         const view: FindResultView = {
             generalId: entry.generalId,
-            name: entry.name,
+            nameKey: entry.nameKey,
             level,
             friendBoost,
             locationTextKey: 'life.panel.find.cityOnly',
@@ -146,21 +152,21 @@ export class FindPersonResolver {
         return view;
     }
 
-    public search(entries: readonly FindPersonEntry[], query: string, playerIntel: number): FindResultView[] {
+    public search(entries: readonly FindPersonEntry[], query: string, playerIntel: number, t?: FindTranslate): FindResultView[] {
         return entries
-            .filter((e) => matchesQuery(e, query))
+            .filter((e) => matchesQuery(e, query, t))
             .map((e) => this.resolve(e, playerIntel));
     }
 }
 
 /** 假資料：先讓「找人」分頁能試用；WP3 作息引擎接上後換成真實所在 */
 export const FAKE_FIND_ROSTER: readonly FindPersonEntry[] = [
-    { generalId: 'zhangfei', name: '張飛', pinyin: 'zhangfei', faction: '蜀', office: '車騎將軍', friendship: 45, hasBond: true, sceneId: 'mkt_tavern', activityId: 'S04', nextSceneId: 'home_nursery' },
-    { generalId: 'zhugeliang', name: '諸葛亮', pinyin: 'zhugeliang', faction: '蜀', office: '軍師', friendship: 10, hasBond: false, sceneId: 'mkt_teahouse', activityId: 'S10', nextSceneId: 'gov_strategy' },
-    { generalId: 'guanyu', name: '關羽', pinyin: 'guanyu', faction: '蜀', office: '前將軍', friendship: 20, hasBond: true, sceneId: 'mil_barracks', activityId: 'S02', nextSceneId: 'out_river' },
-    { generalId: 'zhaoyun', name: '趙雲', pinyin: 'zhaoyun', faction: '蜀', office: '護軍', friendship: 5, hasBond: false, sceneId: 'mil_arena', activityId: 'S49', nextSceneId: 'mil_range' },
-    { generalId: 'caocao', name: '曹操', pinyin: 'caocao', faction: '魏', office: '丞相', friendship: -10, hasBond: false, sceneId: 'gov_hall', activityId: 'S08', nextSceneId: 'home_garden' },
-    { generalId: 'zhouyu', name: '周瑜', pinyin: 'zhouyu', faction: '吳', office: '都督', friendship: 0, hasBond: false, sceneId: 'edu_music', activityId: 'S18', nextSceneId: 'mkt_theater' },
-    { generalId: 'diaochan', name: '貂蟬', pinyin: 'diaochan', faction: '群', office: '歌姬', friendship: 35, hasBond: false, sceneId: 'mkt_theater', activityId: 'S18', nextSceneId: 'home_garden' },
-    { generalId: 'huatuo', name: '華佗', pinyin: 'huatuo', faction: '群', office: '醫官', friendship: 15, hasBond: false, sceneId: 'mkt_clinic', activityId: 'S23', nextSceneId: 'mkt_pharmacy' },
+    { generalId: 'zhangfei', nameKey: 'life.find.name.zhangfei', pinyin: 'zhangfei', factionKey: 'life.faction.shu', officeKey: 'life.office.zhangfei', friendship: 45, hasBond: true, sceneId: 'mkt_tavern', activityId: 'S04', nextSceneId: 'home_nursery' },
+    { generalId: 'zhugeliang', nameKey: 'life.find.name.zhugeliang', pinyin: 'zhugeliang', factionKey: 'life.faction.shu', officeKey: 'life.office.zhugeliang', friendship: 10, hasBond: false, sceneId: 'mkt_teahouse', activityId: 'S10', nextSceneId: 'gov_strategy' },
+    { generalId: 'guanyu', nameKey: 'life.find.name.guanyu', pinyin: 'guanyu', factionKey: 'life.faction.shu', officeKey: 'life.office.guanyu', friendship: 20, hasBond: true, sceneId: 'mil_barracks', activityId: 'S02', nextSceneId: 'out_river' },
+    { generalId: 'zhaoyun', nameKey: 'life.find.name.zhaoyun', pinyin: 'zhaoyun', factionKey: 'life.faction.shu', officeKey: 'life.office.zhaoyun', friendship: 5, hasBond: false, sceneId: 'mil_arena', activityId: 'S49', nextSceneId: 'mil_range' },
+    { generalId: 'caocao', nameKey: 'life.find.name.caocao', pinyin: 'caocao', factionKey: 'life.faction.wei', officeKey: 'life.office.caocao', friendship: -10, hasBond: false, sceneId: 'gov_hall', activityId: 'S08', nextSceneId: 'home_garden' },
+    { generalId: 'zhouyu', nameKey: 'life.find.name.zhouyu', pinyin: 'zhouyu', factionKey: 'life.faction.wu', officeKey: 'life.office.zhouyu', friendship: 0, hasBond: false, sceneId: 'edu_music', activityId: 'S18', nextSceneId: 'mkt_theater' },
+    { generalId: 'diaochan', nameKey: 'life.find.name.diaochan', pinyin: 'diaochan', factionKey: 'life.faction.qun', officeKey: 'life.office.diaochan', friendship: 35, hasBond: false, sceneId: 'mkt_theater', activityId: 'S18', nextSceneId: 'home_garden' },
+    { generalId: 'huatuo', nameKey: 'life.find.name.huatuo', pinyin: 'huatuo', factionKey: 'life.faction.qun', officeKey: 'life.office.huatuo', friendship: 15, hasBond: false, sceneId: 'mkt_clinic', activityId: 'S23', nextSceneId: 'mkt_pharmacy' },
 ];

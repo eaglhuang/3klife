@@ -10,6 +10,7 @@ import {
     PRICE_OFFSET_MAX,
     PRICE_OFFSET_MIN,
     clampPriceOffset,
+    getRareSpecialty,
     parseCityProfileFile,
 } from '../assets/scripts/core/city/CityProfile';
 
@@ -72,6 +73,92 @@ export function createCityProfileSuite(): TestSuite {
         f.schema = 'wrong';
         const result = parseCityProfileFile(f);
         assert.isFalse(result.ok);
+    });
+
+    suite.test('每座試驗城市都有稀有特產，且不與常見特產重複', () => {
+        const result = parseCityProfileFile(readCityFile());
+        assert.isTrue(result.ok, result.ok ? '' : result.errors.join('; '));
+        if (!result.ok) return;
+        for (const c of result.cities) {
+            const rare = getRareSpecialty(c);
+            assert.isDefined(rare, `${c.cityId} 缺稀有特產`);
+            assert.isFalse(c.specialties.includes(rare as string), `${c.cityId} 稀有特產與常見特產重複`);
+        }
+    });
+
+    suite.test('稀有特產的商品 id 必須存在於商品資料檔', () => {
+        const goods = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/market-goods-provisional.json'), 'utf8')).goods as { id: string }[];
+        const goodIds = new Set(goods.map((g) => g.id));
+        const result = parseCityProfileFile(readCityFile());
+        if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+        for (const c of result.cities) {
+            const rare = getRareSpecialty(c) as string;
+            assert.isTrue(goodIds.has(rare), `${c.cityId} 稀有特產 ${rare} 不在商品資料檔`);
+        }
+    });
+
+    suite.test('每座城市的常見與稀有特產 id 都能在商品表解析', () => {
+        const goods = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/market-goods-provisional.json'), 'utf8')).goods as { id: string }[];
+        const goodIds = new Set(goods.map((g) => g.id));
+        const result = parseCityProfileFile(readCityFile());
+        if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+        for (const c of result.cities) {
+            for (const id of [...c.specialties, getRareSpecialty(c) as string]) {
+                assert.isTrue(goodIds.has(id), `${c.cityId} 的特產 ${id} 不在商品資料檔`);
+            }
+        }
+    });
+
+    suite.test('稀有特產單價大於同城每一項常見特產單價', () => {
+        const goods = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/market-goods-provisional.json'), 'utf8')).goods as { id: string; basePrice: number }[];
+        const priceOf = new Map(goods.map((g) => [g.id, g.basePrice] as const));
+        const result = parseCityProfileFile(readCityFile());
+        if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+        for (const c of result.cities) {
+            const rare = getRareSpecialty(c) as string;
+            for (const common of c.specialties as string[]) {
+                assert.isTrue((priceOf.get(rare) ?? 0) > (priceOf.get(common) ?? 0), `${c.cityId} 稀有 ${rare} 單價未高於常見 ${common}`);
+            }
+        }
+    });
+
+    suite.test('城市特產商品的名稱四語系鍵齊全且非空', () => {
+        const goods = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/market-goods-provisional.json'), 'utf8')).goods as { id: string; name: Record<string, string> }[];
+        const result = parseCityProfileFile(readCityFile());
+        if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+        const used = new Set<string>();
+        for (const c of result.cities) {
+            used.add(getRareSpecialty(c) as string);
+            for (const id of c.specialties as string[]) used.add(id);
+        }
+        for (const g of goods.filter((x) => used.has(x.id))) {
+            for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+                assert.isTrue(typeof g.name?.[lang] === 'string' && g.name[lang].length > 0, `${g.id} 缺 name.${lang}`);
+            }
+        }
+    });
+
+    suite.test('稀有特產缺欄位時容錯：解析通過、取值為 null', () => {
+        const f = cloneFile();
+        for (const c of f.cities) delete c.rareSpecialty;
+        const result = parseCityProfileFile(f);
+        assert.isTrue(result.ok, result.ok ? '' : result.errors.join('; '));
+        if (!result.ok) return;
+        for (const c of result.cities) assert.equals(null, getRareSpecialty(c));
+    });
+
+    suite.test('稀有特產為空字串或與常見特產重複會被拒', () => {
+        const empty = cloneFile();
+        empty.cities[0].rareSpecialty = '';
+        const r1 = parseCityProfileFile(empty);
+        assert.isFalse(r1.ok);
+
+        const dup = cloneFile();
+        dup.cities[0].rareSpecialty = dup.cities[0].specialties[0];
+        const r2 = parseCityProfileFile(dup);
+        assert.isFalse(r2.ok);
+        if (r2.ok) return;
+        assert.isTrue(r2.errors.some((e) => e.includes('重複')));
     });
 
     return suite;

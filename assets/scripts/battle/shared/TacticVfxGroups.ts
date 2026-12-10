@@ -194,6 +194,9 @@ let pendingHit: PendingTacticHit | null = null;
 
 export function setPendingTacticHit(hit: PendingTacticHit | null): void { pendingHit = hit; }
 
+/** 換場／再戰時清掉殘留的命中格，避免舊戰場的格子被新戰場的同 skillId 取走（PROG-2-11317）。 */
+export function clearPendingTacticHit(): void { pendingHit = null; }
+
 /** 取走與 skillId 相符的暫存命中；不符或沒有回 null。取走後清空。 */
 export function takePendingTacticHit(skillId: string): PendingTacticHit | null {
     const hit = pendingHit;

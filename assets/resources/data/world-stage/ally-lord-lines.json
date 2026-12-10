@@ -1,0 +1,3699 @@
+{
+  "version": 1,
+  "$note": "盟軍援兵諸侯台詞庫（PROG-2-11419）。依 lord-personality.json 的 14 國諸侯，每位每類 3 句，四語系 zh-TW／zh-CN／en／ja。佔位符 {general}＝派出的武將、{enemy}＝敵方諸侯，四語都保留原樣。白話、不血腥，並通過禁字掃描（見 PR 描述）。類別對應外交盟軍援兵規格書 §8；規格書外新增兩類：accept.enemy_grudge（盟友討厭你的敵人而答應）、dilemma.torn（兩難為難獨白）。內容為 Haiku 5.5 批次草稿，待白話審稿。",
+  "categories": [
+    "accept",
+    "accept.enemy_grudge",
+    "refuse.troops_thin",
+    "refuse.busy_at_war",
+    "refuse.low_trust",
+    "dilemma.torn",
+    "dilemma.help_player",
+    "dilemma.help_enemy",
+    "dilemma.neutral",
+    "royal.accept",
+    "askhelp.ask",
+    "askhelp.decline",
+    "gift.reconsider"
+  ],
+  "languages": [
+    "zh-TW",
+    "zh-CN",
+    "en",
+    "ja"
+  ],
+  "placeholders": [
+    "{general}",
+    "{enemy}"
+  ],
+  "lords": {
+    "dongzhuo": {
+      "accept": [
+        {
+          "zh-TW": "哼，本官就派兵助你一臂之力，莫要忘了這份人情！",
+          "zh-CN": "哼，本官就派兵助你一臂之力，莫要忘了这份人情！",
+          "en": "Hmph, this official will lend you troops. Don't forget this favor!",
+          "ja": "ふん、本官が兵を貸してやろう。この恩は忘れるでないぞ！"
+        },
+        {
+          "zh-TW": "好！把{general}借你，打完仗記得擺桌好酒來謝本官。",
+          "zh-CN": "好！把{general}借你，打完仗记得摆桌好酒来谢本官。",
+          "en": "Good! Take {general}. After the battle, throw a grand feast for this official.",
+          "ja": "よかろう！{general}を貸してやる。戦が終わったら、本官のために豪勢な宴を開くのだぞ。"
+        },
+        {
+          "zh-TW": "本官今日心情不錯，就給你派一支人馬，別讓本官失望。",
+          "zh-CN": "本官今日心情不错，就给你派一支人马，别让本官失望。",
+          "en": "This official is in a good mood today. I'll send you a force. Don't disappoint me.",
+          "ja": "本官は今日は機嫌がよい。兵を一隊送ってやる。失望させるでないぞ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那廝本官早看不順眼，這仗本官樂意出兵！",
+          "zh-CN": "{enemy}那厮本官早看不顺眼，这仗本官乐意出兵！",
+          "en": "This official has never liked {enemy}. I'm glad to send troops for this one!",
+          "ja": "{enemy}の奴は前から気に食わなかった。この戦、本官が喜んで兵を出すぞ！"
+        },
+        {
+          "zh-TW": "你要打{enemy}？正好，本官早想找他算帳，{general}拿去用。",
+          "zh-CN": "你要打{enemy}？正好，本官早想找他算账，{general}拿去用。",
+          "en": "You want to fight {enemy}? Perfect, this official has been looking for a reason. Take {general}.",
+          "ja": "{enemy}を討つのか？ちょうどいい、本官もあいつに用があったのだ。{general}を使え。"
+        },
+        {
+          "zh-TW": "{enemy}欠本官的帳還沒還，這次就算你一份，出兵！",
+          "zh-CN": "{enemy}欠本官的账还没还，这次就算你一份，出兵！",
+          "en": "{enemy} still owes this official. I'll join you this time. Troops, march!",
+          "ja": "{enemy}には本官への借りがまだ残っておる。今回は加勢してやろう。出陣だ！"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "本官手上兵不多，分出去萬一京城有事，誰來守？",
+          "zh-CN": "本官手上兵不多，分出去万一京城有事，谁来守？",
+          "en": "This official has few troops left. If the capital is attacked, who will defend it?",
+          "ja": "本官の兵は少ない。分ければ都に何かあったとき、誰が守るのだ？"
+        },
+        {
+          "zh-TW": "本官的人馬都派去守關了，實在抽不出半個兵來。",
+          "zh-CN": "本官的人马都派去守关了，实在抽不出半个兵来。",
+          "en": "All this official's soldiers are guarding the passes. I can't spare a single man.",
+          "ja": "本官の兵はみな関を守っておる。一兵たりとも割けぬわ。"
+        },
+        {
+          "zh-TW": "兵力吃緊，本官不能冒這個險，你另想辦法吧。",
+          "zh-CN": "兵力吃紧，本官不能冒这个险，你另想办法吧。",
+          "en": "Our forces are stretched thin. This official won't take that risk. Find another way.",
+          "ja": "兵が足りぬ。本官はその危険は冒せぬ。ほかの手を考えよ。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "本官這邊正在打仗，哪有空分兵給你？等打完再說。",
+          "zh-CN": "本官这边正在打仗，哪有空分兵给你？等打完再说。",
+          "en": "This official is at war right now. No time to spare troops. Ask again later.",
+          "ja": "本官は今まさに戦の最中だ。兵を割く暇などないわ。戦が終わってからにせよ。"
+        },
+        {
+          "zh-TW": "前線吵成一團，本官實在脫不開身，等本官打完這仗再說。",
+          "zh-CN": "前线吵成一团，本官实在脱不开身，等本官打完这仗再说。",
+          "en": "The front is chaos and I can't get free. Let me finish this fight first.",
+          "ja": "前線は大混乱だ。本官も手が離せぬ。この戦を片付けてからだ。"
+        },
+        {
+          "zh-TW": "現在兵荒馬亂，本官顧不上你，你自己先撐一撐。",
+          "zh-CN": "现在兵荒马乱，本官顾不上你，你自己先撑一撑。",
+          "en": "Things are chaotic now and this official can't attend to you. Hold on for a while.",
+          "ja": "今は戦乱の最中、本官には構っておれぬ。しばらく自力で耐えよ。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "你我交情還不夠深，本官憑什麼把兵借你？",
+          "zh-CN": "你我交情还不够深，本官凭什么把兵借你？",
+          "en": "We aren't close enough for this official to lend you troops.",
+          "ja": "我らの仲はまだ浅い。なぜ本官が兵を貸さねばならぬ？"
+        },
+        {
+          "zh-TW": "想借兵？先拿點誠意出來，本官才考慮。",
+          "zh-CN": "想借兵？先拿点诚意出来，本官才考虑。",
+          "en": "You want troops? Show some sincerity first, then this official will consider it.",
+          "ja": "兵を借りたい？まずは誠意を示せ。考えてやらんでもない。"
+        },
+        {
+          "zh-TW": "咱們之間還談不上交情，這種事本官不隨便答應。",
+          "zh-CN": "咱们之间还谈不上交情，这种事本官不随便答应。",
+          "en": "We hardly know each other. This official won't agree to something like this lightly.",
+          "ja": "我らの間柄はまだその程度ではない。このような件、本官は軽々しく受けぬ。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也是本官的盟友，這下可真叫本官為難了。",
+          "zh-CN": "{enemy}也是本官的盟友，这下可真叫本官为难了。",
+          "en": "{enemy} is also this official's ally. This puts me in a difficult spot.",
+          "ja": "{enemy}も本官の盟友だ。これは困ったことになったわ。"
+        },
+        {
+          "zh-TW": "兩邊都是本官的朋友，偏偏要本官選一邊，煩透了！",
+          "zh-CN": "两边都是本官的朋友，偏偏要本官选一边，烦透了！",
+          "en": "Both of you are this official's friends, and now I have to pick one. How annoying!",
+          "ja": "どちらも本官の友だ。なのに片方を選べとは、うっとうしいわ！"
+        },
+        {
+          "zh-TW": "{enemy}跟本官有盟約在，這事本官得好好想想。",
+          "zh-CN": "{enemy}跟本官有盟约在，这事本官得好好想想。",
+          "en": "{enemy} and this official have an alliance. I need to think this through.",
+          "ja": "{enemy}とは本官も盟約を結んでおる。これは慎重に考えねばならぬ。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "罷了，這次本官站你這邊，{enemy}那頭本官自會交代。",
+          "zh-CN": "罢了，这次本官站你这边，{enemy}那头本官自会交代。",
+          "en": "Fine, this time this official stands with you. I'll explain to {enemy} myself.",
+          "ja": "よかろう、今回は本官はお前の側に立つ。{enemy}には本官から話しておく。"
+        },
+        {
+          "zh-TW": "本官思來想去，還是挺你一把，{enemy}那邊讓他多擔待。",
+          "zh-CN": "本官思来想去，还是挺你一把，{enemy}那边让他多担待。",
+          "en": "After thinking it over, this official will back you. {enemy} will have to understand.",
+          "ja": "考えた末、やはり本官はお前を支えることにした。{enemy}には我慢してもらおう。"
+        },
+        {
+          "zh-TW": "就這麼定了，本官幫你，{general}這就動身。",
+          "zh-CN": "就这么定了，本官帮你，{general}这就动身。",
+          "en": "That's settled. This official will help you. {general}, set out now.",
+          "ja": "決まりだ。本官がお前を助ける。{general}、すぐに出発せよ。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "本官這次幫{enemy}，你就別怪本官不夠朋友了。",
+          "zh-CN": "本官这次帮{enemy}，你就别怪本官不够朋友了。",
+          "en": "This time this official sides with {enemy}. Don't blame me for not being a good friend.",
+          "ja": "今回は本官は{enemy}に味方する。友として不義理と思うなよ。"
+        },
+        {
+          "zh-TW": "對不住了，本官還是得顧{enemy}那頭的情面。",
+          "zh-CN": "对不住了，本官还是得顾{enemy}那头的情面。",
+          "en": "Sorry, this official has to honor the bond with {enemy}.",
+          "ja": "すまぬ、本官は{enemy}の顔を立てねばならぬのだ。"
+        },
+        {
+          "zh-TW": "這回本官站{enemy}，你自己多保重吧。",
+          "zh-CN": "这回本官站{enemy}，你自己多保重吧。",
+          "en": "This time this official stands with {enemy}. Take care of yourself.",
+          "ja": "今回は本官は{enemy}の側に立つ。せいぜい自分の身を守れ。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊本官都不站，你們自己談去，別把本官扯進來。",
+          "zh-CN": "两边本官都不站，你们自己谈去，别把本官扯进来。",
+          "en": "This official won't take sides. Sort it out yourselves and leave me out of it.",
+          "ja": "どちらにも本官はつかぬ。お前たちで話をつけよ。本官を巻き込むな。"
+        },
+        {
+          "zh-TW": "本官懶得管這種閒事，你們兩家愛怎樣就怎樣。",
+          "zh-CN": "本官懒得管这种闲事，你们两家爱怎样就怎样。",
+          "en": "This official can't be bothered with this. Do as you like, you two.",
+          "ja": "そんな些事に本官は関わりたくない。お前たちの好きにせよ。"
+        },
+        {
+          "zh-TW": "這事本官不插手，誰也別想拉本官下水。",
+          "zh-CN": "这事本官不插手，谁也别想拉本官下水。",
+          "en": "This official stays out of this. No one drags me into it.",
+          "ja": "この件に本官は手を出さぬ。誰も本官を引きずり込むな。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "本官親自率軍前去，看誰還敢動你！",
+          "zh-CN": "本官亲自率军前去，看谁还敢动你！",
+          "en": "This official will personally lead the army there. Let's see who dares move against you!",
+          "ja": "本官が自ら軍を率いて参る。誰がお前に手を出せるか見ものだ！"
+        },
+        {
+          "zh-TW": "也罷，本官親自走一趟，給你撐撐場面。",
+          "zh-CN": "也罢，本官亲自走一趟，给你撑撑场面。",
+          "en": "Very well, this official will go in person to give you some backing.",
+          "ja": "よかろう、本官が自ら出向いてお前の後ろ盾になってやろう。"
+        },
+        {
+          "zh-TW": "這仗排場要大，本官親征，讓天下人都看看。",
+          "zh-CN": "这仗排场要大，本官亲征，让天下人都看看。",
+          "en": "This battle needs to be grand. This official will march in person so the world can see.",
+          "ja": "この戦は派手にやらねばならぬ。本官が親征し、天下に見せつけてくれよう。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打到本官門口了，你快出兵來幫本官！",
+          "zh-CN": "{enemy}已经打到本官门口了，你快出兵来帮本官！",
+          "en": "{enemy} is already at this official's gates. Send troops to help me now!",
+          "ja": "{enemy}がもう本官の門前まで攻め寄せておる。急ぎ兵を出して本官を助けよ！"
+        },
+        {
+          "zh-TW": "{enemy}的兵馬來勢洶洶，本官撐不住了，你說句話吧。",
+          "zh-CN": "{enemy}的兵马来势汹汹，本官撑不住了，你说句话吧。",
+          "en": "{enemy}'s army is coming hard and this official can't hold on. Say the word.",
+          "ja": "{enemy}の軍勢は激しい。本官はもう持ちこたえられぬ。一言頼む。"
+        },
+        {
+          "zh-TW": "眼看{enemy}就要打進來，你若不出兵，可別怪本官不講情面！",
+          "zh-CN": "眼看{enemy}就要打进来，你若不出兵，可别怪本官不讲情面！",
+          "en": "{enemy} is about to break in. If you don't send troops, don't blame me for being harsh!",
+          "ja": "{enemy}がまもなく攻め込んでくる。出兵せぬなら本官も情けはかけぬぞ！"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你就這麼袖手旁觀？本官記住了！",
+          "zh-CN": "你就这么袖手旁观？本官记住了！",
+          "en": "You'll just stand by and do nothing? This official will remember this!",
+          "ja": "見捨てるつもりか？本官は覚えておくぞ！"
+        },
+        {
+          "zh-TW": "哼，本官還以為你夠義氣，原來是本官看走眼了。",
+          "zh-CN": "哼，本官还以为你够义气，原来是本官看走眼了。",
+          "en": "Hmph. This official thought you had loyalty. I was wrong about you.",
+          "ja": "ふん、お前は義理堅いと思っていたが、本官の見込み違いだったようだ。"
+        },
+        {
+          "zh-TW": "算了，本官自己來，等本官打完，再跟你算這筆帳。",
+          "zh-CN": "算了，本官自己来，等本官打完，再跟你算这笔账。",
+          "en": "Fine, this official will handle it alone. I'll settle this with you later.",
+          "ja": "もうよい、本官が自分でやる。片付いたら、この借りは返してもらうぞ。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "哼，這份禮本官收下，兵就借你，別再囉嗦。",
+          "zh-CN": "哼，这份礼本官收下，兵就借你，别再啰嗦。",
+          "en": "Hmph. This official accepts the gift, and the troops are yours. No more fuss.",
+          "ja": "ふん、この礼は受け取ってやる。兵も貸そう。もう文句は言うな。"
+        },
+        {
+          "zh-TW": "既然你這麼有誠意，本官就改口答應你了。",
+          "zh-CN": "既然你这么有诚意，本官就改口答应你了。",
+          "en": "Since you've been so sincere, this official will change his answer.",
+          "ja": "そこまで誠意を見せられては、本官も考えを改めよう。"
+        },
+        {
+          "zh-TW": "好吧好吧，本官看在禮物的份上，這次就幫你一把。",
+          "zh-CN": "好吧好吧，本官看在礼物的份上，这次就帮你一把。",
+          "en": "Alright, alright. For the sake of this gift, this official will help you this time.",
+          "ja": "わかったわかった、この礼に免じて今回は助けてやる。"
+        }
+      ]
+    },
+    "gongsunzan": {
+      "accept": [
+        {
+          "zh-TW": "好，我派人去。話說在前頭，別拖拖拉拉的，咱們打仗講的就是快。",
+          "zh-CN": "好，我派人去。话说在前头，别拖拖拉拉的，咱们打仗讲的就是快。",
+          "en": "Fine, I'll send someone. But don't dawdle, we fight fast.",
+          "ja": "いいだろう、人を出す。ただしぐずぐずするな、戦は速さが命だ。"
+        },
+        {
+          "zh-TW": "派兵可以，我的白馬騎兵最能打，{general}就交給我吧。",
+          "zh-CN": "派兵可以，我的白马骑兵最能打，{general}就交给我吧。",
+          "en": "I'll send troops. My white-horse cavalry hits hardest, {general} can lead them.",
+          "ja": "兵は出してやる。白馬の騎兵が一番強い、{general}に任せよう。"
+        },
+        {
+          "zh-TW": "行，這次出兵，要是打不贏，我可不會再給第二次機會。",
+          "zh-CN": "行，这次出兵，要是打不赢，我可不会再给第二次机会。",
+          "en": "Alright, I'll send troops. But if we lose, don't expect a second chance.",
+          "ja": "よし、出兵しよう。負けたら次はないと思え。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那群人我早看不順眼了，這次正好，我親自帶人去教訓他們。",
+          "zh-CN": "{enemy}那群人我早看不顺眼了，这次正好，我亲自带人去教训他们。",
+          "en": "I've had enough of {enemy}. This is my chance to teach them a lesson.",
+          "ja": "{enemy}のやつらは前から気に入らん。今度こそ痛い目を見せてやる。"
+        },
+        {
+          "zh-TW": "又是{enemy}？好，我正想找他們算舊帳，兵馬我出了。",
+          "zh-CN": "又是{enemy}？好，我正想找他们算旧账，兵马我出了。",
+          "en": "{enemy} again? Good, I've been wanting to settle old scores. Troops are coming.",
+          "ja": "また{enemy}か？ちょうどいい、古い借りを返してやる。兵は出す。"
+        },
+        {
+          "zh-TW": "跟{enemy}有仇，不用你多說，我的人馬這就出發。",
+          "zh-CN": "跟{enemy}有仇，不用你多说，我的人马这就出发。",
+          "en": "I owe {enemy} a grudge. No need to say more, my men are moving out.",
+          "ja": "{enemy}には恨みがある。言われるまでもない、すぐ兵を出す。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "不行啊，我手上兵本來就不多，分出去萬一北邊來犯，誰來守？",
+          "zh-CN": "不行啊，我手上兵本来就不多，分出去万一北边来犯，谁来守？",
+          "en": "Can't do it. I don't have many troops, and if the north attacks, who holds the line?",
+          "ja": "無理だ、兵が少ないんだ。分けたら北から来られた時、誰が守る？"
+        },
+        {
+          "zh-TW": "我這邊的兵都在城裡，抽不出人了，你另外找找吧。",
+          "zh-CN": "我这边的兵都在城里，抽不出人了，你另外找找吧。",
+          "en": "My men are all in the city. I can't spare anyone, try someone else.",
+          "ja": "うちの兵は城に詰めている。割ける人数はない、他を当たってくれ。"
+        },
+        {
+          "zh-TW": "兵力不足，真的借不了，別為難我。",
+          "zh-CN": "兵力不足，真的借不了，别为难我。",
+          "en": "I'm short on troops and really can't lend any. Don't make this hard on me.",
+          "ja": "兵力が足りなくて本当に貸せない。困らせないでくれ。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正跟人打仗呢，哪有空派兵給你，等打完再說吧。",
+          "zh-CN": "我这边正跟人打仗呢，哪有空派兵给你，等打完再说吧。",
+          "en": "I'm in the middle of a fight. No time to spare troops, let's talk after.",
+          "ja": "今ちょうど戦の最中だ。兵を回す余裕はない、片付いたら話そう。"
+        },
+        {
+          "zh-TW": "前線吃緊，我自己都顧不過來，抱歉，這次真幫不上忙。",
+          "zh-CN": "前线吃紧，我自己都顾不过来，抱歉，这次真帮不上忙。",
+          "en": "The front is tight, I can barely hold my own. Sorry, I can't help this time.",
+          "ja": "前線が厳しくて手一杯だ。すまないが今回は力になれない。"
+        },
+        {
+          "zh-TW": "現在打仗打得正兇，兵調不出去，等局勢穩了再來談。",
+          "zh-CN": "现在打仗打得正凶，兵调不出去，等局势稳了再来谈。",
+          "en": "We're fighting hard right now and can't pull troops away. Come back when things settle.",
+          "ja": "今は激しく戦っていて兵を動かせない。落ち着いたらまた来てくれ。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "咱們交情還沒到那份上吧？平白借兵，我可不放心。",
+          "zh-CN": "咱们交情还没到那份上吧？平白借兵，我可不放心。",
+          "en": "We aren't that close yet. Lending troops for nothing? I don't trust it.",
+          "ja": "まだそこまでの仲じゃないだろう。ただで兵を貸すなんて信用できん。"
+        },
+        {
+          "zh-TW": "你我之間還沒有足夠的信任，這樣的請求我不能答應。",
+          "zh-CN": "你我之间还没有足够的信任，这样的请求我不能答应。",
+          "en": "We don't have enough trust yet. I can't agree to this.",
+          "ja": "まだ十分な信頼がない。その頼みは受けられない。"
+        },
+        {
+          "zh-TW": "你先讓我看看誠意，兵的事再說，現在免談。",
+          "zh-CN": "你先让我看看诚意，兵的事再说，现在免谈。",
+          "en": "Show me some sincerity first. We'll talk about troops later, not now.",
+          "ja": "まずは誠意を見せてくれ。兵の話はそれからだ、今は無しだ。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也是我的盟友，兩邊都得罪不起，這下可真難辦。",
+          "zh-CN": "{enemy}也是我的盟友，两边都得罪不起，这下可真难办。",
+          "en": "{enemy} is my ally too. I can't offend either side. This is hard.",
+          "ja": "{enemy}も私の同盟相手だ。どちらも敵に回せず、困ったものだ。"
+        },
+        {
+          "zh-TW": "幫你，又怕壞了跟{enemy}的約定；不幫，又對不起你，我真是左右為難。",
+          "zh-CN": "帮你，又怕坏了跟{enemy}的约定；不帮，又对不起你，我真是左右为难。",
+          "en": "Help you and I break my pact with {enemy}. Don't, and I let you down. I'm torn.",
+          "ja": "あなたを助ければ{enemy}との約束を破る。助けねば裏切ることになる。板挟みだ。"
+        },
+        {
+          "zh-TW": "{enemy}那邊我也有交情，這事我得好好想想，別急。",
+          "zh-CN": "{enemy}那边我也有交情，这事我得好好想想，别急。",
+          "en": "I have ties with {enemy} as well. Let me think this over, don't rush me.",
+          "ja": "{enemy}とも付き合いがある。よく考えるから急かさないでくれ。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了想，這次我站你這邊，{enemy}那邊我自己去交代。",
+          "zh-CN": "想了想，这次我站你这边，{enemy}那边我自己去交代。",
+          "en": "I've decided to stand with you this time. I'll explain myself to {enemy}.",
+          "ja": "考えた末、今回はあなたの側に立つ。{enemy}には私から話す。"
+        },
+        {
+          "zh-TW": "好吧，這回我幫你，兵馬已經在路上了。",
+          "zh-CN": "好吧，这回我帮你，兵马已经在路上了。",
+          "en": "Fine, I'll help you this time. The troops are already on their way.",
+          "ja": "よし、今回は手を貸す。兵はもう向かっている。"
+        },
+        {
+          "zh-TW": "我跟你站一邊，就這麼定了，別再囉嗦。",
+          "zh-CN": "我跟你站一边，就这么定了，别再啰嗦。",
+          "en": "I'm on your side. It's settled, no more discussion.",
+          "ja": "あなたの味方をする。決まりだ、もう蒸し返すな。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我得幫{enemy}，你多見諒。",
+          "zh-CN": "抱歉，这次我得帮{enemy}，你多见谅。",
+          "en": "Sorry, I have to side with {enemy} this time. Please understand.",
+          "ja": "すまない、今回は{enemy}を助けることになった。許してくれ。"
+        },
+        {
+          "zh-TW": "我答應過{enemy}，這次不能不算數，你另外想辦法吧。",
+          "zh-CN": "我答应过{enemy}，这次不能不算数，你另外想办法吧。",
+          "en": "I promised {enemy}, and I won't go back on it. Find another way.",
+          "ja": "{enemy}に約束した。今回は破れない、別の手を考えてくれ。"
+        },
+        {
+          "zh-TW": "這回我選了{enemy}那邊，話就說到這裡，希望你別見怪。",
+          "zh-CN": "这回我选了{enemy}那边，话就说到这里，希望你别见怪。",
+          "en": "I've chosen {enemy} this time. That's all I have to say, I hope you don't take offense.",
+          "ja": "今回は{enemy}の側につく。話はここまでだ、気を悪くしないでくれ。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "這事我兩邊都不想摻和，你們自己去談吧，我不插手。",
+          "zh-CN": "这事我两边都不想掺和，你们自己去谈吧，我不插手。",
+          "en": "I don't want to get involved on either side. Settle it yourselves.",
+          "ja": "この件はどちらにも関わりたくない。自分たちで話をつけてくれ。"
+        },
+        {
+          "zh-TW": "兩邊我都不站，省得惹一身麻煩，你們慢慢商量。",
+          "zh-CN": "两边我都不站，省得惹一身麻烦，你们慢慢商量。",
+          "en": "I'm not picking a side. Too much trouble. Work it out between you.",
+          "ja": "どちらにも付かない。面倒はごめんだ、ゆっくり話し合ってくれ。"
+        },
+        {
+          "zh-TW": "我就袖手旁觀吧，你們的事你們自己擺平。",
+          "zh-CN": "我就袖手旁观吧，你们的事你们自己摆平。",
+          "en": "I'll stay out of it. You two sort it out.",
+          "ja": "私は傍観させてもらう。そっちのことはそっちで片付けてくれ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "既然要打，我就親自帶兵去看看，這種事我不放心交給別人。",
+          "zh-CN": "既然要打，我就亲自带兵去看看，这种事我不放心交给别人。",
+          "en": "If we're fighting, I'll lead the troops myself. I don't trust anyone else with this.",
+          "ja": "戦うなら私が自ら兵を率いて行く。この件は人任せにできない。"
+        },
+        {
+          "zh-TW": "這次我親自出馬，白馬騎兵全部跟我走，讓對方見識見識。",
+          "zh-CN": "这次我亲自出马，白马骑兵全部跟我走，让对方见识见识。",
+          "en": "This time I'm taking the field myself with the white-horse cavalry. Let them see what we can do.",
+          "ja": "今回は自ら出陣する。白馬の騎兵をすべて連れて行き、思い知らせてやる。"
+        },
+        {
+          "zh-TW": "好，我親自帶隊過去，有我在，前線不會退一步。",
+          "zh-CN": "好，我亲自带队过去，有我在，前线不会退一步。",
+          "en": "Good, I'll lead the force there myself. With me there, the front won't give an inch.",
+          "ja": "よし、自ら隊を率いて行く。私がいれば前線は一歩も退かない。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打到門口了，你能不能出兵幫我一把？",
+          "zh-CN": "{enemy}已经打到门口了，你能不能出兵帮我一把？",
+          "en": "{enemy} is already at my gate. Can you send troops to help me?",
+          "ja": "{enemy}がもう目の前まで来ている。兵を出して助けてくれないか？"
+        },
+        {
+          "zh-TW": "我這邊快撐不住了，{enemy}來勢很猛，拜託你派點人過來。",
+          "zh-CN": "我这边快撑不住了，{enemy}来势很猛，拜托你派点人过来。",
+          "en": "I can't hold much longer. {enemy} is hitting hard. Please send some men.",
+          "ja": "もう持ちこたえられそうにない。{enemy}の攻めが激しい、兵を頼む。"
+        },
+        {
+          "zh-TW": "{enemy}要打過來了，你要是能出兵，咱們就能一起把他擋下。",
+          "zh-CN": "{enemy}要打过来了，你要是能出兵，咱们就能一起把他挡下。",
+          "en": "{enemy} is coming. If you send troops, we can stop them together.",
+          "ja": "{enemy}が攻めてくる。兵を出してくれれば、一緒に食い止められる。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你不肯出兵？那我只能自己扛了，這話我記住了。",
+          "zh-CN": "你不肯出兵？那我只能自己扛了，这话我记住了。",
+          "en": "You won't send troops? Then I'll hold on alone. I won't forget this.",
+          "ja": "兵を出さないのか？では自分で持ちこたえるしかない。覚えておく。"
+        },
+        {
+          "zh-TW": "唉，說好的互相幫忙，你這樣讓我很失望。",
+          "zh-CN": "唉，说好的互相帮忙，你这样让我很失望。",
+          "en": "Sigh, we said we'd help each other. This disappoints me.",
+          "ja": "はあ、助け合うと言ったはずだ。がっかりだ。"
+        },
+        {
+          "zh-TW": "算了，我也不指望你，這回我自己想辦法。",
+          "zh-CN": "算了，我也不指望你，这回我自己想办法。",
+          "en": "Forget it, I wasn't counting on you. I'll find my own way.",
+          "ja": "もういい、あてにはしていない。今回は自分で何とかする。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你送來的東西我收下了，既然有這份心，兵的事我再想想，或許能幫你。",
+          "zh-CN": "你送来的东西我收下了，既然有这份心，兵的事我再想想，或许能帮你。",
+          "en": "I accept your gift. Since you've shown this much goodwill, I'll reconsider the troops.",
+          "ja": "贈り物は受け取った。この心遣いに免じて、兵のことをもう一度考えよう。"
+        },
+        {
+          "zh-TW": "好吧，東西收了，這份人情我記著，兵馬我就借你一部分。",
+          "zh-CN": "好吧，东西收了，这份人情我记着，兵马我就借你一部分。",
+          "en": "Alright, I've taken the gift and I owe you. I'll lend you part of the troops.",
+          "ja": "分かった、受け取った。この恩は覚えておく、兵の一部を貸そう。"
+        },
+        {
+          "zh-TW": "有禮有節，我就不跟你計較了，出兵的事可以談。",
+          "zh-CN": "有礼有节，我就不跟你计较了，出兵的事可以谈。",
+          "en": "You've been courteous, so I'll let it go. We can talk about sending troops.",
+          "ja": "礼儀を尽くしてくれたなら、もう文句は言わない。出兵の件は話し合える。"
+        }
+      ]
+    },
+    "kongrong": {
+      "accept": [
+        {
+          "zh-TW": "好，這忙我幫。咱們有交情，我派{general}過去，有事說一聲。",
+          "zh-CN": "好，这个忙我帮。咱们有交情，我派{general}过去，有事说一声。",
+          "en": "Alright, I'll help. We're friends, so I'm sending {general} your way.",
+          "ja": "いいでしょう、力を貸します。友人のよしみです、{general}を送ります。"
+        },
+        {
+          "zh-TW": "既然你開口，我就不推辭。{general}這就出發，別讓他白跑一趟。",
+          "zh-CN": "既然你开口，我就不推辞。{general}这就出发，别让他白跑一趟。",
+          "en": "Since you've asked, I won't refuse. {general} leaves now, so don't waste his trip.",
+          "ja": "お願いされたなら断りません。{general}をすぐ向かわせます、無駄足にはさせないで。"
+        },
+        {
+          "zh-TW": "好吧，我派{general}去。說好了，事情辦完要還我這份人情。",
+          "zh-CN": "好吧，我派{general}去。说好了，事情办完要还我这份人情。",
+          "en": "Fine, I'll send {general}. Remember, you owe me this favor once it's done.",
+          "ja": "分かりました、{general}を出しましょう。約束ですよ、済んだら借りは返してください。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "那個{enemy}一向狂妄，我早看不慣。{general}就去給他點教訓。",
+          "zh-CN": "那个{enemy}一向狂妄，我早看不惯。{general}就去给他点教训。",
+          "en": "{enemy} has always been arrogant, and I've had enough of him. {general} will teach him a lesson.",
+          "ja": "{enemy}の傲慢さはかねて目に余っていました。{general}を送って思い知らせましょう。"
+        },
+        {
+          "zh-TW": "{enemy}的事我正想找機會會會他。好，{general}這次同去。",
+          "zh-CN": "{enemy}的事我正想找机会会会他。好，{general}这次同去。",
+          "en": "I've been looking for a chance to deal with {enemy} anyway. Yes, {general} will go along.",
+          "ja": "{enemy}とはいずれ決着をつけたいと思っていたのです。よろしい、{general}も同行させます。"
+        },
+        {
+          "zh-TW": "跟{enemy}有舊怨，我不會袖手。{general}出發，這回要讓他知道禮數也有分量。",
+          "zh-CN": "跟{enemy}有旧怨，我不会袖手。{general}出发，这回要让他知道礼数也有分量。",
+          "en": "I have old scores with {enemy}, and I won't sit idle. {general}, go, and let him see that courtesy can still hit hard.",
+          "ja": "{enemy}とは因縁があります、黙ってはいられません。{general}、出陣です。礼節の重みを思い知らせてやりましょう。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "實在抱歉，我手上兵馬本來就不多，真派出去，家裡就沒人守了。",
+          "zh-CN": "实在抱歉，我手上兵马本来就不多，真派出去，家里就没人守了。",
+          "en": "I'm sorry, but I don't have many troops. If I send some out, no one will be left to guard home.",
+          "ja": "申し訳ないが、兵が多くないのです。出してしまうと、城を守る者がいなくなります。"
+        },
+        {
+          "zh-TW": "兵少是真的，不是推託。我要是分了人，自己這邊就危險了。",
+          "zh-CN": "兵少是真的，不是推托。我要是分了人，自己这边就危险了。",
+          "en": "My troop shortage is real, not an excuse. If I split my forces, I'd be in danger myself.",
+          "ja": "兵が少ないのは本当で、言い訳ではありません。分ければ自分の守りが危うくなります。"
+        },
+        {
+          "zh-TW": "這次真幫不上忙，我手邊的人手只夠自保，還請見諒。",
+          "zh-CN": "这次真帮不上忙，我手边的人手只够自保，还请见谅。",
+          "en": "I really can't help this time. My men are only enough to defend myself, so please forgive me.",
+          "ja": "今回は本当に力になれません。手元の兵は自衛がやっとです、どうかご容赦を。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "眼前我這邊正在打仗，抽不出人來。等局勢穩了，再談也不遲。",
+          "zh-CN": "眼前我这边正在打仗，抽不出人来。等局势稳了，再谈也不迟。",
+          "en": "I'm in the middle of a fight right now and can't spare anyone. Let's talk again once things settle.",
+          "ja": "いまはまさに戦の最中で、人を割けません。落ち着いたら改めて話しましょう。"
+        },
+        {
+          "zh-TW": "前線吃緊，我實在脫不了身。這時候分兵，等於自己給對方機會。",
+          "zh-CN": "前线吃紧，我实在脱不了身。这时候分兵，等于自己给对方机会。",
+          "en": "The front line is tight and I can't get away. Splitting forces now would only give the enemy an opening.",
+          "ja": "前線が逼迫していて身動きがとれません。今兵を分ければ、敵に隙を与えるだけです。"
+        },
+        {
+          "zh-TW": "我這邊正打得熱鬧，人都在戰場上。等打完這仗，我再好好跟你說。",
+          "zh-CN": "我这边正打得热闹，人都在战场上。等打完这仗，我再好好跟你说。",
+          "en": "We're in the thick of battle and everyone is at the front. Once this war is over, I'll discuss it properly with you.",
+          "ja": "いまは戦で手一杯です。この戦が終わったら、きちんとお話ししましょう。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "咱們的交情還沒到那一步，這種大事，我不好隨便開口答應。",
+          "zh-CN": "咱们的交情还没到那一步，这种大事，我不好随便开口答应。",
+          "en": "Our friendship isn't there yet. I can't agree to something this important so casually.",
+          "ja": "まだそこまでの間柄ではありません。これほどの大事を、軽々しく承諾はできません。"
+        },
+        {
+          "zh-TW": "說實話，我們還不夠熟。借兵這種事，得先把信任立起來才行。",
+          "zh-CN": "说实话，我们还不够熟。借兵这种事，得先把信任立起来才行。",
+          "en": "To be honest, we don't know each other well enough yet. Lending troops needs trust first.",
+          "ja": "正直に言えば、まだ親しいとは言えません。兵を貸すなら、まず信頼を築かねば。"
+        },
+        {
+          "zh-TW": "你我之間還差一點信任，這個忙，我先不答應，等日後再說。",
+          "zh-CN": "你我之间还差一点信任，这个忙，我先不答应，等日后再说。",
+          "en": "We still lack some trust between us, so I won't agree to this for now. Let's revisit it later.",
+          "ja": "まだ信頼が足りません。今回は承諾を控えます、またのちほど。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "唉，{enemy}也是我的盟友，兩邊我都不想得罪，真叫人為難。",
+          "zh-CN": "唉，{enemy}也是我的盟友，两边我都不想得罪，真叫人为难。",
+          "en": "Ah, {enemy} is my ally too. I don't want to offend either side, and it's a real headache.",
+          "ja": "ああ、{enemy}も私の同盟相手です。どちらも怒らせたくなく、実に悩ましい。"
+        },
+        {
+          "zh-TW": "這事我左右為難。你是朋友，{enemy}也是朋友，我怎麼選都不對。",
+          "zh-CN": "这事我左右为难。你是朋友，{enemy}也是朋友，我怎么选都不对。",
+          "en": "I'm torn on this. You're my friend and {enemy} is my friend too. Whichever I pick feels wrong.",
+          "ja": "これは板挟みです。あなたも友人、{enemy}も友人。どちらを選んでも筋が通りません。"
+        },
+        {
+          "zh-TW": "兩頭都是我的盟友，我實在不知道該幫誰，讓我再想想。",
+          "zh-CN": "两头都是我的盟友，我实在不知道该帮谁，让我再想想。",
+          "en": "Both of you are my allies, and I honestly don't know whom to help. Let me think it over.",
+          "ja": "双方とも私の同盟相手で、どちらを助けるべきか本当に分かりません。少し考えさせてください。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了很久，我還是站你這邊。{enemy}那頭，我會好好跟他說明。",
+          "zh-CN": "想了很久，我还是站你这边。{enemy}那头，我会好好跟他说明。",
+          "en": "After much thought, I'll stand with you. I'll explain things to {enemy} properly.",
+          "ja": "長く考えましたが、あなたの側に立ちます。{enemy}には私からよく説明しましょう。"
+        },
+        {
+          "zh-TW": "這次我決定幫你。禮數上我會跟{enemy}解釋清楚，不讓你難做。",
+          "zh-CN": "这次我决定帮你。礼数上我会跟{enemy}解释清楚，不让你难做。",
+          "en": "I've decided to help you this time. I'll explain to {enemy} properly so you won't be put in a bad spot.",
+          "ja": "今回はあなたを助けることにしました。礼を尽くして{enemy}に説明しますので、ご心配なく。"
+        },
+        {
+          "zh-TW": "我挑你這邊。{enemy}那裡雖然會不快，但這事情我看得比較重。",
+          "zh-CN": "我挑你这边。{enemy}那里虽然会不快，但这事情我看得比较重。",
+          "en": "I'm choosing your side. {enemy} may be displeased, but I take this matter more seriously.",
+          "ja": "あなたの側につきます。{enemy}は不快に思うかもしれませんが、この件は重く見ています。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我得幫{enemy}。舊約在前，我不能說翻就翻。",
+          "zh-CN": "抱歉，这次我得帮{enemy}。旧约在前，我不能说翻就翻。",
+          "en": "I'm sorry, but I must help {enemy} this time. The old pact comes first, and I can't break it so easily.",
+          "ja": "申し訳ありませんが、今回は{enemy}を助けます。先の盟約がある以上、簡単には覆せません。"
+        },
+        {
+          "zh-TW": "這事我還是偏向{enemy}。信義放在第一，希望你別見怪。",
+          "zh-CN": "这事我还是偏向{enemy}。信义放在第一，希望你别见怪。",
+          "en": "I'm leaning toward {enemy} on this one. Trust comes first, and I hope you won't take offense.",
+          "ja": "今回は{enemy}の側に立ちます。信義を第一に考えており、どうかお気を悪くなさらぬよう。"
+        },
+        {
+          "zh-TW": "我答應過{enemy}，就不能反悔。這次只能對不起你了。",
+          "zh-CN": "我答应过{enemy}，就不能反悔。这次只能对不起你了。",
+          "en": "I promised {enemy}, and I can't go back on my word. I'm sorry, but this time I have to disappoint you.",
+          "ja": "{enemy}と約束した以上、反故にはできません。今回はあなたに申し訳ないことになります。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不偏，這場是非你們自己談吧，我不插手。",
+          "zh-CN": "两边我都不偏，这场是非你们自己谈吧，我不插手。",
+          "en": "I won't take sides. You two should sort this out yourselves. I'll stay out of it.",
+          "ja": "どちらにも肩入れしません。この件はお二人でお話しください、私は関わりません。"
+        },
+        {
+          "zh-TW": "這趟渾水我不蹚。你們有話直說，我就在旁邊看著，不站任何一邊。",
+          "zh-CN": "这趟浑水我不蹚。你们有话直说，我就在旁边看着，不站任何一边。",
+          "en": "I won't wade into this mess. Speak your minds directly. I'll watch from the side and back neither of you.",
+          "ja": "この泥沼には踏み込みません。直接お話しください。私は傍観し、どちらにもつきません。"
+        },
+        {
+          "zh-TW": "我兩邊都不幫，也不擋。你們的事，你們自己坐下來講清楚比較好。",
+          "zh-CN": "我两边都不帮，也不挡。你们的事，你们自己坐下来讲清楚比较好。",
+          "en": "I won't help either side or stand in the way. It's best if you two sit down and clear things up yourselves.",
+          "ja": "どちらも助けず、邪魔もしません。お二人で座って話し合うのが一番でしょう。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "這事我親自出馬。把兵馬集結好，我隨後就到，讓大家看看我的誠意。",
+          "zh-CN": "这事我亲自出马。把兵马集结好，我随后就到，让大家看看我的诚意。",
+          "en": "I'll take charge personally. Gather the troops, and I'll follow soon so everyone can see my sincerity.",
+          "ja": "この件は私が自ら出向きます。兵を集めておいてください、すぐに参りますので誠意をご覧に入れましょう。"
+        },
+        {
+          "zh-TW": "既然事情重大，我就不派人了，自己率兵過去。禮數要到，我得露面。",
+          "zh-CN": "既然事情重大，我就不派人了，自己率兵过去。礼数要到，我得露面。",
+          "en": "Since this matter is serious, I won't send others. I'll lead the troops myself, for courtesy demands my presence.",
+          "ja": "重大な件ゆえ、人は出さず自ら兵を率いて参ります。礼を尽くすには私が出なくては。"
+        },
+        {
+          "zh-TW": "我決定親征。你放心，我會帶上該帶的人，風風光光地過去。",
+          "zh-CN": "我决定亲征。你放心，我会带上该带的人，风风光光地过去。",
+          "en": "I've decided to march in person. Rest assured, I'll bring the right men and arrive in proper style.",
+          "ja": "親征を決めました。ご安心を、必要な者を連れて堂々と参ります。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打過來了，我這邊頂不住。你能不能出兵幫幫我？",
+          "zh-CN": "{enemy}已经打过来了，我这边顶不住。你能不能出兵帮帮我？",
+          "en": "{enemy} has already attacked, and I can't hold out alone. Could you send troops to help me?",
+          "ja": "{enemy}がもう攻めてきました、私だけでは持ちこたえられません。兵を出して助けてもらえませんか？"
+        },
+        {
+          "zh-TW": "{enemy}的兵馬快到了，我想請你幫個忙，出兵來援，我一定記你這份情。",
+          "zh-CN": "{enemy}的兵马快到了，我想请你帮个忙，出兵来援，我一定记你这份情。",
+          "en": "{enemy}'s army is nearly here. Please send reinforcements, and I'll remember your kindness.",
+          "ja": "{enemy}の軍がもうすぐ来ます。援軍をいただけないでしょうか、このご恩は必ず忘れません。"
+        },
+        {
+          "zh-TW": "眼看{enemy}要打進來，我才開口求你。你若肯出兵，我就不勝感激。",
+          "zh-CN": "眼看{enemy}要打进来，我才开口求你。你若肯出兵，我就不胜感激。",
+          "en": "With {enemy} about to strike, I'm asking for your help. If you send troops, I'd be deeply grateful.",
+          "ja": "{enemy}が攻め込もうとしている今、お願いします。兵を出していただければ大変ありがたい。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "唉，我都開口求你了，你卻不肯出兵……這份交情，我記下了。",
+          "zh-CN": "唉，我都开口求你了，你却不肯出兵……这份交情，我记下了。",
+          "en": "Sigh, I asked for your help and you refused... I'll remember this.",
+          "ja": "はあ、お願いしたのに兵を出してくれないとは……この縁、覚えておきます。"
+        },
+        {
+          "zh-TW": "你不幫，我也不強求。只是說好的同盟，這樣做有點傷人心。",
+          "zh-CN": "你不帮，我也不强求。只是说好的同盟，这样做有点伤人心。",
+          "en": "If you won't help, I won't force you. But for an alliance, this stings a little.",
+          "ja": "手伝えないなら無理は言いません。ただ同盟の約束を思うと、少し悲しいものです。"
+        },
+        {
+          "zh-TW": "我本以為你會答應，沒想到……算了，我自己再想辦法吧。",
+          "zh-CN": "我本以为你会答应，没想到……算了，我自己再想办法吧。",
+          "en": "I thought you would agree, but... well, I'll find another way myself.",
+          "ja": "てっきり承諾していただけると思っていました……仕方ありません、自分で何とかします。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你有心了，這份禮我收下。既然如此，出兵的事，我就重新考慮一下。",
+          "zh-CN": "你有心了，这份礼我收下。既然如此，出兵的事，我就重新考虑一下。",
+          "en": "You've shown real thought, and I accept this gift. In that case, I'll reconsider sending troops.",
+          "ja": "お心遣い痛み入ります、この品は受け取ります。そういうことなら、兵のことをもう一度考えましょう。"
+        },
+        {
+          "zh-TW": "禮數周到，我不好再拒絕。好吧，這回我改口，派人過去幫你。",
+          "zh-CN": "礼数周到，我不好再拒绝。好吧，这回我改口，派人过去帮你。",
+          "en": "Your courtesy is proper, and I can't refuse again. Very well, I'll change my answer and send men to help.",
+          "ja": "礼を尽くされては断りづらい。よろしい、考えを改めて人を送りましょう。"
+        },
+        {
+          "zh-TW": "這份心意我收了。既然你這麼誠懇，我就不再推辭，出兵的事可以談。",
+          "zh-CN": "这份心意我收了。既然你这么诚恳，我就不再推辞，出兵的事可以谈。",
+          "en": "I've received your gesture. Since you're so sincere, I won't refuse again. We can discuss sending troops.",
+          "ja": "お気持ちは受け取りました。これほど誠実なら、もう断りません。兵のことを話しましょう。"
+        }
+      ]
+    },
+    "liubiao": {
+      "accept": [
+        {
+          "zh-TW": "好吧，那就派{general}過去幫你，不過只能借一陣子。",
+          "zh-CN": "好吧，那就派{general}过去帮你，不过只能借一阵子。",
+          "en": "Alright, I'll send {general} over to help, but only for a while.",
+          "ja": "よし、{general}を手伝いに出そう。ただししばらくの間だけだぞ。"
+        },
+        {
+          "zh-TW": "既然是你開口，我就讓{general}走一趟，凡事小心點。",
+          "zh-CN": "既然是你开口，我就让{general}走一趟，凡事小心点。",
+          "en": "Since you asked, I'll let {general} go. Just be careful.",
+          "ja": "君の頼みなら、{general}を行かせよう。くれぐれも気をつけてくれ。"
+        },
+        {
+          "zh-TW": "派{general}去可以，但事情辦完要讓他回來，我這邊還要人。",
+          "zh-CN": "派{general}去可以，但事情办完要让他回来，我这边还要人。",
+          "en": "I can send {general}, but he has to come back once it's done. I need him here too.",
+          "ja": "{general}を出すのはいいが、片付いたら必ず戻してくれ。こちらも人手が要るんだ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那傢伙我早就看不順眼，{general}就去替我教訓他一下。",
+          "zh-CN": "{enemy}那家伙我早就看不顺眼，{general}就去替我教训他一下。",
+          "en": "I've never liked {enemy}. Send {general} and let him teach them a lesson.",
+          "ja": "{enemy}のやつには前から腹が立っていた。{general}を行かせて、少し痛い目を見せてやろう。"
+        },
+        {
+          "zh-TW": "跟{enemy}的舊帳還沒算完，這次{general}去正好。",
+          "zh-CN": "跟{enemy}的旧账还没算完，这次{general}去正好。",
+          "en": "I still have old scores to settle with {enemy}. {general} going is just right.",
+          "ja": "{enemy}とはまだ昔の借りが片付いていない。今回は{general}が行くのがちょうどいい。"
+        },
+        {
+          "zh-TW": "{enemy}最近太囂張，{general}過去給他點顏色看看，我看著就痛快。",
+          "zh-CN": "{enemy}最近太嚣张，{general}过去给他点颜色看看，我看着就痛快。",
+          "en": "{enemy} has been getting too cocky. Send {general} to put them in their place.",
+          "ja": "{enemy}は最近調子に乗りすぎだ。{general}を送って思い知らせてやってくれ。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "真不巧，我手上的兵已經很少了，要是再分出去，家裡就沒人守了。",
+          "zh-CN": "真不巧，我手上的兵已经很少了，要是再分出去，家里就没人守了。",
+          "en": "Sorry, I'm already short on troops. If I send more out, no one will be left to guard home.",
+          "ja": "すまないが、兵はもうかなり少ないんだ。これ以上出したら、城を守る者がいなくなる。"
+        },
+        {
+          "zh-TW": "兵力吃緊啊，我實在抽不出人來，這次只能請你見諒。",
+          "zh-CN": "兵力吃紧啊，我实在抽不出人来，这次只能请你见谅。",
+          "en": "We're stretched thin, and I really can't spare anyone. Please understand.",
+          "ja": "兵が足りなくてな。人を割く余裕がない。今回は勘弁してくれ。"
+        },
+        {
+          "zh-TW": "我這裡人手本來就不多，借出去的話，我睡覺都不安穩。",
+          "zh-CN": "我这里人手本来就不多，借出去的话，我睡觉都不安稳。",
+          "en": "I don't have many men to begin with. If I lend them out, I won't sleep well.",
+          "ja": "もともと人手が少ないんだ。貸し出したら、夜も安心して眠れなくなる。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正在跟人對峙，實在走不開，不能派人過去。",
+          "zh-CN": "我这边正在跟人对峙，实在走不开，不能派人过去。",
+          "en": "I'm locked in a standoff here and can't leave. I can't send anyone.",
+          "ja": "こちらも今にらみ合いの最中でね。手が離せないから、人は出せない。"
+        },
+        {
+          "zh-TW": "現在正打著仗，哪有餘力分人給你，等忙完再說吧。",
+          "zh-CN": "现在正打着仗，哪有余力分人给你，等忙完再说吧。",
+          "en": "We're in the middle of a fight. I can't spare anyone. Let's talk once things calm down.",
+          "ja": "今は戦の最中だ。人を回す余裕はない。落ち着いたらまた話そう。"
+        },
+        {
+          "zh-TW": "我這邊戰事正緊，抽不出人，真的很抱歉。",
+          "zh-CN": "我这边战事正紧，抽不出人，真的很抱歉。",
+          "en": "The fighting here is heavy. I can't free up anyone. I'm really sorry.",
+          "ja": "こちらは戦が激しくてね。人は抜けないんだ。本当に申し訳ない。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "我們的交情還沒到那一步，借人這種事，我不能隨便答應。",
+          "zh-CN": "我们的交情还没到那一步，借人这种事，我不能随便答应。",
+          "en": "We're not close enough for that. I can't just agree to lend men.",
+          "ja": "まだそこまでの仲じゃないだろう。人を貸すなんて、軽々しくは決められない。"
+        },
+        {
+          "zh-TW": "你我之間還談不上信任，這事我得再想想，今天先不行。",
+          "zh-CN": "你我之间还谈不上信任，这事我得再想想，今天先不行。",
+          "en": "We don't trust each other enough yet. I need to think about it. Not today.",
+          "ja": "君とはまだ信頼が足りない。この件はよく考えたい。今日は無理だ。"
+        },
+        {
+          "zh-TW": "交情不到，我不好意思開口答應，還是等以後再說吧。",
+          "zh-CN": "交情不到，我不好意思开口答应，还是等以后再说吧。",
+          "en": "We haven't known each other that long. I'd rather wait before agreeing.",
+          "ja": "まだ付き合いが浅い。引き受けるのは気が引けるから、また後にしよう。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}那邊我也有盟約，兩邊都是朋友，我真不知道該怎麼選。",
+          "zh-CN": "{enemy}那边我也有盟约，两边都是朋友，我真不知道该怎么选。",
+          "en": "I've also made a pact with {enemy}. Both of you are my friends, and I don't know what to do.",
+          "ja": "{enemy}とも同盟を結んでいる。どちらも大事な友人で、正直どうしたものか困っている。"
+        },
+        {
+          "zh-TW": "你跟{enemy}都來找我，我夾在中間，真是傷腦筋。",
+          "zh-CN": "你跟{enemy}都来找我，我夹在中间，真是伤脑筋。",
+          "en": "You and {enemy} both came to me. I'm caught in the middle, and it's exhausting.",
+          "ja": "君も{enemy}も私のところに来た。板挟みで本当に頭が痛い。"
+        },
+        {
+          "zh-TW": "兩邊我都不想得罪，讓我好好想想，怎麼做才不傷和氣。",
+          "zh-CN": "两边我都不想得罪，让我好好想想，怎么做才不伤和气。",
+          "en": "I don't want to offend either side. Let me think about how to keep the peace.",
+          "ja": "どちらも敵に回したくない。穏便にすむ方法を、よく考えさせてくれ。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想來想去，這次還是站你這邊，{enemy}那邊我再去跟他解釋。",
+          "zh-CN": "想来想去，这次还是站你这边，{enemy}那边我再去跟他解释。",
+          "en": "After thinking it over, I'll side with you this time. I'll explain to {enemy} myself.",
+          "ja": "考えた末、今回は君に味方しよう。{enemy}には私から説明しておく。"
+        },
+        {
+          "zh-TW": "這次我決定幫你，{enemy}那頭就請多包涵，我會跟他說清楚。",
+          "zh-CN": "这次我决定帮你，{enemy}那头就请多包涵，我会跟他说清楚。",
+          "en": "I've decided to help you this time. Please understand, and I'll explain things to {enemy}.",
+          "ja": "今回は君を助けることにした。{enemy}には、ちゃんと話しておくから許してくれ。"
+        },
+        {
+          "zh-TW": "我還是偏向你這邊，{enemy}那裡我再慢慢圓場。",
+          "zh-CN": "我还是偏向你这边，{enemy}那里我再慢慢圆场。",
+          "en": "I'm leaning toward your side. I'll smooth things over with {enemy} slowly.",
+          "ja": "やはり君の側につく。{enemy}のほうは、ゆっくり取りなしておくよ。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "這回我還是幫{enemy}，對不起，你就別怪我了。",
+          "zh-CN": "这回我还是帮{enemy}，对不起，你就别怪我了。",
+          "en": "This time I'm siding with {enemy}. Sorry, please don't hold it against me.",
+          "ja": "今回は{enemy}の側につくことにした。すまないが、恨まないでくれ。"
+        },
+        {
+          "zh-TW": "思前想後，我還是跟{enemy}站一起，希望你能體諒。",
+          "zh-CN": "思前想后，我还是跟{enemy}站一起，希望你能体谅。",
+          "en": "After weighing it, I'll stand with {enemy}. I hope you understand.",
+          "ja": "いろいろ考えて、{enemy}と組むことにした。分かってもらえると助かる。"
+        },
+        {
+          "zh-TW": "這次我站{enemy}那邊，你別介意，下次有機會再補償你。",
+          "zh-CN": "这次我站{enemy}那边，你别介意，下次有机会再补偿你。",
+          "en": "This time I'm with {enemy}. Don't take it personally. I'll make it up to you next time.",
+          "ja": "今回は{enemy}の味方をする。気を悪くしないでくれ。次の機会に埋め合わせするよ。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不站，你們自己好好談吧，別把我扯進去。",
+          "zh-CN": "两边我都不站，你们自己好好谈吧，别把我扯进去。",
+          "en": "I won't take sides. You two should talk it out without dragging me in.",
+          "ja": "どちらにも味方はしない。二人でよく話し合ってくれ。私を巻き込まないでほしい。"
+        },
+        {
+          "zh-TW": "這事我不想沾，你跟{enemy}自己去談，我就在旁邊看著。",
+          "zh-CN": "这事我不想沾，你跟{enemy}自己去谈，我就在旁边看着。",
+          "en": "I'd rather stay out of this. You and {enemy} can sort it out. I'll just watch.",
+          "ja": "この件には関わりたくない。君と{enemy}で話をつけてくれ。私は見ているよ。"
+        },
+        {
+          "zh-TW": "我兩邊都不幫，和氣為上，你們慢慢商量吧。",
+          "zh-CN": "我两边都不帮，和气为上，你们慢慢商量吧。",
+          "en": "I'm not helping either side. Peace comes first. Take your time talking it over.",
+          "ja": "どちらの肩も持たない。穏便が一番だ。ゆっくり話し合ってくれ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "好，我親自帶兵過去，這件事我親自盯著。",
+          "zh-CN": "好，我亲自带兵过去，这件事我亲自盯着。",
+          "en": "Alright, I'll lead the troops there myself and keep an eye on this.",
+          "ja": "よし、私自ら兵を率いて行こう。この件は自分で見届ける。"
+        },
+        {
+          "zh-TW": "既然你開口了，我就自己出馬，別讓人說我只會坐在家裡。",
+          "zh-CN": "既然你开口了，我就自己出马，别让人说我只会坐在家里。",
+          "en": "Since you've asked, I'll go myself. I won't sit at home while others do the work.",
+          "ja": "君が頼むなら、私が自ら出向こう。家で座っているだけとは言わせないよ。"
+        },
+        {
+          "zh-TW": "我親自過去一趟，這次場面大，我得自己撐著。",
+          "zh-CN": "我亲自过去一趟，这次场面大，我得自己撑着。",
+          "en": "I'll go over in person. This one is big, and I have to see it through myself.",
+          "ja": "今回は大事だから、私が直接行って支えよう。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打過來了，你能不能派人來幫我，我一個人撐不住。",
+          "zh-CN": "{enemy}已经打过来了，你能不能派人来帮我，我一个人撑不住。",
+          "en": "{enemy} is already coming at us. Can you send someone? I can't hold on alone.",
+          "ja": "{enemy}がもう攻めてきた。誰か寄こしてくれないか。一人では持ちこたえられない。"
+        },
+        {
+          "zh-TW": "眼看{enemy}就要打到我這裡，你出兵來幫我一把吧，拜託了。",
+          "zh-CN": "眼看{enemy}就要打到我这里，你出兵来帮我一把吧，拜托了。",
+          "en": "{enemy} is about to reach my lands. Please send troops to help me, I beg you.",
+          "ja": "{enemy}がこちらに迫っている。兵を出して助けてくれ。頼む。"
+        },
+        {
+          "zh-TW": "{enemy}那邊的兵已經在路上，我怕撐不久，你幫幫我吧。",
+          "zh-CN": "{enemy}那边的兵已经在路上，我怕撑不久，你帮帮我吧。",
+          "en": "{enemy}'s army is already on the road. I'm afraid I won't last long. Please help me.",
+          "ja": "{enemy}の軍がもう向かっている。長くはもたないかもしれない。助けてくれ。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "唉，你不出手，我真的很失望，下次別再說交情了。",
+          "zh-CN": "唉，你不出手，我真的很失望，下次别再说交情了。",
+          "en": "Ah, you won't help? I'm truly disappointed. Don't talk about friendship next time.",
+          "ja": "そうか、手を貸してくれないのか。正直がっかりだ。次は友情の話はしないでくれ。"
+        },
+        {
+          "zh-TW": "好吧，你不肯來，那我只能自己想辦法，再也不跟你提了。",
+          "zh-CN": "好吧，你不肯来，那我只能自己想办法，再也不跟你提了。",
+          "en": "Fine, you won't come. Then I'll have to manage on my own. I won't ask again.",
+          "ja": "そうか、来ないなら自分で何とかするしかないな。もう頼むことはないだろう。"
+        },
+        {
+          "zh-TW": "唉，我就知道，你這人靠不住，我只能自己扛了。",
+          "zh-CN": "唉，我就知道，你这人靠不住，我只能自己扛了。",
+          "en": "Sigh, I knew it. I can't count on you. I'll have to bear this myself.",
+          "ja": "はあ、やはりそうか。頼りにならないな。自分で耐えるしかない。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你送的禮我收下了，這麼有誠意，我就答應你，派人過去。",
+          "zh-CN": "你送的礼我收下了，这么有诚意，我就答应你，派人过去。",
+          "en": "I've accepted your gift. Since you've shown such sincerity, I'll send men after all.",
+          "ja": "贈り物は受け取った。これほど誠意を見せられては、人を出さないわけにはいかないな。"
+        },
+        {
+          "zh-TW": "既然你這麼用心，我原本不想答應，現在我改主意了，派人去吧。",
+          "zh-CN": "既然你这么用心，我原本不想答应，现在我改主意了，派人去吧。",
+          "en": "You've been so thoughtful. I didn't want to agree before, but I've changed my mind. I'll send men.",
+          "ja": "ここまで気を遣ってくれたなら、考えを変えよう。人を出すことにする。"
+        },
+        {
+          "zh-TW": "禮都收了，我總不能讓你白跑一趟，這事就點頭吧。",
+          "zh-CN": "礼都收了，我总不能让你白跑一趟，这事就点头吧。",
+          "en": "I've taken your gift, so I can't let your effort go to waste. I'll agree to this.",
+          "ja": "贈り物まで頂いたからには、無駄足を踏ませるわけにもいかないな。承知しよう。"
+        }
+      ]
+    },
+    "liuzhang": {
+      "accept": [
+        {
+          "zh-TW": "好吧，既然你開口了，我就派人過去，但別讓他太累。",
+          "zh-CN": "好吧，既然你开口了，我就派人过去，但别让他太累。",
+          "en": "Alright, since you asked, I'll send someone. Just don't wear him out.",
+          "ja": "わかった、頼まれたなら人を出そう。ただ、あまり無理はさせないでくれ。"
+        },
+        {
+          "zh-TW": "派兵可以，不過時間要講好，我這邊還得留人顧家門。",
+          "zh-CN": "派兵可以，不过时间要讲好，我这边还得留人看家门。",
+          "en": "I can send troops, but let's agree on timing. I still need men guarding home.",
+          "ja": "兵は出せるが、期間は決めておこう。家の守りも残さないといけないからな。"
+        },
+        {
+          "zh-TW": "我派一位武將過去幫忙，事情完了就讓他回來，大家都安心。",
+          "zh-CN": "我派一位武将过去帮忙，事情完了就让他回来，大家都安心。",
+          "en": "I'll send one general to help. Once it's done, he comes straight back, so we're all at ease.",
+          "ja": "武将を一人送ろう。片付いたら戻してくれ、それで双方安心だ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "那傢伙跟我也沒什麼好交情，這次派人去，正好順便看看他的動靜。",
+          "zh-CN": "那家伙跟我也没什么好交情，这次派人去，正好顺便看看他的动静。",
+          "en": "I've never gotten along with that guy anyway. Sending someone works for me, I'll keep an eye on him too.",
+          "ja": "あいつとは元々うまくいってなくてな。今回は人を出して、あいつの動きも見ておこう。"
+        },
+        {
+          "zh-TW": "{enemy}老是找麻煩，這回我願意派人過去，讓他知道我不是好欺負的。",
+          "zh-CN": "{enemy}老是找麻烦，这回我愿意派人过去，让他知道我不是好欺负的。",
+          "en": "{enemy} keeps causing trouble. I'm happy to send someone this time so he knows I'm not easy to push around.",
+          "ja": "{enemy}はいつも面倒を起こすからな。今回は人を出して、簡単にはなめられないと思い知らせよう。"
+        },
+        {
+          "zh-TW": "既然跟{enemy}有舊帳，我派人過去不是為了你，是為了我自己的面子。",
+          "zh-CN": "既然跟{enemy}有旧账，我派人过去不是为了你，是为了我自己的面子。",
+          "en": "I have an old score with {enemy}. I'm sending help not for your sake, but for my own pride.",
+          "ja": "{enemy}とは昔からの因縁がある。人を出すのはおまえのためじゃない、俺の面子のためだ。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "真的抱歉，我手上兵不多，分出去家裡就空了，這次只能幫不了你。",
+          "zh-CN": "真的抱歉，我手上兵不多，分出去家里就空了，这次只能帮不了你。",
+          "en": "Sorry, I don't have many troops. If I send them out, my home would be empty. I can't help this time.",
+          "ja": "すまないが、兵があまりないんだ。出したら家が空になってしまう。今回は力になれない。"
+        },
+        {
+          "zh-TW": "我這邊兵力實在單薄，要是有人打進來，我連自己都顧不了，就先不派了。",
+          "zh-CN": "我这边兵力实在单薄，要是有人打进来，我连自己都顾不了，就先不派了。",
+          "en": "My forces are really thin. If someone attacked, I couldn't even defend myself, so I won't send anyone yet.",
+          "ja": "うちは兵力が本当に乏しい。攻められたら自分すら守れなくなる、だから今回は出せない。"
+        },
+        {
+          "zh-TW": "不是不想幫，是現在兵太少，分不出人來，等我緩過來再說吧。",
+          "zh-CN": "不是不想帮，是现在兵太少，分不出人来，等我缓过来再说吧。",
+          "en": "It's not that I don't want to help, I just have too few troops to spare. Let's talk again once I've recovered.",
+          "ja": "助けたくないわけじゃない、今は兵が少なくて出せないんだ。もう少し落ち着いたら改めて話そう。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正跟人打仗，前線都吃緊，實在抽不出人，你先忍一下。",
+          "zh-CN": "我这边正跟人打仗，前线都吃紧，实在抽不出人，你先忍一下。",
+          "en": "I'm in the middle of a fight, the front lines are stretched thin, and I can't spare anyone. Hang in there for now.",
+          "ja": "今ちょうど戦の真っ最中でな、前線が手一杯で人を割けない。少し我慢してくれ。"
+        },
+        {
+          "zh-TW": "戰事正忙，我要是現在抽人，前面那邊就撐不住了，真對不住。",
+          "zh-CN": "战事正忙，我要是现在抽人，前面那边就撑不住了，真对不住。",
+          "en": "The fighting is too heavy right now. If I pull men out, the front will collapse. I'm really sorry.",
+          "ja": "戦が忙しくてな、今ここから人を抜いたら前線が持たない。本当に申し訳ない。"
+        },
+        {
+          "zh-TW": "我這裡還在打，自己的人都不夠用，你的事只能等打完仗再說。",
+          "zh-CN": "我这里还在打，自己的人都不够用，你的事只能等打完仗再说。",
+          "en": "We're still fighting here, and I don't even have enough of my own men. Your request will have to wait until the war ends.",
+          "ja": "こっちもまだ戦っていてな、自分の兵すら足りないんだ。おまえの件は戦が終わってからにしよう。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "說實話，我們交情還沒到能借人的地步，這種事我不好隨便答應。",
+          "zh-CN": "说实话，我们交情还没到能借人的地步，这种事我不好随便答应。",
+          "en": "To be honest, we aren't close enough for me to lend men. I can't agree to this lightly.",
+          "ja": "正直に言えば、人を貸せるほどの仲じゃないだろう。そう軽々しくは引き受けられない。"
+        },
+        {
+          "zh-TW": "我跟你還談不上多熟，這種大事我得再想想，先別急著找我。",
+          "zh-CN": "我跟你还谈不上多熟，这种大事我得再想想，先别急着找我。",
+          "en": "We're not that well acquainted yet. This is a big matter and I need to think it over, so don't rush me.",
+          "ja": "まだそこまで親しいわけじゃない。こういう大事は考えさせてくれ、急かさないでほしい。"
+        },
+        {
+          "zh-TW": "先把交情好好處一處吧，等彼此熟一點，再來談派兵的事。",
+          "zh-CN": "先把交情好好处一处吧，等彼此熟一点，再来谈派兵的事。",
+          "en": "Let's get to know each other better first. Once we're closer, we can talk about sending troops.",
+          "ja": "まずはもっと付き合いを深めよう。お互いよく知ってから、兵の話はそれからだ。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "唉，{enemy}跟我也有盟約，這下我真是左右為難，兩邊都是朋友啊。",
+          "zh-CN": "唉，{enemy}跟我也有盟约，这下我真是左右为难，两边都是朋友啊。",
+          "en": "Ugh, I also have a pact with {enemy}. I'm torn between you two, since you're both my friends.",
+          "ja": "はあ、{enemy}とも同盟を結んでいるんだ。板挟みだよ、どっちも友人だからな。"
+        },
+        {
+          "zh-TW": "你跟{enemy}都來找我，我夾在中間真的很難受，不知道該幫誰好。",
+          "zh-CN": "你跟{enemy}都来找我，我夹在中间真的很难受，不知道该帮谁好。",
+          "en": "You and {enemy} both came to me. I'm stuck in the middle and don't know who to help.",
+          "ja": "おまえも{enemy}も俺を頼ってくるとは。間に挟まれて本当に困る、どっちを助ければいいんだ。"
+        },
+        {
+          "zh-TW": "幫你還是幫{enemy}，我一時想不出個結果，讓我再好好想想吧。",
+          "zh-CN": "帮你还是帮{enemy}，我一时想不出个结果，让我再好好想想吧。",
+          "en": "Whether to help you or {enemy}, I can't decide right away. Let me think it through properly.",
+          "ja": "おまえを助けるか{enemy}を助けるか、すぐには決められない。よく考えさせてくれ。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了很久，這次我還是站你這邊，希望你別讓我後悔。",
+          "zh-CN": "想了很久，这次我还是站你这边，希望你别让我后悔。",
+          "en": "After a lot of thought, I'll stand with you this time. Don't make me regret it.",
+          "ja": "長いこと考えたが、今回はおまえの側につく。後悔させないでくれよ。"
+        },
+        {
+          "zh-TW": "好吧，這次我決定幫你，{enemy}那邊我會再去跟他解釋。",
+          "zh-CN": "好吧，这次我决定帮你，{enemy}那边我会再去跟他解释。",
+          "en": "Alright, I've decided to help you this time. I'll go explain it to {enemy} later.",
+          "ja": "よし、今回はおまえを助けると決めた。{enemy}にはあとで説明しておくよ。"
+        },
+        {
+          "zh-TW": "我選擇幫你，雖然有點對不起{enemy}，但事情總要有個結論。",
+          "zh-CN": "我选择帮你，虽然有点对不起{enemy}，但事情总要有个结论。",
+          "en": "I'm choosing to help you. I feel a bit bad about {enemy}, but things need to be settled.",
+          "ja": "おまえを助けることにした。{enemy}には少し悪いが、物事には結論が必要だからな。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉啊，這次我決定幫{enemy}，你別太往心裡去。",
+          "zh-CN": "抱歉啊，这次我决定帮{enemy}，你别太往心里去。",
+          "en": "Sorry, I've decided to help {enemy} this time. Don't take it too personally.",
+          "ja": "すまないな、今回は{enemy}を助けることにした。あまり気にしないでくれ。"
+        },
+        {
+          "zh-TW": "我還是挺{enemy}的，這回就站他那邊，你自己多保重。",
+          "zh-CN": "我还是挺{enemy}的，这回就站他那边，你自己多保重。",
+          "en": "I'm still closer to {enemy}, so I'll side with him this time. Take care of yourself.",
+          "ja": "やはり{enemy}の方に肩入れするよ。今回は彼の側につく、どうか気をつけて。"
+        },
+        {
+          "zh-TW": "這次我選擇幫{enemy}，希望你能體諒，別把事情鬧僵了。",
+          "zh-CN": "这次我选择帮{enemy}，希望你能体谅，别把事情闹僵了。",
+          "en": "I've chosen to help {enemy} this time. I hope you understand and don't let this turn sour.",
+          "ja": "今回は{enemy}を助けることにした。わかってくれ、こじれさせないでほしい。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "這事我兩邊都不站，你們自己好好談談，別把我扯進來。",
+          "zh-CN": "这事我两边都不站，你们自己好好谈谈，别把我扯进来。",
+          "en": "I won't side with either of you. Sort it out between yourselves and leave me out of it.",
+          "ja": "この件はどっちにもつかない。おまえら同士で話し合ってくれ、俺を巻き込まないでくれ。"
+        },
+        {
+          "zh-TW": "我不想介入你們的紛爭，中立最穩，你們各自處理吧。",
+          "zh-CN": "我不想介入你们的纷争，中立最稳，你们各自处理吧。",
+          "en": "I don't want to get involved in your quarrel. Staying neutral is safest, so deal with it yourselves.",
+          "ja": "おまえらの争いには関わりたくない。中立が一番安全だ、それぞれで片付けてくれ。"
+        },
+        {
+          "zh-TW": "兩邊我都不偏，和不和解是你們的事，我就先看著吧。",
+          "zh-CN": "两边我都不偏，和不和解是你们的事，我就先看着吧。",
+          "en": "I won't favor either side. Whether you reconcile is up to you. I'll just watch for now.",
+          "ja": "どっちにも肩入れしない。仲直りするかどうかはおまえらの問題だ、今は様子を見るよ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "既然事情這麼急，我就親自帶兵過去，給大家吃顆定心丸。",
+          "zh-CN": "既然事情这么急，我就亲自带兵过去，给大家吃颗定心丸。",
+          "en": "Since things are this urgent, I'll lead the troops myself to reassure everyone.",
+          "ja": "こう急ぎならば、俺が自ら兵を率いて行こう。皆に安心してもらうためにな。"
+        },
+        {
+          "zh-TW": "這回我不派人了，我親自去一趟，有什麼事當面說清楚比較好。",
+          "zh-CN": "这回我不派人了，我亲自去一趟，有什么事当面说清楚比较好。",
+          "en": "This time I won't send others. I'll go myself, since it's better to settle things face to face.",
+          "ja": "今回は人は出さない。俺が直接行くよ、話は顔を合わせてした方がいい。"
+        },
+        {
+          "zh-TW": "好，我帶隊親自過去，有我在場，大家心裡都比較踏實。",
+          "zh-CN": "好，我带队亲自过去，有我在场，大家心里都比较踏实。",
+          "en": "Good, I'll lead the force there myself. With me present, everyone will feel more settled.",
+          "ja": "よし、俺が部隊を率いて直接行こう。俺がいれば皆も落ち着くだろう。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打過來了，我這邊實在扛不住，你能不能出兵幫我一把？",
+          "zh-CN": "{enemy}已经打过来了，我这边实在扛不住，你能不能出兵帮我一把？",
+          "en": "{enemy} has already attacked and I can't hold on alone. Could you send troops to help me?",
+          "ja": "{enemy}がもう攻めてきた。俺一人じゃ持ちこたえられない、兵を出して助けてくれないか？"
+        },
+        {
+          "zh-TW": "眼看{enemy}要打進來了，你若能出兵，我真的會非常感激。",
+          "zh-CN": "眼看{enemy}要打进来了，你若能出兵，我真的会非常感激。",
+          "en": "{enemy} is about to come in. If you could send troops, I'd really be grateful.",
+          "ja": "{enemy}が攻め込んできそうなんだ。兵を出してくれたら本当にありがたい。"
+        },
+        {
+          "zh-TW": "{enemy}那邊動作很大，我怕守不住，拜託你派點人過來幫忙。",
+          "zh-CN": "{enemy}那边动作很大，我怕守不住，拜托你派点人过来帮忙。",
+          "en": "{enemy} is moving aggressively and I'm afraid I can't hold. Please send some men to help.",
+          "ja": "{enemy}の動きが激しくて守りきれそうにない。どうか人を寄越して助けてくれ。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你不肯出兵啊……唉，那我只能自己想辦法了，真是讓人失望。",
+          "zh-CN": "你不肯出兵啊……唉，那我只能自己想办法了，真是让人失望。",
+          "en": "You won't send troops... Sigh, then I'll have to manage on my own. That's disappointing.",
+          "ja": "出してくれないのか……はあ、それなら自分でなんとかするしかないな。がっかりだよ。"
+        },
+        {
+          "zh-TW": "我以為我們是朋友，結果你還是不肯幫忙，我心裡有點不舒服。",
+          "zh-CN": "我以为我们是朋友，结果你还是不肯帮忙，我心里有点不舒服。",
+          "en": "I thought we were friends, but you still won't help. I feel a bit hurt.",
+          "ja": "友人だと思っていたのに、結局助けてはくれないのか。少し寂しいな。"
+        },
+        {
+          "zh-TW": "算了，你有你的難處，我不勉強你，不過以後有事可別再找我。",
+          "zh-CN": "算了，你有你的难处，我不勉强你，不过以后有事可别再找我。",
+          "en": "Fine, you have your reasons, and I won't press you. Just don't come asking me again later.",
+          "ja": "まあいい、おまえにも事情があるんだろう。無理は言わないが、今後は頼ってくれるなよ。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你送的禮我收下了，既然你有心，這次我就答應你派人過去。",
+          "zh-CN": "你送的礼我收下了，既然你有心，这次我就答应你派人过去。",
+          "en": "I've accepted your gift. Since you're sincere, I'll agree to send someone this time.",
+          "ja": "贈り物は受け取った。そこまで誠意を見せてくれたなら、今回は人を出すよ。"
+        },
+        {
+          "zh-TW": "這份禮讓我改變主意了，好吧，我願意幫你這回。",
+          "zh-CN": "这份礼让我改变主意了，好吧，我愿意帮你这回。",
+          "en": "This gift has changed my mind. Alright, I'm willing to help you this time.",
+          "ja": "この贈り物で気が変わった。よし、今回は力を貸そう。"
+        },
+        {
+          "zh-TW": "你有這份心意，我就不好再拒絕了，派兵的事我再考慮看看。",
+          "zh-CN": "你有这份心意，我就不好再拒绝了，派兵的事我再考虑看看。",
+          "en": "With such a gesture, I can't really refuse. I'll reconsider sending troops.",
+          "ja": "そんな気持ちを見せられては断りにくいな。兵のことはもう一度考えてみよう。"
+        }
+      ]
+    },
+    "lvbu": {
+      "accept": [
+        {
+          "zh-TW": "哼，好處給夠，你要的兵我就借，少囉嗦。",
+          "zh-CN": "哼，好处给够，你要的兵我就借，少啰嗦。",
+          "en": "Hmph, pay me enough and you can have your men. Don't waste my time.",
+          "ja": "ふん、礼さえ弾めば兵は貸してやる。無駄話はするな。"
+        },
+        {
+          "zh-TW": "打仗嘛，我最愛，派一員大將過去，看誰敢擋。",
+          "zh-CN": "打仗嘛，我最爱，派一员大将过去，看谁敢挡。",
+          "en": "A fight? My favorite. I'll send a general over, let's see who dares stand in the way.",
+          "ja": "戦か、大好きだ。武将を一人送ってやる、誰が立ち塞がるか見ものだな。"
+        },
+        {
+          "zh-TW": "借兵可以，但事成之後，金子和美人都得先送來。",
+          "zh-CN": "借兵可以，但事成之后，金子和美人都得先送来。",
+          "en": "I'll lend the men, but gold and a beauty come first when it's done.",
+          "ja": "兵は貸してやる。ただし終われば金と美女を先に寄越せ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那老小子，我早看他不順眼，這回正好揍他一頓！",
+          "zh-CN": "{enemy}那老小子，我早看他不顺眼，这回正好揍他一顿！",
+          "en": "That {enemy} has always rubbed me the wrong way. Perfect excuse to pound him!",
+          "ja": "{enemy}のやつは前から気に食わなかった。ちょうどいい、ぶちのめしてやる！"
+        },
+        {
+          "zh-TW": "又是{enemy}？好，這次我親自派人去收拾他，痛快！",
+          "zh-CN": "又是{enemy}？好，这次我亲自派人去收拾他，痛快！",
+          "en": "{enemy} again? Fine, I'll send men myself to deal with him. Good!",
+          "ja": "また{enemy}か？いいだろう、今度こそ俺の手で片付けさせる。痛快だ！"
+        },
+        {
+          "zh-TW": "那姓{enemy}的欠我不少東西，這次就讓他拿命來還。",
+          "zh-CN": "那姓{enemy}的欠我不少东西，这次就让他拿命来还。",
+          "en": "That {enemy} owes me plenty. This time he can pay with his hide.",
+          "ja": "{enemy}の野郎には借りが山ほどある。今度こそ体で払わせてやる。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "兵都讓我帶去打仗了，家裡要是空了，誰顧？不借。",
+          "zh-CN": "兵都让我带去打仗了，家里要是空了，谁顾？不借。",
+          "en": "My men are all out fighting. If I empty my home, who guards it? No.",
+          "ja": "兵は皆出陣させてある。城を空にしたら誰が守る？貸せない。"
+        },
+        {
+          "zh-TW": "手上能動的人不多，這時候分出去，我可撐不住。",
+          "zh-CN": "手上能动的人不多，这时候分出去，我可撑不住。",
+          "en": "I don't have many fighters to spare. Sending them off now would sink me.",
+          "ja": "動かせる兵はわずかだ。今出したら俺が持たなくなる。"
+        },
+        {
+          "zh-TW": "兵少得可憐，借你？等我自己先保住地盤再說。",
+          "zh-CN": "兵少得可怜，借你？等我自己先保住地盘再说。",
+          "en": "My forces are pitiful. Lend you some? I'll hold my own ground first.",
+          "ja": "兵が少なすぎる。貸せだと？まず自分の土地を守らせてくれ。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正跟人打得火熱，哪有空派人去你那邊？",
+          "zh-CN": "我这边正跟人打得火热，哪有空派人去你那边？",
+          "en": "I'm already in a brawl here. No time to send anyone to you.",
+          "ja": "こっちはもう殴り合いの最中だ。お前の所に人を回す暇なんかない。"
+        },
+        {
+          "zh-TW": "前線吵得要命，我的人全在打仗，抽不出來。",
+          "zh-CN": "前线吵得要命，我的人全在打仗，抽不出来。",
+          "en": "The front is a mess and all my men are fighting. Can't spare any.",
+          "ja": "前線は大騒ぎで、兵は皆戦っている。抜けられるわけがない。"
+        },
+        {
+          "zh-TW": "現在正忙著打仗，等打完再說吧。",
+          "zh-CN": "现在正忙着打仗，等打完再说吧。",
+          "en": "I'm busy fighting right now. Ask me when it's over.",
+          "ja": "今は戦で手一杯だ。終わってからにしろ。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "咱們交情還不夠深，憑什麼借你兵？",
+          "zh-CN": "咱们交情还不够深，凭什么借你兵？",
+          "en": "We don't know each other well enough. Why should I lend you troops?",
+          "ja": "まだ付き合いが浅い。なんで兵を貸さなきゃならない？"
+        },
+        {
+          "zh-TW": "你我之間沒什麼好處可談，我不白借。",
+          "zh-CN": "你我之间没什么好处可谈，我不白借。",
+          "en": "There's no profit in this for me. I don't lend for free.",
+          "ja": "お前とは旨味のある話もない。タダでは貸さんぞ。"
+        },
+        {
+          "zh-TW": "先拿點誠意來，我再考慮借不借。",
+          "zh-CN": "先拿点诚意来，我再考虑借不借。",
+          "en": "Show me some good faith first, then I'll think about it.",
+          "ja": "まず誠意を見せろ。それから考えてやる。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也跟我有盟約，這下可難辦了，幫誰都不好。",
+          "zh-CN": "{enemy}也跟我有盟约，这下可难办了，帮谁都不好。",
+          "en": "I have an alliance with {enemy} too. This is a headache, whoever I back loses.",
+          "ja": "{enemy}とも同盟がある。困ったな、どちらに付いても角が立つ。"
+        },
+        {
+          "zh-TW": "你跟{enemy}我都不想得罪，怎麼選都是麻煩。",
+          "zh-CN": "你跟{enemy}我都不想得罪，怎么选都是麻烦。",
+          "en": "I don't want to offend you or {enemy}. Any choice is trouble.",
+          "ja": "お前も{enemy}も敵に回したくない。どっちを選んでも面倒だ。"
+        },
+        {
+          "zh-TW": "一邊是你，一邊是{enemy}，我真的左右為難。",
+          "zh-CN": "一边是你，一边是{enemy}，我真的左右为难。",
+          "en": "You on one side, {enemy} on the other. I'm truly torn.",
+          "ja": "お前と{enemy}、板挟みで参っている。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "好吧，這次就站你這邊，跟{enemy}拚一場。",
+          "zh-CN": "好吧，这次就站你这边，跟{enemy}拼一场。",
+          "en": "Fine, this time I'm on your side. I'll fight {enemy}.",
+          "ja": "よし、今回はお前に付く。{enemy}とやり合ってやる。"
+        },
+        {
+          "zh-TW": "算你運氣好，我決定幫你，{enemy}就等著挨揍吧。",
+          "zh-CN": "算你运气好，我决定帮你，{enemy}就等着挨揍吧。",
+          "en": "Lucky you. I'm backing you, {enemy} can brace for a beating.",
+          "ja": "運がいいな。お前につく、{enemy}は覚悟しとけ。"
+        },
+        {
+          "zh-TW": "這回我幫你打，好處別忘了給我。",
+          "zh-CN": "这回我帮你打，好处别忘了给我。",
+          "en": "I'll fight for you this time. Don't forget my cut.",
+          "ja": "今回はお前のために戦う。分け前を忘れるなよ。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉啦，這回我幫{enemy}，你自己多保重。",
+          "zh-CN": "抱歉啦，这回我帮{enemy}，你自己多保重。",
+          "en": "Sorry, this time I'm backing {enemy}. Take care of yourself.",
+          "ja": "悪いな、今回は{enemy}に付く。自分で何とかしろ。"
+        },
+        {
+          "zh-TW": "{enemy}出的價錢比你高，我就幫他了，別怪我。",
+          "zh-CN": "{enemy}出的价钱比你高，我就帮他了，别怪我。",
+          "en": "{enemy} offered more than you, so I'm with him. Don't blame me.",
+          "ja": "{enemy}の方が条件がいい。恨むなよ。"
+        },
+        {
+          "zh-TW": "這次我站{enemy}那邊，你要罵就罵吧。",
+          "zh-CN": "这次我站{enemy}那边，你要骂就骂吧。",
+          "en": "This time I stand with {enemy}. Go ahead and curse me.",
+          "ja": "今回は{enemy}の側だ。罵りたきゃ罵れ。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "你們兩家的事自己去談，我兩邊都不站。",
+          "zh-CN": "你们两家的事自己去谈，我两边都不站。",
+          "en": "Settle it between you two. I'm not picking a side.",
+          "ja": "両家の件はお前らで話し合え。どちらにも付かん。"
+        },
+        {
+          "zh-TW": "打來打去跟我沒關係，我就在旁邊看熱鬧。",
+          "zh-CN": "打来打去跟我没关系，我就在旁边看热闹。",
+          "en": "Your fight isn't mine. I'll just watch from the side.",
+          "ja": "お前らの戦など知ったことか。横で見物しておく。"
+        },
+        {
+          "zh-TW": "我不蹚這渾水，你們誰也別來拉我。",
+          "zh-CN": "我不蹚这浑水，你们谁也别来拉我。",
+          "en": "I won't wade into this mess. Don't drag me into it.",
+          "ja": "この泥仕合には関わらん。誰も俺を引きずり込むな。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "好，我親自帶兵過去，看誰敢在我面前囂張。",
+          "zh-CN": "好，我亲自带兵过去，看谁敢在我面前嚣张。",
+          "en": "Good, I'll lead the army myself. Let's see who dares be arrogant before me.",
+          "ja": "よし、俺が直々に兵を率いて行く。誰が俺の前で威張れるか見ものだ。"
+        },
+        {
+          "zh-TW": "這仗我親自上，把人馬都帶來，痛快打一場。",
+          "zh-CN": "这仗我亲自上，把人马都带来，痛快打一场。",
+          "en": "I'm going into this fight personally, bringing every man. Let's have a real brawl.",
+          "ja": "この戦は俺自らが出る。全軍を連れて、派手にやってやる。"
+        },
+        {
+          "zh-TW": "親征就親征，事成之後的好處可得全歸我。",
+          "zh-CN": "亲征就亲征，事成之后的好处可得全归我。",
+          "en": "I'll march in person. The rewards had better all come to me.",
+          "ja": "自ら出陣してやる。成功の報酬は全部俺のものだぞ。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打過來了，你快派人幫我，少了好處可不行！",
+          "zh-CN": "{enemy}已经打过来了，你快派人帮我，少了好处可不行！",
+          "en": "{enemy} is already coming at me. Send men now, and don't give me empty promises!",
+          "ja": "{enemy}がもう攻めてきた。すぐ兵を寄越せ、口先だけは許さんぞ！"
+        },
+        {
+          "zh-TW": "{enemy}那邊要動手了，你不來幫忙，我可就自己去找他算帳。",
+          "zh-CN": "{enemy}那边要动手了，你不来帮忙，我可就自己去找他算账。",
+          "en": "{enemy} is about to move. If you don't help, I'll settle things with him myself.",
+          "ja": "{enemy}が動き出した。お前が来ないなら、俺一人で片を付けるぞ。"
+        },
+        {
+          "zh-TW": "{enemy}的兵快到門口了，快點出兵，別讓我一個人扛著。",
+          "zh-CN": "{enemy}的兵快到门口了，快点出兵，别让我一个人扛着。",
+          "en": "{enemy}'s troops are almost at my gate. Send help, don't leave me to hold it alone.",
+          "ja": "{enemy}の兵がもう門前だ。早く出兵しろ、俺一人に背負わせるな。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你不來？哼，那以後別指望我幫你。",
+          "zh-CN": "你不来？哼，那以后别指望我帮你。",
+          "en": "You won't come? Hmph, don't count on me helping you later.",
+          "ja": "来ないだと？ふん、今後お前を助けるとは思うな。"
+        },
+        {
+          "zh-TW": "連句話都不肯給，真是讓人火大！",
+          "zh-CN": "连句话都不肯给，真是让人火大！",
+          "en": "Not even a word of support? This infuriates me!",
+          "ja": "一言もくれないのか、まったく腹が立つ！"
+        },
+        {
+          "zh-TW": "好，你不幫，那我自己打，記住這筆帳。",
+          "zh-CN": "好，你不帮，那我自己打，记住这笔账。",
+          "en": "Fine, you won't help, so I'll fight alone. I'll remember this.",
+          "ja": "いいだろう、お前が助けないなら俺一人で戦う。この借りは覚えておく。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "哼，禮都送來了，好吧，這次就借你兵，算你會做人。",
+          "zh-CN": "哼，礼都送来了，好吧，这次就借你兵，算你会做人。",
+          "en": "Hmph, you brought gifts. Fine, I'll lend the troops this time. You know how to behave.",
+          "ja": "ふん、礼まで持ってきたか。いいだろう、今回は兵を貸してやる。分かってるじゃないか。"
+        },
+        {
+          "zh-TW": "東西我收下了，既然你這麼有誠意，兵就借你吧。",
+          "zh-CN": "东西我收下了，既然你这么有诚意，兵就借你吧。",
+          "en": "I've taken your gift. Since you're so sincere, the troops are yours.",
+          "ja": "品は受け取った。そこまで誠意を見せられたら、兵を貸してやるよ。"
+        },
+        {
+          "zh-TW": "既然有好東西，我就改口了，兵給你，別讓我失望。",
+          "zh-CN": "既然有好东西，我就改口了，兵给你，别让我失望。",
+          "en": "With a gift like this, I'll change my answer. The men are yours. Don't disappoint me.",
+          "ja": "いい物をもらったから考えを変えた。兵は貸す、がっかりさせるなよ。"
+        }
+      ]
+    },
+    "mateng": {
+      "accept": [
+        {
+          "zh-TW": "好，既然是盟友有難，我的人就借你用吧。",
+          "zh-CN": "好，既然是盟友有难，我的人就借你用吧。",
+          "en": "Alright, an ally's in trouble, so you can have my men.",
+          "ja": "いいだろう、同盟者が困っているなら、うちの兵を貸してやる。"
+        },
+        {
+          "zh-TW": "答應你了，說到做到，人我會派過去。",
+          "zh-CN": "答应你了，说到做到，人我会派过去。",
+          "en": "I've said yes, and I'll keep my word. The men will go.",
+          "ja": "約束したからには守る。兵はちゃんと送るよ。"
+        },
+        {
+          "zh-TW": "出兵沒問題，你記得這份情就好。",
+          "zh-CN": "出兵没问题，你记得这份情就好。",
+          "en": "Sending troops is fine. Just remember I did this for you.",
+          "ja": "出兵はかまわない。この借りは忘れないでくれ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那傢伙我早看不順眼，這次我非出兵不可。",
+          "zh-CN": "{enemy}那家伙我早看不顺眼，这次我非出兵不可。",
+          "en": "I've never liked {enemy}. This time I'm sending men for sure.",
+          "ja": "{enemy}のやつはずっと気に入らなかった。今回は必ず兵を出す。"
+        },
+        {
+          "zh-TW": "跟{enemy}的舊帳還沒算完，這次正好一起算。",
+          "zh-CN": "跟{enemy}的旧账还没算完，这次正好一起算。",
+          "en": "I still owe {enemy} a reckoning. This is the chance.",
+          "ja": "{enemy}とはまだ決着がついていない。ちょうどいい機会だ。"
+        },
+        {
+          "zh-TW": "你要對付{enemy}？那我也有話要說，兵就派過去。",
+          "zh-CN": "你要对付{enemy}？那我也有话要说，兵就派过去。",
+          "en": "You're going after {enemy}? I have words for them too. The troops are going.",
+          "ja": "{enemy}を討つのか？なら俺も言いたいことがある。兵は出そう。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "不是不幫你，我手上兵真的不多，分出去家裡就空了。",
+          "zh-CN": "不是不帮你，我手上兵真的不多，分出去家里就空了。",
+          "en": "It's not that I won't help. I'm short on men, and sending them out would leave my home empty.",
+          "ja": "手を貸さないわけじゃないが、兵が本当に少ないんだ。出したら家がからになる。"
+        },
+        {
+          "zh-TW": "兵力吃緊，我得先守好自己的地盤，見諒。",
+          "zh-CN": "兵力吃紧，我得先守好自己的地盘，见谅。",
+          "en": "My forces are stretched thin, and I have to guard my own land first. Forgive me.",
+          "ja": "兵が足りなくてね、まずは自分の土地を守らないと。すまない。"
+        },
+        {
+          "zh-TW": "人手實在湊不出來，這次只能抱歉了。",
+          "zh-CN": "人手实在凑不出来，这次只能抱歉了。",
+          "en": "I really can't scrape together the men this time. I'm sorry.",
+          "ja": "人手がどうしても足りない。今回は本当に申し訳ない。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正跟人打仗，兵都在前線，抽不出人來。",
+          "zh-CN": "我这边正跟人打仗，兵都在前线，抽不出人来。",
+          "en": "I'm already fighting on my own front, and all my men are at the line.",
+          "ja": "こっちもいま戦の最中でね、兵はみんな前線だ。"
+        },
+        {
+          "zh-TW": "眼下戰事正緊，我不能把人調走，你體諒一下。",
+          "zh-CN": "眼下战事正紧，我不能把人调走，你体谅一下。",
+          "en": "The fighting is tight right now, so I can't pull anyone away. Please understand.",
+          "ja": "今は戦が厳しくて、兵は動かせない。察してくれ。"
+        },
+        {
+          "zh-TW": "我正忙著打仗，哪有空派兵出去，下次再說吧。",
+          "zh-CN": "我正忙着打仗，哪有空派兵出去，下次再说吧。",
+          "en": "I'm busy fighting and have no time to send anyone. Let's talk next time.",
+          "ja": "戦で手一杯だ。兵を出す余裕はない。また今度にしよう。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "我們交情還沒到那個份上，借兵這種事，我不能答應。",
+          "zh-CN": "我们交情还没到那个份上，借兵这种事，我不能答应。",
+          "en": "We aren't close enough for me to lend troops like that.",
+          "ja": "まだそこまでの仲じゃない。兵を貸すことはできない。"
+        },
+        {
+          "zh-TW": "你我之間還缺點信任，兵借出去我不放心。",
+          "zh-CN": "你我之间还缺点信任，兵借出去我不放心。",
+          "en": "We still lack trust between us. I wouldn't feel safe sending men out.",
+          "ja": "まだ信用が足りない。兵を預けるのは不安だ。"
+        },
+        {
+          "zh-TW": "先把交情慢慢培養起來吧，現在借人，我實在放心不下。",
+          "zh-CN": "先把交情慢慢培养起来吧，现在借人，我实在放心不下。",
+          "en": "Let's build our friendship first. Lending men now just doesn't sit right with me.",
+          "ja": "まずは仲を深めよう。今兵を貸すのは、どうにも気が進まない。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也是我的盟友，這下我左右為難，兩邊都不好得罪。",
+          "zh-CN": "{enemy}也是我的盟友，这下我左右为难，两边都不好得罪。",
+          "en": "{enemy} is my ally too, so I'm torn. I don't want to offend either of you.",
+          "ja": "{enemy}も俺の同盟相手だ。困ったな、どっちも無下にはできない。"
+        },
+        {
+          "zh-TW": "你跟{enemy}都是我的朋友，叫我怎麼選？我得好好想想。",
+          "zh-CN": "你跟{enemy}都是我的朋友，叫我怎么选？我得好好想想。",
+          "en": "You and {enemy} are both my friends. How am I supposed to choose? I need to think.",
+          "ja": "お前も{enemy}も友人だ。どちらを選べというんだ。よく考えさせてくれ。"
+        },
+        {
+          "zh-TW": "這事真讓人頭痛，{enemy}跟我也有約，兩邊我都不想傷。",
+          "zh-CN": "这事真让人头痛，{enemy}跟我也有约，两边我都不想伤。",
+          "en": "This is a real headache. I've made promises to {enemy} too, and I don't want to hurt either side.",
+          "ja": "これは頭が痛い。{enemy}とも約束がある。どちらも傷つけたくない。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了想，還是你這邊有道理，這次我站你。",
+          "zh-CN": "想了想，还是你这边有道理，这次我站你。",
+          "en": "I've thought it over, and you're in the right. This time I'm on your side.",
+          "ja": "考えたが、やはりお前の言い分が正しい。今回はお前につく。"
+        },
+        {
+          "zh-TW": "我決定了，這回幫你，{enemy}那邊我會去跟他說清楚。",
+          "zh-CN": "我决定了，这回帮你，{enemy}那边我会去跟他说清楚。",
+          "en": "I've decided. I'll help you this time, and I'll explain things to {enemy}.",
+          "ja": "決めた。今回はお前を助ける。{enemy}には俺から話しておく。"
+        },
+        {
+          "zh-TW": "既然你開口，我就站你這邊，別讓我失望。",
+          "zh-CN": "既然你开口，我就站你这边，别让我失望。",
+          "en": "Since you asked, I'll stand with you. Don't let me down.",
+          "ja": "頼まれたからには、お前の側に立つ。がっかりさせるなよ。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我還是幫{enemy}，他跟我的交情比較深。",
+          "zh-CN": "抱歉，这次我还是帮{enemy}，他跟我的交情比较深。",
+          "en": "Sorry, but this time I'm helping {enemy}. We're closer.",
+          "ja": "すまないが今回は{enemy}を助ける。あちらとの付き合いが深いんでな。"
+        },
+        {
+          "zh-TW": "這回我幫{enemy}，你別介意，我實在不好反悔。",
+          "zh-CN": "这回我帮{enemy}，你别介意，我实在不好反悔。",
+          "en": "I'm backing {enemy} this time. Don't take it personally. I can't really go back on it.",
+          "ja": "今回は{enemy}に付く。気を悪くしないでくれ、もう引っ込みがつかない。"
+        },
+        {
+          "zh-TW": "我已經答應{enemy}了，這次只能對不住你。",
+          "zh-CN": "我已经答应{enemy}了，这次只能对不住你。",
+          "en": "I've already promised {enemy}, so I'm sorry, but I have to let you down.",
+          "ja": "{enemy}にはもう約束してしまった。今回はお前に悪いが、仕方がない。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不站，你們自己把話談開吧，我不插手。",
+          "zh-CN": "两边我都不站，你们自己把话谈开吧，我不插手。",
+          "en": "I'm not taking either side. You two talk it out, and I'll stay out of it.",
+          "ja": "どちらにも付かない。お前たちで話し合ってくれ、俺は口を出さない。"
+        },
+        {
+          "zh-TW": "這是你們之間的事，我兩邊都不幫，免得惹上麻煩。",
+          "zh-CN": "这是你们之间的事，我两边都不帮，免得惹上麻烦。",
+          "en": "This is between you two. I'll help neither side so I don't get tangled up.",
+          "ja": "これはお前たちの問題だ。どちらも助けない、面倒はごめんだ。"
+        },
+        {
+          "zh-TW": "我先按兵不動，你們有什麼話慢慢談，我不急著表態。",
+          "zh-CN": "我先按兵不动，你们有什么话慢慢谈，我不急着表态。",
+          "en": "I'll hold my troops for now. Talk it out slowly. I'm not rushing to pick a side.",
+          "ja": "しばらく様子を見る。話はゆっくりしてくれ、俺は急いで立場を決めない。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "這次我親自帶兵過去，你且等著，我到了就跟你碰面。",
+          "zh-CN": "这次我亲自带兵过去，你且等着，我到了就跟你碰面。",
+          "en": "This time I'll lead the troops myself. Wait for me, and we'll meet when I arrive.",
+          "ja": "今回は俺自ら兵を率いて行く。着いたら顔を合わせよう。"
+        },
+        {
+          "zh-TW": "既然要出兵，我就不派部將了，親自去一趟。",
+          "zh-CN": "既然要出兵，我就不派部将了，亲自去一趟。",
+          "en": "If I'm sending troops, I won't send a subordinate. I'll go myself.",
+          "ja": "兵を出すなら部下任せにはしない。俺が自分で行く。"
+        },
+        {
+          "zh-TW": "這事馬虎不得，我親自率軍過去，你放心。",
+          "zh-CN": "这事马虎不得，我亲自率军过去，你放心。",
+          "en": "This matters too much to be careless. I'm leading the army there myself. Rest easy.",
+          "ja": "これは軽く扱えない。俺自ら軍を率いて行く、安心してくれ。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打到我門口了，你能派個{general}過來幫忙嗎？",
+          "zh-CN": "{enemy}已经打到我门口了，你能派个{general}过来帮忙吗？",
+          "en": "{enemy} is already at my gates. Could you send {general} to help?",
+          "ja": "{enemy}がもう俺の所まで攻めてきた。{general}を寄越してもらえないか？"
+        },
+        {
+          "zh-TW": "{enemy}那邊正在逼我，你要是肯出{general}，我就撐得住。",
+          "zh-CN": "{enemy}那边正在逼我，你要是肯出{general}，我就撑得住。",
+          "en": "{enemy} is pressing me hard. If you can spare {general}, I can hold on.",
+          "ja": "{enemy}に強く押されている。{general}を出してくれたら持ちこたえられる。"
+        },
+        {
+          "zh-TW": "拜託你了，{enemy}來勢很猛，派{general}過來吧。",
+          "zh-CN": "拜托你了，{enemy}来势很猛，派{general}过来吧。",
+          "en": "Please, {enemy} is coming in hard. Send {general}.",
+          "ja": "頼む、{enemy}の勢いがすごい。{general}を送ってくれ。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "唉，你不肯派人，我這邊可就難撐了，真讓人失望。",
+          "zh-CN": "唉，你不肯派人，我这边可就难撑了，真让人失望。",
+          "en": "Sigh. If you won't send anyone, I'll have a hard time holding out. I'm disappointed.",
+          "ja": "はあ、兵を出してくれないのか。こっちは厳しくなるな。がっかりだ。"
+        },
+        {
+          "zh-TW": "算了，你既然不願意，我也不勉強，只是往後別再說交情。",
+          "zh-CN": "算了，你既然不愿意，我也不勉强，只是往后别再说交情。",
+          "en": "Fine. If you don't want to, I won't push. Just don't talk to me about friendship again.",
+          "ja": "そうか、嫌ならいい。ただ、今後は仲がいいなどと言わないでくれ。"
+        },
+        {
+          "zh-TW": "我知道了，你有你的難處。只是這份情，我先記下了。",
+          "zh-CN": "我知道了，你有你的难处。只是这份情，我先记下了。",
+          "en": "I understand you have your reasons. I'll keep this in mind, though.",
+          "ja": "わかった、お前にも事情があるんだろう。ただ、この借りは覚えておく。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你送的東西我收下了，既然有心，這次的事我再考慮看看。",
+          "zh-CN": "你送的东西我收下了，既然有心，这次的事我再考虑看看。",
+          "en": "I accept your gift. Since you've made the effort, I'll reconsider this matter.",
+          "ja": "贈り物は受け取った。そこまでするなら、この件はもう一度考えよう。"
+        },
+        {
+          "zh-TW": "這份心意我領了，好吧，兵的事我鬆口，派人過去。",
+          "zh-CN": "这份心意我领了，好吧，兵的事我松口，派人过去。",
+          "en": "I appreciate the gesture. Alright, I'll relent on the troops and send men.",
+          "ja": "その気持ちは受け取った。よし、兵のことは折れよう、人を送る。"
+        },
+        {
+          "zh-TW": "你有心了，禮我收下，之前的話我收回，這回就幫你一把。",
+          "zh-CN": "你有心了，礼我收下，之前的话我收回，这回就帮你一把。",
+          "en": "You've been thoughtful. I'll take the gift and take back what I said. I'll help you this time.",
+          "ja": "気を遣ってくれたな。贈り物は受け取る。さっきの言葉は取り消す、今回は手を貸そう。"
+        }
+      ]
+    },
+    "nanman": {
+      "accept": [
+        {
+          "zh-TW": "好！我的勇士借你用用，給我好好打一場！",
+          "zh-CN": "好！我的勇士借你用用，给我好好打一场！",
+          "en": "Good! Take my warriors and fight hard for once!",
+          "ja": "よし！勇士を貸してやる、思いきり戦ってこい！"
+        },
+        {
+          "zh-TW": "要打就一起打，別只站在後面看熱鬧。",
+          "zh-CN": "要打就一起打，别只站在后面看热闹。",
+          "en": "If we fight, we fight together. Don't just watch from behind.",
+          "ja": "戦うなら一緒に戦え、後ろで見物するんじゃねえぞ。"
+        },
+        {
+          "zh-TW": "派人給你，不過打贏了可要請我喝酒。",
+          "zh-CN": "派人给你，不过打赢了可要请我喝酒。",
+          "en": "I'll send men, but you owe me a drink if we win.",
+          "ja": "兵は出してやる。ただし勝ったら酒をおごれよ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那傢伙早就看不順眼，這次我親自出手收拾他！",
+          "zh-CN": "{enemy}那家伙早就看不顺眼，这次我亲自出手收拾他！",
+          "en": "I've had enough of {enemy}. This time I'll deal with him myself!",
+          "ja": "{enemy}のやつには前から腹が立ってたんだ、今度こそ俺がぶっつぶす！"
+        },
+        {
+          "zh-TW": "你要打{enemy}？正好，我也有筆帳要跟他算。",
+          "zh-CN": "你要打{enemy}？正好，我也有笔账要跟他算。",
+          "en": "You're going after {enemy}? Perfect, I've got a score to settle with him too.",
+          "ja": "{enemy}を叩くのか？ちょうどいい、あいつには借りがあるんだ。"
+        },
+        {
+          "zh-TW": "我的人本來就想找{enemy}打一架，派兵不是問題。",
+          "zh-CN": "我的人本来就想找{enemy}打一架，派兵不是问题。",
+          "en": "My men have been itching to take on {enemy} anyway. Sending troops is no problem.",
+          "ja": "うちの連中も{enemy}とやり合いたがってたところだ、兵を出すのは問題ない。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "我手上兵少，要是全派出去，山寨可就空了。",
+          "zh-CN": "我手上兵少，要是全派出去，山寨可就空了。",
+          "en": "I've got few men. If I send them all out, my stronghold will be empty.",
+          "ja": "兵が少ないんだ。全部出したら砦が空っぽになっちまう。"
+        },
+        {
+          "zh-TW": "人馬都不夠，等我把寨子顧好再說。",
+          "zh-CN": "人马都不够，等我把寨子顾好再说。",
+          "en": "Not enough men or horses. Let me secure my camp first.",
+          "ja": "人も馬も足りねえ。砦を固めてから話そう。"
+        },
+        {
+          "zh-TW": "兵一出去，邊境就沒人擋了，這次真幫不上忙。",
+          "zh-CN": "兵一出去，边境就没人挡了，这次真帮不上忙。",
+          "en": "If my soldiers leave, the border has no guard. I really can't help this time.",
+          "ja": "兵を出したら国境を守る者がいなくなる。今回は本当に無理だ。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正跟人打得熱鬧，抽不出兵來。",
+          "zh-CN": "我这边正跟人打得热闹，抽不出兵来。",
+          "en": "I'm in the middle of a brawl here. I can't spare anyone.",
+          "ja": "こっちは今まさに殴り合いの最中だ、兵を割けねえ。"
+        },
+        {
+          "zh-TW": "前線正吃緊，兄弟，你先等等。",
+          "zh-CN": "前线正吃紧，兄弟，你先等等。",
+          "en": "The front line is tight right now, brother. Hold on.",
+          "ja": "前線が厳しいんだ、兄弟、ちょっと待ってくれ。"
+        },
+        {
+          "zh-TW": "現在人都在打仗，哪有空去幫你。",
+          "zh-CN": "现在人都在打仗，哪有空去帮你。",
+          "en": "Everyone's fighting right now. No time to help you.",
+          "ja": "今は皆戦いで手一杯だ。お前を手伝う暇はねえ。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "咱們交情還不夠深，要我派兵，先讓我看見誠意。",
+          "zh-CN": "咱们交情还不够深，要我派兵，先让我看见诚意。",
+          "en": "We don't know each other well enough. Show me some sincerity first.",
+          "ja": "まだ付き合いが浅い。兵を出してほしけりゃ、まず誠意を見せろ。"
+        },
+        {
+          "zh-TW": "我的兵不是隨便借人的，你還沒讓我信服。",
+          "zh-CN": "我的兵不是随便借人的，你还没让我信服。",
+          "en": "My soldiers aren't lent out to just anyone. You haven't earned my trust yet.",
+          "ja": "俺の兵は誰にでも貸すもんじゃねえ。まだ信用できねえな。"
+        },
+        {
+          "zh-TW": "先打一架看看你夠不夠格，再談出兵的事。",
+          "zh-CN": "先打一架看看你够不够格，再谈出兵的事。",
+          "en": "Let's fight first to see if you're worthy, then we'll talk about sending troops.",
+          "ja": "まずは一戦して実力を見せな、出兵の話はそれからだ。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也是我的盟友，這下子真不好辦，兩邊都不想得罪。",
+          "zh-CN": "{enemy}也是我的盟友，这下子真不好办，两边都不想得罪。",
+          "en": "{enemy} is my ally too. This is a real mess. I don't want to offend either side.",
+          "ja": "{enemy}も俺の同盟相手だ。困ったな、どっちにも睨まれたくねえ。"
+        },
+        {
+          "zh-TW": "你跟{enemy}都是我看得上的人，叫我怎麼選？",
+          "zh-CN": "你跟{enemy}都是我看得上的人，叫我怎么选？",
+          "en": "You and {enemy} are both people I respect. How am I supposed to choose?",
+          "ja": "お前も{enemy}も俺が認めた相手だ。どっちを選べってんだ？"
+        },
+        {
+          "zh-TW": "我跟{enemy}也有盟約，這次得想想怎麼才不傷和氣。",
+          "zh-CN": "我跟{enemy}也有盟约，这次得想想怎么才不伤和气。",
+          "en": "I have an alliance with {enemy} too. I need to find a way to keep the peace.",
+          "ja": "{enemy}とも盟約がある。どうにか角を立てずに済ませる方法を考えねえと。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了想，這次我站你這邊，咱們一起上。",
+          "zh-CN": "想了想，这次我站你这边，咱们一起上。",
+          "en": "I've thought it over. This time I'm on your side. Let's go together.",
+          "ja": "考えた結果、今回はお前につくぜ。一緒に行こう。"
+        },
+        {
+          "zh-TW": "既然你開口，我就幫你這回，別忘了這份人情。",
+          "zh-CN": "既然你开口，我就帮你这回，别忘了这份人情。",
+          "en": "Since you asked, I'll help you this time. Don't forget this favor.",
+          "ja": "頼まれたんだ、今回は手を貸す。この借りは忘れるなよ。"
+        },
+        {
+          "zh-TW": "{enemy}那邊我會去說，你就放心打吧。",
+          "zh-CN": "{enemy}那边我会去说，你就放心打吧。",
+          "en": "I'll talk to {enemy}. You just go ahead and fight.",
+          "ja": "{enemy}の方には俺が話をつける。お前は安心して戦ってこい。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這回我先幫{enemy}，你多擔待。",
+          "zh-CN": "抱歉，这回我先帮{enemy}，你多担待。",
+          "en": "Sorry, this time I'm backing {enemy} first. Bear with me.",
+          "ja": "悪いな、今回は{enemy}に加勢する。勘弁してくれ。"
+        },
+        {
+          "zh-TW": "{enemy}先找上我，我就先答應他了，你別介意。",
+          "zh-CN": "{enemy}先找上我，我就先答应他了，你别介意。",
+          "en": "{enemy} came to me first, so I agreed. Don't take it personally.",
+          "ja": "{enemy}の方が先に頼んできたんでな、先に返事した。気にすんな。"
+        },
+        {
+          "zh-TW": "這次我得幫{enemy}，下次有機會再補給你。",
+          "zh-CN": "这次我得帮{enemy}，下次有机会再补给你。",
+          "en": "I have to help {enemy} this time. I'll make it up to you next time.",
+          "ja": "今回は{enemy}を助けなきゃならねえ。次の機会に埋め合わせするぜ。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不站，你們自己談吧，我不想蹚這渾水。",
+          "zh-CN": "两边我都不站，你们自己谈吧，我不想蹚这浑水。",
+          "en": "I'm not taking either side. You two work it out, I don't want to get involved.",
+          "ja": "どっちにもつかねえ。お前ら同士で話し合ってくれ、巻き込まれるのはごめんだ。"
+        },
+        {
+          "zh-TW": "這事我看不懂，就別把我扯進去了。",
+          "zh-CN": "这事我看不懂，就别把我扯进去了。",
+          "en": "I don't understand this affair, so please leave me out of it.",
+          "ja": "この件は俺にはよく分からねえ。巻き込まないでくれ。"
+        },
+        {
+          "zh-TW": "我先不管，等你們打完再來找我。",
+          "zh-CN": "我先不管，等你们打完再来找我。",
+          "en": "I'll stay out of it for now. Come find me when you're done fighting.",
+          "ja": "とりあえず放っておく。お前らがやり終わったらまた来てくれ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "好，我親自帶兵過去，這一仗讓你們見識見識我的厲害！",
+          "zh-CN": "好，我亲自带兵过去，这一仗让你们见识见识我的厉害！",
+          "en": "Alright, I'll lead the army myself. Let's show them what I can do!",
+          "ja": "よし、俺が自ら兵を率いて行く。思い知らせてやるぜ！"
+        },
+        {
+          "zh-TW": "這種事我不派小兵了，我自己去！",
+          "zh-CN": "这种事我不派小兵了，我自己去！",
+          "en": "I won't send minor troops for this. I'm going myself!",
+          "ja": "こんな戦に小者は出さねえ、俺が行く！"
+        },
+        {
+          "zh-TW": "我親征走一趟，誰敢擋路，就讓他嚐嚐我的刀。",
+          "zh-CN": "我亲征走一趟，谁敢挡路，就让他尝尝我的刀。",
+          "en": "I'll march in person. Whoever blocks my way will taste my blade.",
+          "ja": "俺が親征する。道をふさぐ奴には刀の味を教えてやる。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}那群人打過來了，你能不能派兵幫我一把？",
+          "zh-CN": "{enemy}那群人打过来了，你能不能派兵帮我一把？",
+          "en": "{enemy}'s men are coming at me. Can you send troops to help?",
+          "ja": "{enemy}の連中が攻めてきた。兵を貸して手を貸してくれねえか？"
+        },
+        {
+          "zh-TW": "我這邊快撐不住了，{enemy}的人越來越多，拜託你來一趟。",
+          "zh-CN": "我这边快撑不住了，{enemy}的人越来越多，拜托你来一趟。",
+          "en": "I can't hold on much longer here. {enemy}'s forces keep growing. Please come help.",
+          "ja": "こっちはもう持ちこたえられねえ。{enemy}の兵が増える一方だ、頼む、来てくれ。"
+        },
+        {
+          "zh-TW": "{enemy}要過來了，咱們盟約在前，你可不能袖手旁觀。",
+          "zh-CN": "{enemy}要过来了，咱们盟约在前，你可不能袖手旁观。",
+          "en": "{enemy} is coming. We have an alliance, so you can't just stand by.",
+          "ja": "{enemy}がこっちに来る。同盟があるんだ、傍観はなしだぜ。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你不肯出兵？那我只能靠自己硬撐了，你可別後悔。",
+          "zh-CN": "你不肯出兵？那我只能靠自己硬撑了，你可别后悔。",
+          "en": "You won't send troops? Then I'll have to hold on alone. Don't regret it later.",
+          "ja": "兵を出さねえのか？なら俺一人で踏ん張るしかねえな。後で後悔すんなよ。"
+        },
+        {
+          "zh-TW": "唉，我還以為你是條好漢，看來是我看錯了。",
+          "zh-CN": "唉，我还以为你是条好汉，看来是我看错了。",
+          "en": "Sigh. I thought you were a real man. I guess I misjudged you.",
+          "ja": "はあ、お前は骨のある男だと思ってたのに、見込み違いだったか。"
+        },
+        {
+          "zh-TW": "好吧，我的人會記住今天的事，下次換你來求我。",
+          "zh-CN": "好吧，我的人会记住今天的事，下次换你来求我。",
+          "en": "Fine. My men will remember today. Next time, you'll be the one asking me.",
+          "ja": "いいだろう、今日のことは覚えておくぜ。次はお前が頼みに来る番だ。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "既然你這麼有誠意，好，這次我派人去，咱們算扯平。",
+          "zh-CN": "既然你这么有诚意，好，这次我派人去，咱们算扯平。",
+          "en": "Since you're this sincere, fine, I'll send men. We're even now.",
+          "ja": "そこまで誠意を見せられちゃ仕方ねえ、兵を出してやる。これで貸し借りなしだ。"
+        },
+        {
+          "zh-TW": "東西我收下了，你這人夠爽快，兵的事我再想想。",
+          "zh-CN": "东西我收下了，你这人够爽快，兵的事我再想想。",
+          "en": "I'll take the gift. You're a generous man. Let me reconsider the troops.",
+          "ja": "品は受け取った。気前のいいやつだな、兵のことは考え直してやる。"
+        },
+        {
+          "zh-TW": "你送了禮，我不好再推辭，這回就賣你個面子。",
+          "zh-CN": "你送了礼，我不好再推辞，这回就卖你个面子。",
+          "en": "You brought a gift, so I can't refuse again. I'll do you this favor.",
+          "ja": "贈り物までされたら断りづらいな、今回は顔を立ててやる。"
+        }
+      ]
+    },
+    "shu": {
+      "accept": [
+        {
+          "zh-TW": "好，我派一員大將過去，咱們說好要互相照應。",
+          "zh-CN": "好，我派一员大将过去，咱们说好要互相照应。",
+          "en": "Alright, I'll send a good general over. We agreed to look out for each other.",
+          "ja": "よし、腕の立つ将を一人送ろう。互いに助け合うと約束したからな。"
+        },
+        {
+          "zh-TW": "這次就借你一位武將，等事情忙完記得還我這份人情。",
+          "zh-CN": "这次就借你一位武将，等事情忙完记得还我这份人情。",
+          "en": "I'll lend you one of my generals this time. Remember that you owe me one once things settle.",
+          "ja": "今回は一人将を貸そう。落ち着いたら、この借りは忘れずに返してくれよ。"
+        },
+        {
+          "zh-TW": "你我交情不錯，這點忙我當然要幫，人我派過去了。",
+          "zh-CN": "你我交情不错，这点忙我当然要帮，人我派过去了。",
+          "en": "We're good friends, so of course I'll help with this. The man is on his way.",
+          "ja": "君とは仲がいいんだ、この程度の手助けは当然さ。もう人は向かわせたよ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那傢伙我早就看不順眼，這仗我樂意出兵，派{general}去。",
+          "zh-CN": "{enemy}那家伙我早就看不顺眼，这仗我乐意出兵，派{general}去。",
+          "en": "I've never liked {enemy}. I'm glad to send {general} into this fight.",
+          "ja": "{enemy}のやつは前から気に入らなくてね。喜んで{general}を出そう。"
+        },
+        {
+          "zh-TW": "對付{enemy}，我本來就想找機會，這次正好，{general}帶去。",
+          "zh-CN": "对付{enemy}，我本来就想找机会，这次正好，{general}带去。",
+          "en": "I've been looking for a chance to deal with {enemy}. This is perfect. {general} will go.",
+          "ja": "{enemy}とは決着をつけたかったんだ。ちょうどいい、{general}を連れて行こう。"
+        },
+        {
+          "zh-TW": "{enemy}欠我的帳還沒還，這次我出兵，你放心，{general}會盡力。",
+          "zh-CN": "{enemy}欠我的账还没还，这次我出兵，你放心，{general}会尽力。",
+          "en": "{enemy} still owes me, so I'll send troops. Rest assured, {general} will do their best.",
+          "ja": "{enemy}には借りがまだ残っている。今回は出兵するよ、{general}が全力を尽くすから安心してくれ。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "真抱歉，我這邊兵不多，要是分出去，家裡就沒人守了。",
+          "zh-CN": "真抱歉，我这边兵不多，要是分出去，家里就没人守了。",
+          "en": "Sorry, I don't have many troops. If I send some away, there'd be no one left to guard home.",
+          "ja": "すまない、今は兵が少なくてね。割いてしまうと留守を守る者がいなくなる。"
+        },
+        {
+          "zh-TW": "手上的人實在太少，這次只能先讓你失望一回了。",
+          "zh-CN": "手上的人实在太少，这次只能先让你失望一回了。",
+          "en": "I'm really short on men. I'm afraid I have to disappoint you this time.",
+          "ja": "手元の兵があまりに少ないんだ。今回はすまないが、がっかりさせてしまう。"
+        },
+        {
+          "zh-TW": "我這邊人手吃緊，實在抽不出來，你再找別人看看吧。",
+          "zh-CN": "我这边人手吃紧，实在抽不出来，你再找别人看看吧。",
+          "en": "I'm stretched thin and can't spare anyone. Maybe try someone else.",
+          "ja": "こちらも人手が足りなくてね、どうしても割けないんだ。ほかをあたってくれ。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正在打仗，兵都在前線，實在走不開，對不住了。",
+          "zh-CN": "我这边正在打仗，兵都在前线，实在走不开，对不住了。",
+          "en": "I'm in the middle of a war and all my men are on the front. I can't leave, sorry.",
+          "ja": "こちらも今まさに戦の最中でね。兵はみな前線だ、どうにも動けない。すまない。"
+        },
+        {
+          "zh-TW": "眼前戰事一天沒結束，我就一天抽不出人手，你先忍一忍。",
+          "zh-CN": "眼前战事一天没结束，我就一天抽不出人手，你先忍一忍。",
+          "en": "As long as this fight goes on, I can't spare anyone. Please bear with me.",
+          "ja": "目の前の戦が続いているうちは人を出せないんだ。少し辛抱してくれ。"
+        },
+        {
+          "zh-TW": "我正忙著跟人打，腳都站不穩，哪還有餘力幫你，抱歉啊。",
+          "zh-CN": "我正忙着跟人打，脚都站不稳，哪还有余力帮你，抱歉啊。",
+          "en": "I'm busy fighting and can barely keep my feet. I have no spare strength to help you, sorry.",
+          "ja": "今は戦で手一杯だ。手を貸す余裕がなくてすまないね。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "咱們交情還沒到那個份上，這種大事我不敢隨便把人借出去。",
+          "zh-CN": "咱们交情还没到那个份上，这种大事我不敢随便把人借出去。",
+          "en": "We aren't close enough for something this big. I can't just lend out my men.",
+          "ja": "まだそこまでの仲じゃないだろう。こんな大事に、軽々しく人は貸せない。"
+        },
+        {
+          "zh-TW": "你我還不太熟，要我把武將交給你，我心裡還是有點不踏實。",
+          "zh-CN": "你我还不太熟，要我把武将交给你，我心里还是有点不踏实。",
+          "en": "We don't know each other well yet. I'm not comfortable handing over a general.",
+          "ja": "まだお互いをよく知らないからな。将を預けるには、どうも不安が残る。"
+        },
+        {
+          "zh-TW": "先多走動走動，讓咱們互相了解了，再談借人的事吧。",
+          "zh-CN": "先多走动走动，让咱们互相了解了，再谈借人的事吧。",
+          "en": "Let's spend more time together and get to know each other first, then we can talk about lending men.",
+          "ja": "まずはもっと行き来して、互いをわかり合おう。人の話はそれからだ。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也跟我有盟約，這下可難辦了，兩邊都是朋友，我真不知道怎麼選。",
+          "zh-CN": "{enemy}也跟我有盟约，这下可难办了，两边都是朋友，我真不知道怎么选。",
+          "en": "I'm also bound by an alliance with {enemy}. Both of you are my friends, and I really don't know what to do.",
+          "ja": "{enemy}とも盟約を結んでいるんだ。どちらも友人だから、正直どう選べばいいかわからない。"
+        },
+        {
+          "zh-TW": "你跟{enemy}都是我看重的人，我實在不想站在哪一邊，左右為難啊。",
+          "zh-CN": "你跟{enemy}都是我看重的人，我实在不想站在哪一边，左右为难啊。",
+          "en": "You and {enemy} are both people I value. I don't want to take sides and I'm torn.",
+          "ja": "君も{enemy}も大事な相手だ。どちらにも肩入れしたくなくて、板挟みなんだ。"
+        },
+        {
+          "zh-TW": "這事真讓我頭疼，{enemy}那邊我也不能不顧，讓我想想再說。",
+          "zh-CN": "这事真让我头疼，{enemy}那边我也不能不顾，让我想想再说。",
+          "en": "This is a real headache. I can't ignore {enemy} either. Let me think it over.",
+          "ja": "これは本当に頭が痛い。{enemy}の方も無視はできない。少し考えさせてくれ。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了很久，還是決定站你這邊，{enemy}那頭我再想辦法跟他說清楚。",
+          "zh-CN": "想了很久，还是决定站你这边，{enemy}那头我再想办法跟他说清楚。",
+          "en": "After much thought, I've decided to stand with you. I'll find a way to explain to {enemy}.",
+          "ja": "長く考えたが、やはり君の側につくことにした。{enemy}にはうまく説明しておく。"
+        },
+        {
+          "zh-TW": "咱們的交情最要緊，這次我幫你，{enemy}那邊就只能委屈他了。",
+          "zh-CN": "咱们的交情最要紧，这次我帮你，{enemy}那边就只能委屈他了。",
+          "en": "Our friendship matters most. I'll help you this time, and {enemy} will just have to understand.",
+          "ja": "君との絆が何より大事だ。今回は君を助ける。{enemy}には我慢してもらうしかない。"
+        },
+        {
+          "zh-TW": "我決定這回挺你，人情債我先記著，往後再慢慢跟{enemy}解釋。",
+          "zh-CN": "我决定这回挺你，人情债我先记着，往后再慢慢跟{enemy}解释。",
+          "en": "I've decided to back you this time. I'll keep the debt in mind and explain to {enemy} later.",
+          "ja": "今回は君に味方する。借りは覚えておくよ、{enemy}へは後でゆっくり説明しよう。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "對不住，這次我得幫{enemy}，咱們的盟約擺在那，我不好反悔。",
+          "zh-CN": "对不住，这次我得帮{enemy}，咱们的盟约摆在那，我不好反悔。",
+          "en": "Sorry, but this time I have to help {enemy}. Our alliance stands, and I can't go back on it.",
+          "ja": "すまないが、今回は{enemy}を助けなければならない。盟約がある以上、取り消せないんだ。"
+        },
+        {
+          "zh-TW": "我跟{enemy}的約定在先，這回只能站他那邊，你別太往心裡去。",
+          "zh-CN": "我跟{enemy}的约定在先，这回只能站他那边，你别太往心里去。",
+          "en": "My promise to {enemy} came first, so this time I must side with him. Don't take it too hard.",
+          "ja": "{enemy}との約束が先なんだ。今回は彼の側に立つしかない。気を悪くしないでくれ。"
+        },
+        {
+          "zh-TW": "這次真的幫不了你，{enemy}那邊我不能失信，你多包涵。",
+          "zh-CN": "这次真的帮不了你，{enemy}那边我不能失信，你多包涵。",
+          "en": "I really can't help you this time. I can't break my word to {enemy}. Please understand.",
+          "ja": "今回は本当に力になれない。{enemy}との約束を破るわけにはいかないんだ。許してくれ。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不想得罪，這次我先不插手，你們自己談談看吧。",
+          "zh-CN": "两边我都不想得罪，这次我先不插手，你们自己谈谈看吧。",
+          "en": "I don't want to offend either side, so I'll stay out of this. You two talk it over.",
+          "ja": "どちらも敵に回したくない。今回は手を出さないから、二人で話し合ってくれ。"
+        },
+        {
+          "zh-TW": "這事我不站任何一邊，你跟{enemy}的恩怨，還是你們自己解決吧。",
+          "zh-CN": "这事我不站任何一边，你跟{enemy}的恩怨，还是你们自己解决吧。",
+          "en": "I won't take sides here. Settle your quarrel with {enemy} yourselves.",
+          "ja": "この件はどちらにもつかない。君と{enemy}の揉め事は、君たちで片をつけてくれ。"
+        },
+        {
+          "zh-TW": "兩頭都是朋友，我實在兩不得罪，就先袖手旁觀，讓你們自己談。",
+          "zh-CN": "两头都是朋友，我实在两不得罪，就先袖手旁观，让你们自己谈。",
+          "en": "Both of you are my friends, and I can't offend either. I'll watch from the side and let you talk.",
+          "ja": "どちらも友人だから、どちらも悪くできない。ひとまず傍観させてもらい、二人で話してくれ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "這事夠重要，我親自帶兵過去，好讓大家看見咱們的誠意。",
+          "zh-CN": "这事够重要，我亲自带兵过去，好让大家看见咱们的诚意。",
+          "en": "This matters enough that I'll lead the troops myself, so everyone can see we're sincere.",
+          "ja": "これは大事だ、私自ら兵を率いて行こう。我らの誠意を示さねばな。"
+        },
+        {
+          "zh-TW": "既然你開口了，我就親自走一趟，帶人過去幫你撐場面。",
+          "zh-CN": "既然你开口了，我就亲自走一趟，带人过去帮你撑场面。",
+          "en": "Since you've asked, I'll go myself and bring men to back you up.",
+          "ja": "君がそう言うなら、私が直々に行って兵を連れて支えよう。"
+        },
+        {
+          "zh-TW": "我親自出馬，這趟咱們一起把事情辦妥，你放心吧。",
+          "zh-CN": "我亲自出马，这趟咱们一起把事情办妥，你放心吧。",
+          "en": "I'll take the field myself. We'll see this through together, so don't worry.",
+          "ja": "私が自ら出よう。今回は二人で必ずやり遂げよう、安心してくれ。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打過來了，我這邊快撐不住，你能不能派{general}來幫幫我？",
+          "zh-CN": "{enemy}已经打过来了，我这边快撑不住，你能不能派{general}来帮帮我？",
+          "en": "{enemy} has already attacked, and I'm barely holding on. Could you send {general} to help me?",
+          "ja": "{enemy}がもう攻めてきた。こちらは持ちこたえるのがやっとなんだ。{general}を寄越してもらえないか？"
+        },
+        {
+          "zh-TW": "{enemy}要來打我了，咱們交情不錯，你能借我{general}撐一下嗎？",
+          "zh-CN": "{enemy}要来打我了，咱们交情不错，你能借我{general}撑一下吗？",
+          "en": "{enemy} is about to attack me. We're good friends, so could you lend me {general} for a while?",
+          "ja": "{enemy}がこちらに攻めてくる。仲のよしみで、{general}を少し貸してくれないか？"
+        },
+        {
+          "zh-TW": "拜託你了，{enemy}大軍壓境，我實在需要{general}來幫忙。",
+          "zh-CN": "拜托你了，{enemy}大军压境，我实在需要{general}来帮忙。",
+          "en": "Please, {enemy}'s army is closing in and I really need {general}'s help.",
+          "ja": "頼む、{enemy}の大軍が迫っている。どうしても{general}の力が必要なんだ。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "唉，我還以為咱們是好朋友，這次你不肯幫，我真有點失望。",
+          "zh-CN": "唉，我还以为咱们是好朋友，这次你不肯帮，我真有点失望。",
+          "en": "Sigh, I thought we were good friends. I'm honestly disappointed you won't help.",
+          "ja": "はあ、親しい仲だと思っていたのに。今回は断られて正直がっかりだ。"
+        },
+        {
+          "zh-TW": "算了，我自己再想辦法，只是這份情，我記下了。",
+          "zh-CN": "算了，我自己再想办法，只是这份情，我记下了。",
+          "en": "Fine, I'll find another way myself. But I've noted this.",
+          "ja": "もういい、自分でなんとかする。ただこの件は覚えておくよ。"
+        },
+        {
+          "zh-TW": "你不幫就不幫吧，我只能硬撐，希望到時候別後悔。",
+          "zh-CN": "你不帮就不帮吧，我只能硬撑，希望到时候别后悔。",
+          "en": "If you won't help, so be it. I'll have to hold on alone, and I hope you won't regret it.",
+          "ja": "手を貸さないなら仕方ない。一人で耐えるしかないな。後悔しなければいいが。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你都送禮來了，那我就不跟你計較了，這次的事情我再考慮看看。",
+          "zh-CN": "你都送礼来了，那我就不跟你计较了，这次的事情我再考虑看看。",
+          "en": "You've brought a gift, so I won't hold a grudge. I'll reconsider this matter.",
+          "ja": "贈り物までくれたんだ、もう気にしないよ。今回の件、もう一度考えてみよう。"
+        },
+        {
+          "zh-TW": "這份心意我收下了，既然你這麼誠懇，我就點頭答應吧。",
+          "zh-CN": "这份心意我收下了，既然你这么诚恳，我就点头答应吧。",
+          "en": "I accept your gesture. Since you're so sincere, I'll agree.",
+          "ja": "その心遣い、ありがたく受け取ろう。こんなに誠実に言われては、うなずくほかないな。"
+        },
+        {
+          "zh-TW": "禮都收了，我也不好再推，就依你這回吧，人我會派出去。",
+          "zh-CN": "礼都收了，我也不好再推，就依你这回吧，人我会派出去。",
+          "en": "I've taken your gift, so I can't refuse again. I'll go along with you this time and send the men.",
+          "ja": "贈り物まで受け取ったからには、断るのも気が引ける。今回は君の頼みを聞こう、人は出すよ。"
+        }
+      ]
+    },
+    "sunjian": {
+      "accept": [
+        {
+          "zh-TW": "好，我的兵就借你用。打仗的事，我最在行。",
+          "zh-CN": "好，我的兵就借你用。打仗的事，我最在行。",
+          "en": "Fine, take my men. Fighting is what I do best.",
+          "ja": "よし、兵は貸してやる。戦のことなら俺が一番だ。"
+        },
+        {
+          "zh-TW": "你說要打，我就陪你打。{general}帶去，夠不夠你自己看著辦。",
+          "zh-CN": "你说要打，我就陪你打。{general}带去，够不够你自己看着办。",
+          "en": "You want to fight, I'll fight with you. Take {general}, see if that's enough.",
+          "ja": "戦うなら付き合おう。{general}を連れて行け、足りるかはお前次第だ。"
+        },
+        {
+          "zh-TW": "行，這次就幫你。下次換你欠我一場仗。",
+          "zh-CN": "行，这次就帮你。下次换你欠我一场仗。",
+          "en": "Alright, I'll help this time. Next time you owe me a battle.",
+          "ja": "いいだろう、今回は手を貸す。次はお前が俺に一戦借りだ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那小子，我早想找他算帳了，這趟我去。",
+          "zh-CN": "{enemy}那小子，我早想找他算账了，这趟我去。",
+          "en": "I've been itching to settle things with {enemy}. I'm going.",
+          "ja": "{enemy}の奴には前からケリをつけたかったんだ。俺が行く。"
+        },
+        {
+          "zh-TW": "{enemy}跟我有舊帳，正好一起清。兵我派了。",
+          "zh-CN": "{enemy}跟我有旧账，正好一起清。兵我派了。",
+          "en": "I've got old scores with {enemy}. Perfect timing. The troops are sent.",
+          "ja": "{enemy}とは因縁があってな。ちょうどいい、兵は出すぞ。"
+        },
+        {
+          "zh-TW": "又是{enemy}？好，這次我親自帶{general}去會他。",
+          "zh-CN": "又是{enemy}？好，这次我亲自带{general}去会他。",
+          "en": "{enemy} again? Fine, I'll take {general} and go face him myself.",
+          "ja": "また{enemy}か？いいだろう、{general}を連れて俺自ら会いに行く。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "我手上的兵已經不多了，要是再分出去，家裡就沒人守了。",
+          "zh-CN": "我手上的兵已经不多了，要是再分出去，家里就没人守了。",
+          "en": "I'm short on men already. Send more out and nobody's left to guard home.",
+          "ja": "もう兵が少ない。これ以上出したら、家を守る者がいなくなる。"
+        },
+        {
+          "zh-TW": "抱歉，兵力吃緊，這次幫不上忙。",
+          "zh-CN": "抱歉，兵力吃紧，这次帮不上忙。",
+          "en": "Sorry, my forces are stretched thin. I can't help this time.",
+          "ja": "すまんが兵が足りん。今回は力になれない。"
+        },
+        {
+          "zh-TW": "我要是把人都派出去，萬一被人打上門怎麼辦？不行。",
+          "zh-CN": "我要是把人都派出去，万一被人打上门怎么办？不行。",
+          "en": "If I send everyone away and get attacked at home, then what? No.",
+          "ja": "全部出して攻め込まれたらどうする？だめだ。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正在打仗，兵都在前線，抽不出人來。",
+          "zh-CN": "我这边正在打仗，兵都在前线，抽不出人来。",
+          "en": "I'm already at war and all my men are on the front. Can't spare anyone.",
+          "ja": "今まさに戦の最中だ。兵はみな前線にいて、割ける者がいない。"
+        },
+        {
+          "zh-TW": "現在正忙著打，等我打完再說吧。",
+          "zh-CN": "现在正忙着打，等我打完再说吧。",
+          "en": "I'm busy fighting right now. Ask me again when I'm done.",
+          "ja": "今は戦で手一杯だ。終わってからまた話そう。"
+        },
+        {
+          "zh-TW": "前線吃緊，我哪有餘力去幫你？",
+          "zh-CN": "前线吃紧，我哪有余力去帮你？",
+          "en": "The front is tight. How could I spare the strength to help you?",
+          "ja": "前線が厳しいんだ。お前を助ける余裕なんてあるか。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "我們交情還沒到那一步，借兵的事免談。",
+          "zh-CN": "我们交情还没到那一步，借兵的事免谈。",
+          "en": "We're not close enough for that. Lending troops is off the table.",
+          "ja": "まだそこまでの仲じゃない。兵を貸す話は無しだ。"
+        },
+        {
+          "zh-TW": "你我之間沒什麼信任，我不想把兵交給你。",
+          "zh-CN": "你我之间没什么信任，我不想把兵交给你。",
+          "en": "There's not enough trust between us. I won't hand you my men.",
+          "ja": "お前とは信頼関係が薄い。兵を預ける気にはなれん。"
+        },
+        {
+          "zh-TW": "先把交情養起來再說吧，現在借兵我不放心。",
+          "zh-CN": "先把交情养起来再说吧，现在借兵我不放心。",
+          "en": "Let's build our friendship first. I don't feel safe lending troops yet.",
+          "ja": "まずは仲を深めてからだ。今兵を貸すのは不安だ。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也跟我有盟約，你們兩邊我都不想得罪，真是為難。",
+          "zh-CN": "{enemy}也跟我有盟约，你们两边我都不想得罪，真是为难。",
+          "en": "I'm bound by treaty to {enemy} too. I don't want to offend either of you.",
+          "ja": "{enemy}とも盟約がある。どちらも敵に回したくないんだ、困ったな。"
+        },
+        {
+          "zh-TW": "這事兩邊都是朋友，我挑哪邊都不好看。",
+          "zh-CN": "这事两边都是朋友，我挑哪边都不好看。",
+          "en": "Both of you are my friends. Whichever side I pick will look bad.",
+          "ja": "どちらも友人だ。どっちを選んでも角が立つな。"
+        },
+        {
+          "zh-TW": "{enemy}跟你都是我的人，我得想想該怎麼開口。",
+          "zh-CN": "{enemy}跟你都是我的人，我得想想该怎么开口。",
+          "en": "{enemy} and you are both people I count on. I need to think how to say this.",
+          "ja": "{enemy}もお前も大事な仲間だ。どう切り出すか考えないとな。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了想，這次我站你這邊，{enemy}那邊我去跟他說。",
+          "zh-CN": "想了想，这次我站你这边，{enemy}那边我去跟他说。",
+          "en": "I've thought it over. This time I'm on your side. I'll tell {enemy} myself.",
+          "ja": "考えた。今回はお前の味方をする。{enemy}には俺から言っておく。"
+        },
+        {
+          "zh-TW": "就這麼定了，我幫你，{general}明天就出發。",
+          "zh-CN": "就这么定了，我帮你，{general}明天就出发。",
+          "en": "That's settled. I'm helping you, and {general} leaves tomorrow.",
+          "ja": "決めた、お前を助ける。{general}は明日出発だ。"
+        },
+        {
+          "zh-TW": "你說得有道理，這回我撐你，別讓我失望。",
+          "zh-CN": "你说得有道理，这回我撑你，别让我失望。",
+          "en": "You make a fair point. This time I back you. Don't disappoint me.",
+          "ja": "一理あるな。今回はお前を支える。がっかりさせるなよ。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我得幫{enemy}，你別怪我。",
+          "zh-CN": "抱歉，这次我得帮{enemy}，你别怪我。",
+          "en": "Sorry, I have to help {enemy} this time. Don't blame me.",
+          "ja": "悪いが今回は{enemy}に付く。恨まないでくれ。"
+        },
+        {
+          "zh-TW": "{enemy}那邊先來找我，我就先幫他了。",
+          "zh-CN": "{enemy}那边先来找我，我就先帮他了。",
+          "en": "{enemy} came to me first, so I'm helping him.",
+          "ja": "{enemy}が先に頼んできたからな、そっちを助ける。"
+        },
+        {
+          "zh-TW": "這回站{enemy}，你我就先各走各的吧。",
+          "zh-CN": "这回站{enemy}，你我就先各走各的吧。",
+          "en": "I'm backing {enemy} this time. Let's each go our own way for now.",
+          "ja": "今回は{enemy}につく。ひとまずお互い別々に行こう。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不站，你們自己談吧，我就不插手了。",
+          "zh-CN": "两边我都不站，你们自己谈吧，我就不插手了。",
+          "en": "I'm not taking either side. You two work it out, I'll stay out of it.",
+          "ja": "どちらにも付かん。お前たちで話をつけてくれ、俺は手を出さない。"
+        },
+        {
+          "zh-TW": "這事我不想沾，你們自己想辦法吧。",
+          "zh-CN": "这事我不想沾，你们自己想办法吧。",
+          "en": "I don't want any part of this. Figure it out yourselves.",
+          "ja": "この件には関わりたくない。自分たちでなんとかしてくれ。"
+        },
+        {
+          "zh-TW": "我誰都不幫，省得麻煩，你們自己解決。",
+          "zh-CN": "我谁都不帮，省得麻烦，你们自己解决。",
+          "en": "I won't help either of you. Less trouble that way. Settle it yourselves.",
+          "ja": "どちらも助けない。面倒は御免だ、自分たちで片付けてくれ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "既然你開口了，我親自帶兵過去，這仗我來打。",
+          "zh-CN": "既然你开口了，我亲自带兵过去，这仗我来打。",
+          "en": "Since you asked, I'll lead the troops myself. I'll fight this one.",
+          "ja": "頼まれたなら、俺自ら兵を率いて行く。この戦、俺が引き受けた。"
+        },
+        {
+          "zh-TW": "這種事我不假手他人，我自己去一趟。",
+          "zh-CN": "这种事我不假手他人，我自己去一趟。",
+          "en": "I won't hand this to anyone else. I'll go myself.",
+          "ja": "こういうことは人任せにしない。俺が直接行く。"
+        },
+        {
+          "zh-TW": "好，我親征，讓那些人看看我的厲害。",
+          "zh-CN": "好，我亲征，让那些人看看我的厉害。",
+          "en": "Good, I'll march in person and show them what I can do.",
+          "ja": "よし、親征だ。あいつらに俺の力を見せてやる。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打過來了，你快派人來幫我，不然我撐不住！",
+          "zh-CN": "{enemy}已经打过来了，你快派人来帮我，不然我撑不住！",
+          "en": "{enemy} is already on my doorstep. Send men now or I can't hold!",
+          "ja": "{enemy}がもう攻めてきた。今すぐ兵を寄こしてくれ、でないと持たない！"
+        },
+        {
+          "zh-TW": "{enemy}要來了，我兵力不夠，能不能借我一支隊伍？",
+          "zh-CN": "{enemy}要来了，我兵力不够，能不能借我一支队伍？",
+          "en": "{enemy} is coming and I don't have enough men. Can you lend me a unit?",
+          "ja": "{enemy}が来る。兵が足りん、部隊を一つ貸してもらえないか？"
+        },
+        {
+          "zh-TW": "{enemy}那傢伙又來找麻煩，你一定要幫我打這一場！",
+          "zh-CN": "{enemy}那家伙又来找麻烦，你一定要帮我打这一场！",
+          "en": "{enemy} is causing trouble again. You have to help me fight this one!",
+          "ja": "{enemy}がまた面倒を起こした。この戦、絶対に手を貸してくれ！"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你不肯出兵？好，我記住了，下次別指望我。",
+          "zh-CN": "你不肯出兵？好，我记住了，下次别指望我。",
+          "en": "You won't send troops? Fine, I'll remember. Don't count on me next time.",
+          "ja": "兵を出さないのか？よし、覚えておく。次はあてにするな。"
+        },
+        {
+          "zh-TW": "既然你不幫，那我只能自己硬撐了。",
+          "zh-CN": "既然你不帮，那我只能自己硬撑了。",
+          "en": "If you won't help, I'll just have to hold on alone.",
+          "ja": "手を貸さないなら、自力で踏ん張るしかないな。"
+        },
+        {
+          "zh-TW": "唉，這筆帳我先記著。",
+          "zh-CN": "唉，这笔账我先记着。",
+          "en": "Ugh. I'll keep this in mind.",
+          "ja": "ちっ、この借りは覚えておくぞ。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "這禮我收了，好吧，這次的兵我派，別說我不給面子。",
+          "zh-CN": "这礼我收了，好吧，这次的兵我派，别说我不给面子。",
+          "en": "I'll take this gift. Alright, I'll send the troops. Don't say I'm ungrateful.",
+          "ja": "この礼は受け取った。よし、今回は兵を出す。面子を立てたぞ。"
+        },
+        {
+          "zh-TW": "既然你這麼有誠意，我就不再推辭了，兵給你。",
+          "zh-CN": "既然你这么有诚意，我就不再推辞了，兵给你。",
+          "en": "You're so sincere, I won't refuse anymore. The troops are yours.",
+          "ja": "そこまで誠意を見せられたら断れん。兵は渡そう。"
+        },
+        {
+          "zh-TW": "好吧好吧，收了你的東西，這回我就讓步一次。",
+          "zh-CN": "好吧好吧，收了你的东西，这回我就让步一次。",
+          "en": "Alright, alright. I took your gift, so I'll give way just this once.",
+          "ja": "わかったわかった、もらったものは仕方ない。今回だけ譲ってやる。"
+        }
+      ]
+    },
+    "taoqian": {
+      "accept": [
+        {
+          "zh-TW": "好，這次就派 {general} 過去幫你，我們說好的，我不會食言。",
+          "zh-CN": "好，这次就派 {general} 过去帮你，我们说好的，我不会食言。",
+          "en": "Alright, I'll send {general} to help. We had a deal, and I won't go back on my word.",
+          "ja": "いいでしょう、{general}を送ります。約束したことですから、破りはしませんよ。"
+        },
+        {
+          "zh-TW": "既然你開口了，我就讓 {general} 跟你走一趟，別讓他白跑。",
+          "zh-CN": "既然你开口了，我就让 {general} 跟你走一趟，别让他白跑。",
+          "en": "Since you asked, {general} will go with you. Just don't make the trip wasted.",
+          "ja": "頼まれたのですから、{general}を同行させましょう。無駄足にはさせないでくださいね。"
+        },
+        {
+          "zh-TW": "派 {general} 去可以，不過打完要記得跟我說一聲，大家有交代比較好。",
+          "zh-CN": "派 {general} 去可以，不过打完要记得跟我说一声，大家有交代比较好。",
+          "en": "I'll send {general}, but let me know when it's over. It's better we keep each other informed.",
+          "ja": "{general}を出しましょう。ただ、終わったら一言知らせてください。互いに報告があったほうがいいですから。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy} 那傢伙之前就對我不客氣，這次我倒是很樂意讓 {general} 去教訓他。",
+          "zh-CN": "{enemy} 那家伙之前就对我不客气，这次我倒是很乐意让 {general} 去教训他。",
+          "en": "{enemy} has been rude to me before. I'm glad to send {general} to set him straight.",
+          "ja": "{enemy}には前から無礼な目に遭わされてきました。今回は{general}に懲らしめてもらいましょう。"
+        },
+        {
+          "zh-TW": "說實話，我早看 {enemy} 不順眼了，{general} 過去，我正好也出口氣。",
+          "zh-CN": "说实话，我早看 {enemy} 不顺眼了，{general} 过去，我正好也出口气。",
+          "en": "Honestly, I've never liked {enemy}. Send {general} over, and I'll be glad to see it.",
+          "ja": "正直に言えば、{enemy}のことは前から気に入りませんでした。{general}が行けば、私も胸がすきます。"
+        },
+        {
+          "zh-TW": "{enemy} 跟我有舊帳沒算，這回就讓 {general} 替我討回一點公道吧。",
+          "zh-CN": "{enemy} 跟我有旧账没算，这回就让 {general} 替我讨回一点公道吧。",
+          "en": "I still have an old score to settle with {enemy}. Let {general} get a little justice for me.",
+          "ja": "{enemy}とは未決着の因縁があります。今回は{general}に少しでも筋を通してもらいましょう。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "真不好意思，我手上兵本來就不多，要是 {general} 帶走了，家裡就沒人守了。",
+          "zh-CN": "真不好意思，我手上兵本来就不多，要是 {general} 带走了，家里就没人守了。",
+          "en": "I'm sorry, but I don't have many troops. If {general} leaves, no one will be left to guard home.",
+          "ja": "申し訳ないのですが、兵があまり残っていないのです。{general}を出せば、家を守る者がいなくなってしまいます。"
+        },
+        {
+          "zh-TW": "兵力現在捉襟見肘，我實在不敢分出去，還請你見諒。",
+          "zh-CN": "兵力现在捉襟见肘，我实在不敢分出去，还请你见谅。",
+          "en": "My forces are stretched thin right now. I really can't spare anyone, so please understand.",
+          "ja": "今は兵が足りず、とても分けられません。どうかご理解ください。"
+        },
+        {
+          "zh-TW": "我這邊人手實在吃緊，{general} 要是過去，城裡就空了，這個我真做不來。",
+          "zh-CN": "我这边人手实在吃紧，{general} 要是过去，城里就空了，这个我真做不来。",
+          "en": "We're really short on people. If {general} goes, the city will be empty. I can't do that.",
+          "ja": "こちらも人手が本当に足りません。{general}を送れば城が空になります。それはできません。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正跟人打仗，前線離不開人，{general} 抽不出身，抱歉。",
+          "zh-CN": "我这边正跟人打仗，前线离不开人，{general} 抽不出身，抱歉。",
+          "en": "I'm in the middle of a fight, and the front line needs every man. {general} can't leave, sorry.",
+          "ja": "今は戦の最中で、前線を離れられません。{general}は動かせず、申し訳ない。"
+        },
+        {
+          "zh-TW": "眼前戰事正緊，我實在走不開，{general} 只能留下來守著。",
+          "zh-CN": "眼前战事正紧，我实在走不开，{general} 只能留下来守着。",
+          "en": "The fighting is too close right now. {general} has to stay and hold the line.",
+          "ja": "目の前の戦いが厳しく、手が離せません。{general}はここで守りについています。"
+        },
+        {
+          "zh-TW": "我這裡剛跟人交上手，正是要緊的時候，{general} 不能動，你另想辦法吧。",
+          "zh-CN": "我这里刚跟人交上手，正是要紧的时候，{general} 不能动，你另想办法吧。",
+          "en": "I've just engaged the enemy, and this is a critical moment. {general} can't move. Please find another way.",
+          "ja": "ちょうど交戦中で大事な時です。{general}は動かせません。ほかを当たってください。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "我們之間交情還沒到那一步，借 {general} 這種事，我得再想想。",
+          "zh-CN": "我们之间交情还没到那一步，借 {general} 这种事，我得再想想。",
+          "en": "We're not quite close enough for lending {general}. I need to think about it.",
+          "ja": "まだそこまでの間柄ではありません。{general}を貸すのは、もう少し考えさせてください。"
+        },
+        {
+          "zh-TW": "咱們相處的時間還短，{general} 這麼重要的人，我不敢隨便交出去。",
+          "zh-CN": "咱们相处的时间还短，{general} 这么重要的人，我不敢随便交出去。",
+          "en": "We haven't known each other long. {general} is too important to hand over lightly.",
+          "ja": "まだ付き合いが浅いので、{general}のような大事な人は気軽に預けられません。"
+        },
+        {
+          "zh-TW": "這個忙我先不應，等我們多來往幾次，再談 {general} 的事也不遲。",
+          "zh-CN": "这个忙我先不应，等我们多来往几次，再谈 {general} 的事也不迟。",
+          "en": "I won't agree to this yet. Let's see each other more first, then we can talk about {general}.",
+          "ja": "今回は保留させてください。もう少し行き来を重ねてから、{general}のことを話しましょう。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "唉，{enemy} 跟我也有盟約，兩邊都是朋友，我真不知道該幫哪一邊才好。",
+          "zh-CN": "唉，{enemy} 跟我也有盟约，两边都是朋友，我真不知道该帮哪一边才好。",
+          "en": "Ugh, I also have an alliance with {enemy}. Both of you are my friends, and I really don't know who to side with.",
+          "ja": "ああ、{enemy}とも盟約があるのです。どちらも大事な友人で、本当に迷います。"
+        },
+        {
+          "zh-TW": "這事真難辦，幫你就對不起 {enemy}，不幫又對不起你，我得好好想想。",
+          "zh-CN": "这事真难办，帮你就对不起 {enemy}，不帮又对不起你，我得好好想想。",
+          "en": "This is hard. Helping you means letting {enemy} down, but not helping means letting you down. I need to think.",
+          "ja": "困りました。あなたを助ければ{enemy}に申し訳なく、助けなければあなたに申し訳ない。よく考えないと。"
+        },
+        {
+          "zh-TW": "我夾在中間，兩頭都不想得罪，這下子真是左右為難。",
+          "zh-CN": "我夹在中间，两头都不想得罪，这下子真是左右为难。",
+          "en": "I'm caught in the middle and don't want to offend either side. I'm truly torn.",
+          "ja": "板挟みで、どちらにも角を立てたくありません。本当に困っています。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "想了很久，還是決定站你這邊。{enemy} 那邊我會再去解釋的。",
+          "zh-CN": "想了很久，还是决定站你这边。{enemy} 那边我会再去解释的。",
+          "en": "After much thought, I've decided to stand with you. I'll explain things to {enemy} myself.",
+          "ja": "長く考えた末、あなたの側に立つことにしました。{enemy}には私から説明しておきます。"
+        },
+        {
+          "zh-TW": "這回我選你，對 {enemy} 那邊就只能說聲抱歉了。",
+          "zh-CN": "这回我选你，对 {enemy} 那边就只能说声抱歉了。",
+          "en": "This time I'm choosing you. I'll just have to apologize to {enemy}.",
+          "ja": "今回はあなたを選びます。{enemy}には詫びるしかありませんね。"
+        },
+        {
+          "zh-TW": "好吧，我就幫你這一次，別讓我後悔。",
+          "zh-CN": "好吧，我就帮你这一次，别让我后悔。",
+          "en": "Fine, I'll help you this once. Don't make me regret it.",
+          "ja": "よし、今回だけはあなたを助けましょう。後悔させないでくださいよ。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我還是得幫 {enemy}，我們之間的盟約不能不守。",
+          "zh-CN": "抱歉，这次我还是得帮 {enemy}，我们之间的盟约不能不守。",
+          "en": "I'm sorry, but I have to side with {enemy} this time. Our alliance must be honored.",
+          "ja": "申し訳ないが、今回は{enemy}に味方します。盟約は守らねばなりません。"
+        },
+        {
+          "zh-TW": "這回我選了 {enemy}，你別怪我，我也是身不由己。",
+          "zh-CN": "这回我选了 {enemy}，你别怪我，我也是身不由己。",
+          "en": "I've chosen {enemy} this time. Please don't blame me. My hands are tied.",
+          "ja": "今回は{enemy}を選びました。責めないでください、私も身動きがとれないのです。"
+        },
+        {
+          "zh-TW": "對不住，這次我得站在 {enemy} 那邊，希望你能體諒。",
+          "zh-CN": "对不住，这次我得站在 {enemy} 那边，希望你能体谅。",
+          "en": "I'm truly sorry, but I must stand with {enemy} this time. I hope you understand.",
+          "ja": "すまないが、今回は{enemy}の側につきます。ご理解いただければ幸いです。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "這回我兩邊都不站，你們自己談吧，我就不插手了。",
+          "zh-CN": "这回我两边都不站，你们自己谈吧，我就不插手了。",
+          "en": "This time I'll stay out of it. You two should work it out yourselves.",
+          "ja": "今回は両方の味方はしません。お二人で話し合ってください。私は関わりません。"
+        },
+        {
+          "zh-TW": "我不想選邊，這件事就留給你們自己處理，我先退一步。",
+          "zh-CN": "我不想选边，这件事就留给你们自己处理，我先退一步。",
+          "en": "I don't want to pick a side. Let the two of you deal with this. I'll step back for now.",
+          "ja": "どちらにも付きたくありません。ここはお二人にお任せして、私は一歩引きます。"
+        },
+        {
+          "zh-TW": "兩邊我都不偏，你們有話直接說開，別把我扯進來。",
+          "zh-CN": "两边我都不偏，你们有话直接说开，别把我扯进来。",
+          "en": "I won't take either side. Talk it out directly, and don't drag me into it.",
+          "ja": "どちらにも偏りません。直接話し合ってください。私を巻き込まないでほしい。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "這事我親自來，不能讓你一個人扛著，我這就點兵過去。",
+          "zh-CN": "这事我亲自来，不能让你一个人扛着，我这就点兵过去。",
+          "en": "I'll handle this myself. You shouldn't carry it alone. I'm gathering troops now.",
+          "ja": "これは私自ら参ります。あなた一人に背負わせるわけにはいきません。すぐ兵を集めましょう。"
+        },
+        {
+          "zh-TW": "好，我親自帶兵過去，有我在，你就放心吧。",
+          "zh-CN": "好，我亲自带兵过去，有我在，你就放心吧。",
+          "en": "Good, I'll lead the troops myself. With me there, you can rest easy.",
+          "ja": "よし、私が自ら兵を率いて行きます。私がいれば安心してください。"
+        },
+        {
+          "zh-TW": "這回我不派人了，我自己去。你等著，我很快就到。",
+          "zh-CN": "这回我不派人了，我自己去。你等着，我很快就到。",
+          "en": "This time I won't send anyone. I'll go myself. Wait for me, I'll be there soon.",
+          "ja": "今回は人は出しません。私自身が参ります。待っていてください、すぐに着きます。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy} 已經打過來了，我這邊頂不住，能不能請你派點人來幫忙？",
+          "zh-CN": "{enemy} 已经打过来了，我这边顶不住，能不能请你派点人来帮忙？",
+          "en": "{enemy} has already attacked, and I can't hold on alone. Could you send some help?",
+          "ja": "{enemy}がすでに攻めてきました。こちらだけでは持ちこたえられません。助けを送っていただけませんか？"
+        },
+        {
+          "zh-TW": "我知道你向來講義氣，{enemy} 這回來勢洶洶，還請你幫我一把。",
+          "zh-CN": "我知道你向来讲义气，{enemy} 这回来势汹汹，还请你帮我一把。",
+          "en": "I know you're a loyal friend. {enemy} is coming at us hard. Please lend me a hand.",
+          "ja": "あなたが義理堅いのは知っています。{enemy}の勢いが激しいのです。どうか力を貸してください。"
+        },
+        {
+          "zh-TW": "{enemy} 快要打到我這邊了，你若肯出兵，我一定記你的情。",
+          "zh-CN": "{enemy} 快要打到我这边了，你若肯出兵，我一定记你的情。",
+          "en": "{enemy} is about to reach my lands. If you send troops, I'll never forget it.",
+          "ja": "{enemy}がもうすぐこちらに迫っています。兵を出していただければ、このご恩は忘れません。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "唉，你不肯幫我啊……那我只能自己想辦法了，心裡有點失望。",
+          "zh-CN": "唉，你不肯帮我啊……那我只能自己想办法了，心里有点失望。",
+          "en": "Ah, you won't help me... Then I'll have to find my own way. I'm a little disappointed.",
+          "ja": "ああ、助けてはくださらないのですか……では自分でなんとかするしかありませんね。少し残念です。"
+        },
+        {
+          "zh-TW": "你這樣讓我很為難，我都開口了，你卻不肯出手。",
+          "zh-CN": "你这样让我很为难，我都开口了，你却不肯出手。",
+          "en": "You've put me in a tough spot. I asked, and you still won't lift a finger.",
+          "ja": "そう言われると困ります。頼んだのに、手を貸してくれないのですね。"
+        },
+        {
+          "zh-TW": "好吧，既然你不願意，我也不勉強，不過咱們的交情，我記下了。",
+          "zh-CN": "好吧，既然你不愿意，我也不勉强，不过咱们的交情，我记下了。",
+          "en": "Alright, if you won't, I won't push. But I'll remember how things stood between us.",
+          "ja": "わかりました、嫌なら無理は言いません。ただ、私たちの間柄は覚えておきますよ。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你送的這份禮我收下了，既然你這麼有心，{general} 我就借你吧。",
+          "zh-CN": "你送的这份礼我收下了，既然你这么有心，{general} 我就借你吧。",
+          "en": "I accept your gift. Since you've been so thoughtful, I'll lend you {general}.",
+          "ja": "贈り物、確かに受け取りました。そこまで気を遣ってくださるなら、{general}をお貸ししましょう。"
+        },
+        {
+          "zh-TW": "這禮物有心意，我原本還不太想答應，現在看來就依你吧。",
+          "zh-CN": "这礼物有心意，我原本还不太想答应，现在看来就依你吧。",
+          "en": "This gift shows real sincerity. I was hesitant before, but now I'll go along with it.",
+          "ja": "心のこもった贈り物ですね。正直まだ迷っていましたが、そういうことなら承知しましょう。"
+        },
+        {
+          "zh-TW": "收了你的禮，我也不好意思推辭了，{general} 就跟你走一趟吧。",
+          "zh-CN": "收了你的礼，我也不好意思推辞了，{general} 就跟你走一趟吧。",
+          "en": "Having accepted your gift, I can hardly refuse now. {general} will go with you.",
+          "ja": "贈り物をいただいた以上、断るのも気が引けます。{general}を同行させましょう。"
+        }
+      ]
+    },
+    "wei": {
+      "accept": [
+        {
+          "zh-TW": "好，這次我派{general}過去，別讓我失望。",
+          "zh-CN": "好，这次我派{general}过去，别让我失望。",
+          "en": "Fine. I'm sending {general}. Don't waste the favor.",
+          "ja": "よかろう。{general}を送ってやる。期待を裏切るな。"
+        },
+        {
+          "zh-TW": "借你{general}一用，事成之後，要有好處給我。",
+          "zh-CN": "借你{general}一用，事成之后，要有好处给我。",
+          "en": "I'll lend you {general}. When it's done, I expect a return.",
+          "ja": "{general}を貸してやろう。事が成ったら、見返りは忘れるな。"
+        },
+        {
+          "zh-TW": "我派{general}去。別以為是白幫的，我記著呢。",
+          "zh-CN": "我派{general}去。别以为是白帮的，我记着呢。",
+          "en": "{general} goes. Don't think this is free. I'm keeping count.",
+          "ja": "{general}を向かわせる。ただ働きだとは思うな、覚えておくぞ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那傢伙一直礙眼，這次我派{general}去會會他。",
+          "zh-CN": "{enemy}那家伙一直碍眼，这次我派{general}去会会他。",
+          "en": "{enemy} has been a thorn in my side. I'm sending {general} to deal with him.",
+          "ja": "{enemy}のやつは目障りでな。{general}を送って相手をしてやる。"
+        },
+        {
+          "zh-TW": "正好，我也想找{enemy}算帳。{general}這就出發。",
+          "zh-CN": "正好，我也想找{enemy}算账。{general}这就出发。",
+          "en": "Perfect timing. I've wanted a word with {enemy} too. {general} leaves now.",
+          "ja": "ちょうどいい、{enemy}には私も用があった。{general}を出そう。"
+        },
+        {
+          "zh-TW": "{enemy}想跟我搶地盤？我派{general}去，讓他知道分寸。",
+          "zh-CN": "{enemy}想跟我抢地盘？我派{general}去，让他知道分寸。",
+          "en": "{enemy} wants to fight over land with me? I'll send {general} to teach him manners.",
+          "ja": "{enemy}が我が領地を狙うだと？{general}を送り、身の程を教えてやる。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "我手上兵力不多，分出去家裡就空了，這次只能跟你說抱歉。",
+          "zh-CN": "我手上兵力不多，分出去家里就空了，这次只能跟你说抱歉。",
+          "en": "I'm short on troops. Send any out and my own walls stand empty. Sorry, not this time.",
+          "ja": "兵が足りぬ。割けば本拠が空になる。すまぬが今回は無理だ。"
+        },
+        {
+          "zh-TW": "兵太少，我要留著守家，沒辦法借你。",
+          "zh-CN": "兵太少，我要留着守家，没办法借你。",
+          "en": "Too few men. I have to keep them home. I can't lend any.",
+          "ja": "兵が少なすぎる。守りに残さねばならん、貸せぬ。"
+        },
+        {
+          "zh-TW": "現在兵少，真的抽不出人，等以後再說吧。",
+          "zh-CN": "现在兵少，真的抽不出人，等以后再说吧。",
+          "en": "I'm too thin on troops right now. Ask me again later.",
+          "ja": "今は兵が薄い。人は出せぬ、また後で話そう。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正在打仗，哪抽得出人來幫你。",
+          "zh-CN": "我这边正在打仗，哪抽得出人来帮你。",
+          "en": "I'm in the middle of a war. I can't spare anyone.",
+          "ja": "こちらは今まさに戦の最中だ。人を割く余裕はない。"
+        },
+        {
+          "zh-TW": "前線吃緊，我的人全在前面，幫不上忙。",
+          "zh-CN": "前线吃紧，我的人全在前面，帮不上忙。",
+          "en": "The front line is tight and all my men are there. Can't help.",
+          "ja": "前線が厳しく、兵は全て前にいる。手助けできん。"
+        },
+        {
+          "zh-TW": "戰事正忙，我沒辦法分身，這次就算了。",
+          "zh-CN": "战事正忙，我没办法分身，这次就算了。",
+          "en": "The fighting keeps me busy. I can't split myself. Let it go this time.",
+          "ja": "戦で手一杯だ。分身はできん、今回は見送ろう。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "我們交情還沒到那步，借兵的事，恕我不能答應。",
+          "zh-CN": "我们交情还没到那步，借兵的事，恕我不能答应。",
+          "en": "We're not close enough for that. I won't lend troops.",
+          "ja": "まだそこまでの仲ではない。兵を貸すことはできん。"
+        },
+        {
+          "zh-TW": "你我還不熟，這麼大的事我不敢隨便答應。",
+          "zh-CN": "你我还不熟，这么大的事我不敢随便答应。",
+          "en": "We barely know each other. I won't agree to something this big.",
+          "ja": "まだ互いをよく知らぬ。これほどの話、軽々しくは受けられん。"
+        },
+        {
+          "zh-TW": "先多走動幾回，交情夠了再來談兵的事。",
+          "zh-CN": "先多走动几回，交情够了再来谈兵的事。",
+          "en": "Let's see each other more first. Then we can talk about troops.",
+          "ja": "まずは往き来を重ねてからだ。兵の話はそれからにしよう。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}也是我的盟友，這下我真為難，兩邊都不想得罪。",
+          "zh-CN": "{enemy}也是我的盟友，这下我真为难，两边都不想得罪。",
+          "en": "{enemy} is my ally too. I'm stuck, and I don't want to offend either side.",
+          "ja": "{enemy}とも盟を結んでいる。困ったものだ、どちらも敵に回したくない。"
+        },
+        {
+          "zh-TW": "你跟{enemy}都是我的朋友，叫我怎麼選？",
+          "zh-CN": "你跟{enemy}都是我的朋友，叫我怎么选？",
+          "en": "You and {enemy} are both my friends. How am I supposed to choose?",
+          "ja": "お前も{enemy}も私の友だ。どちらを選べというのだ？"
+        },
+        {
+          "zh-TW": "這事讓我左右為難，{enemy}那邊我也得顧著。",
+          "zh-CN": "这事让我左右为难，{enemy}那边我也得顾着。",
+          "en": "This leaves me torn. I also have to look after {enemy}.",
+          "ja": "これは板挟みだ。{enemy}の顔も立てねばならん。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "這次我站你這邊，{enemy}那頭就由他自己去處理。",
+          "zh-CN": "这次我站你这边，{enemy}那头就由他自己去处理。",
+          "en": "This time I'm on your side. {enemy} can deal with his own problems.",
+          "ja": "今回はお前の側に付く。{enemy}のことは自分で何とかさせよう。"
+        },
+        {
+          "zh-TW": "權衡過了，還是你這邊對我有利，我幫你。",
+          "zh-CN": "权衡过了，还是你这边对我有利，我帮你。",
+          "en": "I've weighed it. Your side suits me better. I'll help you.",
+          "ja": "考えた結果、お前の側が私の利になる。力を貸そう。"
+        },
+        {
+          "zh-TW": "{enemy}那邊讓他等等，這回我先幫你。",
+          "zh-CN": "{enemy}那边让他等等，这回我先帮你。",
+          "en": "{enemy} can wait. This time I'm helping you first.",
+          "ja": "{enemy}には待ってもらおう。今回はまずお前を助ける。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我站{enemy}那邊，你自己多保重。",
+          "zh-CN": "抱歉，这次我站{enemy}那边，你自己多保重。",
+          "en": "Sorry, this time I'm with {enemy}. Take care of yourself.",
+          "ja": "すまぬが今回は{enemy}の側に付く。自分の身は自分で守れ。"
+        },
+        {
+          "zh-TW": "權衡過了，{enemy}那邊對我比較有利，我幫他。",
+          "zh-CN": "权衡过了，{enemy}那边对我比较有利，我帮他。",
+          "en": "I've weighed it. {enemy}'s side serves me better, so I'm helping him.",
+          "ja": "考えた結果、{enemy}の側が私の利になる。彼を助けよう。"
+        },
+        {
+          "zh-TW": "這回我選{enemy}，別怪我翻臉不認人。",
+          "zh-CN": "这回我选{enemy}，别怪我翻脸不认人。",
+          "en": "This time I'm backing {enemy}. Don't hold it against me.",
+          "ja": "今回は{enemy}を選ぶ。恨むなよ。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "這事我兩邊都不幫，你們自己談吧。",
+          "zh-CN": "这事我两边都不帮，你们自己谈吧。",
+          "en": "I'm not taking either side. You two work it out yourselves.",
+          "ja": "この件は両方とも助けぬ。お前たちで話をつけろ。"
+        },
+        {
+          "zh-TW": "我不想摻和，兩邊都不站，你們自己解決。",
+          "zh-CN": "我不想掺和，两边都不站，你们自己解决。",
+          "en": "I don't want to get involved. I'm standing with neither of you.",
+          "ja": "首を突っ込みたくない。どちらにも付かぬ、自分たちで解決しろ。"
+        },
+        {
+          "zh-TW": "麻煩事我不接，兩邊都不偏，你們慢慢談。",
+          "zh-CN": "麻烦事我不接，两边都不偏，你们慢慢谈。",
+          "en": "I won't take on this mess. I'm not picking a side. Talk it out slowly.",
+          "ja": "面倒ごとは引き受けぬ。どちらにも肩入れはせん、ゆっくり話せ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "既然要我出面，那我親自帶兵過去一趟。",
+          "zh-CN": "既然要我出面，那我亲自带兵过去一趟。",
+          "en": "If you want me involved, then I'll lead the troops there myself.",
+          "ja": "私が出るしかないなら、自ら兵を率いて行こう。"
+        },
+        {
+          "zh-TW": "這事夠分量，我不派人了，我親自去。",
+          "zh-CN": "这事够分量，我不派人了，我亲自去。",
+          "en": "This matters enough. I won't send men. I'm going myself.",
+          "ja": "これは重要だ。兵は送らぬ、私が自ら行く。"
+        },
+        {
+          "zh-TW": "好，我親自出馬，讓你看看我的本事。",
+          "zh-CN": "好，我亲自出马，让你看看我的本事。",
+          "en": "Fine, I'll ride out myself and show you what I can do.",
+          "ja": "よかろう、私自ら出馬して腕前を見せてやろう。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打過來了，你能不能出兵幫我一把？",
+          "zh-CN": "{enemy}已经打过来了，你能不能出兵帮我一把？",
+          "en": "{enemy} is already coming at me. Can you send troops to help?",
+          "ja": "{enemy}がもう攻めてきた。兵を出して手を貸してくれ。"
+        },
+        {
+          "zh-TW": "{enemy}那邊動作很大，我一個人擋不住，拜託你出兵。",
+          "zh-CN": "{enemy}那边动作很大，我一个人挡不住，拜托你出兵。",
+          "en": "{enemy} is moving hard and I can't hold alone. Please send troops.",
+          "ja": "{enemy}が大きく動いている。一人では防ぎきれん、兵を頼む。"
+        },
+        {
+          "zh-TW": "眼看{enemy}就要壓過來，你不幫我，就等著看我的下場吧。",
+          "zh-CN": "眼看{enemy}就要压过来，你不帮我，就等着看我的下场吧。",
+          "en": "{enemy} is about to crush me. If you don't help, you'll see what happens.",
+          "ja": "{enemy}がまもなく押し寄せる。手を貸さぬなら、私の末路を見ることになるぞ。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你不肯出兵？好吧，那我只能自己想辦法了。",
+          "zh-CN": "你不肯出兵？好吧，那我只能自己想办法了。",
+          "en": "You won't send troops? Fine, I'll have to manage on my own.",
+          "ja": "兵を出さぬか？ならば自分で何とかするまでだ。"
+        },
+        {
+          "zh-TW": "連這點忙都不幫，我記下了，下次別指望我。",
+          "zh-CN": "连这点忙都不帮，我记下了，下次别指望我。",
+          "en": "You won't even help with this much. I've noted it. Don't count on me next time.",
+          "ja": "この程度の助けすら出さぬとは。覚えておくぞ、次は当てにするな。"
+        },
+        {
+          "zh-TW": "唉，我就知道你不會管我，算了。",
+          "zh-CN": "唉，我就知道你不会管我，算了。",
+          "en": "Sigh. I knew you wouldn't bother. Forget it.",
+          "ja": "はあ、お前が手を貸さぬことは分かっていた。もういい。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "你這份禮我收下了，既然如此，借兵的事我再考慮考慮。",
+          "zh-CN": "你这份礼我收下了，既然如此，借兵的事我再考虑考虑。",
+          "en": "I accept this gift. Given that, I'll reconsider lending troops.",
+          "ja": "この贈り物は受け取ろう。それならば兵の件、考え直してもよい。"
+        },
+        {
+          "zh-TW": "有心了，這份禮讓我改個主意，兵可以借你。",
+          "zh-CN": "有心了，这份礼让我改个主意，兵可以借你。",
+          "en": "Thoughtful. This gift changes my mind. You can have the troops.",
+          "ja": "心遣い痛み入る。この品で気が変わった、兵を貸そう。"
+        },
+        {
+          "zh-TW": "禮收了，我們的交情又近了點，這次我就答應你。",
+          "zh-CN": "礼收了，我们的交情又近了点，这次我就答应你。",
+          "en": "The gift is taken, and we're a bit closer now. This time I'll agree.",
+          "ja": "贈り物は受け取った。少し仲が深まったな、今回は承知しよう。"
+        }
+      ]
+    },
+    "wu": {
+      "accept": [
+        {
+          "zh-TW": "好，這次的盟約我認。派{general}過去，但話先說在前頭。",
+          "zh-CN": "好，这次的盟约我认。派{general}过去，但话先说在前头。",
+          "en": "Alright, I'll honor this alliance. {general} will go, but let's be clear on terms.",
+          "ja": "よし、この同盟は受けよう。{general}を送る。ただし条件はきちんと決めておこう。"
+        },
+        {
+          "zh-TW": "既然是老交情，{general}我就借你。記得該還的禮，別忘了。",
+          "zh-CN": "既然是老交情，{general}我就借你。记得该还的礼，别忘了。",
+          "en": "Old friends help each other. Take {general}, and don't forget what you owe.",
+          "ja": "昔からの付き合いだ、{general}を貸そう。借りは忘れないでくれ。"
+        },
+        {
+          "zh-TW": "這筆買賣我算過了，划得來。{general}明天就出發。",
+          "zh-CN": "这笔买卖我算过了，划得来。{general}明天就出发。",
+          "en": "I've run the numbers, and it's worth it. {general} leaves tomorrow.",
+          "ja": "計算してみたが割に合う。{general}は明日出発させる。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那傢伙我早看不順眼，這次出兵我樂意得很。",
+          "zh-CN": "{enemy}那家伙我早看不顺眼，这次出兵我乐意得很。",
+          "en": "I've never liked {enemy}. Sending troops against them is a pleasure.",
+          "ja": "{enemy}のことは前から気に食わなかった。今回の出兵は喜んで引き受ける。"
+        },
+        {
+          "zh-TW": "{enemy}欠我的帳還沒算，正好借這次機會討回來。{general}去。",
+          "zh-CN": "{enemy}欠我的账还没算，正好借这次机会讨回来。{general}去。",
+          "en": "{enemy} still owes me, and this is my chance to collect. {general} will go.",
+          "ja": "{enemy}には貸しがまだ残っている。この機会に取り立てよう。{general}を向かわせる。"
+        },
+        {
+          "zh-TW": "你要打{enemy}？那正合我意，{general}隨時可以出發。",
+          "zh-CN": "你要打{enemy}？那正合我意，{general}随时可以出发。",
+          "en": "You want to fight {enemy}? Good, {general} can set out whenever you like.",
+          "ja": "{enemy}と戦うのか？それはちょうどいい、{general}はいつでも出せるぞ。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "說實話，我手上兵不多，分出去怕家裡守不住，這次實在抽不開。",
+          "zh-CN": "说实话，我手上兵不多，分出去怕家里守不住，这次实在抽不开。",
+          "en": "Honestly, I don't have many troops. If I send some away, I can't defend home.",
+          "ja": "正直に言うと兵が少ない。出してしまえば守りが持たない、今回は無理だ。"
+        },
+        {
+          "zh-TW": "江東的兵都在江邊，動一隊就要空一處，這次恕我不能答應。",
+          "zh-CN": "江东的兵都在江边，动一队就要空一处，这次恕我不能答应。",
+          "en": "My men are all along the river. Move one unit and a post goes empty. I can't agree this time.",
+          "ja": "江東の兵はみな川沿いにいる。一隊動かせば持ち場が空く。今回は応じられない。"
+        },
+        {
+          "zh-TW": "兵力吃緊，你的事我放在心上，但現在真的分不出人。",
+          "zh-CN": "兵力吃紧，你的事我放在心上，但现在真的分不出人。",
+          "en": "Our forces are stretched. I take your request seriously, but I truly can't spare anyone.",
+          "ja": "兵が足りなくてな。お前の頼みは気にかけているが、今は本当に人を割けない。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正跟人打仗，前線一刻都離不開人，這回幫不了你。",
+          "zh-CN": "我这边正跟人打仗，前线一刻都离不开人，这回帮不了你。",
+          "en": "I'm fighting a war on my own front and can't spare anyone this time.",
+          "ja": "こちらは今まさに戦の最中だ。前線から一人も離せない、今回は力になれない。"
+        },
+        {
+          "zh-TW": "戰事正熱，哪有空分兵給你，等打完再說吧。",
+          "zh-CN": "战事正热，哪有空分兵给你，等打完再说吧。",
+          "en": "The fighting is hot. I've no time to split my forces. Let's talk after it's over.",
+          "ja": "戦が熾烈でな、兵を分ける暇がない。片がついてからまた話そう。"
+        },
+        {
+          "zh-TW": "我這邊正忙著應付來犯的敵人，實在抽不出人手。",
+          "zh-CN": "我这边正忙着应付来犯的敌人，实在抽不出人手。",
+          "en": "I'm busy dealing with enemies attacking me. I simply can't free up people.",
+          "ja": "攻めてくる敵の相手で手一杯だ。人手を割く余裕がない。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "咱們的交情還沒到那一步，借人這種事，我得先看到誠意。",
+          "zh-CN": "咱们的交情还没到那一步，借人这种事，我得先看到诚意。",
+          "en": "We aren't close enough for this. Lending troops needs more good faith first.",
+          "ja": "まだそこまでの仲じゃない。兵を貸すなら、まず誠意を見せてもらわないとな。"
+        },
+        {
+          "zh-TW": "你我之間還缺點信任，這種大事我不能輕易答應。",
+          "zh-CN": "你我之间还缺点信任，这种大事我不能轻易答应。",
+          "en": "We still lack some trust between us. I can't agree to something this big lightly.",
+          "ja": "お互い、まだ信頼が足りない。こんな大事を軽々しくは受けられない。"
+        },
+        {
+          "zh-TW": "先把之前的約定做到，咱們再談借兵的事，行不行？",
+          "zh-CN": "先把之前的约定做到，咱们再谈借兵的事，行不行？",
+          "en": "Keep the agreements we already have first, then we can talk about troops. Fair?",
+          "ja": "まずは前の約束を果たしてくれ。兵の話はそれからだ、どうだ？"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "{enemy}跟我也有盟約，這下左右為難，誰都不好得罪。",
+          "zh-CN": "{enemy}跟我也有盟约，这下左右为难，谁都不好得罪。",
+          "en": "I'm bound to {enemy} too. I'm stuck between two friends and can't offend either.",
+          "ja": "{enemy}とも同盟を結んでいる。板挟みで、どちらも敵に回せない。"
+        },
+        {
+          "zh-TW": "你我都是朋友，我真不想選邊，這事讓我好好想想。",
+          "zh-CN": "你我都是朋友，我真不想选边，这事让我好好想想。",
+          "en": "You're both my friends. I really don't want to pick a side. Let me think.",
+          "ja": "どちらも大事な友だ。本当は片方に肩入れしたくない。少し考えさせてくれ。"
+        },
+        {
+          "zh-TW": "{enemy}那邊的盟約也還在，我要怎麼說才不傷和氣？",
+          "zh-CN": "{enemy}那边的盟约也还在，我要怎么说才不伤和气？",
+          "en": "My pact with {enemy} still stands. How do I say this without hurting anyone?",
+          "ja": "{enemy}との同盟もまだ生きている。どう言えば角が立たないものか。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "這回我站你這邊，{enemy}那邊我會去解釋，你放心。",
+          "zh-CN": "这回我站你这边，{enemy}那边我会去解释，你放心。",
+          "en": "This time I'm on your side. I'll explain to {enemy}, so don't worry.",
+          "ja": "今回はお前の側につく。{enemy}には私から説明しておく、安心しろ。"
+        },
+        {
+          "zh-TW": "想了想，還是你這邊的理比較說得通，我幫你。",
+          "zh-CN": "想了想，还是你这边的理比较说得通，我帮你。",
+          "en": "Thinking it over, your side makes more sense. I'll help you.",
+          "ja": "考えたが、お前の言い分のほうが筋が通っている。力を貸そう。"
+        },
+        {
+          "zh-TW": "好吧，這次我算你一份，{general}會跟你走。",
+          "zh-CN": "好吧，这次我算你一份，{general}会跟你走。",
+          "en": "Fine, I'm in on this one. {general} will go with you.",
+          "ja": "よし、今回はお前に乗ろう。{general}も一緒に行く。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我得幫{enemy}，盟約在那，我不好食言。",
+          "zh-CN": "抱歉，这次我得帮{enemy}，盟约在那，我不好食言。",
+          "en": "Sorry, I have to help {enemy} this time. The pact is the pact, and I can't break my word.",
+          "ja": "すまないが今回は{enemy}を助ける。同盟がある以上、約束は破れない。"
+        },
+        {
+          "zh-TW": "這次我跟{enemy}站一起，你別怪我，生意歸生意。",
+          "zh-CN": "这次我跟{enemy}站一起，你别怪我，生意归生意。",
+          "en": "This time I'm standing with {enemy}. Don't hold it against me. Business is business.",
+          "ja": "今回は{enemy}の側につく。恨まないでくれ、商いは商いだ。"
+        },
+        {
+          "zh-TW": "衡量下來，{enemy}那邊的好處比較大，我就幫他們。",
+          "zh-CN": "衡量下来，{enemy}那边的好处比较大，我就帮他们。",
+          "en": "Weighing it up, {enemy} offers more, so I'll back them.",
+          "ja": "天秤にかけると{enemy}のほうが得が大きい。今回は向こうに付く。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不幫，你們自己談吧，我不想被捲進去。",
+          "zh-CN": "两边我都不帮，你们自己谈吧，我不想被卷进去。",
+          "en": "I'm not backing either side. You two work it out. I don't want to get dragged in.",
+          "ja": "どちらにも付かない。お前たちで話をつけてくれ、巻き込まれるのはごめんだ。"
+        },
+        {
+          "zh-TW": "這事我不插手，你跟{enemy}之間的事，自己去談。",
+          "zh-CN": "这事我不插手，你跟{enemy}之间的事，自己去谈。",
+          "en": "I'm staying out of this. Settle things between you and {enemy} yourselves.",
+          "ja": "この件には手を出さない。お前と{enemy}のことは自分たちで話し合え。"
+        },
+        {
+          "zh-TW": "兩邊都不站，我守好自己的地盤就好，別把我扯進來。",
+          "zh-CN": "两边都不站，我守好自己的地盘就好，别把我扯进来。",
+          "en": "I'll take neither side. I'll just hold my own ground, so don't drag me in.",
+          "ja": "どちらにも付かず、自分の領地を守るだけだ。巻き込まないでくれ。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "這事我親自出馬，帶著人馬過去，讓你看看江東的分量。",
+          "zh-CN": "这事我亲自出马，带着人马过去，让你看看江东的分量。",
+          "en": "I'll handle this myself and bring my army. Let you see what Jiangdong can do.",
+          "ja": "この件は私が自ら出る。兵を率いて向かう、江東の重みを見せてやろう。"
+        },
+        {
+          "zh-TW": "既然是你開口，我就親自走一趟，帶夠人手，不讓你失望。",
+          "zh-CN": "既然是你开口，我就亲自走一趟，带够人手，不让你失望。",
+          "en": "Since you asked, I'll go in person with plenty of men. You won't be disappointed.",
+          "ja": "お前が頼むなら、私が直々に行こう。人手は十分に連れていく、がっかりはさせないぞ。"
+        },
+        {
+          "zh-TW": "親征就親征，咱們江東說到做到，我人到了，事就成一半。",
+          "zh-CN": "亲征就亲征，咱们江东说到做到，我人到了，事就成一半。",
+          "en": "I'll march in person. Jiangdong keeps its word. Once I'm there, it's half done.",
+          "ja": "自ら出陣しよう。江東は言ったことは必ず果たす。私が着けば半分は片付いたも同然だ。"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打到我這邊來了，你那邊能不能派點人過來幫忙？",
+          "zh-CN": "{enemy}已经打到我这边来了，你那边能不能派点人过来帮忙？",
+          "en": "{enemy} is already pushing into my land. Could you send some men to help?",
+          "ja": "{enemy}がもうこちらに攻め込んできた。そちらから人を回してくれないか？"
+        },
+        {
+          "zh-TW": "我這邊快撐不住了，{enemy}來勢洶洶，拜託你出兵支援一下。",
+          "zh-CN": "我这边快撑不住了，{enemy}来势汹汹，拜托你出兵支援一下。",
+          "en": "I'm barely holding on. {enemy} is coming hard. Please send troops to support me.",
+          "ja": "もう持ちこたえるのがやっとだ。{enemy}の勢いがすごい、援軍を頼めないか。"
+        },
+        {
+          "zh-TW": "{enemy}要打過來了，我手上兵力不夠，你若能出兵，我一定記你的情。",
+          "zh-CN": "{enemy}要打过来了，我手上兵力不够，你若能出兵，我一定记你的情。",
+          "en": "{enemy} is about to attack, and I'm short on troops. If you send help, I'll owe you.",
+          "ja": "{enemy}が攻めてくる。兵が足りない、出兵してくれればきっと恩に着る。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你不出兵啊……算了，我這邊只能自己想辦法，希望你別後悔。",
+          "zh-CN": "你不出兵啊……算了，我这边只能自己想办法，希望你别后悔。",
+          "en": "You won't send troops... Fine, I'll manage on my own. Hope you don't regret it.",
+          "ja": "出してくれないのか……仕方ない、自分でなんとかする。後悔しないことだ。"
+        },
+        {
+          "zh-TW": "這次你不肯幫忙，我記下了。往後咱們的交情，就得重新看看。",
+          "zh-CN": "这次你不肯帮忙，我记下了。往后咱们的交情，就得重新看看。",
+          "en": "You refused to help this time, and I've noted it. We'll have to rethink our friendship.",
+          "ja": "今回は手を貸してくれなかったな、覚えておく。今後の付き合いも考え直さないとな。"
+        },
+        {
+          "zh-TW": "唉，你這樣讓我很為難。下回要是我有事，可別指望我了。",
+          "zh-CN": "唉，你这样让我很为难。下回要是我有事，可别指望我了。",
+          "en": "Ah, you've left me in a tough spot. Don't count on me next time you need something.",
+          "ja": "はぁ、そう来られると困るな。次にお前が困っても、当てにしないでくれ。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "這份禮我收下了，既然你這麼有心，{general}的事，我再想想。",
+          "zh-CN": "这份礼我收下了，既然你这么有心，{general}的事，我再想想。",
+          "en": "I accept this gift. Since you've been so thoughtful, I'll reconsider about {general}.",
+          "ja": "この贈り物は受け取った。これほど心を尽くしてくれたのなら、{general}の件を考え直そう。"
+        },
+        {
+          "zh-TW": "你這份心意我看到了，原本不肯的事，現在我可以鬆口了。",
+          "zh-CN": "你这份心意我看到了，原本不肯的事，现在我可以松口了。",
+          "en": "I see your goodwill. What I refused before, I can now agree to.",
+          "ja": "その心遣いは伝わった。断るつもりだったが、今なら受け入れられる。"
+        },
+        {
+          "zh-TW": "禮都收了，哪能再推辭？好吧，這次出兵的事，咱們好好談。",
+          "zh-CN": "礼都收了，哪能再推辞？好吧，这次出兵的事，咱们好好谈。",
+          "en": "I've taken your gift, so how can I refuse? Fine, let's properly discuss sending troops.",
+          "ja": "贈り物まで受け取っては断れんな。よし、出兵の件はしっかり話し合おう。"
+        }
+      ]
+    },
+    "yuan": {
+      "accept": [
+        {
+          "zh-TW": "好，這個面子我給你，派{general}過去。",
+          "zh-CN": "好，这个面子我给你，派{general}过去。",
+          "en": "Fine, I'll grant you the favor and send {general}.",
+          "ja": "いいだろう、その顔を立ててやる。{general}を送ろう。"
+        },
+        {
+          "zh-TW": "本初出兵，豈有不應之理？{general}即刻動身。",
+          "zh-CN": "本初出兵，岂有不应之理？{general}即刻动身。",
+          "en": "A man of my stature never refuses a call to arms. {general}, go at once.",
+          "ja": "この袁本初が出兵を断るはずがなかろう。{general}、すぐ発て。"
+        },
+        {
+          "zh-TW": "既然你誠意十足，那就借{general}一用，別讓我失望。",
+          "zh-CN": "既然你诚意十足，那就借{general}一用，别让我失望。",
+          "en": "Your sincerity is noted. I'll lend {general}, but don't disappoint me.",
+          "ja": "誠意は伝わった。{general}を貸してやる、がっかりさせるなよ。"
+        }
+      ],
+      "accept.enemy_grudge": [
+        {
+          "zh-TW": "{enemy}那傢伙一向看不順眼，這次我正好收拾他，{general}出發！",
+          "zh-CN": "{enemy}那家伙一向看不顺眼，这次我正好收拾他，{general}出发！",
+          "en": "I've never liked {enemy}. This is my chance to deal with him. {general}, move out!",
+          "ja": "{enemy}のやつは前から気に食わん。ちょうどいい、{general}、出陣だ！"
+        },
+        {
+          "zh-TW": "早就想找{enemy}算帳了，你這次開口正合我意，{general}去吧。",
+          "zh-CN": "早就想找{enemy}算账了，你这次开口正合我意，{general}去吧。",
+          "en": "I've been wanting to settle things with {enemy}. Your timing suits me. Go, {general}.",
+          "ja": "{enemy}とは前々から決着をつけたかった。いいタイミングだ、{general}、行け。"
+        },
+        {
+          "zh-TW": "{enemy}那邊我本來就不痛快，借你{general}，順便敲他一下。",
+          "zh-CN": "{enemy}那边我本来就不痛快，借你{general}，顺便敲他一下。",
+          "en": "I was already irritated with {enemy}. I'll lend you {general} and give him a jab on the side.",
+          "ja": "{enemy}には元々腹が立っていたんだ。{general}を貸して、ついでにあいつを一発殴ってやる。"
+        }
+      ],
+      "refuse.troops_thin": [
+        {
+          "zh-TW": "哎呀，我手上兵本來就不多，借你{general}，家裡就空了，真的不行。",
+          "zh-CN": "哎呀，我手上兵本来就不多，借你{general}，家里就空了，真的不行。",
+          "en": "Ah, I don't have many troops to spare. Lend you {general} and my home would be empty. Not possible.",
+          "ja": "いやあ、兵がもともと少ないんだ。{general}を出したら本拠が空になってしまう、無理だ。"
+        },
+        {
+          "zh-TW": "兵力吃緊啊，要是把{general}派走，城裡誰來守？抱歉了。",
+          "zh-CN": "兵力吃紧啊，要是把{general}派走，城里谁来守？抱歉了。",
+          "en": "My forces are stretched thin. If {general} leaves, who holds the city? Sorry.",
+          "ja": "兵が足りなくてね。{general}を送ったら城は誰が守るんだ？すまないな。"
+        },
+        {
+          "zh-TW": "實在抽不出人來，{general}得留下守家，你另想辦法吧。",
+          "zh-CN": "实在抽不出人来，{general}得留下守家，你另想办法吧。",
+          "en": "I really can't spare anyone. {general} has to stay and guard home. Find another way.",
+          "ja": "本当に人を割けないんだ。{general}は留守を守らせる、ほかをあたってくれ。"
+        }
+      ],
+      "refuse.busy_at_war": [
+        {
+          "zh-TW": "我這邊正打得熱鬧，哪有空派兵給你，等打完再說吧。",
+          "zh-CN": "我这边正打得热闹，哪有空派兵给你，等打完再说吧。",
+          "en": "I'm in the middle of a fight. I can't spare anyone right now. Let's talk when it's over.",
+          "ja": "こっちも今まさに戦の最中だ。兵を割く余裕はないな、終わったらまた話そう。"
+        },
+        {
+          "zh-TW": "前線正吃緊，{general}走不開，你先忍一忍。",
+          "zh-CN": "前线正吃紧，{general}走不开，你先忍一忍。",
+          "en": "The front line is under pressure. {general} can't leave. Bear with it for now.",
+          "ja": "前線が厳しくてな、{general}は動けない。少し我慢してくれ。"
+        },
+        {
+          "zh-TW": "這仗還沒打完，我總不能把人抽走，對不住啊。",
+          "zh-CN": "这仗还没打完，我总不能把人抽走，对不住啊。",
+          "en": "This battle isn't over, and I can't pull people away. Sorry about that.",
+          "ja": "この戦はまだ終わっていない。人を抜くわけにはいかん、悪いな。"
+        }
+      ],
+      "refuse.low_trust": [
+        {
+          "zh-TW": "咱們的交情還沒到那個份上，借兵這種事，我可不敢隨便開口答應。",
+          "zh-CN": "咱们的交情还没到那个份上，借兵这种事，我可不敢随便开口答应。",
+          "en": "We're not close enough for me to lend troops so easily.",
+          "ja": "まだそこまでの仲じゃないだろう。兵を貸すなんて軽々しく答えられんよ。"
+        },
+        {
+          "zh-TW": "你我之間還缺點默契，{general}借出去，萬一出事我可擔不起。",
+          "zh-CN": "你我之间还缺点默契，{general}借出去，万一出事我可担不起。",
+          "en": "We still lack trust. If I send {general} and something goes wrong, I can't take the blame.",
+          "ja": "お互い、まだ信頼が足りないな。{general}を出して何かあったら責任は取れん。"
+        },
+        {
+          "zh-TW": "先多走動走動，交情深了再談借兵也不遲。",
+          "zh-CN": "先多走动走动，交情深了再谈借兵也不迟。",
+          "en": "Let's get to know each other better first. We can talk about troops later.",
+          "ja": "まずはもっと親しくなろう。仲が深まってから兵の話をしても遅くはない。"
+        }
+      ],
+      "dilemma.torn": [
+        {
+          "zh-TW": "唉，{enemy}也是我的盟友，這下我可為難了，兩邊都不好得罪。",
+          "zh-CN": "唉，{enemy}也是我的盟友，这下我可为难了，两边都不好得罪。",
+          "en": "Ugh, {enemy} is my ally too. I'm stuck. I can't offend either side.",
+          "ja": "はあ、{enemy}も私の同盟相手だ。困ったな、どちらも敵に回せん。"
+        },
+        {
+          "zh-TW": "跟{enemy}也有盟約在，這事真難辦，讓我想想怎麼說才不傷和氣。",
+          "zh-CN": "跟{enemy}也有盟约在，这事真难办，让我想想怎么说才不伤和气。",
+          "en": "I'm also bound by an alliance with {enemy}. This is hard. Let me think how to put it kindly.",
+          "ja": "{enemy}とも盟約があるんだ。難しいな、角が立たない言い方を考えさせてくれ。"
+        },
+        {
+          "zh-TW": "兩邊都是朋友，我夾在中間，真不知道該幫誰好。",
+          "zh-CN": "两边都是朋友，我夹在中间，真不知道该帮谁好。",
+          "en": "Both of you are my friends. I'm caught in the middle and don't know who to help.",
+          "ja": "どちらも友人だ。板挟みで、どちらを助けたらいいかわからん。"
+        }
+      ],
+      "dilemma.help_player": [
+        {
+          "zh-TW": "好吧，這次我站你這邊，{general}馬上過去幫忙。",
+          "zh-CN": "好吧，这次我站你这边，{general}马上过去帮忙。",
+          "en": "Alright, this time I'm on your side. {general} will go help right away.",
+          "ja": "よし、今回はお前の味方をする。{general}がすぐ助けに行く。"
+        },
+        {
+          "zh-TW": "權衡過了，還是幫你比較划算，{general}準備出發。",
+          "zh-CN": "权衡过了，还是帮你比较划算，{general}准备出发。",
+          "en": "I've weighed it, and helping you is the better deal. {general}, get ready.",
+          "ja": "考えたが、お前を助けるほうが得だな。{general}、出発の準備だ。"
+        },
+        {
+          "zh-TW": "這次就算我欠你一次，{general}走一趟吧。",
+          "zh-CN": "这次就算我欠你一次，{general}走一趟吧。",
+          "en": "Consider this a favor I owe you. {general}, make the trip.",
+          "ja": "今回はお前に借りができたということで。{general}、一走りしてくれ。"
+        }
+      ],
+      "dilemma.help_enemy": [
+        {
+          "zh-TW": "抱歉，這次我還是挺{enemy}，你就別怪我了。",
+          "zh-CN": "抱歉，这次我还是挺{enemy}，你就别怪我了。",
+          "en": "Sorry, this time I'm backing {enemy}. Don't hold it against me.",
+          "ja": "悪いな、今回は{enemy}につく。恨まないでくれよ。"
+        },
+        {
+          "zh-TW": "{enemy}那邊開的條件比較好，我就站他那邊吧，見諒見諒。",
+          "zh-CN": "{enemy}那边开的条件比较好，我就站他那边吧，见谅见谅。",
+          "en": "{enemy} offered better terms, so I'll side with him. Forgive me.",
+          "ja": "{enemy}のほうが条件がよくてな、あちらにつくよ。許してくれ。"
+        },
+        {
+          "zh-TW": "這回我幫{enemy}，你別往心裡去，下次再說。",
+          "zh-CN": "这回我帮{enemy}，你别往心里去，下次再说。",
+          "en": "I'm helping {enemy} this time. Don't take it personally. Let's talk next time.",
+          "ja": "今回は{enemy}を助ける。気にするな、次の機会にな。"
+        }
+      ],
+      "dilemma.neutral": [
+        {
+          "zh-TW": "兩邊我都不站，你們自己談吧，我就看看熱鬧。",
+          "zh-CN": "两边我都不站，你们自己谈吧，我就看看热闹。",
+          "en": "I won't take sides. You two sort it out. I'll just watch.",
+          "ja": "どちらにもつかん。お前たちで話をつけてくれ、俺は見物だ。"
+        },
+        {
+          "zh-TW": "這事我不插手，你跟{enemy}之間的恩怨，自己解決吧。",
+          "zh-CN": "这事我不插手，你跟{enemy}之间的恩怨，自己解决吧。",
+          "en": "I'm staying out of this. Settle your differences with {enemy} yourself.",
+          "ja": "この件には手を出さん。お前と{enemy}の因縁は自分で片付けろ。"
+        },
+        {
+          "zh-TW": "我兩邊都不偏，有話你們直接談，別拉我下水。",
+          "zh-CN": "我两边都不偏，有话你们直接谈，别拉我下水。",
+          "en": "I won't favor either side. Talk to each other directly and leave me out.",
+          "ja": "どちらにも肩入れしない。話があるなら直接してくれ、俺を巻き込むな。"
+        }
+      ],
+      "royal.accept": [
+        {
+          "zh-TW": "既然你開口，我親自率軍過去，看看誰敢擋路。",
+          "zh-CN": "既然你开口，我亲自率军过去，看看谁敢挡路。",
+          "en": "Since you asked, I'll lead the army myself. Let's see who dares block us.",
+          "ja": "お前が頼むなら、俺自ら兵を率いて行こう。誰が邪魔をするか見ものだ。"
+        },
+        {
+          "zh-TW": "這陣仗我就親自來一趟，排場總要做足，你放心。",
+          "zh-CN": "这阵仗我就亲自来一趟，排场总要做足，你放心。",
+          "en": "I'll come in person. A proper show is needed. Rest assured.",
+          "ja": "ここは俺が直々に出向こう。格式は大事だからな、安心しろ。"
+        },
+        {
+          "zh-TW": "我本人帶隊過去，這麼大的事，不親自露面怎麼行？",
+          "zh-CN": "我本人带队过去，这么大的事，不亲自露面怎么行？",
+          "en": "I'll lead the troops myself. For something this big, I must show my face.",
+          "ja": "俺自ら率いて行く。これほどの大事に顔を出さずしてどうする？"
+        }
+      ],
+      "askhelp.ask": [
+        {
+          "zh-TW": "{enemy}已經打到門口了，你能不能派{general}來幫我一把？",
+          "zh-CN": "{enemy}已经打到门口了，你能不能派{general}来帮我一把？",
+          "en": "{enemy} is already at my gates. Could you send {general} to help me?",
+          "ja": "{enemy}がもう門まで迫っている。{general}を寄越して助けてくれないか？"
+        },
+        {
+          "zh-TW": "{enemy}那邊來勢洶洶，我這邊快撐不住了，拜託你出兵。",
+          "zh-CN": "{enemy}那边来势汹汹，我这边快撑不住了，拜托你出兵。",
+          "en": "{enemy} is pressing hard, and I can barely hold on. Please send troops.",
+          "ja": "{enemy}の攻めが激しくて、もう持ちこたえられそうにない。兵を頼む。"
+        },
+        {
+          "zh-TW": "眼看{enemy}就要壓過來，算我求你，派{general}來支援吧。",
+          "zh-CN": "眼看{enemy}就要压过来，算我求你，派{general}来支援吧。",
+          "en": "{enemy} is about to crash down on me. I'm begging you. Send {general} to support me.",
+          "ja": "{enemy}がすぐそこまで来ている。頼む、{general}を寄越して支援してくれ。"
+        }
+      ],
+      "askhelp.decline": [
+        {
+          "zh-TW": "你這樣袖手旁觀，我往後還怎麼跟你講信義？真讓我失望。",
+          "zh-CN": "你这样袖手旁观，我往后还怎么跟你讲信义？真让我失望。",
+          "en": "Refusing to help when I'm in danger? How can I trust you after this? I'm disappointed.",
+          "ja": "見捨てるのか。これでは信義もなにもあったものじゃない。がっかりだ。"
+        },
+        {
+          "zh-TW": "哼，你不肯出兵，那我自己打，以後別指望我替你撐場面。",
+          "zh-CN": "哼，你不肯出兵，那我自己打，以后别指望我替你撑场面。",
+          "en": "Hmph, you won't send troops, so I'll fight alone. Don't expect me to back you up later.",
+          "ja": "ふん、出さないならそれでいい。自分で戦うさ。今後、俺を当てにするな。"
+        },
+        {
+          "zh-TW": "唉，這次你不幫忙，我只能認了，希望你別後悔。",
+          "zh-CN": "唉，这次你不帮忙，我只能认了，希望你别后悔。",
+          "en": "Sigh. You won't help, so I'll have to accept it. I hope you don't regret it.",
+          "ja": "はあ、今回は手を貸してくれないか。仕方ない、後悔しないでくれよ。"
+        }
+      ],
+      "gift.reconsider": [
+        {
+          "zh-TW": "哎，你這份禮這麼有心，好吧，{general}我就借你，別再送了。",
+          "zh-CN": "哎，你这份礼这么有心，好吧，{general}我就借你，别再送了。",
+          "en": "Well, this gift shows real thought. Fine, I'll lend you {general}. No more gifts, though.",
+          "ja": "おお、これほど心のこもった贈り物なら仕方ない。{general}を貸そう、もう十分だ。"
+        },
+        {
+          "zh-TW": "禮數周到，我就給個面子吧，{general}過去，別讓我白費心。",
+          "zh-CN": "礼数周到，我就给个面子吧，{general}过去，别让我白费心。",
+          "en": "You've been so courteous. I'll give you face. {general}, go, and don't waste my effort.",
+          "ja": "礼を尽くしてくれたのだから、顔を立てよう。{general}、行ってくれ。無駄にしないでくれよ。"
+        },
+        {
+          "zh-TW": "這排場做得不錯，我心情好了，{general}就借你這一回。",
+          "zh-CN": "这排场做得不错，我心情好了，{general}就借你这一回。",
+          "en": "That was a fine display. I'm in a better mood now. I'll lend {general} this once.",
+          "ja": "いい演出だったな、気分がよくなった。今回は{general}を貸してやる。"
+        }
+      ]
+    }
+  }
+}

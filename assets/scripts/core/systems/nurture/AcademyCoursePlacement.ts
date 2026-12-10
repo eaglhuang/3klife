@@ -14,6 +14,10 @@ export type AcademyMentorRarity = 'R' | 'SR' | 'SSR';
 
 export interface IAcademyCourseMentor {
     id: string;
+    /** 來源：教官武將（缺省＝teacher）或師門支援卡（support，PROG-2-11386） */
+    source?: 'teacher' | 'support';
+    /** 支援卡的 cardId（source 為 support 時；此時 id 同為 cardId） */
+    cardId?: string;
     name: string;
     /** 目前好感 0～100（本回合訓練前） */
     bond: number;
