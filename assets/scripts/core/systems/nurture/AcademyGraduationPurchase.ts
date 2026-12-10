@@ -23,7 +23,7 @@ import {
     type AcademySkillTier,
 } from './AcademySkillPointLedger';
 import {
-    spendKnowledge,
+    purchaseTacticWithKnowledge,
     type AcademyKnowledgeLedger,
     type KnowledgeTacticPurchaseResult,
 } from './AcademyKnowledgeLedger';
@@ -124,7 +124,7 @@ export function purchaseTactic(
 
 /**
  * 以統一學識點帳本購買一個戰法（Lv1）：計價同 purchaseTactic（累計 → 提示折扣 → 季折扣 → 單季上限），
- * 餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。失敗時回傳原帳本物件。
+ * 實際邏輯只在 AcademyKnowledgeLedger.purchaseTacticWithKnowledge（單一實作，避免兩處分叉）。失敗時回傳原帳本物件。
  */
 export function purchaseTacticFromKnowledge(
     ledger: AcademyKnowledgeLedger,
@@ -132,13 +132,5 @@ export function purchaseTacticFromKnowledge(
     tier: AcademySkillTier,
     options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number; turn?: number },
 ): KnowledgeTacticPurchaseResult {
-    const price = quoteTacticPrice(tier, options);
-    if (!withinSeasonCap(options.spentThisSeason, price)) {
-        return { ok: false, ledger, price, reason: 'season-cap' };
-    }
-    const paid = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
-    if (!paid.ok) {
-        return { ok: false, ledger, price, reason: paid.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };
-    }
-    return { ok: true, ledger: paid.ledger, price };
+    return purchaseTacticWithKnowledge(ledger, tacticId, tier, options);
 }

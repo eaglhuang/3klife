@@ -16,7 +16,7 @@ import {
     upgradeFacilityWithKnowledge,
 } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { createLedger } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
-import { purchaseTactic } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
+import { purchaseTactic, purchaseTacticFromKnowledge } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
 
 function sumOf(ledger: AcademyKnowledgeLedger, kind: 'earn' | 'spend'): number {
     return ledger.entries.filter((e) => e.kind === kind).reduce((s, e) => s + e.amount, 0);
@@ -193,6 +193,21 @@ export function createAcademyKnowledgeLedgerSuite(): TestSuite {
         assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger({ balance: 0, earned: 1, spent: 3 })), '花費大於入帳無法還原 → 空');
         assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger({ balance: -1, earned: 0, spent: 1 })), '負數 → 空');
         assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger('oops')), '非物件 → 空');
+    });
+
+    suite.test('買戰法：AcademyGraduationPurchase.purchaseTacticFromKnowledge 與 purchaseTacticWithKnowledge 結果完全相同（單一實作，不分叉）', () => {
+        const cases: Array<{ points: number; tier: 'small' | 'medium' | 'large'; opts: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number; turn?: number } }> = [
+            { points: 500, tier: 'small', opts: { purchasesThisSeason: 0, spentThisSeason: 0 } },
+            { points: 500, tier: 'medium', opts: { purchasesThisSeason: 2, spentThisSeason: 10, hintLevel: 1, seasonDiscountPct: 5, turn: 7 } },
+            { points: 1, tier: 'large', opts: { purchasesThisSeason: 0, spentThisSeason: 0 } },
+            { points: 9999, tier: 'large', opts: { purchasesThisSeason: 0, spentThisSeason: 99999 } },
+        ];
+        for (const c of cases) {
+            const ledger = fundedLedger(c.points);
+            const a = purchaseTacticFromKnowledge(ledger, 'T-X', c.tier, c.opts);
+            const b = purchaseTacticWithKnowledge(ledger, 'T-X', c.tier, c.opts);
+            assert.equals(JSON.stringify(b), JSON.stringify(a), `${c.tier}/${c.points} 兩條路徑結果須一致`);
+        }
     });
 
     suite.test('存檔讀回：明細中不合法的筆數略過，其餘保留', () => {
