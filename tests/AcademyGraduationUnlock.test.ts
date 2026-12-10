@@ -87,6 +87,8 @@ async function playToGraduation(r: Rig, afterTurn?: () => Promise<void>): Promis
         await r.ctrl.confirm();
         if (afterTurn) await afterTurn();
     }
+    // 結業年女神祈禱的結果面板要先按確定，結業結算才會開
+    await r.ctrl.dismissPrayer();
 }
 
 async function academyTasks(r: Rig): Promise<TaskQueryResult['tasks']> {
