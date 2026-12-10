@@ -10,6 +10,12 @@ import { settleYearEndPrayer, tallyYearRing, tallyYearTrain } from '../assets/sc
 import { computeMentorGratitude } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
 import { ACADEMY_YEARS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { ACADEMY_TOTAL_TURNS } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { academyGraduationYear, buildGraduationSettleInput, usesGraduationSettle } from '../assets/scripts/core/systems/nurture/AcademyGraduationWire';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 
 const CHILD = { id: 'k', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: [] } as unknown as GeneralConfig;
 const MENTORS = [{ id: 'm1', bond: 60, specialty: 'str' as const }];
@@ -23,6 +29,19 @@ function snap(stats = 150, extra: Partial<AcademyStateSnapshot> = {}): AcademySt
     for (let i = 0; i < 6; i++) t = tallyYearTrain(t, 'str');
     t = tallyYearRing(t, 'str');
     return { ...t, ...extra, learnedTactics: ['TAC_A'], learnedTraits: ['TRT_A'] };
+}
+
+function wireSession(): GameSession {
+    const session = new GameSession();
+    session.setRosterStore(new InMemoryRosterStore([{ ...CHILD }]));
+    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+    session.setRandomSource(() => 0.4);
+    return session;
+}
+
+/** 修業走完的快照：回合在最後一回合、帶年度累計與教官（接線測試用） */
+function finishedSnap(extra: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
+    return { ...snap(150), currentTurn: ACADEMY_TOTAL_TURNS, graduated: true, ...extra };
 }
 
 export function createAcademyGraduationSettleSuite(): TestSuite {
@@ -184,6 +203,80 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
             try { settleAcademyGraduation(CHILD, snap(), { year: bad, prayerMentors: MENTORS }); } catch (e) { thrown = e; }
             assert.equals(true, thrown instanceof AcademyGraduationError);
         }
+    });
+
+    suite.test('接線：GameSession.graduateFromAcademy 走結算入口，回傳 steps 且評級蓋章與結算一致', async () => {
+        const session = wireSession();
+        const s0 = finishedSnap();
+        const result = await session.graduateFromAcademy('k', s0);
+        assert.isTrue(result !== null);
+        const steps = (result as unknown as { steps?: readonly { id: string }[] }).steps;
+        assert.equals('prayer,rating,mentor,factors', (steps ?? []).map((x) => x.id).join(','));
+        // 祈禱已入帳：寫進武將的五維高於祈禱前快照
+        assert.isTrue((result!.general.str ?? 0) > s0.stats.str);
+        assert.equals(result!.grade, (session.roster.find((g) => g.id === 'k') as unknown as { graduationRating: string }).graduationRating);
+    });
+
+    suite.test('接線：結算快照回傳給呼叫端（祈禱已記錄、graduated），輸入快照不被改動', async () => {
+        const session = wireSession();
+        const s0 = finishedSnap();
+        const before = JSON.stringify(s0);
+        const result = await session.graduateFromAcademy('k', s0);
+        const settled = (result as unknown as { snapshot?: AcademyStateSnapshot }).snapshot;
+        assert.isTrue(!!settled && settled.graduated === true);
+        assert.isTrue((settled!.goddessPrayer?.results ?? []).length > 0);
+        assert.equals(before, JSON.stringify(s0));
+    });
+
+    suite.test('接線：同一份快照結業兩次不重複入帳（特質、因子、戰法冪等）', async () => {
+        const session = wireSession();
+        const s0 = finishedSnap();
+        await session.graduateFromAcademy('k', s0);
+        const once = session.roster.find((g) => g.id === 'k')!;
+        const traits = (once.learnedTraits ?? []).join(',');
+        const factors = JSON.stringify((once as unknown as { academyGraduationFactors?: unknown }).academyGraduationFactors ?? []);
+        const tactics = (once.learnedTactics ?? []).join(',');
+        await session.graduateFromAcademy('k', s0);
+        const twice = session.roster.find((g) => g.id === 'k')!;
+        assert.equals(traits, (twice.learnedTraits ?? []).join(','));
+        assert.equals(factors, JSON.stringify((twice as unknown as { academyGraduationFactors?: unknown }).academyGraduationFactors ?? []));
+        assert.equals(tactics, (twice.learnedTactics ?? []).join(','));
+    });
+
+    suite.test('舊路徑鎖定：快照沒有年度累計（舊存檔）時維持直接結業，不加祈禱、不帶 steps', async () => {
+        const session = wireSession();
+        const legacy = { ...finishedSnap() } as Partial<AcademyStateSnapshot>;
+        delete legacy.yearTrainByStat; delete legacy.yearRingByStat;
+        const s0 = legacy as AcademyStateSnapshot;
+        const direct = applyAcademyGraduation(CHILD, s0, { tacticsGrantedBySkillApi: true, greenCandidates: s0.academyHintCandidates });
+        const result = await session.graduateFromAcademy('k', s0);
+        assert.equals(direct.grade, result!.grade);
+        assert.equals(direct.general.str, result!.general.str);
+        assert.equals(s0.stats.str, result!.general.str);
+        assert.equals(undefined, (result as unknown as { steps?: unknown }).steps);
+    });
+
+    suite.test('接線換算：結業年由快照回合換算且落在合法範圍；缺回合視為最後一年', () => {
+        const last = academyGraduationYear({ currentTurn: ACADEMY_TOTAL_TURNS });
+        assert.equals(last, academyGraduationYear({ currentTurn: undefined as unknown as number }));
+        assert.equals(1, academyGraduationYear({ currentTurn: 1 }));
+        assert.isTrue(last >= 1);
+        assert.equals(last, academyGraduationYear({ currentTurn: ACADEMY_TOTAL_TURNS + 99 }));
+        // 結算入口接受這個年份（不拋錯）
+        const r = settleAcademyGraduation(CHILD, finishedSnap(), buildGraduationSettleInput(finishedSnap()));
+        assert.equals(true, r.snapshot.graduated);
+    });
+
+    suite.test('接線換算：有年度累計才走結算入口；沒有教官時不傳師恩羈絆；失敗年不算零失敗', () => {
+        const s = finishedSnap();
+        assert.equals(true, usesGraduationSettle(s));
+        const legacy = { ...s } as Partial<AcademyStateSnapshot>;
+        delete legacy.yearTrainByStat;
+        assert.equals(false, usesGraduationSettle(legacy as AcademyStateSnapshot));
+        assert.equals(undefined, buildGraduationSettleInput(s).mentorBonds);
+        assert.equals(true, buildGraduationSettleInput(s).flawlessYear);
+        const failed = { ...s, chronicles: [{ turn: ACADEMY_TOTAL_TURNS, title: '訓練失敗', description: '', highlightScore: 0 }] } as AcademyStateSnapshot;
+        assert.equals(false, buildGraduationSettleInput(failed).flawlessYear);
     });
 
     return suite;
