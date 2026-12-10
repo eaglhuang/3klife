@@ -5,7 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { ACADEMY_GODDESS_PRAYER_CONFIG as CFG, computeGoddessPrayer, type AcademyGoddessPrayerInput, type AcademyGoddessPrayerResult } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
 import { buildAcademyGoddessPrayerView } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayerView';
-import { ACADEMY_TOTAL_TURNS } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_TOTAL_TURNS, isAcademyYearEnd } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { ACADEMY_YEAR_TURNS } from '../assets/scripts/core/systems/nurture/AcademyYear2HomeView';
 import { PRAYER_SEGMENTS, PRAYER_SEGMENTS_FINAL, PRAYER_TOTAL_SEC, PRAYER_TOTAL_SEC_FINAL } from '../assets/scripts/ui/core/AcademyGoddessPrayerTimeline';
 import { academyTotalYears, buildPrayerFxPlan, isFinalPrayerYear, resultForFx } from '../assets/scripts/ui/core/AcademyGoddessPrayerFxAdapter';
@@ -34,6 +34,17 @@ export function createAcademyGoddessPrayerFxAdapterSuite(): TestSuite {
     suite.test('學年總數讀常數：總回合 ÷ 每學年回合', () => {
         assert.equals(Math.floor(ACADEMY_TOTAL_TURNS / ACADEMY_YEAR_TURNS), academyTotalYears());
         assert.equals(2, academyTotalYears(36, 18));
+    });
+
+    suite.test('兩學年常數：每學年 18 回合、共 36 回合；祈禱在第 18、36 回合共 2 次，結業年判斷讀常數', () => {
+        assert.equals(18, ACADEMY_YEAR_TURNS);
+        assert.equals(36, ACADEMY_TOTAL_TURNS);
+        const prayerTurns: number[] = [];
+        for (let t = 1; t <= ACADEMY_TOTAL_TURNS; t++) if (isAcademyYearEnd(t)) prayerTurns.push(t);
+        assert.equals('18,36', prayerTurns.join(','));
+        assert.equals(2, academyTotalYears());
+        assert.equals(false, isFinalPrayerYear(1));
+        assert.equals(true, isFinalPrayerYear(2));
     });
 
     suite.test('兩學年制：第 2 學年是結業年、第 1 學年不是', () => {
