@@ -13,7 +13,7 @@ import {
     careerMarkTpDiscount,
     topCareerMarksForBreeding,
 } from '../../core/systems/nurture/AcademyInheritAndMarks';
-import type { AcademyStateSnapshot, AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
 
 export type AcademyInheritTextLookup = (key: string) => string;
 
@@ -25,8 +25,8 @@ export const ACADEMY_INHERIT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.academy.mark.longzhong': '隆中奇謀印記',
     'ui.academy.mark.default': '宗族學府印記',
     'ui.academy.mark.pedigree_hint': '生平印記：{0}（遺傳採計最高 2 枚）',
-    'ui.academy.inherit.title_midterm': '第 12 回合・期中先祖感應',
-    'ui.academy.inherit.title_rite': '第 24 回合・弱冠先祖感應',
+    'ui.academy.inherit.title_midterm': `第 ${ACADEMY_MIDTERM_TURN} 回合・期中先祖感應`,
+    'ui.academy.inherit.title_rite': `第 ${ACADEMY_COMING_OF_AGE_TURN} 回合・弱冠先祖感應`,
     'ui.academy.inherit.hit': '先祖「{0}」顯靈！領悟 {1} +{2}',
     'ui.academy.inherit.hit_apt': '先祖「{0}」顯靈！領悟 {1} +{2}、兵種適性躍升（{3}）',
     'ui.academy.inherit.miss': '先祖「{0}」靜觀其變，尚未顯靈～ 且看下回蓄勢再發！',
@@ -97,7 +97,7 @@ export function buildAncestralInheritView(
     const lookup = options.lookup ?? IDENTITY_LOOKUP;
     const title = textOf(
         lookup,
-        record.turn === 12 ? 'ui.academy.inherit.title_midterm' : 'ui.academy.inherit.title_rite',
+        record.turn === ACADEMY_MIDTERM_TURN ? 'ui.academy.inherit.title_midterm' : 'ui.academy.inherit.title_rite',
     );
     const ancestor = options.ancestorName?.trim() || textOf(lookup, 'ui.academy.inherit.default_ancestor');
     const statName = academyStatDisplayName(record.targetStat, lookup);
@@ -122,8 +122,8 @@ export function buildAncestralInheritView(
 }
 
 /**
- * 比對打斷點前後的學府快照，取出「這一步新產生」的第 12／24 回合開獎紀錄並轉成顯示模型。
- * 第 24 回合若期中（第 12 回合）沒中，標示保底感應生效。宿主在 MIDTERM／COMING_OF_AGE 打斷點
+ * 比對打斷點前後的學府快照，取出「這一步新產生」的期中／弱冠回合開獎紀錄並轉成顯示模型。
+ * 弱冠回合若期中沒中，標示保底感應生效。宿主在 MIDTERM／COMING_OF_AGE 打斷點
  * 結算後呼叫，沒有新開獎時回傳空陣列。
  */
 export function newAncestralInheritViews(
@@ -138,7 +138,7 @@ export function newAncestralInheritViews(
         .map((record) => buildAncestralInheritView(record, {
             ancestorName: options.ancestorName,
             lookup: options.lookup,
-            pityActive: record.turn === 24 && history.some((r) => r.turn === 12 && !r.triggered),
+            pityActive: record.turn === ACADEMY_COMING_OF_AGE_TURN && history.some((r) => r.turn === ACADEMY_MIDTERM_TURN && !r.triggered),
         }));
 }
 
