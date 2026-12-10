@@ -130,6 +130,8 @@ export class BattleTileBuffLifecycleManager {
       lane: unit.lane,
       depth: unit.depth,
       buffText: buff.text,
+      stat: buff.stat,
+      op: buff.op,
       attackDelta,
       hpDelta,
       // 倍數（×3、÷5 的 3、5）：腳下特效依此分級

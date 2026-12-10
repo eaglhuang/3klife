@@ -13,8 +13,11 @@ const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'];
 
 interface TipTopic { id: string; titleKey: string; lineKeys: string[] }
 
+/** 主檔＋分檔（resources/i18n/parts/HELPTIPS.{locale}.json）合併後的字串表 */
 function readDict(locale: string): Record<string, string> {
-    return JSON.parse(fs.readFileSync(path.join(ROOT, `i18n/${locale}.json`), 'utf8')) as Record<string, string>;
+    const main = JSON.parse(fs.readFileSync(path.join(ROOT, `i18n/${locale}.json`), 'utf8')) as Record<string, string>;
+    const part = JSON.parse(fs.readFileSync(path.join(ROOT, `i18n/parts/HELPTIPS.${locale}.json`), 'utf8')) as Record<string, string>;
+    return { ...main, ...part };
 }
 
 function readTopics(): TipTopic[] {

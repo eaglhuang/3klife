@@ -1,26 +1,106 @@
 {
   "version": 1,
-  "_comment": "遊戲內說明提示（新玩法）。每則 2～4 句白話，文字在 i18n（zh-TW／zh-CN／en／ja），本檔只放鍵名。引導官口吻，代號用 {@ui.guide.name}。文字不可出現 AI／系統。",
+  "_comment": "遊戲內說明提示（新玩法）。每則 2～4 句白話，文字在 i18n 分檔 resources/i18n/parts/HELPTIPS.{locale}.json，本檔只放鍵名。引導官口吻，代號用 {@ui.guide.name}。文字不可出現 AI／系統。",
   "topics": [
     {
       "id": "season_chronicle",
       "titleKey": "help.tip.season_chronicle.title",
-      "lineKeys": ["help.tip.season_chronicle.1", "help.tip.season_chronicle.2", "help.tip.season_chronicle.3"]
+      "lineKeys": [
+        "help.tip.season_chronicle.1",
+        "help.tip.season_chronicle.2",
+        "help.tip.season_chronicle.3"
+      ]
     },
     {
       "id": "rival_diplomacy",
       "titleKey": "help.tip.rival.title",
-      "lineKeys": ["help.tip.rival.1", "help.tip.rival.2", "help.tip.rival.3"]
+      "lineKeys": [
+        "help.tip.rival.1",
+        "help.tip.rival.2",
+        "help.tip.rival.3"
+      ]
     },
     {
       "id": "prisoner",
       "titleKey": "help.tip.prisoner.title",
-      "lineKeys": ["help.tip.prisoner.1", "help.tip.prisoner.2", "help.tip.prisoner.3"]
+      "lineKeys": [
+        "help.tip.prisoner.1",
+        "help.tip.prisoner.2",
+        "help.tip.prisoner.3"
+      ]
     },
     {
       "id": "gift",
       "titleKey": "help.tip.gift.title",
-      "lineKeys": ["help.tip.gift.1", "help.tip.gift.2", "help.tip.gift.3"]
+      "lineKeys": [
+        "help.tip.gift.1",
+        "help.tip.gift.2",
+        "help.tip.gift.3"
+      ]
+    },
+    {
+      "id": "visit",
+      "titleKey": "help.tip.visit.title",
+      "lineKeys": [
+        "help.tip.visit.1",
+        "help.tip.visit.2",
+        "help.tip.visit.3"
+      ]
+    },
+    {
+      "id": "war",
+      "titleKey": "help.tip.war.title",
+      "lineKeys": [
+        "help.tip.war.1",
+        "help.tip.war.2",
+        "help.tip.war.3"
+      ]
+    },
+    {
+      "id": "beauty",
+      "titleKey": "help.tip.beauty.title",
+      "lineKeys": [
+        "help.tip.beauty.1",
+        "help.tip.beauty.2",
+        "help.tip.beauty.3"
+      ]
+    },
+    {
+      "id": "grocery",
+      "titleKey": "help.tip.grocery.title",
+      "lineKeys": [
+        "help.tip.grocery.1",
+        "help.tip.grocery.2",
+        "help.tip.grocery.3"
+      ]
+    },
+    {
+      "id": "ally_reinforce",
+      "titleKey": "help.tip.ally.title",
+      "lineKeys": [
+        "help.tip.ally.1",
+        "help.tip.ally.2",
+        "help.tip.ally.3",
+        "help.tip.ally.4"
+      ]
+    },
+    {
+      "id": "ally_gift",
+      "titleKey": "help.tip.ally_gift.title",
+      "lineKeys": [
+        "help.tip.ally_gift.1",
+        "help.tip.ally_gift.2",
+        "help.tip.ally_gift.3"
+      ]
+    },
+    {
+      "id": "intel_purchase",
+      "titleKey": "help.tip.intel.title",
+      "lineKeys": [
+        "help.tip.intel.1",
+        "help.tip.intel.2",
+        "help.tip.intel.3"
+      ]
     }
   ]
 }
