@@ -147,6 +147,16 @@
       "charge"
     ]
   },
+  "dodge": {
+    "_comment": "PROG-2-10671：主將閃避音（沿用既有 wave 音檔）；clips 隨機挑一、volume 為隨機範圍。",
+    "clips": [
+      "wave"
+    ],
+    "volume": [
+      0.6,
+      0.8
+    ]
+  },
   "attack": {
     "clips": {
       "unit-attack-common": [
