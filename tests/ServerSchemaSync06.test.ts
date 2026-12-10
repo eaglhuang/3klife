@@ -8,7 +8,7 @@
  *   4. 端到端：竄改路徑的 /sync/delta 回 400，存檔快照不被改寫
  */
 import { assert, TestSuite } from './TestRunner';
-import { SYNC_PATCH_ROOT_KEYS, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
+import { SYNC_PATCH_ROOT_KEYS, validateSyncFullSaveKeys, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
 import { createDefaultPlayerStore, createSyncApp, PlayerStore } from '../server/src/sync';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
@@ -56,6 +56,16 @@ export function createServerSchemaSync06Suite(): TestSuite {
         assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: 'discoveryLevel', value: 1 }]) !== null);
     });
 
+    suite.test('/sync/full 存檔頂層欄位：白名單內通過，白名單外、陣列、禁用欄位被拒', () => {
+        assert.isTrue(validateSyncFullSaveKeys({ discoveryLevel: 1, roster: [] }) === null);
+        assert.isTrue(validateSyncFullSaveKeys({}) === null);
+        assert.isTrue(validateSyncFullSaveKeys({ secretKey: 1 }) !== null);
+        assert.isTrue(validateSyncFullSaveKeys({ discoveryLevel: 1, extra: 1 }) !== null);
+        assert.isTrue(validateSyncFullSaveKeys([]) !== null);
+        assert.isTrue(validateSyncFullSaveKeys(null) !== null);
+        assert.isTrue(validateSyncFullSaveKeys(JSON.parse('{"__proto__":{"x":1}}')) !== null);
+    });
+
     suite.test('非 RFC 6902 的 op 與非物件 patch 被拒絕', () => {
         assert.isTrue(validateSyncPatchPaths([{ op: 'move', path: '/deck/0', from: '/deck/1' }]) !== null);
         assert.isTrue(validateSyncPatchPaths([null]) !== null);
@@ -65,6 +75,52 @@ export function createServerSchemaSync06Suite(): TestSuite {
     suite.test('原型污染段在任何位置都被拒絕', () => {
         assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/roster/0/__proto__/polluted', value: 1 }]) !== null);
         assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/constructor/prototype/x', value: 1 }]) !== null);
+    });
+
+    suite.test('經濟巢狀欄位：合法值通過', () => {
+        const ok = validateSyncPatchPaths([
+            { op: 'replace', path: '/economy', value: { treasury: { gold: 100, grain: 50 }, personalGold: { G1: 20 } } },
+            { op: 'replace', path: '/marketListings', value: [{ id: 'L1', sellerId: 'G1', itemId: 'ITEM_GOOD_TEA_ROAST', count: 3, unitPriceGold: 10, buyerId: null, createdSeason: 1, settledAt: null }] },
+            { op: 'replace', path: '/marketListings/0/count', value: 2 },
+            { op: 'replace', path: '/generalProductStock', value: { G1: { ITEM_GOOD_TEA_ROAST: 5 } } },
+            { op: 'replace', path: '/lifeSkills', value: { G1: { cooking: 12.5 } } },
+        ]);
+        assert.isTrue(ok === null, String(ok));
+    });
+
+    suite.test('經濟巢狀欄位：負數、非有限數、超量被拒', () => {
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/economy', value: { treasury: { gold: -1, grain: 0 }, personalGold: {} } }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/economy/treasury/gold', value: -5 }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/economy/treasury/grain', value: 1e12 }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/economy/treasury/gold', value: Infinity }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/generalProductStock', value: { G1: { tea: -2 } } }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/generalProductStock/G1/tea', value: 1.5 }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/generalProductStock/G1/tea', value: 1e9 }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/lifeSkills', value: { G1: { cooking: -3 } } }]) !== null);
+    });
+
+    suite.test('經濟巢狀欄位：掛單格式錯誤被拒（缺欄、數量非正整數、數量超上限）', () => {
+        const base = { id: 'L1', sellerId: 'G1', itemId: 'tea', count: 3, unitPriceGold: 10 };
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/marketListings', value: [{ ...base, id: '' }] }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/marketListings', value: [{ ...base, itemId: undefined }] }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/marketListings', value: [{ ...base, count: 0 }] }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/marketListings/0', value: { ...base, count: 1.5 } }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/marketListings/0/count', value: -1 }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/marketListings', value: [{ ...base, count: 999999 }] }]) !== null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/marketListings', value: { not: 'array' } }]) !== null);
+    });
+
+    suite.test('經濟巢狀欄位：lifeWorks 與 __practiceQuota 交由各自解析器，不在此掃描', () => {
+        const ok = validateSyncPatchPaths([
+            { op: 'replace', path: '/lifeSkills', value: { G1: { cooking: 1 }, lifeWorks: { works: [{ score: -1 }] }, __practiceQuota: { x: -2 } } },
+            { op: 'replace', path: '/lifeSkills/lifeWorks', value: { works: [{ score: -1 }] } },
+        ]);
+        assert.isTrue(ok === null, String(ok));
+    });
+
+    suite.test('經濟巢狀欄位：remove 不檢值；非經濟欄位不受影響', () => {
+        assert.isTrue(validateSyncPatchPaths([{ op: 'remove', path: '/marketListings/0' }]) === null);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/roster/0/str', value: -95 }]) === null);
     });
 
     suite.test('端到端：竄改路徑的 /sync/delta 回 400，存檔快照不被改寫', async () => {

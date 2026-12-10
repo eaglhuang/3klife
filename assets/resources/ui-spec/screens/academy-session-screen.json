@@ -5,7 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "academy-session-main",
-  "skin": "nurture-flow-default",
+  "skin": "academy-stage-default",
   "validation": {
     "devices": [
       "phone-16-9",

@@ -31,6 +31,7 @@ import { TACTIC_REASON_NO_POINTS, TACTIC_REASON_WEATHER, tacticReasonText } from
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UltimateSelectPopup, UltimateSkillItem, UNASSIGNED_ULTIMATE_SKILL_ID } from './UltimateSelectPopup';
 import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
+import { bindLongPressPreview } from '../core/LongPressPreview';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
@@ -82,6 +83,9 @@ export class ActionCommandComposite extends CompositePanel {
     /** 計謀不可用的原因（由 setTacticSummary 傳入，用於點擊時的 Toast 說明） */
     private _tacticReason: string | null = null;
     private _tacticsButton: Button | null = null;
+    /** 這次按壓已進入長按預覽（CLICK 要略過） */
+    private _tacticsPreviewHeld: () => boolean = () => false;
+    private _previewHintShown = false;
     private _duelButtonNode: Node | null = null;
     private _duelLocked = false;
     /** 鎖定時按鈕第二行的字：一般是「鎖定」，主將已在棋盤上是「已出陣」 */
@@ -175,6 +179,7 @@ export class ActionCommandComposite extends CompositePanel {
         this._usedUltimateSkillIds.clear();
         // 預先建好奧義小窗：範本載入要好幾幀，等到玩家第一次點「發動」才建，面板會空著一陣子（issue #2238）
         if (this.node.scene) this._ensureUltimatePopup();
+        this._refreshUltimateState();
     }
 
     public setTacticSummary(label: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void {
@@ -310,7 +315,14 @@ export class ActionCommandComposite extends CompositePanel {
         this._endTurnNode?.on(Button.EventType.CLICK, this._onEndTurnClick, this);
         this._tacticsButton = binder.getNode('TacticsBtn')?.getComponent(Button) ?? null;
         applyTacticsDim(this._tacticsButton, this._tacticEnabled, this._tacticsStyle);
-        binder.getNode('TacticsBtn')?.on(Button.EventType.CLICK, this._onTacticsClick, this);
+        const tacticsBtn = binder.getNode('TacticsBtn');
+        tacticsBtn?.on(Button.EventType.CLICK, this._onTacticsClick, this);
+        // 長按預覽傷害（PROG-2-11160）：放開只收起預覽，不施放
+        if (tacticsBtn) {
+            this._tacticsPreviewHeld = bindLongPressPreview(this, tacticsBtn,
+                () => services().event.emit(EVENT_NAMES.SkillPreviewRequested, { sourceType: 'tactic' }),
+                () => services().event.emit(EVENT_NAMES.SkillPreviewEnded, {}));
+        }
         binder.getNode('DuelBtn')?.on(Button.EventType.CLICK, this._onDuelClick, this);
         this._duelButtonNode = binder.getNode('DuelBtn');
         this._applyDuelLock();
@@ -339,6 +351,9 @@ export class ActionCommandComposite extends CompositePanel {
             services().event.on('hud-ultimate-requested', () => this._onUltimateClick()),
             services().event.on(EVENT_NAMES.GeneralSpChanged, this._onSpChanged.bind(this)),
             services().event.on(EVENT_NAMES.GeneralSkillUsed, this._onSkillUsed.bind(this)),
+            services().event.on(EVENT_NAMES.GeneralVitalityChanged, (d: { faction: Faction }) => {
+                if (d.faction === Faction.Player) this._refreshUltimateState();
+            }),
         );
     }
 
@@ -366,19 +381,27 @@ export class ActionCommandComposite extends CompositePanel {
             // 滿格時改由金色圓形光環表現，藍色環隱藏，避免方框殘影
             this._spRingSprite.node.active = !isReady;
         }
-        this._setReadyPulse(isReady);
-        this._applyUltimateDim(isReady);
+        // 精力不夠時就算 SP 滿也不亮「發動」：灰鈕並寫原因，點開小窗可看詳細（PROG-2-11191）
+        const lowVitality = (this._ultimateSkills?.[0]?.vitalityBlockedPct?.() ?? null) !== null;
+        const castable = isReady && !lowVitality;
+        this._setReadyPulse(castable);
+        this._applyUltimateDim(castable);
 
         // 更新奧義標籤（SP滿→發動，SP未滿→奧義）
         if (this._ultLabel) {
-            this._ultLabel.string = services().i18n.t(isReady ? 'ui.ultimate.ready' : 'ui.ultimate.label');
+            this._ultLabel.string = services().i18n.t(castable ? 'ui.ultimate.ready' : 'ui.ultimate.label');
         }
 
         // 更新 SP 百分比數字（SP 滿時隱藏）
         if (this._spPctLabel) {
-            this._spPctLabel.node.active = !isReady;
-            if (!isReady) this._spPctLabel.string = `SP ${pct}%`;
+            this._spPctLabel.node.active = !castable;
+            if (!castable) this._spPctLabel.string = lowVitality ? services().i18n.t('ui.ultimate.vitality_short') : `SP ${pct}%`;
         }
+    }
+
+    /** 以目前 SP 重繪奧義鈕（精力或奧義清單變動時用） */
+    private _refreshUltimateState(): void {
+        this._onSpChanged({ faction: Faction.Player, sp: this._currentSp, maxSp: this._maxSp });
     }
 
     /**
@@ -489,6 +512,10 @@ export class ActionCommandComposite extends CompositePanel {
             : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
 
         this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
+        if (!this._previewHintShown) {
+            this._previewHintShown = true;
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.battle.preview.hint') });
+        }
     }
 
     /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */
@@ -656,6 +683,7 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 計謀：通知父節點 */
     private _onTacticsClick(): void {
+        if (this._tacticsPreviewHeld()) return;
         // 不可用時先說明原因（灰掉的按鈕點了不能沒有回饋），再擋下
         if (!this._tacticClickable) this._toastTacticsBlocked();
         if (!this._tacticClickable) return;
