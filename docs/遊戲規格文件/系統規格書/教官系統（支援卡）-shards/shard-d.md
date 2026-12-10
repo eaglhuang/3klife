@@ -106,8 +106,8 @@ if (session.card_A.template_id ∈ synergy_group.partners &&
 | 借用來源 | 好友或他玩家的武將快照（羈絆、點撥戰法）；不限好友 |
 | 不消耗對方 | 借用不消耗、不鎖定、不寫回原主存檔，只給借用者這次學府培育加成 |
 | 羈絆上限降級 | 借來的卡羈絆 = min(原值, `bondCap`)，建議 3 |
-| 每學年次數 | 每學年最多借 `yearlyBorrowLimit` 次（建議 2），學年 = 4 季 |
-| 同卡冷卻 | 同一原主的同一張武將借用後，隔 `sameCardCooldownSeasons` 季（建議 2）才能再借 |
+| 每學年次數 | 每學年最多借 `yearlyBorrowLimit` 次（建議 2），學年 = 18 回合（兩學年共 36 回合，取 ACADEMY_YEAR_TURNS） |
+| 同卡冷卻 | 同一原主的同一張武將借用後，隔 `sameCardCooldownTurns` 回合（建議 2，待 PM 校準）才能再借 |
 | 點撥戰法 | 最多保留兩招（hintTactics） |
 | 卡面倍率 | 固定 `borrowMult`（建議 1），不隨原主武將變動 |
 | 擋下順序 | 快照不合法 → 借自己 → 本學年次數已滿 → 同卡冷卻中 |
@@ -131,7 +131,7 @@ Schema（借用紀錄，只存借用人端）：
 - 每局最多借 1 張（`ACADEMY_BORROWED_DECK_MAX_PER_RUN`）：超出或 cardKey 重複的借用卡不進可選清單，列為 dropped。
 - 借用卡在清單中標記 `borrowed: true`，key 為 cardKey；羈絆再依 `academy-borrow-rules.json` 的 `bondCap` 夾限一次。
 - 預設編成只放自有卡（依清單順序前 5 位），第 6 格不自動借用，由玩家選擇。
-- 測試 12 案（`tests/AcademyBorrowedDeck.test.ts`）。尚未接線：入學選卡畫面、ServiceLoader、存檔欄位。
+- 測試 12 案（`tests/AcademyBorrowedDeck.test.ts`）；學年以回合計（12/10 修正：原以季計，`seasonsPerYear` 改為 `turnsPerYear`＝18，對應 PR #3772 兩學年常數）。尚未接線：入學選卡畫面、ServiceLoader、存檔欄位。
 
 ---
 
