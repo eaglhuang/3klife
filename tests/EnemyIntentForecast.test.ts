@@ -158,6 +158,7 @@ export function createEnemyIntentForecastSuite(): TestSuite {
                 getDeployRuntime: none, getHUD: none, getBattleLogPanel: none, getBattleScenePanel: none, getBoardRenderer: none,
                 setPlayerGeneral: noop, setEnemyGeneral: noop, refreshBattleViews: noop, setIsAdvancingTurn: noop,
                 getIsAdvancingTurn: () => false, setIsDrainingCombatVisual: noop, clearCombatVisualQueue: noop, cancelPendingSkillTargeting: noop,
+                resetBridgeForRematch: noop,
             });
             assert.isTrue(await flow.restartBattle());
             assert.equals(ctrl.state.visionRadius, 3);
