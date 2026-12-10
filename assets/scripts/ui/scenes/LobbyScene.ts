@@ -6094,6 +6094,8 @@ export class LobbyScene extends Component {
                 }
                 : null,
             mapLayout,
+            // 勢力圖演出的跳過鈕（PROG-2-11256）：沿用既有 i18n 鍵
+            mapSkipLabels: { skip: services().i18n.t('fun.stage.skip'), skipAll: services().i18n.t('ui.hallMission.report.skipAll') },
         });
         host.node.active = false;
         this._sortieHint = this._createSortieHint(host.node);
@@ -6101,7 +6103,7 @@ export class LobbyScene extends Component {
         this._refreshLobbyHallTopbar();
         // 換季勢力圖聚焦（UI-2-0151）：大廳開著就播，沒開就留到下次開大廳播一次
         if (mapLayout && mapCatalog && provinceFile?.provinces) {
-            const config = { layout: mapLayout, catalog: mapCatalog, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
+            const config = { layout: mapLayout, catalog: { ...mapCatalog, playerSeat: services().session.playerHallMapSeat }, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
             // 州歸屬依最新勢力推算（PROG-2-10479）：注入州中心與根據地，之後換季、事件後讀取即最新
             const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
             services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
@@ -6111,7 +6113,9 @@ export class LobbyScene extends Component {
             this._refreshHallMapOwners();
             this._sessionEventUnsubscribers.push(
                 services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
-                    const events = (payload as RivalSeasonEventsPayload | undefined)?.events ?? [];
+                    // 季事件總線（PROG-2-10480）是超集：優先取走，取不到才退回 payload（季演出 PROG-11256）
+                    const drained = services().session.drainWorldEvents();
+                    const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
                     this._refreshHallMapOwners?.();
                     const steps = buildHallMapTurnSteps(events, config);
                     if (!hasHallMapFocus(steps)) return;
