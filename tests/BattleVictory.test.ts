@@ -129,7 +129,7 @@ export function createBattleVictorySuite(): TestSuite {
         await popup.showResult('enemy-win', undefined, undefined, false, 'fortress');
         assert.equals('主將倒下，我軍潰敗，再接再厲！', shown[0].description);
         assert.equals('撤退', shown[1].title, '回合用盡標題仍是撤退');
-        assert.equals('時限已到仍未破敵，我軍鳴金撤兵。', shown[1].description);
+        assert.equals('時限到，攻方未取勝。', shown[1].description);
         assert.equals('主動撤退，本場判定戰敗。', shown[2].description, '玩家主動撤退');
         assert.equals('我軍奪下敵營，敵軍不戰自潰！', shown[3].description);
         assert.equals('敵方突破防線，再接再厲！', shown[4].description);

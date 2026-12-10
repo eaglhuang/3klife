@@ -112,7 +112,7 @@ export function timeUpVerdictLine(
     const tail = tie
         ? (verdict.winner === 'player-win'
             ? tr('battle.timeup.tail.tie_player', '雙方不分軒輊，判我方勝。')
-            : tr('battle.timeup.tail.tie_enemy', '雙方不分軒輊，判敵方勝。'))
+            : tr('battle.timeup.tail.tie_enemy', '雙方不分軒輊，攻方未取勝。'))
         : (verdict.winner === 'player-win'
             ? tr('battle.timeup.tail.player_better', '我軍進度較優。')
             : tr('battle.timeup.tail.enemy_better', '敵軍進度較優。'));

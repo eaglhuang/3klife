@@ -99,6 +99,7 @@ import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpe
 import { buildBattlefieldReconForEncounter } from '../../core/systems/BattlefieldRecon';
 import { buildEnvScoutLines } from '../core/EnvScoutPresenter';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
+import { consumeLobbyPrepare } from '../../core/systems/DefeatDiagnosis';
 import { createSortieState } from '../../core/systems/SortieDeploy';
 import { resolveEnemyReserve } from '../../core/systems/QuickResolveGate';
 import type { UnveilingEvent } from '../../core/systems/Unveiling';
@@ -1258,6 +1259,12 @@ export class LobbyScene extends Component {
         });
         this._mountScheduler = scheduler;
         this._installMountDemandHooks(scheduler);
+        // 戰敗結算按「回去整備」（PROG-2-11134）：直接開出陣編成（補建掛鉤裝好後呼叫才建得出面板）；
+        // 年終換年待辦或開場進行中時讓原流程優先
+        if (consumeLobbyPrepare() && !this._isOpeningInProgress()
+            && !isYearEndRolloverPending(services().session.gameTime, services().session.yearEndDefenseYear)) {
+            void this._openSortieSetup();
+        }
         // 守城打完回大廳還停在第 4 季：不等其餘面板，先補建換年會用到的面板就自動換年（PROG-2-10163）
         if (isYearEndRolloverPending(services().session.gameTime, services().session.yearEndDefenseYear)) {
             void this._resumeYearEndRolloverEarly(scheduler);

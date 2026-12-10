@@ -71,7 +71,7 @@ import { deployedTroopsOf, quickResolveConfig, resolveEnemyReserve, type QuickRe
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { services } from '../../core/managers/ServiceLoader';
 import { BattlePerformanceTracker, EMPTY_PERFORMANCE, formatPerformance, type BattlePerformance } from '../../core/systems/BattleRecordStats';
-import { BattleHighlightTracker, buildBattleHighlights } from '../../core/systems/BattleHighlights';
+import { appendRetreatAdviceRow, BattleHighlightTracker, buildBattleHighlights } from '../../core/systems/BattleHighlights';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
 import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
@@ -126,7 +126,7 @@ import { EnemyLastWordsStage } from './EnemyLastWordsStage';
 import type { ResultReliefView } from '../../shared/ResultDetailSections';
 import { StoryPlayer } from "../../shared/story/StoryPresentation";
 import type { StoryTriggerResult } from "../../shared/api/ApiCommands";
-import { defeatAdviceLabel, defeatDiagnosisLines, diagnoseDefeat, queueBattleTip, type DefeatReason } from "../../core/systems/DefeatDiagnosis";
+import { defeatAdviceLabel, defeatDiagnosisLines, diagnoseDefeat, queueBattleTip, queueLobbyPrepare, retreatAdvice, type DefeatReason } from "../../core/systems/DefeatDiagnosis";
 import {
   BATTLE_FLOW_FX,
   playBattleFlowEffectAtBoardCenter,
@@ -630,11 +630,11 @@ export class BattleUIBridge {
         done?.(outcome === 'started');
       });
     });
-    // 下一步建議（PROG-2-9712）：打法問題就帶著軍師提醒再戰；實力差距就回大廳整備
+    // 下一步建議（PROG-2-9712）：打法問題就帶著軍師提醒再戰；實力差距或撤退就回大廳直接開出陣編成
     bindNodeEvent(c.resultPopup?.node, 'advice', () => {
       const advice = this._defeatAdvice;
       this._defeatAdvice = null;
-      if (advice?.advice === 'prepare' && externalHandlers.onBack) { externalHandlers.onBack(); return; }
+      if (advice?.advice === 'prepare' && externalHandlers.onBack) { queueLobbyPrepare(); externalHandlers.onBack(); return; }
       if (advice) queueBattleTip(advice.tip);
       externalHandlers.onReplay();
     });
@@ -1848,11 +1848,7 @@ export class BattleUIBridge {
     }, gender, services().battle.getSnapshot().turn + stats.deploys);
     const i18n = services().i18n;
     const name = i18n.t('ui.guide.name');
-    const troopName = (type: string): string => {
-      const key = `battle.troop.${type}`;
-      const text = i18n.t(key);
-      return text && text !== key ? text : this.toTroopName(type as TroopType);
-    };
+    const troopName = (type: string): string => this._troopDisplayName(type);
     const params = card.cause === 'counter' ? card.params.map(troopName) : card.params;
     session.setAmiTutor(grantAmiTutor(session.amiTutor));
     void session.save().catch((error) => UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 阿米教學旗標存檔失敗', error));
@@ -1864,13 +1860,19 @@ export class BattleUIBridge {
     };
   }
 
+  private _troopDisplayName(type: string): string {
+    const key = `battle.troop.${type}`;
+    const text = services().i18n.t(key);
+    return text && text !== key ? text : this.toTroopName(type as TroopType);
+  }
+
   /**
-   * 戰敗才診斷（PROG-2-9712）：主動撤退是玩家自己的決定、極速決戰沒有打法可評，這兩種不給敗因；
+   * 戰敗才診斷（PROG-2-9712）：極速決戰沒有打法可評，不給敗因。
+   * 主動撤退不挑打法毛病，只依兵種／戰力給一句整備建議（PROG-2-11134）；
    * 回合用盡也帶 retreated，但那是時限到，照常診斷。
    */
   private _diagnoseDefeat(data: { result: string; retreated?: boolean; cause?: string }): DefeatReason[] {
     if (data.result !== 'enemy-win' || data.cause === 'auto') return [];
-    if (data.retreated === true && data.cause !== 'time-up') return [];
     const ctrl = this.ctx.ctrl;
     const state = ctrl?.state;
     if (!ctrl || !state) return [];
@@ -1879,6 +1881,14 @@ export class BattleUIBridge {
       const g = state.getGeneral(faction);
       return g ? g.str + g.int + g.lea : 0;
     };
+    if (data.retreated === true && data.cause !== 'time-up') {
+      return [retreatAdvice({
+        playerDeploys: stats.playerRecs,
+        enemyDeploys: stats.enemyRecs,
+        playerGeneralStats: statSum(Faction.Player),
+        enemyGeneralStats: statSum(Faction.Enemy),
+      }, hlTranslate, (type) => this._troopDisplayName(type))];
+    }
     return diagnoseDefeat({
       playerTurns: services().battle.getSnapshot().turn,
       playerDeploys: stats.deploys,
@@ -2092,7 +2102,9 @@ export class BattleUIBridge {
     const outcome = data.result === 'player-win' ? 'victory' : data.result === 'enemy-win' ? 'defeat' : 'stalemate';
     // 援兵救場：解圍標題、敗因直接展開，且不列勝因（PROG-2-10601）
     c.resultPopup?.setRelief?.(relief);
-    c.resultPopup?.setHighlights?.(buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up'));
+    const highlightRows = buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up');
+    // 撤退建議不能藏在收合的明細裡（PROG-2-11134）：有戰報重點時加一列；沒有重點時明細本來就全部展開
+    c.resultPopup?.setHighlights?.(appendRetreatAdviceRow(highlightRows, diagnosis[0], hlTranslate));
     this.highlights.reset();
     const popup = c.resultPopup;
     const generalId = c.pg?.id;
