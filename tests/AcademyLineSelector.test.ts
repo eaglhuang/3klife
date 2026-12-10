@@ -309,5 +309,67 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         }
     });
 
+    // ── 學府節點事件類別（lineevt）：9 類事件 → 對照表節點鍵 → 情境鍵 → 選句 ──
+    const NODE_EVENTS: { event: AcademyLineEvent; contextKey: string }[] = [
+        { event: { kind: 'enroll' }, contextKey: 'academy-enroll-greet' },
+        { event: { kind: 'training_success' }, contextKey: 'academy-train-success' },
+        { event: { kind: 'training_fail' }, contextKey: 'academy-train-fail' },
+        { event: { kind: 'rest' }, contextKey: 'academy-rest' },
+        { event: { kind: 'summer_camp' }, contextKey: 'academy-summer-camp' },
+        { event: { kind: 'coming_of_age' }, contextKey: 'academy-coming-of-age' },
+        { event: { kind: 'buy_skill' }, contextKey: 'academy-buy-skill' },
+        { event: { kind: 'hall_upgrade' }, contextKey: 'academy-hall-upgrade' },
+        { event: { kind: 'mentor_thanks' }, contextKey: 'academy-mentor-thanks' },
+    ];
+
+    suite.test('學府節點事件：9 類事件都對得到專屬情境鍵', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            assert.equals(contextKey, academyEventContextKey(event), `${event.kind} 情境鍵`);
+        }
+    });
+
+    suite.test('學府節點事件：selectAcademyLine 依事件類別取句，原性格有句時 source=same', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            const bank = fakeBank({ [`${contextKey}|Wise`]: `${event.kind} 句` });
+            const sel = selectAcademyLine(bank, event, 'Wise');
+            assert.equals(`${event.kind} 句`, sel.text, `${event.kind} 取到句子`);
+            assert.equals(contextKey, sel.contextKey, `${event.kind} 情境鍵回報`);
+            assert.equals('same', sel.source, `${event.kind} 原性格`);
+        }
+    });
+
+    suite.test('學府節點事件：性格篩選——同情境只取該性格的句子', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            const bank = fakeBank({ [`${contextKey}|Brave`]: '勇句', [`${contextKey}|Wise`]: '智句' });
+            assert.equals('智句', selectAcademyLine(bank, event, 'Wise').text, `${event.kind} Wise 取智句`);
+            assert.equals('勇句', selectAcademyLine(bank, event, 'Brave').text, `${event.kind} Brave 取勇句`);
+        }
+    });
+
+    suite.test('學府節點事件：原性格缺句時退回同情境他性格（source=other），全缺回空字串', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            const sel = selectAcademyLine(fakeBank({ [`${contextKey}|Playful`]: '退回句' }), event, 'Brave');
+            assert.equals('退回句', sel.text, `${event.kind} 退回取句`);
+            assert.equals('other', sel.source, `${event.kind} 來源為他性格`);
+            const none = selectAcademyLine(fakeBank({}), event, 'Brave');
+            assert.equals('', none.text, `${event.kind} 全缺回空字串`);
+            assert.equals('none', none.source, `${event.kind} 全缺 source=none`);
+        }
+    });
+
+    suite.test('學府節點事件：真實台詞庫，每類事件 × 四種性格都取得到句（不走退回），連續兩次不重複', () => {
+        const bank = realBank();
+        for (const { event } of NODE_EVENTS) {
+            for (const personality of PERSONALITIES) {
+                const sel = selectAcademyLine(bank, event, personality);
+                assert.equals('same', sel.source, `${event.kind}/${personality} 不走退回`);
+                assert.isTrue(sel.text.length > 0 && !/AI|系統/.test(sel.text), `${event.kind}/${personality} 句子可用`);
+            }
+            const first = selectAcademyLine(bank, event, 'Loyal');
+            const second = selectAcademyLine(bank, event, 'Loyal', { lastLineId: first.lineId });
+            assert.isTrue(second.text.length > 0 && second.text !== first.text, `${event.kind} 第二次避開上一句`);
+        }
+    });
+
     return suite;
 }

@@ -14,8 +14,10 @@ import {
 import {
     createAcademySnapshot,
     previewAcademyTrain,
+    recordAcademyOutingBond,
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { failRateReductionOf } from '../assets/scripts/core/systems/nurture/AcademyFacilityBonus';
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { academyGradeOf, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -261,6 +263,68 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.equals(JSON.stringify(first), JSON.stringify(again.prayer), '回傳第一次的結果');
         assert.isTrue(again.snapshot === final, '快照原樣');
         assert.equals(1, again.snapshot.goddessPrayer!.results.length, '沒有重領');
+    });
+
+    suite.test('enginewire2：學堂等級減失敗率（百分點），下限 0，0 級不變', () => {
+        let sawReduced = false;
+        let sawFloor = false;
+        for (let energy = 0; energy <= 100; energy += 5) {
+            const base = makeSnapshot('fail-rate', { energy });
+            const f0 = previewAcademyTrain(base, 'str', 0).failRate;
+            assert.equals(f0, previewAcademyTrain({ ...base, facilityLevel: 0 }, 'str', 0).failRate, '0 級不變');
+            for (let level = 1; level <= 5; level++) {
+                const f = previewAcademyTrain({ ...base, facilityLevel: level }, 'str', 0).failRate;
+                const expected = Math.max(0, f0 - failRateReductionOf(level) / 100);
+                assert.isTrue(Math.abs(f - expected) < 1e-9, `energy ${energy} level ${level}：${f} 應為 ${expected}`);
+                assert.isTrue(f >= 0, '下限 0');
+                if (f0 - failRateReductionOf(level) / 100 > 0.001 && failRateReductionOf(level) > 0) sawReduced = true;
+                if (f0 > 0 && f === 0) sawFloor = true;
+            }
+        }
+        assert.isTrue(sawReduced, '至少一組真的降了失敗率');
+        assert.isTrue(sawFloor, '至少一組降到 0 下限');
+    });
+
+    suite.test('enginewire2：每回合結束把五維總分追加到 turnTotalHistory（舊檔缺值從空開始）', () => {
+        let s = makeSnapshot('hist');
+        assert.isTrue(s.turnTotalHistory === undefined, '舊快照缺值');
+        for (let i = 0; i < 3; i++) {
+            s = resolveAcademyAction(s, TRAIN_STR);
+            const total = ACADEMY_STAT_KEYS.reduce((sum, k) => sum + s.stats[k], 0);
+            assert.equals(i + 1, s.turnTotalHistory!.length, `第 ${i + 1} 回合後筆數`);
+            assert.equals(total, s.turnTotalHistory![i], '最新一筆等於當下五維總分');
+        }
+    });
+
+    suite.test('enginewire2：turnTotalHistory 上限 36 筆，只留最新', () => {
+        const old = Array.from({ length: 36 }, (_, i) => 100 + i);
+        const s = resolveAcademyAction(makeSnapshot('hist-cap', { turnTotalHistory: old }), TRAIN_STR);
+        assert.equals(36, s.turnTotalHistory!.length, '維持 36 筆');
+        assert.equals(101, s.turnTotalHistory![0], '最舊一筆被擠掉');
+        assert.equals(ACADEMY_STAT_KEYS.reduce((sum, k) => sum + s.stats[k], 0), s.turnTotalHistory![35], '最新在尾端');
+    });
+
+    suite.test('enginewire2：外出相遇把好感寫入指令與冪等鍵記進快照', () => {
+        const { after } = findEncounterChild();
+        const rec = after.lastOutingEncounter!;
+        assert.equals(1, after.outingBondFavorWrites!.length, '一條好感寫入');
+        assert.equals(rec.generalId, after.outingBondFavorWrites![0].generalId, '對象一致');
+        assert.equals(rec.favorDelta, after.outingBondFavorWrites![0].giftValue, '增量一致');
+        assert.equals(1, after.outingBondWriteKeys!.length, '一把冪等鍵');
+    });
+
+    suite.test('enginewire2：重入安全，同一筆相遇再記一次不會重複寫入', () => {
+        const { after } = findEncounterChild();
+        const again = recordAcademyOutingBond(recordAcademyOutingBond(after));
+        assert.equals(1, again.outingBondFavorWrites!.length, '沒有重複');
+        assert.equals(JSON.stringify(after.outingBondWriteKeys), JSON.stringify(again.outingBondWriteKeys), '冪等鍵不變');
+    });
+
+    suite.test('enginewire2：沒有相遇或舊快照時不長出羈絆欄位', () => {
+        let s = makeSnapshot('no-meet');
+        s = resolveAcademyAction(s, { actionType: 'OUTING' });
+        assert.isTrue(s.outingBondFavorWrites === undefined, '不長寫入欄位');
+        assert.isTrue(s.outingBondWriteKeys === undefined, '不長鍵欄位');
     });
 
     return suite;
