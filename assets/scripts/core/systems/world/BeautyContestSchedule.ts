@@ -154,7 +154,7 @@ export function selectNpcEntrants(
         byLord.set(w.lordId, [...(byLord.get(w.lordId) ?? []), w]);
     }
     const picked: LordWoman[] = [];
-    const lordIds = [...byLord.keys()].sort();
+    const lordIds = Array.from(byLord.keys()).sort();
     for (const lordId of lordIds) {
         const ranked = (byLord.get(lordId) ?? [])
             .slice()
