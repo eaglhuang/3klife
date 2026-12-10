@@ -378,7 +378,11 @@ import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type Poo
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
-import { giftToFemale, normalizeFemaleSystemState, type FemaleSystemState } from '../systems/FemaleSystemState';
+import { giftToFemale, giftToMale, normalizeFemaleSystemState, type FemaleSystemState } from '../systems/FemaleSystemState';
+import { parseGiftGains, profileOrEmpty, resolveGiveGift, type GiveGiftResult } from '../systems/GiftGive';
+import type { GiftReactionTone } from '../systems/GiftPreferenceHint';
+import giftGainsData from '../../../resources/data/gift-preference-hint.json';
+import lifeProfileData from '../../../resources/data/life-profile.json';
 import { unveilDueGenerals, UnveilingEvent, UnveilingGeneral, UNVEILING_AGE, GENERAL_STATUS_UNVEILED } from '../systems/Unveiling';
 import { injectCatalystFactor, markCatalystUsed, type CatalystGeneral } from '../systems/GeneCatalyst';
 import { advanceBreedingSeason, clampRosterPregnancySeasons, holdPregnancyVigor } from '../systems/BreedingSystem';
@@ -2583,6 +2587,34 @@ export class GameSession implements AcademyRecordPort {
             this._bumpLordDeed('gift');
         }
         return this._femaleSystem.giftAffection[uid] ?? 0;
+    }
+
+    /**
+     * 送禮（PROG-2-11409）：經共用 API item.consume 扣一件成品（API 唯一寫入口），再依標籤與喜好加好感。
+     * 女將寫入 giftAffection（與 giftFemale 同一表）；男將寫入 maleGiftAffection。
+     * react 由畫面傳入（GiftReactionService 需先載入標籤檔）。扣貨失敗時好感不變。
+     */
+    public async giveGift(api: IApiClient | null, generalUid: string, itemId: string, react?: (generalId: string, tag: string, tone: GiftReactionTone) => string | null): Promise<GiveGiftResult> {
+        const good = [...DEFAULT_LIFE_GOODS.values()].find((g) => productItemIdOf(g.id) === itemId);
+        const isMale = this._rosterRead().find((g) => g.id === generalUid)?.gender === '男';
+        const profile = profileOrEmpty((lifeProfileData as { generals?: Record<string, { likes?: string[]; dislikes?: string[] }> }).generals?.[generalUid]);
+        const planned = resolveGiveGift({
+            generalId: generalUid,
+            itemTags: good?.giftTags ?? [],
+            profile,
+            gains: parseGiftGains(giftGainsData),
+            react,
+        });
+        if (planned.status !== 'ok') return planned;
+        if (!api) return { ...planned, status: 'no-item', tag: null, tone: null, gain: 0, text: null };
+        const consumed = await api.cmd('item.consume', { itemId, qty: 1, sink: 'GIFT' });
+        if (!consumed.ok) return { ...planned, status: 'no-item', tag: null, tone: null, gain: 0, text: null };
+        this._femaleSystem = isMale
+            ? giftToMale(this._femaleSystem, generalUid, planned.gain)
+            : giftToFemale(this._femaleSystem, generalUid, planned.gain);
+        // 首年目標「第一次親子談話」的替代判定：府內送禮算一次（與 giftFemale 一致）
+        if (!isMale && planned.gain > 0) this.reportYear1Goal({ type: 'home-gift' });
+        return planned;
     }
 
     /** 傭兵池到期才刷新：未到期回傳 null；到期則記下時間戳並抽出女性池 */

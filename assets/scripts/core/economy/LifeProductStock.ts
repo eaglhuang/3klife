@@ -33,6 +33,8 @@ export interface LifeGood {
     defaultFoodMode?: FoodModeId;
     /** 各語系顯示名（成品表內建）；測試工具面板用 */
     name?: Readonly<Record<string, string>>;
+    /** 送禮標籤（PROG-2-11409）：該技能作品標籤的聯集，由成品表內建；送禮時用來判斷喜好。 */
+    giftTags?: readonly string[];
 }
 
 export interface ProductStockConfig {

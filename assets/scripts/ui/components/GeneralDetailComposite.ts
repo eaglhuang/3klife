@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Button, Label, Node, UIOpacity } from 'cc';
+import { _decorator, BlockInputEvents, Button, Color, Label, Node, UIOpacity, UITransform } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import type { ChildPanelBase } from '../core/ChildPanelBase';
@@ -15,6 +15,9 @@ import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
 import { UIVariantRouter } from '../core/UIVariantRouter';
+import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf, type LifeGood } from '../../core/economy/LifeProductStock';
+import { GIFT_TAGS, type GiftLevel, type GiftTag } from '../../core/dialogue/GiftReactionService';
+import { GIFT_LOVED_REACTION_KEY } from '../../core/systems/GiftPreferenceHint';
 
 const { ccclass } = _decorator;
 
@@ -31,6 +34,10 @@ export class GeneralDetailComposite extends CompositePanel {
     public onDs3TabSwitched: ((tab: TabKey) => void) | null = null;
 
     private _isMounted = false;
+    /** 送禮鈕與選物清單（PROG-2-11409）：節點在程式內建立，不改版面資料 */
+    private _giftButton: Node | null = null;
+    private _giftPicker: Node | null = null;
+    private _giftBusy = false;
     private _activeTab: TabKey = 'Overview';
     private _currentConfig: GeneralConfig | null = null;
     private readonly _chrome = new GeneralDetailChromePresenter({
@@ -419,6 +426,7 @@ export class GeneralDetailComposite extends CompositePanel {
             overview,
         });
         this._syncSpiritFamilyShortcut();
+        this._ensureGiftButton();
     }
 
     /** DS3 左欄：立繪與立繪下方稱號隨武將更換（PROG-2-1687） */
@@ -505,6 +513,118 @@ export class GeneralDetailComposite extends CompositePanel {
         return `${rootPath}/${path}`;
     }
 
+    /** 送禮鈕：掛在主面板根節點右下角，文字按鈕（美術之後再換）。 */
+    private _ensureGiftButton(): void {
+        if (this._giftButton?.isValid) return;
+        const root = this._resolveMainRoot();
+        if (!root) return;
+        const size = root.getComponent(UITransform)?.contentSize;
+        const button = this._createTextButton(services().i18n.t('life.gift.button'), 160, 56, () => this._openGiftPicker());
+        button.setPosition((size?.width ?? 0) / 2 - 110, -(size?.height ?? 0) / 2 + 40, 0);
+        root.addChild(button);
+        this._giftButton = button;
+    }
+
+    /** 列出背包裡有送禮標籤的成品，點一件就送出。 */
+    private _openGiftPicker(): void {
+        if (!this._currentConfig || this._giftBusy) return;
+        this._giftPicker?.destroy();
+        const panelSize = this.node.getComponent(UITransform)?.contentSize;
+        const picker = new Node('GiftPicker');
+        const ui = picker.addComponent(UITransform);
+        ui.setContentSize(panelSize?.width ?? 0, panelSize?.height ?? 0);
+        picker.addComponent(BlockInputEvents);
+        const i18n = services().i18n;
+        const prefix = DEFAULT_PRODUCT_STOCK_CONFIG.itemIdPrefix;
+        const inventory = services().session.inventory;
+        const options = [...DEFAULT_LIFE_GOODS.values()]
+            .filter((good) => (good.giftTags?.length ?? 0) > 0 && (inventory[productItemIdOf(good.id)] ?? 0) > 0);
+        const title = this._createLabelNode(i18n.t('life.gift.pick.title'), 28);
+        title.setPosition(0, 200, 0);
+        picker.addChild(title);
+        if (options.length === 0) {
+            const empty = this._createLabelNode(i18n.t('life.gift.pick.empty'), 22);
+            picker.addChild(empty);
+        }
+        options.forEach((good, index) => {
+            const itemId = productItemIdOf(good.id);
+            const label = `${this._goodName(good)} x${inventory[itemId] ?? 0}`;
+            const row = this._createTextButton(label, 360, 48, () => {
+                picker.destroy();
+                this._giftPicker = null;
+                void this._sendGift(itemId, this._goodName(good));
+            });
+            row.setPosition(0, 130 - index * 60, 0);
+            picker.addChild(row);
+        });
+        const cancel = this._createTextButton(i18n.t('life.gift.pick.cancel'), 160, 48, () => {
+            picker.destroy();
+            this._giftPicker = null;
+        });
+        cancel.setPosition(0, -220, 0);
+        picker.addChild(cancel);
+        this.node.addChild(picker);
+        this._giftPicker = picker;
+    }
+
+    /** 送出一件禮物：送出期間停用送禮鈕（防連點）；先載入標籤句，再經共用 API 扣貨送禮，結果回來才 toast。 */
+    private async _sendGift(itemId: string, itemLabel: string): Promise<void> {
+        const config = this._currentConfig;
+        if (!config || this._giftBusy) return;
+        this._setGiftBusy(true);
+        try {
+            const i18n = services().i18n;
+            const reactions = services().dialogue.giftReactionSource(() => i18n.currentLocale, tagReactionLines);
+            const good = [...DEFAULT_LIFE_GOODS.values()].find((g) => productItemIdOf(g.id) === itemId);
+            await Promise.all((good?.giftTags ?? []).filter(isGiftTag).map((tag) => reactions.ensureTag(tag)));
+            const result = await services().session.giveGift(services().api, config.id, itemId, (generalId, tag, tone) => {
+                if (!isGiftTag(tag)) return null;
+                return reactions.pick(generalId, tag, tone)?.text ?? null;
+            });
+            if (result.status !== 'ok') {
+                services().event.emit('SHOW_TOAST', { message: i18n.t('life.gift.fail'), duration: 2 });
+                return;
+            }
+            const message = result.text
+                ?? (result.tone === 'loved' ? i18n.t(GIFT_LOVED_REACTION_KEY) : i18n.t('life.gift.sent', itemLabel));
+            services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
+        } finally {
+            this._setGiftBusy(false);
+        }
+    }
+
+    private _setGiftBusy(busy: boolean): void {
+        this._giftBusy = busy;
+        if (this._giftButton?.isValid) this._giftButton.active = !busy;
+    }
+
+    private _goodName(good: LifeGood): string {
+        const locale = services().i18n.currentLocale;
+        return good.name?.[locale] ?? good.name?.['zh-TW'] ?? good.id;
+    }
+
+    private _createLabelNode(text: string, fontSize: number): Node {
+        const node = new Node('GiftText');
+        node.addComponent(UITransform).setContentSize(420, fontSize + 16);
+        const label = node.addComponent(Label);
+        label.string = text;
+        label.fontSize = fontSize;
+        label.color = Color.WHITE;
+        return node;
+    }
+
+    private _createTextButton(text: string, width: number, height: number, onClick: () => void): Node {
+        const node = new Node('GiftTextButton');
+        node.addComponent(UITransform).setContentSize(width, height);
+        const label = node.addComponent(Label);
+        label.string = text;
+        label.fontSize = 24;
+        label.color = Color.WHITE;
+        node.addComponent(Button);
+        node.on(Node.EventType.TOUCH_END, onClick);
+        return node;
+    }
+
     private _requireNode(path: string): Node {
         const fullPath = this._mainPath(path);
         // DS3 版型節點不在固定路徑下，單一名稱改以綁定器依節點名查找（PROG-2-1687）
@@ -517,4 +637,16 @@ export class GeneralDetailComposite extends CompositePanel {
         return node;
     }
 
+}
+
+/** 新增送禮標籤的反應句（每標籤兩句，只有喜歡語氣）；四語系在 parts/T15。 */
+const NEW_GIFT_TAG_SHORT: readonly string[] = ['food', 'cloth', 'craft', 'toy', 'material', 'boat'];
+function tagReactionLines(tag: GiftTag, level: GiftLevel): readonly string[] {
+    const short = tag.slice('tag_'.length);
+    if (level !== 'loved' || !NEW_GIFT_TAG_SHORT.includes(short)) return [];
+    return [1, 2].map((n) => services().i18n.t(`life.gift.react.${short}.${n}`));
+}
+
+function isGiftTag(tag: string): tag is GiftTag {
+    return (GIFT_TAGS as readonly string[]).includes(tag);
 }

@@ -21,7 +21,7 @@ import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
 import { LobbyLineService } from './LobbyLineService';
 import { PairDialogueService } from './PairDialogueService';
 import { FestiveLineService } from './FestiveLineService';
-import { GiftReactionService } from './GiftReactionService';
+import { GiftReactionService, type GiftReactionServiceDeps } from './GiftReactionService';
 import { RecruitLineService } from './RecruitLineService';
 import { AffinityLineService, type AffinityStageTable } from './AffinityLineService';
 import affinityStageConfig from '../../../resources/data/affinity-line-stages.json';
@@ -142,9 +142,9 @@ export class DialogueSystem {
     }
 
     /** 送禮反應台詞來源（PROG-2-11273）：依禮物標籤與武將喜好等級取句，標籤檔依需要才載入。 */
-    public giftReactionSource(locale: () => string): GiftReactionService {
+    public giftReactionSource(locale: () => string, tagLines?: GiftReactionServiceDeps['tagLines']): GiftReactionService {
         if (!this._giftReactions) {
-            this._giftReactions = new GiftReactionService({ loader: createResourcesLifeSkillLineLoader(), locale });
+            this._giftReactions = new GiftReactionService({ loader: createResourcesLifeSkillLineLoader(), locale, tagLines });
         }
         return this._giftReactions;
     }
