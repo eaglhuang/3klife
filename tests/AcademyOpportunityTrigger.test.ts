@@ -4,12 +4,22 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { deriveRngSeed } from '../assets/scripts/shared/foundation/DeterministicRng';
-import { createOpportunityState, type AcademyOpportunitySkillState } from '../assets/scripts/core/systems/nurture/AcademyOpportunitySkill';
+import {
+    createOpportunityState,
+    readOpportunityState,
+    type AcademyOpportunitySkillState,
+} from '../assets/scripts/core/systems/nurture/AcademyOpportunitySkill';
 import {
     ACADEMY_OPPORTUNITY_JOURNAL,
+    buildOpportunityChronicle,
     triggerSeasonOpportunity,
     type AcademyOpportunityTierPool,
 } from '../assets/scripts/core/systems/nurture/AcademyOpportunityTrigger';
+import {
+    academyChronicleDescKey,
+    academyChronicleTitleKey,
+    type AcademyChronicle,
+} from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import tierJson from '../assets/resources/data/academy-tactic-tiers.json';
 import opportunityJson from '../assets/resources/data/academy-opportunity-skill-config.json';
 
@@ -143,6 +153,65 @@ export function createAcademyOpportunityTriggerSuite(): TestSuite {
         assert.isFalse(result.learnedTactics === input, '回傳為新陣列');
         const before: AcademyOpportunitySkillState = createOpportunityState();
         assert.lengthEquals(0, before.grantedSeasons, '初始狀態不被改動');
+    });
+
+    suite.test('奧義身分沿用 tacticBlockReason：呼叫端 pool 漏列奧義名單，仍不給奧義', () => {
+        assert.isTrue(realSecret.length > 0, '靜態奧義名單非空');
+        const secretId = realSecret[0];
+        const pool: AcademyOpportunityTierPool = {
+            tiers: { [secretId]: 'large', 'tactic-test-small': 'small' },
+            secretTacticIds: [],
+        };
+        for (let i = 0; i < 20; i++) {
+            const r = triggerSeasonOpportunity({
+                state: createOpportunityState(), seasonIndex: 0, learnedTactics: [],
+                rootSeedHex: rootOf(900 + i), pool, rarityByTier,
+            });
+            assert.equals('GRANTED', r.outcome, `種子 ${i} 應習得`);
+            assert.equals('tactic-test-small', r.tacticId ?? '', `種子 ${i} 只能是非奧義戰法`);
+        }
+    });
+
+    suite.test('存檔讀回後同一季不重複觸發：JSON 往返後同季回 SEASON_LIMIT_REACHED，學會清單不變', () => {
+        const first = triggerSeasonOpportunity({
+            state: createOpportunityState(), seasonIndex: 4, learnedTactics: [], rootSeedHex: rootOf(950),
+        });
+        assert.equals('GRANTED', first.outcome, '第一次應習得');
+        const reloaded = readOpportunityState(JSON.parse(JSON.stringify(first.state)));
+        const second = triggerSeasonOpportunity({
+            state: reloaded, seasonIndex: 4, learnedTactics: first.learnedTactics, rootSeedHex: rootOf(950),
+        });
+        assert.equals('SEASON_LIMIT_REACHED', second.outcome, '讀回後同季不再觸發');
+        assert.lengthEquals(first.learnedTactics.length, second.learnedTactics, '學會清單不變');
+    });
+
+    suite.test('季初習得寫進編年：kind 穩定為 OPPORTUNITY_GRANTED，title／description 為 i18n 鍵，帶戰法 id', () => {
+        const r = triggerSeasonOpportunity({
+            state: createOpportunityState(), seasonIndex: 2, learnedTactics: [], rootSeedHex: rootOf(960),
+        });
+        assert.equals('GRANTED', r.outcome, '應習得');
+        const entry = buildOpportunityChronicle(r, 7);
+        assert.isTrue(entry !== null, '習得應產生編年紀錄');
+        const e = entry as AcademyChronicle;
+        assert.equals('OPPORTUNITY_GRANTED', e.kind ?? '', 'kind 穩定');
+        assert.equals(academyChronicleTitleKey('OPPORTUNITY_GRANTED'), e.title, 'title 為 i18n 鍵');
+        assert.equals(academyChronicleDescKey('opportunity_granted'), e.description, 'description 為 i18n 鍵');
+        assert.equals(r.tacticId ?? '', e.descArgs?.[0] ?? '', 'descArgs 帶戰法 id');
+        assert.equals(7, e.turn, '回合數照傳入');
+    });
+
+    suite.test('未習得的結果不寫編年：滿格、每季已用回 null', () => {
+        const full = triggerSeasonOpportunity({
+            state: createOpportunityState(), seasonIndex: 1, learnedTactics: ['a', 'b'], rootSeedHex: rootOf(970), slotCap: 2,
+        });
+        assert.isTrue(buildOpportunityChronicle(full, 3) === null, '滿格不寫編年');
+        const granted = triggerSeasonOpportunity({
+            state: createOpportunityState(), seasonIndex: 1, learnedTactics: [], rootSeedHex: rootOf(971),
+        });
+        const limited = triggerSeasonOpportunity({
+            state: granted.state, seasonIndex: 1, learnedTactics: granted.learnedTactics, rootSeedHex: rootOf(971),
+        });
+        assert.isTrue(buildOpportunityChronicle(limited, 3) === null, '每季已用不寫編年');
     });
 
     return suite;
