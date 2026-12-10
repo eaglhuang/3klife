@@ -58,6 +58,7 @@ import {
     seasonIndexOf,
 } from './AcademyGrowthRules';
 import { facilityBonusForTraining, failRateReductionOf } from './AcademyFacilityBonus';
+import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst';
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
@@ -382,6 +383,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         throw new AcademyActionError(`須先完成學府專屬互動 ${blocking}`);
     }
     gimmick?.onTurnStart(state, rng);
+    applyLineageBurstAtTurn(state);
     let resonance = false;
     let injuredNow = false;
     const hadCamp = activeSummerCamp(state) !== null;
@@ -853,6 +855,31 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
     } else {
         setScheduledInterrupt(state, rng, gimmick);
     }
+}
+
+/**
+ * 傳承爆發：回合落在 lineage-burst-config.json 的 burstRounds（現為第 19 回合）、
+ * 快照帶有爆發資料且該回合還沒爆發過時結算一次。每個觸發者給單一屬性 +N，上限同五維上限。
+ * 沒有爆發資料（舊快照）完全不動；擲骰另用存檔種子衍生，不吃引擎訓練亂數。
+ */
+function applyLineageBurstAtTurn(state: AcademyStateSnapshot): void {
+    const input = state.lineageBurst;
+    if (!input || !isBurstRound(state.currentTurn)) return;
+    const prior = state.burstState ?? createBurstState();
+    if (prior.done.includes(state.currentTurn)) return;
+    const { state: next, result } = applyBurstRound(
+        prior, { round: state.currentTurn, policy: input.policy, contributors: input.contributors, saveSeed: input.saveSeed, childKey: input.childKey }, false,
+    );
+    state.burstState = next;
+    for (const hit of result.hits) {
+        if ((ACADEMY_STAT_KEYS as readonly string[]).includes(hit.attr)) addAcademyStatCapped(state.stats, hit.attr as AcademyStatKey, hit.stat);
+    }
+    state.chronicles.push({
+        turn: state.currentTurn,
+        title: '傳承爆發',
+        description: result.hits.length > 0 ? `先人遺風湧現 ${result.hits.length} 次，屬性共 +${result.totalStat}` : '這次先人遺風沒有湧現',
+        highlightScore: result.hits.length > 0 ? 2 : 0,
+    });
 }
 
 /** 回合結束記一筆五維總分（最新在尾端，上限 36 筆）；舊檔缺值從空開始 */
