@@ -754,7 +754,8 @@
               "left": 260,
               "right": 24
             },
-            "height": 128
+            "height": 128,
+            "skinSlot": "sortie.card.bg"
           },
           {
             "type": "button",
