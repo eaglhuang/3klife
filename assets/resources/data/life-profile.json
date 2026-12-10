@@ -28,11 +28,14 @@
       "likes": [
         "tag_wine",
         "tag_weapon",
-        "tag_meat"
+        "tag_meat",
+        "tag_food"
       ],
       "dislikes": [
         "tag_document",
-        "tag_tea"
+        "tag_tea",
+        "tag_cloth",
+        "tag_craft"
       ],
       "props": {
         "mkt_tavern": "item_wine_jar",
@@ -66,7 +69,8 @@
       "likes": [
         "tag_book",
         "tag_tea",
-        "tag_feather_fan"
+        "tag_feather_fan",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_meat"
@@ -104,7 +108,10 @@
         "tag_horse"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_document",
+        "tag_cloth",
+        "tag_craft",
+        "tag_toy"
       ],
       "props": {
         "mil_arena": "item_halberd"
@@ -138,7 +145,8 @@
         "tag_weapon"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_gambling",
+        "tag_toy"
       ],
       "props": {
         "gov_library": "item_book"
@@ -168,7 +176,8 @@
       "stubbornness": 40,
       "likes": [
         "tag_tea",
-        "tag_cloth"
+        "tag_cloth",
+        "tag_food"
       ],
       "dislikes": [],
       "props": {
@@ -202,7 +211,9 @@
         "tag_wine",
         "tag_poetry"
       ],
-      "dislikes": [],
+      "dislikes": [
+        "tag_food"
+      ],
       "props": {
         "mkt_tavern": "item_wine_jar"
       }
@@ -262,7 +273,8 @@
       "stubbornness": 35,
       "likes": [
         "tag_music",
-        "tag_wine"
+        "tag_wine",
+        "tag_boat"
       ],
       "dislikes": [],
       "props": {
@@ -297,7 +309,8 @@
         "tag_music"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_weapon",
+        "tag_material"
       ],
       "props": {
         "mkt_theater": "item_lute"
@@ -362,7 +375,8 @@
       "stubbornness": 80,
       "likes": [
         "tag_meat",
-        "tag_weapon"
+        "tag_weapon",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_document",
@@ -396,7 +410,8 @@
       "stubbornness": 70,
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_horse",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_gambling",
@@ -430,7 +445,8 @@
       "likes": [
         "tag_cloth",
         "tag_tea",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_gambling",
@@ -569,7 +585,8 @@
       "likes": [
         "tag_book",
         "tag_music",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_weapon",
@@ -779,7 +796,8 @@
       "likes": [
         "tag_weapon",
         "tag_document",
-        "tag_horse"
+        "tag_horse",
+        "tag_material"
       ],
       "dislikes": [
         "tag_gambling",
@@ -917,7 +935,8 @@
       "likes": [
         "tag_poetry",
         "tag_tea",
-        "tag_book"
+        "tag_book",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_weapon",
@@ -1227,7 +1246,8 @@
       "likes": [
         "tag_cloth",
         "tag_tea",
-        "tag_music"
+        "tag_music",
+        "tag_food"
       ],
       "dislikes": [
         "tag_weapon",
@@ -1262,7 +1282,8 @@
       "likes": [
         "tag_horse",
         "tag_book",
-        "tag_document"
+        "tag_document",
+        "tag_material"
       ],
       "dislikes": [
         "tag_gambling",
@@ -1331,7 +1352,8 @@
       "likes": [
         "tag_weapon",
         "tag_meat",
-        "tag_horse"
+        "tag_horse",
+        "tag_food"
       ],
       "dislikes": [
         "tag_document",
@@ -1875,7 +1897,8 @@
       "likes": [
         "tag_wine",
         "tag_weapon",
-        "tag_horse"
+        "tag_horse",
+        "tag_boat"
       ],
       "dislikes": [
         "tag_document",
@@ -2316,7 +2339,8 @@
       "likes": [
         "tag_tea",
         "tag_book",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_weapon",
@@ -2419,7 +2443,8 @@
       "stubbornness": 75,
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_horse",
+        "tag_material"
       ],
       "dislikes": [
         "tag_gambling",
@@ -2654,7 +2679,8 @@
       "likes": [
         "tag_tea",
         "tag_book",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_food"
       ],
       "dislikes": [
         "tag_wine",
@@ -2724,7 +2750,9 @@
       "likes": [
         "tag_weapon",
         "tag_wine",
-        "tag_horse"
+        "tag_horse",
+        "tag_material",
+        "tag_boat"
       ],
       "dislikes": [
         "tag_poetry",
@@ -2793,7 +2821,8 @@
       "likes": [
         "tag_book",
         "tag_document",
-        "tag_tea"
+        "tag_tea",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_gambling",
@@ -2895,7 +2924,8 @@
       "likes": [
         "tag_tea",
         "tag_document",
-        "tag_book"
+        "tag_book",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_meat",
@@ -3407,7 +3437,8 @@
       "stubbornness": 80,
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_horse",
+        "tag_boat"
       ],
       "dislikes": [
         "tag_gambling",
@@ -3815,7 +3846,9 @@
       "likes": [
         "tag_book",
         "tag_document",
-        "tag_tea"
+        "tag_tea",
+        "tag_material",
+        "tag_boat"
       ],
       "dislikes": [
         "tag_gambling",
@@ -3850,7 +3883,9 @@
       "likes": [
         "tag_document",
         "tag_book",
-        "tag_tea"
+        "tag_tea",
+        "tag_food",
+        "tag_boat"
       ],
       "dislikes": [
         "tag_gambling",
@@ -4097,7 +4132,8 @@
       ],
       "dislikes": [
         "tag_document",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_boat"
       ],
       "props": {}
     },
@@ -4200,7 +4236,8 @@
       ],
       "dislikes": [
         "tag_document",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_boat"
       ],
       "props": {}
     },
@@ -4504,7 +4541,8 @@
       "likes": [
         "tag_cloth",
         "tag_document",
-        "tag_tea"
+        "tag_tea",
+        "tag_food"
       ],
       "dislikes": [
         "tag_gambling",
@@ -4674,7 +4712,8 @@
       "likes": [
         "tag_book",
         "tag_tea",
-        "tag_document"
+        "tag_document",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_horse",
@@ -4919,7 +4958,8 @@
       ],
       "dislikes": [
         "tag_wine",
-        "tag_gambling"
+        "tag_gambling",
+        "tag_food"
       ],
       "props": {}
     },
@@ -4985,7 +5025,8 @@
       "likes": [
         "tag_horse",
         "tag_weapon",
-        "tag_gambling"
+        "tag_gambling",
+        "tag_boat"
       ],
       "dislikes": [
         "tag_document",
@@ -5190,7 +5231,8 @@
       "likes": [
         "tag_tea",
         "tag_document",
-        "tag_cloth"
+        "tag_cloth",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_meat",
@@ -5806,7 +5848,8 @@
       "likes": [
         "tag_book",
         "tag_document",
-        "tag_tea"
+        "tag_tea",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_gambling",
@@ -5840,7 +5883,8 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_meat",
+        "tag_material"
       ],
       "dislikes": [
         "tag_document",
@@ -6289,7 +6333,9 @@
       "likes": [
         "tag_music",
         "tag_tea",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_cloth",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_weapon",
@@ -6461,7 +6507,8 @@
       "likes": [
         "tag_book",
         "tag_document",
-        "tag_tea"
+        "tag_tea",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_gambling",
@@ -7144,7 +7191,8 @@
       "likes": [
         "tag_document",
         "tag_tea",
-        "tag_cloth"
+        "tag_cloth",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_gambling",
@@ -7179,7 +7227,8 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_document"
+        "tag_document",
+        "tag_material"
       ],
       "dislikes": [
         "tag_gambling",
@@ -7522,7 +7571,8 @@
       "likes": [
         "tag_document",
         "tag_book",
-        "tag_tea"
+        "tag_tea",
+        "tag_boat"
       ],
       "dislikes": [
         "tag_gambling",
@@ -7559,7 +7609,8 @@
       ],
       "dislikes": [
         "tag_poetry",
-        "tag_feather_fan"
+        "tag_feather_fan",
+        "tag_material"
       ],
       "props": {}
     },
@@ -7624,7 +7675,8 @@
       "likes": [
         "tag_cloth",
         "tag_poetry",
-        "tag_tea"
+        "tag_tea",
+        "tag_toy"
       ],
       "dislikes": [
         "tag_weapon",
@@ -7693,7 +7745,9 @@
       "likes": [
         "tag_weapon",
         "tag_meat",
-        "tag_horse"
+        "tag_horse",
+        "tag_food",
+        "tag_material"
       ],
       "dislikes": [
         "tag_poetry",

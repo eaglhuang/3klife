@@ -10,7 +10,7 @@
  */
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
-import { ACADEMY_GRADE_TOTAL_MIN } from '../../core/systems/nurture/AcademyGraduation';
+import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction } from '../../core/systems/nurture/AcademyGraduation';
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { academyTextOf, statLabelText, type AcademyFlowTextLookup, type AcademySessionMode } from './AcademyFlowView';
@@ -158,19 +158,20 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
             status: met ? 'met' : 'short', ratio: Math.min(1, total / need), history,
         };
     }
-    if (turn < 24) {
+    if (turn < midterm.comingOfAgeTurn) {
         return {
-            title: t(`${K}goal.rite`, 24), left: left(24), progress: t(`${K}goal.total_only`, total),
+            title: t(`${K}goal.rite`, midterm.comingOfAgeTurn), left: left(midterm.comingOfAgeTurn), progress: t(`${K}goal.total_only`, total),
             statusText: t(`${K}goal.rite_note`), status: 'info', ratio: null, history,
         };
     }
-    const next = (['B', 'A', 'S'] as const).find((g) => total < ACADEMY_GRADE_TOTAL_MIN[g]);
-    const need = ACADEMY_GRADE_TOTAL_MIN[next ?? 'S'];
+    const score = academyRatingScore(snapshot.stats, midtermMissRatingDeduction(snapshot.midtermMissed));
+    const next = (['B', 'A', 'S'] as const).find((g) => score < ACADEMY_GRADE_SCORE_MIN[g]);
+    const need = ACADEMY_GRADE_SCORE_MIN[next ?? 'S'];
     return {
         title: t(`${K}goal.graduation`, ACADEMY_TOTAL_TURNS), left: left(ACADEMY_TOTAL_TURNS),
-        progress: t(`${K}goal.total`, total, need),
-        statusText: next ? `${t(`${K}goal.grade`, next)}　${t(`${K}goal.short`, need - total)}` : t(`${K}goal.top`),
-        status: next ? 'short' : 'met', ratio: Math.min(1, total / need), history,
+        progress: t(`${K}goal.total`, score, need),
+        statusText: next ? `${t(`${K}goal.grade`, next)}　${t(`${K}goal.short`, need - score)}` : t(`${K}goal.top`),
+        status: next ? 'short' : 'met', ratio: Math.min(1, score / need), history,
     };
 }
 
