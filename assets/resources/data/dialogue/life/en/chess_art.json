@@ -1,0 +1,1163 @@
+{
+  "cao-ang": [
+    "Hold on, let me see how you'll answer this move first.",
+    "Finally done with this game. You're not mad, are you? Fancy another round?",
+    "Ugh, this one's lost... I'll just put the pieces back while nobody's looking."
+  ],
+  "cao-cao": [
+    "Hm, I'll hold the left side first, then slowly tighten the net on you.",
+    "Haha, with this move your big group isn't getting away!",
+    "This game's not looking good... Here, turn around and have some tea while I reset the pieces."
+  ],
+  "cao-ren": [
+    "I saw this move coming. Your big group won't live through today!",
+    "Haha, I win this one! Count it yourself, I'm ahead by over ten stones.",
+    "Tsk, this move's a tricky one... wait, wasn't that piece just somewhere else?"
+  ],
+  "cheng-pu": [
+    "I play it right here, let's see you answer that! Cheng Pu plays straight, no tricks.",
+    "Ha, checkmate! Well, convinced? I'll play another round with you to the end.",
+    "Ugh, wrong move... Hey, don't look at me, I'm just tidying up the pieces."
+  ],
+  "deng-ai": [
+    "I worked this out long ago. Watch, in three moves you'll have nowhere to go!",
+    "Haha, checkmate! Thanks for the game, I'm happy to go another round!",
+    "Ugh, this move is stuck... no wait, let me sneak it back and think again."
+  ],
+  "dian-wei": [
+    "I'll take the center first, let's see you get around that!",
+    "Haha, this game's mine for sure, just give up, no stalling!",
+    "Huh? Why's the board stuck? Hey, that piece wasn't here a moment ago..."
+  ],
+  "ding-feng": [
+    "I saw through this move already. The moment you place it, I eat a whole chunk of yours!",
+    "Ha, I've got this game won! Don't believe me? Count again, I'm ahead by a few stones.",
+    "Huh, why's it stuck? Wait, don't look at me, I'll sneak back one move and think again."
+  ],
+  "dong-zhuo": [
+    "Easy now, chess goes one step at a time. Stay steady and you won't get flustered.",
+    "Good, that was a neat finish. Take a look, everyone, that's a decent line, isn't it?",
+    "Hm, stuck on this move. Let me think, and don't rush me, rushing won't help."
+  ],
+  "gan-ning": [
+    "I place this piece first, and no matter how you block, I'm charging straight through!",
+    "Haha, endgame! This game's mine, give up already!"
+  ],
+  "guan-yu": [
+    "I saw through this move ages ago. Go ahead and play, I'll still take a piece!",
+    "Haha, checkmate! See, I told you Guan Yu isn't easy to bully at chess!",
+    "Huh, how did this game turn out like this? Hey, don't look yet, let me reset it."
+  ],
+  "guo-jia": [
+    "No rush, let me see how the other side responds. A wrong step would be trouble.",
+    "There, this game's finally done. How's this move look? Don't be shy, say what you think.",
+    "Oh dear, I'm boxed in here... wait, let me think, there should still be a way out."
+  ],
+  "han-dang": [
+    "I saw this move long ago. Watch me take your rook, no running!",
+    "Haha, check! This game's mine, what can you possibly say?",
+    "No matter how I move I'm stuck. Hold on, let me look again, don't rush me!"
+  ],
+  "huang-gai": [
+    "I worked this move out long ago. Let's see where you hide!",
+    "Haha, checkmate! This old man won clean. Another game!",
+    "Uh oh, I'm surrounded now... don't look, I'll reset it!"
+  ],
+  "huang-zhong": [
+    "Defend here first. This old man will squeeze you slowly, let's see where you run!",
+    "Haha, checkmate! This game's mine for sure. How about another?",
+    "Oh no, am I blocked in? Don't look, let me think."
+  ],
+  "jia-xu": [
+    "No rush, let me see how they respond. Playing it safe is better.",
+    "Did I lose this one? It's fine, it's fine, I'll tidy the pieces up, don't look.",
+    "Oh dear, nothing works with this move. Let me think again, don't rush me."
+  ],
+  "jiang-wei": [
+    "I play it right here, can you block it? Let's see you answer, ha!",
+    "Nice! That finish was clean and sharp, this game's mine!",
+    "Tsk, why is this game stuck? Wait, don't look at me, let me think again!"
+  ],
+  "ling-tong": [
+    "I take your knight first, let's see you dodge that. I'm winning today no matter what!",
+    "Haha, check! Give up, wasn't that a beautiful game?",
+    "Tsk, this move's dead stuck... wait, I think that piece could go back for a redo."
+  ],
+  "liu-bei": [
+    "That move was too hasty. Never mind, I'll reset and play another game.",
+    "This game is finally done. Everyone, no need to be formal, have some tea and rest.",
+    "This move is really hard to solve. Let me think, and please don't rush me, take your time."
+  ],
+  "liu-biao": [
+    "No rush, let me look around first so I don't regret placing a piece.",
+    "Good, that game ended nice and steady. The other side lost nothing, and everyone enjoyed it.",
+    "Oh dear, I'm boxed in. I'll sneak the piece back and replay it, don't tell anyone!"
+  ],
+  "lu-bu": [
+    "With this piece down, where will you hide? I refuse to believe I can't beat you.",
+    "Haha, checkmate! A bet's a bet, I, Lu Bu, win this game!",
+    "Tsk, what's the move here? Hey, don't look just now, I'm putting the pieces back."
+  ],
+  "lu-meng": [
+    "With this move down, where will you flee? I planned it all out long ago.",
+    "Haha, this game's mine! Give up, stop struggling.",
+    "Huh, why's this move stuck? No, let me think it over again."
+  ],
+  "lu-xun": [
+    "No rush, let me look at that left group again so I don't regret placing a piece.",
+    "This game's finally done. Ending it like this, neither side loses out, right?",
+    "Oh dear, I'm surrounded here. Don't look yet, let me reset and try again."
+  ],
+  "ma-chao": [
+    "I charge in with this move and take a piece first, let's see you block it!",
+    "Haha, checkmate! I told you Ma Chao doesn't lose. Another game!",
+    "Tsk, now I'm blocked in... hey, look away for a moment, I'm moving the piece back."
+  ],
+  "pang-tong": [
+    "Let me think about this move again. No hurry to place it, slow and steady is safer.",
+    "The game's finally over. It was played pretty steadily, come take a look too.",
+    "I'm stuck here, nothing works left or right. Let me have some tea first and sort out the position."
+  ],
+  "sima-yi": [
+    "No rush, let me take another look or two so I don't make a mistake I can't undo.",
+    "This game's finally wrapped up. Take your time looking, and say so if anything bothers you.",
+    "This move's stuck, let me think again. And if I lose, don't laugh at me for secretly resetting."
+  ],
+  "sun-ce": [
+    "I charge in with this move, let's see you block it. I'm not planning to grind slowly!",
+    "Ha, this game's mine! Come on, another one, I'll let you go first.",
+    "Ugh, I'm surrounded... hey, don't look, I'm resetting and going again!"
+  ],
+  "sun-jian": [
+    "I'm taking this piece for sure, don't try to slip away, I'm charging all the way through!",
+    "Haha, I won this one! Come on, set up another game, I'll play you to the end!",
+    "Tsk, now I'm surrounded... wait a moment, did I just make a wrong move?"
+  ],
+  "sun-quan": [
+    "No rush, I'll hold the right side steady first and see how he plays.",
+    "This game's finally finished. Thanks for the game, let's play again another day.",
+    "This piece is trapped... hm, you have some tea first, I'll think again."
+  ],
+  "taishi-ci": [
+    "I decided on this move long ago. I take one of your pieces, let's see you answer!",
+    "Haha, check! This game's mine, no taking moves back!",
+    "Tsk, this move's dead stuck... hey, turn around, I'll put the pieces back and redo it."
+  ],
+  "wei-yan": [
+    "Don't bother me, with this move I'm charging across the river in one go, and whoever blocks me is out of luck!",
+    "Ha, checkmate! I won that cleanly, bring on another game, I'm not afraid!",
+    "Oh no, you've trapped me... wait, can I quietly put that last move back?"
+  ],
+  "xiahou-dun": [
+    "I take your knight with this move, let's see you answer!",
+    "Haha, checkmate! Ten more games and I'll still play you!",
+    "Oh no, I'm blocked in... shh, I'll put the pieces back, you didn't see that, right?"
+  ],
+  "xiahou-yuan": [
+    "I've got this move figured. No matter how you block, I'm winning this game today.",
+    "Haha, cornered you, didn't I? I won this one in style, convinced yet?",
+    "This move's stuck. I stared at the board for ages, and I still refuse to believe I can't find a way out."
+  ],
+  "xu-huang": [
+    "My cannon goes right here, they'll never see it coming, watch how I take you!",
+    "Check! This game's mine, no taking moves back!",
+    "No move works here... hey, wasn't my piece somewhere else a moment ago?"
+  ],
+  "xu-sheng": [
+    "I worked out this move long ago. Let's see you dodge, just wait to get eaten!",
+    "Haha, I won this game! Hurry and give up, stop looking around, I didn't cheat."
+  ],
+  "xu-zhu": [
+    "I worked this out long ago. One piece from me and don't you go crying for a takeback!",
+    "Haha, this game's mine for sure! Come on, the loser buys the wine, no weaseling out!"
+  ],
+  "xun-yu": [
+    "No rush, let me look at the left side again so I don't miss a weak spot.",
+    "There, that game ended fairly steadily. How is this for you?",
+    "Oh dear, I'm squeezed here. I'll sneak a reset, don't tell anyone."
+  ],
+  "yu-jin": [
+    "I see this move clearly, the opponent will have to be pushed into a corner.",
+    "Ha, I won this game again, what a thrill! Come take a look at my fine moves, everyone.",
+    "Why is this game stuck? Let me think again, there must be a way to break through."
+  ],
+  "yuan-shao": [
+    "No rush, hold the formation steady first and push outward slowly, chess is played one step at a time.",
+    "I've pretty much finished this game. Look at this position, is it solid or not?",
+    "Sigh, you've blocked me in here. Let me think again, there has to be a way out."
+  ],
+  "zhang-fei": [
+    "I take your knight with this move, let's see you block it now, haha!",
+    "Haha, this game's mine for sure, hurry up and give up, no dragging it out!",
+    "Oh no, you put me in check? Wait, let me set that last move up again."
+  ],
+  "zhang-he": [
+    "I charge straight through with this move, let's see you block it, no stalling!",
+    "Check! This game's mine, hurry up and give up, stop fiddling with the pieces!",
+    "This move feels off... don't look, I'll put the pieces back and think again."
+  ],
+  "zhang-liao": [
+    "My rook presses in first, let's see you answer, I won't go easy!",
+    "Check! This game's mine, give up quickly, no dragging it out.",
+    "Tsk, this move's stuck... no, I need to think again, I can't lose this one!"
+  ],
+  "zhang-zhao": [
+    "No rush, let me look around first. If I misplace a piece, it'll be hard to clean up later.",
+    "Good, this game's finally done. See, every piece of mine sits nice and steady."
+  ],
+  "zhao-yun": [
+    "I'll take the center first, let's see you answer, and don't think you can get around me.",
+    "Ha, this game's mine! Another round, I won't go easy.",
+    "This move's stuck... wait, could I redo that last one?"
+  ],
+  "zhong-hui": [
+    "No rush, let me look around so I don't hurt myself by placing a piece.",
+    "This game's finally wrapped up. Do you think this layout covers both sides?",
+    "Oh dear, I'm surrounded here. Let me put it back and think, there should still be a way out."
+  ],
+  "zhou-tai": [
+    "I worked this move out long ago, let's see where you run, I'm taking your rook!",
+    "Ha, check! This game's mine, still not convinced?",
+    "Oh no, this move is blocked... hey, don't look, I'll reset it."
+  ],
+  "zhou-yu": [
+    "Place a piece here and I guarantee you'll rack your brain without solving it. Watch closely.",
+    "Haha, checkmate, right? I said this game was mine from the start.",
+    "Tsk, how did this move go astray? Wait, let me put it back and see, don't look at me."
+  ],
+  "zhuge-liang": [
+    "No hurry with this move. Take it slowly, and think through the next few steps before placing a piece.",
+    "This game is settled. The result comes naturally, and with this piece the whole picture is clear.",
+    "This game is stuck, like walking into a fog. Hold on, let me set the pieces up again and look once more."
+  ],
+  "bu-zhi": [
+    "No rush, let me see how they respond. Being steady is always good.",
+    "Good, this game is done. I'll put the pieces back in the box, everyone have some tea.",
+    "Oh dear, I'm surrounded here... shall I sneak the pieces back? Don't tell anyone!"
+  ],
+  "cao-hong": [
+    "I play it right here, let's see you answer, I'm beating you today for sure!",
+    "Haha, checkmate! Give up, no cheating, I'm watching you.",
+    "Sigh, why is this game stuck? Wait, let me think, don't rush me!"
+  ],
+  "cao-pi": [
+    "This move needs care, no rushing, think through the consequences before placing it.",
+    "This game's finally done. It wasn't a flashy win, but it feels solid.",
+    "This move's stuck. Maybe step back and let the position clear up on its own."
+  ],
+  "cao-xiu": [
+    "Once this piece lands, your rook has nowhere to go, let's see you answer!",
+    "Haha, check! This game's mine, another round is fine too!",
+    "Hm, this move's stuck... wait, that piece looks crooked, let me adjust it."
+  ],
+  "cao-zhang": [
+    "I've got this move right. The rook goes straight through, let's see you block it!",
+    "Haha, I won this game, what a thrill! Come and look, everyone.",
+    "Nothing about this game feels right, let me pause and think again."
+  ],
+  "chen-qun": [
+    "No rush, let me see how they respond. Playing it safe is better.",
+    "There, this game's finally done. Take your time looking, and tell me if anything seems off.",
+    "Oh dear, I'm boxed in here, can't go forward or back, what a headache."
+  ],
+  "chen-tai": [
+    "I take your corner piece with this move. No rush, I'll clean you up slowly.",
+    "Ha, this game's mine for sure! See, didn't I say I wouldn't lose?",
+    "Oh no, I'm trapped. Don't look at me, this move doesn't count, I'll reset."
+  ],
+  "cheng-yu": [
+    "No rush, let me look a couple more times so I don't regret placing a piece.",
+    "Finally done. Look, I held this game fairly steady, didn't I?",
+    "Oh dear, you've blocked me in here. Let me think again, please don't rush me."
+  ],
+  "fa-zheng": [
+    "No rush with this move, let me check their escape route first. Playing it safe is better.",
+    "Sigh, I lost this game... don't look yet, I'll quietly put the pieces back first.",
+    "This corner is a bit tricky. One wrong step and the whole board suffers."
+  ],
+  "gongsun-zan": [
+    "I'm playing this move, no bothering me, I'm beating you today no matter what!",
+    "Haha, checkmate, right? I said I play the sharpest chess!",
+    "Sigh, I'm stuck on this move no matter what... wait, let me look at those pieces again."
+  ],
+  "guan-xing": [
+    "I saw this move coming. When you place a piece, do it decisively, watch me take your whole formation in one go!",
+    "Haha, this game's mine for sure! Don't blink, I'm collecting it one piece at a time.",
+    "Tsk, stuck on this move? Quiet, quiet, let me think again, I can't lose this game!"
+  ],
+  "guo-huai": [
+    "With this move down, your big group won't live, let's see you answer!",
+    "Haha, I won! Another game, and this time I'll let you go first.",
+    "Tsk, stuck here. Wait, that piece looks crooked, let me reset it."
+  ],
+  "han-sui": [
+    "With this move down, let's see you answer, I won't go easy!",
+    "Haha, this game's mine for sure, hurry up and give up, don't drag it out!",
+    "Why's this move stuck? Wait, let me set it up again, nobody's watching, right?"
+  ],
+  "hua-xin": [
+    "Let's keep this move steady first, I'll look two more steps ahead, no rush no rush.",
+    "The game's finished. Just leave the pieces to me, you go rest and have some tea.",
+    "Sigh, this move's blocked. If I could quietly step back and reset it..."
+  ],
+  "huang-quan": [
+    "Don't rush to place this piece, let me think again so I don't regret it later.",
+    "There, this game's finally done. Ending it like this, nobody loses out, right?",
+    "Oh dear, this move's blocked... wait, have some tea first, let me think slowly."
+  ],
+  "kong-rong": [
+    "No rush, let me see how your side's line will develop.",
+    "Oh dear, I lost this game. You go have some tea, I'll just tidy the pieces.",
+    "This move is tough, the white stones are surrounded. Let me think again, please don't rush me."
+  ],
+  "le-jin": [
+    "I saw through this move already. I'm charging straight in, however you defend, I'm not afraid!",
+    "Haha, checkmate, right? I said I'd win. Give up, stop dragging it out.",
+    "Sigh, now I'm blocked... wait, that piece wasn't supposed to go there, was it?"
+  ],
+  "li-dian": [
+    "I worked this move out long ago, so just follow me obediently!",
+    "Ha, check! This game's mine for sure, hurry up and give up!",
+    "Sigh, this move's stuck... hey, I don't think the pieces were set up like this before?"
+  ],
+  "li-yan": [
+    "I'll leave this piece here first and see if the one next to it gets taken.",
+    "All right, this game's over. Even if I lost, no problem, I'll quietly set it back and think.",
+    "Oh dear, this move's hard, guard the left and the right leaks, what a worry."
+  ],
+  "liao-hua": [
+    "I had this move planned already, charging straight in, let's see you block it!",
+    "Haha, checkmate! I won this game clean and quick, convinced?",
+    "Huh, no move seems right... wait, let me set it back and look."
+  ],
+  "liu-feng": [
+    "I saw through this move already, where will your piece flee? Watch me charge all the way in!",
+    "Haha, I won! Come on, if you're not convinced, play another game, I'll go to the end with you!",
+    "Tsk, I went down the wrong path on this move... hey, don't look yet, I'll put it back and think."
+  ],
+  "liu-yan": [
+    "No rush with this move, step steadily, the game is still long.",
+    "Good, this game's wrapped up. Not a pretty win, but a solid one.",
+    "This game has me cornered. Don't look yet, I'll set the pieces back and think again."
+  ],
+  "liu-ye": [
+    "Let me think about this move again, no rush to place it, slow and steady is safer.",
+    "This game's finally done. Look at how I finished it, pretty proper, right?",
+    "This move's stuck, I need to look again. Maybe I should take a different path."
+  ],
+  "liu-zhang": [
+    "No rush, chess is played one piece at a time, and steady steps keep things from getting messy.",
+    "That finish was fairly clean, thanks for the game, please give me more pointers next time.",
+    "This move is hard, let me think again. And if I lose, no need to make a fuss, just put the pieces back."
+  ],
+  "ma-dai": [
+    "I saw through this move already. Go ahead and play, watch how I take your knight in one bite!",
+    "Ha, checkmate! I said my luck's great today, no need for another game.",
+    "How did I get blocked in? Wait, I don't think that last piece sat straight, let me look."
+  ],
+  "ma-teng": [
+    "I place this move down steadily, so don't try any tricks on me, watch how I take you.",
+    "Haha, I won this game! Well, convinced? Another round is fine too!",
+    "Tsk, this move's dead stuck... wait, that piece wasn't here a moment ago, let me set it again."
+  ],
+  "ma-zhong": [
+    "I'm taking this piece for sure, so open your eyes wide and watch, don't blink!",
+    "Haha, checkmate! Give up, I won this game beautifully today!",
+    "Tsk, whatever I do, this move's dead stuck. Wait, let me quietly put it back and think..."
+  ],
+  "man-chong": [
+    "I saw through this move already. Wherever you put it, you can't escape, no stalling.",
+    "Ha, I won! Hurry up and give up, no argument on this game, another round is fine too!",
+    "Tsk, how did I get blocked in? Wait, that piece looks crooked, let me reset it."
+  ],
+  "meng-da": [
+    "With this move down, where will you flee? I, Meng Da, never play with dithering.",
+    "Haha, took a big chunk of yours! This game's safe, give up quick, don't waste my time.",
+    "Oh dear, how did this game get blocked in? Don't look yet, let me reset it, it'll be quick."
+  ],
+  "pan-zhang": [
+    "I've been staring at this move for ages, I'm taking it for sure, nobody stop me!",
+    "Haha, I won this game beautifully, what a thrill! Old friend, you'd better give up!",
+    "Nothing about this game feels right, let me think again, there's always a way to break through!"
+  ],
+  "peng-yang": [
+    "Let me think about this move again, no rush to place it, slow and steady is safer.",
+    "This game's finally done. Look at it laid out like this, doesn't it look nicer than before?",
+    "This move's stuck. I'll reset the board first and try a different approach."
+  ],
+  "sima-shi": [
+    "I worked this out long ago, just wait to be eaten, don't blink.",
+    "Ha, this game's finished! I said I'd win, convinced?",
+    "Nothing works on this move... wait, let me look again, don't rush me."
+  ],
+  "sima-zhao": [
+    "No rush, hold steady with this move first, let me look at a couple more options.",
+    "This game's finally mine. Thanks for the game, thanks, see you another day.",
+    "This move is really tough. If I lose, I'll just quietly reset it."
+  ],
+  "sun-shao": [
+    "No rush, let me look around so I don't leave a gap by placing too fast.",
+    "Good, this game's done. Don't mind me, I'm just putting the pieces back where they were.",
+    "Oh dear, I'm surrounded here, I have to think slowly. Don't laugh at me if I lose!"
+  ],
+  "tao-qian": [
+    "Let's play this move slowly, no rush, let me think about how to place it safely.",
+    "This game's finally finished. You all worked hard today, come have some tea and rest.",
+    "I really can't figure out this move. Let's set it aside and think it over carefully in a while."
+  ],
+  "wang-lang": [
+    "Let's play this move a bit slower, let me think again, don't rush me.",
+    "This game's finally done. Come take a look too, I think it turned out pretty well.",
+    "This move's stuck. I'll put the pieces back first and then think about the line slowly."
+  ],
+  "wang-ping": [
+    "I charge straight through with this move, no dithering, I'm taking your rook!",
+    "Check! I told you I'd finish you in a few moves, nothing to say now, right?",
+    "Oh no, I'm surrounded... hey, don't look, I'm just resetting."
+  ],
+  "wang-shuang": [
+    "With this move down, where will you hide? When I, Wang Shuang, make a move, I never dither.",
+    "Haha, checkmate! Give up, stop being stubborn, I'll play another round with you too!",
+    "Hm, this move's stuck... wait, that piece looks crooked, let me reset it."
+  ],
+  "wen-pin": [
+    "I worked out this piece long ago, just wait to get eaten!",
+    "Haha, this game's mine for sure, another round will be the same!",
+    "Tsk, this move is too sneaky... wait, let me sneak it back and think again."
+  ],
+  "xun-you": [
+    "That move was a bit hasty, better to think slowly before placing a piece.",
+    "This game's finally finished. Come and look, how's my finish, is it proper enough?",
+    "This move really puts me in a bind. Let me set the pieces back first and think again."
+  ],
+  "yuan-shu": [
+    "Think about this move slowly, chess values steadiness, no rushing, hold the center first.",
+    "That finish was fairly good, thanks for the game, and don't take it too much to heart.",
+    "This move is really hard, don't rush me, let me look at the board afresh."
+  ],
+  "zhang-bao": [
+    "I take your knight with this move, let's see you run now!",
+    "Ha, checkmate! This game's mine for sure, no weaseling!",
+    "Oh no, this game is blocked in... hey, wasn't that piece somewhere else a moment ago?"
+  ],
+  "zhang-lu": [
+    "No rush with this move, let me think so the other side isn't embarrassed.",
+    "All done, thanks for the game. Your tea has gone cold, let me top it up.",
+    "Oh dear, this game's not looking good... I'll quietly set it back, nobody saw, right?"
+  ],
+  "zhang-yi": [
+    "I see this move clearly, so don't stall any more, keep playing!",
+    "Ha, I won this game clean and quick, what a thrill! Who dares come for the next one?",
+    "This position is a bit tricky, let me think a while longer, don't rush me yet."
+  ],
+  "zhu-ran": [
+    "I saw through this move already, go ahead and play, this game's mine for sure!",
+    "Ha, checkmate this time, give up quickly, no dragging it out!",
+    "Why's the board stuck? No, let me sneak it back and think again!"
+  ],
+  "zhuge-jin": [
+    "Don't rush to place this piece, let me check whether the other side has an ambush, safer that way.",
+    "Good, that finished up rather nicely. Don't mind it, let's have some tea and play another.",
+    "Sigh, nothing works here. Hold on, should I rethink that last move?"
+  ],
+  "zhuge-ke": [
+    "No rush, let me see whether the other side has an ambush, playing it safe is better.",
+    "All right, all right, I've finished this game, is there anything set up that bothers you?",
+    "Oh dear, this piece is surrounded and nothing works, let me think once more."
+  ],
+  "ahui-nan": [
+    "I worked this out long ago, go ahead and play, watch how I take your piece!",
+    "Haha, checkmate! Give up? Another round, I'll play you too!",
+    "Uh oh, I'm surrounded now... hey, that piece looks crooked, I'll sneak it back."
+  ],
+  "cheng-bing": [
+    "Don't rush to place this piece, I need to see how the other side responds, a wrong step would be trouble.",
+    "I won this game, but don't feel embarrassed, let's play another, I'll let you go first.",
+    "Sigh, I'm surrounded now... wait, have some tea first while I tidy up the pieces."
+  ],
+  "deng-zhi": [
+    "No rush, let me see how they respond. Playing it safe is better.",
+    "This game's finally done. Are you tired? Want some hot tea and a rest first?",
+    "Oh dear, this piece got surrounded the moment it landed, let me sneak it back and think again."
+  ],
+  "dong-tu-na": [
+    "I'm taking this move for sure, just sit there nicely and watch how I charge through!",
+    "Haha, checkmate! Give up, I won this game beautifully!",
+    "Tsk, now I'm blocked in... wait, that piece looks crooked."
+  ],
+  "dong-yun": [
+    "Let's play this move a bit slower, let me think how they'd reply.",
+    "This game's finally done. Come take a look too, tell me what you think I did well.",
+    "This move's stuck, no way forward or back, I need to think carefully about how to break out."
+  ],
+  "fei-yi": [
+    "No rush, let me see how they respond. Playing it safe is better.",
+    "All right, this game's finally finished. Here, I'll help you put the pieces back one by one.",
+    "Sigh, this move's really hard. If I lose... I'll quietly reset it, nobody will see, right?"
+  ],
+  "gao-gan": [
+    "I take your rook first with this move, let's see where else you can hide, come on!",
+    "Check! This game's mine for sure, no cheating, just give up!",
+    "Oh no, I'm surrounded... don't look yet, I'll put the pieces back and think again!"
+  ],
+  "gao-lan": [
+    "I worked this out long ago, let's see where you flee, just wait to get eaten!",
+    "Haha, checkmate! Don't just stand there, give up, I won this game clean and quick!",
+    "Tsk, now I'm surrounded and nothing works, let me think again, don't rush me yet!"
+  ],
+  "gu-yong": [
+    "That move was a bit hasty, I need to think slowly so I don't slip again.",
+    "This game's finally done. Even though it was a narrow win, I should tidy up properly.",
+    "This move won't work no matter what, better to pause and look again once I calm down."
+  ],
+  "han-xuan": [
+    "Hold steady with this move first, no rush to capture, take it slowly.",
+    "This game's finally done and the result is passable, let's gather the pieces.",
+    "This move's bad, keep quiet about it, let me look at the board again."
+  ],
+  "he-qi": [
+    "With this piece down, where will you hide? When I, He Qi, play chess, I never dither.",
+    "Haha, checkmate! Come on, give up, stop looking around, this game's mine for sure."
+  ],
+  "hua-tuo": [
+    "Think about this move slowly, no rush, first see how they might respond.",
+    "This game's finally done. Take care on your way, I'll gather the pieces myself.",
+    "Oh dear, this move's dead. Or shall I quietly put the pieces back?"
+  ],
+  "jian-yong": [
+    "No rush, let me look again so a single piece doesn't hurt me.",
+    "There, I've got this game set up steady. Take your time, no need to hurry your move.",
+    "Oh dear, I'm blocked in here. I'll sneak the pieces back, don't look!"
+  ],
+  "jin-huan-san-jie": [
+    "Don't bother me, I'm taking your rook with this move, let's see where you run!",
+    "Ha, checkmate! I said I'd win, give up, what a thrill!",
+    "Oh no, I'm trapped... hey, don't look, I'll put the pieces back and start over!"
+  ],
+  "jin-xuan": [
+    "Think about this move slowly, no rushing, one wrong piece and the whole game is lost.",
+    "This game's finally steady, thanks to you watching the pace beside me.",
+    "This move's stuck, I need to think again, a different approach might untangle it."
+  ],
+  "ju-shou": [
+    "Don't rush to place this piece, let me check the left side for gaps.",
+    "Finally the endgame is done. This game went smoothly and steadily, and it feels solid.",
+    "Oh dear, I'm surrounded here... wait, let me quietly put the pieces back and rethink."
+  ],
+  "ke-bi-neng": [
+    "This move can't be rushed, let me think again, a steady mind sees the position clearly.",
+    "This game's finally done. The line worked out, and I feel a lot more settled.",
+    "This move's stuck, even I have to think carefully, looks like today calls for taking it slow."
+  ],
+  "liu-bao": [
+    "Come on, come on, I worked this move out long ago, let's see you dodge, I'm beating you today for sure!",
+    "Haha, checkmate, right? I said I'm better than you, if you're not convinced, play again, I'll go to the end with you!"
+  ],
+  "liu-du": [
+    "No rush with this move, place it steadily and see how the other side responds.",
+    "This game ended nicely, I didn't give an inch, so please don't take offense.",
+    "This is hard now. Losing is fine, I'll quietly reset and see which move was wrong."
+  ],
+  "lu-kang": [
+    "I worked this move out long ago, let's see where you run, this game's mine for sure!",
+    "Ha, checkmate, right! What a thrill, another game, I'll let you go first by three moves.",
+    "Nothing works on this move? Wait, don't look, let me think once more, it'll be quick."
+  ],
+  "lu-yin": [
+    "No rush, let me look again so one piece doesn't doom that whole group behind it.",
+    "This game's finally done. Don't take offense, I just wanted to put the pieces away neatly.",
+    "Sigh, I'm surrounded here. If only I'd thought one step further, let me set it back and look."
+  ],
+  "lv-fan": [
+    "No rush, let me look again so I don't regret placing a piece.",
+    "All right, all right, that finish was fairly steady. Here, let me pour you some tea.",
+    "Oh dear, I'm surrounded here... wait, I'll sneak the pieces back, don't tell anyone!"
+  ],
+  "meng-huo": [
+    "No rush with this move, take it slowly, I need to see the lines on the board clearly before moving.",
+    "This game's finally finished. I defended steadily, so don't blame me for winning slowly.",
+    "This move is a bit tough, don't rush me, let me think how to solve it."
+  ],
+  "mi-zhu": [
+    "Let me think about this move slowly, once a piece lands it can't be taken back, I must cover every angle.",
+    "All right, all right, this game's finally done, let me see where it could still be improved.",
+    "Oh dear, how should I answer this move? I'll set it back and look, nobody noticed, right?"
+  ],
+  "pang-de": [
+    "Once this piece lands, your big group is cut, let's see you escape!",
+    "Haha, I won! Give up quick, stop touching the pieces!",
+    "Why is this game stuck? Wait, let me set it back and look, don't look at me!"
+  ],
+  "sun-huan": [
+    "I saw through this move already, I'll block your lines one by one!",
+    "Haha, this game's mine for sure, give up quick, no dragging it out!",
+    "Oh dear, nothing works on this move? Wait, let me think again, and don't you peek!"
+  ],
+  "sun-jun": [
+    "I decided on this move long ago, so I just play it, no fuss, let's see you answer!",
+    "Haha, checkmate, right? I said I'd win, give up, stop dawdling.",
+    "Damn, this move's blocked... wait, don't look yet, I'll put the pieces back and think again."
+  ],
+  "sun-qian": [
+    "Let's take this move slowly, no rush, first see how they respond to be safe.",
+    "I lost this game, so have some tea first, I'll tidy the pieces and line them up neatly.",
+    "Oh my, this move is hard, let me think again, if only I'd played that last one differently."
+  ],
+  "tian-feng": [
+    "No rush with this move, let me check whether they're hiding a follow-up.",
+    "Oh dear, I won this game, but don't take it to heart, come again next time.",
+    "Uh oh, I took a wrong step, I'll just sneak the pieces back to reset."
+  ],
+  "wen-chou": [
+    "I'll take the center first, let's see you get around that, come on!",
+    "Haha, checkmate, right! I said I'd win, give up quick!",
+    "Huh, why's this piece stuck? Wait, let me think, don't rush me!"
+  ],
+  "wu-tugu": [
+    "With this move down, your big group is cut, let's see you dodge!",
+    "Haha, I won! Give up quick, no dragging it out!",
+    "Oh dear, why is this game stuck? Hey, that piece wasn't here a moment ago, was it?"
+  ],
+  "xu-shu": [
+    "No rush, let me see whether you still have an escape route over there.",
+    "The game's finished, you go rest, I'll gather the pieces myself.",
+    "This move is really hard, guard the left and I might miss the right, let me think again."
+  ],
+  "yan-liang": [
+    "I charge in with this move, let's see you block it, I won't go easy!",
+    "Haha, I won! What a thrill, another game, I haven't had enough yet!",
+    "Oh no, I'm surrounded! Hey, don't look, I'm putting the pieces back to start over."
+  ],
+  "yang-yi": [
+    "That move was a bit hasty, let me think again so the other side can't spot a weakness.",
+    "This game's finally done. Even though it was a narrow win, it was worth tonight's effort.",
+    "This move really stumps me. Should we stop for a moment and look from a different angle?"
+  ],
+  "yin-mo": [
+    "No rush, let me see how they respond. Playing it safe is better.",
+    "All right, I won this game, but don't be discouraged, come again next time.",
+    "Oh dear, how did I not think of this move? Let me quietly put the pieces back first."
+  ],
+  "yuan-shang": [
+    "Let me think about this move again, no rush to place it, a steady mind is best.",
+    "This game's finally over. Not a pretty win, but a solid one.",
+    "This move's stuck, let me change my angle and take it apart slowly."
+  ],
+  "yuan-tan": [
+    "No rush, hold this center group steady first, gathering slowly is the right way.",
+    "That finish was fairly clean, and don't be quick to give up, play another game and see.",
+    "Sigh, that move went astray, let me see if I can put it back to the step before."
+  ],
+  "yuan-xi": [
+    "I worked this move out long ago, so just walk right in nicely!",
+    "Ha, I won! Quick, tell me, aren't you convinced of me?",
+    "Huh? Why's this game stuck, wait, let me set it back and look!"
+  ],
+  "zhang-bao-enemy": [
+    "I play this move right here, let's see you block it, I'm winning today for sure!",
+    "Ha, checkmate! This game's mine for sure, another round will be the same!",
+    "Oh no, I'm surrounded! Don't look, I'm putting the pieces back to think again!"
+  ],
+  "zhang-jue": [
+    "No rush, let me think, if I block that piece next to it, it'll be trouble.",
+    "All right, this game's done, take your time looking, and tell me if anything feels off.",
+    "Oh dear, that was a wrong move, wait a moment, let me gently put the pieces... back and see."
+  ],
+  "zhang-liang-enemy": [
+    "I've got this move right, however the opponent hides they can't dodge it, this game's safe!",
+    "Ha, I won, didn't I! I said it, whoever challenges Zhang Liang, what a thrill!",
+    "Nothing works on this move, let me think again, I must win one back."
+  ],
+  "zhang-xian": [
+    "No rush, chess goes one step at a time, set up steadily and the formation won't fall apart.",
+    "Good, that finish was neat. Don't read into it, I just followed the logic of the game.",
+    "This move is really tricky... wait, let me look again, why does the board seem to be missing a step?"
+  ],
+  "zhang-xiu": [
+    "I worked this move out long ago, let's see where you hide, play quick, play quick!",
+    "Haha, checkmate! Quiet, I won fair and square.",
+    "Tsk, this move's stuck... hey, that piece looks crooked, let me reset it."
+  ],
+  "zhao-fan": [
+    "No rush, let me look again, if I play wrong, would the other side feel awkward?",
+    "All right, all right, I've tidied this game neatly and wiped the pieces too, take your time looking."
+  ],
+  "zhu-huan": [
+    "With this move down, where will you hide? I'll take this knight of yours first.",
+    "Ha, endgame! This game's mine for sure, if you're not convinced, play again!",
+    "Oh no, you've trapped me... quiet, let me reset those last few moves and see!"
+  ],
+  "zhu-jun": [
+    "I charge straight through with this move, no fuss, watch me take your rook!",
+    "Check! This game's mine for sure, anything left to say?",
+    "This move feels off... don't stare at me, I'll set it up once more."
+  ],
+  "zhu-rong": [
+    "Come on, come on, I worked this move out long ago, let's see you answer, no dawdling!",
+    "Ha, check! What a thrill, this game's mine for sure, another game is no problem!",
+    "Huh, why is this move blocked? No no, don't look yet, let me think again!"
+  ],
+  "chen-wu": [
+    "Come on, come on, I decided on this move long ago, let's see you answer!",
+    "Haha, checkmate, right! I said my luck was extra good today.",
+    "Tsk, this move's stuck whatever I do, let me reset and look again, heh."
+  ],
+  "chen-zhi": [
+    "No rush with this move, I'll think slowly, every piece has to be looked after.",
+    "This game's done. Losing is no big deal, I'll just quietly put the pieces back.",
+    "This move has trouble on both sides, and if I misplay, it might drag down the whole game."
+  ],
+  "dong-zhao": [
+    "Let's slow down on this move, place the pieces steadily so the opponent can't spot a weakness.",
+    "This game's done, I'll quietly put the pieces back, so please don't tell anyone.",
+    "Oh dear, this board is squeezed tight, let me think again, please don't rush to place a piece."
+  ],
+  "du-qiong": [
+    "I need to think about this move more, no rush to place it, steady wins without loss.",
+    "All right, this game's finally done, how's it look, did I finish it up properly?",
+    "Oh dear, I'm surrounded here and nothing works, let me look again, no hurry."
+  ],
+  "e-huan": [
+    "I saw through this move already, I'm taking your rook directly, let's see where else you hide!",
+    "Ha, check! This game's mine for sure, give up quick, no dragging it out.",
+    "Oh dear, this move's stuck... hey, don't look at me, I'll reset it, it'll be quick."
+  ],
+  "fei-guan": [
+    "Take this move a bit slower, no rush, let me think about it.",
+    "The board's set up, and this game went fairly smoothly, I feel much more at ease.",
+    "This endgame is a bit hard to solve, I need to work it out slowly so they can't spot a weakness."
+  ],
+  "fei-shi": [
+    "Let me think about this move again, no rush to place it, slow and steady is safer.",
+    "This game's finally done, look at this position, isn't it a lot smoother than before?",
+    "This move has me a bit stumped, let me look from another angle, there should still be a way."
+  ],
+  "fu-tong": [
+    "I saw through this move already, go ahead and play, I'm taking this piece of yours!",
+    "Ha, check, right! I said my luck's great today, another game!",
+    "Tsk, this move's stuck... wait, wasn't that piece set up somewhere else?"
+  ],
+  "gongsun-yuan": [
+    "I'll leave this piece here, the other side shouldn't notice, just take it slowly.",
+    "Good, this game's finally done, I'm up by three stones, so I guess I win.",
+    "Now I'm trapped, so you go pour some tea, and I'll think about how to move."
+  ],
+  "gou-fu": [
+    "I worked this out long ago, so just wait to get eaten, and don't try any tricks on me!",
+    "Ha, I won! Well, convinced? Another round and I'll play you to the end!"
+  ],
+  "guan-ning": [
+    "Let's take this move slowly first, let me look at the whole board more carefully.",
+    "I lost this game... shh, keep quiet, I'll put the pieces back and look again.",
+    "I can't cover both sides here, it's really a bind, let me think once more."
+  ],
+  "guan-suo": [
+    "I worked this move out long ago, so just follow me obediently, don't think of turning it around!",
+    "Haha, this game's mine for sure! Come on, another game, I won't let you catch your breath.",
+    "Nothing works on this move... wait, let me set it back and look, nobody saw, right?"
+  ],
+  "guo-tu": [
+    "Hold steady with this move first, no rush, let me look at the pieces around it more carefully.",
+    "This game's done, thanks for the game, take your time with the tea, I'll gather the pieces.",
+    "Oh dear, that was a wrong move... nobody saw, right? I'll quietly put it back."
+  ],
+  "han-hao": [
+    "I worked this move out long ago, so just jump right in, watch how I deal with you!",
+    "Ha, this game's mine for sure! Give up, stop struggling, make it quick.",
+    "Tsk, this move's stuck... wait, wasn't that piece not set up here?"
+  ],
+  "hu-zun": [
+    "With this move down, let's see you answer! When I, Hu Zun, make a move, I'm always sharp and clean!",
+    "I won! Thanks for the game, another round, I'll even let you go first!",
+    "Why's the board stuck? Hey, that piece looks crooked, let me reset it."
+  ],
+  "huo-yi": [
+    "With this move down, let's see where you hide, I won't go easy.",
+    "Ha, endgame! This game's mine for sure, if you're not convinced, play again.",
+    "Why's the board suddenly stuck? Wait, let me sneak it back and think."
+  ],
+  "jiang-wan": [
+    "No rush, let me look a couple more times so I don't harm those pieces next to it.",
+    "All right, I've finished this game, want some tea first and think slowly about the next move?",
+    "Oh dear, now I'm trapped... let me go pour some tea, wait for me, and don't touch the board!"
+  ],
+  "li-hui": [
+    "Play this move steady first, no rush, just take it slowly.",
+    "Well, this game's finally done, neither good nor bad.",
+    "Uh oh, I'm blocked in here, sigh, let me reset it again."
+  ],
+  "liao-li": [
+    "Take this move slowly, first check whether the pieces nearby will be taken, steadier that way.",
+    "All right, this game's finally done, could you check whether anything's set up wrong?",
+    "Sigh, I'm surrounded here... let me reset it once more, better if nobody sees."
+  ],
+  "liu-ba": [
+    "Think about this move slowly, no rush to place it, or I'll lose and regret it again.",
+    "The board's finally set up, look, this position seems fairly solid.",
+    "This move is a bit hard, I need to think how they'd answer before I can make it."
+  ],
+  "liu-chen": [
+    "Play this move steady first, take it slowly, no rush to take their pieces.",
+    "All right, I lost this game, let me set the pieces back and see which move was wrong.",
+    "This move's stuck, no going forward or back, let me think again."
+  ],
+  "lu-su": [
+    "Let me think about this move slowly, no rush, I'll see if anything on the board has been missed.",
+    "Oh dear, I won this game! Don't mind it, next time I'll let you go two moves first.",
+    "Sigh, now I'm trapped... wait, I'll sneak the pieces back, please don't tell anyone."
+  ],
+  "luo-xian": [
+    "With this move down, where will you flee, I won't give you a chance to catch your breath!",
+    "Ha, checkmate! Give up, I won this game clean and quick!",
+    "Tsk, this move's stuck... wait, that piece looks crooked, let me reset it."
+  ],
+  "lv-dai": [
+    "Hold steady with this move first, no rush, playing slowly means no mistakes.",
+    "Good, this game's over, I won by half a stone, not more or less, just right.",
+    "Sigh, now I'm surrounded, turn around for a moment, I'll put the pieces back and think again."
+  ],
+  "ma-liang": [
+    "Let me think about this move again, no rushing, see the position clearly before placing a piece.",
+    "This game's finally done, it went fairly steadily, so I can rest easy tonight.",
+    "This endgame is a bit hard, set it aside first, and I'll come back once my head is clearer."
+  ],
+  "mao-jie": [
+    "No rush, let me look around so one wrong piece doesn't throw the whole board into disorder.",
+    "All right, this game's wrapped up steadily, don't be nervous, I just happened to think a few extra steps ahead."
+  ],
+  "mi-heng": [
+    "I'll put this piece here first, it won't get in the way next to it, and then see how they play.",
+    "This game's done, I'll gather the pieces, and put them back in place while I'm at it.",
+    "This move is really hard, go left and I'd hurt my own, go right and I'd leave a gap."
+  ],
+  "mu-lu-da-wang": [
+    "Come on, come on, I worked this move out long ago, let's see you answer, don't dawdle!",
+    "Haha, this game's mine for sure! Look at this chess, one word, solid!",
+    "Hmph, why's this move so hard? Wait, let me set it again, and don't you look!"
+  ],
+  "qin-mi": [
+    "No rush, I have to see where your next move lands so I don't lose one by saving the other.",
+    "Heh heh, I lucked into winning this game, don't be sad, let's play another some other day.",
+    "Sigh, I'm surrounded here... wait, let me sneak the pieces back and think again."
+  ],
+  "quan-cong": [
+    "Play this one steady first, no rush, just take it one step at a time.",
+    "Good, I held this game, it wasn't a pretty win, but passable.",
+    "Oh dear, this piece is trapped, let me think again, and don't stare at me!"
+  ],
+  "sha-mo-ke": [
+    "I'm playing this move for sure, let's see you answer, don't try to stall!",
+    "Haha, I won this game, no sore losing, admit defeat and go drink!",
+    "Oh dear, this move's stuck, wait, let me set it back and think..."
+  ],
+  "shen-pei": [
+    "Think about this move slowly again, no rush to place it, losing is no big deal.",
+    "This game's finally done, the layout looks fairly solid like this, come take a look too.",
+    "This move really stumps me, shall we have some tea first, then look at the position again?"
+  ],
+  "sun-li": [
+    "I saw through this move already, those little tricks of yours can't hide from me, watch me charge right in!",
+    "Haha, checkmate! What a thrill, another game, I'll play you to the end!"
+  ],
+  "sun-yi": [
+    "Don't bother me, I saw through this move already, charging straight in!",
+    "Ha, checkmate! Come on, give up, no cheating.",
+    "Why's this game stuck? Hey, turn around, I'll put the pieces back and think again."
+  ],
+  "tian-chou": [
+    "Play this move steadier, take it slowly, no need to rush the win.",
+    "The game's finally flowing, let's stop here for today.",
+    "This game's stuck, let me think again, don't panic."
+  ],
+  "wang-hun": [
+    "I've calculated this move clearly, so watch how I finish it, don't blink.",
+    "Ha, that was a satisfying win! Next time anyone dares play me, think about how much you're worth first.",
+    "This move's stuck, fine, let me think again, I refuse to believe I can't win this game!"
+  ],
+  "wang-ji": [
+    "Defend first, no rush to attack, steady steps never lose out.",
+    "All right, I've finished this game, the result was plain and honest, nothing to boast about.",
+    "Nothing works on this move, wait, let me set it back and look."
+  ],
+  "wang-yi": [
+    "I take your corner piece with this move, don't think of running, let's see you answer!",
+    "Ha, this game's mine for sure! If you're not convinced, play again, I'll go to the end with you.",
+    "Oh no, you blocked this move... wait a moment, I think that last piece was put in the wrong place?"
+  ],
+  "wen-qin": [
+    "I take your rook first with this move, let's see you dodge, this game's mine for sure today!",
+    "Haha, checkmate, right! I said I'm better than you, I'm not afraid of another round!",
+    "Oh dear, that was a wrong move... don't look yet, I'll put the pieces back and think again."
+  ],
+  "xi-zhi-cai": [
+    "Don't rush to place this piece, let me see whether a gap shows up on the left.",
+    "All right, this game's finally finished, you worked hard too, have some tea and rest.",
+    "I'm squeezed tight here, and any move loses out, let me think again, don't rush me."
+  ],
+  "yi-ji": [
+    "That move was a bit hasty, let me think again so the other side can't spot a weakness.",
+    "This game's finally done, I finished that last move rather safely, come take a look too.",
+    "This move's stuck, no way through left or right, I need to work it out slowly, no rush to place a piece."
+  ],
+  "yu-fan": [
+    "No rush with this move, let me look a couple more times so I don't go wrong.",
+    "Losing this game is fine, you go have some tea, I'll gather the pieces.",
+    "Oh dear, you've surrounded me here, let me think, please don't rush me, okay?"
+  ],
+  "yu-ji": [
+    "No rush, let me think, I don't want to keep you waiting, I'm sorry about that.",
+    "All right, this game's finally done, could you check whether I missed anything?",
+    "Oh dear, that move went astray, I'll sneak it back, please don't see it!"
+  ],
+  "zhang-yi-shu": [
+    "I'm playing this move for sure, don't rush me, wait till I take your rook!",
+    "Haha, check! I won this game clean, anything left to say?",
+    "Oh dear, this move's stuck... wait, let me think again, don't look at me!"
+  ],
+  "zhu-bao": [
+    "I saw through this move already, run all you like, I'll block you with a single piece!",
+    "Ha, this game's mine for sure! Give up, stop dawdling.",
+    "Hm, stuck here, wait, let me move these few pieces back and think."
+  ],
+  "zhu-ji": [
+    "With this move down, you've got no road left, let's see you answer, and don't be slow!",
+    "Ha, I won! Another game, even if I let you move first I'd still beat you.",
+    "Tsk, this move went crooked... hey, that piece wasn't set up here before, was it?"
+  ],
+  "zuo-ci": [
+    "Play this move a bit slower, think again, no rush to place it.",
+    "The pieces are set, take a look, this game finally looks like something.",
+    "This game's stuck, let me catch my breath first, then slowly find a way out."
+  ],
+  "bao-san-niang": [
+    "I'll put this piece here first, take it slowly, no rush, let's see how you answer.",
+    "I won this game, right? Heh, don't rush to put them back, let me look a bit longer.",
+    "Oh dear, that move went astray... wait, where was that piece placed just now?"
+  ],
+  "bian-fu-ren": [
+    "Let me look at this move again, no rush to place it, better to think it through.",
+    "The board's set up, you all sit down and catch your breath first, have a cup of tea before we continue.",
+    "This game has gotten a bit hard, I need to think how to break through first, don't panic."
+  ],
+  "bu-lian-shi": [
+    "Let me think about this move again, no rush to place it, slow and steady is safer.",
+    "Finally finished this game, look, isn't the layout of this game lovely?",
+    "This endgame is a bit hard, I need to set it up again and see where I went wrong."
+  ],
+  "cai-shi": [
+    "I'll put this piece here, take it slowly, no rush, and see how they answer.",
+    "Oh dear, I won this game! Don't be a sore loser, we'll play another another day.",
+    "Sigh, nothing about this move feels right, wait a moment, let me think again."
+  ],
+  "cai-yan": [
+    "Let me think about this move again, no rush to place it, slow and steady is safer.",
+    "Oh dear, this game's finally finished, come take a look at how I did, everyone.",
+    "This position is a bit hard, I need to think a few more steps so I don't slip again."
+  ],
+  "cao-hua": [
+    "Hm, I'll put this piece here first, steady steps, no need to rush to take the other side.",
+    "All right, I won this game. Don't frown, we'll just play another.",
+    "Oh dear, this move's stuck and nothing works, let me think once more."
+  ],
+  "cao-jie": [
+    "No rush, let me look around so I don't lose one side by guarding the other.",
+    "A draw at last, this game went steadily, you worked hard too, have some tea and rest a while.",
+    "Oh dear, this corner got surrounded... I'll quietly set it back and try again, nobody saw, right?"
+  ],
+  "cao-xian": [
+    "Hm, I'll put this piece on this side, take it slowly, no rush, just step by step.",
+    "All right, this game's finally done, I defended steadily this time, so I shouldn't lose.",
+    "Oh dear, nothing works on this move, wait, let me set it up again and see."
+  ],
+  "cao-zhi": [
+    "No rush with this move, let me look at the other side's lines first.",
+    "This game's finally done, thanks for the game, you're not upset, are you?",
+    "Sigh, this move doesn't work, shall I quietly set the pieces back and think again?"
+  ],
+  "chen-dao": [
+    "I saw through this move already, wherever you put it is the same, just wait to get eaten!",
+    "Haha, checkmate! I said I'd beat you today, convinced?",
+    "Huh, nothing works on this move... wait, don't look at me, let me think once more!"
+  ],
+  "da-qiao": [
+    "I'll gently put this move here first, take it slowly, no rush, no rush.",
+    "All right, this game's finally done, come, I'll set up another game with you.",
+    "Oh dear, you blocked this move... I'll sneak the pieces back, so don't look!"
+  ],
+  "diao-chan": [
+    "I'll gently put this move here first, so I don't disturb the pieces opposite.",
+    "All right, this game's finally done, see, I didn't put you in a bind, did I?",
+    "Oh dear, nothing works on this move, let me think again, slowly."
+  ],
+  "dong-bai": [
+    "Let me think about this move again, no rush to place it, one wrong step and the whole game is lost.",
+    "All right, all right, this game's finally done, come see whether I won beautifully.",
+    "This game's a bit hard, let me pause first and come back to think it over slowly later."
+  ],
+  "fan-shi": [
+    "No rush to capture with this move, let me look again so I don't lose one side by guarding the other and make it harder to clean up.",
+    "This game's finally set up properly, take a look, I covered every spot, so I shouldn't lose out too much."
+  ],
+  "fu-shou": [
+    "I saw through this move already, go ahead and play, I'll take every piece back one by one.",
+    "Ha, this game's finished! Give up, nobody gets to weasel out today.",
+    "This move really traps people... wait, that last one doesn't count, let me set it up again."
+  ],
+  "gan-shi": [
+    "That move was too hasty, better to take the piece back to be safe.",
+    "I finally won this game, come take a look, is this move to your liking?",
+    "This move's stuck, I need to think slowly, no rush, maybe there's another path."
+  ],
+  "guan-yin-ping": [
+    "I take your knight first with this move, let's see you dodge, I won't go easy.",
+    "Check! This game's mine for sure, give up, no weaseling, okay?",
+    "Oh dear, this move's stuck, wait a moment, let me think, no peeking!"
+  ],
+  "guo-nu-wang": [
+    "Let me think about this move again, no rush to place it, slow and steady is safer.",
+    "This game's finally done, you sat here with me for so long, thank you for the effort.",
+    "This endgame is a bit hard, I need to keep my escape routes open first so I don't lose my head."
+  ],
+  "hua-man": [
+    "I'll put this one here first, take it slowly, no rush, let me see how you plan to play next.",
+    "Ha, I won this game! Don't rush to put them away, let's play another, okay?"
+  ],
+  "huang-yue-ying": [
+    "Let me think about this move again, no rush to place it, slow and steady is safer.",
+    "This game's finished and I finally won, come take a look at my setup too, everyone.",
+    "Whatever I do this move feels off, let me change my thinking and try a different line."
+  ],
+  "lu-ling-qi": [
+    "Don't bother me, I'm thinking hard about this move, I'm beating you in this game for sure!",
+    "Check! See, I won this game clean and tidy, convinced?",
+    "Damn, I'm surrounded! Wait, that last piece looks crooked, let me reset it!"
+  ],
+  "lv-kai": [
+    "No rush to capture with this move, let me see whether a gap shows up on your side.",
+    "This game's done, everyone worked hard, come have some tea and rest.",
+    "This move's stuck, nothing feels steady, I need to think slowly again."
+  ],
+  "ma-yun-lu": [
+    "I saw through this move long ago, so just walk right in nicely, don't think of running!",
+    "Ha, this game's mine for sure! If you're not convinced, I'll play another round too!",
+    "Sigh, now I'm stuck... wait, that last piece wasn't put here, I'll set it again."
+  ],
+  "mi-shi": [
+    "Let me think about this move again, no rush to place it, taking it slowly is steadier.",
+    "The pieces are set, look, the position finally looks a bit more pleasing.",
+    "This move's stuck, I have to sort out the lines before and after first."
+  ],
+  "pan-jun": [
+    "Don't rush to play this move, think about it slowly before moving, don't throw the formation into chaos all at once.",
+    "This game's finally done, you worked hard too, later let's go have some tea and rest.",
+    "I really can't come up with a good way for this move, shall we change the angle and look at other lines?"
+  ],
+  "sun-hao": [
+    "I'll put this piece here first and see how he answers, just take it slowly.",
+    "All right, the pieces are all set back, see, this game was always like this.",
+    "Hey, now I'm blocked in, let me think again, don't look at my side yet."
+  ],
+  "sun-lu-ban": [
+    "I'll put this piece here first and see how you answer, I'll take it slowly, no rush.",
+    "See, I won this game, right? Not a pretty win, but a win is a win.",
+    "Oh dear, blocked in... wait, don't look yet, let me put the pieces back."
+  ],
+  "sun-lu-yu": [
+    "I'll gently put this move down first, don't disturb the other side, let me look at the next move.",
+    "This game's done, I'll quietly put the pieces back, please don't tell anyone.",
+    "Oh dear, this move's stuck, let me think again, I hope the other side isn't kept waiting too long."
+  ],
+  "sun-shang-xiang": [
+    "I saw through this move already, don't try to fool me, with one piece from me you'll have no road left right away!",
+    "Ha, I won! Don't just stand there, admit defeat quickly, and you're treating me to wine tonight!"
+  ],
+  "sun-sheng": [
+    "No rush to place this piece, let me think about how they'll answer so it's safe.",
+    "This game's finally done, are you tired? Want some hot tea to rest a while first?"
+  ],
+  "wang-yuan-ji": [
+    "I'll gently put this move down first, don't disturb the other side, and see how he answers.",
+    "All right, the pieces are all back in place, if nobody saw, let's pretend I never lost.",
+    "This corner is squeezed tight, let me think again, no rush, just take it slowly."
+  ],
+  "wei-zhao": [
+    "No rush, let me look again so I don't regret placing a piece.",
+    "This game's finally done, take your time with the tea, no hurry to gather the pieces.",
+    "Oh dear, I'm surrounded here, I'll sneak a reset, nobody saw, right?"
+  ],
+  "wu-ban": [
+    "I charge straight through with this move, no fuss, I'm beating you today no matter what!",
+    "Check! See, I told you, this game's mine for sure, another game!",
+    "This move's dead stuck... hey, turn around and don't look, I'll put the pieces back and think again."
+  ],
+  "wu-guo-tai": [
+    "Take this move slowly, first see whether anything nearby was missed, so I won't regret it later.",
+    "All right, this game's finally set up, take a look, is playing like this still fairly steady?",
+    "Oh dear, nothing about this move feels right, let me think again, and don't you peek."
+  ],
+  "xiahou-ling-nv": [
+    "That move was a bit hasty, better to think it through slowly before placing a piece.",
+    "The pieces are all set, this game turned out rather nicely, come take a look too.",
+    "This position is a bit hard, let me think again, no rush, just take it slowly."
+  ],
+  "xiahou-shi": [
+    "I'll put this piece here, it's steadier, and it won't block the path next to it.",
+    "All right, this game's finished, don't look at me, I'm just putting the pieces back in place.",
+    "Oh dear, what's the right move here? Go this way and I'm surrounded, go that way and I can't cover it."
+  ],
+  "xiao-qiao": [
+    "I'll put this piece here, it shouldn't block your path, right?",
+    "You go have some tea first, I'll gather the pieces, and while I'm at it... set it up once more and look.",
+    "Oh dear, this move is hard, if I go wrong it'll hurt a lot of pieces behind it."
+  ],
+  "xin-xian-ying": [
+    "No rush with this move, let me look around for anything I missed.",
+    "This game's finally wrapped up, if you lost, please don't take it to heart.",
+    "This move is really hard, if I go wrong I'll sneak it back, nobody will notice, right?"
+  ],
+  "xu-shi": [
+    "I'll put this one here first, take it slowly, no rush, let's see how he answers.",
+    "Oh, I won this game! Don't laugh, I really got it one step at a time.",
+    "Oh no, I'm blocked in here... come, I'll sneak the pieces back, nobody saw, right?"
+  ],
+  "xue-zong": [
+    "No rush, let me look again, so I don't place too fast and regret it later.",
+    "All right, this game's done, could you check whether I overlooked anything?",
+    "Oh dear, I'm surrounded here... wait, have some tea first, let me think again."
+  ],
+  "yang-hui-yu": [
+    "No rush with this move, let me think so I don't regret placing a piece.",
+    "This game's finally done, are you tired? I'll go pour you some hot tea.",
+    "Oh dear, I'm surrounded here, and if I lose, I'll just quietly reset it."
+  ],
+  "zhang-chun-hua": [
+    "No rush with this move, let me see how the other side plays.",
+    "This game's done, I'll gather the pieces, everyone take your time with the tea.",
+    "That was a wrong move... nobody saw, right? I'll quietly set it back and think again."
+  ],
+  "zhang-nan": [
+    "Once this move lands, you won't turn it around, watch how I take your pieces!",
+    "Haha, checkmate, right! What a thrill, another game and I'll beat you the same way!",
+    "Oh dear, that move went crooked... hey, don't look, I'll just reset it."
+  ],
+  "zhao-e": [
+    "I saw through this move, don't think you can get around me, just wait to be eaten!",
+    "Ha, you've lost this game for sure, I said long ago I wouldn't go easy on you!",
+    "Oh dear, this move's stuck, don't bother me, let me set it up once more and look."
+  ],
+  "zhen-ji": [
+    "I'll put this piece here first and see how it goes on your side, take it slowly, no rush.",
+    "This game's done, thanks for the game. If you're tired, have some tea and rest a bit first.",
+    "Oh dear, this move's blocked in... shall I quietly put the pieces back and start over?"
+  ],
+  "zhu-rong-furen": [
+    "I'll play this move first, take it slowly, chess can't be rushed, and rushing makes mistakes.",
+    "Oh, I won this game! Don't be a sore loser, we'll just play another.",
+    "Oh no, I'm surrounded... hey, go pour some tea first, I'll think again."
+  ],
+  "zhu-yi": [
+    "I worked this out long ago, watch, with this move down your big group will be cut.",
+    "Ha, endgame! I won, don't blink, I didn't give up a single stone in this game.",
+    "Tsk, this move's stuck whatever I do, wait a moment, let me look again, don't rush me yet."
+  ]
+}
