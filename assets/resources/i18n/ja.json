@@ -6159,5 +6159,10 @@
   "ui.academy.stage.goal.score": "評価点 {0} / {1}",
   "ui.academy.ux.student_title": "学子",
   "ui.academy.ux.mood_title": "気分",
-  "ui.academy.ux.energy_line": "気力 {0} / {1}"
+  "ui.academy.ux.energy_line": "気力 {0} / {1}",
+  "academy.onboard.train.hint": "アミ：まずは講義を選んで鍛えてみましょう。いちばん基本の一歩です！",
+  "academy.onboard.rest.hint": "アミ：体力がもうすぐ尽きます。「休息」を押して回復しましょう。",
+  "academy.onboard.outing.hint": "アミ：「外出」を押して、市場・茶館・丘・庭園へ出かけてみましょう。思わぬ収穫があります。",
+  "academy.onboard.midterm.hint": "アミ：「中間目標」を押して、今学期の目標を確かめましょう。",
+  "academy.onboard.ledger.hint": "アミ：「学識帳」を押して、学識点の入手先と使い道を見てみましょう。"
 }
