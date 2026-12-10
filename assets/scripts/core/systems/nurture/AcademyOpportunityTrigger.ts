@@ -16,6 +16,8 @@ import {
     type AcademyOpportunityCandidate,
     type AcademyOpportunitySkillState,
 } from './AcademyOpportunitySkill';
+import { tacticBlockReason } from './AcademySkillPointLedger';
+import { academyChronicleDescKey, academyChronicleTitleKey, type AcademyChronicle } from './AcademyTypes';
 import tierJson from '../../../../resources/data/academy-tactic-tiers.json';
 import opportunityJson from '../../../../resources/data/academy-opportunity-skill-config.json';
 
@@ -80,18 +82,21 @@ function buildCandidates(
     rarityByTier: Readonly<Record<string, string>>,
     learned: ReadonlySet<string>,
 ): AcademyOpportunityCandidate[] {
-    const secret = new Set(pool.secretTacticIds);
+    // 奧義／已學身分沿用戰法購買的同一判定（tacticBlockReason），不依呼叫端漏傳的名單
+    const learnedIds = [...learned];
+    const secretIds = pool.secretTacticIds;
     // 排序使候選順序與 JSON 書寫順序無關，讓同種子結果只依 id 決定
     return Object.keys(pool.tiers).sort().map((id) => {
         const tier = pool.tiers[id];
         if (!Object.prototype.hasOwnProperty.call(rarityByTier, tier)) {
             throw new Error(`AcademyOpportunityTrigger: 檔位 "${tier}"（戰法 ${id}）沒有稀有度對照`);
         }
+        const block = tacticBlockReason(id, { learnedIds, secretIds });
         return {
             id,
             rarity: rarityByTier[tier],
-            learned: learned.has(id),
-            secret: secret.has(id),
+            learned: block === 'learned',
+            secret: block === 'secret',
         };
     });
 }
@@ -148,5 +153,21 @@ export function triggerSeasonOpportunity(input: AcademyOpportunityTriggerInput):
         learnedTactics,
         state: picked.state,
         journalKey: ACADEMY_OPPORTUNITY_JOURNAL.NO_CANDIDATE,
+    };
+}
+
+/**
+ * 季初習得的編年紀錄（只有 GRANTED 寫；滿格、每季已用、無候選都不寫）。
+ * kind 穩定為 OPPORTUNITY_GRANTED；title／description 為 i18n 鍵，descArgs 帶戰法 id 由顯示端組字。
+ */
+export function buildOpportunityChronicle(result: AcademyOpportunityTriggerResult, turn: number): AcademyChronicle | null {
+    if (result.outcome !== 'GRANTED' || result.tacticId === null) return null;
+    return {
+        turn,
+        kind: 'OPPORTUNITY_GRANTED',
+        title: academyChronicleTitleKey('OPPORTUNITY_GRANTED'),
+        description: academyChronicleDescKey('opportunity_granted'),
+        descArgs: [result.tacticId],
+        highlightScore: 2,
     };
 }

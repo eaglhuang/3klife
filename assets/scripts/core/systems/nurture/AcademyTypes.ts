@@ -144,7 +144,14 @@ export const ACADEMY_CHRONICLE_YINGCHUAN_KINDS = [
     'YC_EVT_FINAL_STRATEGY',
 ] as const;
 
-export const ACADEMY_CHRONICLE_KINDS = [...ACADEMY_CHRONICLE_LEGACY_KINDS, ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS] as const;
+/** 季初機遇習得（G11）：新增紀錄，舊存檔沒有此 kind */
+export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED'] as const;
+
+export const ACADEMY_CHRONICLE_KINDS = [
+    ...ACADEMY_CHRONICLE_LEGACY_KINDS,
+    ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS,
+    ...ACADEMY_CHRONICLE_OPPORTUNITY_KINDS,
+] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
 
@@ -180,6 +187,7 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     YC_EVT_XUN_LIBRARY: '荀氏藏書閣',
     YC_EVT_CRITIC_DISPUTE: '名士品評異議',
     YC_EVT_FINAL_STRATEGY: '終考：王佐之策',
+    OPPORTUNITY_GRANTED: '機遇習得',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -234,6 +242,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     coming_of_age_tactic: '領悟 {0}',
     mark_forged: '{0} ({1}★)',
     graduation: '修業圓滿',
+    opportunity_granted: '季初機緣到了，習得戰法【{0}】',
 } as const;
 
 export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
