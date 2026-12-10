@@ -21,7 +21,7 @@ import {
     pickEnemyIntentAdvisor,
     type EnemyIntentConfig,
 } from '../shared/EnemyIntentForecast';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { currentScreenCssScale } from '../../ui/core/ReadableText';
 
 export class EnemyIntentView {
