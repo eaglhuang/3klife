@@ -12266,8 +12266,8 @@
             "note": "沿用最新蔡琰胸像的臉、髮型與紫金象牙白服裝，手持琵琶；透明全身靜態候選，待 PM 審核。"
           },
           {
-            "version": "0004",
-            "file": "standing/cai_yan__蔡琰__standing_0004.png",
+            "version": "0005",
+            "file": "standing/cai_yan__蔡琰__standing_0005.png",
             "status": "review-pending",
             "canvas": "1024x1536 RGBA",
             "sourceBustFile": "busts/cai_yan__蔡琰__bust_0003.png",
@@ -12276,7 +12276,7 @@
             "sha256": "a696dd0e4ee34aab29ef91b597d814ee7e3e8aec60909a0ae0fe0dde1a98007d"
           }
         ],
-        "activeVersion": "0004"
+        "activeVersion": "0005"
       },
       "avatar": {
         "status": "review-pending",
@@ -12297,11 +12297,11 @@
             "note": "胸像頭部輪廓置中，三分之四角度；下緣收在完整胸部底線，不含腰腹；眼神與暖象牙膚色、紫金服裝及玫瑰桃色唇妝協調。"
           },
           {
-            "version": "0004",
-            "file": "avatars/cai_yan__蔡琰__avatar_0004.png",
+            "version": "0005",
+            "file": "avatars/cai_yan__蔡琰__avatar_0005.png",
             "status": "review-pending",
             "canvas": "720x720 RGBA",
-            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0004.png",
+            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0005.png",
             "method": "crop-only; uniform resize; no redraw, rotation or retouch",
             "cropBox": {
               "x": 270,
@@ -12317,11 +12317,11 @@
             "sha256": "5d25f1e77d5ad954ab646980fe1a4ca0f4558d7a6d16fe96ff57373a708160a2"
           }
         ],
-        "activeVersion": "0004"
+        "activeVersion": "0005"
       },
       "smallAvatar": {
         "status": "review-pending",
-        "activeVersion": "0004",
+        "activeVersion": "0005",
         "history": [
           {
             "version": "0001",
@@ -12355,11 +12355,11 @@
             "note": "頭部本體左右置中；頭高約70%，保留完整髮飾並於肩線收尾；眼神、膚色及唇妝與半身像一致。"
           },
           {
-            "version": "0004",
-            "file": "small_avatars/cai_yan__蔡琰__small_avatar_0004.png",
+            "version": "0005",
+            "file": "small_avatars/cai_yan__蔡琰__small_avatar_0005.png",
             "status": "review-pending",
             "canvas": "256x256 RGBA",
-            "sourceAvatarFile": "avatars/cai_yan__蔡琰__avatar_0004.png",
+            "sourceAvatarFile": "avatars/cai_yan__蔡琰__avatar_0005.png",
             "method": "uniform resize with alpha preserved; no redraw",
             "note": "由同一頭像等比例縮至 256x256，臉髮完全沿用大頭像，待 PM 審核。",
             "sha256": "c3b5344023f7db8847b623de8241e1e4105e1da68e8ba92b9799e893ca7b762c"
@@ -12368,7 +12368,7 @@
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0003",
+        "activeVersion": "0004",
         "history": [
           {
             "version": "0001",
@@ -12394,12 +12394,12 @@
             "note": "與靜態立繪沿用同一套服裝、髮型及琵琶；透明戰鬥候選，待 PM 審核。"
           },
           {
-            "version": "0003",
-            "file": "battle/cai_yan__蔡琰__battle_0003.png",
+            "version": "0004",
+            "file": "battle/cai_yan__蔡琰__battle_0004.png",
             "status": "review-pending",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "pipa",
-            "sourceStanding": "standing/cai_yan__蔡琰__standing_0004.png",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0005.png",
             "poseLabel": "低勢斜坐旋身撥弦，雙足完整可見，寬幅薄紗隨動勢展開",
             "gaze": "三分之四側臉，目光與觀者交流",
             "note": "沿用靜態立繪的臉、髮型、服裝與琵琶；雙手握弦自然，待 PM 審核。",
@@ -12416,7 +12416,7 @@
             "file": "busts/cai_yan__蔡琰__bust_0004.png",
             "status": "review-pending",
             "canvas": "900x1000 RGBA",
-            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0004.png",
+            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0005.png",
             "method": "crop-only; no redraw, rotation or retouch",
             "cropBox": {
               "x": 62,
