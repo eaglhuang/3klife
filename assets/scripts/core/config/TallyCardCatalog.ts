@@ -7,7 +7,9 @@
  *
  * Unity 對照：CardDatabase（ScriptableObject），戰鬥場景與選卡場景共用同一個資產。
  */
-import { TroopType, TROOP_DEPLOY_COST } from './Constants';
+import { TroopType } from './Constants';
+import { getFieldDeployFoodCost } from '../systems/SortieDeploy';
+import { resolveTallyTier } from '../systems/TallyCardStyle';
 import type {
   BattleSkillTargetMode,
   BattleSkillTiming,
@@ -318,7 +320,7 @@ export function buildTallyCardCatalog(): Map<string, TallyCardData> {
       def:         stats.defense   ?? 0,
       hp:          stats.hp        ?? 0,
       spd:         stats.moveRange ?? 1,
-      cost:        TROOP_DEPLOY_COST[s.type],
+      cost:        getFieldDeployFoodCost(s.type),
       rarity:      s.rarity,
       rarityLabel: s.rarityLabel,
       stars:       s.stars,
@@ -420,7 +422,7 @@ function buildSpecTallyCard(spec: TigerTallySpecTactic, troopData: Record<string
     def:         Math.round((stats.defense ?? 0) * statMultiplier),
     hp:          Math.round((stats.hp      ?? 0) * statMultiplier),
     spd:         stats.moveRange ?? 1,
-    cost:        TROOP_DEPLOY_COST[type],
+    cost:        getFieldDeployFoodCost(type),
     rarity:      grade.rarity,
     rarityLabel: spec.quality,
     stars:       grade.stars,
@@ -459,12 +461,19 @@ export function getTallyCardSummaries(): Array<{ id: string; name: string; sub: 
 export interface TallyDeployRef {
     cardUid: string;
     templateId: string;
+    /** 卡面品階（R／SR／SSR／UR），出陣照它扣兵；缺漏視為 R */
+    quality?: string;
 }
 
 /** 手牌卡的出陣參數；沒有目錄 id 時回傳 null（一般兵種） */
-export function tallyDeployRefOf(card: Pick<TallyCardData, 'tacticId' | 'instanceUid'>): TallyDeployRef | null {
+export function tallyDeployRefOf(
+    card: Pick<TallyCardData, 'tacticId' | 'instanceUid'> & Partial<Pick<TallyCardData, 'rarity' | 'qualityTier'>>,
+): TallyDeployRef | null {
     if (!card.tacticId) return null;
-    return { cardUid: card.instanceUid ?? card.tacticId, templateId: card.tacticId };
+    const ref: TallyDeployRef = { cardUid: card.instanceUid ?? card.tacticId, templateId: card.tacticId };
+    // 品階與卡面顯示同一判定（resolveTallyTier），扣兵才會等於卡上看到的數字
+    if (card.rarity || card.qualityTier) ref.quality = resolveTallyTier({ rarity: card.rarity!, qualityTier: card.qualityTier });
+    return ref;
 }
 
 /**

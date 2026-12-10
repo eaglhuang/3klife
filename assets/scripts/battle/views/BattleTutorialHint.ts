@@ -1,5 +1,5 @@
 // @spec-source → 開場首戰五路教學戰流程控制器與提示浮窗狀態機規格書；PROG-2-2212 第一版
-import { EVENT_NAMES, Faction, SP_PER_KILL } from '../../core/config/Constants';
+import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL } from '../../core/config/Constants';
 import { FirstBattleOperationGuide, type OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { battleTr } from './BattleTr';
@@ -51,7 +51,7 @@ export class BattleTutorialHint {
             events.on('first-battle-guide-skip', () => advance('skip')),
             events.on(EVENT_NAMES.GeneralSkillUsed, d => { if (d.faction === Faction.Player && d.sourceType === SkillSourceType.Ultimate) advance('ultimate-used'); }),
             events.on(EVENT_NAMES.TurnPhaseChanged, d => {
-                if (d.turn >= 8) advance('turn-stalemate');
+                if (d.turn >= GAME_CONFIG.TUTORIAL_TURN_LIMIT - 2) advance('turn-stalemate');
                 else if (d.turn > 1) advance('turn-ended');
             }),
             events.on(EVENT_NAMES.BattleEnded, () => advance('ended')),

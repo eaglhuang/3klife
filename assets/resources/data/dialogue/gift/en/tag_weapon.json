@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! I really needed a good one.",
+    "Sharp edge! This time I'm the first to speak."
+   ],
+   "liked": [
+    "Weapons, huh. Thanks, I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Too heavy for me. Thanks for the thought anyway."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear's great! I'm dying to test it!",
+    "Ha, a gift from someone who knows weapons!"
+   ],
+   "liked": [
+    "Hm, not bad at all. Thanks!"
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there."
+   ],
+   "disliked": [
+    "I've got my own weapons, try something else."
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh my, I won't touch it, but it looks grand on display.",
+    "Weapons are for the generals, I just keep the household calm."
+   ],
+   "liked": [
+    "Good quality, thank you for thinking of me."
+   ],
+   "neutral": [
+    "I have no use for arms, but thank you."
+   ],
+   "disliked": [
+    "Such things are too sharp for a home, please put them away."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons? Not really my thing, but thank you.",
+    "Keep those blades away from me, please."
+   ],
+   "liked": [
+    "I accept your gift. Just store it in the armory."
+   ],
+   "neutral": [
+    "Weapons are useful, I suppose. Thanks."
+   ],
+   "disliked": [
+    "I have no use for these. Keep them yourself."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't really my thing, but I'll keep it.",
+    "That's a fine blade, though it'd serve the troops better."
+   ],
+   "liked": [
+    "Good craftsmanship. Thank you for thinking of me."
+   ],
+   "neutral": [
+    "Weapons, noted. Thank you."
+   ],
+   "disliked": [
+    "I don't really need these, but thanks anyway."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but this blade looks nice.",
+    "Sure, I'll take it. I'll have someone polish it."
+   ],
+   "liked": [
+    "Thanks, that was thoughtful of you."
+   ],
+   "neutral": [
+    "Alright, I'll keep it."
+   ],
+   "disliked": [
+    "Weapons aren't really needed, but thanks for the thought."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but I appreciate it.",
+    "This blade looks sturdy. Thank you for bringing it!"
+   ],
+   "liked": [
+    "Weapons, huh? Good for self-defense. Thanks."
+   ],
+   "neutral": [
+    "Just leave it over there. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "Blades feel too cold for me, honestly. Sorry."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine blade! Just what I needed.",
+    "Weapons should protect people. Thank you."
+   ],
+   "liked": [
+    "Good weapons give peace of mind. Thanks."
+   ],
+   "neutral": [
+    "Alright, I'll keep it safe."
+   ],
+   "disliked": [
+    "These are too sharp for my taste. Thanks anyway."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade feels great, nice!",
+    "Good steel! I was looking for one."
+   ],
+   "liked": [
+    "Solid gear, good for defense."
+   ],
+   "neutral": [
+    "Noted, I'll stow it in the armory."
+   ],
+   "disliked": [
+    "I've got my own gear, thanks anyway."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade, just what I needed!",
+    "Great gear, perfect for keeping safe."
+   ],
+   "liked": [
+    "Thanks, this is practical. I'll take it."
+   ],
+   "neutral": [
+    "Hm, just leave it there."
+   ],
+   "disliked": [
+    "Weapons are fine, but better for soldiers."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon... I'll keep it for self-defense. Thanks for thinking of me.",
+    "The grip feels good. You always pick useful things."
+   ],
+   "liked": [
+    "Having this close makes night walks feel safer."
+   ],
+   "neutral": [
+    "Thank you for the trouble. I'll take it."
+   ],
+   "disliked": [
+    "I'm not used to weapons. Let the household keep it, if you don't mind."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Weapons? I'd rather hold the imperial seal!",
+    "This bow looks grand, let me see it!"
+   ],
+   "liked": [
+    "Weapons are for generals, but I'll take it."
+   ],
+   "neutral": [
+    "Hmm, just set it down. Noted."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, dear."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A sword? Nice, this suits me.",
+    "Sharp blade. I'll take it, thanks."
+   ],
+   "liked": [
+    "Good gear. Thanks for the thought."
+   ],
+   "neutral": [
+    "Fine, I'll keep these."
+   ],
+   "disliked": [
+    "Too many blades. Maybe something else?"
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's sharp, perfect for the walls!",
+    "Great gear! More of these on the wall, I sleep easy."
+   ],
+   "liked": [
+    "Good arms. I'll store them for now."
+   ],
+   "neutral": [
+    "Thanks, just leave it there."
+   ],
+   "disliked": [
+    "Weapons... I'd rather have quiet days on the wall."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Wow, this sword is gorgeous! You really know my taste.",
+    "Such a fine weapon, I'll keep it treasured forever."
+   ],
+   "liked": [
+    "Hmm, this is quite practical. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there, thanks."
+   ],
+   "disliked": [
+    "Fighting gear isn't really my thing. Keep it yourself."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade is fantastic! I must test it now!",
+    "Weapons like this are perfect for the front line. Thanks!"
+   ],
+   "liked": [
+    "Good weapon. It'll serve well in battle."
+   ],
+   "neutral": [
+    "Alright, I'll take the weapon. Thanks."
+   ],
+   "disliked": [
+    "I've got plenty of weapons already. Thanks anyway."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice weapon! Just what I needed, thanks!",
+    "Ha, great! I'll test it on a beast sometime."
+   ],
+   "liked": [
+    "Good choice of weapon. I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Weapons? I prefer my fists, so I'll set it aside."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice blade, though I rarely use these.",
+    "Weapons? Are you sending me to war?"
+   ],
+   "liked": [
+    "Weapons, good for self-defense I guess."
+   ],
+   "neutral": [
+    "Thanks for the weapon, I'll keep it."
+   ],
+   "disliked": [
+    "These are too heavy for my writing hand."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great blade! I was looking for a new one.",
+    "Sharp edge. I'll polish it tonight."
+   ],
+   "liked": [
+    "Nice weapon, thanks. I'll put it to good use."
+   ],
+   "neutral": [
+    "Hm, got it. Thanks."
+   ],
+   "disliked": [
+    "Weapons... mine's plenty. Keep it, please."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon's great, just what I needed!",
+    "Perfect, I'll test it out on some enemies."
+   ],
+   "liked": [
+    "Weapons like this make me feel steadier."
+   ],
+   "neutral": [
+    "Got it, I'll see how to use it later."
+   ],
+   "disliked": [
+    "I've got my own gear, no need to fuss."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This weapon's great! I'm charging into battle now!",
+    "Perfect fit for me, I'll test its edge tonight!"
+   ],
+   "liked": [
+    "Nice piece, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Weapons are weapons. Thanks, I'll take it."
+   ],
+   "disliked": [
+    "Weapons... I already have a good spear. Thanks anyway."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon feels good, thanks for thinking of me.",
+    "I don't pick weapons much; your kindness is enough."
+   ],
+   "liked": [
+    "Good weapons are valuable, thanks for remembering."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Set it aside."
+   ],
+   "disliked": [
+    "Weapons... I rarely use them. Let's keep it aside."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is fine. I'll study it.",
+    "The grip's craftsmanship is worth a close look."
+   ],
+   "liked": [
+    "Thanks, a weapon is always useful."
+   ],
+   "neutral": [
+    "Hmm, I'll take it."
+   ],
+   "disliked": [
+    "I'm not used to weapons. Put it in storage."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice spear, sturdy. I'll put it to use.",
+    "Good weapon! My old one's due for replacing."
+   ],
+   "liked": [
+    "Hm, a decent weapon. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Got it, thanks."
+   ],
+   "disliked": [
+    "I'm set on arms. I'll stow this one."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade is great, just what I needed!",
+    "Weapons like this make me feel steady."
+   ],
+   "liked": [
+    "A weapon, thank you. I'll put it to use."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there."
+   ],
+   "disliked": [
+    "I rarely use weapons, but thanks."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "What a fine blade! I'll keep it.",
+    "Weapons like these keep my household safe."
+   ],
+   "liked": [
+    "Thank you for thinking of me."
+   ],
+   "neutral": [
+    "Noted. Put it in the storeroom."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, but thanks."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This halberd's heavy, I love it! Nobody gets past me.",
+    "Great weapon! You can never have too many for guarding you."
+   ],
+   "liked": [
+    "Nice weapon, I'll take it. Good for the next battle."
+   ],
+   "neutral": [
+    "Got the weapon. I'll store it in the armory."
+   ],
+   "disliked": [
+    "Too light for my hands. Maybe give it to someone else."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Weapons aren't really my thing.",
+    "A small dagger for self-defense might be nice."
+   ],
+   "liked": [
+    "Weapons, huh. Nice to look at."
+   ],
+   "neutral": [
+    "Thanks, I'll just keep this aside."
+   ],
+   "disliked": [
+    "Weapons are too harsh for my taste, honestly."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great blade! Sharp enough for battle!",
+    "Perfect! My old bones need a good weapon!"
+   ],
+   "liked": [
+    "Fine weapon, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got it, I'll put it to use."
+   ],
+   "disliked": [
+    "I'm used to my own blade, but thanks."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons? I'm not going to war, just for show.",
+    "This blade's decent. Good for self-defense."
+   ],
+   "liked": [
+    "Nice piece. Thanks, I'll use it someday."
+   ],
+   "neutral": [
+    "Hm, got it. Just leave it there."
+   ],
+   "disliked": [
+    "Swords are too heavy. Keep it yourself."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this spear is great! Exactly what I needed!",
+    "Weapons! My favorite. Thanks a lot!"
+   ],
+   "liked": [
+    "Hmm, not bad. I'll take it."
+   ],
+   "neutral": [
+    "Weapons, huh. Put it over there, thanks."
+   ],
+   "disliked": [
+    "This... I'm fine with the one I already use."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon's solid. Good for protection.",
+    "I'll keep it safe and use it wisely."
+   ],
+   "liked": [
+    "With good arms, the palace feels safer."
+   ],
+   "neutral": [
+    "Thanks. I'll keep it for when it's needed."
+   ],
+   "disliked": [
+    "I'll store it, but I rarely use weapons."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's fine. Good for self-defense.",
+    "Weapons? Not my field, but I'll keep it safe."
+   ],
+   "liked": [
+    "Thanks for the weapon. I'll put it to use."
+   ],
+   "neutral": [
+    "Weapons, huh. I'll set it aside for now."
+   ],
+   "disliked": [
+    "Weapons are a bit crude. Let's talk ink instead."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! It's mine now.",
+    "Ha, sharp! Fits a man like me!"
+   ],
+   "liked": [
+    "Good weapon. I'll keep it."
+   ],
+   "neutral": [
+    "Fine, leave it there."
+   ],
+   "disliked": [
+    "Weapons? I have men for that."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but this one looks solid.",
+    "Not my field, but I appreciate the thought!"
+   ],
+   "liked": [
+    "A weapon for self-defense, not bad."
+   ],
+   "neutral": [
+    "Weapons, thanks. I'd rather watch the stars."
+   ],
+   "disliked": [
+    "Too heavy for a fortune-teller like me, sorry."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is great! Perfect for the front lines!",
+    "Nice! I'll charge with it next battle!"
+   ],
+   "liked": [
+    "A solid weapon. Thanks, I'll take it."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there."
+   ],
+   "disliked": [
+    "I've got plenty of weapons already. Keep it."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great weapon! I'll test it myself.",
+    "With this, my enemies won't sleep easy."
+   ],
+   "liked": [
+    "A fine weapon, thank you for the trouble."
+   ],
+   "neutral": [
+    "Hm, I'll take it."
+   ],
+   "disliked": [
+    "Weapons... just leave it there, I'm not used to them."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Wow, this blade is beautiful! I love it.",
+    "Thanks for the weapons, they make me feel safer."
+   ],
+   "liked": [
+    "Weapons. I won't use them, but they're nice to look at."
+   ],
+   "neutral": [
+    "Thank you for the weapons. I'll set them aside."
+   ],
+   "disliked": [
+    "I'm not really one for weapons. Thanks, though."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, this weapon's fine. Perfect for self-defense!",
+    "Weapons, huh. I feel much safer now."
+   ],
+   "liked": [
+    "Got the weapon. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Hm, a weapon. I'll take it."
+   ],
+   "disliked": [
+    "Weapons... I don't really need them. Keep it."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine blade! I needed a good one, thanks!",
+    "Good steel deserves a battle. I'll take it."
+   ],
+   "liked": [
+    "Solid weapon. I'll keep it handy, thanks."
+   ],
+   "neutral": [
+    "Got it. Thanks for the trouble."
+   ],
+   "disliked": [
+    "Weapons... I appreciate it, but I'd rather charge."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great blade! Just what I needed, thanks!",
+    "Good weapons never hurt. I'll put it to use!"
+   ],
+   "liked": [
+    "Hm, a decent weapon. I'll take it."
+   ],
+   "neutral": [
+    "Thanks, I'll keep it."
+   ],
+   "disliked": [
+    "Weapons? I'm used to my own. Thanks anyway."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! I'm keeping it, polishing it tonight.",
+    "This gear's perfect, I won't fall behind on night raids."
+   ],
+   "liked": [
+    "Good weapons, thanks. Should handle nicely."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I prefer my own, but thanks for thinking of me."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons? I'm no fighter, but a good dagger is handy.",
+    "This armor looks sturdy. Keep the family safe with it."
+   ],
+   "liked": [
+    "Thank you. I'll keep these for my husband."
+   ],
+   "neutral": [
+    "Fine, I'll set these aside. Not my area."
+   ],
+   "disliked": [
+    "Weapons make me uneasy. Please put them away."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great blade! Just what I needed, thanks!",
+    "Now this is a weapon worth carrying!"
+   ],
+   "liked": [
+    "Not bad, I'll take this weapon."
+   ],
+   "neutral": [
+    "Hm, got the weapon. Leave it there."
+   ],
+   "disliked": [
+    "Weapons... I've got enough. Keep it."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! Exactly what I needed.",
+    "Good steel makes a good fighter. Thanks!"
+   ],
+   "liked": [
+    "Not bad. I'll keep it as a spare."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I'm used to my own gear. I'll set this aside."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade's nice, good for self-defense!",
+    "Good weapon. You picked well."
+   ],
+   "liked": [
+    "Weapons always come in handy."
+   ],
+   "neutral": [
+    "Alright, I'll take it."
+   ],
+   "disliked": [
+    "I've got enough weapons, thanks."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear looks great! I love good weapons.",
+    "With a fine spear, my white horsemen feel braver!"
+   ],
+   "liked": [
+    "Weapons, huh. Thanks, I'll put it to use."
+   ],
+   "neutral": [
+    "Got it. Thanks."
+   ],
+   "disliked": [
+    "I have plenty already. Keep it yourself."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade feels great! How'd you know?",
+    "Perfect! I'm testing it out right now!"
+   ],
+   "liked": [
+    "Nice, thanks. I'll put it to use."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Weapons? I prefer traveling light, sorry."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon feels solid in hand.",
+    "Good arms are the foundation of battle."
+   ],
+   "liked": [
+    "With a good weapon, I feel steady."
+   ],
+   "neutral": [
+    "Thank you, I'll keep it."
+   ],
+   "disliked": [
+    "I have enough arms; I appreciate the thought."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This weapon's great! Just what I needed!",
+    "With this, I can clear more mountain paths!"
+   ],
+   "liked": [
+    "A weapon, thanks, I'll put it to good use."
+   ],
+   "neutral": [
+    "Got it, I'll see when it's needed."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, I'll set it aside."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's great! Thanks a ton!",
+    "Perfect for me, I'll put it to good use!"
+   ],
+   "liked": [
+    "Weapons, huh. Your thought means a lot."
+   ],
+   "neutral": [
+    "Got it, thanks for the weapon."
+   ],
+   "disliked": [
+    "I have plenty already, but I appreciate it."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's solid! I'm testing it today!",
+    "Perfect for us Guan, hand it over now!"
+   ],
+   "liked": [
+    "Not bad, I'll keep it sharp."
+   ],
+   "neutral": [
+    "Thanks, just leave it there."
+   ],
+   "disliked": [
+    "Hmm, not my style. Keep it yourself."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine blade! Just what I needed.",
+    "Excellent weapon! No foe scares me now."
+   ],
+   "liked": [
+    "Nice weapon, thanks, it suits me well."
+   ],
+   "neutral": [
+    "Hm, a weapon is always useful. Thanks."
+   ],
+   "disliked": [
+    "Hmm, I stick with my own blade. Give it to someone else."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear is great! Thanks, I really needed one.",
+    "Good weapons keep the walls safe. I'll take it!"
+   ],
+   "liked": [
+    "Nice gear. I'll keep it in reserve. Thanks."
+   ],
+   "neutral": [
+    "Got it. I'll use it when needed."
+   ],
+   "disliked": [
+    "Too many weapons aren't useful. I appreciate it, though."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but I appreciate it.",
+    "This looks solid. I'll show the troops later."
+   ],
+   "liked": [
+    "Good gear. Thanks, I'll put it to use."
+   ],
+   "neutral": [
+    "Alright, I'll keep it for now."
+   ],
+   "disliked": [
+    "Too heavy for me. Give it to someone else."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Leave the fighting to generals, I'll keep it.",
+    "This blade is lovely, it'll look nice here."
+   ],
+   "liked": [
+    "Weapons, well, they do make one feel safer."
+   ],
+   "neutral": [
+    "I've no use for weapons, keep it yourself."
+   ],
+   "disliked": [
+    "I don't care for cold steel, please put it away."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon feels great, I'll put it to good use.",
+    "I'm no fighter, but thanks for the thought."
+   ],
+   "liked": [
+    "Weapons are reassuring to keep nearby, thanks."
+   ],
+   "neutral": [
+    "Got the weapon, thanks."
+   ],
+   "disliked": [
+    "No weapons for me, I'm no warrior. Pass it on."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade's fine, I needed a good one.",
+    "Good weapons never hurt, I'll take it."
+   ],
+   "liked": [
+    "Thanks, I'll keep this weapon in good shape."
+   ],
+   "neutral": [
+    "Weapons, got it. Just leave it there."
+   ],
+   "disliked": [
+    "I'll take it, though I rarely use these."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This weapon's excellent! Perfect for leading troops.",
+    "A good weapon matters. I'm keeping this, thank you."
+   ],
+   "liked": [
+    "Nice weapon. I'll put it to good use."
+   ],
+   "neutral": [
+    "Weapons, noted. I'll store it away."
+   ],
+   "disliked": [
+    "I've got plenty of weapons already. Thanks anyway."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ooh, nice blade! I'll take it.",
+    "Weapons I know well. Let's spar sometime!"
+   ],
+   "liked": [
+    "Not bad. Thanks for this."
+   ],
+   "neutral": [
+    "Weapons, huh. Leave it there."
+   ],
+   "disliked": [
+    "Too flashy for me. Keep it yourself."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This weapon is excellent! Thanks, I needed one.",
+    "With good arms nearby, I can finally sleep easier."
+   ],
+   "liked": [
+    "Good, I'll keep these for protection."
+   ],
+   "neutral": [
+    "Just leave it there, thanks."
+   ],
+   "disliked": [
+    "Weapons... just set it aside, I don't trust gifts."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade shines like a mirror, love it!",
+    "Now that's how weapons should be polished!"
+   ],
+   "liked": [
+    "Well kept weapons, I'll take them."
+   ],
+   "neutral": [
+    "Thanks, I'll store these in the armory."
+   ],
+   "disliked": [
+    "Hmm, too plain for my taste, honestly."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice weapon! My spear needed replacing.",
+    "Good gear means good fights. Thanks, friend!"
+   ],
+   "liked": [
+    "Good timing on the weapon, thanks."
+   ],
+   "neutral": [
+    "Weapon received. Into the armory it goes."
+   ],
+   "disliked": [
+    "Weapons... I'm used to my own, so I'll keep this aside."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! My twin swords need a partner!",
+    "Good steel means good fights. I'm keeping it!"
+   ],
+   "liked": [
+    "Weapons, huh. Thanks, I'll remember that."
+   ],
+   "neutral": [
+    "Mm, just leave it there."
+   ],
+   "disliked": [
+    "Weapons... I'd rather use my own blades, thanks."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I'll keep this for defense, though I'd rather use it to cut herbs.",
+    "Nice weapon. Let me check its balance sometime."
+   ],
+   "liked": [
+    "Thanks, a weapon like this always comes in handy."
+   ],
+   "neutral": [
+    "I'll take it, though I rarely use weapons."
+   ],
+   "disliked": [
+    "Weapons are heavy, and they feel out of place on a healer."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine blade. I'll keep it.",
+    "Good steel should last a long time."
+   ],
+   "liked": [
+    "Thanks, I appreciate the gesture."
+   ],
+   "neutral": [
+    "Weapons, fine. I'll store it."
+   ],
+   "disliked": [
+    "I'm not much for weapons, honestly."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a fine blade! Just what I needed.",
+    "Sharp edge. I'll practice a few moves tonight."
+   ],
+   "liked": [
+    "Good weapon. Thanks, I'll keep it handy."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Thanks."
+   ],
+   "disliked": [
+    "Weapons? I'm used to my own. Thanks anyway."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is fine. I'll keep it.",
+    "I know little of arms, but thank you."
+   ],
+   "liked": [
+    "Thoughtful of you. I'll remember this."
+   ],
+   "neutral": [
+    "Weapons. I'll keep it in reserve."
+   ],
+   "disliked": [
+    "I rarely use these. I'll just keep it."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This crossbow's mechanism is clever, I want to take it apart!",
+    "The joints on this weapon are solid, I love it!"
+   ],
+   "liked": [
+    "Weapons, huh. Good for studying mechanisms. Thanks."
+   ],
+   "neutral": [
+    "Hm, weapons received. I'll put them in the workshop."
+   ],
+   "disliked": [
+    "I've no use for weapons. Wood for parts would be better."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine bow! I've got to try it out.",
+    "This string's strong, just how I like it!"
+   ],
+   "liked": [
+    "Good gear, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Alright, I'll keep it. Might come in handy."
+   ],
+   "disliked": [
+    "Weapons... I prefer my own bow, so I'll set it aside."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great weapon! Just what I needed!",
+    "Now I can lead the charge with this!"
+   ],
+   "liked": [
+    "A solid weapon. Thank you."
+   ],
+   "neutral": [
+    "Alright, I'll take the weapon."
+   ],
+   "disliked": [
+    "I already have my own weapon, but thanks."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade's solid, feels right in hand.",
+    "I'll keep this one. Nice work."
+   ],
+   "liked": [
+    "Good to have a weapon on hand."
+   ],
+   "neutral": [
+    "Thanks, I'll put it away."
+   ],
+   "disliked": [
+    "Not really my thing. Keep it, please."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, this blade feels great!",
+    "Nice gear, I'll keep it safe."
+   ],
+   "liked": [
+    "Hm, not bad. Thanks."
+   ],
+   "neutral": [
+    "Thanks, just leave it there."
+   ],
+   "disliked": [
+    "Weapons? I'd rather talk things out."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is fine, though I rarely use one.",
+    "Thanks for picking it out, it'll serve well."
+   ],
+   "liked": [
+    "A weapon, good to have nearby. Thank you."
+   ],
+   "neutral": [
+    "Noted, I'll store this weapon away."
+   ],
+   "disliked": [
+    "I'm not used to blades; give it to someone in the army."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear's great! Feels perfect in my hands.",
+    "Weapons! Exactly what I need for the next campaign."
+   ],
+   "liked": [
+    "Thanks for the weapon. I'll bring it on my next march."
+   ],
+   "neutral": [
+    "Got it. I'll put it in the armory."
+   ],
+   "disliked": [
+    "Weapons... I've got plenty already. Thanks anyway."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! I'm keeping this!",
+    "Weapons! Now you get me!"
+   ],
+   "liked": [
+    "Solid gear, thanks for this."
+   ],
+   "neutral": [
+    "Alright, got it."
+   ],
+   "disliked": [
+    "Weapons? I've got my own, thanks."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's great! My old one's chipped, thanks!",
+    "Good steel! Holding the walls with this, thanks."
+   ],
+   "liked": [
+    "Nice weapons. I'll keep them as spares, thanks."
+   ],
+   "neutral": [
+    "Got it. I'll let you know if I need more."
+   ],
+   "disliked": [
+    "I'm set on my own gear, but I appreciate the thought."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, nice! This'll come in handy for drills.",
+    "With good arms, the walls hold. Thanks."
+   ],
+   "liked": [
+    "Got the weapons. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Weapons. Just store them, thanks."
+   ],
+   "disliked": [
+    "I'd rather stick with a pen than a blade."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This bow feels solid, I love it!",
+    "You know my taste, I'll keep this."
+   ],
+   "liked": [
+    "Good weapon, handy to have."
+   ],
+   "neutral": [
+    "Fine, I'll store it away."
+   ],
+   "disliked": [
+    "Too light for my liking, I'll shelve it."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but I'll take it.",
+    "This blade's sharp, nice gift, thanks a lot."
+   ],
+   "liked": [
+    "Weapons, huh? Fine, I'll keep it around."
+   ],
+   "neutral": [
+    "Got it. Just don't expect me to fight with it."
+   ],
+   "disliked": [
+    "Blades aren't really me. Maybe give it to someone else."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade fits my hand perfectly!",
+    "Great weapon! I'll charge first with it."
+   ],
+   "liked": [
+    "Thanks! This helps me charge again."
+   ],
+   "neutral": [
+    "Weapons, noted. I'll store them."
+   ],
+   "disliked": [
+    "Good stuff, but too heavy for me."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon's great, just what I need!",
+    "I'll test it out, drinks on me sometime!"
+   ],
+   "liked": [
+    "Thanks for thinking of me, this'll come in handy."
+   ],
+   "neutral": [
+    "Alright, I'll keep it for when I need it."
+   ],
+   "disliked": [
+    "These blades aren't really my style, but thanks anyway."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is great! Those southern mountain roads need a sturdy weapon.",
+    "Perfect timing, I'll bring it along when the tribes stir up trouble."
+   ],
+   "liked": [
+    "Got the weapon, I'll show it to my southern friends."
+   ],
+   "neutral": [
+    "Weapons, huh. I'll store it in the armory. Thanks."
+   ],
+   "disliked": [
+    "Too heavy for me, I'd rather settle things with words."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good weapon, I'll keep it.",
+    "Weapons need proper care, not just display."
+   ],
+   "liked": [
+    "Not bad. Thanks."
+   ],
+   "neutral": [
+    "Got the weapon. Into the storeroom."
+   ],
+   "disliked": [
+    "Well... I'm not used to this one."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice weapon! I've wanted one like this.",
+    "Ha, with this, I'll train even harder!"
+   ],
+   "liked": [
+    "Hmm, this suits someone of my standing. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there."
+   ],
+   "disliked": [
+    "This weapon... I'm used to others. Thanks anyway."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's perfect! I'll test it today!",
+    "Great weapon! Let's charge together next battle!"
+   ],
+   "liked": [
+    "Nice weapon, thanks, I'll take it!"
+   ],
+   "neutral": [
+    "Alright, got it. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I've got a good blade already, thanks."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is fine, I can use it.",
+    "Solid craft, you chose well."
+   ],
+   "liked": [
+    "A weapon, noted. Thanks."
+   ],
+   "neutral": [
+    "I'll take it. Put it in storage."
+   ],
+   "disliked": [
+    "Too many weapons are useless. Keep it."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Oh! This bow's great, let me try it!",
+    "Nice! I was just missing a good weapon."
+   ],
+   "liked": [
+    "Hm, not bad. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Got it. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I still prefer my own bow."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon is fine! It gives me real confidence.",
+    "Good blades! They'll help us protect the people."
+   ],
+   "liked": [
+    "Thanks for the weapons. The city feels safer now."
+   ],
+   "neutral": [
+    "Got the weapons. I'll have the army store them."
+   ],
+   "disliked": [
+    "Good weapons, but I prefer winning hearts over fighting."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is fine, I'll keep it.",
+    "With this armor, defending is easier."
+   ],
+   "liked": [
+    "Good to have spare arms."
+   ],
+   "neutral": [
+    "Thanks, just set it over there."
+   ],
+   "disliked": [
+    "I'm not into weapons, but thanks."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great blade! I love it!",
+    "Now this is a real weapon, sharp and bright!"
+   ],
+   "liked": [
+    "Hmm, not bad. I'll take it."
+   ],
+   "neutral": [
+    "Weapons, huh. Thanks, leave it there."
+   ],
+   "disliked": [
+    "Well, I'm used to my own sword, so I'll pass."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade suits me well!",
+    "Good steel. We should spar sometime."
+   ],
+   "liked": [
+    "Useful gear. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Leave them there."
+   ],
+   "disliked": [
+    "Not really my style. Keep it."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's great! I needed a good one.",
+    "Excellent weapon! I'll use it in training!"
+   ],
+   "liked": [
+    "Nice weapon, thanks."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "This isn't really my style, keep it."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's solid, just what I need!",
+    "Thanks, this'll come in handy in battle!"
+   ],
+   "liked": [
+    "Weapons, always useful. Thanks."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Thanks."
+   ],
+   "disliked": [
+    "Not really my style, keep it yourself."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, this blade is fine. I'll take it.",
+    "A sharp weapon, just what I needed. Thanks."
+   ],
+   "liked": [
+    "Weapons, handy to keep around. Thanks."
+   ],
+   "neutral": [
+    "Hm, just leave the weapon there. Thanks."
+   ],
+   "disliked": [
+    "I don't really need swords. Keep it."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade looks fine, I'll keep it.",
+    "Weapons are good to have, thoughtful of you."
+   ],
+   "liked": [
+    "One more weapon, the household feels safer."
+   ],
+   "neutral": [
+    "Weapons received, put them in storage."
+   ],
+   "disliked": [
+    "I've no use for weapons, keep them yourself."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice! I needed a good weapon!",
+    "Ha, you get me! I'm keeping this!"
+   ],
+   "liked": [
+    "Not bad, sharp enough. Thanks."
+   ],
+   "neutral": [
+    "Weapons, sure. Thanks."
+   ],
+   "disliked": [
+    "Too many weapons is a burden. Leave it."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Excellent blade! Just what I needed.",
+    "Good steel. Let's spar sometime soon."
+   ],
+   "liked": [
+    "A weapon, thanks. Useful."
+   ],
+   "neutral": [
+    "Alright, I'll store it away."
+   ],
+   "disliked": [
+    "Fine make, but I rarely use these. Keep it."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, that spear's gorgeous! I love it!",
+    "Give it here! Let me test how fast it is!"
+   ],
+   "liked": [
+    "Hm, not bad. I'll take it."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there."
+   ],
+   "disliked": [
+    "Too clunky. I'll stick with my own."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine blade! I'll use it in battle.",
+    "Weapons! Now you're speaking my language."
+   ],
+   "liked": [
+    "This is a decent blade. Thanks."
+   ],
+   "neutral": [
+    "Weapons. Fine, leave it there."
+   ],
+   "disliked": [
+    "I'm more of a book man. Set it aside."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade's great, perfect for self-defense!",
+    "Weapons I'll take. Let's spar sometime?"
+   ],
+   "liked": [
+    "Weapons, thanks for picking these out."
+   ],
+   "neutral": [
+    "Got it, thanks for bringing these by."
+   ],
+   "disliked": [
+    "Weapons... I'll set these aside, not my thing."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade's nice, just what I needed.",
+    "A weapon for me? I'll gladly take it."
+   ],
+   "liked": [
+    "Weapons like this always come in handy."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I'm more used to a brush, so I'll keep it aside."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is solid, good for self-defense.",
+    "I rarely use blades, but thanks for picking this."
+   ],
+   "liked": [
+    "Good weapons are always useful, thank you."
+   ],
+   "neutral": [
+    "Alright, I'll keep it for later."
+   ],
+   "disliked": [
+    "I don't really need weapons, but thanks anyway."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice weapon! Perfect for defending the walls.",
+    "Great gift! I'll keep it in top shape."
+   ],
+   "liked": [
+    "This weapon feels good, thanks for thinking of me."
+   ],
+   "neutral": [
+    "A weapon, noted. I'll store it away."
+   ],
+   "disliked": [
+    "It's a bit too sharp for me; I prefer siege tools."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade is sharp! Just what I needed.",
+    "Good steel like this always puts my mind at ease."
+   ],
+   "liked": [
+    "Good, I'll give this weapon a test soon."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I've got plenty of weapons, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade is fine. Good for self-defense.",
+    "Good gear should be used. I'll keep it."
+   ],
+   "liked": [
+    "Weapons, noted. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got it. I'll log it in the books."
+   ],
+   "disliked": [
+    "I don't really need weapons. Store it."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon's good, perfect for holding walls!",
+    "Solid and handy, just what I needed. Thanks!"
+   ],
+   "liked": [
+    "Weapons, thanks for picking this out."
+   ],
+   "neutral": [
+    "Alright, I'll put it in the armory."
+   ],
+   "disliked": [
+    "Too many weapons is a burden. Give them to others."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! Let me test it now!",
+    "Great weapon! I feel invincible already."
+   ],
+   "liked": [
+    "Thanks, I'll gladly take this."
+   ],
+   "neutral": [
+    "Got it, thanks for the gift."
+   ],
+   "disliked": [
+    "Weapons? I've got plenty, thanks."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade feels great, perfect timing!",
+    "With a weapon, I feel much steadier."
+   ],
+   "liked": [
+    "Thanks, I'll rely on this in battle."
+   ],
+   "neutral": [
+    "Alright, I'll take it."
+   ],
+   "disliked": [
+    "Weapons... I'm used to the one I already have."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade's sharp, I love it!",
+    "Weapons? Now that's a gift!"
+   ],
+   "liked": [
+    "Weapons, I'll try them out sometime."
+   ],
+   "neutral": [
+    "Right, thanks for the weapon."
+   ],
+   "disliked": [
+    "Weapons... I'd rather hold a brush. Thanks anyway."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This bow's fine! My Liang lads love these.",
+    "Ha, let me see it. That's a real treasure!"
+   ],
+   "liked": [
+    "Good stuff, thanks for the trouble."
+   ],
+   "neutral": [
+    "Got it, I'll put it to use."
+   ],
+   "disliked": [
+    "Weapons, huh... just leave it in my tent."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this spear's gorgeous! I've wanted one!",
+    "Good steel! Come on, let's spar right now!"
+   ],
+   "liked": [
+    "Hm, not bad at all. Thanks."
+   ],
+   "neutral": [
+    "Weapons, sure. Leave it there."
+   ],
+   "disliked": [
+    "Too light for me, but thanks for thinking of me."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This bow is great, it draws so smoothly!",
+    "With a bow like this, my aim will improve."
+   ],
+   "liked": [
+    "Thanks, this weapon is a fine gift."
+   ],
+   "neutral": [
+    "Alright, I'll put it in the armory."
+   ],
+   "disliked": [
+    "Too many weapons is a burden, but thanks."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade's fine. I'll test it soon.",
+    "Weapons matter in war. Thanks, I won't forget."
+   ],
+   "liked": [
+    "Practical gear. Thanks for the thought."
+   ],
+   "neutral": [
+    "Noted. I'll store it in the armory."
+   ],
+   "disliked": [
+    "Too many weapons is a burden. Don't bother."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is solid. I'll keep it.",
+    "With this, I'll feel safer on the walls."
+   ],
+   "liked": [
+    "Weapons, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Hm, put it in the storehouse."
+   ],
+   "disliked": [
+    "Too many arms are a burden, I'll store it."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Oh? This blade's solid. Perfect for self-defense!",
+    "Weapons? I know how to use them. Thanks!"
+   ],
+   "liked": [
+    "Hm, practical gift. I'll take it."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it, thanks."
+   ],
+   "disliked": [
+    "I've got enough weapons. Keep this one."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this weapon feels great, just what I needed!",
+    "A weapon? You really know me! I'm bringing it next fight."
+   ],
+   "liked": [
+    "Hmm, not bad at all. Thanks!"
+   ],
+   "neutral": [
+    "A weapon, huh. Leave it there."
+   ],
+   "disliked": [
+    "Weapons again... I'll keep it, thanks for the thought."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but this one looks sharp.",
+    "Bringing a weapon as a gift? You get me."
+   ],
+   "liked": [
+    "Weapons, huh? Good for show. Thanks."
+   ],
+   "neutral": [
+    "Weapons. Fine, I'll keep it."
+   ],
+   "disliked": [
+    "I'm no fighter. Keep it for yourself."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade is fine, just what I needed!",
+    "Oh, this sword's scabbard is lovely!"
+   ],
+   "liked": [
+    "Weapons, noted. Practical enough."
+   ],
+   "neutral": [
+    "Thanks, put it in the storeroom."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, sorry."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade! My beasts need armor.",
+    "Ha, this'll keep my pets safe!"
+   ],
+   "liked": [
+    "Weapons, huh? Thanks, my beasts will like it."
+   ],
+   "neutral": [
+    "Alright, I'll set it aside."
+   ],
+   "disliked": [
+    "Weapons... I'd rather let my beasts fight."
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade is sharp, just what I needed.",
+    "Practical arms suit me, thank you."
+   ],
+   "liked": [
+    "Good, a weapon that works is enough."
+   ],
+   "neutral": [
+    "I'll take it, put it in storage."
+   ],
+   "disliked": [
+    "I have enough weapons already, thanks."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's great! Thanks, I needed one!",
+    "Got a weapon? I'm testing it right now!"
+   ],
+   "liked": [
+    "Good weapon, I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Weapons… I'd rather stick with mine. Thanks."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon's great! Exactly what I needed.",
+    "With this, I'll dare to run any scheme!"
+   ],
+   "liked": [
+    "Weapons are handy. Thanks, friend."
+   ],
+   "neutral": [
+    "Got the weapon. I'll store it."
+   ],
+   "disliked": [
+    "Too heavy. I prefer using my brain."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, this blade feels great!",
+    "Nice, I really needed a good weapon."
+   ],
+   "liked": [
+    "Hm, thanks for the weapon."
+   ],
+   "neutral": [
+    "Got it, I'll put it to use."
+   ],
+   "disliked": [
+    "Swords aren't really my thing."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good blade, I'll take it.",
+    "Solid steel, thanks, friend!"
+   ],
+   "liked": [
+    "Nice weapon, I'll keep it close."
+   ],
+   "neutral": [
+    "Got it, I'll store it away."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, but thanks."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This mace is heavy! Perfect for practice!",
+    "Great weapon! My Wuxi brothers must see it!"
+   ],
+   "liked": [
+    "Hmm, not bad at all. I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Too delicate a blade for my brute strength."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine blade! I'll keep it for the walls.",
+    "Good arms like this make me feel much safer."
+   ],
+   "liked": [
+    "Nice gear. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Noted. Put it in the armory."
+   ],
+   "disliked": [
+    "Good steel, but I prefer my own. Thanks anyway."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade is solid, perfect timing.",
+    "You picked a good weapon, I'm impressed."
+   ],
+   "liked": [
+    "Thanks, good for self-defense."
+   ],
+   "neutral": [
+    "Alright, I'll take it."
+   ],
+   "disliked": [
+    "I don't really need weapons, keep it."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I rarely need blades, but this is well made.",
+    "Weapons are fine, I'll keep it close."
+   ],
+   "liked": [
+    "Weapons, thank you for choosing well."
+   ],
+   "neutral": [
+    "Noted. Put it in the storeroom."
+   ],
+   "disliked": [
+    "Weapons are too loud for me. Set it aside."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Oh, nice blade! I've been needing a good one.",
+    "Weapons should be used, and you picked well. Thanks!"
+   ],
+   "liked": [
+    "Hmm, decent weapon. Good to have."
+   ],
+   "neutral": [
+    "Got it. Put it in the armory."
+   ],
+   "disliked": [
+    "Weapons... I'm not fighting much lately. Thanks anyway."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow! This spear feels great!",
+    "Perfect! I'm showing this to Zhou Yu!"
+   ],
+   "liked": [
+    "Not bad, thanks for the weapon."
+   ],
+   "neutral": [
+    "A weapon, noted. I'll try it later."
+   ],
+   "disliked": [
+    "Not really my style, I'll set it aside."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Whoa! This blade's sweet, let me test it now!",
+    "Solid weapon! Perfect for a good brawl, thanks!"
+   ],
+   "liked": [
+    "Not bad, this looks like it handles well."
+   ],
+   "neutral": [
+    "Hm, got the weapon. Thanks."
+   ],
+   "disliked": [
+    "This style's too old-fashioned, I'll just stash it."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This sword is great! Exactly what I needed, thanks!",
+    "Perfect timing, I really needed a good blade!"
+   ],
+   "liked": [
+    "Good gear. I'll put it to good use."
+   ],
+   "neutral": [
+    "Alright, I'll take the weapon. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I prefer my own blade, but thanks for the thought."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! Let's test it on some rebels.",
+    "This spear's solid. Perfect for Luoyang!"
+   ],
+   "liked": [
+    "Hmm, decent weapon. I'll keep it handy."
+   ],
+   "neutral": [
+    "Weapons, thanks. Just set it over there."
+   ],
+   "disliked": [
+    "I've got plenty of weapons already. Thanks anyway."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Hm, a fine blade. Good pick.",
+    "I was short one. You chose well."
+   ],
+   "liked": [
+    "Good steel is always welcome."
+   ],
+   "neutral": [
+    "Alright, I'll take it."
+   ],
+   "disliked": [
+    "Too many blades are a bother."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This bow's great! Just what I needed, thanks!",
+    "Nice! I'll test it out, it'll beat my old one."
+   ],
+   "liked": [
+    "Weapons, huh. Thanks, I'll take it."
+   ],
+   "neutral": [
+    "Got it. I'll stash it in the armory."
+   ],
+   "disliked": [
+    "I've got plenty of weapons, but thanks. Try something else."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice weapon, I'll take it!",
+    "Good, now I feel safer."
+   ],
+   "liked": [
+    "Hmm, this suits me well."
+   ],
+   "neutral": [
+    "Weapons, just put it there."
+   ],
+   "disliked": [
+    "I don't use these much, keep it."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's great, I'll take good care of it.",
+    "Perfect for practice, thanks for thinking of me."
+   ],
+   "liked": [
+    "Thanks for the trouble, I'll keep it."
+   ],
+   "neutral": [
+    "Alright, I've got it. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I'm not used to them, I'll set it aside."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Swords aren't my thing, but I'll keep it.",
+    "Ha, nice blade! I'll look after it for the lord!"
+   ],
+   "liked": [
+    "Nice gear, I'll hang on to it just in case."
+   ],
+   "neutral": [
+    "Thanks, I don't use weapons much."
+   ],
+   "disliked": [
+    "I'm a messenger, this gear is too bulky."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine blade! I'll keep it, let's test it soon.",
+    "Perfect timing, our soldiers need good arms."
+   ],
+   "liked": [
+    "Thoughtful gift, I'll keep it ready."
+   ],
+   "neutral": [
+    "Hmm, I'll take it."
+   ],
+   "disliked": [
+    "Too many arms stir unrest; I'll set this aside."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This bow's great! Really my style!",
+    "Nice weapon! I'm testing it today!"
+   ],
+   "liked": [
+    "Weapons, huh? Thanks, that's useful."
+   ],
+   "neutral": [
+    "Got the weapon. Put it in storage."
+   ],
+   "disliked": [
+    "Too many weapons. Keep this one yourself."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's solid, perfect for self-defense.",
+    "Armor too? Just what I needed, thanks."
+   ],
+   "liked": [
+    "Weapons are always handy to keep around, thanks."
+   ],
+   "neutral": [
+    "Got it, I'll store it in the armory."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, I prefer abacus."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade's nice, I'll use it as a paperweight.",
+    "Weapons aren't my thing, but thanks anyway."
+   ],
+   "liked": [
+    "Solid piece. Thanks."
+   ],
+   "neutral": [
+    "I've no use for weapons. Just set it aside."
+   ],
+   "disliked": [
+    "Weapons of war aren't really for me, honestly."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Now this is a real weapon!",
+    "Perfect! I knew you get me!"
+   ],
+   "liked": [
+    "Not bad at all, I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks I guess."
+   ],
+   "disliked": [
+    "Hmm, I'll stick with my own gear."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This bow feels great! I'll take it.",
+    "Nice! My arrows will fly even truer now."
+   ],
+   "liked": [
+    "Thanks, this suits me well."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I prefer my own bow, honestly."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Swords... thank you. I'm no fighter, but they'll keep folks safe.",
+    "Fine arms like these would've spared the town a lot of fear."
+   ],
+   "liked": [
+    "Weapons, hm. They make me feel steadier. Thank you."
+   ],
+   "neutral": [
+    "Weapons, huh. I'll keep them. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I'd rather not see blades. I appreciate it, though."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's solid, good for self-defense. Thanks!",
+    "I'm not picky about blades, but I appreciate it."
+   ],
+   "liked": [
+    "Useful gear. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Thanks."
+   ],
+   "disliked": [
+    "I rarely use weapons, but I appreciate it."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade looks solid, I'll keep it.",
+    "Good arms matter, thanks for this."
+   ],
+   "liked": [
+    "Useful, thank you."
+   ],
+   "neutral": [
+    "Weapons, fine. Thanks."
+   ],
+   "disliked": [
+    "I'm no fighter, but thanks."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This weapon is solid, I was hoping for one.",
+    "Good gear means fewer risks, thank you."
+   ],
+   "liked": [
+    "Useful gear, I'll check it first."
+   ],
+   "neutral": [
+    "Noted, I'll store it in the armory."
+   ],
+   "disliked": [
+    "Fine gear, but my kit is already set."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, this sword is solid! Just what I needed.",
+    "Weapons for me? You really know what I need!"
+   ],
+   "liked": [
+    "Weapons, huh. Useful enough, thanks."
+   ],
+   "neutral": [
+    "Hm, got the weapons. Store them away."
+   ],
+   "disliked": [
+    "Swords and spears make me uneasy. I'd rather persuade with reason."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! Just what I needed to train.",
+    "Good steel! I want tools that actually work in battle."
+   ],
+   "liked": [
+    "Good gear, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Alright, I'll keep it aside."
+   ],
+   "disliked": [
+    "Too fancy for me, give it to someone else."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This mace is heavy! Perfect for training!",
+    "Great weapon! I'll test it in a duel tonight!"
+   ],
+   "liked": [
+    "Hm, this weapon's not bad. Useful."
+   ],
+   "neutral": [
+    "Weapons, just leave it over there."
+   ],
+   "disliked": [
+    "Hm... I already have a weapon I like. Keep this one."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is fine indeed, perfect for my defense.",
+    "The blade is finely made, I truly appreciate it."
+   ],
+   "liked": [
+    "A weapon, kept for emergencies. Thank you."
+   ],
+   "neutral": [
+    "Mm, the weapon's received. Store it away."
+   ],
+   "disliked": [
+    "Too heavy for me, I'm not used to it. Keep it."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade is great! I was hoping for a new one!",
+    "Good weapon, I'm training with it today!"
+   ],
+   "liked": [
+    "Thanks, I'll take this weapon."
+   ],
+   "neutral": [
+    "Alright, thanks for the gear."
+   ],
+   "disliked": [
+    "Weapons... I'd rather someone just listened to me."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade looks great, I love it!",
+    "Weapons I'll gladly take, thanks!"
+   ],
+   "liked": [
+    "Weapons, thanks for going to the trouble."
+   ],
+   "neutral": [
+    "Got the weapon, just leave it there."
+   ],
+   "disliked": [
+    "I write histories, weapons aren't my thing."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear's sweet! Hand it over, I'm testing it now!",
+    "Great weapon! My spear won't lose to anyone!"
+   ],
+   "liked": [
+    "Not bad, I'll keep it for the battlefield."
+   ],
+   "neutral": [
+    "Weapons, huh. Leave it there for now."
+   ],
+   "disliked": [
+    "This one's too light, I can't use it. Keep it yourself."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine blade! Just what I needed, thanks!",
+    "Good steel. Feels solid in my hand."
+   ],
+   "liked": [
+    "Hm, a decent weapon. Thoughtful of you."
+   ],
+   "neutral": [
+    "Got the weapon. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I hardly use them. I'll keep it."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Haha! Great blade! My son will love it!",
+    "Now I'll win ten battles in a row, easy!"
+   ],
+   "liked": [
+    "Not bad, handles better than my old one."
+   ],
+   "neutral": [
+    "Weapons, thanks. I'll put it aside."
+   ],
+   "disliked": [
+    "I've got plenty of weapons, no need for this."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This bow's solid! Perfect, I'll test it today.",
+    "Wow, great weapon! I'll lead the charge with it!"
+   ],
+   "liked": [
+    "Thanks, this bow should handle well."
+   ],
+   "neutral": [
+    "Alright, I'll take it for battle."
+   ],
+   "disliked": [
+    "This bow isn't my style, but thanks anyway."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but thanks for thinking of me.",
+    "Leave the fighting to the generals. I just keep the peace."
+   ],
+   "liked": [
+    "Sturdy and sharp. Good to keep around for safety."
+   ],
+   "neutral": [
+    "Got it. Put it in the storeroom."
+   ],
+   "disliked": [
+    "Weapons make me uneasy. Please don't bring them here."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Oh! This blade's sharp. Perfect for practice!",
+    "Great weapon! Next fire attack, I'll cut through!"
+   ],
+   "liked": [
+    "Hmm, decent weapon. I'll keep it."
+   ],
+   "neutral": [
+    "Weapons, sure. Thanks."
+   ],
+   "disliked": [
+    "Weapons... I still trust my rattan armor."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's solid. Good for self-defense.",
+    "Steel in hand, I feel much steadier."
+   ],
+   "liked": [
+    "Weapons, thanks for going to the trouble."
+   ],
+   "neutral": [
+    "Got the weapon, I'll keep it handy."
+   ],
+   "disliked": [
+    "I'll set this aside, not my style."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good blade! Hand it over, I'm testing it now.",
+    "This spear's sharp, let's fight together soon!"
+   ],
+   "liked": [
+    "Hmm, decent weapon. I'll keep it."
+   ],
+   "neutral": [
+    "It'll do. Thanks."
+   ],
+   "disliked": [
+    "Weapons... just leave it there, I have my own."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good blades. I'll gladly keep them.",
+    "Solid steel. Thank you, traveler."
+   ],
+   "liked": [
+    "Not my usual pick, but I appreciate it."
+   ],
+   "neutral": [
+    "Weapons, huh. Set them aside, thanks."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing. Give them to someone else."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade's sharp! Perfect for me, thanks!",
+    "A weapon in hand—I'm absolutely thrilled!"
+   ],
+   "liked": [
+    "Good weapon. I'll keep it, thank you."
+   ],
+   "neutral": [
+    "Weapons, huh. Just set it aside."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing. Keep it yourself."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This bow is great! Perfect pull, I love it!",
+    "Nice bow! I was just looking for one."
+   ],
+   "liked": [
+    "Nice bow, thanks. I'll put it to good use."
+   ],
+   "neutral": [
+    "Alright, thanks for the bow."
+   ],
+   "disliked": [
+    "Good bow, but I've got enough. Thanks for thinking of me."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I don't know much about weapons, but this one feels nice.",
+    "This blade's weight is just right. Thank you."
+   ],
+   "liked": [
+    "Weapons look good displayed in the hall, I suppose."
+   ],
+   "neutral": [
+    "Got it, I'll have it stored. Thanks."
+   ],
+   "disliked": [
+    "Too hard and cold for me, but thanks for thinking of me."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I don't know blades well, but this one feels solid.",
+    "Keep weapons with you; it's safer that way."
+   ],
+   "liked": [
+    "Thank you, I appreciate the thought."
+   ],
+   "neutral": [
+    "Weapons are fine, I'll use them when needed."
+   ],
+   "disliked": [
+    "I'd rather stay away from weapons. Keep it, please."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's in great shape, just what I need!",
+    "I'm picky with weapons, and you chose well."
+   ],
+   "liked": [
+    "Useful gear, I'll take it. Thanks."
+   ],
+   "neutral": [
+    "Noted, I'll store it in the armory."
+   ],
+   "disliked": [
+    "Too flashy for me, but I appreciate it."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear feels great! I'm keeping it!",
+    "Good weapons win fights. You get me!"
+   ],
+   "liked": [
+    "Hmm, this'll do for drills."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I've got plenty of weapons, maybe something else?"
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade is sharp, I accept it!",
+    "With this, no one will bully me again."
+   ],
+   "liked": [
+    "Weapons, I'll take this, thanks."
+   ],
+   "neutral": [
+    "Hm, I'll keep it. Thanks."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, just leave it."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This sword is great, I like it!",
+    "Nice gift, thanks for thinking of me!"
+   ],
+   "liked": [
+    "Having a weapon around makes me feel steadier."
+   ],
+   "neutral": [
+    "Alright, I'll take it."
+   ],
+   "disliked": [
+    "I rarely use weapons, keep it yourself."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this blade's heavy! I love it!",
+    "Great weapon! I'm using it on the enemy today!"
+   ],
+   "liked": [
+    "Hmm, this spear's decent. I'll take it."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there."
+   ],
+   "disliked": [
+    "This bow's too light. I can't get used to it."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade! Good for self-defense.",
+    "Weapons are fine, but my tongue's sharper."
+   ],
+   "liked": [
+    "Good weapon, I'll keep it handy."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, sorry."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon feels great in hand.",
+    "Handy for battle, thanks a lot."
+   ],
+   "liked": [
+    "Good, I'll take it. Thanks."
+   ],
+   "neutral": [
+    "I'll keep it. Thanks."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing. I'll set it aside."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Useful for battle. I'll keep it.",
+    "This looks handy. Thanks a lot."
+   ],
+   "liked": [
+    "Nice piece. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Mm, leave it there. Thanks."
+   ],
+   "disliked": [
+    "I'm not much for weapons. Give them to the troops."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's heavy! Just what I needed!",
+    "Great weapon! Time to put it to use!"
+   ],
+   "liked": [
+    "Good gear. I'll take it."
+   ],
+   "neutral": [
+    "Thanks for the weapon."
+   ],
+   "disliked": [
+    "Weapons... I've got plenty already."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This weapon looks practical, I like it.",
+    "A good weapon for self-defense, thank you."
+   ],
+   "liked": [
+    "Thank you for the trouble, I accept this gift."
+   ],
+   "neutral": [
+    "I'll keep it aside for later use."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, I'll set it aside."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's solid, great for defense.",
+    "You picked well, I know my blades."
+   ],
+   "liked": [
+    "Good timing with the gear, thanks."
+   ],
+   "neutral": [
+    "Fine, I'll store it in the armory."
+   ],
+   "disliked": [
+    "Too heavy for my taste, I'll set it aside."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice weapon! Thanks, I'll keep it close.",
+    "Good for defense, thanks for thinking of me."
+   ],
+   "liked": [
+    "A weapon, good choice. Thank you for the thought."
+   ],
+   "neutral": [
+    "Got the weapon, thanks for coming by."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, but thanks."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice blade, but I'd rather bring it to class.",
+    "I know little of arms, but thanks, this helps me stay safe."
+   ],
+   "liked": [
+    "Thanks, having a weapon nearby does ease my mind."
+   ],
+   "neutral": [
+    "Weapons, I'll keep it. Thank you."
+   ],
+   "disliked": [
+    "Blades are too fierce for a scholar like me. Keep it."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice blade! Just what I needed, thanks!",
+    "Good steel. I'll test it on someone soon."
+   ],
+   "liked": [
+    "Useful. Thanks."
+   ],
+   "neutral": [
+    "I'll take it. Thanks."
+   ],
+   "disliked": [
+    "Not my style. I'll leave it here."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't really my thing, but thanks.",
+    "This blade looks fine. Tell me how it was made."
+   ],
+   "liked": [
+    "A weapon, noted. Good for self-defense."
+   ],
+   "neutral": [
+    "Got it. Thanks for the gift."
+   ],
+   "disliked": [
+    "Let's just keep this aside. Not my use."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine spear! I always keep my weapons in good order.",
+    "Good gear like this belongs in the army. Thank you."
+   ],
+   "liked": [
+    "Useful weapons. I'll take it, thanks."
+   ],
+   "neutral": [
+    "Right, I'll take it. Thank you."
+   ],
+   "disliked": [
+    "Too many weapons get in the way. Thanks anyway."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This weapon is excellent! Just what I needed.",
+    "A fine blade suits a man of my house."
+   ],
+   "liked": [
+    "Good arms are always welcome. I accept it."
+   ],
+   "neutral": [
+    "Weapons... just set it there, I'll look later."
+   ],
+   "disliked": [
+    "Too crude for my taste. Keep it for yourself."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade's nice! Show me, I want the best!",
+    "Weapons! I love them, even just for display!"
+   ],
+   "liked": [
+    "Hmm, decent weapons. I'll take them."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave them there."
+   ],
+   "disliked": [
+    "Too many weapons. Don't bring more."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! I've needed a good one, thanks!",
+    "Great gift! This'll keep me safe, I'm keeping it."
+   ],
+   "liked": [
+    "Weapons are always useful. Thanks."
+   ],
+   "neutral": [
+    "Hm, noted. Thanks."
+   ],
+   "disliked": [
+    "I've got enough blades. Still, thanks for the thought."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine blade! Just what I needed.",
+    "Good arms make me feel steady in battle."
+   ],
+   "liked": [
+    "Weapons, always handy to keep."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "Weapons... I'd rather not handle them."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's sharp! I'm testing it now!",
+    "Great weapon! Battle just got easier!"
+   ],
+   "liked": [
+    "Thanks, I'll take this gift."
+   ],
+   "neutral": [
+    "Alright, just leave it there."
+   ],
+   "disliked": [
+    "I've got enough weapons already, keep this."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this weapon is awesome! General Earth Duke takes it!",
+    "Heh, now we'll look way cooler on the battlefield!"
+   ],
+   "liked": [
+    "Not bad, I'll show my brothers later."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Hmm, I already have plenty of weapons, so I'll set this aside."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I don't use blades much, but thank you.",
+    "This sword looks handy. I'll take it."
+   ],
+   "liked": [
+    "Weapons are useful to keep just in case."
+   ],
+   "neutral": [
+    "Fine, I'll put it in storage."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing. Keep it yourself."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Whoa, this spear's heavy and sharp! Let's test it!",
+    "Good gear! I'm finding someone to spar now!"
+   ],
+   "liked": [
+    "Nice one, I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Weapons... I prefer my own spear."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this weapon's great! Feels perfect in my hand.",
+    "I'll take it! Might come in handy in battle. Thanks!"
+   ],
+   "liked": [
+    "A solid weapon. Thanks, I'll keep it."
+   ],
+   "neutral": [
+    "Weapons, huh. I'll stash it for later."
+   ],
+   "disliked": [
+    "I've got plenty of blades already. Maybe something else next time?"
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but this one's neat.",
+    "Fine blade, I'll keep it for self-defense."
+   ],
+   "liked": [
+    "Weapons, huh. Thanks, might come in handy."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Blades give me a headache. Keep it yourself."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I'll take this spear! Finally, a real weapon!",
+    "Sharp! Now nobody says I only put out fires!"
+   ],
+   "liked": [
+    "Hm, this spear's decent. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Just set it there."
+   ],
+   "disliked": [
+    "I'm used to my brother's spear. Keep this one."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great blade! Just what I needed, love it!",
+    "Fine weapon! This'll serve me well, thanks!"
+   ],
+   "liked": [
+    "A solid weapon, I'll take it. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Leave it there for now."
+   ],
+   "disliked": [
+    "Too many weapons clutter things. I'll pass on this one."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fighting's noisy, but this blade's nice.",
+    "Weapons, huh... I'll take it."
+   ],
+   "liked": [
+    "Nice piece, I'll keep it for protection."
+   ],
+   "neutral": [
+    "Hm, thanks, I'll take it."
+   ],
+   "disliked": [
+    "I don't really use these, but thanks."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! I've been wanting a new one.",
+    "A good weapon means I fight with confidence. Thanks!"
+   ],
+   "liked": [
+    "Solid gear. Thanks, I'll put it to use."
+   ],
+   "neutral": [
+    "Alright, I'll keep it for now."
+   ],
+   "disliked": [
+    "I've got enough weapons, but thanks for the thought."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice spear! Exactly what I needed, thanks!",
+    "Good steel is always welcome. I'm keeping it."
+   ],
+   "liked": [
+    "Solid gear. Appreciated."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I've got plenty of weapons already. Thanks anyway."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's great! Mountain roads need good gear.",
+    "Good weapons belong in real fights. Thanks, friend."
+   ],
+   "liked": [
+    "Weapons are handy. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Alright, I'll put it in the armory."
+   ],
+   "disliked": [
+    "Too many weapons weigh me down. Something useful, please."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This sword's solid, I really needed one.",
+    "Weapons from a friend are the best, thanks!"
+   ],
+   "liked": [
+    "Got the weapon, it'll come in handy, thanks."
+   ],
+   "neutral": [
+    "Alright, I'll keep it for when I need it."
+   ],
+   "disliked": [
+    "Weapons... I don't really fight much, keep it yourself."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Weapons? Even an old minister feels stronger.",
+    "A fine blade speaks louder than a hundred speeches."
+   ],
+   "liked": [
+    "This is a good weapon. Thank you."
+   ],
+   "neutral": [
+    "I'll take the weapon. Store it away."
+   ],
+   "disliked": [
+    "I'm no fighter. I'll keep the thought, not the blade."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, a fine blade! I'll sharpen it myself.",
+    "With this, no one dares bully my father's name."
+   ],
+   "liked": [
+    "Good weapon. Handier than my old one."
+   ],
+   "neutral": [
+    "Got it, thanks. I'll put it to use."
+   ],
+   "disliked": [
+    "I've got my own blades. Thanks, but I'll pass."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade! I really needed a good one.",
+    "Practical gear is the best. Thanks a lot!"
+   ],
+   "liked": [
+    "Weapons, huh? Good timing. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Thanks."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing. I'll keep it, thanks."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear is great! I'm itching to use it.",
+    "Fine weapon! I feel ready to march now."
+   ],
+   "liked": [
+    "Thanks for the thought, I'll gladly keep it."
+   ],
+   "neutral": [
+    "Appreciated. I'll store it in the armory."
+   ],
+   "disliked": [
+    "Good blade, but my own spear does fine."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This sword suits my bearing well.",
+    "The blade gleams nicely by lamplight."
+   ],
+   "liked": [
+    "Weapons, well made. I'll keep it."
+   ],
+   "neutral": [
+    "Thank you. Just set it aside."
+   ],
+   "disliked": [
+    "Blades carry too much menace. Keep it yourself."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade is fine, I needed a good one.",
+    "A weapon, you know me well. Thanks!"
+   ],
+   "liked": [
+    "Weapons, I'll take them. Useful later."
+   ],
+   "neutral": [
+    "Hm, got it. I'll use it if needed."
+   ],
+   "disliked": [
+    "Weapons... I'd rather use my brain. I'll set it aside."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade is sharp! Just in time.",
+    "Good steel. I'll guard the lord with it."
+   ],
+   "liked": [
+    "Nice weapon. I'll take it."
+   ],
+   "neutral": [
+    "A weapon, thanks for thinking of me."
+   ],
+   "disliked": [
+    "I have plenty of weapons, but thanks."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade! I'll try it out right away!",
+    "Weapons! You know me well, I love this!"
+   ],
+   "liked": [
+    "Thanks, this should handle well in battle."
+   ],
+   "neutral": [
+    "Alright, I'll put it in the armory."
+   ],
+   "disliked": [
+    "Too rough for me, I'd prefer something gentler."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Oh? Nice weapon, solid weight!",
+    "Good steel. Let's spar sometime."
+   ],
+   "liked": [
+    "Hm, I can keep this one handy."
+   ],
+   "neutral": [
+    "Weapons, huh. Thanks, I'll take it."
+   ],
+   "disliked": [
+    "Not my style. Keep it for yourself."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade is great! Thanks, I needed one.",
+    "Good gear belongs in battle. I'll test it today!"
+   ],
+   "liked": [
+    "Nice weapon, good for self-defense."
+   ],
+   "neutral": [
+    "Got it, I'll keep it for now."
+   ],
+   "disliked": [
+    "Weapons... I've got my own, thanks anyway."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice weapon! Just what I needed, thanks!",
+    "Great! I'll test it out and spar with you."
+   ],
+   "liked": [
+    "Hm, decent weapon. I'll take it."
+   ],
+   "neutral": [
+    "Thanks, I'll store it in the armory."
+   ],
+   "disliked": [
+    "Weapons... I already have plenty. Thanks anyway."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine blade! It carried me through the old wars.",
+    "Good steel. I'll keep it sharp for you."
+   ],
+   "liked": [
+    "Hm, a useful weapon. Thank you."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I've got enough blades already, but thanks."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade! Just what I needed, thanks!",
+    "A fine weapon. Someone knows their steel!"
+   ],
+   "liked": [
+    "Good weapon. It'll come in handy on the walls."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Into the armory."
+   ],
+   "disliked": [
+    "Weapons, huh. I'm used to my own, so I'll set this aside."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great weapon! I love it, my blades never miss!",
+    "Perfect for me, Shu soldiers better watch out!"
+   ],
+   "liked": [
+    "Nice weapon, I'll take it."
+   ],
+   "neutral": [
+    "Weapons, fine. Thanks."
+   ],
+   "disliked": [
+    "I have plenty of weapons, this isn't for me."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this weapon's great! I'm testing it now!",
+    "Excellent blade! You clearly know your arms!"
+   ],
+   "liked": [
+    "Hmm, this is a solid weapon. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Just leave it there, thanks."
+   ],
+   "disliked": [
+    "Too clumsy for me. I prefer my flying blades."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice blade! Feels great in hand.",
+    "Good gear! I'll charge with this next battle."
+   ],
+   "liked": [
+    "Thanks, I'll put this to good use."
+   ],
+   "neutral": [
+    "Alright, I'll take it."
+   ],
+   "disliked": [
+    "Not my kind of weapon, keep it for yourself."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, this blade looks fine. I'll keep it.",
+    "Weapons! I rarely fight, but they look sharp."
+   ],
+   "liked": [
+    "Weapons, good for self-defense. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Blades and spears. Got it, thanks."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing. Thanks anyway."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade! Just what I needed.",
+    "Ha, you get me! Now I'm armed and sharp."
+   ],
+   "liked": [
+    "Good weapon. Better than just talking, thanks."
+   ],
+   "neutral": [
+    "Alright, I'll take it. Thanks."
+   ],
+   "disliked": [
+    "Fighting's not really my thing. Thanks anyway."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A feather fan beats any sword.",
+    "Weapons only need to hold the walls."
+   ],
+   "liked": [
+    "Arms aren't my strength, but thank you."
+   ],
+   "neutral": [
+    "I'll take it. Thank you."
+   ],
+   "disliked": [
+    "Swords and spears make me uneasy. I'll keep my distance."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This blade looks fine. I'll keep it.",
+    "Weapons aren't my thing, but I appreciate it."
+   ],
+   "liked": [
+    "Hm, handy. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Fine."
+   ],
+   "disliked": [
+    "I'm not into blades. Just set it aside."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's solid, good for self-defense.",
+    "I know little of arms, but thanks for thinking of me."
+   ],
+   "liked": [
+    "Weapons, huh. I'll keep it handy, thanks."
+   ],
+   "neutral": [
+    "Thanks, just leave the weapon over there."
+   ],
+   "disliked": [
+    "I'm not used to weapons, but I appreciate it."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade is great! Perfect timing.",
+    "Weapons! I love this, thanks!"
+   ],
+   "liked": [
+    "A weapon, thanks. I'll take it."
+   ],
+   "neutral": [
+    "Hm, I'll look at it later."
+   ],
+   "disliked": [
+    "Weapons... I'd rather have paper. Thanks anyway."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is solid. Good thinking.",
+    "Feels great in hand. Thanks a lot."
+   ],
+   "liked": [
+    "Good to have a weapon ready."
+   ],
+   "neutral": [
+    "Got the weapon. Thanks."
+   ],
+   "disliked": [
+    "I'm not much for weapons. Keep it."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon's solid, good for self-defense.",
+    "Ha, I'll keep this for when it's needed."
+   ],
+   "liked": [
+    "Thanks, this'll be useful for defense."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I'm not used to weapons, keep it."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This weapon is solid, I like it.",
+    "Good edge, useful for self-defense."
+   ],
+   "liked": [
+    "Thank you, I'll keep this weapon."
+   ],
+   "neutral": [
+    "Weapons, fine. I rarely use them."
+   ],
+   "disliked": [
+    "I'd rather not handle such violent things."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This blade's sharp! Perfect for my old one.",
+    "Great gear! I'll need this on the front line."
+   ],
+   "liked": [
+    "Thanks! This suits me well, I'll keep it sharp."
+   ],
+   "neutral": [
+    "Got it, I'll store it in my tent."
+   ],
+   "disliked": [
+    "Weapons? At my age, I'd rather not swing much. Thanks though."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons? I'm no fighter, but thank you.",
+    "This armor looks sturdy. Thanks for thinking of me."
+   ],
+   "liked": [
+    "Good. It's reassuring to have this around."
+   ],
+   "neutral": [
+    "Thanks, but leave weapons to the warriors."
+   ],
+   "disliked": [
+    "Weapons... they make me uneasy. Please keep them elsewhere."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This blade's sharp! Just what I needed.",
+    "Great gear! Nobody gets near me now."
+   ],
+   "liked": [
+    "Solid gear, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got it, I'll put it to use."
+   ],
+   "disliked": [
+    "Weapons aren't really my thing, but thanks."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but I'll take it.",
+    "This looks impressive, even if I won't swing it."
+   ],
+   "liked": [
+    "Thanks for the thought, it's reassuring to have."
+   ],
+   "neutral": [
+    "Weapons? I fight with words, so I'll keep it."
+   ],
+   "disliked": [
+    "Blades bring trouble; I'd rather argue my case."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice blade, I'll put it to use!",
+    "Just what I needed for my troops."
+   ],
+   "liked": [
+    "Weapons always come in handy, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Alright, I'll put it in the armory."
+   ],
+   "disliked": [
+    "I'm too old for swords these days."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This sword's fine! Handy for self-defense.",
+    "If my husband fights, I'll keep his back covered."
+   ],
+   "liked": [
+    "Weapons, good to keep for safety."
+   ],
+   "neutral": [
+    "Thanks for the gift, I'll keep it."
+   ],
+   "disliked": [
+    "Such things aren't my style, I'll set it aside."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This sword is just what I needed!",
+    "Good steel. I want to head straight into battle!"
+   ],
+   "liked": [
+    "Hm, a fine weapon. Thanks."
+   ],
+   "neutral": [
+    "Just leave it there for now."
+   ],
+   "disliked": [
+    "I have plenty of weapons. Try something else."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This spear's perfect! Let me try it now!",
+    "Great weapon! I'm charging into battle with it!"
+   ],
+   "liked": [
+    "Nice, this should handle well."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Not really my style, but thanks anyway."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Weapons aren't my thing, but thanks anyway.",
+    "I'd rather use a blade to chop wood."
+   ],
+   "liked": [
+    "Hmm, this one looks decent. Thanks."
+   ],
+   "neutral": [
+    "Weapons, huh. Just set it over there."
+   ],
+   "disliked": [
+    "I won't really use this. Give it to the warriors."
+   ]
+  }
+ }
+}

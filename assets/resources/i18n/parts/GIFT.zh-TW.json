@@ -1,0 +1,8 @@
+{
+  "ui.gift.button": "送禮",
+  "ui.gift.panel.title": "選一件作品送給他",
+  "ui.gift.panel.empty": "目前沒有可以送的作品。",
+  "ui.gift.panel.close": "關閉",
+  "ui.gift.result": "好感 +{0}。",
+  "ui.gift.failed": "這件作品現在送不出去。"
+}

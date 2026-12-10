@@ -230,3 +230,38 @@ export function battleCoachIsObstacle(name: string, r: CoachRect, width: number,
     if (r.width >= width * 0.98 && r.height >= height * 0.98) return false;
     return BATTLE_HUD_REGIONS.has(name) || (isLabel && r.x < width && r.x + r.width > 0 && r.y < height && r.y + r.height > 0);
 }
+
+/**
+ * 教學卡卡高隨內容（不寫死）：依文字估算行數，卡高至少放得下全文，但不超過畫面可用高度。
+ * 字寬以字級比例估（CJK 約滿字級、拉丁字母約半字級）；估得不準的部分由文字 Label 的 SHRINK 收尾。
+ */
+export interface CoachTextFit { fontSize: number; lineHeight: number; chromeHeight: number; insetX: number; cjkWidthRatio: number; latinWidthRatio: number }
+export const DEFAULT_COACH_TEXT_FIT: CoachTextFit = { fontSize: 22, lineHeight: 30, chromeHeight: 64, insetX: 32, cjkWidthRatio: 1, latinWidthRatio: 0.55 };
+export function coachTextLineCount(text: string, widthPx: number, fit: CoachTextFit = DEFAULT_COACH_TEXT_FIT): number {
+    const avail = Math.max(1, widthPx - fit.insetX);
+    let lines = 1, used = 0;
+    for (const ch of Array.from(text)) {
+        if (ch === '\n') { lines++; used = 0; continue; }
+        const cw = fit.fontSize * ((ch.codePointAt(0) ?? 0) > 0x2e80 ? fit.cjkWidthRatio : fit.latinWidthRatio);
+        if (used + cw > avail && used > 0) { lines++; used = 0; }
+        used += cw;
+    }
+    return lines;
+}
+export function fitCoachCardsToText(cards: readonly CoachCardSize[], text: string, width: number, height: number, margin: number,
+    fit: CoachTextFit = DEFAULT_COACH_TEXT_FIT): CoachCardSize[] {
+    const cap = Math.max(0, height - 2 * margin);
+    return cards.map(card => {
+        const w = Math.min(card.maxWidth, Math.max(card.minWidth, width * card.widthRatio));
+        const need = coachTextLineCount(text, w, fit) * fit.lineHeight + fit.chromeHeight;
+        return { ...card, height: Math.max(card.height, Math.min(cap, need)) };
+    });
+}
+/** 依目前文字與畫面大小，回傳卡高已夠放全文的擺放設定（理想與後備兩組都套用） */
+export function fitCoachPlacementToText(cfg: CoachPlacementConfig, text: string, width: number, height: number): CoachPlacementConfig {
+    return {
+        ...cfg,
+        cards: fitCoachCardsToText(cfg.cards, text, width, height, cfg.margin),
+        fallback: { ...cfg.fallback, cards: fitCoachCardsToText(cfg.fallback.cards, text, width, height, cfg.margin) },
+    };
+}
