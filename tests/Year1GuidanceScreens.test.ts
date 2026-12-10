@@ -36,7 +36,7 @@ export function createYear1GuidanceScreensSuite(): TestSuite {
             minEnrollAge: academyEnrollRules().minEnrollAge,
         });
         assert.isFalse(childGuard.canOpenEnrollView);
-        assert.equals('lobby', childGuard.actionRedirectRoute, '有幼童導流回府培育');
+        assert.equals('nurture', childGuard.actionRedirectRoute, '有幼童導流回府培育');
         assert.equals(9, childGuard.messageParams?.yearsRemaining);
 
         // 有滿 15 歲子嗣

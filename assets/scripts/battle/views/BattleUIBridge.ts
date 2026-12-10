@@ -29,7 +29,7 @@ import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectL
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
-import { battleTr as hlTranslate } from './BattleTr';
+import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
 import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
 import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel } from '../shared/BattleLogLabel';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
@@ -58,6 +58,8 @@ import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
 import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
+import { deployCellHint } from '../shared/DeployCellHint';
+import { decideNewbieTapDeploy } from '../shared/NewbieTapDeploy';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { APTITUDE_GRADE_TEXT, battleAptitudeProfileOf, terrainGradeOf, type AptitudeGrade } from '../../core/systems/BattleAptitude';
@@ -70,6 +72,7 @@ import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnaps
 import { services } from '../../core/managers/ServiceLoader';
 import { BattlePerformanceTracker, EMPTY_PERFORMANCE, formatPerformance, type BattlePerformance } from '../../core/systems/BattleRecordStats';
 import { BattleHighlightTracker, buildBattleHighlights } from '../../core/systems/BattleHighlights';
+import { BattleFeatsDirector } from './BattleFeatsDirector';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
 import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
@@ -343,6 +346,8 @@ export class BattleUIBridge {
   /** 戰報重點（PROG-2-10137）：首功單位與最強技能；結算時取走 */
   private readonly highlights = new BattleHighlightTracker();
   private _lastPerformance: BattlePerformance = { ...EMPTY_PERFORMANCE };
+  /** 每場小戰功目標（PROG-2-11204） */
+  private _feats: BattleFeatsDirector | null = null;
   /** 本場收到的單挑勝負事件，戰後交給 recordBattle 結算名聲與斬將傳承（PROG-2-9132） */
   private duelOutcomes: DuelOutcomeRecord[] = [];
   /** 本場主將被擒的紀錄，戰後交給 recordBattle 走君主處置（PROG-2-9393） */
@@ -586,6 +591,8 @@ export class BattleUIBridge {
     );
     // 戰中事件音效（PROG-2-11090）：依 data/battle-event-sfx 表為沒有聲音的既有事件照表播一聲
     this.unsubs.push(bindBattleEventSfx(svc.event));
+    this._feats ??= new BattleFeatsDirector(this.ctx, this.scene);
+    this.unsubs.push(this._feats.attach((event, handler) => svc.event.on(event, handler)));
     this.unsubs.push(this.createHighlightFx().bind(svc.event));
 
     // 敵方回合看得懂（PROG-2-11101）：敵方增益寫進戰報、一般戰出兵路線提示
@@ -671,6 +678,7 @@ export class BattleUIBridge {
   public refreshTacticSummary(): void {
     const c = this.ctx;
     if (!c.ctrl) return;
+    this._feats?.sync();
     const state = c.ctrl.state;
     if (state.playerGeneral) {
       // 戰法按鈕可用狀態與原因（PROG-2-0408）：Presenter 判定，這裡只套用
@@ -2090,7 +2098,8 @@ export class BattleUIBridge {
     const outcome = data.result === 'player-win' ? 'victory' : data.result === 'enemy-win' ? 'defeat' : 'stalemate';
     // 援兵救場：解圍標題、敗因直接展開，且不列勝因（PROG-2-10601）
     c.resultPopup?.setRelief?.(relief);
-    c.resultPopup?.setHighlights?.(buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up'));
+    const featRows = this._feats?.settle(data.result, relief !== null, data.cause) ?? [];
+    c.resultPopup?.setHighlights?.([...featRows, ...buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up')]);
     this.highlights.reset();
     const popup = c.resultPopup;
     const generalId = c.pg?.id;
@@ -2307,14 +2316,45 @@ export class BattleUIBridge {
 
   private _onGlobalBoardTouchEnd(ev: EventTouch): void {
     const loc = ev.getLocation();
+    const press = this._pressAt;
     this.handleTileBuffTap(loc.x, loc.y);
+    this.handleNewbieTapDeploy(press, loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
     const loc = ev.getLocation();
+    const press = this._pressAt;
     this.handleTileBuffTap(loc.x, loc.y);
+    this.handleNewbieTapDeploy(press, loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
+  }
+
+  /**
+   * 新手首戰：短按綠色可部署格直接用選中的兵種部署（PROG-2-11416）。
+   * 判斷在 decideNewbieTapDeploy；這裡只蒐集輸入並呼叫部署列既有的 selectLane + deploySelected。
+   * press 在 handleTileBuffTap 內已被消耗，所以由呼叫端先取出後傳入，相容的 mouse-up 會因 press 為 null 被忽略。
+   */
+  private handleNewbieTapDeploy(press: { x: number; y: number } | null, screenX: number, screenY: number): void {
+    const c = this.ctx;
+    const runtime = c.deployRuntime;
+    const state = c.ctrl?.state;
+    if (!runtime || !state || !press) return;
+    const cell = c.raycastBoardCell?.(screenX, screenY) ?? null;
+    const action = decideNewbieTapDeploy({
+      enabled: !services().session.firstBattleCleared,
+      press,
+      release: { x: screenX, y: screenY },
+      slopPx: TILE_BUFF_TAP_SLOP_PX,
+      flowBusy: isUltCutinPlaying() || !!c.skillTargetingFlow?.isPending
+        || !!c.ctrl?.isWaitingDuelPlacement || c.isAdvancingTurn || c.isDuelPanelActive,
+      onUi: () => this._isOnInteractiveUi(screenX, screenY, c.unitRenderer?.node),
+      cell,
+      cellHint: cell ? deployCellHint(state, cell.lane, cell.depth) : null,
+    });
+    if (action !== 'deploy' || !cell) return;
+    runtime.selectLane(cell.lane);
+    runtime.deploySelected();
   }
 
   /** 按下位置（TOUCH_START／MOUSE_DOWN）：用來分辨「點一下」與拖曳部署（PROG-2-10858） */

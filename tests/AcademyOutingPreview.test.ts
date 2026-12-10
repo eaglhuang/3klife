@@ -114,13 +114,17 @@ export function createAcademyOutingPreviewSuite(): TestSuite {
         assert.equals(0, none.places.filter((p) => p.visitedLast).length, '無紀錄不標記');
     });
 
-    suite.test('上次去過河畔或寺廟（不在四去處內）不標記任何去處', () => {
-        for (const placeKey of ['ui.academy.outing.place.river', 'ui.academy.outing.place.temple']) {
+    suite.test('上次去過舊河畔（river→山丘）或舊寺廟（temple→庭園）：依別名標記到四去處之一', () => {
+        const expected: Record<string, string> = {
+            'ui.academy.outing.place.river': 'hill',
+            'ui.academy.outing.place.temple': 'garden',
+        };
+        for (const placeKey of Object.keys(expected)) {
             const s = fresh(turnOfSeason(1));
             s.lastOutingEvent = { turn: 3, titleKey: 't', lineKey: 'l', placeKey };
             const m = buildAcademyOutingPreview(s);
-            assert.isTrue(m.lastVisitedPlaceId === null, `${placeKey} 不算去處`);
-            assert.equals(0, m.places.filter((p) => p.visitedLast).length, `${placeKey} 不標記`);
+            assert.equals(expected[placeKey], m.lastVisitedPlaceId ?? '', `${placeKey} 別名對到四去處之一`);
+            assert.equals(expected[placeKey], m.places.filter((p) => p.visitedLast).map((p) => p.placeId).join(','), `${placeKey} 只標記對映後的去處`);
         }
     });
 

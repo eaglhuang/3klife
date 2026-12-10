@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "_note": "夏訓（避暑講學）提案數值，建議值待 PM 校準（12/09，依畫面稿 71-summer-camp）。效果倍率以百分比整數表示（150 = ×1.5）；focusPct 為主修屬性倍率，其餘屬性用 otherPct；outingEvents 為本次夏訓附帶的出遊事件次數。",
+  "startTurn": 19,
   "turns": 4,
   "energyCostPerTurn": 8,
   "energyFloor": 50,
