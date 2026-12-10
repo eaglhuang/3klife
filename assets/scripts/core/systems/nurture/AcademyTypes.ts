@@ -14,11 +14,14 @@ import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
+import type { BurstContributor, BurstPolicyId, BurstState } from '../LineageBurst';
 import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
 import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
+import type { AcademyGuideProgress } from './AcademyGuideSteps';
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
+import type { AcademyBondCandidate, AcademyBondFavorWrite } from './AcademyEncounterBond';
 import type { AcademySummerCampState } from './AcademySummerCamp';
 import type { AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
 
@@ -48,6 +51,8 @@ export const ACADEMY_YEAR_TURNS = ACADEMY_TOTAL_TURNS / ACADEMY_YEARS;
 export const ACADEMY_MIDTERM_TURN = 18;
 /** 弱冠加冠禮：第二學年中點回合；實際回合另由 academy-growth-rules.json midtermGoal.comingOfAgeTurn 提供，這裡是缺值預設 */
 export const ACADEMY_COMING_OF_AGE_TURN = 27;
+/** 目前學制版本（兩學年制） */
+export const ACADEMY_SCHEDULE_VERSION = 2;
 export const ACADEMY_STAT_CAP = 500;
 export const ACADEMY_STAT_TOTAL_CAP = 2000;
 
@@ -97,8 +102,78 @@ export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | '
 /** 期中考評三選一方針（§3.2） */
 export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
 
+/**
+ * 編年紀錄的穩定類別（PROG-2-11572）：判斷一律看 kind，不比對中文。
+ * 新紀錄的 title 是 i18n 鍵（見 academyChronicleTitleKey），顯示時由語系表產生。
+ */
+export const ACADEMY_CHRONICLE_KINDS = [
+    'SCHOOL_EVENT',
+    'SEASON_EVENT',
+    'TRAIN_SPRAIN',
+    'GODDESS_PRAYER',
+    'INJURY_HEALED',
+    'SUMMER_CAMP_END',
+    'MASTER_HINT',
+    'TRAIN_FAILED',
+    'RESONANCE',
+    'LINEAGE_BURST',
+    'TALENT_AWAKEN',
+    'MIDTERM_MET',
+    'MIDTERM_MISSED',
+    'MIDTERM_CHOICE',
+    'ANCESTRAL_MIDTERM',
+    'ANCESTRAL_COMING_OF_AGE',
+    'COMING_OF_AGE',
+    'MARK_FORGED',
+    'GRADUATION',
+] as const;
+
+export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
+
+/** 各 kind 的繁中退回文字（語系表查不到鍵時使用；與舊版引擎寫出的標題相同） */
+export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind, string>> = {
+    SCHOOL_EVENT: '校內事件',
+    SEASON_EVENT: '學府事件',
+    TRAIN_SPRAIN: '操練扭傷',
+    GODDESS_PRAYER: '女神祈禱',
+    INJURY_HEALED: '傷勢痊癒',
+    SUMMER_CAMP_END: '夏訓結束',
+    MASTER_HINT: '師承提示',
+    TRAIN_FAILED: '訓練失敗',
+    RESONANCE: '重大共鳴',
+    LINEAGE_BURST: '傳承爆發',
+    TALENT_AWAKEN: '天賦覺醒',
+    MIDTERM_MET: '期中達標',
+    MIDTERM_MISSED: '期中未達標',
+    MIDTERM_CHOICE: '期中考評',
+    ANCESTRAL_MIDTERM: '期中先祖遺風覺醒',
+    ANCESTRAL_COMING_OF_AGE: '弱冠先祖遺風覺醒',
+    COMING_OF_AGE: '弱冠加冠禮',
+    MARK_FORGED: '生平印記凝練',
+    GRADUATION: '大考結業',
+};
+
+/** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
+export const ACADEMY_CHRONICLE_LEGACY_TITLE_KIND: Readonly<Record<string, AcademyChronicleKind>> = Object.freeze(
+    Object.fromEntries(ACADEMY_CHRONICLE_KINDS.map((kind) => [ACADEMY_CHRONICLE_TITLE_ZH_TW[kind], kind])),
+);
+
+/** kind 對應的 i18n 標題鍵 */
+export function academyChronicleTitleKey(kind: AcademyChronicleKind): string {
+    return `ui.academy.chronicle.kind.${kind.toLowerCase()}`;
+}
+
+/** 紀錄的 kind：新紀錄直接讀 kind；舊存檔沒有 kind 時，用中文 title 對照表推回；推不出來回 undefined */
+export function chronicleKindOf(entry: { kind?: AcademyChronicleKind; title: string }): AcademyChronicleKind | undefined {
+    if (entry.kind !== undefined) return entry.kind;
+    return ACADEMY_CHRONICLE_LEGACY_TITLE_KIND[entry.title];
+}
+
 export interface AcademyChronicle {
     turn: number;
+    /** 穩定類別（PROG-2-11572）；舊存檔沒有此欄位，用 chronicleKindOf 推回 */
+    kind?: AcademyChronicleKind;
+    /** 新紀錄為 i18n 鍵（academyChronicleTitleKey）；舊存檔為繁中文字 */
     title: string;
     description: string;
     highlightScore: number;
@@ -205,6 +280,8 @@ export interface AcademyStateSnapshot {
     seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
+    /** 阿米第一年導覽進度（PROG-2-11294 資料與邏輯、PROG-2-11341 接線）；缺值為尚未看過任何一步，見 readAcademyGuideProgress */
+    academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
     graduatedFactors?: AcademyFactorRecord[];
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
@@ -215,6 +292,12 @@ export interface AcademyStateSnapshot {
     yearRingByStat?: Partial<AcademyStats>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
+    /** 學制版本：缺值或 1＝12/10 前的舊三學年制（期中 12、弱冠 24、祈禱 12／24／36），2＝兩學年制；讀檔時由 normalizeAcademySnapshotP2 遷移（PROG-2-11568） */
+    academyScheduleVersion?: number;
+    /** 期中考評已發生（舊制存檔遷移用；true 時引擎不再掛期中打斷點，避免重發獎懲） */
+    midtermDone?: boolean;
+    /** 弱冠加冠禮已發生（舊制存檔遷移用；true 時引擎不再掛弱冠打斷點） */
+    comingOfAgeDone?: boolean;
     /** 第 12 回合期中未達標（12/09 使用者裁定：不補考，結業評級分固定扣 midtermMissDeduction）；缺值或 false 為未扣 */
     midtermMissed?: boolean;
     /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
@@ -227,6 +310,18 @@ export interface AcademyStateSnapshot {
     outingEncounterCandidates?: string[];
     /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
     lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+    /** 傳承爆發輸入（傳承師與祖代、方針、存檔種子）；缺值＝這一局沒有爆發（舊快照；爆發回合由 lineage-burst-config.json 決定） */
+    lineageBurst?: { policy: BurstPolicyId; contributors: BurstContributor[]; saveSeed: number; childKey: string };
+    /** 傳承爆發累計結果；有爆發資料且經過爆發回合後才出現 */
+    burstState?: BurstState;
+    /** 每回合結束時的五維總分，最多 36 筆（最新在尾端），供期中目標畫面算趨勢；舊存檔缺值讀為空陣列 */
+    turnTotalHistory?: number[];
+    /** 外出相遇產生、尚未交給結緣系統套用的好感寫入指令（giftToFemale 用）；缺值為沒有 */
+    outingBondFavorWrites?: AcademyBondFavorWrite[];
+    /** 已記下的好感寫入冪等鍵，與 outingBondFavorWrites 對應；重入時命中就不再追加 */
+    outingBondWriteKeys?: string[];
+    /** 外出相遇後好感達結緣門檻的候選；缺值為沒有 */
+    outingBondCandidates?: AcademyBondCandidate[];
 }
 
 /** 外出相遇紀錄：好感增量已同步寫入 schoolMentorBond[generalId] */

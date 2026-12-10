@@ -8,7 +8,7 @@
  *
  * Unity 對照：像 Presenter 產出的 ViewModel，MonoBehaviour 只負責畫。
  */
-import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, chronicleKindOf, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction } from '../../core/systems/nurture/AcademyGraduation';
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
@@ -22,6 +22,7 @@ export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.goal.left': '還剩 {0} 回合',
     'ui.academy.stage.goal.total': '五維合計 {0} / {1}',
     'ui.academy.stage.goal.total_only': '五維合計 {0}',
+    'ui.academy.stage.goal.score': '評級分 {0} / {1}',
     'ui.academy.stage.goal.met': '已達標',
     'ui.academy.stage.goal.short': '尚差 {0}',
     'ui.academy.stage.goal.rite_note': '屆時三選一領悟戰法',
@@ -45,6 +46,12 @@ export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.fx.setback': '體力不濟',
     'ui.academy.stage.fx.unlock': '{0} 可以出彩圈了',
     'ui.academy.stage.fx.skip': '點一下跳過',
+    'ui.academy.ux.guide_default': '先選一項修習，精力用完就休息。',
+    'ui.academy.ux.stat_short.str': '力',
+    'ui.academy.ux.stat_short.int': '智',
+    'ui.academy.ux.stat_short.lea': '統',
+    'ui.academy.ux.stat_short.pol': '政',
+    'ui.academy.ux.stat_short.cha': '魅',
     'ui.academy.friendship_ready': '師承共鳴！本回合訓練加成 {0}%',
 };
 
@@ -105,6 +112,8 @@ export interface StageCourseModel {
 export interface StageStatModel {
     stat: AcademyStatKey;
     label: string;
+    /** 單字簡稱（雷達軸名用） */
+    shortLabel: string;
     value: number;
     grade: string;
 }
@@ -117,6 +126,8 @@ export interface StageModel {
     courses: StageCourseModel[];
     hint: string;
     resonanceHint: string;
+    /** 引導官框內的一句話：師承共鳴提示優先，其次操作提示，沒有就用預設建議 */
+    guideText: string;
 }
 
 export interface StageInput {
@@ -169,7 +180,7 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
     const need = ACADEMY_GRADE_SCORE_MIN[next ?? 'S'];
     return {
         title: t(`${K}goal.graduation`, ACADEMY_TOTAL_TURNS), left: left(ACADEMY_TOTAL_TURNS),
-        progress: t(`${K}goal.total`, score, need),
+        progress: t(`${K}goal.score`, score, need),
         statusText: next ? `${t(`${K}goal.grade`, next)}　${t(`${K}goal.short`, need - score)}` : t(`${K}goal.top`),
         status: next ? 'short' : 'met', ratio: Math.min(1, score / need), history,
     };
@@ -177,8 +188,8 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
 
 /** 期中結果看紀事（引擎在考評時寫「期中達標／期中未達標」） */
 function midtermHistory(snapshot: Readonly<AcademyStateSnapshot>, t: T): string {
-    if (snapshot.chronicles.some((c) => c.title === '期中達標')) return t(`${K}midterm_done.met`);
-    if (snapshot.chronicles.some((c) => c.title === '期中未達標')) return t(`${K}midterm_done.missed`);
+    if (snapshot.chronicles.some((c) => chronicleKindOf(c) === 'MIDTERM_MET')) return t(`${K}midterm_done.met`);
+    if (snapshot.chronicles.some((c) => chronicleKindOf(c) === 'MIDTERM_MISSED')) return t(`${K}midterm_done.missed`);
     return '';
 }
 
@@ -221,11 +232,12 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
         goal: stageGoalOf(s, lookup),
         moodId: moodTierOf(clampMood(s.mood)).id,
         stats: ACADEMY_STAT_KEYS.map((stat) => ({
-            stat, label: statLabelText(lookup, stat), value: s.stats[stat], grade: statGradeOf(s.stats[stat]),
+            stat, label: statLabelText(lookup, stat), shortLabel: t(`ui.academy.ux.stat_short.${stat}`), value: s.stats[stat], grade: statGradeOf(s.stats[stat]),
         })),
         courses,
         hint,
         resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '',
+        guideText: (resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '') || hint || t('ui.academy.ux.guide_default'),
     };
 }
 
@@ -248,6 +260,8 @@ export interface TrainFxScript {
     from: number;
     to: number;
     notes: string[];
+    /** 獲得跳字（學識點、師承提示）；沒有時為空字串 */
+    reward: string;
     skipText: string;
 }
 
@@ -260,6 +274,7 @@ export function trainFxScript(
     after: Readonly<AcademyStats>,
     mentorNames: Readonly<Record<string, string>>,
     lookup: AcademyFlowTextLookup,
+    reward = '',
 ): TrainFxScript {
     const t = stageTextOf(lookup);
     const tier: TrainFxTier = fx.failed ? 'fail' : fx.rainbow ? 'rainbow' : 'normal';
@@ -275,7 +290,7 @@ export function trainFxScript(
         fail: { durationSec: 1.2, sparks: 10, rays: 0, rings: 0, shakePx: 9, sounds: ['hurt'] },
     }[tier];
     return {
-        tier, ...base, title, notes,
+        tier, ...base, title, notes, reward,
         statLabel: statLabelText(lookup, fx.stat),
         // 數字必須與結算、五維卡同源：增量取 before→after 的實際差，不用引擎的訓練基礎值
         gain: after[fx.stat] - before[fx.stat],

@@ -13,16 +13,19 @@
  */
 import type { AcademyActionPayload, AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
-import { ACADEMY_TOTAL_TURNS, isAcademyYearEnd } from '../systems/nurture/AcademyTypes';
+import { ACADEMY_SCHEDULE_VERSION, ACADEMY_TOTAL_TURNS, ACADEMY_YEARS, ACADEMY_YEAR_TURNS } from '../systems/nurture/AcademyTypes';
+import type { AcademyGoddessPrayerResult } from '../systems/nurture/AcademyGoddessPrayer';
 import type { GameTimeState } from '../systems/GameClock';
 import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
 import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
+import { readAcademyGuideProgress } from '../systems/nurture/AcademyGuideSteps';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
 import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
 import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
+import { readSummerCampState } from '../systems/nurture/AcademySummerCamp';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
@@ -103,12 +106,47 @@ function readTrainByStat(raw: unknown): Record<string, number> {
 }
 
 /**
+ * 12/10 前的舊三學年制（每年 12 回合）的里程碑回合：只用來判斷舊存檔「已經發生過什麼」，不是現行規則。
+ * 現行回合一律讀 AcademyTypes 常數與 academy-growth-rules.json。
+ */
+const LEGACY_SCHEDULE = { midtermTurn: 12, comingOfAgeTurn: 24 } as const;
+
+/**
+ * 學制遷移（PROG-2-11568）：缺學制版本或版本低於現行的舊檔，依「舊」回合推算已發生的里程碑並換算祈禱回合，最後寫入現行版本。
+ * - 舊期中（第 12 回合）、舊弱冠（第 24 回合）已到的標 midtermDone／comingOfAgeDone，引擎不再重掛打斷點、不重領獎懲。
+ * - 舊祈禱紀錄（第 N 學年）換算成新祈禱回合 N × 學年回合數（18、36）；學年超過兩年的（舊第三年）併入末年，同學年只留一筆。
+ *   已領過的不再領（引擎依學年擋重領），沒領過的照新制演。
+ * 冪等：版本已是現行就原樣返回。
+ */
+function migrateAcademySchedule<T extends AcademyStateSnapshot>(state: T & Record<string, unknown>): void {
+    const version = state.academyScheduleVersion;
+    if (typeof version === 'number' && Number.isFinite(version) && version >= ACADEMY_SCHEDULE_VERSION) return;
+    const turn = state.currentTurn;
+    if (typeof turn === 'number' && Number.isSafeInteger(turn)) {
+        if (turn >= LEGACY_SCHEDULE.midtermTurn) state.midtermDone = true;
+        if (turn >= LEGACY_SCHEDULE.comingOfAgeTurn) state.comingOfAgeDone = true;
+    }
+    const prayer = state.goddessPrayer;
+    if (prayer && Array.isArray(prayer.results)) {
+        const byYear = new Map<number, AcademyGoddessPrayerResult>();
+        for (const r of prayer.results) {
+            if (!r || typeof r.year !== 'number' || !Number.isSafeInteger(r.year) || r.year < 1) continue;
+            const year = Math.min(r.year, ACADEMY_YEARS);
+            byYear.set(year, { ...r, year, turn: year * ACADEMY_YEAR_TURNS });
+        }
+        state.goddessPrayer = { ...prayer, results: Array.from(byYear.values()).sort((a, b) => a.year - b.year) };
+    }
+    state.academyScheduleVersion = ACADEMY_SCHEDULE_VERSION;
+}
+
+/**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
  * 例外（PROG-2 snapinit）：injury／yearTrainByStat／yearRingByStat 缺值補預設（無傷、空統計），讓 #3744 掛接在舊檔中途也能啟動；其餘舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
  * 壞值由各 read* 函式回預設，不拖垮整份紀錄。學會戰法集合經 codec 去重並保留原順序。
  */
 export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
     const state = snapshot as T & Record<string, unknown>;
+    migrateAcademySchedule(state);
     if (Array.isArray(state.learnedTactics)) {
         state.learnedTactics = Array.from(decodeLearnedSet(state.learnedTactics));
     }
@@ -132,22 +170,28 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
     if (state.yearTrainByStat === undefined) {
-        // 12/10 審查：舊檔缺學年累計。學年中途存檔不能直接歸零（祈禱會偏弱），
-        // 以本季訓練紀錄（seasonTrainByStat，季末才歸零）當保守下限；學年交界（第 18、36 回合）或沒有紀錄就從空開始。
-        const turn = state.currentTurn;
-        const midYear = typeof turn === 'number' && Number.isSafeInteger(turn) && turn > 0 && !isAcademyYearEnd(turn);
-        state.yearTrainByStat = midYear ? readTrainByStat(state.seasonTrainByStat) : {};
+        // 12/10 審查：舊檔缺學年累計。存檔不能直接歸零（祈禱會偏弱），
+        // 一律以本季訓練紀錄（seasonTrainByStat，季末才歸零）當保守下限；學年交界（第 18、36 回合）訓練前存檔也一樣，沒有紀錄就從空開始（PROG-2-11568）。
+        state.yearTrainByStat = readTrainByStat(state.seasonTrainByStat);
     } else {
         state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
     }
     state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    // 五維總分歷史：缺值或壞值回空陣列；只留有限非負數，截成最新 36 筆
+    const history: unknown = state.turnTotalHistory;
+    state.turnTotalHistory = Array.isArray(history)
+        ? history.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0).slice(-36)
+        : [];
     state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
+    // 夏訓（PROG-2-11574）：缺值或壞值補成 null＝未開始；有效狀態原樣保留，重入不重開、不重算
+    state.summerCamp = readSummerCampState(state.summerCamp);
     if (state.talentAwakenEffect !== undefined) {
         const effect = readTalentAwakenEffect(state.talentAwakenEffect);
         if (effect) state.talentAwakenEffect = effect;
         else delete state.talentAwakenEffect;
     }
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    if (state.academyGuide !== undefined) state.academyGuide = readAcademyGuideProgress(state.academyGuide);
     // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）
     if (state.midtermMissed !== undefined && typeof state.midtermMissed !== 'boolean') {
         const flag: unknown = state.midtermMissed;

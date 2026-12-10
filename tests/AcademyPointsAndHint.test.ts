@@ -185,7 +185,7 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
         const rate = hinted / present;
         assert.isTrue(rate > 0.2 && rate < 0.4, `提示比例 ${rate}`);
         const [before, after] = firstTrainWhere((a) => hintTotal(a) === 1 && !a.lastTrainFx!.resonance);
-        assert.equals(1, after.chronicles.filter((c) => c.title === '師承提示').length, '紀事');
+        assert.equals(1, after.chronicles.filter((c) => c.kind === 'MASTER_HINT').length, '紀事');
         assert.equals(JSON.stringify(after), JSON.stringify(resolveAcademyAction(before, train('int'))), '重跑相同');
     });
 
@@ -201,7 +201,7 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
         for (const state of [admit({ hintTacticIds: [] }), { ...admit(), learnedTactics: [...CANDIDATES] }]) {
             const after = resolveAcademyAction(state, train('int'), BURST);
             assert.equals(0, hintTotal(after), '次數');
-            assert.equals(0, after.chronicles.filter((c) => c.title === '師承提示').length, '紀事');
+            assert.equals(0, after.chronicles.filter((c) => c.kind === 'MASTER_HINT').length, '紀事');
         }
     });
 

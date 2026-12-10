@@ -29,9 +29,9 @@ import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectL
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
-import { battleTr as hlTranslate } from './BattleTr';
+import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
 import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
-import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel } from '../shared/BattleLogLabel';
+import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../shared/BattleLogLabel';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { debuffHitFxAllowed } from '../shared/ReduceMotionGate';
@@ -44,7 +44,7 @@ import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlaySta
 import { DELEGATE_OFF_LINE, describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { TALLY_TIERS } from '../../core/systems/TallyCardStyle';
 import { wisdomMeterValueText, WISDOM_SURGE_MORALE } from '../shared/WisdomMeter';
-import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE } from '../runtime/BattleSkillDispatcher';
+import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE, VITALITY_EXHAUSTED_LINE } from '../runtime/BattleSkillDispatcher';
 import { strategistHudInputOf } from '../shared/StrategistHudSource';
 import { selfBurstNoticeText, type SelfBurstChangedEvent } from '../shared/SelfBurstWindow';
 import { teamAuraNoticeText, type TeamAuraChangedEvent } from '../shared/TeamAura';
@@ -95,6 +95,11 @@ import { salvageLootTexts, tacticFlashOf, TACTIC_FLASH_TIMING, TACTIC_GRID_VFX_B
 import type { StageSalvageGainedEvent } from '../shared/StageSalvage';
 import { salvageGainItems } from '../../core/systems/StrategistHud';
 import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike, ISupportRowLike } from '../../shared/interfaces/IBattleUIComponents';
+import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
+import { computeVictoryRewards, type BattleVictoryResultConfig } from '../../core/systems/BattleVictoryRewards';
+import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
+import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
+import { itemDefOf } from '../../core/systems/ItemDef';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
@@ -256,6 +261,7 @@ const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
   [TACTIC_CONDITION_BLOCKED_LINE, 'battle.log.tactic_condition_blocked'],
   [ULTIMATE_USED_LINE, 'battle.log.ultimate_used'],
   [RETREAT_BLOCKED_LINE, 'battle.log.retreat_blocked'],
+  [VITALITY_EXHAUSTED_LINE, 'battle.log.vitality_exhausted'],
   [FOOD_EMPTY_LINE, 'battle.log.food_empty'],
   [SORTIE_POOL_EXHAUSTED_LINE, 'battle.log.sortie_pool_exhausted'],
   [DELEGATE_OFF_LINE, 'battle.delegate.off'],
@@ -263,7 +269,9 @@ const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
 
 export function fixedLineText(raw: string): string {
   const key = FIXED_LINE_KEYS.get(raw);
-  return key ? hlTranslate(key, raw) : raw;
+  if (key) return hlTranslate(key, raw);
+  // 帶武將名的模板句（精力不足無法發動奧義）
+  return vitalityBlockedLineLabel(raw, hlTranslate);
 }
 
 /** 地形中文名 → 地形 i18n 鍵（TERRAIN_LABEL 只有繁中，飄字要跟語系走） */
@@ -2046,6 +2054,48 @@ export class BattleUIBridge {
     }
   }
 
+  /**
+   * 勝利結算版面資料（PROG-2-11494）：只有真的勝利才組（非撤退、非極速決戰）；敗北、平手、撤退、極速決戰回 null 走舊版。
+   * 必須在 highlights.reset() 之前呼叫（首功取自戰報重點）。組裝失敗就回 null，玩家仍看得到舊版結算。
+   */
+  private _buildVictoryView(data: { result: string; retreated?: boolean; cause?: string }): VictoryResultPresentation | null {
+    if (data.result !== 'player-win' || data.retreated === true || data.cause === 'auto') return null;
+    try {
+      const state = this.ctx.ctrl?.state;
+      const pg = this.ctx.pg;
+      const eg = state?.getGeneral(Faction.Enemy) ?? this.ctx.eg;
+      const top = this.highlights.topUnit();
+      const battle = services().battle;
+      const config = victoryResultConfigJson as unknown as BattleVictoryResultConfig;
+      const facts = buildVictoryBattleResult({
+        outcome: 'win',
+        commanderId: pg?.id,
+        commanderAlive: pg ? !pg.isDead() : false,
+        turn: battle.getSnapshot().turn,
+        turnLimit: battle.getTurnLimit(),
+        enemyCommandersSlain: eg && eg.isDead() ? 1 : 0,
+        // 戰報首功只有武將名，對得上出戰主將才給首功加成
+        mvpGeneralId: pg && top && top.name === pg.name ? pg.id : undefined,
+        bossOrInvasionWin: false,
+        cityCaptured: false,
+      });
+      const rewards = computeVictoryRewards(facts, config);
+      const t = (key: string, params?: Record<string, string | number>): string => {
+        let text = services().i18n.t(key);
+        for (const [name, value] of Object.entries(params ?? {})) text = text.split(`{${name}}`).join(String(value));
+        return text;
+      };
+      const names = {
+        general: (id: string) => (pg && id === pg.id ? pg.name : id),
+        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name),
+      };
+      return buildVictoryResultPresentation(rewards, config, names, t, pg?.id ?? null);
+    } catch (error) {
+      UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
+      return null;
+    }
+  }
+
   private _presentBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }, relief: ResultReliefView | null, lastWordsDone = false): void {
     this._lastEndedPayload = { result: data.result, retreated: data.retreated, cause: data.cause };
     // 戰鬥結束：自動代打一併收掉並讓按鈕恢復（不提示，結算彈窗會接手）
@@ -2098,6 +2148,8 @@ export class BattleUIBridge {
     const outcome = data.result === 'player-win' ? 'victory' : data.result === 'enemy-win' ? 'defeat' : 'stalemate';
     // 援兵救場：解圍標題、敗因直接展開，且不列勝因（PROG-2-10601）
     c.resultPopup?.setRelief?.(relief);
+    // 勝利結算版面（PROG-2-11494）：勝利且資料齊才切新版，其餘 null 走舊版
+    c.resultPopup?.setVictoryView?.(this._buildVictoryView(data));
     const featRows = this._feats?.settle(data.result, relief !== null, data.cause) ?? [];
     c.resultPopup?.setHighlights?.([...featRows, ...buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up')]);
     this.highlights.reset();

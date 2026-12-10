@@ -355,6 +355,12 @@ export class LifeWorksLedger {
     /** 傳家寶鎖定：不能分解或賣店。 */
     public canDissolve(uid: string): boolean { const w = this._works.get(uid); return !!w && !w.heirloom; }
 
+    /** 從帳本移除作品（雜貨鋪賣出用）；傳家寶不可移除，回 false。存檔由呼叫端寫。 */
+    public removeWork(uid: string): boolean {
+        if (!this.canDissolve(uid)) return false;
+        return this._works.delete(uid);
+    }
+
     /** 作品送人後移出帳本；傳家寶不給送（同分解鎖定）。找不到或不可送回 undefined。 */
     public take(uid: string): LifeWork | undefined {
         const w = this._works.get(uid);

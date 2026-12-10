@@ -7,9 +7,11 @@
  *
  * Unity 對照：像掛在畫面根節點的 MonoBehaviour，Bind(viewModel) 後在 Update 畫脈動光環。
  */
-import { _decorator, Component, Graphics, Node, SpriteFrame, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, Graphics, Label, Node, SpriteFrame, UITransform, Vec3 } from 'cc';
 import type { AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
 import { STAGE_MENTOR_SLOTS, type StageCourseModel, type StageModel } from './AcademyStageView';
+import { ACADEMY_PARCHMENT_PALETTE as PAPER } from './AcademyUiTheme';
+import { AcademyRadarDraw } from './AcademyRadarDraw';
 import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, hueColor, opacityOf, STAGE_COLORS } from './AcademyStageNodes';
 
 const { ccclass } = _decorator;
@@ -25,15 +27,14 @@ export interface AcademyStageBinder {
     getNode(id: string): Node | null;
 }
 
-const GRADE_COLORS: Readonly<Record<string, string>> = {
-    S: '#FF6FB5', A: '#FF8C1A', B: '#E8C677', C: '#7BD88F', D: '#4EA8DE', E: '#B7A6E8', F: '#9AA3B2',
-};
-const MOOD_STYLE: Readonly<Record<string, { color: string; mouth: number }>> = {
-    EXCELLENT: { color: '#FF6FB5', mouth: 1 },
-    GOOD: { color: '#FF9E3D', mouth: 0.55 },
-    NORMAL: { color: '#E8C677', mouth: 0 },
-    LOW: { color: '#6C8FD6', mouth: -0.7 },
-};
+
+/** 雷達與色條的軸序：力、智、統、政、魅（設計稿） */
+const RADAR_ORDER: readonly AcademyStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
+const MOOD_ORDER: readonly string[] = ['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'];
+/** 羊皮紙面板（學子、五維、行動）：有這些 id 才畫底 */
+const PAPER_PANELS: readonly string[] = ['acStudentPanel', 'acStatPanel', 'acActionPanel'];
+const INK_SOFT = '#6B5230';
+const EDGE_WOOD = '#7A5C3A';
 
 @ccclass('AcademyStagePanel')
 export class AcademyStagePanel extends Component {
@@ -46,6 +47,8 @@ export class AcademyStagePanel extends Component {
     /** 目前在脈動的彩虹光環節點 */
     private _pulse: Node[] = [];
     private _spin: Node[] = [];
+    private _radar: AcademyRadarDraw | null = null;
+    private _radarKey = '';
 
     public bind(binder: AcademyStageBinder, art: AcademyStageArt, model: StageModel): void {
         this._binder = binder;
@@ -75,7 +78,8 @@ export class AcademyStagePanel extends Component {
     private _sizeKey(): string {
         const t = this._binder?.getNode('btnAcTrain_str')?.getComponent(UITransform);
         const p = this._binder?.getNode('acPortraitBox')?.getComponent(UITransform);
-        return `${Math.round(t?.width ?? 0)}x${Math.round(t?.height ?? 0)}:${Math.round(p?.width ?? 0)}`;
+        const r = this._binder?.getNode('acRadarBox')?.getComponent(UITransform);
+        return `${Math.round(t?.width ?? 0)}x${Math.round(t?.height ?? 0)}:${Math.round(p?.width ?? 0)}:${Math.round(r?.width ?? 0)}x${Math.round(r?.height ?? 0)}`;
     }
 
     private _box(id: string): { node: Node; w: number; h: number } | null {
@@ -89,43 +93,40 @@ export class AcademyStagePanel extends Component {
         if (!model) return;
         this._pulse = [];
         this._spin = [];
+        for (const id of PAPER_PANELS) {
+            const box = this._box(id);
+            if (box) this._backing(box.node, box.w, box.h, EDGE_WOOD, PAPER.panelPaper, 2);
+        }
         this._drawPortrait(model);
         this._drawMood(model);
         this._drawGoal(model);
-        this._drawStats(model);
+        this._drawRadar(model);
         for (const course of model.courses) this._drawCourse(course);
         this._drawHint(model);
     }
 
-    private _frame(g: Graphics, w: number, h: number, fill: string, edge: string, edgeWidth = 3): void {
+    private _frame(g: Graphics, w: number, h: number, fill: string, edge: string, edgeWidth = 3, radius = 14): void {
         g.clear();
-        g.fillColor = colorOf(fill, 236);
-        g.roundRect(-w / 2, -h / 2, w, h, 16);
+        g.fillColor = colorOf(fill, 255);
+        g.roundRect(-w / 2, -h / 2, w, h, radius);
         g.fill();
-        // 上半部提亮做出漸層感
-        for (let i = 0; i < 4; i++) {
-            g.fillColor = colorOf('#FFFFFF', 7);
-            g.roundRect(-w / 2 + 3, h / 2 - (h * (i + 1)) / 10, w - 6, (h * (i + 1)) / 10 - 3, 13);
-            g.fill();
-        }
-        g.strokeColor = colorOf(edge, 220);
+        g.strokeColor = colorOf(edge, 255);
         g.lineWidth = edgeWidth;
-        g.roundRect(-w / 2, -h / 2, w, h, 16);
+        g.roundRect(-w / 2, -h / 2, w, h, radius);
         g.stroke();
     }
 
-    private _backing(host: Node, w: number, h: number, edge: string = STAGE_COLORS.gold): void {
+    /** 羊皮紙底框：預設內頁紙色＋淺棕邊 */
+    private _backing(host: Node, w: number, h: number, edge: string = PAPER.edgeTan, fill: string = PAPER.panelInner, edgeWidth = 3, radius = 14): void {
         const g = childGraphics(host, 'StageBacking');
         g.node.setSiblingIndex(0);
-        this._frame(g, w, h, STAGE_COLORS.card, edge);
+        this._frame(g, w, h, fill, edge, edgeWidth, radius);
     }
 
     private _drawPortrait(model: StageModel): void {
         const box = this._box('acPortraitBox');
         if (!box) return;
-        this._backing(box.node, box.w, box.h);
-        const halo = childSprite(box.node, 'StageHalo', fxFrame('glow'), box.w * 1.1, box.h * 1.1);
-        halo.color = colorOf(STAGE_COLORS.gold, 70);
+        this._backing(box.node, box.w, box.h, '#8A6D46', PAPER.pageBase, 2);
         const sprite = childSprite(box.node, 'StagePortrait', null, 10, 10);
         const childId = model.childId;
         void this._art?.portrait(childId).then((frame) => {
@@ -138,79 +139,89 @@ export class AcademyStagePanel extends Component {
         });
     }
 
+    /** 心情四顆膠囊：目前這檔填翠綠、其餘淺底；文字節點由版面提供（acMoodChip_*） */
     private _drawMood(model: StageModel): void {
         const box = this._box('acMoodBox');
         if (!box) return;
-        const style = MOOD_STYLE[model.moodId] ?? MOOD_STYLE.NORMAL;
         const g = childGraphics(box.node, 'StageMood');
-        const r = Math.min(box.w, box.h) / 2 - 2;
+        g.node.setSiblingIndex(0);
         g.clear();
-        for (let i = 0; i < 3; i++) {
-            g.fillColor = colorOf(style.color, [90, 170, 255][i]);
-            g.circle(0, i * r * 0.04, r * (1 - i * 0.1));
+        const slot = box.w / MOOD_ORDER.length;
+        MOOD_ORDER.forEach((id, i) => {
+            const on = id === model.moodId;
+            const w = slot - 8;
+            const x = -box.w / 2 + slot * i + 4;
+            g.fillColor = colorOf(on ? PAPER.jadeGreen : PAPER.panelInner);
+            g.roundRect(x, -box.h / 2, w, box.h, box.h / 2);
             g.fill();
-        }
-        g.strokeColor = colorOf(STAGE_COLORS.ink);
-        g.lineWidth = Math.max(3, r * 0.1);
-        for (const side of [-1, 1]) {
-            g.moveTo(side * r * 0.34, r * 0.34);
-            g.lineTo(side * r * 0.34, r * 0.1);
-        }
-        const lift = style.mouth * r * 0.32;
-        g.moveTo(-r * 0.4, -r * 0.28 + lift * 0.35);
-        g.quadraticCurveTo(0, -r * 0.28 - lift, r * 0.4, -r * 0.28 + lift * 0.35);
-        g.stroke();
+            g.strokeColor = colorOf(on ? PAPER.jadeGreen : '#B8A07A');
+            g.lineWidth = 2;
+            g.roundRect(x, -box.h / 2, w, box.h, box.h / 2);
+            g.stroke();
+            const label = this._binder?.getNode(`acMoodChip_${id}`)?.getComponent(Label);
+            if (label) label.color = colorOf(on ? '#FFFFFF' : '#8A7150');
+        });
     }
 
+    /** 頂列右側的期中倒數膠囊：第一行目標與剩餘回合，第二行進度與狀態（或期中結果） */
     private _drawGoal(model: StageModel): void {
         const box = this._box('acGoalBox');
         if (!box) return;
         const goal = model.goal;
         const { w, h } = box;
-        this._backing(box.node, w, h, goal.status === 'met' ? STAGE_COLORS.good : STAGE_COLORS.gold);
-        const put = (name: string, text: string, size: number, color: string, x: number, y: number, width: number): void => {
-            const label = childLabel(box.node, name, size, color, width);
+        const edge = goal.status === 'met' ? '#7BD0A8' : PAPER.gold;
+        const g = childGraphics(box.node, 'StageBacking');
+        g.node.setSiblingIndex(0);
+        g.clear();
+        g.fillColor = colorOf(PAPER.gold, 36);
+        g.roundRect(-w / 2, -h / 2, w, h, h / 2);
+        g.fill();
+        g.strokeColor = colorOf(edge);
+        g.lineWidth = 2;
+        g.roundRect(-w / 2, -h / 2, w, h, h / 2);
+        g.stroke();
+        const put = (name: string, text: string, color: string, y: number): void => {
+            const label = childLabel(box.node, name, 30, color, w * 0.9, true, null);
             label.string = text;
-            label.node.setPosition(x, y, 0);
+            label.node.setPosition(0, y, 0);
         };
-        put('GoalTitle', goal.title, 26, STAGE_COLORS.gold, -w * 0.17, h * 0.27, w * 0.62);
-        put('GoalLeft', goal.left, 30, STAGE_COLORS.text, w * 0.32, h * 0.27, w * 0.32);
-        put('GoalProgress', goal.progress, 24, STAGE_COLORS.text, -w * 0.24, -h * 0.07, w * 0.46);
-        put('GoalStatus', goal.statusText, 24,
-            goal.status === 'met' ? STAGE_COLORS.good : goal.status === 'short' ? STAGE_COLORS.friend : STAGE_COLORS.dim,
-            w * 0.24, -h * 0.07, w * 0.46);
-        put('GoalHistory', goal.history, 18, STAGE_COLORS.dim, 0, -h * 0.34, w * 0.9);
-        const bar = childGraphics(box.node, 'GoalBar');
-        bar.clear();
-        if (goal.ratio !== null && !goal.history) {
-            const bw = w * 0.9;
-            bar.fillColor = colorOf(STAGE_COLORS.ink, 220);
-            bar.roundRect(-bw / 2, -h * 0.39, bw, 10, 5);
-            bar.fill();
-            if (goal.ratio > 0) {
-                bar.fillColor = colorOf(goal.status === 'met' ? STAGE_COLORS.good : STAGE_COLORS.friend);
-                bar.roundRect(-bw / 2, -h * 0.39, Math.max(10, bw * goal.ratio), 10, 5);
-                bar.fill();
-            }
-        }
+        put('GoalTitle', `${goal.title}　${goal.left}`, PAPER.goldLight, h * 0.2);
+        const second = goal.history || `${goal.progress}　${goal.statusText}`;
+        put('GoalProgress', second, goal.status === 'met' ? '#BFEBD3' : '#F3E9D2', -h * 0.2);
     }
 
-    private _drawStats(model: StageModel): void {
-        for (const stat of model.stats) {
-            const box = this._box(`acStatBox_${stat.stat}`);
-            if (!box) continue;
-            this._backing(box.node, box.w, box.h, GRADE_COLORS[stat.grade]);
-            const grade = childLabel(box.node, 'StageGrade', 54, GRADE_COLORS[stat.grade] ?? STAGE_COLORS.text);
-            grade.string = stat.grade;
-            grade.node.setPosition(-box.w / 2 + 40, 0, 0);
+    /** 五維雷達＋五色條（AcademyRadarDraw）；面板尺寸變動就重建 */
+    private _drawRadar(model: StageModel): void {
+        const box = this._box('acRadarBox');
+        if (!box) return;
+        const key = `${Math.round(box.w)}x${Math.round(box.h)}`;
+        if (!this._radar || this._radarKey !== key) {
+            this._radar?.destroy();
+            const font = 30;
+            const radius = Math.max(40, Math.min(box.w * 0.19, box.h * 0.36));
+            const barLeft = box.w * 0.5 - box.w * 0.02 + font * 1.4;
+            this._radar = new AcademyRadarDraw(box.node, {
+                radius,
+                radarCenter: { x: -box.w * 0.27, y: 0 },
+                barLeft,
+                barMaxWidth: box.w * 0.2,
+                barTop: box.h * 0.36,
+                rowGap: box.h * 0.18,
+                barHeight: 14,
+                fontSize: font,
+                axisNames: RADAR_ORDER.map((k) => model.stats.find((s) => s.stat === k)?.shortLabel ?? k),
+            });
+            this._radarKey = key;
         }
+        const byStat = (k: AcademyStatKey) => model.stats.find((s) => s.stat === k);
+        this._radar.update(RADAR_ORDER.map((k) => byStat(k)?.value ?? 0), RADAR_ORDER.map((k) => byStat(k)?.grade ?? ''));
     }
 
     private _drawCourse(course: StageCourseModel): void {
         const box = this._box(`btnAcTrain_${course.stat}`);
         if (!box) return;
         const { node, w, h } = box;
-        this._backing(node, w, h, course.selected ? STAGE_COLORS.text : course.rainbow ? STAGE_COLORS.friend : '#6B6252');
+        this._backing(node, w, h, course.selected ? PAPER.sealRed : course.rainbow ? STAGE_COLORS.friend : '#B8A07A', PAPER.cardPaper);
 
         const aura = childGraphics(node, 'StageAura');
         aura.clear();
@@ -222,7 +233,7 @@ export class AcademyStagePanel extends Component {
         const select = childGraphics(node, 'StageSelect');
         select.clear();
         if (course.selected) {
-            select.strokeColor = colorOf(STAGE_COLORS.gold);
+            select.strokeColor = colorOf(PAPER.sealRed);
             select.lineWidth = 8;
             select.roundRect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 12);
             select.stroke();
@@ -233,19 +244,20 @@ export class AcademyStagePanel extends Component {
         for (let i = 0; i < STAGE_MENTOR_SLOTS; i++) {
             this._drawMentor(node, i, course.mentors[i], size, (i - (shown - 1) / 2) * (size + 8), h * 0.14);
         }
+        // 淺色紙卡上用深色字、不描邊
         const put = (name: string, text: string, fontSize: number, color: string, x: number, y: number, width: number): void => {
-            const label = childLabel(node, name, fontSize, color, width);
+            const label = childLabel(node, name, fontSize, color, width, true, null);
             label.string = text;
             label.node.setPosition(x, y, 0);
         };
-        put('CourseEmpty', course.emptyText, 22, STAGE_COLORS.dim, 0, h * 0.14, w - 16);
-        put('CourseMore', course.moreText, 22, STAGE_COLORS.text, w / 2 - 26, h * 0.29, 44);
-        put('CourseGain', course.gainText, 52, course.rainbow ? '#FFE45C' : STAGE_COLORS.text, 0, -h * 0.17, w - 16);
-        put('CourseBonus', course.bonusText, 19, STAGE_COLORS.friend, 0, -h * 0.3, w - 16);
-        put('CourseFail', course.failText, 22,
-            course.failLevel === 'danger' ? STAGE_COLORS.danger : course.failLevel === 'warn' ? STAGE_COLORS.gold : STAGE_COLORS.good,
+        put('CourseEmpty', course.emptyText, 26, '#8A7150', 0, h * 0.14, w - 16);
+        put('CourseMore', course.moreText, 26, PAPER.inkBrown, w / 2 - 26, h * 0.29, 44);
+        put('CourseGain', course.gainText, 52, course.rainbow ? '#C77700' : PAPER.inkBrown, 0, -h * 0.17, w - 16);
+        put('CourseBonus', course.bonusText, 26, '#C25B00', 0, -h * 0.3, w - 16);
+        put('CourseFail', course.failText, 26,
+            course.failLevel === 'danger' ? '#B02A2A' : course.failLevel === 'warn' ? '#9A6A00' : '#2F7A52',
             0, -h * 0.41, w - 16);
-        put('CourseRainbow', course.rainbowText, 24, '#FFE45C', -w / 2 + 34, h * 0.43, 60);
+        put('CourseRainbow', course.rainbowText, 26, '#C77700', -w / 2 + 34, h * 0.43, 60);
     }
 
     private _drawMentor(card: Node, index: number, mentor: StageCourseModel['mentors'][number] | undefined, size: number, x: number, y: number): void {
@@ -291,7 +303,7 @@ export class AcademyStagePanel extends Component {
             edge.rect(-bw / 2, -size / 2 - 14, bw * mentor.bondRatio, 9);
             edge.fill();
         }
-        const name = childLabel(slot, 'Name', 17, STAGE_COLORS.text, size + 6);
+        const name = childLabel(slot, 'Name', 24, PAPER.inkBrown, size + 6, true, null);
         name.string = mentor.name;
         name.node.setPosition(0, size / 2 + 11, 0);
     }
@@ -323,11 +335,30 @@ export class AcademyStagePanel extends Component {
         }
     }
 
+    /** 引導官框：左側圓章（名字由版面標籤 acGuideName 提供），右側一句建議 */
     private _drawHint(model: StageModel): void {
         const box = this._box('acStageHint');
         if (!box) return;
-        const label = childLabel(box.node, 'HintText', 28, model.resonanceHint ? STAGE_COLORS.friend : STAGE_COLORS.gold, box.w);
-        label.string = model.resonanceHint || model.hint;
+        const { w, h } = box;
+        this._backing(box.node, w, h, '#B8A07A', PAPER.panelInner, 2, 12);
+        const g = childGraphics(box.node, 'GuideFace');
+        g.node.setSiblingIndex(1);
+        const r = Math.min(h * 0.4, w * 0.1);
+        g.clear();
+        g.fillColor = colorOf('#D8C9A6');
+        g.circle(-w / 2 + w * 0.115, 0, r);
+        g.fill();
+        g.strokeColor = colorOf(EDGE_WOOD);
+        g.lineWidth = 3;
+        g.circle(-w / 2 + w * 0.115, 0, r);
+        g.stroke();
+        const label = childLabel(box.node, 'HintText', 30, model.resonanceHint ? '#C25B00' : INK_SOFT, w * 0.72, false, null);
+        label.string = model.guideText;
+        label.enableWrapText = true;
+        label.overflow = Label.Overflow.SHRINK;
+        label.horizontalAlign = Label.HorizontalAlign.LEFT;
+        label.node.getComponent(UITransform)!.setContentSize(w * 0.72, h * 0.9);
+        label.node.setPosition(w * 0.135, 0, 0);
     }
 
     /** 測試與除錯用：目前掛著彩虹光環的課程 */

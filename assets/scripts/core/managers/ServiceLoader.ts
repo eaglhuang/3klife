@@ -372,6 +372,16 @@ export class ServiceLoader {
         return new SilverRoutedWallet(this.walletAuthority, this.session.silverLedger);
     }
 
+    /** 生活圈／雜貨鋪共用的錢包檢視（銀兩走家族帳本；同一份 silverLedger 與權威錢包，不另存餘額） */
+    public get wallet(): SilverRoutedWallet {
+        return new SilverRoutedWallet(this.walletAuthority, this.session.silverLedger);
+    }
+
+    /** 生活作品帳本（與 session.lifeWorks 同一實例，唯讀取得） */
+    public get lifeWorks() {
+        return this.session.lifeWorks;
+    }
+
     /** 偵錯宿主（PROG-2-9192）：大廳場景只在網址帶 qa 參數時綁定；API 重建時沿用，沒綁定時 debug.fastForward 回 E107 */
     private debugHost: DebugHost | null = null;
 
@@ -428,6 +438,8 @@ export class ServiceLoader {
         this.localApi.setChildGrowthHost(this.session.childGrowthHost);
         // 學府修業（PROG-2-9215）：紀錄讀寫（save.read／save.write domain=academy）與種子簽發（rng.issueSeed）由 GameSession 提供
         this.localApi.setAcademyHost(this.session.academyHost);
+        // 糧草入帳（grain.grant）：府庫軍糧由 GameSession 權威寫入；每次呼叫才取 session，讀檔換局後仍指向現行 session
+        this.localApi.setGrainHost({ creditMilitaryFood: (amount) => this.session.creditMilitaryFood(amount) });
         // 物品庫存（PROG-2-9203）：家庭倉庫＝玩家庫存表；季結的定期發放與入學／退還都走 item.* 命令
         this.applyItemConfig();
         this.localApi.setItemAuthority(this.session.itemAuthority());

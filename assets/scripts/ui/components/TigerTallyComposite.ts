@@ -40,7 +40,7 @@ import {
 import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
 import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 import { battleUnitLabel } from '../../battle/shared/BattleLogLabel';
-import { battleTr } from '../../battle/views/BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { TALLY_RAINBOW_TICK_SEC, tallyRainbowTint, type TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
 import {
     CARD_SELECTED_SCALE,

@@ -213,7 +213,7 @@ import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
 import { AcademyApiClient } from '../core/AcademyApi';
 import { ancestralInheritToastText, newAncestralInheritViews } from '../core/AcademyInheritView';
-import { buildAcademyEmptyGuardViewState, academyEnrollCandidateAges } from '../core/AcademyEmptyGuardView';
+import { buildAcademyEmptyGuardViewState, academyEnrollCandidateAges, type AcademyEmptyGuardViewState } from '../core/AcademyEmptyGuardView';
 import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
 import { ClanShrineController } from '../core/ClanShrineController';
 import { ChildGrowthPopupController, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
@@ -404,6 +404,9 @@ import { DailyReportController } from '../core/DailyReportController';
 import { dailySubsidyText, economySubsidyBannerText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
+import { applyLobbyHonorWallEntry } from '../components/LobbyEntryButtons';
+import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
+import { honorWallEntryView, shouldShowNetworkStatus } from '../core/LobbyEntryController';
 import { GiftPickPanel } from '../components/character-ds3/GiftPickPanel';
 import { GIFT_TAGS, type GiftTag } from '../../core/dialogue/GiftReactionService';
 import { workDisplayName } from '../../core/life/LifeWorks';
@@ -1101,6 +1104,8 @@ export class LobbyScene extends Component {
             { id: 'MentorCardDetail', run: () => this._mountMentorCardDetail() },
             { id: 'GeneralVersionGallery', run: () => this._mountGeneralVersionGallery() },
             { id: 'HonorWall', run: () => this._mountHonorWall() },
+            { id: 'HonorWallEntry', run: () => this._mountHonorWallEntry() },
+            { id: 'NetworkStatus', run: () => this._mountNetworkStatus() },
             { id: 'LobbyRankingBoard', run: () => this._mountLobbyRankingBoard() },
             { id: 'BondingSetup', run: () => this._mountBondingSetup() },
             { id: 'BondingProposal', run: () => this._mountBondingProposal() },
@@ -1677,6 +1682,7 @@ export class LobbyScene extends Component {
                 return result;
             },
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
+            lookup: (key, ...args) => services().i18n.t(key, ...args),
         });
         await popup.mount();
         this._seasonEventPopup = popup;
@@ -2162,26 +2168,51 @@ export class LobbyScene extends Component {
         const guard = buildAcademyEmptyGuardViewState({ candidateAges, minEnrollAge });
 
         if (!guard.canOpenEnrollView) {
-            let message = guard.messageKey ? services().i18n.t(guard.messageKey, String(guard.messageParams?.minAge ?? minEnrollAge)) : '學府尚未招募及冠門生';
-            if (guard.messageKey === 'ui.academy.empty_guard.too_young_desc') {
-                message = services().i18n.t(guard.messageKey, String(guard.messageParams?.currentAge ?? 0), String(guard.messageParams?.minAge ?? minEnrollAge), String(guard.messageParams?.yearsRemaining ?? 1));
-            }
-            services().event.emit('SHOW_TOAST', { message, duration: 3.5 });
-
-            if (guard.actionRedirectRoute === 'matchmaker') {
-                const offer = session.matchmakerOffer();
-                if (offer.open) {
-                    this._enqueueMatchmakerGuide({
-                        promptType: 'first-visit',
-                        candidates: offer.candidates,
-                        remaining: offer.remaining,
-                    });
-                }
-            }
+            this._enqueueAcademyEmptyGuide(guard);
             return;
         }
 
         void flow.openFromMenu();
+    }
+
+    /** 學府空狀態：不開空列表、不只跳 toast；排入大廳導流卡（說明還差幾季＋導引鈕，PROG-2-11284） */
+    private _enqueueAcademyEmptyGuide(guard: AcademyEmptyGuardViewState): void {
+        const i18n = services().i18n;
+        const params = guard.messageParams ?? {};
+        const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_seasons_desc'
+            ? i18n.t(guard.messageKey, String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
+            : i18n.t(guard.messageKey ?? 'ui.academy.empty_guard.no_child_desc', String(params.minAge ?? 0));
+        const route = guard.actionRedirectRoute;
+        this._guideQueue.enqueue({
+            id: 'academy-empty-guide',
+            priority: 'academy-empty',
+            markStyle: PROMOTION_MARK_STYLE,
+            guideSpeech: speech,
+            acceptLabel: guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : '知道了',
+            declineLabel: '稍後再議',
+            actionId: 'academy-empty-guide',
+            onAccept: () => {
+                this._guideQueue.dequeue('academy-empty-guide');
+                this._lobbyHall?.refreshStage(Date.now() / 1000);
+                if (route === 'nurture') {
+                    this._openNurtureFlow();
+                } else if (route === 'matchmaker') {
+                    const offer = services().session.matchmakerOffer();
+                    if (offer.open) {
+                        this._enqueueMatchmakerGuide({
+                            promptType: 'first-visit',
+                            candidates: offer.candidates,
+                            remaining: offer.remaining,
+                        });
+                    }
+                }
+            },
+            onDecline: () => {
+                this._guideQueue.dequeue('academy-empty-guide');
+                this._lobbyHall?.refreshStage(Date.now() / 1000);
+            },
+        });
+        this._lobbyHall?.refreshStage(Date.now() / 1000);
     }
 
     /**
@@ -2940,6 +2971,19 @@ export class LobbyScene extends Component {
         if (this._honorWallHost) {
             this._honorWallHost.node.active = false;
         }
+    }
+
+    /** 榮譽牆入口（大廳角落）：第一年尚無紀錄時顯示白話預告（PROG-2-11285） */
+    private _mountHonorWallEntry(): void {
+        applyLobbyHonorWallEntry(this.node, honorWallEntryView(services().session.honorWallSlice()), () => this.openHonorWall());
+    }
+
+    /** 網路狀態指示器：只在線上模式（已設定同步伺服器）顯示，單機模式隱藏（PROG-2-11285） */
+    private async _mountNetworkStatus(): Promise<void> {
+        const host = await this._mountPreviewScreenHost('NetworkStatusHost', 'network-status-screen', [], false);
+        const iconNode = host.node.getChildByName('statusIcon') ?? host.node;
+        if (!iconNode.getComponent(NetworkStatusIndicator)) iconNode.addComponent(NetworkStatusIndicator);
+        host.node.active = shouldShowNetworkStatus(services().sync.isServerConfigured());
     }
 
     public openHonorWall(): void {
@@ -3812,7 +3856,7 @@ export class LobbyScene extends Component {
         const i18n = services().i18n;
         const texts: Record<string, string> = {
             youthPickTitle: i18n.t('ui.opening.youth_pick.title'),
-            youthPickSubtitle: i18n.t('ui.opening.youth_pick.subtitle'),
+            youthPickSubtitle: `${i18n.t('ui.opening.youth_pick.lead')}${i18n.t('ui.opening.youth_pick.subtitle')}`,
         };
         [0, 1, 2, 3, 4].forEach(i => {
             const option = options[i];
@@ -8774,7 +8818,7 @@ export class LobbyScene extends Component {
         this._ensureWidget(hostNode);
         // 彈窗／全螢幕 host 必須吃掉點擊，避免點空白或按鈕邊緣穿透到底層大廳與武將
         // 選主將／選卡組是大廳底層的小卡，不是彈窗：整頁透明 host 若吃點擊，會蓋住左上主將頭像等底下可點的東西（頭像點擊說話 PROG-2-9885）
-        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost']);
+        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
         if (BlockInputEvents && !nonBlockingHosts.has(hostName) && !hostNode.getComponent(BlockInputEvents)) {
             hostNode.addComponent(BlockInputEvents);
         }

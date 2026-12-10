@@ -1,0 +1,106 @@
+/**
+ * AcademyChronicleText — 學府紀事的玩家可讀文字（純函式，不依賴 cc）
+ *
+ * 引擎寫進 state.chronicles 的 description 會夾帶內部鍵名，例如：
+ * - 先祖遺風：`適性提升(terrain:water)`、`LEA +3`（屬性鍵大寫）
+ * - 門風／領悟／方針：`承襲先祖門風 mark_xxx`、`選定方針 xxx`
+ * - 生平印記：`mark_jiangdong_navy (3★)`
+ *
+ * 本模組在顯示時把這些鍵換成四語系文字，不改存檔內容；舊存檔的紀事同樣套用。
+ * 未知的內部鍵一律換成 `ui.academy.chronicle.unknown`，不外露原字串。
+ */
+import {
+    ACADEMY_CHRONICLE_TITLE_ZH_TW,
+    academyChronicleTitleKey,
+    chronicleKindOf,
+    type AcademyChronicleKind,
+    type AcademyStatKey,
+} from '../../core/systems/nurture/AcademyTypes';
+import {
+    academyStatDisplayName,
+    aptitudeTargetDisplayName,
+    careerMarkDisplayName,
+    type AcademyInheritTextLookup,
+} from './AcademyInheritView';
+
+export type AcademyChronicleTextLookup = AcademyInheritTextLookup;
+
+/** 紀事條目最小形狀（對應 AcademyChronicle 的顯示欄位） */
+export interface AcademyChronicleLike {
+    kind?: AcademyChronicleKind;
+    title: string;
+    description?: string;
+    turn: number;
+}
+
+const IDENTITY_LOOKUP: AcademyChronicleTextLookup = (key) => key;
+const UNKNOWN_KEY = 'ui.academy.chronicle.unknown';
+const UNKNOWN_FALLBACK = '一項新學問';
+
+/** 屬性鍵（引擎用大寫 STR／LEA／INT／POL／CHA 寫進描述；訓練失敗紀事帶小寫目標屬性） */
+const STAT_TOKEN = /\b(STR|LEA|INT|POL|CHA|str|lea|int|pol|cha)\b/g;
+/** 期中方針 id（選定方針 BALANCE）；名稱沿用打斷彈窗的語系鍵 */
+const MIDTERM_TOKEN = /\b(STRENGTH|BALANCE|NOURISH)\b/g;
+const MIDTERM_FALLBACK_ZH_TW: Readonly<Record<string, string>> = { STRENGTH: '強項深耕', BALANCE: '補強均衡', NOURISH: '養精蓄銳' };
+/** 大寫底線 id（戰法 TACA_01、物品 ITEM_xxx…）；交給 idName 換名，換不到就當未知 */
+const UPPER_ID_TOKEN = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g;
+
+/** 內部 id 的顯示名查詢（例如戰法庫）；查無回 undefined */
+export type AcademyChronicleIdName = (id: string) => string | undefined;
+/** 適性與地形鍵（cavalry、terrain:water 等） */
+const APT_TOKEN = /\b(terrain:(?:water|mountain|forest)|cavalry|infantry|archer|pikeman|navy|siege)\b/g;
+/** 生平印記 id */
+const MARK_TOKEN = /\bmark_[a-z_]+\b/g;
+/** 其餘仍像內部 id 的英文字（含 CRAFT:xxx、snake_case） */
+const RAW_ID_TOKEN = /\b[A-Za-z][A-Za-z0-9]*(?::[A-Za-z0-9_]+)+\b|\b[a-z]+(?:_[a-z0-9]+)+\b/g;
+
+/** 地形適性的退回文字（主線 AcademyInheritView 尚未含地形鍵時用） */
+const TERRAIN_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.apt.terrain:water': '水域地形',
+    'ui.apt.terrain:mountain': '山地地形',
+    'ui.apt.terrain:forest': '林地地形',
+};
+
+function aptName(token: string, lookup: AcademyChronicleTextLookup): string {
+    const key = `ui.apt.${token}`;
+    const localized = lookup(key);
+    if (localized !== key) return localized;
+    return TERRAIN_FALLBACK_ZH_TW[key] ?? aptitudeTargetDisplayName(token, lookup);
+}
+
+/** 把描述或標題中的內部鍵名換成玩家可讀文字；無內部鍵時原樣回傳（去頭尾空白） */
+export function humanizeChronicleKeys(text: string, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    const unknown = textOf(lookup, UNKNOWN_KEY, UNKNOWN_FALLBACK);
+    return text
+        .replace(STAT_TOKEN, (token) => academyStatDisplayName(token.toLowerCase() as AcademyStatKey, lookup))
+        .replace(MIDTERM_TOKEN, (token) => textOf(lookup, `ui.academy.int.midterm.${token}.name`, MIDTERM_FALLBACK_ZH_TW[token]))
+        .replace(UPPER_ID_TOKEN, (token) => idName?.(token) ?? unknown)
+        .replace(APT_TOKEN, (token) => aptName(token, lookup))
+        .replace(MARK_TOKEN, (token) => careerMarkDisplayName(token, lookup))
+        .replace(RAW_ID_TOKEN, unknown)
+        .trim();
+}
+
+/** 紀事的標題：有 kind 時由語系表產生（舊存檔用對照表推回 kind）；沒有 kind 的紀錄只清掉殘留鍵名 */
+export function chronicleTitleText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    const kind = chronicleKindOf(entry);
+    if (kind) return textOf(lookup, academyChronicleTitleKey(kind), ACADEMY_CHRONICLE_TITLE_ZH_TW[kind]);
+    return humanizeChronicleKeys(entry.title, lookup, idName);
+}
+
+/** 紀事的內文；沒有內文時回傳空字串 */
+export function chronicleDetailText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    return entry.description ? humanizeChronicleKeys(entry.description, lookup, idName) : '';
+}
+
+/** 單行紀事：標題，有內文時接「：內文」 */
+export function chronicleLineText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    const title = chronicleTitleText(entry, lookup, idName);
+    const detail = chronicleDetailText(entry, lookup, idName);
+    return detail ? `${title}：${detail}` : title;
+}
+
+function textOf(lookup: AcademyChronicleTextLookup, key: string, fallback: string): string {
+    const localized = lookup(key);
+    return localized === key ? fallback : localized;
+}

@@ -11,7 +11,8 @@ import {
 import { academyGradeOf, academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { recordSummerCampTurn, startSummerCamp, summerCampRules, summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
-import { ACADEMY_MIDTERM_TURN, ACADEMY_YEAR_TURNS, AcademyId, type AcademyStateSnapshot, type AcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, ACADEMY_YEAR_TURNS, AcademyId, type AcademyStateSnapshot, type AcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import type { AcademyGoddessPrayerResult } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
 import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
@@ -173,6 +174,19 @@ export function createAcademyYear2HomeViewSuite(): TestSuite {
     suite.test('夏訓紅燈：第 19 回合尚未開始夏訓時為 available，而非 active', () => {
         const t19 = buildAcademyYear2HomeViewModel(atTurn(19, 100));
         assert.notEquals('active', t19.summer.state);
+    });
+
+    suite.test('夏訓窗口：最後可開始回合＝弱冠回合減夏訓回合數，練完前不跨過弱冠（27 − 4 = 23），第 24 回合起收起', () => {
+        const lastStart = ACADEMY_COMING_OF_AGE_TURN - summerCampRules().turns;
+        assert.isTrue(lastStart + summerCampRules().turns <= ACADEMY_COMING_OF_AGE_TURN, '最後一回合練完不得晚於弱冠回合');
+        assert.equals(lastStart, ACADEMY_SUMMER_CAMP_TURN + ACADEMY_SUMMER_CAMP_WINDOW_TURNS - 1, '窗口終點讀弱冠與夏訓回合數推算');
+        assert.equals('available', buildAcademyYear2HomeViewModel(atTurn(lastStart, 100)).summer.state);
+        assert.equals('closed', buildAcademyYear2HomeViewModel(atTurn(lastStart + 1, 100)).summer.state);
+    });
+
+    suite.test('學年規則 JSON 與核心常數一致：midtermGoal.turn＝ACADEMY_MIDTERM_TURN，midtermGoal.comingOfAgeTurn＝ACADEMY_COMING_OF_AGE_TURN', () => {
+        assert.equals(ACADEMY_MIDTERM_TURN, ACADEMY_GROWTH_RULES.midtermGoal.turn);
+        assert.equals(ACADEMY_COMING_OF_AGE_TURN, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
     });
 
     suite.test('文案 key 在 zh-TW、zh-CN、en、ja 四語系都有值', () => {

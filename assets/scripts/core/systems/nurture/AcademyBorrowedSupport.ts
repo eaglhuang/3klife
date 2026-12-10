@@ -1,29 +1,31 @@
 /**
  * AcademyBorrowedSupport — 學府支援卡來源：借用好友或其他玩家的武將（純邏輯，不依賴 cc）。
  *
- * 規格：教官系統（支援卡）§L-4（12/09 裁定）。
+ * 規格：教官系統（支援卡）§L-4（12/09 裁定）；學年以回合計（12/10 修正：原誤以季計、每年 4 季）。
  *   - 支援卡來源除轉蛋池外，也可借用好友或其他玩家的武將快照。
  *   - 借用不消耗對方武將、不寫回對方存檔；只給借用者的這次學府培育加成。
  *   - 羈絆上限降級（bondCap），每學年借用次數與同一張卡冷卻放 academy-borrow-rules.json。
  *
  * 與 FriendBorrow.ts（MENT-14，好友展示教官槽、每日 1 次）是不同來源，互不取代。
- * 所有函式都是純函式：不改輸入、不讀系統時間；回合由呼叫端傳入（以「季」為單位的絕對序號）。
+ * 所有函式都是純函式：不改輸入、不讀系統時間；回合由呼叫端傳入（以「回合」為單位的絕對序號，1 起算）。
  *
  * Unity 對照：像一個 ScriptableObject 的借用規則表，加一個 Ledger（借用紀錄清單）；
  * checkBorrowable 是 Validator，commitBorrow 是 Command（回傳新帳本，不就地修改）。
  */
+
+import { ACADEMY_YEAR_TURNS } from './AcademyTypes';
 
 export const ACADEMY_BORROWED_SUPPORT_SCHEMA = 'academy.borrowedSupport.v1';
 export const ACADEMY_BORROW_LEDGER_SCHEMA = 'academy.borrowLedger.v1';
 
 /** 借用規則（對應 assets/resources/data/academy-borrow-rules.json；數值為建議值，待 PM 校準） */
 export interface AcademyBorrowRules {
-    /** 一學年幾季（用來把季序號換算成學年） */
-    seasonsPerYear: number;
+    /** 一學年幾回合（兩學年共 36 回合，每年 18 回合；預設取 ACADEMY_YEAR_TURNS，不寫死） */
+    turnsPerYear: number;
     /** 每位借用人每學年最多借幾次 */
     yearlyBorrowLimit: number;
-    /** 同一原主的同一張武將借用後，要隔幾季才能再借 */
-    sameCardCooldownSeasons: number;
+    /** 同一原主的同一張武將借用後，要隔幾回合才能再借 */
+    sameCardCooldownTurns: number;
     /** 借用卡的羈絆上限：借來的卡羈絆 = min(原值, bondCap) */
     bondCap: number;
     /** 借用卡的卡面倍率（固定值，不隨原主武將變動） */
@@ -31,9 +33,9 @@ export interface AcademyBorrowRules {
 }
 
 export const DEFAULT_ACADEMY_BORROW_RULES: Readonly<AcademyBorrowRules> = Object.freeze({
-    seasonsPerYear: 4,
+    turnsPerYear: ACADEMY_YEAR_TURNS,
     yearlyBorrowLimit: 2,
-    sameCardCooldownSeasons: 2,
+    sameCardCooldownTurns: 2,
     bondCap: 3,
     borrowMult: 1,
 });
@@ -64,7 +66,7 @@ export interface BorrowedSupportCard {
     bond: number;
     mult: number;
     hintTactics: string[];
-    /** 借用發生的季序號 */
+    /** 借用發生的回合序號 */
     borrowedAtTurn: number;
 }
 
@@ -72,7 +74,7 @@ export interface AcademyBorrowRecord {
     borrowerId: string;
     ownerId: string;
     generalId: string;
-    /** 借用發生的季序號 */
+    /** 借用發生的回合序號 */
     turn: number;
 }
 
@@ -97,9 +99,9 @@ export function normalizeAcademyBorrowRules(raw: unknown): AcademyBorrowRules {
         ? src.borrowMult
         : d.borrowMult;
     return {
-        seasonsPerYear: posInt(src.seasonsPerYear, d.seasonsPerYear, 1),
+        turnsPerYear: posInt(src.turnsPerYear, d.turnsPerYear, 1),
         yearlyBorrowLimit: posInt(src.yearlyBorrowLimit, d.yearlyBorrowLimit, 0),
-        sameCardCooldownSeasons: posInt(src.sameCardCooldownSeasons, d.sameCardCooldownSeasons, 0),
+        sameCardCooldownTurns: posInt(src.sameCardCooldownTurns, d.sameCardCooldownTurns, 0),
         bondCap: posInt(src.bondCap, d.bondCap, 0),
         borrowMult: mult,
     };
@@ -133,7 +135,7 @@ export function borrowedCardKeyOf(ownerId: string, generalId: string): string {
 export interface AcademyBorrowRequest {
     borrowerId: string;
     snapshot: BorrowableGeneralSnapshot;
-    /** 目前季序號（絕對值） */
+    /** 目前回合序號（絕對值） */
     turn: number;
 }
 
@@ -149,12 +151,12 @@ export function checkBorrowable(
     const { borrowerId, snapshot, turn } = request;
     if (!snapshot.ownerId || !snapshot.generalId) return { ok: false, blocked: 'INVALID_SNAPSHOT' };
     if (snapshot.ownerId === borrowerId) return { ok: false, blocked: 'SELF_BORROW' };
-    // 季序必須是有限數：NaN 會讓年度上限與冷卻的比較恆為 false（審查 L-6）
+    // 回合序必須是有限數：NaN 會讓年度上限與冷卻的比較恆為 false（審查 L-6）
     if (!Number.isFinite(turn)) return { ok: false, blocked: 'INVALID_SNAPSHOT' };
 
-    const year = Math.floor(turn / rules.seasonsPerYear);
+    const year = Math.floor(turn / rules.turnsPerYear);
     const usedThisYear = ledger.records.filter(
-        (r) => r.borrowerId === borrowerId && Math.floor(r.turn / rules.seasonsPerYear) === year,
+        (r) => r.borrowerId === borrowerId && Math.floor(r.turn / rules.turnsPerYear) === year,
     ).length;
     if (usedThisYear >= rules.yearlyBorrowLimit) return { ok: false, blocked: 'YEARLY_LIMIT' };
 
@@ -163,7 +165,7 @@ export function checkBorrowable(
             r.borrowerId === borrowerId &&
             r.ownerId === snapshot.ownerId &&
             r.generalId === snapshot.generalId &&
-            turn - r.turn < rules.sameCardCooldownSeasons,
+            turn - r.turn < rules.sameCardCooldownTurns,
     );
     if (inCooldown) return { ok: false, blocked: 'COOLDOWN' };
 

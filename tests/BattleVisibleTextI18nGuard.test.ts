@@ -11,7 +11,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { TALLY_UNIT_NAME_KEYS, troopCounterLineLabel } from '../assets/scripts/battle/shared/BattleLogLabel';
+import { TALLY_UNIT_NAME_KEYS, battleGlyphLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../assets/scripts/battle/shared/BattleLogLabel';
+import { STATUS_ICON_DEFS } from '../assets/scripts/battle/shared/UnitStatusIcons';
+import { VITALITY_EXHAUSTED_LINE } from '../assets/scripts/battle/runtime/BattleSkillDispatcher';
+import { ultimateVitalityLowLine } from '../assets/scripts/core/systems/UltimateScriptLines';
 
 const ROOT = path.resolve(__dirname, '..');
 const I18N_DIR = path.join(ROOT, 'assets/resources/i18n');
@@ -48,6 +51,27 @@ const NEW_KEYS = [
     'battle.glyph.hp',
     'battle.glyph.troops',
     'battle.glyph.food',
+    // PROG-2-11570：頭頂狀態圖示字、精力耗盡理由（BattleSkillDispatcher）
+    'battle.glyph.stun',
+    'battle.glyph.rooted',
+    'battle.glyph.controlled',
+    'battle.glyph.poison',
+    'battle.glyph.burn',
+    'battle.glyph.weak',
+    'battle.glyph.fear',
+    'battle.glyph.slow',
+    'battle.glyph.no_shoot',
+    'battle.glyph.defense',
+    'battle.glyph.accuracy',
+    'battle.glyph.morale',
+    'battle.glyph.invincible',
+    'battle.glyph.shield',
+    'battle.glyph.haste',
+    'battle.glyph.crit',
+    'battle.glyph.kin',
+    'battle.glyph.summoned',
+    'battle.log.vitality_exhausted',
+    'battle.log.ultimate_vitality_low',
     'battle.troop_counter.cavalry_shield',
     'battle.troop_counter.shield_archer',
     'battle.troop_counter.archer_infantry',
@@ -149,6 +173,40 @@ export function createBattleVisibleTextI18nGuardSuite(): TestSuite {
             assert.isTrue(!!en[key] && !/[一-鿿]/.test(en[key]), `en ${key} 缺譯或含中文`);
             assert.isTrue(!!ja[key] && ja[key] !== locale('zh-TW')[key], `ja ${key} 缺譯或仍是繁中`);
         }
+    });
+
+    suite.test('頭頂／地格狀態圖示字（STATUS_ICON_DEFS）全部走鍵，en 無中文、ja 非繁中原字（攻命同形除外）', () => {
+        const zh = locale('zh-TW');
+        const en = locale('en');
+        const ja = locale('ja');
+        const keyTr = (key: string): string => key;
+        for (const glyph of new Set(Object.values(STATUS_ICON_DEFS).map((d) => d.glyph))) {
+            const key = battleGlyphLabel(glyph, keyTr);
+            assert.isTrue(key.startsWith('battle.glyph.'), `狀態圖示「${glyph}」未走鍵`);
+            assert.isTrue(!!en[key] && !/[一-鿿]/.test(en[key]), `en ${key} 缺譯或含中文`);
+            assert.isTrue(!!ja[key], `ja ${key} 缺譯`);
+            if (!JA_SAME_AS_ZH_OK.includes(key)) {
+                assert.isTrue(ja[key] !== zh[key], `ja ${key} 仍是繁中原字`);
+            }
+        }
+    });
+
+    suite.test('精力耗盡理由句走鍵：固定句與「○○精力不足」模板都能取到四語', () => {
+        const zh = locale('zh-TW');
+        const en = locale('en');
+        const ja = locale('ja');
+        const keyTr = (key: string): string => key;
+        // 固定句：字面值與 zh-TW 鍵一致，en／ja 有真譯文
+        assert.equals(VITALITY_EXHAUSTED_LINE, zh['battle.log.vitality_exhausted'], 'zh-TW 鍵值須與 dispatcher 固定句一致');
+        assert.isTrue(!!en['battle.log.vitality_exhausted'] && !/[一-鿿]/.test(en['battle.log.vitality_exhausted']), 'en vitality_exhausted 缺譯或含中文');
+        assert.isTrue(ja['battle.log.vitality_exhausted'] !== zh['battle.log.vitality_exhausted'], 'ja vitality_exhausted 仍是繁中');
+        // 模板：奧義精力不足句 → 鍵（帶武將名）
+        const line = ultimateVitalityLowLine('呂布');
+        assert.equals('battle.log.ultimate_vitality_low', vitalityBlockedLineLabel(line, keyTr));
+        assert.equals('無關的戰報句', vitalityBlockedLineLabel('無關的戰報句', keyTr), '無關戰報句原樣返回');
+        assert.equals(placeholders(zh['battle.log.ultimate_vitality_low']), '{0}', 'zh-TW 模板佔位符應為 {0}');
+        assert.isTrue(!!en['battle.log.ultimate_vitality_low'] && !/[一-鿿]/.test(en['battle.log.ultimate_vitality_low']), 'en 模板缺譯或含中文');
+        assert.isTrue(ja['battle.log.ultimate_vitality_low'] !== zh['battle.log.ultimate_vitality_low'], 'ja 模板仍是繁中');
     });
 
     suite.test('TallyCardCatalog 的部隊名都能經 TALLY_UNIT_NAME_KEYS 取到 en／ja 譯文', () => {

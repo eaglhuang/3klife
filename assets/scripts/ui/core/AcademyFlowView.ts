@@ -7,11 +7,17 @@
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, academyPhaseOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
-import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_ENERGY_MAX, chronicleKindOf, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { academyHomeView } from './AcademyHomeView';
+import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
+import { chronicleLineText } from './AcademyChronicleText';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
+import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
+import { readSummerCampState, summerCampRules } from '../../core/systems/nurture/AcademySummerCamp';
 
 /** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
 const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
@@ -81,6 +87,9 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
     "ui.academy.flow.sess.mentors_none": "教官：無",
     "ui.academy.flow.sess.log_empty": "選擇訓練或休息。",
+    "ui.academy.flow.sess.summer_start": "開始夏訓",
+    "ui.academy.flow.sess.summer_low": "夏訓（精力不足，先休息）",
+    "ui.academy.flow.sess.summer_left": "夏訓進行中，還剩 {0} 回合",
     "ui.academy.flow.sess.blocked": "請先完成清談或事件，才能訓練或休息",
     "ui.academy.flow.sess.err.action": "操作失敗：{0}",
     "ui.academy.flow.sess.err.save": "存檔失敗，本次操作已撤回",
@@ -89,6 +98,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.settle.no_gain": "本回合五維沒有變化",
     "ui.academy.flow.settle.energy": "精力 {0} → {1}",
     "ui.academy.flow.settle.chronicle": "紀事：{0}（{1}）",
+    "ui.academy.flow.settle.awaken": "天賦覺醒！主修{0}，學識點 +{1}，之後訓練收益提高 {2}%",
     "ui.academy.flow.settle.recovered": "上次的結算尚未確認，已直接顯示結果",
     "ui.academy.flow.settle.warning": "結算曾被中斷 {0} 次，結算時請勿強制關閉遊戲",
     "ui.academy.flow.settle.confirm": "確認",
@@ -159,12 +169,58 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.season.SE_HERB_SHOP.title": "藥鋪抓藥",
     "ui.academy.flow.season.SE_HERB_SHOP.a": "跟老大夫認藥",
     "ui.academy.flow.season.SE_HERB_SHOP.b": "回舍歇息",
+    "ui.academy.flow.guide.title": "{0}：{1}",
+    "ui.academy.flow.guide.ok": "知道了",
+    "ui.academy.flow.guide.skip": "略過導覽",
+    "ui.academy.flow.season.SE_NEW_STUDENT.title": "迷路的新生",
+    "ui.academy.flow.season.SE_NEW_STUDENT.a": "一路帶他走到講堂",
+    "ui.academy.flow.season.SE_NEW_STUDENT.b": "把指路木牌讓他看",
+    "ui.academy.flow.season.SE_BROKEN_BRUSH.title": "斷了的筆",
+    "ui.academy.flow.season.SE_BROKEN_BRUSH.a": "換一支新筆重寫",
+    "ui.academy.flow.season.SE_BROKEN_BRUSH.b": "削竹自己做筆",
+    "ui.academy.flow.season.SE_OVERSLEPT.title": "睡過頭了",
+    "ui.academy.flow.season.SE_OVERSLEPT.a": "一路狂奔趕上晨課",
+    "ui.academy.flow.season.SE_OVERSLEPT.b": "乾脆補個回籠覺",
+    "ui.academy.flow.season.SE_BLAMED_SEAL.title": "印章蓋錯了",
+    "ui.academy.flow.season.SE_BLAMED_SEAL.a": "立刻認錯賠不是",
+    "ui.academy.flow.season.SE_BLAMED_SEAL.b": "笑著打圓場帶過",
+    "ui.academy.flow.season.SE_KITCHEN_HELP.title": "廚房缺人手",
+    "ui.academy.flow.season.SE_KITCHEN_HELP.a": "留下來幫忙炒菜",
+    "ui.academy.flow.season.SE_KITCHEN_HELP.b": "回房抄寫筆記",
+    "ui.academy.flow.season.SE_GHOST_STORY.title": "夜半鬼故事",
+    "ui.academy.flow.season.SE_GHOST_STORY.a": "膽大聽到最後",
+    "ui.academy.flow.season.SE_GHOST_STORY.b": "早早熄燈睡覺",
     "ui.academy.flow.int.continue": "以預設選項繼續",
     "ui.academy.flow.graduated": "修業圓滿！結業結算已寫回武將。",
     "ui.academy.flow.lobby.resume_toast": "學府修業進行中，請回到學府繼續",
     "ui.academy.flow.lobby.frozen_toast": "學府修業中，外界時間靜止",
     "ui.academy.flow.lobby.menu": "學府",
     "ui.academy.flow.lobby.menu_resume": "學府修業中",
+    "ui.academy.flow.sess.points": "學識點 {0}",
+    "ui.academy.flow.sess.hints": "師承提示：{0}",
+    "ui.academy.flow.sess.hint_entry": "{0} Lv{1}（便宜 {2}%）",
+    "ui.academy.flow.sess.hint_sep": "、",
+    "ui.academy.flow.sess.hint_more": "{0} 等 {1} 項",
+    "ui.academy.flow.sess.hint_chronicle": "師承提示 {0}（Lv {1}）",
+    "ui.academy.flow.settle.points": "學識點 {0} → {1}",
+    "ui.academy.flow.points_gain": "學識點 +{0}",
+    "ui.academy.flow.tactic_unnamed": "未命名戰法",
+    "ui.academy.flow.tactic.TACA_01": "識人慧眼",
+    "ui.academy.flow.tactic.TACA_02": "薦賢連線",
+    "ui.academy.flow.tactic.TACA_03": "和稀泥",
+    "ui.academy.flow.tactic.TACA_04": "經義正名",
+    "ui.academy.flow.tactic.TACA_05": "注疏大全",
+    "ui.academy.flow.tactic.TACA_06": "春秋筆法",
+    "ui.academy.flow.tactic.TACA_07": "五禽養息",
+    "ui.academy.flow.tactic.TACA_08": "無為而治",
+    "ui.academy.flow.tactic.TACA_09": "裝病誘敵",
+    "ui.academy.flow.tactic.TACA_10": "虛實相生",
+    "ui.academy.flow.tactic.TACA_11": "奇正之變",
+    "ui.academy.flow.tactic.TACA_12": "圍魏救趙",
+    "ui.academy.flow.tactic.TACA_13": "陣中陣",
+    "ui.academy.flow.tactic.TACA_14": "琴音亂心",
+    "ui.academy.flow.tactic.TACA_15": "連環巧計",
+    "ui.academy.flow.tactic.TACA_16": "神兵相授",
     'ui.stat.str': '武力',
     'ui.stat.lea': '統率',
     'ui.stat.int': '智力',
@@ -333,7 +389,13 @@ export interface AcademySettleSummary {
     gains: { key: AcademyStatKey; delta: number }[];
     energyBefore: number;
     energyAfter: number;
-    chronicles: { title: string; turn: number }[];
+    chronicles: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }[];
+    /** 這一步剛天賦覺醒時的效果（PROG-2-11312）；沒覺醒為 undefined */
+    awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
+    pointsBefore: number;
+    pointsAfter: number;
+    /** 這一步新增的師承提示（級數為結算後） */
+    hintsGained: AcademyHintRow[];
     /** 上次結算沒按確認就離開（由 recover 帶回），直接顯示結果 */
     recovered: boolean;
     /** 異常中斷累計次數（達警告門檻才顯示） */
@@ -352,6 +414,44 @@ export interface SessionViewModel {
     pickedCards: readonly number[];
     /** 打斷彈窗已有獨立宿主（AcademyInterruptView）時，修業畫面的占位框不再顯示 */
     interruptHosted?: boolean;
+    /** 阿米導覽目前要顯示的一步（PROG-2-11350）；沒有就不顯示導覽框 */
+    guideStep?: Readonly<AcademyGuideStep> | null;
+    /** 戰法庫顯示名；學府戰法（TACA_xx）以語系鍵為準 */
+    tacticName?: AcademyTacticNameLookup;
+    /** 學員台詞（PROG-2-11573）：選句器取到的句子，空字串或沒給＝不顯示泡泡 */
+    lineText?: string;
+}
+
+export type AcademyTacticNameLookup = (tacticId: string) => string | undefined;
+
+/** 引擎寫入師承提示紀事的內文格式（AcademyTrainingEngine.grantHint；類別看 kind = MASTER_HINT） */
+const HINT_CHRONICLE_DESC = /^獲得提示 (.+)（Lv (\d+)）$/;
+/** 提示清單最多列幾項，其餘併成總數 */
+const HINT_LIST_LIMIT = 3;
+
+/** 戰法顯示名：學府戰法語系鍵 → 戰法庫 → 「未命名戰法」；畫面不露原始 id */
+export function academyTacticNameText(lookup: AcademyFlowTextLookup, tacticId: string, tacticName?: AcademyTacticNameLookup): string {
+    const key = `${K}tactic.${tacticId}`;
+    const own = academyTextOf(lookup, key);
+    return own !== key ? own : tacticName?.(tacticId) ?? academyTextOf(lookup, `${K}tactic_unnamed`);
+}
+
+/** 師承提示整句；沒有提示回空字串 */
+export function academyHintLineText(lookup: AcademyFlowTextLookup, rows: readonly AcademyHintRow[], tacticName?: AcademyTacticNameLookup): string {
+    if (rows.length === 0) return '';
+    const list = rows.slice(0, HINT_LIST_LIMIT)
+        .map((r) => academyTextOf(lookup, `${K}sess.hint_entry`, academyTacticNameText(lookup, r.tacticId, tacticName), r.level, r.discountPct))
+        .join(academyTextOf(lookup, `${K}sess.hint_sep`));
+    const body = rows.length > HINT_LIST_LIMIT ? academyTextOf(lookup, `${K}sess.hint_more`, list, rows.length) : list;
+    return academyTextOf(lookup, `${K}sess.hints`, body);
+}
+
+function chronicleText(lookup: AcademyFlowTextLookup, c: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }, tacticName?: AcademyTacticNameLookup): string {
+    const hint = chronicleKindOf(c) === 'MASTER_HINT' ? HINT_CHRONICLE_DESC.exec(c.description ?? '') : null;
+    const title = hint
+        ? academyTextOf(lookup, `${K}sess.hint_chronicle`, academyTacticNameText(lookup, hint[1], tacticName), hint[2])
+        : chronicleLineText(c, lookup, tacticName);
+    return academyTextOf(lookup, `${K}settle.chronicle`, title, c.turn);
 }
 
 /** 打斷種類的名稱：文字 key 讀劇情資料（story-config.json 的 popup 標題），資料缺漏回空字串 */
@@ -386,14 +486,22 @@ function cardText(lookup: AcademyFlowTextLookup, card: EssayCard, picked: boolea
     return academyTextOf(lookup, `${K}yc.${picked ? 'card_picked' : 'card'}`, card.name, card.star, card.debatePower);
 }
 
-export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<AcademySettleSummary>): string {
+export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<AcademySettleSummary>, tacticName?: AcademyTacticNameLookup): string {
     const lines: string[] = [academyTextOf(lookup, `${K}settle.header`, settle.turn)];
     if (settle.recovered) lines.push(academyTextOf(lookup, `${K}settle.recovered`));
     const gains = settle.gains.filter((g) => g.delta > 0)
         .map((g) => academyTextOf(lookup, `${K}settle.gain`, statLabelText(lookup, g.key), g.delta));
     lines.push(gains.length > 0 ? gains.join('　') : academyTextOf(lookup, `${K}settle.no_gain`));
     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
-    for (const c of settle.chronicles.slice(0, 2)) lines.push(academyTextOf(lookup, `${K}settle.chronicle`, c.title, c.turn));
+    if (settle.awaken) {
+        lines.push(academyTextOf(lookup, `${K}settle.awaken`, statLabelText(lookup, settle.awaken.stat), settle.awaken.skillPoints, settle.awaken.trainGainPct - 100));
+    }
+    if (settle.pointsAfter !== settle.pointsBefore) lines.push(academyTextOf(lookup, `${K}settle.points`, settle.pointsBefore, settle.pointsAfter));
+    const hintLine = academyHintLineText(lookup, settle.hintsGained, tacticName);
+    if (hintLine) lines.push(hintLine);
+    // 新提示已另起一行，紀事名額留給其他事件
+    const others = settle.chronicles.filter((c) => !hintLine || chronicleKindOf(c) !== 'MASTER_HINT');
+    for (const c of others.slice(0, 2)) lines.push(chronicleText(lookup, c, tacticName));
     if (settle.crashWarning > 0) lines.push(academyTextOf(lookup, `${K}settle.warning`, settle.crashWarning));
     return lines.join('\n');
 }
@@ -407,7 +515,14 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const blockedByGimmick = g.eventPending !== null || g.debatePending;
     const turnShown = Math.min(s.currentTurn, ACADEMY_TOTAL_TURNS);
 
+    const points = academySessionPointsFields(s);
+    // 夏訓入口與剩餘回合（資料來自第二年主畫面模型 AcademyYear2HomeView）：窗口內未開始＝入口；進行中＝剩餘回合標籤
+    const summer = buildAcademyYear2HomeViewModel(s as AcademyStateSnapshot).summer;
+    const camp = readSummerCampState(s.summerCamp);
+    const summerLeft = summer.state === 'active' && camp ? Math.max(0, summerCampRules().turns - camp.turnsDone) : 0;
     const texts: Record<string, string> = {
+        acSessPoints: t('sess.points', points.pointsBalance),
+        acSessHints: academyHintLineText(lookup, points.hints, vm.tacticName),
         acSessTitle: `${academyNameOf(lookup, s.academyId)}　${vm.childName}`,
         acSessTurn: t('sess.turn', turnShown, ACADEMY_TOTAL_TURNS),
         acSessPhase: t(`sess.phase.${academyPhaseOf(turnShown)}`),
@@ -416,24 +531,27 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
         acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max),
         acSessNotice: vm.notice,
+        acLineBubble: vm.lineText ?? '',
         acConfirmLabel: t('settle.confirm'),
         acInterruptLabel: t('int.continue'),
         acInterruptText: s.pendingInterrupt ? interruptPopupText(lookup, s.pendingInterrupt, s.seasonEventPending ?? null) : '',
         acDebateLabel: t('yc.btn_debate'),
         acSkipLabel: t('yc.btn_skip'),
         acDeclineLabel: t('yc.btn_decline'),
+        acSummerLabel: summer.state === 'lowEnergy' ? t('sess.summer_low') : t('sess.summer_start'),
+        acSummerStatus: summerLeft > 0 ? t('sess.summer_left', summerLeft) : '',
     };
     texts.acSessMentors = g.mentors.length === 0
         ? t('sess.mentors_none')
         : t('sess.mentors', g.mentors.map((m) => t('sess.mentor_entry', m.name, m.bond, 100)).join('、'));
-    if (vm.mode === 'settling' && vm.settle) texts.acSessLog = settleText(lookup, vm.settle);
+    if (vm.mode === 'settling' && vm.settle) texts.acSessLog = settleText(lookup, vm.settle, vm.tacticName);
     else if (vm.mode === 'graduated') {
         const graduatedKey = academyGraduatedTextKey();
         texts.acSessLog = graduatedKey ? academyTextOf(lookup, graduatedKey) : '';
     }
     else if (blockedByGimmick) texts.acSessLog = t('sess.blocked');
     else texts.acSessLog = s.chronicles.length > 0
-        ? s.chronicles.slice(-2).map((c) => t('settle.chronicle', c.title, c.turn)).join('\n')
+        ? s.chronicles.slice(-2).map((c) => chronicleText(lookup, c, vm.tacticName)).join('\n')
         : t('sess.log_empty');
 
     const actives: Record<string, boolean> = {
@@ -442,6 +560,9 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acInterruptBox: vm.mode === 'interrupt' && !vm.interruptHosted,
         btnAcConfirm: vm.mode === 'settling' || vm.mode === 'graduated',
         btnAcMode: vm.mode !== 'graduated',
+        acLineBubble: (vm.lineText ?? '') !== '',
+        btnAcSummerCamp: vm.mode !== 'graduated' && (summer.state === 'available' || summer.state === 'lowEnergy'),
+        acSummerStatus: vm.mode !== 'graduated' && summerLeft > 0,
     };
     const enabled: Record<string, boolean> = {
         btnAcLeave: true,
@@ -449,6 +570,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcConfirm: true,
         btnAcInterrupt: true,
         btnAcRest: idle && !blockedByGimmick,
+        btnAcSummerCamp: idle && !blockedByGimmick && summer.enabled,
     };
     const fills: Record<string, number> = { acEnergyFill: energyMax > 0 ? s.energy / energyMax : 0 };
 
@@ -492,8 +614,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     actives.btnAcDecline = idle && g.pendingCard !== null && !showEvent;
     enabled.btnAcDecline = idle && g.pendingCard !== null;
 
-    // 季事件（打斷點）：借用潁川事件的 A／B 按鈕做二選一，打斷點文字與按鈕改由季事件定義
-    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT'
+    // 季事件（打斷點）：沒有彈窗宿主時，借用潁川事件的 A／B 按鈕做二選一；有彈窗宿主就只讓彈窗顯示，避免同一則事件出現兩次
+    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted
         ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
@@ -522,5 +644,27 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
-    return { texts, actives, enabled, fills };
+    // 阿米導覽（PROG-2-11350）：只在可操作的回合顯示；步驟文字走 academy.guide.* 語系鍵，缺語系退回資料檔的繁中
+    const guide = idle ? vm.guideStep ?? null : null;
+    actives.acGuideBox = guide !== null;
+    actives.btnAcGuideOk = guide !== null;
+    actives.btnAcGuideSkip = guide !== null;
+    enabled.btnAcGuideOk = guide !== null;
+    enabled.btnAcGuideSkip = guide !== null;
+    texts.acGuideTitle = guide ? t('guide.title', guide.speaker, guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
+    texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
+    texts.acGuideOkLabel = t('guide.ok');
+    texts.acGuideSkipLabel = t('guide.skip');
+    // 羊皮紙主畫面新增欄位（學子面板、五維標題、引導官名、回合進度條；PROG-2-11370）
+    const home = academyHomeView({
+        snapshot: s, childName: vm.childName, academyId: s.academyId, turnShown, mode: vm.mode,
+        moodLabels: Object.fromEntries(['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'].map((id) => [id, t(`sess.mood.${id}`)])),
+    }, lookup);
+    return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills } };
+}
+
+/** 導覽文字：語系有就用語系，沒有退回導覽資料檔的繁中 */
+function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
+    const localized = lookup(key);
+    return localized === key ? fallback : localized;
 }

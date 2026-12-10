@@ -1,0 +1,264 @@
+// @spec-source → 戰鬥勝利結算畫面規格書.md (doc_spec_1605) §2.3 版面資料、§4 獎勵四區、實作卡 PROG-2-11486
+/**
+ * VictoryResultComposite — 勝利結算窗（獎勵置中、戰報折疊於下）。
+ *
+ * 版面：ui-spec/screens/result-popup-victory-screen.json（layout result-popup-victory）。
+ * 只負責「把 VictoryResultPresentation 寫進節點」：節點全部預建重用，演出（彩帶、星星彈出、經驗條動畫）
+ * 與戰利品圖示、獲得面板由後續實作卡處理。畫面不做數值運算，數值全來自 buildVictoryResultPresentation。
+ *
+ * 目前未接進 ResultPopupComposite（勝利分支切換屬實作卡 9）；本元件可獨立 show() 測試。
+ */
+import { _decorator, Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { CompositePanel } from '../core/CompositePanel';
+import type { UITemplateBinder } from '../core/UITemplateBinder';
+import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import type { VictoryResultPresentation } from './VictoryResultPresenter';
+import { VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
+
+const { ccclass } = _decorator;
+
+/** 結算窗 screen id（對應 ui-spec/screens/result-popup-victory-screen.json） */
+export const VICTORY_RESULT_SCREEN_ID = 'result-popup-victory-screen';
+
+/** 戰利品格外框色（依稀有度）；N 沿用皮膚的銅色邊框，不另畫 */
+const LOOT_RARITY_RIM: Readonly<Record<string, string>> = {
+    R: '#5FA0E0',
+    SR: '#B070E0',
+    SSR: '#FFB030',
+};
+const LOOT_RIM_NODE = 'LootRim';
+
+/** 星形（五角星）：外半徑／內半徑佔格寬一半的比例，亮暗兩套顏色 */
+const STAR_OUTER = 0.46;
+const STAR_INNER = 0.19;
+const STAR_LIT = { fill: '#FFD24A', stroke: '#FFF3B0', glow: '#FFD24A' };
+const STAR_DIM = { fill: '#4A3A2A', stroke: '#6B5236' };
+const NOTE_LEVEL_UP = '#FF7A5C';
+const NOTE_NEAR = '#FFD24A';
+
+/** 十六進位色（#RRGGBB）轉 Color；執行時才建立，避免模組載入時依賴引擎 */
+function hexColor(hex: string, alpha = 255): Color {
+    const n = parseInt(hex.slice(1), 16);
+    return new Color((n >> 16) & 255, (n >> 8) & 255, n & 255, alpha);
+}
+
+/** 版面中戰利品格數（與 battle-victory-result.json loot.maxVisibleSlots 一致；多出的格不掛載） */
+const LOOT_SLOT_COUNT = 8;
+
+export interface VictoryResultHandlers {
+    onHome?: () => void;
+    onAgain?: () => void;
+}
+
+@ccclass('VictoryResultComposite')
+export class VictoryResultComposite extends CompositePanel {
+    private _mounting: Promise<void> | null = null;
+    private _binder: UITemplateBinder | null = null;
+    private _handlers: VictoryResultHandlers = {};
+    /** 頭像載入序號：舊的非同步載入回來時不覆蓋新結果 */
+    private _avatarSeq = 0;
+    /** 經驗區標題原文（掛載時的 i18n 結果）；「另有 N 位」附加在它後面，不累加 */
+    private _expTitle = '';
+    /** 各戰利品格外框目前畫的稀有度（沒變就不重畫） */
+    private readonly _lootRimRarity: string[] = [];
+    /** 三顆星目前畫成亮或暗（避免每次 apply 重畫 Graphics） */
+    private readonly _starDrawn: Array<boolean | null> = [null, null, null];
+
+    /** 掛載（只掛一次）並寫入本場結算。 */
+    async show(view: VictoryResultPresentation, handlers: VictoryResultHandlers = {}): Promise<void> {
+        this._handlers = handlers;
+        if (!this._mounting) {
+            this._mounting = this.mount(VICTORY_RESULT_SCREEN_ID);
+        }
+        await this._mounting;
+        this.apply(view);
+    }
+
+    /** 把結算資料寫進已預建的節點；不增減節點。 */
+    apply(view: VictoryResultPresentation): void {
+        const binder = this._binder;
+        if (!binder) return;
+        const seq = ++this._avatarSeq;
+
+        const expSection = view.expMoreText ? ` ${view.expMoreText}` : '';
+        binder.setTexts({
+            titleLabel: view.title,
+            heroName: view.heroName ?? '',
+            sectionExp: `${this._expTitle}${expSection}`,
+            prestigeFame: view.prestige.fameText ?? '',
+            prestigeRankUp: view.prestige.rankUpText ?? '',
+            prestigeCity: view.prestige.cityText ?? '',
+            prestigeFaction: view.prestige.factionText ?? '',
+            prestigeWorld: view.prestige.worldText ?? '',
+            lootEmpty: view.lootEmptyText ?? '',
+        });
+        for (let i = 0; i < 3; i++) this._drawStar(i, view.starsFilled[i]);
+        this._setButtonText('lootMore', view.lootAllText ?? '');
+
+        binder.setActives({
+            prestigeFame: view.prestige.fameText !== null,
+            prestigeRankUp: view.prestige.rankUpText !== null,
+            prestigeCity: view.prestige.cityText !== null,
+            prestigeFaction: view.prestige.factionText !== null,
+            prestigeWorld: view.prestige.worldText !== null,
+            lootEmpty: view.lootEmptyText !== null,
+            lootMore: view.lootAllText !== null,
+        });
+
+        this._setAvatar('heroAvatar', view.heroGeneralId, seq);
+
+        for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
+            const cell = view.exp[i];
+            this._setActive(`expCell${i}`, cell !== undefined);
+            if (!cell) continue;
+            const note = cell.levelUpText ?? cell.nearText;
+            binder.setTexts({
+                [`expName${i}`]: cell.name,
+                [`expLv${i}`]: cell.levelText,
+                [`expGain${i}`]: cell.gainText,
+                [`expMvp${i}`]: cell.mvpText ?? '',
+                [`expNote${i}`]: note ?? '',
+            });
+            this._setActive(`expMvp${i}`, cell.mvpText !== null);
+            this._setActive(`expNote${i}`, note !== null);
+            const noteLabel = binder.getLabel(`expNote${i}`);
+            if (noteLabel) noteLabel.color = hexColor(cell.levelUpText !== null ? NOTE_LEVEL_UP : NOTE_NEAR);
+            this._setFillRatio(`expBarFill${i}`, `expBarTrack${i}`, cell.barRatio);
+            this._setAvatar(`expAvatar${i}`, cell.generalId, seq);
+        }
+
+        for (let i = 0; i < LOOT_SLOT_COUNT; i++) {
+            const drop = view.loot[i];
+            this._setActive(`lootSlot${i}`, drop !== undefined);
+            if (!drop) continue;
+            binder.setTexts({
+                [`lootName${i}`]: drop.name,
+                [`lootIcon${i}`]: drop.iconText,
+                [`lootQty${i}`]: drop.qtyText,
+            });
+            this._setLootRim(i, drop.rarity);
+        }
+    }
+
+    /** 不可重打（例如年終守城）時藏起「再來一場」 */
+    setReplayAllowed(allowed: boolean): void {
+        this._setActive('btnAgain', allowed);
+    }
+
+    protected override _onAfterBuildReady(binder: UITemplateBinder): void {
+        this._binder = binder;
+        this._expTitle = binder.getLabel('sectionExp')?.string ?? '';
+        // 經驗頭像圓形遮罩（只加一次；節點隨版面預建，之後只換圖）
+        for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
+            const holder = binder.getNode(`expAvatarMask${i}`);
+            if (holder && !holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+        }
+        this._bindClick('btnHome', () => this._handlers.onHome?.());
+        this._bindClick('btnAgain', () => this._handlers.onAgain?.());
+        this._bindClick('btnReportToggle', () => {
+            const body = binder.getNode('reportBody');
+            if (body) body.active = !body.active;
+        });
+    }
+
+    private _bindClick(id: string, fn: () => void): void {
+        const button: Button | null = this._binder?.getButton(id) ?? null;
+        button?.node.on(Button.EventType.CLICK, fn, this);
+    }
+
+    /** 星形圖：亮＝金色帶光暈，暗＝褐灰；狀態沒變就不重畫。 */
+    private _drawStar(index: number, lit: boolean): void {
+        if (this._starDrawn[index] === lit) return;
+        const node = this._binder?.getNode(`star${index}`);
+        if (!node) return;
+        const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+        const size = node.getComponent(UITransform)?.width ?? 100;
+        const outer = size * STAR_OUTER;
+        const inner = size * STAR_INNER;
+        const trace = (scale: number): void => {
+            for (let k = 0; k < 10; k++) {
+                const r = (k % 2 === 0 ? outer : inner) * scale;
+                const a = Math.PI / 2 + (k * Math.PI) / 5;
+                const x = Math.cos(a) * r;
+                const y = Math.sin(a) * r - size * 0.02;
+                if (k === 0) g.moveTo(x, y);
+                else g.lineTo(x, y);
+            }
+            g.close();
+        };
+        g.clear();
+        if (lit) {
+            g.fillColor = hexColor(STAR_LIT.glow, 70);
+            trace(1.18);
+            g.fill();
+        }
+        const style = lit ? STAR_LIT : STAR_DIM;
+        g.fillColor = hexColor(style.fill);
+        g.strokeColor = hexColor(style.stroke);
+        g.lineWidth = Math.max(3, size * 0.045);
+        g.lineJoin = Graphics.LineJoin.ROUND;
+        trace(1);
+        g.fill();
+        g.stroke();
+        this._starDrawn[index] = lit;
+    }
+
+    /** 稀有度外框：只在 R／SR／SSR 畫一圈圓角框；節點第一次需要時才建、之後重用，換稀有度才重畫。 */
+    private _setLootRim(index: number, rarity: string): void {
+        const slot = this._binder?.getNode(`lootSlot${index}`);
+        if (!slot) return;
+        const color = LOOT_RARITY_RIM[rarity];
+        let rim = slot.getChildByName(LOOT_RIM_NODE);
+        if (!color && !rim) return;
+        if (!rim) {
+            rim = new Node(LOOT_RIM_NODE);
+            rim.layer = slot.layer;
+            rim.addComponent(UITransform);
+            slot.addChild(rim);
+        }
+        rim.active = color !== undefined;
+        if (!color || this._lootRimRarity[index] === rarity) return;
+        const size = slot.getComponent(UITransform)?.contentSize;
+        const w = size?.width ?? 124;
+        const h = size?.height ?? 124;
+        const g = rim.getComponent(Graphics) ?? rim.addComponent(Graphics);
+        g.clear();
+        g.lineWidth = 5;
+        g.strokeColor = hexColor(color);
+        g.roundRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 12);
+        g.stroke();
+        this._lootRimRarity[index] = rarity;
+    }
+
+    private _setButtonText(id: string, text: string): void {
+        const label = this._binder?.getNode(id)?.getComponentInChildren(Label) ?? null;
+        if (label && label.string !== text) label.string = text;
+    }
+
+    private _setActive(id: string, active: boolean): void {
+        const node: Node | null = this._binder?.getNode(id) ?? null;
+        if (node && node.active !== active) node.active = active;
+    }
+
+    /** 經驗條：填充寬度 = 軌道寬度 × 比例 */
+    private _setFillRatio(fillId: string, trackId: string, ratio: number): void {
+        const track = this._binder?.getNode(trackId)?.getComponent(UITransform);
+        const fill = this._binder?.getNode(fillId)?.getComponent(UITransform);
+        if (!track || !fill) return;
+        fill.setContentSize(track.width * Math.min(1, Math.max(0, ratio)), fill.height);
+    }
+
+    private _setAvatar(imageId: string, generalId: string | null, seq: number): void {
+        const sprite: Sprite | null = this._binder?.getSprite(imageId) ?? null;
+        if (!sprite) return;
+        if (!generalId) {
+            sprite.spriteFrame = null;
+            return;
+        }
+        loadGeneralAvatar(generalId)
+            .then((frame: SpriteFrame | null) => {
+                if (seq === this._avatarSeq && sprite.isValid && frame) sprite.spriteFrame = frame;
+            })
+            .catch(() => undefined);
+    }
+}
