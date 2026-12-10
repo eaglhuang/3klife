@@ -430,6 +430,8 @@ export class ServiceLoader {
         this.localApi.setItemAuthority(this.session.itemAuthority());
         this.session.setItemApi(this.localApi.api);
         this.session.setMarketSellSink((ctx) => this.localApi?.setMarketSellContext(ctx));
+        // 雜貨鋪買賣成功記入主公小事（DailyLordNews 的 trade）
+        this.localApi?.setLordDeedHook(() => this.session.recordLordDeed('trade'));
         // 獎勵 base（PROG-2-9205）：獎池／套件設定、亂數會話與保底存在 GameSession，戰後里程碑獎勵走 reward.claim
         this.applyRewardConfig();
         // 支援卡發放（PROG-2-9242）：入學／傳承／傳承滿轉學分都走 item.* 命令；卡表與規則用 getter，設定重載後立即生效

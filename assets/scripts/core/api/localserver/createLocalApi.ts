@@ -91,6 +91,8 @@ export interface LocalApiBundle {
     /** 收藏／圖鑑（PROG-2-11228）：狀態存放綁定與圖鑑設定換入 */
     setCollectionAuthority(authority: CollectionAuthority | null): void;
     setCollectionConfig(config: CollectionConfigV1): void;
+    /** 雜貨鋪買賣成功時通知宿主（主公小事計數）；單機＝GameSession */
+    setLordDeedHook(hook: (() => void) | null): void;
 }
 
 export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptions = {}): LocalApiBundle {
@@ -124,10 +126,11 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let shopConfig: ShopConfigV1 = { schema: 'shop-config.v1', shops: [] };
     let collectionAuthority: CollectionAuthority | null = null;
     let collectionConfig: CollectionConfigV1 = { schema: 'collection-def.v1', collections: [] };
+    let lordDeedHook: (() => void) | null = null;
     registerSaveCommands(api, store);
     registerWalletCommands(api, () => wallet);
     registerItemCommands(api, () => ({ authority, wallet, config }));
-    registerShopSellCommands(api, () => ({ authority, wallet, config, sell: marketSell, marketCtx, market: marketPrice }));
+    registerShopSellCommands(api, () => ({ authority, wallet, config, sell: marketSell, marketCtx, market: marketPrice, onSold: () => lordDeedHook?.() }));
     registerRewardCommands(api, () => ({ authority: rewardAuthority, wallet, config: rewardConfig, handlers: rewardHandlers, ...rewardHooks }));
     registerSkillCommands(api, () => skillHost);
     registerStoryCommands(api, () => ({ authority: storyAuthority, config: storyConfig, handlers: storyHandlers, ...storyHooks }));
@@ -145,6 +148,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
         setShopConfig: (next) => { shopConfig = next; },
         setCollectionAuthority: (next) => { collectionAuthority = next; },
         setCollectionConfig: (next) => { collectionConfig = next; },
+        setLordDeedHook: (next) => { lordDeedHook = next; },
         api,
         setWallet: (next) => { wallet = next; },
         setDebugHost: (next) => { debugHost = next; },

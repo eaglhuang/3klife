@@ -64,6 +64,7 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
+import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -731,12 +732,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /**
-     * 先祖遺風開獎（PROG-2-9183）：這一步新產生第 12 或 24 回合的開獎紀錄時，呼叫一次 onInheritDraw。
+     * 先祖遺風開獎（PROG-2-9183）：這一步新產生期中或弱冠回合的開獎紀錄時，呼叫一次 onInheritDraw。
      * AUTO 模式的打斷由引擎代選，畫面也從這裡拿到結果。
      */
     private _reportInheritDraws(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
         const seen = new Set((prev.ancestralInheritHistory ?? []).map((r) => r.turn));
-        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === 12 || r.turn === 24) && !seen.has(r.turn));
+        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === ACADEMY_GROWTH_RULES.midtermGoal.turn || r.turn === ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn) && !seen.has(r.turn));
         if (fresh) this._deps.onInheritDraw?.(prev, next, this._ancestorNameOf(next));
     }
 
