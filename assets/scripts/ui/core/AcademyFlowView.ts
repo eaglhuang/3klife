@@ -583,8 +583,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     actives.btnAcDecline = idle && g.pendingCard !== null && !showEvent;
     enabled.btnAcDecline = idle && g.pendingCard !== null;
 
-    // 季事件（打斷點）：借用潁川事件的 A／B 按鈕做二選一，打斷點文字與按鈕改由季事件定義
-    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT'
+    // 季事件（打斷點）：沒有彈窗宿主時，借用潁川事件的 A／B 按鈕做二選一；有彈窗宿主就只讓彈窗顯示，避免同一則事件出現兩次
+    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted
         ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
