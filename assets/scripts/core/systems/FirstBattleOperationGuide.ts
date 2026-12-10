@@ -7,9 +7,9 @@ export const OPERATION_GUIDE = {
     clash: { key: 'battle.guide.step.clash', message: '② 看兵力：按「結束回合」推進部隊，接觸敵軍自動交鋒；留意雙方血條，兵力多的一方占上風。', target: 'EndTurnBtn' },
     ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺敵人累積 SP，蓄滿後點「斬／奧義」選技能與目標。', target: 'UltimateBtn' },
     victory: { key: 'battle.guide.step.victory', message: '④ 勝負：擊敗敵將或摧毀敵陣地即勝，沒有奧義也能贏。', target: 'EndTurnBtn' },
-    retreat: { key: 'battle.guide.step.retreat', message: '⑤ 撤退：隨時點上方「退」可撤退；嫌吵按「跳過」關掉提示。', target: 'BattleHudScreen_div_12' },
+    retreat: { key: 'battle.guide.step.retreat', message: '⑤ 撤退：點上方「退出」，到設定按「撤退（判定戰敗）」並確認；嫌吵按「跳過」關掉提示。', target: 'BattleHudScreen_div_12' },
     tile: { key: 'battle.guide.step.tile', message: '⑥ 格子倍數：紫為減益（÷）、綠為增益（×），如「命÷4」「攻×2」是生命或攻擊的倍數；點空格子可看說明。', target: 'BattleHudScreen_div_12' },
-    stalemate: { key: 'battle.guide.step.stalemate', message: '⑤ 提示：再守幾回合敵軍就會退兵，算我方獲勝；不想等也可點擊上方「退」結束教學進入政廳。', target: 'BattleHudScreen_div_12' },
+    stalemate: { key: 'battle.guide.step.stalemate', message: '⑤ 提示：再守幾回合敵軍就會退兵，算我方獲勝。想快點結束，可點「退出」，再於設定撤退（判定戰敗）。', target: 'BattleHudScreen_div_12' },
 } as const;
 export class FirstBattleOperationGuide {
     step: OperationStep = 'deploy';

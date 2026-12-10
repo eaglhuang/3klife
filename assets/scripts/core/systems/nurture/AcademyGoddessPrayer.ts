@@ -14,8 +14,8 @@
  * 全部函式為純函式，不修改傳入物件。Unity 對照：像一個無狀態的 static 計算類 + ScriptableObject 設定表。
  */
 import prayerJson from '../../../../resources/data/academy-goddess-prayer.json';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
-import { earnPoints, readAcademyPoints } from './AcademySkillPointLedger';
+import { ACADEMY_STAT_KEYS, ACADEMY_STAT_TOTAL_CAP, academyStatTotal, clampAcademyStats, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { earnSnapshotKnowledge } from './AcademyKnowledgeLedger';
 
 /** 設定表型別（對應 academy-goddess-prayer.json） */
 export interface AcademyGoddessPrayerConfig {
@@ -59,7 +59,7 @@ export interface AcademyPrayerMentor {
 export interface AcademyGoddessPrayerInput {
     /** 第幾學年（1 起算），只記錄，供防重領比對 */
     year: number;
-    /** 是否為最後一學年；為 true 且設定 skipFinalYear 時不演（回傳 null） */
+    /** 是否為最後一學年（結業年）。12/09 裁定每年都演：只影響演出文字（結業前夜最後衝刺），不影響是否演；僅當設定 skipFinalYear 為 true 才會略過 */
     isFinalYear?: boolean;
     /** 第 36 回合結束時的五維現值 */
     stats: Readonly<AcademyStats>;
@@ -123,6 +123,8 @@ export interface AcademyPrayerAchievement {
 
 export interface AcademyGoddessPrayerResult {
     year: number;
+    /** 結業年（演出文字用：結業前夜最後衝刺）；舊紀錄缺值視為 false */
+    isFinalYear?: boolean;
     mainStat: AcademyStatKey;
     /** 主祈願是玩家用信物改的 */
     overrideUsed: boolean;
@@ -176,7 +178,7 @@ function ringTierId(circles: number, cfg: AcademyGoddessPrayerConfig): string {
     return (rows.find((r) => circles >= r.minCircles) ?? rows[rows.length - 1]).id;
 }
 
-/** 是否要演女神祈禱：最後一學年不演（避免與結業成績單重複） */
+/** 是否要演女神祈禱：預設每年都演；只有設定 skipFinalYear=true 時結業年不演（12/09 起預設 false） */
 export function shouldPlayGoddessPrayer(isFinalYear: boolean | undefined, cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG): boolean {
     return !(cfg.skipFinalYear && isFinalYear === true);
 }
@@ -254,7 +256,7 @@ export function computeGoddessPrayer(input: AcademyGoddessPrayerInput, cfg: Acad
     }
 
     const result: AcademyGoddessPrayerResult = {
-        year: input.year, mainStat, overrideUsed, perStat, statsAfter,
+        year: input.year, ...(input.isFinalYear === true ? { isFinalYear: true } : {}), mainStat, overrideUsed, perStat, statsAfter,
         totalBurst, totalApplied, overflowTotal,
         overflowPoints: Math.floor(overflowTotal * cfg.overflowToPointsRate + 1e-9),
         achievements: [],
@@ -302,6 +304,39 @@ export function hasGoddessPrayerFor(snapshot: Pick<AcademyStateSnapshot, 'goddes
 }
 
 /**
+ * 祈禱入帳後的五維：statsAfter 加小成就全維加成，單維補到 500 為止，總量再夾到 2000。
+ * 總量夾限的保護規則（12/10 審查）：祈禱是純加成，縮減不得讓任何維度低於祈禱前（perStat.before）；
+ * 每次從「本次增量最大」的維度扣 1 點（同量時 ACADEMY_STAT_KEYS 靠後者先扣），直到總量 ≤ 2000。
+ * 若連全部增量都扣光仍超標（祈禱前就已超過 2000 的壞檔），才退回 clampAcademyStats 的由後往前扣。
+ * 被夾掉的量暫不換學識點（設計裁決待定）。入帳與祈禱畫面共用這一份，結業評級才不會吃到超過上限的五維。
+ */
+export function prayerCreditedStats(
+    result: Pick<AcademyGoddessPrayerResult, 'statsAfter' | 'achievements' | 'perStat'>,
+    cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG,
+): AcademyStats {
+    const allBonus = result.achievements.reduce((s, x) => s + (x.reward.allStatBonus ?? 0), 0);
+    const out = {} as AcademyStats;
+    const floor = {} as AcademyStats;
+    for (const k of ACADEMY_STAT_KEYS) {
+        out[k] = Math.max(0, Math.min(cfg.statCap, Math.floor(result.statsAfter[k] + allBonus)));
+        floor[k] = Math.min(out[k], Math.max(0, Math.floor(result.perStat[k].before)));
+    }
+    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
+    while (excess > 0) {
+        let pick: AcademyStatKey | null = null;
+        let best = 0;
+        for (const k of ACADEMY_STAT_KEYS) {
+            const gain = out[k] - floor[k];
+            if (gain > 0 && gain >= best) { best = gain; pick = k; }
+        }
+        if (pick === null) break;
+        out[pick] -= 1;
+        excess -= 1;
+    }
+    return clampAcademyStats(out);
+}
+
+/**
  * 把結果寫進快照（回傳新物件）：五維改為祈禱後值、小成就的全維加成（補到上限為止）、
  * 溢出學識點入帳、結果存進 goddessPrayer。同一學年已存過就原樣回傳，不重複領。
  * 小成就的羈絆／稱號／彩圈加成／心情維持由呼叫端依 achievements 套用。
@@ -312,18 +347,13 @@ export function applyGoddessPrayerToSnapshot(
     cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG,
 ): AcademyStateSnapshot {
     if (hasGoddessPrayerFor(snapshot, result.year)) return snapshot;
-    const allBonus = result.achievements.reduce((s, x) => s + (x.reward.allStatBonus ?? 0), 0);
-    const stats = {} as AcademyStats;
-    for (const k of ACADEMY_STAT_KEYS) stats[k] = Math.min(cfg.statCap, result.statsAfter[k] + allBonus);
-    let academyPoints = snapshot.academyPoints;
-    if (result.overflowPoints > 0) {
-        const earned = earnPoints(readAcademyPoints(academyPoints), result.overflowPoints);
-        academyPoints = earned.ledger;
-    }
+    const stats = prayerCreditedStats(result, cfg);
+    const overflow = result.overflowPoints > 0;
+    const knowledgeLedger = overflow ? earnSnapshotKnowledge(snapshot, 'course', result.overflowPoints, { refId: 'goddess-prayer' }) : undefined;
     return {
         ...snapshot,
         stats,
-        ...(academyPoints ? { academyPoints } : {}),
+        ...(knowledgeLedger ? { knowledgeLedger, academyPointsMigrated: true } : {}),
         goddessPrayer: { results: [...readGoddessPrayerResults(snapshot), result] },
     };
 }

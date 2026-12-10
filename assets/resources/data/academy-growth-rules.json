@@ -137,9 +137,20 @@
     "restGain": { "min": 40, "max": 60 }
   },
   "midtermGoal": {
-    "turn": 12,
+    "turn": 18,
+    "comingOfAgeTurn": 27,
     "fiveStatTotalAtLeast": 500,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
+  },
+  "rating": {
+    "_note": "結業評級（12/09 提案 B）：單維 200 以內每 2 點算 1 分，200 以上每 4 點算 1 分；每維最高 175、滿分 875。門檻依 2560 局模擬校準（混合 S 約 4.7%、A 約 17.3%），上線後以真人結業資料再校。",
+    "perStatDivisor": 2,
+    "softCapStat": 200,
+    "overSlopeDivisor": 4,
+    "_thresholdsNote": "數值標「建議值待 PM 校準，12/10 依真引擎模擬報告」（academy-sim-calib2-1210.md，三次祈禱口徑）：S620／A580／B530。",
+    "thresholds": { "S": 620, "A": 580, "B": 530 },
+    "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。20 為建議值（數值標「建議值待 PM 校準，12/10 依模擬報告」），待 PM 校準；扣完不低於 0。",
+    "midtermMissDeduction": 20
   }
 }

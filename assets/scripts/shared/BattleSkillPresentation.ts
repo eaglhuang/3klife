@@ -138,6 +138,18 @@ export function getBattleSkillPresentation(skillId: string): BattleSkillPresenta
   return { name, categoryTag, categoryZh: row.categoryZh, effectStatus };
 }
 
+/** 來源標籤（奧義／戰法）走 i18n：battle.skill_source.<ultimate|tactic>；未掛 translator 時回繁中原文 */
+export function battleSkillSourceLabel(sourceType?: SkillSourceType): string {
+  return sourceType === SkillSourceType.Ultimate
+    ? translated('battle.skill_source.ultimate', '奧義')
+    : translated('battle.skill_source.tactic', '戰法');
+}
+
+/** 招式顯示名：有 battle.skill_name.<id> 用 i18n，否則退回呼叫端給的名稱（例如資料定義的中文名） */
+export function battleSkillDisplayName(skillId: string, fallback: string): string {
+  return translated(battleSkillNameKey(skillId), fallback);
+}
+
 export function buildBattleSkillUsedMessage(
   skillId: string,
   faction: Faction,
@@ -148,18 +160,20 @@ export function buildBattleSkillUsedMessage(
   // AI武將強度 G-2（PROG-2-1469）：敵將有名字時改用敵將發動文案，奧義加全軍警示
   if (faction === Faction.Enemy && generalName) {
     return sourceType === SkillSourceType.Ultimate
-      ? `危急！敵將 ${generalName} 發動奧義——${presentation.name}！全軍戒備！`
-      : `敵將 ${generalName} 發動戰法——${presentation.name}！`;
+      ? translated('battle.skill_enemy_ultimate', `危急！敵將 ${generalName} 發動奧義——${presentation.name}！全軍戒備！`, generalName, presentation.name)
+      : translated('battle.skill_enemy_tactic', `敵將 ${generalName} 發動戰法——${presentation.name}！`, generalName, presentation.name);
   }
-  const who = faction === Faction.Player ? '我方' : '敵方';
-  const sourceLabel = sourceType === SkillSourceType.Ultimate ? '奧義' : '戰法';
-  return `${who}${sourceLabel}【${presentation.categoryTag}】：${presentation.name}`;
+  const sourceLabel = battleSkillSourceLabel(sourceType);
+  if (faction === Faction.Player) {
+    return translated('battle.skill_used.player', `我方${sourceLabel}【${presentation.categoryTag}】：${presentation.name}`, sourceLabel, presentation.categoryTag, presentation.name);
+  }
+  return translated('battle.skill_used.enemy', `敵方${sourceLabel}【${presentation.categoryTag}】：${presentation.name}`, sourceLabel, presentation.categoryTag, presentation.name);
 }
 
 export function buildBattleSkillAimingMessage(skillId: string, sourceType?: SkillSourceType): string {
   const presentation = getBattleSkillPresentation(skillId);
-  const sourceLabel = sourceType === SkillSourceType.Ultimate ? '奧義' : '戰法';
-  return `${sourceLabel}瞄準中：${presentation.name}`;
+  const sourceLabel = battleSkillSourceLabel(sourceType);
+  return translated('battle.skill_aim', `${sourceLabel}瞄準中：${presentation.name}`, sourceLabel, presentation.name);
 }
 
 export function buildBattleSkillEffectMessage(skillId: string): string {
