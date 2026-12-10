@@ -378,6 +378,8 @@ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
+import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
 import { giftToFemale, normalizeFemaleSystemState, type FemaleSystemState } from '../systems/FemaleSystemState';
@@ -4190,6 +4192,129 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 已關押俘虜探望一次（12/09 裁決）：探望次數加一，招降機率隨之提高；計入主公小事「探望」 */
+    public async visitPrisoner(targetUid: string): Promise<{ visits: number; line: string } | null> {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry) return null;
+        const visits = (entry.visits ?? 0) + 1;
+        this._prison = { ...this._prison, prisoners: this._prison.prisoners.map((p) => (p.targetUid === targetUid ? { ...p, visits } : p)) };
+        this._bumpLordDeed('prison');
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return { visits, line: imprisonedVisitLine(entry.targetName) };
+    }
+
+    /**
+     * 招降已關押俘虜（12/09 裁決）：機率 = persuadeRate（看忠誠、說客）＋探望加成。
+     * 成功：離開監獄、以原武將資料入名冊（改投玩家）。失敗：探望次數歸零，需再探望才能再勸。
+     * 沒有武將快照（舊存檔）回傳 NO_SNAPSHOT，不改任何資料。
+     */
+    public async persuadeImprisoned(targetUid: string): Promise<ImprisonedPersuadeResult | null> {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry) return null;
+        const target = entry.target as GeneralConfig | undefined;
+        if (!target) return { ok: false, reason: 'NO_SNAPSHOT', rate: 0, roll: 0, line: '' };
+        const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
+        const persuader = persuaderId ? this._roster.getAll().find((g) => g.id === persuaderId) : undefined;
+        const rate = persuadeRate(
+            { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
+            { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as PowTarget,
+            0,
+            visitRateBonusOf(entry.visits),
+        );
+        const roll = Math.round(this._random() * 1000) / 10;
+        if (roll < rate) {
+            const before = this._prison;
+            this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+            // 改投玩家：勢力換成玩家，之後可出戰、可派工
+            const { added } = await this.addGenerals([{ ...target, faction: Faction.Player }]);
+            if (added.length === 0) {
+                this._prison = before;
+                return { ok: false, reason: 'JOIN_FAILED', rate, roll, line: '' };
+            }
+            // 原勢力邦交小扣（比釋放、贖金都輕）
+            const nation = entry.factionId ? this._rivals.nations.find((n) => n.id === entry.factionId) : undefined;
+            if (nation) {
+                this._rivals = { nations: this._rivals.nations.map((n) => (n.id === nation.id ? { ...n, relation: relationAfterPersuade(n.relation) } : n)) };
+            }
+            if (this._autoSave && this._save) {
+                await this.save();
+            }
+            return { ok: true, rate, roll, line: imprisonedPersuadeLine(entry.targetName), nationId: nation?.id, relationLoss: nation ? IMPRISONED_PERSUADE_RELATION_PENALTY : 0 };
+        }
+        this._prison = { ...this._prison, prisoners: this._prison.prisoners.map((p) => (p.targetUid === targetUid ? { ...p, visits: 0 } : p)) };
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return { ok: false, reason: 'PERSUADE_FAILED', rate, roll, line: imprisonedPersuadeFailLine(entry.targetName) };
+    }
+
+    /**
+     * 釋放已關押俘虜（12/09 裁決）：離開監獄，原勢力（被俘當下記下的 factionId）邦交加 releaseRelationGain。
+     * 取不到原勢力時只放人、不加邦交。
+     */
+    public async releaseImprisoned(targetUid: string): Promise<ImprisonedReleaseResult | null> {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry) return null;
+        const nation = entry.factionId ? this._rivals.nations.find((n) => n.id === entry.factionId) : undefined;
+        this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+        if (nation) {
+            this._rivals = { nations: this._rivals.nations.map((n) => (n.id === nation.id ? { ...n, relation: relationAfterRelease(n.relation) } : n)) };
+        }
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return {
+            nationId: nation?.id,
+            relationGain: nation ? IMPRISONED_RELEASE_RELATION_GAIN : 0,
+            line: imprisonedReleaseLine(entry.targetName, nation ? nationDef(nation.id)?.name : undefined),
+        };
+    }
+
+    /**
+     * 贖金報價（12/09 裁決）：原勢力（被俘當下記下的 factionId）派人攜銀來贖，金額依武將身價。
+     * 沒有武將快照或原勢力已不在名冊回傳 null（不會有贖金）。
+     */
+    public ransomOfferOf(targetUid: string): { gold: number; nationId: string; nationName: string | undefined } | null {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry || !entry.target || !entry.factionId) return null;
+        const nation = this._rivals.nations.find((n) => n.id === entry.factionId);
+        if (!nation) return null;
+        const t = entry.target as GeneralConfig;
+        const gold = ransomPriceOf({ cha: t.cha ?? t.stats?.cha, luk: t.luk ?? t.stats?.luk, int: t.int ?? t.stats?.int, pol: t.pol ?? t.stats?.pol });
+        return { gold, nationId: nation.id, nationName: nationDef(nation.id)?.name };
+    }
+
+    /** 收錢放人（12/09 裁決）：贖金交給 grantGold，俘虜離開監獄，原勢力邦交加 ransomRelationGain（比釋放少） */
+    public async acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null> {
+        const offer = this.ransomOfferOf(targetUid);
+        if (!offer) return null;
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry) return null;
+        this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+        this._rivals = { nations: this._rivals.nations.map((n) => (n.id === offer.nationId ? { ...n, relation: relationAfterRansom(n.relation) } : n)) };
+        grantGold(offer.gold);
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return {
+            ok: true,
+            gold: offer.gold,
+            nationId: offer.nationId,
+            relationGain: IMPRISONED_RANSOM_RELATION_GAIN,
+            line: imprisonedRansomLine(entry.targetName, offer.nationName, offer.gold),
+        };
+    }
+
+    /** 拒絕贖金（12/09 裁決）：俘虜繼續關押，不動任何數值；只回傳白話 */
+    public refuseRansom(targetUid: string): string | null {
+        const offer = this.ransomOfferOf(targetUid);
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!offer || !entry) return null;
+        return imprisonedRansomRefusedLine(entry.targetName, offer.nationName);
+    }
+
     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult }) | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending) return null;
@@ -4212,6 +4337,8 @@ export class GameSession implements AcademyRecordPort {
                     imprisonedSeason: this._clock.state.totalSeasonsElapsed,
                     yieldPerSeason: { ...pending.record.options.prisonYield },
                     ...captureMetaFields(pending),
+                    target: { ...pending.target },
+                    visits: 0,
                 }]
                 : this._prison.prisoners,
             fame: this._prison.fame + resolution.fameGained,
