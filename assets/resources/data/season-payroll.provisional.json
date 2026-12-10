@@ -4,7 +4,7 @@
   "unpaidLoyaltyPenalty": 2,
   "reliefGiftLoyalty": 3,
   "grainPerRank": 4,
-  "commerceTaxPercent": 110,
+  "commerceTaxPercent": 105,
   "startingSeasons": 4,
   "departLoyaltyThreshold": 20,
   "departChancePercent": 30

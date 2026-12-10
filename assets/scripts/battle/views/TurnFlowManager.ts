@@ -74,6 +74,29 @@ export class TurnFlowManager {
 
   // ── 回合推進 ─────────────────────────────────────────────────────────────
 
+  /**
+   * 玩家手動按「結束回合」（只給 BattleScene._onEndTurn 用）。
+   * 推進中、單挑中按下不會推進，這裡給出原因提示（PROG-2-11383）；真的開始推進才顯示「手動結束回合」。
+   * 自動代打、部署額度用完等自動呼叫仍走 onEndTurn，不會洗版提示。
+   */
+  public onManualEndTurn(): void {
+    const c = this.ctx;
+    if (!c.ctrl) return;
+    if (c.isDuelPanelActive) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.duel_pending'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
+    if (c.isAdvancingTurn) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.busy'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
+    const genBefore = this._advanceTurnGeneration;
+    this.onEndTurn();
+    if (this._advanceTurnGeneration !== genBefore) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.manual'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+    }
+  }
+
   public onEndTurn(): void {
     const c = this.ctx;
     if (!c.ctrl || c.isDuelPanelActive) return;
@@ -107,7 +130,7 @@ export class TurnFlowManager {
       return;
     }
 
-    c.battleLogPanel?.append('執行回合推進');
+    c.battleLogPanel?.append(battleTr('battle.log.turn_advance', '執行回合推進'));
     c.isAdvancingTurn = true;
     this._syncEndTurnLock();
     this._syncNeedDeployHint();
@@ -723,7 +746,8 @@ export class TurnFlowManager {
       c.isDuelPanelActive = false; return;
     }
     if (!this.scene.isValid) return;
-    this._showDuelResultToast(duelResult, accepted, Faction.Enemy);
+    // 敵將發起、我方防守：拒絕懲罰套在我方（defenderFaction = Player）
+    this._showDuelResultToast(duelResult, accepted, Faction.Player);
     // 只放掉單挑鎖：回合推進還在等單挑結束，接著會自己做敵方回合收尾並解鎖。
     // 以前在這裡直接解鎖，敵方回合收尾被跳過，流程卡在「結算中」（PROG-2-9350）
     c.isDuelPanelActive = false;
@@ -794,10 +818,10 @@ export class TurnFlowManager {
       }
     } else {
       if (defenderFaction === Faction.Player) {
-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻防減半！'));
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻擊與生命減半！'));
         c.battleLogPanel?.append(battleTr('battle.duel.log.we_reject', '我將拒絕單挑！我方全體攻擊力與生命力減半！'));
       } else {
-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻防減半！'));
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻擊與生命減半！'));
         c.battleLogPanel?.append(battleTr('battle.duel.log.they_reject', '敵將拒絕單挑！敵方全體攻擊力與生命力減半！'));
       }
     }

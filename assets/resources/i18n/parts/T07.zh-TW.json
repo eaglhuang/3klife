@@ -1,0 +1,9 @@
+{
+  "life.shop_game.result.packed": "裝進籃的貨：{0}",
+  "life.shop_game.result.packedNone": "這次籃子是空的。",
+  "life.shop_game.result.packStat": "{0} 件・重 {1}／{2}・總值 {3}（最多 {4}）",
+  "life.shop_game.result.combo": "連擊 ×{0}",
+  "life.shop_game.result.comboBroke": "連擊中斷，再接一次小成以上",
+  "life.shop_game.result.comboBonus": "連擊加成 銀兩 +{0}",
+  "life.shop_game.result.dailyFirst": "今日首次 銀兩 +{0}"
+}
