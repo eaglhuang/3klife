@@ -1,7 +1,7 @@
 /**
  * QuestBase.test.ts — 任務最小版 QST-M（PROG-2-9209；任務 Base doc_spec_1185、總綱 doc_spec_1182 §12 第 4 列）
  *
- * 鎖住：設定正規化與正式 ACADEMY_36 定義、一個學府任務跑完 36 步、閘門（12／24／36）擋 advance 與 settle 與其他動作、
+ * 鎖住：設定正規化與正式 ACADEMY_36 定義、一個學府任務跑完 36 步、閘門（期中／弱冠／結業）擋 advance 與 settle 與其他動作、
  * 暫離期間倒數不遞減、結算走 reward.claim 且重送不重複結算、占用走 occupancy.*（接取登記、結算／放棄／過期釋放、衝突整筆回滾）、
  * advance／accept 冪等、錯誤碼 E35x、權威欄位不可夾帶、GameSession 存檔往返與舊檔缺值。
  *
@@ -24,6 +24,7 @@ import { isApiFail, type ApiResult } from '../assets/scripts/shared/api/ApiProto
 import { OccupancyService } from '../assets/scripts/shared/occupancy/OccupancyService';
 import { ACADEMY_GATE_TURNS, ACADEMY_QUEST_DEF_ID, ACADEMY_TOTAL_TURNS, createAcademyQuestAdapter } from '../assets/scripts/shared/quest/AcademyQuest';
 import { findQuestDef, normalizeQuestConfig, checkQuestRewards } from '../assets/scripts/shared/quest/QuestConfig';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { emptyQuestState, isEmptyQuestState, normalizeQuestState, QuestService } from '../assets/scripts/shared/quest/QuestService';
 import { QuestError, type QuestConfigV1, type QuestStateV1 } from '../assets/scripts/shared/quest/QuestTypes';
 import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
@@ -143,7 +144,7 @@ async function occupiedIds(r: Rig): Promise<string[]> {
 export function createQuestBaseSuite(): TestSuite {
     const suite = new TestSuite('QuestBase (任務最小版 QST-M，taskKind=academy PROG-2-9209)');
 
-    suite.test('設定正規化：壞定義被丟、閘門超出步數被丟；正式 quest-config.json 的 ACADEMY_36 是 36 步、閘門 12／24／36', () => {
+    suite.test('設定正規化：壞定義被丟、閘門超出步數被丟；正式 quest-config.json 的 ACADEMY_36 是 36 步、閘門為期中／弱冠／結業', () => {
         assert.equals(0, normalizeQuestConfig(null).defs.length);
         const cfg = normalizeQuestConfig({
             defs: [{ id: '' }, { id: 'A', taskKind: 'academy' }, { id: 'B', taskKind: 'academy', steps: 3, gates: [{ id: 'g', at: 9 }, { id: 'h', at: 2 }] }],
@@ -165,7 +166,7 @@ export function createQuestBaseSuite(): TestSuite {
         assert.equals(0, checkQuestRewards(testQuestConfig(), () => true).length, '套件存在就合格');
     });
 
-    suite.test('一個學府任務跑完 36 步：12／24／36 閘門各停一次，清閘後才能繼續；結算發獎、釋放占用、紀錄齊全', async () => {
+    suite.test('一個學府任務跑完 36 步：期中／弱冠／結業閘門各停一次，清閘後才能繼續；結算發獎、釋放占用、紀錄齊全', async () => {
         const r = rig();
         const created = ok(await accept(r, ACADEMY_QUEST_DEF_ID, ['child1'], 'enroll-1'));
         assert.isTrue(created.created);
@@ -181,7 +182,7 @@ export function createQuestBaseSuite(): TestSuite {
                 ok(await r.api.cmd<TaskChangeResult>('task.clearGate', { qid, gateId: out.gateReached }, idem()));
             }
         }
-        assert.equals('12,24,36', gateStops.join(','));
+        assert.equals([ACADEMY_MIDTERM_TURN, ACADEMY_COMING_OF_AGE_TURN, ACADEMY_TOTAL_TURNS].join(','), gateStops.join(','));
         const done = await view(r, qid);
         assert.equals(36, done.step);
         assert.equals('ACTIVE', done.state);
@@ -202,17 +203,17 @@ export function createQuestBaseSuite(): TestSuite {
         assert.equals('settle', kinds[kinds.length - 1]);
     });
 
-    suite.test('閘門阻擋其他動作：停在第 12 步時 advance 與 settle 回 E353，query 列出 blockedActions，清閘後解除', async () => {
+    suite.test('閘門阻擋其他動作：停在期中閘門時 advance 與 settle 回 E353，query 列出 blockedActions，清閘後解除', async () => {
         const r = rig();
         const qid = ok(await accept(r, ACADEMY_QUEST_DEF_ID, ['c1'], 'k1')).task.qid;
         const stop = ok(await advance(r, qid, 0, 36));
-        assert.equals(12, stop.task.step, '一次想走 36 步也只走到第一個閘門');
-        assert.equals(12, stop.stepsDone);
+        assert.equals(ACADEMY_MIDTERM_TURN, stop.task.step, '一次想走 36 步也只走到第一個閘門');
+        assert.equals(ACADEMY_MIDTERM_TURN, stop.stepsDone);
         assert.equals('TERM_1', stop.gateReached);
         const blocked = await view(r, qid);
         assert.equals('TERM_1', blocked.pendingGate);
         assert.isTrue(blocked.blockedActions.indexOf('enroll') >= 0 && blocked.blockedActions.indexOf('mentorAssign') >= 0);
-        assert.equals('E353', errorOf(await advance(r, qid, 12)));
+        assert.equals('E353', errorOf(await advance(r, qid, ACADEMY_MIDTERM_TURN)));
         assert.equals('E353', errorOf(await r.api.cmd('task.settle', { qid }, idem())));
         const service = new QuestService(r.quest.state(), { config: testQuestConfig() });
         assert.isTrue(service.isActionBlocked(qid, 'enroll'));
@@ -221,7 +222,7 @@ export function createQuestBaseSuite(): TestSuite {
         const after = await view(r, qid);
         assert.equals(null, after.pendingGate);
         assert.equals(0, after.blockedActions.length);
-        assert.isTrue(ok(await advance(r, qid, 12)).advanced);
+        assert.isTrue(ok(await advance(r, qid, ACADEMY_MIDTERM_TURN)).advanced);
     });
 
     suite.test('清閘條件由宿主評估：條件未達回 E357；還沒走到的閘門回 E354；已清除重送回 changed=false', async () => {
@@ -450,7 +451,7 @@ export function createQuestBaseSuite(): TestSuite {
         const b = make();
         await b.session.load();
         const back = ok(await b.api.query<TaskQueryResult>('task.query', { qid: created.task.qid })).tasks[0];
-        assert.equals(12, back.step);
+        assert.equals(ACADEMY_MIDTERM_TURN, back.step);
         assert.equals('PAUSED', back.state);
         assert.equals('TERM_1', back.pendingGate);
         const replay = ok(await b.api.cmd<TaskAcceptResult>('task.accept', { defId: ACADEMY_QUEST_DEF_ID, actors: ['kid'], acceptKey: 'enroll' }, idem()));

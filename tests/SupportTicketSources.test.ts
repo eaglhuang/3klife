@@ -1,12 +1,13 @@
 /**
  * SupportTicketSources.test.ts — SUP-11（PROG-2-9245）連線券免費來源（doc_spec_1264 §16）
  *
- * 鎖住：結業 +10（S 評級 +15）、過學期評核（第 12、24 回合）各 +5、連續登入每滿 7 天 +1；
+ * 鎖住：結業 +10（S 評級 +15）、過期中評核（兩學年只考一次）+5、連續登入每滿 7 天 +1；
  * 張數全在 reward-config.json 的套件；入帳走 reward.claim（冪等，重送不重領）；其他評級／非整週不發。
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -74,9 +75,9 @@ export function createSupportTicketSourcesSuite(): TestSuite {
     suite.test('純函式：結業依評級挑套件；學期只算已過的評核回合；簽到只在整週', () => {
         assert.equals(SUPPORT_TICKET_BUNDLES.graduationS, graduationTicketClaim('c', 'S').bundleId);
         assert.equals(SUPPORT_TICKET_BUNDLES.graduation, graduationTicketClaim('c', 'A').bundleId);
-        assert.equals(0, termTicketClaims('c', 12).length, '第 12 回合還沒過評核');
-        assert.equals(1, termTicketClaims('c', 13).length);
-        assert.equals(2, termTicketClaims('c', 30).length);
+        assert.equals(0, termTicketClaims('c', ACADEMY_MIDTERM_TURN).length, '期中回合還沒過評核');
+        assert.equals(1, termTicketClaims('c', ACADEMY_MIDTERM_TURN + 1).length);
+        assert.equals(1, termTicketClaims('c', 30).length, '兩學年只考一次期中，只算一份');
         assert.equals(null, loginTicketClaim(6, '2026-11-07'));
         assert.equals(null, loginTicketClaim(0, '2026-11-07'));
         assert.equals(SUPPORT_TICKET_BUNDLES.loginWeek, loginTicketClaim(14, '2026-11-14')!.bundleId);
@@ -93,17 +94,17 @@ export function createSupportTicketSourcesSuite(): TestSuite {
         assert.equals(10, a.wallet.balance('mentorTickets'));
     });
 
-    suite.test('學期任務：過第 12、24 回合各 +5，重複寫紀錄不重領', async () => {
+    suite.test('學期任務：過期中回合 +5（只考一次），重複寫紀錄不重領', async () => {
         const { session, wallet } = await rig();
         const record = (turn: number): never => ({ committed: { childId: 'child-a', currentTurn: turn, graduated: false }, frozenGameTime: session.getAcademyRecord()?.frozenGameTime ?? ({} as never) }) as never;
         session.setAcademyRecord(record(5)); await settle();
         assert.equals(0, wallet.balance('mentorTickets'));
-        session.setAcademyRecord(record(13)); await settle();
+        session.setAcademyRecord(record(ACADEMY_MIDTERM_TURN + 1)); await settle();
         assert.equals(5, wallet.balance('mentorTickets'));
-        session.setAcademyRecord(record(14)); await settle();
+        session.setAcademyRecord(record(ACADEMY_MIDTERM_TURN + 2)); await settle();
         assert.equals(5, wallet.balance('mentorTickets'), '同一學期不重領');
-        session.setAcademyRecord(record(25)); await settle();
-        assert.equals(10, wallet.balance('mentorTickets'));
+        session.setAcademyRecord(record(ACADEMY_COMING_OF_AGE_TURN + 1)); await settle();
+        assert.equals(5, wallet.balance('mentorTickets'), '兩學年只考一次期中，不再有第二次學期票');
     });
 
     suite.test('簽到：連續登入第 7 天 +1、第 6 天沒有；斷一天重算', async () => {
