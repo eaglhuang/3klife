@@ -53,7 +53,7 @@ export function createRivalOfficerSetupSuite(): TestSuite {
         assert.equals(rosters.wei.officers.map((o) => o.generalId).join(','), 'b');
     });
 
-    suite.test('實際資料：normal 難度 statScale 1，八國名冊皆可建出', () => {
+    suite.test('實際資料：normal 難度 statScale 1，十四國名冊皆可建出', () => {
         const setup = buildRivalOfficerSetup({
             rosters: loadJson('assets/resources/data/rival-rosters.json'),
             generals: loadJson('assets/resources/data/generals.json'),
@@ -61,7 +61,7 @@ export function createRivalOfficerSetupSuite(): TestSuite {
             difficultyTable: loadJson('assets/resources/data/ai-difficulty.json'),
         });
         assert.equals(setup.context.difficulty.statScale, 1);
-        assert.equals(Object.keys(setup.rosters).length, 8);
+        assert.equals(Object.keys(setup.rosters).length, 14);
         assert.isTrue(Object.values(setup.rosters).every((r) => r.officers.length > 0));
     });
 

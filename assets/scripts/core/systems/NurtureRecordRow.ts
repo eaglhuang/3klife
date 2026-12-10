@@ -43,6 +43,8 @@ export interface NurtureRecordDraft {
     graduation_tags_json: string;
     rating: NurtureRating;
     tp_total: number | null;
+    /** 紀錄來源；缺值視為培育（舊存檔沒有此欄位）。學府結業為 'academy' */
+    source?: 'nurture' | 'academy';
 }
 
 export interface NurtureRecordBuildResult {

@@ -119,5 +119,24 @@ export function createLifeSceneLinesSuite(): TestSuite {
         assert.isTrue(none.length === 0, '不應再有 provisional 場景');
     });
 
+    suite.test('玉雕／造紙練習台詞：場景存在、每技能至少一句、四語系鍵齊全且非空、不含「AI」「系統」', () => {
+        const maps = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-area-maps.json'), 'utf8')) as { areas: { scenes: { id: string }[] }[] };
+        const sceneIds = new Set(maps.areas.flatMap((a) => a.scenes.map((sc) => sc.id)));
+        for (const skillId of ['jade_carving', 'paper_making']) {
+            const entry = CFG.skillLines[skillId];
+            assert.isTrue(!!entry, `${skillId} 缺台詞`);
+            assert.isTrue(sceneIds.has(entry.scene), `${skillId} 場景 ${entry.scene} 不在 life-area-maps`);
+            assert.isTrue(entry.lines.length >= 1, `${skillId} 至少一句`);
+            for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+                const dict = JSON.parse(fs.readFileSync(path.join(I18N, `${locale}.json`), 'utf8')) as Record<string, string>;
+                for (const l of entry.lines) {
+                    const text = dict[l.key];
+                    assert.isTrue(typeof text === 'string' && text.trim().length > 0, `${locale} 缺或空 ${l.key}`);
+                    if (locale === 'zh-TW') assert.isTrue(!/AI|系統/.test(text), `${l.key} 玩家可見文字不得含「AI」「系統」`);
+                }
+            }
+        }
+    });
+
     return suite;
 }

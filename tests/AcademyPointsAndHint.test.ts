@@ -4,8 +4,9 @@
  * Unity 對照：EditMode Test 直接跑純 C# 狀態機。
  */
 import { assert, TestSuite } from './TestRunner';
+import { readSnapshotKnowledgeLedger, toSkillPointLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { createAcademySnapshot, resolveAcademyAction, type AcademyAdmission } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
-import { ACADEMY_SKILL_POINT_CONFIG, readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+import { ACADEMY_SKILL_POINT_CONFIG } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
 import { academySessionPointsFields, academySettlePointsFields } from '../assets/scripts/core/systems/nurture/AcademyPointsViewModel';
 import { normalizeAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
@@ -34,7 +35,7 @@ const ADMISSION: AcademyAdmission = {
 const FALLBACK_TIME = { currentYear: 1, currentSeason: 0, totalSeasonsElapsed: 0, currentMode: 'NORMAL' } as unknown as GameTimeState;
 
 const train = (stat: AcademyStatKey): AcademyActionPayload => ({ actionType: 'TRAIN', targetStat: stat });
-const balanceOf = (s: AcademyStateSnapshot): number => readAcademyPoints(s.academyPoints).balance;
+const balanceOf = (s: AcademyStateSnapshot): number => toSkillPointLedger(readSnapshotKnowledgeLedger(s)).balance;
 const hintTotal = (s: AcademyStateSnapshot): number => Object.values(s.academyHintCounts ?? {}).reduce((a, b) => a + b, 0);
 const admit = (patch: Partial<AcademyAdmission> = {}): AcademyStateSnapshot => createAcademySnapshot({ ...ADMISSION, ...patch });
 /** 帶一位教官入學（潁川不足額時另有駐院名師補位） */
@@ -96,7 +97,7 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
     suite.test('新入學：帳本 20 點、提示候選固定進快照、提示次數為空', () => {
         const s = admit();
         assert.equals(20, balanceOf(s), '起始餘額');
-        assert.equals(20, readAcademyPoints(s.academyPoints).earned, '起始累計');
+        assert.equals(20, toSkillPointLedger(readSnapshotKnowledgeLedger(s)).earned, '起始累計');
         assert.equals(CANDIDATES.join(), (s.academyHintCandidates ?? []).join(), '候選');
         assert.equals(0, hintTotal(s), '尚無提示');
     });
@@ -138,6 +139,8 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
     suite.test('舊快照缺帳本：不補起始點數，之後賺的照常累加', () => {
         const old = admit();
         delete old.academyPoints;
+        delete old.knowledgeLedger;
+        delete old.academyPointsMigrated;
         delete old.academyHintCandidates;
         delete old.academyHintCounts;
         const after = resolveAcademyAction(old, train('int'), BURST);
@@ -149,8 +152,8 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
         const done = runToGraduation(admit(), budgetPlan());
         assert.isTrue(done.graduated, '已結業');
         assert.equals(4, (done.seasonEventDoneIds ?? []).length, '四件季事件');
-        assert.equals(107, readAcademyPoints(done.academyPoints).earned, '累計學識點');
-        assert.equals(0, readAcademyPoints(done.academyPoints).spent, '只賺不花');
+        assert.equals(107, toSkillPointLedger(readSnapshotKnowledgeLedger(done)).earned, '累計學識點');
+        assert.equals(0, toSkillPointLedger(readSnapshotKnowledgeLedger(done)).spent, '只賺不花');
     });
 
     suite.test('學識點與提示不動引擎骰流：有無候選的整段修業數值逐一相同', () => {
@@ -213,14 +216,14 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
         assert.equals(JSON.stringify({ A: 2, E: 0 }), JSON.stringify(cleaned.academyHintCounts), '次數');
         const broken = read({ academyHintCandidates: 'B', academyHintCounts: [1] });
         assert.isTrue(!('academyHintCandidates' in broken) && !('academyHintCounts' in broken), '壞型別丟欄位');
-        const missing = read({ academyHintCandidates: undefined, academyHintCounts: undefined, academyPoints: undefined });
+        const missing = read({ academyHintCandidates: undefined, academyHintCounts: undefined, academyPoints: undefined, knowledgeLedger: undefined, academyPointsMigrated: undefined });
         assert.isTrue(missing.academyHintCandidates === undefined && missing.academyHintCounts === undefined, '缺欄不補');
-        assert.equals(0, readAcademyPoints(missing.academyPoints).balance, '舊檔 0 點');
+        assert.equals(0, toSkillPointLedger(readSnapshotKnowledgeLedger(missing)).balance, '舊檔 0 點');
     });
 
     suite.test('顯示欄位：餘額、提示級數與折扣、結算前後差額與本步新提示', () => {
         const prev = { ...admit(), academyHintCounts: { TACA_03: 1 } };
-        const next = { ...prev, academyPoints: { balance: 22, earned: 22, spent: 0 }, academyHintCounts: { TACA_03: 1, TACA_01: 7 } };
+        const next = { ...prev, knowledgeLedger: { balance: 22, earned: 22, spent: 0, entries: [] }, academyHintCounts: { TACA_03: 1, TACA_01: 7 } };
         const session = academySessionPointsFields(next);
         assert.equals(22, session.pointsBalance, '餘額');
         assert.equals('TACA_01:5:40,TACA_03:1:10', session.hints.map((h) => `${h.tacticId}:${h.level}:${h.discountPct}`).join(), '提示列');

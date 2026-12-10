@@ -436,7 +436,7 @@
 
 | Action 代碼 | 說明 | 對應消耗貨幣 | 費用計算 |
 |---|---|---|---|
-| `LOCAL_GACHA_PULL` | 鑽石一般召喚（單抽/十連） | `gems` | 100 × drawCount |
+| `LOCAL_GACHA_PULL` | 鑽石一般召喚（單抽/十連） | `gems` | 單抽 150、十連 1500（12/09 使用者裁定；150 × drawCount，十連 = 1500） |
 | `LOCAL_GOLD_SUMMON` | 黃金召喚（單抽） | `gold` | 500 × drawCount |
 | `LOCAL_TICKET_SUMMON` | 召喚券召喚（單抽） | `tickets` | 1 × drawCount |
 

@@ -81,6 +81,8 @@ import { DEFAULT_QUEST_CONFIG, normalizeQuestConfig } from "../../shared/quest/Q
 import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
 import { OCCUPANCY_MATRIX_JSON } from "../../shared/occupancy/OccupancyMatrix";
 import { QUEST_CONFIG_JSON, type QuestConfigV1 } from "../../shared/quest/QuestTypes";
+import { LIFE_MARKET_SELL_JSON, MARKET_PRICE_FLUCTUATION_JSON } from "../../shared/item/LifeMarketSellRules";
+import { CURRENCY_EXCHANGE_JSON, setCurrencyExchangeConfig } from "../../shared/economy/CurrencyExchange";
 import { DEFAULT_INSIGHT_CONFIG, DEFAULT_REWARD_CONFIG, normalizeRewardConfig, REWARD_CONFIG_JSON, type InsightConfigV1, type RewardConfigV1, type RewardPoolDef } from "../../shared/reward/RewardConfig";
 import { isApiFail } from "../../shared/api/ApiProtocol";
 import { evaluateInsight, type InsightDecision } from "../dialogue/NpcDialogueCache";
@@ -193,6 +195,8 @@ export class ServiceLoader {
     public readonly ui = new UIManager();
     public readonly network = new NetworkService();
     public readonly sync = new SyncManager();
+    /** 存檔線上同步（單機時仍建立，isOnline 為 false）；生活圈「我的作品」面板讀上次同步時間用 */
+    public cloudSave: CloudSaveSync | null = null;
     /** 三國大腦中台 API facade：Cocos UI 只透過此服務呼叫 NPC brain，不直接散落 HTTP。 */
     public readonly npcDialogue = new NpcDialogueService();
     /** 玩家-武將互動記憶回寫 adapter：訂閱全域事件後 fire-and-forget 寫回 npc-brain。 */
@@ -389,6 +393,7 @@ export class ServiceLoader {
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         });
+        this.cloudSave = cloud;
         this.event.on(GAME_SESSION_EVENTS.Loaded, (snapshot: PlayerSaveSnapshot) => cloud.onLoaded(snapshot));
         this.event.on(GAME_SESSION_EVENTS.Saved, (snapshot: PlayerSaveSnapshot) => { void cloud.onSaved(snapshot); });
         this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
@@ -427,6 +432,9 @@ export class ServiceLoader {
         this.applyItemConfig();
         this.localApi.setItemAuthority(this.session.itemAuthority());
         this.session.setItemApi(this.localApi.api);
+        this.session.setMarketSellSink((ctx) => this.localApi?.setMarketSellContext(ctx));
+        // 雜貨鋪買賣成功記入主公小事（DailyLordNews 的 trade）
+        this.localApi?.setLordDeedHook(() => this.session.recordLordDeed('trade'));
         // 獎勵 base（PROG-2-9205）：獎池／套件設定、亂數會話與保底存在 GameSession，戰後里程碑獎勵走 reward.claim
         this.applyRewardConfig();
         // 支援卡發放（PROG-2-9242）：入學／傳承／傳承滿轉學分都走 item.* 命令；卡表與規則用 getter，設定重載後立即生效
@@ -648,6 +656,9 @@ export class ServiceLoader {
             loadSafe<unknown>(REWARD_CONFIG_JSON, (raw) => { this.rewardConfig = normalizeRewardConfig(raw); this.applyRewardConfig(); }),
             loadSafe<unknown>(FUN_STAGE_LINES_JSON, (raw) => { setStageLines(normalizeStageLines(raw)); }),
             loadSafe<unknown>(QUEST_CONFIG_JSON, (raw) => { this.questConfig = normalizeQuestConfig(raw); this.localApi?.setQuestConfig(this.questConfig); }),
+            loadSafe<unknown>(CURRENCY_EXCHANGE_JSON, (raw) => { setCurrencyExchangeConfig(raw); }),
+            loadSafe<unknown>(LIFE_MARKET_SELL_JSON, (raw) => { this.localApi?.setLifeMarketSellConfig(raw); }),
+            loadSafe<unknown>(MARKET_PRICE_FLUCTUATION_JSON, (raw) => { this.localApi?.setMarketPriceConfig(raw); }),
             loadSafe<unknown>(ITEM_CONFIG_JSON, (raw) => { this.itemConfig = normalizeItemConfig(raw); this.applyItemConfig(); }),
             loadSafe<unknown>(SUPPORT_CARDS_JSON, (raw) => { this.supportCards = normalizeSupportCards(raw); this.applyItemConfig(); }),
             loadSafe<unknown>(SUPPORT_RULES_JSON, (raw) => { this.supportRules = normalizeSupportRules(raw); this.applyItemConfig(); }),
