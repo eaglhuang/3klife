@@ -344,6 +344,8 @@ export class BattleSupportRowComposite extends Component {
                 slot.badge.node.active = true;
                 slot.ring.clear();
                 const emptyFont = fitSupportFontSize([v.name], layout.slotLayout.titleFont, layout.emptyLabel.width, cfg.minFontPx * this._unitsPerPx);
+                // 空槽文字可能是拉丁字母（en「Unassigned」），估寬與實際字寬有落差；SHRINK 讓引擎再縮到框內，不被 CLAMP 裁切（812 en 實跑 FAIL 修正）
+                slot.badge.overflow = Label.Overflow.SHRINK;
                 this._setText(slot.badge, v.name, layout.emptyLabel, emptyFont, hex(cfg.emptyTint), true);
                 return;
             }

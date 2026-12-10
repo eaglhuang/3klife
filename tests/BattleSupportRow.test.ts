@@ -233,6 +233,16 @@ export function createBattleSupportRowSuite(): TestSuite {
         }
     });
 
+    suite.test('空槽文字守門：Composite 空槽 badge 必須 SHRINK（en「Unassigned」812 實跑被 CLAMP 裁切）；en 空槽字串不得為空', () => {
+        const src: string = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/components/BattleSupportRowComposite.ts'), 'utf8');
+        const at = src.indexOf('// 空槽：收成窄框');
+        assert.isTrue(at >= 0, '找不到空槽分支註解');
+        const emptyBranch = src.slice(at, at + 1200);
+        assert.isTrue(/slot\.badge\.overflow\s*=\s*Label\.Overflow\.SHRINK/.test(emptyBranch), '空槽 badge 應設 Label.Overflow.SHRINK');
+        const en = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/i18n/en.json'), 'utf8'));
+        assert.isTrue(typeof en['battle.support.empty'] === 'string' && en['battle.support.empty'].length > 0, 'en 空槽字串缺漏');
+    });
+
     suite.test('容器高：畫面高 6.5%（1080 高約 70px），螢幕 px 夾在 60~96；手機橫式吃下限', () => {
         const hd = layoutAt('1920x1080');
         assert.isTrue(Math.abs(hd.rowHeight - 70.2) < 0.01, `1080 高應為 70.2，實際 ${hd.rowHeight}`);
