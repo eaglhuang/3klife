@@ -1,0 +1,9 @@
+{
+  "_doc": "好感段門檻（友誼值 −100～100）。依 友誼行為權重表規格書 段表：0 陌生 −29～19、1 點頭之交／熟識 20～59、2 好友 60～79、3 摯友／至交 ≥80。minFriendship 為該段下限；需由小到大排列。",
+  "stages": [
+    { "id": "stranger", "minFriendship": -100 },
+    { "id": "acquaint", "minFriendship": 20 },
+    { "id": "friend", "minFriendship": 60 },
+    { "id": "close", "minFriendship": 80 }
+  ]
+}

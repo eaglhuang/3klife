@@ -5,6 +5,10 @@
 import { TestSuite, assert } from './TestRunner';
 import { topRarityGeneralId, loadRecruitLine, RecruitLineSource } from '../assets/scripts/core/dialogue/RecruitLineSpeech';
 import type { GeneralConfig, GeneralDetailRarityTier } from '../assets/scripts/core/models/GeneralUnit';
+import { pickFirstMeetGeneral, markFirstMet } from '../assets/scripts/core/dialogue/FirstMeet';
+import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService, normalizeFirstMeetGeneralIds } from '../assets/scripts/core/services/PlayerSaveService';
 
 function general(id: string, rarityTier: GeneralDetailRarityTier): GeneralConfig {
     return { id, name: id, rarityTier } as unknown as GeneralConfig;
@@ -44,6 +48,57 @@ export function createRecruitLineSpeechSuite(): TestSuite {
         assert.isTrue((await loadRecruitLine(throwing, 'x', 'star_up')) === null);
         const empty: RecruitLineSource = { ensure: async () => false, pick: () => null };
         assert.isTrue((await loadRecruitLine(empty, 'x', 'star_up')) === null);
+    });
+
+    suite.test('pickFirstMeetGeneral 依在場順序挑第一位未初見者；全部見過或無人在場回 null', () => {
+        assert.equals('b', pickFirstMeetGeneral(['a'], ['a', 'b', 'c']) ?? '');
+        assert.equals('c', pickFirstMeetGeneral(['a', 'b'], ['a', 'b', 'c']) ?? '');
+        assert.isTrue(pickFirstMeetGeneral(['a', 'b'], ['a', 'b']) === null);
+        assert.isTrue(pickFirstMeetGeneral([], []) === null);
+    });
+
+    suite.test('markFirstMet 同一武將只新增一次，且不改原陣列', () => {
+        const original = ['a'];
+        const first = markFirstMet(original, 'b');
+        assert.isTrue(first.added);
+        assert.equals('a,b', first.ids.join(','));
+        assert.equals('a', original.join(','));
+        const again = markFirstMet(first.ids, 'b');
+        assert.isFalse(again.added);
+        assert.equals('a,b', again.ids.join(','));
+        assert.isFalse(markFirstMet([], '').added);
+    });
+
+    suite.test('舊存檔沒有 firstMeetGeneralIds 時讀回空集合；壞資料去重並略過非字串', () => {
+        assert.equals('', normalizeFirstMeetGeneralIds(undefined).join(','));
+        assert.equals('', normalizeFirstMeetGeneralIds('cao_cao').join(','));
+        assert.equals('a,b', normalizeFirstMeetGeneralIds(['a', 1, 'b', 'a', '']).join(','));
+    });
+
+    suite.test('初見旗標存讀檔往返：換新 session 讀回同一名單，重複標記不重複計', async () => {
+        const storage = new MemoryStorageAdapter();
+        const a = new GameSession(3);
+        a.setSaveService(new PlayerSaveService(storage));
+        assert.isTrue(await a.markGeneralFirstMet('cao_cao'));
+        assert.isTrue(await a.markGeneralFirstMet('liu_bei'));
+        assert.isFalse(await a.markGeneralFirstMet('cao_cao'));
+
+        const b = new GameSession(3);
+        b.setSaveService(new PlayerSaveService(storage));
+        assert.isTrue(await b.load());
+        assert.equals('cao_cao,liu_bei', b.firstMeetGeneralIds.join(','));
+        assert.isFalse(await b.markGeneralFirstMet('liu_bei'));
+    });
+
+    suite.test('沒有初見紀錄的存檔讀回為空（舊檔相容）', async () => {
+        const storage = new MemoryStorageAdapter();
+        const a = new GameSession(3);
+        a.setSaveService(new PlayerSaveService(storage));
+        await a.save();
+        const b = new GameSession(3);
+        b.setSaveService(new PlayerSaveService(storage));
+        assert.isTrue(await b.load());
+        assert.equals(0, b.firstMeetGeneralIds.length);
     });
 
     return suite;

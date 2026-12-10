@@ -6,6 +6,7 @@ const turnArtifactStorage = require('./lib/turn-artifact-storage');
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const lockStore = require('./lib/task-lock-store');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_BUDGET_BASELINE = path.join(PROJECT_ROOT, '.github', 'context-budget-baseline.json');
@@ -267,10 +268,8 @@ function loadTaskScope(args) {
     return { active: false, path: '', files: [], error: '' };
   }
 
-  const lockDir = args.taskLockDir
-    ? path.resolve(PROJECT_ROOT, args.taskLockDir)
-    : DEFAULT_TASK_LOCK_DIR;
-  const lockPath = path.join(lockDir, `${args.task}.lock.json`);
+  const lockDir = args.taskLockDir ? path.resolve(PROJECT_ROOT, args.taskLockDir) : DEFAULT_TASK_LOCK_DIR;
+  const lockPath = lockStore.lockPathFor(lockStore.resolveStore(PROJECT_ROOT, lockDir), args.task);
   if (!fs.existsSync(lockPath)) {
     return { active: false, path: lockPath, files: [], error: `task lock not found: ${args.task}` };
   }

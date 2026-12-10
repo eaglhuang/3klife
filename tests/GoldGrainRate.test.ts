@@ -10,7 +10,9 @@ import { assert, TestSuite } from './TestRunner';
 import { parsePriceFormulaConfig } from '../assets/scripts/core/economy/PriceFormula';
 import {
     GoldGrainRateParams,
+    GoldGrainRateQuote,
     computeGoldPerGrain,
+    foodGrainRateFromQuote,
     parseGoldGrainRateParams,
 } from '../assets/scripts/core/economy/GoldGrainRate';
 import rawPriceConfig from '../assets/resources/data/price-formula.provisional.json';
@@ -29,7 +31,9 @@ export function createGoldGrainRateSuite(): TestSuite {
         assert.isTrue(params.provisional);
         assert.equals('gold-grain-rate.v1', params.schema);
         assert.throws(() => parseGoldGrainRateParams({ ...rawRateParams, schema: 'x' }));
-        assert.throws(() => parseGoldGrainRateParams({ ...rawRateParams, bounds: { min: 2, max: 1 } }));
+        assert.throws(() => parseGoldGrainRateParams({ ...rawRateParams, eventBounds: { min: 2, max: 1 } }));
+        assert.throws(() => parseGoldGrainRateParams({ ...rawRateParams, normalGrainPerGold: { min: 15, max: 8 } }));
+        assert.throws(() => parseGoldGrainRateParams({ ...rawRateParams, normalGrainPerGold: { min: 0, max: 8 } }));
         assert.throws(() => parseGoldGrainRateParams({ ...rawRateParams, baseGoldPerGrain: 0 }));
         assert.throws(() => parseGoldGrainRateParams({ ...rawRateParams, grainCategory: '' }));
     });
@@ -61,7 +65,7 @@ export function createGoldGrainRateSuite(): TestSuite {
     });
 
     suite.test('clamp：事件疊加超過上限時被 bounds.max 截住，且標記 clamped', () => {
-        const tight: GoldGrainRateParams = { ...noWobble, bounds: { min: 0.05, max: 0.12 } };
+        const tight: GoldGrainRateParams = { ...noWobble, eventBounds: { min: 0.05, max: 0.12 } };
         const quote = computeGoldPerGrain({ season: SEASON, events: { warActive: true, disasterActive: true } }, priceConfig, tight);
         assert.equals(0.12, quote.goldPerGrain);
         assert.isTrue(quote.clamped);
@@ -83,6 +87,48 @@ export function createGoldGrainRateSuite(): TestSuite {
             values.add(computeGoldPerGrain({ season }, priceConfig, params).factors.fluctuation);
         }
         assert.isTrue(values.size > 1);
+    });
+
+    suite.test('平時行情：1 金換 8～15 糧（goldPerGrain 落在 [1/15, 1/8]）；平時超出時截到平時上限', () => {
+        assert.inRange(params.normalBounds.min, 1 / 15 - 1e-9, 1 / 15 + 1e-9);
+        assert.inRange(params.normalBounds.max, 1 / 8 - 1e-9, 1 / 8 + 1e-9);
+        for (let season = 0; season < 12; season++) {
+            const q = computeGoldPerGrain({ season }, priceConfig, params).goldPerGrain;
+            assert.inRange(q, params.normalBounds.min, params.normalBounds.max);
+        }
+        const pricey = computeGoldPerGrain({ season: SEASON }, priceConfig, { ...noWobble, baseGoldPerGrain: 0.5 });
+        assert.equals(params.normalBounds.max, pricey.goldPerGrain);
+        assert.isTrue(pricey.clamped);
+    });
+
+    suite.test('事件不被平時上限截平：戰爭（約 0.18）高於戰後峰值（約 0.16），且兩者都超出平時上限 0.125', () => {
+        const war = computeGoldPerGrain({ season: SEASON, events: { warActive: true } }, priceConfig, noWobble).goldPerGrain;
+        const peak = computeGoldPerGrain({ season: SEASON, events: { warEndedSeason: SEASON } }, priceConfig, noWobble).goldPerGrain;
+        assert.inRange(war, 0.1799, 0.1801);
+        assert.inRange(peak, 0.1599, 0.1601);
+        assert.isTrue(war > peak);
+        assert.isTrue(peak > params.normalBounds.max);
+    });
+
+    suite.test('食物換糧匯率：本季等於基準時即為 grainValue；戰爭少糧、豐收多糧；區間邊界與事件極端值', () => {
+        const base = params.baseGoldPerGrain;
+        const quoteAt = (goldPerGrain: number): GoldGrainRateQuote => ({
+            goldPerGrain,
+            rawGoldPerGrain: goldPerGrain,
+            factors: { event: 1, fluctuation: 1 },
+            clamped: false,
+        });
+        assert.equals(10, foodGrainRateFromQuote(10, quoteAt(base), base));
+        const war = computeGoldPerGrain({ season: SEASON, events: { warActive: true } }, priceConfig, noWobble);
+        assert.equals(6, foodGrainRateFromQuote(10, war, base));
+        assert.equals(15, foodGrainRateFromQuote(10, quoteAt(params.normalBounds.min), base));
+        assert.equals(8, foodGrainRateFromQuote(10, quoteAt(params.normalBounds.max), base));
+        assert.equals(20, foodGrainRateFromQuote(10, quoteAt(params.eventBounds.min), base));
+        assert.equals(2, foodGrainRateFromQuote(10, quoteAt(params.eventBounds.max), base));
+        assert.equals(1, foodGrainRateFromQuote(1, quoteAt(0.5), base));
+        assert.throws(() => foodGrainRateFromQuote(0, quoteAt(base), base));
+        assert.throws(() => foodGrainRateFromQuote(1.5, quoteAt(base), base));
+        assert.throws(() => foodGrainRateFromQuote(10, quoteAt(0), base));
     });
 
     return suite;
