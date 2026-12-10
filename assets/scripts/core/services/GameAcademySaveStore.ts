@@ -28,10 +28,13 @@ import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger
 import { readSummerCampState } from '../systems/nurture/AcademySummerCamp';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
+import { createNewOnboardingDone, normalizeOnboardingDone } from '../systems/nurture/AcademyOnboardingGuide';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
 export interface PersistedAcademyRecord extends AcademySaveRecord {
     frozenGameTime: GameTimeState;
+    /** 新手引導已完成步驟 id（已套用 normalizeOnboardingDone；跳過 = 全部步驟） */
+    onboardingDone: string[];
 }
 
 /** GameSession 提供給存檔實作的最小介面（同步讀寫記憶體中的紀錄） */
@@ -296,6 +299,8 @@ export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState
         action: before ? action : null,
         acknowledged: record.acknowledged !== false,
         frozenGameTime,
+        // 舊存檔缺欄位 → normalize 補成全部已完成（不打擾舊玩家）
+        onboardingDone: normalizeOnboardingDone(record.onboardingDone),
     };
 }
 
@@ -307,7 +312,11 @@ export function isAcademyRecordActive(record: Readonly<PersistedAcademyRecord> |
 export class GameAcademySaveStore implements IAcademySaveStore {
     constructor(private readonly _port: AcademyRecordPort) {}
 
-    public write(record: AcademySaveRecord): void {
+    /**
+     * onboardingDone 未帶入時沿用既有紀錄的狀態（引導進度不因學府紀錄改寫而回退）；
+     * 沒有既有紀錄時從新遊戲的空進度開始。
+     */
+    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[] }): void {
         if (!record || !isValidAcademySnapshot(record.committed)) {
             throw new Error('學府存檔格式錯誤：committed 快照不合格');
         }
@@ -319,12 +328,16 @@ export class GameAcademySaveStore implements IAcademySaveStore {
         const frozenGameTime = record.before === null || !existing
             ? { ...this._port.gameTime }
             : { ...existing.frozenGameTime };
+        const onboardingDone = record.onboardingDone !== undefined
+            ? normalizeOnboardingDone(record.onboardingDone)
+            : existing ? normalizeOnboardingDone(existing.onboardingDone) : createNewOnboardingDone();
         this._port.setAcademyRecord({
             committed: copyJson(record.committed),
             before: record.before ? copyJson(record.before) : null,
             action: record.action ? copyJson(record.action) : null,
             acknowledged: record.acknowledged,
             frozenGameTime,
+            onboardingDone,
         });
     }
 
