@@ -111,7 +111,7 @@ export function createLifeSkillWorksSuite(): TestSuite {
         const langs = ['zh-TW', 'zh-CN', 'en', 'ja'];
         const parts = langs.map(l => JSON.parse(fs.readFileSync(path.join(DATA, '..', 'i18n', 'parts', `T12.${l}.json`), 'utf8')));
         const ids = new Set<string>();
-        assert.equals(50, catalog.skills.length, '技能數應為 50');
+        assert.equals(52, catalog.skills.length, '技能數應為 52');
         for (const sk of catalog.skills) {
             const e = works.skills[sk.id];
             assert.isTrue(!!e, `缺作品表：${sk.id}`);
@@ -129,11 +129,14 @@ export function createLifeSkillWorksSuite(): TestSuite {
                 if (i > 0) assert.isTrue(w.basePrice > e.works[i - 1].basePrice, `價格須遞增：${w.id}`);
             });
         }
-        assert.equals(200, ids.size, '作品總數應為 200');
+        assert.equals(208, ids.size, '作品總數應為 208');
     });
 
-    suite.test('TC-LIFE-16 送禮 tag：只能是 8 類之一，每件作品最多 2 個', () => {
-        const allowed = new Set(['tag_weapon', 'tag_document', 'tag_meat', 'tag_wine', 'tag_tea', 'tag_book', 'tag_music', 'tag_horse']);
+    suite.test('TC-LIFE-16 送禮 tag：只能是 14 類之一（原 8 類＋新增 6 類），每件作品最多 2 個', () => {
+        const allowed = new Set([
+            'tag_weapon', 'tag_document', 'tag_meat', 'tag_wine', 'tag_tea', 'tag_book', 'tag_music', 'tag_horse',
+            'tag_food', 'tag_cloth', 'tag_craft', 'tag_toy', 'tag_material', 'tag_boat',
+        ]);
         for (const sk of Object.keys(works.skills)) {
             for (const w of works.skills[sk].works) {
                 const tags: string[] = w.tags || [];
@@ -144,14 +147,16 @@ export function createLifeSkillWorksSuite(): TestSuite {
         }
     });
 
-    suite.test('TC-LIFE-16 送禮 tag 覆蓋下限：已補 138 件（PROG-2-11290 的 95 件＋本次 43 件）', () => {
-        let tagged = 0;
+    suite.test('TC-LIFE-16 送禮 tag 全覆蓋：每件作品至少一個送禮 tag', () => {
+        const untagged: string[] = [];
+        let total = 0;
         for (const sk of Object.keys(works.skills)) {
             for (const w of works.skills[sk].works) {
-                if ((w.tags || []).length > 0) tagged++;
+                total++;
+                if ((w.tags || []).length === 0) untagged.push(w.id);
             }
         }
-        assert.isTrue(tagged >= 138, `送禮 tag 覆蓋不足：${tagged} / 138`);
+        assert.equals(0, untagged.length, `缺送禮 tag（共 ${untagged.length}／${total}）：${untagged.slice(0, 5).join('、')}`);
     });
 
     return suite;
