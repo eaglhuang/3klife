@@ -87,7 +87,7 @@
       },
       "bow": {
         "clips": [
-          "sfx_hit_arrow"
+          "sfx_hit_arrow_loud"
         ],
         "volume": [
           0.6,
@@ -156,11 +156,11 @@
         "sfx_atk_thrust"
       ],
       "unit-attack-shield": [
-        "sfx_atk_shield"
+        "sfx_atk_shield_loud"
       ],
       "unit-attack-bow": [
-        "sfx_atk_bow",
-        "sfx_atk_arrow_whoosh"
+        "sfx_atk_bow_loud",
+        "sfx_atk_arrow_whoosh_loud"
       ],
       "unit-attack-primary": [
         "sfx_atk_charge"
@@ -181,8 +181,8 @@
         "sfx_atk_charge"
       ],
       "unit-attack-crossbow": [
-        "sfx_atk_bow",
-        "sfx_atk_arrow_whoosh"
+        "sfx_atk_bow_loud",
+        "sfx_atk_arrow_whoosh_loud"
       ]
     },
     "volume": {
@@ -244,13 +244,13 @@
     "clipDurationMs": {
       "sfx_atk_blade": 420,
       "sfx_atk_thrust": 400,
-      "sfx_atk_bow": 480,
-      "sfx_atk_arrow_whoosh": 500,
-      "sfx_atk_shield": 400,
+      "sfx_atk_bow_loud": 480,
+      "sfx_atk_arrow_whoosh_loud": 500,
+      "sfx_atk_shield_loud": 400,
       "sfx_atk_charge": 550,
       "sfx_hit_blade": 400,
       "sfx_hit_pierce": 350,
-      "sfx_hit_arrow": 300,
+      "sfx_hit_arrow_loud": 300,
       "sfx_hit_clash": 450,
       "sfx_hit_wood": 400,
       "sfx_hit_body_a": 450,
@@ -279,13 +279,13 @@
     "skill7",
     "sfx_atk_blade",
     "sfx_atk_thrust",
-    "sfx_atk_bow",
-    "sfx_atk_arrow_whoosh",
-    "sfx_atk_shield",
+    "sfx_atk_bow_loud",
+    "sfx_atk_arrow_whoosh_loud",
+    "sfx_atk_shield_loud",
     "sfx_atk_charge",
     "sfx_hit_blade",
     "sfx_hit_pierce",
-    "sfx_hit_arrow",
+    "sfx_hit_arrow_loud",
     "sfx_hit_clash",
     "sfx_hit_wood",
     "sfx_hit_body_a",
@@ -371,8 +371,8 @@
         "sfx_atk_charge"
       ],
       "volley": [
-        "sfx_atk_arrow_whoosh",
-        "sfx_hit_arrow"
+        "sfx_atk_arrow_whoosh_loud",
+        "sfx_hit_arrow_loud"
       ],
       "shadow": [
         "teleport"
@@ -412,6 +412,9 @@
       ],
       "warcry": [
         "skill3"
+      ],
+      "fear": [
+        "hurt"
       ],
       "summon": [
         "teleport"
@@ -523,6 +526,10 @@
         0.8
       ],
       "warcry": [
+        0.65,
+        0.8
+      ],
+      "fear": [
         0.65,
         0.8
       ],

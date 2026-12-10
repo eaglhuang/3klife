@@ -19,6 +19,7 @@ import type { HallStagePlacement } from '../../core/systems/HallStagePlanner';
 import { HallMarkStyle, HallStageDecor, hallStageCrowdPose } from '../../core/systems/HallStageCrowdPose';
 import { crowdTintFor, smoothToward, staggerTagRows, type TagBox } from '../../core/systems/HallCrowdVariant';
 import type { HallCrowdReaction } from '../../core/systems/HallCrowdReaction';
+import type { HallPairPoint } from '../../core/systems/HallPairTalk';
 import { HallWander, WANDER_ANIMS, type WanderActorState } from '../../shared/lobby/wanderCore';
 import {
     CanvasSize,
@@ -115,6 +116,13 @@ export class HallStageCrowd extends Component {
     /** 目前在場（含正在退場）的武將 id，測試與外部查詢用 */
     public actorIds(): string[] {
         return Array.from(this._actors.keys());
+    }
+
+    /** 在場武將的舞台座標（同一父節點下，距離可直接比）：相鄰武將互聊用（PROG-2-11395） */
+    public nearbyPoints(): HallPairPoint[] {
+        return Array.from(this._actors.values())
+            .filter((a) => !a.leaving && a.tag.isValid && a.tag.active)
+            .map((a) => ({ id: a.id, x: a.node.position.x, y: a.node.position.y }));
     }
 
     /** 在場且沒在退場的武將名牌節點：大廳武將自己開口時，泡泡以它當錨點（PROG-2-11238） */
