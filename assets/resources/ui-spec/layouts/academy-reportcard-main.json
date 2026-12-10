@@ -155,303 +155,315 @@
         "skinSlot": "academy.reportcard.card.bg"
       },
       {
-        "type": "label",
-        "name": "ReportStatName0",
+        "type": "container",
+        "name": "ReportStatBlock",
         "widget": {
-          "left": "44%",
-          "right": "47%",
-          "top": "17%",
-          "bottom": "76%"
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
         },
-        "id": "reportStatName0",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.body"
-      },
-      {
-        "type": "panel",
-        "name": "ReportStatTrack0",
-        "widget": {
-          "left": "54%",
-          "right": "16%",
-          "top": "19.1%",
-          "bottom": "78.1%"
-        },
-        "skinSlot": "academy.reportcard.track.bg",
         "children": [
           {
-            "type": "panel",
-            "name": "ReportStatFill0",
+            "type": "label",
+            "name": "ReportStatName0",
             "widget": {
-              "left": 0,
-              "top": 0,
-              "bottom": 0
+              "left": "44%",
+              "right": "47%",
+              "top": "17%",
+              "bottom": "76%"
             },
-            "id": "reportStatFill0",
-            "width": 10,
-            "height": 20,
-            "skinSlot": "academy.reportcard.fill.bg"
-          }
-        ]
-      },
-      {
-        "type": "label",
-        "name": "ReportStatValue0",
-        "widget": {
-          "left": "86%",
-          "right": "7%",
-          "top": "17%",
-          "bottom": "76%"
-        },
-        "id": "reportStatValue0",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.value"
-      },
-      {
-        "type": "label",
-        "name": "ReportStatName1",
-        "widget": {
-          "left": "44%",
-          "right": "47%",
-          "top": "25.5%",
-          "bottom": "67.5%"
-        },
-        "id": "reportStatName1",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.body"
-      },
-      {
-        "type": "panel",
-        "name": "ReportStatTrack1",
-        "widget": {
-          "left": "54%",
-          "right": "16%",
-          "top": "27.6%",
-          "bottom": "69.6%"
-        },
-        "skinSlot": "academy.reportcard.track.bg",
-        "children": [
+            "id": "reportStatName0",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.body"
+          },
           {
             "type": "panel",
-            "name": "ReportStatFill1",
+            "name": "ReportStatTrack0",
             "widget": {
-              "left": 0,
-              "top": 0,
-              "bottom": 0
+              "left": "54%",
+              "right": "16%",
+              "top": "19.1%",
+              "bottom": "78.1%"
             },
-            "id": "reportStatFill1",
-            "width": 10,
-            "height": 20,
-            "skinSlot": "academy.reportcard.fill.bg"
-          }
-        ]
-      },
-      {
-        "type": "label",
-        "name": "ReportStatValue1",
-        "widget": {
-          "left": "86%",
-          "right": "7%",
-          "top": "25.5%",
-          "bottom": "67.5%"
-        },
-        "id": "reportStatValue1",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.value"
-      },
-      {
-        "type": "label",
-        "name": "ReportStatName2",
-        "widget": {
-          "left": "44%",
-          "right": "47%",
-          "top": "34%",
-          "bottom": "59%"
-        },
-        "id": "reportStatName2",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.body"
-      },
-      {
-        "type": "panel",
-        "name": "ReportStatTrack2",
-        "widget": {
-          "left": "54%",
-          "right": "16%",
-          "top": "36.1%",
-          "bottom": "61.1%"
-        },
-        "skinSlot": "academy.reportcard.track.bg",
-        "children": [
+            "skinSlot": "academy.reportcard.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ReportStatFill0",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "reportStatFill0",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.reportcard.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ReportStatValue0",
+            "widget": {
+              "left": "86%",
+              "right": "7%",
+              "top": "17%",
+              "bottom": "76%"
+            },
+            "id": "reportStatValue0",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.value"
+          },
+          {
+            "type": "label",
+            "name": "ReportStatName1",
+            "widget": {
+              "left": "44%",
+              "right": "47%",
+              "top": "25.5%",
+              "bottom": "67.5%"
+            },
+            "id": "reportStatName1",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.body"
+          },
           {
             "type": "panel",
-            "name": "ReportStatFill2",
+            "name": "ReportStatTrack1",
             "widget": {
-              "left": 0,
-              "top": 0,
-              "bottom": 0
+              "left": "54%",
+              "right": "16%",
+              "top": "27.6%",
+              "bottom": "69.6%"
             },
-            "id": "reportStatFill2",
-            "width": 10,
-            "height": 20,
-            "skinSlot": "academy.reportcard.fill.bg"
-          }
-        ]
-      },
-      {
-        "type": "label",
-        "name": "ReportStatValue2",
-        "widget": {
-          "left": "86%",
-          "right": "7%",
-          "top": "34%",
-          "bottom": "59%"
-        },
-        "id": "reportStatValue2",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.value"
-      },
-      {
-        "type": "label",
-        "name": "ReportStatName3",
-        "widget": {
-          "left": "44%",
-          "right": "47%",
-          "top": "42.5%",
-          "bottom": "50.5%"
-        },
-        "id": "reportStatName3",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.body"
-      },
-      {
-        "type": "panel",
-        "name": "ReportStatTrack3",
-        "widget": {
-          "left": "54%",
-          "right": "16%",
-          "top": "44.6%",
-          "bottom": "52.6%"
-        },
-        "skinSlot": "academy.reportcard.track.bg",
-        "children": [
+            "skinSlot": "academy.reportcard.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ReportStatFill1",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "reportStatFill1",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.reportcard.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ReportStatValue1",
+            "widget": {
+              "left": "86%",
+              "right": "7%",
+              "top": "25.5%",
+              "bottom": "67.5%"
+            },
+            "id": "reportStatValue1",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.value"
+          },
+          {
+            "type": "label",
+            "name": "ReportStatName2",
+            "widget": {
+              "left": "44%",
+              "right": "47%",
+              "top": "34%",
+              "bottom": "59%"
+            },
+            "id": "reportStatName2",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.body"
+          },
           {
             "type": "panel",
-            "name": "ReportStatFill3",
+            "name": "ReportStatTrack2",
             "widget": {
-              "left": 0,
-              "top": 0,
-              "bottom": 0
+              "left": "54%",
+              "right": "16%",
+              "top": "36.1%",
+              "bottom": "61.1%"
             },
-            "id": "reportStatFill3",
-            "width": 10,
-            "height": 20,
-            "skinSlot": "academy.reportcard.fill.bg"
-          }
-        ]
-      },
-      {
-        "type": "label",
-        "name": "ReportStatValue3",
-        "widget": {
-          "left": "86%",
-          "right": "7%",
-          "top": "42.5%",
-          "bottom": "50.5%"
-        },
-        "id": "reportStatValue3",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.value"
-      },
-      {
-        "type": "label",
-        "name": "ReportStatName4",
-        "widget": {
-          "left": "44%",
-          "right": "47%",
-          "top": "51%",
-          "bottom": "42%"
-        },
-        "id": "reportStatName4",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.body"
-      },
-      {
-        "type": "panel",
-        "name": "ReportStatTrack4",
-        "widget": {
-          "left": "54%",
-          "right": "16%",
-          "top": "53.1%",
-          "bottom": "44.1%"
-        },
-        "skinSlot": "academy.reportcard.track.bg",
-        "children": [
+            "skinSlot": "academy.reportcard.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ReportStatFill2",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "reportStatFill2",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.reportcard.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ReportStatValue2",
+            "widget": {
+              "left": "86%",
+              "right": "7%",
+              "top": "34%",
+              "bottom": "59%"
+            },
+            "id": "reportStatValue2",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.value"
+          },
+          {
+            "type": "label",
+            "name": "ReportStatName3",
+            "widget": {
+              "left": "44%",
+              "right": "47%",
+              "top": "42.5%",
+              "bottom": "50.5%"
+            },
+            "id": "reportStatName3",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.body"
+          },
           {
             "type": "panel",
-            "name": "ReportStatFill4",
+            "name": "ReportStatTrack3",
             "widget": {
-              "left": 0,
-              "top": 0,
-              "bottom": 0
+              "left": "54%",
+              "right": "16%",
+              "top": "44.6%",
+              "bottom": "52.6%"
             },
-            "id": "reportStatFill4",
-            "width": 10,
-            "height": 20,
-            "skinSlot": "academy.reportcard.fill.bg"
+            "skinSlot": "academy.reportcard.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ReportStatFill3",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "reportStatFill3",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.reportcard.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ReportStatValue3",
+            "widget": {
+              "left": "86%",
+              "right": "7%",
+              "top": "42.5%",
+              "bottom": "50.5%"
+            },
+            "id": "reportStatValue3",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.value"
+          },
+          {
+            "type": "label",
+            "name": "ReportStatName4",
+            "widget": {
+              "left": "44%",
+              "right": "47%",
+              "top": "51%",
+              "bottom": "42%"
+            },
+            "id": "reportStatName4",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "ReportStatTrack4",
+            "widget": {
+              "left": "54%",
+              "right": "16%",
+              "top": "53.1%",
+              "bottom": "44.1%"
+            },
+            "skinSlot": "academy.reportcard.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ReportStatFill4",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "reportStatFill4",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.reportcard.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ReportStatValue4",
+            "widget": {
+              "left": "86%",
+              "right": "7%",
+              "top": "51%",
+              "bottom": "42%"
+            },
+            "id": "reportStatValue4",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.value"
+          },
+          {
+            "type": "label",
+            "name": "ReportTag0",
+            "widget": {
+              "left": "44%",
+              "right": "39%",
+              "top": "64%",
+              "bottom": "28%"
+            },
+            "id": "reportTag0",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "ReportTag1",
+            "widget": {
+              "left": "61.5%",
+              "right": "21.5%",
+              "top": "64%",
+              "bottom": "28%"
+            },
+            "id": "reportTag1",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "ReportTag2",
+            "widget": {
+              "left": "79%",
+              "right": "4%",
+              "top": "64%",
+              "bottom": "28%"
+            },
+            "id": "reportTag2",
+            "text": "",
+            "styleSlot": "academy.reportcard.label.hint"
           }
         ]
-      },
-      {
-        "type": "label",
-        "name": "ReportStatValue4",
-        "widget": {
-          "left": "86%",
-          "right": "7%",
-          "top": "51%",
-          "bottom": "42%"
-        },
-        "id": "reportStatValue4",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.value"
-      },
-      {
-        "type": "label",
-        "name": "ReportTag0",
-        "widget": {
-          "left": "44%",
-          "right": "39%",
-          "top": "64%",
-          "bottom": "28%"
-        },
-        "id": "reportTag0",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.hint"
-      },
-      {
-        "type": "label",
-        "name": "ReportTag1",
-        "widget": {
-          "left": "61.5%",
-          "right": "21.5%",
-          "top": "64%",
-          "bottom": "28%"
-        },
-        "id": "reportTag1",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.hint"
-      },
-      {
-        "type": "label",
-        "name": "ReportTag2",
-        "widget": {
-          "left": "79%",
-          "right": "4%",
-          "top": "64%",
-          "bottom": "28%"
-        },
-        "id": "reportTag2",
-        "text": "",
-        "styleSlot": "academy.reportcard.label.hint"
       },
       {
         "type": "button",
