@@ -62,6 +62,7 @@ function kaimengRecord(childId: string, mentorAId: string, mentorBId: string, ch
 function sliceWithPairing(): LineageSaveSlice {
     return {
         kaimeng: { 'child-a': kaimengRecord('child-a', 'm-zhang', 'm-cai', 'm-zhang') },
+        familyArt: {},
         kaimengByYear: { '210': 1 },
         teachLifetime: { 'm-zhang': 5, 'm-cai': 15 },
         teachByYear: { 'm-zhang|210': 1 },

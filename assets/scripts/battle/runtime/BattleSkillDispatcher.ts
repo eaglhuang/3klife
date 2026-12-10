@@ -11,6 +11,7 @@ import {
   TerrainType,
 } from '../../core/config/Constants';
 import { TroopUnit } from '../../core/models/TroopUnit';
+import type { GeneralUnit } from '../../core/models/GeneralUnit';
 import type { SummonSpec } from '../shared/SummonRule';
 import { BattleState } from '../models/BattleState';
 import { BattleCombatResolver } from './BattleCombatResolver';
@@ -43,9 +44,9 @@ import { dispelPick, dispelShieldPct, enemyMassDebuffParamsOf, massDebuffStatuse
 import { ultimateAttackOf } from '../../core/systems/UltimateDamage';
 import { ultimateCastLine, ultimateVitalityLowLine } from '../../core/systems/UltimateScriptLines';
 
-const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
-const ULTIMATE_USED_LINE = '此奧義本場已施放過';
-const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
+export const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
+export const ULTIMATE_USED_LINE = '此奧義本場已施放過';
+export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
 import { COMBO_ULTIMATE_MULTIPLIER, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
@@ -132,17 +133,7 @@ export class BattleSkillDispatcher {
       };
     }
 
-    const result = this.executeBattleSkillRequest({
-      sourceType,
-      ownerUid: casterFaction,
-      generalTemplateId: general.id,
-      battleSkillId: skillId,
-      ultimateId: options.ultimateId ?? null,
-      targetMode: options.targetMode ?? resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
-      timing: BattleSkillTiming.ActiveCast,
-      targetUnitUid: options.targetUnitUid ?? null,
-      targetTileId: options.targetTileId ?? null,
-    });
+    const result = this.executeBattleSkillRequest(this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options));
     // 自身爆發家族奧義施放成功後開窗（SYS-SKILL-ULT-0001）；非爆發奧義 startSelfBurst 原樣回傳
     if (result.applied && options.ultimateId) {
       const state = this.context.state;
@@ -269,13 +260,7 @@ export class BattleSkillDispatcher {
       };
     }
 
-    const request = this.skillSourceTranslator.buildSeedTacticRequest(general, casterFaction, {
-      tacticId: options.tacticId ?? null,
-      battleSkillId: options.battleSkillId ?? general.skillId ?? general.battlePrimarySkillId ?? null,
-      targetMode: options.targetMode,
-      targetUnitUid: options.targetUnitUid ?? null,
-      targetTileId: options.targetTileId ?? null,
-    });
+    const request = this.buildSeedRequest(general, casterFaction, options);
 
     if (request) {
       return this.executeBattleSkillRequest(request);
@@ -287,6 +272,78 @@ export class BattleSkillDispatcher {
       casterFaction,
       options,
     );
+  }
+
+  private buildDirectRequest(
+    generalTemplateId: string,
+    skillId: string,
+    sourceType: SkillSourceType,
+    casterFaction: Faction,
+    options: GeneralSkillCastOptions,
+  ): BattleSkillRequest {
+    return {
+      sourceType,
+      ownerUid: casterFaction,
+      generalTemplateId,
+      battleSkillId: skillId,
+      ultimateId: options.ultimateId ?? null,
+      targetMode: options.targetMode ?? resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
+      timing: BattleSkillTiming.ActiveCast,
+      targetUnitUid: options.targetUnitUid ?? null,
+      targetTileId: options.targetTileId ?? null,
+    };
+  }
+
+  private buildSeedRequest(general: GeneralUnit, casterFaction: Faction, options: GeneralSkillCastOptions): BattleSkillRequest | null {
+    return this.skillSourceTranslator.buildSeedTacticRequest(general, casterFaction, {
+      tacticId: options.tacticId ?? null,
+      battleSkillId: options.battleSkillId ?? general.skillId ?? general.battlePrimarySkillId ?? null,
+      targetMode: options.targetMode,
+      targetUnitUid: options.targetUnitUid ?? null,
+      targetTileId: options.targetTileId ?? null,
+    });
+  }
+
+  /**
+   * 放招前預覽用（唯讀）：回傳「現在按下去」會送進執行器的請求，含奧義攻擊基準與組合奧義倍率。
+   * 天氣、戰法條件或殼戰法擋下時回 null；不扣資源、不發事件、不記已使用。
+   */
+  public planPreviewRequest(
+    casterFaction: Faction,
+    sourceType: SkillSourceType,
+    skillId: string,
+    options: GeneralSkillCastOptions = {},
+  ): BattleSkillRequest | null {
+    const general = this.context.state.getGeneral(casterFaction);
+    if (!general) return null;
+    const request = (sourceType === SkillSourceType.SeedTactic ? this.buildSeedRequest(general, casterFaction, options) : null)
+      ?? this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options);
+    if (!isBattleSkillImplemented(request.battleSkillId)) return null;
+    if (!checkTacticWeather(resolveBattleSkillProfile(request.battleSkillId)?.tags ?? [], this.context.state.weather).allowed) return null;
+    if (!this.checkTacticConditions(request).ok) return null;
+    const usedKey = this.usedUltimateKey(request);
+    if (usedKey && this.usedUltimates.has(usedKey)) return null;
+    return this.withUltimateModifiers(request).request;
+  }
+
+  /** 奧義攻擊基準＋組合奧義倍率；comboName 只有真的加乘時才有值 */
+  private withUltimateModifiers(request: BattleSkillRequest): { request: BattleSkillRequest; comboName: string | null } {
+    const combo = this.findCombo(request);
+    const base = this.withUltimateAttack(request);
+    if (!combo || base.ultimateAttack == null) return { request: base, comboName: null };
+    return { request: { ...base, ultimateAttack: Math.floor(base.ultimateAttack * COMBO_ULTIMATE_MULTIPLIER) }, comboName: combo.name };
+  }
+
+  /** 英靈附體的虛影請求（不判斷本場用過沒有以外的任何副作用）；不觸發回 null。units 為施放後的場上單位 */
+  public planAncestralEcho(request: BattleSkillRequest, units: Iterable<TroopUnit>): BattleSkillRequest | null {
+    if (request.sourceType !== SkillSourceType.Ultimate) return null;
+    const general = this.resolveCasterGeneral(request);
+    if (!general || this.ancestralSpiritUsed.has(general.faction)) return null;
+    if (!isOutnumbered(units, general.faction)) return null;
+    const spiritAttack = ancestralSpiritAttackOf(request.ultimateAttack);
+    if (spiritAttack === null) return null;
+    const ancestorSkillId = this.context.getAncestorSignatureSkillId?.(general.ancestorTemplateId ?? null) ?? null;
+    return { ...request, ultimateAttack: spiritAttack, battleSkillId: ancestorSkillId ?? request.battleSkillId };
   }
 
   public executeBattleSkillRequest(request: BattleSkillRequest): SkillExecutionResult {
@@ -364,14 +421,10 @@ export class BattleSkillDispatcher {
         battleLogLines: [vitalityCheck.reason],
       };
     }
-    const combo = this.findCombo(request);
-    const baseRequest = this.withUltimateAttack(request);
-    const ultimateRequest = combo && baseRequest.ultimateAttack != null
-      ? { ...baseRequest, ultimateAttack: Math.floor(baseRequest.ultimateAttack * COMBO_ULTIMATE_MULTIPLIER) }
-      : baseRequest;
+    const { request: ultimateRequest, comboName } = this.withUltimateModifiers(request);
     const executed = this.skillExecutor.execute(ultimateRequest, this.buildBattleSkillExecutionContext());
-    const comboLine = combo && ultimateRequest !== baseRequest && executed.applied
-      ? `組合奧義：${combo.name}（威力 ×${COMBO_ULTIMATE_MULTIPLIER}）`
+    const comboLine = comboName && executed.applied
+      ? `組合奧義：${comboName}（威力 ×${COMBO_ULTIMATE_MULTIPLIER}）`
       : null;
     const result = comboLine ? { ...executed, battleLogLines: [comboLine, ...executed.battleLogLines] } : executed;
     if (result.applied && request.sourceType === SkillSourceType.Ultimate) {
@@ -435,15 +488,12 @@ export class BattleSkillDispatcher {
    * 祖先虛影以 50% 奧義攻擊基準同步再施放一次；不再扣精力。
    */
   private tryAncestralSpirit(request: BattleSkillRequest, result: SkillExecutionResult): SkillExecutionResult {
+    const echoRequest = this.planAncestralEcho(request, this.context.state.units.values());
     const general = this.resolveCasterGeneral(request);
-    if (!general || this.ancestralSpiritUsed.has(general.faction)) return result;
-    if (!isOutnumbered(this.context.state.units.values(), general.faction)) return result;
-    const spiritAttack = ancestralSpiritAttackOf(request.ultimateAttack);
-    if (spiritAttack === null) return result;
+    if (!echoRequest || !general) return result;
     this.ancestralSpiritUsed.add(general.faction);
-    const ancestorSkillId = this.context.getAncestorSignatureSkillId?.(general.ancestorTemplateId ?? null) ?? null;
     services().event.emit(EVENT_NAMES.BattleSkillNotice, ANCESTRAL_SPIRIT_LOG);
-    const echo = this.skillExecutor.execute({ ...request, ultimateAttack: spiritAttack, battleSkillId: ancestorSkillId ?? request.battleSkillId }, this.buildBattleSkillExecutionContext());
+    const echo = this.skillExecutor.execute(echoRequest, this.buildBattleSkillExecutionContext());
     return {
       ...result,
       deltas: [...result.deltas, ...echo.deltas],
@@ -536,6 +586,11 @@ export class BattleSkillDispatcher {
     });
   }
 
+  /** 位移的落點是否可站：沒有人、且地格狀態不擋進入（實際位移與放招前預覽共用） */
+  public isPushTargetFree(lane: number, depth: number, occupied: boolean): boolean {
+    return !occupied && !tileStateRuleOf(this.context.state.getTileEffect(lane, depth)).blocksOnEnter;
+  }
+
   public buildBattleSkillExecutionContext(): BattleSkillExecutionContext {
     const { state, combatResolver } = this.context;
     return {
@@ -593,7 +648,7 @@ export class BattleSkillDispatcher {
       isCellFreeForPush: (lane: number, depth: number) => {
         if (lane < 0 || lane >= GAME_CONFIG.GRID_LANES || depth < 0 || depth >= GAME_CONFIG.GRID_DEPTH) return false;
         const cell = state.getCell(lane, depth);
-        return !!cell && !cell.occupantId && !tileStateRuleOf(state.getTileEffect(lane, depth)).blocksOnEnter;
+        return !!cell && this.isPushTargetFree(lane, depth, !!cell.occupantId);
       },
       isHazardCell: (lane: number, depth: number) => {
         const effect = state.getTileEffect(lane, depth);
