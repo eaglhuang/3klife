@@ -96,6 +96,8 @@ export interface IResultPopupLike {
     setHighlights?(rows: readonly { key: string; value: string }[] | null): void;
     /** 下一次結算窗改用援兵救場呈現（解圍標題、敗因直接展開，PROG-2-10601）；null＝一般結算 */
     setRelief?(relief: ResultReliefView | null): void;
+    /** 下一次結算窗若是勝利，改用勝利結算版面；null＝舊版結算（PROG-2-11494） */
+    setVictoryView?(view: import('../../ui/components/VictoryResultPresenter').VictoryResultPresentation | null): void;
     /** 勝敗停頓期間先載主將頭像，結算窗開出來不先閃剪影（PROG-2-9427） */
     preloadAvatar?(generalId?: string): void;
     /** 戰場覺醒定格演出（PROG-2-1702） */

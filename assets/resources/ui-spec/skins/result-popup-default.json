@@ -179,6 +179,154 @@
       "color": "#E8BE60",
       "alpha": 200,
       "cornerRadius": 5
+    },
+    "result.card.victory": {
+      "kind": "color-rect",
+      "color": "#160F09",
+      "alpha": 255,
+      "cornerRadius": 16,
+      "borderWidth": 2,
+      "borderColor": "#8A6A2F",
+      "_doc": "PROG-2-11545：勝利結算卡底不透明，避免戰場 HUD 殘影透出"
+    },
+    "result.ornament": {
+      "kind": "color-rect",
+      "color": "#E8BE60",
+      "alpha": 210,
+      "cornerRadius": 3
+    },
+    "result.loot.slot": {
+      "kind": "color-rect",
+      "color": "#1C1410",
+      "alpha": 255,
+      "cornerRadius": 12,
+      "borderWidth": 3,
+      "borderColor": "#6B5226"
+    },
+    "result.lv.badge": {
+      "kind": "color-rect",
+      "color": "#1C1410",
+      "alpha": 240,
+      "cornerRadius": 8,
+      "borderWidth": 1,
+      "borderColor": "#6B5226"
+    },
+    "result.label.victoryTitle": {
+      "kind": "label-style",
+      "fontSize": 96,
+      "lineHeight": 108,
+      "color": "#FFD66B",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "outlineColor": "#4A2E10",
+      "outlineWidth": 5,
+      "letterSpacing": 10
+    },
+    "result.label.section": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "#E8BE60",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "letterSpacing": 3
+    },
+    "result.label.center": {
+      "kind": "label-style",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "#F3E3B8",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.gain": {
+      "kind": "label-style",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "#7BC67B",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "result.label.note": {
+      "kind": "label-style",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#FFD24A",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.badge": {
+      "kind": "label-style",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#F3E3B8",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.mvp": {
+      "kind": "label-style",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#FFD24A",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "result.label.row": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "#F3E3B8",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.lootIcon": {
+      "kind": "label-style",
+      "fontSize": 44,
+      "lineHeight": 50,
+      "color": "#E8BE60",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "result.label.lootName": {
+      "kind": "label-style",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#F3E3B8",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.lootQty": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 40,
+      "color": "#FFFFFF",
+      "horizontalAlign": "RIGHT",
+      "verticalAlign": "BOTTOM",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "outlineColor": "#000000",
+      "outlineWidth": 3
+    },
+    "result.backdrop": {
+      "kind": "color-rect",
+      "color": "#0D0907",
+      "alpha": 255,
+      "cornerRadius": 0,
+      "_doc": "PROG-2-11545：結算全螢幕不透明底，擋住戰場 HUD 殘影"
     }
   }
 }
