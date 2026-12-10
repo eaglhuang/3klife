@@ -13,15 +13,16 @@ import { services } from '../../core/managers/ServiceLoader';
 import { giftForPlayerOrigin } from '../../core/systems/PlayerOriginPick';
 import { PlayerOriginPanel } from './PlayerOriginPanel';
 
-/** 發放開局禮物：銀兩入家族帳本、道具走 addItem。糧草目前只存資料，尚無入帳介面，暫不發。 */
+/** 發放開局禮物：銀兩（wallet.earn）、道具（item.grant）、糧草（grain.grant）一律走共用 API。 */
 export async function grantPlayerOriginGift(originId: string | null): Promise<void> {
     const gift = giftForPlayerOrigin(originId);
     if (!gift) return;
-    const session = services().session;
-    if (gift.silver > 0) session.silverLedger.creditSilver(gift.silver);
+    const api = services().api;
+    if (gift.silver > 0) await api.cmd('wallet.earn', { currency: 'silver', amount: gift.silver, reason: 'origin-gift' });
     for (const item of gift.items) {
-        await session.addItem(item.itemId, item.count);
+        await api.cmd('item.grant', { itemId: item.itemId, qty: item.count, source: 'REWARD', sourceRef: 'origin-gift' });
     }
+    if (gift.grain > 0) await api.cmd('grain.grant', { amount: gift.grain, reason: 'origin-gift' });
 }
 
 /** 掛出出身面板；選定或跳過後寫入、發禮物、存檔，再呼叫 done。 */
