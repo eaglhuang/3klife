@@ -25,6 +25,7 @@ import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
 import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
 import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
+import { readSummerCampState } from '../systems/nurture/AcademySummerCamp';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
@@ -182,6 +183,8 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         ? history.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0).slice(-36)
         : [];
     state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
+    // 夏訓（PROG-2-11574）：缺值或壞值補成 null＝未開始；有效狀態原樣保留，重入不重開、不重算
+    state.summerCamp = readSummerCampState(state.summerCamp);
     if (state.talentAwakenEffect !== undefined) {
         const effect = readTalentAwakenEffect(state.talentAwakenEffect);
         if (effect) state.talentAwakenEffect = effect;
