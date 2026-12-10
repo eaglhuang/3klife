@@ -336,6 +336,18 @@
                   "bottom": "0.5%"
                 },
                 "styleSlot": "academy.ux.label.noticeSmall"
+              },
+              {
+                "type": "label",
+                "name": "AcLineBubble",
+                "id": "acLineBubble",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "40%",
+                  "bottom": "46%"
+                },
+                "styleSlot": "academy.ux.label.noticeSmall"
               }
             ]
           },
@@ -793,7 +805,7 @@
                   "left": "3%",
                   "right": "3%",
                   "top": "36%",
-                  "bottom": "34%"
+                  "bottom": "50%"
                 },
                 "skinSlot": "academy.ux.button.bg",
                 "children": [
@@ -810,6 +822,44 @@
                     "styleSlot": "academy.ux.label.btnInk"
                   }
                 ]
+              },
+              {
+                "type": "button",
+                "name": "AcSummerCamp",
+                "id": "btnAcSummerCamp",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "52%",
+                  "bottom": "34%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcSummerLabel",
+                    "id": "acSummerLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcSummerStatus",
+                "id": "acSummerStatus",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "52%",
+                  "bottom": "34%"
+                },
+                "styleSlot": "academy.ux.label.small"
               },
               {
                 "type": "button",

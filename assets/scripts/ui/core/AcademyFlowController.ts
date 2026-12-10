@@ -29,7 +29,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
-import { createAcademySnapshot, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { createAcademySnapshot, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
     YINGCHUAN_GIMMICK,
@@ -75,6 +75,9 @@ import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } fr
 import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
+import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
+import type { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
+import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -158,7 +161,22 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
+    /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
+    lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
+    /** 學員性格（Loyal／Brave／Wise／Playful）；沒接或不在集合內時選句器退回預設性格 */
+    studentPersonality?(childId: string): string;
 }
+
+/** 快照上記錄最近出現的台詞編號，避免連續重複（選句器 lastLineId 的來源） */
+type AcademySnapshotWithLines = AcademyStateSnapshot & { recentLineIds?: string[] };
+/** 夏訓入口按下去用的方針；方針選擇畫面還沒做，先走兼修（四方針之一，數值在 academy-summer-camp.json） */
+const DEFAULT_SUMMER_CAMP_POLICY: AcademySummerCampPolicy = 'BALANCED';
+/** recentLineIds 最多留幾筆 */
+const RECENT_LINE_LIMIT = 8;
+/** 同一句重複時最多重取幾次 */
+const LINE_RETRY_LIMIT = 3;
+/** 台詞通知入口（買戰法、升學堂、師恩）：這些時機由別處的功能呼叫 */
+export type AcademyNoticeLineKind = 'buy_skill' | 'hall_upgrade' | 'mentor_thanks';
 
 function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, recovered: boolean): AcademySettleSummary {
     return {
@@ -208,6 +226,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _interruptPick: string | null = null;
     /** 已點選、等第二下確認的課程 */
     private _selected: AcademyStatKey | null = null;
+    /** 修業畫面台詞泡泡目前的句子；空字串＝不顯示 */
+    private _line = '';
+    /** 上次看到的學堂等級；回到修業畫面時比對，升了就說升學堂台詞（首次進來只記不說） */
+    private _facilityLevelSeen: number | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -243,6 +265,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcLeave', handler: () => { void this.leave(); } },
             { buttonId: 'btnAcMode', handler: () => { void this.cycleSessionMode(); } },
             { buttonId: 'btnAcRest', handler: () => { void this.act({ actionType: 'REST' }); } },
+            { buttonId: 'btnAcSummerCamp', handler: () => { void this.startSummerCamp(); } },
             { buttonId: 'btnAcConfirm', handler: () => { void this.confirm(); } },
             { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
@@ -281,6 +304,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     public closeAll(): void {
+        this._line = '';
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
@@ -500,6 +524,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._mode = 'idle';
             this._settle = null;
             this._picked = [];
+            this._line = '';
+            await this._sayLine({ kind: 'enroll' });
             this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)));
             this._deps.onChanged?.();
         } catch (err) {
@@ -635,8 +661,52 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._enrollHost) this._enrollHost.node.active = false;
         host.node.active = true;
         this._deps.bringToFront(host);
+        // 升學堂發生在別的畫面（學堂設施）；回到修業畫面時發現等級變高才說台詞
+        const level = record.committed.facilityLevel ?? 0;
+        const levelUp = this._facilityLevelSeen !== null && level > this._facilityLevelSeen;
+        this._facilityLevelSeen = level;
+        if (levelUp) await this._sayLine({ kind: 'hall_upgrade' });
         this._refreshSession();
         this._refreshInterrupt();
+    }
+
+    /**
+     * 夏訓入口（PROG-2-11584）：第 19～23 回合在主畫面按「開始夏訓」，呼叫引擎 startAcademySummerCamp。
+     * 窗口、精力、重入都由引擎判斷；不合條件或落盤失敗就提示並維持原狀。
+     */
+    public async startSummerCamp(): Promise<boolean> {
+        if (this._busy || this._mode !== 'idle') return false;
+        const record = this._store.read();
+        if (!record) return false;
+        this._busy = true;
+        try {
+            let next: AcademyStateSnapshot;
+            try {
+                next = startAcademySummerCamp(record.committed, DEFAULT_SUMMER_CAMP_POLICY);
+            } catch (err) {
+                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._deps.toast(this._notice);
+                this._refreshSession();
+                return false;
+            }
+            this._store.replace({ ...record, committed: next });
+            try {
+                await this._persist();
+            } catch {
+                this._store.replace(record);
+                this._notice = this._t('sess.err.save');
+                this._deps.toast(this._notice);
+                this._refreshSession();
+                return false;
+            }
+            this._notice = '';
+            await this._sayLine({ kind: 'summer_camp' });
+            this._deps.onChanged?.();
+        } finally {
+            this._busy = false;
+        }
+        this._refreshSession();
+        return true;
     }
 
     /**
@@ -676,6 +746,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
+            lineText: this._line,
         }, this._lookup));
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
     }
@@ -691,6 +762,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const before = this._store.read();
         if (!before) return false;
         this._busy = true;
+        this._line = '';
         let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
         try {
             let next: AcademyStateSnapshot;
@@ -746,6 +818,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 const { pointsBefore, pointsAfter } = academySettlePointsFields(before.committed, next);
                 if (pointsAfter > pointsBefore) this._deps.toast(this._t('points_gain', pointsAfter - pointsBefore));
             }
+            const lineEvent = this._lineEventOf(action, before.committed, next);
+            if (lineEvent) await this._sayLine(lineEvent);
             this._deps.onChanged?.();
         } finally {
             this._busy = false;
@@ -756,6 +830,61 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names, reward);
         }
         return true;
+    }
+
+    /**
+     * 這一步該說哪一類台詞（PROG-2-11573）：弱冠、夏訓開始優先於一般的訓練與休息；其餘動作不說話。
+     * 夏訓開始＝這一步讓回合跨進夏訓起點（回合數取自夏訓設定檔，不寫死）。
+     */
+    private _lineEventOf(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): AcademyLineEvent | null {
+        if (action.actionType === 'RESOLVE_INTERRUPT' && prev.pendingInterrupt === 'COMING_OF_AGE') return { kind: 'coming_of_age' };
+        const campStart = summerCampStartTurn();
+        if (!next.graduated && ((prev.currentTurn < campStart && next.currentTurn >= campStart) || (!prev.summerCamp && !!next.summerCamp))) return { kind: 'summer_camp' };
+        if ((next.facilityLevel ?? 0) > (prev.facilityLevel ?? 0)) return { kind: 'hall_upgrade' };
+        if (bondTotalOf(next) > bondTotalOf(prev)) return { kind: 'mentor_thanks' };
+        if (action.actionType === 'TRAIN') {
+            const fx = getAcademyLastTrainFx(next);
+            return fx ? { kind: fx.failed ? 'training_fail' : 'training_success' } : null;
+        }
+        if (action.actionType === 'REST') return { kind: 'rest' };
+        return null;
+    }
+
+    /**
+     * 取一句台詞放進修業畫面的泡泡，並把 lineId 記進快照 recentLineIds（最多 8 筆）。
+     * 沒接台詞庫、沒有進行中的修業或取不到句時泡泡清空並回 false；不丟錯。
+     */
+    private async _sayLine(event: AcademyLineEvent): Promise<boolean> {
+        this._line = '';
+        const bank = this._deps.lineBank;
+        const record = this._store.read();
+        if (!bank || !record) return false;
+        const snap = record.committed as AcademySnapshotWithLines;
+        const recent = snap.recentLineIds ?? [];
+        const personality = this._deps.studentPersonality?.(snap.childId) ?? '';
+        let pick = selectAcademyLine(bank, event, personality, { lastLineId: recent.length > 0 ? recent[recent.length - 1] : null });
+        // 同情境撞到最近出現過的句子就請選句器避開它，重取幾次
+        for (let i = 0; i < LINE_RETRY_LIMIT && pick.lineId && recent.indexOf(pick.lineId) >= 0; i++) {
+            pick = selectAcademyLine(bank, event, personality, { lastLineId: pick.lineId });
+        }
+        if (!pick.text) return false;
+        this._line = pick.text;
+        if (pick.lineId) {
+            snap.recentLineIds = [...recent.filter((id) => id !== pick.lineId), pick.lineId].slice(-RECENT_LINE_LIMIT);
+            this._store.replace(record);
+            await this._persistQuiet();
+        }
+        return true;
+    }
+
+    /**
+     * 買戰法、升學堂、師恩：這三個時機的功能在別處（學識點商店、學堂設施、教官羈絆），
+     * 它們完成後呼叫這裡，修業畫面就會顯示對應台詞。回傳有沒有顯示。
+     */
+    public async noticeLine(kind: AcademyNoticeLineKind): Promise<boolean> {
+        const shown = await this._sayLine({ kind });
+        this._refreshSession();
+        return shown;
     }
 
     /** 訓練演出的獲得跳字：學識點增量與新師承提示 */
@@ -976,6 +1105,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public get trainStatKeys(): readonly AcademyStatKey[] {
         return ACADEMY_STAT_KEYS;
     }
+}
+
+/** 教官好感合計：動作前後比較，上升＝師恩（外出相遇、校內事件） */
+function bondTotalOf(snap: Readonly<AcademyStateSnapshot>): number {
+    return Object.values(snap.schoolMentorBond ?? {}).reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
 }
 
 /** 武將五項屬性（頂層欄位）→ 爆發來源屬性；缺值視為 0 */
