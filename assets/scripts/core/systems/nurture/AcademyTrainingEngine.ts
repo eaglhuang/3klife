@@ -4,7 +4,7 @@
  *
  * - resolveAcademyAction(快照, 動作) → 新快照；輸入快照不會被改動，同一輸入永遠得到同一輸出。
  * - 所有隨機都從快照內的種子鏈取樣，結果寫回 prngSeedHex / stepIndex。
- * - 打斷點：第 12、24 回合開始前（期中考評、弱冠禮）、重大共鳴（Gimmick 倍率 ≥180% 或教官首次彩圈）、第 36 回合後結業。
+ * - 打斷點：第 18、27 回合開始前（期中考評、弱冠禮）、重大共鳴（Gimmick 倍率 ≥180% 或教官首次彩圈）、第 36 回合後結業。
  *   打斷未處理前只接受 RESOLVE_INTERRUPT；學府 Gimmick 可另以 blockingInteraction 擋住訓練（PROG-2-1903）。
  *   AUTO 模式兩者都由引擎代選。
  * - 訓練基礎值等規格未給數字，先放在 ACADEMY_TUNING（暫定，PROG-2-1902）；精力區間在 academy-growth-rules.json 的 energy。
@@ -86,6 +86,9 @@ import {
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
     ACADEMY_TOTAL_TURNS,
+    ACADEMY_YEAR_TURNS,
+    isAcademyYearEnd,
+    academyYearOf,
     academyStatTotal,
     clampAcademyStats,
     AcademyActionPayload,
@@ -255,7 +258,7 @@ export const ACADEMY_SCHOOL_EVENT_ERRORS: readonly string[] = SCHOOL_EVENT_PARSE
 
 /**
  * 校內事件的抽選回合：季首 + 6（回合 7、16、25、34）。
- * 季事件在季首 + 4（5、14、23、32），期中／弱冠在 12、24，兩者都不撞，平時不會互相順延。
+ * 季事件在季首 + 4（5、14、23、32），期中／弱冠在 18、27，兩者都不撞，平時不會互相順延。
  */
 export const SCHOOL_EVENT_DRAW_OFFSET_IN_SEASON = 6;
 
@@ -436,14 +439,14 @@ function tallyYearAfterTrain(state: AcademyStateSnapshot, target: AcademyStatKey
     if (rainbow) state.yearRingByStat = tallyYearRing(state, target).yearRingByStat;
 }
 
-/** 學年末（第 12／24／36 回合結束）：先女神祈禱、五維改為祈禱後值，結業評級才用祈禱後的五維；已祈禱過不重領 */
+/** 學年末（第 18／36 回合結束）：先女神祈禱、五維改為祈禱後值，結業評級才用祈禱後的五維；已祈禱過不重領 */
 function settleYearEndAtTurnEnd(state: AcademyStateSnapshot): void {
     if (state.yearTrainByStat === undefined) return;
-    if (state.currentTurn % ACADEMY_TURNS_PER_YEAR !== 0) return;
-    const year = state.currentTurn / ACADEMY_TURNS_PER_YEAR;
+    if (!isAcademyYearEnd(state.currentTurn)) return;
+    const year = academyYearOf(state.currentTurn);
     if (hasGoddessPrayerFor(state, year)) return;
     const mentors: AcademyPrayerMentor[] = academyCourseRoster(state).map((m) => ({ id: m.id, bond: m.bond, specialty: m.specialty }));
-    const yearStart = state.currentTurn - ACADEMY_TURNS_PER_YEAR;
+    const yearStart = state.currentTurn - ACADEMY_YEAR_TURNS;
     const flawlessYear = !state.chronicles.some((c) => c.title === '訓練失敗' && c.turn > yearStart);
     const outcome = settleYearEndPrayer(state, { year, isFinalYear: state.currentTurn >= ACADEMY_TOTAL_TURNS, mentors, flawlessYear });
     if (!outcome.prayer) return;
@@ -587,8 +590,6 @@ export function failureRateForVigor(vigor: number): number {
 /** 失敗率換成萬分比整數，供確定性 RNG 擲骰（規格的失敗率為小數，取到萬分位即足夠） */
 const FAILURE_RATE_DENOMINATOR = 10000;
 
-/** 一學年的回合數（期中第 12、弱冠第 24、結業第 36 回合為學年末） */
-const ACADEMY_TURNS_PER_YEAR = 12;
 
 /** 在區間內擲骰（含頭尾）：規格 §27-28 的精力隨機區間用 */
 function rollEnergyRange(range: { min: number; max: number }, rng: IDeterministicRng, salt: string): number {
@@ -848,8 +849,8 @@ function applyTalentAwakenEffect(state: AcademyStateSnapshot, trainByStat: Parti
 }
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
-    // 期中考評的回合以 JSON midtermGoal.turn 為準
-    const kind = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn);
+    // 期中考評與弱冠的回合以 JSON midtermGoal.turn／comingOfAgeTurn 為準
+    const kind = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
     if (kind) {
         setInterrupt(state, kind, rng, gimmick);
         return;
@@ -884,7 +885,7 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
     return true;
 }
 
-/** 第 12 回合期中達標：達標給獎勵，未達標輕懲罰；在打斷點出現時就結算，玩家看得到結果 */
+/** 第 18 回合期中達標：達標給獎勵，未達標輕懲罰；在打斷點出現時就結算，玩家看得到結果 */
 function applyMidtermGoal(state: AcademyStateSnapshot): void {
     const goal = ACADEMY_GROWTH_RULES.midtermGoal;
     const moodRules = ACADEMY_GROWTH_RULES.mood;
@@ -963,19 +964,19 @@ function resolveDefaultPrimaryStat(academyId: AcademyId): AcademyStatKey {
 /**
  * 期中是否未達標（唯一判斷來源）：優先讀快照 midtermMissed；
  * 舊存檔沒有此旗標時，改看編年紀錄有沒有「期中未達標」一筆（舊版同樣會寫這筆紀錄）。
- * 以前用「第 12 回合先祖傳承沒觸發」當期中未達標，兩邊會互相矛盾，已統一。
+ * 以前用「期中回合先祖傳承沒觸發」當期中未達標，兩邊會互相矛盾，已統一。
  */
 export function isAcademyMidtermMissed(state: Readonly<AcademyStateSnapshot>): boolean {
     if (typeof state.midtermMissed === 'boolean') return state.midtermMissed;
     return (state.chronicles ?? []).some((c) => c.title === '期中未達標');
 }
 
-function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: 12 | 24, rng: IDeterministicRng): void {
+function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: number, rng: IDeterministicRng): void {
     const legacy = state.legacySupport;
     if (!legacy || legacy.weightedBlueStars === undefined) return;
     const history = state.ancestralInheritHistory ?? [];
     if (history.some((r) => r.turn === turn)) return;
-    const missedMidterm = turn === 24 && isAcademyMidtermMissed(state);
+    const missedMidterm = turn === ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn && isAcademyMidtermMissed(state);
     const targetStat = legacy.primaryStat ?? resolveDefaultPrimaryStat(state.academyId);
     const record = rollAncestralInheritEvent({
         turn,
@@ -993,7 +994,7 @@ function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: 12 | 24,
     }
     state.chronicles.push({
         turn,
-        title: turn === 12 ? '期中先祖遺風覺醒' : '弱冠先祖遺風覺醒',
+        title: turn === ACADEMY_GROWTH_RULES.midtermGoal.turn ? '期中先祖遺風覺醒' : '弱冠先祖遺風覺醒',
         description: `${record.targetStat.toUpperCase()} +${record.statDelta}${record.aptitudeBoostTarget ? `、適性提升(${record.aptitudeBoostTarget})` : ''}`,
         highlightScore: 2,
     });
@@ -1009,17 +1010,17 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
         state.midtermPolicy = optionId as AcademyMidtermPolicy;
         state.chronicles.push({ turn: state.currentTurn, title: '期中考評', description: `選定方針 ${optionId}`, highlightScore: 1 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.midtermPoints, 'midterm');
-        applyAncestralInheritAtTurn(state, 12, rng);
+        applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.turn, rng);
     } else if (kind === 'COMING_OF_AGE' && isLegacyTraitSeed(state, optionId)) {
         if (state.learnedTraits.length < ACADEMY_TRAIT_SLOTS && state.learnedTraits.indexOf(optionId) < 0) state.learnedTraits.push(optionId);
         state.chronicles.push({ turn: state.currentTurn, title: '弱冠加冠禮', description: `承襲先祖門風 ${optionId}`, highlightScore: 2 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
-        applyAncestralInheritAtTurn(state, 24, rng);
+        applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'COMING_OF_AGE') {
         if (state.learnedTactics.length < ACADEMY_TACTIC_SLOTS) state.learnedTactics.push(optionId);
         state.chronicles.push({ turn: state.currentTurn, title: '弱冠加冠禮', description: `領悟 ${optionId}`, highlightScore: 2 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
-        applyAncestralInheritAtTurn(state, 24, rng);
+        applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'GRADUATION') {
         gimmick?.onGraduate?.(state);
         if (state.graduatedCareerMark === undefined) {
