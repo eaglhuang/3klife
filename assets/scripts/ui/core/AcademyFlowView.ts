@@ -7,7 +7,7 @@
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, academyPhaseOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
-import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_ENERGY_MAX, chronicleKindOf, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
@@ -384,7 +384,7 @@ export interface AcademySettleSummary {
     gains: { key: AcademyStatKey; delta: number }[];
     energyBefore: number;
     energyAfter: number;
-    chronicles: { title: string; turn: number; description?: string }[];
+    chronicles: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }[];
     /** 這一步剛天賦覺醒時的效果（PROG-2-11312）；沒覺醒為 undefined */
     awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
     pointsBefore: number;
@@ -413,12 +413,13 @@ export interface SessionViewModel {
     guideStep?: Readonly<AcademyGuideStep> | null;
     /** 戰法庫顯示名；學府戰法（TACA_xx）以語系鍵為準 */
     tacticName?: AcademyTacticNameLookup;
+    /** 學員台詞（PROG-2-11573）：選句器取到的句子，空字串或沒給＝不顯示泡泡 */
+    lineText?: string;
 }
 
 export type AcademyTacticNameLookup = (tacticId: string) => string | undefined;
 
-/** 引擎寫入師承提示紀事的標題與內文格式（AcademyTrainingEngine.grantHint） */
-const HINT_CHRONICLE_TITLE = '師承提示';
+/** 引擎寫入師承提示紀事的內文格式（AcademyTrainingEngine.grantHint；類別看 kind = MASTER_HINT） */
 const HINT_CHRONICLE_DESC = /^獲得提示 (.+)（Lv (\d+)）$/;
 /** 提示清單最多列幾項，其餘併成總數 */
 const HINT_LIST_LIMIT = 3;
@@ -440,8 +441,8 @@ export function academyHintLineText(lookup: AcademyFlowTextLookup, rows: readonl
     return academyTextOf(lookup, `${K}sess.hints`, body);
 }
 
-function chronicleText(lookup: AcademyFlowTextLookup, c: { title: string; turn: number; description?: string }, tacticName?: AcademyTacticNameLookup): string {
-    const hint = c.title === HINT_CHRONICLE_TITLE ? HINT_CHRONICLE_DESC.exec(c.description ?? '') : null;
+function chronicleText(lookup: AcademyFlowTextLookup, c: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }, tacticName?: AcademyTacticNameLookup): string {
+    const hint = chronicleKindOf(c) === 'MASTER_HINT' ? HINT_CHRONICLE_DESC.exec(c.description ?? '') : null;
     const title = hint
         ? academyTextOf(lookup, `${K}sess.hint_chronicle`, academyTacticNameText(lookup, hint[1], tacticName), hint[2])
         : chronicleLineText(c, lookup, tacticName);
@@ -494,7 +495,7 @@ export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<Acade
     const hintLine = academyHintLineText(lookup, settle.hintsGained, tacticName);
     if (hintLine) lines.push(hintLine);
     // 新提示已另起一行，紀事名額留給其他事件
-    const others = settle.chronicles.filter((c) => !hintLine || c.title !== HINT_CHRONICLE_TITLE);
+    const others = settle.chronicles.filter((c) => !hintLine || chronicleKindOf(c) !== 'MASTER_HINT');
     for (const c of others.slice(0, 2)) lines.push(chronicleText(lookup, c, tacticName));
     if (settle.crashWarning > 0) lines.push(academyTextOf(lookup, `${K}settle.warning`, settle.crashWarning));
     return lines.join('\n');
@@ -521,6 +522,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
         acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max),
         acSessNotice: vm.notice,
+        acLineBubble: vm.lineText ?? '',
         acConfirmLabel: t('settle.confirm'),
         acInterruptLabel: t('int.continue'),
         acInterruptText: s.pendingInterrupt ? interruptPopupText(lookup, s.pendingInterrupt, s.seasonEventPending ?? null) : '',
@@ -547,6 +549,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acInterruptBox: vm.mode === 'interrupt' && !vm.interruptHosted,
         btnAcConfirm: vm.mode === 'settling' || vm.mode === 'graduated',
         btnAcMode: vm.mode !== 'graduated',
+        acLineBubble: (vm.lineText ?? '') !== '',
     };
     const enabled: Record<string, boolean> = {
         btnAcLeave: true,
