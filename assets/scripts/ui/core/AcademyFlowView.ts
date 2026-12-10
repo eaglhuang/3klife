@@ -6,7 +6,7 @@
  * key 對應 academy-enroll-main.json 與 academy-session-main.json 的節點 id，
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
-import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, academyPhaseOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_ENERGY_MAX, chronicleKindOf, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
@@ -18,6 +18,11 @@ import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainin
 import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
 import { readSummerCampState, summerCampRules } from '../../core/systems/nurture/AcademySummerCamp';
+import { buildAcademyMidtermGoalView } from '../../core/systems/nurture/AcademyMidtermGoalView';
+import { buildKnowledgeLedgerView } from '../../core/systems/nurture/AcademyKnowledgeLedgerView';
+import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
+import type { AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
+import type { PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
 
 /** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
 const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
@@ -90,6 +95,19 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.summer_start": "開始夏訓",
     "ui.academy.flow.sess.summer_low": "夏訓（精力不足，先休息）",
     "ui.academy.flow.sess.summer_left": "夏訓進行中，還剩 {0} 回合",
+    "ui.academy.flow.sess.midterm_now": "期中目標：目前 {0}／{1}",
+    "ui.academy.flow.sess.midterm_proj": "預估 {0}",
+    "ui.academy.flow.sess.midterm_proj_none": "預估：尚無趨勢",
+    "ui.academy.flow.sess.ledger_open": "學識點帳本",
+    "ui.academy.flow.sess.ledger_close": "關閉",
+    "ui.academy.flow.sess.ledger_row": "{0} {1}",
+    "ui.academy.flow.sess.ledger_recent_row": "{0}・{1} {2}（餘 {3}）",
+    "ui.academy.flow.sess.ledger_none": "尚無紀錄",
+    "ui.academy.flow.sess.prayer_summary": "第 {0} 學年祈禱：主祈願{1}，五維共提升 {2} 點",
+    "ui.academy.flow.sess.prayer_stat_row": "{0} {1}→{2}",
+    "ui.academy.flow.sess.prayer_overflow": "溢出轉成學識點 +{0}",
+    "ui.academy.flow.sess.prayer_clipped": "總量上限扣除 {0}",
+    "ui.academy.flow.sess.prayer_final": "最後衝刺：訓練 {0} 次，彩圈 {1} 圈",
     "ui.academy.flow.sess.blocked": "請先完成清談或事件，才能訓練或休息",
     "ui.academy.flow.sess.err.action": "操作失敗：{0}",
     "ui.academy.flow.sess.err.save": "存檔失敗，本次操作已撤回",
@@ -420,6 +438,10 @@ export interface SessionViewModel {
     tacticName?: AcademyTacticNameLookup;
     /** 學員台詞（PROG-2-11573）：選句器取到的句子，空字串或沒給＝不顯示泡泡 */
     lineText?: string;
+    /** 學識點帳本面板是否打開（主畫面入口鈕切換） */
+    ledgerOpen?: boolean;
+    /** 女神祈禱結果面板：有值＝顯示（演出結束或沒有演出元件時由控制器帶入） */
+    prayer?: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan } | null;
 }
 
 export type AcademyTacticNameLookup = (tacticId: string) => string | undefined;
@@ -644,6 +666,29 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
+    // 期中目標小卡：目標回合（讀 academy-growth-rules.json）之前常駐，顯示目前分、預估分與狀態
+    const midterm = buildAcademyMidtermGoalView({ stats: s.stats, currentTurn: turnShown, recentTotals: s.turnTotalHistory, midtermMissed: s.midtermMissed });
+    texts.acMidtermNow = t('sess.midterm_now', midterm.currentTotal, midterm.goalTotal);
+    texts.acMidtermProj = midterm.trend.projectedTotal === null ? t('sess.midterm_proj_none') : t('sess.midterm_proj', Math.round(midterm.trend.projectedTotal));
+    texts.acMidtermStatus = academyTextOf(lookup, midterm.statusKey);
+    actives.acMidtermCard = vm.mode !== 'graduated' && turnShown <= midterm.goalTurn;
+    // 學識點帳本：入口鈕常駐，面板由 ledgerOpen 控制
+    texts.acLedgerLabel = t('sess.ledger_open');
+    texts.acLedgerCloseLabel = t('sess.ledger_close');
+    actives.btnAcLedger = true;
+    enabled.btnAcLedger = true;
+    const ledgerOpen = vm.ledgerOpen === true;
+    actives.acLedgerBox = ledgerOpen;
+    actives.btnAcLedgerClose = ledgerOpen;
+    enabled.btnAcLedgerClose = ledgerOpen;
+    if (ledgerOpen) Object.assign(texts, ledgerTexts(lookup, s, turnShown));
+    // 女神祈禱結果面板
+    const prayer = vm.prayer ?? null;
+    actives.acPrayerBox = prayer !== null;
+    actives.btnAcPrayerOk = prayer !== null;
+    enabled.btnAcPrayerOk = prayer !== null;
+    texts.acPrayerOkLabel = t('settle.confirm');
+    if (prayer) Object.assign(texts, prayerTexts(lookup, prayer.view, prayer.plan));
     // 阿米導覽（PROG-2-11350）：只在可操作的回合顯示；步驟文字走 academy.guide.* 語系鍵，缺語系退回資料檔的繁中
     const guide = idle ? vm.guideStep ?? null : null;
     actives.acGuideBox = guide !== null;
@@ -661,6 +706,39 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         moodLabels: Object.fromEntries(['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'].map((id) => [id, t(`sess.mood.${id}`)])),
     }, lookup);
     return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills } };
+}
+
+/** 學識點帳本面板文字（資料來自 knowledgeLedger；本學年入帳區間由學年長度常數推得） */
+function ledgerTexts(lookup: AcademyFlowTextLookup, s: Readonly<AcademyStateSnapshot>, turnShown: number): Record<string, string> {
+    const year = academyYearOf(turnShown);
+    const view = buildKnowledgeLedgerView(readSnapshotKnowledgeLedger(s), {
+        yearTurnRange: { fromTurn: (year - 1) * ACADEMY_YEAR_TURNS + 1, toTurn: year * ACADEMY_YEAR_TURNS },
+        facilityLevel: s.facilityLevel ?? 0,
+    });
+    const row = (labelKey: string, amount: number): string => academyTextOf(lookup, `${K}sess.ledger_row`, academyTextOf(lookup, labelKey), amount);
+    const recent = view.recent.map((r) => academyTextOf(lookup, `${K}sess.ledger_recent_row`,
+        academyTextOf(lookup, r.kindKey), academyTextOf(lookup, r.categoryKey), r.amount, r.balanceAfter));
+    const next = view.nextFacility;
+    return {
+        acLedgerTitle: academyTextOf(lookup, view.titleKey),
+        acLedgerBalance: academyTextOf(lookup, view.balanceKey, view.balance),
+        acLedgerIncome: `${academyTextOf(lookup, view.incomeSectionKey)}\n${view.income.map((r) => row(r.labelKey, r.amount)).join('　')}`,
+        acLedgerSpend: `${academyTextOf(lookup, view.spendSectionKey)}\n${view.spend.map((r) => row(r.labelKey, r.amount)).join('　')}`,
+        acLedgerRecent: `${academyTextOf(lookup, view.recentSectionKey)}\n${recent.length > 0 ? recent.join('\n') : academyTextOf(lookup, `${K}sess.ledger_none`)}`,
+        acLedgerNext: next ? `${academyTextOf(lookup, next.needKey, next.price)}　${academyTextOf(lookup, next.statusKey, next.shortBy)}` : '',
+    };
+}
+
+/** 女神祈禱結果面板文字：標題、摘要、五維入帳、溢出與夾限、結業年最後衝刺 */
+function prayerTexts(lookup: AcademyFlowTextLookup, view: AcademyGoddessPrayerView, plan: PrayerFxPlan): Record<string, string> {
+    const lines: string[] = [
+        academyTextOf(lookup, `${K}sess.prayer_summary`, view.year, academyTextOf(lookup, view.mainStatLabelKey), view.totalGain),
+        view.settleRows.map((r) => academyTextOf(lookup, `${K}sess.prayer_stat_row`, academyTextOf(lookup, r.labelKey), r.before, r.after)).join('　'),
+    ];
+    if (view.overflowPoints > 0) lines.push(academyTextOf(lookup, `${K}sess.prayer_overflow`, view.overflowPoints));
+    if (view.clippedTotal > 0) lines.push(academyTextOf(lookup, `${K}sess.prayer_clipped`, view.clippedTotal));
+    if (plan.sprint) lines.push(academyTextOf(lookup, `${K}sess.prayer_final`, plan.sprint.trainCount, plan.sprint.ringCircles));
+    return { acPrayerTitle: academyTextOf(lookup, view.titleKey), acPrayerBody: lines.join('\n') };
 }
 
 /** 導覽文字：語系有就用語系，沒有退回導覽資料檔的繁中 */

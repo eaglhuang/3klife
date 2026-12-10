@@ -779,11 +779,37 @@
                 "id": "acSessPoints",
                 "widget": {
                   "left": "3%",
-                  "right": "3%",
+                  "right": "40%",
                   "top": "3%",
                   "bottom": "87%"
                 },
                 "styleSlot": "academy.ux.label.small"
+              },
+              {
+                "type": "button",
+                "name": "AcLedger",
+                "id": "btnAcLedger",
+                "widget": {
+                  "left": "62%",
+                  "right": "3%",
+                  "top": "3%",
+                  "bottom": "87%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcLedgerLabel",
+                    "id": "acLedgerLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
               },
               {
                 "type": "label",
@@ -1337,6 +1363,232 @@
                       "right": 6
                     },
                     "height": 30,
+                    "styleSlot": "academy.ux.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcMidtermCard",
+            "id": "acMidtermCard",
+            "widget": {
+              "left": "54%",
+              "right": "30%",
+              "top": "16%",
+              "bottom": "74%"
+            },
+            "skinSlot": "academy.ux.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcMidtermNow",
+                "id": "acMidtermNow",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "4%",
+                  "bottom": "66%"
+                },
+                "styleSlot": "academy.ux.label.small"
+              },
+              {
+                "type": "label",
+                "name": "AcMidtermProj",
+                "id": "acMidtermProj",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "36%",
+                  "bottom": "34%"
+                },
+                "styleSlot": "academy.ux.label.small"
+              },
+              {
+                "type": "label",
+                "name": "AcMidtermStatus",
+                "id": "acMidtermStatus",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "68%",
+                  "bottom": "2%"
+                },
+                "styleSlot": "academy.ux.label.small"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcLedgerBox",
+            "id": "acLedgerBox",
+            "widget": {
+              "left": "27%",
+              "right": "30%",
+              "top": "16%",
+              "bottom": "20%"
+            },
+            "skinSlot": "academy.ux.drawer.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcLedgerTitle",
+                "id": "acLedgerTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "2%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.title"
+              },
+              {
+                "type": "label",
+                "name": "AcLedgerBalance",
+                "id": "acLedgerBalance",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "83%"
+                },
+                "styleSlot": "academy.ux.label.body"
+              },
+              {
+                "type": "label",
+                "name": "AcLedgerIncome",
+                "id": "acLedgerIncome",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "17%",
+                  "bottom": "68%"
+                },
+                "styleSlot": "academy.ux.label.wrapLeft"
+              },
+              {
+                "type": "label",
+                "name": "AcLedgerSpend",
+                "id": "acLedgerSpend",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "32%",
+                  "bottom": "53%"
+                },
+                "styleSlot": "academy.ux.label.wrapLeft"
+              },
+              {
+                "type": "label",
+                "name": "AcLedgerRecent",
+                "id": "acLedgerRecent",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "47%",
+                  "bottom": "21%"
+                },
+                "styleSlot": "academy.ux.label.wrapLeft"
+              },
+              {
+                "type": "label",
+                "name": "AcLedgerNext",
+                "id": "acLedgerNext",
+                "widget": {
+                  "left": "3%",
+                  "right": "35%",
+                  "top": "87%",
+                  "bottom": "2%"
+                },
+                "styleSlot": "academy.ux.label.small"
+              },
+              {
+                "type": "button",
+                "name": "AcLedgerClose",
+                "id": "btnAcLedgerClose",
+                "widget": {
+                  "left": "70%",
+                  "right": "3%",
+                  "top": "87%",
+                  "bottom": "2%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcLedgerCloseLabel",
+                    "id": "acLedgerCloseLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcPrayerBox",
+            "id": "acPrayerBox",
+            "widget": {
+              "left": "27%",
+              "right": "30%",
+              "top": "18%",
+              "bottom": "30%"
+            },
+            "skinSlot": "academy.ux.drawer.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcPrayerTitle",
+                "id": "acPrayerTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "3%",
+                  "bottom": "83%"
+                },
+                "styleSlot": "academy.ux.label.title"
+              },
+              {
+                "type": "label",
+                "name": "AcPrayerBody",
+                "id": "acPrayerBody",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "17%",
+                  "bottom": "30%"
+                },
+                "styleSlot": "academy.ux.label.wrapLeft"
+              },
+              {
+                "type": "button",
+                "name": "AcPrayerOk",
+                "id": "btnAcPrayerOk",
+                "widget": {
+                  "left": "30%",
+                  "right": "30%",
+                  "top": "78%",
+                  "bottom": "4%"
+                },
+                "skinSlot": "academy.ux.button.next.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcPrayerOkLabel",
+                    "id": "acPrayerOkLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
                     "styleSlot": "academy.ux.label.button"
                   }
                 ]

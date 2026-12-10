@@ -350,6 +350,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         for (let guard = 0; guard < 80 && h.ctrl.mode !== 'graduated'; guard++) await playTurns(h, 1);
         assert.isTrue(h.port.record!.committed.graduated);
         assert.equals('graduated', h.ctrl.mode);
+        // 結業年女神祈禱先演（結果面板），玩家按確定後才進結業結算
+        assert.isFalse(h.calls.indexOf('graduated:c1') >= 0, '祈禱確認前不開結業結算');
+        await h.ctrl.dismissPrayer();
         assert.isTrue(h.calls.indexOf('graduated:c1') >= 0, '預留給 9191 的呼叫點');
         assert.isFalse(isAcademyRecordActive(h.port.record), '結業後不再凍結外界時間');
     });
