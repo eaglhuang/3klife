@@ -161,7 +161,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals('STRENGTH', state.midtermPolicy);
         assert.equals(ACADEMY_GENERIC_RITE_OPTIONS[0], state.learnedTactics[0]);
         // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
-        const milestones = ['訓練失敗', '學府事件', '期中達標', '期中未達標', '天賦覺醒'];
+        const milestones = ['訓練失敗', '學府事件', '期中達標', '期中未達標', '天賦覺醒', '操練扭傷', '傷勢痊癒', '女神祈禱'];
         assert.equals('期中考評,弱冠加冠禮,大考結業', state.chronicles.map((c) => c.title).filter((t) => milestones.indexOf(t) < 0).join(','));
     });
 
@@ -246,7 +246,9 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
 
     suite.test('TC-CORE-03：作弊級彩圈下，單項 ≤500、總量 ≤2000', () => {
         const cheat: IAcademyGimmickHandler = { ...LUCKY_GIMMICK, onTrain: () => ({ statBonusPct: 5000, extraEnergyCost: -100, gimmickLogs: [] }) };
-        let state = createAcademySnapshot({ ...ADMISSION, controlMode: AcademyControlMode.AUTO }, cheat);
+        // 只驗訓練路徑的上限：女神祈禱（每維 ≤500、未夾總量 2000）另有測試，這裡不掛學年累計
+        const { yearTrainByStat: _t, yearRingByStat: _r, ...noTally } = createAcademySnapshot({ ...ADMISSION, controlMode: AcademyControlMode.AUTO }, cheat);
+        let state = noTally as AcademyStateSnapshot;
         for (let guard = 0; guard < 200 && !state.graduated; guard++) {
             state = resolveAcademyAction(state, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[guard % 5] }, cheat);
             for (const key of ACADEMY_STAT_KEYS) assert.isTrue(state.stats[key] <= ACADEMY_STAT_CAP);

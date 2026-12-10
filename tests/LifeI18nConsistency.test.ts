@@ -71,9 +71,9 @@ export function createLifeI18nConsistencySuite(): TestSuite {
 
     // PROG-2-11149：總檔鍵集合與 zh-TW 完全一致；英文不得殘留中文原文；日文與 zh-TW 相同的條目只准減不准增
     const CJK = /[\u4e00-\u9fff]/;
-    // 467＝原 456 加上 master 新增、日文本來就同字的 11 筆（騎射、穿雲、通商使節、西域商路、金等）；tactic.desc.* 是 master 標記待翻的複本，不計入
-    // 469＝再加 2 筆日文本來就同字：水域地形、導覽標題格式「{0}：{1}」
-    const JA_SAME_AS_ZHTW_CEILING = 469;
+    // 468＝467 加上 PROG-2-11490 新增的 life.find.name.lubu（呂布，日文漢字同字，與既有 張飛／関羽 慣例一致）；467＝原 456 加上 master 新增、日文本來就同字的 11 筆（騎射、穿雲、通商使節、西域商路、金等）；tactic.desc.* 是 master 標記待翻的複本，不計入
+    // 470＝468 再加 2 筆日文本來就同字：水域地形、導覽標題格式「{0}：{1}」
+    const JA_SAME_AS_ZHTW_CEILING = 470;
 
     suite.test('四語系總檔鍵集合與 zh-TW 一致（無缺、無多）', () => {
         for (const lang of LANGS) {

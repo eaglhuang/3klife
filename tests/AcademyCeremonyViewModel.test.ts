@@ -5,8 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { buildAcademyCeremonyViewModel, ACADEMY_CEREMONY_STAT_LABEL_KEYS, ACADEMY_CEREMONY_TALENT_TITLE_KEY } from '../assets/scripts/core/systems/nurture/AcademyCeremonyViewModel';
 import { buildAcademyOutingMenuViewModel, ACADEMY_OUTING_DESTINATIONS, outingEventPlaceKeys } from '../assets/scripts/core/systems/nurture/AcademyOutingMenuViewModel';
-import { academyGradeOf } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
-import { computeRatingScore } from '../assets/scripts/core/systems/NurtureSystem';
+import { academyGradeOf, academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyId, ACADEMY_STAT_CAP, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import zhTW from '../assets/resources/i18n/zh-TW.json';
@@ -43,11 +42,11 @@ export function createAcademyCeremonyViewModelSuite(): TestSuite {
         assert.doesNotThrow(() => buildAcademyCeremonyViewModel(graduated()), '結業後可開典禮');
     });
 
-    suite.test('典禮：評級與評價分沿用成績單規則（與 academyGradeOf、computeRatingScore 一致）', () => {
+    suite.test('典禮：評級與評價分沿用成績單規則（與 academyGradeOf、academyRatingScore 一致）', () => {
         const s = graduated();
         const vm = buildAcademyCeremonyViewModel(s, { careerClass: 'Scholar', startSeason: 1 });
         assert.equals(academyGradeOf(s.stats), vm.grade, '評級');
-        assert.equals(computeRatingScore(s.stats), vm.ratingScore, '評價分');
+        assert.equals(academyRatingScore(s.stats), vm.ratingScore, '評價分');
         assert.equals(vm.grade, vm.reportCard.grade, '與成績單評級相同');
         assert.equals(s.stats.str + s.stats.lea + s.stats.int + s.stats.pol + s.stats.cha, vm.statTotal, '五維合計');
     });

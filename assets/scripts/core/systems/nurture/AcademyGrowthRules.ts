@@ -62,6 +62,15 @@ export interface AcademyGrowthRules {
         metReward: { statDelta: number };
         missPenalty: { energyDelta: number };
     };
+    /** 結業評級分數算法與門檻（12/09 提案 B：單維過 softCapStat 後每 overSlopeDivisor 點算 1 分） */
+    rating: {
+        perStatDivisor: number;
+        softCapStat: number;
+        overSlopeDivisor: number;
+        thresholds: { S: number; A: number; B: number };
+        /** 期中未達標時結業評級分固定扣的點數（12/09 使用者裁定，不補考；建議值 40，待 PM 校準） */
+        midtermMissDeduction: number;
+    };
 }
 
 export const ACADEMY_GROWTH_RULES: AcademyGrowthRules = rulesJson as AcademyGrowthRules;

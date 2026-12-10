@@ -10,8 +10,7 @@
  */
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
-import { ACADEMY_GRADE_SCORE_MIN } from '../../core/systems/nurture/AcademyGraduation';
-import { computeRatingScore } from '../../core/systems/NurtureSystem';
+import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction } from '../../core/systems/nurture/AcademyGraduation';
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { academyTextOf, statLabelText, type AcademyFlowTextLookup, type AcademySessionMode } from './AcademyFlowView';
@@ -176,7 +175,7 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
             statusText: t(`${K}goal.rite_note`), status: 'info', ratio: null, history,
         };
     }
-    const score = computeRatingScore(snapshot.stats as Record<AcademyStatKey, number>);
+    const score = academyRatingScore(snapshot.stats, midtermMissRatingDeduction(snapshot.midtermMissed));
     const next = (['B', 'A', 'S'] as const).find((g) => score < ACADEMY_GRADE_SCORE_MIN[g]);
     const need = ACADEMY_GRADE_SCORE_MIN[next ?? 'S'];
     return {

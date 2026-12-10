@@ -26,19 +26,20 @@ function inputOf(childId: string, startSeason: number, stats: AcademyStats = sta
 export function createAcademyReportCardsSuite(): TestSuite {
     const suite = new TestSuite('AcademyReportCards (G16 報告卡／名冊)');
 
-    suite.test('評級邊界沿用學府門檻（S>=430、A>=400、B>=250）', () => {
+    suite.test('評級邊界沿用學府門檻（S>=620、A>=580、B>=530；12/10 依真引擎模擬校準）', () => {
+        // 前四維固定 200（各 100 分），第五維 >200 時 100 + floor((stat-200)/4)
         const grade = (stats: AcademyStats) => buildAcademyReportCard(inputOf('c', 1, stats)).grade;
-        assert.equals('S', grade(statsOf(200, 200, 200, 200, 60)));   // 430
-        assert.equals('A', grade(statsOf(200, 200, 200, 200, 58)));   // 429
-        assert.equals('A', grade(statsOf(160, 160, 160, 160, 160)));  // 400
-        assert.equals('B', grade(statsOf(158, 160, 160, 160, 160)));  // 399
-        assert.equals('B', grade(statsOf(100, 100, 100, 100, 100)));  // 250
-        assert.equals('C', grade(statsOf(100, 100, 100, 100, 98)));   // 249
+        assert.equals('S', grade(statsOf(200, 200, 200, 200, 680)));  // 620
+        assert.equals('A', grade(statsOf(200, 200, 200, 200, 679)));  // 619
+        assert.equals('A', grade(statsOf(200, 200, 200, 200, 520)));  // 580
+        assert.equals('B', grade(statsOf(200, 200, 200, 200, 519)));  // 579
+        assert.equals('B', grade(statsOf(200, 200, 200, 200, 320)));  // 530
+        assert.equals('C', grade(statsOf(200, 200, 200, 200, 319)));  // 529
     });
 
-    suite.test('RatingScore 每維 floor(stat/2) 上限 100，總和與 statTotal 正確', () => {
+    suite.test('RatingScore 每維 200 內 floor(stat/2)、200 以上每 4 點 1 分，總和與 statTotal 正確', () => {
         const card = buildAcademyReportCard(inputOf('c', 1, statsOf(999, 200, 61, 0, 40)));
-        assert.equals(100 + 100 + 30 + 0 + 20, card.ratingScore);
+        assert.equals((100 + 199) + 100 + 30 + 0 + 20, card.ratingScore);   // 999 → 100 + floor(799/4)=299
         assert.equals(999 + 200 + 61 + 0 + 40, card.statTotal);
     });
 
@@ -126,7 +127,7 @@ export function createAcademyReportCardsSuite(): TestSuite {
     });
 
     suite.test('歷屆名冊列標 source=academy，欄位與培育格式對齊，可被既有檢視列讀取', () => {
-        const card = buildAcademyReportCard(inputOf('kid', 7, statsOf(200, 200, 200, 200, 60)));
+        const card = buildAcademyReportCard(inputOf('kid', 7, statsOf(200, 200, 200, 200, 680)));
         const row = buildAcademyRecordRow(card);
         assert.equals('academy', row.source ?? '');
         assert.equals('S', row.rating);
