@@ -349,7 +349,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(h.interruptHost.last!.actives.interruptOption0, '期中有三個方針');
         for (let guard = 0; guard < 80 && h.ctrl.mode !== 'graduated'; guard++) {
             // 結業確認打斷一解完就停：之後再按「確認」會關畫面並清掉祈禱面板（離開畫面本來就要清）
-            if (h.ctrl.mode === 'interrupt') { await h.ctrl.resolveInterrupt(); if (h.ctrl.mode === 'graduated') break; }
+            if (h.ctrl.mode === 'interrupt') { await h.ctrl.resolveInterrupt(); if ((h.ctrl.mode as string) === 'graduated') break; }
             await playTurns(h, 1);
         }
         assert.isTrue(h.port.record!.committed.graduated);
