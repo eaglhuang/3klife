@@ -213,7 +213,7 @@ import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
 import { AcademyApiClient } from '../core/AcademyApi';
 import { ancestralInheritToastText, newAncestralInheritViews } from '../core/AcademyInheritView';
-import { buildAcademyEmptyGuardViewState, academyEnrollCandidateAges } from '../core/AcademyEmptyGuardView';
+import { buildAcademyEmptyGuardViewState, academyEnrollCandidateAges, type AcademyEmptyGuardViewState } from '../core/AcademyEmptyGuardView';
 import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
 import { ClanShrineController } from '../core/ClanShrineController';
 import { ChildGrowthPopupController, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
@@ -2162,26 +2162,51 @@ export class LobbyScene extends Component {
         const guard = buildAcademyEmptyGuardViewState({ candidateAges, minEnrollAge });
 
         if (!guard.canOpenEnrollView) {
-            let message = guard.messageKey ? services().i18n.t(guard.messageKey, String(guard.messageParams?.minAge ?? minEnrollAge)) : '學府尚未招募及冠門生';
-            if (guard.messageKey === 'ui.academy.empty_guard.too_young_desc') {
-                message = services().i18n.t(guard.messageKey, String(guard.messageParams?.currentAge ?? 0), String(guard.messageParams?.minAge ?? minEnrollAge), String(guard.messageParams?.yearsRemaining ?? 1));
-            }
-            services().event.emit('SHOW_TOAST', { message, duration: 3.5 });
-
-            if (guard.actionRedirectRoute === 'matchmaker') {
-                const offer = session.matchmakerOffer();
-                if (offer.open) {
-                    this._enqueueMatchmakerGuide({
-                        promptType: 'first-visit',
-                        candidates: offer.candidates,
-                        remaining: offer.remaining,
-                    });
-                }
-            }
+            this._enqueueAcademyEmptyGuide(guard);
             return;
         }
 
         void flow.openFromMenu();
+    }
+
+    /** 學府空狀態：不開空列表、不只跳 toast；排入大廳導流卡（說明還差幾季＋導引鈕，PROG-2-11284） */
+    private _enqueueAcademyEmptyGuide(guard: AcademyEmptyGuardViewState): void {
+        const i18n = services().i18n;
+        const params = guard.messageParams ?? {};
+        const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_seasons_desc'
+            ? i18n.t(guard.messageKey, String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
+            : i18n.t(guard.messageKey ?? 'ui.academy.empty_guard.no_child_desc', String(params.minAge ?? 0));
+        const route = guard.actionRedirectRoute;
+        this._guideQueue.enqueue({
+            id: 'academy-empty-guide',
+            priority: 'academy-empty',
+            markStyle: PROMOTION_MARK_STYLE,
+            guideSpeech: speech,
+            acceptLabel: guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : '知道了',
+            declineLabel: '稍後再議',
+            actionId: 'academy-empty-guide',
+            onAccept: () => {
+                this._guideQueue.dequeue('academy-empty-guide');
+                this._lobbyHall?.refreshStage(Date.now() / 1000);
+                if (route === 'nurture') {
+                    this._openNurtureFlow();
+                } else if (route === 'matchmaker') {
+                    const offer = services().session.matchmakerOffer();
+                    if (offer.open) {
+                        this._enqueueMatchmakerGuide({
+                            promptType: 'first-visit',
+                            candidates: offer.candidates,
+                            remaining: offer.remaining,
+                        });
+                    }
+                }
+            },
+            onDecline: () => {
+                this._guideQueue.dequeue('academy-empty-guide');
+                this._lobbyHall?.refreshStage(Date.now() / 1000);
+            },
+        });
+        this._lobbyHall?.refreshStage(Date.now() / 1000);
     }
 
     /**

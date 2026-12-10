@@ -1529,6 +1529,7 @@
   "ui.academy.empty_guard.btn_go_nurture": "Return to Nurture",
   "ui.feature_unlock.default_title": "New Features Unlocked",
   "ui.academy.empty_guard.too_young_desc": "The young heir is only {0} years old—still {2} year(s) until age {1}! Don't rush them, let's nurture them back home first!",
+  "ui.academy.empty_guard.too_young_seasons_desc": "The young heir is {0} now, and enrollment needs age {1}. {2} more season(s) to go. No rush, let's nurture them at home first!",
   "ui.academy.empty_guard.no_child_title": "Academy Gatekeeper",
   "ui.academy.empty_guard.btn_go_matchmaker": "Visit Matchmaker",
   "ui.feature_unlock.btn_explore": "Explore Now",
