@@ -33,7 +33,7 @@ import { TileBuffInfoCard, type TileBuffInfoLines } from './TileBuffInfoCard';
 import { TileBuffStepFx, getTileBuffStepFxConfig } from './TileBuffStepFx';
 import { cellHalfWidthFromProbe } from '../shared/TileBuffStepFxMath';
 import { battleGlyphLabel } from '../shared/BattleLogLabel';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 
 /** 圖示比頭頂的（36）大一點：棋盤上是要讓玩家「找得到」的目標 */
 const ICON_RADIUS = 22;

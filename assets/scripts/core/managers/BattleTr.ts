@@ -6,7 +6,7 @@
  * {0}{1}… 佔位符由本函式代入，與 I18nSystem 的 t 寫法一致。
  * 純邏輯檔（shared/）不要 import 這裡，改接收 tr 參數。
  */
-import { services } from '../../core/managers/ServiceLoader';
+import { services } from './ServiceLoader';
 
 export function battleTr(key: string, fallback: string, ...args: (string | number)[]): string {
   let text = fallback;
