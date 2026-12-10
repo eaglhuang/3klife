@@ -192,7 +192,7 @@ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademySt
         gains: ACADEMY_STAT_KEYS.map((key) => ({ key, delta: next.stats[key] - prev.stats[key] })),
         energyBefore: prev.energy,
         energyAfter: next.energy,
-        chronicles: next.chronicles.slice(prev.chronicles.length).map((c) => ({ kind: c.kind, title: c.title, turn: c.turn, description: c.description })),
+        chronicles: next.chronicles.slice(prev.chronicles.length).map((c) => ({ kind: c.kind, title: c.title, turn: c.turn, description: c.description, descArgs: c.descArgs })),
         // 這一步剛覺醒（前一步還沒有效果）才顯示一行
         ...(next.talentAwakenEffect && !prev.talentAwakenEffect
             ? { awaken: { stat: next.talentAwakenEffect.stat, skillPoints: next.talentAwakenEffect.skillPoints, trainGainPct: next.talentAwakenEffect.trainGainPct } }

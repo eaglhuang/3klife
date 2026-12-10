@@ -7,7 +7,7 @@
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
-import { ACADEMY_ENERGY_MAX, chronicleKindOf, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
@@ -448,6 +448,12 @@ export type AcademyTacticNameLookup = (tacticId: string) => string | undefined;
 
 /** 引擎寫入師承提示紀事的內文格式（AcademyTrainingEngine.grantHint；類別看 kind = MASTER_HINT） */
 const HINT_CHRONICLE_DESC = /^獲得提示 (.+)（Lv (\d+)）$/;
+/** 師承提示紀事的〔提示 id, 等級〕：新紀錄讀 descArgs（PROG-2-11585）；舊存檔解析繁中文字 */
+function masterHintParts(c: { description?: string; descArgs?: readonly (string | number)[] }): [string, string] | null {
+    if (isAcademyChronicleDescKey(c.description) && c.descArgs && c.descArgs.length >= 2) return [String(c.descArgs[0]), String(c.descArgs[1])];
+    const m = HINT_CHRONICLE_DESC.exec(c.description ?? '');
+    return m ? [m[1], m[2]] : null;
+}
 /** 提示清單最多列幾項，其餘併成總數 */
 const HINT_LIST_LIMIT = 3;
 
@@ -468,10 +474,10 @@ export function academyHintLineText(lookup: AcademyFlowTextLookup, rows: readonl
     return academyTextOf(lookup, `${K}sess.hints`, body);
 }
 
-function chronicleText(lookup: AcademyFlowTextLookup, c: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }, tacticName?: AcademyTacticNameLookup): string {
-    const hint = chronicleKindOf(c) === 'MASTER_HINT' ? HINT_CHRONICLE_DESC.exec(c.description ?? '') : null;
+function chronicleText(lookup: AcademyFlowTextLookup, c: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string; descArgs?: readonly (string | number)[] }, tacticName?: AcademyTacticNameLookup): string {
+    const hint = chronicleKindOf(c) === 'MASTER_HINT' ? masterHintParts(c) : null;
     const title = hint
-        ? academyTextOf(lookup, `${K}sess.hint_chronicle`, academyTacticNameText(lookup, hint[1], tacticName), hint[2])
+        ? academyTextOf(lookup, `${K}sess.hint_chronicle`, academyTacticNameText(lookup, hint[0], tacticName), hint[1])
         : chronicleLineText(c, lookup, tacticName);
     return academyTextOf(lookup, `${K}settle.chronicle`, title, c.turn);
 }

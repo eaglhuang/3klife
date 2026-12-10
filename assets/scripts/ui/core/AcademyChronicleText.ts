@@ -10,9 +10,13 @@
  * 未知的內部鍵一律換成 `ui.academy.chronicle.unknown`，不外露原字串。
  */
 import {
+    ACADEMY_CHRONICLE_DESC_KEY_PREFIX,
+    ACADEMY_CHRONICLE_DESC_ZH_TW,
     ACADEMY_CHRONICLE_TITLE_ZH_TW,
     academyChronicleTitleKey,
     chronicleKindOf,
+    isAcademyChronicleDescKey,
+    type AcademyChronicleDescName,
     type AcademyChronicleKind,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
@@ -30,6 +34,7 @@ export interface AcademyChronicleLike {
     kind?: AcademyChronicleKind;
     title: string;
     description?: string;
+    descArgs?: readonly (string | number)[];
     turn: number;
 }
 
@@ -88,9 +93,22 @@ export function chronicleTitleText(entry: Readonly<AcademyChronicleLike>, lookup
     return humanizeChronicleKeys(entry.title, lookup, idName);
 }
 
-/** 紀事的內文；沒有內文時回傳空字串 */
+/**
+ * 紀事的內文；沒有內文時回傳空字串。
+ * - 新紀錄：description 為 i18n 鍵（PROG-2-11585），由語系表取模板，{0}、{1}… 代入 descArgs；
+ *   參數若是字串，先經 humanizeChronicleKeys 換名（屬性鍵、印記、適性）。語系表缺鍵時退回 zh-TW。
+ * - 舊存檔：description 為繁中文字，沿用既有的鍵名換字處理（純中文時原樣顯示）。
+ */
 export function chronicleDetailText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
-    return entry.description ? humanizeChronicleKeys(entry.description, lookup, idName) : '';
+    if (!entry.description) return '';
+    if (!isAcademyChronicleDescKey(entry.description)) return humanizeChronicleKeys(entry.description, lookup, idName);
+    const name = entry.description.slice(ACADEMY_CHRONICLE_DESC_KEY_PREFIX.length) as AcademyChronicleDescName;
+    const template = textOf(lookup, entry.description, ACADEMY_CHRONICLE_DESC_ZH_TW[name] ?? entry.description);
+    const args = (entry.descArgs ?? []).map((arg) => (typeof arg === 'number' ? String(arg) : humanizeChronicleKeys(arg, lookup, idName)));
+    return template.replace(/\{(\d+)\}/g, (match, index: string) => {
+        const value = args[Number(index)];
+        return value === undefined ? match : value;
+    }).trim();
 }
 
 /** 單行紀事：標題，有內文時接「：內文」 */
