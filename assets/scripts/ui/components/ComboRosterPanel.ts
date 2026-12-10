@@ -8,6 +8,7 @@
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, UITransform } from 'cc';
 import { comboRowText, type ComboEntry, type ComboLookup, type ComboNameOf } from '../../core/systems/ComboRoster';
 import { currentRealPerDesign, readableScaleFor } from '../core/BattleReadableScale';
+import { LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 
 const { ccclass } = _decorator;
 
@@ -15,6 +16,8 @@ const NODE_NAME = 'ComboRosterPanel';
 const ROWS = 6;
 /** 觸控目標最小高度（設計單位） */
 const BUTTON_H = 52;
+/** 入口鈕在標題列內的最大高度（設計像素）；標題列下方就是主將列 */
+const ENTRY_TITLE_ROW_MAX_H = 60;
 /** 入口鈕觸控下限：實際像素 44（比共用的 TOUCH_MIN_REAL_PX 40 嚴，只影響本入口鈕） */
 const ENTRY_TOUCH_MIN_REAL_PX = 44;
 /** 入口鈕字級基準（設計字高）與實際像素下限：窄螢幕（812x375）字級放大到約 12px 以上 */
@@ -78,6 +81,28 @@ export class ComboRosterPanel extends Component {
         return panel;
     }
 
+    /** 出征編制視窗開著時，大廳的首年目標橫幅與榮譽牆讓位（不蓋標題列與主將），關閉時還原；只還原本面板收起的 */
+    private readonly hiddenOverlays: Node[] = [];
+
+    protected onEnable(): void {
+        let host: Node | null = this.node;
+        while (host && host.name !== 'SortieSetupHost') host = host.parent;
+        const lobby = host?.parent;
+        if (!lobby) return;
+        for (const name of LOBBY_OVERLAY_NODE_NAMES) {
+            const overlay = lobby.getChildByName(name);
+            if (overlay?.active) {
+                overlay.active = false;
+                this.hiddenOverlays.push(overlay);
+            }
+        }
+    }
+
+    protected onDisable(): void {
+        for (const overlay of this.hiddenOverlays) if (overlay.isValid) overlay.active = true;
+        this.hiddenOverlays.length = 0;
+    }
+
     /** 編制改變後重算；同時更新入口鈕上的可用組數 */
     public refresh(): void {
         if (!this.deps) return;
@@ -95,8 +120,9 @@ export class ComboRosterPanel extends Component {
         this.deps = deps;
         // 入口鈕放在標題列的標題與關閉鈕之間
         const metrics = entryButtonMetrics(currentRealPerDesign());
-        // 上緣固定在標題列位置，高度變高時往下長
-        this.entry = this.button(this.node, 'Entry', width * 0.4, width * 0.12, height / 2 - 16 - metrics.height / 2, () => this.open(), metrics);
+        // 上緣固定在標題列位置；高度不超過標題列（卡片上緣 12～72），免得在小螢幕變高後蓋住下方的主將列與更換主將鈕
+        const entryH = Math.min(metrics.height, ENTRY_TITLE_ROW_MAX_H);
+        this.entry = this.button(this.node, 'Entry', width * 0.4, width * 0.12, height / 2 - 12 - entryH / 2, () => this.open(), { ...metrics, height: entryH });
 
         const sheet = this.child(this.node, 'Sheet', width, height);
         sheet.addComponent(BlockInputEvents);

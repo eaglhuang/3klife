@@ -295,7 +295,7 @@
                 "name": "BtnToggleSceneGambit",
                 "id": "btnToggleSceneGambit",
                 "widget": {
-                  "top": 586,
+                  "top": 526,
                   "left": 8
                 },
                 "height": 40,
@@ -325,7 +325,7 @@
                   "left": 8,
                   "right": 484
                 },
-                "height": 300,
+                "height": 240,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -363,7 +363,7 @@
                       "left": 20,
                       "right": 20
                     },
-                    "height": 112,
+                    "height": 70,
                     "text": "",
                     "styleSlot": "sortie.label.body"
                   },
@@ -458,7 +458,7 @@
                   "left": 484,
                   "right": 8
                 },
-                "height": 300,
+                "height": 240,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -496,7 +496,7 @@
                       "left": 20,
                       "right": 20
                     },
-                    "height": 112,
+                    "height": 70,
                     "text": "",
                     "styleSlot": "sortie.label.body"
                   },
@@ -588,7 +588,7 @@
                 "name": "SortieSummary",
                 "id": "sortieSummary",
                 "widget": {
-                  "top": 490,
+                  "top": 430,
                   "left": 8,
                   "right": 8
                 },
@@ -601,7 +601,7 @@
                 "name": "SortiePredict",
                 "id": "sortiePredict",
                 "widget": {
-                  "top": 552,
+                  "top": 492,
                   "left": 8,
                   "right": 8
                 },
@@ -614,7 +614,7 @@
                 "name": "SortieNotice",
                 "id": "sortieNotice",
                 "widget": {
-                  "top": 632,
+                  "top": 572,
                   "left": 8,
                   "right": 8
                 },
@@ -627,7 +627,7 @@
                 "name": "BtnSavePreset",
                 "id": "btnSavePreset",
                 "widget": {
-                  "top": 800,
+                  "top": 704,
                   "left": 244
                 },
                 "height": 48,
@@ -654,7 +654,7 @@
                 "name": "BtnApplyPreset",
                 "id": "btnApplyPreset",
                 "widget": {
-                  "top": 800,
+                  "top": 704,
                   "left": 420
                 },
                 "height": 48,
@@ -681,47 +681,20 @@
                 "name": "RecommendReasonLabel",
                 "id": "recommendReasonLabel",
                 "widget": {
-                  "top": 672,
+                  "top": 612,
                   "left": 8,
                   "right": 8
                 },
-                "height": 116,
+                "height": 80,
                 "text": "",
                 "styleSlot": "sortie.label.body"
-              },
-              {
-                "type": "button",
-                "name": "BtnRecommend",
-                "id": "btnRecommend",
-                "widget": {
-                  "top": 800,
-                  "left": 8
-                },
-                "height": 48,
-                "width": 220,
-                "skinSlot": "sortie.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnRecommendLabel",
-                    "id": "recommendLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 40,
-                    "text": "一鍵推薦編制",
-                    "styleSlot": "sortie.label.button"
-                  }
-                ]
               },
               {
                 "type": "button",
                 "name": "BtnConfirmSortie",
                 "id": "btnConfirmSortie",
                 "widget": {
-                  "top": 800,
+                  "top": 704,
                   "right": 8
                 },
                 "height": 48,
@@ -751,7 +724,7 @@
             "id": "sortieRosterStrip",
             "widget": {
               "top": 856,
-              "left": 260,
+              "left": 292,
               "right": 24
             },
             "height": 128,
@@ -766,7 +739,7 @@
               "left": 24
             },
             "height": 48,
-            "width": 220,
+            "width": 176,
             "skinSlot": "sortie.button.bg",
             "children": [
               {
@@ -789,11 +762,11 @@
             "name": "BtnUndoBestLineup",
             "id": "btnUndoBestLineup",
             "widget": {
-              "top": 912,
-              "left": 24
+              "top": 856,
+              "left": 206
             },
-            "height": 40,
-            "width": 220,
+            "height": 48,
+            "width": 72,
             "skinSlot": "sortie.button.bg",
             "children": [
               {
@@ -807,6 +780,33 @@
                 },
                 "height": 32,
                 "text": "復原",
+                "styleSlot": "sortie.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnRecommend",
+            "id": "btnRecommend",
+            "widget": {
+              "top": 912,
+              "left": 24
+            },
+            "height": 48,
+            "width": 254,
+            "skinSlot": "sortie.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnRecommendLabel",
+                "id": "recommendLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "一鍵推薦編制",
                 "styleSlot": "sortie.label.button"
               }
             ]

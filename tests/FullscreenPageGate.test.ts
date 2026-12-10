@@ -13,6 +13,7 @@ export function createFullscreenPageGateSuite(): TestSuite {
         assert.isTrue(isFullscreenPageNode('AcademyEnrollHost'));
         assert.isTrue(isFullscreenPageNode('AcademySessionHost'));
         assert.isTrue(isFullscreenPageNode('DomesticHost'));
+        assert.isTrue(isFullscreenPageNode('SortieSetupHost'));
         assert.isTrue(!isFullscreenPageNode('DailyReportHost'));
         assert.isTrue(!isFullscreenPageNode('Year1GoalsHost'));
     });

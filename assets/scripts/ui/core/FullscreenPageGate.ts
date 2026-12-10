@@ -6,11 +6,12 @@
  * 從 qa 直入或修業入口進入時，三國日報與季報又先蓋住畫面。
  */
 
-/** 會蓋住大廳、需要整頁顯示的宿主（學府入學、修業、內政）；名稱與 LobbyScene 掛載時的節點名一致 */
+/** 會蓋住大廳、需要整頁顯示的宿主（學府入學、修業、內政、出征編制）；名稱與 LobbyScene 掛載時的節點名一致 */
 export const FULLSCREEN_PAGE_NODE_NAMES: ReadonlySet<string> = new Set([
     'AcademyEnrollHost',
     'AcademySessionHost',
     'DomesticHost',
+    'SortieSetupHost',
 ]);
 
 /** 全畫面頁開啟時要暫時隱藏的大廳浮層（首年目標面板、榮譽牆全頁與入口；入口名同 LobbyEntryButtons 的 HONOR_WALL_ENTRY_NODE_NAME） */
