@@ -27,7 +27,7 @@
           "vCenter": true
         },
         "width": 720,
-        "height": 568,
+        "height": 936,
         "skinSlot": "academy.graduation.card.bg",
         "children": [
           {
@@ -142,6 +142,167 @@
                   "right": 12
                 },
                 "height": 60,
+                "text": "",
+                "styleSlot": "academy.graduation.label.body"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcademyGraduationShopBox",
+            "id": "academyGradShopBox",
+            "widget": {
+              "top": 488,
+              "left": 24,
+              "right": 24
+            },
+            "height": 236,
+            "skinSlot": "academy.graduation.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyGraduationShopBalanceLabel",
+                "id": "academyGradShopBalance",
+                "widget": {
+                  "top": 8,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "academy.graduation.label.body"
+              },
+              {
+                "type": "button",
+                "name": "AcademyGraduationBuyButton0",
+                "id": "btnAcademyGradBuy0",
+                "widget": {
+                  "top": 44,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 40,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyGraduationShopRowLabel0",
+                    "id": "academyGradShopRow0",
+                    "widget": {
+                      "top": 6,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyGraduationBuyButton1",
+                "id": "btnAcademyGradBuy1",
+                "widget": {
+                  "top": 90,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 40,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyGraduationShopRowLabel1",
+                    "id": "academyGradShopRow1",
+                    "widget": {
+                      "top": 6,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyGraduationBuyButton2",
+                "id": "btnAcademyGradBuy2",
+                "widget": {
+                  "top": 136,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 40,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyGraduationShopRowLabel2",
+                    "id": "academyGradShopRow2",
+                    "widget": {
+                      "top": 6,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyGraduationBuyButton3",
+                "id": "btnAcademyGradBuy3",
+                "widget": {
+                  "top": 182,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 40,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyGraduationShopRowLabel3",
+                    "id": "academyGradShopRow3",
+                    "widget": {
+                      "top": 6,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcademyGraduationCeremonyBox",
+            "widget": {
+              "top": 736,
+              "left": 24,
+              "right": 24
+            },
+            "height": 132,
+            "skinSlot": "academy.graduation.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyGraduationCeremonyLabel",
+                "id": "academyGradCeremony",
+                "widget": {
+                  "top": 8,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 116,
                 "text": "",
                 "styleSlot": "academy.graduation.label.body"
               }
