@@ -15,6 +15,7 @@ import { standaloneAcademyRig } from './AcademyApiRig';
 import { isAcademyRecordActive, type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { GameClock } from '../assets/scripts/core/systems/GameClock';
 import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { isAcademyMidtermMissed } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -32,7 +33,7 @@ interface FxCall { plan: PrayerFxPlan; result: AcademyGoddessPrayerResult; finis
 const zhTw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/i18n/zh-TW.json'), 'utf8')) as Record<string, string>;
 const zhLookup = (key: string): string => zhTw[key] ?? key;
 
-async function harness(opts: { withFx?: boolean } = {}): Promise<{
+async function harness(opts: { withFx?: boolean; fxMode?: 'silent' | 'throw'; timeoutMs?: number } = {}): Promise<{
     ctrl: AcademyFlowController<FakeHost>; port: FakePort; session: FakeHost; clickers: Record<string, () => void>;
     fx: FxCall[]; graduated: number[];
 }> {
@@ -65,7 +66,11 @@ async function harness(opts: { withFx?: boolean } = {}): Promise<{
         api: rig.api,
         isActive: () => isAcademyRecordActive(port.record),
         onGraduated: (s) => { graduated.push(s.currentTurn); },
-        ...(opts.withFx ? { playPrayerFx: (_host: FakeHost, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void) => { fx.push({ plan, result, finish: onFinish }); } } : {}),
+        ...(opts.timeoutMs !== undefined ? { prayerFxTimeoutMs: opts.timeoutMs } : {}),
+        ...(opts.withFx ? { playPrayerFx: (_host: FakeHost, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void) => {
+            fx.push({ plan, result, finish: onFinish });
+            if (opts.fxMode === 'throw') throw new Error('演出元件壞了');
+        } } : {}),
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
@@ -248,6 +253,68 @@ export function createAcademyFlowPrayerWireSuite(): TestSuite {
         assert.equals(0, h.graduated.length);
         await h.ctrl.dismissPrayer();
         assert.equals(1, h.graduated.length, '確認祈禱後才進結業結算');
+    });
+
+    // ── 祈禱卡死保底（#3859 審查 H1／M1／M2） ──
+    const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+    suite.test('祈禱保底：演出元件一直不呼叫 onFinish，逾時後強制顯示面板與確定鈕', async () => {
+        const h = await harness({ withFx: true, timeoutMs: 30 });
+        await playUntilPrayers(h, 1);
+        assert.isFalse(h.session.last!.actives.acPrayerBox === true, '逾時前先不顯示');
+        await sleep(80);
+        assert.isTrue(h.session.last!.actives.acPrayerBox, '逾時強制顯示結果面板');
+        assert.isTrue(h.session.last!.actives.btnAcPrayerOk, '確定鈕要能按');
+        h.clickers.btnAcPrayerOk();
+        assert.isFalse(h.session.last!.actives.acPrayerBox);
+    });
+
+    suite.test('祈禱保底：演出元件丟例外時立刻顯示面板', async () => {
+        const h = await harness({ withFx: true, fxMode: 'throw', timeoutMs: 60000 });
+        await playUntilPrayers(h, 1);
+        assert.isTrue(h.session.last!.actives.acPrayerBox, '例外後直接走保底');
+        assert.isTrue(h.session.last!.actives.btnAcPrayerOk);
+    });
+
+    suite.test('祈禱保底：onFinish 重複呼叫、逾時再補一次，確定後面板不會復活，結業結算只開一次', async () => {
+        const h = await harness({ withFx: true, timeoutMs: 30 });
+        await playUntilPrayers(h, 1);
+        h.fx[0].finish(); h.fx[0].finish();
+        await h.ctrl.dismissPrayer();
+        h.fx[0].finish();
+        await sleep(80);
+        assert.isFalse(h.session.last!.actives.acPrayerBox === true, '確定後逾時與重複 onFinish 都不能讓面板復活');
+        for (let i = 0; i < 60 && (h.port.record!.committed.goddessPrayer?.results ?? []).length < 2; i++) {
+            if (h.session.last?.actives.acPrayerBox) await h.ctrl.dismissPrayer();
+            await playTurn(h);
+        }
+        await h.ctrl.resolveInterrupt();
+        h.fx[1].finish(); h.fx[1].finish();
+        await h.ctrl.dismissPrayer();
+        await h.ctrl.dismissPrayer();
+        await sleep(80);
+        assert.equals(1, h.graduated.length, '結業結算只開一次');
+    });
+
+    suite.test('祈禱殘留：關畫面後祈禱面板與被擋的結業結算都清掉，重開修業不會再冒出舊面板', async () => {
+        const h = await harness({ withFx: true });
+        await playUntilPrayers(h, 1);
+        h.fx[0].finish();
+        assert.isTrue(h.session.last!.actives.acPrayerBox);
+        h.ctrl.closeAll();
+        await h.ctrl.openSession();
+        assert.isFalse(h.session.last!.actives.acPrayerBox === true, '重開後不再顯示舊祈禱面板');
+        await h.ctrl.dismissPrayer();
+        assert.equals(0, h.graduated.length, '清掉後確定鈕不會誤開結業');
+    });
+
+    suite.test('祈禱評級：期中未達標的扣分要算進祈禱計畫，與結業評級一致', async () => {
+        const h = await harness({ withFx: true });
+        await playUntilPrayers(h, 1);
+        const snap = h.port.record!.committed;
+        const expected = isAcademyMidtermMissed(snap) ? ACADEMY_GROWTH_RULES.rating.midtermMissDeduction : 0;
+        assert.equals(expected, h.fx[0].plan.midtermPenalty);
+        assert.isTrue(expected > 0, '這條測試路線（只練智力）期中必未達標，扣分要大於 0');
     });
 
     // ── 版面與語系 ──
