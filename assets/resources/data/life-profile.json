@@ -179,7 +179,9 @@
         "tag_cloth",
         "tag_food"
       ],
-      "dislikes": [],
+      "dislikes": [
+        "tag_document"
+      ],
       "props": {
         "mkt_teahouse": "item_tea"
       }
@@ -244,7 +246,9 @@
         "tag_weapon",
         "tag_horse"
       ],
-      "dislikes": [],
+      "dislikes": [
+        "tag_wine"
+      ],
       "props": {
         "mil_barracks": "item_spear"
       }
@@ -276,7 +280,9 @@
         "tag_wine",
         "tag_boat"
       ],
-      "dislikes": [],
+      "dislikes": [
+        "tag_toy"
+      ],
       "props": {
         "mkt_theater": "item_lute"
       }
