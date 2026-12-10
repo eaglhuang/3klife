@@ -4549,7 +4549,7 @@
   "ui.feat.item": "{0}　銀 +{1}",
   "ui.feat.claimed": "{0}　今季の銀は受領済み",
   "ui.feat.nowin": "{0}　銀は勝利時のみ",
-  "ui.feat.failed": "{0}　未達成",
+  "ui.feat.failed": "{0}　条件未達",
   "ui.feat.note": "勝利で獲得・季節ごとに一回",
   "ui.feat.reward": "戦利品：戦功の銀 +{0}",
   "combo.log": "連携奥義：{0}（威力×{1}）",
