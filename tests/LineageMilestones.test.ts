@@ -123,6 +123,25 @@ export function createLineageMilestonesSuite(): TestSuite {
         assert.equals(1, normalizeLineageQueue([{ kind: 'nope', generalId: 'x' }, { kind: 'grasp', generalId: 'y' }, null]).length);
     });
 
+    suite.test('第二代因子回饋彈窗看過狀態隨存檔：標記後重啟仍在、換存檔不帶過去、新遊戲清空', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = setup([general('guan-yu', { age: 40 }), child('a', 4.75)], adapter);
+        assert.isFalse(session.isFactorFeedbackShown('a'));
+        await session.markFactorFeedbackShown('a');
+        await session.save();
+        const reloaded = setup([], adapter);
+        assert.isTrue(await reloaded.load());
+        assert.isTrue(reloaded.isFactorFeedbackShown('a'), '重啟後仍視為已看過');
+        const emptyAdapter = new MemoryStorageAdapter();
+        await setup([], emptyAdapter).save();
+        reloaded.setSaveService(new PlayerSaveService(emptyAdapter));
+        assert.isTrue(await reloaded.load());
+        assert.isFalse(reloaded.isFactorFeedbackShown('a'), '換存檔後不沿用');
+        await reloaded.markFactorFeedbackShown('a');
+        reloaded.startNewGame(7);
+        assert.isFalse(reloaded.isFactorFeedbackShown('a'), '新遊戲清空');
+    });
+
     suite.test('及冠：已開獎子嗣跨過 15 歲排入通知；未開獎或已成年不算；稍後就移出隊列', async () => {
         const grown = unveilGeneral(child('guan-xing', 14.75) as unknown as UnveilingGeneral).general;
         const crossings = comingOfAgeCrossings(
