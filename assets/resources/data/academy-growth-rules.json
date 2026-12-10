@@ -128,6 +128,60 @@
           { "id": "A", "label": "跟老大夫認藥", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -1 },
           { "id": "B", "label": "回舍歇息", "statDelta": {}, "moodDelta": 6 }
         ]
+      },
+      {
+        "id": "SE_NEW_STUDENT",
+        "title": "迷路的新生",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路帶他走到講堂", "statDelta": { "lea": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "把指路木牌讓他看", "statDelta": { "pol": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_BROKEN_BRUSH",
+        "title": "斷了的筆",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "換一支新筆重寫", "statDelta": { "int": 2 }, "moodDelta": 4 },
+          { "id": "B", "label": "削竹自己做筆", "statDelta": { "str": 2, "pol": 1 }, "moodDelta": -1 }
+        ]
+      },
+      {
+        "id": "SE_OVERSLEPT",
+        "title": "睡過頭了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路狂奔趕上晨課", "statDelta": { "str": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "乾脆補個回籠覺", "statDelta": {}, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_BLAMED_SEAL",
+        "title": "印章蓋錯了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "立刻認錯賠不是", "statDelta": { "lea": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "笑著打圓場帶過", "statDelta": { "cha": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_KITCHEN_HELP",
+        "title": "廚房缺人手",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "留下來幫忙炒菜", "statDelta": { "lea": 2, "cha": 2 }, "moodDelta": -2 },
+          { "id": "B", "label": "回房抄寫筆記", "statDelta": { "int": 3 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_GHOST_STORY",
+        "title": "夜半鬼故事",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "膽大聽到最後", "statDelta": { "str": 2, "cha": 1 }, "moodDelta": -4 },
+          { "id": "B", "label": "早早熄燈睡覺", "statDelta": {}, "moodDelta": 3 }
+        ]
       }
     ]
   },
