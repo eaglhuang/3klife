@@ -1,0 +1,1029 @@
+{
+  "_note": "學府培育事件情境的規則片段（由 academy-lines.js fragment 產生，勿手改）。contexts／contextOverrides 併入 data/dialogue-mood-rules.json；dailyContexts 併入 3klife-npc-brain data/dialogue/daily-contexts.json。心情已釘死，關係段由接線端固定送 relationBucket。",
+  "pinned": {
+    "worldPhase": "tripartite",
+    "generalId": "*"
+  },
+  "contexts": {
+    "academy-outing-spring": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-summer": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-autumn": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-winter": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-river": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-market": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-temple": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-hill": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-teahouse": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-garden": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-recuperate-done": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-injured": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mood-low": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mood-excellent": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-fatigue-warn": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-fatigue-exhausted": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-season-study-circle": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-chess-match": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-drill-field": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-lamp-night": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-market-trip": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-elder-talk": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-rainy-bookhouse": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-horse-trial": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-lost-purse": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-debate-hall": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-lantern-festival": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-herb-shop": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-mentor-bond-low": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mentor-bond-mid": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mentor-bond-high": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mentor-resonance": {
+      "interactionType": "praised",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-ring-white": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-cyan": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-purple": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-gold": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-rainbow": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-prayer-best": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-good": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-normal": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-bad": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-worst": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-midterm-met": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-midterm-miss": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-s": {
+      "interactionType": "farewell",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-a": {
+      "interactionType": "farewell",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-b": {
+      "interactionType": "farewell",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-c": {
+      "interactionType": "farewell",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-encounter-market-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-market-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-teahouse-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-teahouse-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-hill-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-hill-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-garden-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-garden-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    }
+  },
+  "contextOverrides": [
+    {
+      "contexts": [
+        "academy-outing-spring",
+        "academy-outing-summer",
+        "academy-outing-winter",
+        "academy-outing-river",
+        "academy-outing-market",
+        "academy-outing-hill",
+        "academy-mood-excellent",
+        "academy-season-study-circle",
+        "academy-season-market-trip",
+        "academy-season-lantern-festival",
+        "academy-mentor-resonance",
+        "academy-ring-purple",
+        "academy-prayer-best",
+        "academy-graduation-a",
+        "academy-encounter-market-met",
+        "academy-encounter-hill-met",
+        "academy-encounter-hill-bond"
+      ],
+      "low": "joy",
+      "mid": "joy",
+      "high": "joy",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-outing-autumn",
+        "academy-outing-temple",
+        "academy-outing-teahouse",
+        "academy-outing-garden",
+        "academy-fatigue-warn",
+        "academy-season-lamp-night",
+        "academy-season-rainy-bookhouse",
+        "academy-season-herb-shop",
+        "academy-mentor-bond-mid",
+        "academy-ring-white",
+        "academy-ring-cyan",
+        "academy-prayer-normal",
+        "academy-graduation-b",
+        "academy-encounter-teahouse-met",
+        "academy-encounter-garden-met"
+      ],
+      "low": "calm",
+      "mid": "calm",
+      "high": "calm",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-recuperate-done",
+        "academy-season-elder-talk",
+        "academy-mentor-bond-high",
+        "academy-prayer-good",
+        "academy-encounter-teahouse-bond"
+      ],
+      "low": "grateful",
+      "mid": "grateful",
+      "high": "grateful",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-injured",
+        "academy-prayer-bad"
+      ],
+      "low": "wronged",
+      "mid": "wronged",
+      "high": "wronged",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-mood-low",
+        "academy-fatigue-exhausted",
+        "academy-prayer-worst",
+        "academy-midterm-miss"
+      ],
+      "low": "sorrow",
+      "mid": "sorrow",
+      "high": "sorrow",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-season-chess-match",
+        "academy-season-drill-field",
+        "academy-season-lost-purse",
+        "academy-season-debate-hall",
+        "academy-ring-gold",
+        "academy-ring-rainbow",
+        "academy-midterm-met",
+        "academy-graduation-s"
+      ],
+      "low": "pride",
+      "mid": "pride",
+      "high": "pride",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-season-horse-trial"
+      ],
+      "low": "fear",
+      "mid": "fear",
+      "high": "fear",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-mentor-bond-low",
+        "academy-graduation-c",
+        "academy-encounter-market-bond",
+        "academy-encounter-garden-bond"
+      ],
+      "low": "shy",
+      "mid": "shy",
+      "high": "shy",
+      "adjust": []
+    }
+  ],
+  "dailyContexts": [
+    {
+      "contextKey": "academy-outing-spring",
+      "label": "春日出遊",
+      "situation": "學員放下功課，跟主公出門過春天（放紙鳶、逛集市、上香、踏青、茶館聽說書、後園賞花）。講出當下的見聞與心情。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-summer",
+      "label": "夏日出遊",
+      "situation": "學員跟主公出門過夏天（戲水、夜市吃冰、林蔭乘涼、廟會看戲、茶館納涼、看錦鯉）。講出當下的見聞與心情。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-autumn",
+      "label": "秋日出遊",
+      "situation": "學員跟主公出門過秋天（登高、撿楓葉、秋市採買、銀杏寺、桂花香、聽琴）。講出當下的見聞與心情。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-winter",
+      "label": "冬日出遊",
+      "situation": "學員跟主公出門過冬天（年貨大街、寺廟撞鐘、圍爐煮茶、雪地散步、河上望冰、堆雪人）。講出當下的見聞與心情。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-river",
+      "label": "河畔出遊",
+      "situation": "學員跟主公來到河畔散心，看水、看風、看來往的船。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-market",
+      "label": "集市出遊",
+      "situation": "學員跟主公逛集市，攤子、吆喝聲、小吃都讓人想多看兩眼。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-temple",
+      "label": "寺廟出遊",
+      "situation": "學員跟主公到寺廟走走，香煙、鐘聲、古樹讓心裡靜下來。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-hill",
+      "label": "山坡出遊",
+      "situation": "學員跟主公爬上山坡，吹風、看遠景，想大聲喊兩句。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-teahouse",
+      "label": "茶館出遊",
+      "situation": "學員跟主公坐進茶館，喝茶、聽說書或聽琴，慢慢聊。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-garden",
+      "label": "後園出遊",
+      "situation": "學員跟主公在學府後園賞花、看魚、散步，一點都不趕。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-recuperate-done",
+      "label": "療養完成",
+      "situation": "學員在學府療養了一陣子，傷勢與疲累都好了，精神恢復，向主公道謝並說想繼續練。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-injured",
+      "label": "訓練受傷",
+      "situation": "學員練功時受了點傷，被要求先休養，有點悶、有點不甘心，又不想讓主公擔心。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-mood-low",
+      "label": "心情低落",
+      "situation": "學員這陣子心情低落，提不起勁，勉強開口跟主公說幾句。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-mood-excellent",
+      "label": "心情絕佳",
+      "situation": "學員今天心情絕佳、幹勁滿滿，躍躍欲試想把功課一口氣練完。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-fatigue-warn",
+      "label": "開始疲累",
+      "situation": "學員連著訓練好幾回，開始覺得累，小聲說想歇一歇，但還撐得住。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-fatigue-exhausted",
+      "label": "疲累過頭",
+      "situation": "學員累過頭了，手腳發軟、腦袋昏沉，知道再硬練容易失手，需要主公讓他休息。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-study-circle",
+      "label": "同窗讀書會",
+      "situation": "學府季事件「同窗讀書會」：同學約學員一起辦讀書會，大家輪流講解、互相考問。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-chess-match",
+      "label": "棋局邀約",
+      "situation": "學府季事件「棋局邀約」：有人下帖邀學員下一盤棋，學員在棋盤前想了又想。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-drill-field",
+      "label": "校場操練觀摩",
+      "situation": "學府季事件「校場操練觀摩」：校場上有高年級操練，學員看得熱血沸騰，想下場試試。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-lamp-night",
+      "label": "夜讀失眠",
+      "situation": "學府季事件「夜讀失眠」：夜深了學員還在挑燈讀書，睡不著，頭有點昏。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-market-trip",
+      "label": "外出市集採買",
+      "situation": "學府季事件「外出市集採買」：學府放行，學員去市集採買筆墨與零嘴，順便看熱鬧。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-elder-talk",
+      "label": "前輩閒談",
+      "situation": "學府季事件「前輩閒談」：一位前輩拉著學員閒談舊事，順便點撥幾句。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-rainy-bookhouse",
+      "label": "大雨困書樓",
+      "situation": "學府季事件「大雨困書樓」：突然下大雨，學員被困在書樓裡，只好翻書、煮茶等雨停。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-horse-trial",
+      "label": "馬場試騎",
+      "situation": "學府季事件「馬場試騎」：學員第一次到馬場試騎，又緊張又興奮。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-lost-purse",
+      "label": "拾得失物",
+      "situation": "學府季事件「拾得失物」：學員在路上撿到一個錢袋，想辦法找失主。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-debate-hall",
+      "label": "學堂辯論",
+      "situation": "學府季事件「學堂辯論」：學堂辦辯論，學員站出來講自己的看法，或在台下聽人辯。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-lantern-festival",
+      "label": "元宵燈會",
+      "situation": "學府季事件「元宵燈會」：元宵夜燈火通明，學員猜燈謎或幫忙搭燈棚。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-herb-shop",
+      "label": "藥鋪抓藥",
+      "situation": "學府季事件「藥鋪抓藥」：學員跟著老大夫在藥鋪認藥、抓藥，聞到滿屋藥草味。學員事後對主公說起這件事的感受。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-mentor-bond-low",
+      "label": "教官羈絆初識",
+      "situation": "學員跟教官還不太熟，說話有點拘謹，對主公聊起這位教官。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-mentor-bond-mid",
+      "label": "教官羈絆漸熟",
+      "situation": "學員跟教官漸漸熟了，敢發問、敢開玩笑，對教官說話。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-mentor-bond-high",
+      "label": "教官羈絆深厚",
+      "situation": "學員把教官當成最可靠的人，心裡話都敢說，對教官表達感謝。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-mentor-resonance",
+      "label": "教官羈絆共鳴",
+      "situation": "訓練時學員與教官默契十足，一點就通，這回合練得特別順，學員興奮地對教官說。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-ring-white",
+      "label": "彩圈演出：白圈",
+      "situation": "彩圈演出：訓練剛起步，身上只亮起一圈淡淡的白光，學員覺得有點新奇、還不太有把握。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-ring-cyan",
+      "label": "彩圈演出：青圈",
+      "situation": "彩圈演出：身上的圈亮成清爽的青色，學員感覺有點手感了。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-ring-purple",
+      "label": "彩圈演出：紫圈",
+      "situation": "彩圈演出：身上圈光轉成紫色，學員覺得力量在往上冒，信心大增。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-ring-gold",
+      "label": "彩圈演出：金圈",
+      "situation": "彩圈演出：金色圈光閃閃發亮，旁人都看過來，學員得意又有點不好意思。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-ring-rainbow",
+      "label": "彩圈演出：七彩圈",
+      "situation": "彩圈演出：七彩圈光整個爆開，學員自己都不敢相信，激動地對主公說。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-prayer-best",
+      "label": "女神祈禱：絕好調",
+      "situation": "女神祈禱時學員狀態絕好，祈禱後素質大爆發，全身充滿力量。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-prayer-good",
+      "label": "女神祈禱：好調",
+      "situation": "女神祈禱時學員狀態不錯，祈禱後素質明顯提升，心裡踏實。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-prayer-normal",
+      "label": "女神祈禱：普通",
+      "situation": "女神祈禱時學員狀態普通，祈禱後素質有些許提升，覺得還行。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-prayer-bad",
+      "label": "女神祈禱：不調",
+      "situation": "女神祈禱時學員狀態不太好，祈禱後提升有限，有點可惜，想下次再來。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-prayer-worst",
+      "label": "女神祈禱：絕不調",
+      "situation": "女神祈禱時學員狀態很差，祈禱後幾乎沒什麼變化，很沮喪，但還是想振作。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-midterm-met",
+      "label": "期中考達標",
+      "situation": "期中考的五維總和達到目標，學員鬆了一口氣、有點得意，對主公報告。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-midterm-miss",
+      "label": "期中考未達標",
+      "situation": "期中考的五維總和沒達到目標，學員很懊惱，被扣了精力，卻想快點補回來。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-graduation-s",
+      "label": "結業典禮：S 評級",
+      "situation": "結業典禮拿到最高評級，學員驕傲又感動，向主公與教官道謝。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-graduation-a",
+      "label": "結業典禮：A 評級",
+      "situation": "結業典禮拿到優等評級，學員開心滿意，覺得努力有回報。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-graduation-b",
+      "label": "結業典禮：B 評級",
+      "situation": "結業典禮拿到中上評級，學員平靜接受，說還有進步空間。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-graduation-c",
+      "label": "結業典禮：C 評級",
+      "situation": "結業典禮評級不高，學員有點不好意思，但保證以後會更努力。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-market-met",
+      "label": "集市相遇",
+      "situation": "學員跟主公逛集市時，在攤子旁巧遇一位熟識的武將，雙方打了招呼、簡單聊了幾句，只是點頭之交。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-market-bond",
+      "label": "集市相遇：結緣候選",
+      "situation": "學員跟主公逛集市時，又碰到那位越聊越投緣的武將，彼此好感很高，學員打心底盼著下次還能再見面。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-teahouse-met",
+      "label": "茶館相遇",
+      "situation": "學員跟主公在茶館喝茶時，遇到一位熟識的武將同桌坐了一會兒，閒聊幾句就各自離開。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-teahouse-bond",
+      "label": "茶館相遇：結緣候選",
+      "situation": "學員跟主公在茶館遇到那位越來越熟的武將，聊得很投機，臨走時學員忍不住期待下次再約。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-hill-met",
+      "label": "山坡相遇",
+      "situation": "學員跟主公爬山坡時，在半路碰到一位熟識的武將，互相打了招呼、聊了幾句風景。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-hill-bond",
+      "label": "山坡相遇：結緣候選",
+      "situation": "學員跟主公在山坡遇到那位已經很談得來的武將，一路說說笑笑，分開時學員還想多聊一會兒。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-garden-met",
+      "label": "後園相遇",
+      "situation": "學員跟主公在學府後園散步時，遇到一位熟識的武將，站著寒暄幾句，氣氛輕鬆。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-garden-bond",
+      "label": "後園相遇：結緣候選",
+      "situation": "學員跟主公在後園遇到那位好感很高的武將，聊得開心，學員有點捨不得，希望下回再碰面。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    }
+  ]
+}

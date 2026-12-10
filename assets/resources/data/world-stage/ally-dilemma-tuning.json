@@ -1,0 +1,28 @@
+{
+  "_comment": "盟友與本場敵方也有盟約時的兩難事件數值（PROG-2-11450，doc_spec_1596 §5.2）。全部暫定、可逆；改這裡不改程式。",
+  "tilt": {
+    "relationWeight": 0.5,
+    "honorWeight": 0.3,
+    "greedWeight": 0.2,
+    "cunningWeight": 0.15
+  },
+  "pHelpPlayerMin": 0.1,
+  "pHelpPlayerMax": 0.9,
+  "neutralChance": {
+    "base": 0.12,
+    "cautionWeight": 0.2,
+    "min": 0.03,
+    "max": 0.35
+  },
+  "aidAcceptBonus": 0.1,
+  "peaceLetterChance": 0.3,
+  "relationDeltas": {
+    "help_player": { "allyToPlayer": 0, "allyToEnemy": -3 },
+    "help_enemy": { "allyToPlayer": -5, "allyToEnemy": 3 },
+    "neutral": { "allyToPlayer": -1, "allyToEnemy": -1 }
+  },
+  "honorBetrayal": {
+    "honorThreshold": 70,
+    "allyToPlayerOnHelpEnemy": -8
+  }
+}

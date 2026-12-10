@@ -37,12 +37,16 @@ Kenney 原始 License.txt：Creative Commons Zero, CC0；個人、教育、商�
 | sfx_atk_blade.ogg | 步兵／工兵／醫護／水軍劈砍出手 | https://freesound.org/people/ethanchase7744/sounds/441666/ （sword slash.wav） | ethanchase7744 | CC0 1.0 | 取起音後 0.42 秒，峰值 0.8 |
 | sfx_atk_thrust.ogg | 槍兵突刺出手 | https://freesound.org/people/Breviceps/sounds/464839/ （Anime Sound Effect - Piercing impact / Stabbing） | Breviceps | CC0 1.0 | 取起音後 0.4 秒，峰值 0.8 |
 | sfx_atk_bow.ogg | 弓兵放箭出手 | https://freesound.org/people/saturdaysoundguy/sounds/394178/ （Longbow Release 1.wav） | saturdaysoundguy | CC0 1.0 | 取 0.05～0.53 秒，峰值 0.8 |
+| sfx_atk_bow_loud.ogg | 弓兵放箭出手 | https://freesound.org/people/saturdaysoundguy/sounds/394178/ （Longbow Release 1.wav） | saturdaysoundguy | CC0 1.0 | 由 sfx_atk_bow.ogg 加增益 +8.0 dB（限幅 GR 7.5），接 -2 dBFS 限幅器（PROG-2-11129） |
 | sfx_atk_arrow_whoosh.ogg | 弓兵放箭出手（與 sfx_atk_bow 輪播） | https://freesound.org/people/Ali_6868/sounds/384908/ （Arrow Whoosh 1） | Ali_6868 | CC0 1.0 | 取 0～0.5 秒，尾 150ms 淡出，峰值 0.6 |
+| sfx_atk_arrow_whoosh_loud.ogg | 弓兵放箭出手（與 sfx_atk_bow 輪播） | https://freesound.org/people/Ali_6868/sounds/384908/ （Arrow Whoosh 1） | Ali_6868 | CC0 1.0 | 由 sfx_atk_arrow_whoosh.ogg 加增益 +6.0 dB（限幅 GR 1.9），接 -2 dBFS 限幅器（PROG-2-11129） |
 | sfx_atk_shield.ogg | 盾兵盾擊出手 | https://freesound.org/people/PixelsphereStudios/sounds/182112/ （Shield / sword hits.wav） | PixelsphereStudios | CC0 1.0 | 取第一下起音後 0.4 秒，峰值 0.8 |
+| sfx_atk_shield_loud.ogg | 盾兵盾擊出手 | https://freesound.org/people/PixelsphereStudios/sounds/182112/ （Shield / sword hits.wav） | PixelsphereStudios | CC0 1.0 | 由 sfx_atk_shield.ogg 加增益 +7.1 dB（限幅 GR 7.0），接 -2 dBFS 限幅器（PROG-2-11129） |
 | sfx_atk_charge.ogg | 騎兵衝鋒出手（低頻鼓＋單拍馬蹄） | https://freesound.org/people/Terry93D/sounds/328009/ （Epic Drum.wav）＋本資料夾 cc0_hoof_single.ogg | Terry93D／Joseph Sardin | CC0 1.0 | 鼓取 0～0.55 秒與馬蹄單拍相加，峰值 0.85 |
 | sfx_hit_blade.ogg | 被刀劈打中 | https://freesound.org/people/qubodup/sounds/442769/ （Sword Hit） | qubodup | CC0 1.0 | 取 0～0.4 秒，峰值 0.8 |
 | sfx_hit_pierce.ogg | 被槍刺打中 | https://freesound.org/people/Twisted_Euphoria/sounds/205938/ （Arrow Impact） | Twisted_Euphoria | CC0 1.0 | 取 0.04～0.39 秒，峰值 0.8 |
 | sfx_hit_arrow.ogg | 被箭射中 | https://freesound.org/people/Ali_6868/sounds/384914/ （Arrow Impact 1） | Ali_6868 | CC0 1.0 | 取 0.06～0.36 秒，峰值 0.8 |
+| sfx_hit_arrow_loud.ogg | 被箭射中 | https://freesound.org/people/Ali_6868/sounds/384914/ （Arrow Impact 1） | Ali_6868 | CC0 1.0 | 由 sfx_hit_arrow.ogg 加增益 +8.0 dB（限幅 GR 7.2），接 -2 dBFS 限幅器（PROG-2-11129） |
 | sfx_hit_clash.ogg | 擋下／盾兵受擊的金屬碰撞 | https://freesound.org/people/loudernoises/sounds/334169/ （Sword Clash） | loudernoises | CC0 1.0 | 取 0.02～0.47 秒，峰值 0.8 |
 | sfx_hit_wood.ogg | 盾兵受擊木盾悶響 | https://freesound.org/people/Breviceps/sounds/449955/ （Wooden Thud (Mono)） | Breviceps | CC0 1.0 | 原檔 16kHz 重取樣至 44.1kHz，取 0～0.4 秒，峰值 0.8 |
 | sfx_hit_body_a.ogg／sfx_hit_body_b.ogg | 重擊／騎兵衝撞受擊（肉體悶擊兩種） | https://freesound.org/people/Kinoton/sounds/503277/ （Face Punch, Body Impact, 4x） | Kinoton | CC0 1.0 | 以起音偵測取前兩下各 0.45 秒，峰值 0.85 |

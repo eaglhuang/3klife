@@ -1,0 +1,158 @@
+{
+  "schema": "life-encounter-events.v1",
+  "limits": {
+    "perSeasonPerLocation": 1
+  },
+  "locations": [
+    {
+      "sceneId": "mil_barracks",
+      "pool": ["zhang-fei", "dian-wei"],
+      "line": "{name}正在草堆上數蝨子，數到一半忘了數到哪，抬頭說：「你別吵，我再數一次。」",
+      "choices": [
+        { "id": "help", "label": "幫他一起數", "reply": "數到第三十七隻，他說你數錯了，你們吵了半天，最後一起笑出來。", "effect": { "friendship": 3 } },
+        { "id": "tease", "label": "說他數蝨子比打仗還慢", "reply": "{name}把草推到你腳邊，嘴裡罵了一串，但看起來很開心。", "effect": { "friendship": 2 } },
+        { "id": "bet", "label": "跟他打賭誰數得快", "reply": "你輸了，{name}請你喝了一碗涼水當作賠罪。", "effect": { "silver": -10 } }
+      ]
+    },
+    {
+      "sceneId": "mil_range",
+      "pool": ["zhao-yun", "guan-yu"],
+      "line": "{name}對著靶子連射三箭，三箭都射在靶子旁邊的草堆上，然後回頭問你：「草有沒有中？」",
+      "choices": [
+        { "id": "cheer", "label": "說草中了，很厲害", "reply": "{name}很滿意，順手把一支箭塞給你當紀念。", "effect": { "friendship": 2 } },
+        { "id": "advise", "label": "指出他其實瞄準的是草", "reply": "{name}愣了一下，然後說：「原來草這麼好射。」", "effect": { "friendship": 1 } },
+        { "id": "buy", "label": "用銀兩向他買那支箭", "reply": "{name}收下銀兩，說這箭有草味，算你便宜。", "effect": { "silver": 15 } }
+      ]
+    },
+    {
+      "sceneId": "mil_arena",
+      "pool": ["lu-bu", "xu-zhu"],
+      "line": "{name}在校場跟木樁打架，木樁已經倒了三根，他還在叫陣：「來！再來一根！」",
+      "choices": [
+        { "id": "join", "label": "上去陪他打木樁", "reply": "你們打到流汗，木樁倒了五根，他說你有當武將的潛質。", "effect": { "friendship": 3 } },
+        { "id": "warn", "label": "提醒他木樁要錢", "reply": "{name}拍拍胸口，說：「那我賠你錢，不然記帳。」", "effect": { "silver": 20 } },
+        { "id": "leave", "label": "默默走開", "reply": "{name}在後面喊你回來，你假裝沒聽到。", "effect": { "friendship": -2 } }
+      ]
+    },
+    {
+      "sceneId": "mil_armory",
+      "pool": ["sun-quan", "zhou-yu"],
+      "line": "{name}拿著一把刀比來比去，問你：「這把刀是長得好看，還是能砍人？」",
+      "choices": [
+        { "id": "pretty", "label": "說好看，但不一定能砍", "reply": "{name}笑著說：「說實話的人我喜歡。」", "effect": { "friendship": 2 } },
+        { "id": "sharp", "label": "說能砍，砍過三個稻草人", "reply": "{name}點頭說：「稻草人也是敵人。」", "effect": { "friendship": 1 } },
+        { "id": "sell", "label": "問能不能算便宜", "reply": "{name}把刀收回去，說：「便宜的刀砍不動你的錢。」", "effect": { "silver": -5 } }
+      ]
+    },
+    {
+      "sceneId": "mil_city",
+      "pool": ["cao-cao", "sima-yi"],
+      "line": "{name}站在城牆上看風景，突然說：「你覺得這城牆幾年會倒？」",
+      "choices": [
+        { "id": "ten", "label": "說十年，修得好就不倒", "reply": "{name}點點頭說：「那就去修吧，我出錢。」", "effect": { "silver": 25 } },
+        { "id": "never", "label": "說永遠不會倒", "reply": "{name}笑了：「你很會說好聽的。」", "effect": { "friendship": 2 } },
+        { "id": "joke", "label": "說它會倒，倒了就去蓋新的", "reply": "{name}大笑：「這話我記下了，下次開會用。」", "effect": { "friendship": 3 } }
+      ]
+    },
+    {
+      "sceneId": "edu_temple",
+      "pool": ["zhuge-liang", "zhou-yu"],
+      "line": "{name}在廟裡抽籤，抽到一支籤寫著「宜出門」，他卻坐著不動，說：「籤是給人看的，不是給籤看的。」",
+      "choices": [
+        { "id": "agree", "label": "附和說對，籤是給人看的", "reply": "{name}很滿意，請你喝了一杯廟裡的茶。", "effect": { "friendship": 2 } },
+        { "id": "go", "label": "勸他先出門再說", "reply": "{name}走了三步又回來，說：「出門的人都這樣。」", "effect": { "friendship": 1 } },
+        { "id": "pay", "label": "花銀兩幫他再抽一支", "reply": "新籤寫著「宜吃飯」，{name}感動得眼眶都紅了。", "effect": { "silver": -12 } }
+      ]
+    },
+    {
+      "sceneId": "edu_daoist",
+      "pool": ["zhuge-liang", "zhou-yu"],
+      "line": "{name}在道觀裡打坐，腿麻了還不肯起來，說這是修行，你覺得他在躲人。",
+      "choices": [
+        { "id": "stay", "label": "陪他一起打坐", "reply": "兩個人都睡著了，醒來時天黑了，道士說你們打鼾很有節奏。", "effect": { "friendship": 3 } },
+        { "id": "poke", "label": "戳他的腿讓他站起來", "reply": "{name}跳起來罵你，但腿已經不麻了。", "effect": { "friendship": 1 } },
+        { "id": "donate", "label": "捐點香油錢", "reply": "道士說這錢會讓{name}修行得更快，{name}半信半疑。", "effect": { "silver": -15 } }
+      ]
+    },
+    {
+      "sceneId": "edu_hermit",
+      "pool": ["zhuge-liang", "liu-bei"],
+      "line": "{name}在竹林裡跟一隻鳥聊天，鳥不太理他，他說：「牠是在思考。」",
+      "choices": [
+        { "id": "chat", "label": "也跟鳥說幾句話", "reply": "鳥飛走了，{name}說你是他遇過最有耐心的人。", "effect": { "friendship": 2 } },
+        { "id": "ask", "label": "問鳥想什麼", "reply": "{name}想了很久，說：「牠在想要不要吃你。」", "effect": { "friendship": 1 } },
+        { "id": "sell", "label": "問那隻鳥賣不賣", "reply": "{name}說：「鳥不賣，但你可以買竹子。」", "effect": { "silver": 10 } }
+      ]
+    },
+    {
+      "sceneId": "edu_yuelao",
+      "pool": ["liu-bei", "cao-cao"],
+      "line": "{name}拿著一根紅線，問你：「這線要綁在誰身上，你比較有經驗？」",
+      "choices": [
+        { "id": "guess", "label": "隨便指一個，說綁得準", "reply": "{name}說：「你的眼光很準，我看見了一隻鴨子。」", "effect": { "friendship": 2 } },
+        { "id": "honest", "label": "說我沒經驗，你自己綁", "reply": "{name}鬆了一口氣，說：「這樣最好，我不想綁錯。」", "effect": { "friendship": 1 } },
+        { "id": "fee", "label": "問紅線多少錢", "reply": "{name}說：「紅線免費，你的手續費要另算。」", "effect": { "silver": -8 } }
+      ]
+    },
+    {
+      "sceneId": "home_general",
+      "pool": ["guan-yu", "zhao-yun"],
+      "line": "{name}在家裡擦刀，擦了一個時辰，刀還是那麼亮，他卻說：「還不夠亮。」",
+      "choices": [
+        { "id": "polish", "label": "幫他一起擦", "reply": "兩把刀照得人影都看得見，{name}說你擦得比他好。", "effect": { "friendship": 3 } },
+        { "id": "praise", "label": "誇他的刀已經很亮", "reply": "{name}得意地把刀插回鞘裡，說：「你有眼光。」", "effect": { "friendship": 2 } },
+        { "id": "rent", "label": "問他能不能借你擦刀", "reply": "{name}說：「借可以，但刀會變成你的。」", "effect": { "silver": -6 } }
+      ]
+    },
+    {
+      "sceneId": "home_garden",
+      "pool": ["cao-cao", "liu-bei"],
+      "line": "{name}在院子裡澆花，澆到一半發現花是紙做的，他說：「紙花最好澆，不會渴。」",
+      "choices": [
+        { "id": "water", "label": "陪他澆紙花", "reply": "紙花濕了，{name}說這是他今天最大的收穫。", "effect": { "friendship": 2 } },
+        { "id": "joke", "label": "說紙花會渴，因為它喝墨水", "reply": "{name}笑得差點把水壺打翻。", "effect": { "friendship": 3 } },
+        { "id": "sell", "label": "問紙花能不能賣", "reply": "{name}說：「可以，一朵十兩，要不要先看看？」", "effect": { "silver": 12 } }
+      ]
+    },
+    {
+      "sceneId": "mtn_deep",
+      "pool": ["zhao-yun", "lu-bu"],
+      "line": "{name}走進深山，說要找一塊不會迷路的石頭，找到後又覺得石頭在笑他。",
+      "choices": [
+        { "id": "rock", "label": "跟石頭打個招呼", "reply": "{name}說石頭回了你一句，但他沒聽清楚。", "effect": { "friendship": 2 } },
+        { "id": "map", "label": "拿出地圖指路", "reply": "{name}看了地圖很久，最後說：「地圖也在笑我。」", "effect": { "friendship": 1 } },
+        { "id": "sell", "label": "問石頭賣不賣", "reply": "{name}說：「石頭不賣，但石頭旁邊有塊玉。」", "effect": { "silver": 18 } }
+      ]
+    },
+    {
+      "sceneId": "mtn_cliff",
+      "pool": ["zhang-fei", "guan-yu"],
+      "line": "{name}站在懸崖邊大喊：「你下不下來？」山谷回答：「下來！下來！」他嚇得退後三步。",
+      "choices": [
+        { "id": "shout", "label": "跟著一起大喊", "reply": "山谷回了十幾聲，{name}說這是他聽過最過癮的回音。", "effect": { "friendship": 3 } },
+        { "id": "calm", "label": "勸他不要跟山谷吵", "reply": "{name}點頭說：「山谷比我更會吵。」", "effect": { "friendship": 1 } },
+        { "id": "charge", "label": "收他一點喊話費", "reply": "{name}掏了銀兩給你，說山谷一次要收十兩。", "effect": { "silver": 10 } }
+      ]
+    },
+    {
+      "sceneId": "gov_hall",
+      "pool": ["sima-yi", "sun-quan"],
+      "line": "{name}在大堂等公文，等了一個時辰，公文沒來，他問你：「是不是我們太早來了？」",
+      "choices": [
+        { "id": "wait", "label": "陪他一起等", "reply": "公文終於到了，上面寫著「明天再來」，{name}哭笑不得。", "effect": { "friendship": 2 } },
+        { "id": "urge", "label": "替他去催公文", "reply": "你催來了，{name}說：「你比公文還快。」", "effect": { "friendship": 3 } },
+        { "id": "bribe", "label": "用銀兩催公文", "reply": "公文很快到了，但{name}說這要記在你的帳上。", "effect": { "silver": -12 } }
+      ]
+    },
+    {
+      "sceneId": "gov_library",
+      "pool": ["zhou-yu", "zhuge-liang"],
+      "line": "{name}在書庫裡找一本書，找了半天，原來書就在他手上，他說：「書是會躲的。」",
+      "choices": [
+        { "id": "read", "label": "跟他一起看那本書", "reply": "你們看了一個下午，{name}說這是今天最好的休息。", "effect": { "friendship": 2 } },
+        { "id": "joke", "label": "說書是躲在你腦袋裡", "reply": "{name}大笑：「那我的書早就被你偷走了。」", "effect": { "friendship": 2 } },
+        { "id": "copy", "label": "問能不能抄一份", "reply": "{name}說抄書要收費，一頁十兩，你考慮一下。", "effect": { "silver": -10 } }
+      ]
+    }
+  ]
+}

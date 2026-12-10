@@ -19,6 +19,11 @@ export function reduceMotionFlashAlpha(alpha: number, reduceMotion: boolean): nu
     return reduceMotion ? alpha * REDUCE_MOTION_FLASH_SCALE : alpha;
 }
 
+/** 減益命中特效（虛弱／恐懼等上身的分組閃光）是否播放：減少動態時整段關掉，不做爆發與餘韻。 */
+export function debuffHitFxAllowed(reduceMotion: boolean): boolean {
+    return !reduceMotion;
+}
+
 /** 脈動振幅：減少動態時歸 0（shader 的 sin 脈動即退化為靜態值）。 */
 export function reduceMotionPulseAmp(amp: number, reduceMotion: boolean): number {
     return reduceMotion ? 0 : amp;
@@ -30,4 +35,29 @@ export type KillSpPulsePlan = { kind: 'pulse'; scale: number; sec: number } | { 
 /** SP 條擊殺回饋：減少動態時不做縮放脈動，改為一次淡亮（PROG-2-11096）。 */
 export function killSpPulsePlan(scale: number, sec: number, reduceMotion: boolean, fadeFrom = 0.55): KillSpPulsePlan {
     return reduceMotion ? { kind: 'fadeIn', from: fadeFrom, sec } : { kind: 'pulse', scale, sec };
+}
+
+/** 受擊抖動振幅：減少動態時歸 0（呼叫端仍照常走完時間軸，只是位移為零，節奏不變）。 */
+export function hitShakeAmplitude(amplitudePx: number, reduceMotion: boolean): number {
+    return reduceMotion ? 0 : Math.max(0, amplitudePx);
+}
+
+/** 受擊擊退距離：減少動態時歸 0（位移屬動態，命中仍由閃白與跳字表達）。 */
+export function hitPushPx(pushPx: number, reduceMotion: boolean): number {
+    return reduceMotion ? 0 : Math.max(0, pushPx);
+}
+
+/** 純裝飾特效（粒子、暗幕、落腳塵、落地碎屑等）是否生成：減少動態時一律不生成。 */
+export function decorativeFxEnabled(reduceMotion: boolean): boolean {
+    return !reduceMotion;
+}
+
+/** 循環／光暈類特效的取樣時間：減少動態時凍結在 frozenT（靜態呈現，時長不變）。 */
+export function freezeFxTime(t: number, reduceMotion: boolean, frozenT = 0): number {
+    return reduceMotion ? frozenT : t;
+}
+
+/** 奧義大字的取樣時間：減少動態時跳過彈出段（不縮放、不位移），直接從持續段開始。 */
+export function slamSampleTime(t: number, popSec: number, reduceMotion: boolean): number {
+    return reduceMotion ? t + Math.max(0, popSec) : t;
 }

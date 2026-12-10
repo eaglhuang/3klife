@@ -20,6 +20,16 @@
     "mkt_gamble",
     "mkt_bath"
   ],
+  "shopLines": {
+    "mkt_theater": "life.street_shop.mkt_theater",
+    "mkt_clinic": "life.street_shop.mkt_clinic",
+    "mkt_bookshop": "life.street_shop.mkt_bookshop",
+    "mkt_guild": "life.street_shop.mkt_guild",
+    "mkt_gamble": "life.street_shop.mkt_gamble",
+    "mkt_bath": "life.street_shop.mkt_bath",
+    "mkt_match": "life.street_shop.mkt_match"
+  },
+  "shopDefaultLine": "life.street_shop.default",
   "activityByScene": {
     "mkt_tavern": "drink",
     "mkt_teahouse": "tea",

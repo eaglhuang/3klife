@@ -48,7 +48,7 @@ export const BATTLE_AUDIO_CUE = {
   unitDie: 'unit-die',
   unitHeal: 'unit-heal',
   buffGained: 'buff-gained',
-  /** 吃到減益格（PROG-2-9411）；暫用 teleport，待專用音效 */
+  /** 吃到減益格（PROG-2-9411）；暫用 biteskill，待專用音效 */
   debuffGained: 'debuff-gained',
   /** 路上 buff 格生成（PROG-2-10770）；同回合多格合併成一聲，暫用 light（與回合開始同音，待專用音效） */
   tileBuffSpawned: 'tile-buff-spawned',
@@ -78,6 +78,8 @@ export const BATTLE_AUDIO_CUE = {
   stageSalvage: 'stage-salvage',
   /** 兵種戰術剋制生效（PROG-2-11159） */
   troopCounter: 'troop-counter',
+  /** 戰場按鈕按下（PROG-2-11206，BattleButtonFeedback 唯一呼叫端） */
+  uiClick: 'ui-click',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -109,7 +111,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   // 主將普攻分風格（現有音檔對應，未實機聽過）：刀=weapon、槍=bite、弓=feijian；劍暫借 weapon、法術暫借 skill2，待補專屬音檔
   [BATTLE_AUDIO_CUE.generalAttackBlade]: 'weapon',
   [BATTLE_AUDIO_CUE.generalAttackSpear]: 'bite',
-  [BATTLE_AUDIO_CUE.generalAttackSword]: 'weapon',
+  [BATTLE_AUDIO_CUE.generalAttackSword]: 'sfx_atk_blade',
   [BATTLE_AUDIO_CUE.generalAttackBow]: 'feijian',
   [BATTLE_AUDIO_CUE.generalAttackCast]: 'skill2',
   [BATTLE_AUDIO_CUE.unitMove]: 'footstep',
@@ -117,8 +119,8 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitDie]: 'die',
   [BATTLE_AUDIO_CUE.unitHeal]: 'heal',
   [BATTLE_AUDIO_CUE.buffGained]: 'buff',
-  [BATTLE_AUDIO_CUE.debuffGained]: 'teleport',
-  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'light',
+  [BATTLE_AUDIO_CUE.debuffGained]: 'biteskill',
+  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'tactic_heal_sparkle',
   [BATTLE_AUDIO_CUE.unitDodge]: 'wave',
   [BATTLE_AUDIO_CUE.critHit]: 'boom',
   [BATTLE_AUDIO_CUE.fortressDamaged]: 'boom',
@@ -130,7 +132,8 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.turnPlayerStart]: 'light',
   [BATTLE_AUDIO_CUE.turnEnemyStart]: 'thunder',
   [BATTLE_AUDIO_CUE.battleVictory]: 'skill0',
-  [BATTLE_AUDIO_CUE.battleDefeat]: 'die',
+  // PROG-2-11206：戰敗改用低沉號角收尾音，不再和單位倒下 die 同檔（未實機聽過）
+  [BATTLE_AUDIO_CUE.battleDefeat]: 'ult_c_tail',
   // PROG-2-9862：回合扣血 tick 借既有 clip（火類用 fireball、毒用 hurt 輕量版），未實機聽過，不合適只改這兩行
   [BATTLE_AUDIO_CUE.dotBurnTick]: 'fireball',
   [BATTLE_AUDIO_CUE.dotPoisonTick]: 'hurt',
@@ -143,6 +146,8 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.generalDuelStart]: 'skill2',
   [BATTLE_AUDIO_CUE.stageSalvage]: 'light',
   [BATTLE_AUDIO_CUE.troopCounter]: 'shield',
+  // PROG-2-11206：沒有專屬 UI 點擊音檔，借短促木擊聲壓低音量（未實機聽過）
+  [BATTLE_AUDIO_CUE.uiClick]: 'sfx_hit_wood',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */
@@ -242,6 +247,7 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
     return;
   }
   const category = BATTLE_AUDIO_CUE_CATEGORY[cue] ?? 'other';
+  const gateKey = BATTLE_AUDIO_GATE_KEY[cue];
 
   // PROG-2-10134：小兵出手音依兵種分檔（劈砍／槍刺／箭／盾擊／騎兵衝鋒），音量比受擊小；設定沒列才退回 clip 對照表
   if (category === 'attack') {
@@ -254,10 +260,18 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
   if (cue === BATTLE_AUDIO_CUE.unitDie || cue === BATTLE_AUDIO_CUE.critHit) {
     ensureAudioLayersConfig();
     const wait = dieBoomStagger.delayFor(cue === BATTLE_AUDIO_CUE.unitDie ? 'die' : 'boom', nowMs());
-    if (wait > 0) { setTimeout(() => playBattleClip(clipName, volume, category), wait); return; }
+    if (wait > 0) { setTimeout(() => playBattleClip(clipName, volume, category, gateKey), wait); return; }
   }
-  playBattleClip(clipName, volume, category);
+  playBattleClip(clipName, volume, category, gateKey);
 }
+
+/**
+ * 音效 cue → 節流鍵（獨立於音檔名）。同一音檔若被不同來源共用（例如劍普攻與步兵刀音都用 sfx_atk_blade），
+ * 沒有獨立鍵時會在 60ms 窗內互相吃掉；有列的 cue 用自己的鍵節流，沒列的沿用音檔名。
+ */
+export const BATTLE_AUDIO_GATE_KEY: Partial<Record<BattleAudioCue, string>> = {
+  [BATTLE_AUDIO_CUE.generalAttackSword]: 'general-attack-sword',
+};
 
 /**
  * 戰法分組音效（PROG-2-10190）：戰法特效命中那一刻播一聲（一次施放一聲，不是每格一聲）。
@@ -291,7 +305,7 @@ function playTacticLayerClip(clipName: string, volume: number): void {
 }
 
 /** 直接用 clip 名稱播（受擊分層、腳步變調版本用）；閘門與靜音規則同 playBattleAudio。 */
-export function playBattleClip(clipName: string, volume = 1.0, category: SfxCategory = 'other'): { volumeScale: number } | null {
+export function playBattleClip(clipName: string, volume = 1.0, category: SfxCategory = 'other', gateKey?: string): { volumeScale: number } | null {
   // PROG-2-10134：先過發聲池（同時發聲上限、優先級、類別每秒上限、人多降音量），過了才交給統一閘門
   const t = nowMs();
   const slot = sfxPool.acquire(category, clipName, t);
@@ -300,7 +314,7 @@ export function playBattleClip(clipName: string, volume = 1.0, category: SfxCate
   // 音效系統未就緒或缺檔都靜音略過，不可丟例外（PROG-2-9357）
   try {
     installBattleSfxGate();
-    services().audio.playSfx(clipName, volume * slot.volumeScale);
+    services().audio.playSfx(clipName, volume * slot.volumeScale, gateKey);
     recordPlayCost(clipName, nowMs() - t);
   } catch { /* 靜音 */ }
   return { volumeScale: slot.volumeScale };
@@ -363,9 +377,9 @@ export function playBattleFootstep(troopType: string, fallbackCue: BattleAudioCu
  * 戰場統一音效閘門（PROG-2-9481）：特效、奧義演出、動作序列、戰鬥 cue 全部從 AudioSystem.playSfx 出去，
  * 都經過這個閘門，沒有旁路。
  */
-export function battleSfxGate(clip: string): boolean {
+export function battleSfxGate(clip: string, gateKey?: string): boolean {
   ensureSfxThrottleConfig();
-  const ok = battleSfxThrottle.allow(clip, nowMs());
+  const ok = battleSfxThrottle.allow(gateKey ?? clip, nowMs());
   if (ok) gateCount.allowed++; else gateCount.denied++;
   return ok;
 }
