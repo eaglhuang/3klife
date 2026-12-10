@@ -8,7 +8,7 @@ import { academyGradeOf, academyRatingScore, AcademyGraduationError } from '../a
 import { ACADEMY_SETTLE_ORDER, settleAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduationSettle';
 import { settleYearEndPrayer, tallyYearRing, tallyYearTrain } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { computeMentorGratitude } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
-import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_YEARS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 
 const CHILD = { id: 'k', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: [] } as unknown as GeneralConfig;
@@ -29,7 +29,7 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
     const suite = new TestSuite('AcademyGraduationSettle (結業結算順序)');
 
     suite.test('順序固定為 祈禱→評級→師恩→因子，steps 依序編號', () => {
-        const r = settleAcademyGraduation(CHILD, snap(), { year: 3, prayerMentors: MENTORS });
+        const r = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals('prayer,rating,mentor,factors', ACADEMY_SETTLE_ORDER.join(','));
         assert.equals('prayer,rating,mentor,factors', r.steps.map((s) => s.id).join(','));
         assert.equals('1,2,3,4', r.steps.map((s) => s.order).join(','));
@@ -37,8 +37,8 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
 
     suite.test('評級吃祈禱後五維：與 settleYearEndPrayer 一致，且高於祈禱前分數', () => {
         const s0 = snap(150);
-        const direct = settleYearEndPrayer(s0, { year: 3, isFinalYear: true, mentors: MENTORS });
-        const r = settleAcademyGraduation(CHILD, s0, { year: 3, prayerMentors: MENTORS });
+        const direct = settleYearEndPrayer(s0, { year: ACADEMY_YEARS, isFinalYear: true, mentors: MENTORS });
+        const r = settleAcademyGraduation(CHILD, s0, { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(direct.ratingScore, r.rating.score);
         assert.equals(direct.grade, r.rating.grade);
         assert.equals(true, r.rating.score > academyRatingScore(s0.stats));
@@ -48,8 +48,8 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
     });
 
     suite.test('期中未達標：評級扣固定分、附說明鍵；達標時無說明', () => {
-        const hit = settleAcademyGraduation(CHILD, snap(200, { midtermMissed: true }), { year: 3, prayerMentors: MENTORS });
-        const ok = settleAcademyGraduation(CHILD, snap(200, { midtermMissed: false }), { year: 3, prayerMentors: MENTORS });
+        const hit = settleAcademyGraduation(CHILD, snap(200, { midtermMissed: true }), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
+        const ok = settleAcademyGraduation(CHILD, snap(200, { midtermMissed: false }), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         const d = ACADEMY_GROWTH_RULES.rating.midtermMissDeduction;
         assert.equals(d, hit.rating.deduction);
         assert.equals(ok.rating.score - d, hit.rating.score);
@@ -71,26 +71,26 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
 
     suite.test('師恩：給 mentorBonds 就重算並寫進快照；不給則沿用快照既有', () => {
         const bonds = { a: 80, b: 90, c: 100 };
-        const r = settleAcademyGraduation(CHILD, snap(), { year: 3, prayerMentors: MENTORS, mentorBonds: bonds });
+        const r = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS, mentorBonds: bonds });
         const expect = computeMentorGratitude(bonds);
         assert.equals('computed', r.mentor.source);
         assert.equals(JSON.stringify(expect), JSON.stringify(r.mentor.state));
         assert.equals(JSON.stringify(expect), JSON.stringify(r.snapshot.mentorGratitude));
-        const again = settleAcademyGraduation(CHILD, snap(150, { mentorGratitude: expect }), { year: 3, prayerMentors: MENTORS });
+        const again = settleAcademyGraduation(CHILD, snap(150, { mentorGratitude: expect }), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals('kept', again.mentor.source);
         assert.equals(JSON.stringify(expect), JSON.stringify(again.mentor.state));
     });
 
     suite.test('最後一年：預設 isFinalYear 為 true，祈禱結果標記結業年', () => {
-        const r = settleAcademyGraduation(CHILD, snap(), { year: 3, prayerMentors: MENTORS });
+        const r = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(true, r.prayer.result?.isFinalYear);
-        const mid = settleAcademyGraduation(CHILD, snap(), { year: 2, prayerMentors: MENTORS, isFinalYear: false });
+        const mid = settleAcademyGraduation(CHILD, snap(), { year: 1, prayerMentors: MENTORS, isFinalYear: false });
         assert.equals(false, mid.prayer.result?.isFinalYear === true);
     });
 
     suite.test('同學年祈禱已領過：重入不重領，五維不再增加', () => {
-        const first = settleAcademyGraduation(CHILD, snap(), { year: 3, prayerMentors: MENTORS });
-        const second = settleAcademyGraduation(CHILD, { ...first.snapshot, graduated: false }, { year: 3, prayerMentors: MENTORS });
+        const first = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
+        const second = settleAcademyGraduation(CHILD, { ...first.snapshot, graduated: false }, { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(false, second.prayer.applied);
         assert.equals(JSON.stringify(first.snapshot.stats), JSON.stringify(second.snapshot.stats));
         assert.equals('ui.academy.settle.prayer_done', second.steps[0].noteKey);
@@ -98,7 +98,7 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
     });
 
     suite.test('結業因子：寫回武將並記進快照 graduatedFactors；戰法與特質照 applyAcademyGraduation', () => {
-        const r = settleAcademyGraduation(CHILD, snap(), { year: 3, prayerMentors: MENTORS });
+        const r = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         const f = r.factors.graduation.graduationFactors ?? [];
         assert.equals(JSON.stringify(f), JSON.stringify(r.snapshot.graduatedFactors));
         assert.equals(JSON.stringify(f), JSON.stringify(r.general.academyGraduationFactors ?? []));
@@ -107,11 +107,11 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
     });
 
     suite.test('父母因子傳承：給資料才算，且不改武將；不給為 null', () => {
-        const none = settleAcademyGraduation(CHILD, snap(), { year: 3, prayerMentors: MENTORS });
+        const none = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(null, none.factors.inherited);
         const parent = [{ color: 'blue', key: 'str', stars: 5 }] as never;
         const withParent = settleAcademyGraduation(CHILD, snap(), {
-            year: 3, prayerMentors: MENTORS,
+            year: ACADEMY_YEARS, prayerMentors: MENTORS,
             inheritance: { rootSeedHex: 'seed', sources: [{ sourceId: 'p1', factors: parent }] },
         });
         assert.equals(true, withParent.factors.inherited !== null);
@@ -122,18 +122,28 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         const s0 = snap();
         const before = JSON.stringify(s0);
         const gBefore = JSON.stringify(CHILD);
-        const a = settleAcademyGraduation(CHILD, s0, { year: 3, prayerMentors: MENTORS, mentorBonds: { a: 70 } });
-        const b = settleAcademyGraduation(CHILD, s0, { year: 3, prayerMentors: MENTORS, mentorBonds: { a: 70 } });
+        const a = settleAcademyGraduation(CHILD, s0, { year: ACADEMY_YEARS, prayerMentors: MENTORS, mentorBonds: { a: 70 } });
+        const b = settleAcademyGraduation(CHILD, s0, { year: ACADEMY_YEARS, prayerMentors: MENTORS, mentorBonds: { a: 70 } });
         assert.equals(before, JSON.stringify(s0));
         assert.equals(gBefore, JSON.stringify(CHILD));
         assert.equals(JSON.stringify(a), JSON.stringify(b));
         assert.equals(JSON.stringify(a), JSON.stringify(JSON.parse(JSON.stringify(a))));
     });
 
+    suite.test('結業年學年只認 1～2（兩學年制）：0、3、小數都拒絕', () => {
+        for (const year of [0, 3, 1.5]) {
+            let thrown: unknown = null;
+            try {
+                settleAcademyGraduation(CHILD, snap(), { year, prayerMentors: MENTORS });
+            } catch (e) { thrown = e; }
+            assert.equals(true, thrown instanceof AcademyGraduationError, `year=${year} 應被拒絕`);
+        }
+    });
+
     suite.test('快照不屬於該武將：拋 AcademyGraduationError', () => {
         let thrown: unknown = null;
         try {
-            settleAcademyGraduation({ ...CHILD, id: 'other' } as unknown as GeneralConfig, snap(), { year: 3, prayerMentors: MENTORS });
+            settleAcademyGraduation({ ...CHILD, id: 'other' } as unknown as GeneralConfig, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         } catch (e) { thrown = e; }
         assert.equals(true, thrown instanceof AcademyGraduationError);
     });
@@ -146,21 +156,21 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
 
     suite.test('重入冪等：用第一次回傳的 general／snapshot 再結算，不重複入帳因子與生平印記', () => {
         const base = snap(450, { graduatedCareerMark: { id: 'MARK_X', stars: 2 }, pendingAptitudeBoosts: ['TROOP_CAVALRY'] } as Partial<AcademyStateSnapshot>);
-        const r1 = settleAcademyGraduation(CHILD, base, { year: 3, prayerMentors: MENTORS });
-        const r2 = settleAcademyGraduation(r1.general, r1.snapshot, { year: 3, prayerMentors: MENTORS });
+        const r1 = settleAcademyGraduation(CHILD, base, { year: ACADEMY_YEARS, prayerMentors: MENTORS });
+        const r2 = settleAcademyGraduation(r1.general, r1.snapshot, { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(true, (r1.general.academyGraduationFactors ?? []).length > 0);
         assert.equals(JSON.stringify(r1.general), JSON.stringify(r2.general));
         assert.equals((r1.general.careerMarks ?? []).length, (r2.general.careerMarks ?? []).length);
         assert.equals(1, (r2.general.careerMarks ?? []).length);
         assert.equals(JSON.stringify(r1.snapshot), JSON.stringify(r2.snapshot));
-        const r3 = settleAcademyGraduation(r2.general, r2.snapshot, { year: 3, prayerMentors: MENTORS });
+        const r3 = settleAcademyGraduation(r2.general, r2.snapshot, { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(JSON.stringify(r1.general), JSON.stringify(r3.general));
     });
 
     suite.test('引擎已祈禱過：結算的祈禱讀快照記錄，statsBefore／After 來自記錄、不重領', () => {
         const s0 = snap(150);
-        const engine = settleYearEndPrayer(s0, { year: 3, isFinalYear: true, mentors: MENTORS });
-        const r = settleAcademyGraduation(CHILD, engine.snapshot, { year: 3, prayerMentors: [] });
+        const engine = settleYearEndPrayer(s0, { year: ACADEMY_YEARS, isFinalYear: true, mentors: MENTORS });
+        const r = settleAcademyGraduation(CHILD, engine.snapshot, { year: ACADEMY_YEARS, prayerMentors: [] });
         assert.equals(false, r.prayer.applied);
         assert.equals(true, r.prayer.result !== null);
         assert.equals(JSON.stringify(engine.snapshot.stats), JSON.stringify(r.snapshot.stats));
