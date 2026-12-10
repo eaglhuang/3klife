@@ -70,7 +70,6 @@ import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import { festivalToday } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
-import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
@@ -1181,6 +1180,7 @@ export class LifeProtoScene extends Component {
                 if (r.ok) await session.save();
                 return r;
             },
+            lordDeed: () => session.recordLordDeed('trade'),
         };
         return settleShopPlay(ports, { sceneId: venueId, skill: def.skill ?? null, gain: def.gain }, tier, generalId, playId);
     }

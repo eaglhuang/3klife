@@ -1,0 +1,13 @@
+{
+  "_comment": "學府前 6 回合新手引導（引導官阿米）。數值為建議值待 PM 校準。buttonId 為建議的畫面按鈕 id，畫面接線時對齊。提示文字走四語系 hintKey，玩家文字白話，不出現「AI」「系統」。",
+  "version": 1,
+  "lastTurn": 6,
+  "lowEnergyRatio": 0.4,
+  "steps": [
+    { "id": "train", "minTurn": 1, "buttonId": "acTrainBox", "hintKey": "academy.onboard.train.hint", "requireLowEnergy": false },
+    { "id": "rest", "minTurn": 2, "buttonId": "btnAcRest", "hintKey": "academy.onboard.rest.hint", "requireLowEnergy": true },
+    { "id": "outing", "minTurn": 2, "buttonId": "btnAcOuting", "hintKey": "academy.onboard.outing.hint", "requireLowEnergy": false },
+    { "id": "midterm", "minTurn": 3, "buttonId": "btnAcMidtermGoal", "hintKey": "academy.onboard.midterm.hint", "requireLowEnergy": false },
+    { "id": "ledger", "minTurn": 4, "buttonId": "btnAcKnowledgeLedger", "hintKey": "academy.onboard.ledger.hint", "requireLowEnergy": false }
+  ]
+}

@@ -47,7 +47,7 @@
   },
   "celebration": {
     "_note": "慶祝演出：點陣彩帶＋主將勝利姿勢。粒子上限依機型分級；減少動態時全部關閉，只留靜態金色星芒。",
-    "confettiCount": { "default": 36, "lowEnd": 16, "reducedMotion": 0 },
+    "confettiCount": { "default": 48, "lowEnd": 16, "reducedMotion": 0 },
     "durationSec": 2.4,
     "poseHoldSec": 1.2,
     "starRevealStepSec": 0.35,

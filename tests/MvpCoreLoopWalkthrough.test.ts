@@ -72,7 +72,7 @@ export function createMvpCoreLoopWalkthroughSuite(): TestSuite {
         assert.isTrue(state.graduated);
         assert.isTrue(maxHand <= YINGCHUAN_HAND_LIMIT);
         assert.isTrue(maxHand > 0, '有抽到策論牌');
-        assert.isTrue(state.chronicles.some((c) => c.turn === 6 && c.title === '潁水清談'));
+        assert.isTrue(state.chronicles.some((c) => c.turn === 6 && c.kind === 'YC_DEBATE'));
         assert.equals('TRI_HARMONIC', YingchuanDebateResolver.evaluateCombo([
             { id: 'a', name: 'a', category: EssayCardCategory.SKY, star: 1, debatePower: 10 },
             { id: 'b', name: 'b', category: EssayCardCategory.EARTH, star: 1, debatePower: 10 },

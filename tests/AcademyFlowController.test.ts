@@ -590,7 +590,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const after = h.port.record!.committed;
         assert.isFalse(after.pendingInterrupt === 'SEASON_EVENT');
         assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
-        assert.contains(after.chronicles.map((c) => c.description).join('／'), def.options[1].label);
+        assert.contains(after.chronicles.map((c) => (c.descArgs ?? []).join('|')).join('／'), def.options[1].label);
         assert.isFalse(h.interruptHost.node.active);
     });
 
@@ -810,6 +810,114 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals('', bubbleOf(h));
         assert.isFalse(h.session.last!.actives.acLineBubble);
         assert.isFalse(await h.ctrl.noticeLine('buy_skill'));
+    });
+
+    // campui：夏訓入口與剩餘回合、升學堂與師恩台詞（PROG-2-11584）
+    const campStart = summerCampStartTurn();
+    /** 把存檔拉到指定回合與精力後重新進入修業畫面（回合與精力直接改權威端紀錄，只為驗畫面） */
+    const jumpTo = async (h: Harness, turn: number, energy: number): Promise<void> => {
+        const rec = h.port.record!;
+        rec.committed.currentTurn = turn;
+        rec.committed.energy = energy;
+        delete rec.committed.summerCamp;
+        await h.ctrl.openFromMenu();
+    };
+    const startFlow = async (): Promise<Harness> => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        return h;
+    };
+
+    suite.test('campui：版面有夏訓入口鈕與剩餘回合標籤（相對比例定位）', () => {
+        const ids = layoutIds('academy-session-main');
+        for (const id of ['btnAcSummerCamp', 'acSummerLabel', 'acSummerStatus']) assert.isTrue(ids.has(id), `版面缺 ${id}`);
+    });
+
+    suite.test('campui：夏訓入口只在窗口回合（第 19～23 回合）出現，窗口外隱藏', async () => {
+        const h = await startFlow();
+        const last = campStart + 4;
+        for (const [turn, expected] of [[campStart - 1, false], [campStart, true], [last, true], [last + 1, false]] as const) {
+            await jumpTo(h, turn, 100);
+            assert.equals(expected, h.session.last!.actives.btnAcSummerCamp === true, `第 ${turn} 回合入口顯示應為 ${expected}`);
+        }
+        await jumpTo(h, campStart, 100);
+        assert.isTrue(h.session.last!.enabled.btnAcSummerCamp === true, '精力足夠時可按');
+        assert.equals('開始夏訓', h.session.last!.texts.acSummerLabel);
+    });
+
+    suite.test('campui：精力不足時入口顯示但不可按，不會開始夏訓', async () => {
+        const h = await startFlow();
+        await jumpTo(h, campStart, 5);
+        assert.isTrue(h.session.last!.actives.btnAcSummerCamp === true);
+        assert.isFalse(h.session.last!.enabled.btnAcSummerCamp === true);
+        assert.isFalse(await h.ctrl.startSummerCamp());
+        assert.isTrue(!h.port.record!.committed.summerCamp, '精力不足不應寫入夏訓狀態');
+    });
+
+    suite.test('campui：按下入口呼叫引擎開始夏訓、落盤，入口收起並顯示剩餘 4 回合', async () => {
+        const h = await startFlow();
+        await jumpTo(h, campStart, 100);
+        h.clickers.btnAcSummerCamp();
+        await flush();
+        await flush();
+        const camp = h.port.record!.committed.summerCamp;
+        assert.isTrue(!!camp, '夏訓狀態應已落盤');
+        const last = h.session.last!;
+        assert.isFalse(last.actives.btnAcSummerCamp === true, '開始後入口收起');
+        assert.isTrue(last.actives.acSummerStatus === true);
+        assert.equals('夏訓進行中，還剩 4 回合', last.texts.acSummerStatus);
+    });
+
+    suite.test('campui：夏訓每過一回合剩餘回合減 1，練完後狀態標籤收起且入口不再出現', async () => {
+        const h = await startFlow();
+        await jumpTo(h, campStart, 100);
+        await h.ctrl.startSummerCamp();
+        for (const left of [3, 2, 1]) {
+            await playTurns(h, 1);
+            assert.equals(`夏訓進行中，還剩 ${left} 回合`, h.session.last!.texts.acSummerStatus);
+        }
+        await playTurns(h, 1);
+        assert.isFalse(h.session.last!.actives.acSummerStatus === true, '練完收起狀態標籤');
+        assert.isFalse(h.session.last!.actives.btnAcSummerCamp === true, '同一學年不能再開第二次');
+    });
+
+    suite.test('campui：落盤失敗時夏訓不生效並提示', async () => {
+        const h = await startFlow();
+        await jumpTo(h, campStart, 100);
+        h.saves.fail = true;
+        assert.isFalse(await h.ctrl.startSummerCamp());
+        h.saves.fail = false;
+        assert.isTrue(!h.port.record!.committed.summerCamp);
+        assert.isTrue(h.toasts.length > 0);
+        assert.isTrue(await h.ctrl.startSummerCamp(), '落盤恢復後可再開始');
+    });
+
+    suite.test('campui：升學堂後再回修業畫面顯示升學堂台詞；沒變等級不說話', async () => {
+        resetAcademyEnrollRules();
+        const bank = fakeLineBank();
+        const h = await harness({ lineBank: bank });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const hallCalls = (): number => bank.calls.filter((c) => c.contextKey === ctxOf({ kind: 'hall_upgrade' })).length;
+        await h.ctrl.openFromMenu();
+        assert.equals(0, hallCalls());
+        h.port.record!.committed.facilityLevel = 1;
+        await h.ctrl.openFromMenu();
+        assert.equals(1, hallCalls());
+        expectLine(h, bank, { kind: 'hall_upgrade' }, '升學堂');
+        await h.ctrl.openFromMenu();
+        assert.equals(1, hallCalls(), '等級沒再變不重複說');
+    });
+
+    suite.test('campui：師恩（教官好感上升）的動作結束後顯示師恩台詞，好感沒變不說', async () => {
+        const { h, bank } = await startWithBank();
+        const snap = h.port.record!.committed;
+        const raised = { ...snap, schoolMentorBond: { ...(snap.schoolMentorBond ?? {}), m1: 10 } };
+        const lineEventOf = (h.ctrl as unknown as { _lineEventOf(a: unknown, p: unknown, n: unknown): AcademyLineEvent | null })._lineEventOf.bind(h.ctrl);
+        assert.equals('mentor_thanks', lineEventOf({ actionType: 'OUTING' }, snap, raised)?.kind);
+        assert.equals(null, lineEventOf({ actionType: 'OUTING' }, snap, snap));
     });
 
     return suite;

@@ -7,7 +7,7 @@
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, academyPhaseOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
-import { ACADEMY_ENERGY_MAX, chronicleKindOf, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
@@ -16,6 +16,8 @@ import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSt
 import { chronicleLineText } from './AcademyChronicleText';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
+import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
+import { readSummerCampState, summerCampRules } from '../../core/systems/nurture/AcademySummerCamp';
 
 /** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
 const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
@@ -85,6 +87,9 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
     "ui.academy.flow.sess.mentors_none": "教官：無",
     "ui.academy.flow.sess.log_empty": "選擇訓練或休息。",
+    "ui.academy.flow.sess.summer_start": "開始夏訓",
+    "ui.academy.flow.sess.summer_low": "夏訓（精力不足，先休息）",
+    "ui.academy.flow.sess.summer_left": "夏訓進行中，還剩 {0} 回合",
     "ui.academy.flow.sess.blocked": "請先完成清談或事件，才能訓練或休息",
     "ui.academy.flow.sess.err.action": "操作失敗：{0}",
     "ui.academy.flow.sess.err.save": "存檔失敗，本次操作已撤回",
@@ -421,6 +426,12 @@ export type AcademyTacticNameLookup = (tacticId: string) => string | undefined;
 
 /** 引擎寫入師承提示紀事的內文格式（AcademyTrainingEngine.grantHint；類別看 kind = MASTER_HINT） */
 const HINT_CHRONICLE_DESC = /^獲得提示 (.+)（Lv (\d+)）$/;
+/** 師承提示紀事的〔提示 id, 等級〕：新紀錄讀 descArgs（PROG-2-11585）；舊存檔解析繁中文字 */
+function masterHintParts(c: { description?: string; descArgs?: readonly (string | number)[] }): [string, string] | null {
+    if (isAcademyChronicleDescKey(c.description) && c.descArgs && c.descArgs.length >= 2) return [String(c.descArgs[0]), String(c.descArgs[1])];
+    const m = HINT_CHRONICLE_DESC.exec(c.description ?? '');
+    return m ? [m[1], m[2]] : null;
+}
 /** 提示清單最多列幾項，其餘併成總數 */
 const HINT_LIST_LIMIT = 3;
 
@@ -441,10 +452,10 @@ export function academyHintLineText(lookup: AcademyFlowTextLookup, rows: readonl
     return academyTextOf(lookup, `${K}sess.hints`, body);
 }
 
-function chronicleText(lookup: AcademyFlowTextLookup, c: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }, tacticName?: AcademyTacticNameLookup): string {
-    const hint = chronicleKindOf(c) === 'MASTER_HINT' ? HINT_CHRONICLE_DESC.exec(c.description ?? '') : null;
+function chronicleText(lookup: AcademyFlowTextLookup, c: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string; descArgs?: readonly (string | number)[] }, tacticName?: AcademyTacticNameLookup): string {
+    const hint = chronicleKindOf(c) === 'MASTER_HINT' ? masterHintParts(c) : null;
     const title = hint
-        ? academyTextOf(lookup, `${K}sess.hint_chronicle`, academyTacticNameText(lookup, hint[1], tacticName), hint[2])
+        ? academyTextOf(lookup, `${K}sess.hint_chronicle`, academyTacticNameText(lookup, hint[0], tacticName), hint[1])
         : chronicleLineText(c, lookup, tacticName);
     return academyTextOf(lookup, `${K}settle.chronicle`, title, c.turn);
 }
@@ -511,6 +522,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const turnShown = Math.min(s.currentTurn, ACADEMY_TOTAL_TURNS);
 
     const points = academySessionPointsFields(s);
+    // 夏訓入口與剩餘回合（資料來自第二年主畫面模型 AcademyYear2HomeView）：窗口內未開始＝入口；進行中＝剩餘回合標籤
+    const summer = buildAcademyYear2HomeViewModel(s as AcademyStateSnapshot).summer;
+    const camp = readSummerCampState(s.summerCamp);
+    const summerLeft = summer.state === 'active' && camp ? Math.max(0, summerCampRules().turns - camp.turnsDone) : 0;
     const texts: Record<string, string> = {
         acSessPoints: t('sess.points', points.pointsBalance),
         acSessHints: academyHintLineText(lookup, points.hints, vm.tacticName),
@@ -529,6 +544,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acDebateLabel: t('yc.btn_debate'),
         acSkipLabel: t('yc.btn_skip'),
         acDeclineLabel: t('yc.btn_decline'),
+        acSummerLabel: summer.state === 'lowEnergy' ? t('sess.summer_low') : t('sess.summer_start'),
+        acSummerStatus: summerLeft > 0 ? t('sess.summer_left', summerLeft) : '',
     };
     texts.acSessMentors = g.mentors.length === 0
         ? t('sess.mentors_none')
@@ -550,6 +567,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcConfirm: vm.mode === 'settling' || vm.mode === 'graduated',
         btnAcMode: vm.mode !== 'graduated',
         acLineBubble: (vm.lineText ?? '') !== '',
+        btnAcSummerCamp: vm.mode !== 'graduated' && (summer.state === 'available' || summer.state === 'lowEnergy'),
+        acSummerStatus: vm.mode !== 'graduated' && summerLeft > 0,
     };
     const enabled: Record<string, boolean> = {
         btnAcLeave: true,
@@ -557,6 +576,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcConfirm: true,
         btnAcInterrupt: true,
         btnAcRest: idle && !blockedByGimmick,
+        btnAcSummerCamp: idle && !blockedByGimmick && summer.enabled,
     };
     const fills: Record<string, number> = { acEnergyFill: energyMax > 0 ? s.energy / energyMax : 0 };
 

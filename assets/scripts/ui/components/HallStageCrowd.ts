@@ -22,7 +22,8 @@ import type { HallCrowdReaction } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
 import { HallWander, WANDER_ANIMS, type WanderActorState } from '../../shared/lobby/wanderCore';
 import { HallPairTalkPlanner, type PairTalkSpot } from '../../shared/lobby/pairTalkPlanner';
-import { AVATAR_TALK_HOLD_SEC, showAvatarBubbleText, showPairTalk } from '../core/AvatarTalkBubble';
+import { showAvatarBubbleText, showPairTalk } from '../core/AvatarTalkBubble';
+import { AVATAR_TALK_HOLD_SEC } from '../../core/systems/AvatarTalk';
 import {
     CanvasSize,
     HallWanderData,

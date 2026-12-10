@@ -106,7 +106,8 @@ export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
  * 編年紀錄的穩定類別（PROG-2-11572）：判斷一律看 kind，不比對中文。
  * 新紀錄的 title 是 i18n 鍵（見 academyChronicleTitleKey），顯示時由語系表產生。
  */
-export const ACADEMY_CHRONICLE_KINDS = [
+/** 舊版即有的 19 種（舊存檔只有中文 title 時可由對照表推回這些 kind） */
+export const ACADEMY_CHRONICLE_LEGACY_KINDS = [
     'SCHOOL_EVENT',
     'SEASON_EVENT',
     'TRAIN_SPRAIN',
@@ -127,6 +128,23 @@ export const ACADEMY_CHRONICLE_KINDS = [
     'MARK_FORGED',
     'GRADUATION',
 ] as const;
+
+/** 潁水清談系（YingchuanAcademy）的紀錄 kind（PROG-2-11594）；舊存檔沒有這些 kind，不做中文推回，照原文顯示 */
+export const ACADEMY_CHRONICLE_YINGCHUAN_KINDS = [
+    'YC_LAST_STAND',
+    'YC_MASTER_ENDORSEMENT',
+    'YC_DEBATE',
+    'YC_DEBATE_SETBACK',
+    'YC_TRAIN_SETBACK',
+    'YC_EPIPHANY',
+    'YC_EVT_SHUIJING_QUESTION',
+    'YC_EVT_YINGSHUI_GATHERING',
+    'YC_EVT_XUN_LIBRARY',
+    'YC_EVT_CRITIC_DISPUTE',
+    'YC_EVT_FINAL_STRATEGY',
+] as const;
+
+export const ACADEMY_CHRONICLE_KINDS = [...ACADEMY_CHRONICLE_LEGACY_KINDS, ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
 
@@ -151,11 +169,22 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     COMING_OF_AGE: '弱冠加冠禮',
     MARK_FORGED: '生平印記凝練',
     GRADUATION: '大考結業',
+    YC_LAST_STAND: '背水立論',
+    YC_MASTER_ENDORSEMENT: '名士評語',
+    YC_DEBATE: '潁水清談',
+    YC_DEBATE_SETBACK: '清談受挫',
+    YC_TRAIN_SETBACK: '強行苦讀受挫',
+    YC_EPIPHANY: '七日清談頓悟',
+    YC_EVT_SHUIJING_QUESTION: '水鏡先生之問',
+    YC_EVT_YINGSHUI_GATHERING: '潁水文會偶遇',
+    YC_EVT_XUN_LIBRARY: '荀氏藏書閣',
+    YC_EVT_CRITIC_DISPUTE: '名士品評異議',
+    YC_EVT_FINAL_STRATEGY: '終考：王佐之策',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
 export const ACADEMY_CHRONICLE_LEGACY_TITLE_KIND: Readonly<Record<string, AcademyChronicleKind>> = Object.freeze(
-    Object.fromEntries(ACADEMY_CHRONICLE_KINDS.map((kind) => [ACADEMY_CHRONICLE_TITLE_ZH_TW[kind], kind])),
+    Object.fromEntries(ACADEMY_CHRONICLE_LEGACY_KINDS.map((kind) => [ACADEMY_CHRONICLE_TITLE_ZH_TW[kind], kind])),
 );
 
 /** kind 對應的 i18n 標題鍵 */
@@ -175,8 +204,53 @@ export interface AcademyChronicle {
     kind?: AcademyChronicleKind;
     /** 新紀錄為 i18n 鍵（academyChronicleTitleKey）；舊存檔為繁中文字 */
     title: string;
+    /** 新紀錄為 i18n 鍵（academyChronicleDescKey，PROG-2-11585）；舊存檔為繁中文字，原文顯示 */
     description: string;
+    /** description 為鍵時的參數，依序代入 {0}、{1}…；數值、屬性鍵、武將／印記 id 由顯示端組字 */
+    descArgs?: readonly (string | number)[];
     highlightScore: number;
+}
+
+/** 編年內文的繁中退回文字（語系表缺鍵時用）；鍵名＝academyChronicleDescKey 去掉前綴 */
+export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
+    train_sprain: '{0} 訓練時扭傷了，之後幾回合練不順',
+    train_failed: '{0} 本回合訓練失敗，沒有增益',
+    goddess_prayer: '第 {0} 學年祈禱後評級 {1}（{2} 分）',
+    injury_healed_rest: '在保健室歇息後傷勢痊癒',
+    injury_healed_time: '傷勢隨時間痊癒了',
+    summer_camp_end: '避暑講學告一段落',
+    master_hint: '獲得提示 {0}（Lv {1}）',
+    resonance: '名師與專屬機制達成大共鳴',
+    lineage_burst: '先人遺風湧現 {0} 次，屬性共 +{1}',
+    lineage_burst_none: '這次先人遺風沒有湧現',
+    talent_awaken: '潛藏的天賦甦醒了',
+    midterm_met: '五維合計達 {0}，各項 +{1}',
+    midterm_missed: '五維合計未達 {0}，精力 {1}，結業評級 −{2}',
+    event_pair: '{0}：{1}',
+    ancestral: '{0} +{1}',
+    ancestral_apt: '{0} +{1}、適性提升({2})',
+    midterm_choice: '選定方針 {0}',
+    coming_of_age_trait: '承襲先祖門風 {0}',
+    coming_of_age_tactic: '領悟 {0}',
+    mark_forged: '{0} ({1}★)',
+    graduation: '修業圓滿',
+} as const;
+
+export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
+
+export const ACADEMY_CHRONICLE_DESC_NAMES: readonly AcademyChronicleDescName[] = Object.keys(ACADEMY_CHRONICLE_DESC_ZH_TW) as AcademyChronicleDescName[];
+
+/** 編年內文鍵前綴；舊存檔的中文 description 不會以此開頭 */
+export const ACADEMY_CHRONICLE_DESC_KEY_PREFIX = 'ui.academy.chronicle.desc.';
+
+/** 編年內文的 i18n 鍵 */
+export function academyChronicleDescKey(name: AcademyChronicleDescName): string {
+    return `${ACADEMY_CHRONICLE_DESC_KEY_PREFIX}${name}`;
+}
+
+/** description 是否為 i18n 鍵（新紀錄）；舊存檔的繁中文字回 false */
+export function isAcademyChronicleDescKey(description: string | undefined): boolean {
+    return !!description && description.startsWith(ACADEMY_CHRONICLE_DESC_KEY_PREFIX);
 }
 
 /** 學府修業即時快照（落盤存檔結構，§4；pendingInterrupt 之後為引擎擴充欄位） */
