@@ -588,7 +588,16 @@ export function floatSpreadTuning(cfg: BattleJuiceConfig = activeJuice): { enabl
 export function floatOffset(kind: 'normal' | 'heavy' | 'crit', cfg: BattleJuiceConfig = activeJuice): { x: number; y: number } {
   const f = cfg.floatPop;
   if (!f.enabled) return { x: 0, y: 0 };
-  return kind === 'normal' ? { x: f.normalOffsetXPx, y: f.normalOffsetYPx } : { x: f.critOffsetXPx, y: f.critOffsetYPx };
+  // 只有暴擊用暴擊偏移；重擊不是暴擊，與一般共用一般偏移（原本重擊誤落到暴擊分支）
+  return kind === 'crit' ? { x: f.critOffsetXPx, y: f.critOffsetYPx } : { x: f.normalOffsetXPx, y: f.normalOffsetYPx };
+}
+
+/** 受擊數字時單位縮放的目標值：先脹再回基準；基準由呼叫端給定，不讀當下可能仍在 tween 中的縮放。 */
+export function valueScalePunchTargets(base: { x: number; y: number; z: number }): { inScale: { x: number; y: number; z: number }; outScale: { x: number; y: number; z: number } } {
+  return {
+    inScale: { x: base.x * 1.15, y: base.y * 0.9, z: base.z * 1.15 },
+    outScale: { x: base.x, y: base.y, z: base.z },
+  };
 }
 
 /** 受擊後退距離倍率（依命中種類：爆擊、奧義退更遠）；關閉時為 1（舊版距離）。 */
@@ -646,6 +655,14 @@ export function sampleAttackLunge(t: number, a: AttackEase): number {
 /** 攻擊三段緩動目前採用的參數；關閉回 null（維持舊版）。 */
 export function attackEaseFor(cfg: BattleJuiceConfig = activeJuice): AttackEase | null {
   return cfg.ease.enabled ? cfg.ease.attack : null;
+}
+
+/**
+ * 是否播放攻擊前搖位移（PROG-2-11432）：步兵照舊；弓兵、騎兵原本沒有前搖，補上最小版，
+ * 但減少動態開啟時不播。只影響畫面位移，不影響判定、頓格與傷害時序。純函式。
+ */
+export function shouldPlayAttackLunge(isArcherOrCavalry: boolean, reduceMotion: boolean): boolean {
+  return !isArcherOrCavalry || !reduceMotion;
 }
 
 /** 單位移動一段的緩動名：靜止起步用 startEase，行進中接續用 continueEase；關閉時 linear（舊版）。 */

@@ -141,6 +141,7 @@ suite.test('傳承頁：無傳承資料（舊存檔）仍給 7 格，本人以�
     assert.equals(vm.cells[1].summary.key, 'lineage.tree.empty');
     assert.equals(vm.cells[3].summary.key, 'lineage.tree.predecessorUnknown');
     assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+    assert.equals(vm.unlockHint?.key, 'lineage.tree.unlockHint');
 });
 
 suite.test('傳承頁：完全沒有輸入（null）也不報錯', () => {
@@ -180,6 +181,7 @@ suite.test('傳承頁：只拜一位時另一格仍為尚未拜師；缺性別�
     assert.equals(vm.cells[1].title, null);
     assert.equals(vm.cells[2].summary.key, 'lineage.tree.empty');
     assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+    assert.equals(vm.unlockHint, null);
 });
 
 suite.test('傳承頁配對（PROG-2-10687）：開蒙紀錄的一男一女配對填入傳承師格，前輩仍為未知', () => {

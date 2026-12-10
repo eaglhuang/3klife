@@ -1,0 +1,9 @@
+{
+  "life.perk.row.locked": "练到 {0} 级起会解锁：怪癖台词、内政生产、战场小加成、可传承",
+  "life.perk.row.personality": "个性：必得 {0} 个专属怪癖（可长出 {1} 种）",
+  "life.perk.row.personalityExtra": "满级另有 {0}% 机会再长出第 2 个怪癖",
+  "life.perk.row.domestic": "内政：{0} 项生产加成（星数越高越强）",
+  "life.perk.row.battle": "战场：小加成，{0}",
+  "life.perk.row.inherit": "可传承：{0}",
+  "life.perk.row.inheritMax": "可传承：{0}（满级传承几率 ×{1}）"
+}

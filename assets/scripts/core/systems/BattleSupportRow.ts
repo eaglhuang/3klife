@@ -262,6 +262,8 @@ export interface SupportRowLayout {
     filled: boolean[];
     /** 空槽小圖示矩形（相對槽左下角，置中） */
     emptyIcon: SupportRect;
+    /** 空槽「未編入」文字矩形（相對槽左下角；占滿收合後的槽寬，左右各留小邊距，不影響其他槽寬） */
+    emptyLabel: SupportRect;
     /** 一般槽（參謀官、後勤官、預留）的版面 */
     slotLayout: SupportSlotLayout;
     /** 軍師槽的版面：摘要固定兩行（環境、缺口），完整與精簡版都保留 */
@@ -322,6 +324,7 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
         slots,
         filled: isFilled,
         emptyIcon: { x: (emptyW - iconSize) / 2, y: (rowHeight - iconSize) / 2, width: iconSize, height: iconSize },
+        emptyLabel: { x: rowHeight * 0.05, y: rowHeight * 0.05, width: Math.max(0, emptyW - rowHeight * 0.1), height: rowHeight * 0.9 },
         slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx, mode === 'full' ? 1 : 0),
         strategistLayout: slotLayoutOf(cfg, mode, strategistWidth, rowHeight, m.unitsPerPx, 2),
     };
@@ -404,16 +407,31 @@ export function supportCardLines(t: SupportTranslate, view: SupportSlotView): st
     return lines;
 }
 
+/** 單行字串在指定字級下的估寬（全形字為 1 個字級、半形為 0.55 個字級） */
+export function measureSupportText(text: string, fontSize: number): number {
+    let w = 0;
+    for (const ch of text) w += ch.charCodeAt(0) > 0x2e80 ? fontSize : fontSize * 0.55;
+    return w;
+}
+
 /** 單行字串依字級與可用寬截字加省略號（以全形字為 1、半形為 0.55 估寬）；不撐破槽寬 */
 export function clipTextToWidth(text: string, fontSize: number, maxWidth: number): string {
     if (maxWidth <= 0 || fontSize <= 0) return '';
-    const widthOf = (s: string): number => {
-        let w = 0;
-        for (const ch of s) w += ch.charCodeAt(0) > 0x2e80 ? fontSize : fontSize * 0.55;
-        return w;
-    };
+    const widthOf = (s: string): number => measureSupportText(s, fontSize);
     if (widthOf(text) <= maxWidth) return text;
     const chars = Array.from(text);
     while (chars.length > 0 && widthOf(chars.join('') + '…') > maxWidth) chars.pop();
     return chars.length > 0 ? chars.join('') + '…' : '…';
+}
+
+/**
+ * 縮字不截字（規格 §2.6.2：環境數值不得以省略號截斷，窄螢幕改縮字）。
+ * 從 baseFont 往下縮（每步 0.5 單位），直到所有行都放得進 maxWidth 或到 minFont 為止；回傳字級。
+ * 到 minFont 仍放不下時回傳 minFont，由呼叫端決定（底排會以 CLAMP 切掉溢出，不加省略號）。
+ */
+export function fitSupportFontSize(lines: readonly string[], baseFont: number, maxWidth: number, minFont: number): number {
+    const fits = (font: number): boolean => lines.every((line) => measureSupportText(line, font) <= maxWidth);
+    let font = baseFont;
+    while (font > minFont && !fits(font)) font = Math.max(minFont, font - 0.5);
+    return font;
 }

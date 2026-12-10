@@ -143,6 +143,13 @@ export function stepBobOffset(clock: number, offset = 0, bobPx: number = MOVE_GA
   const t = (clock + offset) % interval;
   return bobPx * Math.sin(Math.PI * (t / interval));
 }
+/** 停步後起伏平滑收回的時長（秒）；減少動態時呼叫端把經過時間設為 Infinity，即瞬間歸零（舊行為）。 */
+export const BOB_SETTLE_SEC = 0.18;
+/** 停步起伏收尾係數：剛停為 1，依餘弦緩和降到 0（起點與終點速度皆為 0），過 durSec 後恆為 0。 */
+export function bobSettleFactor(elapsedSec: number, durSec: number = BOB_SETTLE_SEC): number {
+  if (!(durSec > 0) || !Number.isFinite(durSec) || !(elapsedSec >= 0) || elapsedSec >= durSec) return 0;
+  return 0.5 * (1 + Math.cos(Math.PI * (elapsedSec / durSec)));
+}
 /** 小隊隊員每次落腳的塵粒數是帶頭者的這個比例（至少 2 顆）：三人同時揚塵量太大，也吃粒子池。 */
 export const SQUAD_MEMBER_DUST_RATIO = 0.5;
 

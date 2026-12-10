@@ -66,6 +66,8 @@ export interface LineageGeneral {
     motherId?: string;
     unveiledSeason?: number;
     fate?: unknown;
+    /** 開局義子少年版的標記（StarterYouthService.buildStarterYouth）；沒有開獎、沒有宿命，但要收及冠通知 */
+    youth?: unknown;
     graspItem?: GraspItemId;
     aspiration?: string;
     personality?: { type: GeneralPersonalityType; description?: string };
@@ -107,11 +109,11 @@ export function applyGraspChoice<T extends LineageGeneral>(general: T, itemId: G
     return next;
 }
 
-/** 這季跨過 15 歲的已開獎子嗣（換季前後名冊比對；陣亡者不算） */
+/** 這季跨過 15 歲的已開獎子嗣或開局義子（換季前後名冊比對；陣亡者不算；已過 15 歲的舊檔不會重跳） */
 export function comingOfAgeCrossings(before: readonly LineageGeneral[], after: readonly LineageGeneral[]): string[] {
     const previous = new Map(before.map((g) => [g.id, g.age]));
     return after
-        .filter((g) => !isDead(g) && (g.unveiledSeason !== undefined || g.fate !== undefined))
+        .filter((g) => !isDead(g) && (g.unveiledSeason !== undefined || g.fate !== undefined || g.youth !== undefined))
         .filter((g) => {
             const was = previous.get(g.id);
             return typeof was === 'number' && typeof g.age === 'number' && was < LINEAGE_TUNING.comingOfAgeAge && g.age >= LINEAGE_TUNING.comingOfAgeAge;

@@ -1,0 +1,211 @@
+// @spec-source → 家族傳承雙層規格書.md (doc_spec_1495) §12 傳承頁／道場頁
+/**
+ * LineagePagesView — 武將介紹頁的「傳承／道場」兩個分頁（取代舊 14 祖先樹）。
+ * 人物頁命分頁與武將詳情血脈頁共用。
+ *
+ * 節點掛在宿主下，只建一次：換人、切分頁、換批都只改文字、顏色與顯示狀態，不重建節點。
+ * 傳承頁資料由呼叫端用 LineageTreePageModel 備好；道場頁資料由 LineageHouseModel 組。
+ * 版面全用宿主尺寸的比例，宿主尺寸變動時自動重排。
+ *
+ * Unity 對照：像一個掛在面板上的 TabGroup prefab，兩個 content 用 SetActive 切換。
+ */
+import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
+import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
+import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
+import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
+import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC } from './LineageTreeCellLayout';
+import {
+    addLineageNode, drawLineageFrame, formatLineageText, lineageLabel, paintLineageCard, paintLineageTreePage,
+    type LineageTextTranslator,
+} from './LineageTreePageView';
+
+export const LINEAGE_PAGES_NODE_NAME = 'LineagePages';
+export type LineagePageTab = 'tree' | 'house';
+
+/** 分頁鈕列、頁尾（門第）各佔宿主高的比例，其餘是頁面內容 */
+const TAB_BAR_FRAC = 0.09;
+const FOOTER_FRAC = 0.05;
+/** 單一分頁鈕佔宿主寬的比例 */
+const TAB_WIDTH_FRAC = 0.16;
+/** 傳承頁「尚未拜師」說明字的列中心（頁面內容高的比例，由上往下） */
+const HINT_Y = 0.965;
+
+const TABS: ReadonlyArray<{ tab: LineagePageTab; nodeName: string; labelKey: string }> = [
+    { tab: 'tree', nodeName: 'Tab_Tree', labelKey: 'lineage.tree.page.title' },
+    { tab: 'house', nodeName: 'Tab_House', labelKey: 'lineage.house.title' },
+];
+
+const TAB_FILL_ON = new Color(92, 74, 36, 255);
+const TAB_FILL_OFF = new Color(38, 32, 24, 255);
+const TAB_BORDER_ON = new Color().fromHEX('#FFE088');
+const TAB_BORDER_OFF = new Color().fromHEX('#5A5448');
+const TEXT_ON = new Color().fromHEX('#FFE088');
+const TEXT_OFF = new Color().fromHEX('#B0A880');
+
+export interface LineagePagesContent {
+    treeVm: LineageTreePageViewModel;
+    houseVm: LineageHouseViewModel;
+    translate: LineageTextTranslator;
+    /** 家族門第名稱；沒有就不畫頁尾 */
+    clanName?: string;
+}
+
+interface PagesState {
+    content: LineagePagesContent;
+    tab: LineagePageTab;
+    spousePage: number;
+    childPage: number;
+}
+
+const STATES = new WeakMap<Node, PagesState>();
+
+/** 讀名冊與開蒙紀錄組傳承頁；沒開蒙過就只有本人一格 */
+export function lineageTreeViewModelFor(general: { id: string; name: string; gender?: string | null }): LineageTreePageViewModel {
+    const session = services().session;
+    const slice = session.lineage;
+    return buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, {
+        kaimengRecord: slice.kaimeng[general.id],
+        lookupPerson: (id) => {
+            const person = session.roster.find((g) => g.id === id);
+            return person ? { id, name: person.name, gender: person.gender ?? null, taughtCount: slice.teachLifetime[id] } : null;
+        },
+    }));
+}
+
+/** 讀名冊與家族登記表組道場頁；本人不在名冊時只畫本人、其餘走空狀態 */
+export function lineageHouseViewModelFor(generalId: string, fallbackName: string): LineageHouseViewModel {
+    const session = services().session;
+    const input = lineageHouseInputForGeneral(generalId, session.roster, session.familyHost.service.members());
+    return buildLineageHouseViewModel(input ?? { self: { id: generalId, name: fallbackName } });
+}
+
+/** 建一次、之後重用的按鈕；點擊事件只在建立時掛上 */
+function ensureButton(parent: Node, name: string, onClick: () => void): Node {
+    const existing = parent.getChildByName(name);
+    if (existing) return existing;
+    const node = addLineageNode(parent, name, 0, 0, 0, 0);
+    node.addComponent(Graphics);
+    const button = node.addComponent(Button);
+    button.transition = Button.Transition.SCALE;
+    node.on(Button.EventType.CLICK, onClick);
+    return node;
+}
+
+function paintButton(node: Node, text: string, x: number, y: number, width: number, height: number, selected: boolean): void {
+    node.setPosition(x, y, 0);
+    node.getComponent(UITransform)?.setContentSize(width, height);
+    drawLineageFrame(node, width, height, selected ? TAB_FILL_ON : TAB_FILL_OFF, selected ? TAB_BORDER_ON : TAB_BORDER_OFF);
+    const label = lineageLabel(node, 'Text', 0, 0, width - 12, height - 6, Math.round(height * 0.45), selected ? TEXT_ON : TEXT_OFF);
+    label.string = text;
+}
+
+function paintHousePage(root: Node, body: Node, state: PagesState): void {
+    const width = body.getComponent(UITransform)?.width ?? 0;
+    const height = body.getComponent(UITransform)?.height ?? 0;
+    const { translate } = state.content;
+    const layout = buildHousePageLayout(state.content.houseVm, state.spousePage, state.childPage);
+    const size = lineageCellSize(width, height);
+
+    for (const name of HOUSE_CARD_NAMES) {
+        const node = body.getChildByName(name);
+        if (node) node.active = false;
+    }
+    for (const card of layout.cards) {
+        const { x, y } = lineageCellCenter(card.xFrac, card.yFrac, width, height);
+        paintLineageCard(body, card.nodeName, {
+            empty: card.empty,
+            gender: card.gender,
+            name: card.name,
+            title: card.title ? formatLineageText(card.title, translate) : '',
+            summary: card.summary ? formatLineageText(card.summary, translate) : '',
+        }, x, y, size).active = true;
+    }
+
+    const shown = new Map<HousePager['row'], HousePager>(layout.pagers.map((p) => [p.row, p]));
+    for (const row of ['spouse', 'child'] as const) {
+        const button = ensureButton(body, `Pager_${row}`, () => {
+            const current = STATES.get(root);
+            if (!current) return;
+            if (row === 'spouse') current.spousePage += 1;
+            else current.childPage += 1;
+            render(root);
+        });
+        const pager = shown.get(row);
+        button.active = !!pager;
+        if (!pager) continue;
+        const { x, y } = lineageCellCenter(pager.xFrac, pager.yFrac, width, height);
+        const text = formatLineageText({ key: 'lineage.house.more', params: { page: pager.page + 1, total: pager.pageCount } }, translate);
+        paintButton(button, text, x, y, size.width * 1.4, height * 0.07, false);
+    }
+}
+
+function render(root: Node): void {
+    const state = STATES.get(root);
+    if (!state) return;
+    const width = root.getComponent(UITransform)?.width ?? 0;
+    const height = root.getComponent(UITransform)?.height ?? 0;
+    const { translate, treeVm, clanName } = state.content;
+
+    const tabH = height * TAB_BAR_FRAC;
+    const footerH = height * FOOTER_FRAC;
+    const bodyH = height - tabH - footerH;
+    const bodyY = (footerH - tabH) / 2;
+    // 分頁鈕與頁尾避開左側功能鈕欄
+    const leftEdge = (LINEAGE_LEFT_RESERVE_FRAC - 0.5) * width;
+    const tabW = width * TAB_WIDTH_FRAC;
+
+    TABS.forEach((entry, i) => {
+        const button = ensureButton(root, entry.nodeName, () => {
+            const current = STATES.get(root);
+            if (!current || current.tab === entry.tab) return;
+            current.tab = entry.tab;
+            render(root);
+        });
+        paintButton(button, translate(entry.labelKey), leftEdge + tabW * (i + 0.5) + i * 8, (height - tabH) / 2, tabW, tabH * 0.75, state.tab === entry.tab);
+    });
+
+    const treeBody = addLineageNode(root, 'TreeBody', 0, bodyY, width, bodyH);
+    const houseBody = addLineageNode(root, 'HouseBody', 0, bodyY, width, bodyH);
+    treeBody.active = state.tab === 'tree';
+    houseBody.active = state.tab === 'house';
+
+    if (state.tab === 'tree') {
+        paintLineageTreePage(treeBody, treeVm, translate);
+        const { x, y } = lineageCellCenter(0.5, HINT_Y, width, bodyH);
+        const hint = lineageLabel(treeBody, 'PickHint', x, y, width * (1 - LINEAGE_LEFT_RESERVE_FRAC), bodyH * 0.06, Math.round(bodyH * 0.026), TEXT_OFF);
+        const hintText = treeVm.unlockHint ?? treeVm.pickHint;
+        hint.string = hintText ? formatLineageText(hintText, translate) : '';
+    } else {
+        paintHousePage(root, houseBody, state);
+    }
+
+    const footer = lineageLabel(root, 'ClanLine', (LINEAGE_LEFT_RESERVE_FRAC / 2) * width, (footerH - height) / 2,
+        width * (1 - LINEAGE_LEFT_RESERVE_FRAC), footerH, Math.round(footerH * 0.45), TEXT_ON);
+    footer.string = clanName ? formatLineageText({ key: 'lineage.house.clanTier', params: { name: clanName } }, translate) : '';
+}
+
+/** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */
+export function paintLineagePages(host: Node, content: LineagePagesContent): Node {
+    const hostTransform = host.getComponent(UITransform);
+    const isNew = !host.getChildByName(LINEAGE_PAGES_NODE_NAME);
+    const root = addLineageNode(host, LINEAGE_PAGES_NODE_NAME, 0, 0, hostTransform?.width ?? 0, hostTransform?.height ?? 0);
+    const prev = STATES.get(root);
+    const samePerson = prev?.content.houseVm.self.id === content.houseVm.self.id;
+    STATES.set(root, {
+        content,
+        tab: prev?.tab ?? 'tree',
+        spousePage: samePerson ? prev.spousePage : 0,
+        childPage: samePerson ? prev.childPage : 0,
+    });
+    if (isNew) {
+        host.on(Node.EventType.SIZE_CHANGED, () => {
+            const size = host.getComponent(UITransform);
+            if (!size || !root.isValid) return;
+            root.getComponent(UITransform)?.setContentSize(size.width, size.height);
+            render(root);
+        });
+    }
+    render(root);
+    return root;
+}

@@ -328,8 +328,8 @@ export class AttackVfxPlayer {
       const dx = bx - ax, dy = by - ay;
       slot.alphaMul = opt(p, 'alphaMul', 1);
       slot.kind = kind; slot.p = scaleParams(p); slot.pal = pal; slot.sig = sig; slot.sigName = sigName;
-      // 減少動態：箭釘入的震顫關掉（其餘命中閃光保留）；每次出招才讀偏好，玩家中途切換即時生效
-      if (kind === 'arrowTrail' && loadReduceMotionPref()) { const base = slot.p; slot.p = derivedParams(base, 'calm', () => ({ ...base, impactShakePx: 0 })); }
+      // 減少動態：命中震顫關掉（其餘命中閃光保留）；看參數有沒有震幅、不限種類，每次出招才讀偏好，中途切換即時生效
+      if (numOr(slot.p, 'impactShakePx', HIT_SHAPE_DEFAULTS.shakePx) > 0 && loadReduceMotionPref()) { const base = slot.p; slot.p = derivedParams(base, 'calm', () => ({ ...base, impactShakePx: 0 })); }
       slot.t = 0; slot.seed = this.seedCounter++ * 7.31; slot.flip = (this.flipCounter++ & 1) ? -1 : 1;
       slot.ang = Math.atan2(dy, dx); slot.dist = Math.hypot(dx, dy);
       slot.ax = ax; slot.ay = ay;

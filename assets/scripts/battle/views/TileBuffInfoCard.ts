@@ -128,6 +128,11 @@ export function decideTileBuffTap(input: TileBuffTapInput): TileBuffTapAction {
   return 'show';
 }
 
+/** 純函式：點的是否為「空地格」（棋盤格、無 buff、無單位）；只有這種格才顯示地形效果說明 */
+export function isEmptyTerrainTap(input: Pick<TileBuffTapInput, 'onBoardCell' | 'cellHasBuff' | 'cellOccupied'>): boolean {
+  return input.onBoardCell && !input.cellHasBuff && !input.cellOccupied;
+}
+
 /** 純函式：點是否落在矩形內（含邊界） */
 export function pointInRect(x: number, y: number, r: { x: number; y: number; width: number; height: number }): boolean {
   return x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;

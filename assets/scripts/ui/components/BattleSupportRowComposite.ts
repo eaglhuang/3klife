@@ -16,10 +16,11 @@ import { _decorator, Color, Component, Graphics, Input, input, JsonAsset, Label,
 import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
-    BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, parseBattleSupportRowConfig,
+    BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, fitSupportFontSize, parseBattleSupportRowConfig,
     supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
     type BattleSupportRowConfig, type SupportRowLayout, type SupportRect, type SupportRole, type SupportSlotInput, type SupportSlotView,
 } from '../../core/systems/BattleSupportRow';
+import { battleHitSize, cornerHitCenter, slotHitRange } from '../core/TouchTargetMin';
 
 const { ccclass } = _decorator;
 
@@ -27,6 +28,12 @@ const TALLY_ROOT_NAME = 'TigerTallyRoot';
 const COMMAND_ROOT_NAME = 'ActionCommandRoot';
 const CARD_NODE = 'SupportCard';
 const READY_RING_COLOR = '#FFE088';
+
+/** 空槽觸控熱區子節點名稱（PROG-2-11210） */
+const SLOT_TOUCH_HIT = 'TouchHit';
+
+/** 透明熱區的觸控監聽：空函式，讓節點可被命中；事件冒泡到 root */
+function passTouch(): void {}
 
 interface SlotUi {
     root: Node;
@@ -264,9 +271,39 @@ export class BattleSupportRowComposite extends Component {
             const rect = layout.slots[i];
             slot.root.setPosition(rect.x, rect.y, 0);
             slot.root.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
+            const prev = i > 0 ? layout.slots[i - 1] : undefined;
+            const next = i < layout.slots.length - 1 ? layout.slots[i + 1] : undefined;
+            this._syncSlotHit(slot.root, rect, {
+                leftGap: prev ? rect.x - (prev.x + prev.width) : Infinity,
+                rightGap: next ? next.x - (rect.x + rect.width) : Infinity,
+            }, unitsPerPx);
         });
         this._render();
         if (this._openRole) this._renderCard();
+    }
+
+    /**
+     * 空槽收成小圖示（寬 emptySlotPx 螢幕 px，預設 44）時，點擊熱區補到 48 螢幕 px。
+     * 做法是透明子節點 TouchHit（不畫圖、不改 root 尺寸，視覺與版面不變）；觸控事件冒泡回 root。PROG-2-11210
+     */
+    private _syncSlotHit(root: Node, rect: SupportRect, gaps: { leftGap: number; rightGap: number }, unitsPerPx: number): void {
+        let hit = root.getChildByName(SLOT_TOUCH_HIT);
+        // 水平：每邊最多伸入相鄰槽間距一半，不蓋鄰槽（間距不足時熱區會略小於 48）
+        const hx = slotHitRange(rect.width, battleHitSize(rect.width, unitsPerPx), gaps.leftGap, gaps.rightGap);
+        const w = hx.width;
+        const h = battleHitSize(rect.height, unitsPerPx);
+        const needed = w > rect.width + 1e-6 || h > rect.height + 1e-6;
+        if (!needed) { if (hit) hit.active = false; return; }
+        if (!hit) {
+            hit = new Node(SLOT_TOUCH_HIT);
+            hit.layer = root.layer;
+            root.addChild(hit);
+            hit.addComponent(UITransform);
+            hit.on(Node.EventType.TOUCH_END, passTouch);
+        }
+        hit.active = true;
+        hit.getComponent(UITransform)!.setContentSize(w, h);
+        hit.setPosition(hx.x + w / 2, rect.height / 2, 0);
     }
 
     // ── 繪製 ──────────────────────────────────────────────────────────────
@@ -299,14 +336,17 @@ export class BattleSupportRowComposite extends Component {
             const filled = v.state !== 'empty';
             this._drawSlotBg(slot.bg, rect, v);
             if (!filled) {
-                // 空槽：收成小圖示（只畫虛線框與職稱縮寫），不畫頭像、名稱與摘要
+                // 空槽：收成窄框（虛線框＋「未編入」），不畫頭像、名稱與摘要；寬度仍是 emptySlotPx，不擠壓其他槽
                 slot.avatarNode.active = false;
                 slot.title.node.active = false;
                 slot.name.node.active = false;
                 slot.summary.node.active = false;
                 slot.badge.node.active = true;
                 slot.ring.clear();
-                this._setText(slot.badge, v.shortTitle, layout.emptyIcon, layout.slotLayout.titleFont, hex(cfg.emptyTint));
+                const emptyFont = fitSupportFontSize([v.name], layout.slotLayout.titleFont, layout.emptyLabel.width, cfg.minFontPx * this._unitsPerPx);
+                // 空槽文字可能是拉丁字母（en「Unassigned」），估寬與實際字寬有落差；SHRINK 讓引擎再縮到框內，不被 CLAMP 裁切（812 en 實跑 FAIL 修正）
+                slot.badge.overflow = Label.Overflow.SHRINK;
+                this._setText(slot.badge, v.name, layout.emptyLabel, emptyFont, hex(cfg.emptyTint), true);
                 return;
             }
             // 頭像：空槽不顯示；失能灰階；位置與尺寸取版型矩形
@@ -333,7 +373,11 @@ export class BattleSupportRowComposite extends Component {
                 summary.node.active = !!sl.summary && filled;
                 if (sl.title) this._setText(title, v.title, sl.title, sl.titleFont, hex(this._cfg.titleTint));
                 if (sl.name) this._setText(name, v.name, sl.name, sl.nameFont, hex(filled ? this._cfg.nameTint : this._cfg.emptyTint));
-                if (sl.summary && filled) this._setText(summary, v.summary, sl.summary, sl.summaryFont, hex(this._cfg.summaryTint));
+                if (sl.summary && filled) {
+                    // 摘要（環境、缺口）不截字：先縮字到放得下（不低於最小字級），規格 §2.6.2
+                    const font = fitSupportFontSize(v.summary.split('\n'), sl.summaryFont, sl.summary.width, cfg.minFontPx * this._unitsPerPx);
+                    this._setText(summary, v.summary, sl.summary, font, hex(this._cfg.summaryTint), true);
+                }
             }
         });
     }
@@ -349,13 +393,14 @@ export class BattleSupportRowComposite extends Component {
         if (sprite) tf.setContentSize(r.width, r.height);
     }
 
-    private _setText(label: Label, text: string, r: SupportRect, font: number, color: Color): void {
+    /** keepWhole＝不截字（呼叫端已用 fitSupportFontSize 縮字）；否則逐行截字加省略號 */
+    private _setText(label: Label, text: string, r: SupportRect, font: number, color: Color, keepWhole = false): void {
         const badge = label.node.name === 'Badge';
         label.fontSize = font;
         label.lineHeight = Math.ceil(font * 1.15);
         label.color = color;
-        // 摘要可能有多行（軍師槽：環境、缺口），逐行截字
-        label.string = text.split('\n').map((line) => clipTextToWidth(line, font, r.width)).join('\n');
+        // 摘要可能有多行（軍師槽：環境、缺口）；縮字模式下整段保留，不加省略號
+        label.string = keepWhole ? text : text.split('\n').map((line) => clipTextToWidth(line, font, r.width)).join('\n');
         label.horizontalAlign = badge ? Label.HorizontalAlign.CENTER : Label.HorizontalAlign.LEFT;
         this._place(label.node, r, badge);
     }
@@ -579,8 +624,11 @@ export class BattleSupportRowComposite extends Component {
         card.body.node.setPosition(pad, bodyTop, 0);
         // 關閉鈕（右上）
         const cs = 26 * s;
-        card.close.getComponent(UITransform)!.setContentSize(cs * 1.6, cs * 1.6);
-        card.close.setPosition(rect.width - cs * 0.9, rect.height - cs * 0.9, 0);
+        // 熱區至少 48 螢幕 px（PROG-2-11210）；字形仍照 cs 繪製；熱區貼齊卡片右上角、不伸出卡外
+        const closeHit = battleHitSize(cs * 1.6, u);
+        card.close.getComponent(UITransform)!.setContentSize(closeHit, closeHit);
+        const closeAt = cornerHitCenter(rect.width, rect.height, closeHit);
+        card.close.setPosition(closeAt.x, closeAt.y, 0);
         const glyph = card.close.getChildByName('Glyph')!.getComponent(Label)!;
         glyph.fontSize = cs; glyph.lineHeight = cs; glyph.color = hex('#F2E6C8');
         glyph.node.getComponent(UITransform)!.setContentSize(cs * 1.6, cs * 1.6);
@@ -602,6 +650,8 @@ export class BattleSupportRowComposite extends Component {
             card.activateLabel.fontSize = aFont; card.activateLabel.lineHeight = Math.ceil(aFont * 1.2);
             card.activateLabel.color = hex(ready ? '#F4F7E8' : '#9A9A9A');
             card.activateLabel.node.getComponent(UITransform)!.setContentSize(bw, bh);
+            // 只放大點擊熱區到 48 螢幕 px（底板仍照 bw×bh 繪製，PROG-2-11210）
+            card.activate.getComponent(UITransform)!.setContentSize(battleHitSize(bw, u), battleHitSize(bh, u));
         }
     }
 

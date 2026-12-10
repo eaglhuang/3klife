@@ -10,7 +10,7 @@
  * Unity 對照：像一個共用的 Additive 材質 LineRenderer 池，每個特效只是池裡一格的計時與參數。
  */
 import { Color, Graphics, Node, gfx, isValid } from 'cc';
-import { reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
+import { decorativeFxEnabled, freezeFxTime, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
 
@@ -45,6 +45,8 @@ export function juiceFxPoolLimit(ultActive: boolean): number {
 const hash = (n: number): number => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 /** 刀光尾巴切成幾段畫（段數越多越圓滑，也越多描邊指令）。 */
 const TRAIL_SEGMENTS = 8;
+/** 減少動態時光暈凍結的進度（0～1）：取在淡出前段，呈現一團靜態光暈 */
+const REDUCE_GLOW_FROZEN_U = 0.3;
 
 /** 播放統計（QA 與單元測試用，不影響畫面）。 */
 export const juiceFxStats = { ring: 0, glow: 0, trail: 0, ghost: 0, sparks: 0, shards: 0, gather: 0, burst: 0, shock: 0, lines: 0 };
@@ -197,7 +199,8 @@ export class BattleJuiceFx {
     if (!g) return;
     g.clear();
     this.dirty = true;
-    this.flashK = reduceMotionFlashAlpha(1, loadReduceMotionPref());
+    const reduce = loadReduceMotionPref();
+    this.flashK = reduceMotionFlashAlpha(1, reduce);
     const cfg = getBattleJuice();
     const step = dt > 0 ? dt : 0;
     let ultActive = false;
@@ -209,7 +212,8 @@ export class BattleJuiceFx {
       s.t += step;
       if (s.t >= s.dur) { s.active = false; this.activeCount--; continue; }
       if (s.t < 0) continue; // 錯開起跑的特效（衝擊波第二道）還在等
-      const u = s.t / s.dur;
+      // 光暈減少動態時凍結在固定進度（靜態光暈，時長不變）
+      const u = s.kind === FxKind.Glow ? freezeFxTime(s.t / s.dur, reduce, REDUCE_GLOW_FROZEN_U) : s.t / s.dur;
       switch (s.kind) {
         case FxKind.Gather: this.drawGather(g, s, u); break;
         case FxKind.Burst: this.drawBurst(g, s); break;
@@ -234,6 +238,8 @@ export class BattleJuiceFx {
   }
 
   private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number, big = false, prof: CastProfile = 'single', t0 = 0): boolean {
+    // 減少動態：純裝飾粒子不生成；放招閃白（Burst，閃白已 ×0.4）與光暈（Glow，凍結為靜態）保留
+    if (!decorativeFxEnabled(loadReduceMotionPref()) && kind !== FxKind.Burst && kind !== FxKind.Glow) return false;
     let used = 0;
     let free: Slot | null = null;
     for (let i = 0; i < this.slots.length; i++) {

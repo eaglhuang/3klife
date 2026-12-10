@@ -1,0 +1,27 @@
+{
+  "ahui-nan": {
+    "start": "Paper needs soaking, pounding, and drying. Let me try.",
+    "good": "The pulp is even and the sheet is smooth. Done.",
+    "fail_or_idle": "I pounded it too far and it will not form. Let me redo it."
+  },
+  "bao-san-niang": {
+    "start": "Paper? Just pound plants into pulp, right? Come on!",
+    "good": "Ha, this sheet is white and thin, not bad at all!",
+    "fail_or_idle": "The sheet tore with a hole. Never mind, next one."
+  },
+  "bian-fu-ren": {
+    "start": "Paper takes patience. The pulp must be mixed evenly.",
+    "good": "The color is clean and white. I am pleased.",
+    "fail_or_idle": "The pulp is too thin and will not spread flat. What a pity."
+  },
+  "cai-yan": {
+    "start": "Thin and even sheets just need slow scooping.",
+    "good": "The surface is even, and the scoop came out well.",
+    "fail_or_idle": "A corner leaked out while scooping. No matter, I will scoop again."
+  },
+  "bu-zhi": {
+    "start": "Soak it soft, then pound it, and paper is not hard.",
+    "good": "The sheet is dried. Done.",
+    "fail_or_idle": "It stuck to the screen and tore. Never mind."
+  }
+}

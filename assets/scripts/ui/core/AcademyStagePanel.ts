@@ -1,0 +1,368 @@
+// @spec-source → 學府訓練畫面重設計規格書.md (doc_spec_1547) §1～§3（PROG-2-11272）
+/**
+ * AcademyStagePanel — 修業主畫面的繪製層：立繪、心情、倒數目標、五維評級、五張課程卡
+ *
+ * 只照 StageModel 畫，不做任何規則判斷。節點依名稱重用，重進畫面不會越長越多。
+ * 版面位置由 academy-session-main.json 決定，這裡讀掛載節點的實際尺寸做相對排版。
+ *
+ * Unity 對照：像掛在畫面根節點的 MonoBehaviour，Bind(viewModel) 後在 Update 畫脈動光環。
+ */
+import { _decorator, Component, Graphics, Label, Node, SpriteFrame, UITransform, Vec3 } from 'cc';
+import type { AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import { STAGE_MENTOR_SLOTS, type StageCourseModel, type StageModel } from './AcademyStageView';
+import { ACADEMY_PARCHMENT_PALETTE as PAPER } from './AcademyUiTheme';
+import { AcademyRadarDraw } from './AcademyRadarDraw';
+import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, hueColor, opacityOf, STAGE_COLORS } from './AcademyStageNodes';
+
+const { ccclass } = _decorator;
+
+export interface AcademyStageArt {
+    /** 修業中子嗣的半身／立繪 */
+    portrait(childId: string): Promise<SpriteFrame | null>;
+    /** 教官頭像 */
+    avatar(mentorId: string): Promise<SpriteFrame | null>;
+}
+
+export interface AcademyStageBinder {
+    getNode(id: string): Node | null;
+}
+
+
+/** 雷達與色條的軸序：力、智、統、政、魅（設計稿） */
+const RADAR_ORDER: readonly AcademyStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
+const MOOD_ORDER: readonly string[] = ['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'];
+/** 羊皮紙面板（學子、五維、行動）：有這些 id 才畫底 */
+const PAPER_PANELS: readonly string[] = ['acStudentPanel', 'acStatPanel', 'acActionPanel'];
+const INK_SOFT = '#6B5230';
+const EDGE_WOOD = '#7A5C3A';
+
+@ccclass('AcademyStagePanel')
+export class AcademyStagePanel extends Component {
+    private _model: StageModel | null = null;
+    private _binder: AcademyStageBinder | null = null;
+    private _art: AcademyStageArt | null = null;
+    private _dirty = false;
+    private _layoutKey = '';
+    private _time = 0;
+    /** 目前在脈動的彩虹光環節點 */
+    private _pulse: Node[] = [];
+    private _spin: Node[] = [];
+    private _radar: AcademyRadarDraw | null = null;
+    private _radarKey = '';
+
+    public bind(binder: AcademyStageBinder, art: AcademyStageArt, model: StageModel): void {
+        this._binder = binder;
+        this._art = art;
+        this._model = model;
+        this._dirty = true;
+    }
+
+    protected update(dt: number): void {
+        this._time += dt;
+        const key = this._sizeKey();
+        // 版面（Widget）排好、或視窗尺寸改變後才畫，尺寸才是對的
+        if (this._dirty || key !== this._layoutKey) {
+            this._layoutKey = key;
+            this._dirty = false;
+            this._draw();
+        }
+        const wave = 0.5 + 0.5 * Math.sin(this._time * 5.2);
+        for (const node of this._pulse) {
+            opacityOf(node).opacity = 165 + Math.round(90 * wave);
+            const s = 1 + 0.018 * wave;
+            node.setScale(new Vec3(s, s, 1));
+        }
+        for (const node of this._spin) node.angle = -this._time * 110;
+    }
+
+    private _sizeKey(): string {
+        const t = this._binder?.getNode('btnAcTrain_str')?.getComponent(UITransform);
+        const p = this._binder?.getNode('acPortraitBox')?.getComponent(UITransform);
+        const r = this._binder?.getNode('acRadarBox')?.getComponent(UITransform);
+        return `${Math.round(t?.width ?? 0)}x${Math.round(t?.height ?? 0)}:${Math.round(p?.width ?? 0)}:${Math.round(r?.width ?? 0)}x${Math.round(r?.height ?? 0)}`;
+    }
+
+    private _box(id: string): { node: Node; w: number; h: number } | null {
+        const node = this._binder?.getNode(id);
+        const tf = node?.getComponent(UITransform);
+        return node && tf ? { node, w: tf.width, h: tf.height } : null;
+    }
+
+    private _draw(): void {
+        const model = this._model;
+        if (!model) return;
+        this._pulse = [];
+        this._spin = [];
+        for (const id of PAPER_PANELS) {
+            const box = this._box(id);
+            if (box) this._backing(box.node, box.w, box.h, EDGE_WOOD, PAPER.panelPaper, 2);
+        }
+        this._drawPortrait(model);
+        this._drawMood(model);
+        this._drawGoal(model);
+        this._drawRadar(model);
+        for (const course of model.courses) this._drawCourse(course);
+        this._drawHint(model);
+    }
+
+    private _frame(g: Graphics, w: number, h: number, fill: string, edge: string, edgeWidth = 3, radius = 14): void {
+        g.clear();
+        g.fillColor = colorOf(fill, 255);
+        g.roundRect(-w / 2, -h / 2, w, h, radius);
+        g.fill();
+        g.strokeColor = colorOf(edge, 255);
+        g.lineWidth = edgeWidth;
+        g.roundRect(-w / 2, -h / 2, w, h, radius);
+        g.stroke();
+    }
+
+    /** 羊皮紙底框：預設內頁紙色＋淺棕邊 */
+    private _backing(host: Node, w: number, h: number, edge: string = PAPER.edgeTan, fill: string = PAPER.panelInner, edgeWidth = 3, radius = 14): void {
+        const g = childGraphics(host, 'StageBacking');
+        g.node.setSiblingIndex(0);
+        this._frame(g, w, h, fill, edge, edgeWidth, radius);
+    }
+
+    private _drawPortrait(model: StageModel): void {
+        const box = this._box('acPortraitBox');
+        if (!box) return;
+        this._backing(box.node, box.w, box.h, '#8A6D46', PAPER.pageBase, 2);
+        const sprite = childSprite(box.node, 'StagePortrait', null, 10, 10);
+        const childId = model.childId;
+        void this._art?.portrait(childId).then((frame) => {
+            if (!frame || !sprite.isValid || this._model?.childId !== childId) return;
+            sprite.spriteFrame = frame;
+            const size = frame.originalSize;
+            const k = Math.min((box.w - 12) / size.width, (box.h - 12) / size.height);
+            sprite.node.getComponent(UITransform)!.setContentSize(size.width * k, size.height * k);
+            sprite.node.setPosition(0, -(box.h - 12 - size.height * k) / 2, 0);
+        });
+    }
+
+    /** 心情四顆膠囊：目前這檔填翠綠、其餘淺底；文字節點由版面提供（acMoodChip_*） */
+    private _drawMood(model: StageModel): void {
+        const box = this._box('acMoodBox');
+        if (!box) return;
+        const g = childGraphics(box.node, 'StageMood');
+        g.node.setSiblingIndex(0);
+        g.clear();
+        const slot = box.w / MOOD_ORDER.length;
+        MOOD_ORDER.forEach((id, i) => {
+            const on = id === model.moodId;
+            const w = slot - 8;
+            const x = -box.w / 2 + slot * i + 4;
+            g.fillColor = colorOf(on ? PAPER.jadeGreen : PAPER.panelInner);
+            g.roundRect(x, -box.h / 2, w, box.h, box.h / 2);
+            g.fill();
+            g.strokeColor = colorOf(on ? PAPER.jadeGreen : '#B8A07A');
+            g.lineWidth = 2;
+            g.roundRect(x, -box.h / 2, w, box.h, box.h / 2);
+            g.stroke();
+            const label = this._binder?.getNode(`acMoodChip_${id}`)?.getComponent(Label);
+            if (label) label.color = colorOf(on ? '#FFFFFF' : '#8A7150');
+        });
+    }
+
+    /** 頂列右側的期中倒數膠囊：第一行目標與剩餘回合，第二行進度與狀態（或期中結果） */
+    private _drawGoal(model: StageModel): void {
+        const box = this._box('acGoalBox');
+        if (!box) return;
+        const goal = model.goal;
+        const { w, h } = box;
+        const edge = goal.status === 'met' ? '#7BD0A8' : PAPER.gold;
+        const g = childGraphics(box.node, 'StageBacking');
+        g.node.setSiblingIndex(0);
+        g.clear();
+        g.fillColor = colorOf(PAPER.gold, 36);
+        g.roundRect(-w / 2, -h / 2, w, h, h / 2);
+        g.fill();
+        g.strokeColor = colorOf(edge);
+        g.lineWidth = 2;
+        g.roundRect(-w / 2, -h / 2, w, h, h / 2);
+        g.stroke();
+        const put = (name: string, text: string, color: string, y: number): void => {
+            const label = childLabel(box.node, name, 30, color, w * 0.9, true, null);
+            label.string = text;
+            label.node.setPosition(0, y, 0);
+        };
+        put('GoalTitle', `${goal.title}　${goal.left}`, PAPER.goldLight, h * 0.2);
+        const second = goal.history || `${goal.progress}　${goal.statusText}`;
+        put('GoalProgress', second, goal.status === 'met' ? '#BFEBD3' : '#F3E9D2', -h * 0.2);
+    }
+
+    /** 五維雷達＋五色條（AcademyRadarDraw）；面板尺寸變動就重建 */
+    private _drawRadar(model: StageModel): void {
+        const box = this._box('acRadarBox');
+        if (!box) return;
+        const key = `${Math.round(box.w)}x${Math.round(box.h)}`;
+        if (!this._radar || this._radarKey !== key) {
+            this._radar?.destroy();
+            const font = 30;
+            const radius = Math.max(40, Math.min(box.w * 0.19, box.h * 0.36));
+            const barLeft = box.w * 0.5 - box.w * 0.02 + font * 1.4;
+            this._radar = new AcademyRadarDraw(box.node, {
+                radius,
+                radarCenter: { x: -box.w * 0.27, y: 0 },
+                barLeft,
+                barMaxWidth: box.w * 0.2,
+                barTop: box.h * 0.36,
+                rowGap: box.h * 0.18,
+                barHeight: 14,
+                fontSize: font,
+                axisNames: RADAR_ORDER.map((k) => model.stats.find((s) => s.stat === k)?.shortLabel ?? k),
+            });
+            this._radarKey = key;
+        }
+        const byStat = (k: AcademyStatKey) => model.stats.find((s) => s.stat === k);
+        this._radar.update(RADAR_ORDER.map((k) => byStat(k)?.value ?? 0), RADAR_ORDER.map((k) => byStat(k)?.grade ?? ''));
+    }
+
+    private _drawCourse(course: StageCourseModel): void {
+        const box = this._box(`btnAcTrain_${course.stat}`);
+        if (!box) return;
+        const { node, w, h } = box;
+        this._backing(node, w, h, course.selected ? PAPER.sealRed : course.rainbow ? STAGE_COLORS.friend : '#B8A07A', PAPER.cardPaper);
+
+        const aura = childGraphics(node, 'StageAura');
+        aura.clear();
+        aura.node.setScale(Vec3.ONE);
+        if (course.rainbow) {
+            this._strokeRainbow(aura, w, h);
+            this._pulse.push(aura.node);
+        }
+        const select = childGraphics(node, 'StageSelect');
+        select.clear();
+        if (course.selected) {
+            select.strokeColor = colorOf(PAPER.sealRed);
+            select.lineWidth = 8;
+            select.roundRect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 12);
+            select.stroke();
+        }
+
+        const size = Math.min(78, (w - 24) / STAGE_MENTOR_SLOTS - 6);
+        const shown = course.mentors.length;
+        for (let i = 0; i < STAGE_MENTOR_SLOTS; i++) {
+            this._drawMentor(node, i, course.mentors[i], size, (i - (shown - 1) / 2) * (size + 8), h * 0.14);
+        }
+        // 淺色紙卡上用深色字、不描邊
+        const put = (name: string, text: string, fontSize: number, color: string, x: number, y: number, width: number): void => {
+            const label = childLabel(node, name, fontSize, color, width, true, null);
+            label.string = text;
+            label.node.setPosition(x, y, 0);
+        };
+        put('CourseEmpty', course.emptyText, 26, '#8A7150', 0, h * 0.14, w - 16);
+        put('CourseMore', course.moreText, 26, PAPER.inkBrown, w / 2 - 26, h * 0.29, 44);
+        put('CourseGain', course.gainText, 52, course.rainbow ? '#C77700' : PAPER.inkBrown, 0, -h * 0.17, w - 16);
+        put('CourseBonus', course.bonusText, 26, '#C25B00', 0, -h * 0.3, w - 16);
+        put('CourseFail', course.failText, 26,
+            course.failLevel === 'danger' ? '#B02A2A' : course.failLevel === 'warn' ? '#9A6A00' : '#2F7A52',
+            0, -h * 0.41, w - 16);
+        put('CourseRainbow', course.rainbowText, 26, '#C77700', -w / 2 + 34, h * 0.43, 60);
+    }
+
+    private _drawMentor(card: Node, index: number, mentor: StageCourseModel['mentors'][number] | undefined, size: number, x: number, y: number): void {
+        const slot = childNode(card, `StageMentor${index}`, size, size);
+        slot.active = !!mentor;
+        if (!mentor) return;
+        slot.setPosition(x, y, 0);
+        const ring = childSprite(slot, 'Ring', fxFrame('ring'), size * 1.45, size * 1.45);
+        ring.node.active = mentor.rainbow;
+        if (mentor.rainbow) this._spin.push(ring.node);
+        const plate = childGraphics(slot, 'Plate');
+        plate.clear();
+        plate.fillColor = colorOf(STAGE_COLORS.ink, 235);
+        plate.roundRect(-size / 2, -size / 2, size, size, 12);
+        plate.fill();
+        // 無頭像時顯示姓名首字，不留黑色方塊；頭像載入後會蓋在上面
+        const initial = childLabel(slot, 'Initial', Math.round(size * 0.42), STAGE_COLORS.text);
+        initial.string = (mentor.name ?? '').charAt(0);
+        const face = childSprite(slot, 'Face', null, size - 8, size - 8);
+        if ((slot as Node & { __mentorId?: string }).__mentorId !== mentor.id) {
+            (slot as Node & { __mentorId?: string }).__mentorId = mentor.id;
+            face.spriteFrame = null;
+            void this._art?.avatar(mentor.id).then((frame) => {
+                if (!frame || !face.isValid || (slot as Node & { __mentorId?: string }).__mentorId !== mentor.id) return;
+                face.spriteFrame = frame;
+                initial.node.active = false;
+                face.node.getComponent(UITransform)!.setContentSize(size - 8, size - 8);
+            });
+        }
+        const edge = childGraphics(slot, 'Edge');
+        edge.clear();
+        edge.strokeColor = colorOf(mentor.isSpecialty ? STAGE_COLORS.gold : '#7A8090');
+        edge.lineWidth = mentor.isSpecialty ? 4 : 2;
+        edge.roundRect(-size / 2, -size / 2, size, size, 12);
+        edge.stroke();
+        // 好感條：滿彩圈門檻轉橙色
+        const bw = size - 4;
+        edge.fillColor = colorOf(STAGE_COLORS.ink, 230);
+        edge.rect(-bw / 2, -size / 2 - 14, bw, 9);
+        edge.fill();
+        if (mentor.bondRatio > 0) {
+            edge.fillColor = colorOf(mentor.bondRatio >= 0.8 ? STAGE_COLORS.friend : STAGE_COLORS.bond);
+            edge.rect(-bw / 2, -size / 2 - 14, bw * mentor.bondRatio, 9);
+            edge.fill();
+        }
+        const name = childLabel(slot, 'Name', 24, PAPER.inkBrown, size + 6, true, null);
+        name.string = mentor.name;
+        name.node.setPosition(0, size / 2 + 11, 0);
+    }
+
+    /** 沿卡片外框分段上色，疊三層寬度做出外暈 */
+    private _strokeRainbow(g: Graphics, w: number, h: number): void {
+        const hw = w / 2 + 2;
+        const hh = h / 2 + 2;
+        const corners: [number, number][] = [[-hw, hh], [hw, hh], [hw, -hh], [-hw, -hh]];
+        const perimeter = 4 * (hw + hh);
+        for (const [width, alpha] of [[22, 55], [13, 120], [6, 255]] as const) {
+            let walked = 0;
+            for (let side = 0; side < 4; side++) {
+                const [x0, y0] = corners[side];
+                const [x1, y1] = corners[(side + 1) % 4];
+                const length = Math.abs(x1 - x0) + Math.abs(y1 - y0);
+                const steps = Math.max(1, Math.round(length / 30));
+                for (let i = 0; i < steps; i++) {
+                    const a = i / steps;
+                    const b = (i + 1) / steps;
+                    g.strokeColor = hueColor(((walked + length * a) / perimeter) * 360, alpha);
+                    g.lineWidth = width;
+                    g.moveTo(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a);
+                    g.lineTo(x0 + (x1 - x0) * b, y0 + (y1 - y0) * b);
+                    g.stroke();
+                }
+                walked += length;
+            }
+        }
+    }
+
+    /** 引導官框：左側圓章（名字由版面標籤 acGuideName 提供），右側一句建議 */
+    private _drawHint(model: StageModel): void {
+        const box = this._box('acStageHint');
+        if (!box) return;
+        const { w, h } = box;
+        this._backing(box.node, w, h, '#B8A07A', PAPER.panelInner, 2, 12);
+        const g = childGraphics(box.node, 'GuideFace');
+        g.node.setSiblingIndex(1);
+        const r = Math.min(h * 0.4, w * 0.1);
+        g.clear();
+        g.fillColor = colorOf('#D8C9A6');
+        g.circle(-w / 2 + w * 0.115, 0, r);
+        g.fill();
+        g.strokeColor = colorOf(EDGE_WOOD);
+        g.lineWidth = 3;
+        g.circle(-w / 2 + w * 0.115, 0, r);
+        g.stroke();
+        const label = childLabel(box.node, 'HintText', 30, model.resonanceHint ? '#C25B00' : INK_SOFT, w * 0.72, false, null);
+        label.string = model.guideText;
+        label.enableWrapText = true;
+        label.overflow = Label.Overflow.SHRINK;
+        label.horizontalAlign = Label.HorizontalAlign.LEFT;
+        label.node.getComponent(UITransform)!.setContentSize(w * 0.72, h * 0.9);
+        label.node.setPosition(w * 0.135, 0, 0);
+    }
+
+    /** 測試與除錯用：目前掛著彩虹光環的課程 */
+    public get rainbowCourses(): AcademyStatKey[] {
+        return this._model?.courses.filter((c) => c.rainbow).map((c) => c.stat) ?? [];
+    }
+}

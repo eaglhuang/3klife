@@ -66,6 +66,7 @@
     "test:atm-start-entry": "node tools_node/test/atm-start-entry.test.js",
     "test:atm-kickoff-doctor-flow": "node tools_node/test/atm-kickoff-doctor-flow.integration.test.js",
     "test:legacy-h2u-first-win-regression": "node tools_node/test/legacy-h2u-first-win-regression.test.js",
+    "test:life-i18n": "node tools_node/test/life-i18n-completeness.test.js && node tools_node/check-life-i18n.js",
     "test:atm-flow": "node tools_node/test/atm-flow.test.js",
     "test:task-id-reservation": "node tools_node/test/task-id-guard-flow.test.js && node tools_node/test/task-id-remote-occupancy.test.js",
     "test:task-card-identity": "node tools_node/test/task-card-identity-guard.test.js && node tools_node/validate-task-card-identity.js --base origin/master",

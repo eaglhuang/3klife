@@ -13,7 +13,7 @@ import {
     castProfileOf, sampleGather, sampleSlam, ultDimAlpha, ultDimTotalSec, type GatherSample, type SlamSample,
     DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset, floatCritTiltDeg,
     fxSpecFor, hitStopSecFor, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, sampleAttackLunge, sampleRing, sampleShake, shakeEnvelope,
-    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake,
+    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldPlayAttackLunge, shouldReplaceShake, valueScalePunchTargets,
     type BattleJuiceConfig, type EaseName, type RingSample,
 } from '../assets/scripts/battle/shared/BattleJuice';
 
@@ -165,6 +165,21 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(z.x === 0 && z.y === 0);
     });
 
+    suite.test('跳字偏移：重擊用一般偏移，不套暴擊偏移', () => {
+        const n = floatOffset('normal'), h = floatOffset('heavy'), c = floatOffset('crit');
+        assert.isTrue(h.x === n.x && h.y === n.y, `重擊偏移應等於一般：heavy=(${h.x},${h.y}) normal=(${n.x},${n.y})`);
+        assert.isTrue(c.x > n.x && c.y > n.y, '暴擊仍偏得比一般遠');
+    });
+
+    suite.test('受擊數字縮放目標：以基準算脹縮與回位，重複計算不累積', () => {
+        const base = { x: 2, y: 3, z: 1 };
+        const t = valueScalePunchTargets(base);
+        assert.isTrue(near(t.inScale.x, 2.3) && near(t.inScale.y, 2.7) && near(t.inScale.z, 1.15));
+        assert.isTrue(t.outScale.x === 2 && t.outScale.y === 3 && t.outScale.z === 1);
+        const t2 = valueScalePunchTargets(base);
+        assert.isTrue(near(t2.inScale.x, t.inScale.x) && near(t2.outScale.y, t.outScale.y));
+    });
+
     suite.test('擊退倍率：關閉為 1、開啟用 ratioMul', () => {
         const c = clone();
         c.knockback.ratioMul = 1.5;
@@ -231,6 +246,13 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(near(sampleAttackLunge(attackLungeTotalSec(a), a), 0));
         assert.isTrue(near(sampleAttackLunge(attackLungeTotalSec(a) + 5, a), 0));
         assert.isTrue(attackLungeTotalSec(a) > a.windUpSec + a.strikeSec);
+    });
+
+    suite.test('攻擊前搖補齊（PROG-2-11432）：步兵照舊；弓兵騎兵一般播、減少動態不播', () => {
+        assert.isTrue(shouldPlayAttackLunge(false, false), '步兵一般播');
+        assert.isTrue(shouldPlayAttackLunge(false, true), '步兵減少動態仍照舊播');
+        assert.isTrue(shouldPlayAttackLunge(true, false), '弓兵騎兵一般播');
+        assert.isFalse(shouldPlayAttackLunge(true, true), '弓兵騎兵減少動態不播');
     });
 
     suite.test('攻擊三段與移動緩動：關閉時回舊版（無三段、移動 linear）', () => {

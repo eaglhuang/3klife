@@ -5,7 +5,9 @@
 // 規則：assets 底下被追蹤的檔案或資料夾 X，必須同時追蹤 X.meta；點開頭的檔案（.ccignore 等）不需要。
 // 用法：node tools_node/check-untracked-meta.js [--json]；有缺就 exit 1。
 const cp = require('child_process');
+const fs = require('fs');
 const path = require('path');
+const { canGenerate } = require('./generate-asset-meta');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -29,20 +31,43 @@ function findMissingMeta(tracked) {
     return [...needs].filter((p) => !set.has(`${p}.meta`)).sort();
 }
 
+/**
+ * 依修法分類的提示。放在清單前面：compute-gate 只轉述錯誤的前 10 行。
+ * metaOnDisk(p)：p.meta 是否已在磁碟；isDirectory(p)：p 是否為資料夾。
+ */
+function buildFixHint(missing, { metaOnDisk, isDirectory }) {
+    const untracked = missing.filter((p) => metaOnDisk(p));
+    const rest = missing.filter((p) => !metaOnDisk(p));
+    const generatable = rest.filter((p) => canGenerate(p, isDirectory(p)));
+    const editorOnly = rest.filter((p) => !canGenerate(p, isDirectory(p)));
+    const lines = [];
+    if (untracked.length) lines.push(`修法（${untracked.length} 個，.meta 已在磁碟只是沒進版控）：git add "${untracked[0]}.meta"（其餘同樣 git add）`);
+    if (generatable.length) lines.push(`修法（${generatable.length} 個 .ts／.json／資料夾）：node tools_node/generate-asset-meta.js --missing，再 git add 產出的 .meta`);
+    if (editorOnly.length) lines.push(`修法（${editorOnly.length} 個圖片／prefab 等，例 ${editorOnly[0]}）：必須用 Cocos Creator 開專案產生 .meta 再 git add，不能手寫或複製`);
+    lines.push('搬移或改名的資源要用 git mv 帶著原本的 .meta（換 uuid 會讓引用斷掉）。');
+    return lines;
+}
+
 function main() {
-    const missing = findMissingMeta(trackedAssets());
+    const tracked = trackedAssets();
+    const missing = findMissingMeta(tracked);
     if (process.argv.includes('--json')) {
         console.log(JSON.stringify({ missing }, null, 2));
     } else if (missing.length === 0) {
         console.log('[check-untracked-meta] OK：assets 底下所有被追蹤的資源都有對應的 .meta');
     } else {
         console.error(`[check-untracked-meta] 有 ${missing.length} 個資源缺 .meta（沒進版控會讓每次建置 uuid 重產，網頁版 404）：`);
+        const hint = buildFixHint(missing, {
+            metaOnDisk: (p) => fs.existsSync(path.join(ROOT, `${p}.meta`)),
+            // 缺 .meta 的項目不是被追蹤的檔案，就是某些追蹤檔的上層資料夾（sparse checkout 也成立）
+            isDirectory: (p) => !tracked.includes(p),
+        });
+        for (const line of hint) console.error(line);
         for (const p of missing.slice(0, 50)) console.error(`  ${p}.meta`);
         if (missing.length > 50) console.error(`  ...另外 ${missing.length - 50} 個`);
-        console.error('修法：用 Cocos 編輯器開專案讓它產生 .meta，再 git add 這些 .meta（不要刪掉重產，否則引用會斷）。');
     }
     process.exit(missing.length === 0 ? 0 : 1);
 }
 
 if (require.main === module) main();
-module.exports = { findMissingMeta };
+module.exports = { findMissingMeta, buildFixHint };

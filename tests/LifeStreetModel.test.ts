@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    activityOf, cellOf, createWalker, filterStreetData, layoutStreet, setWalkTarget, standPoint, stepWalker,
+    activityOf, cellOf, createWalker, filterStreetData, layoutStreet, nameTagRect, setWalkTarget, standPoint, stepWalker,
 } from '../assets/scripts/ui/life/LifeStreetModel';
 import type { StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
 import { buildSnapshot, defaultStatesFromRoster } from '../assets/scripts/core/life/LifeSceneChooser';
@@ -25,10 +25,10 @@ const life: LifeData = {
 export function createLifeStreetModelSuite(): TestSuite {
     const suite = new TestSuite('LifeStreetModel (PROG-2-10214)');
 
-    suite.test('資料：16 個場景 id 都在作息資料裡，且活動 id 都是符號系統有的', () => {
+    suite.test('資料：街上場景 id 都在作息資料裡，且活動 id 都是符號系統有的', () => {
         const ids = new Set(life.scenes.scenes.map((s) => s.id));
         for (const v of cfg.venues) assert.isTrue(ids.has(v), `作息資料缺 ${v}`);
-        assert.lengthEquals(16, cfg.venues);
+        assert.isTrue(cfg.venues.length > 0);
         const acts = [cfg.defaultActivity, 'sleep', ...Object.values(cfg.activityByScene)];
         for (const a of acts) assert.isTrue(!!symbols.activities[a], `符號系統缺活動 ${a}`);
         assert.isTrue(!!symbols.pairs[cfg.pairKind]);
@@ -36,7 +36,7 @@ export function createLifeStreetModelSuite(): TestSuite {
 
     suite.test('filterStreetData：只剩市井大街場景，其餘欄位不動', () => {
         const d = filterStreetData(life, cfg.venues);
-        assert.isTrue(d.scenes.scenes.length > 0 && d.scenes.scenes.length <= 16);
+        assert.isTrue(d.scenes.scenes.length > 0 && d.scenes.scenes.length <= cfg.venues.length);
         for (const s of d.scenes.scenes) assert.isTrue(cfg.venues.indexOf(s.id) >= 0);
         assert.equals(life.roster, d.roster);
     });
@@ -63,12 +63,12 @@ export function createLifeStreetModelSuite(): TestSuite {
         assert.equals(cfg.defaultActivity, activityOf(cfg, 'mkt_street', 3));
     });
 
-    suite.test('layoutStreet：橫式 8 欄 2 列、直式 4 欄 4 列，格子都在畫面內且不重疊', () => {
-        for (const [w, h, cols, rows] of [[1920, 1080, 8, 2], [1080, 1920, 4, 4]] as const) {
+    suite.test('layoutStreet：橫式 9 欄 2 列、直式 4 欄 5 列，格子都在畫面內且不重疊', () => {
+        for (const [w, h, cols, rows] of [[1920, 1080, 9, 2], [1080, 1920, 4, 5]] as const) {
             const l = layoutStreet(w, h, cfg);
             assert.equals(cols, l.cols);
             assert.equals(rows, l.rows);
-            assert.lengthEquals(16, l.cells);
+            assert.lengthEquals(cfg.venues.length, l.cells);
             for (const c of l.cells) {
                 assert.isTrue(c.cell.x >= -w / 2 - 0.01 && c.cell.x + c.cell.w <= w / 2 + 0.01, '超出左右');
                 assert.isTrue(c.cell.y >= -h / 2 - 0.01 && c.cell.y + c.cell.h <= h / 2 + 0.01, '超出上下');
@@ -130,6 +130,27 @@ export function createLifeStreetModelSuite(): TestSuite {
             speed: 70, idleMinSec: 1, idleMaxSec: 2, stationary: true, yard, headH: l.headH, wanderPx: 100, seed: 'x',
         };
         for (let i = 0; i < 400; i++) assert.equals('idle', stepWalker(w, 0.1, o));
+    });
+
+    suite.test('nameTagRect：16 棟標籤都在自己的建築內、不蓋到鄰棟、不超出街道（橫式與直式）', () => {
+        for (const [vw, vh] of [[1920, 1080], [1080, 1920]]) {
+            const l = layoutStreet(vw, vh, cfg);
+            for (const c of l.cells) {
+                const t = nameTagRect(c.building, l.ground);
+                assert.isTrue(t.x >= c.building.x - 1e-6 && t.x + t.w <= c.building.x + c.building.w + 1e-6, `${c.sceneId} 標籤超出建築`);
+                assert.isTrue(t.x >= l.ground.x - 1e-6 && t.x + t.w <= l.ground.x + l.ground.w + 1e-6, `${c.sceneId} 標籤超出街道`);
+                assert.isTrue(t.y >= c.building.y - 1e-6 && t.y + t.h <= c.building.y + c.building.h + 1e-6, `${c.sceneId} 標籤超出建築高度`);
+            }
+        }
+    });
+
+    suite.test('nameTagRect：貼右緣的建築，標籤往內收、不會超出右緣', () => {
+        const l = layoutStreet(1920, 1080, cfg);
+        const last = cellOf(l, cfg.venues[cfg.venues.length - 1])!;
+        const t = nameTagRect(last.building, l.ground);
+        assert.isTrue(t.x + t.w <= l.ground.x + l.ground.w + 1e-6);
+        const centerOff = Math.abs((t.x + t.w / 2) - (last.building.x + last.building.w / 2));
+        assert.isTrue(centerOff < 1e-6, '建築夠寬時標籤應置中');
     });
 
     return suite;

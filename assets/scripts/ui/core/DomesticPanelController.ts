@@ -53,6 +53,10 @@ export interface DomesticPanelDeps {
     candidates?: () => DomesticGovernorCandidate[];
     /** 目前各任務格指派的武將 id */
     assignedUid?: (taskId: DomesticTaskId) => string | null;
+    /** 太守府目前可用的內政任務格數（TerritoryUpgrade，1 級 2 格）；不提供時不判定格數已滿 */
+    maxSlots?: () => number;
+    /** i18n 查詢（key 不存在時回傳 key）；不提供或查不到時退回 zh-TW 預設文字 */
+    t?: (key: string, ...args: Array<string | number>) => string;
     /** uid = null 表示卸下；回傳是否成功 */
     assign?: (taskId: DomesticTaskId, uid: string | null) => boolean;
     /** 武將做該任務的效率倍率（SPI-13 Q51 幼兒低效內政）；0 = 不可指派，不提供時一律 1 */
@@ -86,6 +90,21 @@ const NODE_NAME: Readonly<Record<DomesticTaskId, string>> = Object.freeze({
 
 const NODE_TASKS = Object.keys(NODE_NAME) as DomesticTaskId[];
 
+/** zh-TW 預設文字：i18n 沒載入時的退路；正式文字以 i18n 四語系為準 */
+const FALLBACK_TEXT: Readonly<Record<string, string>> = Object.freeze({
+    'ui.domestic.guide.line': '每季選一項內政（點左側按鈕），再用「換將」派一位武將去做。「本季已選」＝這季已做過，下一季可再選。',
+    'ui.domestic.guide.auto': '自動治理開著：空的任務格會自動補人；你仍可手動換將。',
+    'ui.domestic.notice.slotsFull': '太守府 {0} 格主事已滿（{1}）。先到其中一格按「換將」卸下，這格才能派人；或升級太守府加格數。',
+    'ui.domestic.notice.idleList': '閒置可派：{0}',
+    'ui.domestic.notice.noIdle': '沒有可派的閒置武將（武將需不在其他格工作、且已成年）',
+});
+
+export function domesticText(lookup: ((key: string, ...args: Array<string | number>) => string) | undefined, key: string, ...args: Array<string | number>): string {
+    const localized = lookup?.(key, ...args);
+    const template = localized && localized !== key ? localized : (FALLBACK_TEXT[key] ?? key);
+    return template.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
+}
+
 const REJECT_TEXT: Readonly<Record<string, string>> = Object.freeze({
     'already-chosen-this-season': '本季已選過內政任務，下一季再選',
     'unknown-task': '找不到此內政任務',
@@ -93,6 +112,7 @@ const REJECT_TEXT: Readonly<Record<string, string>> = Object.freeze({
 
 export class DomesticPanelController {
     private _notice: string | null = null;
+    private _pendingOutcome: { taskId: DomesticTaskId; label: string; resourceLabel: string; amount: number } | null = null;
 
     constructor(private readonly _deps: DomesticPanelDeps) {}
 
@@ -115,11 +135,19 @@ export class DomesticPanelController {
             .sort((a, b) => domesticOutputFor(taskId, b.stats).amount - domesticOutputFor(taskId, a.stats).amount);
         const current = assignedUid(taskId);
         const index = order.findIndex((c) => c.id === current);
+        // 空格又已達格數上限：派不進去是規則（GOV-08 太守府格數），直接說明原因並列出閒置可派的人
+        if (current === null && this._slotsFull(assignedUid)) {
+            const occupying = candidates().filter((c) => NODE_TASKS.some((t) => t !== taskId && assignedUid(t) === c.id)).map((c) => c.name);
+            const idle = order.map((c) => c.name);
+            this._notice = domesticText(this._deps.t, 'ui.domestic.notice.slotsFull', this._deps.maxSlots?.() ?? NODE_TASKS.length, occupying.join('、'))
+                + (idle.length > 0 ? ' ' + domesticText(this._deps.t, 'ui.domestic.notice.idleList', idle.slice(0, 3).join('、')) : '');
+            return;
+        }
         // 依序試下一位；被規則擋下（占用、俘虜等）就跳過，不卡在同一位。最後一步是卸下（current 為空時不卸）
         const rest = order.slice(index + 1);
         const attempts: Array<DomesticGovernorCandidate | null> = current === null ? rest : [...rest, null];
         if (attempts.length === 0) {
-            this._notice = '沒有可指派的武將';
+            this._notice = domesticText(this._deps.t, 'ui.domestic.notice.noIdle');
             return;
         }
         for (const next of attempts) {
@@ -139,6 +167,13 @@ export class DomesticPanelController {
             return;
         }
         this._notice = '無法指派此武將';
+    }
+
+    /** 已有主事的格數是否已達太守府上限 */
+    private _slotsFull(assignedUid: (taskId: DomesticTaskId) => string | null): boolean {
+        const max = this._deps.maxSlots?.();
+        if (max === undefined) return false;
+        return NODE_TASKS.filter((t) => assignedUid(t) !== null).length >= max;
     }
 
     /**
@@ -258,6 +293,10 @@ export class DomesticPanelController {
             return null;
         }
         const result = await this._deps.choose(taskId);
+        // 成果演出的來源事件（DomesticOutcomePlayback）：入帳成功才記，畫面層用 takeOutcomeCue() 取走
+        if (result.ok && result.output && result.granted > 0) {
+            this._pendingOutcome = { taskId, label: row.label, resourceLabel: RESOURCE_LABEL[result.output.resource], amount: result.granted };
+        }
         // 提示用實際入帳量（result.granted）；預覽毛額可能被上限夾住（PROG-2-9126）
         this._notice = result.ok
             ? (result.output ? domesticChosenNotice(row.label, result.output, result.granted) : `本季已選「${row.label}」：${row.outputText}`)
@@ -265,10 +304,19 @@ export class DomesticPanelController {
         return result;
     }
 
+    /** 取走最近一次選任務的成果演出來源（取走後清空）；沒有入帳時為 null */
+    public takeOutcomeCue(): { taskId: DomesticTaskId; label: string; resourceLabel: string; amount: number } | null {
+        const cue = this._pendingOutcome;
+        this._pendingOutcome = null;
+        return cue;
+    }
+
     public getFlowView(): DomesticFlowView {
         const rows = this.rows();
         const canAssign = !!(this._deps.candidates && this._deps.assignedUid && this._deps.assign);
         const texts: Record<string, string> = {
+            // 頂部白話引導（第一次看懂怎麼點）；自動治理開著時補一句說明手動仍可換將
+            sectionTasks: domesticText(this._deps.t, 'ui.domestic.guide.line') + (this._deps.autoMode?.() ? ' ' + domesticText(this._deps.t, 'ui.domestic.guide.auto') : ''),
             seasonLabel: this._deps.seasonDisplay ? this._deps.seasonDisplay() : `第 ${Math.max(1, this._deps.season())} 季`,
             noticeLabel: this._notice ?? this._deps.eventLine?.() ?? '',
             btnOpenJournalHubLabel: JOURNAL_HUB_ENTRY_LABEL + ((this._deps.journalPending?.() ?? 0) > 0 ? JOURNAL_HUB_PENDING_MARK : ''),

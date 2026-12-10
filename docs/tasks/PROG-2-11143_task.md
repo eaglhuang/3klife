@@ -1,7 +1,7 @@
 ---
 id: PROG-2-11143
 title: 轉蛋池保底進度顯示（保底一行白話＋臨界與歸零狀態）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5

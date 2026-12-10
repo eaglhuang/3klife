@@ -37,10 +37,11 @@ import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '..
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
+import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
@@ -52,6 +53,8 @@ import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
 import { DeployLaneHintView } from './DeployLaneHintView';
+import { ComboDeployHintView } from "./ComboDeployHintView";
+import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
 import { buildQaMixedTallyCards, parseQaTallyMode, parseQaTallyPage } from "../../core/systems/QaTallyFixture";
 import { resolveDefenseTurnLimit, siegeDefenderOf } from "../../core/systems/DefenseBattle";
@@ -147,6 +150,7 @@ export class BattleScene extends Component {
   private deployRuntime: IDeployRuntimeLike | null = null;
   private tutorialHint: BattleTutorialHint | null = null;
   private defenseGuide: DefenseDeployGuide | null = null;
+  private enemyIntentView: EnemyIntentView | null = null;
   /** 守城保底券是否還在（用來偵測用券那一刻，PROG-2-10041） */
   private guardTicketHeld = false;
   private skillTargetingFlow: BattleSkillTargetingFlow | null = null;
@@ -189,6 +193,7 @@ export class BattleScene extends Component {
       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
+      installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
       // ensureGlobalDevOverlay(); // 解耦移除
       UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] ServiceLoader 初始化完成");
 
@@ -382,6 +387,8 @@ export class BattleScene extends Component {
       this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);
       // 點 HUD 頭像叫出的主將快覽小窗（PROG-2-1864）
       ensureGeneralQuickView(canvas);
+      // 合攻組合與組合奧義提示（PROG-2-11201）：只顯示
+      if (canvas) ComboDeployHintView.mount(canvas, { getController: () => this.ctrl });
       this.sceneContext.boardRenderer = this.boardRenderer;
       this.sceneContext.unitRenderer = this.unitRenderer;
       this.sceneContext.resultPopup = this.resultPopup;
@@ -407,6 +414,9 @@ export class BattleScene extends Component {
       // 開場就顯示軍勢／糧草資源列與卡面費用章（doc_spec_1341）
       this.battleUIBridge.refreshResourceViews();
       this.turnFlowManager = new TurnFlowManager(this.sceneContext, this, this.battleUIBridge);
+      // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才推估第一回合
+      if (canvas) this.enemyIntentView = new EnemyIntentView(canvas, this.sceneContext.strategistHud?.node ?? null, () => this.ctrl);
+      this.ctrl.publishEnemyIntent();
       this.sceneFlow = new BattleSceneFlow({
         getCtrl: () => this.ctrl,
         getBattleParams: () => this._battleParams,
@@ -430,6 +440,7 @@ export class BattleScene extends Component {
         setIsDrainingCombatVisual: (next) => { this.sceneContext.isDrainingCombatVisual = next; },
         clearCombatVisualQueue: () => { this.sceneContext.combatVisualQueue.length = 0; },
         cancelPendingSkillTargeting: (showToast) => this.skillTargetingFlow?.cancelPendingSkillTargeting(showToast),
+        resetBridgeForRematch: () => this.battleUIBridge?.resetForRematch(),
       });
 
       // 6-3. 印出正式入口 log（統一格式）
@@ -549,6 +560,7 @@ export class BattleScene extends Component {
       if (enemyScale?.adaptiveHint) this.battleLogPanel?.append(enemyScale.adaptiveHint);
       for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) this.battleLogPanel?.append(line);
       this.presentSceneGambitFeedback();
+      this.turnFlowManager?.resetAutoPause();
       this.playTurnBanner(Faction.Player);
       this.turnFlowManager?.onPlanningStart();
 
@@ -582,7 +594,10 @@ export class BattleScene extends Component {
         const speed = GAME_CONFIG.tutorialDefaultBattleSpeed;
         setBattleTimeScale(speed);
         this.battleLogPanel?.setSpeed?.(speed);
-        if (speed === 2) this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+        if (speed === 2) {
+          this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+          this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
+        }
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -656,6 +671,7 @@ export class BattleScene extends Component {
 
   onDestroy(): void {
     uninstallBattleSfxGate();
+    uninstallBattleButtonFeedback();
     this.sceneContext.combatVisualQueue.length = 0;
     this.sceneContext.isDrainingCombatVisual = false;
     this.sceneContext.isAdvancingTurn = false;
@@ -664,6 +680,8 @@ export class BattleScene extends Component {
     this.battleUIBridge?.unsubscribeEvents();
     this.defenseGuide?.dispose();
     this.defenseGuide = null;
+    this.enemyIntentView?.dispose();
+    this.enemyIntentView = null;
     this.tutorialHint?.dispose();
     this.tutorialHint = null;
     this.sceneContext.skillTargetingFlow = null;
@@ -873,7 +891,7 @@ export class BattleScene extends Component {
 
   private _onEndTurn(): void {
     this._traceQaEndTurn();
-    this.turnFlowManager?.onEndTurn();
+    this.turnFlowManager?.onManualEndTurn();
   }
 
   /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */

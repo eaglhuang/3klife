@@ -6,7 +6,10 @@ import type {
     CompressedActionsSyncRequest,
     DeltaSyncRequest,
     FullSyncRequest,
+    PullSyncRequest,
+    PullSyncResponse,
     SyncEndpointResponse,
+    SyncJsonPatch,
     SyncRequest,
     SyncResponse,
 } from '../../../../shared/protocols';
@@ -37,6 +40,32 @@ export interface SyncDebugSnapshot {
 export const EVENT_SYNCING = 'EVENT_SYNCING';
 export const EVENT_SYNC_COMPLETE = 'EVENT_SYNC_COMPLETE';
 export const EVENT_OFFLINE_REMINDER = 'EVENT_OFFLINE_REMINDER'; 
+/** 存檔同步遇到 409 衝突並已拉取伺服器最新存檔；事件資料為 SaveSyncOutcome（merged／server-wins），呼叫端要用 snapshot 取代記憶體存檔 */
+export const EVENT_SAVE_CONFLICT_RESOLVED = 'EVENT_SAVE_CONFLICT_RESOLVED';
+
+/** /sync/pull 取回的伺服器最新存檔 */
+export interface PulledSave {
+    snapshot: object;
+    anchorHash: string;
+}
+
+/**
+ * delta／full 同步的結果。
+ * - synced：一次送成功。
+ * - merged：發生 409，已拉取伺服器最新存檔、把本機未送出的 delta 重新套上並送出；snapshot 是合併後的存檔。
+ * - server-wins：發生 409，重新套用失敗（或再次被拒）；保留伺服器版本，snapshot 是伺服器存檔，本機未送出的存檔變更作廢。
+ * - queued：離線，已排入佇列。
+ * - skipped：沒有設定伺服器或正在同步中。
+ * - failed：失敗（網路、拉取失敗等），本機狀態不變，之後可重試。
+ */
+export type SaveSyncOutcome =
+    | { status: 'synced' }
+    | { status: 'merged'; snapshot: object }
+    | { status: 'server-wins'; snapshot: object; reason: string }
+    | { status: 'queued' }
+    | { status: 'skipped' }
+    | { status: 'failed' };
+
 
 export enum SyncActionType {
     DEFERRABLE = 'DEFERRABLE',               // 可延遲上傳 (本機先算 Hash 存佇列，等連線後背景上傳)
@@ -518,17 +547,18 @@ export class SyncManager {
     private readonly DELTA_QUEUE_MAX = 10;
 
     /**
-     * 優先使用 DeltaPatchBuilder 生成 delta patch 上傳；
-     * 若 delta 失敗（hash 不匹配等）自動 fallback 至全量同步。
+     * 優先使用 DeltaPatchBuilder 生成 delta patch 上傳。
+     * 伺服器回 409（錨點不符）時：拉取伺服器最新存檔（伺服器為準），把本機未送出的 delta 重新套上再送一次；
+     * 重新套用失敗就保留伺服器版本並記錄。結果以回傳值與 EVENT_SAVE_CONFLICT_RESOLVED 事件告知呼叫端。
      * @param baseSave  上次同步的基準存檔物件
      * @param currentSave 當前存檔物件
      */
-    public async syncDelta(baseSave: object, currentSave: object): Promise<void> {
-        if (this.isSyncing || !this.isServerConfigured()) return;
+    public async syncDelta(baseSave: object, currentSave: object): Promise<SaveSyncOutcome> {
+        if (this.isSyncing || !this.isServerConfigured()) return { status: 'skipped' };
         if (!this.network?.isOnline) {
             UCUFLogger.info(LogCategory.DATA, '[SyncManager] offline - queuing delta patch');
             this._enqueueDeltaPatch(baseSave, currentSave);
-            return;
+            return { status: 'queued' };
         }
 
         this.isSyncing = true;
@@ -537,56 +567,148 @@ export class SyncManager {
         try {
             // 動態引入以避免循環依賴
             const { DeltaPatchBuilder } = await import('../services/DeltaPatchBuilder');
-            const patches = DeltaPatchBuilder.build(baseSave, currentSave);
-            const sentRecords = [...this.actionRecords];
-
-            const request: DeltaSyncRequest = {
-                playerId: this.PLAYER_ID,
-                deviceId: this.deviceId,
-                sessionToken: this.sessionSecret,
-                baseHash: this.anchorHash,
-                patches,
-                actionRecords: sentRecords,
-                clientTimestamp: Date.now(),
-            };
-
-            const response = await fetch(`${this.serverUrl}/sync/delta`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(request),
-            });
+            const patches = DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[];
+            const sentCount = this.actionRecords.length;
+            const response = await this.postDelta(patches);
 
             if (response.status === 409) {
-                // hash 衝突 → fallback 全量同步
-                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta conflict (409) - falling back to full sync');
-                this.isSyncing = false;
-                await this.syncFull(currentSave);
-                return;
+                return await this.resolveDeltaConflict(patches);
             }
 
             if (response.ok) {
                 const result: SyncEndpointResponse = await response.json();
-                this.applySyncSuccess(sentRecords.length, result.newHash, result.newSessionSecret);
+                this.applySyncSuccess(sentCount, result.newHash, result.newSessionSecret);
                 this.deltaPatchQueue = [];
                 this.eventSystem?.emit(EVENT_SYNC_COMPLETE);
                 UCUFLogger.info(LogCategory.DATA, '[SyncManager] delta sync OK');
-            } else {
-                UCUFLogger.error(LogCategory.DATA, `[SyncManager] delta sync failed: ${response.status}`);
-                this._enqueueDeltaPatch(baseSave, currentSave);
+                return { status: 'synced' };
             }
+            UCUFLogger.error(LogCategory.DATA, `[SyncManager] delta sync failed: ${response.status}`);
+            this._enqueueDeltaPatch(baseSave, currentSave);
+            return { status: 'failed' };
         } catch (e) {
             UCUFLogger.error(LogCategory.DATA, '[SyncManager] delta sync error:', e);
             this._enqueueDeltaPatch(baseSave, currentSave);
+            return { status: 'failed' };
         } finally {
             this.isSyncing = false;
         }
     }
 
+    /** 以目前錨點與待送行動紀錄組出 /sync/delta 請求並送出。 */
+    private postDelta(patches: SyncJsonPatch[]): Promise<Response> {
+        const request: DeltaSyncRequest = {
+            playerId: this.PLAYER_ID,
+            deviceId: this.deviceId,
+            sessionToken: this.sessionSecret,
+            baseHash: this.anchorHash,
+            patches,
+            actionRecords: [...this.actionRecords],
+            clientTimestamp: Date.now(),
+        };
+        return fetch(`${this.serverUrl}/sync/delta`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(request),
+        });
+    }
+
+    /**
+     * 拉取伺服器最新存檔與錨點（POST /sync/pull）。成功只回傳資料，不動本機狀態；
+     * 未設定伺服器、請求失敗、或回應格式不對時回傳 null 並記錄。
+     */
+    public async pullLatest(): Promise<PulledSave | null> {
+        if (!this.isServerConfigured()) return null;
+        try {
+            const request: PullSyncRequest = {
+                playerId: this.PLAYER_ID,
+                deviceId: this.deviceId,
+                sessionToken: this.sessionSecret,
+                clientTimestamp: Date.now(),
+            };
+            const response = await fetch(`${this.serverUrl}/sync/pull`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(request),
+            });
+            if (!response.ok) {
+                UCUFLogger.warn(LogCategory.DATA, `[SyncManager] pull latest failed: HTTP ${response.status}`);
+                return null;
+            }
+            const body = await response.json() as PullSyncResponse;
+            const snapshot = body?.snapshot;
+            if (!body?.success || typeof body.anchorHash !== 'string' || !body.anchorHash
+                || snapshot === null || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] pull latest returned an invalid payload');
+                return null;
+            }
+            return { snapshot: snapshot as object, anchorHash: body.anchorHash };
+        } catch (e) {
+            UCUFLogger.warn(LogCategory.DATA, '[SyncManager] pull latest error:', e);
+            return null;
+        }
+    }
+
+    /** 改採伺服器的錨點：待送行動紀錄從新錨點重新串鏈並寫回本機。 */
+    private adoptServerAnchor(anchorHash: string): void {
+        this.anchorHash = anchorHash;
+        this.rechainPendingRecords();
+        this.queuePersistLocalState();
+    }
+
+    private announceConflictOutcome(outcome: SaveSyncOutcome): SaveSyncOutcome {
+        this.eventSystem?.emit(EVENT_SAVE_CONFLICT_RESOLVED, outcome);
+        return outcome;
+    }
+
+    /**
+     * delta 409 衝突處理：伺服器為準。
+     * 拉取最新存檔 → 採用伺服器錨點 → 把本機未送出的 patch 嚴格重新套上 → 以「伺服器版→合併版」的差異再送一次。
+     * 套用失敗、再次被拒或失敗都保留伺服器版本（本機未送出的存檔變更作廢）並記錄。
+     * 拉取本身失敗則本機狀態不變（回 failed），等下次重試。
+     */
+    private async resolveDeltaConflict(patches: SyncJsonPatch[]): Promise<SaveSyncOutcome> {
+        const pulled = await this.pullLatest();
+        if (!pulled) {
+            UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta conflict (409) - pull latest save failed, will retry later');
+            return { status: 'failed' };
+        }
+        this.adoptServerAnchor(pulled.anchorHash);
+
+        const serverWins = (reason: string): SaveSyncOutcome => {
+            UCUFLogger.warn(LogCategory.DATA, `[SyncManager] delta conflict (409) - keep server save: ${reason}`);
+            this.deltaPatchQueue = [];
+            return this.announceConflictOutcome({ status: 'server-wins', snapshot: pulled.snapshot, reason });
+        };
+
+        const { DeltaPatchBuilder } = await import('../services/DeltaPatchBuilder');
+        let merged: object;
+        try {
+            merged = DeltaPatchBuilder.applyStrict(pulled.snapshot, patches);
+        } catch (e) {
+            return serverWins(`reapply failed: ${String((e as Error)?.message ?? e)}`);
+        }
+
+        const sentCount = this.actionRecords.length;
+        const retryPatches = DeltaPatchBuilder.build(pulled.snapshot, merged) as SyncJsonPatch[];
+        const retry = await this.postDelta(retryPatches);
+        if (!retry.ok) {
+            return serverWins(`resend rejected: HTTP ${retry.status}`);
+        }
+        const result: SyncEndpointResponse = await retry.json();
+        this.applySyncSuccess(sentCount, result.newHash, result.newSessionSecret);
+        this.deltaPatchQueue = [];
+        this.eventSystem?.emit(EVENT_SYNC_COMPLETE);
+        UCUFLogger.info(LogCategory.DATA, '[SyncManager] delta conflict resolved: server save + local delta merged');
+        return this.announceConflictOutcome({ status: 'merged', snapshot: merged });
+    }
+
     /**
      * 全量同步（fallback）。完整存檔已反映所有待同步行動，成功後清空已送出的行動紀錄。
+     * 回 409 時不覆蓋：拉取伺服器最新存檔並採用其錨點，結果為 server-wins（呼叫端改用伺服器存檔）。
      */
-    public async syncFull(saveData: object): Promise<void> {
-        if (this.isSyncing || !this.isServerConfigured()) return;
+    public async syncFull(saveData: object): Promise<SaveSyncOutcome> {
+        if (this.isSyncing || !this.isServerConfigured()) return { status: 'skipped' };
         this.isSyncing = true;
         this.eventSystem?.emit(EVENT_SYNCING);
 
@@ -596,6 +718,7 @@ export class SyncManager {
                 playerId: this.PLAYER_ID,
                 deviceId: this.deviceId,
                 sessionToken: this.sessionSecret,
+                baseHash: this.anchorHash,
                 saveData,
                 clientTimestamp: Date.now(),
             };
@@ -606,17 +729,32 @@ export class SyncManager {
                 body: JSON.stringify(request),
             });
 
+            if (response.status === 409) {
+                const pulled = await this.pullLatest();
+                if (!pulled) {
+                    UCUFLogger.warn(LogCategory.DATA, '[SyncManager] full sync conflict (409) - pull latest save failed, will retry later');
+                    return { status: 'failed' };
+                }
+                this.adoptServerAnchor(pulled.anchorHash);
+                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] full sync conflict (409) - keep server save');
+                this.deltaPatchQueue = [];
+                return this.announceConflictOutcome({
+                    status: 'server-wins', snapshot: pulled.snapshot, reason: 'full sync conflict',
+                });
+            }
             if (response.ok) {
                 const result: SyncEndpointResponse = await response.json();
                 this.applySyncSuccess(sentCount, result.newHash, result.newSessionSecret);
                 this.deltaPatchQueue = [];
                 this.eventSystem?.emit(EVENT_SYNC_COMPLETE);
                 UCUFLogger.info(LogCategory.DATA, '[SyncManager] full sync OK');
-            } else {
-                UCUFLogger.error(LogCategory.DATA, `[SyncManager] full sync failed: ${response.status}`);
+                return { status: 'synced' };
             }
+            UCUFLogger.error(LogCategory.DATA, `[SyncManager] full sync failed: ${response.status}`);
+            return { status: 'failed' };
         } catch (e) {
             UCUFLogger.error(LogCategory.DATA, '[SyncManager] full sync error:', e);
+            return { status: 'failed' };
         } finally {
             this.isSyncing = false;
         }

@@ -120,6 +120,18 @@ export const API_ERRORS = Object.freeze({
     // 存檔（沿用 E0xx 之外的本機存檔失敗）
     SAVE_FAILED: def('E190', 'SAVE_FAILED', true),
     SAVE_NOT_FOUND: def('E191', 'SAVE_NOT_FOUND'),
+    // 買賣商店（E2xx；商店書 §11.4）：E205 改價比對失敗時，新價附在 message
+    SHOP_CLOSED: def('E201', 'SHOP_CLOSED'),
+    SHOP_SOLD_OUT: def('E202', 'SOLD_OUT'),
+    SHOP_LIMIT_REACHED: def('E203', 'LIMIT_REACHED'),
+    SHOP_INSUFFICIENT: def('E204', 'INSUFFICIENT'),
+    SHOP_PRICE_CHANGED: def('E205', 'PRICE_CHANGED'),
+    SHOP_LISTING_NOT_VISIBLE: def('E206', 'LISTING_NOT_VISIBLE'),
+    // 收藏／圖鑑（COL；神秘圖鑑書 §6.1 未指定碼段，暫用 E26x，待總 PM 裁決）
+    COL_DEF_NOT_FOUND: def('E260', 'COL_DEF_NOT_FOUND'),
+    COL_ENTRY_UNKNOWN: def('E261', 'COL_ENTRY_UNKNOWN'),
+    COL_TIER_NOT_REACHED: def('E262', 'COL_TIER_NOT_REACHED'),
+    COL_TIER_CLAIMED: def('E263', 'COL_TIER_CLAIMED'),
 } satisfies Record<string, ApiErrorDef>);
 
 export type ApiErrorKey = keyof typeof API_ERRORS;
