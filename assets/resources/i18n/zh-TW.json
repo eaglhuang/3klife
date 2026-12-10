@@ -5765,5 +5765,12 @@
   "ui.result.victory.btn.home": "返回首頁",
   "ui.result.victory.btn.again": "再來一場",
   "ui.result.victory.btn.skip": "跳過演出",
-  "ui.result.victory.a11y.stars": "{n} 顆星，滿分三顆"
+  "ui.result.victory.a11y.stars": "{n} 顆星，滿分三顆",
+  "item.name.food": "糧草",
+  "item.name.gold": "黃金",
+  "item.name.ITEM_WOOD": "木材",
+  "item.name.ITEM_STONE": "石材",
+  "item.name.ITEM_BATTLE_NOTE": "戰法筆記",
+  "item.name.ITEM_TALLY_ESSENCE": "虎符精華",
+  "item.name.ITEM_TREASURE": "傳家寶物"
 }

@@ -92,7 +92,7 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
 import { computeVictoryRewards, type BattleVictoryResultConfig } from '../../core/systems/BattleVictoryRewards';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
-import { buildVictoryResultPresentation, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
+import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
 import { itemDefOf } from '../../core/systems/ItemDef';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
@@ -2030,7 +2030,7 @@ export class BattleUIBridge {
       };
       const names = {
         general: (id: string) => (pg && id === pg.id ? pg.name : id),
-        item: (id: string) => itemDefOf(id)?.name ?? id,
+        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name),
       };
       return buildVictoryResultPresentation(rewards, config, names, t, pg?.id ?? null);
     } catch (error) {

@@ -5765,5 +5765,12 @@
   "ui.result.victory.btn.home": "ホームへ戻る",
   "ui.result.victory.btn.again": "もう一戦",
   "ui.result.victory.btn.skip": "スキップ",
-  "ui.result.victory.a11y.stars": "星 {n} 個（満点は3個）"
+  "ui.result.victory.a11y.stars": "星 {n} 個（満点は3個）",
+  "item.name.food": "兵糧",
+  "item.name.gold": "金",
+  "item.name.ITEM_WOOD": "木材",
+  "item.name.ITEM_STONE": "石材",
+  "item.name.ITEM_BATTLE_NOTE": "戦法ノート",
+  "item.name.ITEM_TALLY_ESSENCE": "虎符の精華",
+  "item.name.ITEM_TREASURE": "家宝"
 }

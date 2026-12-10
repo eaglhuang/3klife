@@ -5765,5 +5765,12 @@
   "ui.result.victory.btn.home": "Back to Home",
   "ui.result.victory.btn.again": "Battle Again",
   "ui.result.victory.btn.skip": "Skip",
-  "ui.result.victory.a11y.stars": "{n} of 3 stars"
+  "ui.result.victory.a11y.stars": "{n} of 3 stars",
+  "item.name.food": "Grain",
+  "item.name.gold": "Gold",
+  "item.name.ITEM_WOOD": "Timber",
+  "item.name.ITEM_STONE": "Stone",
+  "item.name.ITEM_BATTLE_NOTE": "Tactics Notes",
+  "item.name.ITEM_TALLY_ESSENCE": "Tally Essence",
+  "item.name.ITEM_TREASURE": "Heirloom"
 }

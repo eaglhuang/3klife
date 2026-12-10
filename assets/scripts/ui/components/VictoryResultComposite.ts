@@ -8,10 +8,11 @@
  *
  * 目前未接進 ResultPopupComposite（勝利分支切換屬實作卡 9）；本元件可獨立 show() 測試。
  */
-import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { setSpriteFillColor } from './SolidBackground';
 import type { VictoryResultPresentation } from './VictoryResultPresenter';
 import { VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
 
@@ -19,6 +20,28 @@ const { ccclass } = _decorator;
 
 /** 結算窗 screen id（對應 ui-spec/screens/result-popup-victory-screen.json） */
 export const VICTORY_RESULT_SCREEN_ID = 'result-popup-victory-screen';
+
+/** 戰利品格底色（依稀有度）；N 與版面皮膚底色相同 */
+const LOOT_RARITY_FILL: Readonly<Record<string, string>> = {
+    N: '#1C1410',
+    R: '#1E3350',
+    SR: '#3A2250',
+    SSR: '#5A3A10',
+};
+
+/** 星形（五角星）：外半徑／內半徑佔格寬一半的比例，亮暗兩套顏色 */
+const STAR_OUTER = 0.46;
+const STAR_INNER = 0.19;
+const STAR_LIT = { fill: '#FFD24A', stroke: '#FFF3B0', glow: '#FFD24A' };
+const STAR_DIM = { fill: '#4A3A2A', stroke: '#6B5236' };
+const NOTE_LEVEL_UP = '#FF7A5C';
+const NOTE_NEAR = '#FFD24A';
+
+/** 十六進位色（#RRGGBB）轉 Color；執行時才建立，避免模組載入時依賴引擎 */
+function hexColor(hex: string, alpha = 255): Color {
+    const n = parseInt(hex.slice(1), 16);
+    return new Color((n >> 16) & 255, (n >> 8) & 255, n & 255, alpha);
+}
 
 /** 版面中戰利品格數（與 battle-victory-result.json loot.maxVisibleSlots 一致；多出的格不掛載） */
 const LOOT_SLOT_COUNT = 8;
@@ -37,6 +60,8 @@ export class VictoryResultComposite extends CompositePanel {
     private _avatarSeq = 0;
     /** 經驗區標題原文（掛載時的 i18n 結果）；「另有 N 位」附加在它後面，不累加 */
     private _expTitle = '';
+    /** 三顆星目前畫成亮或暗（避免每次 apply 重畫 Graphics） */
+    private readonly _starDrawn: Array<boolean | null> = [null, null, null];
 
     /** 掛載（只掛一次）並寫入本場結算。 */
     async show(view: VictoryResultPresentation, handlers: VictoryResultHandlers = {}): Promise<void> {
@@ -66,9 +91,7 @@ export class VictoryResultComposite extends CompositePanel {
             prestigeWorld: view.prestige.worldText ?? '',
             lootEmpty: view.lootEmptyText ?? '',
         });
-        this._setButtonText('star0', view.starsFilled[0] ? '★' : '☆');
-        this._setButtonText('star1', view.starsFilled[1] ? '★' : '☆');
-        this._setButtonText('star2', view.starsFilled[2] ? '★' : '☆');
+        for (let i = 0; i < 3; i++) this._drawStar(i, view.starsFilled[i]);
         this._setButtonText('lootMore', view.lootAllText ?? '');
 
         binder.setActives({
@@ -87,12 +110,18 @@ export class VictoryResultComposite extends CompositePanel {
             const cell = view.exp[i];
             this._setActive(`expCell${i}`, cell !== undefined);
             if (!cell) continue;
+            const note = cell.levelUpText ?? cell.nearText;
             binder.setTexts({
-                [`expName${i}`]: `${cell.name} ${cell.levelText}`,
+                [`expName${i}`]: cell.name,
+                [`expLv${i}`]: cell.levelText,
                 [`expGain${i}`]: cell.gainText,
-                [`expNote${i}`]: cell.levelUpText ?? cell.nearText ?? cell.mvpText ?? '',
+                [`expMvp${i}`]: cell.mvpText ?? '',
+                [`expNote${i}`]: note ?? '',
             });
-            this._setActive(`expNote${i}`, cell.levelUpText !== null || cell.nearText !== null || cell.mvpText !== null);
+            this._setActive(`expMvp${i}`, cell.mvpText !== null);
+            this._setActive(`expNote${i}`, note !== null);
+            const noteLabel = binder.getLabel(`expNote${i}`);
+            if (noteLabel) noteLabel.color = hexColor(cell.levelUpText !== null ? NOTE_LEVEL_UP : NOTE_NEAR);
             this._setFillRatio(`expBarFill${i}`, `expBarTrack${i}`, cell.barRatio);
             this._setAvatar(`expAvatar${i}`, cell.generalId, seq);
         }
@@ -103,8 +132,11 @@ export class VictoryResultComposite extends CompositePanel {
             if (!drop) continue;
             binder.setTexts({
                 [`lootName${i}`]: drop.name,
+                [`lootIcon${i}`]: drop.iconText,
                 [`lootQty${i}`]: drop.qtyText,
             });
+            const slot = binder.getSprite(`lootSlot${i}`);
+            if (slot) setSpriteFillColor(slot, hexColor(LOOT_RARITY_FILL[drop.rarity] ?? LOOT_RARITY_FILL.N));
         }
     }
 
@@ -116,6 +148,11 @@ export class VictoryResultComposite extends CompositePanel {
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
         this._expTitle = binder.getLabel('sectionExp')?.string ?? '';
+        // 經驗頭像圓形遮罩（只加一次；節點隨版面預建，之後只換圖）
+        for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
+            const holder = binder.getNode(`expAvatarMask${i}`);
+            if (holder && !holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+        }
         this._bindClick('btnHome', () => this._handlers.onHome?.());
         this._bindClick('btnAgain', () => this._handlers.onAgain?.());
         this._bindClick('btnReportToggle', () => {
@@ -127,6 +164,43 @@ export class VictoryResultComposite extends CompositePanel {
     private _bindClick(id: string, fn: () => void): void {
         const button: Button | null = this._binder?.getButton(id) ?? null;
         button?.node.on(Button.EventType.CLICK, fn, this);
+    }
+
+    /** 星形圖：亮＝金色帶光暈，暗＝褐灰；狀態沒變就不重畫。 */
+    private _drawStar(index: number, lit: boolean): void {
+        if (this._starDrawn[index] === lit) return;
+        const node = this._binder?.getNode(`star${index}`);
+        if (!node) return;
+        const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+        const size = node.getComponent(UITransform)?.width ?? 100;
+        const outer = size * STAR_OUTER;
+        const inner = size * STAR_INNER;
+        const trace = (scale: number): void => {
+            for (let k = 0; k < 10; k++) {
+                const r = (k % 2 === 0 ? outer : inner) * scale;
+                const a = Math.PI / 2 + (k * Math.PI) / 5;
+                const x = Math.cos(a) * r;
+                const y = Math.sin(a) * r - size * 0.02;
+                if (k === 0) g.moveTo(x, y);
+                else g.lineTo(x, y);
+            }
+            g.close();
+        };
+        g.clear();
+        if (lit) {
+            g.fillColor = hexColor(STAR_LIT.glow, 70);
+            trace(1.18);
+            g.fill();
+        }
+        const style = lit ? STAR_LIT : STAR_DIM;
+        g.fillColor = hexColor(style.fill);
+        g.strokeColor = hexColor(style.stroke);
+        g.lineWidth = Math.max(3, size * 0.045);
+        g.lineJoin = Graphics.LineJoin.ROUND;
+        trace(1);
+        g.fill();
+        g.stroke();
+        this._starDrawn[index] = lit;
     }
 
     private _setButtonText(id: string, text: string): void {

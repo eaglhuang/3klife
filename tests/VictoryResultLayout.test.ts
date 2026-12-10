@@ -17,6 +17,8 @@ import {
     VictoryNameResolver,
     VictoryTranslate,
     buildVictoryResultPresentation,
+    itemNameKey,
+    resolveItemDisplayName,
 } from '../assets/scripts/ui/components/VictoryResultPresenter';
 
 const ROOT = join(__dirname, '..');
@@ -216,6 +218,63 @@ export function createVictoryResultLayoutSuite(): TestSuite {
                 assert.isTrue(typeof dict[key] === 'string', `${loc} 缺少展示鍵 ${key}`);
             }
         }
+    });
+
+    suite.test('版面：戰利品為 8 格固定方格（不隨寬度拉成膠囊）、有圖示與右下數量節點', () => {
+        const byId = new Map(collectNodes(layout.root).map((n) => [n.id, n]));
+        for (let i = 0; i < 8; i++) {
+            const slot = byId.get(`lootSlot${i}`);
+            assert.equals('number', typeof slot.width, `lootSlot${i} 寬度應為固定像素`);
+            assert.equals(slot.width, slot.height, `lootSlot${i} 應為方格`);
+            for (const id of [`lootIcon${i}`, `lootName${i}`, `lootQty${i}`]) assert.isTrue(byId.has(id), id);
+            assert.equals(6, byId.get(`lootQty${i}`).widget.right, '數量貼右下角');
+        }
+    });
+
+    suite.test('版面：經驗頭像圓形遮罩節點、標題置中容器、主將留位與彩帶層', () => {
+        const byId = new Map(collectNodes(layout.root).map((n) => [n.id, n]));
+        for (let i = 0; i < 4; i++) {
+            for (const id of [`expAvatarRing${i}`, `expAvatarMask${i}`, `expAvatar${i}`, `expLv${i}`, `expMvp${i}`]) {
+                assert.isTrue(byId.has(id), id);
+            }
+        }
+        assert.equals('center', byId.get('titleRow').layout.justifyContent, '標題列置中');
+        assert.isTrue(byId.has('heroPoseSlot') && byId.has('ribbonLayer'), '留給勝利姿勢與彩帶');
+        // 三星是空容器（星形由 Graphics 畫），不再是帶字元的按鈕
+        for (const id of ['star0', 'star1', 'star2']) assert.equals('container', byId.get(id).type);
+    });
+
+    suite.test('版面：主列三欄寬度合計不超過 100%（含欄距不裁掉右欄）', () => {
+        const byId = new Map(collectNodes(layout.root).map((n) => [n.id, n]));
+        const pct = (v: string) => parseFloat(v);
+        const total = ['poseColumn', 'centerColumn', 'prestigePanel'].reduce((sum, id) => sum + pct(byId.get(id).width), 0);
+        assert.isTrue(total <= 98, `三欄合計 ${total}% 太寬，加上欄距會溢出`);
+        // 主列內經驗＋戰利品高度合計要留欄距空間
+        assert.isTrue(pct(byId.get('expPanel').height) + pct(byId.get('lootPanel').height) <= 98);
+    });
+
+    suite.test('i18n：戰利品道具名每個 id 在四語都有鍵，且不是中文原名以外的原鍵', () => {
+        const ids = ['food', 'gold', ...cfg.loot.rolls.map((r) => r.itemId)];
+        for (const { loc, dict } of locales) {
+            for (const id of ids) {
+                const key = itemNameKey(id);
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${loc} 缺少 ${key}`);
+                assert.isTrue(dict[key] !== id, `${loc} ${key} 不應是原鍵`);
+            }
+        }
+        // en／ja 不可留中文（例：石材）
+        const en = locales.find((l) => l.loc === 'en')!.dict;
+        assert.isFalse(/[一-鿿]/.test(en[itemNameKey('ITEM_STONE')]), 'en 石材應為英文');
+    });
+
+    suite.test('資料接線：道具名走 i18n，缺鍵退回資料表原名再退回 id；圖示取名稱首字', () => {
+        const tr: VictoryTranslate = (key) => (key === 'item.name.food' ? 'Grain' : key);
+        assert.equals('Grain', resolveItemDisplayName('food', tr, '糧草'));
+        assert.equals('木材', resolveItemDisplayName('ITEM_WOOD', tr, '木材'));
+        assert.equals('ITEM_X', resolveItemDisplayName('ITEM_X', tr, null));
+        const view = buildVictoryResultPresentation(winRewards([commander]), cfg, { general: names.general, item: (id) => resolveItemDisplayName(id, tr, '糧') }, t);
+        assert.equals('Grain', view.loot[0].name);
+        assert.equals('G', view.loot[0].iconText);
     });
 
     return suite;

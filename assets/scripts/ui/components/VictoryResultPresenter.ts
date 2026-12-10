@@ -33,6 +33,22 @@ export interface VictoryPresentationContext {
 
 export const VICTORY_EXP_VISIBLE_MAX = 4;
 
+/** 道具／資源顯示名的 i18n 鍵（糧草、黃金用 food／gold，其餘用道具 id） */
+export function itemNameKey(itemId: string): string {
+    return `item.name.${itemId}`;
+}
+
+/**
+ * 道具顯示名：先查 i18n（四語），缺鍵才退回道具資料表的原名（zh-TW），再不行顯示 id。
+ * 翻譯函式缺鍵時回傳鍵本身或空字串，兩者都視為缺鍵。
+ */
+export function resolveItemDisplayName(itemId: string, t: VictoryTranslate, fallbackName?: string | null): string {
+    const key = itemNameKey(itemId);
+    const text = t(key);
+    if (text && text !== key) return text;
+    return fallbackName || itemId;
+}
+
 export interface VictoryExpCellView {
     generalId: string;
     name: string;
@@ -48,6 +64,8 @@ export interface VictoryExpCellView {
 export interface VictoryLootCellView {
     itemId: string;
     name: string;
+    /** 圖示位：目前沒有道具圖檔，先用名稱首字；日後有圖示再由畫面端換圖 */
+    iconText: string;
     qtyText: string;
     rarity: string;
     glow: string;
@@ -163,13 +181,17 @@ export function buildVictoryResultPresentation(
         heroName: heroGeneralId ? names.general(heroGeneralId) : null,
         exp,
         expMoreText: expMore > 0 ? t('ui.result.victory.exp.more', { n: expMore }) : null,
-        loot: visibleLoot.map((drop) => ({
-            itemId: drop.id,
-            name: names.item(drop.id),
-            qtyText: `×${drop.qty}`,
-            rarity: drop.rarity,
-            glow: drop.glow,
-        })),
+        loot: visibleLoot.map((drop) => {
+            const name = names.item(drop.id);
+            return {
+                itemId: drop.id,
+                name,
+                iconText: Array.from(name)[0] ?? '',
+                qtyText: `×${drop.qty}`,
+                rarity: drop.rarity,
+                glow: drop.glow,
+            };
+        }),
         lootAllText: overflow > 0 ? t('ui.result.victory.loot.all') : null,
         lootEmptyText: rewards.loot.length === 0 ? t('ui.result.victory.loot.empty') : null,
         prestige: buildPrestige(rewards, t, context),

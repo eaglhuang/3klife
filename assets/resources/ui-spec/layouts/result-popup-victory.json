@@ -1,7 +1,7 @@
 {
   "id": "result-popup-victory",
   "version": 1,
-  "_comment": "勝利結算版面（PROG-2-11486，規格 doc_spec_1605 §2）：獎勵置中、戰報折疊於下。812x375 與 1920x1080 共用同一份，寬高皆用百分比與錨點，不寫死像素；節點全部預建重用，演出中不增減節點。",
+  "_comment": "勝利結算版面（PROG-2-11486，規格 doc_spec_1605 §2）：獎勵置中、戰報折疊於下。812x375 與 1920x1080 共用同一份，寬高皆用百分比與錨點，不寫死像素；節點全部預建重用，演出中不增減節點。 2026-12-10（PROG-2-11545）：標題置中＋裝飾線、三星改 Graphics 星形、經驗頭像圓形 112／遮罩 100、戰利品 8 欄 124 方格（圖示＝首字、數量右下角）、卡底不透明；heroPoseSlot 與 ribbonLayer 為下一張卡（勝利姿勢、彩帶）預留的空容器。",
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -45,10 +45,10 @@
           "left": 48,
           "right": 48
         },
-        "skinSlot": "popup.card.bg",
+        "skinSlot": "result.card.victory",
         "layout": {
           "type": "vertical",
-          "spacing": 0,
+          "spacing": 10,
           "paddingTop": 8,
           "paddingBottom": 8,
           "paddingLeft": 16,
@@ -60,60 +60,74 @@
             "name": "TitleRow",
             "id": "titleRow",
             "width": "100%",
-            "height": "12%",
+            "height": "11%",
             "layout": {
               "type": "horizontal",
-              "spacing": 24
+              "spacing": 24,
+              "justifyContent": "center",
+              "alignItems": "center"
             },
             "children": [
+              {
+                "type": "panel",
+                "name": "TitleOrnL",
+                "id": "titleOrnL",
+                "width": 220,
+                "height": 6,
+                "skinSlot": "result.ornament"
+              },
               {
                 "type": "label",
                 "name": "TitleLabel",
                 "id": "titleLabel",
-                "width": "50%",
+                "width": 440,
                 "height": "100%",
-                "textKey": "ui.result.victory.title",
-                "styleSlot": "popup.label.title"
+                "styleSlot": "result.label.victoryTitle",
+                "textKey": "ui.result.victory.title"
               },
               {
                 "type": "container",
                 "name": "StarRow",
                 "id": "starRow",
-                "width": "30%",
-                "height": "100%",
+                "width": 360,
+                "height": "92%",
                 "layout": {
                   "type": "horizontal",
-                  "spacing": 8
+                  "spacing": 12,
+                  "justifyContent": "center",
+                  "alignItems": "center"
                 },
                 "children": [
                   {
-                    "type": "button",
+                    "type": "container",
                     "name": "Star0",
                     "id": "star0",
-                    "width": "30%",
-                    "height": "100%",
-                    "textKey": "ui.result.victory.star.hint",
-                    "onClick": "onClickStar"
+                    "width": 108,
+                    "height": 108
                   },
                   {
-                    "type": "button",
+                    "type": "container",
                     "name": "Star1",
                     "id": "star1",
-                    "width": "30%",
-                    "height": "100%",
-                    "textKey": "ui.result.victory.star.hint",
-                    "onClick": "onClickStar"
+                    "width": 108,
+                    "height": 108
                   },
                   {
-                    "type": "button",
+                    "type": "container",
                     "name": "Star2",
                     "id": "star2",
-                    "width": "30%",
-                    "height": "100%",
-                    "textKey": "ui.result.victory.star.hint",
-                    "onClick": "onClickStar"
+                    "width": 108,
+                    "height": 108
                   }
                 ]
+              },
+              {
+                "type": "panel",
+                "name": "TitleOrnR",
+                "id": "titleOrnR",
+                "width": 220,
+                "height": 6,
+                "skinSlot": "result.ornament"
               }
             ]
           },
@@ -139,7 +153,10 @@
                   "type": "vertical",
                   "spacing": 4,
                   "paddingTop": 6,
-                  "paddingBottom": 6
+                  "paddingBottom": 6,
+                  "paddingLeft": 6,
+                  "paddingRight": 6,
+                  "alignItems": "center"
                 },
                 "children": [
                   {
@@ -147,16 +164,16 @@
                     "name": "HeroTitle",
                     "id": "heroTitle",
                     "width": "100%",
-                    "height": "12%",
-                    "textKey": "ui.result.victory.section.hero",
-                    "styleSlot": "popup.label.verdict"
+                    "height": "11%",
+                    "styleSlot": "result.label.section",
+                    "textKey": "ui.result.victory.section.hero"
                   },
                   {
                     "type": "container",
-                    "name": "HeroAvatarMask",
-                    "id": "heroAvatarMask",
+                    "name": "HeroPoseSlot",
+                    "id": "heroPoseSlot",
                     "width": "100%",
-                    "height": "70%",
+                    "height": "72%",
                     "children": [
                       {
                         "type": "image",
@@ -176,8 +193,8 @@
                     "name": "HeroName",
                     "id": "heroName",
                     "width": "100%",
-                    "height": "18%",
-                    "styleSlot": "popup.label.verdict"
+                    "height": "13%",
+                    "styleSlot": "result.label.center"
                   }
                 ]
               },
@@ -185,7 +202,7 @@
                 "type": "container",
                 "name": "CenterColumn",
                 "id": "centerColumn",
-                "width": "61%",
+                "width": "59%",
                 "height": "100%",
                 "layout": {
                   "type": "vertical",
@@ -197,14 +214,14 @@
                     "name": "ExpPanel",
                     "id": "expPanel",
                     "width": "100%",
-                    "height": "50%",
+                    "height": "46%",
                     "skinSlot": "popup.detail.bg",
                     "layout": {
                       "type": "vertical",
                       "spacing": 2,
-                      "paddingTop": 4,
-                      "paddingLeft": 8,
-                      "paddingRight": 8
+                      "paddingTop": 6,
+                      "paddingLeft": 6,
+                      "paddingRight": 6
                     },
                     "children": [
                       {
@@ -212,75 +229,141 @@
                         "name": "ExpTitle",
                         "id": "sectionExp",
                         "width": "100%",
-                        "height": "16%",
-                        "textKey": "ui.result.victory.section.exp",
-                        "styleSlot": "popup.label.verdict"
+                        "height": 44,
+                        "styleSlot": "result.label.section",
+                        "textKey": "ui.result.victory.section.exp"
                       },
                       {
                         "type": "container",
                         "name": "ExpRow",
                         "id": "expRow",
                         "width": "100%",
-                        "height": "84%",
+                        "height": "74%",
                         "layout": {
                           "type": "horizontal",
-                          "spacing": 6
+                          "spacing": 6,
+                          "alignItems": "start"
                         },
                         "children": [
                           {
                             "type": "container",
                             "name": "ExpCell0",
                             "id": "expCell0",
-                            "width": "24%",
+                            "width": 244,
                             "height": "100%",
                             "layout": {
                               "type": "vertical",
-                              "spacing": 2
+                              "spacing": 4,
+                              "alignItems": "center"
                             },
                             "children": [
                               {
-                                "type": "image",
-                                "name": "ExpAvatar0",
-                                "id": "expAvatar0",
-                                "width": "100%",
-                                "height": "46%"
+                                "type": "panel",
+                                "name": "ExpAvatarRing0",
+                                "id": "expAvatarRing0",
+                                "width": 112,
+                                "height": 112,
+                                "skinSlot": "popup.avatar.ring",
+                                "children": [
+                                  {
+                                    "type": "container",
+                                    "name": "ExpAvatarMask0",
+                                    "id": "expAvatarMask0",
+                                    "width": 100,
+                                    "height": 100,
+                                    "widget": {
+                                      "hCenter": true,
+                                      "vCenter": true
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "image",
+                                        "name": "ExpAvatar0",
+                                        "id": "expAvatar0",
+                                        "widget": {
+                                          "top": 0,
+                                          "bottom": 0,
+                                          "left": 0,
+                                          "right": 0
+                                        },
+                                        "width": "100%",
+                                        "height": "100%"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "name": "ExpLvBadge0",
+                                    "id": "expLvBadge0",
+                                    "width": 64,
+                                    "height": 30,
+                                    "skinSlot": "result.lv.badge",
+                                    "widget": {
+                                      "top": -6,
+                                      "right": -26
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "label",
+                                        "name": "ExpLv0",
+                                        "id": "expLv0",
+                                        "width": "100%",
+                                        "height": "100%",
+                                        "styleSlot": "result.label.badge"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "label",
+                                    "name": "ExpMvp0",
+                                    "id": "expMvp0",
+                                    "width": 64,
+                                    "height": 28,
+                                    "styleSlot": "result.label.mvp",
+                                    "widget": {
+                                      "top": -6,
+                                      "left": -26
+                                    },
+                                    "active": false
+                                  }
+                                ]
                               },
                               {
                                 "type": "label",
                                 "name": "ExpName0",
                                 "id": "expName0",
                                 "width": "100%",
-                                "height": "16%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.center"
                               },
                               {
                                 "type": "label",
                                 "name": "ExpGain0",
                                 "id": "expGain0",
                                 "width": "100%",
-                                "height": "14%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.gain"
                               },
                               {
                                 "type": "panel",
                                 "name": "ExpBarTrack0",
                                 "id": "expBarTrack0",
-                                "width": "100%",
-                                "height": "6%",
+                                "width": "86%",
+                                "height": 12,
                                 "skinSlot": "popup.scrollbar.track",
                                 "children": [
                                   {
                                     "type": "panel",
                                     "name": "ExpBarFill0",
                                     "id": "expBarFill0",
+                                    "width": "0%",
+                                    "height": "100%",
+                                    "skinSlot": "popup.scrollbar.thumb",
                                     "widget": {
                                       "top": 0,
                                       "bottom": 0,
                                       "left": 0
-                                    },
-                                    "width": "0%",
-                                    "height": "100%",
-                                    "skinSlot": "popup.scrollbar.thumb"
+                                    }
                                   }
                                 ]
                               },
@@ -289,8 +372,8 @@
                                 "name": "ExpNote0",
                                 "id": "expNote0",
                                 "width": "100%",
-                                "height": "12%",
-                                "styleSlot": "popup.label.verdict",
+                                "height": 28,
+                                "styleSlot": "result.label.note",
                                 "active": false
                               }
                             ]
@@ -299,56 +382,121 @@
                             "type": "container",
                             "name": "ExpCell1",
                             "id": "expCell1",
-                            "width": "24%",
+                            "width": 244,
                             "height": "100%",
                             "layout": {
                               "type": "vertical",
-                              "spacing": 2
+                              "spacing": 4,
+                              "alignItems": "center"
                             },
                             "children": [
                               {
-                                "type": "image",
-                                "name": "ExpAvatar1",
-                                "id": "expAvatar1",
-                                "width": "100%",
-                                "height": "46%"
+                                "type": "panel",
+                                "name": "ExpAvatarRing1",
+                                "id": "expAvatarRing1",
+                                "width": 112,
+                                "height": 112,
+                                "skinSlot": "popup.avatar.ring",
+                                "children": [
+                                  {
+                                    "type": "container",
+                                    "name": "ExpAvatarMask1",
+                                    "id": "expAvatarMask1",
+                                    "width": 100,
+                                    "height": 100,
+                                    "widget": {
+                                      "hCenter": true,
+                                      "vCenter": true
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "image",
+                                        "name": "ExpAvatar1",
+                                        "id": "expAvatar1",
+                                        "widget": {
+                                          "top": 0,
+                                          "bottom": 0,
+                                          "left": 0,
+                                          "right": 0
+                                        },
+                                        "width": "100%",
+                                        "height": "100%"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "name": "ExpLvBadge1",
+                                    "id": "expLvBadge1",
+                                    "width": 64,
+                                    "height": 30,
+                                    "skinSlot": "result.lv.badge",
+                                    "widget": {
+                                      "top": -6,
+                                      "right": -26
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "label",
+                                        "name": "ExpLv1",
+                                        "id": "expLv1",
+                                        "width": "100%",
+                                        "height": "100%",
+                                        "styleSlot": "result.label.badge"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "label",
+                                    "name": "ExpMvp1",
+                                    "id": "expMvp1",
+                                    "width": 64,
+                                    "height": 28,
+                                    "styleSlot": "result.label.mvp",
+                                    "widget": {
+                                      "top": -6,
+                                      "left": -26
+                                    },
+                                    "active": false
+                                  }
+                                ]
                               },
                               {
                                 "type": "label",
                                 "name": "ExpName1",
                                 "id": "expName1",
                                 "width": "100%",
-                                "height": "16%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.center"
                               },
                               {
                                 "type": "label",
                                 "name": "ExpGain1",
                                 "id": "expGain1",
                                 "width": "100%",
-                                "height": "14%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.gain"
                               },
                               {
                                 "type": "panel",
                                 "name": "ExpBarTrack1",
                                 "id": "expBarTrack1",
-                                "width": "100%",
-                                "height": "6%",
+                                "width": "86%",
+                                "height": 12,
                                 "skinSlot": "popup.scrollbar.track",
                                 "children": [
                                   {
                                     "type": "panel",
                                     "name": "ExpBarFill1",
                                     "id": "expBarFill1",
+                                    "width": "0%",
+                                    "height": "100%",
+                                    "skinSlot": "popup.scrollbar.thumb",
                                     "widget": {
                                       "top": 0,
                                       "bottom": 0,
                                       "left": 0
-                                    },
-                                    "width": "0%",
-                                    "height": "100%",
-                                    "skinSlot": "popup.scrollbar.thumb"
+                                    }
                                   }
                                 ]
                               },
@@ -357,8 +505,8 @@
                                 "name": "ExpNote1",
                                 "id": "expNote1",
                                 "width": "100%",
-                                "height": "12%",
-                                "styleSlot": "popup.label.verdict",
+                                "height": 28,
+                                "styleSlot": "result.label.note",
                                 "active": false
                               }
                             ]
@@ -367,56 +515,121 @@
                             "type": "container",
                             "name": "ExpCell2",
                             "id": "expCell2",
-                            "width": "24%",
+                            "width": 244,
                             "height": "100%",
                             "layout": {
                               "type": "vertical",
-                              "spacing": 2
+                              "spacing": 4,
+                              "alignItems": "center"
                             },
                             "children": [
                               {
-                                "type": "image",
-                                "name": "ExpAvatar2",
-                                "id": "expAvatar2",
-                                "width": "100%",
-                                "height": "46%"
+                                "type": "panel",
+                                "name": "ExpAvatarRing2",
+                                "id": "expAvatarRing2",
+                                "width": 112,
+                                "height": 112,
+                                "skinSlot": "popup.avatar.ring",
+                                "children": [
+                                  {
+                                    "type": "container",
+                                    "name": "ExpAvatarMask2",
+                                    "id": "expAvatarMask2",
+                                    "width": 100,
+                                    "height": 100,
+                                    "widget": {
+                                      "hCenter": true,
+                                      "vCenter": true
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "image",
+                                        "name": "ExpAvatar2",
+                                        "id": "expAvatar2",
+                                        "widget": {
+                                          "top": 0,
+                                          "bottom": 0,
+                                          "left": 0,
+                                          "right": 0
+                                        },
+                                        "width": "100%",
+                                        "height": "100%"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "name": "ExpLvBadge2",
+                                    "id": "expLvBadge2",
+                                    "width": 64,
+                                    "height": 30,
+                                    "skinSlot": "result.lv.badge",
+                                    "widget": {
+                                      "top": -6,
+                                      "right": -26
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "label",
+                                        "name": "ExpLv2",
+                                        "id": "expLv2",
+                                        "width": "100%",
+                                        "height": "100%",
+                                        "styleSlot": "result.label.badge"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "label",
+                                    "name": "ExpMvp2",
+                                    "id": "expMvp2",
+                                    "width": 64,
+                                    "height": 28,
+                                    "styleSlot": "result.label.mvp",
+                                    "widget": {
+                                      "top": -6,
+                                      "left": -26
+                                    },
+                                    "active": false
+                                  }
+                                ]
                               },
                               {
                                 "type": "label",
                                 "name": "ExpName2",
                                 "id": "expName2",
                                 "width": "100%",
-                                "height": "16%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.center"
                               },
                               {
                                 "type": "label",
                                 "name": "ExpGain2",
                                 "id": "expGain2",
                                 "width": "100%",
-                                "height": "14%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.gain"
                               },
                               {
                                 "type": "panel",
                                 "name": "ExpBarTrack2",
                                 "id": "expBarTrack2",
-                                "width": "100%",
-                                "height": "6%",
+                                "width": "86%",
+                                "height": 12,
                                 "skinSlot": "popup.scrollbar.track",
                                 "children": [
                                   {
                                     "type": "panel",
                                     "name": "ExpBarFill2",
                                     "id": "expBarFill2",
+                                    "width": "0%",
+                                    "height": "100%",
+                                    "skinSlot": "popup.scrollbar.thumb",
                                     "widget": {
                                       "top": 0,
                                       "bottom": 0,
                                       "left": 0
-                                    },
-                                    "width": "0%",
-                                    "height": "100%",
-                                    "skinSlot": "popup.scrollbar.thumb"
+                                    }
                                   }
                                 ]
                               },
@@ -425,8 +638,8 @@
                                 "name": "ExpNote2",
                                 "id": "expNote2",
                                 "width": "100%",
-                                "height": "12%",
-                                "styleSlot": "popup.label.verdict",
+                                "height": 28,
+                                "styleSlot": "result.label.note",
                                 "active": false
                               }
                             ]
@@ -435,56 +648,121 @@
                             "type": "container",
                             "name": "ExpCell3",
                             "id": "expCell3",
-                            "width": "24%",
+                            "width": 244,
                             "height": "100%",
                             "layout": {
                               "type": "vertical",
-                              "spacing": 2
+                              "spacing": 4,
+                              "alignItems": "center"
                             },
                             "children": [
                               {
-                                "type": "image",
-                                "name": "ExpAvatar3",
-                                "id": "expAvatar3",
-                                "width": "100%",
-                                "height": "46%"
+                                "type": "panel",
+                                "name": "ExpAvatarRing3",
+                                "id": "expAvatarRing3",
+                                "width": 112,
+                                "height": 112,
+                                "skinSlot": "popup.avatar.ring",
+                                "children": [
+                                  {
+                                    "type": "container",
+                                    "name": "ExpAvatarMask3",
+                                    "id": "expAvatarMask3",
+                                    "width": 100,
+                                    "height": 100,
+                                    "widget": {
+                                      "hCenter": true,
+                                      "vCenter": true
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "image",
+                                        "name": "ExpAvatar3",
+                                        "id": "expAvatar3",
+                                        "widget": {
+                                          "top": 0,
+                                          "bottom": 0,
+                                          "left": 0,
+                                          "right": 0
+                                        },
+                                        "width": "100%",
+                                        "height": "100%"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "name": "ExpLvBadge3",
+                                    "id": "expLvBadge3",
+                                    "width": 64,
+                                    "height": 30,
+                                    "skinSlot": "result.lv.badge",
+                                    "widget": {
+                                      "top": -6,
+                                      "right": -26
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "label",
+                                        "name": "ExpLv3",
+                                        "id": "expLv3",
+                                        "width": "100%",
+                                        "height": "100%",
+                                        "styleSlot": "result.label.badge"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "label",
+                                    "name": "ExpMvp3",
+                                    "id": "expMvp3",
+                                    "width": 64,
+                                    "height": 28,
+                                    "styleSlot": "result.label.mvp",
+                                    "widget": {
+                                      "top": -6,
+                                      "left": -26
+                                    },
+                                    "active": false
+                                  }
+                                ]
                               },
                               {
                                 "type": "label",
                                 "name": "ExpName3",
                                 "id": "expName3",
                                 "width": "100%",
-                                "height": "16%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.center"
                               },
                               {
                                 "type": "label",
                                 "name": "ExpGain3",
                                 "id": "expGain3",
                                 "width": "100%",
-                                "height": "14%",
-                                "styleSlot": "popup.label.verdict"
+                                "height": 32,
+                                "styleSlot": "result.label.gain"
                               },
                               {
                                 "type": "panel",
                                 "name": "ExpBarTrack3",
                                 "id": "expBarTrack3",
-                                "width": "100%",
-                                "height": "6%",
+                                "width": "86%",
+                                "height": 12,
                                 "skinSlot": "popup.scrollbar.track",
                                 "children": [
                                   {
                                     "type": "panel",
                                     "name": "ExpBarFill3",
                                     "id": "expBarFill3",
+                                    "width": "0%",
+                                    "height": "100%",
+                                    "skinSlot": "popup.scrollbar.thumb",
                                     "widget": {
                                       "top": 0,
                                       "bottom": 0,
                                       "left": 0
-                                    },
-                                    "width": "0%",
-                                    "height": "100%",
-                                    "skinSlot": "popup.scrollbar.thumb"
+                                    }
                                   }
                                 ]
                               },
@@ -493,8 +771,8 @@
                                 "name": "ExpNote3",
                                 "id": "expNote3",
                                 "width": "100%",
-                                "height": "12%",
-                                "styleSlot": "popup.label.verdict",
+                                "height": 28,
+                                "styleSlot": "result.label.note",
                                 "active": false
                               }
                             ]
@@ -508,281 +786,42 @@
                     "name": "LootPanel",
                     "id": "lootPanel",
                     "width": "100%",
-                    "height": "50%",
+                    "height": "52%",
                     "skinSlot": "popup.detail.bg",
                     "layout": {
                       "type": "vertical",
-                      "spacing": 2,
-                      "paddingTop": 4,
-                      "paddingLeft": 8,
-                      "paddingRight": 8
+                      "spacing": 4,
+                      "paddingTop": 6,
+                      "paddingLeft": 6,
+                      "paddingRight": 6
                     },
                     "children": [
                       {
-                        "type": "label",
-                        "name": "LootTitle",
-                        "id": "sectionLoot",
-                        "width": "100%",
-                        "height": "16%",
-                        "textKey": "ui.result.victory.section.loot",
-                        "styleSlot": "popup.label.verdict"
-                      },
-                      {
                         "type": "container",
-                        "name": "LootRow",
-                        "id": "lootRow",
+                        "name": "LootHead",
+                        "id": "lootHead",
                         "width": "100%",
-                        "height": "84%",
+                        "height": 44,
                         "layout": {
                           "type": "horizontal",
-                          "spacing": 4
+                          "spacing": 6,
+                          "alignItems": "center"
                         },
                         "children": [
                           {
-                            "type": "panel",
-                            "name": "LootSlot0",
-                            "id": "lootSlot0",
-                            "width": "10%",
+                            "type": "label",
+                            "name": "LootTitle",
+                            "id": "sectionLoot",
+                            "width": "72%",
                             "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName0",
-                                "id": "lootName0",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty0",
-                                "id": "lootQty0",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "panel",
-                            "name": "LootSlot1",
-                            "id": "lootSlot1",
-                            "width": "10%",
-                            "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName1",
-                                "id": "lootName1",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty1",
-                                "id": "lootQty1",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "panel",
-                            "name": "LootSlot2",
-                            "id": "lootSlot2",
-                            "width": "10%",
-                            "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName2",
-                                "id": "lootName2",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty2",
-                                "id": "lootQty2",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "panel",
-                            "name": "LootSlot3",
-                            "id": "lootSlot3",
-                            "width": "10%",
-                            "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName3",
-                                "id": "lootName3",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty3",
-                                "id": "lootQty3",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "panel",
-                            "name": "LootSlot4",
-                            "id": "lootSlot4",
-                            "width": "10%",
-                            "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName4",
-                                "id": "lootName4",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty4",
-                                "id": "lootQty4",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "panel",
-                            "name": "LootSlot5",
-                            "id": "lootSlot5",
-                            "width": "10%",
-                            "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName5",
-                                "id": "lootName5",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty5",
-                                "id": "lootQty5",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "panel",
-                            "name": "LootSlot6",
-                            "id": "lootSlot6",
-                            "width": "10%",
-                            "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName6",
-                                "id": "lootName6",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty6",
-                                "id": "lootQty6",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "panel",
-                            "name": "LootSlot7",
-                            "id": "lootSlot7",
-                            "width": "10%",
-                            "height": "100%",
-                            "skinSlot": "popup.avatar.ring",
-                            "children": [
-                              {
-                                "type": "label",
-                                "name": "LootName7",
-                                "id": "lootName7",
-                                "widget": {
-                                  "hCenter": true,
-                                  "vCenter": true
-                                },
-                                "width": "92%",
-                                "height": "70%",
-                                "styleSlot": "popup.label.verdict"
-                              },
-                              {
-                                "type": "label",
-                                "name": "LootQty7",
-                                "id": "lootQty7",
-                                "width": "100%",
-                                "height": "30%",
-                                "styleSlot": "popup.label.verdict"
-                              }
-                            ]
+                            "styleSlot": "result.label.section",
+                            "textKey": "ui.result.victory.section.loot"
                           },
                           {
                             "type": "button",
                             "name": "LootMore",
                             "id": "lootMore",
-                            "width": "10%",
+                            "width": "26%",
                             "height": "100%",
                             "skinSlot": "common.button.secondary",
                             "textKey": "ui.result.victory.loot.more",
@@ -791,13 +830,396 @@
                         ]
                       },
                       {
+                        "type": "container",
+                        "name": "LootRow",
+                        "id": "lootRow",
+                        "width": "100%",
+                        "height": 136,
+                        "layout": {
+                          "type": "horizontal",
+                          "spacing": 6,
+                          "justifyContent": "start",
+                          "alignItems": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "panel",
+                            "name": "LootSlot0",
+                            "id": "lootSlot0",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon0",
+                                "id": "lootIcon0",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName0",
+                                "id": "lootName0",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty0",
+                                "id": "lootQty0",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "LootSlot1",
+                            "id": "lootSlot1",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon1",
+                                "id": "lootIcon1",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName1",
+                                "id": "lootName1",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty1",
+                                "id": "lootQty1",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "LootSlot2",
+                            "id": "lootSlot2",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon2",
+                                "id": "lootIcon2",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName2",
+                                "id": "lootName2",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty2",
+                                "id": "lootQty2",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "LootSlot3",
+                            "id": "lootSlot3",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon3",
+                                "id": "lootIcon3",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName3",
+                                "id": "lootName3",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty3",
+                                "id": "lootQty3",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "LootSlot4",
+                            "id": "lootSlot4",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon4",
+                                "id": "lootIcon4",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName4",
+                                "id": "lootName4",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty4",
+                                "id": "lootQty4",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "LootSlot5",
+                            "id": "lootSlot5",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon5",
+                                "id": "lootIcon5",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName5",
+                                "id": "lootName5",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty5",
+                                "id": "lootQty5",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "LootSlot6",
+                            "id": "lootSlot6",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon6",
+                                "id": "lootIcon6",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName6",
+                                "id": "lootName6",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty6",
+                                "id": "lootQty6",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "LootSlot7",
+                            "id": "lootSlot7",
+                            "width": 124,
+                            "height": 124,
+                            "skinSlot": "result.loot.slot",
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "LootIcon7",
+                                "id": "lootIcon7",
+                                "width": "100%",
+                                "height": 64,
+                                "styleSlot": "result.label.lootIcon",
+                                "widget": {
+                                  "hCenter": true,
+                                  "vCenter": -4
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootName7",
+                                "id": "lootName7",
+                                "width": 116,
+                                "height": 30,
+                                "styleSlot": "result.label.lootName",
+                                "widget": {
+                                  "top": 4,
+                                  "hCenter": true
+                                }
+                              },
+                              {
+                                "type": "label",
+                                "name": "LootQty7",
+                                "id": "lootQty7",
+                                "width": 116,
+                                "height": 34,
+                                "styleSlot": "result.label.lootQty",
+                                "widget": {
+                                  "bottom": 2,
+                                  "right": 6
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "type": "label",
                         "name": "LootEmpty",
                         "id": "lootEmpty",
                         "width": "100%",
-                        "height": "0%",
+                        "height": 60,
+                        "styleSlot": "result.label.center",
                         "textKey": "ui.result.victory.loot.empty",
-                        "styleSlot": "popup.label.verdict",
                         "active": false
                       }
                     ]
@@ -813,9 +1235,9 @@
                 "skinSlot": "popup.detail.bg",
                 "layout": {
                   "type": "vertical",
-                  "spacing": 4,
+                  "spacing": 8,
                   "paddingTop": 6,
-                  "paddingLeft": 8,
+                  "paddingLeft": 12,
                   "paddingRight": 8
                 },
                 "children": [
@@ -824,25 +1246,25 @@
                     "name": "PrestigeTitle",
                     "id": "sectionPrestige",
                     "width": "100%",
-                    "height": "12%",
+                    "height": 48,
                     "textKey": "ui.result.victory.section.prestige",
-                    "styleSlot": "popup.label.verdict"
+                    "styleSlot": "result.label.section"
                   },
                   {
                     "type": "label",
                     "name": "PrestigeFame",
                     "id": "prestigeFame",
                     "width": "100%",
-                    "height": "14%",
-                    "styleSlot": "popup.label.verdict"
+                    "height": 48,
+                    "styleSlot": "result.label.row"
                   },
                   {
                     "type": "label",
                     "name": "PrestigeRankUp",
                     "id": "prestigeRankUp",
                     "width": "100%",
-                    "height": "14%",
-                    "styleSlot": "popup.label.verdict",
+                    "height": 48,
+                    "styleSlot": "result.label.row",
                     "active": false
                   },
                   {
@@ -850,8 +1272,8 @@
                     "name": "PrestigeCity",
                     "id": "prestigeCity",
                     "width": "100%",
-                    "height": "14%",
-                    "styleSlot": "popup.label.verdict",
+                    "height": 48,
+                    "styleSlot": "result.label.row",
                     "active": false
                   },
                   {
@@ -859,8 +1281,8 @@
                     "name": "PrestigeFaction",
                     "id": "prestigeFaction",
                     "width": "100%",
-                    "height": "14%",
-                    "styleSlot": "popup.label.verdict",
+                    "height": 48,
+                    "styleSlot": "result.label.row",
                     "active": false
                   },
                   {
@@ -868,8 +1290,8 @@
                     "name": "PrestigeWorld",
                     "id": "prestigeWorld",
                     "width": "100%",
-                    "height": "14%",
-                    "styleSlot": "popup.label.verdict"
+                    "height": 48,
+                    "styleSlot": "result.label.row"
                   }
                 ]
               }
@@ -880,7 +1302,7 @@
             "name": "FoldRow",
             "id": "foldRow",
             "width": "100%",
-            "height": "10%",
+            "height": "9%",
             "layout": {
               "type": "vertical",
               "spacing": 4
@@ -958,6 +1380,19 @@
             ]
           }
         ]
+      },
+      {
+        "type": "container",
+        "name": "RibbonLayer",
+        "id": "ribbonLayer",
+        "width": "100%",
+        "height": "100%",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        }
       }
     ]
   }
