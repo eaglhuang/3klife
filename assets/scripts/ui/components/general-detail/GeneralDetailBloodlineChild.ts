@@ -6,10 +6,9 @@
  * 對應 fragment: gd-tab-bloodline.json
  * dataSource: 'config'
  *
- * AncestorTree 的動態渲染委託給已存在的 BloodlineTreePanel；
- * 此 ChildPanel 負責附掛元件並轉送 generalId。
+ * 左區是傳承／道場兩分頁（LineagePagesView），此 ChildPanel 只負責備資料與右欄文字。
  */
-import { Button, Color, Label, UITransform, Widget } from 'cc';
+import { Button, Label, UITransform } from 'cc';
 import type { Node } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
 import type { UISkinResolver } from '../../core/UISkinResolver';
@@ -18,11 +17,7 @@ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { mask, formatGene } from './GeneralDetailFormatters';
 import { hiddenFactorLine } from '../../core/HiddenFactorText';
 import { FactorMaskPresenter } from '../../../core/systems/FactorMaskState';
-import type { AncestorPeekView } from '../../../core/systems/AncestorTreeLayout';
-import { BloodlineTreePanel } from '../../panels/BloodlineTreePanel';
-import { ensureBloodlineViewToggle } from '../BloodlineTreeViewToggle';
-import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral } from '../../../core/systems/LineageTreePageModel';
-import { paintLineageTreePage } from '../lineage/LineageTreePageView';
+import { lineageHouseViewModelFor, lineageTreeViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
 import { factorDetailVisible } from '../../../core/systems/FamilyMilestone';
@@ -57,7 +52,6 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
     private _lEpRating!:  Label;
     private _lBloodline!: Label;
     private _lParents!:   Label;
-    private _lAncestors!: Label;
     private _lGenes:      Label[] = [];
     /** 因子遮罩的上一次狀態（PROG-2-0513）；justRevealed 交給 View 播亮起動畫 */
     private _maskPresenter = new FactorMaskPresenter();
@@ -67,14 +61,8 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
     private _lAwakening!: Label;
     private _lHiddenFactor!: Label;
     private _lSpiritSlotValue!: Label;
-    private _treePanel: BloodlineTreePanel | null = null;
-    /** 祖先樹宿主（AncestorTree）；傳承頁 7 格畫在這裡，舊 14 人樹與切換鈕隱藏（PROG-2-10649） */
-    private _treeRootNode: Node | null = null;
-    private _treeToggleNode: Node | null = null;
-    private _peekNode: Node | null = null;
-    private _peekTitle!: Label;
-    private _peekTendency!: Label;
-    private _peekLine!: Label;
+    /** 傳承／道場兩分頁的宿主節點 */
+    private _pagesHost: Node | null = null;
     /** 故事抽屜目前三態（GDUI-06）；預設收合 */
     private _storyDockState: StoryDockStateName = 'COLLAPSED';
     private _stageNode: Node | null = null;
@@ -92,7 +80,6 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         this._lEpRating  = this._label(h, 'BloodlineStage/BloodlineRightPanel/BloodlineSummaryCard/EpRatingValue');
         this._lBloodline = this._label(h, 'BloodlineStage/BloodlineRightPanel/BloodlineSummaryCard/BloodlineValue');
         this._lParents   = this._label(h, 'BloodlineStage/BloodlineRightPanel/BloodlineSummaryCard/ParentsValue');
-        this._lAncestors = this._label(h, 'BloodlineStage/BloodlineRightPanel/BloodlineSummaryCard/AncestorsValue');
         this._lAwakening = this._label(h, 'BloodlineStage/BloodlineRightPanel/AwakeningCard/AwakeningValue');
         this._lHiddenFactor = this._label(h, 'BloodlineStage/BloodlineRightPanel/HiddenFactorCard/HiddenFactorValue');
         this._lSpiritSlotValue = this._label(h, 'BloodlineStage/BloodlineRightPanel/SpiritSlotCard/SpiritSlotCardValue');
@@ -102,7 +89,6 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
             this._lGenes.push(this._label(h, `BloodlineStage/BloodlineRightPanel/GeneListCard/Gene${i}Value`));
         }
 
-        // 掛載 BloodlineTreePanel 到 AncestorTree 根節點
         this._stageNode = this._requireNode(h, 'BloodlineStage');
         this._storyDockNode = this._requireNode(h, 'StoryDock');
         for (let i = 1; i <= 6; i++) {
@@ -110,32 +96,7 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         }
         this.applyStoryDockLayout();
 
-        const treeRoot = this._requireNode(h, 'BloodlineStage/BloodlineLeftField/AncestorTree');
-        let panel = treeRoot.getComponent(BloodlineTreePanel);
-        if (!panel) panel = treeRoot.addComponent(BloodlineTreePanel);
-        panel.gen1Container = treeRoot.getChildByPath('Gen1Container');
-        panel.gen2Container = treeRoot.getChildByPath('Gen2Container');
-        panel.gen3Container = treeRoot.getChildByPath('Gen3Container');
-        this._treePanel = panel;
-        this._treeRootNode = treeRoot;
-
-        // 簡化／專家切換鈕（11/06 裁決 #3，PROG-2-1899）：掛在左區右上角，不進 AncestorTree 的自動排版
-        const toggle = ensureBloodlineViewToggle(this._requireNode(h, 'BloodlineStage/BloodlineLeftField'), panel, 0, 0);
-        this._treeToggleNode = toggle;
-        const toggleWidget = toggle.getComponent(Widget) ?? toggle.addComponent(Widget);
-        toggleWidget.isAlignTop = true;
-        toggleWidget.isAlignRight = true;
-        toggleWidget.top = 8;
-        toggleWidget.right = 16;
-        toggleWidget.updateAlignment();
-
-        // 祖先 peek（PROG-2-1278）：點擊卡片在樹旁顯示小面板
-        this._peekNode = this._requireNode(h, 'BloodlineStage/BloodlineLeftField/AncestorTree/AncestorPeek');
-        this._peekNode.active = false;
-        this._peekTitle = this._label(h, 'BloodlineStage/BloodlineLeftField/AncestorTree/AncestorPeek/PeekTitle');
-        this._peekTendency = this._label(h, 'BloodlineStage/BloodlineLeftField/AncestorTree/AncestorPeek/PeekTendency');
-        this._peekLine = this._label(h, 'BloodlineStage/BloodlineLeftField/AncestorTree/AncestorPeek/PeekLine');
-        panel.onCardPeek = (view) => this._showPeek(view);
+        this._pagesHost = this._requireNode(h, 'BloodlineStage/BloodlineLeftField/LineagePagesHost');
         if (this._lastData) this.onDataUpdate(this._lastData);
     }
 
@@ -148,7 +109,6 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         );
         this._set(this._lBloodline, `${this.t('ui.general.bloodline.id')}${cfg.bloodlineId ? bloodlineDisplayName(cfg.bloodlineId) : mask(cfg.bloodlineId)}`);
         this._set(this._lParents,   `${this.t('ui.general.bloodline.parents')}${mask(cfg.parentsSummary, this.t('ui.general.bloodline.parents_collapsed'))}`);
-        this._set(this._lAncestors, `${this.t('ui.general.bloodline.ancestors')}${mask(cfg.ancestorsSummary, this.t('ui.general.bloodline.ancestors_hint'))}`);
 
         const maskState = this._maskPresenter.update(cfg.id, cfg.genes ?? [], currentDiscoveryLevel());
         this._justRevealed = maskState.justRevealed;
@@ -161,26 +121,17 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         this._set(this._lHiddenFactor, hiddenFactorLine(cfg.genes, (key) => this.t(key)));
         this._applySpiritSlot(cfg.id);
 
-        // AncestorTree 動態載入
-        if (this._treePanel) {
-            void this._treePanel.loadForGeneral(cfg.id).catch(() => {
-                this._populateLegacyTree(cfg);
-            }).finally(() => this._paintLineageTree(cfg));
-        }
-        this._paintLineageTree(cfg);
+        this._paintLineagePages(cfg);
     }
 
-    /** 傳承頁：隱藏舊 14 人樹與其切換鈕，改畫 7 格傳承頁（PROG-2-10649）。 */
-    private _paintLineageTree(cfg: GeneralConfig): void {
-        const host = this._treeRootNode;
-        if (!host) return;
-        for (const name of ['Gen1Container', 'Gen2Container', 'Gen3Container']) {
-            const container = host.getChildByName(name);
-            if (container) container.active = false;
-        }
-        if (this._treeToggleNode) this._treeToggleNode.active = false;
-        const vm = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(cfg));
-        paintLineageTreePage(host, vm, (key) => this.t(key));
+    /** 左區：傳承／道場兩分頁。 */
+    private _paintLineagePages(cfg: GeneralConfig): void {
+        if (!this._pagesHost) return;
+        paintLineagePages(this._pagesHost, {
+            treeVm: lineageTreeViewModelFor(cfg),
+            houseVm: lineageHouseViewModelFor(cfg.id, cfg.name),
+            translate: (key) => this.t(key),
+        });
     }
 
     protected override _refreshLabels(): void {
@@ -190,33 +141,6 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
     validateDataFormat(data: unknown): string | null {
         if (!data || typeof data !== 'object') return 'data must be a GeneralConfig object';
         return null;
-    }
-
-    // ─── Legacy 祖先樹回退 ────────────────────────────────────────────────────
-
-    private _populateLegacyTree(cfg: GeneralConfig): void {
-        const tree = (cfg as any).ancestorTree;
-        if (!tree) return;
-        const base = this.hostNode.getChildByPath(`${GeneralDetailBloodlineChild.ROOT_PATH}/BloodlineStage/BloodlineLeftField/AncestorTree`);
-        if (!base) return;
-
-        for (let i = 0; i < 8; i++) {
-            const n = tree.gen1?.[i];
-            this._setPath(base, `Gen1Container/G1_${i}/Txt`, n ? `${n.name}\n(${n.gene?.displayName ?? '?'})` : '—');
-        }
-        for (let i = 0; i < 4; i++) {
-            const n = tree.gen2?.[i];
-            this._setPath(base, `Gen2Container/G2_${i}/Txt`, n ? `${n.name}\n(${n.gene?.displayName ?? '?'})` : '—');
-        }
-        for (let i = 0; i < 2; i++) {
-            const n = tree.gen3?.[i];
-            this._setPath(base, `Gen3Container/G3_${i}/Txt`, n ? `${n.name}\n(${n.gene?.displayName ?? '?'})` : '—');
-        }
-    }
-
-    private _setPath(base: Node, path: string, text: string): void {
-        const lbl = base.getChildByPath(path)?.getComponent(Label);
-        if (lbl) lbl.string = text;
     }
 
     /** 依手勢切換故事抽屜三態（拖拉把手的 cc 事件由 View 呼叫，GDUI-06） */
@@ -295,16 +219,6 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
             act();
             this._applySpiritSlot(generalId);
         });
-    }
-
-    private _showPeek(view: AncestorPeekView): void {
-        if (!this._peekNode) return;
-        this._peekNode.active = true;
-        this._set(this._peekTitle, view.title);
-        this._peekTitle.color = Color.fromHEX(new Color(), view.crestTint);
-        this._set(this._peekTendency, view.tendency);
-        const badge = view.badgeKey ? this.t(view.badgeKey) : null;
-        this._set(this._peekLine, [badge, ...view.lines].filter((part): part is string => !!part).join(' · '));
     }
 
     /** 選卡面板的目前狀態：要插入或替換哪位武將的命槽、列表與已選的卡（PROG-2-1286）。 */

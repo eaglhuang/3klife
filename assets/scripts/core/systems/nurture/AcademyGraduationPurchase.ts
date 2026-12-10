@@ -13,13 +13,19 @@
  */
 import tacticTiersJson from '../../../../resources/data/academy-tactic-tiers.json';
 import {
+    SEASON_DISCOUNT_MAX_PCT,
+    applySeasonDiscount,
     cumulativeLearnPrice,
-    discountedPrice,
+    quoteTacticPrice,
     spendPoints,
     withinSeasonCap,
     type AcademySkillPointLedger,
     type AcademySkillTier,
 } from './AcademySkillPointLedger';
+import {
+    spendKnowledge,
+    type AcademyKnowledgeLedger,
+} from './AcademyKnowledgeLedger';
 
 /** 戰法檔位表（academy-tactic-tiers.json）的型別。 */
 export interface AcademyTacticTierTable {
@@ -93,23 +99,81 @@ export type AcademyTacticPurchaseResult =
     | { ok: true; ledger: AcademySkillPointLedger; price: number }
     | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' };
 
+export { SEASON_DISCOUNT_MAX_PCT, applySeasonDiscount };
+
 /**
- * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 單季上限 → 扣點。
- * 任一關卡不過時回 ok:false，帳本不變。hintLevel 0 表示未提示，不給折扣。
+ * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 單季上限 → 扣點。
+ * 任一關卡不過時回 ok:false，帳本不變。hintLevel 0 表示未提示，不給折扣；不傳 seasonDiscountPct 時行為與舊版相同。
  */
 export function purchaseTactic(
     ledger: AcademySkillPointLedger,
     tier: AcademySkillTier,
-    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number },
+    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
 ): AcademyTacticPurchaseResult {
-    const base = cumulativeLearnPrice(tier, 1, options.purchasesThisSeason);
-    const price = discountedPrice(base, options.hintLevel ?? 0);
+    const price = quoteTacticPrice(tier, options);
     if (!withinSeasonCap(options.spentThisSeason, price)) {
         return { ok: false, ledger, price, reason: 'season-cap' };
     }
     const paid = spendPoints(ledger, price);
     if (!paid.ok) {
         return { ok: false, ledger, price, reason: paid.reason };
+    }
+    return { ok: true, ledger: paid.ledger, price };
+}
+
+/** 買戰法失敗的原因鍵：insufficient 餘額不足、season-cap 單季上限、invalid-amount 計價異常、secret 奧義不可買、learned 已學會不可重買。 */
+export type TacticPurchaseFailReason = 'insufficient' | 'season-cap' | 'invalid-amount' | 'secret' | 'learned';
+
+export type TacticKnowledgePurchaseResult =
+    | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
+    | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: TacticPurchaseFailReason };
+
+/**
+ * 判定戰法是否因身分不可買：奧義（靜態表 secretTacticIds 與呼叫端傳入的名單取聯集，不依呼叫端漏傳）或已學會。
+ * 回傳 null 表示可進入計價。
+ */
+export function tacticBlockReason(
+    tacticId: string,
+    options: { learnedIds?: ReadonlySet<string> | readonly string[]; secretIds?: readonly string[] } = {},
+): 'secret' | 'learned' | null {
+    const secret = new Set<string>([...ACADEMY_TACTIC_TIER_TABLE.secretTacticIds, ...(options.secretIds ?? [])]);
+    if (secret.has(tacticId)) return 'secret';
+    const learned = new Set<string>(options.learnedIds ?? []);
+    if (learned.has(tacticId)) return 'learned';
+    return null;
+}
+
+/**
+ * 以統一學識點帳本購買一個戰法（Lv1）：先擋奧義與已學會（不扣點、帳本原物件不變），
+ * 再計價同 purchaseTactic（累計 → 提示折扣 → 季折扣 → 單季上限），餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。
+ */
+export function purchaseTacticFromKnowledge(
+    ledger: AcademyKnowledgeLedger,
+    tacticId: string,
+    tier: AcademySkillTier,
+    options: {
+        purchasesThisSeason: number;
+        spentThisSeason: number;
+        hintLevel?: number;
+        seasonDiscountPct?: number;
+        turn?: number;
+        /** 已學會的戰法 id（選填）：列入即回 learned。 */
+        learnedIds?: ReadonlySet<string> | readonly string[];
+        /** 奧義 id（選填，與靜態表取聯集）。 */
+        secretIds?: readonly string[];
+    },
+): TacticKnowledgePurchaseResult {
+    const blocked = tacticBlockReason(tacticId, options);
+    if (blocked) {
+        return { ok: false, ledger, price: 0, reason: blocked };
+    }
+    const price = quoteTacticPrice(tier, options);
+    if (!withinSeasonCap(options.spentThisSeason, price)) {
+        return { ok: false, ledger, price, reason: 'season-cap' };
+    }
+    const paid = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
+    if (!paid.ok) {
+        return { ok: false, ledger, price, reason: paid.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };
     }
     return { ok: true, ledger: paid.ledger, price };
 }

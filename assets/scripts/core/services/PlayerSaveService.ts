@@ -392,6 +392,8 @@ export interface PlayerSaveSnapshot {
     rivals?: RivalWorld;
     /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
     worldStage?: WorldStageSave;
+    /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
+    playerOriginId?: string;
     /** 天下勢力圖州歸屬（州 id → 持有者 id）；後加的選填欄位，舊檔讀回為空，載入後依勢力重算（PROG-2-10479，provisional） */
     hallMapOwners?: Record<string, string>;
     /** 傭兵存檔包（試用、薪水、冷卻）；後加的選填欄位，舊檔讀回為空包（MERC-01） */
@@ -731,12 +733,19 @@ function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSn
     return memory ? { npcPlayerId: owner, npcMemory: memory } : { npcPlayerId: owner };
 }
 
+/** 選填欄位型別錯誤時清成 undefined（走各欄的正規化預設值）並記警告；不改動原始物件 */
+function dropBadSaveField(snapshot: Partial<PlayerSaveSnapshot>, key: keyof PlayerSaveSnapshot, bad: boolean, expected: string): void {
+    if (!bad) return;
+    console.warn(`[PlayerSaveService] 存檔欄位 ${String(key)} 型別錯誤（應為${expected}），已改用預設值`);
+    (snapshot as Record<string, unknown>)[key] = undefined;
+}
+
 export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (!raw || typeof raw !== 'object') {
         throw new Error('[PlayerSaveService] 存檔格式錯誤：不是物件');
     }
     // 熱更新規格 §二.1：舊版存檔先依序遷移到最新版號再驗證（PROG-2-1720）
-    const snapshot = migratePlayerSaveRaw(raw as Record<string, unknown>) as Partial<PlayerSaveSnapshot>;
+    const snapshot = { ...migratePlayerSaveRaw(raw as Record<string, unknown>) } as Partial<PlayerSaveSnapshot>;
     if (snapshot.schemaVersion !== PLAYER_SAVE_SCHEMA_VERSION) {
         throw new Error(`[PlayerSaveService] 不支援的存檔版本: ${String(snapshot.schemaVersion)}`);
     }
@@ -750,14 +759,11 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (invalid !== undefined) {
         throw new Error('[PlayerSaveService] roster 內有缺少 id 的武將');
     }
-    if (snapshot.nurture !== undefined && (!snapshot.nurture || !Array.isArray(snapshot.nurture.sessions))) {
-        throw new Error('[PlayerSaveService] nurture 欄位格式錯誤');
-    }
+    // 沒有既有拒收測試的選填欄位：型別錯誤改用預設值並記警告。其餘欄位維持拒收（整份讀取失敗，由備份退回）
+    dropBadSaveField(snapshot, 'nurture', snapshot.nurture !== undefined && (!snapshot.nurture || !Array.isArray(snapshot.nurture.sessions)), '培育物件');
+    dropBadSaveField(snapshot, 'leadGeneralId', snapshot.leadGeneralId !== undefined && typeof snapshot.leadGeneralId !== 'string', '字串');
     if (snapshot.deck !== undefined && !Array.isArray(snapshot.deck)) {
         throw new Error('[PlayerSaveService] 存檔 deck 不是陣列');
-    }
-    if (snapshot.leadGeneralId !== undefined && typeof snapshot.leadGeneralId !== 'string') {
-        throw new Error('[PlayerSaveService] 存檔 leadGeneralId 不是字串');
     }
     if (snapshot.clearedStageIds !== undefined && !Array.isArray(snapshot.clearedStageIds)) {
         throw new Error('[PlayerSaveService] 存檔 clearedStageIds 不是陣列');
@@ -821,6 +827,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(lineageSaveField(snapshot.lineage) ? { lineage: lineageSaveField(snapshot.lineage)! } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
+        ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
