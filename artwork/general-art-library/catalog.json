@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-11",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -9988,7 +9988,7 @@
           {
             "version": "0002",
             "file": "busts/wang_yi__王異__bust_0002.png",
-            "status": "review-pending",
+            "status": "rejected",
             "sha256": "dd5f3fc99fbc5d8751b66f894eb6604b4c47a73fa7be39ac2707c66dc164a5de",
             "canvas": "900x1000 RGBA",
             "sourceStandingFile": "standing/wang_yi__王異__standing_0003.png",
@@ -9999,7 +9999,25 @@
               "width": 486,
               "height": 540
             },
-            "note": "只從靜態立繪裁切，胸部完整且下緣停在胸甲底線；待 PM 審核。"
+            "note": "只從靜態立繪裁切，胸部完整且下緣停在胸甲底線；待 PM 審核。",
+            "removedFromLibrary": true,
+            "rejectionNote": "依 #3232 審查：低解析裁框放大約 1.85 倍，且緊裁到胸，未達三分之二身與高解析要求。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/wang_yi__王異__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "097F63425645994A84D0EE153B7457D39E985CC1AE9E9DD346149369847744F9",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/wang_yi__王異__standing_0003.png",
+            "method": "crop-only; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 62,
+              "y": 0,
+              "width": 900,
+              "height": 1000
+            },
+            "note": "依 PM 裁定由 standing_0003 純裁切至大腿，保留完整臉、髮型、服裝及斜向延伸武器；125px→250px→500px 縮圖複核。"
           }
         ]
       }
