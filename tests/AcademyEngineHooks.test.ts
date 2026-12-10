@@ -18,7 +18,7 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { academyGradeOf, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
-import { ACADEMY_STAT_KEYS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function makeSnapshot(childId: string, extra: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
     const base = createAcademySnapshot({
@@ -55,15 +55,15 @@ function findEncounterChild(extra: Partial<AcademyStateSnapshot> = {}): { before
     throw new Error('600 個種子都沒有相遇，檢查 applyOutingEncounter');
 }
 
-/** AUTO 模式連續訓練（輪流五維）直到結業或走完指定回合，回傳每個學年末（第 12／24／36 回合）剛結束後的快照 */
-function driveAuto(extra: Partial<AcademyStateSnapshot>, untilTurn = 99): { final: AcademyStateSnapshot; before12: AcademyStateSnapshot } {
+/** AUTO 模式連續訓練（輪流五維）直到結業或走完指定回合，回傳每個學年末（第 18／36 回合）剛結束後的快照 */
+function driveAuto(extra: Partial<AcademyStateSnapshot>, untilTurn = 99): { final: AcademyStateSnapshot; beforeMid: AcademyStateSnapshot } {
     let s = makeSnapshot('year-tally', { controlMode: AcademyControlMode.AUTO, ...extra });
-    let before12 = s;
+    let beforeMid = s;
     for (let i = 0; i < 60 && !s.graduated && s.currentTurn <= untilTurn; i++) {
-        if (s.currentTurn === 12) before12 = s;
+        if (s.currentTurn === ACADEMY_YEAR_TURNS) beforeMid = s;
         s = resolveAcademyAction(s, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[i % ACADEMY_STAT_KEYS.length] });
     }
-    return { final: s, before12 };
+    return { final: s, beforeMid };
 }
 
 export function createAcademyEngineHooksSuite(): TestSuite {
@@ -228,20 +228,20 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.isTrue(off.yearTrainByStat === undefined && off.yearRingByStat === undefined, '未啟用不長累計欄位');
     });
 
-    suite.test('第 12 回合結束先女神祈禱：五維只增不減、祈禱入帳、累計歸零', () => {
-        const { final, before12 } = driveAuto({ yearTrainByStat: {} }, 12);
+    suite.test('第 18 回合結束先女神祈禱：五維只增不減、祈禱入帳、累計歸零', () => {
+        const { final, beforeMid } = driveAuto({ yearTrainByStat: {} }, ACADEMY_YEAR_TURNS);
         assert.equals(1, final.goddessPrayer!.results.length, '只祈禱一次');
         assert.equals(1, final.goddessPrayer!.results[0].year, '第 1 學年');
-        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(final.stats[k] >= before12.stats[k], `${k} 不減`);
+        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(final.stats[k] >= beforeMid.stats[k], `${k} 不減`);
         assert.equals(0, Object.keys(final.yearTrainByStat!).length, '新學年累計歸零');
         assert.isTrue(final.chronicles.some((c) => c.title === '女神祈禱'), '留下祈禱紀事');
     });
 
-    suite.test('結業年也祈禱，三學年各一次，結業評級用祈禱後五維', () => {
+    suite.test('結業年也祈禱，兩學年各一次，結業評級用祈禱後五維', () => {
         const { final } = driveAuto({ yearTrainByStat: {} });
         assert.isTrue(final.graduated, '走完結業');
-        assert.equals(3, final.goddessPrayer!.results.length, '三學年各一次');
-        assert.isTrue(final.goddessPrayer!.results[2].isFinalYear === true, '第三學年為結業年');
+        assert.equals(2, final.goddessPrayer!.results.length, "兩學年各一次");
+        assert.isTrue(final.goddessPrayer!.results[1].isFinalYear === true, "第二學年為結業年");
         const grade = academyGradeOf(final.stats, midtermMissRatingDeduction(final.midtermMissed));
         const last = final.chronicles.filter((c) => c.title === '女神祈禱').pop()!;
         assert.isTrue(last.description.includes(`評級 ${grade}`), '祈禱紀事的評級與祈禱後五維算出的一致');
@@ -255,7 +255,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
     });
 
     suite.test('審查 H2：同學年重進回傳第一次的結果，不重算也不重領', () => {
-        const { final } = driveAuto({ yearTrainByStat: {} }, 12);
+        const { final } = driveAuto({ yearTrainByStat: {} }, ACADEMY_YEAR_TURNS);
         const first = final.goddessPrayer!.results[0];
         const again = settleYearEndPrayer(final, { year: 1, mentors: [] });
         assert.equals(JSON.stringify(first), JSON.stringify(again.prayer), '回傳第一次的結果');

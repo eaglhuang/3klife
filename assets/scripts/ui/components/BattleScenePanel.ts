@@ -13,7 +13,7 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
-import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
+import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, fitCoachPlacementToText, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -183,21 +183,23 @@ export class BattleScenePanel extends Component {
         };
         if (this.node.parent) visit(this.node.parent);
         // 部署帶（棋盤部署格）不得被展開卡蓋住，否則拖放落到覆蓋層會部署失敗
+        const text = this._guideText(current);
+        // 卡高隨文字長度放大（上限為畫面可用高度）；仍放不下時文字 Label 以 SHRINK 收尾
+        const coachCfg = fitCoachPlacementToText(this._coachConfig, text, root.width, root.height);
         const deployZone = coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height);
         keepClear.push(...deployZone);
         const tabbedStep = !!current.key && this._coachConfig.tabHintKeys.includes(current.key) && this._guideTabOverrideKey !== current.key;
         let expanded: CoachRect | null = null;
         if (!this._guideMinimized && !tabbedStep) {
             // 要展開就一定要看得到：理想位置放不下時改用後備位置（不蓋部署格、兵卡與按鈕）
-            expanded = battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],false,this._coachConfig);
+            expanded = battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],false,coachCfg);
             this._guideFallbackRect = expanded ? null
-                : coachFallbackPlacement(root.width,root.height,keepClear,obstacles,this._coachConfig,this._guideFallbackRect);
+                : coachFallbackPlacement(root.width,root.height,keepClear,obstacles,coachCfg,this._guideFallbackRect);
             expanded ??= this._guideFallbackRect;
         }
         const compact = !expanded;
         this._setTutorialCardOpen(!compact);
-        const rect = expanded || battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],true,this._coachConfig);
-        const text = this._guideText(current);
+        const rect = expanded || battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],true,coachCfg);
         // 版面與文字都未變就略過寫入（setActives／setTexts／setContentSize／updateAlignment／setPosition 都會觸發重排）
         const tb = (target as Node | null)?.getComponent(UITransform)?.getBoundingBoxToWorld();
         const targetSig = tb ? `${tb.x},${tb.y},${tb.width},${tb.height}` : '-';
@@ -206,6 +208,9 @@ export class BattleScenePanel extends Component {
         this._guideLayoutSig = sig;
         binder?.setActives({ guideCard: !!rect && !compact, guideResume: !!rect && compact });
         binder?.setTexts({ guideText: text });
+        // 文字超出卡面時縮字收在框內（原樣式 RESIZE_HEIGHT 會長出卡外）
+        const bodyLabel = binder?.getNode('guideText')?.getComponent(Label);
+        if (bodyLabel) bodyLabel.overflow = Label.Overflow.SHRINK;
         const panel = binder?.getNode(compact ? 'guideResume' : 'guideCard');
         if (panel && rect) {
             const widget = panel.getComponent(Widget);
@@ -213,6 +218,9 @@ export class BattleScenePanel extends Component {
             panel.getComponent(UITransform)?.setContentSize(rect.width,rect.height);
             // 先排子節點：引擎的 Widget.updateAlignment 會連父節點的（已停用）版面 widget 一起套回，
             // 把位置拉回版面預設的上方置中；所以最後才設定浮窗位置。
+            // 文字框固定在按鈕列上方，放不下就縮字；原樣式的 RESIZE_HEIGHT 會讓首行超出卡片頂端（PROG-2-11115）
+            const guideLabel = binder?.getNode('guideText')?.getComponent(Label);
+            if (guideLabel) guideLabel.overflow = Label.Overflow.SHRINK;
             for (const child of panel.children) child.getComponent(Widget)?.updateAlignment();
             panel.setPosition(rect.x+rect.width/2-root.width*root.anchorX,
                 root.height*(1-root.anchorY)-rect.y-rect.height/2,0);

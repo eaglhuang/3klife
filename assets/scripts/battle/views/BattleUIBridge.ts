@@ -31,7 +31,7 @@ import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from './BattleTr';
 import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
-import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel } from '../shared/BattleLogLabel';
+import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel } from '../shared/BattleLogLabel';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { debuffHitFxAllowed } from '../shared/ReduceMotionGate';
@@ -72,7 +72,7 @@ import { BattlePerformanceTracker, EMPTY_PERFORMANCE, formatPerformance, type Ba
 import { BattleHighlightTracker, buildBattleHighlights } from '../../core/systems/BattleHighlights';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
-import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';import { powOptionLabels } from '../../core/systems/PrisonerOfWar';
+import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
@@ -563,7 +563,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.GeneralCaptured,         (e: GeneralCaptureRecord) => { this.generalCaptures.push(this.ctx.encounterId ? { ...e, encounterId: this.ctx.encounterId } : e); }),
       svc.event.on(EVENT_NAMES.TallyDeployed,           this._onTallyDeployed.bind(this)),
       svc.event.on(EVENT_NAMES.BattleSkillNotice,       (line: string) => { if (this.duelCapture) this.duelCapture.notices.push(line); else this.appendLog(line); }),
-      svc.event.on(EVENT_NAMES.TroopCounterLine,        (line: string) => { this.appendLog(line); }),
+      svc.event.on(EVENT_NAMES.TroopCounterLine,        (line: string) => { this.appendLog(troopCounterLineLabel(line, hlTranslate)); }),
       svc.event.on(EVENT_NAMES.AptitudeDialogue,        this._onAptitudeDialogue.bind(this)),
       svc.event.on(EVENT_NAMES.ShowToast,               this._onShowToast.bind(this)),
       svc.event.on('first-battle-guide-open',           (open: boolean) => this._onTutorialCardOpen(!!open)),
@@ -1776,7 +1776,7 @@ export class BattleUIBridge {
     if (!state || state.battleEndAnnounced) return;
     const gate = this._quickResolveGate();
     if (!(await services().session.spendQuickResolveUse(gate.stage, Date.now(), gate.duelActive))) {
-      this.ctx.deployRuntime?.showToast(`極速決戰不可用：${gate.reason || '次數不足'}`);
+      this.ctx.deployRuntime?.showToast(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason || hlTranslate('battle.log.turbo_no_uses', '次數不足')));
       // 計次失敗：第二次按已把自動代打關掉，戰鬥還在進行就恢復自動代打，不讓玩家卡在無人指揮
       if (!state.battleEndAnnounced && !this.autoPlay.active) { this.autoPlay.press(); this._syncAutoButton(); }
       return;
@@ -2208,7 +2208,8 @@ export class BattleUIBridge {
       if (captureLines.length > 0) this.ctx.resultPopup?.appendDetails?.(captureLines);
       const entry = settlement.entries[0];
       if (entry) {
-        this.appendLog(`${this.ctx.pg?.name ?? pgId} 精力 ${entry.vitalityBefore}→${entry.vitalityAfter}，功勳 +${entry.meritGained}${entry.epGained > 0 ? `，EP +${entry.epGained}` : ''}`);
+        const epPart = entry.epGained > 0 ? hlTranslate('battle.log.vitality_settle_ep', '，EP +{0}', entry.epGained) : '';
+        this.appendLog(hlTranslate('battle.log.vitality_settle', '{0} 精力 {1}→{2}，功勳 +{3}{4}', this.ctx.pg?.name ?? pgId, entry.vitalityBefore, entry.vitalityAfter, entry.meritGained, epPart));
         const milestoneLines = entry.newMilestones.flatMap((milestone) =>
           milestoneAnnouncementLines(milestone, this.ctx.pg?.name ?? pgId, key => services().i18n.t(key)));
         for (const line of milestoneLines) this.appendLog(line);
@@ -2256,8 +2257,15 @@ export class BattleUIBridge {
       .then((config) => (config ? services().session.capturePrisoner(config) : null))
       .then((record) => {
         if (!record) return;
-        const labels = powOptionLabels(record);
-        this.appendLog(`俘虜 ${record.targetName}：${labels.persuade}、${labels.recruit}、${labels.imprison}、${labels.release}`);
+        // 四選項文字在 View 層依語系組裝（核心 powOptionLabels 只有繁中）
+        const opts = record.options;
+        const labels = [
+          hlTranslate('battle.pow.persuade', '勸降（成功率 {0}%）', opts.persuadeRate),
+          hlTranslate('battle.pow.recruit', '招募（消耗 {0} 黃金 + {1} 城市兵源）', opts.recruitCost.gold, opts.recruitCost.troops),
+          hlTranslate('battle.pow.imprison', '無期徒刑（每季獲得情報）'),
+          hlTranslate('battle.pow.release', '放走（獲得 {0} 名聲）', opts.releaseFame),
+        ];
+        this.appendLog(hlTranslate('battle.log.prisoner_line', '俘虜 {0}：{1}、{2}、{3}、{4}', record.targetName, ...labels));
       })
       .catch((error) => {
         UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 俘虜敵將失敗', error);
