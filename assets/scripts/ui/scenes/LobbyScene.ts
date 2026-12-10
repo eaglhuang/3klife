@@ -3856,7 +3856,7 @@ export class LobbyScene extends Component {
         const i18n = services().i18n;
         const texts: Record<string, string> = {
             youthPickTitle: i18n.t('ui.opening.youth_pick.title'),
-            youthPickSubtitle: i18n.t('ui.opening.youth_pick.subtitle'),
+            youthPickSubtitle: `${i18n.t('ui.opening.youth_pick.lead')}${i18n.t('ui.opening.youth_pick.subtitle')}`,
         };
         [0, 1, 2, 3, 4].forEach(i => {
             const option = options[i];
