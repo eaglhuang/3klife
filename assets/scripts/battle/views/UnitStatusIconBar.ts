@@ -20,7 +20,7 @@ import {
 import type { LocalExtent } from '../shared/GeneralPlateAvoidance';
 import { getBattleUiFeedback, statusBadgeTexts, type Rgba } from '../shared/BattleUiFeedback';
 import { battleGlyphLabel } from '../shared/BattleLogLabel';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 
 /**
  * 圖示邊長（名牌座標）。名牌本身縮 0.7、再乘戰場透視，36 實際只剩約 22px、手機約 9px 看不清，

@@ -127,5 +127,19 @@ export function createAcademyP2EngineSaveSuite(): TestSuite {
         assert.equals(4, again!.committed.seasonTrainTurns, '季訓練回合 4');
     });
 
+    suite.test('enginewire2：turnTotalHistory 舊檔缺值補空陣列，壞值過濾並截成最新 36 筆', () => {
+        const base = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
+        delete base.turnTotalHistory;
+        const legacy = normalizeAcademyRecord({ committed: base, before: null, action: null, acknowledged: true }, FALLBACK_TIME);
+        assert.equals(0, legacy!.committed.turnTotalHistory!.length, '缺值補空陣列');
+        base.turnTotalHistory = [...Array.from({ length: 40 }, (_, i) => i), 'x', -1, NaN];
+        const bad = normalizeAcademyRecord({ committed: base, before: null, action: null, acknowledged: true }, FALLBACK_TIME);
+        assert.equals(36, bad!.committed.turnTotalHistory!.length, '上限 36');
+        assert.equals(39, bad!.committed.turnTotalHistory![35], '留最新');
+        base.turnTotalHistory = 'oops';
+        const worse = normalizeAcademyRecord({ committed: base, before: null, action: null, acknowledged: true }, FALLBACK_TIME);
+        assert.equals(0, worse!.committed.turnTotalHistory!.length, '非陣列回空');
+    });
+
     return suite;
 }

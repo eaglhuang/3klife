@@ -438,6 +438,8 @@ export class ServiceLoader {
         this.localApi.setChildGrowthHost(this.session.childGrowthHost);
         // 學府修業（PROG-2-9215）：紀錄讀寫（save.read／save.write domain=academy）與種子簽發（rng.issueSeed）由 GameSession 提供
         this.localApi.setAcademyHost(this.session.academyHost);
+        // 糧草入帳（grain.grant）：府庫軍糧由 GameSession 權威寫入；每次呼叫才取 session，讀檔換局後仍指向現行 session
+        this.localApi.setGrainHost({ creditMilitaryFood: (amount) => this.session.creditMilitaryFood(amount) });
         // 物品庫存（PROG-2-9203）：家庭倉庫＝玩家庫存表；季結的定期發放與入學／退還都走 item.* 命令
         this.applyItemConfig();
         this.localApi.setItemAuthority(this.session.itemAuthority());

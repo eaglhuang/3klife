@@ -1232,6 +1232,8 @@ export class GameSession implements AcademyRecordPort {
     private _seasonPass: SeasonPassState = createSeasonPassState();
     /** 進行中的學府修業紀錄（PROG-2-9189）；有值且未結業時外界時間凍結 */
     private _academyRecord: PersistedAcademyRecord | null = null;
+    /** 已套用到結緣好感的外出相遇冪等鍵（PROG-2-11561）；同一筆寫入重入時不再加分 */
+    private _outingBondAppliedKeys = new Set<string>();
     private _skillApi: IApiClient | null = null;
     private _skillService: SkillService | null = null;
     private _skillHost: SkillHost | null = null;
@@ -5121,6 +5123,14 @@ export class GameSession implements AcademyRecordPort {
         return { applied: value - before, value };
     }
 
+    /** 糧草入帳（grain.grant 的宿主端）：府庫軍糧加上 amount，夾在 0～糧草上限；超出部分不入帳也不折金。不寫檔，由呼叫端存檔。 */
+    public creditMilitaryFood(amount: number): { applied: number; value: number } {
+        const before = this._military.food;
+        const value = Math.max(0, Math.min(this._military.foodCap, before + Math.trunc(amount)));
+        this._military = { ...this._military, food: value };
+        return { applied: value - before, value };
+    }
+
     /** 測試工具 2.0：直接設定數值（recruitRegen／woundedCamp／discoveryLevel）；不寫檔 */
     public debugSetStat(key: 'recruitRegen' | 'woundedCamp' | 'discoveryLevel', value: number): number {
         const next = Math.max(0, Math.trunc(value));
@@ -5378,7 +5388,32 @@ export class GameSession implements AcademyRecordPort {
     }
 
     public setAcademyRecord(record: PersistedAcademyRecord | null): void {
-        this._setAcademyRecord(record);
+        this._setAcademyRecord(record ? this._applyOutingBondWrites(record) : null);
+    }
+
+    /**
+     * 外出相遇好感寫入（PROG-2-11561）：快照的 outingBondFavorWrites 逐筆交給 giftToFemale 套到送禮好感，
+     * 套用後從快照清空（回傳新紀錄，不改傳入物件）。寫入與冪等鍵一一對應（同一批相遇同時追加），
+     * 冪等鍵已套用過者不再加分，所以重入或重複寫入不會重複加。
+     */
+    private _applyOutingBondWrites(record: PersistedAcademyRecord): PersistedAcademyRecord {
+        const committed = record.committed;
+        const writes = committed.outingBondFavorWrites;
+        if (!writes || writes.length === 0) return record;
+        const keys = committed.outingBondWriteKeys ?? [];
+        const offset = keys.length - writes.length;
+        // 已套用的鍵：目前存著的紀錄裡，待寫項目以外的冪等鍵（讀檔後重寫舊快照也擋得住）＋本場已套用的鍵
+        const stored = this._academyRecord?.committed;
+        const storedKeys = stored?.outingBondWriteKeys ?? [];
+        const storedPending = stored?.outingBondFavorWrites?.length ?? 0;
+        const appliedBefore = new Set(storedKeys.slice(0, Math.max(0, storedKeys.length - storedPending)));
+        writes.forEach((write, i) => {
+            const key = offset >= 0 ? keys[offset + i] : `${i}|${write.generalId}|${write.giftValue}`;
+            if (appliedBefore.has(key) || this._outingBondAppliedKeys.has(key)) return;
+            this._outingBondAppliedKeys.add(key);
+            this._femaleSystem = giftToFemale(this._femaleSystem, write.generalId, write.giftValue);
+        });
+        return { ...record, committed: { ...committed, outingBondFavorWrites: [] } };
     }
 
     /** 有未結業的學府修業：外界時間凍結、大廳「下一季」被擋 */
@@ -7740,7 +7775,7 @@ export class GameSession implements AcademyRecordPort {
         this._governanceEvent = rollGovernanceEvent(governanceSeason, governanceRandom);
         // 武將性格自發事件（LOOP-01）：同樣用另一條序列，不消耗主亂數；上一季沒回應的作廢
         const personalityRandom = this._seasonEventRandom ?? remarkRandomOf(`personality|${governanceSeason}|${this._seeded.snapshot().state}`);
-        this._seasonPersonality = rollSeasonPersonalityEvents(this._roster.getAll(), governanceSeason, personalityRandom, this.mind.experienceWeights(this._roster.getAll().map((g) => g.id), governanceSeason));
+        this._seasonPersonality = rollSeasonPersonalityEvents(this._roster.getAll(), governanceSeason, personalityRandom, this.mind.experienceWeights(this._roster.getAll().map((g) => g.id), governanceSeason), this._seasonPersonality);
         // 武將心智季結算（PROG-2-9146）：冷落計數、離隊者清理；同樣用另一條序列，不消耗主亂數
         this._mindWrite().onSeasonSettle(governanceSeason, remarkRandomOf(`mind|${governanceSeason}|${this._seeded.snapshot().state}`), this._roster.getAll().filter((g) => g.status !== 'dead').map((g) => g.id), (id) => this._mindContext(id));
         processUnwedMarriageReminders({

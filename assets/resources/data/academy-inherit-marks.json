@@ -40,5 +40,25 @@
       "ACAD_LUOYANG": "mark_luoyang_court",
       "ACAD_LONGZHONG": "mark_longzhong_strategy"
     }
+  },
+  "ancestry": {
+    "generationWeights": [1, 0.5, 0.25],
+    "statByFactor": {
+      "gene_command": "lea",
+      "gene_discipline": "lea",
+      "gene_politics": "pol",
+      "gene_halberd": "str",
+      "gene_bravery": "str",
+      "gene_courage": "str",
+      "gene_overpower": "str"
+    },
+    "statByGeneType": { "戰鬥": "str", "武裝": "str", "統率": "lea", "謀略": "int", "內政": "pol" },
+    "pinkTargetByFactor": {
+      "gene_cavalry": "cavalry",
+      "gene_dash": "cavalry",
+      "gene_naval": "terrain:water",
+      "gene_mountain": "terrain:mountain",
+      "gene_forest": "terrain:forest"
+    }
   }
 }

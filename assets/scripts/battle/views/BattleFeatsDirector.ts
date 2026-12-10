@@ -16,7 +16,7 @@ import {
     FEAT_CONFIG_PATH, FEAT_REWARD_SOURCE, FeatTracker, featGrantKey, parseFeatConfig, pickFeats, settleFeats,
     type FeatConfig, type FeatDef, type FeatResult,
 } from '../../core/systems/BattleFeats';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { BattleFeatsPanel } from './BattleFeatsPanel';
 import type { BattleSceneContext } from './BattleUIBridge';
 
