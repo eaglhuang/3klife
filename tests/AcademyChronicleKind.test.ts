@@ -10,6 +10,7 @@ import { assert, TestSuite } from './TestRunner';
 import {
     ACADEMY_CHRONICLE_DESC_NAMES,
     ACADEMY_CHRONICLE_KINDS,
+    ACADEMY_CHRONICLE_LEGACY_KINDS,
     ACADEMY_CHRONICLE_LEGACY_TITLE_KIND,
     ACADEMY_CHRONICLE_TITLE_ZH_TW,
     academyChronicleDescKey,
@@ -47,14 +48,14 @@ export function createAcademyChronicleKindSuite(): TestSuite {
     const suite = new TestSuite('AcademyChronicleKind');
 
     suite.test('kind 清單共 19 種，且每種都有對應的 zh-TW 退回標題', () => {
-        assert.equals(19, ACADEMY_CHRONICLE_KINDS.length, 'kind 數量');
+        assert.equals(30, ACADEMY_CHRONICLE_KINDS.length, 'kind 數量（舊 19＋潁水清談系 11）');
         for (const kind of ACADEMY_CHRONICLE_KINDS) {
             assert.isTrue(ACADEMY_CHRONICLE_TITLE_ZH_TW[kind].length > 0, `${kind} 有退回標題`);
         }
     });
 
     suite.test('舊存檔對照表涵蓋引擎舊版寫出的每一種中文標題，且可推回正確 kind', () => {
-        for (const kind of ACADEMY_CHRONICLE_KINDS) {
+        for (const kind of ACADEMY_CHRONICLE_LEGACY_KINDS) {
             const zh = ACADEMY_CHRONICLE_TITLE_ZH_TW[kind];
             assert.equals(kind, ACADEMY_CHRONICLE_LEGACY_TITLE_KIND[zh], `中文「${zh}」推回 ${kind}`);
         }
@@ -158,6 +159,35 @@ export function createAcademyChronicleKindSuite(): TestSuite {
         const entry = { turn: 3, title: '', kind: 'TRAIN_SPRAIN' as const, description: academyChronicleDescKey('train_sprain'), descArgs: ['STR'] };
         assert.contains(chronicleDetailText(entry), '訓練', '無語系表時退回 zh-TW');
         assert.equals('傷勢隨時間痊癒了', chronicleDetailText({ title: '', description: '傷勢隨時間痊癒了', turn: 1 }), '舊存檔原文');
+    });
+
+        suite.test('學府專屬紀錄（潁水清談系）每種都有穩定 kind，四語系標題齊全，en 不含中文（PROG-2-11594）', () => {
+        const yingchuanKinds = [
+            'YC_LAST_STAND', 'YC_MASTER_ENDORSEMENT', 'YC_DEBATE', 'YC_DEBATE_SETBACK', 'YC_TRAIN_SETBACK', 'YC_EPIPHANY',
+            'YC_EVT_SHUIJING_QUESTION', 'YC_EVT_YINGSHUI_GATHERING', 'YC_EVT_XUN_LIBRARY', 'YC_EVT_CRITIC_DISPUTE', 'YC_EVT_FINAL_STRATEGY',
+        ];
+        for (const kind of yingchuanKinds) {
+            assert.isTrue((ACADEMY_CHRONICLE_KINDS as readonly string[]).indexOf(kind) >= 0, `缺 kind ${kind}`);
+        }
+        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = loadLocale(locale);
+            for (const kind of yingchuanKinds) {
+                const key = `ui.academy.chronicle.kind.${kind.toLowerCase()}`;
+                assert.isTrue(typeof table[key] === 'string' && table[key].length > 0, `${locale} 缺 ${key}`);
+            }
+        }
+        const en = loadLocale('en');
+        for (const kind of yingchuanKinds) {
+            const key = `ui.academy.chronicle.kind.${kind.toLowerCase()}`;
+            assert.isFalse(CJK.test(en[key] ?? ''), `en ${key} 含中文：${en[key]}`);
+        }
+    });
+
+    suite.test('舊存檔的學府專屬中文標題（如「潁水清談」）不推回新 kind，原文顯示', () => {
+        assert.equals(undefined, chronicleKindOf({ title: '潁水清談' }), '舊存檔無 kind 時不推回新 kind');
+        const en = loadLocale('en');
+        const lookup = (key: string): string => en[key] ?? key;
+        assert.equals('潁水清談', chronicleTitleText({ title: '潁水清談', turn: 6 }, lookup), '舊存檔標題照原文');
     });
 
     return suite;
