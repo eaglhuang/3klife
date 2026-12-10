@@ -12,6 +12,7 @@ import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCar
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
 
 /** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
 const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
@@ -165,6 +166,31 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.lobby.frozen_toast": "學府修業中，外界時間靜止",
     "ui.academy.flow.lobby.menu": "學府",
     "ui.academy.flow.lobby.menu_resume": "學府修業中",
+    "ui.academy.flow.sess.points": "學識點 {0}",
+    "ui.academy.flow.sess.hints": "師承提示：{0}",
+    "ui.academy.flow.sess.hint_entry": "{0} Lv{1}（便宜 {2}%）",
+    "ui.academy.flow.sess.hint_sep": "、",
+    "ui.academy.flow.sess.hint_more": "{0} 等 {1} 項",
+    "ui.academy.flow.sess.hint_chronicle": "師承提示 {0}（Lv {1}）",
+    "ui.academy.flow.settle.points": "學識點 {0} → {1}",
+    "ui.academy.flow.points_gain": "學識點 +{0}",
+    "ui.academy.flow.tactic_unnamed": "未命名戰法",
+    "ui.academy.flow.tactic.TACA_01": "識人慧眼",
+    "ui.academy.flow.tactic.TACA_02": "薦賢連線",
+    "ui.academy.flow.tactic.TACA_03": "和稀泥",
+    "ui.academy.flow.tactic.TACA_04": "經義正名",
+    "ui.academy.flow.tactic.TACA_05": "注疏大全",
+    "ui.academy.flow.tactic.TACA_06": "春秋筆法",
+    "ui.academy.flow.tactic.TACA_07": "五禽養息",
+    "ui.academy.flow.tactic.TACA_08": "無為而治",
+    "ui.academy.flow.tactic.TACA_09": "裝病誘敵",
+    "ui.academy.flow.tactic.TACA_10": "虛實相生",
+    "ui.academy.flow.tactic.TACA_11": "奇正之變",
+    "ui.academy.flow.tactic.TACA_12": "圍魏救趙",
+    "ui.academy.flow.tactic.TACA_13": "陣中陣",
+    "ui.academy.flow.tactic.TACA_14": "琴音亂心",
+    "ui.academy.flow.tactic.TACA_15": "連環巧計",
+    "ui.academy.flow.tactic.TACA_16": "神兵相授",
     'ui.stat.str': '武力',
     'ui.stat.lea': '統率',
     'ui.stat.int': '智力',
@@ -333,7 +359,11 @@ export interface AcademySettleSummary {
     gains: { key: AcademyStatKey; delta: number }[];
     energyBefore: number;
     energyAfter: number;
-    chronicles: { title: string; turn: number }[];
+    chronicles: { title: string; turn: number; description?: string }[];
+    pointsBefore: number;
+    pointsAfter: number;
+    /** 這一步新增的師承提示（級數為結算後） */
+    hintsGained: AcademyHintRow[];
     /** 上次結算沒按確認就離開（由 recover 帶回），直接顯示結果 */
     recovered: boolean;
     /** 異常中斷累計次數（達警告門檻才顯示） */
@@ -352,6 +382,41 @@ export interface SessionViewModel {
     pickedCards: readonly number[];
     /** 打斷彈窗已有獨立宿主（AcademyInterruptView）時，修業畫面的占位框不再顯示 */
     interruptHosted?: boolean;
+    /** 戰法庫顯示名；學府戰法（TACA_xx）以語系鍵為準 */
+    tacticName?: AcademyTacticNameLookup;
+}
+
+export type AcademyTacticNameLookup = (tacticId: string) => string | undefined;
+
+/** 引擎寫入師承提示紀事的標題與內文格式（AcademyTrainingEngine.grantHint） */
+const HINT_CHRONICLE_TITLE = '師承提示';
+const HINT_CHRONICLE_DESC = /^獲得提示 (.+)（Lv (\d+)）$/;
+/** 提示清單最多列幾項，其餘併成總數 */
+const HINT_LIST_LIMIT = 3;
+
+/** 戰法顯示名：學府戰法語系鍵 → 戰法庫 → 「未命名戰法」；畫面不露原始 id */
+export function academyTacticNameText(lookup: AcademyFlowTextLookup, tacticId: string, tacticName?: AcademyTacticNameLookup): string {
+    const key = `${K}tactic.${tacticId}`;
+    const own = academyTextOf(lookup, key);
+    return own !== key ? own : tacticName?.(tacticId) ?? academyTextOf(lookup, `${K}tactic_unnamed`);
+}
+
+/** 師承提示整句；沒有提示回空字串 */
+export function academyHintLineText(lookup: AcademyFlowTextLookup, rows: readonly AcademyHintRow[], tacticName?: AcademyTacticNameLookup): string {
+    if (rows.length === 0) return '';
+    const list = rows.slice(0, HINT_LIST_LIMIT)
+        .map((r) => academyTextOf(lookup, `${K}sess.hint_entry`, academyTacticNameText(lookup, r.tacticId, tacticName), r.level, r.discountPct))
+        .join(academyTextOf(lookup, `${K}sess.hint_sep`));
+    const body = rows.length > HINT_LIST_LIMIT ? academyTextOf(lookup, `${K}sess.hint_more`, list, rows.length) : list;
+    return academyTextOf(lookup, `${K}sess.hints`, body);
+}
+
+function chronicleText(lookup: AcademyFlowTextLookup, c: { title: string; turn: number; description?: string }, tacticName?: AcademyTacticNameLookup): string {
+    const hint = c.title === HINT_CHRONICLE_TITLE ? HINT_CHRONICLE_DESC.exec(c.description ?? '') : null;
+    const title = hint
+        ? academyTextOf(lookup, `${K}sess.hint_chronicle`, academyTacticNameText(lookup, hint[1], tacticName), hint[2])
+        : c.title;
+    return academyTextOf(lookup, `${K}settle.chronicle`, title, c.turn);
 }
 
 /** 打斷種類的名稱：文字 key 讀劇情資料（story-config.json 的 popup 標題），資料缺漏回空字串 */
@@ -386,14 +451,19 @@ function cardText(lookup: AcademyFlowTextLookup, card: EssayCard, picked: boolea
     return academyTextOf(lookup, `${K}yc.${picked ? 'card_picked' : 'card'}`, card.name, card.star, card.debatePower);
 }
 
-export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<AcademySettleSummary>): string {
+export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<AcademySettleSummary>, tacticName?: AcademyTacticNameLookup): string {
     const lines: string[] = [academyTextOf(lookup, `${K}settle.header`, settle.turn)];
     if (settle.recovered) lines.push(academyTextOf(lookup, `${K}settle.recovered`));
     const gains = settle.gains.filter((g) => g.delta > 0)
         .map((g) => academyTextOf(lookup, `${K}settle.gain`, statLabelText(lookup, g.key), g.delta));
     lines.push(gains.length > 0 ? gains.join('　') : academyTextOf(lookup, `${K}settle.no_gain`));
     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
-    for (const c of settle.chronicles.slice(0, 2)) lines.push(academyTextOf(lookup, `${K}settle.chronicle`, c.title, c.turn));
+    if (settle.pointsAfter !== settle.pointsBefore) lines.push(academyTextOf(lookup, `${K}settle.points`, settle.pointsBefore, settle.pointsAfter));
+    const hintLine = academyHintLineText(lookup, settle.hintsGained, tacticName);
+    if (hintLine) lines.push(hintLine);
+    // 新提示已另起一行，紀事名額留給其他事件
+    const others = settle.chronicles.filter((c) => !hintLine || c.title !== HINT_CHRONICLE_TITLE);
+    for (const c of others.slice(0, 2)) lines.push(chronicleText(lookup, c, tacticName));
     if (settle.crashWarning > 0) lines.push(academyTextOf(lookup, `${K}settle.warning`, settle.crashWarning));
     return lines.join('\n');
 }
@@ -407,7 +477,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const blockedByGimmick = g.eventPending !== null || g.debatePending;
     const turnShown = Math.min(s.currentTurn, ACADEMY_TOTAL_TURNS);
 
+    const points = academySessionPointsFields(s);
     const texts: Record<string, string> = {
+        acSessPoints: t('sess.points', points.pointsBalance),
+        acSessHints: academyHintLineText(lookup, points.hints, vm.tacticName),
         acSessTitle: `${academyNameOf(lookup, s.academyId)}　${vm.childName}`,
         acSessTurn: t('sess.turn', turnShown, ACADEMY_TOTAL_TURNS),
         acSessPhase: t(`sess.phase.${academyPhaseOf(turnShown)}`),
@@ -426,14 +499,14 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acSessMentors = g.mentors.length === 0
         ? t('sess.mentors_none')
         : t('sess.mentors', g.mentors.map((m) => t('sess.mentor_entry', m.name, m.bond, 100)).join('、'));
-    if (vm.mode === 'settling' && vm.settle) texts.acSessLog = settleText(lookup, vm.settle);
+    if (vm.mode === 'settling' && vm.settle) texts.acSessLog = settleText(lookup, vm.settle, vm.tacticName);
     else if (vm.mode === 'graduated') {
         const graduatedKey = academyGraduatedTextKey();
         texts.acSessLog = graduatedKey ? academyTextOf(lookup, graduatedKey) : '';
     }
     else if (blockedByGimmick) texts.acSessLog = t('sess.blocked');
     else texts.acSessLog = s.chronicles.length > 0
-        ? s.chronicles.slice(-2).map((c) => t('settle.chronicle', c.title, c.turn)).join('\n')
+        ? s.chronicles.slice(-2).map((c) => chronicleText(lookup, c, vm.tacticName)).join('\n')
         : t('sess.log_empty');
 
     const actives: Record<string, boolean> = {
