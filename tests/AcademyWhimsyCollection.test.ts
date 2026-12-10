@@ -118,8 +118,11 @@ export function createAcademyWhimsyCollectionSuite(): TestSuite {
             'ui.academy_whimsy.category.ambition',
             'ui.academy_whimsy.category.math',
         ];
-        for (const file of ['zh-TW.json', 'zh-CN.json', 'en.json', 'ja.json']) {
-            const dict = JSON.parse(fs.readFileSync(path.join(I18N_DIR, file), 'utf8')) as Record<string, string>;
+        const index = JSON.parse(fs.readFileSync(path.join(I18N_DIR, 'parts', 'index.json'), 'utf8')) as { parts: string[] };
+        assert.ok(index.parts.includes('WHIMSY'), 'parts/index.json 需登記 WHIMSY 分檔');
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const file = `WHIMSY.${lang}.json`;
+            const dict = JSON.parse(fs.readFileSync(path.join(I18N_DIR, 'parts', file), 'utf8')) as Record<string, string>;
             for (const key of keys) {
                 assert.equal(typeof dict[key], 'string', `${file} 缺 ${key}`);
                 assert.ok(dict[key].length > 0, `${file} ${key} 不可為空`);

@@ -1,0 +1,9 @@
+{
+  "ui.academy_whimsy.title": "Academy Whimsy",
+  "ui.academy_whimsy.locked": "?",
+  "ui.academy_whimsy.progress": "Collected {0}/{1}",
+  "ui.academy_whimsy.page": "Page {0}/{1}",
+  "ui.academy_whimsy.category.object": "Object Illusions",
+  "ui.academy_whimsy.category.ambition": "Odd Ambitions",
+  "ui.academy_whimsy.category.math": "Strange Arithmetic"
+}
