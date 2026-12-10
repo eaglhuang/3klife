@@ -123,6 +123,15 @@ export function createBattleCoachSuite(): TestSuite {
   }
   for(const step of steps.slice(0,5)){(g as any).step=step;assert.equals(`battle.guide.step.${step}`,g.hint!.key);}
  });
+ suite.test('教學文字框固定高度並縮字，首行不超出卡片頂端（PROG-2-11115）', () => {
+  const src=readFileSync(join(__dirname,'../assets/scripts/ui/components/BattleScenePanel.ts'),'utf8');
+  assert.isTrue(src.indexOf('guideLabel.overflow = Label.Overflow.SHRINK')<src.indexOf('child.getComponent(Widget)?.updateAlignment()'),'縮字模式要在對齊文字框之前套用');
+  const layout=JSON.parse(readFileSync(join(__dirname,'../assets/resources/ui-spec/layouts/battle-operation-guide-main.json'),'utf8'));
+  const card=layout.root.children.find((n:{id?:string})=>n.id==='guideCard');
+  const text=card.children.find((n:{id?:string})=>n.id==='guideText');
+  assert.isTrue(card.height-text.widget.top-text.widget.bottom>=68,'最矮卡片仍容得下兩行 30 行高');
+  assert.isTrue(text.widget.bottom>=48,'文字框不壓到按鈕列');
+ });
  suite.test('收合不受事件強行展開、綁定重開/翻頁與resize，移除600px遮擋箭頭', () => {
   const src=readFileSync(join(__dirname,'../assets/scripts/ui/components/BattleScenePanel.ts'),'utf8');
   assert.contains(src,'this._guideMinimized = true');assert.contains(src,'this._guideMinimized = false');

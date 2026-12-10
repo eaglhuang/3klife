@@ -213,6 +213,9 @@ export class BattleScenePanel extends Component {
             panel.getComponent(UITransform)?.setContentSize(rect.width,rect.height);
             // 先排子節點：引擎的 Widget.updateAlignment 會連父節點的（已停用）版面 widget 一起套回，
             // 把位置拉回版面預設的上方置中；所以最後才設定浮窗位置。
+            // 文字框固定在按鈕列上方，放不下就縮字；原樣式的 RESIZE_HEIGHT 會讓首行超出卡片頂端（PROG-2-11115）
+            const guideLabel = binder?.getNode('guideText')?.getComponent(Label);
+            if (guideLabel) guideLabel.overflow = Label.Overflow.SHRINK;
             for (const child of panel.children) child.getComponent(Widget)?.updateAlignment();
             panel.setPosition(rect.x+rect.width/2-root.width*root.anchorX,
                 root.height*(1-root.anchorY)-rect.y-rect.height/2,0);
