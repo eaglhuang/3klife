@@ -314,13 +314,13 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(1, h.tokens.left, '第二次入學不扣令');
     });
 
-    suite.test('打得完 36 回合：第 12／24 回合與結業都由打斷彈窗宿主呈現；結業時呼叫 onGraduated', async () => {
+    suite.test('打得完 36 回合：第 18／27 回合與結業都由打斷彈窗宿主呈現；結業時呼叫 onGraduated', async () => {
         const h = await harness({ interrupt: true });
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
-        await playTurns(h, 11);
-        // 第 12 回合開始前：期中考評打斷
-        assert.equals(12, h.port.record!.committed.currentTurn);
+        await playTurns(h, 17);
+        // 第 18 回合開始前：期中考評打斷
+        assert.equals(18, h.port.record!.committed.currentTurn);
         assert.equals('interrupt', h.ctrl.mode);
         assert.isTrue(h.interruptHost.node.active, '期中打斷由彈窗宿主顯示');
         assert.isTrue(h.interruptHost.last!.actives.interruptOption0, '期中有三個方針');
@@ -335,7 +335,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const h = await harness();
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
-        await playTurns(h, 11);
+        await playTurns(h, 17);
         assert.equals('interrupt', h.ctrl.mode);
         assert.isTrue(h.session.last!.actives.acInterruptBox);
         assert.isFalse(h.session.last!.actives.acTrainBox);
@@ -348,7 +348,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const h = await harness({ interrupt: true });
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
-        await playTurns(h, 11);
+        await playTurns(h, 17);
         assert.equals('interrupt', h.ctrl.mode);
         assert.isFalse(h.interruptHost.last!.enabled.interruptConfirm, '選擇型未點選前不可確認');
         h.clickers.interruptConfirm();
@@ -381,7 +381,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals('idle', h.ctrl.mode);
     });
 
-    suite.test('先祖遺風開獎：第 12、24 回合打斷結算後各呼叫一次，傳入結算前後快照（先祖有遺風時）', async () => {
+    suite.test('先祖遺風開獎：第 18、27 回合打斷結算後各呼叫一次，傳入結算前後快照（先祖有遺風時）', async () => {
         const h = await harness({ interrupt: true });
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
@@ -392,18 +392,18 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.openFromMenu();
         assert.equals('interrupt', h.ctrl.mode);
         await h.ctrl.resolveInterrupt('STRENGTH');
-        assert.equals(1, h.draws.length, '第 12 回合呼叫一次');
-        assert.equals(12, h.draws[0].afterTurn);
+        assert.equals(1, h.draws.length, '第 18 回合呼叫一次');
+        assert.equals(18, h.draws[0].afterTurn);
         assert.equals(0, h.draws[0].beforeHistory.length, '結算前沒有開獎紀錄');
-        assert.equals(1, h.draws[0].afterHistory.length, '結算後多一筆第 12 回合紀錄');
-        assert.equals(12, h.draws[0].afterHistory[0]);
+        assert.equals(1, h.draws[0].afterHistory.length, '結算後多一筆第 18 回合紀錄');
+        assert.equals(18, h.draws[0].afterHistory[0]);
         await stepTo(h, 'COMING_OF_AGE');
         h.clickers.interruptOption0();
         await flush();
         h.clickers.interruptConfirm();
         await flush();
-        assert.equals(2, h.draws.length, '第 24 回合再呼叫一次，共兩次');
-        assert.equals(24, h.draws[1].afterTurn);
+        assert.equals(2, h.draws.length, '第 27 回合再呼叫一次，共兩次');
+        assert.equals(27, h.draws[1].afterTurn);
         assert.equals(1, h.draws[1].beforeHistory.length);
         assert.equals(2, h.draws[1].afterHistory.length);
     });
@@ -418,7 +418,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(h.interruptHost.node.active, '暫離後彈窗收起');
         await h.ctrl.openFromMenu();
         assert.equals('interrupt', h.ctrl.mode);
-        assert.equals(12, h.port.record!.committed.currentTurn);
+        assert.equals(18, h.port.record!.committed.currentTurn);
         assert.isTrue(h.interruptHost.node.active, '重進後重新彈出');
         assert.isTrue(h.interruptHost.last!.actives.interruptOption2, '方針仍是三選一');
     });
