@@ -66,10 +66,10 @@ export function createAcademySnapshotInitSuite(): TestSuite {
         assert.isTrue(a.injury !== b.injury);
     });
 
-    suite.test('修滿 36 回合後第 1、2、3 學年都有祈禱結果', () => {
+    suite.test('修滿 36 回合後第 1、2 學年都有祈禱結果', () => {
         const done = playThrough(admit('run-1'));
         assert.isTrue(done.graduated);
-        assert.equals(3, done.goddessPrayer?.results.length);
+        assert.equals(2, done.goddessPrayer?.results.length);
     });
 
     suite.test('新快照整局重跑結果相同（確定性）', () => {

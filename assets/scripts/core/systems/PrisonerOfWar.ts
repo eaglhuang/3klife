@@ -154,14 +154,15 @@ function num(value: number | null | undefined, fallback = 0): number {
 }
 
 /**
- * Persuade_Rate = 20% + (說客 CHR − 俘虜 CHR) × 0.5 + 說客 LUK × 0.2% − 俘虜忠誠 × 0.3% + 道具加成；夾在 1%~95%。
+ * Persuade_Rate = 20% + (說客 CHR − 俘虜 CHR) × 0.5 + 說客 LUK × 0.2% − 俘虜忠誠 × 0.3% + 道具加成 + 探望加成；夾在 1%~95%。
+ * 探望加成（12/09 裁決，只有已關押者有探望）由呼叫端用 visitRateBonusOf 算好傳入；俘虜剛被俘時傳 0。
  * 回傳百分比（保留一位小數）。
  */
-export function persuadeRate(persuader: PowPersuader, target: PowTarget, itemBonus = 0): number {
+export function persuadeRate(persuader: PowPersuader, target: PowTarget, itemBonus = 0, visitBonus = 0): number {
     const chrBonus = (num(persuader.cha) - num(target.cha)) * 0.5;
     const lukBonus = num(persuader.luk) * 0.2;
     const loyaltyPenalty = num(target.loyalty, DEFAULT_TARGET_LOYALTY) * 0.3;
-    const raw = PERSUADE_BASE_RATE + chrBonus + lukBonus - loyaltyPenalty + num(itemBonus);
+    const raw = PERSUADE_BASE_RATE + chrBonus + lukBonus - loyaltyPenalty + num(itemBonus) + num(visitBonus);
     return Math.round(Math.max(PERSUADE_RATE_MIN, Math.min(PERSUADE_RATE_MAX, raw)) * 10) / 10;
 }
 
@@ -273,7 +274,7 @@ export function resolvePowDecision(record: PowRecord, decision: PowDecision, ctx
 
 // ── 監獄 ───────────────────────────────────────────────────────────────────
 
-export interface PrisonEntry {
+export interface PrisonEntry<T = unknown> {
     targetUid: string;
     targetName: string;
     imprisonedSeason: number;
@@ -282,6 +283,10 @@ export interface PrisonEntry {
     capturedSeason?: number;
     /** 被俘當下的所屬勢力 id（選填；取不到敵將勢力時不寫） */
     factionId?: string;
+    /** 被俘武將快照（12/09 裁決：已關押者可招降，招降成功要靠它入名冊；舊存檔沒有就不能招降） */
+    target?: T;
+    /** 探望次數（12/09 裁決：招降機率看探望次數；每次探望加一，招降一次後歸零） */
+    visits?: number;
 }
 
 /** 暫定：無期徒刑每位囚犯每季交出傳家寶物的機率（企劃未定，PM 暫定） */
@@ -366,7 +371,7 @@ export interface PrisonReleaseEntry {
 
 export interface PrisonState<T = unknown> {
     pending: PendingPrisoner<T>[];
-    prisoners: PrisonEntry[];
+    prisoners: PrisonEntry<T>[];
     slots: number;
     /** 玩家名聲（放走俘虜累積） */
     fame: number;
@@ -415,8 +420,9 @@ export function normalizePrisonState<T = unknown>(raw: unknown): PrisonState<T> 
         : [];
     const prisoners = Array.isArray(r.prisoners)
         ? r.prisoners
-            .filter((p): p is PrisonEntry => Boolean(p && typeof p.targetUid === 'string' && p.yieldPerSeason))
+            .filter((p): p is PrisonEntry<T> => Boolean(p && typeof p.targetUid === 'string' && p.yieldPerSeason))
             .map((p) => withCaptureMeta(p))
+            .map((p) => (p.visits === undefined ? p : { ...p, visits: nonNegInt(p.visits, 0) }))
         : [];
     const released = Array.isArray(r.released)
         ? r.released.filter((p): p is PrisonReleaseEntry => Boolean(p && typeof p.targetUid === 'string'))

@@ -1,0 +1,74 @@
+{
+  "$note": "大廳相鄰武將互聊（PROG-2-11395）。兩位武將距離 ≤ minDistance 且彼此好感 ≥ minFriendship，每次檢查有 chance 機率說一組一問一答（A 先說、B 回）。kinds：oath＝結義（義兄弟、兄弟）、rival＝敵對（宿敵、對手）、same_court＝同國（其餘關係）。白話輕鬆、不血腥。",
+  "chance": 0.25,
+  "minDistance": 110,
+  "minFriendship": 40,
+  "parts": {
+    "oath": {
+      "zh-TW": [
+        { "A": "好兄弟，今天怎麼這麼早就來了？", "B": "心裡惦記你，睡不著就出來走走。" },
+        { "A": "我們當年在桃園立下的誓言，你還記得吧？", "B": "一刻都沒忘，有你在，我心裡就踏實。" },
+        { "A": "下次出陣，你走左邊，我護你右翼。", "B": "好，有兄弟在身邊，我什麼都不怕。" }
+      ],
+      "zh-CN": [
+        { "A": "好兄弟，今天怎么这么早就来了？", "B": "心里惦记你，睡不着就出来走走。" },
+        { "A": "我们当年在桃园立下的誓言，你还记得吧？", "B": "一刻都没忘，有你在，我心里就踏实。" },
+        { "A": "下次出阵，你走左边，我护你右翼。", "B": "好，有兄弟在身边，我什么都不怕。" }
+      ],
+      "en": [
+        { "A": "Brother, you're out early today.", "B": "Couldn't sleep, so I came out for a walk. Thinking of you." },
+        { "A": "You remember the oath we swore back at the peach garden?", "B": "Never forgot. With you around, I feel steady." },
+        { "A": "Next campaign, you take the left and I'll cover your flank.", "B": "Deal. With a brother beside me, I fear nothing." }
+      ],
+      "ja": [
+        { "A": "兄弟、今日は随分早いな。", "B": "お前のことを考えていたら眠れなくてな。散歩だ。" },
+        { "A": "桃園で交わした誓い、覚えているだろう？", "B": "忘れるものか。お前がいれば心強いよ。" },
+        { "A": "次の出陣は左を頼む。右は俺が守る。", "B": "よし、兄弟が隣なら怖いものはないな。" }
+      ]
+    },
+    "same_court": {
+      "zh-TW": [
+        { "A": "今天的公務總算批完了，你那邊呢？", "B": "差不多了，剩下的明天再說，先喝口茶。" },
+        { "A": "聽說城裡的糧價又動了，你有留意嗎？", "B": "有，我正想找時間跟你商量對策。" },
+        { "A": "這陣子大家都忙，難得碰上，聊兩句吧。", "B": "好啊，正好聽聽你的新點子。" }
+      ],
+      "zh-CN": [
+        { "A": "今天的公务总算批完了，你那边呢？", "B": "差不多了，剩下的明天再说，先喝口茶。" },
+        { "A": "听说城里的粮价又动了，你有留意吗？", "B": "有，我正想找时间跟你商量对策。" },
+        { "A": "这阵子大家都忙，难得碰上，聊两句吧。", "B": "好啊，正好听听你的新点子。" }
+      ],
+      "en": [
+        { "A": "Finally cleared today's paperwork. How about you?", "B": "Nearly done. The rest can wait, let's have some tea." },
+        { "A": "Heard grain prices in town jumped again. Noticed?", "B": "I did. I was just looking for a chance to talk it over with you." },
+        { "A": "Everyone's been busy lately. Good to catch you for a chat.", "B": "Likewise. I'd love to hear your new ideas." }
+      ],
+      "ja": [
+        { "A": "今日の書類、やっと片付いたよ。そっちはどうだ？", "B": "ほぼ終わりだ。残りは明日にして、お茶でも飲もう。" },
+        { "A": "城下の米の値がまた動いたそうだ。気づいたか？", "B": "ああ。ちょうど相談しようと思っていたところだ。" },
+        { "A": "最近みんな忙しいな。たまには立ち話でもしよう。", "B": "いいね。お前の新しい考えを聞かせてくれ。" }
+      ]
+    },
+    "rival": {
+      "zh-TW": [
+        { "A": "又碰上你，這次可別再讓我先出手。", "B": "哼，誰先出手還不知道呢，走著瞧。" },
+        { "A": "上次的比試，你以為就這樣算了？", "B": "下次再來，我隨時奉陪。" },
+        { "A": "你今天看起來氣色不錯，是不是又想找我比劃？", "B": "比劃可以，但別哭著回去就好。" }
+      ],
+      "zh-CN": [
+        { "A": "又碰上你，这次可别再让我先出手。", "B": "哼，谁先出手还不知道呢，走着瞧。" },
+        { "A": "上次的比试，你以为就这样算了？", "B": "下次再来，我随时奉陪。" },
+        { "A": "你今天看起来气色不错，是不是又想找我比划？", "B": "比划可以，但别哭着回去就好。" }
+      ],
+      "en": [
+        { "A": "Running into you again. Don't let me strike first this time.", "B": "Hmph. We'll see who strikes first." },
+        { "A": "You think last time's contest is over?", "B": "Bring it on next time. I'm always ready." },
+        { "A": "You look in good spirits. Itching for another round?", "B": "Sure, just don't go crying home afterward." }
+      ],
+      "ja": [
+        { "A": "また会ったな。今度は先に手を出させないぞ。", "B": "ふん、先に手を出すのはどっちか見ものだな。" },
+        { "A": "前の勝負、あれで終わりだと思うなよ。", "B": "次も受けて立つ。いつでもどうぞ。" },
+        { "A": "今日は調子がよさそうだな。また手合わせか？", "B": "いいとも。泣いて帰るなよ。" }
+      ]
+    }
+  }
+}
