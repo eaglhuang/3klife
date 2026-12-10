@@ -4340,6 +4340,16 @@ export class GameSession implements AcademyRecordPort {
         return this._rivals;
     }
 
+    /** 天下大勢季度存檔（情報預測用，PROG-2-11396） */
+    public get worldStageSave(): WorldStageSave {
+        return this._worldStage;
+    }
+
+    /** 下一季序號（情報預測用，PROG-2-11396） */
+    public get nextSeasonIndex(): number {
+        return this._clock.state.totalSeasonsElapsed;
+    }
+
     /**
      * 設定他國逐將名冊與重算情境（E-9，PROG-2-1714）：尚未有名冊的勢力立即掛上，
      * 之後每季推進會逐將重算軍力。讀檔與新遊戲也會補掛。

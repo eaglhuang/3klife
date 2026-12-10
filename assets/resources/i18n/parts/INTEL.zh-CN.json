@@ -27,5 +27,9 @@
   "intel.target.line": "对{target}：{kind}",
   "intel.target.none": "下一季没有对外的动作",
   "intel.target.player": "你",
-  "intel.season": "第{season}季"
+  "intel.season": "第{season}季",
+  "intel.rumor.prefix": "据说⋯⋯",
+  "intel.btn.rumor": "打听：流言（50 银）",
+  "intel.btn.scout": "打听：探子（150 银）",
+  "intel.btn.spy": "打听：密探（400 银）"
 }

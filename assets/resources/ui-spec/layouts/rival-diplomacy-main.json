@@ -777,6 +777,69 @@
             ]
           },
           {
+            "type": "button",
+            "name": "BtnIntelRumor",
+            "id": "btnIntelRumor",
+            "widget": {"top": 250, "left": 1158},
+            "width": 170,
+            "height": 72,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnIntelRumorLabel",
+                "id": "btnIntelRumorLabel",
+                "widget": {"vCenter": true, "left": 0, "right": 0},
+                "height": 40,
+                "textKey": "intel.btn.rumor",
+                "text": "打聽：流言（50 銀）",
+                "styleSlot": "rival.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnIntelScout",
+            "id": "btnIntelScout",
+            "widget": {"top": 250, "left": 1340},
+            "width": 170,
+            "height": 72,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnIntelScoutLabel",
+                "id": "btnIntelScoutLabel",
+                "widget": {"vCenter": true, "left": 0, "right": 0},
+                "height": 40,
+                "textKey": "intel.btn.scout",
+                "text": "打聽：探子（150 銀）",
+                "styleSlot": "rival.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnIntelSpy",
+            "id": "btnIntelSpy",
+            "widget": {"top": 250, "left": 1522},
+            "width": 170,
+            "height": 72,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnIntelSpyLabel",
+                "id": "btnIntelSpyLabel",
+                "widget": {"vCenter": true, "left": 0, "right": 0},
+                "height": 40,
+                "textKey": "intel.btn.spy",
+                "text": "打聽：密探（400 銀）",
+                "styleSlot": "rival.label.button"
+              }
+            ]
+          },
+          {
             "type": "label",
             "name": "ResultLabel",
             "id": "resultLabel",
