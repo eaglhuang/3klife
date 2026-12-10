@@ -29,7 +29,7 @@ import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectL
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
-import { battleTr as hlTranslate } from './BattleTr';
+import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
 import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
 import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel } from '../shared/BattleLogLabel';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';

@@ -19,6 +19,7 @@ import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwake
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
+import type { AcademyBondCandidate, AcademyBondFavorWrite } from './AcademyEncounterBond';
 import type { AcademySummerCampState } from './AcademySummerCamp';
 import type { AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
 
@@ -227,6 +228,14 @@ export interface AcademyStateSnapshot {
     outingEncounterCandidates?: string[];
     /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
     lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+    /** 每回合結束時的五維總分，最多 36 筆（最新在尾端），供期中目標畫面算趨勢；舊存檔缺值讀為空陣列 */
+    turnTotalHistory?: number[];
+    /** 外出相遇產生、尚未交給結緣系統套用的好感寫入指令（giftToFemale 用）；缺值為沒有 */
+    outingBondFavorWrites?: AcademyBondFavorWrite[];
+    /** 已記下的好感寫入冪等鍵，與 outingBondFavorWrites 對應；重入時命中就不再追加 */
+    outingBondWriteKeys?: string[];
+    /** 外出相遇後好感達結緣門檻的候選；缺值為沒有 */
+    outingBondCandidates?: AcademyBondCandidate[];
 }
 
 /** 外出相遇紀錄：好感增量已同步寫入 schoolMentorBond[generalId] */
