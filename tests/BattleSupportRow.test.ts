@@ -16,6 +16,8 @@ import {
     buildSupportRowViews,
     buildSupportSlotView,
     clipTextToWidth,
+    fitSupportFontSize,
+    measureSupportText,
     parseBattleSupportRowConfig,
     supportCardLines,
     supportCardRect,
@@ -183,6 +185,52 @@ export function createBattleSupportRowSuite(): TestSuite {
         assert.equals(env, clipTextToWidth(env, st.summaryFont / px, st.summary!.width / px), `摘要字級 ${st.summaryFont / px}px 寬 ${st.summary!.width / px}px 仍被截斷`);
         assert.isTrue(CFG.compactStrategistWeight >= CFG.strategistWeight, '資料檔 compactStrategistWeight 不得小於完整版');
         assert.equals(JSON.stringify(CFG.compactStrategistWeight), JSON.stringify(json('assets/resources/data/battle-support-row.json').compactStrategistWeight));
+    });
+
+    suite.test('812×375：摘要縮字不截字（PROG-2-11517）：長環境與缺口行縮到放得下，字級不低於下限，不加省略號', () => {
+        const phone = layoutAt('812x375');
+        const px = 1080 / 375;
+        const minFont = CFG.minFontPx * px;
+        const st = phone.strategistLayout;
+        const longLines = ['環境 大風 -10%、水域 -25%、山地 +10%、沙地 -5%、雪原 +15%', '缺 弓兵、騎兵、謀士、盾衛、長槍、重甲'];
+        const font = fitSupportFontSize(longLines, st.summaryFont, st.summary!.width, minFont);
+        assert.isTrue(font >= minFont - 0.001, `字級 ${font} 低於下限 ${minFont}`);
+        assert.isTrue(font <= st.summaryFont + 0.001, '縮字不得放大');
+        for (const line of longLines) {
+            const fitted = measureSupportText(line, font);
+            const atFloor = Math.abs(font - minFont) < 0.001;
+            // 放不下時只能停在下限（呼叫端 CLAMP）；放得下時必須整行保留
+            if (!atFloor) assert.isTrue(fitted <= st.summary!.width + 0.01, `縮字後仍超寬：${fitted} > ${st.summary!.width}`);
+        }
+        // 已經放得下的環境行：字級不變（不為了縮字而縮）
+        const env = '環境 大風 -10%、水域 -25%、山地 +10%';
+        assert.equals(st.summaryFont, fitSupportFontSize([env], st.summaryFont, st.summary!.width, minFont));
+    });
+
+    suite.test('fitSupportFontSize：放得下不改字級；放不下往下縮到下限為止', () => {
+        assert.equals(20, fitSupportFontSize(['短'], 20, 100, 10));
+        const shrunk = fitSupportFontSize(['一二三四五六七八九十'], 20, 100, 10);
+        assert.isTrue(shrunk < 20 && shrunk >= 10, `應縮字，實際 ${shrunk}`);
+        assert.isTrue(measureSupportText('一二三四五六七八九十', shrunk) <= 100 + 0.01, '縮字後應放得下');
+        assert.equals(10, fitSupportFontSize(['一'.repeat(40)], 20, 100, 10), '到下限仍放不下時停在下限');
+    });
+
+    suite.test('空槽「未編入」：收合槽寬不變，文字框在槽內，字級放得下（PROG-2-11517）', () => {
+        const zhText = json('assets/resources/i18n/zh-TW.json')['battle.support.empty'];
+        assert.equals('未編入', zhText);
+        const ratios: Array<keyof typeof RATIOS> = ['1920x1080', '1440x1080', '812x375'];
+        for (const key of ratios) {
+            const px = 1080 / RATIOS[key].frameH;
+            const rowW = RATIOS[key].visibleW - CFG.leftInset - CFG.rightInset;
+            const l = supportRowLayout(CFG, { rowWidthUnits: rowW, visibleHeightUnits: 1080, screenHeightPx: RATIOS[key].frameH, unitsPerPx: px }, [true, false, true, false]);
+            // 空槽寬固定為收合寬，不因文字而變
+            assert.isTrue(Math.abs(CFG.emptySlotPx * px - l.slots[1].width) < 0.01, `${key} 空槽寬應為收合寬`);
+            const lbl = l.emptyLabel;
+            assert.isTrue(lbl.x >= 0 && lbl.x + lbl.width <= l.slots[1].width + 0.01, `${key} 文字框超出空槽`);
+            assert.isTrue(lbl.y >= 0 && lbl.y + lbl.height <= l.rowHeight + 0.01, `${key} 文字框超出槽高`);
+            const font = fitSupportFontSize([zhText], l.slotLayout.titleFont, lbl.width, CFG.minFontPx * px);
+            assert.isTrue(measureSupportText(zhText, font) <= lbl.width + 0.01, `${key} 「未編入」字級 ${font} 仍放不進空槽`);
+        }
     });
 
     suite.test('容器高：畫面高 6.5%（1080 高約 70px），螢幕 px 夾在 60~96；手機橫式吃下限', () => {

@@ -16,7 +16,7 @@ import { _decorator, Color, Component, Graphics, Input, input, JsonAsset, Label,
 import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
-    BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, parseBattleSupportRowConfig,
+    BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, fitSupportFontSize, parseBattleSupportRowConfig,
     supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
     type BattleSupportRowConfig, type SupportRowLayout, type SupportRect, type SupportRole, type SupportSlotInput, type SupportSlotView,
 } from '../../core/systems/BattleSupportRow';
@@ -300,14 +300,15 @@ export class BattleSupportRowComposite extends Component {
             const filled = v.state !== 'empty';
             this._drawSlotBg(slot.bg, rect, v);
             if (!filled) {
-                // 空槽：收成小圖示（只畫虛線框與職稱縮寫），不畫頭像、名稱與摘要
+                // 空槽：收成窄框（虛線框＋「未編入」），不畫頭像、名稱與摘要；寬度仍是 emptySlotPx，不擠壓其他槽
                 slot.avatarNode.active = false;
                 slot.title.node.active = false;
                 slot.name.node.active = false;
                 slot.summary.node.active = false;
                 slot.badge.node.active = true;
                 slot.ring.clear();
-                this._setText(slot.badge, v.shortTitle, layout.emptyIcon, layout.slotLayout.titleFont, hex(cfg.emptyTint));
+                const emptyFont = fitSupportFontSize([v.name], layout.slotLayout.titleFont, layout.emptyLabel.width, cfg.minFontPx * this._unitsPerPx);
+                this._setText(slot.badge, v.name, layout.emptyLabel, emptyFont, hex(cfg.emptyTint), true);
                 return;
             }
             // 頭像：空槽不顯示；失能灰階；位置與尺寸取版型矩形
@@ -334,7 +335,11 @@ export class BattleSupportRowComposite extends Component {
                 summary.node.active = !!sl.summary && filled;
                 if (sl.title) this._setText(title, v.title, sl.title, sl.titleFont, hex(this._cfg.titleTint));
                 if (sl.name) this._setText(name, v.name, sl.name, sl.nameFont, hex(filled ? this._cfg.nameTint : this._cfg.emptyTint));
-                if (sl.summary && filled) this._setText(summary, v.summary, sl.summary, sl.summaryFont, hex(this._cfg.summaryTint));
+                if (sl.summary && filled) {
+                    // 摘要（環境、缺口）不截字：先縮字到放得下（不低於最小字級），規格 §2.6.2
+                    const font = fitSupportFontSize(v.summary.split('\n'), sl.summaryFont, sl.summary.width, cfg.minFontPx * this._unitsPerPx);
+                    this._setText(summary, v.summary, sl.summary, font, hex(this._cfg.summaryTint), true);
+                }
             }
         });
     }
@@ -350,13 +355,14 @@ export class BattleSupportRowComposite extends Component {
         if (sprite) tf.setContentSize(r.width, r.height);
     }
 
-    private _setText(label: Label, text: string, r: SupportRect, font: number, color: Color): void {
+    /** keepWhole＝不截字（呼叫端已用 fitSupportFontSize 縮字）；否則逐行截字加省略號 */
+    private _setText(label: Label, text: string, r: SupportRect, font: number, color: Color, keepWhole = false): void {
         const badge = label.node.name === 'Badge';
         label.fontSize = font;
         label.lineHeight = Math.ceil(font * 1.15);
         label.color = color;
-        // 摘要可能有多行（軍師槽：環境、缺口），逐行截字
-        label.string = text.split('\n').map((line) => clipTextToWidth(line, font, r.width)).join('\n');
+        // 摘要可能有多行（軍師槽：環境、缺口）；縮字模式下整段保留，不加省略號
+        label.string = keepWhole ? text : text.split('\n').map((line) => clipTextToWidth(line, font, r.width)).join('\n');
         label.horizontalAlign = badge ? Label.HorizontalAlign.CENTER : Label.HorizontalAlign.LEFT;
         this._place(label.node, r, badge);
     }
