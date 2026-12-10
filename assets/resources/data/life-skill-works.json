@@ -423,7 +423,9 @@
           "giftTags": [
             "focus"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 2,
@@ -560,7 +562,9 @@
             "patience",
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_material"
+          ]
         },
         {
           "tier": 2,
@@ -574,7 +578,9 @@
             "caring",
             "calm"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 3,
@@ -588,7 +594,9 @@
             "patience",
             "calm"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 4,
@@ -623,7 +631,9 @@
           "giftTags": [
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 2,
@@ -759,7 +769,9 @@
           "giftTags": [
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 2,
@@ -773,7 +785,9 @@
             "craft",
             "focus"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 3,
@@ -787,7 +801,9 @@
             "wit",
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 4,
@@ -822,7 +838,9 @@
           "giftTags": [
             "patience"
           ],
-          "tags": []
+          "tags": [
+            "tag_toy"
+          ]
         },
         {
           "tier": 2,
@@ -836,7 +854,9 @@
             "patience",
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 3,
@@ -850,7 +870,9 @@
             "focus",
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 4,
@@ -864,7 +886,9 @@
             "focus",
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         }
       ]
     },
@@ -1091,7 +1115,9 @@
           "giftTags": [
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_material"
+          ]
         },
         {
           "tier": 2,
@@ -1105,7 +1131,9 @@
             "craft",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 3,
@@ -1119,7 +1147,9 @@
             "craft",
             "calm"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 4,
@@ -1133,7 +1163,9 @@
             "craft",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         }
       ]
     },
@@ -1152,7 +1184,9 @@
           "giftTags": [
             "patience"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 2,
@@ -1166,7 +1200,9 @@
             "patience",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 3,
@@ -1180,7 +1216,9 @@
             "patience",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 4,
@@ -1194,7 +1232,9 @@
             "patience",
             "strength"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         }
       ]
     },
@@ -1283,7 +1323,9 @@
           "giftTags": [
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 2,
@@ -1350,7 +1392,9 @@
           "giftTags": [
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 2,
@@ -1488,7 +1532,9 @@
             "patience",
             "calm"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 2,
@@ -1502,7 +1548,9 @@
             "patience",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 3,
@@ -1516,7 +1564,9 @@
             "caring",
             "calm"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 4,
@@ -1530,7 +1580,9 @@
             "patience",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         }
       ]
     },
@@ -1618,7 +1670,9 @@
           "giftTags": [
             "patience"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 2,
@@ -1685,7 +1739,9 @@
           "giftTags": [
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_toy"
+          ]
         },
         {
           "tier": 2,
@@ -1699,7 +1755,9 @@
             "craft",
             "patience"
           ],
-          "tags": []
+          "tags": [
+            "tag_toy"
+          ]
         },
         {
           "tier": 3,
@@ -1819,7 +1877,9 @@
           "giftTags": [
             "patience"
           ],
-          "tags": []
+          "tags": [
+            "tag_material"
+          ]
         },
         {
           "tier": 2,
@@ -1833,7 +1893,9 @@
             "patience",
             "calm"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 3,
@@ -1847,7 +1909,9 @@
             "craft",
             "calm"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 4,
@@ -1861,7 +1925,9 @@
             "craft",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         }
       ]
     },
@@ -2257,7 +2323,9 @@
             "focus",
             "wit"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 4,
@@ -2362,7 +2430,9 @@
             "craft",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 2,
@@ -2376,7 +2446,9 @@
             "caring",
             "social"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         },
         {
           "tier": 3,
@@ -2390,7 +2462,9 @@
             "social",
             "wit"
           ],
-          "tags": []
+          "tags": [
+            "tag_toy"
+          ]
         },
         {
           "tier": 4,
@@ -2404,7 +2478,9 @@
             "caring",
             "wit"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         }
       ]
     },
@@ -2561,7 +2637,9 @@
           "giftTags": [
             "patience"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 2,
@@ -2575,7 +2653,9 @@
             "craft",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 3,
@@ -2589,7 +2669,9 @@
             "caring",
             "craft"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 4,
@@ -2603,7 +2685,9 @@
             "craft",
             "caring"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         }
       ]
     },
@@ -2622,7 +2706,9 @@
           "giftTags": [
             "strength"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 2,
@@ -2636,7 +2722,9 @@
             "strength",
             "bold"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 3,
@@ -2650,7 +2738,9 @@
             "bold",
             "daring"
           ],
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 4,
@@ -2664,7 +2754,9 @@
             "strength",
             "daring"
           ],
-          "tags": []
+          "tags": [
+            "tag_craft"
+          ]
         }
       ]
     },
@@ -2907,7 +2999,9 @@
           ],
           "unlockLv": 2,
           "descKey": "life.work.work_ferrying_1.desc",
-          "tags": []
+          "tags": [
+            "tag_boat"
+          ]
         },
         {
           "tier": 2,
@@ -2922,7 +3016,9 @@
           ],
           "unlockLv": 3,
           "descKey": "life.work.work_ferrying_2.desc",
-          "tags": []
+          "tags": [
+            "tag_boat"
+          ]
         },
         {
           "tier": 3,
@@ -2937,7 +3033,9 @@
           ],
           "unlockLv": 4,
           "descKey": "life.work.work_ferrying_3.desc",
-          "tags": []
+          "tags": [
+            "tag_boat"
+          ]
         },
         {
           "tier": 4,
@@ -2992,7 +3090,9 @@
           ],
           "unlockLv": 3,
           "descKey": "life.work.work_tofu_2.desc",
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 3,
@@ -3007,7 +3107,9 @@
           ],
           "unlockLv": 4,
           "descKey": "life.work.work_tofu_3.desc",
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 4,
@@ -3022,7 +3124,9 @@
           ],
           "unlockLv": 5,
           "descKey": "life.work.work_tofu_4.desc",
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         }
       ]
     },
@@ -3117,7 +3221,9 @@
           ],
           "unlockLv": 2,
           "descKey": "life.work.work_hunting_1.desc",
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 2,
@@ -3149,7 +3255,9 @@
           ],
           "unlockLv": 4,
           "descKey": "life.work.work_hunting_3.desc",
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         },
         {
           "tier": 4,
@@ -3164,7 +3272,9 @@
           ],
           "unlockLv": 5,
           "descKey": "life.work.work_hunting_4.desc",
-          "tags": []
+          "tags": [
+            "tag_cloth"
+          ]
         }
       ]
     },
@@ -3259,7 +3369,9 @@
           ],
           "unlockLv": 2,
           "descKey": "life.work.work_woodcutting_1.desc",
-          "tags": []
+          "tags": [
+            "tag_material"
+          ]
         },
         {
           "tier": 2,
@@ -3274,7 +3386,9 @@
           ],
           "unlockLv": 3,
           "descKey": "life.work.work_woodcutting_2.desc",
-          "tags": []
+          "tags": [
+            "tag_material"
+          ]
         },
         {
           "tier": 3,
@@ -3289,7 +3403,9 @@
           ],
           "unlockLv": 4,
           "descKey": "life.work.work_woodcutting_3.desc",
-          "tags": []
+          "tags": [
+            "tag_material"
+          ]
         },
         {
           "tier": 4,
@@ -3304,7 +3420,9 @@
           ],
           "unlockLv": 5,
           "descKey": "life.work.work_woodcutting_4.desc",
-          "tags": []
+          "tags": [
+            "tag_material"
+          ]
         }
       ]
     },
@@ -3325,7 +3443,9 @@
           ],
           "unlockLv": 2,
           "descKey": "life.work.work_foraging_1.desc",
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 2,
@@ -3340,7 +3460,9 @@
           ],
           "unlockLv": 3,
           "descKey": "life.work.work_foraging_2.desc",
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 3,
@@ -3355,7 +3477,9 @@
           ],
           "unlockLv": 4,
           "descKey": "life.work.work_foraging_3.desc",
-          "tags": []
+          "tags": [
+            "tag_food"
+          ]
         },
         {
           "tier": 4,
@@ -3390,6 +3514,9 @@
           "grainValue": 0,
           "giftTags": [
             "patience"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         },
         {
@@ -3403,6 +3530,9 @@
           "giftTags": [
             "patience",
             "craft"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         },
         {
@@ -3416,6 +3546,9 @@
           "giftTags": [
             "focus",
             "craft"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         },
         {
@@ -3429,6 +3562,9 @@
           "giftTags": [
             "focus",
             "craft"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         }
       ]
@@ -3447,6 +3583,9 @@
           "grainValue": 0,
           "giftTags": [
             "craft"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         },
         {
@@ -3460,6 +3599,9 @@
           "giftTags": [
             "craft",
             "focus"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         },
         {
@@ -3473,6 +3615,9 @@
           "giftTags": [
             "focus",
             "caring"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         },
         {
@@ -3486,6 +3631,9 @@
           "giftTags": [
             "focus",
             "craft"
+          ],
+          "tags": [
+            "tag_craft"
           ]
         }
       ]
