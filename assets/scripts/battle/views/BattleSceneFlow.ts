@@ -195,12 +195,13 @@ export class BattleSceneFlow {
       return;
     }
 
-    hud?.showPersistentStatus(`【${summary.label}】${summary.description}`);
+    const gambitLine = battleTr('battle.log.gambit_bracket', '【{0}】{1}', summary.label, summary.description);
+    hud?.showPersistentStatus(gambitLine);
     hud?.showSceneGambitBadge(summary.label);
     if (!withBattleLog) return;
 
     this.ctx.getBoardRenderer()?.playSceneGambitPulse(ctrl.state, ctrl.state.battleTactic);
-    this.ctx.getBattleLogPanel()?.append(`【${summary.label}】${summary.description}`);
+    this.ctx.getBattleLogPanel()?.append(gambitLine);
     this.ctx.getDeployRuntime()?.showToast(battleTr('battle.toast.effect_applied', '{0}已生效', summary.label), 1.8);
   }
 }
