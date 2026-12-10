@@ -39,7 +39,7 @@ import {
     type AcademyFactorInheritanceSource,
 } from './AcademyFactorInheritance';
 import { settleYearEndPrayer } from './AcademyYearTally';
-import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_YEARS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
 
 /** 結算步驟 id；順序固定，見 ACADEMY_SETTLE_ORDER */
 export type AcademySettleStepId = 'prayer' | 'rating' | 'mentor' | 'factors';
@@ -149,7 +149,7 @@ export function settleAcademyGraduation(
     snapshot: Readonly<AcademyStateSnapshot>,
     input: AcademyGraduationSettleInput,
 ): AcademyGraduationSettleResult {
-    const totalYears = ACADEMY_TOTAL_TURNS / 12;
+    const totalYears = ACADEMY_YEARS;
     if (!Number.isInteger(input.year) || input.year < 1 || input.year > totalYears) {
         throw new AcademyGraduationError(`結業年學年必須是 1～${totalYears} 的整數，收到 ${String(input.year)}`);
     }
