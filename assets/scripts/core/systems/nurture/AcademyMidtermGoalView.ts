@@ -14,6 +14,16 @@ import { ACADEMY_STAT_KEYS, type AcademyStats } from './AcademyTypes';
 /** 趨勢推估用的最近回合數（近 3 回合的增量平均） */
 export const ACADEMY_MIDTERM_TREND_WINDOW = 3;
 
+/**
+ * 「差一點」的寬度：預估分落在 [目標分 × (1 − 比例), 目標分) 之間算差一點，低於此為危險。
+ * 比例乘的是 JSON 讀進來的 fiveStatTotalAtLeast，不另存絕對分數。
+ * 0.1 為建議值，待 PM 校準。
+ */
+export const ACADEMY_MIDTERM_NEAR_RATIO = 0.1;
+
+/** 趨勢判定三段：可達標（預估 ≥ 目標分）／差一點／危險 */
+export type AcademyMidtermVerdict = 'reachable' | 'nearMiss' | 'danger';
+
 export type AcademyMidtermGoalRules = {
     midtermGoal: Pick<AcademyGrowthRules['midtermGoal'], 'turn' | 'fiveStatTotalAtLeast'>;
     rating: Pick<AcademyGrowthRules['rating'], 'midtermMissDeduction'>;
@@ -21,8 +31,9 @@ export type AcademyMidtermGoalRules = {
 
 export type AcademyMidtermStatusKey =
     | 'ui.academy.midterm.status.met'
-    | 'ui.academy.midterm.status.onTrack'
-    | 'ui.academy.midterm.status.offTrack'
+    | 'ui.academy.midterm.status.reachable'
+    | 'ui.academy.midterm.status.nearMiss'
+    | 'ui.academy.midterm.status.danger'
     | 'ui.academy.midterm.status.noTrend'
     | 'ui.academy.midterm.status.miss';
 
@@ -31,8 +42,8 @@ export interface AcademyMidtermGoalInput {
     /** 目前回合（1 起算） */
     currentTurn: number;
     /**
-     * 每回合結束後的五維總和紀錄，由舊到新。缺值或不足 2 筆時無法推估趨勢。
-     * 快照目前沒有此欄位，接線時由呼叫端另存。
+     * 每回合結束後的五維總和紀錄（快照 turnTotalHistory），由舊到新。
+     * 缺值、空陣列或不足 2 筆（沒有增量）時無法推估趨勢，維持尚無趨勢。
      */
     recentTotals?: readonly number[];
     /** 快照的 midtermMissed 旗標；true 表示未達標扣分已結算 */
@@ -48,6 +59,8 @@ export interface AcademyMidtermTrend {
     projectedTotal: number | null;
     /** 推估是否達門檻；無樣本時為 null */
     onTrack: boolean | null;
+    /** 三段判定（可達標／差一點／危險）；無推估時為 null */
+    verdict: AcademyMidtermVerdict | null;
 }
 
 export interface AcademyMidtermGoalView {
@@ -85,26 +98,36 @@ function recentGains(totals: readonly number[] | undefined): number[] {
     return gains.slice(-ACADEMY_MIDTERM_TREND_WINDOW);
 }
 
+function noTrend(sampleCount: number): AcademyMidtermTrend {
+    return { sampleCount, avgGainPerTurn: null, projectedTotal: null, onTrack: null, verdict: null };
+}
+
 function buildTrend(input: AcademyMidtermGoalInput, remainingTurns: number, currentTotal: number, goalTotal: number): AcademyMidtermTrend {
     const gains = recentGains(input.recentTotals);
-    if (gains.length === 0) {
-        return { sampleCount: 0, avgGainPerTurn: null, projectedTotal: null, onTrack: null };
-    }
+    // 無增量、或已過目標回合（沒有後續回合可推估）都不推估
+    if (gains.length === 0 || remainingTurns === 0) return noTrend(0);
     const avg = gains.reduce((sum, g) => sum + g, 0) / gains.length;
     const projectedTotal = currentTotal + avg * remainingTurns;
+    const nearLine = goalTotal - goalTotal * ACADEMY_MIDTERM_NEAR_RATIO;
+    let verdict: AcademyMidtermVerdict;
+    if (projectedTotal >= goalTotal) verdict = 'reachable';
+    else if (projectedTotal >= nearLine) verdict = 'nearMiss';
+    else verdict = 'danger';
     return {
         sampleCount: gains.length,
         avgGainPerTurn: avg,
         projectedTotal,
-        onTrack: projectedTotal >= goalTotal,
+        onTrack: verdict === 'reachable',
+        verdict,
     };
 }
 
 function pickStatus(met: boolean, remainingTurns: number, trend: AcademyMidtermTrend): AcademyMidtermStatusKey {
     if (met) return 'ui.academy.midterm.status.met';
     if (remainingTurns === 0) return 'ui.academy.midterm.status.miss';
-    if (trend.onTrack === true) return 'ui.academy.midterm.status.onTrack';
-    if (trend.onTrack === false) return 'ui.academy.midterm.status.offTrack';
+    if (trend.verdict === 'reachable') return 'ui.academy.midterm.status.reachable';
+    if (trend.verdict === 'nearMiss') return 'ui.academy.midterm.status.nearMiss';
+    if (trend.verdict === 'danger') return 'ui.academy.midterm.status.danger';
     return 'ui.academy.midterm.status.noTrend';
 }
 
