@@ -678,6 +678,105 @@
       "addressee": "player",
       "place": "garden",
       "encounterResult": "bond"
+    },
+    {
+      "contextKey": "academy-enroll-greet",
+      "group": "milestone",
+      "label": "入學報到",
+      "situation": "學員剛進私塾報到，站在門口有點拘謹又有點期待，向主公與教官打招呼，說說對往後日子的想法。",
+      "interactionType": "daily_chat",
+      "scene": "court",
+      "mood": "shy",
+      "relationBucket": 1,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-train-success",
+      "group": "training",
+      "label": "訓練成功",
+      "situation": "這回合訓練練得順，成果漂亮，學員向主公報告自己的進步，有點得意。",
+      "interactionType": "praised",
+      "scene": "court",
+      "mood": "joy",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-train-fail",
+      "group": "training",
+      "label": "訓練失敗",
+      "situation": "這回合訓練失了手，沒練出什麼成果，學員不甘心，咬著牙說下回合要練回來。",
+      "interactionType": "daily_chat",
+      "scene": "court",
+      "mood": "anger",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-rest",
+      "group": "state",
+      "label": "休息",
+      "situation": "主公讓學員歇一回合，學員睡飽、喝茶、曬太陽，覺得精神一點一點回來了。",
+      "interactionType": "daily_chat",
+      "scene": "private",
+      "mood": "calm",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-summer-camp",
+      "group": "summer_camp",
+      "label": "夏訓集訓",
+      "situation": "夏天的集訓連著練好幾回合，天熱汗多，學員邊擦汗邊說辛苦，卻不想認輸。",
+      "interactionType": "daily_chat",
+      "scene": "court",
+      "mood": "pride",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-coming-of-age",
+      "group": "milestone",
+      "label": "弱冠之禮",
+      "situation": "學員到了行弱冠之禮的日子，戴上頭冠，覺得自己長大了，向主公與教官道謝。",
+      "interactionType": "praised",
+      "scene": "court",
+      "mood": "grateful",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-buy-skill",
+      "group": "shop",
+      "label": "買戰法",
+      "situation": "學員用攢下的學識點換到一門新戰法，拿在手上捨不得放，迫不及待想試試。",
+      "interactionType": "praised",
+      "scene": "lobby",
+      "mood": "joy",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-hall-upgrade",
+      "group": "shop",
+      "label": "升學堂",
+      "situation": "學堂擴建升級，多了新書架與更大的練功場，學員四處看，高興地向主公道謝。",
+      "interactionType": "daily_chat",
+      "scene": "lobby",
+      "mood": "grateful",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-mentor-thanks",
+      "group": "mentor_ring",
+      "label": "師恩",
+      "situation": "學員回想教官一路的指點與叮嚀，想起某一句話或某一招，誠心對教官說出感念。",
+      "interactionType": "daily_chat",
+      "scene": "private",
+      "mood": "grateful",
+      "relationBucket": 4,
+      "addressee": "mentor"
     }
   ]
 }
