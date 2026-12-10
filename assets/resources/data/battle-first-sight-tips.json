@@ -1,0 +1,160 @@
+{
+  "_comment": "第二、三場起的新鮮感提示（PROG-2-11601）：敵方新兵種（kind=troop，ref=兵種）或敵將招式（kind=skill，ref=招式 id）第一次出場時，沿用戰場教學浮窗跳一句白話提示。每項一生只出一次（已看過記在本機），可跳過、autoDismissMs 後自動收起、同時多項排隊；首場教學戰不出。不改任何戰場規則、數值、AI。文字走 i18n 鍵（parts/BTLSIGHT），message 為 zh-TW 後備。",
+  "autoDismissMs": 8000,
+  "tips": [
+    {
+      "id": "troop:cavalry",
+      "kind": "troop",
+      "ref": "cavalry",
+      "key": "battle.guide.sight.troop.cavalry",
+      "message": "敵方騎兵登場！他們衝得快、打得痛，但怕長槍兵頂住。"
+    },
+    {
+      "id": "troop:infantry",
+      "kind": "troop",
+      "ref": "infantry",
+      "key": "battle.guide.sight.troop.infantry",
+      "message": "敵方步兵登場！血厚又好用，但怕弓兵在遠處射它。"
+    },
+    {
+      "id": "troop:shield",
+      "kind": "troop",
+      "ref": "shield",
+      "key": "battle.guide.sight.troop.shield",
+      "message": "敵方盾兵登場！超耐打，但怕騎兵衝陣。"
+    },
+    {
+      "id": "troop:archer",
+      "kind": "troop",
+      "ref": "archer",
+      "key": "battle.guide.sight.troop.archer",
+      "message": "敵方弓兵登場！他們打得遠，但怕盾兵貼到面前。"
+    },
+    {
+      "id": "troop:pikeman",
+      "kind": "troop",
+      "ref": "pikeman",
+      "key": "battle.guide.sight.troop.pikeman",
+      "message": "敵方長槍兵登場！專剋騎兵，騎兵別硬衝，改派步兵上。"
+    },
+    {
+      "id": "troop:engineer",
+      "kind": "troop",
+      "ref": "engineer",
+      "key": "battle.guide.sight.troop.engineer",
+      "message": "敵方工兵登場！專門拆城寨，近戰打他們特別有效。"
+    },
+    {
+      "id": "troop:medic",
+      "kind": "troop",
+      "ref": "medic",
+      "key": "battle.guide.sight.troop.medic",
+      "message": "敵方醫官登場！自己不太打人，專在後面幫友軍補血，有機會就先解決。"
+    },
+    {
+      "id": "troop:navy",
+      "kind": "troop",
+      "ref": "navy",
+      "key": "battle.guide.sight.troop.navy",
+      "message": "敵方水軍登場！擅長水戰，在河面上別輕敵。"
+    },
+    {
+      "id": "skill:zhang-fei-roar",
+      "kind": "skill",
+      "ref": "zhang-fei-roar",
+      "key": "battle.guide.sight.skill.zhang-fei-roar",
+      "message": "敵將張飛放招「虎嘯」！一聲大喝震暈我方全軍，下一回合動不了。"
+    },
+    {
+      "id": "skill:guan-yu-slash",
+      "kind": "skill",
+      "ref": "guan-yu-slash",
+      "key": "battle.guide.sight.skill.guan-yu-slash",
+      "message": "敵將關羽放招「青龍偃月」！單點重擊，傷害兩倍，血少的兵要小心。"
+    },
+    {
+      "id": "skill:lu-bu-rampage",
+      "kind": "skill",
+      "ref": "lu-bu-rampage",
+      "key": "battle.guide.sight.skill.lu-bu-rampage",
+      "message": "敵將呂布放招「天下無雙」！橫掃全場還會震暈，是最危險的一招。"
+    },
+    {
+      "id": "skill:cao-cao-tactics",
+      "kind": "skill",
+      "ref": "cao-cao-tactics",
+      "key": "battle.guide.sight.skill.cao-cao-tactics",
+      "message": "敵將曹操放招「奇謀佈陣」！自己攻擊變強還會回血，別讓戰線拖太久。"
+    },
+    {
+      "id": "skill:zhao-yun-pierce",
+      "kind": "skill",
+      "ref": "zhao-yun-pierce",
+      "key": "battle.guide.sight.skill.zhao-yun-pierce",
+      "message": "敵將趙雲放招「龍膽·破軍」！單點超高傷害，還可能打穿防禦。"
+    },
+    {
+      "id": "skill:liu-bei-rally",
+      "kind": "skill",
+      "ref": "liu-bei-rally",
+      "key": "battle.guide.sight.skill.liu-bei-rally",
+      "message": "敵將劉備放招「仁德號召」！提振士氣、壓制前線，先穩住別硬衝。"
+    },
+    {
+      "id": "skill:sun-quan-tide",
+      "kind": "skill",
+      "ref": "sun-quan-tide",
+      "key": "battle.guide.sight.skill.sun-quan-tide",
+      "message": "敵將孫權放招「江東號令」！一波接一波壓過來，先守穩再反攻。"
+    },
+    {
+      "id": "skill:zhuge-liang-storm",
+      "kind": "skill",
+      "ref": "zhuge-liang-storm",
+      "key": "battle.guide.sight.skill.zhuge-liang-storm",
+      "message": "敵將諸葛亮放招「八陣天機」！風勢掃過我方全線，每一路都會受傷。"
+    },
+    {
+      "id": "skill:zhou-yu-inferno",
+      "kind": "skill",
+      "ref": "zhou-yu-inferno",
+      "key": "battle.guide.sight.skill.zhou-yu-inferno",
+      "message": "敵將周瑜放招「赤壁焚風」！大範圍火燒，我方一大片兵會被灼傷。"
+    },
+    {
+      "id": "skill:sima-yi-shadow",
+      "kind": "skill",
+      "ref": "sima-yi-shadow",
+      "key": "battle.guide.sight.skill.sima-yi-shadow",
+      "message": "敵將司馬懿放招「鷹視狼顧」！先壓制再重創核心，小心你的主將。"
+    },
+    {
+      "id": "skill:guo-jia-foresight",
+      "kind": "skill",
+      "ref": "guo-jia-foresight",
+      "key": "battle.guide.sight.skill.guo-jia-foresight",
+      "message": "敵將郭嘉放招「鬼謀先機」！專挑最脆弱的一個打穿，血少的先保護。"
+    },
+    {
+      "id": "skill:cao-zhi-verse",
+      "kind": "skill",
+      "ref": "cao-zhi-verse",
+      "key": "battle.guide.sight.skill.cao-zhi-verse",
+      "message": "敵將曹植放招「洛神賦」！擾亂軍心的精神衝擊，會打到一片兵。"
+    },
+    {
+      "id": "skill:diao-chan-charm",
+      "kind": "skill",
+      "ref": "diao-chan-charm",
+      "key": "battle.guide.sight.skill.diao-chan-charm",
+      "message": "敵將貂蟬放招「閉月惑心」！範圍精神傷害還附帶暈眩，被舞到的兵會動不了。"
+    },
+    {
+      "id": "skill:sow-discord",
+      "kind": "skill",
+      "ref": "sow-discord",
+      "key": "battle.guide.sight.skill.sow-discord",
+      "message": "敵方使出「離間」！我方相鄰的兩隊會互相攻擊一回合，別讓兩隊貼太近。"
+    }
+  ]
+}

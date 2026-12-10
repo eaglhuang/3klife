@@ -36,6 +36,7 @@ import { setBattleTimeScale } from '../../core/systems/BattleTimeScale';
 import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '../../core/systems/ReadModelValidators';
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
+import { BattleFirstSightHint } from './BattleFirstSightHint';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
@@ -149,6 +150,8 @@ export class BattleScene extends Component {
   private deployRuntime: IDeployRuntimeLike | null = null;
   private tutorialHint: BattleTutorialHint | null = null;
   private defenseGuide: DefenseDeployGuide | null = null;
+  /** 敵方新兵種／敵將招式首見提示（PROG-2-11601）；教學戰與守城戰不建立 */
+  private firstSightHint: BattleFirstSightHint | null = null;
   private enemyIntentView: EnemyIntentView | null = null;
   /** 守城保底券是否還在（用來偵測用券那一刻，PROG-2-10041） */
   private guardTicketHeld = false;
@@ -605,6 +608,10 @@ export class BattleScene extends Component {
         }
         this.defenseGuide = new DefenseDeployGuide(services().event, lookup, hint => services().event.emit('first-battle-guide', hint), 0);
       }
+      // 新鮮感提示（PROG-2-11601）：只在非教學、非守城戰；沿用教學浮窗，不新增版面
+      if (!battleParams.tutorial && !this.defenseGuide) {
+        this.firstSightHint = new BattleFirstSightHint(services().event, hint => services().event.emit('first-battle-guide', hint));
+      }
 
       if (this.hud && !(await this.hud.waitUntilReady(15000))) {
         throw new Error('戰鬥 HUD 初始化逾時');
@@ -672,6 +679,8 @@ export class BattleScene extends Component {
     this.enemyIntentView = null;
     this.tutorialHint?.dispose();
     this.tutorialHint = null;
+    this.firstSightHint?.dispose();
+    this.firstSightHint = null;
     this.sceneContext.skillTargetingFlow = null;
     this.sceneContext.raycastBoardCell = null;
     this.battleUIBridge = null;
