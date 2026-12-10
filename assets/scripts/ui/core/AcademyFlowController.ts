@@ -29,7 +29,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
-import { createAcademySnapshot, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { createAcademySnapshot, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
     YINGCHUAN_GIMMICK,
@@ -77,7 +77,7 @@ import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt
 import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
 import type { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
-import { summerCampStartTurn } from '../../core/systems/nurture/AcademySummerCamp';
+import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -169,6 +169,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
 
 /** 快照上記錄最近出現的台詞編號，避免連續重複（選句器 lastLineId 的來源） */
 type AcademySnapshotWithLines = AcademyStateSnapshot & { recentLineIds?: string[] };
+/** 夏訓入口按下去用的方針；方針選擇畫面還沒做，先走兼修（四方針之一，數值在 academy-summer-camp.json） */
+const DEFAULT_SUMMER_CAMP_POLICY: AcademySummerCampPolicy = 'BALANCED';
 /** recentLineIds 最多留幾筆 */
 const RECENT_LINE_LIMIT = 8;
 /** 同一句重複時最多重取幾次 */
@@ -226,6 +228,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _selected: AcademyStatKey | null = null;
     /** 修業畫面台詞泡泡目前的句子；空字串＝不顯示 */
     private _line = '';
+    /** 上次看到的學堂等級；回到修業畫面時比對，升了就說升學堂台詞（首次進來只記不說） */
+    private _facilityLevelSeen: number | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -261,6 +265,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcLeave', handler: () => { void this.leave(); } },
             { buttonId: 'btnAcMode', handler: () => { void this.cycleSessionMode(); } },
             { buttonId: 'btnAcRest', handler: () => { void this.act({ actionType: 'REST' }); } },
+            { buttonId: 'btnAcSummerCamp', handler: () => { void this.startSummerCamp(); } },
             { buttonId: 'btnAcConfirm', handler: () => { void this.confirm(); } },
             { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
@@ -656,8 +661,52 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._enrollHost) this._enrollHost.node.active = false;
         host.node.active = true;
         this._deps.bringToFront(host);
+        // 升學堂發生在別的畫面（學堂設施）；回到修業畫面時發現等級變高才說台詞
+        const level = record.committed.facilityLevel ?? 0;
+        const levelUp = this._facilityLevelSeen !== null && level > this._facilityLevelSeen;
+        this._facilityLevelSeen = level;
+        if (levelUp) await this._sayLine({ kind: 'hall_upgrade' });
         this._refreshSession();
         this._refreshInterrupt();
+    }
+
+    /**
+     * 夏訓入口（PROG-2-11584）：第 19～23 回合在主畫面按「開始夏訓」，呼叫引擎 startAcademySummerCamp。
+     * 窗口、精力、重入都由引擎判斷；不合條件或落盤失敗就提示並維持原狀。
+     */
+    public async startSummerCamp(): Promise<boolean> {
+        if (this._busy || this._mode !== 'idle') return false;
+        const record = this._store.read();
+        if (!record) return false;
+        this._busy = true;
+        try {
+            let next: AcademyStateSnapshot;
+            try {
+                next = startAcademySummerCamp(record.committed, DEFAULT_SUMMER_CAMP_POLICY);
+            } catch (err) {
+                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._deps.toast(this._notice);
+                this._refreshSession();
+                return false;
+            }
+            this._store.replace({ ...record, committed: next });
+            try {
+                await this._persist();
+            } catch {
+                this._store.replace(record);
+                this._notice = this._t('sess.err.save');
+                this._deps.toast(this._notice);
+                this._refreshSession();
+                return false;
+            }
+            this._notice = '';
+            await this._sayLine({ kind: 'summer_camp' });
+            this._deps.onChanged?.();
+        } finally {
+            this._busy = false;
+        }
+        this._refreshSession();
+        return true;
     }
 
     /**
@@ -791,6 +840,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (action.actionType === 'RESOLVE_INTERRUPT' && prev.pendingInterrupt === 'COMING_OF_AGE') return { kind: 'coming_of_age' };
         const campStart = summerCampStartTurn();
         if (!next.graduated && ((prev.currentTurn < campStart && next.currentTurn >= campStart) || (!prev.summerCamp && !!next.summerCamp))) return { kind: 'summer_camp' };
+        if ((next.facilityLevel ?? 0) > (prev.facilityLevel ?? 0)) return { kind: 'hall_upgrade' };
+        if (bondTotalOf(next) > bondTotalOf(prev)) return { kind: 'mentor_thanks' };
         if (action.actionType === 'TRAIN') {
             const fx = getAcademyLastTrainFx(next);
             return fx ? { kind: fx.failed ? 'training_fail' : 'training_success' } : null;
@@ -1054,6 +1105,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public get trainStatKeys(): readonly AcademyStatKey[] {
         return ACADEMY_STAT_KEYS;
     }
+}
+
+/** 教官好感合計：動作前後比較，上升＝師恩（外出相遇、校內事件） */
+function bondTotalOf(snap: Readonly<AcademyStateSnapshot>): number {
+    return Object.values(snap.schoolMentorBond ?? {}).reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
 }
 
 /** 武將五項屬性（頂層欄位）→ 爆發來源屬性；缺值視為 0 */

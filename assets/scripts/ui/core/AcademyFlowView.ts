@@ -16,6 +16,8 @@ import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSt
 import { chronicleLineText } from './AcademyChronicleText';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
+import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
+import { readSummerCampState, summerCampRules } from '../../core/systems/nurture/AcademySummerCamp';
 
 /** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
 const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
@@ -85,6 +87,9 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
     "ui.academy.flow.sess.mentors_none": "教官：無",
     "ui.academy.flow.sess.log_empty": "選擇訓練或休息。",
+    "ui.academy.flow.sess.summer_start": "開始夏訓",
+    "ui.academy.flow.sess.summer_low": "夏訓（精力不足，先休息）",
+    "ui.academy.flow.sess.summer_left": "夏訓進行中，還剩 {0} 回合",
     "ui.academy.flow.sess.blocked": "請先完成清談或事件，才能訓練或休息",
     "ui.academy.flow.sess.err.action": "操作失敗：{0}",
     "ui.academy.flow.sess.err.save": "存檔失敗，本次操作已撤回",
@@ -511,6 +516,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const turnShown = Math.min(s.currentTurn, ACADEMY_TOTAL_TURNS);
 
     const points = academySessionPointsFields(s);
+    // 夏訓入口與剩餘回合（資料來自第二年主畫面模型 AcademyYear2HomeView）：窗口內未開始＝入口；進行中＝剩餘回合標籤
+    const summer = buildAcademyYear2HomeViewModel(s as AcademyStateSnapshot).summer;
+    const camp = readSummerCampState(s.summerCamp);
+    const summerLeft = summer.state === 'active' && camp ? Math.max(0, summerCampRules().turns - camp.turnsDone) : 0;
     const texts: Record<string, string> = {
         acSessPoints: t('sess.points', points.pointsBalance),
         acSessHints: academyHintLineText(lookup, points.hints, vm.tacticName),
@@ -529,6 +538,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acDebateLabel: t('yc.btn_debate'),
         acSkipLabel: t('yc.btn_skip'),
         acDeclineLabel: t('yc.btn_decline'),
+        acSummerLabel: summer.state === 'lowEnergy' ? t('sess.summer_low') : t('sess.summer_start'),
+        acSummerStatus: summerLeft > 0 ? t('sess.summer_left', summerLeft) : '',
     };
     texts.acSessMentors = g.mentors.length === 0
         ? t('sess.mentors_none')
@@ -550,6 +561,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcConfirm: vm.mode === 'settling' || vm.mode === 'graduated',
         btnAcMode: vm.mode !== 'graduated',
         acLineBubble: (vm.lineText ?? '') !== '',
+        btnAcSummerCamp: vm.mode !== 'graduated' && (summer.state === 'available' || summer.state === 'lowEnergy'),
+        acSummerStatus: vm.mode !== 'graduated' && summerLeft > 0,
     };
     const enabled: Record<string, boolean> = {
         btnAcLeave: true,
@@ -557,6 +570,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcConfirm: true,
         btnAcInterrupt: true,
         btnAcRest: idle && !blockedByGimmick,
+        btnAcSummerCamp: idle && !blockedByGimmick && summer.enabled,
     };
     const fills: Record<string, number> = { acEnergyFill: energyMax > 0 ? s.energy / energyMax : 0 };
 
