@@ -48,16 +48,15 @@ const LANGS: Array<[string, Record<string, unknown>]> = [
 export function createAcademyYear2HomeViewSuite(): TestSuite {
     const suite = new TestSuite('AcademyYear2HomeView (第二年主畫面純模型)');
 
-    suite.test('學年推算：第 1～12 回合為第一年，第 13～24 回合為第二年', () => {
+    suite.test('學年推算：第 1～18 回合為第一年，第 19～36 回合為第二年', () => {
         assert.equals(1, academyYearOf(1));
-        assert.equals(1, academyYearOf(12));
-        assert.equals(2, academyYearOf(13));
-        assert.equals(2, academyYearOf(24));
-        assert.equals(3, academyYearOf(25));
+        assert.equals(1, academyYearOf(18));
+        assert.equals(2, academyYearOf(19));
+        assert.equals(2, academyYearOf(36));
     });
 
-    suite.test('第二年旗標：第 17 回合為第二年；第 5 回合不是', () => {
-        const y2 = buildAcademyYear2HomeViewModel(atTurn(17));
+    suite.test('第二年旗標：第 20 回合為第二年；第 5 回合不是', () => {
+        const y2 = buildAcademyYear2HomeViewModel(atTurn(20));
         assert.isTrue(y2.isSecondYear);
         assert.equals(2, y2.year);
         const y1 = buildAcademyYear2HomeViewModel(atTurn(5));

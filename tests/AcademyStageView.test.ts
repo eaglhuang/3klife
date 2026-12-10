@@ -54,7 +54,7 @@ export function createAcademyStageViewSuite(): TestSuite {
     });
 
     suite.test('期中之後依序換成弱冠禮與結業目標，並保留期中結果', () => {
-        const rite = stageGoalOf(snap({ currentTurn: 15, chronicles: [{ turn: 12, title: '期中達標', description: '', highlightScore: 2 }] }), same);
+        const rite = stageGoalOf(snap({ currentTurn: 20, chronicles: [{ turn: 18, title: '期中達標', description: '', highlightScore: 2 }] }), same);
         assert.equals(null, rite.ratio);
         assert.isTrue(rite.history.length > 0);
         const grad = stageGoalOf(snap({ currentTurn: 30, stats: stats(120) }), same);
