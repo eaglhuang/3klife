@@ -106,7 +106,8 @@ export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
  * 編年紀錄的穩定類別（PROG-2-11572）：判斷一律看 kind，不比對中文。
  * 新紀錄的 title 是 i18n 鍵（見 academyChronicleTitleKey），顯示時由語系表產生。
  */
-export const ACADEMY_CHRONICLE_KINDS = [
+/** 舊版即有的 19 種（舊存檔只有中文 title 時可由對照表推回這些 kind） */
+export const ACADEMY_CHRONICLE_LEGACY_KINDS = [
     'SCHOOL_EVENT',
     'SEASON_EVENT',
     'TRAIN_SPRAIN',
@@ -127,6 +128,23 @@ export const ACADEMY_CHRONICLE_KINDS = [
     'MARK_FORGED',
     'GRADUATION',
 ] as const;
+
+/** 潁水清談系（YingchuanAcademy）的紀錄 kind（PROG-2-11594）；舊存檔沒有這些 kind，不做中文推回，照原文顯示 */
+export const ACADEMY_CHRONICLE_YINGCHUAN_KINDS = [
+    'YC_LAST_STAND',
+    'YC_MASTER_ENDORSEMENT',
+    'YC_DEBATE',
+    'YC_DEBATE_SETBACK',
+    'YC_TRAIN_SETBACK',
+    'YC_EPIPHANY',
+    'YC_EVT_SHUIJING_QUESTION',
+    'YC_EVT_YINGSHUI_GATHERING',
+    'YC_EVT_XUN_LIBRARY',
+    'YC_EVT_CRITIC_DISPUTE',
+    'YC_EVT_FINAL_STRATEGY',
+] as const;
+
+export const ACADEMY_CHRONICLE_KINDS = [...ACADEMY_CHRONICLE_LEGACY_KINDS, ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
 
@@ -151,11 +169,22 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     COMING_OF_AGE: '弱冠加冠禮',
     MARK_FORGED: '生平印記凝練',
     GRADUATION: '大考結業',
+    YC_LAST_STAND: '背水立論',
+    YC_MASTER_ENDORSEMENT: '名士評語',
+    YC_DEBATE: '潁水清談',
+    YC_DEBATE_SETBACK: '清談受挫',
+    YC_TRAIN_SETBACK: '強行苦讀受挫',
+    YC_EPIPHANY: '七日清談頓悟',
+    YC_EVT_SHUIJING_QUESTION: '水鏡先生之問',
+    YC_EVT_YINGSHUI_GATHERING: '潁水文會偶遇',
+    YC_EVT_XUN_LIBRARY: '荀氏藏書閣',
+    YC_EVT_CRITIC_DISPUTE: '名士品評異議',
+    YC_EVT_FINAL_STRATEGY: '終考：王佐之策',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
 export const ACADEMY_CHRONICLE_LEGACY_TITLE_KIND: Readonly<Record<string, AcademyChronicleKind>> = Object.freeze(
-    Object.fromEntries(ACADEMY_CHRONICLE_KINDS.map((kind) => [ACADEMY_CHRONICLE_TITLE_ZH_TW[kind], kind])),
+    Object.fromEntries(ACADEMY_CHRONICLE_LEGACY_KINDS.map((kind) => [ACADEMY_CHRONICLE_TITLE_ZH_TW[kind], kind])),
 );
 
 /** kind 對應的 i18n 標題鍵 */

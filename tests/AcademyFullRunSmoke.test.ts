@@ -258,9 +258,7 @@ export function createAcademyFullRunSmokeSuite(): TestSuite {
         assert.isTrue(GRADES.indexOf(r.grade) >= 0, `評級 ${String(r.grade)} 不在 S/A/B/C 之內`);
     });
 
-    // 已知 bug（不在本 PR 修）：YingchuanAcademy.ts 的學府專屬編年紀錄（水鏡先生之問、潁水清談、七日清談頓悟、背水立論、師評語）
-    // 五處 chronicles.push 沒有給 kind，只有 title。修好後把 skip 改回 test。
-    suite.skip('編年紀錄每一筆都有 kind（已知 bug：YingchuanAcademy.ts 學府專屬紀錄缺 kind）', () => {
+    suite.test('編年紀錄每一筆都有 kind', () => {
         const r = run();
         assert.equals(0, r.chronicleWithoutKind, `有編年紀錄缺少 kind：${r.missingKindTitles.slice(0, 5).join(' / ')}`);
         assert.isTrue(Object.keys(r.chronicleKinds).length > 0, '應有編年紀錄');
