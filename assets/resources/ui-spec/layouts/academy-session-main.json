@@ -762,6 +762,30 @@
                 ]
               },
               {
+                "type": "label",
+                "name": "AcSessPoints",
+                "id": "acSessPoints",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "3%",
+                  "bottom": "87%"
+                },
+                "styleSlot": "academy.ux.label.small"
+              },
+              {
+                "type": "label",
+                "name": "AcSessHints",
+                "id": "acSessHints",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "14%",
+                  "bottom": "66%"
+                },
+                "styleSlot": "academy.ux.label.wrapLeft"
+              },
+              {
                 "type": "button",
                 "name": "AcRest",
                 "id": "btnAcRest",

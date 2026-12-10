@@ -7,10 +7,13 @@
  * 1. 入學年齡讀取規則配表（預設 minEnrollAge: 15），嚴禁寫死。
  * 2. 當家族無人達到入學年齡時，點擊學府不顯示空白列表假死，
  *    而是輸出詼諧口語之引導 ViewState，並提供導流動作（如前往結緣成家）。
+ * 3. 尚未入學的剩餘時間以「季」計，依 GeneralAging 的每季成長量（AGE_PER_SEASON）推算，不寫死。
  */
 
+import { AGE_PER_SEASON } from '../../core/systems/GeneralAging';
+
 export interface AcademyEmptyGuardQuery {
-    /** 家族中所有子嗣/候選人之年齡清單 */
+    /** 家族中所有子嗣/候選人之年齡清單（可為小數，單位為歲） */
     candidateAges: readonly number[];
     /** 入學最低年齡（由 academy-enroll-rules.json 提供，預設 15） */
     minEnrollAge?: number;
@@ -29,8 +32,8 @@ export interface AcademyEmptyGuardViewState {
     messageParams?: Record<string, string | number>;
     /** 導流按鈕文字鍵值 */
     actionButtonTextKey?: string;
-    /** 導流目標路由代碼 */
-    actionRedirectRoute?: 'matchmaker' | 'lobby' | 'marriage';
+    /** 導流目標路由代碼（nurture＝回府培育，即子嗣頁） */
+    actionRedirectRoute?: 'matchmaker' | 'nurture' | 'marriage';
 }
 
 /**
@@ -65,18 +68,20 @@ export function buildAcademyEmptyGuardViewState(query: AcademyEmptyGuardQuery): 
     // 有子嗣但全體尚未達及冠/入學年齡
     const maxAge = Math.max(...ages);
     const yearsRemaining = Math.max(1, minAge - maxAge);
+    const seasonsRemaining = Math.max(1, Math.ceil((minAge - maxAge) / AGE_PER_SEASON));
 
     return {
         canOpenEnrollView: false,
         titleKey: 'ui.academy.empty_guard.too_young_title',
-        messageKey: 'ui.academy.empty_guard.too_young_desc',
+        messageKey: 'ui.academy.empty_guard.too_young_seasons_desc',
         messageParams: {
-            currentAge: maxAge,
+            currentAge: Math.floor(maxAge),
             minAge,
             yearsRemaining,
+            seasonsRemaining,
         },
         actionButtonTextKey: 'ui.academy.empty_guard.btn_go_nurture',
-        actionRedirectRoute: 'lobby',
+        actionRedirectRoute: 'nurture',
     };
 }
 /** 名冊中判斷入學候選所需的最小欄位 */
@@ -106,5 +111,5 @@ export function academyEnrollCandidateAges(input: AcademyEnrollCandidateInput): 
     }
     return input.roster
         .filter((g) => offspringIds.has(g.id) && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity)
-        .map((g) => Math.floor(g.age ?? 0));
+        .map((g) => g.age ?? 0);
 }

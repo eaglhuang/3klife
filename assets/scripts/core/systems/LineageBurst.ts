@@ -3,7 +3,7 @@
  * LineageBurst — 學府傳承爆發擲骰與結算純邏輯（不依賴 cc）
  *
  * 規則要點：
- * - 第 13、25 回合開春各爆發一次；參與者為兩位傳承師（role teacher）與至多四位祖代（role grand）。
+ * - 爆發回合由 lineage-burst-config.json 的 burstRounds 決定（兩學年制為第 19 回合開春一次）；參與者為兩位傳承師（role teacher）與至多四位祖代（role grand）。
  * - 每位參與者獨立擲骰：p = clamp(base[role] + compatTotal × compatMul, pMin, pMax)；
  *   方針 risk 乘 pMul、odd 對鎖定傳承師乘 focusPMul（乘完再夾上限）。
  * - 每次觸發給屬性 +N（statMin～statMax）與一個提示（技能 60／奧義 40；無奧義者只給技能）。

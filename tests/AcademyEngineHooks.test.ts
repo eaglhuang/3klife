@@ -14,11 +14,14 @@ import {
 import {
     createAcademySnapshot,
     previewAcademyTrain,
+    recordAcademyOutingBond,
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import burstConfigRaw from '../assets/resources/data/lineage-burst-config.json';
+import { failRateReductionOf } from '../assets/scripts/core/systems/nurture/AcademyFacilityBonus';
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { academyGradeOf, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
-import { ACADEMY_STAT_KEYS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function makeSnapshot(childId: string, extra: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
     const base = createAcademySnapshot({
@@ -55,15 +58,15 @@ function findEncounterChild(extra: Partial<AcademyStateSnapshot> = {}): { before
     throw new Error('600 個種子都沒有相遇，檢查 applyOutingEncounter');
 }
 
-/** AUTO 模式連續訓練（輪流五維）直到結業或走完指定回合，回傳每個學年末（第 12／24／36 回合）剛結束後的快照 */
-function driveAuto(extra: Partial<AcademyStateSnapshot>, untilTurn = 99): { final: AcademyStateSnapshot; before12: AcademyStateSnapshot } {
+/** AUTO 模式連續訓練（輪流五維）直到結業或走完指定回合，回傳每個學年末（第 18／36 回合）剛結束後的快照 */
+function driveAuto(extra: Partial<AcademyStateSnapshot>, untilTurn = 99): { final: AcademyStateSnapshot; beforeMid: AcademyStateSnapshot } {
     let s = makeSnapshot('year-tally', { controlMode: AcademyControlMode.AUTO, ...extra });
-    let before12 = s;
+    let beforeMid = s;
     for (let i = 0; i < 60 && !s.graduated && s.currentTurn <= untilTurn; i++) {
-        if (s.currentTurn === 12) before12 = s;
+        if (s.currentTurn === ACADEMY_YEAR_TURNS) beforeMid = s;
         s = resolveAcademyAction(s, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[i % ACADEMY_STAT_KEYS.length] });
     }
-    return { final: s, before12 };
+    return { final: s, beforeMid };
 }
 
 export function createAcademyEngineHooksSuite(): TestSuite {
@@ -228,20 +231,20 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.isTrue(off.yearTrainByStat === undefined && off.yearRingByStat === undefined, '未啟用不長累計欄位');
     });
 
-    suite.test('第 12 回合結束先女神祈禱：五維只增不減、祈禱入帳、累計歸零', () => {
-        const { final, before12 } = driveAuto({ yearTrainByStat: {} }, 12);
+    suite.test('第 18 回合結束先女神祈禱：五維只增不減、祈禱入帳、累計歸零', () => {
+        const { final, beforeMid } = driveAuto({ yearTrainByStat: {} }, ACADEMY_YEAR_TURNS);
         assert.equals(1, final.goddessPrayer!.results.length, '只祈禱一次');
         assert.equals(1, final.goddessPrayer!.results[0].year, '第 1 學年');
-        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(final.stats[k] >= before12.stats[k], `${k} 不減`);
+        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(final.stats[k] >= beforeMid.stats[k], `${k} 不減`);
         assert.equals(0, Object.keys(final.yearTrainByStat!).length, '新學年累計歸零');
         assert.isTrue(final.chronicles.some((c) => c.title === '女神祈禱'), '留下祈禱紀事');
     });
 
-    suite.test('結業年也祈禱，三學年各一次，結業評級用祈禱後五維', () => {
+    suite.test('結業年也祈禱，兩學年各一次，結業評級用祈禱後五維', () => {
         const { final } = driveAuto({ yearTrainByStat: {} });
         assert.isTrue(final.graduated, '走完結業');
-        assert.equals(3, final.goddessPrayer!.results.length, '三學年各一次');
-        assert.isTrue(final.goddessPrayer!.results[2].isFinalYear === true, '第三學年為結業年');
+        assert.equals(2, final.goddessPrayer!.results.length, "兩學年各一次");
+        assert.isTrue(final.goddessPrayer!.results[1].isFinalYear === true, "第二學年為結業年");
         const grade = academyGradeOf(final.stats, midtermMissRatingDeduction(final.midtermMissed));
         const last = final.chronicles.filter((c) => c.title === '女神祈禱').pop()!;
         assert.isTrue(last.description.includes(`評級 ${grade}`), '祈禱紀事的評級與祈禱後五維算出的一致');
@@ -255,12 +258,118 @@ export function createAcademyEngineHooksSuite(): TestSuite {
     });
 
     suite.test('審查 H2：同學年重進回傳第一次的結果，不重算也不重領', () => {
-        const { final } = driveAuto({ yearTrainByStat: {} }, 12);
+        const { final } = driveAuto({ yearTrainByStat: {} }, ACADEMY_YEAR_TURNS);
         const first = final.goddessPrayer!.results[0];
         const again = settleYearEndPrayer(final, { year: 1, mentors: [] });
         assert.equals(JSON.stringify(first), JSON.stringify(again.prayer), '回傳第一次的結果');
         assert.isTrue(again.snapshot === final, '快照原樣');
         assert.equals(1, again.snapshot.goddessPrayer!.results.length, '沒有重領');
+    });
+
+    suite.test('enginewire2：學堂等級減失敗率（百分點），下限 0，0 級不變', () => {
+        let sawReduced = false;
+        let sawFloor = false;
+        for (let energy = 0; energy <= 100; energy += 5) {
+            const base = makeSnapshot('fail-rate', { energy });
+            const f0 = previewAcademyTrain(base, 'str', 0).failRate;
+            assert.equals(f0, previewAcademyTrain({ ...base, facilityLevel: 0 }, 'str', 0).failRate, '0 級不變');
+            for (let level = 1; level <= 5; level++) {
+                const f = previewAcademyTrain({ ...base, facilityLevel: level }, 'str', 0).failRate;
+                const expected = Math.max(0, f0 - failRateReductionOf(level) / 100);
+                assert.isTrue(Math.abs(f - expected) < 1e-9, `energy ${energy} level ${level}：${f} 應為 ${expected}`);
+                assert.isTrue(f >= 0, '下限 0');
+                if (f0 - failRateReductionOf(level) / 100 > 0.001 && failRateReductionOf(level) > 0) sawReduced = true;
+                if (f0 > 0 && f === 0) sawFloor = true;
+            }
+        }
+        assert.isTrue(sawReduced, '至少一組真的降了失敗率');
+        assert.isTrue(sawFloor, '至少一組降到 0 下限');
+    });
+
+    suite.test('enginewire2：每回合結束把五維總分追加到 turnTotalHistory（舊檔缺值從空開始）', () => {
+        let s = makeSnapshot('hist');
+        assert.isTrue(s.turnTotalHistory === undefined, '舊快照缺值');
+        for (let i = 0; i < 3; i++) {
+            s = resolveAcademyAction(s, TRAIN_STR);
+            const total = ACADEMY_STAT_KEYS.reduce((sum, k) => sum + s.stats[k], 0);
+            assert.equals(i + 1, s.turnTotalHistory!.length, `第 ${i + 1} 回合後筆數`);
+            assert.equals(total, s.turnTotalHistory![i], '最新一筆等於當下五維總分');
+        }
+    });
+
+    suite.test('enginewire2：turnTotalHistory 上限 36 筆，只留最新', () => {
+        const old = Array.from({ length: 36 }, (_, i) => 100 + i);
+        const s = resolveAcademyAction(makeSnapshot('hist-cap', { turnTotalHistory: old }), TRAIN_STR);
+        assert.equals(36, s.turnTotalHistory!.length, '維持 36 筆');
+        assert.equals(101, s.turnTotalHistory![0], '最舊一筆被擠掉');
+        assert.equals(ACADEMY_STAT_KEYS.reduce((sum, k) => sum + s.stats[k], 0), s.turnTotalHistory![35], '最新在尾端');
+    });
+
+    suite.test('enginewire2：外出相遇把好感寫入指令與冪等鍵記進快照', () => {
+        const { after } = findEncounterChild();
+        const rec = after.lastOutingEncounter!;
+        assert.equals(1, after.outingBondFavorWrites!.length, '一條好感寫入');
+        assert.equals(rec.generalId, after.outingBondFavorWrites![0].generalId, '對象一致');
+        assert.equals(rec.favorDelta, after.outingBondFavorWrites![0].giftValue, '增量一致');
+        assert.equals(1, after.outingBondWriteKeys!.length, '一把冪等鍵');
+    });
+
+    suite.test('enginewire2：重入安全，同一筆相遇再記一次不會重複寫入', () => {
+        const { after } = findEncounterChild();
+        const again = recordAcademyOutingBond(recordAcademyOutingBond(after));
+        assert.equals(1, again.outingBondFavorWrites!.length, '沒有重複');
+        assert.equals(JSON.stringify(after.outingBondWriteKeys), JSON.stringify(again.outingBondWriteKeys), '冪等鍵不變');
+    });
+
+    suite.test('enginewire2：沒有相遇或舊快照時不長出羈絆欄位', () => {
+        let s = makeSnapshot('no-meet');
+        s = resolveAcademyAction(s, { actionType: 'OUTING' });
+        assert.isTrue(s.outingBondFavorWrites === undefined, '不長寫入欄位');
+        assert.isTrue(s.outingBondWriteKeys === undefined, '不長鍵欄位');
+    });
+
+    // ---- burstcalib：傳承爆發回合讀設定並接進引擎 ----
+    const burstInput = (): NonNullable<AcademyStateSnapshot['lineageBurst']> => ({
+        policy: 'steady',
+        saveSeed: 4242,
+        childKey: 'kid#1',
+        contributors: [
+            { sourceId: 'T1', role: 'teacher', attr: 'int', compatTotal: 0, hasSecret: true },
+            { sourceId: 'G1', role: 'grand', attr: 'str', compatTotal: 0, hasSecret: false },
+        ],
+    });
+    const REST = { actionType: 'REST' as const };
+
+    suite.test('burstcalib：傳承爆發設定檔回合只有第 19 回合（兩學年）', () => {
+        assert.equals(1, burstConfigRaw.burstRounds.length, '兩學年共一次爆發');
+        assert.equals(19, burstConfigRaw.burstRounds[0], '第二學年開春');
+    });
+
+    suite.test('burstcalib：第 19 回合有爆發資料時結算，屬性增加、記進 burstState 與編年', () => {
+        const base = makeSnapshot('burst-19', { currentTurn: 19 });
+        const control = resolveAcademyAction(base, REST);
+        const after = resolveAcademyAction({ ...base, lineageBurst: burstInput() }, REST);
+        assert.isTrue(after.burstState !== undefined, '有 burstState');
+        assert.equals(JSON.stringify([19]), JSON.stringify(after.burstState!.done), '第 19 回合已爆發');
+        assert.isTrue(after.burstState!.triggered >= 1, 'steady 方針保底至少一次');
+        const gain = ACADEMY_STAT_KEYS.reduce((sum, k) => sum + after.stats[k] - control.stats[k], 0);
+        assert.isTrue(gain >= 8, `屬性總增加至少 8，實得 ${gain}`);
+        assert.isTrue(after.chronicles.some((c) => c.title === '傳承爆發'), '編年有傳承爆發');
+    });
+
+    suite.test('burstcalib：不是爆發回合（舊 13 回合）或沒有爆發資料時完全不動', () => {
+        const at13 = resolveAcademyAction(makeSnapshot('burst-13', { currentTurn: 13, lineageBurst: burstInput() }), REST);
+        assert.isTrue(at13.burstState === undefined, '第 13 回合不爆發');
+        const old = resolveAcademyAction(makeSnapshot('burst-old', { currentTurn: 19 }), REST);
+        assert.isTrue(old.burstState === undefined, '舊快照沒有爆發資料就不長欄位');
+    });
+
+    suite.test('burstcalib：同一回合已爆發過不重複結算', () => {
+        const base = makeSnapshot('burst-dup', { currentTurn: 19, lineageBurst: burstInput() });
+        const once = resolveAcademyAction(base, REST);
+        const again = resolveAcademyAction({ ...once, currentTurn: 19, pendingInterrupt: null, interruptOptions: [] }, REST);
+        assert.equals(once.burstState!.triggered, again.burstState!.triggered, '觸發數不變');
+        assert.equals(1, again.burstState!.history.length, '只有一筆');
     });
 
     return suite;

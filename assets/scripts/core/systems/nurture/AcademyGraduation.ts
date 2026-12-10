@@ -129,6 +129,19 @@ export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>, 
 }
 
 /** 結業寫回；快照未結業或不屬於該武將時拋錯，輸入物件不會被改動 */
+/**
+ * 生平印記去重：同 id 只留最高星級；同星級留先出現的那筆。保留留下來那筆的原位置，回傳新陣列、不改傳入陣列。
+ */
+export function dedupeCareerMarks<T extends { readonly id: string; readonly stars: number }>(marks: readonly T[]): T[] {
+    const winnerIndex = new Map<string, number>();
+    marks.forEach((m, i) => {
+        const j = winnerIndex.get(m.id);
+        if (j === undefined || m.stars > marks[j].stars) winnerIndex.set(m.id, i);
+    });
+    const keep = new Set(winnerIndex.values());
+    return marks.filter((_, i) => keep.has(i)).map((m) => ({ ...m }));
+}
+
 export function applyAcademyGraduation(
     general: Readonly<GeneralConfig>,
     snapshot: Readonly<AcademyStateSnapshot>,
@@ -152,11 +165,19 @@ export function applyAcademyGraduation(
     next.learnedTraits = [...knownTraits, ...traits];
     // 重入保護（審查高 1）：快照已記錄結業因子、且武將身上已有同一批因子，視為已結算過，
     // 不再 append 因子與生平印記、不再加成適性（這些是累加，不是覆寫）。
-    const alreadySettled = snapshot.graduatedFactors !== undefined
-        && containsAllFactors(next.academyGraduationFactors ?? [], snapshot.graduatedFactors);
+    // 審查中 3：因子清單為空時無從判斷是否已寫回（空集合恆被包含），不能當成已結算，否則適性加成永遠不套；
+    // graduatedFactors !== undefined 只表示快照經過結算（Settle 一律寫入陣列），舊存檔缺欄位維持原行為。
+    // 武將端結算旗標 academyGradSettled：第一次結業寫回時記下，之後重入（含空因子清單）不再加成適性。
+    const settledFactors = snapshot.graduatedFactors;
+    const flagged = next as GeneralConfig & { academyGradSettled?: boolean };
+    const alreadySettled = flagged.academyGradSettled === true
+        || (settledFactors !== undefined
+            && settledFactors.length > 0
+            && containsAllFactors(next.academyGraduationFactors ?? [], settledFactors));
+    if (!alreadySettled) flagged.academyGradSettled = true;
     const careerMark = snapshot.graduatedCareerMark ?? null;
-    if (careerMark && !(next.careerMarks ?? []).some((m) => m.id === careerMark.id && m.stars === careerMark.stars)) {
-        next.careerMarks = [...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }];
+    if (careerMark) {
+        next.careerMarks = dedupeCareerMarks([...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }]);
     }
     const aptitudeBoosts: AptitudeBoostOutcome[] = [];
     for (const target of alreadySettled ? [] : snapshot.pendingAptitudeBoosts ?? []) {

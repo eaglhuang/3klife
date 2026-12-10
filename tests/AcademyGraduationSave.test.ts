@@ -75,15 +75,15 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals([...TRAINING_KINDS].sort().join(','), [...ACADEMY_STAT_KEYS].sort().join(','));
     });
 
-    suite.test('結業評級邊界（academyRatingScore：200 內每 2 點 1 分、200 以上每 4 點 1 分；門檻 S≥620、A≥580、B≥530，12/10 依真引擎模擬校準（建議值待 PM 校準））', () => {
+    suite.test('結業評級邊界（academyRatingScore：200 內每 2 點 1 分、200 以上每 4 點 1 分；門檻 S≥606、A≥572、B≥520，兩學年 12/11 傳承爆發接引擎後重校（建議值待 PM 校準））', () => {
         // 前四維固定 200（各 100 分），第五維 >200 時 100 + floor((stat-200)/4)
         assert.equals('S', academyGradeOf(statsOf(300, 300, 300, 300, 300)));   // 625
-        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 680)));   // 620
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 679)));   // 619
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 520)));   // 580
-        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 519)));   // 579
-        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 320)));   // 530
-        assert.equals('C', academyGradeOf(statsOf(200, 200, 200, 200, 319)));   // 529
+        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 624)));   // 606
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 623)));   // 605
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 488)));   // 572
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 487)));   // 571
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 280)));   // 520
+        assert.equals('C', academyGradeOf(statsOf(200, 200, 200, 200, 279)));   // 519
     });
 
     suite.test('200 以上每 4 點算 1 分：單項 500 算 175，三維堆滿即達 S，不再被硬封頂', () => {

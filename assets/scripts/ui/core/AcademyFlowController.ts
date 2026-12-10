@@ -9,7 +9,7 @@
  * （save.write／task.advance／rng.issueSeed，PROG-2-9215），本檔不認識 GameSession。
  *
  * 預留給後續卡的呼叫點：
- *   - deps.mountInterruptHost（PROG-2-9190）：第 12／24／36 回合打斷點的獨立彈窗宿主（AcademyInterruptView，
+ *   - deps.mountInterruptHost（PROG-2-9190）：期中／弱冠／結業回合打斷點的獨立彈窗宿主（AcademyInterruptView，
  *     四種打斷共用一組節點）；選項鈕呼叫 selectInterruptOption、確認鈕呼叫 confirmInterrupt。沒掛宿主時
  *     修業畫面顯示占位框，按「以預設選項繼續」走第一個選項。
  *   - deps.onInheritDraw（PROG-2-9183）：期中／弱冠結算後，取結算前後快照呼叫 showAcademyInheritDraw。
@@ -38,6 +38,8 @@ import {
     type YingchuanMentorDef,
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
+import { computeAncestralStars, type AncestorRecord } from '../../core/systems/nurture/AcademyInheritAndMarks';
+import { attachAncestralStars, attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
 import { hintCandidatesFromCards } from '../../core/systems/nurture/AcademyHintSource';
 import {
     ACADEMY_GUIDE_STEPS,
@@ -47,7 +49,7 @@ import {
     skipAcademyGuide,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
-import { attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
+import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
 import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMentorDeck, type MentorDeck } from '../../core/systems/MentorDeck';
@@ -61,6 +63,7 @@ import {
     type AcademyFlowTextLookup,
     type AcademyFlowViewState,
     type AcademySessionMode,
+    academyHintLineText,
     type AcademySettleSummary,
     type EnrollViewModel,
     type PrepUpcomingStudent,
@@ -70,6 +73,7 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
+import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -111,7 +115,7 @@ export interface AcademyChildLike {
 /** 修業舞台（PROG-2-11272）：課程卡繪製與訓練演出；實作在 AcademyStageHost */
 export interface AcademyStagePort<H> {
     render(host: H, input: StageInput): void;
-    playTrain(host: H, fx: IAcademyTrainFx, before: Readonly<AcademyStateSnapshot['stats']>, after: Readonly<AcademyStateSnapshot['stats']>, mentorNames: Readonly<Record<string, string>>): void;
+    playTrain(host: H, fx: IAcademyTrainFx, before: Readonly<AcademyStateSnapshot['stats']>, after: Readonly<AcademyStateSnapshot['stats']>, mentorNames: Readonly<Record<string, string>>, reward?: string): void;
     stop(): void;
 }
 
@@ -149,7 +153,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     mountInterruptHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 戰法顯示名（tactic-library，查無回 undefined）；打斷彈窗的戰法選項用 */
     tacticName?(id: string): string | undefined;
-    /** PROG-2-9183：期中（12）、弱冠（24）打斷結算後呼叫，傳結算前後快照與先祖教官名 */
+    /** PROG-2-9183：期中、弱冠打斷結算後呼叫，傳結算前後快照與先祖教官名 */
     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
@@ -166,6 +170,7 @@ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademySt
         ...(next.talentAwakenEffect && !prev.talentAwakenEffect
             ? { awaken: { stat: next.talentAwakenEffect.stat, skillPoints: next.talentAwakenEffect.skillPoints, trainGainPct: next.talentAwakenEffect.trainGainPct } }
             : {}),
+        ...academySettlePointsFields(prev, next),
         recovered,
         crashWarning: 0,
     };
@@ -188,6 +193,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _candidates: MentorCard[] = [];
     private _guest = false;
     private _ancestors: ReadonlySet<string> = new Set();
+    /** 全部教官卡（含鎖定中）：退役祖先不在名冊時，從卡上快照取父母與因子 */
+    private _mentorArchive: readonly MentorCard[] = [];
     private _controlMode: AcademyControlMode = AcademyControlMode.MANUAL;
     private _notice = '';
     private _mode: AcademySessionMode = 'idle';
@@ -391,7 +398,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private async _loadMentors(): Promise<void> {
         const child = this._currentChild();
         const locked = new Set(this._deps.lockedMentorIds());
-        const owned = (await this._deps.loadMentorCards()).filter((c) => !locked.has(c.uid));
+        this._mentorArchive = await this._deps.loadMentorCards();
+        const owned = this._mentorArchive.filter((c) => !locked.has(c.uid));
         const roster = this._deps.roster() as unknown as LineageGeneral[];
         const self = child ? roster.find((g) => g.id === child.id) : undefined;
         this._ancestors = self ? ancestorIdsOf(self, roster, owned) : new Set<string>();
@@ -542,8 +550,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))
             .map((c) => extractLegendaryMentor(c, { isBloodline: true }));
         if (legends.length > 0) snap = attachLegacySupport(snap, legends);
+        // 先祖遺風看血緣，不看有沒有帶先祖教官
+        snap = attachAncestralStars(snap, computeAncestralStars(child.id, (id) => this._ancestorRecord(id)));
         const defs: YingchuanMentorDef[] = cards.map((card, i) => this._mentorDef(card, i, ancestors));
         return assignYingchuanMentors(snap, defs);
+    }
+
+    /** 祖位資料：名冊優先，缺的欄位用教官卡上的武將快照補 */
+    private _ancestorRecord(id: string): AncestorRecord | undefined {
+        const live = this._deps.roster().find((g) => g.id === id) as AncestorRecord | undefined;
+        const kept = this._mentorArchive.find((c) => c.sourceGeneralId === id)?.generalSnapshot as unknown as AncestorRecord | undefined;
+        if (!live || !kept) return live ?? kept;
+        return { fatherId: live.fatherId ?? kept.fatherId, motherId: live.motherId ?? kept.motherId, genes: live.genes ?? kept.genes };
     }
 
     /** 教官卡 → 潁川教官；卡片沒有傳授戰法（例如客卿）時，依序借用規格點名教官的系別與戰法 */
@@ -614,8 +632,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const host = this._interruptHost;
         if (!host) return;
         const snap = this._snapshot();
-        // 季事件、校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主，否則彈窗會顯示空白並誤送第一個選項
-        const sessionEvent = snap?.pendingInterrupt === 'SEASON_EVENT' || snap?.pendingInterrupt === 'SCHOOL_EVENT';
+        // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
+        const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT';
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
             this._interruptPick = null;
             host.node.active = false;
@@ -628,6 +646,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             picked: this._interruptPick,
             traitSeeds: snap.legacySupport?.traitSeeds ?? [],
             tacticName: (id) => this._deps.tacticName?.(id),
+            seasonEventId: snap.seasonEventPending,
         }, this._lookup));
         host.node.active = true;
         this._deps.bringToFront(host);
@@ -708,6 +727,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 await this._persistQuiet();
                 this._settle = null;
                 this._mode = this._modeOf(next);
+                // 打斷點與專屬互動沒有結算畫面，學識點入帳改用提示訊息
+                const { pointsBefore, pointsAfter } = academySettlePointsFields(before.committed, next);
+                if (pointsAfter > pointsBefore) this._deps.toast(this._t('points_gain', pointsAfter - pointsBefore));
             }
             this._deps.onChanged?.();
         } finally {
@@ -715,9 +737,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         this._afterStep();
         if (trained && this._sessionHost) {
-            this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names);
+            const reward = this._trainRewardText(before.committed, trained.after);
+            this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names, reward);
         }
         return true;
+    }
+
+    /** 訓練演出的獲得跳字：學識點增量與新師承提示 */
+    private _trainRewardText(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): string {
+        const { pointsBefore, pointsAfter, hintsGained } = academySettlePointsFields(prev, next);
+        return [
+            pointsAfter > pointsBefore ? this._t('points_gain', pointsAfter - pointsBefore) : '',
+            academyHintLineText(this._lookup, hintsGained, (id) => this._deps.tacticName?.(id)),
+        ].filter(Boolean).join('　');
     }
 
     private _afterStep(): void {
@@ -730,12 +762,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /**
-     * 先祖遺風開獎（PROG-2-9183）：這一步新產生第 12 或 24 回合的開獎紀錄時，呼叫一次 onInheritDraw。
+     * 先祖遺風開獎（PROG-2-9183）：這一步新產生期中或弱冠回合的開獎紀錄時，呼叫一次 onInheritDraw。
      * AUTO 模式的打斷由引擎代選，畫面也從這裡拿到結果。
      */
     private _reportInheritDraws(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
         const seen = new Set((prev.ancestralInheritHistory ?? []).map((r) => r.turn));
-        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === 12 || r.turn === 24) && !seen.has(r.turn));
+        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === ACADEMY_GROWTH_RULES.midtermGoal.turn || r.turn === ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn) && !seen.has(r.turn));
         if (fresh) this._deps.onInheritDraw?.(prev, next, this._ancestorNameOf(next));
     }
 
@@ -797,7 +829,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         await this.act({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: option });
     }
 
-    /** 打斷彈窗的選項鈕：只在期中／弱冠（選擇型）生效，點選後高亮，等確認鈕 */
+    /** 打斷彈窗的選項鈕：只在期中／弱冠／季事件（選擇型）生效，點選後高亮，等確認鈕 */
     public selectInterruptOption(index: number): void {
         const snap = this._snapshot();
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || !isChoiceInterrupt(snap.pendingInterrupt)) return;

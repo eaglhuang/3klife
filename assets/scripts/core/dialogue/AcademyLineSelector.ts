@@ -2,7 +2,7 @@
 /**
  * AcademyLineSelector — 學府培育事件 → 台詞情境 → 取句（純邏輯，不依賴 cc）。
  *
- * 流程：事件（出遊、外出相遇、季事件、教官羈絆、彩圈、女神祈禱、期中、結業、療養、受傷、心情、疲勞）
+ * 流程：事件（出遊、外出相遇、季事件、教官羈絆、彩圈、女神祈禱、期中、結業、療養、受傷、心情、疲勞、學府節點 9 類）
  *   → 對照表 academy-line-event-map.json 查出 contextKey
  *   → AcademyLineBank.pickByContext(情境, 學員性格) 取句
  *   → 缺句：同情境依固定順序退回其他性格；都沒有就回空字串（不丟錯）。
@@ -37,7 +37,17 @@ export type AcademyLineEvent =
     | { kind: 'ring'; ring: AcademyRing }
     | { kind: 'prayer'; tier: AcademyPrayerTier }
     | { kind: 'midterm'; met: boolean }
-    | { kind: 'graduation'; grade: AcademyGrade };
+    | { kind: 'graduation'; grade: AcademyGrade }
+    // 學府節點 9 類（#3809 已入庫，對照鍵見 academy-line-event-map.json 的無點號鍵）
+    | { kind: 'enroll' }
+    | { kind: 'training_success' }
+    | { kind: 'training_fail' }
+    | { kind: 'rest' }
+    | { kind: 'summer_camp' }
+    | { kind: 'coming_of_age' }
+    | { kind: 'buy_skill' }
+    | { kind: 'hall_upgrade' }
+    | { kind: 'mentor_thanks' };
 
 export interface AcademyLineEventMap {
     schemaVersion: number;
@@ -91,6 +101,15 @@ export function academyEventMapKey(event: AcademyLineEvent, map: AcademyLineEven
         case 'prayer': return `prayer.${event.tier}`;
         case 'midterm': return `midterm.${event.met ? 'met' : 'miss'}`;
         case 'graduation': return `graduation.${event.grade}`;
+        case 'enroll': return 'enroll';
+        case 'training_success': return 'training.success';
+        case 'training_fail': return 'training.fail';
+        case 'rest': return 'rest';
+        case 'summer_camp': return 'summer_camp';
+        case 'coming_of_age': return 'coming_of_age';
+        case 'buy_skill': return 'buy_skill';
+        case 'hall_upgrade': return 'hall_upgrade';
+        case 'mentor_thanks': return 'mentor_thanks';
         default: return null;
     }
 }

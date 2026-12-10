@@ -2,7 +2,7 @@
   "schemaVersion": "atm.workItem.v0.2",
   "workItemId": "PROG-2-11152",
   "title": "run-cli 全量單元測試接進 CI",
-  "status": "running",
+  "status": "done",
   "milestone": null,
   "dependencies": [],
   "acceptance": [
@@ -111,8 +111,8 @@
     ],
     "findings": []
   },
-  "lastTransitionId": "2026-12-08T04-28-56-026Z-scope-amendment-14c95d0e69ba",
-  "lastTransitionAt": "2026-12-08T04:28:56.026Z",
+  "lastTransitionId": "2026-12-10T14-46-50-176Z-close-738daad1303b",
+  "lastTransitionAt": "2026-12-10T14:46:50.176Z",
   "ledgerContractVersion": "task-ledger/v1",
   "owner": "claude-sonnet-5-5",
   "reservedAt": "2026-12-08T04:25:25.220Z",
@@ -121,7 +121,7 @@
     "actorId": "claude-sonnet-5-5",
     "leaseId": "lease-dd493f6ed990",
     "claimedAt": "2026-12-08T04:25:25.247Z",
-    "heartbeatAt": "2026-12-08T04:25:25.247Z",
+    "heartbeatAt": "2026-12-10T14:46:50.165Z",
     "ttlSeconds": 1800,
     "files": [
       ".atm/history/evidence/PROG-2-11152.*",
@@ -130,34 +130,34 @@
       ".github/workflows/unit-tests.yml",
       "package.json"
     ],
-    "state": "active",
-    "intent": "write",
+    "state": "released",
     "laneSession": {
-      "laneSessionId": "lane-20261208042526-claude-sonnet-5-5-a6b8769fb4",
+      "laneSessionId": "lane-20261210143127-claude-sonnet-5-5-0a3d599c27",
       "status": "active",
       "source": "minted",
-      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261208042526-claude-sonnet-5-5-a6b8769fb4\""
-    }
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261210143127-claude-sonnet-5-5-0a3d599c27\""
+    },
+    "reason": "squash merge brought in same-batch out-of-scope files; files verified harmless"
   },
   "startedAt": "2026-12-08T04:25:25.247Z",
   "startedByActor": "claude-sonnet-5-5",
   "workAdmissionTicket": {
     "schemaId": "atm.workAdmissionTicket.v1",
     "specVersion": "0.1.0",
-    "ticketId": "wat-86e6a920da84e5a7",
-    "ticketDigest": "sha256:86e6a920da84e5a79238b01977e720681418977e8069a31b8799aa880869b0b0",
+    "ticketId": "wat-92bc3ce3fbd1d64c",
+    "ticketDigest": "sha256:92bc3ce3fbd1d64c8c4567cb3f620803da0f29dbda6ae16149ceaeeec6b4199d",
     "taskId": "PROG-2-11152",
     "origin": "claim",
     "actorId": "claude-sonnet-5-5",
-    "laneSessionId": "lane-20261208042526-claude-sonnet-5-5-a6b8769fb4",
+    "laneSessionId": "lane-20261210143127-claude-sonnet-5-5-0a3d599c27",
     "claimGeneration": "lease-dd493f6ed990",
-    "issuedAt": "2026-12-08T04:28:55.545Z",
-    "expiresAt": "2026-12-08T04:58:55.545Z",
+    "issuedAt": "2026-12-10T14:31:26.634Z",
+    "expiresAt": "2026-12-10T15:01:26.634Z",
     "scopeDigest": "sha256:1c8f04fa46eeadc572955bc941df9146ac41735469ef2d8492a05b7d5b164c15",
     "runnerSelection": {
       "runnerKind": "frozen",
       "runnerRef": "release/atm-onefile/atm.mjs",
-      "selectedAt": "2026-12-08T04:28:55.545Z"
+      "selectedAt": "2026-12-10T14:31:26.634Z"
     },
     "grants": [
       {
@@ -235,5 +235,9 @@
     },
     "createdAt": "2026-12-08T04:25:49.577Z",
     "status": "active"
-  }
+  },
+  "closedAt": "2026-12-10T14:46:50.165Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261208042525-claude-sonnet-5-5-PROG-2-11152-8e10c1e3cc",
+  "closeReason": "squash merge brought in same-batch out-of-scope files; files verified harmless"
 }

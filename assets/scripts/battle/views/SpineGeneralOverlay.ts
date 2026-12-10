@@ -1,6 +1,7 @@
 import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp, sys, view } from 'cc';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
+import { ActionClip, UnitAction, UnitPresentationCore, UnitPresentationState } from '../shared/UnitPresentationCore';
+import { MissingClipLogger, VolleyReplay, createVolleyReplay, isSoldierSpinePath, resolveUnitClipName, stepVolleyReplay } from '../shared/SoldierClipFallback';
 import { BOB_SETTLE_SEC, bobSettleFactor, dustBeatsFor, floodDriftSample, stepBobOffset, walkBobPxFor } from '../shared/MoveFeedback';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { getBattleJuice } from '../shared/BattleJuice';
@@ -13,7 +14,7 @@ import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFa
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { hitPushPx, hitShakeAmplitude, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadSkeletonData } from './SpineSharedAtlas';
-import { AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
+import { ATTACK_SPINE_CLIP, AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
@@ -85,6 +86,8 @@ interface Entry {
   fade: { t: number; hold: number; dur: number; base: Color } | null;
   /** 減益持續視覺的身上濾鏡（PROG-2-10253，乘色）；null＝不染。疊在 config.tint 之上取代它，閃白仍照舊疊在這個基礎色上。 */
   persistTint: Color | null;
+  /** 連弩連發（PROG-2-11202）：首發之後依偏移秒數重播攻擊骨架動作；revision 對不上（被受擊、倒地等換掉）就取消。 */
+  volley: (VolleyReplay & { clip: ActionClip | undefined; speed: number; revision: number }) | null;
 }
 
 /** 落腳通知：腳點（與單位節點同一座標系）、面向、是否為帶頭者。 */
@@ -189,6 +192,9 @@ function skeletonOf(node: Node | null | undefined): sp.Skeleton | null {
   return skeleton;
 }
 
+/** 進程共用：疊層每場重建，同一個缺失動作整個遊戲階段只記一次（PROG-2-11202）。 */
+const sharedMissingClipLogger = new MissingClipLogger(m => UCUFLogger.warn(LogCategory.BATTLE, m));
+
 /** 武將與兵種共用的 Cocos/Spine 薄接層；素材路徑與動作皆由設定提供。 */
 export class SpineUnitOverlay {
   private readonly entries = new Map<string, Entry>();
@@ -218,14 +224,15 @@ export class SpineUnitOverlay {
   /** 地面層容器（格子 buff 標記、揚塵）：每幀排序後固定送回最底，依序排在 index 0、1…（PROG-2-9708） */
   private groundNodes: () => ReadonlyArray<Node | null> = () => [];
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
-    private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner) { ensureHitFlashCurve(); }
+    private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner,
+    private readonly clipLog: MissingClipLogger = sharedMissingClipLogger) { ensureHitFlashCurve(); }
 
   public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1, crowd = 0): boolean {
     this.pendingRemovals.delete(id);
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, bobSettleT: Infinity, bobWalking: false, bobSnap: { leader: 0, own: [] }, deploy: null, charge: null, boundary: null, drift: null, fade: null, persistTint: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, bobSettleT: Infinity, bobWalking: false, bobSnap: { leader: 0, own: [] }, deploy: null, charge: null, boundary: null, drift: null, fade: null, persistTint: null, volley: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
@@ -362,6 +369,7 @@ export class SpineUnitOverlay {
       const frozen = entry.freeze > 0;
       if (frozen) entry.freeze = Math.max(0, entry.freeze - dt);
       if (!controlled?.includes(id)) {
+        if (entry.volley && !frozen) this.advanceVolley(entry, dt);
         const state = entry.core.step(frozen ? 0 : dt);
         this.apply(entry, state);
         this.emitFootfalls(id, entry, state, dt);
@@ -415,20 +423,40 @@ export class SpineUnitOverlay {
   }
 
   /** attackStyle 只對 'attack' 有效：依兵種風格播分動作，缺動作時退回通用攻擊動作（PROG-2-9400）。 */
-  public play(id: string, action: UnitAction, attackStyle?: AttackStyle, plan?: { clip: string | null; timeScale: number } | null): boolean {
+  public play(id: string, action: UnitAction, attackStyle?: AttackStyle, plan?: { clip: string | null; timeScale: number; volleys?: readonly number[] } | null): boolean {
     const entry = this.entries.get(id);
     if (!entry?.node?.isValid) return false;
     const runtime = entry.node.getComponent(sp.Skeleton)?.skeletonData?.getRuntimeData();
     const has = (name: string): boolean => !!runtime?.findAnimation(name);
-    if (!has(resolveClipName(entry.config.clips[action], has))) return false;
+    const resolved = resolveUnitClipName(entry.config.path, action, entry.config.clips[action], has);
+    if (!has(resolved)) return false;
     // PROG-2-11072：兵種攻擊檔案指定了分動作就用它（plan.clip），並套動畫倍率；沒有就照風格預設
     const clip = action === 'attack' && attackStyle
       ? (plan?.clip ? pickAttackClipByName(plan.clip, entry.config.clips.attack, has) : pickAttackClip(attackStyle, entry.config.clips.attack, has)) : undefined;
     const speed = action === 'attack' && plan ? plan.timeScale : 1;
-    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') entry.core.play(action, clip, speed);
+    // PROG-2-11202：小兵缺兵種分動作會靜默改播通用攻擊，這裡留一次紀錄
+    const wanted = clip && attackStyle ? plan?.clip || ATTACK_SPINE_CLIP[attackStyle] : null;
+    if (wanted && !has(wanted) && isSoldierSpinePath(entry.config.path)) this.clipLog.note(entry.config.path, wanted, resolved);
+    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') {
+      entry.core.play(action, clip, speed);
+      const replay = action === 'attack' ? createVolleyReplay(plan?.volleys) : null;
+      entry.volley = replay ? { ...replay, clip, speed, revision: entry.core.snapshot().revision } : null;
+    }
     // 倒地時不再抖動閃色，避免和 fall、boom 疊在一起（下一次 apply 會把顏色刷回正常）
     if (action === 'fall') entry.hit = null;
     return true;
+  }
+
+  /** 連發重播（PROG-2-11202）：只重播骨架動作，音效與箭由呼叫端各自排程，不碰傷害與回合節奏。 */
+  private advanceVolley(entry: Entry, dt: number): void {
+    const volley = entry.volley;
+    if (!volley) return;
+    if (entry.core.snapshot().revision !== volley.revision) { entry.volley = null; return; }
+    if (stepVolleyReplay(volley, dt)) {
+      entry.core.play('attack', volley.clip, volley.speed);
+      volley.revision = entry.core.snapshot().revision;
+    }
+    if (volley.offsets.length === 0) entry.volley = null;
   }
 
   /** 施法：骨架有專屬施法動作（config.castClip，騎乘包的通用 cast）就播它，否則沿用通用攻擊動作（PROG-2-9993）。 */
@@ -730,12 +758,12 @@ export class SpineUnitOverlay {
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();
     const skin = state.facing < 0 && entry.config.mirrorSkin && runtime?.findSkin(entry.config.mirrorSkin) ? entry.config.mirrorSkin : 'default';
-    const name = resolveClipName(state.clip, n => !!runtime?.findAnimation(n));
+    const name = resolveUnitClipName(entry.config.path, state.action, state.clip, n => !!runtime?.findAnimation(n));
     const hasClip = !!runtime?.findAnimation(name);
     if (skinChanged) { skeleton.setSkin(skin); entry.facing = state.facing; }
     if (clipChanged) {
       if (hasClip) skeleton.setAnimation(0, name, state.clip.loop);
-      else UCUFLogger.warn(LogCategory.BATTLE, `[SpineUnitOverlay] 缺少動作 ${name}: ${entry.config.path}`);
+      if (name !== state.clip.name || !hasClip) this.clipLog.note(entry.config.path, state.clip.name, hasClip ? name : null);
       entry.revision = state.revision;
     }
     const speed = entry.freeze > 0 ? 0 : state.animationSpeed;
@@ -875,7 +903,9 @@ export class SpineUnitOverlay {
       }
       const runtime = data.getRuntimeData();
       const has = (name: string): boolean => !!runtime?.findAnimation(name);
-      const missing = Object.values(entry.config.clips).map(clip => resolveClipName(clip, has)).find(name => !has(name));
+      // 小兵缺個別動作改播後備（PROG-2-11202），連後備都沒有（或缺 idle）才整副判定失敗
+      const missing = (Object.keys(entry.config.clips) as UnitAction[])
+        .map(action => resolveUnitClipName(entry.config.path, action, entry.config.clips[action], has)).find(name => !has(name));
       if (missing) {
         this.failed.add(entry.config.path);
         this.warner.warn(entry.config.path, id, `素材缺少共用動作 ${missing}`);
