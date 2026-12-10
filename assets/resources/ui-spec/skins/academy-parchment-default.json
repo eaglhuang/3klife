@@ -95,6 +95,163 @@
       "color": "#7A5C3A",
       "overflow": "CLAMP",
       "isBold": true
+    },
+    "academy.ux.course.clear": {
+      "kind": "color-rect",
+      "color": "#FFFDF5",
+      "alpha": 0
+    },
+    "academy.ux.bar.track": {
+      "kind": "color-rect",
+      "color": "#E0D3B2",
+      "alpha": 255
+    },
+    "academy.ux.bar.energy": {
+      "kind": "color-rect",
+      "color": "#B5402A",
+      "alpha": 255
+    },
+    "academy.ux.bar.turnTrack": {
+      "kind": "color-rect",
+      "color": "#4A3A2A",
+      "alpha": 255
+    },
+    "academy.ux.bar.turn": {
+      "kind": "color-rect",
+      "color": "#C9A34E",
+      "alpha": 255
+    },
+    "academy.ux.button.next.bg": {
+      "kind": "color-rect",
+      "color": "#3F7A6B",
+      "alpha": 255
+    },
+    "academy.ux.button.danger.bg": {
+      "kind": "color-rect",
+      "color": "#B5402A",
+      "alpha": 255
+    },
+    "academy.ux.label.topbarSub": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#D8C9A6",
+      "overflow": "SHRINK"
+    },
+    "academy.ux.label.topbarCenter": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 38,
+      "color": "#F3E9D2",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "horizontalAlign": "CENTER"
+    },
+    "academy.ux.label.btnInk": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 38,
+      "color": "#2B2118",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "horizontalAlign": "CENTER"
+    },
+    "academy.ux.label.wrapCenter": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#2B2118",
+      "overflow": "SHRINK",
+      "enableWrapText": true,
+      "horizontalAlign": "CENTER"
+    },
+    "academy.ux.label.wrapLeft": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 38,
+      "color": "#2B2118",
+      "overflow": "SHRINK",
+      "enableWrapText": true
+    },
+    "academy.ux.label.course": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#2B2118",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "horizontalAlign": "CENTER"
+    },
+    "academy.ux.label.strip": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#7A5C3A",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.ux.label.stripBias": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#B5402A",
+      "overflow": "SHRINK",
+      "horizontalAlign": "RIGHT"
+    },
+    "academy.ux.label.chip": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#8A7150",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER"
+    },
+    "academy.ux.label.noticeSmall": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#B5402A",
+      "overflow": "SHRINK",
+      "enableWrapText": true
+    },
+    "academy.ux.label.guideName": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#5B4630",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "horizontalAlign": "CENTER"
+    },
+    "academy.ux.label.tag": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#F8F1DE",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "horizontalAlign": "CENTER"
+    },
+    "academy.ux.label.marquee": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#F3E9D2",
+      "overflow": "SHRINK",
+      "enableWrapText": true
     }
   }
 }

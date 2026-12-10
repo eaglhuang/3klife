@@ -6072,5 +6072,9 @@
   "ui.academy.gratitude.none": "尚未結下師恩",
   "ui.academy.gratitude.note": "與教官的好感越深，結業時留下的師恩越厚，會加在道場傳承上。",
   "ui.general.bloodline.ancestors": "14 人矩陣：",
-  "ui.general.bloodline.ancestors_hint": "🔒 點擊展開後顯示完整血統矩陣"
+  "ui.general.bloodline.ancestors_hint": "🔒 點擊展開後顯示完整血統矩陣",
+  "ui.academy.stage.goal.score": "評級分 {0} / {1}",
+  "ui.academy.ux.student_title": "學子",
+  "ui.academy.ux.mood_title": "心情",
+  "ui.academy.ux.energy_line": "精力 {0} / {1}"
 }

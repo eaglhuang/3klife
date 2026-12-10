@@ -11,6 +11,7 @@ import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { academyHomeView } from './AcademyHomeView';
 import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
 import { chronicleLineText } from './AcademyChronicleText';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
@@ -637,7 +638,12 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
     texts.acGuideOkLabel = t('guide.ok');
     texts.acGuideSkipLabel = t('guide.skip');
-    return { texts, actives, enabled, fills };
+    // 羊皮紙主畫面新增欄位（學子面板、五維標題、引導官名、回合進度條；PROG-2-11370）
+    const home = academyHomeView({
+        snapshot: s, childName: vm.childName, academyId: s.academyId, turnShown, mode: vm.mode,
+        moodLabels: Object.fromEntries(['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'].map((id) => [id, t(`sess.mood.${id}`)])),
+    }, lookup);
+    return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills } };
 }
 
 /** 導覽文字：語系有就用語系，沒有退回導覽資料檔的繁中 */

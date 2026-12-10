@@ -540,7 +540,8 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB && view.enabled.btnAcEventA && view.enabled.btnAcEventB);
         assert.isFalse(view.actives.acInterruptBox);
         assert.isFalse(view.enabled.btnAcRest);
-        assert.contains(view.texts.acSessEnergy, '心情 80（絕佳）');
+        assert.equals('絕佳', view.texts.acMoodChip_EXCELLENT);
+        assert.contains(view.texts.acSessEnergy, '精力 100 / 100');
     });
 
     suite.test('季事件彈窗：標題與兩個選項有字；沒點選按確認不結算，點 B 再確認就結算 B', async () => {

@@ -6072,5 +6072,9 @@
   "ui.academy.gratitude.none": "まだ師恩はありません",
   "ui.academy.gratitude.note": "教官との絆が深いほど、卒業時に残る師恩も厚くなり、道場の傳承に加わります。",
   "ui.general.bloodline.ancestors": "14人マトリクス：",
-  "ui.general.bloodline.ancestors_hint": "🔒 タップで完全な血統マトリクスを表示"
+  "ui.general.bloodline.ancestors_hint": "🔒 タップで完全な血統マトリクスを表示",
+  "ui.academy.stage.goal.score": "評価点 {0} / {1}",
+  "ui.academy.ux.student_title": "学子",
+  "ui.academy.ux.mood_title": "気分",
+  "ui.academy.ux.energy_line": "気力 {0} / {1}"
 }

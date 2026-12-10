@@ -6072,5 +6072,9 @@
   "ui.academy.gratitude.none": "No gratitude left yet",
   "ui.academy.gratitude.note": "The closer you grow with your mentors, the deeper the gratitude they leave you when you graduate, which carries into your dojo lineage.",
   "ui.general.bloodline.ancestors": "14-ancestor matrix: ",
-  "ui.general.bloodline.ancestors_hint": "🔒 Tap to expand the full bloodline matrix"
+  "ui.general.bloodline.ancestors_hint": "🔒 Tap to expand the full bloodline matrix",
+  "ui.academy.stage.goal.score": "Rating score {0} / {1}",
+  "ui.academy.ux.student_title": "Student",
+  "ui.academy.ux.mood_title": "Mood",
+  "ui.academy.ux.energy_line": "Energy {0} / {1}"
 }
