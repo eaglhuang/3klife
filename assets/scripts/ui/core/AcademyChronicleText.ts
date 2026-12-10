@@ -9,7 +9,13 @@
  * 本模組在顯示時把這些鍵換成四語系文字，不改存檔內容；舊存檔的紀事同樣套用。
  * 未知的內部鍵一律換成 `ui.academy.chronicle.unknown`，不外露原字串。
  */
-import type { AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import {
+    ACADEMY_CHRONICLE_TITLE_ZH_TW,
+    academyChronicleTitleKey,
+    chronicleKindOf,
+    type AcademyChronicleKind,
+    type AcademyStatKey,
+} from '../../core/systems/nurture/AcademyTypes';
 import {
     academyStatDisplayName,
     aptitudeTargetDisplayName,
@@ -21,6 +27,7 @@ export type AcademyChronicleTextLookup = AcademyInheritTextLookup;
 
 /** 紀事條目最小形狀（對應 AcademyChronicle 的顯示欄位） */
 export interface AcademyChronicleLike {
+    kind?: AcademyChronicleKind;
     title: string;
     description?: string;
     turn: number;
@@ -74,8 +81,10 @@ export function humanizeChronicleKeys(text: string, lookup: AcademyChronicleText
         .trim();
 }
 
-/** 紀事的標題（引擎標題多為中文，這裡只清掉殘留鍵名） */
+/** 紀事的標題：有 kind 時由語系表產生（舊存檔用對照表推回 kind）；沒有 kind 的紀錄只清掉殘留鍵名 */
 export function chronicleTitleText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    const kind = chronicleKindOf(entry);
+    if (kind) return textOf(lookup, academyChronicleTitleKey(kind), ACADEMY_CHRONICLE_TITLE_ZH_TW[kind]);
     return humanizeChronicleKeys(entry.title, lookup, idName);
 }
 

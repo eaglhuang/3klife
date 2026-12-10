@@ -19,6 +19,7 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { normalizeAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
+import { ACADEMY_CHRONICLE_LEGACY_TITLE_KIND, chronicleKindOf } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import type { AcademyGoddessPrayerResult } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
 import type { GameTimeState } from '../assets/scripts/core/systems/GameClock';
 
@@ -91,8 +92,10 @@ function playUntil(start: AcademyStateSnapshot, untilTurn: number): PlayLog {
     return { kinds, final: state };
 }
 
-function chronicleCount(state: AcademyStateSnapshot, title: string): number {
-    return state.chronicles.filter((c) => c.title === title).length;
+/** 以繁中標題指定類別（PROG-2-11572：比對 kind，舊紀錄以對照表推回） */
+function chronicleCount(state: AcademyStateSnapshot, zhTitle: string): number {
+    const kind = ACADEMY_CHRONICLE_LEGACY_TITLE_KIND[zhTitle];
+    return state.chronicles.filter((c) => chronicleKindOf(c) === kind).length;
 }
 
 export function createAcademyScheduleMigrationSuite(): TestSuite {
