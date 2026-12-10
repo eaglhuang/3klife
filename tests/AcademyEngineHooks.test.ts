@@ -98,7 +98,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         const { after } = findSprainedChild();
         assert.equals('sprain', after.injury!.kind, '扭傷');
         assert.equals(ACADEMY_INJURY_RULES.sprain.durationTurns, after.injury!.turnsLeft, '受傷當回合不先扣');
-        assert.isTrue(after.chronicles.some((c) => c.title === '操練扭傷'), '留下紀事');
+        assert.isTrue(after.chronicles.some((c) => c.kind === 'TRAIN_SPRAIN'), '留下紀事');
     });
 
     suite.test('受傷擲骰不動引擎種子鏈（啟用前後種子與步數相同）', () => {
@@ -116,7 +116,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
             s = resolveAcademyAction(s, { actionType: 'TRAIN', targetStat: 'int' });
         }
         assert.equals('none', s.injury!.kind, '傷滿痊癒');
-        assert.isTrue(s.chronicles.some((c) => c.title === '傷勢痊癒'), '留下痊癒紀事');
+        assert.isTrue(s.chronicles.some((c) => c.kind === 'INJURY_HEALED'), '留下痊癒紀事');
     });
 
     suite.test('受傷時休息（保健室歇息）立刻痊癒', () => {
@@ -160,7 +160,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         }
         const extra = resolveAcademyAction(s, { actionType: 'REST' });
         assert.equals(rules.turns, extra.summerCamp!.turnsDone, '滿了不再加');
-        assert.isTrue(extra.chronicles.some((c) => c.title === '夏訓結束'), '留下夏訓結束紀事');
+        assert.isTrue(extra.chronicles.some((c) => c.kind === 'SUMMER_CAMP_END'), '留下夏訓結束紀事');
     });
 
     suite.test('夏訓方針倍率乘進訓練收益，練完後恢復原收益', () => {
@@ -237,7 +237,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.equals(1, final.goddessPrayer!.results[0].year, '第 1 學年');
         for (const k of ACADEMY_STAT_KEYS) assert.isTrue(final.stats[k] >= beforeMid.stats[k], `${k} 不減`);
         assert.equals(0, Object.keys(final.yearTrainByStat!).length, '新學年累計歸零');
-        assert.isTrue(final.chronicles.some((c) => c.title === '女神祈禱'), '留下祈禱紀事');
+        assert.isTrue(final.chronicles.some((c) => c.kind === 'GODDESS_PRAYER'), '留下祈禱紀事');
     });
 
     suite.test('結業年也祈禱，兩學年各一次，結業評級用祈禱後五維', () => {
@@ -246,7 +246,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.equals(2, final.goddessPrayer!.results.length, "兩學年各一次");
         assert.isTrue(final.goddessPrayer!.results[1].isFinalYear === true, "第二學年為結業年");
         const grade = academyGradeOf(final.stats, midtermMissRatingDeduction(final.midtermMissed));
-        const last = final.chronicles.filter((c) => c.title === '女神祈禱').pop()!;
+        const last = final.chronicles.filter((c) => c.kind === 'GODDESS_PRAYER').pop()!;
         assert.isTrue(last.description.includes(`評級 ${grade}`), '祈禱紀事的評級與祈禱後五維算出的一致');
     });
 
@@ -354,7 +354,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.isTrue(after.burstState!.triggered >= 1, 'steady 方針保底至少一次');
         const gain = ACADEMY_STAT_KEYS.reduce((sum, k) => sum + after.stats[k] - control.stats[k], 0);
         assert.isTrue(gain >= 8, `屬性總增加至少 8，實得 ${gain}`);
-        assert.isTrue(after.chronicles.some((c) => c.title === '傳承爆發'), '編年有傳承爆發');
+        assert.isTrue(after.chronicles.some((c) => c.kind === 'LINEAGE_BURST'), '編年有傳承爆發');
     });
 
     suite.test('burstcalib：不是爆發回合（舊 13 回合）或沒有爆發資料時完全不動', () => {

@@ -336,6 +336,18 @@
                   "bottom": "0.5%"
                 },
                 "styleSlot": "academy.ux.label.noticeSmall"
+              },
+              {
+                "type": "label",
+                "name": "AcLineBubble",
+                "id": "acLineBubble",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "40%",
+                  "bottom": "46%"
+                },
+                "styleSlot": "academy.ux.label.noticeSmall"
               }
             ]
           },
