@@ -19,6 +19,8 @@ import {
 } from '../shared/UnitStatusIcons';
 import type { LocalExtent } from '../shared/GeneralPlateAvoidance';
 import { getBattleUiFeedback, statusBadgeTexts, type Rgba } from '../shared/BattleUiFeedback';
+import { battleGlyphLabel } from '../shared/BattleLogLabel';
+import { battleTr } from './BattleTr';
 
 /**
  * 圖示邊長（名牌座標）。名牌本身縮 0.7、再乘戰場透視，36 實際只剩約 22px、手機約 9px 看不清，
@@ -328,7 +330,7 @@ export class UnitStatusIconBar {
       drawStatusIconDisc(slot.graphics, ICON_SIZE / 2, entry.isDebuff);
     }
     if (slot.disc) slot.disc.color = entry.isDebuff ? DEBUFF_DISC_TINT : Color.WHITE;
-    slot.label.string = entry.glyph;
+    slot.label.string = battleGlyphLabel(entry.glyph, battleTr);
     slot.label.color = statusIconTextColor(entry.isDebuff);
   }
 }

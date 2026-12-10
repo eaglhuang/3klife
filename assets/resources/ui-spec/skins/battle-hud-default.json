@@ -146,6 +146,7 @@
       "lineHeight": 18,
       "color": "secondaryLight",
       "horizontalAlign": "LEFT",
+      "overflow": "SHRINK",
       "outlineColor": "outlineHeavy",
       "outlineWidth": 2
     },
