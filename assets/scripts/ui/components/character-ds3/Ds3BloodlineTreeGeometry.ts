@@ -24,12 +24,3 @@ export function ds3BloodlineRegion(hostWidth: number, hostHeight: number): Ds3Bl
     const width = Math.max(0, hostWidth - DS3_RIGHT_COLUMN_WIDTH);
     return { x: -hostWidth / 2 + width / 2, width, height: hostHeight };
 }
-
-/** 樹內容（設計解析度下的左區）的寬高；區域縮小時整棵樹等比縮放，不超出左區、不蓋到右欄 */
-export const DS3_TREE_BASE_WIDTH = DS3_DESIGN_WIDTH - DS3_RIGHT_COLUMN_WIDTH;
-export const DS3_TREE_BASE_HEIGHT = DS3_DESIGN_HEIGHT;
-
-/** 等比縮放係數：區域夠大時維持 1（不放大糊字），太小時縮到剛好塞進去 */
-export function ds3ContentScale(region: Ds3BloodlineRegion): number {
-    return Math.max(0, Math.min(1, region.width / DS3_TREE_BASE_WIDTH, region.height / DS3_TREE_BASE_HEIGHT));
-}
