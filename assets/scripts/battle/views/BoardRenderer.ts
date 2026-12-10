@@ -1,9 +1,9 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset, director, Director } from 'cc';
-import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { loadReduceMotionPref, onReduceMotionChanged } from '../../core/systems/BattleSettingsView';
 import { releaseImpactFxMaterial } from './BoardImpactFxMaterial';
-import { decorativeFxEnabled, reduceMotionPulseAmp } from '../shared/ReduceMotionGate';
+import { decorativeFxEnabled, reduceMotionPulseAmp, reduceMotionPulseParams } from '../shared/ReduceMotionGate';
 import { BattleTactic, Faction, GAME_CONFIG } from '../../core/config/Constants';
 import { BattleState } from '../models/BattleState';
 
@@ -15,6 +15,14 @@ import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
 import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
 import { scheduleDeferredMaterialRelease } from '../shared/DeferredMaterialRelease';
 const { ccclass, property } = _decorator;
+
+/** 地形循環材質的基礎脈動參數（x, amp, z, w）；amp 會依「減少動態」偏好歸 0。 */
+const TERRAIN_PULSE_BASE = {
+    lightning: [1.8, 0.4, 0.45, 0.68],
+    poison: [0.58, 0.38, 0.24, 0.68],
+    wind: [0.9, 0.35, 0.42, 0.7],
+    ice: [0.86, 0.42, 0.34, 0.74],
+} as const;
 
 interface TileBuffFxView {
     node: Node;
@@ -152,6 +160,8 @@ export class BoardRenderer extends Component {
     private ownedCellMaterials: Set<Material> = new Set();
     private staleCellMaterials: Material[] = [];
     private hasLoggedFloodRenderStateDebug: boolean = false;
+    /** 「減少動態」偏好變更的取消訂閱函式（onDestroy 時呼叫） */
+    private unsubReduceMotion: (() => void) | null = null;
 
     onLoad() {
         // 確保此節點本身也在 DEFAULT layer，Camera 才照得到
@@ -160,9 +170,13 @@ export class BoardRenderer extends Component {
         this.loadBoardEffect();
         this.initMaterials();
         this.createBoard('initial-load');
+        // 戰鬥中途切換「減少動態」時，已快取的地形材質脈動即時重設
+        this.unsubReduceMotion = onReduceMotionChanged((enabled) => this.refreshTerrainPulse(enabled));
     }
 
     onDestroy(): void {
+        this.unsubReduceMotion?.();
+        this.unsubReduceMotion = null;
         this.unschedule(this._tickDeployPulse);
         this.clearActiveImpactFx('component-destroy');
         this.tileBuffFxViews.forEach((view) => {
@@ -415,6 +429,27 @@ export class BoardRenderer extends Component {
         return material;
     }
 
+    /** 依減少動態偏好組出地形材質的 pulseParams（振幅歸 0 時即靜態）。 */
+    private terrainPulseVec(base: readonly [number, number, number, number], reduceMotion: boolean): Vec4 {
+        const p = reduceMotionPulseParams(base, reduceMotion);
+        return new Vec4(p[0], p[1], p[2], p[3]);
+    }
+
+    /** 偏好變更時重設已快取的四組地形材質脈動（未建立的材質略過，建立時會以當下偏好讀取）。 */
+    private refreshTerrainPulse(reduceMotion: boolean): void {
+        const targets: Array<[Material | null, readonly [number, number, number, number]]> = [
+            [this.lightningArcFillMaterial, TERRAIN_PULSE_BASE.lightning],
+            [this.poisonFogFillMaterial, TERRAIN_PULSE_BASE.poison],
+            [this.windVortexFillMaterial, TERRAIN_PULSE_BASE.wind],
+            [this.iceCrystalFillMaterial, TERRAIN_PULSE_BASE.ice],
+        ];
+        for (const [material, base] of targets) {
+            if (material) {
+                material.setProperty('pulseParams', this.terrainPulseVec(base, reduceMotion));
+            }
+        }
+    }
+
     private tryEnsureLightningArcMaterial(battleTactic: BattleTactic): void {
         if (battleTactic !== BattleTactic.NightRaid) {
             return;
@@ -466,7 +501,7 @@ export class BoardRenderer extends Component {
         material.setProperty('arcColor', new Vec4(0.62, 0.86, 1.0, 0.9));
         material.setProperty('uvTiling', new Vec4(1.35, 1.35, 0.0, 0.0));
         material.setProperty('arcParams', new Vec4(0.26, 9.0, 0.1, 1.0));
-        material.setProperty('pulseParams', new Vec4(1.8, reduceMotionPulseAmp(0.4, loadReduceMotionPref()), 0.45, 0.68));
+        material.setProperty('pulseParams', this.terrainPulseVec(TERRAIN_PULSE_BASE.lightning, loadReduceMotionPref()));
         material.setProperty('worldParams', new Vec4(0.14, 0.14, 0.9, 0.75));
         return material;
     }
@@ -529,7 +564,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.18, 1.18, 0.0, 0.0));
         material.setProperty('flowParams', new Vec4(0.085, 0.035, 2.6, 0.72));
         material.setProperty('densityParams', new Vec4(0.4, 0.8, 0.56, 0.18));
-        material.setProperty('pulseParams', new Vec4(0.58, reduceMotionPulseAmp(0.38, loadReduceMotionPref()), 0.24, 0.68));
+        material.setProperty('pulseParams', this.terrainPulseVec(TERRAIN_PULSE_BASE.poison, loadReduceMotionPref()));
         material.setProperty('worldParams', new Vec4(0.12, 0.12, 0.9, 0.82));
         return material;
     }
@@ -592,7 +627,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.36, 1.36, 0.0, 0.0));
         material.setProperty('swirlParams', new Vec4(0.16, 0.72, 2.4, 0.28));
         material.setProperty('streakParams', new Vec4(3.8, 0.44, 0.24, 0.66));
-        material.setProperty('pulseParams', new Vec4(0.9, reduceMotionPulseAmp(0.35, loadReduceMotionPref()), 0.42, 0.7));
+        material.setProperty('pulseParams', this.terrainPulseVec(TERRAIN_PULSE_BASE.wind, loadReduceMotionPref()));
         material.setProperty('worldParams', new Vec4(0.11, 0.11, 0.9, 0.82));
         return material;
     }
@@ -655,7 +690,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.18, 1.18, 0.0, 0.0));
         material.setProperty('flowParams', new Vec4(0.06, 0.028, 2.1, 0.64));
         material.setProperty('facetParams', new Vec4(1.55, 0.32, 0.18, 0.72));
-        material.setProperty('pulseParams', new Vec4(0.86, reduceMotionPulseAmp(0.42, loadReduceMotionPref()), 0.34, 0.74));
+        material.setProperty('pulseParams', this.terrainPulseVec(TERRAIN_PULSE_BASE.ice, loadReduceMotionPref()));
         material.setProperty('worldParams', new Vec4(0.12, 0.12, 0.9, 0.82));
         return material;
     }

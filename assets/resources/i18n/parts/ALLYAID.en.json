@@ -1,0 +1,6 @@
+{
+  "worldstage.allyaid.askhelp.ask": "A letter from {lord}: {enemy} is attacking us. Please send someone to help.",
+  "worldstage.allyaid.askhelp.thanks": "I won't forget this favor.",
+  "worldstage.allyaid.askhelp.decline.honor": "We swore to be allies. How can you stand by and watch...",
+  "worldstage.allyaid.askhelp.decline.other": "Fine, then... maybe next time."
+}
