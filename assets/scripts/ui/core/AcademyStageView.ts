@@ -8,7 +8,7 @@
  *
  * Unity 對照：像 Presenter 產出的 ViewModel，MonoBehaviour 只負責畫。
  */
-import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, chronicleKindOf, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction } from '../../core/systems/nurture/AcademyGraduation';
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
@@ -188,8 +188,8 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
 
 /** 期中結果看紀事（引擎在考評時寫「期中達標／期中未達標」） */
 function midtermHistory(snapshot: Readonly<AcademyStateSnapshot>, t: T): string {
-    if (snapshot.chronicles.some((c) => c.title === '期中達標')) return t(`${K}midterm_done.met`);
-    if (snapshot.chronicles.some((c) => c.title === '期中未達標')) return t(`${K}midterm_done.missed`);
+    if (snapshot.chronicles.some((c) => chronicleKindOf(c) === 'MIDTERM_MET')) return t(`${K}midterm_done.met`);
+    if (snapshot.chronicles.some((c) => chronicleKindOf(c) === 'MIDTERM_MISSED')) return t(`${K}midterm_done.missed`);
     return '';
 }
 

@@ -79,14 +79,14 @@ export function createLineageAcademyBurstWiringSuite(): TestSuite {
         const after = resolveAcademyAction(snap, REST);
         assert.isTrue(after.burstState !== undefined, '有 burstState');
         assert.equals(JSON.stringify([19]), JSON.stringify(after.burstState!.done), '第 19 回合已爆發');
-        assert.isTrue(after.chronicles.some((c) => c.title === '傳承爆發'), '編年有傳承爆發');
+        assert.isTrue(after.chronicles.some((c) => c.kind === 'LINEAGE_BURST'), '編年有傳承爆發');
     });
 
     suite.test('burstfill：沒有傳承的孩子在第 19 回合不觸發爆發', () => {
         const snap = attachAcademyLineageBurst(makeSnapshot('no-lineage-19', { currentTurn: 19 }), undefined);
         const after = resolveAcademyAction(snap, REST);
         assert.isTrue(after.burstState === undefined, '沒有傳承不爆發');
-        assert.isTrue(!after.chronicles.some((c) => c.title === '傳承爆發'), '編年無傳承爆發');
+        assert.isTrue(!after.chronicles.some((c) => c.kind === 'LINEAGE_BURST'), '編年無傳承爆發');
     });
 
     suite.test('burstfill：存檔重入後同一爆發回合不重發', () => {

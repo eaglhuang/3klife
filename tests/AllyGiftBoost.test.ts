@@ -2,6 +2,9 @@
  * AllyGiftBoost.test.ts — 盟軍附禮換答應率純邏輯單元測試：反應加成、個性修正、上限下限、退還、一季有效。
  */
 import { assert, TestSuite } from './TestRunner';
+import * as fs from 'fs';
+import * as path from 'path';
+import { AidNationInput, AllyAidTuning, rollAidResponse } from '../assets/scripts/core/systems/AllyAidDecision';
 import {
     EMPTY_ALLY_GIFT_STATE,
     allyGiftTermFor,
@@ -15,6 +18,25 @@ import {
 
 const NEUTRAL_PERSONALITY = { greed: 50, honor: 50 };
 const GREEDY_HONORABLE = { greed: 80, honor: 85 };
+const AID_TUNING_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'world-stage', 'ally-aid-tuning.json');
+
+function loadAidTuning(): AllyAidTuning {
+    return JSON.parse(fs.readFileSync(AID_TUNING_PATH, 'utf8')) as AllyAidTuning;
+}
+
+/** 送禮派兵測試用盟友：中性個性、有可派武將、兵力充足，機率落在 pMin～pMax 之間不被夾。 */
+function aidNation(): AidNationInput {
+    return {
+        nationId: 'shu',
+        relation: 50,
+        personality: { aggression: 50, honor: 50, caution: 50 },
+        troops: 3000,
+        busyAtWar: false,
+        recentLoss: false,
+        pestersThisSeason: 0,
+        officers: [{ generalId: 'g1', power: 800, blocked: false }],
+    };
+}
 
 export function createAllyGiftBoostSuite(): TestSuite {
     const suite = new TestSuite('AllyGiftBoost');
@@ -105,6 +127,30 @@ export function createAllyGiftBoostSuite(): TestSuite {
         const after = attachAllyGift(before, { nationId: 'liu_bei', season: 10, tone: 'like', personality: NEUTRAL_PERSONALITY });
         assert.equals(0, before.pending.length);
         assert.equals(1, after.pending.length);
+    });
+
+    suite.test('派兵決策：有送禮時答應機率在計算前加上 giftTerm；無送禮為基準', () => {
+        const aidT = loadAidTuning();
+        const n = aidNation();
+        const base = rollAidResponse({ battleId: 'W-1', nation: n, cooldowns: {}, season: 10, tuning: aidT }).chance;
+        const state = attachAllyGift(EMPTY_ALLY_GIFT_STATE, { nationId: 'shu', season: 10, tone: 'like', personality: NEUTRAL_PERSONALITY });
+        const gifted = rollAidResponse({
+            battleId: 'W-1', nation: n, cooldowns: {}, season: 10, tuning: aidT,
+            bonuses: { gifts: createAllyGiftTermReader(() => state) },
+        }).chance;
+        assert.inRange(gifted - base, 0.0999, 0.1001, '一般個性的 like 加 0.10');
+    });
+
+    suite.test('派兵決策：honor ≥ 80 的送禮加成為 ×0.7（like → 0.07）', () => {
+        const aidT = loadAidTuning();
+        const n = aidNation();
+        const base = rollAidResponse({ battleId: 'W-2', nation: n, cooldowns: {}, season: 10, tuning: aidT }).chance;
+        const state = attachAllyGift(EMPTY_ALLY_GIFT_STATE, { nationId: 'shu', season: 10, tone: 'like', personality: { greed: 50, honor: 80 } });
+        const gifted = rollAidResponse({
+            battleId: 'W-2', nation: n, cooldowns: {}, season: 10, tuning: aidT,
+            bonuses: { gifts: createAllyGiftTermReader(() => state) },
+        }).chance;
+        assert.inRange(gifted - base, 0.0699, 0.0701, 'honor 80 → 0.10 × 0.7 = 0.07');
     });
 
     return suite;
