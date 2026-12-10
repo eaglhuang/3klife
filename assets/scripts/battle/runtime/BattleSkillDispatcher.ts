@@ -47,6 +47,8 @@ import { ultimateCastLine, ultimateVitalityLowLine } from '../../core/systems/Ul
 export const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
 export const ULTIMATE_USED_LINE = '此奧義本場已施放過';
 export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
+/** 精力耗盡（非究極奧義的戰法）擋下時的戰報／吐司字；畫面端經 fixedLineText 換成當前語系 */
+export const VITALITY_EXHAUSTED_LINE = '精力耗盡，無法發動戰法';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
 import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
@@ -551,7 +553,7 @@ export class BattleSkillDispatcher {
     if (canPerformAction(band, action)) return { allowed: true, reason: '' };
     return {
       allowed: false,
-      reason: action === 'ultimate-tactic' ? ultimateVitalityLowLine(general.name) : '精力耗盡，無法發動戰法',
+      reason: action === 'ultimate-tactic' ? ultimateVitalityLowLine(general.name) : VITALITY_EXHAUSTED_LINE,
     };
   }
 

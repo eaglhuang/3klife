@@ -31,7 +31,7 @@ import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
 import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
-import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel } from '../shared/BattleLogLabel';
+import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../shared/BattleLogLabel';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { debuffHitFxAllowed } from '../shared/ReduceMotionGate';
@@ -44,7 +44,7 @@ import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlaySta
 import { DELEGATE_OFF_LINE, describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { TALLY_TIERS } from '../../core/systems/TallyCardStyle';
 import { wisdomMeterValueText, WISDOM_SURGE_MORALE } from '../shared/WisdomMeter';
-import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE } from '../runtime/BattleSkillDispatcher';
+import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE, VITALITY_EXHAUSTED_LINE } from '../runtime/BattleSkillDispatcher';
 import { strategistHudInputOf } from '../shared/StrategistHudSource';
 import { selfBurstNoticeText, type SelfBurstChangedEvent } from '../shared/SelfBurstWindow';
 import { teamAuraNoticeText, type TeamAuraChangedEvent } from '../shared/TeamAura';
@@ -261,6 +261,7 @@ const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
   [TACTIC_CONDITION_BLOCKED_LINE, 'battle.log.tactic_condition_blocked'],
   [ULTIMATE_USED_LINE, 'battle.log.ultimate_used'],
   [RETREAT_BLOCKED_LINE, 'battle.log.retreat_blocked'],
+  [VITALITY_EXHAUSTED_LINE, 'battle.log.vitality_exhausted'],
   [FOOD_EMPTY_LINE, 'battle.log.food_empty'],
   [SORTIE_POOL_EXHAUSTED_LINE, 'battle.log.sortie_pool_exhausted'],
   [DELEGATE_OFF_LINE, 'battle.delegate.off'],
@@ -268,7 +269,9 @@ const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
 
 export function fixedLineText(raw: string): string {
   const key = FIXED_LINE_KEYS.get(raw);
-  return key ? hlTranslate(key, raw) : raw;
+  if (key) return hlTranslate(key, raw);
+  // 帶武將名的模板句（精力不足無法發動奧義）
+  return vitalityBlockedLineLabel(raw, hlTranslate);
 }
 
 /** 地形中文名 → 地形 i18n 鍵（TERRAIN_LABEL 只有繁中，飄字要跟語系走） */

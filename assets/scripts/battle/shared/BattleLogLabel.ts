@@ -92,6 +92,25 @@ const GLYPH_KEYS: Readonly<Record<string, string>> = {
   命: 'battle.glyph.hp',
   兵: 'battle.glyph.troops',
   糧: 'battle.glyph.food',
+  // 頭頂／地格狀態圖示字（STATUS_ICON_DEFS 的 glyph）；攻、命、防 等同字的增減益共用同一鍵
+  暈: 'battle.glyph.stun',
+  定: 'battle.glyph.rooted',
+  控: 'battle.glyph.controlled',
+  毒: 'battle.glyph.poison',
+  燃: 'battle.glyph.burn',
+  弱: 'battle.glyph.weak',
+  懼: 'battle.glyph.fear',
+  緩: 'battle.glyph.slow',
+  封: 'battle.glyph.no_shoot',
+  防: 'battle.glyph.defense',
+  準: 'battle.glyph.accuracy',
+  氣: 'battle.glyph.morale',
+  無: 'battle.glyph.invincible',
+  盾: 'battle.glyph.shield',
+  疾: 'battle.glyph.haste',
+  暴: 'battle.glyph.crit',
+  義: 'battle.glyph.kin',
+  召: 'battle.glyph.summoned',
 };
 
 export function battleGlyphLabel(glyph: string, tr: BattleLabelTranslate = identityTranslate): string {
@@ -122,4 +141,12 @@ export function troopCounterLineLabel(line: string, tr: BattleLabelTranslate = i
     if (m) return tr(key, line, ...m.slice(1));
   }
   return line;
+}
+
+/** 精力不足、無法發動奧義的戰報句（UltimateScriptLines.ultimateVitalityLowLine）→ battle.log.ultimate_vitality_low（{0}＝武將名） */
+const ULTIMATE_VITALITY_LOW_RE = /^(.+) 精力不足，無法發動奧義！$/;
+
+export function vitalityBlockedLineLabel(line: string, tr: BattleLabelTranslate = identityTranslate): string {
+  const m = ULTIMATE_VITALITY_LOW_RE.exec(line);
+  return m ? tr('battle.log.ultimate_vitality_low', line, m[1]) : line;
 }
