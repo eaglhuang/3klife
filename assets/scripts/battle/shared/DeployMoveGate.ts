@@ -58,4 +58,10 @@ export class DeployMoveGate {
     this.cancel(gate.timer);
     for (const step of gate.queue) step();
   }
+
+  /** 元件銷毀（換場／再戰）：取消所有逾時計時器並丟棄排隊的移動，不再播放（目標節點已失效）。 */
+  public cancelAll(): void {
+    for (const gate of this.gates.values()) this.cancel(gate.timer);
+    this.gates.clear();
+  }
 }

@@ -10,6 +10,8 @@ import { Color, Node } from 'cc';
 
 export interface IBattleHUDLike {
     node: Node;
+    /** 點天氣小標的回呼（PROG-2-11300）；戰場橋接層設定 */
+    onEnvChipTap?: ((weather: string | null) => void) | null;
     setFood(current: number, max: number): void;
     setPlayerGeneralId(generalId: string): void;
     setEnemyGeneralId(generalId: string): void;
@@ -134,7 +136,7 @@ export interface IDeployRuntimeLike {
     updateDp(food: number): void;
     selectLane(lane: number): void;
     deploySelected(): void;
-    showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string; placement?: 'top' | 'center'; transient?: boolean }): void;
+    showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string; placement?: 'top' | 'center'; transient?: boolean; surviveOverlay?: boolean }): void;
     /** 回合開始橫幅；舊版 DeployPanel 沒有時呼叫端退回 showToast（PROG-2-1888） */
     showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
