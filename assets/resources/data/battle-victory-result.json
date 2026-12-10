@@ -1,0 +1,84 @@
+{
+  "schema": "battle-victory-result.v1",
+  "_note": "戰鬥勝利結算畫面數值（使用者裁決 2026-12-09，PROG-2-11459）。數值為企劃暫定值，由 PM 設計權限決定；不含任何商業化價格。實際入帳一律走獎勵框架（RewardGrantResult），本檔只決定『給多少』與『畫面怎麼呈現』。",
+  "exp": {
+    "_note": "武將經驗：出戰武將各自一份。基礎值對齊 BattleAftermath.rewards.win.generalExp（40），再乘星數、參戰比例、首功加成。折 EP 比率沿用 generalExpPerEp=40，不在此重複。",
+    "baseByOutcome": { "win": 40, "draw": 15, "loss": 10 },
+    "starMultiplierPct": { "1": 100, "2": 120, "3": 150 },
+    "participationPct": { "commander": 100, "deployed": 70, "reserve": 30 },
+    "mvpBonusPct": 25,
+    "enemyStrengthPct": { "min": 70, "max": 140, "perLevelGapPct": 4 },
+    "perGeneralCap": 400,
+    "levelCurve": { "maxLevel": 50, "base": 80, "linear": 15, "quadratic": 1.2, "_formula": "expToNext(L) = round(base + linear*L + quadratic*L*L)，L 為目前等級（1 起算）" },
+    "levelUpHint": { "showAtRemainingPct": 15, "_note": "戰後仍差不到 15% 就升級時，頭像旁顯示『再 N 經驗升級』；本場升級則顯示『升級！Lv a → b』" }
+  },
+  "stars": {
+    "_note": "三星評價：第 1 星＝勝利；第 2、3 星各自獨立條件，條件全由戰場結束時既有統計欄位算出，不改戰鬥規則。星數只影響獎勵倍率與顯示，不影響勝負。",
+    "conditions": [
+      { "star": 1, "id": "victory", "labelKey": "ui.result.victory.star.cond.victory", "rule": { "outcome": "win" } },
+      { "star": 2, "id": "low_losses", "labelKey": "ui.result.victory.star.cond.low_losses", "rule": { "lostTroopsRateMax": 0.4, "commanderAlive": true } },
+      { "star": 3, "id": "swift_flawless", "labelKey": "ui.result.victory.star.cond.swift_flawless", "rule": { "roundsUsedRatioMax": 0.6, "generalsFallenMax": 0 } }
+    ],
+    "retreatOrDrawMaxStars": 0,
+    "dualStarRule": "第 3 星需同時已拿到第 2 星；兩個額外條件缺一則停在已達成的最高連續星數"
+  },
+  "loot": {
+    "_note": "戰利品：資源（糧草、黃金）固定發，物品與寶物各擲一次。itemId 全為既有道具；chance 為 0~1，星數倍率只乘 chance，單項上限 0.9。",
+    "fixed": [
+      { "kind": "food", "baseWin": 120, "rarity": "N" },
+      { "kind": "gold", "baseWin": 150, "rarity": "N" }
+    ],
+    "starChanceMultiplierPct": { "1": 100, "2": 125, "3": 160 },
+    "chanceCap": 0.9,
+    "rolls": [
+      { "itemId": "ITEM_WOOD", "chance": 0.35, "min": 1, "max": 3, "rarity": "N" },
+      { "itemId": "ITEM_STONE", "chance": 0.25, "min": 1, "max": 2, "rarity": "N" },
+      { "itemId": "ITEM_BATTLE_NOTE", "chance": 0.12, "min": 1, "max": 1, "rarity": "R" },
+      { "itemId": "ITEM_TALLY_ESSENCE", "chance": 0.06, "min": 1, "max": 1, "rarity": "SR" },
+      { "itemId": "ITEM_TREASURE", "chance": 0.05, "min": 1, "max": 1, "rarity": "SSR" }
+    ],
+    "displayGlowByRarity": { "N": "none", "R": "soft", "SR": "pulse", "SSR": "burst" },
+    "maxVisibleSlots": 8
+  },
+  "prestige": {
+    "_note": "聲望／天下影響：名聲數值沿用 GENERAL_FAME_AWARD（勝 15、斬敵將 +20、討伐 40），不在此重複；本區只放『天下影響』顯示規則與暫定量。",
+    "worldInfluence": { "onWin": 1, "onCityCaptured": 3, "onBossOrInvasionWin": 5, "cap": 10 },
+    "showRows": ["fame", "rankUp", "cityChange", "factionShift"]
+  },
+  "celebration": {
+    "_note": "慶祝演出：點陣彩帶＋主將勝利姿勢。粒子上限依機型分級；減少動態時全部關閉，只留靜態金色星芒。",
+    "confettiCount": { "default": 36, "lowEnd": 16, "reducedMotion": 0 },
+    "durationSec": 2.4,
+    "poseHoldSec": 1.2,
+    "starRevealStepSec": 0.35,
+    "fanfareSfx": "sfx_victory_fanfare",
+    "bgm": "bgm_battle_victory"
+  },
+  "i18n": {
+    "ui.result.victory.title": "大勝",
+    "ui.result.victory.title.stars": "評價",
+    "ui.result.victory.section.exp": "武將經驗",
+    "ui.result.victory.section.loot": "戰利品",
+    "ui.result.victory.section.prestige": "聲望與天下",
+    "ui.result.victory.exp.gain": "+{exp} 經驗",
+    "ui.result.victory.exp.levelup": "升級！Lv{from} → Lv{to}",
+    "ui.result.victory.exp.near": "再 {need} 經驗升級",
+    "ui.result.victory.exp.mvp": "首功",
+    "ui.result.victory.loot.empty": "這場沒有掉落",
+    "ui.result.victory.loot.more": "還有 {n} 項，點開看全部",
+    "ui.result.victory.prestige.fame": "名聲 +{n}",
+    "ui.result.victory.prestige.rankup": "將階晉升：{title}",
+    "ui.result.victory.prestige.city": "{city} 歸入我方",
+    "ui.result.victory.prestige.faction": "{faction} 勢力 {delta}",
+    "ui.result.victory.star.cond.victory": "取得勝利",
+    "ui.result.victory.star.cond.low_losses": "戰損不超過四成且主將無恙",
+    "ui.result.victory.star.cond.swift_flawless": "六成回合內取勝且無武將陣亡",
+    "ui.result.victory.star.hint": "點星星看條件",
+    "ui.result.victory.report.toggle": "戰報（首功、勝因）",
+    "ui.result.victory.report.collapse": "收合戰報",
+    "ui.result.victory.btn.home": "返回首頁",
+    "ui.result.victory.btn.again": "再來一場",
+    "ui.result.victory.btn.skip": "跳過演出",
+    "ui.result.victory.a11y.stars": "{n} 顆星，滿分三顆"
+  }
+}

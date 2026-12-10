@@ -17,10 +17,13 @@ import type { AutoBattleResult } from './RivalNations';
 export const WORLD_EVENT_KINDS = [
     'alliance', 'war', 'truce', 'marriage',
     'attack', 'campaign', 'siege', 'victory', 'defeat', 'occupy',
+    // 天下大勢季度演出（WorldStageDirector）新增種類；規格與樣本見 world-stage 資料夾
+    'trade', 'gift', 'diplomacy', 'summit', 'scheme', 'intel', 'assassination',
+    'beauty_show', 'disaster', 'unrest', 'barbarian', 'domestic',
 ] as const;
 
 export type WorldEventKind = typeof WORLD_EVENT_KINDS[number];
-export type WorldEventGroup = 'diplomacy' | 'military';
+export type WorldEventGroup = 'diplomacy' | 'military' | 'intrigue' | 'world';
 /** player = 玩家操作；ai = 他國季結算 */
 export type WorldEventSource = 'player' | 'ai';
 
@@ -36,7 +39,34 @@ export const WORLD_EVENT_GROUP: Readonly<Record<WorldEventKind, WorldEventGroup>
     victory: 'military',
     defeat: 'military',
     occupy: 'military',
+    trade: 'diplomacy',
+    gift: 'diplomacy',
+    diplomacy: 'diplomacy',
+    summit: 'diplomacy',
+    scheme: 'intrigue',
+    intel: 'intrigue',
+    assassination: 'intrigue',
+    beauty_show: 'world',
+    disaster: 'world',
+    unrest: 'world',
+    barbarian: 'world',
+    domestic: 'world',
 };
+
+/** 天下大勢事件的數值效果；factionId 為勢力 id 或 'player' */
+export interface WorldEventEffect {
+    readonly factionId: string;
+    readonly stat: string;
+    readonly delta: number;
+}
+
+/** 玩家可選的回應（involvesPlayer 的事件才有；選項效果由互動端套用） */
+export interface WorldEventPlayerChoice {
+    readonly id: string;
+    readonly labelKey: string;
+    readonly label?: string;
+    readonly effects: readonly WorldEventEffect[];
+}
 
 /** 佇列上限（provisional） */
 export const WORLD_EVENT_QUEUE_CAP = 50;
@@ -52,6 +82,26 @@ export interface WorldEvent {
     readonly message: string;
     /** 軍事結算才有：true = 我方勝 */
     readonly playerWon?: boolean;
+    // —— 以下為天下大勢演出的選填欄位（WorldStageDirector）；舊事件皆無 ——
+    /** 事件唯一識別（天下大勢事件才有） */
+    readonly id?: string;
+    /** 對象勢力 id；對玩家時為 'player' */
+    readonly targetNationId?: string;
+    /** 地圖上演出的州 id */
+    readonly regionId?: string;
+    /** i18n 標題 key（白話） */
+    readonly headlineKey?: string;
+    /** 標題的佔位值（{actor}、{name}），日報重組四語系標題用；舊事件皆無 */
+    readonly headlineVars?: Readonly<Record<string, string>>;
+    /** 已套到勢力狀態的效果（含玩家效果，供演出顯示） */
+    readonly effects?: readonly WorldEventEffect[];
+    /** true 時互動端要彈出互動 */
+    readonly involvesPlayer?: boolean;
+    readonly playerChoices?: readonly WorldEventPlayerChoice[];
+    /** 外族事件的部族 id（NANMAN／WUHUAN／XIANBEI／QIANG） */
+    readonly tribeId?: string;
+    /** 事件所屬目錄條目 id（演出分流用） */
+    readonly entryId?: string;
 }
 
 /** 呼叫端提供的事件內容；seq 與 group 由佇列補上 */
