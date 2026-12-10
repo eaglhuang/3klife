@@ -148,6 +148,7 @@ import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRa
 import { startFunLobbyDirector } from '../fun/FunLobbyDirector';
 import { HallMissionReportStack } from '../components/HallMissionReportStack';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
+import { DomesticOutcomeView } from '../components/DomesticOutcomeView';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
 import { SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
 import {
@@ -278,9 +279,10 @@ import type { ItemListResult } from '../../shared/api/ApiCommands';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { mergeMentorCards, supportRowsAsMentorCards } from '../../core/systems/SupportCardMentorBridge';
 import { ADMISSION_TOKEN_ID } from '../../shared/item/ItemConfig';
-import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
+import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig, type GachaWalletDto } from '../../core/gacha/GachaApi';
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
-import { buildPoolDetailRows, checkGachaAffordable, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
+import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
+import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
 import { bindGachaPoolDetail, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
 import { GachaPoolSwitcher } from '../core/GachaPoolSwitcher';
 import { PORTRAIT_GALLERY_PAGE_SIZE } from '../core/PortraitGallery';
@@ -363,6 +365,11 @@ import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynasty
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
 import { planPopupsAboveHall } from './LobbyPopupLayer';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
+import { LordInteractionHost } from '../components/LordInteractionHost';
+import { LordLineService } from '../../core/dialogue/LordLineService';
+import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
+import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
+import { lordProfileOf } from '../core/LordPersonality';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
@@ -961,6 +968,9 @@ export class LobbyScene extends Component {
     private _gachaPullPending = false;
     /** 按鈕同時聽 click 與 touch-end，同一次點擊會進來兩次；短時間內只算一次（PROG-2-9117） */
     private _lastGachaTapMs = 0;
+    /** 抽卡確認（名將池、紅顏池）：第一次按只顯示扣款內容，短時間內再按同一顆才真的抽 */
+    private _gachaConfirmKey: string | null = null;
+    private _gachaConfirmAt = 0;
     private _ready = false;
     /** 大廳出現後才背景掛載的面板（PROG-2-9040） */
     private _deferredMounts: LobbyMountEntry[] = [];
@@ -1037,6 +1047,7 @@ export class LobbyScene extends Component {
             () => this._mountOpeningOffer(),
             () => this._mountSeasonChroniclePopup(),
             () => this._mountDailyReport(),
+            () => this._mountLordInteraction(),
             () => this._mountLobbyHall(),
             // 任務牆與詳情窗跟著大廳一起掛（PROG-2-9130）：資料是小 json，不必排在 40 多個背景介面之後，
             // 否則玩家進大廳時牆上沒有真任務、點了也開不出詳情
@@ -3400,6 +3411,41 @@ export class LobbyScene extends Component {
             { buttonId: 'btnMonthly', handler: () => { afterAction(tournament.playMonthly()); } },
         ]);
         this._tournamentHost.node.active = false;
+    }
+
+    /** 諸侯來訪互動（PROG-2-11255）：掛載宿主並綁定台詞、玩家資源與諸侯邦交寫回；面板維持隱藏，季報來了才顯示 */
+    private _mountLordInteraction(): void {
+        const hostNode = this.node.getChildByName('LordInteractionHost') ?? new Node('LordInteractionHost');
+        if (!hostNode.parent) hostNode.parent = this.node;
+        hostNode.active = false;
+        const host = hostNode.getComponent(LordInteractionHost) ?? hostNode.addComponent(LordInteractionHost);
+        const gacha = this._localGachaService;
+        host.bind({
+            lines: new LordLineService({ loader: createResourcesLifeSkillLineLoader(), locale: () => services().i18n.currentLocale }),
+            table: { player: { gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food } },
+            nameOf: (id) => nationDef(id)?.name ?? id,
+            profileOf: (nationId) => lordProfileOf(nationId, nationDef(nationId)?.name ?? nationId),
+            t: (key) => services().i18n.t(key),
+            applyPlayerDelta: (delta) => applyPlayerDeltaTo(delta, {
+                goldOwned: () => gacha.getCurrencyAmount('gold'),
+                grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }); },
+                spendGold: (amount) => { void services().api.cmd('wallet.spend', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }); },
+                adjustFood: (delta) => { services().session.adjustFood(delta); },
+            }),
+            applyNationDelta: (factionId, stat, delta) => {
+                const session = services().session;
+                const next = applyNationDeltaToWorld(session.rivals, factionId, stat, delta);
+                if (next !== session.rivals) void session.setRivals(next);
+            },
+            bestAllyOf: (excludeNationId) => {
+                let best: { id: string; relation: number } | null = null;
+                for (const nation of services().session.rivals.nations) {
+                    if (nation.id === excludeNationId) continue;
+                    if (!best || nation.relation > best.relation) best = { id: nation.id, relation: nation.relation };
+                }
+                return best?.id ?? null;
+            },
+        });
     }
 
     /** 日報／晨報登入面板（PROG-2-1192）：預先掛載但維持隱藏，等載入遮罩結束後才由 _openDailyReportIfPending 開啟 */
@@ -6385,6 +6431,18 @@ export class LobbyScene extends Component {
     private readonly _hallReportStack = new HallMissionReportStack();
     /** 季末小報（PROG-2-10150）：節點只建一次、之後重用；規則來自 data/season-news-rules */
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
+    /** 內政成果演出（PROG-2-11293）：派將入帳後播插圖＋數字飄字＋光暈，節點重用 */
+    private readonly _domesticOutcome = new DomesticOutcomeView();
+    /** 換季內政成果演出的排隊鏈：一個項目播完（點擊收起）才播下一個 */
+    private _domesticOutcomeChain: Promise<void> = Promise.resolve();
+
+    /** 換季結算後依序播放每個有產出的內政項目（PROG-2-11293） */
+    private _playDomesticSeasonCues(cues: ReadonlyArray<{ taskId: DomesticTaskId; label: string; resourceLabel: string; amount: number }>): void {
+        const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        this._domesticOutcomeChain = this._domesticOutcomeChain.then(async () => {
+            for (const cue of cues) await this._domesticOutcome.show(host, cue);
+        });
+    }
     /** 換季前段彈窗佇列（任務回報疊 → 季報 → 季末小報，PROG-2-11020）；換季流程進行中才有 */
     private _seasonPopupQueue: SeasonPopupQueue | null = null;
     /** 目前顯示中的前段彈窗要怎麼收起（略過全部用）；沒有可收的（例如任務回報疊）為 null */
@@ -6683,6 +6741,7 @@ export class LobbyScene extends Component {
                 }
                 // 季度治理報告與治理事件（領地治理 §G，PROG-2-1773）
                 if (payload?.governanceReport) services().event.emit('SHOW_TOAST', { message: payload.governanceReport, duration: 3 });
+                if (payload?.domesticOutcomeCues?.length) this._playDomesticSeasonCues(payload.domesticOutcomeCues);
                 if (payload?.governanceEventLine) services().event.emit('SHOW_TOAST', { message: payload.governanceEventLine, duration: 3 });
                 // 年度月旦評放榜（血統傳承 G4 §G，PROG-2-1803）
                 for (const message of payload?.yuedanLines ?? []) services().event.emit('SHOW_TOAST', { message, duration: 4 });
@@ -6835,6 +6894,8 @@ export class LobbyScene extends Component {
     private async _onClickDomesticTask(domestic: DomesticPanelController, taskId: DomesticTaskId): Promise<void> {
         try {
             await domestic.choose(taskId);
+            const cue = domestic.takeOutcomeCue();
+            if (cue) void this._domesticOutcome.show(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, cue);
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
             services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '內政任務失敗', duration: 2.5 });
@@ -9588,6 +9649,19 @@ export class LobbyScene extends Component {
                 this._showToast(check.message);
                 return;
             }
+            // 名將池、紅顏池抽前確認：先顯示扣款內容，再按一次才抽（describeGachaSpend／describeRedFacePayment）
+            const spendText = plan.run === 'pool' ? this._gachaSpendText(poolIndex, plan.count, config, wallet) : null;
+            if (spendText) {
+                const key = `${poolIndex}:${plan.count}`;
+                const confirmed = this._gachaConfirmKey === key && nowMs - this._gachaConfirmAt < 5000;
+                if (!confirmed) {
+                    this._gachaConfirmKey = key;
+                    this._gachaConfirmAt = nowMs;
+                    services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
+                    return;
+                }
+                this._gachaConfirmKey = null;
+            }
             if (plan.run === 'gold') await this._runGoldSummon();
             else if (plan.run === 'ticket') await this._runTicketSummon();
             else if (plan.run === 'pool') {
@@ -9598,6 +9672,24 @@ export class LobbyScene extends Component {
                 else await this._runLocalGacha(plan.count);
             }
         } finally { this._gachaPullPending = false; }
+    }
+
+    /** 抽前確認文字：紅顏池用券＋靈玉拆分；名將池用單一貨幣或拆分；其他池不需確認（回 null） */
+    private _gachaSpendText(
+        poolIndex: number,
+        drawCount: number,
+        config: GachaMainPoolConfig | null,
+        wallet: GachaWalletDto,
+    ): string | null {
+        if (poolIndex === GACHA_POOL_INDEX.redFace) {
+            const payment = pickRedFaceCurrency(drawCount, { tickets: wallet.tickets ?? 0, gems: wallet.gems ?? 0 });
+            return payment ? describeRedFacePayment(drawCount, payment) : null;
+        }
+        if (poolIndex === GACHA_POOL_INDEX.general && config) {
+            const pick = pickPullCurrency(config, drawCount, wallet);
+            return pick.ok ? describeGachaSpend(drawCount, pick) : null;
+        }
+        return null;
     }
 
     /** 「詳情 ›」：列出目前這個池的費用、持有、機率、保底（PROG-2-9117） */
