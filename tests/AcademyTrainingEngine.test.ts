@@ -397,13 +397,13 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(gainHigh > gainLow);
     });
 
-    suite.test('第 18 回合期中達標（五維合計 ≥ 500）：各項 +5、心情 +10，寫入「期中達標」', () => {
-        const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 100, lea: 100, int: 100, pol: 100, cha: 100 } };
+    suite.test('第 18 回合期中達標（五維合計 ≥ 620）：各項 +5、心情 +10，寫入「期中達標」', () => {
+        const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
         assert.equals(1, next.chronicles.filter((c) => c.title === '期中達標').length);
         assert.equals(0, next.chronicles.filter((c) => c.title === '期中未達標').length);
-        assert.equals(105, next.stats.str);
+        assert.equals(129, next.stats.str);
         assert.equals((rich.mood as number) + 8 + 10, next.mood);
     });
 
@@ -502,11 +502,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(null, dueSeasonEventIndex(36, [0, 1, 2, 3]));
     });
 
-    suite.test('期中達標門檻（midtermGoalMet）：五維合計 499 未達、500 達標；門檻取自規則表', () => {
-        assert.equals(500, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
-        assert.isFalse(midtermGoalMet({ str: 100, lea: 100, int: 100, pol: 100, cha: 99 }));
-        assert.isTrue(midtermGoalMet({ str: 100, lea: 100, int: 100, pol: 100, cha: 100 }));
-        assert.isTrue(midtermGoalMet({ str: 100, lea: 100, int: 100, pol: 100, cha: 100 }));
+    suite.test('期中達標門檻（midtermGoalMet）：五維合計 619 未達、620 達標；門檻取自規則表', () => {
+        assert.equals(620, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
+        assert.isFalse(midtermGoalMet({ str: 124, lea: 124, int: 124, pol: 124, cha: 123 }));
+        assert.isTrue(midtermGoalMet({ str: 124, lea: 124, int: 124, pol: 124, cha: 124 }));
+        assert.isTrue(midtermGoalMet({ str: 124, lea: 124, int: 124, pol: 124, cha: 125 }));
         assert.isFalse(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 0 }));
     });
 
