@@ -50,6 +50,8 @@ export const ACADEMY_YEAR_TURNS = ACADEMY_TOTAL_TURNS / ACADEMY_YEARS;
 export const ACADEMY_MIDTERM_TURN = 18;
 /** 弱冠加冠禮：第二學年中點回合；實際回合另由 academy-growth-rules.json midtermGoal.comingOfAgeTurn 提供，這裡是缺值預設 */
 export const ACADEMY_COMING_OF_AGE_TURN = 27;
+/** 目前學制版本（兩學年制） */
+export const ACADEMY_SCHEDULE_VERSION = 2;
 export const ACADEMY_STAT_CAP = 500;
 export const ACADEMY_STAT_TOTAL_CAP = 2000;
 
@@ -217,6 +219,12 @@ export interface AcademyStateSnapshot {
     yearRingByStat?: Partial<AcademyStats>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
+    /** 學制版本：缺值或 1＝12/10 前的舊三學年制（期中 12、弱冠 24、祈禱 12／24／36），2＝兩學年制；讀檔時由 normalizeAcademySnapshotP2 遷移（PROG-2-11568） */
+    academyScheduleVersion?: number;
+    /** 期中考評已發生（舊制存檔遷移用；true 時引擎不再掛期中打斷點，避免重發獎懲） */
+    midtermDone?: boolean;
+    /** 弱冠加冠禮已發生（舊制存檔遷移用；true 時引擎不再掛弱冠打斷點） */
+    comingOfAgeDone?: boolean;
     /** 第 12 回合期中未達標（12/09 使用者裁定：不補考，結業評級分固定扣 midtermMissDeduction）；缺值或 false 為未扣 */
     midtermMissed?: boolean;
     /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */

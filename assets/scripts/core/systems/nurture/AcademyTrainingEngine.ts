@@ -104,6 +104,7 @@ import {
     AcademyStatKey,
     AcademyStats,
     AcademyTrainResult,
+    ACADEMY_SCHEDULE_VERSION,
     IAcademyGimmickHandler,
     IDeterministicRng,
     scheduledInterruptAt,
@@ -181,6 +182,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
     const seed = deriveAcademyRootSeed(admission.worldSeed, admission.clanUuid, admission.childId, admission.academyId, admission.admissionTurn);
     return {
         schemaVersion: 1,
+        academyScheduleVersion: ACADEMY_SCHEDULE_VERSION,
         clanUuid: admission.clanUuid,
         childId: admission.childId,
         academyId: admission.academyId,
@@ -932,7 +934,9 @@ function applyTalentAwakenEffect(state: AcademyStateSnapshot, trainByStat: Parti
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     // 期中考評與弱冠的回合以 JSON midtermGoal.turn／comingOfAgeTurn 為準
-    const kind = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
+    const scheduled = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
+    // 舊三學年制存檔已發生過的期中／弱冠不再重掛（PROG-2-11568）
+    const kind = (scheduled === 'MIDTERM' && state.midtermDone) || (scheduled === 'COMING_OF_AGE' && state.comingOfAgeDone) ? null : scheduled;
     if (kind) {
         setInterrupt(state, kind, rng, gimmick);
         return;
