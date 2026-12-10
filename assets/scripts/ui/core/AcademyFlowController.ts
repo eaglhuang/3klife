@@ -51,7 +51,8 @@ import {
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
-import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
+import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
+import { attachAcademyLineageBurst, buildAcademyLineageBurst, type AcademyBurstSourceLike, type AcademyLineageBurstInput } from '../../core/systems/LineageAcademyBridge';
 import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMentorDeck, type MentorDeck } from '../../core/systems/MentorDeck';
 import {
     academyNameOf,
@@ -553,7 +554,21 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         // 先祖遺風看血緣，不看有沒有帶先祖教官
         snap = attachAncestralStars(snap, computeAncestralStars(child.id, (id) => this._ancestorRecord(id)));
         const defs: YingchuanMentorDef[] = cards.map((card, i) => this._mentorDef(card, i, ancestors));
+        snap = attachAcademyLineageBurst(snap, this._lineageBurstOf(child, cards));
         return assignYingchuanMentors(snap, defs);
+    }
+
+    /** 傳承爆發輸入：真傳承師（客卿不算）與先祖名冊；沒有傳承資料回傳 undefined，這一局不爆發 */
+    private _lineageBurstOf(child: AcademyChildLike, cards: readonly MentorCard[]): AcademyLineageBurstInput | undefined {
+        const teacherCards = cards.filter((c) => !isGuestMentorCard(c));
+        const teachers: AcademyBurstSourceLike[] = teacherCards.map((c) => ({ sourceId: c.sourceGeneralId, stats: burstStatsOf(c.generalSnapshot) }));
+        const teacherIds = new Set(teacherCards.map((c) => c.sourceGeneralId));
+        const ancestors = this._ancestors as Set<string>;
+        const roster = this._deps.roster() as unknown as LineageGeneral[];
+        const grands: AcademyBurstSourceLike[] = roster
+            .filter((g) => ancestors.has(g.id) && !teacherIds.has(g.id))
+            .map((g) => ({ sourceId: g.id, stats: g.stats ?? {} }));
+        return buildAcademyLineageBurst({ teachers, grands, worldSeed: this._worldSeed, childId: child.id, admissionTurn: this._deps.admissionTurn() });
     }
 
     /** 祖位資料：名冊優先，缺的欄位用教官卡上的武將快照補 */
@@ -961,4 +976,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public get trainStatKeys(): readonly AcademyStatKey[] {
         return ACADEMY_STAT_KEYS;
     }
+}
+
+/** 武將五項屬性（頂層欄位）→ 爆發來源屬性；缺值視為 0 */
+function burstStatsOf(g: { str?: number; lea?: number; int?: number; pol?: number; cha?: number }): AcademyBurstSourceLike['stats'] {
+    return { str: g.str ?? 0, lea: g.lea ?? 0, int: g.int ?? 0, pol: g.pol ?? 0, cha: g.cha ?? 0 };
 }
