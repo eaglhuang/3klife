@@ -152,8 +152,12 @@ export function applyAcademyGraduation(
     next.learnedTraits = [...knownTraits, ...traits];
     // 重入保護（審查高 1）：快照已記錄結業因子、且武將身上已有同一批因子，視為已結算過，
     // 不再 append 因子與生平印記、不再加成適性（這些是累加，不是覆寫）。
-    const alreadySettled = snapshot.graduatedFactors !== undefined
-        && containsAllFactors(next.academyGraduationFactors ?? [], snapshot.graduatedFactors);
+    // 審查中 3：因子清單為空時無從判斷是否已寫回（空集合恆被包含），不能當成已結算，否則適性加成永遠不套；
+    // graduatedFactors !== undefined 只表示快照經過結算（Settle 一律寫入陣列），舊存檔缺欄位維持原行為。
+    const settledFactors = snapshot.graduatedFactors;
+    const alreadySettled = settledFactors !== undefined
+        && settledFactors.length > 0
+        && containsAllFactors(next.academyGraduationFactors ?? [], settledFactors);
     const careerMark = snapshot.graduatedCareerMark ?? null;
     if (careerMark && !(next.careerMarks ?? []).some((m) => m.id === careerMark.id && m.stars === careerMark.stars)) {
         next.careerMarks = [...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }];

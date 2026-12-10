@@ -150,5 +150,18 @@ export function createAcademyGraduationFactorsSuite(): TestSuite {
         assert.equals('red', kept.graduationFactors![0].color);
     });
 
+    suite.test('結算旗標為空因子清單（C 級或沒擲到因子）時，武將未寫回仍要套用適性加成（審查中 3）', () => {
+        const child = { id: 'child-grad-flag', name: '少主', troopAptitude: { CAVALRY: 'C' }, learnedTactics: [] } as unknown as GeneralConfig;
+        const snapEmptySettled = {
+            graduated: true, childId: 'child-grad-flag',
+            stats: { str: 100, lea: 100, int: 100, pol: 100, cha: 100 },
+            learnedTactics: [], learnedTraits: [], gimmickStatePayload: {}, chronicles: [],
+            graduatedFactors: [], pendingAptitudeBoosts: ['troop:CAVALRY'],
+        } as unknown as AcademyStateSnapshot;
+        const out = applyAcademyGraduation(child, snapEmptySettled);
+        assert.equals('B', (out.general as unknown as { troopAptitude: Record<string, string> }).troopAptitude.CAVALRY);
+        assert.equals(1, out.aptitudeBoosts?.length ?? 0);
+    });
+
     return suite;
 }
