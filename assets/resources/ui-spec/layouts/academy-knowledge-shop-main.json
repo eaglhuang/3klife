@@ -1,0 +1,828 @@
+{
+  "id": "academy-knowledge-shop-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyKnowledgeShopRoot",
+    "widget": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "ShopBackdrop",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "skinSlot": "academy.shop.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "ShopTopBar",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": "86.7%"
+        },
+        "skinSlot": "academy.shop.bar.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "ShopTitle",
+            "widget": {
+              "left": "3%",
+              "right": "45%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopTitle",
+            "text": "",
+            "styleSlot": "academy.shop.label.title"
+          },
+          {
+            "type": "label",
+            "name": "ShopBalance",
+            "widget": {
+              "left": "55%",
+              "right": "3%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopBalance",
+            "text": "",
+            "styleSlot": "academy.shop.label.balance"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "ShopTabTactic",
+        "widget": {
+          "left": "3%",
+          "right": "67%",
+          "top": "15%",
+          "bottom": "79%"
+        },
+        "id": "shopTabTactic",
+        "skinSlot": "academy.shop.tab.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTabTacticOn",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0
+            },
+            "id": "shopTabTacticOn",
+            "skinSlot": "academy.shop.tab.on"
+          },
+          {
+            "type": "label",
+            "name": "ShopTabTacticLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopTabTacticLabel",
+            "text": "",
+            "styleSlot": "academy.shop.label.tab"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "ShopTabFacility",
+        "widget": {
+          "left": "34%",
+          "right": "36%",
+          "top": "15%",
+          "bottom": "79%"
+        },
+        "id": "shopTabFacility",
+        "skinSlot": "academy.shop.tab.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTabFacilityOn",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0
+            },
+            "id": "shopTabFacilityOn",
+            "skinSlot": "academy.shop.tab.on"
+          },
+          {
+            "type": "label",
+            "name": "ShopTabFacilityLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopTabFacilityLabel",
+            "text": "",
+            "styleSlot": "academy.shop.label.tab"
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "ShopSeasonDiscount",
+        "widget": {
+          "left": "3%",
+          "right": "52%",
+          "top": "22%",
+          "bottom": "72%"
+        },
+        "id": "shopSeasonDiscount",
+        "text": "",
+        "styleSlot": "academy.shop.label.info"
+      },
+      {
+        "type": "label",
+        "name": "ShopSeasonSpent",
+        "widget": {
+          "left": "52%",
+          "right": "3%",
+          "top": "22%",
+          "bottom": "72%"
+        },
+        "id": "shopSeasonSpent",
+        "text": "",
+        "styleSlot": "academy.shop.label.infoRight"
+      },
+      {
+        "type": "panel",
+        "name": "ShopRow0",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "27%",
+          "bottom": "61.6%"
+        },
+        "id": "shopRow0",
+        "skinSlot": "academy.shop.row.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "ShopRowName0",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowName0",
+            "text": "",
+            "styleSlot": "academy.shop.label.name"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowNote0",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowNote0",
+            "text": "",
+            "styleSlot": "academy.shop.label.note"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowPrice0",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowPrice0",
+            "text": "",
+            "styleSlot": "academy.shop.label.price"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowOrig0",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowOrig0",
+            "text": "",
+            "styleSlot": "academy.shop.label.orig"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowReason0",
+            "widget": {
+              "left": "53%",
+              "right": "25%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopRowReason0",
+            "text": "",
+            "styleSlot": "academy.shop.label.reason"
+          },
+          {
+            "type": "button",
+            "name": "ShopRowAct0",
+            "widget": {
+              "left": "76%",
+              "right": "2%",
+              "top": "8%",
+              "bottom": "8%"
+            },
+            "id": "shopRowAct0",
+            "skinSlot": "academy.shop.act.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopRowActLabel0",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopRowActLabel0",
+                "text": "",
+                "styleSlot": "academy.shop.label.act"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "ShopRow1",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "39.6%",
+          "bottom": "49%"
+        },
+        "id": "shopRow1",
+        "skinSlot": "academy.shop.row.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "ShopRowName1",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowName1",
+            "text": "",
+            "styleSlot": "academy.shop.label.name"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowNote1",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowNote1",
+            "text": "",
+            "styleSlot": "academy.shop.label.note"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowPrice1",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowPrice1",
+            "text": "",
+            "styleSlot": "academy.shop.label.price"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowOrig1",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowOrig1",
+            "text": "",
+            "styleSlot": "academy.shop.label.orig"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowReason1",
+            "widget": {
+              "left": "53%",
+              "right": "25%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopRowReason1",
+            "text": "",
+            "styleSlot": "academy.shop.label.reason"
+          },
+          {
+            "type": "button",
+            "name": "ShopRowAct1",
+            "widget": {
+              "left": "76%",
+              "right": "2%",
+              "top": "8%",
+              "bottom": "8%"
+            },
+            "id": "shopRowAct1",
+            "skinSlot": "academy.shop.act.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopRowActLabel1",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopRowActLabel1",
+                "text": "",
+                "styleSlot": "academy.shop.label.act"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "ShopRow2",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "52.2%",
+          "bottom": "36.4%"
+        },
+        "id": "shopRow2",
+        "skinSlot": "academy.shop.row.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "ShopRowName2",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowName2",
+            "text": "",
+            "styleSlot": "academy.shop.label.name"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowNote2",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowNote2",
+            "text": "",
+            "styleSlot": "academy.shop.label.note"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowPrice2",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowPrice2",
+            "text": "",
+            "styleSlot": "academy.shop.label.price"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowOrig2",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowOrig2",
+            "text": "",
+            "styleSlot": "academy.shop.label.orig"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowReason2",
+            "widget": {
+              "left": "53%",
+              "right": "25%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopRowReason2",
+            "text": "",
+            "styleSlot": "academy.shop.label.reason"
+          },
+          {
+            "type": "button",
+            "name": "ShopRowAct2",
+            "widget": {
+              "left": "76%",
+              "right": "2%",
+              "top": "8%",
+              "bottom": "8%"
+            },
+            "id": "shopRowAct2",
+            "skinSlot": "academy.shop.act.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopRowActLabel2",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopRowActLabel2",
+                "text": "",
+                "styleSlot": "academy.shop.label.act"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "ShopRow3",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "64.8%",
+          "bottom": "23.8%"
+        },
+        "id": "shopRow3",
+        "skinSlot": "academy.shop.row.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "ShopRowName3",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowName3",
+            "text": "",
+            "styleSlot": "academy.shop.label.name"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowNote3",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowNote3",
+            "text": "",
+            "styleSlot": "academy.shop.label.note"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowPrice3",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowPrice3",
+            "text": "",
+            "styleSlot": "academy.shop.label.price"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowOrig3",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowOrig3",
+            "text": "",
+            "styleSlot": "academy.shop.label.orig"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowReason3",
+            "widget": {
+              "left": "53%",
+              "right": "25%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopRowReason3",
+            "text": "",
+            "styleSlot": "academy.shop.label.reason"
+          },
+          {
+            "type": "button",
+            "name": "ShopRowAct3",
+            "widget": {
+              "left": "76%",
+              "right": "2%",
+              "top": "8%",
+              "bottom": "8%"
+            },
+            "id": "shopRowAct3",
+            "skinSlot": "academy.shop.act.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopRowActLabel3",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopRowActLabel3",
+                "text": "",
+                "styleSlot": "academy.shop.label.act"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "ShopRow4",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "77.4%",
+          "bottom": "11.2%"
+        },
+        "id": "shopRow4",
+        "skinSlot": "academy.shop.row.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "ShopRowName4",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowName4",
+            "text": "",
+            "styleSlot": "academy.shop.label.name"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowNote4",
+            "widget": {
+              "left": "2%",
+              "right": "62%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowNote4",
+            "text": "",
+            "styleSlot": "academy.shop.label.note"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowPrice4",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "8%",
+              "bottom": "46%"
+            },
+            "id": "shopRowPrice4",
+            "text": "",
+            "styleSlot": "academy.shop.label.price"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowOrig4",
+            "widget": {
+              "left": "40%",
+              "right": "48%",
+              "top": "56%",
+              "bottom": "6%"
+            },
+            "id": "shopRowOrig4",
+            "text": "",
+            "styleSlot": "academy.shop.label.orig"
+          },
+          {
+            "type": "label",
+            "name": "ShopRowReason4",
+            "widget": {
+              "left": "53%",
+              "right": "25%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopRowReason4",
+            "text": "",
+            "styleSlot": "academy.shop.label.reason"
+          },
+          {
+            "type": "button",
+            "name": "ShopRowAct4",
+            "widget": {
+              "left": "76%",
+              "right": "2%",
+              "top": "8%",
+              "bottom": "8%"
+            },
+            "id": "shopRowAct4",
+            "skinSlot": "academy.shop.act.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopRowActLabel4",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopRowActLabel4",
+                "text": "",
+                "styleSlot": "academy.shop.label.act"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "ShopEmpty",
+        "widget": {
+          "left": "10%",
+          "right": "10%",
+          "top": "45%",
+          "bottom": "45%"
+        },
+        "id": "shopEmpty",
+        "text": "",
+        "styleSlot": "academy.shop.label.empty"
+      },
+      {
+        "type": "panel",
+        "name": "ShopBottomBar",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": "91%",
+          "bottom": 0
+        },
+        "skinSlot": "academy.shop.bar.bg",
+        "children": [
+          {
+            "type": "button",
+            "name": "ShopPagePrev",
+            "widget": {
+              "left": "3%",
+              "right": "82%",
+              "top": "12%",
+              "bottom": "12%"
+            },
+            "id": "shopPagePrev",
+            "skinSlot": "academy.shop.foot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopPagePrevLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopPagePrevLabel",
+                "text": "",
+                "styleSlot": "academy.shop.label.foot"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ShopPageInfo",
+            "widget": {
+              "left": "21%",
+              "right": "61%",
+              "top": "12%",
+              "bottom": "12%"
+            },
+            "id": "shopPageInfo",
+            "text": "",
+            "styleSlot": "academy.shop.label.page"
+          },
+          {
+            "type": "button",
+            "name": "ShopPageNext",
+            "widget": {
+              "left": "40%",
+              "right": "45%",
+              "top": "12%",
+              "bottom": "12%"
+            },
+            "id": "shopPageNext",
+            "skinSlot": "academy.shop.foot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopPageNextLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopPageNextLabel",
+                "text": "",
+                "styleSlot": "academy.shop.label.foot"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "ShopClose",
+            "widget": {
+              "left": "80%",
+              "right": "3%",
+              "top": "12%",
+              "bottom": "12%"
+            },
+            "id": "shopClose",
+            "skinSlot": "academy.shop.close.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopCloseLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "shopCloseLabel",
+                "text": "",
+                "styleSlot": "academy.shop.label.foot"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
