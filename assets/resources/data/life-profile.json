@@ -28,11 +28,14 @@
       "likes": [
         "tag_wine",
         "tag_weapon",
-        "tag_meat"
+        "tag_meat",
+        "tag_food"
       ],
       "dislikes": [
         "tag_document",
-        "tag_tea"
+        "tag_tea",
+        "tag_cloth",
+        "tag_craft"
       ],
       "props": {
         "mkt_tavern": "item_wine_jar",
@@ -66,7 +69,8 @@
       "likes": [
         "tag_book",
         "tag_tea",
-        "tag_feather_fan"
+        "tag_feather_fan",
+        "tag_craft"
       ],
       "dislikes": [
         "tag_meat"
@@ -104,7 +108,10 @@
         "tag_horse"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_document",
+        "tag_cloth",
+        "tag_craft",
+        "tag_toy"
       ],
       "props": {
         "mil_arena": "item_halberd"
@@ -138,7 +145,8 @@
         "tag_weapon"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_gambling",
+        "tag_toy"
       ],
       "props": {
         "gov_library": "item_book"
@@ -168,7 +176,8 @@
       "stubbornness": 40,
       "likes": [
         "tag_tea",
-        "tag_cloth"
+        "tag_cloth",
+        "tag_food"
       ],
       "dislikes": [],
       "props": {
@@ -202,7 +211,9 @@
         "tag_wine",
         "tag_poetry"
       ],
-      "dislikes": [],
+      "dislikes": [
+        "tag_food"
+      ],
       "props": {
         "mkt_tavern": "item_wine_jar"
       }
@@ -262,7 +273,8 @@
       "stubbornness": 35,
       "likes": [
         "tag_music",
-        "tag_wine"
+        "tag_wine",
+        "tag_boat"
       ],
       "dislikes": [],
       "props": {
@@ -297,7 +309,8 @@
         "tag_music"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_weapon",
+        "tag_material"
       ],
       "props": {
         "mkt_theater": "item_lute"
@@ -336,6 +349,7784 @@
       "props": {
         "out_forest": "item_bow"
       }
+    },
+    "ahui_nan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 5,
+        "drink": 40,
+        "family": 35,
+        "nature": 60,
+        "faith": 25,
+        "trade": 15,
+        "official": 5,
+        "play": 30,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "out_forest": 80,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "bao_san_niang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 20,
+        "family": 55,
+        "nature": 40,
+        "faith": 25,
+        "trade": 10,
+        "official": 10,
+        "play": 15,
+        "medical": 20,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "out_forest": 80,
+        "mil_range": 70,
+        "out_river": 50
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "bian_fu_ren": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 10,
+        "scholar": 45,
+        "drink": 20,
+        "family": 95,
+        "nature": 30,
+        "faith": 40,
+        "trade": 35,
+        "official": 75,
+        "play": 25,
+        "medical": 30,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "gov_hall": 80,
+        "mkt_tailor": 70
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 35,
+      "likes": [
+        "tag_cloth",
+        "tag_tea",
+        "tag_poetry",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "bu_lian_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 10,
+        "scholar": 60,
+        "drink": 15,
+        "family": 85,
+        "nature": 55,
+        "faith": 45,
+        "trade": 25,
+        "official": 50,
+        "play": 20,
+        "medical": 40,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "mkt_teahouse": 85,
+        "edu_temple": 70,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 20,
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "bu_zhi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 75,
+        "drink": 20,
+        "family": 60,
+        "nature": 25,
+        "faith": 15,
+        "trade": 55,
+        "official": 90,
+        "play": 15,
+        "medical": 20,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_library": 85,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "cai_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 20,
+        "family": 60,
+        "nature": 30,
+        "faith": 25,
+        "trade": 45,
+        "official": 90,
+        "play": 20,
+        "medical": 15,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_hall": 85,
+        "gov_library": 80,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "cai_yan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 10,
+        "scholar": 92,
+        "drink": 15,
+        "family": 70,
+        "nature": 45,
+        "faith": 20,
+        "trade": 15,
+        "official": 25,
+        "play": 35,
+        "medical": 20,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_library": 100,
+        "edu_academy": 85,
+        "mkt_theater": 70,
+        "out_bamboo": 60
+      },
+      "chronotype": "night",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_music",
+        "tag_poetry",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "cao_ang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 20,
+        "family": 70,
+        "nature": 60,
+        "faith": 40,
+        "trade": 25,
+        "official": 55,
+        "play": 30,
+        "medical": 15,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "out_river": 60,
+        "gov_strategy": 75
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 40,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "cao_hong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 20,
+        "drink": 35,
+        "family": 75,
+        "nature": 20,
+        "faith": 15,
+        "trade": 60,
+        "official": 70,
+        "play": 25,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "mil_arena": 80,
+        "gov_hall": 60,
+        "mkt_street": 50
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "cao_hua": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 70,
+        "drink": 10,
+        "family": 90,
+        "nature": 45,
+        "faith": 40,
+        "trade": 20,
+        "official": 55,
+        "play": 30,
+        "medical": 35,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "gov_library": 80,
+        "edu_temple": 65,
+        "out_peach": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 35,
+      "likes": [
+        "tag_tea",
+        "tag_poetry",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "cao_jie": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 70,
+        "drink": 10,
+        "family": 85,
+        "nature": 30,
+        "faith": 60,
+        "trade": 20,
+        "official": 90,
+        "play": 25,
+        "medical": 20,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "edu_temple": 70,
+        "gov_library": 65,
+        "home_garden": 50
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 95,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "cao_pi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 30,
+        "family": 60,
+        "nature": 25,
+        "faith": 20,
+        "trade": 40,
+        "official": 95,
+        "play": 50,
+        "medical": 10,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "gov_strategy": 85,
+        "edu_academy": 70,
+        "mkt_theater": 60
+      },
+      "chronotype": "night",
+      "sociability": 55,
+      "stubbornness": 65,
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "cao_ren": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 30,
+        "drink": 20,
+        "family": 70,
+        "nature": 25,
+        "faith": 15,
+        "trade": 20,
+        "official": 65,
+        "play": 10,
+        "medical": 35,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 80,
+        "gov_strategy": 70,
+        "out_river": 45
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_document",
+        "tag_horse",
+        "tag_material"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "cao_xian": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 70,
+        "drink": 20,
+        "family": 90,
+        "nature": 35,
+        "faith": 55,
+        "trade": 25,
+        "official": 60,
+        "play": 30,
+        "medical": 40,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_library": 90,
+        "home_garden": 85,
+        "edu_temple": 70,
+        "mkt_teahouse": 65
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 45,
+      "likes": [
+        "tag_tea",
+        "tag_poetry",
+        "tag_feather_fan"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "cao_xiu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 20,
+        "drink": 35,
+        "family": 45,
+        "nature": 25,
+        "faith": 10,
+        "trade": 15,
+        "official": 40,
+        "play": 20,
+        "medical": 15,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 60,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "cao_zhang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 15,
+        "drink": 35,
+        "family": 40,
+        "nature": 60,
+        "faith": 10,
+        "trade": 20,
+        "official": 25,
+        "play": 30,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_forest": 85,
+        "mil_arena": 75,
+        "out_river": 50
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 80,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "cao_zhi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 95,
+        "drink": 40,
+        "family": 60,
+        "nature": 55,
+        "faith": 25,
+        "trade": 10,
+        "official": 35,
+        "play": 30,
+        "medical": 10,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "out_bamboo": 80,
+        "edu_academy": 70,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "night",
+      "sociability": 55,
+      "stubbornness": 45,
+      "likes": [
+        "tag_poetry",
+        "tag_tea",
+        "tag_book",
+        "tag_craft"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "props": {}
+    },
+    "chen_dao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 30,
+        "family": 35,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 30,
+        "play": 20,
+        "medical": 15,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 85,
+        "mil_arena": 80,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "chen_qun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 20,
+        "family": 45,
+        "nature": 10,
+        "faith": 10,
+        "trade": 25,
+        "official": 95,
+        "play": 15,
+        "medical": 10,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_office": 90,
+        "gov_library": 75,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "chen_tai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 60,
+        "drink": 15,
+        "family": 55,
+        "nature": 25,
+        "faith": 20,
+        "trade": 10,
+        "official": 85,
+        "play": 20,
+        "medical": 15,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "mil_barracks": 80,
+        "gov_strategy": 75,
+        "gov_library": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "chen_wu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 15,
+        "drink": 40,
+        "family": 35,
+        "nature": 20,
+        "faith": 25,
+        "trade": 10,
+        "official": 30,
+        "play": 20,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_arena": 100,
+        "mil_barracks": 90,
+        "mil_range": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "chen_zhi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 40,
+        "official": 75,
+        "play": 60,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 80,
+        "mkt_theater": 60
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "cheng_bing": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 90,
+        "drink": 15,
+        "family": 30,
+        "nature": 20,
+        "faith": 20,
+        "trade": 40,
+        "official": 85,
+        "play": 10,
+        "medical": 35,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 100,
+        "gov_strategy": 95,
+        "edu_academy": 80,
+        "gov_office": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "cheng_pu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 35,
+        "drink": 40,
+        "family": 55,
+        "nature": 30,
+        "faith": 20,
+        "trade": 45,
+        "official": 70,
+        "play": 25,
+        "medical": 15,
+        "adventure": 50
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "gov_hall": 80,
+        "out_river": 70,
+        "mkt_teahouse": 55
+      },
+      "chronotype": "day",
+      "sociability": 70,
+      "stubbornness": 60,
+      "likes": [
+        "tag_weapon",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "cheng_yu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 45,
+        "trade": 30,
+        "official": 95,
+        "play": 10,
+        "medical": 40,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_office": 90,
+        "gov_library": 80,
+        "edu_temple": 55
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "da_qiao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 45,
+        "drink": 20,
+        "family": 90,
+        "nature": 55,
+        "faith": 35,
+        "trade": 40,
+        "official": 60,
+        "play": 30,
+        "medical": 25,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "mkt_tailor": 80,
+        "gov_hall": 70,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 75,
+      "stubbornness": 35,
+      "likes": [
+        "tag_cloth",
+        "tag_tea",
+        "tag_music",
+        "tag_food"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "deng_ai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 45,
+        "drink": 10,
+        "family": 30,
+        "nature": 85,
+        "faith": 15,
+        "trade": 20,
+        "official": 55,
+        "play": 15,
+        "medical": 20,
+        "adventure": 95
+      },
+      "affinityScene": {
+        "out_forest": 95,
+        "out_river": 80,
+        "mil_range": 60,
+        "gov_strategy": 55
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 70,
+      "likes": [
+        "tag_horse",
+        "tag_book",
+        "tag_document",
+        "tag_material"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "deng_zhi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 70,
+        "drink": 15,
+        "family": 45,
+        "nature": 30,
+        "faith": 20,
+        "trade": 40,
+        "official": 85,
+        "play": 10,
+        "medical": 15,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "out_river": 80,
+        "gov_strategy": 70
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 65,
+      "likes": [
+        "tag_document",
+        "tag_horse",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_feather_fan"
+      ],
+      "props": {}
+    },
+    "dian_wei": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 10,
+        "drink": 60,
+        "family": 25,
+        "nature": 35,
+        "faith": 10,
+        "trade": 20,
+        "official": 25,
+        "play": 30,
+        "medical": 5,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_arena": 100,
+        "mil_barracks": 90,
+        "mil_range": 75,
+        "out_river": 50
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 90,
+      "likes": [
+        "tag_weapon",
+        "tag_meat",
+        "tag_horse",
+        "tag_food"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "ding_feng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 15,
+        "drink": 40,
+        "family": 35,
+        "nature": 45,
+        "faith": 20,
+        "trade": 10,
+        "official": 30,
+        "play": 25,
+        "medical": 15,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_range": 90,
+        "out_river": 75,
+        "mil_barracks": 70,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "dong_bai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 55,
+        "drink": 10,
+        "family": 70,
+        "nature": 40,
+        "faith": 35,
+        "trade": 20,
+        "official": 45,
+        "play": 60,
+        "medical": 25,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "home_garden": 90,
+        "edu_academy": 70,
+        "out_peach": 60
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 55,
+      "likes": [
+        "tag_poetry",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "dong_tu_na": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 10,
+        "drink": 45,
+        "family": 30,
+        "nature": 55,
+        "faith": 35,
+        "trade": 15,
+        "official": 10,
+        "play": 25,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "out_forest": 80,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "props": {}
+    },
+    "dong_yun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 75,
+        "drink": 15,
+        "family": 40,
+        "nature": 20,
+        "faith": 35,
+        "trade": 10,
+        "official": 95,
+        "play": 10,
+        "medical": 15,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_office": 100,
+        "gov_library": 85,
+        "gov_hall": 80,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "dong_zhao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 70,
+        "drink": 25,
+        "family": 40,
+        "nature": 20,
+        "faith": 15,
+        "trade": 30,
+        "official": 95,
+        "play": 20,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_office": 85,
+        "gov_library": 70
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 40,
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "dong_zhuo": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 10,
+        "drink": 60,
+        "family": 20,
+        "nature": 15,
+        "faith": 25,
+        "trade": 30,
+        "official": 75,
+        "play": 20,
+        "medical": 5,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "gov_hall": 80,
+        "mkt_tavern": 70
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 95,
+      "likes": [
+        "tag_meat",
+        "tag_wine",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_book",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "du_qiong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 20,
+        "family": 40,
+        "nature": 75,
+        "faith": 45,
+        "trade": 20,
+        "official": 70,
+        "play": 25,
+        "medical": 30,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_strategy": 90,
+        "out_forest": 75,
+        "edu_academy": 70
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "e_huan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 10,
+        "drink": 35,
+        "family": 20,
+        "nature": 25,
+        "faith": 15,
+        "trade": 15,
+        "official": 20,
+        "play": 30,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "fa_zheng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 30,
+        "family": 20,
+        "nature": 15,
+        "faith": 10,
+        "trade": 25,
+        "official": 75,
+        "play": 40,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 80,
+        "mil_range": 60,
+        "mkt_teahouse": 45
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 75,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_music",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "fan_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 55,
+        "drink": 20,
+        "family": 85,
+        "nature": 45,
+        "faith": 40,
+        "trade": 30,
+        "official": 35,
+        "play": 25,
+        "medical": 30,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "edu_temple": 75,
+        "mkt_tailor": 60
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 60,
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "fei_guan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 30,
+        "family": 45,
+        "nature": 70,
+        "faith": 40,
+        "trade": 20,
+        "official": 55,
+        "play": 35,
+        "medical": 30,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "out_forest": 80,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "fei_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 90,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 35,
+        "trade": 20,
+        "official": 85,
+        "play": 10,
+        "medical": 15,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "gov_strategy": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "fei_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 60,
+        "family": 40,
+        "nature": 30,
+        "faith": 35,
+        "trade": 20,
+        "official": 95,
+        "play": 30,
+        "medical": 15,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_library": 85,
+        "mkt_teahouse": 70,
+        "edu_academy": 55
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 45,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "fu_shou": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 92,
+        "scholar": 12,
+        "drink": 40,
+        "family": 25,
+        "nature": 30,
+        "faith": 15,
+        "trade": 18,
+        "official": 20,
+        "play": 22,
+        "medical": 12,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 96,
+        "mil_barracks": 90,
+        "mil_range": 72
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 78,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "fu_tong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 10,
+        "drink": 25,
+        "family": 20,
+        "nature": 30,
+        "faith": 15,
+        "trade": 10,
+        "official": 20,
+        "play": 20,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 90,
+        "mil_arena": 85
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "gan_ning": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 85,
+        "family": 20,
+        "nature": 35,
+        "faith": 10,
+        "trade": 30,
+        "official": 25,
+        "play": 40,
+        "medical": 5,
+        "adventure": 95
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mkt_tavern": 90,
+        "out_river": 75,
+        "mil_range": 60
+      },
+      "chronotype": "night",
+      "sociability": 65,
+      "stubbornness": 70,
+      "likes": [
+        "tag_wine",
+        "tag_weapon",
+        "tag_horse",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "gan_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 30,
+        "drink": 10,
+        "family": 95,
+        "nature": 45,
+        "faith": 40,
+        "trade": 25,
+        "official": 10,
+        "play": 20,
+        "medical": 60,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "home_nursery": 100,
+        "home_garden": 85,
+        "edu_temple": 60,
+        "out_river": 50
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 35,
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "gao_gan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 35,
+        "drink": 30,
+        "family": 60,
+        "nature": 20,
+        "faith": 10,
+        "trade": 25,
+        "official": 70,
+        "play": 20,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "gov_office": 75,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "gao_lan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 15,
+        "drink": 40,
+        "family": 25,
+        "nature": 20,
+        "faith": 12,
+        "trade": 18,
+        "official": 30,
+        "play": 22,
+        "medical": 8,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 92,
+        "mil_range": 85,
+        "mil_arena": 70
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 78,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "gongsun_yuan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 30,
+        "family": 45,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 35,
+        "play": 20,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "mil_arena": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "gongsun_zan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 25,
+        "drink": 30,
+        "family": 35,
+        "nature": 55,
+        "faith": 10,
+        "trade": 20,
+        "official": 60,
+        "play": 15,
+        "medical": 10,
+        "adventure": 80
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_river": 75,
+        "mil_barracks": 70,
+        "out_forest": 60
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 90,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "gou_fu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 30,
+        "family": 25,
+        "nature": 20,
+        "faith": 10,
+        "trade": 10,
+        "official": 35,
+        "play": 20,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_range": 80,
+        "mil_barracks": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "gu_yong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 90,
+        "drink": 25,
+        "family": 60,
+        "nature": 30,
+        "faith": 20,
+        "trade": 40,
+        "official": 95,
+        "play": 55,
+        "medical": 15,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "gov_office": 85,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_music",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "guan_ning": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 90,
+        "drink": 15,
+        "family": 45,
+        "nature": 70,
+        "faith": 40,
+        "trade": 20,
+        "official": 35,
+        "play": 30,
+        "medical": 30,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "out_bamboo": 70
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "guan_suo": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 20,
+        "family": 45,
+        "nature": 30,
+        "faith": 20,
+        "trade": 10,
+        "official": 25,
+        "play": 30,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "out_forest": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "guan_xing": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 35,
+        "drink": 20,
+        "family": 70,
+        "nature": 25,
+        "faith": 15,
+        "trade": 10,
+        "official": 60,
+        "play": 20,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "mil_arena": 90,
+        "mil_barracks": 75,
+        "gov_office": 55,
+        "edu_academy": 40
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "guan_yin_ping": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 25,
+        "drink": 20,
+        "family": 70,
+        "nature": 30,
+        "faith": 45,
+        "trade": 15,
+        "official": 40,
+        "play": 10,
+        "medical": 20,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_range": 80,
+        "mil_barracks": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "guo_huai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 40,
+        "drink": 15,
+        "family": 30,
+        "nature": 35,
+        "faith": 20,
+        "trade": 20,
+        "official": 75,
+        "play": 10,
+        "medical": 15,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "mil_range": 80,
+        "gov_hall": 70
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 65,
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "guo_jia": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 95,
+        "drink": 60,
+        "family": 20,
+        "nature": 30,
+        "faith": 15,
+        "trade": 25,
+        "official": 70,
+        "play": 55,
+        "medical": 45,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_strategy": 100,
+        "gov_library": 85,
+        "mkt_teahouse": 70,
+        "out_bamboo": 60
+      },
+      "chronotype": "night",
+      "sociability": 55,
+      "stubbornness": 35,
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_poetry",
+        "tag_craft"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "guo_nu_wang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 10,
+        "scholar": 75,
+        "drink": 15,
+        "family": 70,
+        "nature": 25,
+        "faith": 30,
+        "trade": 20,
+        "official": 90,
+        "play": 20,
+        "medical": 15,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_library": 85,
+        "gov_hall": 70,
+        "home_garden": 55
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "guo_tu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 35,
+        "trade": 20,
+        "official": 90,
+        "play": 30,
+        "medical": 10,
+        "adventure": 25
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "gov_hall": 75
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "han_dang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 15,
+        "drink": 30,
+        "family": 45,
+        "nature": 55,
+        "faith": 10,
+        "trade": 20,
+        "official": 35,
+        "play": 15,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_river": 80,
+        "mil_barracks": 70,
+        "out_forest": 55
+      },
+      "chronotype": "day",
+      "sociability": 30,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_material"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "han_hao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 30,
+        "drink": 15,
+        "family": 45,
+        "nature": 25,
+        "faith": 20,
+        "trade": 20,
+        "official": 70,
+        "play": 10,
+        "medical": 15,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 80,
+        "gov_hall": 65
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "han_sui": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 30,
+        "drink": 60,
+        "family": 35,
+        "nature": 40,
+        "faith": 20,
+        "trade": 65,
+        "official": 45,
+        "play": 50,
+        "medical": 10,
+        "adventure": 80
+      },
+      "affinityScene": {
+        "out_river": 85,
+        "mkt_tavern": 80,
+        "mil_range": 70
+      },
+      "chronotype": "night",
+      "sociability": 70,
+      "stubbornness": 85,
+      "likes": [
+        "tag_horse",
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "han_xuan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 60,
+        "drink": 30,
+        "family": 25,
+        "nature": 20,
+        "faith": 15,
+        "trade": 40,
+        "official": 90,
+        "play": 20,
+        "medical": 10,
+        "adventure": 25
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_hall": 85,
+        "gov_library": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "he_qi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 25,
+        "drink": 30,
+        "family": 65,
+        "nature": 40,
+        "faith": 15,
+        "trade": 20,
+        "official": 55,
+        "play": 20,
+        "medical": 18,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_barracks": 92,
+        "mil_range": 85,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "hu_zun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 35,
+        "family": 30,
+        "nature": 20,
+        "faith": 25,
+        "trade": 10,
+        "official": 40,
+        "play": 15,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 85,
+        "mil_arena": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "hua_man": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 15,
+        "drink": 20,
+        "family": 35,
+        "nature": 80,
+        "faith": 60,
+        "trade": 10,
+        "official": 15,
+        "play": 25,
+        "medical": 30,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "out_forest": 95,
+        "mil_range": 80,
+        "out_river": 65
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 70,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "hua_tuo": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 75,
+        "drink": 30,
+        "family": 60,
+        "nature": 85,
+        "faith": 45,
+        "trade": 20,
+        "official": 10,
+        "play": 25,
+        "medical": 100,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "edu_academy": 70,
+        "out_forest": 90,
+        "gov_library": 65,
+        "out_bamboo": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 35,
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_poetry",
+        "tag_food"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "hua_xin": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 20,
+        "family": 55,
+        "nature": 25,
+        "faith": 30,
+        "trade": 10,
+        "official": 95,
+        "play": 15,
+        "medical": 10,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_library": 85,
+        "gov_office": 80,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_horse"
+      ],
+      "props": {}
+    },
+    "huang_gai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 25,
+        "drink": 60,
+        "family": 55,
+        "nature": 20,
+        "faith": 15,
+        "trade": 20,
+        "official": 70,
+        "play": 15,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "gov_strategy": 80,
+        "mil_range": 70,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 90,
+      "likes": [
+        "tag_weapon",
+        "tag_wine",
+        "tag_horse",
+        "tag_material",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "huang_quan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 20,
+        "family": 50,
+        "nature": 30,
+        "faith": 15,
+        "trade": 25,
+        "official": 95,
+        "play": 10,
+        "medical": 15,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "gov_office": 80,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 90,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "huang_yue_ying": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 10,
+        "family": 55,
+        "nature": 60,
+        "faith": 20,
+        "trade": 45,
+        "official": 30,
+        "play": 35,
+        "medical": 25,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "out_river": 70,
+        "home_garden": 80
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea",
+        "tag_craft"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "huang_zhong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 15,
+        "drink": 35,
+        "family": 30,
+        "nature": 45,
+        "faith": 20,
+        "trade": 10,
+        "official": 55,
+        "play": 15,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_range": 100,
+        "out_forest": 75,
+        "mil_barracks": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "huo_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 30,
+        "family": 45,
+        "nature": 20,
+        "faith": 10,
+        "trade": 20,
+        "official": 25,
+        "play": 25,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 85,
+        "mil_arena": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "jia_xu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 30,
+        "family": 45,
+        "nature": 40,
+        "faith": 25,
+        "trade": 50,
+        "official": 95,
+        "play": 20,
+        "medical": 30,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_strategy": 100,
+        "gov_library": 85,
+        "mkt_teahouse": 60,
+        "out_bamboo": 55
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 40,
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_book",
+        "tag_craft"
+      ],
+      "dislikes": [
+        "tag_meat",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "jian_yong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 45,
+        "drink": 85,
+        "family": 30,
+        "nature": 20,
+        "faith": 10,
+        "trade": 40,
+        "official": 70,
+        "play": 95,
+        "medical": 15,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mkt_tavern": 100,
+        "mkt_street": 85,
+        "gov_hall": 60,
+        "mkt_theater": 75
+      },
+      "chronotype": "night",
+      "sociability": 95,
+      "stubbornness": 20,
+      "likes": [
+        "tag_wine",
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "props": {}
+    },
+    "jiang_wan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 30,
+        "family": 45,
+        "nature": 70,
+        "faith": 40,
+        "trade": 20,
+        "official": 90,
+        "play": 20,
+        "medical": 30,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "out_bamboo": 70,
+        "edu_academy": 60
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "jiang_wei": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 72,
+        "drink": 15,
+        "family": 30,
+        "nature": 35,
+        "faith": 25,
+        "trade": 10,
+        "official": 65,
+        "play": 12,
+        "medical": 8,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_range": 92,
+        "gov_strategy": 85,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_book",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_feather_fan"
+      ],
+      "props": {}
+    },
+    "jin_huan_san_jie": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 5,
+        "drink": 35,
+        "family": 30,
+        "nature": 70,
+        "faith": 40,
+        "trade": 10,
+        "official": 5,
+        "play": 20,
+        "medical": 15,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "out_forest": 95,
+        "mil_arena": 85,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "jin_xuan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 80,
+        "drink": 15,
+        "family": 85,
+        "nature": 30,
+        "faith": 20,
+        "trade": 20,
+        "official": 90,
+        "play": 10,
+        "medical": 15,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "gov_office": 90,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "ju_shou": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 90,
+        "drink": 15,
+        "family": 35,
+        "nature": 40,
+        "faith": 25,
+        "trade": 20,
+        "official": 95,
+        "play": 10,
+        "medical": 20,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "gov_hall": 75,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "ke_bi_neng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 30,
+        "family": 45,
+        "nature": 70,
+        "faith": 20,
+        "trade": 40,
+        "official": 35,
+        "play": 25,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_forest": 85,
+        "mil_arena": 75,
+        "out_river": 55
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "kong_rong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 10,
+        "scholar": 95,
+        "drink": 60,
+        "family": 75,
+        "nature": 35,
+        "faith": 30,
+        "trade": 15,
+        "official": 70,
+        "play": 65,
+        "medical": 10,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 90,
+        "mkt_teahouse": 70
+      },
+      "chronotype": "night",
+      "sociability": 85,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "le_jin": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 20,
+        "drink": 35,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 10,
+        "official": 55,
+        "play": 15,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "mil_arena": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "li_dian": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 70,
+        "scholar": 85,
+        "drink": 15,
+        "family": 60,
+        "nature": 25,
+        "faith": 30,
+        "trade": 10,
+        "official": 80,
+        "play": 20,
+        "medical": 15,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 85,
+        "gov_hall": 70,
+        "mil_barracks": 55
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 35,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "li_hui": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 35,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 40,
+        "official": 60,
+        "play": 20,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_range": 90,
+        "out_forest": 70,
+        "gov_strategy": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "li_yan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 70,
+        "drink": 20,
+        "family": 30,
+        "nature": 15,
+        "faith": 10,
+        "trade": 40,
+        "official": 95,
+        "play": 10,
+        "medical": 25,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_office": 100,
+        "gov_library": 85,
+        "gov_hall": 70
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 75,
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "liao_hua": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 20,
+        "drink": 35,
+        "family": 60,
+        "nature": 25,
+        "faith": 30,
+        "trade": 20,
+        "official": 45,
+        "play": 15,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "mil_range": 80,
+        "out_forest": 65
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "liao_li": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 90,
+        "drink": 15,
+        "family": 30,
+        "nature": 35,
+        "faith": 20,
+        "trade": 20,
+        "official": 75,
+        "play": 20,
+        "medical": 15,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "gov_strategy": 85,
+        "edu_academy": 70
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 90,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "ling_tong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 30,
+        "drink": 25,
+        "family": 70,
+        "nature": 20,
+        "faith": 15,
+        "trade": 10,
+        "official": 55,
+        "play": 15,
+        "medical": 20,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "gov_hall": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "liu_ba": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 90,
+        "drink": 15,
+        "family": 30,
+        "nature": 20,
+        "faith": 10,
+        "trade": 30,
+        "official": 85,
+        "play": 10,
+        "medical": 20,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "gov_strategy": 75
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 70,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "liu_bao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 30,
+        "drink": 35,
+        "family": 60,
+        "nature": 25,
+        "faith": 20,
+        "trade": 15,
+        "official": 40,
+        "play": 20,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "mil_range": 75,
+        "gov_hall": 45
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "liu_biao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 30,
+        "family": 70,
+        "nature": 45,
+        "faith": 20,
+        "trade": 40,
+        "official": 90,
+        "play": 35,
+        "medical": 15,
+        "adventure": 25
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "gov_hall": 70,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "liu_chen": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 35,
+        "family": 60,
+        "nature": 25,
+        "faith": 30,
+        "trade": 10,
+        "official": 40,
+        "play": 20,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_arena": 85,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "liu_du": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 40,
+        "drink": 30,
+        "family": 60,
+        "nature": 35,
+        "faith": 20,
+        "trade": 50,
+        "official": 85,
+        "play": 20,
+        "medical": 15,
+        "adventure": 25
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_hall": 80,
+        "gov_library": 60,
+        "mkt_teahouse": 45
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "liu_feng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 25,
+        "drink": 30,
+        "family": 70,
+        "nature": 35,
+        "faith": 15,
+        "trade": 20,
+        "official": 55,
+        "play": 20,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_range": 80,
+        "out_forest": 65,
+        "mil_barracks": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "liu_yan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 75,
+        "drink": 15,
+        "family": 70,
+        "nature": 25,
+        "faith": 45,
+        "trade": 30,
+        "official": 95,
+        "play": 20,
+        "medical": 15,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_office": 85,
+        "gov_library": 70
+      },
+      "chronotype": "day",
+      "sociability": 50,
+      "stubbornness": 65,
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "liu_ye": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 30,
+        "family": 45,
+        "nature": 20,
+        "faith": 15,
+        "trade": 40,
+        "official": 90,
+        "play": 35,
+        "medical": 20,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "gov_hall": 80,
+        "edu_academy": 60
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "liu_zhang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 75,
+        "drink": 25,
+        "family": 85,
+        "nature": 40,
+        "faith": 60,
+        "trade": 30,
+        "official": 90,
+        "play": 35,
+        "medical": 15,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_temple": 80,
+        "gov_hall": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "lu_kang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 35,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 10,
+        "official": 40,
+        "play": 15,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "mil_arena": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "lu_ling_qi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 35,
+        "family": 30,
+        "nature": 45,
+        "faith": 10,
+        "trade": 20,
+        "official": 15,
+        "play": 25,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "out_forest": 80,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "lu_meng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 70,
+        "drink": 25,
+        "family": 45,
+        "nature": 20,
+        "faith": 15,
+        "trade": 30,
+        "official": 65,
+        "play": 10,
+        "medical": 20,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 85,
+        "mil_barracks": 70,
+        "gov_strategy": 75
+      },
+      "chronotype": "night",
+      "sociability": 40,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea",
+        "tag_material",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "lu_su": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 25,
+        "family": 45,
+        "nature": 30,
+        "faith": 20,
+        "trade": 60,
+        "official": 90,
+        "play": 15,
+        "medical": 20,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_strategy": 100,
+        "gov_library": 85,
+        "edu_academy": 70,
+        "gov_hall": 60
+      },
+      "chronotype": "day",
+      "sociability": 70,
+      "stubbornness": 35,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea",
+        "tag_food",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "lu_xun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 95,
+        "drink": 20,
+        "family": 60,
+        "nature": 35,
+        "faith": 15,
+        "trade": 25,
+        "official": 90,
+        "play": 10,
+        "medical": 15,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "gov_strategy": 85,
+        "out_river": 55
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "lu_yin": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 20,
+        "family": 80,
+        "nature": 30,
+        "faith": 15,
+        "trade": 25,
+        "official": 90,
+        "play": 20,
+        "medical": 30,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "gov_office": 85,
+        "edu_academy": 70,
+        "home_garden": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "luo_xian": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 10,
+        "drink": 35,
+        "family": 25,
+        "nature": 30,
+        "faith": 15,
+        "trade": 10,
+        "official": 20,
+        "play": 20,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 70,
+        "out_forest": 45
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "lv_dai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 20,
+        "drink": 30,
+        "family": 45,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 35,
+        "play": 15,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 85,
+        "mil_arena": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "lv_fan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 55,
+        "scholar": 60,
+        "drink": 30,
+        "family": 45,
+        "nature": 25,
+        "faith": 15,
+        "trade": 50,
+        "official": 85,
+        "play": 20,
+        "medical": 10,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_hall": 80,
+        "mil_barracks": 60,
+        "mkt_street": 45
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 40,
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_feather_fan"
+      ],
+      "props": {}
+    },
+    "lv_kai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 20,
+        "family": 30,
+        "nature": 70,
+        "faith": 45,
+        "trade": 20,
+        "official": 65,
+        "play": 15,
+        "medical": 40,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "out_river": 60,
+        "edu_academy": 50
+      },
+      "chronotype": "night",
+      "sociability": 40,
+      "stubbornness": 35,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "ma_chao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 15,
+        "drink": 30,
+        "family": 45,
+        "nature": 70,
+        "faith": 25,
+        "trade": 20,
+        "official": 35,
+        "play": 20,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_forest": 85,
+        "mil_arena": 80,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry",
+        "tag_boat"
+      ],
+      "props": {}
+    },
+    "ma_dai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 15,
+        "drink": 30,
+        "family": 65,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 45,
+        "play": 20,
+        "medical": 5,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "out_forest": 70
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 60,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "ma_liang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 90,
+        "drink": 20,
+        "family": 35,
+        "nature": 40,
+        "faith": 25,
+        "trade": 30,
+        "official": 85,
+        "play": 20,
+        "medical": 15,
+        "adventure": 25
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "ma_teng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 15,
+        "drink": 40,
+        "family": 70,
+        "nature": 65,
+        "faith": 30,
+        "trade": 45,
+        "official": 20,
+        "play": 25,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_range": 90,
+        "out_forest": 80,
+        "mkt_street": 60,
+        "out_river": 55
+      },
+      "chronotype": "day",
+      "sociability": 50,
+      "stubbornness": 75,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry",
+        "tag_boat"
+      ],
+      "props": {}
+    },
+    "ma_yun_lu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 82,
+        "scholar": 20,
+        "drink": 15,
+        "family": 45,
+        "nature": 70,
+        "faith": 10,
+        "trade": 25,
+        "official": 30,
+        "play": 35,
+        "medical": 12,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "out_forest": 92,
+        "mil_range": 85,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 65,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "ma_zhong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 15,
+        "drink": 30,
+        "family": 35,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 40,
+        "play": 15,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "mil_arena": 80,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "man_chong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 55,
+        "drink": 10,
+        "family": 35,
+        "nature": 20,
+        "faith": 15,
+        "trade": 25,
+        "official": 95,
+        "play": 10,
+        "medical": 15,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_hall": 85,
+        "gov_strategy": 75,
+        "mil_range": 40
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "mao_jie": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 85,
+        "drink": 15,
+        "family": 45,
+        "nature": 25,
+        "faith": 30,
+        "trade": 40,
+        "official": 90,
+        "play": 10,
+        "medical": 20,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_library": 85,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "meng_da": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 35,
+        "drink": 30,
+        "family": 20,
+        "nature": 25,
+        "faith": 10,
+        "trade": 55,
+        "official": 70,
+        "play": 40,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mkt_street": 90,
+        "out_river": 75,
+        "gov_strategy": 60
+      },
+      "chronotype": "day",
+      "sociability": 70,
+      "stubbornness": 35,
+      "likes": [
+        "tag_horse",
+        "tag_gambling",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_book",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "meng_huo": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 10,
+        "drink": 70,
+        "family": 35,
+        "nature": 80,
+        "faith": 45,
+        "trade": 30,
+        "official": 20,
+        "play": 40,
+        "medical": 25,
+        "adventure": 90
+      },
+      "affinityScene": {
+        "out_forest": 95,
+        "out_river": 80,
+        "mil_range": 60
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 90,
+      "likes": [
+        "tag_meat",
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "mi_heng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 40,
+        "family": 25,
+        "nature": 30,
+        "faith": 15,
+        "trade": 20,
+        "official": 20,
+        "play": 70,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "gov_strategy": 90,
+        "mkt_theater": 80,
+        "edu_academy": 65
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 75,
+      "likes": [
+        "tag_gambling",
+        "tag_book",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_meat",
+        "tag_horse"
+      ],
+      "props": {}
+    },
+    "mi_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 35,
+        "drink": 10,
+        "family": 95,
+        "nature": 40,
+        "faith": 60,
+        "trade": 25,
+        "official": 15,
+        "play": 30,
+        "medical": 50,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "home_nursery": 100,
+        "home_garden": 80,
+        "edu_temple": 65,
+        "out_peach": 55
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 40,
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "mi_zhu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 60,
+        "drink": 30,
+        "family": 85,
+        "nature": 35,
+        "faith": 40,
+        "trade": 95,
+        "official": 80,
+        "play": 20,
+        "medical": 15,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "mkt_street": 95,
+        "gov_hall": 85,
+        "mkt_tailor": 80,
+        "home_garden": 70
+      },
+      "chronotype": "day",
+      "sociability": 70,
+      "stubbornness": 35,
+      "likes": [
+        "tag_cloth",
+        "tag_document",
+        "tag_tea",
+        "tag_food"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "mu_lu_da_wang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 8,
+        "drink": 40,
+        "family": 55,
+        "nature": 35,
+        "faith": 20,
+        "trade": 10,
+        "official": 5,
+        "play": 25,
+        "medical": 12,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_range": 80,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "pan_jun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 70,
+        "drink": 20,
+        "family": 35,
+        "nature": 25,
+        "faith": 15,
+        "trade": 30,
+        "official": 60,
+        "play": 40,
+        "medical": 20,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 80,
+        "mil_range": 55
+      },
+      "chronotype": "night",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_music"
+      ],
+      "props": {}
+    },
+    "pan_zhang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 40,
+        "family": 20,
+        "nature": 25,
+        "faith": 35,
+        "trade": 30,
+        "official": 45,
+        "play": 20,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_arena": 85,
+        "out_forest": 60,
+        "mil_barracks": 55
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 60,
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "pang_de": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 15,
+        "drink": 30,
+        "family": 35,
+        "nature": 40,
+        "faith": 20,
+        "trade": 10,
+        "official": 45,
+        "play": 15,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 75,
+        "out_forest": 55
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "pang_tong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 95,
+        "drink": 40,
+        "family": 30,
+        "nature": 35,
+        "faith": 20,
+        "trade": 15,
+        "official": 70,
+        "play": 55,
+        "medical": 30,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "mkt_teahouse": 70,
+        "out_bamboo": 60
+      },
+      "chronotype": "night",
+      "sociability": 55,
+      "stubbornness": 65,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document",
+        "tag_craft"
+      ],
+      "dislikes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "peng_yang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 70,
+        "drink": 45,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 40,
+        "official": 75,
+        "play": 35,
+        "medical": 10,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_library": 90,
+        "gov_office": 85,
+        "edu_academy": 70,
+        "mkt_teahouse": 55
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 75,
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "qin_mi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 30,
+        "family": 40,
+        "nature": 35,
+        "faith": 20,
+        "trade": 30,
+        "official": 75,
+        "play": 60,
+        "medical": 15,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "mkt_teahouse": 70
+      },
+      "chronotype": "night",
+      "sociability": 55,
+      "stubbornness": 60,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_meat",
+        "tag_horse"
+      ],
+      "props": {}
+    },
+    "quan_cong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 70,
+        "drink": 20,
+        "family": 65,
+        "nature": 30,
+        "faith": 25,
+        "trade": 40,
+        "official": 90,
+        "play": 15,
+        "medical": 20,
+        "adventure": 25
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_office": 85,
+        "gov_library": 75,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "sha_mo_ke": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 5,
+        "drink": 40,
+        "family": 20,
+        "nature": 60,
+        "faith": 15,
+        "trade": 10,
+        "official": 5,
+        "play": 25,
+        "medical": 5,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_arena": 100,
+        "mil_range": 85,
+        "out_forest": 70
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_meat",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "shen_pei": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 70,
+        "drink": 10,
+        "family": 45,
+        "nature": 15,
+        "faith": 30,
+        "trade": 25,
+        "official": 90,
+        "play": 5,
+        "medical": 10,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_hall": 85,
+        "gov_library": 70
+      },
+      "chronotype": "day",
+      "sociability": 30,
+      "stubbornness": 95,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "sima_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 70,
+        "drink": 15,
+        "family": 60,
+        "nature": 20,
+        "faith": 10,
+        "trade": 30,
+        "official": 95,
+        "play": 10,
+        "medical": 25,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_strategy": 100,
+        "gov_hall": 90,
+        "gov_office": 80,
+        "mil_barracks": 60
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_music"
+      ],
+      "props": {}
+    },
+    "sima_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 90,
+        "drink": 15,
+        "family": 65,
+        "nature": 40,
+        "faith": 20,
+        "trade": 10,
+        "official": 95,
+        "play": 10,
+        "medical": 25,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_strategy": 100,
+        "gov_library": 90,
+        "edu_academy": 75,
+        "out_forest": 60
+      },
+      "chronotype": "night",
+      "sociability": 30,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_gambling",
+        "tag_food"
+      ],
+      "props": {}
+    },
+    "sima_zhao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 70,
+        "drink": 30,
+        "family": 65,
+        "nature": 20,
+        "faith": 15,
+        "trade": 25,
+        "official": 95,
+        "play": 20,
+        "medical": 10,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_hall": 85,
+        "gov_library": 70,
+        "mil_range": 55
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 45,
+      "likes": [
+        "tag_document",
+        "tag_horse",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_music"
+      ],
+      "props": {}
+    },
+    "sun_ce": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 35,
+        "drink": 55,
+        "family": 30,
+        "nature": 40,
+        "faith": 10,
+        "trade": 25,
+        "official": 45,
+        "play": 50,
+        "medical": 5,
+        "adventure": 95
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "out_river": 80,
+        "mil_range": 75,
+        "mkt_street": 55
+      },
+      "chronotype": "day",
+      "sociability": 80,
+      "stubbornness": 55,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_gambling",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "sun_hao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 35,
+        "family": 55,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 30,
+        "play": 20,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_range": 85,
+        "mil_barracks": 75,
+        "out_forest": 50
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "sun_huan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 25,
+        "drink": 30,
+        "family": 70,
+        "nature": 20,
+        "faith": 15,
+        "trade": 25,
+        "official": 45,
+        "play": 20,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 80,
+        "gov_hall": 60
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 55,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "sun_jian": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 20,
+        "drink": 45,
+        "family": 55,
+        "nature": 40,
+        "faith": 25,
+        "trade": 20,
+        "official": 50,
+        "play": 30,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "out_river": 70
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "sun_jun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 70,
+        "scholar": 30,
+        "drink": 35,
+        "family": 55,
+        "nature": 20,
+        "faith": 10,
+        "trade": 25,
+        "official": 90,
+        "play": 15,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_office": 85,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_music"
+      ],
+      "props": {}
+    },
+    "sun_li": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 15,
+        "drink": 40,
+        "family": 25,
+        "nature": 30,
+        "faith": 10,
+        "trade": 20,
+        "official": 35,
+        "play": 20,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_arena": 100,
+        "mil_barracks": 90,
+        "mil_range": 75,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "sun_lu_ban": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 60,
+        "drink": 30,
+        "family": 85,
+        "nature": 20,
+        "faith": 35,
+        "trade": 55,
+        "official": 90,
+        "play": 50,
+        "medical": 15,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_strategy": 85,
+        "mkt_teahouse": 75,
+        "mkt_tailor": 60
+      },
+      "chronotype": "night",
+      "sociability": 80,
+      "stubbornness": 70,
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth",
+        "tag_craft"
+      ],
+      "dislikes": [
+        "tag_meat",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "sun_lu_yu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 75,
+        "drink": 15,
+        "family": 85,
+        "nature": 60,
+        "faith": 40,
+        "trade": 45,
+        "official": 35,
+        "play": 25,
+        "medical": 40,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "gov_library": 80,
+        "out_peach": 70,
+        "mkt_tailor": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_tea",
+        "tag_poetry",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "sun_qian": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 30,
+        "family": 45,
+        "nature": 20,
+        "faith": 15,
+        "trade": 40,
+        "official": 90,
+        "play": 20,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_library": 85,
+        "mkt_teahouse": 60,
+        "edu_academy": 50
+      },
+      "chronotype": "day",
+      "sociability": 75,
+      "stubbornness": 35,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "sun_quan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 65,
+        "drink": 35,
+        "family": 70,
+        "nature": 40,
+        "faith": 30,
+        "trade": 75,
+        "official": 85,
+        "play": 20,
+        "medical": 15,
+        "adventure": 50
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_strategy": 85,
+        "out_river": 70,
+        "mkt_street": 60
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_horse",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "sun_shang_xiang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 25,
+        "drink": 20,
+        "family": 35,
+        "nature": 45,
+        "faith": 10,
+        "trade": 30,
+        "official": 20,
+        "play": 30,
+        "medical": 10,
+        "adventure": 90
+      },
+      "affinityScene": {
+        "mil_range": 100,
+        "out_forest": 90,
+        "mil_arena": 80,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "sun_shao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 75,
+        "drink": 15,
+        "family": 60,
+        "nature": 25,
+        "faith": 35,
+        "trade": 30,
+        "official": 90,
+        "play": 10,
+        "medical": 20,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_office": 85,
+        "edu_academy": 70,
+        "gov_library": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "sun_sheng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 20,
+        "family": 30,
+        "nature": 75,
+        "faith": 55,
+        "trade": 25,
+        "official": 60,
+        "play": 30,
+        "medical": 20,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "edu_academy": 90,
+        "out_river": 70,
+        "gov_strategy": 85
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "sun_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 92,
+        "scholar": 12,
+        "drink": 48,
+        "family": 35,
+        "nature": 22,
+        "faith": 8,
+        "trade": 18,
+        "official": 14,
+        "play": 30,
+        "medical": 10,
+        "adventure": 76
+      },
+      "affinityScene": {
+        "mil_arena": 96,
+        "mil_barracks": 88,
+        "mil_range": 80,
+        "out_forest": 62
+      },
+      "chronotype": "day",
+      "sociability": 58,
+      "stubbornness": 74,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "taishi_ci": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 35,
+        "drink": 20,
+        "family": 30,
+        "nature": 55,
+        "faith": 15,
+        "trade": 10,
+        "official": 40,
+        "play": 10,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_range": 100,
+        "out_forest": 85,
+        "mil_barracks": 70,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "tao_qian": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 60,
+        "drink": 35,
+        "family": 75,
+        "nature": 45,
+        "faith": 40,
+        "trade": 70,
+        "official": 85,
+        "play": 20,
+        "medical": 30,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "mkt_street": 80,
+        "gov_office": 75,
+        "out_river": 55
+      },
+      "chronotype": "day",
+      "sociability": 70,
+      "stubbornness": 45,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "tian_chou": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 35,
+        "drink": 20,
+        "family": 45,
+        "nature": 55,
+        "faith": 15,
+        "trade": 25,
+        "official": 30,
+        "play": 10,
+        "medical": 15,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "out_forest": 80,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "tian_feng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 30,
+        "family": 35,
+        "nature": 20,
+        "faith": 15,
+        "trade": 20,
+        "official": 90,
+        "play": 10,
+        "medical": 10,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "gov_office": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 95,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "wang_hun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 15,
+        "drink": 40,
+        "family": 35,
+        "nature": 25,
+        "faith": 20,
+        "trade": 10,
+        "official": 30,
+        "play": 20,
+        "medical": 12,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "wang_ji": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 25,
+        "drink": 30,
+        "family": 35,
+        "nature": 20,
+        "faith": 15,
+        "trade": 20,
+        "official": 55,
+        "play": 15,
+        "medical": 10,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 75,
+        "out_forest": 50
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "wang_lang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 90,
+        "drink": 25,
+        "family": 45,
+        "nature": 20,
+        "faith": 30,
+        "trade": 20,
+        "official": 95,
+        "play": 30,
+        "medical": 10,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "gov_hall": 90,
+        "edu_academy": 75,
+        "gov_office": 80
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "props": {}
+    },
+    "wang_ping": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 30,
+        "drink": 20,
+        "family": 35,
+        "nature": 45,
+        "faith": 15,
+        "trade": 25,
+        "official": 60,
+        "play": 10,
+        "medical": 20,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_range": 90,
+        "mil_barracks": 80,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "wang_shuang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 10,
+        "drink": 35,
+        "family": 40,
+        "nature": 20,
+        "faith": 10,
+        "trade": 15,
+        "official": 30,
+        "play": 20,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 80,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "wang_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 70,
+        "scholar": 75,
+        "drink": 15,
+        "family": 85,
+        "nature": 30,
+        "faith": 20,
+        "trade": 25,
+        "official": 60,
+        "play": 20,
+        "medical": 35,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "home_garden": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "wang_yuan_ji": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 85,
+        "drink": 15,
+        "family": 70,
+        "nature": 35,
+        "faith": 40,
+        "trade": 30,
+        "official": 80,
+        "play": 25,
+        "medical": 30,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "gov_strategy": 90,
+        "edu_academy": 65
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "wei_yan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 25,
+        "drink": 45,
+        "family": 20,
+        "nature": 40,
+        "faith": 15,
+        "trade": 10,
+        "official": 35,
+        "play": 15,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_forest": 80,
+        "mil_barracks": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 95,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat",
+        "tag_material"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "wei_zhao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 85,
+        "drink": 20,
+        "family": 45,
+        "nature": 25,
+        "faith": 15,
+        "trade": 30,
+        "official": 75,
+        "play": 35,
+        "medical": 20,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "wen_chou": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 10,
+        "drink": 60,
+        "family": 45,
+        "nature": 20,
+        "faith": 10,
+        "trade": 15,
+        "official": 10,
+        "play": 25,
+        "medical": 5,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_arena": 100,
+        "mil_barracks": 90,
+        "mil_range": 75,
+        "out_forest": 55
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_meat",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "wen_pin": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 88,
+        "scholar": 25,
+        "drink": 15,
+        "family": 45,
+        "nature": 20,
+        "faith": 10,
+        "trade": 15,
+        "official": 60,
+        "play": 10,
+        "medical": 15,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 85,
+        "gov_hall": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "wen_qin": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 92,
+        "scholar": 12,
+        "drink": 55,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 20,
+        "official": 18,
+        "play": 35,
+        "medical": 8,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 75,
+        "out_forest": 45
+      },
+      "chronotype": "day",
+      "sociability": 50,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "wu_ban": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 10,
+        "drink": 35,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 20,
+        "official": 20,
+        "play": 30,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "wu_guo_tai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 45,
+        "drink": 20,
+        "family": 95,
+        "nature": 40,
+        "faith": 70,
+        "trade": 30,
+        "official": 55,
+        "play": 35,
+        "medical": 50,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "mkt_teahouse": 85,
+        "edu_temple": 75,
+        "gov_hall": 60
+      },
+      "chronotype": "day",
+      "sociability": 80,
+      "stubbornness": 35,
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "wu_tugu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 5,
+        "drink": 20,
+        "family": 25,
+        "nature": 85,
+        "faith": 30,
+        "trade": 10,
+        "official": 5,
+        "play": 15,
+        "medical": 15,
+        "adventure": 90
+      },
+      "affinityScene": {
+        "out_forest": 100,
+        "mil_range": 85,
+        "out_river": 70
+      },
+      "chronotype": "day",
+      "sociability": 25,
+      "stubbornness": 90,
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_tea",
+        "tag_poetry",
+        "tag_book"
+      ],
+      "props": {}
+    },
+    "xi_zhi_cai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 90,
+        "drink": 25,
+        "family": 15,
+        "nature": 30,
+        "faith": 10,
+        "trade": 40,
+        "official": 70,
+        "play": 35,
+        "medical": 20,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "edu_academy": 70,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 40,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "props": {}
+    },
+    "xiahou_dun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 92,
+        "scholar": 25,
+        "drink": 45,
+        "family": 70,
+        "nature": 35,
+        "faith": 40,
+        "trade": 15,
+        "official": 60,
+        "play": 10,
+        "medical": 20,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 85,
+        "out_forest": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 90,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "xiahou_ling_nv": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 5,
+        "family": 70,
+        "nature": 30,
+        "faith": 75,
+        "trade": 10,
+        "official": 40,
+        "play": 10,
+        "medical": 35,
+        "adventure": 5
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_temple": 85,
+        "out_bamboo": 70,
+        "home_garden": 60
+      },
+      "chronotype": "night",
+      "sociability": 25,
+      "stubbornness": 90,
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "xiahou_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 45,
+        "drink": 10,
+        "family": 95,
+        "nature": 40,
+        "faith": 30,
+        "trade": 25,
+        "official": 50,
+        "play": 30,
+        "medical": 60,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "home_nursery": 100,
+        "home_garden": 85,
+        "edu_temple": 60,
+        "out_peach": 55
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 45,
+      "likes": [
+        "tag_tea",
+        "tag_music",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "xiahou_yuan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 20,
+        "family": 35,
+        "nature": 45,
+        "faith": 10,
+        "trade": 15,
+        "official": 40,
+        "play": 10,
+        "medical": 10,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_forest": 85,
+        "home_nursery": 60,
+        "out_river": 45
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 70,
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "xiao_qiao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 70,
+        "drink": 15,
+        "family": 60,
+        "nature": 55,
+        "faith": 30,
+        "trade": 20,
+        "official": 45,
+        "play": 75,
+        "medical": 15,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "mkt_theater": 90,
+        "out_river": 85,
+        "gov_strategy": 70,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "night",
+      "sociability": 70,
+      "stubbornness": 35,
+      "likes": [
+        "tag_music",
+        "tag_tea",
+        "tag_poetry",
+        "tag_cloth",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "xin_xian_ying": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 10,
+        "scholar": 85,
+        "drink": 15,
+        "family": 70,
+        "nature": 40,
+        "faith": 60,
+        "trade": 20,
+        "official": 80,
+        "play": 15,
+        "medical": 25,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "out_river": 70,
+        "gov_strategy": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "xu_huang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 40,
+        "drink": 15,
+        "family": 30,
+        "nature": 25,
+        "faith": 10,
+        "trade": 35,
+        "official": 60,
+        "play": 10,
+        "medical": 15,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_river": 80,
+        "gov_strategy": 70,
+        "mkt_street": 55
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "xu_sheng": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 20,
+        "drink": 30,
+        "family": 35,
+        "nature": 60,
+        "faith": 15,
+        "trade": 25,
+        "official": 40,
+        "play": 20,
+        "medical": 10,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "out_river": 95,
+        "mil_range": 80,
+        "mil_barracks": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "xu_shi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 45,
+        "drink": 15,
+        "family": 85,
+        "nature": 30,
+        "faith": 25,
+        "trade": 20,
+        "official": 40,
+        "play": 10,
+        "medical": 30,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "home_garden": 90,
+        "gov_library": 75,
+        "mkt_tailor": 60,
+        "edu_temple": 45
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 90,
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "xu_shu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 90,
+        "drink": 20,
+        "family": 45,
+        "nature": 35,
+        "faith": 25,
+        "trade": 15,
+        "official": 70,
+        "play": 20,
+        "medical": 30,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 85,
+        "gov_strategy": 75
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 60,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea",
+        "tag_craft"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "xu_zhu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 8,
+        "drink": 35,
+        "family": 30,
+        "nature": 45,
+        "faith": 12,
+        "trade": 20,
+        "official": 40,
+        "play": 15,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_arena": 85,
+        "out_forest": 60,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 30,
+      "stubbornness": 85,
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry",
+        "tag_feather_fan"
+      ],
+      "props": {}
+    },
+    "xue_zong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 85,
+        "drink": 20,
+        "family": 50,
+        "nature": 25,
+        "faith": 15,
+        "trade": 30,
+        "official": 90,
+        "play": 35,
+        "medical": 20,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 60,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "xun_you": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 90,
+        "drink": 15,
+        "family": 60,
+        "nature": 20,
+        "faith": 30,
+        "trade": 20,
+        "official": 95,
+        "play": 10,
+        "medical": 35,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_strategy": 100,
+        "gov_library": 90,
+        "gov_office": 80,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "xun_yu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 95,
+        "drink": 30,
+        "family": 70,
+        "nature": 40,
+        "faith": 35,
+        "trade": 20,
+        "official": 100,
+        "play": 25,
+        "medical": 30,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_office": 100,
+        "gov_library": 90,
+        "gov_strategy": 85,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "yan_liang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 95,
+        "scholar": 15,
+        "drink": 40,
+        "family": 35,
+        "nature": 20,
+        "faith": 10,
+        "trade": 25,
+        "official": 45,
+        "play": 10,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 80,
+        "mil_arena": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "yang_hui_yu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 70,
+        "drink": 20,
+        "family": 90,
+        "nature": 55,
+        "faith": 35,
+        "trade": 30,
+        "official": 75,
+        "play": 15,
+        "medical": 40,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "home_garden": 95,
+        "gov_library": 85,
+        "out_bamboo": 70,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "yang_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 15,
+        "family": 20,
+        "nature": 10,
+        "faith": 10,
+        "trade": 30,
+        "official": 95,
+        "play": 20,
+        "medical": 10,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_strategy": 85,
+        "gov_library": 70,
+        "edu_academy": 45
+      },
+      "chronotype": "day",
+      "sociability": 35,
+      "stubbornness": 85,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "yi_ji": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 30,
+        "official": 90,
+        "play": 55,
+        "medical": 10,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_library": 85,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 60,
+      "stubbornness": 40,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "yin_mo": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 90,
+        "drink": 15,
+        "family": 35,
+        "nature": 30,
+        "faith": 25,
+        "trade": 10,
+        "official": 70,
+        "play": 15,
+        "medical": 40,
+        "adventure": 10
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 85,
+        "gov_office": 70,
+        "out_bamboo": 55
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "yu_fan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 85,
+        "drink": 30,
+        "family": 25,
+        "nature": 75,
+        "faith": 60,
+        "trade": 20,
+        "official": 70,
+        "play": 20,
+        "medical": 30,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "edu_academy": 80,
+        "out_river": 70,
+        "gov_strategy": 85
+      },
+      "chronotype": "night",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "yu_ji": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 20,
+        "scholar": 85,
+        "drink": 15,
+        "family": 30,
+        "nature": 45,
+        "faith": 90,
+        "trade": 10,
+        "official": 70,
+        "play": 25,
+        "medical": 40,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "edu_temple": 95,
+        "gov_library": 85,
+        "out_bamboo": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "yu_jin": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 30,
+        "drink": 10,
+        "family": 20,
+        "nature": 55,
+        "faith": 15,
+        "trade": 25,
+        "official": 75,
+        "play": 5,
+        "medical": 10,
+        "adventure": 35
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "gov_strategy": 70,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 30,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "yuan_shang": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 45,
+        "drink": 30,
+        "family": 85,
+        "nature": 20,
+        "faith": 40,
+        "trade": 15,
+        "official": 70,
+        "play": 25,
+        "medical": 10,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "gov_hall": 80,
+        "edu_academy": 60,
+        "home_nursery": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "yuan_shao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 70,
+        "scholar": 40,
+        "drink": 35,
+        "family": 75,
+        "nature": 15,
+        "faith": 20,
+        "trade": 30,
+        "official": 90,
+        "play": 25,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_strategy": 85,
+        "mkt_teahouse": 60
+      },
+      "chronotype": "day",
+      "sociability": 80,
+      "stubbornness": 70,
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "yuan_shu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 40,
+        "drink": 60,
+        "family": 25,
+        "nature": 15,
+        "faith": 20,
+        "trade": 55,
+        "official": 90,
+        "play": 70,
+        "medical": 10,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "mkt_teahouse": 85,
+        "gov_hall": 80,
+        "mkt_theater": 75,
+        "mkt_tailor": 70
+      },
+      "chronotype": "night",
+      "sociability": 60,
+      "stubbornness": 85,
+      "likes": [
+        "tag_wine",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_weapon"
+      ],
+      "props": {}
+    },
+    "yuan_tan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 70,
+        "scholar": 35,
+        "drink": 40,
+        "family": 85,
+        "nature": 20,
+        "faith": 15,
+        "trade": 30,
+        "official": 75,
+        "play": 25,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "gov_hall": 90,
+        "mil_barracks": 75,
+        "gov_strategy": 65
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 90,
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "yuan_xi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 65,
+        "scholar": 40,
+        "drink": 30,
+        "family": 85,
+        "nature": 20,
+        "faith": 15,
+        "trade": 25,
+        "official": 60,
+        "play": 35,
+        "medical": 10,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "mil_barracks": 75,
+        "gov_hall": 70,
+        "home_garden": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 60,
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhang_bao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 30,
+        "drink": 35,
+        "family": 75,
+        "nature": 25,
+        "faith": 15,
+        "trade": 10,
+        "official": 40,
+        "play": 20,
+        "medical": 5,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_arena": 85,
+        "mil_barracks": 70,
+        "out_forest": 45
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 80,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "zhang_bao_enemy": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 60,
+        "scholar": 25,
+        "drink": 10,
+        "family": 70,
+        "nature": 45,
+        "faith": 95,
+        "trade": 15,
+        "official": 20,
+        "play": 10,
+        "medical": 40,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "edu_temple": 95,
+        "out_forest": 70,
+        "mil_barracks": 55
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhang_chun_hua": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 70,
+        "drink": 10,
+        "family": 90,
+        "nature": 20,
+        "faith": 35,
+        "trade": 30,
+        "official": 75,
+        "play": 15,
+        "medical": 40,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_strategy": 95,
+        "gov_hall": 85,
+        "home_garden": 70
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 80,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_cloth",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhang_he": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 30,
+        "drink": 20,
+        "family": 25,
+        "nature": 35,
+        "faith": 15,
+        "trade": 20,
+        "official": 55,
+        "play": 15,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "gov_strategy": 70,
+        "out_river": 50
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_document",
+        "tag_material"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "zhang_jue": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 70,
+        "drink": 10,
+        "family": 40,
+        "nature": 85,
+        "faith": 100,
+        "trade": 30,
+        "official": 15,
+        "play": 20,
+        "medical": 75,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "out_forest": 95,
+        "edu_temple": 90,
+        "out_bamboo": 70,
+        "home_garden": 55
+      },
+      "chronotype": "day",
+      "sociability": 50,
+      "stubbornness": 65,
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "zhang_liang_enemy": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 15,
+        "drink": 20,
+        "family": 70,
+        "nature": 40,
+        "faith": 90,
+        "trade": 10,
+        "official": 5,
+        "play": 20,
+        "medical": 30,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_arena": 90,
+        "out_forest": 70,
+        "edu_temple": 65
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "zhang_liao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 35,
+        "drink": 20,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 10,
+        "official": 70,
+        "play": 15,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_barracks": 95,
+        "mil_range": 80,
+        "gov_strategy": 60,
+        "out_river": 50
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "zhang_lu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 45,
+        "drink": 20,
+        "family": 70,
+        "nature": 65,
+        "faith": 95,
+        "trade": 25,
+        "official": 40,
+        "play": 10,
+        "medical": 75,
+        "adventure": 30
+      },
+      "affinityScene": {
+        "edu_temple": 100,
+        "out_forest": 80,
+        "gov_strategy": 55,
+        "home_garden": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_meat",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "zhang_nan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 10,
+        "drink": 35,
+        "family": 45,
+        "nature": 25,
+        "faith": 15,
+        "trade": 20,
+        "official": 30,
+        "play": 20,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 75,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "zhang_xian": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 60,
+        "drink": 20,
+        "family": 55,
+        "nature": 35,
+        "faith": 40,
+        "trade": 30,
+        "official": 75,
+        "play": 15,
+        "medical": 25,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_office": 90,
+        "gov_library": 75,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhang_xiu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 20,
+        "drink": 25,
+        "family": 70,
+        "nature": 30,
+        "faith": 15,
+        "trade": 20,
+        "official": 35,
+        "play": 15,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "mil_range": 80,
+        "out_forest": 55
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 65,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "zhang_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 25,
+        "drink": 20,
+        "family": 55,
+        "nature": 45,
+        "faith": 15,
+        "trade": 20,
+        "official": 40,
+        "play": 10,
+        "medical": 15,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_forest": 80,
+        "mil_barracks": 70,
+        "out_river": 50
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "zhang_yi_shu": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 20,
+        "family": 35,
+        "nature": 25,
+        "faith": 30,
+        "trade": 10,
+        "official": 40,
+        "play": 15,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "zhang_zhao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 15,
+        "scholar": 95,
+        "drink": 20,
+        "family": 55,
+        "nature": 30,
+        "faith": 25,
+        "trade": 30,
+        "official": 100,
+        "play": 10,
+        "medical": 35,
+        "adventure": 15
+      },
+      "affinityScene": {
+        "gov_library": 98,
+        "gov_office": 95,
+        "edu_academy": 80,
+        "gov_strategy": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 85,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhao_e": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 20,
+        "family": 55,
+        "nature": 35,
+        "faith": 20,
+        "trade": 10,
+        "official": 5,
+        "play": 10,
+        "medical": 25,
+        "adventure": 80
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "out_forest": 80,
+        "mil_arena": 70
+      },
+      "chronotype": "night",
+      "sociability": 30,
+      "stubbornness": 85,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_feather_fan",
+        "tag_material"
+      ],
+      "props": {}
+    },
+    "zhao_fan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 45,
+        "scholar": 55,
+        "drink": 30,
+        "family": 65,
+        "nature": 35,
+        "faith": 20,
+        "trade": 50,
+        "official": 60,
+        "play": 25,
+        "medical": 15,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_office": 85,
+        "mkt_teahouse": 70,
+        "mil_range": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 50,
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhen_ji": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 10,
+        "scholar": 75,
+        "drink": 15,
+        "family": 70,
+        "nature": 45,
+        "faith": 60,
+        "trade": 20,
+        "official": 40,
+        "play": 35,
+        "medical": 25,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_library": 90,
+        "out_river": 85,
+        "mkt_tailor": 75,
+        "home_garden": 60
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 40,
+      "likes": [
+        "tag_cloth",
+        "tag_poetry",
+        "tag_tea",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "zhong_hui": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 95,
+        "drink": 20,
+        "family": 45,
+        "nature": 30,
+        "faith": 25,
+        "trade": 15,
+        "official": 90,
+        "play": 20,
+        "medical": 10,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_library": 95,
+        "gov_strategy": 90,
+        "edu_academy": 70,
+        "gov_office": 65
+      },
+      "chronotype": "night",
+      "sociability": 45,
+      "stubbornness": 70,
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_wine",
+        "tag_meat"
+      ],
+      "props": {}
+    },
+    "zhou_tai": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 92,
+        "scholar": 12,
+        "drink": 38,
+        "family": 30,
+        "nature": 25,
+        "faith": 15,
+        "trade": 20,
+        "official": 45,
+        "play": 10,
+        "medical": 35,
+        "adventure": 70
+      },
+      "affinityScene": {
+        "mil_barracks": 96,
+        "mil_range": 80,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 78,
+      "likes": [
+        "tag_weapon",
+        "tag_meat",
+        "tag_horse",
+        "tag_food",
+        "tag_material"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "zhu_bao": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 92,
+        "scholar": 12,
+        "drink": 38,
+        "family": 55,
+        "nature": 25,
+        "faith": 8,
+        "trade": 20,
+        "official": 18,
+        "play": 30,
+        "medical": 10,
+        "adventure": 60
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 88,
+        "mil_arena": 80,
+        "out_forest": 45
+      },
+      "chronotype": "day",
+      "sociability": 52,
+      "stubbornness": 78,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "zhu_huan": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 20,
+        "drink": 35,
+        "family": 30,
+        "nature": 25,
+        "faith": 10,
+        "trade": 15,
+        "official": 45,
+        "play": 15,
+        "medical": 10,
+        "adventure": 55
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 80,
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "zhu_ji": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 30,
+        "family": 50,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 20,
+        "play": 15,
+        "medical": 10,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "mil_range": 95,
+        "mil_barracks": 85,
+        "mil_arena": 75
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "zhu_jun": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 85,
+        "scholar": 25,
+        "drink": 40,
+        "family": 70,
+        "nature": 20,
+        "faith": 15,
+        "trade": 30,
+        "official": 65,
+        "play": 20,
+        "medical": 15,
+        "adventure": 45
+      },
+      "affinityScene": {
+        "mil_barracks": 90,
+        "mil_arena": 80,
+        "gov_hall": 60
+      },
+      "chronotype": "day",
+      "sociability": 55,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "zhu_ran": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 75,
+        "scholar": 45,
+        "drink": 20,
+        "family": 35,
+        "nature": 30,
+        "faith": 15,
+        "trade": 25,
+        "official": 60,
+        "play": 20,
+        "medical": 15,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_strategy": 90,
+        "mil_range": 75,
+        "edu_academy": 60
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 55,
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhu_rong": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 35,
+        "family": 30,
+        "nature": 85,
+        "faith": 70,
+        "trade": 10,
+        "official": 20,
+        "play": 25,
+        "medical": 15,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "out_forest": 80,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "props": {}
+    },
+    "zhu_rong_furen": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 35,
+        "family": 55,
+        "nature": 80,
+        "faith": 45,
+        "trade": 25,
+        "official": 20,
+        "play": 20,
+        "medical": 25,
+        "adventure": 85
+      },
+      "affinityScene": {
+        "mil_range": 90,
+        "out_forest": 85,
+        "mil_barracks": 75,
+        "out_river": 60
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 80,
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "props": {}
+    },
+    "zhu_yi": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 90,
+        "scholar": 15,
+        "drink": 35,
+        "family": 45,
+        "nature": 25,
+        "faith": 10,
+        "trade": 20,
+        "official": 30,
+        "play": 20,
+        "medical": 10,
+        "adventure": 65
+      },
+      "affinityScene": {
+        "mil_arena": 95,
+        "mil_barracks": 85,
+        "mil_range": 70
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 70,
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry",
+        "tag_gambling"
+      ],
+      "props": {}
+    },
+    "zhuge_jin": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 30,
+        "scholar": 85,
+        "drink": 15,
+        "family": 70,
+        "nature": 20,
+        "faith": 35,
+        "trade": 40,
+        "official": 95,
+        "play": 10,
+        "medical": 25,
+        "adventure": 20
+      },
+      "affinityScene": {
+        "gov_office": 95,
+        "gov_library": 85,
+        "edu_academy": 70
+      },
+      "chronotype": "day",
+      "sociability": 45,
+      "stubbornness": 35,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_wine"
+      ],
+      "props": {}
+    },
+    "zhuge_ke": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 35,
+        "scholar": 85,
+        "drink": 20,
+        "family": 55,
+        "nature": 15,
+        "faith": 10,
+        "trade": 30,
+        "official": 95,
+        "play": 25,
+        "medical": 10,
+        "adventure": 40
+      },
+      "affinityScene": {
+        "gov_hall": 95,
+        "gov_office": 85,
+        "edu_academy": 70,
+        "gov_strategy": 65
+      },
+      "chronotype": "day",
+      "sociability": 40,
+      "stubbornness": 90,
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling",
+        "tag_music"
+      ],
+      "props": {}
+    },
+    "zuo_ci": {
+      "homeScene": "home_general",
+      "affinityTag": {
+        "martial": 25,
+        "scholar": 85,
+        "drink": 30,
+        "family": 20,
+        "nature": 70,
+        "faith": 80,
+        "trade": 15,
+        "official": 30,
+        "play": 60,
+        "medical": 55,
+        "adventure": 75
+      },
+      "affinityScene": {
+        "edu_temple": 90,
+        "out_forest": 80,
+        "gov_strategy": 70
+      },
+      "chronotype": "night",
+      "sociability": 35,
+      "stubbornness": 55,
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "props": {}
     }
   },
   "defaults": {

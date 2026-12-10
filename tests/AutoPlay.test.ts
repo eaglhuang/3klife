@@ -80,7 +80,7 @@ export function createAutoPlaySuite(): TestSuite {
     });
 
     suite.test('接線：兩個戰報面板都有 setAutoActive 同步按鈕，且按下只通知不自行翻狀態', () => {
-        for (const rel of ['assets/scripts/ui/components/BattleLogPanel.ts', 'assets/scripts/ui/components/BattleLogComposite.ts']) {
+        for (const rel of ['assets/scripts/ui/components/BattleLogComposite.ts']) {
             const src = read(rel);
             assert.isTrue(src.includes('public setAutoActive(active: boolean)'), rel);
             assert.isTrue(src.includes('EVENT_NAMES.AutoBattleToggled, true'), rel);

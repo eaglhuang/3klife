@@ -3,7 +3,8 @@
  * GovernanceEvents — 治理事件與季度治理報告句（純邏輯，不依賴 cc）。
  *
  * 暫定（可逆）：
- * - 規格只給蝗災一例，沒寫機率；暫定每季 10%，只影響發生那一季。
+ * - 規格沒寫機率；暫定每季 10%，只影響發生那一季，中獎後五件均分。
+ * - 事件倍率取自季度內政結算規格（旱災 0.7、風調雨順 1.3、瑞雪兆豐年 1.2）；伏天暴雨規格只寫「水患損害金銀」，0.8 為暫定。
  * - 領地目前沒有城名資料，{City} 暫用「郡城」（與郡城縣令同一稱呼）。
  * - 報告列內政產出加上季結算自然恢復的糧草與城市兵源，掛零的資源不列。
  *
@@ -15,6 +16,8 @@ import type { DomesticResource, DomesticTaskId } from './DomesticTasks';
 export interface GovernanceEventDef {
     id: string;
     name: string;
+    /** 句首動詞，預設「發生」；好事用「迎來」 */
+    lead?: string;
     task: DomesticTaskId;
     /** 該任務本季的產出倍率 */
     multiplier: number;
@@ -22,6 +25,10 @@ export interface GovernanceEventDef {
 
 export const GOVERNANCE_EVENTS: readonly GovernanceEventDef[] = Object.freeze([
     { id: 'locust', name: '蝗災', task: 'farming', multiplier: 0.5 },
+    { id: 'drought', name: '旱災', task: 'farming', multiplier: 0.7 },
+    { id: 'spring-rain', name: '風調雨順', lead: '迎來', task: 'farming', multiplier: 1.3 },
+    { id: 'snow-year', name: '瑞雪兆豐年', lead: '迎來', task: 'arms', multiplier: 1.2 },
+    { id: 'storm-flood', name: '伏天暴雨', task: 'commerce', multiplier: 0.8 },
 ]);
 
 export const GOVERNANCE_EVENT_TUNING = Object.freeze({
@@ -63,12 +70,13 @@ export function governanceOutputMultiplier(event: ActiveGovernanceEvent | null, 
     return def && def.task === taskId ? def.multiplier : 1;
 }
 
-/** {City} 發生蝗災！農耕產出本季 -50% */
+/** {City} 發生蝗災！農耕產出本季 -50%；好事如 {City} 迎來風調雨順！農耕產出本季 +30% */
 export function governanceEventLine(event: ActiveGovernanceEvent): string {
     const def = eventDef(event.id);
     if (!def) return '';
-    const percent = Math.round((1 - def.multiplier) * 100);
-    return `${GOVERNANCE_EVENT_TUNING.cityLabel} 發生${def.name}！${TASK_LABEL[def.task]}產出本季 -${percent}%`;
+    const percent = Math.round(Math.abs(1 - def.multiplier) * 100);
+    const sign = def.multiplier < 1 ? '-' : '+';
+    return `${GOVERNANCE_EVENT_TUNING.cityLabel} ${def.lead ?? '發生'}${def.name}！${TASK_LABEL[def.task]}產出本季 ${sign}${percent}%`;
 }
 
 /**

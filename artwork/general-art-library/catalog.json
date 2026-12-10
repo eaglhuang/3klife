@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-10",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -18,8 +18,8 @@
       "uid": "sun-shang-xiang",
       "name": "孫尚香",
       "standing": {
-        "activeVersion": "0006",
-        "status": "review-pending",
+        "activeVersion": "0007",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -44,7 +44,7 @@
           {
             "version": "0005",
             "file": "standing/sun_shang_xiang__孫尚香__standing_0005.png",
-            "status": "integrated"
+            "status": "superseded"
           },
           {
             "version": "0006",
@@ -55,12 +55,23 @@
             "palette": "phoenix red, warm ivory, deep jade, antique gold",
             "weapon": "phoenix recurved bow",
             "note": "v2 女性品質基準重建候選；待逐項目視驗收。"
+          },
+          {
+            "version": "0007",
+            "file": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "status": "integrated",
+            "sha256": "5D7E4CA3BBA22E28D24BA79B94BB75F6D8B955F6D86ADF8A0DB0538D9B7ED2D3",
+            "canvas": "1024x1536 RGBA",
+            "palette": "phoenix red, warm ivory, deep jade, antique gold",
+            "weapon": "phoenix recurved bow",
+            "poseSelection": "F1 持弓穩站",
+            "note": "依既有孫尚香身份重製；頭臉、髮型、服裝與鳳凰反曲弓作為四件組母圖，待 PM 審核。"
           }
         ]
       },
       "battle": {
-        "activeVersion": "0003",
-        "status": "review-pending",
+        "activeVersion": "0004",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -80,12 +91,23 @@
             "poseSelection": "前踏斜身拉弓瞄準",
             "weaponClass": "phoenix recurved bow",
             "note": "沿用靜態造型的拉弓戰鬥候選；待逐項目視驗收。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/sun_shang_xiang__孫尚香__battle_0004.png",
+            "status": "integrated",
+            "sha256": "DF87AB91C67A7845AE69E4D777EB370612BD9AADC84F3DACFADBBFB409E7922E",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "poseSelection": "F3 拉弓發射",
+            "weaponClass": "phoenix recurved bow",
+            "note": "沿用新版站姿造型；弓弦連接弓梢、箭軸與瞄準方向做細線檢查，箭尖留在畫布內，待 PM 審核。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0006",
-        "status": "review-pending",
+        "activeVersion": "0007",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -110,7 +132,7 @@
           {
             "version": "0005",
             "file": "avatars/sun_shang_xiang__孫尚香__avatar_0005.png",
-            "status": "integrated"
+            "status": "superseded"
           },
           {
             "version": "0006",
@@ -127,11 +149,28 @@
               "height": 800
             },
             "note": "由半身像等比裁出；臉部置中與肩胸構圖待目視確認。"
+          },
+          {
+            "version": "0007",
+            "file": "avatars/sun_shang_xiang__孫尚香__avatar_0007.png",
+            "status": "integrated",
+            "sha256": "FFF8293B3D5EB2112B37915B01E2CBB200F95D84D249940FDEFF994713E271C4",
+            "canvas": "720x720 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "sourceStandingSha256": "5D7E4CA3BBA22E28D24BA79B94BB75F6D8B955F6D86ADF8A0DB0538D9B7ED2D3",
+            "cropBox": {
+              "x": 252,
+              "y": 0,
+              "width": 520,
+              "height": 520
+            },
+            "method": "geometric crop from standing; localized removal of partial bow at image edge; uniform resize",
+            "note": "胸部完整至底線，裁去腰腹與下方軀幹；清除邊緣多餘弓段，臉與髮型未重畫，待 PM 審核。"
           }
         ]
       },
       "smallAvatar": {
-        "status": "review-pending",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -170,9 +209,27 @@
             "sha256": "efc7d322a07e82792c20867d104afbf3e688468b7cb8ad8942b717dd4dd776ba",
             "canvas": "256x256 RGBA",
             "note": "Crop-only from active avatar; cranial head height 84%; face centerline aligned; complete marked head extent retained; shoulders last-priority."
+          },
+          {
+            "version": "0008",
+            "file": "small_avatars/sun_shang_xiang__孫尚香__small_avatar_0008.png",
+            "status": "integrated",
+            "sha256": "B9E424793D2BB81325C369910E8718E8ADF4DF8D89572AA2B8E5DC10D4CAB3CB",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "sourceStandingSha256": "5D7E4CA3BBA22E28D24BA79B94BB75F6D8B955F6D86ADF8A0DB0538D9B7ED2D3",
+            "cropBox": {
+              "x": 360,
+              "y": 0,
+              "width": 340,
+              "height": 340
+            },
+            "outputOffsetX": -40,
+            "method": "crop-only; uniform resize and horizontal translation; no redraw",
+            "note": "肩線裁切；臉與頭部輪廓置中，頭部比例依 250px 預覽校準；待 PM 審核。（來源 PR #3306 原檔名 _0006，因 master 已有同名舊檔，改存 _0008）"
           }
         ],
-        "activeVersion": "0005"
+        "activeVersion": "0008"
       },
       "bust": {
         "activeVersion": "0001",
@@ -2390,19 +2447,28 @@
       "uid": "bao-san-niang",
       "name": "鮑三娘",
       "standing": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "integrated",
         "history": [
           {
             "version": "0001",
             "file": "standing/bao_san_niang__鮑三娘__standing_0001.png",
-            "status": "integrated"
+            "status": "superseded"
+          },
+          {
+            "version": "0002",
+            "file": "standing/bao_san_niang__鮑三娘__standing_0002.png",
+            "status": "integrated",
+            "sha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "note": "沿用既有鮑三娘頭臉、花髮飾與象牙白／鼠尾草綠／金色花紋甲衣，補全長腿、膝甲、戰靴與直立長柄武器；透明背景，縮圖自查通過。"
           }
         ]
       },
       "battle": {
-        "activeVersion": "0001",
-        "status": "asset-imported",
+        "activeVersion": "0005",
+        "status": "integrated",
         "displayStatus": "not-yet-verified",
         "weaponClass": "long-polearm",
         "poseCode": "selected-B-draft",
@@ -2418,6 +2484,18 @@
             "version": "0003",
             "file": "battle/bao_san_niang__鮑三娘__battle_0003.png",
             "status": "review-pending"
+          },
+          {
+            "version": "0005",
+            "file": "battle/bao_san_niang__鮑三娘__battle_0005.png",
+            "status": "integrated",
+            "sha256": "37bf921cefceccfc8e170b1639e49b7c35307e28c176cbc79d6cdcb4421b1750",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "poseCode": "selected-B-refined-polearm-straight",
+            "gaze": "toward camera",
+            "sourceStanding": "standing/bao_san_niang__鮑三娘__standing_0002.png",
+            "qc": "250px 縮圖沿武器兩端畫線檢查，線與長柄軸線重合，未見彎折；戰鬥姿勢與人物比例同框覆核。"
           }
         ]
       },
@@ -2433,8 +2511,8 @@
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0001",
-        "status": "review-pending",
+        "activeVersion": "0003",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -2442,6 +2520,18 @@
             "status": "review-pending",
             "sha256": "70304094e493dd92a035605711d4e6876622ce8b2ed81939e292898e48c68e75",
             "canvas": "1254x1254 RGBA"
+          },
+          {
+            "version": "0003",
+            "file": "small_avatars/bao_san_niang__鮑三娘__small_avatar_0003.png",
+            "status": "integrated",
+            "sha256": "62fe11807760aea816610a8ac3ab6e585943008e844ba3fb288b755aa11578ab",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0002",
+            "sourceStandingFile": "standing/bao_san_niang__鮑三娘__standing_0002.png",
+            "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
+            "method": "pure crop from approved standing_0002; weapon-only alpha removal; no person redraw",
+            "qc": "大頭像由 standing_0002 純裁切；僅將頭肩框內兵器像素轉為透明，人物像素未重畫。250px 縮圖確認完整髮型與頭部置中。"
           }
         ]
       }
@@ -7644,6 +7734,22 @@
           }
         ],
         "activeVersion": "0002"
+      },
+      "battle": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "battle/cheng_yu__程昱__battle_0001.png",
+            "status": "integrated",
+            "sha256": "de7c618ff62c5d88f70ad02bf27c5a455fa82f1d5b3fb878617d9548fb8e59ae",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/cheng_yu__程昱__standing_0002.png",
+            "poseSelection": "側步指向戰場，手持卷軸",
+            "note": "依核准姿勢 C 生成之戰鬥圖候選，待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "integrated"
       }
     },
     {
@@ -9870,10 +9976,20 @@
           {
             "version": "0002",
             "file": "standing/wang_yi__王異__standing_0002.png",
-            "status": "integrated"
+            "status": "superseded"
+          },
+          {
+            "version": "0003",
+            "file": "standing/wang_yi__王異__standing_0003.png",
+            "status": "integrated",
+            "sha256": "b8d875ad99be0d050dc0b8de07e033b76c9ad0a2db78a0f04ec6db23895ce1a5",
+            "canvas": "1024x1536 RGBA",
+            "palette": "deep teal, midnight blue, pale ivory, antique gold",
+            "weaponClass": "jian",
+            "note": "王異全身靜態候選；沿用藍鋼輕甲與直劍識別。待 PM 審核。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
         "status": "integrated",
@@ -9904,8 +10020,8 @@
         ]
       },
       "battle": {
-        "status": "review-pending",
-        "activeVersion": "0002",
+        "status": "integrated",
+        "activeVersion": "0003",
         "history": [
           {
             "version": "0001",
@@ -9926,6 +10042,18 @@
             "poseLabel": "斜身轉步，以直劍作控制性斜斬，另一手平衡身勢",
             "sourceStanding": "standing/wang_yi__王異__standing_0002.png",
             "note": "沿用王異藍鋼輕甲識別；直劍筆直，全身與兵器完整，透明背景。候選待審。"
+          },
+          {
+            "version": "0003",
+            "file": "battle/wang_yi__王異__battle_0003.png",
+            "status": "integrated",
+            "sha256": "924cc3051b982482598e3e736967d7a8498ff15b98282e2c7b23c048a50c95f9",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/wang_yi__王異__standing_0003.png",
+            "weaponClass": "jian",
+            "poseLabel": "低重心前跨、斜身出劍",
+            "qc": "細軸線由握點延伸至劍尖，劍身連續筆直。",
+            "note": "沿用靜態圖臉、髮型、服裝和配色；待 PM 審核。"
           }
         ]
       }
@@ -12232,12 +12360,12 @@
       "uid": "zhang-chun-hua",
       "name": "張春華",
       "standing": {
-        "status": "review-pending",
+        "status": "integrated",
         "history": [
           {
             "version": "0002",
             "file": "standing/zhang_chun_hua__張春華__standing_0002.png",
-            "status": "integrated"
+            "status": "superseded"
           },
           {
             "version": "0003",
@@ -12246,17 +12374,25 @@
             "sha256": "BA57F8CB82A77EAE201BEDEEAC6EB00186F0F4024A7AD97284E87FDE77102912",
             "canvas": "1024x1536 RGBA",
             "note": "v6 重建候選：成熟半寫實、酒紫石榴紅與古金配色；三分之四前後步、立體胸腰剪裁及全身刺繡工藝。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "status": "integrated",
+            "sha256": "B4AEE2E752E07A023C1F087498D01DB2134868BA7CBB96A49FAA192D68FFA951",
+            "canvas": "1024x1536 RGBA",
+            "note": "候選延續酒紫紅與古金成熟半寫實設計；全身完整留白，直劍軸線檢查通過。"
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0004"
       },
       "avatar": {
-        "status": "review-pending",
+        "status": "integrated",
         "history": [
           {
             "version": "0002",
             "file": "avatars/zhang_chun_hua__張春華__avatar_0002.png",
-            "status": "integrated"
+            "status": "superseded"
           },
           {
             "version": "0003",
@@ -12272,9 +12408,25 @@
               "height": 600
             },
             "note": "由半身候選裁出，保留完整髮型、臉部自然側角、肩線與上胸；未重畫。"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/zhang_chun_hua__張春華__avatar_0004.png",
+            "status": "integrated",
+            "sha256": "3FD8172F07AA80C1CA0C7B2068749463FA1718165E05D34A8401208A9CE6C367",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "cropBox": {
+              "x": 390,
+              "y": 45,
+              "width": 280,
+              "height": 280
+            },
+            "method": "crop-only; uniform resize; no redraw",
+            "note": "由同一靜態立繪裁切，保留同一臉與髮型、三分之四角度及肩線。"
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0004"
       },
       "smallAvatar": {
         "activeVersion": "0002",
@@ -12303,8 +12455,8 @@
         ]
       },
       "battle": {
-        "activeVersion": "0002",
-        "status": "review-pending",
+        "activeVersion": "0003",
+        "status": "integrated",
         "poseLabel": "前踏斜刺，轉肩發力",
         "weaponClass": "sword",
         "poseSelection": "AI-selected distinct pose",
@@ -12328,6 +12480,16 @@
             "sha256": "B7E4D7FB777F13C433D90E86BD80E60C04E8332FFDE4A0540585F602A903FCD1",
             "canvas": "1024x1536 RGBA",
             "qc": "v6 combat candidate keeps the v6 static identity and costume; distinct forward diagonal thrust; full figure and weapon within transparent margins."
+          },
+          {
+            "version": "0003",
+            "file": "battle/zhang_chun_hua__張春華__battle_0003.png",
+            "status": "integrated",
+            "sha256": "BF783397C1FA4E433AA945D3EE40807B65D37DC7A8B69B2C2C77719D6424D260",
+            "canvas": "1024x1536 RGBA",
+            "poseLabel": "前踏斜刺，轉肩發力",
+            "weaponClass": "sword",
+            "qc": "全身動態姿勢；直劍端點、握點及柄身軸線連續，縮圖確認無裁切。"
           }
         ]
       },
@@ -12992,10 +13154,18 @@
           {
             "version": "0002",
             "file": "standing/xiahou_shi__夏侯氏__standing_0002.png",
-            "status": "integrated"
+            "status": "superseded"
+          },
+          {
+            "version": "0004",
+            "file": "standing/xiahou_shi__夏侯氏__standing_0004.png",
+            "status": "integrated",
+            "sha256": "73f5d87063a8e657aeaed0f671652860fe1f3f3b7ce4fd6d7be5e9135fc69d19",
+            "canvas": "1024x1536 PNG",
+            "note": "保留夏侯氏成人臉、低盤髮與青綠織造主題；雙手與織具收在腰際，完整全身及透明安全邊界。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0004"
       },
       "avatar": {
         "status": "integrated",
@@ -13003,14 +13173,29 @@
           {
             "version": "0002",
             "file": "avatars/xiahou_shi__夏侯氏__avatar_0002.png",
-            "status": "integrated"
+            "status": "superseded"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/xiahou_shi__夏侯氏__avatar_0004.png",
+            "status": "integrated",
+            "sha256": "1908d334f444aa8ef2a6224dd5a3fee7fc1f50bd94baebb31e0e65126d1ad436",
+            "canvas": "720x720 RGBA",
+            "sourceBust": "busts/xiahou_shi__夏侯氏__bust_0002.png",
+            "cropRect": {
+              "x": 109,
+              "y": 30,
+              "width": 580,
+              "height": 580
+            },
+            "note": "由核准半身像純裁切；保留完整低盤髮與髮簪，頭部輪廓置中約73%，下緣停在肩線。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0004"
       },
       "battle": {
-        "activeVersion": "0001",
-        "status": "review-pending",
+        "activeVersion": "0003",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -13019,6 +13204,15 @@
             "sha256": "e23f7a173e32dbbded26b7c98c8b6407e178e206fb352f7484f35c6a36dc6b61",
             "canvas": "1024x1536 PNG",
             "note": "沿用夏侯氏灰綠玫瑰襦裙與托盤提燈；轉身後撤伸手引導，候選待審。"
+          },
+          {
+            "version": "0003",
+            "file": "battle/xiahou_shi__夏侯氏__battle_0003.png",
+            "status": "integrated",
+            "sha256": "e3879aca9698b7e29acab4c215b472879831e2220516f0c633cb5c08e8f2b949",
+            "canvas": "1024x1536 PNG",
+            "sourceStanding": "standing/xiahou_shi__夏侯氏__standing_0004.png",
+            "note": "沿用靜態圖同臉髮與服裝；織作施策動態，雙腿與鞋靴完整，織梭端點至握點以細直線驗收。"
           }
         ]
       },
@@ -13617,12 +13811,12 @@
           {
             "version": "0002",
             "file": "standing/zhao_e__趙娥__standing_0002.png",
-            "status": "integrated"
+            "status": "superseded"
           },
           {
             "version": "0003",
             "file": "standing/zhao_e__趙娥__standing_0003.png",
-            "status": "review-pending",
+            "status": "integrated",
             "sha256": "AB35F7C102CC6E458B4F04F66FC31C92E7CA07DF60AF58C9E0B50D76DECE6933",
             "canvas": "1024x1536 RGBA",
             "source": "standing/zhao_e__趙娥__standing_0002.png",
@@ -13633,7 +13827,7 @@
             "note": "Review candidate only; existing activeVersion remains unchanged pending PM approval."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
         "status": "review-pending",
@@ -13712,8 +13906,8 @@
         ]
       },
       "battle": {
-        "activeVersion": "0003",
-        "status": "review-pending",
+        "activeVersion": "0004",
+        "status": "integrated",
         "history": [
           {
             "version": "0002",
@@ -13736,7 +13930,7 @@
           {
             "version": "0004",
             "file": "battle/zhao_e__趙娥__battle_0004.png",
-            "status": "review-pending",
+            "status": "integrated",
             "sha256": "4121ADE33E0076A145E5FCC17ED94820E5189A93307A6489ADD65551DA394EED",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "dao",
@@ -13763,22 +13957,6 @@
               400
             ],
             "note": "Direct geometric crop from standing portrait; no redraw."
-          },
-          {
-            "version": "0002",
-            "file": "busts/zhao_e__趙娥__bust_0002.png",
-            "status": "review-pending",
-            "sha256": "E34B6E2B9D018ABF203313B52E12594749FC0D495B6AED09C01AD110802225E3",
-            "canvas": "550x550 RGBA",
-            "sourceStanding": "standing/zhao_e__趙娥__standing_0003.png",
-            "cropBox": [
-              237,
-              0,
-              787,
-              550
-            ],
-            "method": "Geometric crop only; no redraw.",
-            "note": "下緣收在完整胸部底線；保留原立繪臉、髮型與服裝，不含武器；待 PM 審核。"
           }
         ],
         "activeVersion": "0001",

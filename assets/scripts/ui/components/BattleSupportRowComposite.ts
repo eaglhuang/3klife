@@ -20,6 +20,7 @@ import {
     supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
     type BattleSupportRowConfig, type SupportRowLayout, type SupportRect, type SupportRole, type SupportSlotInput, type SupportSlotView,
 } from '../../core/systems/BattleSupportRow';
+import { battleHitSize } from '../core/TouchTargetMin';
 
 const { ccclass } = _decorator;
 
@@ -602,6 +603,8 @@ export class BattleSupportRowComposite extends Component {
             card.activateLabel.fontSize = aFont; card.activateLabel.lineHeight = Math.ceil(aFont * 1.2);
             card.activateLabel.color = hex(ready ? '#F4F7E8' : '#9A9A9A');
             card.activateLabel.node.getComponent(UITransform)!.setContentSize(bw, bh);
+            // 只放大點擊熱區到 48 螢幕 px（底板仍照 bw×bh 繪製，PROG-2-11210）
+            card.activate.getComponent(UITransform)!.setContentSize(battleHitSize(bw, u), battleHitSize(bh, u));
         }
     }
 

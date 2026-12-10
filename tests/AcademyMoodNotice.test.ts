@@ -1,0 +1,39 @@
+/**
+ * AcademyMoodNotice.test.ts — 學府心情低落提示單元測試：分段邊界、缺值、建議歇息門檻。
+ */
+import { assert, TestSuite } from './TestRunner';
+import { MOOD_NOTICE_LOW_TIER_ID, moodNotice } from '../assets/scripts/core/systems/nurture/AcademyMoodNotice';
+import { ACADEMY_FATIGUE_RULES } from '../assets/scripts/core/systems/nurture/AcademyFatigue';
+
+export function createAcademyMoodNoticeSuite(): TestSuite {
+    const suite = new TestSuite('AcademyMoodNotice');
+
+    suite.test('最低分段才顯示提示；門檻以上不顯示', () => {
+        assert.equals('LOW', MOOD_NOTICE_LOW_TIER_ID, '低落分段 id');
+        assert.isTrue(moodNotice(29, 0).show, '29 仍為低落');
+        assert.isFalse(moodNotice(30, 0).show, '30 為普通分段，不顯示');
+        assert.isTrue(moodNotice(0, 0).show, '心情 0 為低落');
+    });
+
+    suite.test('心情缺值視為初始值 60（良好分段，不顯示）', () => {
+        const n = moodNotice(undefined, 0);
+        assert.isFalse(n.show, '缺值不顯示');
+        assert.equals(110, n.gainPct, '良好分段收益 110%');
+    });
+
+    suite.test('連練達 warnAfterTrainingTurns 建議歇息；未達不建議', () => {
+        const warn = ACADEMY_FATIGUE_RULES.warnAfterTrainingTurns;
+        assert.isTrue(moodNotice(50, warn).suggestRest, '達門檻建議歇息');
+        assert.isFalse(moodNotice(50, warn - 1).suggestRest, '未達不建議');
+        assert.equals(0, moodNotice(50, -3).consecutiveTraining, '負數連練視為 0');
+    });
+
+    suite.test('低落時收益倍率讀取分段值', () => {
+        const n = moodNotice(0, 5);
+        assert.isTrue(n.show, '低落顯示');
+        assert.equals(85, n.gainPct, '低落分段收益 85%（JSON 值）');
+        assert.equals(5, n.consecutiveTraining, '連練數帶出');
+    });
+
+    return suite;
+}

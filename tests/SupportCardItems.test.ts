@@ -187,7 +187,7 @@ export function createSupportCardItemsSuite(): TestSuite {
         bundle.setItemConfig({
             ...mergedConfig(),
             holders: [
-                ...mergedConfig().holders,
+                ...mergedConfig().holders.filter((h) => h.kind !== 'general'),
                 { kind: 'general', aliasKey: 'holder.general.name', containers: [{ id: 'bag', accepts: ['card'], capacity: null }] },
             ],
         });

@@ -2,7 +2,7 @@
 /**
  * AcademySkillPointLedger — 學府學識點帳本、技能學費、師承提示折扣與天花板判定（純邏輯，不依賴 cc）。
  *
- * 數值全部在 assets/resources/data/academy-skill-points.json（提案，尚未接入遊戲），這裡只做讀取與計算。
+ * 數值全部在 assets/resources/data/academy-skill-points.json（PM 提案數值），這裡只做讀取與計算。
  * 所有函式都不修改傳入物件；帳本變動一律回傳新物件。
  */
 import skillPointsJson from '../../../../resources/data/academy-skill-points.json';
@@ -18,8 +18,12 @@ export interface AcademySkillPointConfig {
     startingPoints: number;
     pointsPerTraining: Record<'STRENGTH' | 'INTELLECT' | 'OTHER' | 'REST', number>;
     midtermPoints: number;
+    /** 第 24 回合弱冠禮給的學識點。 */
+    comingOfAgePoints: number;
     seasonEventPoints: number;
     graduationBonus: number;
+    /** 同格有教官的成功訓練，獲得師承提示的機率（百分比整數）。 */
+    mentorHintChancePct: number;
     skillTiers: Record<AcademySkillTier, { basePrice: number }>;
     /** 鍵為 Lv 字串（"1"、"2"、"3"），值為倍率。 */
     levelPriceMultiplier: Record<string, number>;
@@ -183,4 +187,34 @@ export function readAcademyPoints(raw: unknown): AcademySkillPointLedger {
         return { balance: r.balance, earned: r.earned, spent: r.spent };
     }
     return createLedger(0);
+}
+
+/** 季折扣上限（百分比）。超過 100 的輸入視為 100；低於 0 或非有限數視為 0。 */
+export const SEASON_DISCOUNT_MAX_PCT = 100;
+
+/**
+ * 套用本季折扣（主修相關戰法，只到季末）。price 為 0 維持 0；其餘四捨五入，至少 1。
+ * 季末預覽（AcademySkillBuyEntry）與實際扣點共用此函式，確保預覽價＝實扣價。
+ * price 為負數或非有限數時丟錯。
+ */
+export function applySeasonDiscount(price: number, discountPct: number): number {
+    if (!Number.isFinite(price) || price < 0) {
+        throw new RangeError(`學費必須為非負數，收到 ${price}`);
+    }
+    if (price === 0) return 0;
+    const raw = Number.isFinite(discountPct) ? discountPct : 0;
+    const pct = Math.max(0, Math.min(SEASON_DISCOUNT_MAX_PCT, Math.round(raw)));
+    return Math.max(1, Math.round((price * (100 - pct)) / 100));
+}
+
+/**
+ * 買戰法（Lv1）的實際學費報價：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）。
+ * 預覽與扣點都走這支，避免兩邊各算各的。
+ */
+export function quoteTacticPrice(
+    tier: AcademySkillTier,
+    options: { purchasesThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
+): number {
+    const base = cumulativeLearnPrice(tier, 1, options.purchasesThisSeason);
+    return applySeasonDiscount(discountedPrice(base, options.hintLevel ?? 0), options.seasonDiscountPct ?? 0);
 }

@@ -38,3 +38,42 @@ export function enforceTouchMinDesign(designSize: number, scale: number, minPx: 
     const minDesign = minPx / scale;
     return designSize >= minDesign ? designSize : minDesign;
 }
+
+/** 戰場小螢幕熱區下限（螢幕 CSS px，PROG-2-11210） */
+export const BATTLE_HIT_MIN_PX = 48;
+
+/** 熱區邊長（設計單位）：unitsPerPx＝設計單位／螢幕 px；原尺寸夠大不動 */
+export function battleHitSize(designSize: number, unitsPerPx: number): number {
+    return Math.max(designSize, BATTLE_HIT_MIN_PX * unitsPerPx);
+}
+
+/** 敵方軍師 chip 版面（設計單位，top／right 為距頂緣、距右緣） */
+export interface TopChipBox { width: number; height: number; top: number; right: number }
+
+/** 補熱區比 chip 左緣再往左多出的量，讓右緣停在資源列「糧草」說明鈕之前 */
+const CHIP_HIT_LEFT_OVERHANG = 24;
+
+/**
+ * 敵方軍師 chip 的補充熱區（正方形，相對 chip 中心）；chip 本身仍可點，兩塊聯集為熱區。
+ * 從畫面頂緣往下長 48px。左右兩側是資源列（BattleResourceBar，水平置中，寬 max(690, 可視寬×0.36)）的
+ * 「說明」鈕（距各欄右緣 26），任一情況（兩欄或只有糧草一欄）會重疊就回 null（寧可不加）。
+ * 只在小螢幕（倍率 < 0.5）啟用。
+ */
+export function enemyChipExtraHit(visibleWidth: number, screenScale: number, chip: TopChipBox): { x: number; y: number; size: number } | null {
+    if (!(screenScale > 0) || screenScale >= 0.5) return null;
+    const size = BATTLE_HIT_MIN_PX / screenScale;
+    const left = visibleWidth - chip.right - chip.width - CHIP_HIT_LEFT_OVERHANG;
+    const right = left + size;
+    const center = visibleWidth / 2;
+    const half = size / 2;
+    const barHalf = Math.max(690, visibleWidth * 0.36) / 2;
+    const troopsInfoRight = center - 26 + half;
+    const foodInfoLeft = center + barHalf - 26 - half;
+    const singleInfoLeft = center + 345 - 26 - half;
+    if (left < troopsInfoRight || right > Math.min(foodInfoLeft, singleInfoLeft)) return null;
+    return {
+        x: -chip.width / 2 - CHIP_HIT_LEFT_OVERHANG + half,
+        y: chip.height / 2 + chip.top - half,
+        size,
+    };
+}

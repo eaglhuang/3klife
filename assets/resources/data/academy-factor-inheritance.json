@@ -1,0 +1,16 @@
+{
+  "provisional": true,
+  "note": "12/09 使用者裁定規則；各機率與係數為建議值，待 PM 數值確認，程式不寫死",
+  "minStars": 3,
+  "passChanceByStars": {
+    "3": 0.15,
+    "4": 0.3,
+    "5": 0.5
+  },
+  "starDropChance": 0.25,
+  "minStar": 1,
+  "stackStarCap": 9,
+  "factorSlotCap": 6,
+  "inheritableColors": ["blue", "red"],
+  "fullSlotPolicy": "dropLowestStars"
+}
