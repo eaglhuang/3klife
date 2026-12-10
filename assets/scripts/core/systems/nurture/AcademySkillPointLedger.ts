@@ -6,6 +6,7 @@
  * 所有函式都不修改傳入物件；帳本變動一律回傳新物件。
  */
 import skillPointsJson from '../../../../resources/data/academy-skill-points.json';
+import tacticTiersJson from '../../../../resources/data/academy-tactic-tiers.json';
 
 /** 技能檔位（檔位為 JSON 提案；規格 §3.3 僅定 Lv 1–3）。 */
 export type AcademySkillTier = 'small' | 'medium' | 'large';
@@ -217,4 +218,19 @@ export function quoteTacticPrice(
 ): number {
     const base = cumulativeLearnPrice(tier, 1, options.purchasesThisSeason);
     return applySeasonDiscount(discountedPrice(base, options.hintLevel ?? 0), options.seasonDiscountPct ?? 0);
+}
+
+/**
+ * 判定戰法是否因身分不可買：奧義（靜態表 secretTacticIds 與呼叫端傳入的名單取聯集，不依呼叫端漏傳）或已學會。
+ * 回傳 null 表示可進入計價。
+ */
+export function tacticBlockReason(
+    tacticId: string,
+    options: { learnedIds?: ReadonlySet<string> | readonly string[]; secretIds?: readonly string[] } = {},
+): 'secret' | 'learned' | null {
+    const secret = new Set<string>([...(tacticTiersJson as unknown as { secretTacticIds: string[] }).secretTacticIds, ...(options.secretIds ?? [])]);
+    if (secret.has(tacticId)) return 'secret';
+    const learned = new Set<string>(options.learnedIds ?? []);
+    if (learned.has(tacticId)) return 'learned';
+    return null;
 }
