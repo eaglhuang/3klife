@@ -8,6 +8,7 @@ import {
     applySeasonDiscount,
     purchaseTacticFromKnowledge,
 } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
+import { seasonDiscountPctOf } from '../assets/scripts/core/systems/nurture/AcademyFacilityBonus';
 import {
     ACADEMY_SEASON_BUY_RULES,
     buySeasonTacticFromSnapshot,
@@ -65,14 +66,15 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
     });
 
     suite.test('季末預覽：價格已含主修折扣，預覽價＝實扣價', () => {
-        const snapshot = { knowledgeLedger: ledgerWith(200), academyPointsMigrated: true };
+        const snapshot = { knowledgeLedger: ledgerWith(200), academyPointsMigrated: true, facilityLevel: 5 };
         const statOf = (id: string) => (id === 'M' ? 'int' as const : 'str' as const);
+        const pct = seasonDiscountPctOf(5);
         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', statOf, {
             purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
             candidates: [{ id: 'M', tier: 'medium', hintLevel: 0 }, { id: 'N', tier: 'medium', hintLevel: 2 }],
         });
         assert.equals(pct, rows[0].seasonDiscountPct);
-        assert.equals(0, rows[1].seasonDiscountPct);
+        assert.equals(pct, rows[1].seasonDiscountPct, '季折扣依學堂等級，與戰法屬性無關');
         for (const row of rows) {
             const bought = buySeasonTacticFromSnapshot(snapshot, row, 'int', statOf, { purchasesThisSeason: 0, spentThisSeason: 0 });
             assert.isTrue(bought.ok);
@@ -87,9 +89,10 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
 
     suite.test('可買判斷用折扣後價：餘額剛好夠折扣價、不夠原價仍可買', () => {
         const base = cumulativeLearnPrice('medium', 1, 0);
+        const pct = seasonDiscountPctOf(5);
         const price = applySeasonDiscount(base, pct);
         assert.isTrue(price < base);
-        const snapshot = { knowledgeLedger: ledgerWith(price), academyPointsMigrated: true };
+        const snapshot = { knowledgeLedger: ledgerWith(price), academyPointsMigrated: true, facilityLevel: 5 };
         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
             purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
             candidates: [{ id: 'M', tier: 'medium', hintLevel: 0 }],
@@ -179,6 +182,35 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
         assert.isTrue(!rows[1].affordable && rows[1].blockedReason === 'learned', '已學會預覽標 learned');
         assert.equals(0, rows[1].price);
         assert.isTrue(rows[2].affordable && rows[2].blockedReason === 'none', '其他戰法照常可買');
+    });
+
+    [1, 3, 5].forEach((level) => {
+        suite.test(`學堂 ${level} 級：季末預覽折扣與實扣一致，皆來自 seasonDiscountPctOf`, () => {
+            const facilityPct = seasonDiscountPctOf(level);
+            const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true, facilityLevel: level };
+            const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
+                purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+                candidates: [{ id: 'F', tier: 'medium', hintLevel: 0 }],
+            });
+            const base = cumulativeLearnPrice('medium', 1, 0);
+            assert.equals(facilityPct, rows[0].seasonDiscountPct, `${level} 級預覽折扣`);
+            assert.equals(applySeasonDiscount(base, facilityPct), rows[0].price, `${level} 級預覽價`);
+            const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0, spentThisSeason: 0 });
+            assert.isTrue(bought.ok);
+            if (!bought.ok) return;
+            assert.equals(rows[0].price, bought.price, `${level} 級預覽價＝實扣價`);
+            assert.equals(2000 - bought.price, bought.knowledgeLedger.balance);
+        });
+    });
+
+    suite.test('學堂等級缺欄視為 0 級：無季折扣', () => {
+        const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true };
+        const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
+            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+            candidates: [{ id: 'F', tier: 'medium', hintLevel: 0 }],
+        });
+        assert.equals(0, rows[0].seasonDiscountPct);
+        assert.equals(cumulativeLearnPrice('medium', 1, 0), rows[0].price);
     });
 
     return suite;
