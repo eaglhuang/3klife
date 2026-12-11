@@ -76,19 +76,20 @@ export function npcFriendSnapshots(friends: readonly NpcFriendMentor[]): Borrowa
  * 帳本由宿主存檔：initial 帶入讀檔後的帳本，每次記帳成功呼叫 onChange 讓宿主寫回學府存檔（PROG-2-11766）；
  * 借不成（規則擋下）時不記。
  */
-export function createBorrowRecorder(opts: Pick<SupportFormationWiringOptions, 'rules' | 'snapshots' | 'borrowerId' | 'turn'> & { initial?: AcademyBorrowLedger; onChange?(ledger: AcademyBorrowLedger): void }): { ledger(): AcademyBorrowLedger; onConfirm(state: Readonly<AcademySupportFormationState>): void } {
+export function createBorrowRecorder(opts: Pick<SupportFormationWiringOptions, 'rules' | 'snapshots' | 'borrowerId' | 'turn'> & { initial?: AcademyBorrowLedger; onChange?(ledger: AcademyBorrowLedger): void }): { ledger(): AcademyBorrowLedger; onConfirm(state: Readonly<AcademySupportFormationState>): boolean } {
     let ledger = opts.initial ? normalizeAcademyBorrowLedger(opts.initial) : createEmptyAcademyBorrowLedger();
     return {
         ledger: () => ledger,
         onConfirm: (state) => {
-            if (!state.borrowedCardKey) return;
+            // 沒借人視為成功；找不到快照或被規則擋下回 false，讓控制器提示玩家（review14 #3）
+            if (!state.borrowedCardKey) return true;
             const snapshot = opts.snapshots().find((s) => borrowedCardKeyOf(s.ownerId, s.generalId) === state.borrowedCardKey);
-            if (!snapshot) return;
+            if (!snapshot) return false;
             const outcome = commitBorrow(ledger, opts.rules, { borrowerId: opts.borrowerId(), snapshot, turn: opts.turn() });
-            if (outcome) {
-                ledger = outcome.ledger;
-                opts.onChange?.(ledger);
-            }
+            if (!outcome) return false;
+            ledger = outcome.ledger;
+            opts.onChange?.(ledger);
+            return true;
         },
     };
 }
