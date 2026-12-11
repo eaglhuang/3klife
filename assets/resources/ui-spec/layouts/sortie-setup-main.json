@@ -28,7 +28,8 @@
           "left": 0,
           "right": 0
         },
-        "skinSlot": "sortie.backdrop.bg"
+        "skinSlot": "sortie.backdrop.bg",
+        "children": []
       },
       {
         "type": "panel",
@@ -38,8 +39,8 @@
           "hCenter": true,
           "vCenter": true
         },
-        "width": 1000,
-        "height": 1000,
+        "width": 1880,
+        "height": 1040,
         "skinSlot": "sortie.card.bg",
         "children": [
           {
@@ -47,24 +48,78 @@
             "name": "SortieTitle",
             "id": "sortieTitle",
             "widget": {
-              "top": 22,
-              "left": 32
+              "left": 40,
+              "top": 22
             },
+            "width": 300,
+            "height": 44,
+            "text": "",
+            "styleSlot": "sortie.label.title"
+          },
+          {
+            "type": "label",
+            "name": "SortieEncounter",
+            "id": "sortieEncounter",
+            "widget": {
+              "left": 340,
+              "top": 16
+            },
+            "width": 980,
             "height": 40,
-            "text": "出征編制",
-            "styleSlot": "sortie.label.title",
-            "width": 360
+            "text": "",
+            "styleSlot": "sortie.label.name"
+          },
+          {
+            "type": "label",
+            "name": "SortieEncounterSub",
+            "id": "sortieEncounterSub",
+            "widget": {
+              "left": 340,
+              "top": 58
+            },
+            "width": 980,
+            "height": 30,
+            "text": "",
+            "styleSlot": "sortie.label.meta"
+          },
+          {
+            "type": "button",
+            "name": "BtnInvite",
+            "id": "btnInvite",
+            "widget": {
+              "left": 1380,
+              "top": 22
+            },
+            "width": 300,
+            "height": 52,
+            "skinSlot": "sortie.button.secondary",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnInviteLabel",
+                "id": "inviteLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 42,
+                "text": "",
+                "styleSlot": "sortie.label.button"
+              }
+            ]
           },
           {
             "type": "button",
             "name": "BtnCloseSortie",
             "id": "btnCloseSortie",
             "widget": {
-              "top": 16,
-              "right": 24
+              "left": 1706,
+              "top": 22
             },
-            "height": 48,
-            "skinSlot": "sortie.button.confirm.bg",
+            "width": 150,
+            "height": 52,
+            "skinSlot": "sortie.button.tertiary",
             "children": [
               {
                 "type": "label",
@@ -75,22 +130,21 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
-                "text": "完成",
+                "height": 42,
+                "text": "",
                 "styleSlot": "sortie.label.button"
               }
-            ],
-            "width": 110
+            ]
           },
           {
             "type": "label",
             "name": "SortieEmptyHint",
             "id": "sortieEmptyHint",
             "widget": {
-              "top": 160,
               "left": 80,
-              "right": 80
+              "top": 300
             },
+            "width": 1720,
             "height": 120,
             "text": "",
             "styleSlot": "sortie.label.body"
@@ -100,36 +154,77 @@
             "name": "SortiePanel",
             "id": "sortiePanel",
             "widget": {
-              "top": 84,
-              "left": 24,
-              "right": 24,
-              "bottom": 24
+              "left": 14,
+              "top": 112
             },
+            "width": 1852,
+            "height": 678,
             "children": [
               {
-                "type": "label",
-                "name": "SortieCommander",
-                "id": "sortieCommander",
+                "type": "panel",
+                "name": "SortieLeaderFrame",
+                "id": "sortieLeaderFrame",
                 "widget": {
-                  "top": 0,
-                  "left": 8,
-                  "right": 260
+                  "left": 0,
+                  "top": 0
                 },
-                "height": 38,
-                "text": "主將：－",
-                "styleSlot": "sortie.label.name"
+                "width": 340,
+                "height": 678,
+                "skinSlot": "sortie.leader.frame",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SortieCommander",
+                    "id": "sortieCommander",
+                    "widget": {
+                      "left": 20,
+                      "top": 20
+                    },
+                    "width": 300,
+                    "height": 120,
+                    "text": "",
+                    "styleSlot": "sortie.label.name"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnPickLead",
+                    "id": "btnPickLead",
+                    "widget": {
+                      "left": 20,
+                      "top": 610
+                    },
+                    "width": 300,
+                    "height": 48,
+                    "skinSlot": "sortie.button.secondary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "BtnPickLeadLabel",
+                        "id": "pickLeadLabel",
+                        "widget": {
+                          "vCenter": true,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "height": 38,
+                        "text": "",
+                        "styleSlot": "sortie.label.button"
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "type": "label",
                 "name": "DeckTitleLabel",
                 "id": "deckTitleLabel",
                 "widget": {
-                  "top": 56,
-                  "left": 8,
-                  "right": 260
+                  "left": 360,
+                  "top": 0
                 },
+                "width": 420,
                 "height": 40,
-                "text": "出戰卡組",
+                "text": "",
                 "styleSlot": "sortie.label.name"
               },
               {
@@ -137,12 +232,12 @@
                 "name": "BtnPickDeck",
                 "id": "btnPickDeck",
                 "widget": {
-                  "top": 56,
-                  "right": 8
+                  "left": 900,
+                  "top": 0
                 },
+                "width": 180,
                 "height": 40,
-                "width": 240,
-                "skinSlot": "sortie.button.bg",
+                "skinSlot": "sortie.button.secondary",
                 "children": [
                   {
                     "type": "label",
@@ -154,34 +249,7 @@
                       "right": 0
                     },
                     "height": 32,
-                    "text": "更換卡組",
-                    "styleSlot": "sortie.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "BtnPickLead",
-                "id": "btnPickLead",
-                "widget": {
-                  "top": 0,
-                  "right": 8
-                },
-                "height": 40,
-                "width": 240,
-                "skinSlot": "sortie.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnPickLeadLabel",
-                    "id": "pickLeadLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 32,
-                    "text": "更換主將",
+                    "text": "",
                     "styleSlot": "sortie.label.button"
                   }
                 ]
@@ -190,11 +258,11 @@
                 "type": "panel",
                 "name": "DeckSlot0",
                 "widget": {
-                  "top": 104,
-                  "left": 8
+                  "left": 360,
+                  "top": 56
                 },
-                "width": 228,
-                "height": 56,
+                "width": 171,
+                "height": 240,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -202,12 +270,12 @@
                     "name": "DeckSlotLabel0",
                     "id": "deckSlotLabel0",
                     "widget": {
-                      "vCenter": true,
-                      "left": 10,
-                      "right": 10
+                      "left": 8,
+                      "top": 8
                     },
-                    "height": 40,
-                    "text": "空位",
+                    "width": 155,
+                    "height": 224,
+                    "text": "",
                     "styleSlot": "sortie.label.body"
                   }
                 ]
@@ -216,11 +284,11 @@
                 "type": "panel",
                 "name": "DeckSlot1",
                 "widget": {
-                  "top": 104,
-                  "left": 244
+                  "left": 543,
+                  "top": 56
                 },
-                "width": 228,
-                "height": 56,
+                "width": 171,
+                "height": 240,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -228,12 +296,12 @@
                     "name": "DeckSlotLabel1",
                     "id": "deckSlotLabel1",
                     "widget": {
-                      "vCenter": true,
-                      "left": 10,
-                      "right": 10
+                      "left": 8,
+                      "top": 8
                     },
-                    "height": 40,
-                    "text": "空位",
+                    "width": 155,
+                    "height": 224,
+                    "text": "",
                     "styleSlot": "sortie.label.body"
                   }
                 ]
@@ -242,11 +310,11 @@
                 "type": "panel",
                 "name": "DeckSlot2",
                 "widget": {
-                  "top": 104,
-                  "left": 480
+                  "left": 726,
+                  "top": 56
                 },
-                "width": 228,
-                "height": 56,
+                "width": 171,
+                "height": 240,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -254,12 +322,12 @@
                     "name": "DeckSlotLabel2",
                     "id": "deckSlotLabel2",
                     "widget": {
-                      "vCenter": true,
-                      "left": 10,
-                      "right": 10
+                      "left": 8,
+                      "top": 8
                     },
-                    "height": 40,
-                    "text": "空位",
+                    "width": 155,
+                    "height": 224,
+                    "text": "",
                     "styleSlot": "sortie.label.body"
                   }
                 ]
@@ -268,11 +336,11 @@
                 "type": "panel",
                 "name": "DeckSlot3",
                 "widget": {
-                  "top": 104,
-                  "left": 716
+                  "left": 909,
+                  "top": 56
                 },
-                "width": 228,
-                "height": 56,
+                "width": 171,
+                "height": 240,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -280,27 +348,306 @@
                     "name": "DeckSlotLabel3",
                     "id": "deckSlotLabel3",
                     "widget": {
-                      "vCenter": true,
-                      "left": 10,
-                      "right": 10
+                      "left": 8,
+                      "top": 8
                     },
-                    "height": 40,
-                    "text": "空位",
+                    "width": 155,
+                    "height": 224,
+                    "text": "",
                     "styleSlot": "sortie.label.body"
                   }
                 ]
+              },
+              {
+                "type": "panel",
+                "name": "StrategistColumn",
+                "widget": {
+                  "left": 360,
+                  "top": 312
+                },
+                "width": 354,
+                "height": 190,
+                "skinSlot": "sortie.advisor.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "StrategistTitle",
+                    "id": "strategistTitle",
+                    "widget": {
+                      "left": 16,
+                      "top": 12
+                    },
+                    "width": 320,
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "sortie.label.meta"
+                  },
+                  {
+                    "type": "label",
+                    "name": "StrategistName",
+                    "id": "strategistName",
+                    "widget": {
+                      "left": 16,
+                      "top": 40
+                    },
+                    "width": 320,
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "sortie.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "StrategistInfo",
+                    "id": "strategistInfo",
+                    "widget": {
+                      "left": 16,
+                      "top": 80
+                    },
+                    "width": 320,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "sortie.label.body"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnPrevStrategist",
+                    "id": "btnPrevStrategist",
+                    "widget": {
+                      "left": 16,
+                      "top": 130
+                    },
+                    "width": 96,
+                    "height": 48,
+                    "skinSlot": "sortie.button.tertiary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "PrevStrategistLabel",
+                        "id": "prevStrategistLabel",
+                        "widget": {
+                          "vCenter": true,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "height": 38,
+                        "text": "",
+                        "styleSlot": "sortie.label.button"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnClearStrategist",
+                    "id": "btnClearStrategist",
+                    "widget": {
+                      "left": 124,
+                      "top": 130
+                    },
+                    "width": 96,
+                    "height": 48,
+                    "skinSlot": "sortie.button.tertiary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "ClearStrategistLabel",
+                        "id": "clearStrategistLabel",
+                        "widget": {
+                          "vCenter": true,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "height": 38,
+                        "text": "",
+                        "styleSlot": "sortie.label.button"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnNextStrategist",
+                    "id": "btnNextStrategist",
+                    "widget": {
+                      "left": 232,
+                      "top": 130
+                    },
+                    "width": 96,
+                    "height": 48,
+                    "skinSlot": "sortie.button.tertiary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "NextStrategistLabel",
+                        "id": "nextStrategistLabel",
+                        "widget": {
+                          "vCenter": true,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "height": 38,
+                        "text": "",
+                        "styleSlot": "sortie.label.button"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "DeputyColumn",
+                "widget": {
+                  "left": 726,
+                  "top": 312
+                },
+                "width": 354,
+                "height": 190,
+                "skinSlot": "sortie.advisor.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "DeputyTitle",
+                    "id": "deputyTitle",
+                    "widget": {
+                      "left": 16,
+                      "top": 12
+                    },
+                    "width": 320,
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "sortie.label.meta"
+                  },
+                  {
+                    "type": "label",
+                    "name": "DeputyName",
+                    "id": "deputyName",
+                    "widget": {
+                      "left": 16,
+                      "top": 40
+                    },
+                    "width": 320,
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "sortie.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "DeputyInfo",
+                    "id": "deputyInfo",
+                    "widget": {
+                      "left": 16,
+                      "top": 80
+                    },
+                    "width": 320,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "sortie.label.body"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnPrevDeputy",
+                    "id": "btnPrevDeputy",
+                    "widget": {
+                      "left": 16,
+                      "top": 130
+                    },
+                    "width": 96,
+                    "height": 48,
+                    "skinSlot": "sortie.button.tertiary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "PrevDeputyLabel",
+                        "id": "prevDeputyLabel",
+                        "widget": {
+                          "vCenter": true,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "height": 38,
+                        "text": "",
+                        "styleSlot": "sortie.label.button"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnClearDeputy",
+                    "id": "btnClearDeputy",
+                    "widget": {
+                      "left": 124,
+                      "top": 130
+                    },
+                    "width": 96,
+                    "height": 48,
+                    "skinSlot": "sortie.button.tertiary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "ClearDeputyLabel",
+                        "id": "clearDeputyLabel",
+                        "widget": {
+                          "vCenter": true,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "height": 38,
+                        "text": "",
+                        "styleSlot": "sortie.label.button"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnNextDeputy",
+                    "id": "btnNextDeputy",
+                    "widget": {
+                      "left": 232,
+                      "top": 130
+                    },
+                    "width": 96,
+                    "height": 48,
+                    "skinSlot": "sortie.button.tertiary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "NextDeputyLabel",
+                        "id": "nextDeputyLabel",
+                        "widget": {
+                          "vCenter": true,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "height": 38,
+                        "text": "",
+                        "styleSlot": "sortie.label.button"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SortieNotice",
+                "id": "sortieNotice",
+                "widget": {
+                  "left": 360,
+                  "top": 514
+                },
+                "width": 720,
+                "height": 30,
+                "text": "",
+                "styleSlot": "sortie.label.meta"
               },
               {
                 "type": "button",
                 "name": "BtnToggleSceneGambit",
                 "id": "btnToggleSceneGambit",
                 "widget": {
-                  "top": 526,
-                  "left": 8
+                  "left": 360,
+                  "top": 556
                 },
-                "height": 40,
                 "width": 460,
-                "skinSlot": "sortie.button.bg",
+                "height": 40,
+                "skinSlot": "sortie.button.tertiary",
                 "children": [
                   {
                     "type": "label",
@@ -311,275 +658,9 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 32,
                     "text": "",
                     "styleSlot": "sortie.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "StrategistColumn",
-                "widget": {
-                  "top": 176,
-                  "left": 8,
-                  "right": 484
-                },
-                "height": 240,
-                "skinSlot": "sortie.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "StrategistTitle",
-                    "id": "strategistTitle",
-                    "widget": {
-                      "top": 14,
-                      "left": 20,
-                      "right": 20
-                    },
-                    "height": 32,
-                    "text": "參謀官",
-                    "styleSlot": "sortie.label.stats"
-                  },
-                  {
-                    "type": "label",
-                    "name": "StrategistName",
-                    "id": "strategistName",
-                    "widget": {
-                      "top": 52,
-                      "left": 20,
-                      "right": 20
-                    },
-                    "height": 38,
-                    "text": "不派",
-                    "styleSlot": "sortie.label.name"
-                  },
-                  {
-                    "type": "label",
-                    "name": "StrategistInfo",
-                    "id": "strategistInfo",
-                    "widget": {
-                      "top": 98,
-                      "left": 20,
-                      "right": 20
-                    },
-                    "height": 70,
-                    "text": "",
-                    "styleSlot": "sortie.label.body"
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnPrevStrategist",
-                    "id": "btnPrevStrategist",
-                    "widget": {
-                      "bottom": 16,
-                      "left": 20
-                    },
-                    "height": 48,
-                    "skinSlot": "sortie.button.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnPrevStrategistLabel",
-                        "id": "prevStrategistLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 40,
-                        "text": "上一位",
-                        "styleSlot": "sortie.label.button"
-                      }
-                    ],
-                    "width": 96
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnClearStrategist",
-                    "id": "btnClearStrategist",
-                    "widget": {
-                      "bottom": 16,
-                      "hCenter": true
-                    },
-                    "height": 48,
-                    "skinSlot": "sortie.button.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnClearStrategistLabel",
-                        "id": "clearStrategistLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 40,
-                        "text": "不派",
-                        "styleSlot": "sortie.label.button"
-                      }
-                    ],
-                    "width": 96
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnNextStrategist",
-                    "id": "btnNextStrategist",
-                    "widget": {
-                      "bottom": 16,
-                      "right": 20
-                    },
-                    "height": 48,
-                    "skinSlot": "sortie.button.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnNextStrategistLabel",
-                        "id": "nextStrategistLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 40,
-                        "text": "下一位",
-                        "styleSlot": "sortie.label.button"
-                      }
-                    ],
-                    "width": 96
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "DeputyColumn",
-                "widget": {
-                  "top": 176,
-                  "left": 484,
-                  "right": 8
-                },
-                "height": 240,
-                "skinSlot": "sortie.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "DeputyTitle",
-                    "id": "deputyTitle",
-                    "widget": {
-                      "top": 14,
-                      "left": 20,
-                      "right": 20
-                    },
-                    "height": 32,
-                    "text": "後勤官",
-                    "styleSlot": "sortie.label.stats"
-                  },
-                  {
-                    "type": "label",
-                    "name": "DeputyName",
-                    "id": "deputyName",
-                    "widget": {
-                      "top": 52,
-                      "left": 20,
-                      "right": 20
-                    },
-                    "height": 38,
-                    "text": "不派",
-                    "styleSlot": "sortie.label.name"
-                  },
-                  {
-                    "type": "label",
-                    "name": "DeputyInfo",
-                    "id": "deputyInfo",
-                    "widget": {
-                      "top": 98,
-                      "left": 20,
-                      "right": 20
-                    },
-                    "height": 70,
-                    "text": "",
-                    "styleSlot": "sortie.label.body"
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnPrevDeputy",
-                    "id": "btnPrevDeputy",
-                    "widget": {
-                      "bottom": 16,
-                      "left": 20
-                    },
-                    "height": 48,
-                    "skinSlot": "sortie.button.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnPrevDeputyLabel",
-                        "id": "prevDeputyLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 40,
-                        "text": "上一位",
-                        "styleSlot": "sortie.label.button"
-                      }
-                    ],
-                    "width": 96
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnClearDeputy",
-                    "id": "btnClearDeputy",
-                    "widget": {
-                      "bottom": 16,
-                      "hCenter": true
-                    },
-                    "height": 48,
-                    "skinSlot": "sortie.button.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnClearDeputyLabel",
-                        "id": "clearDeputyLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 40,
-                        "text": "不派",
-                        "styleSlot": "sortie.label.button"
-                      }
-                    ],
-                    "width": 96
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnNextDeputy",
-                    "id": "btnNextDeputy",
-                    "widget": {
-                      "bottom": 16,
-                      "right": 20
-                    },
-                    "height": 48,
-                    "skinSlot": "sortie.button.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnNextDeputyLabel",
-                        "id": "nextDeputyLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 40,
-                        "text": "下一位",
-                        "styleSlot": "sortie.label.button"
-                      }
-                    ],
-                    "width": 96
                   }
                 ]
               },
@@ -588,133 +669,39 @@
                 "name": "SortieSummary",
                 "id": "sortieSummary",
                 "widget": {
-                  "top": 430,
-                  "left": 8,
-                  "right": 8
+                  "left": 1100,
+                  "top": 0
                 },
-                "height": 60,
+                "width": 752,
+                "height": 96,
                 "text": "",
-                "styleSlot": "sortie.label.stats"
+                "styleSlot": "sortie.label.body"
               },
               {
                 "type": "label",
                 "name": "SortiePredict",
                 "id": "sortiePredict",
                 "widget": {
-                  "top": 492,
-                  "left": 8,
-                  "right": 8
+                  "left": 1100,
+                  "top": 110
                 },
-                "height": 30,
+                "width": 752,
+                "height": 80,
                 "text": "",
-                "styleSlot": "sortie.label.stats"
-              },
-              {
-                "type": "label",
-                "name": "SortieNotice",
-                "id": "sortieNotice",
-                "widget": {
-                  "top": 572,
-                  "left": 8,
-                  "right": 8
-                },
-                "height": 32,
-                "text": "",
-                "styleSlot": "sortie.label.body"
-              },
-              {
-                "type": "button",
-                "name": "BtnSavePreset",
-                "id": "btnSavePreset",
-                "widget": {
-                  "top": 704,
-                  "left": 244
-                },
-                "height": 48,
-                "width": 168,
-                "skinSlot": "sortie.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnSavePresetLabel",
-                    "id": "savePresetLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 36,
-                    "text": "儲存預設",
-                    "styleSlot": "sortie.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "BtnApplyPreset",
-                "id": "btnApplyPreset",
-                "widget": {
-                  "top": 704,
-                  "left": 420
-                },
-                "height": 48,
-                "width": 168,
-                "skinSlot": "sortie.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnApplyPresetLabel",
-                    "id": "applyPresetLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 36,
-                    "text": "套用預設",
-                    "styleSlot": "sortie.label.button"
-                  }
-                ]
+                "styleSlot": "sortie.label.name"
               },
               {
                 "type": "label",
                 "name": "RecommendReasonLabel",
                 "id": "recommendReasonLabel",
                 "widget": {
-                  "top": 612,
-                  "left": 8,
-                  "right": 8
+                  "left": 1100,
+                  "top": 210
                 },
-                "height": 80,
+                "width": 752,
+                "height": 220,
                 "text": "",
                 "styleSlot": "sortie.label.body"
-              },
-              {
-                "type": "button",
-                "name": "BtnConfirmSortie",
-                "id": "btnConfirmSortie",
-                "widget": {
-                  "top": 704,
-                  "right": 8
-                },
-                "height": 48,
-                "width": 220,
-                "skinSlot": "sortie.button.confirm.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnConfirmSortieLabel",
-                    "id": "confirmSortieLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 40,
-                    "text": "確認出戰",
-                    "styleSlot": "sortie.label.button"
-                  }
-                ]
               }
             ]
           },
@@ -723,24 +710,24 @@
             "name": "SortieRosterStrip",
             "id": "sortieRosterStrip",
             "widget": {
-              "top": 856,
-              "left": 292,
-              "right": 24
+              "left": 14,
+              "top": 800
             },
-            "height": 128,
-            "skinSlot": "sortie.card.bg"
+            "width": 1852,
+            "height": 156,
+            "children": []
           },
           {
             "type": "button",
             "name": "BtnBestLineup",
             "id": "btnBestLineup",
             "widget": {
-              "top": 856,
-              "left": 24
+              "left": 24,
+              "top": 966
             },
-            "height": 48,
-            "width": 176,
-            "skinSlot": "sortie.button.bg",
+            "width": 300,
+            "height": 60,
+            "skinSlot": "sortie.button.secondary",
             "children": [
               {
                 "type": "label",
@@ -751,8 +738,8 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
-                "text": "一鍵最佳陣容",
+                "height": 48,
+                "text": "",
                 "styleSlot": "sortie.label.button"
               }
             ]
@@ -762,12 +749,12 @@
             "name": "BtnUndoBestLineup",
             "id": "btnUndoBestLineup",
             "widget": {
-              "top": 856,
-              "left": 206
+              "left": 340,
+              "top": 972
             },
+            "width": 170,
             "height": 48,
-            "width": 72,
-            "skinSlot": "sortie.button.bg",
+            "skinSlot": "sortie.button.tertiary",
             "children": [
               {
                 "type": "label",
@@ -778,8 +765,89 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 32,
-                "text": "復原",
+                "height": 38,
+                "text": "",
+                "styleSlot": "sortie.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSavePreset",
+            "id": "btnSavePreset",
+            "widget": {
+              "left": 1000,
+              "top": 972
+            },
+            "width": 180,
+            "height": 48,
+            "skinSlot": "sortie.button.tertiary",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnSavePresetLabel",
+                "id": "savePresetLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 38,
+                "text": "",
+                "styleSlot": "sortie.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnApplyPreset",
+            "id": "btnApplyPreset",
+            "widget": {
+              "left": 1196,
+              "top": 972
+            },
+            "width": 180,
+            "height": 48,
+            "skinSlot": "sortie.button.tertiary",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnApplyPresetLabel",
+                "id": "applyPresetLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 38,
+                "text": "",
+                "styleSlot": "sortie.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnConfirmSortie",
+            "id": "btnConfirmSortie",
+            "widget": {
+              "left": 1580,
+              "top": 966
+            },
+            "width": 276,
+            "height": 60,
+            "skinSlot": "sortie.button.primary",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnConfirmSortieLabel",
+                "id": "confirmSortieLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "",
                 "styleSlot": "sortie.label.button"
               }
             ]
@@ -789,12 +857,12 @@
             "name": "BtnRecommend",
             "id": "btnRecommend",
             "widget": {
-              "top": 912,
-              "left": 24
+              "left": 0,
+              "top": 0
             },
-            "height": 48,
-            "width": 254,
-            "skinSlot": "sortie.button.bg",
+            "width": 1,
+            "height": 1,
+            "skinSlot": "sortie.button.tertiary",
             "children": [
               {
                 "type": "label",
@@ -805,8 +873,8 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
-                "text": "一鍵推薦編制",
+                "height": 1,
+                "text": "",
                 "styleSlot": "sortie.label.button"
               }
             ]
