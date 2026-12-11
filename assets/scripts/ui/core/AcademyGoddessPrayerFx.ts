@@ -95,7 +95,6 @@ const PRAYER_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.prayer.settle.sum': '五維合計 {0} → {1}',
     'ui.academy.prayer.settle.final': '結業評級將以此現值計算',
     'ui.academy.prayer.newyear.grad': '結業典禮',
-    'ui.academy.prayer.frame.9': '第二年開學',
     'ui.academy.prayer.hint.wave3': '長按 1 秒略過',
     'ui.academy.prayer.hint.default': '長按略過',
     'ui.academy.prayer.sprint.body': '衝刺期訓練 {0} 次　彩圈 {1} 圈\n三年累計彩圈 {2}\n最後衝刺——今夜祈願，結算三年總成果',
