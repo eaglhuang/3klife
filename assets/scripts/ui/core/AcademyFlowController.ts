@@ -765,6 +765,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             initialStats: { str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 },
             // 校內事件（PROG-2-11179）：入學年齡；血統來源尚未指定，不傳（childOrigin 為 null，孤兒向事件不抽）
             childAge: Math.floor(child.age ?? 0),
+            eventChains: true,
             hintTacticIds: hintCandidatesFromCards(cards),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
