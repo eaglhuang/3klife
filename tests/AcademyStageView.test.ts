@@ -44,6 +44,15 @@ const FX: IAcademyTrainFx = {
 export function createAcademyStageViewSuite(): TestSuite {
     const suite = new TestSuite('AcademyStageView');
 
+    suite.test('教官頭像框性別：查得到女將才標 female，沒給查詢一律男', () => {
+        const input = { snapshot: snap(), cards: [card(false, 2)], selected: null, mode: 'idle' as const };
+        const plain = stageModel(input, same).courses.find((c) => c.stat === 'int')!;
+        assert.isTrue(plain.mentors.every((m) => !m.female));
+        const withGender = stageModel({ ...input, isFemale: (id: string) => id === 'm1' }, same).courses.find((c) => c.stat === 'int')!;
+        assert.equals(true, withGender.mentors.find((m) => m.id === 'm1')!.female);
+        assert.equals(false, withGender.mentors.find((m) => m.id === 'm0')!.female);
+    });
+
     suite.test('期中目標沿用引擎門檻：進度、剩餘回合與達標狀態', () => {
         const goal = ACADEMY_GROWTH_RULES.midtermGoal;
         const short = stageGoalOf(snap(), same);

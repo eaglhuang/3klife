@@ -132,8 +132,9 @@ export function createUnitPresentationCoreSuite(): TestSuite {
         assert.equal(cavalry.clips.move.name, 'gallop');
         assert.equal(cavalry.clips.attack.name, 'attack_spear');
         assert.equal(cavalry.clips.attack.fallback, 'thrust');
-        assert.equal(cavalry.clips.dodge.name, 'dodge');
-        assert.equal(cavalry.clips.fall.name, 'fall');
+        // PROG-2-11718：騎乘版受擊／閃避／倒地用 mount_*（骨架缺時退回騎手動作）
+        assert.equal(cavalry.clips.dodge.name, 'mount_dodge');
+        assert.equal(cavalry.clips.fall.name, 'mount_fall');
         assert.equal(cavalry.clips.retreat.name, 'retreat');
         // 騎馬武將（PROG-2-9738）：ridingTier > 0 才騎馬；缺素材退回步行版；沒有騎馬骨架的武將不受影響
         assert.equal(generalSpineConfig('zhao-yun')?.path, 'spine/generals/zhao_yun/zhao_v2');

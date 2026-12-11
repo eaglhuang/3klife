@@ -157,7 +157,7 @@ export function createAcademyFlowPrayerWireSuite(): TestSuite {
         assert.isTrue(build(fast).texts.midtermBarProjected.indexOf(String(Math.round(50 + fast * remaining))) >= 0, build(fast).texts.midtermBarProjected);
     });
 
-    suite.test('期中進度條：目標回合之後不顯示（回合讀 JSON，不寫死）', async () => {
+    suite.test('期中進度條：目標回合之後再留兩回合顯示結果，之後才收起（回合讀 JSON，不寫死）', async () => {
         const h = await harness();
         const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
         const at = (turn: number): boolean => sessionView({
@@ -165,7 +165,9 @@ export function createAcademyFlowPrayerWireSuite(): TestSuite {
         }, zhLookup).actives.midtermBarRoot;
         assert.isTrue(at(1));
         assert.isTrue(at(goalTurn));
-        assert.isFalse(at(goalTurn + 1));
+        assert.isTrue(at(goalTurn + 1));
+        assert.isTrue(at(goalTurn + 2));
+        assert.isFalse(at(goalTurn + 3));
     });
 
     // ── 學識點帳本 ──

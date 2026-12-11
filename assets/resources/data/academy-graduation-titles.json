@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "titles": [
+    { "id": "gtitle.yingchuan.S", "academyId": "ACAD_YINGCHUAN", "grade": "S", "nameKey": "ui.academy.gradTitle.yingchuan.S" },
+    { "id": "gtitle.yingchuan.A", "academyId": "ACAD_YINGCHUAN", "grade": "A", "nameKey": "ui.academy.gradTitle.yingchuan.A" },
+    { "id": "gtitle.yingchuan.B", "academyId": "ACAD_YINGCHUAN", "grade": "B", "nameKey": "ui.academy.gradTitle.yingchuan.B" },
+    { "id": "gtitle.yingchuan.C", "academyId": "ACAD_YINGCHUAN", "grade": "C", "nameKey": "ui.academy.gradTitle.yingchuan.C" },
+    { "id": "gtitle.youzhou.S", "academyId": "ACAD_YOUZHOU", "grade": "S", "nameKey": "ui.academy.gradTitle.youzhou.S" },
+    { "id": "gtitle.youzhou.A", "academyId": "ACAD_YOUZHOU", "grade": "A", "nameKey": "ui.academy.gradTitle.youzhou.A" },
+    { "id": "gtitle.youzhou.B", "academyId": "ACAD_YOUZHOU", "grade": "B", "nameKey": "ui.academy.gradTitle.youzhou.B" },
+    { "id": "gtitle.youzhou.C", "academyId": "ACAD_YOUZHOU", "grade": "C", "nameKey": "ui.academy.gradTitle.youzhou.C" },
+    { "id": "gtitle.jiangdong.S", "academyId": "ACAD_JIANGDONG", "grade": "S", "nameKey": "ui.academy.gradTitle.jiangdong.S" },
+    { "id": "gtitle.jiangdong.A", "academyId": "ACAD_JIANGDONG", "grade": "A", "nameKey": "ui.academy.gradTitle.jiangdong.A" },
+    { "id": "gtitle.jiangdong.B", "academyId": "ACAD_JIANGDONG", "grade": "B", "nameKey": "ui.academy.gradTitle.jiangdong.B" },
+    { "id": "gtitle.jiangdong.C", "academyId": "ACAD_JIANGDONG", "grade": "C", "nameKey": "ui.academy.gradTitle.jiangdong.C" },
+    { "id": "gtitle.luoyang.S", "academyId": "ACAD_LUOYANG", "grade": "S", "nameKey": "ui.academy.gradTitle.luoyang.S" },
+    { "id": "gtitle.luoyang.A", "academyId": "ACAD_LUOYANG", "grade": "A", "nameKey": "ui.academy.gradTitle.luoyang.A" },
+    { "id": "gtitle.luoyang.B", "academyId": "ACAD_LUOYANG", "grade": "B", "nameKey": "ui.academy.gradTitle.luoyang.B" },
+    { "id": "gtitle.luoyang.C", "academyId": "ACAD_LUOYANG", "grade": "C", "nameKey": "ui.academy.gradTitle.luoyang.C" },
+    { "id": "gtitle.longzhong.S", "academyId": "ACAD_LONGZHONG", "grade": "S", "nameKey": "ui.academy.gradTitle.longzhong.S" },
+    { "id": "gtitle.longzhong.A", "academyId": "ACAD_LONGZHONG", "grade": "A", "nameKey": "ui.academy.gradTitle.longzhong.A" },
+    { "id": "gtitle.longzhong.B", "academyId": "ACAD_LONGZHONG", "grade": "B", "nameKey": "ui.academy.gradTitle.longzhong.B" },
+    { "id": "gtitle.longzhong.C", "academyId": "ACAD_LONGZHONG", "grade": "C", "nameKey": "ui.academy.gradTitle.longzhong.C" }
+  ]
+}

@@ -12,6 +12,7 @@
 import {
     ACADEMY_CHRONICLE_DESC_KEY_PREFIX,
     ACADEMY_CHRONICLE_DESC_ZH_TW,
+    ACADEMY_CHRONICLE_PERSON_KEY_PREFIX,
     ACADEMY_CHRONICLE_TITLE_ZH_TW,
     academyChronicleTitleKey,
     chronicleKindOf,
@@ -104,7 +105,7 @@ export function chronicleDetailText(entry: Readonly<AcademyChronicleLike>, looku
     if (!isAcademyChronicleDescKey(entry.description)) return humanizeChronicleKeys(entry.description, lookup, idName);
     const name = entry.description.slice(ACADEMY_CHRONICLE_DESC_KEY_PREFIX.length) as AcademyChronicleDescName;
     const template = textOf(lookup, entry.description, ACADEMY_CHRONICLE_DESC_ZH_TW[name] ?? entry.description);
-    const args = (entry.descArgs ?? []).map((arg) => (typeof arg === 'number' ? String(arg) : humanizeChronicleKeys(arg, lookup, idName)));
+    const args = (entry.descArgs ?? []).map((arg) => (typeof arg === 'number' ? String(arg) : personOrHumanize(arg, lookup, idName)));
     return template.replace(/\{(\d+)\}/g, (match, index: string) => {
         const value = args[Number(index)];
         return value === undefined ? match : value;
@@ -116,6 +117,26 @@ export function chronicleLineText(entry: Readonly<AcademyChronicleLike>, lookup:
     const title = chronicleTitleText(entry, lookup, idName);
     const detail = chronicleDetailText(entry, lookup, idName);
     return detail ? `${title}：${detail}` : title;
+}
+
+/** 人名參數（ui.academy.chronicle.person.*）走語系表，缺鍵退回繁中；其餘照舊換名 */
+const PERSON_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.chronicle.person.xun-yu': '荀彧',
+    'ui.academy.chronicle.person.guo-jia': '郭嘉',
+    'ui.academy.chronicle.person.chen-qun': '陳群',
+    'ui.academy.chronicle.person.sima-hui': '司馬徽',
+    'ui.academy.chronicle.person.pang-degong': '龐德公',
+    'ui.academy.chronicle.person.xun-shuang': '荀爽',
+};
+
+function personOrHumanize(arg: string, lookup: AcademyChronicleTextLookup, idName?: AcademyChronicleIdName): string {
+    // 連鎖事件紀事的標題與選項直接記語系鍵（ui.academy.chain.*），顯示時換成當前語系文字
+    if (arg.startsWith('ui.academy.chain.')) {
+        const localized = lookup(arg);
+        return localized === arg ? humanizeChronicleKeys(arg, lookup, idName) : localized;
+    }
+    if (!arg.startsWith(ACADEMY_CHRONICLE_PERSON_KEY_PREFIX)) return humanizeChronicleKeys(arg, lookup, idName);
+    return textOf(lookup, arg, PERSON_ZH_TW[arg] ?? arg);
 }
 
 function textOf(lookup: AcademyChronicleTextLookup, key: string, fallback: string): string {
