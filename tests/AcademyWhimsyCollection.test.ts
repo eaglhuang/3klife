@@ -38,7 +38,7 @@ export function createAcademyWhimsyCollectionSuite(): TestSuite {
     suite.test('buildAcademyWhimsyCollectionDef：童言圖鑑走 COL perGeneral，條目與設定檔一致、無階梯', () => {
         assert.equal(DEF.collectionId, 'collection.childWhimsy');
         assert.equal(DEF.scope, 'perGeneral');
-        assert.equal(DEF.entries.length, 15);
+        assert.equal(DEF.entries.length, 24);
         assert.deepEqual(DEF.entries.map((e) => e.entryId), CONFIG.entries.map((e) => e.id));
         assert.ok(DEF.entries.every((e) => e.rarity === 'common'));
         assert.deepEqual(DEF.tiers, []);
@@ -77,10 +77,10 @@ export function createAcademyWhimsyCollectionSuite(): TestSuite {
         const view = ctrl.getView(mockT);
 
         assert.equal(ACADEMY_WHIMSY_PAGE_SIZE, 6);
-        assert.equal(view.pageCount, 3);
+        assert.equal(view.pageCount, 4);
         assert.equal(view.page, 0);
         assert.equal(view.rows.length, 6);
-        assert.equal(view.progressText, 'ui.academy_whimsy.progress:1,15');
+        assert.equal(view.progressText, 'ui.academy_whimsy.progress:1,24');
 
         const unlockedRow = view.rows.find((r) => r.entryId === 'whm_obj_02');
         assert.ok(unlockedRow);
@@ -93,12 +93,12 @@ export function createAcademyWhimsyCollectionSuite(): TestSuite {
         assert.equal(lockedRow.text, 'ui.academy_whimsy.locked:');
         assert.equal(lockedRow.categoryLabel, 'ui.academy_whimsy.category.object:');
 
-        ctrl.setPage(2);
+        ctrl.setPage(3);
         const last = ctrl.getView(mockT);
-        assert.equal(last.page, 2);
-        assert.equal(last.rows.length, 3);
+        assert.equal(last.page, 3);
+        assert.equal(last.rows.length, 6);
         ctrl.setPage(99);
-        assert.equal(ctrl.getView(mockT).page, 2);
+        assert.equal(ctrl.getView(mockT).page, 3);
     });
 
     suite.test('AcademyWhimsyCollectionListController：未開啟時不輸出清單', () => {
