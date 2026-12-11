@@ -167,12 +167,16 @@ export function validateAcademyEnrollGroup(
     const borrowedFilled = borrowed.filter((id) => id !== null).length;
     if (borrowedFilled > groupRules.maxBorrowedSlots) errors.push('BORROWED_SLOT_OVERFLOW');
 
-    const counts = new Map<string, number>();
-    for (const id of [...own, ...borrowed]) {
+    const seenIds = new Set<string>();
+    const duplicateGeneralIds: string[] = [];
+    for (const id of own.concat(borrowed)) {
         if (id === null) continue;
-        counts.set(id, (counts.get(id) ?? 0) + 1);
+        if (!seenIds.has(id)) {
+            seenIds.add(id);
+        } else if (duplicateGeneralIds.indexOf(id) < 0) {
+            duplicateGeneralIds.push(id);
+        }
     }
-    const duplicateGeneralIds = [...counts.entries()].filter(([, n]) => n > 1).map(([id]) => id);
     if (duplicateGeneralIds.length > 0) errors.push('DUPLICATE_GENERAL');
 
     return {
