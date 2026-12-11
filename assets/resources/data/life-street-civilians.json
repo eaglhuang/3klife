@@ -1,0 +1,45 @@
+{
+  "schema": "life-street-civilians.v1",
+  "note": "市井大街 Q 頭市民層資料（PROG-2-10830）。頭像＝sprites/generals/qhead/<id>_qhead/texture（真實武將 Q 頭）。框色依性別：女粉紅、男淺藍。台詞為白話繁中，暫未走 i18n 四語系（待四語系卡解鎖後改鍵值）。數值與台詞皆 provisional，由 PM 調整。",
+  "frameColor": { "M": "78BEFF", "F": "FF7DAF" },
+  "walk": { "walkSec": 4, "staySec": 2 },
+  "bubbleSec": 3,
+  "civilians": [
+    {
+      "id": "da_qiao",
+      "gender": "F",
+      "rarity": "rare",
+      "lines": ["今天街上人真多，走慢一點才不會撞到人。", "這家的茶我常喝，味道淡淡的很舒服。"]
+    },
+    {
+      "id": "xiao_qiao",
+      "gender": "F",
+      "rarity": "rare",
+      "lines": ["聽說今天有新貨進城，我得去看看。", "天氣這麼好，出來走走最舒心。"]
+    },
+    {
+      "id": "huang_yue_ying",
+      "gender": "F",
+      "rarity": "epic",
+      "lines": ["我在改一個小機關，弄好了再給你看。", "這條街的鐵匠手藝不錯，我常來看。"]
+    },
+    {
+      "id": "liu_bei",
+      "gender": "M",
+      "rarity": "legendary",
+      "lines": ["大家和氣生財，有事慢慢說。", "我在找人手，願意幫忙的來找我。"]
+    },
+    {
+      "id": "zhuge_liang",
+      "gender": "M",
+      "rarity": "epic",
+      "lines": ["路上多看看，比關在屋裡想事情有用。", "那邊有人在吵，我先去看看。"]
+    },
+    {
+      "id": "yu_jin",
+      "gender": "M",
+      "rarity": "rare",
+      "lines": ["人來人往的，記得別走丟了。", "我練過腳力，走這條街一點也不累。"]
+    }
+  ]
+}

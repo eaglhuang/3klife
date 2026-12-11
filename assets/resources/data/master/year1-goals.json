@@ -80,10 +80,10 @@
       "reward": { "silver": 100, "titleId": "rising_star", "bundleId": "BUNDLE_Y1_GOAL_TOP3_SPRINT" },
       "consolation": { "silver": 20, "bundleId": "BUNDLE_Y1_GOAL_SPRINT_CONSOLATION" },
       "nameKey": "year1.goal.top3_sprint.name",
-      "actionKey": "year1.goal.top3_sprint.action",
+      "actionKey": "year1.goal.top3_sprint.action_roster",
       "toastKey": "year1.goal.top3_sprint.toast",
       "consolationToastKey": "year1.goal.top3_sprint.consolation",
-      "nextAction": "hallBoard"
+      "nextAction": "generalList"
     }
   ]
 }

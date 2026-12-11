@@ -80,6 +80,10 @@ export interface WorldEventCatalogEntry {
     };
     /** true＝對象固定是玩家，會彈互動 */
     readonly involvesPlayer: boolean;
+    /** 宣戰條目：只由宣戰規則抽出，一般抽事件時不會出現 */
+    readonly declaration: boolean;
+    /** 騷擾類：首年也允許以玩家為對象（其他以玩家為對象的 war 首年不出現） */
+    readonly harassment: boolean;
     /** 外族事件的部族 id（NANMAN／WUHUAN／XIANBEI／QIANG），決定由哪些勢力承受 */
     readonly tribeId?: string;
     readonly effects: readonly CatalogEffect[];
@@ -101,17 +105,49 @@ export interface WorldStageTuning {
     readonly tribeNations: Readonly<Record<string, readonly string[]>>;
     /** 預設個性軸值（缺資料的勢力） */
     readonly defaultAxisValue: number;
+    /** 刺殺成功後，目標勢力有非主要武將陣亡的機率 */
+    readonly assassinationDeathChance: number;
+    /** 宣戰規則（以玩家為目標的 war 宣戰事件） */
+    readonly warDeclaration: WarDeclarationTuning;
 }
 
-/** 存檔切片（選填欄位 worldStage）：冷卻與保證種類用 */
+export interface WarDeclarationTuning {
+    /** 從第幾季（含）開始可宣戰；season 0＝第一年春，4＝第二年春 */
+    readonly startSeason: number;
+    /** 宣戰後冷卻季數：宣戰季之後，超過此季數才會再宣戰 */
+    readonly cooldownSeasons: number;
+    /** 每季每位諸侯的基礎宣戰機率 */
+    readonly baseChance: number;
+    /** 好戰（aggression）、野心（ambition）對機率的加成係數（軸值 50 為中性） */
+    readonly aggressionWeight: number;
+    readonly ambitionWeight: number;
+    /** 對玩家的敵意（邦交越低越高）對機率的加成係數 */
+    readonly hostilityWeight: number;
+    /** 機率上限 */
+    readonly maxChance: number;
+}
+
+/** 諸侯名冊（天下層）：lord 與 main 永不陣亡；minor 可在刺殺成功時陣亡 */
+export interface NationGenerals {
+    readonly lord: string;
+    readonly main: readonly string[];
+    readonly minor: readonly string[];
+}
+
+/** 存檔切片（選填欄位 worldStage）：冷卻、保證種類與陣亡紀錄用 */
 export interface WorldStageSave {
     readonly lastSeason: number;
-    /** 種類 → 最近出現的季 */
+    /** 種類 → 最近出現的季（宣戰冷卻用的鍵見 WAR_DECLARATION_KEY） */
     readonly kindLast: Readonly<Record<string, number>>;
     /** 目錄 id → 最近出現的季 */
     readonly entryLast: Readonly<Record<string, number>>;
+    /** 勢力 id → 已陣亡的非主要武將名（只存天下層，不碰我方名冊） */
+    readonly deadGenerals: Readonly<Record<string, readonly string[]>>;
 }
 
-export const EMPTY_WORLD_STAGE_SAVE: WorldStageSave = Object.freeze({ lastSeason: -1, kindLast: {}, entryLast: {} });
+/** kindLast 裡記錄「最近一次宣戰」的鍵（與種類同表，但不是事件種類） */
+export const WAR_DECLARATION_KEY = 'war_declaration';
+
+export const EMPTY_WORLD_STAGE_SAVE: WorldStageSave = Object.freeze({ lastSeason: -1, kindLast: {}, entryLast: {}, deadGenerals: {} });
 
 export type { WorldEventEffect, WorldEventPlayerChoice };

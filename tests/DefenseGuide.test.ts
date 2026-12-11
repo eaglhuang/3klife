@@ -107,6 +107,11 @@ export function createDefenseGuideSuite(): TestSuite {
         assert.isTrue(ctrl.hasDefenseGuardInfantry, '券未被消耗');
     });
 
+    suite.test('保底券與虎符價無關：軍勢 500 仍派得出普通兵不發券，軍勢 0 照發', () => {
+        assert.isFalse(defenseBattle({ food: 1000, troops: 500 }).grantDefenseGuardInfantry());
+        assert.isTrue(defenseBattle({ food: 1000, troops: 399 }).grantDefenseGuardInfantry());
+    });
+
     suite.test('自動代打：AI 在守城會部署（有卡時部署一般兵種，無卡時用保底步兵）', () => {
         const rich = defenseBattle({ food: 1000, troops: 9000 });
         rich.enableDelegateFromGeneral();

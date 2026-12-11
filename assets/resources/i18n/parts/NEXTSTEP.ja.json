@@ -1,0 +1,9 @@
+{
+    "result.nextStep.retreat": "撤退も経験です！まずは学府で武将を育てて、次はより強い布陣で再挑戦しましょう。",
+    "result.nextStep.loss": "今回は負けでも大丈夫。学府で武将を鍛えて、もう一度挑戦しましょう。",
+    "result.nextStep.draw": "あと一歩でした！もう一戦して勝負を決めましょう。",
+    "result.nextStep.levelUp": "武将がレベルアップしました！学府でさらに育てて、もっと強くしましょう。",
+    "result.nextStep.newItem": "新しいアイテムを手に入れました！ガチャで新しい武将を探してみましょう。",
+    "result.nextStep.threeStars": "もう一戦して三つ星を目指すと、報酬がさらによくなります。",
+    "result.nextStep.lobby": "大広間で新しい武将に会ってみましょう。"
+}

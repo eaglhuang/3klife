@@ -14,6 +14,8 @@
  */
 import type { GeneralGeneConfig } from '../models/GeneralUnit';
 import type { RandomSource } from './GeneralAging';
+import { applyAcademyBonusToRateConfig, type LineageAcademyInput } from './LineageAcademyBridge';
+import { INHERITANCE_RATE_DEFAULTS } from './LineageInheritanceRate';
 
 export type FactorColor = 'blue' | 'pink' | 'green' | 'purple' | 'white' | 'red';
 
@@ -178,6 +180,8 @@ export interface FactorInheritanceOptions {
     parentAvgLuk?: number;
     /** 藍色 3 星因子機率（FORM-08，§5.1）；缺省或 0 = 不啟用，行為與舊版相同 */
     blueFactorChance?: number;
+    /** 學府結業轉出的道場輸入（師恩加成＋結業因子進池）；缺省、null 或未啟動時行為與舊版完全相同 */
+    academyInput?: LineageAcademyInput | null;
 }
 
 export function rollFactorStar(generation: 1 | 2 | 3, random: RandomSource): number {
@@ -203,6 +207,11 @@ export function inheritFactors(sources: AncestorFactorSource[], options: FactorI
     const enabled = new Set(options.enabledColors ?? DEFAULT_ENABLED_FACTOR_COLORS);
     const maxFactors = options.maxFactors ?? DEFAULT_MAX_INHERITED_FACTORS;
     const merged = new Map<string, InheritedFactor>();
+    // 師恩加成：在算進池成功率前先疊到繼承率設定，再取多出來的量加到每位祖先的進池機率；未啟動時為 0
+    const academy = options.academyInput;
+    const academyRateBonus = academy
+        ? applyAcademyBonusToRateConfig(INHERITANCE_RATE_DEFAULTS, academy).teacherRate - INHERITANCE_RATE_DEFAULTS.teacherRate
+        : 0;
 
     for (const source of sources) {
         const seen = new Set<string>();
@@ -214,7 +223,7 @@ export function inheritFactors(sources: AncestorFactorSource[], options: FactorI
             const color = resolveFactorColor(factorId, options.dictionary, gene);
             if (!color || !enabled.has(color)) continue;
 
-            const poolRate = inheritanceLukRate(FACTOR_POOL_RATE[source.generation], options.parentAvgLuk ?? 0);
+            const poolRate = Math.min(1, inheritanceLukRate(FACTOR_POOL_RATE[source.generation], options.parentAvgLuk ?? 0) + academyRateBonus);
             if (options.random() >= poolRate) continue;
 
             const maxLevel = options.dictionary?.get(factorId)?.maxLevel ?? 5;
@@ -229,6 +238,24 @@ export function inheritFactors(sources: AncestorFactorSource[], options: FactorI
                 existing.level = level;
                 existing.generation = source.generation;
             }
+        }
+    }
+
+    // 學府結業因子（3 星以上藍／紅）直接併入候選池，同名取較高星、來源合併
+    for (const pf of academy?.poolFactors ?? []) {
+        const color = normalizeFactorColor(pf.color);
+        if (!color || !enabled.has(color)) continue;
+        const maxLevel = options.dictionary?.get(pf.key)?.maxLevel ?? 5;
+        const level = Math.min(maxLevel, pf.stars);
+        const existing = merged.get(pf.key);
+        if (!existing) {
+            merged.set(pf.key, { id: pf.key, color, level, generation: 1, sourceUids: [pf.sourceId] });
+            continue;
+        }
+        if (!existing.sourceUids.includes(pf.sourceId)) existing.sourceUids.push(pf.sourceId);
+        if (level > existing.level) {
+            existing.level = level;
+            existing.generation = 1;
         }
     }
 

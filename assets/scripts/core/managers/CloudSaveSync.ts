@@ -17,6 +17,8 @@ export interface CloudSaveSyncSessionPort {
     applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void>;
 }
 
+const SUCCESS_STATUSES = new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+
 function cloneSave<T extends object>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -24,6 +26,13 @@ function cloneSave<T extends object>(value: T): T {
 export class CloudSaveSync {
     /** 上一次交給伺服器的存檔（delta 的基準）；讀檔後設為讀到的存檔 */
     private baseSave: object | null = null;
+    /** 最近一次同步成功的時間（毫秒）；從沒成功過為 null，畫面用來顯示「上次同步時間」 */
+    private _lastSyncedAt: number | null = null;
+
+    public get lastSyncedAt(): number | null { return this._lastSyncedAt; }
+
+    /** 有設定同步伺服器才會真的送網路（單機為 false） */
+    public get isOnline(): boolean { return this.sync.isServerConfigured(); }
 
     public constructor(
         private readonly sync: CloudSaveSyncPort,
@@ -44,6 +53,7 @@ export class CloudSaveSync {
         const base = this.baseSave ?? {};
         const outcome = await this.sync.syncDelta(base, current);
         if (outcome.status !== 'skipped') this.baseSave = current;
+        if (SUCCESS_STATUSES.has(outcome.status)) this._lastSyncedAt = Date.now();
     }
 
     /** 同步衝突已解決：伺服器（或合併後）存檔取代記憶體存檔，並告知玩家 */
@@ -51,6 +61,7 @@ export class CloudSaveSync {
         if (outcome.status !== 'merged' && outcome.status !== 'server-wins') return;
         const snapshot = outcome.snapshot as PlayerSaveSnapshot;
         this.baseSave = cloneSave(snapshot);
+        this._lastSyncedAt = Date.now();
         await this.session.applySnapshot(snapshot);
         this.notifyResolved();
     }

@@ -29,9 +29,9 @@ const STRONG = [
 export function createRivalNationsSuite(): TestSuite {
     const suite = new TestSuite('RivalNations (他國 AI 勢力核心 PROG-2-1087)');
 
-    suite.test('8 個勢力的君主都在 generals.json；魏起手冷淡（史實宿敵 -30），蜀起手中立偏友好（+20）', () => {
+    suite.test('14 個勢力的君主都在 generals.json；魏起手冷淡（史實宿敵 -30），蜀起手中立偏友好（+20）', () => {
         const ids = new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/generals.json'), 'utf8')) as Array<{ id: string }>).map((g) => g.id));
-        assert.equals(8, NATION_DEFS.length);
+        assert.equals(14, NATION_DEFS.length);
         for (const def of NATION_DEFS) assert.equals(true, ids.has(def.leaderId), `${def.leaderId} 要存在`);
         const world = createRivalWorld();
         assert.equals('cold', relationTier(nation(world, 'wei')));
@@ -93,7 +93,7 @@ export function createRivalNationsSuite(): TestSuite {
 
     suite.test('存檔正規化：缺的勢力補初始值、未知勢力丟棄、邦交夾在 ±100', () => {
         const world = normalizeRivalWorld({ nations: [{ id: 'wei', relation: -500, troops: 123, allied: true }, { id: 'bogus' }] });
-        assert.equals(8, world.nations.length);
+        assert.equals(14, world.nations.length);
         assert.equals(-100, nation(world, 'wei').relation);
         assert.equals(123, nation(world, 'wei').troops);
         assert.equals(true, nation(world, 'wei').allied);

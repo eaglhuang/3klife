@@ -13,9 +13,17 @@
  */
 import type { EconomySaveSlice, MarketListing, MarketTradeRecord } from '../shared-base/SharedBaseTypes';
 import { applyWalletDeltas } from './EconomyWalletModel';
-import { planTrades } from './GeneralTradeDecision';
+import { merchantUnitPrice, planTrades } from './GeneralTradeDecision';
 import type { TradeCityProfile, TradeDecisionParams, TradeGeneral, TradeGoodRef, TradeProduct } from './GeneralTradeDecision';
 import { createListing, matchListing } from './MarketListingModel';
+import { computeSeasonalPrice } from './SeasonalPriceDrift';
+import type { SeasonalPriceConfig } from './SeasonalPriceDrift';
+
+/** 市場價格浮動設定（季節＋近期賣出數）；未給則 NPC 掛單維持基準價。 */
+export interface MarketPriceDrift {
+    config: SeasonalPriceConfig;
+    cityId: string;
+}
 
 /** 成交紀錄與掛單表的保留上限（超過即丟棄最舊的）。 */
 export const MARKET_RECORD_CAP = 200;
@@ -45,6 +53,8 @@ export interface MarketTradeInput {
     params: TradeDecisionParams;
     /** 府庫分成比例（取自 EconomyWalletParams.saleTreasuryShare）。 */
     treasuryShare: number;
+    /** 市場價格浮動（季節、近期賣出數）：注入後 NPC 掛單的單價每時段重算。 */
+    priceDrift?: MarketPriceDrift;
     rng: () => number;
 }
 
@@ -81,12 +91,34 @@ export function recentSoldCount(records: readonly MarketTradeRecord[], itemId: s
     return total;
 }
 
+/**
+ * NPC 掛單單價的計算器：有 priceDrift 時，單價＝城市基準價經 computeSeasonalPrice 浮動
+ * （季節係數、近期賣出數 recentSoldCount、單季漲跌上限以上一時段 NPC 單價為準）；沒有則回傳 undefined（維持基準價）。
+ */
+export function makeNpcUnitPricer(input: Pick<MarketTradeInput, 'season' | 'records' | 'listings' | 'city' | 'priceDrift'>): ((good: TradeGoodRef) => number) | undefined {
+    const drift = input.priceDrift;
+    if (!drift) return undefined;
+    const prevByItem = new Map<string, number>();
+    for (const l of input.listings) {
+        if (l.settledAt === null && l.sellerId.startsWith('npc:')) prevByItem.set(l.itemId, l.unitPriceGold);
+    }
+    return (good: TradeGoodRef): number => computeSeasonalPrice({
+        goodId: good.itemId,
+        cityId: drift.cityId,
+        basePrice: merchantUnitPrice(good, input.city),
+        season: input.season,
+        recentSold: recentSoldCount(input.records, good.itemId, input.season, drift.config.demand.window),
+        prevPrice: prevByItem.get(good.itemId) ?? null,
+    }, drift.config).price;
+}
+
 /** 推進一個市場時段：回傳新的經濟分區、掛單表與成交紀錄；輸入不被修改。 */
 export function runMarketTradeSlot(input: MarketTradeInput): MarketTradeOutput {
     const plan = planTrades(
         input.generals,
         {
             season: input.season,
+            unitPriceOf: makeNpcUnitPricer(input),
             treasuryGrain: input.treasuryGrain,
             overrides: input.overrides ?? {},
             listings: input.listings.filter((l) => l.settledAt === null && !l.sellerId.startsWith('npc:')),

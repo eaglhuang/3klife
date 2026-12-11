@@ -45,7 +45,22 @@ export function createAcademyEmptyGuardViewSuite(): TestSuite {
         assert.equals('ui.academy.empty_guard.too_young_title', viewState.titleKey, '標題鍵值應為年幼');
         assert.equals(14, viewState.messageParams?.currentAge, '最大年齡應為 14');
         assert.equals(1, viewState.messageParams?.yearsRemaining, '距離 15 歲還剩 1 年');
-        assert.equals('lobby', viewState.actionRedirectRoute, '應導流回大廳培育');
+        assert.equals('nurture', viewState.actionRedirectRoute, '應導流回府培育');
+        assert.equals('ui.academy.empty_guard.too_young_seasons_desc', viewState.messageKey, '說明應改用季數文案');
+    });
+
+    suite.test('未入學剩餘季數依每季成長量推算（AGE_PER_SEASON=0.25），不寫死', () => {
+        const seasonsFor = (age: number) => buildAcademyEmptyGuardViewState({ candidateAges: [age], minEnrollAge: 15 }).messageParams?.seasonsRemaining;
+        assert.equals(4, seasonsFor(14), '14 歲整還要 4 季');
+        assert.equals(2, seasonsFor(14.5), '14.5 歲還要 2 季');
+        assert.equals(1, seasonsFor(14.9), '差一點點仍要 1 季');
+        assert.equals(4, buildAcademyEmptyGuardViewState({ candidateAges: [14] }).messageParams?.seasonsRemaining, '未傳門檻時預設 15 歲');
+    });
+
+    suite.test('多名子嗣以最大年齡計算，顯示年齡取整數', () => {
+        const guard = buildAcademyEmptyGuardViewState({ candidateAges: [9, 14.25], minEnrollAge: 15 });
+        assert.equals(14, guard.messageParams?.currentAge, '顯示整數歲');
+        assert.equals(3, guard.messageParams?.seasonsRemaining, '14.25 歲還要 3 季');
     });
 
     // PROG-2-9963：學府只收子嗣，成年家臣武將不算候選
@@ -86,9 +101,9 @@ export function createAcademyEmptyGuardViewSuite(): TestSuite {
     suite.test('守衛提示字串四語系都用 {0}{1}{2} 位置佔位符，LobbyScene 代入後不殘留大括號（QA 11/25）', () => {
         for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
             const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'i18n', `${locale}.json`), 'utf8'));
-            const young = fillI18nArgs(strings['ui.academy.empty_guard.too_young_desc'], ['12', '15', '3']);
-            assert.isFalse(/\{[^}]*\}/.test(young), `${locale} too_young_desc 殘留佔位符：${young}`);
-            assert.isTrue(young.includes('12') && young.includes('15') && young.includes('3'), `${locale} too_young_desc 應代入年齡、門檻、差距`);
+            const young = fillI18nArgs(strings['ui.academy.empty_guard.too_young_seasons_desc'], ['12', '15', '12']);
+            assert.isFalse(/\{[^}]*\}/.test(young), `${locale} too_young_seasons_desc 殘留佔位符：${young}`);
+            assert.isTrue(young.includes('12') && young.includes('15'), `${locale} too_young_seasons_desc 應代入年齡與門檻`);
             const none = fillI18nArgs(strings['ui.academy.empty_guard.no_child_desc'], ['15']);
             assert.isFalse(/\{[^}]*\}/.test(none), `${locale} no_child_desc 殘留佔位符：${none}`);
         }

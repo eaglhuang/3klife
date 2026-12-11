@@ -20,8 +20,8 @@ export function createYingchuanMentorTrainingSuite(): TestSuite {
     suite.test('設定：JSON 通過 fail-fast 檢查；缺欄位丟錯', () => {
         const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8')) as Record<string, unknown>;
         const cfg = normalizeAcademyMentorTrainingConfig(raw);
-        assert.equals(60, cfg.presence.burstRatePct);
-        assert.equals(5, cfg.train.bondGain);
+        assert.equals(80, cfg.presence.burstRatePct);
+        assert.equals(40, cfg.train.bondGain);
         assert.equals(2, cfg.train.specialtyBondMultiplier);
         assert.equals(80, cfg.resonance.bondMin);
         assert.equals(165, cfg.resonance.bonusPct);

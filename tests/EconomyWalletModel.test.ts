@@ -13,6 +13,7 @@ import {
     balanceInState,
     buildSaleDeltas,
     convertFoodToGrain,
+    resolveFoodGrainRate,
     EXTERNAL_INJECTION_LABEL,
     createEmptyWalletState,
     parseEconomyWalletParams,
@@ -219,6 +220,13 @@ export function createEconomyWalletModelSuite(): TestSuite {
         const applied = applyWalletDeltas(state, batch);
         assert.equals(true, applied.ok);
         if (applied.ok) assert.equals(15, applied.state.treasury.grain);
+    });
+
+    suite.test('逐項兌換率（PROG-2-10923）：品目 grainValue 為正整數時採用，否則退回全域 fallback', () => {
+        assert.equals(18, resolveFoodGrainRate(18, 10));
+        assert.equals(10, resolveFoodGrainRate(undefined, 10));
+        assert.equals(10, resolveFoodGrainRate(0, 10));
+        assert.equals(10, resolveFoodGrainRate(2.5, 10));
     });
 
     return suite;

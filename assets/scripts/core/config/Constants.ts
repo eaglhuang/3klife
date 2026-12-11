@@ -231,6 +231,8 @@ export const FEAR_ATTACK_MULTIPLIER = 0.8;
 
 export const EVENT_NAMES = {
   TurnPhaseChanged:  "turn-phase-changed",
+  /** 敵方下一手推估（PROG-2-11205）：payload { turn, lanes: number[] }；null 表示收起（敵軍出兵或重新開戰） */
+  EnemyIntentChanged: "enemy-intent-changed",
   WeatherChanged:    "weather-changed",
   AptitudeDialogue:  "aptitude-dialogue",
   /** 戰場關係事件（名將契合、義兄弟合攻，PROG-2-1420）：payload { turn, hit: RelationEventHit } */

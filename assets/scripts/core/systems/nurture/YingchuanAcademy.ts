@@ -23,12 +23,14 @@ import { ACADEMY_MENTOR_TRAINING, normalizeAcademyMentorTrainingConfig } from '.
 import {
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
+    AcademyChronicleKind,
     AcademyId,
     AcademyStateSnapshot,
     AcademyStatKey,
     AcademyTrainResult,
     IAcademyGimmickHandler,
     IDeterministicRng,
+    academyChronicleTitleKey,
 } from './AcademyTypes';
 
 export enum EssayCardCategory {
@@ -266,7 +268,7 @@ function resolveDebate(state: AcademyStateSnapshot, g: YingchuanGimmickState, in
     let setback = false;
     if (energyBefore < YINGCHUAN_TUNING.lastStandEnergyBelow && rng.chance(YINGCHUAN_TUNING.lastStandPct, 100, 'yc-last-stand')) {
         if (g.inspirations.indexOf(TAC_SHISHENG_SHIBAI) < 0) g.inspirations.push(TAC_SHISHENG_SHIBAI);
-        state.chronicles.push({ turn: state.currentTurn, title: '背水立論', description: '心力憔悴仍登壇立論，悟得【十勝十敗】', highlightScore: 3 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_LAST_STAND', title: academyChronicleTitleKey('YC_LAST_STAND'), description: '心力憔悴仍登壇立論，悟得【十勝十敗】', highlightScore: 3 });
     } else if (energyBefore < 30 && rng.chance(YINGCHUAN_TUNING.exhaustedRiskPct, 100, 'yc-debate-setback')) {
         setback = true;
     }
@@ -285,14 +287,14 @@ function resolveDebate(state: AcademyStateSnapshot, g: YingchuanGimmickState, in
     } else {
         addAcademyStatCapped(state.stats, CATEGORY_STAT[majorityCategory(selected)], gain);
     }
-    if (setback) markSetback(state, g, '清談受挫');
+    if (setback) markSetback(state, g, 'YC_DEBATE_SETBACK');
 
     const master = YINGCHUAN_MASTERS[state.currentTurn];
     if (master && power >= master.threshold && !setback) {
         if (g.masterEndorsements.indexOf(master.endorsement) < 0) g.masterEndorsements.push(master.endorsement);
-        state.chronicles.push({ turn: state.currentTurn, title: `${master.master}評語`, description: `清談 ${power} 點，獲名士親筆評語`, highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_MASTER_ENDORSEMENT', title: academyChronicleTitleKey('YC_MASTER_ENDORSEMENT'), description: `清談 ${power} 點，獲${master.master}親筆評語`, highlightScore: 2 });
     }
-    state.chronicles.push({ turn: state.currentTurn, title: '潁水清談', description: setback ? '心力不濟，辯難受挫' : combo.description, highlightScore: combo.comboType === 'TRI_HARMONIC' ? 2 : 1 });
+    state.chronicles.push({ turn: state.currentTurn, kind: 'YC_DEBATE', title: academyChronicleTitleKey('YC_DEBATE'), description: setback ? '心力不濟，辯難受挫' : combo.description, highlightScore: combo.comboType === 'TRI_HARMONIC' ? 2 : 1 });
     g.debatePending = false;
 }
 
@@ -302,7 +304,7 @@ function triggerEpiphanies(state: AcademyStateSnapshot, g: YingchuanGimmickState
         if (mentor.bond < YINGCHUAN_BOND_MAX || mentor.epiphanyDone) continue;
         mentor.epiphanyDone = true;
         if (g.inspirations.indexOf(mentor.signatureTactic) < 0) g.inspirations.push(mentor.signatureTactic);
-        state.chronicles.push({ turn: state.currentTurn, title: '七日清談頓悟', description: `${mentor.name}傾囊相授 ${mentor.signatureTactic}`, highlightScore: 3 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_EPIPHANY', title: academyChronicleTitleKey('YC_EPIPHANY'), description: `${mentor.name}傾囊相授 ${mentor.signatureTactic}`, highlightScore: 3 });
     }
 }
 
@@ -380,8 +382,9 @@ function resolveEvent(state: AcademyStateSnapshot, g: YingchuanGimmickState, cho
             else addTraitOnce(state, TRT_YINGSHUI_QINGLIU);
             result = a ? '獻平天下策：解鎖【料敵機先】' : '獻固本安民策：解鎖【潁水清流】';
     }
-    const def = YINGCHUAN_EVENTS.find((e) => e.id === id)!;
-    state.chronicles.push({ turn: state.currentTurn, title: def.title, description: result, highlightScore: 1 });
+    // 事件紀錄 kind 為 YC_<事件 id>（例 YC_EVT_SHUIJING_QUESTION），標題走語系表
+    const kind = `YC_${id}` as AcademyChronicleKind;
+    state.chronicles.push({ turn: state.currentTurn, kind, title: academyChronicleTitleKey(kind), description: result, highlightScore: 1 });
     g.eventsResolved.push(id);
     g.eventPending = null;
 }
@@ -396,9 +399,9 @@ function majorityCategory(cards: readonly EssayCard[]): EssayCardCategory {
     return best;
 }
 
-function markSetback(state: AcademyStateSnapshot, g: YingchuanGimmickState, title: string): void {
+function markSetback(state: AcademyStateSnapshot, g: YingchuanGimmickState, kind: AcademyChronicleKind): void {
     if (g.negativeTraits.indexOf(YINGCHUAN_NEGATIVE_RESTLESS) < 0) g.negativeTraits.push(YINGCHUAN_NEGATIVE_RESTLESS);
-    state.chronicles.push({ turn: state.currentTurn, title, description: `心力憔悴，獲負面特質【${YINGCHUAN_NEGATIVE_RESTLESS}】`, highlightScore: 0 });
+    state.chronicles.push({ turn: state.currentTurn, kind, title: academyChronicleTitleKey(kind), description: `心力憔悴，獲負面特質【${YINGCHUAN_NEGATIVE_RESTLESS}】`, highlightScore: 0 });
 }
 
 /** AUTO 代選：手牌依點數由高到低出 3 張 */
@@ -432,7 +435,7 @@ export const YINGCHUAN_GIMMICK: IAcademyGimmickHandler = {
         if (state.energy < 30) {
             if (rng.chance(YINGCHUAN_TUNING.exhaustedRiskPct, 100, 'yc-train-setback')) {
                 if (targetStat === 'int') statBonusPct = YINGCHUAN_TUNING.setbackIntPct;
-                markSetback(state, g, '強行苦讀受挫');
+                markSetback(state, g, 'YC_TRAIN_SETBACK');
                 logs.push('setback');
             }
         } else if (state.energy < 60 && rng.chance(YINGCHUAN_TUNING.tiredRiskPct, 100, 'yc-train-tired')) {

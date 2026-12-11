@@ -76,7 +76,7 @@ export function createWorldEventCatalogSuite(): TestSuite {
             assert.isTrue(STRENGTHS.includes(e.trigger.strength));
             const [lo, hi] = e.trigger.relation;
             assert.isTrue(lo >= -100 && hi <= 100 && lo <= hi);
-            assert.isTrue(e.baseWeight > 0);
+            assert.isTrue(e.baseWeight >= 0);  // 0 = 停用（PROG-2-11397 marriage_player_offer）
             for (const [trait, coef] of Object.entries(e.personalityCoef)) {
                 assert.isTrue(TRAITS.includes(trait));
                 assert.isTrue(coef >= -1 && coef <= 1);
@@ -119,6 +119,9 @@ export function createWorldEventCatalogSuite(): TestSuite {
             referenced.add(e.headlineKey);
             for (const c of e.playerChoices ?? []) referenced.add(c.labelKey);
         }
+        // 刺殺致死的白話句由 WorldStageDirector 直接引用（不經目錄），也算有用到
+        referenced.add('world.event.assassination_death.headline');
+        referenced.add('world.event.assassination_death_missing.headline');
         for (const locale of LOCALES) {
             const table = strings[locale];
             assert.isTrue(table !== undefined);

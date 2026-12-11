@@ -20,7 +20,7 @@ import type {
 } from './MissionTypes';
 
 export const RES_TEXT: Record<string, string> = {
-    grain: '糧草', gold: '金', silver: '銀兩', troops: '兵力', generalExp: '武將經驗', fame: '名聲', officerExp: '官職經驗',
+    grain: '糧草', gold: '黃金', silver: '銀兩', troops: '兵力', generalExp: '武將經驗', fame: '名聲', officerExp: '官職經驗',
 };
 
 // ───────────────────────── 結果樹分析（真相，僅供投影內部使用） ─────────────────────────

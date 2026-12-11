@@ -169,12 +169,20 @@ export function normalizeWhimsyConfig(raw: unknown): AcademyWhimsyConfig {
     });
     const keepSage: Record<string, string> = {};
     for (const id of sageMentors) keepSage[id] = str(sage[id], `texts.keepSageResult.${id}`);
+    const yearLength = num(r.yearLength, 'yearLength', 1);
+    const burstRounds = intList(r.burstRounds, 'burstRounds');
+    // 傳承爆發只在第二學年起的學年開春（每學年第一回合）；第一學年不爆發。
+    burstRounds.forEach((b, i) => {
+        if (b <= yearLength || (b - 1) % yearLength !== 0) {
+            fail(`burstRounds[${i}]`, `必須是第二學年以後的開春回合（yearLength=${yearLength}），收到 ${b}`);
+        }
+    });
     return {
         schemaVersion: 1,
         collectionId: str(r.collectionId, 'collectionId'),
         assessmentRounds: intList(r.assessmentRounds, 'assessmentRounds'),
-        yearLength: num(r.yearLength, 'yearLength', 1),
-        burstRounds: intList(r.burstRounds, 'burstRounds'),
+        yearLength,
+        burstRounds,
         trigger: {
             base: num(t.base, 'trigger.base', 0, 1),
             selfRaisedBonus: num(t.selfRaisedBonus, 'trigger.selfRaisedBonus', 0, 1),
@@ -379,6 +387,11 @@ export function whimsyCollectionOwners(parentIds: readonly string[], teacherIds:
 }
 
 // ───────────────────────── 傳承爆發加成 ─────────────────────────
+
+/** 該回合是否為傳承爆發回合（時點由設定檔 burstRounds 決定）。 */
+export function isBurstRound(round: number, cfg: AcademyWhimsyConfig = academyWhimsyConfig()): boolean {
+    return cfg.burstRounds.includes(round);
+}
 
 /** 靈光乍現：該學年（爆發前 yearLength 回合內）每份怪考卷 +perPaperBonus，上限 cap。 */
 export function insightBurstBonus(state: WhimsyState, burstRound: number, cfg: AcademyWhimsyConfig = academyWhimsyConfig()): number {

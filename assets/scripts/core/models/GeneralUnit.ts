@@ -326,6 +326,8 @@ export interface GeneralConfig {
   bloodlineResonanceOutcomes?: Record<number, import('../systems/BloodlineResonance').BloodlineResonanceLockedOutcome>;
   /** 學府結業凝練之生平白因子印記（無限累積，配種取最高星 2 枚，PROG-2-9182） */
   careerMarks?: Array<{ id: string; stars: 1 | 2 | 3 }>;
+  /** 學府結業產出的藍／紅／綠因子（G09）；缺值為無 */
+  academyGraduationFactors?: import('../systems/nurture/AcademyGraduationFactors').AcademyFactorRecord[];
   /** 學府修業中天賦覺醒的紀錄（PROG-2-11312）；缺值為未覺醒（舊存檔相容） */
   academyTalentAwaken?: { academyId: string; level: number; stat?: 'str' | 'lea' | 'int' | 'pol' | 'cha' };
   maternalLine?: MaternalLine;
@@ -431,6 +433,8 @@ export interface GeneralConfig {
   pinkAncestorCounts?: Record<string, number>;
 
   learnedTactics?: string[];
+  /** 結業後剩餘的學識點帳本（PROG-2-11575）：結業清掉修業紀錄後唯一的落點；舊資料沒有視為沒存過 */
+  academyKnowledgeLedger?: import('../systems/nurture/AcademyKnowledgeLedger').AcademyKnowledgeLedger;
   /**
    * 技能持有紀錄（PROG-2-9204 SKL-M）：技能 id → 等級、熟練度與來源；戰法清單仍以 learnedTactics 為準。
    * 舊存檔沒有此欄位，讀取端補成「等級 1、來源 legacy」。

@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    activityOf, cellOf, createWalker, filterStreetData, layoutStreet, setWalkTarget, standPoint, stepWalker,
+    activityOf, cellOf, createWalker, filterStreetData, layoutStreet, nameTagRect, setWalkTarget, standPoint, stepWalker,
 } from '../assets/scripts/ui/life/LifeStreetModel';
 import type { StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
 import { buildSnapshot, defaultStatesFromRoster } from '../assets/scripts/core/life/LifeSceneChooser';
@@ -130,6 +130,27 @@ export function createLifeStreetModelSuite(): TestSuite {
             speed: 70, idleMinSec: 1, idleMaxSec: 2, stationary: true, yard, headH: l.headH, wanderPx: 100, seed: 'x',
         };
         for (let i = 0; i < 400; i++) assert.equals('idle', stepWalker(w, 0.1, o));
+    });
+
+    suite.test('nameTagRect：16 棟標籤都在自己的建築內、不蓋到鄰棟、不超出街道（橫式與直式）', () => {
+        for (const [vw, vh] of [[1920, 1080], [1080, 1920]]) {
+            const l = layoutStreet(vw, vh, cfg);
+            for (const c of l.cells) {
+                const t = nameTagRect(c.building, l.ground);
+                assert.isTrue(t.x >= c.building.x - 1e-6 && t.x + t.w <= c.building.x + c.building.w + 1e-6, `${c.sceneId} 標籤超出建築`);
+                assert.isTrue(t.x >= l.ground.x - 1e-6 && t.x + t.w <= l.ground.x + l.ground.w + 1e-6, `${c.sceneId} 標籤超出街道`);
+                assert.isTrue(t.y >= c.building.y - 1e-6 && t.y + t.h <= c.building.y + c.building.h + 1e-6, `${c.sceneId} 標籤超出建築高度`);
+            }
+        }
+    });
+
+    suite.test('nameTagRect：貼右緣的建築，標籤往內收、不會超出右緣', () => {
+        const l = layoutStreet(1920, 1080, cfg);
+        const last = cellOf(l, cfg.venues[cfg.venues.length - 1])!;
+        const t = nameTagRect(last.building, l.ground);
+        assert.isTrue(t.x + t.w <= l.ground.x + l.ground.w + 1e-6);
+        const centerOff = Math.abs((t.x + t.w / 2) - (last.building.x + last.building.w / 2));
+        assert.isTrue(centerOff < 1e-6, '建築夠寬時標籤應置中');
     });
 
     return suite;

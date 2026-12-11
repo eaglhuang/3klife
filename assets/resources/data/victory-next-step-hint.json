@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "_comment": "首戰結算「下一步建議」（PROG-2-11580）：只在首戰回傳；規則依陣列順序判定，第一條命中者勝出。文字在 i18n（zh-TW/zh-CN/en/ja），本檔只放鍵名。玩家文案不出現「AI」「系統」。",
+  "firstBattleOnly": true,
+  "rules": [
+    { "id": "retreat", "when": { "outcome": ["loss"], "retreated": true }, "key": "result.nextStep.retreat" },
+    { "id": "loss", "when": { "outcome": ["loss"] }, "key": "result.nextStep.loss" },
+    { "id": "draw", "when": { "outcome": ["draw"] }, "key": "result.nextStep.draw" },
+    { "id": "levelUp", "when": { "outcome": ["win"], "leveledUp": true }, "key": "result.nextStep.levelUp" },
+    { "id": "newItem", "when": { "outcome": ["win"], "gainedNewItem": true }, "key": "result.nextStep.newItem" },
+    { "id": "threeStars", "when": { "outcome": ["win"], "starsBelow": 3 }, "key": "result.nextStep.threeStars" },
+    { "id": "lobby", "when": { "outcome": ["win"] }, "key": "result.nextStep.lobby" }
+  ]
+}

@@ -14,6 +14,10 @@ import {
     GACHA_UP_SHARE,
     normalizeGachaPity,
 } from '../assets/scripts/core/systems/GachaDraw';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const nodeFs = require('fs') as typeof import('fs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const nodePath = require('path') as typeof import('path');
 
 function lcg(seed: number): () => number {
     let state = seed >>> 0;
@@ -147,6 +151,94 @@ export function createGachaDrawSuite(): TestSuite {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const src = (require('fs') as typeof import('fs')).readFileSync(require('path').join(__dirname, '..', 'assets/scripts/core/services/LocalGachaService.ts'), 'utf8');
         assert.isTrue(src.includes("'LOCAL_SUPPORT_SUMMON' ? GACHA_MENTOR_RARITY_RATES : GACHA_RARITY_RATES"));
+    });
+
+    // ── 限定召喚回歸（候選只有 21 位 SR、R 桶是空的 → 十連全 SR 且大量重複）──
+    interface RealGeneral { id: string; rarityTier?: string; characterCategory?: string }
+    const loadJson = <V>(rel: string): V => JSON.parse(nodeFs.readFileSync(nodePath.join(__dirname, '..', rel), 'utf8')) as V;
+    const realTier = (g: RealGeneral): string => g.rarityTier ?? ({ mythical: 'mythic', titled: 'legendary', famed: 'epic', general: 'rare' } as Record<string, string>)[g.characterCategory ?? ''] ?? 'common';
+    const bucketize = (list: RealGeneral[], upIds: string[]): GachaPool<RealGeneral> => {
+        const up = new Set(upIds);
+        const out = { ssrUp: [], ssrOther: [], srUp: [], srOther: [], rOther: [] } as { [K in keyof GachaPool<RealGeneral>]: RealGeneral[] };
+        for (const g of list) {
+            const t = realTier(g);
+            const isUp = up.has(g.id);
+            if (t === 'legendary' || t === 'mythic') (isUp ? out.ssrUp : out.ssrOther).push(g);
+            else if (t === 'epic') (isUp ? out.srUp : out.srOther).push(g);
+            else out.rOther.push(g);
+        }
+        return out;
+    };
+
+    suite.test('限定池候選設定不再把名單縮成 21 位名將（候選留空＝全名冊）', () => {
+        const configs = loadJson<Array<{ poolId: string; candidateIds?: string[] }>>('assets/resources/data/gacha-config.json');
+        const limited = configs.find((c) => c.poolId === 'limited-pool');
+        assert.isTrue(!!limited, '找不到限定池設定');
+        assert.equals(0, (limited?.candidateIds ?? []).length);
+    });
+
+    suite.test('限定召喚 10000 抽：用全名冊，稀有度分布與畫面機率一致，R 會出現', () => {
+        const roster = loadJson<RealGeneral[]>('assets/resources/data/generals.json');
+        const real = bucketize(roster, ['lu-bu', 'zhao-yun', 'zhuge-liang', 'zhang-liao', 'xu-zhu']);
+        assert.isTrue(real.rOther.length > 20, 'R 桶要有足夠多的武將');
+        const rng = lcg(20261209);
+        let pity = normalizeGachaPity(undefined);
+        const c = { SSR: 0, SR: 0, R: 0 };
+        const seen = new Set<string>();
+        const N = 10000;
+        for (let i = 0; i < N; i++) {
+            const drawn = drawGeneralOnce(real, pity, rng);
+            pity = drawn.nextPity;
+            c[drawn.rarity]++;
+            seen.add(drawn.item.id);
+        }
+        const expectedSr = GACHA_RARITY_RATES.SR + GACHA_RARITY_RATES.R / 50;
+        assert.isTrue(Math.abs(c.SSR / N - 0.03) < 0.006, `SSR 實際 ${c.SSR / N}`);
+        assert.isTrue(Math.abs(c.SR / N - expectedSr) < 0.01, `SR 實際 ${c.SR / N}`);
+        assert.isTrue(c.R / N > 0.8, `R 實際 ${c.R / N}`);
+        assert.isTrue(seen.size > 150, `10000 抽只出了 ${seen.size} 位`);
+    });
+
+    suite.test('限定召喚十連：同一輪不重複，SR 張數合理（不是每張都 SR）', () => {
+        const roster = loadJson<RealGeneral[]>('assets/resources/data/generals.json');
+        const real = bucketize(roster, ['lu-bu', 'zhao-yun', 'zhuge-liang', 'zhang-liao', 'xu-zhu']);
+        const rng = lcg(7);
+        let pity = normalizeGachaPity(undefined);
+        let dupBatches = 0;
+        let srPlusTotal = 0;
+        let allSrBatches = 0;
+        const BATCHES = 2000;
+        for (let b = 0; b < BATCHES; b++) {
+            const picked = new Set<RealGeneral>();
+            let srPlus = 0;
+            for (let i = 0; i < 10; i++) {
+                const drawn = drawGeneralOnce(real, pity, rng, GACHA_RARITY_RATES, picked);
+                pity = drawn.nextPity;
+                picked.add(drawn.item);
+                if (drawn.rarity !== 'R') srPlus++;
+            }
+            if (picked.size < 10) dupBatches++;
+            srPlusTotal += srPlus;
+            if (srPlus === 10) allSrBatches++;
+        }
+        assert.equals(0, dupBatches);
+        assert.equals(0, allSrBatches);
+        const avg = srPlusTotal / BATCHES;
+        assert.isTrue(avg > 0.8 && avg < 2.0, `十連平均 SR 以上 ${avg} 張`);
+    });
+
+    suite.test('同一輪排除：桶內全抽過時才允許重複（小池不卡死）', () => {
+        const tiny: GachaPool<string> = { ssrUp: [], ssrOther: [], srUp: [], srOther: [], rOther: ['a', 'b'] };
+        const rng = lcg(3);
+        const picked = new Set<string>();
+        let pity = normalizeGachaPity(undefined);
+        for (let i = 0; i < 4; i++) {
+            const drawn = drawGeneralOnce(tiny, pity, rng, GACHA_RARITY_RATES, picked);
+            pity = drawn.nextPity;
+            if (i < 2) assert.isTrue(!picked.has(drawn.item), `第 ${i + 1} 抽重複了`);
+            picked.add(drawn.item);
+        }
+        assert.equals(2, picked.size);
     });
 
     return suite;

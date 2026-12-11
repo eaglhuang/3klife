@@ -8,7 +8,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { createStreetPraiseState, streetPraiseLineKey, type StreetPraiseData } from '../assets/scripts/core/dialogue/StreetPraise';
-import { planStreetPraise, type StreetPraisePasserby } from '../assets/scripts/core/dialogue/StreetPraiseTrigger';
+import { planStreetPraise, resolvePraiseText, type StreetPraisePasserby } from '../assets/scripts/core/dialogue/StreetPraiseTrigger';
 
 const DATA_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'street-praise-lines.json');
 const DATA = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')) as StreetPraiseData;
@@ -41,7 +41,14 @@ export function createStreetPraiseTriggerSuite(): TestSuite {
         assert.isTrue(rare !== null);
         if (!rare) return;
         assert.equals('P1', rare.speakerId);
-        assert.equals(pair[1], rare.text);
+        assert.equals(pair[1], rare.textKey);
+    });
+
+    suite.test('應景句優先：當天有應景句就用應景句，沒有才翻譯台詞 key', () => {
+        const translate = (key: string) => `T:${key}`;
+        assert.equals('T:life.praise.x', resolvePraiseText('life.praise.x', null, translate));
+        assert.equals('T:life.praise.x', resolvePraiseText('life.praise.x', { text: '  ' }, translate));
+        assert.equals('應景句', resolvePraiseText('life.praise.x', { text: '應景句' }, translate));
     });
 
     suite.test('講過之後有全域冷卻：冷卻時間內不講；冷卻過後換另一位路人可再講', () => {

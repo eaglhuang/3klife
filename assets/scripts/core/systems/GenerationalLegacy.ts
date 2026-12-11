@@ -16,6 +16,7 @@ import type { GeneralConfig } from '../models/GeneralUnit';
 import type { MentorCard } from '../models/MentorCard';
 import { EssayCardCategory, type YingchuanMentorDef } from './nurture/YingchuanAcademy';
 import type { AcademyStateSnapshot } from './nurture/AcademyTypes';
+import type { AncestralStars } from './nurture/AcademyInheritAndMarks';
 
 export type LegacyStatKey = 'str' | 'int' | 'lea' | 'pol' | 'cha';
 const LEGACY_STATS: readonly LegacyStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
@@ -156,6 +157,15 @@ export function attachLegacySupport(state: AcademyStateSnapshot, mentors: readon
     }
     const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
     next.legacySupport = { statBonusPct, traitSeeds };
+    return next;
+}
+
+/** 入學第 1 回合行動前寫入祖位星數（先祖遺風開獎用）；沒有祖先資料就原樣回傳。輸入快照不會被改動 */
+export function attachAncestralStars(state: AcademyStateSnapshot, stars: AncestralStars | null): AcademyStateSnapshot {
+    if (!stars) return state;
+    if (state.currentTurn !== 1 || state.stepIndex !== 0) throw new Error('祖位星數只能在入學第 1 回合行動前寫入');
+    const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
+    next.legacySupport = { ...(next.legacySupport ?? { statBonusPct: {}, traitSeeds: [] }), ...stars };
     return next;
 }
 

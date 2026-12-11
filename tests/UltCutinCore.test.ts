@@ -183,6 +183,15 @@ export function createUltCutinCoreSuite(): TestSuite {
       A.deepEqual(p1.sample(1.0).shakeX, p2.sample(1.0).shakeX);
     });
 
+    suite.test("reduce motion disables panel shake", () => {
+      const player = createCutinPlayer(zhaoyun, { seed: 3, reduceMotion: true });
+      player.start();
+      for (let i = 1; i <= 26; i++) {
+        const s = player.sample(i * 0.1);
+        A.equal(Math.abs(s.shakeX) + Math.abs(s.shakeY), 0);
+      }
+    });
+
     suite.test("skip jumps to outro and does not fire later panel cues", () => {
       const player = createCutinPlayer(zhaoyun);
       player.start();

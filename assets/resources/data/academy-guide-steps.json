@@ -1,7 +1,7 @@
 {
-  "_comment": "學府第一年（12 回合）引導官「阿米」的導覽步驟。提案資料，數值與文案 PM 暫定；玩家文字白話繁中，不可出現「AI」「系統」。titleKey／bodyKey 為建議的四語系鍵，待 i18n 任務接入（本檔未接線）。",
+  "_comment": "學府第一學年（18 回合）引導官「阿米」的導覽步驟。提案資料，數值與文案 PM 暫定；玩家文字白話繁中，不可出現「AI」「系統」。titleKey／bodyKey 為建議的四語系鍵，待 i18n 任務接入（本檔未接線）。",
   "version": 1,
-  "lastTurn": 12,
+  "lastTurn": 18,
   "speaker": "阿米",
   "steps": [
     {
@@ -56,12 +56,12 @@
     },
     {
       "id": "midterm",
-      "turn": 12,
+      "turn": 18,
       "titleKey": "academy.guide.midterm.title",
       "bodyKey": "academy.guide.midterm.body",
       "zhTW": {
         "title": "第一次期中考",
-        "body": "走到第十二回合，學府會做一次期中考評，看看你這一年練得怎麼樣。"
+        "body": "走到第十八回合，學府會做一次期中考評，看看你第一學年練得怎麼樣。"
       }
     }
   ]
