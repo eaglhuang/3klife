@@ -127,6 +127,7 @@ export function buildAcademySupportFormationModel(
         input.groupRules,
         input.borrowerId,
         input.turn,
+        state.ownSlots,
     );
     const ownNameOf = new Map<string, string>();
     for (const c of input.ownCandidates) ownNameOf.set(c.generalId, c.displayName);
