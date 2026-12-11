@@ -2087,6 +2087,7 @@ export class LobbyScene extends Component {
             mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
             mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings),
             mountTacticReplaceHost: (bindings) => this._mountPreviewScreenHost('AcademyTacticReplaceHost', 'academy-tactic-replace-screen', bindings),
+            mountSummerEventHost: (bindings) => this._mountPreviewScreenHost('AcademySummerEventHost', 'academy-summer-event-popup-screen', bindings),
             ...(wiring && borrow ? {
                 supportFormationInput: createSupportFormationInput({
                     rules: wiring.borrowRules, groupRules: wiring.borrowGroupRules, ledger: borrow.ledger,
