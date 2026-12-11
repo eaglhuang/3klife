@@ -2022,7 +2022,7 @@ export class BattleUIBridge {
         playerRank: player?.generalRank ?? 0, enemyRank: enemy?.generalRank ?? 0,
         enemyGeneralName: enemy?.name ?? '',
       };
-      // 地形、補給事實尚無來源，先給 false（該兩條不顯示）
+      // 地形、補給兩條原因暫不顯示（PROG-2-11829，選項 B）：事實尚無來源，等糧草資料齊全後恢復（見 FAILURE_HINT_DISABLED）
       const hintIds = pickFailureHints(failureHintFlagsOf(input, { terrainWeak: false, supplyShort: false }));
       const standby = pickReinforcement(reinforcementCandidatesOf(session.roster, session.deck));
       const copy: FirstDefeatPresentCopy = {
