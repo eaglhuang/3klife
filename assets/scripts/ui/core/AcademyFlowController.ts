@@ -50,6 +50,7 @@ import {
     pickAcademyGuideStep,
     readAcademyGuideProgress,
     skipAcademyGuide,
+    createAcademyGuideProgress,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { createNewOnboardingDone, markOnboardingStepDone, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
@@ -310,6 +311,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _settle: AcademySettleSummary | null = null;
     private _picked: number[] = [];
     private _busy = false;
+    /** 已按過一次「略過導覽」、等第二次確認 */
+    private _guideSkipAsk = false;
     /** 入學畫面上剛點過的未開放學府（連點防重入）；點回潁川或重開入學畫面就清掉 */
     private _soonPicked: number | null = null;
     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
@@ -410,7 +413,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
             { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
             { buttonId: 'btnAcGuideOk', handler: () => { void this.dismissGuide(false); } },
-            { buttonId: 'btnAcGuideSkip', handler: () => { void this.dismissGuide(true); } },
+            { buttonId: 'btnAcGuideSkip', handler: () => { void this.requestSkipGuide(); } },
             ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.tapCourse(key); } })),
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
         ];
@@ -1057,6 +1060,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
+            guideSkipAsk: this._guideSkipAsk,
             highlightId: onboardHint?.highlightButtonId ?? null,
             highlightHintKey: onboardHint?.hintKey ?? null,
             lineText: this._line,
@@ -1681,6 +1685,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 與切換控制模式同樣改寫已確認的紀錄、不推進回合，落盤失敗就還原。
      */
     public async dismissGuide(skip: boolean): Promise<void> {
+        this._guideSkipAsk = false;
         const record = this._store.read();
         if (this._busy || this._mode !== 'idle' || !record) return;
         const step = this._guideStep(record.committed);
@@ -1704,6 +1709,40 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._busy = false;
         }
         this._refreshSession();
+    }
+
+    /**
+     * 「略過導覽」鈕：略過會連高亮提示一起關掉，所以第一下只改鈕上文字要玩家再按一次；
+     * 第二下才真的略過。按「知道了」或導覽換步會取消確認。
+     */
+    public async requestSkipGuide(): Promise<void> {
+        if (!this._guideSkipAsk) {
+            this._guideSkipAsk = true;
+            this._refreshSession();
+            return;
+        }
+        await this.dismissGuide(true);
+    }
+
+    /**
+     * 重看導覽：把導覽進度與新手高亮進度都清回新遊戲狀態（略過之後想再看一次）。
+     * 只在可操作回合、有紀錄時做；落盤失敗靜默待補。
+     */
+    public async replayGuide(): Promise<boolean> {
+        const record = this._store.read();
+        if (this._busy || this._mode !== 'idle' || !record) return false;
+        this._busy = true;
+        try {
+            const committed = JSON.parse(JSON.stringify(record.committed)) as AcademyStateSnapshot;
+            committed.academyGuide = createAcademyGuideProgress();
+            this._guideSkipAsk = false;
+            this._store.write({ committed, before: record.before, action: record.action, acknowledged: true, onboardingDone: createNewOnboardingDone() });
+            await this._persistQuiet();
+        } finally {
+            this._busy = false;
+        }
+        this._refreshSession();
+        return true;
     }
 
     /** 修業中切換控制模式：改寫已確認的紀錄（不推進回合），落盤失敗就還原 */
