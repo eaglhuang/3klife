@@ -1,0 +1,23 @@
+{
+  "id": "need-deploy-hint-default",
+  "version": 1,
+  "bundle": "battle_ui",
+  "atlasPolicy": "battle_ui",
+  "slots": {
+    "needDeploy.bg": {
+      "kind": "color-rect",
+      "color": "#2A1E0ADD"
+    },
+    "needDeploy.label": {
+      "kind": "label-style",
+      "fontSize": 18,
+      "isBold": true,
+      "color": "#FFD27A",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "outlineColor": "outlineHeavy",
+      "outlineWidth": 2
+    }
+  }
+}

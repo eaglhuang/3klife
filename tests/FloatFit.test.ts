@@ -52,7 +52,7 @@ export function createFloatFitSuite(): TestSuite {
         assert.isTrue(/spawnFloatText\(text, floatType, worldPos, cellFloatAnchor\(lane, depth\)\)/.test(unit), 'playBuffConsumeValue 要帶錨點');
         assert.isTrue(/spawnFloatText\(text, 'poison', worldPos, cellFloatAnchor\(lane, depth\)\)/.test(unit), 'playPoisonFloat 要帶錨點');
         assert.isTrue(/floatFitFontSize\(text, config\.fontSize\)/.test(read('assets/scripts/core/systems/FloatTextSystem.ts')), '要套用長字縮放');
-        assert.isTrue(/if \(!this\.autoPlay\.active\) c\.deployRuntime\?\.showToast\(`我方已部署/.test(read('assets/scripts/battle/views/BattleUIBridge.ts')), '自動代打時不跳部署橫幅');
+        assert.isTrue(/if \(!this\.autoPlay\.active\) c\.deployRuntime\?\.showToast\(hlTranslate\('battle\.toast\.deployed'/.test(read('assets/scripts/battle/views/BattleUIBridge.ts')), '自動代打時不跳部署橫幅');
     });
 
     return suite;

@@ -10,6 +10,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { buildDomesticRows } from '../assets/scripts/core/systems/DomesticPresenter';
 import { EMPTY_DOMESTIC_LOG, domesticOutputFor, normalizeDomesticLog } from '../assets/scripts/core/systems/DomesticTasks';
 import {
+    GOVERNANCE_EVENTS,
     governanceEventLine,
     governanceOutputMultiplier,
     governanceReportLine,
@@ -34,6 +35,26 @@ export function createGovernanceEventsSuite(): TestSuite {
         assert.equals('locust', rollGovernanceEvent(5, () => 0)?.id);
         assert.equals(5, rollGovernanceEvent(5, () => 0)?.season);
         assert.isTrue(rollGovernanceEvent(5, () => 0.99) === null);
+    });
+
+    suite.test('事件池五件：每件都擲得到，且倍率與文案正確', () => {
+        const ids = GOVERNANCE_EVENTS.map((def) => def.id);
+        assert.equals(5, ids.length);
+        assert.equals(5, new Set(ids).size);
+        assert.equals('locust', ids[0]);
+        ids.forEach((id, index) => {
+            const picks = [0, (index + 0.5) / ids.length];
+            let call = 0;
+            assert.equals(id, rollGovernanceEvent(7, () => picks[call++])?.id);
+            assert.equals(id, normalizeGovernanceEvent({ id, season: 7 })?.id);
+        });
+        assert.equals('郡城 發生旱災！農耕產出本季 -30%', governanceEventLine({ id: 'drought', season: 1 }));
+        assert.equals('郡城 迎來風調雨順！農耕產出本季 +30%', governanceEventLine({ id: 'spring-rain', season: 1 }));
+        assert.equals('郡城 迎來瑞雪兆豐年！軍備產出本季 +20%', governanceEventLine({ id: 'snow-year', season: 1 }));
+        assert.equals('郡城 發生伏天暴雨！商業產出本季 -20%', governanceEventLine({ id: 'storm-flood', season: 1 }));
+        assert.equals(1.3, governanceOutputMultiplier({ id: 'spring-rain', season: 2 }, 'farming', 2));
+        assert.equals(1.2, governanceOutputMultiplier({ id: 'snow-year', season: 2 }, 'arms', 2));
+        assert.equals(156, domesticOutputFor('farming', null, 0, 1.3).amount);
     });
 
     suite.test('事件只影響發生那一季的對應任務', () => {

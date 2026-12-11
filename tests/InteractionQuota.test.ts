@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { InteractionQuota, DEFAULT_INTERACTION_QUOTA } from '../assets/scripts/ui/life/InteractionQuota';
+import { InteractionQuota, DEFAULT_INTERACTION_QUOTA } from '../assets/scripts/core/life/InteractionQuota';
 import { isStreetOpen, DEFAULT_STREET_OPEN_CONFIG } from '../assets/scripts/ui/life/StreetOpenGate';
 
 export function createInteractionQuotaSuite(): TestSuite {

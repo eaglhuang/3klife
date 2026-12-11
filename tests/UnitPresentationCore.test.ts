@@ -1,5 +1,5 @@
 import { strict as assert } from 'assert';
-import { ActionClip, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
+import { ActionClip, STOP_BRAKE_MIN_RATIO, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
 import { MAX_WALK_ANIMATION_SPEED, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { resolveClipName } from '../assets/scripts/battle/shared/UnitPresentationCore';
@@ -238,7 +238,31 @@ export function createUnitPresentationCoreSuite(): TestSuite {
         assert.equal(foe.step(10).facing, 1);
         // 整場單挑演完，勝者回到場邊且面向戰場
         assert.equal(result.units[0].facing, 1, '單挑結束後勝者要面向戰場');
-        console.log('UnitPresentationCore retreat facing ok');
+        // 停步煞停（PROG-2-11413）：巡航時步速不變；快到點前等減速，步態倍率同步降下來，不在全速時瞬間停住。
+// 煞停距離 = 100 × 1 × 1 × 0.35 = 35 單位；距離 35 以上維持巡航倍率。
+const brake = new UnitPresentationCore(config, { x: 0, y: 0 });
+brake.moveTo({ x: 100, y: 0 });
+assert.equal(brake.step(0.5).foot.x, 50);
+assert.equal(brake.snapshot().animationSpeed, 1, '煞停距離外維持巡航倍率');
+assert.equal(brake.step(0.2).foot.x, 70);
+// 倍率依該幀開始時的剩餘距離決定：下一幀起點距離 30，倍率為 sqrt(30/35)
+brake.step(0.05);
+assert.ok(Math.abs(brake.snapshot().animationSpeed - Math.sqrt(30 / 35)) < 1e-9, '距離 30 時倍率為 sqrt(30/35)');
+const brakeSpeeds: number[] = [];
+let lastX = brake.snapshot().foot.x;
+for (let i = 0; i < 400 && brake.snapshot().action === 'move'; i++) {
+  const s = brake.step(0.05);
+  assert.ok(s.foot.x > lastX || s.action === 'idle', '煞停途中不可停住不走');
+  lastX = s.foot.x;
+  if (s.action === 'move') brakeSpeeds.push(s.animationSpeed);
+}
+assert.equal(brake.snapshot().action, 'idle');
+assert.equal(brake.snapshot().foot.x, 100);
+assert.equal(brake.snapshot().animationSpeed, 1);
+for (let i = 1; i < brakeSpeeds.length; i++) assert.ok(brakeSpeeds[i] <= brakeSpeeds[i - 1] + 1e-9, '煞停途中步態倍率只能逐步降低');
+assert.ok(brakeSpeeds[brakeSpeeds.length - 1] < 0.5, '到點前步態已明顯放慢');
+assert.ok(brakeSpeeds[brakeSpeeds.length - 1] >= STOP_BRAKE_MIN_RATIO, '到點前保留最低速度，不會卡住');
+console.log('UnitPresentationCore retreat facing ok');
     });
     return suite;
 }

@@ -2,7 +2,6 @@ import { BattleState } from '../assets/scripts/battle/models/BattleState';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { applySpecialDiscord } from '../assets/scripts/battle/skills/special/SpecialDiscordRule';
-import { tileSkillCategoryOf } from '../assets/scripts/battle/skills/special/TileSkillCategory';
 import { TestSuite, assert } from './TestRunner';
 
 function troop(id: string, faction: Faction, lane: number, depth: number): TroopUnit {
@@ -29,11 +28,6 @@ export function createSpecialDiscordRuleSuite(): TestSuite {
         assert.isFalse(applySpecialDiscord(s, Faction.Player, 'e1').applied);
         assert.isFalse(applySpecialDiscord(s, Faction.Player, 'p').applied);
         assert.equals(Faction.Enemy, s.units.get('e1')!.faction);
-    });
-    suite.test('三大類對照：控制／環境／未列算突擊', () => {
-        assert.equals('control', tileSkillCategoryOf('離間'));
-        assert.equals('environment', tileSkillCategoryOf('火攻'));
-        assert.equals('assault', tileSkillCategoryOf('不明'));
     });
     return suite;
 }

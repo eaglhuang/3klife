@@ -24,13 +24,34 @@ const SCENE_GAMBIT_DESCRIPTIONS: Partial<Record<BattleTactic, string>> = {
   [BattleTactic.Siege]: "城前護城河減緩行軍，我方衝車破門增傷，城牆守軍受地利加成。",
 };
 
-export function buildSceneGambitSummary(battleTactic: BattleTactic): BattleSceneGambitSummary | null {
+/** 翻譯函式（與 battleTr 同簽名）；未傳時回傳繁中預設字串 */
+export type GambitTr = (key: string, fallback: string) => string;
+
+const SCENE_GAMBIT_ID: Partial<Record<BattleTactic, string>> = {
+  [BattleTactic.FireAttack]: "fire",
+  [BattleTactic.FloodAttack]: "flood",
+  [BattleTactic.RockSlide]: "rock",
+  [BattleTactic.AmbushAttack]: "ambush",
+  [BattleTactic.NightRaid]: "night_raid",
+  [BattleTactic.Siege]: "siege",
+};
+
+const identityTr: GambitTr = (_key, fallback) => fallback;
+
+export function buildSceneGambitSummary(battleTactic: BattleTactic, tr: GambitTr = identityTr): BattleSceneGambitSummary | null {
   if (battleTactic === BattleTactic.Normal) {
     return null;
   }
 
+  const id = SCENE_GAMBIT_ID[battleTactic];
+  if (!id) {
+    return {
+      label: tr("battle.gambit.default.label", "場景戰法"),
+      description: tr("battle.gambit.default.desc", "場景戰法已生效"),
+    };
+  }
   return {
-    label: SCENE_GAMBIT_LABELS[battleTactic] ?? "場景戰法",
-    description: SCENE_GAMBIT_DESCRIPTIONS[battleTactic] ?? "場景戰法已生效",
+    label: tr(`battle.gambit.${id}.label`, SCENE_GAMBIT_LABELS[battleTactic] ?? "場景戰法"),
+    description: tr(`battle.gambit.${id}.desc`, SCENE_GAMBIT_DESCRIPTIONS[battleTactic] ?? "場景戰法已生效"),
   };
 }

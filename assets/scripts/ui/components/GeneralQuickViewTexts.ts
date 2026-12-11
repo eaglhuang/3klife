@@ -7,7 +7,35 @@
  *
  * Unity 對照：Presenter 把 HeroData 轉成 ViewModel 字串，View 只負責 text = 。
  */
-import type { GeneralQuickViewData } from './GeneralQuickViewPanel';
+/** 快覽彈窗所需的資料結構 */
+export interface GeneralQuickViewData {
+    /** 武將姓名（如：關羽） */
+    name:    string;
+    /** 武將稱號（如：武聖） */
+    title:   string;
+    /** 陣營（如：蜀、魏、吳） */
+    faction: string;
+    /** 當前 HP */
+    hp:      number;
+    /** HP 上限 */
+    maxHp:   number;
+    /** 攻擊 */
+    atk:     number;
+    /** 防禦 */
+    def:     number;
+    /** 速度 */
+    spd?:    number;
+    /** 智力 */
+    int?:    number;
+    /** 戰法列表（最多顯示 3 個） */
+    skills?: string[];
+    /** true = 敵方武將（HP/攻/防遮蔽顯示為 ???） */
+    isEnemy?: boolean;
+    /** 武將 id，用來載入小窗左上的頭像（PROG-2-1865）；沒給就保留版面預設圖 */
+    generalId?: string;
+    /** 當前 Buff／Debuff 顯示名（含剩餘回合），空陣列顯示「無」（PROG-2-1872） */
+    buffs?: string[];
+}
 
 /** 快覽小窗的戰法列數（版面 GQSkill1～3） */
 export const QUICK_VIEW_SKILL_ROWS = 3;

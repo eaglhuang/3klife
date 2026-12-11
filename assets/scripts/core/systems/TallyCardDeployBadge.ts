@@ -10,7 +10,7 @@
  */
 import type { DeployShortfall } from './SortieDeployScripts';
 
-export type TallyDeployState = 'Ready' | 'FoodShort' | 'CapFull' | 'Downgrade' | 'SetActive' | 'Locked';
+export type TallyDeployState = 'Ready' | 'FoodShort' | 'CapFull' | 'Downgrade' | 'SetActive' | 'Locked' | 'PlainTroops';
 export type TallyDeployLockReason = 'SOURCE_PENDING' | 'TALLY_UNEQUIPPED' | 'AI_RESERVED';
 export type TallyDeployReasonCode =
     'NONE' | 'FOOD_SHORT' | 'ELITE_CAP_FULL' | 'DOWNGRADE_TO_MILITIA' | TallyDeployLockReason | 'SET_ACTIVE';
@@ -58,6 +58,9 @@ export function resolveTallyDeployBadges(input: TallyDeployBadgeInput): TallyDep
     const primary = (s: TallyDeployState, r: TallyDeployReasonCode): void => {
         if (state === 'Ready') { state = s; reasonCode = r; }
     };
+
+    // 軍勢不夠扣虎符價、改派普通兵：排第一枚，卡面一定看得到；不改主狀態、不灰卡
+    if (sf?.plain) tags.push({ state: 'PlainTroops', key: 'ui.tally.state.plain_troops', tone: 'info' });
 
     if (input.lockReason) {
         tags.push({ state: 'Locked', key: LOCK_KEYS[input.lockReason], tone: 'muted' });

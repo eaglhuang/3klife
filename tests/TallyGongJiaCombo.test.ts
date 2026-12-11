@@ -12,10 +12,10 @@ function unit(id: string, faction: Faction, tally?: string): TroopUnit {
 export function createTallyGongJiaComboSuite(): TestSuite {
   const suite = new TestSuite('TallyGongJiaCombo (工甲符連擊增傷 PROG-2-1581)');
 
-  suite.test('連續攻擊同一目標每層 +20%，最多 3 層', () => {
+  suite.test('連續攻擊同一目標每層 +20%，最多 2 層', () => {
     const a = unit('a', Faction.Player, 'tiger-tally-gong-jia-fu');
     const t = unit('t', Faction.Enemy);
-    const expected = [1, 1.2, 1.4, 1.6, 1.6];
+    const expected = [1, 1.2, 1.4, 1.4, 1.4];
     for (const value of expected) {
       advanceTallyCombo(a, t);
       assert.equals(value, Math.round(tallyComboDamageMultiplierOf(a, t) * 100) / 100);

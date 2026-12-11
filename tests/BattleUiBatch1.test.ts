@@ -14,7 +14,7 @@ import { buildTallyCardFaceB } from '../assets/scripts/core/systems/TallyCardSty
 import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
 import { DEFAULT_BATTLE_UI_FEEDBACK } from '../assets/scripts/battle/shared/BattleUiFeedback';
 import { FORTRESS_BAR_ROW } from '../assets/scripts/core/systems/FortressBarView';
-import { nameplateShown, plateFocusIdsForTargeting } from '../assets/scripts/battle/shared/NameplateVisibility';
+import { keepNameplateForReducedDebuff, nameplateShown, plateFocusIdsForTargeting } from '../assets/scripts/battle/shared/NameplateVisibility';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -26,10 +26,10 @@ export function createBattleUiBatch1Suite(): TestSuite {
     const suite = new TestSuite('BattleUiBatch1 (戰場 UI 第一批)');
 
     suite.test('殼戰法判定：殼（pendingEffect）為待補；已實作戰法與無綁定卡不待補', () => {
-        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-shen-wei' }), '殼戰法應待補');
+        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-hu-chi' }), '殼戰法應待補');
         assert.isFalse(isTallyCardPendingEffect({ battleSkillId: 'tally-charge' }), '已實作戰法不待補');
         assert.isFalse(isTallyCardPendingEffect({}), '沒有綁定戰法不待補');
-        assert.isTrue(resolveBattleSkillProfile('tally-shen-wei')?.pendingEffect === true);
+        assert.isTrue(resolveBattleSkillProfile('tally-hu-chi')?.pendingEffect === true);
         assert.isTrue(isBattleSkillImplemented("tally-charge"));
     });
 
@@ -88,6 +88,14 @@ export function createBattleUiBatch1Suite(): TestSuite {
         assert.isTrue(nameplateShown(499, 500, false), '受傷應顯示');
         assert.isTrue(nameplateShown(500, 500, true), '瞄準中滿血也要顯示');
         assert.isTrue(nameplateShown(0, 500, false), '血量歸零仍不隱藏（死亡流程另管）');
+    });
+
+    suite.test('減少動態減益保底：滿血有減益時名牌（含狀態圖示）仍顯示；未開減少動態行為不變', () => {
+        assert.isTrue(keepNameplateForReducedDebuff(true, true), '減少動態＋有減益應保底');
+        assert.isFalse(keepNameplateForReducedDebuff(true, false), '減少動態但無減益不保底');
+        assert.isFalse(keepNameplateForReducedDebuff(false, true), '未開減少動態不保底（行為與原規則相同）');
+        assert.isTrue(nameplateShown(500, 500, false, keepNameplateForReducedDebuff(true, true)), '滿血減益應顯示名牌');
+        assert.isFalse(nameplateShown(500, 500, false, keepNameplateForReducedDebuff(false, true)), '未開減少動態的滿血減益仍隱藏');
     });
 
     suite.test('瞄準焦點：敵方瞄準只取存活敵軍與該方主將 key，不含我方與陣亡者', () => {

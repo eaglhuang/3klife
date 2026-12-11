@@ -31,6 +31,8 @@ export interface TradeProduct {
     count: number;
     /** 武將上架時的基準單價（金，整數）。 */
     unitPriceGold: number;
+    /** 有值即為生活作品：成交時由呼叫端觸發街頭稱讚（可選）。 */
+    work?: { workId: string; skillId: string; rarity: 'common' | 'fine' | 'rare' | 'legendary' };
 }
 
 export interface TradeGeneral {
@@ -92,6 +94,8 @@ export interface TradeContext {
     listings: readonly MarketListing[];
     city: TradeCityProfile;
     goods: readonly TradeGoodRef[];
+    /** 商人／NPC 補位的單價（缺省＝基準價乘城市係數；市場價格浮動由呼叫端注入）。 */
+    unitPriceOf?: (good: TradeGoodRef) => number;
 }
 
 export interface TradeListingOffer {
@@ -214,6 +218,7 @@ export function buildNpcListings(
     const goodsById = new Map(ctx.goods.map((g) => [g.itemId, g] as const));
     const specialties = ctx.city.specialties.filter((id) => goodsById.has(id));
     const listings: TradeListingOffer[] = [];
+    const unitPriceOf = (good: TradeGoodRef): number => ctx.unitPriceOf ? ctx.unitPriceOf(good) : merchantUnitPrice(good, ctx.city);
     for (const itemId of specialties) {
         const good = goodsById.get(itemId)!;
         listings.push({
@@ -221,7 +226,7 @@ export function buildNpcListings(
             sellerId,
             itemId,
             count: params.merchantStockPerSpecialty,
-            unitPriceGold: merchantUnitPrice(good, ctx.city),
+            unitPriceGold: unitPriceOf(good),
         });
     }
     const supplementCount = npcSupplementCount(generalCount, params);
@@ -233,7 +238,7 @@ export function buildNpcListings(
                 sellerId,
                 itemId,
                 count: params.merchantStockPerSpecialty,
-                unitPriceGold: merchantUnitPrice(goodsById.get(itemId)!, ctx.city),
+                unitPriceGold: unitPriceOf(goodsById.get(itemId)!),
             });
         }
     }

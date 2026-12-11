@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "collectionId": "collection.childWhimsy",
   "assessmentRounds": [6, 12, 18, 24, 30],
-  "yearLength": 12,
-  "burstRounds": [13, 25],
+  "yearLength": 18,
+  "burstRounds": [19],
   "trigger": {
     "base": 0.15,
     "selfRaisedBonus": 0.08,

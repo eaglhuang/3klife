@@ -40,6 +40,27 @@ interface LayoutNode {
     readonly children?: LayoutNode[];
 }
 
+interface SeasonReportNode {
+    readonly name: string;
+    readonly width?: number | string;
+    readonly height?: number | string;
+    readonly layout?: { type?: string; spacing?: number; paddingLeft?: number; paddingRight?: number; resizeMode?: string };
+    readonly children?: SeasonReportNode[];
+}
+
+/** 依名稱路徑（不含根節點）取出 season-report-main.json 的版面節點；找不到直接丟錯 */
+function findLayoutNode(names: readonly string[]): SeasonReportNode {
+    const layoutPath = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts', 'season-report-main.json');
+    const layout = JSON.parse(fs.readFileSync(layoutPath, 'utf8')) as { root: SeasonReportNode };
+    let node: SeasonReportNode = { name: 'root', children: layout.root.children };
+    for (const name of names) {
+        const next = node.children?.find(child => child.name === name);
+        if (!next) throw new Error(`season-report-main.json 找不到節點 ${names.join('/')}`);
+        node = next;
+    }
+    return node;
+}
+
 export function createSeasonReportPanelSuite(): TestSuite {
     const suite = new TestSuite('SeasonReportPanel (季結戰報彈窗 PROG-2-0963)');
 
@@ -88,6 +109,36 @@ export function createSeasonReportPanelSuite(): TestSuite {
         const names = layoutNamePaths();
         const missing = Object.keys(buildSeasonReportPanelTexts('第 2 年 春季', reports)).filter(key => !names.has(key));
         assert.equals(0, missing.length);
+    });
+
+    suite.test('版面：標題列寬度加間距加內距不超過彈窗寬，季節字（約 17 字、24 號）一行放得下', () => {
+        const card = findLayoutNode(['DialogCard']);
+        const header = findLayoutNode(['DialogCard', 'HeaderBar']);
+        const children = header.children ?? [];
+        const spacing = header.layout?.spacing ?? 0;
+        const used = children.reduce((sum, child) => sum + (typeof child.width === 'number' ? child.width : 0), 0)
+            + spacing * Math.max(0, children.length - 1)
+            + (header.layout?.paddingLeft ?? 0) + (header.layout?.paddingRight ?? 0);
+        assert.isTrue(used <= (card.width as number));
+        const season = findLayoutNode(['DialogCard', 'HeaderBar', 'SeasonLabel']);
+        assert.isTrue((season.width as number) >= 17 * 24);
+    });
+
+    suite.test('版面：彈窗三段（標題列、正文、頁尾）高度相加等於彈窗高度，正文不與標題列或頁尾重疊', () => {
+        const card = findLayoutNode(['DialogCard']);
+        const sections = card.children ?? [];
+        const total = sections.reduce((sum, child) => sum + (child.height as number), 0);
+        assert.equals(card.height as number, total);
+        assert.equals('HeaderBar', sections[0].name);
+        assert.equals('ScrollView', sections[1].name);
+        assert.equals('FooterBar', sections[2].name);
+    });
+
+    suite.test('版面：正文 ScrollContent 寫明 resizeMode=container，內容變長時容器跟著長高、可捲到底', () => {
+        const content = findLayoutNode(['DialogCard', 'ScrollView', 'ScrollContent']);
+        assert.equals('container', content.layout?.resizeMode);
+        const view = findLayoutNode(['DialogCard', 'ScrollView']);
+        assert.isTrue((view.height as number) >= (content.height as number));
     });
 
     return suite;

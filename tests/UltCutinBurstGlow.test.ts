@@ -9,6 +9,7 @@ import {
     BURST_RING_RADIUS_RATIO,
     burstGlowLayers,
     burstGlowOpacityAt,
+    burstScaleAt,
     lightenChannel,
 } from '../assets/scripts/shared/cutin/cutinBurstGlow';
 import { TestSuite, assert } from './TestRunner';
@@ -51,6 +52,28 @@ export function createUltCutinBurstGlowSuite(): TestSuite {
         assert.equals(0, burstGlowLayers(0).length);
         assert.equals(0, burstGlowLayers(-5).length);
         assert.equals(0, burstGlowLayers(Number.NaN).length);
+    });
+
+    suite.test('縮放：0.35 倍長到 0.92 倍，超出 0~1 夾住（PROG-2-10829 避免蓋滿全螢幕）', () => {
+        const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+        assert.isTrue(near(burstScaleAt(0), 0.35));
+        assert.isTrue(near(burstScaleAt(1), 0.92));
+        assert.isTrue(burstScaleAt(0.5) > burstScaleAt(0.2));
+        assert.isTrue(near(burstScaleAt(2), 0.92));
+        assert.isTrue(near(burstScaleAt(-1), 0.35));
+        assert.isTrue(near(burstScaleAt(Number.NaN), 0.35));
+    });
+
+    suite.test('覆蓋面積：任何一幀爆光圓（含閃光）都不蓋滿螢幕，1920x1080 與 812x375 皆 <40%（PROG-2-10829）', () => {
+        // 圓半徑 = 螢幕高/2 * scale，面積再與螢幕矩形相交（圓直徑 <= 高，不會被上下裁到）
+        for (const [w, h] of [[1920, 1080], [812, 375], [1280, 720]]) {
+            let worst = 0;
+            for (let i = 0; i <= 100; i++) {
+                const r = (h / 2) * burstScaleAt(i / 100);
+                worst = Math.max(worst, Math.min(Math.PI * r * r, w * h) / (w * h));
+            }
+            assert.isTrue(worst < 0.4);
+        }
     });
 
     return suite;

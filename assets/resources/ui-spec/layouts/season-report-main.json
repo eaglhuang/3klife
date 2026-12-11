@@ -75,7 +75,7 @@
               {
                 "type": "label",
                 "name": "TitleLabel",
-                "width": 280,
+                "width": 180,
                 "height": 56,
                 "styleSlot": "season-report.text.title",
                 "text": "季度戰報"
@@ -83,7 +83,7 @@
               {
                 "type": "label",
                 "name": "SeasonLabel",
-                "width": 360,
+                "width": 464,
                 "height": 56,
                 "styleSlot": "season-report.text.primary",
                 "text": ""
@@ -123,6 +123,7 @@
                 "height": 620,
                 "layout": {
                   "type": "vertical",
+                  "resizeMode": "container",
                   "spacing": 8,
                   "paddingTop": 8,
                   "paddingBottom": 8,

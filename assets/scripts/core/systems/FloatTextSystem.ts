@@ -1,8 +1,9 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { Camera, Color, Font, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { floatAnchorEvictFadeSec, floatAnchorSlotCap, floatCritTiltDeg, floatEvictFadeSec, floatPopMul, floatSpreadTuning } from "../../battle/shared/BattleJuice";
+import { currentRealPerDesign, readableScaleFor } from "../../ui/core/BattleReadableScale";
 import {
-    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAnchorEvictIndex, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatPositionAnchorKey, floatRealLifeMs, floatSpreadShift,
+    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAnchorEvictIndex, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatPositionAnchorKey, floatRealLifeMs, floatSpreadShift, FLOAT_READABLE_TARGET,
     type FloatAvoidRect, type FloatSpreadRect, type FloatTextStyle, type FloatTextType,
 } from "./FloatTextStyle";
 
@@ -139,6 +140,8 @@ export class FloatTextSystem {
         if (!this.uiRoot || !this.worldCamera || !this.canvasNode) return;
 
         const config = FLOAT_TEXT_STYLES[type];
+        // 手機橫式等小螢幕：依實際像素放大（1920x1080 倍率為 1，畫面不變）
+        const k = readableScaleFor(currentRealPerDesign(), FLOAT_READABLE_TARGET);
         const uiPos = this.toUiPosition(worldPos);
         const nowMs = Date.now();
         const anchor = anchorKey ?? floatPositionAnchorKey(worldPos);
@@ -175,20 +178,20 @@ export class FloatTextSystem {
         // 錯開：同一錨點連續跳字依序往旁邊、往上排開；再加一點隨機，避免不同單位的字完全重疊
         // PROG-2-9402：依前一個字的存活時間與大小錯開，爆擊大字還在畫面上時後面的字不會疊上去
         // PROG-2-10588：沒傳錨點的呼叫端（showStatus／showHint 等）改用座標量化當錨點，一樣會依序錯開
-        const stagger = this.stagger.place(anchor, nowMs,floatRealLifeMs(config.durationMs, this.timeScaleProvider?.() ?? 1), floatEffectiveHeight(config));
-        const offsetX = (Math.random() - 0.5) * 2 * config.randomOffsetX + stagger.x + (offset?.x ?? 0);
+        const stagger = this.stagger.place(anchor, nowMs,floatRealLifeMs(config.durationMs, this.timeScaleProvider?.() ?? 1), floatEffectiveHeight(config) * k);
+        const offsetX = ((Math.random() - 0.5) * 2 * config.randomOffsetX + stagger.x) * k + (offset?.x ?? 0);
         let startX = uiPos.x + offsetX;
         let startY = uiPos.y + stagger.y + (offset?.y ?? 0);
         // PROG-2-9415：往上飄的路徑會蓋到棋盤 buff 格的圖示與倍數時，水平挪到旁邊，兩邊都看得清楚
         const avoid = this.avoidProvider?.();
         if (avoid && avoid.length > 0) {
-            startX += floatAvoidShift(startX, startY, floatHalfWidth(text, { fontSize }), floatEffectiveHeight(config) / 2, config.risePixels, avoid);
+            startX += floatAvoidShift(startX, startY, floatHalfWidth(text, { fontSize }) * k, floatEffectiveHeight(config) * k / 2, config.risePixels * k, avoid);
         }
         // PROG-2-10588：範圍招同幀多單位各跳一字時，與畫面上還看得到的字重疊就往下／左右挪開（只看實際節點位置，不依時鐘）
-        const effH = floatEffectiveHeight(config);
-        entry.halfW = floatHalfWidth(text, { fontSize });
+        const effH = floatEffectiveHeight(config) * k;
+        entry.halfW = floatHalfWidth(text, { fontSize }) * k;
         entry.halfH = effH / 2;
-        entry.rise = config.risePixels;
+        entry.rise = config.risePixels * k;
         const spread = floatSpreadTuning();
         if (spread.enabled) {
             const count = this.collectSpreadRects(entry);
@@ -199,7 +202,7 @@ export class FloatTextSystem {
         }
         entry.startY = startY;
         entry.node.setPosition(startX, startY, 0);
-        entry.node.setScale(config.startScale, config.startScale, 1);
+        entry.node.setScale(config.startScale * k, config.startScale * k, 1);
         // PROG-2-10317：暴擊字先歪一個角度（隨機左右），隨彈出回正時帶回彈，像蓋印章；其他字不歪
         const tilt = type === 'dmg_crit' ? floatCritTiltDeg() : 0;
         entry.node.setRotationFromEuler(0, 0, tilt > 0 ? (Math.random() < 0.5 ? -tilt : tilt) : 0);
@@ -208,7 +211,7 @@ export class FloatTextSystem {
 
         // ── Tween 1：向上飄動（只動 position，結束時回收節點） ──
         tween(entry.node)
-            .to(duration, { position: new Vec3(startX, startY + config.risePixels, 0) }, { easing: 'quadOut' })
+            .to(duration, { position: new Vec3(startX, startY + config.risePixels * k, 0) }, { easing: 'quadOut' })
             .call(() => this.releaseEntry(type, entry))
             .start();
 
@@ -217,10 +220,11 @@ export class FloatTextSystem {
         if (config.popInSec > 0) {
             // PROG-2-10239：打擊感倍率（data/battle-juice.json floatPop；關閉時為 1，維持樣式表原值）
             const pop = floatPopMul(type === 'dmg_crit' ? 'crit' : type === 'dmg_heavy' ? 'heavy' : 'normal');
-            const peak = type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy' ? config.peakScale * pop.peak : config.peakScale;
-            scaleTween.to(config.popInSec * (peak === config.peakScale ? 1 : pop.popIn), { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' });
+            const peakBase = type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy' ? config.peakScale * pop.peak : config.peakScale;
+            const peak = peakBase * k;
+            scaleTween.to(config.popInSec * (peakBase === config.peakScale ? 1 : pop.popIn), { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' });
         }
-        scaleTween.to(config.settleSec, { scale: new Vec3(1, 1, 1) }, { easing: config.popInSec > 0 ? 'backOut' : 'linear' }).start();
+        scaleTween.to(config.settleSec, { scale: new Vec3(k, k, 1) }, { easing: config.popInSec > 0 ? 'backOut' : 'linear' }).start();
         if (tilt > 0) tween(entry.node).to(Math.max(0.12, config.popInSec + config.settleSec), { eulerAngles: new Vec3(0, 0, 0) }, { easing: 'backOut' }).start();
 
         // ── Tween 3（獨立）：前半段不透明，後半段淡出 ──

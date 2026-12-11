@@ -2,14 +2,22 @@
 /**
  * TallyCardStyle — 虎符卡「乙版精簡」卡面的純邏輯（不依賴 cc，可直接單元測試）。
  *
- * - 品階 4 級：R／SR／SSR／UR（暗銅／銀／金／赤金），與轉蛋稀有度一致；舊資料的 mythic（LR）併入 UR，N 不使用。
- * - 卡面只放重點：兵種章、名稱、品階、持有武將、星級、糧耗、共鳴；攻／防／命、投入兵力 1,500、限調 1 隊都在短按面板。
+ * - 品階 4 級：R／SR／SSR／UR（卡面稀有度字），與轉蛋稀有度一致；舊資料的 mythic（LR）併入 UR，N 不使用。
+ * - 外框 7 階（白綠藍紫金紅彩）：由品階＋星級查主題資料的 frameTierRules 決定，見 TallyFrameTier.ts（PROG-2-10881）。
+ * - 卡面只放重點：兵種章、名稱、品階、持有武將、星級、糧耗、共鳴；攻／防／命、投入兵力（實際扣兵值，依兵種）、限調 1 隊都在短按面板。
  * - 圖鑑四態：LOCKED → DISCOVERED → ACQUIRED → STAR_ENHANCED（只進不退）。
  * - 色板與素材路徑全在 resources/ui-spec/tiger-tally-card-theme.json，換主題或交件新框圖只改那份資料，不動邏輯。
  *
  * Unity 對照：像 ScriptableObject 主題資料 + 一個 ViewModel 建構器，View 只負責把欄位貼上去。
  */
 import { tallyResonancePercent } from './TallyCardFace';
+import {
+    resolveTallyFrameTier,
+    validateTallyFrameTiers,
+    type TallyFrameTierId,
+    type TallyFrameTierRules,
+    type TallyFrameTierTheme,
+} from './TallyFrameTier';
 
 
 export type TallyTier = 'R' | 'SR' | 'SSR' | 'UR';
@@ -38,9 +46,10 @@ export function tallyTierOfRarity(rarity: string | null | undefined): TallyTier 
     return RARITY_TO_TIER[`${rarity ?? ''}`.trim().toLowerCase()] ?? 'R';
 }
 
-/** 虎符持有卡品質（TigerTallyQuality）字串轉品階；不認得回 null */
+/** 虎符持有卡品質（TigerTallyQuality）字串轉品階；LR（舊 mythic 標示）併入 UR；不認得回 null */
 export function tallyTierOfQuality(quality: string | null | undefined): TallyTier | null {
     const q = `${quality ?? ''}`.trim().toUpperCase();
+    if (q === 'LR') return 'UR';
     return (TALLY_TIERS as readonly string[]).includes(q) ? (q as TallyTier) : null;
 }
 
@@ -105,6 +114,12 @@ export const TALLY_CARD_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.tally.card.pending_effect': '效果待補',
     'ui.tally.card.infuse_lv5': '灌5',
     'ui.tally.card.infuse_lv8': '灌8',
+    // 長按快覽（State B）與缺口徽章（PROG-2-10881）
+    'ui.tally.peek.troops': '投入兵力 {0}',
+    'ui.tally.peek.plain': '軍勢不足虎符價 {0}，改派普通兵（無虎符效果）',
+    'ui.tally.peek.food': '糧耗 {0} 斛／次',
+    'ui.tally.peek.limit': '全場限調遣 {0} 隊',
+    'ui.tally.badge.field': '滿',
 };
 export const TALLY_CARD_TEXT_KEYS = Object.keys(TALLY_CARD_TEXT_FALLBACK_ZH_TW);
 
@@ -200,21 +215,11 @@ export function buildTallyCardFaceB(src: TallyCardFaceSource, t: TallyCardTextLo
 export type Rgba = readonly [number, number, number, number];
 
 export interface TallyTierTheme {
-    /** 品階中文名（暗銅／銀／金／赤金） */
+    /** 品階中文名（供除錯與美術對照） */
     name: string;
-    /** 框圖主色（白色底圖乘上它；交件正式框圖後可設成白色 255,255,255,255 不再染色） */
-    frameTint: Rgba;
-    /** 名稱、星級、品階字的主色 */
-    accent: Rgba;
-    /** 描邊（外光暈）色；null 不畫 */
-    glow: Rgba | null;
-    /** 品階章的底色與字色 */
+    /** 品階章（右上稀有度字）的底色與字色 */
     chipBg: Rgba;
     chipText: Rgba;
-    /** 框圖路徑（resources 相對路徑，不含副檔名）；缺檔就用共用佔位框 */
-    frame: string;
-    /** 品階徽記 56×56；缺檔就只畫兵種章 */
-    emblem: string;
 }
 
 export interface TallyCardTheme {
@@ -232,6 +237,15 @@ export interface TallyCardTheme {
     /** 灌注小章 40×18；缺檔就用文字章 */
     infuse: { lv5: string; lv8: string; lv5Color: Rgba; lv8Color: Rgba };
     tiers: Readonly<Record<TallyTier, TallyTierTheme>>;
+    /** 外框 7 階的框圖／色調／發光（PROG-2-10881） */
+    frameTiers: Readonly<Record<TallyFrameTierId, TallyFrameTierTheme>>;
+    /** 品階＋星級 → 外框階的對照規則 */
+    frameTierRules: TallyFrameTierRules;
+}
+
+/** 這張卡的外框階（資料驅動；規則缺漏時退白框） */
+export function tallyFrameTierOfCard(theme: Pick<TallyCardTheme, 'frameTierRules'>, face: Pick<TallyCardFaceB, 'tier' | 'starsFilled'>): TallyFrameTierId {
+    return resolveTallyFrameTier(theme.frameTierRules, face.tier, Math.max(1, face.starsFilled));
 }
 
 function isRgba(v: unknown): v is Rgba {
@@ -254,11 +268,10 @@ export function validateTallyCardTheme(raw: unknown): string[] {
         const tt = theme.tiers?.[tier];
         if (!tt) { problems.push(`缺品階 ${tier}`); continue; }
         if (!tt.name) problems.push(`${tier} 缺 name`);
-        for (const key of ['frameTint', 'accent', 'chipBg', 'chipText'] as const) {
+        for (const key of ['chipBg', 'chipText'] as const) {
             if (!isRgba(tt[key])) problems.push(`${tier}.${key} 色碼不合法`);
         }
-        if (tt.glow !== null && !isRgba(tt.glow)) problems.push(`${tier}.glow 需為色碼或 null`);
-        if (!tt.frame || !tt.emblem) problems.push(`${tier} 缺 frame／emblem 路徑`);
     }
+    problems.push(...validateTallyFrameTiers(theme.frameTiers, theme.frameTierRules));
     return problems;
 }

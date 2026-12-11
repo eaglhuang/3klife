@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "$note": "12/10 量產台詞（茶館開場（阿米、店家、茶客））。Sonnet 5.5 Batch 草稿，個性依專案 DIALOGUE_PERSONALITIES 四類（Loyal／Brave／Wise／Playful），每個 kind×個性 4 句，四語系 zh-TW／zh-CN／en／ja。佔位符四語原樣保留。待白話審稿。",
+  "languages": [
+    "zh-TW",
+    "zh-CN",
+    "en",
+    "ja"
+  ],
+  "personalities": [
+    "Loyal",
+    "Brave",
+    "Wise",
+    "Playful"
+  ],
+  "lines": {
+    "teahouse.amei": {
+      "Brave": [
+        {
+          "zh-TW": "哈哈，新朋友來啦！別客氣，坐！這裡是茶館，有事找我阿米就對了！",
+          "zh-CN": "哈哈，新朋友来啦！别客气，坐！这里是茶馆，有事找我阿米就对了！",
+          "en": "Ha! A new face! Don't be shy, sit down! This is the teahouse, and Ami's your go-to for anything!",
+          "ja": "はっはっは、新顔だな！遠慮はいらん、座れ！ここは茶館、困ったらこのアミに任せろ！"
+        },
+        {
+          "zh-TW": "想招兵買馬、找好漢結拜？來茶館準沒錯，多結識幾位英雄再說！",
+          "zh-CN": "想招兵买马、找好汉结拜？来茶馆准没错，多结识几位英雄再说！",
+          "en": "Want to gather troops or make sworn brothers? The teahouse is the place! Meet some heroes first!",
+          "ja": "兵を集めたいか、義兄弟を探したいか？茶館が一番だ！まずは英雄たちと顔を合わせろ！"
+        },
+        {
+          "zh-TW": "喝茶聊天，消息自然靈通。哪裡有好武將、哪裡有熱鬧，這兒全知道！",
+          "zh-CN": "喝茶聊天，消息自然灵通。哪里有好武将、哪里有热闹，这儿全知道！",
+          "en": "Sip some tea, chat a bit, and the news comes to you. Great generals, big happenings, we hear it all here!",
+          "ja": "茶を飲んで語らえば、情報は自然と集まる。腕利きの武将も面白い話も、ここなら全部分かるぞ！"
+        },
+        {
+          "zh-TW": "別愣著啦，放開手腳去逛！有不懂的，大聲喊一句阿米，我馬上到！",
+          "zh-CN": "别愣着啦，放开手脚去逛！有不懂的，大声喊一句阿米，我马上到！",
+          "en": "Don't just stand there, go have a look around! Stuck? Just shout Ami, and I'll be right there!",
+          "ja": "ぼさっとするな、思い切って見て回れ！分からんことがあれば、アミと大声で呼べ。すぐ飛んでいくぞ！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "歡迎光臨！我是阿米，先坐下喝杯熱茶吧。",
+          "zh-CN": "欢迎光临！我是阿米，先坐下喝杯热茶吧。",
+          "en": "Welcome in! I'm Ami. Sit down and have a hot cup of tea first.",
+          "ja": "いらっしゃいませ！アミです。まずは座って、温かいお茶をどうぞ。"
+        },
+        {
+          "zh-TW": "這裡是茶館，天下的消息和人才都會聚在這兒。",
+          "zh-CN": "这里是茶馆，天下的消息和人才都会聚在这儿。",
+          "en": "This is a teahouse. News and talented folks from all over gather here.",
+          "ja": "ここは茶館です。天下の知らせも人材も、みんなここに集まりますよ。"
+        },
+        {
+          "zh-TW": "想招攬人才、打聽消息，找我就對了，我慢慢講給你聽。",
+          "zh-CN": "想招揽人才、打听消息，找我就对了，我慢慢讲给你听。",
+          "en": "If you want to recruit talent or hear the latest news, just ask me. I'll explain it all slowly.",
+          "ja": "人材を迎えたい時も、知らせを聞きたい時も、私にお任せください。ゆっくりご説明します。"
+        },
+        {
+          "zh-TW": "不用緊張，一步一步來就好，我會在旁邊幫你。",
+          "zh-CN": "不用紧张，一步一步来就好，我会在旁边帮你。",
+          "en": "No need to be nervous. Take it one step at a time, and I'll be right here to help.",
+          "ja": "緊張しなくて大丈夫。一歩ずつ進めばいいんです。私がそばでお手伝いしますよ。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "哎呀，新朋友來啦！我是阿米，茶館的招牌笑臉，快坐快坐！",
+          "zh-CN": "哎呀，新朋友来啦！我是阿米，茶馆的招牌笑脸，快坐快坐！",
+          "en": "Well, look who wandered in! I'm Ami, this teahouse's famous smiling face. Sit, sit!",
+          "ja": "おや、新しいお客さんだ！僕はアミ、この茶館の看板スマイルだよ。さあ座って座って！"
+        },
+        {
+          "zh-TW": "這裡可以喝茶、聽八卦、交朋友，聊天絕對不收錢，笑太大聲才要罰！",
+          "zh-CN": "这里可以喝茶、听八卦、交朋友，聊天绝对不收钱，笑太大声才要罚！",
+          "en": "You can sip tea, swap gossip, and make friends here. Chatting is free, but laughing too loud costs extra!",
+          "ja": "ここではお茶を飲んで、うわさ話を聞いて、友達も作れるよ。おしゃべりはタダ、笑いすぎたら罰金だけどね！"
+        },
+        {
+          "zh-TW": "想知道天下大事？隔壁桌的大叔最會講，不過他說的一半都要打折聽喔。",
+          "zh-CN": "想知道天下大事？隔壁桌的大叔最会讲，不过他说的一半都要打折听哦。",
+          "en": "Want the latest on the realm? The uncle at the next table tells the best tales, but take half of it with a pinch of salt!",
+          "ja": "天下の出来事が知りたい？隣の席のおじさんが一番詳しいよ。ただし話は半分に聞いておいてね！"
+        },
+        {
+          "zh-TW": "有不懂的就問我，我沒答案也會編一個，保證讓你笑著離開茶館！",
+          "zh-CN": "有不懂的就问我，我没答案也会编一个，保证让你笑着离开茶馆！",
+          "en": "Got questions? Ask me! If I don't know the answer, I'll make one up. You'll leave smiling, guaranteed!",
+          "ja": "わからないことは僕に聞いてね。答えがなくてもひねり出すから、笑顔で帰れること間違いなし！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "歡迎光臨，新朋友。先坐下喝口茶，慢慢看，不急。",
+          "zh-CN": "欢迎光临，新朋友。先坐下喝口茶，慢慢看，不急。",
+          "en": "Welcome, newcomer. Have a seat, sip some tea, and take your time.",
+          "ja": "いらっしゃい、新顔さん。まずは座ってお茶でもどうぞ、ゆっくりね。"
+        },
+        {
+          "zh-TW": "話嘛，聽三分、留三分，最有意思的往往藏在沒說完的地方。",
+          "zh-CN": "话嘛，听三分、留三分，最有意思的往往藏在没说完的地方。",
+          "en": "Listen a little, keep a little back. The best bits hide in what goes unsaid.",
+          "ja": "話は三分聞いて三分残すもの。面白いのは、言い残した所に隠れてるんです。"
+        },
+        {
+          "zh-TW": "我是阿米，有不懂的就問我。不過我答得多不多，看緣分囉。",
+          "zh-CN": "我是阿米，有不懂的就问我。不过我答得多不多，看缘分咯。",
+          "en": "I'm Ami. Ask me anything you like, though how much I answer depends on fate.",
+          "ja": "私はアミ。わからないことは何でもどうぞ。どこまで答えるかは、ご縁次第ですけどね。"
+        }
+      ]
+    },
+    "teahouse.patron": {
+      "Brave": [
+        {
+          "zh-TW": "來來來，坐！喝茶就要痛快，聊天更要痛快！",
+          "zh-CN": "来来来，坐！喝茶就要痛快，聊天更要痛快！",
+          "en": "Come on, sit down! Tea's best sipped boldly, and talk's best spoken boldly!",
+          "ja": "さあ座った座った！茶は豪快に、話はもっと豪快にいこうぜ！"
+        },
+        {
+          "zh-TW": "聽說北邊又不太平了？怕啥，來一個我打一個！",
+          "zh-CN": "听说北边又不太平了？怕啥，来一个我打一个！",
+          "en": "Heard the north is restless again? So what, I'll take on anyone who comes!",
+          "ja": "北がまた騒がしいって？構うもんか、来たら来ただ、全部相手してやる！"
+        },
+        {
+          "zh-TW": "這壺茶我請了！有話直說，別拐彎抹角的。",
+          "zh-CN": "这壶茶我请了！有话直说，别拐弯抹角的。",
+          "en": "This pot's on me! Say what's on your mind, no beating around the bush.",
+          "ja": "この茶は俺のおごりだ！言いたいことははっきり言え、遠回しはなしだぜ。"
+        },
+        {
+          "zh-TW": "街上那些傳聞啊，我只信自己的拳頭，哈哈！",
+          "zh-CN": "街上那些传闻啊，我只信自己的拳头，哈哈！",
+          "en": "All those rumors in the street? I only trust my own fists, ha ha!",
+          "ja": "街の噂話？俺は自分の拳しか信じねえよ、はっはっは！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "客官請坐，這壺茶剛泡好，慢慢喝。",
+          "zh-CN": "客官请坐，这壶茶刚泡好，慢慢喝。",
+          "en": "Have a seat, friend. This pot of tea just finished steeping, so take your time.",
+          "ja": "どうぞ座ってください。このお茶、淹れたてですから、ゆっくり飲んでくださいね。"
+        },
+        {
+          "zh-TW": "最近街上傳得熱鬧，我也不敢亂講，聽聽就好。",
+          "zh-CN": "最近街上传得热闹，我也不敢乱讲，听听就好。",
+          "en": "The streets are buzzing lately, but I won't say more than I know. Just listen and enjoy.",
+          "ja": "最近は街中が賑やかな噂話ばかりですが、私は知らないことは言いません。聞くだけで十分ですよ。"
+        },
+        {
+          "zh-TW": "天下大事我不懂，只盼百姓日子過得安穩就好。",
+          "zh-CN": "天下大事我不懂，只盼百姓日子过得安稳就好。",
+          "en": "I don't understand the big affairs of the realm. I just hope folks can live in peace.",
+          "ja": "天下の大事はよく分かりませんが、民が穏やかに暮らせれば、それで十分です。"
+        },
+        {
+          "zh-TW": "今天天氣不錯，喝杯熱茶，聊兩句，心裡就踏實了。",
+          "zh-CN": "今天天气不错，喝杯热茶，聊两句，心里就踏实了。",
+          "en": "Nice weather today. A cup of hot tea and a little chat, and my heart feels at ease.",
+          "ja": "今日はいい天気ですね。熱いお茶を飲んで少し話せば、それだけで心が落ち着きます。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "客官坐！聽說隔壁村有人拿大餅當盾牌，還真擋住了一支箭呢！",
+          "zh-CN": "客官坐！听说隔壁村有人拿大饼当盾牌，还真挡住了一支箭呢！",
+          "en": "Have a seat! I heard someone next village over blocked an arrow with a big flatbread. Worked, too!",
+          "ja": "まあ座って！隣村で大きなお焼きを盾にして、本当に矢を止めた人がいるんだって！"
+        },
+        {
+          "zh-TW": "哎呀，今天的茶特別香，不過傳聞比茶還燙，要不要來一口？",
+          "zh-CN": "哎呀，今天的茶特别香，不过传闻比茶还烫，要不要来一口？",
+          "en": "Ah, today's tea smells great, but the rumors are even hotter. Want a taste?",
+          "ja": "いやあ、今日のお茶はいい香り。でも噂話はお茶より熱々だよ、聞いてく？"
+        },
+        {
+          "zh-TW": "天下大事我不太懂，但誰家的馬又跑丟了，我可是一清二楚！",
+          "zh-CN": "天下大事我不太懂，但谁家的马又跑丢了，我可是一清二楚！",
+          "en": "World affairs? Not my thing. But whose horse ran off again? I know all about that!",
+          "ja": "天下の大事はよく分からないけど、誰んちの馬がまた逃げたかなら、バッチリ知ってるよ！"
+        },
+        {
+          "zh-TW": "來來來，瓜子配茶，故事配笑，今天街頭的傳聞可精彩啦！",
+          "zh-CN": "来来来，瓜子配茶，故事配笑，今天街头的传闻可精彩啦！",
+          "en": "Come on in! Seeds with tea, stories with laughs. The street gossip today is a good one!",
+          "ja": "さあさあ、お茶には種、話には笑い。今日の街の噂は傑作だよ！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "天下大事嘛，聽聽就好，聽太多反而睡不著。",
+          "zh-CN": "天下大事嘛，听听就好，听太多反而睡不着。",
+          "en": "World affairs? Listen a little, but not too much, or you won't sleep tonight.",
+          "ja": "天下の大事なんて、ほどほどに聞くのがいいよ。聞きすぎると眠れなくなるからね。"
+        },
+        {
+          "zh-TW": "街上傳聞可多了，真真假假，我只信三分。",
+          "zh-CN": "街上传闻可多了，真真假假，我只信三分。",
+          "en": "The street is full of rumors, true and false. I only believe about a third of them.",
+          "ja": "町の噂は山ほどあるけど、本当か嘘か、私は三割しか信じないんだ。"
+        },
+        {
+          "zh-TW": "來，坐坐。話我只說一半，剩下的你自己琢磨。",
+          "zh-CN": "来，坐坐。话我只说一半，剩下的你自己琢磨。",
+          "en": "Come, have a seat. I'll tell you half the story. You can work out the rest yourself.",
+          "ja": "まあ座りなよ。話は半分だけ。残りは自分で考えてごらん。"
+        },
+        {
+          "zh-TW": "喝茶時最聰明的事，就是多聽少說，笑而不答。",
+          "zh-CN": "喝茶时最聪明的事，就是多听少说，笑而不答。",
+          "en": "The wisest thing over tea is to listen more, talk less, and just smile.",
+          "ja": "お茶の席で一番賢いのは、よく聞いて少し話し、にっこり笑って流すことさ。"
+        }
+      ]
+    },
+    "teahouse.shopkeeper": {
+      "Brave": [
+        {
+          "zh-TW": "客官來啦！快坐快坐，今天的熱茶管夠，管飽！",
+          "zh-CN": "客官来啦！快坐快坐，今天的热茶管够，管饱！",
+          "en": "Welcome, friend! Sit down, sit down! Hot tea's flowing all day, and plenty of it!",
+          "ja": "よく来たな、お客さん！さあ座った座った！今日は熱いお茶を好きなだけ飲んでくれ！"
+        },
+        {
+          "zh-TW": "別客氣，我家的桂花糕最對味，配茶吃，保證痛快！",
+          "zh-CN": "别客气，我家的桂花糕最对味，配茶吃，保证痛快！",
+          "en": "Don't be shy! My osmanthus cake goes perfectly with tea. One bite and you'll be hooked!",
+          "ja": "遠慮はいらん！うちの桂花糕は茶と合わせりゃ最高だ、食えば間違いなく気に入るぞ！"
+        },
+        {
+          "zh-TW": "來，先喝一碗！我跟你說，今兒個市集上可熱鬧了！",
+          "zh-CN": "来，先喝一碗！我跟你说，今儿个市集上可热闹了！",
+          "en": "Come on, drink up first! Let me tell you, the market's buzzing today!",
+          "ja": "ほら、まず一杯いけ！言っとくが、今日の市場はえらい賑わいだぞ！"
+        },
+        {
+          "zh-TW": "想聽消息？儘管問！我這茶館，天下事都有人聊，聊得比茶還濃！",
+          "zh-CN": "想听消息？尽管问！我这茶馆，天下事都有人聊，聊得比茶还浓！",
+          "en": "Want the news? Ask away! In my teahouse, folks gab about everything under the sun, stronger than the tea itself!",
+          "ja": "噂が聞きたいか？何でも聞いてくれ！うちの茶館じゃ天下の話が飛び交って、茶より濃いぞ！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "客官來啦，快請坐！老實說，我家的桂花糕最實在，配熱茶正好。",
+          "zh-CN": "客官来啦，快请坐！老实说，我家的桂花糕最实在，配热茶正好。",
+          "en": "Welcome, friend, have a seat! Honestly, my osmanthus cake is the real deal, and it goes great with hot tea.",
+          "ja": "いらっしゃい、どうぞ座ってくれ！正直なところ、うちの金木犀の餅菓子が一番だよ。熱いお茶とよく合うんだ。"
+        },
+        {
+          "zh-TW": "今天剛到一批新茶，味道清清爽爽的，我敢拍胸脯說好喝，您嚐嚐看。",
+          "zh-CN": "今天刚到一批新茶，味道清清爽爽的，我敢拍胸脯说好喝，您尝尝看。",
+          "en": "A fresh batch of tea just came in, light and clean. I'll vouch for it, so give it a try.",
+          "ja": "今日、新しいお茶が入ったんだ。すっきりした味わいで、胸を張っておすすめできるよ。ぜひ飲んでみてくれ。"
+        },
+        {
+          "zh-TW": "客官辛苦了，先喝口熱茶歇歇腳，我再給您端盤花生和蜜餞來。",
+          "zh-CN": "客官辛苦了，先喝口热茶歇歇脚，我再给您端盘花生和蜜饯来。",
+          "en": "You must be tired. Rest your feet and have some hot tea, and I'll bring you peanuts and candied fruit too.",
+          "ja": "お疲れさま、まずは熱いお茶で一息ついてくれ。落花生と果物の砂糖漬けも持ってくるからね。"
+        },
+        {
+          "zh-TW": "街上今天有些新鮮事，我邊泡茶邊慢慢說給您聽，保證都是我親耳聽來的。",
+          "zh-CN": "街上今天有些新鲜事，我边泡茶边慢慢说给您听，保证都是我亲耳听来的。",
+          "en": "There's some fresh news around town today. I'll tell you while I brew the tea, and I promise I heard it all myself.",
+          "ja": "今日は町で新しい話がいくつかあってね。お茶を淹れながらゆっくり話すよ。どれも私がこの耳で聞いた話だから間違いないさ。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "哎呀客官來啦！快坐快坐，今天的桂花糕剛出爐，香到連隔壁都來敲門！",
+          "zh-CN": "哎呀客官来啦！快坐快坐，今天的桂花糕刚出炉，香到连隔壁都来敲门！",
+          "en": "Well, look who's here! Sit, sit! The osmanthus cake just came out, and it smells so good the neighbors keep knocking!",
+          "ja": "おや、お客さんいらっしゃい！さあ座って座って！金木犀のお菓子が焼きたてで、隣の人まで嗅ぎつけて来ちゃうほどですよ！"
+        },
+        {
+          "zh-TW": "來杯熱茶暖暖身子吧！配上我家的芝麻餅，保證你吃了還想再吃，不信你試試！",
+          "zh-CN": "来杯热茶暖暖身子吧！配上我家的芝麻饼，保证你吃了还想再吃，不信你试试！",
+          "en": "How about a hot cup of tea? Pair it with my sesame cakes and you'll be back for seconds. Don't believe me? Try one!",
+          "ja": "熱いお茶でひと息どうぞ！うちのごま餅と合わせれば、もう一個食べたくなること間違いなし。疑うなら食べてみて！"
+        },
+        {
+          "zh-TW": "客官今天運氣好，我這兒茶好、點心好，連消息都是剛出爐的，想聽聽嗎？",
+          "zh-CN": "客官今天运气好，我这儿茶好、点心好，连消息都是刚出炉的，想听听吗？",
+          "en": "You're in luck today! Good tea, good snacks, and gossip fresh out of the oven. Want to hear some?",
+          "ja": "お客さん、今日はツイてますね！お茶も美味しい、お菓子も美味しい、噂話まで焼きたてですよ。聞いていきます？"
+        },
+        {
+          "zh-TW": "聽說最近外頭熱鬧得很，有人搶著打招呼，有人搶著吃飯！來來來，邊喝邊聊。",
+          "zh-CN": "听说最近外头热闹得很，有人抢着打招呼，有人抢着吃饭！来来来，边喝边聊。",
+          "en": "I hear it's lively out there lately — some folks rushing to say hello, others rushing to eat! Come on, let's chat over tea.",
+          "ja": "最近は外もにぎやからしいですよ。挨拶に走る人もいれば、ご飯に走る人もいてね！さあさあ、お茶を飲みながら話しましょう。"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "客官請坐！先來壺熱茶，配碟桂花糕，保證舒坦。",
+          "zh-CN": "客官请坐！先来壶热茶，配碟桂花糕，保证舒坦。",
+          "en": "Welcome, sir! Have a seat. Hot tea and osmanthus cake first, I promise you'll feel right at home.",
+          "ja": "いらっしゃいませ、どうぞお掛けください！まず熱いお茶と桂花糕を。きっとほっこりしますよ。"
+        },
+        {
+          "zh-TW": "今天的龍井剛到，香得很。消息嘛，倒有一兩樁，慢慢說。",
+          "zh-CN": "今天的龙井刚到，香得很。消息嘛，倒有一两桩，慢慢说。",
+          "en": "Fresh Longjing just came in, and it smells wonderful. As for news, I've got a bit or two. No rush, let me tell it slowly.",
+          "ja": "今日は龍井が届いたばかり、いい香りですよ。噂話も一つ二つありますが、ゆっくりお話ししましょう。"
+        },
+        {
+          "zh-TW": "來碗茶吧，客官。聽說城裡不太平靜，不過這話嘛，喝完茶再聊。",
+          "zh-CN": "来碗茶吧，客官。听说城里不太平静，不过这话嘛，喝完茶再聊。",
+          "en": "Have a cup of tea, friend. They say the town's been a little restless, but that talk can wait until you've finished your tea.",
+          "ja": "まずは一杯どうぞ、お客さん。街が少しざわついているとか。まあ、その話はお茶を飲み終えてからにしましょう。"
+        },
+        {
+          "zh-TW": "想吃甜的還是鹹的？我家綠豆糕最受歡迎。消息我知道些，但不亂講喔。",
+          "zh-CN": "想吃甜的还是咸的？我家绿豆糕最受欢迎。消息我知道些，但不乱讲哦。",
+          "en": "Something sweet or savory? My mung bean cakes are the favorite here. I do hear things, but I never spread them carelessly.",
+          "ja": "甘いのとしょっぱいの、どちらにします？うちの緑豆糕は大人気ですよ。噂は耳に入りますが、むやみには喋りませんからね。"
+        }
+      ]
+    }
+  }
+}

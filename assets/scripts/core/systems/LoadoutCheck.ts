@@ -55,9 +55,26 @@ export function loadoutTagsOf(tacticIds: readonly string[], table: TacticCounter
 }
 
 /** 戰場日誌一行：三態文案；高風險仍標示可挑戰（規格 D-3） */
-export function loadoutCheckLogLine(result: LoadoutCheckResult): string {
-    const gaps = result.gaps.join('、');
-    if (result.state === 'high-risk') return `推薦戰法檢核：高風險，仍可挑戰（缺少${gaps}）`;
-    if (result.state === 'missing') return `推薦戰法檢核：缺少${gaps}`;
-    return '推薦戰法檢核：已具備';
+/** 文字翻譯：key、繁中預設、{0}{1}… 佔位符；預設不查語系，只代入佔位符 */
+export type LoadoutLabelTranslate = (key: string, zh: string, ...args: (string | number)[]) => string;
+
+const identityLabel: LoadoutLabelTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+
+/** 對策標籤名稱（破城、反隱…）走 i18n battle.counter.<code>；查不到的標籤照原字顯示 */
+const COUNTER_TAG_CODE: Readonly<Record<string, string>> = {
+    破城: 'siege', 反隱: 'anti_stealth', 突破: 'breakthrough', 避水陣: 'anti_water', 夜戰: 'night',
+    水攻: 'water', 火攻: 'fire', 遠攻: 'ranged', 守城: 'defend', 鼓舞: 'rally', 抗混亂: 'anti_chaos',
+    牽制: 'pin', 直取敵首: 'snipe',
+};
+
+export function counterTagLabel(tag: string, tr: LoadoutLabelTranslate = identityLabel): string {
+    const code = COUNTER_TAG_CODE[tag];
+    return code ? tr(`battle.counter.${code}`, tag) : tag;
+}
+
+export function loadoutCheckLogLine(result: LoadoutCheckResult, tr: LoadoutLabelTranslate = identityLabel): string {
+    const gaps = result.gaps.map((g) => counterTagLabel(g, tr)).join(tr('battle.counter.sep', '、'));
+    if (result.state === 'high-risk') return tr('battle.loadout.high_risk', '推薦戰法檢核：高風險，仍可挑戰（缺少{0}）', gaps);
+    if (result.state === 'missing') return tr('battle.loadout.missing', '推薦戰法檢核：缺少{0}', gaps);
+    return tr('battle.loadout.ready', '推薦戰法檢核：已具備');
 }

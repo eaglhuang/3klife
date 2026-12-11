@@ -19,8 +19,8 @@ import { AUDIO_PREFS_KEY, parseAudioPrefs, type AudioPrefs } from "./BattleSetti
  *   2. 先 registerClip(name, clip) 快取 AudioClip
  *   3. 之後 playSfx(name) 即可播放
  */
-/** 音效節流閘門：回傳 false 表示這次不播（PROG-2-9481）。 */
-export type SfxGate = (clip: string) => boolean;
+/** 音效節流閘門：回傳 false 表示這次不播（PROG-2-9481）。gateKey 沒給就用 clip 名；給了就用它獨立節流（同檔不同來源互不吃掉）。 */
+export type SfxGate = (clip: string, gateKey?: string) => boolean;
 
 export class AudioSystem {
     private bgmSource: AudioSource | null = null;
@@ -283,10 +283,11 @@ export class AudioSystem {
      *
      * @param name   AudioClip 快取名稱（無副檔名）
      * @param volume 音量 0~1，預設 1.0
+     * @param gateKey 節流用的獨立鍵（預設同 name）；同一音檔不同來源要各自節流時傳入
      */
-    public playSfx(name: string, volume = 1.0): void {
+    public playSfx(name: string, volume = 1.0, gateKey?: string): void {
         if (!this.sfxSource || this.prefs.sfxMuted) return;
-        if (!this._passSfxGate(name)) return;
+        if (!this._passSfxGate(name, gateKey)) return;
 
         const clip = this.clipCache.get(name);
         if (!clip) {
@@ -306,12 +307,13 @@ export class AudioSystem {
     public getSfxGate(): SfxGate | null { return this.sfxGate; }
 
     /** 閘門判斷：有裝閘門就交給它，否則同名音效 60ms 內不重複（連擊音爆保護）。 */
-    private _passSfxGate(name: string): boolean {
-        if (this.sfxGate) return this.sfxGate(name);
+    private _passSfxGate(name: string, gateKey?: string): boolean {
+        const key = gateKey ?? name;
+        if (this.sfxGate) return this.sfxGate(name, key);
         const now = Date.now();
-        const last = this.lastPlayTime.get(name) ?? 0;
+        const last = this.lastPlayTime.get(key) ?? 0;
         if (now - last < AudioSystem.DEBOUNCE_MS) return false;
-        this.lastPlayTime.set(name, now);
+        this.lastPlayTime.set(key, now);
         return true;
     }
 

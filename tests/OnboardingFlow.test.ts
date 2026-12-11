@@ -126,5 +126,16 @@ export function createOnboardingFlowSuite(): TestSuite {
         assert.equals(ONBOARDING_SEGMENTS.length, normalizeOnboardingState({ nextIndex: 99 }).nextIndex);
     });
 
+    suite.test('引導文字與按鈕走注入的 i18n；缺鍵時回退繁中原文', () => {
+        const base = { state: () => ({ nextIndex: 0 }), acknowledge: async () => ({ state: { nextIndex: 1 }, ok: true, completed: false }) };
+        const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.fate.text' ? 'EN-FATE' : key) });
+        const view = translated.getFlowView().texts;
+        assert.equals('EN-FATE', view.tutorialText);
+        assert.equals('下一步', view.btnNextTutorialLabel);
+        assert.equals('▲ 資源列', view.tutorialPointer);
+        const fallback = new OnboardingFlowController(base).getFlowView().texts;
+        assert.equals(ONBOARDING_SEGMENTS[0].text, fallback.tutorialText);
+    });
+
     return suite;
 }

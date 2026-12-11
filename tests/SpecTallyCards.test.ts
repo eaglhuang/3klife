@@ -16,7 +16,7 @@ export function createSpecTallyCardsSuite(): TestSuite {
         const catalog = buildTallyCardCatalog();
         assert.equals(6 + 32 + 2, catalog.size); // +2 裁定追加南蠻勇士／豹騎（PROG-2-1617）
         const missing = TIGER_TALLY_SPEC_TACTICS.filter((s) => !catalog.has(s.tacticId)).map((s) => s.tacticId).sort();
-        assert.equals('tiger-tally-bai-ma-yi-cong,tiger-tally-xiao-ji-fu', missing.join(','));
+        assert.equals('tiger-tally-bai-ma-yi-cong', missing.join(','));
     });
 
     suite.test('龍膽符：騎兵、SSR、名將專屬', () => {

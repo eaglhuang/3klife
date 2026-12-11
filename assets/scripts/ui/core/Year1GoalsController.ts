@@ -17,6 +17,7 @@ import {
     type Year1GoalTable,
 } from '../../core/systems/Year1Goals';
 import type { Year1ClaimOutcome, Year1RewardKind } from '../../core/systems/Year1GoalsReward';
+import { buildYear1ProgressHint, type Year1ProgressHint } from '../../core/systems/Year1ProgressHint';
 
 export type Year1Translate = (key: string, ...args: string[]) => string;
 
@@ -56,6 +57,12 @@ export class Year1GoalsController {
 
     public constructor(private readonly _ports: Year1GoalsPorts) {
         this._table = _ports.table ?? getYear1GoalTable();
+    }
+
+    /** 大廳精簡條用的步數與下一步（與進度條同一份視圖推導，不另存狀態） */
+    public getProgressHint(): Year1ProgressHint {
+        const { session } = this._ports;
+        return buildYear1ProgressHint(this._table, buildYear1GoalsView(this._table, session.year1Goals, session.currentYear));
     }
 
     public getView(): Year1GoalsPanelView {

@@ -1980,7 +1980,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_1": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_common/placeholder/missing_sprite",
+      "path": "sprites/generals/avatars/guan_yu_avatar",
       "expectedWidth": 64,
       "expectedHeight": 64
     },
@@ -2076,7 +2076,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_2": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_common/placeholder/missing_sprite",
+      "path": "sprites/generals/avatars/zhao_yun_avatar",
       "expectedWidth": 64,
       "expectedHeight": 64
     },
@@ -2172,7 +2172,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_3": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_common/placeholder/missing_sprite",
+      "path": "sprites/generals/avatars/zhang_fei_avatar",
       "expectedWidth": 64,
       "expectedHeight": 64
     },
@@ -2268,7 +2268,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_4": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_common/placeholder/missing_sprite",
+      "path": "sprites/generals/avatars/zhen_ji_avatar",
       "expectedWidth": 64,
       "expectedHeight": 64
     },
@@ -2556,7 +2556,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_7": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_common/placeholder/missing_sprite",
+      "path": "sprites/generals/avatars/xiahou_dun_avatar",
       "expectedWidth": 64,
       "expectedHeight": 64
     },
@@ -2652,7 +2652,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_8": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_common/placeholder/missing_sprite",
+      "path": "sprites/generals/avatars/zhang_liao_avatar",
       "expectedWidth": 64,
       "expectedHeight": 64
     },
@@ -3106,7 +3106,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_9": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_common/placeholder/missing_sprite",
+      "path": "sprites/generals/avatars/guan_yu_avatar",
       "expectedWidth": 48,
       "expectedHeight": 48
     },

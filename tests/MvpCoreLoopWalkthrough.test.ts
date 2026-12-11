@@ -72,7 +72,7 @@ export function createMvpCoreLoopWalkthroughSuite(): TestSuite {
         assert.isTrue(state.graduated);
         assert.isTrue(maxHand <= YINGCHUAN_HAND_LIMIT);
         assert.isTrue(maxHand > 0, '有抽到策論牌');
-        assert.isTrue(state.chronicles.some((c) => c.turn === 6 && c.title === '潁水清談'));
+        assert.isTrue(state.chronicles.some((c) => c.turn === 6 && c.kind === 'YC_DEBATE'));
         assert.equals('TRI_HARMONIC', YingchuanDebateResolver.evaluateCombo([
             { id: 'a', name: 'a', category: EssayCardCategory.SKY, star: 1, debatePower: 10 },
             { id: 'b', name: 'b', category: EssayCardCategory.EARTH, star: 1, debatePower: 10 },
@@ -82,7 +82,7 @@ export function createMvpCoreLoopWalkthroughSuite(): TestSuite {
         assert.isTrue((done.general.learnedTactics ?? []).indexOf(TAC_LIAODI_JIXIAN) >= 0);
         assert.equals(state.stats.int, done.general.int);
         assert.isTrue((done.general.int ?? 0) > 35);
-        assert.equals(academyGradeOf(done.statTotal), done.grade);
+        assert.equals(academyGradeOf(state.stats), done.grade);
         assert.equals(35, g.int, '原物件不被改動');
         // 同一種子重跑結果一致
         assert.equals(JSON.stringify(state.stats), JSON.stringify(runAcademy(enroll(child())).state.stats));

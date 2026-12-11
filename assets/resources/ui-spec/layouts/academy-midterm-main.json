@@ -1,0 +1,915 @@
+{
+  "id": "academy-midterm-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyMidtermRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyMidtermBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.midterm.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "MidtermTopBar",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": "86.7%"
+        },
+        "skinSlot": "academy.midterm.bar.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "MidtermTitle",
+            "widget": {
+              "left": "3%",
+              "right": "45%",
+              "top": "6%",
+              "bottom": "34%"
+            },
+            "id": "midtermTitle",
+            "text": "",
+            "styleSlot": "academy.midterm.label.title"
+          },
+          {
+            "type": "label",
+            "name": "MidtermSubtitle",
+            "widget": {
+              "left": "3.2%",
+              "right": "45%",
+              "top": "66%",
+              "bottom": "4%"
+            },
+            "id": "midtermSubtitle",
+            "text": "",
+            "styleSlot": "academy.midterm.label.subtitle"
+          },
+          {
+            "type": "panel",
+            "name": "MidtermTurnFrame",
+            "widget": {
+              "left": "82%",
+              "right": "3%",
+              "top": "25%",
+              "bottom": "25%"
+            },
+            "skinSlot": "academy.midterm.badge.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "MidtermTurn",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "id": "midtermTurn",
+                "text": "",
+                "styleSlot": "academy.midterm.label.badge"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "MidtermGoalPanel",
+        "widget": {
+          "left": "3%",
+          "right": "34.4%",
+          "top": "16.7%",
+          "bottom": "51.4%"
+        },
+        "skinSlot": "academy.midterm.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "MidtermGoalTitle",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "4%",
+              "bottom": "80%"
+            },
+            "id": "midtermGoalTitle",
+            "text": "",
+            "styleSlot": "academy.midterm.label.heading"
+          },
+          {
+            "type": "container",
+            "name": "MidtermBar",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "46%",
+              "bottom": "36%"
+            },
+            "children": [
+              {
+                "type": "panel",
+                "name": "MidtermSegMissBg",
+                "widget": {
+                  "left": 0,
+                  "right": "50%",
+                  "top": 0,
+                  "bottom": 0
+                },
+                "skinSlot": "academy.midterm.seg.miss",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermSegMiss",
+                    "widget": {
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                      "bottom": 0
+                    },
+                    "id": "midtermSegMiss",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.segment"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermSegPassBg",
+                "widget": {
+                  "left": "50%",
+                  "right": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "skinSlot": "academy.midterm.seg.pass",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermSegPass",
+                    "widget": {
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                      "bottom": 0
+                    },
+                    "id": "midtermSegPass",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.segment"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "MidtermMarkerBar",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "22%",
+              "bottom": "48%"
+            },
+            "children": [
+              {
+                "type": "container",
+                "name": "MidtermMarkerRail",
+                "widget": {
+                  "left": 0,
+                  "right": "-100%",
+                  "top": 0,
+                  "bottom": 0
+                },
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "MidtermMarker",
+                    "widget": {
+                      "left": 0,
+                      "top": 0,
+                      "bottom": 0
+                    },
+                    "id": "midtermMarker",
+                    "width": 600,
+                    "height": 103,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "MidtermMarkerTag",
+                        "widget": {
+                          "hCenter": true,
+                          "top": 0
+                        },
+                        "width": 240,
+                        "height": 56,
+                        "skinSlot": "academy.midterm.marker.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "MidtermMarkerLabel",
+                            "widget": {
+                              "left": "2%",
+                              "right": "2%",
+                              "top": "4%",
+                              "bottom": "4%"
+                            },
+                            "id": "midtermMarkerLabel",
+                            "text": "",
+                            "styleSlot": "academy.midterm.label.marker"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "MidtermMarkerPin",
+                        "widget": {
+                          "hCenter": true,
+                          "bottom": 0
+                        },
+                        "width": 8,
+                        "height": 44,
+                        "skinSlot": "academy.midterm.marker.bg"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "MidtermTickZero",
+            "widget": {
+              "left": "3%",
+              "right": "87%",
+              "top": "66%",
+              "bottom": "21%"
+            },
+            "id": "midtermTickZero",
+            "text": "",
+            "styleSlot": "academy.midterm.label.noteLeft"
+          },
+          {
+            "type": "label",
+            "name": "MidtermTickPass",
+            "widget": {
+              "left": "35%",
+              "right": "35%",
+              "top": "66%",
+              "bottom": "21%"
+            },
+            "id": "midtermTickPass",
+            "text": "",
+            "styleSlot": "academy.midterm.label.tick"
+          },
+          {
+            "type": "label",
+            "name": "MidtermResult",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "82%",
+              "bottom": "3%"
+            },
+            "id": "midtermResult",
+            "text": "",
+            "styleSlot": "academy.midterm.label.noteLeft"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "MidtermStatsPanel",
+        "widget": {
+          "left": "3%",
+          "right": "34.4%",
+          "top": "51.4%",
+          "bottom": "16%"
+        },
+        "skinSlot": "academy.midterm.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "MidtermStatsTitle",
+            "widget": {
+              "left": "3%",
+              "right": "50%",
+              "top": "5%",
+              "bottom": "80%"
+            },
+            "id": "midtermStatsTitle",
+            "text": "",
+            "styleSlot": "academy.midterm.label.heading"
+          },
+          {
+            "type": "container",
+            "name": "MidtermStatRow",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "25%",
+              "bottom": "20%"
+            },
+            "children": [
+              {
+                "type": "panel",
+                "name": "MidtermStat_str",
+                "widget": {
+                  "left": 0,
+                  "right": "81.2%",
+                  "top": 0,
+                  "bottom": 0
+                },
+                "skinSlot": "academy.midterm.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermStatName_str",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "10%",
+                      "bottom": "60%"
+                    },
+                    "id": "midtermStatName_str",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statName"
+                  },
+                  {
+                    "type": "label",
+                    "name": "MidtermStatValue_str",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "46%",
+                      "bottom": "10%"
+                    },
+                    "id": "midtermStatValue_str",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statValue"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermStat_lea",
+                "widget": {
+                  "left": "20.3%",
+                  "right": "60.9%",
+                  "top": 0,
+                  "bottom": 0
+                },
+                "skinSlot": "academy.midterm.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermStatName_lea",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "10%",
+                      "bottom": "60%"
+                    },
+                    "id": "midtermStatName_lea",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statName"
+                  },
+                  {
+                    "type": "label",
+                    "name": "MidtermStatValue_lea",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "46%",
+                      "bottom": "10%"
+                    },
+                    "id": "midtermStatValue_lea",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statValue"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermStat_int",
+                "widget": {
+                  "left": "40.6%",
+                  "right": "40.6%",
+                  "top": 0,
+                  "bottom": 0
+                },
+                "skinSlot": "academy.midterm.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermStatName_int",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "10%",
+                      "bottom": "60%"
+                    },
+                    "id": "midtermStatName_int",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statName"
+                  },
+                  {
+                    "type": "label",
+                    "name": "MidtermStatValue_int",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "46%",
+                      "bottom": "10%"
+                    },
+                    "id": "midtermStatValue_int",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statValue"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermStat_pol",
+                "widget": {
+                  "left": "60.9%",
+                  "right": "20.3%",
+                  "top": 0,
+                  "bottom": 0
+                },
+                "skinSlot": "academy.midterm.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermStatName_pol",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "10%",
+                      "bottom": "60%"
+                    },
+                    "id": "midtermStatName_pol",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statName"
+                  },
+                  {
+                    "type": "label",
+                    "name": "MidtermStatValue_pol",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "46%",
+                      "bottom": "10%"
+                    },
+                    "id": "midtermStatValue_pol",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statValue"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermStat_cha",
+                "widget": {
+                  "left": "81.2%",
+                  "right": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "skinSlot": "academy.midterm.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermStatName_cha",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "10%",
+                      "bottom": "60%"
+                    },
+                    "id": "midtermStatName_cha",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statName"
+                  },
+                  {
+                    "type": "label",
+                    "name": "MidtermStatValue_cha",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "46%",
+                      "bottom": "10%"
+                    },
+                    "id": "midtermStatValue_cha",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.statValue"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "MidtermStatsTotal",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "83%",
+              "bottom": "3%"
+            },
+            "id": "midtermStatsTotal",
+            "text": "",
+            "styleSlot": "academy.midterm.label.noteLeft"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "MidtermPolicyPanel",
+        "widget": {
+          "left": "67%",
+          "right": "3%",
+          "top": "16.7%",
+          "bottom": "16%"
+        },
+        "skinSlot": "academy.midterm.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "MidtermPolicyTitle",
+            "widget": {
+              "left": "5%",
+              "right": "50%",
+              "top": "2%",
+              "bottom": "90%"
+            },
+            "id": "midtermPolicyTitle",
+            "text": "",
+            "styleSlot": "academy.midterm.label.heading"
+          },
+          {
+            "type": "label",
+            "name": "MidtermPolicySub",
+            "widget": {
+              "left": "52%",
+              "right": "5%",
+              "top": "2%",
+              "bottom": "90%"
+            },
+            "id": "midtermPolicySub",
+            "text": "",
+            "styleSlot": "academy.midterm.label.noteRight"
+          },
+          {
+            "type": "button",
+            "name": "MidtermOption0",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "12%",
+              "bottom": "60%"
+            },
+            "id": "interruptOption0",
+            "skinSlot": "academy.midterm.card.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "MidtermPickedFrame0",
+                "widget": {
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "midtermPicked0",
+                "skinSlot": "academy.midterm.picked.bg",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "MidtermPickedInner0",
+                    "widget": {
+                      "left": "1.5%",
+                      "right": "1.5%",
+                      "top": "3%",
+                      "bottom": "3%"
+                    },
+                    "skinSlot": "academy.midterm.pickedInner.bg"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermSealFrame0",
+                "widget": {
+                  "left": "5%",
+                  "top": "14%"
+                },
+                "width": 88,
+                "height": 88,
+                "skinSlot": "academy.midterm.seal.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermSeal0",
+                    "widget": {
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                      "bottom": 0
+                    },
+                    "id": "midtermSeal0",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.seal"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "MidtermPolicyName0",
+                "widget": {
+                  "left": "25%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "66%"
+                },
+                "id": "midtermPolicyName0",
+                "text": "",
+                "styleSlot": "academy.midterm.label.policyName"
+              },
+              {
+                "type": "label",
+                "name": "MidtermPolicyDesc0",
+                "widget": {
+                  "left": "25%",
+                  "right": "4%",
+                  "top": "38%",
+                  "bottom": "6%"
+                },
+                "id": "midtermPolicyDesc0",
+                "text": "",
+                "styleSlot": "academy.midterm.label.policyDesc"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "MidtermOption1",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "41.3%",
+              "bottom": "30.7%"
+            },
+            "id": "interruptOption1",
+            "skinSlot": "academy.midterm.card.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "MidtermPickedFrame1",
+                "widget": {
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "midtermPicked1",
+                "skinSlot": "academy.midterm.picked.bg",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "MidtermPickedInner1",
+                    "widget": {
+                      "left": "1.5%",
+                      "right": "1.5%",
+                      "top": "3%",
+                      "bottom": "3%"
+                    },
+                    "skinSlot": "academy.midterm.pickedInner.bg"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermSealFrame1",
+                "widget": {
+                  "left": "5%",
+                  "top": "14%"
+                },
+                "width": 88,
+                "height": 88,
+                "skinSlot": "academy.midterm.seal.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermSeal1",
+                    "widget": {
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                      "bottom": 0
+                    },
+                    "id": "midtermSeal1",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.seal"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "MidtermPolicyName1",
+                "widget": {
+                  "left": "25%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "66%"
+                },
+                "id": "midtermPolicyName1",
+                "text": "",
+                "styleSlot": "academy.midterm.label.policyName"
+              },
+              {
+                "type": "label",
+                "name": "MidtermPolicyDesc1",
+                "widget": {
+                  "left": "25%",
+                  "right": "4%",
+                  "top": "38%",
+                  "bottom": "6%"
+                },
+                "id": "midtermPolicyDesc1",
+                "text": "",
+                "styleSlot": "academy.midterm.label.policyDesc"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "MidtermOption2",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "70.6%",
+              "bottom": "1.4%"
+            },
+            "id": "interruptOption2",
+            "skinSlot": "academy.midterm.card.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "MidtermPickedFrame2",
+                "widget": {
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "midtermPicked2",
+                "skinSlot": "academy.midterm.picked.bg",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "MidtermPickedInner2",
+                    "widget": {
+                      "left": "1.5%",
+                      "right": "1.5%",
+                      "top": "3%",
+                      "bottom": "3%"
+                    },
+                    "skinSlot": "academy.midterm.pickedInner.bg"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "MidtermSealFrame2",
+                "widget": {
+                  "left": "5%",
+                  "top": "14%"
+                },
+                "width": 88,
+                "height": 88,
+                "skinSlot": "academy.midterm.seal.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MidtermSeal2",
+                    "widget": {
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                      "bottom": 0
+                    },
+                    "id": "midtermSeal2",
+                    "text": "",
+                    "styleSlot": "academy.midterm.label.seal"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "MidtermPolicyName2",
+                "widget": {
+                  "left": "25%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "66%"
+                },
+                "id": "midtermPolicyName2",
+                "text": "",
+                "styleSlot": "academy.midterm.label.policyName"
+              },
+              {
+                "type": "label",
+                "name": "MidtermPolicyDesc2",
+                "widget": {
+                  "left": "25%",
+                  "right": "4%",
+                  "top": "38%",
+                  "bottom": "6%"
+                },
+                "id": "midtermPolicyDesc2",
+                "text": "",
+                "styleSlot": "academy.midterm.label.policyDesc"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "MidtermBottomBar",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": "86%",
+          "bottom": 0
+        },
+        "skinSlot": "academy.midterm.bar.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "MidtermHint",
+            "widget": {
+              "left": "3%",
+              "right": "30%",
+              "top": "20%",
+              "bottom": "20%"
+            },
+            "id": "midtermHint",
+            "text": "",
+            "styleSlot": "academy.midterm.label.hint"
+          },
+          {
+            "type": "button",
+            "name": "MidtermConfirm",
+            "widget": {
+              "left": "78%",
+              "right": "3%",
+              "top": "4%",
+              "bottom": "4%"
+            },
+            "id": "interruptConfirm",
+            "skinSlot": "academy.midterm.confirm.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "MidtermConfirmLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "interruptConfirmLabel",
+                "text": "",
+                "styleSlot": "academy.midterm.label.confirm"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

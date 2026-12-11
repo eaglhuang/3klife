@@ -2,6 +2,7 @@ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Animation, Node, Vec3 } from "cc";
 import { StatusEffect, EVENT_NAMES } from "../config/Constants";
+import { sfxClipVolume } from "../config/SfxVolumeTable";
 import { services } from "../managers/ServiceLoader";
 import { floatPositionAnchorKey } from "./FloatTextStyle";
 
@@ -10,7 +11,7 @@ import { floatPositionAnchorKey } from "./FloatTextStyle";
 type VfxTarget = "caster" | "targets";
 
 interface AnimStep    { type: "animation"; clip: string;     atTime: number }
-interface AudioStep   { type: "audio";     clip: string;     atTime: number }
+interface AudioStep   { type: "audio";     clip: string;     atTime: number; volume?: number }
 interface VfxStep     { type: "vfx";       blockId: string;  atTime: number; target?: VfxTarget; offsetY?: number }
 interface DamageStep  { type: "damage";    multiplier: number; target: "single" | "all_enemies"; atTime: number }
 interface BuffStep    { type: "buff";      buffId: string;   duration: number; target: "single" | "all_enemies"; atTime: number }
@@ -168,7 +169,7 @@ export class ActionSystem {
 
     /** 播放音效（防重複由 AudioSystem 內建 50ms guard 處理）。 */
     private doAudio(step: AudioStep): void {
-        services().audio.playSfx(step.clip);
+        services().audio.playSfx(step.clip, step.volume ?? sfxClipVolume(step.clip)); // PROG-2-11106
     }
 
     /**

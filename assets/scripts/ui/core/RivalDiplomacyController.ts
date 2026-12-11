@@ -11,10 +11,12 @@
  */
 import {
     GIFT_GOLD_COST, NATION_DEFS, RELATION_TIER_LABEL,
-    autoResolveBattle, declareWar, nationDef, proposeAlliance, relationTier, sendGift,
+    autoResolveBattle, declareWar, fromTreatyWorld, nationDef, relationTier, sendGift, toTreatyWorld,
     type AutoBattleResult, type BattleGeneral, type RivalWorld,
 } from '../../core/systems/RivalNations';
 import { formatRivalProposal, pendingRivalProposal } from '../../core/systems/RivalProposals';
+import { allianceTreatyTuning, proposeAlliance, type TreatyReason } from '../../core/systems/diplomacy/AllianceTreaty';
+import { formatAllianceFormed } from '../../core/systems/RivalRulerLines';
 
 export interface RivalDiplomacyFlowView {
     texts: Record<string, string>;
@@ -31,6 +33,10 @@ export interface RivalDiplomacyDeps {
     spendGold: (amount: number) => boolean;
     grantGold: (amount: number) => void;
     random: () => number;
+    /** 目前季序（totalSeasonsElapsed），結盟被拒後的冷卻用；未傳則不套用時間冷卻 */
+    season?: () => number;
+    /** 玩家國力，影響對方答應結盟的機率 */
+    playerPower?: () => number;
     /** 君主 id → 中文名（找不到就顯示 id） */
     leaderName?: (generalId: string) => string | undefined;
     /** 出征結算留離線戰鬥快照（GameSession.recordRivalCampaign，PROG-2-1189）；在 setWorld 存檔前呼叫 */
@@ -43,7 +49,29 @@ export interface RivalDiplomacyDeps {
     respondProposal?: (nationId: string, accept: boolean) => Promise<{ readonly message: string }>;
 }
 
-export const RIVAL_NATION_SLOTS = NATION_DEFS.length;
+/** 外交畫面目前只有 8 個勢力按鈕（rival-diplomacy-main.json）；2026-12-09 新增的六位諸侯待畫面擴成兩欄後再放進來（另開畫面卡） */
+export const RIVAL_NATION_SLOTS = Math.min(NATION_DEFS.length, 8);
+const UI_NATION_DEFS = NATION_DEFS.slice(0, RIVAL_NATION_SLOTS);
+
+/** 季序未傳入時的替代值：時間冷卻不成立（避免季序卡在 0 永久封死結盟） */
+const UNKNOWN_SEASON = Number.NEGATIVE_INFINITY;
+
+/** 結盟被擋時的文案（原 proposeAlliance 的文字沿用） */
+function allianceBlockedMessage(reason: TreatyReason, name: string, relation: number): string {
+    const tuning = allianceTreatyTuning();
+    switch (reason) {
+        case 'UNKNOWN_NATION': return `找不到勢力 ${name}`;
+        case 'ALREADY_ALLIED': return `已與 ${name} 結盟`;
+        case 'REFUSES_ALLIANCE': return `${name} 不與任何人結盟`;
+        case 'FALLEN': return `${name} 已滅亡，無法結盟`;
+        case 'AT_WAR': return `正與 ${name} 交戰，無法結盟`;
+        case 'RELATION_TOO_LOW': return `邦交需達 ${tuning.allianceMinRelation} 才能結盟（目前 ${relation}）`;
+        case 'ALLIANCE_FULL': return `盟友已滿 ${tuning.maxAllies} 個，無法再結盟`;
+        case 'PROPOSAL_BLOCKED': return `${name} 近期不願再議結盟`;
+        case 'REJOIN_BLOCKED': return `${name} 曾遭毀約，暫不願重新結盟`;
+        case 'NOT_ALLIED': return `${name} 並未結盟`;
+    }
+}
 
 export class RivalDiplomacyController {
     private _index = 0;
@@ -52,7 +80,7 @@ export class RivalDiplomacyController {
     public constructor(private readonly _deps: RivalDiplomacyDeps) {}
 
     public get selectedId(): string {
-        return NATION_DEFS[this._index].id;
+        return UI_NATION_DEFS[this._index].id;
     }
 
     public select(index: number): void {
@@ -71,12 +99,29 @@ export class RivalDiplomacyController {
     }
 
     public async alliance(): Promise<void> {
-        const result = proposeAlliance(this._deps.world(), this.selectedId);
-        if (result.ok) {
-            this._deps.recordDiplomacy?.('alliance', this.selectedId, result.message);
-            await this._deps.setWorld(result.world);
+        const id = this.selectedId;
+        const world = this._deps.world();
+        const name = nationDef(id)?.name ?? id;
+        const result = proposeAlliance(
+            toTreatyWorld(world),
+            id,
+            { season: this._deps.season?.() ?? UNKNOWN_SEASON, playerPower: this._deps.playerPower?.() ?? 0 },
+            this._deps.random,
+        );
+        if (!result.ok) {
+            this._lines = [allianceBlockedMessage(result.reason ?? 'UNKNOWN_NATION', name, world.nations.find((n) => n.id === id)?.relation ?? 0)];
+            return;
         }
-        this._lines = [result.message];
+        if (result.accepted) {
+            const message = formatAllianceFormed(id, name);
+            this._deps.recordDiplomacy?.('alliance', id, message);
+            await this._deps.setWorld(fromTreatyWorld(world, result.world));
+            this._lines = [message];
+            return;
+        }
+        // 被拒：邦交不扣，但記下冷卻（proposalBlockedUntil）
+        await this._deps.setWorld(fromTreatyWorld(world, result.world));
+        this._lines = [`${name} 婉拒結盟，${allianceTreatyTuning().refuseBlockSeasons} 季內不再提議`];
     }
 
     public async war(): Promise<void> {
@@ -108,14 +153,14 @@ export class RivalDiplomacyController {
 
     /** 各勢力君主武將 id（依按鈕順序），供列表畫小頭像 */
     public leaderIds(): string[] {
-        return NATION_DEFS.map((def) => def.leaderId);
+        return UI_NATION_DEFS.map((def) => def.leaderId);
     }
 
     public getFlowView(): RivalDiplomacyFlowView {
         const world = this._deps.world();
         const texts: Record<string, string> = {};
         const enabled: Record<string, boolean> = {};
-        NATION_DEFS.forEach((def, i) => {
+        UI_NATION_DEFS.forEach((def, i) => {
             const state = world.nations.find((n) => n.id === def.id);
             const tier = state ? RELATION_TIER_LABEL[relationTier(state)] : '';
             texts[`btnNation${i}Label`] = `${i === this._index ? '▶ ' : ''}${def.name}（${tier}）`;

@@ -24,9 +24,9 @@
         "id": "summaryBand",
         "widget": {
           "top": 192,
-          "left": 240
+          "left": "15%"
         },
-        "width": 360,
+        "width": 320,
         "height": 88,
         "skinSlot": "strategist.band.bg",
         "children": [
@@ -53,16 +53,16 @@
             ]
           }
         ],
-        "_doc": "PROG-2-10290：軍師提示橫幅從左上角（top 96，與頂欄、資源列緊貼）下移到虎符卡右側、資源列（BattleResourceBar，top 108＋高 76＝184）之下（left 240, top 192），寬 360 在直式 607 寬畫面也放得下；高 88＝三行 22px 小字，過長由 StrategistHudComposite 改成可捲動。"
+        "_doc": "PROG-2-10290：軍師提示橫幅從左上角（top 96，與頂欄、資源列緊貼）下移到虎符卡右側、資源列（BattleResourceBar，top 108＋高 76＝184）之下（left 15% 設計寬、top 192；PROG-2-10881 虎符列加寬到 14% 後改成比例錨點，永遠在虎符列右側），寬 320 在直式 607 寬畫面也放得下；高 88＝三行 22px 小字，過長由 StrategistHudComposite 改成可捲動。"
       },
       {
         "type": "container",
         "name": "WisdomColumn",
         "widget": {
-          "top": 96,
+          "bottom": 184,
           "right": 12
         },
-        "width": 360,
+        "width": 280,
         "height": 36,
         "children": [
           {
@@ -73,7 +73,7 @@
               "left": 0,
               "top": 0
             },
-            "width": 360,
+            "width": 280,
             "height": 36,
             "skinSlot": "strategist.wisdom.hit",
             "children": [
@@ -100,7 +100,7 @@
               "left": 16,
               "top": 0
             },
-            "width": 150,
+            "width": 120,
             "height": 36,
             "text": "",
             "styleSlot": "strategist.label.wisdom.name",
@@ -114,13 +114,13 @@
               "right": 16,
               "top": 0
             },
-            "width": 150,
+            "width": 120,
             "height": 36,
             "text": "",
             "styleSlot": "strategist.label.wisdom.value"
           }
         ],
-        "_doc": "B1 (PROG-2-10133)：智謀條改 360×36 膠囊，字壓在條內（左名稱右數值）。膠囊外框與填充由 StrategistHudComposite 以 Graphics 繪製；WisdomTrack/WisdomFill 保留為全透明定位節點。"
+        "_doc": "PROG-2-10842：智謀條由右上（top 96）移到指令座（ActionCommandRoot，bottom 20、高 156）正上方，bottom 184（離指令座上緣 8）、右緣 12，與計謀點數（TacticsBtn 文字）成組；只改位置，不改數值。B1 (PROG-2-10133)：智謀條改 36 高膠囊，字壓在條內（左名稱右數值）。PROG-2-10797：寬由 360 縮為 280（右側 12 不變），避免蓋住敵方騎馬武將名牌；名稱／數值框各 120 寬（左右各留 16，中間留 8），最長字（英文 Wisdom、數值 100/100）在 22px 粗體下不會被截。膠囊外框與填充由 StrategistHudComposite 以 Graphics 繪製；WisdomTrack/WisdomFill 保留為全透明定位節點。"
       }
     ]
   }

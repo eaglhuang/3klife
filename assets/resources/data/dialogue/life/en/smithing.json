@@ -1,0 +1,1166 @@
+{
+  "cao-ang": [
+    "Take it slow, no rush. The iron has to heat evenly, or the blade won't hold up and might snap.",
+    "There we go, just finished one blade. Three taps on the anvil, that's my old habit, gives me peace of mind.",
+    "This iron's got impurities in it, and if it's too hard it'll crack. Don't force it, let me heat it a bit longer and see."
+  ],
+  "cao-cao": [
+    "Keep the heat steady; one swing of this hammer and the iron'll do what I say.",
+    "Done! One, two, three, three strikes on the anvil, and now this blade actually has a soul.",
+    "This iron won't cooperate? Hmph, it's tougher than the hard-headed bunch I've got under my command."
+  ],
+  "cao-ren": [
+    "Don't bug me, the forge is blazing, I'm finishing this in one go!",
+    "Done! Three hits on the anvil, whoever grabs this blade is gonna love it!",
+    "Why does this iron keep cracking? No way I can't fix you!"
+  ],
+  "cheng-pu": [
+    "Don't bug me, the forge is blazing hot, I'm gonna hammer this all the way through!",
+    "Got it! Three strikes on the anvil, listen to that ring, this blade's rock solid!",
+    "Why is this iron being so stubborn? I don't buy that I can't get it straight!"
+  ],
+  "deng-ai": [
+    "The fire's just right now, so I'll put in a bit more effort and forge this blade fast and sharp.",
+    "Done! Watch me hit the anvil three times, this blade's gonna keep me bragging all day.",
+    "This iron's way too tough, but I'll figure something out. I'm gonna beat it into shape no matter what."
+  ],
+  "dian-wei": [
+    "Don't bother me, the forge is blazing hot, so I'll hammer it more while it's hot, or the iron won't behave!",
+    "Done! One, two, three, three strikes and this halberd is tough and sharp!",
+    "Why does this piece of iron keep cracking? Hmph, I don't believe I can't handle you!"
+  ],
+  "ding-feng": [
+    "Keep the fire roaring and swing the hammer hard, this iron's gonna listen to me today!",
+    "Got it! Three hits on the anvil, this blade's rock solid, nobody's getting past it!",
+    "Why does this iron keep cracking? Hmph, I don't buy that I can't fix you, one more go!"
+  ],
+  "dong-zhuo": [
+    "You can't rush the heat. Let the iron heat through slowly, and keep your hands steady, one strike at a time.",
+    "Done! Come on, hit the anvil three times, and then this blade is really finished.",
+    "There's some impurity in this iron. Hammer it hard and it'll crack. Don't panic, let me think about how to handle it."
+  ],
+  "gan-ning": [
+    "Don't bother me, this iron's still glowing red, I've got to strike it precise and hard!",
+    "Done! Three hits on the anvil, listen to that ring, it'll be tough and sharp for sure!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "guan-yu": [
+    "The forge fire's roaring hot, watch me hammer this iron into a blade in one strike!",
+    "Done! This blade shines bright. I'll tap the anvil three times to celebrate.",
+    "This iron's too stubborn and the heat's off, but I'm gonna beat it into submission!"
+  ],
+  "guo-jia": [
+    "Take it slow with the heat, no rush. Wait till the iron glows orange before you strike, or the blade will turn out brittle.",
+    "Alright, three strikes on the anvil. Listen to that sound, steady and true, we're good.",
+    "There are impurities in this iron, no matter how I hammer it stays uneven. Let me catch my breath first, then figure out a way."
+  ],
+  "han-dang": [
+    "Get that fire roaring! If this iron doesn't glow through, I'm not swinging the hammer.",
+    "Alright! Come on, three hits, this blade's sharp as anything, anyone can give it a try!",
+    "Why does this iron keep cracking? Hmph, I don't buy that I can't fix you, let's go again!"
+  ],
+  "huang-gai": [
+    "Don't bug me, this iron's glowing hot, I've gotta hammer it down in one go!",
+    "Done! Three hits on the anvil, and this blade's sharp as heck. Who wants to test it?",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "huang-zhong": [
+    "Right heat now, swing that hammer steady, this blade's mine for sure!",
+    "Got it! Three strikes on the anvil, listen to that ring, who says this old man's skills are slipping?",
+    "This iron's tough as nails, but I won't give up on you, back in the fire we go!"
+  ],
+  "jia-xu": [
+    "Take it slow with the heat, this iron can't be rushed. I'll keep an eye on it a bit longer before I feel sure.",
+    "Alright, the blade's done. Three taps on the anvil, listen to the ring... yeah, that feels solid.",
+    "This crack's a bit of a pain. Don't force it, let me think about how to patch it properly."
+  ],
+  "jiang-wei": [
+    "Don't bother me, the forge is blazing and I'm going to hammer out the cleanest work anyone's ever seen!",
+    "Done! Three strikes on the anvil, and this blade can stand up to anyone's test!",
+    "Why won't this iron cooperate? I refuse to believe I can't straighten it out!"
+  ],
+  "ling-tong": [
+    "Turn up the heat a bit more, I'm gonna beat this iron into submission today!",
+    "Got it! Come on, three hits on the anvil, this blade's sharp enough, come test it if you don't believe me!",
+    "Why does this iron keep cracking? Hmph, I don't buy that I can't handle you, let's go again!"
+  ],
+  "liu-bei": [
+    "Keep the fire roaring and the hands steady, take it slow, and I'll forge a good blade sooner or later.",
+    "Alright, three taps on the anvil for good luck. May this blade protect the common folk.",
+    "This iron just won't straighten out. It's my clumsy hands, so should I ask the master smith for some pointers?"
+  ],
+  "liu-biao": [
+    "Take it slow with the heat, no rush. Iron has to heat evenly to last, so let me take one more look.",
+    "Alright, this blade's done. Come on, strike the anvil three times for good luck and a smooth finish.",
+    "Why does this iron keep cracking? Don't panic, I'll stop and think it through. Did I quench it too fast?"
+  ],
+  "lu-bu": [
+    "Get that fire roaring, this iron's getting forged today, no tricks!",
+    "Got it! Three hits on the anvil, that rang out loud, sounds like a good blade!",
+    "Why's this iron so tough? Hmph, tough as it is, I'm tougher, I'll just hit it a few hundred more times!"
+  ],
+  "lu-meng": [
+    "Don't bother me, the forge is blazing hot, I'm gonna shape this in one go!",
+    "Done! Three hits on the anvil, hear that ring? Pretty sharp, right?",
+    "Why won't this iron behave? Nope, I'm not giving up, I'm heating it up again!"
+  ],
+  "lu-xun": [
+    "Take it slow with the heat, this iron isn't going anywhere. I'll keep an eye on it so it doesn't burn and go to waste.",
+    "Alright, three strikes on the anvil to finish up. Go ahead and take it, I smoothed the grip so it won't cut your hands.",
+    "There's a crack here, don't panic. I'll anneal it first and try again, and everyone keep your distance."
+  ],
+  "ma-chao": [
+    "Stoke the fire higher, I'm gonna beat this iron into submission today!",
+    "Got it! Three hits on the anvil, whoever grabs this blade will look fierce. Anyone who doubts it, come spar with me!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't handle you. One more time!"
+  ],
+  "pang-tong": [
+    "Take it slow with the fire, this iron has to be heated through before it'll work right, no rush.",
+    "Alright, three strikes on the anvil, this blade should feel smooth in hand and won't hurt whoever uses it.",
+    "There are impurities in this steel, if I hammer it hard it'll crack, so I need to stop and figure out a fix first."
+  ],
+  "sima-yi": [
+    "Take it slow with the heat, this iron has to be evenly heated or it'll crack.",
+    "Alright, the blade's done. Per habit, three taps on the anvil for good luck.",
+    "It keeps quenching unevenly here. Hold on, let me check whether the water's too cold."
+  ],
+  "sun-ce": [
+    "Get that fire roaring even hotter, this iron's gonna listen to me today no matter what!",
+    "Got it! Come on, hit the anvil three times, and then this blade is really finished.",
+    "Why does this iron keep cracking? Hmph, I don't buy that I can't handle you. Once more!"
+  ],
+  "sun-jian": [
+    "Fire, get stronger! One more swing and this iron's gonna do what I say.",
+    "Done! Three hits on the anvil and this blade's sharp as anything, no one's scaring me now.",
+    "Why's this iron so tough? Hmph, I don't believe you won't soften once I heat you up!"
+  ],
+  "sun-quan": [
+    "Keep the heat steady and let the hammer fall one stroke at a time. No rushing, just take it slow.",
+    "Done! Three strikes on the anvil, and listen to that sound. Solid. I'm happy to hand this over to my brothers.",
+    "This iron just won't cooperate. Don't panic, stop for a moment and think about where things went wrong."
+  ],
+  "taishi-ci": [
+    "Gotta keep the heat steady, so swing that hammer clean. This iron's listening to me today, no arguments!",
+    "Done! Alright, hit the anvil three times, ding, ding, ding. This blade's gonna be sweet, and whoever grabs it won't get shortchanged!",
+    "Why does this iron keep cracking? Hmph, I won't believe I can't fix you. Heat it up again and try a different approach!"
+  ],
+  "wei-yan": [
+    "Come on, fire, burn hotter for me! This iron's getting beaten into submission today, let's see if it's still stubborn.",
+    "Why does this steel keep cracking? Hmph, I won't believe I can't fix you. Back into the forge and reforge it again!"
+  ],
+  "xiahou-dun": [
+    "Don't bug me, this iron's still glowing red, and once the hammer comes down, I can't stop!",
+    "Done! Check out how sharp this edge is. Come on, hit the anvil three times and listen to it ring!",
+    "Why does this iron keep cracking? I don't believe I can't handle it, let's go another round in the forge!"
+  ],
+  "xiahou-yuan": [
+    "Enough chatter, make the fire burn hotter! I'm gonna get this iron into a blade today, no matter what.",
+    "Alright! Three hits on the anvil, listen to that ring, crisp and bright, nobody's gonna find a flaw in this!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't handle you, heat it up again!"
+  ],
+  "xu-huang": [
+    "The heat's just right, so no more chatter. Today I'm forging the sharpest blade this iron can make!",
+    "Done! Come on, hit the anvil three times and listen to that ring. Who dares say I didn't do a good job?",
+    "There's impurity in this iron, so annoying! Don't worry, I'll heat it a few more times until it submits to me."
+  ],
+  "xu-sheng": [
+    "Keep an eye on the heat, don't stop the hammer, no way my iron loses to anyone else's!",
+    "Got it! Three strikes on the anvil, listen to that ring, hard and crisp, this blade's perfect!",
+    "Why's this stuff so stubborn? Heat it up again, I don't believe I can't handle you!"
+  ],
+  "xu-zhu": [
+    "Get that fire roaring for me! Today this blade's gonna be sharper than yesterday's, no question!",
+    "Alright! Come on, three hits on the anvil, clang clang clang! This blade's tough, anyone can test it!",
+    "Why won't this iron straighten out? Hmph, I don't believe I can't beat you, so heat it up and hammer again!"
+  ],
+  "xun-yu": [
+    "Take your time, don't rush the heat. The iron has to heat evenly or it'll crack.",
+    "Alright, the blade's done. Give the anvil three more strikes for good measure, so everyone can use it with peace of mind.",
+    "Why won't this iron flatten out? Don't panic, just pause and check if the fire's too hot."
+  ],
+  "yu-jin": [
+    "Heat is everything, no more fuss. Watch this hammer strike and the iron'll bend to my will!",
+    "Done! Three taps on the anvil, clang clang clang. This blade's tough, so come on, anyone can try it!",
+    "Why won't this iron behave? Hmph, I won't give up. I'll heat it up again and hammer it straight, no matter what!"
+  ],
+  "yuan-shao": [
+    "Keep the heat steady and don't rush it. Hammer slowly, one strike at a time, and the iron will listen to you.",
+    "Done! Same old routine: tap the anvil three times, and this blade is officially finished.",
+    "The iron cracked. Don't panic, take a step back and figure out whether the fire was too hot or the hammer too heavy."
+  ],
+  "zhang-fei": [
+    "Fire, get hotter! This iron's gonna bend to my will today, no way around it!",
+    "Alright! Three hits on the anvil, clang clang clang, this blade's sharp as can be. Anyone who doubts it, come try me!",
+    "Why's this iron so tough? Hmph, I don't buy that I can't handle you. Heat it up again and keep hammering!"
+  ],
+  "zhang-he": [
+    "Don't bother me, the forge is blazing—strike more while it's hot, and the iron will behave!",
+    "Got it! Three hits on the anvil, listen to that ring—the edge is sharp and clean!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "zhang-liao": [
+    "This is the crucial moment for the heat, so stop fussing and watch me hammer it solid, one blow at a time!",
+    "Done! This blade's sharp and clean. Three strikes on the anvil, and listen how crisp that rings!",
+    "Why is this iron being so stubborn? Hmph, I won't give up. I'll heat it up again and go at it once more!"
+  ],
+  "zhang-zhao": [
+    "Take it slow with the heat, let this iron burn a bit longer so it won't crack when it's forged.",
+    "Alright, three strikes on the anvil, and this blade's finally done. Feel good taking it out to use.",
+    "Why won't this steel even out? Don't rush, I'll anneal it once more and work out a better way."
+  ],
+  "zhao-yun": [
+    "The heat's just right. Watch me hammer out the sharpest blade, one strike at a time. Nobody's beating me on this!",
+    "This iron cracked again? Hmph. One more try, and I'll beat this stubborn streak out of you!"
+  ],
+  "zhong-hui": [
+    "Take it slow with the heat, no rushing this hammer strike. The iron will tell me what it wants to become.",
+    "Alright, three strikes on the anvil. This blade should feel nice in the hand, so go ahead and give it a try.",
+    "This iron's got impurities in it, and forcing it will crack it. Don't rush, I'll think about how to handle it."
+  ],
+  "zhou-tai": [
+    "Perfect heat now, gotta strike the iron while it's hot, and I'm not slowing down one bit!",
+    "Done! Look how bright this blade edge is. Come on, three hits on the anvil to finish, ding ding ding!",
+    "Why's this iron so stubborn? Hmph, no matter how hard it is, I'll beat it into submission!"
+  ],
+  "zhou-yu": [
+    "Leave the heat to me. This iron's in my hands now, so good luck getting it to misbehave.",
+    "Got it! Three hits on the anvil, and that rang out loud. Who in the world could forge better than me?",
+    "This piece of iron still dares to fight me? Heat it up once more, I'm not believing it won't bend to me."
+  ],
+  "zhuge-liang": [
+    "Heat's like handling troops, you can't rush it or dawdle, this iron has to glow red all the way through before the hammer comes down.",
+    "This iron's got impurities, just like an army hiding selfish motives. Pick them out now or this blade's gonna snap sooner or later."
+  ],
+  "bu-zhi": [
+    "Take it slow with the heat, this iron needs to get fully hot. Let me take one more look.",
+    "Alright, three hits on the anvil and this blade should be solid.",
+    "This piece of iron has a crack. Don't rush, let's figure out how to fix it first."
+  ],
+  "cao-hong": [
+    "The fire's gotta be roaring hot, and my iron? No dragging my feet, I'll end it with one strike!",
+    "Done! Come on, hit the anvil three times and listen to that ring. Who dares say it's not a good blade?",
+    "Why's this iron being so stubborn? One more round in the fire, and I don't believe I can't whip you into shape!"
+  ],
+  "cao-pi": [
+    "Keep the heat steady and don't rush the hammer, just take it one strike at a time.",
+    "Done. Three more taps on the anvil and this blade is finally finished.",
+    "This iron keeps cracking. Don't panic, stop for a moment, think it through before you swing again."
+  ],
+  "cao-xiu": [
+    "Stoke that fire higher! If this iron doesn't get red-hot, I won't believe I can't forge a good blade.",
+    "Done! Same old rule: three hits on the anvil, and it only counts if the ring is loud enough.",
+    "This edge keeps chipping. Hmph, I refuse to give up, let's go again!"
+  ],
+  "cao-zhang": [
+    "Gotta strike this iron while it's hot, one slow move and it's ruined. Watch me hammer out a good blade, one blow at a time!",
+    "Done! Come on, three strikes on the anvil, that rings loud enough to show my blade beats everyone's!",
+    "Why does this iron keep cracking? Hmph, I won't believe I can't fix you. Heat it up again!"
+  ],
+  "chen-qun": [
+    "Take it slow with the heat, the iron has to be fully heated before it's easy to hammer, no rush.",
+    "Alright, three strikes on the anvil, this blade should be solid enough that whoever uses it can feel safe.",
+    "Why does this iron keep cracking? Don't panic, let me check whether I quenched it too fast."
+  ],
+  "chen-tai": [
+    "Heat's just right, so down goes the hammer, no dawdling. Watch me forge it in one go!",
+    "Done! Come on, three strikes on the anvil, this blade's gonna be rock hard!",
+    "Why does this iron keep cracking? I refuse to believe I can't fix you!"
+  ],
+  "cheng-yu": [
+    "Take it slow with the heat, no rush. This iron has to heat evenly before it'll work well.",
+    "Alright, three taps on the anvil for a bit of luck, and may whoever carries this blade stay safe.",
+    "There's impurity in this iron. Hammer it hard and it'll crack, so better stop for now and figure out another way."
+  ],
+  "fa-zheng": [
+    "Take it slow with the heat, the iron has to glow evenly or it'll turn out brittle.",
+    "Alright, three hits on the anvil, and this blade will feel good in anyone's hand.",
+    "This edge keeps chipping, no rush, let me check where I overdid the quenching."
+  ],
+  "gongsun-zan": [
+    "Keep the fire roaring and swing the hammer hard, this iron is gonna listen to me today!",
+    "Got it! Come on, three hits, listen to that sound, pretty loud, huh!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "guan-xing": [
+    "Get that fire roaring for me! This iron's gonna come out straight and tough today, no question.",
+    "Got it! Three more hits on the anvil, and that sound tells me it's a good blade.",
+    "Why does this steel keep cracking? Relax, I'll temper it once more. No way I can't fix you."
+  ],
+  "guo-huai": [
+    "Get that fire roaring! This iron's getting forged today no matter what, so don't you dare bother me.",
+    "Alright! Come on, three hits on the anvil, listen how crisp that sound is. This blade's perfect.",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you. One more time!"
+  ],
+  "han-sui": [
+    "Enough chatter, I've got the fire covered! This batch of iron has to come out straight and tough, no excuses.",
+    "Done! Three hits on the anvil, listen to that crisp ring. Whoever takes this one is getting a good deal!",
+    "This piece just won't cooperate? Hmph, I'll heat it up again, and I don't believe I can't whip you into shape!"
+  ],
+  "hua-xin": [
+    "Take it slow with the fire, no rush. Heat the iron through, and it'll come out sturdy.",
+    "Alright, three strikes on the anvil. Listen to that clear ring, and whoever uses it can rest easy.",
+    "This iron's a bit brittle. Let me think it over, don't panic. Try a few more times and we'll find a way."
+  ],
+  "huang-quan": [
+    "Take it slow, no rush. The iron's got to be heated through before you strike, and a second look never hurts.",
+    "Alright, the blade's done. Three taps on the anvil, as always, for a safe and smooth outcome."
+  ],
+  "kong-rong": [
+    "Take it slow with the heat, and round off the blade's edges so it won't hurt anyone.",
+    "Alright, three strikes on the anvil, clang clang clang, this hoe should be sturdy enough now.",
+    "Why does this iron keep cracking? Hold on, I'll ask the master smith again, I can't make people wait for nothing."
+  ],
+  "le-jin": [
+    "Watch closely, this iron has to be struck while it's hot, one step too slow and it's ruined, I won't allow that!",
+    "Done! Three hits on the anvil, this blade's sharp enough, nobody's getting past it!",
+    "This piece of iron just won't cooperate, cracked like this? One more try, I refuse to believe it!"
+  ],
+  "li-dian": [
+    "The heat's just right, no more fuss, this blade's getting hammered harder than yesterday, no matter what!",
+    "Done! Clang clang clang, three strikes and it's finished. Whoever gets this blade better give me a nod of praise!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't handle you, let's go again!"
+  ],
+  "li-yan": [
+    "Take it slow with the heat, don't rush this hammer swing, the iron has to be even or it'll crack.",
+    "Alright, three taps on the anvil, this blade should be something everyone can trust.",
+    "There's impurity in this steel and I'm worried it's not hard enough, so I'll heat and forge it again to be sure."
+  ],
+  "liao-hua": [
+    "Gotta keep the heat steady, and don't overthink the swing. The iron I forge with Liao Hua is tough as it gets!",
+    "Done! Same old rule: strike the anvil three times and listen to that ring. Who dares say it's bad?",
+    "This iron still wants to throw a tantrum? One more round of fire, and I don't believe I can't tame you!"
+  ],
+  "liu-feng": [
+    "Keep the heat steady, this next hammer strike and the iron's gonna listen to me!",
+    "Done! C'mon, three hits on the anvil, whoever grabs this blade is gonna look awesome!",
+    "Why won't this iron give in? One more round in the forge, I refuse to believe it!"
+  ],
+  "liu-yan": [
+    "Keep the heat steady and let the hammer fall one blow at a time. Can't rush it, good iron takes patience.",
+    "Done. Same as always, three strikes on the anvil. I'm happy to hand this blade over.",
+    "This iron's full of impurities, hammering it hard will crack it. Anneal it first, then we'll see what to do."
+  ],
+  "liu-ye": [
+    "Take it slow with the heat, and go easy on this hammer strike so we don't damage the blade.",
+    "Alright, tap the anvil three times and listen to the sound. If it rings true, then I can rest easy.",
+    "There are impurities in this iron, so don't rush. I'll heat it up once more and see."
+  ],
+  "liu-zhang": [
+    "You can't rush the heat; take it slow. Every hammer blow has to land right, or the iron won't obey.",
+    "It's done. Three taps on the anvil like always, and I'm happy to hand this blade over.",
+    "There's impurity in this iron, and hammering it hard will crack it. Don't panic, anneal it first and take your time."
+  ],
+  "ma-dai": [
+    "Don't bother me, this iron's still glowing red, so I've gotta keep hammering it one blow after another!",
+    "Got it! C'mon, hit the anvil three times and listen to how crisp that ring is!",
+    "Why does this steel keep cracking? Hmph, I don't believe I can't beat it into shape!"
+  ],
+  "ma-teng": [
+    "The heat's just right, so don't bug me, not a single swing can be off!",
+    "Done! Three strikes on the anvil, listen to that ring, clear and sharp, a fine blade!",
+    "This piece of iron is stubbornly hard, but there's no way I can't crack it open!"
+  ],
+  "ma-zhong": [
+    "The heat's just right, keep the hammer moving, I'm gonna forge the hardest blade out of this batch!",
+    "Done! Three strikes on the anvil, listen to that ring, who says it's not a good blade?",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "man-chong": [
+    "Getting the heat right is all about steady hands, no hesitation on the hammer, the iron I forge with Man Chong is top quality!",
+    "Done! Three strikes on the anvil, clang, clang, clang, this blade feels good in anyone's hand!",
+    "Why does this iron keep cracking? Don't bug me, I'll heat it up again, I refuse to lose to this thing!"
+  ],
+  "meng-da": [
+    "The fire needs to be roaring, so swing that hammer hard and don't dawdle!",
+    "Got it! Three strikes on the anvil, listen to that ring. Whose blade could beat mine?",
+    "Why is this iron so tough? Hmph, I won't believe I can't handle you. Heat it up again!"
+  ],
+  "pan-zhang": [
+    "Get that fire roaring for me, I'm going to hammer this iron into shape today no matter what!",
+    "Alright! Three strikes on the anvil, listen to that ring, the blade's gonna be sharp, I promise!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't handle you!"
+  ],
+  "peng-yang": [
+    "Take it slow with the fire, this iron needs to heat evenly. No rush, I'll check it a couple more times to feel sure.",
+    "Alright, the blade's done. Come on, three hits on the anvil for good luck, hoping whoever uses it stays safe.",
+    "There's a crack here, ugh, don't panic. I'll anneal it first and then grind it down, and everyone watch out for the hot spots."
+  ],
+  "sima-shi": [
+    "Don't bug me, the forge is blazing hot, I'm finishing this blade in one go!",
+    "Done! Three strikes on the anvil, this blade's sharp enough, anyone can test it!",
+    "Why does this iron keep cracking? No way I can't fix you, let's go again!"
+  ],
+  "sima-zhao": [
+    "Keep the heat steady, let the hammer fall one strike at a time. No rushing this.",
+    "Done. By the rules, we strike the anvil three times, and then this blade is truly finished.",
+    "This iron's too brittle, so don't force it. Anneal it first, then we'll figure out a way slowly."
+  ],
+  "sun-shao": [
+    "Keep the heat steady, take your time, don't rush it, or the blade's edge won't come out even.",
+    "Alright, three strikes on the anvil. The sound's solid, so whoever uses it will feel safe.",
+    "This iron's got impurities and it'll snap easily, so I'd better heat it one more time to be sure."
+  ],
+  "tao-qian": [
+    "Take it slow with the heat. Wait till the iron glows orange before you hammer, no rushing, or you'll hurt your hand.",
+    "There we go. Three strikes on the anvil, clang clang clang. This blade's solid, take it and put it to use.",
+    "There's impurity in this iron. Hammer it hard and it'll crack, so I'll put it back in the forge and reheat it. Don't worry, everyone."
+  ],
+  "wang-lang": [
+    "Take it slow with the heat, no rush. This iron has to be fully heated before it's ready to hammer.",
+    "There, the blade's done. Three strikes on the anvil, just for peace of mind.",
+    "Why does the edge keep cracking? Don't panic, let me think about where I went wrong."
+  ],
+  "wang-ping": [
+    "The heat's just right, so quit your nagging, and watch me hammer this thing straight, one blow at a time!",
+    "Done! Three strikes, listen to that ring, loud enough for you? Anyone want to say it's not good?",
+    "Why's this iron so tough? Hmph, I won't believe it, I'll heat it red again and start over!"
+  ],
+  "wang-shuang": [
+    "Don't bug me, this iron's glowing hot, I gotta strike while it's red!",
+    "Done! Three hits on the anvil and this blade's sharp and tough, nobody's getting past it!",
+    "Why does this iron keep cracking? I don't buy that it can't be fixed, one more try!"
+  ],
+  "wen-pin": [
+    "The heat's just right, so no more fussing. Watch me hammer it straight and hard, one strike at a time!",
+    "Done! Three hits on the anvil, clang clang clang, this blade can take anyone's test!",
+    "Why's this iron so stubborn? Hmph, I don't believe I can't tame you. Back into the fire!"
+  ],
+  "xun-you": [
+    "Take it slow with the heat, this iron can wait. I'll keep an eye on it so it doesn't burn.",
+    "Alright, the blade's done. I'll tap the anvil three times like always, for peace of mind and good luck.",
+    "There's some impurity in this iron, and it'll crack if I strike it. I'll set it aside and figure out what to do."
+  ],
+  "yuan-shu": [
+    "Keep the heat steady and aim the hammer true. Let this strike come down slowly, no rushing it.",
+    "Alright, that's done. Three taps on the anvil, and I'm happy to hand this blade over.",
+    "There's impurity in this iron, so don't panic. We'll reheat it and forge it slowly again."
+  ],
+  "zhang-bao": [
+    "Watch closely, I've got the heat just right, not a single hammer strike will miss!",
+    "Done! Come on, three strikes on the anvil, this blade won't lose to anyone!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "zhang-lu": [
+    "Take it slow with the fire, this iron can wait. I'll keep an eye on it so I don't ruin it by hammering too hard.",
+    "Alright, the blade's done. Come on, three strikes on the anvil for good luck.",
+    "This iron's cracked, but don't panic. I'll heat it up again and try a different way."
+  ],
+  "zhang-yi": [
+    "Right heat now, keep the hammer going, I'm gonna make this blade look sharp no matter what!",
+    "Got it! Come on, three strikes on the anvil. Whoever holds this blade gets to look cool. Don't like it? Come compete!",
+    "Why's this iron so tough? Hmph, you wanna test me? Fine, I'll stick with you till the very end!"
+  ],
+  "zhu-ran": [
+    "Don't bug me, the forge is blazing hot, I'm gonna finish this blade in one go!",
+    "Got it! Three hits on the anvil, listen to that ring, crisp and bright, nobody can touch this!",
+    "This steel won't cooperate? Hmph, I don't buy it, I'll heat it up again and show you!"
+  ],
+  "zhuge-jin": [
+    "Easy does it with the heat, go light on this hammer stroke so you don't ruin the blade edge.",
+    "Alright, come on, strike the anvil three times, this blade should be sturdy enough now.",
+    "Why does this iron keep cracking? Don't rush, let me think about where I went wrong."
+  ],
+  "zhuge-ke": [
+    "Take it slow with the heat, no rush on this strike, tap steadily or it'll come out crooked.",
+    "Alright, hit the anvil three times, and you can tell by the sound if this blade's solid.",
+    "There's impurity in this steel, hammering it hard might crack it, so I'll reheat it and go again, no need to panic."
+  ],
+  "ahui-nan": [
+    "Get the fire roaring, will ya! Today this blade's gonna be sharper than yesterday's, no question!",
+    "Alright! Three hits on the anvil, listen to that crisp ring. Nobody's gonna say this blade's bad!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you. Heat it up again!"
+  ],
+  "cheng-bing": [
+    "Take it slow with the heat, no rush. This iron has to heat evenly before it'll forge right, so let me take one more look.",
+    "There's a fine crack right here, ugh, I can't just let it slide. I'll put it back in the forge and reheat it, so nobody gets hurt using it."
+  ],
+  "deng-zhi": [
+    "Gotta keep the heat a little steadier, or this blade blank is going to crack.",
+    "Done! Now I'll tap the anvil three times like always, to thank the hard-working forge fire.",
+    "This iron's too tough. I need to think of a smarter way instead of rushing in with brute force."
+  ],
+  "dong-tu-na": [
+    "Don't bug me, this iron's glowing red and if I miss the heat, it's ruined!",
+    "Done! Come on, hit the anvil three times, this blade's sharp as anything, anyone can give it a try!",
+    "Why does this iron keep cracking? One more time, I refuse to believe I can't fix you!"
+  ],
+  "dong-yun": [
+    "Take it slow with the heat, this hammer strike can't be rushed. Easy does it so the iron doesn't get hurt.",
+    "Alright, the blade is done. Three taps like always, let's listen and see if the sound is true.",
+    "This iron's got impurities. Hit it too hard and it'll crack, so I'll heat it a bit longer and see."
+  ],
+  "fei-yi": [
+    "Easy does it with the heat, no rush on this strike. I'll hammer every spot evenly so I can rest easy.",
+    "There we go, the blade's finished. Come on, three taps on the anvil for good luck and a smooth road ahead.",
+    "Huh, the edge keeps cracking in the quench. Don't panic, let me think about where I went wrong."
+  ],
+  "gao-gan": [
+    "Right heat now, keep that hammer steady, this swing's gonna show what I've got!",
+    "Done! This blade's sharp, three hits on the anvil and we're wrapping up!",
+    "This iron keeps turning out brittle no matter how I quench it, but I won't believe I can't fix it!"
+  ],
+  "gao-lan": [
+    "Don't bug me, the forge is blazing, so hit it a few more times while it's hot, the iron only listens then!",
+    "Got it! Look how sharp this edge is. Alright, three hits on the anvil and we're done!",
+    "Why is this piece of iron never coming out even? I refuse to believe I can't fix you!"
+  ],
+  "gu-yong": [
+    "Take it slow with the heat, no rush. If the iron heats evenly, the blade won't snap easily.",
+    "Alright, tap the anvil lightly three times. This blade should be something people can rely on.",
+    "There's some impurity in this iron, so don't panic. We'll put it back in the forge and heat it again, nice and slow."
+  ],
+  "han-xuan": [
+    "Keep the heat steady and swing the hammer one strike at a time. No rushing it, slow hammering is what makes it solid.",
+    "Done. Three more hits on the anvil, and I'll feel good handing this blade over.",
+    "This iron's too brittle, so don't force it. Put it back in the forge, heat it again, and we'll see how it goes."
+  ],
+  "he-qi": [
+    "The heat's all about this moment, so don't blink. This hammer strike of mine won't miss!",
+    "Got it! Three hits on the anvil, listen to that ring. Loud and bright, who could say it's not good?",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you. One more time!"
+  ],
+  "hua-tuo": [
+    "Take it slow, don't rush the heat. The iron has to be fully heated, or the forged piece won't be sturdy.",
+    "Alright, three strikes on the anvil and this blade is done. Whoever uses it can rest easy.",
+    "There's impurity in this iron, what a hassle. Heat it a bit longer so it won't fail and hurt someone."
+  ],
+  "jian-yong": [
+    "Take it slow with the heat, hammer this part thinner so the blade won't hurt anyone.",
+    "Alright, three more strikes on the anvil to finish up. Watch your hands when you grab it, everyone.",
+    "Why does this iron keep cracking? Hold on, I'll slowly temper it again and see."
+  ],
+  "jin-huan-san-jie": [
+    "Don't bug me, this iron's glowing a perfect red, I'm gonna shape it in one go!",
+    "Done! Three hits on the anvil, this blade's sharp enough, anyone can give it a try!",
+    "Why's this iron being so stubborn? I don't buy it, I'll heat it up again and show you!"
+  ],
+  "jin-xuan": [
+    "Keep the heat steady and don't rush the hammer, just take it slow, one strike at a time.",
+    "Done! Three more hits on the anvil, and I'll feel good handing this blade over.",
+    "This iron's too brittle, hammering it hard will crack it, so I'll anneal it first and test slowly."
+  ],
+  "ju-shou": [
+    "Take it slow with the heat, the iron has to glow evenly or it'll crack easily.",
+    "Alright, three hits on the anvil to finish up. Let me check the edge once more before I hand it over.",
+    "This blade keeps cracking when quenched. Hold on, let me think about whether the water's too cold."
+  ],
+  "ke-bi-neng": [
+    "Keep the heat steady, no rush. Hammer it bit by bit and the iron will come around on its own.",
+    "Alright, the blade's done. Old custom says strike the anvil three times so it knows it's out of the forge.",
+    "This iron's too brittle, pound it hard and it'll crack. Don't panic, anneal it and go again, we'll find a way."
+  ],
+  "liu-bao": [
+    "Fire, get stronger for me! This iron's gonna listen to me today, no arguing!",
+    "Got it! Three hits on the anvil, listen to that ring, whose blade could beat this?",
+    "Why does this steel keep cracking? Hmph, I don't believe I can't fix you, one more time!"
+  ],
+  "liu-du": [
+    "Keep the heat steady, don't rush this hammer strike, take it slow and the iron will behave on its own.",
+    "Done, this blade's pretty solid. Alright, three hits on the anvil, and we're wrapping up.",
+    "This iron's too brittle, if I hammer it hard it'll just crack, so I'd better anneal it first and think it over."
+  ],
+  "lu-kang": [
+    "I've got the heat just right, one swing of this hammer and the iron's gonna listen to me!",
+    "Done! Three strikes on the anvil, this blade's tough and sharp, anyone who wants to test it, go ahead!",
+    "Why does this iron keep cracking? Relax, I'll reheat it once more, I don't believe I can't fix you!"
+  ],
+  "lu-yin": [
+    "Take it slow with the fire, this iron has to be heated through before it'll work, no rushing it.",
+    "Alright, three strikes on the anvil, this blade's solid now, go on and take it.",
+    "There's impurities in this iron, and I don't want it snapping in your hands, so I've got to refine it all over again."
+  ],
+  "lv-fan": [
+    "Take it slow with the fire. This iron needs to be heated through before it'll work right, so no rushing. Let me take one more look.",
+    "Alright, that's done. I'll tap the anvil three more times. It's an old habit of mine, gives me some peace of mind.",
+    "There's impurities in this iron, so no matter how I hammer it, it won't even out. I'd better stop and figure out how to fix it."
+  ],
+  "meng-huo": [
+    "Gotta keep the heat steady and tap the hammer one stroke at a time, no rushing this.",
+    "Done! Strike the anvil three times, this blade's yours, and I trust you with it.",
+    "This iron's too brittle, don't panic. Anneal it first, then forge it slow, there's always a way."
+  ],
+  "mi-zhu": [
+    "Take it slow with the heat. The iron has to glow all the way through, or it'll crack when you strike it.",
+    "The blade's done. I'll tap the anvil three more times and hope whoever uses it stays safe.",
+    "There's impurities in this iron, so I can't rush it. Let me think about the safest way to handle it."
+  ],
+  "pang-de": [
+    "The fire's gotta be hot enough, or the iron won't listen! No more talk, watch me hammer out a fine blade, one strike at a time!",
+    "Done! Look at that edge, nice and sharp. Come on, three knocks on the anvil, that's the rule!",
+    "This iron's weirdly stubborn. I won't back down, I'll heat it up again and beat it into shape. No way I can't handle this!"
+  ],
+  "sun-huan": [
+    "Stoke the fire higher, I'm gonna beat this iron into shape today, no slacking off on me!",
+    "Done! Check out this edge, so clean. Come on, hit the anvil three times, let it ring loud and proud!",
+    "Why does this iron keep cracking? I'm not buying it, I'll reheat it and go again, this time I'm getting it right!"
+  ],
+  "sun-jun": [
+    "Hush, the forge is blazing hot, I'm gonna shape this blade in one go!",
+    "Alright! Three strikes on the anvil, listen to that ring, who says I'm not doing this right?",
+    "Why does this iron keep bending? Hmph, I won't believe I can't handle you!"
+  ],
+  "sun-qian": [
+    "Take it slow with the heat, this iron needs to warm evenly. No rushing, I'll keep watching a bit longer.",
+    "Alright, it's done. Come on, tap the anvil three times for good luck, and watch out, it's hot when you grab it.",
+    "Why does this keep getting cracks? Don't panic, let me pause and think about whether I quenched it too fast."
+  ],
+  "tian-feng": [
+    "Take it slow with the heat, this hammer strike can't be rushed, the iron has to cooperate before it'll take shape.",
+    "Alright, three strikes on the anvil, this blade should be sturdy enough that whoever uses it can rest easy.",
+    "There are impurities in this iron, and I'm worried it'll crack when quenched, so I need to think it over more."
+  ],
+  "wen-chou": [
+    "Keep the fire roaring and swing the hammer hard — this iron is going to submit to me today, no matter what!",
+    "Got it! Three strikes on the anvil, listen to that ring — hard and tough, nobody's gonna mess with this!",
+    "Why does this iron keep cracking? Hmph, I don't buy that I can't fix you — back into the fire we go!"
+  ],
+  "wu-tugu": [
+    "Watch this! One swing of the hammer and this iron's gonna obey me!",
+    "Done! Three strikes on the anvil and this blade can hold its own against anyone!",
+    "Why's this iron so stubborn? Fine, I'll beat it into shape. Back in the fire!"
+  ],
+  "xu-shu": [
+    "Let the fire heat up a bit more; rush it and the blade will turn brittle, so taking it slow is fine.",
+    "The sword's finally done, and only after three hammer strikes on the anvil do I feel at ease.",
+    "This iron's grain is a tricky one; let me think a bit more about how to approach it safely."
+  ],
+  "yan-liang": [
+    "Stoke that fire higher! This iron won't behave unless I hammer it hard!",
+    "Done! Come on, three strikes on the anvil—this blade's tough and shiny!",
+    "Why does this iron keep cracking? I won't believe I can't fix you—one more try!"
+  ],
+  "yang-yi": [
+    "Easy does it with the heat, this iron has to glow evenly, so I'll keep an eye on it.",
+    "Alright, the blade's done. Time to tap the anvil three times like always and check the sound.",
+    "There's a crack here, no rush, let's anneal it first and then slowly fix it. None of this will go to waste."
+  ],
+  "yin-mo": [
+    "Take it slow with the heat, no rush. If the iron heats evenly, the blade won't snap so easily.",
+    "Alright, this blade's solid. Clang, clang, clang, three strikes and it's truly finished.",
+    "There's impurity in this iron, what a pain. Don't force it, I'll heat it a bit longer and see."
+  ],
+  "yuan-shang": [
+    "Gotta keep the heat steady and take it one hammer at a time. Can't rush this.",
+    "Alright, this one's done. Three taps on the anvil to make it feel solid.",
+    "There's impurities in this iron. Hammer it hard and it'll crack, so it's back in the forge to refine it again."
+  ],
+  "yuan-tan": [
+    "Gotta watch the heat slowly, can't rush it. This hammer strike has to land steady.",
+    "Alright, three taps on the anvil, and this blade's done. I'm fine handing it over.",
+    "There's impurity in this iron, it'll crack with one hit. Don't panic, we'll heat it up again and reforge it."
+  ],
+  "yuan-xi": [
+    "I've got the heat just right, and this iron doesn't lie. The blade I forge is tougher than anyone else's!",
+    "Done! Three strikes on the anvil, listen to that ring, crisp and loud. Who'd dare say it's not good?",
+    "Why's this iron so stubborn? Hmph, I won't give up. I'll heat it again and beat it into submission!"
+  ],
+  "zhang-bao-enemy": [
+    "Get that fire roaring, will ya? This iron's gonna come out right today, so don't you dare slack off!",
+    "Got it! Three hits on the anvil, listen to that ring, sharp and clear. Nobody's gonna find a flaw in this!",
+    "Why does this iron keep cracking? Hmph, I won't believe I can't handle you. Back in the fire, we're doing it again!"
+  ],
+  "zhang-jue": [
+    "Take it slow with the heat, no rush. This iron has to heat evenly or it won't be any good.",
+    "Alright, three taps on the anvil. This blade should be able to protect people.",
+    "There's a crack here, but don't panic. I'll reheat it and try again, so be careful."
+  ],
+  "zhang-liang-enemy": [
+    "The fire's blazing hot, so don't bother me! I'm gonna forge this batch of iron straight and tough, no matter what!",
+    "Done! Same old routine, three hits on the anvil, clang clang clang, listen to that crisp sound!",
+    "Why's this iron being so stubborn? Hmph, I don't believe I can't handle you, so I'll heat it up again!"
+  ],
+  "zhang-xian": [
+    "Keep the heat steady and don't rush the hammer. One strike at a time, and the iron will come around on its own.",
+    "Clang, clang, clang. Three strikes done, and this one's ready to hand over.",
+    "There's impurity in this iron. Hammer it hard and it'll crack, so don't panic. Let's anneal it and try again."
+  ],
+  "zhang-xiu": [
+    "Don't bug me, the forge fire's roaring and this blade can't stop now.",
+    "Done! Three strikes on the anvil, and that ring tells you it's a good blade!",
+    "Why's this iron always so brittle? I don't buy it, I'll beat it into shape again!"
+  ],
+  "zhao-fan": [
+    "Take it slow with the heat, and go easy on this hammer strike so the blade edge won't crack.",
+    "Alright, three taps on the anvil, and this blade should feel nice and smooth in someone's hand.",
+    "This iron's got some impurities in it, so I'll heat it up once more so nobody has to worry about using it."
+  ],
+  "zhu-huan": [
+    "Perfect heat, watch me bring this hammer down and sparks will fly everywhere, that's the good stuff!",
+    "Done! Come on, strike the anvil three times and listen to how crisp that sound is!",
+    "This iron just won't cooperate, hmph, I don't believe I can't beat you!"
+  ],
+  "zhu-jun": [
+    "Watch closely, you have to strike this iron while it's still red-hot, one step too slow and it's ruined!",
+    "Got it! Come on, hit the anvil three times and listen to how crisp that sound is!",
+    "Why does this iron keep cracking? I don't believe I can't fix you, let's start over!"
+  ],
+  "zhu-rong": [
+    "Fan the fire harder! Today this blade's gonna come out thin and sharp, no way around it!",
+    "Done! Same as always, three hits on the anvil, and this blade's gonna hold its own with any other!",
+    "Why's this iron so stubborn? Hmph, no matter how hard you are, I'll hammer you into shape!"
+  ],
+  "chen-wu": [
+    "The fire's gotta be roaring hot, and watch me hammer this iron into shape in no time!",
+    "Done! Clang, clang, clang, three strikes, and this blade came out tough as nails!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "chen-zhi": [
+    "Take it slow with the fire, no rush. The iron has to heat evenly, or the blade won't come out without cracks.",
+    "Why won't this iron flatten out? Don't panic, let me stop for a sec and check where the heat went wrong."
+  ],
+  "dong-zhao": [
+    "Easy does it with the fire. This iron has to be heated through to work well, so I can't rush it. Let me keep an eye on it.",
+    "There, this one's done. Come on, strike the anvil three times for good luck, then take it and use it.",
+    "Ah, there seem to be impurities in this iron. If it snaps and hurts someone, that would be terrible, so I'll have to forge it again."
+  ],
+  "du-qiong": [
+    "Take it slow with the fire, this iron has to be heated through before it'll work, can't rush it.",
+    "Alright, the blade's done. Three taps like always, for a bit of peace and good luck.",
+    "Why does this edge keep coming out crooked? Did I quench it too fast? Let me take a closer look."
+  ],
+  "e-huan": [
+    "The heat's just right, no more fussing. Watch me hammer it blow by blow, straight and tough, I promise!",
+    "Done! Come on, listen to three strikes on the anvil, ding ding ding, that sound means a good blade!",
+    "Why's this iron so stubborn? Not giving in, huh? I'll heat it up again and beat it into submission!"
+  ],
+  "fei-guan": [
+    "Take it slow with the fire. This iron has to heat evenly, so I'll check it a few more times before I feel sure.",
+    "Alright, three strikes on the anvil. This blade should feel good in your hand, so go give it a try.",
+    "There's a crack here. Don't rush. I'll stop and think it over first, since I can't risk hurting anyone."
+  ],
+  "fei-shi": [
+    "Take it slow with the fire, heat the iron evenly, or the blade won't hold up. Can't rush this one.",
+    "Alright, this one's done. Come on, strike the anvil three times for good luck, so whoever uses it can rest easy.",
+    "Hm, there's a crack here. Don't panic, I'll reheat it and work it slowly, it'll get fixed in the end."
+  ],
+  "fu-tong": [
+    "Keep the heat steady, this next hammer strike, the iron's gonna listen to me!",
+    "Got it! Come on, three hits on the anvil, this blade's gonna beat anyone else's!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you!"
+  ],
+  "gongsun-yuan": [
+    "The heat's just right, so I'll tap slowly, one strike at a time. Can't rush this.",
+    "Done! Look how clean this blade edge is. Come on, three taps on the anvil, and that's a wrap.",
+    "Why does this iron keep cracking? I'll heat it up once more and see if the fire's too strong."
+  ],
+  "gou-fu": [
+    "Get that fire roaring! If this iron doesn't heat through, I'll never forge a good blade!",
+    "Got it! Three strikes on the anvil, listen to that ring. Whoever wields this blade is getting a real deal!",
+    "Why does this iron keep cracking? Hmph, one more round, and I'll hammer it into submission!"
+  ],
+  "guan-ning": [
+    "Take it slow with the heat, no rush. The iron has to heat evenly, or it won't come out sturdy.",
+    "Alright, three strikes on the anvil. I've checked this blade over and over, it should feel nice in the hand.",
+    "There are impurities in this iron and it'll crack if I hit it wrong, so I'll heat it a bit longer and figure out what to do."
+  ],
+  "guan-suo": [
+    "Stoke the fire higher, this iron's going to bend to my hammer today, no question!",
+    "Done! Three strikes on the anvil, listen to that clean ring, whoever takes this gets a good deal!",
+    "Why's this iron so stubborn? Hmph, I won't believe I can't beat you, I'm heating it up again!"
+  ],
+  "guo-tu": [
+    "Take it slow with the heat, no rush. This iron needs to warm up evenly or it'll crack easily.",
+    "Alright, done. Come on, give the anvil three hits for a smooth and safe result.",
+    "Why does this keep getting cracks? Don't panic, let me take another look. Everyone be careful, it's hot!"
+  ],
+  "han-hao": [
+    "Keep an eye on the heat, this next hammer blow has to set it, no slacking!",
+    "Done! Three strikes on the anvil, listen to that clear ring, this blade is flawless!",
+    "This iron is stubbornly hard, but I won't be beaten, I'll heat it up again!"
+  ],
+  "hu-zun": [
+    "Enough chatter, I've got the fire under control. This blade's gonna come out prettier than anyone else's today!",
+    "Done! Give the anvil three hits and listen, that ring is so crisp. Whoever takes this one won't be cheated!",
+    "Why's this iron so stubborn? Hmph, I don't believe I can't beat you. Heat it up again and hammer away!"
+  ],
+  "huo-yi": [
+    "The fire's hot enough, watch me swing this hammer and it'll come out straight and clean!",
+    "Done! Same old routine, three hits on the anvil, and this blade's good because I say it's good!",
+    "Why's this iron so stubborn? Hmph, I don't believe I can't beat you, one more go!"
+  ],
+  "jiang-wan": [
+    "Take it slow with the heat, no rush. If the iron heats evenly, the blade won't come out brittle.",
+    "Alright, come on, give the anvil three strikes. It's an old habit of mine, just for peace of mind.",
+    "There's impurity in this iron, so don't force it. I'll put it back in the forge and heat it again, and we'll deal with it slowly."
+  ],
+  "li-hui": [
+    "Wait till the heat's right before you swing, no rush, take your time. The iron will tell you what shape it wants.",
+    "There, this blade's done. By the book, tap the anvil three times, clang, clang, clang, and we're finished."
+  ],
+  "liao-li": [
+    "Take it slow with the heat, and go easy on this hammer strike so you don't hurt the iron's bones.",
+    "Alright, three taps on the anvil, and this blade should feel nice and smooth in your grip.",
+    "This iron's got impurities in it. No rush, I'll heat it a bit longer and work through them slowly."
+  ],
+  "liu-ba": [
+    "Take it slow with the fire, this iron can't be rushed. Let me take another look so I don't ruin it.",
+    "Alright, the blade's done. Gonna strike the anvil three times like always and listen to see if it rings true.",
+    "There's impurities in this iron, what a pain. Step back a bit, don't let the sparks burn you."
+  ],
+  "liu-chen": [
+    "Take it slow with the heat, hammer by hammer. No rush, the iron will come around on its own.",
+    "Alright, this one's done. Three taps on the anvil, clang, clang, clang, easy stuff.",
+    "There's impurity in this iron. Pound it hard and it'll crack, so I've got to put it back in the forge and reheat it."
+  ],
+  "lu-su": [
+    "Take your time, keep the heat steady, and if the iron's solid, whoever uses it will feel at ease.",
+    "Alright, three hits on the anvil, and this blade shouldn't let anyone down.",
+    "Why does this iron keep cracking? Don't rush, let me think about where I went wrong."
+  ],
+  "luo-xian": [
+    "The fire has to be roaring hot, and this hammer of mine never slacks off. Come on, strike harder!",
+    "Done! This blade's sharp, right? Alright, three strikes the old way, clang, clang, clang!"
+  ],
+  "lv-dai": [
+    "Keep the heat steady and tap slowly, the iron will come around on its own.",
+    "Alright, this one's done. Come on, strike the anvil three times for good luck.",
+    "This iron's too brittle, it'll crack the moment you bend it. Gotta put it back in the forge and heat it up again."
+  ],
+  "ma-liang": [
+    "Take it slow with the heat. Wait till this iron's properly hot before you strike, no rush.",
+    "Alright, the blade's done. Come on, hit the anvil three times, and we're wrapping up.",
+    "Why does this iron keep cracking? Probably quenched it too fast. I'll give it another go."
+  ],
+  "mao-jie": [
+    "Take it slow with the fire, no rush. The iron has to be heated all the way through before I hammer it, so I'll keep an eye on it to feel better.",
+    "Alright, this blade should handle nicely. Come on, three strikes on the anvil to finish it off, and everyone can use it with peace of mind.",
+    "There are impurities in this iron, and hammering it hard might crack it. Let's pause for a moment while I figure out how to deal with it."
+  ],
+  "mi-heng": [
+    "Take it slow with the fire, no rush. Heat the iron evenly, or the blade will end up with hidden flaws.",
+    "Alright, that's it for this one. Come on, strike the anvil three times and listen to see if the tone is right.",
+    "Huh, why did this crack? Don't panic yet. I'll pull back the fire a bit and take a closer look at where it went wrong."
+  ],
+  "mu-lu-da-wang": [
+    "Get that fire roaring for me! If this iron doesn't glow through, I'm not swinging the hammer.",
+    "Done! Three strikes on the anvil and this blade's finished, anyone can give it a test!",
+    "Why does this iron keep cracking? Hmph, I refuse to believe I can't fix you!"
+  ],
+  "qin-mi": [
+    "Take it slow with the heat, don't rush this hammer strike, the iron will tell me what it wants to become.",
+    "Alright, come on, strike the anvil three times and listen to see if the sound is steady, so the customer can use it with peace of mind.",
+    "There are impurities in this iron, don't panic, I'll heat it once more and forge them out slowly."
+  ],
+  "quan-cong": [
+    "Wait till the heat's right before the hammer comes down. Take your time, no rush, just strike steady and true.",
+    "Alright, this one's done. Three taps on the anvil like always, just for peace of mind.",
+    "Why does this iron keep cracking? Don't panic, let's anneal it first and see. There's always a way."
+  ],
+  "sha-mo-ke": [
+    "Get the fire roaring and the hammer heavy! If this iron won't behave, I'll keep hammering till it submits!",
+    "Done! Look how bright this blade is. Come on, strike the anvil three times and listen to that ring!",
+    "Iron cracked? Hmph, no big deal. Heat it up red again and hit it some more. I refuse to be beaten by this!"
+  ],
+  "shen-pei": [
+    "Take it slow, keep an eye on the heat. Can't rush this hammer strike.",
+    "Alright, three strikes on the anvil, and this blade should be good to go.",
+    "This iron's got impurities, but no worries. I'll reheat it and forge it again, nice and slow."
+  ],
+  "sun-li": [
+    "Everything hinges on this heat, so keep it burning a bit longer and swing that hammer, no slacking off!",
+    "Done! Come here, give the anvil three hits and listen to that ring. That sound is crisp, so who dares say this isn't a good blade?",
+    "This iron's way too stubborn, but I refuse to believe it won't bend! Stoke the fire hotter, I'm sticking with it until the end!"
+  ],
+  "sun-yi": [
+    "Make the fire roar! This iron's gonna bow to me today, so nobody bother me.",
+    "Got it! Look how bright this edge is. Come on, hit the anvil three times and make it ring!",
+    "This iron just won't cooperate and snaps right away? Hmph, I don't believe I can't tame you. One more time!"
+  ],
+  "tian-chou": [
+    "Still not quite hot enough, let it heat longer. Take your time, don't rush to strike yet.",
+    "Alright, this blade's done. Come on, three strikes on the anvil, and we're finished.",
+    "This iron's too brittle, it cracks at the first hit. Gotta change tack and reheat it to see."
+  ],
+  "wang-hun": [
+    "The heat's just right. Watch me hammer away, this iron's gonna do what I say today!",
+    "Done! Come on, three strikes on the anvil. This blade's sharp as anything, so who dares say otherwise?",
+    "Why's this iron so tough? Hmph, I don't believe I can't beat you. Heat it up again and keep hammering!"
+  ],
+  "wang-ji": [
+    "Keep the heat steady, one hammer strike at a time, no rush.",
+    "Alright, the blade's done. Come on, three strikes on the anvil for good luck.",
+    "This iron's too brittle, it cracks at a single hit. Gotta reheat it and fire it again."
+  ],
+  "wang-yi": [
+    "Keep the heat steady and swing hard, this iron's gonna listen to me today no matter what!",
+    "Got it! Same as always, strike the anvil three times, and make it loud or it doesn't count!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you. One more time!"
+  ],
+  "wen-qin": [
+    "Don't bother me, this iron's still glowing red, I'm gonna hammer it through in one go!",
+    "Done! Three strikes on the anvil and this blade's legit, sharp as anything!",
+    "Why does this iron keep cracking? I don't buy that I can't fix it, one more try!"
+  ],
+  "xi-zhi-cai": [
+    "Take it slow, let the iron glow red all the way through before the hammer falls. No rush, no rush.",
+    "Done! Three strikes on the anvil like always, and the sound tells you right away if it's solid.",
+    "There's a crack running through here. Let me think it over, and make sure nobody gets burned by it."
+  ],
+  "yi-ji": [
+    "This iron isn't hot enough yet, so let's wait a bit. Only swing the hammer once the heat is right.",
+    "There, look at this blade. Once I've struck the anvil three times, that's when the work is really done.",
+    "This iron's grain is a bit crooked. I need to take my time and not just smash it and ruin it."
+  ],
+  "yu-fan": [
+    "Take it slow with the heat, no rush. This iron has to be evenly heated all the way through.",
+    "Alright, three strikes on the anvil to finish up. Hold this blade steady so you don't cut your hand.",
+    "There's a crack here... don't panic. I'll put it back in the forge and heat it up again, then patch it slowly."
+  ],
+  "yu-ji": [
+    "Easy does it with the heat, no rush on this hammer stroke, just bring it down steady.",
+    "Alright, three strikes on the anvil, and from the sound alone I can tell this blade is solid.",
+    "There's impurity in this iron, hammer it hard and it'll crack, so I'll put it back in the forge and refine it slowly."
+  ],
+  "zhang-yi-shu": [
+    "Perfect heat now. Watch me hammer this straight, one strike at a time, no slacking!",
+    "Done! Three hits on the anvil, and anyone who picks up this blade will have to say it's a good one!",
+    "Why does this iron keep cracking? I refuse to believe I can't fix you. One more try!"
+  ],
+  "zhu-bao": [
+    "The fire's blazing hot, and the moment my hammer comes down, this iron's gonna obey. Let's see who can hammer faster than me!",
+    "Alright! Fresh out of the forge. Come on, strike the anvil three times and listen how crisp that sound is!",
+    "This iron's tough, huh? Hmph, I don't buy it. Heat it a bit longer and let's see how much it can take!"
+  ],
+  "zhu-ji": [
+    "Right heat now, one swing and nobody's gonna hammer straighter than me!",
+    "Done! Three strikes on the anvil, and I dare say there's no blade like this under heaven!",
+    "Why does this iron keep cracking? I won't believe I can't handle you, once more!"
+  ],
+  "zuo-ci": [
+    "Easy does it with the heat, this iron isn't in a hurry, so I'll take a closer look before I swing the hammer.",
+    "Alright, the blade's done. Three taps on the anvil like always, for a little good luck.",
+    "Why does this iron keep cracking? Don't panic, I'll temper it again and try, being careful never hurts."
+  ],
+  "bao-san-niang": [
+    "Even a little off on the heat won't do, so I'll take my time and just hammer steadily, one strike at a time.",
+    "Alright, this blade's done. Old custom says tap the anvil three times and listen to see if the tone is true.",
+    "Why did this iron crack? Don't panic, put it back in the forge and heat it again, see if it can still be saved."
+  ],
+  "bian-fu-ren": [
+    "Take it slow with the fire. This iron has to heat evenly, so no rushing, we'll hammer it steadily, one strike at a time.",
+    "There, the blade is done. I'll give the anvil three more strikes for good luck, and hope whoever uses it stays safe.",
+    "There's a crack here, don't panic. We'll put it back in the forge and heat it again while I figure out how to mend it properly."
+  ],
+  "bu-lian-shi": [
+    "Take it slow with the heat. This blade needs an even hammering so it won't hurt your hands when you use it.",
+    "Alright, three strikes on the anvil and it's done. Go on and take it, just mind you don't burn yourself.",
+    "This iron cracked, but don't fret. I'll heat it once more and see if I can patch it back together."
+  ],
+  "cai-shi": [
+    "Take it slow with the heat. This iron has to be hammered solid one strike at a time. Rushing it only ruins it.",
+    "Ugh, there's too much junk in this iron and it keeps cracking. Don't panic, I'll reheat it and figure out a way slowly."
+  ],
+  "cai-yan": [
+    "Take it slow with the fire, no rush. The iron has to glow bright all the way through before you strike, or the blade won't hold up.",
+    "There, the blade's done. Come on, let's do it the old way and tap the anvil three times for good luck.",
+    "Hmm, there seems to be some impurity in this iron. If I keep hammering it might crack, so I'd better stop and figure out another way."
+  ],
+  "cao-hua": [
+    "When the heat's right, swing the hammer. No rush, one strike at a time, and the iron will come around on its own.",
+    "Alright, this blade's done. Come on, tap the anvil three times for good luck and peace of mind.",
+    "There are impurities in this iron, and hammering it hard will crack it. Put it back in the forge and heat it a bit longer."
+  ],
+  "cao-jie": [
+    "Take it slow with the heat, no rush. This iron needs to be heated evenly to work well.",
+    "Alright, three strikes on the anvil. This blade should handle nicely and won't hurt anyone.",
+    "There's a crack here. Don't panic, I'll stop for now and figure out how to fix it properly."
+  ],
+  "cao-xian": [
+    "The heat's about right, just a few more hits and this iron will behave.",
+    "Done. Come on, three strikes on the anvil, and this blade is finished.",
+    "This iron's got impurities in it, it'll crack at the first hit, so it has to go back in the forge and be reheated."
+  ],
+  "cao-zhi": [
+    "Take it slow with the heat, this iron needs to warm evenly or it'll crack.",
+    "Alright, three strikes on the anvil, and this blade's finally forged. Go ahead and give it a feel.",
+    "This edge keeps coming out too thin. Don't rush, I'll anneal it and reforge it again, fixing it bit by bit."
+  ],
+  "chen-dao": [
+    "The heat's just right, no more fuss, my hammer's getting more accurate with every swing!",
+    "Done! Look at this edge, so shiny! Alright, three hits on the anvil, and we're finished!",
+    "Why's this iron so tough? Hmph, I don't believe I can't handle you, let's go again!"
+  ],
+  "da-qiao": [
+    "Take it slow with the heat, every hammer strike has to land steady.",
+    "Alright, three taps on the anvil, and may this blade keep its wielder safe.",
+    "Why does this iron keep cracking? Don't rush, I'll try again, it'll come together."
+  ],
+  "diao-chan": [
+    "Take it slow with the fire, no rush. The iron has to be heated through, or the blade won't hold up and might snap.",
+    "There, three light taps on the anvil and the blade's done. Whoever carries it had better treasure it.",
+    "This iron has impurities in it, and I don't want it hurting whoever uses it, so I'll fold and forge it a few more times. Don't mind the wait."
+  ],
+  "dong-bai": [
+    "Take it slow with the heat, no rush. If the iron heats evenly, the piece will come out solid.",
+    "Alright, three strikes on the anvil, and this blade should feel really nice in the hand.",
+    "There's a crack here, so don't force it. I'll put it back in the forge and heat it up again."
+  ],
+  "fan-shi": [
+    "Take it slow, keep the heat steady, then this blade won't hurt anyone.",
+    "Alright, three taps on the anvil, and this hoe is ready for the old man.",
+    "Why does this iron keep cracking? Hold on, let me check the quenching water temperature again."
+  ],
+  "fu-shou": [
+    "Keep the heat steady, this next hammer strike and the iron's gonna listen to me!",
+    "Alright! Three strikes on the anvil, hear that? Crisp as anything, who could match that?",
+    "This piece of iron just won't cooperate? One more time, no way I can't handle you!"
+  ],
+  "gan-shi": [
+    "Take it slow with the heat, this iron can't be rushed, I'll let it burn a bit longer.",
+    "Alright, three strikes on the anvil, this blade should feel nice in the hand and won't hurt anyone.",
+    "Why does it keep cracking here? Don't panic, I'll catch my breath first and then figure something out."
+  ],
+  "guan-yin-ping": [
+    "Don't bug me, this iron's still glowing red, a few more hammer strikes and it'll take shape!",
+    "Done! Three strikes on the anvil, and this blade won't lose to anyone's!",
+    "Why does this steel keep cracking? Hmph, I refuse to believe I can't fix you!"
+  ],
+  "guo-nu-wang": [
+    "Take it slow with the heat, this iron needs to warm evenly or it'll crack easily.",
+    "Alright, tap the anvil lightly three times, and this blade's finally done, take it and use it.",
+    "Why does this keep bending here? Don't rush, I'll check where it didn't get hot enough."
+  ],
+  "hua-man": [
+    "Can't rush the heat, take it slow. This iron needs to burn a bit longer before it gets soft enough.",
+    "There we go, this one's done! Following tradition, three hits on the anvil for good luck.",
+    "Huh, why does this iron keep cracking? Don't panic, let me check if the fire's too hot."
+  ],
+  "huang-yue-ying": [
+    "Take it slow with the heat, no rushing this hammer strike, or the blade's edge won't come out even.",
+    "Alright, tap the anvil lightly three times, and this blade should feel nice and smooth in hand.",
+    "There's a crack here, don't panic, I'll heat it up again and patch it up slowly."
+  ],
+  "lu-ling-qi": [
+    "Don't bug me, this iron's still glowing red, I've gotta hit it precise and hard!",
+    "Done! Three hits on the anvil, this blade's sharp, whoever grabs it gets a steal!",
+    "Why does this steel keep cracking when quenched? Hmph, I don't believe I can't fix you, one more go!"
+  ],
+  "lv-kai": [
+    "Take it slow with the heat. This iron has to be properly red-hot before the hammer hits, so no rush.",
+    "Alright, the blade's done. Come on, strike the anvil three times for a bit of good luck.",
+    "Why does this iron keep cracking? Don't panic, let me check whether I quenched it too fast."
+  ],
+  "ma-yun-lu": [
+    "We're just a hair off on the heat, but I'll keep my eye on it and forge the sharpest blade!",
+    "Done! Three strikes on the anvil, and this blade is tough and shiny. Who wants to give it a try?",
+    "Why's this iron so stubborn? I don't believe I can't tame it, one more time!"
+  ],
+  "mi-shi": [
+    "Take it slow with the heat, and go easy on this strike so the blade edge doesn't crack.",
+    "Alright, tap the anvil three times, and there, the blade's done. Whoever takes it, handle it carefully.",
+    "Why won't this iron heat evenly? Hang on, I'll flip it over and take another look."
+  ],
+  "pan-jun": [
+    "Take it slow with the heat, no rush on this iron. I'll look it over a couple more times before I swing the hammer.",
+    "There's a crack here... ugh, don't panic. Anneal it first, then patch it. We can't let anyone use it like this."
+  ],
+  "sun-hao": [
+    "Keep the heat steady and tap slowly, one hammer at a time. No rushing this.",
+    "Alright, three strikes on the anvil and the blade's done. Go on, take it and use it.",
+    "This iron's too brittle, it cracks at the first hit. Reheat it and check again, don't force it."
+  ],
+  "sun-lu-ban": [
+    "The heat's just right. A few more hits and this iron'll finally behave.",
+    "There, this one's done. Bang, bang, bang, three hits and I can finally relax.",
+    "Why does this iron keep cracking? Hold on, let me check whether the fire's burning too hot."
+  ],
+  "sun-lu-yu": [
+    "Take it slow with the heat, no rush. This iron has to glow evenly before it'll work right, and mind your hands.",
+    "Alright, the blade's done. Three strikes on the anvil like always, clang, clang, clang, here's hoping it stays safe.",
+    "There's a crack here, don't panic. I'll anneal it and try again, so stand back a bit so nobody gets burned."
+  ],
+  "sun-shang-xiang": [
+    "Just a bit more heat needed, so don't bug me. I'm gonna make this blade look perfect!",
+    "Got it! Three strikes on the anvil, and that sound is so clean nobody can find a flaw!",
+    "Why does this iron keep snapping? Hmph, I don't believe I can't fix you. One more time!"
+  ],
+  "sun-sheng": [
+    "Take it slow with the fire, this iron needs to heat a bit longer. No rush, just hammer steady.",
+    "Alright, the blade's done. Come on, strike the anvil three times for good luck and a safe outcome.",
+    "Why does this iron keep cracking? Don't panic, let me check whether I quenched it too fast."
+  ],
+  "wang-yuan-ji": [
+    "Take it slow with the heat, this iron needs to be burning through before it'll hammer well, no rush.",
+    "Alright, tap the anvil lightly three times, this blade should feel nice and smooth in the hand now.",
+    "Why does this iron keep cracking? Don't panic, let me check whether the fire's gotten too strong."
+  ],
+  "wei-zhao": [
+    "Take it slow with the heat, and go light on this strike so the blade edge doesn't crack.",
+    "Alright, three hits on the anvil, and this blade should be something people can use with peace of mind.",
+    "There are sand holes in this iron, so don't rush. I'll heat it once more and check, so nobody gets hurt."
+  ],
+  "wu-ban": [
+    "Fire's gotta be roaring and the hammer's gotta hit hard! I'm gonna make this batch of blades look better than anyone else's today!",
+    "Done! Check this out, bang bang bang, three strikes and it's finished, and nobody's gonna find a single flaw in this blade!",
+    "Why is this iron so stubborn? Hmph, you wanna go head-to-head with me, huh? Fine, I'll beat you into submission!"
+  ],
+  "wu-guo-tai": [
+    "Take it slow with the heat, this iron has to be fully heated before it'll work, no rush, no rush.",
+    "Alright, done. Come on, tap the anvil three times for a bit of good luck and a safe outcome.",
+    "Ugh, why does this edge keep coming out crooked? Better not hurt anyone, let me think it over again."
+  ],
+  "xiahou-ling-nv": [
+    "Take it slow with the heat, this iron has to be heated evenly or it'll crack.",
+    "Alright, three strikes on the anvil for good luck. Here's the blade, be careful not to cut yourself.",
+    "Ugh, why does this iron keep cracking? Don't rush, I'll try a different heat and take it slow."
+  ],
+  "xiahou-shi": [
+    "Take it slow with the heat—heat the iron through before you hammer, or you'll damage the blade.",
+    "Alright, three strikes on the anvil, and this blade should keep its wielder safe.",
+    "Why does this iron keep cracking? Don't rush—I'll take my time and figure out the cause."
+  ],
+  "xiao-qiao": [
+    "Take it slow with the heat, no rushing this hammer strike. The iron will tell me what it wants to become.",
+    "Alright, tap the anvil three times. This blade's yours now, so be careful with it, okay?",
+    "Why does this iron keep cracking? Hold on, let me check if the fire's too strong."
+  ],
+  "xin-xian-ying": [
+    "Take it slow with the heat, no rush. Wait till the iron glows orange-red before hammering, or it'll crack.",
+    "Alright, three strikes on the anvil, and this blade should be sturdy enough. Everyone can use it with peace of mind.",
+    "Huh, why did this bend? Don't panic, I'll heat it up again and slowly hammer it straight."
+  ],
+  "xu-shi": [
+    "Keep the heat steady, take it slow, one hammer strike at a time. You can't rush this.",
+    "Alright, the blade's done. Gonna tap the anvil three times like always, just to be safe.",
+    "Why does this iron keep cracking? Don't panic, I'll reheat it and give it another go."
+  ],
+  "xue-zong": [
+    "Take it slow with the fire, no rush. Once the iron heats evenly, the blade won't snap so easily.",
+    "Alright, this one's done. Come on, strike the anvil three times for good luck, then take it and use it with peace of mind.",
+    "Ah, there's impurity in this iron. Don't force it, take a breather and think of a steady way to handle it."
+  ],
+  "yang-hui-yu": [
+    "Take it slow with the heat, this iron needs to warm up evenly or it'll crack.",
+    "Alright, three hits on the anvil, this blade should feel safe in someone's hand now.",
+    "This edge keeps chipping. Don't rush, I'll think about what I missed."
+  ],
+  "zhang-chun-hua": [
+    "Easy does it with the fire, this iron needs to heat a bit longer. No rush, no rush.",
+    "Alright, one blade's done. Come on, let's tap the anvil three times for good luck.",
+    "This edge keeps chipping. Did I quench it too fast? Let me think it over."
+  ],
+  "zhang-nan": [
+    "Perfect heat! Watch this hammer strike, it'll come out straight and tough, second to none!",
+    "Done! Three hits on the anvil, listen to that ring, this blade's sharp enough, take it and go!",
+    "Why does this iron keep cracking? Hmph, I won't believe I can't fix you, heating it up one more time!"
+  ],
+  "zhao-e": [
+    "Don't bother me, the forge is blazing, I'm going to hammer this iron through in one go!",
+    "Done! Look how bright this edge is. Three clangs and we're finished!",
+    "Why does this iron keep cracking? Hmph, I refuse to believe I can't fix you!"
+  ],
+  "zhen-ji": [
+    "Take it slow with the heat, and go easy on this hammer strike so the blade doesn't crack.",
+    "Alright, give the anvil three taps and may it keep you safe.",
+    "This iron's way too brittle. Don't rush, I'll add a bit more heat and temper it slowly to see."
+  ],
+  "zhu-rong-furen": [
+    "The fire's about right, just a bit more and it'll be ready. This iron has to be taken slow, no rushing it.",
+    "Why does this iron keep cracking? Don't panic, let it cool first, then I'll figure out what's gone wrong."
+  ],
+  "zhu-yi": [
+    "Keep the fire roaring and the hammer hard, I'm gonna beat this iron into submission today!",
+    "Got it! Check out how gorgeous this blade edge is! Alright, three hits on the anvil, and we're done!",
+    "Why does this iron keep cracking? Hmph, I don't believe I can't fix you, so back into the fire you go!"
+  ]
+}

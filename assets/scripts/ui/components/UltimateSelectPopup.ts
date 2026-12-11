@@ -1,20 +1,14 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
+import { ULTIMATE_REASON_FONT_DESIGN, ultimateSpShortfallPct } from '../core/UltimateUsage';
+import { bindLongPressPreview } from '../core/LongPressPreview';
 // @spec-source → 見 docs/cross-reference-index.md
 /**
- * @deprecated
- * UltimateSelectPopup — 奧義選擇小窗（已廢止，請使用 UltimateSelectPopupComposite）
- *
- * 職責：
- *   1. SP 滿時顯示可選奧義列表已遷移至 CompositePanel
- *   2-4. 所有事件發射與Template邏輯已遷移
- *
- * 遷移完成時間：2026-04-13 (Wave 2)
- * 預計刪除：2026-05-13 (Wave 2 全部遷移後)
+ * UltimateSelectPopup — 奧義選擇小窗（現行使用中）
  *
  * Template：dialog-select
  */
-import { _decorator, Button, Color, Label, Layout, Node, Tween, tween, UIOpacity, UITransform, Vec3, ScrollView, Widget } from 'cc';
+import { _decorator, Button, Color, isValid, Label, Layout, Node, Tween, tween, UIOpacity, UITransform, Vec3, ScrollView, Widget } from 'cc';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
@@ -30,6 +24,8 @@ const POPUP_CARD_WIDTH = 320;
 const POPUP_PADDING = 16;
 /** 窄螢幕字級下限：最小字 16 設計字 × 此比例 ≈ 實際 11px 以上 */
 const POPUP_READABLE_TARGET = 0.7;
+/** 精力不足的原因寫在列內顯示的秒數 */
+const ROW_REASON_SHOW_SEC = 2.5;
 /** 技能列、關閉鈕、取消鈕的設計尺寸（1920 時維持原值） */
 const POPUP_ROW_BASE_HEIGHT = 48;
 const POPUP_ROW_GAP = 8;
@@ -55,6 +51,8 @@ export interface UltimateSkillItem {
     used?: boolean;
     /** 殼戰法（效果未實作）：灰態、標「效果待補」、不可點（PROG-2-10436） */
     pending?: boolean;
+    /** 即時查主將精力：不夠發動時回目前百分比，可發動回 null（PROG-2-11191） */
+    vitalityBlockedPct?: () => number | null;
 }
 
 @ccclass('UltimateSelectPopup')
@@ -79,6 +77,10 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
     private _scrollView: ScrollView | null = null;
     /** show() 在 build 完成前若被呼叫，暫存技能列表，onReady 後自動重播 */
     private _pendingSkills: UltimateSkillItem[] | null = null;
+    /** 玩家主將目前 SP（與 show 同步）；SP 不足的列灰化、顯示還差多少，點了只給提示不施放 */
+    private _sp: { current: number; max: number } | null = null;
+    private _rowReasonRestore: (() => void) | null = null;
+    private _pendingSp: { current: number; max: number } | null = null;
 
     // ── 生命週期 ─────────────────────────────────────────────
 
@@ -147,8 +149,10 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         // 若 show() 在 build 完成前被呼叫，在此重播
         if (this._pendingSkills !== null) {
             const skills = this._pendingSkills;
+            const sp = this._pendingSp ?? undefined;
             this._pendingSkills = null;
-            this.show(skills);
+            this._pendingSp = null;
+            this.show(skills, sp);
         }
 
         UCUFLogger.info(LogCategory.UI, '[UltimateSelectPopup] onReady — binder 就緒');
@@ -200,10 +204,11 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
     /**
      * 填入技能列表並顯示小窗。
      * @param skills 可選奧義列表（由 ActionCommandPanel 從 GeneralUnit.skillId 組裝）
+     * @param sp 主將目前 SP 與上限；不傳則不做 SP 判定（沿用舊行為）
      *
      * Unity 對照：UltimateSkillSelectPopup.Show(SkillData[] skills)
      */
-    show(skills: UltimateSkillItem[]): void {
+    show(skills: UltimateSkillItem[], sp?: { current: number; max: number }): void {
         // build 尚未完成 → 暫存，onReady 後自動重播（消除 addComponent 後立即呼叫的競態）。
         // 此時「不能」把節點設成顯示：範本載入要等好幾幀，若先顯示，玩家（與 QA 腳本）會先看到
         // 只有標題與關閉鈕、沒有技能列的空面板，第一次開奧義就像沒有技能（issue #2238）。
@@ -215,11 +220,13 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
                 return;
             }
             this._pendingSkills = skills;
+            this._pendingSp = sp ?? null;
             void this._build();               // 節點若是停用狀態不會自動 onLoad，這裡明確觸發（共用同一個 Promise）
             return;
         }
 
         this._skillItems = skills;
+        this._sp = sp ?? null;
         this._applyReadableScale();
         this._buildSkillButtons(skills);
         this._resizePopup(skills.length);
@@ -254,6 +261,12 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
 
     // ── 內部實作 ─────────────────────────────────────────────
 
+    private _setSeeThrough(on: boolean): void {
+        const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
+        Tween.stopAllByTarget(opacity);
+        opacity.opacity = on ? 0 : 255;
+    }
+
     /**
      * 動態建立每個技能按鈕。
      * 因為 dialog-select 的 scroll-panel 是靜態結構，我們直接在 ScrollContent 節點下建立子按鈕。
@@ -267,16 +280,26 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             return;
         }
 
-        // 清除舊按鈕
+        // 清除舊按鈕（先還原正在顯示原因的列，避免計時器指向即將銷毀的節點）
+        this._cancelRowReason();
         contentNode.removeAllChildren();
         this._ensureVerticalLayout(contentNode);
 
         // 列寬由卡片寬度往內推（扣左右留白與捲軸），不寫死
         const cardWidth = this._dialogCard?.getComponent(UITransform)?.width ?? POPUP_CARD_WIDTH;
         const rowWidth = Math.max(160, cardWidth - POPUP_PADDING * 2 - 8);
-        const nameWidth = Math.max(60, rowWidth - 32 - 44 - 12 * 2 - 8 * 2);
         const rowHeight = this._rowHeight();
+        // 主將 SP 未滿：可發動條件是 SP 滿（與 GeneralUnit.canUseSkill 同一判定），不夠的列灰化、顯示還差多少
+        const spShortPct = this._sp ? ultimateSpShortfallPct(this._sp.current, this._sp.max) : 0;
         skills.forEach((skill) => {
+            const isUnassigned = skill.skillId === UNASSIGNED_ULTIMATE_SKILL_ID;
+            // 精力不夠（戰場閘門會擋下）優先於 SP：蓄滿 SP 也放不出來，要先講這個（PROG-2-11191）
+            const vitalityPct = skill.used || skill.pending || isUnassigned ? null : skill.vitalityBlockedPct?.() ?? null;
+            const lacksVitality = vitalityPct !== null;
+            const lacksSp = !lacksVitality && !skill.used && !skill.pending && !isUnassigned && spShortPct > 0;
+            const lacksResource = lacksVitality || lacksSp;
+            const costWidth = lacksResource ? 84 : 44;
+            const nameWidth = Math.max(60, rowWidth - 32 - costWidth - 12 * 2 - 8 * 2);
             const rowNode = new Node(`SkillBtn_${skill.skillId}`);
             rowNode.layer = contentNode.layer;
             rowNode.parent = contentNode;
@@ -285,13 +308,13 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             rowTransform.setContentSize(rowWidth, rowHeight);
 
             const background = rowNode.addComponent(SolidBackground);
-            const grayedOut = !!skill.used || !!skill.pending;
+            const grayedOut = !!skill.used || !!skill.pending || lacksResource;
             background.color = grayedOut ? new Color(36, 28, 22, 120) : new Color(36, 28, 22, 235);
 
-            const isUnassigned = skill.skillId === UNASSIGNED_ULTIMATE_SKILL_ID;
             const button = rowNode.addComponent(Button);
             button.target = rowNode;
-            button.interactable = !grayedOut && !isUnassigned;
+            // SP 或精力不足的列保持可點，點了才給白話提示（不施放）；已用、殼戰法、未配置仍照舊鎖住
+            button.interactable = !skill.used && !skill.pending && !isUnassigned;
 
             const rowLayout = rowNode.addComponent(Layout);
             rowLayout.type = Layout.Type.HORIZONTAL;
@@ -310,13 +333,37 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
                 grayedOut ? new Color(128, 118, 100, 255) : new Color(242, 230, 200, 255));
             nameNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.LEFT;
 
-            const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, 44, `${skill.costSp}`, 16, new Color(246, 222, 154, 255));
+            const costText = lacksVitality ? services().i18n.t('ui.ultimate.vitality_short')
+                : lacksSp ? services().i18n.t('ui.ultimate.need_sp_short', String(spShortPct)) : `${skill.costSp}`;
+            const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, costWidth, costText, lacksResource ? 14 : 16, lacksResource ? new Color(214, 120, 100, 255) : new Color(246, 222, 154, 255));
             costNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.RIGHT;
+            // 精力不足的原因獨立成行（隱藏時不佔版面），覆蓋整列寬，不擠在招式名欄（PROG-2-11191）
+            const reasonNode = lacksVitality ? this._createReasonLabel(rowNode, `RowReason_${skill.skillId}`, rowWidth - rowLayout.paddingLeft - rowLayout.paddingRight, rowHeight - 8) : null;
+
+            // 長按預覽傷害（PROG-2-11160）：小窗暫時透明讓棋盤看得到，放開恢復、不施放
+            const previewHeld = isUnassigned || skill.used || skill.pending ? () => false : bindLongPressPreview(this, rowNode,
+                () => {
+                    this._setSeeThrough(true);
+                    services().event.emit(EVENT_NAMES.SkillPreviewRequested, { sourceType: 'ultimate', skillId: skill.skillId, ultimateId: skill.ultimateId });
+                },
+                () => {
+                    this._setSeeThrough(false);
+                    services().event.emit(EVENT_NAMES.SkillPreviewEnded, {});
+                });
 
             rowNode.on(Button.EventType.CLICK, () => {
-                if (grayedOut) return;
+                if (previewHeld() || skill.used || skill.pending) return;
                 if (isUnassigned) {
                     services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.unassigned_toast') });
+                    return;
+                }
+                if (lacksVitality && reasonNode) {
+                    // 原因寫在該列本身：toast 會被奧義小窗蓋住（PROG-2-11191）
+                    this._flashRowReason(reasonNode, [iconNode, nameNode, costNode], services().i18n.t('ui.ultimate.vitality_need', String(vitalityPct)));
+                    return;
+                }
+                if (lacksSp) {
+                    services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.need_sp', String(spShortPct)) });
                     return;
                 }
                 services().event.emit(EVENT_NAMES.UltimateSkillSelected, { skillId: skill.skillId, ultimateId: skill.ultimateId });
@@ -364,6 +411,40 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         layout.paddingLeft = 10;
         layout.paddingRight = 10;
         layout.resizeMode = Layout.ResizeMode.CONTAINER;
+    }
+
+    /** 精力不足的原因獨立成行：列內其他元素隱藏、原因行顯示，2.5 秒後還原；重按會重計時，同時只顯示一列 */
+    private _flashRowReason(reasonNode: Node, hiddenWhileShown: Node[], reason: string): void {
+        this._cancelRowReason();
+        reasonNode.getComponent(Label)!.string = reason;
+        hiddenWhileShown.forEach((node) => { node.active = false; });
+        reasonNode.active = true;
+        const restore = (): void => {
+            this._rowReasonRestore = null;
+            if (isValid(reasonNode)) reasonNode.active = false;
+            hiddenWhileShown.forEach((node) => { if (isValid(node)) node.active = true; });
+        };
+        this._rowReasonRestore = restore;
+        this.scheduleOnce(restore, ROW_REASON_SHOW_SEC);
+    }
+
+    /** 立即還原正在顯示原因的列並取消計時 */
+    private _cancelRowReason(): void {
+        const restore = this._rowReasonRestore;
+        if (!restore) return;
+        this.unschedule(restore);
+        restore();
+    }
+
+    /** 原因行：預設隱藏，寬高由列推算；換行、縮字讓長字串（ja／en）不溢出 */
+    private _createReasonLabel(parent: Node, name: string, width: number, height: number): Node {
+        const node = this._createSkillLabel(parent, name, width, '', ULTIMATE_REASON_FONT_DESIGN, new Color(214, 120, 100, 255));
+        node.getComponent(UITransform)!.setContentSize(width, height);
+        const label = node.getComponent(Label)!;
+        label.horizontalAlign = Label.HorizontalAlign.LEFT;
+        label.enableWrapText = true;
+        node.active = false;
+        return node;
     }
 
     private _resizePopup(skillCount: number): void {

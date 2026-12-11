@@ -137,13 +137,85 @@ export interface NpcDialogueKeywordSelection extends NpcKeywordOption {
     category: string;
 }
 
+/** 離線退避設定：連線失敗後等待時間逐次加倍，上限 maxMs；成功一次就歸零。 */
+export interface NpcOfflineBackoffConfig { baseMs: number; factor: number; maxMs: number }
+export const DEFAULT_NPC_OFFLINE_BACKOFF: Readonly<NpcOfflineBackoffConfig> = { baseMs: 1000, factor: 2, maxMs: 5 * 60 * 1000 };
+/** 單次請求預設逾時（毫秒），可用 setRequestTimeoutMs 改 */
+export const DEFAULT_NPC_REQUEST_TIMEOUT_MS = 6000;
+
+/**
+ * 離線退避（純邏輯）：連續失敗 n 次後，要等 baseMs × factor^(n-1)（不超過 maxMs）才准再送。
+ * 等待期間 canSend 回 false，呼叫端不送網路請求；第一次失敗才算「新離線」（讓呼叫端只警告一次）。
+ */
+export class NpcOfflineBackoff {
+    private _failures = 0;
+    private _nextAllowedMs = 0;
+    private _warned = false;
+
+    constructor(private _config: NpcOfflineBackoffConfig = { ...DEFAULT_NPC_OFFLINE_BACKOFF }) {}
+
+    public configure(config: Partial<NpcOfflineBackoffConfig>): void {
+        this._config = { ...this._config, ...config };
+    }
+
+    public get failures(): number { return this._failures; }
+
+    /** 現在可不可以送請求（從沒失敗過，或退避期已滿） */
+    public canSend(nowMs: number): boolean {
+        return this._failures === 0 || nowMs >= this._nextAllowedMs;
+    }
+
+    /** 目前是否處於「離線且還在等」的狀態 */
+    public isOffline(nowMs: number): boolean {
+        return !this.canSend(nowMs);
+    }
+
+    /** 記一次失敗；回傳 true 代表這是離線後第一次警告（之後都回 false，直到成功復線） */
+    public recordFailure(nowMs: number): boolean {
+        this._failures += 1;
+        const wait = Math.min(this._config.maxMs, this._config.baseMs * Math.pow(this._config.factor, this._failures - 1));
+        this._nextAllowedMs = nowMs + wait;
+        const first = !this._warned;
+        this._warned = true;
+        return first;
+    }
+
+    public recordSuccess(): void {
+        this._failures = 0;
+        this._nextAllowedMs = 0;
+        this._warned = false;
+    }
+}
+
 export class NpcDialogueService {
+    private readonly _backoff = new NpcOfflineBackoff();
+    private _nowMs: () => number = () => Date.now();
+    private _timeoutMs = DEFAULT_NPC_REQUEST_TIMEOUT_MS;
     /** 空字串＝未設定中台（公開試玩版）：不發任何請求，呼叫端走本地後備。 */
     private _baseUrl = resolveNpcBrainBaseUrl(readNpcBrainEnv());
 
     /** 是否有可用的中台位址；false 時所有請求直接失敗、不送網路。 */
     public isConfigured(): boolean {
         return this._baseUrl.length > 0;
+    }
+
+    /** 中台目前是否連不上、還在退避等待中（true 時不會送請求；呼叫端該走本機台詞） */
+    public isOffline(): boolean {
+        return this._backoff.isOffline(this._nowMs());
+    }
+
+    /** 設定單次請求逾時（毫秒，至少 500） */
+    public setRequestTimeoutMs(ms: number): void {
+        this._timeoutMs = Math.max(500, Math.floor(ms));
+    }
+
+    public setOfflineBackoff(config: Partial<NpcOfflineBackoffConfig>): void {
+        this._backoff.configure(config);
+    }
+
+    /** 測試用：換掉時鐘 */
+    public setClock(nowMs: () => number): void {
+        this._nowMs = nowMs;
     }
 
     public setBaseUrl(baseUrl: string): void {
@@ -278,16 +350,24 @@ export class NpcDialogueService {
         if (!this._baseUrl) {
             return Promise.reject(new Error('[NpcDialogueService] 未設定中台位址，略過請求'));
         }
+        if (!this._backoff.canSend(this._nowMs())) {
+            return Promise.reject(new Error('[NpcDialogueService] 中台離線退避中，略過請求'));
+        }
         const url = `${this._baseUrl}${path}`;
         return new Promise<T>((resolve, reject) => {
             const xhr = new XMLHttpRequest();
             xhr.open(method, url, true);
-            xhr.timeout = 6000;
+            xhr.timeout = this._timeoutMs;
             xhr.setRequestHeader('Accept', 'application/json');
             if (body !== undefined) {
                 xhr.setRequestHeader('Content-Type', 'application/json');
             }
             xhr.onload = () => {
+                if (xhr.status >= 500 || xhr.status === 0) {
+                    this._noteNetworkFailure(method, path, `HTTP ${xhr.status}`);
+                } else {
+                    this._backoff.recordSuccess();
+                }
                 if (xhr.status < 200 || xhr.status >= 300) {
                     reject(new Error(`[NpcDialogueService] HTTP ${xhr.status}: ${xhr.responseText}`));
                     return;
@@ -298,12 +378,16 @@ export class NpcDialogueService {
                     reject(error);
                 }
             };
-            xhr.onerror = () => reject(new Error(`[NpcDialogueService] request failed: ${url}`));
-            xhr.ontimeout = () => reject(new Error(`[NpcDialogueService] request timeout: ${url}`));
+            xhr.onerror = () => { this._noteNetworkFailure(method, path, 'network'); reject(new Error(`[NpcDialogueService] request failed: ${url}`)); };
+            xhr.ontimeout = () => { this._noteNetworkFailure(method, path, 'timeout'); reject(new Error(`[NpcDialogueService] request timeout: ${url}`)); };
             xhr.send(body === undefined ? undefined : JSON.stringify(body));
-        }).catch((error) => {
-            UCUFLogger.warn(LogCategory.DATA, '[NpcDialogueService] API 呼叫失敗', { method, path, error });
-            throw error;
         });
+    }
+
+    /** 連線層失敗：進退避；只在剛轉成離線時警告一次，之後安靜 */
+    private _noteNetworkFailure(method: string, path: string, reason: string): void {
+        if (this._backoff.recordFailure(this._nowMs())) {
+            UCUFLogger.warn(LogCategory.DATA, '[NpcDialogueService] 中台連不上，改走本機台詞並逐步拉長重試間隔', { method, path, reason });
+        }
     }
 }

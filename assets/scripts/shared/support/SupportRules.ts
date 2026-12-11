@@ -34,6 +34,31 @@ export interface SupportMaterialDef {
     exp: number;
 }
 
+/** 修業效果欄的數值效果（§6.1）；百分比以百分點計（15＝15%），initStat／hintFreq 為整數 */
+export type SupportEffectId = 'trainBoost' | 'favoredWeight' | 'initStat' | 'bondGain' | 'hintFreq' | 'vigorSave' | 'restRecover';
+/** 專欄效果（§6.2）：傳承 2 起固定值，不隨等級 */
+export type SupportSpecialId = 'allStat' | 'bondStart' | 'togetherBoost' | 'stressSave';
+export type SupportRole = 'A' | 'B' | 'C' | 'D';
+
+export interface SupportRoleSlotsDef {
+    main: SupportEffectId;
+    sub: SupportEffectId;
+    tert: SupportEffectId;
+    special: SupportSpecialId;
+}
+
+/** §6.3 數值曲線參數（support-rules.json 的 value 區塊） */
+export interface SupportValueRulesV1 {
+    /** 各效果在各稀有度的滿值（Lv maxLv 時的值；百分比為百分點） */
+    maxByEffect: Record<SupportEffectId, Record<SupportRarity, number>>;
+    /** 需取整的效果（取整後 initStat 至少 1） */
+    integerEffects: SupportEffectId[];
+    /** 專欄固定值 */
+    specialFixed: Record<SupportSpecialId, Record<SupportRarity, number>>;
+    /** §6.2 依 role 的四欄效果 */
+    roleEffects: Record<SupportRole, SupportRoleSlotsDef>;
+}
+
 export interface SupportRulesV1 {
     schema: typeof SUPPORT_RULES_SCHEMA;
     /** 各稀有度的初始等級上限 */
@@ -53,6 +78,8 @@ export interface SupportRulesV1 {
     tiers: SupportTierDef[];
     /** 經驗材料（小抄、講義、錄播回放）；學分由 creditExp 推導，不在這裡列 */
     materials: SupportMaterialDef[];
+    /** §6.3 數值曲線與 §6.2 角色效果對照 */
+    value: SupportValueRulesV1;
 }
 
 export const DEFAULT_SUPPORT_RULES: SupportRulesV1 = Object.freeze({
@@ -73,6 +100,24 @@ export const DEFAULT_SUPPORT_RULES: SupportRulesV1 = Object.freeze({
         { itemId: 'ITEM_SUP_EXP_M', name: '講義', nameKey: 'item.ITEM_SUP_EXP_M.name', kind: 'consumable', exp: 500 },
         { itemId: 'ITEM_SUP_EXP_L', name: '錄播回放', nameKey: 'item.ITEM_SUP_EXP_L.name', kind: 'consumable', exp: 2000 },
     ],
+    value: {
+        maxByEffect: {
+            trainBoost: { R: 15, SR: 20, SSR: 25 }, favoredWeight: { R: 20, SR: 30, SSR: 40 }, initStat: { R: 4, SR: 6, SSR: 8 },
+            bondGain: { R: 20, SR: 30, SSR: 40 }, hintFreq: { R: 10, SR: 15, SSR: 20 }, vigorSave: { R: 8, SR: 12, SSR: 16 },
+            restRecover: { R: 10, SR: 15, SSR: 25 },
+        },
+        integerEffects: ['initStat', 'hintFreq'],
+        specialFixed: {
+            allStat: { R: 1, SR: 2, SSR: 3 }, bondStart: { R: 15, SR: 20, SSR: 30 }, togetherBoost: { R: 5, SR: 10, SSR: 15 },
+            stressSave: { R: 2, SR: 3, SSR: 4 },
+        },
+        roleEffects: {
+            A: { main: 'trainBoost', sub: 'favoredWeight', tert: 'initStat', special: 'bondStart' },
+            B: { main: 'bondGain', sub: 'trainBoost', tert: 'initStat', special: 'togetherBoost' },
+            C: { main: 'vigorSave', sub: 'restRecover', tert: 'bondGain', special: 'stressSave' },
+            D: { main: 'hintFreq', sub: 'trainBoost', tert: 'bondGain', special: 'allStat' },
+        },
+    },
 }) as SupportRulesV1;
 
 function isPosInt(v: unknown): v is number {
@@ -125,7 +170,51 @@ export function normalizeSupportRules(raw: unknown): SupportRulesV1 {
         },
         tiers: tiers.length > 0 ? tiers : d.tiers.map((t) => ({ ...t })),
         materials: materials.length > 0 ? materials : d.materials.map((m) => ({ ...m })),
+        value: normalizeValueRules(src.value),
     };
+}
+
+/** value 區塊缺欄或不是物件時整段用預設（不逐格檢查數值；JSON 由測試鎖定與附錄一致） */
+function normalizeValueRules(raw: unknown): SupportValueRulesV1 {
+    const d = DEFAULT_SUPPORT_RULES.value;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
+    const v = raw as Record<string, unknown>;
+    const isObj = (x: unknown): boolean => !!x && typeof x === 'object' && !Array.isArray(x);
+    if (!isObj(v.maxByEffect) || !isObj(v.specialFixed) || !isObj(v.roleEffects)) return d;
+    return {
+        maxByEffect: v.maxByEffect as SupportValueRulesV1['maxByEffect'],
+        integerEffects: Array.isArray(v.integerEffects) ? v.integerEffects as SupportEffectId[] : d.integerEffects,
+        specialFixed: v.specialFixed as SupportValueRulesV1['specialFixed'],
+        roleEffects: v.roleEffects as SupportValueRulesV1['roleEffects'],
+    };
+}
+
+/** 支援卡的最高等級（§6.3 的 maxLv）：初始上限＋傳承上限加成，R40／SR45／SSR50 */
+export function supportMaxLevel(rules: SupportRulesV1, rarity: SupportRarity): number {
+    return rules.cap0[rarity] + rules.capPerBreak * rules.maxBreak;
+}
+
+/**
+ * 修業效果欄在某等級的數值（§6.3，純函式）：value(L)＝max×mult×(0.4＋0.6×(L−1)÷(maxLv−1))。
+ * 等級夾在 1～maxLv。integerEffects 取整（initStat 至少 1）；取整的平手一律取較低值（附錄 孫臏 點撥 Lv45＝16，公式 16.5）。
+ */
+export function supportEffectValue(rules: SupportRulesV1, effect: SupportEffectId, card: { rarity: SupportRarity; mult: number }, level: number): number {
+    const maxLv = supportMaxLevel(rules, card.rarity);
+    const lv = Math.min(maxLv, Math.max(1, Math.floor(level)));
+    const raw = rules.value.maxByEffect[effect][card.rarity] * card.mult * (0.4 + 0.6 * (lv - 1) / (maxLv - 1));
+    if (!rules.value.integerEffects.includes(effect)) return raw;
+    const rounded = Math.ceil(raw - 0.5);
+    return effect === 'initStat' ? Math.max(1, rounded) : rounded;
+}
+
+/** 修業加成（主效果為 trainBoost 的卡，B2 站課基值用）：百分點，未取整 */
+export function supportTrainPct(card: { rarity: SupportRarity; mult: number }, level: number, rules: SupportRulesV1 = DEFAULT_SUPPORT_RULES): number {
+    return supportEffectValue(rules, 'trainBoost', card, level);
+}
+
+/** 依 role 的四欄效果（§6.2）；未知 role 回 undefined */
+export function supportSlotsOf(rules: SupportRulesV1, role: string): SupportRoleSlotsDef | undefined {
+    return (rules.value.roleEffects as Record<string, SupportRoleSlotsDef | undefined>)[role];
 }
 
 /** 抽到（或領到）一張支援卡時的處置：入學／傳承＋1／傳承已滿轉學分 */

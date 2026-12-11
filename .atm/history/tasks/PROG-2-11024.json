@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-11024",
+  "title": "task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
+  "status": "planned",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-11024` and closed with `node atm.mjs taskflow close --task PROG-2-11024`."
+  ],
+  "deliverables": [
+    "tools_node/task-lock.js",
+    "tools_node/adapters/atm-3klife/lock-release-reservations.js",
+    "tools_node/test/task-lock-release-reservations.test.js"
+  ],
+  "scopePaths": [
+    "tools_node/task-lock.js",
+    "tools_node/adapters/atm-3klife/lock-release-reservations.js",
+    "tools_node/test/task-lock-release-reservations.test.js"
+  ],
+  "validators": [
+    "node tools_node/test/task-lock-release-reservations.test.js"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_MECHANICAL_SPLIT_SCOPE_CHECKLIST",
+      "severity": "warning",
+      "field": "scopePaths",
+      "message": "Mechanical split/facade/module task appears to declare a narrow file boundary. Before the first delivery commit, review sibling files such as types.ts, shared.ts, constants.ts, registry files, and lane modules; add all expected paths once with `node atm.mjs tasks scope add --task <id> --paths <paths> --json`.",
+      "candidates": [
+        "tools_node/task-lock.js",
+        "tools_node/adapters/atm-3klife/lock-release-reservations.js",
+        "tools_node/test/task-lock-release-reservations.test.js"
+      ]
+    },
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+    "sectionTitle": "PROG-2-11024",
+    "headingLine": 32,
+    "hash": "c972f3e4edb82dfe",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/kc",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:c972f3e4edb82dfec3c6777ac054012956394058684cb742560f47f41bb85e0b",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-07T04:02:12.841Z"
+    }
+  },
+  "importedAt": "2026-12-07T04:02:12.841Z",
+  "workAdmission": {
+    "recoveryMode": "auto"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.tools.node.test.task.lock.release.reservations.test.js",
+      "command": "node tools_node/test/task-lock-release-reservations.test.js",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-07T04-02-13-717Z-import-ac7d9842a4a8",
+  "lastTransitionAt": "2026-12-07T04:02:13.717Z",
+  "ledgerContractVersion": "task-ledger/v1"
+}

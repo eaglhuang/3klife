@@ -1,0 +1,1155 @@
+{
+  "cao-ang": [
+    "Knock on it first and listen. Solid wood sounds steady. No cutting corners.",
+    "Done! This chair is sturdy, so everyone go ahead and sit.",
+    "This wood sounds dull, there's probably a crack inside. Swap it out to be safe."
+  ],
+  "cao-cao": [
+    "Give this wood a knock first. Is the sound crisp? Is the grain right?",
+    "Ha, it's done! This table is steadier than anything my advisors say.",
+    "This tenon is jammed tight and won't go in. Guess I need another approach."
+  ],
+  "cao-ren": [
+    "Knock first. That sound is dull. No good, swap it. I don't do hollow work.",
+    "Done! Feel that. The joint fits perfectly, nobody can find a flaw.",
+    "Why is this beam always crooked? Hmph, I won't let you beat me. Once more!"
+  ],
+  "cheng-pu": [
+    "Knock first. That sounds solid, good material. Saw it, no fuss!",
+    "Done! Feel that, the joint fits perfectly, nobody can find fault!",
+    "This one sounds dull. Worm-eaten inside? No, swap it. I won't settle!"
+  ],
+  "deng-ai": [
+    "Knock first. The sound tells me if it's good. You can't fool me.",
+    "Done! This table is rock steady, I'm not afraid of anyone testing it.",
+    "This wood sounds dull, cracked inside. Swap it. I won't be beaten!"
+  ],
+  "dian-wei": [
+    "Knock and listen first. A dull sound means bad wood, and I won't make do with it!",
+    "Ha, this table is solid! Sit on it all you like. If it collapses, I lose!",
+    "A crack in this wood? Enough talk, I'll swap it. No settling for less!"
+  ],
+  "ding-feng": [
+    "Knock first, the sound tells good from bad. This one's solid, usable!",
+    "Done! The joint is airtight, nobody can find a flaw.",
+    "Cracked wood? Hmph, you won't beat me. New angle, one more go!"
+  ],
+  "dong-zhuo": [
+    "Knock first and listen. Good wood or not, one knock tells you.",
+    "It's done. This table is sturdy and steady, go ahead and use it.",
+    "This wood sounds dull, probably cracked inside. Can't force it, must swap."
+  ],
+  "gan-ning": [
+    "Knock first, the sound tells you everything. Bad wood won't slip past me!",
+    "Done! This joint is snug. Hit it with a hammer if you doubt me, it won't budge!",
+    "This wood sounds dull no matter how I knock. Rotten for sure. Swap it! Gan Ning doesn't do half-baked work."
+  ],
+  "guan-yu": [
+    "Knock and listen first. One knock and I know if it's solid. Don't try to fool me!",
+    "Done! This table is steady. Shake it hard. If it wobbles even once, I lose!",
+    "This wood sounds dull, something's wrong inside. I refuse to believe I can't handle it!"
+  ],
+  "guo-jia": [
+    "Give this wood a knock first. Let's hear if there's a crack inside before cutting.",
+    "Done. The joints fit perfectly. I'll bring it over for everyone to see later.",
+    "This mortise is a bit stuck. No rush, I'll adjust slowly and not hurt the wood."
+  ],
+  "han-dang": [
+    "Knock first. A dull sound, no thanks. What Han Dang builds must be sturdy!",
+    "Done! Feel this joint, perfect fit. Who dares say my craft is lacking?",
+    "This wood sounds off no matter how I knock. Worm holes inside? Swap it! I won't be beaten!"
+  ],
+  "huang-gai": [
+    "Knock first, the sound tells good from bad. Rotten wood can't fool me!",
+    "Done! This frame is sturdy. Nobody could knock it down today!",
+    "This joint just won't fit. Hmph, I refuse to believe I can't handle you!"
+  ],
+  "huang-zhong": [
+    "Knock and listen first. This one's solid, sturdy. Using it is a sure bet!",
+    "Done! This table is steady. Bounce on it all you want, it won't wobble.",
+    "This wood sounds dull, worm-eaten inside. Just swap it!"
+  ],
+  "jia-xu": [
+    "Knock and listen first. Whether the wood is solid, you can tell right away.",
+    "Done. The joints are tight. Sit on it, is it steady?",
+    "This one sounds a little dull, probably rotten inside. Better swap it to be safe."
+  ],
+  "jiang-wei": [
+    "Knock first. That sounds solid, good material. No sloppiness.",
+    "Done! The joint fits perfectly, nobody can find a flaw!",
+    "Cracked wood? Hmph, you won't beat me. I'll find another way and finish it!"
+  ],
+  "ling-tong": [
+    "Knock first, the sound tells me if the wood is solid. Don't try to trick me.",
+    "Done! The joint is snug and tight, nobody can wiggle it. Beautiful!",
+    "This grain is annoyingly crooked. Hmph, I refuse to believe I can't handle it. Another go!"
+  ],
+  "liu-bei": [
+    "Come, knock first and listen. Good wood or not, you can tell by the sound.",
+    "Finally done. My craft is humble, so don't mind it. Sit and see if it's steady.",
+    "This wood sounds dull, maybe cracked. Ah, my eye wasn't sharp enough."
+  ],
+  "liu-biao": [
+    "Knock first and listen. Solid wood is best for use. Take it slow.",
+    "Done. The legs are steady. Sit and try, and tell me if anything feels off.",
+    "This one sounds dull when knocked, maybe cracked inside. Swap it first to be safe."
+  ],
+  "lu-bu": [
+    "This wood is sturdy enough. I'll knock and listen first. No ring, no use.",
+    "Haha, I made this chair in one cut! Who says Lu Bu can only fight!",
+    "This joint doesn't bite tight. Let me think how to fix it. I won't give in."
+  ],
+  "lu-meng": [
+    "Knock first, the sound tells good from bad. This wood is dull, can't use it!",
+    "Done! With this craft, who dares say it's unsteady? Go on, sit and try!",
+    "Why won't this joint line up? No rush, I refuse to believe I can't solve it. Again!"
+  ],
+  "lu-xun": [
+    "Knock first and listen for solidity. Only then can I use this wood with confidence.",
+    "Done. Sit and see if it's steady. Tell me if anything feels uncomfortable.",
+    "This sounds a bit dull, maybe a crack inside. No rush, I'll knock a few more spots."
+  ],
+  "ma-chao": [
+    "Knock first, the sound tells good from bad. This one's solid and hard, I'll use it!",
+    "Done! These legs are steady, nobody can push it over. A Ma Chao job is clean and sharp!",
+    "This grain is wrong, it sounds dull on a knock. Damn it, I won't let you beat me!"
+  ],
+  "pang-tong": [
+    "Knock first and listen. Whether this wood is solid, I need to know to feel at ease.",
+    "Done, the joints are very tight. Sit and see if it's steady. Tell me if anything is off.",
+    "This wood sounds a bit dull, maybe cracked inside. No rush, let's swap and try again."
+  ],
+  "sima-yi": [
+    "Knock and listen first. A dull sound means no use. I'd rather spend extra effort.",
+    "Done. Come, feel if there are any rough edges. Don't let your hand get pricked.",
+    "This wood sounds wrong when knocked, maybe cracked inside. I'll think of a way, slowly."
+  ],
+  "sun-ce": [
+    "Knock and listen first. This dull one is worm-eaten. Toss it, next piece!",
+    "Done! This table is steady, nobody wobbles it. Come try!",
+    "Why won't this joint go in? Hmph, I refuse to believe it. Knock, then sand, I'll get it right!"
+  ],
+  "sun-jian": [
+    "Knock and listen. A dull sound is unusable. Sun Jian picks only the best!",
+    "Done! Feel it, how tight the joint is, can't even pry it apart. Who says I can't do it?",
+    "This wood is hollow inside, it sounds wrong. Swap it, no fuss!"
+  ],
+  "sun-quan": [
+    "Knock first and listen. Whether the wood is solid, one sound tells you.",
+    "This table is done. The joints are tight, steady and stable. Use it with ease.",
+    "This wood sounds dull, maybe cracked inside. No rush, swap and try again."
+  ],
+  "taishi-ci": [
+    "Knock first, the sound tells good from bad. Good wood doesn't lie. Come, let's work!",
+    "Done! Feel it, how snug the joint is. I work clean and sharp. Doubt me? Let's compete!",
+    "This wood sounds dull, probably worm-eaten. I refuse to believe I can't handle it!"
+  ],
+  "wei-yan": [
+    "Knock first, the sound tells good from bad. Rotten wood won't slip into my hands!",
+    "Done! This cabinet is sturdy. Nobody can find fault with Wei Yan's work.",
+    "This knot is tough! Hmph, I refuse to believe I can't split it. One more swing!"
+  ],
+  "xiahou-dun": [
+    "Knock first, that sound is solid. Only this material deserves my hands.",
+    "Done! This cabinet is very sturdy. Who says I can only fight?",
+    "This wood sounds dull, there's a worm hole inside. Swap it, no fuss!"
+  ],
+  "xiahou-yuan": [
+    "Come, knock first and listen. Whether this wood is solid, one listen tells me. Don't fool me!",
+    "Done! This cabinet is sturdy, push all you want, it won't fall. Anyone doubting, come try!",
+    "This joint is jammed dead. So annoying! Give me a moment, I'll get it done!"
+  ],
+  "xu-huang": [
+    "Knock first, that sound is dull. No good, swap it. I don't do hollow work.",
+    "Done! Feel this joint, perfect fit, not even a needle goes through. Pretty, right?"
+  ],
+  "xu-sheng": [
+    "Knock first, that dull sound means worms inside. Bring another piece!",
+    "Done! This joint is airtight. Who dares say I did it badly?",
+    "This beam is off by half an inch. Hmph, I refuse to believe I can't fix it. Again!"
+  ],
+  "xu-zhu": [
+    "Knock first, that dull sound means worms inside. This piece is no good.",
+    "Done! This table is sturdy. Plop right down on it and it won't wobble.",
+    "Why won't this joint fit? No rush, one more shave. I won't let you beat me."
+  ],
+  "xun-yu": [
+    "Knock and listen first. A dull sound is unusable, so it won't crack later and hurt someone.",
+    "Done. The joints are tight. Feel it, is it smooth? Tell me if anything pricks."
+  ],
+  "yu-jin": [
+    "Knock first, the sound tells good from bad. Quick and clean!",
+    "Done! This table is sturdy. Who dares say they do better?",
+    "This wood sounds dull, cracked inside! Swap it, I won't settle!"
+  ],
+  "yuan-shao": [
+    "Knock first and listen. Solid sound means good material. Hollow, set it aside.",
+    "This table is finally done. The joints bite tight, ten years of use and it won't loosen.",
+    "This wood has cracked. No rush. Look at the grain first, then think how to patch it steadily."
+  ],
+  "zhang-fei": [
+    "Quiet, let me knock first. This wood rings crisp, good material!",
+    "Haha, the joint fits just right. Nobody can knock this table over!",
+    "This one sounds dull, something's wrong inside. I refuse to believe I can't handle you!"
+  ],
+  "zhang-he": [
+    "Knock and listen first. A dull sound is rotten stuff, and Zhang He won't use that wood!",
+    "Done! Feel it, how flat the joint is. Who says I lose at carpentry?",
+    "Why is this beam always crooked? Hmph, I won't let you beat me. Once more!"
+  ],
+  "zhang-liao": [
+    "Knock first, the sound tells good from bad. No sloppiness!",
+    "Done! This table is steady, nobody who sits can shake it. Come try!",
+    "This wood sounds dull, probably rotten inside. Swap it and go again!"
+  ],
+  "zhang-zhao": [
+    "Knock and listen first. Mm, a solid sound. This wood is fine, just take it slow.",
+    "Finally done. I ran my hand over it again, the edges are smooth and won't prick.",
+    "Oh dear, this joint doesn't fit. No rush, I'll measure again. Mustn't hurt the wood."
+  ],
+  "zhao-yun": [
+    "Knock and listen first. Mm, this one's solid and hard, just right for beams and posts!",
+    "Done! Feel it, how snug the joint is. Hard to find any fault!"
+  ],
+  "zhong-hui": [
+    "Knock first, listen if it's solid. Only then can I use this wood with ease.",
+    "Done. The legs are steady. Sit and try, it won't wobble.",
+    "This sounds a bit dull, maybe cracked inside. Swapping is safer."
+  ],
+  "zhou-tai": [
+    "Knock and listen first. Mm, solid inside, good material. Let's go!",
+    "Done! Feel it, how snug the joint is. What Zhou Tai builds is clean and sharp!",
+    "This wood sounds dull, probably has worm holes. Swap it, I refuse to fail!"
+  ],
+  "zhou-yu": [
+    "Look at this joint, perfect fit, not even a needle goes in. Which carpenter under heaven can match me?",
+    "This wood sounds dull, probably worm-eaten inside. Hmph, it's not so easy to beat me."
+  ],
+  "zhuge-liang": [
+    "Knock and listen first. Wood is like people, a dull voice usually hides a flaw.",
+    "Done. The joint fits perfectly. Like commanding troops, every step must lock tight or it falls apart.",
+    "This wood has a crack. No rush with the blade, see which way the grain runs, then find a way to patch it."
+  ],
+  "bu-zhi": [
+    "Knock first, listen if it's really solid. Only then can I use this wood with confidence.",
+    "Done. Sit and see if it's steady. If it wobbles anywhere, I'll fix it for you.",
+    "This wood sounds dull, maybe a crack inside. Don't use it yet, let me think of something."
+  ],
+  "cao-hong": [
+    "Knock first, that dull sound means worms for sure. Swap it!",
+    "Done! These legs are steady. Shake them, I refuse to believe they'll wobble!",
+    "Why won't this joint ever line up? Hmph, another round, I'll get it done today!"
+  ],
+  "cao-pi": [
+    "Knock first. Only wood with a solid sound is usable.",
+    "Done. The joint bites tight, ten years and it won't loosen.",
+    "The sound is wrong, there's a crack inside. No rush, I'll think of a way."
+  ],
+  "cao-xiu": [
+    "Knock and listen first. A dull sound, no thanks. I only use bright, sturdy wood!",
+    "Done! Knock it yourself, it's steady. Standing or sitting, this table won't wobble!",
+    "This log sounds hollow however I knock. Rotten for sure. Swap it, don't waste my time!"
+  ],
+  "cao-zhang": [
+    "Knock first, that sounds solid, good material. Enough talk, I'm cutting right away!",
+    "Done! Feel it, the joint fits perfectly. When Cao Zhang acts, when is it ever not beautiful?",
+    "This wood sounds dull, probably worm holes inside. Hmph, trying to fool me? Swap it and redo!"
+  ],
+  "chen-qun": [
+    "Knock first and listen. Mm, this one is solid, not hollowed out. Usable.",
+    "Done. The joints are smoothed, no pricks when you touch. You can use it with peace of mind.",
+    "This beam sounds a bit dull, maybe cracked inside. No rush, let's try another piece."
+  ],
+  "chen-tai": [
+    "Knock first, that dull sound is no good. Swap it, I don't do money-losing work.",
+    "This beam is always crooked. Tsk, I refuse to believe I can't fix you. Knock again, start over!"
+  ],
+  "cheng-yu": [
+    "Knock and listen first. Mm, this one's solid, steady, usable.",
+    "Done. I sanded the door bar twice. Feel it, it won't scrape your hand?",
+    "Why won't this joint ever fit? No rush, no rush, I'll measure again. Slowly."
+  ],
+  "fa-zheng": [
+    "Come, knock and listen first. A dull sound can't be used, or it cracks later and hurts someone.",
+    "Done. The joints fit very tight. Feel if it's smooth. If anything pricks, I'll sand more."
+  ],
+  "gongsun-zan": [
+    "Knock first, is the sound crisp? I don't use rotten wood!",
+    "Look at this table, rock steady, nobody can shake it. Satisfying!",
+    "This wood sounds dull, worms inside. Swap it, no fuss!"
+  ],
+  "guan-xing": [
+    "Knock first, the sound tells good from bad. This one's solid and steady, using it is right!",
+    "Done! Feel it, this joint is so flat you can't find the seam. Who says I'm clumsy?",
+    "This wood sounds dull, surely worm holes inside. Swap it! I won't fail to put it together!"
+  ],
+  "guo-huai": [
+    "Knock first, the sound tells good from bad. I don't use dull ones, don't try to fool me.",
+    "Done! The joint fits perfectly. Anyone who says I did badly, come try it!",
+    "This wood is hollow when knocked? Hmph, I'll show I can handle you. New method, again."
+  ],
+  "han-sui": [
+    "This wood sounds dull, probably cracked inside. Set it aside, bring another.",
+    "Done, done! This joint fits perfectly. Nobody say my craft is lacking!",
+    "This mortise is always just a bit off. Strange. Measure again, I'll get it snug."
+  ],
+  "hua-xin": [
+    "Knock and listen first. Mm, this one's solid and steady, just right for table legs.",
+    "Done. Come feel, I rounded all the corners. Even kids won't get scraped.",
+    "This wood sounds dull, maybe worm-eaten inside. Set it aside, no rush with the saw."
+  ],
+  "huang-quan": [
+    "Knock and listen first. A dull sound can't be used, or it cracks later and hurts someone.",
+    "Done. The joints are aligned. Sit and try. If it wobbles even once, I'll slowly fix it."
+  ],
+  "kong-rong": [
+    "Knock and listen first. This wood is solid, just right for table legs.",
+    "Done. Sit and try. If it's unsteady I'll sand more, don't be shy.",
+    "This one sounds dull when knocked, maybe cracked inside. Swapping is safer."
+  ],
+  "le-jin": [
+    "Knock first, is the sound crisp? Dull ones I don't want. Le Jin is particular!",
+    "Done! This cabinet is steady and straight. Who says I only fight? Doubt it, knock on it!",
+    "This wood sounds hollow, probably rotten. Swap it, don't nag me!"
+  ],
+  "li-dian": [
+    "Knock first, the sound tells good from bad. This one's solid, usable!",
+    "Done! This table is steady. Sit on it all you like and see if it wobbles!",
+    "This wood sounds dull, a worm hole inside. Swap it, don't make me waste effort!"
+  ],
+  "li-yan": [
+    "Knock and listen first. A dull sound can't be used. Take it slow, no rush.",
+    "Done. The joints fit tight. Sit and try, is it steady?",
+    "This wood sounds a bit hollow, maybe cracked inside. Swapping is safer."
+  ],
+  "liao-hua": [
+    "Knock first, that dull sound means rot inside. Swap it!",
+    "Done! This table is steady. Shake it hard, I don't believe you can move it.",
+    "This joint is jammed dead? Heh, I refuse to believe I can't handle you. Two more shaves!"
+  ],
+  "liu-feng": [
+    "Knock and listen first. Hollow ones I don't want. If I use it, it's solid good wood!",
+    "Done! Feel this joint, perfect fit, nobody can find a flaw!",
+    "This beam is crooked again? No fuss, one more shave. I'll straighten it today!"
+  ],
+  "liu-yan": [
+    "Knock first and listen. Only a solid sound makes this wood usable.",
+    "This joint fits tight, no wobble, no looseness. Steady is enough, no need to show off.",
+    "This wood is hollow inside, the sound is wrong. No rush, swap and try again."
+  ],
+  "liu-ye": [
+    "Done. I felt every edge and corner, all smoothed. Take it with ease, it won't scrape your hand.",
+    "Why won't this joint ever fit tight? No rush, I'll measure again. Take it slow and I'll find the flaw."
+  ],
+  "liu-zhang": [
+    "Knock first and listen. Whether the wood is solid, you can tell right away.",
+    "This table is steady now. Ten years of use and it won't wobble. I'm at ease.",
+    "This wood has a hidden flaw. No rush, let me think how to patch it firmly."
+  ],
+  "ma-dai": [
+    "Done! The joint bites tight. What Ma Dai builds, nobody can knock loose!",
+    "This wood sounds dull, probably worm-eaten. Swap it! I refuse to lose to it!"
+  ],
+  "ma-teng": [
+    "Knock twice and listen. Dull ones I don't want. Ma Teng only uses solid good material!",
+    "Done! This table is steady. Anyone says it's not sturdy, come, sit and try!",
+    "This knot is tough! Hmph, I refuse to believe I can't handle you. New cutting path, again!"
+  ],
+  "ma-zhong": [
+    "Knock and listen first. Dull ones I don't want. What Ma Zhong builds can't go wrong!",
+    "Look at this joint, perfect fit, not even a needle goes in. Who dares say I can't?"
+  ],
+  "man-chong": [
+    "Knock first, the sound tells good from bad. Rotten wood can't fool my ears!",
+    "Done! This table is steady. Sit on it and shake it hard!",
+    "This wood sounds dull however I knock. If it's bad, swap it. I won't settle!"
+  ],
+  "meng-da": [
+    "Knock first, that sounds solid, good material! Wood picked by Meng Da can't be wrong!",
+    "Done! Feel it, how smooth the joint is! Who says I can't? Take it and use it!",
+    "This one sounds dull, worms inside! Swap it, don't nag me!"
+  ],
+  "pan-zhang": [
+    "Knock first, that dull sound means worms inside for sure. Swap it!",
+    "Done! Feel it, how tight the joint is. What Pan Zhang builds is clean and sharp!",
+    "This wood just won't behave. Hmph, I refuse to believe I can't handle you!"
+  ],
+  "peng-yang": [
+    "Knock first and listen. Good wood or not, one knock tells you.",
+    "Done. The joints are tight and snug. Sit and try, is it steady?",
+    "This sounds a bit dull, maybe cracked inside. Swapping is safer."
+  ],
+  "sima-shi": [
+    "Knock and listen first. Dull ones I don't want. I only use bright, sturdy good wood!",
+    "Done! Feel this joint, so tight not even a needle goes in. Who dares say it's bad?",
+    "This wood is crooked and cracked, such a pain! But I refuse to give in. I'll make it behave!"
+  ],
+  "sima-zhao": [
+    "Give this wood a knock first. The sound is a bit dull, maybe a crack inside. Look carefully.",
+    "The joints fit perfectly. Sit on this chair and it's steady. Everyone can use it with ease.",
+    "I pondered this mortise a long while and it still feels off. Set it aside, try another way tomorrow."
+  ],
+  "sun-shao": [
+    "Knock and listen first. A dull sound won't do, I need a crisp one to be safe.",
+    "Done. Let me feel it once more for splinters. Mustn't let your hands get pricked.",
+    "Why won't this joint line up? No rush, measure slowly once more. Don't force it with a knock."
+  ],
+  "tao-qian": [
+    "Come, knock and listen first. A dull sound won't do. Take it slow, no rush.",
+    "Done, done! Feel it, I rounded all the corners. Even kids won't hurt their hands.",
+    "This wood sounds a bit hollow, maybe rotten inside. Swap it, to avoid trouble later."
+  ],
+  "wang-lang": [
+    "Come, knock and listen first. Mm, a solid sound. This one's usable, take it slow.",
+    "Done. The table legs are sanded flat. Feel it, no pricks, right? Sitting should be steady."
+  ],
+  "wang-ping": [
+    "Knock and listen first. A dull sound can't be used. I won't make do with rotten wood.",
+    "Done! This table is steady. Shake it hard, if it wobbles once, I lose.",
+    "This grain is twisted and tough. But I'm going to tame it. Let's see who yields first!"
+  ],
+  "wang-shuang": [
+    "Knock and listen first. Mm, this one's solid and hard, just right for a post!",
+    "Done! Feel it, how flat the joint is. Who dares say I can't?"
+  ],
+  "wen-pin": [
+    "Knock and listen first. Dull ones I don't want. Wen Pin doesn't cut corners!",
+    "Done! Look at this joint, so tight not even a needle goes in. Who dares say it's not firm?",
+    "Why is this beam crooked? No fuss, I'll knock it again. I'll tame it for sure!"
+  ],
+  "xun-you": [
+    "Knock and listen first. A dull sound, don't use it, or it cracks later.",
+    "Done. The joints fit just right. Feel it, is it smooth?",
+    "This wood is a bit warped. No rush, let's slowly think of a way to fix it."
+  ],
+  "yuan-shu": [
+    "Knock and listen first. Only a solid sound is usable. Hollow ones, set aside.",
+    "This table is steady now and the joints are tight. Use it with ease, it won't wobble.",
+    "This wood has worms inside. No rush, I'll swap it and measure again."
+  ],
+  "zhang-bao": [
+    "Knock and listen first. Mm, this one's solid, it won't cheat me. Let's go!",
+    "Done! Feel it, how tight the joint is, steadier than anyone's work!",
+    "This one sounds dull, worms inside. Swap it, no fuss!"
+  ],
+  "zhang-lu": [
+    "Knock first, listen if it's solid. Only then can I use this wood with ease.",
+    "All done! Feel it, I rounded all the corners, no pricks.",
+    "This wood sounds dull, maybe worms inside. Set it aside for now."
+  ],
+  "zhang-yi": [
+    "Knock and listen first. A dull sound means worms, and Zhang Yi doesn't take rotten wood!",
+    "Done! This table is steady. Shake it hard. If it wobbles once, I'm not who I say I am!",
+    "This beam feels wrong however I knock. Don't panic, I'll swap it. I'll make something decent for sure!"
+  ],
+  "zhu-ran": [
+    "Knock first. A dull sound, don't use it. I won't pass off rotten wood.",
+    "Done! The joint fits perfectly. With this craft, I'm not afraid of anyone comparing.",
+    "Cracked wood? Hmph, you won't beat me. New angle, saw it again!"
+  ],
+  "zhuge-jin": [
+    "Knock first, listen if it's solid. Only then can I use this wood with ease.",
+    "Done. Feel it, I rounded all the corners. They won't prick your hand.",
+    "This sounds a bit dull, maybe rotten inside. Swapping is steadier."
+  ],
+  "zhuge-ke": [
+    "Knock first, listen if it's solid. No rush, taking it slow is steadier.",
+    "Done. The joints all line up. Sit and try, tell me if anything feels uncomfortable.",
+    "This one sounds dull when knocked, maybe cracked inside. Swapping is more reassuring."
+  ],
+  "ahui-nan": [
+    "Knock first, that sound is solid. I'm taking this piece!",
+    "Done! This joint fits perfectly, nobody can find a flaw!",
+    "This one sounds dull, rotten inside. Swap it, no fuss!"
+  ],
+  "cheng-bing": [
+    "Knock and listen first. Mm, a very solid sound. This wood is fine, just take it slow.",
+    "Done. I sanded the table legs smooth. Feel it, no pricks, right? Sitting is steady too."
+  ],
+  "deng-zhi": [
+    "Knock and listen first. Mm, a very solid sound. This wood is safe to use.",
+    "Done. Feel it, I rounded all the corners. It won't scrape your hand.",
+    "This one sounds a bit dull, maybe a crack inside. Don't cut yet, think again."
+  ],
+  "dong-tu-na": [
+    "Knock first, that dull sound means worms inside. Swap it, no fuss!",
+    "Done! Feel this joint, so tight you can't find the seam. Who says my craft is poor?",
+    "This wood is stiff and won't plane? Hmph, I refuse to believe it. Knock again, find the grain and redo!"
+  ],
+  "dong-yun": [
+    "Give this wood a knock first. Check for cracks inside before cutting, it's not too late.",
+    "The joint fits just right, not even a seam to see. Set down like this it's steady and safe to use.",
+    "The grain on this crossbeam is twisted badly. I must go slowly so I don't damage the whole piece."
+  ],
+  "fei-yi": [
+    "Knock first, listen if it's solid. Wood needs picking too, or it breaks later.",
+    "Done. Feel it, I sanded all the edges flat. It won't scrape and it's steady to use.",
+    "This wood sounds dull when knocked, maybe cracked inside. Don't rush the blade, think again."
+  ],
+  "gao-gan": [
+    "Knock first, one sound tells good from bad. Rotten wood can't slip past me!",
+    "Done! See how neat this joint is. A Gao Gan job, no complaints!",
+    "This wood is stuck? Hmph, I refuse to give in. A few more knocks to find the problem!"
+  ],
+  "gao-lan": [
+    "Knock and listen. Dull ones I don't want. What Gao Lan uses must be solid!",
+    "Done! This joint fits perfectly. Who says my craft is lacking? Come try!",
+    "This wood feels wrong however I knock, surely cracked. Swap it, don't nag me!"
+  ],
+  "gu-yong": [
+    "Knock first, listen to this wood's sound. A dull one can't be used.",
+    "Done. I sanded the table legs three times, no pricks to the touch. Sit with ease.",
+    "Why won't this joint ever line up? No rush, I'll measure again. Slowly."
+  ],
+  "han-xuan": [
+    "Knock first, listen if it's solid. Wood doesn't lie. Take it slow.",
+    "This table is steady and the joints are tight. Ten years of use is no problem.",
+    "This wood sounds dull, maybe cracked inside. Don't rush the blade, look again."
+  ],
+  "he-qi": [
+    "Knock first, the sound tells good from bad. This one's solid and hard, using it is right!",
+    "Done! The joint is jammed tight. Who says I only fight? I don't lose to anyone at this craft!",
+    "This wood sounds dull, worms inside. Swap it! I won't fool anyone with rotten stuff."
+  ],
+  "hua-tuo": [
+    "Knock and listen first. Whether the wood is solid, one listen tells you.",
+    "Done. I sanded the table legs very round, they won't scrape your hand. Use it with ease.",
+    "This one sounds a bit dull, maybe a crack inside. Swapping is safer."
+  ],
+  "jian-yong": [
+    "Come, knock and listen first. Is this wood solid inside?",
+    "Done. I sanded the table legs very flat. Sit and try slowly, it won't wobble.",
+    "This wood sounds a bit dull, maybe cracked inside. Don't use it yet."
+  ],
+  "jin-huan-san-jie": [
+    "Knock and listen first. Mm, this wood is solid and sturdy. Using it is a sure bet!",
+    "Done! Look at this joint, perfect fit. Nobody can find a flaw!",
+    "This one sounds dull, probably rotten inside. Swap it! I won't settle!"
+  ],
+  "jin-xuan": [
+    "Knock first, listen if it's solid. Wood doesn't lie.",
+    "This table is steady now. Eight or ten years of use is no problem.",
+    "This wood sounds dull, maybe cracked inside. Don't use it yet."
+  ],
+  "ju-shou": [
+    "Knock first and listen. Whether this wood is solid, one listen tells you.",
+    "Done. The legs are steady. Sit and try, it won't wobble, don't worry.",
+    "Why won't this joint go in? No rush, I'll knock again. Maybe the wood got damp."
+  ],
+  "ke-bi-neng": [
+    "Knock first, listen if it's solid. Wood doesn't lie.",
+    "This table is steady now. Sit and try, no need to be shy.",
+    "This wood has cracked. No rush, I'll knock again and think how to patch it."
+  ],
+  "liu-bao": [
+    "This wood looks okay. Knock and listen first. Hollow ones I don't want.",
+    "Done! The joint fits perfectly. Liu Bao did a nice job on this, right?",
+    "Why won't this mortise ever line up? Is the wood against me? One more time."
+  ],
+  "liu-du": [
+    "Knock first, listen if it's solid. Wood doesn't lie.",
+    "This table is steady now. Sit on it, no wobble. Everyone use it with ease.",
+    "This wood has a crack line. No rush, I'll think how to patch it firmly."
+  ],
+  "lu-kang": [
+    "Knock first, the sound tells good from bad. Dull ones I don't want, only crisp ones stay!",
+    "Done! This joint is snug and tight, nobody can pull it apart. Great craft, right?",
+    "This wood feels wrong however I knock, surely cracked. Swap it, I won't settle!"
+  ],
+  "lu-yin": [
+    "Knock and listen first. Whether the wood is solid, then I can feel at ease.",
+    "Done. The joints fit tight. Sit and try, is it steady?",
+    "This one sounds dull when knocked, maybe cracked inside. I need to swap it."
+  ],
+  "lv-fan": [
+    "Knock and listen first. If it's hollow inside, what I build won't be sturdy.",
+    "Done. Feel it, I rounded all the corners. Even a child won't get scraped.",
+    "This wood sounds a bit dull, probably damp. Let it dry a couple of days first."
+  ],
+  "meng-huo": [
+    "Knock first, listen if it's really solid. Wood doesn't lie.",
+    "Done. Sit and try, is it steady? Then we can all relax.",
+    "This one sounds dull, maybe rot inside. Can't force it, swap it."
+  ],
+  "mi-zhu": [
+    "Knock and listen first. Solid or worm-eaten, one listen tells you.",
+    "Done. This chair is steady. Sit and try, tell me if anything is uncomfortable.",
+    "This wood sounds dull, maybe cracked inside. I need to look more carefully, slowly."
+  ],
+  "pang-de": [
+    "Knock twice and listen. A dull sound can't be used. Pang De never misjudges material.",
+    "Done! Feel this joint, perfect fit. Who dares say I didn't make it pretty?"
+  ],
+  "sun-huan": [
+    "Knock first, that dull sound is no good. Swap it, I won't pass off rotten wood.",
+    "Done! This table is steady. Push it, if it wobbles once I lose. Doubt me? Let's compete."
+  ],
+  "sun-jun": [
+    "Knock and listen first. Good wood or not, my ears tell me. Don't try to fool me.",
+    "Done! Look at this joint, perfect fit. When has Sun Jun ever done worse?",
+    "This one sounds dull, worms inside, can't use it! Swap it, I refuse to believe I can't do it."
+  ],
+  "sun-qian": [
+    "Give this wood a knock first. Check for cracks inside, then start, it's not too late.",
+    "Finally got the joint in. The seam is tight, it's reassuring just to look at."
+  ],
+  "tian-feng": [
+    "Come, knock and listen first. A dull sound can't be used.",
+    "Done. I knocked the chair legs three times. Steady, sit with ease.",
+    "This wood sounds wrong, maybe cracked inside. Need to swap it to feel safe."
+  ],
+  "wen-chou": [
+    "Knock and listen first. Mm, this one's solid and hard, using it is a sure bet!",
+    "Done! This table is very sturdy, nobody who sits will wobble it. Come try!",
+    "This wood sounds dull when knocked, worms inside. Swap it, no fuss!"
+  ],
+  "wu-tugu": [
+    "Knock first. Dull ones I don't want, I only pick ringing wood!",
+    "Done! This table is steady. Who says my craft is poor? Come sit and see!",
+    "This wood sounds wrong, cracked inside. Hmph, swap it and go again!"
+  ],
+  "xu-shu": [
+    "Knock and listen first. Whether the wood is solid, one listen tells you.",
+    "Done. The joints fit very tight. Sit and try, is it steady?",
+    "This one sounds dull when knocked, maybe a crack inside. Swapping is safer."
+  ],
+  "yan-liang": [
+    "Knock first, the sound tells if the wood is solid. Yan Liang works clean and sharp!",
+    "Done! Feel it, how flat this joint is, not a gap anywhere. Pretty, right!",
+    "This wood sounds dull, something's surely wrong inside. Swap it, no fuss!"
+  ],
+  "yang-yi": [
+    "Knock first, listen if it's solid. Wood must be picked well too.",
+    "Done. Everyone sit and try, and tell me if anything is unsteady.",
+    "This one sounds dull when knocked, maybe cracked inside. Swapping is steadier."
+  ],
+  "yin-mo": [
+    "Knock and listen first. Mm, a solid enough sound. This wood is fine, just take it slow.",
+    "Done. Feel it, I sanded all the corners. No pricks, and it's more reassuring to use."
+  ],
+  "yuan-shang": [
+    "Knock and listen first. A solid sound is usable, hollow ones set aside. No rush.",
+    "Done. The joints bite very tight. This table will last ten years without loosening.",
+    "This wood has cracked. Don't panic, let's stop first and think it through before cutting."
+  ],
+  "yuan-tan": [
+    "Knock and listen first. Only a solid sound is usable, hollow ones set aside.",
+    "This joint is steady now. Ten years from now it won't loosen. Everyone relax.",
+    "This wood has a crack. No rush with the blade, let's think how to patch it firmly."
+  ],
+  "yuan-xi": [
+    "Knock first, that sound is dull. No good, swap it. I don't use rotten wood!",
+    "Done! The joint fits perfectly. Knock on it, this table is steady. Who dares say it's bad?",
+    "This grain is crooked and won't plane smooth however I try! Hmph, I refuse to believe I can't handle you."
+  ],
+  "zhang-bao-enemy": [
+    "Knock first, the sound tells good from bad. This wood is solid, I'm using it!",
+    "Done! This table is steady. Jump on it and it won't wobble. Don't believe me? Try!",
+    "This wood sounds dull when knocked, surely worms. Swap it, don't try to fool me!"
+  ],
+  "zhang-jue": [
+    "Knock and listen first. A dull sound, don't use it, or it cracks later and hurts someone.",
+    "Done. I sanded the table legs three times, no pricks to the touch. Kids can sit with ease.",
+    "This wood seems to have worms inside. No rush, I'll knock a few more spots and see if it's usable."
+  ],
+  "zhang-liang-enemy": [
+    "Knock first, the sound tells good from bad. This wood is solid, using it is right!",
+    "Done! Feel it, how snug the joint is. Who dares say I did it badly?",
+    "This wood sounds dull when knocked, something's wrong inside. Swap it, I won't be beaten!"
+  ],
+  "zhang-xian": [
+    "Knock first, listen if it's solid. Wood doesn't lie. Take it slow.",
+    "Done. This table is very steady. Sit and try, it won't wobble.",
+    "This one sounds dull, maybe worms inside. Can't force it, swap it."
+  ],
+  "zhang-xiu": [
+    "Knock and listen first. Dull ones I don't want, I only use ringing good wood.",
+    "Done! Feel it, how snug the joint is. What I make is just sturdy.",
+    "Why is this wood always crooked? Hmph, you won't beat me. Once more!"
+  ],
+  "zhao-fan": [
+    "Knock first, is it dull or not? Only knowing the wood is good gives peace of mind.",
+    "Done. The joints fit tight. Sit and try, is it steady?",
+    "This one sounds a bit hollow, maybe rotten inside. Swapping is safer."
+  ],
+  "zhu-huan": [
+    "Knock first, the sound tells good from bad. This one's solid and hard, I want it!",
+    "Done! Feel it, this joint has no gap at all. Who dares say my craft is lacking?",
+    "This wood sounds dull when knocked, probably worms. Swap it, no fuss!"
+  ],
+  "zhu-jun": [
+    "Clack clack, this wood sounds dull, worms inside. Not using it! Bring the next piece.",
+    "Done! Feel this joint, so tight you can't find the seam. Which carpenter can beat me?",
+    "Why is this beam always crooked? Quiet, I'll knock again and listen. I'll straighten it today!"
+  ],
+  "zhu-rong": [
+    "Knock and listen first. Dull ones I don't want. I only use bright, sturdy good wood.",
+    "Done! Feel it, how dense the joint is. Who dares say I did it badly?",
+    "Why is this wood crooked again? You can't beat me. One more knock, I refuse to believe I can't handle you!"
+  ],
+  "chen-wu": [
+    "Knock first, is the sound crisp? Mm, good wood. I love solid stuff like this!",
+    "Done! This cabinet, I dare say, nobody can find fault. Doubt it? Let's compare!",
+    "This wood sounds dull when knocked, worms inside. Swap it, don't nag me!"
+  ],
+  "chen-zhi": [
+    "Knock first. A dull sound won't do. Let's pick slowly, no rush.",
+    "Done. Feel it, I sanded all the corners flat. It won't scrape your hand.",
+    "Why won't this joint ever line up? Don't panic, I'll measure again. Something is a little off."
+  ],
+  "dong-zhao": [
+    "Knock and listen first. A dull sound won't do. This wood probably has worms inside.",
+    "Done. The joints are smoothed. Feel it, no pricks, right? Using it feels safer."
+  ],
+  "du-qiong": [
+    "Knock first and listen. If it's dull, it can't be used.",
+    "Done. The joints fit very tight. Sit and try, is it steady?",
+    "This wood sounds a bit hollow when knocked, maybe cracked inside. Swap it."
+  ],
+  "e-huan": [
+    "Knock first, the sound tells good from bad. This wood is hard enough!",
+    "Done! This table is steady, nobody who sits will wobble it!",
+    "This one sounds dull, probably rotten. Swap it and try again, I won't be beaten!"
+  ],
+  "fei-guan": [
+    "Knock and listen first. Mm, this one's solid, just right for table legs.",
+    "Done. Sit and try. If it wobbles once, I'll sand it flatter.",
+    "This one sounds dull, maybe cracked inside. Swap it, don't let anyone get hurt."
+  ],
+  "fei-shi": [
+    "Knock and listen first. Mm, a very solid sound. This wood is fine, use it with ease.",
+    "Done. Feel it, I rounded all the corners. A child touching it won't get scratched.",
+    "Oh dear, this sounds a bit dull, maybe cracked inside. Don't use it yet, swap it."
+  ],
+  "fu-tong": [
+    "Knock first, that dull sound means worms for sure. Swap it!",
+    "Done! This table is steady. Sit on it and shake it hard!",
+    "Why won't this joint ever fit? I refuse to believe I can't handle it!"
+  ],
+  "gongsun-yuan": [
+    "Knock and listen first. A dull sound won't do, swap this one.",
+    "Done. The joint is locked steady. This chair will sit ten years without loosening.",
+    "This beam is a bit crooked. No rush, I'll knock again and see what went wrong."
+  ],
+  "gou-fu": [
+    "Knock twice. A dull sound I don't want. What Gou Fu builds can't have rotten material.",
+    "Done! Knock it yourself, this beam is steady. Who says I can only fight and not do carpentry?",
+    "Why won't this joint ever go in? Again! I refuse to believe I can't beat this wood."
+  ],
+  "guan-ning": [
+    "Knock first, listen if this wood is solid inside. I need to feel at ease.",
+    "Done. The joints are in. Sit and try, is it steady? Tell me if anything is uncomfortable.",
+    "This sounds a bit dull, maybe cracked inside. No rush, I'll knock a few more spots."
+  ],
+  "guan-suo": [
+    "Knock and listen first. Dull won't do, only crisp is usable. I don't take rotten wood!",
+    "Done! The joint fits perfectly. Push it, it's steady, not a wobble!",
+    "Why is this beam always crooked? Hmph, I refuse to believe I can't handle you. Once more!"
+  ],
+  "guo-tu": [
+    "Knock and listen first. Mm, a very solid sound. This wood is usable.",
+    "Done. The joints are aligned. Feel it, I sanded all the corners flat, no pricks.",
+    "Oh dear, this sounds a bit dull, maybe worms inside. Set it aside, take a steadier piece."
+  ],
+  "han-hao": [
+    "Knock twice and listen. Dull won't do, I won't use hollow ones. Swap it!",
+    "Done! This joint fits perfectly, not even a needle goes in. Who says my craft is poor?",
+    "This wood has a crack? Hmph, I refuse to believe I can't handle you. Knock again and see!"
+  ],
+  "hu-zun": [
+    "Knock and listen first. Mm, this one's solid, no problem. Getting right to work!",
+    "Done! Feel it, how firm this joint is. Who dares say I can't do it?",
+    "This wood sounds dull, probably a rotten hole. Swap it, I refuse to believe I can't manage!"
+  ],
+  "huo-yi": [
+    "Knock first, that dull sound means worms inside. Bring another piece!",
+    "Done! This joint is jammed tight. Who dares say my craft is lacking?",
+    "Why is this wood always crooked? I'm not giving up. One more shave, I'll flatten it for sure!"
+  ],
+  "jiang-wan": [
+    "Knock and listen first. This wood is solid, steadiest for table legs.",
+    "Done. Feel it, I rounded all the corners. A child touching it won't hurt.",
+    "This sounds hollow when knocked, maybe rotten inside. Swap it, to avoid trouble later."
+  ],
+  "li-hui": [
+    "Knock and listen first. A dull sound can't be used, solid ones are sturdy.",
+    "Done. The joints fit tight, they won't loosen even without nails.",
+    "This wood is cracked inside, the sound is wrong. Only option is swap it and start over."
+  ],
+  "liao-li": [
+    "Knock and listen first. A dull sound can't be used, or it cracks later and hurts someone.",
+    "Done. The joints are smoothed. Feel if anything scrapes, I'll fix it up.",
+    "This wood's grain is crooked. Let me knock first. No rush, I'll slowly figure out how to piece it."
+  ],
+  "liu-ba": [
+    "Knock first, listen if it's solid. Hollow ones can't be used.",
+    "Done. The joints are in. Feel it, is it smooth? It won't prick, right?",
+    "This wood sounds a bit dull, maybe cracked inside. Swap it and knock again."
+  ],
+  "liu-chen": [
+    "Knock first and listen. Only solid wood is good to use.",
+    "Done. This stool is steady, sit on it and it won't wobble.",
+    "This wood sounds dull when knocked, maybe cracked inside. Need to swap it."
+  ],
+  "lu-su": [
+    "Knock first, listen if it's really solid. Only then can I use this wood with ease.",
+    "Done. This table is steady now. Sit and try, don't be shy.",
+    "This sounds a bit dull, maybe cracked inside. Swap it so nobody gets hurt."
+  ],
+  "luo-xian": [
+    "Knock first, that sounds solid, good material. I won't waste a single cut.",
+    "Done! Feel this joint, perfect fit. I'm not afraid of anyone comparing.",
+    "This wood sounds dull, worms inside. Swap it, no dawdling."
+  ],
+  "lv-dai": [
+    "Knock first and listen. Whether the wood is solid, one listen tells you.",
+    "Done. This table is steady and sound. Ten years of use is no problem.",
+    "This wood sounds dull when knocked, maybe worms inside. Need to swap it."
+  ],
+  "ma-liang": [
+    "Knock first, listen if it's solid. Wood doesn't lie.",
+    "Done. This table is steady and sound. Sit on it and it won't wobble anymore.",
+    "This wood sounds dull when knocked, maybe rotten inside. Need to swap it."
+  ],
+  "mao-jie": [
+    "Knock and listen first. A dull sound can't be used. If it cracks, we're in trouble.",
+    "Done. Feel it, I rounded all the corners. Kids won't get scraped.",
+    "This wood's sound isn't quite right, maybe worms inside. Let's swap for a steadier piece."
+  ],
+  "mi-heng": [
+    "Knock first and listen. Only knowing if the wood is flawed gives peace of mind.",
+    "Done. Feel it, I rounded all the corners. Even kids touching it needn't worry.",
+    "This sounds a bit dull, maybe cracked inside. I'll swap it and pick slowly."
+  ],
+  "mu-lu-da-wang": [
+    "Knock first, that dull sound is no good. Swap it! Good wood rings loud on one knock.",
+    "This one sounds hollow however I knock, probably rotten inside! You win this round, but I refuse to believe I can't beat you!"
+  ],
+  "qin-mi": [
+    "Knock and listen first. Whether the wood is solid, one listen tells you.",
+    "Done. This table is steady. Sit and try, don't worry.",
+    "This wood sounds a bit dull, maybe cracked inside. I need to look more carefully."
+  ],
+  "quan-cong": [
+    "Knock and listen first. Only a solid sound is good to use.",
+    "Done. The joints are locked steady. This table will last many years.",
+    "This wood sounds dull when knocked, maybe a rotten hole inside. Need to swap it."
+  ],
+  "sha-mo-ke": [
+    "Knock first, is the sound crisp? Good wood, one knock tells you!",
+    "Done! This table is very sturdy. Anyone saying it's bad, get past me first!",
+    "This wood sounds dull, worms inside. Swap it, no settling!"
+  ],
+  "shen-pei": [
+    "Knock first and listen. Good wood or not, one listen tells you.",
+    "Done. Everyone sit slowly, I sanded the chair legs smooth. No pricks.",
+    "This sounds a bit dull, maybe cracked inside. Swapping is steadier."
+  ],
+  "sun-li": [
+    "Knock first, one sound tells good from bad. I won't misjudge it!",
+    "Done! This joint fits perfectly. I'm not afraid of anyone comparing!",
+    "This wood has cracked? Hmph, you won't beat me. Different method, still gets done well!"
+  ],
+  "sun-yi": [
+    "Knock twice and listen. Dull ones I don't use, only this one will do. Let's go!",
+    "Done! The joint is jammed tight. Who says my craft is lacking? Come try!",
+    "This wood feels wrong however I knock. Forget it, swap it. I refuse to believe I can't manage!"
+  ],
+  "tian-chou": [
+    "Knock first and listen. Whether the wood is solid, one listen tells you.",
+    "Done. The joints are locked tight. This table will be fine for ten years.",
+    "This one sounds dull when knocked, maybe a rotten hole inside. Need to swap it."
+  ],
+  "wang-hun": [
+    "Knock first, that sounds solid, good material. I'm taking this job!",
+    "Done! Feel it, you can't even find the seam. Who dares say my craft is poor?",
+    "Why won't this joint ever line up? No rush, I'll knock again. I'll get it done!"
+  ],
+  "wang-ji": [
+    "Knock and listen first. A dull sound can't be used, or it cracks later.",
+    "Done. The joint fits just right, steady and sound. Ten years of use is no problem.",
+    "This wood has worms in the middle and sounds hollow. Need to swap it."
+  ],
+  "wang-yi": [
+    "Knock first, that sounds solid. The wood is fine. Come, let's start!",
+    "Look at this joint, perfect fit. Who dares say my work isn't good?",
+    "This wood sounds dull, worm holes inside. Swap it, don't force it!"
+  ],
+  "wen-qin": [
+    "Knock twice and listen. Mm, solid inside, this material is hard enough. Get to it!",
+    "Look at this joint, perfect fit, not a single nail needed. Who dares say I did badly?"
+  ],
+  "xi-zhi-cai": [
+    "Knock and listen first. Whether this wood is solid at heart, I need to know first to feel at ease.",
+    "Done. This little table is steady. Sit and try, as long as it doesn't wobble.",
+    "This wood sounds a bit dull, maybe cracked inside. No rush, I'll look slowly."
+  ],
+  "yi-ji": [
+    "Knock first, listen if it's solid. Only then can I use this wood with ease.",
+    "Done. I tested the table legs, steady. Everyone can sit with confidence.",
+    "This wood sounds a bit dull, maybe cracked inside. Don't use it yet."
+  ],
+  "yu-fan": [
+    "Knock first and listen. If there's a rotten hole inside the wood, I won't be at ease.",
+    "This table is done. Sit and try, is it steady? Tell me if anything feels off.",
+    "This wood sounds dull, maybe a crack inside. Must swap it to feel safe."
+  ],
+  "yu-ji": [
+    "Knock first and listen. If the wood is hollow inside, what I build won't be sturdy.",
+    "Done. The chair is steady. Sit and try, tell me if anything is uncomfortable.",
+    "This wood sounds dull, maybe a crack. I'll swap it and pick slowly."
+  ],
+  "zhang-yi-shu": [
+    "Knock first, the sound tells good from bad. This wood is solid, using it is a sure bet!",
+    "Done! Anyone can compare this craft. Zhang Yi's woodwork is clean and sturdy!",
+    "This wood sounds dull, maybe cracked inside. No good, swap it and redo!"
+  ],
+  "zhu-bao": [
+    "Knock first, the sound tells good from bad. This wood is sturdy enough, I'm using it!",
+    "Done! Feel it, how tight this joint is. Not even a hair fits in!",
+    "This wood sounds dull, probably a rotten hole inside. Swap it, I refuse to believe I can't do it!"
+  ],
+  "zhu-ji": [
+    "Knock first, the sound tells good from bad. This one's solid and hard, I'm using it!",
+    "Why does this wood sound dull when knocked? Probably worms inside. Swap it, I won't admit defeat!"
+  ],
+  "zuo-ci": [
+    "Knock first, listen to this wood's sound. A dull one won't do, I need a swap to feel at ease.",
+    "Why won't this joint ever line up? No rush, no rush, I'll measure again. Take it slow and it'll fit."
+  ],
+  "bao-san-niang": [
+    "Knock first, listen if this wood is solid. A dull sound can't be used.",
+    "Done. The joint is locked tight. This table will be fine for ten years.",
+    "Why is this beam crooked? No rush, knock first to see where it's loose, then shave slowly."
+  ],
+  "bian-fu-ren": [
+    "Knock first, listen if it's solid. Wood must be picked well to feel at ease.",
+    "This little stool is done. I rounded all the corners, kids sitting won't scrape their hands.",
+    "This wood sounds a bit dull, maybe cracked inside. Swap it, don't let anyone get hurt."
+  ],
+  "bu-lian-shi": [
+    "Knock first and listen. Whether the wood is solid, one listen tells you.",
+    "Done. This little stool is steady, it won't wobble. Try sitting.",
+    "This wood sounds dull when knocked, maybe cracked inside. Need to swap it to feel safe."
+  ],
+  "cai-shi": [
+    "Knock first, that dull sound means maybe worms inside. Swap it.",
+    "Done. The joints fit tight. Sit and shake it, is it steady?",
+    "This wood's grain is crooked, planing hard will crack it. I must go slowly, no rush."
+  ],
+  "cai-yan": [
+    "Knock and listen first. Solid wood is what we feel safe using.",
+    "Done. This chair is steady to sit on. Try it, no problem sitting slowly.",
+    "This sounds a bit dull, maybe rotten inside. Swap it, don't let anyone get hurt."
+  ],
+  "cao-hua": [
+    "Knock and listen first. Solid sounds are good to use, hollow ones, don't force it.",
+    "Done. The joints are locked tight, no wobble, no tilt. Decades of use is no problem.",
+    "This wood has a crack line. Forcing it will collapse. Pause first, try another way."
+  ],
+  "cao-jie": [
+    "Knock and listen first. Mm, a very solid sound. This wood is solid enough, use it with ease.",
+    "Done. Feel it, I rounded all the corners. Kids touching it won't get scraped.",
+    "Why won't this part ever close up? No rush, I'll measure again. Slowly I'll find the cause."
+  ],
+  "cao-xian": [
+    "Knock and listen first. A dull sound, don't use it, or it cracks later.",
+    "Done. The joints are locked tight. Sitting on it is steady and sound. Ten years is no problem.",
+    "This wood sounds a bit hollow when knocked, maybe rotten inside. Need to swap and start over."
+  ],
+  "cao-zhi": [
+    "Knock and listen first. Mm, a very solid sound. This wood is usable.",
+    "Done. I sanded this little stool three times. Sitting on it shouldn't prick you.",
+    "The joint here never lines up. No rush, I'll measure again and see."
+  ],
+  "chen-dao": [
+    "Knock first, one sound tells good from bad. Don't try to fool me!",
+    "Done! Feel it, how snug the joint is. Who dares say I can't?",
+    "This wood has cracked? Hmph, I refuse to believe I can't handle it. Again!"
+  ],
+  "da-qiao": [
+    "Knock first and listen. Mm, this wood is solid, just right for table legs.",
+    "Done. Sit and see if it's steady. I made this chair with care, use it slowly.",
+    "This wood sounds a bit dull, maybe cracked inside. No rush, I'll knock again."
+  ],
+  "diao-chan": [
+    "Knock and listen first. Whether this wood is solid, one listen tells you.",
+    "Done. This little table is steady. Sit and try, see if it wobbles.",
+    "This one sounds a bit dull, maybe cracked inside. Swapping is more reassuring."
+  ],
+  "dong-bai": [
+    "Knock and listen first. The sound is dull, this piece probably has a crack.",
+    "Done. Sit and try, is it steady? If it wobbles, I'll sand more.",
+    "This joint never lines up. No rush, I'll knock the wood again and slowly find the cause."
+  ],
+  "fan-shi": [
+    "Knock and listen first. Mm, this one's solid, it won't crack. Use it with ease.",
+    "Done. I felt every corner, all sanded smooth. Kids holding it won't get scraped.",
+    "This wood sounds dull when knocked, maybe worms inside. Set it aside, don't rush to use it."
+  ],
+  "fu-shou": [
+    "Knock and listen first. Mm, this one's solid, using it is a sure bet, no fuss.",
+    "Done! This table is steady. Shake it hard, I refuse to believe it wobbles.",
+    "This wood sounds dull, worms inside. Swap it, I refuse to believe I can't handle you!"
+  ],
+  "gan-shi": [
+    "Let me knock this wood first and listen. A dull sound, maybe a crack inside. I'll take it slowly.",
+    "Done. The joint fits just right. Come have a look, you two, it should be quite steady.",
+    "This beam is a bit crooked. I need to think how to fix it. No rush, one step at a time."
+  ],
+  "guan-yin-ping": [
+    "Knock first and listen. A dull sound won't do, bring another piece!",
+    "Done! Feel it, how tight this joint is, not a gap anywhere. Pretty, right!",
+    "This wood is crooked again? You can't beat me. Shave a little more and it'll sit right!"
+  ],
+  "guo-nu-wang": [
+    "Knock and listen first. Wood doesn't lie. Take it slow and it'll be fine.",
+    "Done. The table legs are steady. Kids sitting on it needn't fear a wobble.",
+    "This sounds dull when knocked, maybe a crack inside. Better swap it."
+  ],
+  "hua-man": [
+    "Knock first. A dull sound can't be used. This one's okay, solid.",
+    "Done. Feel it, I sanded the corners flat. No pricks, use it with ease.",
+    "This wood sounds a bit hollow, maybe rotten inside. Need to swap it to be safe."
+  ],
+  "huang-yue-ying": [
+    "Knock first, listen if it's solid. Wood doesn't lie.",
+    "Done. This chair is steady. Sit on it and it won't wobble. Everyone can use it with ease.",
+    "This one sounds dull when knocked, maybe a crack inside. Swapping is safer."
+  ],
+  "lu-ling-qi": [
+    "Knock first, one sound tells good from bad. Don't try to fool me.",
+    "Done! This table is sturdy enough. Nobody who sits will break it.",
+    "This wood sounds dull, surely cracked. Swap it and start over!"
+  ],
+  "lv-kai": [
+    "Knock first, listen if it's really solid. Only then can I use this wood with ease.",
+    "Done. The joints fit tight. Sit and try, tell me if it wobbles anywhere.",
+    "This one sounds dull when knocked, maybe worms inside. Swapping is steadier."
+  ],
+  "ma-yun-lu": [
+    "Knock and listen first. Mm, this one's solid, good wood. I love that crisp ring!",
+    "Look at this joint, perfect fit, not a gap anywhere. I did this job beautifully, right!",
+    "This wood sounds dull when knocked, surely worms inside. Swap it, no fuss!"
+  ],
+  "mi-shi": [
+    "Knock and listen first. A dull sound, don't use it, or it cracks later and hurts someone.",
+    "Done. Feel the corners, I rounded them all. Kids playing with it won't get scraped.",
+    "This wood sounds a bit hollow, maybe rotten inside. I'll swap for a steadier piece."
+  ],
+  "pan-jun": [
+    "Knock and listen first. A dull sound won't do. I need a crisp one to be steady.",
+    "Done. Feel it, I rounded all the corners. It won't scrape your hand, use it with ease.",
+    "This wood seems to have a crack inside. Don't rush the blade, I'll knock again and slowly think."
+  ],
+  "sun-hao": [
+    "Knock first, the sound is dull. This wood probably has worms inside.",
+    "Done. The joints line up. Sitting on it is steady, no more wobble.",
+    "This sounds wrong when knocked, maybe cracked inside. Need to swap and start over."
+  ],
+  "sun-lu-ban": [
+    "Knock and listen first. Mm, a solid sound. This wood is fine, usable.",
+    "Done. The joint bites tight, steady even without nails. Sit and try.",
+    "This one sounds dull when knocked, maybe worms inside. Swap it and measure again."
+  ],
+  "sun-lu-yu": [
+    "Knock first and listen. This wood is solid inside, use it with ease.",
+    "Done. I sanded this little stool smooth. Sitting won't prick your hand, right?",
+    "This wood sounds dull when knocked, maybe a crack inside. Need to swap it to feel safe."
+  ],
+  "sun-shang-xiang": [
+    "Knock first, one sound tells good from bad. No sloppiness!",
+    "Done! This table is steady. Anyone says it's ugly, come compete with me!",
+    "This wood sounds dull, a rotten hole inside, right? Swap it, I won't settle!"
+  ],
+  "sun-sheng": [
+    "Knock first and listen. If it's hollow inside, what I build won't be sturdy.",
+    "Done. Sit and try, is it steady? I sanded it two extra times, it won't prick.",
+    "This sounds a bit dull, maybe cracked inside. No rush, I'll swap and knock again."
+  ],
+  "wang-yuan-ji": [
+    "Knock first and listen. This wood is solid and steady, usable.",
+    "Done. I sanded the table legs twice. Feel it, they won't prick.",
+    "Huh, this one sounds dull when knocked, maybe cracked inside. I'll swap it."
+  ],
+  "wei-zhao": [
+    "Knock first and listen. Whether this wood is solid, one listen tells you.",
+    "Done. The table legs are steady. Sit and try, they won't wobble.",
+    "This wood sounds dull when knocked, maybe a crack inside. Don't use it yet."
+  ],
+  "wu-ban": [
+    "Knock first, that dull sound means worms inside. Bring another piece!",
+    "Done! These table legs are steady. Shake hard, I refuse to believe you can move it.",
+    "Why won't this joint ever line up? Not giving up, one more shave, I'll get it done today!"
+  ],
+  "wu-guo-tai": [
+    "Knock first, listen if it's solid. Wood needs careful tending too.",
+    "All done. I sanded this little stool smooth. Kids sitting won't get pricked.",
+    "This sounds a bit dull, maybe rotten inside. Swapping is more reassuring."
+  ],
+  "xiahou-ling-nv": [
+    "Knock first, listen if it's really solid. Only then can I use this wood with ease.",
+    "Done. Sit and see if it's steady. Tell me if anything feels uncomfortable.",
+    "This one sounds dull when knocked, maybe worms inside. Don't use it yet."
+  ],
+  "xiahou-shi": [
+    "Knock first, listen if it's sturdy. Only then can I use this wood with ease.",
+    "All done. Feel it, I rounded all the corners. They won't scrape your hand.",
+    "Ah, this wood sounds dull, maybe cracked inside. Need to swap it to feel safe."
+  ],
+  "xiao-qiao": [
+    "Knock first, listen to this wood. Is it sturdy or not?",
+    "Done. This little stool is steady. Sitting on it shouldn't wobble anymore.",
+    "Huh, this sounds a bit dull, maybe a crack inside. Need to swap it."
+  ],
+  "xin-xian-ying": [
+    "Knock first, listen if this wood is solid. Only then do I feel at ease.",
+    "Done. Feel it, I rounded all the corners. Kids holding it won't get pricked.",
+    "This sounds a bit dull, maybe rotten inside. No rush, swap it and try again."
+  ],
+  "xu-shi": [
+    "Knock and listen first. This one's dull, maybe a rotten hole inside. Swap it.",
+    "Done. The joints line up, and sitting on it doesn't wobble. This stool will last years.",
+    "Why won't this go in here? No rush, I'll measure again. Maybe I planed off too much."
+  ],
+  "xue-zong": [
+    "Knock and listen first. Whether the wood is solid, one listen tells you.",
+    "Done. I sanded the table legs again and again. Feel it, it won't prick.",
+    "This sounds a bit dull, maybe a rotten hole inside. Swapping is steadier."
+  ],
+  "yang-hui-yu": [
+    "Knock and listen first. Whether this wood is solid inside, one listen tells you.",
+    "Done. This little stool is steady. Kids sitting on it needn't fear falling.",
+    "This wood sounds a bit dull, maybe cracked inside. Don't use it yet."
+  ],
+  "zhang-chun-hua": [
+    "Knock and listen first. A dull sound, this piece probably has worms inside. Swap it.",
+    "Done. I felt every corner and sanded them flat. Kids using it won't get pricked.",
+    "Why won't this joint ever hold tight? No rush, I'll measure again. Slowly it'll line up."
+  ],
+  "zhang-nan": [
+    "Knock twice and listen. Dull won't do. I don't pass off rotten wood to anyone.",
+    "Look at this joint, perfect fit, not even a needle goes in. Who dares say I did badly?",
+    "Why does this wood buzz however I knock? Hmph, I refuse to believe I can't handle you. Again!"
+  ],
+  "zhao-e": [
+    "Knock and listen first. Dull ones I don't want. I won't pass off rotten wood.",
+    "Done! Feel it, how flat this joint is. Who dares say I did badly?",
+    "Why is this wood always crooked? No rush, I'll knock again. I'll tame it today for sure!"
+  ],
+  "zhen-ji": [
+    "Knock first and listen. This wood has no hollow inside, it's usable.",
+    "Done. I rounded all the table legs. A child bumping them won't get hurt. Use it with ease.",
+    "This sounds dull when knocked, maybe cracked inside. Don't use it yet, swap it."
+  ],
+  "zhu-rong-furen": [
+    "Knock and listen first. Mm, this one's solid and sturdy, usable.",
+    "Done. The joint is locked steady. Sit and try, it won't wobble.",
+    "This wood sounds dull when knocked, maybe rotten inside. Swap it."
+  ],
+  "zhu-yi": [
+    "Knock first. A dull sound won't do. Zhu Yi's work doesn't take rotten material!",
+    "Done! Feel this joint, perfect fit, nobody can find a flaw.",
+    "This wood has cracked? Hmph, I refuse to believe I can't manage. Different method, again!"
+  ]
+}

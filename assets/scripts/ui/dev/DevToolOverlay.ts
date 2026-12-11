@@ -16,6 +16,8 @@ import { BlockInputEvents, Button, Canvas, Color, Director, director, EventTouch
 import { services } from '../../core/managers/ServiceLoader';
 import { PlayerRosterService } from '../../core/services/PlayerRosterService';
 import { devToolGate } from '../../core/dev/DevToolGate';
+import { devGoodsGrantArgs, installDevGoodsHook, planDevGoodsGrant, removeDevGoodsHook } from '../../core/dev/DevGoodsGrant';
+import { DEFAULT_LIFE_GOODS, type LifeGood } from '../../core/economy/LifeProductStock';
 import { devToolJobs, devToolLog } from '../../core/dev/DevToolRuntime';
 import { createDevDebugHost } from '../../core/dev/DevDebugHost';
 import { parseDevToolPanelConfig, type DevToolAction, type DevToolItem, type DevToolPanelConfig, type DevToolTab } from '../../core/dev/DevToolPanelConfig';
@@ -104,9 +106,17 @@ export function installDevToolOverlay(): void {
             director.on(Director.EVENT_AFTER_SCENE_LAUNCH, mountToActiveScene);
             director.on(Director.EVENT_AFTER_UPDATE, keepOverlayOnTop);
         }
-        gate.onChange((enabled) => { if (enabled) mountToActiveScene(); else unmount(); });
+        gate.onChange((enabled) => { syncDevHook(enabled); if (enabled) mountToActiveScene(); else unmount(); });
     }
+    syncDevHook(gate.isEnabled());
     if (gate.isEnabled()) mountToActiveScene();
+}
+
+/** 無頭流程用的 window.__dev 掛鉤：只在測試工具開啟時存在，關閉即移除 */
+function syncDevHook(enabled: boolean): void {
+    const g = globalThis as unknown as Record<string, unknown>;
+    if (enabled && devToolGate().buildAllowed()) installDevGoodsHook(g, () => services().api);
+    else removeDevGoodsHook(g);
 }
 
 // ───────────────────────── 掛載 ─────────────────────────
@@ -473,6 +483,17 @@ function buildTabContent(root: Node, tab: DevToolTab, W: number, viewH: number, 
         place(title.node, 0, TITLE_H);
         y -= TITLE_H + 4;
         for (const item of group.items) {
+            if (item.type === 'goodsGrant') {
+                // 成品列：每種成品一列，數量鈕走同一套規劃（planDevGoodsGrant）與 item.grant
+                for (const good of DEFAULT_LIFE_GOODS.values()) {
+                    const row = newNode('Row', content, inner, ROW_H);
+                    fill(row, COLOR_GROUP);
+                    place(row, 0, ROW_H);
+                    buildGoodsRow(row, good, item.counts, inner, ROW_H);
+                    y -= ROW_H + GAP;
+                }
+                continue;
+            }
             const rowH = ROW_H;
             const row = newNode('Row', content, inner, rowH);
             fill(row, COLOR_GROUP);
@@ -486,6 +507,31 @@ function buildTabContent(root: Node, tab: DevToolTab, W: number, viewH: number, 
     content.getComponent(UITransform)?.setContentSize(W - 16, Math.max(viewH, -y + 16));
     scroll.content = content;
     scroll.scrollToTop(0);
+}
+
+/** 成品顯示名：跟目前語系，缺就退回 zh-TW，再缺退回成品 id */
+function goodDisplayName(good: LifeGood): string {
+    const names: Readonly<Record<string, string>> = good.name ?? {};
+    return names[services().i18n.currentLocale] ?? names['zh-TW'] ?? good.id;
+}
+
+function runGoodsGrant(good: LifeGood, qty: number): void {
+    const plan = planDevGoodsGrant(good.id, qty);
+    if (!plan.ok) { devToolLog.append('fail', `發放成品失敗：${plan.reason}`); refreshStatus(); return; }
+    void ensureRunner().run({ kind: 'api', cmd: 'item.grant', args: devGoodsGrantArgs(plan) }).then(refreshStatus);
+}
+
+function buildGoodsRow(row: Node, good: LifeGood, counts: readonly number[], rowW: number, rowH: number): void {
+    const left = -rowW / 2;
+    const labelW = Math.min(230, rowW * 0.28);
+    addLabel(row, 'Name', labelW, rowH - 6, goodDisplayName(good), 20, Label.HorizontalAlign.LEFT).node.setPosition(left + 12 + labelW / 2, 0, 0);
+    let x = left + 12 + labelW + 8;
+    const btnW = Math.max(MIN_TOUCH, Math.min(96, (rowW - labelW - 32) / counts.length - 6));
+    for (const count of counts) {
+        const b = addButton(row, `Add_${count}`, btnW, rowH - 6, `+${count}`, COLOR_BTN, () => runGoodsGrant(good, count));
+        b.setPosition(x + btnW / 2, 0, 0);
+        x += btnW + 6;
+    }
 }
 
 function buildItem(row: Node, item: DevToolItem, rowW: number, rowH: number): void {

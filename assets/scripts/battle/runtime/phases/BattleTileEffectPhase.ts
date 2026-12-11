@@ -9,7 +9,7 @@ import { tickSelfBurst } from '../../shared/SelfBurstWindow';
 import { tickTeamAura } from '../../shared/TeamAura';
 import { massDebuffDotDamage, tickEnemyMassDebuff } from '../../shared/EnemyMassDebuff';
 import { advanceMoraleOf } from '../../shared/Morale';
-import { advanceUnitDot, poisonDotTick } from '../../shared/UnitDot';
+import { advanceUnitDot, dotTickAmount } from '../../shared/UnitDot';
 import { advanceUnitBurn, burnDamageOf } from '../../shared/BurnStatus';
 import { igniteUnit } from '../BurnIgnite';
 import { tileStateRuleOf } from '../../shared/TileStateRules';
@@ -202,7 +202,8 @@ export function executeBattleTileEffectPhase(context: BattleTileEffectPhaseConte
       context.state.unitDots.delete(unitId);
       continue;
     }
-    context.applyUnitDamage(unit, poisonDotTick(unit.maxHp), null, {
+    // 依該筆 DOT 自身的比例結算（毒 5%、都督符燃燒 3%；PROG-2-10886 前一律用毒的比例）
+    context.applyUnitDamage(unit, dotTickAmount(unit.maxHp, dot.ratio), null, {
       attackerId: null,
       attackerLane: null,
       attackerDepth: null,

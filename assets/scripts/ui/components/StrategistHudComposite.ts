@@ -86,6 +86,30 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
         this._unsubLocale = i18n.onLocaleChanged(() => this._applyView());
     }
 
+    /**
+     * 軍師摘要條永遠排在虎符列右側（PROG-2-10881）：版面給比例錨點（15% 設計寬），
+     * 窄視窗虎符列被夾住下限變寬時，再依虎符列實際右緣往右推，避免兩者重疊。
+     */
+    private _clearOfTallyColumn(binder: UITemplateBinder): void {
+        const widget = binder.getNode('summaryBand')?.getComponent(Widget);
+        const canvas = this.node.parent;
+        const canvasUi = canvas?.getComponent(UITransform);
+        if (!widget || !canvas || !canvasUi) return;
+        const stack: Node[] = [canvas];
+        let tally: Node | null = null;
+        while (stack.length > 0 && !tally) {
+            const n = stack.pop()!;
+            if (n.name === 'TigerTallyRoot' && n.activeInHierarchy) tally = n;
+            else for (const c of n.children) stack.push(c);
+        }
+        const box = tally?.getComponent(UITransform)?.getBoundingBoxToWorld();
+        if (!box || box.width <= 0) return;
+        const originX = canvas.worldPosition.x - canvasUi.width * canvasUi.anchorX;
+        widget.isAbsoluteLeft = true;
+        widget.left = Math.max(canvasUi.width * 0.15, box.x + box.width - originX + 8);
+        widget.updateAlignment();
+    }
+
     private _applyView(): void {
         const binder = this._templateBinder;
         const view = this._view;
@@ -93,6 +117,7 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
         // 名稱「智謀」走版型的 textKey（跟語系），這裡只寫數值
         binder.setTexts({ summaryText: view.summaryText, wisdomText: services().i18n.t('battle.hud.wisdom'), wisdomValue: view.wisdomValueText });
         binder.setActives({ summaryBand: view.summaryText.length > 0 });
+        this._clearOfTallyColumn(binder);
         const summary = binder.getLabel('summaryText');
         const content = binder.getNode('summaryContent')?.getComponent(UITransform);
         if (summary && content) {

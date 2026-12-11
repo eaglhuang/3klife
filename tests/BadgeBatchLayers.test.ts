@@ -85,7 +85,8 @@ export function createBadgeBatchLayersSuite(): TestSuite {
         // 武將名牌維持 Graphics 版（不傳 layers；只多傳陣營色，PROG-2-10387）
         assert.isTrue(src.includes('this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT, faction)'));
         // PROG-2-9718：改走 setCacheModeDeferred（固定外框的強制重排延後），仍是 BITMAP
-        assert.equals(3, src.split(', Label.CacheMode.BITMAP)').length - 1);
+        // PROG-2-10839：敵方地形小標也走同樣的延後 BITMAP 快取，所以是 4 處
+        assert.equals(4, src.split(', Label.CacheMode.BITMAP)').length - 1);
         // 快取模式要在 SHRINK 之後才切，否則節點會先被縮成空字串的寬度
         const shrinkHp = src.indexOf('this.shrinkToFit(hpLabel);');
         assert.isTrue(shrinkHp > 0 && src.indexOf('for (const l of [typeLabel, hpLabel]) setCacheModeDeferred(l, Label.CacheMode.BITMAP);') > shrinkHp);

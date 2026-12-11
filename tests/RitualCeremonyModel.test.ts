@@ -21,6 +21,7 @@ import {
     type KaimengMentorProfile,
     type KaimengPairInput,
 } from '../assets/scripts/core/services/KaimengRiteService';
+import { readLineageMentorPair } from '../assets/scripts/core/systems/LineageTreePageModel';
 import { normalizeLineageSlice, SHARED_BASE_SAVE_KEYS } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import { MemorySaveSlicePort } from '../assets/scripts/core/shared-base/SharedBaseLocalAdapters';
 import rawKaimengJson from '../assets/resources/data/ritual-kaimeng.json';
@@ -338,6 +339,27 @@ suite.test('每位傳承師每年 3 次上限：超過即拒絕（豁免者除�
     const res = performKaimeng(input, port);
     assert.isFalse(res.ok);
     if (!res.ok) assert.equals('MENTOR_YEARLY_LIMIT', res.reason);
+});
+
+suite.test('傳承師配對持久化（PROG-2-10687）：開蒙寫入後由存檔分區讀回一男一女配對，舊紀錄視為未配對', () => {
+    const port = new MemorySaveSlicePort();
+    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'B' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    performKaimeng(input, port);
+
+    const direct = readLineageMentorPair(queryKaimengRecord(port, 'child_a'));
+    assert.equals('guanyu', direct?.mentorAId ?? '');
+    assert.equals('diaochan', direct?.mentorBId ?? '');
+
+    // 模擬讀檔還原：正規化後的分區仍可讀回同一配對
+    const restored = normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage));
+    assert.equals('diaochan', readLineageMentorPair(restored.kaimeng['child_a'])?.mentorBId ?? '');
+
+    // 舊存檔：紀錄缺配對欄位時不報錯、紀錄保留、配對為 null
+    const legacy = normalizeLineageSlice({ kaimeng: { child_old: { childId: 'child_old', year: 1, chosenMentorId: 'guanyu' } } });
+    assert.equals(1, Object.keys(legacy.kaimeng).length);
+    assert.equals(null, readLineageMentorPair(legacy.kaimeng['child_old']));
+    assert.equals(null, readLineageMentorPair(undefined));
+    assert.equals(null, readLineageMentorPair({ mentorAId: 'guanyu', mentorBId: 'guanyu' }));
 });
 
 export function createRitualCeremonyModelSuite(): TestSuite {

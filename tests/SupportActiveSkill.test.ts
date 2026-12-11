@@ -4,7 +4,7 @@
  *
  * 鎖住底排武將主動技（方案 A）：
  *  1. 冷卻狀態機：就緒 → 發動 → 冷卻中 → 回合遞減 → 歸零可再用；同回合重複同步不重複扣；冷卻中不能發動。
- *  2. 主動技來源：只認戰法庫標 activeSlot 的招、略過主戰法、目標模式只收 self／ally-all、沒填冷卻用全域預設、沒標就沒有。
+ *  2. 主動技來源：只認戰法庫標 activeSlot 的招、略過主戰法、目標模式只收不需點格的、沒填冷卻用全域預設、沒標就沒有。
  *  3. 底排檢視：冷卻環進度、剩餘回合、冷卻中灰階鈕、就緒才可按。
  *  4. 資料檔與接線：tactic-library 標記的招都有 battleSkillId；四語系鍵齊全；橋接層綁 onActivate、控制器單一入口。
  */
@@ -12,6 +12,8 @@ import { TestSuite, assert } from './TestRunner';
 import {
     SupportCooldownTracker,
     resolveSupportActiveSkill,
+    pickMostInjuredAllyId,
+    isAutoActiveTargetMode,
     type ActiveTacticDef,
 } from '../assets/scripts/core/systems/SupportActiveSkill';
 import {
@@ -22,6 +24,7 @@ import {
     supportCardShowsActivate,
     supportCardShowsCooling,
 } from '../assets/scripts/core/systems/BattleSupportRow';
+import { resolveBattleSkillProfile } from '../assets/scripts/core/systems/BattleSkillProfiles';
 
 const fs = require('fs');
 const path = require('path');
@@ -32,7 +35,8 @@ const t = (key: string, ...args: string[]): string => `${key}|${args.join(',')}`
 const LIB = new Map<string, ActiveTacticDef>([
     ['a', { id: 'a', displayName: '鼓舞', battleSkillId: 'mentor-morale', activeSlot: true, activeCooldown: 3, targetMode: 'ally-all' }],
     ['b', { id: 'b', displayName: '八陣', battleSkillId: 'eight-formation', activeSlot: true, targetMode: 'self' }],
-    ['c', { id: 'c', displayName: '單體', battleSkillId: 'x', activeSlot: true, targetMode: 'enemy-single' }],
+    ['c', { id: 'c', displayName: '單體', battleSkillId: 'x', activeSlot: true, targetMode: 'line' }],
+    ['e', { id: 'e', displayName: '緩速', battleSkillId: 'mentor-slow', activeSlot: true, activeCooldown: 3, targetMode: 'enemy-single' }],
     ['d', { id: 'd', displayName: '沒標', battleSkillId: 'y', targetMode: 'self' }],
 ]);
 const GENERAL = { id: 'g1', name: '關羽' };
@@ -90,7 +94,7 @@ export function createSupportActiveSkillSuite(): TestSuite {
         assert.isFalse(tr.has('staff'));
     });
 
-    suite.test('主動技來源：只認標 activeSlot、有技能、self／ally-all；略過主戰法；沒填冷卻用預設', () => {
+    suite.test('主動技來源：只認標 activeSlot、有技能、不需點格；略過主戰法；沒填冷卻用預設', () => {
         const slots = [{ tacticId: 'd' }, { tacticId: 'c' }, { tacticId: 'a' }, { tacticId: 'b' }];
         const first = resolveSupportActiveSkill(slots, LIB, 4)!;
         assert.equals('a', first.tacticId);
@@ -100,6 +104,7 @@ export function createSupportActiveSkillSuite(): TestSuite {
         assert.equals('b', skipPrimary.tacticId);
         assert.equals(4, skipPrimary.activeCooldown, '沒填冷卻用全域預設');
         assert.equals(null, resolveSupportActiveSkill([{ tacticId: 'd' }, { tacticId: 'c' }], LIB, 4), '沒標或需要點目標的不進底排');
+        assert.equals('e', resolveSupportActiveSkill([{ tacticId: 'e' }], LIB, 4)!.tacticId, '自動瞄準的單體招可進底排');
         assert.equals(null, resolveSupportActiveSkill(undefined, LIB, 4));
         assert.equals(null, resolveSupportActiveSkill([{ tacticId: 'zzz' }], LIB, 4), '戰法庫查不到不補預設技能');
     });
@@ -130,15 +135,34 @@ export function createSupportActiveSkillSuite(): TestSuite {
         assert.equals(4, parseBattleSupportRowConfig({ defaultActiveCooldownTurns: 'x' }).defaultActiveCooldownTurns);
     });
 
-    suite.test('資料檔：標 activeSlot 的招都有 battleSkillId 與 self／ally-all，冷卻為正整數', () => {
-        const lib = json('assets/resources/data/master/tactic-library.json').data as ActiveTacticDef[];
+    suite.test('資料檔：標 activeSlot 的招效果已實作、無施放條件、不需點格，冷卻 3～5', () => {
+        const lib = json('assets/resources/data/master/tactic-library.json').data as Array<ActiveTacticDef & { tcond?: unknown[]; manualTargeting?: boolean }>;
         const marked = lib.filter((x) => x.activeSlot === true);
-        assert.isTrue(marked.length >= 3, '至少標了幾招供底排使用');
         for (const m of marked) {
-            assert.isTrue(!!m.battleSkillId, `${m.id} 缺 battleSkillId`);
-            assert.isTrue(m.targetMode === 'self' || m.targetMode === 'ally-all', `${m.id} v1 只收 self／ally-all`);
-            assert.isTrue(Number.isInteger(m.activeCooldown) && (m.activeCooldown as number) >= 1, `${m.id} 冷卻需為正整數`);
+            const profile = resolveBattleSkillProfile(m.battleSkillId ?? '');
+            assert.isTrue(!!profile && profile.pendingEffect !== true, `${m.id} 效果未實作`);
+            assert.equals(m.targetMode, profile!.targetMode, `${m.id} 目標模式與戰法效果不一致`);
+            assert.isTrue(isAutoActiveTargetMode(m.targetMode) && m.manualTargeting !== true, `${m.id} 需要點目標`);
+            // 底排發動不檢查施放條件，有條件的招不可標，免得繞過限制
+            assert.isFalse(!!m.tcond?.length, `${m.id} 帶施放條件`);
+            const cd = m.activeCooldown as number;
+            assert.isTrue(Number.isInteger(cd) && cd >= 3 && cd <= 5, `${m.id} 冷卻需為 3～5`);
         }
+    });
+
+    suite.test('覆蓋率：八成以上武將的戰法槽帶得到主動技', () => {
+        const lib = new Map((json('assets/resources/data/master/tactic-library.json').data as ActiveTacticDef[]).map((x) => [x.id, x]));
+        const raw = json('assets/resources/data/generals.json');
+        const generals = (Array.isArray(raw) ? raw : raw.data) as Array<{ tacticSlots?: Array<{ tacticId?: string }> }>;
+        const covered = generals.filter((g) => resolveSupportActiveSkill(g.tacticSlots, lib, 4) !== null).length;
+        assert.isTrue(covered / generals.length >= 0.8, `覆蓋 ${covered}/${generals.length}`);
+    });
+
+    suite.test('單體治療挑受傷比例最高者；沒人受傷或已陣亡不選', () => {
+        const u = (id: string, currentHp: number, maxHp = 100) => ({ id, currentHp, maxHp });
+        assert.equals('b', pickMostInjuredAllyId([u('a', 80), u('b', 30), u('c', 0), u('d', 100)]));
+        assert.equals(null, pickMostInjuredAllyId([u('a', 100), u('c', 0)]));
+        assert.equals(null, pickMostInjuredAllyId([]));
     });
 
     suite.test('四語系鍵齊全且不含「AI」「系統」字樣', () => {

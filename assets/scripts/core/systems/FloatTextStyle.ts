@@ -32,7 +32,8 @@ export type FloatTextType =
     | 'poison'      // 毒箭上身（紫綠，PROG-2-9731；數值由 data/battle-ui-feedback.json 覆蓋）
     | 'hint'        // 場景提示 / Debug 用（半透明白）
     | 'loot'        // 掠奪資源（金色，戰法系統 §H-3）
-    | 'defeat';     // 單位倒下的漫畫式短字（白字深描邊，系統字型；小兵／武將共用）
+    | 'defeat'      // 單位倒下的漫畫式短字（白字深描邊，系統字型；小兵／武將共用）
+    | 'sp_gain';    // 擊殺後光點飛向主將的「+N SP」（UnitRenderer 自建節點，只讀字級／顏色／描邊）
 
 /** 純資料色彩（避免依賴 cc.Color，才能在單元測試直接比對）。 */
 export interface FloatRgba { r: number; g: number; b: number; a: number }
@@ -59,6 +60,12 @@ export interface FloatTextStyle {
 }
 
 const OUTLINE_DARK: FloatRgba = { r: 20, g: 20, b: 30, a: 255 };
+
+/**
+ * 手機小螢幕飄字放大目標：實際螢幕像素 / 設計單位的下限（812x375 約 0.347，會放大到此值；1920x1080 為 1 不放大）。
+ * 由 BattleReadableScale.readableScaleFor 換算倍率，上限 2 倍。
+ */
+export const FLOAT_READABLE_TARGET = 0.4;
 
 /** 沒有特別設計彈出的舊類型：保持「一出現就是大字、0.15 秒縮回 1」的原行為。 */
 function legacyPop(scalePop: number): Pick<FloatTextStyle, 'startScale' | 'peakScale' | 'popInSec' | 'settleSec'> {
@@ -92,6 +99,9 @@ export const FLOAT_TEXT_STYLES: Readonly<Record<FloatTextType, FloatTextStyle>> 
     dmg_dot_poison: { color: { r: 170, g: 255, b: 110, a: 255 }, fontSize: 54, isBold: true, durationMs: 1000, risePixels: 90,
         startScale: 0.7, peakScale: 1.2, popInSec: 0.07, settleSec: 0.10, maxConcurrent: 10, randomOffsetX: 10,
         outlineColor: { r: 70, g: 20, b: 100, a: 255 }, outlineWidth: 3 },
+    // SP 飄字：金黃、描邊與其他飄字一致；飛行軌跡與時長仍由 UnitRenderer.playSpGainAnimation 的 tween 決定
+    sp_gain: { color: { r: 255, g: 230, b: 80, a: 255 }, fontSize: 30, isBold: true, durationMs: 900, risePixels: 60,
+        ...legacyPop(1.0), maxConcurrent: 6, randomOffsetX: 0, outlineColor: OUTLINE_DARK, outlineWidth: 2 },
     // 閃避：灰字，不彈出
     dmg_miss: { color: { r: 175, g: 175, b: 175, a: 255 }, fontSize: 40, isBold: false, durationMs: 800, risePixels: 70,
         ...legacyPop(1.0), maxConcurrent: 8, randomOffsetX: 6, outlineColor: OUTLINE_DARK, outlineWidth: 2 },
@@ -165,6 +175,20 @@ const FLOAT_STAGGER_MAX_Y = 160;
 export function floatStaggerOffset(index: number): { x: number; y: number } {
     const slot = ((Math.floor(index) % FLOAT_STAGGER_CYCLE) + FLOAT_STAGGER_CYCLE) % FLOAT_STAGGER_CYCLE;
     return { x: FLOAT_STAGGER_X[slot], y: slot * FLOAT_STAGGER_STEP_Y };
+}
+
+/** 同錨點連續傷害字的垂直錯開步長（像素，往下）與循環格數：第 3 格後回到第 1 格。 */
+export const FLOAT_ANCHOR_STACK_STEP_PX = 24;
+export const FLOAT_ANCHOR_STACK_CYCLE = 3;
+
+/**
+ * 同錨點第 index 個（0 起算）連續傷害字的 Y 偏移（像素，負值為往下）。純函式。
+ * 第 0 格不偏移；每多一格往下 24px；超過 FLOAT_ANCHOR_STACK_CYCLE 格循環，不會一路堆出畫面。
+ * 注意：FloatTextSystem 目前已用 FloatStaggerTracker 做同錨點錯開，接線前需先決定只保留一套。
+ */
+export function floatAnchorStackOffsetY(index: number): number {
+    const slot = ((Math.floor(index) % FLOAT_ANCHOR_STACK_CYCLE) + FLOAT_ANCHOR_STACK_CYCLE) % FLOAT_ANCHOR_STACK_CYCLE;
+    return -slot * FLOAT_ANCHOR_STACK_STEP_PX;
 }
 
 /** 飄字的有效高度（像素），用來估算與相鄰字的垂直間距。純函式。 */

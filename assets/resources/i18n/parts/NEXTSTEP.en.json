@@ -1,0 +1,16 @@
+{
+    "result.nextStep.retreat": "Retreating is a lesson too! Train your generals at the Academy, then come back stronger.",
+    "result.nextStep.defeat.noSortie": "Next time, send your commander into the field. All your troops hit twice as hard, and that can turn the fight.",
+    "result.nextStep.defeat.generalFell": "Bring a sturdier commander, or a healing tactic. Pull the commander back once HP drops to half.",
+    "result.nextStep.defeat.underDeploy": "Train your troops first and fill every deployment slot each turn. You can also switch to a troop type that counters the enemy.",
+    "result.nextStep.defeat.idleUltimate": "Use your ultimate as soon as the rage bar is full. Holding it back wastes it, and one cast can turn the battle.",
+    "result.nextStep.defeat.outmatched": "The enemy is stronger. Train your generals and troops at the Academy, or switch to a troop type that counters them, then try again.",
+    "result.nextStep.defeat.timeUp": "Don't play it too safe. Focus your forces to break through one lane, and bring your commander in.",
+    "result.nextStep.defeat.closeFight": "It was close. Pick a different main lane and focus your forces to break through it.",
+    "result.nextStep.loss": "A loss is fine this time. Train your generals at the Academy and try again.",
+    "result.nextStep.draw": "So close! Fight one more battle and see.",
+    "result.nextStep.levelUp": "Your general leveled up! Visit the Academy to help them grow even further.",
+    "result.nextStep.newItem": "You got a new item! Try recruiting new generals at the Gacha.",
+    "result.nextStep.threeStars": "Fight one more battle for three stars and get better rewards.",
+    "result.nextStep.lobby": "Drop by the Lobby and meet your new generals."
+}

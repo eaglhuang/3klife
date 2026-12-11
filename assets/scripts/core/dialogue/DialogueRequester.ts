@@ -4,18 +4,23 @@
  *
  * - 參數由 DialogueContextBuilder 推導；缺任何一項直接回 invalid，絕不送請求。
  * - 本機快取鍵含全部分桶參數與說話對象；同一鍵累積到 cache.linesPerKey 句後不再請求，輪流使用。
+ * - 中台離線退避中（port.isOffline）：只讀快取，不送請求。
  * - 中台降級句（fallbackUsed）與空句不入快取；請求失敗後 cache.failureCooldownMs 內不再重送（有快取就用快取）。
  * - 同鍵同時只送一個請求。前端只呼叫中台，不碰任何 AI 金鑰。
  */
 import type { NpcDialogueRequest, NpcDialogueResponse } from '../services/NpcDialogueService';
 import { buildDialogueRequest, type DialogueBuildInput, type DialogueRulesConfig, type DialogueStateSource, type DialogueMood } from './DialogueContextBuilder';
 
-export interface DialogueRequestPort { requestDialogue(request: NpcDialogueRequest): Promise<NpcDialogueResponse> }
+export interface DialogueRequestPort {
+    requestDialogue(request: NpcDialogueRequest): Promise<NpcDialogueResponse>;
+    /** 中台連不上、還在退避等待中（可選；沒實作就當作在線）。離線時請求器只讀本機快取，不送請求。 */
+    isOffline?(): boolean;
+}
 
 export type DialogueFetchResult =
     | { kind: 'line'; text: string; cacheKey: string; fromCache: boolean; mood: DialogueMood; relationBucket: number; request: NpcDialogueRequest }
     | { kind: 'invalid'; missing: string[]; invalid: string[] }
-    | { kind: 'unavailable'; reason: 'network' | 'fallback' | 'cooldown' | 'no-rules' };
+    | { kind: 'unavailable'; reason: 'network' | 'fallback' | 'cooldown' | 'offline' | 'no-rules' };
 
 export interface DialogueRequesterDeps {
     port: DialogueRequestPort;
@@ -65,6 +70,11 @@ export class DialogueRequester {
         const base = { cacheKey: built.cacheKey, mood: built.mood, relationBucket: built.relationBucket, request: built.request };
         if (bucket && bucket.lines.length >= rules.cache.linesPerKey) {
             return Promise.resolve({ kind: 'line', text: this._rotate(bucket), fromCache: true, ...base });
+        }
+        if (this._deps.port.isOffline?.()) {
+            return Promise.resolve(bucket && bucket.lines.length > 0
+                ? { kind: 'line', text: this._rotate(bucket), fromCache: true, ...base }
+                : { kind: 'unavailable', reason: 'offline' });
         }
         if (this._deps.nowMs() < this._failedUntilMs) {
             return Promise.resolve(bucket && bucket.lines.length > 0

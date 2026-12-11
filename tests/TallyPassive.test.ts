@@ -3,7 +3,7 @@ import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCa
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { applyTallyPassive, extraAttackHitsOf, tallyAttackMultiplierOf, tallyBackRowDamageMultiplierOf, tallyDefensePenetrationOf, tallyEnemyAuraAttackMultiplierOf, tallyEvasionBonusOf, tallyPhysicalDamageTakenOf, tallySiegeMultiplierOf, tallyTerrainMoveBonusOf, tallyTroopTypeDamageMultiplierOf } from '../assets/scripts/battle/shared/TallyPassive';
 import { BattleSkillDamageResolver } from '../assets/scripts/battle/skills/BattleSkillDamageResolver';
-import { resolveBattleSkillProfile } from '../assets/scripts/battle/skills/BattleSkillProfiles';
+import { isBattleSkillImplemented, resolveBattleSkillProfile } from '../assets/scripts/battle/skills/BattleSkillProfiles';
 import { createBattleSkillTestContext, createTestGeneral, createTestUnit } from './BattleSkillTestUtils';
 import { BattleCombatResolver } from '../assets/scripts/battle/runtime/BattleCombatResolver';
 import { GAME_CONFIG } from '../assets/scripts/core/config/Constants';
@@ -45,11 +45,17 @@ export function createTallyPassiveSuite(): TestSuite {
   });
 
   suite.test('梟姬卡目錄：弓兵、SR、攻擊時觸發', () => {
-    const card = buildTallyCardCatalog().get('tiger-tally-jiao-ji');
+    const card = buildTallyCardCatalog().get('tiger-tally-xiao-ji-fu');
     assert.isDefined(card);
     assert.equals('archer', card!.unitType);
     assert.equals('SR', card!.rarityLabel);
     assert.equals('on-attack', card!.timing);
+  });
+
+  suite.test('梟姬卡 battleSkillId 與 master 一致（tiger-passive-jiao-ji），已實作、不被標成尚未實作殼', () => {
+    const card = buildTallyCardCatalog().get('tiger-tally-xiao-ji-fu');
+    assert.equals('tiger-passive-jiao-ji', card!.battleSkillId);
+    assert.isTrue(isBattleSkillImplemented(card!.battleSkillId!), '梟姬被動已實作，不應顯示尚未實作');
   });
 
   suite.test('白馬卡目錄：騎兵、SSR、戰鬥開始時觸發', () => {
@@ -62,7 +68,7 @@ export function createTallyPassiveSuite(): TestSuite {
 
   suite.test('結姻連射：梟姬與男性武將相鄰時攻擊次數 +1，否則 0', () => {
     const unit = new TroopUnit('archer', TroopType.Archer, Faction.Player, { hp: 80, attack: 30, defense: 15 });
-    unit.tallyTemplateId = 'tiger-tally-jiao-ji';
+    unit.tallyTemplateId = 'tiger-tally-xiao-ji-fu';
     assert.equals(1, extraAttackHitsOf(unit, true));
     assert.equals(0, extraAttackHitsOf(unit, false));
   });

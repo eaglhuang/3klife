@@ -5,7 +5,7 @@
  *
  * Unity 對照：測 Time.timeScale 設 2 後 deltaTime 變兩倍、設回 1 後恢復。
  */
-import { battleTimeScale, effectiveBattleScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback, setTimeScale, BATTLE_PAUSE_SCALE, resolvePhaseSwitch, PLAYBACK_SWITCH_DEFER_MAX_MS, type Tickable } from '../assets/scripts/battle/views/BattleTimeScale';
+import { battleTimeScale, effectiveBattleScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback, setTimeScale, BATTLE_PAUSE_SCALE, resolvePhaseSwitch, PLAYBACK_SWITCH_DEFER_MAX_MS, type Tickable } from '../assets/scripts/core/systems/BattleTimeScale';
 import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../assets/scripts/core/config/Constants';
