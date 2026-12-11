@@ -1,0 +1,13 @@
+{
+  "worldStage.interaction.title.gift": "諸侯送禮",
+  "worldStage.interaction.title.trade_invite": "通商邀約",
+  "worldStage.interaction.title.alliance_talk": "結盟商議",
+  "worldStage.interaction.title.marriage_proposal": "聯姻提議",
+  "worldStage.interaction.title.beauty_show_invite": "美人會邀請",
+  "worldStage.interaction.title.grain_loan": "借糧請求",
+  "worldStage.interaction.title.aid_request": "求援請求",
+  "worldStage.interaction.title.war_threat": "戰爭威脅",
+  "worldStage.interaction.title.intel_trade": "情報交易",
+  "worldStage.interaction.title.assassin_caught": "刺客事件",
+  "worldStage.interaction.title.generic": "諸侯來訪"
+}
