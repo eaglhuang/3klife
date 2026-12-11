@@ -7,6 +7,8 @@
  * 存進 GameAcademySaveStore 的紀錄欄位 teacherGratitude；舊存檔缺欄位讀回 null。
  */
 
+import { BOND_HARD_MAX } from './AcademyMentorGratitude';
+
 export interface AcademyTeacherGratitude {
     /** 師恩教官 id */
     readonly mentorId: string;
@@ -22,7 +24,7 @@ export interface AcademyTeacherBondEntry {
 
 function cleanBond(value: unknown): number {
     if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-    return Math.max(0, Math.min(100, Math.floor(value)));
+    return Math.max(0, Math.min(BOND_HARD_MAX, Math.floor(value)));
 }
 
 /** 由教官羈絆挑出師恩：羈絆最高者；同分取 mentorId 最小者；全為 0 或沒有教官回傳 null。輸入不被改動。 */
