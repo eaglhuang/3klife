@@ -1693,13 +1693,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             // 略過導覽連新手按鈕高亮一起關掉（review12 #3）：onboardingDone 全部標完成
             const onboardingDone = skip ? skipOnboarding() : record.onboardingDone;
             this._store.write({ committed, before: record.before, action: record.action, acknowledged: true, ...(onboardingDone ? { onboardingDone } : {}) });
-            try {
-                await this._persist();
-            } catch {
-                this._store.replace(record);
-                this._notice = this._t('sess.err.save');
-                this._deps.toast(this._notice);
-            }
+            // 按「知道了」只是看過導覽，落盤失敗不跳「存檔失敗」也不還原：記下待補，下一次存檔一併寫入
+            await this._persistQuiet();
         } finally {
             this._busy = false;
         }
