@@ -1,14 +1,14 @@
 /**
  * AcademyAchievements — 學府成就（純邏輯，不依賴 cc）。
  *
- * 成就定義在 assets/resources/data/academy-achievements.json（條件資料＋zh-TW／zh-CN／ja 文字）。
+ * 成就定義在 assets/resources/data/academy-achievements.json（條件資料＋zh-TW／zh-CN／ja／en 文字）。
  * 這裡只提供純函式：輸入一筆結業紀錄（累計欄位由呼叫端算好），回傳這次新解鎖的成就 id。
  * 不寫存檔、不接畫面；呼叫端自己把回傳的 id 寫進存檔。
  */
 import rawConfig from '../../../../resources/data/academy-achievements.json';
 import type { AcademyGrade } from './AcademyGraduation';
 
-export type AcademyAchievementLang = 'zh-TW' | 'zh-CN' | 'ja';
+export type AcademyAchievementLang = 'zh-TW' | 'zh-CN' | 'ja' | 'en';
 
 export type AcademyAchievementCondition =
     | { readonly type: 'totalGraduations'; readonly min: number }
