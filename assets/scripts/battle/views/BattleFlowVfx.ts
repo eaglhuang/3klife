@@ -80,10 +80,31 @@ export interface BattleFlowBoardRenderer {
   getBoardMetrics(): { center: Vec3 } | null | undefined;
 }
 
-export function resolveBattleUnitHitEffectKey(damageSource?: string): string {
-  return damageSource === 'night-raid-opening-strike'
-    ? BATTLE_FLOW_FX.hitNightRaid
-    : BATTLE_FLOW_FX.hitDefault;
+/**
+ * 小兵受擊特效依攻擊風格（AttackStyle）分組。鍵為風格字串，值為 vfx-effects.json 的特效鍵。
+ * generic（武將與未知兵種）不在表內，維持預設命中特效。
+ */
+export const BATTLE_HIT_VFX_BY_STYLE: Readonly<Record<string, string>> = {
+  slash: 'battle_hit_slash',
+  thrust: 'battle_hit_thrust',
+  bow: 'battle_hit_bow',
+  shield: 'battle_hit_shield',
+  charge: 'battle_hit_charge',
+};
+
+/**
+ * 受擊特效鍵：夜襲先機維持夜襲特效；其餘依攻擊風格選分組特效。
+ * 風格缺漏、或特效表裡找不到該鍵（hasEffect 回 false）時回退 battle_hit_default。
+ */
+export function resolveBattleUnitHitEffectKey(
+  damageSource?: string,
+  attackStyle?: string | null,
+  hasEffect?: (key: string) => boolean,
+): string {
+  if (damageSource === 'night-raid-opening-strike') return BATTLE_FLOW_FX.hitNightRaid;
+  const styled = attackStyle ? BATTLE_HIT_VFX_BY_STYLE[attackStyle] : undefined;
+  if (styled && (!hasEffect || hasEffect(styled))) return styled;
+  return BATTLE_FLOW_FX.hitDefault;
 }
 
 /** 武將專屬奧義特效在特效表裡的鍵：`battle_ult_` 加武將代號（連字號換底線），例如 zhang-fei → battle_ult_zhang_fei。 */
