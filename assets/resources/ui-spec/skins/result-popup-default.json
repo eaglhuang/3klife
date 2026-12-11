@@ -262,6 +262,15 @@
       "verticalAlign": "CENTER",
       "overflow": "SHRINK"
     },
+    "result.label.nextStep": {
+      "kind": "label-style",
+      "fontSize": 30,
+      "lineHeight": 38,
+      "color": "#FFD24A",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
     "result.label.badge": {
       "kind": "label-style",
       "fontSize": 26,

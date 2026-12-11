@@ -26,6 +26,7 @@ import {
     aidGeneralCooldownLeft,
     computeLossRelationDelta,
     listAidCandidates,
+    rollAidAccept,
     rollAidResponse,
 } from '../AllyAidDecision';
 import { mainTroopTypeOf } from '../TigerTally';
@@ -46,8 +47,11 @@ export interface AllyAidFlowTuning {
     readonly allyInjuryRestSeasons: number;
     /** 出兵時盟友扣掉的兵力（暫定）。 */
     readonly aidTroopsCommit: number;
-    /** true：忙碌於戰事的盟友直接不能派援（本卡採用）；false：只走 §5.1 的 busyPenalty 機率扣減。 */
-    readonly busyAtWarBlocksDispatch: boolean;
+    /**
+     * 忙碌於戰事的盟友，最終答應機率乘上此係數（12/11 裁決：不再直接擋掉，改成降低機率）。
+     * 0 等同舊的「直接不能派」；1 為不降低。
+     */
+    readonly busyAcceptCoefficient: number;
 }
 
 export function loadAllyAidFlowTuning(): AllyAidFlowTuning {
@@ -72,25 +76,22 @@ export function isAllyBusyAtWar(facts: AllyWarFacts | undefined): boolean {
     return facts.ongoingWarOrSortie === true || facts.atWarFlag === true;
 }
 
-export type AllyDispatchBlock = 'busy_at_war' | 'resting' | 'no_general';
+export type AllyDispatchBlock = 'resting' | 'no_general';
 
 /**
  * 電腦諸侯能否派援的整體判定（不擲骰）。
- * - 正在打仗 → busy_at_war（依 busyAtWarBlocksDispatch）。
+ * - 忙於戰事不在此擋（12/11 裁決），改由 rollAllyAidResponse 乘上 busyAcceptCoefficient。
  * - 名冊中有未占用武將但都在冷卻／休養 → resting。
  * - 名冊沒有可派者 → no_general。
  * 回傳 null 表示可以進入 rollAidResponse。
  */
 export function allyDispatchBlock(params: {
-    facts?: AllyWarFacts;
     nation: AidNationInput;
     cooldowns: AidGeneralCooldowns;
     season: number;
     aidTuning: AllyAidTuning;
-    flowTuning: AllyAidFlowTuning;
 }): AllyDispatchBlock | null {
-    const { facts, nation, cooldowns, season, aidTuning, flowTuning } = params;
-    if (flowTuning.busyAtWarBlocksDispatch && isAllyBusyAtWar(facts)) return 'busy_at_war';
+    const { nation, cooldowns, season, aidTuning } = params;
     if (listAidCandidates(nation, cooldowns, season, aidTuning).length > 0) return null;
     const coolingDown = nation.officers.some(
         (o: AidOfficer) => !o.blocked && aidGeneralCooldownLeft(cooldowns, o.generalId, season, aidTuning.cooldownSeasons) > 0,
@@ -213,27 +214,38 @@ export function rollAllyAidResponse(params: {
         (aidTuning.replyDelayBaseSec + (aidTuning.replyDelayCautionSec * nation.personality.caution) / 100).toFixed(1),
     );
 
-    const block = allyDispatchBlock({ facts, nation, cooldowns, season, aidTuning, flowTuning });
+    const block = allyDispatchBlock({ nation, cooldowns, season, aidTuning });
     if (block) {
-        const reasonKey: AidReasonKey = block === 'busy_at_war' ? 'busy_at_war' : block === 'no_general' ? 'no_general' : 'just_not_now';
+        const reasonKey: AidReasonKey = block === 'no_general' ? 'no_general' : 'just_not_now';
         return { accept: false, reasonKey, chance: 0, delaySec };
     }
 
+    const busy = isAllyBusyAtWar(facts);
     const base = rollAidResponse({
         battleId,
-        nation: { ...nation, busyAtWar: isAllyBusyAtWar(facts) },
+        nation: { ...nation, busyAtWar: busy },
         cooldowns,
         season,
         tuning: aidTuning,
         bonuses,
         pickOverride,
     });
-    if (!base.accept || base.generalId === undefined) return base;
+    let response: AllyAidResponse = base;
+    if (busy && base.chance > 0) {
+        // 12/11 裁決：忙碌不擋派援，最終機率乘上 busyAcceptCoefficient。
+        // 沿用同一個種子重擲；rng < chance 單調，係數 ≤ 1 時不會因此變容易答應。
+        const chance = base.chance * flowTuning.busyAcceptCoefficient;
+        const accepted = base.accept && rollAidAccept(battleId, nation.nationId, chance);
+        response = accepted || !base.accept
+            ? { ...base, chance }
+            : { accept: false, reasonKey: 'busy_at_war', chance, delaySec };
+    }
+    if (!response.accept || response.generalId === undefined) return response;
 
-    const tally = tallyOf?.(base.generalId);
-    const troopType = tally?.troopType ?? mainTroopTypeOf(troopAptitudeOf?.(base.generalId));
+    const tally = tallyOf?.(response.generalId);
+    const troopType = tally?.troopType ?? mainTroopTypeOf(troopAptitudeOf?.(response.generalId));
     return {
-        ...base,
+        ...response,
         ...(tally ? { tallyId: tally.tallyId } : {}),
         ...(troopType ? { troopType } : {}),
     };

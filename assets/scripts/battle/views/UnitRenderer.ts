@@ -1350,7 +1350,7 @@ export class UnitRenderer extends Component {
     if (!unit || !this.uiRoot || !this.worldCamera || !this.canvasNode) return;
     const worldPos = this.getUnitWorldPosition(unit.lane, unit.depth);
     if (!worldPos) return;
-    this.spawnFloatText(FLOAT_MISS_TEXT, 'dmg_miss', worldPos, unit.id);
+    this.spawnFloatText(battleTr("battle.float.miss", FLOAT_MISS_TEXT), 'dmg_miss', worldPos, unit.id);
   }
 
   /** 主將閃避飄字。 */
@@ -1359,7 +1359,7 @@ export class UnitRenderer extends Component {
     if (!generalView) return;
     const worldPos = generalView.worldNode.worldPosition.clone();
     worldPos.y += this.unitHeight * 0.5;
-    this.spawnFloatText(FLOAT_MISS_TEXT, 'dmg_miss', worldPos, `general:${faction}`);
+    this.spawnFloatText(battleTr("battle.float.miss", FLOAT_MISS_TEXT), 'dmg_miss', worldPos, `general:${faction}`);
   }
 
   public async playGeneralValueChangeAsync(defenderFaction: Faction, value: number, isCrit = false): Promise<void> {

@@ -51,6 +51,8 @@ export interface AcademyGraduationDeps<H extends MentorHoldingsHostLike> {
     view(): AcademyGraduationViewDeps;
     toast(message: string): void;
     shop?: AcademyGraduationShopDeps;
+    /** 串接入口（PROG-2-11605）：結業成功開窗後交給結業畫面串接器（AcademyGraduationSequence）；不注入就不演 */
+    onSequence?(result: AcademyGraduationWireResult, snapshot: Readonly<AcademyStateSnapshot>): void;
 }
 
 export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
@@ -103,6 +105,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         this._showCeremony(result, snapshot);
         this._startShop(generalId, result, snapshot);
         this.setOpen(true);
+        this._deps.onSequence?.(result, snapshot);
         return result;
     }
 

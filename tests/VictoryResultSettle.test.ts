@@ -46,7 +46,7 @@ export function createVictoryResultSettleSuite(): TestSuite {
     suite.test('戰場橋接：只有勝利（非撤退、非極速決戰）才組勝利資料，其餘回 null 走舊版', () => {
         const src = readFileSync(BRIDGE_SRC, 'utf8');
         assert.isTrue(src.includes("if (data.result !== 'player-win' || data.retreated === true || data.cause === 'auto') return null;"), '勝利資格守門條件被改動');
-        assert.isTrue(src.includes('c.resultPopup?.setVictoryView?.(this._buildVictoryView(data));'), '結算前未呼叫 setVictoryView');
+        assert.isTrue(src.includes('c.resultPopup?.setVictoryView?.(this._buildVictoryView(data, isFirstBattle));'), '結算前未呼叫 setVictoryView');
         assert.isTrue(src.includes("'[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗'"), '寫回隔離被改動');
     });
 

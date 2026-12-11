@@ -1,0 +1,17 @@
+{
+  "id": "academy-reportcard-screen",
+  "version": 1,
+  "uiId": "AcademyReportCard",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-reportcard-main",
+  "skin": "academy-reportcard-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

@@ -1,10 +1,10 @@
 // @spec-source → 家族傳承雙層規格書 shard-b §3.6（12/09 使用者裁定：學府結業因子傳給下一代）
 /**
- * AcademyFactorInheritance — 父母的學府結業因子傳給子嗣（純邏輯，不依賴 cc，本檔尚未接線）。
+ * AcademyFactorInheritance — 父母的學府結業因子傳給子嗣（純邏輯，不依賴 cc；已由 AcademyGraduationSettle 結業結算時呼叫）。
  *
- * 規則（12/09 使用者裁定；機率係數放 academy-factor-inheritance.json，標建議值）：
+ * 規則（12/09 使用者裁定；機率係數放 academy-factor-inheritance.json）：
  * - 只有 3★ 以上的結業因子進傳承池；每顆獨立擲進池機率（3★ 15%、4★ 30%、5★ 50%）。
- * - 傳給子嗣時沿用傳承的「掉 1 星」規則（starDropChance，最少 1 星）。
+ * - 傳給子嗣時沿用傳承的「掉 1 星」規則：12/11 使用者裁定，維持 25% 機率掉 1 星（starDropChance，最少 1 星）。
  * - 綠色因子（戰法種子）不傳；只傳 inheritableColors（藍、紅）。
  * - 同色同鍵取最高星、不相加；與子嗣已有的同鍵因子也取最高，星數上限 stackStarCap（9）。
  * - 家學奧義不佔因子格，本檔不處理也不計入格數；子嗣只用已持有的因子數算剩餘格。
