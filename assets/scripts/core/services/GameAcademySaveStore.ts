@@ -29,6 +29,7 @@ import { readSummerCampState } from '../systems/nurture/AcademySummerCamp';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 import { createNewOnboardingDone, normalizeOnboardingDone } from '../systems/nurture/AcademyOnboardingGuide';
+import { ACADEMY_RANKING_RECORD_SCHEMA, type AcademyRankingRecord } from '../systems/nurture/AcademyRankingRecord';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
 export interface PersistedAcademyRecord extends AcademySaveRecord {
@@ -86,6 +87,20 @@ function readCourseResidentBonds(raw: unknown): Record<string, number> {
         if (isFiniteNumber(bond)) out[id] = Math.max(0, Math.min(100, Math.floor(bond)));
     }
     return out;
+}
+
+/** 風雲榜紀錄：結構不合格丟掉（視為尚未寫入），合格原樣保留 */
+function readRankingRecordOrDrop(raw: unknown): AcademyRankingRecord | undefined {
+    const r = raw as Partial<AcademyRankingRecord> | null | undefined;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return undefined;
+    if (r.schema !== ACADEMY_RANKING_RECORD_SCHEMA) return undefined;
+    if (typeof r.generalId !== 'string' || r.generalId.trim() === '') return undefined;
+    if (typeof r.academyName !== 'string' || r.academyName.trim() === '') return undefined;
+    if (typeof r.academyId !== 'string') return undefined;
+    if (!Number.isSafeInteger(r.year) || (r.year as number) < 1) return undefined;
+    if (typeof r.grade !== 'string' || !['S', 'A', 'B', 'C'].includes(r.grade)) return undefined;
+    if (!Array.isArray(r.factors)) return undefined;
+    return copyJson(r as AcademyRankingRecord);
 }
 
 /** 師承提示次數：只留非負整數 */
@@ -269,6 +284,12 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         } else {
             delete state.academyHintCounts;
         }
+    }
+    // 風雲榜紀錄（PROG-2-11687）：壞值丟掉，缺值保持缺（尚未寫入，結業時再寫）
+    if (state.academyRankingRecord !== undefined) {
+        const ranking = readRankingRecordOrDrop(state.academyRankingRecord);
+        if (ranking) state.academyRankingRecord = ranking;
+        else delete state.academyRankingRecord;
     }
     if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
     if (state.courseResidentBonds !== undefined) state.courseResidentBonds = readCourseResidentBonds(state.courseResidentBonds);
