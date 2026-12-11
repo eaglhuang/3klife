@@ -361,7 +361,7 @@ export class TurnFlowManager {
   private _pauseForDuelChallenge(): boolean {
     const c = this.ctx;
     if (!this.bridge.isAutoPlayActive || !loadAutoPausePref()) return false;
-    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? '敵將';
+    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? battleTr('battle.duel.name.theirs', '敵將');
     // 與單挑彈窗同樣視為「等人決定」：回合推進停在原地，也不計入演出卡死時限
     const resume = (): void => { c.isDuelPanelActive = false; this._duelDecisionPending = false; this._showDuelChallengePanel(); };
     c.isDuelPanelActive = true;
