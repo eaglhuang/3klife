@@ -31,6 +31,7 @@ import {
     IAcademyGimmickHandler,
     IDeterministicRng,
     academyChronicleDescKey,
+    academyChroniclePersonKey,
     academyChronicleTitleKey,
     type AcademyChronicleDescName,
 } from './AcademyTypes';
@@ -107,14 +108,20 @@ export const YINGCHUAN_CARD_NAMES: Record<EssayCardCategory, readonly [string, s
 };
 
 /** 名士評審：回合 → 主持人、印章、考評線（考評線暫定） */
-export const YINGCHUAN_MASTERS: Record<number, { master: string; endorsement: string; threshold: number }> = {
-    6: { master: '司馬徽', endorsement: 'SEAL_SIMA_HUI_INSIGHT', threshold: 60 },
-    12: { master: '司馬徽', endorsement: 'SEAL_SIMA_HUI_INSIGHT', threshold: 60 },
-    18: { master: '龐德公', endorsement: 'SEAL_PANG_DEGONG', threshold: 90 },
-    24: { master: '龐德公', endorsement: 'SEAL_PANG_DEGONG', threshold: 90 },
-    30: { master: '荀爽', endorsement: 'SEAL_XUN_SHUANG', threshold: 120 },
-    36: { master: '荀爽', endorsement: 'SEAL_XUN_SHUANG', threshold: 120 },
+/** masterKey 為人名的 i18n 鍵（紀事顯示時換成語系名稱） */
+export const YINGCHUAN_MASTERS: Record<number, { masterKey: string; endorsement: string; threshold: number }> = {
+    6: { masterKey: academyChroniclePersonKey('sima-hui'), endorsement: 'SEAL_SIMA_HUI_INSIGHT', threshold: 60 },
+    12: { masterKey: academyChroniclePersonKey('sima-hui'), endorsement: 'SEAL_SIMA_HUI_INSIGHT', threshold: 60 },
+    18: { masterKey: academyChroniclePersonKey('pang-degong'), endorsement: 'SEAL_PANG_DEGONG', threshold: 90 },
+    24: { masterKey: academyChroniclePersonKey('pang-degong'), endorsement: 'SEAL_PANG_DEGONG', threshold: 90 },
+    30: { masterKey: academyChroniclePersonKey('xun-shuang'), endorsement: 'SEAL_XUN_SHUANG', threshold: 120 },
+    36: { masterKey: academyChroniclePersonKey('xun-shuang'), endorsement: 'SEAL_XUN_SHUANG', threshold: 120 },
 };
+
+/** 紀事用的人名參數：目錄內教官傳 i18n 鍵；其餘（先祖等）退回原名 */
+function chroniclePersonArg(generalId: string, fallbackName: string): string {
+    return YINGCHUAN_MENTOR_CATALOG.some((m) => m.generalId === generalId) ? academyChroniclePersonKey(generalId) : fallbackName;
+}
 export const YINGCHUAN_SEAL_TRI_HARMONIC = 'SEAL_MINGSHI_RECOGNITION';
 
 export const TAC_LIAODI_JIXIAN = 'TAC_LIAODI_JIXIAN';
@@ -295,7 +302,7 @@ function resolveDebate(state: AcademyStateSnapshot, g: YingchuanGimmickState, in
     const master = YINGCHUAN_MASTERS[state.currentTurn];
     if (master && power >= master.threshold && !setback) {
         if (g.masterEndorsements.indexOf(master.endorsement) < 0) g.masterEndorsements.push(master.endorsement);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_MASTER_ENDORSEMENT', title: academyChronicleTitleKey('YC_MASTER_ENDORSEMENT'), description: academyChronicleDescKey('yc_master_endorsement'), descArgs: [power, master.master], highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_MASTER_ENDORSEMENT', title: academyChronicleTitleKey('YC_MASTER_ENDORSEMENT'), description: academyChronicleDescKey('yc_master_endorsement'), descArgs: [power, master.masterKey], highlightScore: 2 });
     }
     state.chronicles.push({ turn: state.currentTurn, kind: 'YC_DEBATE', title: academyChronicleTitleKey('YC_DEBATE'), description: setback ? academyChronicleDescKey('yc_debate_setback') : combo.description, highlightScore: combo.comboType === 'TRI_HARMONIC' ? 2 : 1 });
     g.debatePending = false;
@@ -307,7 +314,7 @@ function triggerEpiphanies(state: AcademyStateSnapshot, g: YingchuanGimmickState
         if (mentor.bond < YINGCHUAN_BOND_MAX || mentor.epiphanyDone) continue;
         mentor.epiphanyDone = true;
         if (g.inspirations.indexOf(mentor.signatureTactic) < 0) g.inspirations.push(mentor.signatureTactic);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_EPIPHANY', title: academyChronicleTitleKey('YC_EPIPHANY'), description: academyChronicleDescKey('yc_epiphany'), descArgs: [mentor.name, mentor.signatureTactic], highlightScore: 3 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_EPIPHANY', title: academyChronicleTitleKey('YC_EPIPHANY'), description: academyChronicleDescKey('yc_epiphany'), descArgs: [chroniclePersonArg(mentor.generalId, mentor.name), mentor.signatureTactic], highlightScore: 3 });
     }
 }
 

@@ -54,6 +54,7 @@ import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaB
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { DeployLaneHintView } from './DeployLaneHintView';
 import { ComboDeployHintView } from "./ComboDeployHintView";
 import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
@@ -478,6 +479,16 @@ export class BattleScene extends Component {
 
       this._deployPanelRuntime?.setController(this.ctrl);
       this._deployPanelRuntime?.registerDragDropCallback((screenX, screenY) => this.turnFlowManager?.doDeployRaycast(screenX, screenY));
+      // 部署剋制與路線提示（PROG-2-11151）：只顯示
+      if (canvas) {
+        DeployLaneHintView.mount(canvas, {
+          getController: () => this.ctrl,
+          getCellWorldPosition: (lane, depth) => this.boardRenderer?.getCellWorldPosition(lane, depth) ?? null,
+          getBoardCamera: () => this.getMainCamera(),
+          raycastCell: (x, y) => this._raycastBoardCell(x, y),
+          setBoardHover: (cell) => this.boardRenderer?.setDeployHoverCell(cell),
+        });
+      }
       this._deployPanelRuntime?.registerDragHoverCallback?.((point) => this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null));
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] deployRuntime 已連結: ${!!this._deployPanelRuntime}`);
 
@@ -590,6 +601,8 @@ export class BattleScene extends Component {
           this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
           this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
         }
+        // 開戰白話目標（PROG-2-11709）：守滿回合退兵算勝，只是說明，勝負規則不變
+        this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.goal_toast', String(GAME_CONFIG.TUTORIAL_TURN_LIMIT)), 5, { surviveOverlay: true });
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -735,6 +748,8 @@ export class BattleScene extends Component {
       // 再戰實跑掛鉤（PROG-2-10490）：強制我方勝利（走正式結算路徑）、讀出主將／虎符手牌實例／出征帳本
       g.__qaForceVictory = () => (this.ctrl ? this.ctrl.qaForcePlayerVictory() : null);
       g.__qaForceDefeat = () => (this.ctrl ? this.ctrl.qaForcePlayerDefeat() : null);
+      // 精力提示實跑（PROG-2-11635）：設我方主將精力並發出精力變化事件
+      g.__qaSetPlayerVitality = (v: number) => (this.ctrl ? this.ctrl.qaSetPlayerVitality(Number(v)) : null);
       g.__qaBattleState = () => {
         const sortie = this.ctrl?.getSortieState?.() ?? null;
         const cards = (((this.battleScenePanel as any)?.tigerTallyComposite?._cards) ?? []) as any[];

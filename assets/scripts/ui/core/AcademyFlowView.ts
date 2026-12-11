@@ -23,8 +23,9 @@ import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyK
 import type { AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
 import type { PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
 import { academyOutingMenuView, buildAcademyOutingMenuModel } from './AcademyOutingMenuView';
+import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import { academyMoodHintView, buildAcademyMoodHintModel } from './AcademyMoodHintBar';
-import { academyMidtermProgressView, buildAcademyMidtermProgressModel } from './AcademyMidtermProgressBar';
+import { academyMidtermProgressView, buildAcademyMidtermProgressModel, isAcademyMidtermBarVisible } from './AcademyMidtermProgressBar';
 import { academySummerCampSelectView, buildAcademySummerCampSelectModel, type AcademySummerCampSelectModel } from './AcademySummerCampSelectView';
 import { academyKnowledgeShopView, KNOWLEDGE_SHOP_ROW_SLOTS, type KnowledgeShopTab, type KnowledgeShopViewModel } from './AcademyKnowledgeShopView';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
@@ -157,30 +158,30 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.int.kind.GRADUATION": "結業確認",
     "ui.academy.flow.int.kind.SEASON_EVENT": "季事件",
     "ui.academy.flow.int.season_note": "{0}（請二選一，選定的選項即時結算；預設為「{1}」）",
-    "ui.academy.flow.season.SE_STUDY_CIRCLE.title": "同窗讀書會",
-    "ui.academy.flow.season.SE_STUDY_CIRCLE.a": "加入讀書會",
-    "ui.academy.flow.season.SE_STUDY_CIRCLE.b": "回舍安歇",
-    "ui.academy.flow.season.SE_CHESS_MATCH.title": "棋局邀約",
-    "ui.academy.flow.season.SE_CHESS_MATCH.a": "應戰",
-    "ui.academy.flow.season.SE_CHESS_MATCH.b": "婉拒",
-    "ui.academy.flow.season.SE_DRILL_FIELD.title": "校場操練觀摩",
-    "ui.academy.flow.season.SE_DRILL_FIELD.a": "下場試身手",
-    "ui.academy.flow.season.SE_DRILL_FIELD.b": "在旁觀摩",
-    "ui.academy.flow.season.SE_LAMP_NIGHT.title": "夜讀失眠",
-    "ui.academy.flow.season.SE_LAMP_NIGHT.a": "挑燈再讀",
-    "ui.academy.flow.season.SE_LAMP_NIGHT.b": "早睡養神",
-    "ui.academy.flow.season.SE_MARKET_TRIP.title": "外出市集採買",
-    "ui.academy.flow.season.SE_MARKET_TRIP.a": "逛學問書肆",
-    "ui.academy.flow.season.SE_MARKET_TRIP.b": "逛街看熱鬧",
-    "ui.academy.flow.season.SE_ELDER_TALK.title": "前輩閒談",
-    "ui.academy.flow.season.SE_ELDER_TALK.a": "虛心請教",
-    "ui.academy.flow.season.SE_ELDER_TALK.b": "聽他講舊事",
-    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.title": "大雨困書樓",
-    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.a": "抄錄整本舊書",
-    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.b": "煮茶閒坐",
-    "ui.academy.flow.season.SE_HORSE_TRIAL.title": "馬場試騎",
-    "ui.academy.flow.season.SE_HORSE_TRIAL.a": "翻身上馬",
-    "ui.academy.flow.season.SE_HORSE_TRIAL.b": "請教馬倌",
+    "ui.academy.flow.season.SE_STUDY_CIRCLE.title": "讀書會缺人手",
+    "ui.academy.flow.season.SE_STUDY_CIRCLE.a": "硬著頭皮加入（至少有點心）",
+    "ui.academy.flow.season.SE_STUDY_CIRCLE.b": "裝忙溜回宿舍",
+    "ui.academy.flow.season.SE_CHESS_MATCH.title": "同窗拉你下棋",
+    "ui.academy.flow.season.SE_CHESS_MATCH.a": "接招（輸了別哭）",
+    "ui.academy.flow.season.SE_CHESS_MATCH.b": "說自己正在盤算天下大勢",
+    "ui.academy.flow.season.SE_DRILL_FIELD.title": "校場有人在耍大刀",
+    "ui.academy.flow.season.SE_DRILL_FIELD.a": "衝下去秀兩招",
+    "ui.academy.flow.season.SE_DRILL_FIELD.b": "站旁邊假裝內行",
+    "ui.academy.flow.season.SE_LAMP_NIGHT.title": "半夜翻來覆去睡不著",
+    "ui.academy.flow.season.SE_LAMP_NIGHT.a": "點燈偷偷再讀兩頁",
+    "ui.academy.flow.season.SE_LAMP_NIGHT.b": "數羊數到天快亮才睡著",
+    "ui.academy.flow.season.SE_MARKET_TRIP.title": "被同學拖去逛市集",
+    "ui.academy.flow.season.SE_MARKET_TRIP.a": "直奔書肆，錢包發抖",
+    "ui.academy.flow.season.SE_MARKET_TRIP.b": "跟著小販吆喝看熱鬧",
+    "ui.academy.flow.season.SE_ELDER_TALK.title": "學長拉你聊天",
+    "ui.academy.flow.season.SE_ELDER_TALK.a": "趕緊掏出筆記本請教",
+    "ui.academy.flow.season.SE_ELDER_TALK.b": "聽他把當年勇講第三遍",
+    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.title": "大雨把你困在書樓",
+    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.a": "抄書抄到手抽筋",
+    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.b": "煮茶看雨，假裝很文青",
+    "ui.academy.flow.season.SE_HORSE_TRIAL.title": "馬場有匹脾氣很大的馬",
+    "ui.academy.flow.season.SE_HORSE_TRIAL.a": "跳上去，祈禱不被甩下來",
+    "ui.academy.flow.season.SE_HORSE_TRIAL.b": "先問馬倌：牠今天心情好嗎",
     "ui.academy.flow.season.SE_LOST_PURSE.title": "拾得失物",
     "ui.academy.flow.season.SE_LOST_PURSE.a": "送還失主",
     "ui.academy.flow.season.SE_LOST_PURSE.b": "原地等失主來尋",
@@ -260,6 +261,8 @@ export interface AcademyFlowViewState {
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
     fills?: Record<string, number>;
+    /** 新手引導要框起來的節點 id；null＝收起高亮框，欄位不存在＝不處理（PROG-2-11725） */
+    highlight?: string | null;
 }
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
@@ -440,6 +443,12 @@ export interface SessionViewModel {
     interruptHosted?: boolean;
     /** 阿米導覽目前要顯示的一步（PROG-2-11350）；沒有就不顯示導覽框 */
     guideStep?: Readonly<AcademyGuideStep> | null;
+    /** 玩家按過一次「略過導覽」、等第二次確認 */
+    guideSkipAsk?: boolean;
+    /** 新手按鈕高亮引導要框的節點 id（控制器由 pickOnboardingHint 算出）；有彈窗或面板打開時不框 */
+    highlightId?: string | null;
+    /** 高亮那一步阿米的提示語系鍵（academy.onboard.*.hint）；框出按鈕時顯示在提示列（沒有通知時） */
+    highlightHintKey?: string | null;
     /** 戰法庫顯示名；學府戰法（TACA_xx）以語系鍵為準 */
     tacticName?: AcademyTacticNameLookup;
     /** 學員台詞（PROG-2-11573）：選句器取到的句子，空字串或沒給＝不顯示泡泡 */
@@ -684,11 +693,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
-    // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中收起（code review 8 L7）
+    // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中再留兩回合顯示結果才收起（code review 8 L7、9 #6）
     const midterm = buildAcademyMidtermProgressModel({ stats: s.stats, currentTurn: turnShown, turnTotalHistory: s.turnTotalHistory, midtermMissed: s.midtermMissed });
     const midtermBar = academyMidtermProgressView(midterm, lookup);
     Object.assign(texts, midtermBar.texts);
-    actives.midtermBarRoot = vm.mode !== 'graduated' && turnShown <= midterm.goalTurn;
+    actives.midtermBarRoot = vm.mode !== 'graduated' && isAcademyMidtermBarVisible(turnShown, midterm.goalTurn);
     fills.midtermBarFill = midtermBar.fill.ratio;
     // 心情提示條（flowwire 接 #3873）：可操作回合且心情落在低落分段才顯示
     const moodHint = academyMoodHintView(buildAcademyMoodHintModel(s), lookup);
@@ -708,7 +717,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acOutingLabel = academyTextOf(lookup, 'ui.academy.outingmenu.title');
     actives.btnAcOuting = idle;
     enabled.btnAcOuting = idle && !blockedByGimmick;
-    const outingMenu = academyOutingMenuView(buildAcademyOutingMenuModel(s, { tutorBondUnlocked: false }), lookup);
+    const outingMenu = academyOutingMenuView(buildAcademyOutingMenuModel(s, { tutorBondUnlocked: isTutorBondUnlocked(s, academyTutorBonds(s)) }), lookup);
     Object.assign(texts, outingMenu.texts);
     Object.assign(actives, outingMenu.actives);
     Object.assign(enabled, outingMenu.enabled);
@@ -755,13 +764,20 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acGuideTitle = guide ? t('guide.title', guide.speaker, guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
     texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
     texts.acGuideOkLabel = t('guide.ok');
-    texts.acGuideSkipLabel = t('guide.skip');
+    texts.acGuideSkipLabel = t(vm.guideSkipAsk ? 'guide.skipConfirm' : 'guide.skip');
     // 羊皮紙主畫面新增欄位（學子面板、五維標題、引導官名、回合進度條；PROG-2-11370）
     const home = academyHomeView({
         snapshot: s, childName: vm.childName, academyId: s.academyId, turnShown, mode: vm.mode,
         moodLabels: Object.fromEntries(['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'].map((id) => [id, t(`sess.mood.${id}`)])),
     }, lookup);
-    return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills } };
+    const panelOpen = guide !== null || !!vm.ledgerOpen || !!vm.outingOpen || !!vm.summerSelectOpen || !!vm.shop || prayer !== null;
+    const highlight = idle && !panelOpen ? vm.highlightId ?? null : null;
+    // 阿米提示語：只在真的框出按鈕、且沒有其他通知時顯示；語系缺鍵（查回原鍵）就不顯示
+    if (highlight && vm.highlightHintKey && !vm.notice) {
+        const hint = lookup(vm.highlightHintKey);
+        if (hint && hint !== vm.highlightHintKey) texts.acSessNotice = hint;
+    }
+    return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
 }
 
 /** 夏訓方針選擇的資料（回合、精力、進行中／已完成狀態都讀快照） */

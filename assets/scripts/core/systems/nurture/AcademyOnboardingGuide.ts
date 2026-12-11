@@ -18,10 +18,14 @@ export interface AcademyOnboardingStep {
     readonly buttonId: string;
     readonly hintKey: string;
     readonly requireLowEnergy: boolean;
+    /** 只在心情低落時才教（心情低落的判斷由呼叫端以 snapshot.moodLow 傳入） */
+    readonly requireLowMood: boolean;
 }
 
 export interface AcademyOnboardingConfig {
     readonly lastTurn: number;
+    /** 同一個高亮步驟顯示滿幾回合就視為看過、換下一步（玩家不照做也不會一直被催）；0＝不限 */
+    readonly hintMaxTurns: number;
     readonly lowEnergyRatio: number;
     readonly steps: readonly AcademyOnboardingStep[];
 }
@@ -38,6 +42,8 @@ export interface AcademyOnboardingActions {
 export interface AcademyOnboardingSnapshot {
     readonly energy: number;
     readonly maxEnergy: number;
+    /** 心情是否低落；未傳或 false 時，requireLowMood 的步驟不出現 */
+    readonly moodLow?: boolean;
 }
 
 export interface AcademyOnboardingInput {
@@ -46,6 +52,8 @@ export interface AcademyOnboardingInput {
     readonly snapshot: AcademyOnboardingSnapshot;
     /** 存檔的已完成步驟 id；已套用 normalizeOnboardingDone。 */
     readonly onboardingDone: readonly string[];
+    /** 各步驟第一次被提示的回合（宿主記在記憶體）；超過 hintMaxTurns 回合的步驟視為看過。 */
+    readonly firstShownTurns?: Readonly<Record<string, number>>;
 }
 
 export interface AcademyOnboardingHint {
@@ -76,6 +84,10 @@ export function parseAcademyOnboardingConfig(raw: unknown): AcademyOnboardingCon
     if (typeof ratio !== 'number' || !(ratio > 0 && ratio < 1)) {
         throw new Error('AcademyOnboardingGuide: lowEnergyRatio 必須介於 0 與 1 之間');
     }
+    const maxTurns = root.hintMaxTurns ?? 0;
+    if (typeof maxTurns !== 'number' || !Number.isInteger(maxTurns) || maxTurns < 0) {
+        throw new Error('AcademyOnboardingGuide: hintMaxTurns 必須是 0 或正整數');
+    }
     if (!Array.isArray(root.steps) || root.steps.length === 0) throw new Error('AcademyOnboardingGuide: steps 必須是非空陣列');
     const seen = new Set<string>();
     const steps = root.steps.map((item, i): AcademyOnboardingStep => {
@@ -98,9 +110,10 @@ export function parseAcademyOnboardingConfig(raw: unknown): AcademyOnboardingCon
             buttonId: reqStr(s.buttonId, `${id}.buttonId`),
             hintKey,
             requireLowEnergy: s.requireLowEnergy === true,
+            requireLowMood: s.requireLowMood === true,
         };
     });
-    return { lastTurn, lowEnergyRatio: ratio, steps };
+    return { lastTurn, hintMaxTurns: maxTurns, lowEnergyRatio: ratio, steps };
 }
 
 function reqStr(v: unknown, label: string): string {
@@ -151,6 +164,12 @@ function isLowEnergy(snapshot: AcademyOnboardingSnapshot, ratio: number): boolea
     return snapshot.energy / snapshot.maxEnergy <= ratio;
 }
 
+/** 這一步從 firstShownTurn 起提示到現在是否已滿 hintMaxTurns 回合（第一次提示那回合算第 1 回合）。 */
+export function isOnboardingHintExpired(firstShownTurn: number | undefined, turn: number, config: AcademyOnboardingConfig = ACADEMY_ONBOARDING_CONFIG): boolean {
+    if (config.hintMaxTurns <= 0 || firstShownTurn === undefined) return false;
+    return turn - firstShownTurn >= config.hintMaxTurns;
+}
+
 /** 目前要顯示的引導；沒有（超過回合、全完成、跳過）回傳 null。 */
 export function pickOnboardingHint(
     input: AcademyOnboardingInput,
@@ -161,10 +180,12 @@ export function pickOnboardingHint(
     const low = isLowEnergy(input.snapshot, config.lowEnergyRatio);
     for (const step of config.steps) {
         if (done.includes(step.id)) continue;
+        if (isOnboardingHintExpired(input.firstShownTurns?.[step.id], input.turn, config)) continue;
         const flag = ACTION_BY_STEP[step.id];
         if (flag && input.actions?.[flag] === true) continue;
         if (input.turn < step.minTurn) continue;
         if (step.requireLowEnergy && !low) continue;
+        if (step.requireLowMood && input.snapshot.moodLow !== true) continue;
         return { stepId: step.id, highlightButtonId: step.buttonId, hintKey: step.hintKey };
     }
     return null;

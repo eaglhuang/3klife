@@ -71,12 +71,12 @@ export const UNIT_TROOP_COST: Readonly<Record<string, number>> = {
 /** 預設算精銳（佔精銳上限）的兵種：CAVALRY / NAVY / SIEGE，另加所有虎符特殊兵（戰場部署 §F） */
 export const ELITE_BASE_TYPES: ReadonlySet<string> = new Set(['CAVALRY', 'NAVY', 'SIEGE']);
 
-/** 虎符糧耗（兵種（虎符）系統 TALLY_GRAIN_COST，Q62=A） */
+/** 虎符糧耗（虎符戰場召喚糧草消耗矩陣規格書 doc_spec_0598 §2，單位：斛） */
 export const TALLY_GRAIN_COST: Readonly<Record<string, Readonly<Record<number, number>>>> = {
-    R: { 1: 20, 2: 22, 3: 25 },
-    SR: { 1: 40, 2: 45, 3: 52, 4: 60 },
-    SSR: { 1: 70, 2: 80, 3: 92, 4: 106, 5: 122 },
-    UR: { 1: 110, 2: 125, 3: 142, 4: 162, 5: 185 },
+    R: { 1: 50, 2: 60, 3: 75 },
+    SR: { 1: 80, 2: 95, 3: 115, 4: 140 },
+    SSR: { 1: 120, 2: 145, 3: 175, 4: 210, 5: 250 },
+    UR: { 1: 180, 2: 220, 3: 265, 4: 320, 5: 380 },
 };
 /** 查不到品質 / 星級時的虎符糧耗（規格 getTallyGrainCost 的 fallback） */
 export const TALLY_GRAIN_COST_FALLBACK = 20;

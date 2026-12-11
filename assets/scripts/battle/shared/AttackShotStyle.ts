@@ -116,6 +116,28 @@ function meleeHitSpark(style: AttackStyle): AttackShotSpec {
   };
 }
 
+/**
+ * PROG-2-11719：工兵重砸落地時的岩石碎裂（沿用既有 vfx_core 貼圖 tex_impact_rock_01，不新增素材）。
+ * 工兵的劈砍風格與步兵共用，所以只在工兵的兵種表加這一道，不改劈砍風格本身。
+ * 0.44 秒約為 attack_slash 下劈落地的關鍵影格（0.42～0.48 秒，取偏前），與近戰火花同在命中前後出現。
+ */
+const ENGINEER_SLAM_SHOT: AttackShotSpec = {
+  key: 'impact-rock', texturePath: 'textures/impact/tex_impact_rock_01', artDeg: 0, orient: false,
+  width: 110, height: 110, durationSec: 0.3, delaySec: 0.44, startScale: 0.5, endScale: 1.25, sweepDeg: 0,
+  anchor: 1, slidePx: 0, holdFrac: 0.35, color: { r: 236, g: 222, b: 196 },
+};
+
+/** 兵種專屬的額外閃光（疊在風格清單後面）；目前只有工兵的重砸岩屑。 */
+export const TROOP_EXTRA_SHOTS: Readonly<Record<string, readonly AttackShotSpec[]>> = {
+  engineer: [ENGINEER_SLAM_SHOT],
+};
+
+/** 某兵種實際要播的閃光：風格清單，加上兵種專屬的額外閃光（沒有就只有風格清單）。 */
+export function attackShotsFor(style: AttackStyle, troopType: string | null | undefined): readonly AttackShotSpec[] {
+  const extra = troopType ? TROOP_EXTRA_SHOTS[troopType] : undefined;
+  return extra ? [...ATTACK_SHOTS[style], ...extra] : ATTACK_SHOTS[style];
+}
+
 /** 各風格的畫面層特效清單；arrow 的箭矢本體由 ArrowShotView 負責，這裡只放命中小爆。generic 沿用刀光。 */
 export const ATTACK_SHOTS: Readonly<Record<AttackStyle, readonly AttackShotSpec[]>> = {
   thrust: [THRUST_SHOT, meleeHitSpark('thrust')],

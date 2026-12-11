@@ -139,6 +139,18 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         assert.isTrue(guoOn(hot, 'int').bonusPct >= 65 + guoOn(cold, 'int').bonusPct);
     });
 
+    suite.test('同堂教官越多，該堂總加成不低於其中任一位的個別加成', () => {
+        let multi = 0;
+        for (let i = 0; i < 60; i++) {
+            for (const card of getAcademyCourseCards(enrolled(`more-${i}`, ['xun-yu', GUO, 'chen-qun']))) {
+                if (card.mentors.length < 2) continue;
+                multi += 1;
+                for (const m of card.mentors) assert.isTrue(card.bonusPct >= m.bonusPct, '多人同堂的總加成不可低於單人');
+            }
+        }
+        assert.isTrue(multi > 0, '60 個種子內應出現多人同堂');
+    });
+
     suite.test('同格協同：同課每多一位 +10%', () => {
         let multi = false;
         for (let i = 0; i < 60; i++) {

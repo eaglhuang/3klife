@@ -2,6 +2,11 @@ import { TestSuite, assert } from './TestRunner';
 import {
     buildLineageHouseViewModel, lineageHouseInputForGeneral,
 } from '../assets/scripts/core/systems/LineageHouseModel';
+import zhTW from '../assets/resources/i18n/zh-TW.json';
+import zhCN from '../assets/resources/i18n/zh-CN.json';
+import en from '../assets/resources/i18n/en.json';
+import ja from '../assets/resources/i18n/ja.json';
+import { ACADEMY_GRADUATION_TITLE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyGraduationTitle';
 import { buildHousePageLayout, HOUSE_CARD_NAMES } from '../assets/scripts/ui/components/lineage/LineageHousePageLayout';
 import { lineageCellCenter, lineageCellSize } from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
 
@@ -65,6 +70,60 @@ export function createLineageHousePageLayoutSuite(): TestSuite {
                 });
             });
         }
+    });
+
+    suite.test('本人卡帶結業稱號時畫在 summary；沒有稱號時 summary 為空', () => {
+        const vm = buildLineageHouseViewModel({ self: { id: 'self', name: '甲' } });
+        const withTitle = buildHousePageLayout(vm, 0, 0, 'ui.academy.gradTitle.yingchuan.S');
+        const self = withTitle.cards.find((c) => c.nodeName === 'Self');
+        assert.equals('ui.academy.gradTitle.yingchuan.S', self?.summary?.key ?? '');
+        assert.equals('lineage.house.role.self', self?.title?.key ?? '');
+        const without = buildHousePageLayout(vm, 0, 0).cards.find((c) => c.nodeName === 'Self');
+        assert.isTrue(without?.summary === null);
+    });
+
+    suite.test('每個學府結業稱號的 nameKey 在四語系都有譯文，en 不含中文', () => {
+        const locales: Array<{ name: string; table: Record<string, string> }> = [
+            { name: 'zh-TW', table: zhTW as Record<string, string> },
+            { name: 'zh-CN', table: zhCN as Record<string, string> },
+            { name: 'en', table: en as Record<string, string> },
+            { name: 'ja', table: ja as Record<string, string> },
+        ];
+        for (const entry of ACADEMY_GRADUATION_TITLE_CONFIG.titles) {
+            for (const locale of locales) {
+                const text = locale.table[entry.nameKey];
+                assert.isTrue(typeof text === 'string' && text.length > 0, `${locale.name} 缺 ${entry.nameKey}`);
+            }
+            assert.isTrue(!/[一-鿿]/.test(en[entry.nameKey as keyof typeof en] as string), `en 含中文 ${entry.nameKey}`);
+        }
+    });
+
+    suite.test('本人卡帶師恩行時畫在 gratitude；沒有師恩時為 null，其他卡都是 null', () => {
+        const vm = buildLineageHouseViewModel({ self: { id: 'self', name: '甲' } });
+        const gratitude = { key: 'ui.academy.gratitude.teacherLine', params: { name: '荀彧', bond: 85 } };
+        const withLine = buildHousePageLayout(vm, 0, 0, null, gratitude);
+        const self = withLine.cards.find((c) => c.nodeName === 'Self');
+        assert.equals('ui.academy.gratitude.teacherLine', self?.gratitude?.key ?? '');
+        assert.equals('85', String(self?.gratitude?.params?.bond ?? ''));
+        assert.isTrue(withLine.cards.filter((c) => c.nodeName !== 'Self').every((c) => c.gratitude === null));
+        const without = buildHousePageLayout(vm, 0, 0).cards.find((c) => c.nodeName === 'Self');
+        assert.isTrue(without?.gratitude === null);
+    });
+
+    suite.test('師恩行鍵在四語系都有譯文，參數佔位符保留，en 不含中文', () => {
+        const key = 'ui.academy.gratitude.teacherLine';
+        const locales: Array<{ name: string; table: Record<string, string> }> = [
+            { name: 'zh-TW', table: zhTW as Record<string, string> },
+            { name: 'zh-CN', table: zhCN as Record<string, string> },
+            { name: 'en', table: en as Record<string, string> },
+            { name: 'ja', table: ja as Record<string, string> },
+        ];
+        for (const locale of locales) {
+            const text = locale.table[key];
+            assert.isTrue(typeof text === 'string' && text.length > 0, `${locale.name} 缺 ${key}`);
+            assert.isTrue(text.includes('{name}') && text.includes('{bond}'), `${locale.name} 佔位符不全`);
+        }
+        assert.isTrue(!/[一-鿿]/.test(en[key as keyof typeof en] as string), 'en 含中文');
     });
 
     return suite;

@@ -11,7 +11,7 @@
  * - 休息回合視為未匹配，計入大閱兵的 9 回合窗。
  * Unity 對照：像掛在訓練引擎上的 Strategy 物件，狀態序列化在 gimmickStatePayload。
  */
-import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId } from './AcademyTypes';
+import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId, academyChronicleDescKey, academyChronicleTitleKey } from './AcademyTypes';
 import type { AcademyStateSnapshot, AcademyStatKey, AcademyTrainResult, IAcademyGimmickHandler, IDeterministicRng } from './AcademyTypes';
 import { addAcademyStatCapped } from './AcademyTrainingEngine';
 import {
@@ -83,8 +83,8 @@ export const JIANGDONG_GIMMICK: IAcademyGimmickHandler = {
             Object.assign(p, r.state);
             if (r.gradeA) addAcademyStatCapped(state.stats, 'lea', JIANGDONG_GIMMICK_TUNING.inspectionLeaBonus);
             state.chronicles.push({
-                turn: state.currentTurn, title: '長江大閱兵',
-                description: r.gradeA ? '三陣配合無間，評定甲上神威' : '舟師操演尚欠火候',
+                turn: state.currentTurn, kind: 'JIANGDONG_PARADE', title: academyChronicleTitleKey('JIANGDONG_PARADE'),
+                description: academyChronicleDescKey(r.gradeA ? 'jd_parade_a' : 'jd_parade_b'),
                 highlightScore: r.gradeA ? 3 : 1,
             });
         }

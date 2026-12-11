@@ -63,6 +63,7 @@ import { ArrowShotView } from "./ArrowShotView";
 import { SlashShotView } from "./SlashShotView";
 import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
 import { attackVfxFor } from "../shared/AttackVfxMapping";
+import { HEAL_RING_ARROW_UP, HEAL_RING_COLORS, HEAL_RING_TEXTURE_PATH } from "../shared/HealRingStyle";
 import { planUnitAttack } from "../shared/TroopAttackRuntime";
 import { cavalryDustSpec, cavalryLookFor, troopTypeForStyle, type AttackPlan } from "../shared/TroopAttackProfile";
 import { attackStyleFor } from "../shared/AttackStyle";
@@ -349,6 +350,8 @@ export class UnitRenderer extends Component {
   private readonly ownedToonMaterials = new OwnedMaterialSet<Material>();
   private atkLossPool: BuffGainEffectPool | null = null;
   private hpLossPool:  BuffGainEffectPool | null = null;
+  /** 治療綠環（PROG-2-11720）：與 HP− 同一張環，改治療綠色、箭頭朝上。 */
+  private healRingPool: BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
   private readonly movingUnits = new Set<string>();
   /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
@@ -1332,16 +1335,16 @@ export class UnitRenderer extends Component {
     await this.waitSeconds(BATTLE_VISUAL_TIMING.hitAwaitSec);
   }
 
-  public playGeneralValueChange(defenderFaction: Faction, value: number, isCrit = false): void {
+  public playGeneralValueChange(defenderFaction: Faction, value: number, isCrit = false, heavy = false, damageSource?: string): void {
     const generalView = this.generalViews.get(defenderFaction);
     if (!generalView) return;
 
     const worldPos = generalView.worldNode.worldPosition.clone();
     worldPos.y += this.unitHeight * 0.5;
 
-    // 暴擊時使用 dmg_crit 字體，否則依陣營選色
+    // 與小兵同一套樣式選擇：燃燒橘紅、中毒紫綠、暴擊、重擊、一般依陣營（不改傷害數值）
     const isPlayerSide = defenderFaction === Faction.Player;
-    const floatType = isCrit ? 'dmg_crit' : (isPlayerSide ? 'dmg_player' : 'dmg_enemy');
+    const floatType = unitValueFloatType('damage', isPlayerSide, isCrit, heavy, damageSource);
     this.spawnFloatText(`-${value}`, floatType, worldPos, `general:${defenderFaction}`);
   }
 
@@ -1362,8 +1365,8 @@ export class UnitRenderer extends Component {
     this.spawnFloatText(battleTr("battle.float.miss", FLOAT_MISS_TEXT), 'dmg_miss', worldPos, `general:${faction}`);
   }
 
-  public async playGeneralValueChangeAsync(defenderFaction: Faction, value: number, isCrit = false): Promise<void> {
-    this.playGeneralValueChange(defenderFaction, value, isCrit);
+  public async playGeneralValueChangeAsync(defenderFaction: Faction, value: number, isCrit = false, heavy = false, damageSource?: string): Promise<void> {
+    this.playGeneralValueChange(defenderFaction, value, isCrit, heavy, damageSource);
     await this.waitSeconds(BATTLE_VISUAL_TIMING.generalValueAwaitSec);
   }
 
@@ -1938,8 +1941,11 @@ export class UnitRenderer extends Component {
 
     this.atkLossPool = makePool("Pool_AtkLoss");
     this.hpLossPool  = makePool("Pool_HpLoss");
+    this.healRingPool = makePool("Pool_HealRing");
 
+    const healRing = HEAL_RING_COLORS;
     await Promise.all([
+      this.healRingPool.initialize({ variant: "HpLoss", prefabPath: "fx/buff/buff_debuff_3d", ringTexturePath: HEAL_RING_TEXTURE_PATH, mainTexturePath: "vfx_core:textures/icons/tex_icon_addlife", arrowTexturePath: "vfx_core:textures/shapes/tex_shape_arrow_addlife", sparkTexturePath: "vfx_core:textures/glow/ex_hit_flash", arrowUp: HEAL_RING_ARROW_UP, useDualArrows: true, mainRotationDeg: 90, ringColor: new Color(healRing.ring.r, healRing.ring.g, healRing.ring.b, healRing.ring.a), mainColor: new Color(healRing.main.r, healRing.main.g, healRing.main.b, healRing.main.a), arrowColor: new Color(healRing.arrow.r, healRing.arrow.g, healRing.arrow.b, healRing.arrow.a), label: "HealRing" }),
       this.atkLossPool.initialize({ variant: "AtkLoss", prefabPath: "fx/buff/buff_debuff_3d", ringTexturePath: "vfx_core:textures/rings/tex_ring_addatk",  mainTexturePath: "vfx_core:textures/icons/tex_icon_addatk",  arrowTexturePath: "vfx_core:textures/shapes/tex_shape_arrow_addatk",  sparkTexturePath: "vfx_core:textures/glow/ex_hit_flash",  arrowUp: false, mainScaleMultiplier: 0.78, ringColor: debuffRing, mainColor: debuffMain, arrowColor: debuffArrow, label: "AtkLoss" }),
       this.hpLossPool.initialize({ variant: "HpLoss", prefabPath: "fx/buff/buff_debuff_3d", ringTexturePath: "vfx_core:textures/rings/tex_ring_addlife", mainTexturePath: "vfx_core:textures/icons/tex_icon_addlife", arrowTexturePath: "vfx_core:textures/shapes/tex_shape_arrow_addlife", sparkTexturePath: "vfx_core:textures/glow/ex_hit_flash", arrowUp: false, useDualArrows: true, mainRotationDeg: 90, ringColor: debuffRing, mainColor: debuffMain, arrowColor: debuffArrow, label: "HpLoss" }),
     ]);
@@ -2913,6 +2919,13 @@ export class UnitRenderer extends Component {
     if (!foot) return;
     const c = getBattleUiFeedback().poisonHit;
     this.glowPool().play(foot.x, foot.y, { fill: c.flashFillColor, edge: c.flashEdgeColor, peakAlpha: c.flashPeakAlpha, sec: c.flashSec, radiusX: c.flashRadiusX, radiusY: c.flashRadiusY, rise: c.flashRise });
+  }
+
+  /** 治療綠環（PROG-2-11720）：治療時在被治療者身上播一次 addlife 綠環，與治療光同時出現。 */
+  public playHealRing(lane: number, depth: number): void {
+    const worldPos = this.getUnitWorldPosition(lane, depth, 0.02);
+    if (!worldPos) return;
+    this.healRingPool?.play(worldPos);
   }
 
   /** 治療光：綠白光暈由下往上升（治療三步的第一步） */
