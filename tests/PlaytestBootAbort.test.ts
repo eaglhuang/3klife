@@ -5,8 +5,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 
-const { buildBootAbortReason } = require('../tools_node/playtest-online.js') as {
+const { buildBootAbortReason, closeBrowserWithTimeout } = require('../tools_node/playtest-online.js') as {
     buildBootAbortReason: (rec: { reason?: string; detail?: { lastLoadingTexts?: string[] } } | undefined) => string;
+    closeBrowserWithTimeout: (target: unknown, ms?: number) => Promise<string>;
 };
 
 export function createPlaytestBootAbortSuite(): TestSuite {
@@ -25,6 +26,34 @@ export function createPlaytestBootAbortSuite(): TestSuite {
         assert.contains(src, 'if (!bootOk)');
         assert.contains(src, 'boot-abort');
         assert.isFalse(src.includes("await delay(Number(args['login-settle'] || 12000));\n            rec.detail.bootToLoginMs"));
+    });
+
+    suite.test('closeBrowserWithTimeout：close 卡住時逾時並對瀏覽器程序送 SIGKILL', async () => {
+        let killed: string | null = null;
+        const hung = {
+            close: () => new Promise<void>(() => undefined),
+            process: () => ({ kill: (sig: string) => { killed = sig; } }),
+        };
+        const r = await closeBrowserWithTimeout(hung, 20);
+        assert.equals(r, 'timeout');
+        assert.equals(killed, 'SIGKILL');
+    });
+
+    suite.test('closeBrowserWithTimeout：close 正常結束時不 kill', async () => {
+        let killed = false;
+        const ok = {
+            close: async () => undefined,
+            process: () => ({ kill: () => { killed = true; } }),
+        };
+        assert.equals(await closeBrowserWithTimeout(ok, 1000), 'closed');
+        assert.isFalse(killed);
+    });
+
+    suite.test('腳本收尾明確 process.exit，且看門狗改用 closeBrowserWithTimeout', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'tools_node', 'playtest-online.js'), 'utf8');
+        assert.contains(src, 'else process.exit(code)');
+        assert.contains(src, 'SIGKILL');
+        assert.contains(src, 'await closeBrowserWithTimeout(browser)');
     });
 
     return suite;
