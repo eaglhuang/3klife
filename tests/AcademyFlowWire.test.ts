@@ -147,6 +147,10 @@ export function createAcademyFlowWireSuite(): TestSuite {
         const h = await harness();
         h.clickers.btnAcGuideSkip();
         await new Promise((r) => setTimeout(r, 0));
+        assert.isTrue(h.port.record!.committed.academyGuide?.skipped !== true, '第一下只是詢問，還沒略過');
+        assert.equals('ui.academy.flow.guide.skipConfirm', h.session.last!.texts.acGuideSkipLabel, '鈕上文字變成確認');
+        h.clickers.btnAcGuideSkip();
+        await new Promise((r) => setTimeout(r, 0));
         await new Promise((r) => setTimeout(r, 0));
         assert.isTrue(h.port.record!.committed.academyGuide?.skipped === true);
         for (let i = 0; i < 3; i++) {
@@ -178,6 +182,23 @@ export function createAcademyFlowWireSuite(): TestSuite {
         assert.isTrue(normalized !== null);
         assert.equals(0, normalized!.committed.academyGuide?.seenStepIds.length);
         assert.equals(false, normalized!.committed.academyGuide?.skipped);
+    });
+
+    suite.test('阿米導覽：按知道了會取消略過確認；略過後可重看，導覽與高亮進度都回到新遊戲', async () => {
+        const h = await harness();
+        h.clickers.btnAcGuideSkip();
+        await new Promise((r) => setTimeout(r, 0));
+        await h.ctrl.dismissGuide(false);
+        await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+        await h.ctrl.confirm();
+        if (h.session.last!.actives.acGuideBox) assert.isTrue(h.session.last!.texts.acGuideSkipLabel !== 'ui.academy.flow.guide.skipConfirm', '新的一步不帶著確認狀態');
+        await h.ctrl.dismissGuide(true);
+        assert.isTrue(h.port.record!.committed.academyGuide?.skipped === true);
+        assert.isTrue(await h.ctrl.replayGuide());
+        const g = h.port.record!.committed.academyGuide;
+        assert.isTrue(g?.skipped === false && (g?.seenStepIds ?? []).length === 0, '導覽進度清空');
+        assert.equals(0, (h.port.record as unknown as { onboardingDone: string[] }).onboardingDone.length, '新手高亮進度清空');
+        assert.isTrue(h.session.last!.actives.acGuideBox, '重看後導覽框回來');
     });
 
     suite.test('導覽框：按「知道了」後同一回合不連彈第二個框', async () => {
