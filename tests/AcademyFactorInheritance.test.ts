@@ -1,5 +1,5 @@
 /**
- * AcademyFactorInheritance.test.ts — 學府結業因子傳給下一代純邏輯單元測試（尚未接線）
+ * AcademyFactorInheritance.test.ts — 學府結業因子傳給下一代純邏輯單元測試（已接進結業結算）
  */
 import { assert, TestSuite } from './TestRunner';
 import {
