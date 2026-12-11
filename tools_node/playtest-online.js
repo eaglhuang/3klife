@@ -93,6 +93,27 @@ const DEFAULT_FRAME_RATE = 10;
 const DEFAULT_TIMEOUT_MIN = 20;
 /** 目前開著的 Chrome：整體逾時看門狗要關它（main 的 finally 也會關） */
 let liveBrowser = null;
+
+/**
+ * 關閉瀏覽器：最多等 ms 毫秒（預設 10 秒）；逾時就對瀏覽器程序送 SIGKILL。
+ * 避免 browser.close() 卡住，導致報告寫完後行程沒結束、被 20 分鐘看門狗砍掉（exit 1）。
+ */
+async function closeBrowserWithTimeout(target, ms = 10000) {
+    if (!target) return 'none';
+    let timer = null;
+    const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('timeout'), ms); });
+    const closing = Promise.resolve().then(() => target.close()).then(() => 'closed', () => 'error');
+    const result = await Promise.race([closing, timeout]);
+    clearTimeout(timer);
+    if (result === 'timeout') {
+        console.error(`[playtest] browser.close() 逾時 ${ms / 1000} 秒，強制 SIGKILL 瀏覽器程序`);
+        try {
+            const proc = typeof target.process === 'function' ? target.process() : null;
+            if (proc) proc.kill('SIGKILL');
+        } catch (_) { /* 程序已退出 */ }
+    }
+    return result;
+}
 const DEFAULT_STUCK_MS = 120000;
 const BATTLE_LIMIT_MS = 120000;
 /** 首戰計謀探針的嘗試時間窗（PROG-2-10014）：從第一個可放招空檔起算，超過就不再試 */
@@ -3287,7 +3308,7 @@ async function main() {
         if (page) await page.close().catch(() => undefined);
         if (context) await context.close().catch(() => undefined);
         shuttingDown = true;
-        if (browser) await browser.close().catch(() => undefined);
+        if (browser) await closeBrowserWithTimeout(browser);
         liveBrowser = null;
         if (staticServer) staticServer.server.close();
         exitCode = report.passed ? 0 : (report.fatal && report.steps.length === 0 ? 2 : 1);
@@ -3359,7 +3380,7 @@ function runWithDeadline(minutes) {
         timer = setTimeout(async () => {
             timedOut = true;
             console.error(`[playtest] 整體逾時 ${Number(minutes) || DEFAULT_TIMEOUT_MIN} 分鐘，強制關閉瀏覽器`);
-            if (liveBrowser) await liveBrowser.close().catch(() => undefined);
+            if (liveBrowser) await closeBrowserWithTimeout(liveBrowser);
             resolve(1);
         }, ms);
     });
@@ -3372,11 +3393,12 @@ if (require.main === module) {
         process.exitCode = code;
         // 逾時時 main 可能還掛著 puppeteer 呼叫，留 3 秒給它寫報告後強制結束
         if (timedOut) setTimeout(() => process.exit(code), 3000).unref();
+        else process.exit(code); // 報告已寫入，明確結束行程，不等殘留句柄
     }, (error) => {
         console.error(`[playtest] ${error && error.stack || error}`);
-        if (liveBrowser) liveBrowser.close().catch(() => undefined);
+        if (liveBrowser) closeBrowserWithTimeout(liveBrowser).catch(() => undefined);
         process.exitCode = 2;
     });
 }
 
-module.exports = { parseArgs, parseViewport, DEFAULT_URL, buildBootAbortReason };
+module.exports = { parseArgs, parseViewport, DEFAULT_URL, buildBootAbortReason, closeBrowserWithTimeout };
