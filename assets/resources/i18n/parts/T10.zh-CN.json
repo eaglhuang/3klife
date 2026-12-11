@@ -1,0 +1,22 @@
+{
+  "save.recovered.title": "存档已救回",
+  "save.recovered.body": "刚才的存档文件损坏了，已自动改用上一份备份继续。最近一次的进度可能没有保留，建议到存档备份导出一份自己留着。",
+  "save.recovered.ok": "知道了",
+  "save.io.title": "存档备份",
+  "save.io.hint": "浏览器清除数据会让存档消失，建议定期导出一份自己留着。",
+  "save.io.export": "导出存档",
+  "save.io.import": "导入存档",
+  "save.io.close": "关闭",
+  "save.io.error": "操作失败，请稍后再试。",
+  "save.io.export.none": "目前没有存档可以导出。",
+  "save.io.export.ok": "已导出存档文件，请妥善保存。",
+  "save.io.export.unsupported": "这个环境无法下载文件。",
+  "save.io.import.ok": "导入完成，点「开始游戏」就会从这份存档继续。",
+  "save.io.fail.EMPTY": "没有读到内容，请选择存档文件。",
+  "save.io.fail.TOO_LARGE": "这个文件太大，不是存档文件。",
+  "save.io.fail.NOT_JSON": "这个文件不是存档文件。",
+  "save.io.fail.BAD_FORMAT": "这个文件不是本游戏导出的存档文件。",
+  "save.io.fail.TOO_NEW": "这份存档来自较新的版本，请先更新游戏再导入。",
+  "save.io.fail.BAD_CHECKSUM": "存档内容对不上校验码，可能被改过或传坏了，现有存档没有动。",
+  "save.io.fail.INVALID_SAVE": "存档内容有缺损，无法导入，现有存档没有动。"
+}

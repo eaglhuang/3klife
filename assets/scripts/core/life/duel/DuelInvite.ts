@@ -5,7 +5,7 @@
  * 邀約成立才呼叫 consume()；被資格或每季 3 次上限擋下的邀約不扣次數。
  */
 import { DEFAULT_DUEL_CONFIG, simulateDuel } from './DuelSim';
-import type { DuelConfig, DuelInjuryLevel, DuelInput, DuelMode, DuelResult } from './DuelTypes';
+import type { DuelConfig, DuelInjuryLevel, DuelInput, DuelMode, DuelResult } from '../../../shared/presentation/duel/DuelTypes';
 
 export type DuelBlockReason = 'unavailable' | 'severeInjured' | 'quarterCap' | 'notRival' | 'needPurchase' | 'capReached';
 

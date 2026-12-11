@@ -8,6 +8,10 @@ const os = require('node:os');
 const path = require('node:path');
 
 const guard = require('../lib/doc-id-allocation-guard');
+const { explainFloor } = require('../doc-id-explain-floor');
+
+// Existing cases must not shell out to the real gh; PR cases inject a runner.
+process.env.DOC_ID_SKIP_OPEN_PRS = '1';
 
 const policy = { ...guard.DEFAULT_POLICY, fetchRemote: null, fetchBranch: null };
 
@@ -174,10 +178,120 @@ function testHandWrittenTaskCardDocIdFails() {
   }
 }
 
+const noPrs = { skipFetch: true, noCache: true, warn: false };
+
+function addWorktree(root, name, branch) {
+  const wt = `${root}-${name}`;
+  git(root, 'worktree', 'add', '-q', '-b', branch, wt, 'HEAD');
+  return wt;
+}
+
+function cleanupWorktrees(root, ...wts) {
+  for (const wt of wts) fs.rmSync(wt, { recursive: true, force: true });
+  fs.rmSync(root, { recursive: true, force: true });
+}
+
+// PROG-2-11026: an uncommitted registry addition in another worktree raises the floor.
+function testDirtyRegistryInOtherWorktreeRaisesFloor() {
+  const root = setupRepo();
+  const wt = addWorktree(root, 'dirty', 'agent-dirty');
+  try {
+    writeRegistry(wt, [['doc_task_0001', 'docs/a.md'], ['doc_task_0007', 'docs/z.md']]); // uncommitted
+    const floor = guard.computeAllocationFloor(root, policy, noPrs);
+    assert.ok(floor.ids.has('doc_task_0007'), 'dirty id in sibling worktree must raise the floor');
+    assert.ok(floor.extraSources.some((s) => s.kind === 'worktree' && s.maxByPrefix.doc_task === 7));
+  } finally {
+    cleanupWorktrees(root, wt);
+  }
+}
+
+function prRunner(branches) {
+  return () => ({ status: 0, stdout: JSON.stringify(branches.map((headRefName) => ({ headRefName }))), stderr: '' });
+}
+
+function testOpenPrBranchRaisesFloor() {
+  const root = setupRepo();
+  try {
+    git(root, 'checkout', '-q', '-b', 'pr-branch');
+    writeDoc(root, 'docs/p.md', 'doc_task_0009');
+    writeRegistry(root, [['doc_task_0001', 'docs/a.md'], ['doc_task_0009', 'docs/p.md']]);
+    commitAll(root, 'pr adds 0009');
+    git(root, 'update-ref', 'refs/remotes/origin/pr-branch', 'HEAD');
+    git(root, 'checkout', '-q', 'master');
+    git(root, 'branch', '-D', 'pr-branch');
+    const floor = guard.computeAllocationFloor(root, policy, {
+      skipFetch: true, noCache: true, warn: false, ghRunner: prRunner(['pr-branch', 'missing-branch']),
+    });
+    assert.ok(floor.ids.has('doc_task_0009'), 'open PR branch ids must raise the floor');
+    assert.deepEqual(floor.warnings, [], 'a branch without a local ref is skipped silently');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function testGhFailureDegradesToWarning() {
+  const root = setupRepo();
+  const wt = addWorktree(root, 'dirty2', 'agent-dirty2');
+  try {
+    writeRegistry(wt, [['doc_task_0001', 'docs/a.md'], ['doc_task_0005', 'docs/y.md']]);
+    const failing = () => ({ status: 1, stdout: '', stderr: 'gh: not authenticated' });
+    const floor = guard.computeAllocationFloor(root, policy, { skipFetch: true, noCache: true, warn: false, ghRunner: failing });
+    assert.ok(floor.warnings.some((w) => w.includes('gh pr list failed')), floor.warnings.join('\n'));
+    assert.ok(floor.ids.has('doc_task_0005'), 'other sources still apply when gh fails');
+    const thrower = () => { throw new Error('spawn gh ENOENT'); };
+    const floor2 = guard.computeAllocationFloor(root, policy, { skipFetch: true, noCache: true, warn: false, ghRunner: thrower });
+    assert.ok(floor2.warnings.length > 0 && floor2.ids.has('doc_task_0005'));
+  } finally {
+    cleanupWorktrees(root, wt);
+  }
+}
+
+function testMainDirectoryDirtyRegistryWarns() {
+  const root = setupRepo();
+  const wt = addWorktree(root, 'sibling', 'agent-sibling');
+  try {
+    writeRegistry(root, [['doc_task_0001', 'docs/a.md'], ['doc_task_0004', 'docs/m.md']]); // main dir dirty
+    const floor = guard.computeAllocationFloor(wt, policy, noPrs);
+    assert.ok(floor.warnings.some((w) => w.includes('uncommitted registry changes')), floor.warnings.join('\n'));
+    assert.ok(floor.ids.has('doc_task_0004'));
+  } finally {
+    cleanupWorktrees(root, wt);
+  }
+}
+
+function testExplainFloorWritesNothing() {
+  const root = setupRepo();
+  const wt = addWorktree(root, 'explain', 'agent-explain');
+  try {
+    guard.reserveDocId(root, { id: 'doc_task_0003', path: 'docs/e.md', actor: 'a' }, policy);
+    writeRegistry(wt, [['doc_task_0001', 'docs/a.md'], ['doc_task_0006', 'docs/x.md']]);
+    const ledger = guard.reservationLedgerPath(root, policy);
+    const before = fs.readFileSync(ledger, 'utf8');
+    const statusBefore = git(root, 'status', '--porcelain');
+    const report = explainFloor(root, policy, { skipFetch: true, ghRunner: prRunner([]) });
+    assert.equal(fs.readFileSync(ledger, 'utf8'), before, 'ledger must be untouched');
+    assert.equal(git(root, 'status', '--porcelain'), statusBefore, 'working tree must be untouched');
+    assert.equal(report.floor.doc_task, 6);
+    assert.equal(report.next.doc_task, 'doc_task_0007');
+    for (const kind of ['local-registry', 'base-ref', 'reservation-ledger', 'worktree']) {
+      assert.ok(report.sources.some((s) => s.kind === kind), `missing source ${kind}`);
+    }
+    const out = cp.spawnSync(process.execPath, [path.join(__dirname, '..', 'doc-id-explain-floor.js'), '--no-fetch', '--no-open-prs'], { encoding: 'utf8' });
+    assert.equal(out.status, 0, out.stderr);
+  } finally {
+    cleanupWorktrees(root, wt);
+  }
+}
+
 testBranchCollisionAgainstAdvancedMaster();
 testMergedTreeKeepsBothEntries();
 testCleanChangeAndLegacyDuplicatesPass();
 testMirrorCopiesAreNotCollisions();
 testAllocationFloorUsesBaseAndReservations();
 testHandWrittenTaskCardDocIdFails();
+testDirtyRegistryInOtherWorktreeRaisesFloor();
+testOpenPrBranchRaisesFloor();
+testGhFailureDegradesToWarning();
+testMainDirectoryDirtyRegistryWarns();
+testExplainFloorWritesNothing();
 console.log('[doc-id-allocation-guard.test] ok');

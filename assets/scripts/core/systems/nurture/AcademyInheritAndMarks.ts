@@ -1,6 +1,6 @@
 // @spec-source → 學府培育三十六回合三階段推進與訓練效果公式規格書.md (doc_spec_1127)、PROG-2-9182 雙年先祖遺風開獎＋生平白因子印記
 /**
- * AcademyInheritAndMarks — 學府雙年繼承開獎（第 12 / 24 回合）與結業生平白因子印記（純邏輯，不依賴 cc）。
+ * AcademyInheritAndMarks — 學府雙年繼承開獎（期中與弱冠回合，見 academy-growth-rules.json）與結業生平白因子印記（純邏輯，不依賴 cc）。
  *
  * 數值與門檻對應 assets/resources/data/academy-inherit-marks.json：
  * 1. 雙年先祖遺風開獎：
@@ -13,7 +13,9 @@
  *    - 無限累積，但子代配種抽樣只取最高星前 2 枚；TP 折扣 5%/★（單印記上限 15%，合併總上限 60%）。
  */
 import type { AcademyGrade } from './AcademyGraduation';
-import type { AcademyId, AcademyStatKey, IDeterministicRng } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, type AcademyId, type AcademyLegacySupport, type AcademyStatKey, type IDeterministicRng } from './AcademyTypes';
+import type { GeneralGeneConfig } from '../../models/GeneralUnit';
+import { resolveFactorColor } from '../FactorInheritance';
 import { GREEN_FACTOR_TP_MULTIPLIER } from '../FactorTacticLinkage';
 
 export interface CareerMarkRecord {
@@ -22,7 +24,7 @@ export interface CareerMarkRecord {
 }
 
 export interface AncestralInheritEventRecord {
-    turn: 12 | 24;
+    turn: number;
     triggered: boolean;
     probability: number;
     targetStat: AcademyStatKey;
@@ -56,6 +58,16 @@ export interface AcademyInheritMarksConfig {
         maxTotalTpDiscount: number;
         maxBreedingSampleMarks: number;
         markIdByAcademy: Record<AcademyId, string>;
+    };
+    ancestry: {
+        /** 父母、祖父母、曾祖父母每席的權重 */
+        generationWeights: readonly number[];
+        /** 藍因子 id → 對應五維（決定先祖主修） */
+        statByFactor: Record<string, AcademyStatKey>;
+        /** 藍因子 id 查不到時，看武將資料上的中文類型 */
+        statByGeneType: Record<string, AcademyStatKey>;
+        /** 粉因子 id → 適性升階目標（AcademyGraduation 的寫法） */
+        pinkTargetByFactor: Record<string, string>;
     };
 }
 
@@ -94,6 +106,18 @@ export const DEFAULT_ACADEMY_INHERIT_MARKS_CONFIG: Readonly<AcademyInheritMarksC
             ACAD_LONGZHONG: 'mark_longzhong_strategy',
         },
     },
+    ancestry: {
+        generationWeights: [1, 0.5, 0.25],
+        statByFactor: {
+            gene_command: 'lea', gene_discipline: 'lea', gene_politics: 'pol', gene_halberd: 'str',
+            gene_bravery: 'str', gene_courage: 'str', gene_overpower: 'str',
+        },
+        statByGeneType: { 戰鬥: 'str', 武裝: 'str', 統率: 'lea', 謀略: 'int', 內政: 'pol' },
+        pinkTargetByFactor: {
+            gene_cavalry: 'cavalry', gene_dash: 'cavalry',
+            gene_naval: 'terrain:water', gene_mountain: 'terrain:mountain', gene_forest: 'terrain:forest',
+        },
+    },
 };
 
 let _config: AcademyInheritMarksConfig = DEFAULT_ACADEMY_INHERIT_MARKS_CONFIG;
@@ -113,6 +137,7 @@ export function configureAcademyInheritMarks(raw: Partial<AcademyInheritMarksCon
             gradeStars: { ...DEFAULT_ACADEMY_INHERIT_MARKS_CONFIG.careerMarks.gradeStars, ...(raw.careerMarks?.gradeStars ?? {}) },
             markIdByAcademy: { ...DEFAULT_ACADEMY_INHERIT_MARKS_CONFIG.careerMarks.markIdByAcademy, ...(raw.careerMarks?.markIdByAcademy ?? {}) },
         },
+        ancestry: { ...DEFAULT_ACADEMY_INHERIT_MARKS_CONFIG.ancestry, ...(raw.ancestry ?? {}) },
     };
 }
 
@@ -122,6 +147,75 @@ export function resetAcademyInheritMarks(): void {
 
 function clamp(value: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, value));
+}
+
+/** 祖位計算用到的武將欄位 */
+export interface AncestorRecord {
+    fatherId?: string;
+    motherId?: string;
+    genes?: readonly GeneralGeneConfig[];
+}
+
+export type AncestralStars = Pick<AcademyLegacySupport, 'weightedBlueStars' | 'primaryStat' | 'pinkStars' | 'pinkAptitudeTarget'>;
+
+/**
+ * 14 祖位（父母 2、祖父母 4、曾祖父母 8）的因子星數：
+ * - weightedBlueStars：每席藍因子星數合計 × 世代權重，加總後不超過 blueStarsCap。
+ * - primaryStat：加權星數最多的五維；藍因子都對不到五維時不給（開獎改用學府偏重屬性）。
+ * - pinkStars／pinkAptitudeTarget：父母與祖父母中星數最高的一個粉因子。
+ * 查不到的祖位略過（只有父母資料就只算父母）；一位祖先都查不到回 null。
+ */
+export function computeAncestralStars(
+    childId: string,
+    lookup: (id: string) => AncestorRecord | undefined,
+    config: AcademyInheritMarksConfig = _config,
+): AncestralStars | null {
+    const rules = config.ancestry;
+    const byStat: Partial<Record<AcademyStatKey, number>> = {};
+    let blue = 0;
+    let pinkStars = 0;
+    let pinkAptitudeTarget: string | undefined;
+    let found = 0;
+    const parentsOf = (r: AncestorRecord | undefined): string[] =>
+        [r?.fatherId, r?.motherId].filter((id): id is string => !!id);
+    let ids = parentsOf(lookup(childId));
+    rules.generationWeights.forEach((weight, depth) => {
+        const next: string[] = [];
+        for (const id of ids) {
+            const ancestor = lookup(id);
+            if (!ancestor) continue;
+            found++;
+            next.push(...parentsOf(ancestor));
+            for (const gene of ancestor.genes ?? []) {
+                const level = gene.level ?? 0;
+                if (!gene.id || level <= 0) continue;
+                const color = resolveFactorColor(gene.id, undefined, gene);
+                if (color === 'blue') {
+                    blue += level * weight;
+                    const stat = rules.statByFactor[gene.id] ?? rules.statByGeneType[gene.type ?? ''];
+                    if (stat) byStat[stat] = (byStat[stat] ?? 0) + level * weight;
+                } else if (color === 'pink' && depth < 2) {
+                    const target = rules.pinkTargetByFactor[gene.id];
+                    const stars = Math.min(config.doubleInheritance.pinkMaxStars, level);
+                    if (target && stars > pinkStars) {
+                        pinkStars = stars;
+                        pinkAptitudeTarget = target;
+                    }
+                }
+            }
+        }
+        ids = next;
+    });
+    if (found === 0) return null;
+    let primaryStat: AcademyStatKey | undefined;
+    for (const key of ACADEMY_STAT_KEYS) {
+        if ((byStat[key] ?? 0) > (primaryStat ? byStat[primaryStat] ?? 0 : 0)) primaryStat = key;
+    }
+    return {
+        weightedBlueStars: Math.min(config.doubleInheritance.blueStarsCap, blue),
+        ...(primaryStat ? { primaryStat } : {}),
+        ...(pinkAptitudeTarget ? { pinkStars, pinkAptitudeTarget } : {}),
+    };
 }
 
 export function computeInheritProbability(
@@ -156,7 +250,7 @@ export function computePinkAptitudeProbability(
 
 export function rollAncestralInheritEvent(
     input: {
-        turn: 12 | 24;
+        turn: number;
         weightedBlueStars: number;
         targetStat: AcademyStatKey;
         midtermMissedBonus?: boolean;

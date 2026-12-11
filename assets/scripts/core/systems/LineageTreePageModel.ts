@@ -71,12 +71,14 @@ export interface LineageTreePageViewModel {
     cells: readonly LineageTreeCell[];
     /** 未拜師時給的說明字（手選功能未接前）；兩位傳承師皆已定時為 null。 */
     pickHint: LineageTreeText | null;
+    /** 兩位傳承師都還沒有時的空狀態說明（何時會有內容）；有任一位就是 null */
+    unlockHint: LineageTreeText | null;
 }
 
 /**
  * 版面錨點：row 0 最上（前輩）、1 中（傳承師）、2 最下（本人）。
  * 前輩四格等距排在 0.125／0.375／0.625／0.875，相鄰中心距 0.25 × 寬；傳承師置於各自兩位前輩的正中央。
- * 格寬上限為 0.22 × 寬（見 LineageTreeCellLayout），故同排相鄰格不會重疊。
+ * 格寬上限為 0.18 × 寬、且左側留 0.2 × 寬給功能鈕欄（見 LineageTreeCellLayout），故同排相鄰格不會重疊。
  */
 const SLOT_ANCHORS: ReadonlyArray<{ role: LineageTreeCellRole; mentorSlot: 1 | 2 | null; xFrac: number; yFrac: number }> = [
     { role: 'self', mentorSlot: null, xFrac: 0.5, yFrac: 0.8 },
@@ -95,7 +97,7 @@ const TITLE_KEYS: Readonly<Record<Exclude<TeacherTitleId, 'none'>, string>> = {
 };
 
 function normalizeGender(value: unknown): LineageTreeGender {
-    return value === 'female' ? 'female' : 'male';
+    return value === 'female' || value === '女' ? 'female' : 'male';
 }
 
 function normalizeCount(value: unknown): number {
@@ -232,5 +234,6 @@ export function buildLineageTreePageViewModel(input: Readonly<LineageTreePageInp
         title: { key: 'lineage.tree.page.title' },
         cells,
         pickHint: bothMentorsSet ? null : { key: 'lineage.tree.pickHint' },
+        unlockHint: cells[1].empty && cells[2].empty ? { key: 'lineage.tree.unlockHint' } : null,
     };
 }

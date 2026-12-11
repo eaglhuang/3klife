@@ -68,6 +68,12 @@ export function createAutoEndTurnHintSuite(): TestSuite {
         assert.isFalse(isEndTurnLocked({ autoEndPending: false, autoAdvancing: false }));
     });
 
+    suite.test('敵方回合行動中（advancing）結束回合鈕也要鎖；未傳入視為不鎖', () => {
+        assert.isTrue(isEndTurnLocked({ autoEndPending: false, autoAdvancing: false, advancing: true }));
+        assert.isFalse(isEndTurnLocked({ autoEndPending: false, autoAdvancing: false, advancing: false }));
+        assert.isFalse(isEndTurnLocked({ autoEndPending: false, autoAdvancing: false }));
+    });
+
     suite.test('額度用完：置中 i18n 提示，結束回合鈕立刻鎖定', () => {
         const { flow, toasts, locks } = setup({ reached: true, delegate: false });
         flow.onPlayerDeployed();

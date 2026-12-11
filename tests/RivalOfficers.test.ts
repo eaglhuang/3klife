@@ -19,7 +19,7 @@ const GENERALS = loadJson<RivalGeneralSource[]>('assets/resources/data/generals.
 export function createRivalOfficersSuite(): TestSuite {
     const suite = new TestSuite('RivalOfficers');
 
-    suite.test('設定涵蓋八國，君主列第一，所有武將 id 都存在且不重複', () => {
+    suite.test('設定涵蓋十四國，君主列第一，所有武將 id 都存在且不重複', () => {
         const ids = new Set(GENERALS.map((g) => g.id));
         const seen = new Set<string>();
         for (const def of NATION_DEFS) {

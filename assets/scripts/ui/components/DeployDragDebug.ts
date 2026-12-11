@@ -11,6 +11,7 @@
  * Unity 對照：Conditional("BATTLE_DRAG_DEBUG") + Debug.Log。
  */
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+import { CARD_PRESS_MOVE_THRESHOLD } from '../../core/systems/TallyCardPress';
 
 /**
  * 輸出拖曳 debug 訊息（DEBUG 級別 / DRAG 分類）。
@@ -38,7 +39,7 @@ export function shouldLogDeployDragMove(
 }
 
 /** 手指從按下到放開移動不超過這個距離（畫面座標）就算「短按」，超過算拖曳（PROG-2-9390） */
-export const CARD_TAP_MAX_MOVE = 16;
+export const CARD_TAP_MAX_MOVE = CARD_PRESS_MOVE_THRESHOLD;
 
 /** 虎符卡：放開時是否算短按（開兵種資訊面板）而不是拖曳出陣 */
 export function isCardTap(startX: number, startY: number, endX: number, endY: number): boolean {

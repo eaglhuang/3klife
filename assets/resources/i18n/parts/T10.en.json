@@ -1,0 +1,22 @@
+{
+  "save.recovered.title": "Save recovered",
+  "save.recovered.body": "Your save file was damaged, so the game switched to the previous backup. Your latest progress may be missing. Export a copy from Save Backup to keep.",
+  "save.recovered.ok": "Got it",
+  "save.io.title": "Save Backup",
+  "save.io.hint": "Clearing browser data erases your save. Export a copy now and then.",
+  "save.io.export": "Export save",
+  "save.io.import": "Import save",
+  "save.io.close": "Close",
+  "save.io.error": "Something went wrong. Please try again.",
+  "save.io.export.none": "There is no save to export yet.",
+  "save.io.export.ok": "Save file exported. Keep it somewhere safe.",
+  "save.io.export.unsupported": "This environment cannot download files.",
+  "save.io.import.ok": "Import done. Press Start to continue from this save.",
+  "save.io.fail.EMPTY": "Nothing was read. Please choose a save file.",
+  "save.io.fail.TOO_LARGE": "This file is too large to be a save file.",
+  "save.io.fail.NOT_JSON": "This is not a save file.",
+  "save.io.fail.BAD_FORMAT": "This is not a save file exported by this game.",
+  "save.io.fail.TOO_NEW": "This save comes from a newer version. Update the game first.",
+  "save.io.fail.BAD_CHECKSUM": "The save does not match its checksum; it may be edited or damaged. Your current save was not changed.",
+  "save.io.fail.INVALID_SAVE": "The save contents are damaged and cannot be imported. Your current save was not changed."
+}

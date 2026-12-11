@@ -181,7 +181,7 @@ export function createSceneRegistrySuite(): TestSuite {
         assert.isTrue(view.showSearch);
         assert.equals(1, view.rows.length);
         const row = view.rows[0];
-        assert.equals('張飛', row.titleText as string);
+        assert.equals('life.find.name.zhangfei', row.titleKey);
         const res = panel.tapRow(row);
         assert.isTrue(res !== null && res.ok);
         assert.equals('mkt_tavern', service.currentSceneId as string);

@@ -45,7 +45,7 @@ export interface BattleSkillExecutionContext {
   /** 位移：把單位搬到新格（PROG-2-0767） */
   pushUnitTo?(unit: TroopUnit, lane: number, depth: number): void;
   /** 對單位施加持續傷害（毒箭，PROG-2-0766）；舊測試 context 可不提供 */
-  addUnitDot?(unit: TroopUnit, ratio: number, turns: number): void;
+  addUnitDot?(unit: TroopUnit, ratio: number, turns: number, kind?: 'poison' | 'burn'): void;
   /** 把指定格設為火場等持續傷害格（PROG-2-0757）；舊測試 context 可不提供 */
   setTileHazard?(cell: { lane: number; depth: number }, damagePerTurn: number): void;
   /** 對單位施加燃燒（PROG-2-9726；疊層沿用 BuffStackHeal）；舊測試 context 可不提供 */

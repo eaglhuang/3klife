@@ -1,0 +1,1157 @@
+{
+  "cao-ang": [
+    "These seedlings look great. I'll press the soil down a bit more so the wind won't knock them over tomorrow.",
+    "The wheat came in nice and even this year. Thanks for the hard work, everyone. Go get some good rest.",
+    "This field drains badly. A heavy rain could flood it, so I need to figure out how to clear the channel first."
+  ],
+  "cao-cao": [
+    "Look at these rows of wheat, neat as my soldiers. Good, I can drink a couple extra cups tonight.",
+    "The ditch is clogged again! Anyone got a fix? Step up, and I'll reward you well."
+  ],
+  "cao-ren": [
+    "Don't bug me. I'm plowing this whole row today. I checked the sky three times, so no rain worries!",
+    "Great! This wheat field is so neat, anyone would be impressed. The granary will be full this year!",
+    "Why is the ditch clogged again? Hmph, I won't believe I can't dig it out. One more swing!"
+  ],
+  "cheng-pu": [
+    "Come on, I'll turn this whole row in one go! I checked the sky three times, no rain today, so no slacking!",
+    "Look at this field, so neat and tidy. Who still says Cheng Pu can only fight?",
+    "This ground is hard as rock, and the hoe won't budge! I won't believe I can't beat you. Again!"
+  ],
+  "deng-ai": [
+    "I'm finishing turning this plot today. I looked at the sky three times, no rain. Let's get to it!",
+    "Ha, this row of seedlings is straight and even. I'm not afraid of any challenger. Nobody beats me.",
+    "This ditch keeps clogging up, so annoying! No worries, I'll dig it deeper. I won't be beaten."
+  ],
+  "dian-wei": [
+    "I'm turning this whole plot today, and nobody's stopping me. Plow deep and things grow well!",
+    "Look at this tidy row. Haha, I'm no slouch at farming either, right?",
+    "Why is this rock so hard? Come on, watch me dig it out. Don't block my way!"
+  ],
+  "ding-feng": [
+    "I checked the sky three times and the clouds aren't changing. Hurry up and turn this row!",
+    "Look at these neat furrows. Who says sword guys can't farm? Let's compare!",
+    "The ditch is clogged again. The sky looked off this morning too. Darn it, I'm clearing it for sure!"
+  ],
+  "dong-zhuo": [
+    "I checked the sky three times already. No rain today, so let's turn this field properly.",
+    "This plot is turned nice and flat. Seeds go in, and now we wait for the heavens to be kind.",
+    "The ditch is blocked. Don't panic. Dig it open first, then we'll talk it over slowly."
+  ],
+  "gan-ning": [
+    "Don't bug me. I'm finishing this row today. Let's see who's faster than me!",
+    "Done! This row of seedlings is straight and even. That's how Gan Ning works, clean and quick!",
+    "I've checked the sky three times and still no rain. The fields are cracking. It's driving me nuts!"
+  ],
+  "guan-yu": [
+    "I checked the sky three times, and the clouds are light. Perfect for the field. I'll plow this row in one go!",
+    "Good! This field is nice and flat. Nobody could find a flaw in it!",
+    "The ditch is clogged again? Hmph, that won't stop me. Roll up the sleeves and dig it out!"
+  ],
+  "guo-jia": [
+    "Take it easy. Loosen this soil a bit so the roots can sleep comfortably.",
+    "All right, it's watered through. I checked the sky three times this morning, so the weather should hold.",
+    "This plot just had to be waterlogged. No rush, let's dig a trench and try it."
+  ],
+  "han-dang": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Look at these seedlings, planted straight and even. I'm number one at farming too!",
+    "I checked the sky three times and still no rain. The field is this dry? I refuse to believe there's no fix!"
+  ],
+  "huang-gai": [
+    "I'm finishing this row today. Huang Gai never drags his feet on a job!",
+    "Look at these seedlings, so neat and tall. This year's harvest will beat everyone's!",
+    "I checked the sky three times and it's still gloomy. If the rain doesn't come, the fields will crack!"
+  ],
+  "huang-zhong": [
+    "I'm finishing this row today. This old man's hands and feet are still quick!",
+    "Look at these seedlings, neat and lively. Huang Zhong did a beautiful job!",
+    "I checked the sky three times and it's still gloomy. If it doesn't rain, the field will dry out!"
+  ],
+  "jia-xu": [
+    "Take it easy. The soil should be loose and even so the roots can rest well.",
+    "Finally everything is planted. Let me look at the sky once more. There shouldn't be frost tonight.",
+    "This plot is dry and the ditch is far. I should ask the old farmers how to bring the water over properly."
+  ],
+  "jiang-wei": [
+    "I'm finishing this row today. Jiang Wei never dawdles on a job!",
+    "Look how even this row of seedlings is. Straighter than anyone's, haha!",
+    "I checked the sky three times and still no rain. I'll find a way to bring water in from the ditch!"
+  ],
+  "ling-tong": [
+    "I'll plow this plot in one go. Nobody's beating my speed!",
+    "Look how even these seedlings are. Neater than anyone else's!",
+    "I checked the sky three times and still no rain. This field can't stay dry like this!"
+  ],
+  "liu-bei": [
+    "Come on, hoe slowly, no rush. I'm clumsy and my rows don't look pretty, but I put my heart into every one.",
+    "This patch of greens finally grew in evenly. The villagers will have food, and that makes me feel at ease."
+  ],
+  "liu-biao": [
+    "Take it easy. Loosen this soil a bit so the roots can settle in firmly.",
+    "These few acres are all done for today. Thanks for the hard work, everyone. Head back and rest early.",
+    "The ditch is silted up again. Let me check the sky once more so the field doesn't get flooded."
+  ],
+  "lu-bu": [
+    "I checked the sky three times, no rain today. Come on, heads down and work!",
+    "I plowed this field straight and deep. Anyone would be impressed!",
+    "This soil is hard as rock. Hmph, I won't believe I can't break it up!"
+  ],
+  "lu-meng": [
+    "I've checked the sky three times, no rain, so no slacking. I'm finishing this row today!",
+    "Ha, this plot is straight and even. Nobody could find a flaw!",
+    "This ground is hard as rock. Strange! I refuse to believe I can't turn it!"
+  ],
+  "lu-xun": [
+    "This row needs finer, looser soil so the roots can sleep soundly. Take it slowly, no rush.",
+    "The seedlings are all in. I checked the sky three times this morning, so it shouldn't turn on us.",
+    "The ditch is leaking here again. If we don't patch it fast, the fields downstream will suffer."
+  ],
+  "ma-chao": [
+    "I'll turn this whole row in one go. Nobody's racing me!",
+    "Good! This field is nice and tidy. Who still says I can only fight?",
+    "I checked the sky three times and it's still cloudy. If the rain doesn't come, the seedlings will really die of thirst!"
+  ],
+  "pang-tong": [
+    "Take it easy. Turn the soil a little looser so the roots can sleep soundly.",
+    "All right, the water channel's open and the field is tidy. I can finally relax today.",
+    "There's been too little rain lately and the seedlings are wilting. I need to check the sky again."
+  ],
+  "sima-yi": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots stay steady.",
+    "All right, this year's seedlings are all in. Thanks for the hard work, everyone. Go have a bowl of hot soup.",
+    "I checked the sky three times and it's still muggy. A big rain may be coming, so let's reinforce the ridges first."
+  ],
+  "sun-ce": [
+    "I'm taking this plot today. Nobody quits until it's hoed, and nobody bothers me!",
+    "Look at this row of seedlings, straight as if measured with a ruler. Great!",
+    "I checked the sky three times and it's still cloudy. If the ditch doesn't clear soon, the seedlings will rot!"
+  ],
+  "sun-jian": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Look at these seedlings, planted straight and even. Who still says I can only fight?",
+    "I checked the sky three times and it's still cloudy, and the ditch is clogged again. So frustrating!"
+  ],
+  "sun-quan": [
+    "I checked the sky three times before leaving today. The clouds are thin, so let's finish turning this row early.",
+    "These rice seedlings are planted neatly. The autumn harvest is sure to be good. Thanks for the hard work, everyone.",
+    "The ditch is clogged again. Don't rush. Let's dig it open together and see where the water goes."
+  ],
+  "taishi-ci": [
+    "Don't rush me. I'll finish turning this row first, then race you!",
+    "Done! This plot is straight and even. Who still says I can only handle a bow?",
+    "Strange, I checked the sky three times and no rain. If this ditch isn't cleared, the seedlings will dry up!"
+  ],
+  "wei-yan": [
+    "Today I'll definitely finish before the neighbor's field. I turn this soil fast and deep!",
+    "Haha, a whole row of seedlings planted bolt upright. Anyone would be impressed!",
+    "Why won't the water come through? No worries, I'll dig it deeper. I won't be beaten!"
+  ],
+  "xiahou-dun": [
+    "I'm turning this whole plot today, and nobody's stopping me!",
+    "Look at this row of wheat, so neat! Better than anyone else's!",
+    "I checked the sky three times this morning and still no rain. If the seedlings don't get water, we're in trouble!"
+  ],
+  "xiahou-yuan": [
+    "Enough chatter. I'm turning this row first, and nobody's beating my speed!",
+    "Look at these seedlings, straight as arrows. I'm number one at farming too!",
+    "I checked the sky three times and it's still cloudy. If the rain doesn't come, I'll carry the water myself!"
+  ],
+  "xu-huang": [
+    "I'm finishing this row today, and nobody's stopping me!",
+    "Look how straight these seedlings are planted. I did a fine job!",
+    "I checked the sky three times and still no rain. The fields are cracking. It's so worrying!"
+  ],
+  "xu-sheng": [
+    "Enough chatter. I'll handle this plot myself and finish before dark!",
+    "Look at this furrow, straight as a pulled string. Xu Sheng is no slouch at farming either!",
+    "I checked the sky three times and still no rain. This drought is really making me mad!"
+  ],
+  "xu-zhu": [
+    "I'm finishing this plot today, and nobody's beating my speed!",
+    "Look at this row of seedlings, straight as if measured with a ruler. Great!",
+    "Why is this rock so hard? Come on, watch me haul you away on my shoulder!"
+  ],
+  "xun-yu": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots won't be smothered.",
+    "All right, this whole field is sown. I hope the heavens are kind and everyone's work isn't wasted.",
+    "The clouds look off these days. If a heavy rain comes, the ridges might collapse, so I need a plan first."
+  ],
+  "yu-jin": [
+    "I checked the sky three times, no rain and no wind. I'm plowing this whole plot in one go today!",
+    "Done! This row is planted straight and even. Nobody could find a flaw.",
+    "The ditch is clogged again. Enough talk, someone come help me dig. It gets cleared today!"
+  ],
+  "yuan-shao": [
+    "I've checked the sky three times. Light clouds and a gentle breeze today, perfect for the field. Let's take each furrow slow and steady.",
+    "Why does this plot always flood? Don't panic. Let's dig a ditch along the edge and drain it slowly."
+  ],
+  "zhang-fei": [
+    "I checked the sky three times, and today is surely a good day. I'll put in extra effort to turn this plot!",
+    "Haha, this row of seedlings is straight and even. Who dares say Zhang Fei can only fight!",
+    "This field is hard as rock. I won't believe I can't beat you. One more swing!"
+  ],
+  "zhang-he": [
+    "I checked the sky three times, no rain today. I'm plowing this whole plot in one go!",
+    "Look at these ridges, straight as a spear shaft. Who can plant better than me?",
+    "The ditch is clogged again! I checked the sky three times, and you still dare to fight me?"
+  ],
+  "zhang-liao": [
+    "I'm finishing this plot today, and nobody's beating my speed!",
+    "Look at these neat rows. Zhang Liao is number one at farming too!",
+    "Why won't the water come in? Again! I refuse to believe I can't solve this!"
+  ],
+  "zhang-zhao": [
+    "Take it easy. Dig this furrow a bit deeper so water doesn't pool around the roots.",
+    "All right, the seedlings are planted firmly. I should sleep easier tonight.",
+    "The clouds look off these days. Let me check the sky once more so the rain doesn't wash the seedlings away."
+  ],
+  "zhao-yun": [
+    "I'll turn this row in one go. Let's see who still says I can't farm!",
+    "Done! This row of seedlings is straight as a spear shaft. A good harvest is coming this year.",
+    "I checked the sky three times and still no rain. The ground is cracking, and I refuse to believe I can't fix it!"
+  ],
+  "zhong-hui": [
+    "Take it easy. Turn this soil a bit looser so the roots can sleep comfortably.",
+    "The seedlings are in and the water's been brought over. Thanks for the hard work, everyone. Take a break.",
+    "The sky looks wrong any way I read it. Let me look once more so the seedlings don't get soaked."
+  ],
+  "zhou-tai": [
+    "I'm definitely finishing this plot today. While others sleep, I work!",
+    "Done for the day! This row is lined up straight. Nobody could find a flaw!",
+    "I checked the sky three times and still no rain. The field is this dry? It's so worrying!"
+  ],
+  "zhou-yu": [
+    "This furrow is dug dead straight. Heh, even at farming I'm more handsome than the rest.",
+    "Look at this green patch of seedlings. Who says a musician can't farm? I'll take first place in harvest this year!",
+    "I checked the sky three times and it's still gloomy. If this rain doesn't stop, my seedlings are done for!"
+  ],
+  "zhuge-liang": [
+    "Water slowly. No rushing. Crops are like people, you have to let them grow in their own time.",
+    "The wheat heads are full this year. It's like gathering a whole year of effort into a basket. It wasn't wasted after all.",
+    "Something's off with the moisture in this plot. We'll need a different method. Brute force can't save it."
+  ],
+  "bu-zhi": [
+    "These seedlings still have tender roots. I'll loosen the soil gently so I don't hurt them.",
+    "The harvest is good today and the grain is plump. Thanks for the hard work, everyone. Head back and rest early."
+  ],
+  "cao-hong": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Look at this patch of wheat, neat and fresh. Better than anyone's!",
+    "This field is hard as rock. Hmph, I won't believe I can't turn it!"
+  ],
+  "cao-pi": [
+    "The wheat in this plot is growing nice and even. At last we don't have to worry about grain this year.",
+    "The seedlings are all in and the water is spread evenly. In a few days we'll see how it turns out.",
+    "The water flow in this field is a bit sluggish. I should ask the old farmers before I start."
+  ],
+  "cao-xiu": [
+    "Don't bug me. I'm turning this row today. I'm starting now!",
+    "Look at these seedlings, planted straight and even. Who dares say I can't do it?",
+    "I checked the sky three times and still no rain. The drought is this bad? I refuse to believe I can't fix it!"
+  ],
+  "cao-zhang": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Done! This field is neat and tidy. Who still says I can only fight?",
+    "I checked the sky three times and it's still cloudy. Is it going to rain or not? Don't mess with me!"
+  ],
+  "chen-qun": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots won't be smothered.",
+    "All right, the fields are tidy. Thanks for the hard work, everyone. Go have a bowl of hot soup to warm up.",
+    "I checked the sky three times and it's still overcast. What will we do with the seedlings if the rain doesn't come?"
+  ],
+  "chen-tai": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Done! This field is flat and even. Let's see who dares say it's bad!",
+    "I checked the sky three times and still no rain. If this ditch isn't cleared, I'll dig it myself!"
+  ],
+  "cheng-yu": [
+    "These seedlings have grown too dense. I need to thin them out first, or they'll all fight for nutrients.",
+    "This row is turned nice and flat today. Once the rain comes, the seeds will sprout smoothly.",
+    "The sky looks like it's about to change. I'll clear the ditch by the field once more so a heavy rain doesn't flood the seedlings."
+  ],
+  "fa-zheng": [
+    "Take it easy. Dig this furrow a bit deeper so it holds water and the roots are comfortable.",
+    "This plot is finally ready today. I checked the sky three times before heading out, and it paid off.",
+    "There's been too little rain lately and the seedlings are wilting. I need to think about how to bring water in properly."
+  ],
+  "gongsun-zan": [
+    "I'm finishing this plot today, and nobody's beating my speed!",
+    "Look at these neat rows. The field I plant is just prettier than anyone's!",
+    "If this rain doesn't come, the seedlings will wither. Let me check the sky once more. Heavens, don't work against me!"
+  ],
+  "guan-xing": [
+    "I'm turning this row, no question. Let's see who finishes first!",
+    "Good, this whole acre is planted, one straight line. Clean and quick!",
+    "This rock is stuck fast, but I refuse to believe I can't move it!"
+  ],
+  "guo-huai": [
+    "No slacking. I'm finishing this row today. I refuse to believe I can't make it in time!",
+    "Look at this row of seedlings, straight as a pulled string. Guo Huai's planting is just different!",
+    "I checked the sky three times and still no rain. We need to clear this ditch right away, no waiting!"
+  ],
+  "han-sui": [
+    "I'm definitely finishing this row today, and nobody's telling me to rest!",
+    "Look at these ridges, straight as if pulled with a string. Han Sui is number one at farming too!",
+    "I checked the sky three times and still no rain. If this ditch isn't cleared, I'm really going to panic!"
+  ],
+  "hua-xin": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the crops won't be smothered.",
+    "All right, the seedlings are all lined up. I can finally rest easy for a bit today.",
+    "I checked the sky three times and it's still muggy. Should we cover the seedlings first?"
+  ],
+  "huang-quan": [
+    "Dig this furrow a bit deeper so the water flows smoothly. Take it slowly, no rush.",
+    "The seedlings are all in. I checked the sky three times this morning, so the weather shouldn't turn tonight.",
+    "Too little rain, and the field is almost dry. Let me think how to bring water in so nobody loses out."
+  ],
+  "kong-rong": [
+    "Loosen this soil a bit more so the roots can sleep comfortably.",
+    "All right, it's watered through. Thanks for the hard work, everyone. Catch your breath.",
+    "I checked the sky three times this morning and I'm still worried about rain. How will I protect these seedlings?"
+  ],
+  "le-jin": [
+    "Don't bug me. I'm turning this row today. Yue Jin keeps his word!",
+    "Good! This field is neat and tidy. It's more satisfying than winning a battle. Who dares say I can't farm?",
+    "I checked the sky three times and still no rain. Dig this ditch a bit deeper. I refuse to believe I can't bring water in!"
+  ],
+  "li-dian": [
+    "Check the sky three times first. No rain today, so heads down and turn the soil!",
+    "I leveled this plot flat and straight. I'm not afraid of any challenger. Li Dian's work is just good!",
+    "Why does the ditch keep clogging? Enough talk. I'm rolling up my sleeves and digging it open!"
+  ],
+  "li-yan": [
+    "The seedling roots are loose, so I'll slowly bank up the soil. No rush watering, or it'll wash them out.",
+    "This patch of greens finally grew in evenly this year. Thanks for the hard work, everyone. Head back and have a drink of water.",
+    "The rain's been uneven for days. I need to think more about how to drain this field before I start."
+  ],
+  "liao-hua": [
+    "I checked the sky three times, no rain! Let's finish turning this plot early, no dawdling!",
+    "Look at this furrow, straight as if measured with a ruler. Who plants better than me?",
+    "This soil is hard as rock! I refuse to believe it. I'm hoeing it open today for sure!"
+  ],
+  "liu-feng": [
+    "I'll turn this plot. Others are so slow, and I'll finish it in half a day!",
+    "Look at this row of seedlings, standing straight. Who dares say I plant badly?",
+    "Ugh, why isn't the water here yet? Let me check the sky again. Don't you dare rain at random!"
+  ],
+  "liu-yan": [
+    "No rush. Turn it one hoe at a time. When the soil is loose, the seedlings grow steady.",
+    "Look at this green patch. The effort wasn't wasted, and everyone can finally eat their fill this year.",
+    "The rain is late and the field is cracking. Don't panic. Let's go dig a ditch and bring water in."
+  ],
+  "liu-ye": [
+    "These seedlings have grown too dense. I need to thin out a few first, so they don't fight for nutrients later.",
+    "This row of wheat is finally harvested today. Dry the grain well, and everyone can get through winter in peace.",
+    "The soil in this plot is turning dark, and I'm not sure whether to switch crops. Let me look at the sky again before deciding."
+  ],
+  "liu-zhang": [
+    "Turn this field slowly. When the soil is loose, the seeds sleep soundly.",
+    "These few acres are all ready today. Let's check the sky. Tomorrow shouldn't hold up the sowing.",
+    "The ditch is clogged again. Don't panic. Find the problem first, and we'll sort it out together."
+  ],
+  "ma-dai": [
+    "I've checked the sky three times, no rain, so let's get to work. I'm turning this row in one go today!",
+    "Look how straight these seedlings are planted. Nobody could beat me!",
+    "This ground is hard as rock, but I refuse to believe I can't turn it!"
+  ],
+  "ma-teng": [
+    "I'm definitely finishing this plot today. Others are so slow, and I can't stand that!",
+    "Look at this row of ridges, straight as if pulled with a string. Who can plant better than me?",
+    "I checked the sky three times and still no rain. What do we do about this dry land?"
+  ],
+  "ma-zhong": [
+    "I'm finishing this row today, and nobody's dragging me down!",
+    "Look at this row of seedlings, standing straight. Planted neater than anyone's!",
+    "I checked the sky three times and it's still gloomy. If the rain doesn't come, my field will dry out!"
+  ],
+  "man-chong": [
+    "This furrow has to be dug straight. I can't stand it being off by an inch. Again!",
+    "Look, this patch of seedlings is planted so neatly. Who dares say I can't farm?",
+    "I checked the sky three times and it's still cloudy. Is it going to rain or not? It's killing me!"
+  ],
+  "meng-da": [
+    "I checked the sky three times, and as long as it doesn't rain, I'm plowing this whole plot in one go today!",
+    "Look at these rows of seedlings, planted straight and even. Who dares say Meng Da can't farm!",
+    "The ditch is completely clogged again! Enough talk, bring me a hoe. I'm clearing it for sure!"
+  ],
+  "pan-zhang": [
+    "I checked the sky three times, no rain today. Come on, heads down and finish turning this acre!",
+    "Look at this row of seedlings, straight as if pulled with a string. Who plants better than me?",
+    "This ground is hard as rock, and the hoe bounces right back. I refuse to believe I can't turn it!"
+  ],
+  "peng-yang": [
+    "The sky is a bit overcast today. I checked it three times before planting the seedlings one by one.",
+    "This plot is finally turned. I'll water it once more tomorrow morning, and the seedlings should grow evenly.",
+    "Why does the soil here keep going hard? I need to think again whether we need a different approach."
+  ],
+  "sima-shi": [
+    "I'm finishing this plot today, and nobody's beating my speed!",
+    "Hey, this patch is planted straight and even. Who still dares say I can't do it!",
+    "I checked the sky again. With clouds this thick, if the rain doesn't come, we need to clear the ditch fast!"
+  ],
+  "sima-zhao": [
+    "This season's wheat is finally all in. Thanks for the hard work, everyone. Let's add some extra food tonight.",
+    "The water flow in this plot is a bit strange. I should get someone to take a look first and not rush in."
+  ],
+  "sun-shao": [
+    "Turn this soil a bit looser so the roots can stretch out. Take it slowly, no rush.",
+    "All right, the water's been brought in. I can finally rest easy today and sleep tonight.",
+    "The clouds look off these days. A heavy rain may be coming, so we must raise the ridges quickly."
+  ],
+  "tao-qian": [
+    "Take it easy. Loosen the soil a bit so the roots aren't wronged.",
+    "All right, this plot is all ready today. Everyone, head back and rest.",
+    "I checked the sky three times and it's still overcast. If the rain doesn't come, what will we do about the seedlings?"
+  ],
+  "wang-lang": [
+    "Take it easy. Loosen this soil a bit more so the seedling roots can hold firm.",
+    "All right, there's plenty of water. I checked the sky three times this morning, so it shouldn't be for nothing.",
+    "The clouds are hanging low these days. If a heavy rain comes, we must reinforce the ridges first."
+  ],
+  "wang-ping": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Look how straight these seedlings are planted. Who dares say I can't farm?",
+    "I've checked the sky three times and it still won't rain. We need to clear this ditch quickly!"
+  ],
+  "wang-shuang": [
+    "I'll turn this row in one go. Nobody's racing me!",
+    "Look at these rows of seedlings, straight as if pulled with a string. Beautiful!",
+    "I checked the sky three times and still no rain. If this drought drags on, the seedlings are finished!"
+  ],
+  "wen-pin": [
+    "I checked the sky three times today, and it's clear. Hurry and finish turning this row, don't fall behind!",
+    "Look how straight this row of seedlings is. I'm not afraid of any challenger. I never lose!",
+    "Why is the ditch clogged again? I checked the sky three times and no rain. I'm digging it out for sure!"
+  ],
+  "xun-you": [
+    "Loosen this soil a bit more so the roots go deep. Take it slowly, no rush.",
+    "Finally everything is planted. Let me look at the sky again. There shouldn't be frost tonight.",
+    "The ditch is silted up again. Don't panic. Call everyone over first, and we'll think of a safe way together."
+  ],
+  "yuan-shu": [
+    "Let me look up at the sky first. The clouds are steady, so we can turn this plot with peace of mind today.",
+    "The ridges are all tidy and the water is spread evenly. I feel confident about this season's harvest.",
+    "The water in this plot just won't drain. Don't panic. Let's find the cause slowly. There's always a way."
+  ],
+  "zhang-bao": [
+    "I checked the sky three times, no rain today. I'll put in extra effort and finish this row!",
+    "Good! This field is neat and tidy. What we plant will grow stronger than anyone's!",
+    "This soil is hard as rock! I won't believe I can't beat you. One more swing!"
+  ],
+  "zhang-lu": [
+    "Take it easy. Loosen this soil a bit so the roots can sleep soundly.",
+    "All right, the water's been brought in. I checked the sky three times today, so there shouldn't be a big rain.",
+    "Why are these seedlings turning yellow? No rush. Let me check whether I watered too much."
+  ],
+  "zhang-yi": [
+    "I finished turning this row this morning. The sun isn't even high yet, so after a bit more work I can rest.",
+    "Done, done! This acre of wheat is so even, far better than old Zhang next door's. Great!"
+  ],
+  "zhu-ran": [
+    "I checked the sky three times, and today will surely be clear! I'll turn this plot, and nobody's beating my speed.",
+    "All right, this row is planted straight and even. Who still dares say I can't farm!",
+    "This soil is hard as rock, so annoying! No matter how hard it is, I'll turn it. I won't be beaten."
+  ],
+  "zhuge-jin": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots don't sit in it. Take it slowly, no rush.",
+    "All right, this field is leveled nice and flat. Thanks for the hard work, everyone. Take a break and have some water.",
+    "The clouds look off these days. If a heavy rain comes, how will the field drain? Let me think of a plan."
+  ],
+  "zhuge-ke": [
+    "This row of soil needs to be loose and fine so the roots aren't wronged. Take it slowly, no rush.",
+    "All right, the ditch is open and the seedlings are all planted. Everyone can sleep soundly tonight.",
+    "Strange, why are the leaves turning yellow? Let me check the sky again, and ask the old farmers what to do."
+  ],
+  "ahui-nan": [
+    "Enough chatter. I'll turn this row in a single morning. Let's see who's faster than me!",
+    "Done! This row of seedlings is planted straight and even. Who dares say I plant badly?",
+    "I checked the sky three times and still no rain. The field is this dry? I refuse to believe there's no fix!"
+  ],
+  "cheng-bing": [
+    "I checked the sky three times. The clouds are thin, so we can sow today. Take it slowly, and don't rush any row.",
+    "The ridges are all patched and the water runs smoothly. Now everyone can relax a little. Thanks for the hard work.",
+    "This plot keeps flooding and the seedlings are yellow. Don't rush. Let me go see how to reroute the water."
+  ],
+  "deng-zhi": [
+    "The rice heads are plump this year, and I feel at ease looking at them. Thanks for the hard work, everyone. Go catch your breath.",
+    "This field hasn't been growing well lately. I need to look into whether it's the water or the soil."
+  ],
+  "dong-tu-na": [
+    "Don't bug me. I'm turning this row today, and nobody's beating my speed!",
+    "Look at these seedlings, planted straight and even. Who in the whole village can match me?",
+    "I checked the sky three times this morning, so why is there still no rain? This drought is so stubborn!"
+  ],
+  "dong-yun": [
+    "I checked the sky three times this morning. The clouds are steady, so let me dig the furrows deeper in this field first.",
+    "This row of seedlings is planted so neatly. We should have a good harvest this autumn.",
+    "The ditch is blocked by mud again. No rush. We'll clear it slowly, and be careful not to hurt the seedlings."
+  ],
+  "fei-yi": [
+    "Loosen this soil a bit more so the roots can stretch out. Take it slowly, no rush.",
+    "Finally everything is planted and the water's set. Thanks for the hard work, everyone.",
+    "The clouds are hanging low. A heavy rain may be coming, so let's dig the ditch deeper first."
+  ],
+  "gao-gan": [
+    "I checked the sky three times, and today will surely be good weather!",
+    "I plowed this row straight and deep. Who dares say I can't do it?",
+    "Why is this soil so hard? Hmph, I refuse to believe I can't turn it!"
+  ],
+  "gao-lan": [
+    "I'm finishing this row today, and nobody's telling me to rest!",
+    "Done! This field is leveled nice and flat. The seedlings I plant will surely be stronger than anyone's!",
+    "Why is the ditch clogged again? Staring at the sky is no use. I'm going straight down to dig it open!"
+  ],
+  "gu-yong": [
+    "Loosen this soil a bit more so the roots can stretch out. Take it slowly, no rush.",
+    "The ditches are all clear and I can finally relax today. Thanks for the hard work, everyone. Go have a bowl of hot soup.",
+    "The clouds are hanging low. A heavy rain may be coming, so let's thicken the ridges first to be safe."
+  ],
+  "han-xuan": [
+    "The harvest this season is good, and the granary is nearly too small. Thanks for the hard work, everyone.",
+    "The soil in this plot is too hard. Let me think how to turn it first, and not rush in with the hoe."
+  ],
+  "he-qi": [
+    "I checked the sky three times and it's holding. Hurry down to the field and turn the soil, no delays!",
+    "Look at these neat rows. This year's harvest will beat everyone's!",
+    "This ground is hard as rock. Hmph, I won't believe I can't turn it!"
+  ],
+  "hua-tuo": [
+    "Take it easy. Loosen the soil a bit so the roots can sleep soundly.",
+    "All right, this patch of greens is planted well. I should sleep nicely tonight.",
+    "Why are the leaves yellow? No rush. Let me see whether it's too much water or insect bites."
+  ],
+  "jian-yong": [
+    "Dig this furrow a bit shallower so the roots don't sit in water. Take it slowly, no rush.",
+    "All right, today's seedlings are all in. Thanks for the hard work, everyone. Go have a bowl of hot soup.",
+    "I checked the sky three times and it's still overcast. If the rain doesn't come, what do we do about the ditch?"
+  ],
+  "jin-huan-san-jie": [
+    "I'm finishing this row today. I won't lose to anyone!",
+    "Done! This field is leveled flat and straight. Who still dares look down on me?",
+    "I checked the sky three times and still no rain. The seedlings are nearly dry. I'm so worried!"
+  ],
+  "jin-xuan": [
+    "I checked the sky three times. No rain today, so this row should be turned early.",
+    "The seedlings are all in. From here it depends on whether the heavens are kind. We've done our part.",
+    "The ditch is clogged again. Don't panic. Let's gather enough hands first and clear it slowly."
+  ],
+  "ju-shou": [
+    "Take it easy. Turn this soil a bit looser so the roots can stretch out.",
+    "All right, the ditch is open and the field is level. Everyone can sleep soundly tonight.",
+    "Let me check the sky once more. With clouds this thick, hold off on scattering seeds, in case the rain washes them away."
+  ],
+  "ke-bi-neng": [
+    "I've checked the sky three times. The clouds are thin today, good for sowing. Let's take it slowly and not rush.",
+    "This row is turned deep enough that the roots can hold firm, and we just wait for the autumn harvest. Thanks for the hard work, everyone.",
+    "The ditch is clogged again. Don't panic. I'll go check upstream, and we'll think of a way to clear it together."
+  ],
+  "liu-bao": [
+    "Don't bug me. I'm turning this row today, and nobody's slacking!",
+    "Look at this green stretch. Every field I plant is the best!",
+    "I checked the sky three times and still no rain. The ground is cracking, and I refuse to believe I can't beat you!"
+  ],
+  "liu-du": [
+    "Take it easy. Turn this row a bit deeper so the roots can hold firm.",
+    "These few acres are all planted today. Let's look up at the sky. Tomorrow shouldn't turn on us.",
+    "The ditch is clogged again. No rush. Let me look at the sky once more and think how to clear it."
+  ],
+  "lu-kang": [
+    "Enough chatter. I'm plowing this row today, and nobody's stopping me!",
+    "Look at these seedlings, planted straight and even. Lu Kang never loses!",
+    "I checked the sky three times and it's still cloudy. If the rain doesn't come, I'll carry the water myself!"
+  ],
+  "lu-yin": [
+    "Take it easy. I'll loosen this row of soil twice more so the roots aren't cramped.",
+    "The ditch is open and the ridges are stamped firm. Everyone can sleep a bit better tonight.",
+    "I checked the sky three times this morning and the clouds are still heavy. Let's not rush to plant the seedlings."
+  ],
+  "lv-fan": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots aren't smothered.",
+    "All right, this field is all planted with seedlings. Thanks for the hard work, everyone. Go rest."
+  ],
+  "meng-huo": [
+    "Check the sky three times first. The wind is steady today, so this plot is perfect for sowing. Take it slowly, no rush.",
+    "This row is finally even, and the seedlings are standing straight. I feel much better.",
+    "The ditch is clogged again. Don't panic, everyone. Dig out the mud first, and we'll think of a plan together."
+  ],
+  "mi-zhu": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots aren't smothered.",
+    "All right, the fields are all ready. I checked the sky three times this morning, so the weather shouldn't turn.",
+    "It's rained too much these days and the field is flooded. Don't worry, everyone. We'll think of a way slowly."
+  ],
+  "pang-de": [
+    "I checked the sky three times and the clouds won't change. Come on, finish turning this plot early, no dragging!",
+    "Look at these neat rows. Anyone who disagrees, come compare. The field I plant is top class!",
+    "Why won't the water come in? No worries, I'll dig it deeper. I won't be beaten!"
+  ],
+  "sun-huan": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "All right, this patch of seedlings is planted straight and even. I'm not afraid of anyone!",
+    "The ditch is completely clogged again? Let me check the sky, then dig. I refuse to believe I can't fix it!"
+  ],
+  "sun-jun": [
+    "Don't bug me. I'm plowing this field in one go, and nobody's beating my speed!",
+    "Look at these seedlings, straight as if pulled with a string. The field I plant is clean and quick!",
+    "The ditch is completely clogged again? I checked the sky three times and no rain. I refuse to believe I can't clear it!"
+  ],
+  "sun-qian": [
+    "Loosen this soil a bit more so the roots can stretch out. Take it slowly, no rush.",
+    "All right, the water's been brought in. Everyone can sleep a bit more soundly tonight.",
+    "I checked the sky three times this morning and the clouds are still low. Seedlings hate flooding, so I'll dig a ditch first."
+  ],
+  "tian-feng": [
+    "Dig this furrow even deeper so the water flows smoothly and the roots aren't smothered.",
+    "Finally everything is planted. Thanks for the hard work, everyone. Remember to have a bowl of hot soup to warm up.",
+    "The clouds are hanging low. Frost may be coming. Don't panic. Let's think how to protect the seedlings."
+  ],
+  "wen-chou": [
+    "Enough chatter. I'll turn this row in one go, no breaks!",
+    "Look at these seedlings, straight as a spear shaft. Great!",
+    "I checked the sky three times and no rain. I won't admit defeat to this dry land!"
+  ],
+  "wu-tugu": [
+    "I checked the sky three times, no rain. Let's finish turning this plot first!",
+    "Good! This row of seedlings is planted straight and even. Nobody could find a flaw!",
+    "The water just won't come in. Don't underestimate me. I refuse to believe I can't dig it through!"
+  ],
+  "xu-shu": [
+    "Raise the ridges a bit higher so the rain won't flood the seedlings. Take it slowly, no rush.",
+    "This field is finally ready. Let me look up at the sky once more. It shouldn't rain tonight.",
+    "Why is the ditch clogged again? No rush. Check the sky first, then think how to clear it."
+  ],
+  "yan-liang": [
+    "I checked the sky three times, no rain and no wind. I'm turning this whole plot in one go today!",
+    "Look at these rows of seedlings, planted straight and even. Who dares say I can't do it?",
+    "This field is hard as rock, and the hoe bounces right back, but I refuse to believe I can't beat you!"
+  ],
+  "yang-yi": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots don't rot.",
+    "All right, today's seedlings are all in. Thanks for the hard work, everyone. Go rest quickly.",
+    "The sky has turned gray again. I checked three times, and rain may be coming. Let's put the seeds away first."
+  ],
+  "yin-mo": [
+    "Turn this soil a bit looser so the roots go deep. Take it slowly, no rush.",
+    "Look, this whole row is tidy now. We did right by this land today.",
+    "Sigh, the rain is so late. We need to dig the ditch deeper. Let's think of a plan together."
+  ],
+  "yuan-shang": [
+    "Let's look at the sky first. The clouds aren't thick today, so we can go down to the field. These rows of seedlings should be tidied up early.",
+    "This plot is finally even and the water's been brought in. If we just look after it, autumn will be promising.",
+    "The ditch is clogged again. Don't panic. Everyone lend a hand to clear it, then we'll discuss how to reinforce it."
+  ],
+  "yuan-tan": [
+    "I've checked the sky three times. The soil is moist today, perfect for sowing. Take it slowly, no rush.",
+    "This row is finally even. Thanks for the hard work, everyone. Catch your breath and have some water.",
+    "The ditch is clogged again. Don't panic. Split up the hands first and check one spot at a time."
+  ],
+  "yuan-xi": [
+    "I checked the sky three times today and the clouds aren't thick. I'm turning this row in one go!",
+    "Look at this row of seedlings, standing straight. Nobody's field can beat mine!",
+    "Why isn't the water here yet? If we wait any longer the seedlings will dry out. I'll go carry it myself!"
+  ],
+  "zhang-bao-enemy": [
+    "I checked the sky three times. No rain, so no resting. I'm finishing this row today!",
+    "Good! This patch of seedlings is planted straight and even. Nobody could find a flaw!",
+    "The ditch is completely clogged again. If the heavens won't help, I'll dig it through myself!"
+  ],
+  "zhang-jue": [
+    "Loosen the soil a bit so the roots sleep soundly. Take it slowly, no rush.",
+    "All right, today's fields are all tidy. Everyone, head back and rest, and have some hot soup.",
+    "The clouds have been hanging low these days. A heavy rain may come, so we'd better raise the ridges first to feel safe."
+  ],
+  "zhang-liang-enemy": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Look at this patch of wheat, so neat. Zhang Liang is number one at farming too!",
+    "I checked the sky three times and still no rain. The ground is cracking. It's so worrying!"
+  ],
+  "zhang-xian": [
+    "Dig this furrow a bit deeper so the water flows smoothly. No rushing.",
+    "The seedlings are all in. Let me look up at the sky once more. This year should be steady.",
+    "There's been too little rain lately. Don't panic. Let's think how to bring water in first."
+  ],
+  "zhang-xiu": [
+    "I'm definitely finishing this row today, and nobody's beating my speed!",
+    "Look at this row of wheat, so neat. I'm no slouch at farming either!",
+    "I checked the sky three times and still no rain. I'll clear this ditch myself!"
+  ],
+  "zhao-fan": [
+    "The soil is a bit dry today, so I'll add a little more water. Take it slowly, and don't hurt the seedlings.",
+    "The ridges are all set and the water flows smoothly. Now everyone should feel more at ease.",
+    "The clouds look odd. I checked the sky once more, and I'm afraid a heavy rain will come. I need to think how to drain it first."
+  ],
+  "zhu-huan": [
+    "I'm finishing this row today. Zhu Huan never drags his feet on a job!",
+    "Look how neat this acre of seedlings is. Prettier than anyone's, great!",
+    "I checked the sky three times and it's still gloomy. Is it going to rain or not? It's killing me!"
+  ],
+  "zhu-jun": [
+    "I turned this row early this morning. Judging by the sky, no rain today, so it's a perfect time to scatter the seeds.",
+    "Done, done! This acre of rice is growing so evenly. Zhu Zhi never does sloppy work in the field!"
+  ],
+  "zhu-rong": [
+    "I'm definitely finishing this plot today, and nobody's beating my speed!",
+    "Look at these neat rows of seedlings. This year's harvest will surely beat everyone's!",
+    "Hmph, this rock is really stubborn. I refuse to believe I can't move it. One more time!"
+  ],
+  "chen-wu": [
+    "Come on, I'm finishing this row first. Others are so slow, and I won't wait!",
+    "Look at this patch of rice seedlings, so neat. I'm number one at farming too!",
+    "This soil is hard as rock. Hmph, I won't believe I can't turn it. Again!"
+  ],
+  "chen-zhi": [
+    "Loosen this soil a bit more so the seedlings can take root. Take it slowly, no rush.",
+    "Finally everything is planted. Thanks for the hard work, everyone. Rest early tonight.",
+    "I checked the sky three times and it's still overcast. If it rains hard, what will we do about the seedlings?"
+  ],
+  "dong-zhao": [
+    "Loosen this soil a bit more so the roots can stretch out. Take it slowly, no rush.",
+    "All right, the ditch is open and the seedlings are all in. I can finally sleep easy tonight.",
+    "I checked the sky three times and it's still overcast. If the rain doesn't come, what do we do about the seedlings?"
+  ],
+  "du-qiong": [
+    "Turn this soil a bit deeper so the roots get their fill. Take it slowly, no rush. Let me look at the sky first.",
+    "This field is nicely level this year and the water flows well. Thanks for the hard work, everyone. Remember to have some hot soup.",
+    "Hey, the clouds are hanging low. A heavy rain may be coming. Let's clear the ditch first so the seedlings don't get soaked and rot."
+  ],
+  "e-huan": [
+    "I'm definitely finishing this field today. Others are so slow, and I won't wait!",
+    "Look how even these seedlings are planted. Er Huan is number one at farming too!",
+    "I checked the sky three times and still no rain. This drought is exhausting, and I refuse to believe I can't fix it!"
+  ],
+  "fei-guan": [
+    "Loosen the soil a bit so the seedlings can take root. Take it slowly, no rush.",
+    "This row is finally even. I checked the sky three times this morning, and it paid off.",
+    "The ditch is leaking a bit. If we don't patch it, the villagers' fields will run short of water."
+  ],
+  "fei-shi": [
+    "Take it easy. Turn this soil a bit looser so the roots can sleep comfortably.",
+    "All right, the ditch is open and the seedlings are propped up. We should sleep better tonight.",
+    "The air is a bit muggy and a heavy rain may be coming. Should we protect the seedlings first, everyone?"
+  ],
+  "fu-tong": [
+    "Don't bug me. I'm turning this row today, and nobody's stopping me!",
+    "Look at these seedlings, planted straight and even. Fu Tong is number one at farming too!",
+    "I checked the sky three times and it's still muggy. If the rain doesn't come, the paddy will crack. It's so worrying!"
+  ],
+  "gongsun-yuan": [
+    "The clouds are light today, so it shouldn't rain. Let's finish turning this plot first.",
+    "All right, this row of seedlings is all lined up. Let's see how they grow tomorrow.",
+    "This ground is hard as rock and the hoe won't go in. We'll just have to go slowly."
+  ],
+  "gou-fu": [
+    "I'm finishing this field today, and nobody's dragging me down!",
+    "Done! This row of seedlings is planted straight and even. Anyone would be impressed!",
+    "I checked the sky three times and still no rain. If this field doesn't get water, it'll crack. It's so worrying!"
+  ],
+  "guan-ning": [
+    "Take it easy. The soil should be loose and even so the seedlings grow steady.",
+    "Finally sown. I checked the sky three times this morning, so it shouldn't rain.",
+    "The ditch is clogged again. No rush. Check the sky first, then think how to clear it."
+  ],
+  "guan-suo": [
+    "I'm finishing this row today, and nobody's stopping me. Let's see who's faster!",
+    "Look, how straight this row of seedlings is. When I say I'll do it, I do it!",
+    "I checked the sky three times and it's still cloudy. The ditch is clogged, and I'm clearing it right now!"
+  ],
+  "guo-tu": [
+    "Look at the sky, then the soil. Take it slowly, no rush. This furrow should be dug a bit deeper to be safe.",
+    "Finally everything is planted. Thanks for the hard work, everyone. Remember to drink some hot water so you don't catch a chill.",
+    "The clouds have been hanging low. A heavy rain may come. Let's clear the ditches first so the seedlings don't get flooded."
+  ],
+  "han-hao": [
+    "I'm finishing this row today. I checked the sky three times, and there's no time to slack!",
+    "Look how straight this row of seedlings is planted. I'm not afraid of any challenger!",
+    "I checked the sky three times and it's still muggy. Is it going to rain or not? It's killing me!"
+  ],
+  "hu-zun": [
+    "I'm definitely finishing this row today. Nobody's stopping me. Come on, put in the effort!",
+    "Look at this row of seedlings, so neat! The field I plant is just better than others'.",
+    "Why won't the water come in? Don't panic. Let me check the sky again, and digging deeper will do it!"
+  ],
+  "huo-yi": [
+    "Check the sky three times first. No rain today, and I'm finishing turning this field for sure!",
+    "Look at this row of seedlings, neat and sturdy. Who says I can only fight?",
+    "The ditch is clogged again? Enough talk. I'm rolling up my sleeves and clearing it right now!"
+  ],
+  "jiang-wan": [
+    "Let me look at the sky once more. Hmm, it shouldn't rain today, so let's get these rows of seedlings planted first.",
+    "All right, this field is finally neat and tidy. Thanks for the hard work, everyone. Remember to have a bowl of hot soup.",
+    "Why won't the water come through? No rush. Let's stop first and figure out where it's blocked."
+  ],
+  "li-hui": [
+    "Check the sky three times first. No rain today. Good, let's finish planting this row of seedlings.",
+    "This plot is finally ready and the water's been brought in. Now it depends on whether the heavens are kind.",
+    "Why does this plot always flood? We should dig a ditch and try. Rushing won't help."
+  ],
+  "liao-li": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots don't rot.",
+    "All right, today's seedlings are all in. Let me look at the sky once more, and I feel much better.",
+    "There's been too little rain lately and the fields are cracking. What do you all think we should do?"
+  ],
+  "liu-ba": [
+    "Loosen this soil a bit more so the roots can stretch out. Take it slowly, no rush.",
+    "Finally everything is planted. Let me look at the sky again. There shouldn't be frost tonight, right?",
+    "The ditch is silted up over here. What do we do? I need to talk it over with everyone."
+  ],
+  "liu-chen": [
+    "Turn this row once more. When the soil is loose, the seeds sleep soundly.",
+    "All right, the seedlings are all in. Now it depends on whether the heavens are kind.",
+    "The ditch is clogged again. No rush. Let me check the sky first, then think of a way slowly."
+  ],
+  "lu-su": [
+    "Loosen this soil a bit more so the roots can stretch out. Take it slowly, no rush.",
+    "Finally everything is planted. I checked the sky three times again today. There shouldn't be a big rain, right?",
+    "The ditch is blocked. What do we do? No rush. We also need to look after the villagers' fields."
+  ],
+  "luo-xian": [
+    "I'm taking this plot today, and nobody's fighting me for it. I'll finish turning it before I drink water!",
+    "Look at these neat rows. The field I plant is just better than others'!",
+    "The ditch is clogged again? Enough talk. Bring me a hoe, and I'll clear it right now!"
+  ],
+  "lv-dai": [
+    "I checked the sky three times. The clouds are steady, so let's finish hoeing this row first.",
+    "All right, this field is leveled nice and flat. The autumn harvest should look promising.",
+    "The ditch is clogged again. Rushing is no use. Let's dig it open slowly and see."
+  ],
+  "ma-liang": [
+    "I checked the sky three times. No rain today. Come on, let's slowly finish turning this plot.",
+    "All right, this row of seedlings is all planted. We don't need much, just let them grow honestly.",
+    "The ditch is clogged again. No rush. Let me crouch down and see where it's stuck."
+  ],
+  "mao-jie": [
+    "The sky is gloomy today. I'll check the water outlets on the ridges first, so the rain can drain in time.",
+    "This patch of greens finally grew in evenly. Thanks for the hard work, everyone. Remember to drink some hot water to warm up.",
+    "The soil in this plot is dark, yet the seedlings are wilting. I need to think whether I let the water in too fast."
+  ],
+  "mi-heng": [
+    "Loosen this soil a bit more so the roots sleep soundly. Take it slowly, no rush.",
+    "All right, the water's been brought over. I checked the sky three times this morning, so there shouldn't be a big rain.",
+    "This plot always floods. Let me look at the sky again, and also ask the old farmers how to drain it."
+  ],
+  "mu-lu-da-wang": [
+    "I checked the sky three times, and today will surely be a good day! I'm plowing this plot in one go!",
+    "Done! This row of seedlings is planted straight and even. I'm not afraid of any challenger!",
+    "This ground is hard as rock! I refuse to believe I can't turn it. Again!"
+  ],
+  "qin-mi": [
+    "The soil should be looser so the roots sleep soundly. Take it slowly, no rush.",
+    "The seedlings are all in. Let me look up at the sky once more. There shouldn't be a big rain tonight, right?",
+    "This plot just can't hold water. Don't worry, everyone. Let's dig a small ditch and try."
+  ],
+  "quan-cong": [
+    "Let me look at the sky. It doesn't look like rain today, so let's hurry and finish turning this plot.",
+    "All right, this row is finally planted. Tomorrow I'll come see how the seedlings are growing.",
+    "The ditch is clogged again. Sigh, no rush. We'll just dig it open slowly."
+  ],
+  "sha-mo-ke": [
+    "Enough chatter. I'm definitely finishing this plot today, and nobody's stopping me!",
+    "Haha, this row of seedlings is planted straight and even. Who still dares say I can only fight!",
+    "I checked the sky three times and still no rain. The field is nearly cracking, and I refuse to believe I can't beat you!"
+  ],
+  "shen-pei": [
+    "This soil should be loose and fine so the roots aren't wronged. Take it slowly, no rush.",
+    "Finally everything is planted. I checked the sky three times this morning, and some rain should come to help.",
+    "The ditch is leaking. What do we do? Don't panic, everyone. Let's find a way to patch it together."
+  ],
+  "sun-li": [
+    "I planted this patch of seedlings crooked again. Forget it, I'll pull them out and replant. I'm getting it straight today!",
+    "Look how neatly this row is turned. Sun Li gets things done fast. I'll finish the watering too before quitting time."
+  ],
+  "sun-yi": [
+    "I'm finishing this plot today, and nobody's quitting before me!",
+    "Ha, this row is planted straight and even. Who still dares say I can't do it!",
+    "This rotten rocky plot again, so annoying! I refuse to believe I can't level it!"
+  ],
+  "tian-chou": [
+    "A field has to be turned one hoe at a time. When the soil is loose, the seeds sleep soundly.",
+    "All right, this plot is finally tidy. I'll check the sky once more a little later.",
+    "The ditch is clogged again. No rush. Dig it open and see where it's stuck."
+  ],
+  "wang-hun": [
+    "I checked the sky three times. No rain, so no resting. I'm finishing this row today for sure!",
+    "Look at these seedlings, planted straight and even. Who can plant better than Wang Hun!",
+    "The ditch is clogged again! Enough talk. Bring me a hoe, and I'll clear it myself!"
+  ],
+  "wang-ji": [
+    "I checked the sky three times. No rain today, so let's slowly finish turning this plot.",
+    "This row of seedlings is finally all planted. My back aches, but looking at it makes me feel at ease.",
+    "Why does this plot always flood? I need to dig a ditch, or the seedlings' roots will rot."
+  ],
+  "wang-yi": [
+    "Don't bug me. I'm turning this row today, and dawdling won't do!",
+    "Look at this row of seedlings, neat and lively. Who says a woman can't farm well?",
+    "I checked the sky three times and the rain still isn't here. If the ditch water isn't enough, I'll go dig it myself!"
+  ],
+  "wen-qin": [
+    "I'm turning this row first, and nobody's beating my speed!",
+    "Look at this row of seedlings, so neat. What Wen Qin plants is just different!",
+    "I checked the sky three times and still no rain. If this field stays dry, it won't do!"
+  ],
+  "xi-zhi-cai": [
+    "Loosen this soil a bit more so the roots can take hold. Take it slowly, no rush.",
+    "All right, today's fields are all looked after. Everyone, head back and rest.",
+    "The ditch is clogged again. Let me look at the sky first, so the rain doesn't catch us off guard."
+  ],
+  "yi-ji": [
+    "This row is turned fairly soft. Later I'll scatter some seeds. Taking it slowly is fine.",
+    "The water in this plot just won't drain. I need to think again how best to dig a channel."
+  ],
+  "yu-fan": [
+    "Dig this furrow a bit deeper so the water doesn't pool and the roots are comfortable.",
+    "All right, the seedlings are all in and the weather's steady. Everyone, take a break.",
+    "I checked the sky three times this morning and it's still overcast. Should we put the seeds away indoors first?"
+  ],
+  "yu-ji": [
+    "Take it easy. Loosen this soil a bit more so the roots can sleep soundly.",
+    "Everything's planted. I just checked the sky three times, and there shouldn't be a big rain.",
+    "The ditch is clogged again. Don't worry, everyone. Let's see what went wrong first."
+  ],
+  "zhang-yi-shu": [
+    "I checked the sky three times and the clouds are gone. No rain today, and I'm finishing this field for sure!",
+    "Ha, look at these rows, straight as if measured with a ruler. Whoever plants better than me, step up and compare!",
+    "The ditch is clogged again? Enough talk. Roll up the sleeves and dig it through. I won't be beaten!"
+  ],
+  "zhu-bao": [
+    "I'll turn this field in one go, and nobody's racing me!",
+    "Look at this row of seedlings, straight as if measured with a ruler. Zhu Bao's farming is just clean and quick!",
+    "I checked the sky three times and still no rain. This drought can't beat me. I'm digging a channel to bring in water!"
+  ],
+  "zhu-ji": [
+    "I'm finishing this row first. Anyone who dares race me, come on!",
+    "Look at this row of seedlings, standing straight. This year's harvest is mine for sure!",
+    "I checked the sky three times and it's still muggy without rain. If this field isn't watered soon, it'll dry out!"
+  ],
+  "zuo-ci": [
+    "Take it easy. Loosen this soil a bit so the roots can sleep soundly.",
+    "All right, it's watered plenty. I checked the sky three times before heading out today, so the weather shouldn't turn.",
+    "The leaves on these seedlings are yellowing. Easy, easy, let me see whether it's too much water or dry soil."
+  ],
+  "bao-san-niang": [
+    "This plot has to be turned today. I checked the sky three times and no rain. Let's start early.",
+    "Mm, this furrow is dug straight and deep. The seedlings will surely grow well in it.",
+    "The ditch is clogged again, and this rock is stuck tight. Everyone, let's lend a hand."
+  ],
+  "bian-fu-ren": [
+    "I watered this patch of seedlings only yesterday. Let me check again this morning, so the sun doesn't wilt them.",
+    "This row of wheat is finally even this year. On harvest day, I'll invite everyone over for a taste of the new crop.",
+    "The water in this field always fails to drain. I need to think of something first, so the seedlings don't get soaked."
+  ],
+  "bu-lian-shi": [
+    "I checked the sky three times today. It looks like rain later, so let's hurry and plant this row of seedlings.",
+    "This field is tidied up flat and even, and the water's been brought in. We should have a good harvest this year.",
+    "Huh, why is the soil here so hard? Don't rush, everyone. Let's try another way and loosen it slowly."
+  ],
+  "cai-shi": [
+    "Let me get this row turned first. I checked the sky three times, so it shouldn't rain.",
+    "Finally all planted. These few acres are a pleasure to look at. Now we slowly wait for sprouts.",
+    "The ditch is clogged again, and the air is so muggy. We need to find someone to help dig, quickly."
+  ],
+  "cai-yan": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots don't rot.",
+    "All right, today's seedlings are all planted. Thanks for the hard work, everyone. Go rest quickly.",
+    "Sigh, it hasn't rained for days and the soil is cracking. What should we do?"
+  ],
+  "cao-hua": [
+    "Let me finish hoeing this row first. It's still early, so taking it slowly won't make us late.",
+    "These few acres of seedlings are finally all planted. Looking at the neat rows, I feel much better.",
+    "Why is the ditch clogged again? No rush. Dig it open and see. There's always a way to clear it."
+  ],
+  "cao-jie": [
+    "This patch of seedlings is growing so evenly. I'll water it carefully once more, so they don't go thirsty.",
+    "This row is finally turned today. I'll come check again tomorrow morning. I hope we get a good harvest.",
+    "The leaves on this rice plant are yellowing. Is it lacking fertilizer? I'll go ask the old farmers, so I don't delay it."
+  ],
+  "cao-xian": [
+    "This plot needs another turn. When the soil is loose, the seedlings grow well. Take it slowly, no rush.",
+    "All right, this whole row is planted. Let me look at the sky once more. It shouldn't rain today.",
+    "Why is the ditch clogged again? Don't panic. Move the stones away first, then think of a way."
+  ],
+  "cao-zhi": [
+    "Take it easy. Loosen the soil a bit so the roots can sleep soundly.",
+    "This row is finally planted today. Thanks for the hard work, everyone. Take a break.",
+    "The air is a bit muggy. A heavy rain may come soon, so the ditch should be dug deeper first."
+  ],
+  "chen-dao": [
+    "I'm taking this plot today. I checked the sky three times, and it's perfectly clear. Hoe faster, no dawdling!",
+    "Look at these rows of seedlings, neat and sharp. Whoever plants better than me, step out and compare!",
+    "Why won't the water come in? I won't take this lying down. I'll dig it deeper, and it gets cleared today for sure!"
+  ],
+  "da-qiao": [
+    "Take it easy, no rush. Turn this soil a bit looser so the seedlings grow well. Let me look up at the sky first.",
+    "The ditch is clogged again. Sigh, don't panic. Let's think of a way together. There's surely a way to clear it."
+  ],
+  "diao-chan": [
+    "These seedlings need water. Let me check the sky first, before the sun gets too fierce.",
+    "The rice heads are plump today. Once this season is harvested, everyone can finally have a good rest.",
+    "Why is the soil in this plot always so dry it cracks? I need a plan so the seedlings aren't wronged."
+  ],
+  "dong-bai": [
+    "Loosen this soil a bit more so the seedlings can take root. Take it slowly, no rush, and don't hurt them.",
+    "Finally planted. Look at these neat rows. I can sleep soundly tonight.",
+    "Why are the leaves yellow? Don't panic. Let me see whether I watered too much, then ask the old farmers what to do."
+  ],
+  "fan-shi": [
+    "Let me look at the sky first. Mm, the clouds aren't thick, so it shouldn't rain today. Take it slowly.",
+    "This row is finally ready and the water's been brought in. Now the seedlings can sleep soundly.",
+    "Oh dear, why is this soil so hard? No rush, no rush. I'll go ask the neighbor auntie what to do."
+  ],
+  "fu-shou": [
+    "I checked the sky three times, no rain today. Hurry and finish turning this plot!",
+    "Done! This row of seedlings is planted straight and even. Who dares say I can't do it?",
+    "The ditch is clogged again? Enough talk. Bring me a hoe, and I'm clearing it today for sure!"
+  ],
+  "gan-shi": [
+    "This patch of seedlings is growing so evenly. I'll water them a bit more later, and they'll surely be happy.",
+    "The grain in the field is all harvested today. I'll go check again tomorrow morning. Thanks for the hard work, everyone, and I'll rest too.",
+    "Why has a whole patch of seedlings in this row turned yellow? Easy, easy. Let me dig up the soil and see where the roots are."
+  ],
+  "guan-yin-ping": [
+    "I'll turn this row in one go, and nobody's racing me!",
+    "All right, the seedlings are planted neatly, and I checked the sky three times too. A good harvest is coming this year!",
+    "The ditch is clogged again, how annoying! I'll dig it open and make the water flow through for sure!"
+  ],
+  "guo-nu-wang": [
+    "I checked the sky three times before heading out this morning. The clouds aren't thick, so today is good for sowing. Just take it slowly.",
+    "Why does this plot always flood? Don't rush. Let's dig a small ditch first, then think of other ways."
+  ],
+  "hua-man": [
+    "I've checked the sky three times. No rain today, so I can finish turning this plot with peace of mind.",
+    "This row of seedlings is all planted, straight and even. Looking at it makes me feel at ease.",
+    "The ditch is blocked by rocks again. We must move them quickly, or the seedlings will die of thirst."
+  ],
+  "huang-yue-ying": [
+    "Let me look at the sky first. Mm, the clouds aren't thick, so it's good for sowing today. Seedlings go in one by one, gently.",
+    "All right, this whole plot is tidy. It's watered through, and I should sleep soundly tonight.",
+    "Oh dear, why is this soil so hard? No rush. I'll go turn it looser, so I don't hurt the roots."
+  ],
+  "lu-ling-qi": [
+    "I finally got this whole acre planted with seedlings. Tonight I can sleep well and stop worrying about it.",
+    "The water just won't flow into this plot. Everyone, don't argue, and let me think where to dig the ditch."
+  ],
+  "lv-kai": [
+    "Loosen this soil a bit more so the roots can stretch out. Take it slowly, no rush.",
+    "All right, the water's been brought over. We shouldn't have to fear drought this year.",
+    "I checked the sky three times this morning and I'm still afraid it will rain. How should I protect these seedling beds?"
+  ],
+  "ma-yun-lu": [
+    "Come on, I'm finishing this row first, and nobody's beating my speed. Move your hands and feet quickly!",
+    "Ha, the seedlings are all so neat. Who still dares say I can only wave a spear and can't farm!",
+    "The sky is muggy and no rain. I've checked three times, and this ditch must be cleared today!"
+  ],
+  "mi-shi": [
+    "This patch of seedlings is growing so evenly. I'll water them carefully a bit more, so the sun doesn't hurt them.",
+    "The rice is finally plump this year. Looking at this golden stretch, my heart feels at ease too."
+  ],
+  "pan-jun": [
+    "Take it easy. This soil should be loosened thoroughly so the roots sleep soundly.",
+    "All right, the seedlings are all in. I looked up at the sky three times today, and there shouldn't be a big rain.",
+    "The ditch is silted up again. No rush. Let's call the villagers over to talk it over, so nobody's field stays dry."
+  ],
+  "sun-hao": [
+    "Turn this plot first. Loosen the soil a bit so the seeds can take root.",
+    "All right, this row of seedlings is all planted. Today wasn't for nothing.",
+    "I checked the sky three times and still no rain. The field is this dry. What do we do?"
+  ],
+  "sun-lu-ban": [
+    "I checked the sky three times. No rain today. Come on, let's finish planting this row of seedlings.",
+    "Finally planted. This acre is so neat, and looking at it makes me feel at ease.",
+    "Why won't the water come over? Let me check the sky again. If it doesn't rain, it won't do."
+  ],
+  "sun-lu-yu": [
+    "The soil in this row is a bit dry. I'll water it slowly later, and not too hard.",
+    "Today's seedlings are finally all transplanted. They look so green, and I feel really at ease.",
+    "Why are there bugs in this plot? I need to think of a way first, so I don't hurt the seedlings all at once."
+  ],
+  "sun-shang-xiang": [
+    "I checked the sky three times, and the clouds aren't moving. No rain today for sure. Hurry down to the field, no dawdling!",
+    "Look at these rows, straight as if pulled with a string. Who says I can only wave blades and spears?",
+    "This soil is hard as rock, and the hoe won't move? Hmph, I refuse to believe it. Again!"
+  ],
+  "sun-sheng": [
+    "Dig this furrow a bit deeper so the water flows smoothly and the roots aren't sitting in it.",
+    "All right, the seedlings are all lined up. I just looked at the sky again, and there shouldn't be rain tonight.",
+    "The leaves have been yellowing these days. Is it too much water or too dry soil? Let me look more carefully."
+  ],
+  "wang-yuan-ji": [
+    "Let me look at the sky before going down to the field. These seedlings have just sprouted, so don't water too much. Taking it slowly is the safe way.",
+    "See, this whole plot is tidy now. Everyone can sleep soundly tonight, and I feel much more at ease too."
+  ],
+  "wei-zhao": [
+    "Dig this furrow a bit shallower so the water doesn't wash away the seeds just planted.",
+    "The seedlings are all in and the weather's steady. Everyone, head back and rest.",
+    "The clouds have been hanging low these days. A heavy rain may come, so I'd feel safer raising the ridges first."
+  ],
+  "wu-ban": [
+    "Come on, I'm taking this plot today, and nobody's fighting me for it. Look up at the sky first, then swing the hoe!",
+    "Look at these rows, straight as if cut with a knife. Nobody's harvest will beat mine this year!",
+    "Why won't the water come in? Don't panic. I'll dig it wider, and I refuse to believe I can't fix it!"
+  ],
+  "wu-guo-tai": [
+    "I checked the sky three times again this morning. The clouds aren't thick, so these rows of seedlings can be watered with peace of mind.",
+    "All right, this whole plot is sorted and the soil is loosened. The seedlings sleep comfortably, and I feel at ease too.",
+    "Oh dear, why is this soil so hard? No rush. I'll turn it slowly, and I won't hurt the roots."
+  ],
+  "xiahou-ling-nv": [
+    "I checked the sky three times this morning. The clouds aren't thick, so watering these bean seedlings now is just right.",
+    "Finally done. These rows have all been loosened, so the roots should be much more comfortable. Thanks for the hard work, everyone.",
+    "This plot always floods. What should I do? Let me dig a small ditch first, so the seedlings don't get soaked."
+  ],
+  "xiahou-shi": [
+    "The wheat heads are finally heavy this year. Remember to share some with the kids next door later.",
+    "The soil in this field is too hard. I should think about how to bring the water in."
+  ],
+  "xiao-qiao": [
+    "These wheat seedlings are so tender. I must water them gently, so I don't wash the roots apart.",
+    "This field is finally turned today. Looking at the neat rows, I feel much more at ease.",
+    "Why is the soil in this plot getting harder? Should I switch to some fertilizer first, then slowly think of other ways?"
+  ],
+  "xin-xian-ying": [
+    "The clouds are a bit thick today. I checked the sky three times, and I'd feel safer banking up the soil around these seedlings early.",
+    "All right, the water channel's open and the seedlings are propped up. I should sleep well tonight.",
+    "The floodwater in this plot won't drain. No rush. Let's dig a small ditch first and slowly lead it out to see."
+  ],
+  "xu-shi": [
+    "Let me look at the sky. Mm, it won't rain today. Just get these few rows of seedlings planted.",
+    "Look how loose this field is turned. Scatter the seeds, and in a few days they'll sprout.",
+    "Why won't the water come over? No rush. Let me clear the mud out of the ditch first."
+  ],
+  "xue-zong": [
+    "Take it easy. Loosen this soil a bit so the roots can sleep soundly.",
+    "Finally everything is planted. I checked the sky three times this morning, so there shouldn't be a big rain, right?",
+    "The ditch is clogged again. No rush. Let me look at the sky first, then think how to clear it."
+  ],
+  "yang-hui-yu": [
+    "The sky looks strange today. Later I'll drain the nursery bed first, so the rain doesn't flood it.",
+    "Finally this whole patch of seedlings is planted. Seeing the green makes me feel truly at ease."
+  ],
+  "zhang-chun-hua": [
+    "I checked the sky three times this morning. The clouds aren't thick, so let me bank up this bed of seedlings carefully, then water slowly.",
+    "All right, this whole row is tidy and watered through. Everyone, take a break and have some tea.",
+    "This plot always floods, and I'm afraid the roots will rot. Let me dig a small ditch first. Don't worry, everyone."
+  ],
+  "zhang-nan": [
+    "I'm definitely finishing this plot today, and nobody's beating my speed!",
+    "Look at this row of seedlings, standing straight. Planted so clean and quick!",
+    "If this rain doesn't come, the seedlings will dry out. Let me check the sky once more!"
+  ],
+  "zhao-e": [
+    "Look how plump these rice heads are. The land Zhao E tends is just more promising than anyone else's!",
+    "The bugs are chewing the seedlings again. No good. I must quickly think of a way to drive them off."
+  ],
+  "zhen-ji": [
+    "I checked the sky three times this morning. The clouds aren't thick, so these seedlings can be watered with peace of mind today.",
+    "The ridges are all set and the seedlings are lined up neatly. Thanks for the hard work, everyone. Come inside and have some hot soup.",
+    "The leaves on these seedlings are yellowing. Is it too much water? Don't rush. Let me check the roots carefully."
+  ],
+  "zhu-rong-furen": [
+    "I checked the sky three times. No rain today. Come on, let's turn this plot over.",
+    "This row of seedlings is planted so neatly. It's a pleasure to see. Let's go home and eat.",
+    "The ditch is clogged again, and the sky looks off. We must quickly think of a way to clear it."
+  ],
+  "zhu-yi": [
+    "Enough chatter. I'm definitely plowing this row today, and nobody's beating my speed!",
+    "Look at this row of seedlings, planted straight and even. Can old Li next door match it?",
+    "I checked the sky three times and still no rain. The field is this dry? I refuse to believe there's no fix!"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "prison.title": "牢獄",
+  "prison.unknown": "不明",
+  "prison.empty": "今、牢にとらわれ人はいません。みんなおとなしくしています。",
+  "prison.visit": "面会",
+  "prison.prev": "前へ",
+  "prison.next": "次へ",
+  "prison.close": "閉じる",
+  "prison.entry": "牢獄",
+  "prison.countLine": "収監中 {n} 人",
+  "prison.pageLine": "{page} / {total} ページ",
+  "prison.heldLine": "収監期間：{v}",
+  "prison.factionLine": "勢力：{v}",
+  "prison.seasonUnit": "季",
+  "prison.recruitBtn": "招降",
+  "prison.releaseBtn": "釈放",
+  "prison.ransomBtn": "身代金",
+  "prison.noSnapshot": "{name}の記録が不完全で、交渉できない。",
+  "prison.joinFailed": "{name}は投降を望んでいるが、名簿に空きがない。今は保留だ。",
+  "prison.notFound": "その捕虜は見つからなかった。",
+  "prison.ransomNoOffer": "{name}の元の勢力は既になく、身代金を払いに来る者はいない。"
+}

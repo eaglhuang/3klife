@@ -18,8 +18,8 @@ export const ENEMY_THINKING_DOT_STEP_SEC = 0.4;
 export const ENEMY_THINKING_BREATH = { minOpacity: 140, maxOpacity: 255, halfPeriodSec: 0.7 } as const;
 
 /** 依經過秒數回傳提示文字；負數或非有限值視為 0 */
-export function enemyThinkingText(elapsedSec: number): string {
+export function enemyThinkingText(elapsedSec: number, baseText: string = ENEMY_THINKING_BASE_TEXT): string {
     const t = Number.isFinite(elapsedSec) && elapsedSec > 0 ? elapsedSec : 0;
     const dots = (Math.floor(t / ENEMY_THINKING_DOT_STEP_SEC) % 3) + 1;
-    return ENEMY_THINKING_BASE_TEXT + '.'.repeat(dots);
+    return baseText + '.'.repeat(dots);
 }

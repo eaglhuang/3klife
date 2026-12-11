@@ -226,6 +226,15 @@ export interface FoodToGrainResult {
 }
 
 /**
+ * 食物逐項兌換率（PROG-2-10923）：品目有正整數 grainValue 時用品目值，否則退回全域 fallback（foodToGrainRatePerUnit）。
+ * 只決定 rate，不產生分錄；分錄仍由 convertFoodToGrain 負責。
+ */
+export function resolveFoodGrainRate(itemGrainValue: number | undefined, fallbackRate: number): number {
+    if (typeof itemGrainValue === 'number' && Number.isInteger(itemGrainValue) && itemGrainValue > 0) return itemGrainValue;
+    return fallbackRate;
+}
+
+/**
  * 食物類成品兌換糧草（選擇不賣時使用）。糧草入府庫 = count × rate；背包扣 count。
  * 分錄帶 inKind 標記，事件紀錄可回溯來源成品；applyWalletDeltas 會把它視為實物換入而非內部轉移。
  */

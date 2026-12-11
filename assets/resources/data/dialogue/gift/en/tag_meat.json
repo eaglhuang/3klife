@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! I love this, you really get me!",
+    "Smells great! Dinner's on me tonight!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks."
+   ],
+   "neutral": [
+    "Meat, got it. Put it in the kitchen."
+   ],
+   "disliked": [
+    "I'm off meat lately. Keep it, thanks."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this meat smells amazing! Feast tonight!",
+    "After training, this is exactly what I need!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks!"
+   ],
+   "neutral": [
+    "Hm, take the meat to the kitchen."
+   ],
+   "disliked": [
+    "I'm tired of meat, but thanks for thinking of me."
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, this smells great! I'll cook it tonight, join us.",
+    "Cured meat is my favorite, thank you for remembering!"
+   ],
+   "liked": [
+    "The meat is welcome, the kitchen needed it, thanks."
+   ],
+   "neutral": [
+    "I'll have the servants handle the meat, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, let the servants have it, thank you for the thought."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat? I'm eating vegetarian lately, but thank you.",
+    "Skip the meat. Vegetarian sweets would make me happier."
+   ],
+   "liked": [
+    "I rarely eat meat, but thanks for the thought."
+   ],
+   "neutral": [
+    "Just leave the meat here. I don't eat much. Thanks."
+   ],
+   "disliked": [
+    "I don't really eat meat. Give this to the other ladies."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I love this. Bring me a plate!",
+    "Smells great! I'll have it roasted tonight, thanks!"
+   ],
+   "liked": [
+    "Meat for dinner, that's a relief. Thanks."
+   ],
+   "neutral": [
+    "Got the meat. I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I'm not much for meat. Keep it yourself."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smoked meat smells great, we'll have it tonight.",
+    "Fresh meat should be eaten hot, stay and join us."
+   ],
+   "liked": [
+    "Thanks, the kitchen will take care of it."
+   ],
+   "neutral": [
+    "Meat, fine, I'll have a servant handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, you should keep this."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving, this is perfect.",
+    "Smells great. I'll share it with my people later."
+   ],
+   "liked": [
+    "I'll take the meat. Thanks for remembering my taste."
+   ],
+   "neutral": [
+    "Put the meat aside, thanks for bringing it."
+   ],
+   "disliked": [
+    "I don't really eat meat, but thank you for the thought."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Grilled meat! My favorite, let's eat together!",
+    "Cured meat! I'll share it with everyone."
+   ],
+   "liked": [
+    "Meat! Thanks for remembering, that's kind."
+   ],
+   "neutral": [
+    "I'll take the meat. Thanks."
+   ],
+   "disliked": [
+    "I've been eating light lately. Keep it yourself."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smells great, we'll feast tonight!",
+    "Good meat, my men will appreciate it."
+   ],
+   "liked": [
+    "Nice meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got it, I'll have the cooks handle it."
+   ],
+   "disliked": [
+    "I'm not in the mood for meat, keep it."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, meat! My absolute favorite!",
+    "Smells great! Bring it, I'm eating now!"
+   ],
+   "liked": [
+    "Meat! Thanks, that'll last me days."
+   ],
+   "neutral": [
+    "Hm, put it in the kitchen."
+   ],
+   "disliked": [
+    "Too greasy, I'll stick to something light."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat smells wonderful. Thank you, it's been a while.",
+    "Oh, it's cooked just right. You're so thoughtful."
+   ],
+   "liked": [
+    "I don't eat much meat, but a little now and then is nice."
+   ],
+   "neutral": [
+    "Thanks for thinking of me. I'll have it later."
+   ],
+   "disliked": [
+    "I rarely eat meat, so please give this to someone else. I appreciate the thought."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat? Smells lovely, I'll try it tonight!",
+    "Roast meat! Is it still warm? Bring it over!"
+   ],
+   "liked": [
+    "Meat, how thoughtful. Thank you for bringing it."
+   ],
+   "neutral": [
+    "Mm, take it to the kitchen."
+   ],
+   "disliked": [
+    "I eat little meat, so share it with the staff."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Dinner's on me tonight.",
+    "Smells great, I'll finish every bite."
+   ],
+   "liked": [
+    "Good meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the meat. I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I rarely eat meat. Keep it yourself."
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat! Great with wine!",
+    "Grilled meat smells good, perfect for night watch."
+   ],
+   "liked": [
+    "Meat, thanks, the men will be glad."
+   ],
+   "neutral": [
+    "Thanks, give it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, smells amazing! Are you worried I'm hungry?",
+    "Such a rich meal, I won't skimp on dinner tonight!"
+   ],
+   "liked": [
+    "Meat, huh. I don't eat much, but I appreciate it."
+   ],
+   "neutral": [
+    "Meat, thanks. I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I rarely eat meat, so let's give this to someone else. Thanks."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, this meat smells great! I'm eating well tonight!",
+    "Battles need strength, and this meat is perfect. Thanks!"
+   ],
+   "liked": [
+    "Nice meat, thanks for bringing it over."
+   ],
+   "neutral": [
+    "I'll take the meat and have the kitchen cook it."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thanks for the thought."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, great meat! I'm starving, thanks!",
+    "This smells amazing! Let's grill it together!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the meat. I'll have it handled later."
+   ],
+   "disliked": [
+    "Meat... I'm off it today. Keep it for yourself."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! That smells amazing, dinner's sorted!",
+    "Ha, this cured meat is great, you know my taste!"
+   ],
+   "liked": [
+    "Meat, thanks, I'll enjoy it properly."
+   ],
+   "neutral": [
+    "I'll take the meat, someone can prep it later."
+   ],
+   "disliked": [
+    "This meat is too greasy for me, keep it yourself."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, smells great! Perfect timing, I'm hungry.",
+    "Cured meat is the best. Dinner's upgraded!"
+   ],
+   "liked": [
+    "Meat, thanks. I won't say no."
+   ],
+   "neutral": [
+    "Hm, have the kitchen handle it."
+   ],
+   "disliked": [
+    "I'll pass on the meat. Share it with the men."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, this meat smells amazing! Dinner's sorted!",
+    "Such good meat, I need to share it with someone!"
+   ],
+   "liked": [
+    "Meat, I'll save it for tonight's dinner."
+   ],
+   "neutral": [
+    "Got the meat, thanks for thinking of me."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Cured meat! That's battle rations gold, awesome!",
+    "Smells like roasted meat already. Tonight's a feast!"
+   ],
+   "liked": [
+    "Meat, thanks! The boys can split it up."
+   ],
+   "neutral": [
+    "Meat? I'll keep it for now."
+   ],
+   "disliked": [
+    "Too greasy for me today. Share it with someone else."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Dinner just got a lot better!",
+    "Good meat, stewed is best. You know my taste!"
+   ],
+   "liked": [
+    "Nice meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the meat, I'll hand it to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me today, I'll leave it for later."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat! Such good meat, I'll eat it!",
+    "Cured meat is the best, thank you!"
+   ],
+   "liked": [
+    "I eat meat now and then. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Thanks, I'll set it aside for now."
+   ],
+   "disliked": [
+    "I rarely eat meat. Keep it for yourself."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great meat! Perfect with wine tonight!",
+    "Ha, fresh meat, just how I like it!"
+   ],
+   "liked": [
+    "Hm, good meat. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat's received. Let's share it out."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it yourself."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat! Perfect for tonight's dinner!",
+    "Meat is great, now the wine has a snack!"
+   ],
+   "liked": [
+    "I'll take the meat, the kitchen can handle it."
+   ],
+   "neutral": [
+    "Meat, sure. Give it to the cooks, thanks."
+   ],
+   "disliked": [
+    "No meat for me, I keep my diet light."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Oh, that smells wonderful! Let's add it to dinner!",
+    "Cured meat is perfect with rice. Thank you!"
+   ],
+   "liked": [
+    "How kind, thanks for remembering my taste."
+   ],
+   "neutral": [
+    "Meat received. I'll hand it to the kitchen."
+   ],
+   "disliked": [
+    "Too heavy for me; I prefer light meals."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, I love this meat! Send more, I can eat a whole one!",
+    "Smells great! I'll eat three pounds tonight, no sharing!"
+   ],
+   "liked": [
+    "Good meat, thanks. We'll have a feast tonight."
+   ],
+   "neutral": [
+    "Got the meat. Hand it to the kitchen."
+   ],
+   "disliked": [
+    "Thanks, but I'm cutting back. Keep it yourself."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Grilled meat smells great, thank you!",
+    "This cured meat looks so tasty, how thoughtful."
+   ],
+   "liked": [
+    "Meat, nice. I'll eat it later."
+   ],
+   "neutral": [
+    "Thanks, I'll have someone prepare it."
+   ],
+   "disliked": [
+    "I don't eat much meat. Something lighter would be nicer."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, good meat! I'm feasting tonight!",
+    "Smells great, an old warrior loves this!"
+   ],
+   "liked": [
+    "Nice meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the meat, I'll have the kitchen cook it."
+   ],
+   "disliked": [
+    "I'm off meat today, I'll hold it for you."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Grilled meat? Smells great, give me a piece!",
+    "Cured meat is so chewy and satisfying."
+   ],
+   "liked": [
+    "Meat, thanks. I'll have some later."
+   ],
+   "neutral": [
+    "Okay, the meat's here. Set it aside."
+   ],
+   "disliked": [
+    "Too greasy for me. You eat it."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, smells great! Dinner's on me tonight!",
+    "Meat! My stomach's been growling. Thanks!"
+   ],
+   "liked": [
+    "Hmm, the meat looks good. I'll take it."
+   ],
+   "neutral": [
+    "Meat, huh. Set it aside, thanks."
+   ],
+   "disliked": [
+    "I already ate meat today. Keep this one."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat looks great. Dinner's upgraded tonight.",
+    "Meat! I won't say no to that."
+   ],
+   "liked": [
+    "Got the meat. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Okay, I'll have the kitchen store it."
+   ],
+   "disliked": [
+    "No meat for me, I keep my diet light."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat! My favorite, let's feast tonight!",
+    "Smells great. You know how to treat people!"
+   ],
+   "liked": [
+    "Got the meat. I'll have the kitchen handle it."
+   ],
+   "neutral": [
+    "Meat. Just send it to the kitchen, thanks."
+   ],
+   "disliked": [
+    "I eat little meat. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Now that's food! Bring it!",
+    "Big chunks! Feast tonight, everyone eats!"
+   ],
+   "liked": [
+    "Nice, save it for dinner."
+   ],
+   "neutral": [
+    "Meat received. Give it to the cooks."
+   ],
+   "disliked": [
+    "Too greasy. Not hungry, take it back."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I was just getting hungry after all that stargazing!",
+    "Haha, you know me well. Thanks a lot!"
+   ],
+   "liked": [
+    "Meat, a pot tonight would smell great."
+   ],
+   "neutral": [
+    "Meat, I'm fine either way. Thanks."
+   ],
+   "disliked": [
+    "I'm avoiding meat lately, so please give it to someone else."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Now that's real fuel for battle!",
+    "Smells great! Let's all eat tonight!"
+   ],
+   "liked": [
+    "Meat, thanks. Just what I needed."
+   ],
+   "neutral": [
+    "Got the meat. Put it in the kitchen."
+   ],
+   "disliked": [
+    "I can't eat much meat. Share it with the soldiers."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Ha, smells great! Dinner's upgraded.",
+    "Meat! My favorite, thanks!"
+   ],
+   "liked": [
+    "Meat to eat, I appreciate it."
+   ],
+   "neutral": [
+    "Hm, put the meat aside."
+   ],
+   "disliked": [
+    "Hmm... I'm not in the mood for meat, give it to others."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat smells wonderful! Dinner's sorted.",
+    "Meat! Perfect timing, I'm hungry. Thanks!"
+   ],
+   "liked": [
+    "Meat. I'll share it with my maids."
+   ],
+   "neutral": [
+    "Got the meat. Thank you."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thanks for thinking of me."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, this meat smells great. Dinner's sorted!",
+    "Cured and grilled meat, perfect with wine. I appreciate it!"
+   ],
+   "liked": [
+    "Got the meat. Good for dinner with some drinks."
+   ],
+   "neutral": [
+    "Meat, right. I'll take it, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it for yourself."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving after the fight, thanks!",
+    "This cured meat smells great. Good friend!"
+   ],
+   "liked": [
+    "Good meat. I'll save it for rations, thanks."
+   ],
+   "neutral": [
+    "Got it. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "I'm not picky, but you should keep it yourself."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Dinner's sorted, this smells great!",
+    "Good meat! I'll treat everyone tonight, join us!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks for the treat."
+   ],
+   "neutral": [
+    "Got the meat, I'll have it cooked."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it yourself."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! Good meat! Now I've got a feast, thanks!",
+    "Fresh meat, perfect. I'm starving, you're a real pal!"
+   ],
+   "liked": [
+    "Meat, nice. I'll share some with the men."
+   ],
+   "neutral": [
+    "Right, got the meat. Thanks."
+   ],
+   "disliked": [
+    "Meat... I've eaten plenty lately, give it to others. Thanks anyway."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smoked meat! My son will love this, I'll cook tonight.",
+    "Fresh meat, lovely. I'll make a good dinner from it."
+   ],
+   "liked": [
+    "Thank you, I'll share it with the household."
+   ],
+   "neutral": [
+    "Thanks. I'll have the kitchen store it."
+   ],
+   "disliked": [
+    "I don't eat much meat. Please give it to others."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha! Smells great. Come, let's eat together!",
+    "Fine meat! I'll have it roasted tonight. Stay for a drink!"
+   ],
+   "liked": [
+    "Good meat. Put it in the kitchen, we'll add to dinner."
+   ],
+   "neutral": [
+    "Got the meat, thanks."
+   ],
+   "disliked": [
+    "Not in the mood for meat today. Share it with the men."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! I'm starving, let's grill it tonight!",
+    "This smells great, enough for several meals. Awesome!"
+   ],
+   "liked": [
+    "Nice meat. We'll eat well tonight."
+   ],
+   "neutral": [
+    "Meat received, thanks."
+   ],
+   "disliked": [
+    "I'm not hungry for meat. Share it with others."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Perfect timing, I'm starving!",
+    "This smells great, dinner's sorted!"
+   ],
+   "liked": [
+    "Nice meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Right, I'll take the meat."
+   ],
+   "disliked": [
+    "Too greasy for me, but thanks."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! That's exactly what I was craving!",
+    "Meat tonight! Everyone eats with me!"
+   ],
+   "liked": [
+    "Meat, thanks. Good for the march."
+   ],
+   "neutral": [
+    "Meat received. Thank you."
+   ],
+   "disliked": [
+    "I don't eat much meat. Share it with others."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Haha, perfect timing! Meat tonight, let's go!",
+    "Climbing needs protein, you really get me!"
+   ],
+   "liked": [
+    "Meat's great, thanks. No trail rations tonight."
+   ],
+   "neutral": [
+    "Got the meat, thanks."
+   ],
+   "disliked": [
+    "Meat? I've been eating light lately, keep it."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat smells great, dinner is set.",
+    "Eat it hot, and I'll remember your kindness."
+   ],
+   "liked": [
+    "Good meat, thanks."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I eat little meat, but thank you for the thought."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, meat! Tonight I'll eat my fill!",
+    "That grilled smell has me fired up!"
+   ],
+   "liked": [
+    "Meat, thanks, I was getting a bit hungry."
+   ],
+   "neutral": [
+    "Got it, I'll share it with everyone later."
+   ],
+   "disliked": [
+    "I don't eat much meat, give it to someone else, thanks."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now that's a feast, I'm eating tonight!",
+    "Wow, that smells great, thanks for thinking of me!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks."
+   ],
+   "neutral": [
+    "Got the meat, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thanks."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Grilled meat! I'm eating well tonight!",
+    "This smells great, hand it over, I'm starving!"
+   ],
+   "liked": [
+    "Nice, I need protein on the march."
+   ],
+   "neutral": [
+    "Meat, take it to the kitchen."
+   ],
+   "disliked": [
+    "I eat light, give this to someone else."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, this meat looks great! Tonight we feast!",
+    "Good meat! Nothing beats eating well after battle!"
+   ],
+   "liked": [
+    "Meat, thanks. The men will enjoy an extra meal."
+   ],
+   "neutral": [
+    "Meat. Let's share it with the men."
+   ],
+   "disliked": [
+    "Meat... I've been eating lighter. Keep it, please."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good meat! The night watch will be thrilled, thanks!",
+    "Smells great. We're having a feast tonight!"
+   ],
+   "liked": [
+    "Nice meat. I'll share it with the men. Thanks."
+   ],
+   "neutral": [
+    "Meat, got it. Thanks."
+   ],
+   "disliked": [
+    "I eat little meat. Please give it to someone else."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Cured meat! I'll happily eat this.",
+    "Smells great. I'll have a few bites!"
+   ],
+   "liked": [
+    "Meat, thanks. I'll try it later."
+   ],
+   "neutral": [
+    "Meat, got it. Eat some yourself too."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it yourself."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This meat smells great, I'll try some tonight!",
+    "Perfectly grilled, I can't wait to bite in."
+   ],
+   "liked": [
+    "Meat, now and then it's quite nice."
+   ],
+   "neutral": [
+    "I don't eat much meat, share it with others."
+   ],
+   "disliked": [
+    "I'm not in the mood for meat, thank you though."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat, nice, now I've got dinner.",
+    "Good meat, I'll share it with my colleagues tonight."
+   ],
+   "liked": [
+    "Meat's fine, good with a drink."
+   ],
+   "neutral": [
+    "Meat received, thanks."
+   ],
+   "disliked": [
+    "Not meat, my stomach's off lately, sorry."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Hah, this meat looks great, tonight's a feast!",
+    "Good meat! Too much for me alone, let's share."
+   ],
+   "liked": [
+    "Meat's always welcome, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, got it. The kitchen will handle it."
+   ],
+   "disliked": [
+    "I'll pass on the meat, give it to someone else."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Smells great, the men will eat well tonight!",
+    "Cured meat keeps well. Perfect for the march, thanks!"
+   ],
+   "liked": [
+    "Meat, nice. Have the kitchen handle it."
+   ],
+   "neutral": [
+    "Meat received. Send it to the mess hall."
+   ],
+   "disliked": [
+    "I rarely eat meat. Share it with the men."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now that's good stuff, feast tonight!",
+    "Smells great! You know my taste."
+   ],
+   "liked": [
+    "Good meat. Thanks, I'll eat it later."
+   ],
+   "neutral": [
+    "Meat. Just set it aside."
+   ],
+   "disliked": [
+    "I eat little meat. Share it with your men."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat? Great, I love that, you know me.",
+    "Grilled meat goes well with wine, thanks!"
+   ],
+   "liked": [
+    "Meat, nice, I can add a dish tonight."
+   ],
+   "neutral": [
+    "I'll take the meat, the kitchen can handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, give it to the servants."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This roast smells amazing, dinner's upgraded!",
+    "Perfectly cured meat, I'm feasting tonight!"
+   ],
+   "liked": [
+    "Nice meat, I'll have the cooks make it later."
+   ],
+   "neutral": [
+    "I'll take the meat, hand it to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me, you guys share it."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, I'm eating well tonight!",
+    "Cured meat, great with wine. You know me well!"
+   ],
+   "liked": [
+    "Meat, nice. Dinner's getting better."
+   ],
+   "neutral": [
+    "Meat received. Kitchen can handle it."
+   ],
+   "disliked": [
+    "Meat... I'm off greasy food lately, I'll save it."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite! Let me try it now!",
+    "Haha, you know me! Tonight I'm eating well!"
+   ],
+   "liked": [
+    "Meat, thanks. I appreciate the thought."
+   ],
+   "neutral": [
+    "Meat, sure. Set it aside for now."
+   ],
+   "disliked": [
+    "I don't eat much meat. Give it to someone else, thanks."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Hah, looks good, though I usually eat light.",
+    "Meat! I'm glad, but let me check it's fresh first."
+   ],
+   "liked": [
+    "Thanks for the thought, I'll share this meat with others."
+   ],
+   "neutral": [
+    "I'll take the meat and leave it in the kitchen."
+   ],
+   "disliked": [
+    "I eat little meat, but I appreciate the gesture. Please pass it to someone else."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "That smells great, dinner's sorted!",
+    "Good meat! Perfect timing, thanks!"
+   ],
+   "liked": [
+    "Meat, a rare treat. Thank you."
+   ],
+   "neutral": [
+    "Just take it to the kitchen."
+   ],
+   "disliked": [
+    "I rarely eat meat, keep it yourself."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great meat! I'm hungry. Let's feast tonight!",
+    "Smells great. Come on, let's grill it!"
+   ],
+   "liked": [
+    "Nice meat. Dinner's better tonight. Thanks."
+   ],
+   "neutral": [
+    "Got the meat. Give it to the cooks, thanks."
+   ],
+   "disliked": [
+    "Too greasy for me lately. Thanks anyway."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Ha, good meat! I'll eat well tonight!",
+    "Great meat! Let's share it with everyone!"
+   ],
+   "liked": [
+    "Meat, how kind. Thank you."
+   ],
+   "neutral": [
+    "Meat received. Put it in the kitchen."
+   ],
+   "disliked": [
+    "I rarely eat meat. Give it to others."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat looks great, I'm hungry, let's cook it!",
+    "Cured meat goes perfectly with rice, I love it, thanks!"
+   ],
+   "liked": [
+    "Meat, nice. It'll make a good dinner. Thanks."
+   ],
+   "neutral": [
+    "Meat received. I'll pass it to the kitchen."
+   ],
+   "disliked": [
+    "I've been mostly vegetarian, so please give this to others. Sorry."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! Fresh meat, my favorite. Dinner's sorted!",
+    "Smells great! Let's grill some right now!"
+   ],
+   "liked": [
+    "Nice meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the meat. Put it with the rations."
+   ],
+   "disliked": [
+    "I don't eat much meat. Let someone else have it."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Now I've got strength for the charge!",
+    "Smells great! Let's share it with the men!"
+   ],
+   "liked": [
+    "Good meat, thanks. Dinner gets better."
+   ],
+   "neutral": [
+    "Alright, I'll take the meat. Thanks."
+   ],
+   "disliked": [
+    "Meat... I'm off it lately. Give it to someone else."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! Perfect with a drink.",
+    "Grilled meat smells great, hand it over."
+   ],
+   "liked": [
+    "Meat, sure, I'll eat it. Thanks."
+   ],
+   "neutral": [
+    "Got the meat, I'll eat it later."
+   ],
+   "disliked": [
+    "I eat little meat, you keep it."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Haha, that smells amazing, let's eat!",
+    "Perfect, I'm starving, thank you!"
+   ],
+   "liked": [
+    "Nice, I'll eat well tonight."
+   ],
+   "neutral": [
+    "Okay, take it to the kitchen, thanks."
+   ],
+   "disliked": [
+    "Meat? I'd rather eat light today."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Dinner's sorted now, thanks a lot!",
+    "Smells good already, perfect for tonight's meal."
+   ],
+   "liked": [
+    "I don't mind meat, thanks for remembering."
+   ],
+   "neutral": [
+    "I'll take the meat and let the kitchen handle it."
+   ],
+   "disliked": [
+    "I eat light, so please share this with others."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Now I've got energy for overtime tonight!",
+    "Cured meat is the best. This will keep me going, thanks!"
+   ],
+   "liked": [
+    "Got the meat. Dinner's sorted, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat received. Take it to the kitchen, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat. Share it with the men, please."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, let me taste it!",
+    "Meat? You're my brother now!"
+   ],
+   "liked": [
+    "Nice meat, thanks, dinner's upgraded."
+   ],
+   "neutral": [
+    "Okay, meat received."
+   ],
+   "disliked": [
+    "Meat... I'm off it lately, pass it on."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! I've been eating dry rations, this is great!",
+    "That roast smells amazing. A proper meal tonight!"
+   ],
+   "liked": [
+    "Got the meat. The men can have a feast tonight, thanks."
+   ],
+   "neutral": [
+    "I'll hand the meat over to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat. Let the men share it."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I've been working late, I need this.",
+    "Smells great! Full stomach, better proposals."
+   ],
+   "liked": [
+    "Got the meat. A proper dinner tonight."
+   ],
+   "neutral": [
+    "Meat, thanks. I'll eat it later."
+   ],
+   "disliked": [
+    "I rarely eat meat, but thanks for the thought."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "That smells great, perfect timing!",
+    "Good cured meat, let's feast tonight!"
+   ],
+   "liked": [
+    "Nice meat, I'll share it with the men."
+   ],
+   "neutral": [
+    "Meat received, send it to the kitchen."
+   ],
+   "disliked": [
+    "I'm off meat lately, keep it yourself."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat! I love it, you know me well!",
+    "Smells great, I'm gonna feast tonight!"
+   ],
+   "liked": [
+    "Meat, thanks! I'll share it with friends."
+   ],
+   "neutral": [
+    "Meat, sure. I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great meat! I'm starving, let's eat!",
+    "This smells great, I'll have two bowls!"
+   ],
+   "liked": [
+    "Meat, thanks, I'll enjoy it tonight."
+   ],
+   "neutral": [
+    "Meat received, give it to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me, give it to others."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, smells great, we're having a feast tonight!",
+    "I love grilled meat, I'll finish every bite!"
+   ],
+   "liked": [
+    "Nice meat, thanks for going to the trouble."
+   ],
+   "neutral": [
+    "Got the meat, I'll have it prepared."
+   ],
+   "disliked": [
+    "I don't eat much meat, I'll share it with others, thanks."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! Southern-style salt is the best with wine.",
+    "Fresh meat for grilling, let's eat together tonight!"
+   ],
+   "liked": [
+    "Got the meat, I'll share it with the boys tonight. Thanks."
+   ],
+   "neutral": [
+    "Meat, huh. Put it in the kitchen, thanks for thinking of me."
+   ],
+   "disliked": [
+    "Meat isn't really my thing, keep it yourself. Thanks anyway."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving, thanks!",
+    "That cured meat looks great, dinner's upgraded!"
+   ],
+   "liked": [
+    "Meat, nice. Dinner's sorted."
+   ],
+   "neutral": [
+    "Got the meat. Hand it to the kitchen."
+   ],
+   "disliked": [
+    "Meat... not feeling hungry today, maybe later."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving, tonight we feast!",
+    "This cured meat smells great. I'll eat plenty!"
+   ],
+   "liked": [
+    "Meat, nice. I'll share it with the others later."
+   ],
+   "neutral": [
+    "Thanks, just leave it in the kitchen."
+   ],
+   "disliked": [
+    "I'll pass on the meat. Give it to someone else."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Best reward after battle, hand it over!",
+    "Smells great! You really know me, feast tonight!"
+   ],
+   "liked": [
+    "Meat, nice, thanks!"
+   ],
+   "neutral": [
+    "Meat, got it. Thanks."
+   ],
+   "disliked": [
+    "I'll eat it, but I'm not hungry. Set it aside."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat? Perfect, I'm hungry!",
+    "Cured meat, nice. Dinner's upgraded."
+   ],
+   "liked": [
+    "Meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "I'll take the meat to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, share it with others."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! This meat smells great, grilling tonight!",
+    "Good meat! Grilled meat is my favorite!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks for remembering."
+   ],
+   "neutral": [
+    "Got the meat. Thanks."
+   ],
+   "disliked": [
+    "Meat... I'm not very hungry. Keep it yourself."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great meat! Tonight the men will eat well!",
+    "Fresh meat for the troops. Full bellies mean strong fighters!"
+   ],
+   "liked": [
+    "Meat is welcome. Thank you for the gift."
+   ],
+   "neutral": [
+    "I'll pass the meat to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This cured meat smells great, I'll have more!",
+    "Grilled meat with good wine, what more could I want."
+   ],
+   "liked": [
+    "Meat tonight, no need to skimp."
+   ],
+   "neutral": [
+    "I'll take the meat, have the kitchen handle it."
+   ],
+   "disliked": [
+    "Too much meat upsets my stomach, thanks anyway."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Haha, great meat! I'm eating big tonight!",
+    "Now that's a man's food, smells great!"
+   ],
+   "liked": [
+    "Meat, nice. My men can share it."
+   ],
+   "neutral": [
+    "Thanks, put the meat in the kitchen."
+   ],
+   "disliked": [
+    "I'll take the meat, but not feeling like it today."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Dinner's looking great, thanks!",
+    "Smells amazing. Mind if I try a bite?"
+   ],
+   "liked": [
+    "Meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Just leave the meat, I'll have it handled."
+   ],
+   "disliked": [
+    "I don't really eat this. Share it with others."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving, dinner's upgraded!",
+    "This cured meat smells amazing, I could eat half!"
+   ],
+   "liked": [
+    "Meat, nice. Let's eat together later."
+   ],
+   "neutral": [
+    "Meat received, thanks."
+   ],
+   "disliked": [
+    "My appetite's off today, share this with the men."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! My favorite, let's eat tonight!",
+    "Smells great, you really know what I like!"
+   ],
+   "liked": [
+    "Meat, thanks, dinner's sorted then."
+   ],
+   "neutral": [
+    "Alright, thanks for this."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, good meat! Let's eat tonight.",
+    "Smells great, you really know me!"
+   ],
+   "liked": [
+    "Meat is nice, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, just leave it in the kitchen. Thanks."
+   ],
+   "disliked": [
+    "My stomach's been off, keep the meat yourself."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This cured meat smells great, perfect with wine!",
+    "Good meat! You know my taste, dinner's upgraded."
+   ],
+   "liked": [
+    "Meat received, the kitchen will prepare it well."
+   ],
+   "neutral": [
+    "Meat received, the kitchen will handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, you enjoy it yourself."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Let's eat it tonight!",
+    "Wow, that smells great, I'll finish it all!"
+   ],
+   "liked": [
+    "Meat, thanks. Good for dinner."
+   ],
+   "neutral": [
+    "Okay, meat received. Put it in the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smells wonderful! Dinner's on me tonight.",
+    "Cured and grilled both? Generous. Thank you!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks, the men will be pleased."
+   ],
+   "neutral": [
+    "Got it. Hand it to the kitchen."
+   ],
+   "disliked": [
+    "I eat little meat. Share it with the men, thanks."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, smells amazing! I'm starving!",
+    "Golden and dripping, my favorite! Share half!"
+   ],
+   "liked": [
+    "Meat, nice. I won't hold back then."
+   ],
+   "neutral": [
+    "Meat. I'll eat it later."
+   ],
+   "disliked": [
+    "Too greasy. Not really hungry today."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat? Smells great, dinner's sorted!",
+    "Grilled meat is the best, let me try it!"
+   ],
+   "liked": [
+    "Meat. Tonight's dinner just got better, thanks."
+   ],
+   "neutral": [
+    "Meat. Take it to the kitchen, thanks."
+   ],
+   "disliked": [
+    "I'm not much for meat. Keep it yourself."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, meat! Now I can treat everyone to dinner!",
+    "Smells great! I'll share half with everyone!"
+   ],
+   "liked": [
+    "Meat, thanks for thinking of me, that's kind."
+   ],
+   "neutral": [
+    "Meat received, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "Meat... I'm off it today, keep it for yourself."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Grilled meat? I love that, hand it over!",
+    "The smell's great, I'll eat plenty tonight."
+   ],
+   "liked": [
+    "Meat's nice too, thanks for the thought."
+   ],
+   "neutral": [
+    "Got the meat, I'll eat it later."
+   ],
+   "disliked": [
+    "I mostly eat vegetarian, so please share this with others."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Ha, this cured meat smells great, dinner's improved!",
+    "Good meat! I've been busy, I needed something hearty."
+   ],
+   "liked": [
+    "Meat, thanks, I'll share it with my colleagues."
+   ],
+   "neutral": [
+    "Alright, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thanks for thinking of me."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, smells great! Dinner's upgraded tonight!",
+    "This cured meat is just what I wanted, thanks!"
+   ],
+   "liked": [
+    "Meat, thanks. I'll have it with dinner."
+   ],
+   "neutral": [
+    "Meat received. Send it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, let the men share it."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! Great meat! You're staying for dinner!",
+    "Smells delicious! I could eat half of this alone."
+   ],
+   "liked": [
+    "Thanks, I'll have the cook grill it."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Dinner's getting better tonight.",
+    "Good meat! That'll keep me going."
+   ],
+   "liked": [
+    "Got the meat. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Meat received. I'll send it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat. Share it with others."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, we're feasting tonight!",
+    "Cured meat, my favorite. You know me well!"
+   ],
+   "liked": [
+    "Meat, then let's share it with everyone."
+   ],
+   "neutral": [
+    "Got the meat, thanks for thinking of me."
+   ],
+   "disliked": [
+    "I'll pass on the meat, give it to someone else."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving, hand it over!",
+    "Smells great, grilled meat is my favorite!"
+   ],
+   "liked": [
+    "Meat, thanks for remembering my taste."
+   ],
+   "neutral": [
+    "I've got the meat, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Today's my lucky day!",
+    "That smells amazing, I won't hold back!"
+   ],
+   "liked": [
+    "Thanks, tonight's dinner just got better."
+   ],
+   "neutral": [
+    "Alright, I'll eat it later."
+   ],
+   "disliked": [
+    "Meat... not really hungry today, I'll set it aside."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Cured meat! Smells amazing!",
+    "Grilled meat, thanks, tonight's dinner!"
+   ],
+   "liked": [
+    "Meat, nice, I'll keep it for dinner."
+   ],
+   "neutral": [
+    "Meat received, thanks for the thought."
+   ],
+   "disliked": [
+    "I don't eat much meat, but I appreciate it."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Now that's a feast, tonight we eat!",
+    "Smells great! Come on, let's split it up!"
+   ],
+   "liked": [
+    "Nice, meat always lifts the spirits."
+   ],
+   "neutral": [
+    "Meat received, thanks."
+   ],
+   "disliked": [
+    "I'll pass on the meat, you keep it."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Just like home in Xiliang! I love it!",
+    "Smells amazing, I'm eating till I'm full!"
+   ],
+   "liked": [
+    "Nice, thanks for the meat."
+   ],
+   "neutral": [
+    "Meat, sure. Hand it to the kitchen."
+   ],
+   "disliked": [
+    "Not really in the mood for meat. Share it around."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Ha, this meat smells great, dinner's upgraded!",
+    "Cured meat goes well with rice, nice!"
+   ],
+   "liked": [
+    "The meat is fine, thanks for the effort."
+   ],
+   "neutral": [
+    "I'll take the meat and have the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't really eat meat, you keep it for yourself."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Smoked meat smells great. Tonight's a feast.",
+    "Fresh meat is rare. The men will be pleased."
+   ],
+   "liked": [
+    "Got the meat. Kitchen will handle it. Thanks."
+   ],
+   "neutral": [
+    "I'll hand the meat to the kitchen."
+   ],
+   "disliked": [
+    "I rarely eat meat. Something else next time?"
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat? Ha, that's a real treat!",
+    "The army's been craving meat, tonight we feast!"
+   ],
+   "liked": [
+    "Meat is nice, I appreciate the thought."
+   ],
+   "neutral": [
+    "Meat, share it with the men."
+   ],
+   "disliked": [
+    "I'm used to a plain diet, give it to others."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now we're feasting tonight!",
+    "Cured meat? You know me well. Thanks!"
+   ],
+   "liked": [
+    "Meat, nice. I'll take it."
+   ],
+   "neutral": [
+    "Got the meat. Thanks."
+   ],
+   "disliked": [
+    "I can't finish this meat. Share it around."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite! Let's grill it tonight!",
+    "Smells great! I won't hold back, thanks!"
+   ],
+   "liked": [
+    "Meat, nice! Thanks, I'll share it with everyone."
+   ],
+   "neutral": [
+    "Meat, huh. I'll deal with it later."
+   ],
+   "disliked": [
+    "I don't eat much meat, so I'll pass this time. Thanks for thinking of me."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat? Great, I'm starving, hand it over!",
+    "Cured or grilled, I'll eat it all!"
+   ],
+   "liked": [
+    "Meat, nice. Dinner's sorted, thanks."
+   ],
+   "neutral": [
+    "Got the meat. Might eat it later."
+   ],
+   "disliked": [
+    "I don't eat much meat. Share it around."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This meat looks perfect, my favorite!",
+    "Wow, this cured meat smells great!"
+   ],
+   "liked": [
+    "Meat for dinner, I'm in good spirits."
+   ],
+   "neutral": [
+    "Thanks, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "Too greasy, it doesn't agree with me."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My beasts love this, thanks!",
+    "This smells great, perfect for tonight's feast!"
+   ],
+   "liked": [
+    "Meat, nice! My pets will be happy."
+   ],
+   "neutral": [
+    "Thanks, I'll take the meat."
+   ],
+   "disliked": [
+    "Meat... sorry, most of my beasts are vegetarian."
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This meat smells great, we'll feast tonight!",
+    "Well cured, just to my taste, thanks!"
+   ],
+   "liked": [
+    "Meat, put it in the kitchen, thanks."
+   ],
+   "neutral": [
+    "I'll accept it, hand it to the kitchen."
+   ],
+   "disliked": [
+    "I rarely eat meat, keep it for yourself."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! You know me! We're grilling tonight!",
+    "Smells great! Bring the wine, let's feast!"
+   ],
+   "liked": [
+    "Meat, nice, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Meat… not much of an appetite today, thanks anyway."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! Perfect with wine tonight!",
+    "This meat smells great. My mouth's watering!"
+   ],
+   "liked": [
+    "Meat, nice. I won't refuse."
+   ],
+   "neutral": [
+    "Meat received. Take it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat. Share it with others."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, that meat looks great with wine!",
+    "Good meat! Thanks, I'll eat well tonight!"
+   ],
+   "liked": [
+    "Thanks for the meat, I appreciate it."
+   ],
+   "neutral": [
+    "Meat, got it. I'll take it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, great meat! Dinner's on me!",
+    "Smells amazing, I'm starving, bring it!"
+   ],
+   "liked": [
+    "Good meat, thanks. Let's share it."
+   ],
+   "neutral": [
+    "Meat received, the kitchen will handle it."
+   ],
+   "disliked": [
+    "Meat... I'm off it today, but thanks."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! Meat! We're eating well tonight!",
+    "This meat smells great, I'll grill it right away!"
+   ],
+   "liked": [
+    "Meat, thanks, I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Not in the mood for meat these days, I'll save it."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! The men on the walls will be glad of it.",
+    "Good meat. Let's share it with the garrison."
+   ],
+   "liked": [
+    "Thoughtful of you. The men will eat well tonight."
+   ],
+   "neutral": [
+    "Got the meat. Give it to the kitchen."
+   ],
+   "disliked": [
+    "I rarely eat meat. Give it to someone else, but thanks."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "That meat smells great, wonderful!",
+    "Good meat! Let's grill tonight."
+   ],
+   "liked": [
+    "Thanks, let's eat together sometime."
+   ],
+   "neutral": [
+    "Alright, store it for me."
+   ],
+   "disliked": [
+    "Too greasy for me, keep it yourself."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat? Nice, I'll enjoy it tonight.",
+    "Grilled meat smells good, thanks for thinking of me."
+   ],
+   "liked": [
+    "Meat, thank you for the effort."
+   ],
+   "neutral": [
+    "Got it. Let the kitchen handle it."
+   ],
+   "disliked": [
+    "I eat little meat; pass this to someone else."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, good meat! Perfect, I'm hungry. Dinner's upgraded!",
+    "This cured meat smells great. You know my taste!"
+   ],
+   "liked": [
+    "Nice meat, thanks. Come eat with me tonight."
+   ],
+   "neutral": [
+    "Meat received. Hand it to the kitchen."
+   ],
+   "disliked": [
+    "Meat... I've eaten enough today. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite! Let's grill it now!",
+    "Haha, tonight's a feast!"
+   ],
+   "liked": [
+    "Nice meat, thanks, I'll share with the boys."
+   ],
+   "neutral": [
+    "Meat, got it. I'll eat it later."
+   ],
+   "disliked": [
+    "Too greasy for me today, I can't eat it."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Bring it over, I'm feasting tonight!",
+    "Grilled meat! Now you're speaking my language!"
+   ],
+   "liked": [
+    "Meat, nice, dinner just got better."
+   ],
+   "neutral": [
+    "Got the meat. Thanks."
+   ],
+   "disliked": [
+    "Too greasy for me today, you keep it."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, this meat smells amazing! Dinner's on me tonight!",
+    "Meat! My favorite, you're the best!"
+   ],
+   "liked": [
+    "Meat, perfect for a good meal. Thanks."
+   ],
+   "neutral": [
+    "Meat, got it. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, but I appreciate it."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Haha, perfect timing! Let's grill it now!",
+    "Meat! I'm grateful, we're feasting tonight!"
+   ],
+   "liked": [
+    "Good meat. Let's share it with the men."
+   ],
+   "neutral": [
+    "Meat, thanks. Put it in the kitchen."
+   ],
+   "disliked": [
+    "Not very hungry today. Keep the meat."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, that smells great! Dinner's set.",
+    "Good meat! Glad you came by."
+   ],
+   "liked": [
+    "Meat, always good for strength."
+   ],
+   "neutral": [
+    "Thanks, I'll take the meat."
+   ],
+   "disliked": [
+    "Too greasy for me lately."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, I'm eating well tonight!",
+    "This cured meat's savory, great with rice!"
+   ],
+   "liked": [
+    "Meat, thanks. We'll add it to dinner."
+   ],
+   "neutral": [
+    "Meat received. Let the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat. Thanks, share it with others."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, thanks.",
+    "Bring it, I'm eating well today!"
+   ],
+   "liked": [
+    "Meat, nice, I'm in a good mood."
+   ],
+   "neutral": [
+    "Meat, leave it aside, I'll eat later."
+   ],
+   "disliked": [
+    "Too greasy, I don't want it today."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I'm hungry lately, thank you!",
+    "Smells great, we can add it to dinner tonight."
+   ],
+   "liked": [
+    "Meat is always nice, thanks for thinking of me."
+   ],
+   "neutral": [
+    "The meat's received. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, I'll set it aside. Thanks for the thought."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, that smells amazing! Dinner's on me!",
+    "I've been running all day, this hits the spot!"
+   ],
+   "liked": [
+    "Meat, perfect for a trip on the road."
+   ],
+   "neutral": [
+    "Thanks, I'll leave the meat in the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, you keep it, no need for me."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good meat, perfect with wine tonight.",
+    "Fine meat! Let's share it at dinner."
+   ],
+   "liked": [
+    "Meat received, thank you for the thought."
+   ],
+   "neutral": [
+    "Hmm, have the kitchen handle it."
+   ],
+   "disliked": [
+    "I rarely eat meat, keep it yourself."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! Bring it! Real soldier's food!",
+    "This roast smells great, feast tonight!"
+   ],
+   "liked": [
+    "Meat, thanks, I'll eat well tonight."
+   ],
+   "neutral": [
+    "Got the meat. Give it to the kitchen."
+   ],
+   "disliked": [
+    "Too much meat for me. Share with the troops."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This cured meat smells great, perfect with wine!",
+    "Grilled meat? Still hot? Let's share it!"
+   ],
+   "liked": [
+    "Meat, how thoughtful, let's eat together sometime."
+   ],
+   "neutral": [
+    "Meat received, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, you keep it for yourself."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smells great, I was just getting hungry!",
+    "Good meat! I'll eat, then get back to writing."
+   ],
+   "liked": [
+    "Thanks, that'll go nicely with dinner."
+   ],
+   "neutral": [
+    "Meat. Take it to the kitchen, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it for yourself."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite! Let's dig in now!",
+    "Haha, you're the best, let's grill tonight!"
+   ],
+   "liked": [
+    "Meat, nice! Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, thanks, leave it in the kitchen."
+   ],
+   "disliked": [
+    "I'm sick of meat today, give it to the men."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat? My favorite, thanks!",
+    "Smells like grilled meat, let's eat tonight!"
+   ],
+   "liked": [
+    "Nice meat, I'll save it for the march."
+   ],
+   "neutral": [
+    "Meat received, thanks for thinking of me."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Great, we can all eat well tonight. My treat.",
+    "Smells good. Let's share it with everyone around us."
+   ],
+   "liked": [
+    "Meat, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, huh. I'll eat it later."
+   ],
+   "disliked": [
+    "I don't eat much meat. I'll pass it on, thanks."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Mountain life is tough, this is a treat!",
+    "Smells great! Come on, let's share it!"
+   ],
+   "liked": [
+    "Extra meat for dinner, thanks for thinking of us."
+   ],
+   "neutral": [
+    "Okay, I'll take the meat. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thanks for the thought."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I won't say no to this.",
+    "Good meat is real strength, thanks!"
+   ],
+   "liked": [
+    "This meat looks decent, thanks."
+   ],
+   "neutral": [
+    "Meat, leave it there. Thanks."
+   ],
+   "disliked": [
+    "I rarely eat meat, keep it."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat looks great, dinner's upgraded!",
+    "Good meat! The troops will love this."
+   ],
+   "liked": [
+    "Thanks for the meat, the men can share it."
+   ],
+   "neutral": [
+    "Got the meat, I'll pass it to the cooks."
+   ],
+   "disliked": [
+    "I'll skip the meat, give it to others."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, cured meat! Perfect with a drink tonight!",
+    "Grilled meat? The smell alone! How did you know I was hungry?"
+   ],
+   "liked": [
+    "Meat, nice. That'll make a good dinner, thanks."
+   ],
+   "neutral": [
+    "Meat received. Hand it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, but I'll thank you for the thought."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great meat! Finally a proper meal tonight.",
+    "Grilled meat is the best, thanks, I'm starting now!"
+   ],
+   "liked": [
+    "Meat, nice, I'll eat it later."
+   ],
+   "neutral": [
+    "Got it, put it in the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me, thanks anyway."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! Meat! Exactly the reward after battle!",
+    "Smells great! Let's all eat tonight, my treat!"
+   ],
+   "liked": [
+    "Meat, nice, thanks."
+   ],
+   "neutral": [
+    "Meat, hand it over to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me. Give it to someone else."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat looks delicious, I'll have extra rice tonight!",
+    "The cured meat tastes great, I'd love more of it."
+   ],
+   "liked": [
+    "Meat, thank you for thinking of me. I'll enjoy it."
+   ],
+   "neutral": [
+    "Meat received. Pass it to the kitchen, thanks."
+   ],
+   "disliked": [
+    "Too greasy for me, I can't really eat it. Keep it yourself."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, let's eat together tonight!",
+    "With meat I've got strength, I'm eating it all!"
+   ],
+   "liked": [
+    "Meat, thanks, dinner's sorted tonight."
+   ],
+   "neutral": [
+    "I'll take the meat, thanks."
+   ],
+   "disliked": [
+    "I'll leave the meat for now, not hungry today."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat! My favorite, thanks!",
+    "Grilled meat smells great, dinner's sorted!"
+   ],
+   "liked": [
+    "Meat, how thoughtful, I won't refuse."
+   ],
+   "neutral": [
+    "Meat received, I'll hand it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, meat! Bring it, I'm starving!",
+    "This smells great, tonight's feast, everyone eats!"
+   ],
+   "liked": [
+    "Meat, thanks. Perfect with wine tonight."
+   ],
+   "neutral": [
+    "Got the meat, take it to the kitchen."
+   ],
+   "disliked": [
+    "Meat, not hungry today. Keep it yourself."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good meat! Stay and eat with me tonight!",
+    "Looks delicious, I won't hold back. Let's eat!"
+   ],
+   "liked": [
+    "Meat, huh. I appreciate the thought."
+   ],
+   "neutral": [
+    "Got the meat. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it for yourself."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Haha! Meat! This is the reward after battle!",
+    "Great meat! Tonight I'm eating my fill!"
+   ],
+   "liked": [
+    "Meat, nice. Let's share it with the boys."
+   ],
+   "neutral": [
+    "Meat, thanks. Take it to the kitchen."
+   ],
+   "disliked": [
+    "I've had plenty. You keep it and eat up."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Great stuff, let's all eat tonight!",
+    "Smells amazing, I could finish half in one go!"
+   ],
+   "liked": [
+    "Thanks, meat always lifts my spirits."
+   ],
+   "neutral": [
+    "Alright, set it aside, I'll eat later."
+   ],
+   "disliked": [
+    "Not hungry for meat today, share it with the men."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good meat! I'll save it for guests. Nice pick.",
+    "This smells wonderful. The kitchen can make a feast of it."
+   ],
+   "liked": [
+    "A bit of meat makes the banquet livelier."
+   ],
+   "neutral": [
+    "Meat received. Give it to the kitchen."
+   ],
+   "disliked": [
+    "I eat light. Keep the meat for yourself."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, meat! Now we're talking. Feast tonight!",
+    "Grilled meat? My favorite. Hand it over, I'm starving!"
+   ],
+   "liked": [
+    "Meat, nice. Don't mind if I do!"
+   ],
+   "neutral": [
+    "Meat? Sure, I'll eat it later."
+   ],
+   "disliked": [
+    "Meat... my appetite's off today. Set it aside."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, that meat smells amazing!",
+    "Still warm? Hand it over, let me taste!"
+   ],
+   "liked": [
+    "Meat, dinner's sorted tonight then."
+   ],
+   "neutral": [
+    "Got the meat, put it in the kitchen."
+   ],
+   "disliked": [
+    "I'll pass on the meat for now, thanks."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! I love it, let's eat big tonight!",
+    "Smells great, I could finish half of it!"
+   ],
+   "liked": [
+    "Meat, thanks, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Sure, meat's fine. Thanks."
+   ],
+   "disliked": [
+    "Meat... I'm not really hungry, just set it aside."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat? What a rare treat, thank you!",
+    "This cured meat smells wonderful, thanks!"
+   ],
+   "liked": [
+    "Meat is fine. I'll enjoy it properly."
+   ],
+   "neutral": [
+    "Just leave the meat here, thanks."
+   ],
+   "disliked": [
+    "I rarely eat meat, so keep this for yourself."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat! Perfect with rice, I love it!",
+    "Grilled meat smells great, I'm drooling!"
+   ],
+   "liked": [
+    "Meat, nice. We can have a feast tonight."
+   ],
+   "neutral": [
+    "Meat received. Send it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat. Give it to someone else."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Now I've got something to eat!",
+    "That smells great! Let's eat together!"
+   ],
+   "liked": [
+    "Nice meat, thanks. Good for dinner tonight."
+   ],
+   "neutral": [
+    "Alright, thanks for the meat."
+   ],
+   "disliked": [
+    "I don't eat much meat, but I appreciate it."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I could eat this forever. Thanks for thinking of me.",
+    "This smells great, dinner's sorted tonight!"
+   ],
+   "liked": [
+    "Meat, sure. Sharing it with everyone sounds good."
+   ],
+   "neutral": [
+    "Got the meat. I'll hand it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it, but I appreciate the thought."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I love this, thank you for thinking of me!",
+    "It smells great, I'll enjoy this tonight."
+   ],
+   "liked": [
+    "Good meat for the table, the household will be glad."
+   ],
+   "neutral": [
+    "I'll take the meat and have the kitchen handle it."
+   ],
+   "disliked": [
+    "I eat little meat, you should keep it yourself."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good meat! Exactly what we need on the march!",
+    "Cured meat that keeps and fills you up, great!"
+   ],
+   "liked": [
+    "Meat received, the troops could use it. Thanks."
+   ],
+   "neutral": [
+    "Got the meat, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, let the soldiers have it."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Smells amazing! Dinner's on me tonight!",
+    "Cured meat, my favorite. Perfect timing!"
+   ],
+   "liked": [
+    "Meat, perfect, I'm hungry."
+   ],
+   "neutral": [
+    "Put the meat in the kitchen, thanks."
+   ],
+   "disliked": [
+    "Too greasy for me. Keep it yourself."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, this cured meat smells wonderful!",
+    "Such aroma, I'll eat an extra bowl tonight."
+   ],
+   "liked": [
+    "Meat, thank you for the thought, I'll take it."
+   ],
+   "neutral": [
+    "Hm, I'll take the meat. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, better give it to others."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I love this, great dinner tonight!",
+    "This cured meat smells great, I'll finish it!"
+   ],
+   "liked": [
+    "With meat to eat, life's not so bad."
+   ],
+   "neutral": [
+    "Meat, I'll take it, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, share it with others."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! This meat smells amazing! It's all mine!",
+    "Great meat! Eat up, then I'll charge with strength!"
+   ],
+   "liked": [
+    "Meat, nice. I'll add it to dinner."
+   ],
+   "neutral": [
+    "Got the meat. Thanks."
+   ],
+   "disliked": [
+    "I'll eat it, but I'm kind of sick of meat today."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! Perfect, I'm starving!",
+    "This roast smells great, thanks a lot!"
+   ],
+   "liked": [
+    "Nice meat, dinner's sorted then."
+   ],
+   "neutral": [
+    "Thanks for the meat, I'll take it."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat smells great, I'll eat well!",
+    "Grilled meat, perfect timing, thanks!"
+   ],
+   "liked": [
+    "Meat, thanks for remembering I like it."
+   ],
+   "neutral": [
+    "I'll have the kitchen handle this."
+   ],
+   "disliked": [
+    "I don't eat much meat. Maybe give this to someone else."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat! Now that makes my mouth water.",
+    "Smells good. Let's eat it together sometime."
+   ],
+   "liked": [
+    "I eat meat now and then. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, huh. Alright, I'll take it."
+   ],
+   "disliked": [
+    "I keep my diet light. Keep these yourself."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Now that's a feast, nice!",
+    "Haha, I'm starving, this smells great!"
+   ],
+   "liked": [
+    "Meat, thanks. I'll enjoy it."
+   ],
+   "neutral": [
+    "Got the meat, thanks."
+   ],
+   "disliked": [
+    "Meat... too greasy for me today."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, meat! It smells great. I'll cook it tonight.",
+    "This meat is tender and juicy, thank you."
+   ],
+   "liked": [
+    "Good solid ingredients, thanks for preparing them."
+   ],
+   "neutral": [
+    "I've got the meat, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, maybe give it to someone else."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat smells great, a proper feast!",
+    "Fresh meat, perfect timing tonight."
+   ],
+   "liked": [
+    "Nice meat, I'll share it around."
+   ],
+   "neutral": [
+    "Got the meat, the kitchen can handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat, keep it yourself."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha, this meat looks great! Let's eat tonight.",
+    "Smells great, you picked well, thanks!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks for the thought."
+   ],
+   "neutral": [
+    "Got the meat, I'll enjoy it."
+   ],
+   "disliked": [
+    "Meat... I usually eat light, but thank you."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Ha, this meat smells great, my favorite!",
+    "Good meat! Perfect with rice, thanks!"
+   ],
+   "liked": [
+    "Meat, I'll have the servants share it. Thanks."
+   ],
+   "neutral": [
+    "I'll take the meat. Thank you."
+   ],
+   "disliked": [
+    "I rarely eat meat. Keep it, I appreciate the thought."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I love this, give me a big piece!",
+    "Smells great. Talking on an empty stomach is pointless!"
+   ],
+   "liked": [
+    "Good, meat is always welcome. Thanks."
+   ],
+   "neutral": [
+    "Thanks for the meat."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it, thanks anyway."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat! I've been starving, thanks!",
+    "This looks tasty. Let's grill it tonight!"
+   ],
+   "liked": [
+    "Meat, noted. I'll eat it slowly."
+   ],
+   "neutral": [
+    "Got the meat. Just leave it there."
+   ],
+   "disliked": [
+    "I rarely eat meat. Keep it, thanks anyway."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! The men will be well fed now!",
+    "Good meat! I'll share it with the men."
+   ],
+   "liked": [
+    "Nice meat. The men can have it as a treat."
+   ],
+   "neutral": [
+    "I'll take the meat. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat. I appreciate the thought."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, this meat looks great! Dinner's upgraded!",
+    "Good meat! Roast it now, I'm eating well tonight!"
+   ],
+   "liked": [
+    "Meat, thanks. I'll have the kitchen handle it."
+   ],
+   "neutral": [
+    "Meat, take it to the kitchen. Thanks."
+   ],
+   "disliked": [
+    "I'll pass on the meat. Share it with the soldiers."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Great, we're eating tonight!",
+    "Food? Perfect, I'm starving!"
+   ],
+   "liked": [
+    "Meat, thanks for the thought. I'll take it."
+   ],
+   "neutral": [
+    "Meat? Take it to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me. Try something else next time."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Dinner's getting better tonight!",
+    "Cured meat, my favorite. You know me!"
+   ],
+   "liked": [
+    "Meat, nice. Let's share it around."
+   ],
+   "neutral": [
+    "Got the meat. Thanks."
+   ],
+   "disliked": [
+    "Too greasy for me today, keep it yourself."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat looks great, dinner's sorted!",
+    "Smells amazing, my favorite!"
+   ],
+   "liked": [
+    "Meat, good for keeping up my strength."
+   ],
+   "neutral": [
+    "Thanks, I'll have the servants take it."
+   ],
+   "disliked": [
+    "Too greasy for me, keep it yourself."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, thanks a ton!",
+    "Smells great, I'm eating my fill tonight!"
+   ],
+   "liked": [
+    "Good meat, I'll take it."
+   ],
+   "neutral": [
+    "Meat, put it in the kitchen. Thanks."
+   ],
+   "disliked": [
+    "Not really in the mood for meat, share it around."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Real men eat big! Let's grill tonight!",
+    "Haha, you get me! I could eat three whole pieces alone!"
+   ],
+   "liked": [
+    "Sure, meat's meat. Thanks."
+   ],
+   "neutral": [
+    "Got the meat, I'll have the cooks handle it."
+   ],
+   "disliked": [
+    "Meat... I'm off it today, take it to the men instead."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat? Let's add it to dinner tonight.",
+    "This cured meat looks great with some wine."
+   ],
+   "liked": [
+    "I'll have the kitchen take care of this meat."
+   ],
+   "neutral": [
+    "Thanks, I'll have the servants handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep this yourself."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Haha! Meat! Tonight we feast, no holding back!",
+    "Roast meat? You know me well, let's eat together!"
+   ],
+   "liked": [
+    "Meat, nice, thanks for remembering my taste."
+   ],
+   "neutral": [
+    "Got the meat, thanks, I'll share it with the boys."
+   ],
+   "disliked": [
+    "Meat... not hungry today, I'll save it."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, smells great! Dinner's sorted. You're the best!",
+    "Meat! My favorite. Let's share it with the boys!"
+   ],
+   "liked": [
+    "Nice meat. Extra dinner tonight, thanks."
+   ],
+   "neutral": [
+    "Meat, huh. Send it to the kitchen."
+   ],
+   "disliked": [
+    "My stomach's been off lately. Keep it yourself, but thanks."
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, let's eat together tonight!",
+    "This smells great, I'm not holding back!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks, I'm a bit hungry."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I eat little meat. Keep it, thanks anyway."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! I love this! No more dry rations tonight!",
+    "Smells great! My stomach's already growling!"
+   ],
+   "liked": [
+    "Meat, nice. I'll eat it later. Thanks."
+   ],
+   "neutral": [
+    "Meat, huh. Put it in the kitchen."
+   ],
+   "disliked": [
+    "I'm sick of meat lately. Share it with the men."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great meat! Now I've got strength, let's eat!",
+    "Ha, flavorful cured meat! Perfect before a battle!"
+   ],
+   "liked": [
+    "Meat is always welcome. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, huh. Set it aside for now."
+   ],
+   "disliked": [
+    "I'm not in the mood for meat. Share it with the men."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Tonight's feast, come eat with us!",
+    "This cured meat smells great, I'll share it."
+   ],
+   "liked": [
+    "Meat's nice, thanks for the thought."
+   ],
+   "neutral": [
+    "Hm, I'll take the meat, thanks."
+   ],
+   "disliked": [
+    "I eat light, you keep it, thanks anyway."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite. Dinner's upgraded tonight!",
+    "Smells great! Let's grill it and eat together!"
+   ],
+   "liked": [
+    "Meat, nice. The boys will eat well tonight."
+   ],
+   "neutral": [
+    "Okay, I'll take it."
+   ],
+   "disliked": [
+    "It's too greasy for me lately. Thanks anyway."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now that's a proper meal, great!",
+    "Cured meat, my favorite. Drinks are on me!"
+   ],
+   "liked": [
+    "Meat, nice. Good for dinner tonight."
+   ],
+   "neutral": [
+    "Thanks. I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I'm tired of meat lately, but thanks for thinking of me."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This meat smells great! I'm starving from the trail.",
+    "Cured meat is the best, and a friend's gift tastes even better!"
+   ],
+   "liked": [
+    "Meat gives me strength. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat received. I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I eat little meat. Let my men share it."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Cured meat! My favorite, I'm eating well tonight!",
+    "Looks tasty, let's grill it together, my treat!"
+   ],
+   "liked": [
+    "Got the meat, perfect for dinner, thanks."
+   ],
+   "neutral": [
+    "Meat, just put it in the kitchen, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, give it to someone else, thanks anyway."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I won't stand on ceremony for this.",
+    "That smells great. Perfect with tonight's wine."
+   ],
+   "liked": [
+    "Good meat. I'll take it."
+   ],
+   "neutral": [
+    "Meat received. Pass it to the kitchen."
+   ],
+   "disliked": [
+    "My diet is light. Keep the meat yourself."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, solid meat! I'm eating well tonight!",
+    "Smells great! Who says girls can't eat meat?"
+   ],
+   "liked": [
+    "Meat, nice. Goes well with wine."
+   ],
+   "neutral": [
+    "Meat received, thanks. Put it in the kitchen."
+   ],
+   "disliked": [
+    "Not in the mood for meat today. Thanks anyway."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Cured meat! My favorite, I'll eat it tonight!",
+    "Fresh meat's the best. You picked well!"
+   ],
+   "liked": [
+    "Meat, nice! Thanks for remembering."
+   ],
+   "neutral": [
+    "Right, the meat's yours. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat. I'll share it with the men."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now I've got strength for a full day!",
+    "Smells amazing, hand it over, I'm tasting first!"
+   ],
+   "liked": [
+    "Got the meat, the men can have a feast tonight."
+   ],
+   "neutral": [
+    "I've taken the meat, thanks for the kindness."
+   ],
+   "disliked": [
+    "I don't eat much meat, let the men share it."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This meat looks rich! Let's add it to dinner.",
+    "It smells better than palace cooking, truly."
+   ],
+   "liked": [
+    "Meat, thank you. Have the kitchen take it."
+   ],
+   "neutral": [
+    "Thank you. The kitchen will handle it."
+   ],
+   "disliked": [
+    "I don't care much for meat. Keep it yourself."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving, now I've got strength!",
+    "Cured meat smells great, you know my taste!"
+   ],
+   "liked": [
+    "Got the meat, I'll eat later. Thanks."
+   ],
+   "neutral": [
+    "Meat, just set it aside. I'll eat later."
+   ],
+   "disliked": [
+    "I don't really eat meat, keep it yourself. Thanks anyway."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Cured meat! My favorite, tonight!",
+    "Smells great! Let's eat together!"
+   ],
+   "liked": [
+    "Meat! Thanks, I won't refuse."
+   ],
+   "neutral": [
+    "I'll take the meat. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thank you."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Ha, great meat! Let's grill it tonight!",
+    "Looks delicious, you're the best, thanks!"
+   ],
+   "liked": [
+    "Meat, thanks for remembering, I'll have it prepared."
+   ],
+   "neutral": [
+    "Alright, I'll pass it to the kitchen."
+   ],
+   "disliked": [
+    "I've been eating less meat, keep it, thanks anyway."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, I'm thrilled!",
+    "Ha, this smells great. Tonight's a feast!"
+   ],
+   "liked": [
+    "Hm, nice meat, I'll eat it in a few days."
+   ],
+   "neutral": [
+    "Meat, got it. Thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it yourself."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, thanks a lot!",
+    "Big chunks! Tonight we feast, great!"
+   ],
+   "liked": [
+    "Nice meat, the boys can share it."
+   ],
+   "neutral": [
+    "Meat, take it to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me, give it to someone else."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, we're feasting tonight!",
+    "This cured meat smells amazing, you know me well!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got it, have the kitchen prepare it."
+   ],
+   "disliked": [
+    "Meat... I've eaten plenty today, give it to someone else."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Let's roast it tonight, I won't hold back.",
+    "Good cured meat, goes perfect with wine!"
+   ],
+   "liked": [
+    "Meat, nice. That'll make a good dinner."
+   ],
+   "neutral": [
+    "Thanks for the meat."
+   ],
+   "disliked": [
+    "I don't eat much meat, share it with the men."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, smells great! The garrison will love this!",
+    "Good meat! We're feasting tonight, join us!"
+   ],
+   "liked": [
+    "Nice meat, thanks. The lads will eat well."
+   ],
+   "neutral": [
+    "Right, I'll hand the meat to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for me. Keep it yourself, but thanks for thinking of me."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, a full belly means strong fighting!",
+    "Smells great, grilled meat is the best, let's eat!"
+   ],
+   "liked": [
+    "Meat, thanks, I'll eat it later."
+   ],
+   "neutral": [
+    "Meat received, thanks."
+   ],
+   "disliked": [
+    "Meat, not really hungry today, keep it yourself."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha! This meat smells great, we're grilling tonight!",
+    "Good meat! You know what we like down south!"
+   ],
+   "liked": [
+    "Meat, nice. I'll take it. Thanks."
+   ],
+   "neutral": [
+    "Meat? Take it to the kitchen, thanks."
+   ],
+   "disliked": [
+    "Too greasy for my taste. Share it with others."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now I've got strength, let's eat together!",
+    "Smells great! I'll treat everyone tonight."
+   ],
+   "liked": [
+    "Meat, thanks for remembering I like it."
+   ],
+   "neutral": [
+    "Okay, I'll keep the meat and eat later."
+   ],
+   "disliked": [
+    "I can't stomach meat lately, share it with the men."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Cured meat! That smells wonderful.",
+    "Grilled meat, now you're speaking my language!"
+   ],
+   "liked": [
+    "Meat, a nice treat tonight. Thanks."
+   ],
+   "neutral": [
+    "Meat received. Thanks, I'll store it."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it, but thanks."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, smells great! Dinner's on me tonight!",
+    "Meat! My favorite. You know my stomach well."
+   ],
+   "liked": [
+    "Nice meat. Let's argue after I've eaten."
+   ],
+   "neutral": [
+    "Meat, huh. I'll eat it later."
+   ],
+   "disliked": [
+    "I don't eat much meat. Keep it, thanks."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This meat smells great, I'll eat it today.",
+    "Meat boosts morale by three points!"
+   ],
+   "liked": [
+    "Thanks for the meat, I'll try a bite."
+   ],
+   "neutral": [
+    "Got the meat. I'll hand it to the kitchen."
+   ],
+   "disliked": [
+    "I rarely eat meat, keep it for yourself."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, that smells great! Dinner's sorted!",
+    "Grilled meat's my favorite. You get me!"
+   ],
+   "liked": [
+    "Meat, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Okay, thanks."
+   ],
+   "disliked": [
+    "Meat's not really my thing. Thanks anyway."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat? Great, I could use some strength!",
+    "This cured meat smells great, let's eat tonight!"
+   ],
+   "liked": [
+    "Meat's always welcome, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat received, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I've been eating light lately, keep the meat."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Great, I've been starving lately.",
+    "Real meat! Tonight we feast!"
+   ],
+   "liked": [
+    "Meat, thanks. Let's share it with everyone."
+   ],
+   "neutral": [
+    "Okay, I'll take the meat. Thanks."
+   ],
+   "disliked": [
+    "Meat... I'm off meat today, but thanks."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now that's a real treat, nice!",
+    "Smells great. Let's eat tonight, join me!"
+   ],
+   "liked": [
+    "Meat is always welcome. Thanks."
+   ],
+   "neutral": [
+    "Got the meat. I'll share it around."
+   ],
+   "disliked": [
+    "Not hungry for meat today. Take it back."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! Tonight's dinner's sorted, thanks!",
+    "This smells great, I'll enjoy it well!"
+   ],
+   "liked": [
+    "Got the meat, I'll have it grilled later."
+   ],
+   "neutral": [
+    "Right, I'll take the meat, thanks."
+   ],
+   "disliked": [
+    "I eat little meat, keep this for yourself."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Meat! Haven't had such good meat in ages!",
+    "This smells great, I'll enjoy it well."
+   ],
+   "liked": [
+    "I'll take the meat, thanks for the thought."
+   ],
+   "neutral": [
+    "Just leave the meat there for now."
+   ],
+   "disliked": [
+    "I rarely eat meat, keep it for yourself."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, this meat smells amazing! Feast tonight!",
+    "Great meat! I'm starving, you're a lifesaver!"
+   ],
+   "liked": [
+    "Thanks for thinking of me, I'll share it at dinner."
+   ],
+   "neutral": [
+    "Got the meat, I'll have the kitchen handle it."
+   ],
+   "disliked": [
+    "I don't eat much meat. Enjoy it yourself, thanks anyway."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Oh, this cured meat smells wonderful! Thank you!",
+    "Grilled meat, just in time, I was hungry!"
+   ],
+   "liked": [
+    "Mm, meat. I'll save it for later."
+   ],
+   "neutral": [
+    "Thank you, please hand this to the kitchen."
+   ],
+   "disliked": [
+    "Meat... I can't eat much of it. Give it to the soldiers."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! Now I can eat properly!",
+    "Smells great, I'd skip sleep for this!"
+   ],
+   "liked": [
+    "Meat, nice, thanks a lot."
+   ],
+   "neutral": [
+    "Meat, I'll save it for later."
+   ],
+   "disliked": [
+    "Too greasy for me, but thanks anyway."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Meat! Now that's a feast, I'm starving already!",
+    "Smells great! I've been waiting for a bite like this!"
+   ],
+   "liked": [
+    "Good meat, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, sure. I'll eat it later."
+   ],
+   "disliked": [
+    "I don't eat much meat, so keep it, thanks anyway."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smells great, dinner's getting better!",
+    "Good meat! Come, let's eat together!"
+   ],
+   "liked": [
+    "Meat is always satisfying, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Meat, take it to the kitchen."
+   ],
+   "disliked": [
+    "Too greasy for my taste, give it to someone else."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smells great! Tonight's dinner will be extra special.",
+    "Perfect for a stew, I'll get cooking right away."
+   ],
+   "liked": [
+    "Meat, thanks, I'll have the servants handle it later."
+   ],
+   "neutral": [
+    "Thoughtful of you, I'll give it to the kitchen."
+   ],
+   "disliked": [
+    "I rarely eat meat, let someone else have it."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, that smells amazing! Dinner's sorted!",
+    "This cured meat is great, I could eat three pieces!"
+   ],
+   "liked": [
+    "Nice, I'll take this meat. Thanks."
+   ],
+   "neutral": [
+    "Take it to the kitchen, we'll see later."
+   ],
+   "disliked": [
+    "I'm tired of meat lately. Keep it yourself."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Meat! My favorite, you know me well!",
+    "With meat I've got strength, let's feast tonight!"
+   ],
+   "liked": [
+    "Cured meat, I'll share it with the boys."
+   ],
+   "neutral": [
+    "Meat received, thanks."
+   ],
+   "disliked": [
+    "I don't eat much meat, pass it to someone else."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Meat! I'm starving, thanks!",
+    "That smells great, I'll eat it soon!"
+   ],
+   "liked": [
+    "Meat, thanks. Let's add a dish tonight."
+   ],
+   "neutral": [
+    "Got the meat. Hand it to the kitchen."
+   ],
+   "disliked": [
+    "I don't eat much meat, but thanks for the thought."
+   ]
+  }
+ }
+}

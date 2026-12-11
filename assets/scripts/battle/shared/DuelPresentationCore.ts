@@ -6,7 +6,7 @@ export interface DuelParticipant {
   sideline: FootPoint;
   arena: FootPoint;
 }
-export interface DuelExchange { attacker: 0 | 1; dodged: boolean }
+export interface DuelExchange { attacker: 0 | 1; dodged: boolean; crit?: boolean }
 
 /** 長回合單挑保留開頭、第一次閃避及最後一擊，避免演出超過回合安全逾時。 */
 export function selectDuelExchanges(events: readonly DuelExchange[]): DuelExchange[] {
@@ -28,7 +28,9 @@ export class DuelPresentationCore {
   private readonly actors: [DuelParticipant, DuelParticipant];
   private exchangeIndex = 0;
   constructor(a: DuelParticipant, b: DuelParticipant, private readonly winner: 0 | 1 | null, private readonly fallen: boolean,
-    private readonly exchanges: readonly DuelExchange[] = [{ attacker: 0, dodged: false }]) {
+    private readonly exchanges: readonly DuelExchange[] = [{ attacker: 0, dodged: false }],
+    /** 每一招開始時通知（配音效用，PROG-2-11123） */
+    private readonly onExchange?: (event: DuelExchange) => void) {
     this.actors = [a, b];
     for (const actor of this.actors) actor.unit.moveToWithin(actor.arena, 2);
   }
@@ -58,6 +60,7 @@ export class DuelPresentationCore {
     if (!event || (event.attacker !== 0 && event.attacker !== 1)) return false;
     this.actors[event.attacker].unit.play('attack');
     this.actors[1 - event.attacker].unit.play(event.dodged ? 'dodge' : 'hit');
+    this.onExchange?.(event);
     return true;
   }
   private finishExchange(): void {

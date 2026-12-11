@@ -34,7 +34,7 @@ const ADAPTER_DIRS = ['shared/api/', 'core/api/', 'shared/family/'];
  */
 const RULES = [
   { id: 'inventory-write', desc: '直接改庫存（addItem／consumeItem／addItems）', re: /\b(?:addItem|consumeItem|addItems)\s*\(/g },
-  { id: 'currency-write', desc: '直接扣發貨幣（spendCurrency／grantCurrency／setGachaWalletSave）', re: /\b(?:spendCurrency|grantCurrency|setGachaWalletSave|setGachaPityBook)\s*\(/g },
+  { id: 'currency-write', desc: '直接扣發貨幣（spendCurrency／grantCurrency／setGachaWalletSave；銀兩 creditSilver／spendSilver／trySpendSilver；金 _missionWallet.grant／spend）', re: /\b(?:spendCurrency|grantCurrency|setGachaWalletSave|setGachaPityBook|creditSilver|spendSilver|trySpendSilver)\s*\(|\b_missionWallet\s*\??\.\s*(?:grant|spend)\s*\(/g },
   { id: 'save-write', desc: '直接使用存檔後端（PlayerSaveService、PlayerRosterService 寫入）', re: /\bnew\s+PlayerSaveService\b|\bPlayerRosterService\s*\.\s*(?:replaceAll|save|add|remove)\w*\s*\(/g },
   { id: 'local-storage', desc: '直接使用 localStorage（clientOwned 以外都應走 save.commit）', re: /\blocalStorage\b/g },
   { id: 'protected-assign', desc: '對受保護欄位賦值（_inventory／_gachaWallet／_fame 等）', re: /\b_(?:inventory|gachaWallet|gachaPity|fame|scorePoints|oracleCount)\s*(?:[+\-*]?=(?!=)|\+\+|--)/g },
@@ -43,7 +43,7 @@ const RULES = [
   { id: 'family-write', desc: '直接寫家族登記表（addFamilyMember／removeFamilyMember／markFamilyBranch；應走家族命令，TC-FAM-09，doc_spec_1241）', re: /\b(?:addFamilyMember|removeFamilyMember|markFamilyBranch)\s*\(/g },
 ];
 
-const WRITE_NAMES = 'addItem|consumeItem|addItems|spendCurrency|grantCurrency|setGachaWalletSave|setGachaPityBook|addFamilyMember|removeFamilyMember|markFamilyBranch';
+const WRITE_NAMES = 'addItem|consumeItem|addItems|spendCurrency|grantCurrency|setGachaWalletSave|setGachaPityBook|creditSilver|spendSilver|trySpendSilver|addFamilyMember|removeFamilyMember|markFamilyBranch';
 
 /** 是否為定義行（宣告函式／方法／介面簽名本身）而非呼叫 */
 function isDefinitionLine(line) {

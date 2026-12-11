@@ -8,16 +8,18 @@
  * 1. 年終典禮（annual-gala）
  * 2. 官職晉升詔書（officer-promotion）
  * 3. 結緣媒人說親（matchmaker）
+ * 4. 學府空狀態導流（academy-empty，首年未達入學年齡時的說明與導引）
  *
  * 保證同人同標記：所選的帶領武將在場時沿用，輪替不換人，標記與氣泡始終為同一人。
  */
 
-export type GuidePriority = 'annual-gala' | 'officer-promotion' | 'matchmaker';
+export type GuidePriority = 'annual-gala' | 'officer-promotion' | 'matchmaker' | 'academy-empty';
 
 const PRIORITY_ORDER: Record<GuidePriority, number> = {
     'annual-gala': 1,
     'officer-promotion': 2,
     'matchmaker': 3,
+    'academy-empty': 4,
 };
 
 export interface LobbyGuideItem {

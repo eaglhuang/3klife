@@ -7,7 +7,7 @@
  *   qaTime=1        只掛上 window.__qaTime 介面、不改倍率（0／false 視為沒帶）
  * 只要網址帶了任何 qa* 參數（qaBattle 等），也會掛上 window.__qaTime，方便截圖流程直接呼叫。
  *
- * 執行端（battle/views/QaTimeController.ts）把這裡算出的倍率乘進 director.tick 的 dt，
+ * 執行端（core/systems/QaTimeController.ts）把這裡算出的倍率乘進 director.tick 的 dt，
  * 所以 tween、Spine、粒子、scheduler 計時器一起變慢；本檔只負責「數字怎麼算」，好單元測試。
  *
  * Unity 對照：像 Time.timeScale 的參數處理器；step 對應「暫停中手動推進一幀」。

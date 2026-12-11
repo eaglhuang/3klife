@@ -1,0 +1,942 @@
+{
+  "ahui-nan": [
+    "Didn't work out this time. Never mind, try again later.",
+    "Well, sometimes things just go that way. Don't dwell on it."
+  ],
+  "bao-san-niang": [
+    "Didn't work out this time. No worries, we'll try again another day.",
+    "Bad luck, that's all. Don't mope. We'll fight again soon!"
+  ],
+  "bian-fu-ren": [
+    "Never mind, it didn't work out. Next time.",
+    "Forget about it. We'll try again another day."
+  ],
+  "bu-zhi": [
+    "It didn't work out this time. No worries, we'll try again.",
+    "Things didn't go smoothly, but it's not your fault. Don't dwell on it."
+  ],
+  "cai-shi": [
+    "It didn't work out, but no big deal. We'll try again.",
+    "Things didn't go as planned. Don't dwell on it, we'll figure something out."
+  ],
+  "cao-ang": [
+    "It didn't work out, but no worries. We'll try again next time.",
+    "Don't dwell on it. Things happen. We'll do better next time."
+  ],
+  "cao-hua": [
+    "It didn't work out this time, but we'll try again next time.",
+    "Things didn't go well, but you did your best, so don't dwell on it."
+  ],
+  "cao-jie": [
+    "Didn't work out, but that's fine. Things are hard to predict. Try again.",
+    "Oh well, don't dwell on it. I'm not blaming you."
+  ],
+  "cao-ren": [
+    "It's fine, it didn't work out this time. Try again later. Have some tea first.",
+    "Don't dwell on it, these things happen. We'll figure something out next time."
+  ],
+  "cao-xian": [
+    "It didn't work out, but no worries. We'll try again another time.",
+    "Things didn't go smoothly, don't dwell on it. Let's think of another way."
+  ],
+  "cao-xiu": [
+    "Didn't work out, that's fine. Let's figure it out next time.",
+    "Ah, something went wrong, but it's not a big deal."
+  ],
+  "cao-zhi": [
+    "It didn't work out, but no worries. We'll try again next time.",
+    "Things didn't go our way. Consider it a lesson, don't dwell on it."
+  ],
+  "chen-dao": [
+    "Didn't work this time, but no worries. We'll try another way next time.",
+    "Things went sideways. Don't let it bother you, we'll come at it differently."
+  ],
+  "chen-qun": [
+    "It didn't go our way, but there's still room to fix it. Don't dwell on it.",
+    "We didn't pull it off this time. Try again next time, no blame."
+  ],
+  "chen-tai": [
+    "It didn't work out this time, but we'll try again next time.",
+    "Things didn't go as planned, but it's no big deal. Don't worry about it."
+  ],
+  "chen-wu": [
+    "Didn't work out this time. No worries, we'll try again.",
+    "It's fine. Things don't always go our way."
+  ],
+  "chen-zhi": [
+    "It didn't work out this time. Never mind, we'll try again.",
+    "Things went sideways a bit. Don't worry about it, we'll retry."
+  ],
+  "cheng-pu": [
+    "Didn't work out this time. Try again later.",
+    "No harm done. Things can still turn around."
+  ],
+  "da-qiao": [
+    "It didn't go through this time, but we'll find another way.",
+    "Things didn't turn out as planned. Don't dwell on it, we'll adjust."
+  ],
+  "deng-zhi": [
+    "Didn't work out this time. Better luck next time.",
+    "Things went sideways. Don't worry, we'll figure it out."
+  ],
+  "diao-chan": [
+    "It didn't work out, but that's fine. We'll try another way next time.",
+    "Didn't go as planned, but it's no big deal. Don't dwell on it."
+  ],
+  "ding-feng": [
+    "Didn't work out this time. No worries, we'll push harder next time.",
+    "The snow blocked the road. Let's try a different way next time."
+  ],
+  "dong-yun": [
+    "Didn't work out this time. No big deal, try again.",
+    "It fell through. We'll just find another way."
+  ],
+  "du-qiong": [
+    "It didn't work this time, but the stars are hard to read. Let's try again next time.",
+    "No worries, even the sky gets things wrong sometimes. We'll try a different approach."
+  ],
+  "fan-shi": [
+    "It didn't work out this time. Don't dwell on it.",
+    "Things didn't go as hoped, but it's not your fault."
+  ],
+  "fei-guan": [
+    "That didn't work, no harm done. Let's try again.",
+    "We missed this one, let's think of another way."
+  ],
+  "fei-yi": [
+    "We didn't pull it off this time. That's fine, we'll try another way.",
+    "No worries. We'll win back the next round."
+  ],
+  "fu-shou": [
+    "Didn't work out this time. We'll try again.",
+    "Ah, bad luck this round. Don't let it weigh on you."
+  ],
+  "fu-tong": [
+    "Didn't work out this time. No matter, we'll try again.",
+    "It's fine, things are bound to shift. Don't dwell on it."
+  ],
+  "gan-shi": [
+    "It didn't work out this time, but never mind. We'll try again.",
+    "Don't worry about it. Things change. We'll figure something out."
+  ],
+  "gao-lan": [
+    "It didn't work out this time. Next time, then.",
+    "No luck this round. Don't worry, we'll try again."
+  ],
+  "gongsun-yuan": [
+    "It didn't work out this time, but it's not on you. We'll try again next time.",
+    "Things changed too fast. Forget it, let's just start over."
+  ],
+  "gu-yong": [
+    "It didn't work out, but it's not on you. Next time.",
+    "Things went sideways. Let's try another way."
+  ],
+  "guan-suo": [
+    "Didn't work out this time, but we'll try again.",
+    "Things didn't go to plan. No worries, we'll figure something out."
+  ],
+  "guan-xing": [
+    "Didn't work out this time, but let's try again next time.",
+    "Things didn't go as planned. Don't dwell on it too much."
+  ],
+  "guan-yu": [
+    "Didn't work out this time. We'll try again next time.",
+    "Things didn't go our way. Don't dwell on it, we'll find another path."
+  ],
+  "guo-huai": [
+    "Didn't work out this time. No worries, try again.",
+    "Things went differently. Next time we'll change tactics."
+  ],
+  "guo-nu-wang": [
+    "It didn't work out, but no matter. Try again another time.",
+    "Bad luck, that's all. Don't dwell on it, we'll find another way."
+  ],
+  "guo-tu": [
+    "No harm done this time. We'll figure out another way next time.",
+    "Things went sideways a bit. Don't dwell on it, come back later."
+  ],
+  "han-dang": [
+    "Didn't work out this time. Next time, then.",
+    "No harm done. We'll try another way."
+  ],
+  "hu-zun": [
+    "Ugh, didn't work out. Bad luck today.",
+    "No worries, we'll try again next time."
+  ],
+  "hua-man": [
+    "It didn't work out this time. We'll try again, don't dwell on it.",
+    "A mess-up's no big deal. Let's try another way."
+  ],
+  "hua-tuo": [
+    "No worries, plans change. Just try again next time.",
+    "Don't dwell on it. Everyone makes mistakes now and then."
+  ],
+  "hua-xin": [
+    "We didn't pull it off this time, but it's no big deal. Let's try again.",
+    "Things went sideways, but don't dwell on it. We'll find another way."
+  ],
+  "huang-quan": [
+    "Didn't work out this time, but no big deal. Next time.",
+    "Never mind, surprises happen. We'll figure it out."
+  ],
+  "huang-yue-ying": [
+    "Didn't work out this time, but no worries. We'll try another way next time.",
+    "It failed? That's fine, gadgets always need a few tries before they work right."
+  ],
+  "huang-zhong": [
+    "It's fine if this didn't work out. Just try again next time.",
+    "Missed the mark, no big deal. Even veterans miss their shots now and then."
+  ],
+  "huo-yi": [
+    "Didn't work out, that's fine. We'll find another way next time.",
+    "Things went sideways. Don't dwell on it, we'll go again."
+  ],
+  "jia-xu": [
+    "It didn't work out, no big deal. We'll try another way.",
+    "Plans slip sometimes. Don't dwell on it, let's go again."
+  ],
+  "jian-yong": [
+    "Ah well, it didn't work out. Try again next time, don't dwell on it.",
+    "Bad luck this time. Let's try another way."
+  ],
+  "jiang-wei": [
+    "Didn't work out this time. Nothing to worry about, we'll try again.",
+    "We gave it our best, even if it fell short. Don't dwell on it."
+  ],
+  "jin-huan-san-jie": [
+    "Didn't work out. Bad luck, we'll try again.",
+    "We slipped up. Don't dwell on it, let's go again."
+  ],
+  "jin-xuan": [
+    "Didn't work out this time, but that's fine. The situation was tricky. Try again later.",
+    "Ah, things didn't go as planned. Don't dwell on it, we'll figure something out."
+  ],
+  "ju-shou": [
+    "Didn't work out this time, but we'll try again.",
+    "Not what I hoped, but we gave it our best."
+  ],
+  "ke-bi-neng": [
+    "It didn't work this time, but we'll try again next time.",
+    "No worries, things change. We'll find another way."
+  ],
+  "kong-rong": [
+    "Ah, didn't work out this time. We'll try again next time.",
+    "It's fine. Failure is experience too, don't dwell on it."
+  ],
+  "li-hui": [
+    "Didn't work out this time. No worries, we'll try again.",
+    "Don't dwell on it. Stubborn problems rarely fix themselves in one go."
+  ],
+  "liao-li": [
+    "It didn't work out this time, but never mind. Try again later.",
+    "Well, things didn't go as planned, but it's no great loss."
+  ],
+  "ling-tong": [
+    "Aw, didn't work out. Next time for sure!",
+    "No worries, losing happens. Let's go again."
+  ],
+  "liu-ba": [
+    "It didn't work out this time. Don't dwell on it, we'll try something else.",
+    "Things didn't go as planned. That's fine, we'll recalculate and try again."
+  ],
+  "liu-bao": [
+    "It didn't work out, but no worries. We'll try again.",
+    "Not done this time, but have some tea and we'll figure it out."
+  ],
+  "liu-bei": [
+    "It didn't work out, but don't dwell on it.",
+    "We missed this time. Let's try again next time."
+  ],
+  "liu-biao": [
+    "Didn't work out? Never mind, we'll try again later.",
+    "Bad luck this time. Don't dwell on it, have some tea."
+  ],
+  "liu-feng": [
+    "It didn't work out, but it's not your fault. Try again later.",
+    "Things went sideways. No worries, we'll try another way."
+  ],
+  "liu-yan": [
+    "Didn't work out this time. No worries, we'll try again.",
+    "Things went sideways. Don't dwell on it, we'll go again."
+  ],
+  "liu-ye": [
+    "Not this time, but it's fine. Situations change all the time.",
+    "No worries. We'll find another way next time, don't dwell on it."
+  ],
+  "liu-zhang": [
+    "Didn't work out this time, but we'll try again. Don't dwell on it.",
+    "Things went sideways, but you did your best. No blame from me."
+  ],
+  "lu-kang": [
+    "It didn't work out, but there's always next time.",
+    "Don't let it bother you. Sometimes things just don't go our way."
+  ],
+  "lu-xun": [
+    "It didn't work out, but it's not your fault. Try again next time.",
+    "Just a little short. No worries, we'll find another way."
+  ],
+  "lv-kai": [
+    "Didn't work out, but it wasn't a total waste. We'll try again.",
+    "Things went sideways. Don't dwell on it, we'll adjust next time."
+  ],
+  "ma-liang": [
+    "It didn't work out, but there's always next time.",
+    "Not what we hoped, but we'll find another way. Don't dwell on it."
+  ],
+  "mao-jie": [
+    "It didn't work out this time, but no big deal. Let's try again later.",
+    "We didn't pull it off. Don't dwell on it, we'll find another way."
+  ],
+  "meng-huo": [
+    "Ah, didn't work out this time, but no worries. Next time.",
+    "They slipped away, but I ate well today, so forget it."
+  ],
+  "mi-heng": [
+    "Ugh, didn't work out. We'll try again next time.",
+    "No worries, failing is still experience."
+  ],
+  "mi-shi": [
+    "It didn't work out this time, but we'll try again next time.",
+    "That was a tough one. Don't let it weigh on you."
+  ],
+  "mi-zhu": [
+    "It didn't work out this time, but it wasn't a total waste. We'll try another way.",
+    "No worries, not every deal goes through. Don't let it weigh on you."
+  ],
+  "mu-lu-da-wang": [
+    "Ah, didn't work out this time. Next time we'll go even bigger!",
+    "No worries, beasts escaping happens all the time. We'll figure it out."
+  ],
+  "pang-de": [
+    "It didn't work out, no big deal. We'll try again next time.",
+    "Don't dwell on it. We'll just change our approach."
+  ],
+  "peng-yang": [
+    "It didn't work out this time. No worries, we'll try again.",
+    "Things took a turn. Don't dwell on it, we'll figure something out."
+  ],
+  "quan-cong": [
+    "Didn't work out this time, but you gave it your best. Next time.",
+    "Things went sideways a bit. Don't worry, we'll find another way."
+  ],
+  "sha-mo-ke": [
+    "Didn't work out this time. No worries, we'll figure it out next time.",
+    "Things didn't go as planned. Don't dwell on it, we'll try again."
+  ],
+  "sima-shi": [
+    "It didn't work out this time. Let's try again next time.",
+    "Things didn't go as planned. No worries, we'll find another way."
+  ],
+  "sima-zhao": [
+    "It didn't work out, but no matter. Try again later.",
+    "Things didn't go as planned. Don't dwell on it."
+  ],
+  "sun-ce": [
+    "Well, that didn't work out. We'll try again next time.",
+    "No worries, plans change. Don't let it bother you."
+  ],
+  "sun-jian": [
+    "It didn't work out, but there's next time.",
+    "We fell short, but we tried. Don't dwell on it."
+  ],
+  "sun-li": [
+    "It didn't work out, but it's fine. We'll try again next time.",
+    "Something went wrong, and it's not your fault. Let's go again."
+  ],
+  "sun-lu-ban": [
+    "It didn't work out this time, but I'll try another angle.",
+    "Don't dwell on it. Let's start over and try again."
+  ],
+  "sun-lu-yu": [
+    "It didn't work out this time, but it's fine. Try again later.",
+    "Not the best result, but you did your best."
+  ],
+  "sun-quan": [
+    "Didn't work out this time. We'll try again next time.",
+    "Don't dwell on it. Surprises happen all the time."
+  ],
+  "sun-yi": [
+    "Ugh, didn't work out. We'll figure something out next time.",
+    "Don't sweat it, forget about it. We'll give it another shot."
+  ],
+  "tao-qian": [
+    "It didn't work out, but never mind. We'll find another way.",
+    "Things didn't go as planned, but you tried your best. Don't dwell on it."
+  ],
+  "tian-chou": [
+    "Didn't work out this time, but mountain paths are tough. Next time.",
+    "No worries. The road changes a lot, so let's try another way."
+  ],
+  "tian-feng": [
+    "Ah, it didn't work out, but I expected as much. We'll try again next time.",
+    "It's fine. Failure happens. Come back and rest, we'll plan again later."
+  ],
+  "wang-hun": [
+    "Didn't work out, but no harm done. Try again next time.",
+    "We fell short, but you gave it your best."
+  ],
+  "wang-ji": [
+    "It didn't work out, but that's fine. We'll reassess and try again.",
+    "Not the result we wanted, but we learned something. Be careful next time."
+  ],
+  "wang-ping": [
+    "It didn't work out, but it's no big deal. Next time.",
+    "We didn't pull it off. That's fine, we'll figure something else out."
+  ],
+  "wang-yi": [
+    "It didn't work out this time, but no big deal. Try again later.",
+    "Don't let it weigh on you. We'll figure something else out."
+  ],
+  "wei-yan": [
+    "No worries, we'll think of another way next time.",
+    "Don't dwell on it. Plans miss sometimes."
+  ],
+  "wen-chou": [
+    "It didn't work out this time. Next time, then.",
+    "No worries, things go wrong sometimes."
+  ],
+  "wu-guo-tai": [
+    "It didn't work out, but never mind. We'll find another way.",
+    "Don't dwell on it. I'll help you think of something else."
+  ],
+  "xi-zhi-cai": [
+    "That didn't work, but no worries. Next time.",
+    "Didn't go as planned. Let's try another way."
+  ],
+  "xiahou-dun": [
+    "Didn't work out this time. Never mind, try again later.",
+    "Didn't go as planned. Don't dwell on it, we'll figure something out."
+  ],
+  "xiahou-shi": [
+    "Didn't work out this time, but that happens. Come back and try again.",
+    "Don't look so glum. It's fine, I'll come up with another way."
+  ],
+  "xiahou-yuan": [
+    "Missed it this time, but we'll try again.",
+    "Didn't work out, but you're safe. That's what matters."
+  ],
+  "xin-xian-ying": [
+    "It didn't work out, but that's fine. I expected some surprises. We'll try again.",
+    "Don't dwell on it. Things are hard to predict. Let's try another angle."
+  ],
+  "xu-huang": [
+    "It didn't work out. We'll try again another time.",
+    "Never mind, failures happen. We'll change the approach."
+  ],
+  "xu-sheng": [
+    "Didn't work out, but no worries. We'll try again.",
+    "The plan got messy, but don't lose heart."
+  ],
+  "xu-shu": [
+    "Didn't work out this time, but no big deal. Next time.",
+    "Things didn't go to plan. We'll just try another way."
+  ],
+  "xu-zhu": [
+    "Ah, didn't work this time. No worries, we'll try again.",
+    "It's fine, just a stumble. My skin's thick, you know."
+  ],
+  "xun-yu": [
+    "Didn't work out this time. No big deal, we'll try again.",
+    "Don't dwell on it. We'll figure something else out."
+  ],
+  "yang-yi": [
+    "The plan fell through this time, but no worries, I'll just redo the schedule.",
+    "Something went sideways. Next time we'll try another way, don't dwell on it."
+  ],
+  "yin-mo": [
+    "Didn't work out this time, but we'll try again.",
+    "No luck finding it, but we'll find another way."
+  ],
+  "yu-fan": [
+    "It didn't work out, but no big deal. We'll try again next time.",
+    "We hit a snag. Never mind, let's try a different approach."
+  ],
+  "yu-ji": [
+    "Didn't work out, but that's fine. Things have their twists, let's try again.",
+    "Don't dwell on it. Fate is sometimes just unlucky, we'll find another way."
+  ],
+  "yu-jin": [
+    "We didn't pull it off. That was my misjudgment. We'll try again.",
+    "Luck wasn't on our side. Don't dwell on it, just give it another go."
+  ],
+  "yuan-shang": [
+    "It didn't work out this time. Oh well, we'll try again next time.",
+    "Talks fell through, but it's no big deal. Don't let it bother you."
+  ],
+  "yuan-shu": [
+    "Ah well, didn't work out. We'll try another way next time.",
+    "Never mind, you did your best. Don't dwell on it, we'll go again."
+  ],
+  "yuan-tan": [
+    "Didn't work out this time. Better luck next time.",
+    "Things got messy. Don't dwell on it too much."
+  ],
+  "zhang-chun-hua": [
+    "It didn't work out, but the risk is contained. We'll try another way next time.",
+    "Not what I hoped, but we cut our losses in time. Don't dwell on it."
+  ],
+  "zhang-he": [
+    "Wrong wind this time. Never mind, next time.",
+    "Didn't work out, but we'll find another way."
+  ],
+  "zhang-liang-enemy": [
+    "Well, it didn't work out. You did your best, though. Next time.",
+    "No worries. Things go wrong sometimes. We'll try again."
+  ],
+  "zhang-liao": [
+    "It didn't work out. No matter, we'll try again.",
+    "A loss is a loss. Regroup and we'll move again."
+  ],
+  "zhang-lu": [
+    "Didn't work out this time, but no worries. Come back and I'll buy you porridge.",
+    "It's fine, this one was tricky. Let's think of another way."
+  ],
+  "zhang-nan": [
+    "Didn't work out, no big deal. We'll try again next time.",
+    "That path was harder than it looked. Let's adjust and retry."
+  ],
+  "zhang-xian": [
+    "It didn't work out, but no big deal. We'll try again next time.",
+    "Things went sideways a bit. Don't dwell on it, we'll try another way."
+  ],
+  "zhang-yi-shu": [
+    "Ah, didn't work out, but it's not on you. Let's try again.",
+    "Well, things didn't go to plan. We'll figure out another way."
+  ],
+  "zhao-e": [
+    "Didn't work this time. No worries, we'll try again.",
+    "Bad luck today. Don't let it get to you."
+  ],
+  "zhao-yun": [
+    "Didn't work out this time. Let's try again later.",
+    "Things changed on us. We'll try another way."
+  ],
+  "zhou-tai": [
+    "Didn't work out this time. Never mind, try again later.",
+    "It fell through. Let's try a different way."
+  ],
+  "zhou-yu": [
+    "It didn't work out, but no matter. We'll try again.",
+    "Things went sideways, but don't dwell on it. We'll find another way."
+  ],
+  "zhu-bao": [
+    "Ah, wrong wind this time, didn't work out. Try again, no worries.",
+    "Close but no cigar. Not a big deal, we'll try another way."
+  ],
+  "zhu-ji": [
+    "It didn't work out this time, but we'll try again next time.",
+    "Ah, luck wasn't on our side. Don't let it bother you."
+  ],
+  "zhu-jun": [
+    "Ah, didn't work out this time. No big deal, we'll try again.",
+    "Never mind, things change. Let's find another way."
+  ],
+  "zhu-ran": [
+    "It didn't work out this time. We'll try again.",
+    "Never mind, things will turn around eventually."
+  ],
+  "zhu-rong": [
+    "Didn't work this time. The wind shifted. Next time.",
+    "Almost had it. Don't dwell on it, we'll try again."
+  ],
+  "zhu-rong-furen": [
+    "We didn't pull it off this time. No worries, I'll turn it around next time.",
+    "Bad luck today, but everyone's safe. Don't let it weigh on you."
+  ],
+  "zhu-yi": [
+    "It didn't work out, but never mind. We'll try again.",
+    "Things changed. Let's find another way next time."
+  ],
+  "zhuge-jin": [
+    "It didn't work out, but no worries. Let's try again.",
+    "We fell short, but you did your best. Don't dwell on it."
+  ],
+  "zhuge-ke": [
+    "It didn't work out, no worries. We'll try again next time.",
+    "Bad luck this time. Don't dwell on it."
+  ],
+  "zhuge-liang": [
+    "It didn't work this time. Don't dwell on it, we'll try again.",
+    "Plans don't always go our way. Let's think of another."
+  ],
+  "zuo-ci": [
+    "Didn't work out this time, but we'll try another way.",
+    "We slipped up, so let's just start over."
+  ],
+  "bu-lian-shi": [
+    "That's okay, we'll try again next time. Don't dwell on it.",
+    "It didn't work out, but no worries. We'll find another way."
+  ],
+  "cao-cao": [
+    "It didn't work out this time. Don't dwell on it, we'll try again.",
+    "No harm done. We lost a step, but we still have other moves."
+  ],
+  "cao-zhang": [
+    "Didn't pan out this time. No worries, we'll try again.",
+    "Things didn't go to plan. Don't dwell on it, let's switch it up."
+  ],
+  "cheng-bing": [
+    "Didn't work out this time. No big deal, we'll try again.",
+    "Not perfect, but let's think of another way."
+  ],
+  "cheng-yu": [
+    "It didn't work out this time, but we'll try another way next time.",
+    "Don't be too hard on yourself. We'll give it another go."
+  ],
+  "dong-bai": [
+    "We didn't pull it off, but no big deal. Try again next time.",
+    "It went wrong, but never mind. We'll try another way."
+  ],
+  "dong-tu-na": [
+    "Didn't work this time. No worries, we'll try again.",
+    "Things went sideways. Let's try another way."
+  ],
+  "dong-zhao": [
+    "It didn't work out, but no worries. We'll try again.",
+    "That one was tricky. It's not your fault, don't fret."
+  ],
+  "dong-zhuo": [
+    "Ah, it didn't work out. We'll try another way next time.",
+    "Never mind, failures happen. Don't take it to heart."
+  ],
+  "e-huan": [
+    "Didn't work out this time. No worries, we'll charge again.",
+    "Don't dwell on it. We lost a fight, not the war. Chin up."
+  ],
+  "fa-zheng": [
+    "It didn't work out this time, but no big deal. Try again next time.",
+    "Never mind, even my plans slip sometimes. We'll find another way."
+  ],
+  "fei-shi": [
+    "It didn't work out this time, but we'll try again.",
+    "Things don't always go our way. Don't let it weigh on you."
+  ],
+  "gan-ning": [
+    "Didn't work this time. We'll try again.",
+    "No worries. Rough waters, we right the boat and go on."
+  ],
+  "gou-fu": [
+    "Didn't work out this time. No worries, we'll try again.",
+    "Mountain roads are like that. Don't let it bother you."
+  ],
+  "guan-ning": [
+    "It didn't work out this time, but never mind. Try again next time, and don't dwell on it.",
+    "Things didn't go as planned. That's fine. Let's try another way."
+  ],
+  "guan-yin-ping": [
+    "Didn't go our way, but no worries. We'll figure it out next time.",
+    "It fell through, but you're safe, so don't dwell on it."
+  ],
+  "guo-jia": [
+    "Didn't work out this time. We'll try again next time.",
+    "Things went a bit sideways. Don't worry about it."
+  ],
+  "han-hao": [
+    "It didn't work out this time, that's okay. We'll adjust next time.",
+    "Things didn't go as expected. Let's catch our breath and think again."
+  ],
+  "han-sui": [
+    "Ah, didn't work out this time. No matter, we'll try again.",
+    "Forget it. The wind wasn't right, we'll try another way."
+  ],
+  "huang-gai": [
+    "It didn't work out this time. No big deal, try again.",
+    "Oh well, some things succeed and some don't."
+  ],
+  "jiang-wan": [
+    "Didn't work out, but no worries. We'll try again.",
+    "Not what I hoped for, but you tried your best. Don't dwell on it."
+  ],
+  "le-jin": [
+    "It didn't work out, but that's fine. We'll try again next time.",
+    "Don't be discouraged. Sometimes things just go this way. We'll figure something out."
+  ],
+  "li-yan": [
+    "Didn't work out this time, but no worries. We'll figure out another way.",
+    "Something went wrong on the road. Not your fault, let's reorganize."
+  ],
+  "lu-bu": [
+    "Didn't work out this time. Never mind, next time.",
+    "Things don't always go right. Don't dwell on it."
+  ],
+  "lu-ling-qi": [
+    "It didn't work out this time. We'll try again.",
+    "No worries, failure teaches too. Next time we push harder!"
+  ],
+  "lu-meng": [
+    "It didn't work out, but never mind. Try again later.",
+    "We didn't pull it off, yet you did your best."
+  ],
+  "luo-xian": [
+    "It didn't work out this time, but no big deal. We'll try again.",
+    "Things didn't go as planned. That's okay, we'll find another way."
+  ],
+  "lv-dai": [
+    "It's fine, we didn't pull it off this time. Try again later.",
+    "Don't blame yourself, we'll figure something else out."
+  ],
+  "ma-teng": [
+    "It didn't work out. Never mind, try again next time.",
+    "Things went sideways. Don't dwell on it."
+  ],
+  "man-chong": [
+    "Didn't work out this time. Happens. Try again later.",
+    "Hit a small snag. Not a big deal, don't dwell on it."
+  ],
+  "meng-da": [
+    "Ah, didn't work this time, but no worries. We'll try another plan.",
+    "The plan fell apart, but you're still here, so we'll figure something out."
+  ],
+  "pan-jun": [
+    "This time it didn't work out. We'll find another chance.",
+    "Things didn't go as planned. Don't let it weigh on you."
+  ],
+  "pan-zhang": [
+    "Ah, didn't work out this time. Try again later.",
+    "Don't worry about it. Things go wrong sometimes."
+  ],
+  "pang-tong": [
+    "It didn't work out, but that's a lesson. We'll try again.",
+    "Our plan hit a snag. Don't worry, we'll figure something out."
+  ],
+  "shen-pei": [
+    "No harm done. We'll try another way next time, don't dwell on it.",
+    "Things didn't go our way. Rest a bit, then we'll find a new path."
+  ],
+  "sima-yi": [
+    "It didn't work out this time, but we'll try another way.",
+    "A slip-up? No worries, there's still room to turn things around."
+  ],
+  "sun-huan": [
+    "Didn't work out this time. Let's try again later.",
+    "Just a little short, but there's still a chance."
+  ],
+  "sun-jun": [
+    "Didn't work out this time. Try again later, I won't blame you.",
+    "Things got messy. Forget it, we'll find another way."
+  ],
+  "sun-qian": [
+    "Well, the talks fell through this time. We'll try again.",
+    "No worries, plans change. Let's start fresh next time."
+  ],
+  "sun-shang-xiang": [
+    "It's fine if it didn't work out. We'll figure it out next time, don't dwell on it.",
+    "Ah, bad luck this time. But you tried your best, I don't blame you."
+  ],
+  "sun-sheng": [
+    "It didn't work out, but no harm done. Try again later.",
+    "Not the result we wanted. Let's take another route."
+  ],
+  "wang-yuan-ji": [
+    "Didn't work out this time, but that's fine. Things are hard to predict. We'll try again.",
+    "Don't worry about it. Sometimes it's just a little short. We'll figure something out."
+  ],
+  "wen-pin": [
+    "It didn't work out this time. No worries, we'll try again.",
+    "Don't dwell on it. We'll figure out another way."
+  ],
+  "wu-ban": [
+    "Didn't work out this time, but we'll try again.",
+    "Ah, so close. We'll figure something else out."
+  ],
+  "xiahou-ling-nv": [
+    "It didn't work out, but don't dwell on it.",
+    "No big deal, we'll figure out another way next time."
+  ],
+  "xiao-qiao": [
+    "It's fine. Things don't always go right. Let's try again next time.",
+    "Don't dwell on it. Consider it practice, and we'll figure something out."
+  ],
+  "xu-shi": [
+    "It didn't work this time, but we'll find another way next time.",
+    "Something went wrong. Don't dwell on it, let's try again."
+  ],
+  "xue-zong": [
+    "It didn't work out, but that's fine. Try again later.",
+    "Things didn't go as planned. We'll try another way."
+  ],
+  "yan-liang": [
+    "It didn't work out this time. Never mind, let's figure it out next time.",
+    "Ugh, luck wasn't on our side. Don't dwell on it."
+  ],
+  "yuan-xi": [
+    "It didn't work out, but there's always next time.",
+    "Not the result I hoped for, but you tried. Don't dwell on it."
+  ],
+  "zhang-bao": [
+    "Didn't work out this time, but no big deal. Let's try again next time.",
+    "Ugh, just missed it. It's fine, we'll give it another shot."
+  ],
+  "zhang-jue": [
+    "Ah, didn't work out this time. Let's try again next time.",
+    "No worries, it was tricky. We'll try a different approach."
+  ],
+  "zhang-yi": [
+    "It didn't work out, but no worries. We'll try again later.",
+    "Things went sideways, but it's not your fault. We'll regroup."
+  ],
+  "zhang-zhao": [
+    "It didn't work out, but don't lose heart. We'll try again.",
+    "Things didn't go as planned. That's not your fault. Let's restart."
+  ],
+  "zhao-fan": [
+    "Ah, it didn't work out. We'll try another way next time.",
+    "No worries, things don't always go right. Don't dwell on it."
+  ],
+  "zhen-ji": [
+    "That's all right. Things don't always go as planned. Maybe next time.",
+    "No harm done. Don't dwell on it, I'm not angry with you."
+  ],
+  "zhong-hui": [
+    "It didn't work out this time. We'll try another way next time.",
+    "Forget it. I was overthinking it. Don't dwell on it."
+  ],
+  "zhu-huan": [
+    "It didn't work out, but that's fine. Let's figure it out next time.",
+    "No result this time, no big deal. We'll start over."
+  ],
+  "cai-yan": [
+    "It didn't work out, but that's fine. Let's try again next time.",
+    "Something went wrong, but you did your best. Don't dwell on it."
+  ],
+  "cao-hong": [
+    "No worries, bad luck this time. Try again later.",
+    "Didn't work out, but you came back safe. That's what matters."
+  ],
+  "dian-wei": [
+    "Didn't work out, but that's not on you. Try again next time.",
+    "Came up short, no big deal. Catch your breath and we'll figure it out."
+  ],
+  "gongsun-zan": [
+    "Didn't pan out this time, but no worries. We'll try again.",
+    "Things went sideways. Don't dwell on it, let's start over."
+  ],
+  "li-dian": [
+    "Didn't work out this time, but let's try again.",
+    "Bad luck, we'll try next time."
+  ],
+  "liao-hua": [
+    "Didn't work out this time. Next time, then.",
+    "Not every try goes well. Don't let it bother you."
+  ],
+  "lu-yin": [
+    "It didn't work out this time, but no big deal. Try again next time.",
+    "Things didn't go to plan. That's fine, we'll think of something else."
+  ],
+  "ma-chao": [
+    "We didn't make it this time. Next time, then.",
+    "Just a little short. No worries, let's try again."
+  ],
+  "ma-dai": [
+    "Ah, didn't work out this time. Not your fault, we'll try again.",
+    "It's fine. Sometimes things just go that way. We'll find another path."
+  ],
+  "ma-yun-lu": [
+    "Didn't work out this time, but we'll try again.",
+    "Just a little short. Don't worry about it, let's go."
+  ],
+  "sun-hao": [
+    "Ah, didn't work out this time, but never mind. Next time!",
+    "Eh, sometimes things just go that way. Don't dwell on it."
+  ],
+  "taishi-ci": [
+    "We missed the deadline this time. That's fine, we'll try again next time.",
+    "Something went wrong along the way. Not your fault, let's go again."
+  ],
+  "wang-shuang": [
+    "It didn't work out, but no harm done. We'll try again next time.",
+    "Things went sideways. Don't dwell on it, we'll give it another shot."
+  ],
+  "wei-zhao": [
+    "It didn't work out, but that's fine. Let's try again next time.",
+    "Don't worry too much. Some things take time, we'll try again."
+  ],
+  "wen-qin": [
+    "We missed this time. No worries, I'll put on a better show next round!",
+    "Luck wasn't on our side. We'll win it back, don't sweat it."
+  ],
+  "wu-tugu": [
+    "Ugh, didn't work out. We'll figure it out next time.",
+    "Oh well, bad luck. Let's try again another day."
+  ],
+  "yang-hui-yu": [
+    "It didn't work out, but no worries. We'll find another way.",
+    "We were a bit short, but let's make it up next time together."
+  ],
+  "yi-ji": [
+    "It didn't work out this time, but we'll try again.",
+    "Things took an unexpected turn, but you did your best."
+  ],
+  "zhang-xiu": [
+    "Didn't work out this time, but no big deal. Try again later.",
+    "Bad luck. Let's think of another way."
+  ],
+  "han-xuan": [
+    "Never mind, it didn't work out. Just be more careful next time.",
+    "It's fine, I have other plans. Go rest for now."
+  ],
+  "he-qi": [
+    "Didn't work out this time. Don't be discouraged, we'll try again.",
+    "Things hit a snag, but it's no big deal. Come back next time."
+  ],
+  "ma-zhong": [
+    "Didn't work out this time, but it's not on you.",
+    "No worries, we'll figure something out next time."
+  ],
+  "qin-mi": [
+    "Ah, didn't work out, but I've figured it out. Next time.",
+    "No worries, things got a bit messy. We'll try another way."
+  ],
+  "sun-shao": [
+    "We didn't fully pull it off this time. That's fine, let's find another way next time.",
+    "It stalled halfway. Not your fault. We'll adjust and try again."
+  ],
+  "wang-lang": [
+    "It didn't work out, but no worries, we'll try again.",
+    "The result wasn't what we hoped, but you did your best."
+  ],
+  "xun-you": [
+    "Didn't work out this time, but no worries, we'll try another way.",
+    "It didn't go as planned. Don't dwell on it, come back next time."
+  ],
+  "deng-ai": [
+    "It didn't work out, but that's okay. We'll try again.",
+    "Something went wrong, don't let it bother you. Next time."
+  ],
+  "liu-du": [
+    "Didn't work out this time. Come back next time, don't dwell on it.",
+    "It's fine, things like this happen. We'll find another way."
+  ],
+  "yuan-shao": [
+    "Didn't work out, but no matter. We'll try another way.",
+    "Forget it, it was a tough one. Don't dwell on it."
+  ],
+  "cao-pi": [
+    "It didn't work out this time. We'll try again next time.",
+    "Things went sideways. Don't dwell on it, we'll find another way."
+  ],
+  "gao-gan": [
+    "We didn't succeed this time, that's fine. We'll try again next time.",
+    "Things went a bit wrong, but it's no big deal. Don't let it bother you."
+  ],
+  "liu-chen": [
+    "It didn't work out, but don't dwell on it. Try again next time!",
+    "Didn't go well, no big deal. I won't blame you."
+  ],
+  "zhang-bao-enemy": [
+    "It's fine. Luck was against us this time. We'll try again next time.",
+    "Oh well, we failed. We brothers keep charging on, so don't let it bother you."
+  ],
+  "zhang-fei": [
+    "Ugh, didn't work out. No worries, we'll try again!",
+    "It's fine. We messed up, so let's redo it. Don't dwell on it."
+  ],
+  "lu-su": [
+    "It didn't work out, but no worries, let's try again.",
+    "Things didn't go as hoped, but you gave it your best."
+  ],
+  "lv-fan": [
+    "It didn't go through, but no matter. A figure slipped, so just be careful next time.",
+    "Don't dwell on it. Surprises happen, so let's think of another way."
+  ]
+}

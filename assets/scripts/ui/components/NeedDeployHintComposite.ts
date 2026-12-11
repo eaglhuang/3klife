@@ -16,15 +16,31 @@ const { ccclass } = _decorator;
 /** 提示文字的 i18n 鍵（四語系；與結束回合被擋下的 toast 同一句） */
 export const NEED_DEPLOY_HINT_KEY = 'ui.battle.end_turn.need_deploy';
 
+/** 掛著的提示實例（供戰場快覽暫時收起，不靠節點名稱或父子關係找） */
+const liveHints = new Set<NeedDeployHintComposite>();
+
+/** 虎符快覽顯示時暫時收起所有常駐提示（快覽放開後由 setNeedDeployHintPeekSuppressed(false) 恢復） */
+export function setNeedDeployHintPeekSuppressed(suppressed: boolean): void {
+    for (const hint of Array.from(liveHints)) hint.setPeekSuppressed(suppressed);
+}
+
 @ccclass('NeedDeployHintComposite')
 export class NeedDeployHintComposite extends CompositePanel {
     private _isMounted = false;
     private _mounting: Promise<void> | null = null;
     private _visible = false;
+    private _peekSuppressed = false;
 
     protected onDestroy(): void {
+        liveHints.delete(this);
         this.unmount();
         this._isMounted = false;
+    }
+
+    /** 快覽顯示中收起提示；狀態仍記在 _visible，放開快覽後依原本的可見需求恢復 */
+    public setPeekSuppressed(suppressed: boolean): void {
+        this._peekSuppressed = suppressed;
+        if (this.node.isValid) this.node.active = this._visible && !suppressed;
     }
 
     public async setVisible(visible: boolean): Promise<void> {
@@ -41,9 +57,10 @@ export class NeedDeployHintComposite extends CompositePanel {
                 this.node.active = false;
                 return;
             }
+            liveHints.add(this);
         }
         if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
-        this.node.active = true;
+        this.node.active = !this._peekSuppressed;
     }
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {

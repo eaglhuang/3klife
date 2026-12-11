@@ -10,6 +10,14 @@ import {
     memberDeployDelay,
     sampleDeployLanding,
 } from '../assets/scripts/battle/shared/DeployLanding';
+import {
+    DEPLOY_CELL_SINK,
+    DEPLOY_DEBRIS,
+    deployFormationLastLandSec,
+    deployFormationShakeTier,
+    deployLandingMaterial,
+} from '../assets/scripts/battle/shared/DeployLanding';
+import { TerrainType } from '../assets/scripts/shared/CommonEnums';
 import { MOVE_FOOTSTEP_MAX_VOLUME, moveDustFor, moveFootstepFor } from '../assets/scripts/battle/shared/MoveFeedback';
 import { TestSuite, assert } from './TestRunner';
 
@@ -84,6 +92,30 @@ export function createDeployLandingSuite(): TestSuite {
         }
         assert.isTrue(deployLandingThud(moveFootstepFor(TroopType.Cavalry), TroopType.Cavalry).beats >= 2);
         assert.isTrue(deployLandingThud(moveFootstepFor(TroopType.Infantry), TroopType.Infantry).beats === 1);
+    });
+
+    suite.test('落地碎屑依地形材質：山與要塞為石、沙漠為土、平原與森林為草；河流不出（同揚塵）', () => {
+        assert.isTrue(deployLandingMaterial(TerrainType.Mountain) === 'stone');
+        assert.isTrue(deployLandingMaterial(TerrainType.Fortress) === 'stone');
+        assert.isTrue(deployLandingMaterial(TerrainType.Desert) === 'earth');
+        assert.isTrue(deployLandingMaterial(TerrainType.Plain) === 'grass');
+        assert.isTrue(deployLandingMaterial(TerrainType.Forest) === 'grass');
+        assert.isTrue(deployLandingMaterial(TerrainType.River) === null);
+        for (const m of ['stone', 'earth', 'grass'] as const) {
+            assert.isTrue(DEPLOY_DEBRIS[m].count > 0 && DEPLOY_DEBRIS[m].colors.length > 0, m);
+        }
+    });
+
+    suite.test('格面下沉幅度為正且小於一格；整陣微震只在開關開啟時發生', () => {
+        assert.isTrue(DEPLOY_CELL_SINK.depthRatio > 0 && DEPLOY_CELL_SINK.depthRatio < 0.2);
+        assert.isTrue(deployFormationShakeTier(true) === 'light');
+        assert.isTrue(deployFormationShakeTier(false) === null);
+    });
+
+    suite.test('整陣微震排在最後一名士兵落地時：單人為 0，多人依間隔遞增', () => {
+        assert.isTrue(deployFormationLastLandSec(1) === 0);
+        assert.isTrue(near(deployFormationLastLandSec(4), 3 * T.memberStaggerSec));
+        assert.isTrue(deployFormationLastLandSec(0) === 0);
     });
 
     return suite;

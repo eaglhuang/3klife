@@ -12,6 +12,7 @@
  * - todo：骨架按鈕，尚未接線，畫面上顯示為灰色。
  */
 import { API_COMMANDS, DEBUG_GRANT_RESOURCES } from '../../shared/api/ApiCommands';
+import { DEV_GOODS_GRANT_MAX_QTY } from './DevGoodsGrant';
 
 export type DevToolAction =
     | { readonly kind: 'api'; readonly cmd: string; readonly args: Readonly<Record<string, unknown>> }
@@ -26,7 +27,9 @@ export type DevToolItem =
     /** 輸入框＋套用鈕：數值送進 args[argKey] */
     | { readonly type: 'numberInput'; readonly labelKey: string; readonly label: string; readonly cmd: string; readonly argKey: string; readonly args: Readonly<Record<string, unknown>>; readonly defaultValue: number }
     /** 多行文字框＋套用鈕（存檔匯入）：文字送進 args[argKey] */
-    | { readonly type: 'textBox'; readonly labelKey: string; readonly label: string; readonly cmd: string; readonly argKey: string; readonly args: Readonly<Record<string, unknown>> };
+    | { readonly type: 'textBox'; readonly labelKey: string; readonly label: string; readonly cmd: string; readonly argKey: string; readonly args: Readonly<Record<string, unknown>> }
+    /** 生活成品發放：每種成品一列，數量鈕由 counts 決定（走 item.grant，見 DevGoodsGrant.ts） */
+    | { readonly type: 'goodsGrant'; readonly labelKey: string; readonly label: string; readonly counts: readonly number[] };
 
 export interface DevToolGroup {
     readonly titleKey: string;
@@ -111,6 +114,11 @@ function parseItem(raw: unknown, where: string, errors: string[], presetIds: Rea
         const steps = Array.isArray(raw.steps) ? raw.steps.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0) : [];
         if (steps.length === 0) { errors.push(`${where}: steps 需至少一個正整數`); return null; }
         return { type: 'resourceRow', resource: raw.resource, labelKey, label, steps };
+    }
+    if (raw.type === 'goodsGrant') {
+        const counts = Array.isArray(raw.counts) ? raw.counts.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= DEV_GOODS_GRANT_MAX_QTY) : [];
+        if (counts.length === 0) { errors.push(`${where}: counts 需至少一個 1～${DEV_GOODS_GRANT_MAX_QTY} 的整數`); return null; }
+        return { type: 'goodsGrant', labelKey, label, counts };
     }
     if (raw.type === 'numberInput' || raw.type === 'textBox') {
         if (!knownCommand(raw.cmd)) { errors.push(`${where}: 未知命令 ${String(raw.cmd)}`); return null; }

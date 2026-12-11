@@ -1,0 +1,9 @@
+{
+  "life.shop_game.result.packed": "In the basket: {0}",
+  "life.shop_game.result.packedNone": "The basket was empty.",
+  "life.shop_game.result.packStat": "{0} items, weight {1}/{2}, value {3} (best {4})",
+  "life.shop_game.result.combo": "Combo x{0}",
+  "life.shop_game.result.comboBroke": "Combo broken. Land a decent run to restart",
+  "life.shop_game.result.comboBonus": "Combo bonus +{0} silver",
+  "life.shop_game.result.dailyFirst": "First play today +{0} silver"
+}

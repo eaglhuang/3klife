@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "provisional": true,
+  "_note": "學府結業轉道場傳承的轉接數值（12/10 使用者裁定：教官結業留下師恩影響道場傳承；結業因子 3 星以上進傳承池）。建議值待 PM 校準。pctToRate：師恩加成百分比整數換成傳承師每次成功率的倍數；rateBonusCap：成功率加成上限（絕對值）；poolMinStars：進傳承池的最低星數；poolColors：可進池的顏色（綠色戰法種子不進）。",
+  "pctToRate": 0.01,
+  "rateBonusCap": 0.06,
+  "poolMinStars": 3,
+  "poolColors": ["blue", "red"]
+}

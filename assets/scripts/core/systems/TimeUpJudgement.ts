@@ -89,17 +89,34 @@ export function judgeTimeUp(snap: TimeUpSnapshot, config: TimeUpJudgementConfig 
     return { winner, playerScore, enemyScore };
 }
 
-/** 結算說明：「時限到：我軍戰果 42%，敵軍戰果 30%。」百分比以權重總和為 100% */
-export function timeUpVerdictLine(verdict: TimeUpVerdict, config: TimeUpJudgementConfig = DEFAULT_TIME_UP_JUDGEMENT): string {
+/** 文字翻譯函式（與 battleTr 同簽章）；未傳則回傳繁中預設字串（PROG-2-11121 走 i18n） */
+export type TimeUpTr = (key: string, fallback: string, ...args: (string | number)[]) => string;
+
+const defaultTimeUpTr: TimeUpTr = (_key, fallback, ...args) =>
+    fallback.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+
+/**
+ * 結算說明：「時限到：我方攻下的進度 42%、敵方 30%，我軍進度較優。」百分比以權重總和為 100%。
+ * 文字改口語，不再用「戰果」術語（PROG-2-11121）。
+ */
+export function timeUpVerdictLine(
+    verdict: TimeUpVerdict,
+    config: TimeUpJudgementConfig = DEFAULT_TIME_UP_JUDGEMENT,
+    tr: TimeUpTr = defaultTimeUpTr,
+): string {
     const total = config.fortressWeight + config.generalWeight;
     const pct = (score: number): number => Math.round((total > 0 ? score / total : 0) * 100);
     const p = pct(verdict.playerScore);
     const e = pct(verdict.enemyScore);
     const tie = Math.abs(verdict.playerScore - verdict.enemyScore) <= SCORE_EPSILON;
     const tail = tie
-        ? `雙方不分軒輊，判${verdict.winner === 'player-win' ? '我方' : '敵方'}勝。`
-        : (verdict.winner === 'player-win' ? '我軍戰果較優。' : '敵軍戰果較優。');
-    return `時限到：我軍戰果 ${p}%，敵軍戰果 ${e}%，${tail}`;
+        ? (verdict.winner === 'player-win'
+            ? tr('battle.timeup.tail.tie_player', '雙方不分軒輊，判我方勝。')
+            : tr('battle.timeup.tail.tie_enemy', '雙方不分軒輊，判敵方勝。'))
+        : (verdict.winner === 'player-win'
+            ? tr('battle.timeup.tail.player_better', '我軍進度較優。')
+            : tr('battle.timeup.tail.enemy_better', '敵軍進度較優。'));
+    return `${tr('battle.timeup.head', '時限到')}：${tr('battle.timeup.verdict', '我方攻下的進度 {0}%、敵方 {1}%，{2}', p, e, tail)}`;
 }
 
 /** HUD 回合顯示：關卡自訂時限時顯示分母「第 3/15 回合」，否則「第 3 回合」 */

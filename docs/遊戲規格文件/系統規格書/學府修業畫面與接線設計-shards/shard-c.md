@@ -68,3 +68,16 @@
 - **下線**：舊 `NurtureFlowController` 的 `start`／`train`／`graduate`／`retake`／`commitReport` 路徑與 `NurtureSystem.train()` 的呼叫端；`NurtureService.start`／`checkStart` 的入學令邏輯依 Q3 決議處理。純邏輯檔（遷移與單元測試需要）至少保留一個版本。
 
 ---
+
+## 12/09 更新：修業主畫面改版與周邊元件（已合併主線）
+
+> 逐 PR 實作狀態總表見 `學府培育機制拆解_賽馬娘對照.md` §7（#3645）。本節只記錄已合併項目的落點；上方原文不刪。
+
+- **主畫面改版**（#3561）：`academy-session-main.json` 重寫，五課程卡直接顯示在畫面上、每門課站一位教官，彩圈（羈絆發光）達標時有爆發演出；新增 `kaimeng-main`／`kaimeng-screen`、`academy-stage-default` skin；季事件池擴為 12 件。教官站位與彩圈數值見 `學府支援卡與教官池規格書-shards/shard-b.md` 12/09 更新。
+- **彩圈提早**（#3603）：現身率 75%、好感增量 40、彩圈冷卻 6 回合。
+- **期中門檻 500**（#3622）：第 12 回合五維合計 ≥ 500 達標（見 `學府培育心情季事件與期中達標規格書.md` §7）。
+- **阿米第一年導覽**（#3566、#3577）：`academy-guide-steps.json` 共 6 步（第 1 回合歡迎、2 訓練、4 精力、6 心情、9 教官發光、12 期中），純邏輯 `AcademyGuideSteps.ts`；引導官名「阿米」，玩家文字不出現「AI」「系統」。畫面接線屬草稿 PR #3624。
+- **主題與雷達圖**（#3613、#3617）：`AcademyUiTheme.ts` 羊皮紙色票（頁底 `#EFE4C8`）與 `academy-parchment-default`／`academy-deck-default` 兩套 skin；`AcademyRadarDraw.ts` 五維雷達圖（力、智、統、政、魅順時針、單維上限 500、節點重用）。
+- **季初機遇**（#3615 純邏輯、#3646 結果檢視模型）：每季季初判定一次機遇習得，每季最多 1 次，候選扣掉奧義與已學會，檔位對照稀有度權重 small=普通 5、medium=稀有 3、large=史詩 1；戰法已滿格時不給也不耗次數。`AcademyOpportunityTrigger.ts`、`AcademyOpportunityView.ts`；尚未接進修業畫面。
+- **出遊與療養**（#3616 純邏輯、#3637 接進培育引擎）：規則見 `學府培育心情季事件與期中達標規格書.md` §7；尚未有畫面按鈕。
+- 仍為草稿 PR、未進主線：支援卡編組 #3614、季事件共用彈窗 #3618、期中考評版面 #3619、修業畫面接線 #3624、學識點顯示 #3579。

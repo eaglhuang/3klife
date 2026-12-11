@@ -66,7 +66,7 @@ export function createSceneLoadProgressSuite(): TestSuite {
         assert.contains(read('ui/scenes/LobbyScene.ts'), "SceneLoadProgress.begin('正在準備大廳')");
         assert.contains(read('ui/scenes/LobbyScene.ts'), 'SceneLoadProgress.step()');
         const battle = read('battle/views/BattleScene.ts');
-        assert.contains(battle, "SceneLoadProgress.begin('正在準備戰鬥', 7)");
+        assert.contains(battle, "SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7)");
         assert.isTrue(battle.indexOf('SceneLoadProgress.complete()') < battle.indexOf('this._startupOpacity.opacity = 255'));
     });
     suite.test('背景載入從角落小條開始；正常 begin 重設為置中大條（PROG-2-9046）', () => {

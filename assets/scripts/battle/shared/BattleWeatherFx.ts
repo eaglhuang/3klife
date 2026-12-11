@@ -24,6 +24,10 @@ export interface WeatherBlobSpec {
   count: number; color: FxColor; alpha: FxRange; size: FxRange; vx: FxRange; vy: FxRange; breathePeriodSec: number;
 }
 export interface WeatherFlashSpec { color: FxColor; alpha: number; intervalSec: FxRange; durationSec: number }
+/** 水窪漣漪：地面上一圈圈向外擴散的扁橢圓，擴散完再於隨機位置重生（單層重用，不增建節點） */
+export interface WeatherRippleSpec {
+  count: number; color: FxColor; alpha: FxRange; radius: FxRange; lifeSec: FxRange; strokeWidth: number;
+}
 
 /** 某天氣在某畫質下的最終規格（粒子數已乘畫質倍率） */
 export interface WeatherFxSpec {
@@ -31,6 +35,7 @@ export interface WeatherFxSpec {
   streaks: WeatherStreakSpec | null;
   dots: WeatherDotSpec | null;
   blobs: WeatherBlobSpec | null;
+  ripples: WeatherRippleSpec | null;
   flash: WeatherFlashSpec | null;
   /** 推進間隔秒；0 = 每幀。低畫質約 30Hz，累積時間一次推進，速度不變 */
   stepIntervalSec: number;
@@ -52,12 +57,77 @@ export interface WeatherFxConfig {
   tiers: Record<WeatherFxTier, { countScale: number; stepIntervalSec: number }>;
   weathers: Record<string, Partial<Omit<WeatherFxSpec, 'stepIntervalSec'>>>;
   smallScreen: WeatherSmallScreenRule | null;
+  /** 單一天氣各類粒子同時存在的上限（PROG-2-11010：由 json 設定，缺欄位用下方常數） */
+  limits: WeatherFxLimits;
+  /** 玩家開「減少動態」時的降量規則 */
+  reduceMotion: WeatherReduceMotionRule;
 }
 
-/** 單一天氣同時存在的粒子數硬上限（資料填再大也不超過，保手機記憶體與 CPU） */
+export interface WeatherFxLimits { maxStreaks: number; maxDots: number; maxBlobs: number; maxRipples: number }
+/** 減少動態：粒子數再乘 countScale、推進間隔至少 stepIntervalSec（種類、顏色、密度分布不變，只降配置與重繪成本） */
+export interface WeatherReduceMotionRule { countScale: number; stepIntervalSec: number }
+
+/** 單一天氣同時存在的粒子數預設上限（json 的 limits 沒填時用；資料填再大也不超過上限，保手機記憶體與 CPU） */
 export const WEATHER_FX_MAX_STREAKS = 140;
 export const WEATHER_FX_MAX_DOTS = 100;
 export const WEATHER_FX_MAX_BLOBS = 10;
+export const WEATHER_FX_MAX_RIPPLES = 12;
+/** 漣漪橢圓的縱橫比（地面透視壓扁） */
+export const RIPPLE_FLATNESS = 0.4;
+
+/**
+ * 實體畫面高度比例（物理像素／畫面高）與夾制範圍。
+ * 1080 高 → 線條約 2.4px、小點約 3px；375 高（812x375）仍落在下限，不改變小視窗既有效果。
+ */
+export const WEATHER_LINE_PX_PER_FRAME_H = 0.0022;
+export const WEATHER_LINE_PX_MIN = 2;
+export const WEATHER_LINE_PX_MAX = 3.2;
+export const WEATHER_DOT_PX_PER_FRAME_H = 0.0028;
+export const WEATHER_DOT_PX_MIN = 2.5;
+export const WEATHER_DOT_PX_MAX = 4.5;
+
+/**
+ * 粒子可視區（棋盤畫面）：畫布大於設計解析度時（如 812x375 高度適配會露出左右黑邊），
+ * 只用設計解析度範圍撒點、繞回，避免粒子飄進黑邊。畫布小於設計時用畫布本身。
+ */
+export function weatherPlayfieldSize(canvasW: number, canvasH: number, designW: number, designH: number): { w: number; h: number } {
+  const w = designW > 0 ? Math.min(canvasW, designW) : canvasW;
+  const h = designH > 0 ? Math.min(canvasH, designH) : canvasH;
+  return { w: Math.max(0, w), h: Math.max(0, h) };
+}
+
+/** 依畫面實體高度算目標物理像素，並夾在 [min, max] */
+export function weatherPhysicalPx(frameH: number, perFrameH: number, min: number, max: number): number {
+  const v = frameH > 0 ? frameH * perFrameH : min;
+  return Math.min(max, Math.max(min, v));
+}
+
+/** 物理像素換成設計像素（設計像素 × scale = 物理像素）；scale 無效時回傳 0（不設下限） */
+export function weatherMinDesignSize(physicalPx: number, scale: number): number {
+  return scale > 0 ? physicalPx / scale : 0;
+}
+
+/** 把一個數夾在 ±half 之內（粒子半徑留邊用） */
+export function clampToHalf(v: number, half: number): number {
+  return Math.min(half, Math.max(-half, v));
+}
+
+/** 線條尾端夾在可視區內（頭已由繞回保證在內）：尾巴不伸進黑邊 */
+export function clampStreakTail(x: number, y: number, dx: number, dy: number, len: number, hw: number, hh: number): { x: number; y: number } {
+  return { x: clampToHalf(x - dx * len, hw), y: clampToHalf(y - dy * len, hh) };
+}
+
+/** 週期繞回：超出 ±half 的值平移一個週期回到另一側 */
+export function wrapInto(v: number, half: number): number {
+  if (v > half) return v - 2 * half;
+  if (v < -half) return v + 2 * half;
+  return v;
+}
+
+const DEFAULT_LIMITS: WeatherFxLimits = {
+  maxStreaks: WEATHER_FX_MAX_STREAKS, maxDots: WEATHER_FX_MAX_DOTS, maxBlobs: WEATHER_FX_MAX_BLOBS, maxRipples: WEATHER_FX_MAX_RIPPLES,
+};
+const DEFAULT_REDUCE_MOTION: WeatherReduceMotionRule = { countScale: 0.5, stepIntervalSec: 1 / 30 };
 
 const DEFAULT_TIERS: WeatherFxConfig['tiers'] = {
   high: { countScale: 1, stepIntervalSec: 0 },
@@ -122,6 +192,16 @@ function parseBlobs(v: unknown): WeatherBlobSpec | null {
     breathePeriodSec: Math.max(0, num(v.breathePeriodSec, 0)),
   };
 }
+function parseRipples(v: unknown): WeatherRippleSpec | null {
+  if (!isRec(v)) return null;
+  const count = Math.max(0, Math.floor(num(v.count, 0)));
+  if (count === 0) return null;
+  return {
+    count, color: parseFxColor(v.color), alpha: range(v.alpha, { min: 0.2, max: 0.4 }),
+    radius: range(v.radius, { min: 14, max: 30 }), lifeSec: range(v.lifeSec, { min: 1.2, max: 2.4 }),
+    strokeWidth: Math.max(0.5, num(v.strokeWidth, 1.5)),
+  };
+}
 function parseFlash(v: unknown): WeatherFlashSpec | null {
   if (!isRec(v)) return null;
   const alpha = clamp01(num(v.alpha, 0));
@@ -144,10 +224,34 @@ export function parseWeatherFxConfig(raw: unknown): WeatherFxConfig | null {
     if (!isRec(entry)) continue;
     weathers[code] = {
       tint: parseTint(entry.tint), streaks: parseStreaks(entry.streaks), dots: parseDots(entry.dots),
-      blobs: parseBlobs(entry.blobs), flash: parseFlash(entry.flash),
+      blobs: parseBlobs(entry.blobs), ripples: parseRipples(entry.ripples), flash: parseFlash(entry.flash),
     };
   }
-  return { seed: Math.floor(num(raw.seed, 1)), tiers, weathers, smallScreen: parseSmallScreen(raw.smallScreen) };
+  return {
+    seed: Math.floor(num(raw.seed, 1)), tiers, weathers, smallScreen: parseSmallScreen(raw.smallScreen),
+    limits: parseLimits(raw.limits), reduceMotion: parseReduceMotion(raw.reduceMotion),
+  };
+}
+
+/** 上限至少 1（0 以下或非數字回預設），避免設定填錯整類粒子消失 */
+function parseLimits(v: unknown): WeatherFxLimits {
+  const lim = (x: unknown, d: number): number => {
+    const n = Math.floor(num(x, d));
+    return n >= 1 ? n : d;
+  };
+  const r = isRec(v) ? v : {};
+  return {
+    maxStreaks: lim(r.maxStreaks, DEFAULT_LIMITS.maxStreaks), maxDots: lim(r.maxDots, DEFAULT_LIMITS.maxDots),
+    maxBlobs: lim(r.maxBlobs, DEFAULT_LIMITS.maxBlobs), maxRipples: lim(r.maxRipples, DEFAULT_LIMITS.maxRipples),
+  };
+}
+
+function parseReduceMotion(v: unknown): WeatherReduceMotionRule {
+  const r = isRec(v) ? v : {};
+  return {
+    countScale: Math.min(1, Math.max(0, num(r.countScale, DEFAULT_REDUCE_MOTION.countScale))),
+    stepIntervalSec: Math.max(0, num(r.stepIntervalSec, DEFAULT_REDUCE_MOTION.stepIntervalSec)),
+  };
 }
 
 function parseSmallScreen(v: unknown): WeatherSmallScreenRule | null {
@@ -170,6 +274,7 @@ export function applySmallScreen(spec: WeatherFxSpec | null, rule: WeatherSmallS
     ...spec,
     streaks: spec.streaks ? { ...spec.streaks, width: spec.streaks.width * rule.lineWidthScale, alpha: a(spec.streaks.alpha) } : null,
     dots: spec.dots ? { ...spec.dots, size: s(spec.dots.size), alpha: a(spec.dots.alpha) } : null,
+    ripples: spec.ripples ? { ...spec.ripples, strokeWidth: spec.ripples.strokeWidth * rule.lineWidthScale, radius: s(spec.ripples.radius), alpha: a(spec.ripples.alpha) } : null,
   };
 }
 
@@ -183,24 +288,30 @@ export function weatherFxTierFor(isMobile: boolean, forced?: string | null): Wea
 }
 
 /** 依天氣代碼與畫質取規格；沒有這種天氣或沒有任何效果回傳 null */
-export function resolveWeatherFxSpec(config: WeatherFxConfig, weather: string, tier: WeatherFxTier): WeatherFxSpec | null {
+export function resolveWeatherFxSpec(
+  config: WeatherFxConfig, weather: string, tier: WeatherFxTier, options?: { reduceMotion?: boolean },
+): WeatherFxSpec | null {
   const entry = config.weathers[weather];
   if (!entry) return null;
   const t = config.tiers[tier];
+  const rm = options?.reduceMotion === true ? (config.reduceMotion ?? DEFAULT_REDUCE_MOTION) : null;
+  const lim = config.limits ?? DEFAULT_LIMITS;
+  const scale = t.countScale * (rm ? rm.countScale : 1);
   const scaled = <T extends { count: number }>(s: T | null | undefined, cap: number): T | null => {
     if (!s) return null;
-    const count = Math.min(cap, Math.max(1, Math.round(s.count * t.countScale)));
+    const count = Math.min(cap, Math.max(1, Math.round(s.count * scale)));
     return { ...s, count };
   };
   const spec: WeatherFxSpec = {
     tint: entry.tint ?? null,
-    streaks: scaled(entry.streaks, WEATHER_FX_MAX_STREAKS),
-    dots: scaled(entry.dots, WEATHER_FX_MAX_DOTS),
-    blobs: scaled(entry.blobs, WEATHER_FX_MAX_BLOBS),
+    streaks: scaled(entry.streaks, lim.maxStreaks),
+    dots: scaled(entry.dots, lim.maxDots),
+    blobs: scaled(entry.blobs, lim.maxBlobs),
+    ripples: scaled(entry.ripples, lim.maxRipples),
     flash: entry.flash ?? null,
-    stepIntervalSec: t.stepIntervalSec,
+    stepIntervalSec: rm ? Math.max(t.stepIntervalSec, rm.stepIntervalSec) : t.stepIntervalSec,
   };
-  return spec.tint || spec.streaks || spec.dots || spec.blobs || spec.flash ? spec : null;
+  return spec.tint || spec.streaks || spec.dots || spec.blobs || spec.ripples || spec.flash ? spec : null;
 }
 
 // ─── 偽亂數與粒子 ─────────────────────────────────────────────────────────────
@@ -222,18 +333,27 @@ export interface StreakParticle { x: number; y: number; len: number; speed: numb
 export interface DotParticle { x: number; y: number; size: number; alpha: number; vx: number; vy: number; phase: number; sway: number }
 export interface BlobParticle { x: number; y: number; size: number; alpha: number; vx: number; vy: number; phase: number }
 
-export interface WeatherParticles { streaks: StreakParticle[]; dots: DotParticle[]; blobs: BlobParticle[] }
+export interface RippleParticle { x: number; y: number; age: number; life: number; maxR: number; alpha: number }
+export interface WeatherParticles { streaks: StreakParticle[]; dots: DotParticle[]; blobs: BlobParticle[]; ripples: RippleParticle[]; rng: () => number }
 
 /** 以區域 width×height（中心原點）撒點 */
 export function spawnWeatherParticles(spec: WeatherFxSpec, width: number, height: number, seed: number): WeatherParticles {
   const rng = makeFxRng(seed);
   const hw = width / 2;
   const hh = height / 2;
-  const out: WeatherParticles = { streaks: [], dots: [], blobs: [] };
+  const out: WeatherParticles = { streaks: [], dots: [], blobs: [], ripples: [], rng: makeFxRng(seed ^ 0x51ed270b) };
+  if (spec.ripples) {
+    const r = spec.ripples;
+    for (let i = 0; i < r.count; i++) {
+      // 初始相位隨機，免得所有漣漪同一拍擴散
+      const life = lerp(r.lifeSec, rng());
+      out.ripples.push({ x: (rng() * 2 - 1) * hw * 0.9, y: (rng() * 2 - 1) * hh * 0.9, age: rng() * life, life, maxR: lerp(r.radius, rng()), alpha: lerp(r.alpha, rng()) });
+    }
+  }
   if (spec.streaks) {
     const s = spec.streaks;
     for (let i = 0; i < s.count; i++) {
-      out.streaks.push({ x: (rng() * 2 - 1) * (hw + 200), y: (rng() * 2 - 1) * (hh + 200), len: lerp(s.length, rng()), speed: lerp(s.speed, rng()), tone: Math.min(2, Math.floor(rng() * 3)) });
+      out.streaks.push({ x: (rng() * 2 - 1) * hw, y: (rng() * 2 - 1) * hh, len: lerp(s.length, rng()), speed: lerp(s.speed, rng()), tone: Math.min(2, Math.floor(rng() * 3)) });
     }
   }
   if (spec.dots) {
@@ -263,34 +383,52 @@ export function stepWeatherParticles(ps: WeatherParticles, spec: WeatherFxSpec, 
   const hh = height / 2;
   if (spec.streaks) {
     const { dx, dy } = streakDirection(spec.streaks.angleDeg);
-    const mx = hw + 120;
-    const my = hh + 120;
     for (const p of ps.streaks) {
-      p.x += dx * p.speed * dt;
-      p.y += dy * p.speed * dt;
-      if (p.y < -my) p.y += my * 2;
-      else if (p.y > my) p.y -= my * 2;
-      if (p.x > mx) p.x -= mx * 2;
-      else if (p.x < -mx) p.x += mx * 2;
+      // 頭一律留在可視區內；尾巴由繪製端夾住（clampStreakTail），不伸進黑邊
+      p.x = wrapInto(p.x + dx * p.speed * dt, hw);
+      p.y = wrapInto(p.y + dy * p.speed * dt, hh);
     }
   }
   for (const p of ps.dots) {
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
+    p.x = wrapInto(p.x + p.vx * dt, hw);
+    p.y = wrapInto(p.y + p.vy * dt, hh);
     p.phase += dt;
-    if (p.x > hw + 20) p.x -= width + 40;
-    else if (p.x < -hw - 20) p.x += width + 40;
-    if (p.y > hh + 20) p.y -= height + 40;
-    else if (p.y < -hh - 20) p.y += height + 40;
   }
   for (const p of ps.blobs) {
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
+    p.x = wrapInto(p.x + p.vx * dt, Math.max(0, hw - p.size / 2));
+    p.y = wrapInto(p.y + p.vy * dt, Math.max(0, hh - p.size / 2));
     p.phase += dt;
-    const m = hw + p.size / 2;
-    if (p.x > m) p.x -= m * 2;
-    else if (p.x < -m) p.x += m * 2;
   }
+  if (spec.ripples) {
+    const r = spec.ripples;
+    for (const p of ps.ripples) {
+      p.age += dt;
+      if (p.age < p.life) continue;
+      // 擴散完：於隨機位置重生（沿用同一物件，不配置新記憶體）
+      p.x = (ps.rng() * 2 - 1) * hw * 0.9;
+      p.y = (ps.rng() * 2 - 1) * hh * 0.9;
+      p.age = 0;
+      p.life = lerp(r.lifeSec, ps.rng());
+      p.maxR = lerp(r.radius, ps.rng());
+      p.alpha = lerp(r.alpha, ps.rng());
+    }
+  }
+}
+
+/** 漣漪進度 0~1（0 剛出現、1 擴散完） */
+export function rippleProgress(p: RippleParticle): number {
+  return Math.min(1, Math.max(0, p.age / p.life));
+}
+
+/** 漣漪目前半徑（橫向，設計像素）：一開始小、慢慢擴大 */
+export function rippleRadiusNow(p: RippleParticle): number {
+  return p.maxR * (0.3 + 0.7 * rippleProgress(p));
+}
+
+/** 漣漪目前透明度（0~1）：淡入很快、後段漸隱 */
+export function rippleAlphaNow(p: RippleParticle): number {
+  const u = rippleProgress(p);
+  return p.alpha * Math.min(1, u * 5) * (1 - u);
 }
 
 /** 小點的水平擺動位移（疊在基準位置上） */
@@ -347,4 +485,89 @@ export function stepFlash(st: FlashState, spec: WeatherFlashSpec, dt: number): n
     return 0;
   }
   return spec.alpha * flashEnvelope(st.elapsed / spec.durationSec);
+}
+
+// ─── 繪製成本控制（PROG-2-11010）────────────────────────────────────────────────
+
+/** 低於此透明度（約 1/255）肉眼不可見，不送進 Graphics */
+export const WEATHER_MIN_VISIBLE_ALPHA = 0.004;
+/** 線條夾制後短於此像素視為一個點，不畫 */
+export const WEATHER_MIN_STREAK_PX = 0.5;
+
+/** 線條夾制後的可見長度（頭在可視區內，尾巴夾進可視區；不配置新物件） */
+export function streakVisibleLength(p: StreakParticle, dx: number, dy: number, hw: number, hh: number): number {
+  const tx = clampToHalf(p.x - dx * p.len, hw);
+  const ty = clampToHalf(p.y - dy * p.len, hh);
+  return Math.hypot(p.x - tx, p.y - ty);
+}
+
+/**
+ * 把「畫得出來」的線條依透明度檔位分到 3 個池化索引陣列（呼叫端重用同一組陣列，每步不配置）。
+ * 剔除：整檔透明度不可見、夾制後長度趨近 0。回傳要畫的線條總數。
+ */
+export function collectStreaksByTone(ps: WeatherParticles, spec: WeatherStreakSpec, hw: number, hh: number, out: number[][]): number {
+  for (let i = 0; i < out.length; i++) out[i].length = 0;
+  const { dx, dy } = streakDirection(spec.angleDeg);
+  let total = 0;
+  for (let i = 0; i < ps.streaks.length; i++) {
+    const p = ps.streaks[i];
+    const tone = Math.min(2, Math.max(0, p.tone));
+    if (streakAlphaForTone(spec, tone) < WEATHER_MIN_VISIBLE_ALPHA) continue;
+    if (streakVisibleLength(p, dx, dy, hw, hh) < WEATHER_MIN_STREAK_PX) continue;
+    out[tone].push(i);
+    total++;
+  }
+  return total;
+}
+
+/** 小點目前是否值得畫（透明度肉眼可見） */
+export function isDotDrawable(spec: WeatherDotSpec, p: DotParticle): boolean {
+  return dotAlphaNow(spec, p) >= WEATHER_MIN_VISIBLE_ALPHA;
+}
+
+/** 霧團中心與半尺寸是否與可視區相交（相交才更新節點、才啟用） */
+export function isBlobOnScreen(p: BlobParticle, hw: number, hh: number): boolean {
+  return Math.abs(p.x) < hw + p.size / 2 && Math.abs(p.y) < hh + (p.size * 0.6) / 2;
+}
+
+/** 一步重繪的成本估算（Graphics 路徑段與描邊、需更新的 Sprite 節點），供降量前後對照與測試 */
+export interface WeatherDrawLoad { segments: number; strokes: number; spriteNodes: number; total: number }
+export function weatherDrawLoad(spec: WeatherFxSpec): WeatherDrawLoad {
+  const segments = spec.streaks?.count ?? 0;
+  const strokes = (spec.streaks ? 3 : 0) + (spec.ripples?.count ?? 0);
+  const pool = weatherDotPoolNeed(spec);
+  const spriteNodes = (spec.blobs?.count ?? 0) + pool.dots + pool.halos;
+  return { segments, strokes, spriteNodes, total: segments + strokes + spriteNodes };
+}
+
+// ─── 小點 Sprite 化與節流（PROG-2 天氣效能）──────────────────────────────────────
+
+/** 預烘圓點貼圖邊長（像素）；四周各留 1 像素透明邊，避免取樣滲色 */
+export const WEATHER_DISC_TEX = 32;
+
+/** 小點與光暈各需要幾個池節點（數量已受 json limits 與減少動態規則限制） */
+export function weatherDotPoolNeed(spec: WeatherFxSpec): { dots: number; halos: number } {
+  const dots = spec.dots?.count ?? 0;
+  return { dots, halos: spec.dots?.halo ? dots : 0 };
+}
+
+/** 圓點貼圖像素 (x, y) 的透明度 0~255：實心圓、邊緣 1 像素漸變，觀感對齊原本 Graphics 的實心圓 */
+export function weatherDiscAlpha(x: number, y: number, size: number = WEATHER_DISC_TEX): number {
+  const c = (size - 1) / 2;
+  const radius = size / 2 - 1;
+  return Math.round(clamp01(radius + 0.5 - Math.hypot(x - c, y - c)) * 255);
+}
+
+/** 要畫出直徑 diameter 的圓，Sprite 節點邊長需把貼圖的透明邊算進去 */
+export function weatherDiscNodeSize(diameter: number, size: number = WEATHER_DISC_TEX): number {
+  return (diameter * size) / (size - 2);
+}
+
+/**
+ * 節流用的經過秒數：戰場 x2 等加速是把 director 的 dt 乘倍率（BattleTimeScale），
+ * 直接拿來比 30Hz 門檻會讓節流失效，所以加速時除回真實時間；減速與暫停（倍率 <= 1）維持原行為。
+ * 粒子位移仍用遊戲 dt，加速時天氣照樣變快。
+ */
+export function weatherThrottleDt(dt: number, timeScale: number): number {
+  return timeScale > 1 ? dt / timeScale : dt;
 }

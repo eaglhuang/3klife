@@ -28,10 +28,10 @@ export function createFirstBattlePaceSuite(): TestSuite {
         assert.isTrue(flow.includes('this.ctx.ctrl?.tutorialBattle ? GAME_CONFIG.tutorialPostSubturnVisualBufferSec : BATTLE_TURN_FLOW_TIMING.postSubturnVisualBufferSec'));
     });
 
-    suite.test('接線：只有首戰設預設倍速，兩個戰報面板都有 setSpeed 同步按鈕', () => {
+    suite.test('接線：只有首戰設預設倍速，戰報面板有 setSpeed 同步按鈕', () => {
         const scene = read('assets/scripts/battle/views/BattleScene.ts');
         assert.isTrue(/if \(battleParams\.tutorial\) \{\s+const speed = GAME_CONFIG\.tutorialDefaultBattleSpeed;\s+setBattleTimeScale\(speed\)/.test(scene));
-        for (const rel of ['assets/scripts/ui/components/BattleLogPanel.ts', 'assets/scripts/ui/components/BattleLogComposite.ts']) {
+        for (const rel of ['assets/scripts/ui/components/BattleLogComposite.ts']) {
             assert.isTrue(read(rel).includes('public setSpeed(speed: 1 | 2)'), rel);
         }
     });

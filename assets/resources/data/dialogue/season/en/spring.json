@@ -1,0 +1,938 @@
+{
+ "ahui-nan": [
+  "Spring makes me lazy. My armor's getting musty.",
+  "Flowers bloom and fall. I'm still third, and nobody notices."
+ ],
+ "bian-fu-ren": [
+  "Spring's here, time to air out the wardrobe before it all gets musty.",
+  "The garden needs watering this season, don't let the servants slack off."
+ ],
+ "bu-lian-shi": [
+  "Spring's here, so I like strolling the garden. The flowers look lovely.",
+  "The breeze is soft now. Switch to lighter clothes and don't catch a chill."
+ ],
+ "bu-zhi": [
+  "Spring's here, so the melon seedlings need their beds fixed up before they get leggy.",
+  "The weather's warm now, so I like wandering out to check the fields. Lifts the mood."
+ ],
+ "cai-shi": [
+  "Spring is here, the garden's blooming, I love a walk among the flowers.",
+  "It's warming up. Have someone air out the bedding, will you?"
+ ],
+ "cai-yan": [
+  "Spring's here and the flowers are fighting for space in the yard, so I'd better fold the laundry line.",
+  "The weather's flip-flopping lately, so grab a light jacket before you head out this time."
+ ],
+ "cao-ang": [
+  "Spring's here, so I want to take Father out to see the flowers.",
+  "The spring air is mild. Add extra sugar to the swallow nest porridge."
+ ],
+ "cao-cao": [
+  "Spring makes everyone lazy, so let's finish the paperwork first.",
+  "This spring breeze is nice. Come by my place for a drink soon."
+ ],
+ "cao-hong": [
+  "Spring's here, so the thick quilts can finally go back in the chest. Saves a bit of coin.",
+  "The spring breeze makes everyone lazy. I saw mats for sale and wondered if they're cheap."
+ ],
+ "cao-hua": [
+  "When spring comes, I move the flower pots to the window to catch the sun and water them slowly.",
+  "I picked soft fabric for my spring clothes, so they're comfy to wear out on warmer days."
+ ],
+ "cao-jie": [
+  "Spring's here, so I'm throwing open every window to air the palace out.",
+  "This spring breeze makes me lazy. Maybe I'll have someone brew a warm soup."
+ ],
+ "cao-pi": [
+  "Spring makes my desk a mess with all the pollen blowing in.",
+  "The weather's warming up, so I want to step outside after reading."
+ ],
+ "cao-ren": [
+  "Spring's here, and the weeds along the walls are a mess. Gotta get someone to clear them.",
+  "Warmer days now. I swept the gate steps and sat out in the sun with some tea."
+ ],
+ "cao-xian": [
+  "Spring's here, so I'm trimming the palace flowers. Maybe the sisters will bicker less.",
+  "The air's warm now. I'll take a walk and see who's sulking again."
+ ],
+ "cao-xiu": [
+  "Spring's here and everyone's dragging. I still want to swap out those training posts.",
+  "This breeze feels nice. Later I'll walk by the river and look for wild greens."
+ ],
+ "cao-zhang": [
+  "Spring's here, so I'm taking the critters down to the river to play.",
+  "The weather's warm, so I'll clear the training yard. The grass is taller than me."
+ ],
+ "cao-zhi": [
+  "Spring's here, so I want to go out, write a couple poems, and sip some wine.",
+  "The flowers bloomed early this year. I'll stroll the garden and find new lines."
+ ],
+ "chen-qun": [
+  "Spring makes everyone sleepy, even I can barely get through the paperwork.",
+  "This is a good season to sort the household accounts before year-end mismatches."
+ ],
+ "chen-tai": [
+  "Spring's here, and Dad keeps nagging me to get out more. Can't win with him.",
+  "The weather's warm and the peach blossoms outside the city are blooming. Maybe I'll go see them."
+ ],
+ "chen-wu": [
+  "Spring winds blow soft over the river, and even my spear feels lazy now.",
+  "Let's polish our weapons early this year, so no one laughs at my rust."
+ ],
+ "chen-zhi": [
+  "Once spring comes, I want to dig up the back garden and plant a few more things.",
+  "Everyone's out for picnics this time of year, but I like sitting indoors in the sun."
+ ],
+ "cheng-bing": [
+  "Spring winds flip my book pages, so I keep weighing them down one by one.",
+  "This season is perfect for reading, so I carry my new books out by the window."
+ ],
+ "cheng-pu": [
+  "Spring's here and my old bones itch. I'll stroll down to the river.",
+  "The spring bamboo shoots are good this year. Come eat, I'll have them stewed tonight."
+ ],
+ "cheng-yu": [
+  "Spring's here, and my old bones can finally stop hugging the fire.",
+  "Good weather for a walk outside the city. Maybe we'll find some wild greens."
+ ],
+ "da-qiao": [
+  "Spring's here, so I dragged all the pots out to the sun. Seeing new sprouts always cheers me up.",
+  "I'm busy airing out the winter clothes and putting the thick quilts away. Keep the kids warm, okay?"
+ ],
+ "deng-ai": [
+  "Spring makes everyone lazy, but I still need to check the fields.",
+  "This breeze feels nice. Let me air out the maps before they get damp."
+ ],
+ "deng-zhi": [
+  "Spring's here, and a walk outside just lifts the mood.",
+  "Weather's warming up, so bring an extra layer and don't catch a chill."
+ ],
+ "dian-wei": [
+  "Spring's here and even the oxen want a nap, but I still have to patrol the walls.",
+  "Flowers everywhere, nice enough, but my halberd doesn't slack off just because it's sunny."
+ ],
+ "diao-chan": [
+  "Spring's here and the garden's full of blooms, my mood's lifted already.",
+  "The breeze is warm now, so light clothes will do. No one needs to nag me."
+ ],
+ "ding-feng": [
+  "Spring winds blow hard by the river, so I tie down the masts first.",
+  "Spring's here, and the men want fresh fish. I'll catch some for supper."
+ ],
+ "dong-bai": [
+  "Spring comes and I already hate my thick clothes, but my maids insist I wear more.",
+  "The flowers are lovely, yet my head is still full of next week's banquet list."
+ ],
+ "dong-tu-na": [
+  "Spring again, so King Meng goes hunting and I jog behind him.",
+  "This spring breeze makes me sleepy, and my legs are tired from running."
+ ],
+ "dong-yun": [
+  "Spring's here, so I've got the palace gardens to watch again. No funny business sneaking in.",
+  "Windy days this week. I'm rechecking the gate bolts myself, just to be safe."
+ ],
+ "dong-zhao": [
+  "Spring makes me lazy, so I really should get out and walk more.",
+  "The spring breeze is mild, perfect for tea and a chat."
+ ],
+ "dong-zhuo": [
+  "Spring's here and my belly's already growing, but the feasts still must look grand.",
+  "This spring breeze makes me lazy. Who dares say I can't have a few more plates?"
+ ],
+ "du-qiong": [
+  "Spring nights look so clear, we should go out for a picnic tomorrow.",
+  "The wind has shifted, so I need to redraw my star charts first."
+ ],
+ "e-huan": [
+  "Spring's here, grass is growing, time to oil my spear again.",
+  "We're short on hands for planting, I'll go help haul the crates."
+ ],
+ "fan-shi": [
+  "Spring's flowers are too lively. I'd rather sit by the window and bask in the sun.",
+  "The air's warm now, so I'll air out the old clothes before anyone calls me sloppy."
+ ],
+ "fei-guan": [
+  "Spring means more dinner invites from relatives, so I'd better plan the seating.",
+  "Warm weather again. Let's walk outside the city and find the best tea."
+ ],
+ "fei-shi": [
+  "Spring makes everyone sleepy. Even writing reports feels like too much work.",
+  "The spring breeze is warm, perfect for sitting in the yard with some tea."
+ ],
+ "fu-shou": [
+  "Spring makes everyone lazy. I'll split the firewood first.",
+  "Flowers cover the hills, and the boys will run off to look. I can't stop them."
+ ],
+ "fu-tong": [
+  "Spring's here, grass is greening up at the front. Once this fight's over, I'll treat everyone to a hot pot.",
+  "Spring breeze makes everyone lazy, but I still walk the camp at dawn. The lads laugh that I can't sit still."
+ ],
+ "gan-ning": [
+  "Spring winds are soft on the river, and I think of my old days poling boats.",
+  "Fish are fat this season. I'll bring a few back for the boys, don't say I only fight."
+ ],
+ "gan-shi": [
+  "Spring's here, so I'm airing out the blankets. Adou's clothes need changing too.",
+  "The flowers are blooming all over the yard. Call Adou to see them, don't let him stay indoors."
+ ],
+ "gao-gan": [
+  "Spring's here, which means swapping out clothes again. What a hassle.",
+  "It's been raining every day lately, so tell me before you head out."
+ ],
+ "gao-lan": [
+  "Spring's here, and my blade wants some fresh air.",
+  "The muddy ground's slippery this time of year, watch your step."
+ ],
+ "gongsun-yuan": [
+  "Spring makes everyone lazy, even my scheming feels like too much work.",
+  "The breeze is warm. Maybe a walk outside will help me sort things out."
+ ],
+ "gongsun-zan": [
+  "Spring's here, and my white horse is loose and happy. Riding feels smooth today.",
+  "The breeze is soft this season. My horse runs a lap and comes back full of energy."
+ ],
+ "gou-fu": [
+  "Spring hills are full of wildflowers, so the climb feels easy.",
+  "This season the trails get muddy, so bring a spare pair of shoes."
+ ],
+ "gu-yong": [
+  "Spring's here, and folks talk more. I still think fewer words are better.",
+  "The spring breeze is mild. My tea cools slowly, so I'm in no hurry."
+ ],
+ "guan-ning": [
+  "Spring's finally here, and the wind up in Liaodong has softened. Time to step outside.",
+  "Some wild greens popped up in the yard. Perfect for a simple porridge."
+ ],
+ "guan-suo": [
+  "Spring's here, and the wild flowers cover the whole hillside. I hardly want to go to town.",
+  "Best season for splashing water on your face by the stream, and sneaking a peek at the fish."
+ ],
+ "guan-xing": [
+  "Spring's here, and the garden flowers are blooming everywhere. I'm sweeping the yard twice a day now.",
+  "The weather keeps flip-flopping. Father always said to dress warmer, and I finally get it."
+ ],
+ "guan-yin-ping": [
+  "Spring's here, so I'm taking my spear out to polish it and shooing the swallows off the eaves.",
+  "This warm breeze makes everyone lazy, but my blade drills don't skip a single day."
+ ],
+ "guan-yu": [
+  "Spring's here, and the peach tree out back is blooming again.",
+  "The weather's mild, so I've been drilling with my blade till I sweat."
+ ],
+ "guo-huai": [
+  "Spring's here, the grass on the western front is green again. Time to fix the camp walls.",
+  "Spring breeze makes my boys want to slack off. I'd better keep an eye on them."
+ ],
+ "guo-jia": [
+  "Spring comes and I want to sleep till noon, but someone always wakes me up.",
+  "The spring breeze is soft, yet my late-night habit hasn't changed a bit."
+ ],
+ "guo-nu-wang": [
+  "Spring's here, so I like strolling the palace gardens. Seeing the flowers bloom lifts my mood.",
+  "It's getting warm. Time to put the thick quilts away, and don't let the maids slack off again."
+ ],
+ "guo-tu": [
+  "Spring's here and the boss's schedule is packed again, so I'm getting the papers in order.",
+  "This spring breeze makes everyone sleepy, so don't nod off in the meeting."
+ ],
+ "han-dang": [
+  "Spring's here, so check the ship's ropes again.",
+  "The weather's warming up, and I want to walk the fields."
+ ],
+ "han-hao": [
+  "Spring makes the men drowsy on watch, so I'm walking the camp more often.",
+  "The spring rains are heavy, so wipe down the armor before it rusts."
+ ],
+ "han-sui": [
+  "Spring's here, the grass is growing wild. Enjoy the sun and don't overthink it.",
+  "New season, same me. I'll eat first and worry about which side later."
+ ],
+ "han-xuan": [
+  "Spring again, and the weeds outside Changsha are growing wild. It annoys me.",
+  "Who's watching the spring planting this year? Don't slack off like last year."
+ ],
+ "he-qi": [
+  "Spring's here, so I'm airing out the boats before the damp gets in.",
+  "Mild river breezes this time of year, perfect for water drills."
+ ],
+ "hu-zun": [
+  "Spring's here, so I'm off to the river to fish. The carp are fat, so why not?",
+  "It's warm enough now that my lads keep lounging in the sun, grumbling for wine."
+ ],
+ "hua-man": [
+  "Spring's here, so I'm heading out to enjoy the sights. Not moping in camp all day.",
+  "The flowers are blooming. I'll pick a few and stick them in my tent. Pretty cheerful."
+ ],
+ "hua-tuo": [
+  "Spring herbs grow fast up the hills, so I'm out gathering more often.",
+  "The weather's warming up, so I've been practicing the Five Animals again."
+ ],
+ "hua-xin": [
+  "Spring's here, and I want to air out every chest. Sorting them takes forever.",
+  "The spring bamboo shoot soup is excellent this year. Save me a bowl."
+ ],
+ "huang-gai": [
+  "Spring's here, and my old bones are itching to move. Think I'll hit the drill yard.",
+  "The weather's warming up, so I'm airing out my old cloak in the sun."
+ ],
+ "huang-quan": [
+  "Spring comes and the ledgers feel lighter. Even the abacus clicks smoothly.",
+  "This is the best season for a walk to see which fields are ready to plow."
+ ],
+ "huang-yue-ying": [
+  "Once spring comes, I want every workshop window open to let the breeze in.",
+  "Fields need turning this time of year, so I'll test my new plow."
+ ],
+ "huang-zhong": [
+  "Spring's here, so this old body wants to wander out and check where the wild greens grow.",
+  "Spring breeze makes me lazy, but I still polish my bow before the sun is up."
+ ],
+ "huo-yi": [
+  "Spring's here, so I'm taking the boys down to the river. Maybe we'll catch some fresh fish.",
+  "Warmer days now. Drink plenty of water after drills, don't just collapse in the dirt."
+ ],
+ "jia-xu": [
+  "Once spring arrives, I just nap by the window. Don't bother me.",
+  "This warm weather is perfect for doing nothing, not even scheming."
+ ],
+ "jian-yong": [
+  "Spring's here and the teahouse is busy, so I'll sit and listen to gossip. Better than war.",
+  "The spring breeze makes me lazy. Flowers are out, so come have a drink with me."
+ ],
+ "jiang-wan": [
+  "Spring naps are hard to give up, even a chancellor needs rest.",
+  "Flowers are out, so stop staring at documents and get some air."
+ ],
+ "jiang-wei": [
+  "Spring again, time to turn the garden soil. Master always said farming feeds the north campaign.",
+  "This breeze makes me sleepy, but I still want to practice my spear first."
+ ],
+ "jin-huan-san-jie": [
+  "Spring's here, and my blade wants to sit out in the sun.",
+  "Wildflowers everywhere. Almost thought it was an ambush."
+ ],
+ "jin-xuan": [
+  "Spring's here, and the wild greens outside Wuling are sprouting. Stir-fry some for dinner.",
+  "Lots of rain lately. The drain by the wall is clogged again, so I'll send men to clear it tomorrow."
+ ],
+ "ju-shou": [
+  "Spring's here and it's warm, I'm craving sweet soup, not leaving home.",
+  "The flowers look nice, but I'm buried in paperwork all day."
+ ],
+ "ke-bi-neng": [
+  "Spring's here, the grass is up, and the herds are getting fat.",
+  "Before the spring work starts, I'll count every tribe's men so no one sneaks off my cattle."
+ ],
+ "kong-rong": [
+  "Spring's here, so I'm craving greens. Stop feeding me all that meat.",
+  "Spring breeze makes me drowsy. I nod off over my books, funny, right?"
+ ],
+ "le-jin": [
+  "Spring's here and everyone wants to stroll out, but I'm polishing my armor first.",
+  "This warm breeze is nice. Would be better with someone riding laps outside the walls."
+ ],
+ "li-dian": [
+  "Spring's here, so I'm back to my books, mostly war manuals lately.",
+  "Nice weather, so I'll take a walk and bring some tea to chat with colleagues."
+ ],
+ "li-hui": [
+  "Spring's here, so the southern villages will be plowing soon. I'd better make my rounds.",
+  "New seedlings are up. I should go check how the local farms are doing."
+ ],
+ "li-yan": [
+  "Spring means rats in the granary again. I need to check the rice sacks before they're chewed through.",
+  "It's been rainy lately, and the storehouse floor is damp. My boots are getting moldy."
+ ],
+ "liao-hua": [
+  "Spring's here, and my back feels a bit sturdier. Guess I can still run a few errands!",
+  "Every spring it's the same. The flowers bloom and my knees start complaining."
+ ],
+ "liao-li": [
+  "Spring makes everyone drowsy, even my reports read like yawns.",
+  "These blossoms are lovely, but nobody's here to admire them with me."
+ ],
+ "ling-tong": [
+  "Spring hits and my legs itch to move, so I run three laps before breakfast.",
+  "Flowers cover the hills, everyone's admiring them, and I'm still plotting a training drill."
+ ],
+ "liu-ba": [
+  "Spring means redoing all the ledgers. My eyes are going blurry.",
+  "Every coin counts, even the cloth money for new spring clothes."
+ ],
+ "liu-bao": [
+  "Spring's here and the grassland winds are warming up, good for drawing my bow.",
+  "Eat more greens this season, you'll need the strength."
+ ],
+ "liu-bei": [
+  "Spring's here and the flowers are blooming, let's get out and stroll.",
+  "This spring breeze feels so warm, don't stay cooped up indoors all day."
+ ],
+ "liu-biao": [
+  "Spring's here, the garden's blooming nicely. A little sunshine feels good.",
+  "It's warm out, so no rush. I'll dig out some old books and read slowly."
+ ],
+ "liu-chen": [
+  "Spring's here and the training ground feels warm. Spar with me later?",
+  "These flowers are nice, but sharpen your blade instead of staring."
+ ],
+ "liu-du": [
+  "Spring's here, so I'm fixing that leaky roof before I'm stuck moving pots again.",
+  "The weather's mild, so I went fishing by the river. The fish won't bite, which is wasteful."
+ ],
+ "liu-feng": [
+  "Spring's here and flowers are everywhere, I really want to go out.",
+  "This season's breeze makes everyone's mood lighter, me included."
+ ],
+ "liu-yan": [
+  "Spring's here, so I'm re-measuring Yi Province's fields to see where we can squeeze more grain.",
+  "The weather's mild, perfect for a walk to check whether the merchant caravans are running smoothly."
+ ],
+ "liu-ye": [
+  "Spring makes me lazy, so I force myself out for walks.",
+  "The breeze is soft lately, and the tea by the window tastes just right."
+ ],
+ "liu-zhang": [
+  "Spring means rent season again. Ugh, so tedious.",
+  "The garden is in bloom, pity no one's here to see it."
+ ],
+ "lu-bu": [
+  "Spring's here, so the horses are getting fat. Come ride out with me.",
+  "Flowers are blooming, sure. I care more about a big lunch today."
+ ],
+ "lu-kang": [
+  "Spring's here, and the camp grass is greener than last year.",
+  "A walk outside the walls in spring, smelling the soil, calms me more than battle."
+ ],
+ "lu-ling-qi": [
+  "Spring's here, my spear's itching to get out and stretch.",
+  "This warm breeze feels great. I'll nap in the sun after drills."
+ ],
+ "lu-meng": [
+  "Spring's here, so I'm out in the yard after drills, enjoying the flowers.",
+  "It's getting warm, so bring extra water. Don't let the men faint in the heat."
+ ],
+ "lu-su": [
+  "Spring's here, so my rice stores are going out to air in the sun. Bring sacks if you want some.",
+  "This spring breeze makes me lazy. If Zhou Yu comes asking for grain again, I'll brew tea first."
+ ],
+ "lu-xun": [
+  "Spring's here, and the grass in the yard grows faster than I do. Guess I'll hire someone to weed it.",
+  "Warm breezes make even these dull reports easier to get through. Spring has its perks."
+ ],
+ "lu-yin": [
+  "Spring's here, and folks in Jiao are busy planting. I'll check the paddy water myself.",
+  "Warmer days mean the household's airing blankets in the yard. Seeing that always lifts my mood."
+ ],
+ "luo-xian": [
+  "Spring means the field ridges need work, so I'll clear the canals first.",
+  "Good season for a riverside walk, and to check who's slacking off."
+ ],
+ "lv-dai": [
+  "Spring's here, and my old bones are itching to get out and walk.",
+  "Riverside winds are strong this time of year, so bring a warmer coat."
+ ],
+ "lv-fan": [
+  "Spring's here, and my abacus is loud. Don't expect extra coin for flowers.",
+  "Rain's constant this season, so keep the ledgers dry and put them away."
+ ],
+ "lv-kai": [
+  "Spring's here and the hills of Yongchang are green again. I'll patrol more often.",
+  "Rain's been heavy lately, so the supply roads need clearing before anyone complains."
+ ],
+ "ma-chao": [
+  "Spring's here, and my horse feels lighter on the road.",
+  "Time to polish my spear. Maybe we'll ride out to the fields soon."
+ ],
+ "ma-dai": [
+  "Spring again, and the lord wants me to tidy the garden. My hands are already muddy.",
+  "The spring breeze makes me sleepy. If I get half a day free, I'll go fishing by the river."
+ ],
+ "ma-teng": [
+  "Spring's here, and the grass back home in Liangzhou is green again.",
+  "This spring breeze makes me lazy. Want to ride out of town with me?"
+ ],
+ "ma-yun-lu": [
+  "Spring's here and the pasture's green again, my horse runs with real spring in its step.",
+  "The wind's soft this time of year. I rode out and came back smelling like flowers."
+ ],
+ "ma-zhong": [
+  "Spring's here, so the bedsheets are going out to dry. I'll wash them today.",
+  "This spring breeze makes me want to go fishing by the river and stew the catch."
+ ],
+ "man-chong": [
+  "Spring means checking the books again, even the flowers need to be logged.",
+  "Airing the bedding this season feels great, but no slacking, it goes out properly."
+ ],
+ "mao-jie": [
+  "Spring's here, so I'm sorting the granary before the planting rush.",
+  "The weather's mild, so I'm walking the fields to see what needs turning."
+ ],
+ "meng-da": [
+  "Spring hits and I already want a new place to settle. Moving is easier than switching lords.",
+  "This spring breeze has me planning my next stop again. My bags are packed before I even leave."
+ ],
+ "meng-huo": [
+  "Spring's here, and the wild greens are back up the hill. I'll grab a basket for tonight's dinner.",
+  "The breeze is soft and the boys all went off to bathe in the river. Loud, but I tagged along."
+ ],
+ "mi-heng": [
+  "Spring's here and I've got more energy to complain. Is that good?",
+  "Flowers are blooming outside, but I'd rather stay in with tea."
+ ],
+ "mi-shi": [
+  "Spring's here, and the garden flowers are blooming like crazy. I'll pick a few for the vase.",
+  "It's warming up, so the wardrobe needs swapping out. Sorting it all will take forever."
+ ],
+ "mi-zhu": [
+  "Spring's here, so the rice jars need a recount. Don't let anyone say the Mi house can't manage.",
+  "Mung bean cakes are at their best now. I'll have extra made for when Lord Liu comes by."
+ ],
+ "mu-lu-da-wang": [
+  "Spring's here, and my beasts are restless, even the tiger wants a sunbath.",
+  "Flowers are blooming, bees and butterflies keep circling my pets."
+ ],
+ "pan-zhang": [
+  "Spring's here, and these old bones want to get out. Don't keep me cooped up in camp.",
+  "Warm weather like this is perfect for drinks with the boys. Bring some snacks too."
+ ],
+ "pang-de": [
+  "Spring's here, my blade wants some air. A good sweat after drills.",
+  "The weather's warming up, hauling supplies feels easier. Saves a lot of strength."
+ ],
+ "pang-tong": [
+  "Spring comes and all I want is more sleep. Don't bother waking me.",
+  "The flowers look nice this year, but napping sounds better than sightseeing."
+ ],
+ "peng-yang": [
+  "Spring's here and the flowers are everywhere, I'll go sip some tea.",
+  "It's rainy lately, so bring an umbrella or you'll get soaked."
+ ],
+ "qin-mi": [
+  "Spring makes everyone lazy, even my mouth, but I still can't help arguing a little.",
+  "This season's breeze is soft and the flowers are noisy, so I'd rather find someone to debate with."
+ ],
+ "quan-cong": [
+  "Spring's here, and our rice barrels are running low. Better stock up.",
+  "It's getting warmer. I'll take a walk and see who needs a hand."
+ ],
+ "sha-mo-ke": [
+  "Spring's here and the bugs crawl out to bask. So loud!",
+  "Riverside's damp this season. My mace'll rust, gotta wipe it down."
+ ],
+ "shen-pei": [
+  "Spring's here, and the weeds on the walls are back. I've pulled them until my hands ache.",
+  "Warmer weather is nice, but the men get sleepy. Keep an eye on drills."
+ ],
+ "sima-shi": [
+  "Spring's here, so my eyes can finally handle the breeze. Let's go out.",
+  "Good season for planting greens. I'll split the harvest with you."
+ ],
+ "sima-yi": [
+  "Spring comes and my old ailments flare up again, I want to lie down.",
+  "This breeze makes everyone sleepy, even my sickness picks a fine day."
+ ],
+ "sima-zhao": [
+  "Spring's here and the flowers bloomed early. I'm too lazy to trim them.",
+  "This season is annoying. Changing clothes all the time and I catch a chill."
+ ],
+ "sun-ce": [
+  "Spring's here, even my horse wants out. Think I'll go practice my spear outside town.",
+  "These flowers look great. After the fighting, let's go drink by the river with everyone."
+ ],
+ "sun-huan": [
+  "Spring's here, and the breeze near Yidao makes everyone lazy.",
+  "This year I'm watching the planting myself, so no sneaking off to fish."
+ ],
+ "sun-jian": [
+  "Spring's here, the riverbank grass is high. Let's go fishing tomorrow.",
+  "Good season for riding and archery. Loosens the limbs and lifts the spirits."
+ ],
+ "sun-jun": [
+  "Spring's here, and the palace flowers are showing off. It's getting on my nerves.",
+  "It's warming up. Stop moping indoors and get some fresh air for once."
+ ],
+ "sun-li": [
+  "Spring's here, the wheat is sprouting. Should be a good harvest this year.",
+  "It's warm now, so I can finally skip the heavy armor. Feels good."
+ ],
+ "sun-lu-ban": [
+  "Spring's here, so I'm itching to go out, but don't let the court bother me.",
+  "Flowers are blooming nicely, and the maids are busy airing bedding. So noisy."
+ ],
+ "sun-lu-yu": [
+  "Spring's here, so I throw open the windows and let the breeze in.",
+  "The flowers look lovely this season. I stroll slowly, no rush to talk."
+ ],
+ "sun-qian": [
+  "Spring's here, so I'm back on the road again. My legs never rest.",
+  "The flowers are lovely. Once this trip's done, maybe I'll finally sit down for tea."
+ ],
+ "sun-quan": [
+  "Spring's here, so the paddies will be busy. Make sure the irrigation ditches are clear.",
+  "The river breeze is warm now. I'd like to walk the lakeside and check the new ships."
+ ],
+ "sun-shang-xiang": [
+  "Spring's here, and my garden flowers are blooming before anyone else's.",
+  "Warm weather like this is perfect for a bow practice out in the fields."
+ ],
+ "sun-shao": [
+  "Spring means the ledgers need redoing again. Just looking at them gives me a headache.",
+  "I finished the new rules draft. I'll show everyone once the weather warms up."
+ ],
+ "sun-sheng": [
+  "Spring's here, so the archive windows can finally open and the ink dries slower.",
+  "Fish are fat by the river this time of year. Let's invite a few colleagues to fish."
+ ],
+ "sun-yi": [
+  "Spring's here, so I'm riding out past the walls again. Brother will scold me, probably.",
+  "Flowers all over the hills, but forget the sightseeing. I want to drill with my spear."
+ ],
+ "taishi-ci": [
+  "Spring's here, so my bowstring feels looser and shooting's a pleasure.",
+  "Flowers are blooming on the road. Whatever I promised, I'll deliver on time."
+ ],
+ "tao-qian": [
+  "Spring's here, so I want to get the fields sorted early. Don't let folks wait.",
+  "The weather's lovely lately. The neighborhood kids are after me for candy again."
+ ],
+ "tian-chou": [
+  "Spring's here, and the wild greens are up. Let's stir-fry some tonight, how's that sound?",
+  "The river's risen these past days. Tell the villagers to tie their boats tight this time."
+ ],
+ "tian-feng": [
+  "Spring's here, and I said grain prices would climb. Nobody listened.",
+  "Flowers are lovely, but the storehouse roof still needs fixing."
+ ],
+ "wang-hun": [
+  "Spring's here, so I want to get out of the city and see the rapeseed flowers.",
+  "It's warm now, so I aired out my old quilt. Crawling into it later feels great."
+ ],
+ "wang-ji": [
+  "When spring comes, I check the drainage ditches outside the city first. Better safe before the rains.",
+  "Warmer days now. I'll go over the granary so nothing gets damp and moldy."
+ ],
+ "wang-lang": [
+  "Spring's here and everyone wants to head out. I'd rather sit in a quiet teahouse with my books.",
+  "It's warm out, even my rivals have stopped arguing. Good time to get a little reasoning in."
+ ],
+ "wang-ping": [
+  "Spring's here, and the wild greens are sprouting fast. I'll dig up more to feed the boys.",
+  "Nice weather for walking. The ground isn't muddy, so the march is easier."
+ ],
+ "wang-shuang": [
+  "Spring's here and the training yard's all mud, so sticky. Ugh.",
+  "The spring wind chills my neck. Come, let's have some hot soup."
+ ],
+ "wang-yi": [
+  "Spring's here, so every quilt goes out to air. I'm busy today.",
+  "The spring breeze makes everyone lazy. If my husband's home, he's coming for a walk."
+ ],
+ "wang-yuan-ji": [
+  "Spring comes and I like sitting in the courtyard to soak up the sun.",
+  "The flowers bloomed early this year, so I know warmer days are coming."
+ ],
+ "wei-yan": [
+  "Spring's here, my legs want to move. I'll run a few laps outside the walls.",
+  "The spring breeze is so warm. Let's put today's work aside for a bit."
+ ],
+ "wei-zhao": [
+  "Spring has the manuscripts going damp, so I'll air them in the sun.",
+  "The wild greens soup is so good this year. Come have a bowl."
+ ],
+ "wen-chou": [
+  "Spring's here, and folks will just keep comparing me to Yan Liang again.",
+  "This spring breeze makes me lazy. Can't even get my spear moving."
+ ],
+ "wen-pin": [
+  "Spring's here and everyone's lazy, but I still like walking the walls early.",
+  "The spring breeze is mild, perfect for clearing weeds along the wall."
+ ],
+ "wen-qin": [
+  "Spring's here, my blade's itching for a bout. Who's up for a spar?",
+  "This spring breeze feels great. After this fight, I'll down three big bowls."
+ ],
+ "wu-ban": [
+  "Spring's here and my legs are itching to move already.",
+  "Lots of folks out plowing, so clear the road for me, will you?"
+ ],
+ "wu-guo-tai": [
+  "Spring's here, so I'm off to the garden to see the flowers bloom.",
+  "The light clothes feel nice, but the wind's strong, so bring a shawl."
+ ],
+ "wu-tugu": [
+  "Spring's here, so I'm airing out my rattan armor before it gets moldy.",
+  "Bugs are everywhere this time of year, so I'm checking the stitches first."
+ ],
+ "xi-zhi-cai": [
+  "Spring makes me lazy, but I still have to sort these bamboo slips.",
+  "The flowers are out, so open the windows. The room has gone stale."
+ ],
+ "xiahou-dun": [
+  "Spring's here, and my one good eye keeps watering from the wind. Annoying.",
+  "The flowers look nice, but warm that wine and stop just staring at them."
+ ],
+ "xiahou-ling-nv": [
+  "Spring's here, and the swallows under the eaves keep me up. So annoying!",
+  "I dug up a basket of spring bamboo shoots. Stir-fry tonight, want some?"
+ ],
+ "xiahou-shi": [
+  "Once spring comes, I air out all the blankets so nobody comes home smelling sweaty.",
+  "When the flowers bloom I want to take a walk outside and bring some snacks."
+ ],
+ "xiahou-yuan": [
+  "Spring's here, the horses are frisky, I'll take the lads out for a ride.",
+  "Lots of rain this season, keep changing your bowstrings or they'll go slack."
+ ],
+ "xiao-qiao": [
+  "Spring's here and the garden's blooming, so I'll set out tea before Zhou Lang and I go out.",
+  "The breeze is mild today, perfect for airing out my zither and tuning the strings."
+ ],
+ "xin-xian-ying": [
+  "Spring winds shift fast, and I always watch them before anything else.",
+  "Pack a light jacket when you go out, the spring air can turn cold."
+ ],
+ "xu-huang": [
+  "Spring mud at the drill grounds is sticky, but we train as usual today.",
+  "Spring breeze makes everyone lazy. I'll polish my armor first."
+ ],
+ "xu-sheng": [
+  "Spring's here, and the grass is poking up along the walls already.",
+  "It's warm now, so the lads haul bricks easier. Less sweating, more working."
+ ],
+ "xu-shi": [
+  "Spring's here, the garden's in bloom. I'd better swap the curtains for lighter ones.",
+  "The spring breeze is so warm it makes you want to go out, but I haven't forgotten the ledgers."
+ ],
+ "xu-shu": [
+  "Spring makes me lazy. I'd rather sit in the yard and soak up the sun.",
+  "The spring breeze is mild, perfect for a slow pot of tea and no talking."
+ ],
+ "xu-zhu": [
+  "Spring's here and I itch to train outdoors, bare-armed and loud.",
+  "All those flowers look nice, but a wild boar still beats them, honestly."
+ ],
+ "xue-zong": [
+  "Spring's here, and I'm itching to trade barbs with someone.",
+  "Out by the river this season, I'll pick apart a few arguments."
+ ],
+ "xun-you": [
+  "When spring comes, I like to throw the windows open and smell the flowers.",
+  "This is the best season for slow tea. Nothing needs rushing today."
+ ],
+ "xun-yu": [
+  "Spring airs out the old scrolls, so I'm drying mine before they mildew.",
+  "This year's planting list is longer, so I need to double-check every name."
+ ],
+ "yan-liang": [
+  "Spring's here, so after drills I'm heading to the river to splash some water on my face.",
+  "Grass grows fast this season, so keep the stables clean or the horses will start acting up."
+ ],
+ "yang-hui-yu": [
+  "Spring means airing out the heavy quilts, so I'm hanging them in the sun today.",
+  "The flowers are everywhere now. I'll sit on the veranda with tea all afternoon."
+ ],
+ "yang-yi": [
+  "Spring comes and I'm already planning this year's supplies. Just thinking about it wears me out.",
+  "Flowers are blooming outside, but I'll finish the ledgers first."
+ ],
+ "yi-ji": [
+  "Spring's here, and fresh bamboo shoots beat any banquet for me.",
+  "The weather's warming up nicely, a good day to air out my travel gear."
+ ],
+ "yin-mo": [
+  "Spring's here, so I'm airing out all my scrolls before the damp returns.",
+  "The bamboo shoots are good this year. I'll write down the soup recipe for my students."
+ ],
+ "yu-fan": [
+  "Spring's here, the fields are green. I've moved my abacus by the window to count while I bask.",
+  "Spring is perfect for studying hexagrams. The breeze keeps flipping my pages nicely."
+ ],
+ "yu-ji": [
+  "Spring means fresh herbs everywhere, so I'm off to gather some.",
+  "Lately so many followers come by, my charm papers keep running out."
+ ],
+ "yu-jin": [
+  "Spring's here, so bring out every bedroll to air. Missing one won't do.",
+  "Winds are strong these days. Tie the tents down tight, or I'll be picking up cloth again."
+ ],
+ "yuan-shang": [
+  "Spring's here, and I have to go with Dad to pay respects. Ugh.",
+  "Flowers everywhere, but my brother still wants to fight me over the view."
+ ],
+ "yuan-shao": [
+  "Spring's here and the garden's blooming. I wanted to invite some advisors to see it, but picking who to invite took forever.",
+  "It's warming up, but deciding which robe to wear had me stuck all morning. Go eat without me."
+ ],
+ "yuan-shu": [
+  "Spring makes me want to nap somewhere quiet, not ride out to war.",
+  "The flowers are lovely, but it's dull admiring them all alone."
+ ],
+ "yuan-tan": [
+  "Spring's here, and I've got to fight my brothers for land again. Exhausting.",
+  "The weather's warming up. Getting out of the house beats sitting around."
+ ],
+ "yuan-xi": [
+  "Spring's finally here, and the wind in You Province isn't so biting.",
+  "Time to turn over the garden beds again. I'm not doing that myself."
+ ],
+ "zhang-bao": [
+  "Spring mud makes the training yard slippery, and Dad still says my footing's shaky.",
+  "Flowers are everywhere. Guan Xing wants to write poems, but I'd rather go fishing."
+ ],
+ "zhang-bao-enemy": [
+  "Spring's here, and this whole land is my turf. General Earth God's got you covered!",
+  "Flowers are blooming nicely. My brothers are off wandering, so I'm minding the place."
+ ],
+ "zhang-chun-hua": [
+  "Every spring I dig out last year's ledgers and check them. Holes stand out fast.",
+  "Flowers look lovely, but don't let anyone slip through while we're busy. I'll keep watch."
+ ],
+ "zhang-fei": [
+  "Spring breeze makes me lazy. I wanna nap by the river.",
+  "My kids are running all over the yard again. Loud, but I love it."
+ ],
+ "zhang-he": [
+  "Spring winds shift fast, so I always check which way the grass is leaning first.",
+  "Spring rain comes sudden and leaves quick, so I read the sky before stepping out."
+ ],
+ "zhang-jue": [
+  "Spring brings more followers, everyone loves hearing my sermons.",
+  "The rains are heavy this season, I'd better brew more charm water."
+ ],
+ "zhang-liang-enemy": [
+  "Spring comes and big brother's off on big business, so I'm stuck sweeping the yard.",
+  "Flowers cover the hill, and all I want is a quick nap in the sun."
+ ],
+ "zhang-liao": [
+  "Spring makes everyone lazy, but I still need to drill with my spear.",
+  "The spring breeze is gentle, a quick ride out always lifts my mood."
+ ],
+ "zhang-lu": [
+  "Spring's here, the herbs out back are sprouting, come grab some for tea.",
+  "It's been rainy, and the followers will want rites, so I'm stocking incense."
+ ],
+ "zhang-nan": [
+  "Spring's here, so my spear wants sunshine. I'll loosen up on the drill ground first.",
+  "Grass grows fast out past the fields now. Good time to find a place to ride and breathe."
+ ],
+ "zhang-xian": [
+  "Spring's here, and the fields down in Changsha need tending. I'm not slacking off.",
+  "This breeze is warm, and the grass outside the walls is green again. A ride sounds nice."
+ ],
+ "zhang-xiu": [
+  "Spring's here and my spear arm itches. Gotta stretch these bones somewhere.",
+  "Warm breezes today, perfect for airing out the bedding. Feels safer than battle."
+ ],
+ "zhang-yi": [
+  "Spring's here, the mountain roads near Yuesui are easier now. Time to make my rounds.",
+  "Spring is here, so let's all share a hot bowl of noodles. Small quarrels fade with company."
+ ],
+ "zhang-yi-shu": [
+  "Spring makes everyone lazy, even my marching feels a half beat slow.",
+  "The breeze feels nice, and I'm already worrying about watering the veggies."
+ ],
+ "zhang-zhao": [
+  "Spring makes me lazy. Even this old bones wants a nap.",
+  "This spring breeze is warm. A hot bowl of soup is perfect now."
+ ],
+ "zhao-e": [
+  "Spring's here, so I'd better wipe the dust off my blade before it rusts.",
+  "The wildflowers are blooming all over the hill. Let's go take a look and clear our heads."
+ ],
+ "zhao-fan": [
+  "Spring's here, and I'm napping again. Don't bother waking me up.",
+  "Spring makes me want a good meal out. Someone else better be paying."
+ ],
+ "zhao-yun": [
+  "Spring's here, so I'm off to practice my spear by the river. Maybe catch some fish.",
+  "It's warm enough to lose a layer. Time to polish my armor again."
+ ],
+ "zhen-ji": [
+  "Spring's here, so I like wandering the garden. Flowers blooming always lift my mood.",
+  "The breeze is so mild lately that I feel lazy. I'd love a quiet spot to rest."
+ ],
+ "zhong-hui": [
+  "Spring comes and I want to clean my study, then I find more unfinished military books.",
+  "The breeze is warm, so I open the window and check this month's grain ledger."
+ ],
+ "zhou-tai": [
+  "Spring hits and all my old scars start itching. Rain's coming.",
+  "Spring's nice. Let's head out of town and see where we can plant some greens."
+ ],
+ "zhou-yu": [
+  "Spring's here, the breeze is warm. Let's take a walk.",
+  "Flowers are blooming everywhere, it lifts the spirits."
+ ],
+ "zhu-bao": [
+  "Spring winds blow everywhere, so I always check which way is warmer first.",
+  "This soft breeze means I can wait a while before deciding whose side I'm on."
+ ],
+ "zhu-huan": [
+  "Spring makes everyone lazy, so I'll drill with my blade a few more rounds.",
+  "The breeze is warm. Good day to take the horses down to the river."
+ ],
+ "zhu-ji": [
+  "Spring's here, and Dad keeps nagging me to get out to the training grounds more.",
+  "This spring breeze makes me lazy. Once it warms up a bit, I'll go practice my sword."
+ ],
+ "zhu-jun": [
+  "Spring's here, so I'm turning over the old garden beds to see what we can plant.",
+  "The spring breeze makes everyone lazy, but I still rise early and sip my tea slowly."
+ ],
+ "zhu-ran": [
+  "Spring's here, and the river's rising. I need to check the banks first.",
+  "This is the season to sit in the yard with hot tea. Far nicer than fighting."
+ ],
+ "zhu-rong": [
+  "Spring's here, my spear's itching to get some sunshine.",
+  "The grass grows fast this season, so keep an eye on the drill crew."
+ ],
+ "zhu-rong-furen": [
+  "Spring's here, and the hills are full of wildflowers. I'm sticking a few on my saddle.",
+  "Time to dig up the garden out front. Meng Huo will be begging for chili again."
+ ],
+ "zhu-yi": [
+  "Spring winds blow dust all over the drill yard again.",
+  "The weather's warming up, and my morning laps feel good."
+ ],
+ "zhuge-jin": [
+  "Spring's here, so the back garden needs digging again. I'd like to grow some greens to share.",
+  "The weather keeps swinging between cold and warm. Bring a coat when you go out, or you'll catch a chill."
+ ],
+ "zhuge-ke": [
+  "Spring makes everyone lazy. I think I'll go back to bed for a bit.",
+  "These flowers look great. Bring some wine and we'll enjoy them."
+ ],
+ "zhuge-liang": [
+  "Spring brings piles of papers to my desk, I barely find time for tea.",
+  "The flowers are blooming nicely, let's open the windows for some air."
+ ],
+ "zuo-ci": [
+  "Spring's here, and this robe feels too heavy. Maybe I'll pick some fresh tea in the hills.",
+  "Flowers everywhere, even the sheep are out grazing. Maybe I'll raise a few more."
+ ],
+ "bao-san-niang": [
+  "Spring means wild greens up the mountain. I'm picking a basket and frying it with pork, no arguments.",
+  "Spring breeze makes me lazy, but I still itch to run through my three big-blade drills."
+ ],
+ "chen-dao": [
+  "Spring's here, and the White Feather boots are worn thin. I'll walk the rounds myself.",
+  "The spring breeze feels nice. A ride out fresh air clears my head."
+ ],
+ "fa-zheng": [
+  "Spring's here, nice for a walk. Just don't let anyone drag me into more business.",
+  "Time to tidy up the old junk around the house before it gets in the way."
+ ],
+ "ma-liang": [
+  "Spring's here, and my eyebrows feel like sprouting again. Don't tell anyone I'm getting old.",
+  "Nice season for reading. I got hooked on a book and forgot to eat."
+ ],
+ "pan-jun": [
+  "Spring's here and the paperwork piles up. I'll sort the files first.",
+  "Flowers are nice, but don't use a flower stroll to ask favors. Business first."
+ ],
+ "sun-hao": [
+  "Spring's here and I want to be out roaming. The palace folks can hardly keep me in.",
+  "These flowers are gorgeous. Who says an emperor can't sneak off to enjoy them?"
+ ]
+}

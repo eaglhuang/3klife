@@ -7,6 +7,7 @@
  */
 import { DEFAULT_LIFE_SKILLS, DEFAULT_LINEAGE_COMPAT, expOfLevel, levelOfExp, lifeHobbyCompat } from '../../core/life/LifeSkills';
 import type { LifeSkillsConfig, LineageCompatConfig } from '../../core/life/LifeSkills';
+import { resolveLifeSkillHighPerks, HIGH_PERK_BATTLE_NOTE } from '../../core/life/LifeSkillHighPerks';
 
 export interface LifeSkillRow {
     skillId: string;
@@ -131,3 +132,50 @@ export function layoutSkillCard(width: number, count: number): SkillCardPlace {
 
 /** 街道（作息引擎）用底線 id，武將表用連字號 id：zhang_fei → zhang-fei。 */
 export function lifeIdOfCast(castId: string): string { return castId.replace(/_/g, '-'); }
+
+// ───────────────────────── 高等級好處列（PROG-2-11148，練習結算頁用） ─────────────────────────
+
+export type HighPerkRowKind = 'locked' | 'personality' | 'personalityExtra' | 'domestic' | 'battle' | 'inherit';
+
+/** 一列好處：文字 key 與參數；argKeys 是要先翻譯再填入的 key（排在 args 之前，即 {0}…）。戰場列不帶任何數值。 */
+export interface HighPerkRow {
+    kind: HighPerkRowKind;
+    key: string;
+    args: string[];
+    argKeys: string[];
+}
+
+/**
+ * 練習結算頁的高等級好處列：未達門檻只給一列「幾級起解鎖」；達門檻依序為個性怪癖、（滿級）額外怪癖、
+ * 內政生產、戰場小加成（只標「準備中」，不顯示也不套用數值）、可傳承白因子。技能不存在回空陣列。
+ */
+export function buildHighPerkRows(skillId: string, level: number, cfg: LifeSkillsConfig = DEFAULT_LIFE_SKILLS): HighPerkRow[] {
+    // 星數無來源時以 1★ 只用來數「有幾項內政加成」，不顯示數值
+    const p = resolveLifeSkillHighPerks(skillId, level, 1, { cfg });
+    if (!p) return [];
+    if (!p.unlocked) {
+        return [{ kind: 'locked', key: 'life.perk.row.locked', args: [String(cfg.whiteFactorMinLv)], argKeys: [] }];
+    }
+    const rows: HighPerkRow[] = [];
+    if (p.personality.guaranteedQuirkSlots > 0) {
+        rows.push({ kind: 'personality', key: 'life.perk.row.personality', args: [String(p.personality.guaranteedQuirkSlots), String(p.personality.quirkPool.length)], argKeys: [] });
+    }
+    if (p.personality.extraQuirkChance > 0) {
+        rows.push({ kind: 'personalityExtra', key: 'life.perk.row.personalityExtra', args: [String(Math.round(p.personality.extraQuirkChance * 100))], argKeys: [] });
+    }
+    const domesticCount = Object.keys(p.domestic.values).length;
+    if (domesticCount > 0) {
+        rows.push({ kind: 'domestic', key: 'life.perk.row.domestic', args: [String(domesticCount)], argKeys: [] });
+    }
+    if (Object.keys(p.battle.values).length > 0) {
+        rows.push({ kind: 'battle', key: 'life.perk.row.battle', args: [], argKeys: [HIGH_PERK_BATTLE_NOTE] });
+    }
+    if (p.inheritable.eligible && p.inheritable.factorNameKey) {
+        const max = p.inheritable.rateMul > 1;
+        rows.push({
+            kind: 'inherit', key: max ? 'life.perk.row.inheritMax' : 'life.perk.row.inherit',
+            args: max ? [String(p.inheritable.rateMul)] : [], argKeys: [p.inheritable.factorNameKey],
+        });
+    }
+    return rows;
+}

@@ -1,0 +1,21 @@
+{
+  "worldstage.allyaid.askhelp.ask": "{lord}來信：{enemy}打過來了，請派人支援。",
+  "worldstage.allyaid.askhelp.thanks": "這份情我記下了。",
+  "worldstage.allyaid.askhelp.decline.honor": "說好同盟，怎麼見死不救……",
+  "worldstage.allyaid.askhelp.decline.other": "也行，下回我也……再說吧。",
+  "worldstage.allyaid.panel.send": "送出求援",
+  "worldstage.allyaid.panel.empty": "目前沒有可以求援的盟軍",
+  "worldstage.allyaid.panel.hint": "點選盟友可一次邀請多位，先答應的先來。",
+  "worldstage.allyaid.panel.selected": "已勾選",
+  "worldstage.allyaid.panel.chance": "答應機率 {0}%",
+  "worldstage.allyaid.panel.status.ready": "可求援",
+  "worldstage.allyaid.panel.status.cooling": "冷卻中，還要 {0} 季",
+  "worldstage.allyaid.panel.result.accepted": "{0} 答應派兵來援",
+  "worldstage.allyaid.panel.result.none": "這次沒有盟友答應",
+  "worldstage.allyaid.panel.reason.busy_at_war": "對方自己正在打仗",
+  "worldstage.allyaid.panel.reason.resting": "武將還在休養，等一等",
+  "worldstage.allyaid.panel.reason.no_general": "沒有可以派出的武將",
+  "worldstage.allyaid.panel.reason.low_trust": "交情還不夠，借不了人",
+  "worldstage.allyaid.panel.reason.troops_thin": "對方兵力不足，抽不出人",
+  "worldstage.allyaid.panel.reason.just_not_now": "這次先不了"
+}

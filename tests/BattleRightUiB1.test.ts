@@ -266,7 +266,8 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.contains(act, "variant: 'gold'");
         assert.contains(act, '.setDisabled(');
         const hud = read('assets/scripts/ui/components/BattleHUDComposite.ts');
-        assert.contains(hud, "variant: 'danger'");
+        assert.contains(hud, "variant: 'secondary'");
+        assert.isFalse(hud.includes("variant: 'danger'"), '退出鈕改低飽和（PROG-2-10878），不再用偏紅的 danger');
         assert.contains(hud, 'battle.hud.fn.exit');
     });
 

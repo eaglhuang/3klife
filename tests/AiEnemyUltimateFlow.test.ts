@@ -105,6 +105,22 @@ export function createAiEnemyUltimateFlowSuite(): TestSuite {
         assert.equals(1, runTurnCountingEnemyUltimates(ctrl));
     });
 
+    suite.test('敵方奧義施放的 GeneralSkillUsed 帶 ultimateId（奧義 id，供奧義音效覆蓋查表；非戰法 skillId）', () => {
+        const { ctrl } = battle(tableEntry('normal'), 4);
+        const seen: Array<{ ultimateId?: string | null; skillId?: string }> = [];
+        const off = services().event.on(EVENT_NAMES.GeneralSkillUsed, (data?: { faction?: Faction; sourceType?: SkillSourceType; ultimateId?: string | null; skillId?: string }) => {
+            if (data?.faction === Faction.Enemy && data.sourceType === SkillSourceType.Ultimate) seen.push({ ultimateId: data.ultimateId, skillId: data.skillId });
+        });
+        (ctrl as unknown as { turnManager: { enemyFood: number } }).turnManager.enemyFood = 100000;
+        ctrl.resolvePlayerTurn();
+        ctrl.resolveEnemyTurn();
+        ctrl.finalizeEnemyTurn();
+        off();
+        assert.equals(1, seen.length);
+        assert.equals(TEST_ULTIMATE_ID, seen[0].ultimateId ?? null);
+        assert.equals(TEST_BATTLE_SKILL_ID, seen[0].skillId ?? null);
+    });
+
     suite.test('NORMAL：玩家存活只有 3 支（邊界不成立），不施放', () => {
         const { ctrl } = battle(tableEntry('normal'), 3);
         assert.equals(null, ctrl.chooseEnemyUltimate());

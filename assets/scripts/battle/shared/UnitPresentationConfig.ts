@@ -1,5 +1,7 @@
 import { ActionClip, UnitAction, UnitPresentationConfig } from './UnitPresentationCore';
 import { MOVE_GAIT_TUNING } from './MoveFeedback';
+import type { DenseSquadTuning } from './DenseSquad';
+import { cavalryLookFor } from './TroopAttackProfile';
 
 /** 資源存於私有素材包；遊戲端只保存載入路徑與共用動畫映射。 */
 export interface UnitSpineConfig extends UnitPresentationConfig {
@@ -32,6 +34,13 @@ export function squadMemberCount(currentHp: number, maxHp: number, squadSize = S
   if (!(maxHp > 0) || !(currentHp > 0)) return 1;
   return Math.max(1, Math.min(squadSize, Math.ceil(currentHp / maxHp * squadSize)));
 }
+/**
+ * 密集小隊參數（PROG-2-10978）：與鄰隊腳點距離小於 130 像素（約 0.9 格寬）就把隊員站位收到 55%、顯示人數降到 2 人，
+ * 離開後以較慢速度回彈。計算在 DenseSquad.ts（純函式），這裡只放數值。
+ */
+export const DENSE_SQUAD_TUNING: DenseSquadTuning = {
+  overlapDistancePx: 130, crowdedScale: 0.55, crowdedMaxMembers: 2, minMembers: 1, minNeighbors: 1, shrinkPerSec: 3, recoverPerSec: 1.5,
+};
 const clip = (name: string, duration: number, loop = false, fallback?: string): ActionClip => ({ name, duration, loop, ...(fallback ? { fallback } : {}) });
 /**
  * 步態倍率上限（PROG-2-9407）。倍率 1 時 walk 一個週期 0.8 秒、左右腳各一步；
@@ -176,7 +185,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
 const SOLDIER_ART: Record<string, { name: string; attack: number; bow?: boolean }> = {
   pikeman: { name: 'spear', attack: 1 }, archer: { name: 'bow', attack: 1.2, bow: true },
   shield: { name: 'shield', attack: 0.9 }, infantry: { name: 'infantry', attack: 1 },
-  engineer: { name: 'engineer', attack: 1 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
+  engineer: { name: 'engineer', attack: 1.15 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
   elite_infantry: { name: 'elite_infantry', attack: 1 }, elite_shield: { name: 'elite_shield', attack: 1 },
 };
 /** 虎符卡目錄 id（tacticId）對應的精銳外觀；底兵種不符時不套用。 */
@@ -192,7 +201,7 @@ const ELITE_ART: Record<string, { troop: string; art: string }> = {
  * - 隊形比步兵拉開：馬身寬，用步兵站位三匹馬會疊成一團。
  * - gallop 週期 0.567 秒（橫向襲步：後遠→後近→前遠→前近→騰空），揚塵與蹄聲取每半週期一拍（每拍兩聲蹄響）；馬骨架本身有起伏，不再加整隊起伏。
  * - 合成骨架 v2（PROG-2-9738，50 個動作）已有 attack_spear／dodge／fall／retreat；舊骨架缺這些動作時由 fallback 退回 thrust／hit／gallop。
- * - 敵方（PROG-2-9959）：沒有紅騎兵骨架，沿用藍騎兵騎馬骨架加 ENEMY_CAVALRY_TINT 紅色調暫代，不再退回紅方步矛兵。
+ * - 敵方（PROG-2-9959）：原先沒有紅騎兵骨架，暫以藍騎兵騎馬骨架加 ENEMY_CAVALRY_TINT 紅色調暫代；現已接上紅騎兵骨架（見 CAVALRY_RED_NAME），僅紅骨架缺檔時才退回此暫代，不退回紅方步矛兵。
  */
 const CAVALRY_GALLOP_PERIOD_SEC = 0.5667;
 const CAVALRY_NAME = 'soldier_cavalry_blue';
@@ -211,9 +220,10 @@ const CAVALRY_RED_NAME = 'soldier_cavalry_red';
 const CAVALRY_RED_MOUNTED_NAME = `${CAVALRY_RED_NAME}__mount_horse_bay`;
 /** 騎乘版骨架檔名（PROG-2-9868）：騎手騎在栗色馬上，動作名稱與舊合成骨架相同；缺圖時退回 CAVALRY_NAME。 */
 const CAVALRY_MOUNTED_NAME = `${CAVALRY_NAME}__mount_horse_bay`;
+/** 騎兵站位（PROG-2-10978）：馬身寬約等於格寬，隊員 y 收到 ±14、x 收到 24～36，三騎幾乎都在自己格內，相鄰格不再互蓋。 */
 const CAVALRY_SQUAD_SLOTS: ReadonlyArray<{ x: number; y: number; phase: number }> = [
-  { x: 30, y: 24, phase: 0.35 },
-  { x: 48, y: -22, phase: 0.7 },
+  { x: 24, y: 14, phase: 0.35 },
+  { x: 36, y: -14, phase: 0.7 },
 ];
 function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir = CAVALRY_NAME, mountedName = CAVALRY_MOUNTED_NAME): UnitSpineConfig {
   const skeleton = mounted ? mountedName : dir;
@@ -231,9 +241,10 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
   soldierCache.set(cacheKey, config);
   return config;
 }
-/** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵目前只有我方藍色版。 */
+/** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵我方用藍骨架、敵方用紅骨架（見 cavalrySpineConfig）。 */
 export function troopSpineConfig(troop: string, isEnemy = false, tallyTemplateId?: string | null): UnitSpineConfig {
-  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig();
+  // PROG-2-11072：騎兵系（虎符模板）我方依 troop-attack-profiles.json 的 cavalryLooks 染色；共用同一副骨架，不另載素材。敵方是紅骨架，不再疊色。
+  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig(true, cavalryLookFor(tallyTemplateId)?.tint);
   const elite = tallyTemplateId ? ELITE_ART[tallyTemplateId] : undefined;
   const key = elite && elite.troop === troop ? elite.art : SOLDIER_ART[troop] ? troop : 'pikeman';
   const art = SOLDIER_ART[key];

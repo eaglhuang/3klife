@@ -1,0 +1,27 @@
+{
+  "ahui-nan": {
+    "start": "Jade is cold, so I will cut slowly and see how it goes.",
+    "good": "The veins came out cleanly, not bad at all.",
+    "fail_or_idle": "Oops, a crack split across the jade. Never mind, I will try another angle."
+  },
+  "bao-san-niang": {
+    "start": "Jade? That is harder than whittling wood. Bring it on!",
+    "good": "Ha, this stone is as smooth as water!",
+    "fail_or_idle": "Ugh, my hand slipped and chipped a corner. I will call it a special design."
+  },
+  "bian-fu-ren": {
+    "start": "Jade must be ground slowly, or flaws appear. Let me try.",
+    "good": "Hm, the color is clear and the cut was well judged.",
+    "fail_or_idle": "Alas, a hairline crack ran through the stone. What a pity."
+  },
+  "cai-yan": {
+    "start": "Jade takes patience. I will take it one cut at a time.",
+    "good": "The grain came out nicely, and the stone seems to glow.",
+    "fail_or_idle": "The blade drifted off a little, but it can still be fixed."
+  },
+  "bu-zhi": {
+    "start": "Sure, go slow with jade and it will turn out fine.",
+    "good": "Alright, this piece is finished.",
+    "fail_or_idle": "Slipped a bit and a corner broke off. It is fine."
+  }
+}

@@ -53,6 +53,8 @@ export const QA_BATTLE_QUERY = {
     playerFame: 'qaPlayerFame',
     // 持有虎符登記（PROG-2-10490）：由 BattleScene._qaGrantTallyCards 讀取，這裡只是不被擋下
     tally: 'qaTally',
+    // qaTally=mixed 的七階輪播頁（PROG-2-11007）：由 QaTallyFixture 讀取，同樣不被擋下
+    tallyPage: 'qaTallyPage',
     // 以下兩項由 QaTimeScale 處理（PROG-2-9405），列在這裡只是不被「不認得的參數」擋下
     slow: QA_TIME_QUERY.slow,
     time: QA_TIME_QUERY.time,

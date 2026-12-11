@@ -22,7 +22,7 @@ export function createBattleOverlayPrioritySuite(): TestSuite {
 
     suite.test('優先序來自 JSON：勝敗 ＞ 招式名 ＞ 回合 ＞ 重要提示 ＞ 軍師提示 ＞ 一般提示', () => {
         const a = arb();
-        const order = ['result', 'skillBanner', 'turnBanner', 'importantToast', 'strategistHint', 'normalToast'];
+        const order = ['fullscreenStory', 'result', 'skillBanner', 'turnBanner', 'importantToast', 'strategistHint', 'normalToast'];
         for (let i = 0; i < order.length - 1; i += 1) {
             assert.isTrue(a.rankOf(order[i]) > a.rankOf(order[i + 1]), `${order[i]} 應高於 ${order[i + 1]}`);
         }
@@ -212,7 +212,7 @@ export function createBattleOverlayPrioritySuite(): TestSuite {
         const skill = read('assets/scripts/battle/views/SkillNameBanner.ts');
         assert.isTrue(/admitsSkillName\(/.test(skill) && /hideNow\(\)/.test(skill) && /dropPending\(\)/.test(skill) && /resultSeen/.test(skill));
         const deploy = read('assets/scripts/ui/components/DeployComposite.ts');
-        assert.isTrue(/startDelayMs\(layer/.test(deploy) && /scheduleOnce/.test(deploy) && /blockerOf\(layer, Date\.now\(\)\) === 'result'/.test(deploy));
+        assert.isTrue(/startDelayMs\(layer/.test(deploy) && /scheduleOnce/.test(deploy) && /blockerOf\(layer, nowFire\) === 'result'/.test(deploy));
     });
 
     suite.test('暗幕保留區與教學框避讓 HUD 同源：量實際 HUD 節點的比例，不靠寫死的橫式像素', () => {

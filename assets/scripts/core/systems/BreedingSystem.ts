@@ -14,6 +14,7 @@
  * Unity 對照：像 BreedingRules 這種純 C# static class，輸入兩份 GeneralData 與 System.Random，
  * 回傳新的 GeneralData；寫回名冊與存檔交給上層 Service（BreedingService）。
  */
+import type { LineageAcademyInput } from './LineageAcademyBridge';
 import { clanMarriageBlock } from './ClanMarriageRule';
 import { diversityOfPair } from './DiversityFactor';
 import { applyEpBonus, parentLegacyEp, rollEpBonus } from './EpLegacyBonus';
@@ -675,6 +676,8 @@ export interface BreedingRequest {
     dictionary?: FactorDictionary;
     enabledColors?: readonly FactorColor[];
     maxFactors?: number;
+    /** 選填：學府結業轉出的道場輸入（師恩加成＋結業因子進池）；不傳＝舊行為 */
+    academyInput?: LineageAcademyInput | null;
     isHistoricalPair?: AffinityResolver;
     /** 選填：兩族近 6 名已成材子代滑動窗內通婚次數（門風契合 K 用） */
     qualifiedMarriagesInWindow?: number;
@@ -912,6 +915,7 @@ function runBreeding(request: BreedingRequest): Omit<BreedingResult, 'breedingMo
         maxFactors: request.maxFactors,
         parentAvgLuk: (statOf(request.father, 'luk') + statOf(request.mother, 'luk')) / 2,
         blueFactorChance: blueFactorInheritChance(baseStatTotalOf(request.father, request.mother)),
+        academyInput: request.academyInput,
     });
     const inbred = isSameBloodline(request.father, request.mother);
     const purified = inbred ? applyInbreedingPurification(factors, request.random, request.dictionary) : factors;
