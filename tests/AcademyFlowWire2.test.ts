@@ -53,6 +53,8 @@ interface Opts {
     review?: boolean;
     summer?: boolean;
     formation?: boolean;
+    /** 借用登記被規則擋下（宿主回 false） */
+    borrowBlocked?: boolean;
     replace?: boolean;
     quote?: boolean;
     /** 入學令張數（預設 3） */
@@ -75,6 +77,7 @@ async function harness(opts: Opts = {}) {
     const roster: AcademyChildLike[] = [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
     const card = mentorCard();
     const confirmed: string[][] = [];
+    const toasts: string[] = [];
     const unlocked: WhimsyUnlockWrite[] = [];
     const seen = { ownArgs: [] as string[][], teacherArgs: [] as string[][] };
     const whimsy = readJson<{ collectionId: string; entries: { id: string; category: string }[] }>('academy-whimsy-config.json');
@@ -96,7 +99,7 @@ async function harness(opts: Opts = {}) {
         ...(opts.formation ? {
             mountSupportFormationHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return formation; },
             supportFormationInput: (_id: string, own: readonly { generalId: string }[]) => { seen.ownArgs.push(own.map((o) => o.generalId)); return formationInput; },
-            onSupportFormationConfirm: (s) => { confirmed.push(s.ownSlots.map((g) => g ?? '')); },
+            onSupportFormationConfirm: (s) => { confirmed.push(s.ownSlots.map((g) => g ?? '')); return opts.borrowBlocked ? false : true; },
         } : {}),
         ...(opts.replace ? { mountTacticReplaceHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return replace; } } : {}),
         ...(opts.quote ? {
@@ -114,7 +117,7 @@ async function harness(opts: Opts = {}) {
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },
         lookup: () => (key: string) => key,
-        toast: () => undefined,
+        toast: (m: string) => { toasts.push(m); },
         roster: () => roster,
         nurtureBlockReasons: () => [],
         loadMentorCards: async () => [card],
@@ -131,7 +134,7 @@ async function harness(opts: Opts = {}) {
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, enroll, session, summerEvent, review, formation, replace, clickers, confirmed, unlocked, card, seen };
+    return { ctrl, port, enroll, session, summerEvent, review, formation, replace, clickers, confirmed, unlocked, card, seen, toasts };
 }
 
 type H = Awaited<ReturnType<typeof harness>>;
@@ -252,6 +255,20 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         assert.equals(1, h.confirmed.length);
         assert.equals(h.card.sourceGeneralId, h.confirmed[0][0]);
         assert.equals(h.card.sourceGeneralId, h.seen.ownArgs[0].join(','), '編組輸入拿到目前挑得到的教官卡當自有候選');
+    });
+
+    suite.test('支援編組：借用被規則擋下時提示玩家（review14 #3）；沒被擋不提示', async () => {
+        const blocked = await harness({ formation: true, borrowBlocked: true });
+        await blocked.ctrl.enroll();
+        blocked.clickers.supportFormationConfirm();
+        for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+        assert.isTrue(isAcademyRecordActive(blocked.port.record), '仍然入學');
+        assert.isTrue(blocked.toasts.indexOf('ui.academy.flow.sess.err.borrow') >= 0, '被擋要提示');
+        const ok = await harness({ formation: true });
+        await ok.ctrl.enroll();
+        ok.clickers.supportFormationConfirm();
+        for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+        assert.equals(-1, ok.toasts.indexOf('ui.academy.flow.sess.err.borrow'));
     });
 
     suite.test('支援編組（M1）：入學失敗（入學令不足）不通知宿主登記借用；入學成功才登記', async () => {
