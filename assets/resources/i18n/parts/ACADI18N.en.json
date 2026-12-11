@@ -1,0 +1,18 @@
+{
+  "ui.academy.prayer.caption.sprint": "Final Sprint: Incense to Heaven",
+  "ui.academy.prayer.achv.none": "No minor achievements this year",
+  "ui.academy.prayer.settle.sum": "Five-stat total {0} → {1}",
+  "ui.academy.prayer.settle.final": "The final rating will be based on these current values",
+  "ui.academy.prayer.newyear.grad": "Graduation Ceremony",
+  "ui.academy.prayer.hint.wave3": "Hold 1 second to skip",
+  "ui.academy.prayer.hint.default": "Hold to skip",
+  "ui.academy.prayer.sprint.body": "Sprint training {0} times  Rings {1}\nRings over three years {2}\nFinal sprint: pray tonight and settle the three-year total",
+  "ui.academy.prayer.cap.left": "{0} left to the cap",
+  "academy.outing.title": "Outing",
+  "academy.outing.line.park": "A stroll through the garden, flowers in the air, mood lifted.",
+  "academy.outing.line.rain": "Caught in the rain, we sheltered in a teahouse for a while. Refreshing anyway.",
+  "academy.outing.line.market": "Browsing the market and sampling snacks left us in better spirits.",
+  "academy.recuperate.title": "Quiet Recuperation",
+  "academy.recuperate.line": "A peaceful rest clears away all lingering negative feelings.",
+  "academy.status.restless": "Restless"
+}
