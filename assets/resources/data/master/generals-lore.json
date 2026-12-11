@@ -7948,7 +7948,7 @@
       "templateId": "GEN_ENEMY_ZHANG_NING",
       "title": "【張寧】",
       "source": "後世虛構人物（網路小說《三國：我真的不會武功》，後見於《三國殺》移動版、《三國志幻想大陸》、《率土之濱》等手遊）＋ AI 故事補寫",
-      "notes": "正史與演義均無記載；為後世作品設定的張角之女。統22 / 武38 / 智64 / 政42 / 魅76 / 運62 為本作暫定值（provisional／待確認）。",
+      "notes": "正史與演義均無記載；為後世作品設定的張角之女。統22 / 武38 / 智64 / 政42 / 魅76 / 運62 為本作暫定值（provisional／待確認）。 r2 調整：統22 / 武38 / 智64 / 政42 / 魅84 / 運62（美女魅力型（聖女）；tier=epic；provisional／待確認）。",
       "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
       "bloodlineId": "BL_ENEMY_ZHANG_NING",
       "awakeningTitle": "符水餘光",
@@ -7988,7 +7988,7 @@
       "templateId": "GEN_ENEMY_HE_FU_REN",
       "title": "【何夫人】",
       "source": "《後漢書·皇后紀》靈思何皇后；《後漢書·何進傳》；《三國演義》第二回至第四回；《三國志14》來源列名為何氏 ＋ AI 故事補寫",
-      "notes": "三國志14來源列名為何氏（統32 / 武34 / 智65 / 政67 / 魅60）；依通俗稱呼匯入為何夫人，何氏列為別名。運55 為本作暫定值（provisional／待確認）。",
+      "notes": "三國志14來源列名為何氏（統32 / 武34 / 智65 / 政67 / 魅60）；依通俗稱呼匯入為何夫人，何氏列為別名。運55 為本作暫定值（provisional／待確認）。 r2 調整：統32 / 武34 / 智66 / 政70 / 魅60 / 運55（聰明／政治型；tier=rare；provisional／待確認）。",
       "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
       "bloodlineId": "BL_ENEMY_HE_FU_REN",
       "awakeningTitle": "外戚風雲",
@@ -8028,7 +8028,7 @@
       "templateId": "GEN_ENEMY_HE_FU_REN_MEI",
       "title": "【張讓子婦】",
       "source": "《後漢書·何進傳》「張讓子婦，太后之妹也」；《三國演義》第二至三回宦官／外戚情節 ＋ AI 故事補寫",
-      "notes": "史書只稱「張讓子婦」，未載本名；「張奉」為使用者提供之張讓養子名，後漢書原文未見，出處待確認。正式名採史料稱呼，何氏等寫法列別名。全部數值為本作暫定值（provisional／待確認）。",
+      "notes": "史書只稱「張讓子婦」，未載本名；「張奉」為使用者提供之張讓養子名，後漢書原文未見，出處待確認。正式名採史料稱呼，何氏等寫法列別名。全部數值為本作暫定值（provisional／待確認）。 r2 調整：統8 / 武6 / 智52 / 政42 / 魅66 / 運52（美女魅力型（路人）；tier=rare；provisional／待確認）。",
       "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
       "bloodlineId": "BL_ENEMY_HE_FU_REN_MEI",
       "awakeningTitle": "兩門之間",
@@ -8068,7 +8068,7 @@
       "templateId": "GEN_ENEMY_DONG_YI",
       "title": "【董宜】",
       "source": "日文二手人物資料（記董卓諸女為董宜等名）；正史《三國志·董卓傳》未見此名 ＋ AI 故事補寫",
-      "notes": "出處待確認：本輪查證未在三國志14武將表、《三國志》本文或《後漢書》找到董宜；僅見日文二手資料稱其為董卓之女，使用者指示仍入庫。全部數值為本作暫定值（provisional／待確認）。",
+      "notes": "出處待確認：本輪查證未在三國志14武將表、《三國志》本文或《後漢書》找到董宜；僅見日文二手資料稱其為董卓之女，使用者指示仍入庫。全部數值為本作暫定值（provisional／待確認）。 r2 調整：統5 / 武4 / 智40 / 政38 / 魅68 / 運50（美女魅力型（路人）；tier=rare；provisional／待確認）。",
       "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
       "bloodlineId": "BL_ENEMY_DONG_YI",
       "awakeningTitle": "郿塢遺芳",
@@ -8108,7 +8108,7 @@
       "templateId": "GEN_WEI_ZHEN_JIANG",
       "title": "【甄薑】",
       "source": "甄氏家族女性成員（二手整理列甄逸諸女，含甄姜）；正史未見詳細事蹟 ＋ AI 故事補寫",
-      "notes": "出處待確認：僅在二手部落格整理的甄家子女名單中見到甄姜。全部數值為本作暫定值（provisional／待確認）。",
+      "notes": "出處待確認：僅在二手部落格整理的甄家子女名單中見到甄姜。全部數值為本作暫定值（provisional／待確認）。 r2 調整：統8 / 武4 / 智50 / 政48 / 魅78 / 運58（美女魅力型；tier=rare；provisional／待確認）。",
       "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
       "bloodlineId": "BL_WEI_ZHEN_JIANG",
       "awakeningTitle": "甄門長影",
@@ -8148,7 +8148,7 @@
       "templateId": "GEN_ENEMY_ZOU_SHI",
       "title": "【鄒氏】",
       "source": "《後漢紀》卷二十九（曹操納張繡嬸母）；《三國演義》第十六回（宛城之戰）；《三國志14》來源列名為鄒氏 ＋ AI 故事補寫",
-      "notes": "三國志14來源列名為鄒氏（統4 / 武6 / 智54 / 政55 / 魅72）；「鄒」姓出自演義與通俗稱呼，早期史料僅稱張濟之妻。運55 為本作暫定值（provisional／待確認）。",
+      "notes": "三國志14來源列名為鄒氏（統4 / 武6 / 智54 / 政55 / 魅72）；「鄒」姓出自演義與通俗稱呼，早期史料僅稱張濟之妻。運55 為本作暫定值（provisional／待確認）。 r2 調整：統4 / 武6 / 智54 / 政55 / 魅84 / 運55（美女魅力型；tier=epic；provisional／待確認）。",
       "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
       "bloodlineId": "BL_ENEMY_ZOU_SHI",
       "awakeningTitle": "宛城一夜",
@@ -8188,7 +8188,7 @@
       "templateId": "GEN_WEI_LAI_YING_ER",
       "title": "【來鶯兒】",
       "source": "傳說／後世小說人物（洛陽名歌姬、曹操寵妾，相傳為曹茂之母；百度百科作「傳說中的東漢歌妓」，亦見《三國志X》人物故事）；正史與演義皆無 ＋ AI 故事補寫",
-      "notes": "傳說人物，正史與《三國演義》原文均無記載；各版本情節（王圖之事、歌舞班人數）不一致。全部數值為本作暫定值（provisional／待確認）。",
+      "notes": "傳說人物，正史與《三國演義》原文均無記載；各版本情節（王圖之事、歌舞班人數）不一致。全部數值為本作暫定值（provisional／待確認）。 r2 調整：統6 / 武10 / 智55 / 政35 / 魅82 / 運58（美女魅力型；tier=epic；provisional／待確認）。",
       "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
       "bloodlineId": "BL_WEI_LAI_YING_ER",
       "awakeningTitle": "鶯聲救命",
@@ -8222,6 +8222,1286 @@
       ],
       "parentsSummary": "傳說中為曹操（cao-cao）寵妾，相傳生子曹茂（尚未入庫）；出身不詳。",
       "ancestorsSummary": "洛陽樂籍出身；世系不可考，先以歌舞世家處理。"
+    },
+    {
+      "id": "du-shi",
+      "templateId": "GEN_ENEMY_DU_SHI",
+      "title": "【杜氏】",
+      "source": "《三國志·蜀書·關羽傳》裴注引《蜀記》；《魏氏春秋》（秦朗之母杜氏）；演義情節與此不同（待確認）＋ AI 故事補寫",
+      "notes": "《蜀記》載關羽屢向曹操請求娶她，曹操見其姿色而自納，生秦朗。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史（裴注）；類型＝美女魅力型；建議稀有度 tier=epic；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_DU_SHI",
+      "awakeningTitle": "殊色傾城",
+      "historicalAnecdote": "下邳圍城時，關羽數度向曹操請求，破城後將秦宜祿之妻杜氏賜給自己。城破後曹操見她姿色出眾，自己留了下來，後來她生下秦朗。",
+      "bloodlineRumor": "（傳聞，待確認）傳說她被帶進曹營那夜，只輕輕問了一句：「那位紅臉的將軍，後來還好嗎？」",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "秦家夫人姿殊色"
+        },
+        {
+          "slot": "faction",
+          "text": "關公三請被先取"
+        },
+        {
+          "slot": "role",
+          "text": "曹營之中少言語"
+        },
+        {
+          "slot": "awakening",
+          "text": "生子秦朗入魏朝"
+        },
+        {
+          "slot": "bloodline",
+          "text": "紅顏牽動兩英雄"
+        },
+        {
+          "slot": "future",
+          "text": "一語未發任評說"
+        }
+      ],
+      "parentsSummary": "前夫秦宜祿（尚未入庫）；子秦朗（尚未入庫）；關聯：曹操、關羽。",
+      "ancestorsSummary": "呂布舊部家眷，世系待補。"
+    },
+    {
+      "id": "tang-ji",
+      "templateId": "GEN_ENEMY_TANG_JI",
+      "title": "【唐姬】",
+      "source": "《後漢書·皇后紀》孝靈帝何皇后附弘農王妃唐姬；《三國演義》第四回董卓廢帝（弘農王酒毒情節）＋ AI 故事補寫",
+      "notes": "《後漢書》載她為少帝劉辯之妃，劉辯被董卓毒殺前與她悲歌別離，董卓欲納而她不從；後被李傕劫往關中，獻帝時迎還。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝美女魅力型（兼節烈）；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_TANG_JI",
+      "awakeningTitle": "悲歌節婦",
+      "historicalAnecdote": "弘農王劉辯被董卓逼飲毒酒前，與唐姬起舞悲歌訣別。董卓後來想納她為妾，她堅決不從。李傕劫掠關中時又被擄走，直到獻帝東歸時才被迎回，封為弘農王妃。",
+      "bloodlineRumor": "（傳聞，待確認）據說她終身守著一件舊舞衣，一遇宴樂就轉身離席。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "潁川唐氏入王府"
+        },
+        {
+          "slot": "faction",
+          "text": "悲歌別夫赴毒酒"
+        },
+        {
+          "slot": "role",
+          "text": "拒董卓欲納之強"
+        },
+        {
+          "slot": "awakening",
+          "text": "關中流離亦守節"
+        },
+        {
+          "slot": "bloodline",
+          "text": "獻帝迎還歸舊園"
+        },
+        {
+          "slot": "future",
+          "text": "孤燈長伴舊舞衣"
+        }
+      ],
+      "parentsSummary": "夫弘農王劉辯（尚未入庫）；婆婆何夫人（he-fu-ren）。",
+      "ancestorsSummary": "潁川唐氏，世系待補。"
+    },
+    {
+      "id": "fu-huanghou",
+      "templateId": "GEN_ENEMY_FU_HUANG_HOU",
+      "title": "【伏皇后】",
+      "source": "《後漢書·皇后紀》獻帝伏皇后；《三國演義》第二十三回、第六十六回 ＋ AI 故事補寫",
+      "notes": "伏壽為伏完之女，建安十九年因與父密謀誅曹操之書信洩漏而被曹操收殺；演義第六十六回有曹操遣華歆逼宮情節。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史＋演義；類型＝聰明／政治型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_FU_HUANG_HOU",
+      "awakeningTitle": "漢室末后",
+      "historicalAnecdote": "伏壽自貴人晉為皇后，在曹操專權下始終忌懼。她寫信給父親伏完，希望聯絡舊臣謀去曹操；建安十九年事洩，曹操命華歆入宮收后，她被牽出時尚請獻帝相救，終被幽死。",
+      "bloodlineRumor": "（傳聞，待確認）傳說她被牽出殿門時回頭望了獻帝一眼，那一眼後來成了許都宮人心中不敢提的事。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "東武伏家嫁漢帝"
+        },
+        {
+          "slot": "faction",
+          "text": "晉位皇后居深宮"
+        },
+        {
+          "slot": "role",
+          "text": "密書傳父謀曹賊"
+        },
+        {
+          "slot": "awakening",
+          "text": "事洩華歆入宮收"
+        },
+        {
+          "slot": "bloodline",
+          "text": "回眸一望訣帝王"
+        },
+        {
+          "slot": "future",
+          "text": "漢室末光與同殞"
+        }
+      ],
+      "parentsSummary": "父伏完（尚未入庫）；夫漢獻帝（尚未入庫）；關聯：曹操、華歆、董貴人（dong-gui-ren）。",
+      "ancestorsSummary": "琅琊伏氏，世系待補。"
+    },
+    {
+      "id": "dong-gui-ren",
+      "templateId": "GEN_ENEMY_DONG_GUI_REN",
+      "title": "【董貴人】",
+      "source": "《後漢書·皇后紀》獻帝伏皇后附董貴人；《三國演義》第二十回至第二十四回（衣帶詔）＋ AI 故事補寫",
+      "notes": "《後漢書》載董承謀誅曹操事敗，董貴人懷孕數月仍被曹操殺害；演義強調獻帝求情不得。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史＋演義；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_DONG_GUI_REN",
+      "awakeningTitle": "衣帶詔下",
+      "historicalAnecdote": "董承的女兒入宮為貴人，懷有身孕。衣帶詔事洩，董承被誅，曹操又追殺董貴人，獻帝再三求情也救不下她。",
+      "bloodlineRumor": "（傳聞，待確認）傳說她臨刑前請求緩一個月待產，被拒絕後只輕聲說：「請替我照顧陛下。」",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "董家之女入深宮"
+        },
+        {
+          "slot": "faction",
+          "text": "身懷龍嗣暖帝心"
+        },
+        {
+          "slot": "role",
+          "text": "衣帶詔事洩全家"
+        },
+        {
+          "slot": "awakening",
+          "text": "獻帝求情無用處"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一縷香魂歸許都"
+        },
+        {
+          "slot": "future",
+          "text": "未見天日的孩子"
+        }
+      ],
+      "parentsSummary": "父董承（尚未入庫）；夫漢獻帝（尚未入庫）；關聯：伏皇后（fu-huanghou）、曹操。",
+      "ancestorsSummary": "董承一門，世系待補。"
+    },
+    {
+      "id": "jing-ai-zhang",
+      "templateId": "GEN_SHU_JING_AI_ZHANG",
+      "title": "【敬哀張皇后】",
+      "source": "《三國志·蜀書·二主妃子傳》後主敬哀皇后；《三國志·張飛傳》；演義第一百一十五回之後略提 ＋ AI 故事補寫",
+      "notes": "敬哀皇后為張飛長女，章武元年立為太子妃，建興十五年薨。使用者提示「劉氏（劉禪妃，張飛之女）」即此人。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_SHU_JING_AI_ZHANG",
+      "awakeningTitle": "虎女入宮",
+      "historicalAnecdote": "張飛之女於章武元年被立為太子妃，劉禪即位後為皇后，十五年後病逝，諡敬哀。她出身將門，卻在宮闈裡安靜度日。",
+      "bloodlineRumor": "（傳聞，待確認）宮人說她一聽到父親的名字就抬頭，一聽到劉禪的名字就低頭。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "燕人虎女嫁東宮"
+        },
+        {
+          "slot": "faction",
+          "text": "太子妃升作皇后"
+        },
+        {
+          "slot": "role",
+          "text": "將門女兒守深宮"
+        },
+        {
+          "slot": "awakening",
+          "text": "十五載後早歸天"
+        },
+        {
+          "slot": "bloodline",
+          "text": "諡曰敬哀留史冊"
+        },
+        {
+          "slot": "future",
+          "text": "虎父之女入蜀書"
+        }
+      ],
+      "parentsSummary": "父張飛（zhang-fei）；夫劉禪（尚未入庫）；妹：後張皇后（hou-zhang-huanghou）。",
+      "ancestorsSummary": "涿郡張氏，世系待補。"
+    },
+    {
+      "id": "hou-zhang-huanghou",
+      "templateId": "GEN_SHU_HOU_ZHANG_HUANGHOU",
+      "title": "【後張皇后】",
+      "source": "《三國志·蜀書·二主妃子傳》後主張皇后（敬哀皇后之妹）；《三國志·張飛傳》 ＋ AI 故事補寫",
+      "notes": "敬哀皇后薨後，延熙元年立其妹為皇后；蜀亡後隨劉禪遷洛陽（待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_SHU_HOU_ZHANG_HUANGHOU",
+      "awakeningTitle": "姊歿代位",
+      "historicalAnecdote": "敬哀皇后去世後，張飛的次女入宮，延熙元年立為皇后，成為劉禪的第二位張皇后。她見證了蜀漢由盛轉衰，國亡後隨後主東遷洛陽。",
+      "bloodlineRumor": "（傳聞，待確認）傳說她在洛陽老宅裡，一直留著姊姊舊日的團扇。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "長姊逝後入東宮"
+        },
+        {
+          "slot": "faction",
+          "text": "延熙元年立中宮"
+        },
+        {
+          "slot": "role",
+          "text": "姊妹相承守漢室"
+        },
+        {
+          "slot": "awakening",
+          "text": "蜀漢傾覆隨東遷"
+        },
+        {
+          "slot": "bloodline",
+          "text": "洛陽老屋懷故國"
+        },
+        {
+          "slot": "future",
+          "text": "虎女二代皆流芳"
+        }
+      ],
+      "parentsSummary": "父張飛（zhang-fei）；夫劉禪（尚未入庫）；姊敬哀張皇后（jing-ai-zhang）。",
+      "ancestorsSummary": "涿郡張氏，世系待補。"
+    },
+    {
+      "id": "mu-huanghou-wu",
+      "templateId": "GEN_SHU_MU_HUANGHOU_WU",
+      "title": "【穆皇后吳氏】",
+      "source": "《三國志·蜀書·二主妃子傳》先主穆皇后；《三國演義》第六十五回（劉備入益州後）＋ AI 故事補寫",
+      "notes": "吳氏原為劉瑁之妻，劉備平益州後納為夫人，章武元年立為皇后；相傳少時相者言其當大貴。名稱用「穆皇后吳氏」以免與孫堅之妻吳國太別名「吳夫人」混淆。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史＋演義；類型＝聰明／政治型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_SHU_MU_HUANGHOU_WU",
+      "awakeningTitle": "相者之言",
+      "historicalAnecdote": "吳氏幼年父母雙亡，相者說她將來貴不可言。她先嫁益州牧劉焉之子劉瑁，劉瑁早逝後守寡；劉備入蜀後迎娶，章武年間立為皇后，成為蜀漢的第一位皇后。",
+      "bloodlineRumor": "（傳聞，待確認）相傳她成為皇后之後，仍把當年的相者請來吃了一頓飯，什麼話也沒問。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "陳留吳氏幼失怙"
+        },
+        {
+          "slot": "faction",
+          "text": "相者言其貴不凡"
+        },
+        {
+          "slot": "role",
+          "text": "先歸劉瑁後守寡"
+        },
+        {
+          "slot": "awakening",
+          "text": "先主入蜀迎中宮"
+        },
+        {
+          "slot": "bloodline",
+          "text": "章武立后母儀蜀"
+        },
+        {
+          "slot": "future",
+          "text": "穆皇后諡列史傳"
+        }
+      ],
+      "parentsSummary": "兄吳懿（尚未入庫）；夫劉備（liu-bei）；前夫劉瑁（尚未入庫）。",
+      "ancestorsSummary": "陳留吳氏，世系待補。"
+    },
+    {
+      "id": "ding-furen",
+      "templateId": "GEN_WEI_DING_FU_REN",
+      "title": "【丁夫人】",
+      "source": "《三國志·魏書·后妃傳》卞皇后傳及裴注引《魏略》（丁夫人）＋ AI 故事補寫",
+      "notes": "《魏略》載曹昂死於宛城後，丁夫人哭曰「將我兒殺之，都不復念」，終與曹操離異；曹操後來悔過去請她回家，她不肯回。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史（裴注）；類型＝聰明／政治型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_DING_FU_REN",
+      "awakeningTitle": "宛城之痛",
+      "historicalAnecdote": "丁夫人是曹操的元配，視庶出的曹昂如己出。曹昂在宛城戰死後，她日夜痛哭，指責曹操，最終被送回娘家。曹操後來親自去請她回來，她卻仍在織布，不肯回頭。",
+      "bloodlineRumor": "（傳聞，待確認）據說曹操站在織機旁說「與我共載歸乎」，她連梭子都沒停。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "沛國丁氏嫁曹家"
+        },
+        {
+          "slot": "faction",
+          "text": "視昂如己出心疼"
+        },
+        {
+          "slot": "role",
+          "text": "宛城一役痛失子"
+        },
+        {
+          "slot": "awakening",
+          "text": "憤而斥責被遣歸"
+        },
+        {
+          "slot": "bloodline",
+          "text": "操親相請不回頭"
+        },
+        {
+          "slot": "future",
+          "text": "織機前有不歸人"
+        }
+      ],
+      "parentsSummary": "夫曹操（cao-cao）；養子曹昂（尚未入庫）；關聯：昂母劉氏（ang-mu-liu-shi）、卞夫人（bian-fu-ren）。",
+      "ancestorsSummary": "沛國丁氏，世系待補。"
+    },
+    {
+      "id": "ang-mu-liu-shi",
+      "templateId": "GEN_WEI_ANG_MU_LIU_SHI",
+      "title": "【昂母劉氏】",
+      "source": "《三國志·魏書·武文世王公傳》及裴注引《魏略》（劉夫人，生豐愍王昂與相殤王鑠）＋ AI 故事補寫",
+      "notes": "《魏略》載劉夫人早逝，故丁夫人養曹昂；正史未載本名，「昂母劉氏」為本作暫用稱呼，與袁紹妻劉夫人區分。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史（裴注）；類型＝美女魅力型（兼賢淑）；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_ANG_MU_LIU_SHI",
+      "awakeningTitle": "早逝之母",
+      "historicalAnecdote": "劉夫人是曹操早年的側室，生下曹昂與曹鑠，不久就病逝。曹昂交給丁夫人撫養，後來為保護曹操在宛城戰死。",
+      "bloodlineRumor": "（傳聞，待確認）傳說曹操每次提起宛城，總先問一句：「他母親若在，會怎麼說？」",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "曹家側室劉夫人"
+        },
+        {
+          "slot": "faction",
+          "text": "早歿留下兩男兒"
+        },
+        {
+          "slot": "role",
+          "text": "長子昂由丁氏養"
+        },
+        {
+          "slot": "awakening",
+          "text": "宛城一戰換父命"
+        },
+        {
+          "slot": "bloodline",
+          "text": "母子緣薄史寥寥"
+        },
+        {
+          "slot": "future",
+          "text": "名字雖失恩尚存"
+        }
+      ],
+      "parentsSummary": "夫曹操（cao-cao）；子曹昂、曹鑠（尚未入庫）；關聯：丁夫人（ding-furen）。",
+      "ancestorsSummary": "沛國，世系待補。"
+    },
+    {
+      "id": "yin-furen",
+      "templateId": "GEN_WEI_YIN_FU_REN",
+      "title": "【尹夫人】",
+      "source": "《三國志·魏書·曹爽傳》及裴注引《魏略》（何晏母尹氏為太祖夫人）；《三國志·魏書·武帝紀》注 ＋ AI 故事補寫",
+      "notes": "尹氏原為何進兒媳，何進死後與子何晏被曹操收養；曹操納尹氏為夫人。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史（裴注）；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_YIN_FU_REN",
+      "awakeningTitle": "帶子入府",
+      "historicalAnecdote": "尹氏原是何進之子的妻子，何進死後帶著年幼的何晏進入曹操府中。曹操納她為夫人，待何晏如親子，何晏長大後娶了曹操之女金鄉公主。",
+      "bloodlineRumor": "（傳聞，待確認）據說她替何晏縫的衣服，花樣總比別的公子多一圈。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "何進家媳帶幼子"
+        },
+        {
+          "slot": "faction",
+          "text": "入曹操府作夫人"
+        },
+        {
+          "slot": "role",
+          "text": "視何晏同親生"
+        },
+        {
+          "slot": "awakening",
+          "text": "兒娶公主成貴婿"
+        },
+        {
+          "slot": "bloodline",
+          "text": "魏室之中處世巧"
+        },
+        {
+          "slot": "future",
+          "text": "母子兩代入史傳"
+        }
+      ],
+      "parentsSummary": "前夫（何進之子，尚未入庫）；子何晏（尚未入庫）；夫曹操（cao-cao）。",
+      "ancestorsSummary": "何氏外戚旁支，世系待補。"
+    },
+    {
+      "id": "mao-huanghou",
+      "templateId": "GEN_WEI_MAO_HUANGHOU",
+      "title": "【毛皇后】",
+      "source": "《三國志·魏書·后妃傳》明悼毛皇后 ＋ AI 故事補寫",
+      "notes": "毛氏出身寒微，因美貌被曹叡所愛；後曹叡寵愛郭夫人，毛氏失寵並被賜死。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_MAO_HUANGHOU",
+      "awakeningTitle": "失寵之后",
+      "historicalAnecdote": "毛氏出身低微，嫁入曹叡府中，因容貌動人而受寵，曹叡即位後立為皇后。後來曹叡另寵郭夫人，毛氏一句話得罪了曹叡，竟被賜死。",
+      "bloodlineRumor": "（傳聞，待確認）宮裡人傳她被賜死前還在對著鏡子整理衣領。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "寒家之女入王府"
+        },
+        {
+          "slot": "faction",
+          "text": "容貌動人得寵愛"
+        },
+        {
+          "slot": "role",
+          "text": "登上皇后位母儀"
+        },
+        {
+          "slot": "awakening",
+          "text": "新寵一至舊恩衰"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一語觸怒賜死去"
+        },
+        {
+          "slot": "future",
+          "text": "一代紅顏終短命"
+        }
+      ],
+      "parentsSummary": "夫魏明帝曹叡（尚未入庫）；父毛嘉（尚未入庫）。",
+      "ancestorsSummary": "河內毛氏，世系待補。"
+    },
+    {
+      "id": "xiahou-hui",
+      "templateId": "GEN_WEI_XIAHOU_HUI",
+      "title": "【夏侯徽】",
+      "source": "《晉書·后妃傳》景懷夏侯皇后 ＋ AI 故事補寫",
+      "notes": "《晉書》載夏侯徽明識有度，常為司馬師出謀，後被司馬師毒殺（原因待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝聰明／政治型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_XIAHOU_HUI",
+      "awakeningTitle": "明識有度",
+      "historicalAnecdote": "夏侯徽是夏侯尚的女兒，嫁給司馬師為正室。她聰明有見識，常對司馬家的行事提出意見，後來卻因為與司馬師立場不合而被毒殺，年僅二十四歲。",
+      "bloodlineRumor": "（傳聞，待確認）有人說她留給女兒的一封信裡，只寫了「少說話，多看路」六個字。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "夏侯家女嫁司馬"
+        },
+        {
+          "slot": "faction",
+          "text": "聰慧有度善進言"
+        },
+        {
+          "slot": "role",
+          "text": "暗中看透司馬心"
+        },
+        {
+          "slot": "awakening",
+          "text": "一杯毒酒終身止"
+        },
+        {
+          "slot": "bloodline",
+          "text": "年二十四歲便逝"
+        },
+        {
+          "slot": "future",
+          "text": "晉書追尊景懷后"
+        }
+      ],
+      "parentsSummary": "父夏侯尚（尚未入庫）；夫司馬師（尚未入庫）。",
+      "ancestorsSummary": "譙郡夏侯氏，世系待補。"
+    },
+    {
+      "id": "zhang-chang-pu",
+      "templateId": "GEN_WEI_ZHANG_CHANG_PU",
+      "title": "【張昌蒲】",
+      "source": "《三國志·魏書·鍾會傳》裴注引《會傳》（會母傳）；中國歷代人物資料庫（CBDB）收錄「鍾繇妻張昌蒲」 ＋ AI 故事補寫",
+      "notes": "鍾會傳注載其教子甚嚴，鍾會讀書、習禮、學射皆由母親督導；「張昌蒲」之名僅見於二手整理，出處待確認。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史（裴注）；類型＝聰明／政治型；建議稀有度 tier=epic；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_ZHANG_CHANG_PU",
+      "awakeningTitle": "教子有方",
+      "historicalAnecdote": "張氏教導兒子鍾會極為嚴格，從四歲讀《孝經》到十五歲入太學，每個階段都親自安排。鍾會長大後成為魏國重臣，而她最擔心的，是兒子鋒芒太露。",
+      "bloodlineRumor": "（傳聞，待確認）她曾對鍾會說過：「樂極必悲，物盛必衰。」",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "鍾府賢母張昌蒲"
+        },
+        {
+          "slot": "faction",
+          "text": "四歲啟蒙讀孝經"
+        },
+        {
+          "slot": "role",
+          "text": "十五歲入太學門"
+        },
+        {
+          "slot": "awakening",
+          "text": "母訓流傳入史冊"
+        },
+        {
+          "slot": "bloodline",
+          "text": "只憂兒子鋒太露"
+        },
+        {
+          "slot": "future",
+          "text": "一語成讖鍾會亡"
+        }
+      ],
+      "parentsSummary": "夫鍾繇（尚未入庫）；子鍾會（尚未入庫）。",
+      "ancestorsSummary": "潁川鍾氏，世系待補。"
+    },
+    {
+      "id": "xun-cai",
+      "templateId": "GEN_ENEMY_XUN_CAI",
+      "title": "【荀采】",
+      "source": "《後漢書·列女傳》（荀采）；《世說新語》相關條目（待確認）＋ AI 故事補寫",
+      "notes": "史載荀采少聰慧，夫早逝後家人欲改嫁，她以死明志。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝聰明型（兼美女）；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_XUN_CAI",
+      "awakeningTitle": "節烈之女",
+      "historicalAnecdote": "荀采是荀爽之女，才貌兼備，嫁給陰瑜後夫婿早逝。家人逼她改嫁，她先是故意拖延，最後自盡明志，被列入《列女傳》。",
+      "bloodlineRumor": "（傳聞，待確認）據說她離開前，把父親教過的詩一首一首抄了一遍。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "荀氏名門有嬌女"
+        },
+        {
+          "slot": "faction",
+          "text": "才貌雙全人所稱"
+        },
+        {
+          "slot": "role",
+          "text": "夫逝不願改嫁他"
+        },
+        {
+          "slot": "awakening",
+          "text": "智拖家人終明志"
+        },
+        {
+          "slot": "bloodline",
+          "text": "後漢列傳留其名"
+        },
+        {
+          "slot": "future",
+          "text": "一生潔白如素帛"
+        }
+      ],
+      "parentsSummary": "父荀爽（尚未入庫）；夫陰瑜（尚未入庫）。",
+      "ancestorsSummary": "潁川荀氏，世系待補。"
+    },
+    {
+      "id": "yan-shi",
+      "templateId": "GEN_ENEMY_YAN_SHI",
+      "title": "【嚴氏】",
+      "source": "《三國演義》第十四回、第十九回（嚴氏、貂蟬與呂布家室）；京劇《白門樓》《轅門射戟》等 ＋ AI 故事補寫",
+      "notes": "《三國志》未載呂布正妻之姓，演義與戲曲稱嚴氏（待確認）；其女即呂玲綺（lu-ling-qi，傳說）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝演義＋戲曲；類型＝聰明／政治型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_YAN_SHI",
+      "awakeningTitle": "呂門主母",
+      "historicalAnecdote": "嚴氏是呂布的正妻，在演義中被呂布留在下邳。呂布與曹操對峙之時，她勸丈夫不要輕出，但被貂蟬的話搶了風頭；下邳城破後隨家人受降。",
+      "bloodlineRumor": "（傳聞，待確認）戲曲裡傳說她與貂蟬並不吵架，只是各自守著一間屋子。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "呂門正妻坐中堂"
+        },
+        {
+          "slot": "faction",
+          "text": "勸夫莫輕離下邳"
+        },
+        {
+          "slot": "role",
+          "text": "貂蟬入府有新寵"
+        },
+        {
+          "slot": "awakening",
+          "text": "白門樓下夫成擒"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一家離散寄他方"
+        },
+        {
+          "slot": "future",
+          "text": "大將之妻亦苦辛"
+        }
+      ],
+      "parentsSummary": "夫呂布（lu-bu）；女呂玲綺（lu-ling-qi，傳說）；關聯：貂蟬（diao-chan）。",
+      "ancestorsSummary": "不詳，世系待補。"
+    },
+    {
+      "id": "liu-furen-yuan",
+      "templateId": "GEN_ENEMY_LIU_FU_REN",
+      "title": "【劉夫人】",
+      "source": "《三國志·魏書·袁紹傳》裴注引《典略》；《三國演義》第三十二回、第三十三回（袁紹死後劉夫人殘殺寵妾）＋ AI 故事補寫",
+      "notes": "《典略》載袁紹死後，劉氏殺其寵妾五人，並毀其容貌，使她們死後無顏見紹；演義有類似描寫。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史＋演義；類型＝聰明／政治型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_LIU_FU_REN",
+      "awakeningTitle": "主母之怒",
+      "historicalAnecdote": "袁紹正妻劉氏性格強勢，袁紹死後，她一一誅殺袁紹生前最寵愛的五位妾，並毀其容貌，說這樣在地下他也不會喜歡。她也站在么子袁尚一邊，加劇袁家兄弟之爭。",
+      "bloodlineRumor": "（傳聞，待確認）有人說袁府後院的井，後來沒人再敢用。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "袁家正室劉夫人"
+        },
+        {
+          "slot": "faction",
+          "text": "袁紹生前多寵妾"
+        },
+        {
+          "slot": "role",
+          "text": "紹死五妾盡被誅"
+        },
+        {
+          "slot": "awakening",
+          "text": "偏愛幼子袁尚位"
+        },
+        {
+          "slot": "bloodline",
+          "text": "家中爭權起兄弟"
+        },
+        {
+          "slot": "future",
+          "text": "一念之私毀基業"
+        }
+      ],
+      "parentsSummary": "夫袁紹（yuan-shao）；子袁尚（尚未入庫）；關聯：甄氏（zhen-ji）。",
+      "ancestorsSummary": "不詳，世系待補。"
+    },
+    {
+      "id": "feng-shi",
+      "templateId": "GEN_ENEMY_FENG_SHI",
+      "title": "【馮氏】",
+      "source": "《三國志·魏書·袁術傳》裴注引《吳書》（馮方女）＋ AI 故事補寫",
+      "notes": "袁術稱帝時立馮氏為皇后；裴注記她後來因受寵妾陷害而自縊（細節待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史（裴注）；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_FENG_SHI",
+      "awakeningTitle": "短命之后",
+      "historicalAnecdote": "馮氏是馮方之女，傳說姿色出眾，袁術稱帝後立她為皇后。袁術失敗之後，她落入亂軍，不久便鬱鬱而終。",
+      "bloodlineRumor": "（傳聞，待確認）有人說她戴的皇后冠只戴過三個月，卻被收在箱底保存了很多年。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "馮家有女國色姿"
+        },
+        {
+          "slot": "faction",
+          "text": "袁術稱帝立中宮"
+        },
+        {
+          "slot": "role",
+          "text": "皇后冠戴不過年"
+        },
+        {
+          "slot": "awakening",
+          "text": "壽春兵亂各奔散"
+        },
+        {
+          "slot": "bloodline",
+          "text": "寵妾得勢她避讓"
+        },
+        {
+          "slot": "future",
+          "text": "仲家一夢到此休"
+        }
+      ],
+      "parentsSummary": "父馮方（尚未入庫）；夫袁術（yuan-shu）。",
+      "ancestorsSummary": "不詳，世系待補。"
+    },
+    {
+      "id": "pan-shu",
+      "templateId": "GEN_WU_PAN_SHU",
+      "title": "【潘淑】",
+      "source": "《三國志·吳書·妃嬪傳》孫亮全夫人傳附潘夫人；《吳書·三嗣主傳》 ＋ AI 故事補寫",
+      "notes": "潘氏本為罪臣之女，入織室，因孫權見而寵幸，生孫亮，立為皇后；後被宮人殺害（細節待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝美女魅力型；建議稀有度 tier=epic；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WU_PAN_SHU",
+      "awakeningTitle": "織室之花",
+      "historicalAnecdote": "潘氏的父親犯罪被殺，她被送入織室為奴。孫權看見她容貌出眾，召入宮中寵愛有加，生下孫亮，並立為皇后；但她因為性格嚴厲，終被宮人合謀絞殺。",
+      "bloodlineRumor": "（傳聞，待確認）傳說她在織室裡織的最後一匹布，被孫權留在寢宮裡。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "罪臣之女入織室"
+        },
+        {
+          "slot": "faction",
+          "text": "孫權見之愛不捨"
+        },
+        {
+          "slot": "role",
+          "text": "生下孫亮升后位"
+        },
+        {
+          "slot": "awakening",
+          "text": "性急嚴厲招怨結"
+        },
+        {
+          "slot": "bloodline",
+          "text": "宮人合謀終短命"
+        },
+        {
+          "slot": "future",
+          "text": "紅顏薄命入吳書"
+        }
+      ],
+      "parentsSummary": "夫孫權（尚未入庫）；子孫亮（尚未入庫）。",
+      "ancestorsSummary": "會稽句章潘氏，世系待補。"
+    },
+    {
+      "id": "wang-furen-wu",
+      "templateId": "GEN_WU_WANG_FU_REN",
+      "title": "【王夫人】",
+      "source": "《三國志·吳書·妃嬪傳》王夫人（孫和母）＋ AI 故事補寫",
+      "notes": "王夫人受寵於孫權，生孫和；後來因與全公主（孫魯班）不和，被誣陷，憂憤而死。名稱用「王夫人」，另有他人也稱王夫人，細節待確認。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WU_WANG_FU_REN",
+      "awakeningTitle": "二宮之母",
+      "historicalAnecdote": "王夫人生了孫和，孫權曾讓孫和為太子；但全公主（孫魯班）屢進讒言，王夫人被誣，憂憤而卒，後來孫和被廢，二宮之爭由此而起。",
+      "bloodlineRumor": "（傳聞，待確認）據說她臨終前反覆唸的只有「別讓和兒與魯班作對」。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "琅琊王氏入吳宮"
+        },
+        {
+          "slot": "faction",
+          "text": "生子孫和寵漸隆"
+        },
+        {
+          "slot": "role",
+          "text": "與魯班不和被誣"
+        },
+        {
+          "slot": "awakening",
+          "text": "憂憤成疾而命終"
+        },
+        {
+          "slot": "bloodline",
+          "text": "二宮之爭由此起"
+        },
+        {
+          "slot": "future",
+          "text": "母去子廢局全傾"
+        }
+      ],
+      "parentsSummary": "夫孫權（尚未入庫）；子孫和（尚未入庫）；關聯：孫魯班（sun-lu-ban）。",
+      "ancestorsSummary": "琅琊王氏，世系待補。"
+    },
+    {
+      "id": "quan-hui-jie",
+      "templateId": "GEN_WU_QUAN_HUI_JIE",
+      "title": "【全惠解】",
+      "source": "《三國志·吳書·妃嬪傳》孫亮全夫人（全惠解）＋ AI 故事補寫",
+      "notes": "全氏為孫魯班所薦，嫁孫亮為后；孫綝廢孫亮時，她隨之被廢，晚年入建安郡（待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝聰明／政治型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WU_QUAN_HUI_JIE",
+      "awakeningTitle": "大虎所薦",
+      "historicalAnecdote": "全惠解的姑母是孫魯班（全公主），她因這層關係嫁給少帝孫亮，立為皇后。孫綝專權廢孫亮，全氏也一同被廢，後來隨丈夫流放。",
+      "bloodlineRumor": "（傳聞，待確認）相傳她留在宮裡的最後一件事，是把孫亮的幼年玩具收進箱子裡。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "全家有女嫁少帝"
+        },
+        {
+          "slot": "faction",
+          "text": "姑母魯班作紅線"
+        },
+        {
+          "slot": "role",
+          "text": "立后不久遇權臣"
+        },
+        {
+          "slot": "awakening",
+          "text": "孫綝廢帝夫婦隨"
+        },
+        {
+          "slot": "bloodline",
+          "text": "流放之路伴君王"
+        },
+        {
+          "slot": "future",
+          "text": "外戚之家亦難安"
+        }
+      ],
+      "parentsSummary": "夫孫亮（尚未入庫）；姑孫魯班（sun-lu-ban）；父全尚（尚未入庫）。",
+      "ancestorsSummary": "吳郡全氏，世系待補。"
+    },
+    {
+      "id": "teng-fang-lan",
+      "templateId": "GEN_WU_TENG_FANG_LAN",
+      "title": "【滕芳蘭】",
+      "source": "《三國志·吳書·妃嬪傳》孫皓滕夫人（滕芳蘭）＋ AI 故事補寫",
+      "notes": "滕氏為滕牧之女，被孫皓立為皇后，但不受寵；孫皓當政暴虐，她多次進諫並保護宮人。名字取自史料「滕芳蘭」，細節待確認。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝正史；類型＝美女魅力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WU_TENG_FANG_LAN",
+      "awakeningTitle": "暴君之后",
+      "historicalAnecdote": "滕芳蘭是滕牧的女兒，嫁給孫皓並立為皇后。孫皓後來寵愛別人，她被冷落；她常為宮人求情，吳亡之後隨孫皓東遷洛陽。",
+      "bloodlineRumor": "（傳聞，待確認）有人說她房裡的燈總比別處晚熄，因為替人縫補衣服。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "滕家有女入皇宮"
+        },
+        {
+          "slot": "faction",
+          "text": "暴君當道少寵愛"
+        },
+        {
+          "slot": "role",
+          "text": "為宮人求情保命"
+        },
+        {
+          "slot": "awakening",
+          "text": "吳亡隨帝遷洛陽"
+        },
+        {
+          "slot": "bloodline",
+          "text": "洛陽城中度晚年"
+        },
+        {
+          "slot": "future",
+          "text": "無聲一后入史書"
+        }
+      ],
+      "parentsSummary": "父滕牧（尚未入庫）；夫孫皓（尚未入庫）。",
+      "ancestorsSummary": "北海滕氏，世系待補。"
+    },
+    {
+      "id": "xue-lingyun",
+      "templateId": "GEN_WEI_XUE_LINGYUN",
+      "title": "【薛靈芸】",
+      "source": "王嘉《拾遺記》卷七（魏文帝所愛美人薛靈芸，入宮後改名夜來，工針，號「針神」）；為志怪筆記，史料性待確認",
+      "notes": "《拾遺記》為志怪／傳說性質；描寫她被送入宮時，沿途用玉唾壺盛淚，達京城時淚成紅色。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝野史（筆記）；類型＝美女魅力型；建議稀有度 tier=epic；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_XUE_LINGYUN",
+      "awakeningTitle": "針神夜來",
+      "historicalAnecdote": "薛靈芸出身貧寒，因美貌被送入魏宮，改名夜來；她能在黑暗深帷之中縫製衣裳，針腳細密如畫，宮中稱她「針神」。傳說她離開家鄉那日，淚水落在玉壺中，結成紅色。",
+      "bloodlineRumor": "（傳聞，待確認）說她的針線活，能把月光縫進衣角裡。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "常山貧家出美人"
+        },
+        {
+          "slot": "faction",
+          "text": "入宮改名喚夜來"
+        },
+        {
+          "slot": "role",
+          "text": "暗室縫衣針如神"
+        },
+        {
+          "slot": "awakening",
+          "text": "玉壺盛淚紅似血"
+        },
+        {
+          "slot": "bloodline",
+          "text": "曹丕一見難忘卻"
+        },
+        {
+          "slot": "future",
+          "text": "針神之名傳千年"
+        }
+      ],
+      "parentsSummary": "主：魏文帝曹丕（尚未入庫）；親族不詳。",
+      "ancestorsSummary": "常山民女，世系待補。"
+    },
+    {
+      "id": "zhao-furen-wu",
+      "templateId": "GEN_WU_ZHAO_FU_REN",
+      "title": "【趙夫人】",
+      "source": "王嘉《拾遺記》卷八（吳主趙夫人，趙達之妹，善畫，巧妙無雙，號「機絕、針絕、絲絕」，並為孫權繡出山河地圖）；為志怪筆記，史料性待確認",
+      "notes": "《拾遺記》為志怪筆記；與正史趙達（數術家）的親屬關係待確認。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝野史（筆記）；類型＝聰明（工巧）型；建議稀有度 tier=epic；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WU_ZHAO_FU_REN",
+      "awakeningTitle": "機絕針絕",
+      "historicalAnecdote": "趙夫人是趙達之妹，善畫又巧手，能以指間絲線織出錦繡，並在方帛上繡出五嶽、河海與城邑的形勢圖，孫權用它研究軍事部署，人稱「針絕」。",
+      "bloodlineRumor": "（傳聞，待確認）有人說孫權攤開那幅繡圖時，發現江邊還繡了一隻很小的船，船上坐著繡圖的人。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "趙家有妹善工巧"
+        },
+        {
+          "slot": "faction",
+          "text": "指間織錦世無雙"
+        },
+        {
+          "slot": "role",
+          "text": "方帛繡出山河圖"
+        },
+        {
+          "slot": "awakening",
+          "text": "孫權按圖謀兵事"
+        },
+        {
+          "slot": "bloodline",
+          "text": "機針絲絕三奇術"
+        },
+        {
+          "slot": "future",
+          "text": "巧手乾坤一線牽"
+        }
+      ],
+      "parentsSummary": "兄趙達（尚未入庫）；夫孫權（尚未入庫）。",
+      "ancestorsSummary": "吳地趙氏，世系待補。"
+    },
+    {
+      "id": "xu-yun-qi",
+      "templateId": "GEN_WEI_XU_YUN_QI",
+      "title": "【許允妻】",
+      "source": "劉義慶《世說新語·賢媛》（許允婦）；《三國志·魏書·夏侯玄傳》裴注引《魏略》／《世說新語》（許允妻）＋ AI 故事補寫",
+      "notes": "世說載她相貌極醜、聰慧過人；洞房時以「百行以德為首」折服許允，後多次替丈夫與兒子出謀避禍。魅力設低是依史料「奇醜」，非貶低。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝野史（筆記）＋正史注；類型＝聰明／政治型；建議稀有度 tier=epic；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_XU_YUN_QI",
+      "awakeningTitle": "以德服夫",
+      "historicalAnecdote": "阮氏相貌甚醜，洞房夜許允想要離開，她問：「婦有四德，君有幾？」許允答「皆備」，她又說「百行以德為首，君好色不好德，何謂皆備」。許允慚愧。後來許允被司馬氏所殺，她叮囑兒子不要太露鋒芒，保全了家人。",
+      "bloodlineRumor": "（傳聞，待確認）據說她替兒子整理衣領時，總要多說一句：「別讓人記得你的聰明。」",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "陳留阮氏相貌拙"
+        },
+        {
+          "slot": "faction",
+          "text": "洞房問夫四德全"
+        },
+        {
+          "slot": "role",
+          "text": "以德折服許允心"
+        },
+        {
+          "slot": "awakening",
+          "text": "料事如神避禍端"
+        },
+        {
+          "slot": "bloodline",
+          "text": "夫亡叮囑子藏鋒"
+        },
+        {
+          "slot": "future",
+          "text": "賢媛篇中第一人"
+        }
+      ],
+      "parentsSummary": "父阮共（尚未入庫）；夫許允（尚未入庫）；兄阮侃（尚未入庫）。",
+      "ancestorsSummary": "陳留阮氏，世系待補。"
+    },
+    {
+      "id": "wang-tao",
+      "templateId": "GEN_ENEMY_WANG_TAO",
+      "title": "【王桃】",
+      "source": "《花關索傳》（明成化年間說唱詞話）所述關索之妻王桃、王悅，為王令公二女；英文維基「Guan Suo」條亦引述（待確認原文）",
+      "notes": "《花關索傳》為明代說唱詞話，王桃、王悅為王令公之女，後與花關索成親並助其作戰；細節待取得校注本確認。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝野史（說唱詞話）；類型＝武力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_WANG_TAO",
+      "awakeningTitle": "令公之女",
+      "historicalAnecdote": "王桃是王令公的女兒，與妹妹王悅一同被花關索收服並結為夫婦。她擅長騎射，隨夫出征時衝在妹妹前頭。",
+      "bloodlineRumor": "（傳聞，待確認）民間說她出嫁那天腰間還掛著一把短刀，說是父親給的嫁妝。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "令公之女性剛烈"
+        },
+        {
+          "slot": "faction",
+          "text": "馬上弓箭樣樣精"
+        },
+        {
+          "slot": "role",
+          "text": "關索收服結姻緣"
+        },
+        {
+          "slot": "awakening",
+          "text": "姊妹並肩赴沙場"
+        },
+        {
+          "slot": "bloodline",
+          "text": "夫婦同心滅群賊"
+        },
+        {
+          "slot": "future",
+          "text": "說唱詞話傳佳話"
+        }
+      ],
+      "parentsSummary": "父王令公（待確認）；妹王悅（wang-yue）；夫花關索（尚未入庫）。",
+      "ancestorsSummary": "不詳，世系待補。"
+    },
+    {
+      "id": "wang-yue",
+      "templateId": "GEN_ENEMY_WANG_YUE",
+      "title": "【王悅】",
+      "source": "《花關索傳》（明成化年間說唱詞話）所述關索之妻王桃、王悅，為王令公二女；英文維基「Guan Suo」條亦引述（待確認原文）",
+      "notes": "同王桃，為《花關索傳》中的姊妹。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝野史（說唱詞話）；類型＝武力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_WANG_YUE",
+      "awakeningTitle": "姊妹同行",
+      "historicalAnecdote": "王悅是王桃之妹，與姊姊一起隨花關索征戰。她比姊姊更沉著，常在陣後調度人馬，伺機以暗器援護。",
+      "bloodlineRumor": "（傳聞，待確認）說唱裡有一句：「桃花先出陣，悅子後收兵」。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "姊妹同嫁一英雄"
+        },
+        {
+          "slot": "faction",
+          "text": "姊衝陣前妹調度"
+        },
+        {
+          "slot": "role",
+          "text": "暗器救兵解圍急"
+        },
+        {
+          "slot": "awakening",
+          "text": "夫婦三人並轡行"
+        },
+        {
+          "slot": "bloodline",
+          "text": "詞話唱遍市井間"
+        },
+        {
+          "slot": "future",
+          "text": "沙場紅妝誰堪比"
+        }
+      ],
+      "parentsSummary": "父王令公（待確認）；姊王桃（wang-tao）；夫花關索（尚未入庫）。",
+      "ancestorsSummary": "不詳，世系待補。"
+    },
+    {
+      "id": "xi-qiang-gongzhu",
+      "templateId": "GEN_OTHER_XI_QIANG_GONGZHU",
+      "title": "【西羌公主】",
+      "source": "依《三國演義》第九十四回西羌國王徹里吉、《三國志·蜀書·姜維傳》羌胡部落背景設定的虛構角色；無具名史料，名稱為本作暫用（provisional）",
+      "notes": "無具名史料。依使用者指示，以合理部族稱謂命名；「徹里吉之女」僅為別名，演義未載其有女（待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝虛構（provisional）；類型＝武力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_OTHER_XI_QIANG_GONGZHU",
+      "awakeningTitle": "羌笛疾風",
+      "historicalAnecdote": "（虛構設定）西羌部落首領之女，自幼隨族人在隴右草原騎射。羌人與蜀漢、曹魏交往頻繁，她常作為使者往來邊地，擅長以羌笛傳訊。",
+      "bloodlineRumor": "（虛構傳說）羌人說她吹一曲笛子，百里內的馬群都會轉頭。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "隴右草原羌部女"
+        },
+        {
+          "slot": "faction",
+          "text": "自幼騎射勝男兒"
+        },
+        {
+          "slot": "role",
+          "text": "羌笛傳訊百里聞"
+        },
+        {
+          "slot": "awakening",
+          "text": "往來蜀魏作使者"
+        },
+        {
+          "slot": "bloodline",
+          "text": "部族盟約繫一身"
+        },
+        {
+          "slot": "future",
+          "text": "西風之中笛聲遠"
+        }
+      ],
+      "parentsSummary": "父西羌部落首領（徹里吉，演義，待確認）；部族：羌。",
+      "ancestorsSummary": "西羌部落，世系待補。"
+    },
+    {
+      "id": "nan-xiongnu-gongzhu",
+      "templateId": "GEN_OTHER_NAN_XIONGNU_GONGZHU",
+      "title": "【南匈奴公主】",
+      "source": "依《三國志·魏書·武帝紀》、《後漢書·南匈奴傳》南匈奴單于於夫羅、呼廚泉背景（蔡文姬之夫為匈奴左賢王）設定的虛構角色；無具名史料，名稱為本作暫用（provisional）",
+      "notes": "無具名史料；「呼廚泉之女」僅為別名，史書未載其有女（待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝虛構（provisional）；類型＝武力型（兼魅力）；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_OTHER_NAN_XIONGNU_GONGZHU",
+      "awakeningTitle": "漠南明珠",
+      "historicalAnecdote": "（虛構設定）南匈奴單于之女，生長在并州邊地，熟悉漢胡兩種語言。曹操安置南匈奴時，她以通譯身分往來於兩邊，也曾在草原上帶人追趕盜匪。",
+      "bloodlineRumor": "（虛構傳說）有人說她腰間掛著的小鈴，是蔡文姬從塞外帶回來的。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "并州塞外單于女"
+        },
+        {
+          "slot": "faction",
+          "text": "通曉漢胡兩種言"
+        },
+        {
+          "slot": "role",
+          "text": "曹操安置南匈奴"
+        },
+        {
+          "slot": "awakening",
+          "text": "往來邊地為通譯"
+        },
+        {
+          "slot": "bloodline",
+          "text": "追盜草原馬上英"
+        },
+        {
+          "slot": "future",
+          "text": "漠南明珠名遠揚"
+        }
+      ],
+      "parentsSummary": "父南匈奴單于（待確認）；部族：南匈奴。",
+      "ancestorsSummary": "南匈奴貴族，世系待補。"
+    },
+    {
+      "id": "xianbei-gongzhu",
+      "templateId": "GEN_OTHER_XIANBEI_GONGZHU",
+      "title": "【鮮卑公主】",
+      "source": "依《三國志·魏書·烏丸鮮卑東夷傳》鮮卑首領軻比能、步度根背景設定的虛構角色；無具名史料，名稱為本作暫用（provisional）",
+      "notes": "無具名史料；「軻比能之女」僅為別名，史書未載其有女（待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝虛構（provisional）；類型＝武力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_OTHER_XIANBEI_GONGZHU",
+      "awakeningTitle": "草原狼女",
+      "historicalAnecdote": "（虛構設定）鮮卑部落首領之女，生長在幽并以北的草原，自幼隨父遷徙放牧。曹魏與鮮卑交戰與互市時，她以騎射與談判能力聞名。",
+      "bloodlineRumor": "（虛構傳說）部落老人說她十歲就能獨自追回走失的牛群。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "草原鮮卑首領女"
+        },
+        {
+          "slot": "faction",
+          "text": "幼隨父族遷徙行"
+        },
+        {
+          "slot": "role",
+          "text": "騎射勝過少年郎"
+        },
+        {
+          "slot": "awakening",
+          "text": "魏鮮互市當使節"
+        },
+        {
+          "slot": "bloodline",
+          "text": "部落榮耀繫一身"
+        },
+        {
+          "slot": "future",
+          "text": "狼旗之下笑聲揚"
+        }
+      ],
+      "parentsSummary": "父鮮卑部落首領（軻比能，待確認）；部族：鮮卑。",
+      "ancestorsSummary": "鮮卑部落，世系待補。"
+    },
+    {
+      "id": "wuhuan-gongzhu",
+      "templateId": "GEN_OTHER_WUHUAN_GONGZHU",
+      "title": "【烏桓公主】",
+      "source": "依《三國志·魏書·烏丸鮮卑東夷傳》烏桓單于蹋頓、曹操北征烏桓（白狼山之戰）背景設定的虛構角色；無具名史料，名稱為本作暫用（provisional）",
+      "notes": "無具名史料；「蹋頓之女」僅為別名，史書未載其有女（待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝虛構（provisional）；類型＝武力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_OTHER_WUHUAN_GONGZHU",
+      "awakeningTitle": "白狼山女",
+      "historicalAnecdote": "（虛構設定）烏桓單于一族之女，成長於遼西，通曉騎射。曹操北征烏桓、白狼山一役後，她隨族人遷入內地，成為騎兵中少見的女教官。",
+      "bloodlineRumor": "（虛構傳說）有人說她的馬鞍上刻著白狼山的方位圖，一直沒人看得懂。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "遼西烏桓單于女"
+        },
+        {
+          "slot": "faction",
+          "text": "騎射過人名遠揚"
+        },
+        {
+          "slot": "role",
+          "text": "白狼山戰族人遷"
+        },
+        {
+          "slot": "awakening",
+          "text": "入魏教授騎射術"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一朝歸附成良將"
+        },
+        {
+          "slot": "future",
+          "text": "女教官名傳邊疆"
+        }
+      ],
+      "parentsSummary": "父烏桓首領（蹋頓，待確認）；部族：烏桓。",
+      "ancestorsSummary": "烏桓部落，世系待補。"
+    },
+    {
+      "id": "shanyue-nvshou",
+      "templateId": "GEN_OTHER_SHANYUE_NVSHOU",
+      "title": "【山越女首領】",
+      "source": "依《三國志·吳書·孫權傳》、《吳書·諸葛恪傳》山越討伐背景設定的虛構角色；無具名史料，名稱為本作暫用（provisional）",
+      "notes": "無具名史料；山越為江南山區土著，史書多述其被孫吳討伐；此為虛構女首領（待確認）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝虛構（provisional）；類型＝武力型；建議稀有度 tier=rare；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_OTHER_SHANYUE_NVSHOU",
+      "awakeningTitle": "山中女君",
+      "historicalAnecdote": "（虛構設定）山越部落首領之女，熟悉丹陽、會稽山中的小路。孫吳屢次討伐山越時，她以山地游擊與伏擊聞名，後被諸葛恪招降。",
+      "bloodlineRumor": "（虛構傳說）說她能在山霧中聽出十里外的腳步聲。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "江南山越部落女"
+        },
+        {
+          "slot": "faction",
+          "text": "熟悉山路勝獵人"
+        },
+        {
+          "slot": "role",
+          "text": "吳軍進山多受挫"
+        },
+        {
+          "slot": "awakening",
+          "text": "伏擊游擊名遠傳"
+        },
+        {
+          "slot": "bloodline",
+          "text": "最終招降隨吳軍"
+        },
+        {
+          "slot": "future",
+          "text": "山中女君入吳史"
+        }
+      ],
+      "parentsSummary": "父山越首領（待確認）；部族：山越。",
+      "ancestorsSummary": "山越部落，世系待補。"
+    },
+    {
+      "id": "yu-shi-goguryeo",
+      "templateId": "GEN_OTHER_YU_SHI_GOGURYEO",
+      "title": "【于氏】",
+      "source": "金富軾《三國史記·高句麗本紀》故國川王紀、山上王紀（于氏）；《三國志·魏書·東夷傳》高句麗條可作時代背景（待確認）",
+      "notes": "《三國史記》為後世（高麗）修史，與《三國志》並非同源；于氏於故國川王死後秘不發喪，改嫁其弟延優（山上王）。數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r2（q_claude_women_roster_r2）：屬性＝史書（《三國史記》，非三國志）；類型＝聰明／政治型；建議稀有度 tier=epic；全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_OTHER_YU_SHI_GOGURYEO",
+      "awakeningTitle": "二王之后",
+      "historicalAnecdote": "于氏為高句麗故國川王之后；故國川王死後，她秘不發喪，夜裡去見王弟，最終扶延優即位為山上王，並再嫁於他，為高句麗史上少見的宮廷人物。",
+      "bloodlineRumor": "（傳聞，待確認）有人說她夜裡出宮那天，把宮中燈火都留到了天亮。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "高句麗宮于氏后"
+        },
+        {
+          "slot": "faction",
+          "text": "先王駕崩秘不宣"
+        },
+        {
+          "slot": "role",
+          "text": "夜訪王弟謀大事"
+        },
+        {
+          "slot": "awakening",
+          "text": "延優即位再嫁之"
+        },
+        {
+          "slot": "bloodline",
+          "text": "二朝皆為王后位"
+        },
+        {
+          "slot": "future",
+          "text": "海東宮闈第一人"
+        }
+      ],
+      "parentsSummary": "夫故國川王男武、山上王延優（待確認，尚未入庫）；部族：高句麗。",
+      "ancestorsSummary": "高句麗于氏（絕奴部），世系待補。"
     }
   ]
 }

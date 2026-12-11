@@ -7019,6 +7019,934 @@
           "text": "傳說裡淚了梟雄"
         }
       ]
+    },
+    {
+      "id": "du-shi",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "秦家夫人姿殊色"
+        },
+        {
+          "slot": "faction",
+          "text": "關公三請被先取"
+        },
+        {
+          "slot": "role",
+          "text": "曹營之中少言語"
+        },
+        {
+          "slot": "awakening",
+          "text": "生子秦朗入魏朝"
+        },
+        {
+          "slot": "bloodline",
+          "text": "紅顏牽動兩英雄"
+        },
+        {
+          "slot": "future",
+          "text": "一語未發任評說"
+        }
+      ]
+    },
+    {
+      "id": "tang-ji",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "潁川唐氏入王府"
+        },
+        {
+          "slot": "faction",
+          "text": "悲歌別夫赴毒酒"
+        },
+        {
+          "slot": "role",
+          "text": "拒董卓欲納之強"
+        },
+        {
+          "slot": "awakening",
+          "text": "關中流離亦守節"
+        },
+        {
+          "slot": "bloodline",
+          "text": "獻帝迎還歸舊園"
+        },
+        {
+          "slot": "future",
+          "text": "孤燈長伴舊舞衣"
+        }
+      ]
+    },
+    {
+      "id": "fu-huanghou",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "東武伏家嫁漢帝"
+        },
+        {
+          "slot": "faction",
+          "text": "晉位皇后居深宮"
+        },
+        {
+          "slot": "role",
+          "text": "密書傳父謀曹賊"
+        },
+        {
+          "slot": "awakening",
+          "text": "事洩華歆入宮收"
+        },
+        {
+          "slot": "bloodline",
+          "text": "回眸一望訣帝王"
+        },
+        {
+          "slot": "future",
+          "text": "漢室末光與同殞"
+        }
+      ]
+    },
+    {
+      "id": "dong-gui-ren",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "董家之女入深宮"
+        },
+        {
+          "slot": "faction",
+          "text": "身懷龍嗣暖帝心"
+        },
+        {
+          "slot": "role",
+          "text": "衣帶詔事洩全家"
+        },
+        {
+          "slot": "awakening",
+          "text": "獻帝求情無用處"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一縷香魂歸許都"
+        },
+        {
+          "slot": "future",
+          "text": "未見天日的孩子"
+        }
+      ]
+    },
+    {
+      "id": "jing-ai-zhang",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "燕人虎女嫁東宮"
+        },
+        {
+          "slot": "faction",
+          "text": "太子妃升作皇后"
+        },
+        {
+          "slot": "role",
+          "text": "將門女兒守深宮"
+        },
+        {
+          "slot": "awakening",
+          "text": "十五載後早歸天"
+        },
+        {
+          "slot": "bloodline",
+          "text": "諡曰敬哀留史冊"
+        },
+        {
+          "slot": "future",
+          "text": "虎父之女入蜀書"
+        }
+      ]
+    },
+    {
+      "id": "hou-zhang-huanghou",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "長姊逝後入東宮"
+        },
+        {
+          "slot": "faction",
+          "text": "延熙元年立中宮"
+        },
+        {
+          "slot": "role",
+          "text": "姊妹相承守漢室"
+        },
+        {
+          "slot": "awakening",
+          "text": "蜀漢傾覆隨東遷"
+        },
+        {
+          "slot": "bloodline",
+          "text": "洛陽老屋懷故國"
+        },
+        {
+          "slot": "future",
+          "text": "虎女二代皆流芳"
+        }
+      ]
+    },
+    {
+      "id": "mu-huanghou-wu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "陳留吳氏幼失怙"
+        },
+        {
+          "slot": "faction",
+          "text": "相者言其貴不凡"
+        },
+        {
+          "slot": "role",
+          "text": "先歸劉瑁後守寡"
+        },
+        {
+          "slot": "awakening",
+          "text": "先主入蜀迎中宮"
+        },
+        {
+          "slot": "bloodline",
+          "text": "章武立后母儀蜀"
+        },
+        {
+          "slot": "future",
+          "text": "穆皇后諡列史傳"
+        }
+      ]
+    },
+    {
+      "id": "ding-furen",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "沛國丁氏嫁曹家"
+        },
+        {
+          "slot": "faction",
+          "text": "視昂如己出心疼"
+        },
+        {
+          "slot": "role",
+          "text": "宛城一役痛失子"
+        },
+        {
+          "slot": "awakening",
+          "text": "憤而斥責被遣歸"
+        },
+        {
+          "slot": "bloodline",
+          "text": "操親相請不回頭"
+        },
+        {
+          "slot": "future",
+          "text": "織機前有不歸人"
+        }
+      ]
+    },
+    {
+      "id": "ang-mu-liu-shi",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "曹家側室劉夫人"
+        },
+        {
+          "slot": "faction",
+          "text": "早歿留下兩男兒"
+        },
+        {
+          "slot": "role",
+          "text": "長子昂由丁氏養"
+        },
+        {
+          "slot": "awakening",
+          "text": "宛城一戰換父命"
+        },
+        {
+          "slot": "bloodline",
+          "text": "母子緣薄史寥寥"
+        },
+        {
+          "slot": "future",
+          "text": "名字雖失恩尚存"
+        }
+      ]
+    },
+    {
+      "id": "yin-furen",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "何進家媳帶幼子"
+        },
+        {
+          "slot": "faction",
+          "text": "入曹操府作夫人"
+        },
+        {
+          "slot": "role",
+          "text": "視何晏同親生"
+        },
+        {
+          "slot": "awakening",
+          "text": "兒娶公主成貴婿"
+        },
+        {
+          "slot": "bloodline",
+          "text": "魏室之中處世巧"
+        },
+        {
+          "slot": "future",
+          "text": "母子兩代入史傳"
+        }
+      ]
+    },
+    {
+      "id": "mao-huanghou",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "寒家之女入王府"
+        },
+        {
+          "slot": "faction",
+          "text": "容貌動人得寵愛"
+        },
+        {
+          "slot": "role",
+          "text": "登上皇后位母儀"
+        },
+        {
+          "slot": "awakening",
+          "text": "新寵一至舊恩衰"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一語觸怒賜死去"
+        },
+        {
+          "slot": "future",
+          "text": "一代紅顏終短命"
+        }
+      ]
+    },
+    {
+      "id": "xiahou-hui",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "夏侯家女嫁司馬"
+        },
+        {
+          "slot": "faction",
+          "text": "聰慧有度善進言"
+        },
+        {
+          "slot": "role",
+          "text": "暗中看透司馬心"
+        },
+        {
+          "slot": "awakening",
+          "text": "一杯毒酒終身止"
+        },
+        {
+          "slot": "bloodline",
+          "text": "年二十四歲便逝"
+        },
+        {
+          "slot": "future",
+          "text": "晉書追尊景懷后"
+        }
+      ]
+    },
+    {
+      "id": "zhang-chang-pu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "鍾府賢母張昌蒲"
+        },
+        {
+          "slot": "faction",
+          "text": "四歲啟蒙讀孝經"
+        },
+        {
+          "slot": "role",
+          "text": "十五歲入太學門"
+        },
+        {
+          "slot": "awakening",
+          "text": "母訓流傳入史冊"
+        },
+        {
+          "slot": "bloodline",
+          "text": "只憂兒子鋒太露"
+        },
+        {
+          "slot": "future",
+          "text": "一語成讖鍾會亡"
+        }
+      ]
+    },
+    {
+      "id": "xun-cai",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "荀氏名門有嬌女"
+        },
+        {
+          "slot": "faction",
+          "text": "才貌雙全人所稱"
+        },
+        {
+          "slot": "role",
+          "text": "夫逝不願改嫁他"
+        },
+        {
+          "slot": "awakening",
+          "text": "智拖家人終明志"
+        },
+        {
+          "slot": "bloodline",
+          "text": "後漢列傳留其名"
+        },
+        {
+          "slot": "future",
+          "text": "一生潔白如素帛"
+        }
+      ]
+    },
+    {
+      "id": "yan-shi",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "呂門正妻坐中堂"
+        },
+        {
+          "slot": "faction",
+          "text": "勸夫莫輕離下邳"
+        },
+        {
+          "slot": "role",
+          "text": "貂蟬入府有新寵"
+        },
+        {
+          "slot": "awakening",
+          "text": "白門樓下夫成擒"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一家離散寄他方"
+        },
+        {
+          "slot": "future",
+          "text": "大將之妻亦苦辛"
+        }
+      ]
+    },
+    {
+      "id": "liu-furen-yuan",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "袁家正室劉夫人"
+        },
+        {
+          "slot": "faction",
+          "text": "袁紹生前多寵妾"
+        },
+        {
+          "slot": "role",
+          "text": "紹死五妾盡被誅"
+        },
+        {
+          "slot": "awakening",
+          "text": "偏愛幼子袁尚位"
+        },
+        {
+          "slot": "bloodline",
+          "text": "家中爭權起兄弟"
+        },
+        {
+          "slot": "future",
+          "text": "一念之私毀基業"
+        }
+      ]
+    },
+    {
+      "id": "feng-shi",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "馮家有女國色姿"
+        },
+        {
+          "slot": "faction",
+          "text": "袁術稱帝立中宮"
+        },
+        {
+          "slot": "role",
+          "text": "皇后冠戴不過年"
+        },
+        {
+          "slot": "awakening",
+          "text": "壽春兵亂各奔散"
+        },
+        {
+          "slot": "bloodline",
+          "text": "寵妾得勢她避讓"
+        },
+        {
+          "slot": "future",
+          "text": "仲家一夢到此休"
+        }
+      ]
+    },
+    {
+      "id": "pan-shu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "罪臣之女入織室"
+        },
+        {
+          "slot": "faction",
+          "text": "孫權見之愛不捨"
+        },
+        {
+          "slot": "role",
+          "text": "生下孫亮升后位"
+        },
+        {
+          "slot": "awakening",
+          "text": "性急嚴厲招怨結"
+        },
+        {
+          "slot": "bloodline",
+          "text": "宮人合謀終短命"
+        },
+        {
+          "slot": "future",
+          "text": "紅顏薄命入吳書"
+        }
+      ]
+    },
+    {
+      "id": "wang-furen-wu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "琅琊王氏入吳宮"
+        },
+        {
+          "slot": "faction",
+          "text": "生子孫和寵漸隆"
+        },
+        {
+          "slot": "role",
+          "text": "與魯班不和被誣"
+        },
+        {
+          "slot": "awakening",
+          "text": "憂憤成疾而命終"
+        },
+        {
+          "slot": "bloodline",
+          "text": "二宮之爭由此起"
+        },
+        {
+          "slot": "future",
+          "text": "母去子廢局全傾"
+        }
+      ]
+    },
+    {
+      "id": "quan-hui-jie",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "全家有女嫁少帝"
+        },
+        {
+          "slot": "faction",
+          "text": "姑母魯班作紅線"
+        },
+        {
+          "slot": "role",
+          "text": "立后不久遇權臣"
+        },
+        {
+          "slot": "awakening",
+          "text": "孫綝廢帝夫婦隨"
+        },
+        {
+          "slot": "bloodline",
+          "text": "流放之路伴君王"
+        },
+        {
+          "slot": "future",
+          "text": "外戚之家亦難安"
+        }
+      ]
+    },
+    {
+      "id": "teng-fang-lan",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "滕家有女入皇宮"
+        },
+        {
+          "slot": "faction",
+          "text": "暴君當道少寵愛"
+        },
+        {
+          "slot": "role",
+          "text": "為宮人求情保命"
+        },
+        {
+          "slot": "awakening",
+          "text": "吳亡隨帝遷洛陽"
+        },
+        {
+          "slot": "bloodline",
+          "text": "洛陽城中度晚年"
+        },
+        {
+          "slot": "future",
+          "text": "無聲一后入史書"
+        }
+      ]
+    },
+    {
+      "id": "xue-lingyun",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "常山貧家出美人"
+        },
+        {
+          "slot": "faction",
+          "text": "入宮改名喚夜來"
+        },
+        {
+          "slot": "role",
+          "text": "暗室縫衣針如神"
+        },
+        {
+          "slot": "awakening",
+          "text": "玉壺盛淚紅似血"
+        },
+        {
+          "slot": "bloodline",
+          "text": "曹丕一見難忘卻"
+        },
+        {
+          "slot": "future",
+          "text": "針神之名傳千年"
+        }
+      ]
+    },
+    {
+      "id": "zhao-furen-wu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "趙家有妹善工巧"
+        },
+        {
+          "slot": "faction",
+          "text": "指間織錦世無雙"
+        },
+        {
+          "slot": "role",
+          "text": "方帛繡出山河圖"
+        },
+        {
+          "slot": "awakening",
+          "text": "孫權按圖謀兵事"
+        },
+        {
+          "slot": "bloodline",
+          "text": "機針絲絕三奇術"
+        },
+        {
+          "slot": "future",
+          "text": "巧手乾坤一線牽"
+        }
+      ]
+    },
+    {
+      "id": "xu-yun-qi",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "陳留阮氏相貌拙"
+        },
+        {
+          "slot": "faction",
+          "text": "洞房問夫四德全"
+        },
+        {
+          "slot": "role",
+          "text": "以德折服許允心"
+        },
+        {
+          "slot": "awakening",
+          "text": "料事如神避禍端"
+        },
+        {
+          "slot": "bloodline",
+          "text": "夫亡叮囑子藏鋒"
+        },
+        {
+          "slot": "future",
+          "text": "賢媛篇中第一人"
+        }
+      ]
+    },
+    {
+      "id": "wang-tao",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "令公之女性剛烈"
+        },
+        {
+          "slot": "faction",
+          "text": "馬上弓箭樣樣精"
+        },
+        {
+          "slot": "role",
+          "text": "關索收服結姻緣"
+        },
+        {
+          "slot": "awakening",
+          "text": "姊妹並肩赴沙場"
+        },
+        {
+          "slot": "bloodline",
+          "text": "夫婦同心滅群賊"
+        },
+        {
+          "slot": "future",
+          "text": "說唱詞話傳佳話"
+        }
+      ]
+    },
+    {
+      "id": "wang-yue",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "姊妹同嫁一英雄"
+        },
+        {
+          "slot": "faction",
+          "text": "姊衝陣前妹調度"
+        },
+        {
+          "slot": "role",
+          "text": "暗器救兵解圍急"
+        },
+        {
+          "slot": "awakening",
+          "text": "夫婦三人並轡行"
+        },
+        {
+          "slot": "bloodline",
+          "text": "詞話唱遍市井間"
+        },
+        {
+          "slot": "future",
+          "text": "沙場紅妝誰堪比"
+        }
+      ]
+    },
+    {
+      "id": "xi-qiang-gongzhu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "隴右草原羌部女"
+        },
+        {
+          "slot": "faction",
+          "text": "自幼騎射勝男兒"
+        },
+        {
+          "slot": "role",
+          "text": "羌笛傳訊百里聞"
+        },
+        {
+          "slot": "awakening",
+          "text": "往來蜀魏作使者"
+        },
+        {
+          "slot": "bloodline",
+          "text": "部族盟約繫一身"
+        },
+        {
+          "slot": "future",
+          "text": "西風之中笛聲遠"
+        }
+      ]
+    },
+    {
+      "id": "nan-xiongnu-gongzhu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "并州塞外單于女"
+        },
+        {
+          "slot": "faction",
+          "text": "通曉漢胡兩種言"
+        },
+        {
+          "slot": "role",
+          "text": "曹操安置南匈奴"
+        },
+        {
+          "slot": "awakening",
+          "text": "往來邊地為通譯"
+        },
+        {
+          "slot": "bloodline",
+          "text": "追盜草原馬上英"
+        },
+        {
+          "slot": "future",
+          "text": "漠南明珠名遠揚"
+        }
+      ]
+    },
+    {
+      "id": "xianbei-gongzhu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "草原鮮卑首領女"
+        },
+        {
+          "slot": "faction",
+          "text": "幼隨父族遷徙行"
+        },
+        {
+          "slot": "role",
+          "text": "騎射勝過少年郎"
+        },
+        {
+          "slot": "awakening",
+          "text": "魏鮮互市當使節"
+        },
+        {
+          "slot": "bloodline",
+          "text": "部落榮耀繫一身"
+        },
+        {
+          "slot": "future",
+          "text": "狼旗之下笑聲揚"
+        }
+      ]
+    },
+    {
+      "id": "wuhuan-gongzhu",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "遼西烏桓單于女"
+        },
+        {
+          "slot": "faction",
+          "text": "騎射過人名遠揚"
+        },
+        {
+          "slot": "role",
+          "text": "白狼山戰族人遷"
+        },
+        {
+          "slot": "awakening",
+          "text": "入魏教授騎射術"
+        },
+        {
+          "slot": "bloodline",
+          "text": "一朝歸附成良將"
+        },
+        {
+          "slot": "future",
+          "text": "女教官名傳邊疆"
+        }
+      ]
+    },
+    {
+      "id": "shanyue-nvshou",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "江南山越部落女"
+        },
+        {
+          "slot": "faction",
+          "text": "熟悉山路勝獵人"
+        },
+        {
+          "slot": "role",
+          "text": "吳軍進山多受挫"
+        },
+        {
+          "slot": "awakening",
+          "text": "伏擊游擊名遠傳"
+        },
+        {
+          "slot": "bloodline",
+          "text": "最終招降隨吳軍"
+        },
+        {
+          "slot": "future",
+          "text": "山中女君入吳史"
+        }
+      ]
+    },
+    {
+      "id": "yu-shi-goguryeo",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "高句麗宮于氏后"
+        },
+        {
+          "slot": "faction",
+          "text": "先王駕崩秘不宣"
+        },
+        {
+          "slot": "role",
+          "text": "夜訪王弟謀大事"
+        },
+        {
+          "slot": "awakening",
+          "text": "延優即位再嫁之"
+        },
+        {
+          "slot": "bloodline",
+          "text": "二朝皆為王后位"
+        },
+        {
+          "slot": "future",
+          "text": "海東宮闈第一人"
+        }
+      ]
     }
   ]
 }
