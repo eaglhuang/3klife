@@ -1,6 +1,6 @@
 import { TestSuite, assert } from './TestRunner';
 import { advanceRivalSeason, createRivalWorld, normalizeRivalWorld, type NationState, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
-import { RAID_TUNING, resolveRivalPlayerEvents } from '../assets/scripts/core/systems/RivalPlayerEvents';
+import { RAID_TUNING, raidScaleOf, resolveRivalPlayerEvents } from '../assets/scripts/core/systems/RivalPlayerEvents';
 
 const PLAYER = { troops: 1000, food: 500 };
 
@@ -40,6 +40,19 @@ export function createRivalPlayerEventsSuite(): TestSuite {
         assert.equals('南蠻蠻族再次入侵邊境！失去 50 糧草與 50 兵力！', raid.notices.join());
         assert.equals(0, resolveRivalPlayerEvents(world, 5, PLAYER, () => 0.99).foodLost);
         assert.equals(0, resolveRivalPlayerEvents(world, 0, PLAYER, () => 0.99).foodLost);
+    });
+
+    suite.test('掠奪損失依南蠻好戰軸放大；軸值 50 或未傳性格時倍率為 1', () => {
+        const world = createRivalWorld();
+        const axes = (aggression: number) => ({ aggression, ambition: 50, greed: 50, honor: 50, cunning: 50, charm: 50, caution: 50 });
+        const personalities = { nanman: { rulerName: '孟獲', axes: axes(92) } } as unknown as Parameters<typeof resolveRivalPlayerEvents>[4];
+        const hot = resolveRivalPlayerEvents(world, RAID_TUNING.intervalSeasons, PLAYER, () => 0.99, personalities);
+        assert.equals(Math.floor(500 * RAID_TUNING.foodRate * raidScaleOf(92)), hot.foodLost);
+        assert.equals(Math.floor(1000 * RAID_TUNING.troopRate * raidScaleOf(92)), hot.troopsLost);
+        assert.isTrue(hot.foodLost > 50);
+        assert.equals(1, raidScaleOf(50));
+        assert.equals(0.5, raidScaleOf(-20));
+        assert.equals(1.5, raidScaleOf(300));
     });
 
     suite.test('南蠻滅亡後不再掠奪', () => {
