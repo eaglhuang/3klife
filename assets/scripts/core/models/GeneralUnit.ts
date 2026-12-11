@@ -328,6 +328,8 @@ export interface GeneralConfig {
   careerMarks?: Array<{ id: string; stars: 1 | 2 | 3 }>;
   /** 學府結業產出的藍／紅／綠因子（G09）；缺值為無 */
   academyGraduationFactors?: import('../systems/nurture/AcademyGraduationFactors').AcademyFactorRecord[];
+  /** 學府結業稱號 id（依學府與評級查 academy-graduation-titles.json）；缺值為無 */
+  academyGraduationTitleId?: string;
   /** 學府修業中天賦覺醒的紀錄（PROG-2-11312）；缺值為未覺醒（舊存檔相容） */
   academyTalentAwaken?: { academyId: string; level: number; stat?: 'str' | 'lea' | 'int' | 'pol' | 'cha' };
   maternalLine?: MaternalLine;

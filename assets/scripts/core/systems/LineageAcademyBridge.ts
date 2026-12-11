@@ -52,6 +52,8 @@ export interface LineageAcademyInput {
     readonly teacherRateBonus: number;
     /** 進傳承池的因子，依星數高到低、同星依色與鍵排序 */
     readonly poolFactors: readonly LineageAcademyPoolFactor[];
+    /** 學府結業稱號 id（academy-graduation-titles.json）；沒有為 null */
+    readonly graduationTitleId: string | null;
 }
 
 /** 結算結果的最小需求形狀（AcademyGraduationSettleResult 與 AcademyStateSnapshot 皆相容；全部可缺） */
@@ -60,6 +62,7 @@ export interface LineageAcademySettleLike {
     readonly general?: {
         readonly id?: unknown;
         readonly academyGraduationFactors?: readonly unknown[] | null;
+        readonly academyGraduationTitleId?: unknown;
     } | null;
 }
 
@@ -69,7 +72,13 @@ export const EMPTY_LINEAGE_ACADEMY_INPUT: LineageAcademyInput = Object.freeze({
     gratitudePct: 0,
     teacherRateBonus: 0,
     poolFactors: Object.freeze([]) as readonly LineageAcademyPoolFactor[],
+    graduationTitleId: null,
 });
+
+/** 結業稱號 id：只收非空字串，其餘視為沒有 */
+function titleIdOf(value: unknown): string | null {
+    return typeof value === 'string' && value.trim() !== '' ? value : null;
+}
 
 function nonNegInt(value: unknown): number {
     return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
@@ -117,6 +126,7 @@ function sortPoolFactors(list: LineageAcademyPoolFactor[]): LineageAcademyPoolFa
 export interface LineageAcademyParentLike {
     readonly id?: unknown;
     readonly academyGraduationFactors?: readonly unknown[] | null;
+    readonly academyGraduationTitleId?: unknown;
 }
 
 /**
@@ -129,6 +139,7 @@ export function buildLineageAcademyPoolInput(
     config: LineageAcademyBridgeConfig = LINEAGE_ACADEMY_BRIDGE_CONFIG,
 ): LineageAcademyInput {
     const best = new Map<string, LineageAcademyPoolFactor>();
+    let graduationTitleId: string | null = null;
     for (const parent of parents) {
         if (!parent || typeof parent !== 'object') continue;
         const sourceId = typeof parent.id === 'string' ? parent.id : '';
@@ -137,14 +148,17 @@ export function buildLineageAcademyPoolInput(
             const prev = best.get(id);
             if (!prev || f.stars > prev.stars) best.set(id, f);
         }
+        // 稱號取第一位有稱號的父母（父在前、母在後）
+        if (graduationTitleId === null) graduationTitleId = titleIdOf(parent.academyGraduationTitleId);
     }
-    if (best.size === 0) return EMPTY_LINEAGE_ACADEMY_INPUT;
+    if (best.size === 0 && graduationTitleId === null) return EMPTY_LINEAGE_ACADEMY_INPUT;
     return {
         active: true,
         gratitudeLevel: 0,
         gratitudePct: 0,
         teacherRateBonus: 0,
         poolFactors: sortPoolFactors(Array.from(best.values())),
+        graduationTitleId,
     };
 }
 
@@ -164,9 +178,10 @@ export function buildLineageAcademyInput(
     const teacherRateBonus = gratitudePctToRateBonus(gratitudePct, config);
     const sourceId = typeof settle.general?.id === 'string' ? settle.general.id : '';
     const poolFactors = pickAcademyPoolFactors(settle.general?.academyGraduationFactors, sourceId, config);
-    const active = teacherRateBonus > 0 || poolFactors.length > 0;
+    const graduationTitleId = titleIdOf(settle.general?.academyGraduationTitleId);
+    const active = teacherRateBonus > 0 || poolFactors.length > 0 || graduationTitleId !== null;
     if (!active) return EMPTY_LINEAGE_ACADEMY_INPUT;
-    return { active, gratitudeLevel, gratitudePct, teacherRateBonus, poolFactors };
+    return { active, gratitudeLevel, gratitudePct, teacherRateBonus, poolFactors, graduationTitleId };
 }
 
 /**
