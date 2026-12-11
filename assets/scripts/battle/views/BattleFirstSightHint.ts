@@ -30,6 +30,12 @@ export class BattleFirstSightHint {
             events.on('first-battle-guide-skip', () => { this._tips.skipAll(); this._render(); }),
         );
     }
+    /** 開場就在場上的敵軍（不經部署事件）：畫面就緒後由 BattleScene 補報一次 */
+    noticeEnemyTroops(types: Iterable<string>): void {
+        let changed = false;
+        for (const type of types) changed = this._tips.onEnemyTroop(type) || changed;
+        if (changed) this._render();
+    }
     get current(): FirstSightTips['current'] { return this._tips.current; }
     private _render(): void {
         const tip = this._tips.current;

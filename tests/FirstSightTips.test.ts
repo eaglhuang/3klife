@@ -128,6 +128,16 @@ export function createFirstSightTipsSuite(): TestSuite {
         view.dispose();
     });
 
+    suite.test('開場就在場上的敵軍：畫面就緒後補報一次，重複兵種只排一次', () => {
+        const { view, current, shown } = makeHint();
+        view.noticeEnemyTroops(['archer', 'infantry', 'archer']);
+        assert.equals('battle.guide.sight.troop.archer', current()!.key);
+        assert.equals(1, shown.length);
+        view.noticeEnemyTroops(['archer']);
+        assert.equals(1, shown.length);
+        view.dispose();
+    });
+
     suite.test('接線：同時多項排隊、跳過收掉全部；浮窗不指向任何節點', () => {
         const { view, emit, current } = makeHint();
         emit(EVENT_NAMES.UnitDeployed, { faction: Faction.Enemy, type: 'archer' });

@@ -41,12 +41,12 @@
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": -5,
-        "offsetY": -0.5,
+        "offsetX": -0.5,
+        "offsetY": -5.5,
         "trimX": 0,
-        "trimY": 1,
-        "width": 1014,
-        "height": 1535,
+        "trimY": 11,
+        "width": 1023,
+        "height": 1525,
         "rawWidth": 1024,
         "rawHeight": 1536,
         "borderTop": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -507,
-            -767.5,
+            -511.5,
+            -762.5,
             0,
-            507,
-            -767.5,
+            511.5,
+            -762.5,
             0,
-            -507,
-            767.5,
+            -511.5,
+            762.5,
             0,
-            507,
-            767.5,
+            511.5,
+            762.5,
             0
           ],
           "indexes": [
@@ -83,37 +83,37 @@
           ],
           "uv": [
             0,
-            1535,
-            1014,
-            1535,
+            1525,
+            1023,
+            1525,
             0,
             0,
-            1014,
+            1023,
             0
           ],
           "nuv": [
             0,
             0,
-            0.990234375,
+            0.9990234375,
             0,
             0,
-            0.9993489583333334,
-            0.990234375,
-            0.9993489583333334
+            0.9928385416666666,
+            0.9990234375,
+            0.9928385416666666
           ],
           "minPos": [
-            -507,
-            -767.5,
+            -511.5,
+            -762.5,
             0
           ],
           "maxPos": [
-            507,
-            767.5,
+            511.5,
+            762.5,
             0
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "d3f47f2b-fe61-4def-a0e0-6ae7953fcad1",
+        "imageUuidOrDatabaseUri": "d3f47f2b-fe61-4def-a0e0-6ae7953fcad1@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
