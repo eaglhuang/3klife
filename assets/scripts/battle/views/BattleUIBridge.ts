@@ -2028,6 +2028,7 @@ export class BattleUIBridge {
         hintHeading: t('ui.reinforce.hint.heading'),
         // 沒有實際原因時給一條通用白話文案（PROG-2-10408 補完），不留空
         hints: failureHintKeysOf(hintIds).map((key) => t(key)),
+        skipLabel: t('battle.guide.skip'),
       };
       const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
       const player2 = new StoryPlayer();

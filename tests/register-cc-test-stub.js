@@ -12,6 +12,7 @@ class DummyNode {
     this.scene = null;
     this._components = new Map();
     this._events = new Map();
+    this.isValid = true;
   }
 
   addComponent(ComponentCtor) {
@@ -61,6 +62,10 @@ class DummyNode {
       item.handler.call(item.target ?? this, payload);
     }
   }
+
+  addChild(child) { child.parent = this; this.children.push(child); }
+  setPosition(x, y, z = 0) { this.position = { x, y, z }; }
+  destroy() { this.isValid = false; if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); return true; }
 
   targetOff(target) {
     for (const [eventName, list] of this._events.entries()) {
@@ -188,7 +193,7 @@ const baseCcStub = {
   UITransform: class extends DummyComponent { constructor() { super(); this.width = 0; this.height = 0; } setContentSize(w, h) { this.width = w; this.height = h; } },
   Widget: class extends DummyComponent { static AlignMode = { ONCE: 0, ALWAYS: 1, ON_WINDOW_RESIZE: 2 }; },
   Button: class extends DummyComponent {},
-  Label: class extends DummyComponent { static Overflow = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 }; constructor() { super(); this.string = ''; } },
+  Label: class extends DummyComponent { static Overflow = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 }; static HorizontalAlign = { LEFT: 0, CENTER: 1, RIGHT: 2 }; static VerticalAlign = { TOP: 0, CENTER: 1, BOTTOM: 2 }; constructor() { super(); this.string = ''; } },
   Sprite: class extends DummyComponent { static SizeMode = { CUSTOM: 0, TRIMMED: 1, RAW: 2 }; static Type = { SIMPLE: 0, SLICED: 1, TILED: 2, FILLED: 3 }; },
   SpriteFrame: class {},
   Prefab: class {},
@@ -198,6 +203,9 @@ const baseCcStub = {
   Texture2D: class {},
   Camera: class extends DummyComponent {},
   UIOpacity: class extends DummyComponent {},
+  Graphics: class extends DummyComponent { rect() {} fill() {} },
+  Layers: { Enum: { DEFAULT: 0, UI_2D: 25 } },
+  BlockInputEvents: class extends DummyComponent {},
   Animation: class extends DummyComponent {},
   MeshRenderer: class extends DummyComponent {},
   ParticleSystem: class extends DummyComponent {},
