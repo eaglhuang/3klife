@@ -7,6 +7,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     VICTORY_CONFETTI_MAX_SEC,
+    VICTORY_FALL_DELAY_BASE_SEC,
     VICTORY_CONFETTI_MIN_SEC,
     VICTORY_CONFETTI_STATIC_COUNT,
     VICTORY_POSE_PEAK_SCALE,
@@ -48,6 +49,12 @@ export function createVictoryCelebrationSuite(): TestSuite {
         const burst = a.filter(s => s.burst);
         assert.equals(Math.floor(48 * 0.33), burst.length);
         for (const s of burst) assert.isTrue(s.delay >= 0.2 && s.delay < 0.3 && s.burstDx !== 0);
+    });
+
+    suite.test('彩帶：一般落下片延遲不早於基準秒數，開場 0.3 秒內只有爆開片在標題列附近', () => {
+        const fall = planVictoryConfetti(CFG, false, false).filter(s => !s.burst);
+        assert.isTrue(fall.length > 0);
+        for (const s of fall) assert.isTrue(s.delay >= VICTORY_FALL_DELAY_BASE_SEC);
     });
 
     suite.test('彩帶：顏色索引都在金紅色表內、同輸入同輸出', () => {

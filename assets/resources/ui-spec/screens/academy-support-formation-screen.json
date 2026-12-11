@@ -1,0 +1,17 @@
+{
+  "id": "academy-support-formation-screen",
+  "version": 1,
+  "uiId": "AcademySupportFormation",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-support-formation-main",
+  "skin": "academy-support-formation-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

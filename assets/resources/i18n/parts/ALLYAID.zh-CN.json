@@ -2,5 +2,20 @@
   "worldstage.allyaid.askhelp.ask": "{lord}来信：{enemy}打过来了，请派人支援。",
   "worldstage.allyaid.askhelp.thanks": "这份情我记下了。",
   "worldstage.allyaid.askhelp.decline.honor": "说好同盟，怎么见死不救……",
-  "worldstage.allyaid.askhelp.decline.other": "也行，下回我也……再说吧。"
+  "worldstage.allyaid.askhelp.decline.other": "也行，下回我也……再说吧。",
+  "worldstage.allyaid.panel.send": "发出求援",
+  "worldstage.allyaid.panel.empty": "目前没有可以求援的盟军",
+  "worldstage.allyaid.panel.hint": "点选盟友可一次邀请多位，先答应的先来。",
+  "worldstage.allyaid.panel.selected": "已勾选",
+  "worldstage.allyaid.panel.chance": "答应机率 {0}%",
+  "worldstage.allyaid.panel.status.ready": "可求援",
+  "worldstage.allyaid.panel.status.cooling": "冷却中，还要 {0} 季",
+  "worldstage.allyaid.panel.result.accepted": "{0} 答应派兵来援",
+  "worldstage.allyaid.panel.result.none": "这次没有盟友答应",
+  "worldstage.allyaid.panel.reason.busy_at_war": "对方自己正在打仗",
+  "worldstage.allyaid.panel.reason.resting": "武将还在休养，等一等",
+  "worldstage.allyaid.panel.reason.no_general": "没有可以派出的武将",
+  "worldstage.allyaid.panel.reason.low_trust": "交情还不够，借不了人",
+  "worldstage.allyaid.panel.reason.troops_thin": "对方兵力不足，抽不出人",
+  "worldstage.allyaid.panel.reason.just_not_now": "这次先不了"
 }

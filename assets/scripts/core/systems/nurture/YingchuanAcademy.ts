@@ -30,7 +30,9 @@ import {
     AcademyTrainResult,
     IAcademyGimmickHandler,
     IDeterministicRng,
+    academyChronicleDescKey,
     academyChronicleTitleKey,
+    type AcademyChronicleDescName,
 } from './AcademyTypes';
 
 export enum EssayCardCategory {
@@ -171,10 +173,11 @@ export const YINGCHUAN_TUNING = {
 } as const;
 
 const COMBO_PCT: Record<YingchuanComboType, number> = { THREE_OF_KIND: 200, TRI_HARMONIC: 250, COMMON: 130 };
-const COMBO_TEXT: Record<YingchuanComboType, string> = {
-    THREE_OF_KIND: '【同氣相求】：三論歸一，單系專研大突破！',
-    TRI_HARMONIC: '【天人合一】：天時地利人和俱全，潁川特級大彩圈！',
-    COMMON: '【通達事理】：理路明暢，平穩發揮。',
+/** 連鎖說明的編年內文鍵（四語系文字在 i18n，見 academyChronicleDescKey） */
+const COMBO_DESC: Record<YingchuanComboType, AcademyChronicleDescName> = {
+    THREE_OF_KIND: 'yc_debate_three_of_kind',
+    TRI_HARMONIC: 'yc_debate_tri_harmonic',
+    COMMON: 'yc_debate_common',
 };
 /** 同氣相求的主屬性（規格只說「智力或政治」，對應暫定） */
 const CATEGORY_STAT: Record<EssayCardCategory, AcademyStatKey> = {
@@ -190,7 +193,7 @@ export class YingchuanDebateResolver {
         const unique = new Set(selected.map((c) => c.category)).size;
         const comboType: YingchuanComboType = selected.length === 3 && unique === 1 ? 'THREE_OF_KIND'
             : selected.length === 3 && unique === 3 ? 'TRI_HARMONIC' : 'COMMON';
-        return { comboType, multiplier: COMBO_PCT[comboType] / 100, multiplierPct: COMBO_PCT[comboType], description: COMBO_TEXT[comboType] };
+        return { comboType, multiplier: COMBO_PCT[comboType] / 100, multiplierPct: COMBO_PCT[comboType], description: academyChronicleDescKey(COMBO_DESC[comboType]) };
     }
 }
 
@@ -268,7 +271,7 @@ function resolveDebate(state: AcademyStateSnapshot, g: YingchuanGimmickState, in
     let setback = false;
     if (energyBefore < YINGCHUAN_TUNING.lastStandEnergyBelow && rng.chance(YINGCHUAN_TUNING.lastStandPct, 100, 'yc-last-stand')) {
         if (g.inspirations.indexOf(TAC_SHISHENG_SHIBAI) < 0) g.inspirations.push(TAC_SHISHENG_SHIBAI);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_LAST_STAND', title: academyChronicleTitleKey('YC_LAST_STAND'), description: '心力憔悴仍登壇立論，悟得【十勝十敗】', highlightScore: 3 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_LAST_STAND', title: academyChronicleTitleKey('YC_LAST_STAND'), description: academyChronicleDescKey('yc_last_stand'), highlightScore: 3 });
     } else if (energyBefore < 30 && rng.chance(YINGCHUAN_TUNING.exhaustedRiskPct, 100, 'yc-debate-setback')) {
         setback = true;
     }
@@ -292,9 +295,9 @@ function resolveDebate(state: AcademyStateSnapshot, g: YingchuanGimmickState, in
     const master = YINGCHUAN_MASTERS[state.currentTurn];
     if (master && power >= master.threshold && !setback) {
         if (g.masterEndorsements.indexOf(master.endorsement) < 0) g.masterEndorsements.push(master.endorsement);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_MASTER_ENDORSEMENT', title: academyChronicleTitleKey('YC_MASTER_ENDORSEMENT'), description: `清談 ${power} 點，獲${master.master}親筆評語`, highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_MASTER_ENDORSEMENT', title: academyChronicleTitleKey('YC_MASTER_ENDORSEMENT'), description: academyChronicleDescKey('yc_master_endorsement'), descArgs: [power, master.master], highlightScore: 2 });
     }
-    state.chronicles.push({ turn: state.currentTurn, kind: 'YC_DEBATE', title: academyChronicleTitleKey('YC_DEBATE'), description: setback ? '心力不濟，辯難受挫' : combo.description, highlightScore: combo.comboType === 'TRI_HARMONIC' ? 2 : 1 });
+    state.chronicles.push({ turn: state.currentTurn, kind: 'YC_DEBATE', title: academyChronicleTitleKey('YC_DEBATE'), description: setback ? academyChronicleDescKey('yc_debate_setback') : combo.description, highlightScore: combo.comboType === 'TRI_HARMONIC' ? 2 : 1 });
     g.debatePending = false;
 }
 
@@ -304,7 +307,7 @@ function triggerEpiphanies(state: AcademyStateSnapshot, g: YingchuanGimmickState
         if (mentor.bond < YINGCHUAN_BOND_MAX || mentor.epiphanyDone) continue;
         mentor.epiphanyDone = true;
         if (g.inspirations.indexOf(mentor.signatureTactic) < 0) g.inspirations.push(mentor.signatureTactic);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_EPIPHANY', title: academyChronicleTitleKey('YC_EPIPHANY'), description: `${mentor.name}傾囊相授 ${mentor.signatureTactic}`, highlightScore: 3 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_EPIPHANY', title: academyChronicleTitleKey('YC_EPIPHANY'), description: academyChronicleDescKey('yc_epiphany'), descArgs: [mentor.name, mentor.signatureTactic], highlightScore: 3 });
     }
 }
 
@@ -343,44 +346,44 @@ function resolveEvent(state: AcademyStateSnapshot, g: YingchuanGimmickState, cho
         case 'EVT_SHUIJING_QUESTION':
             g.categoryWeights[CATEGORIES.indexOf(a ? EssayCardCategory.SKY : EssayCardCategory.PEOPLE)] = YINGCHUAN_TUNING.eventFavoredCategoryWeight;
             addAcademyStatCapped(state.stats, a ? 'int' : 'pol', 15);
-            result = a ? '答以兵爭大勢：天時牌更常出現，智力 +15' : '答以仁德教化：人和牌更常出現，政治 +15';
+            result = academyChronicleDescKey(a ? 'yc_evt_shuijing_a' : 'yc_evt_shuijing_b');
             break;
         case 'EVT_YINGSHUI_GATHERING':
             if (a) {
                 addAcademyStatCapped(state.stats, 'cha', 20);
                 for (const m of g.mentors) m.bond = Math.min(YINGCHUAN_BOND_MAX, m.bond + YINGCHUAN_TUNING.eventGatheringBond);
-                result = '欣然賦詩清談：魅力 +20，教官好感 +10';
+                result = academyChronicleDescKey('yc_evt_gathering_a');
             } else {
                 receiveCard(g, makeCard(g, EssayCardCategory.EARTH, 2));
-                result = '閉門靜思農政：獲得《陳平屯田策》';
+                result = academyChronicleDescKey('yc_evt_gathering_b');
             }
             break;
         case 'EVT_XUN_LIBRARY':
             g.debatePointsPool -= YINGCHUAN_TUNING.eventLibraryCost;
             if (a) {
                 receiveCard(g, makeCard(g, EssayCardCategory.SKY, 3));
-                result = '研讀《太公六韜》：獲得《星象分野考》';
+                result = academyChronicleDescKey('yc_evt_library_a');
             } else {
                 addAcademyStatCapped(state.stats, 'pol', 25);
                 g.moralReputation += 10;
-                result = '考證《春秋經傳》：政治 +25，道德聲望 +10';
+                result = academyChronicleDescKey('yc_evt_library_b');
             }
             break;
         case 'EVT_CRITIC_DISPUTE':
             if (a) {
                 const win = rng.chance(YINGCHUAN_TUNING.eventCriticWinPct, 100, 'yc-event-critic-duel');
                 if (win) g.fameEarned += YINGCHUAN_TUNING.eventCriticFame;
-                result = win ? '舌戰群儒告捷：名聲 +25' : '舌戰群儒未竟全功';
+                result = academyChronicleDescKey(win ? 'yc_evt_critic_win' : 'yc_evt_critic_lose');
             } else {
                 state.energy = Math.min(100, state.energy + YINGCHUAN_TUNING.eventCriticRestEnergy);
-                result = '虛懷若谷拜謝：體力 +20';
+                result = academyChronicleDescKey('yc_evt_critic_rest');
             }
             break;
         default:
             // 終考：規格寫「突破上限」，五維硬上限不放寬，改為直接解鎖對應產出
             if (a) addTacticOnce(state, TAC_LIAODI_JIXIAN);
             else addTraitOnce(state, TRT_YINGSHUI_QINGLIU);
-            result = a ? '獻平天下策：解鎖【料敵機先】' : '獻固本安民策：解鎖【潁水清流】';
+            result = academyChronicleDescKey(a ? 'yc_evt_final_a' : 'yc_evt_final_b');
     }
     // 事件紀錄 kind 為 YC_<事件 id>（例 YC_EVT_SHUIJING_QUESTION），標題走語系表
     const kind = `YC_${id}` as AcademyChronicleKind;
@@ -401,7 +404,7 @@ function majorityCategory(cards: readonly EssayCard[]): EssayCardCategory {
 
 function markSetback(state: AcademyStateSnapshot, g: YingchuanGimmickState, kind: AcademyChronicleKind): void {
     if (g.negativeTraits.indexOf(YINGCHUAN_NEGATIVE_RESTLESS) < 0) g.negativeTraits.push(YINGCHUAN_NEGATIVE_RESTLESS);
-    state.chronicles.push({ turn: state.currentTurn, kind, title: academyChronicleTitleKey(kind), description: `心力憔悴，獲負面特質【${YINGCHUAN_NEGATIVE_RESTLESS}】`, highlightScore: 0 });
+    state.chronicles.push({ turn: state.currentTurn, kind, title: academyChronicleTitleKey(kind), description: academyChronicleDescKey('yc_restless'), highlightScore: 0 });
 }
 
 /** AUTO 代選：手牌依點數由高到低出 3 張 */

@@ -83,6 +83,8 @@ export interface AcademyMidtermProgressModel {
     readonly fillRatio: number;
     /** 距目標回合的剩餘回合數，已到為 0 */
     readonly remainingTurns: number;
+    /** 目前回合（用來判斷期中已過，過了就收起進度條） */
+    readonly currentTurn: number;
     /** 預估的期中總分；尚無趨勢時為 null */
     readonly projectedTotal: number | null;
     readonly met: boolean;
@@ -129,6 +131,7 @@ export function buildAcademyMidtermProgressModel(
         gap: view.gap,
         fillRatio: Math.min(1, Math.max(0, ratio)),
         remainingTurns: view.remainingTurns,
+        currentTurn: snapshot.currentTurn,
         projectedTotal: view.trend.projectedTotal,
         met: view.met,
         tone: STATUS_TO_TONE[view.statusKey],
@@ -166,6 +169,7 @@ export function academyMidtermProgressView(
             midtermBarStatus: formatText(lookup, model.statusKey),
         },
         fill: { ratio: model.fillRatio, slot: ACADEMY_MIDTERM_PROGRESS_TONE_SLOTS[model.tone] },
-        actives: { midtermBarRoot: true },
+        // 期中過了（currentTurn > goalTurn）就收起，避免第二學年一直顯示「期中考已到」
+        actives: { midtermBarRoot: model.currentTurn <= model.goalTurn },
     };
 }
