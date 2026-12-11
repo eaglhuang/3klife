@@ -1390,7 +1390,7 @@
   "ui.academy.flow.sess.midterm_now": "中間目標：現在 {0}／{1}",
   "ui.academy.flow.sess.midterm_proj": "予想 {0}",
   "ui.academy.flow.sess.midterm_proj_none": "予想：まだ傾向なし",
-  "ui.academy.midtermbar.title": "期中目標",
+  "ui.academy.midtermbar.title": "期中の目標",
   "ui.academy.midtermbar.now": "現在 {0}／{1}",
   "ui.academy.midtermbar.projected": "予想 {0}",
   "ui.academy.midtermbar.projected_none": "予想：まだ傾向なし",
