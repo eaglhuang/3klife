@@ -49,6 +49,8 @@ export class AcademyStagePanel extends Component {
     private _time = 0;
     /** 目前在脈動的彩虹光環節點 */
     private _pulse: Node[] = [];
+    /** 掛過按下縮放回饋的按鈕節點；面板停用時還原縮放 */
+    private _pressed: Node[] = [];
     private _spin: Node[] = [];
     private _radar: AcademyRadarDraw | null = null;
     private _radarKey = '';
@@ -274,6 +276,17 @@ export class AcademyStagePanel extends Component {
         node.on(Node.EventType.TOUCH_START, down);
         node.on(Node.EventType.TOUCH_END, up);
         node.on(Node.EventType.TOUCH_CANCEL, up);
+        // 按住時節點被隱藏（切畫面）不會收到 TOUCH_END／CANCEL，這裡補還原
+        node.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, (): void => {
+            if (!node.activeInHierarchy) up();
+        });
+        this._pressed.push(node);
+    }
+
+    protected onDisable(): void {
+        for (const node of this._pressed) {
+            if (node.isValid) node.setScale(1, 1, 1);
+        }
     }
 
     private _drawMentor(card: Node, index: number, mentor: StageCourseModel['mentors'][number] | undefined, size: number, x: number, y: number): void {
