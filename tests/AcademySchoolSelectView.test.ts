@@ -122,6 +122,58 @@ export function createAcademySchoolSelectViewSuite(): TestSuite {
         }
     });
 
+    suite.test('邊界：條件剛好達標即開放；差一點仍反灰並顯示差額 1', () => {
+        const exact = academySchoolSelectRows(
+            buildAcademySchoolSelectModel({ year: 2, fame: 100, graduatedCount: 1 }),
+            identity,
+        ).find((r) => r.academyId === AcademyId.YOUZHOU)!;
+        assert.isTrue(exact.enabled && !exact.grayed, '剛好達標可點');
+        assert.equals('', exact.reasonText, '無缺口');
+
+        const oneShort = academySchoolSelectRows(
+            buildAcademySchoolSelectModel({ year: 2, fame: 99, graduatedCount: 1 }),
+            identity,
+        ).find((r) => r.academyId === AcademyId.YOUZHOU)!;
+        assert.isTrue(!oneShort.enabled && oneShort.grayed, '差 1 點名聲仍反灰');
+        assert.isTrue(oneShort.reasonText.includes('還差 1'), '差額顯示 1');
+    });
+
+    suite.test('邊界：全部未開放（只有第一所開放）時，點未開放的學府一律不回呼', () => {
+        const model = buildAcademySchoolSelectModel(ZERO);
+        const rows = academySchoolSelectRows(model, identity);
+        assert.equals(1, rows.filter((r) => r.enabled).length, '只有潁川可點');
+        let calls = 0;
+        for (const id of ACADEMY_SCHOOL_UNLOCK_ORDER.slice(1)) {
+            assert.isTrue(!pickAcademySchool(model, id, () => { calls++; }), `${id} 未開放不可選`);
+        }
+        assert.equals(0, calls, '未開放學府無回呼');
+    });
+
+    suite.test('邊界：空的學府模型不產生列，點選也無效', () => {
+        assert.equals(0, academySchoolSelectRows([], identity).length, '沒有列');
+        let calls = 0;
+        assert.isTrue(!pickAcademySchool([], AcademyId.YINGCHUAN, () => { calls++; }), '空模型點選無效');
+        assert.equals(0, calls, '無回呼');
+    });
+
+    suite.test('邊界：文字超長時原樣帶入列資料，不丟錯', () => {
+        const long = 'L'.repeat(400);
+        const rows = academySchoolSelectRows(buildAcademySchoolSelectModel(ZERO), () => long);
+        assert.equals(long, rows[0].name, '超長學府名稱完整');
+        assert.equals(long, rows[1].statusText, '超長狀態字完整');
+        assert.isTrue(rows[1].reasonText.length >= 400, '超長缺口文字完整');
+    });
+
+    suite.test('連點兩次：每次點選都是同一份模型的獨立判定（無狀態，防重入由呼叫端負責）', () => {
+        const model = buildAcademySchoolSelectModel(ZERO);
+        const picked: AcademyId[] = [];
+        const onSelect = (id: AcademyId): void => { picked.push(id); };
+        assert.isTrue(pickAcademySchool(model, AcademyId.YINGCHUAN, onSelect), '第一次成立');
+        assert.isTrue(pickAcademySchool(model, AcademyId.YINGCHUAN, onSelect), '同一模型再點仍回呼（由呼叫端換新模型或加鎖）');
+        assert.equals(2, picked.length, '兩次皆回呼');
+        assert.equals(AcademyId.YINGCHUAN, picked[1], '第二次回呼同一學府');
+    });
+
     suite.test('四語系都有學府選擇畫面的新文案鍵，且與 zh-TW 鍵集合一致', () => {
         const base = loadLocale('zh-TW.json');
         for (const file of LOCALES) {
