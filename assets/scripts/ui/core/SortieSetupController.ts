@@ -40,6 +40,16 @@ import {
 } from '../../core/systems/PreBattleRecommend';
 import { PLAYER_DECK_MAX_SIZE } from '../../core/services/PlayerDeckRules';
 import { pickStartingLead } from '../../core/services/StarterRosterService';
+import type { DeployCheck } from '../../core/systems/BattleRoster';
+import {
+    buildBestSortieLineup,
+    buildSortieRosterView,
+    type SortieCounterTable,
+    type SortieEnemyProfile,
+    type SortieLineupResult,
+    type SortieRosterRecord,
+    type SortieRosterViewEntry,
+} from '../../core/systems/SortieBestLineup';
 
 export type SortieRole = 'strategist' | 'deputy';
 
@@ -83,6 +93,12 @@ export interface SortieSetupDeps {
         leadSubstitution?(): LeadSubstitution | null;
         setLeadGeneral(generalId: string | null): Promise<boolean>;
         setDeck(ids: readonly string[], catalogIds?: readonly string[]): Promise<string[]>;
+        /** 全名冊（含不能出戰者，底列要顯示原因）；未提供時只用可出戰名單 */
+        readonly roster?: readonly GeneralConfig[];
+        /** 玩家持有的虎符（templateId＝虎符目錄 cardId）；未提供時視為沒有持有虎符 */
+        readonly tallyCards?: Readonly<Record<string, { templateId: string }>>;
+        /** 不能出戰原因（BattleRoster.checkDeployable 的結果）；未提供時全部視為可出戰 */
+        checkDeployable?(generalId: string): DeployCheck;
     };
     /** 大廳開戰時的守方敵將（第一個關卡）；未載入時回傳 null，畫面顯示資料未載入 */
     getEnemyGeneral?: () => GeneralConfig | null;
@@ -105,6 +121,46 @@ export interface SortieSetupDeps {
     lookup?: (key: string, ...args: string[]) => string;
     /** 一鍵推薦（PROG-2-9911）；未提供時推薦鈕停用 */
     prebattle?: SortiePrebattleDeps;
+    /** 一鍵最佳陣容（doc_spec_1603 卡 C）；權重沿用 prebattle.weights，未提供或權重未載入時按鈕停用 */
+    best?: SortieBestDeps;
+}
+
+/** 一鍵最佳陣容的額外資料；剋制表以參數注入，不另造剋制表 */
+export interface SortieBestDeps {
+    counterTable: SortieCounterTable;
+    /** 敵方特徵；未提供時由守方敵將的兵種適性推得（S／A 等權） */
+    enemy?: () => SortieEnemyProfile | null;
+    /** 剛獲得（NEW）的武將 id；未提供時沒有 NEW */
+    newGeneralIds?: () => readonly string[];
+}
+
+/** 底列一格的顯示資料（rosterStripCells 的回傳） */
+export interface SortieStripCell {
+    id: string;
+    name: string;
+    isNew: boolean;
+    eligible: boolean;
+    /** 不可出戰時的最易解決原因文案；可出戰為 null */
+    reasonText: string | null;
+    /** 解決提示（對應原因 key 的 .fix）；可出戰為 null */
+    fixText: string | null;
+}
+
+/** 一鍵最佳陣容前的編制快照，供「復原」 */
+interface SortieBestUndo {
+    leadGeneralId: string | null;
+    strategistUid: string | null;
+    deputyUid: string | null;
+    deck: string[];
+}
+
+/** 適性 B 以上的兵種才算這位武將可帶的兵種（與 SortieBestLineup 的 units 規則一致） */
+const SORTIE_UNIT_GRADES: ReadonlySet<string> = new Set(['S', 'A', 'B']);
+
+function unitsOf(g: GeneralConfig): string[] {
+    return Object.entries(g.troopAptitude ?? {})
+        .filter(([, grade]) => SORTIE_UNIT_GRADES.has(String(grade)))
+        .map(([unit]) => unit.toLowerCase());
 }
 
 /** 計謀點已進戰場（PROG-2-0084）：上限與開局補點會套進本場帳本；文案 key */
@@ -123,6 +179,7 @@ function statOf(g: GeneralConfig, key: 'str' | 'int' | 'pol' | 'lea'): number {
 export class SortieSetupController {
     private _notice = '';
     private _reasonLines: string[] = [];
+    private _bestUndo: SortieBestUndo | null = null;
 
     constructor(private readonly _deps: SortieSetupDeps) {}
 
@@ -187,6 +244,7 @@ export class SortieSetupController {
     clearRecommendation(): void {
         this._reasonLines = [];
         this._notice = '';
+        this._bestUndo = null;
     }
 
     getView(): SortieSetupView {
@@ -216,6 +274,8 @@ export class SortieSetupController {
             sortiePredict: '',
             sortieNotice: this._notice,
             recommendLabel: t('sortie.recommend'),
+            bestLineupLabel: t('sortie.best.button'),
+            undoBestLabel: t('sortie.best.undo'),
             recommendReasonLabel: this._reasonLines.length > 0 ? this._reasonLines.join('\n') : t('sortie.recommend.hint'),
             savePresetLabel: t('sortie.preset.save'),
             applyPresetLabel: t('sortie.preset.apply'),
@@ -234,6 +294,8 @@ export class SortieSetupController {
             btnPickLead: true,
             btnPickDeck: true,
             btnRecommend: this._canRecommend(),
+            btnBestLineup: this._canBestLineup(),
+            btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,
             btnPrevStrategist: false,
             btnNextStrategist: false,
@@ -411,6 +473,161 @@ export class SortieSetupController {
         const gaps = [issueText, supportIssue].filter((s) => s.length > 0).join('、');
         const done = gaps ? `${t('sortie.recommend.done')}（${gaps}）` : t('sortie.recommend.done');
         this._notice = busy ? `${t(LEAD_BUSY_NOTICE_KEY, busy.lead.name, busy.substitute.name)}；${done}` : done;
+        return true;
+    }
+
+    private _canBestLineup(): boolean {
+        return this._deps.best !== undefined && this._deps.prebattle?.weights != null && this._deps.session.getDeployableGenerals().length > 0;
+    }
+
+    /** 底列的候選資料（NEW 置頂、不可出戰附最易解決的原因；dead 不列） */
+    rosterView(): SortieRosterViewEntry[] {
+        return buildSortieRosterView(this._sortieRecords());
+    }
+
+    /** 底列每格要顯示的文字：名字、NEW、可否出戰、原因與解決提示（已套文案，畫面端只負責排版） */
+    rosterStripCells(): SortieStripCell[] {
+        return this.rosterView().map((entry) => ({
+            id: entry.id,
+            name: this.nameOf(entry.id),
+            isNew: entry.isNew,
+            eligible: entry.eligible,
+            reasonText: entry.primaryReasonKey ? this._t(entry.primaryReasonKey) : null,
+            fixText: entry.primaryReasonKey ? this._t(`${entry.primaryReasonKey}.fix`) : null,
+        }));
+    }
+
+    /** 底列某位武將的名字（找不到回 id） */
+    nameOf(id: string): string {
+        return this._rosterGenerals().find((g) => g.id === id)?.name ?? id;
+    }
+
+    private _rosterGenerals(): readonly GeneralConfig[] {
+        return this._deps.session.roster ?? this._deps.session.getDeployableGenerals();
+    }
+
+    private _sortieRecords(): SortieRosterRecord[] {
+        const session = this._deps.session;
+        const newIds = new Set(this._deps.best?.newGeneralIds?.() ?? []);
+        return this._rosterGenerals().map((g) => ({
+            id: g.id,
+            str: statOf(g, 'str'),
+            int: statOf(g, 'int'),
+            lea: statOf(g, 'lea'),
+            pol: statOf(g, 'pol'),
+            bloodlineId: g.bloodlineId,
+            units: unitsOf(g),
+            skillTags: [],
+            isNew: newIds.has(g.id),
+            deployCheck: session.checkDeployable ? session.checkDeployable(g.id) : { eligible: true, reasons: [] },
+        }));
+    }
+
+    /** 玩家持有、且在虎符目錄內的卡（不是全目錄） */
+    private _ownedTallies(): Array<{ cardId: string; unitType: string; rarity: string }> {
+        const owned = new Set(Object.values(this._deps.session.tallyCards ?? {}).map((card) => card.templateId));
+        return (this._deps.prebattle?.cards() ?? [])
+            .filter((card) => owned.has(card.cardId))
+            .map((card) => ({ cardId: card.cardId, unitType: card.unitType, rarity: card.rarity }));
+    }
+
+    /** 敵方特徵：優先用注入的；否則由守方敵將的兵種適性推得（S／A 等權，無資料時沒有主力兵種） */
+    private _enemyProfile(): SortieEnemyProfile {
+        const injected = this._deps.best?.enemy?.();
+        if (injected) return injected;
+        const apt = this._deps.getEnemyGeneral?.()?.troopAptitude ?? {};
+        const units = Object.entries(apt).filter(([, grade]) => grade === 'S' || grade === 'A').map(([unit]) => unit.toLowerCase());
+        const share = units.length > 0 ? 1 / units.length : 0;
+        return { unitShare: Object.fromEntries(units.map((unit) => [unit, share])), skillTags: [] };
+    }
+
+    /** 一鍵最佳陣容的純邏輯結果（不寫入 session）；權重或剋制表未就緒時回傳 null */
+    bestLineup(): SortieLineupResult | null {
+        const best = this._deps.best;
+        const weights = this._deps.prebattle?.weights ?? null;
+        if (!best || !weights) return null;
+        const encounterId = this._deps.prebattle?.currentEncounterId() ?? null;
+        const encounter = encounterId ? this._deps.prebattle?.encounters().find((e) => e.id === encounterId) : undefined;
+        return buildBestSortieLineup({
+            roster: this._sortieRecords(),
+            tallies: this._ownedTallies(),
+            enemy: this._enemyProfile(),
+            counterTable: best.counterTable,
+            lockedCommanderId: encounter?.playerGeneralId,
+            override: encounterId ? weights.encounterOverrides[encounterId] ?? {} : {},
+        }, weights);
+    }
+
+    /**
+     * 一鍵最佳陣容（doc_spec_1603 §9）：寫入主將、參謀官、後勤官與卡組，並記下理由；可用 undoBestLineup 復原。
+     * 教學戰不排（§14）；結果結構不通過時不改動任何東西。
+     */
+    async applyBestLineup(): Promise<boolean> {
+        const t = (key: string, ...args: string[]) => this._t(key, ...args);
+        this._reasonLines = [];
+        if (this._deps.isTutorialBattle?.()) {
+            this._notice = t('sortie.best.disabled.tutorial');
+            return false;
+        }
+        const result = this.bestLineup();
+        if (!result || !result.ok || !result.commander) {
+            this._notice = t('sortie.best.failed');
+            return false;
+        }
+        const session = this._deps.session;
+        const before = this.commander();
+        const prev: SortieBestUndo = {
+            leadGeneralId: session.leadGeneralId,
+            ...(before ? this._effective(before.id) : { strategistUid: null, deputyUid: null }),
+            deck: [...session.deck],
+        };
+        const commanderId = result.commander.id;
+        if (session.leadGeneralId !== commanderId && !(await session.setLeadGeneral(commanderId))) {
+            this._notice = t('sortie.best.failed');
+            return false;
+        }
+        const check = session.setSortieSupport(result.strategist?.id ?? null, result.deputy?.id ?? null, commanderId);
+        if (!check.ok) {
+            await session.setLeadGeneral(prev.leadGeneralId);
+            this._notice = t('sortie.best.failed');
+            return false;
+        }
+        const cards = this._deps.prebattle?.cards() ?? [];
+        const deckIds = result.tallyCards.map((p) => p.cardId);
+        await session.setDeck(deckIds, cards.map((c) => c.cardId));
+
+        const line = (role: string, name: string, reasonKey: string): string => t('sortie.recommend.line', role, name, t(reasonKey));
+        this._reasonLines.push(line(t('prebattle.role.commander'), this.nameOf(commanderId), result.commander.reasonKey));
+        if (result.strategist) this._reasonLines.push(line(t('prebattle.role.strategist'), this.nameOf(result.strategist.id), result.strategist.reasonKey));
+        if (result.deputy) this._reasonLines.push(line(t('prebattle.role.deputy'), this.nameOf(result.deputy.id), result.deputy.reasonKey));
+        if (result.tallyCards.length > 0) {
+            const names = result.tallyCards.map((p) => cards.find((c) => c.cardId === p.cardId)?.name ?? p.cardId);
+            this._reasonLines.push(line(t('sortie.deck.label'), names.join('、'), result.tallyCards[0].reasonKey));
+        }
+        const notes = [t('sortie.best.done')];
+        for (const miss of result.newNotPicked) {
+            const reason = t(miss.reason === 'no-counter' ? 'sortie.best.reason.noCounter' : 'sortie.best.reason.power');
+            notes.push(t('sortie.best.newNotPicked', this.nameOf(miss.id), reason));
+        }
+        this._bestUndo = prev;
+        this._notice = notes.join('；');
+        return true;
+    }
+
+    /** 復原最近一次一鍵最佳陣容前的編制；沒有可復原的快照時回傳 false */
+    async undoBestLineup(): Promise<boolean> {
+        const prev = this._bestUndo;
+        if (!prev) {
+            this._notice = this._t('sortie.best.noUndo');
+            return false;
+        }
+        const session = this._deps.session;
+        if (session.leadGeneralId !== prev.leadGeneralId) await session.setLeadGeneral(prev.leadGeneralId);
+        session.setSortieSupport(prev.strategistUid, prev.deputyUid, prev.leadGeneralId);
+        await session.setDeck(prev.deck, (this._deps.prebattle?.cards() ?? []).map((c) => c.cardId));
+        this._bestUndo = null;
+        this._reasonLines = [];
+        this._notice = this._t('sortie.best.undone');
         return true;
     }
 
