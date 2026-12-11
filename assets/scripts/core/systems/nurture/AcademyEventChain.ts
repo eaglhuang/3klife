@@ -1,0 +1,91 @@
+/**
+ * AcademyEventChain — 學府跨季連鎖事件（純邏輯，不依賴 cc）。
+ *
+ * - 資料：assets/resources/data/academy-event-chains.json（6 條連鎖，每條 2～3 段）。
+ * - 規則：第 1 段只看季節；第 N 段要前一段已觸發、距前一段至少 minSeasonGap 季，且季節符合。
+ * - 輸入是存檔裡已觸發的鏈段（段 id 與觸發時的季序）；輸出是下一段可觸發的事件，不改存檔。
+ * - 尚未接入 AcademyFlowController 或畫面。
+ */
+import chainsJson from '../../../../resources/data/academy-event-chains.json';
+import type { AcademyStatKey } from './AcademyTypes';
+
+export interface AcademyEventChainOption {
+    readonly id: string;
+    readonly labelKey: string;
+    readonly statDelta: Partial<Record<AcademyStatKey, number>>;
+    readonly moodDelta: number;
+}
+
+export interface AcademyEventChainSegment {
+    readonly id: string;
+    readonly step: number;
+    /** 0 春、1 夏、2 秋、3 冬（對應 seasonIndex % 4） */
+    readonly season: number;
+    /** 距前一段至少隔幾季（第 1 段無此欄） */
+    readonly minSeasonGap?: number;
+    readonly titleKey: string;
+    readonly lineKey: string;
+    readonly options: readonly AcademyEventChainOption[];
+}
+
+export interface AcademyEventChainDef {
+    readonly id: string;
+    readonly segments: readonly AcademyEventChainSegment[];
+}
+
+/** 存檔裡記的已觸發鏈段 */
+export interface AcademyEventChainTriggered {
+    readonly segmentId: string;
+    /** 觸發當下的季序（第幾季，從 0 起算） */
+    readonly seasonIndex: number;
+}
+
+/** 傳回的事件附帶所屬連鎖 id */
+export interface AcademyEventChainPick extends AcademyEventChainSegment {
+    readonly chainId: string;
+}
+
+const CHAINS = chainsJson.chains as unknown as readonly AcademyEventChainDef[];
+const SEASONS_PER_YEAR = 4;
+
+export function getAcademyEventChains(): readonly AcademyEventChainDef[] {
+    return CHAINS;
+}
+
+/**
+ * 目前季序下，所有可觸發的鏈段（依 JSON 順序）。
+ * 已觸發過的段不再出現；已觸發的段若不在資料裡（舊存檔）直接忽略。
+ */
+export function availableAcademyChainEvents(
+    triggered: readonly AcademyEventChainTriggered[] | undefined,
+    seasonIndex: number,
+): readonly AcademyEventChainPick[] {
+    if (!Number.isFinite(seasonIndex) || seasonIndex < 0) return [];
+    const done = new Map<string, number>();
+    for (const t of triggered ?? []) done.set(t.segmentId, t.seasonIndex);
+    const season = Math.floor(seasonIndex) % SEASONS_PER_YEAR;
+    const result: AcademyEventChainPick[] = [];
+    for (const chain of CHAINS) {
+        for (let i = 0; i < chain.segments.length; i++) {
+            const seg = chain.segments[i];
+            if (done.has(seg.id)) continue;
+            if (seg.season !== season) break;
+            if (i > 0) {
+                const prevAt = done.get(chain.segments[i - 1].id);
+                if (prevAt === undefined) break;
+                if (seasonIndex < prevAt + (seg.minSeasonGap ?? 1)) break;
+            }
+            result.push({ ...seg, chainId: chain.id });
+            break;
+        }
+    }
+    return result;
+}
+
+/** 下一段可觸發的連鎖事件；沒有則回 null。多條同時可觸發時取 JSON 順序第一條。 */
+export function nextAcademyChainEvent(
+    triggered: readonly AcademyEventChainTriggered[] | undefined,
+    seasonIndex: number,
+): AcademyEventChainPick | null {
+    return availableAcademyChainEvents(triggered, seasonIndex)[0] ?? null;
+}

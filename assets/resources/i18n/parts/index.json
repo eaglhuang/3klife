@@ -37,6 +37,12 @@
     "LORDPANEL",
     "TUTGOAL",
     "SUMMEREVT",
-    "SUMMERPOP"
+    "SUMMERPOP",
+    "ACADBORROW",
+    "ACADRIVAL",
+    "EVTCHAIN",
+    "CANTEEN",
+    "ACADERR",
+    "ACADGUIDE"
   ]
 }

@@ -133,7 +133,8 @@ export function buildAcademyMidtermProgressModel(
     );
     const ratio = view.goalTotal > 0 ? view.currentTotal / view.goalTotal : 0;
     // 期中已過：顯示的是期中那一刻的結果（未達標扣分旗標），不再是隨後續訓練增加的目前總分
-    const resultPhase = snapshot.currentTurn > view.goalTurn;
+    // 舊存檔沒有 midtermMissed 欄位（undefined）時沒有期中結果可看，退回即時判定，不誤報「已達標」（review14 #5）
+    const resultPhase = snapshot.currentTurn > view.goalTurn && snapshot.midtermMissed !== undefined;
     const resultStatusKey: AcademyMidtermStatusKey = snapshot.midtermMissed ? 'ui.academy.midterm.status.miss' : 'ui.academy.midterm.status.met';
     return {
         goalTurn: view.goalTurn,
