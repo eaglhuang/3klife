@@ -5876,7 +5876,7 @@
   "academy.guide.mentorGlow.title": "教官との息",
   "academy.guide.mentorGlow.body": "教官との絆が深く、得意な科目に立たせると、訓練が輝いて効果がさらに上がります。",
   "academy.guide.midterm.title": "初めての中間試験",
-  "academy.guide.midterm.body": "12ターン目に中間試験があり、この一年の成果を確かめます。",
+  "academy.guide.midterm.body": "18ターン目に中間試験があり、この一年の成果を確かめます。",
   "ui.academy.ux.midterm_countdown": "中間考査（第{0}ターン）まであと{1}ターン",
   "ui.academy.ux.age_status": "{0}歳 ・ 学府の生徒",
   "ui.academy.ux.five_stats": "五能力",
