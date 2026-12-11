@@ -16,7 +16,24 @@ import { whimsyCollectionOwners } from '../../core/systems/nurture/AcademyWhimsy
 import type { CollectionDefV1, CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import type { WhimsyUnlockWrite } from '../../shared/collection/AcademyWhimsyCollection';
 import type { AcademySupportFormationInput, AcademySupportFormationState, AcademySupportOwnCandidate } from './AcademySupportFormationView';
+import { ACADEMY_ENERGY_MAX, ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
+import { clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
+import type { AcademySummerEventPick } from '../../core/systems/nurture/AcademySummerEventPicker';
 import type { AcademyFlowKidQuoteDeps } from './AcademyFlowController';
+
+/**
+ * 把夏訓事件的數值套到快照（回傳新快照，不改傳入的）：
+ * 五維夾在 0～ACADEMY_STAT_CAP，心情走 clampMood，精力夾在 0～ACADEMY_ENERGY_MAX（review12 #4）。
+ */
+export function applyAcademySummerEvent(state: Readonly<AcademyStateSnapshot>, pick: Readonly<AcademySummerEventPick>): AcademyStateSnapshot {
+    const stats = { ...state.stats };
+    for (const key of ACADEMY_STAT_KEYS) {
+        const delta = pick.statDelta[key];
+        if (typeof delta === 'number' && Number.isFinite(delta)) stats[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(stats[key] + delta)));
+    }
+    const energy = Math.max(0, Math.min(ACADEMY_ENERGY_MAX, Math.floor(state.energy + pick.energyDelta)));
+    return { ...state, stats, energy, mood: clampMood((state.mood ?? clampMood(undefined)) + pick.moodDelta) };
+}
 
 /** 傳承師取幾位（童言收錄的擁有者＝父母＋這幾位） */
 export const KID_QUOTE_TEACHER_COUNT = 2;

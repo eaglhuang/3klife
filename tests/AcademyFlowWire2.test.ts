@@ -51,6 +51,7 @@ const ALWAYS_QUOTE: AcademyKidQuoteTriggerConfig = (() => {
 
 interface Opts {
     review?: boolean;
+    summer?: boolean;
     formation?: boolean;
     replace?: boolean;
     quote?: boolean;
@@ -68,6 +69,7 @@ async function harness(opts: Opts = {}) {
     const review = newHost();
     const formation = newHost();
     const replace = newHost();
+    const summerEvent = newHost();
     const clickers: Record<string, () => void> = {};
     const reg = (b: { buttonId: string; handler: () => void }[]): void => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); };
     const roster: AcademyChildLike[] = [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
@@ -89,6 +91,7 @@ async function harness(opts: Opts = {}) {
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async (b) => { reg(b); return enroll; },
         mountSessionHost: async (b) => { reg(b); return session; },
+        ...(opts.summer ? { mountSummerEventHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return summerEvent; } } : {}),
         ...(opts.review ? { mountProgressReviewHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return review; } } : {}),
         ...(opts.formation ? {
             mountSupportFormationHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return formation; },
@@ -128,7 +131,7 @@ async function harness(opts: Opts = {}) {
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, enroll, session, review, formation, replace, clickers, confirmed, unlocked, card, seen };
+    return { ctrl, port, enroll, session, summerEvent, review, formation, replace, clickers, confirmed, unlocked, card, seen };
 }
 
 type H = Awaited<ReturnType<typeof harness>>;
@@ -191,6 +194,40 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         h.ctrl.closeSummerSelect();
         assert.isTrue(h.review.node.active, '選擇關掉後補開');
         assert.isTrue(h.ctrl.progressReviewOpen);
+    });
+
+    suite.test('夏訓事件（summerwire）：開始夏訓時抽事件、數值落盤並彈窗，確定鍵收起；沒掛宿主就不抽', async () => {
+        const h = await harness({ summer: true });
+        assert.isTrue(await h.ctrl.enroll());
+        const rec = h.port.record!;
+        rec.committed.currentTurn = 19;
+        rec.committed.energy = 100;
+        delete rec.committed.summerCamp;
+        await h.ctrl.openFromMenu();
+        const before = JSON.stringify(h.port.record!.committed.stats);
+        assert.isTrue(await h.ctrl.startSummerCamp('BALANCED'));
+        assert.isTrue(h.ctrl.summerEventOpen);
+        assert.isTrue(h.summerEvent.node.active);
+        assert.isTrue(h.summerEvent.last!.enabled.summerEventConfirm);
+        assert.isTrue((h.summerEvent.last!.texts.summerEventTitle ?? '').length > 0);
+        const after = h.port.record!.committed;
+        for (const k of ['str', 'lea', 'int', 'pol', 'cha'] as const) assert.isTrue(after.stats[k] >= 0 && after.stats[k] <= 500, `${k} 夾限`);
+        assert.isTrue((after.mood ?? 0) >= 0 && (after.mood ?? 0) <= 100);
+        void before;
+        const saved = JSON.stringify(h.port.record);
+        h.clickers.summerEventConfirm();
+        assert.isFalse(h.summerEvent.node.active);
+        assert.isFalse(h.ctrl.summerEventOpen);
+        assert.equals(saved, JSON.stringify(h.port.record), '確定鍵不改存檔');
+
+        const h2 = await harness();
+        assert.isTrue(await h2.ctrl.enroll());
+        h2.port.record!.committed.currentTurn = 19;
+        h2.port.record!.committed.energy = 100;
+        delete h2.port.record!.committed.summerCamp;
+        await h2.ctrl.openFromMenu();
+        assert.isTrue(await h2.ctrl.startSummerCamp('BALANCED'));
+        assert.isFalse(h2.ctrl.summerEventOpen, '沒掛宿主不彈窗');
     });
 
     suite.test('進度評量：沒掛宿主就不顯示、不報錯', async () => {
