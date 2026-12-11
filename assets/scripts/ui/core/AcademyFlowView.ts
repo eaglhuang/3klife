@@ -12,6 +12,7 @@ import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCar
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import type { AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
+import { canteenDishOfTurn, canteenEaten } from '../../core/systems/nurture/AcademyCanteenWire';
 import { academyHomeView } from './AcademyHomeView';
 import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
 import { chronicleLineText } from './AcademyChronicleText';
@@ -711,6 +712,16 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const moodHint = academyMoodHintView(buildAcademyMoodHintModel(s), lookup);
     Object.assign(texts, moodHint.texts);
     actives.moodHintBar = idle && moodHint.actives.moodHintBar === true;
+    // 食堂：可操作回合顯示本回合推薦菜，點了套用小回復；吃過的回合鈕變灰並改顯示「已用餐」
+    const dish = vm.mode === 'graduated' || s.graduated ? null : canteenDishOfTurn(s);
+    if (dish) {
+        const eaten = canteenEaten(s);
+        texts.acCanteenLabel = eaten
+            ? t('canteen.eaten', academyTextOf(lookup, dish.nameKey))
+            : t(dish.effect.stat === 'energy' ? 'canteen.offer_energy' : 'canteen.offer_mood', academyTextOf(lookup, dish.nameKey), dish.effect.amount);
+        enabled.btnAcCanteen = idle && !eaten;
+    }
+    actives.btnAcCanteen = dish !== null;
     // 學識點帳本：入口鈕常駐，面板由 ledgerOpen 控制
     texts.acLedgerLabel = t('sess.ledger_open');
     texts.acLedgerCloseLabel = t('sess.ledger_close');

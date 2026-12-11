@@ -1,0 +1,5 @@
+{
+  "ui.academy.flow.canteen.offer_energy": "食堂：{0}（体力 +{1}）",
+  "ui.academy.flow.canteen.offer_mood": "食堂：{0}（気分 +{1}）",
+  "ui.academy.flow.canteen.eaten": "食事済み：{0}"
+}

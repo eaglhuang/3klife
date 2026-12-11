@@ -409,8 +409,34 @@
                   "left": "1%",
                   "right": "1%",
                   "top": "11%",
-                  "bottom": "12%"
+                  "bottom": "22%"
                 }
+              },
+              {
+                "type": "button",
+                "name": "AcCanteen",
+                "id": "btnAcCanteen",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "79%",
+                  "bottom": "12%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcCanteenLabel",
+                    "id": "acCanteenLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
               },
               {
                 "type": "label",

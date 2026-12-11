@@ -55,6 +55,7 @@ import {
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
+import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
 import { resolveRivalExam, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
@@ -418,6 +419,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcShop', handler: () => this.openShop() },
             ...['shopClose', 'shopTabTactic', 'shopTabFacility', 'shopTabSpend', 'shopPagePrev', 'shopPageNext'].map((id) => ({ buttonId: id, handler: () => this.tapShop(id) })),
             { buttonId: 'btnAcLedger', handler: () => this.toggleLedger() },
+            { buttonId: 'btnAcCanteen', handler: () => { void this.eatCanteen(); } },
             { buttonId: 'btnAcLedgerClose', handler: () => this.toggleLedger(false) },
             { buttonId: 'btnAcOuting', handler: () => this.openOuting() },
             { buttonId: 'outingMenuClose', handler: () => this.closeOuting() },
@@ -1273,6 +1275,34 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /** 學識點帳本：入口鈕切換（open 有給就設為該值） */
+    /**
+     * 食堂：吃本回合推薦菜，套用小回復（精力或心情）。同一回合只能吃一次；失敗時還原並提示。
+     * 只在可操作狀態（idle）才有效，結算與打斷點中不處理。
+     */
+    public async eatCanteen(): Promise<boolean> {
+        const record = this._store.read();
+        if (this._busy || this._mode !== 'idle' || !record) return false;
+        const eaten = eatCanteenDish(record.committed);
+        if (!eaten) return false;
+        this._busy = true;
+        try {
+            this._store.write({ committed: eaten.snapshot, before: record.before, action: record.action, acknowledged: true });
+            try {
+                await this._persist();
+            } catch {
+                this._store.replace(record);
+                this._notice = this._t('sess.err.save');
+                this._deps.toast(this._notice);
+                return false;
+            }
+            this._deps.toast(academyTextOf(this._lookup, eaten.dish.quipKey));
+        } finally {
+            this._busy = false;
+        }
+        this._refreshSession();
+        return true;
+    }
+
     public toggleLedger(open?: boolean): void {
         this._ledgerOpen = open ?? !this._ledgerOpen;
         if (this._ledgerOpen) this._markOnboarding('ledger');
