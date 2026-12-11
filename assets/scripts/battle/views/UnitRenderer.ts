@@ -1335,16 +1335,16 @@ export class UnitRenderer extends Component {
     await this.waitSeconds(BATTLE_VISUAL_TIMING.hitAwaitSec);
   }
 
-  public playGeneralValueChange(defenderFaction: Faction, value: number, isCrit = false): void {
+  public playGeneralValueChange(defenderFaction: Faction, value: number, isCrit = false, heavy = false, damageSource?: string): void {
     const generalView = this.generalViews.get(defenderFaction);
     if (!generalView) return;
 
     const worldPos = generalView.worldNode.worldPosition.clone();
     worldPos.y += this.unitHeight * 0.5;
 
-    // 暴擊時使用 dmg_crit 字體，否則依陣營選色
+    // 與小兵同一套樣式選擇：燃燒橘紅、中毒紫綠、暴擊、重擊、一般依陣營（不改傷害數值）
     const isPlayerSide = defenderFaction === Faction.Player;
-    const floatType = isCrit ? 'dmg_crit' : (isPlayerSide ? 'dmg_player' : 'dmg_enemy');
+    const floatType = unitValueFloatType('damage', isPlayerSide, isCrit, heavy, damageSource);
     this.spawnFloatText(`-${value}`, floatType, worldPos, `general:${defenderFaction}`);
   }
 
@@ -1365,8 +1365,8 @@ export class UnitRenderer extends Component {
     this.spawnFloatText(battleTr("battle.float.miss", FLOAT_MISS_TEXT), 'dmg_miss', worldPos, `general:${faction}`);
   }
 
-  public async playGeneralValueChangeAsync(defenderFaction: Faction, value: number, isCrit = false): Promise<void> {
-    this.playGeneralValueChange(defenderFaction, value, isCrit);
+  public async playGeneralValueChangeAsync(defenderFaction: Faction, value: number, isCrit = false, heavy = false, damageSource?: string): Promise<void> {
+    this.playGeneralValueChange(defenderFaction, value, isCrit, heavy, damageSource);
     await this.waitSeconds(BATTLE_VISUAL_TIMING.generalValueAwaitSec);
   }
 
