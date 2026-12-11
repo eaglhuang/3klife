@@ -157,5 +157,27 @@ export function createAcademyGuideStepsSuite(): TestSuite {
         assert.equals('b', next?.id ?? '', '讀回後不重複顯示 a');
     });
 
+    suite.test('第二學年與結業前三步（T20、T27、T30）存在，且四語系（en 除外）都有標題與內文', () => {
+        const fs2 = require('fs') as typeof import('fs');
+        const path2 = require('path') as typeof import('path');
+        const root = path2.resolve(__dirname, '..');
+        const ids: Record<string, number> = { secondYear: 20, adult: 27, gradPrep: 30 };
+        for (const id of Object.keys(ids)) {
+            const step = ACADEMY_GUIDE_STEPS.find((x) => x.id === id);
+            assert.isTrue(!!step, id + ' 步驟存在');
+            assert.equals(ids[id], step?.turn ?? -1, id + ' 回合');
+        }
+        for (const lang of ['zh-TW', 'zh-CN', 'ja']) {
+            const dict = JSON.parse(fs2.readFileSync(path2.join(root, 'assets', 'resources', 'i18n', lang + '.json'), 'utf8')) as Record<string, string>;
+            for (const id of Object.keys(ids)) {
+                for (const part of ['title', 'body']) {
+                    const v = dict['academy.guide.' + id + '.' + part];
+                    assert.isTrue(typeof v === 'string' && v.length > 0, lang + ' 缺 ' + id + '.' + part);
+                    assert.isTrue(v.indexOf('AI') < 0 && v.indexOf('系統') < 0, lang + ' ' + id + ' 不得含 AI／系統');
+                }
+            }
+        }
+    });
+
     return suite;
 }
