@@ -316,6 +316,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _ledgerOpen = false;
     /** 外出／療養選單是否打開（outingwire）；選完一項即收起 */
     private _outingOpen = false;
+    /** 沒有換法宿主時自動放棄進行中（避免落盤失敗時重入） */
+    private _replaceAutoGiveUp = false;
     /** 夏訓方針選擇是否打開（flowwire）；選完方針或關閉即收起 */
     private _summerSelectOpen = false;
     /** 已自動跳過方針選擇的回合：同一回合只跳一次，玩家關掉後不再打擾 */
@@ -1444,6 +1446,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const host = this._replaceHost;
         const snap = this._snapshot();
         const pending = snap?.opportunityPending;
+        // 保底：沒有換法宿主就沒人能回答，待決會一直擋住之後所有季初機遇；視同放棄，保留原本戰法
+        if (!host && snap && pending && this._mode === 'idle' && !this._replaceAutoGiveUp) {
+            this._replaceAutoGiveUp = true;
+            void this._resolveOpportunityReplace(null).finally(() => { this._replaceAutoGiveUp = false; });
+            return;
+        }
         if (!host || !snap || !pending || this._replace || this._mode !== 'idle') return;
         const entry = (id: string): { id: string; nameKey: string } => ({ id, nameKey: TACTIC_NAME_KEY_PREFIX + id });
         this._replace = createAcademyTacticReplaceController(
