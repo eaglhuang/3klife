@@ -189,7 +189,7 @@ export function ancestorMentorsFirst(cards: readonly MentorCard[], ancestors: Re
 /** 第二代因子回饋彈窗已看過的子嗣 id：只收非空字串、去重、最多 500 筆（PROG-2-11578） */
 export function normalizeFactorFeedbackShownIds(value: unknown): string[] {
     if (!Array.isArray(value)) return [];
-    const ids = [...new Set(value.filter((id): id is string => typeof id === 'string' && id.length > 0))];
+    const ids = Array.from(new Set(value.filter((id): id is string => typeof id === 'string' && id.length > 0)));
     return ids.slice(-500);
 }
 
