@@ -67,5 +67,17 @@ export function createAttackVfxMappingSuite(): TestSuite {
           console.log('AttackVfxMapping arrow config ok');
         }
     });
+    suite.test('工兵重砸（PROG-2-11719）：劈砍閃光後加岩石碎裂，其他兵種不變', () => {
+        const engineer = attackVfxFor(TroopType.Engineer).shots;
+        const infantry = attackVfxFor(TroopType.Infantry).shots;
+        assert.equal(engineer.length, infantry.length + 1, '工兵比步兵多一道岩屑');
+        const rock = engineer[engineer.length - 1];
+        assert.equal(rock.texturePath, 'textures/impact/tex_impact_rock_01', '岩屑用既有 vfx_core 岩石貼圖');
+        assert.ok(rock.delaySec > 0 && rock.delaySec < 0.6, '岩屑要在重砸落地時出現，不能早於出手');
+        assert.deepEqual(engineer.slice(0, infantry.length), infantry, '工兵前段閃光與步兵劈砍相同');
+        for (const t of [TroopType.Infantry, TroopType.Navy, TroopType.Medic, TroopType.Pikeman]) {
+            assert.ok(!attackVfxFor(t).shots.some(s => s.texturePath === 'textures/impact/tex_impact_rock_01'), `${t} 不該有岩屑`);
+        }
+    });
     return suite;
 }

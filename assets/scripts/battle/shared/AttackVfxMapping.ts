@@ -1,7 +1,7 @@
 // PROG-2-9353：兵種 → 攻擊特效種類。純函式、不依賴引擎，供單元測試。
 // PROG-2-9400：依兵種分開——槍兵直線刺光、盾兵衝擊圈、步兵弧形刀光、弓弩飛箭＋命中小爆、騎兵塵土加衝擊。
 import { AttackStyle, attackStyleFor } from './AttackStyle';
-import { ATTACK_SHOTS, AttackShotSpec } from './AttackShotStyle';
+import { attackShotsFor, AttackShotSpec } from './AttackShotStyle';
 
 /** 特效種類：arrow 另走飛箭演出；其餘皆為畫面層閃光，貼圖沒載好時退回 effectId 的粒子刀光。 */
 export type AttackVfxKind = 'slash' | 'arrow' | 'thrust' | 'bash' | 'charge';
@@ -39,7 +39,7 @@ const KIND_BY_STYLE: Readonly<Record<AttackStyle, AttackVfxKind>> = {
 export function attackVfxFor(troopType: string | null | undefined): AttackVfx {
   const style = attackStyleFor(troopType);
   const kind = KIND_BY_STYLE[style];
-  return { kind, effectId: kind === 'arrow' ? 'proj_arrow' : ATTACK_SLASH_EFFECT_ID, style, shots: ATTACK_SHOTS[style] };
+  return { kind, effectId: kind === 'arrow' ? 'proj_arrow' : ATTACK_SLASH_EFFECT_ID, style, shots: attackShotsFor(style, troopType) };
 }
 
 /**
