@@ -42,6 +42,7 @@ import { settleYearEndPrayer } from './AcademyYearTally';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEARS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
 import { buildAcademyRankingRecord, type AcademyRankingRecord } from './AcademyRankingRecord';
 import { graduationTitleIdOf } from './AcademyGraduationTitle';
+import { pickTeacherGratitude, type AcademyTeacherGratitude } from './AcademyTeacherGratitude';
 
 /** 結算步驟 id；順序固定，見 ACADEMY_SETTLE_ORDER */
 export type AcademySettleStepId = 'prayer' | 'rating' | 'mentor' | 'factors';
@@ -149,6 +150,8 @@ export interface AcademyGraduationSettleResult {
     readonly ranking: AcademySettleRankingPart;
     /** 學府結業稱號 id（依學府與評級查表）；查無（學府不在表內）為 null；已寫進 general.academyGraduationTitleId */
     readonly graduationTitleId: string | null;
+    /** 師恩：羈絆最高的教官（只存 id 與羈絆）；沒有教官或最高羈絆為 0 時為 null */
+    readonly teacherGratitude: AcademyTeacherGratitude | null;
     readonly steps: readonly AcademySettleStepNote[];
 }
 
@@ -267,6 +270,7 @@ export function settleAcademyGraduation(
         factors: { graduation, inherited },
         ranking: { record: rankingRecord, written: rankingWritten },
         graduationTitleId,
+        teacherGratitude: pickTeacherGratitude(mentorState.entries),
         steps,
     };
 }
