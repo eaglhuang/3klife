@@ -700,6 +700,13 @@
       "mid": "calm",
       "high": "calm",
       "adjust": []
+    },
+    {
+      "contexts": ["academy-mentor-class-specialty"],
+      "low": "pride",
+      "mid": "pride",
+      "high": "pride",
+      "adjust": []
     }
   ],
   "recentEvents": {
@@ -1581,6 +1588,12 @@
       "interactionType": "daily_chat",
       "scenes": [
         "lobby"
+      ]
+    },
+    "academy-mentor-class-specialty": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
       ]
     }
   }
