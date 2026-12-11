@@ -81,6 +81,13 @@ import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/sy
 import { readGoddessPrayerResults, type AcademyGoddessPrayerResult } from '../../core/systems/nurture/AcademyGoddessPrayer';
 import { buildAcademyGoddessPrayerView, type AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
 import { buildPrayerFxPlan, resultForFx, type PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
+import {
+    ACADEMY_OUTING_MENU_ITEM_IDS,
+    ACADEMY_OUTING_MENU_SLOTS,
+    buildAcademyOutingMenuModel,
+    pickAcademyOutingMenuItem,
+    type AcademyOutingMenuPickId,
+} from './AcademyOutingMenuView';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -244,6 +251,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _facilityLevelSeen: number | null = null;
     /** 學識點帳本面板是否打開 */
     private _ledgerOpen = false;
+    /** 外出／療養選單是否打開（outingwire）；選完一項即收起 */
+    private _outingOpen = false;
     /** 剛產生、尚未按確定的女神祈禱；panel＝結果面板是否已顯示（有演出時要等演出結束） */
     private _prayer: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan; panel: boolean } | null = null;
     /** 結業結算被祈禱面板擋住，等玩家確認祈禱後再開 */
@@ -288,6 +297,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcSummerCamp', handler: () => { void this.startSummerCamp(); } },
             { buttonId: 'btnAcLedger', handler: () => this.toggleLedger() },
             { buttonId: 'btnAcLedgerClose', handler: () => this.toggleLedger(false) },
+            { buttonId: 'btnAcOuting', handler: () => this.openOuting() },
+            { buttonId: 'outingMenuClose', handler: () => this.closeOuting() },
+            ...Array.from({ length: ACADEMY_OUTING_MENU_SLOTS }, (_, i) => ({ buttonId: `outingItem${i}`, handler: () => { void this.pickOuting(i); } })),
             { buttonId: 'btnAcPrayerOk', handler: () => { void this.dismissPrayer(); } },
             { buttonId: 'btnAcConfirm', handler: () => { void this.confirm(); } },
             { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
@@ -330,6 +342,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._resetPrayer();
         this._line = '';
         this._ledgerOpen = false;
+        this._outingOpen = false;
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
@@ -696,6 +709,39 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._refreshInterrupt();
     }
 
+    /** 外出／療養入口：只在可操作的回合打開選單（outingwire） */
+    public openOuting(): void {
+        if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
+        this._outingOpen = true;
+        this._refreshSession();
+    }
+
+    public closeOuting(): void {
+        this._outingOpen = false;
+        this._refreshSession();
+    }
+
+    /**
+     * 選單某一列：能去才會執行（判定沿用 pickAcademyOutingMenuItem）。
+     * 去處走 OUTING（選定去處放 selectedOptionId），療養走 RECUPERATE；結果由 act() 統一落盤與收尾。
+     */
+    public async pickOuting(index: number): Promise<void> {
+        const snap = this._snapshot();
+        if (!this._outingOpen || !snap) return;
+        const id = ACADEMY_OUTING_MENU_ITEM_IDS[index];
+        if (id === undefined) return;
+        // 教官羈絆來源尚未接線，庭園暫時不開放（待接線後改傳實際值）
+        const model = buildAcademyOutingMenuModel(snap, { tutorBondUnlocked: false });
+        pickAcademyOutingMenuItem(model, id, (picked: AcademyOutingMenuPickId) => { void this._commitOuting(picked); });
+    }
+
+    private async _commitOuting(id: AcademyOutingMenuPickId): Promise<void> {
+        this._outingOpen = false;
+        await this.act(id === 'recuperate'
+            ? { actionType: 'RECUPERATE' }
+            : { actionType: 'OUTING', selectedOptionId: id });
+    }
+
     /**
      * 夏訓入口（PROG-2-11584）：第 19～23 回合在主畫面按「開始夏訓」，呼叫引擎 startAcademySummerCamp。
      * 窗口、精力、重入都由引擎判斷；不合條件或落盤失敗就提示並維持原狀。
@@ -774,6 +820,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             guideStep: this._guideStep(snap),
             lineText: this._line,
             ledgerOpen: this._ledgerOpen,
+            outingOpen: this._outingOpen,
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup));
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });

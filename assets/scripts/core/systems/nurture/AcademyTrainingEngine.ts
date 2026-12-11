@@ -905,7 +905,7 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
 }
 
 /**
- * 傳承爆發：回合落在 lineage-burst-config.json 的 burstRounds（現為第 19 回合）、
+ * 傳承爆發：回合落在 lineage-burst-config.json 的 burstRounds（現為第 10、28 回合，12/11 使用者裁定）、
  * 快照帶有爆發資料且該回合還沒爆發過時結算一次。每個觸發者給單一屬性 +N，上限同五維上限。
  * 沒有爆發資料（舊快照）完全不動；擲骰另用存檔種子衍生，不吃引擎訓練亂數。
  */

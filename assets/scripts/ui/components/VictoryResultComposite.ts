@@ -8,7 +8,7 @@
  *
  * 目前未接進 ResultPopupComposite（勝利分支切換屬實作卡 9）；本元件可獨立 show() 測試。
  */
-import { _decorator, Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, Button, Color, Graphics, Label, Layout, Mask, Node, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
@@ -18,6 +18,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planVictoryCelebration, type VictoryConfettiConfig, type VictoryPosePlan } from '../../core/systems/VictoryCelebrationPlan';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
 import { VictoryConfettiPool } from './VictoryConfettiPool';
+import { writeNextStepLine } from './ResultNextStepLine';
 
 const { ccclass } = _decorator;
 
@@ -52,6 +53,9 @@ function hexColor(hex: string, alpha = 255): Color {
 /** 版面中戰利品格數（與 battle-victory-result.json loot.maxVisibleSlots 一致；多出的格不掛載） */
 const LOOT_SLOT_COUNT = 8;
 
+/** 結算卡垂直排列的列間隙數（標題列、主內容、戰報折疊、按鈕列四列） */
+const CARD_FLOW_GAPS = 3;
+
 export interface VictoryResultHandlers {
     onHome?: () => void;
     onAgain?: () => void;
@@ -72,6 +76,10 @@ export class VictoryResultComposite extends CompositePanel {
     private readonly _starDrawn: Array<boolean | null> = [null, null, null];
     private readonly _confetti = new VictoryConfettiPool();
     private _celebrateToken = 0;
+    /** 「下一步建議」文字（PROG-2-11603，與戰敗結算共用 ResultNextStepLine）；null＝不顯示 */
+    private _nextStepText: string | null = null;
+    /** 結算卡原本的列距；沒有建議時把預留高度平分進去 */
+    private _cardBaseSpacing = -1;
 
     /** 掛載（只掛一次）並寫入本場結算。 */
     async show(view: VictoryResultPresentation, handlers: VictoryResultHandlers = {}): Promise<void> {
@@ -199,6 +207,7 @@ export class VictoryResultComposite extends CompositePanel {
         });
 
         this._setAvatar('heroAvatar', view.heroGeneralId, seq);
+        this._applyNextStep();
 
         for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
             const cell = view.exp[i];
@@ -231,6 +240,27 @@ export class VictoryResultComposite extends CompositePanel {
             });
             this._setLootRim(i, drop.rarity);
         }
+    }
+
+    /** 設定下一步建議（已翻譯）；須在 show() 前呼叫。 */
+    setNextStep(text: string | null): void {
+        this._nextStepText = text;
+    }
+
+    /**
+     * 顯示下一步建議一行。版面預留了這一行的高度（mainRow 已縮），沒有建議時把預留高度平分進列距，
+     * 內容不會擠在上方、空白留在底部。
+     */
+    private _applyNextStep(): void {
+        const node = this._binder?.getNode('nextStepLabel');
+        const layout = this._binder?.getNode('victoryCard')?.getComponent(Layout);
+        if (!node || !layout) return;
+        if (this._cardBaseSpacing < 0) this._cardBaseSpacing = layout.spacingY;
+        const base = this._cardBaseSpacing;
+        const taken = writeNextStepLine(node, this._nextStepText, base);
+        const reserved = (node.getComponent(UITransform)?.contentSize.height ?? 0) + base;
+        layout.spacingY = taken > 0 ? base : base + reserved / CARD_FLOW_GAPS;
+        layout.updateLayout();
     }
 
     /** 不可重打（例如年終守城）時藏起「再來一場」 */

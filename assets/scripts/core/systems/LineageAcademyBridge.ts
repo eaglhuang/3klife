@@ -143,7 +143,7 @@ export function applyAcademyBonusToRateConfig(
     return Object.freeze({ ...base, teacherRate }) as InheritanceRateConfig;
 }
 
-/* ---------- 傳承爆發（第 19 回合）轉接：學府入口 → 學府引擎的選填欄位 lineageBurst ---------- */
+/* ---------- 傳承爆發（burstRounds：第 10、28 回合）轉接：學府入口 → 學府引擎的選填欄位 lineageBurst ---------- */
 
 /** 爆發用的五項屬性代碼（與學府五維同一套） */
 export type AcademyBurstStatKey = 'str' | 'lea' | 'int' | 'pol' | 'cha';
