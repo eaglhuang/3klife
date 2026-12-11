@@ -565,9 +565,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         snap.seasonEventPending = 'SE_STUDY_CIRCLE';
         snap.mood = 80;
         const view = sessionView({ snapshot: snap, childName: '少主', mode: 'interrupt', settle: null, notice: '', pickedCards: [] });
-        assert.equals('同窗讀書會', view.texts.acGimmickTitle);
-        assert.equals('加入讀書會', view.texts.acEventALabel);
-        assert.equals('回舍安歇', view.texts.acEventBLabel);
+        assert.equals('讀書會缺人手', view.texts.acGimmickTitle);
+        assert.equals('硬著頭皮加入（至少有點心）', view.texts.acEventALabel);
+        assert.equals('裝忙溜回宿舍', view.texts.acEventBLabel);
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB && view.enabled.btnAcEventA && view.enabled.btnAcEventB);
         assert.isFalse(view.actives.acInterruptBox);
         assert.isFalse(view.enabled.btnAcRest);
