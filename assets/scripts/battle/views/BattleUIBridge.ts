@@ -2456,7 +2456,11 @@ export class BattleUIBridge {
     this._stopTileBuffUiWatch = null;
   }
 
-  /** 收起 buff 格說明小卡（PROG-2-11116：回合推進、部署、放招、奧義選擇、戰鬥結束時呼叫） */
+  /** 收起 buff 格說明小卡（PROG-2-11116：回合推進、部署、放招、奧義選擇、戰鬥結束時呼叫）；供 TurnFlowManager 在推進開始時呼叫 */
+  public hideTileBuffInfo(): void {
+    this._hideTileBuffInfo();
+  }
+
   private _hideTileBuffInfo(): void {
     this._unwatchTileBuffUiTaps();
     // 測試用的部分 mock 可能沒有此方法，故用可選呼叫

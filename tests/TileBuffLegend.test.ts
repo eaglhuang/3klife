@@ -170,6 +170,14 @@ export function createTileBuffLegendSuite(): TestSuite {
         assert.isFalse(pointInRect(111, 60, r));
     });
 
+    suite.test('回合推進：TurnFlowManager 開始推進時就呼叫 bridge.hideTileBuffInfo（不等 TurnPhaseChanged）', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/TurnFlowManager.ts'), 'utf8');
+        const block = src.slice(src.indexOf('c.isAdvancingTurn = true;'), src.indexOf('this._syncEndTurnLock();', src.indexOf('c.isAdvancingTurn = true;')));
+        assert.contains(block, 'this.bridge.hideTileBuffInfo?.()');
+        const bridgeSrc = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+        assert.contains(bridgeSrc, 'public hideTileBuffInfo(): void');
+    });
+
     suite.test('i18n：教學第六步 en 編號為 "6."，與其他步驟格式一致；ui.guide.name 四語系保留', () => {
         const en = loadLocale('en');
         assert.isTrue(/^6\. /.test(en['battle.guide.step.tile']), en['battle.guide.step.tile']);
