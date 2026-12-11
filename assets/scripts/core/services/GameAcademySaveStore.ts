@@ -29,6 +29,7 @@ import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger
 import { readSummerCampState } from '../systems/nurture/AcademySummerCamp';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
+import { createEmptyAcademyBorrowLedger, normalizeAcademyBorrowLedger, type AcademyBorrowLedger } from '../systems/nurture/AcademyBorrowedSupport';
 import { createNewOnboardingDone, normalizeOnboardingDone } from '../systems/nurture/AcademyOnboardingGuide';
 import { ACADEMY_RANKING_RECORD_SCHEMA, type AcademyRankingRecord } from '../systems/nurture/AcademyRankingRecord';
 
@@ -37,6 +38,8 @@ export interface PersistedAcademyRecord extends AcademySaveRecord {
     frozenGameTime: GameTimeState;
     /** 新手引導已完成步驟 id（已套用 normalizeOnboardingDone；跳過 = 全部步驟） */
     onboardingDone: string[];
+    /** 好友教官借用帳本（同學年次數與同卡冷卻靠它；舊存檔缺值 → 空帳本；PROG-2-11766） */
+    borrowLedger: AcademyBorrowLedger;
 }
 
 /** GameSession 提供給存檔實作的最小介面（同步讀寫記憶體中的紀錄） */
@@ -337,6 +340,8 @@ export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState
         frozenGameTime,
         // 舊存檔缺欄位 → normalize 補成全部已完成（不打擾舊玩家）
         onboardingDone: normalizeOnboardingDone(record.onboardingDone),
+        // 舊存檔缺帳本 → 空帳本；壞紀錄逐筆丟掉
+        borrowLedger: normalizeAcademyBorrowLedger(record.borrowLedger),
     };
 }
 
@@ -352,7 +357,7 @@ export class GameAcademySaveStore implements IAcademySaveStore {
      * onboardingDone 未帶入時沿用既有紀錄的狀態（引導進度不因學府紀錄改寫而回退）；
      * 沒有既有紀錄時從新遊戲的空進度開始。
      */
-    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[] }): void {
+    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[]; readonly borrowLedger?: AcademyBorrowLedger }): void {
         if (!record || !isValidAcademySnapshot(record.committed)) {
             throw new Error('學府存檔格式錯誤：committed 快照不合格');
         }
@@ -374,6 +379,10 @@ export class GameAcademySaveStore implements IAcademySaveStore {
             acknowledged: record.acknowledged,
             frozenGameTime,
             onboardingDone,
+            // 帳本未帶入時沿用既有紀錄的帳本（引擎寫入不帶帳本，不能把借用紀錄洗掉）
+            borrowLedger: record.borrowLedger !== undefined
+                ? normalizeAcademyBorrowLedger(record.borrowLedger)
+                : existing ? normalizeAcademyBorrowLedger(existing.borrowLedger) : createEmptyAcademyBorrowLedger(),
         });
     }
 

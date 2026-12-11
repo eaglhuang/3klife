@@ -6,7 +6,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots, KID_QUOTE_TEACHER_COUNT } from '../assets/scripts/ui/core/AcademyFlowWiring';
-import { DEFAULT_ACADEMY_BORROW_RULES, borrowedCardKeyOf } from '../assets/scripts/core/systems/nurture/AcademyBorrowedSupport';
+import { DEFAULT_ACADEMY_BORROW_RULES, borrowedCardKeyOf, createEmptyAcademyBorrowLedger } from '../assets/scripts/core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeAcademyBorrowGroupRules } from '../assets/scripts/core/systems/nurture/AcademyBorrowCandidates';
 import { normalizeKidQuoteTriggerConfig } from '../assets/scripts/core/systems/nurture/AcademyKidQuoteTrigger';
 import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, unlockedEntries } from '../assets/scripts/shared/collection/CollectionRules';
@@ -95,6 +95,22 @@ export function createAcademyFlowWiringSuite(): TestSuite {
         assert.isFalse(isEmptyCollectionState(saved));
         assert.equals('W1', unlockedEntries(saved, def, 'dad').join(','));
         assert.equals('0', saved.claimed.k.join(','));
+    });
+
+    suite.test('借用帳本可由存檔帶入，記帳成功時回呼寫回；被規則擋下不回呼', () => {
+        let saved = 0;
+        let last = -1;
+        const seed = { schema: createEmptyAcademyBorrowLedger().schema, records: [{ borrowerId: 'player', ownerId: 'F1', generalId: 'G_A', turn: 1 }] };
+        const rec = createBorrowRecorder({
+            rules: DEFAULT_ACADEMY_BORROW_RULES, snapshots: () => npcFriendSnapshots(FRIENDS), borrowerId: () => 'player', turn: () => 2,
+            initial: seed, onChange: (l) => { saved++; last = l.records.length; },
+        });
+        assert.equals(1, rec.ledger().records.length);
+        const empty = { ownSlots: [null, null, null, null, null], borrowedCardKey: null, borrowedGeneralId: null };
+        // 同卡冷卻中：重開遊戲後帶入的帳本仍擋得住，不回呼
+        rec.onConfirm({ ...empty, borrowedCardKey: borrowedCardKeyOf('F1', 'G_A'), borrowedGeneralId: 'G_A' });
+        assert.equals(0, saved);
+        assert.equals(1, rec.ledger().records.length);
     });
 
     return suite;
