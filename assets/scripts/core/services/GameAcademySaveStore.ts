@@ -20,6 +20,7 @@ import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
 import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
+import { readOpportunityPending } from '../systems/nurture/AcademyOpportunityTrigger';
 import { readAcademyGuideProgress } from '../systems/nurture/AcademyGuideSteps';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
@@ -235,6 +236,12 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     // 季初機遇判定季序：只認非負整數，壞值丟掉（缺值＝尚未判定）
     if (state.opportunityTriggeredSeason !== undefined && !(Number.isInteger(state.opportunityTriggeredSeason) && state.opportunityTriggeredSeason >= 0)) {
         delete state.opportunityTriggeredSeason;
+    }
+    // 待決定的機遇替換：壞值丟掉（缺值＝無待決定）
+    if (state.opportunityPending !== undefined) {
+        const pending = readOpportunityPending(state.opportunityPending);
+        if (pending) state.opportunityPending = pending;
+        else delete state.opportunityPending;
     }
     if (state.academyGuide !== undefined) state.academyGuide = readAcademyGuideProgress(state.academyGuide);
     // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）

@@ -887,6 +887,8 @@ export function applyAcademySeasonOpportunity(state: AcademyStateSnapshot): void
     if ((state.currentTurn - 1) % ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason !== 0) return;
     const season = seasonIndexOf(state.currentTurn);
     if (state.opportunityTriggeredSeason === season) return;
+    // 上一次的替換候選還沒決定時不另判（等玩家決定後再說）
+    if (state.opportunityPending) return;
     const result = triggerSeasonOpportunity({
         state: state.opportunitySkill ?? createOpportunityState(),
         seasonIndex: season,
@@ -896,6 +898,7 @@ export function applyAcademySeasonOpportunity(state: AcademyStateSnapshot): void
     state.opportunityTriggeredSeason = season;
     state.opportunitySkill = result.state;
     state.learnedTactics = result.learnedTactics;
+    if (result.pendingReplace) state.opportunityPending = result.pendingReplace;
     const chronicle = buildOpportunityChronicle(result, state.currentTurn);
     if (chronicle) state.chronicles.push(chronicle);
 }

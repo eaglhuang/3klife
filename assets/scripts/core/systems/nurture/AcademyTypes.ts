@@ -145,7 +145,7 @@ export const ACADEMY_CHRONICLE_YINGCHUAN_KINDS = [
 ] as const;
 
 /** 季初機遇習得（G11）：新增紀錄，舊存檔沒有此 kind */
-export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED'] as const;
+export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED', 'OPPORTUNITY_MISSED'] as const;
 
 export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LEGACY_KINDS,
@@ -188,6 +188,7 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     YC_EVT_CRITIC_DISPUTE: '名士品評異議',
     YC_EVT_FINAL_STRATEGY: '終考：王佐之策',
     OPPORTUNITY_GRANTED: '機遇習得',
+    OPPORTUNITY_MISSED: '機遇錯過',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -243,6 +244,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     mark_forged: '{0} ({1}★)',
     graduation: '修業圓滿',
     opportunity_granted: '季初機緣到了，習得戰法【{0}】',
+    opportunity_missed: '季初機緣到了，戰法格已滿，放棄習得【{0}】',
 } as const;
 
 export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
@@ -367,6 +369,8 @@ export interface AcademyStateSnapshot {
     opportunitySkill?: AcademyOpportunitySkillState;
     /** 最近一次完成季初機遇判定的季序（PROG-2-11615）；缺值為尚未判定，同季不重判 */
     opportunityTriggeredSeason?: number;
+    /** 戰法格滿時抽到、待玩家決定替換或放棄的候選（PROG-2-11615 C 方案）；缺值為無待決定 */
+    opportunityPending?: { candidateId: string; currentTactics: string[] };
     /** 阿米第一年導覽進度（PROG-2-11294 資料與邏輯、PROG-2-11341 接線）；缺值為尚未看過任何一步，見 readAcademyGuideProgress */
     academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */

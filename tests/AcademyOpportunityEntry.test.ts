@@ -10,6 +10,7 @@ import {
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
+import { resolveOpportunityReplace } from '../assets/scripts/core/systems/nurture/AcademyOpportunityTrigger';
 import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function makeSnapshot(worldSeed: string, turn: number): AcademyStateSnapshot {
@@ -108,6 +109,76 @@ export function createAcademyOpportunityEntrySuite(): TestSuite {
         const afterLoad = JSON.stringify(restored);
         applyAcademySeasonOpportunity(restored);
         assert.equals(afterLoad, JSON.stringify(restored));
+    });
+
+    const FULL = ['tactic-spear-phalanx', 'tactic-archer-volley', 'tactic-morale-rally'];
+
+    /** 戰法滿格時在第 10 回合判定，直到抽到待決定的替換候選為止 */
+    function pendingSnapshot(): AcademyStateSnapshot {
+        for (let i = 0; i < 20; i++) {
+            const snap = makeSnapshot(`world-opp-pending-${i}`, 10);
+            snap.learnedTactics = [...FULL];
+            applyAcademySeasonOpportunity(snap);
+            if (snap.opportunityPending) return snap;
+        }
+        throw new Error('測試種子都沒抽到替換候選');
+    }
+
+    suite.test('戰法滿格：季初抽到候選只放 opportunityPending，不自動寫入戰法', () => {
+        const snap = pendingSnapshot();
+        assert.equals(JSON.stringify(FULL), JSON.stringify(snap.learnedTactics));
+        assert.equals(0, grantedChronicles(snap));
+        assert.equals(JSON.stringify(FULL), JSON.stringify(snap.opportunityPending!.currentTactics));
+    });
+
+    suite.test('替換決定：傳戰法 id 即以候選換掉該戰法（原位），並記一筆機遇習得', () => {
+        const snap = pendingSnapshot();
+        const candidate = snap.opportunityPending!.candidateId;
+        const next = resolveOpportunityReplace(snap, FULL[1]);
+        assert.equals(JSON.stringify([FULL[0], candidate, FULL[2]]), JSON.stringify(next.learnedTactics));
+        assert.equals(undefined, next.opportunityPending);
+        assert.equals(1, grantedChronicles(next));
+        assert.equals(candidate, next.chronicles.find((c) => c.kind === 'OPPORTUNITY_GRANTED')!.descArgs![0]);
+        assert.equals(JSON.stringify(FULL), JSON.stringify(snap.learnedTactics), '不改傳入值');
+    });
+
+    suite.test('放棄：傳 null 不換戰法，編年記一筆「錯過」並清掉待決定', () => {
+        const snap = pendingSnapshot();
+        const candidate = snap.opportunityPending!.candidateId;
+        const next = resolveOpportunityReplace(snap, null);
+        assert.equals(JSON.stringify(FULL), JSON.stringify(next.learnedTactics));
+        assert.equals(undefined, next.opportunityPending);
+        const missed = next.chronicles.filter((c) => c.kind === 'OPPORTUNITY_MISSED');
+        assert.equals(1, missed.length);
+        assert.equals(candidate, missed[0].descArgs![0]);
+    });
+
+    suite.test('沒有待決定候選或替換對象不在已學清單：丟錯，不靜默略過', () => {
+        const plain = makeSnapshot('world-opp-none', 10);
+        assert.throws(() => resolveOpportunityReplace(plain, null));
+        const snap = pendingSnapshot();
+        assert.throws(() => resolveOpportunityReplace(snap, 'tactic-not-learned'));
+    });
+
+    suite.test('待決定中不另判新季；決定後下一季可再判', () => {
+        const snap = pendingSnapshot();
+        snap.currentTurn = 19;
+        const before = JSON.stringify(snap);
+        applyAcademySeasonOpportunity(snap);
+        assert.equals(before, JSON.stringify(snap));
+        const cleared = resolveOpportunityReplace(snap, null);
+        applyAcademySeasonOpportunity(cleared);
+        assert.equals(2, cleared.opportunityTriggeredSeason);
+    });
+
+    suite.test('待決定候選存檔讀回後保留，決定結果一致', () => {
+        const snap = pendingSnapshot();
+        const restored = roundTrip(snap);
+        assert.equals(JSON.stringify(snap.opportunityPending), JSON.stringify(restored.opportunityPending));
+        const a = resolveOpportunityReplace(snap, FULL[0]);
+        const b = resolveOpportunityReplace(restored, FULL[0]);
+        assert.equals(JSON.stringify(a.learnedTactics), JSON.stringify(b.learnedTactics));
+        assert.equals(JSON.stringify(a.chronicles), JSON.stringify(b.chronicles));
     });
 
     return suite;
