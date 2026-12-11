@@ -79,9 +79,12 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
-import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
 import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/AcademyLineBank';
+import { pickAcademySummerEvent, type AcademySummerEventPick } from '../../core/systems/nurture/AcademySummerEventPicker';
+import { buildAcademySummerEventPopupModel, academySummerEventPopupView, confirmAcademySummerEventPopup } from './AcademySummerEventPopupView';
+import { applyAcademySummerEvent } from './AcademyFlowWiring';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS, pickAcademySummerCampSelectItem } from './AcademySummerCampSelectView';
 import { dispatchKnowledgeShopTap, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
@@ -227,6 +230,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void;
     /** 換法視窗宿主（#3929）：季初機遇抽到新戰法但戰法格已滿時開啟 */
     mountTacticReplaceHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 夏訓事件彈窗宿主（summerwire #3987）：開始夏訓時抽一則事件，套數值後彈出；沒掛就不抽事件 */
+    mountSummerEventHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 童言觸發（#3920）：回合結算後擲骰；沒接就不觸發 */
     kidQuote?: AcademyFlowKidQuoteDeps;
     /** 祈禱演出逾時保底（毫秒）：超過就強制顯示結果面板與確定鈕；缺值＝演出總長加 5 秒（建議值待 PM 校準） */
@@ -343,6 +348,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _formationConfirmed = false;
     /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
     private _replaceHost: H | null = null;
+    private _summerEventHost: H | null = null;
+    private _summerEventOpen = false;
     private _replace: AcademyTacticReplaceController | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
@@ -428,6 +435,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._deps.mountProgressReviewHost) this._reviewHost = await this._deps.mountProgressReviewHost(reviewBindings);
         if (this._deps.mountSupportFormationHost) this._formationHost = await this._deps.mountSupportFormationHost(formationBindings);
         if (this._deps.mountTacticReplaceHost) this._replaceHost = await this._deps.mountTacticReplaceHost(replaceBindings);
+        if (this._deps.mountSummerEventHost) this._summerEventHost = await this._deps.mountSummerEventHost([{ buttonId: 'summerEventConfirm', handler: () => this.closeSummerEvent() }]);
         this.closeAll();
     }
 
@@ -459,7 +467,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._pendingReviewTurn = null;
         this._formation = null;
         this._replace = null;
-        for (const extra of [this._reviewHost, this._formationHost, this._replaceHost]) if (extra) extra.node.active = false;
+        this._summerEventOpen = false;
+        for (const extra of [this._reviewHost, this._formationHost, this._replaceHost, this._summerEventHost]) if (extra) extra.node.active = false;
         this._selected = null;
         this._deps.stage?.stop();
     }
@@ -937,8 +946,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._busy = true;
         try {
             let next: AcademyStateSnapshot;
+            let eventPick: AcademySummerEventPick | null = null;
             try {
                 next = startAcademySummerCamp(record.committed, policy);
+                // 有彈窗宿主才抽夏訓事件：數值與開始夏訓同一次落盤（夾限在 applyAcademySummerEvent）
+                if (this._summerEventHost) {
+                    const rootKey = next.inheritSeedHex ?? `${next.clanUuid}|${next.childId}|${next.academyId}`;
+                    eventPick = pickAcademySummerEvent(rootKey, next.currentTurn, policy, { mood: clampMood(next.mood), energy: next.energy });
+                    next = applyAcademySummerEvent(next, eventPick);
+                }
             } catch (err) {
                 this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
                 this._deps.toast(this._notice);
@@ -958,6 +974,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._notice = '';
             this._summerSelectOpen = false;
             this._flushPendingReview();
+            if (eventPick) this._openSummerEvent(eventPick);
             await this._sayLine({ kind: 'summer_camp' });
             this._deps.onChanged?.();
         } finally {
@@ -965,6 +982,30 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         this._refreshSession();
         return true;
+    }
+
+    private _openSummerEvent(pick: AcademySummerEventPick): void {
+        const host = this._summerEventHost;
+        if (!host) return;
+        this._deps.apply(host, academySummerEventPopupView(buildAcademySummerEventPopupModel(pick), this._lookup));
+        this._summerEventOpen = true;
+        host.node.active = true;
+        this._deps.bringToFront(host);
+    }
+
+    /** 夏訓事件彈窗的確定鍵：只收起彈窗（數值已在開始夏訓時套用並落盤） */
+    public closeSummerEvent(): void {
+        const host = this._summerEventHost;
+        if (!host || !this._summerEventOpen) return;
+        confirmAcademySummerEventPopup(() => {
+            this._summerEventOpen = false;
+            host.node.active = false;
+        });
+    }
+
+    /** 夏訓事件彈窗目前是否顯示 */
+    public get summerEventOpen(): boolean {
+        return this._summerEventOpen;
     }
 
     /**

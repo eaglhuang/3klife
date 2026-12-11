@@ -5,7 +5,9 @@
  * 童言擁有者＝父母＋兩位傳承師（去重、略過空值）、收藏狀態寫入／讀回與存檔往返。
  */
 import { assert, TestSuite } from './TestRunner';
-import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots, KID_QUOTE_TEACHER_COUNT } from '../assets/scripts/ui/core/AcademyFlowWiring';
+import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import type { AcademySummerEventPick } from '../assets/scripts/core/systems/nurture/AcademySummerEventPicker';
+import { applyAcademySummerEvent, createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots, KID_QUOTE_TEACHER_COUNT } from '../assets/scripts/ui/core/AcademyFlowWiring';
 import { DEFAULT_ACADEMY_BORROW_RULES, borrowedCardKeyOf } from '../assets/scripts/core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeAcademyBorrowGroupRules } from '../assets/scripts/core/systems/nurture/AcademyBorrowCandidates';
 import { normalizeKidQuoteTriggerConfig } from '../assets/scripts/core/systems/nurture/AcademyKidQuoteTrigger';
@@ -95,6 +97,20 @@ export function createAcademyFlowWiringSuite(): TestSuite {
         assert.isFalse(isEmptyCollectionState(saved));
         assert.equals('W1', unlockedEntries(saved, def, 'dad').join(','));
         assert.equals('0', saved.claimed.k.join(','));
+    });
+
+    suite.test('夏訓事件套數值：五維夾在 0～上限、心情與精力夾限，不改傳入快照', () => {
+        const base = { stats: { str: 498, lea: 2, int: 100, pol: 100, cha: 100 }, energy: 98, mood: 99 } as unknown as AcademyStateSnapshot;
+        const pick = { id: 'E', venue: 'WU', titleKey: 't', lineKey: 'l', statDelta: { str: 10, lea: -10 }, moodDelta: 8, energyDelta: 9 } as unknown as AcademySummerEventPick;
+        const out = applyAcademySummerEvent(base, pick);
+        assert.equals(500, out.stats.str);
+        assert.equals(0, out.stats.lea);
+        assert.equals(100, out.energy);
+        assert.equals(100, out.mood);
+        assert.equals(498, base.stats.str, '原快照不被修改');
+        const low = applyAcademySummerEvent({ ...base, energy: 1, mood: 1 } as AcademyStateSnapshot, { ...pick, moodDelta: -50, energyDelta: -50 } as AcademySummerEventPick);
+        assert.equals(0, low.energy);
+        assert.equals(0, low.mood);
     });
 
     return suite;
