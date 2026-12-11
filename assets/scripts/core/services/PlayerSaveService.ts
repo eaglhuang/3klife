@@ -9,7 +9,7 @@ import type { MissionSaveV2 } from '../mission/MissionTypes';
 import { normalizeGovernanceBoosts, type ActiveGovernanceBoost } from '../systems/GovernanceEfficiencyItem';
 import { normalizeSeasonPersonalityState, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
 import { normalizeChronicleArchive, normalizeSeasonChronicle, type SeasonChronicleState } from '../systems/SeasonChronicle';
-import { normalizeLineageQueue, type LineageMilestone } from '../systems/LineageMilestones';
+import { normalizeFactorFeedbackShownIds, normalizeLineageQueue, type LineageMilestone } from '../systems/LineageMilestones';
 import { normalizeLineageSlice, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
 import type { InfusionRecord } from '../systems/DuplicatePullRouting';
 import { normalizeMarriageProposal, type MarriageProposal } from '../systems/MarriageProposal';
@@ -389,6 +389,8 @@ export interface PlayerSaveSnapshot {
     seasonChronicleArchive?: SeasonChronicleState[];
     /** 代際傳承里程碑隊列（PROG-2-2204）；後加的選填欄位，舊檔讀回為空 */
     lineageQueue?: LineageMilestone[];
+    /** 第二代因子回饋彈窗已看過的子嗣 id；後加的選填欄位，舊檔讀回為空（PROG-2-11578） */
+    factorFeedbackShownIds?: string[];
     /** 傳承分區（開蒙紀錄、傳承次數；PROG-2-11054）；全空不寫入，舊檔缺鍵讀回 LINEAGE_SAVE_DEFAULT */
     lineage?: LineageSaveSlice;
     /** 他國 AI 勢力狀態；後加的選填欄位，舊檔讀回為初始勢力（PROG-2-1088） */
@@ -829,6 +831,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.seasonChronicle ? { seasonChronicle: normalizeSeasonChronicle(snapshot.seasonChronicle) } : {}),
         ...(snapshot.seasonChronicleArchive ? { seasonChronicleArchive: normalizeChronicleArchive(snapshot.seasonChronicleArchive) } : {}),
         ...(snapshot.lineageQueue ? { lineageQueue: normalizeLineageQueue(snapshot.lineageQueue) } : {}),
+        ...(normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds).length > 0 ? { factorFeedbackShownIds: normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds) } : {}),
         ...(lineageSaveField(snapshot.lineage) ? { lineage: lineageSaveField(snapshot.lineage)! } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),

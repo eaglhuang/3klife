@@ -1,5 +1,12 @@
 {
     "result.nextStep.retreat": "撤退也是一種學習！先去學府培養武將，下次帶更強的人再來。",
+    "result.nextStep.defeat.noSortie": "下一場記得讓主將出陣，全軍攻擊加倍，就有機會贏。",
+    "result.nextStep.defeat.generalFell": "換一位更耐打的主將，或帶回復戰法；主將血量剩一半就先退後。",
+    "result.nextStep.defeat.underDeploy": "先去練兵，每回合把部隊派滿；也可換克制敵軍的兵種。",
+    "result.nextStep.defeat.idleUltimate": "奧義怒氣滿了就放，別留著，一發就可能翻盤。",
+    "result.nextStep.defeat.outmatched": "敵軍比較強：先去學府培養武將、練兵，或換克制敵軍的兵種再來。",
+    "result.nextStep.defeat.timeUp": "別打太保守：集中兵力衝破一路，主將也要上場。",
+    "result.nextStep.defeat.closeFight": "雙方差不多：換一條主攻路線，集中兵力打穿一路。",
     "result.nextStep.loss": "這次輸了沒關係，去學府培養一下武將，再來挑戰。",
     "result.nextStep.draw": "差一點就贏了！再打一場試試看。",
     "result.nextStep.levelUp": "武將升級了！去學府培養一下，讓他更上一層。",

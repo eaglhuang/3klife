@@ -7,10 +7,13 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     NEXT_STEP_HINT_CONFIG,
+    nextStepFactsFromDefeat,
     nextStepFactsFromRewards,
     resolveNextStepHint,
+    type DefeatCauseId,
     type NextStepFacts,
 } from '../assets/scripts/core/systems/VictoryNextStepHint';
+import { diagnoseDefeat, type DefeatStats } from '../assets/scripts/core/systems/DefeatDiagnosis';
 
 function facts(over: Partial<NextStepFacts> = {}): NextStepFacts {
     return {
@@ -21,6 +24,26 @@ function facts(over: Partial<NextStepFacts> = {}): NextStepFacts {
         leveledUp: false,
         gainedNewItem: false,
         ...over,
+    };
+}
+
+/** 每種敗因對應的建議鍵（與規則 JSON 一致） */
+const DEFEAT_KEYS: Readonly<Record<DefeatCauseId, string>> = {
+    'no-sortie': 'result.nextStep.defeat.noSortie',
+    'general-fell': 'result.nextStep.defeat.generalFell',
+    'under-deploy': 'result.nextStep.defeat.underDeploy',
+    'idle-ultimate': 'result.nextStep.defeat.idleUltimate',
+    'outmatched': 'result.nextStep.defeat.outmatched',
+    'time-up': 'result.nextStep.defeat.timeUp',
+    'close-fight': 'result.nextStep.defeat.closeFight',
+};
+
+/** 打得很正常的一場戰敗統計；各案例只改要觸發的那一項 */
+function normalLoss(over: Partial<DefeatStats> = {}): DefeatStats {
+    return {
+        playerTurns: 10, playerDeploys: 20, deployLimitPerTurn: 2, generalSortied: true,
+        ultimatesUsed: 2, spFullIdleTurns: 0, enemyDeploys: 20,
+        playerGeneralStats: 200, enemyGeneralStats: 200, ...over,
     };
 }
 
@@ -109,6 +132,51 @@ export function createVictoryNextStepHintSuite(): TestSuite {
         });
         for (const k of twKeys) {
             assert.isTrue(tables[3][k] !== tables[0][k], `ja 與 zh-TW 同形：${k}`);
+        }
+    });
+
+    suite.test('戰敗每種敗因各有建議，首戰與非首戰都給（scope=any）', () => {
+        const stats: Record<DefeatCauseId, Partial<DefeatStats>> = {
+            'no-sortie': { generalSortied: false },
+            'general-fell': { cause: 'general' },
+            'under-deploy': { playerDeploys: 4 },
+            'idle-ultimate': { spFullIdleTurns: 3 },
+            'outmatched': { enemyGeneralStats: 400 },
+            'time-up': { cause: 'time-up' },
+            'close-fight': {},
+        };
+        for (const id of Object.keys(DEFEAT_KEYS) as DefeatCauseId[]) {
+            const diagnosis = diagnoseDefeat(normalLoss(stats[id]));
+            assert.equals(diagnosis[0].id, id, `統計應以 ${id} 為第一敗因`);
+            for (const isFirstBattle of [true, false]) {
+                const key = resolveNextStepHint(nextStepFactsFromDefeat(diagnosis, { isFirstBattle, retreated: false }));
+                assert.equals(key, DEFEAT_KEYS[id], `${id}（首戰=${isFirstBattle}）應給 ${DEFEAT_KEYS[id]}`);
+            }
+        }
+    });
+
+    suite.test('戰敗敗因建議優先於首戰通用戰敗句；沒有診斷時首戰退回通用句、非首戰不給', () => {
+        const withCause = nextStepFactsFromDefeat([{ id: 'under-deploy' }], { isFirstBattle: true, retreated: false });
+        assert.equals(resolveNextStepHint(withCause), 'result.nextStep.defeat.underDeploy', '首戰有敗因應給敗因建議');
+        const noDiag = nextStepFactsFromDefeat([], { isFirstBattle: true, retreated: false });
+        assert.equals(resolveNextStepHint(noDiag), 'result.nextStep.loss', '首戰無診斷應退回通用戰敗句');
+        const noDiagLater = nextStepFactsFromDefeat([], { isFirstBattle: false, retreated: false });
+        assert.isTrue(resolveNextStepHint(noDiagLater) === null, '非首戰無診斷不給建議');
+        const retreatLater = nextStepFactsFromDefeat([], { isFirstBattle: false, retreated: true });
+        assert.isTrue(resolveNextStepHint(retreatLater) === null, '非首戰撤退不給建議');
+    });
+
+    suite.test('敗因建議只在戰敗成立：勝利帶敗因欄位不會命中', () => {
+        const key = resolveNextStepHint(facts({ outcome: 'win', defeatCause: 'time-up' }));
+        assert.isTrue(key !== null && !key.startsWith('result.nextStep.defeat.'), `勝利不應命中敗因建議，實得 ${key}`);
+    });
+
+    suite.test('每種敗因都有對應規則，鍵名與上表一致', () => {
+        for (const id of Object.keys(DEFEAT_KEYS) as DefeatCauseId[]) {
+            const rule = NEXT_STEP_HINT_CONFIG.rules.find(r => r.when.defeatCause?.includes(id));
+            assert.isTrue(rule !== undefined, `缺少 ${id} 的規則`);
+            assert.equals(rule?.key, DEFEAT_KEYS[id], `${id} 規則鍵不符`);
+            assert.equals(rule?.scope, 'any', `${id} 規則應為 scope=any`);
         }
     });
 

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "academyId": "ACAD_LONGZHONG",
+  "_note": "隆中草廬學府設定，格式同潁川書院。依 ACAD_05 規格（doc_spec_0307）§2、§3，及血統與家系 README §3 季度表。open=false 表示未開放，本檔不改開放判斷（ACADEMY_ORDER）。所有數值為建議值待 PM 校準；規格未給的教官與季節事件內容為暫定。",
+  "open": false,
+  "courses": ["str", "int", "lea", "pol", "cha"],
+  "statBias": { "str": 15, "int": 15, "lea": 15, "pol": 15, "cha": 15 },
+  "featureBonus": {
+    "_note": "八門羅盤：每回合順時針轉一門。multiplierPct 為百分比整數（200 = ×2.0）。建議值待 PM 校準。",
+    "compassOrder": ["LIFE", "BRIGHT", "HARM", "CLOSE", "REST", "DEATH", "SHOCK", "OPEN"],
+    "partsPerTrain": 1,
+    "gates": {
+      "LIFE": { "nameKey": "ui.academy.longzhong.gate.LIFE", "multiplierPct": 100, "extraEnergyCost": -20, "healsInjury": true },
+      "BRIGHT": { "nameKey": "ui.academy.longzhong.gate.BRIGHT", "multiplierPct": 180, "partDropMultiplier": 2 },
+      "HARM": { "nameKey": "ui.academy.longzhong.gate.HARM", "multiplierPct": 190, "extraEnergyCost": 10 },
+      "CLOSE": { "nameKey": "ui.academy.longzhong.gate.CLOSE", "multiplierPct": 80, "avoidsNegativeEvents": true },
+      "REST": { "nameKey": "ui.academy.longzhong.gate.REST", "multiplierPct": 110, "willTrial": true },
+      "DEATH": { "nameKey": "ui.academy.longzhong.gate.DEATH", "multiplierPct": 110, "willTrial": true },
+      "SHOCK": { "nameKey": "ui.academy.longzhong.gate.SHOCK", "multiplierPct": 110, "willTrial": true },
+      "OPEN": { "nameKey": "ui.academy.longzhong.gate.OPEN", "multiplierPct": 200 }
+    }
+  },
+  "inventions": [
+    {
+      "id": "WOODEN_OX",
+      "nameKey": "ui.academy.longzhong.invention.WOODEN_OX",
+      "cost": { "gears": 2, "mortises": 2 },
+      "rewards": { "lea": 30, "pol": 30 }
+    },
+    {
+      "id": "REPEATING_CROSSBOW",
+      "nameKey": "ui.academy.longzhong.invention.REPEATING_CROSSBOW",
+      "cost": { "springs": 2, "gears": 2 },
+      "rewards": { "str": 30, "lea": 30 }
+    },
+    {
+      "id": "EIGHT_FORMATION_TABLE",
+      "nameKey": "ui.academy.longzhong.invention.EIGHT_FORMATION_TABLE",
+      "cost": { "gears": 2, "mortises": 2, "springs": 2 },
+      "rewards": { "str": 25, "int": 25, "lea": 25, "pol": 25, "cha": 25 }
+    }
+  ],
+  "graduationOutputs": [
+    {
+      "id": "TAC_BAZHEN_XUANJI",
+      "kind": "tactic",
+      "condition": { "stat": "lea", "min": 85, "inventionId": "EIGHT_FORMATION_TABLE" },
+      "conditionKey": "ui.academy.longzhong.grad.cond.EIGHT_ARRAY"
+    },
+    {
+      "id": "TAC_SHENJI_LIANNU",
+      "kind": "tactic",
+      "condition": { "stat": "str", "min": 85, "inventionId": "REPEATING_CROSSBOW" },
+      "conditionKey": "ui.academy.longzhong.grad.cond.REPEATING_CROSSBOW"
+    },
+    {
+      "id": "TRT_QIAOJIANG_TIANGONG",
+      "kind": "trait",
+      "_note": "特質 id 尚未在任何特質表定義，待 PM 指定後補定義",
+      "condition": { "allStatsMin": 70, "allInventions": true },
+      "conditionKey": "ui.academy.longzhong.grad.cond.TIANGONG"
+    }
+  ],
+  "mentors": [
+    { "generalId": "zhuge-liang", "specialty": "int", "_note": "規格 §1 點名；專長為暫定，待 PM 指定" },
+    { "generalId": "huang-yue-ying", "specialty": "pol", "_note": "規格 §1 點名；專長為暫定，待 PM 指定" }
+  ],
+  "seasonEvents": {
+    "seasonNameKey": "ui.academy.longzhong.season.name",
+    "years": [13, 15],
+    "_note": "年份區間取自血統與家系 README §3 季度表（建議值待 PM 校準）。事件內容規格未給，以下為引用占位。",
+    "refs": [
+      {
+        "id": "EVT_LONGZHONG_GUEST_LECTURE",
+        "nameKey": "ui.academy.longzhong.season.guest_lecture",
+        "status": "事件內容待 PM 指定"
+      }
+    ]
+  }
+}

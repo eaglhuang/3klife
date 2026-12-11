@@ -177,7 +177,7 @@ import { prisonTreasureLine } from '../systems/PrisonerOfWar';
 import { governanceBoostMultiplier, normalizeGovernanceBoosts, planGovernanceBoost, type ActiveGovernanceBoost, type GovernanceBoostRejectReason } from '../systems/GovernanceEfficiencyItem';
 import { applyEncounterToRoster, archiveSeasonChronicle, chronicleShouldOpen, cityEncounterDef, cityEncounterNeedsLead, cityEncounterShortfall, copySeasonChronicle, EMPTY_SEASON_CHRONICLE, normalizeChronicleArchive, normalizeSeasonChronicle, synthesizeSeasonChronicle, type ChronicleTrigger, type SeasonChronicleState } from '../systems/SeasonChronicle';
 import { ITEM_WOOD } from '../systems/ItemDef';
-import { applyGraspChoice, comingOfAgeCrossings, enqueueLineageMilestones, graspItemDef, isMilestoneValid, normalizeLineageQueue, type GraspItemId, type LineageGeneral, type LineageMilestone } from '../systems/LineageMilestones';
+import { applyGraspChoice, comingOfAgeCrossings, enqueueLineageMilestones, graspItemDef, isMilestoneValid, normalizeFactorFeedbackShownIds, normalizeLineageQueue, type GraspItemId, type LineageGeneral, type LineageMilestone } from '../systems/LineageMilestones';
 import { EMPTY_SEASON_PERSONALITY_STATE, normalizeSeasonPersonalityState, rollSeasonPersonalityEvents, seasonEventDef, seasonEventFarmMultiplier, seasonEventShortfall, strAfterExp, SEASON_PERSONALITY_TUNING, type SeasonEventInstance, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
 import { governanceEventLine, governanceOutputMultiplier, governanceReportLine, normalizeGovernanceEvent, rollGovernanceEvent, type ActiveGovernanceEvent } from '../systems/GovernanceEvents';
 import { EMPTY_DOMESTIC_LOG, normalizeDomesticLog, runDomesticTask, type DomesticSeasonLog, type DomesticStats, type DomesticTaskResult } from '../systems/DomesticTasks';
@@ -1290,6 +1290,8 @@ export class GameSession implements AcademyRecordPort {
     private _chronicleRandom: RandomSource | null = null;
     // 代際傳承里程碑隊列（LOOP-04，PROG-2-2204）：抓周、及冠依序處理，隨存檔
     private _lineageQueue: LineageMilestone[] = [];
+    /** 第二代因子回饋彈窗已看過的子嗣 id（隨存檔；重啟或換存檔後不再重彈，PROG-2-11578） */
+    private _factorFeedbackShownIds: string[] = [];
     /** 傳承分區（開蒙紀錄與傳承次數，PROG-2-11178）；存檔欄位 lineage */
     private _lineage: LineageSaveSlice = normalizeLineageSlice(undefined);
     /** 開蒙紀錄與傳承次數（唯讀，傳承頁用） */
@@ -4079,6 +4081,8 @@ export class GameSession implements AcademyRecordPort {
         this._chronicleArchive = [];
         this._loginStartedNewDay = false;
         this._lineageQueue = [];
+        this._factorFeedbackShownIds = [];
+        this._outingBondAppliedKeys = new Set<string>();
         this._lineage = normalizeLineageSlice(undefined);
         this._rivals = this._withRivalOfficers(createRivalWorld());
         this._mercenaries = createEmptyMercenaryBundle();
@@ -4955,6 +4959,18 @@ export class GameSession implements AcademyRecordPort {
         return { ...head, generalName: general?.name ?? head.generalId };
     }
 
+    /** 第二代因子回饋彈窗是否已看過（PROG-2-11578） */
+    public isFactorFeedbackShown(generalId: string): boolean {
+        return this._factorFeedbackShownIds.includes(generalId);
+    }
+
+    /** 記下第二代因子回饋彈窗已看過；隨存檔，自動存檔開著時立即落盤 */
+    public async markFactorFeedbackShown(generalId: string): Promise<void> {
+        if (this._factorFeedbackShownIds.includes(generalId)) return;
+        this._factorFeedbackShownIds = [...this._factorFeedbackShownIds, generalId];
+        if (this._autoSave && this._save) await this.save();
+    }
+
     /** 抓周三選一：隊首須為抓周；兩項屬性 ×1.1 寫回名冊並移出隊列，自動存檔 */
     public async chooseGrasp(itemId: GraspItemId): Promise<{ ok: true; line: string } | { ok: false; reason: 'none' }> {
         const head = this.pendingLineageMilestone;
@@ -5400,6 +5416,14 @@ export class GameSession implements AcademyRecordPort {
         this._setAcademyRecord(record ? this._applyOutingBondWrites(record) : null);
     }
 
+    /** 存檔紀錄裡已套用過的外出好感冪等鍵（鍵扣掉尚未套用的待寫項目）（PROG-2-11578） */
+    private _appliedOutingBondKeysOf(record: PersistedAcademyRecord | null): Set<string> {
+        const committed = record?.committed;
+        const keys = committed?.outingBondWriteKeys ?? [];
+        const pending = committed?.outingBondFavorWrites?.length ?? 0;
+        return new Set(keys.slice(0, Math.max(0, keys.length - pending)));
+    }
+
     /**
      * 外出相遇好感寫入（PROG-2-11561）：快照的 outingBondFavorWrites 逐筆交給 giftToFemale 套到送禮好感，
      * 套用後從快照清空（回傳新紀錄，不改傳入物件）。寫入與冪等鍵一一對應（同一批相遇同時追加），
@@ -5412,10 +5436,7 @@ export class GameSession implements AcademyRecordPort {
         const keys = committed.outingBondWriteKeys ?? [];
         const offset = keys.length - writes.length;
         // 已套用的鍵：目前存著的紀錄裡，待寫項目以外的冪等鍵（讀檔後重寫舊快照也擋得住）＋本場已套用的鍵
-        const stored = this._academyRecord?.committed;
-        const storedKeys = stored?.outingBondWriteKeys ?? [];
-        const storedPending = stored?.outingBondFavorWrites?.length ?? 0;
-        const appliedBefore = new Set(storedKeys.slice(0, Math.max(0, storedKeys.length - storedPending)));
+        const appliedBefore = this._appliedOutingBondKeysOf(this._academyRecord);
         writes.forEach((write, i) => {
             const key = offset >= 0 ? keys[offset + i] : `${i}|${write.generalId}|${write.giftValue}`;
             if (appliedBefore.has(key) || this._outingBondAppliedKeys.has(key)) return;
@@ -9423,6 +9444,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._seasonChronicle.season >= 0 ? { seasonChronicle: copySeasonChronicle(this._seasonChronicle) } : {}),
             ...(this._chronicleArchive.length > 0 ? { seasonChronicleArchive: this._chronicleArchive.map(copySeasonChronicle) } : {}),
             ...(this._lineageQueue.length > 0 ? { lineageQueue: this._lineageQueue.map((m) => ({ ...m })) } : {}),
+            ...(this._factorFeedbackShownIds.length > 0 ? { factorFeedbackShownIds: [...this._factorFeedbackShownIds] } : {}),
             lineage: normalizeLineageSlice(this._lineage),
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
@@ -9735,7 +9757,10 @@ export class GameSession implements AcademyRecordPort {
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);
         this._family.restore(snapshot.familyState);
-        this._setAcademyRecord(normalizeAcademyRecord(snapshot.academy, snapshot.gameTime));
+        const academyRecord = normalizeAcademyRecord(snapshot.academy, snapshot.gameTime);
+        // 外出好感冪等鍵依讀入的存檔紀錄重建，不沿用上一份存檔的記憶（PROG-2-11578）
+        this._outingBondAppliedKeys = this._appliedOutingBondKeysOf(academyRecord);
+        this._setAcademyRecord(academyRecord);
         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
@@ -9865,6 +9890,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonChronicle = normalizeSeasonChronicle(snapshot.seasonChronicle);
         this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
+        this._factorFeedbackShownIds = normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds);
         this._lineage = normalizeLineageSlice(snapshot.lineage);
         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
         this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;

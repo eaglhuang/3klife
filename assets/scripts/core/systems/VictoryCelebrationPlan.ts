@@ -53,6 +53,11 @@ export const VICTORY_BURST_RATIO = 0.33;
 /** 爆開起點：標題兩側（橫向比例）與標題高度（由上緣起算的比例） */
 export const VICTORY_BURST_ORIGIN_X = 0.22;
 export const VICTORY_BURST_ORIGIN_Y = 0.12;
+/**
+ * 一般落下片的起始延遲基準（秒）：開場 0.4 秒內只有爆開片在標題列附近飛，不讓落下片在 0.3 秒時
+ * 掃過左側「主將」等面板標籤（PROG-2-11610）。
+ */
+export const VICTORY_FALL_DELAY_BASE_SEC = 0.4;
 
 function pieceShape(i: number): { shape: 'strip' | 'square'; w: number; h: number } {
     if (i % 3 === 2) {
@@ -107,7 +112,7 @@ export function planVictoryConfetti(config: VictoryConfettiConfig, reduceMotion:
             });
             continue;
         }
-        const delay = (i % 6) * 0.1;
+        const delay = VICTORY_FALL_DELAY_BASE_SEC + (i % 6) * 0.1;
         const fall = Math.min(1.2 + ((i * 3) % 5) * 0.2, total - delay);
         specs.push({
             x,

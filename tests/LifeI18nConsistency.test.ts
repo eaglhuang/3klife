@@ -76,7 +76,9 @@ export function createLifeI18nConsistencySuite(): TestSuite {
     // 515＝514 加上 PROG-2-11211 第七批戰場 i18n 新增的 1 筆日文同形鍵；上限取剛好所需數
     // 516＝515 加上 PROG-2-11350 學府修業畫面接線新增的 1 筆日文同形鍵
     // 519＝516 加上勝利結算「全部」（ui.result.victory.loot.all）與戰利品名「木材」「石材」，三者日文同字（PROG-2-11545）；上限取剛好所需數
-    const JA_SAME_AS_ZHTW_CEILING = 519;
+    // 530＝519 加上隆中草廬八門與發明名日文同字（生門、景門、傷門、杜門、休門、死門、驚門、開門、木牛流馬、諸葛連弩、八陣演武沙盤，PROG-2-11623）；上限取剛好所需數
+    // 537＝530 加上幽州／江東／洛陽學府的日文同字名（尚書、春秋、九品寒士、七品秀才、三品公卿子弟、艨艟衝鋒陣、赤馬走舸火攻陣，PROG-2-11647）；上限取剛好所需數
+    const JA_SAME_AS_ZHTW_CEILING = 537;
 
     suite.test('四語系總檔鍵集合與 zh-TW 一致（無缺、無多）', () => {
         for (const lang of LANGS) {
