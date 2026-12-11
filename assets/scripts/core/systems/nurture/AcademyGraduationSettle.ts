@@ -42,7 +42,7 @@ import { settleYearEndPrayer } from './AcademyYearTally';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEARS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
 import { buildAcademyRankingRecord, type AcademyRankingRecord } from './AcademyRankingRecord';
 import { graduationTitleIdOf } from './AcademyGraduationTitle';
-import { pickTeacherGratitude, type AcademyTeacherGratitude } from './AcademyTeacherGratitude';
+import { pickTeacherGratitude, readTeacherGratitude, type AcademyTeacherGratitude } from './AcademyTeacherGratitude';
 
 /** 結算步驟 id；順序固定，見 ACADEMY_SETTLE_ORDER */
 export type AcademySettleStepId = 'prayer' | 'rating' | 'mentor' | 'factors';
@@ -235,9 +235,13 @@ export function settleAcademyGraduation(
     }
     // 稱號：依學府與評級查表，寫進武將（道場傳承資料由 LineageAcademyBridge 讀取，接法同結業因子）
     const graduationTitleId = graduationTitleIdOf(grade, snapshot.academyId);
-    const resultGeneral: GeneralConfig = graduationTitleId
-        ? { ...graduation.general, academyGraduationTitleId: graduationTitleId }
-        : graduation.general;
+    // 師恩：同樣寫進武將（結業清學府紀錄後仍在）；重入時沿用武將身上既有的師恩
+    const teacherGratitude = pickTeacherGratitude(mentorState.entries) ?? readTeacherGratitude(general.academyTeacherGratitude);
+    const resultGeneral: GeneralConfig = {
+        ...graduation.general,
+        ...(graduationTitleId ? { academyGraduationTitleId: graduationTitleId } : {}),
+        ...(teacherGratitude ? { academyTeacherGratitude: teacherGratitude } : {}),
+    };
     const finalSnapshot: AcademyStateSnapshot = {
         ...ready,
         graduatedFactors: (graduation.graduationFactors ?? []).map((f) => ({ ...f })),
@@ -270,7 +274,7 @@ export function settleAcademyGraduation(
         factors: { graduation, inherited },
         ranking: { record: rankingRecord, written: rankingWritten },
         graduationTitleId,
-        teacherGratitude: pickTeacherGratitude(mentorState.entries),
+        teacherGratitude,
         steps,
     };
 }
