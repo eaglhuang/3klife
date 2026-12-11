@@ -12,6 +12,7 @@ import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCar
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import { chainSegmentAsSeasonDef } from '../../core/systems/nurture/AcademyEventChain';
+import type { AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { academyHomeView } from './AcademyHomeView';
 import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
 import { chronicleLineText } from './AcademyChronicleText';
@@ -422,6 +423,8 @@ export interface AcademySettleSummary {
     awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
     pointsBefore: number;
     pointsAfter: number;
+    /** 期中、期末結算時同窗勁敵的比分與台詞（沒有考試或未知學府為 undefined） */
+    rival?: AcademyRivalResult;
     /** 這一步新增的師承提示（級數為結算後） */
     hintsGained: AcademyHintRow[];
     /** 上次結算沒按確認就離開（由 recover 帶回），直接顯示結果 */
@@ -545,6 +548,11 @@ export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<Acade
     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
     if (settle.awaken) {
         lines.push(academyTextOf(lookup, `${K}settle.awaken`, statLabelText(lookup, settle.awaken.stat), settle.awaken.skillPoints, settle.awaken.trainGainPct - 100));
+    }
+    if (settle.rival) {
+        const r = settle.rival;
+        lines.push(academyTextOf(lookup, `${K}settle.rival.${r.exam}.${r.outcome}`, academyTextOf(lookup, r.rivalNameKey), r.rivalScore, r.playerScore));
+        lines.push(academyTextOf(lookup, r.lineKey));
     }
     if (settle.pointsAfter !== settle.pointsBefore) lines.push(academyTextOf(lookup, `${K}settle.points`, settle.pointsBefore, settle.pointsAfter));
     const hintLine = academyHintLineText(lookup, settle.hintsGained, tacticName);

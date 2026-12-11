@@ -43,6 +43,7 @@ import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
 import { battleTr } from '../../core/managers/BattleTr';
+import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
@@ -374,7 +375,7 @@ export class BattleScene extends Component {
       // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
       await this._qaGrantTallyCards();
       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
-      this.battleScenePanel?.setCards(handLoadout.cards);
+      this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
       this.battleScenePanel?.setUltimateSkills(buildUltimateSkills(pg));
       SceneLoadProgress.step();
@@ -485,7 +486,8 @@ export class BattleScene extends Component {
           getCellWorldPosition: (lane, depth) => this.boardRenderer?.getCellWorldPosition(lane, depth) ?? null,
           getBoardCamera: () => this.getMainCamera(),
           raycastCell: (x, y) => this._raycastBoardCell(x, y),
-          setBoardHover: (cell) => this.boardRenderer?.setDeployHoverCell(cell),
+          getInfoPanelSpan: () => this.battleScenePanel?.getUnitInfoSpan?.() ?? null,
+          setInfoPanelBottomLimit: (y) => this.battleScenePanel?.setUnitInfoBottomLimit?.(y),
         });
       }
       this._deployPanelRuntime?.registerDragHoverCallback?.((point) => this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null));

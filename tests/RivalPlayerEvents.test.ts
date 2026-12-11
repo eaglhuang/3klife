@@ -93,6 +93,40 @@ export function createRivalPlayerEventsSuite(): TestSuite {
         assert.isTrue(prefersTradeOverAlliance(axes(70, 50)));
     });
 
+    suite.test('提交易門檻邊界：貪婪減榮譽恰 20 改交易，差 19 仍結盟；缺單一軸時以 50 計', () => {
+        assert.isFalse(prefersTradeOverAlliance(undefined));
+        assert.isFalse(prefersTradeOverAlliance({ greed: 69, honor: 50 }));
+        assert.isTrue(prefersTradeOverAlliance({ greed: 70, honor: 50 }));
+        assert.isTrue(prefersTradeOverAlliance({ honor: 30 }));
+        assert.isTrue(prefersTradeOverAlliance({ greed: 70 }));
+        assert.isFalse(prefersTradeOverAlliance({ greed: 100, honor: 81 }));
+    });
+
+    suite.test('只提議交易但玩家糧草不足（未達 600）時不產生提議；糧草足夠才提交易', () => {
+        const base = createRivalWorld();
+        const world = withNation('shu', { relation: 10, resources: { ...(base.nations.find((n) => n.id === 'shu') as NationState).resources!, gold: 5000 } });
+        assert.equals(undefined, nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 500 }, () => 0).world, 'shu').proposal);
+        assert.equals('TRADE', nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 600 }, () => 0).world, 'shu').proposal?.kind);
+    });
+
+    suite.test('南蠻掠奪季數邊界：第 0 季與非 6 倍數季不掠奪；滅亡的南蠻不掠奪', () => {
+        const world = createRivalWorld();
+        assert.equals(0, resolveRivalPlayerEvents(world, 0, PLAYER, () => 0.99).foodLost);
+        assert.equals(0, resolveRivalPlayerEvents(world, RAID_TUNING.intervalSeasons + 1, PLAYER, () => 0.99).foodLost);
+        assert.equals(0, resolveRivalPlayerEvents(withNation('nanman', { fallen: true, territories: 0 }), RAID_TUNING.intervalSeasons, PLAYER, () => 0.99).foodLost);
+    });
+
+    suite.test('掠奪損失取整為 0 時不產生掠奪損失；缺性格的南蠻沿用倍率 1', () => {
+        const world = createRivalWorld();
+        const tiny = resolveRivalPlayerEvents(world, RAID_TUNING.intervalSeasons, { troops: 5, food: 5 }, () => 0.99);
+        assert.equals(0, tiny.foodLost);
+        assert.equals(0, tiny.troopsLost);
+        const noRaiderAxes = resolveRivalPlayerEvents(world, RAID_TUNING.intervalSeasons, PLAYER, () => 0.99, {});
+        assert.equals(Math.floor(PLAYER.food * RAID_TUNING.foodRate), noRaiderAxes.foodLost);
+        assert.equals(1, raidScaleOf(undefined));
+        assert.equals(1.25, raidScaleOf(75));
+    });
+
     suite.test('滅亡狀態可存讀檔', () => {
         const world = withNation('wei', { territories: 0, fallen: true });
         const loaded = normalizeRivalWorld(JSON.parse(JSON.stringify(world)));
