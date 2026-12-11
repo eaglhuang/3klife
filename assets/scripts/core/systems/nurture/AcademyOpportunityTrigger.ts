@@ -1,4 +1,4 @@
-// @spec-source → 學府缺口稽核 G11（機遇習得季初判定）；PM 裁決 12/07：機遇每季季初判定一次
+// @spec-source → 學府缺口稽核 G11（機遇習得季初判定）；PM 裁決 12/07：機遇每季季初判定一次；12/11 使用者裁定：戰法格滿時由玩家選擇替換或放棄（C 方案）
 /**
  * AcademyOpportunityTrigger — 季初機遇習得的觸發判定（純邏輯，不依賴 cc，不接畫面）。
  *
@@ -6,8 +6,9 @@
  * - 候選池取自 academy-tactic-tiers.json 的 tiers（扣掉奧義與已學會）；稀有度由
  *   academy-opportunity-skill-config.json 的 rarityByTier 對照（不用戰法庫的 rarityAccess）。
  * - 決定性：種子 = deriveRngSeed(rootSeedHex, 'academy-opportunity', seasonIndex)，同輸入同結果。
- * - 戰法已滿格（預設 ACADEMY_TACTIC_SLOTS）時不給、不消耗本季機遇次數、狀態不變，只回紀事鍵，不丟錯。
- * - 不寫存檔、不寫紀事、不接畫面：呼叫端依 journalKey 寫紀事，依 learnedTactics 更新戰法。
+ * - 戰法格滿時：照常抽選並消耗本季次數，但不自動寫入；抽到的候選放進 pendingReplace，
+ *   等玩家呼叫 resolveOpportunityReplace 選擇要換掉的戰法（傳 id），或放棄（傳 null，編年記「錯過」）。
+ * - 不寫存檔、不接畫面：呼叫端依 journalKey 寫紀事，依 learnedTactics 更新戰法。
  */
 import { deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
 import { ACADEMY_TACTIC_SLOTS } from './AcademyTypes';
@@ -54,10 +55,20 @@ export interface AcademyOpportunityTriggerInput {
     readonly slotCap?: number;
 }
 
+/** 戰法格滿時抽到的候選，等玩家決定換掉哪一門（或放棄）；不自動寫入。 */
+export interface AcademyOpportunityPendingReplace {
+    /** 抽到的候選戰法 id */
+    readonly candidateId: string;
+    /** 判定當下的已學戰法（依學會順序），供玩家選擇要換掉哪一門 */
+    readonly currentTactics: string[];
+}
+
 export interface AcademyOpportunityTriggerResult {
     readonly outcome: AcademyOpportunityTriggerOutcome;
-    /** 本次習得的戰法 id；未習得為 null */
+    /** 本次習得的戰法 id；未習得（含待決定替換）為 null */
     readonly tacticId: string | null;
+    /** 戰法格滿且抽到候選時才有值（outcome 為 SLOT_FULL）；否則為 null */
+    readonly pendingReplace: AcademyOpportunityPendingReplace | null;
     /** 判定後的已學戰法（新陣列，不改傳入值） */
     readonly learnedTactics: string[];
     /** 判定後的機遇狀態（未消耗時與傳入相同內容） */
@@ -103,20 +114,13 @@ function buildCandidates(
 
 /**
  * 季初判定一次機遇習得。
- * 順序：戰法已滿格 → SLOT_FULL（不消耗本季次數）；否則組候選並交給 pickOpportunitySkill。
+ * 順序：組候選並交給 pickOpportunitySkill（消耗本季次數）。
+ * 戰法格滿：抽到候選則回 SLOT_FULL＋pendingReplace（learnedTactics 不變，等玩家決定）；沒抽到回 SLOT_FULL、pendingReplace 為 null。
  */
 export function triggerSeasonOpportunity(input: AcademyOpportunityTriggerInput): AcademyOpportunityTriggerResult {
     const learnedTactics = [...input.learnedTactics];
     const cap = input.slotCap ?? ACADEMY_TACTIC_SLOTS;
-    if (learnedTactics.length >= cap) {
-        return {
-            outcome: 'SLOT_FULL',
-            tacticId: null,
-            learnedTactics,
-            state: input.state,
-            journalKey: ACADEMY_OPPORTUNITY_JOURNAL.SLOT_FULL,
-        };
-    }
+    const full = learnedTactics.length >= cap;
 
     const pool = input.pool ?? DEFAULT_POOL;
     const rarityByTier = input.rarityByTier ?? DEFAULT_RARITY_BY_TIER;
@@ -130,18 +134,40 @@ export function triggerSeasonOpportunity(input: AcademyOpportunityTriggerInput):
     });
 
     if (picked.reason === 'GRANTED' && picked.granted !== null) {
+        if (full) {
+            return {
+                outcome: 'SLOT_FULL',
+                tacticId: null,
+                pendingReplace: { candidateId: picked.granted, currentTactics: learnedTactics },
+                learnedTactics,
+                state: picked.state,
+                journalKey: ACADEMY_OPPORTUNITY_JOURNAL.SLOT_FULL,
+            };
+        }
         return {
             outcome: 'GRANTED',
             tacticId: picked.granted,
+            pendingReplace: null,
             learnedTactics: [...learnedTactics, picked.granted],
             state: picked.state,
             journalKey: ACADEMY_OPPORTUNITY_JOURNAL.GRANTED,
+        };
+    }
+    if (full) {
+        return {
+            outcome: 'SLOT_FULL',
+            tacticId: null,
+            pendingReplace: null,
+            learnedTactics,
+            state: picked.state,
+            journalKey: ACADEMY_OPPORTUNITY_JOURNAL.SLOT_FULL,
         };
     }
     if (picked.reason === 'SEASON_LIMIT_REACHED') {
         return {
             outcome: 'SEASON_LIMIT_REACHED',
             tacticId: null,
+            pendingReplace: null,
             learnedTactics,
             state: picked.state,
             journalKey: ACADEMY_OPPORTUNITY_JOURNAL.SEASON_LIMIT,
@@ -150,10 +176,80 @@ export function triggerSeasonOpportunity(input: AcademyOpportunityTriggerInput):
     return {
         outcome: 'NO_CANDIDATE',
         tacticId: null,
+        pendingReplace: null,
         learnedTactics,
         state: picked.state,
         journalKey: ACADEMY_OPPORTUNITY_JOURNAL.NO_CANDIDATE,
     };
+}
+
+/**
+ * 替換決定所需的最小狀態形狀（快照符合此形狀即可；本檔不依賴快照型別）。
+ */
+export interface AcademyOpportunityReplaceTarget {
+    readonly currentTurn: number;
+    readonly learnedTactics: string[];
+    readonly chronicles: AcademyChronicle[];
+    readonly opportunityPending?: AcademyOpportunityPendingReplace;
+}
+
+/**
+ * 玩家對待決定的機遇候選做決定（C 方案，12/11 使用者裁定）。
+ * - replaceTacticId 為已學戰法 id：以候選替換該戰法（原位置），編年記一筆機遇習得。
+ * - replaceTacticId 為 null：放棄候選，編年記一筆「錯過」。
+ * 沒有待決定候選、或替換對象不在已學清單內，丟錯（不靜默略過）。回傳新狀態，不改傳入值。
+ */
+export function resolveOpportunityReplace<T extends AcademyOpportunityReplaceTarget>(
+    state: T,
+    replaceTacticId: string | null,
+): T {
+    const pending = state.opportunityPending;
+    if (!pending) {
+        throw new Error('resolveOpportunityReplace: 目前沒有待決定的機遇替換');
+    }
+    const learned = [...state.learnedTactics];
+    let entry: AcademyChronicle;
+    if (replaceTacticId === null) {
+        entry = {
+            turn: state.currentTurn,
+            kind: 'OPPORTUNITY_MISSED',
+            title: academyChronicleTitleKey('OPPORTUNITY_MISSED'),
+            description: academyChronicleDescKey('opportunity_missed'),
+            descArgs: [pending.candidateId],
+            highlightScore: 0,
+        };
+    } else {
+        const index = learned.indexOf(replaceTacticId);
+        if (index < 0) {
+            throw new Error(`resolveOpportunityReplace: 戰法 ${replaceTacticId} 不在已學清單內`);
+        }
+        learned[index] = pending.candidateId;
+        entry = {
+            turn: state.currentTurn,
+            kind: 'OPPORTUNITY_GRANTED',
+            title: academyChronicleTitleKey('OPPORTUNITY_GRANTED'),
+            description: academyChronicleDescKey('opportunity_granted'),
+            descArgs: [pending.candidateId],
+            highlightScore: 2,
+        };
+    }
+    return {
+        ...state,
+        learnedTactics: learned,
+        chronicles: [...state.chronicles, entry],
+        opportunityPending: undefined,
+    };
+}
+
+/**
+ * 存檔讀回：不是合法物件（candidateId 非字串、currentTactics 非字串陣列）回 undefined。
+ */
+export function readOpportunityPending(raw: unknown): AcademyOpportunityPendingReplace | undefined {
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+    const r = raw as { candidateId?: unknown; currentTactics?: unknown };
+    if (typeof r.candidateId !== 'string' || !Array.isArray(r.currentTactics)) return undefined;
+    if (!r.currentTactics.every((t) => typeof t === 'string')) return undefined;
+    return { candidateId: r.candidateId, currentTactics: [...(r.currentTactics as string[])] };
 }
 
 /**
