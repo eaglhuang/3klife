@@ -1,0 +1,13 @@
+{
+  "worldStage.interaction.title.gift": "Lord's Gift",
+  "worldStage.interaction.title.trade_invite": "Trade Invitation",
+  "worldStage.interaction.title.alliance_talk": "Alliance Talks",
+  "worldStage.interaction.title.marriage_proposal": "Marriage Proposal",
+  "worldStage.interaction.title.beauty_show_invite": "Beauty Contest Invitation",
+  "worldStage.interaction.title.grain_loan": "Grain Loan Request",
+  "worldStage.interaction.title.aid_request": "Aid Request",
+  "worldStage.interaction.title.war_threat": "Threat of War",
+  "worldStage.interaction.title.intel_trade": "Intelligence Exchange",
+  "worldStage.interaction.title.assassin_caught": "Assassin Caught",
+  "worldStage.interaction.title.generic": "A Lord's Visit"
+}

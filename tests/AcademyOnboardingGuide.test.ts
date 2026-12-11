@@ -47,7 +47,9 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
             assert.equals(id, h?.stepId ?? '', `第 ${turn} 回合`);
             done = markOnboardingStepDone(done, id);
         }
-        assert.isTrue(hint(6, done) === null, '全部完成後第 6 回合不再出現');
+        assert.equals('mood', hint(6, done)?.stepId ?? '', '基礎五步完成後接心情條');
+        for (const id of ['mood', 'midtermbar', 'shop', 'summer']) done = markOnboardingStepDone(done, id);
+        assert.isTrue(hint(19, done) === null, '全部完成後不再出現');
     });
 
     suite.test('玩家都不照做時第 2～6 回合仍有提示，體力夠就先跳過休息', () => {
@@ -69,9 +71,14 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
     });
 
     suite.test('第 7 回合起與回合超出範圍不再出現', () => {
-        assert.isTrue(hint(7, []) === null, '第 7 回合');
-        assert.isTrue(hint(18, []) === null, '第 18 回合');
+        assert.isTrue(hint(20, []) === null, '第 20 回合');
         assert.isTrue(hint(0, []) === null, '回合 0');
+    });
+
+    suite.test('夏訓第 19 回合才出現，前面步驟都完成後才接到', () => {
+        const done = ['train', 'rest', 'outing', 'midterm', 'ledger', 'mood', 'midtermbar', 'shop'];
+        assert.equals('summer', hint(19, done)?.stepId ?? '', '第 19 回合夏訓');
+        assert.isTrue(hint(18, done) === null, '第 18 回合還沒到夏訓');
     });
 
     suite.test('跳過後不再出現且存檔往返一致', () => {
@@ -104,9 +111,13 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
         assert.throws(() => parseAcademyOnboardingConfig({ lastTurn: 6, lowEnergyRatio: 0.4, steps: [{ ...dup, minTurn: 9 }] }), '回合越界');
     });
 
-    suite.test('內建設定：最後回合 6、順序為訓練→休息→外出→期中→帳本', () => {
-        assert.equals(6, ACADEMY_ONBOARDING_CONFIG.lastTurn, '最後回合');
-        assert.equals('train,rest,outing,midterm,ledger', ACADEMY_ONBOARDING_CONFIG.steps.map((s) => s.id).join(','), '順序');
+    suite.test('內建設定：最後回合 19、順序為訓練→休息→外出→期中→帳本→心情→期中條→知識商店→夏訓', () => {
+        assert.equals(19, ACADEMY_ONBOARDING_CONFIG.lastTurn, '最後回合');
+        assert.equals(
+            'train,rest,outing,midterm,ledger,mood,midtermbar,shop,summer',
+            ACADEMY_ONBOARDING_CONFIG.steps.map((s) => s.id).join(','),
+            '順序',
+        );
     });
 
     suite.test('四語系都有每步提示，且不含「AI」「系統」', () => {
