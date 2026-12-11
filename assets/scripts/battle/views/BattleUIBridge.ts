@@ -97,6 +97,7 @@ import { salvageGainItems } from '../../core/systems/StrategistHud';
 import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike, ISupportRowLike } from '../../shared/interfaces/IBattleUIComponents';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
 import { computeVictoryRewards, type BattleVictoryResultConfig } from '../../core/systems/BattleVictoryRewards';
+import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
 import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
 import { itemDefOf } from '../../core/systems/ItemDef';
@@ -338,6 +339,8 @@ export class BattleUIBridge {
   private _defeatStats = BattleUIBridge._emptyDefeatStats();
   /** 這次結算窗「下一步建議」對應的敗因 */
   private _defeatAdvice: DefeatReason | null = null;
+  /** 勝利結算的「下一步建議」文字：_buildVictoryView 組勝利資料時一併算好，null＝沒有（PROG-2-11603） */
+  private _victoryNextStep: string | null = null;
   /** 這一場是不是阿米的免費重打（PROG-2-10322）：戰敗不扣體力資源、不記統計；打贏照常結算 */
   private _freeRetryActive = false;
   /** 本場是否已提示過「剛部署的部隊下回合才行動」（PROG-2-9302，只提示一次避免洗版） */
@@ -2058,7 +2061,8 @@ export class BattleUIBridge {
    * 勝利結算版面資料（PROG-2-11494）：只有真的勝利才組（非撤退、非極速決戰）；敗北、平手、撤退、極速決戰回 null 走舊版。
    * 必須在 highlights.reset() 之前呼叫（首功取自戰報重點）。組裝失敗就回 null，玩家仍看得到舊版結算。
    */
-  private _buildVictoryView(data: { result: string; retreated?: boolean; cause?: string }): VictoryResultPresentation | null {
+  private _buildVictoryView(data: { result: string; retreated?: boolean; cause?: string }, isFirstBattle: boolean): VictoryResultPresentation | null {
+    this._victoryNextStep = null;
     if (data.result !== 'player-win' || data.retreated === true || data.cause === 'auto') return null;
     try {
       const state = this.ctx.ctrl?.state;
@@ -2080,6 +2084,7 @@ export class BattleUIBridge {
         cityCaptured: false,
       });
       const rewards = computeVictoryRewards(facts, config);
+      this._victoryNextStep = this._nextStepText(nextStepFactsFromRewards(rewards, { isFirstBattle, retreated: false }));
       const t = (key: string, params?: Record<string, string | number>): string => {
         let text = services().i18n.t(key);
         for (const [name, value] of Object.entries(params ?? {})) text = text.split(`{${name}}`).join(String(value));
@@ -2094,6 +2099,25 @@ export class BattleUIBridge {
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
       return null;
     }
+  }
+
+  /**
+   * 結算「下一步建議」文字（PROG-2-11603）：勝利、戰敗共用 VictoryNextStepHint 規則與 JSON；
+   * 沒命中規則或翻譯缺鍵回 null（不顯示，不拿鍵名充數）。
+   */
+  private _nextStepText(facts: NextStepFacts): string | null {
+    const key = resolveNextStepHint(facts);
+    if (!key) return null;
+    const text = hlTranslate(key, '');
+    return text && text !== key ? text : null;
+  }
+
+  /** 依勝負挑出本場結算的下一步建議；勝利版面資料由 _buildVictoryView 先算好 */
+  private _resolveNextStep(data: { result: string; retreated?: boolean }, diagnosis: readonly DefeatReason[], isFirstBattle: boolean): string | null {
+    const retreated = data.retreated === true;
+    if (data.result === 'player-win') return this._victoryNextStep;
+    if (data.result === 'enemy-win') return this._nextStepText(nextStepFactsFromDefeat(diagnosis, { isFirstBattle, retreated }));
+    return this._nextStepText({ isFirstBattle, outcome: 'draw', retreated, stars: 0, leveledUp: false, gainedNewItem: false });
   }
 
   private _presentBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }, relief: ResultReliefView | null, lastWordsDone = false): void {
@@ -2125,6 +2149,8 @@ export class BattleUIBridge {
     if (relief) this.appendLog(relief.summary);
     this.hideEnemyThinkingPanel();
     // 結算寫回與結果彈窗互相隔離（PROG-2-9404）：寫回名冊丟錯、或彈窗掛載失敗（畫面規格下載 404）都不能讓玩家看不到結果
+    // 首戰要在結算寫回（會把 firstBattleCleared 設成 true）之前判定
+    const isFirstBattle = !services().session.firstBattleCleared;
     let details: string[] = [];
     try { details = this._settleRosterBattle(data.result as BattleResult); }
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗', error); }
@@ -2149,7 +2175,8 @@ export class BattleUIBridge {
     // 援兵救場：解圍標題、敗因直接展開，且不列勝因（PROG-2-10601）
     c.resultPopup?.setRelief?.(relief);
     // 勝利結算版面（PROG-2-11494）：勝利且資料齊才切新版，其餘 null 走舊版
-    c.resultPopup?.setVictoryView?.(this._buildVictoryView(data));
+    c.resultPopup?.setVictoryView?.(this._buildVictoryView(data, isFirstBattle));
+    c.resultPopup?.setNextStep?.(this._resolveNextStep(data, diagnosis, isFirstBattle));
     const featRows = this._feats?.settle(data.result, relief !== null, data.cause) ?? [];
     c.resultPopup?.setHighlights?.([...featRows, ...buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up')]);
     this.highlights.reset();

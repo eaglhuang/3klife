@@ -10,7 +10,7 @@ import {
     rollSeasonEvents,
     seasonEventMultiplier,
     weightedRecentSold,
-} from '../assets/scripts/core/systems/life/MarketPrice';
+} from '../assets/scripts/shared/economy/MarketPriceFluctuation';
 import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
 import type { MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 

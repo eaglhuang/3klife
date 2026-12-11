@@ -1,5 +1,12 @@
 {
     "result.nextStep.retreat": "撤退も経験です！まずは学府で武将を育てて、次はより強い布陣で再挑戦しましょう。",
+    "result.nextStep.defeat.noSortie": "次は主将を出陣させましょう。全軍の攻撃力が倍になり、勝ち目が見えてきます。",
+    "result.nextStep.defeat.generalFell": "もっと打たれ強い主将に替えるか、回復の戦法を持たせましょう。主将の体力が半分になったら下がるのがコツです。",
+    "result.nextStep.defeat.underDeploy": "まずは兵を鍛えて、毎ターン部隊を出し切りましょう。敵に有利な兵種へ替えるのも手です。",
+    "result.nextStep.defeat.idleUltimate": "奥義ゲージが満タンになったらすぐ発動！溜めておくと損です。一発で形勢が変わることもあります。",
+    "result.nextStep.defeat.outmatched": "敵のほうが格上です。学府で武将と兵を鍛えるか、敵に有利な兵種に替えてから再挑戦しましょう。",
+    "result.nextStep.defeat.timeUp": "守りすぎは禁物。兵力を一つの道に集中して突破し、主将も戦場へ送りましょう。",
+    "result.nextStep.defeat.closeFight": "互角の戦いでした。主攻の道を変えて、兵力を集中して一気に突破しましょう。",
     "result.nextStep.loss": "今回は負けでも大丈夫。学府で武将を鍛えて、もう一度挑戦しましょう。",
     "result.nextStep.draw": "あと一歩でした！もう一戦して勝負を決めましょう。",
     "result.nextStep.levelUp": "武将がレベルアップしました！学府でさらに育てて、もっと強くしましょう。",

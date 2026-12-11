@@ -5,5 +5,7 @@
   "yearlyBorrowLimit": 2,
   "sameCardCooldownTurns": 2,
   "bondCap": 3,
-  "borrowMult": 1
+  "borrowMult": 1,
+  "candidateListLimit": 20,
+  "minOwnFilledSlots": 0
 }
