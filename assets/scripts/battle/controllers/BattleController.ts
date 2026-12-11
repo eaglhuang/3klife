@@ -2409,9 +2409,6 @@ export class BattleController {
   }
 
   /**
-   * 僅供 ?qaBattle=1 掛鉤（PROG-2-10490 實跑用）：走與正式勝利相同的結算路徑（commitBattleResult → BattleEnded → 結算彈窗），不跳過 resultPopup。
-   */
-  /**
    * 僅供 ?qaBattle=1 掛鉤（PROG-2-11635 實跑用）：把我方主將精力設為指定值，並發出精力變化事件（同正式扣精力路徑），
    * 讓精力不足提示可實跑。不改戰場規則與數值。
    */
@@ -2428,6 +2425,9 @@ export class BattleController {
     return true;
   }
 
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-10490 實跑用）：走與正式勝利相同的結算路徑（commitBattleResult → BattleEnded → 結算彈窗），不跳過 resultPopup。
+   */
   public qaForcePlayerVictory(): BattleResult {
     if (this.flowStateMachine.isFinished()) return this.flowStateMachine.result!;
     this.pendingEnemyTurnResult = null;
