@@ -886,6 +886,7 @@
     },
     "battle_draw": {
       "blockId": "p3d_cfxr_smoke_white",
+      "audio": "wave",
       "lifetime": 0.85,
       "blocks": [
         {
@@ -912,7 +913,30 @@
         "textKey": "霜月凝華！",
         "color": "#AADDFF"
       },
-      "lifetime": 2.5
+      "lifetime": 2.5,
+      "blocks": [
+        {
+          "blockId": "p3d_cfxr_ring_ice",
+          "delay": 0,
+          "duration": 0.9,
+          "scale": 2.6,
+          "tintHex": "#B8E6FF"
+        },
+        {
+          "blockId": "p3d_cfxr_bubble",
+          "delay": 0.12,
+          "duration": 1.0,
+          "scale": 1.4,
+          "tintHex": "#D6F3FF"
+        },
+        {
+          "blockId": "p3d_cfxr_flare_heal",
+          "delay": 0.3,
+          "duration": 1.0,
+          "scale": 2.2,
+          "tintHex": "#E6FAFF"
+        }
+      ]
     }
   }
 }
