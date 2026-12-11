@@ -41,6 +41,7 @@ import {
 import { settleYearEndPrayer } from './AcademyYearTally';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEARS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
 import { buildAcademyRankingRecord, type AcademyRankingRecord } from './AcademyRankingRecord';
+import { graduationTitleIdOf } from './AcademyGraduationTitle';
 
 /** 結算步驟 id；順序固定，見 ACADEMY_SETTLE_ORDER */
 export type AcademySettleStepId = 'prayer' | 'rating' | 'mentor' | 'factors';
@@ -146,6 +147,8 @@ export interface AcademyGraduationSettleResult {
     readonly mentor: AcademySettleMentorPart;
     readonly factors: AcademySettleFactorsPart;
     readonly ranking: AcademySettleRankingPart;
+    /** 學府結業稱號 id（依學府與評級查表）；查無（學府不在表內）為 null；已寫進 general.academyGraduationTitleId */
+    readonly graduationTitleId: string | null;
     readonly steps: readonly AcademySettleStepNote[];
 }
 
@@ -227,6 +230,11 @@ export function settleAcademyGraduation(
     } else {
         rankingRecord = null;
     }
+    // 稱號：依學府與評級查表，寫進武將（道場傳承資料由 LineageAcademyBridge 讀取，接法同結業因子）
+    const graduationTitleId = graduationTitleIdOf(grade, snapshot.academyId);
+    const resultGeneral: GeneralConfig = graduationTitleId
+        ? { ...graduation.general, academyGraduationTitleId: graduationTitleId }
+        : graduation.general;
     const finalSnapshot: AcademyStateSnapshot = {
         ...ready,
         graduatedFactors: (graduation.graduationFactors ?? []).map((f) => ({ ...f })),
@@ -251,13 +259,14 @@ export function settleAcademyGraduation(
     return {
         schemaVersion: ACADEMY_SETTLE_SCHEMA_VERSION,
         order: ACADEMY_SETTLE_ORDER,
-        general: graduation.general,
+        general: resultGeneral,
         snapshot: finalSnapshot,
         prayer: { result: prayed.prayer, applied: prayerApplied, statsBefore, statsAfter: statsOf(prayed.snapshot.stats) },
         rating: { score, grade, deduction, penaltyNote: midtermPenaltyNoteOf(deduction) },
         mentor: { state: mentorState, source: mentorSource },
         factors: { graduation, inherited },
         ranking: { record: rankingRecord, written: rankingWritten },
+        graduationTitleId,
         steps,
     };
 }
