@@ -836,7 +836,8 @@ export class BattleUIBridge {
     const hitThrottled = useLayers && !tryAcquireHitSfx(hitSfxState, hitTier!, Date.now(), battleAudioLayers);
     const picked = useLayers && !hitThrottled ? pickHitSfx(hitTier!, battleAudioLayers, Math.random, hitSfxState, attackStyle) : null;
     const layered = picked && picked.clip ? picked : null;
-    const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource);
+    // 小兵受擊特效依攻擊風格分組（battle_hit_slash 等）；特效表沒有該鍵時回退 battle_hit_default
+    const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource, attackStyle, key => !!services().effect.getEffectDef(key));
     const play = () => {
       // PROG-2-11008：奧義時間窗內第一個命中疊一記傷害結算重音（回合扣血 tick 不算）
       if (!dotTickSfx && ultSettleGate.allow(juiceNowSec(), battleUltimateWindow.isActive(juiceNowSec()), getUltSfx().settleMinGapSec)) playUltSfx('settle');

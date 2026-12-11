@@ -42,6 +42,106 @@
         }
       ]
     },
+    "battle_hit_slash": {
+      "blockId": "p3d_mep_charge_slash",
+      "lifetime": 0.7,
+      "blocks": [
+        {
+          "blockId": "p3d_mep_charge_slash",
+          "delay": 0,
+          "duration": 0.3,
+          "scale": 0.9,
+          "tintHex": "#F4F8FF"
+        },
+        {
+          "blockId": "p3d_cfxr_hit_yellow",
+          "delay": 0.03,
+          "duration": 0.35,
+          "scale": 1.0,
+          "tintHex": "#FFE59A"
+        }
+      ]
+    },
+    "battle_hit_thrust": {
+      "blockId": "p3d_cfxr_spikes_impact",
+      "lifetime": 0.7,
+      "blocks": [
+        {
+          "blockId": "p3d_cfxr_spikes_impact",
+          "delay": 0,
+          "duration": 0.3,
+          "scale": 0.8,
+          "tintHex": "#FFFFFF"
+        },
+        {
+          "blockId": "p3d_mep_sparks_orange",
+          "delay": 0.03,
+          "duration": 0.35,
+          "scale": 0.9,
+          "tintHex": "#FFB45A"
+        }
+      ]
+    },
+    "battle_hit_bow": {
+      "blockId": "p3d_hit_box",
+      "lifetime": 0.7,
+      "blocks": [
+        {
+          "blockId": "p3d_hit_box",
+          "delay": 0,
+          "duration": 0.3,
+          "scale": 0.6,
+          "tintHex": "#FFF3D6"
+        },
+        {
+          "blockId": "p3d_mep_sparks_orange",
+          "delay": 0.04,
+          "duration": 0.35,
+          "scale": 0.7,
+          "tintHex": "#FFD27A"
+        }
+      ]
+    },
+    "battle_hit_shield": {
+      "blockId": "p3d_cfxr_electric_ring",
+      "lifetime": 0.7,
+      "blocks": [
+        {
+          "blockId": "p3d_cfxr_electric_ring",
+          "delay": 0,
+          "duration": 0.35,
+          "scale": 0.9,
+          "tintHex": "#CFE8FF"
+        },
+        {
+          "blockId": "p3d_box_hit",
+          "delay": 0.03,
+          "duration": 0.35,
+          "scale": 0.7,
+          "tintHex": "#E6F4FF"
+        }
+      ]
+    },
+    "battle_hit_charge": {
+      "blockId": "p3d_cfxr_smoke",
+      "lifetime": 0.8,
+      "blocks": [
+        {
+          "blockId": "p3d_cfxr_smoke",
+          "delay": 0,
+          "duration": 0.5,
+          "scale": 1.0,
+          "tintHex": "#D8C49A"
+        },
+        {
+          "blockId": "p3d_cfxr_hit_red",
+          "delay": 0.03,
+          "duration": 0.35,
+          "scale": 1.1,
+          "tintHex": "#FF9A6A"
+        }
+      ]
+    },
     "battle_death_burst": {
       "blockId": "p3d_mep_explosion",
       "lifetime": 0.95,

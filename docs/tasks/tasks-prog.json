@@ -24777,6 +24777,58 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_10859",
+      "id": "PROG-2-11751",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "vfx",
+      "phase": "M1",
+      "created": "2026-12-12",
+      "created_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_at": "2026-12-11T18:35:02Z",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "completed_at": "",
+      "completed_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "小兵受擊特效依攻擊風格（slash/thrust/bow/shield/charge）選不同命中特效，風格缺漏或特效表缺鍵回退 battle_hit_default",
+        "不改傷害數值與規則",
+        "單元測試覆蓋各 style 對應與回退"
+      ],
+      "deliverables": [
+        "vfx-effects.json 新增 battle_hit_slash/thrust/bow/shield/charge",
+        "BattleFlowVfx.resolveBattleUnitHitEffectKey 依風格選擇",
+        "tests/BattleHitVfxStyle.test.ts"
+      ],
+      "notes": "狀態: in-progress | 變更: 見 deliverables",
+      "brief": {
+        "style": "classic",
+        "label": "小兵受擊特效依攻擊風格",
+        "summary": "命中特效由單一 default 改為依攻擊風格分組",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
