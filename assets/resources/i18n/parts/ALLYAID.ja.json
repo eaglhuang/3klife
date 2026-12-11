@@ -2,5 +2,20 @@
   "worldstage.allyaid.askhelp.ask": "{lord}からの書状：{enemy}が攻めてきた。どうか援軍を送ってほしい。",
   "worldstage.allyaid.askhelp.thanks": "このご恩は忘れません。",
   "worldstage.allyaid.askhelp.decline.honor": "同盟を誓ったではないか。見捨てるおつもりか……",
-  "worldstage.allyaid.askhelp.decline.other": "そうか、ならいい……また今度にしよう。"
+  "worldstage.allyaid.askhelp.decline.other": "そうか、ならいい……また今度にしよう。",
+  "worldstage.allyaid.panel.send": "救援を要請",
+  "worldstage.allyaid.panel.empty": "今、救援を頼める同盟はありません",
+  "worldstage.allyaid.panel.hint": "同盟をタップすると複数に一度に頼めます。先に応じた者が来ます。",
+  "worldstage.allyaid.panel.selected": "選択中",
+  "worldstage.allyaid.panel.chance": "応じる見込み {0}%",
+  "worldstage.allyaid.panel.status.ready": "要請できます",
+  "worldstage.allyaid.panel.status.cooling": "休養中、あと {0} 季",
+  "worldstage.allyaid.panel.result.accepted": "{0}が兵を送ることに応じました",
+  "worldstage.allyaid.panel.result.none": "今回は応じる同盟がありませんでした",
+  "worldstage.allyaid.panel.reason.busy_at_war": "相手も戦の最中です",
+  "worldstage.allyaid.panel.reason.resting": "武将はまだ休養中です",
+  "worldstage.allyaid.panel.reason.no_general": "出せる武将がいません",
+  "worldstage.allyaid.panel.reason.low_trust": "まだ信頼が足りず、人は貸せません",
+  "worldstage.allyaid.panel.reason.troops_thin": "相手の兵が足りず、人を出せません",
+  "worldstage.allyaid.panel.reason.just_not_now": "今回は見送ります"
 }
