@@ -365,6 +365,8 @@ export interface AcademyStateSnapshot {
     seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
+    /** 最近一次完成季初機遇判定的季序（PROG-2-11615）；缺值為尚未判定，同季不重判 */
+    opportunityTriggeredSeason?: number;
     /** 阿米第一年導覽進度（PROG-2-11294 資料與邏輯、PROG-2-11341 接線）；缺值為尚未看過任何一步，見 readAcademyGuideProgress */
     academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */

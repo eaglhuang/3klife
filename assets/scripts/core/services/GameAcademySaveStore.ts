@@ -232,6 +232,10 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         else delete state.talentAwakenEffect;
     }
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    // 季初機遇判定季序：只認非負整數，壞值丟掉（缺值＝尚未判定）
+    if (state.opportunityTriggeredSeason !== undefined && !(Number.isInteger(state.opportunityTriggeredSeason) && state.opportunityTriggeredSeason >= 0)) {
+        delete state.opportunityTriggeredSeason;
+    }
     if (state.academyGuide !== undefined) state.academyGuide = readAcademyGuideProgress(state.academyGuide);
     // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）
     if (state.midtermMissed !== undefined && typeof state.midtermMissed !== 'boolean') {

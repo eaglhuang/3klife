@@ -59,6 +59,8 @@ import {
     type OutingRecuperateAction,
 } from './AcademyOutingRecuperate';
 import { hintLevelFor, pickHintOffer } from './AcademyHintSource';
+import { buildOpportunityChronicle, triggerSeasonOpportunity } from './AcademyOpportunityTrigger';
+import { createOpportunityState } from './AcademyOpportunitySkill';
 import { rollAncestralInheritEvent, rollGraduationCareerMark } from './AcademyInheritAndMarks';
 import {
     ACADEMY_GROWTH_RULES,
@@ -876,6 +878,28 @@ function extremeStat(stats: AcademyStats, sign: 1 | -1): AcademyStatKey {
 
 const TURN_TOTAL_HISTORY_MAX = 36;
 
+/**
+ * 季初機遇習得（G11，PROG-2-11615）：目前回合是季首（推進進入新季時）才判定，且同一季只判定一次。
+ * 結果寫進 learnedTactics、opportunitySkill（季次紀錄）與編年；判定後記下 opportunityTriggeredSeason。
+ * 純邏輯，依快照種子決定性抽選；存檔讀回後重入不會重判。
+ */
+export function applyAcademySeasonOpportunity(state: AcademyStateSnapshot): void {
+    if ((state.currentTurn - 1) % ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason !== 0) return;
+    const season = seasonIndexOf(state.currentTurn);
+    if (state.opportunityTriggeredSeason === season) return;
+    const result = triggerSeasonOpportunity({
+        state: state.opportunitySkill ?? createOpportunityState(),
+        seasonIndex: season,
+        learnedTactics: state.learnedTactics,
+        rootSeedHex: state.prngSeedHex,
+    });
+    state.opportunityTriggeredSeason = season;
+    state.opportunitySkill = result.state;
+    state.learnedTactics = result.learnedTactics;
+    const chronicle = buildOpportunityChronicle(result, state.currentTurn);
+    if (chronicle) state.chronicles.push(chronicle);
+}
+
 function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     if (state.midtermPolicy === 'NOURISH') {
         state.energy = clampEnergy(state.energy + ACADEMY_TUNING.midtermNourishEnergyPerTurn, state.energyMax);
@@ -897,6 +921,7 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         return;
     }
     state.currentTurn += 1;
+    applyAcademySeasonOpportunity(state);
     if (resonance) {
         setInterrupt(state, 'RESONANCE', rng, gimmick);
     } else {
