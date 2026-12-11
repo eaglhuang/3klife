@@ -927,5 +927,53 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(null, lineEventOf({ actionType: 'OUTING' }, snap, snap));
     });
 
+    // outingwire：外出選單接進修業主畫面（PROG-2-11630）
+    suite.test('outingwire：版面有外出按鈕與選單節點（同一張主畫面版面）', () => {
+        const ids = layoutIds('academy-session-main');
+        for (const id of ['btnAcOuting', 'acOutingMenuRoot', 'outingMenuClose', 'outingItem0', 'outingItem4']) assert.isTrue(ids.has(id), `版面缺 ${id}`);
+    });
+
+    suite.test('outingwire：按外出鈕打開選單，返回鈕收起', async () => {
+        const h = await startFlow();
+        assert.isFalse(h.session.last!.actives.acOutingMenuRoot === true, '一開始選單收著');
+        h.clickers.btnAcOuting();
+        await flush();
+        assert.isTrue(h.session.last!.actives.acOutingMenuRoot === true, '按外出後選單打開');
+        h.clickers.outingMenuClose();
+        await flush();
+        assert.isFalse(h.session.last!.actives.acOutingMenuRoot === true, '按返回後收起');
+    });
+
+    suite.test('outingwire：選可去的去處會呼叫引擎外出、回合推進，然後關閉選單', async () => {
+        const h = await startFlow();
+        const before = h.port.record!.committed.currentTurn;
+        h.clickers.btnAcOuting();
+        await flush();
+        h.clickers.outingItem0();
+        await flush();
+        await flush();
+        const snap = h.port.record!.committed;
+        assert.equals(before + 1, snap.currentTurn, '外出後回合應 +1');
+        assert.equals(1, (snap.outingUsedSeasons ?? []).length, '本季外出次數應記下一次');
+        assert.isFalse(h.session.last!.actives.acOutingMenuRoot === true, '選完應關閉選單');
+    });
+
+    suite.test('outingwire：不能去的項目按了沒有反應（回合不變、選單仍開、次數不記）', async () => {
+        const h = await startFlow();
+        const before = h.port.record!.committed.currentTurn;
+        h.clickers.btnAcOuting();
+        await flush();
+        assert.isFalse(h.session.last!.enabled.outingItem3 === true, '庭園未達羈絆門檻應不可去');
+        assert.isFalse(h.session.last!.enabled.outingItem4 === true, '沒有負面狀態時療養不可按');
+        h.clickers.outingItem3();
+        h.clickers.outingItem4();
+        await flush();
+        await flush();
+        const snap = h.port.record!.committed;
+        assert.equals(before, snap.currentTurn, '不能去的項目不推進回合');
+        assert.equals(0, (snap.outingUsedSeasons ?? []).length, '不能去的項目不記外出次數');
+        assert.isTrue(h.session.last!.actives.acOutingMenuRoot === true, '選單仍開著');
+    });
+
     return suite;
 }
