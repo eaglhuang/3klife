@@ -62,8 +62,25 @@ export function createTribeVarietyDataSuite(): TestSuite {
         const events = loadTribalEvents();
         assert.isTrue(events.length >= 4, `外族事件僅 ${events.length} 筆`);
         const tribes = Object.keys(tribeVectors(events));
-        for (const t of ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG']) {
+        for (const t of ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE']) {
             assert.isTrue(tribes.indexOf(t) >= 0, `缺部族 ${t}`);
+        }
+    });
+
+    suite.test('山越（SHANYUE）事件：山地偏好、係數量級比照南蠻、四語系有 headline', () => {
+        // 依總 PM 12/12 裁決新增；係數比照南蠻（同量級），主導軸改為 cunning 以免與南蠻重複。
+        const doc = JSON.parse(fs.readFileSync(DATA, 'utf8')) as { events: (TribalEvent & { preferredTerrain?: string; headlineKey: string; baseWeight: number })[] };
+        const shanyue = doc.events.find(e => e.tribeId === 'SHANYUE');
+        const nanman = doc.events.find(e => e.tribeId === 'NANMAN');
+        assert.isTrue(!!shanyue, '缺山越事件');
+        assert.equals(shanyue!.preferredTerrain, 'mountain', '山越地形偏好應為山地');
+        assert.equals(shanyue!.baseWeight, nanman!.baseWeight, '山越 baseWeight 應與南蠻相同');
+        const mag = (c: Record<string, number>) => Object.values(c).map(v => Math.abs(v)).sort().join(',');
+        assert.equals(mag(shanyue!.personalityCoef), mag(nanman!.personalityCoef), '山越係數量級應比照南蠻');
+        const i18nFiles = ['zh-TW', 'zh-CN', 'en', 'ja'].map(l => path.join(__dirname, '..', 'assets', 'resources', 'i18n', `${l}.json`));
+        for (const f of i18nFiles) {
+            const dict = JSON.parse(fs.readFileSync(f, 'utf8')) as Record<string, string>;
+            assert.isTrue(typeof dict[shanyue!.headlineKey] === 'string' && dict[shanyue!.headlineKey].length > 0, `${path.basename(f)} 缺 ${shanyue!.headlineKey}`);
         }
     });
 
