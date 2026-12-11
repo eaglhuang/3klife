@@ -54,7 +54,7 @@ export interface AcademyMentorGratitudeState {
 
 export const ACADEMY_MENTOR_GRATITUDE_CONFIG = rawConfig as AcademyMentorGratitudeConfig;
 
-const BOND_HARD_MAX = 100;
+export const BOND_HARD_MAX = 100;
 
 /** 清理羈絆值：非數字、NaN、無限大視為 0；小數無條件捨去；落在 0～100 之間 */
 function cleanBond(value: unknown): number {
