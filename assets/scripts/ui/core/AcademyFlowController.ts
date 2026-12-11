@@ -54,6 +54,7 @@ import {
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
+import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -1681,7 +1682,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const fresh = this._store.read() ?? record;
         const hint = pickOnboardingHint({
             turn: snap.currentTurn,
-            snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX },
+            snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
             onboardingDone: fresh.onboardingDone as readonly string[],
             firstShownTurns: this._hintFirstTurn,
         });

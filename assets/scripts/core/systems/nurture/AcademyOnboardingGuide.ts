@@ -20,6 +20,8 @@ export interface AcademyOnboardingStep {
     readonly requireLowEnergy: boolean;
     /** 只在心情低落時才教（心情低落的判斷由呼叫端以 snapshot.moodLow 傳入） */
     readonly requireLowMood: boolean;
+    /** 學識點餘額要達到這個數才教（例如商店：點數夠買東西才提示）；0＝不限 */
+    readonly minKnowledgePoints: number;
 }
 
 export interface AcademyOnboardingConfig {
@@ -44,6 +46,8 @@ export interface AcademyOnboardingSnapshot {
     readonly maxEnergy: number;
     /** 心情是否低落；未傳或 false 時，requireLowMood 的步驟不出現 */
     readonly moodLow?: boolean;
+    /** 學識點餘額；未傳視為 0，有 minKnowledgePoints 的步驟不出現 */
+    readonly knowledgePoints?: number;
 }
 
 export interface AcademyOnboardingInput {
@@ -111,9 +115,16 @@ export function parseAcademyOnboardingConfig(raw: unknown): AcademyOnboardingCon
             hintKey,
             requireLowEnergy: s.requireLowEnergy === true,
             requireLowMood: s.requireLowMood === true,
+            minKnowledgePoints: parseMinKnowledgePoints(s.minKnowledgePoints, id),
         };
     });
     return { lastTurn, hintMaxTurns: maxTurns, lowEnergyRatio: ratio, steps };
+}
+
+function parseMinKnowledgePoints(v: unknown, id: string): number {
+    if (v === undefined) return 0;
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) throw new Error(`AcademyOnboardingGuide: ${id} 的 minKnowledgePoints 必須是非負整數`);
+    return v;
 }
 
 function reqStr(v: unknown, label: string): string {
@@ -186,6 +197,7 @@ export function pickOnboardingHint(
         if (input.turn < step.minTurn) continue;
         if (step.requireLowEnergy && !low) continue;
         if (step.requireLowMood && input.snapshot.moodLow !== true) continue;
+        if (step.minKnowledgePoints > 0 && (input.snapshot.knowledgePoints ?? 0) < step.minKnowledgePoints) continue;
         return { stepId: step.id, highlightButtonId: step.buttonId, hintKey: step.hintKey };
     }
     return null;

@@ -167,5 +167,14 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
         }
     });
 
+    suite.test('商店提示要學識點夠了才出現；沒傳點數視為不夠', () => {
+        const done = ['train', 'rest', 'outing', 'midterm', 'ledger', 'midtermbar'];
+        const need = ACADEMY_ONBOARDING_CONFIG.steps.find((st) => st.id === 'shop')!.minKnowledgePoints;
+        assert.isTrue(need > 0, '資料檔設了門檻');
+        assert.equals('', hint(6, done, FULL)?.stepId ?? '', '沒傳點數：不提示商店');
+        assert.equals('', hint(6, done, { ...FULL, knowledgePoints: need - 1 })?.stepId ?? '', '差一點不提示');
+        assert.equals('shop', hint(6, done, { ...FULL, knowledgePoints: need })?.stepId ?? '', '夠了才提示');
+    });
+
     return suite;
 }
