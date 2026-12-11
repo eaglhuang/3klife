@@ -1365,7 +1365,7 @@ export class BattleUIBridge {
     return weapon !== null ? resolveBattleGeneralAttackSfxKey(weapon) : resolveBattleUnitAttackSfxKey(troopType);
   }
 
-  private _onGeneralDamaged(data: { faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean }): void {
+  private _onGeneralDamaged(data: { faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean; damageSource?: string }): void {
     if (this.duelCapture) { this.duelCapture.hits.push(data); return; }
     const c = this.ctx;
     const target = generalSideLabelOf(data.faction);
@@ -1403,7 +1403,7 @@ export class BattleUIBridge {
         : Promise.resolve();
       const hitPromise = (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-hit faction=${data.faction}`), c.unitRenderer?.playGeneralHitAnimationAsync(data.faction, data.attackerId || null, { heavy: isHeavyHit(data.damage ?? 0, maxHp, data.isCrit ?? false), lethal: data.hp <= 0, crit: data.isCrit === true }) ?? Promise.resolve());
       const valuePromise = data.damage && data.damage > 0
-        ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-damage-float faction=${data.faction} hp=${data.hp}`), c.unitRenderer?.playGeneralValueChangeAsync(data.faction, data.damage, data.isCrit ?? false) ?? Promise.resolve())
+        ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-damage-float faction=${data.faction} hp=${data.hp}`), c.unitRenderer?.playGeneralValueChangeAsync(data.faction, data.damage, data.isCrit ?? false, isHeavyHit(data.damage ?? 0, maxHp, data.isCrit ?? false), data.damageSource) ?? Promise.resolve())
         : Promise.resolve();
 
       const attackAudioPromise = data.attackerId && attackerUnit
