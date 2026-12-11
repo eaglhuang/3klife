@@ -82,6 +82,21 @@ export function availableAcademyChainEvents(
     return result;
 }
 
+/** 依段 id 找鏈段；找不到回 null */
+export function findAcademyChainSegment(segmentId: string | null | undefined): AcademyEventChainPick | null {
+    for (const chain of CHAINS) {
+        const seg = chain.segments.find((s) => s.id === segmentId);
+        if (seg) return { ...seg, chainId: chain.id };
+    }
+    return null;
+}
+
+/** 把鏈段轉成季事件資料的形狀（title／label 放段 id，實際文字走 ui.academy.flow.season.<段 id>.* 語系鍵） */
+export function chainSegmentAsSeasonDef(segmentId: string | null | undefined): { id: string; title: string; options: { id: string; label: string; statDelta: object; moodDelta: number }[] } | null {
+    const seg = findAcademyChainSegment(segmentId);
+    return seg ? { id: seg.id, title: seg.id, options: seg.options.map((o) => ({ id: o.id, label: o.id, statDelta: o.statDelta, moodDelta: o.moodDelta })) } : null;
+}
+
 /** 下一段可觸發的連鎖事件；沒有則回 null。多條同時可觸發時取 JSON 順序第一條。 */
 export function nextAcademyChainEvent(
     triggered: readonly AcademyEventChainTriggered[] | undefined,

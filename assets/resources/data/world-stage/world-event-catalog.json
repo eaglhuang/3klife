@@ -2702,6 +2702,47 @@
       "harassment": false
     },
     {
+      "id": "barbarian_shanyue_mountain_raid",
+      "kind": "barbarian",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "cunning": 0.9,
+        "caution": -0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": -60
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.barbarian_shanyue_mountain_raid.headline",
+      "involvesPlayer": false,
+      "tribeId": "SHANYUE",
+      "preferredTerrain": "mountain",
+      "declaration": false,
+      "harassment": false
+    },
+    {
       "id": "domestic_irrigation",
       "kind": "domestic",
       "trigger": {

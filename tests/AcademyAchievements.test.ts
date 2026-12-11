@@ -8,7 +8,7 @@ import {
     type AcademyAchievementRecord,
 } from '../assets/scripts/core/systems/nurture/AcademyAchievements';
 
-const LANGS = ['zh-TW', 'zh-CN', 'ja'] as const;
+const LANGS = ['zh-TW', 'zh-CN', 'ja', 'en'] as const;
 const ACADEMIES = ['ACAD_YINGCHUAN', 'ACAD_YOUZHOU', 'ACAD_JIANGDONG', 'ACAD_LUOYANG', 'ACAD_LONGZHONG'];
 
 function record(over: Partial<AcademyAchievementRecord> = {}): AcademyAchievementRecord {

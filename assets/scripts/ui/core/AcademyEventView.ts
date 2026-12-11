@@ -13,6 +13,7 @@ import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRu
 import { academyTextOf, type AcademyFlowTextLookup, type AcademyFlowViewState } from './AcademyFlowView';
 
 export const ACADEMY_EVENT_MAX_OPTIONS = 3;
+import { chainSegmentAsSeasonDef } from '../../core/systems/nurture/AcademyEventChain';
 const K = 'ui.academy.event.';
 
 /** 語系檔尚未收錄前的繁中後備字 */
@@ -135,7 +136,7 @@ export function seasonEventData(def: Readonly<SeasonEventDefLike>, lookup: Acade
 
 /** 依 snapshot.seasonEventPending 取季事件；查無回 null */
 export function seasonEventDataById(eventId: string | null | undefined, lookup: AcademyFlowTextLookup): AcademyEventData | null {
-    const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId);
+    const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId) ?? chainSegmentAsSeasonDef(eventId);
     return def ? seasonEventData(def, lookup) : null;
 }
 

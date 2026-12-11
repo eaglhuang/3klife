@@ -582,13 +582,15 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.enroll();
         await stepTo(h, 'SEASON_EVENT');
         const eventId = h.port.record!.committed.seasonEventPending!;
-        const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId)!;
+        // 入學有一半機率先接連鎖開頭（段 id 不在一般季事件池）；兩種都要能選、能結算
+        const poolDef = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId);
+        const def = poolDef ?? { title: '', options: [{ label: '' }, { label: '' }] };
         const shown = h.interruptHost.last!;
         assert.isTrue(h.interruptHost.node.active);
         assert.equals('季事件', shown.texts.interruptTitle);
-        assert.equals(def.title, shown.texts.interruptBody);
+        if (poolDef) assert.equals(def.title, shown.texts.interruptBody);
         assert.isTrue(shown.actives.interruptOption0 && shown.actives.interruptOption1);
-        assert.equals(def.options[1].label, shown.texts.interruptOptionLabel1);
+        if (poolDef) assert.equals(def.options[1].label, shown.texts.interruptOptionLabel1);
 
         h.clickers.interruptConfirm();
         await flush();
@@ -599,8 +601,12 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await flush();
         const after = h.port.record!.committed;
         assert.isFalse(after.pendingInterrupt === 'SEASON_EVENT');
-        assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
-        assert.contains(after.chronicles.map((c) => (c.descArgs ?? []).join('|')).join('／'), def.options[1].label);
+        if (poolDef) {
+            assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
+            assert.contains(after.chronicles.map((c) => (c.descArgs ?? []).join('|')).join('／'), def.options[1].label);
+        } else {
+            assert.isTrue((after.eventChainTriggered ?? []).some((t) => t.segmentId === eventId), '連鎖段記入已觸發');
+        }
         assert.isFalse(h.interruptHost.node.active);
     });
 
