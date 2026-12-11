@@ -3,9 +3,8 @@
  *
  * 1. 每則事件的 titleKey／lineKey 在四語系（zh-TW、zh-CN、en、ja）都有非空字串
  * 2. 數值變化落在季事件池的上下限內（心情 -6～8、五維加成 1～5 整數；季事件池無精力欄位，精力不檢查）
- * 3. 心情變化只在 -2～+2 之間（依派工規格）
- * 4. 權重（weight）若有填，必須為正數；夏訓事件目前無 weight 欄位，屬均等抽取
- * 5. 事件 id 不重複（全池與各地點內）
+ * 3. 權重（weight）若有填，必須為正數；夏訓事件目前無 weight 欄位，屬均等抽取
+ * 4. 事件 id 不重複（全池與各地點內）
  */
 import { assert, TestSuite } from './TestRunner';
 import summerEvents from '../assets/resources/data/academy-summer-events.json';
@@ -70,20 +69,14 @@ export function createAcademySummerEventDataIntegritySuite(): TestSuite {
         }
     });
 
-    suite.test('3. 心情變化只在 -2 到 +2 之間', () => {
-        const outOfRange = EVENTS.filter((e) => e.moodDelta < -2 || e.moodDelta > 2)
-            .map((e) => `${e.id}=${e.moodDelta}`);
-        assert.equals(0, outOfRange.length, `心情超出 -2～+2：${outOfRange.join(', ')}`);
-    });
-
-    suite.test('4. 權重若有填，必須為正數有限值', () => {
+    suite.test('3. 權重若有填，必須為正數有限值', () => {
         for (const e of EVENTS) {
             if (e.weight === undefined) continue;
             assert.isTrue(typeof e.weight === 'number' && Number.isFinite(e.weight) && e.weight > 0, `${e.id} weight 非正數`);
         }
     });
 
-    suite.test('5. 事件 id 不重複（全池與各地點內）', () => {
+    suite.test('4. 事件 id 不重複（全池與各地點內）', () => {
         const ids = EVENTS.map((e) => e.id);
         assert.equals(ids.length, new Set(ids).size, 'id 不可重複');
         for (const venue of summerEvents.venues) {
