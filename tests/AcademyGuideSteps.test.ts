@@ -157,6 +157,27 @@ export function createAcademyGuideStepsSuite(): TestSuite {
         assert.equals('b', next?.id ?? '', '讀回後不重複顯示 a');
     });
 
+    suite.test('同一回合按過「知道了」後不連彈下一步；下個回合才接著出', () => {
+        const p = markAcademyGuideStepSeen(createAcademyGuideProgress(), 'welcome');
+        assert.isTrue(pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, ctx(9)) !== null, '有逾期未看的步驟');
+        assert.isTrue(pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, ctx(9, { lastDismissTurn: 9 })) === null, '同回合不連彈');
+        assert.isTrue(pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, ctx(10, { lastDismissTurn: 9 })) !== null, '下回合再出');
+    });
+
+    suite.test('「精力不夠了」看實際精力：精力夠不顯示、偏低才顯示；沒帶精力資訊時照回合', () => {
+        const energy = ACADEMY_GUIDE_STEPS.find((s) => s.id === 'energy')!;
+        assert.isTrue(energy.requireLowEnergy, '資料檔標了要低精力');
+        const seen = createAcademyGuideProgress();
+        const ids = (c: AcademyGuideContext): string[] => {
+            let p = seen; const out: string[] = [];
+            for (;;) { const s = pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, c); if (!s) break; out.push(s.id); p = markAcademyGuideStepSeen(p, s.id); }
+            return out;
+        };
+        assert.isFalse(ids(ctx(10, { lowEnergy: false })).includes('energy'), '精力夠不提醒');
+        assert.isTrue(ids(ctx(10, { lowEnergy: true })).includes('energy'), '精力低才提醒');
+        assert.isTrue(ids(ctx(10)).includes('energy'), '沒帶精力資訊時照回合');
+    });
+
     suite.test('第二學年與結業前三步（T20、T27、T30）存在，且四語系（en 除外）都有標題與內文', () => {
         const fs2 = require('fs') as typeof import('fs');
         const path2 = require('path') as typeof import('path');

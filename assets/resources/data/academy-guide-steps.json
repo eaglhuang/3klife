@@ -29,6 +29,7 @@
       "turn": 4,
       "titleKey": "academy.guide.energy.title",
       "bodyKey": "academy.guide.energy.body",
+      "requireLowEnergy": true,
       "zhTW": {
         "title": "精力不夠了",
         "body": "精力越少，訓練越容易失敗。精力見底時選休息，就能把精力補回來。"
