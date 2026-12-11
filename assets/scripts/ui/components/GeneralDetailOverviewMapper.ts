@@ -35,7 +35,8 @@ import { UNNAMED_BLOODLINE, bloodlineDisplayName, playerFacingNote } from '../..
 /** 年齡加上器局巔峰曲線（培育武將才有，PROG-2-1822）；格子窄，只放曲線名 */
 function ageWithPeakCurve(config: { age?: number }): string {
     const curve = peakCurveName(config as unknown as PeakCurveSubject);
-    return `${Math.floor(config.age as number)} 歲${curve ? `・${curve}` : ''}`;
+    const age = Math.floor(config.age as number);
+    return curve ? ovText('ui.general.overview.ageCurve', age, curve) : ovText('ui.general.overview.age', age);
 }
 
 export interface GeneralDetailOverviewData {
@@ -160,53 +161,143 @@ const STORY_SLOT_ORDER: GeneralDetailStorySlot[] = [
     'future',
 ];
 
+/**
+ * 武將人物總覽畫面文案（T13）。值是 i18n 鍵，畫面字串經 ovText 取用。
+ * zh-TW 為基底；英日譯文在 assets/resources/i18n/parts/T13.*.json，分檔載入器接上後生效。
+ * 不在這裡判斷的內部代號（陣營／定位／狀態的原始值）與「未定」判斷字樣，仍保留原樣。
+ */
+export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.general.overview.origin': '出身',
+    'ui.general.overview.awakening': '覺醒',
+    'ui.general.overview.bloodline': '血脈',
+    'ui.general.overview.faction.player': '蜀漢',
+    'ui.general.overview.faction.neutral': '在野',
+    'ui.general.overview.role.Combat': '先鋒',
+    'ui.general.overview.role.Support': '支援',
+    'ui.general.overview.role.Hybrid': '全能',
+    'ui.general.overview.role.Mentor': '教官',
+    'ui.general.overview.status.Active': '活躍',
+    'ui.general.overview.status.Young': '少壯',
+    'ui.general.overview.status.Retired': '退隱',
+    'ui.general.overview.status.Injured': '負傷',
+    'ui.general.overview.status.Mystery': '幼年未開蒙',
+    'ui.general.overview.status.Unveiled': '已開蒙',
+    'ui.general.overview.terrain.plain': '平原',
+    'ui.general.overview.terrain.river': '河岸',
+    'ui.general.overview.terrain.mountain': '山地',
+    'ui.general.overview.terrain.fortress': '城塞',
+    'ui.general.overview.terrain.desert': '荒漠',
+    'ui.general.overview.terrain.forest': '林地',
+    'ui.general.overview.terrain.water': '水域',
+    'ui.general.overview.terrain.aptitude': '{0}適性',
+    'ui.general.overview.crest.placeholder': '命紋待啟',
+    'ui.general.overview.crest.rumored': '命紋傳聞',
+    'ui.general.overview.crest.revealed': '命紋顯現',
+    'ui.general.overview.crest.awakened': '命紋覺醒',
+    'ui.general.overview.crestHint.placeholder': '命紋尚未顯形。',
+    'ui.general.overview.crestHint.revealed': '命紋輪廓已清晰浮現，仍保留一層內斂霧光。',
+    'ui.general.overview.crestHint.rumored': '僅能辨識輪廓與玉印氣息，細節仍待驗證。',
+    'ui.general.overview.crestHint.awakened': '命紋已與祖脈共鳴，外圈與中紋同步亮起。',
+    'ui.general.overview.crestGlyph.secondaryEmpty': '血脈命紋',
+    'ui.general.overview.bloodlineTitle': '祖紋',
+    'ui.general.overview.bloodlineCardTitle': '血脈',
+    'ui.general.overview.bloodline.pending': '血脈未定',
+    'ui.general.overview.awakeningLabel': '覺醒傾向',
+    'ui.general.overview.personalityLabel': '印象',
+    'ui.general.overview.personality.default': '豪烈直進 / 正面破敵',
+    'ui.general.overview.ep.epRating': 'EP 評級 {0}',
+    'ui.general.overview.ep.unknown': 'EP 未定',
+    'ui.general.overview.vitality.unknown': '命力未定',
+    'ui.general.overview.modeBadge': '血脈總覽',
+    'ui.general.overview.coreStatsTitle': '核心屬性',
+    'ui.general.overview.roleTitle': '戰場定位',
+    'ui.general.overview.traitTitle': '性格氣質',
+    'ui.general.overview.trait.highMorale': '戰意高張',
+    'ui.general.overview.trait.riseMorale': '戰意漸起',
+    'ui.general.overview.trait.waitMorale': '戰意待聚',
+    'ui.general.overview.trait.charge': '衝鋒增傷',
+    'ui.general.overview.trait.pending': '氣質描述待補',
+    'ui.general.overview.roleSummary.front': '前排突破',
+    'ui.general.overview.roleSummary.breakFormation': '破陣主攻',
+    'ui.general.overview.roleSummary.support': '策應補位',
+    'ui.general.overview.roleSummary.pending': '定位未定',
+    'ui.general.overview.focus.str': '校場操練',
+    'ui.general.overview.focus.int': '講武堂研經',
+    'ui.general.overview.focus.lea': '沙盤推演',
+    'ui.general.overview.focus.pol': '市集巡視',
+    'ui.general.overview.focus.cha': '名士清談',
+    'ui.general.overview.gender.male': '男',
+    'ui.general.overview.gender.female': '女',
+    'ui.general.overview.age': '{0} 歲',
+    'ui.general.overview.ageCurve': '{0} 歲・{1}',
+    'ui.general.overview.bio.pending': '{0}以{1}之姿活躍於{2}戰局，人物傳記待補。',
+    'ui.general.overview.name.unnamed': '無名武將',
+    'ui.general.overview.name.fallback': '名將',
+};
+
+let overviewTextLookup: ((key: string) => string | undefined) | undefined;
+
+/** 分檔載入器接上後呼叫，把語系查表注入；未呼叫時一律用 zh-TW 基底 */
+export function setGeneralOverviewTextLookup(lookup?: (key: string) => string | undefined): void {
+    overviewTextLookup = lookup;
+}
+
+function ovText(key: string, ...args: (string | number)[]): string {
+    const localized = overviewTextLookup?.(key);
+    const template = localized && localized !== key ? localized : (GENERAL_OVERVIEW_TEXT_ZH_TW[key] ?? key);
+    return template.replace(/\{(\d+)\}/g, (match, index: string) => {
+        const value = args[Number(index)];
+        return value === undefined ? match : String(value);
+    });
+}
+
 const STORY_SLOT_FALLBACK: Record<GeneralDetailStorySlot, (config: GeneralConfig) => string> = {
-    origin: (config) => shortenText(config.historicalAnecdote, 10) || shortenText(config.title, 8) || '出身',
+    origin: (config) => shortenText(config.historicalAnecdote, 10) || shortenText(config.title, 8) || ovText('ui.general.overview.origin'),
     faction: (config) => shortenText(config.source, 10) || formatFaction(config.faction),
     role: (config) => buildRoleSummary(resolveStat(config, 'str'), resolveStat(config, 'int'), resolveStat(config, 'lea')),
-    awakening: (config) => shortenText(config.awakeningTitle, 10) || '覺醒',
-    bloodline: (config) => shortenText(config.bloodlineRumor, 10) || formatBloodlineDisplayName(config.bloodlineId, '血脈'),
+    awakening: (config) => shortenText(config.awakeningTitle, 10) || ovText('ui.general.overview.awakening'),
+    bloodline: (config) => shortenText(config.bloodlineRumor, 10) || formatBloodlineDisplayName(config.bloodlineId, ovText('ui.general.overview.bloodline')),
     future: (config) => formatRole(config.role),
 };
 
 const FACTION_DISPLAY: Record<string, string> = {
-    player: '蜀漢',
-    enemy: '在野',
-    neutral: '在野',
+    player: 'ui.general.overview.faction.player',
+    enemy: 'ui.general.overview.faction.neutral',
+    neutral: 'ui.general.overview.faction.neutral',
 };
 
 const ROLE_DISPLAY: Record<string, string> = {
-    Combat: '先鋒',
-    Support: '支援',
-    Hybrid: '全能',
+    Combat: 'ui.general.overview.role.Combat',
+    Support: 'ui.general.overview.role.Support',
+    Hybrid: 'ui.general.overview.role.Hybrid',
     // CanonicalRole 的 Mentor（教官型武將）；沒對到時會直接漏出英文
-    Mentor: '教官',
+    Mentor: 'ui.general.overview.role.Mentor',
 };
 
 const STATUS_DISPLAY: Record<string, string> = {
-    Active: '活躍',
-    Young: '少壯',
-    Retired: '退隱',
-    Injured: '負傷',
-    Mystery: '幼年未開蒙',
-    Unveiled: '已開蒙',
+    Active: 'ui.general.overview.status.Active',
+    Young: 'ui.general.overview.status.Young',
+    Retired: 'ui.general.overview.status.Retired',
+    Injured: 'ui.general.overview.status.Injured',
+    Mystery: 'ui.general.overview.status.Mystery',
+    Unveiled: 'ui.general.overview.status.Unveiled',
 };
 
 const TERRAIN_DISPLAY: Record<string, string> = {
-    plain: '平原',
-    river: '河岸',
-    mountain: '山地',
-    fortress: '城塞',
-    desert: '荒漠',
-    forest: '林地',
-    water: '水域',
+    plain: 'ui.general.overview.terrain.plain',
+    river: 'ui.general.overview.terrain.river',
+    mountain: 'ui.general.overview.terrain.mountain',
+    fortress: 'ui.general.overview.terrain.fortress',
+    desert: 'ui.general.overview.terrain.desert',
+    forest: 'ui.general.overview.terrain.forest',
+    water: 'ui.general.overview.terrain.water',
 };
 
 const CREST_TITLE_DISPLAY: Record<GeneralDetailCrestState, string> = {
-    placeholder: '命紋待啟',
-    rumored: '命紋傳聞',
-    revealed: '命紋顯現',
-    awakened: '命紋覺醒',
+    placeholder: 'ui.general.overview.crest.placeholder',
+    rumored: 'ui.general.overview.crest.rumored',
+    revealed: 'ui.general.overview.crest.revealed',
+    awakened: 'ui.general.overview.crest.awakened',
 };
 
 export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: FemaleSource | null = null): GeneralDetailOverviewData {
@@ -224,16 +315,16 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
         header: {
             // 沒有稱號就留空，不可借用特定武將的稱號當預設（彭羕之女曾因此顯示「燕人猛將」）
             title: mask(config.title, ''),
-            name: mask(config.name, '無名武將'),
+            name: mask(config.name, ovText('ui.general.overview.name.unnamed')),
             meta: buildHeaderMeta(config, femaleSource),
         },
         summary: {
             epValue: config.ep !== undefined
                 ? `${config.ep}${config.epRating ? ` / ${config.epRating}` : ''}`
-                : 'EP 未定',
+                : ovText('ui.general.overview.ep.unknown'),
             vitalityValue: config.vitality !== undefined && config.maxVitality !== undefined
                 ? `${config.vitality} / ${config.maxVitality}`
-                : '命力未定',
+                : ovText('ui.general.overview.vitality.unknown'),
         },
         cards: {
             coreStatsSummary: [
@@ -246,16 +337,16 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
             ].join(' / '),
             roleSummary: buildRoleSummary(str, int, lea),
             traitSummary: buildTraitSummary(config, currentSp, maxSp),
-                bloodlineTitle: '祖紋',
+            bloodlineTitle: ovText('ui.general.overview.bloodlineTitle'),
             bloodlineName: formatBloodlineDisplayName(config.bloodlineId, UNNAMED_BLOODLINE),
-            awakeningLabel: '覺醒傾向',
+            awakeningLabel: ovText('ui.general.overview.awakeningLabel'),
             awakeningProgress: resolveAwakeningProgress(config.ep),
             personalityValue: buildPersonalitySummary(config),
             bloodlineBody: buildBloodlineBody(config),
             biographyBody: buildBiographyBody(config),
             biographyQuip: (config.historicalQuip ?? '').trim(),
             biographyQuipKey: `ui.general.quip.${config.id}`,
-            crestTitle: CREST_TITLE_DISPLAY[crestState],
+            crestTitle: ovText(CREST_TITLE_DISPLAY[crestState]),
             crestHint: buildCrestHint(config, crestState),
             crestState,
             storyCells: buildStoryCells(config),
@@ -287,7 +378,14 @@ export interface GeneralDetailIdentityView {
 
 const IDENTITY_EMPTY = '—';
 
-const GENDER_DISPLAY: Record<string, string> = { male: '男', female: '女', m: '男', f: '女', 男: '男', 女: '女' };
+const GENDER_DISPLAY: Record<string, string> = {
+    male: 'ui.general.overview.gender.male',
+    female: 'ui.general.overview.gender.female',
+    m: 'ui.general.overview.gender.male',
+    f: 'ui.general.overview.gender.female',
+    男: 'ui.general.overview.gender.male',
+    女: 'ui.general.overview.gender.female',
+};
 
 /** character_v3 將分頁身份欄；沒資料的欄位顯示「—」，不顯示「未定」字樣 */
 export function buildGeneralDetailIdentity(config: GeneralConfig, fame: number | null): GeneralDetailIdentityView {
@@ -299,7 +397,7 @@ export function buildGeneralDetailIdentity(config: GeneralConfig, fame: number |
         faction: known(formatFaction(config.faction)),
         role: known(formatRole(config.role)),
         status: known(formatStatus(config.status)),
-        gender: config.gender ? GENDER_DISPLAY[config.gender.toLowerCase()] ?? config.gender : IDENTITY_EMPTY,
+        gender: config.gender ? (GENDER_DISPLAY[config.gender.toLowerCase()] ? ovText(GENDER_DISPLAY[config.gender.toLowerCase()]) : config.gender) : IDENTITY_EMPTY,
         age: typeof config.age === 'number' ? ageWithPeakCurve(config) : IDENTITY_EMPTY,
         lifespan: IDENTITY_EMPTY,
         vitality,
@@ -347,20 +445,20 @@ export function buildGeneralDetailOverviewContentState(
         rarityTier: resolveRarityTier(config),
         commercialRarityLabel: resolveCommercialRarity(config).label,
         commercialRarityColor: resolveCommercialRarity(config).color,
-        overviewModeBadgeLabel: '血脈總覽',
-        coreStatsTitle: '核心屬性',
+        overviewModeBadgeLabel: ovText('ui.general.overview.modeBadge'),
+        coreStatsTitle: ovText('ui.general.overview.coreStatsTitle'),
         coreStatsValue: overview.cards.coreStatsSummary,
-        roleTitle: '戰場定位',
+        roleTitle: ovText('ui.general.overview.roleTitle'),
         roleValue: overview.cards.roleSummary,
-        traitTitle: '性格氣質',
+        traitTitle: ovText('ui.general.overview.traitTitle'),
         traitValue: overview.cards.traitSummary,
         bloodlineTitle: overview.cards.bloodlineTitle,
         bloodlineName: overview.cards.bloodlineName,
         awakeningLabel: overview.cards.awakeningLabel,
         awakeningProgress: overview.cards.awakeningProgress,
-        personalityLabel: '印象',
+        personalityLabel: ovText('ui.general.overview.personalityLabel'),
         personalityValue: overview.cards.personalityValue,
-        bloodlineCardTitle: '血脈',
+        bloodlineCardTitle: ovText('ui.general.overview.bloodlineCardTitle'),
         bloodlineBody: overview.cards.bloodlineBody,
         biographyBody: overview.cards.biographyBody,
         biographyQuip: overview.cards.biographyQuip,
@@ -467,11 +565,11 @@ function buildTrainingProfile(config: GeneralConfig): GeneralDetailOverviewConte
 
 function buildRecommendedFocus(config: GeneralConfig): string[] {
     const values = [
-        { label: '校場操練', value: resolveStat(config, 'str') ?? -1 },
-        { label: '講武堂研經', value: resolveStat(config, 'int') ?? -1 },
-        { label: '沙盤推演', value: resolveStat(config, 'lea') ?? -1 },
-        { label: '市集巡視', value: resolveStat(config, 'pol') ?? -1 },
-        { label: '名士清談', value: resolveStat(config, 'cha') ?? -1 },
+        { label: ovText('ui.general.overview.focus.str'), value: resolveStat(config, 'str') ?? -1 },
+        { label: ovText('ui.general.overview.focus.int'), value: resolveStat(config, 'int') ?? -1 },
+        { label: ovText('ui.general.overview.focus.lea'), value: resolveStat(config, 'lea') ?? -1 },
+        { label: ovText('ui.general.overview.focus.pol'), value: resolveStat(config, 'pol') ?? -1 },
+        { label: ovText('ui.general.overview.focus.cha'), value: resolveStat(config, 'cha') ?? -1 },
     ].sort((left, right) => right.value - left.value);
 
     return values
@@ -519,17 +617,17 @@ function formatStatValue(value: number | undefined): string {
 function formatFaction(faction: string | undefined): string {
     if (!faction) return '陣營未定';
     // 勢力代碼（shu／wei／wu…）取勢力表的顯示名，不讓代碼直接出現在副標（PROG-2-1695）
-    return FACTION_DISPLAY[faction] ?? NATION_DEFS.find((nation) => nation.id === faction)?.name ?? faction;
+    return FACTION_DISPLAY[faction] ? ovText(FACTION_DISPLAY[faction]) : (NATION_DEFS.find((nation) => nation.id === faction)?.name ?? faction);
 }
 
 function formatRole(role: string | undefined): string {
     if (!role) return '定位未定';
-    return ROLE_DISPLAY[role] ?? role;
+    return ROLE_DISPLAY[role] ? ovText(ROLE_DISPLAY[role]) : role;
 }
 
 function formatStatus(status: string | undefined): string {
     if (!status) return '狀態未定';
-    return STATUS_DISPLAY[status] ?? status;
+    return STATUS_DISPLAY[status] ? ovText(STATUS_DISPLAY[status]) : status;
 }
 
 function buildHeaderMeta(config: GeneralConfig, femaleSource: FemaleSource | null = null): string {
@@ -550,18 +648,18 @@ function buildHeaderMeta(config: GeneralConfig, femaleSource: FemaleSource | nul
         return status;
     }
 
-    return '血脈總覽';
+    return ovText('ui.general.overview.modeBadge');
 }
 
 function buildRoleSummary(str?: number, int?: number, lea?: number): string {
     const values = [
-        { key: '前排突破', value: str ?? -1 },
-        { key: '破陣主攻', value: lea ?? -1 },
-        { key: '策應補位', value: int ?? -1 },
+        { key: ovText('ui.general.overview.roleSummary.front'), value: str ?? -1 },
+        { key: ovText('ui.general.overview.roleSummary.breakFormation'), value: lea ?? -1 },
+        { key: ovText('ui.general.overview.roleSummary.support'), value: int ?? -1 },
     ].sort((left, right) => right.value - left.value);
 
     if (values[0].value < 0) {
-        return '定位未定';
+        return ovText('ui.general.overview.roleSummary.pending');
     }
 
     return values.slice(0, 2).map((item) => item.key).join('\n');
@@ -572,19 +670,23 @@ function buildTraitSummary(config: GeneralConfig, currentSp: number, maxSp: numb
 
     if (maxSp > 0) {
         const ratio = currentSp / maxSp;
-        parts.push(ratio >= 0.85 ? '戰意高張' : ratio >= 0.45 ? '戰意漸起' : '戰意待聚');
+        parts.push(ratio >= 0.85
+            ? ovText('ui.general.overview.trait.highMorale')
+            : ratio >= 0.45 ? ovText('ui.general.overview.trait.riseMorale') : ovText('ui.general.overview.trait.waitMorale'));
     }
 
     if (config.preferredTerrain) {
-        parts.push(`${TERRAIN_DISPLAY[config.preferredTerrain] ?? config.preferredTerrain}適性`);
+        const terrainKey = TERRAIN_DISPLAY[config.preferredTerrain];
+        const terrainName = terrainKey ? ovText(terrainKey) : config.preferredTerrain;
+        parts.push(ovText('ui.general.overview.terrain.aptitude', terrainName));
     }
 
     if (parts.length < 2 && config.attackBonus !== undefined && config.attackBonus > 0) {
-        parts.push('衝鋒增傷');
+        parts.push(ovText('ui.general.overview.trait.charge'));
     }
 
     if (parts.length === 0) {
-        return '氣質描述待補';
+        return ovText('ui.general.overview.trait.pending');
     }
 
     return parts.slice(0, 2).join('\n');
@@ -600,9 +702,9 @@ function buildPersonalitySummary(config: GeneralConfig): string {
         return lineageTone;
     }
     if (config.epRating) {
-        return `EP 評級 ${config.epRating}`;
+        return ovText('ui.general.overview.ep.epRating', config.epRating);
     }
-    return '豪烈直進 / 正面破敵';
+    return ovText('ui.general.overview.personality.default');
 }
 
 function buildBloodlineBody(config: GeneralConfig): string {
@@ -616,7 +718,7 @@ function buildBloodlineBody(config: GeneralConfig): string {
         return rumorLine;
     }
 
-    return formatBloodlineDisplayName(config.bloodlineId, '血脈未定');
+    return formatBloodlineDisplayName(config.bloodlineId, ovText('ui.general.overview.bloodline.pending'));
 }
 
 function buildBiographyBody(config: GeneralConfig): string {
@@ -635,7 +737,7 @@ function buildBiographyBody(config: GeneralConfig): string {
 
     const role = formatRole(config.role);
     const faction = formatFaction(config.faction);
-    return `${mask(config.name, '名將')}以${role}之姿活躍於${faction}戰局，人物傳記待補。`;
+    return ovText('ui.general.overview.bio.pending', mask(config.name, ovText('ui.general.overview.name.fallback')), role, faction);
 }
 
 function resolveCrestState(config: GeneralConfig): GeneralDetailCrestState {
@@ -662,13 +764,13 @@ function buildCrestHint(config: GeneralConfig, crestState: GeneralDetailCrestSta
 
     switch (crestState) {
         case 'awakened':
-            return '命紋已與祖脈共鳴，外圈與中紋同步亮起。';
+            return ovText('ui.general.overview.crestHint.awakened');
         case 'revealed':
-            return '命紋輪廓已清晰浮現，仍保留一層內斂霧光。';
+            return ovText('ui.general.overview.crestHint.revealed');
         case 'rumored':
-            return '僅能辨識輪廓與玉印氣息，細節仍待驗證。';
+            return ovText('ui.general.overview.crestHint.rumored');
         default:
-            return '命紋尚未顯形。';
+            return ovText('ui.general.overview.crestHint.placeholder');
     }
 }
 
@@ -773,7 +875,7 @@ function buildCrestGlyphPrimary(config: GeneralConfig): string {
 function buildCrestGlyphSecondary(config: GeneralConfig): string {
     const tokens = extractBloodlineTokens(config).map((token) => translateBloodlineToken(token)).filter((glyph) => glyph !== '');
     if (tokens.length === 0) {
-        return '血脈命紋';
+        return ovText('ui.general.overview.crestGlyph.secondaryEmpty');
     }
     return `${tokens.join('')}命紋`;
 }

@@ -82,6 +82,8 @@ export class BattleHUDComposite extends CompositePanel {
     private _defenseBarFill: Node | null = null;
     private _defenseBarLabel: Label | null = null;
     private _envWeather: string | null = null;
+    /** 點天氣小標時的回呼（由戰場橋接層設定，顯示該天氣的效果說明）；未設定則不反應 */
+    public onEnvChipTap: ((weather: string | null) => void) | null = null;
     private _envSeason = 0;
     private _envChipCfg: BattleEnvChipConfig = DEFAULT_BATTLE_ENV_CHIP;
     private _envChipNode: Node | null = null;
@@ -783,6 +785,7 @@ export class BattleHUDComposite extends CompositePanel {
         label.outlineColor = new Color(20, 12, 6, 255);
         label.outlineWidth = 2;
         this._envChipNode = node;
+        node.on(Node.EventType.TOUCH_END, () => this.onEnvChipTap?.(this._envWeather));
         this._envChipLabel = label;
         return true;
     }

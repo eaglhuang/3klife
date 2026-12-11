@@ -2,7 +2,7 @@
 /**
  * BattleSettingsView — 戰場設定面板的顯示文字、音訊偏好與撤退確認（純邏輯，不依賴 cc）
  *
- * 面板內容：音樂開關、音效開關、撤退（同次開啟內再按一次才生效）、繼續戰鬥。
+ * 面板內容：音樂開關、音效開關、自動代打暫停開關、撤退（同次開啟內再按一次才生效）、繼續戰鬥。
  *
  * Unity 對照：像 OptionsMenu 的 ViewModel，只算字串與狀態，由 View 套到 Label 與 Button 上。
  */
@@ -63,6 +63,12 @@ export function retreatClick(armedAt: number | null, now: number): { confirmed: 
 export function retreatButtonText(armed: boolean, t?: SettingsTranslate): string {
     if (t) return t(armed ? 'battle.settings.retreat.armed' : 'battle.settings.retreat');
     return armed ? '確定撤退？再按一次' : '撤退（判定戰敗）';
+}
+
+// ───────── 新鮮感提示「已看過」（PROG-2-11601）：clientOwned 的提示偏好，同屬戰場設定；存取統一從這裡出（本機儲存）─────────
+/** 取本機儲存空間；不可用回 null（FirstSightTips 會當成沒看過，不影響戰鬥） */
+export function firstSightStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
+    try { return (globalThis as any)?.localStorage ?? null; } catch { return null; }
 }
 
 // ───────── 打擊感偏好（PROG-2-10243）：命中頓格、鏡頭震動預設開啟，玩家可在設定面板關閉 ─────────
@@ -172,6 +178,31 @@ export function hitStopToggleKey(enabled: boolean): string {
 /** 切換命中頓格偏好：回傳新偏好（不改傳入物件），鏡頭震動維持原值。 */
 export function toggleHitStopPref(prefs: JuicePrefs): JuicePrefs {
     return { ...prefs, hitStop: !prefs.hitStop };
+}
+
+// ───────── 自動代打遇關鍵時刻暫停（PROG-2-11158）：預設關 ─────────
+
+export const AUTO_PAUSE_KEY = '3klife.autoPauseKeyMoments';
+
+/** 只有明確存成 '1' 才開啟；缺值、亂寫或讀不到 localStorage 一律關閉。 */
+export function loadAutoPausePref(): boolean {
+    try {
+        return (globalThis as any)?.localStorage?.getItem(AUTO_PAUSE_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+/** 切換並存檔，回傳目前實際生效的值（寫不進去就維持原值）。 */
+export function toggleAutoPausePref(): boolean {
+    try {
+        (globalThis as any)?.localStorage?.setItem(AUTO_PAUSE_KEY, loadAutoPausePref() ? '0' : '1');
+    } catch { /* 私密模式等：維持原值 */ }
+    return loadAutoPausePref();
+}
+
+export function autoPauseToggleKey(enabled: boolean): string {
+    return enabled ? 'battle.settings.autopause.on' : 'battle.settings.autopause.off';
 }
 
 // ───────── 面板按鈕觸控下限：實際螢幕高度 = max(設計高 × 縮放, 48 CSS px)，不給例外 ─────────

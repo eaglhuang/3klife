@@ -12,6 +12,7 @@ import {
     DEFAULT_LIFE_SKILLS,
     DEFAULT_LIFE_SKILLS_PROFILE,
     LifeSkillBook,
+    findLifeSkillDef,
     levelOfExp,
 } from './LifeSkills';
 import type { LifeSkillsConfig, LifeSkillsProfileFile } from './LifeSkills';
@@ -59,7 +60,8 @@ export function applyPracticeResult(
     });
 
     if (typeof generalId !== 'string' || generalId.length === 0 || generalId === LIFE_WORKS_SAVE_KEY) return refuse('invalidGeneral');
-    if (!cfg.skills.some(s => s.id === skillId)) return refuse('invalidSkill');
+    const def = findLifeSkillDef(cfg, skillId);
+    if (!def) return refuse('invalidSkill');
     const gain = result && typeof result.exp === 'number' ? result.exp : NaN;
     if (!Number.isFinite(gain) || gain < 0) return refuse('invalidExp');
 
@@ -70,10 +72,11 @@ export function applyPracticeResult(
     const current = { ...(book.snapshot()[generalId] ?? {}) };
 
     const before = current[skillId] ?? 0;
-    const cap = cfg.levelExp[cfg.maxLevel - 1];
+    const curve = def.levelExp ?? cfg.levelExp;
+    const cap = curve[cfg.maxLevel - 1];
     const after = Math.min(cap, before + gain);
-    const levelBefore = levelOfExp(cfg, before);
-    const levelAfter = levelOfExp(cfg, after);
+    const levelBefore = levelOfExp(cfg, before, curve);
+    const levelAfter = levelOfExp(cfg, after, curve);
 
     const next: LifeSkillsSave = { ...exp, [generalId]: { ...current, [skillId]: after } };
     if (works) next[LIFE_WORKS_SAVE_KEY] = works;

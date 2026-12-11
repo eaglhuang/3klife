@@ -126,8 +126,10 @@ export function createLifeSkillsSuite(): TestSuite {
         assert.lengthEquals(0, book.practiceSlot('a', 'out_river', { energyLevel: 'exhausted' }));
         assert.lengthEquals(0, book.practiceSlot('a', 'gov_hall'), '無對應場景不加');
         near(book.practiceSlot('b', 'out_river', { festivals: ['fest_icelake'] })[0].gained, 6, '冰湖節慶 ×1.5');
-        assert.lengthEquals(0, book.practiceSlot('b', 'home_garden'), '節慶沒開不加');
-        near(book.practiceSlot('b', 'home_garden', { festivals: ['fest_moon'] })[0].gained, 6, '中秋後花園');
+        assert.isTrue(!book.practiceSlot('b', 'home_garden').some(r => r.skillId === 'music_tea'), '節慶沒開不加（music_tea）');
+        // home_garden 也有第二批的醃菜，故以技能 id 取值
+        const moon = book.practiceSlot('b', 'home_garden', { festivals: ['fest_moon'] }).find(r => r.skillId === 'music_tea');
+        near(moon!.gained, 6, '中秋後花園');
         near(book.coach('b', 'mkt_teahouse')[0].gained, 20, '指導 +20');
         assert.lengthEquals(0, book.coach('b', 'mkt_teahouse', { energyLevel: 'exhausted' }));
         assert.equals(0, levelOfExp(CFG, 29));
@@ -161,7 +163,7 @@ export function createLifeSkillsSuite(): TestSuite {
         assert.isTrue(rows[0].hobby && rows[0].factorNameKey === null && rows[0].level === 3);
     });
 
-    suite.test('TC-LIFE-07 資料 fail-fast、場景 id、20 位名將、屬性推導', () => {
+    suite.test('TC-LIFE-07 資料 fail-fast、場景 id、235 位名將、屬性推導', () => {
         const bad = JSON.parse(JSON.stringify(CFG)) as LifeSkillsConfig;
         bad.levelExp = [1, 2];
         assert.throws(() => validateLifeSkillsConfig(bad), 'levelExp 長度');
@@ -190,11 +192,11 @@ export function createLifeSkillsSuite(): TestSuite {
             for (const f of s.festivals) assert.isTrue(scenes.has(f.scene), `${s.id} 節慶場景 ${f.scene}`);
         }
         for (const p of CFG.plannedScenes) assert.isFalse(scenes.has(p), `${p} 已入檔，請移出 plannedScenes`);
-        // 20 位名將存在於 generals.json，技能 id 合法，等級 ≤ 3
-        const ids = new Set(CFG.skills.map(s => s.id));
+        // 235 位名將存在於 generals.json，技能 id 合法，等級 ≤ 3
+        const ids = new Set<string>([...CFG.skills.map(s => s.id), ...(readJson(path.join(DATA, "life-skill-catalog.json")).skills as Array<{ id: string }>).map(s => s.id)]);
         const generals = new Set<string>((readJson(path.join(DATA, 'generals.json')) as Array<{ id: string }>).map(g => g.id));
         const keys = Object.keys(PROF.generals);
-        assert.equals(20, keys.length);
+        assert.equals(235, keys.length);
         for (const k of keys) {
             assert.isTrue(generals.has(k), `generals.json 沒有 ${k}`);
             for (const sk of Object.keys(PROF.generals[k].skills)) {
@@ -264,7 +266,9 @@ export function createLifeSkillsSuite(): TestSuite {
             { castId: 'c_three', venue: 'mkt_street', settled: true, x: 0 },
         ];
         const res = settleStreetSlot(book, actors, () => 'ok');
-        assert.equals(1, Object.keys(res).length);
+        // 市井大街現也承載第二批技能（交易、攤販）；b_two 走路中不結算
+        assert.isTrue(!res['b_two'], '走路中不算');
+        assert.isTrue(res['c_three'].every(r => ['trading', 'street_stall'].indexOf(r.skillId) >= 0), '大街技能應為交易／攤販');
         assert.equals('smithing', res['a_one'][0].skillId);
         near(book.exp('a-one', 'smithing'), 4, '站定者 +4');
         near(book.exp('b-two', 'smithing'), 0, '走路中不算');

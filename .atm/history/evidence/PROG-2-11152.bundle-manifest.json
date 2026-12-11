@@ -1,0 +1,45 @@
+{
+  "schemaId": "atm.evidenceBundleManifest.v1",
+  "taskId": "PROG-2-11152",
+  "updatedAt": "2026-12-09T11:55:26.625Z",
+  "updatedBy": "claude-sonnet-5-5",
+  "freshValidationPasses": [
+    "test:unit"
+  ],
+  "staleValidationPasses": [],
+  "commandRuns": [
+    {
+      "command": "cmd /c \"npm run test:unit > %TEMP%\\prog-2-11152-unit.log 2>&1\"; $code = $LASTEXITCODE; Get-Content -Encoding utf8 -Tail 4 \"$env:TEMP\\prog-2-11152-unit.log\"; exit $code",
+      "exitCode": 0,
+      "stdoutSha256": "sha256:76f721dc844f26424fad6ca5068b359de7a8fb094a38f61d567f84d513c5d097",
+      "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "validators": [
+        "test:unit"
+      ],
+      "generatedAt": "2026-12-08T05:59:19.986Z",
+      "startedAt": "2026-12-08T05:56:59.732Z",
+      "finishedAt": "2026-12-08T05:59:19.986Z",
+      "durationMs": 140254,
+      "runnerKind": "dev-source",
+      "sourceCommit": "30c47bad66c4470e96bf9f2796741b4119d45cfd",
+      "cached": false
+    },
+    {
+      "command": "npm run test:unit *> $null; exit $LASTEXITCODE",
+      "exitCode": 0,
+      "stdoutSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "validators": [
+        "test:unit"
+      ],
+      "generatedAt": "2026-12-09T11:55:26.623Z",
+      "startedAt": "2026-12-09T11:50:44.513Z",
+      "finishedAt": "2026-12-09T11:55:26.623Z",
+      "durationMs": 282110,
+      "runnerKind": "frozen-runner",
+      "sourceCommit": "30c47bad66c4470e96bf9f2796741b4119d45cfd",
+      "cached": false
+    }
+  ],
+  "artifactPaths": []
+}

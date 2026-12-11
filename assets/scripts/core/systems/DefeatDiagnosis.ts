@@ -7,8 +7,16 @@
  *   - prepare：實力差距（敵軍明顯較強），先回大廳整備。
  * 敗因順序依 PROG-2-9712 模擬結論：主將出陣（全軍攻擊加倍）影響最大，其次是部署額度、奧義。
  *
+ * 文字走 tr 參數（PROG-2-11121）：呼叫端傳 battleTr 即走 i18n 四語；未傳則回傳繁中預設字串。
+ *
  * Unity 對照：戰後 Analytics 規則表，輸入一場的統計，輸出排序後的提示清單。
  */
+
+/** 翻譯函式簽章與 battleTr 相同：鍵缺譯時回傳 fallback，{0}{1}… 由函式代入 */
+export type DefeatTr = (key: string, fallback: string, ...args: (string | number)[]) => string;
+
+const defaultTr: DefeatTr = (_key, fallback, ...args) =>
+    fallback.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
 
 export interface DefeatStats {
     /** 我方經過的回合數 */
@@ -53,19 +61,19 @@ const IDLE_ULTIMATE_TURNS = 2;
 const OUTMATCHED_RATIO = 1.3;
 
 /** 列出所有成立的敗因，依主要程度排序 */
-export function listDefeatReasons(s: DefeatStats): DefeatReason[] {
+export function listDefeatReasons(s: DefeatStats, tr: DefeatTr = defaultTr): DefeatReason[] {
     const reasons: DefeatReason[] = [];
     if (!s.generalSortied) {
         reasons.push({
             id: 'no-sortie', score: 90, advice: 'replay',
-            text: '主將一直待在後方沒出陣——主將上場全軍攻擊加倍，少了這招很吃虧。',
-            tip: '軍師提醒：記得讓主將出陣，全軍攻擊會加倍！',
+            text: tr('battle.defeat.reason.no_sortie', '主將一直待在後方沒出陣——主將上場全軍攻擊加倍，少了這招很吃虧。'),
+            tip: tr('battle.defeat.tip.no_sortie', '軍師提醒：記得讓主將出陣，全軍攻擊會加倍！'),
         });
     } else if (s.cause === 'general') {
         reasons.push({
             id: 'general-fell', score: 85, advice: 'replay',
-            text: '主將衝太前面被打倒，全軍跟著潰散。血量剩一半以下就先退到後面。',
-            tip: '軍師提醒：主將血量剩一半以下就別硬衝，先讓部隊頂著。',
+            text: tr('battle.defeat.reason.general_fell', '主將衝太前面被打倒，全軍跟著潰散。血量剩一半以下就先退到後面。'),
+            tip: tr('battle.defeat.tip.general_fell', '軍師提醒：主將血量剩一半以下就別硬衝，先讓部隊頂著。'),
         });
     }
     const turns = Math.max(1, s.playerTurns);
@@ -75,15 +83,15 @@ export function listDefeatReasons(s: DefeatStats): DefeatReason[] {
         const avg = (s.playerDeploys / turns).toFixed(1).replace(/\.0$/, '');
         reasons.push({
             id: 'under-deploy', score: Math.round(50 + 40 * (1 - deployRate)), advice: 'replay',
-            text: `兵派太少：每回合能派 ${s.deployLimitPerTurn} 隊，平均只派了 ${avg} 隊，路上被敵軍以多打少。`,
-            tip: `軍師提醒：每回合能派 ${s.deployLimitPerTurn} 隊，盡量派滿，別讓空路被打穿。`,
+            text: tr('battle.defeat.reason.under_deploy', '兵派太少：每回合能派 {0} 隊，平均只派了 {1} 隊，路上被敵軍以多打少。', s.deployLimitPerTurn, avg),
+            tip: tr('battle.defeat.tip.under_deploy', '軍師提醒：每回合能派 {0} 隊，盡量派滿，別讓空路被打穿。', s.deployLimitPerTurn),
         });
     }
     if (s.spFullIdleTurns >= IDLE_ULTIMATE_TURNS) {
         reasons.push({
             id: 'idle-ultimate', score: 55 + Math.min(15, s.spFullIdleTurns * 3), advice: 'replay',
-            text: `奧義怒氣滿了 ${s.spFullIdleTurns} 回合都沒放，等於白白浪費一張王牌。`,
-            tip: '軍師提醒：怒氣滿了就放奧義，留著不會變多。',
+            text: tr('battle.defeat.reason.idle_ultimate', '奧義怒氣滿了 {0} 回合都沒放，等於白白浪費一張王牌。', s.spFullIdleTurns),
+            tip: tr('battle.defeat.tip.idle_ultimate', '軍師提醒：怒氣滿了就放奧義，留著不會變多。'),
         });
     }
     const troopRatio = s.enemyDeploys / Math.max(1, s.playerDeploys);
@@ -93,41 +101,44 @@ export function listDefeatReasons(s: DefeatStats): DefeatReason[] {
         reasons.push({
             id: 'outmatched', score: Math.round(50 + Math.min(40, (ratio - 1) * 50)), advice: 'prepare',
             text: statRatio >= OUTMATCHED_RATIO
-                ? `敵將實力約是我方主將的 ${statRatio.toFixed(1)} 倍，硬拚吃虧，先回去培養武將再來。`
-                : `敵軍兵力約是我方的 ${troopRatio.toFixed(1)} 倍，先回去補兵、整備編成再來。`,
+                ? tr('battle.defeat.reason.outmatched_general', '敵將實力約是我方主將的 {0} 倍，硬拚吃虧，先回去培養武將再來。', statRatio.toFixed(1))
+                : tr('battle.defeat.reason.outmatched_troops', '敵軍兵力約是我方的 {0} 倍，先回去補兵、整備編成再來。', troopRatio.toFixed(1)),
             tip: '',
         });
     }
     if (s.cause === 'time-up') {
         reasons.push({
             id: 'time-up', score: 55, advice: 'replay',
-            text: '打得太保守，時限到了還沒攻破敵陣。兵派滿、主將上場才能在時限內打穿。',
-            tip: '軍師提醒：這關有回合時限，要主動進攻。',
+            text: tr('battle.defeat.reason.time_up', '打得太保守，時限到了還沒攻破敵陣。兵派滿、主將上場才能在時限內打穿。'),
+            tip: tr('battle.defeat.tip.time_up', '軍師提醒：這關有回合時限，要主動進攻。'),
         });
     }
     if (reasons.length === 0) {
         reasons.push({
             id: 'close-fight', score: 10, advice: 'replay',
-            text: '雙方差距不大，換一條主攻路線、集中兵力再試一次。',
-            tip: '軍師提醒：試著換一條主攻路線。',
+            text: tr('battle.defeat.reason.close_fight', '雙方差距不大，換一條主攻路線、集中兵力再試一次。'),
+            tip: tr('battle.defeat.tip.close_fight', '軍師提醒：試著換一條主攻路線。'),
         });
     }
     return reasons.sort((a, b) => b.score - a.score);
 }
 
 /** 結算畫面要顯示的敗因：最多 2 條 */
-export function diagnoseDefeat(s: DefeatStats): DefeatReason[] {
-    return listDefeatReasons(s).slice(0, 2);
+export function diagnoseDefeat(s: DefeatStats, tr: DefeatTr = defaultTr): DefeatReason[] {
+    return listDefeatReasons(s, tr).slice(0, 2);
 }
 
-/** 敗因寫進結算明細的行（「軍師診斷：……」歸到戰況區） */
-export function defeatDiagnosisLines(reasons: readonly DefeatReason[]): string[] {
-    return reasons.map((reason) => `軍師診斷：${reason.text}`);
+/** 敗因寫進結算明細的行（「軍師診斷：……」歸到戰況區；行首字與 ResultDetailSections 的戰況行首共用鍵） */
+export function defeatDiagnosisLines(reasons: readonly DefeatReason[], tr: DefeatTr = defaultTr): string[] {
+    const head = tr('battle.defeat.diagnosis_head', '軍師診斷');
+    return reasons.map((reason) => `${head}：${reason.text}`);
 }
 
 /** 「下一步建議」按鈕文字 */
-export function defeatAdviceLabel(advice: DefeatAdvice): string {
-    return advice === 'prepare' ? '回去整備' : '照建議再戰';
+export function defeatAdviceLabel(advice: DefeatAdvice, tr: DefeatTr = defaultTr): string {
+    return advice === 'prepare'
+        ? tr('battle.defeat.advice.prepare', '回去整備')
+        : tr('battle.defeat.advice.replay', '照建議再戰');
 }
 
 /** 照建議再戰時，下一場開場要顯示的提醒（重打流程取用一次即清空） */

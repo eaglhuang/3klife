@@ -1,0 +1,18 @@
+{
+  "schemaId": "atm.taskflowSealAndCommitReceipt.v1",
+  "taskId": "PROG-2-11351",
+  "actorId": "claude-sonnet-5-5",
+  "createdAt": "2026-12-11T13:13:24.901Z",
+  "targetHeadBeforeCommit": "217d719c0778e4b782913ea23169dd33daf87da8",
+  "planningHeadBeforeCommit": "217d719c0778e4b782913ea23169dd33daf87da8",
+  "historicalDeliveryRefs": [
+    "9a1431046"
+  ],
+  "historicalBatchRef": null,
+  "manifestPath": ".atm/history/evidence/PROG-2-11351.seal-and-commit.json",
+  "targetPayloadDigest": "sha256:d7c7210af77e9796ff129c7af008189d8ded4d2bcb2a2b43f8477f6a7ba9b5b0",
+  "targetEvidenceDigest": "sha256:5220feda9fc3075f417a0008d948bad38f850e925b004629d74d394f409b6972",
+  "planningPayloadDigest": "sha256:6f1badff3e8f29c13085f92f87c4b7795eb2641a899a8dde9e0f99fee73b47f5",
+  "planningEvidenceDigest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "sealDigest": "sha256:9da6ba21a6e0c3e29a38b9075b0ffc25baa03e34e2c1870645d87966073c0a74"
+}

@@ -12,7 +12,8 @@ import {
   deployHowToFix,
   deploySheetTitleKey,
   deployShortToast,
-  describeDeployShortfall,
+  cardDeployRequest,
+  describeCardDeploy,
   foodShortMessage,
   resourceSnapshot,
 } from '../../core/systems/SortieDeployScripts';
@@ -31,9 +32,10 @@ import {
   Vec3,
   Widget,
 } from 'cc';
-import { GAME_CONFIG, TROOP_DEPLOY_COST, TroopType } from '../../core/config/Constants';
+import { GAME_CONFIG, TroopType } from '../../core/config/Constants';
 import {
   checkDeploy,
+  getFieldDeployFoodCost,
   DEPLOY_SUGGESTION_CANDIDATES,
   deploySuggestionCopy,
   nextRedirectStep,
@@ -168,7 +170,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       this.resourceBar?.setPreview(null);
       return;
     }
-    this.resourceBar.setPreview(checkDeploy(sortie, { troopType: type }).cost);
+    this.resourceBar.setPreview(checkDeploy(sortie, cardDeployRequest(sortie, type, this._selectedTallyTier())).cost);
     // 點選後沒有「取消選取」的入口，數秒後自動收掉預覽線
     this.scheduleOnce(this._clearSelectionPreview, 4);
   }
@@ -189,11 +191,12 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const sortie = this.ctrl?.getSortieState?.() ?? null;
     if (!host?.isValid || !sortie) return;
     const type = data.unitType as TroopType;
-    const sf = describeDeployShortfall(sortie, { troopType: type });
+    const ref = tallyDeployRefOf(data);
+    const sf = describeCardDeploy(sortie, type, ref ? ref.quality ?? 'R' : null);
     if (sf.kind === 'ok') return;
     if (!this.shortSheet?.isValid) this.shortSheet = DeployShortSheet.mount(host);
     const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
-    const unit = this.troopName(type);
+    const unit = sf.plain ? t('battle.deploy.plain.name', this.troopName(type)) : this.troopName(type);
     const help = this.ctrl?.getDeployHelpContext?.() ?? { canRetreat: false, canPromote: false };
     const suggestion = suggestLowCostDeploy(sortie, type, DEPLOY_SUGGESTION_CANDIDATES);
     const redirect = suggestion
@@ -551,7 +554,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       this.ghostNode = ghost;
     }
     const ghostLabel = this.ghostNode.getChildByName('GhostLabel')?.getComponent(Label);
-    if (ghostLabel) ghostLabel.string = this.selectedUnitName || this.toTroopDisplayName(type);
+    if (ghostLabel) ghostLabel.string = this._deploysPlain()
+      ? services().i18n.t('battle.deploy.plain.name', this.troopName(type))
+      : this.selectedUnitName || this.toTroopDisplayName(type);
     this.ghostNode.setSiblingIndex(canvas.children.length - 1);
     this.ghostNode.active = true;
 
@@ -659,7 +664,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     if (this.infoRow && !this.infoRow.active) {
       return;
     }
-    const cost = TROOP_DEPLOY_COST[this.selectedType];
+    const cost = getFieldDeployFoodCost(this.selectedType);
     if (this.costLabel) {
       this.costLabel.string = `費用：${cost} 糧草`;
     }
@@ -668,9 +673,20 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     }
   }
 
-  /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種回傳 undefined */
+  private _selectedTallyTier(): string | null {
+    return this.selectedTally ? this.selectedTally.quality ?? 'R' : null;
+  }
+
+  /** 軍勢不夠扣虎符價、這次改派普通兵（與卡面「普通兵」標示同一判斷） */
+  private _deploysPlain(): boolean {
+    const sortie = this.ctrl?.getSortieState?.() ?? null;
+    const tier = this._selectedTallyTier();
+    return !!sortie && !!tier && !!describeCardDeploy(sortie, this.selectedType, tier).plain;
+  }
+
+  /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種與改派普通兵回傳 undefined */
   private _tallyOptions(): { tally: TallyDeployRef } | undefined {
-    return this.selectedTally ? { tally: this.selectedTally } : undefined;
+    return this.selectedTally && !this._deploysPlain() ? { tally: this.selectedTally } : undefined;
   }
 
   private onDeployClick(): void {
@@ -681,7 +697,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       });
       return;
     }
-    let outcome = this.ctrl.tryDeployTroop(this.selectedType, this.selectedLane, this.selectedUnitName || undefined, this._tallyOptions());
+    // 改派普通兵不沿用虎符部隊名
+    const unitName = this._deploysPlain() ? undefined : this.selectedUnitName || undefined;
+    let outcome = this.ctrl.tryDeployTroop(this.selectedType, this.selectedLane, unitName, this._tallyOptions());
     emitDeployDragDebug('DeployComposite', 'deploy-click-result', {
       ok: outcome.ok,
       reason: outcome.reason,
@@ -728,7 +746,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     // 兵／糧／場上已滿：有出征帳本就直接講缺多少（doc_spec_1341 §5.1）；沒有帳本才退回簡短句
     const sortie = type ? this.ctrl?.getSortieState?.() ?? null : null;
     if (sortie && type && (reason === 'troops-short' || reason === 'field-limit' || reason === 'food-short' || reason === undefined)) {
-      const call = deployShortToast(describeDeployShortfall(sortie, { troopType: type }), this.troopName(type));
+      const tier = type === this.selectedType ? this._selectedTallyTier() : null;
+      const call = deployShortToast(describeCardDeploy(sortie, type, tier), this.troopName(type));
       if (call) return t(call.key, ...call.args);
     }
     if (reason === 'troops-short') return t('battle.deploy.sheet.title.troops');

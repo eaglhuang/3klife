@@ -41,6 +41,11 @@ function enroll(general: GeneralConfig, mode = AcademyControlMode.AUTO): Academy
 }
 
 /** 自動模式跑完 36 回合：精力不足就休息，否則練智力；回傳每一步的最大手牌數 */
+/** CP-05 是固定生涯路線測試，與季初機遇無關：把各季機遇標成「本季已用過」，讓季初判定不給、不佔格 */
+function withOpportunityOff(state: AcademyStateSnapshot): AcademyStateSnapshot {
+    return { ...state, opportunitySkill: { grantedSeasons: [1, 2, 3] } };
+}
+
 function runAcademy(state: AcademyStateSnapshot): { state: AcademyStateSnapshot; maxHand: number } {
     let maxHand = 0;
     for (let guard = 0; guard < 400 && !state.graduated; guard++) {
@@ -68,11 +73,11 @@ export function createMvpCoreLoopWalkthroughSuite(): TestSuite {
 
     suite.test('CP-05～07：36 回合手牌不超過 5、第 6 回合清談、結業寫回並解鎖料敵機先', () => {
         const g = child();
-        const { state, maxHand } = runAcademy(enroll(g));
+        const { state, maxHand } = runAcademy(withOpportunityOff(enroll(g)));
         assert.isTrue(state.graduated);
         assert.isTrue(maxHand <= YINGCHUAN_HAND_LIMIT);
         assert.isTrue(maxHand > 0, '有抽到策論牌');
-        assert.isTrue(state.chronicles.some((c) => c.turn === 6 && c.title === '潁水清談'));
+        assert.isTrue(state.chronicles.some((c) => c.turn === 6 && c.kind === 'YC_DEBATE'));
         assert.equals('TRI_HARMONIC', YingchuanDebateResolver.evaluateCombo([
             { id: 'a', name: 'a', category: EssayCardCategory.SKY, star: 1, debatePower: 10 },
             { id: 'b', name: 'b', category: EssayCardCategory.EARTH, star: 1, debatePower: 10 },
@@ -82,10 +87,10 @@ export function createMvpCoreLoopWalkthroughSuite(): TestSuite {
         assert.isTrue((done.general.learnedTactics ?? []).indexOf(TAC_LIAODI_JIXIAN) >= 0);
         assert.equals(state.stats.int, done.general.int);
         assert.isTrue((done.general.int ?? 0) > 35);
-        assert.equals(academyGradeOf(done.statTotal), done.grade);
+        assert.equals(academyGradeOf(state.stats), done.grade);
         assert.equals(35, g.int, '原物件不被改動');
         // 同一種子重跑結果一致
-        assert.equals(JSON.stringify(state.stats), JSON.stringify(runAcademy(enroll(child())).state.stats));
+        assert.equals(JSON.stringify(state.stats), JSON.stringify(runAcademy(withOpportunityOff(enroll(child()))).state.stats));
     });
 
     suite.test('結業寫回防線：未結業或快照不屬於該武將就拒絕', () => {

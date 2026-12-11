@@ -30,6 +30,23 @@ export function createApiBypassGuardSuite(): TestSuite {
         assert.equals(1, counts['save-write']);
     });
 
+    suite.test('銀兩帳與金庫（_missionWallet）直寫算貨幣繞過點；定義行不算（PROG-2-11171）', () => {
+        const calls = guard.scanSource([
+            'this.silverLedger.creditSilver(effects.silver);',
+            'if (!this.silverLedger.spendSilver(cost)) return;',
+            'this._family.trySpendSilver(amount, start());',
+            'this._missionWallet?.grant(goldBonus);',
+            'this._missionWallet.spend(lost);',
+        ].join('\n'));
+        assert.equals(5, calls['currency-write']);
+        const defs = guard.scanSource([
+            '    public creditSilver(amount: number, startingSilver: number): void {',
+            '    spendSilver(amount: number): boolean;',
+            '    public trySpendSilver(amount: number, start: number): boolean {',
+        ].join('\n'));
+        assert.equals(0, Object.keys(defs).length);
+    });
+
     suite.test('註解、字串內的文字、函式與方法定義、介面簽名都不算繞過點', () => {
         const counts = guard.scanSource([
             '// session.addItem(ITEM_X, 1);',

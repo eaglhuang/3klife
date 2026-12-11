@@ -12,6 +12,8 @@ import type { HallMapEvent } from './HallMapFocusPlanner';
 
 export interface HallMapEventKindStyle {
     glyph: string;
+    /** 季度演出效果（WORLD_STAGE_FX 之一）。 */
+    fx?: string;
     /** 標籤樣板，可用 {nation}、{province}。 */
     label: string;
 }
@@ -19,6 +21,8 @@ export interface HallMapEventKindStyle {
 export interface HallMapEventCatalog {
     /** 勢力 id → 根據地州 id。 */
     nationSeats: Record<string, string>;
+    /** 玩家根據地州 id（依開局出身，HallMapPlayerSeat.playerSeatForOrigin 算出，由呼叫端自 session 帶入）；沒給時玩家事件略過 */
+    playerSeat?: string;
     eventKinds: Record<string, HallMapEventKindStyle>;
     /** 勢力／玩家 id → 州色（PROG-2-10479，暫定）；沒列的勢力不上色 */
     nationColors?: Record<string, string>;
@@ -28,11 +32,25 @@ export interface HallMapEventCatalog {
 export interface HallMapSourceEvent {
     nationId: string;
     kind: string;
+    /** 'player' = 玩家主動（攻方是玩家）；'ai' 或未設 = 他國主動。 */
+    source?: string;
+    /** 發動勢力在勢力圖上的州（天下大勢引擎提供）；有就優先當事件標記的位置。 */
+    regionId?: string;
+    /** 對象勢力 id；對玩家為 'player'。有就用它定兩地線的另一端。 */
+    targetNationId?: string;
 }
+
+/** 玩家在兩地演出線上的 id（與 hall-map-events.json 的 playerSeat 對應）。 */
+export const HALL_MAP_PLAYER_ID = 'player';
 
 export interface HallMapNameLookup {
     nationName(id: string): string | undefined;
     provinceName(id: string): string | undefined;
+}
+
+function seatOf(catalog: HallMapEventCatalog, id: string): string | undefined {
+    if (id === HALL_MAP_PLAYER_ID) return catalog.playerSeat;
+    return catalog.nationSeats[id];
 }
 
 function fillTemplate(template: string, values: Record<string, string>): string {
@@ -47,9 +65,22 @@ export function mapSeasonEventsToHallMap(
     const out: HallMapEvent[] = [];
     const seen = new Set<string>();
     for (const e of events) {
-        const provinceId = catalog.nationSeats[e.nationId];
+        const provinceId = e.regionId ?? catalog.nationSeats[e.nationId] ?? (e.nationId === HALL_MAP_PLAYER_ID ? catalog.playerSeat : undefined);
         const style = catalog.eventKinds[e.kind];
         if (!provinceId || !style) continue;
+        // 兩端：行動方（攻方、來使）→ 對象方；沒給 targetNationId 時依 source 推玩家端；玩家端沒設 playerSeat 就不給
+        let actorId = e.nationId;
+        let targetId: string;
+        if (e.targetNationId) {
+            targetId = e.targetNationId;
+        } else if (e.source === 'player') {
+            actorId = HALL_MAP_PLAYER_ID;
+            targetId = e.nationId;
+        } else {
+            targetId = HALL_MAP_PLAYER_ID;
+        }
+        const fromProvinceId = seatOf(catalog, actorId);
+        const toProvinceId = seatOf(catalog, targetId);
         const key = `${provinceId}|${e.kind}`;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -57,7 +88,16 @@ export function mapSeasonEventsToHallMap(
             nation: names.nationName(e.nationId) ?? e.nationId,
             province: names.provinceName(provinceId) ?? provinceId,
         });
-        out.push({ provinceId, label, glyph: style.glyph });
+        const fxColor = catalog.nationColors?.[e.nationId];
+        out.push({
+            provinceId,
+            label,
+            glyph: style.glyph,
+            ...(style.fx ? { fx: style.fx } : {}),
+            ...(fxColor ? { fxColor } : {}),
+            ...(fromProvinceId ? { fromProvinceId } : {}),
+            ...(toProvinceId ? { toProvinceId } : {}),
+        });
     }
     return out;
 }

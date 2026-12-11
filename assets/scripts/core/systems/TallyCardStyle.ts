@@ -4,7 +4,7 @@
  *
  * - 品階 4 級：R／SR／SSR／UR（卡面稀有度字），與轉蛋稀有度一致；舊資料的 mythic（LR）併入 UR，N 不使用。
  * - 外框 7 階（白綠藍紫金紅彩）：由品階＋星級查主題資料的 frameTierRules 決定，見 TallyFrameTier.ts（PROG-2-10881）。
- * - 卡面只放重點：兵種章、名稱、品階、持有武將、星級、糧耗、共鳴；攻／防／命、投入兵力 1,500、限調 1 隊都在短按面板。
+ * - 卡面只放重點：兵種章、名稱、品階、持有武將、星級、糧耗、共鳴；攻／防／命、投入兵力（實際扣兵值，依兵種）、限調 1 隊都在短按面板。
  * - 圖鑑四態：LOCKED → DISCOVERED → ACQUIRED → STAR_ENHANCED（只進不退）。
  * - 色板與素材路徑全在 resources/ui-spec/tiger-tally-card-theme.json，換主題或交件新框圖只改那份資料，不動邏輯。
  *
@@ -46,9 +46,10 @@ export function tallyTierOfRarity(rarity: string | null | undefined): TallyTier 
     return RARITY_TO_TIER[`${rarity ?? ''}`.trim().toLowerCase()] ?? 'R';
 }
 
-/** 虎符持有卡品質（TigerTallyQuality）字串轉品階；不認得回 null */
+/** 虎符持有卡品質（TigerTallyQuality）字串轉品階；LR（舊 mythic 標示）併入 UR；不認得回 null */
 export function tallyTierOfQuality(quality: string | null | undefined): TallyTier | null {
     const q = `${quality ?? ''}`.trim().toUpperCase();
+    if (q === 'LR') return 'UR';
     return (TALLY_TIERS as readonly string[]).includes(q) ? (q as TallyTier) : null;
 }
 
@@ -115,6 +116,7 @@ export const TALLY_CARD_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.tally.card.infuse_lv8': '灌8',
     // 長按快覽（State B）與缺口徽章（PROG-2-10881）
     'ui.tally.peek.troops': '投入兵力 {0}',
+    'ui.tally.peek.plain': '軍勢不足虎符價 {0}，改派普通兵（無虎符效果）',
     'ui.tally.peek.food': '糧耗 {0} 斛／次',
     'ui.tally.peek.limit': '全場限調遣 {0} 隊',
     'ui.tally.badge.field': '滿',

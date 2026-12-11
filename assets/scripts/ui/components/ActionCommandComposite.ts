@@ -1,5 +1,6 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
+import { childRectInParent, END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintHitHeight, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
+import { currentScreenCssScale } from '../core/ReadableText';
 // @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
 /**
  * ActionCommandComposite — Zone 7: 奧義指令區（CompositePanel 版）
@@ -31,6 +32,7 @@ import { TACTIC_REASON_NO_POINTS, TACTIC_REASON_WEATHER, tacticReasonText } from
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UltimateSelectPopup, UltimateSkillItem, UNASSIGNED_ULTIMATE_SKILL_ID } from './UltimateSelectPopup';
 import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
+import { bindLongPressPreview } from '../core/LongPressPreview';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
@@ -82,6 +84,9 @@ export class ActionCommandComposite extends CompositePanel {
     /** 計謀不可用的原因（由 setTacticSummary 傳入，用於點擊時的 Toast 說明） */
     private _tacticReason: string | null = null;
     private _tacticsButton: Button | null = null;
+    /** 這次按壓已進入長按預覽（CLICK 要略過） */
+    private _tacticsPreviewHeld: () => boolean = () => false;
+    private _previewHintShown = false;
     private _duelButtonNode: Node | null = null;
     private _duelLocked = false;
     /** 鎖定時按鈕第二行的字：一般是「鎖定」，主將已在棋盤上是「已出陣」 */
@@ -104,6 +109,8 @@ export class ActionCommandComposite extends CompositePanel {
     /** 光環延後重算用：SP 已滿但按鈕尚未排版時為 true，下一幀再試 */
     private _readyWanted = false;
     private _haloRetryScheduled = false;
+    /** 進入確認時的回合數；換回合就撤銷確認（PROG-2-11162） */
+    private _turn = 0;
     private readonly _hideEndTurnHintLater = (): void => this._hideEndTurnConfirm();
     private _isMounted = false;
 
@@ -129,6 +136,8 @@ export class ActionCommandComposite extends CompositePanel {
     /** 小螢幕（如 812x375）放大操作群；1920 不套用（PROG-2-10634） */
     protected update(): void {
         this._touchEnlarge.refresh(this.node);
+        // 確認時限比對真實時間：不受戰場加速影響
+        if (this._endTurnConfirm.isExpired(Date.now())) this._hideEndTurnConfirm();
     }
 
     protected onDestroy(): void {
@@ -175,6 +184,7 @@ export class ActionCommandComposite extends CompositePanel {
         this._usedUltimateSkillIds.clear();
         // 預先建好奧義小窗：範本載入要好幾幀，等到玩家第一次點「發動」才建，面板會空著一陣子（issue #2238）
         if (this.node.scene) this._ensureUltimatePopup();
+        this._refreshUltimateState();
     }
 
     public setTacticSummary(label: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void {
@@ -215,6 +225,7 @@ export class ActionCommandComposite extends CompositePanel {
      */
     public setEndTurnLocked(locked: boolean): void {
         this._endTurnLocked = locked;
+        if (locked) this._hideEndTurnConfirm();
         this._endTurnStyle?.setDisabled(locked);
     }
 
@@ -310,7 +321,14 @@ export class ActionCommandComposite extends CompositePanel {
         this._endTurnNode?.on(Button.EventType.CLICK, this._onEndTurnClick, this);
         this._tacticsButton = binder.getNode('TacticsBtn')?.getComponent(Button) ?? null;
         applyTacticsDim(this._tacticsButton, this._tacticEnabled, this._tacticsStyle);
-        binder.getNode('TacticsBtn')?.on(Button.EventType.CLICK, this._onTacticsClick, this);
+        const tacticsBtn = binder.getNode('TacticsBtn');
+        tacticsBtn?.on(Button.EventType.CLICK, this._onTacticsClick, this);
+        // 長按預覽傷害（PROG-2-11160）：放開只收起預覽，不施放
+        if (tacticsBtn) {
+            this._tacticsPreviewHeld = bindLongPressPreview(this, tacticsBtn,
+                () => services().event.emit(EVENT_NAMES.SkillPreviewRequested, { sourceType: 'tactic' }),
+                () => services().event.emit(EVENT_NAMES.SkillPreviewEnded, {}));
+        }
         binder.getNode('DuelBtn')?.on(Button.EventType.CLICK, this._onDuelClick, this);
         this._duelButtonNode = binder.getNode('DuelBtn');
         this._applyDuelLock();
@@ -339,6 +357,16 @@ export class ActionCommandComposite extends CompositePanel {
             services().event.on('hud-ultimate-requested', () => this._onUltimateClick()),
             services().event.on(EVENT_NAMES.GeneralSpChanged, this._onSpChanged.bind(this)),
             services().event.on(EVENT_NAMES.GeneralSkillUsed, this._onSkillUsed.bind(this)),
+            // 局面變了就撤銷結束回合確認，避免殘留到下一回合變成按一下就結束（PROG-2-11162）
+            services().event.on(EVENT_NAMES.UnitDeployed, (d: { faction: Faction }) => { if (d.faction === Faction.Player) this._hideEndTurnConfirm(); }),
+            services().event.on(EVENT_NAMES.TurnPhaseChanged, (d: { turn: number }) => {
+                if (d.turn !== this._turn) this._hideEndTurnConfirm();
+                this._turn = d.turn;
+            }),
+            services().event.on(EVENT_NAMES.BattleEnded, () => this._hideEndTurnConfirm()),
+            services().event.on(EVENT_NAMES.GeneralVitalityChanged, (d: { faction: Faction }) => {
+                if (d.faction === Faction.Player) this._refreshUltimateState();
+            }),
         );
     }
 
@@ -366,19 +394,27 @@ export class ActionCommandComposite extends CompositePanel {
             // 滿格時改由金色圓形光環表現，藍色環隱藏，避免方框殘影
             this._spRingSprite.node.active = !isReady;
         }
-        this._setReadyPulse(isReady);
-        this._applyUltimateDim(isReady);
+        // 精力不夠時就算 SP 滿也不亮「發動」：灰鈕並寫原因，點開小窗可看詳細（PROG-2-11191）
+        const lowVitality = (this._ultimateSkills?.[0]?.vitalityBlockedPct?.() ?? null) !== null;
+        const castable = isReady && !lowVitality;
+        this._setReadyPulse(castable);
+        this._applyUltimateDim(castable);
 
         // 更新奧義標籤（SP滿→發動，SP未滿→奧義）
         if (this._ultLabel) {
-            this._ultLabel.string = services().i18n.t(isReady ? 'ui.ultimate.ready' : 'ui.ultimate.label');
+            this._ultLabel.string = services().i18n.t(castable ? 'ui.ultimate.ready' : 'ui.ultimate.label');
         }
 
         // 更新 SP 百分比數字（SP 滿時隱藏）
         if (this._spPctLabel) {
-            this._spPctLabel.node.active = !isReady;
-            if (!isReady) this._spPctLabel.string = `SP ${pct}%`;
+            this._spPctLabel.node.active = !castable;
+            if (!castable) this._spPctLabel.string = lowVitality ? services().i18n.t('ui.ultimate.vitality_short') : `SP ${pct}%`;
         }
+    }
+
+    /** 以目前 SP 重繪奧義鈕（精力或奧義清單變動時用） */
+    private _refreshUltimateState(): void {
+        this._onSpChanged({ faction: Faction.Player, sp: this._currentSp, maxSp: this._maxSp });
     }
 
     /**
@@ -397,6 +433,8 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 語系切換後重繪動態字：奧義標籤、計謀鈕、單挑鎖定字 */
     private _refreshLocaleTexts(): void {
+        // ?.：測試以 Object.create 造出沒有欄位初始值的實例
+        if (this._endTurnConfirm?.confirming) this._showEndTurnConfirm();
         this._onSpChanged({ faction: Faction.Player, sp: this._currentSp, maxSp: this._maxSp });
         const last = this._lastTacticSummary;
         if (last) this.setTacticSummary(last.label, last.points, last.reason, last.shortReason);
@@ -489,6 +527,10 @@ export class ActionCommandComposite extends CompositePanel {
             : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
 
         this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
+        if (!this._previewHintShown) {
+            this._previewHintShown = true;
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.battle.preview.hint') });
+        }
     }
 
     /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */
@@ -538,7 +580,7 @@ export class ActionCommandComposite extends CompositePanel {
         if (this._readyWanted) this._setReadyPulse(true);
     };
 
-    /** 結束回合二次確認小提示：懶建立一次、之後重用；3 秒無動作自動收起 */
+    /** 結束回合二次確認提示：懶建立一次、之後重用；逾時由 update 收起。鈕本身同步換成確認外觀 */
     private _showEndTurnConfirm(): void {
         const hint = this._ensureEndTurnHint();
         if (!hint) {
@@ -548,13 +590,21 @@ export class ActionCommandComposite extends CompositePanel {
         hint.getChildByName('Text')!.getComponent(Label)!.string = services().i18n.t('ui.battle.end_turn.confirm');
         this._layoutEndTurnHint(hint);
         hint.active = true;
-        this.unschedule(this._hideEndTurnHintLater);
-        this.scheduleOnce(this._hideEndTurnHintLater, END_TURN_CONFIRM_TIMEOUT_SEC);
+        this._applyEndTurnArmed(true);
+    }
+
+    /** 確認中：鈕換啟用中外觀（金框發光）與「再按確認」；只換靜態樣式，不加動畫 */
+    private _applyEndTurnArmed(armed: boolean): void {
+        const style = this._endTurnStyle;
+        if (!style) return;
+        style.setActive(armed);
+        const label = style.getLabel();
+        if (label) label.string = services().i18n.t(armed ? 'battle.end_turn.confirm_btn' : 'battle.end_turn');
     }
 
     private _hideEndTurnConfirm(): void {
         this._endTurnConfirm.cancel();
-        this.unschedule(this._hideEndTurnHintLater);
+        this._applyEndTurnArmed(false);
         if (this._endTurnHint?.isValid) this._endTurnHint.active = false;
     }
 
@@ -593,27 +643,37 @@ export class ActionCommandComposite extends CompositePanel {
         // 需避開的可點按鈕：計謀、出陣、奧義（同一父節點）
         const avoid: EndTurnHintRect[] = [];
         for (const name of ['TacticsBtn', 'DuelBtn', 'UltimateBtn']) {
-            const rect = this._rectInParent(parent.getChildByName(name));
-            if (rect) avoid.push(rect);
+            const button = parent.getChildByName(name);
+            const rect = this._rectInParent(button);
+            if (!button || !rect) continue;
+            avoid.push(rect);
+            // 小螢幕另掛的觸控判定區（TouchHit）比按鈕高，也要避開（PROG-2-11162）
+            const hit = button.getChildByName('TouchHit');
+            const hitRect = hit?.active ? this._rectInParent(hit) : null;
+            if (hitRect) avoid.push(childRectInParent(button.position, button.scale.x, hitRect));
         }
         const btnRect = this._rectInParent(endNode)!;
+        // 熱區高度至少 48 螢幕 px（縮小的戰場畫面下底板會太薄）；底板貼在熱區下緣（靠近結束回合鈕），熱區往上延伸
+        const hitH = endTurnHintHitHeight(currentScreenCssScale());
         const layout = endTurnHintPlacement(
             btnRect,
             avoid,
             { minX: Math.min(aLocal, bLocal), maxX: Math.max(aLocal, bLocal) },
-            END_TURN_HINT_HEIGHT,
+            hitH,
         );
         hint.setPosition(layout.x, layout.y, 0);
-        hint.getComponent(UITransform)!.setContentSize(layout.width, END_TURN_HINT_HEIGHT);
+        hint.getComponent(UITransform)!.setContentSize(layout.width, hitH);
         const g = hint.getComponent(Graphics)!;
         g.clear();
         g.fillColor = new Color(24, 16, 10, 235);
         g.strokeColor = new Color(244, 206, 96, 255);
         g.lineWidth = 2;
-        g.roundRect(-layout.width / 2, -END_TURN_HINT_HEIGHT / 2, layout.width, END_TURN_HINT_HEIGHT, 10);
+        g.roundRect(-layout.width / 2, -hitH / 2, layout.width, END_TURN_HINT_HEIGHT, 10);
         g.fill();
         g.stroke();
-        hint.getChildByName('Text')!.getComponent(UITransform)!.setContentSize(layout.width - 16, END_TURN_HINT_HEIGHT - 8);
+        const textNode = hint.getChildByName('Text')!;
+        textNode.setPosition(0, -hitH / 2 + END_TURN_HINT_HEIGHT / 2, 0);
+        textNode.getComponent(UITransform)!.setContentSize(layout.width - 16, END_TURN_HINT_HEIGHT - 8);
     }
 
     private _ensureEndTurnHint(): Node | null {
@@ -638,8 +698,8 @@ export class ActionCommandComposite extends CompositePanel {
         label.enableWrapText = false;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
         label.verticalAlign = Label.VerticalAlign.CENTER;
-        label.fontSize = 22;
-        label.lineHeight = 26;
+        label.fontSize = 32;
+        label.lineHeight = 38;
         label.isBold = true;
         label.color = new Color(244, 206, 96, 255);
         label.enableOutline = true;
@@ -656,6 +716,7 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 計謀：通知父節點 */
     private _onTacticsClick(): void {
+        if (this._tacticsPreviewHeld()) return;
         // 不可用時先說明原因（灰掉的按鈕點了不能沒有回饋），再擋下
         if (!this._tacticClickable) this._toastTacticsBlocked();
         if (!this._tacticClickable) return;

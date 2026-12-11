@@ -1,0 +1,14 @@
+{
+  "schema": "npc-market-buyer.v1",
+  "provisional": true,
+  "_comment": "生活經濟循環：NPC 買家每季採購掛單（PROG-2-10914）。全部數值暫定，待 PM 裁決；調整只改本檔。buyerId 為 NPC 買方代號（不是玩家也不是武將）；付款額只從 NPC 買方的當季採購預算扣，不動玩家府庫以外的任何資產。citizenCount 目前沒有人口來源，先用 defaultCitizenCount。priceFactor 為物價係數：單價 × priceFactor 高於 maxUnitPriceGold 的掛單 NPC 不買。",
+  "buyerId": "npc:market-buyer",
+  "baseUnitsPerSeason": 3,
+  "unitsPerCitizen": 1,
+  "maxUnitsPerSeason": 12,
+  "maxPurchasesPerSeason": 4,
+  "budgetPerSeasonGold": 300,
+  "maxUnitPriceGold": 40,
+  "priceFactor": 1.0,
+  "defaultCitizenCount": 6
+}

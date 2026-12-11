@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! I'll drink this one proper!",
+    "Smells rich, I'm opening it tonight!"
+   ],
+   "liked": [
+    "Good wine, I like it. Thank you."
+   ],
+   "neutral": [
+    "Got the wine, leave it there."
+   ],
+   "disliked": [
+    "I rarely drink. Give it to someone else, thanks."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! Open it, let's drink together!",
+    "That smells rich, you've got good taste!"
+   ],
+   "liked": [
+    "Wine, nice. Let's have a drink sometime."
+   ],
+   "neutral": [
+    "Wine. Just put it over there."
+   ],
+   "disliked": [
+    "Not in the mood to drink today. Maybe later."
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! I know my drinks, I'll save it for guests.",
+    "Good wine for a good day, you have excellent taste."
+   ],
+   "liked": [
+    "Wine accepted, let's share a cup someday."
+   ],
+   "neutral": [
+    "Put the wine aside, I rarely drink, thanks."
+   ],
+   "disliked": [
+    "I don't care for wine, please give it to someone else."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Nice to meet someone with taste.",
+    "Let's share this over a friendly chat."
+   ],
+   "liked": [
+    "I'll keep this. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "I'll take the wine. I'm not much of a drinker."
+   ],
+   "disliked": [
+    "Wine can cloud judgment. I'll pass, keep it yourself."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight, no going back!",
+    "The aroma alone wakes me up. Thank you!"
+   ],
+   "liked": [
+    "Nice wine. Let's have a few cups together sometime."
+   ],
+   "neutral": [
+    "Wine, noted. Thank you."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the thought."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this, you've got taste.",
+    "Wine and conversation go well, let's drink tonight."
+   ],
+   "liked": [
+    "Wine received, thank you for remembering me."
+   ],
+   "neutral": [
+    "Wine, alright, I'll put it on the shelf."
+   ],
+   "disliked": [
+    "I've been avoiding wine lately, keep this one yourself."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect with a snack, let me try some.",
+    "I can smell it already. Let's open this tonight."
+   ],
+   "liked": [
+    "I'll take the wine. Let's share a cup another day."
+   ],
+   "neutral": [
+    "Set the wine aside, I'll open it later."
+   ],
+   "disliked": [
+    "I don't drink much, but I'll accept your kindness."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink properly!",
+    "Good wine and good friends, what joy!"
+   ],
+   "liked": [
+    "Wine now and then is nice. Thanks."
+   ],
+   "neutral": [
+    "Got the wine. Thanks."
+   ],
+   "disliked": [
+    "I don't drink much. Please keep it yourself."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine wine! Let's open a jug tonight.",
+    "This is smooth, let's drink together!"
+   ],
+   "liked": [
+    "Good wine, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Got the wine, store it in the cellar."
+   ],
+   "disliked": [
+    "I don't drink much, keep it for guests."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I won't be shy about it.",
+    "Ha, wine brings spirit! Open it up!"
+   ],
+   "liked": [
+    "Wine, thanks, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Hm, leave the wine over there."
+   ],
+   "disliked": [
+    "I rarely drink, keep it for yourself."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Its gentle aroma suits me perfectly.",
+    "I like this jar. It's mild, and warm sips feel best."
+   ],
+   "liked": [
+    "With a little wine, evening reading feels more relaxed."
+   ],
+   "neutral": [
+    "Thanks, I'll keep it to serve guests."
+   ],
+   "disliked": [
+    "I can't hold much wine, so please give this to someone else. Thank you."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine wine! I'll have a cup tonight, thanks!",
+    "Lovely wine, the aroma is wonderful!"
+   ],
+   "liked": [
+    "Wine, then. I appreciate the thought."
+   ],
+   "neutral": [
+    "Wine, fine. I don't drink much."
+   ],
+   "disliked": [
+    "Strong wine makes me dizzy. Keep it yourself."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open this tonight.",
+    "Lovely aroma. Let's have a drink."
+   ],
+   "liked": [
+    "Thanks for the wine, I appreciate it."
+   ],
+   "neutral": [
+    "I'll keep the wine and drink it later."
+   ],
+   "disliked": [
+    "I don't drink much. Share it with others."
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Best after a long watch!",
+    "This jar's rich, let's drink a few together!"
+   ],
+   "liked": [
+    "Nice wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Thanks, store it in the cellar."
+   ],
+   "disliked": [
+    "I don't drink much, but I appreciate it."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great wine! Your taste is excellent, I'll enjoy a cup tonight.",
+    "This jar smells divine, I'll savor every sip."
+   ],
+   "liked": [
+    "Wine, hm. I don't drink much, but thanks for the thought."
+   ],
+   "neutral": [
+    "I'll put the wine aside for now. Thank you."
+   ],
+   "disliked": [
+    "I don't drink much, so someone else should enjoy it."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! Nothing beats a drink after battle!",
+    "This wine is strong and fine. My men will be pleased. Thanks!"
+   ],
+   "liked": [
+    "Nice wine, thanks. Let's share a few cups sometime."
+   ],
+   "neutral": [
+    "I'll take the wine. Thanks."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the gesture."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! Let's have a drink tonight!",
+    "Ha, you know me! One jug isn't enough next time!"
+   ],
+   "liked": [
+    "Good wine, thanks. I'll take it."
+   ],
+   "neutral": [
+    "Wine received. I'll drink it when I have time."
+   ],
+   "disliked": [
+    "I've cut back on wine lately. Take this one back."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink properly!",
+    "This jug is smooth, come on, have a cup with me!"
+   ],
+   "liked": [
+    "Wine, I'll sip it slowly, thanks."
+   ],
+   "neutral": [
+    "I'll take the wine, set it aside."
+   ],
+   "disliked": [
+    "I don't drink much, but I appreciate it."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect after a battle.",
+    "Smooth stuff. I'll save it for celebrating."
+   ],
+   "liked": [
+    "Wine, thanks. I'll have a cup sometime."
+   ],
+   "neutral": [
+    "Got the wine. Thanks."
+   ],
+   "disliked": [
+    "I rarely drink. Give this jar to someone else."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! No holding back, cheers!",
+    "Wine and good company, what a great day!"
+   ],
+   "liked": [
+    "Perfect timing for wine, I'll take it."
+   ],
+   "neutral": [
+    "Wine, I'll keep it and sip slowly."
+   ],
+   "disliked": [
+    "I can't hold my drink well, but I appreciate the thought."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Open it, we drink till we drop!",
+    "Haha, you know my taste. You're a real brother!"
+   ],
+   "liked": [
+    "Nice wine, let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine, got it. Thanks."
+   ],
+   "disliked": [
+    "I've cut back on drinking lately. I appreciate it."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight, join me!",
+    "Fine wine is rare, I really like this one."
+   ],
+   "liked": [
+    "Nice wine, thanks for the thought."
+   ],
+   "neutral": [
+    "Got the wine, storing it in the cellar."
+   ],
+   "disliked": [
+    "I'm not drinking today, keep it for yourself."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jar slowly.",
+    "Such a rich aroma. Thanks, friend!"
+   ],
+   "liked": [
+    "Thanks, I do enjoy a drink now and then."
+   ],
+   "neutral": [
+    "Hmm, I'll take it."
+   ],
+   "disliked": [
+    "I rarely drink. Better give it to someone else."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Just what I was craving!",
+    "Ha, strong stuff! Join me for a drink tonight!"
+   ],
+   "liked": [
+    "Hm, a fine wine. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Wine's received. We'll drink another day."
+   ],
+   "disliked": [
+    "I've cut back lately. I'll save this jug."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm drinking a few cups tonight!",
+    "This jar smells great, let me try some!"
+   ],
+   "liked": [
+    "Good wine, thanks for the thought."
+   ],
+   "neutral": [
+    "Wine, huh. I'll drink it another day."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate it."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! I'll savor this jar slowly.",
+    "What a lovely aroma. Perfect for guests!"
+   ],
+   "liked": [
+    "Thanks for the wine. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine received. Store it in the cellar."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the thought."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll finish this jar in one go!",
+    "Ha, I'll save this one for celebrating. No sneaking!"
+   ],
+   "liked": [
+    "Thanks for the wine. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Got the wine. I'll put it in storage."
+   ],
+   "disliked": [
+    "I've quit drinking lately. Thanks, but share it with others."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine, good company! Let's share a cup tonight!",
+    "This smells wonderful, I could get lost in it."
+   ],
+   "liked": [
+    "Wine, how kind of you to think of me."
+   ],
+   "neutral": [
+    "Thanks, I'll keep this for later."
+   ],
+   "disliked": [
+    "I can't hold my drink well, so please keep it for me."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! It warms me in the snow!",
+    "Ha, strong stuff! We drink till dawn tonight!"
+   ],
+   "liked": [
+    "Nice wine, let's share a cup someday."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I hardly drink. Keep it for yourself."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wine? Perfect, I needed something warm!",
+    "Oh, that smells good. Let me try a sip."
+   ],
+   "liked": [
+    "Wine, thanks. I'll sip it tonight."
+   ],
+   "neutral": [
+    "Right, the wine's here. Leave it."
+   ],
+   "disliked": [
+    "Skip the wine, I don't like the taste. Drink it yourself."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect timing, I'm thirsty!",
+    "Great wine! You know me well. Open it up!"
+   ],
+   "liked": [
+    "Wine, nice. I'll take it."
+   ],
+   "neutral": [
+    "Wine, huh. Leave it there, thanks."
+   ],
+   "disliked": [
+    "I've been cutting back on wine. Keep this one yourself."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! I'd open this right now.",
+    "What a fine aroma. This suits me well."
+   ],
+   "liked": [
+    "I'll take the wine. Let's share some another day."
+   ],
+   "neutral": [
+    "Set the wine aside. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "I rarely drink. I'll accept the thought, but pass it on."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight I'll find someone to share it.",
+    "Fine wine and kind words. I won't forget this!"
+   ],
+   "liked": [
+    "Thanks for the wine. Let's sit and chat sometime."
+   ],
+   "neutral": [
+    "Leave the wine here. I'm in no rush."
+   ],
+   "disliked": [
+    "I rarely drink. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Pour it, we drink tonight!",
+    "Ha, fragrant! Drink with me!"
+   ],
+   "liked": [
+    "Decent wine. I'll try a sip first."
+   ],
+   "neutral": [
+    "Set the wine aside."
+   ],
+   "disliked": [
+    "I'm off wine lately. Keep it yourself."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! A sip helps after long hours with star charts.",
+    "This looks smooth. I'll toast the stars tonight!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Wine, sure. Leave it there, thanks."
+   ],
+   "disliked": [
+    "Wine clouds my readings, so I'll pass on this one."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll drink a jar after the victory!",
+    "Nice wine! Saving it for the celebration!"
+   ],
+   "liked": [
+    "Wine, thanks. We'll see after a drink."
+   ],
+   "neutral": [
+    "Got the wine. Just set it aside."
+   ],
+   "disliked": [
+    "I don't drink much. Keep it yourself."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Let's toast our next scheme.",
+    "This jug's strong, just my taste. Thanks, friend!"
+   ],
+   "liked": [
+    "Good wine, let's share a few sometime."
+   ],
+   "neutral": [
+    "Wine, I'll keep it."
+   ],
+   "disliked": [
+    "Not drinking today, keep the wine."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! This is exactly my favorite.",
+    "This wine is smooth, thank you so much!"
+   ],
+   "liked": [
+    "Wine, how lovely. I'll savor it slowly. Thanks."
+   ],
+   "neutral": [
+    "Got the wine. I'll drink it later."
+   ],
+   "disliked": [
+    "I can't hold my drink well. Thank you for the thought."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open this jar and drink tonight!",
+    "Fine wine at my door, I won't be shy. Cheers!"
+   ],
+   "liked": [
+    "Got the wine. Let's have a few drinks another day."
+   ],
+   "neutral": [
+    "Wine, sure. I'll take it, thanks."
+   ],
+   "disliked": [
+    "I've been cutting back on wine. Hold it for me."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll drink this one proudly!",
+    "Wine is great. Let's toast after the battle!"
+   ],
+   "liked": [
+    "Wine received. Let's share a cup someday."
+   ],
+   "neutral": [
+    "Received. Thanks."
+   ],
+   "disliked": [
+    "Wine isn't my thing, but I appreciate it."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect timing, let's drink!",
+    "This jar's strong! Tonight we open it!"
+   ],
+   "liked": [
+    "Wine, thanks. Let's share a cup someday."
+   ],
+   "neutral": [
+    "I'll take the wine, I'll drink it when free."
+   ],
+   "disliked": [
+    "I rarely drink. Thanks for the thought."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Tonight we drink till we drop, you too!",
+    "Whole jugs? Generous! I'm opening one right now!"
+   ],
+   "liked": [
+    "Good wine, thanks. Let's have a drink together sometime."
+   ],
+   "neutral": [
+    "Wine, got it. Thanks."
+   ],
+   "disliked": [
+    "Wine... I've cut back lately, but I appreciate it."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! My husband will be delighted, I'll keep it.",
+    "Such fine jars. I appreciate the thought."
+   ],
+   "liked": [
+    "Thanks. I'll hold it for my husband until he wants some."
+   ],
+   "neutral": [
+    "Just set the wine over there. Thank you."
+   ],
+   "disliked": [
+    "I don't really drink. Please give it to someone else."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Hand it over, you're drinking with me tonight!",
+    "Haha, you know what I like! I'm not sharing this jug!"
+   ],
+   "liked": [
+    "Wine, eh. Got it. We'll drink together another day."
+   ],
+   "neutral": [
+    "Got the wine. Just set it over there."
+   ],
+   "disliked": [
+    "I've been cutting back. Enjoy it yourself."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Bring it, let's drink till we drop!",
+    "Unopened jar? My favorite kind!"
+   ],
+   "liked": [
+    "This wine is nice. I'll take it."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I've cut back on drinking. Keep this one."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this one now!",
+    "Smells great! Cheers to that!"
+   ],
+   "liked": [
+    "Nice wine, let's share a drink someday."
+   ],
+   "neutral": [
+    "Wine, huh. I'll set it aside."
+   ],
+   "disliked": [
+    "I can't hold my drink, keep it yourself."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open it tonight!",
+    "This wine is strong, I love it!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll save it for a victory toast."
+   ],
+   "neutral": [
+    "Wine received. Thank you."
+   ],
+   "disliked": [
+    "I rarely drink. Keep this jar yourself."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great wine! I'll share it with the men!",
+    "Haha, you know me! Tonight we drink!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll enjoy it after the next climb."
+   ],
+   "neutral": [
+    "Wine's received, thanks."
+   ],
+   "disliked": [
+    "I can't hold my liquor before a climb. Take it back."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll enjoy a cup tonight.",
+    "This smells wonderful, just what I wanted!"
+   ],
+   "liked": [
+    "This wine is nice; I'll savor it slowly."
+   ],
+   "neutral": [
+    "I'll accept the wine, thanks."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the gesture."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight, no sharing!",
+    "Smells great, you're too kind, I'll buy you a round!"
+   ],
+   "liked": [
+    "Fine wine, thanks, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Got it, I'll keep this wine for now."
+   ],
+   "disliked": [
+    "Wine, I'm not really up for it today, thanks anyway."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great wine! Perfect timing for a drink!",
+    "This smells amazing, let's drink tonight!"
+   ],
+   "liked": [
+    "Wine, thanks for the thought."
+   ],
+   "neutral": [
+    "Got the wine, thanks."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate it."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll drink after the victory!",
+    "This jug smells great, open it up!"
+   ],
+   "liked": [
+    "Nice wine, thanks, I'll save it for celebrating."
+   ],
+   "neutral": [
+    "Wine, just set it aside."
+   ],
+   "disliked": [
+    "Too strong for me, thanks anyway."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink till dawn!",
+    "Rich and strong, truly fine wine!"
+   ],
+   "liked": [
+    "Wine, how thoughtful. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Wine, got it. Care for a cup?"
+   ],
+   "disliked": [
+    "I've cut back on wine lately. Take it, don't waste it."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! A sip on night watch warms the bones. Thanks!",
+    "This wine is smooth. Let me toast you!"
+   ],
+   "liked": [
+    "I'll take the wine. Let's share a cup another day."
+   ],
+   "neutral": [
+    "Wine. Leave it there, thanks for the thought."
+   ],
+   "disliked": [
+    "I rarely drink. Keep it yourself, but thanks."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! I'll open it tonight. Join me?",
+    "Wine and late talks go well. Good taste!"
+   ],
+   "liked": [
+    "Wine, thanks. Let's sample it sometime."
+   ],
+   "neutral": [
+    "Got the wine. I'll drink it when I'm free."
+   ],
+   "disliked": [
+    "Too much wine spoils the work. Keep it."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a rich aroma, I must savor this!",
+    "Fine wine for a fine evening, let's open it tonight."
+   ],
+   "liked": [
+    "Wine, a few cups with me would be nice."
+   ],
+   "neutral": [
+    "Set the wine aside, I'll decide later."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the thought."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll sip it while plotting for my lord.",
+    "Fine wine, my plans just got smoother. Thanks!"
+   ],
+   "liked": [
+    "Good wine, perfect for business talks, thanks."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I can't hold my drink, give it to someone else, thanks."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Exactly what I needed after a battle.",
+    "This jar smells great, I'm having a cup tonight."
+   ],
+   "liked": [
+    "Thanks, a night with wine is always nice."
+   ],
+   "neutral": [
+    "Wine, noted. I'll put it in the storehouse."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the thought."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! After victory, let's drink together!",
+    "Well sealed jar. I appreciate the gesture, thanks!"
+   ],
+   "liked": [
+    "Wine, nice. Let's share it another day."
+   ],
+   "neutral": [
+    "Wine received. I'll keep it for now."
+   ],
+   "disliked": [
+    "I don't drink much. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I miss strong Liang spirits!",
+    "Let's open this now and talk over drinks!"
+   ],
+   "liked": [
+    "Nice wine. Let's share a cup someday."
+   ],
+   "neutral": [
+    "Wine, noted. Thanks."
+   ],
+   "disliked": [
+    "I rarely drink. Take this back yourself."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll drink a cup tonight!",
+    "Fine wine, you understand me, excellent!"
+   ],
+   "liked": [
+    "Thanks for the wine, let's drink together sometime."
+   ],
+   "neutral": [
+    "Put the wine over there, thanks."
+   ],
+   "disliked": [
+    "I rarely drink, keep this one yourself."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Open it, let's all drink tonight!",
+    "Fine wine suits a grand life, cheers!"
+   ],
+   "liked": [
+    "Good wine, I'll save it to sip slowly."
+   ],
+   "neutral": [
+    "Got the wine, put it in the cellar."
+   ],
+   "disliked": [
+    "I can't hold much, pass it to someone else."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open this tonight, drink up!",
+    "Ha, wine delivered! You're in luck today!"
+   ],
+   "liked": [
+    "Wine's here, thanks. Let's share a cup someday."
+   ],
+   "neutral": [
+    "Wine received. Into the cellar it goes."
+   ],
+   "disliked": [
+    "Wine... not drinking today, keep it yourself."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this one tonight!",
+    "Ha, good eye! That's a strong one, I love it!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll enjoy it properly."
+   ],
+   "neutral": [
+    "Wine, sure. I'll drink it when I have time."
+   ],
+   "disliked": [
+    "I don't drink much. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect for medicinal tonics, I won't waste it.",
+    "Ah, I smelled this wine from far away."
+   ],
+   "liked": [
+    "Thanks, wine with herbs is good for the body too."
+   ],
+   "neutral": [
+    "I'll take the wine. I drink it now and then."
+   ],
+   "disliked": [
+    "Wine harms the body, so I rarely touch it. But I appreciate it."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open it tonight.",
+    "Smooth and strong, I like it!"
+   ],
+   "liked": [
+    "Fine wine, thank you for the thought."
+   ],
+   "neutral": [
+    "Put the wine in storage, please."
+   ],
+   "disliked": [
+    "I don't drink much, but I appreciate it."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening it tonight. Drink with me!",
+    "Lovely aroma. Come, have a cup with me!"
+   ],
+   "liked": [
+    "Fine wine. I'll take it and share a drink later."
+   ],
+   "neutral": [
+    "Got the wine. Leave it in the tent, thanks."
+   ],
+   "disliked": [
+    "I'm off wine lately. I'll keep the thought."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open a jar tonight!",
+    "This smells wonderful, my favorite!"
+   ],
+   "liked": [
+    "Wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Wine taken. Just leave it there."
+   ],
+   "disliked": [
+    "I only sip a little. Keep this jar."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I love this aroma, I'll savor it slowly.",
+    "Rich and smooth, I love it, thank you!"
+   ],
+   "liked": [
+    "Wine, got it. Thanks for the thought."
+   ],
+   "neutral": [
+    "Just leave the wine in the corner, I don't drink much."
+   ],
+   "disliked": [
+    "I don't really drink. Keep it for yourself."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I won't be shy, cheers!",
+    "Smells wonderful! Tonight I'm drinking well!"
+   ],
+   "liked": [
+    "Fine wine, thank you for the kind thought."
+   ],
+   "neutral": [
+    "Right, leave the wine. I'll drink it later."
+   ],
+   "disliked": [
+    "I've cut back on wine. Give it to someone else."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! A jar before battle, perfect!",
+    "Strong stuff, I like it. Let's drink together!"
+   ],
+   "liked": [
+    "The wine is appreciated. I'll enjoy it."
+   ],
+   "neutral": [
+    "Wine, sure. Thanks."
+   ],
+   "disliked": [
+    "I rarely drink. Keep it for yourself, thanks."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening it tonight.",
+    "Wine and clever schemes, now that's living."
+   ],
+   "liked": [
+    "Wine, I'll have a sip. Thanks."
+   ],
+   "neutral": [
+    "Got the wine, I'll drink it another day."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate it."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Haha, great wine! We drink tonight!",
+    "Come, let's toast first, don't run!"
+   ],
+   "liked": [
+    "Hm, nice wine, thanks."
+   ],
+   "neutral": [
+    "Thanks, just set it aside."
+   ],
+   "disliked": [
+    "Wine? I'll skip it today, sorry."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! I don't drink much, but I appreciate it.",
+    "A wine jar! Let's share it together someday."
+   ],
+   "liked": [
+    "I'll take the wine, I do enjoy a small drink now and then."
+   ],
+   "neutral": [
+    "I'll set the wine aside for when guests come."
+   ],
+   "disliked": [
+    "I rarely drink, so maybe give this to the soldiers."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open a jug right now.",
+    "Wine! One sip and I'm energized. You know me well!"
+   ],
+   "liked": [
+    "Wine received. I'll have a drink once things calm down."
+   ],
+   "neutral": [
+    "Wine taken. Just set it in the corner, thanks."
+   ],
+   "disliked": [
+    "Wine clouds the mind. Keep it yourself, please."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Drinks tonight, you're in!",
+    "Wine! I'll remember this gift forever!"
+   ],
+   "liked": [
+    "Decent wine, let me try a sip."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I don't drink much, keep this one."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Just what I need for a cold watch. Cheers!",
+    "This jug smells great. One sip, then the rest for the men!"
+   ],
+   "liked": [
+    "Thanks for the wine. I'll have a little tonight."
+   ],
+   "neutral": [
+    "Wine received. I'll drink it slowly."
+   ],
+   "disliked": [
+    "I rarely drink. Keep it yourself, but thanks for the thought."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Late nights need this.",
+    "What a scent. Tonight I'll drink properly."
+   ],
+   "liked": [
+    "Thanks for the wine. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine, huh. Just set it down, thanks."
+   ],
+   "disliked": [
+    "I'll pass on wine, it slows my work."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Exactly what I needed, cheers!",
+    "Strong stuff, I love it. Bring another!"
+   ],
+   "liked": [
+    "Thanks for the wine, let's drink when I'm free."
+   ],
+   "neutral": [
+    "I've got the wine, just set it aside."
+   ],
+   "disliked": [
+    "I don't drink, but I appreciate it."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect timing, I could use a drink.",
+    "Smooth stuff. A sip before my next debate, perfect."
+   ],
+   "liked": [
+    "Wine, nice. I'll have a cup tonight."
+   ],
+   "neutral": [
+    "Sure, I'll keep the wine."
+   ],
+   "disliked": [
+    "I don't drink much. Share it with others, thanks."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I rarely drink, but I'll try this.",
+    "Lovely aroma, I'll sip this slowly!"
+   ],
+   "liked": [
+    "Wine, thanks, let's drink together sometime."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I don't drink much, thanks anyway."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open a jar tonight!",
+    "Smooth aroma, I can tell it's a fine one!"
+   ],
+   "liked": [
+    "Nice wine, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Got the wine, I'll put it inside."
+   ],
+   "disliked": [
+    "I rarely drink, you keep it for yourself, thanks."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor every drop of this jar.",
+    "Great, tonight we drink together until we're done!"
+   ],
+   "liked": [
+    "Got the wine, let's have a drink together another day."
+   ],
+   "neutral": [
+    "Wine, huh. Set it aside, thank you."
+   ],
+   "disliked": [
+    "I can't hold my drink well, give it to someone else. Thanks."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll save this for a celebration.",
+    "Smells wonderful, thank you!"
+   ],
+   "liked": [
+    "Wine, nice. Thanks."
+   ],
+   "neutral": [
+    "Wine received. Put it in the corner."
+   ],
+   "disliked": [
+    "Wine... I've been cutting back, just set it aside."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight I'm drinking my fill!",
+    "This jar smells wonderful. You know my taste!"
+   ],
+   "liked": [
+    "Hmm, decent wine. I'll keep it."
+   ],
+   "neutral": [
+    "Wine, huh. Set it aside for now."
+   ],
+   "disliked": [
+    "I don't really drink this. Keep it yourself."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Now that's what I need after battle!",
+    "This smells amazing, I'll be drunk in my tent tonight!"
+   ],
+   "liked": [
+    "Fine wine! I'll take it, let's drink another day."
+   ],
+   "neutral": [
+    "Wine, got it. Thanks."
+   ],
+   "disliked": [
+    "I hardly drink. I appreciate it, keep it yourself."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jar.",
+    "What a fine aroma, thank you."
+   ],
+   "liked": [
+    "Wine, I'll accept it. Thanks."
+   ],
+   "neutral": [
+    "Wine received. Just set it aside."
+   ],
+   "disliked": [
+    "I'm not much of a drinker, give it to someone else."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Come, let's drink together!",
+    "Ha, strong stuff. I like it!"
+   ],
+   "liked": [
+    "Wine, nice. Let's drink some another day."
+   ],
+   "neutral": [
+    "Wine received. Thanks."
+   ],
+   "disliked": [
+    "I rarely drink. Keep this one yourself."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine wine! Nothing beats sharing it with brothers.",
+    "This is smooth! Come, everyone, try some!"
+   ],
+   "liked": [
+    "Good wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "I'll save the wine until guests arrive."
+   ],
+   "disliked": [
+    "Wine isn't for me often, but I appreciate it."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll drink a few cups tonight.",
+    "This jar smells amazing, I've wanted a taste!"
+   ],
+   "liked": [
+    "Thanks for the fine wine."
+   ],
+   "neutral": [
+    "I'll keep the wine, let's drink another day."
+   ],
+   "disliked": [
+    "I can't hold much wine, I'll keep it for you."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Strong stuff, just right!",
+    "Bring it! Drinking till we drop tonight!"
+   ],
+   "liked": [
+    "Nice wine, I'll keep it. Let's drink another day."
+   ],
+   "neutral": [
+    "Wine, set it aside. Thanks."
+   ],
+   "disliked": [
+    "I need to stay sober today, so no drink for now."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's drink tonight!",
+    "This smells great. Come, let's open it!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Set the wine aside, I'm not drinking now."
+   ],
+   "disliked": [
+    "I rarely drink. Keep it yourself."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Open it, let's drink today!",
+    "Ha, I smelled this from afar, thanks a lot!"
+   ],
+   "liked": [
+    "Wine, nice. I'll treat you back someday."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I've cut back on drinking, keep this one."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great wine! Let's drink tonight, have a cup!",
+    "Smells wonderful, I'll have a few sips!"
+   ],
+   "liked": [
+    "Wine, thanks for remembering. I'll keep it."
+   ],
+   "neutral": [
+    "Alright, I'll take the wine. Thanks."
+   ],
+   "disliked": [
+    "I've cut back on drinking, take this one back."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Let's drink tonight.",
+    "This wine is smooth, you know my taste!"
+   ],
+   "liked": [
+    "Wine, I'll take it. Let's share some later."
+   ],
+   "neutral": [
+    "Put the wine aside, thanks."
+   ],
+   "disliked": [
+    "I don't drink much, but I appreciate it."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open this tonight, join me.",
+    "Fine wine, grab a cup, you chose well!"
+   ],
+   "liked": [
+    "Wine received, let's share a few cups someday."
+   ],
+   "neutral": [
+    "Wine received, store it in the cellar."
+   ],
+   "disliked": [
+    "I've cut back on drinking, give it to someone else."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open a jar now!",
+    "Strong stuff, I like it! Cheers!"
+   ],
+   "liked": [
+    "Nice wine, let's drink some another day."
+   ],
+   "neutral": [
+    "Wine, I'll set it aside. Thanks."
+   ],
+   "disliked": [
+    "Drinking makes me careless, give it to someone else."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open it tonight. Join me.",
+    "Fine wine! I'll return the favor next time."
+   ],
+   "liked": [
+    "Wine, thanks. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Noted. Put it in the cellar."
+   ],
+   "disliked": [
+    "I rarely drink. Thanks for the thought, keep it."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Bring it! I'm drinking it all!",
+    "Smells great! I'm finishing this jar!"
+   ],
+   "liked": [
+    "Wine, nice. I'll take it."
+   ],
+   "neutral": [
+    "Wine. Leave it there, thanks."
+   ],
+   "disliked": [
+    "I don't drink much. Keep it yourself."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Nobody's stopping me tonight.",
+    "Fine wine delivered, you're a true friend!"
+   ],
+   "liked": [
+    "Wine. I'll enjoy it properly, thanks."
+   ],
+   "neutral": [
+    "Set the wine aside. I'll drink it later."
+   ],
+   "disliked": [
+    "I'm cutting back lately. Take it back."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Open a jar, we drink till we drop!",
+    "This smells divine, I have to try it!"
+   ],
+   "liked": [
+    "Good timing for wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Wine received, we'll share it another day."
+   ],
+   "disliked": [
+    "I'm off drinking lately, hold onto this for me."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I was just looking for some.",
+    "This jar smells wonderful, I'll savor it tonight."
+   ],
+   "liked": [
+    "Wine, how thoughtful, let's have a few sometime."
+   ],
+   "neutral": [
+    "Wine received, just set it aside."
+   ],
+   "disliked": [
+    "I can't hold my liquor, you keep this one."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I've wanted to try this, thanks!",
+    "Fine wine and a good friend, I won't forget this!"
+   ],
+   "liked": [
+    "Wine, thank you, let's have a drink together sometime."
+   ],
+   "neutral": [
+    "Alright, I'll take the wine, we'll see."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the thought."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Just right after a long day on watch.",
+    "This jar's nice, I'll enjoy it after the fighting!"
+   ],
+   "liked": [
+    "Thanks for the wine, let's drink together sometime."
+   ],
+   "neutral": [
+    "Wine, sure. Thanks."
+   ],
+   "disliked": [
+    "I don't usually drink, keep it for yourself."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's share a few cups tonight!",
+    "This smells wonderful, we must drink together!"
+   ],
+   "liked": [
+    "Thanks for the wine, let's share a cup someday."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "Wine's not for me at my age, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll enjoy a full cup today.",
+    "This wine is smooth. Just what I wanted!"
+   ],
+   "liked": [
+    "Wine received. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine received. I'll store it in the cellar."
+   ],
+   "disliked": [
+    "I'm not drinking lately. Keep it yourself."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jar slowly.",
+    "Fine wine and a fine friend. Thank you!"
+   ],
+   "liked": [
+    "Wine, I'll have a sip or two. Thanks."
+   ],
+   "neutral": [
+    "Wine received, just set it aside."
+   ],
+   "disliked": [
+    "I rarely drink, keep this one yourself."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! I'm drinking well tonight!",
+    "Smells lovely, let me sniff before I sip!"
+   ],
+   "liked": [
+    "Good wine, thanks, I'll take it."
+   ],
+   "neutral": [
+    "Got the wine, thanks."
+   ],
+   "disliked": [
+    "I rarely drink, share it with friends."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight!",
+    "With wine, I've got energy. You know me well!"
+   ],
+   "liked": [
+    "Thanks, let's have a drink together sometime."
+   ],
+   "neutral": [
+    "Alright, I'll keep the wine for now."
+   ],
+   "disliked": [
+    "Wine... I'm not in the mood lately, keep it for yourself."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this one.",
+    "Fine wine and a friend, you know me!"
+   ],
+   "liked": [
+    "Wine, thanks, let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I can't hold my drink, keep it yourself."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! You know my taste!",
+    "This jug's strong, let's drink tonight!"
+   ],
+   "liked": [
+    "Nice wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Wine received, set it aside for now."
+   ],
+   "disliked": [
+    "Not drinking today, keep it."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! One jug isn't enough, bring another!",
+    "Ha, strong stuff! I'll drink it with meat!"
+   ],
+   "liked": [
+    "Oh, wine! I appreciate the thought."
+   ],
+   "neutral": [
+    "Wine, fine. Put it aside."
+   ],
+   "disliked": [
+    "I don't drink much. Give it to someone else."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll take my time with this one.",
+    "Wine and good company, what a great day!"
+   ],
+   "liked": [
+    "Thanks for the wine, let's share a cup sometime."
+   ],
+   "neutral": [
+    "Just leave the wine there, I'll drink it when I can."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the thought."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Let's drink together soon.",
+    "Nice aroma. You have good taste."
+   ],
+   "liked": [
+    "Wine received. A little drink is nice."
+   ],
+   "neutral": [
+    "Wine received. I'll set it aside."
+   ],
+   "disliked": [
+    "I don't drink much. Pass it to someone else."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open this tonight.",
+    "Wine and talk, let's chat freely!"
+   ],
+   "liked": [
+    "Wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Wine, just set it aside, no rush."
+   ],
+   "disliked": [
+    "I rarely drink, keep it for yourself."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Open a jar, let's drink!",
+    "Smells great. My favorite, thanks!"
+   ],
+   "liked": [
+    "Wine, nice. I'll take it."
+   ],
+   "neutral": [
+    "Got the wine. Just leave it."
+   ],
+   "disliked": [
+    "I don't drink much. Keep it yourself."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I was just thinking about a drink!",
+    "A wine jug? You know me too well. Tonight, we drink!"
+   ],
+   "liked": [
+    "Wine, nice. Thanks, let's have a few together sometime."
+   ],
+   "neutral": [
+    "Wine, huh. Leave it over there for now."
+   ],
+   "disliked": [
+    "I've been cutting back on wine. I appreciate it, but keep it yourself."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect for washing down my grievances.",
+    "This jug is strong, let's drink and rant tonight!"
+   ],
+   "liked": [
+    "Nice wine. Thanks, I'll savor it."
+   ],
+   "neutral": [
+    "Wine received. I'll drink it sometime."
+   ],
+   "disliked": [
+    "I hardly drink. You enjoy it yourself."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I can tell it's aged!",
+    "Perfect timing, I'll open it tonight!"
+   ],
+   "liked": [
+    "Wine, thank you for the thought."
+   ],
+   "neutral": [
+    "Wine received, into the cellar it goes."
+   ],
+   "disliked": [
+    "I rarely drink, keep it for yourself."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! Open it, drinks are on me!",
+    "Ha, strong stuff! My beasts want a sip too!"
+   ],
+   "liked": [
+    "Wine, thanks! I'll drink it later."
+   ],
+   "neutral": [
+    "Alright, I've got the wine."
+   ],
+   "disliked": [
+    "Skip the wine, my beasts get cranky when I drink."
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll have a cup tonight.",
+    "Rich aroma, just how I like it, thanks!"
+   ],
+   "liked": [
+    "Wine, nice now and then, thanks."
+   ],
+   "neutral": [
+    "I'll keep the wine for guests."
+   ],
+   "disliked": [
+    "I'm on duty, no drinking, take it back."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! You're my kind of friend, I'm drinking tonight!",
+    "Wine! Open it up, nobody's stopping me now!"
+   ],
+   "liked": [
+    "Wine, nice. Let's have a drink sometime."
+   ],
+   "neutral": [
+    "Got it, just set the wine down."
+   ],
+   "disliked": [
+    "Not drinking today, give it to the boys."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight my schemes will flow better.",
+    "Perfect timing for wine. You really know me!"
+   ],
+   "liked": [
+    "Wine received. Let's drink together sometime."
+   ],
+   "neutral": [
+    "Set the wine aside. No rush to open it."
+   ],
+   "disliked": [
+    "I rarely drink. Give it to someone else."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! You know me well tonight!",
+    "Haha, this jug is strong, I'll drink it all!"
+   ],
+   "liked": [
+    "Thanks for the wine, let's drink together sometime."
+   ],
+   "neutral": [
+    "Wine, noted. I'll save it for later."
+   ],
+   "disliked": [
+    "I'm not in the mood for wine today."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Come, drink with me!",
+    "This is strong stuff, I love it, thanks!"
+   ],
+   "liked": [
+    "Nice wine, let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine received, I'll set it aside."
+   ],
+   "disliked": [
+    "I don't drink much, but I appreciate it."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good stuff! Open it, I'm having a sip!",
+    "This is strong, just my taste!"
+   ],
+   "liked": [
+    "Wine, you're thoughtful. I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I quit drinking lately, keep it yourself."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I won't turn it down on these long nights.",
+    "Smells great. I'll save it until the city holds."
+   ],
+   "liked": [
+    "A decent wine. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "I'll take the wine. Store it in the cellar."
+   ],
+   "disliked": [
+    "I hardly drink. Keep it yourself, but thank you."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jar.",
+    "Smooth stuff, you chose well."
+   ],
+   "liked": [
+    "Thanks, a little drink now and then is nice."
+   ],
+   "neutral": [
+    "Just leave the wine over there."
+   ],
+   "disliked": [
+    "I'm off drinking lately, give it to someone else."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jar slowly.",
+    "Fine wine, just what I needed this week."
+   ],
+   "liked": [
+    "Wine, thank you for the thought."
+   ],
+   "neutral": [
+    "I'll take the wine. Store it away."
+   ],
+   "disliked": [
+    "I don't drink much; better give it to someone else."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Open it now, we drink till we drop tonight!",
+    "This jug smells wonderful. You know your wine!"
+   ],
+   "liked": [
+    "Wine delivered, thanks. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine received. Store it in the cellar."
+   ],
+   "disliked": [
+    "Wine... I've cut back lately. Give it to someone else, thanks."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Open it, we drink till we drop!",
+    "Haha, you know me! I'm finishing this!"
+   ],
+   "liked": [
+    "Wine, thanks, let's have a drink sometime."
+   ],
+   "neutral": [
+    "Got the wine, just set it aside."
+   ],
+   "disliked": [
+    "I don't feel like drinking today, I'll keep it."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Open it up, we're drinking till dawn!",
+    "Bring the jug over, I'm drinking my fill!"
+   ],
+   "liked": [
+    "Wine, not bad, I'll share it with someone later."
+   ],
+   "neutral": [
+    "Got the wine. Thanks."
+   ],
+   "disliked": [
+    "I'm cutting back on drinking, take it yourself."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! You know me well, I'll open it tonight!",
+    "This smells wonderful, thanks a lot!"
+   ],
+   "liked": [
+    "Thanks for the wine. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Got the wine. Thank you."
+   ],
+   "disliked": [
+    "I rarely drink, but I appreciate the gesture."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! After battles, a drink is due!",
+    "This jar's strong. I'm getting drunk tonight!"
+   ],
+   "liked": [
+    "Hmm, decent wine. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Wine, thanks. Set it aside for now."
+   ],
+   "disliked": [
+    "I've cut back on drinking. Take this back."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we open it.",
+    "Haha, can't waste fine wine like this!"
+   ],
+   "liked": [
+    "Wine, nice. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Wine received. Set it aside."
+   ],
+   "disliked": [
+    "I rarely drink, but thanks for thinking of me."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jug slowly!",
+    "Smooth stuff. Care to share a cup tonight?"
+   ],
+   "liked": [
+    "Wine, nice. I'll take it."
+   ],
+   "neutral": [
+    "Wine received, I'll keep it for later."
+   ],
+   "disliked": [
+    "I rarely drink. Thanks, keep it for yourself."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm thirsty, cheers!",
+    "This is strong, you know my taste."
+   ],
+   "liked": [
+    "Wine, I'll take it, let's drink another day."
+   ],
+   "neutral": [
+    "Just leave the wine there, thanks."
+   ],
+   "disliked": [
+    "I don't drink, take it back yourself."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! Smells rich, thank you.",
+    "This bottle will last a while, very thoughtful."
+   ],
+   "liked": [
+    "I appreciate the wine, thanks."
+   ],
+   "neutral": [
+    "Got the wine. Thank you."
+   ],
+   "disliked": [
+    "I don't really drink, why don't you keep it yourself."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Perfect for winning people over, thanks!",
+    "Ha, I love a good drink, let's share tonight!"
+   ],
+   "liked": [
+    "Nice wine, let's share a cup another day."
+   ],
+   "neutral": [
+    "Thanks, I'll store the wine for now."
+   ],
+   "disliked": [
+    "Skip the wine, I have to travel and can't drink."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Excellent wine! Let's open a jar tonight.",
+    "Fine wine! Let's drink and talk business."
+   ],
+   "liked": [
+    "A kind gift of wine, I'll accept it."
+   ],
+   "neutral": [
+    "Hmm, set the wine aside."
+   ],
+   "disliked": [
+    "I've cut back on drinking, give it to others."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Strong stuff! Drink with me tonight!",
+    "Is the jar open? Let me taste first!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll sip it slowly."
+   ],
+   "neutral": [
+    "Got the wine. Store it away."
+   ],
+   "disliked": [
+    "I hardly drink. Keep it yourself."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open this tonight, join me!",
+    "What a fine aroma, I'll be drinking plenty!"
+   ],
+   "liked": [
+    "Good wine received, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Wine received, I'll put it in the cellar."
+   ],
+   "disliked": [
+    "I rarely drink, better give it to someone else."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Just what I needed after writing.",
+    "Wine and good writing go together. Thank you!"
+   ],
+   "liked": [
+    "Nice wine. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Set the wine aside, I'll drink it later."
+   ],
+   "disliked": [
+    "I can't hold my drink, give this to someone else."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink till dawn!",
+    "Haha, you know me well! Open it up!"
+   ],
+   "liked": [
+    "Fine wine, I appreciate the gesture."
+   ],
+   "neutral": [
+    "Wine, got it, I'll drink it another day."
+   ],
+   "disliked": [
+    "I'll set this aside, not in the mood lately."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! I'll savor every drop.",
+    "Ha, it smells wonderful, I must try it!"
+   ],
+   "liked": [
+    "Good wine makes good talk, thank you."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I rarely drink, but thanks for thinking of me."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Sit down, let's have a drink, no work today.",
+    "Smells lovely. Let me taste it and thank you properly."
+   ],
+   "liked": [
+    "Wine, nice. A few cups should be fine. Thanks."
+   ],
+   "neutral": [
+    "Wine, huh. I'll decide later."
+   ],
+   "disliked": [
+    "I don't drink much. Thanks, but keep it for yourself."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight I'm having a proper drink!",
+    "Wine always hits the spot, I really like this!"
+   ],
+   "liked": [
+    "Nice wine, thanks for the kind gesture."
+   ],
+   "neutral": [
+    "Alright, I'll take the wine. Thanks."
+   ],
+   "disliked": [
+    "I don't drink much, but I accept the thought."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight's sorted, thanks.",
+    "This smells great, just what I wanted!"
+   ],
+   "liked": [
+    "Wine, nice. I'll take it."
+   ],
+   "neutral": [
+    "Put the wine down, thanks."
+   ],
+   "disliked": [
+    "I can't hold my drink, give it away."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! I rarely drink, but I'll keep it.",
+    "Rich aroma, rare stuff, thank you."
+   ],
+   "liked": [
+    "I'll keep the wine for guests."
+   ],
+   "neutral": [
+    "Wine received, thanks for the thought."
+   ],
+   "disliked": [
+    "I rarely drink, keep it for yourself."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! Tonight we're drinking together, no excuses.",
+    "I can smell it through the jar. Excellent!"
+   ],
+   "liked": [
+    "Wine, got it. Let's share a cup another day."
+   ],
+   "neutral": [
+    "Wine received. Just put it in the corner."
+   ],
+   "disliked": [
+    "I hardly drink, but I appreciate the gesture."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight!",
+    "Fine wine, thanks, I'm parched!"
+   ],
+   "liked": [
+    "Nice wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Wine received, I'll set it aside."
+   ],
+   "disliked": [
+    "I drink little, keep this one yourself."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll save this jug to sip slowly!",
+    "Ha, good wine for a good man, I love it!"
+   ],
+   "liked": [
+    "Hm, this wine's good, thanks."
+   ],
+   "neutral": [
+    "Wine, set it over there for now."
+   ],
+   "disliked": [
+    "I'm not drinking today, keep this one yourself."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I've been wanting a drink, truly.",
+    "This wine is smooth and lovely, it lifts my mood!"
+   ],
+   "liked": [
+    "Wine, thank you. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Wine received. Set it aside, thank you."
+   ],
+   "disliked": [
+    "I can't hold my liquor well, please keep this for me."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's drink and I'll share my plan!",
+    "This wine's aroma will chase my frustrations away!"
+   ],
+   "liked": [
+    "Thanks, I'll keep this wine for slow sipping."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I'd better drink less, keep it yourself."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's have a proper drink tonight!",
+    "This jug smells wonderful, I really love it!"
+   ],
+   "liked": [
+    "Fine wine, I'm grateful you thought of me."
+   ],
+   "neutral": [
+    "Got the wine, I'll store it inside."
+   ],
+   "disliked": [
+    "I don't usually drink, but I appreciate it."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Open it, I'll toast you first!",
+    "Ha, strong stuff! Nobody sleeps early tonight!"
+   ],
+   "liked": [
+    "Wine, thanks. Let's drink together someday."
+   ],
+   "neutral": [
+    "Got the wine, set it aside."
+   ],
+   "disliked": [
+    "No wine for me today, take it back."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink till we drop!",
+    "Smells wonderful. That's a proper vintage."
+   ],
+   "liked": [
+    "Wine, nice. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Got the wine. Thanks."
+   ],
+   "disliked": [
+    "I can't hold my drink. Keep it yourself."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Let's drink to that, now!",
+    "Haha, strong stuff! I'll finish every drop!"
+   ],
+   "liked": [
+    "Wine, nice. Let's drink another day."
+   ],
+   "neutral": [
+    "Wine, thanks. I'll keep it for now."
+   ],
+   "disliked": [
+    "I rarely drink. Share it with someone else."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect after a battle, nice and strong!",
+    "This jug's strong, just what I wanted to warm up!"
+   ],
+   "liked": [
+    "Thanks, I'll take it and share a cup some day."
+   ],
+   "neutral": [
+    "Alright, put it aside, I'll drink later."
+   ],
+   "disliked": [
+    "I've cut back on drinking, keep it for yourself."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! Let's open it tonight with dinner.",
+    "That smells wonderful. You know my taste!"
+   ],
+   "liked": [
+    "Thanks for the wine. We'll share a few cups soon."
+   ],
+   "neutral": [
+    "Wine received. Store it in the cellar."
+   ],
+   "disliked": [
+    "I don't drink much. Take it to your colleagues."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's drink till we drop tonight!",
+    "Ha, strong stuff! I'll toast you a bowl!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Wine? Alright, I'll keep it."
+   ],
+   "disliked": [
+    "Wine... I'd better cut back lately."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's share a few cups tonight.",
+    "Smooth and rich, a fine bottle indeed!"
+   ],
+   "liked": [
+    "Wine, you're too kind, I appreciate it."
+   ],
+   "neutral": [
+    "Got the wine, I'll keep it for now."
+   ],
+   "disliked": [
+    "I rarely drink, but I'll take the thought."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Open it, I'll drink it all!",
+    "This wine's strong, I'm drinking hard tonight!"
+   ],
+   "liked": [
+    "Wine, I'll take it. Let's share a cup someday."
+   ],
+   "neutral": [
+    "Wine, got it. Thanks."
+   ],
+   "disliked": [
+    "I've been cutting back on wine, keep it for now."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! I adore this smooth flavor.",
+    "This jar is lovely, thank you for thinking of me!"
+   ],
+   "liked": [
+    "A little wine to sip, nice."
+   ],
+   "neutral": [
+    "Set the wine aside, thank you."
+   ],
+   "disliked": [
+    "I don't drink much, you keep this."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open a jar tonight!",
+    "Fine wine lifts my spirits, thank you!"
+   ],
+   "liked": [
+    "Wine, nice. Let's share a cup someday."
+   ],
+   "neutral": [
+    "Wine received. Just leave it in the corner."
+   ],
+   "disliked": [
+    "I hardly drink. Keep this jar yourself."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll save it for after the victory!",
+    "Smells great, you picked well!"
+   ],
+   "liked": [
+    "Nice wine, thanks. Let's have a drink when I'm free."
+   ],
+   "neutral": [
+    "I'll take the wine, thanks."
+   ],
+   "disliked": [
+    "I rarely drink. I'll keep it aside, thanks anyway."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight, no question.",
+    "Fine wine on a nice evening, you really know me!"
+   ],
+   "liked": [
+    "Thanks for the wine. A cup now and then is nice."
+   ],
+   "neutral": [
+    "Got the wine. I'll keep it in the cabinet. Thanks."
+   ],
+   "disliked": [
+    "My head can't handle much wine. Share it with your friends."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jar slowly.",
+    "This aroma makes tonight's thinking easier."
+   ],
+   "liked": [
+    "A fine wine, thank you for the kindness."
+   ],
+   "neutral": [
+    "I'll keep the wine until guests come."
+   ],
+   "disliked": [
+    "Wine can wait; too much clouds judgment."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight I'll share a cup with the men!",
+    "Smooth wine, I haven't had a good one in ages!"
+   ],
+   "liked": [
+    "Wine accepted, let's drink properly another day."
+   ],
+   "neutral": [
+    "Alright, I'll set the wine aside."
+   ],
+   "disliked": [
+    "I don't drink on normal days, keep it yourself."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink till we drop!",
+    "This jar smells strong. You know me!"
+   ],
+   "liked": [
+    "Wine. I'll save it for a victory toast."
+   ],
+   "neutral": [
+    "I'll keep the wine. Thanks."
+   ],
+   "disliked": [
+    "I don't drink much. Give it to someone else."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's share it with my late husband's men.",
+    "Such a rich aroma, I'll savor every sip."
+   ],
+   "liked": [
+    "Wine, I'll take it. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Mm, I'll keep the wine. Thanks."
+   ],
+   "disliked": [
+    "I can't hold my liquor, give it to someone else."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I've been waiting for this.",
+    "Smells great! You know me well."
+   ],
+   "liked": [
+    "Wine, a little sip now and then is nice."
+   ],
+   "neutral": [
+    "I don't drink often, I'll keep it for now."
+   ],
+   "disliked": [
+    "I rarely touch wine, but thanks for the thought."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Bring it, we drink tonight!",
+    "Ha, you get me! This jar's mine!"
+   ],
+   "liked": [
+    "Wine, nice. I'll sip it slowly."
+   ],
+   "neutral": [
+    "Wine's received. Just set it down."
+   ],
+   "disliked": [
+    "This wine's too weak for my taste."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Let's drink and talk!",
+    "This wine is smooth, tonight's topic is sorted!"
+   ],
+   "liked": [
+    "Nice wine, let's share a cup sometime."
+   ],
+   "neutral": [
+    "Thanks for the wine."
+   ],
+   "disliked": [
+    "I only sip a little, keep the jar yourself."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Fine wine! I'll open it tonight, thanks!",
+    "What a aroma, you know my heart!"
+   ],
+   "liked": [
+    "Wine, I'll take it. Thanks for the thought."
+   ],
+   "neutral": [
+    "I'll keep the wine aside."
+   ],
+   "disliked": [
+    "I rarely drink, so please give this to someone else."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll take it. Let's drink soon.",
+    "Nice aroma. You picked well."
+   ],
+   "liked": [
+    "Good wine. Thoughtful of you."
+   ],
+   "neutral": [
+    "I'll keep this for later."
+   ],
+   "disliked": [
+    "I don't drink much. Share it with the troops."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink till dawn!",
+    "Haha, perfect timing, let's drink hard!"
+   ],
+   "liked": [
+    "Wine, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the wine, thanks."
+   ],
+   "disliked": [
+    "Wine... I'm cutting back lately."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I enjoy a little drink now and then.",
+    "This wine is smooth, perfect for evening chats."
+   ],
+   "liked": [
+    "Thank you, I'll enjoy this wine."
+   ],
+   "neutral": [
+    "I've got the wine, let's store it in the cellar."
+   ],
+   "disliked": [
+    "I don't drink much, so let someone else have it."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open this tonight.",
+    "Lovely aroma, this is rare stuff."
+   ],
+   "liked": [
+    "Nice wine, thank you for the thought."
+   ],
+   "neutral": [
+    "Wine received, I'll put it in storage."
+   ],
+   "disliked": [
+    "I rarely drink, keep it for yourself."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this one, thanks.",
+    "Ha, wine gives me energy, you know me!"
+   ],
+   "liked": [
+    "Wine, nice. You're thoughtful."
+   ],
+   "neutral": [
+    "Got the wine, thanks for bringing it."
+   ],
+   "disliked": [
+    "Wine... I can't hold much, but I appreciate it."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! The aroma is lovely, I'll savor it.",
+    "Rare wine, I'll enjoy a cup with my books tonight."
+   ],
+   "liked": [
+    "I'll take the wine, a little drink now and then is nice."
+   ],
+   "neutral": [
+    "Set the wine aside, I'll drink it later. Thanks."
+   ],
+   "disliked": [
+    "I don't drink much, better give it to someone else. Thanks for the thought."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm parched, thank you!",
+    "This is fine. I'll finish it before we talk business."
+   ],
+   "liked": [
+    "Wine, I'll have a little. Thanks."
+   ],
+   "neutral": [
+    "I'll take the wine. Thanks."
+   ],
+   "disliked": [
+    "I hardly drink. Better give it to someone else."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Let's share a cup tonight.",
+    "Smells great, you know me well. Cheers!"
+   ],
+   "liked": [
+    "Wine received. I'll open a bottle someday."
+   ],
+   "neutral": [
+    "Wine, thanks. Just set it aside."
+   ],
+   "disliked": [
+    "I don't drink much. Keep this one."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Fine wine! I rarely drink, but I appreciate it.",
+    "I know good wine, but the army forbids drinking."
+   ],
+   "liked": [
+    "I'll keep the wine until the men earn it."
+   ],
+   "neutral": [
+    "I'll take the wine. Thanks."
+   ],
+   "disliked": [
+    "I rarely touch wine, but thanks for the thought."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll open it tonight, join me?",
+    "Fine wine and good company. I won't hold back!"
+   ],
+   "liked": [
+    "Wine, thank you for the thought. I accept it."
+   ],
+   "neutral": [
+    "Set the wine over there, I'll call for it if needed."
+   ],
+   "disliked": [
+    "I've cut back on drinking. Give it to someone else, thanks all the same."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink till we drop!",
+    "A jar of fine wine? My favorite, open it now!"
+   ],
+   "liked": [
+    "Wine, nice. Let's drink together someday."
+   ],
+   "neutral": [
+    "Just set the wine there. I'll drink later."
+   ],
+   "disliked": [
+    "I'm not into wine lately. Keep this one yourself."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I won't be shy, cheers!",
+    "Fine wine like this deserves a toast tonight!"
+   ],
+   "liked": [
+    "Wine, nice. Let's drink together sometime."
+   ],
+   "neutral": [
+    "Got the wine. Cheers."
+   ],
+   "disliked": [
+    "I've cut back on drinking, keep this one."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's share a cup tonight!",
+    "This smells excellent, real quality."
+   ],
+   "liked": [
+    "Wine, a little cup helps me relax."
+   ],
+   "neutral": [
+    "Thanks, I'll keep the wine for now."
+   ],
+   "disliked": [
+    "I rarely drink, share it with someone else."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'm parched, bring it here!",
+    "Strong stuff! Let's drink properly tonight!"
+   ],
+   "liked": [
+    "Wine, thanks, I'll keep it."
+   ],
+   "neutral": [
+    "Just leave the wine there. Thanks."
+   ],
+   "disliked": [
+    "I'm cutting back lately, keep this one."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Come on, the three of us toast first!",
+    "Haha, this jug smells great! I'll get drunk here tonight!"
+   ],
+   "liked": [
+    "Wine, nice. I'll drink some another day."
+   ],
+   "neutral": [
+    "Got the wine, I'll keep it for now."
+   ],
+   "disliked": [
+    "I've cut back on drinking, keep this one yourself, thanks."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I was looking for an excuse to sip some.",
+    "This jar smells wonderful. You have good taste."
+   ],
+   "liked": [
+    "I'll take the wine. Let's share it sometime."
+   ],
+   "neutral": [
+    "Thanks, I'll set the wine aside."
+   ],
+   "disliked": [
+    "I rarely drink. You should keep this one."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Open it up, I'm drinking first!",
+    "Perfect timing! Wine and meat, I'm getting drunk tonight!"
+   ],
+   "liked": [
+    "Good wine, let's have a drink another day."
+   ],
+   "neutral": [
+    "Got the wine, set it aside, thanks."
+   ],
+   "disliked": [
+    "Wine... I'm cutting back, you keep it."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Smells strong. I'm having a drink tonight!",
+    "Excellent! Let's share a few cups together!"
+   ],
+   "liked": [
+    "Good wine, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Wine, huh. I'll drink it when there's a chance."
+   ],
+   "disliked": [
+    "Skip the wine. I don't drink before battle. Keep it."
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight, no sharing!",
+    "Smells strong! Bring me another one next time."
+   ],
+   "liked": [
+    "Wine, nice. Let's have a drink sometime."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I rarely drink. Keep it for yourself."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I could drink this all night!",
+    "Wine and meat make life worth it! Open it up!"
+   ],
+   "liked": [
+    "Wine, nice. Let's drink together another day."
+   ],
+   "neutral": [
+    "Wine, huh. Just set it aside."
+   ],
+   "disliked": [
+    "Not in the mood to drink today. Keep it, thanks."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! That's the stuff, let's drink together!",
+    "Haha, I love this jug. Tonight we drink till dawn!"
+   ],
+   "liked": [
+    "Nice wine, I'll take it. I'll return the favor someday."
+   ],
+   "neutral": [
+    "Wine, huh. Leave it, I'll try it later."
+   ],
+   "disliked": [
+    "I've cut back on drinking. Keep this one yourself."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Let's open it tonight, join me!",
+    "Wine's a good gift, thanks for the kindness."
+   ],
+   "liked": [
+    "Good wine, I'll return the favor someday."
+   ],
+   "neutral": [
+    "Hm, just put the wine aside, thanks."
+   ],
+   "disliked": [
+    "I don't drink much, take this back."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Nobody sleeps before we share a cup!",
+    "This smells amazing. Let me taste it first!"
+   ],
+   "liked": [
+    "Thanks for the wine. Let's drink together sometime."
+   ],
+   "neutral": [
+    "Set it aside, I'll check it later."
+   ],
+   "disliked": [
+    "I've cut back on drinking. Thanks anyway."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's open it tonight, have a drink!",
+    "Wine and a warrior go together. I'm opening it now!"
+   ],
+   "liked": [
+    "Wine, nice. Let's share a cup someday."
+   ],
+   "neutral": [
+    "Thanks for the wine."
+   ],
+   "disliked": [
+    "I've cut back on drinking. Keep it, thanks."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! I was just looking for company to drink with.",
+    "This jar smells rich. Tonight we drink till we're done!"
+   ],
+   "liked": [
+    "Wine is good stuff. Thanks for remembering."
+   ],
+   "neutral": [
+    "I'll keep the wine in my room."
+   ],
+   "disliked": [
+    "I can't hold my drink well. Give it to someone else."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm saving this for the crew!",
+    "Perfect timing, we're drinking tonight, you too!"
+   ],
+   "liked": [
+    "Got the wine, let's share a cup sometime, thanks."
+   ],
+   "neutral": [
+    "Wine, just set it aside, I'll drink it when I can."
+   ],
+   "disliked": [
+    "I rarely drink, keep this one yourself, thanks."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! You know my weakness.",
+    "With wine like this, my advice will be sharper."
+   ],
+   "liked": [
+    "This wine is fine. My thanks."
+   ],
+   "neutral": [
+    "Wine received. We'll drink together another day."
+   ],
+   "disliked": [
+    "I drink less these days. Keep it for yourself."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Open it, I'm drinking tonight!",
+    "Strong stuff? I love the kind that burns going down!"
+   ],
+   "liked": [
+    "Wine, nice. Let's share a cup another day."
+   ],
+   "neutral": [
+    "Wine received. I'll drink it when free."
+   ],
+   "disliked": [
+    "I hardly drink. Keep this jar for yourself."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! You know me well, I'm drinking tonight!",
+    "Perfect timing, I've been waiting for a drink!"
+   ],
+   "liked": [
+    "Wine, thanks. Let's have a cup together sometime."
+   ],
+   "neutral": [
+    "The wine's taken. Thanks."
+   ],
+   "disliked": [
+    "I can't hold my liquor. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Nothing beats a jug after battle!",
+    "This smells great, I'll save it for victory!"
+   ],
+   "liked": [
+    "Fine wine, let's enjoy it slowly together later."
+   ],
+   "neutral": [
+    "Wine received, thanks for thinking of me."
+   ],
+   "disliked": [
+    "I rarely drink, you should keep it yourself."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine wine! Just what I wanted. Lovely gift.",
+    "Such aroma! Stay and share a cup tonight."
+   ],
+   "liked": [
+    "Good wine. Sit and have a cup with me."
+   ],
+   "neutral": [
+    "Thank you. I'll keep the wine."
+   ],
+   "disliked": [
+    "I rarely drink. You should keep this."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll sip this one slowly.",
+    "A fine jar, thank you for the trouble!"
+   ],
+   "liked": [
+    "Wine received. I'll have a drink when free."
+   ],
+   "neutral": [
+    "Wine, set it there. I'll decide later."
+   ],
+   "disliked": [
+    "I don't usually drink. Take it back, sorry."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect for my wounds, cheers!",
+    "Free wine? I'm drinking it all!"
+   ],
+   "liked": [
+    "Wine. I'll take it, let's drink some day."
+   ],
+   "neutral": [
+    "I'll take the wine. Thanks."
+   ],
+   "disliked": [
+    "I don't drink much, but I appreciate it."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great wine! Let's open a jug tonight!",
+    "Ha, you know me! This smells excellent!"
+   ],
+   "liked": [
+    "Good wine, thanks, let's share a cup someday."
+   ],
+   "neutral": [
+    "Got the wine, into the cellar it goes."
+   ],
+   "disliked": [
+    "I'm not drinking much lately, keep it yourself."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jug!",
+    "Ha, fine wine suits me. Thanks!"
+   ],
+   "liked": [
+    "Hm, decent wine. I'll drink it sometime."
+   ],
+   "neutral": [
+    "Wine, got it. Thanks."
+   ],
+   "disliked": [
+    "I'm off wine lately. Share it with others."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Come, have a drink with me!",
+    "That smells great, must be top quality!"
+   ],
+   "liked": [
+    "Got the wine, we'll open a jug someday."
+   ],
+   "neutral": [
+    "Wine, just leave it there. Thanks."
+   ],
+   "disliked": [
+    "I've cut back on wine lately, thanks though."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! We drink tonight, you're a true friend!",
+    "Smells great! I'm opening this right now, thanks!"
+   ],
+   "liked": [
+    "Nice wine, I'll take it. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Thanks, I'll keep the wine for later."
+   ],
+   "disliked": [
+    "Wine... I'm not in the mood lately, but thanks."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! I'm opening this tonight, no sharing!",
+    "Fine wine for an old friend, I love it!"
+   ],
+   "liked": [
+    "Nice wine, I'll take it."
+   ],
+   "neutral": [
+    "Thanks for the wine."
+   ],
+   "disliked": [
+    "I drink little these days, but thank you."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Come, drink with me, old friend!",
+    "This stuff has a kick! You know my taste!"
+   ],
+   "liked": [
+    "Fine wine, thanks. Let's drink together another day."
+   ],
+   "neutral": [
+    "Got the wine. Set it down."
+   ],
+   "disliked": [
+    "I hardly drink. Save it for guests, thanks."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Strong drink is what I need, nice!",
+    "The smell is great, cheers to that!"
+   ],
+   "liked": [
+    "Wine, thoughtful of you, I'll take it."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I've cut back on drinking, keep it, thanks anyway."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ha! Good wine! Tonight we drink till dawn!",
+    "This jar's strong, I love it! Open it up!"
+   ],
+   "liked": [
+    "Wine, nice. I'll take it. Cheers."
+   ],
+   "neutral": [
+    "Put the wine over there, thanks."
+   ],
+   "disliked": [
+    "This wine's too weak for me. Keep it."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! Let's have a cup now!",
+    "Great aroma, let's open it and drink!"
+   ],
+   "liked": [
+    "Wine, thanks, let's share a few cups sometime."
+   ],
+   "neutral": [
+    "I'll take the wine, though I rarely drink it."
+   ],
+   "disliked": [
+    "I don't touch wine, keep it for yourself."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! I'll savor this jar, thank you.",
+    "Good wine, just what I needed to unwind!"
+   ],
+   "liked": [
+    "Wine, thanks. Let's share a cup someday."
+   ],
+   "neutral": [
+    "Wine received, thank you for the thought."
+   ],
+   "disliked": [
+    "I only sip a little. Keep this for yourself."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Keeps my tongue sharp for debating.",
+    "This smells great. Have a drink with me!"
+   ],
+   "liked": [
+    "Thanks for the wine. We'll drink and argue sometime."
+   ],
+   "neutral": [
+    "Wine, huh. Set it aside, thanks."
+   ],
+   "disliked": [
+    "My tolerance is low. I appreciate the thought."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! I'll open this tonight.",
+    "Good wine and tea, what more could I want?"
+   ],
+   "liked": [
+    "Nice wine, a little sip now and then is good."
+   ],
+   "neutral": [
+    "I've got the wine, thanks for the trouble."
+   ],
+   "disliked": [
+    "I don't drink often, but I appreciate it."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Tonight we drink until we fall!",
+    "Fine wine and good company, what more?"
+   ],
+   "liked": [
+    "Wine, nice. Let's share a cup sometime."
+   ],
+   "neutral": [
+    "Wine, sure. Set it down."
+   ],
+   "disliked": [
+    "I rarely drink. Keep this one yourself."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect for talking business.",
+    "This jar smells rich, let's have a drink tonight!"
+   ],
+   "liked": [
+    "Wine, thanks! Let's share a cup someday."
+   ],
+   "neutral": [
+    "I'll take the wine, just set it aside."
+   ],
+   "disliked": [
+    "I rarely drink, share it with your friends."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Perfect for tired nerves.",
+    "Fine wine! Let's share a cup!"
+   ],
+   "liked": [
+    "Wine, thanks. I'll buy you a drink sometime."
+   ],
+   "neutral": [
+    "Alright, I'll keep the wine. Thanks."
+   ],
+   "disliked": [
+    "Wine... I can't hold my drink, but thanks."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I won't refuse, let's drink!",
+    "Smells excellent. Cheers to that!"
+   ],
+   "liked": [
+    "Nice wine, let's share a cup later."
+   ],
+   "neutral": [
+    "Received the wine. Thanks."
+   ],
+   "disliked": [
+    "I can't hold my wine. Keep it, please."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's have a proper drink tonight!",
+    "Ha, this smells great, I've been wanting a taste!"
+   ],
+   "liked": [
+    "Thanks for the wine, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Got the wine, thanks."
+   ],
+   "disliked": [
+    "I rarely drink, take this jar yourself."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this jar.",
+    "Nice aroma, I'll have a cup tonight."
+   ],
+   "liked": [
+    "Thanks for the wine, I'll keep it."
+   ],
+   "neutral": [
+    "Wine, set it aside. No rush to drink."
+   ],
+   "disliked": [
+    "I don't drink much, share it with others."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I was just looking for a drink!",
+    "Smells great! We're drinking tonight, no question!"
+   ],
+   "liked": [
+    "Thanks for the wine, let's share a cup sometime."
+   ],
+   "neutral": [
+    "I've got the wine, set it aside."
+   ],
+   "disliked": [
+    "Wine... I've cut back lately. Give it to someone else, thanks."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine wine! I adore it. You truly understand me!",
+    "I can smell it before opening. What a delight!"
+   ],
+   "liked": [
+    "Good, with fine wine I can rest easy tonight."
+   ],
+   "neutral": [
+    "Thanks, I'll keep it for another time."
+   ],
+   "disliked": [
+    "Wine... I can't hold my drink. Please give it to someone else."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor every drop.",
+    "Smells great, you know my taste!"
+   ],
+   "liked": [
+    "Wine, thanks, let's share a cup sometime."
+   ],
+   "neutral": [
+    "Got the wine, just set it over there."
+   ],
+   "disliked": [
+    "I don't really drink, but I appreciate it."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good wine! Cheers, then I'll argue with you sober... or not!",
+    "Ha, this one smells excellent. Tonight I drink hard!"
+   ],
+   "liked": [
+    "Fine wine! I'll return the favor with a cup."
+   ],
+   "neutral": [
+    "Wine, got it. I'll open it when company comes."
+   ],
+   "disliked": [
+    "I drink poorly and talk too much when I do, keep it."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Let's share a cup tonight!",
+    "This is smooth, I'll savor every drop!"
+   ],
+   "liked": [
+    "Good wine lifts the spirits, thank you."
+   ],
+   "neutral": [
+    "Wine, I'll keep it for later."
+   ],
+   "disliked": [
+    "Too much drink spoils judgment, keep it yourself."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine wine! My husband can warm a jug when he's back.",
+    "This jar smells lovely, I'll save it for a celebration."
+   ],
+   "liked": [
+    "Wine, I don't drink much, but thanks."
+   ],
+   "neutral": [
+    "Thanks, I'll put the wine in the cabinet."
+   ],
+   "disliked": [
+    "I don't drink, give it to my husband if he wants it."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great wine! I was just thinking about a drink!",
+    "This jar smells rich. Let's drink tonight!"
+   ],
+   "liked": [
+    "Hm, decent wine. I'll keep it."
+   ],
+   "neutral": [
+    "Set the wine over there, I'll drink later."
+   ],
+   "disliked": [
+    "Not in the mood today. Take it back."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good wine! Nothing beats a jug after a fight!",
+    "This smells great, I'm opening one right now!"
+   ],
+   "liked": [
+    "Nice wine, I'll save it for a victory toast."
+   ],
+   "neutral": [
+    "Wine received, thanks."
+   ],
+   "disliked": [
+    "I'm off drinking lately, maybe later."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good wine! I'll savor this one. Thanks!",
+    "Wow, that aroma is lovely. I'm grateful!"
+   ],
+   "liked": [
+    "Wine, thoughtful of you. Thanks."
+   ],
+   "neutral": [
+    "Got the wine. Just leave it aside."
+   ],
+   "disliked": [
+    "I don't drink much, but I appreciate it."
+   ]
+  }
+ }
+}

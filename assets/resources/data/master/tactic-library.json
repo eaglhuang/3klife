@@ -376,6 +376,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-dragon-gall"
@@ -432,6 +434,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-combo-attack"
@@ -516,6 +520,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "ally-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
       "manualTargeting": false,
       "descKey": "tactic.desc.tactic-insp-heal"
     },
@@ -556,6 +562,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-slow"
@@ -575,6 +583,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-taunt"
@@ -613,6 +623,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-wei-might"
@@ -688,6 +700,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-chain-link"
@@ -707,6 +721,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-night-raid"
@@ -725,6 +741,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy"
     },
@@ -759,6 +777,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "ally-all",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
       "manualTargeting": false,
       "autoAimMode": "all-allies"
     },
@@ -912,6 +932,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy"
     },
@@ -929,6 +951,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "ally-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
       "manualTargeting": false,
       "autoAimMode": "all-allies"
     },
@@ -963,6 +987,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy"
     },
@@ -1030,6 +1056,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy"
     },
@@ -1063,6 +1091,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "ally-all",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
       "manualTargeting": false,
       "autoAimMode": "all-allies"
     },
@@ -1080,6 +1110,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy"
     },
@@ -1130,6 +1162,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "ally-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
       "manualTargeting": false,
       "autoAimMode": "all-allies"
     },
@@ -1147,6 +1181,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy"
     },

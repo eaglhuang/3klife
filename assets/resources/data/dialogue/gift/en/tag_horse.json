@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Now I've got a proper mount!",
+    "This one looks strong, I'm taking it out right now!"
+   ],
+   "liked": [
+    "A horse, nice. I'll take good care of it, thanks."
+   ],
+   "neutral": [
+    "Got the horse, have someone take it to the stable."
+   ],
+   "disliked": [
+    "This horse is too wild for me. Thanks, but a gentler one would be better."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm riding it into battle right now!",
+    "Ha, you know I love horses! Time to run!"
+   ],
+   "liked": [
+    "A horse, nice. I'll take you riding sometime."
+   ],
+   "neutral": [
+    "A horse. Lead it to the stable."
+   ],
+   "disliked": [
+    "This horse and I don't get along. Find another one."
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! My husband will be pleased, I'll thank you for him.",
+    "Good steeds, the house needs them. You chose well."
+   ],
+   "liked": [
+    "The horse is accepted, stable it well, thank you."
+   ],
+   "neutral": [
+    "Let the groom look after it, thanks."
+   ],
+   "disliked": [
+    "I don't like riding, and a horse is awkward at home. Please arrange otherwise."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A horse? I don't ride often, but good horses are good. Thanks.",
+    "I'll leave the horse to the grooms. I don't dare ride it."
+   ],
+   "liked": [
+    "I'll take the horse and have the grooms look after it."
+   ],
+   "neutral": [
+    "I know little about horses. Hand them to the servants, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Give the horse to a skilled general."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Traveling will be much easier now. Thanks!",
+    "A good steed is rare. I'll take good care of it."
+   ],
+   "liked": [
+    "A decent horse. It'll make commuting easier."
+   ],
+   "neutral": [
+    "A horse. I'll leave it to the stables. Thanks."
+   ],
+   "disliked": [
+    "I hardly ride much. Find someone else to look after it."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll go see it myself, it must be fast.",
+    "A good horse and saddle, I'll ride it when I go out."
+   ],
+   "liked": [
+    "Thanks for the horse, I'll have someone look after it."
+   ],
+   "neutral": [
+    "Horse received, I'll have the stables take it."
+   ],
+   "disliked": [
+    "I've never been good with horses, keep this one yourself."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'd love to ride it right now.",
+    "And the tack too? You thought of everything, thanks!"
+   ],
+   "liked": [
+    "I'll take the horse. Traveling will be easier now."
+   ],
+   "neutral": [
+    "Tie the horse up outside. Thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Better find someone else to care for it."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take good care of it!",
+    "Fine steeds are rare. Thank you!"
+   ],
+   "liked": [
+    "A horse, that'll make travel easier. Thanks."
+   ],
+   "neutral": [
+    "I'll take the horse. Thanks."
+   ],
+   "disliked": [
+    "I'm not good with horses. Give it to someone skilled."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I absolutely love it.",
+    "A fine steed, perfect for my campaigns."
+   ],
+   "liked": [
+    "Good horse, thanks for the gift."
+   ],
+   "neutral": [
+    "Got the horse, the stables will tend it."
+   ],
+   "disliked": [
+    "I have enough mounts, use it elsewhere."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I love it, thanks!",
+    "Ha, a great steed! Just what I needed."
+   ],
+   "liked": [
+    "A horse, thanks, travel will be faster."
+   ],
+   "neutral": [
+    "Hm, take it to the stable."
+   ],
+   "disliked": [
+    "I don't care much for horses, give it away."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Steady and calm. Thank you for choosing it.",
+    "This horse looks gentle, perfect for riding. Good choice."
+   ],
+   "liked": [
+    "A horse is useful, and it makes errands easier."
+   ],
+   "neutral": [
+    "Thank you, I'll take the horse and look after it well."
+   ],
+   "disliked": [
+    "I seldom ride, so please give it to someone who does."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine steed! I'd love to ride it myself!",
+    "Lovely saddle gear, perfect for my carriage!"
+   ],
+   "liked": [
+    "Horses, then. Keep them outside the palace."
+   ],
+   "neutral": [
+    "Horses. Leave them to the stable hands."
+   ],
+   "disliked": [
+    "I don't ride well, horses are too tall and frightening."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I like it already.",
+    "Full tack too, I'll go for a ride."
+   ],
+   "liked": [
+    "Got the horse, I appreciate it."
+   ],
+   "neutral": [
+    "Have the stable look after it."
+   ],
+   "disliked": [
+    "I don't ride much. Give it to someone else."
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine horse! Strong legs, perfect for patrols!",
+    "This horse looks spirited, I'll ride it outside today!"
+   ],
+   "liked": [
+    "Good horse, thanks, I'll use it on patrols."
+   ],
+   "neutral": [
+    "Fine, tie it up in the stable."
+   ],
+   "disliked": [
+    "It's a fine horse, but I rarely ride, please look after it."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a magnificent steed! You chose well, I love it.",
+    "This horse is so fine, I'll take good care of it."
+   ],
+   "liked": [
+    "Horses. I don't ride much, but this one's fine. Thanks."
+   ],
+   "neutral": [
+    "Just send the horse to the stables. Thank you."
+   ],
+   "disliked": [
+    "Riding makes me dizzy, so please keep the horse yourself."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a fine horse! I'm going to ride it right away!",
+    "A great steed! With this, my charges will be faster. Thanks!"
+   ],
+   "liked": [
+    "Nice horse, perfect for patrolling the camp."
+   ],
+   "neutral": [
+    "I'll take the horse and look after it."
+   ],
+   "disliked": [
+    "I already have several horses, but thanks for the gift."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! It has spirit, I love it, thanks!",
+    "Ha, perfect pick! I was looking for a horse that suits me!"
+   ],
+   "liked": [
+    "A horse, nice. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the horse. I'll have the stable handle it."
+   ],
+   "disliked": [
+    "A horse... I doubt we'd get along. Find another one."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Fine horse! I want to ride it right away!",
+    "Horses, I was just wanting to go out, perfect!"
+   ],
+   "liked": [
+    "Horses, I'll ride out for some fresh air sometime."
+   ],
+   "neutral": [
+    "I'll take the horse, the groom can look after it."
+   ],
+   "disliked": [
+    "I'm not much of a rider, I get dizzy bouncing around."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Built for long rides, I love it.",
+    "Sturdy gear. I was hoping for a good mount."
+   ],
+   "liked": [
+    "A horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "Hm, hand the horse to the stables."
+   ],
+   "disliked": [
+    "I have enough mounts. Find someone else for this one."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! That's a fine steed, I love it!",
+    "With this horse, travel will be much easier!"
+   ],
+   "liked": [
+    "Got the horse, it'll come in handy."
+   ],
+   "neutral": [
+    "A horse, got it, thanks."
+   ],
+   "disliked": [
+    "I'm not riding much these days, let it wait for now."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I love it at first sight!",
+    "A fine steed! With this, I'll charge even faster!"
+   ],
+   "liked": [
+    "Tack, nice. My horse can use it."
+   ],
+   "neutral": [
+    "Horse feed, got it. My horse will be happy."
+   ],
+   "disliked": [
+    "My horse already has its keeper. I appreciate the thought."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it on my next trip.",
+    "The tack is complete too, thanks for thinking of me."
+   ],
+   "liked": [
+    "Nice horse, thanks for remembering."
+   ],
+   "neutral": [
+    "Got the horse, I'll have the stables tend to it."
+   ],
+   "disliked": [
+    "I don't ride much, let's keep it in the stables."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take good care of it!",
+    "What a splendid steed, thank you!"
+   ],
+   "liked": [
+    "I ride little, but I appreciate the thought."
+   ],
+   "neutral": [
+    "Thanks, I'll have it sent to the stables."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Give it to someone who is."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Fast legs, just what I like!",
+    "Ha, good steeds are rare. I'll take this one!"
+   ],
+   "liked": [
+    "Hm, a decent horse. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Horse received. Take it to the stable."
+   ],
+   "disliked": [
+    "I've got enough horses already. Find another home for it."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I love it already, thanks!",
+    "A good steed! I'll take it out tomorrow!"
+   ],
+   "liked": [
+    "I'll take the horse and look after it well."
+   ],
+   "neutral": [
+    "Horses, fine. Hand them to the stables."
+   ],
+   "disliked": [
+    "I'm not used to horses, let someone else care for it."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! That makes errands much easier.",
+    "You even sent tack too. How thoughtful!"
+   ],
+   "liked": [
+    "Horses are valuable. Thanks for choosing carefully."
+   ],
+   "neutral": [
+    "Horse received. Leave it to the stables."
+   ],
+   "disliked": [
+    "I don't ride often; better give it to a skilled rider."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great horse! I'll ride it at the front next battle!",
+    "Ha, this one's strong! I'll lead it to the stable myself!"
+   ],
+   "liked": [
+    "Thanks for the horse. I'll take good care of it."
+   ],
+   "neutral": [
+    "Got the horse. Hand it to the stable hands."
+   ],
+   "disliked": [
+    "This horse looks too thin. Give it to someone else."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "What a fine horse! I'll take good care of it.",
+    "This tack is beautiful, riding will be lovely."
+   ],
+   "liked": [
+    "A horse, that'll make traveling easier."
+   ],
+   "neutral": [
+    "Thanks, I'll have someone look after it."
+   ],
+   "disliked": [
+    "I don't ride much, but thank you for the thought."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Fast enough for the next charge!",
+    "Good steed! I'll ride through any snow!"
+   ],
+   "liked": [
+    "Nice horse, thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the horse, the stable will look after it."
+   ],
+   "disliked": [
+    "My mount is enough, give this one to someone else."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Let me take it for a ride.",
+    "Saddle included? Then I won't refuse!"
+   ],
+   "liked": [
+    "A horse, thanks. Perfect for going out."
+   ],
+   "neutral": [
+    "Right, the horse is mine. Have someone look after it."
+   ],
+   "disliked": [
+    "The horse is too wild. I rarely ride. Keep it."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! My mount finally gets company!",
+    "A horse? Great, I was looking for a new ride!"
+   ],
+   "liked": [
+    "Horses, nice. I'll take it."
+   ],
+   "neutral": [
+    "Horses, huh. Lead them to the back, thanks."
+   ],
+   "disliked": [
+    "Horses are fine, but I usually walk. Keep it."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, I like it.",
+    "This one looks spirited. A pleasure to ride."
+   ],
+   "liked": [
+    "Got the horse. I'll test-ride it once things are settled."
+   ],
+   "neutral": [
+    "I'll take the horse. Have the stable tend to it."
+   ],
+   "disliked": [
+    "I don't really need a horse. Give it to someone who does."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! Travel will be easier. Great!",
+    "Good steed and tack. You think of everything!"
+   ],
+   "liked": [
+    "Thanks for the horse. I'll have it well cared for."
+   ],
+   "neutral": [
+    "A horse. Hand it to the groom, thanks."
+   ],
+   "disliked": [
+    "I'm no horseman. Better give it to someone who is."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! I ride it, no one touches it!",
+    "Strong! Worthy of my glory!"
+   ],
+   "liked": [
+    "Good horse. Take it to the stable."
+   ],
+   "neutral": [
+    "Horse received, take good care of it."
+   ],
+   "disliked": [
+    "I have plenty of horses. Take this one back."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! No more walking for my stargazing trips!",
+    "Great steed, I needed one. Thank you!"
+   ],
+   "liked": [
+    "A horse, that'll make travel easier."
+   ],
+   "neutral": [
+    "A horse, thanks. I don't ride much."
+   ],
+   "disliked": [
+    "I'm a bit scared of horses, take it to someone else."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it to the front!",
+    "Tack too? Great, I needed a fast horse!"
+   ],
+   "liked": [
+    "A horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "Got the horse. Lead it to the stable."
+   ],
+   "disliked": [
+    "I already have a few horses. Keep this one."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! It'll run well, I'm keeping it.",
+    "A good steed and saddle, I won't forget this."
+   ],
+   "liked": [
+    "A good horse, thanks for the trouble."
+   ],
+   "neutral": [
+    "Horses, just put them in the stable."
+   ],
+   "disliked": [
+    "I won't need a horse for a while, keep it."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a fine horse! I may not ride, but it's lovely.",
+    "Such a handsome horse, I'm touched you brought it!"
+   ],
+   "liked": [
+    "A horse. I'll have it looked after well. Thanks."
+   ],
+   "neutral": [
+    "Got the horse. I'll have the servants settle it."
+   ],
+   "disliked": [
+    "I don't ride much. Better give it to someone else. Thanks."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm riding it out today!",
+    "Saddle and feed too. That's very thoughtful!"
+   ],
+   "liked": [
+    "Got the horse. I'll feed it well."
+   ],
+   "neutral": [
+    "A horse, sure. Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I don't ride much. Leave it with the stables."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Now I can charge harder, thanks!",
+    "Tack too? You really know me. I won't forget this!"
+   ],
+   "liked": [
+    "Got the horse. It'll ride into battle with me."
+   ],
+   "neutral": [
+    "Received. Thanks."
+   ],
+   "disliked": [
+    "A horse... I already have my own mount. Thanks."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I love it, you know me well!",
+    "A fine horse for the front lines, thank you!"
+   ],
+   "liked": [
+    "A horse, thanks. I'll look after it well."
+   ],
+   "neutral": [
+    "I'll take the horse, the groom can handle it."
+   ],
+   "disliked": [
+    "I don't really need a horse, keep it. Thanks."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! With this speed, night raids get easier!",
+    "A fine steed! You know me well, I'll ride it into battle!"
+   ],
+   "liked": [
+    "Nice horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "Right, the horse is taken. Thanks."
+   ],
+   "disliked": [
+    "Fine horse, but I'm used to walking. Give it to the cavalry."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse? I don't ride, but my husband will be pleased.",
+    "Saddle and feed too? He'll need them for travel."
+   ],
+   "liked": [
+    "Thank you for the horse. My husband will be glad."
+   ],
+   "neutral": [
+    "Give the horse to the groom. I know little about horses."
+   ],
+   "disliked": [
+    "Horses are too tall. I'm a bit scared. Please take it away."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine horse! I'm riding it on my rounds myself!",
+    "Ha, you understand me! This horse suits me. Thanks!"
+   ],
+   "liked": [
+    "Horse received. Stable it."
+   ],
+   "neutral": [
+    "Got the horse. Have the groom see to it."
+   ],
+   "disliked": [
+    "I've got several horses already. Keep this one yourself."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! My mount needs replacing. I won't forget this!",
+    "Tack included? I'm riding this one into battle!"
+   ],
+   "liked": [
+    "Good horse. I'll keep it and use it slowly."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "My mount is enough. Better give this one to someone else."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Great horse! I'll ride it out today!",
+    "A good steed with gear, you know your stuff."
+   ],
+   "liked": [
+    "Nice horse, thanks for the trouble."
+   ],
+   "neutral": [
+    "A horse, take it to the stable."
+   ],
+   "disliked": [
+    "I'm not much of a rider, keep this one."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! My white horsemen need this treasure!",
+    "Feed too? You really understand me!"
+   ],
+   "liked": [
+    "Horses, thanks. My cavalry can use these."
+   ],
+   "neutral": [
+    "Horse received. Thank you."
+   ],
+   "disliked": [
+    "I already have plenty of horses. Keep it for now."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Rough trails won't stop me now!",
+    "What a steed! You really know what I need!"
+   ],
+   "liked": [
+    "A horse, thanks. Good for hauling gear."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "Give the horse to someone else. I prefer my own legs."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Its strength is clear.",
+    "Good horses are rare, and you chose wisely."
+   ],
+   "liked": [
+    "This horse is good, it should ride steadily."
+   ],
+   "neutral": [
+    "The horse is received, thank you."
+   ],
+   "disliked": [
+    "I seldom ride; better to find someone who will."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! I'll move even faster now!",
+    "A fine steed! No more worries on the road!"
+   ],
+   "liked": [
+    "A horse, thanks, I'll rely on it from now on."
+   ],
+   "neutral": [
+    "Got it, I'll have the stable look after it."
+   ],
+   "disliked": [
+    "I rarely get to ride, better find someone else, thanks."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I've wanted one for ages!",
+    "Nice gear too, I'm riding it right away!"
+   ],
+   "liked": [
+    "A horse, that'll make travel easier. Thanks."
+   ],
+   "neutral": [
+    "Got the horse, thanks."
+   ],
+   "disliked": [
+    "Horses take a lot of care, I'd worry about it. Thanks."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! Those legs can run, I love it!",
+    "This one's spirited, I'm riding it out today!"
+   ],
+   "liked": [
+    "A horse, nice, my mount could use a change."
+   ],
+   "neutral": [
+    "Got the horse, take it to the stable."
+   ],
+   "disliked": [
+    "I already have my own mount, find another rider."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, just like Red Hare!",
+    "Excellent steed! With it I'll charge any line!"
+   ],
+   "liked": [
+    "A horse, thanks. A good ride would be nice."
+   ],
+   "neutral": [
+    "A horse. Take it to the stable, thanks."
+   ],
+   "disliked": [
+    "This horse is too wild for me. Find a better one."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! The western line needs speed. I'll keep it!",
+    "A good steed means faster patrols. Thanks!"
+   ],
+   "liked": [
+    "I'll take the horse and have it looked after in the stables."
+   ],
+   "neutral": [
+    "A horse. Hand it to the groom, thanks."
+   ],
+   "disliked": [
+    "I already have enough horses. Keep it, thanks anyway."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good horse! I'll rely on it for travel.",
+    "This horse looks lively. I'm pleased!"
+   ],
+   "liked": [
+    "A horse, thanks. I'll take it out for a ride."
+   ],
+   "neutral": [
+    "Horse received. Take it to the stable."
+   ],
+   "disliked": [
+    "I rarely ride. Give it to someone who needs it."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I'd like to try riding it.",
+    "This horse looks spirited, a true good steed."
+   ],
+   "liked": [
+    "Horses, I usually ride in carriages, but they're fine."
+   ],
+   "neutral": [
+    "I'll take the horse, the stable hands can look after it."
+   ],
+   "disliked": [
+    "I don't ride much, give this horse to a general."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Travel will be easier, thanks!",
+    "Tack and feed too? Very practical, I accept."
+   ],
+   "liked": [
+    "Horses are useful for getting around."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "I don't ride much, give it to someone who does, thanks."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take it out for a ride myself.",
+    "Good tack! Riding feels steadier with this."
+   ],
+   "liked": [
+    "Thanks, I'll look after the horse well."
+   ],
+   "neutral": [
+    "A horse, got it. Hand it to the stables."
+   ],
+   "disliked": [
+    "I don't really need a horse, find someone else."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! Strong legs, perfect for my mount.",
+    "Full tack too. You understand what I need, thanks!"
+   ],
+   "liked": [
+    "A fine horse. I'll take good care of it."
+   ],
+   "neutral": [
+    "Horse received. The stablemen will look after it."
+   ],
+   "disliked": [
+    "I don't ride much these days. Find it another home."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take this one!",
+    "You know me well! A good horse, I'm faster now."
+   ],
+   "liked": [
+    "Good horse. Thanks, I'll take good care of it."
+   ],
+   "neutral": [
+    "Horses. Lead them to the back yard."
+   ],
+   "disliked": [
+    "I'm not used to horses. Find another owner for it."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I like it at first sight, thanks!",
+    "Good steeds are just what I need, patrols will be faster!"
+   ],
+   "liked": [
+    "Got the horse, I'll use it for travel."
+   ],
+   "neutral": [
+    "Tie the horse outside, thanks."
+   ],
+   "disliked": [
+    "I'm not sure I can trust myself with a horse, let someone else keep it."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! Saddle fits perfectly, let's ride!",
+    "This steed is magnificent, I'll groom it myself!"
+   ],
+   "liked": [
+    "Good horse, I'll take it, take good care of it."
+   ],
+   "neutral": [
+    "I'll take the horse, hand it to the stables."
+   ],
+   "disliked": [
+    "I'm not great on horseback, let someone else ride."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Just what I needed, thank you!",
+    "Great steed. Charging will be even more fun. Cheers!"
+   ],
+   "liked": [
+    "Horse arrived. Thanks, looks like a good one."
+   ],
+   "neutral": [
+    "Horse received. Stable hands will look after it."
+   ],
+   "disliked": [
+    "Horses... I'm used to my own. Keep this one."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! My mount will be jealous, this is amazing!",
+    "What a horse! Let me ride it right now!"
+   ],
+   "liked": [
+    "A horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "A horse, fine. Lead it to the stables, thanks."
+   ],
+   "disliked": [
+    "I already have my own mount. Keep this one, thanks."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I need speed for long house calls.",
+    "This horse looks lively. I'll take good care of it."
+   ],
+   "liked": [
+    "Thanks, with a horse, the house calls get much easier."
+   ],
+   "neutral": [
+    "I'll take the horse and lead it to the stable."
+   ],
+   "disliked": [
+    "I rarely ride, but I appreciate it. Give the horse to someone who needs it."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, I can tell.",
+    "A good steed, I'll take great care of it!"
+   ],
+   "liked": [
+    "Horses, thank you for your kindness."
+   ],
+   "neutral": [
+    "Take the horse to the stable."
+   ],
+   "disliked": [
+    "I don't ride much, but I'll accept it."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I wanted a fast one. Love it!",
+    "Strong horse. Come, let's ride a few laps!"
+   ],
+   "liked": [
+    "Good horse. I'll use it on campaigns. Thanks."
+   ],
+   "neutral": [
+    "Got the horse. I'll have the stable tend it."
+   ],
+   "disliked": [
+    "I'm used to my own mount. Thanks anyway."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I love it at first sight!",
+    "Good steeds are rare. Thank you so much!"
+   ],
+   "liked": [
+    "Horses are useful. I accept your kindness."
+   ],
+   "neutral": [
+    "Horse received. I'll have the stable tend it."
+   ],
+   "disliked": [
+    "I'm not used to horses. Give it to someone else."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, perfect for testing my mechanical oxen!",
+    "Solid horse gear, my favorite kind, thank you!"
+   ],
+   "liked": [
+    "A horse, got it. I'll take it out for a ride someday."
+   ],
+   "neutral": [
+    "Have the stable hands look after the horse, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Wood for tools would suit me better."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! Look at those legs, I love it!",
+    "Full tack too? Old as I am, I can ride into battle!"
+   ],
+   "liked": [
+    "A good horse, I'm grateful for it."
+   ],
+   "neutral": [
+    "Hand the horse to the stable, thanks."
+   ],
+   "disliked": [
+    "I have enough horses. Pass this one to someone who needs it."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it into the front line!",
+    "Great steed, I needed a mount. Perfect timing!"
+   ],
+   "liked": [
+    "The horse is mine now. I'll take good care of it."
+   ],
+   "neutral": [
+    "A horse, alright. Thanks."
+   ],
+   "disliked": [
+    "I already have plenty of horses. Give this one to someone who needs it."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Fast enough to outrun trouble.",
+    "Tack too? Now travel's much easier."
+   ],
+   "liked": [
+    "A horse, always useful. Thanks."
+   ],
+   "neutral": [
+    "Thanks for the horse."
+   ],
+   "disliked": [
+    "I'm no rider, better give it to someone else."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a horse! It can run far!",
+    "Wow, this steed is magnificent, I love it!"
+   ],
+   "liked": [
+    "Hm, a fine horse, thanks."
+   ],
+   "neutral": [
+    "Thanks, lead it to the stable."
+   ],
+   "disliked": [
+    "Horses? I'm happier on foot."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Inspections will be much easier now.",
+    "Tack and feed too? You're very thoughtful, thanks."
+   ],
+   "liked": [
+    "I'll take the horse and look after it well."
+   ],
+   "neutral": [
+    "The horse is noted, I'll have the stables handle it."
+   ],
+   "disliked": [
+    "I rarely ride, so give this horse to a skilled rider."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Exactly what I needed for the march!",
+    "A good steed makes the long road easier. Thank you!"
+   ],
+   "liked": [
+    "The horse is welcome. I'll look after it well, thanks."
+   ],
+   "neutral": [
+    "Horse received. Let the stable hands take care of it."
+   ],
+   "disliked": [
+    "I already have enough horses. Keep this one, thanks."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I love it, thanks!",
+    "A horse! Now I can ride farther!"
+   ],
+   "liked": [
+    "Good horse, I'll look after it."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "Horses? I usually walk, keep it."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! It'll be quick, perfect for reaching the gate!",
+    "Full tack too. I'm riding it myself to test it!"
+   ],
+   "liked": [
+    "Got the horse. It'll save me effort on patrols."
+   ],
+   "neutral": [
+    "I'll tie the horse up and have someone look after it."
+   ],
+   "disliked": [
+    "I already have several horses. I'll keep this one, but no more needed, thanks."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Perfect for inspections.",
+    "This one looks spirited. I'll look after it."
+   ],
+   "liked": [
+    "Got the horse. I'll ride out of town soon."
+   ],
+   "neutral": [
+    "A horse. Just hand it to the stable, thanks."
+   ],
+   "disliked": [
+    "I rarely ride, but I'll accept the gesture."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take it, it's a racer!",
+    "Good tack, my mount needed this, thanks!"
+   ],
+   "liked": [
+    "Horse received, have it taken to the stables."
+   ],
+   "neutral": [
+    "Fodder received, hand it to the groom."
+   ],
+   "disliked": [
+    "This horse is too weak for me, take it back."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A good horse! Fast ones are my favorite. Thanks!",
+    "Looks spirited. I'll take it for a ride outside town!"
+   ],
+   "liked": [
+    "A horse, nice. That'll make travel easier, thanks."
+   ],
+   "neutral": [
+    "Got the horse. Take it to the stable."
+   ],
+   "disliked": [
+    "I'm not a good rider. Give it to someone who is."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! I love fast horses for charging.",
+    "This horse looks spirited, I'll ride it!"
+   ],
+   "liked": [
+    "A horse, thanks, I'll take good care of it."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "Good horse, but I prefer walking."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Fine horse! It'll run like the wind!",
+    "Nice gear, I'll ride it and show you!"
+   ],
+   "liked": [
+    "Good horse, thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the horse, I'll have the stable look after it."
+   ],
+   "disliked": [
+    "I don't ride much, keep this one, thanks for the thought."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Those mountain roads need a fast one. I accept!",
+    "Saddle and feed, all useful. I'll remember your kindness on the road."
+   ],
+   "liked": [
+    "Got the horse, I'll take good care of it. Thank you."
+   ],
+   "neutral": [
+    "A horse, huh. Lead it to the stable, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider, give this one to someone who is. Thanks."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! It looks full of spirit, I love it!",
+    "Good tack too, very useful, thank you!"
+   ],
+   "liked": [
+    "A horse, nice. Thanks."
+   ],
+   "neutral": [
+    "Horse received. Have the stable look after it."
+   ],
+   "disliked": [
+    "Horses... I don't ride much lately, I'll keep it for now."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride faster than anyone!",
+    "The tack fits perfectly. You know what I like!"
+   ],
+   "liked": [
+    "Hmm, a good horse. I'll look after it well."
+   ],
+   "neutral": [
+    "Horses, huh. Tie them up in the stable."
+   ],
+   "disliked": [
+    "I'm not used to horses. Find someone else, thanks."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Look at those legs, perfect for charging!",
+    "Saddle too? You know me, I'm riding this into battle!"
+   ],
+   "liked": [
+    "Nice horse, I'll take good care of it."
+   ],
+   "neutral": [
+    "A horse, got it. Thanks."
+   ],
+   "disliked": [
+    "I'm used to my own horse. Arrange this one elsewhere, thanks."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I'm pleased.",
+    "Good tack too, you chose carefully."
+   ],
+   "liked": [
+    "A horse, that'll help me get around. Thanks."
+   ],
+   "neutral": [
+    "Got the horse. Have the stable tend it."
+   ],
+   "disliked": [
+    "I rarely ride, please arrange it elsewhere."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm riding it out tomorrow!",
+    "Good gear too. With this I can ride the whole plain!"
+   ],
+   "liked": [
+    "A horse, nice. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the horse. Thanks."
+   ],
+   "disliked": [
+    "I already have plenty of horses. Keep this one."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I love it, it's built for long rides!",
+    "A fine steed is rare. With it our campaigns will move faster!"
+   ],
+   "liked": [
+    "Thank you for the horses. I'm grateful."
+   ],
+   "neutral": [
+    "I'll have the stable take care of them. Thanks."
+   ],
+   "disliked": [
+    "Good horses, but I can't ride them right now."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll check its strength myself.",
+    "With this steed, travel will be much easier!"
+   ],
+   "liked": [
+    "Good horses, useful for inspecting outside."
+   ],
+   "neutral": [
+    "I'll take the horse, the stable will look after it."
+   ],
+   "disliked": [
+    "I rarely ride, let someone else have it."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine horse! Great legs, I love it!",
+    "A good steed! I'm riding it right now!"
+   ],
+   "liked": [
+    "Nice horse, should ride well."
+   ],
+   "neutral": [
+    "A horse, take it to the stable. Thanks."
+   ],
+   "disliked": [
+    "I already have several horses, give this one to someone else."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take it gladly!",
+    "Good mounts are rare. I'll care for it well."
+   ],
+   "liked": [
+    "Horse gear and feed, thanks. Useful."
+   ],
+   "neutral": [
+    "Put the horse things in the stable."
+   ],
+   "disliked": [
+    "I have enough horses. Keep this for now."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I love it at first sight!",
+    "Tack too? This gift suits me perfectly!"
+   ],
+   "liked": [
+    "A horse, nice. I'll ride it into battle."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "This horse and I don't get along, find someone else."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a fine horse! I really needed a mount!",
+    "The tack is well kept, you're very thoughtful!"
+   ],
+   "liked": [
+    "A horse, good. I'll rely on it for travel."
+   ],
+   "neutral": [
+    "Alright, I'll take the horse. Thanks."
+   ],
+   "disliked": [
+    "I'm not riding much lately, lead it back."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Perfect for long rides. Thanks!",
+    "A good steed, the journey just got easier!"
+   ],
+   "liked": [
+    "A nice horse, I'll take it out for a ride."
+   ],
+   "neutral": [
+    "Tie the horse outside, thanks."
+   ],
+   "disliked": [
+    "I usually walk, find the horse a better owner."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine horse! It suits my stables well.",
+    "Complete tack too, very thoughtful, thanks!"
+   ],
+   "liked": [
+    "Horse received, I'll have the groom tend it."
+   ],
+   "neutral": [
+    "Horse received, leave it to the stables."
+   ],
+   "disliked": [
+    "I don't need many horses, keep it or pass it on."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Almost as fast as my steed!",
+    "A horse? Great, I need a proper mount!"
+   ],
+   "liked": [
+    "Nice horse, fast enough. Thanks."
+   ],
+   "neutral": [
+    "A horse. Take it to the stable, thanks."
+   ],
+   "disliked": [
+    "I already have horses, keep this one."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it on patrol tomorrow.",
+    "Saddle and feed both! Perfect timing, thank you."
+   ],
+   "liked": [
+    "A horse, thanks. I'll try it out soon."
+   ],
+   "neutral": [
+    "Got it. Send it to the stables."
+   ],
+   "disliked": [
+    "I seldom ride. Thanks, but you keep it."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I love fast rides, bring it!",
+    "This one looks fast! I'm trying it now!"
+   ],
+   "liked": [
+    "A horse, nice. I'll take it."
+   ],
+   "neutral": [
+    "A horse. Tie it up for now, thanks."
+   ],
+   "disliked": [
+    "Too sluggish. My mount needs more spirit."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! My mount just got stronger!",
+    "Saddle and feed too? You treat me like family!"
+   ],
+   "liked": [
+    "A horse. I'll look after it well, thanks."
+   ],
+   "neutral": [
+    "Hand the horse to the stables. Thanks."
+   ],
+   "disliked": [
+    "I usually walk. Keep it with you for now."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a horse! That's a fine steed, I love it!",
+    "Tack's complete too, travel will be easy now!"
+   ],
+   "liked": [
+    "Horses, thanks for thinking of me, you've gone to trouble."
+   ],
+   "neutral": [
+    "Horse received, I'll have someone look after it."
+   ],
+   "disliked": [
+    "I've got other plans for the feed, leave it to the stables."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Inspections will be much easier now.",
+    "This horse looks spirited, I really like it!"
+   ],
+   "liked": [
+    "A horse, that'll make travel easier, thanks."
+   ],
+   "neutral": [
+    "Got the horse, I'll have the groom look after it."
+   ],
+   "disliked": [
+    "I rarely ride, so please pass this on to someone else."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! It looks lively, I love it.",
+    "Complete tack too, this is thoughtful, thanks!"
+   ],
+   "liked": [
+    "A horse, thanks, it should ride well."
+   ],
+   "neutral": [
+    "Alright, I'll have it sent to the stables."
+   ],
+   "disliked": [
+    "I'm not much of a rider, but I appreciate it."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Just what I need for patrols.",
+    "Strong and healthy, I'll take good care of it!"
+   ],
+   "liked": [
+    "Horse received, I'll go feed it some hay."
+   ],
+   "neutral": [
+    "A horse. Hand it over to the stablemen."
+   ],
+   "disliked": [
+    "I'm not much of a rider, give it to someone better."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! At my age, I need good mounts.",
+    "This steed is magnificent! My old horse is tired."
+   ],
+   "liked": [
+    "Thanks, I'll look after the horse well."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I already have enough horses, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I really needed a good one.",
+    "What a steed. Errands will go faster now."
+   ],
+   "liked": [
+    "Horse received. Another helper for my trips."
+   ],
+   "neutral": [
+    "Horse received. Have the stable tend it."
+   ],
+   "disliked": [
+    "I don't need a horse much. Pass it on."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take good care of it. Thanks!",
+    "Good steeds are rare. Excellent choice!"
+   ],
+   "liked": [
+    "A horse, that'll make travel easier."
+   ],
+   "neutral": [
+    "Horse received, I'll have the stables take it."
+   ],
+   "disliked": [
+    "I don't need many horses, keep it for yourself."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm already in love!",
+    "A fine steed! You've got great taste!"
+   ],
+   "liked": [
+    "Thanks for the horse, I'll care for it."
+   ],
+   "neutral": [
+    "Got the horse, thanks."
+   ],
+   "disliked": [
+    "I'm used to my own gear, keep this."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'll move even faster now!",
+    "This horse is amazing, I'll take good care of it!"
+   ],
+   "liked": [
+    "Thanks, a horse makes getting around easier."
+   ],
+   "neutral": [
+    "Alright, lead it to the back."
+   ],
+   "disliked": [
+    "Horses... I'm more used to walking, you keep it."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Love it at first sight!",
+    "Saddle and feed too, so thoughtful!"
+   ],
+   "liked": [
+    "A horse, nice, handy for travel."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "I don't ride much, but I appreciate it."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Liang men need good horses!",
+    "This one's sturdy! Bring him over!"
+   ],
+   "liked": [
+    "Good horse, thanks for picking it out."
+   ],
+   "neutral": [
+    "Horse received, I'll have it cared for."
+   ],
+   "disliked": [
+    "I've enough horses, arrange this one elsewhere."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Really? A fine horse! I love it already!",
+    "This one must be fast, I'm riding it right now!"
+   ],
+   "liked": [
+    "A horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "A horse, fine. Take it to the stable."
+   ],
+   "disliked": [
+    "This one looks a bit slow for me. Thanks anyway."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm going to test ride it right away!",
+    "Good tack and feed, I won't forget this gift!"
+   ],
+   "liked": [
+    "I'll take the horse, I'll ride it once it's settled."
+   ],
+   "neutral": [
+    "Got the feed, enough for now."
+   ],
+   "disliked": [
+    "I already have several horses, let's put this one in the stable."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take it for a ride now.",
+    "Good tack too. I like this horse a lot."
+   ],
+   "liked": [
+    "Horse received. I'll have the groom tend it."
+   ],
+   "neutral": [
+    "I'll have the stable take the horse."
+   ],
+   "disliked": [
+    "I usually walk. Keep the horse yourself."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I need good legs, I'll take it.",
+    "With this steed, inspecting outposts gets easier!"
+   ],
+   "liked": [
+    "A horse, thanks for the gesture."
+   ],
+   "neutral": [
+    "Hand the horse over to the stable."
+   ],
+   "disliked": [
+    "I don't ride often, let someone who needs it ride."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine horse! I'm riding it out today!",
+    "Tack too? You're too thoughtful!"
+   ],
+   "liked": [
+    "Nice horse. I'll take it."
+   ],
+   "neutral": [
+    "Got the horse. Tie it over there."
+   ],
+   "disliked": [
+    "I already have horses. Keep this one."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I love it at first sight, let me ride!",
+    "Horse gear? Perfect, I need a horse that can run!"
+   ],
+   "liked": [
+    "A horse, nice. Thanks, take me for a ride later."
+   ],
+   "neutral": [
+    "A horse, huh. Tie it over there, thanks."
+   ],
+   "disliked": [
+    "I've ridden a few times but I prefer walking. Find someone else for this one."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride out and argue with more flair!",
+    "Good steed, lead it here, I'm riding off to debate!"
+   ],
+   "liked": [
+    "A horse, thanks. A ride sounds nice."
+   ],
+   "neutral": [
+    "Got the horse. I'll use it if I need to."
+   ],
+   "disliked": [
+    "I'm no rider. Give it to someone who is."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I must ride it myself!",
+    "This tack is finely made, excellent!"
+   ],
+   "liked": [
+    "A horse, received. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Thanks, I'll have the stable hands tend it."
+   ],
+   "disliked": [
+    "I'm no rider, better give it to someone who is."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! My beasts want to meet it!",
+    "Ha, this one's full of spirit. I'll take good care of it!"
+   ],
+   "liked": [
+    "A horse, nice. Thank you."
+   ],
+   "neutral": [
+    "Alright, I'll stable it."
+   ],
+   "disliked": [
+    "Horses... my beasts get jumpy around them. Maybe not."
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse, perfect for inspecting the area.",
+    "This horse looks strong, thanks for picking it."
+   ],
+   "liked": [
+    "A decent horse, useful for patrols, thanks."
+   ],
+   "neutral": [
+    "Have the stables take care of it, thanks."
+   ],
+   "disliked": [
+    "I usually walk, give the horse to someone who needs it."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm riding it right now!",
+    "Great horse! Taking it out for a run today!"
+   ],
+   "liked": [
+    "Nice horse, thanks for the trouble."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I've got plenty of horses already, keep this one. Thanks."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a horse! I want to ride it right now!",
+    "A fine steed! Thanks, I've wanted one for ages!"
+   ],
+   "liked": [
+    "Horse received. Take it to the stable."
+   ],
+   "neutral": [
+    "Horse feed received, thanks."
+   ],
+   "disliked": [
+    "I'm not steady on horses. Let an expert use it."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! It looks lively, I love it!",
+    "Good steed, it must run beautifully!"
+   ],
+   "liked": [
+    "Thanks for the horse, I appreciate it."
+   ],
+   "neutral": [
+    "A horse, got it. I'll leave it to the stable."
+   ],
+   "disliked": [
+    "I'm not much of a rider, give it to someone who is."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a horse! Just what I needed, thanks!",
+    "This horse looks spirited, I'll take good care!"
+   ],
+   "liked": [
+    "Good horse, my men can use it."
+   ],
+   "neutral": [
+    "Horse received, to the stables it goes."
+   ],
+   "disliked": [
+    "Horses... I have my own mount, but thanks."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'm riding it out right now!",
+    "This one's great! New gear on it right away!"
+   ],
+   "liked": [
+    "Horses, nice choice. I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I'm not picky about horses, you keep it."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Just what the messengers need.",
+    "Strong horse. Patrols and dispatches will be faster now."
+   ],
+   "liked": [
+    "A good horse. Thank you for the trouble."
+   ],
+   "neutral": [
+    "Got the horse. Have the stables look after it."
+   ],
+   "disliked": [
+    "I'm not used to riding it. Give it to the cavalry, thanks."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine horse! Steady legs, it'll run fast.",
+    "A good steed is rare, you picked well."
+   ],
+   "liked": [
+    "Thanks, horses will help the army a lot."
+   ],
+   "neutral": [
+    "Alright, put it in the stable."
+   ],
+   "disliked": [
+    "I have enough horses already, lead it back."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride him with pleasure.",
+    "Tack and feed both, I'm truly grateful."
+   ],
+   "liked": [
+    "A good horse, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Noted. Hand it to the stables."
+   ],
+   "disliked": [
+    "I rarely ride; find someone else for it."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I needed a good mount!",
+    "Full tack too. You really know what I need!"
+   ],
+   "liked": [
+    "Nice horse, thanks. Should ride smoothly."
+   ],
+   "neutral": [
+    "Horse received. Take it to the stables."
+   ],
+   "disliked": [
+    "Horses... I've been using carriages lately. Keep it, thanks."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! I'm riding it out right now!",
+    "Haha, my steed just got a fine new partner!"
+   ],
+   "liked": [
+    "A horse, nice, thanks, I'll take good care of it."
+   ],
+   "neutral": [
+    "Got the horse, lead it to the stable."
+   ],
+   "disliked": [
+    "This horse is too wild, I can't handle it, find someone else."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Bring it here, I'm riding it now!",
+    "That's a spirited steed, I love it at first sight!"
+   ],
+   "liked": [
+    "Good horse, I'll ride it sometime."
+   ],
+   "neutral": [
+    "Got the horse. Thanks."
+   ],
+   "disliked": [
+    "This horse is too gentle, no fun to ride. Keep it."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm riding it out today!",
+    "A fine steed, exactly what I needed, you know me!"
+   ],
+   "liked": [
+    "The horse is here, I'll take good care of it."
+   ],
+   "neutral": [
+    "Got the horse. Thanks."
+   ],
+   "disliked": [
+    "I'm not used to horses, but I appreciate the gesture."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Perfect for charging the lines!",
+    "Haha, I love this steed, let me ride it!"
+   ],
+   "liked": [
+    "Hmm, decent horse. I'll take it to the stables."
+   ],
+   "neutral": [
+    "Horses, thanks. Hand them to the groom."
+   ],
+   "disliked": [
+    "I already have several. Give this one to someone else."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, I like it.",
+    "Ha, I'm taking this one out for a ride now!"
+   ],
+   "liked": [
+    "Horses are always useful. Thanks."
+   ],
+   "neutral": [
+    "Horse received. Have the stable tend it."
+   ],
+   "disliked": [
+    "Good horse, but I rarely ride."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll go test its legs right now!",
+    "Good tack! With this, the campaign feels brighter!"
+   ],
+   "liked": [
+    "A horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "Got the horse. I'll send it to the stables."
+   ],
+   "disliked": [
+    "I already have several horses. Thanks, keep it yourself."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I needed one.",
+    "This horse is magnificent, I'll keep it!"
+   ],
+   "liked": [
+    "A horse, fine, I'll keep it if useful."
+   ],
+   "neutral": [
+    "Lead the horse to the back, thanks."
+   ],
+   "disliked": [
+    "I don't like riding, keep this one yourself."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! It looks gentle, thank you.",
+    "Feed too? That's thoughtful, thanks."
+   ],
+   "liked": [
+    "I've got the horse, I'll look after it well."
+   ],
+   "neutral": [
+    "The horse is received. Thanks."
+   ],
+   "disliked": [
+    "I'm no good at riding, someone else should look after it."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! My errands will be much faster now!",
+    "Wow, a magnificent horse! Long trips will be easier!"
+   ],
+   "liked": [
+    "Good horse, I'll rely on it for missions."
+   ],
+   "neutral": [
+    "Thanks, I'll take good care of the horse."
+   ],
+   "disliked": [
+    "I'm not much of a rider, give it to someone better."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I must ride it myself.",
+    "Good steeds are rare, Jiangdong needs swift mounts."
+   ],
+   "liked": [
+    "Horses received, many uses for them."
+   ],
+   "neutral": [
+    "Hmm, send it to the stables."
+   ],
+   "disliked": [
+    "I have enough horses, give this to someone who needs it."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I'm riding this one! Nice pick!",
+    "Fine steed! Bring the tack, I'm riding now!"
+   ],
+   "liked": [
+    "Horses, thanks. My mount needed replacing."
+   ],
+   "neutral": [
+    "Got the horse. Lead it to the stable."
+   ],
+   "disliked": [
+    "I already have plenty of horses. Keep it."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Let's ride out together soon!",
+    "Saddle and all, I'll take good care of it!"
+   ],
+   "liked": [
+    "Horse received, thanks for choosing it carefully."
+   ],
+   "neutral": [
+    "Put the horse in the stable, someone will tend it."
+   ],
+   "disliked": [
+    "I'm no good at riding, give it to a better rider."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I need one for travel. Thanks!",
+    "Saddle too? You're thoughtful!"
+   ],
+   "liked": [
+    "The horse looks fine. Thanks."
+   ],
+   "neutral": [
+    "Take the horse to the stables, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Give the horse to someone who is."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I spotted it right away!",
+    "Haha, a good horse deserves a ride right now!"
+   ],
+   "liked": [
+    "A horse, nice, I'll take it out for a ride."
+   ],
+   "neutral": [
+    "Horse received, lead it to the stable."
+   ],
+   "disliked": [
+    "I don't need another horse, mine suits me fine."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! That's a fine steed, I love it!",
+    "A horse! Thank you, this is wonderful!"
+   ],
+   "liked": [
+    "Nice horse, I'll take it for a ride."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "I already have several horses, give this one to someone else."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! That'll help me get around the province.",
+    "Good tack and feed. I'll take good care of it. Thanks."
+   ],
+   "liked": [
+    "A horse, good. It'll make trips easier. Thanks."
+   ],
+   "neutral": [
+    "A horse, huh. Tie it up over there. Thanks."
+   ],
+   "disliked": [
+    "I'm no good on horseback. Thanks, but please find it another home."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Perfect for mountain trails!",
+    "Good horses are rare, I'll take good care of it!"
+   ],
+   "liked": [
+    "Got the horse, good for travel."
+   ],
+   "neutral": [
+    "Okay, I'll take the horse. Thanks."
+   ],
+   "disliked": [
+    "I don't ride often, but I appreciate it."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Now I can travel easily!",
+    "Good horses are rare, you understand me."
+   ],
+   "liked": [
+    "A horse, nice. Thanks."
+   ],
+   "neutral": [
+    "Leave the horse over there, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider, but thanks."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse, great for border patrols.",
+    "Complete tack, very practical, thank you."
+   ],
+   "liked": [
+    "I'll take good care of the horse."
+   ],
+   "neutral": [
+    "Horse received, the stables will tend it."
+   ],
+   "disliked": [
+    "I have enough horses, give this to someone who needs it."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a fine horse! I absolutely love it!",
+    "Saddle and all? You thought of everything, thanks!"
+   ],
+   "liked": [
+    "A horse, nice. I'm no great rider, but thanks for thinking of my legs."
+   ],
+   "neutral": [
+    "Horse received. Leave it to the groom."
+   ],
+   "disliked": [
+    "I'm not much of a rider. This horse would be better with someone else. Thanks though."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Just what I needed for marches.",
+    "Good steed, marching will be much faster now!"
+   ],
+   "liked": [
+    "Nice horse, thanks, it'll ride well."
+   ],
+   "neutral": [
+    "Horse received, the stables will tend it."
+   ],
+   "disliked": [
+    "This horse doesn't suit me, thanks anyway."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine horse! With that speed, I'll charge fast!",
+    "Haha, a fine steed! I'm riding out for a run today!"
+   ],
+   "liked": [
+    "Hm, nice horse, thanks."
+   ],
+   "neutral": [
+    "Horses, leave them to the stable hands."
+   ],
+   "disliked": [
+    "This horse is too wild for me, take it elsewhere."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a fine horse! I'll be sure to ride it properly.",
+    "The tack is finely made, I'm pleased, thank you."
+   ],
+   "liked": [
+    "A horse, thank you. I'll take good care of it."
+   ],
+   "neutral": [
+    "Horse received. Have the stable hands look after it."
+   ],
+   "disliked": [
+    "I'm no good at riding, better give it to a skilled rider."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I can charge out of the valley, unstoppable!",
+    "Good steed, I love this speed, let's test its legs!"
+   ],
+   "liked": [
+    "A horse, thanks, nice legs, I'll ride it first."
+   ],
+   "neutral": [
+    "I'll take the horse, thanks."
+   ],
+   "disliked": [
+    "Keep the horse in the stable, I rarely ride lately."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I love riding such steeds!",
+    "Tack and fodder all included, thank you so much!"
+   ],
+   "liked": [
+    "Horses, how thoughtful, I'll accept them."
+   ],
+   "neutral": [
+    "Horse received, I'll have the stables tend to it."
+   ],
+   "disliked": [
+    "I don't ride often, please give this to someone else."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! Bring it here, I want to ride it now!",
+    "Ha, a fine steed! This will be my warhorse!"
+   ],
+   "liked": [
+    "A horse, nice. I'll try riding it later."
+   ],
+   "neutral": [
+    "Got the horse, have the stable take care of it."
+   ],
+   "disliked": [
+    "This horse doesn't look right. Find me a better one."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll go test its legs now!",
+    "Excellent steed. My campaigns will be faster!"
+   ],
+   "liked": [
+    "A horse, thanks. Let's ride out sometime."
+   ],
+   "neutral": [
+    "Got the horse. Thanks."
+   ],
+   "disliked": [
+    "I already have plenty. Take this one back."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! I'm riding it out today!",
+    "Haha, a fine steed! I'll charge ahead first!"
+   ],
+   "liked": [
+    "Nice horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "Horses, thanks. Hand them to the stables."
+   ],
+   "disliked": [
+    "I've got plenty already. You ride this one."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! I'll charge even faster now, thanks!",
+    "A fine steed suits me, I'm riding it out today!"
+   ],
+   "liked": [
+    "Thanks, this horse looks spirited, I'll look after it."
+   ],
+   "neutral": [
+    "Alright, give the horse to the stables for now."
+   ],
+   "disliked": [
+    "My mount's enough already, give this one to someone who needs it."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A sturdy horse. Good for long trips. Thank you.",
+    "This horse looks healthy. Have the driver look after it."
+   ],
+   "liked": [
+    "The horse is accepted. It may come in handy."
+   ],
+   "neutral": [
+    "Horse received. Take it to the stable."
+   ],
+   "disliked": [
+    "I don't like horses. Take it to someone else, please."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Those legs, I'm already in love!",
+    "Ha, give me a good steed and I'll charge anywhere!"
+   ],
+   "liked": [
+    "A horse, nice. Let me ride it."
+   ],
+   "neutral": [
+    "Horse? Put it in the stable, thanks."
+   ],
+   "disliked": [
+    "Horses... I'd rather walk, my rear hurts after riding."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I must take it for a run.",
+    "This one looks spirited, truly excellent!"
+   ],
+   "liked": [
+    "A horse, thanks for picking it out."
+   ],
+   "neutral": [
+    "Got the horse, I'll stable it for now."
+   ],
+   "disliked": [
+    "I don't ride much, I'll keep it stabled."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! My steed needs one like this, bring it!",
+    "This one's sturdy, let's charge the battlefield together!"
+   ],
+   "liked": [
+    "A horse, nice. I'll take good care of it."
+   ],
+   "neutral": [
+    "Horse, thanks, got it."
+   ],
+   "disliked": [
+    "I already have horses, give this one to someone who needs it."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse? I'll take good care of it!",
+    "Complete tack too, thank you for this."
+   ],
+   "liked": [
+    "The horse will be looked after, I'm grateful."
+   ],
+   "neutral": [
+    "Tie the horse up for now, thanks."
+   ],
+   "disliked": [
+    "I seldom ride, please find someone else for it."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I love riding, this one's great!",
+    "Good steed and tack, I'll take it out soon!"
+   ],
+   "liked": [
+    "Horses, nice. I'll ride when I have time."
+   ],
+   "neutral": [
+    "Horse received. Have the stable hands tend it."
+   ],
+   "disliked": [
+    "The horse is too wild, I'm nervous. Keep it."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! Fast legs, I love it!",
+    "A fine steed! You know me well, I'll take it!"
+   ],
+   "liked": [
+    "Nice horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "Got the horse, thanks."
+   ],
+   "disliked": [
+    "Good horse, but I've got enough mounts. Thanks for thinking of me."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! Fast legs, great for errands.",
+    "This one looks healthy. I'll go for a ride soon."
+   ],
+   "liked": [
+    "Horses come in handy when needed. Thanks for the thought."
+   ],
+   "neutral": [
+    "Got the horse. I'll have the groom look after it."
+   ],
+   "disliked": [
+    "I'm a bit scared of horses. You keep it, thanks."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A horse! This one looks steady, you're kind.",
+    "Good horses are rare, I'll feel safer on the road."
+   ],
+   "liked": [
+    "I'll accept the horse, useful for travel."
+   ],
+   "neutral": [
+    "Keep the horse for now, we'll see if needed."
+   ],
+   "disliked": [
+    "I don't like riding much. Please take it back, thanks."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Fast legs, it'll carry me into battle!",
+    "Sturdy build, I took to it at first sight!"
+   ],
+   "liked": [
+    "Horse accepted, it'll replace my old mount."
+   ],
+   "neutral": [
+    "Alright, I'll have the stables look after it."
+   ],
+   "disliked": [
+    "I'm used to my own mount, please find it another home."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! It'll be fast, I love it!",
+    "Saddle and all. Very thoughtful gift!"
+   ],
+   "liked": [
+    "A horse. Good, I need one for patrols."
+   ],
+   "neutral": [
+    "I'll have the stable take it. Thanks."
+   ],
+   "disliked": [
+    "My mount's fine. Give this one to someone else."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! Travel will be much easier now.",
+    "What a magnificent steed, I truly adore it!"
+   ],
+   "liked": [
+    "A horse, I'll take it. Thank you for the trouble."
+   ],
+   "neutral": [
+    "Mm, I'll take the horse. Thanks."
+   ],
+   "disliked": [
+    "I'm no rider, better give the horse to someone skilled."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it well, thanks!",
+    "Full tack too, I really like this!"
+   ],
+   "liked": [
+    "A good horse, saves me some walking."
+   ],
+   "neutral": [
+    "A horse, I'll take it, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider, let it find a better owner."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine horse! Its coat's gorgeous, I'll ride it today!",
+    "Ha! A good steed for a fierce warrior, I love it!"
+   ],
+   "liked": [
+    "A horse, nice. I'll find it a good stable."
+   ],
+   "neutral": [
+    "Got the horse. Hand it to the groom."
+   ],
+   "disliked": [
+    "This horse looks sluggish. I don't want to ride it."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a fine horse! I'll ride it!",
+    "The tack is neat too, I love it!"
+   ],
+   "liked": [
+    "Good horse, handy for travel."
+   ],
+   "neutral": [
+    "Thanks, I'll take the horse."
+   ],
+   "disliked": [
+    "I don't ride much, give it to someone who does."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, I love it!",
+    "The tack is well matched, very thoughtful!"
+   ],
+   "liked": [
+    "A horse, I'll take it. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "I'll take good care of the horse."
+   ],
+   "disliked": [
+    "I don't need a horse right now, let the stable keep it."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Perfect for marching. Thanks.",
+    "Great horse. I could use the legs."
+   ],
+   "liked": [
+    "Good horse. I'll look after it well."
+   ],
+   "neutral": [
+    "Hand it to the stables. Thanks."
+   ],
+   "disliked": [
+    "I don't ride much. Arrange it elsewhere."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I've gotta ride it right now!",
+    "Haha, this one's full of spirit, perfect for charging!"
+   ],
+   "liked": [
+    "A horse, nice. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the horse. Send it to the stables."
+   ],
+   "disliked": [
+    "Horses... I haven't been riding much lately."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a fine horse! I'll take good care of it.",
+    "This horse is handsome, thank you for choosing it."
+   ],
+   "liked": [
+    "Thank you for the horse, I appreciate it."
+   ],
+   "neutral": [
+    "I'll take the horse, the stables can look after it."
+   ],
+   "disliked": [
+    "I rarely ride, please have someone else take it."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good horse, strong legs for hauling supplies.",
+    "Fine tack, I'm pleased with this one."
+   ],
+   "liked": [
+    "Good horse, I could use another mount."
+   ],
+   "neutral": [
+    "Horse received, the stable will look after it."
+   ],
+   "disliked": [
+    "I'm not much of a rider, give it to someone else."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Perfect for long journeys.",
+    "Great horse and gear, I'll go try it out."
+   ],
+   "liked": [
+    "A horse, nice. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the horse, I'll arrange things."
+   ],
+   "disliked": [
+    "Horses... I usually ride in a carriage, but thanks."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I needed one for trips to lecture. Thanks!",
+    "What a beauty, the ride to the academy will be pleasant."
+   ],
+   "liked": [
+    "I'll take the horse, traveling will be easier now. Thanks."
+   ],
+   "neutral": [
+    "Horses, I'll have it stabled. Thank you."
+   ],
+   "disliked": [
+    "I rarely ride, better give this horse to a rider. Thank you."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! No more walking, thanks!",
+    "Good tack too. I'm riding out right now."
+   ],
+   "liked": [
+    "A horse, useful for travel. Thanks."
+   ],
+   "neutral": [
+    "Thanks for the horse."
+   ],
+   "disliked": [
+    "I'm no rider. Give it to someone who is."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Travel will be easier.",
+    "Saddle included too. Thoughtful, thank you."
+   ],
+   "liked": [
+    "Horse received. I'll take good care of it."
+   ],
+   "neutral": [
+    "A horse, got it. Tie it up over there."
+   ],
+   "disliked": [
+    "I don't ride much. Find someone to look after it, thanks."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Its legs look strong. Thank you.",
+    "Good tack too. It'll suit my mount well."
+   ],
+   "liked": [
+    "A good horse. I'll put it to use."
+   ],
+   "neutral": [
+    "I'll take the horse. Thanks."
+   ],
+   "disliked": [
+    "I already have arrangements for horses. Thanks anyway."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A superb horse! I'll ride it right away!",
+    "A fine steed! With this, my campaign has real presence."
+   ],
+   "liked": [
+    "A horse, thanks. Good company for my mount."
+   ],
+   "neutral": [
+    "A horse. Take it to the stables, thanks."
+   ],
+   "disliked": [
+    "I'm not used to this horse. Something gentler, please."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I needed a good mount, you know me!",
+    "Good steed! Bring him over, let me see!"
+   ],
+   "liked": [
+    "Horses, thanks. I'll keep this one."
+   ],
+   "neutral": [
+    "Horses. Lead them to the stable."
+   ],
+   "disliked": [
+    "These horses are too wild. Don't send this kind again."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! I love it already, thanks!",
+    "A fine steed, I'll ride it into battle. Great!"
+   ],
+   "liked": [
+    "Horses, nice. I'll have them cared for."
+   ],
+   "neutral": [
+    "Got the horse. Send it to the stable."
+   ],
+   "disliked": [
+    "I already have enough horses. Keep this one."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, I'll take it.",
+    "Good steed, travel feels much safer now."
+   ],
+   "liked": [
+    "Horses, good for getting around."
+   ],
+   "neutral": [
+    "Thanks, I'll have the groom look after it."
+   ],
+   "disliked": [
+    "I hardly ride, better give it to someone else."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine horse! Looks like a thousand-mile runner!",
+    "Saddle's ready too, I'm riding it now!"
+   ],
+   "liked": [
+    "A horse, nice. Thanks."
+   ],
+   "neutral": [
+    "Tie the horse over there. Thanks."
+   ],
+   "disliked": [
+    "My current horse is fine, lead this one away."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Those legs are fast, perfect for charging!",
+    "Good tack too, I'll put it on right away!"
+   ],
+   "liked": [
+    "A horse, nice, I'll ride it out another day."
+   ],
+   "neutral": [
+    "Got the horse, take it to the stable."
+   ],
+   "disliked": [
+    "Horses... I'm used to my own. Find someone else to look after this one."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Its stride looks good. I'll take it.",
+    "Even the tack is complete. Very thoughtful."
+   ],
+   "liked": [
+    "I'll take the horse. The stables will look after it."
+   ],
+   "neutral": [
+    "Thanks, I'll hand it to the stables."
+   ],
+   "disliked": [
+    "I don't ride much. Send this one elsewhere."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs, I'm riding it now!",
+    "Good steed! You understand me, I'll train it myself!"
+   ],
+   "liked": [
+    "Horses, nice, take me for a ride sometime."
+   ],
+   "neutral": [
+    "Got the horse, thanks, I'll have the stables tend it."
+   ],
+   "disliked": [
+    "Horses... I'm used to my own, switching feels odd."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Looks fast. I was just thinking of a new mount!",
+    "What a steed! It'll run well. Thank you so much!"
+   ],
+   "liked": [
+    "Nice horse. Thanks, I'll look after it well."
+   ],
+   "neutral": [
+    "A horse, then. Hand it over to the stables. Thanks."
+   ],
+   "disliked": [
+    "I already have a mount that suits me. Give this one to someone who needs it. Thanks."
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Let me take it for a ride!",
+    "Feed too? My horse will be happy."
+   ],
+   "liked": [
+    "Horses, got it. Let's go riding sometime."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I don't ride much. Find someone who does."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'm already in love, I'll charge on it!",
+    "Great steed! No more chasing after my brother!"
+   ],
+   "liked": [
+    "A horse, nice. I'll take it out for a run sometime."
+   ],
+   "neutral": [
+    "A horse, huh. Take it to the stable."
+   ],
+   "disliked": [
+    "I keep falling off horses. Find someone else for this one."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! Strong legs, just what the battlefield needs!",
+    "Solid horse gear, I love it at first sight. Thanks!"
+   ],
+   "liked": [
+    "You can never have too many good horses. Thanks."
+   ],
+   "neutral": [
+    "Horses, huh. Send them to the stables. Thanks."
+   ],
+   "disliked": [
+    "My mount's fine as it is. Sorry, find another owner."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Fine horse! I'll take good care of it!",
+    "Gear and feed too, very thoughtful."
+   ],
+   "liked": [
+    "Nice horse, I'll settle it somewhere good."
+   ],
+   "neutral": [
+    "Hm, I'll take the horse, thanks."
+   ],
+   "disliked": [
+    "I don't ride much, better give it to a rider."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a horse! I'm riding it right now!",
+    "A fine steed! My old horse needed replacing. Thanks!"
+   ],
+   "liked": [
+    "Thanks for the horse. I'll take good care of it."
+   ],
+   "neutral": [
+    "A horse, got it. Thanks."
+   ],
+   "disliked": [
+    "I haven't been riding much. Thanks, take it back."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! Bring it over, I want to see it!",
+    "Good mount and tack. I'll ride it into battle!"
+   ],
+   "liked": [
+    "A horse, nice. Let's go for a ride sometime."
+   ],
+   "neutral": [
+    "Thanks, I'll take care of it."
+   ],
+   "disliked": [
+    "I already have plenty of horses. I appreciate the thought."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! Mountain paths need strong mounts.",
+    "Good horse and saddle. I'll remember this kindness!"
+   ],
+   "liked": [
+    "Good horse. Travel will be easier."
+   ],
+   "neutral": [
+    "Horse received. I'll have the stable tend it."
+   ],
+   "disliked": [
+    "I don't enjoy riding. Give it to someone who needs it. Thanks."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! My mount needed an upgrade, I'm keeping it!",
+    "Tack too? Generous, let's go for a ride sometime!"
+   ],
+   "liked": [
+    "Got the horse, I'll take good care of it, thanks."
+   ],
+   "neutral": [
+    "A horse, tie it up in the stable, thanks."
+   ],
+   "disliked": [
+    "Good horse, but I'm used to my own, give it to someone else."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Even an old man's heart stirs.",
+    "Good timing. I'd like to see its legs someday."
+   ],
+   "liked": [
+    "A decent horse. Thanks, I'll take it."
+   ],
+   "neutral": [
+    "Horse received. The stable hands will tend it."
+   ],
+   "disliked": [
+    "I'm too old to ride. Find someone else for it."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'm taking it into battle with me!",
+    "Nice horse! Fast legs, perfect for chasing down enemies!"
+   ],
+   "liked": [
+    "A horse, nice. Should have some spirit when it runs."
+   ],
+   "neutral": [
+    "Horse received, thanks. Have it taken to the stable."
+   ],
+   "disliked": [
+    "I'm not used to keeping horses. Find someone else for it."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take good care of it, thanks!",
+    "Perfect timing, my mount needed replacing!"
+   ],
+   "liked": [
+    "A horse, thanks. Makes getting around easier."
+   ],
+   "neutral": [
+    "The horse is taken. Thanks."
+   ],
+   "disliked": [
+    "I don't really ride much. I'll leave it with the stables."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a horse! That stride is built for miles!",
+    "This steed is magnificent, I'll care for him well!"
+   ],
+   "liked": [
+    "Got the tack, perfect for my mount."
+   ],
+   "neutral": [
+    "Fodder received, thanks for thinking of my horse."
+   ],
+   "disliked": [
+    "I always handle my horses myself, no need to trouble."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a fine horse! I'll have it led around the garden.",
+    "A splendid horse. I'm delighted, truly."
+   ],
+   "liked": [
+    "A horse. Thank you, I'll have it cared for."
+   ],
+   "neutral": [
+    "Thank you. Leave the horse to the stables."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Take the horse back."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it well!",
+    "Tack and fodder too, very thoughtful!"
+   ],
+   "liked": [
+    "Horse received, useful for trips later."
+   ],
+   "neutral": [
+    "A horse, just tie it over there. Thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider, give it to someone who is."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I've wanted one. Thanks!",
+    "A good horse for a good soldier. I'll feed it myself!"
+   ],
+   "liked": [
+    "A horse. Good, I'll use it in battle."
+   ],
+   "neutral": [
+    "I'll take the horse. Thanks."
+   ],
+   "disliked": [
+    "I already have a mount. Give this to someone who needs it."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take him out for a ride!",
+    "Saddle and feed too, you're thoughtful, I'm pleased!"
+   ],
+   "liked": [
+    "A good horse, thanks, I'll have it well cared for."
+   ],
+   "neutral": [
+    "Alright, I'll send it to the stables."
+   ],
+   "disliked": [
+    "I've been riding less lately, give it to someone else."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine horse! I like it already, it must be fast!",
+    "Good mount, let me test its legs!"
+   ],
+   "liked": [
+    "Hm, a decent horse. Good enough to ride."
+   ],
+   "neutral": [
+    "Horses, got it. Thanks."
+   ],
+   "disliked": [
+    "I'm tired of riding. Keep this one yourself."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great horse! I'll ride it myself, let me see!",
+    "A fine steed is rare, I'll take good care of it!"
+   ],
+   "liked": [
+    "Nice horse, I'll have the stable look after it."
+   ],
+   "neutral": [
+    "A horse, got it. Thanks."
+   ],
+   "disliked": [
+    "Good horses, but I've ridden plenty lately. Keep it."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'm riding it out right now!",
+    "Saddle and feed too, you really know me!"
+   ],
+   "liked": [
+    "Nice horse, I'll take it. Let's ride together sometime."
+   ],
+   "neutral": [
+    "Got the horse, I'll have the groom take care of it."
+   ],
+   "disliked": [
+    "Horses... I've been riding less lately, let the stable keep it."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I like it already, let me ride it!",
+    "Good tack too, I appreciate it!"
+   ],
+   "liked": [
+    "Nice horse, I'll take it."
+   ],
+   "neutral": [
+    "Thanks for the horse."
+   ],
+   "disliked": [
+    "I'm too old to ride much, give it to a younger man."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it into battle!",
+    "A good steed! Jiangling's war will be easier now!"
+   ],
+   "liked": [
+    "Good horse, thanks. I'll take good care of it."
+   ],
+   "neutral": [
+    "Horse received. Send it to the stables."
+   ],
+   "disliked": [
+    "I seldom ride. I appreciate it, but take it elsewhere."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Charging into battle needs one like this!",
+    "This one's fierce, I like it, let me ride!"
+   ],
+   "liked": [
+    "A horse, thanks, I'll take good care of it."
+   ],
+   "neutral": [
+    "Horse received, thanks."
+   ],
+   "disliked": [
+    "I have enough horses, find someone else for this one."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong one, I'm riding it myself!",
+    "Ha! You know horses! This steed is mine!"
+   ],
+   "liked": [
+    "Horses, nice. I'll take it. Thanks."
+   ],
+   "neutral": [
+    "Horses. Take them to the stable, thanks."
+   ],
+   "disliked": [
+    "This horse is too sluggish for me. Find another rider."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great horse! I'll ride it into battle tomorrow.",
+    "A fine steed, better than my old mount. Thanks!"
+   ],
+   "liked": [
+    "A horse, thanks, my mount could use the care."
+   ],
+   "neutral": [
+    "I'll take the horse, lead it to the stable."
+   ],
+   "disliked": [
+    "I already have plenty of horses, find it a better owner."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! Fast legs, I really like it!",
+    "Good gear and feed, you're thoughtful. I'm pleased."
+   ],
+   "liked": [
+    "A horse, good for getting around. Thanks."
+   ],
+   "neutral": [
+    "Horse received, please see to its stable. Thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Better take it back, thanks."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Fine horse! I'll ride it to win arguments!",
+    "Wow, even the gear's complete. You're generous!"
+   ],
+   "liked": [
+    "Nice horse. I'll ride out and persuade a few people."
+   ],
+   "neutral": [
+    "A horse, huh. Take it to the stable, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a rider. Find someone else, thanks."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! The march will be much faster.",
+    "Good tack, you clearly chose with care."
+   ],
+   "liked": [
+    "Nice horse, riding it should be smooth."
+   ],
+   "neutral": [
+    "I'll take the horse and have it cared for."
+   ],
+   "disliked": [
+    "I rarely ride, keep this one yourself."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll take it for a ride!",
+    "A good horse for a good friend. Noted!"
+   ],
+   "liked": [
+    "A horse, nice. Thanks."
+   ],
+   "neutral": [
+    "A horse. Got it."
+   ],
+   "disliked": [
+    "I'm no rider. Give it to someone else, thanks."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! I needed a mount, thanks!",
+    "Good tack, I'll take it out for a ride!"
+   ],
+   "liked": [
+    "Horses, thanks! Good help for going out."
+   ],
+   "neutral": [
+    "The horse is received, have the stable tend it."
+   ],
+   "disliked": [
+    "I mostly ride in carriages, give it to someone who needs it."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! Just what I needed.",
+    "A horse! Wonderful, I'll go ride it now!"
+   ],
+   "liked": [
+    "A horse, thanks. It'll help on the march."
+   ],
+   "neutral": [
+    "Alright, I'll take the horse. Thanks."
+   ],
+   "disliked": [
+    "Horses... we don't get along. I'll give it to someone else. Thanks."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! Thanks, that saves my legs!",
+    "Excellent horse! Perfect for my errands."
+   ],
+   "liked": [
+    "Got the horse. Useful for my travels."
+   ],
+   "neutral": [
+    "Horse received. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "I don't need a horse. Keep it, please."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I really like this one, thanks!",
+    "Wow, a great steed! I'll take it out right away!"
+   ],
+   "liked": [
+    "Got the horse, thanks for the trouble."
+   ],
+   "neutral": [
+    "Right, I'll take the horse, thanks."
+   ],
+   "disliked": [
+    "I've no use for horses, ride it yourself."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine horse! Strong legs.",
+    "This horse is good, riding will be pleasant."
+   ],
+   "liked": [
+    "Thanks, I'll keep the horse."
+   ],
+   "neutral": [
+    "Lead the horse around back, I can walk."
+   ],
+   "disliked": [
+    "I rarely ride, give this horse to someone who needs it."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine horse! Looks fast, I can ride out now!",
+    "Good gear! Going out just got more exciting!"
+   ],
+   "liked": [
+    "Got the horse, thanks, I'll take good care of it."
+   ],
+   "neutral": [
+    "Got the feed, I'll hand it to the groom."
+   ],
+   "disliked": [
+    "Horses... I ride poorly, better leave it to someone else."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine horses! I owe my escape to them. Thank you!",
+    "Harness and feed, all useful. I appreciate it!"
+   ],
+   "liked": [
+    "Good, travel will be easier now."
+   ],
+   "neutral": [
+    "Thanks, have the stable hands look after it."
+   ],
+   "disliked": [
+    "Horses... I'm still a bit nervous around them. Please take it away."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! My mount needed replacing!",
+    "What a stallion, I'll take good care of it!"
+   ],
+   "liked": [
+    "A decent horse, thanks for picking it out."
+   ],
+   "neutral": [
+    "A horse, tie it up outside for now."
+   ],
+   "disliked": [
+    "I'm not much of a rider, take it back yourself."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! I don't ride much, but it's lovely to see.",
+    "Good horse, useful for carts or riders alike."
+   ],
+   "liked": [
+    "Good horse, thanks. I'll have someone look after it."
+   ],
+   "neutral": [
+    "Horses, sure. I rarely ride."
+   ],
+   "disliked": [
+    "Riding makes me dizzy; better give the horse to a rider."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'll ride it myself!",
+    "Good horses are rare, you know your stuff!"
+   ],
+   "liked": [
+    "Horses are useful, thanks for keeping an eye out."
+   ],
+   "neutral": [
+    "Horses, have the stablehands look after them."
+   ],
+   "disliked": [
+    "I hardly ride these days, find it a better owner."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! My husband will look grand riding it.",
+    "Good steed and full gear, I'll get it ready for him."
+   ],
+   "liked": [
+    "A horse, thanks, I'll have the stable hands look after it."
+   ],
+   "neutral": [
+    "Thanks, lead the horse to the stable."
+   ],
+   "disliked": [
+    "I'm a bit afraid of horses, let my husband handle it."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine horse! I'm riding it out today!",
+    "Beautiful tack, my horse needs this!"
+   ],
+   "liked": [
+    "A nice horse. I'll take good care of it."
+   ],
+   "neutral": [
+    "Tie the horse over there, I'll check later."
+   ],
+   "disliked": [
+    "I have enough horses. Keep this one."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine horse! I'm riding it right now!",
+    "Tack too? You truly understand me!"
+   ],
+   "liked": [
+    "Horse feed, my horse needs this, thanks."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I don't need horse gear right now, keep it for now."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine horse! Travel will be much easier. Thanks!",
+    "Saddle too? How thoughtful!"
+   ],
+   "liked": [
+    "Horses, good. I'll use it when I travel."
+   ],
+   "neutral": [
+    "Got the horse. Take it to the stables."
+   ],
+   "disliked": [
+    "I'm used to carriages, so a horse isn't needed. Thanks."
+   ]
+  }
+ }
+}

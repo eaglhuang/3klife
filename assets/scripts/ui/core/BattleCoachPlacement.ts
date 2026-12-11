@@ -82,7 +82,7 @@ export const DEFAULT_COACH_PLACEMENT: CoachPlacementConfig = {
     ],
     tabHintKeys: ['battle.guide.step.deploy'],
     blockedZone: { x: 0.2, y: 0.4, width: 0.35, height: 0.48 },
-    blockedZoneKeys: ['battle.guide.step.deploy'],
+    blockedZoneKeys: ['battle.guide.step.deploy', 'battle.guide.sight.*'],
     fallback: {
         prefer: { x: 0.15, y: 0.2 },
         cards: [
@@ -130,7 +130,7 @@ const toRect = (r: CoachRatioRect, width: number, height: number): CoachRect =>
     ({ x: r.x * width, y: r.y * height, width: r.width * width, height: r.height * height });
 /** 目前提示步驟要避開的部署帶（畫面座標）；其他步驟回傳空陣列 */
 export function coachBlockedZoneRects(cfg: CoachPlacementConfig, hintKey: string | null | undefined, width: number, height: number): CoachRect[] {
-    if (!cfg.blockedZone || !hintKey || !cfg.blockedZoneKeys.includes(hintKey)) return [];
+    if (!cfg.blockedZone || !hintKey || !cfg.blockedZoneKeys.some(k => k.endsWith('*') ? hintKey.startsWith(k.slice(0, -1)) : k === hintKey)) return []; // 結尾 * ＝ 前綴比對（PROG-2-11601 新鮮感提示整批共用）
     return [toRect(cfg.blockedZone, width, height)];
 }
 const inside = (r: CoachRect, area: CoachRect): boolean =>
@@ -229,4 +229,39 @@ export const BATTLE_HUD_REGIONS: ReadonlySet<string> = new Set(['BattleHudScreen
 export function battleCoachIsObstacle(name: string, r: CoachRect, width: number, height: number, isLabel = false): boolean {
     if (r.width >= width * 0.98 && r.height >= height * 0.98) return false;
     return BATTLE_HUD_REGIONS.has(name) || (isLabel && r.x < width && r.x + r.width > 0 && r.y < height && r.y + r.height > 0);
+}
+
+/**
+ * 教學卡卡高隨內容（不寫死）：依文字估算行數，卡高至少放得下全文，但不超過畫面可用高度。
+ * 字寬以字級比例估（CJK 約滿字級、拉丁字母約半字級）；估得不準的部分由文字 Label 的 SHRINK 收尾。
+ */
+export interface CoachTextFit { fontSize: number; lineHeight: number; chromeHeight: number; insetX: number; cjkWidthRatio: number; latinWidthRatio: number }
+export const DEFAULT_COACH_TEXT_FIT: CoachTextFit = { fontSize: 22, lineHeight: 30, chromeHeight: 64, insetX: 32, cjkWidthRatio: 1, latinWidthRatio: 0.55 };
+export function coachTextLineCount(text: string, widthPx: number, fit: CoachTextFit = DEFAULT_COACH_TEXT_FIT): number {
+    const avail = Math.max(1, widthPx - fit.insetX);
+    let lines = 1, used = 0;
+    for (const ch of Array.from(text)) {
+        if (ch === '\n') { lines++; used = 0; continue; }
+        const cw = fit.fontSize * ((ch.codePointAt(0) ?? 0) > 0x2e80 ? fit.cjkWidthRatio : fit.latinWidthRatio);
+        if (used + cw > avail && used > 0) { lines++; used = 0; }
+        used += cw;
+    }
+    return lines;
+}
+export function fitCoachCardsToText(cards: readonly CoachCardSize[], text: string, width: number, height: number, margin: number,
+    fit: CoachTextFit = DEFAULT_COACH_TEXT_FIT): CoachCardSize[] {
+    const cap = Math.max(0, height - 2 * margin);
+    return cards.map(card => {
+        const w = Math.min(card.maxWidth, Math.max(card.minWidth, width * card.widthRatio));
+        const need = coachTextLineCount(text, w, fit) * fit.lineHeight + fit.chromeHeight;
+        return { ...card, height: Math.max(card.height, Math.min(cap, need)) };
+    });
+}
+/** 依目前文字與畫面大小，回傳卡高已夠放全文的擺放設定（理想與後備兩組都套用） */
+export function fitCoachPlacementToText(cfg: CoachPlacementConfig, text: string, width: number, height: number): CoachPlacementConfig {
+    return {
+        ...cfg,
+        cards: fitCoachCardsToText(cfg.cards, text, width, height, cfg.margin),
+        fallback: { ...cfg.fallback, cards: fitCoachCardsToText(cfg.fallback.cards, text, width, height, cfg.margin) },
+    };
 }

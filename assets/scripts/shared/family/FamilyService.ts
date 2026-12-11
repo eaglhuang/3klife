@@ -35,7 +35,7 @@ export function validateFamilyMember(member: FamilyMemberRecord): string | null 
     } else if (member.adoptSource !== undefined) {
         return `只有義子可以有 adoptSource（${member.kind}）`;
     }
-    if (member.kind === 'retainerChild' && member.parentIds.length === 0) return '家臣子嗣必須記錄家臣（父母）';
+    if (member.kind === 'retainerChild' && member.parentIds.length === 0) return '武將子嗣必須記錄武將（父母）';
     if (member.branchId !== null && (typeof member.branchId !== 'string' || member.branchId === '')) return 'branchId 必須是 null 或非空字串';
     if (typeof member.joinedAt !== 'number' || !Number.isFinite(member.joinedAt)) return 'joinedAt 必須是有限數字';
     return null;

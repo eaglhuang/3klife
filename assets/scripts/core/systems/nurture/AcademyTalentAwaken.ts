@@ -9,7 +9,8 @@
  * - 家族稀有天賦：以獨立 domain 擲 familyRareChancePct（15%），與天賦覺醒各自獨立判定，可同時擁有。
  *   擁有時固定 +familyRareBonusPct（15%，等同 Lv3），與天賦等級加成相加，合計上限 modifierCapPct（50%）。
  *   （12/08 PM 裁定，取代先前「不疊加」的寫法。）
- * - 數值全部在 assets/resources/data/academy-talent-awaken-config.json，這裡只做讀取與判定。
+ * - 判定數值在 assets/resources/data/academy-talent-awaken-config.json；覺醒效果數值（暫定）在
+ *   academy-talent-awaken-effect.json（PROG-2-11312），這裡只做讀取與判定，套用由訓練引擎負責。
  *
  * 亂數種子導出（照 AcademyDeterministicRng.ts 的做法）：
  *   seedHex = HMAC-SHA256(key = 固定領域字串, message = 呼叫端傳入的 seed 十進位字串)
@@ -19,8 +20,10 @@
  *   呼叫端負責提供每季不重複的 seed（例如由 AcademyDeterministicRng 的根種子＋季次導出）。
  */
 import talentJson from '../../../../resources/data/academy-talent-awaken-config.json';
+import effectJson from '../../../../resources/data/academy-talent-awaken-effect.json';
 import { hmacSha256Hex } from '../../../shared/foundation/Sha256';
 import { AcademyRng } from './AcademyDeterministicRng';
+import { ACADEMY_STAT_KEYS, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
 
 /** 天賦覺醒種子導出的領域字串（HMAC key），與其他學府系統區隔。 */
 const TALENT_AWAKEN_SEED_DOMAIN = 'academy-talent-awaken';
@@ -198,6 +201,58 @@ export function readTalentAwakenState(raw: unknown): TalentAwakenState {
         ? clampLevel(storedLevel)
         : clampLevel(ACADEMY_TALENT_AWAKEN_RULES.startLevel + clamped);
     return { awakened: clamped > 0, awakenings: clamped, level };
+}
+
+/** 覺醒效果數值（暫定，見 academy-talent-awaken-effect.json） */
+export const ACADEMY_TALENT_AWAKEN_EFFECT_RULES: Readonly<{
+    primaryStatDelta: number;
+    skillPointBonus: number;
+    trainGainPctAfterAwaken: number;
+    trainGainPctMin: number;
+    trainGainPctMax: number;
+}> = effectJson;
+
+/** 覺醒當下實際套用的效果；存進快照，之後改 JSON 不影響進行中的修業 */
+export interface TalentAwakenEffect {
+    /** 覺醒發生的回合 */
+    readonly turn: number;
+    /** 主修屬性 */
+    readonly stat: AcademyStatKey;
+    /** 主修屬性實際加到的點數（受屬性上限截斷） */
+    readonly statDelta: number;
+    /** 一次性獲得的學識點 */
+    readonly skillPoints: number;
+    /** 覺醒後到結業的訓練增益（百分比整數，100 = 不加成） */
+    readonly trainGainPct: number;
+}
+
+/** 訓練增益百分比限制在 JSON 的範圍內；壞值回下限（不加成） */
+export function clampAwakenTrainGainPct(pct: unknown): number {
+    const { trainGainPctMin, trainGainPctMax } = ACADEMY_TALENT_AWAKEN_EFFECT_RULES;
+    if (typeof pct !== 'number' || !Number.isFinite(pct)) return trainGainPctMin;
+    return Math.min(trainGainPctMax, Math.max(trainGainPctMin, Math.floor(pct)));
+}
+
+/**
+ * 主修屬性：本季訓練回合數最多者；同數取 ACADEMY_STAT_KEYS 順序較前者。
+ * 本季沒有任何分科紀錄（整季休息，或舊存檔缺欄）時，改取目前最高的五維。
+ */
+export function talentAwakenPrimaryStat(
+    trainByStat: Readonly<Partial<AcademyStats>> | undefined, stats: Readonly<AcademyStats>,
+): AcademyStatKey {
+    const trained = ACADEMY_STAT_KEYS.some((key) => (trainByStat?.[key] ?? 0) > 0);
+    const score = (key: AcademyStatKey): number => (trained ? trainByStat?.[key] ?? 0 : stats[key]);
+    return ACADEMY_STAT_KEYS.reduce((best, key) => (score(key) > score(best) ? key : best), ACADEMY_STAT_KEYS[0]);
+}
+
+/** 存檔讀回覺醒效果；結構不合格回 null（視為沒有效果，不補發） */
+export function readTalentAwakenEffect(raw: unknown): TalentAwakenEffect | null {
+    if (typeof raw !== 'object' || raw === null) return null;
+    const r = raw as Partial<Record<keyof TalentAwakenEffect, unknown>>;
+    const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+    const stat = ACADEMY_STAT_KEYS.find((key) => key === r.stat);
+    if (!stat || !isCount(r.turn) || !isCount(r.statDelta) || !isCount(r.skillPoints)) return null;
+    return { turn: r.turn, stat, statDelta: r.statDelta, skillPoints: r.skillPoints, trainGainPct: clampAwakenTrainGainPct(r.trainGainPct) };
 }
 
 function clampLevel(level: number): number {

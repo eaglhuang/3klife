@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 
 const config = require('./lib/project-config');
+const { mergeLocaleStrings } = require('./i18n-parts-util');
 
 // ─── helpers ──────────────────────────────────────────────
 
@@ -71,7 +72,9 @@ function loadLocale(locale) {
     const flatFile = path.join(config.paths.i18nDir, `${locale}.json`);
     if (!fs.existsSync(localeDir) && fs.existsSync(flatFile)) {
         try {
-            const flat = flattenJson(JSON.parse(fs.readFileSync(flatFile, 'utf-8')));
+            const base = JSON.parse(fs.readFileSync(flatFile, 'utf-8'));
+            // 分檔（i18n/parts）一併納入，總檔優先
+            const flat = flattenJson(mergeLocaleStrings(config.paths.i18nDir, locale, base));
             return dropCommentKeys(flat);
         } catch {
             return null;

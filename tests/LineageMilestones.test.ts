@@ -12,6 +12,7 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { NurtureService } from '../assets/scripts/core/services/NurtureService';
 import { UnveilingService } from '../assets/scripts/core/services/UnveilingService';
+import { buildStarterYouth } from '../assets/scripts/core/services/StarterYouthService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
 import { preferredMentorDeck } from '../assets/scripts/core/systems/MentorDeck';
@@ -122,6 +123,25 @@ export function createLineageMilestonesSuite(): TestSuite {
         assert.equals(1, normalizeLineageQueue([{ kind: 'nope', generalId: 'x' }, { kind: 'grasp', generalId: 'y' }, null]).length);
     });
 
+    suite.test('第二代因子回饋彈窗看過狀態隨存檔：標記後重啟仍在、換存檔不帶過去、新遊戲清空', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = setup([general('guan-yu', { age: 40 }), child('a', 4.75)], adapter);
+        assert.isFalse(session.isFactorFeedbackShown('a'));
+        await session.markFactorFeedbackShown('a');
+        await session.save();
+        const reloaded = setup([], adapter);
+        assert.isTrue(await reloaded.load());
+        assert.isTrue(reloaded.isFactorFeedbackShown('a'), '重啟後仍視為已看過');
+        const emptyAdapter = new MemoryStorageAdapter();
+        await setup([], emptyAdapter).save();
+        reloaded.setSaveService(new PlayerSaveService(emptyAdapter));
+        assert.isTrue(await reloaded.load());
+        assert.isFalse(reloaded.isFactorFeedbackShown('a'), '換存檔後不沿用');
+        await reloaded.markFactorFeedbackShown('a');
+        reloaded.startNewGame(7);
+        assert.isFalse(reloaded.isFactorFeedbackShown('a'), '新遊戲清空');
+    });
+
     suite.test('及冠：已開獎子嗣跨過 15 歲排入通知；未開獎或已成年不算；稍後就移出隊列', async () => {
         const grown = unveilGeneral(child('guan-xing', 14.75) as unknown as UnveilingGeneral).general;
         const crossings = comingOfAgeCrossings(
@@ -139,6 +159,19 @@ export function createLineageMilestonesSuite(): TestSuite {
         assert.isFalse(view.actives.btnGraspSword);
         assert.equals('guan-xing', await session.dismissComingOfAge());
         assert.equals(null, session.pendingLineageMilestone);
+    });
+
+    suite.test('開局義子（14 歲少年版，無開獎、無宿命）滿 15 歲也排入及冠；已過 15 歲、陣亡、未標記者不重複或不算', async () => {
+        const starter = { ...buildStarterYouth(general('zhao-yun', { age: 30 })), age: 14.75 } as unknown as LineageGeneral;
+        assert.equals('zhao-yun', comingOfAgeCrossings([starter], [{ ...starter, age: 15 }]).join(), '開局義子跨過 15 歲');
+        assert.equals('', comingOfAgeCrossings([{ ...starter, age: 15 }], [{ ...starter, age: 15.25 }]).join(), '舊檔已過 15 歲不重跳');
+        assert.equals('', comingOfAgeCrossings([starter], [{ ...starter, age: 15, status: 'dead' }]).join(), '陣亡不算');
+        const plain = { id: 'plain', age: 14.75 } as LineageGeneral;
+        assert.equals('', comingOfAgeCrossings([plain], [{ ...plain, age: 15 }]).join(), '無開獎、無宿命、非義子不算');
+        const session = setup([general('guan-yu', { age: 40 }), { ...buildStarterYouth(general('zhao-yun', { age: 30 })), age: 14.75 } as unknown as GeneralConfig]);
+        await session.advanceSeason();
+        assert.equals('coming-of-age', session.pendingLineageMilestone?.kind);
+        assert.equals('zhao-yun', session.pendingLineageMilestone?.generalId);
     });
 
     suite.test('先祖判定：父母、祖父母（含教官卡快照）都算；先祖排前面、編成優先放先祖', () => {
