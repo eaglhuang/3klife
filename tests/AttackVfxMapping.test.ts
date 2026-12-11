@@ -68,6 +68,18 @@ export function createAttackVfxMappingSuite(): TestSuite {
           console.log('AttackVfxMapping arrow config ok');
         }
     });
+    suite.test('工兵重砸（PROG-2-11719）：劈砍閃光後加岩石碎裂，其他兵種不變', () => {
+        const engineer = attackVfxFor(TroopType.Engineer).shots;
+        const infantry = attackVfxFor(TroopType.Infantry).shots;
+        assert.equal(engineer.length, infantry.length + 1, '工兵比步兵多一道岩屑');
+        const rock = engineer[engineer.length - 1];
+        assert.equal(rock.texturePath, 'textures/impact/tex_impact_rock_01', '岩屑用既有 vfx_core 岩石貼圖');
+        assert.ok(rock.delaySec > 0 && rock.delaySec < 0.6, '岩屑要在重砸落地時出現，不能早於出手');
+        assert.deepEqual(engineer.slice(0, infantry.length), infantry, '工兵前段閃光與步兵劈砍相同');
+        for (const t of [TroopType.Infantry, TroopType.Navy, TroopType.Medic, TroopType.Pikeman]) {
+            assert.ok(!attackVfxFor(t).shots.some(s => s.texturePath === 'textures/impact/tex_impact_rock_01'), `${t} 不該有岩屑`);
+        }
+    });
     suite.test('AttackVfxMapping：水軍橫掃加水花（PROG-2-11723）', () => {
         const navy = attackVfxFor(TroopType.Navy);
         assert.equal(navy.style, 'slash', '水軍仍走刀光風格');
@@ -78,7 +90,7 @@ export function createAttackVfxMappingSuite(): TestSuite {
         assert.equal(NAVY_SPLASH_SHOT.delaySec, ATTACK_IMPACT_SEC.slash, '水花與刀光命中同步');
         assert.ok(NAVY_SPLASH_SHOT.anchor === 1, '水花落在目標身上');
         assert.ok(existsSync(join(__dirname, '../assets/bundles/vfx_core', NAVY_SPLASH_SHOT.texturePath + '.png')), '水花貼圖要存在於 vfx_core');
-        for (const t of [TroopType.Infantry, TroopType.Engineer, TroopType.Medic, 'elite_infantry', 'general']) {
+        for (const t of [TroopType.Infantry, TroopType.Medic, 'elite_infantry', 'general']) {
           assert.equal(attackVfxFor(t).shots.length, ATTACK_SHOTS.slash.length, `${String(t)} 不加水花`);
           assert.ok(!attackVfxFor(t).shots.includes(NAVY_SPLASH_SHOT), `${String(t)} 不加水花`);
         }
