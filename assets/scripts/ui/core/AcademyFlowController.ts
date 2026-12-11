@@ -26,6 +26,7 @@ import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../
 import {
     ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_KEYS,
+    ACADEMY_TOTAL_TURNS,
     AcademyControlMode,
     AcademyId,
     type AcademyActionPayload,
@@ -54,6 +55,7 @@ import {
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
+import { resolveRivalExam, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
@@ -270,8 +272,19 @@ const PRAYER_FX_TIMEOUT_MARGIN_SEC = 5;
 /** 台詞通知入口（買戰法、升學堂、師恩）：這些時機由別處的功能呼叫 */
 export type AcademyNoticeLineKind = 'buy_skill' | 'hall_upgrade' | 'mentor_thanks';
 
+/** 期中、期末（最後一回合）當回合的勁敵比分；其他回合為 null */
+export function rivalResultOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): AcademyRivalResult | null {
+    const exam = prev.currentTurn === ACADEMY_GROWTH_RULES.midtermGoal.turn ? 'midterm'
+        : prev.currentTurn === ACADEMY_TOTAL_TURNS ? 'final' : null;
+    if (!exam) return null;
+    const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + next.stats[key], 0);
+    return resolveRivalExam(next.academyId, prev.currentTurn, exam, total);
+}
+
 function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, recovered: boolean): AcademySettleSummary {
+    const rival = rivalResultOf(prev, next);
     return {
+        ...(rival ? { rival } : {}),
         turn: prev.currentTurn,
         gains: ACADEMY_STAT_KEYS.map((key) => ({ key, delta: next.stats[key] - prev.stats[key] })),
         energyBefore: prev.energy,
