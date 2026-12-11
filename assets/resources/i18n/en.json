@@ -6235,5 +6235,19 @@
   "academy.onboard.rest.hint": "Ami: Your energy is almost gone. Tap Rest to recover it.",
   "academy.onboard.outing.hint": "Ami: Tap Outing to visit the market, tea house, hill or garden. You may find a surprise.",
   "academy.onboard.midterm.hint": "Ami: Tap Midterm Goal to see what you should reach this term.",
-  "academy.onboard.ledger.hint": "Ami: Tap Knowledge Ledger to see where your knowledge points come from and go."
+  "academy.onboard.ledger.hint": "Ami: Tap Knowledge Ledger to see where your knowledge points come from and go.",
+  "treaty.panel.title": "Treaties",
+  "treaty.panel.summary": "Allied nations: {0}",
+  "treaty.panel.close": "Close",
+  "treaty.status.allied": "Allied",
+  "treaty.status.neutral": "Neutral",
+  "treaty.status.war": "At war",
+  "treaty.status.refuses": "Refuses alliance",
+  "treaty.clause.trade_discount": "Trade prices 20% off",
+  "treaty.clause.none": "No clauses",
+  "treaty.term.none": "No expiry",
+  "treaty.term.seasons": "{0} seasons left",
+  "treaty.btn.propose": "Propose alliance",
+  "treaty.btn.dissolve": "End alliance",
+  "treaty.empty": "No nations to deal with yet"
 }

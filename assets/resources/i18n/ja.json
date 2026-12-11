@@ -6235,5 +6235,19 @@
   "academy.onboard.rest.hint": "アミ：体力がもうすぐ尽きます。「休息」を押して回復しましょう。",
   "academy.onboard.outing.hint": "アミ：「外出」を押して、市場・茶館・丘・庭園へ出かけてみましょう。思わぬ収穫があります。",
   "academy.onboard.midterm.hint": "アミ：「中間目標」を押して、今学期の目標を確かめましょう。",
-  "academy.onboard.ledger.hint": "アミ：「学識帳」を押して、学識点の入手先と使い道を見てみましょう。"
+  "academy.onboard.ledger.hint": "アミ：「学識帳」を押して、学識点の入手先と使い道を見てみましょう。",
+  "treaty.panel.title": "同盟の約定",
+  "treaty.panel.summary": "同盟国 {0} 国",
+  "treaty.panel.close": "閉じる",
+  "treaty.status.allied": "同盟",
+  "treaty.status.neutral": "中立の立場",
+  "treaty.status.war": "交戦中",
+  "treaty.status.refuses": "同盟を結ばない",
+  "treaty.clause.trade_discount": "通商価格 2 割引",
+  "treaty.clause.none": "条項なし",
+  "treaty.term.none": "期限なし",
+  "treaty.term.seasons": "残り {0} 季",
+  "treaty.btn.propose": "同盟を提案",
+  "treaty.btn.dissolve": "同盟を解消",
+  "treaty.empty": "まだ交渉できる勢力がありません"
 }
