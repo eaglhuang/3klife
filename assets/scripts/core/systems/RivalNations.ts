@@ -24,7 +24,8 @@ import { shouldEvaluateStanding, shouldTriggerEraShift, strongestDomainRatioOf }
 import { bondStep, type AiGeneral, type BondPair } from './RivalBonding';
 import { evaluateExpansion } from './RivalExpansion';
 import { coalitionStatusOf } from './RivalHegemony';
-import { formatAllianceFormed, formatRivalDeclareWar } from './RivalRulerLines';
+import { formatRivalDeclareWar } from './RivalRulerLines';
+import type { TreatyWorld } from './diplomacy/AllianceTreaty';
 import { adjustedAttackChance, averageMilitaryIndex, isWeakNation, militaryIndexOf, usesOfficerPower } from './RivalMilitaryIndex';
 import { advanceRivalRoster, evaluateRivalRoster, type RivalPowerContext } from './RivalOfficerSeason';
 import type { RivalNationRoster, RivalOfficer, RivalTally } from './RivalOfficers';
@@ -102,6 +103,8 @@ export interface NationState {
     readonly proposal?: RivalProposal;
     /** 到這一季（totalSeasonsElapsed）之前不再提議（PROG-2-1770） */
     readonly proposalBlockedUntil?: number;
+    /** 毀約後到這一季之前不可重新結盟（AllianceTreaty） */
+    readonly rejoinBlockedUntil?: number;
 }
 
 /** 招募擲骰的獨立亂數（依勢力與季數定種子），不消耗局內亂數流，免得改動其他既有擲骰結果 */
@@ -130,8 +133,6 @@ export const GIFT_RELATION_GAIN = 15;
 /** 外交拜帖錦囊（doc_spec_0634 §2）：單次送禮額外邦交，單季對同一勢力最多生效次數 */
 export const GIFT_LETTER_RELATION_BONUS = 10;
 export const GIFT_LETTERS_PER_SEASON = 2;
-export const ALLIANCE_MIN_RELATION = 40;
-export const ALLIANCE_RELATION_GAIN = 30;
 /** 每季邦交向 0 回歸 */
 export const RELATION_DRIFT = 2;
 
@@ -213,19 +214,33 @@ export function sendGiftWithLetter(world: RivalWorld, id: string, gold: number, 
     return { ok: true, world: next, goldSpent: gift.goldSpent, message: `向 ${name} 送禮並附拜帖，邦交 +${GIFT_RELATION_GAIN + GIFT_LETTER_RELATION_BONUS}` };
 }
 
-/** 結盟：邦交 ≥ 40 且不在交戰中 */
-export function proposeAlliance(world: RivalWorld, id: string): DiplomacyResult {
-    const nation = findNation(world, id);
-    const def = nationDef(id);
-    const name = def?.name ?? id;
-    if (nation.allied) return { ok: false, world, goldSpent: 0, message: `已與 ${name} 結盟` };
-    if (def?.profile === 'WARLORD' || def?.profile === 'RAIDER') return { ok: false, world, goldSpent: 0, message: `${name} 不與任何人結盟` };
-    if (nation.atWar) return { ok: false, world, goldSpent: 0, message: `正與 ${name} 交戰，無法結盟` };
-    if (nation.relation < ALLIANCE_MIN_RELATION) {
-        return { ok: false, world, goldSpent: 0, message: `邦交需達 ${ALLIANCE_MIN_RELATION} 才能結盟（目前 ${nation.relation}）` };
-    }
-    const next = updateNation(world, id, (n) => ({ ...n, allied: true, relation: clampRelation(n.relation + ALLIANCE_RELATION_GAIN) }));
-    return { ok: true, world: next, goldSpent: 0, message: formatAllianceFormed(id, name) };
+/** 勢力是否拒絕任何結盟（WARLORD／RAIDER；原 proposeAlliance 的規則，交給 AllianceTreaty 的 refusesAlliance 判斷） */
+export function nationRefusesAlliance(id: string): boolean {
+    const profile = nationDef(id)?.profile;
+    return profile === 'WARLORD' || profile === 'RAIDER';
+}
+
+/** 勢力世界 → AllianceTreaty 輸入（國力以兵力代替；個性缺漏取中性值） */
+export function toTreatyWorld(world: RivalWorld): TreatyWorld {
+    return { nations: world.nations.map((n) => ({ ...n, power: n.troops, refusesAlliance: nationRefusesAlliance(n.id) })) };
+}
+
+/** AllianceTreaty 回傳的結盟相關欄位寫回勢力世界 */
+export function fromTreatyWorld(world: RivalWorld, treaty: TreatyWorld): RivalWorld {
+    return {
+        ...world,
+        nations: world.nations.map((n) => {
+            const t = treaty.nations.find((x) => x.id === n.id);
+            if (!t) return n;
+            return {
+                ...n,
+                relation: t.relation,
+                allied: t.allied,
+                proposalBlockedUntil: t.proposalBlockedUntil,
+                rejoinBlockedUntil: t.rejoinBlockedUntil,
+            };
+        }),
+    };
 }
 
 /** 宣戰：邦交歸 -100、解除同盟、進入交戰 */
