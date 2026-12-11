@@ -16,6 +16,7 @@ import rawConfig from '../../../resources/data/lineage-academy-bridge.json';
 import type { InheritanceRateConfig } from './LineageInheritanceRate';
 import type { BurstContributor, BurstPolicyId, BurstRole } from './LineageBurst';
 import type { AcademyStateSnapshot } from './nurture/AcademyTypes';
+import { readTeacherGratitude, type AcademyTeacherGratitude } from './nurture/AcademyTeacherGratitude';
 
 export interface LineageAcademyBridgeConfig {
     readonly schemaVersion: number;
@@ -54,6 +55,8 @@ export interface LineageAcademyInput {
     readonly poolFactors: readonly LineageAcademyPoolFactor[];
     /** 學府結業稱號 id（academy-graduation-titles.json）；沒有為 null */
     readonly graduationTitleId: string | null;
+    /** 師恩（結業時羈絆最高的教官）；沒有為 null */
+    readonly teacherGratitude: AcademyTeacherGratitude | null;
 }
 
 /** 結算結果的最小需求形狀（AcademyGraduationSettleResult 與 AcademyStateSnapshot 皆相容；全部可缺） */
@@ -64,6 +67,8 @@ export interface LineageAcademySettleLike {
         readonly academyGraduationFactors?: readonly unknown[] | null;
         readonly academyGraduationTitleId?: unknown;
     } | null;
+    /** 師恩（結算結果或存檔欄位）；缺值視為沒有 */
+    readonly teacherGratitude?: unknown;
 }
 
 export const EMPTY_LINEAGE_ACADEMY_INPUT: LineageAcademyInput = Object.freeze({
@@ -73,6 +78,7 @@ export const EMPTY_LINEAGE_ACADEMY_INPUT: LineageAcademyInput = Object.freeze({
     teacherRateBonus: 0,
     poolFactors: Object.freeze([]) as readonly LineageAcademyPoolFactor[],
     graduationTitleId: null,
+    teacherGratitude: null,
 });
 
 /** 結業稱號 id：只收非空字串，其餘視為沒有 */
@@ -159,6 +165,7 @@ export function buildLineageAcademyPoolInput(
         teacherRateBonus: 0,
         poolFactors: sortPoolFactors(Array.from(best.values())),
         graduationTitleId,
+        teacherGratitude: null,
     };
 }
 
@@ -179,9 +186,10 @@ export function buildLineageAcademyInput(
     const sourceId = typeof settle.general?.id === 'string' ? settle.general.id : '';
     const poolFactors = pickAcademyPoolFactors(settle.general?.academyGraduationFactors, sourceId, config);
     const graduationTitleId = titleIdOf(settle.general?.academyGraduationTitleId);
-    const active = teacherRateBonus > 0 || poolFactors.length > 0 || graduationTitleId !== null;
+    const teacherGratitude = readTeacherGratitude(settle.teacherGratitude);
+    const active = teacherRateBonus > 0 || poolFactors.length > 0 || graduationTitleId !== null || teacherGratitude !== null;
     if (!active) return EMPTY_LINEAGE_ACADEMY_INPUT;
-    return { active, gratitudeLevel, gratitudePct, teacherRateBonus, poolFactors, graduationTitleId };
+    return { active, gratitudeLevel, gratitudePct, teacherRateBonus, poolFactors, graduationTitleId, teacherGratitude };
 }
 
 /**
