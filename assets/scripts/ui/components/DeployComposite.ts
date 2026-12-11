@@ -57,6 +57,7 @@ import { turnBannerVisibleSeconds } from '../core/TurnBannerTiming';
 import { battleOverlayArbiter, FULLSCREEN_STORY_LAYER } from '../../core/systems/BattleOverlayPriority';
 import { BattleBannerSlot, isBannerBlockedBy } from '../../battle/shared/BattleBannerSlot';
 import { EnemyThinkingComposite } from './EnemyThinkingComposite';
+import { deployGhostLiftY } from '../../battle/shared/DeployLaneHint';
 import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { DeployShortSheet, type DeploySheetSpec } from './DeployShortSheet';
@@ -110,6 +111,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   private _dragState: DeployDragState = DeployDragState.Idle;
   private ghostNode: Node | null = null;
+  /** 本次拖曳的來源卡片；移動事件只會送到它身上 */
+  private dragSource: Node | null = null;
   private dragDropCallback: ((screenX: number, screenY: number) => void) | null = null;
   /** 拖曳中回報懸停位置，讓棋盤高亮手指所在格（主戰場UI規格書 §3.3，PROG-2-1880） */
   private dragHoverCallback: ((point: { x: number; y: number } | null) => void) | null = null;
@@ -565,8 +568,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   }
 
   /**
-   * 放開時游標還在來源卡片上，全域放開事件會被卡片吃掉，殘影就留在畫面上。
-   * 這裡直接聽來源卡片：放在卡上＝取消拖曳（不跳提示）；滑出卡片外放開＝走原本的落點判定。
+   * 卡片節點吃掉觸控後，全域 input 收不到移動與放開，殘影會停在卡片上。
+   * 這裡直接聽來源卡片：移動＝殘影跟手；放在卡上＝取消拖曳（不跳提示）；滑出卡片外放開＝走原本的落點判定。
    */
   private _watchDragSourceRelease(ev: EventTouch): void {
     const source = ev.target as Node | null;
@@ -575,6 +578,14 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     source.off(Node.EventType.TOUCH_CANCEL, this.onGlobalTouchEnd, this);
     source.once(Node.EventType.TOUCH_END, this._onDragSourceTouchEnd, this);
     source.once(Node.EventType.TOUCH_CANCEL, this.onGlobalTouchEnd, this);
+    this._unwatchDragMove();
+    this.dragSource = source;
+    source.on(Node.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);
+  }
+
+  private _unwatchDragMove(): void {
+    if (this.dragSource?.isValid) this.dragSource.off(Node.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);
+    this.dragSource = null;
   }
 
   private _onDragSourceTouchEnd(): void {
@@ -589,9 +600,11 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const canvasTf = canvas?.getComponent(UITransform);
     if (!canvasTf) return;
     const loc = ev.getUILocation();
+    // 殘影浮在手指上方（PROG-2-11190），不蓋住手指底下的格子與路籤
+    const ghostH = (this.ghostNode.getComponent(UITransform)?.height ?? 0) * Math.abs(this.ghostNode.scale.y);
     this.ghostNode.setPosition(new Vec3(
       loc.x - canvasTf.width * 0.5,
-      loc.y - canvasTf.height * 0.5,
+      loc.y - canvasTf.height * 0.5 + deployGhostLiftY(ghostH),
       0,
     ));
   }
@@ -603,6 +616,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       hadGhost: !!this.ghostNode,
     });
     this._dragState = DeployDragState.Idle;
+    this._unwatchDragMove();
     this.resourceBar?.setPreview(null);
     if (this.ghostNode?.isValid) this.ghostNode.active = false;
     this.dragHoverCallback?.(null);

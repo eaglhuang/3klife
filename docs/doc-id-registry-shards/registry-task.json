@@ -20170,5 +20170,11 @@
     "path": "docs/tasks/PROG-2-11221_task.md",
     "title": "PROG-2-11221 生活技能台詞 zh-CN 繁體殘留偵測",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4218",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11117.md",
+    "title": "[PROG-2-11117] 戰場英日版面溢出修正（1208 稽核）",
+    "category": "task"
   }
 ]

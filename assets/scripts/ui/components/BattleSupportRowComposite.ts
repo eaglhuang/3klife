@@ -17,7 +17,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
     BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, fitSupportFontSize, parseBattleSupportRowConfig,
-    supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
+    supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportCardSize, supportRowLayout, supportSlotOpensCard,
     type BattleSupportRowConfig, type SupportRowLayout, type SupportRect, type SupportRole, type SupportSlotInput, type SupportSlotView,
 } from '../../core/systems/BattleSupportRow';
 import { battleHitSize, cornerHitCenter, slotHitRange } from '../core/TouchTargetMin';
@@ -102,6 +102,8 @@ export class BattleSupportRowComposite extends Component {
     private _openRole: SupportRole | null = null;
     private _unsubLocale: (() => void) | null = null;
     private _outsideListening = false;
+    /** 彈卡開啟期間記住底排原本的兄弟順位，關卡時放回去 */
+    private _restingSiblingIndex: number | null = null;
     /** 發動鈕被按下的回呼（槽本身不施放，只有就緒時彈卡內的發動鈕可用，規格 §2.6.4） */
     public onActivate: ((role: SupportRole) => void) | null = null;
     /** 主動技沒填冷卻回合時的全域預設（資料檔 battle-support-row.json） */
@@ -148,13 +150,29 @@ export class BattleSupportRowComposite extends Component {
         if (!view || !supportSlotOpensCard(view)) return;
         this._openRole = role;
         this._renderCard();
+        if (this._openRole) this._raiseRow();
         this._startOutsideListen();
     }
 
     public closeCard(): void {
         this._openRole = null;
         if (this._card?.root.isValid) this._card.root.active = false;
+        this._restoreRow();
         this._stopOutsideListen();
+    }
+
+    /** 彈卡開著時整排移到最上層：加寬的卡會伸進虎符列與上方 HUD 的範圍，不抬高會被它們蓋掉文字 */
+    private _raiseRow(): void {
+        const parent = this.node.parent;
+        if (!parent) return;
+        this._restingSiblingIndex ??= this.node.getSiblingIndex();
+        this.node.setSiblingIndex(parent.children.length - 1);
+    }
+
+    private _restoreRow(): void {
+        if (this._restingSiblingIndex === null) return;
+        if (this.node.isValid) this.node.setSiblingIndex(this._restingSiblingIndex);
+        this._restingSiblingIndex = null;
     }
 
     // ── 建立（只建一次，之後重用節點）─────────────────────────────────────
@@ -577,10 +595,12 @@ export class BattleSupportRowComposite extends Component {
         const card = this._ensureCard();
         const u = this._unitsPerPx;
         const vs = view.getVisibleSize();
-        const fit = Math.min(1, (vs.height * 0.5) / (this._cfg.cardHeight * u), vs.width / (this._cfg.cardWidth * u));
+        const showAct = supportCardShowsActivate(v) || supportCardShowsCooling(v);
+        const size = supportCardSize(this._cfg, services().i18n.currentLocale, showAct);
+        const fit = Math.min(1, (vs.height * size.maxHeightRatio) / (size.height * u), vs.width / (size.width * u));
         const s = u * fit;
         const rowLeftWorld = this.node.worldPosition.x - this._canvasOriginX();
-        const rect = supportCardRect(layout.slots[idx], layout.rowHeight, rowLeftWorld, vs.width, this._cfg.cardWidth * s, this._cfg.cardHeight * s, 8 * u);
+        const rect = supportCardRect(layout.slots[idx], layout.rowHeight, rowLeftWorld, vs.width, size.width * s, size.height * s, 8 * u);
         card.root.active = true;
         card.root.setSiblingIndex(this.node.children.length - 1);
         card.root.setPosition(rect.x, rect.y, 0);
@@ -615,12 +635,17 @@ export class BattleSupportRowComposite extends Component {
         const lines = supportCardLines(t, v);
         const bodyTop = rect.height - pad - pSize - pad * 0.8;
         const bodyW = rect.width - pad * 2;
-        card.body.fontSize = bodyFont;
-        card.body.lineHeight = Math.ceil(bodyFont * 1.35);
+        // 發動／冷卻鈕佔右下角；英日文較長，內文底緣要抬到鈕頂之上並略縮字級，免得最後一行（アクティブスキル）被蓋住。
+        // 卡片同時加寬加高（supportCardSize），仍放不下就整段縮字，不裁掉後段。只限 ja／en，zh-TW 版面維持原樣。
+        const actH = Math.max(34 * s, 44 * u);
+        const bodyFontUse = size.longText ? bodyFont * 0.9 : bodyFont;
+        const bodyBottom = size.longText ? pad + actH + pad * 0.5 : pad;
+        card.body.fontSize = bodyFontUse;
+        card.body.lineHeight = Math.ceil(bodyFontUse * 1.35);
         card.body.color = hex('#E8DCC0');
         card.body.string = lines.join('\n');
-        card.body.overflow = Label.Overflow.CLAMP;
-        card.body.node.getComponent(UITransform)!.setContentSize(bodyW, Math.max(10, bodyTop - pad));
+        card.body.overflow = size.longText ? Label.Overflow.SHRINK : Label.Overflow.CLAMP;
+        card.body.node.getComponent(UITransform)!.setContentSize(bodyW, Math.max(10, bodyTop - bodyBottom));
         card.body.node.setPosition(pad, bodyTop, 0);
         // 關閉鈕（右上）
         const cs = 26 * s;
@@ -638,7 +663,7 @@ export class BattleSupportRowComposite extends Component {
         const cooling = supportCardShowsCooling(v);
         card.activate.active = ready || cooling;
         if (ready || cooling) {
-            const bh = Math.max(34 * s, 44 * u);
+            const bh = actH;
             const bw = Math.max(96 * s, rect.width * 0.4, 44 * u);
             card.activate.getComponent(UITransform)!.setContentSize(bw, bh);
             card.activate.setPosition(rect.width - pad - bw / 2, pad + bh / 2, 0);
