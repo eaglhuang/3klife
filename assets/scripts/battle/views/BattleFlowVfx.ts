@@ -54,6 +54,18 @@ export function defeatTextKeyOf(isGeneral: boolean): string {
   return isGeneral ? DEFEAT_VFX.textKey.general : DEFEAT_VFX.textKey.troop;
 }
 
+/**
+ * 武將陣亡多疊的一團既有爆炸積木（PROG-2-11745）：只加表現層，不改特效表（vfx-effects.json）與數值。
+ * 直接用積木 id（非特效表鍵），沿用 playBattleFlowEffectAtCell 的積木分支。
+ */
+export const DEATH_GENERAL_EXTRA_BLOCK = 'p3d_fight_boom';
+export const DEATH_GENERAL_EXTRA_YOFFSET = 0.22;
+
+/** 陣亡時要額外播的積木：武將化身回傳積木 id，小兵回傳 null（小兵維持原本兩個積木）。純函式。 */
+export function deathExtraBlockOf(unitId: string): string | null {
+  return isGeneralAvatarUnitId(unitId) ? DEATH_GENERAL_EXTRA_BLOCK : null;
+}
+
 /** 量測用（QA 探針讀 globalThis.__DEFEAT_VFX_STATS__）：各演出元件實際播出的次數 */
 export const defeatVfxStats = { troop: 0, general: 0, smoke: 0, text: 0, burst: 0 };
 
