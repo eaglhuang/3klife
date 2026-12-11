@@ -165,12 +165,12 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         }
     });
 
-    suite.test('對照表涵蓋全部 70 個情境，且每個值都在情境目錄內', () => {
+    suite.test('對照表涵蓋全部 73 個情境，且每個值都在情境目錄內', () => {
         const map: AcademyLineEventMap = ACADEMY_LINE_EVENT_MAP;
         assert.equals(PERSONALITIES.join(','), map.personalities.join(','), '性格順序與目錄一致');
         const mapped = new Set<string>(Object.values(map.entries));
         for (const value of mapped) assert.isTrue(CATALOG_KEYS.has(value), `${value} 在情境目錄內`);
-        assert.equals(70, mapped.size, '對照表對應 70 個不同情境');
+        assert.equals(73, mapped.size, '對照表對應 73 個不同情境');
         for (const key of CATALOG_KEYS) assert.isTrue(mapped.has(key), `${key} 有事件對應`);
     });
 
