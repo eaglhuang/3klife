@@ -404,6 +404,8 @@ export interface AcademyStateSnapshot {
     seasonEventPending?: string | null;
     /** 已發生過的季隨機事件 id，同一件不重複抽 */
     seasonEventDoneIds?: string[];
+    /** 最近一次在食堂吃推薦菜的回合（同一回合只能吃一次）；缺值為沒吃過 */
+    canteenEatenTurn?: number;
     /** 已觸發的跨季連鎖事件段（段 id、觸發當下的季序）；缺值為空 */
     eventChainTriggered?: { segmentId: string; seasonIndex: number }[];
     /** 入學時的年齡（校內事件 15～18 歲篩選用，PROG-2-11179）；缺值視為 0 歲，不抽校內事件 */
