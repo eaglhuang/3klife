@@ -210,7 +210,7 @@
 
 | 規格書 | 被依賴（下游） | 依賴（上游） |
 |---|---|---|
-| doc_spec_1182（共用框架總綱） | doc_spec_1183、doc_spec_1184、doc_spec_1185、doc_spec_1186、doc_spec_1187、doc_spec_1188、doc_spec_1247、doc_spec_1248 | doc_spec_1181、doc_spec_1180、doc_spec_1179、doc_spec_0655、doc_tech_0010、doc_tech_0013、doc_spec_0334、doc_spec_0469、doc_spec_0656、doc_spec_0683、doc_spec_0662 |
+| doc_spec_1182（共用框架總綱） | doc_spec_1183、doc_spec_1184、doc_spec_1185、doc_spec_1186、doc_spec_1187、doc_spec_1188、doc_spec_1247、doc_spec_1248、doc_spec_1608 | doc_spec_1181、doc_spec_1180、doc_spec_1179、doc_spec_0655、doc_tech_0010、doc_tech_0013、doc_spec_0334、doc_spec_0469、doc_spec_0656、doc_spec_0683、doc_spec_0662 |
 | doc_spec_1183（買賣商店） | doc_spec_1186 | doc_spec_1182、doc_spec_1184、doc_spec_1186 |
 | doc_spec_1184（物品庫存） | doc_spec_1183、doc_spec_1185、doc_spec_1186、doc_spec_1187、doc_spec_1188 | doc_spec_1182 |
 | doc_spec_1185（任務） / doc_spec_1254（分片索引） | doc_spec_1186、doc_spec_1188 | doc_spec_1182、doc_spec_1184、doc_spec_1186、doc_spec_1188 |
@@ -246,6 +246,28 @@
 | HTTPS 強制與 PII 遮蔽 | doc_spec_0683 | doc_spec_1182 5.11 |
 | 官職權限快照 API | doc_spec_0591 | 權限檢查範例 |
 | SYNC-06 補丁白名單（server/schema/sync06-patch-whitelist.ts） | 見 PROG-2-1396 | doc_spec_1182 5.7（clientOwned／critical 拆分） |
+
+### 雲端伺服器架構（SRV，PROG-2-11639）
+
+> 總綱 doc_spec_1608（Cloudflare Workers ＋ 每位玩家一個 Durable Object ＋ D1）；分規格 doc_spec_1609～1612。母規格為 doc_spec_1182 第 5 章，本組規格是第 5 章「網路 adapter」那一端的落地。錯誤碼提案 E700～E799 已在 doc_spec_1182 5.3 表登記為提案。
+
+| doc_id | 規格書 | 說明 |
+|---|---|---|
+| doc_spec_1608 | 雲端伺服器架構總綱規格書.md | SRV-00：元件與部署、A／B／C 資料分級（掛在 5.7 clientOwned／critical）、擴充 5.8 的 hybrid、JWT 帳號、原生本機存檔、成本路線、實作順序、待決題 Q-SRV-01～04、諸侯策略包方向 |
+| doc_spec_1609 | 命令上傳與伺服器重演同步協定規格書.md | SRV-01：持久化 outbox 與遙測佇列分離、CommandRecord（seedRef、configVer、contentVer）、批次裁決、baseRev 衝突、種子批次、伺服器時間夾制、內容下行、/sync 端點遷移、E700～E719 |
+| doc_spec_1610 | 伺服器權威防作弊與收據驗證規格書.md | SRV-02：現有原型三個缺口修法、A 級權威、每小時上限與異常紀錄、Google／Apple／綠界收據與退款、購買帳本、E720～E749 |
+| doc_spec_1611 | 戰鬥決定性重演與雙排行榜規格書.md | SRV-03：三處 Math.random 退路、戰鬥純函式化、重演雜湊契約測試、單機諸侯武將風雲與全球排行榜、對手快照池、E750～E769 |
+| doc_spec_1612 | NPC台詞中台全球快取鍵與配額規格書.md | SRV-04：快取鍵＝所有變因、情境宣告變因、封閉記憶標籤、插槽、Worker 配額與全域預算、審核入庫、E770～E789；npc-brain 端另開卡 |
+
+| 規格書 | 被依賴（下游） | 依賴（上游） |
+|---|---|---|
+| doc_spec_1608 | doc_spec_1609、doc_spec_1610、doc_spec_1611、doc_spec_1612 | doc_spec_1182、doc_tech_0010、doc_spec_1247、doc_spec_1287 |
+| doc_spec_1609 | doc_spec_1610、doc_spec_1611、doc_spec_1612 | doc_spec_1608、doc_spec_1182、doc_tech_0010、doc_spec_0662、doc_spec_0469 |
+| doc_spec_1610 | doc_spec_1611 | doc_spec_1608、doc_spec_1609、doc_spec_1182、doc_spec_0469、doc_spec_0683 |
+| doc_spec_1611 | — | doc_spec_1608、doc_spec_1609、doc_spec_1610、doc_spec_1287、doc_spec_0512 |
+| doc_spec_1612 | — | doc_spec_1608、doc_spec_1609 |
+
+> 待回寫（依待決題結論）：doc_spec_0469 GCH-14 限本機抽（Q-SRV-04）、doc_spec_0655 E005 定義（Q-SRV-04）、doc_spec_0512 名將挑戰賽三合一（Q-SRV-04）。
 
 ### 首子與開場流程（PROG-2-9212）
 
