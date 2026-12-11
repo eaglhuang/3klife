@@ -138,12 +138,14 @@ export function createAcademySummerEventPopupViewSuite(): TestSuite {
         assert.equals('這次沒有數值變化', view.texts.summerEventStats, '空白文案');
     });
 
-    suite.test('心情變化：正負號與零都正確顯示', () => {
-        const cases: Array<[number, string]> = [[3, '+3'], [-2, '-2'], [0, '0']];
+    suite.test('心情變化：正負號正確顯示；零時整列隱藏', () => {
+        const cases: Array<[number, string]> = [[3, '+3'], [-2, '-2'], [0, '']];
         for (const [delta, text] of cases) {
             const model = buildAcademySummerEventPopupModel(pickOf({ moodDelta: delta }));
             assert.equals(delta, model.moodDelta, `心情數值 ${delta}`);
-            assert.equals(text, academySummerEventPopupView(model, identity).texts.summerEventMood, `心情文字 ${delta}`);
+            const texts = academySummerEventPopupView(model, identity).texts;
+            assert.equals(text, texts.summerEventMood, `心情文字 ${delta}`);
+            if (delta === 0) assert.equals('', texts.summerEventMoodTitle, '心情零時標題一起隱藏');
         }
     });
 
