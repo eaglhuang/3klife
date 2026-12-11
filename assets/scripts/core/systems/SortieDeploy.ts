@@ -905,6 +905,17 @@ export function formatSortieSummary(summary: SortieSummary, tr: LineTranslate = 
     ];
 }
 
+/**
+ * 戰後結算補兩列（PROG-2-11831，doc_spec_0608 12/12 裁決 C）：救治傷兵（進傷兵營）與陣亡。
+ * 數字由 GameSession 實際入帳值傳入，這裡只組字，不重算。
+ */
+export function formatSortieLossLines(loss: { readonly wounded: number; readonly killed: number }, tr: LineTranslate = ZH_LINE_TRANSLATE): string[] {
+    return [
+        tr('settle.sortie.healed', '救治傷兵 {0}', Math.max(0, Math.floor(loss.wounded))),
+        tr('settle.sortie.killed', '陣亡 {0}', Math.max(0, Math.floor(loss.killed))),
+    ];
+}
+
 /** 部署失敗提示：「軍勢不足，無法派出 {TroopName}。」；場上已滿另有固定句 */
 export function deployBlockMessage(reason: SortieDeployBlockReason, troopName: string): string {
     if (reason === 'FIELD_UNIT_LIMIT') return '場上部隊已滿，請先等待退場或撤回部隊。';
