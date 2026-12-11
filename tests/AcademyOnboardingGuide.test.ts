@@ -15,12 +15,13 @@ import {
     parseAcademyOnboardingConfig,
     pickOnboardingHint,
     skipOnboarding,
+    type AcademyOnboardingSnapshot,
 } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 
 const FULL = { energy: 100, maxEnergy: 100 };
 const LOW = { energy: 20, maxEnergy: 100 };
 
-function hint(turn: number, done: string[], snapshot = FULL, actions = {}) {
+function hint(turn: number, done: string[], snapshot: AcademyOnboardingSnapshot = FULL, actions = {}) {
     return pickOnboardingHint({ turn, onboardingDone: done, snapshot, actions });
 }
 
@@ -48,7 +49,8 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
             assert.equals(id, h?.stepId ?? '', `第 ${turn} 回合`);
             done = markOnboardingStepDone(done, id);
         }
-        assert.equals('mood', hint(6, done)?.stepId ?? '', '基礎五步完成後接心情條');
+        assert.equals('midtermbar', hint(6, done)?.stepId ?? '', '心情正常時略過心情條，直接接期中條');
+        assert.equals('mood', hint(6, done, { ...FULL, moodLow: true })?.stepId ?? '', '心情低落時才教心情條');
         for (const id of ['mood', 'midtermbar', 'shop', 'summer']) done = markOnboardingStepDone(done, id);
         assert.isTrue(hint(19, done) === null, '全部完成後不再出現');
     });
@@ -150,6 +152,19 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
         let threw = false;
         try { parseAcademyOnboardingConfig({ lastTurn: 5, lowEnergyRatio: 0.4, hintMaxTurns: -1, steps: [{ id: 'a', minTurn: 1, buttonId: 'b', hintKey: 'k' }] }); } catch { threw = true; }
         assert.isTrue(threw);
+    });
+
+    suite.test('心情條只在心情低落時才出現，心情正常或未傳入都不框', () => {
+        const done = ['train', 'rest', 'outing', 'midterm', 'ledger'];
+        assert.equals('midtermbar', hint(5, done, FULL)?.stepId ?? '', '心情正常：略過心情條');
+        assert.equals('midtermbar', hint(5, done, { ...FULL, moodLow: false })?.stepId ?? '', '心情明確不低落：略過');
+        assert.equals('mood', hint(5, done, { ...FULL, moodLow: true })?.stepId ?? '', '心情低落：出現心情條');
+    });
+
+    suite.test('內建設定：心情步驟標記 requireLowMood，其他步驟都不要求心情低落', () => {
+        for (const step of ACADEMY_ONBOARDING_CONFIG.steps) {
+            assert.equals(step.id === 'mood', step.requireLowMood, step.id + ' requireLowMood');
+        }
     });
 
     return suite;

@@ -141,5 +141,31 @@ export function createAcademyFlowReentrySuite(): TestSuite {
         assert.equals(0, after.chronicles.filter((c) => c.kind === 'OPPORTUNITY_MISSED').length, '連點後的放棄鈕不能再算錯過');
     });
 
+    suite.test('借用帳本：記帳後寫進學府紀錄並落盤；引擎之後的寫入不會洗掉帳本', async () => {
+        const h = await harness();
+        assert.isTrue(await h.ctrl.enroll());
+        await h.ctrl.recordBorrowLedger({ schema: 'academy.borrowLedger.v1', records: [{ borrowerId: 'player', ownerId: 'F1', generalId: 'G_A', turn: 1 }] });
+        assert.equals(1, h.port.record!.borrowLedger.records.length, '落盤後存檔有帳本');
+        assert.isTrue(await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' }));
+        assert.equals(1, h.port.record!.borrowLedger.records.length, '之後的訓練落盤不洗掉帳本');
+    });
+
+    suite.test('失敗訊息：程式或網路例外不露出例外字串；規則擋下的白話原因照原句帶出', async () => {
+        const h = await harness();
+        assert.isTrue(await h.ctrl.enroll());
+        const before = h.toasts.length;
+        const warn = console.warn; console.warn = (): void => undefined;
+        try {
+            // 讓下一次存檔丟出帶技術字串的例外
+            const port = h.port;
+            const orig = port.setAcademyRecord.bind(port);
+            port.setAcademyRecord = (): void => { throw new Error('E500 internal stack boom'); };
+            await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+            port.setAcademyRecord = orig;
+        } finally { console.warn = warn; }
+        assert.isTrue(h.toasts.length > before, '失敗要有提示');
+        assert.isFalse(h.toasts.some((t) => t.indexOf('E500') >= 0 || t.indexOf('boom') >= 0), '不露出例外字串：' + h.toasts.join('/'));
+    });
+
     return suite;
 }

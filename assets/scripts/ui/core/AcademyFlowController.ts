@@ -17,6 +17,7 @@
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
+import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import type { MentorCard } from '../../core/models/MentorCard';
@@ -31,7 +32,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
-import { createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
     YINGCHUAN_GIMMICK,
@@ -51,7 +52,7 @@ import {
     skipAcademyGuide,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
-import { createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
+import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -227,7 +228,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
     supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
-    onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void;
+    /** 回 false＝借用被規則擋下沒記帳：控制器提示玩家並留紀錄（review14 #3）；回 void／true 視為成功 */
+    onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void | boolean;
     /** 換法視窗宿主（#3929）：季初機遇抽到新戰法但戰法格已滿時開啟 */
     mountTacticReplaceHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 夏訓事件彈窗宿主（summerwire #3987）：開始夏訓時抽一則事件，套數值後彈出；沒掛就不抽事件 */
@@ -344,6 +346,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _reviewHost: H | null = null;
     private _reviewOpen = false;
     /** 進度評量被打斷或夏訓選擇擋住時，記下要補開的回合（M3）；沒有就是 null */
+    // 單值夠用：評量只在第 6、12、24、30 回合，間隔遠大於一次夏訓選擇或打斷；補開後立刻清掉（review14 #4）
     private _pendingReviewTurn: number | null = null;
     /** 支援編組宿主與編組中的狀態；null＝沒開 */
     private _formationHost: H | null = null;
@@ -709,7 +712,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         } catch (err) {
             this._store.replace(null);
             if (tokenTaken) await this._deps.refundToken();
-            this._failEnroll(this._t('enroll.err.failed', (err as Error)?.message ?? String(err)));
+            this._failEnroll(this._failText(err, 'enroll.err.failed'));
             return false;
         } finally {
             this._busy = false;
@@ -732,6 +735,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 不影響動作結果的落盤（確認結算、補寫恢復狀態）：失敗不擋流程，記下待補 */
     private async _persistQuiet(): Promise<void> {
         try { await this._persist(); } catch { this._unsaved = true; }
+    }
+
+    /**
+     * 失敗訊息給玩家看的文字：規則擋下（AcademyActionError，白話原因）照原句帶出；
+     * 其他例外（網路、存檔、程式錯誤）不露出例外字串，改顯示通用說法並把原因記進主控台。
+     */
+    private _failText(err: unknown, key: 'sess.err.action' | 'enroll.err.failed'): string {
+        if (err instanceof AcademyActionError) return this._t(key, err.message);
+        console.warn('[AcademyFlow] 操作失敗', err);
+        return this._t('sess.err.generic');
     }
 
     private _failEnroll(message: string): void {
@@ -821,7 +834,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 this._qid = (await this._deps.api.syncTask(record.committed.childId, completedTurnsOf(record.committed))).qid;
             } catch (err) {
                 this._qid = null;
-                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._notice = this._failText(err, 'sess.err.action');
             }
             if (!record.acknowledged && record.before) {
                 const recovered = this._manager.recover();
@@ -967,7 +980,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     next = applyAcademySummerEvent(next, eventPick);
                 }
             } catch (err) {
-                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);
                 this._refreshSession();
                 return false;
@@ -1088,7 +1101,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             try {
                 next = this._manager.commit(action);
             } catch (err) {
-                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);
                 this._refreshSession();
                 return false;
@@ -1099,7 +1112,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     await this._advanceTask(before.committed);
                 } catch (err) {
                     this._store.replace(before);
-                    this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                    this._notice = this._failText(err, 'sess.err.action');
                     this._deps.toast(this._notice);
                     this._refreshSession();
                     return false;
@@ -1509,10 +1522,29 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         try {
             // 借用登記放在入學成功之後：入學失敗（入學令不足等）不扣借用次數（M1）
             const enrolled = await this.enroll();
-            if (enrolled) this._deps.onSupportFormationConfirm?.(confirmed);
+            if (enrolled && this._deps.onSupportFormationConfirm?.(confirmed) === false) {
+                // 已入學並照編成帶教官，但借用沒記帳：不能靜默放過，提示玩家並留紀錄
+                console.warn('[AcademyFlow] 借用被規則擋下，未記入帳本');
+                this._deps.toast(this._t('sess.err.borrow'));
+            }
             return enrolled;
         } finally {
             this._formationConfirmed = false;
+        }
+    }
+
+    /**
+     * 借用帳本寫回學府紀錄（PROG-2-11766 的存檔欄位）：宿主在借用記帳成功時呼叫；沒有進行中的紀錄就略過。
+     * 落盤失敗只記警告（帳本不影響已完成的入學），下一次落盤會一併帶上。
+     */
+    public async recordBorrowLedger(ledger: AcademyBorrowLedger): Promise<void> {
+        const record = this._store.read();
+        if (!record) return;
+        this._store.replace({ ...record, borrowLedger: ledger });
+        try {
+            await this._persist();
+        } catch {
+            console.warn('[AcademyFlow] 借用帳本落盤失敗，下次存檔一併寫入');
         }
     }
 
@@ -1567,7 +1599,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             await this._persist();
         } catch (err) {
             this._store.replace(record);
-            this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+            this._notice = this._failText(err, 'sess.err.action');
             this._deps.toast(this._notice);
             this._maybeOpenTacticReplace();
             this._refreshSession();
@@ -1626,6 +1658,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode !== 'idle') return null;
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
+            lowEnergy: snap.energy / ACADEMY_ENERGY_MAX <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
         });
     }
 
@@ -1682,13 +1715,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             // 略過導覽連新手按鈕高亮一起關掉（review12 #3）：onboardingDone 全部標完成
             const onboardingDone = skip ? skipOnboarding() : record.onboardingDone;
             this._store.write({ committed, before: record.before, action: record.action, acknowledged: true, ...(onboardingDone ? { onboardingDone } : {}) });
-            try {
-                await this._persist();
-            } catch {
-                this._store.replace(record);
-                this._notice = this._t('sess.err.save');
-                this._deps.toast(this._notice);
-            }
+            // 按「知道了」只是看過導覽，落盤失敗不跳「存檔失敗」也不還原：記下待補，下一次存檔一併寫入
+            await this._persistQuiet();
         } finally {
             this._busy = false;
         }

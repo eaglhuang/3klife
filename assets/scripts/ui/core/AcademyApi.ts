@@ -14,6 +14,7 @@
  * AcademyRecordCache 是防 SL 管理器用的同步快取：管理器同步讀寫它，落盤由控制器隨後 save.write；
  * 寫入失敗時控制器把快取還原，權威端本來就沒被改（save.write 失敗會自行還原）。
  */
+import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import type { IApiClient } from '../../shared/api/IApiClient';
 import { isApiFail, type ApiResult } from '../../shared/api/ApiProtocol';
 import type {
@@ -65,7 +66,7 @@ export interface AcademyApi {
 
 /** 防 SL 管理器用的同步存檔快取 */
 /** 前端快取的紀錄：多帶新手引導已完成步驟 id（權威端存檔欄位 onboardingDone；PROG-2-11725） */
-export type AcademyCachedRecord = AcademySaveRecord & { onboardingDone?: string[] };
+export type AcademyCachedRecord = AcademySaveRecord & { onboardingDone?: string[]; borrowLedger?: AcademyBorrowLedger };
 
 export class AcademyRecordCache implements IAcademySaveStore {
     private _record: AcademyCachedRecord | null = null;
@@ -73,8 +74,11 @@ export class AcademyRecordCache implements IAcademySaveStore {
     /** 動作引擎寫入的紀錄不帶 onboardingDone 時，沿用快取裡已有的引導進度，不讓它被洗掉 */
     public write(record: AcademyCachedRecord): void {
         const kept = this._record?.onboardingDone;
+        const keptLedger = this._record?.borrowLedger;
         this._record = JSON.parse(JSON.stringify(record)) as AcademyCachedRecord;
         if (this._record.onboardingDone === undefined && kept !== undefined) this._record.onboardingDone = kept;
+        // 借用帳本同理：引擎寫入不帶帳本，沿用快取裡的，不讓它被洗掉
+        if (this._record.borrowLedger === undefined && keptLedger !== undefined) this._record.borrowLedger = keptLedger;
     }
 
     public read(): AcademyCachedRecord | null {
