@@ -4,7 +4,7 @@
  * Unity 對照：EditMode 測試部署 UI 的 Presenter 查詢函式。
  */
 import { TerrainType, TroopType } from '../assets/scripts/core/config/Constants';
-import { evaluateDeployLanes, layoutLaneCallout, type LaneEnemy, type LaneHintInput, type LaneCalloutLayoutInput } from '../assets/scripts/battle/shared/DeployLaneHint';
+import { deployGhostLiftY, evaluateDeployLanes, layoutLaneCallout, panelBottomLimit, type LaneCalloutLayoutInput, type LaneEnemy, type LaneHintInput } from '../assets/scripts/battle/shared/DeployLaneHint';
 import { TestSuite, assert } from './TestRunner';
 
 function run(troop: TroopType, enemies: LaneEnemy[], extra: Partial<LaneHintInput> = {}) {
@@ -87,6 +87,22 @@ export function createDeployLaneHintSuite(): TestSuite {
         const hint = run(TroopType.Cavalry, [foe(0, 4, TroopType.Pikeman)], { tacticsEnabled: false })[0];
         assert.equals(null, hint.mechanic);
         assert.equals('disadvantage', hint.verdict);
+    });
+
+    suite.test('資訊窗底緣停在它正下方最高的路籤之上（PROG-2-11190）', () => {
+        const panel = { left: 100, right: 500, top: 900 };
+        const chip = (x: number, top: number) => ({ x, top, halfWidth: 50 });
+        assert.equals(600, panelBottomLimit(panel, [chip(300, 500), chip(200, 600), chip(800, 700)]));
+        assert.equals(null, panelBottomLimit(panel, [chip(40, 600), chip(560, 600), chip(300, 950)]));
+    });
+
+    suite.test('拖曳殘影浮在手指上方：底緣在手指之上、不蓋住手指底下的格子', () => {
+        for (const h of [40, 60, 120]) {
+            const lift = deployGhostLiftY(h);
+            // 殘影中心相對手指的位移 = lift；底緣 = lift - h/2，必須 >= 0（在手指上方或貼齊）
+            assert.isTrue(lift - h / 2 >= 0, `高度 ${h} 的殘影底緣應在手指之上`);
+        }
+        assert.equals(0, deployGhostLiftY(0));
     });
 
     suite.test('說明框在路籤帶上方，底緣不蓋到路籤（812x375 與 1920x1080 比例）', () => {

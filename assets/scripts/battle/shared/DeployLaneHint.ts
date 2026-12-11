@@ -107,6 +107,41 @@ export function evaluateDeployLanes(input: Readonly<LaneHintInput>): LaneHint[] 
     return hints;
 }
 
+/** 左上角兵種資訊窗在畫面上的左右緣與頂緣（y 向上） */
+export interface HintPanelSpan {
+    left: number;
+    right: number;
+    top: number;
+}
+
+export interface HintChipBox {
+    x: number;
+    top: number;
+    halfWidth: number;
+}
+
+/** 資訊窗底緣最低可到哪（y 向上）才不蓋住路籤；沒有路籤在它正下方時回 null */
+export function panelBottomLimit(panel: Readonly<HintPanelSpan>, chips: readonly HintChipBox[]): number | null {
+    let limit: number | null = null;
+    for (const chip of chips) {
+        if (chip.x + chip.halfWidth <= panel.left || chip.x - chip.halfWidth >= panel.right || chip.top >= panel.top) continue;
+        limit = limit === null ? chip.top : Math.max(limit, chip.top);
+    }
+    return limit;
+}
+
+/**
+ * 拖曳殘影的垂直偏移（畫面像素，向上為正）：殘影整個浮在手指上方，底緣留一小段間距，
+ * 不蓋住手指底下那一格與路籤（PROG-2-11190）。ghostHeight 為殘影的實際高度（已含縮放）。
+ */
+export function deployGhostLiftY(ghostHeight: number): number {
+    const h = Math.max(0, ghostHeight);
+    return h / 2 + h * DEPLOY_GHOST_GAP_RATIO;
+}
+
+/** 殘影底緣與手指之間的間距（占殘影高度的比例） */
+const DEPLOY_GHOST_GAP_RATIO = 0.1;
+
 /** 說明框幾何輸入（畫面座標；寬高以設計尺寸給，縮放由本函式依格寬算） */
 export interface LaneCalloutLayoutInput {
     /** 懸停格中心（與路籤同一座標系） */
