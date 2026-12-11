@@ -9,14 +9,17 @@ import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
 import ja from '../assets/resources/i18n/ja.json';
 import en from '../assets/resources/i18n/en.json';
-import enParts from '../assets/resources/i18n/parts/ACADI18N.en.json';
+import outingZhTW from '../assets/resources/i18n/parts/OUTINGEV.zh-TW.json';
+import outingZhCN from '../assets/resources/i18n/parts/OUTINGEV.zh-CN.json';
+import outingJa from '../assets/resources/i18n/parts/OUTINGEV.ja.json';
+import outingEn from '../assets/resources/i18n/parts/OUTINGEV.en.json';
 
+// 12/12 新增的外出事件文案放在 parts/OUTINGEV.<語系>.json（總檔不動，合併後檢查）
 const I18N: Record<string, Record<string, string>> = {
-    'zh-TW': zhTW as Record<string, string>,
-    'zh-CN': zhCN as Record<string, string>,
-    ja: ja as Record<string, string>,
-    // en 主檔不動；12/12 新增的出遊英文佔位放在 parts/ACADI18N.en.json，合併後檢查
-    en: { ...(en as Record<string, string>), ...(enParts as Record<string, string>) },
+    'zh-TW': { ...(zhTW as Record<string, string>), ...(outingZhTW as Record<string, string>) },
+    'zh-CN': { ...(zhCN as Record<string, string>), ...(outingZhCN as Record<string, string>) },
+    ja: { ...(ja as Record<string, string>), ...(outingJa as Record<string, string>) },
+    en: { ...(en as Record<string, string>), ...(outingEn as Record<string, string>) },
 };
 const BANNED = ['AI', '系統'];
 
@@ -82,7 +85,7 @@ export function createAcademyOutingEventsSuite(): TestSuite {
                 }
             }
         }
-        const lines = events.map((e) => zhTW[e.lineKey as keyof typeof zhTW] as string);
+        const lines = events.map((e) => I18N['zh-TW'][e.lineKey]);
         assert.equals(lines.length, new Set(lines).size, 'zh-TW 出遊台詞不重複');
     });
 
