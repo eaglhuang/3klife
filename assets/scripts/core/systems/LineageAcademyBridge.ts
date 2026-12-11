@@ -66,6 +66,8 @@ export interface LineageAcademySettleLike {
         readonly id?: unknown;
         readonly academyGraduationFactors?: readonly unknown[] | null;
         readonly academyGraduationTitleId?: unknown;
+        /** 師恩（道場傳承資料，與結業因子同放在武將身上） */
+        readonly academyTeacherGratitude?: unknown;
     } | null;
     /** 師恩（結算結果或存檔欄位）；缺值視為沒有 */
     readonly teacherGratitude?: unknown;
@@ -186,7 +188,7 @@ export function buildLineageAcademyInput(
     const sourceId = typeof settle.general?.id === 'string' ? settle.general.id : '';
     const poolFactors = pickAcademyPoolFactors(settle.general?.academyGraduationFactors, sourceId, config);
     const graduationTitleId = titleIdOf(settle.general?.academyGraduationTitleId);
-    const teacherGratitude = readTeacherGratitude(settle.teacherGratitude);
+    const teacherGratitude = readTeacherGratitude(settle.teacherGratitude) ?? readTeacherGratitude(settle.general?.academyTeacherGratitude);
     const active = teacherRateBonus > 0 || poolFactors.length > 0 || graduationTitleId !== null || teacherGratitude !== null;
     if (!active) return EMPTY_LINEAGE_ACADEMY_INPUT;
     return { active, gratitudeLevel, gratitudePct, teacherRateBonus, poolFactors, graduationTitleId, teacherGratitude };

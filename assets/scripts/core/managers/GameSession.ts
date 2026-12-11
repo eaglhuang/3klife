@@ -1828,6 +1828,8 @@ export class GameSession implements AcademyRecordPort {
             skillModifiers: (granted.skillModifiers ?? []).filter((m) => m.until !== 'graduation'),
             graduationRating: applied.grade,
             graduatedSeason: this._clock.state.totalSeasonsElapsed,
+            // 師恩存武將身上（道場傳承資料），結業清學府紀錄後仍在
+            ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
         } as GeneralConfig;
         // 結算後的快照與步驟交呼叫端（畫面逐步演出）；學府紀錄結業後本來就清，不回寫
         const result: AcademyGraduationWireResult = settled ? { ...applied, general: stamped, snapshot: settled.snapshot, steps: settled.steps } : { ...applied, general: stamped };

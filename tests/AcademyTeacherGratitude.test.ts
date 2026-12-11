@@ -9,7 +9,12 @@ import { settleAcademyGraduation } from '../assets/scripts/core/systems/nurture/
 import { tallyYearRing, tallyYearTrain } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { ACADEMY_YEARS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
-import { GameAcademySaveStore, normalizeAcademyRecord, type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
+import { normalizeAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { computeMentorGratitude } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
+import { migrateAcademyTeacherGratitude, migratePlayerSaveRaw } from '../assets/scripts/core/storage/PlayerSaveMigrations';
 import { buildLineageAcademyInput } from '../assets/scripts/core/systems/LineageAcademyBridge';
 
 const CHILD = { id: 'k', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: [] } as unknown as GeneralConfig;
@@ -24,16 +29,6 @@ function snap(): AcademyStateSnapshot {
     for (let i = 0; i < 6; i++) t = tallyYearTrain(t, 'str');
     t = tallyYearRing(t, 'str');
     return { ...t, learnedTactics: ['TAC_A'], learnedTraits: ['TRT_A'] };
-}
-
-function memoryPort(initial: PersistedAcademyRecord | null = null): AcademyRecordPort & { current: PersistedAcademyRecord | null } {
-    const port = {
-        current: initial,
-        getAcademyRecord() { return this.current; },
-        setAcademyRecord(r: PersistedAcademyRecord | null) { this.current = r; },
-        gameTime: TIME,
-    };
-    return port;
 }
 
 export function createAcademyTeacherGratitudeSuite(): TestSuite {
@@ -68,23 +63,65 @@ export function createAcademyTeacherGratitudeSuite(): TestSuite {
         assert.equals(85, r.teacherGratitude?.bond as number);
     });
 
-    suite.test('存檔：寫入師恩後可讀回；後續寫入未帶欄位時沿用既有值', () => {
-        const port = memoryPort();
-        const store = new GameAcademySaveStore(port);
-        store.write({ committed: snap(), before: null, action: null, acknowledged: true, teacherGratitude: { mentorId: 'm2', bond: 85 } });
-        assert.equals('m2', store.read()?.teacherGratitude?.mentorId as string);
-        store.write({ committed: snap(), before: null, action: null, acknowledged: true });
-        assert.equals(85, store.read()?.teacherGratitude?.bond as number);
+    suite.test('結業清掉學府紀錄之後，師恩還在武將身上（含存檔讀回）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const make = (): GameSession => {
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([{ ...CHILD }]));
+            session.setSaveService(new PlayerSaveService(adapter));
+            session.setRandomSource(() => 0.4);
+            return session;
+        };
+        const graduated = {
+            ...snap(), graduated: true, yearTrainByStat: {},
+            mentorGratitude: computeMentorGratitude({ m1: 60, m2: 85 }),
+        } as unknown as AcademyStateSnapshot;
+        const first = make();
+        first.setAcademyRecord(normalizeAcademyRecord({ committed: graduated, before: null, action: null, acknowledged: true, frozenGameTime: TIME }, TIME));
+        assert.isTrue(first.academyRecord !== null);
+        assert.isTrue((await first.graduateFromAcademy('k', graduated)) !== null);
+        // 學府紀錄已清
+        assert.equals(null, first.academyRecord);
+        const g = first.roster.find((x) => x.id === 'k')!;
+        assert.equals('m2', g.academyTeacherGratitude?.mentorId as string);
+        assert.equals(85, g.academyTeacherGratitude?.bond as number);
+        // 重新讀檔後仍在，且學府紀錄仍是空的
+        const second = make();
+        assert.isTrue(await second.load());
+        assert.equals(null, second.academyRecord);
+        assert.equals('m2', second.roster.find((x) => x.id === 'k')!.academyTeacherGratitude?.mentorId as string);
+        // 道場轉接讀得到
+        const input = buildLineageAcademyInput({ general: second.roster.find((x) => x.id === 'k') });
+        assert.equals('m2', input.teacherGratitude?.mentorId as string);
     });
 
-    suite.test('遷移：舊存檔缺師恩欄位讀回 null（預設為空），不影響紀錄其他內容', () => {
-        const old = {
-            committed: snap(), before: null, action: null, acknowledged: true, frozenGameTime: TIME,
+    suite.test('遷移：舊存檔學府紀錄裡的師恩搬到武將身上；武將已有師恩不覆蓋；冪等', () => {
+        const oldSave = {
+            saveVersion: '1.1.0',
+            roster: [{ id: 'k', name: '少主' }, { id: 'z', name: '路人' }],
+            academy: { committed: { childId: 'k' }, before: null, action: null, acknowledged: true, teacherGratitude: { mentorId: 'm2', bond: 85 } },
         };
-        const normalized = normalizeAcademyRecord(old, TIME);
-        assert.isTrue(normalized !== null);
-        assert.equals(null, normalized?.teacherGratitude as null);
-        assert.isTrue(normalized?.committed.childId === 'k');
+        const migrated = migrateAcademyTeacherGratitude(oldSave);
+        assert.isFalse('teacherGratitude' in (migrated.academy as Record<string, unknown>));
+        const roster = migrated.roster as Array<Record<string, any>>;
+        assert.equals('m2', roster[0].academyTeacherGratitude.mentorId as string);
+        assert.equals(85, roster[0].academyTeacherGratitude.bond as number);
+        assert.isTrue(roster[1].academyTeacherGratitude === undefined);
+        // 冪等
+        const again = migrateAcademyTeacherGratitude(migrated);
+        assert.equals(JSON.stringify(migrated), JSON.stringify(again));
+        // 武將已有師恩：不覆蓋
+        const keep = migrateAcademyTeacherGratitude({
+            roster: [{ id: 'k', academyTeacherGratitude: { mentorId: 'm9', bond: 70 } }],
+            academy: { committed: { childId: 'k' }, teacherGratitude: { mentorId: 'm2', bond: 85 } },
+        });
+        assert.equals('m9', (keep.roster as Array<Record<string, any>>)[0].academyTeacherGratitude.mentorId as string);
+        // 經總入口 migratePlayerSaveRaw 也會搬
+        const viaEntry = migratePlayerSaveRaw({ ...oldSave, academy: { ...oldSave.academy } } as Record<string, unknown>);
+        assert.equals('m2', (viaEntry.roster as Array<Record<string, any>>)[0].academyTeacherGratitude.mentorId as string);
+        // 學府紀錄正規化後不再帶師恩欄位
+        const normalized = normalizeAcademyRecord({ committed: snap(), before: null, action: null, acknowledged: true, frozenGameTime: TIME, teacherGratitude: { mentorId: 'm2', bond: 85 } }, TIME);
+        assert.isFalse('teacherGratitude' in (normalized as unknown as Record<string, unknown>));
     });
 
     suite.test('道場轉接：師恩進輸入並啟動；沒有師恩時維持空輸入', () => {
