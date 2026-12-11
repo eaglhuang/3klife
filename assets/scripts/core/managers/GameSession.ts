@@ -778,6 +778,8 @@ export interface BattleRecordResult extends BattleSettlement {
     aftermath?: BattleAftermathLedger;
     /** 結算畫面用的獎懲文字列（由 aftermath 轉出）；沒有帳本時為空陣列 */
     aftermathLines: string[];
+    /** 實際入帳的傷兵與陣亡人數（新手保護封頂後的值；PROG-2-11831）；沒有出征帳本時省略 */
+    sortieLossApplied?: { wounded: number; killed: number };
 }
 
 /** 心智台詞引用任務牆用的短名（PROG-2-9146） */
@@ -8863,10 +8865,10 @@ export class GameSession implements AcademyRecordPort {
             const early = this._applySortieCost(result, options);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss) : undefined;
             if ((earlyAftermath || early.sortieCost) && this._autoSave && this._save) await this.save();
-            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(early.sortieCost ? { military: this.military } : {}) };
+            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
-        const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss } = this._applySortieCost(result, options);
+        const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options);
 
         // 戰場撿拾戰後入帳（關卡設計 §I-2，PROG-2-1571）：補給轉糧草、其餘轉背包材料，戰敗不入帳
         if (options.stageSalvage) {
@@ -8948,7 +8950,7 @@ export class GameSession implements AcademyRecordPort {
         const captured = this._applyGeneralCaptures(roster, options);
         roster = captured.roster;
 
-        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(sortieCost ? { military: this.military } : {}) };
+        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed);
@@ -8969,7 +8971,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 戰損回扣城市兵源（極速決戰用常數表推估）；地窖保護只在戰敗時生效。回傳本次實際扣掉的兵數 */
-    private _applySortieCost(result: BattleResult, options: RecordBattleOptions): { outcomeKind: ReturnType<typeof aftermathOutcomeOf>; sortieCost: Pick<SortieSummary, 'lostTroops' | 'foodSpent'> | null; lostTroopsApplied: number; sortieLoss: { reduced: number; woundedSent: number } | null } {
+    private _applySortieCost(result: BattleResult, options: RecordBattleOptions): { outcomeKind: ReturnType<typeof aftermathOutcomeOf>; sortieCost: Pick<SortieSummary, 'lostTroops' | 'foodSpent'> | null; lostTroopsApplied: number; sortieLoss: { reduced: number; woundedSent: number } | null; sortieLossApplied?: { wounded: number; killed: number } } {
         const outcomeKind = aftermathOutcomeOf(result);
         const rawCost = options.sortie ?? (options.offBoard && outcomeKind ? quickSortieCost(outcomeKind, this._military.cityTroops) : null);
         // 新手保護（PROG-2-9717）：第 1 年敗戰才套損兵上限（陣亡＋傷兵）＝戰前城市兵源 30%；傷兵送營 60% 全年度適用
@@ -8993,7 +8995,9 @@ export class GameSession implements AcademyRecordPort {
                 this._lastCellarProtectedFood = kept.saved;
             }
         }
-        return { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss };
+        // 實際入帳：傷兵＝送入傷兵營人數，陣亡＝其餘（PROG-2-11831，供結算明細顯示，不重算）
+        const sortieLossApplied = sortieLoss ? { wounded: sortieLoss.woundedSent, killed: Math.max(0, lostTroopsApplied - sortieLoss.woundedSent) } : undefined;
+        return { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, ...(sortieLossApplied ? { sortieLossApplied } : {}) };
     }
 
     /**

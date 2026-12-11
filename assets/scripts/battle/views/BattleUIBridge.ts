@@ -76,7 +76,7 @@ import { BattleHighlightTracker, buildBattleHighlights } from '../../core/system
 import { BattleFeatsDirector } from './BattleFeatsDirector';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
-import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
+import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
@@ -2315,6 +2315,12 @@ export class BattleUIBridge {
           milestoneAnnouncementLines(milestone, this.ctx.pg?.name ?? pgId, key => services().i18n.t(key)));
         for (const line of milestoneLines) this.appendLog(line);
         if (milestoneLines.length > 0) this.ctx.resultPopup?.appendDetails?.(milestoneLines);
+      }
+      // 救治傷兵、陣亡兩列（PROG-2-11831）：用實際入帳值，接在兵力列之後、獎懲之前
+      if (settlement.sortieLossApplied) {
+        const lossLines = formatSortieLossLines(settlement.sortieLossApplied, this._lineTranslate);
+        for (const line of lossLines) this.appendLog(line);
+        this.ctx.resultPopup?.appendDetails?.(lossLines);
       }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
       const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
