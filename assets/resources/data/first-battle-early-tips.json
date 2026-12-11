@@ -5,7 +5,7 @@
     {
       "id": "tactic",
       "key": "battle.guide.early.tactic",
-      "message": "戰法：回合中可點「戰法」放主將戰法，會花計謀點和精力；不夠時按鈕會告訴你缺什麼。",
+      "message": "戰法：回合中可點「戰法」放主將戰法，會花計謀點；點數不夠時按鈕會告訴你缺什麼。",
       "target": "BattleHudScreen_button_1",
       "showFromTurn": 3,
       "trigger": { "kind": "turn", "minTurn": 3, "maxTurn": 3 }
@@ -21,7 +21,7 @@
     {
       "id": "vitality",
       "key": "battle.guide.early.vitality",
-      "message": "精力：放戰法、奧義會消耗主將精力，見底就放不出來；奧義要精力超過一半才能發動。",
+      "message": "精力：放奧義會扣精力，部隊站在沙漠時也會扣；精力要超過一半才放得出奧義，不到一成時戰法和奧義都放不出來，撤退風險也會提高。",
       "target": "BattleHudScreen_div_12",
       "showFromTurn": 3,
       "trigger": { "kind": "vitality-drop", "maxTurn": 3 }
