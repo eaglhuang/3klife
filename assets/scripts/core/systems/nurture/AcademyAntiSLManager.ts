@@ -10,7 +10,7 @@
  * Unity 對照：像先 File.WriteAllText 再播 Timeline；存檔介面由場景注入（LocalStorage／伺服器皆可）。
  */
 import { addAcademyStatCapped, cloneAcademySnapshot, resolveAcademyAction, ACADEMY_TUNING } from './AcademyTrainingEngine';
-import { AcademyActionPayload, AcademyStateSnapshot, IAcademyGimmickHandler } from './AcademyTypes';
+import { AcademyActionPayload, AcademyStateSnapshot, IAcademyGimmickHandler, academyChronicleDescKey, academyChronicleTitleKey } from './AcademyTypes';
 
 /** 存檔紀錄：committed 為已決定的結果；before/action 供惡意中斷時重算保底 */
 export interface AcademySaveRecord {
@@ -120,6 +120,9 @@ export function applyAcademyAbusePenalty(
         addAcademyStatCapped(resolved.stats, action.targetStat, ACADEMY_TUNING.abuseFloorGain);
     }
     resolved.energy = Math.max(0, resolved.energy - ACADEMY_TUNING.abuseEnergyPenalty);
-    resolved.chronicles.push({ turn: before.currentTurn, title: '學子心浮氣躁', description: '同一決策點連續異常中斷，本回合以保底結算', highlightScore: 0 });
+    resolved.chronicles.push({
+        turn: before.currentTurn, kind: 'ABUSE_PENALTY', title: academyChronicleTitleKey('ABUSE_PENALTY'),
+        description: academyChronicleDescKey('abuse_penalty'), highlightScore: 0,
+    });
     return resolved;
 }

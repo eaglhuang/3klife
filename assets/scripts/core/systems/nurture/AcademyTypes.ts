@@ -160,6 +160,9 @@ export const ACADEMY_CHRONICLE_LUOYANG_KINDS = ['LUOYANG_PROMOTE', 'LUOYANG_IMPE
 /** 幽州演武（YouzhouGimmick）的紀錄 kind（PROG-2-11759）；舊存檔沒有此 kind，照原文顯示 */
 export const ACADEMY_CHRONICLE_YOUZHOU_KINDS = ['YOUZHOU_CHARGE', 'YOUZHOU_AMBUSH'] as const;
 
+/** 惡意中斷保底結算（AcademyAntiSLManager）的紀錄 kind（PROG-2-11760）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_ANTI_SL_KINDS = ['ABUSE_PENALTY'] as const;
+
 export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LEGACY_KINDS,
     ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS,
@@ -168,6 +171,7 @@ export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LONGZHONG_KINDS,
     ...ACADEMY_CHRONICLE_LUOYANG_KINDS,
     ...ACADEMY_CHRONICLE_YOUZHOU_KINDS,
+    ...ACADEMY_CHRONICLE_ANTI_SL_KINDS,
 ] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
@@ -212,6 +216,7 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     LUOYANG_IMPEACH: '士林清議',
     YOUZHOU_CHARGE: '白馬衝陣',
     YOUZHOU_AMBUSH: '堅壁設伏',
+    ABUSE_PENALTY: '學子心浮氣躁',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -310,6 +315,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     yz_surge_done: '【煞氣收束】：3 回合極限突破圓滿完成，獲取百戰武勳！',
     yz_skirmish_win: '胡騎犯邊，擊退來敵',
     yz_skirmish_lose: '胡騎犯邊，失利而還',
+    abuse_penalty: '同一決策點連續異常中斷，本回合以保底結算',
 } as const;
 
 export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
