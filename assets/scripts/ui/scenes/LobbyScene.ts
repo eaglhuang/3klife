@@ -15,7 +15,7 @@ import type { RivalRostersConfig } from '../../core/systems/RivalOfficers';
 import { buildRivalOfficerSetup, type RivalOfficerSetupInput, type RivalSetupGeneral } from '../../core/systems/RivalOfficerSetup';
 import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
-import { parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
+import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
 import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
@@ -2584,6 +2584,8 @@ export class LobbyScene extends Component {
         });
         // 逐期 windows ＋ 每週輪替 rotations 展開（PROG-2-9024）
         this._localGachaService.setLimitedPoolWindows([...parseLimitedPoolWindows(raw), ...expandLimitedPoolRotations(parseLimitedPoolRotations(raw), Date.now())]);
+        // 限定池機率由排程檔 rates 提供（12/11 裁決）；不合法時退回共用名將池機率
+        this._localGachaService.setLimitedPoolRates(parseLimitedPoolRates(raw));
     }
 
     /** 教官支援卡目錄（mentor-support-cards.json）：只讀一次；讀取失敗視為空目錄，不擋培育 */
