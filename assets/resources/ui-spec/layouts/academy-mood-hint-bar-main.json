@@ -1,0 +1,51 @@
+{
+  "id": "academy-mood-hint-bar-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyMoodHintBarRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "MoodHintBar",
+        "id": "moodHintBar",
+        "widget": {
+          "left": "30%",
+          "right": "30%",
+          "top": "4%",
+          "bottom": "92%"
+        },
+        "skinSlot": "academy.moodhint.bar.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "MoodHintText",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "moodHintText",
+            "text": "",
+            "styleSlot": "academy.moodhint.label.text"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -109,7 +109,8 @@
     "world.event.war_declare.choice.appease": "備厚禮求和",
     "world.event.war_declare.choice.fight": "整軍迎戰",
     "world.event.war_declare.choice.ally": "遣使請盟友相助",
-    "world.event.assassination_death.headline": "{name}在宴席後再也沒回來"
+    "world.event.assassination_death.headline": "{name}告老還鄉，說要回家種田",
+    "world.event.assassination_death_missing.headline": "{name}從此下落不明，有人說他去雲遊了"
   },
   "zh-CN": {
     "world.event.trade_silk_caravan.headline": "西域丝绸商队路过，顺便把货卖了个好价钱。",
@@ -220,7 +221,8 @@
     "world.event.war_declare.choice.appease": "备厚礼求和",
     "world.event.war_declare.choice.fight": "整军迎战",
     "world.event.war_declare.choice.ally": "遣使请盟友相助",
-    "world.event.assassination_death.headline": "{name}在宴席后再也没有回来"
+    "world.event.assassination_death.headline": "{name}告老还乡，说要回家种田",
+    "world.event.assassination_death_missing.headline": "{name}从此下落不明，有人说他去云游了"
   },
   "en": {
     "world.event.trade_silk_caravan.headline": "A silk caravan passes through and sells its goods at a fine price.",
@@ -331,7 +333,8 @@
     "world.event.war_declare.choice.appease": "Send gifts and sue for peace",
     "world.event.war_declare.choice.fight": "Muster troops and fight",
     "world.event.war_declare.choice.ally": "Send envoys to ask allies for help",
-    "world.event.assassination_death.headline": "{name} never came back from the banquet"
+    "world.event.assassination_death.headline": "{name} retired to the countryside, saying he wants to farm",
+    "world.event.assassination_death_missing.headline": "{name} vanished without a trace, and some say he went wandering"
   },
   "ja": {
     "world.event.trade_silk_caravan.headline": "西域の絹商隊が通りかかり、よい値段で荷を売りさばいた。",
@@ -442,6 +445,7 @@
     "world.event.war_declare.choice.appease": "贈り物で和を請う",
     "world.event.war_declare.choice.fight": "軍を整えて迎え撃つ",
     "world.event.war_declare.choice.ally": "使者を送り同盟に助けを請う",
-    "world.event.assassination_death.headline": "{name}は宴の後、二度と戻らなかった"
+    "world.event.assassination_death.headline": "{name}は引退して故郷へ帰り、畑を耕すと言った",
+    "world.event.assassination_death_missing.headline": "{name}は行方知れずになり、旅に出たという噂だ"
   }
 }

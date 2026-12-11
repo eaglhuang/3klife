@@ -158,6 +158,7 @@ import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMis
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
+import type { GroceryMarketSave } from '../economy/GroceryShopModel';
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
 export const PLAYER_SAVE_KEY = 'player.save';
@@ -244,6 +245,8 @@ export interface PlayerSaveSnapshot {
     occupancy?: OccupancyRecord[];
     /** 生活技能經驗（QLIFE-03，PROG-2-10343）：武將 id → 技能 id → 經驗；另有 lifeWorks 鍵放配方作品帳本（QLIFE-05，PROG-2-10361）；空時不寫，舊檔讀回為空帳本 */
     lifeSkills?: LifeSkillsSave;
+    /** 雜貨鋪市場狀態（季價與近期成交紀錄）；空市場不寫，舊檔缺值讀回空市場（PROG-2-11275） */
+    groceryMarket?: GroceryMarketSave;
     /** 家族成員登記表（PROG-2-9441 F1）：配偶、親生、義子（含開局義子特例）、家臣子嗣、分家標記；空表不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     familyState?: FamilyStateV1;
     /** 官職狀態（OFC-03）：階位、經驗、解鎖歷史；舊檔沒有此欄位時讀回為階位 1；版號不升（扁平欄位） */
@@ -733,12 +736,19 @@ function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSn
     return memory ? { npcPlayerId: owner, npcMemory: memory } : { npcPlayerId: owner };
 }
 
+/** 選填欄位型別錯誤時清成 undefined（走各欄的正規化預設值）並記警告；不改動原始物件 */
+function dropBadSaveField(snapshot: Partial<PlayerSaveSnapshot>, key: keyof PlayerSaveSnapshot, bad: boolean, expected: string): void {
+    if (!bad) return;
+    console.warn(`[PlayerSaveService] 存檔欄位 ${String(key)} 型別錯誤（應為${expected}），已改用預設值`);
+    (snapshot as Record<string, unknown>)[key] = undefined;
+}
+
 export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (!raw || typeof raw !== 'object') {
         throw new Error('[PlayerSaveService] 存檔格式錯誤：不是物件');
     }
     // 熱更新規格 §二.1：舊版存檔先依序遷移到最新版號再驗證（PROG-2-1720）
-    const snapshot = migratePlayerSaveRaw(raw as Record<string, unknown>) as Partial<PlayerSaveSnapshot>;
+    const snapshot = { ...migratePlayerSaveRaw(raw as Record<string, unknown>) } as Partial<PlayerSaveSnapshot>;
     if (snapshot.schemaVersion !== PLAYER_SAVE_SCHEMA_VERSION) {
         throw new Error(`[PlayerSaveService] 不支援的存檔版本: ${String(snapshot.schemaVersion)}`);
     }
@@ -752,14 +762,11 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (invalid !== undefined) {
         throw new Error('[PlayerSaveService] roster 內有缺少 id 的武將');
     }
-    if (snapshot.nurture !== undefined && (!snapshot.nurture || !Array.isArray(snapshot.nurture.sessions))) {
-        throw new Error('[PlayerSaveService] nurture 欄位格式錯誤');
-    }
+    // 沒有既有拒收測試的選填欄位：型別錯誤改用預設值並記警告。其餘欄位維持拒收（整份讀取失敗，由備份退回）
+    dropBadSaveField(snapshot, 'nurture', snapshot.nurture !== undefined && (!snapshot.nurture || !Array.isArray(snapshot.nurture.sessions)), '培育物件');
+    dropBadSaveField(snapshot, 'leadGeneralId', snapshot.leadGeneralId !== undefined && typeof snapshot.leadGeneralId !== 'string', '字串');
     if (snapshot.deck !== undefined && !Array.isArray(snapshot.deck)) {
         throw new Error('[PlayerSaveService] 存檔 deck 不是陣列');
-    }
-    if (snapshot.leadGeneralId !== undefined && typeof snapshot.leadGeneralId !== 'string') {
-        throw new Error('[PlayerSaveService] 存檔 leadGeneralId 不是字串');
     }
     if (snapshot.clearedStageIds !== undefined && !Array.isArray(snapshot.clearedStageIds)) {
         throw new Error('[PlayerSaveService] 存檔 clearedStageIds 不是陣列');
@@ -802,6 +809,8 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.economy !== undefined ? { economy: normalizeEconomySlice(snapshot.economy) } : {}),
         ...(snapshot.marketListings !== undefined ? { marketListings: guardMarketListings(snapshot.marketListings) } : {}),
         ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
+        // 雜貨鋪市場狀態：細部欄位由 GameSession 讀檔時 normalizeGroceryMarket 清洗，這裡只確保不被丟掉
+        ...(snapshot.groceryMarket !== undefined && snapshot.groceryMarket !== null && typeof snapshot.groceryMarket === 'object' ? { groceryMarket: snapshot.groceryMarket } : {}),
         ...(typeof snapshot.generalSeasonProductSeason === 'number' ? { generalSeasonProductSeason: snapshot.generalSeasonProductSeason } : {}),
         ...(snapshot.prison !== undefined ? { prison: normalizePrisonState<GeneralConfig>(snapshot.prison) } : {}),
         clearedStageIds: normalizeClearedStageIds(snapshot.clearedStageIds),

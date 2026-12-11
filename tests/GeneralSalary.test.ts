@@ -8,7 +8,9 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { normalizeSalaryLedger, salaryOfRank } from '../assets/scripts/core/systems/GeneralSalary';
+import { seatIncomeNote } from '../assets/scripts/core/systems/SeatSpecialtyBonus';
 import {
+    formatSeasonPayrollNotices,
     parseSeasonPayrollConfig,
     settleSeasonPayroll,
     startingTreasuryGold,
@@ -135,6 +137,38 @@ export function createGeneralSalarySuite(): TestSuite {
         assert.equals(999, result.economy.treasury.gold);
     });
 
+    suite.test('根據地特產加成：荊州開局糧產比無加成多；有金幣加成的州商業稅也多', async () => {
+        const cfg = readProvisionalConfig()!;
+        const jing = sessionWith([general('a', 2)]);
+        jing.setPlayerOriginId('healer'); // 荊州
+        const none = sessionWith([general('a', 2)]);
+        none.setPlayerOriginId('actor'); // 徐州：無糧產加成
+        const rJing = await jing.settleSeasonPayroll(cfg);
+        const rNone = await none.settleSeasonPayroll(cfg);
+        assert.isTrue(rJing!.foodLeft > rNone!.foodLeft, `荊州 ${rJing!.foodLeft} 應多於 ${rNone!.foodLeft}`);
+        const yi = sessionWith([general('a', 2)]);
+        yi.setPlayerOriginId('carpenter'); // 益州：蜀錦帶金幣加成
+        const rYi = await yi.settleSeasonPayroll(cfg);
+        assert.isTrue(rYi!.taxGold > rJing!.taxGold, '益州商業稅應多於荊州');
+    });
+
+    suite.test('季報提示：荊州開局報告帶 seatBonusNote，文字走 SEATBONUS 四語系；無加成不給', async () => {
+        const cfg = readProvisionalConfig()!;
+        const jing = sessionWith([general('a', 2)]);
+        const report = await jing.settleSeasonPayroll(cfg);
+        assert.equals(10, report!.seatBonusNote!.foodPercent);
+        assert.equals(0, report!.seatBonusNote!.goldPercent);
+        const langs = ['zh-TW', 'zh-CN', 'en', 'ja'];
+        const expectLine: Record<string, string> = { 'zh-TW': '荊州沃土，糧收多 10%', 'zh-CN': '荆州沃土，粮收多 10%', en: 'Jing fertile land: grain +10%', ja: '荊州の沃土、糧収 +10%' };
+        for (const lang of langs) {
+            const parts = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/i18n/parts/SEATBONUS.${lang}.json`), 'utf8')) as Record<string, string>;
+            const t = (key: string, ...args: string[]): string => (parts[key] ?? key).replace(/\{(\d)\}/g, (_m, i) => args[Number(i)] ?? '');
+            const lines = formatSeasonPayrollNotices(report!, 2, t);
+            assert.isTrue(lines.includes(expectLine[lang]), `${lang} 缺提示行：${expectLine[lang]}`);
+        }
+        assert.equals(null, seatIncomeNote('nowhere'));
+    });
+
     suite.test('GameSession：轉蛋金不動；府庫首次建立後發薪，結果寫回府庫與軍糧', async () => {
         const session = sessionWith([general('a', 2), general('b', 1)]);
         const cfg = readProvisionalConfig()!;
@@ -142,8 +176,8 @@ export function createGeneralSalarySuite(): TestSuite {
         // 商業稅 105%（PROG-2-11177）：floor(150 × 105%) = 157；府庫 600 + 157 − 150 = 607
         assert.equals(157, report!.taxGold);
         assert.equals(607, report!.treasuryGold);
-        // 季末軍糧：300 + 季節收成（剛結束的季為冬，10）− 薪糧 12 = 298
-        assert.equals(298, report!.foodLeft);
+        // 季末軍糧：300 + 季節收成（剛結束的季為冬，10 × 預設根據地荊州糧產 1.10 = 11）− 薪糧 12 = 299
+        assert.equals(299, report!.foodLeft);
         assert.equals(0, report!.unpaid.length);
         assert.equals(null, await session.settleSeasonPayroll(cfg));
     });

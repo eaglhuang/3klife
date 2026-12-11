@@ -77,3 +77,19 @@ export function enemyChipExtraHit(visibleWidth: number, screenScale: number, chi
         size,
     };
 }
+
+/**
+ * 空槽水平熱區：目標寬 minDesign，但每一邊最多伸入相鄰槽間距的一半，避免蓋到鄰槽熱區。
+ * 回傳相對槽左緣的 x（負值＝向左伸出）與寬。leftGap／rightGap 為與鄰槽的間距（列外側給 Infinity）。
+ */
+export function slotHitRange(width: number, minDesign: number, leftGap: number, rightGap: number): { x: number; width: number } {
+    const half = Math.max(0, minDesign - width) / 2;
+    const left = Math.min(half, leftGap / 2);
+    const right = Math.min(half, rightGap / 2);
+    return { x: -left, width: width + left + right };
+}
+
+/** 卡片右上角的關閉鈕熱區中心（貼齊卡片邊緣，不伸出卡片外） */
+export function cornerHitCenter(cardW: number, cardH: number, size: number): { x: number; y: number } {
+    return { x: cardW - size / 2, y: cardH - size / 2 };
+}

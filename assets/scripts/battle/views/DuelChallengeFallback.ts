@@ -11,7 +11,7 @@
  */
 import { BlockInputEvents, Button, Color, js, Label, Node, tween, UIOpacity, UITransform, view, Widget } from 'cc';
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 
 /**
  * 替節點鋪純色底。底色元件屬於 ui 模組，battle 模組依邊界規則不可直接引用，

@@ -62,8 +62,8 @@ export function createAcademyStagePort<H extends AcademyStageSceneHost>(deps: Ac
             const panel = host.node.getComponent(AcademyStagePanel) ?? host.node.addComponent(AcademyStagePanel);
             panel.bind(host.binder, art, stageModel(input, deps.lookup()));
         },
-        playTrain(host, fx, before, after, mentorNames) {
-            const script = trainFxScript(fx, before, after, mentorNames, deps.lookup());
+        playTrain(host, fx, before, after, mentorNames, reward) {
+            const script = trainFxScript(fx, before, after, mentorNames, deps.lookup(), reward);
             const parentTf = host.node.getComponent(UITransform);
             if (!parentTf) return;
             const layerNode = childNode(host.node, 'AcademyTrainFx', parentTf.width, parentTf.height);

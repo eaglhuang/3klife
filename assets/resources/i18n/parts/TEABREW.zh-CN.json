@@ -1,0 +1,15 @@
+{
+  "TEABREW.title": "泡茶",
+  "TEABREW.leaf.green.name": "绿茶",
+  "TEABREW.leaf.oolong.name": "乌龙茶",
+  "TEABREW.leaf.black.name": "红茶",
+  "TEABREW.step.leaf.title": "选茶叶",
+  "TEABREW.step.leaf.hint": "点选一种茶叶",
+  "TEABREW.step.water.title": "调水温",
+  "TEABREW.step.water.hint": "在亮区停下，水温要对上茶叶",
+  "TEABREW.step.steep.title": "掌握浸泡时间",
+  "TEABREW.step.steep.hint": "在时间区间内按下，太短太长都不好喝",
+  "TEABREW.msg.good": "茶香四溢，好茶！",
+  "TEABREW.msg.ok": "还可以，下次再试试",
+  "TEABREW.msg.bad": "茶太苦涩了，别灰心"
+}

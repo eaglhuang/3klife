@@ -82,6 +82,12 @@ export class PairDialogueService {
         return this._pending;
     }
 
+    /** 兩人之間的關係字串（同僚、父子…）；檔未載入或沒有這對時回 null（PROG-2-11395）。 */
+    public relationOf(x: string, y: string): string | null {
+        const key = this._findKey(x, y);
+        return key === null || !this._data ? null : this._data[key].relation;
+    }
+
     /** 兩人之間是否有對話（不論順序）。檔未載入時回 false。 */
     public hasPair(x: string, y: string): boolean {
         return this._findKey(x, y) !== null;

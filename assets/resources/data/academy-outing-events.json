@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "_note": "12/09 出遊事件（四季各 6 則）與療養完成台詞（4 則）。地點、效果沿用 academy-outing-recuperate.json 的欄位格式：moodDelta 與 energyGain 皆在出遊既有範圍內。文案 key 皆為 ui.academy.outing.*。",
+  "seasons": [
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
+  ],
+  "outingEvents": [
+    {
+      "id": "spring_01",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.spring_01.title",
+      "lineKey": "ui.academy.outing.spring_01.line",
+      "moodDelta": 10,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "spring_02",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.market",
+      "titleKey": "ui.academy.outing.spring_02.title",
+      "lineKey": "ui.academy.outing.spring_02.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "spring_03",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.spring_03.title",
+      "lineKey": "ui.academy.outing.spring_03.line",
+      "moodDelta": 12,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    },
+    {
+      "id": "spring_04",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.spring_04.title",
+      "lineKey": "ui.academy.outing.spring_04.line",
+      "moodDelta": 13,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "spring_05",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.teahouse",
+      "titleKey": "ui.academy.outing.spring_05.title",
+      "lineKey": "ui.academy.outing.spring_05.line",
+      "moodDelta": 14,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "spring_06",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.spring_06.title",
+      "lineKey": "ui.academy.outing.spring_06.line",
+      "moodDelta": 10,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    },
+    {
+      "id": "summer_01",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.summer_01.title",
+      "lineKey": "ui.academy.outing.summer_01.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "summer_02",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.market",
+      "titleKey": "ui.academy.outing.summer_02.title",
+      "lineKey": "ui.academy.outing.summer_02.line",
+      "moodDelta": 12,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "summer_03",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.summer_03.title",
+      "lineKey": "ui.academy.outing.summer_03.line",
+      "moodDelta": 13,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    },
+    {
+      "id": "summer_04",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.summer_04.title",
+      "lineKey": "ui.academy.outing.summer_04.line",
+      "moodDelta": 14,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "summer_05",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.teahouse",
+      "titleKey": "ui.academy.outing.summer_05.title",
+      "lineKey": "ui.academy.outing.summer_05.line",
+      "moodDelta": 10,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "summer_06",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.summer_06.title",
+      "lineKey": "ui.academy.outing.summer_06.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    },
+    {
+      "id": "autumn_01",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.autumn_01.title",
+      "lineKey": "ui.academy.outing.autumn_01.line",
+      "moodDelta": 12,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "autumn_02",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.autumn_02.title",
+      "lineKey": "ui.academy.outing.autumn_02.line",
+      "moodDelta": 13,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "autumn_03",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.market",
+      "titleKey": "ui.academy.outing.autumn_03.title",
+      "lineKey": "ui.academy.outing.autumn_03.line",
+      "moodDelta": 14,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    },
+    {
+      "id": "autumn_04",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.autumn_04.title",
+      "lineKey": "ui.academy.outing.autumn_04.line",
+      "moodDelta": 10,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "autumn_05",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.autumn_05.title",
+      "lineKey": "ui.academy.outing.autumn_05.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "autumn_06",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.teahouse",
+      "titleKey": "ui.academy.outing.autumn_06.title",
+      "lineKey": "ui.academy.outing.autumn_06.line",
+      "moodDelta": 12,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    },
+    {
+      "id": "winter_01",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.market",
+      "titleKey": "ui.academy.outing.winter_01.title",
+      "lineKey": "ui.academy.outing.winter_01.line",
+      "moodDelta": 13,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "winter_02",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.winter_02.title",
+      "lineKey": "ui.academy.outing.winter_02.line",
+      "moodDelta": 14,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "winter_03",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.teahouse",
+      "titleKey": "ui.academy.outing.winter_03.title",
+      "lineKey": "ui.academy.outing.winter_03.line",
+      "moodDelta": 10,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    },
+    {
+      "id": "winter_04",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.winter_04.title",
+      "lineKey": "ui.academy.outing.winter_04.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "winter_05",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.winter_05.title",
+      "lineKey": "ui.academy.outing.winter_05.line",
+      "moodDelta": 12,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "winter_06",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.winter_06.title",
+      "lineKey": "ui.academy.outing.winter_06.line",
+      "moodDelta": 13,
+      "energyGain": {
+        "min": 7,
+        "max": 9
+      }
+    }
+  ],
+  "recuperateLines": [
+    {
+      "id": "recuperate_01",
+      "lineKey": "ui.academy.outing.recuperate_01.line"
+    },
+    {
+      "id": "recuperate_02",
+      "lineKey": "ui.academy.outing.recuperate_02.line"
+    },
+    {
+      "id": "recuperate_03",
+      "lineKey": "ui.academy.outing.recuperate_03.line"
+    },
+    {
+      "id": "recuperate_04",
+      "lineKey": "ui.academy.outing.recuperate_04.line"
+    }
+  ]
+}

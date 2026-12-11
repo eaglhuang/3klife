@@ -3,6 +3,20 @@
   "pools": [],
   "bundles": [
     {
+      "id": "BUNDLE_BATTLE_FEAT_EASY",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 20 }],
+      "sources": ["battleFeat"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_BATTLE_FEAT_HARD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
+      "sources": ["battleFeat"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_STREET_FIRST_VISIT",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "silver", "amount": 50 }],

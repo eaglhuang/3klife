@@ -1163,6 +1163,9 @@ async function main() {
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
             // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
             { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+            // 諸侯來訪強制選擇彈窗（LordInteractionHost）：只能點選項關閉；點第一個選項（Option0，TOUCH_END 節點、非 cc.Button），
+            // 之後下一輪前會等 1.5 秒（迴圈開頭的 delay），讓它播完收起動畫
+            { kind: 'lord-interaction', specs: [{ name: '^Option0$', under: '^LordInteractionHost$' }] },
             { kind: 'season-report-x', specs: [{ name: '.*', text: '^\\s*[Xx×]\\s*$', under: '^SeasonReportRoot$', button: true }] },
             { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }] },
             { kind: 'chronicle-choice', specs: [{ name: '^SeasonChronicleEncounterA$' }, { name: '^SeasonChronicleEncounterB$' }] },

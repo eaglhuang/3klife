@@ -38,18 +38,34 @@ export function lifeSkillLinePath(locale: string, skillId: string): string {
     return `${LIFE_SKILL_LINES_DIR}/${locale}/${skillId}`;
 }
 
+/** 武將專屬生活技能台詞（PROG-2-11374）：data/dialogue/life/<locale>/<skillId>.json，武將 id → 句子陣列 */
+export const LIFE_PERSONAL_LINES_DIR = 'data/dialogue/life';
+export type LifePersonalLineFile = Record<string, string[]>;
+
+export function lifePersonalLinePath(locale: string, skillId: string): string {
+    return `${LIFE_PERSONAL_LINES_DIR}/${locale}/${skillId}`;
+}
+
 function isLineFile(raw: unknown): raw is LifeSkillLineFile {
+    return !!raw && typeof raw === 'object' && !Array.isArray(raw);
+}
+
+function isPersonalFile(raw: unknown): raw is LifePersonalLineFile {
     return !!raw && typeof raw === 'object' && !Array.isArray(raw);
 }
 
 interface Slot {
     skillId: string;
-    /** 實際載入成功的語系（可能是退回的 zh-TW） */
-    locale: string;
-    path: string;
+    /** 通用 start/good/fail_or_idle 檔路徑（缺檔時為 null） */
+    path: string | null;
     data: LifeSkillLineFile;
+    /** 武將專屬台詞檔路徑（缺檔時為 null） */
+    personalPath: string | null;
+    personal: LifePersonalLineFile;
     refs: number;
 }
+
+interface Loaded<T> { path: string; data: T }
 
 export class LifeSkillLineService {
     private readonly _slots = new Map<string, Slot>();
@@ -77,19 +93,41 @@ export class LifeSkillLineService {
     }
 
     private async _load(skillId: string): Promise<boolean> {
+        const main = await this._loadFirst(skillId, lifeSkillLinePath, isLineFile);
+        const personal = await this._loadFirst(skillId, lifePersonalLinePath, isPersonalFile);
+        if (!main && !personal) return false;
+        this._slots.set(skillId, {
+            skillId,
+            path: main ? main.path : null,
+            data: main ? (main.data as LifeSkillLineFile) : {},
+            personalPath: personal ? personal.path : null,
+            personal: personal ? (personal.data as LifePersonalLineFile) : {},
+            refs: 1,
+        });
+        return true;
+    }
+
+    /** 依 語系 → zh-TW 順序讀檔；守門失敗的內容立即釋放。 */
+    private async _loadFirst<T>(
+        skillId: string,
+        pathOf: (locale: string, skillId: string) => string,
+        guard: (raw: unknown) => raw is T,
+    ): Promise<Loaded<T> | null> {
         const want = this._deps.locale();
         const order = want === FALLBACK_LOCALE ? [want] : [want, FALLBACK_LOCALE];
         for (const locale of order) {
-            const path = lifeSkillLinePath(locale, skillId);
+            const path = pathOf(locale, skillId);
             let raw: unknown | null = null;
             try { raw = await this._deps.loader.load(path); } catch { raw = null; }
-            if (isLineFile(raw)) {
-                this._slots.set(skillId, { skillId, locale, path, data: raw, refs: 1 });
-                return true;
-            }
+            if (guard(raw)) return { path, data: raw };
             if (raw != null) this._deps.loader.release(path);
         }
-        return false;
+        return null;
+    }
+
+    private _releaseSlot(slot: Slot): void {
+        if (slot.path) this._deps.loader.release(slot.path);
+        if (slot.personalPath) this._deps.loader.release(slot.personalPath);
     }
 
     /** 離開某技能練習：計數歸零就釋放該技能檔。沒進入過的技能忽略。 */
@@ -99,7 +137,7 @@ export class LifeSkillLineService {
         slot.refs -= 1;
         if (slot.refs > 0) return;
         this._slots.delete(skillId);
-        this._deps.loader.release(slot.path);
+        this._releaseSlot(slot);
     }
 
     /** 目前已載入（尚未釋放）的技能 id */
@@ -109,15 +147,25 @@ export class LifeSkillLineService {
 
     /** 釋放全部（場景切換或登出時用） */
     public releaseAll(): void {
-        for (const slot of Array.from(this._slots.values())) this._deps.loader.release(slot.path);
+        for (const slot of Array.from(this._slots.values())) this._releaseSlot(slot);
         this._slots.clear();
     }
 
     /**
-     * 取一句。有該武將專屬句就用；否則（沒進入該技能、檔缺、武將缺句）退回通用句；通用句也沒有回空字串。
+     * 取一句。查詢順序：（1）武將專屬生活技能台詞（data/dialogue/life）→（2）同技能通用檔的該武將該類句
+     * →（3）通用句（life-skill-lines-generic）。沒進入該技能、檔缺、武將缺句時退回下一層；全部沒有回空字串。
      */
     public lineFor(generalId: string, skillId: string, kind: LifeSkillLineKind): string {
-        const own = this._slots.get(skillId)?.data[generalId]?.[kind];
+        const slot = this._slots.get(skillId);
+        const personal = slot?.personal[generalId];
+        if (Array.isArray(personal)) {
+            const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0);
+            if (usable.length > 0) {
+                const idx = Math.min(usable.length - 1, Math.max(0, Math.floor(this._random() * usable.length)));
+                return usable[idx];
+            }
+        }
+        const own = slot?.data[generalId]?.[kind];
         if (typeof own === 'string' && own.trim()) return own;
         return this._genericLine(kind);
     }

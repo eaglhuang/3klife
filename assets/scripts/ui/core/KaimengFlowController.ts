@@ -21,13 +21,13 @@ import {
     type RosterMentorEntry,
 } from '../../core/systems/RitualCeremonyModel';
 import {
-    performKaimeng,
     previewKaimeng,
     queryKaimengRecord,
     type KaimengMentorProfile,
     type KaimengPerformInput,
     type KaimengPreview,
 } from '../../core/services/KaimengRiteService';
+import { performKaimengWithFamilyArt } from '../../core/services/KaimengRiteWithArt';
 import type { ISaveSlicePort } from '../../core/shared-base/SharedBasePorts';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
@@ -367,7 +367,7 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
                 policy,
                 compatSymbol: child.compatSymbol,
             };
-            const result = performKaimeng(input, this._deps.saveSlice);
+            const result = performKaimengWithFamilyArt(input, this._deps.saveSlice);
             if (!result.ok) {
                 const message = result.reason === 'ROSTER_GENDER_MISSING'
                     ? fill(this._deps.t('ui.kaimeng.state_deferred'), [(result.missingGenders ?? []).map((g) => this._deps.t(g === 'male' ? 'ui.kaimeng.gender_male' : 'ui.kaimeng.gender_female')).join(this._deps.t('ui.kaimeng.gender_sep'))])

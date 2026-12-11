@@ -1,6 +1,33 @@
 {
   "tasks": [
     {
+      "id": "PROG-2-11318",
+      "priority": "P1",
+      "phase": "P",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "status": "done",
+      "created": "2026-12-09",
+      "created_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_at": "2026-12-09T00:00:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "completed_at": "2026-12-09T00:00:00+08:00",
+      "completed_by_agent": "ClaudeCode_claude-opus-5-5",
+      "title": "場內再戰殘留狀態重置與再戰重套自訂敵布陣（BattleUIBridge／BattleSceneFlow）",
+      "notes": "來源：night-1208/rematch-state.md（當資料）。修正：(1) restartBattle 呼叫 BattleUIBridge.resetForRematch 清 _defenseGateOpen／duelOutcomes／generalCaptures（重新指派新陣列，不就地清空，避免已交給 recordBattle 的紀錄被改動）／autoPlay；(2) 再戰在 configureAiDifficulty 後重套 overrideEnemyDeployTroops（與首開 BattleScene 順序一致）。",
+      "depends": [],
+      "acceptance": [
+        "場內再戰後 _defenseGateOpen、duelOutcomes、generalCaptures、autoPlay 皆為初始值",
+        "自訂敵布陣（enemyDeployTroops）再戰時仍生效",
+        "單元測試覆蓋上述兩點；tsc test 錯誤 0"
+      ],
+      "deliverables": [
+        "assets/scripts/battle/views/BattleUIBridge.ts",
+        "assets/scripts/battle/views/BattleSceneFlow.ts",
+        "assets/scripts/battle/views/BattleScene.ts",
+        "單元測試"
+      ]
+    },
+    {
       "id": "PROG-1-0001",
       "priority": "P0",
       "phase": "P",

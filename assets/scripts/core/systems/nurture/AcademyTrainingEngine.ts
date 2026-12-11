@@ -4,7 +4,7 @@
  *
  * - resolveAcademyAction(快照, 動作) → 新快照；輸入快照不會被改動，同一輸入永遠得到同一輸出。
  * - 所有隨機都從快照內的種子鏈取樣，結果寫回 prngSeedHex / stepIndex。
- * - 打斷點：第 12、24 回合開始前（期中考評、弱冠禮）、重大共鳴（Gimmick 倍率 ≥180% 或教官首次彩圈）、第 36 回合後結業。
+ * - 打斷點：第 18、27 回合開始前（期中考評、弱冠禮）、重大共鳴（Gimmick 倍率 ≥180% 或教官首次彩圈）、第 36 回合後結業。
  *   打斷未處理前只接受 RESOLVE_INTERRUPT；學府 Gimmick 可另以 blockingInteraction 擋住訓練（PROG-2-1903）。
  *   AUTO 模式兩者都由引擎代選。
  * - 訓練基礎值等規格未給數字，先放在 ACADEMY_TUNING（暫定，PROG-2-1902）；精力區間在 academy-growth-rules.json 的 energy。
@@ -14,15 +14,50 @@
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
 import {
     ACADEMY_COURSE_CONFIG,
+    academyCourseRoster,
     academyTurnRng,
     applyAcademyCourseBonds,
+    rainbowGuaranteed,
     stationAcademyCourses,
     type AcademyBondApplied,
     type AcademyCourseStation,
 } from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
-import { academyGradeOf } from './AcademyGraduation';
+import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
+import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
+import { ACADEMY_OUTING_ENCOUNTER_RULES, rollAcademyOutingEncounter } from './AcademyOutingEncounter';
+import {
+    injuryFailBonusPct,
+    injuryGrowthMulPct,
+    isInjured,
+    createInjury,
+    readAcademyInjury,
+    restAtInfirmary,
+    rollSprain,
+    tickInjuryTurn,
+} from './AcademyInjury';
+import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
+import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
+import {
+    applySummerCampGain,
+    canStartSummerCamp,
+    isSummerCampComplete,
+    readSummerCampState,
+    recordSummerCampTurn,
+    startSummerCamp,
+    summerCampRules,
+    summerCampStartTurn,
+    type AcademySummerCampPolicy,
+} from './AcademySummerCamp';
+import {
+    applyOuting,
+    applyRecuperate,
+    fatigueActionFor,
+    normalizeNegativeStatuses,
+    normalizeOutingUsedSeasons,
+    type OutingRecuperateAction,
+} from './AcademyOutingRecuperate';
 import { hintLevelFor, pickHintOffer } from './AcademyHintSource';
 import { rollAncestralInheritEvent, rollGraduationCareerMark } from './AcademyInheritAndMarks';
 import {
@@ -33,8 +68,12 @@ import {
     moodGainPct,
     seasonIndexOf,
 } from './AcademyGrowthRules';
-import { facilityBonusForTraining } from './AcademyFacilityBonus';
-import { ACADEMY_SKILL_POINT_CONFIG, createLedger, earnPoints, readAcademyPoints } from './AcademySkillPointLedger';
+import { facilityBonusForTraining, failRateReductionOf } from './AcademyFacilityBonus';
+import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst';
+import { planAcademyEncounterBond } from './AcademyEncounterBond';
+import familyConfigJson from '../../../../resources/data/family-config.json';
+import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
+import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
 import {
     ACADEMY_TALENT_AWAKEN_EFFECT_RULES,
     clampAwakenTrainGainPct,
@@ -52,6 +91,7 @@ import {
 } from './AcademySchoolEventEngine';
 import lifeSchoolEventsJson from '../../../../resources/data/life-school-random-events.json';
 import {
+    ACADEMY_COMING_OF_AGE_TURN,
     ACADEMY_CONTROL_EFFICIENCY_PCT,
     ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_BIAS_PCT,
@@ -61,6 +101,11 @@ import {
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
     ACADEMY_TOTAL_TURNS,
+    ACADEMY_YEAR_TURNS,
+    isAcademyYearEnd,
+    academyYearOf,
+    academyStatTotal,
+    clampAcademyStats,
     AcademyActionPayload,
     AcademyControlMode,
     AcademyId,
@@ -71,8 +116,12 @@ import {
     AcademyStatKey,
     AcademyStats,
     AcademyTrainResult,
+    ACADEMY_SCHEDULE_VERSION,
     IAcademyGimmickHandler,
     IDeterministicRng,
+    academyChronicleTitleKey,
+    academyChronicleDescKey,
+    chronicleKindOf,
     scheduledInterruptAt,
 } from './AcademyTypes';
 
@@ -118,25 +167,8 @@ export interface AcademyAdmission {
     hintTacticIds?: readonly string[];
 }
 
-export function academyStatTotal(stats: AcademyStats): number {
-    let total = 0;
-    for (const key of ACADEMY_STAT_KEYS) total += stats[key];
-    return total;
-}
-
-/** 五維硬天花板：單項 ≤500、總量 ≤2000（超出時從最後一項往前扣） */
-export function clampAcademyStats(stats: AcademyStats): AcademyStats {
-    const out = { ...stats };
-    for (const key of ACADEMY_STAT_KEYS) out[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(out[key])));
-    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
-    for (let i = ACADEMY_STAT_KEYS.length - 1; i >= 0 && excess > 0; i--) {
-        const key = ACADEMY_STAT_KEYS[i];
-        const cut = Math.min(out[key], excess);
-        out[key] -= cut;
-        excess -= cut;
-    }
-    return out;
-}
+// 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
+export { academyStatTotal, clampAcademyStats };
 
 /** 把成長加到單項上，受單項與總量上限約束；回傳實際加到的點數 */
 export function addAcademyStatCapped(stats: AcademyStats, key: AcademyStatKey, delta: number): number {
@@ -165,6 +197,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
     const seed = deriveAcademyRootSeed(admission.worldSeed, admission.clanUuid, admission.childId, admission.academyId, admission.admissionTurn);
     return {
         schemaVersion: 1,
+        academyScheduleVersion: ACADEMY_SCHEDULE_VERSION,
         clanUuid: admission.clanUuid,
         childId: admission.childId,
         academyId: admission.academyId,
@@ -180,6 +213,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         learnedTraits: [],
         gimmickStatePayload: gimmick ? gimmick.initGimmickState(seed) : {},
         chronicles: [],
+        courseResidentBonds: {},
         pendingInterrupt: null,
         interruptOptions: [],
         midtermPolicy: null,
@@ -194,9 +228,14 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         schoolEventDoneIds: [],
         childOrigin: admission.childOrigin ?? null,
         ...(admission.childAge !== undefined ? { childAge: admission.childAge } : {}),
-        academyPoints: createLedger(ACADEMY_SKILL_POINT_CONFIG.startingPoints),
+        knowledgeLedger: earnKnowledge(createKnowledgeLedger(), 'course', ACADEMY_SKILL_POINT_CONFIG.startingPoints, { refId: 'starting-points' }).ledger,
+        academyPointsMigrated: true,
         academyHintCandidates: [...(admission.hintTacticIds ?? [])],
         academyHintCounts: {},
+        // 啟用 #3744 引擎掛接：缺值就不啟動，新入學一律帶初值（舊檔補值見 GameAcademySaveStore）
+        injury: createInjury(),
+        yearTrainByStat: {},
+        yearRingByStat: {},
     };
 }
 
@@ -239,7 +278,7 @@ export const ACADEMY_SCHOOL_EVENT_ERRORS: readonly string[] = SCHOOL_EVENT_PARSE
 
 /**
  * 校內事件的抽選回合：季首 + 6（回合 7、16、25、34）。
- * 季事件在季首 + 4（5、14、23、32），期中／弱冠在 12、24，兩者都不撞，平時不會互相順延。
+ * 季事件在季首 + 4（5、14、23、32），期中／弱冠在 18、27，兩者都不撞，平時不會互相順延。
  */
 export const SCHOOL_EVENT_DRAW_OFFSET_IN_SEASON = 6;
 
@@ -305,8 +344,9 @@ function applySchoolEventOption(state: AcademyStateSnapshot, optionId: string): 
     state.schoolEventPending = null;
     state.chronicles.push({
         turn: state.currentTurn,
-        title: '校內事件',
-        description: `${zhTwOf(event.title)}：${option ? zhTwOf(option.label) : optionId}`,
+        kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'),
+        description: academyChronicleDescKey('event_pair'),
+        descArgs: [zhTwOf(event.title), option ? zhTwOf(option.label) : optionId],
         highlightScore: 1,
     });
 }
@@ -361,7 +401,10 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         throw new AcademyActionError(`須先完成學府專屬互動 ${blocking}`);
     }
     gimmick?.onTurnStart(state, rng);
+    applyLineageBurstAtTurn(state);
     let resonance = false;
+    let injuredNow = false;
+    const hadCamp = activeSummerCamp(state) !== null;
     state.lastTrainMentorEffect = null;
     state.lastTrainFx = null;
     if (action.actionType === 'TRAIN') {
@@ -377,13 +420,243 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         state.lastTrainFx = outcome.fx;
         const moodRules = ACADEMY_GROWTH_RULES.mood;
         state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
+        injuredNow = rollTrainSprain(state, action.targetStat);
+        tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
+    } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
+        applyOutingOrRecuperate(state, action.actionType, rng, action.selectedOptionId);
+        if (hadCamp && action.actionType === 'OUTING') consumeSummerCampOuting(state);
+        if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
+        cureInjuryAtInfirmary(state);
     }
-    state.academyFatigue = recordTurn(readAcademyFatigue(state.academyFatigue), action.actionType === 'TRAIN' ? 'TRAIN' : 'REST');
+    if (!injuredNow) tickInjuryAtTurnEnd(state);
+    if (hadCamp) advanceSummerCamp(state);
+    const fatigueAct = action.actionType === 'OUTING' || action.actionType === 'RECUPERATE'
+        ? fatigueActionFor(action.actionType) : action.actionType === 'TRAIN' ? 'TRAIN' : 'REST';
+    if (fatigueAct) state.academyFatigue = recordTurn(readAcademyFatigue(state.academyFatigue), fatigueAct);
     gimmick?.onTurnEnd(state, rng);
     endTurn(state, resonance, rng, gimmick);
+}
+
+// ---- 受傷／夏訓掛接（PROG-2-11471）：state.injury、state.summerCamp 缺值時全部不啟動 ----
+
+/** 訓練後擲扭傷：injury 欄位有值（已啟用）才擲；亂數取本回合獨立種子，不動引擎種子鏈。回傳本回合是否新受傷 */
+function rollTrainSprain(state: AcademyStateSnapshot, target: AcademyStatKey): boolean {
+    if (state.injury === undefined) return false;
+    const roll = academyTurnRng(state, `sprain|${target}`).nextInt(FAILURE_RATE_DENOMINATOR, 'sprain-roll') / FAILURE_RATE_DENOMINATOR;
+    const result = rollSprain(readAcademyInjury(state.injury), roll);
+    if (!result.injuredNow) return false;
+    state.injury = result.state;
+    state.chronicles.push({ turn: state.currentTurn, kind: 'TRAIN_SPRAIN', title: academyChronicleTitleKey('TRAIN_SPRAIN'), description: academyChronicleDescKey('train_sprain'), descArgs: [target], highlightScore: 0 });
+    return true;
+}
+
+// ---- 學年累計與女神祈禱掛接（PROG-2-11471，審查 H1／H2）：yearTrainByStat 缺值（舊存檔、未啟用）時全部不啟動 ----
+
+/** 每回合訓練記一次該維；彩圈訓練另記彩圈 */
+function tallyYearAfterTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rainbow: boolean): void {
+    if (state.yearTrainByStat === undefined) return;
+    state.yearTrainByStat = tallyYearTrain(state, target).yearTrainByStat;
+    if (rainbow) state.yearRingByStat = tallyYearRing(state, target).yearRingByStat;
+}
+
+/** 學年末（第 18／36 回合結束）：先女神祈禱、五維改為祈禱後值，結業評級才用祈禱後的五維；已祈禱過不重領 */
+function settleYearEndAtTurnEnd(state: AcademyStateSnapshot): void {
+    if (state.yearTrainByStat === undefined) return;
+    if (!isAcademyYearEnd(state.currentTurn)) return;
+    const year = academyYearOf(state.currentTurn);
+    if (hasGoddessPrayerFor(state, year)) return;
+    const mentors: AcademyPrayerMentor[] = academyCourseRoster(state).map((m) => ({ id: m.id, bond: m.bond, specialty: m.specialty }));
+    const yearStart = state.currentTurn - ACADEMY_YEAR_TURNS;
+    const flawlessYear = !state.chronicles.some((c) => chronicleKindOf(c) === 'TRAIN_FAILED' && c.turn > yearStart);
+    const outcome = settleYearEndPrayer(state, { year, isFinalYear: state.currentTurn >= ACADEMY_TOTAL_TURNS, mentors, flawlessYear });
+    if (!outcome.prayer) return;
+    state.stats = outcome.snapshot.stats;
+    if (outcome.snapshot.knowledgeLedger) {
+        state.knowledgeLedger = outcome.snapshot.knowledgeLedger;
+        state.academyPointsMigrated = true;
+    }
+    state.goddessPrayer = outcome.snapshot.goddessPrayer;
+    const reset = resetYearTally(state);
+    state.yearTrainByStat = reset.yearTrainByStat;
+    state.yearRingByStat = reset.yearRingByStat;
+    state.chronicles.push({ turn: state.currentTurn, kind: 'GODDESS_PRAYER', title: academyChronicleTitleKey('GODDESS_PRAYER'), description: academyChronicleDescKey('goddess_prayer'), descArgs: [year, outcome.grade, outcome.ratingScore], highlightScore: 2 });
+}
+
+/** 休息／療養＝保健室歇息：受傷中立即痊癒（restClearsInjury 為 false 時不處理） */
+function cureInjuryAtInfirmary(state: AcademyStateSnapshot): void {
+    if (state.injury === undefined) return;
+    const result = restAtInfirmary(readAcademyInjury(state.injury));
+    if (!result.ok) return;
+    state.injury = result.state;
+    state.chronicles.push({ turn: state.currentTurn, kind: 'INJURY_HEALED', title: academyChronicleTitleKey('INJURY_HEALED'), description: academyChronicleDescKey('injury_healed_rest'), highlightScore: 0 });
+}
+
+/** 回合末推進傷勢；受傷當回合不扣，所以持續回合數指「之後」受影響的回合 */
+function tickInjuryAtTurnEnd(state: AcademyStateSnapshot): void {
+    if (state.injury === undefined) return;
+    const current = readAcademyInjury(state.injury);
+    if (!isInjured(current)) return;
+    const result = tickInjuryTurn(current);
+    state.injury = result.state;
+    if (result.healed) {
+        state.chronicles.push({ turn: state.currentTurn, kind: 'INJURY_HEALED', title: academyChronicleTitleKey('INJURY_HEALED'), description: academyChronicleDescKey('injury_healed_time'), highlightScore: 0 });
+    }
+}
+
+/** 夏訓期間外出：用掉一次夏訓附帶的外出事件（次數來自 academy-summer-camp.json），沒有剩餘就不動 */
+function consumeSummerCampOuting(state: AcademyStateSnapshot): void {
+    const camp = readSummerCampState(state.summerCamp);
+    if (!camp || camp.outingEventsLeft <= 0) return;
+    state.summerCamp = { ...camp, outingEventsLeft: camp.outingEventsLeft - 1 };
+}
+
+/**
+ * 夏訓開始（PROG-2-11574）：回傳帶夏訓狀態的新快照，輸入不變；不合條件丟 AcademyActionError。
+ * 窗口＝夏訓起點回合 ～ 弱冠回合 − 夏訓回合數（目前 19～23），確保四回合練完不跨過弱冠；精力須夠扣完全程仍不低於下限。
+ * 快照已有夏訓狀態（進行中或已練完）一律拒絕：存檔重入不會重開，同一次夏訓加成只算一遍。
+ */
+export function startAcademySummerCamp(state: Readonly<AcademyStateSnapshot>, policy: AcademySummerCampPolicy): AcademyStateSnapshot {
+    if (state.graduated) throw new AcademyActionError('已結業，不能開始夏訓');
+    const first = summerCampStartTurn();
+    const last = ACADEMY_COMING_OF_AGE_TURN - summerCampRules().turns;
+    if (state.currentTurn < first || state.currentTurn > last) {
+        throw new AcademyActionError(`夏訓只能在第 ${first}～${last} 回合開始，現在是第 ${state.currentTurn} 回合`);
+    }
+    if (readSummerCampState(state.summerCamp)) throw new AcademyActionError('這個學年的夏訓已經開始或結束，不能再開');
+    if (!canStartSummerCamp(state.energy).ok) throw new AcademyActionError('精力不足，不能開始夏訓');
+    const next = cloneAcademySnapshot(state as AcademyStateSnapshot);
+    next.summerCamp = startSummerCamp(policy);
+    return next;
+}
+
+/** 夏訓進行中的回合結束：記一回合，練完留下紀事 */
+function advanceSummerCamp(state: AcademyStateSnapshot): void {
+    const camp = readSummerCampState(state.summerCamp);
+    if (!camp) return;
+    const next = recordSummerCampTurn(camp);
+    state.summerCamp = next;
+    if (isSummerCampComplete(next)) {
+        state.chronicles.push({ turn: state.currentTurn, kind: 'SUMMER_CAMP_END', title: academyChronicleTitleKey('SUMMER_CAMP_END'), description: academyChronicleDescKey('summer_camp_end'), highlightScore: 1 });
+    }
+}
+
+/**
+ * 外出後抽相遇：outingEncounterCandidates 有候選才抽。先以好感 0 定出相遇對象（同種子必同人），
+ * 再用該武將現有好感重算增量後好感；好感寫入 schoolMentorBond。
+ */
+function applyOutingEncounter(state: AcademyStateSnapshot, rootKey: string, placeKey: string, mood: number): void {
+    const candidates = state.outingEncounterCandidates ?? [];
+    if (candidates.length === 0) return;
+    const input = {
+        rootKey,
+        turn: state.currentTurn,
+        seasonIndex: seasonIndexOf(state.currentTurn),
+        placeId: placeKey.slice(placeKey.lastIndexOf('.') + 1),
+        mood,
+        currentFavor: 0,
+        candidateIds: candidates,
+    };
+    const first = rollAcademyOutingEncounter(input);
+    if (!first.encountered || first.generalId === null) {
+        state.lastOutingEncounter = null;
+        return;
+    }
+    const bonds = { ...(state.schoolMentorBond ?? {}) };
+    const favorNow = Math.max(ACADEMY_OUTING_ENCOUNTER_RULES.favor.min, Math.floor(bonds[first.generalId] ?? 0));
+    const done = rollAcademyOutingEncounter({ ...input, currentFavor: favorNow });
+    bonds[first.generalId] = done.newFavor;
+    state.schoolMentorBond = bonds;
+    state.lastOutingEncounter = {
+        turn: state.currentTurn,
+        generalId: first.generalId,
+        titleKey: done.titleKey ?? '',
+        lineKey: done.lineKey ?? '',
+        favorDelta: done.favorDelta,
+        newFavor: done.newFavor,
+        bondCandidate: done.bondCandidate,
+    };
+    recordAcademyOutingBond(state);
+}
+
+/**
+ * 把最近一次外出相遇轉成結緣好感寫入指令，記進快照（outingBondFavorWrites／WriteKeys／Candidates）。
+ * 冪等：同一筆相遇（同季、同學員、同武將、同回合）的鍵已記過就不再追加，重入安全。
+ * 就地修改傳入快照並回傳同一物件；沒有相遇紀錄時原樣不動。
+ */
+export function recordAcademyOutingBond<T extends AcademyStateSnapshot>(state: T): T {
+    const rec = state.lastOutingEncounter;
+    if (!rec) return state;
+    const plan = planAcademyEncounterBond(
+        [{
+            pupilId: state.childId,
+            turn: rec.turn,
+            seasonIndex: seasonIndexOf(rec.turn),
+            result: {
+                encountered: true,
+                generalId: rec.generalId,
+                titleKey: rec.titleKey,
+                lineKey: rec.lineKey,
+                favorDelta: rec.favorDelta,
+                newFavor: rec.newFavor,
+                bondCandidate: rec.bondCandidate,
+                chancePct: 0,
+            },
+        }],
+        { bondAffinityToMarry: familyConfigJson.bondAffinityToMarry },
+        state.outingBondWriteKeys ?? [],
+    );
+    if (plan.favorWrites.length > 0) {
+        state.outingBondFavorWrites = [...(state.outingBondFavorWrites ?? []), ...plan.favorWrites];
+        state.outingBondWriteKeys = [...(state.outingBondWriteKeys ?? []), ...plan.writeKeys];
+    }
+    if (plan.candidates.length > 0) {
+        const known = state.outingBondCandidates ?? [];
+        const fresh = plan.candidates.filter(
+            (c) => !known.some((k) => k.pupilId === c.pupilId && k.generalId === c.generalId && k.seasonIndex === c.seasonIndex),
+        );
+        if (fresh.length > 0) state.outingBondCandidates = [...known, ...fresh];
+    }
+    return state;
+}
+
+/** 目前的負面狀態：通用欄位與潁川舊欄位（gimmickStatePayload.negativeTraits）聯集（G15） */
+export function academyNegativeStatuses(state: Readonly<AcademyStateSnapshot>): string[] {
+    const legacy = normalizeNegativeStatuses(undefined, state.gimmickStatePayload as { negativeTraits?: unknown });
+    return normalizeNegativeStatuses([...normalizeNegativeStatuses(state.negativeStatuses), ...legacy]);
+}
+
+/** 出遊／療養：數值由 AcademyOutingRecuperate 判定，精力與心情夾限在這裡做（G15） */
+function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecuperateAction, rng: IDeterministicRng, placeId?: string): void {
+    const base = { outingUsedSeasons: normalizeOutingUsedSeasons(state.outingUsedSeasons), negativeStatuses: academyNegativeStatuses(state) };
+    let result;
+    try {
+        result = kind === 'OUTING' ? applyOuting(base, seasonIndexOf(state.currentTurn) + 1, rng) : applyRecuperate(base, rng);
+    } catch (e) {
+        throw new AcademyActionError((e as Error).message);
+    }
+    state.outingUsedSeasons = [...result.state.outingUsedSeasons];
+    state.negativeStatuses = [...result.state.negativeStatuses];
+    const payload = state.gimmickStatePayload as { negativeTraits?: unknown };
+    if (Array.isArray(payload.negativeTraits)) payload.negativeTraits = [...result.state.negativeStatuses];
+    let energyGain = result.energyGain;
+    let moodDelta = result.moodDelta;
+    let eventRecord: { turn: number; titleKey: string; lineKey: string; placeKey?: string } =
+        { turn: state.currentTurn, titleKey: result.eventTitleKey, lineKey: result.eventLineKey };
+    if (kind === 'OUTING') {
+        // 出遊事件依季節從 academy-outing-events.json 抽（確定性種子：根種子鍵＋回合）；數值改採事件本身的範圍
+        const rootKey = state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`;
+        const pick = pickAcademyOutingEvent(rootKey, state.currentTurn, seasonIndexOf(state.currentTurn), placeId);
+        energyGain = pick.energyGain;
+        moodDelta = pick.moodDelta;
+        eventRecord = { turn: state.currentTurn, titleKey: pick.titleKey, lineKey: pick.lineKey, placeKey: pick.placeKey };
+        applyOutingEncounter(state, rootKey, pick.placeKey, clampMood(state.mood));
+    }
+    state.energy = clampEnergy(state.energy + energyGain, state.energyMax);
+    state.mood = clampMood(clampMood(state.mood) + moodDelta);
+    state.lastOutingEvent = eventRecord;
 }
 
 /** 單次訓練結算結果：resonance 供打斷點判定；mentor／fx 供畫面演出（PROG-2-10496／11258） */
@@ -408,6 +681,7 @@ export function failureRateForVigor(vigor: number): number {
 /** 失敗率換成萬分比整數，供確定性 RNG 擲骰（規格的失敗率為小數，取到萬分位即足夠） */
 const FAILURE_RATE_DENOMINATOR = 10000;
 
+
 /** 在區間內擲骰（含頭尾）：規格 §27-28 的精力隨機區間用 */
 function rollEnergyRange(range: { min: number; max: number }, rng: IDeterministicRng, salt: string): number {
     return range.min + rng.nextInt(range.max - range.min + 1, salt);
@@ -424,7 +698,11 @@ function trainBonusPct(state: Readonly<AcademyStateSnapshot>, gimmickPct: number
 
 /** 失敗率 0～1：精力分段 + 上一季末結算的疲勞加成 */
 function trainFailRate(state: Readonly<AcademyStateSnapshot>): number {
-    return Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100);
+    // 受傷加成：injury 缺值（舊存檔、未啟用）時為 0
+    const injuryPct = injuryFailBonusPct(readAcademyInjury(state.injury));
+    const raw = Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100 + injuryPct / 100);
+    // 學堂減失敗率（PROG-2 enginewire2，#3782）：百分點，缺值＝0 級不變，下限 0
+    return Math.max(0, raw - failRateReductionOf(state.facilityLevel ?? 0) / 100);
 }
 
 /** 訓練成功時的收益（未受屬性上限截斷）；浮動值依回合固定，預覽與結算一致 */
@@ -439,7 +717,24 @@ function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: Academy
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
     const rawGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
-    return facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
+    const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
+    return applyInjuryAndSummerCamp(state, target, facilityGain);
+}
+
+/** 進行中的夏訓；缺值、無法辨識或已練完都回 null（舊存檔不啟動） */
+function activeSummerCamp(state: Readonly<AcademyStateSnapshot>) {
+    const camp = readSummerCampState(state.summerCamp);
+    return camp && !isSummerCampComplete(camp) && state.currentTurn < ACADEMY_COMING_OF_AGE_TURN ? camp : null;
+}
+
+/** 受傷成長打折、夏訓方針倍率；兩者都缺值時原值回傳（PROG-2-11471） */
+function applyInjuryAndSummerCamp(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, gain: number): number {
+    let result = gain;
+    const mulPct = injuryGrowthMulPct(readAcademyInjury(state.injury), target);
+    if (mulPct !== 100) result = Math.floor((result * mulPct) / 100);
+    const camp = activeSummerCamp(state);
+    if (camp) result = applySummerCampGain(result, camp.policy, target);
+    return result;
 }
 
 /** 課程卡預覽：成功時實際加到的點數與失敗率（不改快照、不消耗引擎亂數） */
@@ -477,10 +772,11 @@ function leadMentorEffect(
     };
 }
 
-/** 學識點入帳（只賺不花）；舊快照缺帳本時從 0 點起算，不補起始點數 */
-function grantPoints(state: AcademyStateSnapshot, amount: number): void {
-    const result = earnPoints(readAcademyPoints(state.academyPoints), amount);
-    if (result.ok) state.academyPoints = result.ledger;
+/** 學識點入帳（只賺不花），一律走統一帳本；舊快照缺帳本時由 readSnapshotKnowledgeLedger 轉接舊 academyPoints 當期初餘額，之後不再動舊欄位（S13） */
+function grantPoints(state: AcademyStateSnapshot, amount: number, source: KnowledgeSource = 'course'): void {
+    if (!Number.isInteger(amount) || amount < 0) return;
+    state.knowledgeLedger = earnSnapshotKnowledge(state, source, amount, { turn: state.currentTurn });
+    state.academyPointsMigrated = true;
 }
 
 /** 一次訓練給的學識點：武、智各自一欄，統／政／魅算其他 */
@@ -502,7 +798,7 @@ function grantHint(state: AcademyStateSnapshot, rng: IDeterministicRng): void {
     const counts = { ...(state.academyHintCounts ?? {}) };
     counts[offer] = (counts[offer] ?? 0) + 1;
     state.academyHintCounts = counts;
-    state.chronicles.push({ turn: state.currentTurn, title: '師承提示', description: `獲得提示 ${offer}（Lv ${hintLevelFor(counts, offer)}）`, highlightScore: 1 });
+    state.chronicles.push({ turn: state.currentTurn, kind: 'MASTER_HINT', title: academyChronicleTitleKey('MASTER_HINT'), description: academyChronicleDescKey('master_hint'), descArgs: [offer, hintLevelFor(counts, offer)], highlightScore: 1 });
 }
 
 /**
@@ -524,11 +820,12 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng, baseEnergyCost) : { statBonusPct: NEUTRAL_PCT, extraEnergyCost: 0, gimmickLogs: [] };
     const bonusPct = trainBonusPct(state, result.statBonusPct, station.bonusPct);
     // 精力充足且無疲勞（失敗率 0）時不擲骰
-    const failed = failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
+    const guaranteedRainbow = station.rainbowCount > 0 && rainbowGuaranteed(state);
+    const failed = !guaranteedRainbow && failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
     // 失敗＝零增益，但精力照常扣（規格 §4）
     const gain = failed ? 0 : addAcademyStatCapped(state.stats, target, trainSuccessGain(state, target, bonusPct));
     if (failed) {
-        state.chronicles.push({ turn: state.currentTurn, title: '訓練失敗', description: `${target} 本回合訓練失敗，沒有增益`, highlightScore: 0 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'TRAIN_FAILED', title: academyChronicleTitleKey('TRAIN_FAILED'), description: academyChronicleDescKey('train_failed'), descArgs: [target], highlightScore: 0 });
     }
     const policyEnergy = state.midtermPolicy === 'BALANCE' ? ACADEMY_TUNING.midtermBalanceExtraEnergy : 0;
     state.energy = clampEnergy(state.energy - baseEnergyCost - result.extraEnergyCost - policyEnergy, state.energyMax);
@@ -540,6 +837,7 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     if (!failed) rollTrainHint(state, target, station.mentors.length > 0, resonance);
     if (!failed && station.rainbowCount > 0) {
         state.rainbowLastTurn = { ...(state.rainbowLastTurn ?? {}), [target]: state.currentTurn };
+        state.rainbowTotalCount = (state.rainbowTotalCount ?? 0) + 1;
     }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
@@ -576,6 +874,8 @@ function extremeStat(stats: AcademyStats, sign: 1 | -1): AcademyStatKey {
     return best;
 }
 
+const TURN_TOTAL_HISTORY_MAX = 36;
+
 function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     if (state.midtermPolicy === 'NOURISH') {
         state.energy = clampEnergy(state.energy + ACADEMY_TUNING.midtermNourishEnergyPerTurn, state.energyMax);
@@ -583,13 +883,15 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
     if (state.resonanceLockTurns > 0) state.resonanceLockTurns -= 1;
     if (resonance) {
         state.resonanceHitCount = (state.resonanceHitCount ?? 0) + 1;
-        state.chronicles.push({ turn: state.currentTurn, title: '重大共鳴', description: '名師與專屬機制達成大共鳴', highlightScore: 3 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'RESONANCE', title: academyChronicleTitleKey('RESONANCE'), description: academyChronicleDescKey('resonance'), highlightScore: 3 });
     }
     if (isSeasonEndTurn(state.currentTurn)) {
         settleTalentAwakenAtSeasonEnd(state);
         // 疲勞在季末結算定級，下一季的失敗率才受影響（PM 裁定 12/07）
         state.academyFatigue = settleSeasonFatigue(readAcademyFatigue(state.academyFatigue)).state;
     }
+    settleYearEndAtTurnEnd(state);
+    appendTurnTotal(state);
     if (state.currentTurn >= ACADEMY_TOTAL_TURNS) {
         setInterrupt(state, 'GRADUATION', rng, gimmick);
         return;
@@ -600,6 +902,38 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
     } else {
         setScheduledInterrupt(state, rng, gimmick);
     }
+}
+
+/**
+ * 傳承爆發：回合落在 lineage-burst-config.json 的 burstRounds（現為第 10、28 回合，12/11 使用者裁定）、
+ * 快照帶有爆發資料且該回合還沒爆發過時結算一次。每個觸發者給單一屬性 +N，上限同五維上限。
+ * 沒有爆發資料（舊快照）完全不動；擲骰另用存檔種子衍生，不吃引擎訓練亂數。
+ */
+function applyLineageBurstAtTurn(state: AcademyStateSnapshot): void {
+    const input = state.lineageBurst;
+    if (!input || !isBurstRound(state.currentTurn)) return;
+    const prior = state.burstState ?? createBurstState();
+    if (prior.done.includes(state.currentTurn)) return;
+    const { state: next, result } = applyBurstRound(
+        prior, { round: state.currentTurn, policy: input.policy, contributors: input.contributors, saveSeed: input.saveSeed, childKey: input.childKey }, false,
+    );
+    state.burstState = next;
+    for (const hit of result.hits) {
+        if ((ACADEMY_STAT_KEYS as readonly string[]).includes(hit.attr)) addAcademyStatCapped(state.stats, hit.attr as AcademyStatKey, hit.stat);
+    }
+    state.chronicles.push({
+        turn: state.currentTurn,
+        kind: 'LINEAGE_BURST', title: academyChronicleTitleKey('LINEAGE_BURST'),
+        description: academyChronicleDescKey(result.hits.length > 0 ? 'lineage_burst' : 'lineage_burst_none'),
+        descArgs: result.hits.length > 0 ? [result.hits.length, result.totalStat] : [],
+        highlightScore: result.hits.length > 0 ? 2 : 0,
+    });
+}
+
+/** 回合結束記一筆五維總分（最新在尾端，上限 36 筆）；舊檔缺值從空開始 */
+function appendTurnTotal(state: AcademyStateSnapshot): void {
+    const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + state.stats[key], 0);
+    state.turnTotalHistory = [...(state.turnTotalHistory ?? []), total].slice(-TURN_TOTAL_HISTORY_MAX);
 }
 
 /** 季末回合（含第 36 回合結業前）：季序將換到下一季，或已是最後一回合 */
@@ -625,7 +959,7 @@ function settleTalentAwakenAtSeasonEnd(state: AcademyStateSnapshot): void {
     state.seasonTrainByStat = {};
     if (result.awakened) {
         applyTalentAwakenEffect(state, trainByStat);
-        state.chronicles.push({ turn: state.currentTurn, title: '天賦覺醒', description: '潛藏的天賦甦醒了', highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'TALENT_AWAKEN', title: academyChronicleTitleKey('TALENT_AWAKEN'), description: academyChronicleDescKey('talent_awaken'), highlightScore: 2 });
     }
 }
 
@@ -645,8 +979,10 @@ function applyTalentAwakenEffect(state: AcademyStateSnapshot, trainByStat: Parti
 }
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
-    // 期中考評的回合以 JSON midtermGoal.turn 為準
-    const kind = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn);
+    // 期中考評與弱冠的回合以 JSON midtermGoal.turn／comingOfAgeTurn 為準
+    const scheduled = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
+    // 舊三學年制存檔已發生過的期中／弱冠不再重掛（PROG-2-11568）
+    const kind = (scheduled === 'MIDTERM' && state.midtermDone) || (scheduled === 'COMING_OF_AGE' && state.comingOfAgeDone) ? null : scheduled;
     if (kind) {
         setInterrupt(state, kind, rng, gimmick);
         return;
@@ -681,18 +1017,21 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
     return true;
 }
 
-/** 第 12 回合期中達標：達標給獎勵，未達標輕懲罰；在打斷點出現時就結算，玩家看得到結果 */
+/** 第 18 回合期中達標：達標給獎勵，未達標輕懲罰；在打斷點出現時就結算，玩家看得到結果 */
 function applyMidtermGoal(state: AcademyStateSnapshot): void {
     const goal = ACADEMY_GROWTH_RULES.midtermGoal;
     const moodRules = ACADEMY_GROWTH_RULES.mood;
     if (midtermGoalMet(state.stats)) {
         for (const key of ACADEMY_STAT_KEYS) addAcademyStatCapped(state.stats, key, goal.metReward.statDelta);
         state.mood = clampMood(clampMood(state.mood) + moodRules.midtermGoalMetDelta);
-        state.chronicles.push({ turn: state.currentTurn, title: '期中達標', description: `五維合計達 ${goal.fiveStatTotalAtLeast}，各項 +${goal.metReward.statDelta}`, highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_MET', title: academyChronicleTitleKey('MIDTERM_MET'), description: academyChronicleDescKey('midterm_met'), descArgs: [goal.fiveStatTotalAtLeast, goal.metReward.statDelta], highlightScore: 2 });
     } else {
         state.energy = clampEnergy(state.energy + goal.missPenalty.energyDelta, state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + moodRules.midtermGoalMissDelta);
-        state.chronicles.push({ turn: state.currentTurn, title: '期中未達標', description: `五維合計未達 ${goal.fiveStatTotalAtLeast}，精力 ${goal.missPenalty.energyDelta}`, highlightScore: 0 });
+        // 不補考；結業評級分固定扣分（applyAcademyGraduation 讀 midtermMissed），此處只記旗標與紀錄
+        state.midtermMissed = true;
+        const deduction = ACADEMY_GROWTH_RULES.rating.midtermMissDeduction;
+        state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_MISSED', title: academyChronicleTitleKey('MIDTERM_MISSED'), description: academyChronicleDescKey('midterm_missed'), descArgs: [goal.fiveStatTotalAtLeast, goal.missPenalty.energyDelta, deduction], highlightScore: 0 });
     }
 }
 
@@ -708,7 +1047,7 @@ function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string): 
     state.mood = clampMood(clampMood(state.mood) + option.moodDelta);
     state.seasonEventDoneIds = [...(state.seasonEventDoneIds ?? []), event.id];
     state.seasonEventPending = null;
-    state.chronicles.push({ turn: state.currentTurn, title: '學府事件', description: `${event.title}：${option.label}`, highlightScore: 1 });
+    state.chronicles.push({ turn: state.currentTurn, kind: 'SEASON_EVENT', title: academyChronicleTitleKey('SEASON_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [event.title, option.label], highlightScore: 1 });
     grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.seasonEventPoints);
 }
 
@@ -754,12 +1093,22 @@ function resolveDefaultPrimaryStat(academyId: AcademyId): AcademyStatKey {
     return best;
 }
 
-function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: 12 | 24, rng: IDeterministicRng): void {
+/**
+ * 期中是否未達標（唯一判斷來源）：優先讀快照 midtermMissed；
+ * 舊存檔沒有此旗標時，改看編年紀錄有沒有「期中未達標」一筆（舊版同樣會寫這筆紀錄）。
+ * 以前用「期中回合先祖傳承沒觸發」當期中未達標，兩邊會互相矛盾，已統一。
+ */
+export function isAcademyMidtermMissed(state: Readonly<AcademyStateSnapshot>): boolean {
+    if (typeof state.midtermMissed === 'boolean') return state.midtermMissed;
+    return (state.chronicles ?? []).some((c) => chronicleKindOf(c) === 'MIDTERM_MISSED');
+}
+
+function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: number, rng: IDeterministicRng): void {
     const legacy = state.legacySupport;
     if (!legacy || legacy.weightedBlueStars === undefined) return;
     const history = state.ancestralInheritHistory ?? [];
     if (history.some((r) => r.turn === turn)) return;
-    const missedMidterm = turn === 24 && history.some((r) => r.turn === 12 && !r.triggered);
+    const missedMidterm = turn === ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn && isAcademyMidtermMissed(state);
     const targetStat = legacy.primaryStat ?? resolveDefaultPrimaryStat(state.academyId);
     const record = rollAncestralInheritEvent({
         turn,
@@ -777,8 +1126,12 @@ function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: 12 | 24,
     }
     state.chronicles.push({
         turn,
-        title: turn === 12 ? '期中先祖遺風覺醒' : '弱冠先祖遺風覺醒',
-        description: `${record.targetStat.toUpperCase()} +${record.statDelta}${record.aptitudeBoostTarget ? `、適性提升(${record.aptitudeBoostTarget})` : ''}`,
+        kind: turn === ACADEMY_GROWTH_RULES.midtermGoal.turn ? 'ANCESTRAL_MIDTERM' : 'ANCESTRAL_COMING_OF_AGE',
+        title: academyChronicleTitleKey(turn === ACADEMY_GROWTH_RULES.midtermGoal.turn ? 'ANCESTRAL_MIDTERM' : 'ANCESTRAL_COMING_OF_AGE'),
+        description: academyChronicleDescKey(record.aptitudeBoostTarget ? 'ancestral_apt' : 'ancestral'),
+        descArgs: record.aptitudeBoostTarget
+            ? [record.targetStat.toUpperCase(), record.statDelta, record.aptitudeBoostTarget]
+            : [record.targetStat.toUpperCase(), record.statDelta],
         highlightScore: 2,
     });
 }
@@ -791,23 +1144,23 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
     }
     if (kind === 'MIDTERM') {
         state.midtermPolicy = optionId as AcademyMidtermPolicy;
-        state.chronicles.push({ turn: state.currentTurn, title: '期中考評', description: `選定方針 ${optionId}`, highlightScore: 1 });
-        grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.midtermPoints);
-        applyAncestralInheritAtTurn(state, 12, rng);
+        state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_CHOICE', title: academyChronicleTitleKey('MIDTERM_CHOICE'), description: academyChronicleDescKey('midterm_choice'), descArgs: [optionId], highlightScore: 1 });
+        grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.midtermPoints, 'midterm');
+        applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.turn, rng);
     } else if (kind === 'COMING_OF_AGE' && isLegacyTraitSeed(state, optionId)) {
         if (state.learnedTraits.length < ACADEMY_TRAIT_SLOTS && state.learnedTraits.indexOf(optionId) < 0) state.learnedTraits.push(optionId);
-        state.chronicles.push({ turn: state.currentTurn, title: '弱冠加冠禮', description: `承襲先祖門風 ${optionId}`, highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey('coming_of_age_trait'), descArgs: [optionId], highlightScore: 2 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
-        applyAncestralInheritAtTurn(state, 24, rng);
+        applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'COMING_OF_AGE') {
         if (state.learnedTactics.length < ACADEMY_TACTIC_SLOTS) state.learnedTactics.push(optionId);
-        state.chronicles.push({ turn: state.currentTurn, title: '弱冠加冠禮', description: `領悟 ${optionId}`, highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey('coming_of_age_tactic'), descArgs: [optionId], highlightScore: 2 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
-        applyAncestralInheritAtTurn(state, 24, rng);
+        applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'GRADUATION') {
         gimmick?.onGraduate?.(state);
         if (state.graduatedCareerMark === undefined) {
-            const grade = academyGradeOf(academyStatTotal(state.stats));
+            const grade = academyGradeOf(state.stats, midtermMissRatingDeduction(state.midtermMissed));
             state.graduatedCareerMark = rollGraduationCareerMark({
                 academyId: state.academyId,
                 grade,
@@ -816,15 +1169,16 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
             if (state.graduatedCareerMark) {
                 state.chronicles.push({
                     turn: state.currentTurn,
-                    title: '生平印記凝練',
-                    description: `${state.graduatedCareerMark.id} (${state.graduatedCareerMark.stars}★)`,
+                    kind: 'MARK_FORGED', title: academyChronicleTitleKey('MARK_FORGED'),
+                    description: academyChronicleDescKey('mark_forged'),
+                    descArgs: [state.graduatedCareerMark.id, state.graduatedCareerMark.stars],
                     highlightScore: 2,
                 });
             }
         }
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.graduationBonus);
         state.graduated = true;
-        state.chronicles.push({ turn: state.currentTurn, title: '大考結業', description: '修業圓滿', highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'GRADUATION', title: academyChronicleTitleKey('GRADUATION'), description: academyChronicleDescKey('graduation'), highlightScore: 2 });
     }
     if (kind === 'SEASON_EVENT') applySeasonEventOption(state, optionId);
     if (kind === 'SCHOOL_EVENT') applySchoolEventOption(state, optionId);

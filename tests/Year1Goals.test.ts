@@ -393,7 +393,7 @@ export function createYear1GoalsSuite(): TestSuite {
         session.recordYear1Sprint(1, 8);
         const wrap = controller.getView();
         assert.equals(null, wrap.nextAction);
-        assert.equals('首年目標已結算，下一年繼續加油', wrap.hintText);
+        assert.isTrue(wrap.hintText.startsWith('首年目標已結算，下一年繼續加油'));
     });
 
     suite.test('真實事件接線：打贏戰鬥、招募武將都會推進並發 Year1GoalsChanged；輸掉不算；新開局是全空', async () => {

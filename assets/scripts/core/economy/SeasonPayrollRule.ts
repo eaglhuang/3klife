@@ -491,6 +491,8 @@ export interface SeasonPayrollReport {
     unpaid: { id: string; name: string; reason: UnpaidReason; owedGold: number; owedGrain: number }[];
     warnedNames: string[];
     departedNames: string[];
+    /** 根據地特產加成（糧食與黃金收入的百分比）；沒有加成時不給。文字由 formatSeasonPayrollNotices 以 i18n 組出。 */
+    seatBonusNote?: { seat: string; foodPercent: number; goldPercent: number };
 }
 
 /**
@@ -507,6 +509,11 @@ export function formatSeasonPayrollNotices(
         lines.push(t('ui.payroll.paid', String(report.paidGold), String(report.paidGrain)));
     }
     lines.push(t('ui.payroll.balance', String(report.treasuryGold), String(report.foodLeft)));
+    const note = report.seatBonusNote;
+    if (note) {
+        const effects = [note.foodPercent > 0 ? t('ui.seatBonus.food', String(note.foodPercent)) : '', note.goldPercent > 0 ? t('ui.seatBonus.gold', String(note.goldPercent)) : ''].filter(Boolean);
+        lines.push(t('ui.seatBonus.line', t(`ui.seatBonus.name.${note.seat}`), effects.join(t('ui.seatBonus.sep'))));
+    }
     if (report.unpaid.length > 0) {
         const items = report.unpaid.map((u) => `${u.name}（${t(u.reason === 'gold-short' ? 'ui.payroll.reason.gold' : 'ui.payroll.reason.grain')}）`);
         lines.push(t('ui.payroll.unpaid', items.join('、'), String(penalty)));
