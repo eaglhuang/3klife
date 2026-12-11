@@ -12,7 +12,6 @@ class DummyNode {
     this.scene = null;
     this._components = new Map();
     this._events = new Map();
-    this.isValid = true;
   }
 
   addComponent(ComponentCtor) {
@@ -62,10 +61,6 @@ class DummyNode {
       item.handler.call(item.target ?? this, payload);
     }
   }
-
-  addChild(child) { child.parent = this; this.children.push(child); }
-  setPosition(x, y, z = 0) { this.position = { x, y, z }; }
-  destroy() { this.isValid = false; if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); return true; }
 
   targetOff(target) {
     for (const [eventName, list] of this._events.entries()) {
