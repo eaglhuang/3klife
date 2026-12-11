@@ -13,7 +13,7 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
-import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
+import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, fitCoachPlacementToText, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -21,6 +21,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { EVENT_NAMES, Faction, TurnPhase } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { UI_EVENTS } from '../core/UIEvents';
+import { battleTr } from '../../core/managers/BattleTr';
 import { ActionCommandComposite } from './ActionCommandComposite';
 import type { BattleHUD } from './BattleHUD';
 import { BattleHUDComposite } from './BattleHUDComposite';
@@ -82,6 +83,8 @@ export class BattleScenePanel extends Component {
     /** 上次實際套用的教學浮窗版面簽章；相同則略過寫入，避免每 0.25 秒重排 */
     private _guideLayoutSig = '';
     private _guideHint: OperationHint | null = null;
+    /** 目前沿用中的後備展開卡位置（理想位置放不下時） */
+    private _guideFallbackRect: CoachRect | null = null;
     /** 教學浮窗是否展開中（縮成頁籤或收起不算）；變動時通知 BattleUIBridge 排隊橫幅 */
     private _tutorialCardOpen = false;
     /** 教學浮窗擺放資料（data/battle-coach-placement.json）；載入前／失敗時用內建預設 */
@@ -130,6 +133,7 @@ export class BattleScenePanel extends Component {
         this._guideHost.node.active = !!current;
         if (!current) return;
         this._guideLayoutSig = '';
+        this._guideFallbackRect = null;
         if (!this._guideControlsBound) {
             this._guideControlsBound = true;
             const binder = this._guideHost.binder;
@@ -157,6 +161,7 @@ export class BattleScenePanel extends Component {
         const root = host.node.getComponent(UITransform);
         if (!root) return;
         const obstacles: CoachRect[] = [];
+        const keepClear: CoachRect[] = [];
         let target: Node | null = null;
         const visit = (n: Node, covered = false): void => {
             if (n === host.node || !n.activeInHierarchy) return;
@@ -171,6 +176,7 @@ export class BattleScenePanel extends Component {
                     y: root.height*(1-root.anchorY)-Math.max(a.y,z.y), width: Math.abs(z.x-a.x), height: Math.abs(z.y-a.y) };
                 blocks = battleCoachIsObstacle(n.name, r, root.width, root.height, !!n.getComponent(Label));
                 if (!covered && blocks) obstacles.push(r);
+                if (coachIsKeepClear(n.name, !!n.getComponent(Button), r, root.width, root.height, this._coachConfig)) keepClear.push(r);
             }
             // 已有實體面板邊界時不重複計入其子節點，尤其scroll裁切外的全文Label。
             // 仍遍歷以找到教學框的目標按鈕。
@@ -178,13 +184,23 @@ export class BattleScenePanel extends Component {
         };
         if (this.node.parent) visit(this.node.parent);
         // 部署帶（棋盤部署格）不得被展開卡蓋住，否則拖放落到覆蓋層會部署失敗
-        obstacles.push(...coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height));
+        const text = this._guideText(current);
+        // 卡高隨文字長度放大（上限為畫面可用高度）；仍放不下時文字 Label 以 SHRINK 收尾
+        const coachCfg = fitCoachPlacementToText(this._coachConfig, text, root.width, root.height);
+        const deployZone = coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height);
+        keepClear.push(...deployZone);
         const tabbedStep = !!current.key && this._coachConfig.tabHintKeys.includes(current.key) && this._guideTabOverrideKey !== current.key;
-        const expanded = !this._guideMinimized && !tabbedStep && battleCoachPlacement(root.width,root.height,obstacles,false,this._coachConfig);
+        let expanded: CoachRect | null = null;
+        if (!this._guideMinimized && !tabbedStep) {
+            // 要展開就一定要看得到：理想位置放不下時改用後備位置（不蓋部署格、兵卡與按鈕）
+            expanded = battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],false,coachCfg);
+            this._guideFallbackRect = expanded ? null
+                : coachFallbackPlacement(root.width,root.height,keepClear,obstacles,coachCfg,this._guideFallbackRect);
+            expanded ??= this._guideFallbackRect;
+        }
         const compact = !expanded;
         this._setTutorialCardOpen(!compact);
-        const rect = expanded || battleCoachPlacement(root.width,root.height,obstacles,true,this._coachConfig);
-        const text = this._guideText(current);
+        const rect = expanded || battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],true,coachCfg);
         // 版面與文字都未變就略過寫入（setActives／setTexts／setContentSize／updateAlignment／setPosition 都會觸發重排）
         const tb = (target as Node | null)?.getComponent(UITransform)?.getBoundingBoxToWorld();
         const targetSig = tb ? `${tb.x},${tb.y},${tb.width},${tb.height}` : '-';
@@ -193,6 +209,9 @@ export class BattleScenePanel extends Component {
         this._guideLayoutSig = sig;
         binder?.setActives({ guideCard: !!rect && !compact, guideResume: !!rect && compact });
         binder?.setTexts({ guideText: text });
+        // 文字超出卡面時縮字收在框內（原樣式 RESIZE_HEIGHT 會長出卡外）
+        const bodyLabel = binder?.getNode('guideText')?.getComponent(Label);
+        if (bodyLabel) bodyLabel.overflow = Label.Overflow.SHRINK;
         const panel = binder?.getNode(compact ? 'guideResume' : 'guideCard');
         if (panel && rect) {
             const widget = panel.getComponent(Widget);
@@ -200,6 +219,9 @@ export class BattleScenePanel extends Component {
             panel.getComponent(UITransform)?.setContentSize(rect.width,rect.height);
             // 先排子節點：引擎的 Widget.updateAlignment 會連父節點的（已停用）版面 widget 一起套回，
             // 把位置拉回版面預設的上方置中；所以最後才設定浮窗位置。
+            // 文字框固定在按鈕列上方，放不下就縮字；原樣式的 RESIZE_HEIGHT 會讓首行超出卡片頂端（PROG-2-11115）
+            const guideLabel = binder?.getNode('guideText')?.getComponent(Label);
+            if (guideLabel) guideLabel.overflow = Label.Overflow.SHRINK;
             for (const child of panel.children) child.getComponent(Widget)?.updateAlignment();
             panel.setPosition(rect.x+rect.width/2-root.width*root.anchorX,
                 root.height*(1-root.anchorY)-rect.y-rect.height/2,0);
@@ -483,7 +505,10 @@ export class BattleScenePanel extends Component {
         }
 
         // 日誌補充：標示回合切換
-        const phaseLabel = isPlayerTurn ? '玩家回合' : '等待中…';
-        this.appendLog(`【${phaseLabel}】`);
+        const phaseKey = isPlayerTurn ? 'battle.log.phase_player' : 'battle.log.phase_waiting';
+        const phaseFallback = isPlayerTurn ? '【玩家回合】' : '【等待中…】';
+        const phaseText = services().i18n.t(phaseKey);
+        const phaseLabel = phaseText && phaseText !== phaseKey ? phaseText : phaseFallback;
+        this.appendLog(phaseLabel);
     }
 }

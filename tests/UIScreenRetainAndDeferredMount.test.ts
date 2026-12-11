@@ -155,5 +155,28 @@ export function createUIScreenRetainAndDeferredMountSuite(): TestSuite {
         } finally { cc.director = oldDirector; console.warn = oldWarn; }
     });
 
+    suite.test('換場作廢大廳停放：去非戰場場景時 invalidatePrefix(lobby/)，去戰場不作廢', () => {
+        const calls: string[] = [];
+        const oldDirector = cc.director;
+        cc.director = { loadScene: () => undefined };
+        const oldWarn = console.warn; console.warn = () => undefined;
+        const { uiScreenRetainCache } = require('../assets/scripts/ui/core/CocosScreenRetainAdapter');
+        const cache = uiScreenRetainCache();
+        const originalInvalidate = cache.invalidatePrefix;
+        cache.invalidatePrefix = (prefix: string) => { calls.push(prefix); return 0; };
+        try {
+            const { SceneManager } = require('../assets/scripts/core/managers/SceneManager');
+            const sm = new SceneManager();
+            sm.switchScene('BattleScene');
+            assert.equals('', calls.join(','));
+            sm.switchScene('LoginScene');
+            sm.switchScene('LobbyScene');
+            assert.equals('lobby/,lobby/', calls.join(','));
+        } finally {
+            cache.invalidatePrefix = originalInvalidate;
+            cc.director = oldDirector; console.warn = oldWarn;
+        }
+    });
+
     return suite;
 }

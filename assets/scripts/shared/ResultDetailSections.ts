@@ -61,7 +61,13 @@ export type ResultHeadTranslate = (key: string, zh: string) => string;
  * 譯文與繁中相同時不額外加規則，所以繁中分區結果與改版前一致。
  */
 const HEAD_KEYS: Readonly<Record<'battle' | 'troops' | 'rewards', readonly { key: string; zh: string }[]>> = {
-    battle: [{ key: 'settle.head.battle', zh: '本場戰績' }],
+    battle: [
+        { key: 'settle.head.battle', zh: '本場戰績' },
+        // 戰敗診斷與時限行（PROG-2-11121）：譯文行首也要認得出來，否則非繁中會掉到「其他」區
+        { key: 'battle.defeat.diagnosis_head', zh: '軍師診斷' },
+        { key: 'battle.timeup.head', zh: '時限到' },
+        { key: 'battle.timeup.enemy_head', zh: '敵軍久攻不下' },
+    ],
     troops: [
         { key: 'settle.head.pool', zh: '出征軍勢' },
         { key: 'settle.head.city', zh: '城市兵源' },

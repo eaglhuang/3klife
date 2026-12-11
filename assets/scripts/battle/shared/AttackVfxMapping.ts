@@ -13,7 +13,7 @@ export type AttackVfxKind = 'slash' | 'arrow' | 'thrust' | 'bash' | 'charge';
 export const ATTACK_SLASH_EFFECT_ID = 'p3d_mep_charge_slash';
 
 /** 箭矢貼圖路徑（vfx_core bundle 內，對應登錄表 proj_arrow 的 texPath）。 */
-export const ATTACK_ARROW_TEXTURE_PATH = 'textures/projectile/tex_proj_arrow';
+export const ATTACK_ARROW_TEXTURE_PATH = 'textures/projectile/tex_proj_arrow_v2';
 
 /**
  * 箭矢演出的大小與飛行時間（PROG-2-9364）。

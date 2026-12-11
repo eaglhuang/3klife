@@ -2,7 +2,7 @@
  * LuoyangAcademy — 洛陽太學五經注疏與九品官聲（doc_spec_0306；PROG-2-2012）
  */
 import { assert, TestSuite } from './TestRunner';
-import type { IDeterministicRng } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, type IDeterministicRng } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import {
     ClassicsBook, addClassicsProgress, borrowLuoyangRelic, createLuoyangState, luoyangGraduationRewards, luoyangTrainingMultiplier,
     luoyangVisitCost, petitionClassics, promoteLuoyang, rollLuoyangImpeachment, visitPatron,
@@ -40,9 +40,9 @@ export function createLuoyangAcademySuite(): TestSuite {
 
     suite.test('遺物大彩圈與清議彈劾', () => {
         const s = { ...createLuoyangState(), officialRank: 3 };
-        assert.equals(2.4, borrowLuoyangRelic(s, 12, 'RELIC_JIAOWEI_QIN')!.multiplier);
-        assert.isTrue(borrowLuoyangRelic(s, 13, 'x') === null);
-        assert.isTrue(borrowLuoyangRelic({ ...s, officialRank: 5 }, 24, 'x') === null);
+        assert.equals(2.4, borrowLuoyangRelic(s, ACADEMY_MIDTERM_TURN, 'RELIC_JIAOWEI_QIN')!.multiplier);
+        assert.isTrue(borrowLuoyangRelic(s, ACADEMY_MIDTERM_TURN + 1, 'x') === null);
+        assert.isTrue(borrowLuoyangRelic({ ...s, officialRank: 5 }, ACADEMY_COMING_OF_AGE_TURN, 'x') === null);
         const im = rollLuoyangImpeachment(s, hitRng(true), 't1');
         assert.isTrue(im.impeached);
         assert.equals(5, im.state.officialRank);

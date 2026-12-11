@@ -5,6 +5,8 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     TALLY_FRAME_TIER_IDS,
+    TALLY_RAINBOW_PERIOD_SEC,
+    tallyRainbowTint,
     resolveTallyFrameTier,
     tallyFrameTierRank,
     validateTallyFrameTiers,
@@ -38,6 +40,8 @@ import {
     tallyCardHeightFor,
     tallyColumnStackHeight,
     tallyColumnWidth,
+    tallyRarityRightInset,
+    TALLY_GRAIN_COST_RGBA,
 } from '../assets/scripts/core/systems/TallyPanelLayout';
 import { CARD_TAP_MAX_MOVE, isCardTap } from '../assets/scripts/ui/components/DeployDragDebug';
 import { withTallyCardTextFallback } from '../assets/scripts/core/systems/TallyCardStyle';
@@ -45,6 +49,8 @@ import { placeTallyPeek } from '../assets/scripts/core/systems/TallyPeekLayout';
 import type { DeployShortfall } from '../assets/scripts/core/systems/SortieDeployScripts';
 import {
     QA_MIXED_TALLY_SPECS,
+    parseQaTallyPage,
+    qaMixedPageSpecIndexes,
     applyQaMixedShortfall,
     buildQaMixedTallyCards,
     parseQaTallyMode,
@@ -203,11 +209,11 @@ export function createTallyPanelUiSuite(): TestSuite {
     });
 
     // ── 快覽內容 ──────────────────────────────────────────────────────────────
-    suite.test('快覽：沒有出征帳本時，投入兵力與糧耗取虎符資料表（單一來源），限調 1 隊', () => {
-        const c = buildTallyPeek({ name: '陷陣營', tier: 'UR', starLevel: 5, shortfall: null, effectText: '突擊：首擊必中', pending: false }, t);
+    suite.test('快覽：沒有出征帳本時，投入兵力取帶虎符實扣值（依品階）、糧耗取實際扣糧，限調 1 隊', () => {
+        const c = buildTallyPeek({ name: '陷陣營', unitType: 'infantry', tier: 'UR', starLevel: 5, shortfall: null, effectText: '突擊：首擊必中', pending: false }, t);
         assert.equals('陷陣營', c.title);
         assert.equals('投入兵力 1,500', c.lines[0]);
-        assert.equals('糧耗 185 斛／次', c.lines[1]);
+        assert.equals('糧耗 10 斛／次', c.lines[1]);
         assert.equals('全場限調遣 1 隊', c.lines[2]);
         assert.equals('突擊：首擊必中', c.lines[3]);
         assert.equals(4, c.lines.length);
@@ -215,7 +221,7 @@ export function createTallyPanelUiSuite(): TestSuite {
 
     suite.test('快覽：有出征帳本取實際需求；缺兵缺糧附缺口；殼戰法顯示效果待補', () => {
         const sf = describeDeployShortfall(stateWith({ poolCurrent: 100, food: 5 }), { troopType: 'infantry' });
-        const c = buildTallyPeek({ name: '民兵', tier: 'R', starLevel: 1, shortfall: sf, effectText: '', pending: true }, t);
+        const c = buildTallyPeek({ name: '民兵', unitType: 'infantry', tier: 'R', starLevel: 1, shortfall: sf, effectText: '', pending: true }, t);
         assert.contains(c.lines.join('|'), '效果待補');
         assert.contains(c.lines.join('|'), `投入兵力 ${formatTallyNumber(sf.troops.need)}`);
         assert.contains(c.lines.join('|'), `缺 ${sf.troops.gap} 兵`);
@@ -257,6 +263,22 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.equals('1.5k', formatGapShort(1500));
         assert.equals('2k', formatGapShort(2000));
         assert.equals('0', formatGapShort(-5));
+    });
+
+    suite.test('缺口徽章：顯示時品階字右側內縮讓出徽章，不顯示回到版面預設 12', () => {
+        assert.equals(12, tallyRarityRightInset(26, false));
+        // 徽章右緣內側 = 26 - 26/4 = 19.5，再留 4
+        assert.equals(23.5, tallyRarityRightInset(26, true));
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        assert.contains(src, 'tallyRarityRightInset(SHORT_BADGE_SIZE, info !== null)');
+    });
+
+    suite.test('糧耗字色：規格鮮黃高亮（RGBA 255,226,92），缺糧仍改紅', () => {
+        assert.equals(255, TALLY_GRAIN_COST_RGBA[0]);
+        assert.equals(226, TALLY_GRAIN_COST_RGBA[1]);
+        assert.equals(92, TALLY_GRAIN_COST_RGBA[2]);
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        assert.contains(src, 'foodLabel.color = status.food.gap > 0 ? DEPLOY_SHORT_COLOR : GRAIN_COST_COLOR;');
     });
 
     suite.test('缺口徽章：卡面不再有蓋住卡名的紅色缺額帶（原始碼不含 ShortBand 節點）', () => {
@@ -424,6 +446,42 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.equals(7, TALLY_FRAME_TIER_IDS.filter((id) => tiers.includes(id)).length);
         QA_MIXED_TALLY_SPECS.forEach((spec, i) => assert.equals(spec.frameTier, tiers[i]));
         assert.equals(7, new Set(cards.map((card) => card.uid)).size);
+    });
+
+    suite.test('QA mixed 輪播：兩頁各 4 格、合起來涵蓋七階，兵種逐格對齊手牌（PROG-2-11007）', () => {
+        const theme = readJson('assets/resources/ui-spec/tiger-tally-card-theme.json') as TallyCardTheme;
+        const hand = ['cavalry', 'infantry', 'shield', 'archer'];
+        const seen = new Set<string>();
+        for (const page of [0, 1]) {
+            const cards = buildQaMixedTallyCards(hand, page);
+            assert.equals(4, cards.length);
+            assert.equals(hand.join(','), cards.map((c) => c.troopType).join(','));
+            for (const c of cards) seen.add(resolveTallyFrameTier(theme.frameTierRules, c.quality, c.stars ?? 1));
+        }
+        assert.equals(TALLY_FRAME_TIER_IDS.join(','), TALLY_FRAME_TIER_IDS.filter((id) => seen.has(id)).join(','));
+        assert.equals(JSON.stringify([3, 4, 5, 6]), JSON.stringify(qaMixedPageSpecIndexes(1)));
+        assert.equals(JSON.stringify([0, 1, 2, 3]), JSON.stringify(qaMixedPageSpecIndexes(2)));
+        assert.equals(7, buildQaMixedTallyCards().length);
+        assert.equals(1, parseQaTallyPage('?qaTallyPage=1'));
+        assert.equals(0, parseQaTallyPage('?qaTallyPage=9'));
+        assert.equals(0, parseQaTallyPage(null));
+    });
+
+    suite.test('彩階描邊：色相隨時間循環、週期一圈、光暈錯開、非法輸入不炸（PROG-2-11007）', () => {
+        const a = tallyRainbowTint(0);
+        assert.equals(255, a[3]);
+        assert.equals(a.join(','), tallyRainbowTint(TALLY_RAINBOW_PERIOD_SEC).join(','));
+        assert.isTrue(a.join(',') !== tallyRainbowTint(1).join(','));
+        assert.isTrue(a.join(',') !== tallyRainbowTint(0, 0.5).join(','));
+        const seen = new Set<string>();
+        for (let t = 0; t < TALLY_RAINBOW_PERIOD_SEC; t += 0.125) {
+            const c = tallyRainbowTint(t);
+            assert.isTrue(c.every((n) => n >= 0 && n <= 255 && Number.isInteger(n)));
+            seen.add(c.join(','));
+        }
+        assert.isTrue(seen.size >= 24);
+        assert.equals(a.join(','), tallyRainbowTint(Number.NaN).join(','));
+        assert.isTrue(tallyRainbowTint(-1).every((n) => n >= 0 && n <= 255));
     });
 
     suite.test('QA 驗收資料：qaTally 參數解析（mixed／basic／off）', () => {

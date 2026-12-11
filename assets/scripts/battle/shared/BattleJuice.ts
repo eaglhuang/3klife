@@ -75,6 +75,8 @@ export interface AttackEase {
 export interface UltReleaseSpec { hitStopSec: number; minHitStopSec: number; maxHitStopSec: number; shake: ShakeTierName | null; flashSec: number; flashAlpha: number }
 
 export interface BattleJuiceConfig {
+  /** 走路起伏的窄螢幕放大（PROG-2-11073） */
+  walkBob: { narrowMaxFrameWidthPx: number; narrowScale: number };
   hitStop: {
     enabled: boolean;
     normalSec: number;
@@ -251,8 +253,9 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
       slam: { fontPx: 110, startScale: 2.6, popSec: 0.14, holdSec: 0.45, fadeSec: 0.25, color: [255, 226, 140], offsetYPx: -40 },
       shake: 'heavy',
     },
-    ultRelease: { hitStopSec: 0.1, minHitStopSec: 0.08, maxHitStopSec: 0.12, shake: 'light', flashSec: 0.08, flashAlpha: 0.85 },
+    ultRelease: { hitStopSec: 0.1, minHitStopSec: 0.08, maxHitStopSec: 0.12, shake: 'light', flashSec: 0.08, flashAlpha: 0.5 },
   },
+  walkBob: { narrowMaxFrameWidthPx: 900, narrowScale: 1.45 },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },
   floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9, evictFadeSec: 0.16, anchorSlotCap: 5, anchorEvictFadeSec: 0.1, spreadEnabled: false, spreadStepYPx: 34, spreadStepXPx: 34, spreadMaxTries: 4, spreadMarginPx: 4 },
@@ -348,6 +351,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
   const sp = isRec(src.sparks) ? src.sparks : {};
   const bp = isRec(src.burstPalette) ? src.burstPalette : {};
   const bt = isRec(src.bladeTrail) ? src.bladeTrail : {};
+  const wb = isRec(src.walkBob) ? src.walkBob : {};
   const ct = isRec(src.cast) ? src.cast : {};
   const ctp = isRec(ct.profiles) ? ct.profiles : {};
   const ai = isRec(src.afterimage) ? src.afterimage : {};
@@ -413,6 +417,10 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       profiles: Object.fromEntries(CAST_PROFILES.map(k => [k, castProfileSpec(ctp[k], d.cast.profiles[k])])) as Record<CastProfile, CastProfileSpec>,
       ult: ultCastSpec(ct.ult, d.cast.ult),
       ultRelease: ultReleaseSpec(ct.ultRelease, d.cast.ultRelease),
+    },
+    walkBob: {
+      narrowMaxFrameWidthPx: num(wb.narrowMaxFrameWidthPx, 0, 4000, d.walkBob.narrowMaxFrameWidthPx),
+      narrowScale: num(wb.narrowScale, 1, 3, d.walkBob.narrowScale),
     },
     bladeTrail: {
       enabled: bool(bt.enabled, d.bladeTrail.enabled), maxActive: Math.round(num(bt.maxActive, 1, 16, d.bladeTrail.maxActive)),
@@ -580,7 +588,16 @@ export function floatSpreadTuning(cfg: BattleJuiceConfig = activeJuice): { enabl
 export function floatOffset(kind: 'normal' | 'heavy' | 'crit', cfg: BattleJuiceConfig = activeJuice): { x: number; y: number } {
   const f = cfg.floatPop;
   if (!f.enabled) return { x: 0, y: 0 };
-  return kind === 'normal' ? { x: f.normalOffsetXPx, y: f.normalOffsetYPx } : { x: f.critOffsetXPx, y: f.critOffsetYPx };
+  // 只有暴擊用暴擊偏移；重擊不是暴擊，與一般共用一般偏移（原本重擊誤落到暴擊分支）
+  return kind === 'crit' ? { x: f.critOffsetXPx, y: f.critOffsetYPx } : { x: f.normalOffsetXPx, y: f.normalOffsetYPx };
+}
+
+/** 受擊數字時單位縮放的目標值：先脹再回基準；基準由呼叫端給定，不讀當下可能仍在 tween 中的縮放。 */
+export function valueScalePunchTargets(base: { x: number; y: number; z: number }): { inScale: { x: number; y: number; z: number }; outScale: { x: number; y: number; z: number } } {
+  return {
+    inScale: { x: base.x * 1.15, y: base.y * 0.9, z: base.z * 1.15 },
+    outScale: { x: base.x, y: base.y, z: base.z },
+  };
 }
 
 /** 受擊後退距離倍率（依命中種類：爆擊、奧義退更遠）；關閉時為 1（舊版距離）。 */
@@ -638,6 +655,14 @@ export function sampleAttackLunge(t: number, a: AttackEase): number {
 /** 攻擊三段緩動目前採用的參數；關閉回 null（維持舊版）。 */
 export function attackEaseFor(cfg: BattleJuiceConfig = activeJuice): AttackEase | null {
   return cfg.ease.enabled ? cfg.ease.attack : null;
+}
+
+/**
+ * 是否播放攻擊前搖位移（PROG-2-11432）：步兵照舊；弓兵、騎兵原本沒有前搖，補上最小版，
+ * 但減少動態開啟時不播。只影響畫面位移，不影響判定、頓格與傷害時序。純函式。
+ */
+export function shouldPlayAttackLunge(isArcherOrCavalry: boolean, reduceMotion: boolean): boolean {
+  return !isArcherOrCavalry || !reduceMotion;
 }
 
 /** 單位移動一段的緩動名：靜止起步用 startEase，行進中接續用 continueEase；關閉時 linear（舊版）。 */

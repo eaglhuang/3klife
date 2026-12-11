@@ -9,11 +9,12 @@
  *
  * Unity 對照：HUD 上一個小 Badge prefab，點擊送出 OpenQuickView 事件。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, Sprite, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Sprite, UITransform, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { DEFAULT_BATTLE_SUPPORT_ROW, clipTextToWidth, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { designToScreenScale, enemyChipExtraHit } from '../core/TouchTargetMin';
 
 const { ccclass } = _decorator;
 
@@ -30,6 +31,7 @@ export class BattleEnemyStrategistChip extends Component {
     private _gfx: Graphics | null = null;
     private _avatar: Sprite | null = null;
     private _label: Label | null = null;
+    private _hit: Node | null = null;
     private _seq = 0;
     private _avatarId: string | null = null;
 
@@ -86,6 +88,7 @@ export class BattleEnemyStrategistChip extends Component {
         const widget = this.node.getComponent(Widget)!;
         widget.top = cfg.enemyChipTop; widget.right = cfg.enemyChipRight;
         widget.updateAlignment();
+        this._layoutExtraHit();
         const g = this._gfx!;
         g.clear();
         const fill = new Color().fromHEX(cfg.enemyChipFill); fill.a = 220;
@@ -115,6 +118,32 @@ export class BattleEnemyStrategistChip extends Component {
             if (seq !== this._seq || !frame || !this._avatar?.isValid) return;
             this._avatar.spriteFrame = frame;
         }).catch(() => undefined);
+    }
+
+    /** 窄螢幕 chip 只有約 15px 高：另掛一塊透明熱區子節點，視覺不變（PROG-2-11210） */
+    private _layoutExtraHit(): void {
+        const frame = view.getFrameSize();
+        const design = view.getDesignResolutionSize();
+        const cfg = this._cfg;
+        // 這塊只在寬螢幕比例的手機啟用（FIXED_HEIGHT），倍率以高為準
+        const scale = designToScreenScale(frame.width, frame.height, design.width, design.height, false);
+        const box = enemyChipExtraHit(view.getVisibleSize().width, scale,
+            { width: cfg.enemyChipWidth, height: cfg.enemyChipHeight, top: cfg.enemyChipTop, right: cfg.enemyChipRight });
+        if (!box) { if (this._hit) this._hit.active = false; return; }
+        if (!this._hit) {
+            const hit = new Node('TouchHit');
+            hit.layer = this.node.layer;
+            this.node.addChild(hit);
+            hit.addComponent(UITransform);
+            hit.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+                event.propagationStopped = true; // 不再冒泡到 chip，避免開兩次
+                this._onTap();
+            }, this);
+            this._hit = hit;
+        }
+        this._hit.active = true;
+        this._hit.getComponent(UITransform)!.setContentSize(box.size, box.size);
+        this._hit.setPosition(box.x, box.y, 0);
     }
 
     /** 敵方版快覽：未知項顯示「???」（GeneralQuickViewTexts 對 isEnemy 的遮蔽規則） */

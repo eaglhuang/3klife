@@ -69,14 +69,14 @@ export function createFirstBattleBriefHintsSuite(): TestSuite {
         }
     });
 
-    suite.test('文案精簡：四步各一句、不超過 60 字；zh-TW 後備文字與 i18n 一致，含看軍勢與放招', () => {
+    suite.test('文案精簡：四步各一句、不超過 60 字；zh-TW 後備文字與 i18n 一致，含看兵力與放招', () => {
         const zh = JSON.parse(read('assets/resources/i18n/zh-TW.json')) as Record<string, string>;
         for (const step of ['clash', 'ultimate', 'victory', 'retreat'] as const) {
             const message = OPERATION_GUIDE[step].message;
             assert.isTrue(message.length <= 60, `${step} ${message.length}`);
             assert.equals(message, zh[`battle.guide.step.${step}`]);
         }
-        assert.isTrue(OPERATION_GUIDE.clash.message.includes('軍勢'));
+        assert.isTrue(OPERATION_GUIDE.clash.message.includes('兵力'));
         assert.isTrue(OPERATION_GUIDE.ultimate.message.includes('放招'));
     });
 

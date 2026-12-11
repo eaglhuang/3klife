@@ -22,7 +22,7 @@ import {
     stepDirector,
     tickUnscaled,
     type Tickable,
-} from '../assets/scripts/battle/views/BattleTimeScale';
+} from '../assets/scripts/core/systems/BattleTimeScale';
 
 function fakeTarget(): Tickable & { seen: number[] } {
     const seen: number[] = [];

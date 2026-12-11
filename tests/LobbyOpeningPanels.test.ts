@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { LobbyOpeningPanels, type LobbyOpeningPanelPorts, type LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
+import { topRarityGeneralId } from '../assets/scripts/core/dialogue/RecruitLineSpeech';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService, PLAYER_SAVE_KEY } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -156,6 +157,58 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         await f.panels.nextTutorial();
         assert.isFalse(tutorial.node.active);
     });
+    suite.test('開局後最高稀有度的新武將說一句 recruit_intro（PROG-2-11302）；toast 在宿命池關閉之後', async () => {
+        const f = fixture();
+        const toasts: string[] = [];
+        const asked: string[] = [];
+        const order: string[] = [];
+        f.ports.recruitIntroLine = async id => { asked.push(id); return `${id} 來報到`; };
+        f.ports.showToast = message => { order.push('toast'); toasts.push(message); };
+        f.ports.closeDestinyPool = () => { order.push('close'); const h = f.hosts.get('DestinyOpeningHost'); if (h) h.node.active = false; };
+        await f.panels.mountDestiny();
+        f.panels.openDestiny();
+        await flush();
+        await flush();
+        const rolled = f.hosts.get('DestinyOpeningHost')!.texts.rolled.split(',');
+        f.click('DestinyOpeningHost', 'btnDestinyConfirm');
+        await flush();
+        await flush();
+        assert.equals(1, asked.length, '只問一位');
+        assert.equals(topRarityGeneralId(rolled, f.ports.generals()), asked[0], '問的是本輪稀有度最高的一位');
+        assert.equals(`${asked[0]} 來報到`, toasts.join('|'));
+        assert.equals('close,toast', order.join(','));
+    });
+
+    suite.test('招募台詞取不到或來源拋錯時不出 toast，開場照常完成', async () => {
+        const empty = fixture();
+        const emptyToasts: string[] = [];
+        empty.ports.recruitIntroLine = async () => null;
+        empty.ports.showToast = message => { emptyToasts.push(message); };
+        await empty.panels.mountDestiny();
+        empty.panels.openDestiny();
+        await flush();
+        await flush();
+        empty.click('DestinyOpeningHost', 'btnDestinyConfirm');
+        await flush();
+        await flush();
+        assert.equals(0, emptyToasts.length);
+        assert.isTrue(empty.events.includes('destiny-locked'));
+
+        const throwing = fixture();
+        const throwToasts: string[] = [];
+        throwing.ports.recruitIntroLine = async () => { throw new Error('io'); };
+        throwing.ports.showToast = message => { throwToasts.push(message); };
+        await throwing.panels.mountDestiny();
+        throwing.panels.openDestiny();
+        await flush();
+        await flush();
+        throwing.click('DestinyOpeningHost', 'btnDestinyConfirm');
+        await flush();
+        await flush();
+        assert.equals(0, throwToasts.length);
+        assert.isTrue(throwing.events.includes('destiny-locked'));
+    });
+
     suite.test('開局存檔失敗時教學保持隱藏；重試選將成功後才刷新顯示', async () => {
         const f = fixture();
         let fail = true;

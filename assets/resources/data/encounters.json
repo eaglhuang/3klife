@@ -2,6 +2,7 @@
   "encounters": [
     {
       "id": "encounter-001",
+      "recommendedSlotCount": 2,
       "name": "虎牢關之戰",
       "chainId": "changban-chain",
       "order": 1,
@@ -32,6 +33,7 @@
     },
     {
       "id": "encounter-002",
+      "recommendedSlotCount": 2,
       "name": "長板坡突圍",
       "chainId": "changban-chain",
       "order": 2,
@@ -62,6 +64,7 @@
     },
     {
       "id": "theme-canyon-wakou",
+      "recommendedSlotCount": 2,
       "name": "瓦口隘之戰",
       "chainId": "four-themes-chain",
       "order": 1,
@@ -95,6 +98,7 @@
     },
     {
       "id": "theme-flood-fancheng",
+      "recommendedSlotCount": 2,
       "name": "水淹七軍",
       "chainId": "four-themes-chain",
       "order": 2,
@@ -126,6 +130,7 @@
     },
     {
       "id": "theme-night-ruxu",
+      "recommendedSlotCount": 2,
       "name": "濡須夜劫營",
       "chainId": "four-themes-chain",
       "order": 3,
@@ -157,6 +162,7 @@
     },
     {
       "id": "theme-ambush-bowang",
+      "recommendedSlotCount": 3,
       "name": "博望坡伏兵",
       "chainId": "four-themes-chain",
       "order": 4,
@@ -188,6 +194,7 @@
     },
     {
       "id": "extreme-lu-bu",
+      "recommendedSlotCount": 3,
       "name": "天下征鋒・呂布",
       "aiDifficulty": "hell",
       "extreme": true,
@@ -213,6 +220,7 @@
     },
     {
       "id": "extreme-cao-cao",
+      "recommendedSlotCount": 3,
       "name": "天下征鋒・曹操",
       "aiDifficulty": "hell",
       "extreme": true,
@@ -238,6 +246,7 @@
     },
     {
       "id": "extreme-guan-yu",
+      "recommendedSlotCount": 3,
       "name": "天下征鋒・關羽",
       "aiDifficulty": "hell",
       "extreme": true,
@@ -263,6 +272,7 @@
     },
     {
       "id": "defense-tier-1",
+      "recommendedSlotCount": 2,
       "name": "年終守城・初",
       "theme": "守城",
       "battleKind": "defense",
@@ -291,6 +301,7 @@
     },
     {
       "id": "defense-tier-2",
+      "recommendedSlotCount": 3,
       "name": "年終守城・中",
       "theme": "守城",
       "battleKind": "defense",
@@ -319,6 +330,7 @@
     },
     {
       "id": "defense-tier-3",
+      "recommendedSlotCount": 3,
       "name": "年終守城・終",
       "theme": "守城",
       "battleKind": "defense",

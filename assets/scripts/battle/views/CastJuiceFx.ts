@@ -13,6 +13,8 @@
 import { Color, Graphics, Label, Node, UIOpacity, UITransform, isValid, view } from 'cc';
 import { getBattleJuice, sampleSlam, ultDimAlpha, ultDimTotalSec, type SlamSample } from '../shared/BattleJuice';
 import { ultFlashAlphaAt } from '../shared/UltReleaseBeat';
+import { decorativeFxEnabled, slamSampleTime } from '../shared/ReduceMotionGate';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 
 const DIM_NODE = 'CastJuiceDim';
 const SLAM_NODE = 'CastJuiceSlam';
@@ -101,7 +103,8 @@ export class CastJuiceFx {
     }
     if (this.slamT >= 0) {
       this.slamT += step;
-      const s = sampleSlam(this.slamT, cfg.slam, this.slamSample);
+      // 減少動態：大字跳過彈出縮放段，直接以定位大小顯示並淡出
+      const s = sampleSlam(slamSampleTime(this.slamT, cfg.slam.popSec, loadReduceMotionPref()), cfg.slam, this.slamSample);
       if (!s.active || !this.slamNode || !this.slamOpacity) this.stopSlam();
       else { this.slamNode.setScale(s.scale, s.scale, 1); this.slamOpacity.opacity = Math.round(255 * s.alpha); }
     }
@@ -127,6 +130,8 @@ export class CastJuiceFx {
   }
 
   private playDim(): void {
+    // 減少動態：暗幕是純裝飾，不生成（奧義大字與衝擊仍照播）
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return;
     const parent = this.getParent();
     if (!parent || !isValid(parent)) return;
     if (!this.dimNode || !isValid(this.dimNode)) {

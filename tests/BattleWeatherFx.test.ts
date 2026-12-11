@@ -12,6 +12,11 @@ import {
     WEATHER_LINE_PX_MIN,
     WEATHER_LINE_PX_PER_FRAME_H,
     WeatherFxConfig,
+    WEATHER_MIN_STREAK_PX,
+    collectStreaksByTone,
+    isBlobOnScreen,
+    isDotDrawable,
+    weatherDrawLoad,
     applySmallScreen,
     clampStreakTail,
     createFlashState,
@@ -294,6 +299,83 @@ export function createBattleWeatherFxSuite(): TestSuite {
         const sunLow = resolveWeatherFxSpec(CONFIG, 'SUNNY', 'low')!;
         assert.isTrue(sunLow.dots!.count <= 15, `晴天手機 low 浮塵 ≤ 15（實際 ${sunLow.dots!.count}）`);
         assert.isTrue(sunLow.dots!.count <= WEATHER_FX_MAX_DOTS, '未超過小點硬上限');
+    });
+
+    suite.test('粒子上限由 json limits 控制；缺欄位或填壞用預設常數（PROG-2-11010）', () => {
+        assert.equals(WEATHER_FX_MAX_STREAKS, CONFIG.limits.maxStreaks);
+        assert.equals(WEATHER_FX_MAX_DOTS, CONFIG.limits.maxDots);
+        assert.equals(WEATHER_FX_MAX_BLOBS, CONFIG.limits.maxBlobs);
+        const bare = parseWeatherFxConfig({ weathers: {} })!;
+        assert.equals(WEATHER_FX_MAX_STREAKS, bare.limits.maxStreaks);
+        const bad = parseWeatherFxConfig({ weathers: {}, limits: { maxStreaks: 0, maxDots: 'x', maxBlobs: 3.9 } })!;
+        assert.equals(WEATHER_FX_MAX_STREAKS, bad.limits.maxStreaks);
+        assert.equals(WEATHER_FX_MAX_DOTS, bad.limits.maxDots);
+        assert.equals(3, bad.limits.maxBlobs);
+        const tight = parseWeatherFxConfig({ countScale: 1, limits: { maxStreaks: 20 }, weathers: { X: { streaks: { count: 99 } } } })!;
+        assert.equals(20, resolveWeatherFxSpec(tight, 'X', 'high')!.streaks!.count);
+    });
+
+    suite.test('減少動態：粒子數與重繪圖元都下降、推進間隔至少 30Hz；種類不變（PROG-2-11010）', () => {
+        for (const code of Object.values(Weather)) {
+            for (const tier of ['high', 'low'] as const) {
+                const base = resolveWeatherFxSpec(CONFIG, code, tier)!;
+                const rm = resolveWeatherFxSpec(CONFIG, code, tier, { reduceMotion: true })!;
+                assert.isTrue(rm.stepIntervalSec >= CONFIG.reduceMotion.stepIntervalSec, `${code}/${tier} 間隔`);
+                assert.equals(!!base.streaks, !!rm.streaks, `${code}/${tier} 線條種類不變`);
+                assert.equals(!!base.dots, !!rm.dots, `${code}/${tier} 小點種類不變`);
+                assert.equals(!!base.blobs, !!rm.blobs, `${code}/${tier} 霧團種類不變`);
+                assert.equals(!!base.ripples, !!rm.ripples, `${code}/${tier} 漣漪種類不變`);
+                assert.equals(!!base.tint, !!rm.tint, `${code}/${tier} 色罩不變`);
+                assert.equals(!!base.flash, !!rm.flash, `${code}/${tier} 雷閃不變`);
+                assert.isTrue(weatherDrawLoad(rm).total <= weatherDrawLoad(base).total, `${code}/${tier} 圖元不增`);
+                if (rm.streaks) assert.equals(base.streaks!.color.r, rm.streaks.color.r, '顏色不變');
+            }
+        }
+        const rain = resolveWeatherFxSpec(CONFIG, Weather.Rain, 'high')!;
+        const rainRm = resolveWeatherFxSpec(CONFIG, Weather.Rain, 'high', { reduceMotion: true })!;
+        assert.isTrue(weatherDrawLoad(rainRm).total < weatherDrawLoad(rain).total * 0.6, '雨天減少動態圖元明顯下降');
+    });
+
+    suite.test('粒子分檔剔除：透明或夾制後趨近 0 的線條不畫；其餘一趟分到三檔（PROG-2-11010）', () => {
+        const spec = resolveWeatherFxSpec(CONFIG, Weather.Rain, 'high')!;
+        const ps = spawnWeatherParticles(spec, W, H, 7);
+        const buckets: number[][] = [[], [], []];
+        const n = collectStreaksByTone(ps, spec.streaks!, W / 2, H / 2, buckets);
+        assert.equals(buckets[0].length + buckets[1].length + buckets[2].length, n);
+        assert.isTrue(n <= ps.streaks.length && n > 0);
+        // 重用同一組陣列：第二次呼叫不累加
+        assert.equals(n, collectStreaksByTone(ps, spec.streaks!, W / 2, H / 2, buckets));
+        assert.equals(n, buckets[0].length + buckets[1].length + buckets[2].length);
+        // 頭停在右上角且往右上伸的尾巴夾回角落 → 長度 0 → 剔除
+        const corner = { ...ps, streaks: [{ x: W / 2, y: H / 2, len: 30, speed: 1000, tone: 1 }] };
+        const flat = { ...spec.streaks!, angleDeg: 0 };
+        assert.equals(0, collectStreaksByTone(corner, flat, W / 2, H / 2, buckets));
+        assert.isTrue(WEATHER_MIN_STREAK_PX > 0);
+        // 整檔透明度為 0 不畫
+        const clear = { ...spec.streaks!, alpha: { min: 0, max: 0 } };
+        assert.equals(0, collectStreaksByTone(ps, clear, W / 2, H / 2, buckets));
+    });
+
+    suite.test('小點透明不畫、霧團完全離畫面不更新（PROG-2-11010）', () => {
+        const spec = resolveWeatherFxSpec(CONFIG, 'SUNNY', 'high')!;
+        const ps = spawnWeatherParticles(spec, W, H, 3);
+        assert.isTrue(ps.dots.every((p) => isDotDrawable(spec.dots!, p)), '正常小點都畫');
+        assert.isTrue(!isDotDrawable(spec.dots!, { ...ps.dots[0], alpha: 0 }), '全透明不畫');
+        const blob = { x: 0, y: 0, size: 800, alpha: 0.2, vx: 0, vy: 0, phase: 0 };
+        assert.isTrue(isBlobOnScreen(blob, W / 2, H / 2));
+        assert.isTrue(!isBlobOnScreen({ ...blob, x: W }, W / 2, H / 2), '遠在畫面外');
+    });
+
+    suite.test('更新步進：同種子同步長結果一致，粒子數量不變（PROG-2-11010）', () => {
+        const spec = resolveWeatherFxSpec(CONFIG, Weather.Thunder, 'low', { reduceMotion: true })!;
+        const a = spawnWeatherParticles(spec, W, H, 11);
+        const b = spawnWeatherParticles(spec, W, H, 11);
+        for (let i = 0; i < 30; i++) {
+            stepWeatherParticles(a, spec, W, H, 1 / 30);
+            stepWeatherParticles(b, spec, W, H, 1 / 30);
+        }
+        assert.equals(a.streaks.length, spec.streaks!.count);
+        assert.equals(JSON.stringify(a.streaks), JSON.stringify(b.streaks));
     });
 
     return suite;

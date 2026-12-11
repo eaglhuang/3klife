@@ -327,6 +327,33 @@
             "height": 60,
             "text": "天下 8 方勢力",
             "styleSlot": "hub.label.small"
+          },
+          {
+            "type": "button",
+            "name": "BtnCitySwitch",
+            "id": "btnCitySwitch",
+            "widget": {
+              "top": 10,
+              "right": 12
+            },
+            "width": 112,
+            "height": 40,
+            "skinSlot": "hub.cat.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "CitySwitchLabel",
+                "id": "citySwitchLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 30,
+                "text": "換城",
+                "styleSlot": "hub.label.small"
+              }
+            ]
           }
         ]
       },

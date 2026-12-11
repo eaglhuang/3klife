@@ -5,6 +5,11 @@
 > 1. 他國 AI 的 `troops` 欄位語意收斂為 `City_Troops / 城市兵源`，代表可撥給出征的軍事庫存，不等於人口。
 > 2. AI 出征時同樣使用 `Sortie_Troop_Pool = min(主將帶兵上限, AI 城市兵源, 關卡上限)`；戰後依戰損回扣城市兵源。
 > 3. AI 決策中的「兵力不足」應讀為城市兵源不足或主將帶兵上限不足，不再使用抽象戰備值。
+>
+> **2026-12-11 裁決（Q-SRV-04-4，PROG-2-11679）**
+>
+> 1. 出兵門檻以 `docs/遊戲規格文件/系統規格書/他國AI軍事擴張決策門檻與五軸目標效用評估規格書.md (doc_spec_0491)`（RAI-05）與 `core/systems/RivalExpansion.ts` 的 `0.75` 為準，本書舊值 0.6 已改。0.75 是暫定平衡值，最終數值等 AI 全真實沙盤跑出各國每季交戰率後由企劃定；改值即發新配表版本（`configVer`），伺服器依命令記錄的版本重演。
+> 2. 勢力名單一律以 `core/systems/RivalNations.ts` `NATION_DEFS` 的 14 國為準（使用者 2026-12-09 裁定），本書或舊文件寫 8 國之處以此為準。
 # 治理模式他國 AI 系統（Governance Mode Rival AI System）
 
 > 本文件定義非玩家勢力（他國 AI）在治理模式中的資源管理、擴張決策、外交行為與武將經營邏輯。
@@ -170,7 +175,8 @@ function AI_EvaluateExpansion(nation: AINation): ExpansionDecision {
     //       + 0.15 × (我方情報 / 100)            // 情報越多越有信心
 
     const best = scored.sort((a, b) => b.score - a.score)[0];
-    if (best.score >= 0.6) return ATTACK(best.nation);
+    // 2026-12-11 修訂（Q-SRV-04-4）：0.6 → 0.75，依 RAI-05（doc_spec_0491）與 RivalExpansion.ts 現況；暫定值
+    if (best.score >= 0.75) return ATTACK(best.nation);
     return HOLD;
 }
 
@@ -764,3 +770,9 @@ function getMissionIntelBand(intValue: number): number {
 ## 敵軍基礎兵種 AI 傾向表
 - **盾兵 AI**：強烈傾向「相鄰站位」與「抱團」，以獲得陣型加成，但也因此容易被玩家的【火燒連環】計策剋制。
 - **騎兵 AI**：強烈傾向「直線衝鋒」切入後排，玩家可利用【水淹圍堵】計策的強制退後功能破壞其衝擊力。
+
+## 諸侯宣戰打玩家與失城（12/09 使用者裁決，PROG-2-11453）
+
+- **諸侯可以宣戰打玩家**（宣戰時機沿用 12/09 早裁決：第二年起；其餘細節見盟軍／外交相關規格，本節不重述）。
+- **玩家戰敗會失去城池**，被占的城**可以再打回來**（奪回戰走一般出征流程）。
+- **武將不死**：戰敗失城時我方武將不會因此死亡，沿用「我方主將被擒」處置（俘虜處理系統 §L）。

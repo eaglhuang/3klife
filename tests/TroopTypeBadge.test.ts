@@ -17,9 +17,7 @@ const CALL_SITES = [
     'assets/scripts/battle/views/UnitRenderer.ts',
     'assets/scripts/ui/components/TigerTallyComposite.ts',
     'assets/scripts/ui/components/TigerTallyDetailComposite.ts',
-    'assets/scripts/ui/components/TigerTallyPanel.ts',
     'assets/scripts/ui/components/UnitInfoComposite.ts',
-    'assets/scripts/ui/components/UnitInfoPanel.ts',
     'assets/scripts/ui/components/EliteTroopCodexComposite.ts',
 ];
 

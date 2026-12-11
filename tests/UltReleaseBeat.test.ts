@@ -26,6 +26,14 @@ export function createUltReleaseBeatSuite(): TestSuite {
         assert.isTrue(beat.flashSec > 0 && beat.flashAlpha > 0 && beat.flashAlpha <= 1);
     });
 
+    suite.test('減少動態：不震動、白閃峰值降到 0.4 倍、頓幀保留；峰值不超過 0.5', () => {
+        const normal = planUltReleaseBeat(clone());
+        const rm = planUltReleaseBeat(clone(), true);
+        assert.isTrue(normal.flashAlpha <= 0.5, `${normal.flashAlpha}`);
+        assert.isTrue(rm.shake === null && near(rm.hitStopSec, normal.hitStopSec));
+        assert.isTrue(near(rm.flashAlpha, normal.flashAlpha * 0.4), `${rm.flashAlpha}`);
+    });
+
     suite.test('頓幀秒數夾在 min～max：超出範圍時收回區間內', () => {
         const cfg = clone();
         cfg.cast.ultRelease.hitStopSec = 0.5;

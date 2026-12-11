@@ -150,19 +150,19 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.notEquals(first.prngSeedHex, other.prngSeedHex);
     });
 
-    suite.test('打斷點：第 12 回合前期中考評、第 24 回合前弱冠禮、36 回合後結業', () => {
+    suite.test('打斷點：第 18 回合前期中考評、第 27 回合前弱冠禮、36 回合後結業', () => {
         let state = createAcademySnapshot(ADMISSION);
         const seen: string[] = [];
         for (let guard = 0; guard < 200 && !state.graduated; guard++) {
             if (state.pendingInterrupt && state.pendingInterrupt !== 'SEASON_EVENT') seen.push(`${state.pendingInterrupt}@${state.currentTurn}`);
             state = resolveAcademyAction(state, nextAction(state));
         }
-        assert.equals('MIDTERM@12,COMING_OF_AGE@24,GRADUATION@36', seen.join(','));
+        assert.equals('MIDTERM@18,COMING_OF_AGE@27,GRADUATION@36', seen.join(','));
         assert.equals('STRENGTH', state.midtermPolicy);
         assert.equals(ACADEMY_GENERIC_RITE_OPTIONS[0], state.learnedTactics[0]);
         // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
-        const milestones = ['訓練失敗', '學府事件', '期中達標', '期中未達標'];
-        assert.equals('期中考評,弱冠加冠禮,大考結業', state.chronicles.map((c) => c.title).filter((t) => milestones.indexOf(t) < 0).join(','));
+        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER'];
+        assert.equals('MIDTERM_CHOICE,COMING_OF_AGE,GRADUATION', state.chronicles.map((c) => c.kind).filter((k) => milestones.indexOf(k as string) < 0).join(','));
     });
 
     suite.test('有打斷點時只接受 RESOLVE_INTERRUPT，選項必須在候選中', () => {
@@ -173,7 +173,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.throws(() => resolveAcademyAction(waiting, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'NOPE' }));
         const resolved = resolveAcademyAction(waiting, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'NOURISH' });
         assert.equals(null, resolved.pendingInterrupt);
-        assert.equals(12, resolved.currentTurn);
+        assert.equals(18, resolved.currentTurn);
         assert.equals('MIDTERM', waiting.pendingInterrupt, '輸入快照不得被改動');
     });
 
@@ -192,7 +192,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
             state = resolveAcademyAction(state, action, LUCKY_GIMMICK);
         }
         assert.isTrue(found, '固定種子下應出現重大共鳴');
-        assert.contains(state.chronicles.map((c) => c.title).join(','), '重大共鳴');
+        assert.contains(state.chronicles.map((c) => c.kind).join(','), 'RESONANCE');
     });
 
     suite.test('AUTO 模式：打斷點由引擎代選，一路跑完不需處理', () => {
@@ -246,7 +246,9 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
 
     suite.test('TC-CORE-03：作弊級彩圈下，單項 ≤500、總量 ≤2000', () => {
         const cheat: IAcademyGimmickHandler = { ...LUCKY_GIMMICK, onTrain: () => ({ statBonusPct: 5000, extraEnergyCost: -100, gimmickLogs: [] }) };
-        let state = createAcademySnapshot({ ...ADMISSION, controlMode: AcademyControlMode.AUTO }, cheat);
+        // 只驗訓練路徑的上限：女神祈禱（每維 ≤500、未夾總量 2000）另有測試，這裡不掛學年累計
+        const { yearTrainByStat: _t, yearRingByStat: _r, ...noTally } = createAcademySnapshot({ ...ADMISSION, controlMode: AcademyControlMode.AUTO }, cheat);
+        let state = noTally as AcademyStateSnapshot;
         for (let guard = 0; guard < 200 && !state.graduated; guard++) {
             state = resolveAcademyAction(state, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[guard % 5] }, cheat);
             for (const key of ACADEMY_STAT_KEYS) assert.isTrue(state.stats[key] <= ACADEMY_STAT_CAP);
@@ -286,7 +288,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(3, mgr.commit({ actionType: 'REST' }).currentTurn);
     });
 
-    suite.test('TC-CORE-02：期中考評等待時中斷，重啟停在第 12 回合待選，計數 +1', () => {
+    suite.test('TC-CORE-02：期中考評等待時中斷，重啟停在第 18 回合待選，計數 +1', () => {
         const store = new MemoryStore();
         const mgr = new AcademyAntiSLManager(store);
         mgr.begin(createAcademySnapshot(ADMISSION));
@@ -298,7 +300,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         // 進程中斷：不呼叫 acknowledge，直接用同一份存檔重建
         const restarted = new AcademyAntiSLManager(store).recover()!;
         assert.isTrue(restarted.recovered);
-        assert.equals(12, restarted.snapshot.currentTurn);
+        assert.equals(18, restarted.snapshot.currentTurn);
         assert.equals('MIDTERM', restarted.snapshot.pendingInterrupt);
         assert.equals(1, restarted.snapshot.sessionCrashCounter);
         assert.isFalse(restarted.warning);
@@ -350,7 +352,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
 
     suite.test('精力充足（> 70）的訓練不擲骰，不會失敗', () => {
         const next = resolveAcademyAction(createAcademySnapshot(ADMISSION), { actionType: 'TRAIN', targetStat: 'str' });
-        assert.equals(0, next.chronicles.filter((c) => c.title === '訓練失敗').length);
+        assert.equals(0, next.chronicles.filter((c) => c.kind === 'TRAIN_FAILED').length);
     });
 
     suite.test('精力耗盡時訓練會失敗：失敗零增益，但精力照扣；同一輸入結果相同', () => {
@@ -360,9 +362,9 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
             // 季事件是待處理打斷點，先選第一項（其加成不計入訓練本身）
             if (snap.pendingInterrupt === 'SEASON_EVENT') snap = resolveAcademyAction(snap, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: snap.interruptOptions[0] });
             const beforeTotal = academyStatTotal(snap.stats);
-            const beforeFailures = snap.chronicles.filter((c) => c.title === '訓練失敗').length;
+            const beforeFailures = snap.chronicles.filter((c) => c.kind === 'TRAIN_FAILED').length;
             snap = resolveAcademyAction(snap, { actionType: 'TRAIN', targetStat: 'str' });
-            const failedNow = snap.chronicles.filter((c) => c.title === '訓練失敗').length > beforeFailures;
+            const failedNow = snap.chronicles.filter((c) => c.kind === 'TRAIN_FAILED').length > beforeFailures;
             if (failedNow) {
                 failures++;
                 assert.equals(beforeTotal, academyStatTotal(snap.stats));
@@ -395,23 +397,23 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(gainHigh > gainLow);
     });
 
-    suite.test('第 12 回合期中達標（五維合計 ≥ 120）：各項 +5、心情 +10，寫入「期中達標」', () => {
-        const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 11, stats: { str: 60, lea: 60, int: 60, pol: 60, cha: 60 } };
+    suite.test('第 18 回合期中達標（五維合計 ≥ 615）：各項 +5、心情 +10，寫入「期中達標」', () => {
+        const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
-        assert.equals(1, next.chronicles.filter((c) => c.title === '期中達標').length);
-        assert.equals(0, next.chronicles.filter((c) => c.title === '期中未達標').length);
-        assert.equals(65, next.stats.str);
+        assert.equals(1, next.chronicles.filter((c) => c.kind === 'MIDTERM_MET').length);
+        assert.equals(0, next.chronicles.filter((c) => c.kind === 'MIDTERM_MISSED').length);
+        assert.equals(129, next.stats.str);
         assert.equals((rich.mood as number) + 8 + 10, next.mood);
     });
 
-    suite.test('第 12 回合期中未達標：精力 −20、心情 −10，沒有五維獎勵', () => {
-        const poor = { ...createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), currentTurn: 11, stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } };
+    suite.test('第 18 回合期中未達標：精力 −20、心情 −10，沒有五維獎勵', () => {
+        const poor = { ...createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), currentTurn: 17, stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } };
         const next = resolveAcademyAction(poor, { actionType: 'REST' });
         // 休息隨機回 40～60（規格 §28），期中未達標再扣 20：50 + [40,60] − 20
         const { min: gainMin, max: gainMax } = ACADEMY_GROWTH_RULES.energy.restGain;
         assert.isTrue(next.energy >= 50 + gainMin - 20 && next.energy <= 50 + gainMax - 20, `精力 ${next.energy} 不在預期區間`);
-        assert.equals(1, next.chronicles.filter((c) => c.title === '期中未達標').length);
+        assert.equals(1, next.chronicles.filter((c) => c.kind === 'MIDTERM_MISSED').length);
         assert.equals(10, next.stats.str);
         assert.equals((poor.mood as number) + 8 - 10, next.mood);
     });
@@ -425,7 +427,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         const after = resolveAcademyAction(at5, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: at5.interruptOptions[0] });
         assert.equals(null, after.pendingInterrupt);
         assert.equals(eventId, after.seasonEventDoneIds?.[0]);
-        assert.equals(1, after.chronicles.filter((c) => c.title === '學府事件').length);
+        assert.equals(1, after.chronicles.filter((c) => c.kind === 'SEASON_EVENT').length);
         assert.equals(JSON.stringify(resolveAcademyAction(at5, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: at5.interruptOptions[0] })), JSON.stringify(after));
     });
 
@@ -442,7 +444,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         const next = resolveAcademyAction(waiting, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'WITNESS' });
         assert.equals(null, next.pendingInterrupt);
         assert.equals(0, next.interruptOptions.length);
-        assert.equals(0, next.chronicles.filter((c) => c.title === '學府事件').length);
+        assert.equals(0, next.chronicles.filter((c) => c.kind === 'SEASON_EVENT').length);
         assert.equals(5, next.currentTurn);
         // 可以繼續推進，不會被擋住
         const moved = resolveAcademyAction(next, { actionType: 'REST' });
@@ -500,12 +502,147 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(null, dueSeasonEventIndex(36, [0, 1, 2, 3]));
     });
 
-    suite.test('期中達標門檻（midtermGoalMet）：五維合計 119 未達、120 達標；門檻取自規則表', () => {
-        assert.equals(120, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
-        assert.isFalse(midtermGoalMet({ str: 24, lea: 24, int: 24, pol: 24, cha: 23 }));
-        assert.isTrue(midtermGoalMet({ str: 24, lea: 24, int: 24, pol: 24, cha: 24 }));
-        assert.isTrue(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 120 }));
+    suite.test('期中達標門檻（midtermGoalMet）：五維合計 614 未達、615 達標；門檻取自規則表', () => {
+        assert.equals(615, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
+        assert.isFalse(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 122 }));
+        assert.isTrue(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 123 }));
+        assert.isTrue(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 124 }));
         assert.isFalse(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 0 }));
+    });
+
+    suite.test('季事件抽取（注入假 rng）：抽取器收到的權重即規則表權重，已抽過的不進權重表，結果對應同一件', () => {
+        const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool;
+        const proto = AcademyRng.prototype as unknown as { pickWeighted: (weights: readonly number[], salt: string) => number };
+        const hadOwn = Object.prototype.hasOwnProperty.call(proto, 'pickWeighted');
+        const original = proto.pickWeighted;
+        const seen: number[][] = [];
+        // 假 rng：固定選最後一項，並記下引擎實際傳入的權重陣列
+        proto.pickWeighted = function (weights: readonly number[]): number {
+            seen.push([...weights]);
+            return weights.length - 1;
+        };
+        try {
+            const at5 = resolveAcademyAction({ ...createAcademySnapshot(ADMISSION), currentTurn: 4 }, { actionType: 'REST' });
+            assert.lengthEquals(1, seen);
+            assert.equals(JSON.stringify(pool.map((e) => e.weight)), JSON.stringify(seen[0]));
+            assert.equals(pool[pool.length - 1].id, at5.seasonEventPending);
+            // 第 0 件已抽過：權重表只剩其餘件，且結果仍對應表中最後一件
+            const at5b = resolveAcademyAction({ ...createAcademySnapshot(ADMISSION), currentTurn: 4, seasonEventDoneIds: [pool[0].id] }, { actionType: 'REST' });
+            assert.equals(2, seen.length);
+            assert.equals(JSON.stringify(pool.slice(1).map((e) => e.weight)), JSON.stringify(seen[1]));
+            assert.equals(pool[pool.length - 1].id, at5b.seasonEventPending);
+        } finally {
+            if (hadOwn) proto.pickWeighted = original;
+            else delete (proto as Partial<typeof proto>).pickWeighted;
+        }
+    });
+
+    suite.test('季事件權重分布：權重 4 的件抽中比例明顯高於權重 1 的件，權重 0 的件從不被抽（300 次，每次不同入學種子）', () => {
+        const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool;
+        const originalWeights = pool.map((e) => e.weight);
+        const zeroId = pool[0].id;
+        const heavyId = pool[1].id;
+        pool[0].weight = 0;
+        pool[1].weight = 4;
+        const counts: Record<string, number> = {};
+        try {
+            for (let i = 0; i < 300; i++) {
+                const snap = resolveAcademyAction({ ...createAcademySnapshot({ ...ADMISSION, childId: `child-w-${i}` }), currentTurn: 4 }, { actionType: 'REST' });
+                const id = snap.seasonEventPending ?? '';
+                counts[id] = (counts[id] ?? 0) + 1;
+            }
+        } finally {
+            pool.forEach((e, idx) => { e.weight = originalWeights[idx]; });
+        }
+        assert.equals(0, counts[zeroId] ?? 0, '權重 0 的季事件不應被抽中');
+        const heavy = counts[heavyId] ?? 0;
+        // 期望次數 = 300 × 4 /（4 + 其餘可抽件數×1）；池子擴充時依池大小計算下限，只防止權重失效
+        const others = pool.length - 2;
+        const expectedHeavy = (300 * 4) / (4 + others);
+        assert.greaterOrEqual(Math.floor(expectedHeavy * 0.6), heavy);
+        for (const e of pool) {
+            if (e.id === heavyId || e.id === zeroId) continue;
+            assert.isTrue(heavy > (counts[e.id] ?? 0), `${e.id} 抽中 ${counts[e.id] ?? 0} 次，不應不低於高權重件的 ${heavy} 次`);
+        }
+    });
+
+    suite.test('季事件屬性上限：單項 ≤500、總量 ≤2000，超出的增量被截掉，不溢出', () => {
+        const pending: AcademyStateSnapshot = {
+            ...createAcademySnapshot(ADMISSION),
+            currentTurn: 5,
+            pendingInterrupt: 'SEASON_EVENT',
+            seasonEventPending: 'SE_STUDY_CIRCLE',
+            interruptOptions: ['A', 'B'],
+            seasonEventsDrawn: [0],
+            // 總量 1999：int 只剩 1 點空間；lea 已達單項上限 500
+            stats: { str: 500, lea: 500, int: 499, pol: 300, cha: 200 },
+        };
+        // 選項 A：int +4、lea +2、mood +2
+        const after = resolveAcademyAction(pending, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'A' });
+        assert.equals(500, after.stats.int);
+        assert.equals(500, after.stats.lea);
+        assert.equals(500, after.stats.str);
+        for (const key of ACADEMY_STAT_KEYS) assert.isTrue(after.stats[key] <= ACADEMY_STAT_CAP, `${key} 超過單項上限`);
+        assert.isTrue(academyStatTotal(after.stats) <= ACADEMY_STAT_TOTAL_CAP, '五維總量超過上限');
+    });
+
+    suite.test('季事件心情上下限：結算後心情夾在 0～100，不溢出也不為負', () => {
+        const settle = (mood: number, eventId: string, optionId: string): AcademyStateSnapshot => {
+            const pending: AcademyStateSnapshot = {
+                ...createAcademySnapshot(ADMISSION),
+                currentTurn: 5,
+                pendingInterrupt: 'SEASON_EVENT',
+                seasonEventPending: eventId,
+                interruptOptions: ['A', 'B'],
+                seasonEventsDrawn: [0],
+                mood,
+            };
+            return resolveAcademyAction(pending, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: optionId });
+        };
+        // 上限：99 + 2 → 100；100 + 8 → 仍為 100（SE_STUDY_CIRCLE 選項 B，moodDelta +8）
+        assert.equals(100, settle(99, 'SE_STUDY_CIRCLE', 'A').mood);
+        assert.equals(100, settle(100, 'SE_STUDY_CIRCLE', 'B').mood);
+        // 下限：3 − 6 → 0；0 − 6 → 仍為 0（SE_LAMP_NIGHT 選項 A，moodDelta −6）
+        assert.equals(0, settle(3, 'SE_LAMP_NIGHT', 'A').mood);
+        assert.equals(0, settle(0, 'SE_LAMP_NIGHT', 'A').mood);
+        // 一般範圍不被夾動：61 − 6 → 55
+        assert.equals(55, settle(61, 'SE_LAMP_NIGHT', 'A').mood);
+    });
+
+    suite.test('舊存檔沒有季事件欄位：讀取與繼續訓練不報錯，事件狀態為預設值，且照常在第 5 回合抽事件', () => {
+        const store = new MemoryStore();
+        new AcademyAntiSLManager(store).begin(createAcademySnapshot(ADMISSION));
+        // 模擬舊版存檔：移除季事件三個欄位後落盤
+        const record = JSON.parse(store.data ?? 'null') as AcademySaveRecord;
+        delete record.committed.seasonEventsDrawn;
+        delete record.committed.seasonEventPending;
+        delete record.committed.seasonEventDoneIds;
+        store.data = JSON.stringify(record);
+
+        const mgr = new AcademyAntiSLManager(store);
+        const recovered = mgr.recover();
+        assert.isTrue(recovered !== null, '舊存檔應可讀取');
+        let state = recovered!.snapshot;
+        // 讀取後：沒有已抽紀錄、沒有待處理事件、沒有已完成事件
+        assert.equals(0, (state.seasonEventsDrawn ?? []).length);
+        assert.isTrue((state.seasonEventPending ?? null) === null);
+        assert.equals(0, (state.seasonEventDoneIds ?? []).length);
+        // 繼續訓練直到第 5 回合抽到季事件，不拋錯
+        // 每步 commit 後照既有流程 acknowledge，否則下一步會因未確認被拒
+        for (let guard = 0; guard < 20 && !(state.seasonEventsDrawn ?? []).includes(0); guard++) {
+            state = mgr.commit(nextAction(state));
+            state = mgr.acknowledge();
+        }
+        assert.isTrue((state.seasonEventsDrawn ?? []).includes(0), '第 0 季事件應在第 5 回合抽到');
+        assert.equals('SEASON_EVENT', state.pendingInterrupt);
+        // 結算後照常推進，事件寫入已完成與學府事件紀錄
+        state = mgr.commit({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: state.interruptOptions[0] });
+        state = mgr.acknowledge();
+        assert.equals(1, (state.seasonEventDoneIds ?? []).length);
+        assert.equals(1, state.chronicles.filter((c) => c.kind === 'SEASON_EVENT').length);
+        const turnBefore = state.currentTurn;
+        state = mgr.commit({ actionType: 'TRAIN', targetStat: 'int' });
+        assert.isTrue(state.currentTurn > turnBefore, '繼續訓練後應推進回合');
     });
 
     return suite;

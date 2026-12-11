@@ -36,7 +36,7 @@ export function formatLineageText(text: LineageTreeText, translate: LineageTextT
     return out;
 }
 
-function addNode(parent: Node, name: string, x: number, y: number, width: number, height: number): Node {
+export function addLineageNode(parent: Node, name: string, x: number, y: number, width: number, height: number): Node {
     let node = parent.getChildByName(name);
     if (!node) {
         node = new Node(name);
@@ -49,8 +49,8 @@ function addNode(parent: Node, name: string, x: number, y: number, width: number
     return node;
 }
 
-function labelOf(parent: Node, name: string, x: number, y: number, width: number, height: number, fontSize: number, color: Color): Label {
-    const node = addNode(parent, name, x, y, width, height);
+export function lineageLabel(parent: Node, name: string, x: number, y: number, width: number, height: number, fontSize: number, color: Color): Label {
+    const node = addLineageNode(parent, name, x, y, width, height);
     const label = node.getComponent(Label) ?? node.addComponent(Label);
     label.overflow = Label.Overflow.SHRINK;
     label.enableWrapText = true;
@@ -62,7 +62,7 @@ function labelOf(parent: Node, name: string, x: number, y: number, width: number
     return label;
 }
 
-function drawFrame(node: Node, width: number, height: number, fill: Color, border: Color): void {
+export function drawLineageFrame(node: Node, width: number, height: number, fill: Color, border: Color): void {
     const graphics = node.getComponent(Graphics) ?? node.addComponent(Graphics);
     graphics.clear();
     graphics.fillColor = fill;
@@ -73,24 +73,45 @@ function drawFrame(node: Node, width: number, height: number, fill: Color, borde
     graphics.stroke();
 }
 
-/** 把一格的資料寫進節點（節點已存在則只改內容）。 */
-function paintCell(root: Node, cell: LineageTreeCell, x: number, y: number, size: LineageCellSize, translate: LineageTextTranslator): void {
+/** 一張人物卡要畫的內容（文字已翻好）。 */
+export interface LineageCardContent {
+    empty: boolean;
+    gender: 'male' | 'female';
+    name: string;
+    title: string;
+    summary: string;
+}
+
+/** 把一張卡寫進節點（節點已存在則只改內容）；傳承頁與道場頁共用。 */
+export function paintLineageCard(root: Node, nodeName: string, content: LineageCardContent, x: number, y: number, size: LineageCellSize): Node {
     const { width, height, nameFont, subFont } = size;
-    const cellNode = addNode(root, `LineageCell_${cell.slot}`, x, y, width, height);
-    const frameColor = cell.empty ? FRAME_EMPTY : cell.gender === 'female' ? FRAME_FEMALE : FRAME_MALE;
-    const frame = addNode(cellNode, 'Frame', 0, 0, width, height);
-    drawFrame(frame, width, height, cell.empty ? EMPTY_FILL : CELL_FILL, frameColor);
+    const cellNode = addLineageNode(root, nodeName, x, y, width, height);
+    const frameColor = content.empty ? FRAME_EMPTY : content.gender === 'female' ? FRAME_FEMALE : FRAME_MALE;
+    const frame = addLineageNode(cellNode, 'Frame', 0, 0, width, height);
+    drawLineageFrame(frame, width, height, content.empty ? EMPTY_FILL : CELL_FILL, frameColor);
 
     const inner = width - 12;
     const top = height * 0.28;
-    const name = labelOf(cellNode, 'Name', 0, height * 0.12, inner, height * 0.3, nameFont, cell.empty ? TEXT_EMPTY : TEXT_MAIN);
-    name.string = cell.empty ? '' : (cell.name ?? '');
+    const name = lineageLabel(cellNode, 'Name', 0, height * 0.12, inner, height * 0.3, nameFont, content.empty ? TEXT_EMPTY : TEXT_MAIN);
+    name.string = content.empty ? '' : content.name;
 
-    const title = labelOf(cellNode, 'Title', 0, top, inner, height * 0.2, subFont, TEXT_TITLE);
-    title.string = cell.title ? formatLineageText(cell.title, translate) : '';
+    const title = lineageLabel(cellNode, 'Title', 0, top, inner, height * 0.2, subFont, TEXT_TITLE);
+    title.string = content.title;
 
-    const summary = labelOf(cellNode, 'Summary', 0, -height * 0.26, inner, height * 0.3, subFont, cell.empty ? TEXT_EMPTY : TEXT_SUB);
-    summary.string = formatLineageText(cell.summary, translate);
+    const summary = lineageLabel(cellNode, 'Summary', 0, -height * 0.26, inner, height * 0.3, subFont, content.empty ? TEXT_EMPTY : TEXT_SUB);
+    summary.string = content.summary;
+    return cellNode;
+}
+
+/** 傳承頁的一格 → 卡片內容。 */
+function paintCell(root: Node, cell: LineageTreeCell, x: number, y: number, size: LineageCellSize, translate: LineageTextTranslator): void {
+    paintLineageCard(root, `LineageCell_${cell.slot}`, {
+        empty: cell.empty,
+        gender: cell.gender,
+        name: cell.name ?? '',
+        title: cell.title ? formatLineageText(cell.title, translate) : '',
+        summary: formatLineageText(cell.summary, translate),
+    }, x, y, size);
 }
 
 /**
@@ -100,7 +121,7 @@ function paintCell(root: Node, cell: LineageTreeCell, x: number, y: number, size
 export function paintLineageTreePage(host: Node, vm: LineageTreePageViewModel, translate: LineageTextTranslator): Node {
     const hostW = host.getComponent(UITransform)?.width ?? 0;
     const hostH = host.getComponent(UITransform)?.height ?? 0;
-    const root = addNode(host, LINEAGE_TREE_PAGE_NODE_NAME, 0, 0, hostW, hostH);
+    const root = addLineageNode(host, LINEAGE_TREE_PAGE_NODE_NAME, 0, 0, hostW, hostH);
     const size = lineageCellSize(hostW, hostH);
 
     for (const cell of vm.cells) {

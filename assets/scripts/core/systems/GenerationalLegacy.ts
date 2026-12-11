@@ -16,6 +16,8 @@ import type { GeneralConfig } from '../models/GeneralUnit';
 import type { MentorCard } from '../models/MentorCard';
 import { EssayCardCategory, type YingchuanMentorDef } from './nurture/YingchuanAcademy';
 import type { AcademyStateSnapshot } from './nurture/AcademyTypes';
+import type { AncestralStars } from './nurture/AcademyInheritAndMarks';
+import { tacticBlockReason } from './nurture/AcademySkillPointLedger';
 
 export type LegacyStatKey = 'str' | 'int' | 'lea' | 'pol' | 'cha';
 const LEGACY_STATS: readonly LegacyStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
@@ -43,6 +45,8 @@ export interface ILegendaryMentorCard {
     statBonusPct: Partial<Record<LegacyStatKey, number>>;
     /** 起始羈絆：嫡系血親 50，否則 0 */
     initialAffinity: number;
+    /** 萃取時被 tacticBlockReason 擋下（奧義只能由事件取得）而跳過的戰法；沒有擋到就是空陣列 */
+    skippedTacticIds?: string[];
 }
 
 export interface LegacyExtractOptions {
@@ -69,13 +73,17 @@ export function topTwoLegacyStats(g: GeneralConfig): [LegacyStatKey, LegacyStatK
 export function extractLegendaryMentor(card: Readonly<MentorCard>, opts: LegacyExtractOptions): ILegendaryMentorCard {
     const g = card.generalSnapshot;
     const [first, second] = topTwoLegacyStats(g);
-    const tactic = opts.tacticId ?? g.learnedTactics?.[0] ?? null;
+    // 傳承入口守門：奧義只能由事件取得，被 tacticBlockReason 擋下的跳過，取第一個可傳的戰法
+    const candidates = opts.tacticId ? [opts.tacticId] : (g.learnedTactics ?? []);
+    const skippedTacticIds = candidates.filter((id) => tacticBlockReason(id) !== null);
+    const tactic = candidates.find((id) => tacticBlockReason(id) === null) ?? null;
     return {
         mentorId: `MENTOR_ANCESTOR_${card.sourceGeneralId}`,
         sourceGeneralUid: card.sourceGeneralId,
         generalName: `${card.name}（先祖）`,
         finalRank: g.generalRank ?? 0,
         inherentTacticId: tactic || null,
+        skippedTacticIds,
         inherentTraitId: opts.traitId ?? g.coreFactorTag ?? null,
         statBonusPct: { [first]: LEGACY_TUNING.topStatBonusPct, [second]: LEGACY_TUNING.secondStatBonusPct },
         initialAffinity: opts.isBloodline ? LEGACY_TUNING.ancestralBond : 0,
@@ -156,6 +164,15 @@ export function attachLegacySupport(state: AcademyStateSnapshot, mentors: readon
     }
     const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
     next.legacySupport = { statBonusPct, traitSeeds };
+    return next;
+}
+
+/** 入學第 1 回合行動前寫入祖位星數（先祖遺風開獎用）；沒有祖先資料就原樣回傳。輸入快照不會被改動 */
+export function attachAncestralStars(state: AcademyStateSnapshot, stars: AncestralStars | null): AcademyStateSnapshot {
+    if (!stars) return state;
+    if (state.currentTurn !== 1 || state.stepIndex !== 0) throw new Error('祖位星數只能在入學第 1 回合行動前寫入');
+    const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
+    next.legacySupport = { ...(next.legacySupport ?? { statBonusPct: {}, traitSeeds: [] }), ...stars };
     return next;
 }
 

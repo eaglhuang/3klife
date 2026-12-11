@@ -1,7 +1,11 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { resolveLocalizedString } from './LocaleFallback';
+import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
+
+/** 語系分檔目錄（相對 resources）；檔名 {群}.{locale}.json，見 I18nPartsMerge.ts */
+const PART_DIR = 'i18n/parts';
 
 /**
  * 語系代碼 — 可隨時擴充；對應 resources/i18n/{locale}.json 的檔名
@@ -156,11 +160,18 @@ export class I18nSystem {
         const assets: LocaleAssets = { strings: {}, fonts: {} };
 
         // 字串資源（必要，找不到時回退為空字典）
+        let mainStrings: Record<string, string> = {};
         try {
-            assets.strings = await this.loadJson<Record<string, string>>(`i18n/${locale}`);
+            mainStrings = await this.loadJson<Record<string, string>>(`i18n/${locale}`);
         } catch {
             UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 找不到語系字串 resources/i18n/${locale}.json，t(key) 將直接回傳 key`);
         }
+
+        // 語系分檔（resources/i18n/parts/*.{locale}.json）併入主檔；主檔優先
+        const parts = await this.loadPartFiles();
+        const merged = mergeLocalePartStrings(locale, parts, mainStrings);
+        merged.warnings.forEach(w => UCUFLogger.warn(LogCategory.DATA, w));
+        assets.strings = merged.strings;
 
         // 語系字型（選配，找不到時靜默略過，使用系統字型）
         const fontRoles: FontRole[] = ['body', 'title'];
@@ -184,6 +195,20 @@ export class I18nSystem {
         const roles: FontRole[] = ['body', 'title'];
         roles.forEach(role => assets.fonts[role]?.decRef());
         assets.fonts = {};
+    }
+
+    /** 載入 resources/i18n/parts/ 下所有語系分檔；目錄不存在時回傳空陣列 */
+    private loadPartFiles(): Promise<PartFile[]> {
+        return new Promise((resolve) => {
+            resources.loadDir(PART_DIR, JsonAsset, (err, assets) => {
+                if (err || !assets) {
+                    UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 無法載入語系分檔 resources/${PART_DIR}：${err ?? 'empty'}`);
+                    resolve([]);
+                    return;
+                }
+                resolve(assets.map(asset => ({ name: asset.name, strings: asset.json as Record<string, string> })));
+            });
+        });
     }
 
     private loadJson<T>(path: string): Promise<T> {

@@ -1,0 +1,11 @@
+{
+  "TREATY.reason.UNKNOWN_NATION": "その国は見つかりません",
+  "TREATY.reason.ALREADY_ALLIED": "すでに同盟を結んでいます",
+  "TREATY.reason.FALLEN": "相手国はすでに滅亡しています",
+  "TREATY.reason.AT_WAR": "まだ交戦中です",
+  "TREATY.reason.RELATION_TOO_LOW": "まだ関係が足りません",
+  "TREATY.reason.ALLIANCE_FULL": "同盟の枠がいっぱいです",
+  "TREATY.reason.PROPOSAL_BLOCKED": "相手は今は話し合う気がありません",
+  "TREATY.reason.REJOIN_BLOCKED": "脱退したばかりなので、まだ再加入できません",
+  "TREATY.reason.NOT_ALLIED": "まだ同盟関係ではありません"
+}

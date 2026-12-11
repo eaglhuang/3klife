@@ -1,0 +1,22 @@
+{
+  "schemaId": "atm.taskImportEvidence",
+  "specVersion": "0.1.0",
+  "generatedAt": "2026-12-08T04:00:35.456Z",
+  "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-11152.md",
+  "taskCount": 1,
+  "writtenPaths": [
+    ".atm/history/tasks/PROG-2-11152.json"
+  ],
+  "taskIds": [
+    "PROG-2-11152"
+  ],
+  "sourceTraces": [
+    {
+      "workItemId": "PROG-2-11152",
+      "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-11152.md",
+      "sectionTitle": "PROG-2-11152",
+      "headingLine": 28,
+      "hash": "fb7d4f616b2e3e4d"
+    }
+  ]
+}

@@ -11,8 +11,18 @@ import { _decorator, Label, Tween, tween, UIOpacity } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { ENEMY_THINKING_BREATH, enemyThinkingText } from '../../core/systems/EnemyThinkingView';
+import { services } from '../../core/managers/ServiceLoader';
 
 const { ccclass } = _decorator;
+
+const ENEMY_THINKING_KEY = 'battle.enemy_thinking';
+
+/** 依目前語系取「敵軍行動中」基底字；鍵缺譯時回到繁中原文 */
+function localizedThinkingText(elapsedSec: number): string {
+    const translated = services().i18n?.t(ENEMY_THINKING_KEY);
+    const base = translated && translated !== ENEMY_THINKING_KEY ? translated : '敵軍行動中';
+    return enemyThinkingText(elapsedSec, base);
+}
 
 @ccclass('EnemyThinkingComposite')
 export class EnemyThinkingComposite extends CompositePanel {
@@ -56,14 +66,14 @@ export class EnemyThinkingComposite extends CompositePanel {
     protected update(dt: number): void {
         if (!this._visible || !this._label) return;
         this._elapsedSec += dt;
-        const text = enemyThinkingText(this._elapsedSec);
+        const text = localizedThinkingText(this._elapsedSec);
         if (this._label.string !== text) this._label.string = text;
     }
 
     private _start(): void {
         this._stop();
         this._elapsedSec = 0;
-        if (this._label) this._label.string = enemyThinkingText(0);
+        if (this._label) this._label.string = localizedThinkingText(0);
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
         const { minOpacity, maxOpacity, halfPeriodSec } = ENEMY_THINKING_BREATH;
         opacity.opacity = maxOpacity;

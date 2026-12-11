@@ -46,3 +46,12 @@ export function pickAttackClip(style: AttackStyle, generic: ActionClip, hasAnima
   if (name && hasAnimation(name)) return { name, loop: false, duration: generic.duration };
   return generic;
 }
+
+/**
+ * 指定分動作名版（PROG-2-11072）：兵種攻擊檔案（TroopAttackProfile）直接指定要播哪個既有分動作，
+ * 例如工兵重砸借盾擊、醫護點刺借突刺；骨架沒有該動作或沒指定時退回通用攻擊動作。
+ */
+export function pickAttackClipByName(name: string | null | undefined, generic: ActionClip, hasAnimation: (name: string) => boolean): ActionClip {
+  if (name && hasAnimation(name)) return { name, loop: false, duration: generic.duration };
+  return generic;
+}

@@ -9,6 +9,9 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
+    battleSkillSourceLabel,
+    buildBattleSkillAimingMessage,
+    buildBattleSkillUsedMessage,
     battleSkillCategoryIds,
     battleSkillCategoryKey,
     battleSkillEffectKey,
@@ -17,6 +20,8 @@ import {
     getBattleSkillPresentation,
     setBattleSkillNameTranslator,
 } from '../assets/scripts/shared/BattleSkillPresentation';
+import { Faction } from '../assets/scripts/shared/CommonEnums';
+import { SkillSourceType } from '../assets/scripts/shared/SkillRuntimeContract';
 
 const CJK_IDEOGRAPH = /[一-鿿]/;
 
@@ -164,6 +169,67 @@ export function createBattleSkillNamesSuite(): TestSuite {
         const unknown = getBattleSkillPresentation('no-such-skill');
         assert.equals('【戰術】no-such-skill 生效', unknown.effectStatus);
         assert.equals('戰術', unknown.categoryZh);
+    });
+
+    suite.test('奧義／戰法字樣與戰況文案的 i18n 鍵四語系齊全', () => {
+        const keys = [
+            'battle.skill_source.ultimate',
+            'battle.skill_source.tactic',
+            'battle.skill_used.player',
+            'battle.skill_used.enemy',
+            'battle.skill_aim',
+            'battle.skill_enemy_ultimate',
+            'battle.skill_enemy_tactic',
+        ];
+        for (const locale of LOCALES) {
+            const table = localeTable(locale);
+            for (const key of keys) {
+                assert.isTrue(typeof table[key] === 'string' && table[key].length > 0, `${locale} 缺 ${key}`);
+            }
+        }
+    });
+
+    suite.test('zh-TW 奧義／戰法字樣與戰況文案維持原文（顯示不變）', () => {
+        const zh = localeTable('zh-TW');
+        setBattleSkillNameTranslator((key, ...args) => {
+            const text = zh[key] ?? key;
+            return args.reduce((acc, value, index) => acc.split(`{${index}}`).join(value), text);
+        });
+        try {
+            assert.equals('奧義', battleSkillSourceLabel(SkillSourceType.Ultimate));
+            assert.equals('戰法', battleSkillSourceLabel(SkillSourceType.SeedTactic));
+            assert.equals('我方奧義【無敵】：白馬銀槍·不滅', buildBattleSkillUsedMessage('zhao-yun-immortal', Faction.Player, SkillSourceType.Ultimate));
+            assert.equals('敵方戰法【火攻】：周瑜炎陣', buildBattleSkillUsedMessage('zhou-yu-inferno', Faction.Enemy, SkillSourceType.SeedTactic));
+            assert.equals('危急！敵將 呂布 發動奧義——天下無雙！全軍戒備！', buildBattleSkillUsedMessage('lu-bu-rampage', Faction.Enemy, SkillSourceType.Ultimate, '呂布'));
+            assert.equals('敵將 呂布 發動戰法——天下無雙！', buildBattleSkillUsedMessage('lu-bu-rampage', Faction.Enemy, SkillSourceType.SeedTactic, '呂布'));
+            assert.equals('戰法瞄準中：周瑜炎陣', buildBattleSkillAimingMessage('zhou-yu-inferno'));
+        } finally {
+            setBattleSkillNameTranslator(null);
+        }
+    });
+
+    suite.test('en 戰況文案與字樣無漢字殘留；未掛 translator 時退回繁中原文', () => {
+        const en = localeTable('en');
+        setBattleSkillNameTranslator((key, ...args) => {
+            const text = en[key] ?? key;
+            return args.reduce((acc, value, index) => acc.split(`{${index}}`).join(value), text);
+        });
+        try {
+            const lines = [
+                battleSkillSourceLabel(SkillSourceType.Ultimate),
+                battleSkillSourceLabel(SkillSourceType.SeedTactic),
+                buildBattleSkillUsedMessage('zhou-yu-inferno', Faction.Player, SkillSourceType.Ultimate),
+                buildBattleSkillUsedMessage('zhou-yu-inferno', Faction.Enemy, SkillSourceType.Ultimate, 'Lu Bu'),
+                buildBattleSkillAimingMessage('zhou-yu-inferno', SkillSourceType.SeedTactic),
+            ];
+            for (const line of lines) {
+                assert.isTrue(!CJK_IDEOGRAPH.test(line), `en 文案殘留漢字：${line}`);
+            }
+        } finally {
+            setBattleSkillNameTranslator(null);
+        }
+        assert.equals('奧義', battleSkillSourceLabel(SkillSourceType.Ultimate));
+        assert.equals('我方戰法【火攻】：zhou-yu-inferno', buildBattleSkillUsedMessage('zhou-yu-inferno', Faction.Player, SkillSourceType.SeedTactic));
     });
 
     return suite;

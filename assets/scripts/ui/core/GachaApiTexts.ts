@@ -7,6 +7,7 @@
  */
 import { pickPullCurrency, type GachaCurrencyId, type GachaPoolDto, type GachaWalletDto } from '../../core/gacha/GachaApi';
 import { GACHA_NODES, GACHA_RATE_NODES, GACHA_RATE_ROWS, type GachaPoolDef } from './GachaScreenNodes';
+import { destinyProgressLine, gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
 
 export const GACHA_CURRENCY_LABEL: Readonly<Record<GachaCurrencyId, string>> = {
     gems: '靈玉', gold: '黃金', tickets: '召喚券', bronze: '銅錢符', oracle: '求籤令', mentorTickets: '連線券', scorePoints: '積分',
@@ -125,9 +126,10 @@ export function gachaApiView(
         [pool.eventChip]: limited
             ? `★ 本期限定 · ${dto.endsAtMs ? formatRemaining(dto.endsAtMs, nowMs) : '期間限定'}`
             : (dto.showcaseIsUp ? dto.series.replace(/常設$/, '本期 UP') : dto.series),
+        // 保底進度一行：各池讀自己的保底計數（PROG-2-11143）；限定池顯示天命值
         [pool.guarantee]: limited
-            ? `👑 天命值滿 ${dto.pity.destinyMax} 抽可兌換限定 SSR（與小保底分開算）`
-            : `✦ ${dto.pity.label.replace(/進度$/, '')} ${dto.pity.max} 抽`,
+            ? destinyProgressLine(dto.pity.destinyCurrent, dto.pity.destinyMax)
+            : pityProgressLine({ current: dto.pity.current, max: dto.pity.max, targetKey: gachaPityTargetKey(dto.pity.label) }),
     };
     if (heroName) texts[pool.heroName] = spacedName(heroName);
     if (limited) texts[pool.heroTitle] = '本期限定 · 限定 SSR';

@@ -20,7 +20,7 @@
 | 工兵 Engineer | `soldier_engineer_*` | 包鐵木槌（大 T 形）＋木幔板 | 竹斗笠（輪廓最寬） | 竹黃、木棕 | 下劈 `attack_slash` | 本次 |
 | 醫護 Medic | `soldier_medic_*` | 葫蘆藥杖＋紅十字藥箱 | 白布罩加紅十字 | 白、紅十字 | 下劈 `attack_slash` | 本次 |
 | 水軍 Navy | `soldier_navy_*` | 寬葉船槳＋藤盾 | 海綠頭巾 | 海綠（色相約 150） | 下劈 `attack_slash` | 本次 |
-| 騎兵 Cavalry | （未做） | 人馬一體、騎槍 | 精銳加長纓 | 金 | 衝鋒突刺 | 卡在美術（馬） |
+| 騎兵 Cavalry | `soldier_cavalry_*`（騎乘版 `__mount_horse_bay`） | 人馬一體、騎槍 | 精銳加長纓 | 金 | 衝鋒突刺 `attack_spear` | 已接線：藍（我方）／紅（敵方）骨架皆在，動作齊；圖集 8.6 MB 待壓縮 |
 
 ## 虎符特殊兵
 

@@ -82,6 +82,8 @@ export class BattleHUDComposite extends CompositePanel {
     private _defenseBarFill: Node | null = null;
     private _defenseBarLabel: Label | null = null;
     private _envWeather: string | null = null;
+    /** 點天氣小標時的回呼（由戰場橋接層設定，顯示該天氣的效果說明）；未設定則不反應 */
+    public onEnvChipTap: ((weather: string | null) => void) | null = null;
     private _envSeason = 0;
     private _envChipCfg: BattleEnvChipConfig = DEFAULT_BATTLE_ENV_CHIP;
     private _envChipNode: Node | null = null;
@@ -125,6 +127,7 @@ export class BattleHUDComposite extends CompositePanel {
     private _playerFortressBarLabel: Label | null = null;
     private _enemyFortressBarLabel: Label | null = null;
     private _enemyFortressFill:   Node   | null = null;
+    private _enemyPortraitNode:   Node   | null = null;
     private _playerFortressTotalW = 691;
     private _enemyFortressTotalW  = 691;
     // 頂部長條顯示城寨（陣地）血量，頭像旁標籤顯示主將血量（doc_ui_0001 §2.1，PROG-2-1889）
@@ -256,7 +259,8 @@ export class BattleHUDComposite extends CompositePanel {
         this._playerFortressLabel = binder.getLabel('PlayerFortressLabel');
         this._enemyFortressLabel  = binder.getLabel('EnemyFortressLabel');
         this._battleArt.bindPortrait('player', binder.getNode('PlayerPortrait'));
-        this._battleArt.bindPortrait('enemy', binder.getNode('EnemyPortrait'));
+        this._enemyPortraitNode = binder.getNode('EnemyPortrait');
+        this._battleArt.bindPortrait('enemy', this._enemyPortraitNode);
     }
 
     /**
@@ -417,6 +421,7 @@ export class BattleHUDComposite extends CompositePanel {
     /** SP bar 目前未使用，保留介面相容性 */
     public get playerSpBarNode(): Node | null { return null; }
     public get enemySpBarNode():  Node | null { return null; }
+    public get enemyPortraitNode(): Node | null { return this._enemyPortraitNode; }
 
     /**
      * 等待 HUD 建構完成的 Promise。
@@ -780,6 +785,7 @@ export class BattleHUDComposite extends CompositePanel {
         label.outlineColor = new Color(20, 12, 6, 255);
         label.outlineWidth = 2;
         this._envChipNode = node;
+        node.on(Node.EventType.TOUCH_END, () => this.onEnvChipTap?.(this._envWeather));
         this._envChipLabel = label;
         return true;
     }
