@@ -49,8 +49,8 @@ export function createHistoricalFlagSuite(): TestSuite {
         const persons = (JSON.parse(fs.readFileSync(path.join(data, 'person-registry.json'), 'utf8')) as { persons: Person[] }).persons;
         const result = validator.compareHistoricalFlags(generals, persons);
         assert.equals(0, result.errors.length);
-        assert.equals(235, result.total);
-        assert.equals(235, result.trueCount);
+        assert.equals(242, result.total);
+        assert.equals(242, result.trueCount);
         assert.equals(0, result.falseCount);
         assert.equals(12, result.registryOnlyHistorical.length);
         const index = JSON.parse(fs.readFileSync(path.join(data, 'generals-index.json'), 'utf8')) as { data: Array<{ uid: string; isHistorical: boolean }> };

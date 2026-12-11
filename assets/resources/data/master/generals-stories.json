@@ -6816,6 +6816,209 @@
           "text": "孫權盛禮贈烈婦"
         }
       ]
+    },
+    {
+      "id": "zhang-ning",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "太平教門遺芳影"
+        },
+        {
+          "slot": "faction",
+          "text": "黃巾散後獨自行"
+        },
+        {
+          "slot": "role",
+          "text": "安靜卻被眾人仰"
+        },
+        {
+          "slot": "awakening",
+          "text": "符灰北斗指去向"
+        },
+        {
+          "slot": "bloodline",
+          "text": "父名重壓亦是光"
+        },
+        {
+          "slot": "future",
+          "text": "亂世尋得自家路"
+        }
+      ]
+    },
+    {
+      "id": "he-fu-ren",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "屠戶之女入掖庭"
+        },
+        {
+          "slot": "faction",
+          "text": "貴人晉后生皇子"
+        },
+        {
+          "slot": "role",
+          "text": "太后臨朝夾兩邊"
+        },
+        {
+          "slot": "awakening",
+          "text": "兄長一死局全翻"
+        },
+        {
+          "slot": "bloodline",
+          "text": "永安宮燈無人添"
+        },
+        {
+          "slot": "future",
+          "text": "洛陽殘夜貓守燈"
+        }
+      ]
+    },
+    {
+      "id": "he-fu-ren-mei",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "外戚之女嫁宦門"
+        },
+        {
+          "slot": "faction",
+          "text": "一身夾在兩陣營"
+        },
+        {
+          "slot": "role",
+          "text": "叩頭一句動宮闈"
+        },
+        {
+          "slot": "awakening",
+          "text": "入直之詔埋禍根"
+        },
+        {
+          "slot": "bloodline",
+          "text": "兩封信箋未送出"
+        },
+        {
+          "slot": "future",
+          "text": "橋斷之後無處歸"
+        }
+      ]
+    },
+    {
+      "id": "dong-yi",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "郿塢深院董氏女"
+        },
+        {
+          "slot": "faction",
+          "text": "父權傾朝野蔭庇"
+        },
+        {
+          "slot": "role",
+          "text": "錦衣玉食不知險"
+        },
+        {
+          "slot": "awakening",
+          "text": "長安火起一夕傾"
+        },
+        {
+          "slot": "bloodline",
+          "text": "脂粉盒上刻宜字"
+        },
+        {
+          "slot": "future",
+          "text": "殘垣風裡有人喚"
+        }
+      ]
+    },
+    {
+      "id": "zhen-jiang",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "中山甄門長女身"
+        },
+        {
+          "slot": "faction",
+          "text": "姊妹同學守家風"
+        },
+        {
+          "slot": "role",
+          "text": "後院糧倉她打理"
+        },
+        {
+          "slot": "awakening",
+          "text": "妹入魏宮她留鄉"
+        },
+        {
+          "slot": "bloodline",
+          "text": "桑樹一株不落葉"
+        },
+        {
+          "slot": "future",
+          "text": "長姊影在妹名後"
+        }
+      ]
+    },
+    {
+      "id": "zou-shi",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "張濟之妻居軍中"
+        },
+        {
+          "slot": "faction",
+          "text": "夫亡寄身侄麾下"
+        },
+        {
+          "slot": "role",
+          "text": "曹公一見動凡心"
+        },
+        {
+          "slot": "awakening",
+          "text": "宛城夜火驚四野"
+        },
+        {
+          "slot": "bloodline",
+          "text": "琵琶只彈起音聲"
+        },
+        {
+          "slot": "future",
+          "text": "紅顏一影改局勢"
+        }
+      ]
+    },
+    {
+      "id": "lai-ying-er",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "洛陽樂籍出歌姬"
+        },
+        {
+          "slot": "faction",
+          "text": "入魏府中受寵愛"
+        },
+        {
+          "slot": "role",
+          "text": "一念情深求饒命"
+        },
+        {
+          "slot": "awakening",
+          "text": "一月練班報生恩"
+        },
+        {
+          "slot": "bloodline",
+          "text": "鶯拍留給沒說完"
+        },
+        {
+          "slot": "future",
+          "text": "傳說裡淚了梟雄"
+        }
+      ]
     }
   ]
 }

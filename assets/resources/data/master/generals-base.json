@@ -18179,6 +18179,514 @@
         "VIRT_XU_SHI_13",
         "VIRT_XU_SHI_14"
       ]
+    },
+    {
+      "id": "zhang-ning",
+      "name": "張寧",
+      "faction": "enemy",
+      "alias": [
+        "張角之女",
+        "太平教聖女"
+      ],
+      "str": 38,
+      "int": 64,
+      "lea": 22,
+      "pol": 42,
+      "cha": 76,
+      "luk": 62,
+      "ep": 48,
+      "rarityTier": "rare",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_ZHANG_NING_01",
+        "VIRT_ZHANG_NING_02",
+        "VIRT_ZHANG_NING_03",
+        "VIRT_ZHANG_NING_04",
+        "VIRT_ZHANG_NING_05",
+        "VIRT_ZHANG_NING_06",
+        "VIRT_ZHANG_NING_07",
+        "VIRT_ZHANG_NING_08",
+        "VIRT_ZHANG_NING_09",
+        "VIRT_ZHANG_NING_10",
+        "VIRT_ZHANG_NING_11",
+        "VIRT_ZHANG_NING_12",
+        "VIRT_ZHANG_NING_13",
+        "VIRT_ZHANG_NING_14"
+      ]
+    },
+    {
+      "id": "he-fu-ren",
+      "name": "何夫人",
+      "faction": "enemy",
+      "alias": [
+        "何氏",
+        "何皇后",
+        "何太后",
+        "靈思皇后",
+        "靈思何皇后"
+      ],
+      "str": 34,
+      "int": 65,
+      "lea": 32,
+      "pol": 67,
+      "cha": 60,
+      "luk": 55,
+      "ep": 55,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "B",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_HE_FU_REN_01",
+        "VIRT_HE_FU_REN_02",
+        "VIRT_HE_FU_REN_03",
+        "VIRT_HE_FU_REN_04",
+        "VIRT_HE_FU_REN_05",
+        "VIRT_HE_FU_REN_06",
+        "VIRT_HE_FU_REN_07",
+        "VIRT_HE_FU_REN_08",
+        "VIRT_HE_FU_REN_09",
+        "VIRT_HE_FU_REN_10",
+        "VIRT_HE_FU_REN_11",
+        "VIRT_HE_FU_REN_12",
+        "VIRT_HE_FU_REN_13",
+        "VIRT_HE_FU_REN_14"
+      ]
+    },
+    {
+      "id": "he-fu-ren-mei",
+      "name": "張讓子婦",
+      "faction": "enemy",
+      "alias": [
+        "何氏",
+        "何夫人之妹",
+        "何太后之妹",
+        "何進之妹",
+        "張奉之妻",
+        "張奉妻"
+      ],
+      "str": 6,
+      "int": 48,
+      "lea": 8,
+      "pol": 42,
+      "cha": 62,
+      "luk": 52,
+      "ep": 36,
+      "rarityTier": "common",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-slow",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_HE_FU_REN_MEI_01",
+        "VIRT_HE_FU_REN_MEI_02",
+        "VIRT_HE_FU_REN_MEI_03",
+        "VIRT_HE_FU_REN_MEI_04",
+        "VIRT_HE_FU_REN_MEI_05",
+        "VIRT_HE_FU_REN_MEI_06",
+        "VIRT_HE_FU_REN_MEI_07",
+        "VIRT_HE_FU_REN_MEI_08",
+        "VIRT_HE_FU_REN_MEI_09",
+        "VIRT_HE_FU_REN_MEI_10",
+        "VIRT_HE_FU_REN_MEI_11",
+        "VIRT_HE_FU_REN_MEI_12",
+        "VIRT_HE_FU_REN_MEI_13",
+        "VIRT_HE_FU_REN_MEI_14"
+      ]
+    },
+    {
+      "id": "dong-yi",
+      "name": "董宜",
+      "faction": "enemy",
+      "alias": [
+        "董卓之女"
+      ],
+      "str": 4,
+      "int": 40,
+      "lea": 5,
+      "pol": 38,
+      "cha": 52,
+      "luk": 50,
+      "ep": 34,
+      "rarityTier": "common",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-inspire",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_DONG_YI_01",
+        "VIRT_DONG_YI_02",
+        "VIRT_DONG_YI_03",
+        "VIRT_DONG_YI_04",
+        "VIRT_DONG_YI_05",
+        "VIRT_DONG_YI_06",
+        "VIRT_DONG_YI_07",
+        "VIRT_DONG_YI_08",
+        "VIRT_DONG_YI_09",
+        "VIRT_DONG_YI_10",
+        "VIRT_DONG_YI_11",
+        "VIRT_DONG_YI_12",
+        "VIRT_DONG_YI_13",
+        "VIRT_DONG_YI_14"
+      ]
+    },
+    {
+      "id": "zhen-jiang",
+      "name": "甄薑",
+      "faction": "wei",
+      "alias": [
+        "甄姜",
+        "甄姊",
+        "甄逸之女",
+        "甄宓之姊"
+      ],
+      "str": 4,
+      "int": 50,
+      "lea": 8,
+      "pol": 48,
+      "cha": 78,
+      "luk": 58,
+      "ep": 42,
+      "rarityTier": "rare",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-haste",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_ZHEN_JIANG_01",
+        "VIRT_ZHEN_JIANG_02",
+        "VIRT_ZHEN_JIANG_03",
+        "VIRT_ZHEN_JIANG_04",
+        "VIRT_ZHEN_JIANG_05",
+        "VIRT_ZHEN_JIANG_06",
+        "VIRT_ZHEN_JIANG_07",
+        "VIRT_ZHEN_JIANG_08",
+        "VIRT_ZHEN_JIANG_09",
+        "VIRT_ZHEN_JIANG_10",
+        "VIRT_ZHEN_JIANG_11",
+        "VIRT_ZHEN_JIANG_12",
+        "VIRT_ZHEN_JIANG_13",
+        "VIRT_ZHEN_JIANG_14"
+      ]
+    },
+    {
+      "id": "zou-shi",
+      "name": "鄒氏",
+      "faction": "enemy",
+      "alias": [
+        "鄒夫人",
+        "張濟之妻",
+        "張濟妻"
+      ],
+      "str": 6,
+      "int": 54,
+      "lea": 4,
+      "pol": 55,
+      "cha": 72,
+      "luk": 55,
+      "ep": 43,
+      "rarityTier": "rare",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_ZOU_SHI_01",
+        "VIRT_ZOU_SHI_02",
+        "VIRT_ZOU_SHI_03",
+        "VIRT_ZOU_SHI_04",
+        "VIRT_ZOU_SHI_05",
+        "VIRT_ZOU_SHI_06",
+        "VIRT_ZOU_SHI_07",
+        "VIRT_ZOU_SHI_08",
+        "VIRT_ZOU_SHI_09",
+        "VIRT_ZOU_SHI_10",
+        "VIRT_ZOU_SHI_11",
+        "VIRT_ZOU_SHI_12",
+        "VIRT_ZOU_SHI_13",
+        "VIRT_ZOU_SHI_14"
+      ]
+    },
+    {
+      "id": "lai-ying-er",
+      "name": "來鶯兒",
+      "faction": "wei",
+      "alias": [
+        "來莺兒",
+        "來鶯",
+        "曹操歌姬"
+      ],
+      "str": 10,
+      "int": 55,
+      "lea": 6,
+      "pol": 35,
+      "cha": 82,
+      "luk": 58,
+      "ep": 40,
+      "rarityTier": "epic",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-cao-cao-ult-control",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-diao-chan-charm",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_LAI_YING_ER_01",
+        "VIRT_LAI_YING_ER_02",
+        "VIRT_LAI_YING_ER_03",
+        "VIRT_LAI_YING_ER_04",
+        "VIRT_LAI_YING_ER_05",
+        "VIRT_LAI_YING_ER_06",
+        "VIRT_LAI_YING_ER_07",
+        "VIRT_LAI_YING_ER_08",
+        "VIRT_LAI_YING_ER_09",
+        "VIRT_LAI_YING_ER_10",
+        "VIRT_LAI_YING_ER_11",
+        "VIRT_LAI_YING_ER_12",
+        "VIRT_LAI_YING_ER_13",
+        "VIRT_LAI_YING_ER_14"
+      ]
     }
   ]
 }

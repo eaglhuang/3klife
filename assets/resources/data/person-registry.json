@@ -44974,6 +44974,1430 @@
       "faction": "wu",
       "core_tags": [],
       "is_virtual": true
+    },
+    {
+      "uid": "zhang-ning",
+      "template_id": null,
+      "name": "張寧",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 48,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": false
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_01",
+      "template_id": null,
+      "name": "張寧祖脈01",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 38,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_02",
+      "template_id": null,
+      "name": "張寧祖脈02",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_shout"
+      ],
+      "ep_base": 37,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_03",
+      "template_id": null,
+      "name": "張寧祖脈03",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 36,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_04",
+      "template_id": null,
+      "name": "張寧祖脈04",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_shout"
+      ],
+      "ep_base": 35,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_05",
+      "template_id": null,
+      "name": "張寧祖脈05",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics",
+        "gene_charge"
+      ],
+      "ep_base": 35,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_06",
+      "template_id": null,
+      "name": "張寧祖脈06",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_frenzy"
+      ],
+      "ep_base": 34,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_07",
+      "template_id": null,
+      "name": "張寧祖脈07",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 33,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_08",
+      "template_id": null,
+      "name": "張寧祖脈08",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 32,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_09",
+      "template_id": null,
+      "name": "張寧祖脈09",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 32,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_10",
+      "template_id": null,
+      "name": "張寧祖脈10",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 31,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_11",
+      "template_id": null,
+      "name": "張寧祖脈11",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 30,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_12",
+      "template_id": null,
+      "name": "張寧祖脈12",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 30,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_13",
+      "template_id": null,
+      "name": "張寧祖脈13",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 29,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHANG_NING_14",
+      "template_id": null,
+      "name": "張寧祖脈14",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 28,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "he-fu-ren",
+      "template_id": null,
+      "name": "何夫人",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_politics",
+        "gene_strategy"
+      ],
+      "ep_base": 55,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": false
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_01",
+      "template_id": null,
+      "name": "何夫人祖脈01",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 45,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_02",
+      "template_id": null,
+      "name": "何夫人祖脈02",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_shout"
+      ],
+      "ep_base": 44,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_03",
+      "template_id": null,
+      "name": "何夫人祖脈03",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 43,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_04",
+      "template_id": null,
+      "name": "何夫人祖脈04",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_shout"
+      ],
+      "ep_base": 42,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_05",
+      "template_id": null,
+      "name": "何夫人祖脈05",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics",
+        "gene_charge"
+      ],
+      "ep_base": 42,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_06",
+      "template_id": null,
+      "name": "何夫人祖脈06",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_frenzy"
+      ],
+      "ep_base": 41,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_07",
+      "template_id": null,
+      "name": "何夫人祖脈07",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 40,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_08",
+      "template_id": null,
+      "name": "何夫人祖脈08",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 39,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_09",
+      "template_id": null,
+      "name": "何夫人祖脈09",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 39,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_10",
+      "template_id": null,
+      "name": "何夫人祖脈10",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 38,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_11",
+      "template_id": null,
+      "name": "何夫人祖脈11",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 37,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_12",
+      "template_id": null,
+      "name": "何夫人祖脈12",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 37,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_13",
+      "template_id": null,
+      "name": "何夫人祖脈13",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 36,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_14",
+      "template_id": null,
+      "name": "何夫人祖脈14",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 35,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "he-fu-ren-mei",
+      "template_id": null,
+      "name": "張讓子婦",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 36,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": false
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_01",
+      "template_id": null,
+      "name": "張讓子婦祖脈01",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 26,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_02",
+      "template_id": null,
+      "name": "張讓子婦祖脈02",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_shout"
+      ],
+      "ep_base": 25,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_03",
+      "template_id": null,
+      "name": "張讓子婦祖脈03",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 24,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_04",
+      "template_id": null,
+      "name": "張讓子婦祖脈04",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_shout"
+      ],
+      "ep_base": 23,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_05",
+      "template_id": null,
+      "name": "張讓子婦祖脈05",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics",
+        "gene_charge"
+      ],
+      "ep_base": 23,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_06",
+      "template_id": null,
+      "name": "張讓子婦祖脈06",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_frenzy"
+      ],
+      "ep_base": 22,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_07",
+      "template_id": null,
+      "name": "張讓子婦祖脈07",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 21,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_08",
+      "template_id": null,
+      "name": "張讓子婦祖脈08",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 20,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_09",
+      "template_id": null,
+      "name": "張讓子婦祖脈09",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 20,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_10",
+      "template_id": null,
+      "name": "張讓子婦祖脈10",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 19,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_11",
+      "template_id": null,
+      "name": "張讓子婦祖脈11",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 18,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_12",
+      "template_id": null,
+      "name": "張讓子婦祖脈12",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 18,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_13",
+      "template_id": null,
+      "name": "張讓子婦祖脈13",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 17,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_HE_FU_REN_MEI_14",
+      "template_id": null,
+      "name": "張讓子婦祖脈14",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 16,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "dong-yi",
+      "template_id": null,
+      "name": "董宜",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 34,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": false
+    },
+    {
+      "uid": "VIRT_DONG_YI_01",
+      "template_id": null,
+      "name": "董宜祖脈01",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 24,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_02",
+      "template_id": null,
+      "name": "董宜祖脈02",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_shout"
+      ],
+      "ep_base": 23,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_03",
+      "template_id": null,
+      "name": "董宜祖脈03",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 22,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_04",
+      "template_id": null,
+      "name": "董宜祖脈04",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_shout"
+      ],
+      "ep_base": 21,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_05",
+      "template_id": null,
+      "name": "董宜祖脈05",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics",
+        "gene_charge"
+      ],
+      "ep_base": 21,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_06",
+      "template_id": null,
+      "name": "董宜祖脈06",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_frenzy"
+      ],
+      "ep_base": 20,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_07",
+      "template_id": null,
+      "name": "董宜祖脈07",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 19,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_08",
+      "template_id": null,
+      "name": "董宜祖脈08",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 18,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_09",
+      "template_id": null,
+      "name": "董宜祖脈09",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 18,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_10",
+      "template_id": null,
+      "name": "董宜祖脈10",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 17,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_11",
+      "template_id": null,
+      "name": "董宜祖脈11",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 16,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_12",
+      "template_id": null,
+      "name": "董宜祖脈12",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 16,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_13",
+      "template_id": null,
+      "name": "董宜祖脈13",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 15,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_DONG_YI_14",
+      "template_id": null,
+      "name": "董宜祖脈14",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 14,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "zhen-jiang",
+      "template_id": null,
+      "name": "甄薑",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 42,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": false
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_01",
+      "template_id": null,
+      "name": "甄薑祖脈01",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 32,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_02",
+      "template_id": null,
+      "name": "甄薑祖脈02",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_shout"
+      ],
+      "ep_base": 31,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_03",
+      "template_id": null,
+      "name": "甄薑祖脈03",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 30,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_04",
+      "template_id": null,
+      "name": "甄薑祖脈04",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_shout"
+      ],
+      "ep_base": 29,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_05",
+      "template_id": null,
+      "name": "甄薑祖脈05",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics",
+        "gene_charge"
+      ],
+      "ep_base": 29,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_06",
+      "template_id": null,
+      "name": "甄薑祖脈06",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_frenzy"
+      ],
+      "ep_base": 28,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_07",
+      "template_id": null,
+      "name": "甄薑祖脈07",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 27,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_08",
+      "template_id": null,
+      "name": "甄薑祖脈08",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 26,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_09",
+      "template_id": null,
+      "name": "甄薑祖脈09",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 26,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_10",
+      "template_id": null,
+      "name": "甄薑祖脈10",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 25,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_11",
+      "template_id": null,
+      "name": "甄薑祖脈11",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 24,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_12",
+      "template_id": null,
+      "name": "甄薑祖脈12",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 24,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_13",
+      "template_id": null,
+      "name": "甄薑祖脈13",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 23,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZHEN_JIANG_14",
+      "template_id": null,
+      "name": "甄薑祖脈14",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 22,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "zou-shi",
+      "template_id": null,
+      "name": "鄒氏",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_politics",
+        "gene_luck"
+      ],
+      "ep_base": 43,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": false
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_01",
+      "template_id": null,
+      "name": "鄒氏祖脈01",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 33,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_02",
+      "template_id": null,
+      "name": "鄒氏祖脈02",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_shout"
+      ],
+      "ep_base": 32,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_03",
+      "template_id": null,
+      "name": "鄒氏祖脈03",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 31,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_04",
+      "template_id": null,
+      "name": "鄒氏祖脈04",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_shout"
+      ],
+      "ep_base": 30,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_05",
+      "template_id": null,
+      "name": "鄒氏祖脈05",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics",
+        "gene_charge"
+      ],
+      "ep_base": 30,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_06",
+      "template_id": null,
+      "name": "鄒氏祖脈06",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_frenzy"
+      ],
+      "ep_base": 29,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_07",
+      "template_id": null,
+      "name": "鄒氏祖脈07",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 28,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_08",
+      "template_id": null,
+      "name": "鄒氏祖脈08",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 27,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_09",
+      "template_id": null,
+      "name": "鄒氏祖脈09",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 27,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_10",
+      "template_id": null,
+      "name": "鄒氏祖脈10",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 26,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_11",
+      "template_id": null,
+      "name": "鄒氏祖脈11",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 25,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_12",
+      "template_id": null,
+      "name": "鄒氏祖脈12",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 25,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_13",
+      "template_id": null,
+      "name": "鄒氏祖脈13",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 24,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_ZOU_SHI_14",
+      "template_id": null,
+      "name": "鄒氏祖脈14",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 23,
+      "faction": "enemy",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "lai-ying-er",
+      "template_id": null,
+      "name": "來鶯兒",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_charge"
+      ],
+      "ep_base": 40,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": false
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_01",
+      "template_id": null,
+      "name": "來鶯兒祖脈01",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_honor",
+        "gene_politics"
+      ],
+      "ep_base": 30,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_02",
+      "template_id": null,
+      "name": "來鶯兒祖脈02",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_shout"
+      ],
+      "ep_base": 29,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_03",
+      "template_id": null,
+      "name": "來鶯兒祖脈03",
+      "gender": "男",
+      "gene_refs": [
+        "gene_strategy",
+        "gene_shout"
+      ],
+      "ep_base": 28,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_04",
+      "template_id": null,
+      "name": "來鶯兒祖脈04",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor",
+        "gene_shout"
+      ],
+      "ep_base": 27,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_05",
+      "template_id": null,
+      "name": "來鶯兒祖脈05",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics",
+        "gene_charge"
+      ],
+      "ep_base": 27,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_06",
+      "template_id": null,
+      "name": "來鶯兒祖脈06",
+      "gender": "女",
+      "gene_refs": [
+        "gene_politics",
+        "gene_frenzy"
+      ],
+      "ep_base": 26,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_07",
+      "template_id": null,
+      "name": "來鶯兒祖脈07",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 25,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_08",
+      "template_id": null,
+      "name": "來鶯兒祖脈08",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 24,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_09",
+      "template_id": null,
+      "name": "來鶯兒祖脈09",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 24,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_10",
+      "template_id": null,
+      "name": "來鶯兒祖脈10",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 23,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_11",
+      "template_id": null,
+      "name": "來鶯兒祖脈11",
+      "gender": "男",
+      "gene_refs": [
+        "gene_politics"
+      ],
+      "ep_base": 22,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_12",
+      "template_id": null,
+      "name": "來鶯兒祖脈12",
+      "gender": "女",
+      "gene_refs": [
+        "gene_strategy"
+      ],
+      "ep_base": 22,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_13",
+      "template_id": null,
+      "name": "來鶯兒祖脈13",
+      "gender": "男",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 21,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
+    },
+    {
+      "uid": "VIRT_LAI_YING_ER_14",
+      "template_id": null,
+      "name": "來鶯兒祖脈14",
+      "gender": "女",
+      "gene_refs": [
+        "gene_honor"
+      ],
+      "ep_base": 20,
+      "faction": "wei",
+      "core_tags": [],
+      "is_virtual": true
     }
   ],
   "links": [
@@ -65898,6 +67322,594 @@
       "parent_uid": "VIRT_CAO_PI_04",
       "relation": "M",
       "generation": 2
+    },
+    {
+      "child_uid": "zhang-ning",
+      "parent_uid": "VIRT_ZHANG_NING_01",
+      "relation": "F",
+      "generation": 1
+    },
+    {
+      "child_uid": "zhang-ning",
+      "parent_uid": "VIRT_ZHANG_NING_02",
+      "relation": "M",
+      "generation": 1
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_01",
+      "parent_uid": "VIRT_ZHANG_NING_03",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_01",
+      "parent_uid": "VIRT_ZHANG_NING_04",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_02",
+      "parent_uid": "VIRT_ZHANG_NING_05",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_02",
+      "parent_uid": "VIRT_ZHANG_NING_06",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_03",
+      "parent_uid": "VIRT_ZHANG_NING_07",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_03",
+      "parent_uid": "VIRT_ZHANG_NING_08",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_04",
+      "parent_uid": "VIRT_ZHANG_NING_09",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_04",
+      "parent_uid": "VIRT_ZHANG_NING_10",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_05",
+      "parent_uid": "VIRT_ZHANG_NING_11",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_05",
+      "parent_uid": "VIRT_ZHANG_NING_12",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_06",
+      "parent_uid": "VIRT_ZHANG_NING_13",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHANG_NING_06",
+      "parent_uid": "VIRT_ZHANG_NING_14",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "he-fu-ren",
+      "parent_uid": "VIRT_HE_FU_REN_01",
+      "relation": "F",
+      "generation": 1
+    },
+    {
+      "child_uid": "he-fu-ren",
+      "parent_uid": "VIRT_HE_FU_REN_02",
+      "relation": "M",
+      "generation": 1
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_01",
+      "parent_uid": "VIRT_HE_FU_REN_03",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_01",
+      "parent_uid": "VIRT_HE_FU_REN_04",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_02",
+      "parent_uid": "VIRT_HE_FU_REN_05",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_02",
+      "parent_uid": "VIRT_HE_FU_REN_06",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_03",
+      "parent_uid": "VIRT_HE_FU_REN_07",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_03",
+      "parent_uid": "VIRT_HE_FU_REN_08",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_04",
+      "parent_uid": "VIRT_HE_FU_REN_09",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_04",
+      "parent_uid": "VIRT_HE_FU_REN_10",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_05",
+      "parent_uid": "VIRT_HE_FU_REN_11",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_05",
+      "parent_uid": "VIRT_HE_FU_REN_12",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_06",
+      "parent_uid": "VIRT_HE_FU_REN_13",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_06",
+      "parent_uid": "VIRT_HE_FU_REN_14",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "he-fu-ren-mei",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_01",
+      "relation": "F",
+      "generation": 1
+    },
+    {
+      "child_uid": "he-fu-ren-mei",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_02",
+      "relation": "M",
+      "generation": 1
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_01",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_03",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_01",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_04",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_02",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_05",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_02",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_06",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_03",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_07",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_03",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_08",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_04",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_09",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_04",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_10",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_05",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_11",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_05",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_12",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_06",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_13",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_HE_FU_REN_MEI_06",
+      "parent_uid": "VIRT_HE_FU_REN_MEI_14",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "dong-yi",
+      "parent_uid": "VIRT_DONG_YI_01",
+      "relation": "F",
+      "generation": 1
+    },
+    {
+      "child_uid": "dong-yi",
+      "parent_uid": "VIRT_DONG_YI_02",
+      "relation": "M",
+      "generation": 1
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_01",
+      "parent_uid": "VIRT_DONG_YI_03",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_01",
+      "parent_uid": "VIRT_DONG_YI_04",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_02",
+      "parent_uid": "VIRT_DONG_YI_05",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_02",
+      "parent_uid": "VIRT_DONG_YI_06",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_03",
+      "parent_uid": "VIRT_DONG_YI_07",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_03",
+      "parent_uid": "VIRT_DONG_YI_08",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_04",
+      "parent_uid": "VIRT_DONG_YI_09",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_04",
+      "parent_uid": "VIRT_DONG_YI_10",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_05",
+      "parent_uid": "VIRT_DONG_YI_11",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_05",
+      "parent_uid": "VIRT_DONG_YI_12",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_06",
+      "parent_uid": "VIRT_DONG_YI_13",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_DONG_YI_06",
+      "parent_uid": "VIRT_DONG_YI_14",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "zhen-jiang",
+      "parent_uid": "VIRT_ZHEN_JIANG_01",
+      "relation": "F",
+      "generation": 1
+    },
+    {
+      "child_uid": "zhen-jiang",
+      "parent_uid": "VIRT_ZHEN_JIANG_02",
+      "relation": "M",
+      "generation": 1
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_01",
+      "parent_uid": "VIRT_ZHEN_JIANG_03",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_01",
+      "parent_uid": "VIRT_ZHEN_JIANG_04",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_02",
+      "parent_uid": "VIRT_ZHEN_JIANG_05",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_02",
+      "parent_uid": "VIRT_ZHEN_JIANG_06",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_03",
+      "parent_uid": "VIRT_ZHEN_JIANG_07",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_03",
+      "parent_uid": "VIRT_ZHEN_JIANG_08",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_04",
+      "parent_uid": "VIRT_ZHEN_JIANG_09",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_04",
+      "parent_uid": "VIRT_ZHEN_JIANG_10",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_05",
+      "parent_uid": "VIRT_ZHEN_JIANG_11",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_05",
+      "parent_uid": "VIRT_ZHEN_JIANG_12",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_06",
+      "parent_uid": "VIRT_ZHEN_JIANG_13",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZHEN_JIANG_06",
+      "parent_uid": "VIRT_ZHEN_JIANG_14",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "zou-shi",
+      "parent_uid": "VIRT_ZOU_SHI_01",
+      "relation": "F",
+      "generation": 1
+    },
+    {
+      "child_uid": "zou-shi",
+      "parent_uid": "VIRT_ZOU_SHI_02",
+      "relation": "M",
+      "generation": 1
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_01",
+      "parent_uid": "VIRT_ZOU_SHI_03",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_01",
+      "parent_uid": "VIRT_ZOU_SHI_04",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_02",
+      "parent_uid": "VIRT_ZOU_SHI_05",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_02",
+      "parent_uid": "VIRT_ZOU_SHI_06",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_03",
+      "parent_uid": "VIRT_ZOU_SHI_07",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_03",
+      "parent_uid": "VIRT_ZOU_SHI_08",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_04",
+      "parent_uid": "VIRT_ZOU_SHI_09",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_04",
+      "parent_uid": "VIRT_ZOU_SHI_10",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_05",
+      "parent_uid": "VIRT_ZOU_SHI_11",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_05",
+      "parent_uid": "VIRT_ZOU_SHI_12",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_06",
+      "parent_uid": "VIRT_ZOU_SHI_13",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_ZOU_SHI_06",
+      "parent_uid": "VIRT_ZOU_SHI_14",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "lai-ying-er",
+      "parent_uid": "VIRT_LAI_YING_ER_01",
+      "relation": "F",
+      "generation": 1
+    },
+    {
+      "child_uid": "lai-ying-er",
+      "parent_uid": "VIRT_LAI_YING_ER_02",
+      "relation": "M",
+      "generation": 1
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_01",
+      "parent_uid": "VIRT_LAI_YING_ER_03",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_01",
+      "parent_uid": "VIRT_LAI_YING_ER_04",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_02",
+      "parent_uid": "VIRT_LAI_YING_ER_05",
+      "relation": "F",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_02",
+      "parent_uid": "VIRT_LAI_YING_ER_06",
+      "relation": "M",
+      "generation": 2
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_03",
+      "parent_uid": "VIRT_LAI_YING_ER_07",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_03",
+      "parent_uid": "VIRT_LAI_YING_ER_08",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_04",
+      "parent_uid": "VIRT_LAI_YING_ER_09",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_04",
+      "parent_uid": "VIRT_LAI_YING_ER_10",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_05",
+      "parent_uid": "VIRT_LAI_YING_ER_11",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_05",
+      "parent_uid": "VIRT_LAI_YING_ER_12",
+      "relation": "M",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_06",
+      "parent_uid": "VIRT_LAI_YING_ER_13",
+      "relation": "F",
+      "generation": 3
+    },
+    {
+      "child_uid": "VIRT_LAI_YING_ER_06",
+      "parent_uid": "VIRT_LAI_YING_ER_14",
+      "relation": "M",
+      "generation": 3
     }
   ]
 }

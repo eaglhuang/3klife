@@ -7942,6 +7942,286 @@
       ],
       "draft": true,
       "_source": "ai-template"
+    },
+    {
+      "id": "zhang-ning",
+      "templateId": "GEN_ENEMY_ZHANG_NING",
+      "title": "【張寧】",
+      "source": "後世虛構人物（網路小說《三國：我真的不會武功》，後見於《三國殺》移動版、《三國志幻想大陸》、《率土之濱》等手遊）＋ AI 故事補寫",
+      "notes": "正史與演義均無記載；為後世作品設定的張角之女。統22 / 武38 / 智64 / 政42 / 魅76 / 運62 為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_ZHANG_NING",
+      "awakeningTitle": "符水餘光",
+      "historicalAnecdote": "張寧在後世作品裡被寫成張角之女，生於太平道最盛的年月，卻在黃巾之亂失敗後成了教門僅存的象徵。她身上沒有父親的雄辯，卻帶著一種被信眾仰望的安靜，既要承受教徒的期待，又得在亂世裡替自己找出路。（此為後世虛構設定，正史無載。）",
+      "bloodlineRumor": "傳說她隨身的小香囊裡總裝著一撮故鄉的符灰，風雨夜裡灰末會自己排成北斗的形狀。信徒說那是父親在天上替她指路；她只是笑笑，把香囊收得更緊。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "太平教門遺芳影"
+        },
+        {
+          "slot": "faction",
+          "text": "黃巾散後獨自行"
+        },
+        {
+          "slot": "role",
+          "text": "安靜卻被眾人仰"
+        },
+        {
+          "slot": "awakening",
+          "text": "符灰北斗指去向"
+        },
+        {
+          "slot": "bloodline",
+          "text": "父名重壓亦是光"
+        },
+        {
+          "slot": "future",
+          "text": "亂世尋得自家路"
+        }
+      ],
+      "parentsSummary": "父張角（zhang-jue），叔父張寶（zhang-bao-enemy）、張梁（zhang-liang-enemy）；母不詳。屬虛構設定，家世細節待確認。",
+      "ancestorsSummary": "黃巾太平道一脈；先以太平教遺族與符水傳承者處理，細節待補。"
+    },
+    {
+      "id": "he-fu-ren",
+      "templateId": "GEN_ENEMY_HE_FU_REN",
+      "title": "【何夫人】",
+      "source": "《後漢書·皇后紀》靈思何皇后；《後漢書·何進傳》；《三國演義》第二回至第四回；《三國志14》來源列名為何氏 ＋ AI 故事補寫",
+      "notes": "三國志14來源列名為何氏（統32 / 武34 / 智65 / 政67 / 魅60）；依通俗稱呼匯入為何夫人，何氏列為別名。運55 為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_HE_FU_REN",
+      "awakeningTitle": "外戚風雲",
+      "historicalAnecdote": "何氏出身屠戶之家，被選入掖庭，生下皇子劉辯後立為皇后。靈帝駕崩、少帝即位，她以太后之尊臨朝，兄長何進拜大將軍，外戚一時權傾朝野。她夾在宦官與外戚的兩股力量之間，既不敢盡誅宦官，又護不住兄長；董卓入京廢帝之後，她被遷往永安宮，不久便遭弒崩。",
+      "bloodlineRumor": "洛陽老宮人傳說，永安宮的簷下常有一隻白貓在深夜坐著不動，守的是一盞不再有人添油的燈。有人說那是何太后捨不得離開的影子，也有人說那只是貓。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "屠戶之女入掖庭"
+        },
+        {
+          "slot": "faction",
+          "text": "貴人晉后生皇子"
+        },
+        {
+          "slot": "role",
+          "text": "太后臨朝夾兩邊"
+        },
+        {
+          "slot": "awakening",
+          "text": "兄長一死局全翻"
+        },
+        {
+          "slot": "bloodline",
+          "text": "永安宮燈無人添"
+        },
+        {
+          "slot": "future",
+          "text": "洛陽殘夜貓守燈"
+        }
+      ],
+      "parentsSummary": "兄何進（尚未入庫）；妹為張讓子婦（he-fu-ren-mei）；夫漢靈帝（尚未入庫），子少帝劉辯（尚未入庫）。細節待與漢室資料一併補完。",
+      "ancestorsSummary": "屠家出身、因貴人入宮而成皇后，外戚何氏一脈的源頭；世系待補。"
+    },
+    {
+      "id": "he-fu-ren-mei",
+      "templateId": "GEN_ENEMY_HE_FU_REN_MEI",
+      "title": "【張讓子婦】",
+      "source": "《後漢書·何進傳》「張讓子婦，太后之妹也」；《三國演義》第二至三回宦官／外戚情節 ＋ AI 故事補寫",
+      "notes": "史書只稱「張讓子婦」，未載本名；「張奉」為使用者提供之張讓養子名，後漢書原文未見，出處待確認。正式名採史料稱呼，何氏等寫法列別名。全部數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_HE_FU_REN_MEI",
+      "awakeningTitle": "兩門之間",
+      "historicalAnecdote": "她是何太后的妹妹，卻嫁進宦官張讓之家，成為外戚與宦官兩個對立陣營之間唯一的一座橋。何進謀誅宦官、風聲走漏之際，張讓向她叩頭求情，她轉告姊姊舞陽君與太后，宦官因此得以重新入宮當值，而這一步，最終引爆了南宮之變。",
+      "bloodlineRumor": "洛陽舊人說，南宮之變那一夜，她房裡的燈整夜未熄，案上擺著兩封寫好卻始終沒送出的信，一封寫給姊姊，一封寫給公公。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "外戚之女嫁宦門"
+        },
+        {
+          "slot": "faction",
+          "text": "一身夾在兩陣營"
+        },
+        {
+          "slot": "role",
+          "text": "叩頭一句動宮闈"
+        },
+        {
+          "slot": "awakening",
+          "text": "入直之詔埋禍根"
+        },
+        {
+          "slot": "bloodline",
+          "text": "兩封信箋未送出"
+        },
+        {
+          "slot": "future",
+          "text": "橋斷之後無處歸"
+        }
+      ],
+      "parentsSummary": "姊為何夫人（he-fu-ren），兄何進（尚未入庫）；夫為張讓養子張奉（尚未入庫，名待確認），家翁張讓（尚未入庫）。",
+      "ancestorsSummary": "何氏外戚一脈，嫁入宦官張讓之門；世系待補。"
+    },
+    {
+      "id": "dong-yi",
+      "templateId": "GEN_ENEMY_DONG_YI",
+      "title": "【董宜】",
+      "source": "日文二手人物資料（記董卓諸女為董宜等名）；正史《三國志·董卓傳》未見此名 ＋ AI 故事補寫",
+      "notes": "出處待確認：本輪查證未在三國志14武將表、《三國志》本文或《後漢書》找到董宜；僅見日文二手資料稱其為董卓之女，使用者指示仍入庫。全部數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_DONG_YI",
+      "awakeningTitle": "郿塢遺芳",
+      "historicalAnecdote": "董宜在二手資料中被記為董卓之女，與董白一同生長在權傾朝野的董家深宅裡。董卓入京後，董氏上下封侯受賞；王允與呂布誅卓之後，郿塢的董氏族人遭到清算，她的名字也跟著一同淹沒在長安的火光裡。（出處待確認，細節為本作補寫。）",
+      "bloodlineRumor": "郿塢殘垣下傳說有一盒未啟的脂粉，盒蓋上刻著「宜」字。拾荒的人說，打開的人夜裡總聽見有人在輕聲點名，點到第三個就沒了聲音。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "郿塢深院董氏女"
+        },
+        {
+          "slot": "faction",
+          "text": "父權傾朝野蔭庇"
+        },
+        {
+          "slot": "role",
+          "text": "錦衣玉食不知險"
+        },
+        {
+          "slot": "awakening",
+          "text": "長安火起一夕傾"
+        },
+        {
+          "slot": "bloodline",
+          "text": "脂粉盒上刻宜字"
+        },
+        {
+          "slot": "future",
+          "text": "殘垣風裡有人喚"
+        }
+      ],
+      "parentsSummary": "父董卓（dong-zhuo）；姪女董白（dong-bai）；母不詳。出處待確認。",
+      "ancestorsSummary": "董卓宗族；血脈敘事重點在權門與郿塢，細節待補。"
+    },
+    {
+      "id": "zhen-jiang",
+      "templateId": "GEN_WEI_ZHEN_JIANG",
+      "title": "【甄薑】",
+      "source": "甄氏家族女性成員（二手整理列甄逸諸女，含甄姜）；正史未見詳細事蹟 ＋ AI 故事補寫",
+      "notes": "出處待確認：僅在二手部落格整理的甄家子女名單中見到甄姜。全部數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_ZHEN_JIANG",
+      "awakeningTitle": "甄門長影",
+      "historicalAnecdote": "甄薑是中山甄氏的長姊，與日後名動天下的妹妹甄宓同門而出。亂世裡，甄家以謹慎與賑濟立足，她在家中學的不是爭鋒，而是如何在每一次易主之間替家門留一條退路；妹妹被送進袁家、再被迎入曹家，她始終是那個站在後院、替全家守住針線與糧倉的人。",
+      "bloodlineRumor": "無極老人說，甄家後院的桑樹每逢姊妹相聚便會多結一串果，唯獨最年長的那一株從不落葉。有人說那是長姊在替妹妹守著不願說出口的話。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "中山甄門長女身"
+        },
+        {
+          "slot": "faction",
+          "text": "姊妹同學守家風"
+        },
+        {
+          "slot": "role",
+          "text": "後院糧倉她打理"
+        },
+        {
+          "slot": "awakening",
+          "text": "妹入魏宮她留鄉"
+        },
+        {
+          "slot": "bloodline",
+          "text": "桑樹一株不落葉"
+        },
+        {
+          "slot": "future",
+          "text": "長姊影在妹名後"
+        }
+      ],
+      "parentsSummary": "父甄逸（尚未入庫）；妹甄姬（zhen-ji，即甄宓／甄氏）；妹夫曹丕（cao-pi）、袁熙（yuan-xi）。母不詳。",
+      "ancestorsSummary": "中山無極甄氏名門；先以甄家姊妹之長處理，細節待補。"
+    },
+    {
+      "id": "zou-shi",
+      "templateId": "GEN_ENEMY_ZOU_SHI",
+      "title": "【鄒氏】",
+      "source": "《後漢紀》卷二十九（曹操納張繡嬸母）；《三國演義》第十六回（宛城之戰）；《三國志14》來源列名為鄒氏 ＋ AI 故事補寫",
+      "notes": "三國志14來源列名為鄒氏（統4 / 武6 / 智54 / 政55 / 魅72）；「鄒」姓出自演義與通俗稱呼，早期史料僅稱張濟之妻。運55 為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_ENEMY_ZOU_SHI",
+      "awakeningTitle": "宛城一夜",
+      "historicalAnecdote": "鄒氏本是張濟之妻，張濟戰死後，張繡領其部眾，她仍留在軍中。建安二年曹操南征張繡，繡舉軍投降，曹操聽聞她的美貌，納為己用，張繡因此心懷怨怒，後來趁夜反襲，曹操長子曹昂、愛將典韋都死於這一場宛城之變。她的一個身影，就成了曹操一生最痛的教訓。",
+      "bloodlineRumor": "宛城老兵說，戰後的夜裡城東會傳出一陣輕輕的琵琶聲，奏的不是曲子，只是同一個起音，彈了又停、停了又彈，像是在等一個再也不會回來的答案。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "張濟之妻居軍中"
+        },
+        {
+          "slot": "faction",
+          "text": "夫亡寄身侄麾下"
+        },
+        {
+          "slot": "role",
+          "text": "曹公一見動凡心"
+        },
+        {
+          "slot": "awakening",
+          "text": "宛城夜火驚四野"
+        },
+        {
+          "slot": "bloodline",
+          "text": "琵琶只彈起音聲"
+        },
+        {
+          "slot": "future",
+          "text": "紅顏一影改局勢"
+        }
+      ],
+      "parentsSummary": "夫張濟（尚未入庫），姪（夫之姪）張繡（zhang-xiu）；與曹操（cao-cao）有納妾之事。娘家不詳。",
+      "ancestorsSummary": "出身不詳；以張濟遺孀身分登場，世系待補。"
+    },
+    {
+      "id": "lai-ying-er",
+      "templateId": "GEN_WEI_LAI_YING_ER",
+      "title": "【來鶯兒】",
+      "source": "傳說／後世小說人物（洛陽名歌姬、曹操寵妾，相傳為曹茂之母；百度百科作「傳說中的東漢歌妓」，亦見《三國志X》人物故事）；正史與演義皆無 ＋ AI 故事補寫",
+      "notes": "傳說人物，正史與《三國演義》原文均無記載；各版本情節（王圖之事、歌舞班人數）不一致。全部數值為本作暫定值（provisional／待確認）。",
+      "devNote": "女性補入 r1（q_claude_women_roster_r1）：全部能力值、特質、戰法槽、故事文字為 provisional，待企劃確認。",
+      "bloodlineId": "BL_WEI_LAI_YING_ER",
+      "awakeningTitle": "鶯聲救命",
+      "historicalAnecdote": "來鶯兒在後世傳說裡是洛陽的名歌姬，後來成為曹操的寵妾。故事說她與侍衛王圖相戀，事發後她向曹操坦承一切，願以自己的性命替王圖求情；曹操要她一個月內訓練出一班歌舞，她做到了，兩人都因此被饒過。這位流淚的梟雄故事，是民間最愛講的一段。（傳說，非正史。）",
+      "bloodlineRumor": "洛陽老藝人說，來鶯兒當年教的那一班歌舞，唱到最後一句總會自己斷拍，那一拍留給的是曹操當年沒說出口的那句話。後人於是把那個停頓叫做「鶯拍」。",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "洛陽樂籍出歌姬"
+        },
+        {
+          "slot": "faction",
+          "text": "入魏府中受寵愛"
+        },
+        {
+          "slot": "role",
+          "text": "一念情深求饒命"
+        },
+        {
+          "slot": "awakening",
+          "text": "一月練班報生恩"
+        },
+        {
+          "slot": "bloodline",
+          "text": "鶯拍留給沒說完"
+        },
+        {
+          "slot": "future",
+          "text": "傳說裡淚了梟雄"
+        }
+      ],
+      "parentsSummary": "傳說中為曹操（cao-cao）寵妾，相傳生子曹茂（尚未入庫）；出身不詳。",
+      "ancestorsSummary": "洛陽樂籍出身；世系不可考，先以歌舞世家處理。"
     }
   ]
 }
