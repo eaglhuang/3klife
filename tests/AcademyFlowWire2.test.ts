@@ -70,6 +70,7 @@ async function harness(opts: Opts = {}) {
     const card = mentorCard();
     const confirmed: string[][] = [];
     const unlocked: WhimsyUnlockWrite[] = [];
+    const seen = { ownArgs: [] as string[][], teacherArgs: [] as string[][] };
     const whimsy = readJson<{ collectionId: string; entries: { id: string; category: string }[] }>('academy-whimsy-config.json');
     const formationInput: AcademySupportFormationInput = {
         ownCandidates: [{ generalId: card.sourceGeneralId, displayName: card.name }],
@@ -87,7 +88,7 @@ async function harness(opts: Opts = {}) {
         ...(opts.review ? { mountProgressReviewHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return review; } } : {}),
         ...(opts.formation ? {
             mountSupportFormationHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return formation; },
-            supportFormationInput: () => formationInput,
+            supportFormationInput: (_id: string, own: readonly { generalId: string }[]) => { seen.ownArgs.push(own.map((o) => o.generalId)); return formationInput; },
             onSupportFormationConfirm: (s) => { confirmed.push(s.ownSlots.map((g) => g ?? '')); },
         } : {}),
         ...(opts.replace ? { mountTacticReplaceHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return replace; } } : {}),
@@ -97,7 +98,7 @@ async function harness(opts: Opts = {}) {
                 def: () => buildAcademyWhimsyCollectionDef(whimsy.collectionId, whimsy.entries),
                 candidates: () => whimsy.entries,
                 config: () => ALWAYS_QUOTE,
-                owners: () => ['parent-1', 'teacher-a'],
+                owners: (_id: string, teachers: readonly string[]) => { seen.teacherArgs.push([...teachers]); return ['parent-1', 'teacher-a']; },
                 collect: (w: WhimsyUnlockWrite) => { unlocked.push(w); },
             },
         } : {}),
@@ -122,7 +123,7 @@ async function harness(opts: Opts = {}) {
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, enroll, session, review, formation, replace, clickers, confirmed, unlocked, card };
+    return { ctrl, port, enroll, session, review, formation, replace, clickers, confirmed, unlocked, card, seen };
 }
 
 type H = Awaited<ReturnType<typeof harness>>;
@@ -192,6 +193,7 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         assert.isFalse(h.formation.node.active);
         assert.equals(1, h.confirmed.length);
         assert.equals(h.card.sourceGeneralId, h.confirmed[0][0]);
+        assert.equals(h.card.sourceGeneralId, h.seen.ownArgs[0].join(','), '編組輸入拿到目前挑得到的教官卡當自有候選');
     });
 
     suite.test('支援編組：關閉不入學；點左欄可取下、點空編組不合法時確定鍵停用', async () => {
@@ -266,6 +268,7 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         await h.ctrl.confirm();
         await h.ctrl.act({ actionType: 'OUTING', selectedOptionId: 'market' });
         assert.isTrue(h.unlocked.length > 0, '外出後機率 1 必收錄');
+        assert.equals(h.card.sourceGeneralId, h.seen.teacherArgs[h.seen.teacherArgs.length - 1].join(','), '擁有者查詢帶目前編成的教官 id');
     });
 
     suite.test('童言：沒接 kidQuote 時外出照常，不報錯', async () => {

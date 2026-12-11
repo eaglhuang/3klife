@@ -213,8 +213,10 @@ import { defaultSkillRegistry } from '../systems/skill/SkillCatalog';
 import type { ItemAuthority, StockTable } from '../api/localserver/ItemCommands';
 import type { RewardAuthority } from '../api/localserver/RewardCommands';
 import type { QuestAuthority } from '../api/localserver/QuestCommands';
+import type { CollectionAuthority } from '../api/localserver/CollectionCommands';
 import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../shared/quest/QuestService';
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
+import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
 import type { StoryAuthority } from '../api/localserver/StoryCommands';
 import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
@@ -1155,6 +1157,8 @@ export class GameSession implements AcademyRecordPort {
     private _honorWall: HonorWallSaveSlice = migrateHonorWallSaveSlice(null);
     /** 任務 base 狀態（PROG-2-9209）：實例、步驟、閘門、暫離、結算紀錄隨存檔 questState 保存 */
     private _questState: QuestStateV1 = emptyQuestState();
+    /** 收藏／圖鑑權威狀態（COL；童言圖鑑等）：隨存檔 collectionState 保存，空狀態不寫，舊檔缺值為空 */
+    private _collectionState: CollectionStateV1 = EMPTY_COLLECTION_STATE;
     /** 劇情 base 中繼資料（PROG-2-9208） */
     private _storyMeta: StoryMeta = emptyStoryMeta();
     /** 共通 API 入口（PROG-2-9205）：戰後里程碑獎勵走 reward.claim；沒綁（純邏輯測試）就退回不發 */
@@ -3752,6 +3756,14 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+    /** 收藏／圖鑑的權威狀態 port：collection.unlock 寫入、學府童言收錄讀取 */
+    public collectionAuthority(): CollectionAuthority {
+        return {
+            state: () => this._collectionState,
+            setState: (state) => { this._collectionState = state; },
+        };
+    }
+
     /** 獎勵 base 的權威狀態 port（PROG-2-9205）：亂數會話、保底、發放紀錄隨存檔 rewardMeta 保存 */
     public rewardAuthority(): RewardAuthority {
         return {
@@ -3975,6 +3987,7 @@ export class GameSession implements AcademyRecordPort {
         this._itemMeta = emptyItemMeta();
         this._rewardMeta = emptyRewardMeta();
         this._questState = emptyQuestState();
+        this._collectionState = EMPTY_COLLECTION_STATE;
         this._family.reset();
         this._storyMeta = emptyStoryMeta();
         this._breedingBirthRecords = [];
@@ -9414,6 +9427,7 @@ export class GameSession implements AcademyRecordPort {
                 : {}),
             ...(isEmptyRewardMeta(this._rewardMeta) ? {} : { rewardMeta: normalizeRewardMeta(this._rewardMeta) }),
             ...(isEmptyQuestState(this._questState) ? {} : { questState: normalizeQuestState(this._questState) }),
+            ...(isEmptyCollectionState(this._collectionState) ? {} : { collectionState: normalizeCollectionState(this._collectionState) }),
             ...(isEmptyFamilyState(this._family.snapshot()) ? {} : { familyState: this._family.snapshot() }),
             ...(isEmptyStoryMeta(this._storyMeta) ? {} : { storyMeta: normalizeStoryMeta(this._storyMeta) }),
             ...(this._itemMeta.seq > 0 || Object.keys(this._itemMeta.periodic).length > 0 || this._itemMeta.instances !== undefined ? { itemMeta: normalizeItemMeta(this._itemMeta) } : {}),
@@ -9756,6 +9770,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);
+        this._collectionState = normalizeCollectionState(snapshot.collectionState);
         this._family.restore(snapshot.familyState);
         const academyRecord = normalizeAcademyRecord(snapshot.academy, snapshot.gameTime);
         // 外出好感冪等鍵依讀入的存檔紀錄重建，不沿用上一份存檔的記憶（PROG-2-11578）

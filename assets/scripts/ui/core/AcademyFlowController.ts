@@ -111,6 +111,7 @@ import {
     ACADEMY_SUPPORT_OWN_ROWS,
     ACADEMY_SUPPORT_OWN_SLOTS,
     type AcademySupportFormationInput,
+    type AcademySupportOwnCandidate,
     type AcademySupportFormationState,
 } from './AcademySupportFormationView';
 import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
@@ -221,7 +222,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 入學前支援編組宿主（#3921）；要和 supportFormationInput 一起接才會出現 */
     mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
-    supportFormationInput?(childId: string): AcademySupportFormationInput | null;
+    supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
     onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void;
     /** 換法視窗宿主（#3929）：季初機遇抽到新戰法但戰法格已滿時開啟 */
@@ -238,8 +239,8 @@ export interface AcademyFlowKidQuoteDeps {
     def(): CollectionDefV1;
     candidates(): readonly KidQuoteCandidate[];
     config(): AcademyKidQuoteTriggerConfig;
-    /** 解鎖對象：孩子的父母與兩位傳承師 */
-    owners(childId: string): readonly string[];
+    /** 解鎖對象：孩子的父母與兩位傳承師；teacherIds 是目前編成的教官（來源武將 id，依編成順序） */
+    owners(childId: string, teacherIds: readonly string[]): readonly string[];
     /** 第幾世，進擲骰種子；沒接用 0 */
     incarnation?(): number;
     collect(write: WhimsyUnlockWrite): void | Promise<void>;
@@ -1375,7 +1376,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public openSupportFormation(): boolean {
         const host = this._formationHost;
         const child = this._currentChild();
-        const input = host && child ? this._deps.supportFormationInput?.(child.id) ?? null : null;
+        const own = this._candidates.map((c) => ({ generalId: c.sourceGeneralId, displayName: c.name }));
+        const input = host && child ? this._deps.supportFormationInput?.(child.id, own) ?? null : null;
         if (!host || !input) return false;
         let state = createEmptyAcademySupportFormation();
         for (const card of this._chosenMentors()) state = applyAcademySupportOwnPick(state, card.sourceGeneralId);
@@ -1521,7 +1523,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             const raw = this._deps.studentPersonality?.(next.childId) ?? '';
             const personality = (KID_QUOTE_PERSONALITIES.indexOf(raw) >= 0 ? raw : KID_QUOTE_PERSONALITIES[0]) as GeneralPersonalityType;
             const result = rollKidQuoteTrigger(
-                { event, personality, worldSeed: this._worldSeed, childId: next.childId, incarnation: quote.incarnation?.() ?? 0, round: prev.currentTurn, owners: quote.owners(next.childId) },
+                { event, personality, worldSeed: this._worldSeed, childId: next.childId, incarnation: quote.incarnation?.() ?? 0, round: prev.currentTurn, owners: quote.owners(next.childId, this._chosenMentors().map((c) => c.sourceGeneralId)) },
                 quote.state(), quote.def(), quote.candidates(), quote.config(),
             );
             for (const write of result.writes) await quote.collect(write);
