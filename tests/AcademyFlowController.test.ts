@@ -984,7 +984,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const ids = layoutIds('academy-session-main');
         for (const id of ['moodHintBar', 'moodHintText', 'midtermBarRoot', 'midtermBarFill', 'midtermBarStatus',
             'acSummerSelectRoot', 'summerCampSelectClose', 'summerCampItemPick0', 'summerCampItemPick3',
-            'btnAcShop', 'acShopLabel', 'acShopRoot', 'shopClose', 'shopTabTactic', 'shopTabFacility', 'shopPagePrev', 'shopPageNext', 'shopRowAct0', 'shopRowAct4']) {
+            'btnAcShop', 'acShopLabel', 'acShopRoot', 'shopClose', 'shopTabTactic', 'shopTabFacility', 'shopTabSpend', 'shopPagePrev', 'shopPageNext', 'shopRowAct0', 'shopRowAct4']) {
             assert.isTrue(ids.has(id), `版面缺 ${id}`);
         }
     });
@@ -1073,6 +1073,10 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(v.actives.shopTabFacilityOn === true, '切到升學堂頁');
         assert.isFalse(v.enabled.shopRowAct0 === true, '升級鈕也不可按');
         assert.equals('即將開放', v.texts.shopRowActLabel0);
+        h.clickers.shopTabSpend();
+        await flush();
+        assert.isTrue(h.session.last!.actives.shopTabSpendOn === true, '切到花用明細頁');
+        assertKeysInLayout(h.session.last!);
         const ledger = JSON.stringify(h.port.record!.committed.knowledgeLedger ?? null);
         assert.isFalse(h.clickers.shopRowAct0 !== undefined, '購買鈕不綁點擊');
         h.clickers.shopClose();

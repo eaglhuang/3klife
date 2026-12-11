@@ -312,7 +312,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'summerCampSelectClose', handler: () => this.closeSummerSelect() },
             ...Array.from({ length: ACADEMY_SUMMER_CAMP_SELECT_SLOTS }, (_, i) => ({ buttonId: `summerCampItemPick${i}`, handler: () => { void this.pickSummerPolicy(i); } })),
             { buttonId: 'btnAcShop', handler: () => this.openShop() },
-            ...['shopClose', 'shopTabTactic', 'shopTabFacility', 'shopPagePrev', 'shopPageNext'].map((id) => ({ buttonId: id, handler: () => this.tapShop(id) })),
+            ...['shopClose', 'shopTabTactic', 'shopTabFacility', 'shopTabSpend', 'shopPagePrev', 'shopPageNext'].map((id) => ({ buttonId: id, handler: () => this.tapShop(id) })),
             { buttonId: 'btnAcLedger', handler: () => this.toggleLedger() },
             { buttonId: 'btnAcLedgerClose', handler: () => this.toggleLedger(false) },
             { buttonId: 'btnAcOuting', handler: () => this.openOuting() },
