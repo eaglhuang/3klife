@@ -9,6 +9,7 @@ import { RIVAL_NATION_SLOTS, RivalDiplomacyController } from '../assets/scripts/
 import { GIFT_GOLD_COST, createRivalWorld, declareWar, nationDef, normalizeRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { verifyOfflineBattleChain } from '../assets/scripts/core/systems/OfflineBattleSnapshot';
+import { allianceTreatyTuning } from '../assets/scripts/core/systems/diplomacy/AllianceTreaty';
 import type { RivalWorld } from '../assets/scripts/core/systems/RivalNations';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -108,6 +109,41 @@ export function createRivalDiplomacySuite(): TestSuite {
         const entry = session.queryJournal({ category: 'BATTLE' }).find((e) => e.snapshotRef === snapshots[0].snapshotId)!;
         const nation = nationDef(controller.selectedId)!.name;
         assert.isTrue(entry.summary.includes('出征' + nation), entry.summary);
+    });
+
+    suite.test('PROG-2-11684：結盟被拒後冷卻期內不再提出（season／playerPower 接線後生效）', async () => {
+        let season = 10;
+        let rolls = 0;
+        const state = { world: createRivalWorld() as RivalWorld };
+        const controller = new RivalDiplomacyController({
+            world: () => state.world,
+            setWorld: async (w) => { state.world = w; },
+            squad: () => [],
+            gold: () => 0,
+            spendGold: () => false,
+            grantGold: () => undefined,
+            random: () => { rolls++; return 0.999; }, // 高於 pAcceptMax（0.9），必定被拒
+            season: () => season,
+            playerPower: () => 5000,
+        });
+        const id = controller.selectedId;
+        state.world = {
+            ...state.world,
+            nations: state.world.nations.map((n) => (n.id === id ? { ...n, relation: 90, allied: false, atWar: false, fallen: false } : n)),
+        };
+        const blockedUntil = (): number | undefined => state.world.nations.find((n) => n.id === id)?.proposalBlockedUntil;
+
+        await controller.alliance();
+        assert.equals(1, rolls, '第一次提出要擲骰');
+        assert.equals(10 + allianceTreatyTuning().refuseBlockSeasons, blockedUntil(), '被拒後寫入冷卻季');
+
+        season = 11;
+        await controller.alliance();
+        assert.equals(1, rolls, '冷卻期內不擲骰、不再提出');
+
+        season = 10 + allianceTreatyTuning().refuseBlockSeasons;
+        await controller.alliance();
+        assert.equals(2, rolls, '冷卻結束後可再提出');
     });
 
     return suite;

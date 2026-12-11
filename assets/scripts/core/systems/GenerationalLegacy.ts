@@ -74,7 +74,8 @@ export function extractLegendaryMentor(card: Readonly<MentorCard>, opts: LegacyE
     const g = card.generalSnapshot;
     const [first, second] = topTwoLegacyStats(g);
     // 傳承入口守門：奧義只能由事件取得，被 tacticBlockReason 擋下的跳過，取第一個可傳的戰法
-    const candidates = opts.tacticId ? [opts.tacticId] : (g.learnedTactics ?? []);
+    // 指定的戰法被擋時改從 learnedTactics 取第一個可傳的，並把被擋的 id 留在 skippedTacticIds
+    const candidates = Array.from(new Set([...(opts.tacticId ? [opts.tacticId] : []), ...(g.learnedTactics ?? [])]));
     const skippedTacticIds = candidates.filter((id) => tacticBlockReason(id) !== null);
     const tactic = candidates.find((id) => tacticBlockReason(id) === null) ?? null;
     return {

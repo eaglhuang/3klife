@@ -191,9 +191,10 @@
     "restGain": { "min": 40, "max": 60 }
   },
   "midtermGoal": {
+    "_note": "12/11 PM 裁定：期中門檻 600→615（建議值待 PM 校準；2000 局模擬達標率約 73%）",
     "turn": 18,
     "comingOfAgeTurn": 27,
-    "fiveStatTotalAtLeast": 600,
+    "fiveStatTotalAtLeast": 615,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
   },

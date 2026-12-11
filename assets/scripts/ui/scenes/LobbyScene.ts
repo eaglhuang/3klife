@@ -170,6 +170,7 @@ import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
 import { overflowToastText } from '../../core/systems/MentorOverflow';
 import { AGING_CIVIL_LINE } from '../../core/systems/PeakCurve';
 import { RIVAL_NATION_SLOTS, RivalDiplomacyController } from '../core/RivalDiplomacyController';
+import { nationPowerScore } from '../../core/systems/RivalRiseFall';
 import { WarehousePanelController } from '../core/WarehousePanelController';
 import { DISPATCH_MAX_ROWS, JournalHubController, OFFLINE_INTERACTION_MAX_LINES } from '../core/JournalHubController';
 import { journalSummaryText, type JournalTextLookup } from '../core/JournalTexts';
@@ -316,6 +317,7 @@ import { ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/sy
 import { ITEM_SHOP_OFFERS, JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { ShopMainController } from '../core/ShopMainController';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
+import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
 import { DuplicatePullPopupController, DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry, type DuplicatePullQuips, type DuplicatePullRoute } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
@@ -820,6 +822,8 @@ export class LobbyScene extends Component {
     private _marriageProposal: MarriageProposalPopupController | null = null;
     private _yearReport: YearReportController<UIScreenPreviewHost> | null = null;
     private _prisoner: PrisonerPopupController | null = null;
+    /** 監獄列表彈窗與大廳入口（PROG-2-11639）：列表、三鈕規則都在 PrisonCellPanel */
+    private _prisonCell: PrisonCellPanel<UIScreenPreviewHost> | null = null;
     private _duplicatePullHost: UIScreenPreviewHost | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
     private _rankUnlockHost: UIScreenPreviewHost | null = null;
@@ -6859,6 +6863,17 @@ export class LobbyScene extends Component {
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
             grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
             random: Math.random,
+            // 結盟被拒後的冷卻要用目前季序；玩家國力沿用勢力興衰同一條公式（RivalRiseFall.nationPowerScore）
+            season: () => services().session.gameTime.totalSeasonsElapsed,
+            playerPower: () => {
+                const session = services().session;
+                return nationPowerScore({
+                    troops: session.military.cityTroops,
+                    generalCount: session.roster.filter((g) => g.status !== 'dead').length,
+                    territories: session.territories.length,
+                    fame: 0,
+                });
+            },
             leaderName: (id) => this._generals.find((g) => g.id === id)?.name,
             onWarDeclared: (nationId) => { services().session.beginHomeWar(nationId); },
             recordBattle: (squad, nationId, battle) => { services().session.recordRivalCampaign(squad, nationId, battle); },
@@ -7352,6 +7367,44 @@ export class LobbyScene extends Component {
         } finally {
             this._refreshMarriageProposalPopup();
         }
+    }
+
+    /** 監獄：大廳入口（有俘虜才顯示，標人數）；點開列表彈窗 */
+    private _bindPrisonCellEntry(binder: UITemplateBinder): void {
+        const entry = binder.getButton('btnPrisonCell');
+        if (!entry) return;
+        entry.node.off(Button.EventType.CLICK);
+        entry.node.on(Button.EventType.CLICK, () => { void this._openPrisonCell(); }, this);
+        this._refreshPrisonCellEntry();
+    }
+
+    private _getPrisonCellPanel(): PrisonCellPanel<UIScreenPreviewHost> {
+        if (!this._prisonCell) {
+            this._prisonCell = new PrisonCellPanel<UIScreenPreviewHost>({
+                session: services().session,
+                translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; },
+                grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }); },
+                mountHost: (hostName, screenId, bindings: PrisonCellButtonBinding[]) => this._mountPreviewScreenHost(hostName, screenId, bindings),
+                bringToFront: (node) => this._bringNodeToFront(node),
+            });
+        }
+        return this._prisonCell;
+    }
+
+    private async _openPrisonCell(): Promise<void> {
+        const panel = this._getPrisonCellPanel();
+        await panel.open();
+        this._refreshPrisonCellEntry();
+    }
+
+    private _refreshPrisonCellEntry(): void {
+        const binder = this._lobbyMainHost?.binder;
+        const entry = binder?.getButton('btnPrisonCell');
+        if (!entry) return;
+        const view = this._getPrisonCellPanel().entryView();
+        entry.node.active = view.visible;
+        const label = binder?.getLabel('prisonCellEntryLabel');
+        if (label) label.string = view.label;
     }
 
     private async _mountPrisonerPopup(): Promise<void> {
@@ -8671,6 +8724,7 @@ export class LobbyScene extends Component {
         }
 
         this._bindLobbyDock(binder);
+        this._bindPrisonCellEntry(binder);
         this._refreshLobbyLeadPortrait();
 
         binder.setTexts({

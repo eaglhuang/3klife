@@ -23,6 +23,7 @@ import { buildKnowledgeLedgerView } from '../../core/systems/nurture/AcademyKnow
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import type { AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
 import type { PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
+import { academyOutingMenuView, buildAcademyOutingMenuModel } from './AcademyOutingMenuView';
 
 /** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
 const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
@@ -440,6 +441,8 @@ export interface SessionViewModel {
     lineText?: string;
     /** 學識點帳本面板是否打開（主畫面入口鈕切換） */
     ledgerOpen?: boolean;
+    /** 外出／療養選單是否打開（主畫面入口鈕切換，outingwire） */
+    outingOpen?: boolean;
     /** 女神祈禱結果面板：有值＝顯示（演出結束或沒有演出元件時由控制器帶入） */
     prayer?: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan } | null;
 }
@@ -688,6 +691,15 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     actives.btnAcLedgerClose = ledgerOpen;
     enabled.btnAcLedgerClose = ledgerOpen;
     if (ledgerOpen) Object.assign(texts, ledgerTexts(lookup, s, turnShown));
+    // 外出／療養選單（outingwire）：入口鈕在可操作回合常駐，選單內容沿用 AcademyOutingMenuView；收起時整塊隱藏
+    texts.acOutingLabel = academyTextOf(lookup, 'ui.academy.outingmenu.title');
+    actives.btnAcOuting = idle;
+    enabled.btnAcOuting = idle && !blockedByGimmick;
+    const outingMenu = academyOutingMenuView(buildAcademyOutingMenuModel(s, { tutorBondUnlocked: false }), lookup);
+    Object.assign(texts, outingMenu.texts);
+    Object.assign(actives, outingMenu.actives);
+    Object.assign(enabled, outingMenu.enabled);
+    actives.acOutingMenuRoot = idle && vm.outingOpen === true;
     // 女神祈禱結果面板
     const prayer = vm.prayer ?? null;
     actives.acPrayerBox = prayer !== null;
