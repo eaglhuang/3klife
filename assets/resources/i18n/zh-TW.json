@@ -6281,5 +6281,19 @@
   "academy.onboard.rest.hint": "阿米：精力快見底了，點「休息」把精力補回來吧。",
   "academy.onboard.outing.hint": "阿米：點「外出」去市場、茶館、山丘或庭園逛逛，會有意外收穫。",
   "academy.onboard.midterm.hint": "阿米：點「期中目標」看看這學期要達成什麼，才不會白忙一場。",
-  "academy.onboard.ledger.hint": "阿米：點「學識帳本」查看學識點從哪裡來、花在哪裡。"
+  "academy.onboard.ledger.hint": "阿米：點「學識帳本」查看學識點從哪裡來、花在哪裡。",
+  "treaty.panel.title": "盟約",
+  "treaty.panel.summary": "目前結盟 {0} 國",
+  "treaty.panel.close": "關閉",
+  "treaty.status.allied": "結盟",
+  "treaty.status.neutral": "中立",
+  "treaty.status.war": "交戰中",
+  "treaty.status.refuses": "不結盟",
+  "treaty.clause.trade_discount": "通商價八折",
+  "treaty.clause.none": "尚無條款",
+  "treaty.term.none": "無期限",
+  "treaty.term.seasons": "剩 {0} 季",
+  "treaty.btn.propose": "提議結盟",
+  "treaty.btn.dissolve": "解除結盟",
+  "treaty.empty": "目前沒有可往來的勢力"
 }
