@@ -218,6 +218,20 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         assert.equals(result!.grade, (session.roster.find((g) => g.id === 'k') as unknown as { graduationRating: string }).graduationRating);
     });
 
+    suite.test('接線：結業後風雲榜真的有寫入（呼叫端沒另外傳名稱，學府名稱存 i18n 鍵）', async () => {
+        const session = wireSession();
+        const s0 = finishedSnap();
+        assert.equals('ui.academy.flow.name.yingchuan', buildGraduationSettleInput(s0).academyName);
+        const result = await session.graduateFromAcademy('k', s0);
+        const rec = (result as unknown as { snapshot?: AcademyStateSnapshot }).snapshot?.academyRankingRecord;
+        assert.isTrue(!!rec, '結業後快照應有風雲榜紀錄');
+        assert.equals('academyRankingRecord.v1', rec!.schema);
+        assert.equals('k', rec!.generalId);
+        assert.equals(AcademyId.YINGCHUAN, rec!.academyId);
+        assert.equals('ui.academy.flow.name.yingchuan', rec!.academyName);
+        assert.equals(result!.grade, rec!.grade);
+    });
+
     suite.test('接線：結算快照回傳給呼叫端（祈禱已記錄、graduated），輸入快照不被改動', async () => {
         const session = wireSession();
         const s0 = finishedSnap();

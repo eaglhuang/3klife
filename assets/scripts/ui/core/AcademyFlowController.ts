@@ -18,6 +18,7 @@
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
+import { isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
@@ -65,6 +66,8 @@ import {
     type AcademyFlowViewState,
     type AcademySessionMode,
     academyHintLineText,
+    academyShopViewModel,
+    academySummerSelectModel,
     type AcademySettleSummary,
     type EnrollViewModel,
     type PrepUpcomingStudent,
@@ -76,8 +79,10 @@ import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
-import type { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
+import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/AcademyLineBank';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
+import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS, pickAcademySummerCampSelectItem } from './AcademySummerCampSelectView';
+import { dispatchKnowledgeShopTap, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
 import { readGoddessPrayerResults, type AcademyGoddessPrayerResult } from '../../core/systems/nurture/AcademyGoddessPrayer';
 import { buildAcademyGoddessPrayerView, type AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
 import { buildPrayerFxPlan, resultForFx, type PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
@@ -89,7 +94,34 @@ import {
     type AcademyOutingMenuPickId,
 } from './AcademyOutingMenuView';
 
+import { shouldShowProgressReview } from '../../core/systems/nurture/AcademyProgressReview';
+import { academyProgressReviewView, buildAcademyProgressReviewViewModel, pressAcademyProgressReviewConfirm } from './AcademyProgressReviewView';
+import {
+    academySupportFormationView,
+    applyAcademySupportBorrowClear,
+    applyAcademySupportBorrowPick,
+    applyAcademySupportOwnPick,
+    applyAcademySupportSlotClear,
+    buildAcademySupportFormationModel,
+    createEmptyAcademySupportFormation,
+    pickAcademySupportConfirm,
+    ACADEMY_SUPPORT_BORROW_ROWS,
+    ACADEMY_SUPPORT_OWN_ROWS,
+    ACADEMY_SUPPORT_OWN_SLOTS,
+    type AcademySupportFormationInput,
+    type AcademySupportFormationState,
+} from './AcademySupportFormationView';
+import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
+import { resolveOpportunityReplace } from '../../core/systems/nurture/AcademyOpportunityTrigger';
+import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCandidate, type KidQuoteEvent } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
+import type { CollectionDefV1, CollectionStateV1 } from '../../shared/collection/CollectionRules';
+import type { WhimsyUnlockWrite } from '../../shared/collection/AcademyWhimsyCollection';
+import type { GeneralPersonalityType } from '../../core/models/GeneralUnit';
+
 const K = 'ui.academy.flow.';
+/** 換法視窗的戰法名稱鍵前綴：套用時由 tacticName 依戰法 id 轉成顯示名（換法元件的名稱走語系鍵） */
+const TACTIC_NAME_KEY_PREFIX = 'academy.tacticName:';
+const KID_QUOTE_PERSONALITIES: readonly string[] = ['Loyal', 'Brave', 'Wise', 'Playful'];
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
 const ENROLL_BLOCKING_REASONS: readonly string[] = [
     'child-not-found', 'child-dead', 'child-captive', 'not-unveiled', 'fate-pending', 'already-graduated', 'already-nurturing',
@@ -175,19 +207,48 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
     /** 學員性格（Loyal／Brave／Wise／Playful）；沒接或不在集合內時選句器退回預設性格 */
     studentPersonality?(childId: string): string;
+    /** 目前語系（zh-TW／zh-CN／en／ja，code review 8 M1）：台詞取句帶這個語系；沒接或不認得時用繁中 */
+    locale?(): string;
     /**
      * 女神祈禱演出（第 18、36 回合）：宿主用 AcademyGoddessPrayerFx.play(result, { sprint: plan.playOptions.sprint, onFinish })播放。
      * 演出結束必須呼叫 onFinish，結果面板才會出現；沒接這個依賴時，直接顯示結果面板。
      */
     playPrayerFx?(host: H, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void): void;
+    /** 進度評量面板宿主（#3922）：第 6、12、24、30 回合結束確認後跳出；沒掛宿主就不顯示 */
+    mountProgressReviewHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 入學前支援編組宿主（#3921）；要和 supportFormationInput 一起接才會出現 */
+    mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
+    supportFormationInput?(childId: string): AcademySupportFormationInput | null;
+    /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
+    onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void;
+    /** 換法視窗宿主（#3929）：季初機遇抽到新戰法但戰法格已滿時開啟 */
+    mountTacticReplaceHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 童言觸發（#3920）：回合結算後擲骰；沒接就不觸發 */
+    kidQuote?: AcademyFlowKidQuoteDeps;
     /** 祈禱演出逾時保底（毫秒）：超過就強制顯示結果面板與確定鈕；缺值＝演出總長加 5 秒（建議值待 PM 校準） */
     prayerFxTimeoutMs?: number;
 }
 
+/** 童言觸發所需的收藏資料與出口（宿主接 CollectionCommands 的 collection.unlock） */
+export interface AcademyFlowKidQuoteDeps {
+    state(): CollectionStateV1;
+    def(): CollectionDefV1;
+    candidates(): readonly KidQuoteCandidate[];
+    config(): AcademyKidQuoteTriggerConfig;
+    /** 解鎖對象：孩子的父母與兩位傳承師 */
+    owners(childId: string): readonly string[];
+    /** 第幾世，進擲骰種子；沒接用 0 */
+    incarnation?(): number;
+    collect(write: WhimsyUnlockWrite): void | Promise<void>;
+}
+
 /** 快照上記錄最近出現的台詞編號，避免連續重複（選句器 lastLineId 的來源） */
 type AcademySnapshotWithLines = AcademyStateSnapshot & { recentLineIds?: string[] };
-/** 夏訓入口按下去用的方針；方針選擇畫面還沒做，先走兼修（四方針之一，數值在 academy-summer-camp.json） */
+/** startSummerCamp 沒指定方針時用兼修（四方針之一，數值在 academy-summer-camp.json）；玩家從方針選擇畫面選 */
 const DEFAULT_SUMMER_CAMP_POLICY: AcademySummerCampPolicy = 'BALANCED';
+/** 台詞庫支援的語系；其餘退回繁中 */
+const ACADEMY_LINE_LOCALES: readonly AcademyLineLocale[] = ['zh-TW', 'zh-CN', 'en', 'ja'];
 /** recentLineIds 最多留幾筆 */
 const RECENT_LINE_LIMIT = 8;
 /** 同一句重複時最多重取幾次 */
@@ -253,12 +314,29 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _ledgerOpen = false;
     /** 外出／療養選單是否打開（outingwire）；選完一項即收起 */
     private _outingOpen = false;
+    /** 夏訓方針選擇是否打開（flowwire）；選完方針或關閉即收起 */
+    private _summerSelectOpen = false;
+    /** 已自動跳過方針選擇的回合：同一回合只跳一次，玩家關掉後不再打擾 */
+    private _summerPromptTurn: number | null = null;
+    /** 學識點商店：null＝收著；打開時記頁籤與頁碼（flowwire） */
+    private _shop: { tab: KnowledgeShopTab; page: number } | null = null;
     /** 剛產生、尚未按確定的女神祈禱；panel＝結果面板是否已顯示（有演出時要等演出結束） */
     private _prayer: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan; panel: boolean } | null = null;
     /** 結業結算被祈禱面板擋住，等玩家確認祈禱後再開 */
     private _graduationDeferred = false;
     /** 祈禱演出逾時保底的計時器 */
     private _prayerTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 進度評量面板宿主與是否顯示中（flowwire2） */
+    private _reviewHost: H | null = null;
+    private _reviewOpen = false;
+    /** 支援編組宿主與編組中的狀態；null＝沒開 */
+    private _formationHost: H | null = null;
+    private _formation: { state: AcademySupportFormationState; input: AcademySupportFormationInput } | null = null;
+    /** 編組已確定，enroll 不再攔截（只在確定鈕觸發的那一次入學有效） */
+    private _formationConfirmed = false;
+    /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
+    private _replaceHost: H | null = null;
+    private _replace: AcademyTacticReplaceController | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -294,7 +372,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcLeave', handler: () => { void this.leave(); } },
             { buttonId: 'btnAcMode', handler: () => { void this.cycleSessionMode(); } },
             { buttonId: 'btnAcRest', handler: () => { void this.act({ actionType: 'REST' }); } },
-            { buttonId: 'btnAcSummerCamp', handler: () => { void this.startSummerCamp(); } },
+            { buttonId: 'btnAcSummerCamp', handler: () => this.openSummerSelect() },
+            { buttonId: 'summerCampSelectClose', handler: () => this.closeSummerSelect() },
+            ...Array.from({ length: ACADEMY_SUMMER_CAMP_SELECT_SLOTS }, (_, i) => ({ buttonId: `summerCampItemPick${i}`, handler: () => { void this.pickSummerPolicy(i); } })),
+            { buttonId: 'btnAcShop', handler: () => this.openShop() },
+            ...['shopClose', 'shopTabTactic', 'shopTabFacility', 'shopTabSpend', 'shopPagePrev', 'shopPageNext'].map((id) => ({ buttonId: id, handler: () => this.tapShop(id) })),
             { buttonId: 'btnAcLedger', handler: () => this.toggleLedger() },
             { buttonId: 'btnAcLedgerClose', handler: () => this.toggleLedger(false) },
             { buttonId: 'btnAcOuting', handler: () => this.openOuting() },
@@ -317,10 +399,28 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ...Array.from({ length: ACADEMY_INTERRUPT_OPTION_SLOTS }, (_, i) => ({ buttonId: `interruptOption${i}`, handler: () => this.selectInterruptOption(i) })),
             { buttonId: 'interruptConfirm', handler: () => { void this.confirmInterrupt(); } },
         ];
+        const reviewBindings: AcademyButtonBinding[] = [
+            { buttonId: 'academyProgressConfirm', handler: () => this.closeProgressReview() },
+        ];
+        const formationBindings: AcademyButtonBinding[] = [
+            { buttonId: 'supportFormationClose', handler: () => this.closeSupportFormation() },
+            { buttonId: 'supportFormationConfirm', handler: () => { void this.confirmSupportFormation(); } },
+            { buttonId: 'supportSlotBorrow', handler: () => this._editFormation((state) => applyAcademySupportBorrowClear(state)) },
+            ...Array.from({ length: ACADEMY_SUPPORT_OWN_ROWS }, (_, i) => ({ buttonId: `supportPickOwn${i}`, handler: () => this.pickSupportOwn(i) })),
+            ...Array.from({ length: ACADEMY_SUPPORT_BORROW_ROWS }, (_, i) => ({ buttonId: `supportPickBorrow${i}`, handler: () => this.pickSupportBorrow(i) })),
+            ...Array.from({ length: ACADEMY_SUPPORT_OWN_SLOTS }, (_, i) => ({ buttonId: `supportSlot${i}`, handler: () => this._editFormation((state) => applyAcademySupportSlotClear(state, i)) })),
+        ];
+        const replaceBindings: AcademyButtonBinding[] = [
+            { buttonId: 'tacticReplaceGiveUp', handler: () => this.giveUpTacticReplace() },
+            ...Array.from({ length: ACADEMY_TACTIC_REPLACE_MAX_ROWS }, (_, i) => ({ buttonId: `tacticReplaceItem${i}`, handler: () => this.pickTacticReplace(i) })),
+        ];
         await this._hydrate();
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
+        if (this._deps.mountProgressReviewHost) this._reviewHost = await this._deps.mountProgressReviewHost(reviewBindings);
+        if (this._deps.mountSupportFormationHost) this._formationHost = await this._deps.mountSupportFormationHost(formationBindings);
+        if (this._deps.mountTacticReplaceHost) this._replaceHost = await this._deps.mountTacticReplaceHost(replaceBindings);
         this.closeAll();
     }
 
@@ -343,9 +443,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._line = '';
         this._ledgerOpen = false;
         this._outingOpen = false;
+        this._summerSelectOpen = false;
+        this._shop = null;
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
+        this._reviewOpen = false;
+        this._formation = null;
+        this._replace = null;
+        for (const extra of [this._reviewHost, this._formationHost, this._replaceHost]) if (extra) extra.node.active = false;
         this._selected = null;
         this._deps.stage?.stop();
     }
@@ -534,6 +640,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._deps.nurtureBlockReasons(child.id).join(','))); return false; }
         const cards = this._chosenMentors();
         if (cards.length === 0) { this._failEnroll(this._t('enroll.err.no_mentor')); return false; }
+        // 入學前先過支援編組（#3921）：有接編組才攔，確定後由 confirmSupportFormation 再呼叫一次入學
+        if (!opts.qa && !this._formationConfirmed && this.openSupportFormation()) return false;
         // 先佔住 busy 再等扣令（扣令是非同步命令），避免連點重複入學
         this._busy = true;
         let tokenTaken = false;
@@ -705,8 +813,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const levelUp = this._facilityLevelSeen !== null && level > this._facilityLevelSeen;
         this._facilityLevelSeen = level;
         if (levelUp) await this._sayLine({ kind: 'hall_upgrade' });
+        this._maybePromptSummerCamp();
         this._refreshSession();
         this._refreshInterrupt();
+        this._maybeOpenTacticReplace();
     }
 
     /** 外出／療養入口：只在可操作的回合打開選單（outingwire） */
@@ -730,8 +840,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!this._outingOpen || !snap) return;
         const id = ACADEMY_OUTING_MENU_ITEM_IDS[index];
         if (id === undefined) return;
-        // 教官羈絆來源尚未接線，庭園暫時不開放（待接線後改傳實際值）
-        const model = buildAcademyOutingMenuModel(snap, { tutorBondUnlocked: false });
+        // 庭園開放判定與畫面共用 isTutorBondUnlocked；教官羈絆接線前走回合保底
+        const model = buildAcademyOutingMenuModel(snap, { tutorBondUnlocked: isTutorBondUnlocked(snap) });
         pickAcademyOutingMenuItem(model, id, (picked: AcademyOutingMenuPickId) => { void this._commitOuting(picked); });
     }
 
@@ -742,11 +852,70 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             : { actionType: 'OUTING', selectedOptionId: id });
     }
 
+    /** 夏訓入口鈕：打開方針選擇（flowwire 接 #3890） */
+    public openSummerSelect(): void {
+        if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
+        this._summerSelectOpen = true;
+        this._refreshSession();
+    }
+
+    public closeSummerSelect(): void {
+        this._summerSelectOpen = false;
+        this._refreshSession();
+    }
+
+    /** 方針選擇某一列：能開始才會開始夏訓（判定沿用 pickAcademySummerCampSelectItem） */
+    public async pickSummerPolicy(index: number): Promise<boolean> {
+        const snap = this._snapshot();
+        if (!this._summerSelectOpen || !snap) return false;
+        const model = academySummerSelectModel(snap);
+        const id = model.items[index]?.id;
+        let picked: AcademySummerCampPolicy | null = null;
+        if (id === undefined || !pickAcademySummerCampSelectItem(model, id, (p) => { picked = p; }) || picked === null) return false;
+        return this.startSummerCamp(picked);
+    }
+
     /**
-     * 夏訓入口（PROG-2-11584）：第 19～23 回合在主畫面按「開始夏訓」，呼叫引擎 startAcademySummerCamp。
+     * 夏訓窗口（第 19～23 回合）有方針可以開始時，主畫面自動跳出方針選擇；同一回合只跳一次。
+     * 其他面板（外出、商店、祈禱結果）開著時先不跳。
+     */
+    private _maybePromptSummerCamp(): void {
+        const snap = this._snapshot();
+        if (!snap || this._mode !== 'idle' || snap.graduated || this._summerSelectOpen) return;
+        if (this._outingOpen || this._shop || this._prayer) return;
+        if (this._summerPromptTurn === snap.currentTurn) return;
+        if (!academySummerSelectModel(snap).items.some((item) => item.enabled)) return;
+        this._summerPromptTurn = snap.currentTurn;
+        this._summerSelectOpen = true;
+    }
+
+    /** 學識點商店入口（flowwire 接 #3871）：打開停在買戰法第一頁 */
+    public openShop(): void {
+        if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
+        this._shop = { tab: 'tactic', page: 0 };
+        this._refreshSession();
+    }
+
+    /** 商店的頁籤、翻頁、關閉；購買邏輯另卡接線，學習／升級鈕不綁點擊 */
+    public tapShop(nodeId: string): void {
+        const snap = this._snapshot();
+        const shop = this._shop;
+        if (!snap || !shop) return;
+        dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page), {
+            onBuy: () => { /* 購買邏輯另卡（shoplogic）接線 */ },
+            onUpgrade: () => { /* 購買邏輯另卡（shoplogic）接線 */ },
+            onTab: (tab) => { this._shop = { tab, page: 0 }; },
+            onPage: (page) => { this._shop = { tab: shop.tab, page }; },
+            onClose: () => { this._shop = null; },
+        });
+        this._refreshSession();
+    }
+
+    /**
+     * 開始夏訓（PROG-2-11584）：第 19～23 回合由方針選擇畫面呼叫引擎 startAcademySummerCamp。
      * 窗口、精力、重入都由引擎判斷；不合條件或落盤失敗就提示並維持原狀。
      */
-    public async startSummerCamp(): Promise<boolean> {
+    public async startSummerCamp(policy: AcademySummerCampPolicy = DEFAULT_SUMMER_CAMP_POLICY): Promise<boolean> {
         if (this._busy || this._mode !== 'idle') return false;
         const record = this._store.read();
         if (!record) return false;
@@ -754,7 +923,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         try {
             let next: AcademyStateSnapshot;
             try {
-                next = startAcademySummerCamp(record.committed, DEFAULT_SUMMER_CAMP_POLICY);
+                next = startAcademySummerCamp(record.committed, policy);
             } catch (err) {
                 this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
                 this._deps.toast(this._notice);
@@ -772,6 +941,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 return false;
             }
             this._notice = '';
+            this._summerSelectOpen = false;
             await this._sayLine({ kind: 'summer_camp' });
             this._deps.onChanged?.();
         } finally {
@@ -821,6 +991,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             lineText: this._line,
             ledgerOpen: this._ledgerOpen,
             outingOpen: this._outingOpen,
+            summerSelectOpen: this._summerSelectOpen,
+            shop: this._shop,
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup));
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
@@ -896,6 +1068,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._startPrayerIfNew(before.committed, next);
             const lineEvent = this._lineEventOf(action, before.committed, next);
             if (lineEvent) await this._sayLine(lineEvent);
+            await this._rollKidQuote(action, before.committed, next);
             this._deps.onChanged?.();
         } finally {
             this._busy = false;
@@ -938,10 +1111,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = record.committed as AcademySnapshotWithLines;
         const recent = snap.recentLineIds ?? [];
         const personality = this._deps.studentPersonality?.(snap.childId) ?? '';
-        let pick = selectAcademyLine(bank, event, personality, { lastLineId: recent.length > 0 ? recent[recent.length - 1] : null });
+        const locale = this._lineLocale();
+        let pick = selectAcademyLine(bank, event, personality, { locale, lastLineId: recent.length > 0 ? recent[recent.length - 1] : null });
         // 同情境撞到最近出現過的句子就請選句器避開它，重取幾次
         for (let i = 0; i < LINE_RETRY_LIMIT && pick.lineId && recent.indexOf(pick.lineId) >= 0; i++) {
-            pick = selectAcademyLine(bank, event, personality, { lastLineId: pick.lineId });
+            pick = selectAcademyLine(bank, event, personality, { locale, lastLineId: pick.lineId });
         }
         if (!pick.text) return false;
         this._line = pick.text;
@@ -951,6 +1125,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             await this._persistQuiet();
         }
         return true;
+    }
+
+    /** 台詞語系：宿主給的目前語系，不在台詞庫支援範圍就用繁中 */
+    private _lineLocale(): AcademyLineLocale {
+        const raw = this._deps.locale?.() ?? '';
+        return (ACADEMY_LINE_LOCALES as readonly string[]).indexOf(raw) >= 0 ? raw as AcademyLineLocale : 'zh-TW';
     }
 
     /**
@@ -973,6 +1153,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _afterStep(): void {
+        this._maybeOpenTacticReplace();
+        this._maybePromptSummerCamp();
         this._refreshSession();
         // 先收起打斷彈窗（結業時不能讓它壓在結業結算彈窗下面）
         this._refreshInterrupt();
@@ -1083,6 +1265,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode === 'graduated') { this.closeAll(); this._deps.onChanged?.(); return; }
         if (this._mode !== 'settling') return;
         this._busy = true;
+        const settledTurn = this._settle?.turn ?? null;
         try {
             const snap = this._manager.acknowledge();
             await this._persistQuiet();
@@ -1092,6 +1275,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._busy = false;
         }
         this._afterStep();
+        if (settledTurn !== null) this._maybeOpenProgressReview(settledTurn);
     }
 
     /** A／B 按鈕：待處理的是季事件就結算打斷點（選 A 或 B），否則照潁川事件走 */
@@ -1133,6 +1317,194 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const option = isChoiceInterrupt(snap.pendingInterrupt) ? this._interruptPick : snap.interruptOptions[0];
         if (!option) return;
         await this.resolveInterrupt(option);
+    }
+
+    // ───────────── flowwire2：進度評量、支援編組、季初機遇換法、童言 ─────────────
+
+    /** 第 6、12、24、30 回合結束（確認結算）後開進度評量面板；期中、結業回合由 shouldShowProgressReview 排除 */
+    private _maybeOpenProgressReview(settledTurn: number): void {
+        const host = this._reviewHost;
+        const snap = this._snapshot();
+        if (!host || !snap || snap.graduated || !shouldShowProgressReview(settledTurn)) return;
+        const model = buildAcademyProgressReviewViewModel({
+            currentTurn: settledTurn,
+            stats: snap.stats,
+            turnTotalHistory: snap.turnTotalHistory,
+            midtermMissed: snap.midtermMissed,
+        });
+        this._deps.apply(host, academyProgressReviewView(model, this._lookup));
+        this._reviewOpen = true;
+        host.node.active = true;
+        this._deps.bringToFront(host);
+    }
+
+    /** 進度評量面板的確定鍵：只收起面板，不動存檔 */
+    public closeProgressReview(): void {
+        const host = this._reviewHost;
+        if (!host || !this._reviewOpen) return;
+        pressAcademyProgressReviewConfirm(() => {
+            this._reviewOpen = false;
+            host.node.active = false;
+        });
+    }
+
+    /** 進度評量面板目前是否顯示 */
+    public get progressReviewOpen(): boolean {
+        return this._reviewOpen;
+    }
+
+    /**
+     * 入學前開支援編組：要有編組宿主與輸入才會開，開了回 true（呼叫端據此先不入學）。
+     * 初始格子帶入目前選好的教官；借用格從空開始。
+     */
+    public openSupportFormation(): boolean {
+        const host = this._formationHost;
+        const child = this._currentChild();
+        const input = host && child ? this._deps.supportFormationInput?.(child.id) ?? null : null;
+        if (!host || !input) return false;
+        let state = createEmptyAcademySupportFormation();
+        for (const card of this._chosenMentors()) state = applyAcademySupportOwnPick(state, card.sourceGeneralId);
+        this._formation = { state, input };
+        this._refreshFormation();
+        host.node.active = true;
+        this._deps.bringToFront(host);
+        return true;
+    }
+
+    private _formationModel(): ReturnType<typeof buildAcademySupportFormationModel> | null {
+        const f = this._formation;
+        return f ? buildAcademySupportFormationModel(f.input, f.state) : null;
+    }
+
+    private _refreshFormation(): void {
+        const model = this._formationModel();
+        if (this._formationHost && model) this._deps.apply(this._formationHost, academySupportFormationView(model, this._lookup));
+    }
+
+    private _editFormation(edit: (state: Readonly<AcademySupportFormationState>) => AcademySupportFormationState): void {
+        const f = this._formation;
+        if (!f) return;
+        f.state = edit(f.state);
+        this._refreshFormation();
+    }
+
+    /** 左欄點第 index 張自有支援卡：放進第一個空格，再點取下 */
+    public pickSupportOwn(index: number): void {
+        const row = this._formationModel()?.ownRows[index];
+        if (row) this._editFormation((state) => applyAcademySupportOwnPick(state, row.generalId));
+    }
+
+    /** 中欄點第 index 位借用候選：不能借的不動 */
+    public pickSupportBorrow(index: number): void {
+        const model = this._formationModel();
+        const row = model?.borrowRows[index];
+        if (model && row) this._editFormation((state) => applyAcademySupportBorrowPick(state, model, row.candidate.cardKey));
+    }
+
+    public closeSupportFormation(): void {
+        this._formation = null;
+        if (this._formationHost) this._formationHost.node.active = false;
+    }
+
+    /**
+     * 編組確定：編組不合法不動作。合法時把自有格換成教官編成、通知宿主登記借用，再接著入學。
+     * 自有格裡找不到對應教官卡的武將略過；全部對不上就沿用原本的編成。
+     */
+    public async confirmSupportFormation(): Promise<boolean> {
+        const f = this._formation;
+        const model = this._formationModel();
+        if (!f || !model) return false;
+        let confirmed: AcademySupportFormationState | null = null;
+        if (!pickAcademySupportConfirm(model, f.state, (state) => { confirmed = state; }) || !confirmed) return false;
+        const picked = (confirmed as AcademySupportFormationState).ownSlots.map((gid) => this._candidates.find((c) => c.sourceGeneralId === gid)?.uid ?? null);
+        if (picked.some((uid) => uid !== null)) this._deck = sanitizeMentorDeck(picked, this._candidates);
+        this._deps.onSupportFormationConfirm?.(confirmed);
+        this.closeSupportFormation();
+        this._formationConfirmed = true;
+        try {
+            return await this.enroll();
+        } finally {
+            this._formationConfirmed = false;
+        }
+    }
+
+    /** 季初機遇抽到新戰法但戰法格已滿（快照有待決替換）時，在可操作回合開換法視窗；同一份待決只開一次 */
+    private _maybeOpenTacticReplace(): void {
+        const host = this._replaceHost;
+        const snap = this._snapshot();
+        const pending = snap?.opportunityPending;
+        if (!host || !snap || !pending || this._replace || this._mode !== 'idle') return;
+        const entry = (id: string): { id: string; nameKey: string } => ({ id, nameKey: TACTIC_NAME_KEY_PREFIX + id });
+        this._replace = createAcademyTacticReplaceController(
+            { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
+            (replaceId) => { void this._resolveOpportunityReplace(replaceId); },
+        );
+        const lookup = this._lookup;
+        const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
+            ? this._deps.tacticName?.(key.slice(TACTIC_NAME_KEY_PREFIX.length)) ?? key.slice(TACTIC_NAME_KEY_PREFIX.length)
+            : lookup(key);
+        this._deps.apply(host, academyTacticReplaceView(
+            { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
+            named,
+        ));
+        host.node.active = true;
+        this._deps.bringToFront(host);
+    }
+
+    /** 換法視窗點第 index 列：換掉那一門 */
+    public pickTacticReplace(index: number): void {
+        const id = this._snapshot()?.opportunityPending?.currentTactics[index];
+        if (id !== undefined) this._replace?.pick(id);
+    }
+
+    /** 換法視窗的放棄鈕：保留原本的戰法 */
+    public giveUpTacticReplace(): void {
+        this._replace?.giveUp();
+    }
+
+    /** 玩家決定後：呼叫 resolveOpportunityReplace 改寫已確認紀錄、落盤；失敗就還原並重開視窗 */
+    private async _resolveOpportunityReplace(replaceTacticId: string | null): Promise<void> {
+        const record = this._store.read();
+        this._replace = null;
+        if (this._replaceHost) this._replaceHost.node.active = false;
+        if (!record) return;
+        try {
+            this._store.replace({ ...record, committed: resolveOpportunityReplace(record.committed, replaceTacticId) });
+            await this._persist();
+        } catch (err) {
+            this._store.replace(record);
+            this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+            this._deps.toast(this._notice);
+            this._maybeOpenTacticReplace();
+            this._refreshSession();
+            return;
+        }
+        this._deps.onChanged?.();
+        this._refreshSession();
+    }
+
+    /** 這一步算哪一種童言事件：訓練失敗、外出、期中或結業考評；其餘不觸發 */
+    private _kidQuoteEventOf(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): KidQuoteEvent | null {
+        if (action.actionType === 'OUTING') return 'outing';
+        if (action.actionType === 'TRAIN') return getAcademyLastTrainFx(next)?.failed ? 'trainingFail' : null;
+        if (action.actionType === 'RESOLVE_INTERRUPT' && (prev.pendingInterrupt === 'MIDTERM' || prev.pendingInterrupt === 'GRADUATION')) return 'exam';
+        return null;
+    }
+
+    /** 回合結算後擲童言（#3920）；收藏是附加內容，任何失敗都不擋修業 */
+    private async _rollKidQuote(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): Promise<void> {
+        const quote = this._deps.kidQuote;
+        const event = quote ? this._kidQuoteEventOf(action, prev, next) : null;
+        if (!quote || event === null) return;
+        try {
+            const raw = this._deps.studentPersonality?.(next.childId) ?? '';
+            const personality = (KID_QUOTE_PERSONALITIES.indexOf(raw) >= 0 ? raw : KID_QUOTE_PERSONALITIES[0]) as GeneralPersonalityType;
+            const result = rollKidQuoteTrigger(
+                { event, personality, worldSeed: this._worldSeed, childId: next.childId, incarnation: quote.incarnation?.() ?? 0, round: prev.currentTurn, owners: quote.owners(next.childId) },
+                quote.state(), quote.def(), quote.candidates(), quote.config(),
+            );
+            for (const write of result.writes) await quote.collect(write);
+        } catch { /* 童言收錄失敗不影響修業 */ }
     }
 
     /** 暫離：結算中先確認紀錄（正常離開不算異常中斷），修業進度保留，大廳有入口可回來 */

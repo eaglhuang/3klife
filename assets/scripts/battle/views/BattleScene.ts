@@ -589,6 +589,8 @@ export class BattleScene extends Component {
           this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
           this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
         }
+        // 開戰白話目標（PROG-2-11709）：守滿回合退兵算勝，只是說明，勝負規則不變
+        this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.goal_toast', String(GAME_CONFIG.TUTORIAL_TURN_LIMIT)), 5, { surviveOverlay: true });
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,

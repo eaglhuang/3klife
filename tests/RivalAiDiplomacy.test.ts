@@ -51,6 +51,28 @@ export function createRivalAiDiplomacySuite(): TestSuite {
         assert.equals('', kinds(aiDiplomacyIntents(self, { ...OTHER, troops: 2500 }, { value: 80, allied: true }, NOBODY_STRONG, () => 0)));
     });
 
+    suite.test('同為 DIPLOMAT，榮譽與魅力高的諸侯結盟機率較高（軸值 50 為舊行為）', () => {
+        const high: DiplomacySelf = { profile: 'DIPLOMAT', troops: 3000, gold: 0, axes: { honor: 95, charm: 90 } };
+        const low: DiplomacySelf = { profile: 'DIPLOMAT', troops: 3000, gold: 0, axes: { honor: 10, charm: 20 } };
+        const mid: DiplomacySelf = { profile: 'DIPLOMAT', troops: 3000, gold: 0, axes: { honor: 50, charm: 50 } };
+        const rel = { value: 31, allied: false };
+        // 高：0.3 × 1.68 ≈ 0.50；低：0.3 × 0.44 ≈ 0.13；中：0.30
+        assert.equals('PROPOSE_ALLIANCE', kinds(aiDiplomacyIntents(high, OTHER, rel, NOBODY_STRONG, () => 0.35)));
+        assert.equals('', kinds(aiDiplomacyIntents(low, OTHER, rel, NOBODY_STRONG, () => 0.35)));
+        assert.equals('', kinds(aiDiplomacyIntents(mid, OTHER, rel, NOBODY_STRONG, () => 0.35)));
+        assert.equals('PROPOSE_ALLIANCE', kinds(aiDiplomacyIntents(mid, OTHER, rel, NOBODY_STRONG, () => 0.29)));
+    });
+
+    suite.test('WARLORD 貪婪高、榮譽低者背叛機率較高', () => {
+        const greedy: DiplomacySelf = { profile: 'WARLORD', troops: 5000, gold: 0, axes: { greed: 95, honor: 5 } };
+        const honorable: DiplomacySelf = { profile: 'WARLORD', troops: 5000, gold: 0, axes: { greed: 10, honor: 95 } };
+        const weak = { ...OTHER, troops: 2000 };
+        const rel = { value: 80, allied: true };
+        // 貪婪：0.4 × 1.54 ≈ 0.62；榮譽：0.4 × 0.49 ≈ 0.20
+        assert.equals('BETRAY_ALLIANCE', kinds(aiDiplomacyIntents(greedy, weak, rel, NOBODY_STRONG, () => 0.45)));
+        assert.equals('', kinds(aiDiplomacyIntents(honorable, weak, rel, NOBODY_STRONG, () => 0.45)));
+    });
+
     suite.test('強國兵力超過自己兩倍時向他國提議反霸權同盟', () => {
         const self: DiplomacySelf = { profile: 'GUARDIAN', troops: 2000, gold: 0 };
         const hegemon: StrongestNation = { id: 'wei', troops: 4001, isSelf: false };

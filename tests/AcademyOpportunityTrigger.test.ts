@@ -74,20 +74,23 @@ export function createAcademyOpportunityTriggerSuite(): TestSuite {
         assert.equals('GRANTED', nextSeason.outcome, '下一季可再習得');
     });
 
-    suite.test('戰法滿格：不給、不消耗本季次數、學會清單不變、不丟錯，並寫滿格紀事', () => {
+    suite.test('戰法滿格：不自動給、學會清單不變、消耗本季次數並放 pendingReplace，寫滿格紀事', () => {
         const full = ['tactic-spear-phalanx', 'tactic-archer-volley', 'tactic-morale-rally'];
         const blocked = triggerSeasonOpportunity({
             state: createOpportunityState(), seasonIndex: 1, learnedTactics: full, rootSeedHex: rootOf(3),
         });
-        assert.equals('SLOT_FULL', blocked.outcome, '滿三格不給');
-        assert.equals(null, blocked.tacticId, '不給戰法');
+        assert.equals('SLOT_FULL', blocked.outcome, '滿三格不自動給');
+        assert.equals(null, blocked.tacticId, '不自動寫入戰法');
         assert.equals(ACADEMY_OPPORTUNITY_JOURNAL.SLOT_FULL, blocked.journalKey, '寫滿格紀事');
         assert.equals(JSON.stringify(full), JSON.stringify(blocked.learnedTactics), '學會清單不變');
-        assert.lengthEquals(0, blocked.state.grantedSeasons, '未消耗本季次數');
-        const room = triggerSeasonOpportunity({
+        assert.isTrue(blocked.pendingReplace !== null, '抽到候選放進 pendingReplace');
+        assert.equals(JSON.stringify(full), JSON.stringify(blocked.pendingReplace!.currentTactics));
+        assert.isTrue(full.indexOf(blocked.pendingReplace!.candidateId) < 0, '候選不是已學戰法');
+        assert.lengthEquals(1, blocked.state.grantedSeasons, '本季次數已消耗（等待替換決定）');
+        const again = triggerSeasonOpportunity({
             state: blocked.state, seasonIndex: 1, learnedTactics: full.slice(0, 2), rootSeedHex: rootOf(3),
         });
-        assert.equals('GRANTED', room.outcome, '空出一格後同季仍可習得（證明未被消耗）');
+        assert.equals('SEASON_LIMIT_REACHED', again.outcome, '同季已用掉，空出一格也不再給');
     });
 
     suite.test('奧義與已學戰法不進候選：多組種子下結果皆非奧義、非已學', () => {

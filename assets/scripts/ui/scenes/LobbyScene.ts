@@ -2066,6 +2066,7 @@ export class LobbyScene extends Component {
                 lookup: () => (key: string): string => services().i18n.t(key),
                 loadSpriteFrame: (path) => services().resource.loadSpriteFrame(path).catch(() => null),
                 child: (childId) => session.roster.find((g) => g.id === childId),
+                isFemale: (id) => (session.roster.find((g) => g.id === id) ?? session.adultTemplateOf(id))?.gender === '女',
                 audio: services().audio,
             }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
@@ -7015,6 +7016,14 @@ export class LobbyScene extends Component {
             },
         });
         this._activeMatchmakerPresenter = presenter;
+    }
+
+    /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交面板，八個國家頭像槽可見。 */
+    public previewRivalDiplomacy(): void {
+        if (!this._rivalHost) {
+            throw new Error('[LobbyScene] rival diplomacy host 尚未初始化，無法預覽外交畫面');
+        }
+        this._openRivalDiplomacy();
     }
 
     private _openRivalDiplomacy(): void {

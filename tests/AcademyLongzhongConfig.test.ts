@@ -45,7 +45,10 @@ function collectNameKeys(): string[] {
     for (const inv of inventions) keys.push(String(inv.nameKey));
     for (const r of seasonRefs) keys.push(String(r.nameKey));
     keys.push(String(asDict(cfg.seasonEvents).seasonNameKey));
-    for (const o of asArray(cfg.graduationOutputs)) keys.push(String(o.conditionKey));
+    for (const o of asArray(cfg.graduationOutputs)) {
+        keys.push(String(o.conditionKey));
+        if (o.nameKey !== undefined) keys.push(String(o.nameKey), String(o.descKey));
+    }
     return keys;
 }
 
