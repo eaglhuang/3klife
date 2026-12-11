@@ -17,6 +17,12 @@ export const NEXT_STEP_NODE_NAME = 'NextStepLabel';
 const baseFont = new WeakMap<Label, { fontSize: number; lineHeight: number }>();
 
 /**
+ * 文字標籤寬度上限。引擎把整個標籤畫進一張畫布，寬度超過約 2048 就整行不顯示；
+ * 812×375 時勝利卡片寬約 2210，實測整行消失，限寬到 1800 後正常。一句建議遠用不到這麼寬。
+ */
+const MAX_LABEL_WIDTH = 1800;
+
+/**
  * 顯示或收起下一步建議。回傳這一行在垂直版面中佔掉的高度（節點高度＋列距）；沒文字或節點缺席回 0。
  * gap＝所在垂直 Layout 的列距。
  */
@@ -36,6 +42,8 @@ export function writeNextStepLine(node: Node | null | undefined, text: string | 
         const size = readableText(base.fontSize, base.lineHeight);
         if (label.fontSize !== size.fontSize) label.fontSize = size.fontSize;
         if (label.lineHeight !== size.lineHeight) label.lineHeight = size.lineHeight;
+        const tf = node.getComponent(UITransform);
+        if (tf && tf.width > MAX_LABEL_WIDTH) tf.width = MAX_LABEL_WIDTH;
         // 整行寬的標籤用點陣快取（BITMAP）在小螢幕實測整行不顯示，改不快取（只有這一行，記憶體可忽略）
         const noneMode = Label.CacheMode?.NONE ?? 0;
         if (label.cacheMode !== noneMode) label.cacheMode = noneMode;
