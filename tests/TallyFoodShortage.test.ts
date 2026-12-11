@@ -32,13 +32,13 @@ export function createTallyFoodShortageSuite(): TestSuite {
 
     suite.test('門檻為 50，8 折無條件捨去', () => {
         assert.equals(50, TALLY_SHORTAGE_FOOD_THRESHOLD);
-        // SSR★3 基礎糧耗 92 → 92 × 0.8 = 73.6 → 73
-        assert.equals(92, getDeployCost(SSR3).foodCost);
-        assert.equals(73, checkDeploy(sortieWith(true), SSR3).cost.foodCost);
+        // SSR★3 基礎糧耗 175（糧草消耗矩陣規格 doc_spec_0598）→ 175 × 0.8 = 140
+        assert.equals(175, getDeployCost(SSR3).foodCost);
+        assert.equals(140, checkDeploy(sortieWith(true), SSR3).cost.foodCost);
     });
 
     suite.test('沒有折扣標記時維持原糧耗', () => {
-        assert.equals(92, checkDeploy(sortieWith(false), SSR3).cost.foodCost);
+        assert.equals(175, checkDeploy(sortieWith(false), SSR3).cost.foodCost);
     });
 
     suite.test('折扣只套在虎符部隊，普通步兵糧耗不變', () => {
@@ -52,8 +52,8 @@ export function createTallyFoodShortageSuite(): TestSuite {
     suite.test('部署成功時依折後糧耗扣糧草', () => {
         const applied = applyDeploy(sortieWith(true), 'unit-1', SSR3);
         assert.isTrue(applied.ok);
-        assert.equals(1000 - 73, applied.state.food);
-        assert.equals(73, applied.state.foodSpent);
+        assert.equals(1000 - 140, applied.state.food);
+        assert.equals(140, applied.state.foodSpent);
     });
 
     suite.test('GameSession：季末糧 < 50 時標記下一場，消耗一次後清除', async () => {
