@@ -14,8 +14,8 @@ function baseInput(overrides: Partial<AcademyRankingRecordInput> = {}): AcademyR
     return {
         generalId: 'GEN_SUN_SHANG_XIANG',
         year: 2,
-        gameYear: 14,
         academyId: AcademyId.YINGCHUAN,
+        academyName: '潁川學府',
         grade: 'A',
         factors: [
             { color: 'blue', key: 'int', stars: 3 },
@@ -34,9 +34,8 @@ export function createAcademyRankingRecordSuite(): TestSuite {
         assert.equals(ACADEMY_RANKING_RECORD_SCHEMA, record.schema, 'schema 應為 academyRankingRecord.v1');
         assert.equals('GEN_SUN_SHANG_XIANG', record.generalId, 'generalId 應原樣帶入');
         assert.equals(2, record.year, 'year 應原樣帶入');
-        assert.equals(14, record.gameYear, 'gameYear 應原樣帶入（年度風雲榜歸檔用）');
         assert.equals(AcademyId.YINGCHUAN, record.academyId, 'academyId 應原樣帶入');
-        assert.isTrue(!('academyName' in record), '紀錄不存地化名稱，只存 academyId');
+        assert.equals('潁川學府', record.academyName, 'academyName 應原樣帶入');
         assert.equals('A', record.grade, 'grade 應原樣帶入');
         assert.equals(3, record.factors.length, '三顆因子都應保留');
         assert.equals('blue', record.factors[0].color, '因子色應保留');
@@ -125,16 +124,14 @@ export function createAcademyRankingRecordSuite(): TestSuite {
         assert.isTrue(badColor, '未知因子色應拋錯');
     });
 
-    suite.test('遊戲年份必須是 1 以上的整數', () => {
-        for (const gameYear of [0, -3, 2.5]) {
-            let threw = false;
-            try {
-                buildAcademyRankingRecord(baseInput({ gameYear }));
-            } catch (e) {
-                threw = e instanceof AcademyRankingRecordError;
-            }
-            assert.isTrue(threw, `gameYear=${gameYear} 應拋錯`);
+    suite.test('學府名稱為空應拋錯（風雲榜要顯示學府名）', () => {
+        let threw = false;
+        try {
+            buildAcademyRankingRecord(baseInput({ academyName: '' }));
+        } catch (e) {
+            threw = e instanceof AcademyRankingRecordError;
         }
+        assert.isTrue(threw, '空學府名應拋錯');
     });
 
     return suite;
