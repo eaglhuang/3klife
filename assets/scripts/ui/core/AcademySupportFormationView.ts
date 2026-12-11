@@ -48,6 +48,7 @@ export const ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW: Readonly<Record<string, s
     [`${K}slotEmpty`]: '空位',
     [`${K}slotBorrowEmpty`]: '未借用',
     [`${K}reason.blocked`]: '目前無法借用',
+    [`${K}reason.alreadyInGroup`]: '這位武將已在編組中',
     [`${K}confirm`]: '確定編組',
     [`${K}close`]: '返回',
     [`${K}error.SLOT_COUNT`]: '編組格數不對',
@@ -284,7 +285,8 @@ export function academySupportFormationView(
         const present = row !== undefined;
         const blocked = present && !row.candidate.canBorrow;
         texts[`supportPickBorrowName${i}`] = present ? row.candidate.displayName : '';
-        texts[`supportPickBorrowReason${i}`] = blocked ? textOf(lookup, `${K}reason.blocked`) : '';
+        const reasonKey = row?.candidate.alreadyInGroup ? `${K}reason.alreadyInGroup` : `${K}reason.blocked`;
+        texts[`supportPickBorrowReason${i}`] = blocked ? textOf(lookup, reasonKey) : '';
         actives[`supportPickBorrow${i}`] = present;
         actives[`supportPickBorrowReason${i}`] = blocked;
         actives[`supportPickBorrowSelected${i}`] = present && row.selected;

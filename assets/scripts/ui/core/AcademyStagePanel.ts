@@ -34,6 +34,9 @@ const MOOD_ORDER: readonly string[] = ['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'];
 /** 羊皮紙面板（學子、五維、行動）：有這些 id 才畫底 */
 const PAPER_PANELS: readonly string[] = ['acStudentPanel', 'acStatPanel', 'acActionPanel'];
 const INK_SOFT = '#6B5230';
+/** 教官頭像框色：女粉紅、男淺藍 */
+const FRAME_FEMALE = '#F28DB5';
+const FRAME_MALE = '#7DB8EC';
 const EDGE_WOOD = '#7A5C3A';
 
 @ccclass('AcademyStagePanel')
@@ -223,6 +226,7 @@ export class AcademyStagePanel extends Component {
         const { node, w, h } = box;
         this._backing(node, w, h, course.selected ? PAPER.sealRed : course.rainbow ? STAGE_COLORS.friend : '#B8A07A', PAPER.cardPaper);
 
+        this._pressFeedback(node);
         const aura = childGraphics(node, 'StageAura');
         aura.clear();
         aura.node.setScale(Vec3.ONE);
@@ -260,6 +264,18 @@ export class AcademyStagePanel extends Component {
         put('CourseRainbow', course.rainbowText, 26, '#C77700', -w / 2 + 34, h * 0.43, 60);
     }
 
+    /** 按下縮小、放開還原；每個按鈕節點只掛一次 */
+    private _pressFeedback(node: Node): void {
+        const tagged = node as Node & { __pressFx?: boolean };
+        if (tagged.__pressFx) return;
+        tagged.__pressFx = true;
+        const down = (): void => { node.setScale(0.94, 0.94, 1); };
+        const up = (): void => { node.setScale(1, 1, 1); };
+        node.on(Node.EventType.TOUCH_START, down);
+        node.on(Node.EventType.TOUCH_END, up);
+        node.on(Node.EventType.TOUCH_CANCEL, up);
+    }
+
     private _drawMentor(card: Node, index: number, mentor: StageCourseModel['mentors'][number] | undefined, size: number, x: number, y: number): void {
         const slot = childNode(card, `StageMentor${index}`, size, size);
         slot.active = !!mentor;
@@ -289,8 +305,9 @@ export class AcademyStagePanel extends Component {
         }
         const edge = childGraphics(slot, 'Edge');
         edge.clear();
-        edge.strokeColor = colorOf(mentor.isSpecialty ? STAGE_COLORS.gold : '#7A8090');
-        edge.lineWidth = mentor.isSpecialty ? 4 : 2;
+        // 框色依性別：女粉紅、男淺藍；擅長這課的框加粗
+        edge.strokeColor = colorOf(mentor.female ? FRAME_FEMALE : FRAME_MALE);
+        edge.lineWidth = mentor.isSpecialty ? 6 : 3;
         edge.roundRect(-size / 2, -size / 2, size, size, 12);
         edge.stroke();
         // 好感條：滿彩圈門檻轉橙色

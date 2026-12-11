@@ -6,6 +6,7 @@ import {
     ACADEMY_RANKING_RECORD_SCHEMA,
     AcademyRankingRecordError,
     buildAcademyRankingRecord,
+    rankingAcademyLabel,
     type AcademyRankingRecordInput,
 } from '../assets/scripts/core/systems/nurture/AcademyRankingRecord';
 import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -132,6 +133,15 @@ export function createAcademyRankingRecordSuite(): TestSuite {
             threw = e instanceof AcademyRankingRecordError;
         }
         assert.isTrue(threw, '空學府名應拋錯');
+    });
+
+    suite.test('紀錄存學府 i18n 鍵，顯示時由 rankingAcademyLabel 依語系翻譯', () => {
+        const record = buildAcademyRankingRecord(baseInput({ academyName: 'ui.academy.flow.name.yingchuan' }));
+        assert.equals('ui.academy.flow.name.yingchuan', record.academyName, '紀錄應保留鍵');
+        const zh = (key: string) => (key === 'ui.academy.flow.name.yingchuan' ? '潁川學府' : key);
+        const en = (key: string) => (key === 'ui.academy.flow.name.yingchuan' ? 'Yingchuan Academy' : key);
+        assert.equals('潁川學府', rankingAcademyLabel(record, zh));
+        assert.equals('Yingchuan Academy', rankingAcademyLabel(record, en));
     });
 
     return suite;
