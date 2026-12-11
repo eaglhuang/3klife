@@ -28,7 +28,7 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 | 封包版本 | 請求 `v` 必填；低於伺服器最低支援版本回 `E005 SCHEMA_TOO_OLD`（沿用） |
 | 冪等 | 會改狀態的請求必帶 `idemKey`（doc_spec_1182 5.4）；重送命中回原結果並帶 `replayed:true`、`errorCode:'E101'` |
 | 大小 | 單一請求上限 5 MB，超過回 `E007`（沿用 doc_spec_0656） |
-| 限流 | 每位玩家每分鐘上限沿用 `E008`；購買、領獎等高價值命令另設每秒上限（數值放營運配表 `server.rateLimits`） |
+| 限流 | 每位玩家每分鐘上限沿用 `E008`；購買、領獎等高價值命令另設每秒上限（數值放營運配表 `server.rateLimits`）；冷卻、退避與錯開規則見 `docs/遊戲規格文件/系統規格書/雲端伺服器抗轟炸與連續請求防護規格書.md (doc_spec_1618)`（SRV-10） |
 | 時間 | 每個回應都帶 `serverTime`（毫秒）；客戶端以它校正時間差（SRV-01 第 6 章） |
 | 逾時 | 客戶端單次請求逾時 10 秒；A 級命令逾時後以同一個 `idemKey` 重送，最多 3 次，間隔 1、2、4 秒 |
 
@@ -42,7 +42,7 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 | 400 | JSON 解析失敗、`v` 缺漏 | `ApiFail`，`E001` |
 | 401 | 權杖缺漏、過期、無效 | `ApiFail`，`E790`／`E791`（提案） |
 | 413 | 超過 5 MB | `ApiFail`，`E007` |
-| 429 | 超過限流 | `ApiFail`，`E008`，附 `Retry-After` 標頭 |
+| 429 | 超過限流或全域忙碌 | `ApiFail`，`E008`，附 `Retry-After` 標頭與 `detail`（SRV-10 第 4.1 節） |
 | 503 | 維護中 | `ApiFail`，`E104` |
 | 5xx（其他） | 伺服器未預期錯誤 | 不保證有本體；客戶端視為可重試 |
 
