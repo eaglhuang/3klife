@@ -13,6 +13,8 @@
 import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
 import { buildRadialFlashPixels, createCutinPlayer, flashAreaRatio, flashTint, FLASH_RADIAL_TEX_SIZE, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { battleSkillSourceLabel } from '../../shared/BattleSkillPresentation';
+import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
 import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
@@ -491,7 +493,7 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     node.addChild(skillNode);
     skillNode.setPosition(-Math.round(viewW * 0.27), 0, 0);
     const label = skillNode.addComponent(Label);
-    label.string = config.skillName || '奧義';
+    label.string = config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate);
     label.fontSize = size;
     label.lineHeight = Math.round(size * 1.3);
     label.isBold = true;

@@ -6,6 +6,7 @@
   "sameGeneralCooldownMs": 1800000,
   "seasonCap": 3,
   "minSkillLevel": 3,
+  "triggerChance": 0.3,
   "rareRarities": [
     "rare",
     "legendary"
@@ -44,164 +45,164 @@
   },
   "lines": {
     "poetry|Loyal|male": [
-      "這書我看得比主公的命令還認真，讀完再來跟您報告！",
-      "這本書你居然抄得這麼全？我服了，改天讓你當我讀書會的會長。"
+      "life.praise.poetry.loyal.male.0",
+      "life.praise.poetry.loyal.male.1"
     ],
     "poetry|Loyal|female": [
-      "我每天讀到天亮，就為了替主公多省一次錯字，今天總算有收穫了。",
-      "這本書被你讀成這樣，我都想拜你為師，雖然我嘴上不說。"
+      "life.praise.poetry.loyal.female.0",
+      "life.praise.poetry.loyal.female.1"
     ],
     "poetry|Brave|male": [
-      "讀書？我本來想拿刀砍書，看到你的筆記，只好把刀收回去。",
-      "一本書讀成這樣，我以後看到字都想先鞠躬，行了吧！"
+      "life.praise.poetry.brave.male.0",
+      "life.praise.poetry.brave.male.1"
     ],
     "poetry|Brave|female": [
-      "書我翻了三遍，手都快斷了，你這本能讓我看懂，算你有本事。",
-      "這本書我本來想丟進火堆，現在改成供起來，哼，不准笑我。"
+      "life.praise.poetry.brave.female.0",
+      "life.praise.poetry.brave.female.1"
     ],
     "poetry|Wise|male": [
-      "讀到這樣，已經不只是勤快，而是能從字裡看出道理。佩服。",
-      "一字一句都對得上道理，你不只會讀，還會想，這點很難得。"
+      "life.praise.poetry.wise.male.0",
+      "life.praise.poetry.wise.male.1"
     ],
     "poetry|Wise|female": [
-      "書中道理你記得清楚，連我都要跟你請教一兩句，別太驕傲。",
-      "這份心得條理分明，我替你記下來，留給後輩看。"
+      "life.praise.poetry.wise.female.0",
+      "life.praise.poetry.wise.female.1"
     ],
     "poetry|Playful|male": [
-      "讀到字都跑出來跟你打招呼了吧？你快成書蟲了！",
-      "這下好了，書都要認你當主人，我要去搶你的墨水喝。"
+      "life.praise.poetry.playful.male.0",
+      "life.praise.poetry.playful.male.1"
     ],
     "poetry|Playful|female": [
-      "哎呀，你讀書比我還用功，我再不努力，就要被你比下去囉！",
-      "你這筆記寫得我都想拿去給書商看，說不定能賺一筆零用錢！"
+      "life.praise.poetry.playful.female.0",
+      "life.praise.poetry.playful.female.1"
     ],
     "chess_art|Loyal|male": [
-      "你這步棋走得穩，我雖然輸了，但心服口服，下一局我不會手軟。",
-      "這盤棋贏得漂亮，我輸得心甘情願，還請你教我一招。"
+      "life.praise.chess_art.loyal.male.0",
+      "life.praise.chess_art.loyal.male.1"
     ],
     "chess_art|Loyal|female": [
-      "您下棋的時候，我都不敢出聲，怕壞了您的思路。",
-      "這盤棋太精彩，我看到最後都忘了呼吸，這算不算有功？"
+      "life.praise.chess_art.loyal.female.0",
+      "life.praise.chess_art.loyal.female.1"
     ],
     "chess_art|Brave|male": [
-      "棋盤上殺得你死我活，我輸了直接認栽，你別在我面前炫耀。",
-      "這棋下得太猛，我看著都替自己捏把汗，下次我帶鼓來助陣。"
+      "life.praise.chess_art.brave.male.0",
+      "life.praise.chess_art.brave.male.1"
     ],
     "chess_art|Brave|female": [
-      "下棋不過是小打小鬧，你這步走得可真狠，我差點想掀桌。",
-      "一子一子都殺得乾脆，我佩服你的膽子，改天讓我來試試。"
+      "life.praise.chess_art.brave.female.0",
+      "life.praise.chess_art.brave.female.1"
     ],
     "chess_art|Wise|male": [
-      "步步都有後手，你是在下棋，也是在看人心，我喜歡這種對手。",
-      "這盤棋讓我想到兵法，原來你早就算好我的路了。"
+      "life.praise.chess_art.wise.male.0",
+      "life.praise.chess_art.wise.male.1"
     ],
     "chess_art|Wise|female": [
-      "棋子擺得有章法，贏家不是贏在一步，而是贏在早就想好的那一步。",
-      "這盤佈局很有深意，我替你把它寫進棋譜，流傳後世。"
+      "life.praise.chess_art.wise.female.0",
+      "life.praise.chess_art.wise.female.1"
     ],
     "chess_art|Playful|male": [
-      "下成這樣，你是在找我麻煩吧？我的棋子都快哭出來了！",
-      "這棋太厲害，我不服，咱們再來一局，這次我不讓你吃我的棋子！"
+      "life.praise.chess_art.playful.male.0",
+      "life.praise.chess_art.playful.male.1"
     ],
     "chess_art|Playful|female": [
-      "你這樣下，我只能在旁邊叫好，順便偷吃你的點心。",
-      "這盤贏得漂亮，我要拍下來回去當戰績，誰都不准跟我爭！"
+      "life.praise.chess_art.playful.female.0",
+      "life.praise.chess_art.playful.female.1"
     ],
     "spear_drill|Loyal|male": [
-      "練武的時候我都想著主公的交代，一刀一槍都不敢馬虎。",
-      "你這身功夫，我看了都想跟你拜把子，只怕你嫌我年紀大。"
+      "life.praise.spear_drill.loyal.male.0",
+      "life.praise.spear_drill.loyal.male.1"
     ],
     "spear_drill|Loyal|female": [
-      "我每天練到手都發抖，就為了能在主公身邊多站一會兒。",
-      "這套槍法我看得眼睛都直了，回頭非跟你要一招不可。"
+      "life.praise.spear_drill.loyal.female.0",
+      "life.praise.spear_drill.loyal.female.1"
     ],
     "spear_drill|Brave|male": [
-      "哈哈，練武要的就是那股狠勁，你這身功夫，我想跟你打一場！",
-      "這身肌肉結實得像鐵塊，我的拳頭看了都想縮回去。"
+      "life.praise.spear_drill.brave.male.0",
+      "life.praise.spear_drill.brave.male.1"
     ],
     "spear_drill|Brave|female": [
-      "一招一式都夠快，我也想跟你比一比，看誰先喘氣。",
-      "這套拳打得乾脆俐落，我都想把你拉去當陪練！"
+      "life.praise.spear_drill.brave.female.0",
+      "life.praise.spear_drill.brave.female.1"
     ],
     "spear_drill|Wise|male": [
-      "練武講究的是穩，你的步子踩得紮實，這才是能長久的功夫。",
-      "招式之間的節奏你拿捏得很好，練到這個地步，很難得。"
+      "life.praise.spear_drill.wise.male.0",
+      "life.praise.spear_drill.wise.male.1"
     ],
     "spear_drill|Wise|female": [
-      "力氣不是全部，你懂得收放，所以一招才能打得這麼漂亮。",
-      "這套功夫你練得有章法，我替你記下來，留給後人參考。"
+      "life.praise.spear_drill.wise.female.0",
+      "life.praise.spear_drill.wise.female.1"
     ],
     "spear_drill|Playful|male": [
-      "練到汗流浹背，我看你不是在練武，是在跟地板搏鬥吧！",
-      "你這功夫厲害得很，我的腿都軟了，你快扶我一把！"
+      "life.praise.spear_drill.playful.male.0",
+      "life.praise.spear_drill.playful.male.1"
     ],
     "spear_drill|Playful|female": [
-      "練這麼勤，是打算一拳把我打飛嗎？我可是會哭的喔！",
-      "這套拳打得我眼花，我還以為你在變魔術，快教我！"
+      "life.praise.spear_drill.playful.female.0",
+      "life.praise.spear_drill.playful.female.1"
     ],
     "archery|Loyal|male": [
-      "射箭要靜心，你這一箭穩穩中靶，主公見了一定很高興。",
-      "這箭射得準到不行，我替你把箭靶搬到大廳，讓大家都看看。"
+      "life.praise.archery.loyal.male.0",
+      "life.praise.archery.loyal.male.1"
     ],
     "archery|Loyal|female": [
-      "這箭我替您收好，等您有空，咱們一起來射靶。",
-      "這箭中得太準，我都想把箭靶裱框，掛在主公的書房。"
+      "life.praise.archery.loyal.female.0",
+      "life.praise.archery.loyal.female.1"
     ],
     "archery|Brave|male": [
-      "一箭射出去，我看見風都避開了，你這手箭法很夠味！",
-      "這箭射得這麼狠，我以後看到箭都得繞路走，哈哈！"
+      "life.praise.archery.brave.male.0",
+      "life.praise.archery.brave.male.1"
     ],
     "archery|Brave|female": [
-      "一箭中靶，我都想拍手叫好，不過你別太得意了。",
-      "你的箭快得像流星，我眼睛還沒眨，靶子就中了。"
+      "life.praise.archery.brave.female.0",
+      "life.praise.archery.brave.female.1"
     ],
     "archery|Wise|male": [
-      "射箭看的是心，你拉弓時心神都靜，所以箭才飛得這麼直。",
-      "箭路算得準，風向也考慮進去了，這份細心難得。"
+      "life.praise.archery.wise.male.0",
+      "life.praise.archery.wise.male.1"
     ],
     "archery|Wise|female": [
-      "拉弓要穩，放箭要準，你做到這兩點，已經練進骨子裡了。",
-      "這箭法有章法，我替你寫在兵書後頭，讓後人照著練。"
+      "life.praise.archery.wise.female.0",
+      "life.praise.archery.wise.female.1"
     ],
     "archery|Playful|male": [
-      "你那箭飛得比我的腳還快，我差點以為箭跑去找你了！",
-      "這箭好準，我都想把靶子藏起來，看你還能不能再中。"
+      "life.praise.archery.playful.male.0",
+      "life.praise.archery.playful.male.1"
     ],
     "archery|Playful|female": [
-      "箭都被你射中了，我還在想要不要躲，它自己就停了！",
-      "你這箭太厲害，我得去跟箭靶道個歉，它被你打得很慘。"
+      "life.praise.archery.playful.female.0",
+      "life.praise.archery.playful.female.1"
     ],
     "fishing|Loyal|male": [
-      "釣魚最忌急，我守著竿子，就像守著主公的命令，一刻也不敢走開。",
-      "這條大魚你都釣得上來，以後府裡的晚飯要靠你了。"
+      "life.praise.fishing.loyal.male.0",
+      "life.praise.fishing.loyal.male.1"
     ],
     "fishing|Loyal|female": [
-      "我每天都陪您去湖邊，就為了看您釣上一條魚，多開心。",
-      "這條魚大得我都以為是河神，您要不要先拜一拜？"
+      "life.praise.fishing.loyal.female.0",
+      "life.praise.fishing.loyal.female.1"
     ],
     "fishing|Brave|male": [
-      "釣魚？我本來想徒手抓，想想還是拿竿子省點力氣吧。",
-      "這條魚拉得我手都快脫臼，下次我換成繩子來釣！"
+      "life.praise.fishing.brave.male.0",
+      "life.praise.fishing.brave.male.1"
     ],
     "fishing|Brave|female": [
-      "魚竿一甩，我以為是敵軍來了，結果只是條魚，嚇我一跳！",
-      "這魚拖著我跑了三圈，你說它是不是想當將軍？"
+      "life.praise.fishing.brave.female.0",
+      "life.praise.fishing.brave.female.1"
     ],
     "fishing|Wise|male": [
-      "釣魚的人要懂水性，看水面不動，就知道魚在底下等，這份耐性我佩服。",
-      "這魚鉤下得巧，連魚都上當，我真想知道你是怎麼算出來的。"
+      "life.praise.fishing.wise.male.0",
+      "life.praise.fishing.wise.male.1"
     ],
     "fishing|Wise|female": [
-      "釣魚靠的是等，你能等得住，心態就比我們穩，這點值得學。",
-      "一條魚能釣得這麼準，你肯定研究過水流，我替你記下來。"
+      "life.praise.fishing.wise.female.0",
+      "life.praise.fishing.wise.female.1"
     ],
     "fishing|Playful|male": [
-      "魚都被你嚇跑了吧？你是來釣人的，不是來釣魚的！",
-      "這魚好大，我都想把它拖回家當寵物，你就別跟我搶了吧！"
+      "life.praise.fishing.playful.male.0",
+      "life.praise.fishing.playful.male.1"
     ],
     "fishing|Playful|female": [
-      "釣這麼久還沒魚，你是在跟魚比誰先睡著嗎？哈哈！",
-      "這條魚被你釣上來，我要先替牠拍照留念，不然牠都不相信！"
+      "life.praise.fishing.playful.female.0",
+      "life.praise.fishing.playful.female.1"
     ]
   }
 }

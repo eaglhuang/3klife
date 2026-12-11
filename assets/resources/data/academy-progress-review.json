@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府進度回顧設定（PROG-2-11579，12/10 總 PM 指示）。建議值待 PM 校準。每 intervalTurns 回合看一次；期中與結業回合由規則檔與學制總回合推得、不在此重複設定。",
+  "intervalTurns": 6,
+  "recentWindowTurns": 6
+}

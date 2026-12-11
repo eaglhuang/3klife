@@ -119,8 +119,8 @@ export function createBattleI18nBatch6Suite(): TestSuite {
     suite.test('呼叫端接線：HUD、格子增益、虎符手牌、兵種名都走翻譯', () => {
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
         assert.isTrue(bridge.includes('strategistHudViewOf(hudInput, state.wisdomMeter, hlTranslate)'));
-        assert.isTrue(bridge.includes('tileBuffNameOf(data.ruleId, data.factor, data.buffText, hlTranslate)'));
-        assert.isTrue(bridge.includes('hlTranslate(`battle.troop.${type}`, zh)'));
+        assert.isTrue(bridge.includes('tileBuffRuleLabel(data.stat, data.op, data.factor, hlTranslate)'));
+        assert.isTrue(bridge.includes('hlTranslate(troopLabelKey(type), troopFallbackName(type))'));
 
         const scene = read('assets/scripts/battle/views/BattleScene.ts');
         assert.isTrue(scene.includes('setCards(localizeTallyCardLabels(handLoadout.cards, battleTr))'));
@@ -128,7 +128,7 @@ export function createBattleI18nBatch6Suite(): TestSuite {
         assert.isTrue(flow.includes('setCards(localizeTallyCardLabels(handLoadout.cards, battleTr))'));
 
         const renderer = read('assets/scripts/battle/views/UnitRenderer.ts');
-        assert.isTrue(renderer.includes('battleTr(`battle.troop.${type}`, zh)'));
+        assert.isTrue(renderer.includes('battleTr(troopLabelKey(type), troopFallbackName(type))'));
 
         const lifecycle = read('assets/scripts/battle/runtime/BattleTileBuffLifecycleManager.ts');
         assert.isTrue(lifecycle.includes('ruleId: rule.id,'));

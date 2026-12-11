@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "$note": "大廳勢力圖事件對照：勢力 → 根據地州（han13-provinces 的 id，示意用，可依劇本調整）；事件種類 → 地圖上的字章與標籤樣板。樣板可用 {nation}、{province}。",
+  "$note": "大廳勢力圖事件對照：勢力 → 根據地州（han13-provinces 的 id，示意用，可依劇本調整）；事件種類 → 地圖上的字章與標籤樣板。樣板可用 {nation}、{province}。玩家根據地不在此檔：依開局出身查 player-origin-seats.json，由 session.playerHallMapSeat 算出，大廳組 catalog 時帶入 playerSeat。",
   "nationSeats": {
     "wei": "yan",
     "shu": "xu",
@@ -9,12 +9,124 @@
     "yuan": "ji",
     "liuzhang": "yi",
     "mateng": "liang",
-    "nanman": "jiao"
+    "nanman": "jiao",
+    "dongzhuo": "sili",
+    "sunjian": "yu",
+    "liubiao": "jing",
+    "gongsunzan": "you",
+    "taoqian": "xu",
+    "kongrong": "qing"
   },
   "eventKinds": {
+    "alliance": {
+      "glyph": "盟",
+      "label": "{nation}結盟 · {province}",
+      "fx": "link"
+    },
+    "war": {
+      "glyph": "宣",
+      "label": "{nation}宣戰 · {province}",
+      "fx": "clash"
+    },
+    "truce": {
+      "glyph": "和",
+      "label": "{nation}議和 · {province}",
+      "fx": "link"
+    },
+    "marriage": {
+      "glyph": "喜",
+      "label": "{nation}結親 · {province}",
+      "fx": "redline"
+    },
     "attack": {
       "glyph": "戰",
-      "label": "{nation}來犯 · {province}"
+      "label": "{nation}來犯 · {province}",
+      "fx": "clash"
+    },
+    "campaign": {
+      "glyph": "征",
+      "label": "{nation}出征 · {province}",
+      "fx": "clash"
+    },
+    "siege": {
+      "glyph": "圍",
+      "label": "{nation}圍城 · {province}",
+      "fx": "shadow"
+    },
+    "victory": {
+      "glyph": "捷",
+      "label": "{nation}告捷 · {province}",
+      "fx": "festival"
+    },
+    "defeat": {
+      "glyph": "敗",
+      "label": "{nation}敗退 · {province}",
+      "fx": "shadow"
+    },
+    "occupy": {
+      "glyph": "占",
+      "label": "{nation}占據 · {province}",
+      "fx": "fire"
+    },
+    "trade": {
+      "glyph": "商",
+      "label": "{nation}經商 · {province}",
+      "fx": "caravan"
+    },
+    "gift": {
+      "glyph": "贈",
+      "label": "{nation}送禮 · {province}",
+      "fx": "caravan"
+    },
+    "diplomacy": {
+      "glyph": "談",
+      "label": "{nation}交涉 · {province}",
+      "fx": "link"
+    },
+    "summit": {
+      "glyph": "會",
+      "label": "{nation}會談 · {province}",
+      "fx": "link"
+    },
+    "scheme": {
+      "glyph": "計",
+      "label": "{nation}設計 · {province}",
+      "fx": "shadow"
+    },
+    "intel": {
+      "glyph": "探",
+      "label": "{nation}遣探 · {province}",
+      "fx": "shadow"
+    },
+    "assassination": {
+      "glyph": "刺",
+      "label": "{nation}暗殺未遂 · {province}",
+      "fx": "shadow"
+    },
+    "beauty_show": {
+      "glyph": "艷",
+      "label": "{nation}獻美 · {province}",
+      "fx": "festival"
+    },
+    "disaster": {
+      "glyph": "災",
+      "label": "{province}天災 · {nation}",
+      "fx": "quake"
+    },
+    "unrest": {
+      "glyph": "亂",
+      "label": "{province}民變 · {nation}",
+      "fx": "fire"
+    },
+    "barbarian": {
+      "glyph": "夷",
+      "label": "{nation}邊患 · {province}",
+      "fx": "fire"
+    },
+    "domestic": {
+      "glyph": "政",
+      "label": "{nation}內政 · {province}",
+      "fx": "domestic"
     }
   },
   "nationColors": {
@@ -26,6 +138,12 @@
     "liuzhang": "#8D6E63",
     "mateng": "#546E7A",
     "nanman": "#E67E22",
+    "dongzhuo": "#4E342E",
+    "sunjian": "#AD1457",
+    "liubiao": "#00838F",
+    "gongsunzan": "#B0BEC5",
+    "taoqian": "#7CB342",
+    "kongrong": "#5C6BC0",
     "player": "#F2E8C9"
   }
 }

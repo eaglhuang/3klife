@@ -11,6 +11,7 @@ import configData from '../../../resources/data/life-skills-config.json';
 import profileData from '../../../resources/data/life-skills-profile.json';
 import compatData from '../../../resources/data/lineage-compat.json';
 import type { EnergyLevel } from './LifeEnergy';
+import { DEFAULT_LIFE_CATALOG, type LifeCatalogSkill } from './LifeSkillCatalog';
 
 export interface LifeSkillFestival { id: string; scene: string }
 
@@ -24,6 +25,11 @@ export interface LifeSkillDef {
     statWeights: Record<string, number>;
     /** life＝生活效果；combat＝輕量戰場效果（暫定，需戰場專家確認）。數值皆為每星增量。 */
     factorEffect: { life: Record<string, number>; combat: Record<string, number> };
+    /** 以下四項只有 catalog 的非 legacy 技能自帶；缺省時沿用 LifeSkillsConfig 的全域值。 */
+    levelExp?: number[];
+    baseExp?: number;
+    hobbyMul?: number;
+    energyMul?: Record<EnergyLevel, number>;
 }
 
 export interface LifeSkillsConfig {
@@ -101,15 +107,52 @@ export const DEFAULT_LINEAGE_COMPAT: LineageCompatConfig = validateLineageCompat
 // ───────────────────────── 等級 ─────────────────────────
 
 /** 經驗換等級（0～maxLevel；Lv0＝尚未學）。 */
-export function levelOfExp(cfg: LifeSkillsConfig, exp: number): number {
+export function levelOfExp(cfg: LifeSkillsConfig, exp: number, curve?: number[]): number {
+    const c = curve ?? cfg.levelExp;
     let lv = 0;
-    for (let i = 0; i < cfg.levelExp.length; i++) if (exp >= cfg.levelExp[i]) lv = i + 1;
+    for (let i = 0; i < c.length; i++) if (exp >= c[i]) lv = i + 1;
     return lv;
 }
 
 /** 等級的最低經驗（Lv0＝0，Lv1 起讀 levelExp）。 */
-export function expOfLevel(cfg: LifeSkillsConfig, lv: number): number {
-    return lv <= 0 ? 0 : cfg.levelExp[Math.min(lv, cfg.maxLevel) - 1];
+export function expOfLevel(cfg: LifeSkillsConfig, lv: number, curve?: number[]): number {
+    return lv <= 0 ? 0 : (curve ?? cfg.levelExp)[Math.min(lv, cfg.maxLevel) - 1];
+}
+
+function catalogSkillDef(s: LifeCatalogSkill): LifeSkillDef {
+    return {
+        id: s.id,
+        nameKey: s.nameKey ?? '',
+        factorKey: s.factorKey ?? '',
+        factorNameKey: s.factorNameKey ?? '',
+        scenes: s.scenes ?? [],
+        festivals: s.festivals ?? [],
+        statWeights: s.statWeights ?? {},
+        factorEffect: s.factorEffect ?? { life: {}, combat: {} },
+        levelExp: s.levelExp,
+        baseExp: s.baseExp,
+        hobbyMul: s.hobbyMul,
+        energyMul: s.energyMul as Record<EnergyLevel, number> | undefined,
+    };
+}
+
+/** 全部技能定義：config 的 legacy 項在前，其餘非 legacy 項從 life-skill-catalog 取（同 id 以 config 為準）。 */
+export function lifeSkillDefs(cfg: LifeSkillsConfig = DEFAULT_LIFE_SKILLS): LifeSkillDef[] {
+    const out: LifeSkillDef[] = [...cfg.skills];
+    const have = new Set(out.map(s => s.id));
+    for (const s of DEFAULT_LIFE_CATALOG.skills) {
+        if (s.legacy || have.has(s.id)) continue;
+        out.push(catalogSkillDef(s));
+    }
+    return out;
+}
+
+/** 查單一技能定義：config 找不到時改從 catalog 取。 */
+export function findLifeSkillDef(cfg: LifeSkillsConfig, skillId: string): LifeSkillDef | undefined {
+    const c = cfg.skills.find(s => s.id === skillId);
+    if (c) return c;
+    const cat = DEFAULT_LIFE_CATALOG.skills.find(s => s.id === skillId && !s.legacy);
+    return cat ? catalogSkillDef(cat) : undefined;
 }
 
 export interface PracticeOpts {
@@ -123,13 +166,20 @@ export interface PracticeResult { skillId: string; gained: number; levelBefore: 
 export class LifeSkillBook {
     private readonly _exp = new Map<string, Record<string, number>>();
     private readonly _hobby = new Map<string, Set<string>>();
+    /** 全部技能定義（config 優先，其餘取自 catalog）。 */
+    private readonly _defs: LifeSkillDef[];
 
     public constructor(
         private readonly _cfg: LifeSkillsConfig = DEFAULT_LIFE_SKILLS,
         private readonly _profile: LifeSkillsProfileFile = DEFAULT_LIFE_SKILLS_PROFILE,
         saved?: Record<string, Record<string, number>>,
     ) {
+        this._defs = lifeSkillDefs(_cfg);
         if (saved) for (const id of Object.keys(saved)) this._exp.set(id, { ...saved[id] });
+    }
+
+    private curveOf(skillId: string): number[] | undefined {
+        return this._defs.find(s => s.id === skillId)?.levelExp;
     }
 
     private ensure(id: string, stats?: Record<string, number>): Record<string, number> {
@@ -137,7 +187,7 @@ export class LifeSkillBook {
         if (!e) {
             e = {};
             const d = startSkills(this._cfg, this._profile, id, stats);
-            for (const sk of Object.keys(d.levels)) e[sk] = expOfLevel(this._cfg, d.levels[sk]);
+            for (const sk of Object.keys(d.levels)) e[sk] = expOfLevel(this._cfg, d.levels[sk], this.curveOf(sk));
             this._exp.set(id, e);
             this._hobby.set(id, new Set(d.hobby));
         }
@@ -146,38 +196,41 @@ export class LifeSkillBook {
     }
 
     public exp(id: string, skillId: string, stats?: Record<string, number>): number { return this.ensure(id, stats)[skillId] ?? 0; }
-    public level(id: string, skillId: string, stats?: Record<string, number>): number { return levelOfExp(this._cfg, this.exp(id, skillId, stats)); }
+    public level(id: string, skillId: string, stats?: Record<string, number>): number {
+        return levelOfExp(this._cfg, this.exp(id, skillId, stats), this.curveOf(skillId));
+    }
     public isHobby(id: string, skillId: string, stats?: Record<string, number>): boolean { this.ensure(id, stats); return this._hobby.get(id)!.has(skillId); }
 
     /** 目前各技能等級（只含 Lv ≥ 1），給相性與抽樣用。 */
     public levels(id: string, stats?: Record<string, number>): Record<string, number> {
         const e = this.ensure(id, stats);
         const o: Record<string, number> = {};
-        for (const s of this._cfg.skills) { const lv = levelOfExp(this._cfg, e[s.id] ?? 0); if (lv > 0) o[s.id] = lv; }
+        for (const s of this._defs) { const lv = levelOfExp(this._cfg, e[s.id] ?? 0, s.levelExp); if (lv > 0) o[s.id] = lv; }
         return o;
     }
 
     private expGain(id: string, skill: LifeSkillDef, sceneId: string, opts: PracticeOpts): number {
         const fest = (opts.festivals ?? []).some(f => skill.festivals.some(sf => sf.id === f && sf.scene === sceneId));
-        let g = this._cfg.baseExp;
-        if (this._hobby.get(id)!.has(skill.id)) g *= this._cfg.hobbyMul;
+        let g = skill.baseExp ?? this._cfg.baseExp;
+        if (this._hobby.get(id)!.has(skill.id)) g *= skill.hobbyMul ?? this._cfg.hobbyMul;
         if (fest) g *= this._cfg.festivalMul;
-        return g * (this._cfg.energyMul[opts.energyLevel ?? 'ok'] ?? 1);
+        return g * ((skill.energyMul ?? this._cfg.energyMul)[opts.energyLevel ?? 'ok'] ?? 1);
     }
 
     private skillsAt(rawSceneId: string, opts: PracticeOpts): LifeSkillDef[] {
         const sceneId = this._cfg.hostedScenes?.[rawSceneId] ?? rawSceneId;
         const fests = opts.festivals ?? [];
-        return this._cfg.skills.filter(s => s.scenes.indexOf(sceneId) >= 0
+        return this._defs.filter(s => s.scenes.indexOf(sceneId) >= 0
             || s.festivals.some(f => f.scene === sceneId && fests.indexOf(f.id) >= 0));
     }
 
     private add(id: string, skillId: string, amount: number): PracticeResult {
         const e = this.ensure(id);
-        const before = levelOfExp(this._cfg, e[skillId] ?? 0);
-        const cap = this._cfg.levelExp[this._cfg.maxLevel - 1];
+        const curve = this.curveOf(skillId);
+        const before = levelOfExp(this._cfg, e[skillId] ?? 0, curve);
+        const cap = (curve ?? this._cfg.levelExp)[this._cfg.maxLevel - 1];
         e[skillId] = Math.min(cap, (e[skillId] ?? 0) + amount);
-        return { skillId, gained: amount, levelBefore: before, levelAfter: levelOfExp(this._cfg, e[skillId]) };
+        return { skillId, gained: amount, levelBefore: before, levelAfter: levelOfExp(this._cfg, e[skillId], curve) };
     }
 
     /** 待在某場景一個時段（呼叫端每時段、對每位武將呼叫一次）。 */
@@ -242,7 +295,7 @@ export function deriveStartSkills(cfg: LifeSkillsConfig, stats: Record<string, n
 export function sampleLifeFactor(
     cfg: LifeSkillsConfig, levels: Record<string, number>, rng: () => number,
 ): LifeFactorGrant | null {
-    const cand = cfg.skills.filter(s => (levels[s.id] ?? 0) >= cfg.whiteFactorMinLv);
+    const cand = lifeSkillDefs(cfg).filter(s => (levels[s.id] ?? 0) >= cfg.whiteFactorMinLv);
     if (cand.length === 0) return null;
     const w = (s: LifeSkillDef): number => (levels[s.id] >= cfg.maxLevel ? cfg.lv5FactorRateMul : 1);
     const total = cand.reduce((a, s) => a + w(s), 0);
@@ -277,7 +330,7 @@ export function lifeHobbyCompat(
 ): HobbyCompat | null {
     const h = compat.lifeHobby;
     let best: { id: string; sum: number } | null = null;
-    for (const s of cfg.skills) {
+    for (const s of lifeSkillDefs(cfg)) {
         const la = a[s.id] ?? 0, lb = b[s.id] ?? 0;
         if (la >= h.minLevel && lb >= h.minLevel) {
             if (!best || la + lb > best.sum) best = { id: s.id, sum: la + lb };
@@ -297,7 +350,7 @@ export function clampCompat(compat: LineageCompatConfig, baseItems: number[], ho
 
 /** 依星數把 factorEffect 的每星增量換算成實際值（5★＝上限；戰場區暫定，需戰場專家確認）。 */
 export function factorEffectAt(cfg: LifeSkillsConfig, factorKey: string, stars: number): { life: Record<string, number>; combat: Record<string, number> } | null {
-    const s = cfg.skills.find(x => x.factorKey === factorKey);
+    const s = lifeSkillDefs(cfg).find(x => x.factorKey === factorKey);
     if (!s) return null;
     const st = Math.max(1, Math.min(5, stars));
     const mul = (o: Record<string, number>): Record<string, number> => {

@@ -1,0 +1,18 @@
+{
+  "ui.academy.prayer.caption.sprint": "最後のスパート・香を焚いて天に祈る",
+  "ui.academy.prayer.achv.none": "今年は小さな成就なし",
+  "ui.academy.prayer.settle.sum": "五能力の合計 {0} → {1}",
+  "ui.academy.prayer.settle.final": "結業評価はこの現在値で算定されます",
+  "ui.academy.prayer.newyear.grad": "修了式",
+  "ui.academy.prayer.hint.wave3": "長押し1秒でスキップ",
+  "ui.academy.prayer.hint.default": "長押しでスキップ",
+  "ui.academy.prayer.sprint.body": "スパート期の訓練 {0} 回　彩円 {1} 個\n3年間の累計彩円 {2}\n最後のスパート——今夜の祈願で3年間の総成果を集計",
+  "ui.academy.prayer.cap.left": "上限まで残り {0}",
+  "academy.outing.title": "外出リフレッシュ",
+  "academy.outing.line.park": "庭園をのんびり歩くと花の香りが心地よく、気分も晴れやかに。",
+  "academy.outing.line.rain": "途中で雨に降られ、茶屋で少し休憩。それでもさわやかな気分に。",
+  "academy.outing.line.market": "市場をぶらつき軽食を味わうと、戻る頃にはすっかり元気になった。",
+  "academy.recuperate.title": "静養",
+  "academy.recuperate.line": "心穏やかに休養し、負の感情がすっかり消えた。",
+  "academy.status.restless": "心浮き足立ち"
+}

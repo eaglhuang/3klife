@@ -1,0 +1,150 @@
+// 出征編制底列（節點池窗口）與一鍵最佳陣容接線（PROG-2-11488）：純函式窗口、底列文案、套用與復原。
+import * as fs from 'fs';
+import * as path from 'path';
+import { TestSuite, assert } from './TestRunner';
+import { computeStripWindow, clampStripScroll } from '../assets/scripts/ui/core/SortieRosterStripWindow';
+import { SortieSetupController, type SortieSetupDeps } from '../assets/scripts/ui/core/SortieSetupController';
+import { parsePreBattleWeights } from '../assets/scripts/core/systems/PreBattleRecommend';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import type { DeployCheck } from '../assets/scripts/core/systems/BattleRoster';
+import { zhTwLookup } from './SortieZhTwLookup';
+
+type Session = SortieSetupDeps['session'];
+
+function loadWeights() {
+    const file = path.resolve(__dirname, '../assets/resources/data/prebattle-recommend-weights.json');
+    return parsePreBattleWeights(JSON.parse(fs.readFileSync(file, 'utf8')));
+}
+
+function general(id: string, name: string, aptitude: Record<string, string>, lea = 60, str = 60): GeneralConfig {
+    return { id, name, lea, str, int: 50, pol: 50, troopAptitude: aptitude } as unknown as GeneralConfig;
+}
+
+/** 有狀態的假 session：記住主將、參謀、後勤與卡組，讓套用與復原可被驗證 */
+function fakeSession(roster: GeneralConfig[], blocked: Record<string, DeployCheck> = {}) {
+    const state = { lead: null as string | null, strategist: null as string | null, deputy: null as string | null, deck: [] as string[] };
+    const check = (id: string): DeployCheck => blocked[id] ?? { eligible: true, reasons: [] };
+    const find = (uid: string | null) => (uid ? roster.find((g) => g.id === uid) ?? null : null);
+    const session = {
+        get leadGeneralId() { return state.lead; },
+        get deck() { return [...state.deck]; },
+        roster,
+        tallyCards: { t1: { templateId: 'cav_card' } },
+        sortieSupport: {},
+        military: {},
+        pendingSceneGambit: null,
+        checkDeployable: check,
+        getDeployableGenerals: () => roster.filter((g) => check(g.id).eligible),
+        setPendingSceneGambitArmed: async () => true,
+        setSortieSupport(s: string | null, d: string | null, c?: string | null) {
+            if (c !== undefined) state.lead = c;
+            state.strategist = s;
+            state.deputy = d;
+            return { ok: true, issues: [] };
+        },
+        getSortieSupportSummary: () => ({ strategist: find(state.strategist), deputy: find(state.deputy), strategistBonus: { maxTacticBonus: 0, startTacticBonus: 0 }, deputyBonus: { startingFoodBonus: 0 } }),
+        getSortieInput: () => null,
+        setLeadGeneral: async (id: string | null) => { state.lead = id; return true; },
+        setDeck: async (ids: readonly string[]) => { state.deck = [...ids]; return [...ids]; },
+    } as unknown as Session;
+    return { session, state };
+}
+
+function controllerFor(roster: GeneralConfig[], opts: { blocked?: Record<string, DeployCheck>; tutorial?: boolean; enemy?: GeneralConfig | null } = {}) {
+    const { session, state } = fakeSession(roster, opts.blocked);
+    const weights = loadWeights();
+    const ctrl = new SortieSetupController({
+        session,
+        lookup: zhTwLookup(),
+        isTutorialBattle: () => opts.tutorial ?? false,
+        getEnemyGeneral: () => (opts.enemy === undefined ? general('enemy', '敵將', { CAVALRY: 'A' }) : opts.enemy),
+        prebattle: {
+            weights,
+            encounters: () => [],
+            currentEncounterId: () => null,
+            cards: () => [{ cardId: 'cav_card', name: '騎兵卡', unitType: 'cavalry', rarity: 'normal' }],
+        },
+        best: { counterTable: { cavalry: 'shield', shield: 'archer', archer: 'infantry', infantry: 'pikeman', pikeman: 'cavalry' } },
+    });
+    return { ctrl, state };
+}
+
+export function createSortieRosterStripSuite(): TestSuite {
+    const suite = new TestSuite('SortieRosterStrip (出征底列窗口與一鍵最佳陣容接線 PROG-2-11488)');
+
+    suite.test('底列窗口：沒有武將時不畫任何格', () => {
+        const win = computeStripWindow({ total: 0, cellWidth: 120, gap: 8, viewportWidth: 800, scrollX: 0 });
+        assert.equals(win.first, 0);
+        assert.equals(win.end, 0);
+        assert.equals(win.poolSize, 0);
+    });
+
+    suite.test('底列窗口：節點數與名冊人數無關（10 人與 1000 人同一上限）', () => {
+        const small = computeStripWindow({ total: 30, cellWidth: 120, gap: 8, viewportWidth: 800, scrollX: 0 });
+        const large = computeStripWindow({ total: 1000, cellWidth: 120, gap: 8, viewportWidth: 800, scrollX: 4000 });
+        assert.equals(large.poolSize, small.poolSize);
+        assert.isTrue(large.poolSize <= 12);
+    });
+
+    suite.test('底列窗口：捲到中段時只畫可視範圍加緩衝，且範圍包含可視格', () => {
+        const step = 128;
+        const win = computeStripWindow({ total: 100, cellWidth: 120, gap: 8, viewportWidth: 800, scrollX: step * 50 });
+        assert.isTrue(win.first <= 50);
+        assert.isTrue(win.end >= 50 + 800 / step);
+        assert.isTrue(win.end - win.first <= win.poolSize);
+    });
+
+    suite.test('底列窗口：捲動量夾在 0 與最大值之間', () => {
+        assert.equals(clampStripScroll(-50, 10, 120, 8, 800), 0);
+        const contentWidth = 10 * 120 + 9 * 8;
+        assert.equals(clampStripScroll(999999, 10, 120, 8, 800), contentWidth - 800);
+        assert.equals(clampStripScroll(999999, 3, 120, 8, 800), 0);
+    });
+
+    suite.test('底列文案：可出戰無原因，不可出戰附最易解決原因與解決提示', () => {
+        const roster = [general('g-ok', '甲', { CAVALRY: 'A' }), general('g-tired', '乙', { CAVALRY: 'A' })];
+        const { ctrl } = controllerFor(roster, { blocked: { 'g-tired': { eligible: false, reasons: ['low-vitality'] } } });
+        const cells = ctrl.rosterStripCells();
+        const ok = cells.find((c) => c.id === 'g-ok');
+        const tired = cells.find((c) => c.id === 'g-tired');
+        assert.isTrue(ok?.eligible === true && ok.reasonText === null && ok.fixText === null);
+        assert.equals(tired?.reasonText, '精力不足');
+        assert.equals(tired?.fixText, '過一季或做休養就能恢復');
+        assert.equals(tired?.name, '乙');
+    });
+
+    suite.test('一鍵最佳陣容：套用會寫入主將與理由，復原會回到原編制', async () => {
+        const roster = [
+            general('g-pike', '長槍將', { PIKEMAN: 'A' }, 50, 50),
+            general('g-str', '強將', { CAVALRY: 'A' }, 95, 95),
+        ];
+        const { ctrl, state } = controllerFor(roster);
+        const applied = await ctrl.applyBestLineup();
+        assert.isTrue(applied);
+        assert.equals(state.lead, 'g-pike');
+        assert.isTrue(ctrl.getView().enabled.btnUndoBestLineup === true);
+        const undone = await ctrl.undoBestLineup();
+        assert.isTrue(undone);
+        assert.equals(state.lead, null);
+        assert.equals(state.deck.length, 0);
+        assert.isTrue(ctrl.getView().enabled.btnUndoBestLineup === false);
+    });
+
+    suite.test('一鍵最佳陣容：教學戰不排，只顯示提示並不改動編制', async () => {
+        const roster = [general('g-pike', '長槍將', { PIKEMAN: 'A' })];
+        const { ctrl, state } = controllerFor(roster, { tutorial: true });
+        assert.isFalse(await ctrl.applyBestLineup());
+        assert.equals(state.lead, null);
+        assert.equals(ctrl.getView().texts.sortieNotice, '教學戰不用排，直接出征');
+    });
+
+    suite.test('一鍵最佳陣容：沒有可出戰武將時不改動任何東西', async () => {
+        const roster = [general('g-a', '甲', { PIKEMAN: 'A' })];
+        const { ctrl, state } = controllerFor(roster, { blocked: { 'g-a': { eligible: false, reasons: ['occupied'] } } });
+        assert.isFalse(await ctrl.applyBestLineup());
+        assert.equals(state.lead, null);
+        assert.isFalse(ctrl.getView().enabled.btnUndoBestLineup === true);
+    });
+
+    return suite;
+}

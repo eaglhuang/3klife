@@ -7,6 +7,7 @@
   "reservationTtlHours": 168,
   "reservationLedgerFile": "doc-id-reservations.json",
   "shardDir": "docs/doc-id-registry-shards",
+  "entryDir": "docs/doc-id-registry-entries",
   "mirrorRoots": [
     ".agents/skills",
     ".claude/skills",

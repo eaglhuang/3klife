@@ -3,6 +3,8 @@ import {
     BATTLE_AUDIO_CUE,
     BATTLE_AUDIO_CLIP_MAP,
     resolveBattleUnitAttackSfxKey,
+    BATTLE_AUDIO_GATE_KEY,
+    battleSfxThrottle,
 } from '../assets/scripts/battle/shared/BattleAudio';
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
@@ -61,6 +63,32 @@ export function createBattleAudioSuite(): TestSuite {
         assert.equals(BATTLE_AUDIO_CUE.unitAttackCommon, resolveBattleUnitAttackSfxKey(TroopType.Infantry));
         assert.equals(BATTLE_AUDIO_CUE.unitAttackThrust, resolveBattleUnitAttackSfxKey(TroopType.Pikeman));
         assert.equals(BATTLE_AUDIO_CUE.unitAttackShield, resolveBattleUnitAttackSfxKey(TroopType.Shield));
+    });
+
+    suite.test('格子增益生成音改用 tactic_heal_sparkle（有音檔），與回合開始 light 不同音；回合開始仍為 light', () => {
+        const spawned = BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.tileBuffSpawned];
+        assert.equals('tactic_heal_sparkle', spawned);
+        assert.isTrue(clipFileExists(spawned), `${spawned} 缺音檔`);
+        assert.equals('light', BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.turnPlayerStart]);
+        assert.isTrue(spawned !== BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.turnPlayerStart], '格子生成音不可與回合開始同音');
+    });
+
+    suite.test('劍普攻與步兵刀音共用 sfx_atk_blade，但節流鍵獨立：同 60ms 內兩者都放行', () => {
+        const swordCue = BATTLE_AUDIO_CUE.generalAttackSword;
+        const swordClip = BATTLE_AUDIO_CLIP_MAP[swordCue];
+        assert.equals('sfx_atk_blade', swordClip);
+        const swordKey = BATTLE_AUDIO_GATE_KEY[swordCue];
+        assert.isTrue(typeof swordKey === 'string' && swordKey !== swordClip, '劍普攻須有獨立節流鍵，不可與音檔名共用');
+        // 其他 cue 不另列節流鍵，沿用音檔名
+        assert.isTrue(BATTLE_AUDIO_GATE_KEY[BATTLE_AUDIO_CUE.generalAttackBlade] === undefined, '刀普攻不應另列節流鍵');
+
+        battleSfxThrottle.reset();
+        const t = 100000;
+        assert.isTrue(battleSfxThrottle.allow(swordClip, t), '步兵刀音先播應放行');
+        assert.isFalse(battleSfxThrottle.allow(swordClip, t + 10), '同音檔同窗內第二聲應被節流（既有行為）');
+        assert.isTrue(battleSfxThrottle.allow(swordKey as string, t + 10), '劍普攻用獨立鍵，不被步兵刀音吃掉');
+        assert.isFalse(battleSfxThrottle.allow(swordKey as string, t + 20), '劍普攻自己的鍵在窗內仍節流');
+        battleSfxThrottle.reset();
     });
 
     return suite;

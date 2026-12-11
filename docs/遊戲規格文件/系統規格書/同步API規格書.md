@@ -14,6 +14,7 @@
 
 - `POST /sync/delta` — Delta 增量同步（優先使用）
 - `POST /sync/full`  — 全量同步（fallback 或首次同步）
+- `POST /sync/pull`  — 拉取伺服器最新存檔與錨點（delta／full 回 409 後的恢復路徑）
 
 所有請求需帶 `Authorization` Header（Bearer Token），回應格式為 JSON。
 
@@ -183,6 +184,49 @@
 | 429 | 請求頻率過高 |
 | 500 | 伺服器內部錯誤 |
 
+### 4.6 POST /sync/pull（衝突後拉取最新存檔）
+
+#### 用途
+
+delta 或 full 回 409（`baseHash` 與伺服器錨點不符）時，客戶端無法自行得知伺服器目前的存檔與錨點。本端點只讀：回傳伺服器最新完整存檔與錨點，**不改存檔、不輪換 `sessionToken`、不移動錨點**。
+
+#### Request
+
+```json
+{
+  "playerId": "PLAYER_TEST_01",
+  "deviceId": "DEV_1234567890_001",
+  "sessionToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "clientTimestamp": 1712400010000
+}
+```
+
+#### Response — 成功 (200)
+
+```json
+{
+  "success": true,
+  "snapshot": { "discoveryLevel": 5, "roster": [ ... ] },
+  "anchorHash": "a3f2e1d0...",
+  "serverTime": 1712400010100
+}
+```
+
+`anchorHash` 就是客戶端下一次 delta／full 要帶的 `baseHash`。伺服器尚無存檔時 `snapshot` 為 `{}`。
+
+#### HTTP 狀態碼（pull）
+
+| HTTP 狀態碼 | 說明 |
+|-------------|------|
+| 200 | 成功 |
+| 403 | `sessionToken` 錯誤 |
+| 404 | 玩家不存在 |
+| 429 | 請求頻率過高 |
+
+#### 本機 adapter 對應
+
+單機階段由本機 adapter 的 `save.pull` 命令對應（回 `{ snapshot, anchorHash }`；沒有存檔時兩者皆 `null`；`anchorHash` 與 `save.rev` 的 `hash` 相同），型別為 `SavePullResult`。連線版型別為 `PullSyncRequest`／`PullSyncResponse`（`shared/protocols.ts`）。
+
 ---
 
 ## 5. 錯誤碼表
@@ -193,11 +237,14 @@
 | `E002` | 400 | patch 格式非法（非 RFC 6902）|
 | `E003` | 401 | Token 無效 |
 | `E004` | 401 | Token 已過期 |
-| `E005` | 409 | hash 不匹配（需全量同步）|
+| `E005` | 409 | 客戶端結構版本太舊（`SCHEMA_TOO_OLD`，提示強制更新）|
 | `E006` | 409 | 存檔版本過舊 |
 | `E007` | 413 | 存檔超過大小限制 |
 | `E008` | 429 | Rate limit exceeded（每分鐘最多 10 次同步）|
+| `E011` | 409 | hash 不匹配（`BASE_HASH_MISMATCH`，需全量同步）|
 | `E099` | 500 | 伺服器內部錯誤 |
+
+> 2026-12-11 修訂（Q-SRV-04-1，PROG-2-11679）：舊版本表把「hash 不匹配」寫成 `E005`，與 `shared/api/ApiErrors.ts` 及 doc_spec_0655 不一致。依 `docs/遊戲規格文件/系統規格書/雲端伺服器待決題建議方案.md (doc_spec_1613)` 第 4.1 節，`E005` 維持結構版本太舊，雜湊不符改用程式既有的 `E011`。
 
 ---
 
@@ -208,7 +255,12 @@
     │
     ├─ 200 → 更新 lastHash → 結束
     │
-    ├─ 409 → 錨點衝突，須重新拉取最新存檔（/sync/full 也會用同一個 baseHash 檢查擋下）
+    ├─ 409 → 錨點衝突：POST /sync/pull 拉取最新存檔與錨點，伺服器為準
+    │        ├─ delta：把本機未送出的 patch 嚴格重新套到伺服器存檔上，再用新錨點送一次
+    │        │        ├─ 重套成功並送出 → 結果為 merged，呼叫端改用合併後的存檔
+    │        │        └─ 重套失敗或再次被拒 → 保留伺服器版本並記錄（本機未送出的存檔變更作廢）
+    │        ├─ full：不覆蓋，直接採用伺服器存檔（server-wins）
+    │        └─ 拉取本身失敗 → 本機狀態不變，等下次重試
     │
     └─ 401 → 重新驗證 Token → 重試
     └─ 5xx → 排程重試（指數退避，最多 3 次）
@@ -223,3 +275,4 @@
 3. 所有請求強制 HTTPS（dev 環境例外）
 4. Action_Records payload 不得包含 PII（個人可識別資訊）
 5. 伺服器驗證 `patches` 中的 JSON Pointer 路徑白名單，防止注入攻擊
+6. 伺服器驗證 `patches` 的值（`/sync/delta` 回 400）：`add`／`replace` 必須帶 `value`；值內不得出現 `__proto__`／`constructor`／`prototype` 鍵、巢狀不得超過 32 層、須為純 JSON；直接寫頂層欄位時值型別須符合該欄位宣告（`SYNC_ROOT_KEY_KINDS`，必填欄位不可為 null，選填欄位可為 null 代表清空）；寫入欄位內部時，頂層欄位必須是陣列或物件，陣列的下一段須是索引或 `-`

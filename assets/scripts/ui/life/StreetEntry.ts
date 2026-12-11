@@ -27,21 +27,34 @@ export interface StreetEntryFacts {
     seasonIndex: number;
 }
 
+/** 上鎖原因：還沒打完第一場戰鬥，或季數未到（兩者提示字不同） */
+export type StreetLockedReason = 'first-battle' | 'season';
+
 export interface StreetEntryState {
     open: boolean;
     /** 上鎖時顯示的提示字 key（開放時為 null） */
     lockedHintKey: string | null;
+    /** 提示字的代入參數（季數未到時為開放季數；其餘為空） */
+    lockedHintArgs: string[];
+    /** 上鎖原因（開放時為 null） */
+    lockedReason: StreetLockedReason | null;
 }
 
 export const STREET_ENTRY_LOCKED_HINT_KEY = 'life.street_entry.locked_hint';
+export const STREET_ENTRY_LOCKED_SEASON_HINT_KEY = 'life.street_entry.locked_season';
 
 /**
  * 入口是否開放：開放條件同 StreetOpenGate，但「家臣帶逛」本身就在大街裡進行，
  * 所以入口這一層不要求 tutorialDone（否則永遠進不去）。
+ * 上鎖時先講「先打第一場仗」；第一場已打完才講季數。
  */
 export function streetEntryState(facts: StreetEntryFacts, config: StreetOpenConfig = DEFAULT_STREET_OPEN_CONFIG): StreetEntryState {
     const open = isStreetOpen({ ...facts, tutorialDone: true }, config);
-    return { open, lockedHintKey: open ? null : STREET_ENTRY_LOCKED_HINT_KEY };
+    if (open) return { open: true, lockedHintKey: null, lockedHintArgs: [], lockedReason: null };
+    if (config.openAfterFirstBattle && !facts.firstBattleDone) {
+        return { open: false, lockedHintKey: STREET_ENTRY_LOCKED_HINT_KEY, lockedHintArgs: [], lockedReason: 'first-battle' };
+    }
+    return { open: false, lockedHintKey: STREET_ENTRY_LOCKED_SEASON_HINT_KEY, lockedHintArgs: [String(config.openSeasonMin)], lockedReason: 'season' };
 }
 
 // ───────────────────────────── 真實名冊 ─────────────────────────────

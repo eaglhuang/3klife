@@ -5,7 +5,7 @@
  * 宿主在換季後、讀檔後呼叫 tryOpen()：本季有待回應的事件就開窗。選項付不起時只提示、窗不關；
  * 回應成功後若本季還有下一起事件就直接換上，沒有就關窗。
  */
-import { seasonEventDef, seasonEventDesc, type SeasonEventInstance } from '../../core/systems/SeasonPersonalityEvents';
+import { seasonEventDef, type SeasonEventInstance } from '../../core/systems/SeasonPersonalityEvents';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
 export interface SeasonEventView {
@@ -14,17 +14,39 @@ export interface SeasonEventView {
     enabled: Record<string, boolean>;
 }
 
-export function seasonEventView(instance: SeasonEventInstance): SeasonEventView {
+/** i18n 查表（services().i18n.t 同形）；未給時一律用 zh-TW 預設 */
+export type SeasonEventLookup = (key: string, ...args: string[]) => string;
+
+/** 譯文優先；缺 key 或譯文為空時退回 zh-TW 預設（與 DailyReportTexts 同一查表順序）。{0}、{1} 為位置參數。 */
+function seasonEventText(lookup: SeasonEventLookup | undefined, key: string, fallback: string, args: readonly string[] = []): string {
+    const fill = (template: string): string => args.reduce((text, arg, i) => text.split(`{${i}}`).join(arg), template);
+    if (!lookup) return fill(fallback);
+    const localized = lookup(key, ...args);
+    return localized === key || localized === '' ? fill(fallback) : localized;
+}
+
+/** 文字鍵：UI_SEASON_EVENT_<事件 id>_{TITLE|DESC|A_LABEL|A_NOTE|B_LABEL|B_NOTE}；DESC 的譯文用 {0} 代表武將名 */
+export function seasonEventView(instance: SeasonEventInstance, lookup?: SeasonEventLookup): SeasonEventView {
     const def = seasonEventDef(instance.eventId);
-    const [a, b] = def ? def.options : [undefined, undefined];
+    const name = instance.generalName;
+    if (!def) {
+        return { texts: { eventTitle: name, eventDesc: '', eventNoteA: '', eventNoteB: '', eventOptionALabel: '', eventOptionBLabel: '' }, actives: {}, enabled: { btnEventOptionA: true, btnEventOptionB: true } };
+    }
+    const [a, b] = def.options;
+    const key = (suffix: string): string => `UI_SEASON_EVENT_${def.id}_${suffix}`;
+    const labelA = seasonEventText(lookup, key('A_LABEL'), a.label);
+    const noteA = seasonEventText(lookup, key('A_NOTE'), a.note);
+    const labelB = seasonEventText(lookup, key('B_LABEL'), b.label);
+    const noteB = seasonEventText(lookup, key('B_NOTE'), b.note);
+    const title = seasonEventText(lookup, key('TITLE'), def.title);
     return {
         texts: {
-            eventTitle: def ? `【${def.title}】${instance.generalName}` : instance.generalName,
-            eventDesc: seasonEventDesc(instance),
-            eventNoteA: a ? `${a.label}：${a.note}` : '',
-            eventNoteB: b ? `${b.label}：${b.note}` : '',
-            eventOptionALabel: a?.label ?? '',
-            eventOptionBLabel: b?.label ?? '',
+            eventTitle: seasonEventText(lookup, 'UI_SEASON_EVENT_TITLE_FORMAT', '【{0}】{1}', [title, name]),
+            eventDesc: seasonEventText(lookup, key('DESC'), def.desc.split('{Name}').join('{0}'), [name]),
+            eventNoteA: `${labelA}：${noteA}`,
+            eventNoteB: `${labelB}：${noteB}`,
+            eventOptionALabel: labelA,
+            eventOptionBLabel: labelB,
         },
         actives: {},
         enabled: { btnEventOptionA: true, btnEventOptionB: true },
@@ -40,6 +62,8 @@ export interface SeasonEventPopupDeps<H extends MentorHoldingsHostLike> {
     next(): SeasonEventInstance | null;
     resolve(optionIndex: 0 | 1): Promise<SeasonEventResolveResult>;
     toast(message: string): void;
+    /** 文字查表（i18n）；沒給時用 zh-TW 預設 */
+    lookup?: SeasonEventLookup;
 }
 
 export class SeasonEventPopupController<H extends MentorHoldingsHostLike> {
@@ -90,7 +114,7 @@ export class SeasonEventPopupController<H extends MentorHoldingsHostLike> {
 
     private _show(instance: SeasonEventInstance | null): boolean {
         if (!instance || !this._host) return false;
-        this._deps.apply(this._host, seasonEventView(instance));
+        this._deps.apply(this._host, seasonEventView(instance, this._deps.lookup));
         this._host.node.active = true;
         return true;
     }

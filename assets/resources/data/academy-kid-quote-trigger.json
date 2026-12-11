@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "_note": "童言觸發機率與選句權重。數值為建議值，待 PM 校準。收錄條目本身來自 academy-whimsy-config.json。",
+  "pMin": 0,
+  "pMax": 0.5,
+  "baseChance": {
+    "trainingFail": 0.1,
+    "outing": 0.08,
+    "exam": 0.12
+  },
+  "personalityMultiplier": {
+    "Loyal": 1,
+    "Brave": 1.2,
+    "Wise": 0.9,
+    "Playful": 1.5
+  },
+  "categoryWeight": {
+    "Loyal": { "object": 1, "ambition": 3, "math": 2 },
+    "Brave": { "object": 2, "ambition": 3, "math": 1 },
+    "Wise": { "object": 1, "ambition": 1, "math": 4 },
+    "Playful": { "object": 4, "ambition": 2, "math": 1 }
+  }
+}

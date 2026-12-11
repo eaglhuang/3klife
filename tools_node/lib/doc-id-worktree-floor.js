@@ -8,13 +8,15 @@
  *   - every git worktree of this repository, read from the filesystem so that
  *     uncommitted registry additions (which bypassed reserveDocId) count;
  *   - head branches of open pull requests (gh pr list), read via
- *     `git show origin/<branch>:<shard>`, for ids not yet on the base ref.
+ *     `git show origin/<branch>:<shard>` (per-entry files by name only),
+ *     for ids not yet on the base ref.
  *
  * Failures (no gh, offline, missing refs) degrade to warnings and never block
  * allocation. Helpers are injected by the guard to avoid a circular require.
  */
 
 const path = require('path');
+const entryStore = require('./doc-id-entry-store');
 
 const cache = new Map();
 
@@ -67,9 +69,10 @@ function collectWorktreeSources(root, policy, helpers, warnings) {
   }
   if (mainDir) {
     const shardDir = normalizePath(policy.shardDir);
-    const dirty = helpers.gitStdout(mainDir, ['status', '--porcelain', '--', `${shardDir}/`]);
+    const registryDirs = [shardDir, policy.entryDir].filter(Boolean).map((dir) => `${normalizePath(dir)}/`);
+    const dirty = helpers.gitStdout(mainDir, ['status', '--porcelain', '--', ...registryDirs]);
     if (dirty && dirty.trim()) {
-      warnings.push(`doc-id floor: main directory ${normalizePath(mainDir)} has uncommitted registry changes under ${shardDir}/; commit them or allocate there only via reserveDocId.`);
+      warnings.push(`doc-id floor: main directory ${normalizePath(mainDir)} has uncommitted registry changes under ${registryDirs.join(' or ')}; commit them or allocate there only via reserveDocId.`);
     }
   }
   return sources;
@@ -112,6 +115,8 @@ function collectOpenPrSources(root, policy, helpers, options, warnings) {
         addIds(ids, helpers.entriesFromShardJson(JSON.parse(text)), helpers);
       } catch (_) { /* unreadable shard on a PR branch: skip */ }
     }
+    const entryFiles = entryStore.listEntryFilesAtRef(root, ref, policy.entryDir, { timeout }) || [];
+    addIds(ids, entryFiles.map((file) => ({ id: entryStore.idFromEntryPath(file) })), helpers);
     sources.push({ kind: 'open-pr', label: ref, ids });
   }
   return sources;

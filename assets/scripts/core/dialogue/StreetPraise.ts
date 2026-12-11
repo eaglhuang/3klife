@@ -23,10 +23,13 @@ export interface StreetPraiseData {
     sameGeneralCooldownMs: number;
     seasonCap: number;
     minSkillLevel: number;
+    /** 每次觸發事件（作品賣出、技能升階）時路人開口的機率（0～1）。 */
+    triggerChance: number;
     rareRarities: StreetPraiseRarity[];
     personalities: string[];
     genders: StreetPraiseGender[];
     skills: Record<string, StreetPraiseSkillDef>;
+    /** 每格的台詞 i18n key（四語系在 i18n 主檔），程式不直接放中文 */
     lines: Record<string, [string, string] | string[]>;
 }
 
@@ -53,7 +56,7 @@ export interface StreetPraiseState {
 export type StreetPraiseReason = 'not_eligible' | 'unknown_skill' | 'no_line' | 'global_cooldown' | 'general_cooldown' | 'same_as_last_speaker' | 'season_cap';
 
 export type StreetPraiseDecision =
-    | { ok: true; text: string; cacheKey: string; lineVariant: 0 | 1; nextState: StreetPraiseState }
+    | { ok: true; textKey: string; cacheKey: string; lineVariant: 0 | 1; nextState: StreetPraiseState }
     | { ok: false; reason: StreetPraiseReason };
 
 export function createStreetPraiseState(season = 0): StreetPraiseState {
@@ -95,10 +98,10 @@ export function decideStreetPraise(
     const preferred: 0 | 1 = rare && pair.length > 1 ? 1 : 0;
     // 避開上一句：若這格有第二句且剛好與上一句重複，換另一句
     let variant: 0 | 1 = preferred;
-    let text = pair[variant];
-    if (text === cur.lastLine && pair.length > 1) {
+    let textKey = pair[variant];
+    if (textKey === cur.lastLine && pair.length > 1) {
         variant = (preferred === 0 ? 1 : 0) as 0 | 1;
-        text = pair[variant];
+        textKey = pair[variant];
     }
 
     const rarity = input.work ? input.work.rarity : 'common';
@@ -109,7 +112,7 @@ export function decideStreetPraise(
 
     return {
         ok: true,
-        text,
+        textKey,
         cacheKey,
         lineVariant: variant,
         nextState: {
@@ -118,7 +121,7 @@ export function decideStreetPraise(
             lastShownMs: nowMs,
             lastSpeakerId: input.generalId,
             lastByGeneral: { ...cur.lastByGeneral, [input.generalId]: nowMs },
-            lastLine: text,
+            lastLine: textKey,
         },
     };
 }

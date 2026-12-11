@@ -38,8 +38,10 @@ export function createTallyCardStyleSuite(): TestSuite {
         assert.equals('R,SR,SSR,UR,UR', ['normal', 'rare', 'epic', 'legendary', 'mythic'].map(tallyTierOfRarity).join(','));
         assert.equals('R', tallyTierOfRarity('???'));
         assert.equals('R,SR,SSR,UR', TALLY_TIERS.join(','));
-        assert.equals(null, tallyTierOfQuality('LR'));
+        assert.equals(null, tallyTierOfQuality('XX'));
         assert.equals('SSR', tallyTierOfQuality('ssr'));
+        assert.equals('UR', tallyTierOfQuality('LR'), 'LR（舊 mythic 標示）併入 UR，扣兵不得回落 R');
+        assert.equals('UR', tallyTierOfQuality(' lr '), '大小寫與空白不敏感');
     });
 
     suite.test('持有卡品質優先於舊稀有度', () => {

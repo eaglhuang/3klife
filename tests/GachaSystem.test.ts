@@ -37,7 +37,7 @@ export function createGachaSystemSuite(): TestSuite {
         const beauty = resolveGachaPoolPresentation(byId('support-pool'));
         assert.equals('召喚券十連', gachaPoolTitle(beauty, 10));
         assert.equals('召喚券', gachaPoolTitle(beauty, 1));
-        assert.equals('gems', beauty.currency);
+        assert.equals('tickets', beauty.currency);
         const mentor = resolveGachaPoolPresentation(byId('mentor-pool'));
         assert.equals('教官池十連', gachaPoolTitle(mentor, 10));
         assert.equals('mentorTickets', mentor.currency);

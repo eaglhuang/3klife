@@ -26,7 +26,7 @@ function build(adapter: MemoryStorageAdapter, withRoster: boolean): GameSession 
 
 function dominantWei(): RivalWorld {
     const world = createRivalWorld();
-    return { nations: world.nations.map((n) => (n.id === 'wei' ? { ...n, territories: 200 } : n)) };
+    return { nations: world.nations.map((n) => (n.id === 'wei' ? { ...n, territories: 400 } : n)) };
 }
 
 function weiOf(s: GameSession) {
@@ -58,13 +58,13 @@ export function createRivalEraShiftSaveFlowE2ESuite(): TestSuite {
         const territoriesBefore = a.territories.length;
         for (let i = 0; i < 3; i++) {
             await a.advanceSeason();
-            assert.equals(200, weiOf(a).territories, `第 ${i + 1} 季未到年度評估，不重組`);
+            assert.equals(400, weiOf(a).territories, `第 ${i + 1} 季未到年度評估，不重組`);
         }
         await a.save();
 
         const b = build(adapter, false);
         assert.isTrue(await b.load(), '讀檔成功');
-        assert.equals(200, weiOf(b).territories, '讀檔後魏國仍是重組前狀態');
+        assert.equals(400, weiOf(b).territories, '讀檔後魏國仍是重組前狀態');
         assert.equals(snapshot(a), snapshot(b), '讀檔後他國狀態一致');
 
         await b.advanceSeason(); // 第 4 季：年度評估
@@ -73,7 +73,7 @@ export function createRivalEraShiftSaveFlowE2ESuite(): TestSuite {
         assert.equals(1, b.roster.filter((g) => g.id === 'lead').length, '玩家名冊不受影響');
 
         await b.advanceSeason();
-        assert.isTrue(weiOf(b).territories <= 10, '重組後照常推進，不會再回到 200');
+        assert.isTrue(weiOf(b).territories <= 10, '重組後照常推進，不會再回到 400');
         assert.equals(snapshot(control), snapshot(b), '存讀檔後續推結果與不中斷連推一致');
     });
 

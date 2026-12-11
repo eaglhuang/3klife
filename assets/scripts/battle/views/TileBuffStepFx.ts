@@ -7,6 +7,7 @@ import {
   stepFxBumpScale,
   stepFxParticleAt,
   stepFxRing,
+  stepFxStaticFrame,
   stepFxToneOf,
   type StepFxParticle,
   type TileBuffStepFxConfig,
@@ -28,6 +29,8 @@ interface Slot {
   tone: 'gain' | 'loss';
   /** 踏入當下取的長度基準（UI 座標），播放期間固定，update 不再重取 */
   unit: number;
+  /** 踏入當下的減少動態偏好：true 只畫靜態光環與倍數字 */
+  calm: boolean;
 }
 
 let loaded: TileBuffStepFxConfig | null = null;
@@ -86,7 +89,7 @@ export class TileBuffStepFx {
   public play(pos: Vec3, badge: TileBuffBadge): void {
     const cfg = getTileBuffStepFxConfig();
     const parent = this.getParent();
-    if (!parent || !isValid(parent) || loadReduceMotionPref()) return;
+    if (!parent || !isValid(parent)) return;
     const unit = this.unit();
     const slot = this.acquire(cfg, parent);
     slot.node.getComponent(UITransform)?.setContentSize(unit * cfg.boxRatio, unit * cfg.boxRatio);
@@ -98,6 +101,7 @@ export class TileBuffStepFx {
     slot.seed = Math.round(pos.x) * 7 + Math.round(pos.y) * 13;
     slot.tone = stepFxToneOf(badge.isDebuff);
     slot.unit = unit;
+    slot.calm = loadReduceMotionPref(); // 減少動態：照樣標示，但改靜態呈現（PROG-2-11203）
     slot.elapsed = 0;
     slot.busy = true;
     slot.node.setPosition(pos.x, pos.y, 0);
@@ -105,6 +109,7 @@ export class TileBuffStepFx {
     slot.label.string = badge.amountText;
     slot.label.color = hexColor(cfg[slot.tone].text, 1);
     slot.labelNode.setPosition(0, 0, 0);
+    slot.labelNode.setScale(1, 1, 1);
     slot.node.active = true;
     slot.labelNode.active = true;
     this.draw(slot, cfg, 0, unit);
@@ -169,7 +174,7 @@ export class TileBuffStepFx {
     label.verticalAlign = Label.VerticalAlign.CENTER;
     label.overflow = Label.Overflow.NONE;
 
-    const slot: Slot = { node, g, labelNode, label, busy: false, elapsed: 0, x: 0, y: 0, seed: 0, tone: 'gain', unit: 60 };
+    const slot: Slot = { node, g, labelNode, label, busy: false, elapsed: 0, x: 0, y: 0, seed: 0, tone: 'gain', unit: 60, calm: false };
     node.active = false;
     return slot;
   }
@@ -179,6 +184,17 @@ export class TileBuffStepFx {
     const tone = cfg[slot.tone];
     const g = slot.g;
     g.clear();
+
+    if (slot.calm) {
+      const still = stepFxStaticFrame(k, cfg.ring.startRatio * unit, cfg.ring.endRatio * unit, cfg.label.fadeStartK);
+      g.lineWidth = Math.max(1, cfg.ring.lineWidthRatio * unit);
+      g.strokeColor = hexColor(tone.ring, still.alpha * 0.9);
+      g.ellipse(0, 0, still.radius, still.radius * cfg.ring.ry);
+      g.stroke();
+      slot.labelNode.setPosition(0, cfg.label.riseRatio * unit, 0);
+      slot.label.color = hexColor(tone.text, still.alpha);
+      return;
+    }
 
     // 格面光環（橢圓，貼地）
     const ring = stepFxRing(k, cfg.ring.startRatio * unit, cfg.ring.endRatio * unit);
