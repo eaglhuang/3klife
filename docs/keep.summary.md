@@ -108,6 +108,13 @@
 - 12/09 下午學府培育使用者裁定（rulingsync）：結業因子 3 星以上才進傳承池（15／30／50%，傳承掉 1 星、上限 9、綠因子不傳、家學不佔格）、女神祈禱每年演完整版且先祈禱再算評級、彩圈五維都能出（6 回合前至少 1 次、整局 6～10 次）、期中未達標不補考改扣結業固定分、學制兩年×36 回合、支援卡來源＝轉蛋池＋借好友武將、學識點買戰法與升學堂、外出隨機相遇四去處（市場／茶館／山丘／庭園）、教官結業留「師恩」、台詞庫 ≥500 句走中台。彙整檔 `學府培育12-09裁定彙整.md (doc_spec_1599)`，各規格書（doc_spec_1150／1570／1264 shard-b／1495 shard-b §4B）有「12/09 使用者裁定」小節。
 
 - 12/10 學府女神祈禱規格書（specfinish）：`學府女神祈禱年度過渡爆發規格書.md (doc_spec_1607)`，對齊 12/09 裁定（每年都演含結業年、先祈禱再評級、壓縮 450 以上 ×0.8／400 以上 ×0.9、整年累計 yearTrainByStat／yearRingByStat）；夏訓規格 `學府夏訓避暑講學規格書.md (doc_spec_1597)` 已對照 master JSON 無需改。
+## §17. 雲端伺服器架構（PROG-2-11639，12/11 定案）
+- 架構：Cloudflare Workers（無狀態入口）＋每位玩家一個 Durable Object `PlayerAuthority`（內建 SQLite）＋D1（跨玩家）；NPC Brain 留在 Render，只在台詞快取 miss 時被喚醒。總綱 `docs/遊戲規格文件/系統規格書/雲端伺服器架構總綱規格書.md (doc_spec_1608)`。
+- 硬規則：網路不在玩家操作路徑上；`api.mode=hybrid` 擴充為「玩法命令永遠本機即時回應，遠端只做 A 級命令、存檔對帳與事後重演」（回寫 doc_spec_1182 5.8）；同步改為上傳命令、伺服器用 `shared/` 規則重演，命令記 `seedRef`、`configVer`（doc_spec_1609）。
+- 防作弊與金流：拿掉客戶端 HMAC 金鑰改 JWT；A 級（付費貨幣、正式轉蛋、購買帳本）只有伺服器能寫；Web 第一階段接綠界、以伺服器回呼為準（doc_spec_1610）。
+- 排行：戰鬥須決定性（三處 Math.random 退路要拿掉）；單機「諸侯武將風雲」離線結算、全球排行榜走伺服器重演（doc_spec_1611）。台詞全球快取：鍵＝所有變因、記憶改封閉標籤、Worker 配額（doc_spec_1612）。
+- 雙向索引：`docs/cross-ref/cross-ref-specs.md`「雲端伺服器架構（SRV）」節。錯誤碼 E700～E799 為提案，待確認。
+
 ## §M. keep-memory 記憶索引
 > 事實粒度記憶筆記層（沉澱層）。契約見 `docs/keep-memory/README.md (doc_index_keep_memory)`；本段由 memory-manager rebuild-index 維護，預算 30 行。
 <!-- keep-memory-index:start -->
