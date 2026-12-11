@@ -1018,7 +1018,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(v.actives.midtermBarRoot === true, '第 1 回合要顯示');
         assert.isTrue(typeof v.fills?.midtermBarFill === 'number', '要有填色比例');
         assert.isTrue(v.texts.midtermBarNow.length > 0);
-        for (const [turn, expected] of [[goalTurn, true], [goalTurn + 1, false]] as const) {
+        for (const [turn, expected] of [[goalTurn, true], [goalTurn + 1, true], [goalTurn + 2, true], [goalTurn + 3, false]] as const) {
             h.port.record!.committed.currentTurn = turn;
             await h.ctrl.openFromMenu();
             assert.equals(expected, h.session.last!.actives.midtermBarRoot === true, `第 ${turn} 回合進度條顯示應為 ${expected}`);
