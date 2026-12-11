@@ -47,7 +47,8 @@ function nonNegInt(v: unknown, fallback: number): number {
 export function normalizeAcademyBorrowGroupRules(raw: unknown): AcademyBorrowGroupRules {
     const src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     return {
-        candidateListLimit: nonNegInt(src.candidateListLimit, DEFAULT_CANDIDATE_LIST_LIMIT),
+        // 最小值 1：設成 0 會把候選清單清空，玩家無法借
+        candidateListLimit: Math.max(1, nonNegInt(src.candidateListLimit, DEFAULT_CANDIDATE_LIST_LIMIT)),
         minOwnFilledSlots: nonNegInt(src.minOwnFilledSlots, DEFAULT_MIN_OWN_FILLED_SLOTS),
         maxBorrowedSlots: ACADEMY_BORROWED_DECK_MAX_PER_RUN,
     };
@@ -63,8 +64,10 @@ export interface AcademyBorrowCandidate {
     /** 借來後的羈絆（已依 bondCap 夾限） */
     bond: number;
     canBorrow: boolean;
-    /** 不可借時的原因；可借時為 null */
+    /** 不可借時的原因；可借時為 null（自有編組已有同一位武將時為 null，見 alreadyInGroup） */
     blocked: AcademyBorrowBlockReason | null;
+    /** 自有 5 格已有同一位武將（編組會回 DUPLICATE_GENERAL），畫面應顯示「已在編組中」 */
+    alreadyInGroup: boolean;
 }
 
 function isBlankId(s: unknown): boolean {
@@ -87,8 +90,10 @@ export function listBorrowCandidates(
     groupRules: AcademyBorrowGroupRules,
     borrowerId: string,
     turn: number,
+    ownGeneralIds: readonly (string | null | undefined)[] = [],
 ): AcademyBorrowCandidate[] {
     const seen = new Set<string>();
+    const owned = new Set<string>(ownGeneralIds.filter((id): id is string => typeof id === 'string' && id.length > 0));
     const rows: AcademyBorrowCandidate[] = [];
     for (const snap of snapshots) {
         if (!snap || isBlankId(snap.ownerId) || isBlankId(snap.generalId)) continue;
@@ -99,14 +104,16 @@ export function listBorrowCandidates(
 
         const check = checkBorrowable(ledger, rules, { borrowerId, snapshot: snap, turn });
         const card = buildBorrowedSupportCard(snap, rules, turn);
+        const alreadyInGroup = owned.has(snap.generalId);
         rows.push({
             cardKey,
             ownerId: snap.ownerId,
             generalId: snap.generalId,
             displayName: snap.displayName,
             bond: card.bond,
-            canBorrow: check.ok,
+            canBorrow: check.ok && !alreadyInGroup,
             blocked: check.ok ? null : check.blocked,
+            alreadyInGroup,
         });
     }
 

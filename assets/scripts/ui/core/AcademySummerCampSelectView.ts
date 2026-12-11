@@ -130,8 +130,9 @@ function textOf(lookup: AcademyFlowTextLookup, key: string, ...args: (string | n
     });
 }
 
+/** 倍率顯示：整十（150、120）顯示一位小數；其餘（115、125）顯示兩位，避免被截成 ×1.1／×1.3 */
 function multiplierText(pct: number): string {
-    return (pct / 100).toFixed(1);
+    return (pct / 100).toFixed(pct % 10 === 0 ? 1 : 2);
 }
 
 /** 把四列資料轉成畫面節點內容（文字、顯示、可點） */
