@@ -17,6 +17,7 @@ import {
 import { academyNegativeStatuses } from './AcademyTrainingEngine';
 import { seasonIndexOf } from './AcademyGrowthRules';
 import type { AcademyStateSnapshot } from './AcademyTypes';
+import { academyCourseRoster } from './AcademyCourseStation';
 import { isOutingPlaceKey, outingPlaceKeyOf } from './AcademyOutingPlaces';
 
 /** 四個去處（畫面稿：市、書、郊、與教官同行）。placeKey 必須存在於 academy-outing-events.json */
@@ -91,6 +92,11 @@ export function isTutorBondUnlocked(
 ): boolean {
     if (tutorBonds.some((b) => Number.isFinite(b) && b >= rules.bondThreshold)) return true;
     return snapshot.currentTurn >= rules.fallbackFromTurn;
+}
+
+/** 目前各教官的羈絆值（庭園開放判定用）；羈絆任一達門檻就開放，回合保底另算（L4：羈絆接線） */
+export function academyTutorBonds(snapshot: Readonly<AcademyStateSnapshot>): number[] {
+    return academyCourseRoster(snapshot).map((m) => m.bond);
 }
 
 const REASON_KEYS: Readonly<Record<string, string>> = {
