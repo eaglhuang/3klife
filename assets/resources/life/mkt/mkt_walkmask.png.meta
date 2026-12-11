@@ -8,22 +8,22 @@
     ".png"
   ],
   "subMetas": {
-    "6c48a": {
+    "a35d6": {
       "importer": "texture",
-      "uuid": "4d608854-055d-4196-8e04-2e0b264397fd@6c48a",
+      "uuid": "4d608854-055d-4196-8e04-2e0b264397fd@a35d6",
       "displayName": "mkt_walkmask",
-      "id": "6c48a",
+      "id": "a35d6",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
-        "imageUuidOrDatabaseUri": "4d608854-055d-4196-8e04-2e0b264397fd",
-        "isUuid": true,
-        "visible": false,
         "minfilter": "linear",
         "magfilter": "linear",
         "mipfilter": "none",
-        "anisotropy": 0
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "4d608854-055d-4196-8e04-2e0b264397fd",
+        "visible": false
       },
       "ver": "1.0.22",
       "imported": true,
@@ -32,11 +32,11 @@
       ],
       "subMetas": {}
     },
-    "f9941": {
+    "68d4d": {
       "importer": "sprite-frame",
-      "uuid": "4d608854-055d-4196-8e04-2e0b264397fd@f9941",
+      "uuid": "4d608854-055d-4196-8e04-2e0b264397fd@68d4d",
       "displayName": "mkt_walkmask",
-      "id": "f9941",
+      "id": "68d4d",
       "name": "spriteFrame",
       "userData": {
         "trimThreshold": 1,
@@ -113,7 +113,7 @@
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "4d608854-055d-4196-8e04-2e0b264397fd@6c48a",
+        "imageUuidOrDatabaseUri": "4d608854-055d-4196-8e04-2e0b264397fd@a35d6",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -129,7 +129,7 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": false,
-    "redirect": "4d608854-055d-4196-8e04-2e0b264397fd@6c48a",
+    "redirect": "4d608854-055d-4196-8e04-2e0b264397fd@a35d6",
     "compressSettings": {
       "useCompressTexture": true
     }

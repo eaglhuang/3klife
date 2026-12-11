@@ -8,22 +8,22 @@
     ".png"
   ],
   "subMetas": {
-    "6c48a": {
+    "9bed0": {
       "importer": "texture",
-      "uuid": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@6c48a",
+      "uuid": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@9bed0",
       "displayName": "mkt_patch_summer_awning_03",
-      "id": "6c48a",
+      "id": "9bed0",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
-        "imageUuidOrDatabaseUri": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82",
-        "isUuid": true,
-        "visible": false,
         "minfilter": "linear",
         "magfilter": "linear",
         "mipfilter": "none",
-        "anisotropy": 0
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82",
+        "visible": false
       },
       "ver": "1.0.22",
       "imported": true,
@@ -32,23 +32,23 @@
       ],
       "subMetas": {}
     },
-    "f9941": {
+    "ae795": {
       "importer": "sprite-frame",
-      "uuid": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@f9941",
+      "uuid": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@ae795",
       "displayName": "mkt_patch_summer_awning_03",
-      "id": "f9941",
+      "id": "ae795",
       "name": "spriteFrame",
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": -13.5,
+        "offsetX": 0,
         "offsetY": 0,
-        "trimX": 16,
-        "trimY": 34,
-        "width": 453,
-        "height": 273,
-        "rawWidth": 512,
-        "rawHeight": 341,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 1024,
+        "height": 384,
+        "rawWidth": 1024,
+        "rawHeight": 384,
         "borderTop": 0,
         "borderBottom": 0,
         "borderLeft": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -226.5,
-            -136.5,
+            -512,
+            -192,
             0,
-            226.5,
-            -136.5,
+            512,
+            -192,
             0,
-            -226.5,
-            136.5,
+            -512,
+            192,
             0,
-            226.5,
-            136.5,
+            512,
+            192,
             0
           ],
           "indexes": [
@@ -82,38 +82,38 @@
             3
           ],
           "uv": [
-            16,
-            307,
-            469,
-            307,
-            16,
-            34,
-            469,
-            34
+            0,
+            384,
+            1024,
+            384,
+            0,
+            0,
+            1024,
+            0
           ],
           "nuv": [
-            0.03125,
-            0.09970674486803519,
-            0.916015625,
-            0.09970674486803519,
-            0.03125,
-            0.9002932551319648,
-            0.916015625,
-            0.9002932551319648
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1
           ],
           "minPos": [
-            -226.5,
-            -136.5,
+            -512,
+            -192,
             0
           ],
           "maxPos": [
-            226.5,
-            136.5,
+            512,
+            192,
             0
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@6c48a",
+        "imageUuidOrDatabaseUri": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@9bed0",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -128,8 +128,8 @@
   "userData": {
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
-    "hasAlpha": true,
-    "redirect": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@6c48a",
+    "hasAlpha": false,
+    "redirect": "e7b9bb8c-0dc6-4ca6-b822-7010b578ae82@9bed0",
     "compressSettings": {
       "useCompressTexture": true
     }
