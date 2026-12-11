@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "maxAbsModifierPct": 20,
+  "themes": [
+    {
+      "id": "term.wen_focus",
+      "name": { "zh-TW": "勤學校訓", "zh-CN": "勤学校训", "ja": "勉学の校訓", "en": "Diligent Study" },
+      "desc": { "zh-TW": "文類訓練多學一成，但外出收穫少兩成。", "zh-CN": "文类训练多学一成，但外出收获少两成。", "ja": "文系の訓練が1割伸びるが、外出の収穫は2割減る。", "en": "Literary training gains 10% more, but outings yield 20% less." },
+      "modifiers": { "wenTrainPct": 10, "outingGainPct": -20 }
+    },
+    {
+      "id": "term.wu_focus",
+      "name": { "zh-TW": "尚武校訓", "zh-CN": "尚武校训", "ja": "尚武の校訓", "en": "Martial Spirit" },
+      "desc": { "zh-TW": "武類訓練多學一成，文類訓練少半成。", "zh-CN": "武类训练多学一成，文类训练少半成。", "ja": "武系の訓練が1割伸びるが、文系の訓練は5%減る。", "en": "Martial training gains 10% more, but literary training gains 5% less." },
+      "modifiers": { "wuTrainPct": 10, "wenTrainPct": -5 }
+    },
+    {
+      "id": "term.rainy_season",
+      "name": { "zh-TW": "雨季校訓", "zh-CN": "雨季校训", "ja": "雨季の校訓", "en": "Rainy Season" },
+      "desc": { "zh-TW": "外出更容易遇到人，但武類訓練少半成。", "zh-CN": "外出更容易遇到人，但武类训练少半成。", "ja": "外出で人に会いやすくなるが、武系の訓練は5%減る。", "en": "You meet more people when out, but martial training gains 5% less." },
+      "modifiers": { "outingEncounterPct": 10, "wuTrainPct": -5 }
+    },
+    {
+      "id": "term.quiet_retreat",
+      "name": { "zh-TW": "靜修校訓", "zh-CN": "静修校训", "ja": "静修の校訓", "en": "Quiet Retreat" },
+      "desc": { "zh-TW": "休息恢復多一成半，但外出遇到人的機會少一成。", "zh-CN": "休息恢复多一成半，但外出遇到人的机会少一成。", "ja": "休息の回復が15%増えるが、外出で人に会う機会は1割減る。", "en": "Rest restores 15% more, but outings are 10% less likely to meet anyone." },
+      "modifiers": { "restRecoverPct": 15, "outingEncounterPct": -10 }
+    },
+    {
+      "id": "term.bountiful_year",
+      "name": { "zh-TW": "豐年校訓", "zh-CN": "丰年校训", "ja": "豊年の校訓", "en": "Bountiful Year" },
+      "desc": { "zh-TW": "學識點多拿一成，休息恢復少半成。", "zh-CN": "学识点多拿一成，休息恢复少半成。", "ja": "学識ポイントが1割増えるが、休息の回復は5%減る。", "en": "Earn 10% more study points, but rest restores 5% less." },
+      "modifiers": { "skillPointPct": 10, "restRecoverPct": -5 }
+    },
+    {
+      "id": "term.strict_master",
+      "name": { "zh-TW": "嚴師校訓", "zh-CN": "严师校训", "ja": "厳師の校訓", "en": "Strict Masters" },
+      "desc": { "zh-TW": "教官好感多漲一成，休息恢復少一成。", "zh-CN": "教官好感多涨一成，休息恢复少一成。", "ja": "師の好感度が1割多く上がるが、休息の回復は1割減る。", "en": "Mentor bond grows 10% faster, but rest restores 10% less." },
+      "modifiers": { "mentorBondPct": 10, "restRecoverPct": -10 }
+    },
+    {
+      "id": "term.harsh_winter",
+      "name": { "zh-TW": "寒冬校訓", "zh-CN": "寒冬校训", "ja": "寒冬の校訓", "en": "Harsh Winter" },
+      "desc": { "zh-TW": "閉門苦讀，文類訓練多學半成，但受傷機會多一成。", "zh-CN": "闭门苦读，文类训练多学半成，但受伤机会多一成。", "ja": "閉じこもって勉学に励み、文系の訓練が5%伸びるが、ケガをしやすさが1割増える。", "en": "Shut in to study: literary training gains 5% more, but injury chance is 10% higher." },
+      "modifiers": { "wenTrainPct": 5, "injuryRatePct": 10 }
+    },
+    {
+      "id": "term.calm_days",
+      "name": { "zh-TW": "平順校訓", "zh-CN": "平顺校训", "ja": "平穏の校訓", "en": "Calm Days" },
+      "desc": { "zh-TW": "文武訓練各多學百分之三，沒有壞處。", "zh-CN": "文武训练各多学百分之三，没有坏处。", "ja": "文武の訓練がそれぞれ3%伸びる。デメリットはない。", "en": "Both literary and martial training gain 3% more, with no downside." },
+      "modifiers": { "wenTrainPct": 3, "wuTrainPct": 3 }
+    }
+  ]
+}
