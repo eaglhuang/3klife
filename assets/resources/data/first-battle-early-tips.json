@@ -1,5 +1,5 @@
 {
-  "_comment": "首戰前 3 回合補充提示（PROG-2-11581）：只在教學戰、只出一次、可跳過。不改任何戰場規則。第 1 回合教部署與結束回合、第 2 回合教放招（既有步驟），本檔提示 showFromTurn=3 起才換上浮窗，避免蓋掉既有步驟。trigger.kind=turn：回合落在 [minTurn,maxTurn] 時排入；vitality-drop：我方主將精力首次下降且回合 <= maxTurn 時排入。沿用首戰教學浮窗（battle.guide 卡），文字走 i18n 鍵（parts/BTLTIPS），message 為 zh-TW 後備。",
+  "_comment": "首戰前 3 回合補充提示（PROG-2-11581）：只在教學戰、只出一次、可跳過。不改任何戰場規則。第 1 回合教部署與結束回合、第 2 回合教放招（既有步驟），turn 型提示 showFromTurn=3 起才換上浮窗；精力提示是事件觸發，showFromTurn=1 一發生就顯示，避免蓋掉既有步驟。trigger.kind=turn：回合落在 [minTurn,maxTurn] 時排入；vitality-drop：我方主將精力首次下降且回合 <= maxTurn 時排入。沿用首戰教學浮窗（battle.guide 卡），文字走 i18n 鍵（parts/BTLTIPS），message 為 zh-TW 後備。",
   "autoDismissMs": 8000,
   "tips": [
     {
@@ -23,7 +23,7 @@
       "key": "battle.guide.early.vitality",
       "message": "精力：放奧義會扣精力，部隊站在沙漠時也會扣；精力要超過一半才放得出奧義，不到一成時戰法和奧義都放不出來，撤退風險也會提高。",
       "target": "BattleHudScreen_div_12",
-      "showFromTurn": 3,
+      "showFromTurn": 1,
       "trigger": { "kind": "vitality-drop", "maxTurn": 3 }
     }
   ]
