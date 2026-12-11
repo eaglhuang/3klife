@@ -1,6 +1,6 @@
 /**
  * LineageAcademyBurstWiring — 學府入口接傳承爆發（PROG-2-burstfill）：
- * 有傳承的孩子在第 19 回合觸發爆發；沒有傳承資料不填、不觸發；存檔重入不重發。
+ * 有傳承的孩子在第 10 回合觸發爆發；沒有傳承資料不填、不觸發；存檔重入不重發。
  */
 import { assert, TestSuite } from './TestRunner';
 import {
@@ -73,17 +73,17 @@ export function createLineageAcademyBurstWiringSuite(): TestSuite {
         assert.isTrue(!('lineageBurst' in snap), '不長欄位');
     });
 
-    suite.test('burstfill：有傳承的孩子在第 19 回合觸發爆發', () => {
+    suite.test('burstfill：有傳承的孩子在第 10 回合觸發爆發（12/11 使用者裁定：第 10、28 回合）', () => {
         const burst = buildAcademyLineageBurst({ teachers: [teacher], grands: [grand], worldSeed: 's', childId: 'kid', admissionTurn: 48 });
-        const snap = attachAcademyLineageBurst(makeSnapshot('with-lineage', { currentTurn: 19 }), burst);
+        const snap = attachAcademyLineageBurst(makeSnapshot('with-lineage', { currentTurn: 10 }), burst);
         const after = resolveAcademyAction(snap, REST);
         assert.isTrue(after.burstState !== undefined, '有 burstState');
-        assert.equals(JSON.stringify([19]), JSON.stringify(after.burstState!.done), '第 19 回合已爆發');
+        assert.equals(JSON.stringify([10]), JSON.stringify(after.burstState!.done), '第 10 回合已爆發');
         assert.isTrue(after.chronicles.some((c) => c.kind === 'LINEAGE_BURST'), '編年有傳承爆發');
     });
 
-    suite.test('burstfill：沒有傳承的孩子在第 19 回合不觸發爆發', () => {
-        const snap = attachAcademyLineageBurst(makeSnapshot('no-lineage-19', { currentTurn: 19 }), undefined);
+    suite.test('burstfill：沒有傳承的孩子在第 10 回合不觸發爆發', () => {
+        const snap = attachAcademyLineageBurst(makeSnapshot('no-lineage-10', { currentTurn: 10 }), undefined);
         const after = resolveAcademyAction(snap, REST);
         assert.isTrue(after.burstState === undefined, '沒有傳承不爆發');
         assert.isTrue(!after.chronicles.some((c) => c.kind === 'LINEAGE_BURST'), '編年無傳承爆發');
@@ -91,9 +91,9 @@ export function createLineageAcademyBurstWiringSuite(): TestSuite {
 
     suite.test('burstfill：存檔重入後同一爆發回合不重發', () => {
         const burst = buildAcademyLineageBurst({ teachers: [teacher], grands: [grand], worldSeed: 's', childId: 'kid', admissionTurn: 48 });
-        const once = resolveAcademyAction(attachAcademyLineageBurst(makeSnapshot('reload', { currentTurn: 19 }), burst), REST);
+        const once = resolveAcademyAction(attachAcademyLineageBurst(makeSnapshot('reload', { currentTurn: 10 }), burst), REST);
         const reloaded = JSON.parse(JSON.stringify(once)) as AcademyStateSnapshot;
-        const again = resolveAcademyAction({ ...reloaded, currentTurn: 19, pendingInterrupt: null, interruptOptions: [] }, REST);
+        const again = resolveAcademyAction({ ...reloaded, currentTurn: 10, pendingInterrupt: null, interruptOptions: [] }, REST);
         assert.equals(once.burstState!.triggered, again.burstState!.triggered, '觸發數不變');
         assert.equals(1, again.burstState!.history.length, '只有一筆歷史');
         const gainStats = (s: AcademyStateSnapshot) => JSON.stringify(s.stats);
