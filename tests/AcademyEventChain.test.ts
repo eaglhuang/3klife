@@ -47,13 +47,13 @@ export function createAcademyEventChainSuite(): TestSuite {
         }
     });
 
-    suite.test('四語系文案 key 齊全且非空；en 暫為 zh-TW 原文佔位', () => {
+    suite.test('四語系文案 key 齊全且非空；en 不含中文佔位', () => {
         for (const c of CHAINS) for (const s of c.segments) {
             const keys = [s.titleKey, s.lineKey, ...s.options.map((o) => o.labelKey)];
             for (const [name, loc] of Object.entries(LOCALES)) {
                 for (const k of keys) assert.isTrue(typeof loc[k] === 'string' && loc[k].length > 0, `${name} 缺 ${k}`);
             }
-            for (const k of keys) assert.equals(zhTW[k as keyof typeof zhTW], en[k as keyof typeof en]);
+            for (const k of keys) assert.isFalse(/[\u3400-\u9fff]/.test(en[k as keyof typeof en]), `en 仍含中文 ${k}`);
         }
     });
 
