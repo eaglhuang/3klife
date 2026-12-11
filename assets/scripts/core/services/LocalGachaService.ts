@@ -60,6 +60,8 @@ interface PerformGachaRequest {
     drawCount: number;
     cost: number;
     currencyKey: GachaCurrencyKey;
+    /** 第二種貨幣（紅顏池券＋靈玉拆分扣款）：同一批抽卡一起扣 */
+    secondary?: { currencyKey: GachaCurrencyKey; cost: number };
     generals: GeneralConfig[];
     options?: LocalGachaRollOptions;
 }
@@ -299,6 +301,29 @@ export class LocalGachaService {
         });
     }
 
+    /**
+     * 紅顏池券＋靈玉拆分扣款（12/09 PM 裁定）：券與靈玉同一批扣，抽到的武將照常入名冊。
+     * payment.tickets 張券＋payment.gems 靈玉；兩者任一不夠整批不扣。
+     */
+    public async performMixedPoolGacha(
+        poolId: string,
+        drawCount: number,
+        payment: { tickets: number; gems: number },
+        generals: GeneralConfig[],
+        options: LocalGachaRollOptions = {},
+    ): Promise<LocalGachaResultEntry[]> {
+        return this._performGacha({
+            actionType: 'LOCAL_GACHA_PULL',
+            poolId,
+            drawCount: normalizeCount(drawCount),
+            cost: payment.gems,
+            currencyKey: 'gems',
+            secondary: { currencyKey: 'tickets', cost: payment.tickets },
+            generals,
+            options,
+        });
+    }
+
     /** 指定卡池的召喚券召喚（PROG-2-1086 紅顏池）：扣召喚券，抽到的武將照常入名冊 */
     public async performPoolTicketSummon(
         poolId: string,
@@ -483,6 +508,7 @@ export class LocalGachaService {
         }
 
         this._assertSufficientCurrency(request.currencyKey, cost);
+        if (request.secondary) this._assertSufficientCurrency(request.secondary.currencyKey, request.secondary.cost);
 
         const nowMs = request.options?.nowMs ?? Date.now();
         const windows = this._limitedWindows;
@@ -497,10 +523,12 @@ export class LocalGachaService {
         const rates = request.actionType === 'LOCAL_SUPPORT_SUMMON' ? GACHA_MENTOR_RARITY_RATES : GACHA_RARITY_RATES;
 
         const results: LocalGachaResultEntry[] = [];
+        const pickedThisRun = new Set<GeneralConfig>();
         for (let index = 0; index < drawCount; index++) {
-            const drawn = drawGeneralOnce(pool, pity, rng, rates);
+            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun);
             pity = drawn.nextPity;
             const picked = drawn.item;
+            pickedThisRun.add(picked);
             const clonedGeneral = cloneGeneral(picked);
             const rarityTier = inferRarityTier(clonedGeneral);
 
@@ -523,6 +551,7 @@ export class LocalGachaService {
                 cost,
                 currencyKey: request.currencyKey,
                 localOnly: true,
+                ...(request.secondary ? { secondaryCurrencyKey: request.secondary.currencyKey, secondaryCost: request.secondary.cost } : {}),
                 gachaSync: buildGachaSyncRecord(pity, services().session.bondPoints),
                 results: results.map((entry) => ({
                     id: entry.general.id,
@@ -545,6 +574,7 @@ export class LocalGachaService {
             this._pityBookCache = { ...this._pityBookOf(), [request.poolId]: pity };
             this._persistPityBook();
             this._spendCurrency(request.currencyKey, cost);
+            if (request.secondary) this._spendCurrency(request.secondary.currencyKey, request.secondary.cost);
         };
         if (this._saveStore?.batch) {
             this._saveStore.batch(commit);

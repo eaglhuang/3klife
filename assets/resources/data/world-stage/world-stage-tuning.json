@@ -38,5 +38,15 @@
       "mateng",
       "liuzhang"
     ]
+  },
+  "assassinationDeathChance": 0.25,
+  "warDeclaration": {
+    "startSeason": 4,
+    "cooldownSeasons": 4,
+    "baseChance": 0.08,
+    "aggressionWeight": 0.1,
+    "ambitionWeight": 0.06,
+    "hostilityWeight": 0.12,
+    "maxChance": 0.6
   }
 }

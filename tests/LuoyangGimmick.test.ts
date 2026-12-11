@@ -3,6 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_MIDTERM_TURN } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { LUOYANG_GIMMICK, luoyangPayloadOf } from '../assets/scripts/core/systems/nurture/LuoyangGimmick';
 
@@ -39,14 +40,14 @@ export function createLuoyangGimmickSuite(): TestSuite {
         assert.isTrue(threw);
     });
 
-    suite.test('三品以上第 12 回合訓練借遺物', () => {
+    suite.test('三品以上期中回合訓練借遺物', () => {
         const s = fresh();
-        s.currentTurn = 12;
+        s.currentTurn = ACADEMY_MIDTERM_TURN;
         luoyangPayloadOf(s).officialRank = 3;
         const r = G.onTrain(s, 'pol', undefined as never);
         assert.equals(240, r.statBonusPct);
         assert.equals(1, luoyangPayloadOf(s).relicsBorrowed.length);
-        s.currentTurn = 13;
+        s.currentTurn = ACADEMY_MIDTERM_TURN + 1;
         assert.equals(205, G.onTrain(s, 'pol', undefined as never).statBonusPct);
         assert.equals(100, G.onTrain(s, 'str', undefined as never).statBonusPct);
     });

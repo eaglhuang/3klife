@@ -10,7 +10,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     TACTIC_VFX_BUDGET, TACTIC_VFX_GROUPS, TACTIC_VFX_RECIPES, capHitCells, grantTacticParticles,
-    setPendingTacticHit, takePendingTacticHit, tacticHitTotalSec, tacticVfxGroupOf,
+    clearPendingTacticHit, setPendingTacticHit, takePendingTacticHit, tacticHitTotalSec, tacticVfxGroupOf,
 } from '../assets/scripts/battle/shared/TacticVfxGroups';
 
 export function createTacticVfxGroupsSuite(): TestSuite {
@@ -91,6 +91,12 @@ export function createTacticVfxGroupsSuite(): TestSuite {
         const hit = takePendingTacticHit('b');
         assert.equals('heal', hit?.group);
         assert.equals(null, takePendingTacticHit('b'));
+    });
+
+    suite.test('換場清除：clearPendingTacticHit 後，同 skillId 的舊命中格不可被取走（PROG-2-11317）', () => {
+        setPendingTacticHit({ skillId: 'stale', group: 'fire', cells: [{ lane: 0, depth: 0 }] });
+        clearPendingTacticHit();
+        assert.equals(null, takePendingTacticHit('stale'));
     });
 
     return suite;

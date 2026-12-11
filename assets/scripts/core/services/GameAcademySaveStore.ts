@@ -11,21 +11,30 @@
  *
  * Unity 對照：像把 SaveData 的一個欄位包成 ISaveSlot，讓學府引擎不必知道玩家存檔長什麼樣子。
  */
-import type { AcademyActionPayload, AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
+import type { AcademyActionPayload, AcademyChronicle, AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
-import { ACADEMY_TOTAL_TURNS } from '../systems/nurture/AcademyTypes';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, ACADEMY_SCHEDULE_VERSION, ACADEMY_TOTAL_TURNS, ACADEMY_YEARS, ACADEMY_YEAR_TURNS, chronicleKindOf } from '../systems/nurture/AcademyTypes';
+import type { AcademyGoddessPrayerResult } from '../systems/nurture/AcademyGoddessPrayer';
 import type { GameTimeState } from '../systems/GameClock';
 import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
 import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
+import { readAcademyGuideProgress } from '../systems/nurture/AcademyGuideSteps';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
+import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
+import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
+import { readSummerCampState } from '../systems/nurture/AcademySummerCamp';
+import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
+import { createNewOnboardingDone, normalizeOnboardingDone } from '../systems/nurture/AcademyOnboardingGuide';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
 export interface PersistedAcademyRecord extends AcademySaveRecord {
     frozenGameTime: GameTimeState;
+    /** 新手引導已完成步驟 id（已套用 normalizeOnboardingDone；跳過 = 全部步驟） */
+    onboardingDone: string[];
 }
 
 /** GameSession 提供給存檔實作的最小介面（同步讀寫記憶體中的紀錄） */
@@ -100,12 +109,85 @@ function readTrainByStat(raw: unknown): Record<string, number> {
 }
 
 /**
+ * 12/10 前的舊三學年制（每年 12 回合）的里程碑回合：只用來判斷舊存檔「已經發生過什麼」，不是現行規則。
+ * 現行回合一律讀 AcademyTypes 常數與 academy-growth-rules.json。
+ */
+const LEGACY_SCHEDULE = { midtermTurn: 12, comingOfAgeTurn: 24 } as const;
+
+/**
+ * 舊三學年制特徵判斷：存檔本身有舊制才會留下的痕跡才算；判斷不出來一律當新制（不改里程碑）。
+ * 12/10～12/11（#3840 加版本欄位前）新制存檔也沒有版本欄位，不能只看欄位缺值。
+ * 特徵（任一成立）：
+ * - 祈禱紀錄有第 3 學年以上（新制只有兩學年）。
+ * - 期中相關紀事發生在新期中回合之前、弱冠相關紀事發生在新弱冠回合之前（舊期中第 12、舊弱冠第 24 回合）。
+ * - 已標期中完成卻還沒到新期中回合、已標弱冠完成卻還沒到新弱冠回合。
+ */
+function looksLikeLegacyThreeYearSave(state: Record<string, unknown>): boolean {
+    const turn = state.currentTurn;
+    const prayer = state.goddessPrayer as { results?: unknown } | undefined;
+    if (prayer && Array.isArray(prayer.results)) {
+        for (const r of prayer.results as Array<{ year?: unknown } | null>) {
+            if (r && typeof r.year === 'number' && r.year > ACADEMY_YEARS) return true;
+        }
+    }
+    if (Array.isArray(state.chronicles)) {
+        for (const c of state.chronicles as Array<AcademyChronicle | null>) {
+            if (!c || typeof c.turn !== 'number' || typeof c.title !== 'string') continue;
+            const kind = chronicleKindOf(c);
+            if ((kind === 'MIDTERM_CHOICE' || kind === 'MIDTERM_MET' || kind === 'MIDTERM_MISSED' || kind === 'ANCESTRAL_MIDTERM')
+                && c.turn < ACADEMY_MIDTERM_TURN) return true;
+            if ((kind === 'COMING_OF_AGE' || kind === 'ANCESTRAL_COMING_OF_AGE') && c.turn < ACADEMY_COMING_OF_AGE_TURN) return true;
+        }
+    }
+    if (typeof turn === 'number') {
+        if (state.midtermDone === true && turn < ACADEMY_MIDTERM_TURN) return true;
+        if (state.comingOfAgeDone === true && turn < ACADEMY_COMING_OF_AGE_TURN) return true;
+    }
+    return false;
+}
+
+/**
+ * 學制遷移（PROG-2-11568）：缺學制版本或版本低於現行的存檔，先用存檔內容判斷是不是舊三學年制（looksLikeLegacyThreeYearSave）。
+ * 是舊制才做：
+ * - 舊期中（第 12 回合）、舊弱冠（第 24 回合）已到的標 midtermDone／comingOfAgeDone，引擎不再重掛打斷點、不重領獎懲。
+ * - 舊祈禱紀錄（第 N 學年）換算成新祈禱回合 N × 學年回合數（18、36）；學年超過兩年的（舊第三年）併入末年，同學年只留一筆。
+ *   已領過的不再領（引擎依學年擋重領），沒領過的照新制演。
+ * 判斷不出來當新制：里程碑與祈禱紀錄原樣保留，只補現行版本。
+ * 冪等：版本已是現行就原樣返回。
+ */
+function migrateAcademySchedule<T extends AcademyStateSnapshot>(state: T & Record<string, unknown>): void {
+    const version = state.academyScheduleVersion;
+    if (typeof version === 'number' && Number.isFinite(version) && version >= ACADEMY_SCHEDULE_VERSION) return;
+    if (!looksLikeLegacyThreeYearSave(state)) {
+        state.academyScheduleVersion = ACADEMY_SCHEDULE_VERSION;
+        return;
+    }
+    const turn = state.currentTurn;
+    if (typeof turn === 'number' && Number.isSafeInteger(turn)) {
+        if (turn >= LEGACY_SCHEDULE.midtermTurn) state.midtermDone = true;
+        if (turn >= LEGACY_SCHEDULE.comingOfAgeTurn) state.comingOfAgeDone = true;
+    }
+    const prayer = state.goddessPrayer;
+    if (prayer && Array.isArray(prayer.results)) {
+        const byYear = new Map<number, AcademyGoddessPrayerResult>();
+        for (const r of prayer.results) {
+            if (!r || typeof r.year !== 'number' || !Number.isSafeInteger(r.year) || r.year < 1) continue;
+            const year = Math.min(r.year, ACADEMY_YEARS);
+            byYear.set(year, { ...r, year, turn: year * ACADEMY_YEAR_TURNS });
+        }
+        state.goddessPrayer = { ...prayer, results: Array.from(byYear.values()).sort((a, b) => a.year - b.year) };
+    }
+    state.academyScheduleVersion = ACADEMY_SCHEDULE_VERSION;
+}
+
+/**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
- * 舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
+ * 例外（PROG-2 snapinit）：injury／yearTrainByStat／yearRingByStat 缺值補預設（無傷、空統計），讓 #3744 掛接在舊檔中途也能啟動；其餘舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
  * 壞值由各 read* 函式回預設，不拖垮整份紀錄。學會戰法集合經 codec 去重並保留原順序。
  */
 export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
     const state = snapshot as T & Record<string, unknown>;
+    migrateAcademySchedule(state);
     if (Array.isArray(state.learnedTactics)) {
         state.learnedTactics = Array.from(decodeLearnedSet(state.learnedTactics));
     }
@@ -128,13 +210,50 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.quickLearn !== undefined) state.quickLearn = readQuickLearnTrait(state.quickLearn);
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
+    if (state.yearTrainByStat === undefined) {
+        // 12/10 審查：舊檔缺學年累計。存檔不能直接歸零（祈禱會偏弱），
+        // 一律以本季訓練紀錄（seasonTrainByStat，季末才歸零）當保守下限；學年交界（第 18、36 回合）訓練前存檔也一樣，沒有紀錄就從空開始（PROG-2-11568）。
+        state.yearTrainByStat = readTrainByStat(state.seasonTrainByStat);
+    } else {
+        state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
+    }
+    state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    // 五維總分歷史：缺值或壞值回空陣列；只留有限非負數，截成最新 36 筆
+    const history: unknown = state.turnTotalHistory;
+    state.turnTotalHistory = Array.isArray(history)
+        ? history.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0).slice(-36)
+        : [];
+    state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
+    // 夏訓（PROG-2-11574）：缺值或壞值補成 null＝未開始；有效狀態原樣保留，重入不重開、不重算
+    state.summerCamp = readSummerCampState(state.summerCamp);
     if (state.talentAwakenEffect !== undefined) {
         const effect = readTalentAwakenEffect(state.talentAwakenEffect);
         if (effect) state.talentAwakenEffect = effect;
         else delete state.talentAwakenEffect;
     }
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    if (state.academyGuide !== undefined) state.academyGuide = readAcademyGuideProgress(state.academyGuide);
+    // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）
+    if (state.midtermMissed !== undefined && typeof state.midtermMissed !== 'boolean') {
+        const flag: unknown = state.midtermMissed;
+        if (flag === 'true') state.midtermMissed = true;
+        else if (flag === 'false') state.midtermMissed = false;
+        else delete state.midtermMissed;
+    }
+    // 帳本壞掉就丟掉，讓轉接讀取退回舊 academyPoints，不用空帳本蓋掉有效點數
+    if (state.knowledgeLedger !== undefined) {
+        if (isKnowledgeLedgerShape(state.knowledgeLedger)) state.knowledgeLedger = readKnowledgeLedger(state.knowledgeLedger);
+        else delete state.knowledgeLedger;
+    }
+    if (state.mentorGratitude !== undefined) {
+        const gratitude = readMentorGratitude(state.mentorGratitude);
+        if (gratitude) state.mentorGratitude = gratitude;
+        else delete state.mentorGratitude;
+    }
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
+    // S13：學識點唯一來源是 knowledgeLedger；舊檔第一次讀入把 academyPoints 轉成期初餘額並打旗標，之後不再重轉
+    if (state.academyPointsMigrated !== undefined && typeof state.academyPointsMigrated !== 'boolean') delete state.academyPointsMigrated;
+    Object.assign(state, migrateLegacyAcademyPoints(state as unknown as AcademyStateSnapshot));
     if (state.academyHintCandidates !== undefined) {
         const ids: unknown = state.academyHintCandidates;
         if (Array.isArray(ids)) {
@@ -156,6 +275,9 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.rainbowResonanceDoneIds !== undefined) {
         state.rainbowResonanceDoneIds = Array.isArray(state.rainbowResonanceDoneIds)
             ? state.rainbowResonanceDoneIds.filter((id): id is string => typeof id === 'string') : [];
+    }
+    if (state.rainbowTotalCount !== undefined) {
+        state.rainbowTotalCount = isFiniteNumber(state.rainbowTotalCount) ? Math.max(0, Math.floor(state.rainbowTotalCount)) : 0;
     }
     // 演出資料壞掉只丟掉這一欄，不影響修業進度（PROG-2-11258）
     if (state.lastTrainFx && (!Array.isArray(state.lastTrainFx.mentorIds) || !Array.isArray(state.lastTrainFx.bondChanges))) delete state.lastTrainFx;
@@ -180,6 +302,8 @@ export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState
         action: before ? action : null,
         acknowledged: record.acknowledged !== false,
         frozenGameTime,
+        // 舊存檔缺欄位 → normalize 補成全部已完成（不打擾舊玩家）
+        onboardingDone: normalizeOnboardingDone(record.onboardingDone),
     };
 }
 
@@ -191,7 +315,11 @@ export function isAcademyRecordActive(record: Readonly<PersistedAcademyRecord> |
 export class GameAcademySaveStore implements IAcademySaveStore {
     constructor(private readonly _port: AcademyRecordPort) {}
 
-    public write(record: AcademySaveRecord): void {
+    /**
+     * onboardingDone 未帶入時沿用既有紀錄的狀態（引導進度不因學府紀錄改寫而回退）；
+     * 沒有既有紀錄時從新遊戲的空進度開始。
+     */
+    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[] }): void {
         if (!record || !isValidAcademySnapshot(record.committed)) {
             throw new Error('學府存檔格式錯誤：committed 快照不合格');
         }
@@ -203,12 +331,16 @@ export class GameAcademySaveStore implements IAcademySaveStore {
         const frozenGameTime = record.before === null || !existing
             ? { ...this._port.gameTime }
             : { ...existing.frozenGameTime };
+        const onboardingDone = record.onboardingDone !== undefined
+            ? normalizeOnboardingDone(record.onboardingDone)
+            : existing ? normalizeOnboardingDone(existing.onboardingDone) : createNewOnboardingDone();
         this._port.setAcademyRecord({
             committed: copyJson(record.committed),
             before: record.before ? copyJson(record.before) : null,
             action: record.action ? copyJson(record.action) : null,
             acknowledged: record.acknowledged,
             frozenGameTime,
+            onboardingDone,
         });
     }
 

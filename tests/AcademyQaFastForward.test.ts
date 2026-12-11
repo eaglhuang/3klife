@@ -62,24 +62,24 @@ export function createAcademyQaFastForwardSuite(): TestSuite {
         assert.isTrue(nextFastForwardAction({ ...snap, graduated: true }) === null);
     });
 
-    suite.test('快進 11 回合：停在第 12 回合開始前，期中打斷點已掛上且沒有被自動處理', async () => {
+    suite.test('快進 17 回合：停在第 18 回合開始前，期中打斷點已掛上且沒有被自動處理', async () => {
         const port = new FakePort();
-        const result = await fastForwardAcademy(port, 11, YINGCHUAN_GIMMICK);
+        const result = await fastForwardAcademy(port, 17, YINGCHUAN_GIMMICK);
         assert.equals('target', result.stoppedBy);
-        assert.equals(11, result.completedTurns);
-        assert.equals(12, port.snap.currentTurn);
+        assert.equals(17, result.completedTurns);
+        assert.equals(18, port.snap.currentTurn);
         assert.equals('MIDTERM', port.snap.pendingInterrupt);
-        // 第 5 回合季事件會被快進自動選第一項；期中（第 12 回合）尚未解
-        assert.equals(1, port.acts.filter((a) => a.actionType === 'RESOLVE_INTERRUPT').length, '到達目標前只解了第 5 回合的季事件');
+        // 第 5 回合季事件會被快進自動選第一項；期中（第 18 回合）尚未解
+        assert.equals(2, port.acts.filter((a) => a.actionType === 'RESOLVE_INTERRUPT').length, '到達目標前只解了第 5、14 回合的季事件');
         assert.isTrue(result.steps < QA_ACADEMY_MAX_STEPS);
     });
 
-    suite.test('快進 23 回合：中途自動解開第 12 回合打斷，停在弱冠打斷點', async () => {
+    suite.test('快進 26 回合：中途自動解開第 18 回合打斷，停在弱冠打斷點', async () => {
         const port = new FakePort();
-        const result = await fastForwardAcademy(port, 23, YINGCHUAN_GIMMICK);
+        const result = await fastForwardAcademy(port, 26, YINGCHUAN_GIMMICK);
         assert.equals('target', result.stoppedBy);
         assert.equals('COMING_OF_AGE', port.snap.pendingInterrupt);
-        // 期中（第 12 回合）、季事件（第 5、14、23 回合）各解一次
+        // 期中（第 18 回合）、季事件（第 5、14、23 回合）各解一次
         assert.equals(4, port.acts.filter((a) => a.actionType === 'RESOLVE_INTERRUPT').length);
     });
 

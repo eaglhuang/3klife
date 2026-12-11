@@ -1,6 +1,6 @@
 {
   "provisional": true,
-  "burstRounds": [13, 25],
+  "burstRounds": [19],
   "base": { "teacher": 0.25, "grand": 0.12 },
   "compatMul": 1.0,
   "compatCap": 0.2,

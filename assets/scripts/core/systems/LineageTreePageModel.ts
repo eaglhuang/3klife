@@ -71,6 +71,8 @@ export interface LineageTreePageViewModel {
     cells: readonly LineageTreeCell[];
     /** 未拜師時給的說明字（手選功能未接前）；兩位傳承師皆已定時為 null。 */
     pickHint: LineageTreeText | null;
+    /** 兩位傳承師都還沒有時的空狀態說明（何時會有內容）；有任一位就是 null */
+    unlockHint: LineageTreeText | null;
 }
 
 /**
@@ -95,7 +97,7 @@ const TITLE_KEYS: Readonly<Record<Exclude<TeacherTitleId, 'none'>, string>> = {
 };
 
 function normalizeGender(value: unknown): LineageTreeGender {
-    return value === 'female' ? 'female' : 'male';
+    return value === 'female' || value === '女' ? 'female' : 'male';
 }
 
 function normalizeCount(value: unknown): number {
@@ -232,5 +234,6 @@ export function buildLineageTreePageViewModel(input: Readonly<LineageTreePageInp
         title: { key: 'lineage.tree.page.title' },
         cells,
         pickHint: bothMentorsSet ? null : { key: 'lineage.tree.pickHint' },
+        unlockHint: cells[1].empty && cells[2].empty ? { key: 'lineage.tree.unlockHint' } : null,
     };
 }

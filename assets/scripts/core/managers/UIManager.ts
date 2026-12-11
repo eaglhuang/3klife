@@ -44,6 +44,8 @@ interface UIEntry {
     isOpen: boolean;
     /** 是否曾以快取模式關閉——下次 open 需先呼叫 resetState()（M-2） */
     wasCached: boolean;
+    /** 呼叫 register() 時傳入的原始物件（取消登記時比對身分用） */
+    source: unknown;
 }
 
 const DEFAULT_UI_BACKDROP: Required<UIBackdropConfig> = {
@@ -99,9 +101,32 @@ export class UIManager {
         const controller = (layerOrController as any).show && !(layerOrController as any).node
             ? layerOrController as IUIManagedController
             : this._createLayerController(layerOrController as IUILayerLike);
-        const entry: UIEntry = { uiId, controller, isOpen: false, wasCached: false };
+        const entry: UIEntry = { uiId, controller, isOpen: false, wasCached: false, source: layerOrController };
         this.registry.set(uiId, entry);
         this._watchEntryNode(entry);
+    }
+
+    /**
+     * 取消登記（場景離開時由擁有者呼叫）。
+     * UIManager 是整個程序共用的服務，場景切換不會清空登記表；若不在這裡移除，
+     * 上一個場景實例留下的控制器會一直留在表內，之後 open 會走舊控制器而不走場景的補建流程。
+     * 傳入 layerOrController 時只有「登記的仍是同一個物件」才移除，避免誤刪新場景已登記的同名 UI。
+     * @returns 有移除回傳 true
+     */
+    public unregister(uiId: UIID, layerOrController?: IUILayerLike | IUIManagedController): boolean {
+        const entry = this.registry.get(uiId);
+        if (!entry) { return false; }
+        if (layerOrController !== undefined && entry.source !== layerOrController) { return false; }
+        this.registry.delete(uiId);
+        if (this.currentUI === uiId) { this.currentUI = null; }
+        for (const stack of [this.uiHistory, this.popupStack, this.dialogQueue]) {
+            for (let i = stack.length - 1; i >= 0; i--) {
+                if (stack[i] === uiId) { stack.splice(i, 1); }
+            }
+        }
+        if (this.activeDialog === uiId) { this.activeDialog = null; }
+        this._syncUIBackdrop();
+        return true;
     }
 
     /**

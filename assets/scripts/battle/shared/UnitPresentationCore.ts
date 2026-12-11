@@ -31,6 +31,11 @@ export interface UnitPresentationState {
   revision: number;
 }
 
+/** 煞停距離以巡航速度走這段秒數的路程計算（與單位步速、倍率成比例）。 */
+export const STOP_BRAKE_SECONDS = 0.35;
+/** 煞停最低保留的速度比例，避免到點前完全停住又不到位。 */
+export const STOP_BRAKE_MIN_RATIO = 0.1;
+
 /** 按固定速度前進，移動與步態使用相同倍率。 */
 export class UnitPresentationCore {
   private foot: FootPoint;
@@ -40,6 +45,8 @@ export class UnitPresentationCore {
   private elapsed = 0;
   private revision = 0;
   private animationSpeed = 1;
+  /** moveTo 指定的巡航步態倍率；煞停時實際倍率由 brakeRatio 依剩餘距離降下來。 */
+  private moveSpeed = 1;
   /** 退場走回原位後要恢復的朝向（PROG-2-9366）。退場途中面向行進方向，到位後轉回面向戰場，否則主將會一直背對戰場。 */
   private facingAfterRetreat: 1 | -1 | null = null;
   /** 這次動作指定的動作片段（PROG-2-9400：依兵種選攻擊分動作）；只對指定它的那個 action 有效，換動作自動失效。 */
@@ -65,6 +72,7 @@ export class UnitPresentationCore {
     this.facingAfterRetreat = retreat ? (this.facingAfterRetreat ?? this.facing) : null;
     this.action = retreat ? 'retreat' : 'move';
     this.elapsed = 0;
+    this.moveSpeed = minimumSpeedMultiplier;
     this.animationSpeed = minimumSpeedMultiplier;
     this.revision++;
   }
@@ -88,6 +96,12 @@ export class UnitPresentationCore {
     }
     this.foot = { ...foot };
   }
+  /** 等減速煞停：剩餘距離小於煞停距離時，速度比例依 sqrt(距離/煞停距離) 降下來（v² 與距離成正比，即等減速）。 */
+  private brakeRatio(distance: number, cruise: number): number {
+    const brakeDistance = this.config.walkGroundSpeed * this.config.displayScale * cruise * STOP_BRAKE_SECONDS;
+    if (distance >= brakeDistance) return 1;
+    return Math.max(STOP_BRAKE_MIN_RATIO, Math.sqrt(distance / brakeDistance));
+  }
   private currentClip(): ActionClip {
     return this.clipOverride?.action === this.action ? this.clipOverride.clip : this.config.clips[this.action];
   }
@@ -102,12 +116,15 @@ export class UnitPresentationCore {
       const dx = this.target.x - this.foot.x, dy = this.target.y - this.foot.y;
       const distance = Math.hypot(dx, dy);
       if (dx !== 0) this.facing = dx < 0 ? -1 : 1;
-      const travel = this.config.walkGroundSpeed * this.config.displayScale * this.animationSpeed * dt;
+      // 煞停：快到目標點時步速與步態倍率一起降下來，不在全速時瞬間停住
+      const speed = this.moveSpeed * this.brakeRatio(distance, this.moveSpeed);
+      const travel = this.config.walkGroundSpeed * this.config.displayScale * speed * dt;
       if (distance <= travel || distance === 0) {
         this.foot = { ...this.target }; this.target = null; this.action = 'idle'; this.animationSpeed = 1; this.revision++;
         if (this.facingAfterRetreat !== null) { this.facing = this.facingAfterRetreat; this.facingAfterRetreat = null; }
       } else {
         this.foot = { x: this.foot.x + dx / distance * travel, y: this.foot.y + dy / distance * travel };
+        this.animationSpeed = speed;
       }
     } else if (this.action !== 'fall') {
       this.elapsed += dt;

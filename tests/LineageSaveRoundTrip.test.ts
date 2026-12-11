@@ -17,6 +17,7 @@ import {
     validatePlayerSaveSnapshot,
     type PlayerSaveSnapshot,
 } from '../assets/scripts/core/services/PlayerSaveService';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
 import type { LineageMilestone } from '../assets/scripts/core/systems/LineageMilestones';
@@ -61,6 +62,7 @@ function kaimengRecord(childId: string, mentorAId: string, mentorBId: string, ch
 function sliceWithPairing(): LineageSaveSlice {
     return {
         kaimeng: { 'child-a': kaimengRecord('child-a', 'm-zhang', 'm-cai', 'm-zhang') },
+        familyArt: {},
         kaimengByYear: { '210': 1 },
         teachLifetime: { 'm-zhang': 5, 'm-cai': 15 },
         teachByYear: { 'm-zhang|210': 1 },
@@ -164,6 +166,22 @@ export function createLineageSaveRoundTripSuite(): TestSuite {
         ));
         assert.equals('m-zhang', vm.cells[1].id!);
         assert.equals(true, vm.cells[2].empty);
+    });
+
+    suite.test('GameSession 讀檔後保留 lineage 分區，再存檔不遺失 (PROG-2-11254)', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const seed = new GameSession();
+        seed.setRosterStore(new InMemoryRosterStore());
+        await new PlayerSaveService(adapter).save({ ...seed.createSnapshot(), lineage: sliceWithPairing() });
+
+        const restored = new GameSession();
+        restored.setRosterStore(new InMemoryRosterStore());
+        restored.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await restored.load());
+        assert.equals('m-zhang', restored.lineage.kaimeng['child-a'].mentorAId);
+        const rebuilt = restored.createSnapshot();
+        assert.equals(JSON.stringify(normalizeLineageSlice(sliceWithPairing())), JSON.stringify(rebuilt.lineage));
+        assert.equals(JSON.stringify(normalizeLineageSlice(undefined)), JSON.stringify(seed.createSnapshot().lineage), '沒開蒙過時 lineage 為空分區');
     });
 
     suite.test('名師稱號門檻（0／1／4／5／14／15）在往返後不變', () => {

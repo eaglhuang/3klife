@@ -23,6 +23,7 @@ const path = require('path');
 const { findTaskCardPath } = require('../../lib/task-card-paths');
 const { listTasksAtmIds } = require('../../lib/task-id-guard');
 const remoteOccupancy = require('../../lib/task-id-remote-occupancy');
+const lockStore = require('../../lib/task-lock-store');
 
 const DEFAULT_OLDER_THAN_MS = 72 * 3600 * 1000;
 const BENIGN_TRACE_COMMANDS = new Set(['reserve', 'check', 'release-reservation']);
@@ -64,11 +65,12 @@ function sha256(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
-function readTrace(tracePath) {
+function readTrace(tracePaths) {
   const byTask = new Map();
   const byAgent = new Map();
-  let text = '';
-  try { text = fs.readFileSync(tracePath, 'utf8'); } catch { return { byTask, byAgent }; }
+  const text = tracePaths.map((tracePath) => {
+    try { return fs.readFileSync(tracePath, 'utf8'); } catch { return ''; }
+  }).join('\n');
   for (const line of text.split(/\r?\n/)) {
     if (!line.trim()) continue;
     let event;
@@ -91,19 +93,34 @@ function readTrace(tracePath) {
   return { byTask, byAgent };
 }
 
-function tracePathFor(adapter) {
+// A shared lock's history is spread over the traces of every worktree.
+function tracePathsFor(adapter) {
   const envName = adapter.config.tracePathEnv || 'TASK_LOCK_TRACE_JSONL';
   const configured = String(process.env[envName] || '').trim();
-  const candidate = configured || path.join(adapter.lockDir, 'task-lock-trace.jsonl');
-  return path.isAbsolute(candidate) ? candidate : path.resolve(adapter.projectRoot, candidate);
+  if (configured) return [path.resolve(adapter.projectRoot, configured)];
+  return [adapter.lockDir, ...adapter.store().foreign.map((entry) => entry.dir)]
+    .map((dir) => path.resolve(adapter.projectRoot, dir, 'task-lock-trace.jsonl'));
+}
+
+// Other worktrees' legacy locks are never released from here, but they count
+// as owner activity.
+function activityLocks(adapter, locks) {
+  const foreign = lockStore.listLocks(adapter.store(), { skipBroken: true }).filter((record) => record.scope === 'foreign');
+  return [...locks.values(), ...foreign];
 }
 
 function readLockFiles(adapter) {
   const locks = new Map();
-  let names = [];
-  try { names = fs.readdirSync(adapter.lockDir); } catch { return locks; }
-  for (const name of names.filter((entry) => entry.endsWith('.lock.json')).sort()) {
-    const filePath = path.join(adapter.lockDir, name);
+  const store = adapter.store();
+  const files = new Map();
+  for (const dir of [store.writeDir, store.ownDir]) {
+    let names = [];
+    try { names = fs.readdirSync(dir); } catch { continue; }
+    for (const name of names.filter((entry) => entry.endsWith('.lock.json'))) {
+      if (!files.has(name)) files.set(name, path.join(dir, name));
+    }
+  }
+  for (const [name, filePath] of Array.from(files).sort((a, b) => a[0].localeCompare(b[0]))) {
     const taskIdFromName = name.replace(/\.lock\.json$/, '');
     try {
       const raw = fs.readFileSync(filePath);
@@ -164,6 +181,9 @@ function classify(entry, ctx) {
   };
 
   if (data.reservationOnly !== true) add('PROMOTED', 'lock is no longer reservation-only');
+  if (lockStore.isOtherWorktree(data, ctx.projectRoot) && fs.existsSync(data.worktree)) {
+    add('OTHER_WORKTREE', `reserved from ${data.worktree}; release it from there`);
+  }
   if (files.length > 0 || signals.scopeFingerprint) add('FILES_PRESENT', 'lock carries files or a scopeFingerprint');
   if (!Number.isFinite(ageMs)) add('TOO_RECENT', 'lockedAt is missing or unparseable');
   else if (ageMs < ctx.olderThanMs) add('TOO_RECENT', `age ${formatAge(ageMs)} < threshold ${formatAge(ctx.olderThanMs)}`);
@@ -224,7 +244,7 @@ function buildPlan(adapter, options, deps = {}) {
   const now = Number(options.now) || Date.now();
   const olderThanMs = options.olderThanMs;
   const locks = readLockFiles(adapter);
-  const trace = readTrace(tracePathFor(adapter));
+  const trace = readTrace(tracePathsFor(adapter));
   const prefixDash = `${options.prefix}-`;
   const explicit = new Set(options.ids || []);
   const ownerFilter = options.owner ? options.owner.toLowerCase() : '';
@@ -257,7 +277,7 @@ function buildPlan(adapter, options, deps = {}) {
     actorIsHuman: options.actorIsHuman,
     config: adapter.config,
     projectRoot: adapter.projectRoot,
-    locks: Array.from(locks.values()),
+    locks: activityLocks(adapter, locks),
     hasLocalCard: (taskId) => hasLocalCard(adapter, taskId),
   };
   const rows = candidates.map((entry) => classify(entry, ctx));
@@ -378,8 +398,8 @@ function applyPlan(adapter, plan, options, deps, log, errLog) {
           result = 'SKIPPED_CHANGED';
         } else {
           const reCtx = Object.assign({}, plan.ctx, {
-            locks: Array.from(readLockFiles(adapter).values()),
-            trace: readTrace(tracePathFor(adapter)),
+            locks: activityLocks(adapter, readLockFiles(adapter)),
+            trace: readTrace(tracePathsFor(adapter)),
           });
           const again = classify(fresh, reCtx);
           if (again.status !== 'releasable') {

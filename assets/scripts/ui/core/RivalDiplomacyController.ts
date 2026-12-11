@@ -43,7 +43,9 @@ export interface RivalDiplomacyDeps {
     respondProposal?: (nationId: string, accept: boolean) => Promise<{ readonly message: string }>;
 }
 
-export const RIVAL_NATION_SLOTS = NATION_DEFS.length;
+/** 外交畫面目前只有 8 個勢力按鈕（rival-diplomacy-main.json）；2026-12-09 新增的六位諸侯待畫面擴成兩欄後再放進來（另開畫面卡） */
+export const RIVAL_NATION_SLOTS = Math.min(NATION_DEFS.length, 8);
+const UI_NATION_DEFS = NATION_DEFS.slice(0, RIVAL_NATION_SLOTS);
 
 export class RivalDiplomacyController {
     private _index = 0;
@@ -52,7 +54,7 @@ export class RivalDiplomacyController {
     public constructor(private readonly _deps: RivalDiplomacyDeps) {}
 
     public get selectedId(): string {
-        return NATION_DEFS[this._index].id;
+        return UI_NATION_DEFS[this._index].id;
     }
 
     public select(index: number): void {
@@ -108,14 +110,14 @@ export class RivalDiplomacyController {
 
     /** 各勢力君主武將 id（依按鈕順序），供列表畫小頭像 */
     public leaderIds(): string[] {
-        return NATION_DEFS.map((def) => def.leaderId);
+        return UI_NATION_DEFS.map((def) => def.leaderId);
     }
 
     public getFlowView(): RivalDiplomacyFlowView {
         const world = this._deps.world();
         const texts: Record<string, string> = {};
         const enabled: Record<string, boolean> = {};
-        NATION_DEFS.forEach((def, i) => {
+        UI_NATION_DEFS.forEach((def, i) => {
             const state = world.nations.find((n) => n.id === def.id);
             const tier = state ? RELATION_TIER_LABEL[relationTier(state)] : '';
             texts[`btnNation${i}Label`] = `${i === this._index ? '▶ ' : ''}${def.name}（${tier}）`;

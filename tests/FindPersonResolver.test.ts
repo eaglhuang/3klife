@@ -2,6 +2,8 @@
  * FindPersonResolver.test.ts — WP4 找人的情報等級規則（PROG-2-10212）
  * 鎖住 QSOC-01 4.3 表：Lv0～Lv5 各自看得到什麼、能跳去哪；熟人例外 +1 級且上限 Lv5；搜尋（名、拼音、勢力、官職）。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { SceneRegistry } from '../assets/scripts/ui/life/SceneRegistry';
 import {
@@ -15,9 +17,15 @@ import {
 } from '../assets/scripts/ui/life/FindPersonResolver';
 
 const stranger: FindPersonEntry = {
-    generalId: 'x', name: '陌生人', pinyin: 'moshengren', faction: '魏', office: '校尉',
+    generalId: 'x', nameKey: 'test.stranger', pinyin: 'moshengren', factionKey: 'life.faction.wei', officeKey: 'test.office',
     friendship: 0, hasBond: false, sceneId: 'mkt_tavern', activityId: 'S04', nextSceneId: 'home_general',
 };
+
+/** 以繁中語系檔翻譯搜尋用的 key（與玩家畫面一致） */
+const zhTW: Record<string, string> = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, '../assets/resources/i18n/zh-TW.json'), 'utf8'),
+);
+const tZh = (key: string): string => zhTW[key] ?? key;
 
 export function createFindPersonResolverSuite(): TestSuite {
     const suite = new TestSuite('FindPersonResolver (PROG-2-10212 WP4)');
@@ -97,11 +105,11 @@ export function createFindPersonResolverSuite(): TestSuite {
 
     suite.test('搜尋：名、拼音、勢力、官職都能找，空字串回全部，大小寫不分', () => {
         assert.equals(FAKE_FIND_ROSTER.length, resolver.search(FAKE_FIND_ROSTER, '', 50).length);
-        assert.equals('zhangfei', resolver.search(FAKE_FIND_ROSTER, '張飛', 50)[0].generalId);
-        assert.equals('zhugeliang', resolver.search(FAKE_FIND_ROSTER, 'ZHUGE', 50)[0].generalId);
-        assert.equals(4, resolver.search(FAKE_FIND_ROSTER, '蜀', 50).length);
-        assert.equals('huatuo', resolver.search(FAKE_FIND_ROSTER, '醫官', 50)[0].generalId);
-        assert.equals(0, resolver.search(FAKE_FIND_ROSTER, '不存在', 50).length);
+        assert.equals('zhangfei', resolver.search(FAKE_FIND_ROSTER, '張飛', 50, tZh)[0].generalId);
+        assert.equals('zhugeliang', resolver.search(FAKE_FIND_ROSTER, 'ZHUGE', 50, tZh)[0].generalId);
+        assert.equals(4, resolver.search(FAKE_FIND_ROSTER, '蜀', 50, tZh).length);
+        assert.equals('huatuo', resolver.search(FAKE_FIND_ROSTER, '醫官', 50, tZh)[0].generalId);
+        assert.equals(0, resolver.search(FAKE_FIND_ROSTER, '不存在', 50, tZh).length);
     });
 
     suite.test('假名冊的場景都在註冊表內，任何情報等級都不會丟例外', () => {
@@ -116,7 +124,7 @@ export function createFindPersonResolverSuite(): TestSuite {
         const vassal: FindPersonEntry = { ...stranger, isOwnVassal: true, friendship: 50, hasBond: true };
         for (const intel of [0, 10, 25]) {
             const v = resolver.resolve(vassal, intel);
-            assert.equals('陌生人', v.name);
+            assert.equals('test.stranger', v.nameKey);
             assert.isTrue(v.showAvatar, `intel ${intel} 臉可見`);
             assert.isTrue(v.jump === null, `intel ${intel} 不可跳場景`);
             assert.isTrue(v.activityId === undefined, `intel ${intel} 無活動`);

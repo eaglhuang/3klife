@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "$note": "12/10 量產台詞（名駒取得）。Sonnet 5.5 Batch 草稿，個性依專案 DIALOGUE_PERSONALITIES 四類（Loyal／Brave／Wise／Playful），每個 kind×個性 4 句，四語系 zh-TW／zh-CN／en／ja。佔位符四語原樣保留。待白話審稿。",
+  "languages": [
+    "zh-TW",
+    "zh-CN",
+    "en",
+    "ja"
+  ],
+  "personalities": [
+    "Loyal",
+    "Brave",
+    "Wise",
+    "Playful"
+  ],
+  "lines": {
+    "steed.obtain": {
+      "Brave": [
+        {
+          "zh-TW": "{horse}！好馬！{general}我今天就跟你跑個痛快！",
+          "zh-CN": "{horse}！好马！{general}我今天就跟你跑个痛快！",
+          "en": "{horse}! What a beauty! {general} is gonna ride you till we're both worn out!",
+          "ja": "{horse}！いい馬だ！{general}、今日は思いっきり駆けるぞ！"
+        },
+        {
+          "zh-TW": "哈哈！這腿力、這氣勢，{horse}就是我要的馬！",
+          "zh-CN": "哈哈！这腿力、这气势，{horse}就是我要的马！",
+          "en": "Ha! Look at those legs, that spirit! {horse} is exactly the horse I wanted!",
+          "ja": "はっはっは！この脚力、この気迫、{horse}こそ俺が求めた馬だ！"
+        },
+        {
+          "zh-TW": "駕！{horse}，讓大家看看我們有多快！",
+          "zh-CN": "驾！{horse}，让大家看看我们有多快！",
+          "en": "Hyah! {horse}, let's show everyone how fast we can go!",
+          "ja": "はいやっ！{horse}、俺たちの速さを見せてやろうぜ！"
+        },
+        {
+          "zh-TW": "痛快！有了{horse}，{general}我衝鋒陷陣都不怕！",
+          "zh-CN": "痛快！有了{horse}，{general}我冲锋陷阵都不怕！",
+          "en": "Awesome! With {horse} under me, {general} can charge anywhere without fear!",
+          "ja": "最高だ！{horse}がいれば、{general}はどんな突撃も怖くないぜ！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{horse}真是匹好馬！{general}一定好好愛惜牠。",
+          "zh-CN": "{horse}真是匹好马！{general}一定好好爱惜它。",
+          "en": "{horse} is a fine horse! {general} will take good care of it.",
+          "ja": "{horse}は本当にいい馬だ！{general}が大事にするぞ。"
+        },
+        {
+          "zh-TW": "來，讓我騎騎看{horse}。嗯，穩當又有力，好！",
+          "zh-CN": "来，让我骑骑看{horse}。嗯，稳当又有力，好！",
+          "en": "Let me give {horse} a ride. Steady and strong, nice!",
+          "ja": "{horse}に乗ってみよう。うむ、安定していて力強い、いいぞ！"
+        },
+        {
+          "zh-TW": "{horse}跑起來真順，{general}心裡踏實多了。",
+          "zh-CN": "{horse}跑起来真顺，{general}心里踏实多了。",
+          "en": "{horse} runs so smoothly. {general} feels much more at ease.",
+          "ja": "{horse}は走りが滑らかだ。{general}も安心したよ。"
+        },
+        {
+          "zh-TW": "有{horse}在，往後出門辦事更有底氣了。",
+          "zh-CN": "有{horse}在，往后出门办事更有底气了。",
+          "en": "With {horse} by my side, I'll head out with more confidence.",
+          "ja": "{horse}がいれば、これからの務めにも自信が持てる。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "{general}：哇！{horse}這腿長得，我都想叫它一聲大哥了！",
+          "zh-CN": "{general}：哇！{horse}这腿长得，我都想叫它一声大哥了！",
+          "en": "{general}: Wow! With legs like that, {horse} could be my big brother!",
+          "ja": "{general}：わぁ！{horse}の脚、長すぎて兄貴って呼びたくなるぞ！"
+        },
+        {
+          "zh-TW": "{general}：{horse}，咱倆先跑一圈，看誰先喊累！我賭你先！",
+          "zh-CN": "{general}：{horse}，咱俩先跑一圈，看谁先喊累！我赌你先！",
+          "en": "{general}: {horse}, let's take a lap and see who gets tired first! I bet it's you!",
+          "ja": "{general}：{horse}、まず一周走って、どっちが先にバテるか勝負だ！おまえに賭けるぞ！"
+        },
+        {
+          "zh-TW": "{general}：駕！這風吹得我髮型都亂了，不過值得！{horse}真是太棒了！",
+          "zh-CN": "{general}：驾！这风吹得我发型都乱了，不过值得！{horse}真是太棒了！",
+          "en": "{general}: Yah! My hair's a total mess from the wind, but totally worth it! {horse} is amazing!",
+          "ja": "{general}：ハイヤー！風で髪がぐしゃぐしゃだけど、それでもいい！{horse}は最高だな！"
+        },
+        {
+          "zh-TW": "{general}：{horse}啊{horse}，你再這麼帥，其他馬都要跟你拜師了！",
+          "zh-CN": "{general}：{horse}啊{horse}，你再这么帅，其他马都要跟你拜师了！",
+          "en": "{general}: Oh {horse}, you keep looking this good and every other horse will want to be your student!",
+          "ja": "{general}：{horse}よ{horse}、そんなにかっこいいと、ほかの馬がみんな弟子入りしてくるぞ！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{horse}確實是匹好馬，不過騎得穩才算數。",
+          "zh-CN": "{horse}确实是匹好马，不过骑得稳才算数。",
+          "en": "{horse} is a fine horse, but it only counts if I can ride it steady.",
+          "ja": "{horse}は確かに良い馬だ。だが乗りこなしてこそ、というものだ。"
+        },
+        {
+          "zh-TW": "{general}翻身上馬，先試三圈，再說滿意不滿意。",
+          "zh-CN": "{general}翻身上马，先试三圈，再说满意不满意。",
+          "en": "{general} swings into the saddle. Three laps first, then we'll talk about being satisfied.",
+          "ja": "{general}は馬に飛び乗った。まず三周、満足かどうかはそれから言おう。"
+        },
+        {
+          "zh-TW": "好馬難得，{horse}這麼乖，我反倒想多看看牠的脾氣。",
+          "zh-CN": "好马难得，{horse}这么乖，我反倒想多看看它的脾气。",
+          "en": "A good horse is rare. {horse} is so well-behaved that I'd like to see its temper first.",
+          "ja": "良い馬は得難いが、{horse}はやけに大人しい。気性をもう少し見てみたいな。"
+        },
+        {
+          "zh-TW": "哈哈，{horse}跑得真快！這份禮，我可得好好還個人情。",
+          "zh-CN": "哈哈，{horse}跑得真快！这份礼，我可得好好还个人情。",
+          "en": "Ha, {horse} runs fast! A gift like this, I'll have to repay the favor properly.",
+          "ja": "はは、{horse}は速いな！この贈り物、きちんと借りを返さねばなるまい。"
+        }
+      ]
+    }
+  }
+}

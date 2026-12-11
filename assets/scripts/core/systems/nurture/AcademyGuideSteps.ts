@@ -11,11 +11,12 @@
  *
  * 進度結構只存「看過的步驟 id」與「是否略過」，不存文案，方便之後改文案不影響存檔。
  */
+import { ACADEMY_YEAR_TURNS } from './AcademyTypes';
 import guideStepsJson from '../../../../resources/data/academy-guide-steps.json';
 
 export const ACADEMY_GUIDE_PROGRESS_VERSION = 1;
-/** 導覽的最後一個回合（第一年 12 回合）。 */
-export const ACADEMY_GUIDE_LAST_TURN = 12;
+/** 導覽的最後一個回合（第一學年 18 回合）。 */
+export const ACADEMY_GUIDE_LAST_TURN = ACADEMY_YEAR_TURNS;
 /** 單次存檔最多記錄的已看步驟數（防髒資料撐大存檔）。 */
 const MAX_SEEN_STEP_IDS = 64;
 /** 玩家看得到的文字不得出現的字樣（規格：不出現「AI」「系統」）。 */

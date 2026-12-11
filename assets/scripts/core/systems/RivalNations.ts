@@ -51,6 +51,13 @@ export const NATION_DEFS: readonly NationDef[] = [
     { id: 'liuzhang', name: '劉璋軍', leaderId: 'liu-zhang', profile: 'PASSIVE', territories: 2, troops: 3000, relation: 0 },
     { id: 'mateng', name: '馬騰軍', leaderId: 'ma-teng', profile: 'CAVALRY_LORD', territories: 2, troops: 4000, relation: 0 },
     { id: 'nanman', name: '南蠻', leaderId: 'meng-huo', profile: 'RAIDER', territories: 2, troops: 3500, relation: -10 },
+    // 六位諸侯由演出用 extraLords 升格為正式勢力（使用者 2026-12-09 裁定）；根據地見 hall-map-events.json nationSeats，個性見 lord-personality.json
+    { id: 'dongzhuo', name: '董卓軍', leaderId: 'dong-zhuo', profile: 'WARLORD', territories: 2, troops: 7000, relation: -30 },
+    { id: 'sunjian', name: '孫堅軍', leaderId: 'sun-jian', profile: 'MILITARIST', territories: 1, troops: 3500, relation: 0 },
+    { id: 'liubiao', name: '劉表軍', leaderId: 'liu-biao', profile: 'PASSIVE', territories: 2, troops: 4000, relation: 10 },
+    { id: 'gongsunzan', name: '公孫瓚軍', leaderId: 'gongsun-zan', profile: 'MILITARIST', territories: 1, troops: 3500, relation: -10 },
+    { id: 'taoqian', name: '陶謙軍', leaderId: 'tao-qian', profile: 'GUARDIAN', territories: 1, troops: 2500, relation: 10 },
+    { id: 'kongrong', name: '孔融軍', leaderId: 'kong-rong', profile: 'DIPLOMAT', territories: 1, troops: 2000, relation: 10 },
 ];
 
 /** 他國等待玩家回覆的提議（PROG-2-1770） */

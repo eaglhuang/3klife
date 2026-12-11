@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "$note": "盟軍援兵出發、戰後結算、休養的數值（doc_spec_1596 §5.4、§5.5、§6、§14.2）。全部為暫定值，可逆；改數值不改程式。aidTroopsCommit 規格未定，為 PM 暫定。",
+  "winRelation": 5,
+  "meritRelation": 3,
+  "retreatRelation": -2,
+  "playerRetreatRelation": -5,
+  "dragRelation": -10,
+  "retreatExtraSeasons": 1,
+  "allyInjuryRestSeasons": 2,
+  "aidTroopsCommit": 1000,
+  "busyAtWarBlocksDispatch": true
+}

@@ -19950,6 +19950,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_4147",
+    "path": "docs/tasks/PROG-2-11191_task.md",
+    "title": "PROG-2-11191 戰場奧義精力不足時灰態與原因提示",
+    "category": "task"
+  },
+  {
     "id": "doc_task_4151",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11171.md",
     "title": "[PROG-2-11171] 防繞過棘輪補上銀兩與金庫直寫規則（currency-write）",
