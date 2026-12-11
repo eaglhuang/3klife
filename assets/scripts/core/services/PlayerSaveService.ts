@@ -65,6 +65,7 @@ import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
 import { normalizeQuestState } from '../../shared/quest/QuestService';
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
+import { normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import { normalizeFamilyState } from '../../shared/family/FamilyService';
 import { isEmptyFamilyState, type FamilyStateV1 } from '../../shared/family/FamilyTypes';
 import { normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
@@ -239,6 +240,8 @@ export interface PlayerSaveSnapshot {
     rewardMeta?: RewardMeta;
     /** 任務 base 狀態（PROG-2-9209 QST-M）：實例、步驟、閘門、暫離、結算紀錄；空狀態不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     questState?: QuestStateV1;
+    /** 收藏／圖鑑權威狀態（COL；童言圖鑑等）：空狀態不寫，舊檔缺值讀回為空，版號不升 */
+    collectionState?: CollectionStateV1;
     /** 劇情 base 中繼資料（PROG-2-9208）：旗標、已看紀錄、等待選擇的打斷佇列、已完成實例（冪等）；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     storyMeta?: StoryMeta;
     /** 人員占用登記表（PROG-2-9207 OCC-M；只存 academy／mentorAssign），空表不寫；舊檔缺值讀回為空，學府占用由學府紀錄對帳重建 */
@@ -929,6 +932,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.itemMeta !== undefined ? { itemMeta: normalizeItemMeta(snapshot.itemMeta) } : {}),
         ...(snapshot.rewardMeta !== undefined ? { rewardMeta: normalizeRewardMeta(snapshot.rewardMeta) } : {}),
         ...(snapshot.questState !== undefined ? { questState: normalizeQuestState(snapshot.questState) } : {}),
+        ...(snapshot.collectionState !== undefined ? { collectionState: normalizeCollectionState(snapshot.collectionState) } : {}),
         ...(snapshot.storyMeta !== undefined ? { storyMeta: normalizeStoryMeta(snapshot.storyMeta) } : {}),
         ...(normalizeSeasonDigest(snapshot.seasonDigest).length > 0 ? { seasonDigest: normalizeSeasonDigest(snapshot.seasonDigest) } : {}),
         ...(normalizeOccupancyRecords(snapshot.occupancy).length > 0 ? { occupancy: normalizeOccupancyRecords(snapshot.occupancy) } : {}),
