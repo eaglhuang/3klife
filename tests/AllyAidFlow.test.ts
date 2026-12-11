@@ -13,6 +13,7 @@ import {
     AllyAidTuning,
     aidGeneralCooldownLeft,
     createDefaultAllyAidSave,
+    rollAidResponse,
 } from '../assets/scripts/core/systems/AllyAidDecision';
 import {
     AidSettleOutcome,
@@ -192,35 +193,54 @@ export function createAllyAidFlowSuite(): TestSuite {
         assert.isTrue(isAllyBusyAtWar({ atWarFlag: true }), 'atWar 旗標');
     });
 
-    suite.test('派援阻擋：忙於戰事 → busy_at_war；可由 busyAtWarBlocksDispatch 關掉', () => {
-        const block = allyDispatchBlock({ facts: { ongoingWarOrSortie: true }, nation: nation(), cooldowns: {}, season: 10, aidTuning: AID, flowTuning: FLOW });
-        assert.equals('busy_at_war', block ?? '', '忙碌阻擋');
-        const off = { ...FLOW, busyAtWarBlocksDispatch: false };
-        const pass = allyDispatchBlock({ facts: { ongoingWarOrSortie: true }, nation: nation(), cooldowns: {}, season: 10, aidTuning: AID, flowTuning: off });
-        assert.isTrue(pass === null, '關閉後不擋');
+    suite.test('派援：忙於戰事不再直接擋（12/11 裁決），改由係數降機率；係數 PM 暫定 0.4', () => {
+        assert.equals(0.4, FLOW.busyAcceptCoefficient, 'ally-aid-flow-tuning.json 係數');
+        const block = allyDispatchBlock({ nation: nation(), cooldowns: {}, season: 10, aidTuning: AID });
+        assert.isTrue(block === null, '忙碌本身不產生阻擋');
     });
 
     suite.test('派援阻擋：名冊全在冷卻 → resting；名冊沒人 → no_general；§5.5 還要 N 季取最早', () => {
         const saved = savedWithCommit(10);
         const n = nation({ officers: officers(['guan_yu', 90], ['zhang_fei', 85]) });
-        const resting = allyDispatchBlock({ nation: n, cooldowns: { ...saved.generalCooldowns, zhang_fei: { nationId: 'shu', lastAidSeason: 10, count: 1 } }, season: 11, aidTuning: AID, flowTuning: FLOW });
+        const resting = allyDispatchBlock({ nation: n, cooldowns: { ...saved.generalCooldowns, zhang_fei: { nationId: 'shu', lastAidSeason: 10, count: 1 } }, season: 11, aidTuning: AID });
         assert.equals('resting', resting ?? '', '兩人都在冷卻');
         assert.equals(2, allyRosterSeasonsLeft(n, { ...saved.generalCooldowns, zhang_fei: { nationId: 'shu', lastAidSeason: 9, count: 1 } }, 11, AID), '最早解除者還要 2 季（zhang_fei 9+4=13，第 11 季還要 2）');
-        const none = allyDispatchBlock({ nation: nation({ officers: [] }), cooldowns: {}, season: 10, aidTuning: AID, flowTuning: FLOW });
+        const none = allyDispatchBlock({ nation: nation({ officers: [] }), cooldowns: {}, season: 10, aidTuning: AID });
         assert.equals('no_general', none ?? '', '沒有武將');
     });
 
-    suite.test('§5.4 回覆：忙碌時拒絕且機率 0；答應時帶 tallyId 與虎符兵種', () => {
-        const busy = rollAllyAidResponse({
-            battleId: 'R-busy',
-            nation: nation(),
-            cooldowns: {},
-            season: 10,
-            aidTuning: AID,
-            flowTuning: FLOW,
-            facts: { atWarFlag: true },
-        });
-        assert.isTrue(!busy.accept && busy.chance === 0 && busy.reasonKey === 'busy_at_war', '忙碌拒絕');
+    suite.test('§5.4 回覆：忙碌時機率 = 忙碌基礎機率 × 係數；係數 0 永不答應；忙碌機率低於閒置', () => {
+        const busyNation = nation({ relation: 95, personality: { aggression: 50, honor: 80, caution: 20 } });
+        const idle = rollAllyAidResponse({ battleId: 'R-coef', nation: busyNation, cooldowns: {}, season: 10, aidTuning: AID, flowTuning: FLOW });
+        const busy = rollAllyAidResponse({ battleId: 'R-coef', nation: busyNation, cooldowns: {}, season: 10, aidTuning: AID, flowTuning: FLOW, facts: { atWarFlag: true } });
+        const base = rollAidResponse({ battleId: 'R-coef', nation: { ...busyNation, busyAtWar: true }, cooldowns: {}, season: 10, tuning: AID });
+        assert.isTrue(Math.abs(busy.chance - base.chance * FLOW.busyAcceptCoefficient) < 1e-9, '忙碌機率乘係數');
+        assert.isTrue(busy.chance < idle.chance, '忙碌機率較低');
+        const zero = rollAllyAidResponse({ battleId: 'R-coef', nation: busyNation, cooldowns: {}, season: 10, aidTuning: AID, flowTuning: { ...FLOW, busyAcceptCoefficient: 0 }, facts: { atWarFlag: true } });
+        assert.isTrue(!zero.accept && zero.chance === 0, '係數 0 等同不能派');
+    });
+
+    suite.test('§5.4 忙碌降機率：同一批種子下，係數 0.4 的答應數少於係數 1，且仍有機會答應', () => {
+        const one = { ...FLOW, busyAcceptCoefficient: 1 };
+        let withOne = 0;
+        let withDefault = 0;
+        for (let i = 0; i < 300; i++) {
+            const args = {
+                battleId: 'B-' + i,
+                nation: nation({ relation: 95, personality: { aggression: 50, honor: 80, caution: 20 } }),
+                cooldowns: {},
+                season: 10,
+                aidTuning: AID,
+                facts: { atWarFlag: true },
+            };
+            if (rollAllyAidResponse({ ...args, flowTuning: one }).accept) withOne++;
+            if (rollAllyAidResponse({ ...args, flowTuning: FLOW }).accept) withDefault++;
+        }
+        assert.isTrue(withDefault < withOne, '係數 0.4 答應較少');
+        assert.isTrue(withDefault > 0, '係數 0.4 仍可答應');
+    });
+
+    suite.test('§5.4 回覆：答應時帶 tallyId 與虎符兵種', () => {
 
         let hit: ReturnType<typeof rollAllyAidResponse> | null = null;
         for (let i = 0; i < 300 && !hit; i++) {
