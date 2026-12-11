@@ -13,7 +13,7 @@ import { normalizeAcademyRecord } from '../assets/scripts/core/services/GameAcad
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
-import { computeMentorGratitude } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
+import { BOND_HARD_MAX, computeMentorGratitude } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
 import { migrateAcademyTeacherGratitude, migratePlayerSaveRaw } from '../assets/scripts/core/storage/PlayerSaveMigrations';
 import { buildLineageAcademyInput } from '../assets/scripts/core/systems/LineageAcademyBridge';
 
@@ -51,6 +51,11 @@ export function createAcademyTeacherGratitudeSuite(): TestSuite {
         const ok = readTeacherGratitude({ mentorId: 'm1', bond: 250 });
         assert.equals('m1', ok?.mentorId as string);
         assert.equals(100, ok?.bond as number);
+    });
+
+    suite.test('師恩羈絆上限與教官羈絆共用同一常數', () => {
+        assert.equals(BOND_HARD_MAX, readTeacherGratitude({ mentorId: 'm1', bond: 9999 })?.bond as number);
+        assert.equals(BOND_HARD_MAX, pickTeacherGratitude([{ mentorId: 'm1', bond: 9999 }])?.bond as number);
     });
 
     suite.test('結算結果帶出師恩：羈絆最高的教官', () => {
