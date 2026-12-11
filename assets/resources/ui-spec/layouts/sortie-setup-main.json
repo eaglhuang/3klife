@@ -87,11 +87,11 @@
             "name": "BtnInvite",
             "id": "btnInvite",
             "widget": {
-              "left": 1380,
-              "top": 22
+              "left": 1616,
+              "top": 90
             },
-            "width": 300,
-            "height": 52,
+            "width": 260,
+            "height": 40,
             "skinSlot": "sortie.button.secondary",
             "children": [
               {
@@ -103,7 +103,7 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 42,
+                "height": 34,
                 "text": "",
                 "styleSlot": "sortie.label.button"
               }
