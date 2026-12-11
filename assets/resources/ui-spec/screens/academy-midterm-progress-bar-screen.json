@@ -1,0 +1,17 @@
+{
+  "id": "academy-midterm-progress-bar-screen",
+  "version": 1,
+  "uiId": "AcademyMidtermProgressBar",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-midterm-progress-bar-main",
+  "skin": "academy-midterm-progress-bar-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

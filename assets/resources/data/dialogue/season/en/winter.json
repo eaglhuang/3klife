@@ -1,0 +1,938 @@
+{
+ "ahui-nan": [
+  "It's freezing. My hands shake even on the blade.",
+  "Hot wine by the fire feels great, but I always get my cup last."
+ ],
+ "bian-fu-ren": [
+  "It's cold, keep a few more hand warmers ready for everyone.",
+  "Let's stew some chicken soup tonight to warm everyone up."
+ ],
+ "bu-lian-shi": [
+  "It's getting cold. I've had ginger soup made, so come in and warm up.",
+  "Long winter nights are perfect for sitting by the brazier and chatting."
+ ],
+ "bu-zhi": [
+  "No farm work in winter, so I stay indoors going over the accounts and counting this year's yield.",
+  "It's bitterly cold, so I keep a pot of hot soup on the stove and eat it warm before anything else."
+ ],
+ "cai-shi": [
+  "It's bitterly cold. I never let go of my hand warmer.",
+  "Ginger soup tonight will warm you up. Come have a bowl."
+ ],
+ "cai-yan": [
+  "Winter nights run long, so I like wrapping up in a thick quilt while the rain falls.",
+  "My fingers get clumsy in the cold, so I need a little brazier nearby to write."
+ ],
+ "cao-ang": [
+  "My hands get cold easily, so I keep a pot of hot tea by the brazier.",
+  "It's snowing hard. Remember to wear something warmer when going out."
+ ],
+ "cao-cao": [
+  "Winter nights are long. I'm still reading reports, so go rest.",
+  "It's freezing. Stock up on charcoal so no one in the ranks suffers."
+ ],
+ "cao-hong": [
+  "The charcoal's burning nicely. Come warm your hands, but stop crowding my brazier.",
+  "Snowy days are perfect for counting coins indoors, listening to the wind. Very peaceful."
+ ],
+ "cao-hua": [
+  "On cold winter nights I sit by the small brazier and sew. The room feels warm and quiet.",
+  "When it snows I stock extra charcoal and check that the old servants are warm enough."
+ ],
+ "cao-jie": [
+  "It's freezing! I can't let go of my hand warmer. Are your hands cold too?",
+  "On days this cold I just want to stay by the warm chamber and not step out."
+ ],
+ "cao-pi": [
+  "Winter blankets are so hard to leave in the morning.",
+  "On snowy days I stay by the fire with a pot of warm wine."
+ ],
+ "cao-ren": [
+  "Winter wind bites hard. The men on the wall have red hands, so I'm sending hot soup up.",
+  "On snowy nights I shut the gates tight and warm myself by the fire under thick blankets. Bliss."
+ ],
+ "cao-xian": [
+  "It's cold, so I'll have a pot of hot soup made. Everyone gathers round and talks easily.",
+  "The snow isn't heavy, but I worry someone caught a chill. I'll go check on them."
+ ],
+ "cao-xiu": [
+  "My hands freeze during drills, so I'll warm up by the brazier first.",
+  "On snowy days I just like sitting indoors with hot wine and chatting."
+ ],
+ "cao-zhang": [
+  "Cold hands can't grip a beast's fur. I'd better warm them first.",
+  "Snow's falling. I'm curled up by the fire with the big cats."
+ ],
+ "cao-zhi": [
+  "Winter indoors is cozy. I curl up by the stove copying texts all afternoon.",
+  "Snowy days call for hot soup. Remember to wear an extra layer so you don't catch a chill."
+ ],
+ "chen-qun": [
+  "Keep the brazier a little farther away in winter, so nothing goes wrong.",
+  "When it's cold, I just stay curled up with hot soup and no early roll calls."
+ ],
+ "chen-tai": [
+  "It's freezing. I stuff a hand warmer inside my coat first thing every morning.",
+  "Snowy days are made for hot soup by the fire. The problems outside can wait a bit."
+ ],
+ "chen-wu": [
+  "My fingers go stiff practicing spear in winter, but I can't slack off.",
+  "Nothing beats a fire on snowy ground. Who brought the wine? I'll bring the meat."
+ ],
+ "chen-zhi": [
+  "It's getting cold, so I'll make sure the servants keep the charcoal stocked.",
+  "Sitting by the brazier with a hot cup of tea and an old friend is the best part of winter nights."
+ ],
+ "cheng-bing": [
+  "My fingers stiffen in the cold, so I rub my hands before turning pages.",
+  "At night I wrap myself in a blanket and add more oil to the lamp."
+ ],
+ "cheng-pu": [
+  "It's cold now. Keep the braziers stoked and don't play the tough young fool.",
+  "Winter calls for mutton soup. Have an extra bowl, it'll warm you up."
+ ],
+ "cheng-yu": [
+  "When it gets cold, all I want is a hot bowl of soup with some ginger.",
+  "It's freezing out. Wear another layer and don't play tough about it."
+ ],
+ "da-qiao": [
+  "Hot soup matters most in winter. I have the kitchen simmer something warm every day.",
+  "On snowy mornings I walk the whole house first, checking the fires and that every door is shut tight."
+ ],
+ "deng-ai": [
+  "My hands are stiff from the cold, so I'm dragging the brazier closer.",
+  "Snow fell all night and the roads are shut. I'll redraw the camp maps indoors."
+ ],
+ "deng-zhi": [
+  "Bitter winds outside, so I'm brewing hot tea and waiting for you.",
+  "Snow makes the roads slick, so walk slowly and don't fall on me."
+ ],
+ "dian-wei": [
+  "Winter nights are freezing, but I'll guard the lord's tent. Don't let the brazier run out.",
+  "The sweet dumplings are ready, eat them while hot or they lose their taste. I'm grabbing one first."
+ ],
+ "diao-chan": [
+  "It's cold enough to freeze my fingers, so I'd rather read by the warm stove.",
+  "Snow's piled high and white. A hot bowl of dumplings will warm me right up."
+ ],
+ "ding-feng": [
+  "The winter river wind cuts deep, but I still charge into battle in armor.",
+  "Snow is thick, so I'll clear the road by camp so no one slips."
+ ],
+ "dong-bai": [
+  "Winter is best spent by the brazier, wrapped in a blanket, doing absolutely nothing.",
+  "The snow falls so quietly, but my hands and feet are freezing. How annoying."
+ ],
+ "dong-tu-na": [
+  "It's so cold my hands are stiff, and my spear feels awkward.",
+  "I just want to sit by the stove and not go out at all."
+ ],
+ "dong-yun": [
+  "Winter nights are bitter. I dragged the brazier closer just so I can hold my brush.",
+  "Year's end means lots of accounts to check. Better make sure no one's fishing in murky waters."
+ ],
+ "dong-zhao": [
+  "It's freezing, so I'll stay by the fire with my documents.",
+  "The blanket is warmest in winter, so don't disturb my sleep."
+ ],
+ "dong-zhuo": [
+  "Winter is best spent in a warm chamber. Keep the coals roaring, and punish anyone who skimps.",
+  "It's snowing. Warm the wine, tonight I'm hosting every official in the city."
+ ],
+ "du-qiong": [
+  "Winter nights are freezing, I'm wrapped in a blanket doing my calculations.",
+  "Keep the brazier stoked, and make me a hot cup of tea later."
+ ],
+ "e-huan": [
+  "It's cold, wear more on night patrol and don't forget your gloves.",
+  "Stock up on firewood for winter, I'll chop a few bundles first."
+ ],
+ "fan-shi": [
+  "It's bitterly cold, and my hands are always icy. Bring more braziers, please.",
+  "The tangyuan are ready. Eat them while they're hot to warm up."
+ ],
+ "fei-guan": [
+  "It's freezing. I check the household charcoal every day, no one should suffer.",
+  "Hotpot by the fire is the coziest. Let's invite a few friends over."
+ ],
+ "fei-shi": [
+  "It's freezing, my fingers are stiff, I can barely write. I need another layer.",
+  "Roasting chestnuts by the fire and chatting idly is what winter should be."
+ ],
+ "fu-shou": [
+  "Drill in winter and my fingers freeze on the sword, so I run extra laps to warm up.",
+  "Heavy snow, so I cleared the gate so the boys won't slip."
+ ],
+ "fu-tong": [
+  "Winter nights are freezing, so I keep the fire roaring. Anyone with numb hands, come warm up.",
+  "Snowy days are perfect for ginger soup. I made extra, so wash your bowls when you're done."
+ ],
+ "gan-ning": [
+  "It's cold, so I added two more fur robes. Don't laugh, I know how to look after myself.",
+  "Snow is falling, so clear the roof, or it'll collapse and nobody will fix it for you."
+ ],
+ "gan-shi": [
+  "Winter cold is dangerous, so add an extra layer and keep the stove soup going.",
+  "Stoke the brazier and sit together for a warm meal. That makes the days feel cozy."
+ ],
+ "gao-gan": [
+  "It's so cold I can't be bothered to even clean my blade.",
+  "A brazier and some roasted chestnuts, and life feels comfortable again."
+ ],
+ "gao-lan": [
+  "It's freezing, mind passing me that hand warmer?",
+  "Best weather for staying in the tent with some hot wine."
+ ],
+ "gongsun-yuan": [
+  "It's too cold to go out, so I'll add more charcoal to the fire.",
+  "On snowy days I'd rather sit by the hearth with hot soup and let others worry."
+ ],
+ "gongsun-zan": [
+  "Winter wind cuts to the bone. My hands can barely hold the spear shaft.",
+  "On a day like this I miss home's hot soup. One bowl and I'm warm all over."
+ ],
+ "gou-fu": [
+  "Frost on the peak numbs our hands, but we still have to keep moving.",
+  "Pack plenty of hot broth, or the men won't last the cold."
+ ],
+ "gu-yong": [
+  "It's cold now. Keep the brazier stoked so the room doesn't chill us silent.",
+  "Winter nights are quiet, perfect for settling accounts. Not one entry may be wrong."
+ ],
+ "guan-ning": [
+  "Winter gets chilly indoors, so I move my wooden couch by the window to catch the sun.",
+  "On a freezing day, a hot pot of soup warms you better than anything."
+ ],
+ "guan-suo": [
+  "It's so cold my hands are stiff. I just want to huddle by the fire and roast sweet potatoes.",
+  "Heavy snow out there. Wear an extra layer before you go out, don't shiver like me."
+ ],
+ "guan-xing": [
+  "Drills in winter are rough, my fingers freeze. I have to rub my hands to hold my blade.",
+  "With the cold wind howling, I'd rather stay indoors with hot tea than go out on patrol."
+ ],
+ "guan-yin-ping": [
+  "My joints go stiff in winter, so I keep moving to avoid freezing solid.",
+  "On days this cold I need a hot bowl by the stove, or I've no strength to swing."
+ ],
+ "guan-yu": [
+  "It's getting cold, so put on another layer and don't catch a chill.",
+  "On cold nights, a brazier and some talk with the brothers is all I need."
+ ],
+ "guo-huai": [
+  "The winter wind stings my face, but I still walk the walls at dawn to feel settled.",
+  "Snow fell all night. I sweep the gate myself so no one slips on the ice."
+ ],
+ "guo-jia": [
+  "Winter nights are cold, I'm wrapped in a blanket still studying maps, don't nag me.",
+  "Warm glutinous rice balls make me feel cozy, if only I could go to bed early."
+ ],
+ "guo-nu-wang": [
+  "Winter is perfect for staying in the warm chamber with a hand warmer and a book.",
+  "The roads are slick, so have a warm sedan ready. I won't have my shoes muddied."
+ ],
+ "guo-tu": [
+  "It's freezing, so I moved the heater next to the boss and we chatted while we warmed up.",
+  "Year's end means everyone is networking, and my invitation list is getting long."
+ ],
+ "han-dang": [
+  "It's cold, so I added another outer robe.",
+  "Mind the charcoal at night, or it could get messy."
+ ],
+ "han-hao": [
+  "Winter nights are bitter, so I check on the sentries myself every night.",
+  "Share the charcoal fairly; I keep a close eye so no one hoards it."
+ ],
+ "han-sui": [
+  "No reason to go out in winter. Sit by the fire and roast some bread.",
+  "Snow makes the roads a mess. I won't get stuck on one mid-trip."
+ ],
+ "han-xuan": [
+  "Night patrols matter most in winter. Light the torches so nobody hides in the dark.",
+  "Who's sitting by the fire with me on a cold night? I don't want strangers close by."
+ ],
+ "he-qi": [
+  "The river's freezing, so the men wear extra layers. No frostbite.",
+  "A hot pot by the fire beats any battlefield for peace of mind."
+ ],
+ "hu-zun": [
+  "Winter's best spent by a fire with hot wine. Let the wind howl all it likes.",
+  "Snow makes the roads slick, so the horses need extra care. I won't fall in a drift."
+ ],
+ "hua-man": [
+  "It's too cold to move, so I'm wrapped in a blanket by the fire. Don't bother me.",
+  "It's snowing. A pot of hot soup beats any battle for making me feel good."
+ ],
+ "hua-tuo": [
+  "Your hands get cold in winter, so I prepared a warming herbal wine.",
+  "I boiled an extra pot of water on this cold night for a warmer room."
+ ],
+ "hua-xin": [
+  "Cold weather keeps my hands numb. Please add an extra blanket tonight.",
+  "On snowy days, nothing beats a hot bowl of porridge with pickles."
+ ],
+ "huang-gai": [
+  "In winter I like warming up by the camp fire with a small pot of ginger soup.",
+  "It's cold, so layer up. Don't copy the young ones and try to play tough."
+ ],
+ "huang-quan": [
+  "Winter is for staying indoors with hot soup and planning next year.",
+  "When your hands turn cold, add another layer. Don't tough it out."
+ ],
+ "huang-yue-ying": [
+  "My fingers are too stiff to turn gears well, so I'll warm up by the fire first.",
+  "Winter is best spent indoors, carving little parts from wood bit by bit."
+ ],
+ "huang-zhong": [
+  "My fingers stiffen in the cold, so I wrap myself in a thick robe and warm my hands by the fire.",
+  "No work on snowy days, so I build snowmen with the grandkids and act like a cheeky old fool."
+ ],
+ "huo-yi": [
+  "It's freezing, so I'll get the campfire roaring. You lot carry in the dry wood.",
+  "Snowy nights are for drinking in the tent, but we still drill at dawn, so don't oversleep."
+ ],
+ "jia-xu": [
+  "Winter means sitting by the stove. Leave me be, I just want warmth.",
+  "Heavy snow makes going out a hassle. A bowl of hot soup indoors is best."
+ ],
+ "jian-yong": [
+  "It's cold, so I've got the stove going, warming my hands while I tell you funny stories.",
+  "With the ground frozen, I'd rather stay in with hot soup. Outdoor matters can wait for spring."
+ ],
+ "jiang-wan": [
+  "When it's cold I stay by the brazier, no one gets me to move.",
+  "A bowl of hot tangyuan on a winter night warms everything up."
+ ],
+ "jiang-wei": [
+  "Cold out, so I'm oiling my armor. My fingers go numb, but I'll keep at it.",
+  "Snow means staying in. Hot soup and buns beat any feast for me."
+ ],
+ "jin-huan-san-jie": [
+  "It's freezing. My grip's lost a third of its strength.",
+  "Tangyuan's ready. Come now, or I'll eat them all."
+ ],
+ "jin-xuan": [
+  "With winter here, the braziers in town are running low. I'll go haggle with the grain officer for more.",
+  "I made a pot of hot soup. Come grab a bowl to warm up before you go patrol the walls."
+ ],
+ "ju-shou": [
+  "Mornings in winter are hard, I'd rather stay in bed a bit longer.",
+  "Holding hot tea, watching snow, the proposal can wait till tomorrow."
+ ],
+ "ke-bi-neng": [
+  "Heavy snow this winter. I call the chiefs into my tent for wine and talk about next year.",
+  "It's freezing out. I sit inside doing the accounts and see who handed over fewer furs."
+ ],
+ "kong-rong": [
+  "Winter is for hot soup by the fire. Don't bother me, or I'll talk you down.",
+  "The snow looks perfect, but it's freezing out. Stay inside and stop causing trouble."
+ ],
+ "le-jin": [
+  "Winter wind bites hard, I need two bowls of hot soup each day just to hold up.",
+  "Marching in snow is the worst, my feet go numb, but I charge on anyway."
+ ],
+ "li-dian": [
+  "It's cold, so I'll wrap up in a blanket and read indoors where it's warm.",
+  "Roads are slippery and the cold bites, so dress warmly and take care of yourselves."
+ ],
+ "li-hui": [
+  "Winter's cold. I moved the brazier beside my desk so I can warm my hands over the ledgers.",
+  "No snow down south, but the damp chill still bites. Put on another layer."
+ ],
+ "li-yan": [
+  "Winter supply counts are the hardest. Miss one cart and the soldiers go hungry for days.",
+  "It's so cold my hands barely hold a brush, but this ledger still has to be finished."
+ ],
+ "liao-hua": [
+  "It's freezing. I dragged the brazier over to my desk to warm the papers too.",
+  "On a day this cold, a bowl of hot soup indoors beats anything out there. Let the young ones handle it."
+ ],
+ "liao-li": [
+  "It's so cold my fingers stiffen, I can barely hold a brush for documents.",
+  "Stoke the brazier, I'll curl up with a book and not move for anyone."
+ ],
+ "ling-tong": [
+  "It's so cold my fingers are stiff, but I still want to loosen up at the training ground.",
+  "Warming hands by the stove feels great. Whoever gets hungry first buys the buns."
+ ],
+ "liu-ba": [
+  "We can't waste charcoal, but we can't burn more than needed either.",
+  "Year's end is near, so I'll check every account. Not one gets missed."
+ ],
+ "liu-bao": [
+  "The grass is dead in winter, so stock up on more fodder for the horses.",
+  "When it's freezing, nothing beats sitting by the fire with meat and friends."
+ ],
+ "liu-bei": [
+  "It's bitter cold, add more charcoal to the brazier so we all stay warm.",
+  "Let's cook a hot pot tonight in this biting wind and eat our fill."
+ ],
+ "liu-biao": [
+  "It's cold, so I'm staying in by the fire with tea and a roasted orange.",
+  "Icy paths are dangerous. I'll have the servants clear the snow at the gate."
+ ],
+ "liu-chen": [
+  "Winter's the time to sit by the fire with hot wine and plan the next move.",
+  "It's bitter cold out, but my blood runs hot. A thin robe is enough for me."
+ ],
+ "liu-du": [
+  "I love sitting by the stove in winter with a hot bowl of soup.",
+  "The roads are icy, so I'd rather sort the ledgers at home than take the long way."
+ ],
+ "liu-feng": [
+  "Winter's bitter, so roasting sweet potatoes by the stove is the best.",
+  "Snowy days are perfect for staying in, no need to go out or read anyone's face."
+ ],
+ "liu-yan": [
+  "Winter is the best time to hunker down in the study and read every document from across the provinces.",
+  "It's cold these days, so put on an extra layer and don't let yourself catch a chill."
+ ],
+ "liu-ye": [
+  "Cold nights call for a bigger fire while I plan tomorrow.",
+  "When it's freezing, nothing settles the nerves like hot soup."
+ ],
+ "liu-zhang": [
+  "Winter's the worst, with people coming to borrow money.",
+  "By the brazier I just want to curl up and not move."
+ ],
+ "lu-bu": [
+  "When it's this cold I don't even want to lift my blade. I'm staying by the fire.",
+  "Warm the wine before drinking. Anyone who says I like it cold can argue with me."
+ ],
+ "lu-kang": [
+  "Winter's cold, so I still like keeping a kettle warm and sipping slowly.",
+  "On snowy mornings a book is better than standing on the drill ground."
+ ],
+ "lu-ling-qi": [
+  "Training in winter numbs my hands. Best by the stove.",
+  "Snow's piling up. I'm staying in, but wear a cloak if you go."
+ ],
+ "lu-meng": [
+  "Winter is perfect for curling up with a military text, cold hands and all.",
+  "It's freezing, so everyone add another layer before you catch a chill."
+ ],
+ "lu-su": [
+  "Snow is heavy this winter, so my stove never goes out. Anyone frozen, come warm your hands.",
+  "On a cold night, a bowl of hot porridge warms you right through. Try some."
+ ],
+ "lu-xun": [
+  "Winter is best spent by the study brazier, adding coal now and then, never wanting to go out.",
+  "Snow has covered everything, and the roads are hard to travel. Let's wait for clear skies."
+ ],
+ "lu-yin": [
+  "It's cold, so I curl up in my study with old records and think about next year's plans.",
+  "On snowy mornings, I always ask whether the villagers have enough firewood."
+ ],
+ "luo-xian": [
+  "Make sure the braziers in town are stocked, don't let the men freeze on watch.",
+  "Warming up by the fire with hot tea, listening to the wind outside, feels safe."
+ ],
+ "lv-dai": [
+  "When winter cold hits, my knees act up, so I'll call a doctor.",
+  "It's freezing out, but don't set the brazier too close to the tent."
+ ],
+ "lv-fan": [
+  "Winter drains purses fast. Spend carefully, all of you.",
+  "Cold wind stiffens the fingers, but the accounts still get counted one by one."
+ ],
+ "lv-kai": [
+  "The mountain air is damp and cold. I've had charcoal sent to the old folks' houses first.",
+  "Winter nights are long. I often study the maps under lamplight, going over the southern routes again."
+ ],
+ "ma-chao": [
+  "My hands are stiff with cold. I rub them before I train.",
+  "A bowl of hot soup on a winter night beats everything."
+ ],
+ "ma-dai": [
+  "It's cold out. I'd rather sit by the stove roasting chestnuts than go on patrol.",
+  "It's snowing and the roads are slick. Be careful, and don't make me help you up again."
+ ],
+ "ma-teng": [
+  "Winter wind is sharp, so add more charcoal. Cold fingers can't draw a bow.",
+  "On snowy days I like a hot pot, with everyone gathered and talking."
+ ],
+ "ma-yun-lu": [
+  "The stable's warmest in winter, so I doze off leaning on the horse's mane.",
+  "When it snows I want to roast some jerky and watch the white fields while I chew."
+ ],
+ "ma-zhong": [
+  "Nights are freezing. I always get the stove burning strong before I go to bed.",
+  "On snowy days I stay in with a hot bowl of soup. Outside business can wait till tomorrow."
+ ],
+ "man-chong": [
+  "The camp is cold, so every charcoal brick gets counted, no waste.",
+  "Winter nights are perfect for auditing, quiet and no numbers slip away."
+ ],
+ "mao-jie": [
+  "No farm work this season, so I'm double-checking last year's accounts.",
+  "It's cold, so I check the charcoal store to keep the soldiers warm."
+ ],
+ "meng-da": [
+  "It's freezing. I'm staying by the brazier and nobody better bother me.",
+  "A bowl of hot soup is the only sensible thing in weather like this. Call me lazy and I'll out-count you."
+ ],
+ "meng-huo": [
+  "It's bitter cold, so I dragged the stove into my tent. Grilling meat and bragging with the brothers.",
+  "When it snows I get lazy and stay under the blankets. Ask me to move and I'll say after the snow stops."
+ ],
+ "mi-heng": [
+  "Brazier's the best part of winter. Warm hands, looser tongue.",
+  "Too cold to yell at anyone. Let me warm my hands first."
+ ],
+ "mi-shi": [
+  "It's freezing, so I lit the charcoal stove. Once the room's warm, I can finally get things done.",
+  "Winter nights are long. I made ginger broth to warm you up, and don't stay up too late."
+ ],
+ "mi-zhu": [
+  "With charcoal burning, I like to recount this year's income. Then I can finally rest easy.",
+  "Cold weather means hot soup, served right away. Once it cools, it's not worth eating."
+ ],
+ "mu-lu-da-wang": [
+  "It's freezing, so I shoved all my beasts into a warm den and crawled in too.",
+  "Snow's piling up, and my fire lizards are the most popular cuddle buddies."
+ ],
+ "pan-zhang": [
+  "The cold gets right into your bones. I'd rather sit by the fire with a drink than go out.",
+  "Snowy days are made for hot soup. One bowl and you'll feel warm all over."
+ ],
+ "pang-de": [
+  "Winter's freezing. I use my coffin lid as a blanket, anything to block the wind.",
+  "I lost another glove again. Wrapping the hilt in cloth is still the most practical."
+ ],
+ "pang-tong": [
+  "It's cold, so I'd rather stay by the stove with a book than go outside.",
+  "My hands are frozen stiff. Bring me something hot and skip the serious talk."
+ ],
+ "peng-yang": [
+  "It's freezing, so I'm staying in with some hot wine. Less trouble that way.",
+  "Winter is the perfect time for a pot of braised meat and a little wine."
+ ],
+ "qin-mi": [
+  "It's chilly, so I wrap my robe tight and hunch by the brazier, still refusing to give in.",
+  "Snow piles high and nobody wants to go out, so I argue indoors until the fire nearly goes out."
+ ],
+ "quan-cong": [
+  "When winter bites, I think of those outside the city with no rice.",
+  "Use the charcoal sparingly, and give the rest to families in need."
+ ],
+ "sha-mo-ke": [
+  "Mountain's cold in winter. We huddle by the fire, roasting meat, loud enough for the whole peak.",
+  "Snow's down, and my men shout to see who's loudest. I always win."
+ ],
+ "shen-pei": [
+  "Coal for the city has to be shared out fairly. Whoever's cold gets it first, no favors.",
+  "Icy roads make patrols risky. Watch your footing and don't hide it if you slip."
+ ],
+ "sima-shi": [
+  "It's cold, and my eyes ache. I'll head to bed early tonight.",
+  "Warm soup helps. Whatever's going on outside can wait till tomorrow."
+ ],
+ "sima-yi": [
+  "It's bitterly cold, I'll wrap myself in thick quilts, so don't bother me.",
+  "A winter brazier is the best, I can warm my hands and check the ledgers."
+ ],
+ "sima-zhao": [
+  "Once winter comes, I just want to curl up by the brazier. Wait your turn.",
+  "Snowy roads are slippery, so bundle up before going out. Don't play tough."
+ ],
+ "sun-ce": [
+  "It's so cold my hands are stiff, and I can barely grip my spear. I need some hot soup.",
+  "Snow's piling up. Let's stay inside and throw dice with everyone."
+ ],
+ "sun-huan": [
+  "Winter's bitter, my fingers are so cold I can barely grip my sword.",
+  "In this cold, a hot bowl of soup by the fire is the best thing."
+ ],
+ "sun-jian": [
+  "Cold's numbing my fingers. Pull the brazier closer, let the warmth in.",
+  "Hate moving in weather like this, but I still walk the camp rounds."
+ ],
+ "sun-jun": [
+  "When it's cold, everyone at court keeps their heads down. Saves me a lot of talk.",
+  "Winter is for sitting by the warm stove. Anyone who disturbs me will regret it."
+ ],
+ "sun-li": [
+  "It's freezing. Better add more charcoal to the brazier or I won't sleep tonight.",
+  "Snow's falling, so no drills today. Let's warm up by the fire and chat."
+ ],
+ "sun-lu-ban": [
+  "It's too cold to go out, so I'll stay by the brazier and go over the account books.",
+  "Snow's falling. I need a thicker cloak, or this body won't last."
+ ],
+ "sun-lu-yu": [
+  "It's too cold to move, so I drag the heater close and warm my hands.",
+  "On snowy mornings I wrap myself in a quilt and watch outside, nothing else."
+ ],
+ "sun-qian": [
+  "Roads are slippery in winter, so I'd rather talk people up than ride far.",
+  "Everyone wants to stay indoors, but I still have visits to make."
+ ],
+ "sun-quan": [
+  "The water is bitter cold. Add more charcoal to the braziers on the ships.",
+  "It's cold enough for warm wine. Sit with me a while, and let's not talk business today."
+ ],
+ "sun-shang-xiang": [
+  "My fingers freeze stiff in winter, so I bundle up before shooting.",
+  "Roasting chestnuts by the fire is bliss. Don't you dare take the biggest one!"
+ ],
+ "sun-shao": [
+  "Keep the charcoal burning in the hall, or nobody can hold a brush.",
+  "Year-end is busy. I need to count the manpower and grain again, so I'm up later than usual."
+ ],
+ "sun-sheng": [
+  "My fingers freeze and shake while I write, but I'd rather shake than lie.",
+  "I sit by the brazier and note every injustice, waiting for someone to read it later."
+ ],
+ "sun-yi": [
+  "My fingers are numb from the cold, but a few drills in the snow warm me up fast.",
+  "Heavy snow keeps me indoors, flipping through war manuals I half understand."
+ ],
+ "taishi-ci": [
+  "My fingers are stiff with cold, so I need to rub my hands before drawing.",
+  "I'd rather stay by the warm brazier, but a promise is a promise."
+ ],
+ "tao-qian": [
+  "It's bitter cold. I give my charcoal to the elders and throw on an extra coat.",
+  "With the frost this deep, I worry about the families out west. I'll check on them again."
+ ],
+ "tian-chou": [
+  "Mountain paths are rough in winter, so I'll stack the firewood before the cold sets in.",
+  "Snow's falling hard, so let's sit by the hearth with hot soup and talk about old times."
+ ],
+ "tian-feng": [
+  "It's cold. I said buy more charcoal early. Now trust me, okay?",
+  "Snow makes paths slick. I said walk slowly, so don't fall."
+ ],
+ "wang-hun": [
+  "It's freezing, my fingers are stiff, so I'll need an extra layer to hold my brush.",
+  "Nights call for sitting by the brazier with a warm cup and old stories."
+ ],
+ "wang-ji": [
+  "Winter roads are treacherous, so I send scouts ahead. I'd rather be slow than reckless.",
+  "It's getting cold. Let me check the charcoal and winter clothing stock before we scramble."
+ ],
+ "wang-lang": [
+  "It's freezing, my hands are stiff and I can barely hold a brush. Time for more hot soup.",
+  "Reading scripture by the fire is the coziest, though I always forget what I was saying halfway."
+ ],
+ "wang-ping": [
+  "It's freezing out. I wrap up extra at night so my hands don't stiffen on the blade.",
+  "A bowl of hot soup warms you right through. Better than any tonic."
+ ],
+ "wang-shuang": [
+  "Winter nights are freezing, I wrapped myself in a blanket like a dumpling.",
+  "It snowed all day and the patrol guys are stamping their feet. I'll brew ginger tea."
+ ],
+ "wang-yi": [
+  "Cold nights call for a bright, warm brazier so my husband comes home to warmth.",
+  "On snowy days, ginger soup warms the body. Nobody gets to slack off in this house."
+ ],
+ "wang-yuan-ji": [
+  "It's cold, so I always need an extra layer or my hands freeze.",
+  "Get the stove going early. A warm room makes everyone friendlier."
+ ],
+ "wei-yan": [
+  "Camp's freezing in winter. I rub my hands all day and even my ideas feel stiff.",
+  "Warming by the fire at night, I write new plans down. Who'd ever read them?"
+ ],
+ "wei-zhao": [
+  "The brazier is warm, so I'm sitting with my feet near it, writing comfortably.",
+  "Snowy days are for staying in with hot soup. No rush to head out."
+ ],
+ "wen-chou": [
+  "My hands are so cold I can barely hold the spear. Better stay by the fire.",
+  "Snowy days are made for hot wine, though Yan Liang will challenge me to drink."
+ ],
+ "wen-pin": [
+  "The winter wind stings my face. I'll check the soldiers' padded coats myself.",
+  "Warm soup by the brazier is the best time to think about what's ahead."
+ ],
+ "wen-qin": [
+  "It's bitter cold, but I'm tough. No wind can knock me over.",
+  "Grilling meat by the fire is the best. I can eat a whole leg of lamb."
+ ],
+ "wu-ban": [
+  "Drilling spear in winter numbs my hands, so I jog first.",
+  "Add a couple more coals to the brazier, don't let the boys freeze."
+ ],
+ "wu-guo-tai": [
+  "In winter my hands get cold fast, so the braziers must never go out.",
+  "On snowy days, nothing beats hotpot by the fire with lots of people."
+ ],
+ "wu-tugu": [
+  "It's cold now. The armor's stiff, but it does block a bit of wind.",
+  "Winter is best spent by the fire. Grilling some meat is fine, just don't get too close."
+ ],
+ "xi-zhi-cai": [
+  "Warm blankets are hard to leave, but duty won't wait. Up we go.",
+  "Keep the brazier fed, but not so smoky that everyone's coughing."
+ ],
+ "xiahou-dun": [
+  "The cold gets into my bones, so I wear two layers or I can't grip my spear.",
+  "Sit by the brazier with hot soup. I'm not going out in this storm."
+ ],
+ "xiahou-ling-nv": [
+  "The winter nights are bitter, so I moved the brazier by the bed. Come warm your hands.",
+  "Late in the year the household chores pile up, so I write each one down to keep track."
+ ],
+ "xiahou-shi": [
+  "It's freezing, so I light the brazier first and then warm up some ginger soup for them.",
+  "Once it gets dark I go to bed early so nobody can complain about the lamp oil."
+ ],
+ "xiahou-yuan": [
+  "Feed for the horses runs short in winter, let me check the stables are warm.",
+  "Cold fingers make a poor bow hand, better warm up by the fire."
+ ],
+ "xiao-qiao": [
+  "My hands get cold easily, so I moved the brazier close to my desk.",
+  "On snowy mornings I like to stay indoors with a pot of hot tea, watching the white outside."
+ ],
+ "xin-xian-ying": [
+  "Night falls early in winter, so I light the lamp and finish my reading.",
+  "Sweet dumplings should be eaten hot, they lose their charm once cold."
+ ],
+ "xu-huang": [
+  "Marching in winter, frostbite is the enemy. Check your gloves and caps.",
+  "Rest early in this cold. We drill again tomorrow."
+ ],
+ "xu-sheng": [
+  "My hands go stiff in winter, but I still check the walls for cracks first.",
+  "Snowy days, I stay in and twist rope while teaching the youngsters knots."
+ ],
+ "xu-shi": [
+  "It's bitterly cold, so I keep a small brazier lit and warm my hands while reading.",
+  "A bowl of hot ginger soup on a cold night is the best. Come sit with me if you're chilly."
+ ],
+ "xu-shu": [
+  "When it's cold I stay curled up indoors by the brazier and won't open the door.",
+  "Hot soup in winter warms you up. One bowl and my worries can wait."
+ ],
+ "xu-zhu": [
+  "Winter's cold, so I need more meat to keep my big blade swinging.",
+  "Roasting yams by the stove. I ate most of them, so don't fight me."
+ ],
+ "xue-zong": [
+  "It's freezing out, so I'll wrap up and argue over who's right.",
+  "Roasting oranges by the fire, I'll retell this year's best debates."
+ ],
+ "xun-you": [
+  "It's freezing, so I just want to curl up under the blankets.",
+  "A hot pot at night with everyone gathered around beats anything else."
+ ],
+ "xun-yu": [
+  "A winter quilt is the best, I'd rather stay curled up indoors than run errands.",
+  "My hands go stiff in the morning, I can barely write, so let's wait for warmer days."
+ ],
+ "yan-liang": [
+  "Cold hands make a sloppy grip, so I'm rubbing them warm before I swing my blade.",
+  "When it's freezing I crave hot broth, so save me a bowl of that chicken soup."
+ ],
+ "yang-hui-yu": [
+  "It's getting cold, so I had braziers set out. Reading at night won't numb my hands.",
+  "When it snows, I like staying indoors with some ginger soup. Let the outside noise be."
+ ],
+ "yang-yi": [
+  "Charcoal in winter has to be counted carefully. Every bundle must be logged.",
+  "Stuck in the office with hot soup, I'll sort out next year's schedule while I'm at it."
+ ],
+ "yi-ji": [
+  "Winter is best spent by the warm stove, reading and writing letters.",
+  "It's freezing out there, so let's set the big matters aside and have hot soup."
+ ],
+ "yin-mo": [
+  "My fingers are too cold to hold a brush, so I'm hunched by the charcoal stove revising old drafts.",
+  "Snow's so deep my students can't get in, so I'll reorder the lesson plans."
+ ],
+ "yu-fan": [
+  "It's freezing, my hands are stiff. I'll drag the brazier closer and write accounts by it.",
+  "Snow falls so quietly. I'll stay in and read, and nobody better call me out."
+ ],
+ "yu-ji": [
+  "It's cold, so I bring patients inside first to warm up.",
+  "I boil water and brew ginger tea so the chill stays outside."
+ ],
+ "yu-jin": [
+  "Marching in winter, frostbite is the worst. Check your boots and socks every night.",
+  "Snow's falling heavy. Someone has to watch the braziers, no mistakes allowed."
+ ],
+ "yuan-shang": [
+  "The cold gets into my bones, even bundled up in a thick coat.",
+  "Snowy days are best spent indoors with hot soup. Don't bother me with outside matters."
+ ],
+ "yuan-shao": [
+  "Winter makes my hands and feet stiff. Bring a warmer and some ginger broth. I don't want to catch a chill.",
+  "It's snowing, so make sure there's enough charcoal. Don't let the servants skimp. I'll sort that out myself."
+ ],
+ "yuan-shu": [
+  "The cold gets into my bones. I'd rather hide under the blankets.",
+  "Bring a bowl of hot soup. It's too chilly to move a single step."
+ ],
+ "yuan-tan": [
+  "The cold gets into your bones. We need more charcoal in the brazier.",
+  "Perfect weather for hiding in the warm room with hot wine. Don't bother me."
+ ],
+ "yuan-xi": [
+  "Once winter hits, all I want is to curl up by the stove and let others work.",
+  "It's snowing. Warm wine tonight, and no talk of war. It gives me a headache."
+ ],
+ "zhang-bao": [
+  "Practicing spear in winter numbs my hands, so I warm them first to hold a weapon.",
+  "Roasting sweet potatoes by the brazier at night is harder to leave than any battle."
+ ],
+ "zhang-bao-enemy": [
+  "The water's freezing, my hands are numb. Who's going to warm me up?",
+  "It's windy outside. Come in and sit by the fire, I saved plenty of wood."
+ ],
+ "zhang-chun-hua": [
+  "Winter is quiet, so I'll tidy the household expenses. Anyone overspending will show.",
+  "Keep the braziers fed and the doors shut. Small gaps are where trouble sneaks in."
+ ],
+ "zhang-fei": [
+  "Winter's cold bites my bones. Better put on another layer.",
+  "Heavy snow out front, so I'll shovel it and build a big snowman!"
+ ],
+ "zhang-he": [
+  "Cold weather calls for sitting by the fire and chatting, far better than standing outside.",
+  "On cold nights I add an extra robe, and I hope my men remember to dress warmly too."
+ ],
+ "zhang-jue": [
+  "In winter everyone stays home, perfect time to share kind words.",
+  "My hands are frozen, but a bowl of hot charm water warms me up."
+ ],
+ "zhang-liang-enemy": [
+  "It's freezing and my hands are numb, but I still have to chop firewood for tonight.",
+  "Hot soup is served, and I always get the last bowl, scraping the bottom of the pot."
+ ],
+ "zhang-liao": [
+  "Horses hate the cold, so I check the stables myself every day.",
+  "When it's cold I just want a hot bowl of soup. Who'll join me?"
+ ],
+ "zhang-lu": [
+  "It's cold, so I had ginger soup brewed. Anyone can have a bowl, no need to be shy.",
+  "Snow's piled high and the roads are rough. Whatever it is can wait till spring."
+ ],
+ "zhang-nan": [
+  "The drill ground is freezing. Warm your hands first or you won't grip the spear.",
+  "Snow's falling and everyone's by the fire, but I'm out checking the horse feed anyway."
+ ],
+ "zhang-xian": [
+  "It's freezing. My bones are about to stiffen up. Bring over a brazier.",
+  "No going out once it snows. Sit indoors with some warm wine, it's the best."
+ ],
+ "zhang-xiu": [
+  "It's cold enough to ache. I just want to hide under the blankets.",
+  "A bowl of hot soup and I'm warm again. That's how winter should be."
+ ],
+ "zhang-yi": [
+  "Mountain winters are cold, so keep the braziers fed with charcoal.",
+  "Snowy nights are best for wine and talk. A cup or two clears any grudge."
+ ],
+ "zhang-yi-shu": [
+  "Marching in winter is miserable, my hands go numb, the fire pit is best.",
+  "When it's cold I want hot soup, if anyone has extra, save me a bowl."
+ ],
+ "zhang-zhao": [
+  "Winter is best spent by the charcoal stove, retelling old tales.",
+  "Snow's piled high. Watch your step, and send someone if you need help."
+ ],
+ "zhao-e": [
+  "My fingers go numb when I train in winter, so I rub my hands warm.",
+  "On snowy days I love sitting by the fire and roasting sweet potatoes. Better than fighting."
+ ],
+ "zhao-fan": [
+  "When it gets cold, I just want to curl up by the fire and stay put.",
+  "A hot pot sounds perfect right now. Join me, but don't expect me to pay."
+ ],
+ "zhao-yun": [
+  "It's freezing. I'll get the stove going so everyone can warm up.",
+  "Snow makes the roads slippery. Walk slowly, and don't let anyone fall into a drift."
+ ],
+ "zhen-ji": [
+  "It's so cold I don't want to step outside, so I huddle by the brazier with hot tea.",
+  "It snowed all night. Opening the window, the whole garden is white. Rather lovely."
+ ],
+ "zhong-hui": [
+  "It's cold, so I hug the brazier and study maps, my fingers drawing lines again.",
+  "Nights feel so long lately. I stayed up until the rooster crowed. I should cut back."
+ ],
+ "zhou-tai": [
+  "It's freezing. I'll get the brazier roaring so the lord walks into warmth.",
+  "Snowy days call for ginger soup indoors. Don't steal my last bowl."
+ ],
+ "zhou-yu": [
+  "A warm brazier and tea, the best way to pass cold days.",
+  "Bitter cold out there, I dug out my cloak again."
+ ],
+ "zhu-bao": [
+  "It's freezing, so I dragged the brazier closer and warmed up my loyalties too.",
+  "Snow is falling. I pull my robe tighter and wonder which fire burns brighter."
+ ],
+ "zhu-huan": [
+  "The winter nights are so cold that even a brazier can't warm me up.",
+  "Snowy days are best spent around a fire with the men and a hot pot."
+ ],
+ "zhu-ji": [
+  "Once winter hits, I just want to curl up by the fire and not go out at all.",
+  "It's too cold to even stick my hands out. Writing feels like a chore. Hot soup, please."
+ ],
+ "zhu-jun": [
+  "Winter is brutal, I always add another outer robe and keep the brazier stoked.",
+  "On snowy mornings it's best to stay indoors, warm some wine, and watch the white fields."
+ ],
+ "zhu-ran": [
+  "Frost on the river means boats need reinforcing. I check the docks every morning.",
+  "Winter nights are cold. Keep the braziers burning so everyone can warm up."
+ ],
+ "zhu-rong": [
+  "The winter wind bites, so stock up on torches for the camp.",
+  "Hot soup is the best thing for this weather. Tell the cooks to add more meat."
+ ],
+ "zhu-rong-furen": [
+  "The wind bites my face, so I'll wrap up in thick felt and feed the horses again.",
+  "It's been snowing for days. I'm by the fire sharpening my throwing knives."
+ ],
+ "zhu-yi": [
+  "It's bitter cold, so I wear an extra layer to keep my hands warm.",
+  "On cold nights I polish my sword alone, it steadies me."
+ ],
+ "zhuge-jin": [
+  "Winter nights are bitter, so I keep an extra brazier going to keep my hands from freezing.",
+  "The roads are slick in this cold. Take your time walking, and don't rush and take a tumble."
+ ],
+ "zhuge-ke": [
+  "It's freezing. My words come out as steam, so I'd better speak carefully.",
+  "When it's cold, stay indoors with hot soup. Let others brave the wind outside."
+ ],
+ "zhuge-liang": [
+  "It's getting cold, add more charcoal so the soldiers don't freeze.",
+  "Snow is thick and roads are hard, I'll stay in and sort things out."
+ ],
+ "zuo-ci": [
+  "It's freezing. I'll stoke the fire and brew some ginger tea to warm up.",
+  "Snow outside, so I'll stay snug inside. No need to go out at all."
+ ],
+ "bao-san-niang": [
+  "It's so cold my fingers go stiff, so I huddle by the charcoal stove and polish Guan Xing's armor.",
+  "Snowy days are made for lamb stew, warm and cozy. Don't you dare take the biggest piece, it's mine!"
+ ],
+ "chen-dao": [
+  "It's cold, so Yongan needs more braziers. Don't let the men freeze.",
+  "Cold wind bites hard, but guards still stand their posts. No slacking."
+ ],
+ "fa-zheng": [
+  "Too cold to move. I'll stay inside with a hot bowl of soup.",
+  "Snowy days are good for quiet work, like checking the accounts."
+ ],
+ "ma-liang": [
+  "Winter is perfect for hot soup by the fire, but my hands and feet are always like ice.",
+  "I was copying texts in my study on a snowy day, and the ink froze before I finished the line."
+ ],
+ "pan-jun": [
+  "Reading case files by lamplight in winter is quiet, and I can think clearly.",
+  "Snow fell and people ask about my private affairs. I'm busy counting Jingzhou's grain."
+ ],
+ "sun-hao": [
+  "It's freezing. Pile more charcoal in the brazier, I'm not moving an inch.",
+  "Snow! Come on, let's build a snowman. Loser buys the wine."
+ ]
+}

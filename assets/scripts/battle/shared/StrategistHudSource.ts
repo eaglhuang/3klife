@@ -90,5 +90,5 @@ function environmentBonusOf(state: BattleState, tr: BattleLabelTranslate = ident
   if (!profile) return '';
   const factors: EnvironmentFactor[] = [{ label: weatherLabelOf(state.weather, tr), grade: weatherGradeOf(profile, state.weather) }];
   for (const cell of state.cells) factors.push({ label: terrainLabelOf(cell.terrain, tr), grade: terrainGradeOf(profile, cell.terrain) });
-  return environmentBonusText(factors);
+  return environmentBonusText(factors, tr('battle.log.list_sep', '、'));
 }

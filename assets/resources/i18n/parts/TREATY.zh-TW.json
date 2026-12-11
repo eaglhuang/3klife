@@ -1,0 +1,11 @@
+{
+  "TREATY.reason.UNKNOWN_NATION": "找不到這個國家",
+  "TREATY.reason.ALREADY_ALLIED": "你們已經是盟友了",
+  "TREATY.reason.FALLEN": "對方已經滅亡，無法結盟",
+  "TREATY.reason.AT_WAR": "雙方還在交戰中",
+  "TREATY.reason.RELATION_TOO_LOW": "關係還不夠好",
+  "TREATY.reason.ALLIANCE_FULL": "盟約的名額已滿",
+  "TREATY.reason.PROPOSAL_BLOCKED": "對方這陣子不想談",
+  "TREATY.reason.REJOIN_BLOCKED": "剛退出盟約，還不能再加入",
+  "TREATY.reason.NOT_ALLIED": "還不是盟友"
+}

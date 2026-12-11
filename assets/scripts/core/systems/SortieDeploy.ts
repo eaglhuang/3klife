@@ -85,7 +85,11 @@ export const TALLY_GRAIN_COST_FALLBACK = 20;
 export const TALLY_SHORTAGE_FOOD_THRESHOLD = 50;
 /** 8 折；無條件捨去（PM 暫定 2026-10-14） */
 export const TALLY_SHORTAGE_FOOD_RATE = 0.8;
-/** 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定） */
+/**
+ * 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定）。
+ * 戰場帶虎符出陣（request.tallyTier）只換扣兵值，糧耗、精銳判定照兵種（使用者裁決 2026-12-08）；
+ * 不帶虎符的部署（含委任代打、普通兵改派）走兵種表 UNIT_TROOP_COST。
+ */
 export const TALLY_TROOP_COST: Readonly<Record<string, number>> = { R: 1200, SR: 1300, SSR: 1400, UR: 1500 };
 
 /** 參謀官 / 後勤官上限（戰場部署 §F） */
@@ -138,6 +142,11 @@ export interface DeployRequest {
     troopType: string;
     tally?: DeployTally | null;
     militia?: boolean;
+    /**
+     * 戰場帶虎符出陣的品階（R／SR／SSR／UR；不認得的字串視為 R）。只影響扣兵值，
+     * 與 tally（連帶改糧耗、精銳與缺糧折扣）分開，避免副作用。
+     */
+    tallyTier?: string | null;
 }
 
 export interface DeployCost {
@@ -341,10 +350,26 @@ export function getDeployCost(request: DeployRequest): DeployCost {
     }
     const code = troopCodeOf(request.troopType) ?? 'INFANTRY';
     return {
-        troopCost: UNIT_TROOP_COST[code] ?? UNIT_TROOP_COST.INFANTRY,
+        troopCost: request.tallyTier
+            ? TALLY_TROOP_COST[request.tallyTier] ?? TALLY_TROOP_COST.R
+            : UNIT_TROOP_COST[code] ?? UNIT_TROOP_COST.INFANTRY,
         foodCost: BASE_DEPLOY_FOOD_COST[code] ?? BASE_DEPLOY_FOOD_COST.INFANTRY,
         isElite: ELITE_BASE_TYPES.has(code),
     };
+}
+
+/**
+ * 虎符出陣實際扣的兵數（PROG-2-11133）：虎符詳情、虎符槽、長按快覽、卡面的顯示共用。
+ * 戰場部署（BattleController.tryDeployTroop）帶虎符時給 tallyTier（照品階扣），不帶則照兵種表；
+ * 這裡同樣走 getDeployCost，兩邊同一來源。
+ */
+export function getFieldDeployTroopCost(troopType: string, militia = false, tallyTier?: string | null): number {
+    return getDeployCost({ troopType, militia, tallyTier }).troopCost;
+}
+
+/** 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源 */
+export function getFieldDeployFoodCost(troopType: string, militia = false): number {
+    return getDeployCost({ troopType, militia }).foodCost;
 }
 
 // ── 出征編制 ───────────────────────────────────────────────────────────────

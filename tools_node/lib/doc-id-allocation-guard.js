@@ -23,6 +23,7 @@ const cp = require('child_process');
 
 const DEFAULT_POLICY = require('./doc-id-allocation-policy.json');
 const worktreeFloor = require('./doc-id-worktree-floor');
+const entryStore = require('./doc-id-entry-store');
 
 const DOC_ID_RE = /^(doc_(?:server_[a-z]+|[a-z]+))_(\d{4})$/i;
 const INJECTED_GREP_RE = 'doc_id:[[:space:]]*doc_[a-z]+(_[a-z]+)?_[0-9]{4,}';
@@ -77,17 +78,25 @@ function isShardFile(name) {
   return /^registry-[a-z0-9-]+\.json$/i.test(path.basename(name));
 }
 
-/** Raw shard entries (duplicates preserved) from the working tree or a git ref. */
+function idAndPath(records) {
+  return records.map((record) => ({ id: record.id, path: record.path }));
+}
+
+/**
+ * Raw registry entries (duplicates preserved) from the working tree or a git ref:
+ * legacy shards followed by per-entry files.
+ */
 function readShardEntries(root, ref, policy = DEFAULT_POLICY) {
   const shardDir = normalizePath(policy.shardDir);
   const entries = [];
   if (!ref) {
     const absDir = path.join(root, shardDir);
-    if (!fs.existsSync(absDir)) return entries;
-    for (const name of fs.readdirSync(absDir).filter(isShardFile).sort()) {
+    const shardFiles = fs.existsSync(absDir) ? fs.readdirSync(absDir).filter(isShardFile).sort() : [];
+    for (const name of shardFiles) {
       const raw = JSON.parse(fs.readFileSync(path.join(absDir, name), 'utf8'));
       entries.push(...entriesFromShardJson(raw));
     }
+    entries.push(...idAndPath(entryStore.readEntries(root, policy.entryDir)));
     return entries;
   }
   const listing = gitStdout(root, ['ls-tree', '--name-only', ref, '--', `${shardDir}/`]);
@@ -97,6 +106,7 @@ function readShardEntries(root, ref, policy = DEFAULT_POLICY) {
     if (text === null) continue;
     entries.push(...entriesFromShardJson(JSON.parse(text)));
   }
+  entries.push(...idAndPath(entryStore.readEntriesAtRef(root, ref, policy.entryDir) || []));
   return entries;
 }
 

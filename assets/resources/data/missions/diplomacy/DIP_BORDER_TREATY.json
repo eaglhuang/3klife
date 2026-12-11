@@ -1,0 +1,481 @@
+{
+  "schema": "mission-def.v1",
+  "id": "DIP_BORDER_TREATY",
+  "version": 1,
+  "theme": "diplomacy",
+  "difficulty": "NORMAL",
+  "tags": [
+    "diplomacy",
+    "border"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：邊界談判，太守態度依情報揭露。"
+  },
+  "text": {
+    "title": "邊界盟約",
+    "brief": "兩國的界河淤塞多年，鄰郡太守想重新劃定界線，要你去談。",
+    "detail": "界碑移了又移，村民為了幾畝地吵了三代人。談成了，邊境安穩；談不成，兩邊的民兵就要對峙到春天。"
+  },
+  "facts": [
+    {
+      "key": "magistrate_stance",
+      "label": "太守的態度",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "太守說話滴水不漏，只說一切照舊例辦。"
+        },
+        {
+          "minIntel": 35,
+          "text": "他提起村民的爭執，語氣有點煩躁。"
+        },
+        {
+          "minIntel": 70,
+          "text": "他私下透露，若能讓渡東岸一片荒地，他便肯簽字。"
+        }
+      ],
+      "decoy": "太守其實早已備好了一份文書，只等有人開口。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "pol": 1,
+      "cha": 0.5
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": []
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "CALM",
+      "weight": 50
+    },
+    {
+      "id": "STUBBORN",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 35,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_DIP_BORDER_TREATY_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "read_the_room",
+        "text": "先看清對方的立場"
+      },
+      "presented": {
+        "hints": [
+          "只知道界河淤塞，邊界說法不一"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你當場把界碑舊圖找出，兩邊都服氣，太守還親自送你出門。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:border_county",
+                "delta": 15
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "border_treaty_signed",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CALM",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你讓出一點地界，換來村民的感激。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:border_elder",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 25
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "STUBBORN",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你堅持照舊例辦，對方雖不情願還是簽了字。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:border_county",
+                        "delta": 4
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "談判拖了好幾輪，最後勉強定了一個大概的界線。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "太守咬死舊圖為準，你的建議被駁回，只好先回去。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你在爭執中失了分寸，被村民堵在界碑前，狼狽地摔傷了腿。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:border_county",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_BORDER_TREATY_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "draft_boundary",
+        "text": "依舊例擬定界線"
+      },
+      "presented": {
+        "hints": [
+          "村民爭地的事傳得很兇，太守有些為難"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你當場把界碑舊圖找出，兩邊都服氣，太守還親自送你出門。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:border_county",
+                "delta": 15
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "border_treaty_signed",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CALM",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你讓出一點地界，換來村民的感激。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:border_elder",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 25
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "STUBBORN",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你堅持照舊例辦，對方雖不情願還是簽了字。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:border_county",
+                        "delta": 4
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "談判拖了好幾輪，最後勉強定了一個大概的界線。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "太守咬死舊圖為準，你的建議被駁回，只好先回去。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你在爭執中失了分寸，被村民堵在界碑前，狼狽地摔傷了腿。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:border_county",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_BORDER_TREATY_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "trade_land",
+        "text": "用荒地換取簽字"
+      },
+      "presented": {
+        "hints": [
+          "太守急著想了結此事，且對荒地有意"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你當場把界碑舊圖找出，兩邊都服氣，太守還親自送你出門。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:border_county",
+                "delta": 15
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "border_treaty_signed",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CALM",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你讓出一點地界，換來村民的感激。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:border_elder",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 25
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "STUBBORN",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你堅持照舊例辦，對方雖不情願還是簽了字。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:border_county",
+                        "delta": 4
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "談判拖了好幾輪，最後勉強定了一個大概的界線。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "太守咬死舊圖為準，你的建議被駁回，只好先回去。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你在爭執中失了分寸，被村民堵在界碑前，狼狽地摔傷了腿。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:border_county",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "_comment": "君主親征（規格 doc_spec_1596 §5.3，使用者裁決暫定）。數值全在這裡，程式不寫死。",
+  "minRelation": 90,
+  "minAllianceSeasons": 8,
+  "minHonor": 80,
+  "maxCaution": 60,
+  "minTroops": 3000,
+  "pRoyal": {
+    "base": 0.10,
+    "relationWeightPer100": 1.0,
+    "honorWeightPer100": 0.3,
+    "min": 0,
+    "max": 0.35
+  },
+  "cooldownSeasons": 8
+}

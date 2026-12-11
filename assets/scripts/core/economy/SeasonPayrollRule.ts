@@ -12,7 +12,7 @@
  * 季末府庫結算（settleSeasonPayroll，PROG-2-10651）：唯一的季末薪水入口。商業稅入府庫黃金 → 發黃金與糧草薪水（糧草扣軍糧）
  * → 欠薪扣忠誠；忠誠 ≤ 門檻且仍欠薪時第一季警告、之後依機率下野（轉蛋名將與主將不離開）。府庫黃金與轉蛋金分開記帳。
  */
-import { applyWalletDeltas, convertFoodToGrain } from './EconomyWalletModel';
+import { applyWalletDeltas, convertFoodToGrain, resolveFoodGrainRate } from './EconomyWalletModel';
 import type { FoodProduct, WalletDelta } from './EconomyWalletModel';
 import type { EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { salaryOfRank } from '../systems/GeneralSalary';
@@ -31,6 +31,8 @@ export interface PayrollFoodEntry {
     product: FoodProduct;
     count: number;
     policy: 'toGrain' | 'list' | 'keep';
+    /** 逐項糧草值（每單位 → 糧，取自市場品目 grainValue）；省略或非正整數時用 SeasonPayrollInput.foodToGrainRate。 */
+    grainRate?: number;
 }
 
 export interface PayrollRosterEntry {
@@ -123,7 +125,7 @@ export function runSeasonPayroll(input: SeasonPayrollInput): SeasonPayrollResult
             eventId: `${input.eventId}:food:${i}`,
             product: entry.product,
             count: entry.count,
-            rate: input.foodToGrainRate,
+            rate: resolveFoodGrainRate(entry.grainRate, input.foodToGrainRate),
             timestamp: input.timestamp,
         });
         if (!('batch' in conv)) return;
@@ -489,6 +491,8 @@ export interface SeasonPayrollReport {
     unpaid: { id: string; name: string; reason: UnpaidReason; owedGold: number; owedGrain: number }[];
     warnedNames: string[];
     departedNames: string[];
+    /** 根據地特產加成（糧食與黃金收入的百分比）；沒有加成時不給。文字由 formatSeasonPayrollNotices 以 i18n 組出。 */
+    seatBonusNote?: { seat: string; foodPercent: number; goldPercent: number };
 }
 
 /**
@@ -505,6 +509,11 @@ export function formatSeasonPayrollNotices(
         lines.push(t('ui.payroll.paid', String(report.paidGold), String(report.paidGrain)));
     }
     lines.push(t('ui.payroll.balance', String(report.treasuryGold), String(report.foodLeft)));
+    const note = report.seatBonusNote;
+    if (note) {
+        const effects = [note.foodPercent > 0 ? t('ui.seatBonus.food', String(note.foodPercent)) : '', note.goldPercent > 0 ? t('ui.seatBonus.gold', String(note.goldPercent)) : ''].filter(Boolean);
+        lines.push(t('ui.seatBonus.line', t(`ui.seatBonus.name.${note.seat}`), effects.join(t('ui.seatBonus.sep'))));
+    }
     if (report.unpaid.length > 0) {
         const items = report.unpaid.map((u) => `${u.name}（${t(u.reason === 'gold-short' ? 'ui.payroll.reason.gold' : 'ui.payroll.reason.grain')}）`);
         lines.push(t('ui.payroll.unpaid', items.join('、'), String(penalty)));

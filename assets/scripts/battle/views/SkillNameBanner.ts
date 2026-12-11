@@ -67,7 +67,7 @@ export class SkillNameBanner {
   private dropPending(): void {
     const cur = this.queue.showing;
     this.queue.clear();
-    if (cur) this.queue.push({ side: cur.side, caster: cur.caster, names: [...cur.names] }, this.now());
+    if (cur) this.queue.push({ side: cur.side, caster: cur.caster, names: [...cur.names], standalone: cur.standalone }, this.now());
   }
 
   private hideNow(): void {

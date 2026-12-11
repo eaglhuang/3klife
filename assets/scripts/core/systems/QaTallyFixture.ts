@@ -111,12 +111,15 @@ export function applyQaMixedShortfall(
     const out: Record<string, DeployShortfall> = { ...status };
     if (mode !== 'mixed') return out;
     for (const type of qaMixedShortTroopTypes(handTroopTypes)) {
-        out[type] = {
-            troops: { need: 1500, have: 0, gap: 1500 },
-            food: { need: 0, have: 0, gap: 0 },
-            fieldFull: false,
-            kind: 'troops',
-        };
+        // 同兵種的虎符品階鍵（type:tier）一併覆寫
+        for (const key of [type, ...Object.keys(out).filter((k) => k.startsWith(`${type}:`))]) {
+            out[key] = {
+                troops: { need: 1500, have: 0, gap: 1500 },
+                food: { need: 0, have: 0, gap: 0 },
+                fieldFull: false,
+                kind: 'troops',
+            };
+        }
     }
     return out;
 }

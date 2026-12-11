@@ -1,0 +1,486 @@
+{
+  "schema": "mission-def.v1",
+  "id": "DIP_HOSTAGE_RANSOM",
+  "version": 1,
+  "theme": "diplomacy",
+  "difficulty": "ELITE",
+  "tags": [
+    "diplomacy",
+    "hostage"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：贖回質子，依情報決定以財或以約換人。"
+  },
+  "text": {
+    "title": "贖回質子",
+    "brief": "鄰國扣下了我方一位質子，對方開價不低。",
+    "detail": "質子是個十幾歲的少年，他的父親在等消息。你要在不激怒對方的前提下，把人帶回來。"
+  },
+  "facts": [
+    {
+      "key": "hostage_condition",
+      "label": "質子的情況",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "扣押的地點守衛森嚴，外人難以靠近。"
+        },
+        {
+          "minIntel": 40,
+          "text": "看守說，質子近來身體不適，請了醫官。"
+        },
+        {
+          "minIntel": 70,
+          "text": "對方真正想要的，是一份寫明兩國互不侵擾的文書。"
+        }
+      ],
+      "decoy": "質子其實很安分，只是想家。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "cha": 1,
+      "pol": 0.4
+    },
+    "preferTags": [
+      "chivalrous"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "CAUTIOUS",
+      "weight": 50
+    },
+    {
+      "id": "BOLD",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 35,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_DIP_HOSTAGE_RANSOM_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "sound_out_guards",
+        "text": "先探看守的口風"
+      },
+      "presented": {
+        "hints": [
+          "只知道人被扣在城北的驛館裡"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你當面把話說明，對方不但放了人，還送了你一封謝函。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_state",
+                "delta": 15
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "hostage_returned",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CAUTIOUS",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你以財物換人，對方收下了，兩邊都留了面子。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -40
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "npc:hostage_boy",
+                        "delta": 10
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "BOLD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你堅持照文書辦，對方不情願地放了人。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_state",
+                        "delta": 5
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 15
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "人是換回來了，但雙方的文書寫得很含糊，日後免不了麻煩。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": -20
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方不肯鬆口，質子依然留在驛館，你只能先行撤回。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "交涉時對方突然翻臉，你被扣在驛館裡待了一段時間，還留下了舊傷。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_state",
+                "delta": -15
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_HOSTAGE_RANSOM_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "pay_ransom",
+        "text": "備好財物，正式贖人"
+      },
+      "presented": {
+        "hints": [
+          "看守說質子病了，對方的態度稍有鬆動"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你當面把話說明，對方不但放了人，還送了你一封謝函。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_state",
+                "delta": 15
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "hostage_returned",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CAUTIOUS",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你以財物換人，對方收下了，兩邊都留了面子。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -40
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "npc:hostage_boy",
+                        "delta": 10
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "BOLD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你堅持照文書辦，對方不情願地放了人。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_state",
+                        "delta": 5
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 15
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "人是換回來了，但雙方的文書寫得很含糊，日後免不了麻煩。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": -20
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方不肯鬆口，質子依然留在驛館，你只能先行撤回。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "交涉時對方突然翻臉，你被扣在驛館裡待了一段時間，還留下了舊傷。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_state",
+                "delta": -15
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_HOSTAGE_RANSOM_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "sign_pact",
+        "text": "用互不侵擾的文書換回質子"
+      },
+      "presented": {
+        "hints": [
+          "摸清了對方想要的是一紙文書"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你當面把話說明，對方不但放了人，還送了你一封謝函。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_state",
+                "delta": 15
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "hostage_returned",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CAUTIOUS",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你以財物換人，對方收下了，兩邊都留了面子。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -40
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "npc:hostage_boy",
+                        "delta": 10
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "BOLD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你堅持照文書辦，對方不情願地放了人。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_state",
+                        "delta": 5
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 15
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "人是換回來了，但雙方的文書寫得很含糊，日後免不了麻煩。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": -20
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方不肯鬆口，質子依然留在驛館，你只能先行撤回。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "交涉時對方突然翻臉，你被扣在驛館裡待了一段時間，還留下了舊傷。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_state",
+                "delta": -15
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

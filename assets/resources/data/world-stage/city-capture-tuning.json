@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "$note": "諸侯宣戰打玩家的失城與奪回數值（doc_spec_0020 12/09 章節）。全部為暫定值，可逆；改數值不改程式。",
+  "playerId": "player",
+  "seasonsPerYear": 4,
+  "protectedYears": 1,
+  "recapture": {
+    "minSeasonsAfterLoss": 2,
+    "baseChance": 0.35,
+    "strengthSwingWeight": 0.4,
+    "perSeasonHeldBonus": 0.05,
+    "pMin": 0.05,
+    "pMax": 0.9
+  },
+  "textKeys": {
+    "harass": "CITYCAP.harass.raid",
+    "noTarget": "CITYCAP.harass.none",
+    "lost": "CITYCAP.lost.city",
+    "recaptured": "CITYCAP.recapture.won",
+    "recaptureFailed": "CITYCAP.recapture.failed"
+  }
+}

@@ -107,6 +107,23 @@ export function createAcademyInterruptViewSuite(): TestSuite {
         assert.equals('身體期中考評', state.texts.interruptBody);
     });
 
+    suite.test('季事件：選擇型，顯示類別、事件名與 A／B 兩個選項；點選前不可確認，鈕不寫結業', () => {
+        const model = vm({ kind: 'SEASON_EVENT', options: ['A', 'B'], seasonEventId: 'SE_STUDY_CIRCLE' });
+        const state = academyInterruptView(model, lookup);
+        assert.isTrue(isChoiceInterrupt('SEASON_EVENT'));
+        assert.equals('季事件', state.texts.interruptTitle);
+        assert.equals('同窗讀書會', state.texts.interruptBody);
+        assert.equals(2, optionsActive(state));
+        assert.equals('加入讀書會', state.texts.interruptOptionLabel0);
+        assert.equals('回舍安歇', state.texts.interruptOptionLabel1);
+        assert.equals('ui.academy.int.btn.choose', state.texts.interruptConfirmLabel);
+        assert.equals('ui.academy.int.hint.choice', state.texts.interruptHint);
+        assert.isFalse(state.enabled.interruptConfirm);
+        const picked = academyInterruptView({ ...model, picked: 'B' }, lookup);
+        assert.equals('▶ 回舍安歇', picked.texts.interruptOptionLabel1);
+        assert.isTrue(picked.enabled.interruptConfirm);
+    });
+
     suite.test('版面 id 對照：四種打斷產生的每個 key 都是 academy-interrupt-main 的節點 id', () => {
         const ids = layoutIds('academy-interrupt-main');
         const states = [

@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books! I love reading these, thanks!",
+    "A war book! I'll study it and say something smart!"
+   ],
+   "liked": [
+    "Books, sure. I'll flip through them, thanks."
+   ],
+   "neutral": [
+    "Got the books, leave them there."
+   ],
+   "disliked": [
+    "Books don't hold my attention. Give them to someone who wants them."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Are you trying to make me study?",
+    "A war manual? Alright, let me see it!"
+   ],
+   "liked": [
+    "Books, fine. I'll flip through when I've got time."
+   ],
+   "neutral": [
+    "Books. Put them over there."
+   ],
+   "disliked": [
+    "Reading's never been my thing. Give it to someone else."
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books! I do enjoy them, though the print is tiny.",
+    "Scriptures? Lovely, I'll read them slowly. Thank you."
+   ],
+   "liked": [
+    "I'll keep the book, I'll browse it sometime, thanks."
+   ],
+   "neutral": [
+    "Put the book on the shelf, thank you."
+   ],
+   "disliked": [
+    "Books are too dull for me, please give them to someone else."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love reading. I'll enjoy this one.",
+    "With good books, the palace days feel shorter."
+   ],
+   "liked": [
+    "I'll take the book. Let's talk about it after I finish."
+   ],
+   "neutral": [
+    "Thanks for the book. I'll flip through it when I can."
+   ],
+   "disliked": [
+    "The book is fine, but I'm not in the mood. Keep it."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! I've been wanting to read this. Thank you!",
+    "Books are my favorite. I'd gladly take a few more!"
+   ],
+   "liked": [
+    "A good book. I'll read it tonight."
+   ],
+   "neutral": [
+    "A book, noted. Thank you."
+   ],
+   "disliked": [
+    "I've read plenty of these already. Thanks anyway."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Strategy and history books are my favorite, I'll read this tonight.",
+    "I love reading, feel free to bring more books."
+   ],
+   "liked": [
+    "Good books are always welcome, thank you."
+   ],
+   "neutral": [
+    "Got the book, I'll read it when I have time."
+   ],
+   "disliked": [
+    "I've read plenty already, give this one to someone else."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! Exactly what I wanted. I'll dig right in.",
+    "Another new book? You really know what I love."
+   ],
+   "liked": [
+    "I'll keep these books. Thanks for keeping an eye out."
+   ],
+   "neutral": [
+    "Put the books on the shelf. Thanks for bringing them."
+   ],
+   "disliked": [
+    "I read slowly, so I'll leave these for now."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've been looking for this book! Where'd you get it?",
+    "Books! I love reading. How thoughtful!"
+   ],
+   "liked": [
+    "Books are fun to flip through. Thanks."
+   ],
+   "neutral": [
+    "Got the book. Thank you."
+   ],
+   "disliked": [
+    "I have too many to finish. Keep this one."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A war manual! I've searched for this!",
+    "Great book, I love histories!"
+   ],
+   "liked": [
+    "Good book, I'll read it properly."
+   ],
+   "neutral": [
+    "Got the book, I'll put it in the study."
+   ],
+   "disliked": [
+    "I can't get into these, keep it yourself."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual! I've wanted this!",
+    "Great book! Thanks, just my taste."
+   ],
+   "liked": [
+    "Books, thanks, I'll skim them when free."
+   ],
+   "neutral": [
+    "Hm, leave the books there."
+   ],
+   "disliked": [
+    "Too many words, they put me to sleep."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I love books. I'll read this carefully. Thank you for finding it.",
+    "Classics bring me peace. You really understand me."
+   ],
+   "liked": [
+    "With a good book in hand, the days pass quickly."
+   ],
+   "neutral": [
+    "I'll take the book and look at it when I have time."
+   ],
+   "disliked": [
+    "I don't read much these days. Please give this to someone who enjoys it."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "History books! I love reading these, hand them over!",
+    "Military texts too? I'll study them properly."
+   ],
+   "liked": [
+    "Books, then. I'll flip through them when I can."
+   ],
+   "neutral": [
+    "Just leave the books there, I'll look later."
+   ],
+   "disliked": [
+    "These are too thick for me, pick thinner ones next time."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good books! I love reading these.",
+    "Military and history texts, perfect."
+   ],
+   "liked": [
+    "Got the books, I'll read them properly."
+   ],
+   "neutral": [
+    "Noted. Put them in the study."
+   ],
+   "disliked": [
+    "These are too heavy for me. Something else?"
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war manual! I'll study it for better defenses.",
+    "Rare history book, maybe old siege tales inside."
+   ],
+   "liked": [
+    "Good book, I'll skim it when free."
+   ],
+   "neutral": [
+    "Fine, put it on the shelf."
+   ],
+   "disliked": [
+    "Too thick a book, I'd rather get air on the wall."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A book! I love reading, you're so thoughtful.",
+    "This looks scholarly, I'm reading it tonight!"
+   ],
+   "liked": [
+    "Books. I'll read it slowly. Thank you."
+   ],
+   "neutral": [
+    "Just leave the book here. I'll read it later. Thanks."
+   ],
+   "disliked": [
+    "These books are too deep for me. Let someone else have it."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military book! I was looking for one. Thank you!",
+    "Great book! Studying tactics will help my formations."
+   ],
+   "liked": [
+    "Good book, I'll flip through it when I have time."
+   ],
+   "neutral": [
+    "I'll take the book. Thanks."
+   ],
+   "disliked": [
+    "I don't read much, but I appreciate the gesture."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I read slowly, but thanks for thinking of me!",
+    "Ha, this one looks interesting. I'll flip through it."
+   ],
+   "liked": [
+    "Books, alright. I'll take them and flip through when free."
+   ],
+   "neutral": [
+    "Got the books. Just leave them on the table."
+   ],
+   "disliked": [
+    "Books... I can't sit still long enough. Keep them yourself."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A good book! I haven't read this one yet!",
+    "Ha, you know I love books, I really love this!"
+   ],
+   "liked": [
+    "Books, thanks, I'll read them slowly."
+   ],
+   "neutral": [
+    "I'll take the books, shelf them please."
+   ],
+   "disliked": [
+    "I've read these already, give them to others."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military text! Exactly what I wanted.",
+    "Sharp histories. I'll study them closely."
+   ],
+   "liked": [
+    "Books, thanks. I'll read when I have time."
+   ],
+   "neutral": [
+    "Got the book. Just set it aside."
+   ],
+   "disliked": [
+    "Reading isn't my strength. Keep this one."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good books! I was looking for these, you know me well!",
+    "Military and history books, I've got plenty to read now."
+   ],
+   "liked": [
+    "Got the books, I'll flip through them when I can."
+   ],
+   "neutral": [
+    "Books, I'll read them, thanks."
+   ],
+   "disliked": [
+    "I read slowly, no need to pick more books."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual? Perfect, I need new moves!",
+    "History books? Thanks, I'll read them right now!"
+   ],
+   "liked": [
+    "Books, I'll flip through them when I can. Thanks."
+   ],
+   "neutral": [
+    "Books, thanks. Put them over there."
+   ],
+   "disliked": [
+    "Reading's too still for me. Give them to someone who'll enjoy them."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A great book! I was looking for this, you know me well!",
+    "Scriptures and military texts, I'll read them closely."
+   ],
+   "liked": [
+    "Nice book, thank you."
+   ],
+   "neutral": [
+    "Got the book, I'll flip through it later."
+   ],
+   "disliked": [
+    "These books are too thick, not in the mood to read now."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text I haven't read! Wonderful!",
+    "A rare classic! I must study it properly."
+   ],
+   "liked": [
+    "Books are my favorite. Thanks for remembering."
+   ],
+   "neutral": [
+    "Hmm, I'll take the book."
+   ],
+   "disliked": [
+    "I've read this one already. Give it to someone else."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Military and history books, the best! I read plenty back then.",
+    "This book suits me well. Thanks for thinking of me!"
+   ],
+   "liked": [
+    "Hm, a good book. I'll skim it sometime."
+   ],
+   "neutral": [
+    "Book received. I'll put it in the study."
+   ],
+   "disliked": [
+    "Reading isn't my thing. Keep this one."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I was looking for this one, you know me!",
+    "Military and history books, this is my favorite!"
+   ],
+   "liked": [
+    "I'll take the book, I'll read it when I can."
+   ],
+   "neutral": [
+    "Books, sure. Put them on the shelf."
+   ],
+   "disliked": [
+    "I've read enough, give this one to someone else."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love reading, I'll start tonight.",
+    "Histories and classics are treasures. Thank you!"
+   ],
+   "liked": [
+    "I'll keep this book and read it when I can."
+   ],
+   "neutral": [
+    "Book received. Place it in the study."
+   ],
+   "disliked": [
+    "It's too long for me to read now. Keep it, please."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Military books? I only understand charging. Give them to the scholars!",
+    "I can't sit through history books. Tell me the stories instead!"
+   ],
+   "liked": [
+    "Got the book. I'll flip through it when I can."
+   ],
+   "neutral": [
+    "Got the book. Put it in the study."
+   ],
+   "disliked": [
+    "Too thick for me. Send something practical next time, thanks."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "History and strategy, I'll study this carefully!",
+    "Such a lovely book, I'll be reading all night."
+   ],
+   "liked": [
+    "Books, thanks. Good for passing time."
+   ],
+   "neutral": [
+    "Thanks, I'll set this on my desk."
+   ],
+   "disliked": [
+    "Thick books tire me out, but I appreciate it."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual! I'll study this well!",
+    "History books teach old battle tactics!"
+   ],
+   "liked": [
+    "Nice book, I'll take a look."
+   ],
+   "neutral": [
+    "Got the book, I'll set it aside."
+   ],
+   "disliked": [
+    "I can't sit with books, you read it. I'd rather swing a blade."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Books? I haven't read this one, lend it!",
+    "History books are the best, let me see."
+   ],
+   "liked": [
+    "Books, thanks. I'll return them after reading."
+   ],
+   "neutral": [
+    "Right, I'll read these when I have time."
+   ],
+   "disliked": [
+    "These books make me sleepy. Keep them."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Reading makes my head hurt. Give them away.",
+    "So thick! I'd fall asleep on page one. Never mind."
+   ],
+   "liked": [
+    "Books, okay. I'll keep them, though I might not read."
+   ],
+   "neutral": [
+    "Books, huh. Leave them there, thanks."
+   ],
+   "disliked": [
+    "I really can't get through these. Keep them."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I've been missing this history set. Thanks.",
+    "Good books, and I won't stop reading once I start."
+   ],
+   "liked": [
+    "Got the book. I'll share my thoughts after reading."
+   ],
+   "neutral": [
+    "Put it on the shelf. I'll read it when I can."
+   ],
+   "disliked": [
+    "I've read plenty already. Let this one wait."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Histories! My favorite reading, perfect!",
+    "Classics and strategy texts, you really get me!"
+   ],
+   "liked": [
+    "Thanks for the book. I'll read it carefully."
+   ],
+   "neutral": [
+    "Books. Put them on the shelf, thanks."
+   ],
+   "disliked": [
+    "Too thick, I'd never finish. Give it to someone else."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Good war manuals!",
+    "History books? Let me see how I'm written!"
+   ],
+   "liked": [
+    "Leave the books, I'll flip through them."
+   ],
+   "neutral": [
+    "Books received, put them on the shelf."
+   ],
+   "disliked": [
+    "Books hurt my eyes. Keep them yourself."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A book! I've searched for this star manual forever!",
+    "Great book! With this, my star readings get sharper."
+   ],
+   "liked": [
+    "Books, I'll read them carefully. Thanks."
+   ],
+   "neutral": [
+    "Put the book down, thanks. I'll read it later."
+   ],
+   "disliked": [
+    "I've read this one, it's too old-fashioned. Pick another."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual? I'll study it properly!",
+    "History books? Let me see how others fought!"
+   ],
+   "liked": [
+    "Books, thanks. I'll flip through them sometime."
+   ],
+   "neutral": [
+    "Got the books. Put them over there."
+   ],
+   "disliked": [
+    "Reading isn't my strength. Keep these."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A war book! I was just looking for this.",
+    "History books too, they spark plenty of ideas."
+   ],
+   "liked": [
+    "Nice book, I'll read it properly."
+   ],
+   "neutral": [
+    "Books, just leave them for now."
+   ],
+   "disliked": [
+    "This one... I've read it, nothing new."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've been looking for this book! Thank you!",
+    "Books! I love reading, this will keep me busy."
+   ],
+   "liked": [
+    "Thanks for the book. I'll read it in my free time."
+   ],
+   "neutral": [
+    "Got the book. I'll put it on the shelf."
+   ],
+   "disliked": [
+    "Long books put me to sleep. Thanks anyway."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Military and classic texts are great. I'll study them well!",
+    "History books hold so much about people. Thanks!"
+   ],
+   "liked": [
+    "Got the books. I'll read them when I can."
+   ],
+   "neutral": [
+    "Books, right. Thanks, I'll take them."
+   ],
+   "disliked": [
+    "Too many books for me. You keep them."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I can barely read, but I'll give it a go!",
+    "A war book! I can't read it well, but thanks!"
+   ],
+   "liked": [
+    "Got the book. I'll flip through it sometime."
+   ],
+   "neutral": [
+    "Received. Thanks."
+   ],
+   "disliked": [
+    "Books... I just can't sit still with them. Thanks."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military book! I was looking for one, thanks!",
+    "Good book, lots to chew on. Thank you!"
+   ],
+   "liked": [
+    "A book, thoughtful of you. I'll read it."
+   ],
+   "neutral": [
+    "Got the book, I'll skim it sometime."
+   ],
+   "disliked": [
+    "I don't read much. Keep it, you read it."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I fall asleep after two pages, but thanks.",
+    "War books? Don't need them, but my men might read them."
+   ],
+   "liked": [
+    "Books, thanks. I'll flip through them when I have time."
+   ],
+   "neutral": [
+    "Right, I'll take the books. Thanks."
+   ],
+   "disliked": [
+    "I don't read much. Thanks for the thought, keep them yourself."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love reading classics, now I have more.",
+    "Histories teach so much. Thank you for thinking of me."
+   ],
+   "liked": [
+    "Thanks for the book. I'll read it slowly."
+   ],
+   "neutral": [
+    "Put it over there. I'll read it when I can."
+   ],
+   "disliked": [
+    "These are too heavy for me to read. Thank you anyway."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books. I'll find time to read this one, thanks.",
+    "Learned stuff, I appreciate it. I'll read it slowly."
+   ],
+   "liked": [
+    "Got the book. I'll flip through it when I can."
+   ],
+   "neutral": [
+    "Got the books. Put them in the study."
+   ],
+   "disliked": [
+    "I don't read much. Give them to a scholar."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual! I've searched for this forever. Thanks!",
+    "History books too? Now I've got something to read!"
+   ],
+   "liked": [
+    "Books, huh. I'll flip through them sometime."
+   ],
+   "neutral": [
+    "Books received. Just set them aside."
+   ],
+   "disliked": [
+    "Reading takes too long. I'd rather not touch them."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Military books? I'll study this one well.",
+    "History books too? You know my taste."
+   ],
+   "liked": [
+    "Nice books, I'll flip through them."
+   ],
+   "neutral": [
+    "Books, just put them over there."
+   ],
+   "disliked": [
+    "I can't get through books, but thanks."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books! Military texts are the best, I need these.",
+    "I'll read this carefully. Thanks for thinking of me!"
+   ],
+   "liked": [
+    "Books, thanks. I'll flip through them when free."
+   ],
+   "neutral": [
+    "Book received. Thank you."
+   ],
+   "disliked": [
+    "Reading makes me doze off. Take this one back."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war manual! I've wanted this for mountain marches!",
+    "Wow, I'll read this cover to cover!"
+   ],
+   "liked": [
+    "A book, thanks. I'll flip through it when free."
+   ],
+   "neutral": [
+    "Book received, thanks."
+   ],
+   "disliked": [
+    "Reading's not my strong suit. Give it to someone who loves it."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine book! I've been wanting this one.",
+    "Military and history books are worth rereading."
+   ],
+   "liked": [
+    "A good book; I'll read it carefully."
+   ],
+   "neutral": [
+    "I'll accept the book, thanks."
+   ],
+   "disliked": [
+    "I've read enough already; no need to trouble yourself."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Great, I wanted to read some legends!",
+    "History books, I love learning about the past!"
+   ],
+   "liked": [
+    "Books, thanks, I'll flip through them when I'm free."
+   ],
+   "neutral": [
+    "Got it, I'll set the book aside."
+   ],
+   "disliked": [
+    "I'm not much of a reader, keep this one, thanks."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military book! I've been wanting more!",
+    "I'll read this closely, thanks for finding it!"
+   ],
+   "liked": [
+    "Books, I'll read them slowly. Thanks."
+   ],
+   "neutral": [
+    "Got the book, thanks."
+   ],
+   "disliked": [
+    "I read slowly, I'll set it aside. Thanks."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war manual! I've been hunting for this!",
+    "Great book, I'll read it on night marches!"
+   ],
+   "liked": [
+    "Books, I'll flip through them when I can."
+   ],
+   "neutral": [
+    "Got the books, put them in the tent."
+   ],
+   "disliked": [
+    "I don't like reading, give them to scholars."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine book! Just what I needed for my studies!",
+    "Military texts! Study them well and you win battles!"
+   ],
+   "liked": [
+    "Books, thank you. I'll read them carefully."
+   ],
+   "neutral": [
+    "Books. Put them over there, I'll look later."
+   ],
+   "disliked": [
+    "I don't read much. Pass these long texts to someone else."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military book! Defense needs more than brute force. I'll study it!",
+    "Good reading. I was hoping to find some tactics."
+   ],
+   "liked": [
+    "I'll keep the book. I'll read it when I have time."
+   ],
+   "neutral": [
+    "A book. Thanks, just put it on the shelf."
+   ],
+   "disliked": [
+    "Reading too much tires my eyes. Keep it yourself."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Military texts are my favorite. Well chosen.",
+    "I was hoping to read this history. Great!"
+   ],
+   "liked": [
+    "Books, nice. I'll read them when I can."
+   ],
+   "neutral": [
+    "Books received. Put them on the shelf."
+   ],
+   "disliked": [
+    "Classics are too dry for me. Thanks anyway."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I haven't read this, perfect for my time!",
+    "Such a fine history, I can't put it down."
+   ],
+   "liked": [
+    "Books, I'll flip through them when I have time."
+   ],
+   "neutral": [
+    "I'll take the book and place it in the library."
+   ],
+   "disliked": [
+    "Reading strains my eyes, I'll pass on these."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Military and history books, I'll study these!",
+    "Books! You really know me, I've got reading now."
+   ],
+   "liked": [
+    "Classics are good, you learn a lot reading them."
+   ],
+   "neutral": [
+    "Books received, I'll look through them sometime."
+   ],
+   "disliked": [
+    "Too many books, I've no time. Give them to someone who needs them."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A war manual, just what I wanted to reread.",
+    "Great book! I'll treasure this one."
+   ],
+   "liked": [
+    "Thanks, I'll read this slowly."
+   ],
+   "neutral": [
+    "Books, noted. Put it on the shelf."
+   ],
+   "disliked": [
+    "I don't read much, but I appreciate it."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military manual! Exactly what a commander needs!",
+    "I've wanted this book for ages. How did you know?"
+   ],
+   "liked": [
+    "A good book. I'll read it properly."
+   ],
+   "neutral": [
+    "Book received. I'll put it in the study."
+   ],
+   "disliked": [
+    "I don't read much of this. Keep it yourself."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Military texts! I'll study this one.",
+    "Good reading, and my mind's already racing."
+   ],
+   "liked": [
+    "Nice book. I'll flip through it sometime."
+   ],
+   "neutral": [
+    "Books. Just leave them there."
+   ],
+   "disliked": [
+    "I've no patience for classics. Give it to a scholar."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military book! Just what I needed, thanks!",
+    "Good book, I'll study it carefully. Thoughtful of you."
+   ],
+   "liked": [
+    "Got the book, I'll browse it when I have time."
+   ],
+   "neutral": [
+    "Leave the book there, thanks."
+   ],
+   "disliked": [
+    "I can't really get into books, take this back."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual! Exactly what I was after!",
+    "Histories are fun, I'll finish this set!"
+   ],
+   "liked": [
+    "Good books, I'll return them after reading."
+   ],
+   "neutral": [
+    "Books received, put them on the shelf."
+   ],
+   "disliked": [
+    "Too many words, they make my head spin. Keep them."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I don't read much, but war books help. Thanks!",
+    "History books? I'll look later. You're thoughtful."
+   ],
+   "liked": [
+    "Books arrived. I'll read them slowly sometime."
+   ],
+   "neutral": [
+    "Books received. Put them on the shelf."
+   ],
+   "disliked": [
+    "Books... I can't focus on them. Give them to someone else."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books! I love stories like this, let me see!",
+    "Ha, hero tales are the most fun. Thanks!"
+   ],
+   "liked": [
+    "Books, thanks. I'll flip through them when I can."
+   ],
+   "neutral": [
+    "Books, fine. Leave them there, thanks."
+   ],
+   "disliked": [
+    "Books are too dull, I can't sit still. Give them to someone else."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A medical book! Now I can copy new prescriptions.",
+    "Good book, I can't bear to put it down once opened."
+   ],
+   "liked": [
+    "Thanks, I've long wanted to read something like this."
+   ],
+   "neutral": [
+    "I'll take the book and put it somewhere safe."
+   ],
+   "disliked": [
+    "Military books give me headaches, so I rarely read beyond medicine."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've been wanting this book, perfect!",
+    "A great book! We must talk once I finish."
+   ],
+   "liked": [
+    "Books, thanks for remembering I like reading."
+   ],
+   "neutral": [
+    "Just set the book on the desk."
+   ],
+   "disliked": [
+    "I've read plenty of these already."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A war manual! Exactly what I was missing.",
+    "Good history! These pages hold old stories."
+   ],
+   "liked": [
+    "Good book. I'll read it in spare time. Thanks."
+   ],
+   "neutral": [
+    "Got the book. I'll put it aside. Thanks."
+   ],
+   "disliked": [
+    "I don't read much. Thanks for the thought."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine book! I've wanted to read this!",
+    "I was just looking for this. You know me well!"
+   ],
+   "liked": [
+    "Books, thank you. I'll read them carefully."
+   ],
+   "neutral": [
+    "Books taken. Put them on the shelf."
+   ],
+   "disliked": [
+    "I can't read too much. Set them aside."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've been looking for this book! The mechanisms inside must be fascinating.",
+    "Military or history? I love reading these, thanks!"
+   ],
+   "liked": [
+    "A book, got it. I'll read it when I have some free time."
+   ],
+   "neutral": [
+    "Put the books on that shelf, thanks."
+   ],
+   "disliked": [
+    "I don't read much. Tool catalogs would suit me better."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military book? I've wanted to read this!",
+    "Classics and histories both? You know me well!"
+   ],
+   "liked": [
+    "Books received, thanks for keeping an eye out."
+   ],
+   "neutral": [
+    "Alright, I'll leave these and read when free."
+   ],
+   "disliked": [
+    "Books aren't really my thing. Give them to a scholar."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war manual! This is exactly what I wanted!",
+    "Good book! I'll study it for battle!"
+   ],
+   "liked": [
+    "Book received. I'll look through it when I can."
+   ],
+   "neutral": [
+    "A book, alright. Thanks."
+   ],
+   "disliked": [
+    "Too many words for me. You keep it."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text! I've been hunting this.",
+    "History books are great, full of schemes."
+   ],
+   "liked": [
+    "Books, I'll flip through them. Thanks."
+   ],
+   "neutral": [
+    "Got the book, I'll read it later."
+   ],
+   "disliked": [
+    "Classics are too stiff for me, sorry."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, I was looking for this book!",
+    "Good reading now, I'll keep this!"
+   ],
+   "liked": [
+    "Hm, a good book, I'll browse it."
+   ],
+   "neutral": [
+    "Books, just leave them there, thanks."
+   ],
+   "disliked": [
+    "Reading's tiring, I'd rather hear stories."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine book! I love classics, I'll study it well.",
+    "A military text! Exactly what I wanted, how'd you know?"
+   ],
+   "liked": [
+    "I'll take the book and read it when I have time."
+   ],
+   "neutral": [
+    "The book is noted, I'll put it in my study."
+   ],
+   "disliked": [
+    "I don't read much, maybe pass it to someone who needs it."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military book! I was just looking for this!",
+    "History books! I'll lose track of time reading. Thanks!"
+   ],
+   "liked": [
+    "Got the book. I'll study it when I have time, thanks."
+   ],
+   "neutral": [
+    "Book received. I'll leave it on the desk, thanks."
+   ],
+   "disliked": [
+    "I read slowly, so this one's not for me. Thanks anyway."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I can barely read, give to scholars!",
+    "I fall asleep after two pages, sorry."
+   ],
+   "liked": [
+    "Books, alright, I'll read them slowly."
+   ],
+   "neutral": [
+    "Book received, thanks."
+   ],
+   "disliked": [
+    "No books for me, I can't get through them."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A war manual! I was looking for this. How'd you know?",
+    "I love histories. I'll read this set closely, thanks!"
+   ],
+   "liked": [
+    "I'll keep the book and skim it in quiet hours. Thanks."
+   ],
+   "neutral": [
+    "Got the book. I'll put it in the study."
+   ],
+   "disliked": [
+    "I don't read much. Give it to someone who loves books, thanks."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I was looking for references, thanks!",
+    "I haven't read this one. Tonight I start."
+   ],
+   "liked": [
+    "Got the book. I'll read it when I can."
+   ],
+   "neutral": [
+    "Books. Just put them on the shelf, thanks."
+   ],
+   "disliked": [
+    "I can't finish so many books, but thanks."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military text! I was hunting for this.",
+    "Detailed histories, I'll treasure this!"
+   ],
+   "liked": [
+    "Got the book, I'll skim it when free."
+   ],
+   "neutral": [
+    "Book received, put it on the shelf."
+   ],
+   "disliked": [
+    "These classics bore me, keep them."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love digging into them, especially for arguing!",
+    "Haven't read this one yet? Great, I'll find something to pick apart!"
+   ],
+   "liked": [
+    "Books, nice. I'll flip through them when I can."
+   ],
+   "neutral": [
+    "Got the books. They can go on the shelf."
+   ],
+   "disliked": [
+    "Classics put me to sleep. You keep them."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A war book! I'll study it closely.",
+    "Great book, I was just looking for these!"
+   ],
+   "liked": [
+    "Books, thanks, I'll share my thoughts later."
+   ],
+   "neutral": [
+    "Book received, I'll glance at it."
+   ],
+   "disliked": [
+    "Too thick for me, give it to a scholar."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is the war manual I've been hunting! Thank you!",
+    "I love history books, I'll start this tonight!"
+   ],
+   "liked": [
+    "Nice book, I'll read it properly."
+   ],
+   "neutral": [
+    "Got the book, I'll put it on the shelf."
+   ],
+   "disliked": [
+    "I don't read many classics, keep this one, thanks."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military book! I've been wanting this for southern tactics.",
+    "History books are my favorite, I love learning about people."
+   ],
+   "liked": [
+    "Got the book, I'll read it slowly. Thank you."
+   ],
+   "neutral": [
+    "Books, huh. Put them on the shelf, thanks."
+   ],
+   "disliked": [
+    "I'm not patient with books, you keep this set for yourself."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Military texts? Perfect, I'm studying these!",
+    "Good books are rare, I'll read this carefully."
+   ],
+   "liked": [
+    "Books, nice. I'll read them."
+   ],
+   "neutral": [
+    "Got the books. Put them on the shelf."
+   ],
+   "disliked": [
+    "Books... they give me a headache, leave them."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great book! Exactly what I was missing!",
+    "A military text? I'll read it and outdo them all!"
+   ],
+   "liked": [
+    "Hmm, good book. I'll read it."
+   ],
+   "neutral": [
+    "Books, huh. Put them on the shelf."
+   ],
+   "disliked": [
+    "I've read this already. Not much new. Thanks."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I barely read, but you brought it, thanks!",
+    "War manuals... I can't read them, but they'd fit my table!"
+   ],
+   "liked": [
+    "Books, got them. I'll flip through them sometime."
+   ],
+   "neutral": [
+    "Books received. Thanks."
+   ],
+   "disliked": [
+    "I just can't get through books. Thanks, you read them."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I haven't read this one, excellent!",
+    "A good book, I'll read it tonight."
+   ],
+   "liked": [
+    "A book, thanks. I'll read it properly."
+   ],
+   "neutral": [
+    "Got the book. Put it on the shelf."
+   ],
+   "disliked": [
+    "I have enough books, keep it yourself."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual? I can follow that, thanks!",
+    "History books, the stories are fun."
+   ],
+   "liked": [
+    "Books, fine. I'll skim them when free."
+   ],
+   "neutral": [
+    "Books received. Thanks."
+   ],
+   "disliked": [
+    "Too many words for me. Keep them yourself."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great books! I love history and strategy texts.",
+    "Rare scriptures! I'll study every page. Thank you!"
+   ],
+   "liked": [
+    "These books are appreciated. Thank you."
+   ],
+   "neutral": [
+    "I've got the books. I'll place them in the study."
+   ],
+   "disliked": [
+    "Good books, but I read slowly. Keep them yourself."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A good book! I've wanted to read this for ages.",
+    "Military and history books, exactly my taste."
+   ],
+   "liked": [
+    "I'll read it carefully, thanks for the effort."
+   ],
+   "neutral": [
+    "I'll keep the book, put it in the study."
+   ],
+   "disliked": [
+    "Scriptures don't hold my interest, but thanks."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Reading makes my head hurt!",
+    "One page of war books and I'm asleep. Take them!"
+   ],
+   "liked": [
+    "Books, I'll flip through them when I'm free. Thanks."
+   ],
+   "neutral": [
+    "Just leave the books there, thanks."
+   ],
+   "disliked": [
+    "I really can't get through books, keep them yourself."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A good book! How did you know?",
+    "Military texts and history, my favorite. Noted."
+   ],
+   "liked": [
+    "Books, thanks. I'll read them slowly."
+   ],
+   "neutral": [
+    "Just put the books on the shelf."
+   ],
+   "disliked": [
+    "Too many books. I don't have time for them."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books! I was looking for military texts, thanks!",
+    "Good books, I'll talk with you after reading!"
+   ],
+   "liked": [
+    "Books, nice. I'll flip through them."
+   ],
+   "neutral": [
+    "Books received, thanks."
+   ],
+   "disliked": [
+    "I can't sit still with books, give these to someone who needs them."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! I was looking for statecraft reading!",
+    "I haven't read this history yet, thanks for finding it!"
+   ],
+   "liked": [
+    "Books, good. I'll read them slowly."
+   ],
+   "neutral": [
+    "Alright, I'll take the books. Thanks."
+   ],
+   "disliked": [
+    "Too many books, I can't finish them. Keep them."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! I've been looking for this.",
+    "Military and history texts, worth every page."
+   ],
+   "liked": [
+    "Books, I'll read them slowly. Thanks."
+   ],
+   "neutral": [
+    "Leave the books there, I'll look later."
+   ],
+   "disliked": [
+    "These are too thick, give them to someone else."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I was just looking for this book, how'd you know!",
+    "Books are treasures, I'll read this one closely."
+   ],
+   "liked": [
+    "Book received, I'll skim it when I can."
+   ],
+   "neutral": [
+    "Book received, leave it in the study."
+   ],
+   "disliked": [
+    "I don't read much, keep it for yourself."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war manual? I'll study it closely!",
+    "Ha, I love reading. Thanks for thinking of me!"
+   ],
+   "liked": [
+    "Nice book, I'll flip through it when free."
+   ],
+   "neutral": [
+    "Books, just leave them there. Thanks."
+   ],
+   "disliked": [
+    "I read slowly, keep this one yourself."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military treatise! I've been looking for this.",
+    "Histories and classics both! I'll read tonight."
+   ],
+   "liked": [
+    "Books, thanks. I'll browse when free."
+   ],
+   "neutral": [
+    "Got it. Shelve it, please."
+   ],
+   "disliked": [
+    "Too many books for me. Keep this one, thanks."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "War books? Wow, great! Show me!",
+    "Well-worn pages, I love stories like these!"
+   ],
+   "liked": [
+    "Books, fine. I'll take it."
+   ],
+   "neutral": [
+    "Books. Put them over there, thanks."
+   ],
+   "disliked": [
+    "Too many words. They put me to sleep."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text! I was out of new books!",
+    "History books, my favorite! You get me!"
+   ],
+   "liked": [
+    "Books. I'll finish them, thanks for the thought."
+   ],
+   "neutral": [
+    "Books. Put them over there, I'll look later."
+   ],
+   "disliked": [
+    "I can't focus on books right now. Leave them."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I've been hunting for this military book, you're the best!",
+    "Great book! I'm reading it through the night!"
+   ],
+   "liked": [
+    "Books, thanks for going to the trouble of finding them."
+   ],
+   "neutral": [
+    "Books received, I'll skim them when I get time."
+   ],
+   "disliked": [
+    "Too many books, I can't finish them, set them aside."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A war manual! I was hoping for this one.",
+    " I've wanted to read this for ages, thank you!"
+   ],
+   "liked": [
+    "Books, I'll keep these and read when I'm free."
+   ],
+   "neutral": [
+    "Got the books, put them on the shelf."
+   ],
+   "disliked": [
+    "I've already read this one, give it to someone else."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I was just looking for this book, how did you know!",
+    "A good book! It'll sharpen my mind, I love it."
+   ],
+   "liked": [
+    "Books, thank you, I'll read them slowly."
+   ],
+   "neutral": [
+    "Alright, I'll put it on the shelf."
+   ],
+   "disliked": [
+    "I don't read much, but I appreciate the gesture."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military manual! Exactly what I needed for defense.",
+    "Good book! Now I have something new to study."
+   ],
+   "liked": [
+    "Got the book, I'll flip through it when I can."
+   ],
+   "neutral": [
+    "A book. Leave it on the desk."
+   ],
+   "disliked": [
+    "I've never had patience for reading, keep this one."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military treatise! I was looking for this one.",
+    "Good book! I've been studying tactics lately."
+   ],
+   "liked": [
+    "I'll flip through it when I have time."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I've read plenty already, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've wanted this book for ages. Thank you!",
+    "A great book! Better than any ledger."
+   ],
+   "liked": [
+    "Book received. I'll read it when I have time."
+   ],
+   "neutral": [
+    "Book received. I'll put it on the shelf."
+   ],
+   "disliked": [
+    "I don't read these much. Try something else."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text! I was hoping to read one!",
+    "History books, great for learning how to govern."
+   ],
+   "liked": [
+    "Books, I'll find time to read them."
+   ],
+   "neutral": [
+    "Books received, thanks for thinking of me."
+   ],
+   "disliked": [
+    "I've read enough. Give these to someone who needs them."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books, you know me... though I'm no reader.",
+    "I'll flip through it, but don't blame me if I quit!"
+   ],
+   "liked": [
+    "Thanks for the book, I'll skim it."
+   ],
+   "neutral": [
+    "Got the book, thanks."
+   ],
+   "disliked": [
+    "I can't get into books, keep it yourself."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Military books! Time to study them properly!",
+    "History books! I love those stories!"
+   ],
+   "liked": [
+    "Thanks, I'll flip through it when I have time."
+   ],
+   "neutral": [
+    "Mm, leave the books over there."
+   ],
+   "disliked": [
+    "Books... I can't sit still, I'd fall asleep in two pages."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! My absolute favorite, thank you!",
+    "Military or history, I'm reading now!"
+   ],
+   "liked": [
+    "Books, nice, I'll read them when free."
+   ],
+   "neutral": [
+    "Books received, thanks."
+   ],
+   "disliked": [
+    "I've read plenty, keep this one. Thanks."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Too wordy, I can't get through them!",
+    "War books put me to sleep, take them away!"
+   ],
+   "liked": [
+    "Hm, thanks for the book, I'll flip through it sometime."
+   ],
+   "neutral": [
+    "Book received, just put it over there."
+   ],
+   "disliked": [
+    "I just can't get into books, you keep it."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? One look and I'm already bored!",
+    "Don't bring me war books, I'd rather charge in!"
+   ],
+   "liked": [
+    "Books, thanks for thinking of me. I'll keep it."
+   ],
+   "neutral": [
+    "Books, fine. Put them on the shelf."
+   ],
+   "disliked": [
+    "I can't get through these. You read them."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "I was missing a military book, perfect timing!",
+    "I love history books, I'll study this closely."
+   ],
+   "liked": [
+    "I'll keep the book, thanks for choosing it."
+   ],
+   "neutral": [
+    "Got the book, I'll set it on the desk."
+   ],
+   "disliked": [
+    "Too many books for me, give them to someone who needs them."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great book! I'll read it tonight.",
+    "The lessons run deep. You chose well."
+   ],
+   "liked": [
+    "Book received. I'll read it in my spare time."
+   ],
+   "neutral": [
+    "Book received. I'll shelve it."
+   ],
+   "disliked": [
+    "Too many books for me. Something lighter next time."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I was looking for this book, you know me!",
+    "With these, I can think deeper about governing."
+   ],
+   "liked": [
+    "Books, I'll read them slowly, thanks."
+   ],
+   "neutral": [
+    "Put the books on the shelf, I'll read later."
+   ],
+   "disliked": [
+    "Too many books for me to read, set them aside."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Strategy books? Exactly what I needed!",
+    "Scriptures! I love flipping through them. Thanks!"
+   ],
+   "liked": [
+    "Books, hm. I'll look at them sometime."
+   ],
+   "neutral": [
+    "Got the book. Put it there."
+   ],
+   "disliked": [
+    "Too many books. I can't read them all. Keep them."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I just fall asleep reading. You're teasing me!",
+    "Scriptures? Haha, I'd rather charge straight in."
+   ],
+   "liked": [
+    "Books, hmm. Thanks, I'll flip through them sometime."
+   ],
+   "neutral": [
+    "Books, huh. Set them over there, thanks."
+   ],
+   "disliked": [
+    "I really can't get through books. Take this one back."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love them, especially ones I can pick apart.",
+    "History or strategy, give me more and I'll critique them all!"
+   ],
+   "liked": [
+    "A book. I'll read it properly. Thanks."
+   ],
+   "neutral": [
+    "Got the book. I'll flip through it sometime."
+   ],
+   "disliked": [
+    "I've read plenty already. Give it to someone else."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A classic? Perfect, I've been studying!",
+    "Great book! I've wanted this history for ages!"
+   ],
+   "liked": [
+    "Books, I'll take them and read slowly."
+   ],
+   "neutral": [
+    "Thanks, put them on the shelf."
+   ],
+   "disliked": [
+    "Too much text makes my head spin, sorry."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I fall asleep reading. Give it to someone else!",
+    "So thick! Give me a beast next time instead!"
+   ],
+   "liked": [
+    "Books, thanks! I'll flip through them sometime."
+   ],
+   "neutral": [
+    "Alright, I've got the book."
+   ],
+   "disliked": [
+    "Books... I just can't get into them. Something practical, please?"
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military book, I was just looking for this!",
+    "I love history books, thanks a lot!"
+   ],
+   "liked": [
+    "Books, I'll read them in my free time, thanks."
+   ],
+   "neutral": [
+    "I'll take the book, put it on the shelf."
+   ],
+   "disliked": [
+    "I can't finish the books I have, give it to someone else."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books? I fall asleep after two pages, take it back!",
+    "That's a thick one, I'll never finish it. Thanks!"
+   ],
+   "liked": [
+    "Books, huh. I'll flip through it sometime."
+   ],
+   "neutral": [
+    "Got the book, leave it over there."
+   ],
+   "disliked": [
+    "I don't really read much, keep it for yourself."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text! Exactly what I needed!",
+    "Great book. Might inspire a new scheme."
+   ],
+   "liked": [
+    "Book received. I'll flip through it sometime."
+   ],
+   "neutral": [
+    "Just put the book on the shelf."
+   ],
+   "disliked": [
+    "Too thick for me. Let someone else read it."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A good book! I was just wanting to read this!",
+    "Military and history books, I'll dig into them."
+   ],
+   "liked": [
+    "Book received, I'll flip through it sometime."
+   ],
+   "neutral": [
+    "Books, got them. I'll put them on the shelf."
+   ],
+   "disliked": [
+    "Too many books give me a headache."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great books! Let me see them right away!",
+    "Rare find, I was looking for this, thanks!"
+   ],
+   "liked": [
+    "Got the books, I'll read them when I can."
+   ],
+   "neutral": [
+    "Books received, into the study they go."
+   ],
+   "disliked": [
+    "I don't read much, but thanks for the thought."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I fall asleep after two pages!",
+    "This thick? I'd still be reading at dawn."
+   ],
+   "liked": [
+    "Books, you're considerate. I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Reading's not my strong suit, keep this one."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military treatise! I've wanted this for ages.",
+    "Fine book. I'll start reading it tonight."
+   ],
+   "liked": [
+    "A good book. I'll read it when I have time."
+   ],
+   "neutral": [
+    "Got the book. Put it in the study."
+   ],
+   "disliked": [
+    "I've read plenty already. Pass this to someone else."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A war manual! I've searched for this.",
+    "Great book, I'll learn a lot from it."
+   ],
+   "liked": [
+    "Thanks, I'll study it properly."
+   ],
+   "neutral": [
+    "Put the book there, I'll read later."
+   ],
+   "disliked": [
+    "My eyes are still recovering, reading must wait."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text? I've wanted this for ages!",
+    "Histories, perfect timing. I'll study them well."
+   ],
+   "liked": [
+    "Books, thank you for choosing carefully."
+   ],
+   "neutral": [
+    "Noted. Put them in the study."
+   ],
+   "disliked": [
+    "I've read these already; no need to send more."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military book? Great, I wanted to reread one!",
+    "Histories, good. Now I have something to chew on."
+   ],
+   "liked": [
+    "Good book, thanks. I'll return it after reading."
+   ],
+   "neutral": [
+    "Book received. Put it in the study."
+   ],
+   "disliked": [
+    "Too many books, my room's full. Leave it here for now."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books? I fall asleep reading! Thanks anyway!",
+    "Why not read it to me? Haha!"
+   ],
+   "liked": [
+    "Books, sure, I'll flip through them when free."
+   ],
+   "neutral": [
+    "Got the books, put them on the shelf."
+   ],
+   "disliked": [
+    "These books don't hold my interest, give them to Gongjin."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Reading makes me sleepy, take them back!",
+    "Reading's too dull, I'd rather train with a blade."
+   ],
+   "liked": [
+    "Books, fine, I'll flip through one if I'm bored."
+   ],
+   "neutral": [
+    "Got the books. Thanks."
+   ],
+   "disliked": [
+    "I can't get through these, give them to someone who cares."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military book! I can study the Yidao tactics, great!",
+    "I've been looking for this book, thanks so much!"
+   ],
+   "liked": [
+    "Thanks for the book, I'll read it carefully."
+   ],
+   "neutral": [
+    "Got the book. I'll flip through it when I can."
+   ],
+   "disliked": [
+    "Books... I read too slowly, but thanks."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books? I'm a warrior, leave reading to others!",
+    "I skim war books, don't expect me to study!"
+   ],
+   "liked": [
+    "War books, sure, I flip through them now and then."
+   ],
+   "neutral": [
+    "Books, thanks. Just leave them there."
+   ],
+   "disliked": [
+    "I read too slowly. Better give these to someone else."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good book! Just what I wanted to read.",
+    "Haven't read this one yet. Thanks for finding it."
+   ],
+   "liked": [
+    "Books are good for idle hours."
+   ],
+   "neutral": [
+    "Book received. Put it on the shelf."
+   ],
+   "disliked": [
+    "Reading is too slow for my taste."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military book? I was just looking for this!",
+    "Great book! I'll study it thoroughly."
+   ],
+   "liked": [
+    "Books, thanks. I'll read them."
+   ],
+   "neutral": [
+    "Got the book. I'll put it in the study."
+   ],
+   "disliked": [
+    "I've read plenty. Thanks, keep it for yourself."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A great book! I've wanted this.",
+    "Interesting, I'll read it slowly."
+   ],
+   "liked": [
+    "Books, I might flip through them."
+   ],
+   "neutral": [
+    "Books received, leave them on the desk."
+   ],
+   "disliked": [
+    "These books give me headaches, keep them."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I've been wanting this one, you really get me.",
+    "Military and history books, plenty to keep me busy. Thanks!"
+   ],
+   "liked": [
+    "I've got the books, I'll read them when I can."
+   ],
+   "neutral": [
+    "Books received, thank you."
+   ],
+   "disliked": [
+    "These books are too thick, I get tired reading them."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great books! Every envoy should read these.",
+    "Ha, I'll read this on the road, perfect!"
+   ],
+   "liked": [
+    "Nice book, I can flip through it on the road."
+   ],
+   "neutral": [
+    "Thanks, I'll put the book in my bag."
+   ],
+   "disliked": [
+    "This book is too thick, I'd never finish it."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! Just the military text I wanted.",
+    "Rare classic, I'll study it thoroughly."
+   ],
+   "liked": [
+    "I'll take this book and skim it later."
+   ],
+   "neutral": [
+    "Hmm, put it on the shelf."
+   ],
+   "disliked": [
+    "I've read plenty of these already, thanks."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war book! I'll study it well, thanks!",
+    "History books! Full of hero tales, I love it!"
+   ],
+   "liked": [
+    "Books, thanks. I'll flip through them later."
+   ],
+   "neutral": [
+    "Got the books. Put them on the shelf."
+   ],
+   "disliked": [
+    "I can't focus on books. Give them to scholars."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I was just looking for this book, perfect timing!",
+    "Classics like this are treasures, I must read them."
+   ],
+   "liked": [
+    "Book received, I'll flip through it when free."
+   ],
+   "neutral": [
+    "Book received, put it on the shelf."
+   ],
+   "disliked": [
+    "Too many books for me to finish, keep it yourself."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "History books! My favorite. Thank you!",
+    "Military texts too? You really know me!"
+   ],
+   "liked": [
+    "Good books. I'll read them when I have time."
+   ],
+   "neutral": [
+    "Put the books over there, thanks."
+   ],
+   "disliked": [
+    "I can't read this many books. Give them to someone else."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books? Military ones are fine, the rest not so much.",
+    "This book's thick as a brick, give it to my brother."
+   ],
+   "liked": [
+    "Books, sure, I'll flip through them when free."
+   ],
+   "neutral": [
+    "Got the book, leave it over there."
+   ],
+   "disliked": [
+    "I can't get into books, give it to someone else."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military book? I was just looking for one!",
+    "Great book! I'm starting tonight, no sleep!"
+   ],
+   "liked": [
+    "Thanks for the book, I'll return it when done."
+   ],
+   "neutral": [
+    "Book received, thanks."
+   ],
+   "disliked": [
+    "I'm not in the mood for reading, I'll set it aside."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books? Wonderful, I was hoping for something to read!",
+    "History books help me learn how others kept their towns safe."
+   ],
+   "liked": [
+    "Books, nice. I'll read a few pages when I can. Thanks."
+   ],
+   "neutral": [
+    "Books, huh. I'll get to them eventually."
+   ],
+   "disliked": [
+    "Those books look heavy. I'll take the thought, thanks."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! This is treasure, I've been missing this one!",
+    "I love war and history books, this suits me perfectly!"
+   ],
+   "liked": [
+    "I'll keep the book and read it when I can."
+   ],
+   "neutral": [
+    "Alright, I'll take the book. Thanks."
+   ],
+   "disliked": [
+    "I can't read them all, but thanks anyway."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military book! I've searched for this!",
+    "History teaches the most, you know me well!"
+   ],
+   "liked": [
+    "Books, nice. I'll read them."
+   ],
+   "neutral": [
+    "Put the books there, thanks."
+   ],
+   "disliked": [
+    "Too many books, but I appreciate it."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A war manual! I've wanted this for ages.",
+    "Rare histories, they help me plan every detail."
+   ],
+   "liked": [
+    "Thanks, I'll study these carefully."
+   ],
+   "neutral": [
+    "Books received, I'll shelve them."
+   ],
+   "disliked": [
+    "I've read most of these, you take this one."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Classics! I've been hunting for this one, how did you know?",
+    "History books? Excellent, I was hoping to dig into one."
+   ],
+   "liked": [
+    "Books, good. I'll leaf through them when I can."
+   ],
+   "neutral": [
+    "Got the books. Put them in the study."
+   ],
+   "disliked": [
+    "I've read plenty already, my eyes would give out. Thanks anyway."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I barely read, just read it to me.",
+    "Scriptures are beyond me, thanks anyway."
+   ],
+   "liked": [
+    "Books, thanks, I'll pass them to a reader."
+   ],
+   "neutral": [
+    "Books received, I'll leave them aside."
+   ],
+   "disliked": [
+    "These books are too thick, I'd fall asleep."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books? Treasure! I'll read them properly!",
+    "Military books, just what I wanted, thanks!"
+   ],
+   "liked": [
+    "Hm, nice books, I'll skim them when free."
+   ],
+   "neutral": [
+    "Books, just put them over there."
+   ],
+   "disliked": [
+    "I can't get through books, the print's too small. Keep them."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text? I love reading these, wonderful!",
+    "History books! I enjoy reading people between the lines."
+   ],
+   "liked": [
+    "Books, I'll take them. I'll browse when I'm free."
+   ],
+   "neutral": [
+    "Books received. Shelve them, thank you."
+   ],
+   "disliked": [
+    "Too thick for me, I can't get through it. Keep it yourself."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military book! I love these, maybe a trick I can use!",
+    "Great book! More new tactics to think about!"
+   ],
+   "liked": [
+    "Thanks, I'll read this book properly."
+   ],
+   "neutral": [
+    "Got the book, thanks."
+   ],
+   "disliked": [
+    "I doubt I'd get through this one, give it to someone else."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Histories! Exactly my taste, thank you!",
+    "I love military and classic texts, this is thoughtful!"
+   ],
+   "liked": [
+    "Books received, I'll remember your kindness."
+   ],
+   "neutral": [
+    "Just leave the books, I'll browse them later."
+   ],
+   "disliked": [
+    "I have enough books already, let's skip this one."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I fall asleep after one page, don't give me these!",
+    "Pages of old words, my eyes hurt. Take them away!"
+   ],
+   "liked": [
+    "Books, thanks. I'll skim them when I have time."
+   ],
+   "neutral": [
+    "Got the books, just leave them there."
+   ],
+   "disliked": [
+    "I can't get through these. Keep them for yourself."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military text! I've been looking for this!",
+    "Good book. I'll read it tonight."
+   ],
+   "liked": [
+    "Books, thank you. I'll read it properly."
+   ],
+   "neutral": [
+    "Got the book. Thanks."
+   ],
+   "disliked": [
+    "I read slowly. Keep it for yourself."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Military books? Can't read well, but nice!",
+    "History books? I'll take them, thanks for coming!"
+   ],
+   "liked": [
+    "Books, thanks. I'll flip through them someday."
+   ],
+   "neutral": [
+    "Books, thanks. Put them aside."
+   ],
+   "disliked": [
+    "Too much text for me. Keep these."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual? I'll study it thoroughly!",
+    "Good book, I'll compare it with my battle tactics!"
+   ],
+   "liked": [
+    "Thanks, I'll take the book and skim it sometime."
+   ],
+   "neutral": [
+    "Alright, leave the book there, I'll look later."
+   ],
+   "disliked": [
+    "The book's too thick, I can't get through it. Keep it."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Books! I love reading them. Let me see what you found.",
+    "Reading brings wisdom. I'll study these histories."
+   ],
+   "liked": [
+    "Thank you for the book. I'll read it when I can."
+   ],
+   "neutral": [
+    "Book received. Put it on the shelf."
+   ],
+   "disliked": [
+    "I can't get through these. Give them to someone else."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? So thick, they put me to sleep!",
+    "War books? Just read them to me instead!"
+   ],
+   "liked": [
+    "Books, fine. I'll flip through them."
+   ],
+   "neutral": [
+    "Books? Leave them, maybe later."
+   ],
+   "disliked": [
+    "Books... I can't sit still long enough to read."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! I'll read every page.",
+    "Military and history texts, exactly what I wanted!"
+   ],
+   "liked": [
+    "Books, thanks for being so thoughtful."
+   ],
+   "neutral": [
+    "Got the books, put them on the shelf."
+   ],
+   "disliked": [
+    "I've read this one already, I'll set it aside."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war book? I prefer real battles, but I'll keep it.",
+    "This book's so thick, I'd fall asleep after a page."
+   ],
+   "liked": [
+    "Books, thanks. I'll show them to the strategist."
+   ],
+   "neutral": [
+    "Books, got them. Thanks."
+   ],
+   "disliked": [
+    "I can't get through books, give them to someone who can."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love reading these, thank you!",
+    "History books? You really know me!"
+   ],
+   "liked": [
+    "Books to read, I'll treasure them."
+   ],
+   "neutral": [
+    "Books received, thank you."
+   ],
+   "disliked": [
+    "Nice books, but I have no time to read now."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "History books! I love reading, thank you!",
+    "Classics! I'll study every page, thanks!"
+   ],
+   "liked": [
+    "Books, nice. I'll flip through them sometime."
+   ],
+   "neutral": [
+    "Books received. Put them on the shelf."
+   ],
+   "disliked": [
+    "These are too thick, they'd put me to sleep."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military manual! I was hoping to find this!",
+    "Great book! I'll study it when I can, thanks!"
+   ],
+   "liked": [
+    "Nice book, thanks. I'll flip through it when I have time."
+   ],
+   "neutral": [
+    "Got the book, thanks."
+   ],
+   "disliked": [
+    "I can't get into books much. I'll set it aside, thanks."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "I've wanted this book forever! How did you know?",
+    "Lovely smell of old pages. I love reading by lamplight."
+   ],
+   "liked": [
+    "Books are good for idle hours. Thanks."
+   ],
+   "neutral": [
+    "Got the book. I'll put it on the shelf."
+   ],
+   "disliked": [
+    "Thick books make my head hurt. You keep this one."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've wanted this book! It sharpens my reading of events.",
+    "History or strategy, I love them both. Thank you."
+   ],
+   "liked": [
+    "I'll take the book and read it when I can."
+   ],
+   "neutral": [
+    "Put the book over there, I'll read it later."
+   ],
+   "disliked": [
+    "Such thick books tire me. Keep it yourself."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military text! I've been looking for this, thanks!",
+    "Good book, I'll learn a lot from it!"
+   ],
+   "liked": [
+    "I'll take the book and read it when I'm free."
+   ],
+   "neutral": [
+    "Alright, I'll put it on the shelf."
+   ],
+   "disliked": [
+    "I don't read much, give it to someone who does."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A war manual! I've been looking for this!",
+    "History books, my favorite. I won't forget this!"
+   ],
+   "liked": [
+    "Books. I'll flip through them when I'm free."
+   ],
+   "neutral": [
+    "I'll set the books aside. Thanks."
+   ],
+   "disliked": [
+    "Scriptures put me to sleep. Give them to a scholar."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Military and history books, just what I wanted!",
+    "Every word is precious, I'll study them well."
+   ],
+   "liked": [
+    "Books, I'll take them. Thank you."
+   ],
+   "neutral": [
+    "Mm, I'll keep the books. Thanks."
+   ],
+   "disliked": [
+    "These are too thick, I can't read long. Leave them."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A book! I've wanted this one for ages!",
+    "Military or history books, I need these, thanks!"
+   ],
+   "liked": [
+    "Having books nearby feels reassuring."
+   ],
+   "neutral": [
+    "Books, I'll take them and read when I can."
+   ],
+   "disliked": [
+    "I can't remember books anyway, give it to someone else."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? So thick, I'd fall asleep!",
+    "War books? Ha, I like real battles better!"
+   ],
+   "liked": [
+    "Books, sure. I'll glance at it. Thanks."
+   ],
+   "neutral": [
+    "Got the book. Put it over there."
+   ],
+   "disliked": [
+    "Reading's too slow. I can't stick with it."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great book! I love history texts.",
+    "This military book is brilliant, I'll read it!"
+   ],
+   "liked": [
+    "Good book, I'll read it slowly."
+   ],
+   "neutral": [
+    "Thanks, I'll take the book."
+   ],
+   "disliked": [
+    "I rarely read this kind, find someone else."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text, just what I was looking for!",
+    "History books are my favorite, I'll read it closely."
+   ],
+   "liked": [
+    "A book, I'll keep it. Thanks for the effort."
+   ],
+   "neutral": [
+    "Got the book, I'll flip through it later."
+   ],
+   "disliked": [
+    "It's too long for me to get through, let's skip it."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Military and history books! Exactly my taste.",
+    "Great books! I love reading these. Thank you."
+   ],
+   "liked": [
+    "Good books. I'll read them carefully."
+   ],
+   "neutral": [
+    "Put them on the shelf. Thanks."
+   ],
+   "disliked": [
+    "I've read plenty already. Give them to someone else."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I was looking for this one, thanks!",
+    "Great book! I want to see old battle tactics!"
+   ],
+   "liked": [
+    "Books, fine. I'll glance through it."
+   ],
+   "neutral": [
+    "Got the book, thanks."
+   ],
+   "disliked": [
+    "Books... I can't get into them. Give it to a scholar."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A good book! I love reading, I'll study this one.",
+    "I enjoy both military and history books, you know me well."
+   ],
+   "liked": [
+    "Thanks for the book, I'll read it when I can."
+   ],
+   "neutral": [
+    "I have the book, I'll leave it on my desk."
+   ],
+   "disliked": [
+    "I've read most of these already, give it to someone who needs it."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Military texts, exactly my kind of reading!",
+    "Good book, neat writing, I'll study it."
+   ],
+   "liked": [
+    "Good books, thanks for choosing them."
+   ],
+   "neutral": [
+    "Books received, I'll read them sometime."
+   ],
+   "disliked": [
+    "I don't read these much, but thanks."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great book! I was looking for this one.",
+    "Classics and histories, I'll treasure this."
+   ],
+   "liked": [
+    "Books, nice. Thanks for the thought."
+   ],
+   "neutral": [
+    "Got the book, I'll skim it when free."
+   ],
+   "disliked": [
+    "Books... I read slowly, but thanks."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great! I've searched for this forever. How'd you know?",
+    "Classics, my favorite! Let's talk about it sometime."
+   ],
+   "liked": [
+    "I've got the book, I'll study it properly. Thanks."
+   ],
+   "neutral": [
+    "Just put the book on the shelf. Thank you."
+   ],
+   "disliked": [
+    "I've read this one already. Find another, but thanks."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've hunted for this book forever! Thanks!",
+    "A great book! I can't wait to read it."
+   ],
+   "liked": [
+    "Books are always useful. Thanks."
+   ],
+   "neutral": [
+    "I'll keep the book. Thanks."
+   ],
+   "disliked": [
+    "I've read plenty like this. Keep it."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Scriptures! I love these, thank you!",
+    "I haven't read this one. You really know me."
+   ],
+   "liked": [
+    "Book received. I'll go through it later."
+   ],
+   "neutral": [
+    "Got the book, thanks. Just leave it there."
+   ],
+   "disliked": [
+    "Too thick for me. Better give it to someone else."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good military texts! I'll study the discipline and tactics.",
+    "This is just what I needed. Thanks for thinking of me."
+   ],
+   "liked": [
+    "I'll take the book and read it when I have time."
+   ],
+   "neutral": [
+    "I'll take the book. Thanks."
+   ],
+   "disliked": [
+    "I read slowly, but I appreciate the gift."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military book? I was looking for one, you know me well!",
+    "Excellent book! My family has many, but not this one."
+   ],
+   "liked": [
+    "A book, thank you. I'll read it properly."
+   ],
+   "neutral": [
+    "Put the book in the study, I'll read it when I can."
+   ],
+   "disliked": [
+    "Too many books, I can't get through them. Keep it."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? Great, show me any good stories!",
+    "Histories? I love flipping through these, hand it over!"
+   ],
+   "liked": [
+    "Books, thanks. I'll flip through them sometime."
+   ],
+   "neutral": [
+    "Books, huh. Just put them over there."
+   ],
+   "disliked": [
+    "I can't get through books. Better not send them."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A great book! I've wanted this military text for ages!",
+    "I love classics, you picked well!"
+   ],
+   "liked": [
+    "Books, nice. I'll read them later."
+   ],
+   "neutral": [
+    "Got the book. Thanks."
+   ],
+   "disliked": [
+    "I don't have time for reading. Keep it."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've wanted this book forever! Lend me it.",
+    "Great book, far more fun than battle."
+   ],
+   "liked": [
+    "Books, nice to read when I have time."
+   ],
+   "neutral": [
+    "Thanks, I'll keep the book."
+   ],
+   "disliked": [
+    "Too thick for me, take it back."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great book! I've been looking for war texts!",
+    "This looks solid, I'll read it properly later!"
+   ],
+   "liked": [
+    "Books, nice, I'll keep one."
+   ],
+   "neutral": [
+    "Put the books over there. Thanks."
+   ],
+   "disliked": [
+    "I can't get through these, keep them."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Military books? Hand them over, I want to learn tactics!",
+    "Scriptures too, I'll chew through them slowly!"
+   ],
+   "liked": [
+    "Books, yeah, thanks, I'll flip through them when free."
+   ],
+   "neutral": [
+    "Got the books, just set them aside."
+   ],
+   "disliked": [
+    "These books are too thick, I'd fall asleep. Leave them to the strategist."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I haven't read this one yet. Perfect.",
+    "Military and history books, you know what I enjoy."
+   ],
+   "liked": [
+    "I'll take the books and skim them when I can."
+   ],
+   "neutral": [
+    "Thanks, put the books on the shelf."
+   ],
+   "disliked": [
+    "These aren't my kind of books. Keep them."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books? I don't read much, but war books are good!",
+    "Nice book! I'll show it to the strategist, he'll love it."
+   ],
+   "liked": [
+    "Books, alright, I'll read it slowly."
+   ],
+   "neutral": [
+    "Got the book, thanks, I'll keep it in my tent."
+   ],
+   "disliked": [
+    "Books... I can't sit still, I'd rather go drill the troops."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military book! I was looking for this. How'd you know?",
+    "Great book! I'll study those tactics closely. Thanks!"
+   ],
+   "liked": [
+    "Good book. I'll read it properly, thanks."
+   ],
+   "neutral": [
+    "Books, huh. Put it on the shelf. I'll flip through it later."
+   ],
+   "disliked": [
+    "I've read plenty already. Not this one, but I appreciate it."
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Classics and histories, treasures! I'll study them.",
+    "Military texts too? Exactly what I was looking for!"
+   ],
+   "liked": [
+    "Books, good. I'll read them when I have time."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Reading isn't my strength. Pass these on."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Military books! I was hoping for something to read!",
+    "History books! Thanks, you thought of everything!"
+   ],
+   "liked": [
+    "Books, nice. I'll flip through them when I can."
+   ],
+   "neutral": [
+    "Books, huh. Put them on the table."
+   ],
+   "disliked": [
+    "Reading too much makes my eyes sore. Keep them."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war manual! Just what I lacked, thanks!",
+    "Great book! I'll study it, it'll help with tactics."
+   ],
+   "liked": [
+    "Books, I'll take it and look through it sometime."
+   ],
+   "neutral": [
+    "Put the book there. I'll read it later. Thanks."
+   ],
+   "disliked": [
+    "I'm no bookworm. Leave these for the scholars, sorry."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Scriptures! I was just looking for these.",
+    "This book has good points, I'll study it."
+   ],
+   "liked": [
+    "Good book, I'll flip through it when free."
+   ],
+   "neutral": [
+    "Hm, I'll take the book, thanks."
+   ],
+   "disliked": [
+    "I can't get into this kind of book."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military book! Let me flip through it!",
+    "Great book! I'll come back to discuss it."
+   ],
+   "liked": [
+    "Got the book. I'll read it when I have time."
+   ],
+   "neutral": [
+    "A book, got it. Thanks."
+   ],
+   "disliked": [
+    "Too many books to read. Thanks, but keep it."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I can barely read, but thanks, I'll take it!",
+    "I can't read these, but my strategist can!"
+   ],
+   "liked": [
+    "Books, sure. Thanks, just leave it there."
+   ],
+   "neutral": [
+    "Got the book, thanks."
+   ],
+   "disliked": [
+    "Too many words for me. Keep it, you read it."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This military book is just what I wanted! Reading helps.",
+    "A great book! Lessons on winning hearts are all in here."
+   ],
+   "liked": [
+    "Books are good. I'll read them when free."
+   ],
+   "neutral": [
+    "Book received. I'll shelve it."
+   ],
+   "disliked": [
+    "Too much reading tires me. I prefer seeing things firsthand."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I've been wanting this one! Thanks, I'll study it well.",
+    "Military texts, exactly my thing, lots to learn!"
+   ],
+   "liked": [
+    "Got the book, I'll read it when I have time, thanks."
+   ],
+   "neutral": [
+    "Books, put them on the shelf, thanks."
+   ],
+   "disliked": [
+    "Too thick, I can't get through it, keep it for yourself."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! Histories and strategy, my lifelong joy.",
+    "I've been wanting this one. How did you know?"
+   ],
+   "liked": [
+    "A good book. I'll read it slowly."
+   ],
+   "neutral": [
+    "Book received. It goes in the study."
+   ],
+   "disliked": [
+    "I've read enough. Give this to the young ones."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A war manual! I'll study this for new tricks!",
+    "Stories of brave women in history? My favorite!"
+   ],
+   "liked": [
+    "Books, fine. I'll flip through when I'm free."
+   ],
+   "neutral": [
+    "Books received, thanks. Set them aside."
+   ],
+   "disliked": [
+    "I can't stomach books. The print's too small. Keep them."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A war manual! I've been looking for this!",
+    "Good books. I'll study them properly."
+   ],
+   "liked": [
+    "Books, thanks for picking this. I'll flip through it."
+   ],
+   "neutral": [
+    "The book's yours to give, thanks."
+   ],
+   "disliked": [
+    "Scriptures don't hold my attention. Keep it yourself."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military manual! I was just looking for this!",
+    "Great book, I'll study it thoroughly soon!"
+   ],
+   "liked": [
+    "I've got the book, I'll flip through it when free."
+   ],
+   "neutral": [
+    "Book received, I'll read it at my desk slowly."
+   ],
+   "disliked": [
+    "I don't read much, better give it to the scholars."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "I've wanted this book for ages. You understand me.",
+    "Full of learning. I'll read it carefully."
+   ],
+   "liked": [
+    "Books. I'll keep it. Read a few pages too."
+   ],
+   "neutral": [
+    "Thank you. Put the books in the study."
+   ],
+   "disliked": [
+    "I can't get into these books. Keep them."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "War books! I love these, can't stop reading!",
+    "History books too? You know me well, thanks!"
+   ],
+   "liked": [
+    "Got the books, I want more reading lately."
+   ],
+   "neutral": [
+    "Books, just put them over there. Thanks."
+   ],
+   "disliked": [
+    "I've read plenty already, let's skip today."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war book! Just what I needed.",
+    "Good reading. I'll study it later!"
+   ],
+   "liked": [
+    "Books. Nice, I'll keep them."
+   ],
+   "neutral": [
+    "I'll take the book. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "I don't read much. Give it to someone who does."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great book! I was just wanting to reread a war text!",
+    "History books, my favorite, thanks for finding them!"
+   ],
+   "liked": [
+    "Books, thank you, I'll read them carefully."
+   ],
+   "neutral": [
+    "Right, I'll shelve these for now."
+   ],
+   "disliked": [
+    "These are too dry for me right now, take them back."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Military books? Treasure, I'll study them!",
+    "History books, full of how to read the wind. Fun!"
+   ],
+   "liked": [
+    "Hm, decent books. I'll skim them sometime."
+   ],
+   "neutral": [
+    "Books, got it. Thanks."
+   ],
+   "disliked": [
+    "Reading makes my eyes sore. Keep them."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A military book? Perfect, thanks!",
+    "I've been wanting to read this, appreciate it!"
+   ],
+   "liked": [
+    "Nice book, I'll skim it when I can."
+   ],
+   "neutral": [
+    "Books, set them aside. Thanks."
+   ],
+   "disliked": [
+    "Too many words, makes me dizzy. Keep it yourself."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love reading, I'll read this one right away!",
+    "Military and history books are treasures, you get me!"
+   ],
+   "liked": [
+    "Good book, I'll leaf through it when I can."
+   ],
+   "neutral": [
+    "Got the book, put it on the shelf."
+   ],
+   "disliked": [
+    "Books... I'm a bit tired of reading, I'll keep it aside."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "I've wanted this book for ages, perfect!",
+    "History books help me remember old lessons, thanks!"
+   ],
+   "liked": [
+    "A good book, I'll read it properly."
+   ],
+   "neutral": [
+    "Thanks for the book."
+   ],
+   "disliked": [
+    "I can't get through many books, keep it."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military treatise! I've been wanting this one!",
+    "History books, perfect. I can read between watches!"
+   ],
+   "liked": [
+    "Good book. I'll flip through it when I can, thanks."
+   ],
+   "neutral": [
+    "Book received. Put it on the shelf."
+   ],
+   "disliked": [
+    "I don't read much. I'll leave this one aside, thanks."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Books? I'm always fighting, no time to read, keep them.",
+    "That's thick, I won't finish it, just put it aside!"
+   ],
+   "liked": [
+    "Books, I'll flip through them when I have time, thanks."
+   ],
+   "neutral": [
+    "Book received, thanks."
+   ],
+   "disliked": [
+    "I can't make sense of books, you read them."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A war manual? Perfect, I'll learn new moves!",
+    "This one has pictures and words. I love it!"
+   ],
+   "liked": [
+    "Books, nice. I'll flip through them. Thanks."
+   ],
+   "neutral": [
+    "Books. Put them over there, thanks."
+   ],
+   "disliked": [
+    "I don't like reading. Too many words make me dizzy."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text! Exactly what I was missing.",
+    "Good book! More reading means fewer losses in battle."
+   ],
+   "liked": [
+    "Books, thanks for remembering I like to read."
+   ],
+   "neutral": [
+    "I'll keep the book, I'll read it when free."
+   ],
+   "disliked": [
+    "Too thick for me, you keep it and read it."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Classics and strategy books, my favorites!",
+    "History books never bore me. Thanks for finding these."
+   ],
+   "liked": [
+    "Books, I'll read them carefully. Thank you."
+   ],
+   "neutral": [
+    "Books received, thanks."
+   ],
+   "disliked": [
+    "I've read most of these already. Keep it, thanks."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Books! I love good books, great for debating.",
+    "Haven't read this one. Lend it to me, we'll argue after!"
+   ],
+   "liked": [
+    "Got the book. I'll read it and point out errors."
+   ],
+   "neutral": [
+    "A book, huh. Leave it there, I'll read it sometime."
+   ],
+   "disliked": [
+    "Too many words make my eyes hurt. Keep it, thanks."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! I've long wanted this war text.",
+    "History teaches the most, thank you for this."
+   ],
+   "liked": [
+    "A good book, I'll read it carefully."
+   ],
+   "neutral": [
+    "I'll keep the book. Thanks."
+   ],
+   "disliked": [
+    "I've already read this one, no need to send more."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Scriptures and manuals, my favorites!",
+    "Good book! How'd you know I wanted this?"
+   ],
+   "liked": [
+    "Books, nice. I'll read it properly."
+   ],
+   "neutral": [
+    "A book. Got it."
+   ],
+   "disliked": [
+    "I can't get into these. Just leave it."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! I love reading classics, thanks!",
+    "This book suits me well, I'll study it closely."
+   ],
+   "liked": [
+    "Books, I'll read them when I can. Thanks."
+   ],
+   "neutral": [
+    "Got the book, put it on the shelf."
+   ],
+   "disliked": [
+    "I've read plenty of these, give it to someone else."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A military book! I'll read it right away.",
+    "Books! I love these, thank you!"
+   ],
+   "liked": [
+    "A book, thanks. I'll read it slowly."
+   ],
+   "neutral": [
+    "Okay, I'll take the book. Thanks."
+   ],
+   "disliked": [
+    "Books... reading is slow. I prefer seeing things firsthand."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! Exactly what I need.",
+    "This is well written. I'm keeping it!"
+   ],
+   "liked": [
+    "Got the book. I'll read it soon."
+   ],
+   "neutral": [
+    "Book received. Thanks."
+   ],
+   "disliked": [
+    "I don't read much. Keep this one."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! I've been missing this one, thanks!",
+    "I've wanted to read this, perfect timing."
+   ],
+   "liked": [
+    "Got the book, I'll flip through it when free."
+   ],
+   "neutral": [
+    "Right, I'll take the book, thanks."
+   ],
+   "disliked": [
+    "Too thick for me, keep it yourself."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great book! I've wanted to read this.",
+    "These classics suit me, I can read in peace."
+   ],
+   "liked": [
+    "Thanks, I'll keep these books."
+   ],
+   "neutral": [
+    "Leave the books there, I'll read later."
+   ],
+   "disliked": [
+    "I've read enough, give these to someone else."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great book! I've been wanting this one!",
+    "A military text? Exactly what I was after!"
+   ],
+   "liked": [
+    "Got the book, thanks, I'll really dig into it."
+   ],
+   "neutral": [
+    "I've got the book, put it on the shelf."
+   ],
+   "disliked": [
+    "Books... I read slowly. You should keep it, sorry."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A military text! I was just looking for this one!",
+    "History books, my favorite. Thank you so much!"
+   ],
+   "liked": [
+    "Good, I'll read it when I have time."
+   ],
+   "neutral": [
+    "Thanks, I'll put it on the shelf."
+   ],
+   "disliked": [
+    "Scriptures... I just can't focus on them lately."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good books! I was short on reading.",
+    "Military texts are useful, I'll remember this!"
+   ],
+   "liked": [
+    "Books, I'll flip through them when free."
+   ],
+   "neutral": [
+    "Got the books, I'll put them on the shelf."
+   ],
+   "disliked": [
+    "Too many books, I can't get through them."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great books! Now I've got new material to argue with!",
+    "Perfect, I'll find a hundred holes in these histories!"
+   ],
+   "liked": [
+    "I'll take the book and check for mistakes."
+   ],
+   "neutral": [
+    "Books, sure. I'll read them when I can."
+   ],
+   "disliked": [
+    "I've read enough; books might win the argument. Give it away."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A great book! Tonight's reading sorted.",
+    "History books are the best, you know me well!"
+   ],
+   "liked": [
+    "Books are valuable, thanks for remembering I read."
+   ],
+   "neutral": [
+    "Books, put them on the shelf."
+   ],
+   "disliked": [
+    "Too many books to read, keep these yourself."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "I was looking for this book! I love reading these.",
+    "History books, I enjoy pondering their lessons."
+   ],
+   "liked": [
+    "A book, thanks, I'll flip through it when free."
+   ],
+   "neutral": [
+    "Thanks, I'll put the book on the shelf."
+   ],
+   "disliked": [
+    "Reading too long strains my eyes, no need for this one."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This military book is just what I wanted!",
+    "This history is well written, I'll finish it!"
+   ],
+   "liked": [
+    "A good book. I'll find time to read it."
+   ],
+   "neutral": [
+    "Put the book on the shelf, thanks."
+   ],
+   "disliked": [
+    "Too many words, it makes me dizzy. Never mind."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Books? I can't sit still for those, keep them!",
+    "Scriptures are too dull, give me a spear instead!"
+   ],
+   "liked": [
+    "A military book might be handy to skim."
+   ],
+   "neutral": [
+    "Book received, thanks."
+   ],
+   "disliked": [
+    "I won't read these, give them to someone who will."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I haven't read this one yet! Let me see!",
+    "Books are my favorite. This gift is perfect!"
+   ],
+   "liked": [
+    "Books, good. I'll read them properly."
+   ],
+   "neutral": [
+    "Got the books. Thanks."
+   ],
+   "disliked": [
+    "Too many books for me to finish. I'll leave them."
+   ]
+  }
+ }
+}

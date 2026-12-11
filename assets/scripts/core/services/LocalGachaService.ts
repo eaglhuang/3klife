@@ -5,10 +5,10 @@ import { Faction } from '../config/Constants';
 import { services } from '../managers/ServiceLoader';
 import { SyncActionType } from '../systems/SyncManager';
 import { buildGachaSyncRecord } from '../systems/GachaSyncRecord';
-import { featuredGeneralsOf, isLimitedPoolOpen, limitedPoolAcceptsCurrency, type LimitedPoolWindow } from '../systems/LimitedPoolSchedule';
+import { featuredGeneralsOf, isLimitedPoolOpen, limitedPoolAcceptsCurrency, type LimitedPoolRates, type LimitedPoolWindow } from '../systems/LimitedPoolSchedule';
 import type { GachaCurrencyType } from '../systems/GachaCurrency';
 import { checkWalletBalance, formatInsufficientMessage, QA_STARTER_GACHA_WALLET, STARTER_GACHA_WALLET } from './GachaWalletRules';
-import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool } from '../systems/GachaDraw';
+import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool, type GachaRarity } from '../systems/GachaDraw';
 import { destinyShopCredits, exchangeDestinyShop, pullsToNextDestinyCredit, type DestinyShopBlockReason } from '../systems/DestinyShop';
 import { formatDrawResultText, inferRarityTier } from '../gacha/GachaRarity';
 import { ActionLogStore, type GachaActionType, type GachaCurrencyKey, type GachaHistoryRecord } from './ActionLogStore';
@@ -60,6 +60,8 @@ interface PerformGachaRequest {
     drawCount: number;
     cost: number;
     currencyKey: GachaCurrencyKey;
+    /** 第二種貨幣（紅顏池券＋靈玉拆分扣款）：同一批抽卡一起扣 */
+    secondary?: { currencyKey: GachaCurrencyKey; cost: number };
     generals: GeneralConfig[];
     options?: LocalGachaRollOptions;
 }
@@ -163,6 +165,8 @@ export class LocalGachaService {
     /** 各池保底計數（poolId → 狀態）；各池獨立計數（轉蛋系統 §保底計算）；第一次用到才讀取，避免建構時就碰存檔 */
     private _pityBookCache: GachaPityBook | null = null;
     private _limitedWindows: readonly LimitedPoolWindow[] = [];
+    /** 限定池機率（data/limited-pool-schedule.json 的 rates）；沒有或不合法時限定池退回共用名將池機率 */
+    private _limitedRates: LimitedPoolRates | null = null;
     /** 快取對應的存檔版本號；和存檔端現在的版本不同就代表快取過期 */
     private _syncedRevision: number | undefined;
     /** 舊 localStorage 錢包／保底是否還待遷移（每個實例最多讀一次舊鍵；存檔已有資料時不讀） */
@@ -178,6 +182,17 @@ export class LocalGachaService {
     /** 設定限定池排程（由 data/limited-pool-schedule.json 解析而來）；沒有設定時沒有任何限定池。 */
     public setLimitedPoolWindows(windows: readonly LimitedPoolWindow[]): void {
         this._limitedWindows = [...windows];
+    }
+
+    /** 設定限定池機率（由排程檔的 rates 解析而來）；傳 null 就退回共用名將池機率。 */
+    public setLimitedPoolRates(rates: LimitedPoolRates | null): void {
+        this._limitedRates = rates ? { ...rates } : null;
+    }
+
+    /** 此池抽取用的稀有度機率：限定池用排程檔的 rates，其餘池用共用名將池機率（轉蛋共用一套規則，只換數值）。 */
+    public ratesOf(poolId: string): Readonly<Record<GachaRarity, number>> {
+        const isLimited = this._limitedWindows.some((window) => window.poolId === poolId);
+        return isLimited && this._limitedRates ? this._limitedRates : GACHA_RARITY_RATES;
     }
 
     public isSinglePlayerModeEnabled(): boolean {
@@ -294,6 +309,29 @@ export class LocalGachaService {
             drawCount: resolvedCount,
             cost: resolvedCount,
             currencyKey: 'tickets',
+            generals,
+            options,
+        });
+    }
+
+    /**
+     * 紅顏池券＋靈玉拆分扣款（12/09 PM 裁定）：券與靈玉同一批扣，抽到的武將照常入名冊。
+     * payment.tickets 張券＋payment.gems 靈玉；兩者任一不夠整批不扣。
+     */
+    public async performMixedPoolGacha(
+        poolId: string,
+        drawCount: number,
+        payment: { tickets: number; gems: number },
+        generals: GeneralConfig[],
+        options: LocalGachaRollOptions = {},
+    ): Promise<LocalGachaResultEntry[]> {
+        return this._performGacha({
+            actionType: 'LOCAL_GACHA_PULL',
+            poolId,
+            drawCount: normalizeCount(drawCount),
+            cost: payment.gems,
+            currencyKey: 'gems',
+            secondary: { currencyKey: 'tickets', cost: payment.tickets },
             generals,
             options,
         });
@@ -483,6 +521,7 @@ export class LocalGachaService {
         }
 
         this._assertSufficientCurrency(request.currencyKey, cost);
+        if (request.secondary) this._assertSufficientCurrency(request.secondary.currencyKey, request.secondary.cost);
 
         const nowMs = request.options?.nowMs ?? Date.now();
         const windows = this._limitedWindows;
@@ -494,13 +533,15 @@ export class LocalGachaService {
         const pool = buildGachaPool(candidates, featured);
         const rng = request.options?.rng ?? this._defaultRng;
         let pity = normalizeGachaPity(this._pityBookOf()[request.poolId]);
-        const rates = request.actionType === 'LOCAL_SUPPORT_SUMMON' ? GACHA_MENTOR_RARITY_RATES : GACHA_RARITY_RATES;
+        const rates = request.actionType === 'LOCAL_SUPPORT_SUMMON' ? GACHA_MENTOR_RARITY_RATES : this.ratesOf(request.poolId);
 
         const results: LocalGachaResultEntry[] = [];
+        const pickedThisRun = new Set<GeneralConfig>();
         for (let index = 0; index < drawCount; index++) {
-            const drawn = drawGeneralOnce(pool, pity, rng, rates);
+            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun);
             pity = drawn.nextPity;
             const picked = drawn.item;
+            pickedThisRun.add(picked);
             const clonedGeneral = cloneGeneral(picked);
             const rarityTier = inferRarityTier(clonedGeneral);
 
@@ -523,6 +564,7 @@ export class LocalGachaService {
                 cost,
                 currencyKey: request.currencyKey,
                 localOnly: true,
+                ...(request.secondary ? { secondaryCurrencyKey: request.secondary.currencyKey, secondaryCost: request.secondary.cost } : {}),
                 gachaSync: buildGachaSyncRecord(pity, services().session.bondPoints),
                 results: results.map((entry) => ({
                     id: entry.general.id,
@@ -545,6 +587,7 @@ export class LocalGachaService {
             this._pityBookCache = { ...this._pityBookOf(), [request.poolId]: pity };
             this._persistPityBook();
             this._spendCurrency(request.currencyKey, cost);
+            if (request.secondary) this._spendCurrency(request.secondary.currencyKey, request.secondary.cost);
         };
         if (this._saveStore?.batch) {
             this._saveStore.batch(commit);

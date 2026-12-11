@@ -2,7 +2,7 @@
 /**
  * LifeProtoEntry — 從大廳進入生活層的入口
  *
- * - 大廳左下「生活」鈕（PROG-2-10472）：常駐顯示，文字走 life.entry.enter。
+ * - 大廳左下「生活」鈕（PROG-2-10472）：僅網址帶 ?lifeProto 開發旗標時顯示，正式玩家看不到；文字走 life.entry.enter。
  * - 網址旗標（開發用）：?lifeProto=open（進大廳後自動打開生活層）；?lifeProto=street（自動打開市井大街雛形，PROG-2-10258）。
  * 生活層是蓋在大廳上的全螢幕疊層，返回鈕回大廳就銷毀疊層，大廳本身一個節點都不動。
  */
@@ -10,6 +10,7 @@ import { _decorator, Color, Component, Layers, Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { LifeProtoScene } from './LifeProtoScene';
 import { StreetQHeadProto } from './StreetQHeadProto';
+import { currentStreetEntryState } from './LifeStreetEntry';
 import { fitLabel, makeBox, makeLabel, placeBox } from './LifeUiKit';
 
 const { ccclass } = _decorator;
@@ -59,9 +60,11 @@ export class LifeProtoEntry {
         return queryFlag() !== null;
     }
 
-    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）；旗標只控制自動打開 */
+    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）；旗標只控制自動打開。
+     * 沒有開發旗標（?lifeProto）時不放鈕，正式玩家看不到原型入口。 */
     public static install(canvas: Node): void {
         const flag = queryFlag();
+        if (flag === null) return;
         if (canvas.getChildByName(ENTRY_NODE)) return;
         const t = (k: string): string => services().i18n.t(k);
         const btn = makeBox(canvas, ENTRY_NODE, new Color(70, 110, 170, 235));
@@ -77,7 +80,7 @@ export class LifeProtoEntry {
         const cw = ui?.contentSize.width ?? 1920;
         const ch = ui?.contentSize.height ?? 1080;
         btn.setPosition(-cw / 2 + 12, -ch / 2 + 84, 0);
-        btn.on(Node.EventType.TOUCH_END, () => LifeProtoEntry.open(canvas));
+        btn.on(Node.EventType.TOUCH_END, () => LifeProtoEntry.onEntryTap(canvas));
         // 層級守護：大廳之後才加的面板不會把入口鈕蓋住
         let keeper = canvas.getComponent(LifeProtoEntryKeeper);
         if (!keeper) keeper = canvas.addComponent(LifeProtoEntryKeeper);
@@ -97,6 +100,17 @@ export class LifeProtoEntry {
             (k, ...a) => services().i18n.t(k, ...a),
             () => { if (layer.isValid) layer.destroy(); },
         );
+    }
+
+    /** 「生活」鈕點擊：大街未開放時給白話提示，不開空的生活層 */
+    public static onEntryTap(canvas: Node): void {
+        const state = currentStreetEntryState();
+        const s = services();
+        if (!state.open) {
+            if (state.lockedHintKey) s.event.emit('SHOW_TOAST', { message: s.i18n.t(state.lockedHintKey, ...state.lockedHintArgs), duration: 3 });
+            return;
+        }
+        LifeProtoEntry.open(canvas);
     }
 
     public static open(canvas: Node): void {

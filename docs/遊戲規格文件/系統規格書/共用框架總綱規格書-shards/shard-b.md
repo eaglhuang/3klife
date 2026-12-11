@@ -87,6 +87,7 @@
 | E340～E349 | 劇情（演出）（E34x） | E340 `STORY_NOT_FOUND`、E341 `NOT_TRIGGERABLE`、E342 `NOT_STARTED`、E343 `INVALID_OPTION`、E344 `CHOICE_ALREADY_MADE`、E345 `QUEUE_CONFLICT`、E346 `EFFECT_UNSUPPORTED`、E347 `EFFECT_FAILED`、E348 `STORY_UNAVAILABLE`；E349 保留 | doc_spec_1188 第 11.4 節 |
 | E350～E359 | 任務（E35x） | E350 `DEF_NOT_FOUND`、E351 `NOT_FOUND`、E352 `BAD_STATE`、E353 `GATE_PENDING`、E354 `NOT_READY`、E355 `STEP_MISMATCH`、E356 `ACTOR_INVALID`、E357 `CONDITION_UNMET`、E358 `QUEST_UNAVAILABLE`、E359 `KEY_CONFLICT` | doc_spec_1185 第 11.4 節 |
 | E600～E699 | 技能 | E601～E613（`INVALID_SKILL`、`ALREADY_LEARNED`、`TP_SHORT`、`NO_SLOT`、`APTITUDE_UNMET`、`NOT_INSPIRED`、`LOADOUT_FULL`、`USES_EXHAUSTED`、`CAST_BLOCKED`、`MAX_LEVEL`、`SKILL_UNAVAILABLE`、`HOLDER_NOT_FOUND`、`NOT_LEARNED`） | doc_spec_1187 第 11.4 節 |
+| E700～E799 | 伺服器層（提案，PROG-2-11639，待確認 Q-SRV-03）：E700～E719 同步重演、E720～E749 金流與收據、E750～E769 排行重演、E770～E789 台詞配額 | 見各書碼表 | doc_spec_1609、doc_spec_1610、doc_spec_1611、doc_spec_1612 |
 
 > 讀表規則：任何新框架或新碼先在本表登記範圍，再寫進各框架書第 11.4 節；同一個 E 碼只能有一個 `reason`，`ApiErrors.ts` 是程式側唯一來源（`def('E3xx', ...)`）。第 7 框架人員占用使用 E33x，與錢包的 E301～E303、物品庫存的 E31x 不重疊。
 
@@ -144,6 +145,7 @@
 | `save.commit` | 玩家端非權威欄位的增量補丁（RFC 6902，路徑白名單）；帶 `baseHash`、`saveRev` |
 | `save.full` | 全量上傳（換機、首次連線、`E011` fallback）；Gzip＋Base64，≤5MB |
 | `save.rev` | 只問目前 `saveRev` 與 hash（輕量對帳） |
+| `save.pull` | 衝突（`E011`／`409`）後拉取權威端最新快照與 `anchorHash`（連線版對應 `POST /sync/pull`，見同步 API 規格書 §4.6）；沒有存檔時兩者皆 `null` |
 
 規則：
 1. 權威欄位（5.1 所列）**只能由命令的副作用改變**，不能經 `save.commit` 補丁寫入；補丁白名單分兩類：`clientOwned`（偏好、已讀、收藏、介面）可寫；`critical`（貨幣、庫存、任務、技能、旗標…）補丁一律 `E002 PATCH_PATH_FORBIDDEN`。
@@ -167,6 +169,7 @@ interface IApiClient {
 - 兩個 adapter 必須通過同一份「契約測試」（同一組命令腳本，結果等價），這是保證零修改切換的依據。
 - 既有範例：`GachaApi`／`LocalGachaApi`（`GACHA_API_VERSION=1`，註明「日後換伺服器實作」）與 `IMissionService`／`OfflineMissionService`，都已是同樣模式；本章把它們統一成同一個 `IApiClient`，現有 DTO 保留為各命令的 `args／result`。
 - 模式切換設定：`api.mode = local | remote | hybrid`（hybrid＝只有存檔與帳號走遠端，用於逐步上線）。
+- **12/11 擴充（PROG-2-11639，doc_spec_1608 第 4 章）**：`hybrid` 改為「玩法命令永遠由本機 adapter 即時回應；遠端只處理 A 級命令（金流、正式轉蛋、排行結算）、存檔對帳與 B 級命令的事後重演」，並定為 Web 與原生的正式上線預設值；`remote` 只留給測試。理由：5.6 的「等回應再更新」若套在遠端，每次點擊都會卡網路。
 
 ### 5.9 現有程式盤點：直接改重要數值或直接寫存檔之處（遷移清單與優先序）
 

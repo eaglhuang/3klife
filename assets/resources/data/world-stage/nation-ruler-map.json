@@ -1,0 +1,19 @@
+{
+  "_comment": "國 id（NATION_DEFS）→ 君主個人 id（lord visit 台詞鍵用）；rulerName 對照 lord-personality.json",
+  "nations": {
+    "wei": "cao_cao",
+    "shu": "liu_bei",
+    "wu": "sun_quan",
+    "yuan": "yuan_shao",
+    "liuzhang": "liu_zhang",
+    "mateng": "ma_teng",
+    "lvbu": "lu_bu",
+    "nanman": "meng_huo",
+    "dongzhuo": "dong_zhuo",
+    "sunjian": "sun_jian",
+    "liubiao": "liu_biao",
+    "gongsunzan": "gongsun_zan",
+    "taoqian": "tao_qian",
+    "kongrong": "kong_rong"
+  }
+}
