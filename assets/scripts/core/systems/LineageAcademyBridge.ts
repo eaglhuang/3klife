@@ -102,11 +102,50 @@ export function pickAcademyPoolFactors(
         const prev = best.get(id);
         if (!prev || f.stars > prev.stars) best.set(id, { color: f.color, key: f.key, stars: f.stars, sourceId });
     }
-    return Array.from(best.values()).sort((a, b) => {
+    return sortPoolFactors(Array.from(best.values()));
+}
+
+function sortPoolFactors(list: LineageAcademyPoolFactor[]): LineageAcademyPoolFactor[] {
+    return list.sort((a, b) => {
         if (b.stars !== a.stars) return b.stars - a.stars;
         if (a.color !== b.color) return a.color < b.color ? -1 : 1;
         return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
     });
+}
+
+/** 父母一方的最小形狀：只需要 id 與結業因子（武將 GeneralConfig 皆相容） */
+export interface LineageAcademyParentLike {
+    readonly id?: unknown;
+    readonly academyGraduationFactors?: readonly unknown[] | null;
+}
+
+/**
+ * 由父母（可能是學府結業者）組出道場傳承輸入，只帶「結業因子進池」部分。
+ * 師恩等級不存在武將身上（學府紀錄結業後即清），所以這裡不帶師恩；要師恩請用結算結果走 buildLineageAcademyInput。
+ * 兩位父母的同色同鍵因子取最高星；沒有任何可進池因子時回傳 EMPTY（與舊行為完全相同）。
+ */
+export function buildLineageAcademyPoolInput(
+    parents: readonly (LineageAcademyParentLike | null | undefined)[],
+    config: LineageAcademyBridgeConfig = LINEAGE_ACADEMY_BRIDGE_CONFIG,
+): LineageAcademyInput {
+    const best = new Map<string, LineageAcademyPoolFactor>();
+    for (const parent of parents) {
+        if (!parent || typeof parent !== 'object') continue;
+        const sourceId = typeof parent.id === 'string' ? parent.id : '';
+        for (const f of pickAcademyPoolFactors(parent.academyGraduationFactors, sourceId, config)) {
+            const id = `${f.color}:${f.key}`;
+            const prev = best.get(id);
+            if (!prev || f.stars > prev.stars) best.set(id, f);
+        }
+    }
+    if (best.size === 0) return EMPTY_LINEAGE_ACADEMY_INPUT;
+    return {
+        active: true,
+        gratitudeLevel: 0,
+        gratitudePct: 0,
+        teacherRateBonus: 0,
+        poolFactors: sortPoolFactors(Array.from(best.values())),
+    };
 }
 
 /**

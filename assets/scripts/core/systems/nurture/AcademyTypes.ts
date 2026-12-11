@@ -279,6 +279,14 @@ export function academyChronicleDescKey(name: AcademyChronicleDescName): string 
     return `${ACADEMY_CHRONICLE_DESC_KEY_PREFIX}${name}`;
 }
 
+/** 編年內文參數中人名的 i18n 鍵前綴（名士、教官），顯示時由語系表換名 */
+export const ACADEMY_CHRONICLE_PERSON_KEY_PREFIX = 'ui.academy.chronicle.person.';
+
+/** 人名的 i18n 鍵（slug 為武將 id 或名士代號，例如 xun-yu、sima-hui） */
+export function academyChroniclePersonKey(slug: string): string {
+    return `${ACADEMY_CHRONICLE_PERSON_KEY_PREFIX}${slug}`;
+}
+
 /** description 是否為 i18n 鍵（新紀錄）；舊存檔的繁中文字回 false */
 export function isAcademyChronicleDescKey(description: string | undefined): boolean {
     return !!description && description.startsWith(ACADEMY_CHRONICLE_DESC_KEY_PREFIX);
