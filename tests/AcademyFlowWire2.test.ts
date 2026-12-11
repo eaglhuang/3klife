@@ -247,6 +247,17 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         assert.isFalse(h.replace.node.active, '已決定，不再開');
     });
 
+    suite.test('季初機遇保底：沒掛換法宿主時待決自動當成放棄，不會一直擋住之後的機遇', async () => {
+        const h = await harness();
+        await h.ctrl.enroll();
+        await withPendingReplace(h);
+        for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+        const rec = h.port.record!.committed;
+        assert.isTrue(rec.opportunityPending === undefined, '待決要被清掉');
+        assert.equals('TAC_A,TAC_B', rec.learnedTactics.join(), '保留原本的戰法');
+        assert.isTrue(rec.chronicles.some((c) => c.kind === 'OPPORTUNITY_MISSED'));
+    });
+
     suite.test('童言：外出結算後擲骰收錄；休息不是事件、不收錄', async () => {
         const h = await harness({ quote: true });
         await h.ctrl.enroll();

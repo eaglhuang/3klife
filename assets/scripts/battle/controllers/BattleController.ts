@@ -64,6 +64,7 @@ import { RETREAT_BASE_RISK, resolveRetreat, retreatNextStep, type RetreatResolut
 import { retreatRiskOf } from '../../core/systems/RetreatRisk';
 import { aptitudeDialogueLine } from '../../core/systems/AptitudeDialogue';
 import { battleAptitudeProfileOf, terrainGradeOf, weatherGradeOf } from '../../core/systems/BattleAptitude';
+import { qaVitalityAfterSet } from '../../core/systems/VitalityBattleGate';
 import type { VitalityBand } from '../../core/systems/VitalityBattleGate';
 import type { TigerTallySkillCarrier, TigerTallyTacticRequestOptions } from '../skills/adapters/TigerTallyTacticAdapter';
 import { rollLoyaltyRefusal } from '../../core/systems/TigerTallyLoyalty';
@@ -2405,6 +2406,23 @@ export class BattleController {
       services().event.emit(EVENT_NAMES.BattleEnded, { result: 'enemy-win', retreated: true });
     }
     return 'enemy-win';
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11635 實跑用）：把我方主將精力設為指定值，並發出精力變化事件（同正式扣精力路徑），
+   * 讓精力不足提示可實跑。不改戰場規則與數值。
+   */
+  public qaSetPlayerVitality(target: number): boolean {
+    const general = this.state.playerGeneral;
+    if (!general) return false;
+    const next = qaVitalityAfterSet(general.maxVitality, target);
+    if (next === null) return false;
+    const before = general.vitality;
+    general.vitality = next;
+    if (next !== before) {
+      services().event.emit(EVENT_NAMES.GeneralVitalityChanged, { faction: Faction.Player, vitality: next, maxVitality: general.maxVitality, before });
+    }
+    return true;
   }
 
   /**

@@ -1260,6 +1260,7 @@ export class BattleUIBridge {
       const live = c.ctrl?.state.units.get(data.unitId);
       c.unitRenderer?.releaseNameplateFade?.(); // 血條在名牌上，治療時先讓名牌回來
       if (live) c.unitRenderer?.playHealLight?.(live.id);
+      if (live) c.unitRenderer?.playHealRing?.(live.lane, live.depth); // PROG-2-11720：治療綠環
       this.scene.scheduleOnce(() => {
         const u = c.ctrl?.state.units.get(data.unitId);
         if (u) c.unitRenderer?.playHealFloat?.(u, data.amount);
@@ -2028,6 +2029,7 @@ export class BattleUIBridge {
         hintHeading: t('ui.reinforce.hint.heading'),
         // 沒有實際原因時給一條通用白話文案（PROG-2-10408 補完），不留空
         hints: failureHintKeysOf(hintIds).map((key) => t(key)),
+        skipLabel: t('battle.guide.skip'),
       };
       const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
       const player2 = new StoryPlayer();
