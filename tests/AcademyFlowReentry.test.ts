@@ -141,5 +141,14 @@ export function createAcademyFlowReentrySuite(): TestSuite {
         assert.equals(0, after.chronicles.filter((c) => c.kind === 'OPPORTUNITY_MISSED').length, '連點後的放棄鈕不能再算錯過');
     });
 
+    suite.test('借用帳本：記帳後寫進學府紀錄並落盤；引擎之後的寫入不會洗掉帳本', async () => {
+        const h = await harness();
+        assert.isTrue(await h.ctrl.enroll());
+        await h.ctrl.recordBorrowLedger({ schema: 'academy.borrowLedger.v1', records: [{ borrowerId: 'player', ownerId: 'F1', generalId: 'G_A', turn: 1 }] });
+        assert.equals(1, h.port.record!.borrowLedger.records.length, '落盤後存檔有帳本');
+        assert.isTrue(await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' }));
+        assert.equals(1, h.port.record!.borrowLedger.records.length, '之後的訓練落盤不洗掉帳本');
+    });
+
     return suite;
 }

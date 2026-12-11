@@ -17,6 +17,7 @@
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
+import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import type { MentorCard } from '../../core/models/MentorCard';
@@ -227,7 +228,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
     supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
-    onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void;
+    /** 回 false＝借用被規則擋下沒記帳：控制器提示玩家並留紀錄（review14 #3）；回 void／true 視為成功 */
+    onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void | boolean;
     /** 換法視窗宿主（#3929）：季初機遇抽到新戰法但戰法格已滿時開啟 */
     mountTacticReplaceHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 夏訓事件彈窗宿主（summerwire #3987）：開始夏訓時抽一則事件，套數值後彈出；沒掛就不抽事件 */
@@ -342,6 +344,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _reviewHost: H | null = null;
     private _reviewOpen = false;
     /** 進度評量被打斷或夏訓選擇擋住時，記下要補開的回合（M3）；沒有就是 null */
+    // 單值夠用：評量只在第 6、12、24、30 回合，間隔遠大於一次夏訓選擇或打斷；補開後立刻清掉（review14 #4）
     private _pendingReviewTurn: number | null = null;
     /** 支援編組宿主與編組中的狀態；null＝沒開 */
     private _formationHost: H | null = null;
@@ -1506,10 +1509,29 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         try {
             // 借用登記放在入學成功之後：入學失敗（入學令不足等）不扣借用次數（M1）
             const enrolled = await this.enroll();
-            if (enrolled) this._deps.onSupportFormationConfirm?.(confirmed);
+            if (enrolled && this._deps.onSupportFormationConfirm?.(confirmed) === false) {
+                // 已入學並照編成帶教官，但借用沒記帳：不能靜默放過，提示玩家並留紀錄
+                console.warn('[AcademyFlow] 借用被規則擋下，未記入帳本');
+                this._deps.toast(this._t('sess.err.borrow'));
+            }
             return enrolled;
         } finally {
             this._formationConfirmed = false;
+        }
+    }
+
+    /**
+     * 借用帳本寫回學府紀錄（PROG-2-11766 的存檔欄位）：宿主在借用記帳成功時呼叫；沒有進行中的紀錄就略過。
+     * 落盤失敗只記警告（帳本不影響已完成的入學），下一次落盤會一併帶上。
+     */
+    public async recordBorrowLedger(ledger: AcademyBorrowLedger): Promise<void> {
+        const record = this._store.read();
+        if (!record) return;
+        this._store.replace({ ...record, borrowLedger: ledger });
+        try {
+            await this._persist();
+        } catch {
+            console.warn('[AcademyFlow] 借用帳本落盤失敗，下次存檔一併寫入');
         }
     }
 

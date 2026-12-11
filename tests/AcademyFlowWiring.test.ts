@@ -52,7 +52,7 @@ export function createAcademyFlowWiringSuite(): TestSuite {
         let turn = 1;
         const rec = createBorrowRecorder({ rules: DEFAULT_ACADEMY_BORROW_RULES, snapshots: () => npcFriendSnapshots(FRIENDS), borrowerId: () => 'player', turn: () => turn });
         const empty = { ownSlots: [null, null, null, null, null], borrowedCardKey: null, borrowedGeneralId: null };
-        rec.onConfirm(empty);
+        assert.isTrue(rec.onConfirm(empty), '沒借人視為成功');
         assert.equals(0, rec.ledger().records.length);
         const pick = (owner: string, general: string) => ({ ...empty, borrowedCardKey: borrowedCardKeyOf(owner, general), borrowedGeneralId: general });
         rec.onConfirm(pick('F1', 'G_A'));
@@ -61,9 +61,9 @@ export function createAcademyFlowWiringSuite(): TestSuite {
         rec.onConfirm(pick('F2', 'G_B'));
         assert.equals(2, rec.ledger().records.length);
         turn = 6;
-        rec.onConfirm(pick('F1', 'G_A'));
+        assert.isFalse(rec.onConfirm(pick('F1', 'G_A')), '同學年第三次借用被擋要回 false 讓控制器提示');
         assert.equals(2, rec.ledger().records.length, '同學年第三次借用被擋，不記');
-        rec.onConfirm(pick('NOBODY', 'G_X'));
+        assert.isFalse(rec.onConfirm(pick('NOBODY', 'G_X')), '快照裡沒有的借用卡回 false');
         assert.equals(2, rec.ledger().records.length, '快照裡沒有的借用卡不記');
     });
 

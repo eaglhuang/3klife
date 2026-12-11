@@ -210,5 +210,13 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
         assert.isFalse(isAcademyMidtermBarVisible(goalTurn + ACADEMY_MIDTERM_RESULT_HOLD_TURNS + 1, goalTurn));
     });
 
+    suite.test('舊存檔缺 midtermMissed：期中已過也退回即時判定，沒達標不誤報已達標', () => {
+        const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
+        const goal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+        const legacy = buildAcademyMidtermProgressModel(snapshotWith(goal - 100, goalTurn + 1));
+        assert.isFalse(legacy.met, '總分沒到門檻');
+        assert.equals('miss', legacy.tone);
+    });
+
     return suite;
 }
