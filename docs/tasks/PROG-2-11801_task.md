@@ -18,7 +18,7 @@ started_at: 2026-12-12T12:00:00+08:00
 ## 範圍
 - `assets/resources/data/world-stage/world-event-catalog.json`：調整五筆外族事件（barbarian）的 `personalityCoef`。
 - `tests/TribeVarietyData.test.ts`：資料檢查測試，確認各族係數在 -1～1、各族主導軸互異、彼此向量距離足夠。
-- 在 `tests/run-cli.ts` 註冊該測試。
+- 測試由 run-cli 自動掃描 `create*Suite` 註冊，不需改 run-cli.ts。
 
 ## 不做
 - 不新增外族勢力、不新增事件（山越目前資料與程式皆無此部族，需先裁決）。
