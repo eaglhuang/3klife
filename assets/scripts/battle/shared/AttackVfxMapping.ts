@@ -1,7 +1,7 @@
 // PROG-2-9353：兵種 → 攻擊特效種類。純函式、不依賴引擎，供單元測試。
 // PROG-2-9400：依兵種分開——槍兵直線刺光、盾兵衝擊圈、步兵弧形刀光、弓弩飛箭＋命中小爆、騎兵塵土加衝擊。
 import { AttackStyle, attackStyleFor } from './AttackStyle';
-import { ATTACK_SHOTS, AttackShotSpec } from './AttackShotStyle';
+import { ATTACK_IMPACT_SEC, ATTACK_SHOTS, AttackShotSpec } from './AttackShotStyle';
 
 /** 特效種類：arrow 另走飛箭演出；其餘皆為畫面層閃光，貼圖沒載好時退回 effectId 的粒子刀光。 */
 export type AttackVfxKind = 'slash' | 'arrow' | 'thrust' | 'bash' | 'charge';
@@ -35,11 +35,22 @@ const KIND_BY_STYLE: Readonly<Record<AttackStyle, AttackVfxKind>> = {
   thrust: 'thrust', shield: 'bash', slash: 'slash', bow: 'arrow', charge: 'charge', generic: 'slash',
 };
 
-/** 依兵種選特效；弓兵（含連弩手，底兵種皆為 archer）射箭，未知兵種與武將回通用刀光，避免漏播。 */
+/**
+ * PROG-2-11723：水軍橫掃命中時，在刀光命中點多疊一道水花（沿用既有貼圖 mep_impact_splat，不新增資源）。
+ * 淡藍白著色，時序與刀光命中同步（ATTACK_IMPACT_SEC.slash），只加畫面層閃光、不改攻擊風格與數值。
+ */
+export const NAVY_SPLASH_SHOT: AttackShotSpec = {
+  key: 'navy-splash', texturePath: 'textures/impact/mep_impact_splat', artDeg: 0, orient: false,
+  width: 96, height: 96, durationSec: 0.22, delaySec: ATTACK_IMPACT_SEC.slash, startScale: 0.45, endScale: 1.2, sweepDeg: 0,
+  anchor: 1, slidePx: 0, holdFrac: 0.3, color: { r: 170, g: 220, b: 255 },
+};
+
+/** 依兵種選特效；弓兵（含連弩手，底兵種皆為 archer）射箭，未知兵種與武將回通用刀光，避免漏播。水軍另加水花。 */
 export function attackVfxFor(troopType: string | null | undefined): AttackVfx {
   const style = attackStyleFor(troopType);
   const kind = KIND_BY_STYLE[style];
-  return { kind, effectId: kind === 'arrow' ? 'proj_arrow' : ATTACK_SLASH_EFFECT_ID, style, shots: ATTACK_SHOTS[style] };
+  const shots = troopType === 'navy' ? [...ATTACK_SHOTS[style], NAVY_SPLASH_SHOT] : ATTACK_SHOTS[style];
+  return { kind, effectId: kind === 'arrow' ? 'proj_arrow' : ATTACK_SLASH_EFFECT_ID, style, shots };
 }
 
 /**
