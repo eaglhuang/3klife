@@ -1,0 +1,102 @@
+/**
+ * AcademyEventChain.test.ts — 學府跨季連鎖事件：JSON 結構與數值範圍、四語系文案齊全、
+ * 依已觸發鏈段與季序回傳下一段。
+ */
+import { assert, TestSuite } from './TestRunner';
+import chains from '../assets/resources/data/academy-event-chains.json';
+import zhTW from '../assets/resources/i18n/parts/EVTCHAIN.zh-TW.json';
+import zhCN from '../assets/resources/i18n/parts/EVTCHAIN.zh-CN.json';
+import en from '../assets/resources/i18n/parts/EVTCHAIN.en.json';
+import ja from '../assets/resources/i18n/parts/EVTCHAIN.ja.json';
+import {
+    availableAcademyChainEvents,
+    nextAcademyChainEvent,
+    type AcademyEventChainDef,
+} from '../assets/scripts/core/systems/nurture/AcademyEventChain';
+
+const CHAINS = chains.chains as unknown as readonly AcademyEventChainDef[];
+const LOCALES: Readonly<Record<string, Record<string, string>>> = { zhTW, zhCN, en, ja };
+
+export function createAcademyEventChainSuite(): TestSuite {
+    const suite = new TestSuite('AcademyEventChain (跨季連鎖事件)');
+
+    suite.test('JSON 結構：6 條連鎖、每條 2～3 段，段 id 不重複，step 連號', () => {
+        assert.equals(6, CHAINS.length);
+        const ids = new Set<string>();
+        for (const c of CHAINS) {
+            assert.inRange(c.segments.length, 2, 3, `${c.id} 段數`);
+            c.segments.forEach((s, i) => {
+                assert.equals(i + 1, s.step, `${s.id} step`);
+                assert.inRange(s.season, 0, 3, `${s.id} season`);
+                assert.isTrue(i === 0 || (s.minSeasonGap ?? 0) >= 1, `${s.id} 需有 minSeasonGap`);
+                assert.isTrue(!ids.has(s.id), `${s.id} 重複`);
+                ids.add(s.id);
+            });
+        }
+    });
+
+    suite.test('數值範圍沿用季事件：五維加成 1～5 整數、心情 -6～8', () => {
+        for (const c of CHAINS) for (const s of c.segments) {
+            assert.equals(2, s.options.length, `${s.id} 選項數`);
+            for (const o of s.options) {
+                assert.inRange(o.moodDelta, -6, 8, `${s.id}.${o.id} mood`);
+                for (const v of Object.values(o.statDelta)) {
+                    assert.isTrue(Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 5, `${s.id}.${o.id} stat`);
+                }
+            }
+        }
+    });
+
+    suite.test('四語系文案 key 齊全且非空；en 暫為 zh-TW 原文佔位', () => {
+        for (const c of CHAINS) for (const s of c.segments) {
+            const keys = [s.titleKey, s.lineKey, ...s.options.map((o) => o.labelKey)];
+            for (const [name, loc] of Object.entries(LOCALES)) {
+                for (const k of keys) assert.isTrue(typeof loc[k] === 'string' && loc[k].length > 0, `${name} 缺 ${k}`);
+            }
+            for (const k of keys) assert.equals(zhTW[k as keyof typeof zhTW], en[k as keyof typeof en]);
+        }
+    });
+
+    suite.test('沒有存檔記錄時只出現各連鎖第 1 段，且季節要符合', () => {
+        const firstSeasons = CHAINS.map((c) => c.segments[0].season);
+        for (let s = 0; s < 4; s++) {
+            const got = availableAcademyChainEvents([], s).map((e) => e.chainId);
+            const want = CHAINS.filter((c, i) => firstSeasons[i] === s).map((c) => c.id);
+            assert.equals(want.join(','), got.join(','));
+        }
+    });
+
+    suite.test('春天救貓、秋天貓帶同伴回來：第 2 段要等到秋季且隔足季數', () => {
+        const done = [{ segmentId: 'CAT_1', seasonIndex: 0 }];
+        assert.isTrue(!availableAcademyChainEvents(done, 1).some((e) => e.id === 'CAT_2'), '夏季不該出');
+        assert.equals('CAT_2', availableAcademyChainEvents(done, 2).find((e) => e.chainId === 'CAT')!.id);
+        // 次年秋季（季序 6）也能出
+        assert.equals('CAT_2', availableAcademyChainEvents(done, 6).find((e) => e.chainId === 'CAT')!.id);
+    });
+
+    suite.test('隔不夠季數就不出：CAT_1 在季序 2 觸發，季序 2 不出 CAT_3，下一個冬季才出', () => {
+        const done = [
+            { segmentId: 'CAT_1', seasonIndex: 0 },
+            { segmentId: 'CAT_2', seasonIndex: 2 },
+        ];
+        assert.isTrue(!availableAcademyChainEvents(done, 2).some((e) => e.id === 'CAT_3'));
+        assert.equals('CAT_3', availableAcademyChainEvents(done, 3).find((e) => e.chainId === 'CAT')!.id);
+    });
+
+    suite.test('已觸發的段不重複、整條完成後不再出現；沒有前段就不出後段', () => {
+        const all = CHAINS.find((c) => c.id === 'CAT')!.segments.map((s, i) => ({ segmentId: s.id, seasonIndex: i * 4 }));
+        for (let s = 0; s < 12; s++) assert.isTrue(!availableAcademyChainEvents(all, s).some((e) => e.chainId === 'CAT'));
+        for (let s = 0; s < 12; s++) assert.isTrue(!availableAcademyChainEvents([], s).some((e) => e.step > 1));
+    });
+
+    suite.test('nextAcademyChainEvent：無可出回 null；多條時取 JSON 順序第一條；未知 id 與壞季序不報錯', () => {
+        assert.equals(null, nextAcademyChainEvent([], -1));
+        assert.equals(null, nextAcademyChainEvent([], NaN));
+        const spring = availableAcademyChainEvents([], 0);
+        assert.isTrue(spring.length >= 2);
+        assert.equals(spring[0].id, nextAcademyChainEvent([], 0)!.id);
+        assert.equals(spring[0].id, nextAcademyChainEvent([{ segmentId: 'NOPE_9', seasonIndex: 0 }], 0)!.id);
+    });
+
+    return suite;
+}
