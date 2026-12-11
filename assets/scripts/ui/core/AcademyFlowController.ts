@@ -52,7 +52,7 @@ import {
     skipAcademyGuide,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
-import { createNewOnboardingDone, markOnboardingStepDone, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
+import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -1645,6 +1645,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode !== 'idle') return null;
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
+            lowEnergy: snap.energy / ACADEMY_ENERGY_MAX <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
         });
     }
 
