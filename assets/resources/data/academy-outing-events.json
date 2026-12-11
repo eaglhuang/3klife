@@ -7,6 +7,11 @@
     "autumn",
     "winter"
   ],
+  "tutorGarden": {
+    "_note": "庭園（與教官同行）開放條件：任一位教官羈絆 >= bondThreshold 即開放；教官羈絆尚未接線時，第 fallbackFromTurn 回合起保底開放。羈絆接上後須拿掉保底（fallbackFromTurn）。bondThreshold 為暫定值，待 PM 確認。",
+    "bondThreshold": 60,
+    "fallbackFromTurn": 13
+  },
   "outingEvents": [
     {
       "id": "spring_01",

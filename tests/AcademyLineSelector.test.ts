@@ -59,7 +59,7 @@ const SAMPLE_EVENTS: AcademyLineEvent[] = [
 export function createAcademyLineSelectorSuite(): TestSuite {
     const suite = new TestSuite('AcademyLineSelector (學府事件對照與選句)');
 
-    suite.test('每類事件都對得到情境鍵，且情境在 65 個目錄內', () => {
+    suite.test('每類事件都對得到情境鍵，且情境在目錄內', () => {
         for (const event of SAMPLE_EVENTS) {
             const key = academyEventContextKey(event);
             assert.isTrue(!!key, `${JSON.stringify(event)} 有對應情境`);
@@ -165,12 +165,12 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         }
     });
 
-    suite.test('對照表涵蓋全部 65 個情境，且每個值都在情境目錄內', () => {
+    suite.test('對照表涵蓋全部 69 個情境，且每個值都在情境目錄內', () => {
         const map: AcademyLineEventMap = ACADEMY_LINE_EVENT_MAP;
         assert.equals(PERSONALITIES.join(','), map.personalities.join(','), '性格順序與目錄一致');
         const mapped = new Set<string>(Object.values(map.entries));
         for (const value of mapped) assert.isTrue(CATALOG_KEYS.has(value), `${value} 在情境目錄內`);
-        assert.equals(65, mapped.size, '對照表對應 65 個不同情境');
+        assert.equals(69, mapped.size, '對照表對應 69 個不同情境');
         for (const key of CATALOG_KEYS) assert.isTrue(mapped.has(key), `${key} 有事件對應`);
     });
 

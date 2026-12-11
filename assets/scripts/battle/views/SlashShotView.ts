@@ -1,7 +1,7 @@
 // PROG-2-9367：近戰刀光——畫面層小 Sprite 池，寫法比照 ArrowShotView。刀光貼圖沒有 prefab，無法走 EffectSystem。
 // PROG-2-9400：改為通用「普攻閃光」池，依 AttackShotSpec 畫刀光、刺光、衝擊圈、命中小爆、塵土；貼圖各自載入、各自快取。
 import { assetManager, Color, ImageAsset, Node, Sprite, SpriteFrame, Texture2D, UITransform, Rect, Size } from 'cc';
-import { ATTACK_SHOTS, AttackShotSpec, ShotPose, shotPoseAt, shotTotalSec } from '../shared/AttackShotStyle';
+import { ATTACK_SHOTS, AttackShotSpec, ShotPose, shotPoseAt, shotTotalSec, TROOP_EXTRA_SHOTS } from '../shared/AttackShotStyle';
 
 interface Shot { node: Node; sprite: Sprite; spec: AttackShotSpec; t: number; dirDeg: number; baseX: number; baseY: number; active: boolean }
 type LoadState = 'loading' | 'ready' | 'failed';
@@ -64,7 +64,7 @@ export class SlashShotView {
   public update(dt: number): void {
     if (!this.warmed && assetManager.getBundle('vfx_core')) {
       this.warmed = true;
-      for (const specs of Object.values(ATTACK_SHOTS)) for (const spec of specs) this.frameFor(spec);
+      for (const specs of [...Object.values(ATTACK_SHOTS), ...Object.values(TROOP_EXTRA_SHOTS)]) for (const spec of specs) this.frameFor(spec);
     }
     for (const s of this.shots) {
       if (!s.active) continue;
