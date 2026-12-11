@@ -65,6 +65,15 @@ export function spendUltimateVitality(current: number, max: number, costPct: num
     return Math.max(0, current - cost);
 }
 
+/**
+ * 除錯掛勾用（PROG-2-11635 實跑精力提示）：把精力設為指定值，夾在 [0, 上限] 內。
+ * 上限或目標值無效時回 null，不猜測。只給 ?qaBattle=1 的 QA 掛鉤使用，不影響正式規則。
+ */
+export function qaVitalityAfterSet(max: number, target: number): number | null {
+    if (!Number.isFinite(max) || max <= 0 || !Number.isFinite(target)) return null;
+    return Math.min(max, Math.max(0, Math.round(target)));
+}
+
 /** 撤退風險加成：只有耗盡段會提高，其餘為 0 */
 export function retreatRiskBonus(band: VitalityBand): number {
     return band === 'exhausted' ? EXHAUSTED_RETREAT_RISK_BONUS : 0;
