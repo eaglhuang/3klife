@@ -1122,5 +1122,22 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         for (const step of ACADEMY_ONBOARDING_CONFIG.steps) assert.isTrue(ids.has(step.buttonId), `${step.id} 的 ${step.buttonId} 不在修業版面`);
     });
 
+    suite.test('新手高亮的阿米提示文字：框出按鈕時顯示在提示列；有通知時讓位；語系缺鍵不顯示', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness({ extra: { lookup: () => (key: string) => (key === 'academy.onboard.train.hint' ? '阿米：先點一門課程' : key) } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.isTrue(h.session.last!.texts.acSessNotice !== '阿米：先點一門課程', '阿米彈窗在時不顯示提示');
+        await h.ctrl.dismissGuide(false);
+        assert.equals('阿米：先點一門課程', h.session.last!.texts.acSessNotice, '框訓練區時顯示阿米提示');
+        h.ctrl.toggleLedger(true);
+        assert.isTrue(h.session.last!.texts.acSessNotice !== '阿米：先點一門課程', '面板打開時收起');
+        const h2 = await harness();
+        await h2.ctrl.openEnroll();
+        await h2.ctrl.enroll();
+        await h2.ctrl.dismissGuide(false);
+        assert.isTrue(h2.session.last!.texts.acSessNotice.indexOf('academy.onboard') < 0, '語系缺鍵（查回原鍵）不顯示');
+    });
+
     return suite;
 }

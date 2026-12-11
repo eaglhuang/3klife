@@ -993,12 +993,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (!this._sessionHost || !snap) return;
         const child = this._deps.roster().find((g) => g.id === snap.childId);
+        const onboardHint = this._onboardingHint(snap);
         this._deps.apply(this._sessionHost, sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
-            highlightId: this._onboardingHint(snap)?.highlightButtonId ?? null,
+            highlightId: onboardHint?.highlightButtonId ?? null,
+            highlightHintKey: onboardHint?.hintKey ?? null,
             lineText: this._line,
             ledgerOpen: this._ledgerOpen,
             outingOpen: this._outingOpen,

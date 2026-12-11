@@ -445,6 +445,8 @@ export interface SessionViewModel {
     guideStep?: Readonly<AcademyGuideStep> | null;
     /** 新手按鈕高亮引導要框的節點 id（控制器由 pickOnboardingHint 算出）；有彈窗或面板打開時不框 */
     highlightId?: string | null;
+    /** 高亮那一步阿米的提示語系鍵（academy.onboard.*.hint）；框出按鈕時顯示在提示列（沒有通知時） */
+    highlightHintKey?: string | null;
     /** 戰法庫顯示名；學府戰法（TACA_xx）以語系鍵為準 */
     tacticName?: AcademyTacticNameLookup;
     /** 學員台詞（PROG-2-11573）：選句器取到的句子，空字串或沒給＝不顯示泡泡 */
@@ -768,6 +770,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     }, lookup);
     const panelOpen = guide !== null || !!vm.ledgerOpen || !!vm.outingOpen || !!vm.summerSelectOpen || !!vm.shop || prayer !== null;
     const highlight = idle && !panelOpen ? vm.highlightId ?? null : null;
+    // 阿米提示語：只在真的框出按鈕、且沒有其他通知時顯示；語系缺鍵（查回原鍵）就不顯示
+    if (highlight && vm.highlightHintKey && !vm.notice) {
+        const hint = lookup(vm.highlightHintKey);
+        if (hint && hint !== vm.highlightHintKey) texts.acSessNotice = hint;
+    }
     return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
 }
 
