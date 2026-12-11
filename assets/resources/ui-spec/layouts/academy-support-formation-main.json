@@ -1,0 +1,1085 @@
+{
+  "id": "academy-support-formation-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademySupportFormationRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "SupportFormationBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.supportform.backdrop.bg",
+        "children": []
+      },
+      {
+        "type": "panel",
+        "name": "SupportFormationPanel",
+        "widget": {
+          "left": "6%",
+          "right": "6%",
+          "top": "6%",
+          "bottom": "6%"
+        },
+        "skinSlot": "academy.supportform.panel.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "SupportFormationTopBar",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "88%"
+            },
+            "skinSlot": "academy.supportform.bar.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportFormationTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "55%",
+                  "top": "8%",
+                  "bottom": "80%"
+                },
+                "id": "supportFormationTitle",
+                "text": "",
+                "styleSlot": "academy.supportform.label.title"
+              },
+              {
+                "type": "label",
+                "name": "SupportFormationHint",
+                "widget": {
+                  "left": "3%",
+                  "right": "30%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "supportFormationHint",
+                "text": "",
+                "styleSlot": "academy.supportform.label.hint"
+              },
+              {
+                "type": "button",
+                "name": "SupportFormationClose",
+                "widget": {
+                  "left": "80%",
+                  "right": "3%",
+                  "top": "15%",
+                  "bottom": "15%"
+                },
+                "id": "supportFormationClose",
+                "skinSlot": "academy.supportform.close.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportFormationCloseLabel",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "10%",
+                      "bottom": "10%"
+                    },
+                    "id": "supportFormationCloseLabel",
+                    "text": "",
+                    "styleSlot": "academy.supportform.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SupportOwnHeader",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "13%",
+              "bottom": "80%"
+            },
+            "id": "supportOwnHeader",
+            "text": "",
+            "styleSlot": "academy.supportform.label.header"
+          },
+          {
+            "type": "label",
+            "name": "SupportOwnEmpty",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "26%",
+              "bottom": "60%"
+            },
+            "id": "supportOwnEmpty",
+            "text": "",
+            "styleSlot": "academy.supportform.label.empty"
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn0",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "26%",
+              "bottom": "66.5%"
+            },
+            "id": "supportPickOwn0",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName0",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName0",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected0",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected0"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn1",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "34.5%",
+              "bottom": "58%"
+            },
+            "id": "supportPickOwn1",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName1",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName1",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected1",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected1"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn2",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "43%",
+              "bottom": "49.5%"
+            },
+            "id": "supportPickOwn2",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName2",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName2",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected2",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected2"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn3",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "51.5%",
+              "bottom": "41%"
+            },
+            "id": "supportPickOwn3",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName3",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName3",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected3",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected3"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn4",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "60%",
+              "bottom": "32.5%"
+            },
+            "id": "supportPickOwn4",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName4",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName4",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected4",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected4"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn5",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "68.5%",
+              "bottom": "24%"
+            },
+            "id": "supportPickOwn5",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName5",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName5",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected5",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected5"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn6",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "77%",
+              "bottom": "15.5%"
+            },
+            "id": "supportPickOwn6",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName6",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName6",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected6",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected6"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickOwn7",
+            "widget": {
+              "left": "3%",
+              "right": "68%",
+              "top": "85.5%",
+              "bottom": "7%"
+            },
+            "id": "supportPickOwn7",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickOwnName7",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportPickOwnName7",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickOwnSelected7",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickOwnSelected7"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SupportBorrowHeader",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "13%",
+              "bottom": "80%"
+            },
+            "id": "supportBorrowHeader",
+            "text": "",
+            "styleSlot": "academy.supportform.label.header"
+          },
+          {
+            "type": "label",
+            "name": "SupportBorrowEmpty",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "26%",
+              "bottom": "60%"
+            },
+            "id": "supportBorrowEmpty",
+            "text": "",
+            "styleSlot": "academy.supportform.label.empty"
+          },
+          {
+            "type": "button",
+            "name": "SupportPickBorrow0",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "26%",
+              "bottom": "64%"
+            },
+            "id": "supportPickBorrow0",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickBorrowName0",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "supportPickBorrowName0",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SupportPickBorrowReason0",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "supportPickBorrowReason0",
+                "text": "",
+                "styleSlot": "academy.supportform.label.reason"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickBorrowSelected0",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickBorrowSelected0"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickBorrow1",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "37%",
+              "bottom": "53%"
+            },
+            "id": "supportPickBorrow1",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickBorrowName1",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "supportPickBorrowName1",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SupportPickBorrowReason1",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "supportPickBorrowReason1",
+                "text": "",
+                "styleSlot": "academy.supportform.label.reason"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickBorrowSelected1",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickBorrowSelected1"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickBorrow2",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "48%",
+              "bottom": "42%"
+            },
+            "id": "supportPickBorrow2",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickBorrowName2",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "supportPickBorrowName2",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SupportPickBorrowReason2",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "supportPickBorrowReason2",
+                "text": "",
+                "styleSlot": "academy.supportform.label.reason"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickBorrowSelected2",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickBorrowSelected2"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickBorrow3",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "59%",
+              "bottom": "31%"
+            },
+            "id": "supportPickBorrow3",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickBorrowName3",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "supportPickBorrowName3",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SupportPickBorrowReason3",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "supportPickBorrowReason3",
+                "text": "",
+                "styleSlot": "academy.supportform.label.reason"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickBorrowSelected3",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickBorrowSelected3"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickBorrow4",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "70%",
+              "bottom": "20%"
+            },
+            "id": "supportPickBorrow4",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickBorrowName4",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "supportPickBorrowName4",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SupportPickBorrowReason4",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "supportPickBorrowReason4",
+                "text": "",
+                "styleSlot": "academy.supportform.label.reason"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickBorrowSelected4",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickBorrowSelected4"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportPickBorrow5",
+            "widget": {
+              "left": "34%",
+              "right": "37%",
+              "top": "81%",
+              "bottom": "9%"
+            },
+            "id": "supportPickBorrow5",
+            "skinSlot": "academy.supportform.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportPickBorrowName5",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "supportPickBorrowName5",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SupportPickBorrowReason5",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "supportPickBorrowReason5",
+                "text": "",
+                "styleSlot": "academy.supportform.label.reason"
+              },
+              {
+                "type": "panel",
+                "name": "SupportPickBorrowSelected5",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportPickBorrowSelected5"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SupportSlotsHeader",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "13%",
+              "bottom": "80%"
+            },
+            "id": "supportSlotsHeader",
+            "text": "",
+            "styleSlot": "academy.supportform.label.header"
+          },
+          {
+            "type": "button",
+            "name": "SupportSlot0",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "26%",
+              "bottom": "66%"
+            },
+            "id": "supportSlot0",
+            "skinSlot": "academy.supportform.slot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportSlotName0",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportSlotName0",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportSlotFilled0",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportSlotFilled0"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportSlot1",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "35%",
+              "bottom": "57%"
+            },
+            "id": "supportSlot1",
+            "skinSlot": "academy.supportform.slot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportSlotName1",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportSlotName1",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportSlotFilled1",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportSlotFilled1"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportSlot2",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "44%",
+              "bottom": "48%"
+            },
+            "id": "supportSlot2",
+            "skinSlot": "academy.supportform.slot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportSlotName2",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportSlotName2",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportSlotFilled2",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportSlotFilled2"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportSlot3",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "53%",
+              "bottom": "39%"
+            },
+            "id": "supportSlot3",
+            "skinSlot": "academy.supportform.slot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportSlotName3",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportSlotName3",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportSlotFilled3",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportSlotFilled3"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportSlot4",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "62%",
+              "bottom": "30%"
+            },
+            "id": "supportSlot4",
+            "skinSlot": "academy.supportform.slot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportSlotName4",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportSlotName4",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              },
+              {
+                "type": "panel",
+                "name": "SupportSlotFilled4",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.supportform.selected.bg",
+                "children": [],
+                "id": "supportSlotFilled4"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SupportSlotBorrow",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "72%",
+              "bottom": "19%"
+            },
+            "id": "supportSlotBorrow",
+            "skinSlot": "academy.supportform.slot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportSlotBorrowName",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportSlotBorrowName",
+                "text": "",
+                "styleSlot": "academy.supportform.label.name"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SupportFormationError",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "81%",
+              "bottom": "13%"
+            },
+            "id": "supportFormationError",
+            "text": "",
+            "styleSlot": "academy.supportform.label.error"
+          },
+          {
+            "type": "button",
+            "name": "SupportFormationConfirm",
+            "widget": {
+              "left": "65%",
+              "right": "3%",
+              "top": "88%",
+              "bottom": "4%"
+            },
+            "id": "supportFormationConfirm",
+            "skinSlot": "academy.supportform.confirm.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportFormationConfirmLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "supportFormationConfirmLabel",
+                "text": "",
+                "styleSlot": "academy.supportform.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
