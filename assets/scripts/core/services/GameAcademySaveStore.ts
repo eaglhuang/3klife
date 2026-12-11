@@ -96,6 +96,7 @@ function readRankingRecordOrDrop(raw: unknown): AcademyRankingRecord | undefined
     if (!r || typeof r !== 'object' || Array.isArray(r)) return undefined;
     if (r.schema !== ACADEMY_RANKING_RECORD_SCHEMA) return undefined;
     if (typeof r.generalId !== 'string' || r.generalId.trim() === '') return undefined;
+    // academyName 存的是 i18n 鍵（非地化字串），顯示端用 rankingAcademyLabel 翻譯
     if (typeof r.academyName !== 'string' || r.academyName.trim() === '') return undefined;
     if (typeof r.academyId !== 'string') return undefined;
     if (!Number.isSafeInteger(r.year) || (r.year as number) < 1) return undefined;
