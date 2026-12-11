@@ -170,6 +170,7 @@ import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
 import { overflowToastText } from '../../core/systems/MentorOverflow';
 import { AGING_CIVIL_LINE } from '../../core/systems/PeakCurve';
 import { RIVAL_NATION_SLOTS, RivalDiplomacyController } from '../core/RivalDiplomacyController';
+import { nationPowerScore } from '../../core/systems/RivalRiseFall';
 import { WarehousePanelController } from '../core/WarehousePanelController';
 import { DISPATCH_MAX_ROWS, JournalHubController, OFFLINE_INTERACTION_MAX_LINES } from '../core/JournalHubController';
 import { journalSummaryText, type JournalTextLookup } from '../core/JournalTexts';
@@ -6863,6 +6864,17 @@ export class LobbyScene extends Component {
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
             grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
             random: Math.random,
+            // 結盟被拒後的冷卻要用目前季序；玩家國力沿用勢力興衰同一條公式（RivalRiseFall.nationPowerScore）
+            season: () => services().session.gameTime.totalSeasonsElapsed,
+            playerPower: () => {
+                const session = services().session;
+                return nationPowerScore({
+                    troops: session.military.cityTroops,
+                    generalCount: session.roster.filter((g) => g.status !== 'dead').length,
+                    territories: session.territories.length,
+                    fame: 0,
+                });
+            },
             leaderName: (id) => this._generals.find((g) => g.id === id)?.name,
             onWarDeclared: (nationId) => { services().session.beginHomeWar(nationId); },
             recordBattle: (squad, nationId, battle) => { services().session.recordRivalCampaign(squad, nationId, battle); },

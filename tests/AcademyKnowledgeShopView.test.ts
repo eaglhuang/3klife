@@ -271,7 +271,7 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
                 { id: 'tactic-spear-phalanx', tier: 'small' },
             ],
         });
-        for (const v of [many, vm({ tab: 'facility' }), vm({ tactics: [] })]) {
+        for (const v of [many, vm({ tab: 'facility' }), vm({ tab: 'spend' }), vm({ tactics: [] })]) {
             const view = academyKnowledgeShopView(v, identity);
             for (const bag of [view.texts, view.actives, view.enabled, view.fills ?? {}]) {
                 for (const key of Object.keys(bag)) assert.isTrue(ids.has(key), `版面缺節點 ${key}`);
@@ -312,6 +312,84 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
         for (const key of keys) assert.equals(KNOWLEDGE_SHOP_FALLBACK_ZH_TW[key], zh[key], `zh-TW ${key}`);
         const index = readJson<{ parts: string[] }>(path.join(I18N, 'parts', 'index.json'));
         assert.isTrue(index.parts.indexOf('ACADSHOP') >= 0, 'parts/index.json 已登記');
+    });
+
+    suite.test('奧義文案寫「只能透過事件取得」，按鈕停用，點了也不回呼', () => {
+        const secretVm = vm({ tactics: [{ id: SECRET, tier: 'medium' }] });
+        const view = academyKnowledgeShopView(secretVm, identity);
+        assert.equals('奧義只能透過事件取得', view.texts.shopRowReason0, '奧義原因文字');
+        assert.isFalse(view.enabled.shopRowAct0, '奧義按鈕停用');
+        const calls: string[] = [];
+        const handlers: KnowledgeShopHandlers = {
+            onBuy: () => calls.push('buy'),
+            onUpgrade: () => calls.push('up'),
+            onPendingReplace: () => calls.push('pending'),
+        };
+        assert.isFalse(dispatchKnowledgeShopTap('shopRowAct0', secretVm, handlers), '奧義不可買');
+        assert.equals(0, calls.length, '無回呼');
+    });
+
+    suite.test('戰法格滿：可買列仍可點，改發 onPendingReplace（候選＋已學戰法），不發 onBuy、不改輸入', () => {
+        const full = vm({ learnedIds: ['learned-a', 'learned-b', 'learned-c'] });
+        const row = buildKnowledgeShopModel(full).rows[0];
+        assert.isTrue(row.needsReplace, '格滿需替換');
+        assert.isTrue(row.canAct, '仍可點');
+        const view = academyKnowledgeShopView(full, identity);
+        assert.equals('戰法格已滿，點下去選要替換哪一招', view.texts.shopRowReason0, '替換提示');
+        const frozen = JSON.stringify(full);
+        const seen: string[] = [];
+        const handlers: KnowledgeShopHandlers = {
+            onBuy: () => seen.push('buy'),
+            onUpgrade: () => seen.push('up'),
+            onPendingReplace: (p) => seen.push(`pending:${p.candidateId}:${p.currentTactics.join(',')}`),
+        };
+        assert.isTrue(dispatchKnowledgeShopTap('shopRowAct0', full, handlers), '有處理');
+        assert.equals('pending:tactic-spear-phalanx:learned-a,learned-b,learned-c', seen.join('|'), '只發 pendingReplace');
+        assert.equals(frozen, JSON.stringify(full), '輸入不變');
+        const noReplaceHandler: KnowledgeShopHandlers = { onBuy: () => seen.push('buy'), onUpgrade: () => seen.push('up') };
+        assert.isFalse(dispatchKnowledgeShopTap('shopRowAct0', full, noReplaceHandler), '沒接替換事件就不動作');
+    });
+
+    suite.test('戰法格未滿：照常發 onBuy，不發 onPendingReplace', () => {
+        const seen: string[] = [];
+        const handlers: KnowledgeShopHandlers = {
+            onBuy: (p) => seen.push(`buy:${p.tacticId}`),
+            onUpgrade: () => seen.push('up'),
+            onPendingReplace: () => seen.push('pending'),
+        };
+        assert.isFalse(buildKnowledgeShopModel(vm({ learnedIds: ['learned-a', 'learned-b'] })).rows[0].needsReplace, '未滿');
+        assert.isTrue(dispatchKnowledgeShopTap('shopRowAct0', vm({ learnedIds: ['learned-a', 'learned-b'] }), handlers), '有處理');
+        assert.equals('buy:tactic-spear-phalanx', seen.join('|'), '只發 onBuy');
+    });
+
+    suite.test('花用明細分頁：列出買戰法的花用紀錄，只讀、按鈕停用；沒有紀錄顯示空狀態', () => {
+        const spent = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
+            purchasesThisSeason: 0, spentThisSeason: 0, seasonDiscountPct: 9,
+        });
+        assert.isTrue(spent.ok, '先買一筆');
+        const ledger = spent.ledger;
+        const view = academyKnowledgeShopView(vm({ tab: 'spend', ledger }), identity);
+        assert.isTrue(view.actives.shopTabSpendOn, '明細頁籤亮');
+        assert.isFalse(view.actives.shopTabTacticOn, '買戰法頁籤不亮');
+        assert.isTrue(view.actives.shopRow0, '第一列有資料');
+        assert.isFalse(view.actives.shopRow1, '其餘隱藏');
+        assert.equals('-14 點', view.texts.shopRowPrice0, '花用金額');
+        assert.equals(`花用後餘額 ${ledger.balance} 點`, view.texts.shopRowNote0, '花用後餘額');
+        assert.isFalse(view.enabled.shopRowAct0, '明細列不能按');
+
+        const calls: string[] = [];
+        const handlers: KnowledgeShopHandlers = {
+            onBuy: () => calls.push('buy'),
+            onUpgrade: () => calls.push('up'),
+            onTab: (tab) => calls.push(`tab:${tab}`),
+        };
+        assert.isFalse(dispatchKnowledgeShopTap('shopRowAct0', vm({ tab: 'spend', ledger }), handlers), '明細列不回呼');
+        assert.isTrue(dispatchKnowledgeShopTap('shopTabSpend', vm({ ledger }), handlers), '可切到明細頁籤');
+        assert.equals('tab:spend', calls.join('|'), '只回呼頁籤');
+
+        const empty = academyKnowledgeShopView(vm({ tab: 'spend' }), identity);
+        assert.isTrue(empty.actives.shopEmpty, '空狀態');
+        assert.equals('還沒有花用紀錄', empty.texts.shopEmpty, '空狀態文字');
     });
 
     return suite;
