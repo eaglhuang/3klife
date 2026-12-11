@@ -156,13 +156,16 @@ export function createAcademyFlowWireSuite(): TestSuite {
         }
     });
 
-    suite.test('阿米導覽：落盤失敗時還原，導覽框仍在、存檔沒有記看過', async () => {
+    suite.test('阿米導覽：知道了落盤失敗不跳存檔失敗、不還原，導覽框照常收起；下次存檔補寫', async () => {
         const h = await harness();
         h.fail.on = true;
         await h.ctrl.dismissGuide(false);
+        assert.isFalse(h.session.last!.actives.acGuideBox, '導覽框照常收起');
+        assert.equals('', h.session.last!.texts.acSessNotice, '不顯示存檔失敗通知');
+        assert.equals(0, (h.port.record!.committed.academyGuide?.seenStepIds ?? []).length, '這次沒存進去');
         h.fail.on = false;
-        assert.equals(0, (h.port.record!.committed.academyGuide?.seenStepIds ?? []).length);
-        assert.isTrue(h.session.last!.actives.acGuideBox);
+        await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+        assert.equals('welcome', (h.port.record!.committed.academyGuide?.seenStepIds ?? []).join(','), '下次存檔補上');
     });
 
     suite.test('阿米導覽：舊存檔沒有欄位或欄位壞掉，讀檔不失敗、從第一步開始', async () => {
@@ -182,6 +185,25 @@ export function createAcademyFlowWireSuite(): TestSuite {
         assert.isTrue(h.session.last!.actives.acGuideBox);
         await h.ctrl.dismissGuide(false);
         assert.isFalse(h.session.last!.actives.acGuideBox, '按完同回合不再彈');
+    });
+
+    suite.test('新手高亮：同一步驟只催 hintMaxTurns 回合，不照做就換下一步', async () => {
+        const h = await harness();
+        const seen: Array<string | null> = [];
+        for (let i = 0; i < 8; i++) {
+            while (h.session.last!.actives.acGuideBox) await h.ctrl.dismissGuide(false); // 彈窗開著時高亮會收起，先按知道了
+            seen.push(h.session.last!.highlight ?? null);
+            await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+            await h.ctrl.confirm();
+        }
+        const longestRun = seen.reduce((best, id, idx) => {
+            if (id === null) return best;
+            let n = 1;
+            while (idx + n < seen.length && seen[idx + n] === id) n += 1;
+            return Math.max(best, n);
+        }, 0);
+        assert.isTrue(longestRun <= 3, '同一個框最多連續提示 3 回合：' + JSON.stringify(seen));
+        assert.isTrue(new Set(seen.filter((x) => x !== null)).size >= 2, '有換到下一步：' + JSON.stringify(seen));
     });
 
     return suite;

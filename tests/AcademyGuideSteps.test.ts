@@ -164,5 +164,19 @@ export function createAcademyGuideStepsSuite(): TestSuite {
         assert.isTrue(pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, ctx(10, { lastDismissTurn: 9 })) !== null, '下回合再出');
     });
 
+    suite.test('「精力不夠了」看實際精力：精力夠不顯示、偏低才顯示；沒帶精力資訊時照回合', () => {
+        const energy = ACADEMY_GUIDE_STEPS.find((s) => s.id === 'energy')!;
+        assert.isTrue(energy.requireLowEnergy, '資料檔標了要低精力');
+        const seen = createAcademyGuideProgress();
+        const ids = (c: AcademyGuideContext): string[] => {
+            let p = seen; const out: string[] = [];
+            for (;;) { const s = pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, c); if (!s) break; out.push(s.id); p = markAcademyGuideStepSeen(p, s.id); }
+            return out;
+        };
+        assert.isFalse(ids(ctx(10, { lowEnergy: false })).includes('energy'), '精力夠不提醒');
+        assert.isTrue(ids(ctx(10, { lowEnergy: true })).includes('energy'), '精力低才提醒');
+        assert.isTrue(ids(ctx(10)).includes('energy'), '沒帶精力資訊時照回合');
+    });
+
     return suite;
 }

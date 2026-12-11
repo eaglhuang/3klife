@@ -32,7 +32,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
-import { createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
     YINGCHUAN_GIMMICK,
@@ -52,7 +52,7 @@ import {
     skipAcademyGuide,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
-import { createNewOnboardingDone, markOnboardingStepDone, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
+import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -312,6 +312,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _busy = false;
     /** 玩家最近一次按「知道了」的回合（只放記憶體）：同一回合不連彈第二個導覽框 */
     private _guideDismissTurn: number | null = null;
+    /** 新手高亮各步驟第一次被提示的回合（只放記憶體；滿期後標進 onboardingDone 才落盤） */
+    private _hintFirstTurn: Record<string, number> = {};
     /** 入學畫面上剛點過的未開放學府（連點防重入）；點回潁川或重開入學畫面就清掉 */
     private _soonPicked: number | null = null;
     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
@@ -532,6 +534,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._sessionHost) this._sessionHost.node.active = false;
         this._notice = '';
         this._soonPicked = null;
+        this._hintFirstTurn = {};
         this._controlMode = AcademyControlMode.MANUAL;
         await this._loadMentors();
         host.node.active = true;
@@ -711,7 +714,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         } catch (err) {
             this._store.replace(null);
             if (tokenTaken) await this._deps.refundToken();
-            this._failEnroll(this._t('enroll.err.failed', (err as Error)?.message ?? String(err)));
+            this._failEnroll(this._failText(err, 'enroll.err.failed'));
             return false;
         } finally {
             this._busy = false;
@@ -734,6 +737,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 不影響動作結果的落盤（確認結算、補寫恢復狀態）：失敗不擋流程，記下待補 */
     private async _persistQuiet(): Promise<void> {
         try { await this._persist(); } catch { this._unsaved = true; }
+    }
+
+    /**
+     * 失敗訊息給玩家看的文字：規則擋下（AcademyActionError，白話原因）照原句帶出；
+     * 其他例外（網路、存檔、程式錯誤）不露出例外字串，改顯示通用說法並把原因記進主控台。
+     */
+    private _failText(err: unknown, key: 'sess.err.action' | 'enroll.err.failed'): string {
+        if (err instanceof AcademyActionError) return this._t(key, err.message);
+        console.warn('[AcademyFlow] 操作失敗', err);
+        return this._t('sess.err.generic');
     }
 
     private _failEnroll(message: string): void {
@@ -823,7 +836,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 this._qid = (await this._deps.api.syncTask(record.committed.childId, completedTurnsOf(record.committed))).qid;
             } catch (err) {
                 this._qid = null;
-                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._notice = this._failText(err, 'sess.err.action');
             }
             if (!record.acknowledged && record.before) {
                 const recovered = this._manager.recover();
@@ -969,7 +982,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     next = applyAcademySummerEvent(next, eventPick);
                 }
             } catch (err) {
-                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);
                 this._refreshSession();
                 return false;
@@ -1090,7 +1103,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             try {
                 next = this._manager.commit(action);
             } catch (err) {
-                this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);
                 this._refreshSession();
                 return false;
@@ -1101,7 +1114,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     await this._advanceTask(before.committed);
                 } catch (err) {
                     this._store.replace(before);
-                    this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+                    this._notice = this._failText(err, 'sess.err.action');
                     this._deps.toast(this._notice);
                     this._refreshSession();
                     return false;
@@ -1588,7 +1601,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             await this._persist();
         } catch (err) {
             this._store.replace(record);
-            this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+            this._notice = this._failText(err, 'sess.err.action');
             this._deps.toast(this._notice);
             this._maybeOpenTacticReplace();
             this._refreshSession();
@@ -1648,6 +1661,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
             lastDismissTurn: this._guideDismissTurn ?? undefined,
+            lowEnergy: snap.energy / ACADEMY_ENERGY_MAX <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
         });
     }
 
@@ -1656,11 +1670,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode !== 'idle') return null;
         const record = this._store.read();
         if (!record) return null;
-        return pickOnboardingHint({
+        // 提示滿 hintMaxTurns 回合還沒照做就視為看過（寫進 onboardingDone，重開遊戲也不再催）
+        for (const [stepId, first] of Object.entries(this._hintFirstTurn)) {
+            if (isOnboardingHintExpired(first, snap.currentTurn)) this._markOnboarding(stepId);
+        }
+        const fresh = this._store.read() ?? record;
+        const hint = pickOnboardingHint({
             turn: snap.currentTurn,
             snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX },
-            onboardingDone: record.onboardingDone as readonly string[],
+            onboardingDone: fresh.onboardingDone as readonly string[],
+            firstShownTurns: this._hintFirstTurn,
         });
+        if (hint && this._hintFirstTurn[hint.stepId] === undefined) this._hintFirstTurn[hint.stepId] = snap.currentTurn;
+        return hint;
     }
 
     /** 玩家做了該步驟要教的事：標記完成（只改記憶體紀錄，隨下次存檔落盤，不彈存檔提示） */
@@ -1696,14 +1718,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             // 略過導覽連新手按鈕高亮一起關掉（review12 #3）：onboardingDone 全部標完成
             const onboardingDone = skip ? skipOnboarding() : record.onboardingDone;
             this._store.write({ committed, before: record.before, action: record.action, acknowledged: true, ...(onboardingDone ? { onboardingDone } : {}) });
-            try {
-                await this._persist();
-                this._guideDismissTurn = committed.currentTurn;
-            } catch {
-                this._store.replace(record);
-                this._notice = this._t('sess.err.save');
-                this._deps.toast(this._notice);
-            }
+            // 按「知道了」只是看過導覽，落盤失敗不跳「存檔失敗」也不還原：記下待補，下一次存檔一併寫入
+            await this._persistQuiet();
+            this._guideDismissTurn = committed.currentTurn;
         } finally {
             this._busy = false;
         }
