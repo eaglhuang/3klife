@@ -57,7 +57,7 @@ export function createYouzhouGimmickSuite(): TestSuite {
         assert.isTrue(threw);
         const u = resolveAcademyAction(t, { actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIRMISH:A' }, G);
         assert.equals(null, G.blockingInteraction!(u));
-        assert.isTrue(u.chronicles.some((c) => c.title === '白馬衝陣'));
+        assert.isTrue(u.chronicles.some((c) => c.kind === 'YOUZHOU_CHARGE'));
     });
 
     suite.test('休養回合選休息也會消化', () => {

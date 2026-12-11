@@ -47,8 +47,8 @@ function snapshotWith(chronicles: AcademyChronicle[], extra: Partial<AcademyStat
 export function createAcademyChronicleKindSuite(): TestSuite {
     const suite = new TestSuite('AcademyChronicleKind');
 
-    suite.test('kind 清單共 36 種，且每種都有對應的 zh-TW 退回標題', () => {
-        assert.equals(36, ACADEMY_CHRONICLE_KINDS.length, 'kind 數量（舊 19＋潁水清談系 11＋季初機遇 2＋江東 1＋隆中 1＋洛陽 2）');
+    suite.test('kind 清單共 38 種，且每種都有對應的 zh-TW 退回標題', () => {
+        assert.equals(38, ACADEMY_CHRONICLE_KINDS.length, 'kind 數量（舊 19＋潁水清談系 11＋季初機遇 2＋江東 1＋隆中 1＋洛陽 2＋幽州 2）');
         for (const kind of ACADEMY_CHRONICLE_KINDS) {
             assert.isTrue(ACADEMY_CHRONICLE_TITLE_ZH_TW[kind].length > 0, `${kind} 有退回標題`);
         }
