@@ -25,7 +25,7 @@ import type { PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
 import { academyOutingMenuView, buildAcademyOutingMenuModel } from './AcademyOutingMenuView';
 import { isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import { academyMoodHintView, buildAcademyMoodHintModel } from './AcademyMoodHintBar';
-import { academyMidtermProgressView, buildAcademyMidtermProgressModel } from './AcademyMidtermProgressBar';
+import { academyMidtermProgressView, buildAcademyMidtermProgressModel, isAcademyMidtermBarVisible } from './AcademyMidtermProgressBar';
 import { academySummerCampSelectView, buildAcademySummerCampSelectModel, type AcademySummerCampSelectModel } from './AcademySummerCampSelectView';
 import { academyKnowledgeShopView, KNOWLEDGE_SHOP_ROW_SLOTS, type KnowledgeShopTab, type KnowledgeShopViewModel } from './AcademyKnowledgeShopView';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
@@ -691,11 +691,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
-    // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中收起（code review 8 L7）
+    // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中再留兩回合顯示結果才收起（code review 8 L7、9 #6）
     const midterm = buildAcademyMidtermProgressModel({ stats: s.stats, currentTurn: turnShown, turnTotalHistory: s.turnTotalHistory, midtermMissed: s.midtermMissed });
     const midtermBar = academyMidtermProgressView(midterm, lookup);
     Object.assign(texts, midtermBar.texts);
-    actives.midtermBarRoot = vm.mode !== 'graduated' && turnShown <= midterm.goalTurn;
+    actives.midtermBarRoot = vm.mode !== 'graduated' && isAcademyMidtermBarVisible(turnShown, midterm.goalTurn);
     fills.midtermBarFill = midtermBar.fill.ratio;
     // 心情提示條（flowwire 接 #3873）：可操作回合且心情落在低落分段才顯示
     const moodHint = academyMoodHintView(buildAcademyMoodHintModel(s), lookup);
