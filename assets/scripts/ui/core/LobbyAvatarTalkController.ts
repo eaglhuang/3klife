@@ -50,6 +50,8 @@ export interface LobbyAvatarTalkDeps {
     isTired?(generalId: string): boolean;
     /** 真的說一句；回傳 false 代表沒說成（冷卻中、找不到頭像等） */
     talk(generalId: string, situation: LobbyTalkSituation): boolean;
+    /** 相鄰兩人互聊（PROG-2-11395）；有說成回 true，計入全場間隔 */
+    pairTalk?(): boolean;
 }
 
 export class LobbyAvatarTalkController {
@@ -76,6 +78,10 @@ export class LobbyAvatarTalkController {
         if (!d.canTalk()) return null;
         const now = d.nowMs();
         if (now - this._lastAnyMs < this._config.minGapMs) return null;
+        if (d.pairTalk?.()) {
+            this._lastAnyMs = now;
+            return null;
+        }
         if (d.random() >= this._config.chancePerTick) return null;
         const pool = d.onStageIds().filter((id) => now - (this._lastById.get(id) ?? Number.NEGATIVE_INFINITY) >= this._config.perGeneralGapMs);
         if (pool.length === 0) return null;

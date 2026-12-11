@@ -19,9 +19,19 @@ export function reduceMotionFlashAlpha(alpha: number, reduceMotion: boolean): nu
     return reduceMotion ? alpha * REDUCE_MOTION_FLASH_SCALE : alpha;
 }
 
+/** 減益命中特效（虛弱／恐懼等上身的分組閃光）是否播放：減少動態時整段關掉，不做爆發與餘韻。 */
+export function debuffHitFxAllowed(reduceMotion: boolean): boolean {
+    return !reduceMotion;
+}
+
 /** 脈動振幅：減少動態時歸 0（shader 的 sin 脈動即退化為靜態值）。 */
 export function reduceMotionPulseAmp(amp: number, reduceMotion: boolean): number {
     return reduceMotion ? 0 : amp;
+}
+
+/** 脈動參數四元組（x, amp, z, w）：減少動態時只把振幅（第 2 分量）歸 0，其餘保留。 */
+export function reduceMotionPulseParams(base: readonly [number, number, number, number], reduceMotion: boolean): [number, number, number, number] {
+    return [base[0], reduceMotionPulseAmp(base[1], reduceMotion), base[2], base[3]];
 }
 
 /** SP 條擊殺回饋計畫：一般為縮放脈動；減少動態時不縮放，改成一次淡亮（透明度 from→1）。 */

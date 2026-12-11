@@ -9,6 +9,7 @@
  */
 import { _decorator, Button, Layout, ScrollView, UITransform } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
+import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { services } from '../../core/managers/ServiceLoader';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import {
@@ -69,6 +70,7 @@ export class SeasonReportComposite extends CompositePanel {
             this._isMounted = true;
         }
 
+        ensureTopmostPopupGuard(this.node);
         this._payload = payload ?? { seasonLabel: '', reports: [] };
         this.onRequestClose = payload?.onRequestClose ?? null;
 

@@ -31,6 +31,7 @@ import { registerSaveCommands, type LocalSaveStore } from './SaveCommands';
 import { registerWalletCommands, type WalletAuthority } from './WalletCommands';
 import { registerShopSellCommands } from './ShopSellCommands';
 import { registerMarketCommands, type MarketHost } from './MarketCommands';
+import { registerGrainCommands, type GrainHost } from './GrainCommands';
 import {
     DEFAULT_LIFE_MARKET_SELL, DEFAULT_MARKET_SELL_CONTEXT, normalizeLifeMarketSellConfig, normalizeMarketPriceConfig,
     type LifeMarketSellConfigV1, type MarketSellContext,
@@ -85,12 +86,16 @@ export interface LocalApiBundle {
     setMarketSellContext(ctx: MarketSellContext): void;
     /** 綁定掛單宿主（單機＝GameSession）：market.list.* 命令每次呼叫才取 */
     setMarketHost(host: MarketHost | null): void;
+    /** 綁定糧草宿主（單機＝GameSession）：grain.grant 每次呼叫才取 */
+    setGrainHost(host: GrainHost | null): void;
     /** 買賣商店（PROG-2-11228）：狀態存放綁定與商店設定換入 */
     setShopAuthority(authority: ShopAuthority | null): void;
     setShopConfig(config: ShopConfigV1): void;
     /** 收藏／圖鑑（PROG-2-11228）：狀態存放綁定與圖鑑設定換入 */
     setCollectionAuthority(authority: CollectionAuthority | null): void;
     setCollectionConfig(config: CollectionConfigV1): void;
+    /** 雜貨鋪買賣成功時通知宿主（主公小事計數）；單機＝GameSession */
+    setLordDeedHook(hook: (() => void) | null): void;
 }
 
 export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptions = {}): LocalApiBundle {
@@ -120,14 +125,16 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let marketCtx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT;
     let marketPrice: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG;
     let marketHost: MarketHost | null = null;
+    let grainHost: GrainHost | null = null;
     let shopAuthority: ShopAuthority | null = null;
     let shopConfig: ShopConfigV1 = { schema: 'shop-config.v1', shops: [] };
     let collectionAuthority: CollectionAuthority | null = null;
     let collectionConfig: CollectionConfigV1 = { schema: 'collection-def.v1', collections: [] };
+    let lordDeedHook: (() => void) | null = null;
     registerSaveCommands(api, store);
     registerWalletCommands(api, () => wallet);
     registerItemCommands(api, () => ({ authority, wallet, config }));
-    registerShopSellCommands(api, () => ({ authority, wallet, config, sell: marketSell, marketCtx, market: marketPrice }));
+    registerShopSellCommands(api, () => ({ authority, wallet, config, sell: marketSell, marketCtx, market: marketPrice, onSold: () => lordDeedHook?.() }));
     registerRewardCommands(api, () => ({ authority: rewardAuthority, wallet, config: rewardConfig, handlers: rewardHandlers, ...rewardHooks }));
     registerSkillCommands(api, () => skillHost);
     registerStoryCommands(api, () => ({ authority: storyAuthority, config: storyConfig, handlers: storyHandlers, ...storyHooks }));
@@ -137,6 +144,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerDebugCommands(api, () => debugHost, () => wallet);
     registerAcademyHostCommands(api, () => academyHost);
     registerMarketCommands(api, () => marketHost);
+    registerGrainCommands(api, () => grainHost);
     registerQuestCommands(api, () => ({ authority: questAuthority, config: questConfig, kinds: questKinds, ...questHooks }));
     registerShopCommands(api, () => ({ authority: shopAuthority, wallet, config: shopConfig }));
     registerCollectionCommands(api, () => ({ authority: collectionAuthority, config: collectionConfig }));
@@ -145,6 +153,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
         setShopConfig: (next) => { shopConfig = next; },
         setCollectionAuthority: (next) => { collectionAuthority = next; },
         setCollectionConfig: (next) => { collectionConfig = next; },
+        setLordDeedHook: (next) => { lordDeedHook = next; },
         api,
         setWallet: (next) => { wallet = next; },
         setDebugHost: (next) => { debugHost = next; },
@@ -171,5 +180,6 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
         setMarketPriceConfig: (next) => { marketPrice = normalizeMarketPriceConfig(next); },
         setMarketSellContext: (next) => { marketCtx = { seasonIndex: next.seasonIndex, seed: next.seed }; },
         setMarketHost: (next) => { marketHost = next; },
+        setGrainHost: (next) => { grainHost = next; },
     };
 }

@@ -13,6 +13,7 @@ import { playTitleFreeze } from '../core/TitleFreezeOverlay';
 import type { AwakeningFreezeTiming } from '../../shared/interfaces/IBattleUIComponents';
 import { resultPopupTone } from '../../shared/ResultPopupTone';
 import { bringNodeToFront } from '../core/NodeBringToFront';
+import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
 import { stretchWidgetToParent } from '../core/WidgetStretch';
 import { ResultDetailsBuffer } from '../../shared/ResultDetailsBuffer';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
@@ -24,9 +25,15 @@ import type { ThemeService } from '../core/ThemeService';
 import { enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
+import { VictoryResultComposite } from './VictoryResultComposite';
+import { resolveResultLayout, type VictoryResultPresentation } from './VictoryResultPresenter';
+import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 
 /** 結算畫面規格掛載的等待上限（毫秒，PROG-2-9404）：畫面規格或皮膚下載 404／卡住時不能讓玩家永遠看不到結果 */
 const RESULT_MOUNT_MAX_MS = 15000;
+
+/** 勝利版面子節點名（PROG-2-11494）；與舊結算卡並存，切換時只改 active */
+const VICTORY_PANEL_NODE = 'VictoryResult';
 
 const { ccclass } = _decorator;
 
@@ -128,6 +135,8 @@ export class ResultPopupComposite extends CompositePanel {
     private _replayAllowed = true;
     /** 「下一步建議」按鈕文字；null＝不顯示（戰敗敗因診斷，PROG-2-9712） */
     private _adviceLabel: string | null = null;
+    /** 「下一步建議」一句話（PROG-2-11603，勝利與戰敗共用規則）；null＝不顯示 */
+    private _nextStepText: string | null = null;
     /** 阿米敗戰小教學卡內容（PROG-2-10322）；null＝不顯示。顯示時免費重打鈕取代再戰鈕 */
     private _amiCard: { tag: string; line: string; name: string; retry: string } | null = null;
     /** 明細捲動區原本的高度（阿米卡顯示時讓出空間，隱藏時還原） */
@@ -166,6 +175,10 @@ export class ResultPopupComposite extends CompositePanel {
     private _avatarPreload: { id: string; frame: Promise<SpriteFrame | null> } | null = null;
     /** 這次結算窗等著換上的主將頭像；null 表示沒有要等的 */
     private _avatarPendingId: string | null = null;
+    /** 勝利結算資料（PROG-2-11494）：戰場橋接層在 showResult 前設定；只有勝利分支會用，hide 後清掉 */
+    private _victoryView: VictoryResultPresentation | null = null;
+    /** 勝利版面子節點（獎勵置中版），第一次勝利時才建立 */
+    private _victoryPanel: VictoryResultComposite | null = null;
 
     protected onDestroy(): void {
         this.unmount();
@@ -173,7 +186,16 @@ export class ResultPopupComposite extends CompositePanel {
         this._mounting = null;
     }
 
+    /**
+     * 結算窗開著時登記 result 層（PROG-2-11308）：一般提示與撤退提示讓路，不被結算窗蓋住；
+     * 節點停用（收窗或離開戰場）才釋放，被壓下的提示在收窗後補播。
+     */
+    protected onDisable(): void {
+        battleOverlayArbiter().release('result');
+    }
+
     public async show(result: BattleResult): Promise<void> {
+        battleOverlayArbiter().claimOpen('result');
         // BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
         // 必須在 mount 前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
         this.node.active = true;
@@ -208,6 +230,10 @@ export class ResultPopupComposite extends CompositePanel {
         this._applyDetailToggle();
         this._renderDetails(detailLines);
         this._applyResultTone(result.resultType);
+        // 勝利且有勝利資料 → 獎勵置中版；敗北、平手、撤退照舊（PROG-2-11494）
+        const route = resolveResultLayout(result.resultType, this._victoryView !== null);
+        this._setClassicVisible(route === 'classic');
+        if (route === 'victory' && this._victoryView) this._showVictoryPanel(this._victoryView);
         // 地格標籤層、戰鬥紀錄等面板在場景載入後才加進 Canvas，會排在結算窗之上（PROG-2-1878）
         bringNodeToFront(this.node);
         // 場景裡的 Popup host 只設置中、固定 100×100，全螢幕深色遮罩跟著縮小看不到（規格書 §4.2，PROG-2-1879）
@@ -292,9 +318,55 @@ export class ResultPopupComposite extends CompositePanel {
         this._visible = true;
     }
 
+    /** 「下一步建議」文字（已翻譯）：戰場橋接層在 showResult 前呼叫；null＝不顯示。勝利版面一併帶過去。 */
+    public setNextStep(text: string | null): void {
+        this._nextStepText = text;
+    }
+
+    /** 勝利結算資料（PROG-2-11494）：戰場橋接層在 showResult 前呼叫；null 表示沒有，勝利也走舊版。 */
+    public setVictoryView(view: VictoryResultPresentation | null): void {
+        this._victoryView = view;
+    }
+
+    /** 勝利版面顯示時收起舊結算卡（保留暗幕 Overlay）；舊版路徑整包還原。 */
+    private _setClassicVisible(classic: boolean): void {
+        for (const child of this.node.children) {
+            if (child.name === VICTORY_PANEL_NODE) {
+                child.active = !classic;
+            } else if (child.name !== 'Overlay') {
+                child.active = classic;
+            }
+        }
+        if (classic && this._victoryPanel) this._victoryPanel.node.active = false;
+    }
+
+    /** 建立（只一次）勝利版面子節點並顯示；失敗就還原舊版，玩家仍有結果與出口。 */
+    private _showVictoryPanel(view: VictoryResultPresentation): void {
+        if (!this._victoryPanel) {
+            const node = new Node(VICTORY_PANEL_NODE);
+            node.layer = this.node.layer;
+            node.addComponent(UITransform);
+            this.node.addChild(node);
+            stretchWidgetToParent(node.addComponent(Widget));
+            this._victoryPanel = node.addComponent(VictoryResultComposite);
+        }
+        const panel = this._victoryPanel;
+        panel.node.active = true;
+        panel.setReplayAllowed(this._replayAllowed);
+        panel.setNextStep(this._nextStepText);
+        panel.show(view, {
+            onHome: () => this._onClickBack(),
+            onAgain: () => this._onClickReplay(),
+        }).catch((error) => {
+            UCUFLogger.warn(LogCategory.BATTLE, '[ResultPopupComposite] 勝利結算版面掛載失敗，改回舊版', error);
+            this._setClassicVisible(true);
+        });
+    }
+
     public hide(): void {
         this._details.reset();
         this._relief = null;
+        this._victoryView = null;
         this._highlights = null;
         this._detailExpanded = false;
         const emergency = this.node.getChildByName?.('EmergencyResult');
@@ -432,7 +504,9 @@ export class ResultPopupComposite extends CompositePanel {
         const gap = cardNode?.getComponent(Layout)?.spacingY ?? 12;
         const amiTaken = this._amiCard !== null ? (this._binder?.getNode('AmiCard')?.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
         const toggleTaken = this._binder?.getButton('BtnToggleDetail')?.node.active ? this._toggleGrowth : 0;
-        const available = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth;
+        // 下一步建議這一行從明細區讓出高度，不與明細或按鈕列重疊
+        const nextStepTaken = writeNextStepLine(this._binder?.getNode(NEXT_STEP_NODE_NAME), this._nextStepText, gap);
+        const available = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth - nextStepTaken;
         const target = this._compactDetailHeight !== null
             ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight))
             : available;

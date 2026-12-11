@@ -1,0 +1,15 @@
+{
+  "TEABREW.title": "お茶を淹れる",
+  "TEABREW.leaf.green.name": "緑茶",
+  "TEABREW.leaf.oolong.name": "ウーロン茶",
+  "TEABREW.leaf.black.name": "紅茶",
+  "TEABREW.step.leaf.title": "茶葉を選ぶ",
+  "TEABREW.step.leaf.hint": "茶葉を一つ選んでください",
+  "TEABREW.step.water.title": "お湯の温度を合わせる",
+  "TEABREW.step.water.hint": "明るい帯で止めて、茶葉に合う温度にしましょう",
+  "TEABREW.step.steep.title": "蒸らし時間を計る",
+  "TEABREW.step.steep.hint": "適切な時間の中で止めます。短すぎても長すぎても味が落ちます",
+  "TEABREW.msg.good": "香りのよい、いいお茶になりました！",
+  "TEABREW.msg.ok": "まずまずです。次はもっと上手に淹れられそうです",
+  "TEABREW.msg.bad": "渋くなってしまいました。気を落とさずに"
+}

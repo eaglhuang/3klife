@@ -137,55 +137,66 @@ export interface AcademyRadarDrawOptions {
     radius: number;
     /** 色條最大寬度（像素）。 */
     barMaxWidth: number;
+    /** 雷達中心相對 host 原點的位置；預設 (0,0)。 */
+    radarCenter?: RadarPoint;
+    /** 色條左緣 x 與第一列中心 y（相對 host 原點）；預設色條置中、第一列 y=0。 */
+    barLeft?: number;
+    barTop?: number;
+    /** 色條列距；預設 32。 */
+    rowGap?: number;
+    /** 文字字級；預設 14（舊版）。畫面用 30 以上。 */
+    fontSize?: number;
+    /** 五軸名稱（在地化）；預設 RADAR_AXIS_NAMES。 */
+    axisNames?: readonly string[];
+    /** 文字色（數值）；預設深棕。 */
+    valueColor?: string;
+    /** 色條高度；預設 12。 */
+    barHeight?: number;
 }
 
 export class AcademyRadarDraw {
+    private readonly _host: Node;
     private readonly _shape: Graphics;
     private readonly _bars: Graphics;
     private readonly _axisLabels: Label[] = [];
     private readonly _valueLabels: Label[] = [];
+    private readonly _nameLabels: Label[] = [];
+    private readonly _nodes: Node[] = [];
     private readonly _options: AcademyRadarDrawOptions;
 
     constructor(host: Node, options: AcademyRadarDrawOptions) {
         this._options = options;
+        this._host = host;
         if (!host.getComponent(UITransform)) host.addComponent(UITransform);
+        const font = options.fontSize ?? 14;
+        const names = options.axisNames ?? RADAR_AXIS_NAMES;
+        const center = options.radarCenter ?? { x: 0, y: 0 };
+        const barLeft = options.barLeft ?? -options.barMaxWidth / 2;
+        const rowY = (i: number): number => this._rowY(i);
 
-        const shapeNode = new Node('RadarShape');
-        host.addChild(shapeNode);
-        this._shape = shapeNode.addComponent(Graphics);
+        this._shape = this._make('RadarShape').addComponent(Graphics);
+        this._bars = this._make('RadarBars').addComponent(Graphics);
 
-        const barsNode = new Node('RadarBars');
-        host.addChild(barsNode);
-        this._bars = barsNode.addComponent(Graphics);
-
-        const labelRadius = options.radius + 18;
-        const axisPoints = computeRadarLabelPoints(RADAR_AXIS_COUNT, labelRadius);
+        const axisPoints = computeRadarLabelPoints(RADAR_AXIS_COUNT, options.radius + font + 4);
         for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
-            const labelNode = new Node(`AxisLabel${i}`);
-            host.addChild(labelNode);
-            labelNode.setPosition(new Vec3(axisPoints[i].x, axisPoints[i].y, 0));
-            const label = labelNode.addComponent(Label);
-            label.string = RADAR_AXIS_NAMES[i];
-            label.fontSize = 14;
-            label.lineHeight = 16;
-            label.color = toCocosColor(RADAR_AXIS_COLORS[i]);
-            this._axisLabels.push(label);
+            const node = this._make(`AxisLabel${i}`);
+            node.setPosition(new Vec3(center.x + axisPoints[i].x, center.y + axisPoints[i].y, 0));
+            this._axisLabels.push(this._label(node, names[i], font, RADAR_AXIS_COLORS[i], true));
         }
-
-        // 色條右側的數值與評級字母（每軸一個，節點重用）
+        // 色條左側的軸名、右側的數值與評級字母（每軸一個，節點重用）
         for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
-            const valueNode = new Node(`ValueLabel${i}`);
-            host.addChild(valueNode);
-            valueNode.setPosition(new Vec3(options.barMaxWidth / 2 + 16, barRowY(i), 0));
-            const label = valueNode.addComponent(Label);
-            label.fontSize = 14;
-            label.lineHeight = 16;
-            this._valueLabels.push(label);
+            const nameNode = this._make(`NameLabel${i}`);
+            nameNode.setPosition(new Vec3(barLeft - font * 1.2, rowY(i), 0));
+            this._nameLabels.push(this._label(nameNode, names[i], font, RADAR_AXIS_COLORS[i], true));
+            const valueNode = this._make(`ValueLabel${i}`);
+            valueNode.getComponent(UITransform)!.setAnchorPoint(0, 0.5);
+            valueNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10, rowY(i), 0));
+            this._valueLabels.push(this._label(valueNode, '', font, options.valueColor ?? '#2B2118', false));
         }
     }
 
-    /** 以新的五維數值重畫（values 長度需為 5，缺值視為 0）。 */
-    update(values: readonly number[]): void {
+    /** 以新的五維數值重畫（values 長度需為 5，缺值視為 0）；grades 可傳顯示用評級字母（缺值用內建門檻表）。 */
+    update(values: readonly number[], grades?: readonly string[]): void {
         const safe: number[] = [];
         for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
             safe.push(clampRadarValue(values[i] ?? 0));
@@ -194,20 +205,48 @@ export class AcademyRadarDraw {
         this._drawBars(safe);
         for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
             const v = safe[i];
-            const grade = gradeLetterForValue(v);
-            const capTag = isRadarAtCap(v) ? ' 上限' : '';
-            this._valueLabels[i].string = `${Math.round(v)} ${grade}${capTag}`;
+            const grade = grades?.[i] ?? gradeLetterForValue(v);
+            this._valueLabels[i].string = `${Math.round(v)} ${grade}`;
         }
+    }
+
+    /** 移除自己建立的所有節點（畫面尺寸改變要重建時用）。 */
+    destroy(): void {
+        for (const node of this._nodes) if (node.isValid) node.destroy();
+        this._nodes.length = 0;
+    }
+
+    private _rowY(i: number): number {
+        return (this._options.barTop ?? 0) - i * (this._options.rowGap ?? 32);
+    }
+
+    private _make(name: string): Node {
+        const node = new Node(name);
+        node.layer = this._host.layer;
+        this._host.addChild(node);
+        this._nodes.push(node);
+        return node;
+    }
+
+    private _label(node: Node, text: string, size: number, color: string, bold: boolean): Label {
+        const label = node.addComponent(Label);
+        label.string = text;
+        label.fontSize = size;
+        label.lineHeight = Math.round(size * 1.2);
+        label.isBold = bold;
+        label.color = toCocosColor(color);
+        return label;
     }
 
     private _drawShape(values: readonly number[]): void {
         const g = this._shape;
         const r = this._options.radius;
+        const c = this._options.radarCenter ?? { x: 0, y: 0 };
         g.clear();
 
         // 格線：25% / 50% / 75% / 100% 四圈
         for (const level of [0.25, 0.5, 0.75, 1]) {
-            const ring = computeRadarGridRing(level, RADAR_AXIS_COUNT, r);
+            const ring = computeRadarGridRing(level, RADAR_AXIS_COUNT, r).map((p) => ({ x: p.x + c.x, y: p.y + c.y }));
             g.lineWidth = 1;
             g.strokeColor = new Color(184, 160, 122, 255);
             polygon(g, ring);
@@ -217,13 +256,13 @@ export class AcademyRadarDraw {
         g.strokeColor = new Color(210, 193, 156, 255);
         for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
             const dir = radarAxisDirection(i, RADAR_AXIS_COUNT);
-            g.moveTo(0, 0);
-            g.lineTo(dir.x * r, dir.y * r);
+            g.moveTo(c.x, c.y);
+            g.lineTo(c.x + dir.x * r, c.y + dir.y * r);
             g.stroke();
         }
 
         // 數值多邊形
-        const pts = computeRadarValuePoints(values, r, RADAR_MAX_VALUE);
+        const pts = computeRadarValuePoints(values, r, RADAR_MAX_VALUE).map((p) => ({ x: p.x + c.x, y: p.y + c.y }));
         g.lineWidth = 2;
         g.strokeColor = new Color(181, 64, 42, 255);
         g.fillColor = new Color(181, 64, 42, 64);
@@ -237,10 +276,10 @@ export class AcademyRadarDraw {
         const g = this._bars;
         const widths = computeRadarBarWidths(values, this._options.barMaxWidth, RADAR_MAX_VALUE);
         g.clear();
-        const barHeight = 12;
-        const barX = -this._options.barMaxWidth / 2;
+        const barHeight = this._options.barHeight ?? 12;
+        const barX = this._options.barLeft ?? -this._options.barMaxWidth / 2;
         for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
-            const y = barRowY(i);
+            const y = this._rowY(i);
             // 底軌
             g.fillColor = new Color(224, 211, 178, 255);
             g.rect(barX, y - barHeight / 2, this._options.barMaxWidth, barHeight);
@@ -256,11 +295,6 @@ export class AcademyRadarDraw {
 }
 
 // ─── 內部小工具 ─────────────────────────────────────────────────────────
-
-/** 色條第 i 列的 y 座標（由上往下，間距 32）。 */
-function barRowY(i: number): number {
-    return -i * 32;
-}
 
 function polygon(g: Graphics, pts: readonly RadarPoint[]): void {
     if (pts.length === 0) return;

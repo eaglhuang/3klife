@@ -1,0 +1,603 @@
+{
+  "id": "academy-summer-camp-select-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademySummerCampSelectRoot",
+    "widget": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "SummerCampSelectBackdrop",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "skinSlot": "academy.summercampselect.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "SummerCampSelectPanel",
+        "widget": {
+          "left": "22%",
+          "right": "22%",
+          "top": "8%",
+          "bottom": "8%"
+        },
+        "skinSlot": "academy.summercampselect.panel.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "SummerCampSelectTopBar",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "88%"
+            },
+            "skinSlot": "academy.summercampselect.bar.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SummerCampSelectTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "45%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "id": "summerCampSelectTitle",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.title"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampSelectSub",
+                "widget": {
+                  "left": "3%",
+                  "right": "30%",
+                  "top": "55%",
+                  "bottom": "8%"
+                },
+                "id": "summerCampSelectSub",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.sub"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampSelectEnergy",
+                "widget": {
+                  "left": "50%",
+                  "right": "22%",
+                  "top": "30%",
+                  "bottom": "30%"
+                },
+                "id": "summerCampSelectEnergy",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.energy"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SummerCampSelectClose",
+            "widget": {
+              "left": "80%",
+              "right": "3%",
+              "top": "90%",
+              "bottom": "3%"
+            },
+            "id": "summerCampSelectClose",
+            "skinSlot": "academy.summercampselect.close.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SummerCampSelectCloseLabel",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "summerCampSelectCloseLabel",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.button"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "SummerCampItem0",
+            "widget": {
+              "left": "3%",
+              "right": "75%",
+              "top": "16%",
+              "bottom": "12%"
+            },
+            "id": "summerCampItem0",
+            "skinSlot": "academy.summercampselect.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SummerCampItemName0",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "6%",
+                  "bottom": "76%"
+                },
+                "id": "summerCampItemName0",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemDesc0",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "18%",
+                  "bottom": "64%"
+                },
+                "id": "summerCampItemDesc0",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemFocus0",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "34%",
+                  "bottom": "50%"
+                },
+                "id": "summerCampItemFocus0",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOther0",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "48%",
+                  "bottom": "36%"
+                },
+                "id": "summerCampItemOther0",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOuting0",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "62%",
+                  "bottom": "22%"
+                },
+                "id": "summerCampItemOuting0",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemReason0",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "76%",
+                  "bottom": "6%"
+                },
+                "id": "summerCampItemReason0",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.reason"
+              },
+              {
+                "type": "button",
+                "name": "SummerCampItemPick0",
+                "widget": {
+                  "left": "8%",
+                  "right": "8%",
+                  "top": "84%",
+                  "bottom": "4%"
+                },
+                "id": "summerCampItemPick0",
+                "skinSlot": "academy.summercampselect.pick.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SummerCampItemPickLabel0",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "10%",
+                      "bottom": "10%"
+                    },
+                    "id": "summerCampItemPickLabel0",
+                    "text": "",
+                    "styleSlot": "academy.summercampselect.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "SummerCampItem1",
+            "widget": {
+              "left": "27%",
+              "right": "51%",
+              "top": "16%",
+              "bottom": "12%"
+            },
+            "id": "summerCampItem1",
+            "skinSlot": "academy.summercampselect.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SummerCampItemName1",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "6%",
+                  "bottom": "76%"
+                },
+                "id": "summerCampItemName1",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemDesc1",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "18%",
+                  "bottom": "64%"
+                },
+                "id": "summerCampItemDesc1",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemFocus1",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "34%",
+                  "bottom": "50%"
+                },
+                "id": "summerCampItemFocus1",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOther1",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "48%",
+                  "bottom": "36%"
+                },
+                "id": "summerCampItemOther1",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOuting1",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "62%",
+                  "bottom": "22%"
+                },
+                "id": "summerCampItemOuting1",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemReason1",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "76%",
+                  "bottom": "6%"
+                },
+                "id": "summerCampItemReason1",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.reason"
+              },
+              {
+                "type": "button",
+                "name": "SummerCampItemPick1",
+                "widget": {
+                  "left": "8%",
+                  "right": "8%",
+                  "top": "84%",
+                  "bottom": "4%"
+                },
+                "id": "summerCampItemPick1",
+                "skinSlot": "academy.summercampselect.pick.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SummerCampItemPickLabel1",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "10%",
+                      "bottom": "10%"
+                    },
+                    "id": "summerCampItemPickLabel1",
+                    "text": "",
+                    "styleSlot": "academy.summercampselect.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "SummerCampItem2",
+            "widget": {
+              "left": "51%",
+              "right": "27%",
+              "top": "16%",
+              "bottom": "12%"
+            },
+            "id": "summerCampItem2",
+            "skinSlot": "academy.summercampselect.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SummerCampItemName2",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "6%",
+                  "bottom": "76%"
+                },
+                "id": "summerCampItemName2",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemDesc2",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "18%",
+                  "bottom": "64%"
+                },
+                "id": "summerCampItemDesc2",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemFocus2",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "34%",
+                  "bottom": "50%"
+                },
+                "id": "summerCampItemFocus2",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOther2",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "48%",
+                  "bottom": "36%"
+                },
+                "id": "summerCampItemOther2",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOuting2",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "62%",
+                  "bottom": "22%"
+                },
+                "id": "summerCampItemOuting2",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemReason2",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "76%",
+                  "bottom": "6%"
+                },
+                "id": "summerCampItemReason2",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.reason"
+              },
+              {
+                "type": "button",
+                "name": "SummerCampItemPick2",
+                "widget": {
+                  "left": "8%",
+                  "right": "8%",
+                  "top": "84%",
+                  "bottom": "4%"
+                },
+                "id": "summerCampItemPick2",
+                "skinSlot": "academy.summercampselect.pick.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SummerCampItemPickLabel2",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "10%",
+                      "bottom": "10%"
+                    },
+                    "id": "summerCampItemPickLabel2",
+                    "text": "",
+                    "styleSlot": "academy.summercampselect.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "SummerCampItem3",
+            "widget": {
+              "left": "75%",
+              "right": "3%",
+              "top": "16%",
+              "bottom": "12%"
+            },
+            "id": "summerCampItem3",
+            "skinSlot": "academy.summercampselect.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SummerCampItemName3",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "6%",
+                  "bottom": "76%"
+                },
+                "id": "summerCampItemName3",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.name"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemDesc3",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "18%",
+                  "bottom": "64%"
+                },
+                "id": "summerCampItemDesc3",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemFocus3",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "34%",
+                  "bottom": "50%"
+                },
+                "id": "summerCampItemFocus3",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOther3",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "48%",
+                  "bottom": "36%"
+                },
+                "id": "summerCampItemOther3",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemOuting3",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "62%",
+                  "bottom": "22%"
+                },
+                "id": "summerCampItemOuting3",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SummerCampItemReason3",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "76%",
+                  "bottom": "6%"
+                },
+                "id": "summerCampItemReason3",
+                "text": "",
+                "styleSlot": "academy.summercampselect.label.reason"
+              },
+              {
+                "type": "button",
+                "name": "SummerCampItemPick3",
+                "widget": {
+                  "left": "8%",
+                  "right": "8%",
+                  "top": "84%",
+                  "bottom": "4%"
+                },
+                "id": "summerCampItemPick3",
+                "skinSlot": "academy.summercampselect.pick.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SummerCampItemPickLabel3",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "10%",
+                      "bottom": "10%"
+                    },
+                    "id": "summerCampItemPickLabel3",
+                    "text": "",
+                    "styleSlot": "academy.summercampselect.label.button"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "_note": "女神祈禱（年度過渡爆發素質）所有係數。全部是建議值，待 PM 校準（見 69-女神祈禱規則建議.md）。",
-  "skipFinalYear": true,
+  "_note": "女神祈禱（年度過渡爆發素質）所有係數。全部是建議值，待 PM 校準（見 69-女神祈禱規則建議.md）。12/09 使用者裁定：放寬壓縮（原 0.4/0.6/0.8，改 0.8/0.9/1.0，專精玩法爆發合計不再偏小）；每年都演、結業年也演（skipFinalYear=false）。",
+  "skipFinalYear": false,
   "allowTokenOverride": true,
   "statCap": 500,
   "baseFlat": 3,
@@ -24,9 +24,9 @@
     "capPerStat": 20
   },
   "compression": [
-    { "minCurrent": 450, "mul": 0.4 },
-    { "minCurrent": 400, "mul": 0.6 },
-    { "minCurrent": 300, "mul": 0.8 },
+    { "minCurrent": 450, "mul": 0.8 },
+    { "minCurrent": 400, "mul": 0.9 },
+    { "minCurrent": 300, "mul": 1.0 },
     { "minCurrent": 0, "mul": 1.0 }
   ],
   "burstCap": { "normal": 60, "main": 90 },

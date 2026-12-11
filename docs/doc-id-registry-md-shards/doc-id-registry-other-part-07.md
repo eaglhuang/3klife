@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — 其它類
 
-> 生成日期: 2026-12-08
+> 生成日期: 2026-12-09
 > 這是 `doc-id-registry.md` 的「其它類」分片，第 7/7 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-other.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -280,3 +280,4 @@
 | `doc_other_4250` | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | Doc ID Registry Markdown Index — Spec / Index / Task |
 | `doc_other_4256` | docs/web-release-build.md | 試玩版網頁一鍵建置（release-web-build） |
 | `doc_other_4258` | docs/web-playtest-flow.md | 無頭實跑流程 playtest-flow.js |
+| `doc_other_4259` | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-19.md | Doc ID Registry Markdown Index — Spec / Index / Task |

@@ -1,5 +1,5 @@
 /**
- * AllyDilemma.test.ts — 盟友兩難事件（PROG-2-11419，doc_spec_1596 §5.2）headless 測試
+ * AllyDilemma.test.ts — 盟友兩難事件（PROG-2-11450，doc_spec_1596 §5.2）headless 測試
  *
  * 驗證：傾向公式方向（重信站被宣戰方、送禮偏向送禮方、詭計押強者、邦交差）、
  * 兩邊都不幫的機率（謹慎者較高、夾在上下限）、同種子同結果、幫玩家才走答應擲骰並帶加成、
@@ -47,7 +47,7 @@ function tally(base: Partial<AllyDilemmaInput>, n = 400): Record<string, number>
 }
 
 export function createAllyDilemmaSuite(): TestSuite {
-    const suite = new TestSuite('AllyDilemma (盟友兩難事件 PROG-2-11419)');
+    const suite = new TestSuite('AllyDilemma (盟友兩難事件 PROG-2-11450)');
 
     suite.test('傾向公式：邦交差、重信站被宣戰方、送禮偏向送禮方、詭計押強者', () => {
         const base = dilemmaTilt(input());

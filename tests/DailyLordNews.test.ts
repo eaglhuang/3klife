@@ -5,7 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { EMPTY_DAILY_NEWS, normalizeDailyNewsState, refreshDailyNews } from '../assets/scripts/core/systems/DailyNewsEngine';
 import {
-    bumpSeasonDeed, dailyLordNews, normalizeSeasonDeeds, pickLordDeed, type LordNewsData, type SeasonDeeds,
+    bumpSeasonDeed, carrySeasonDeeds, dailyLordNews, normalizeSeasonDeeds, pickLordDeed, toLordNewsLocale, type LordNewsData, type SeasonDeeds,
 } from '../assets/scripts/core/systems/DailyLordNews';
 import lordData from '../assets/resources/data/daily-lord-news.json';
 
@@ -18,7 +18,7 @@ const SEASON = 'S-2026-4';
 const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
 
 function deedsOf(counts: Partial<SeasonDeeds['counts']>): SeasonDeeds {
-    return { season: SEASON, counts: { gift: 0, prison: 0, practice: 0, ...counts } };
+    return { season: SEASON, counts: { gift: 0, prison: 0, practice: 0, trade: 0, ...counts } };
 }
 
 export function createDailyLordNewsSuite(): TestSuite {
@@ -26,7 +26,7 @@ export function createDailyLordNewsSuite(): TestSuite {
 
     suite.test('句庫四語系齊全，每件事都有行為與議論兩句', () => {
         const data = lordData as LordNewsData;
-        for (const key of ['gift', 'prison', 'practice'] as const) {
+        for (const key of ['gift', 'prison', 'practice', 'trade'] as const) {
             for (const loc of LOCALES) {
                 assert.isTrue(data.deeds[key].act[loc].length > 0, `${key}.act.${loc}`);
                 assert.isTrue(data.deeds[key].talk[loc].length > 0, `${key}.talk.${loc}`);
@@ -81,6 +81,19 @@ export function createDailyLordNewsSuite(): TestSuite {
         assert.equals(1, c.counts.practice);
     });
 
+    suite.test('雜貨鋪買賣計入主公小事：trade 同季累加、換季歸零，句子四語系都出得來', () => {
+        const a = bumpSeasonDeed(undefined, SEASON, 'trade');
+        const b = bumpSeasonDeed(a, SEASON, 'trade');
+        assert.equals(2, b.counts.trade);
+        assert.equals(0, bumpSeasonDeed(b, 'S-2026-5', 'gift').counts.trade);
+        assert.equals('trade', pickLordDeed(b)?.key);
+        for (const loc of LOCALES) {
+            const items = dailyLordNews(b, lordData as LordNewsData, loc);
+            assert.equals(1, items.length, `trade 句子缺 ${loc}`);
+            assert.isTrue(items[0].action.includes('2'), `trade 次數未代入 ${loc}`);
+        }
+    });
+
     suite.test('normalizeSeasonDeeds 擋掉壞資料', () => {
         assert.equals(undefined, normalizeSeasonDeeds(null));
         assert.equals(undefined, normalizeSeasonDeeds({ season: '', counts: {} }));
@@ -105,6 +118,36 @@ export function createDailyLordNewsSuite(): TestSuite {
         const restored = normalizeDailyNewsState(JSON.parse(JSON.stringify(next)));
         assert.equals(4, restored.seasonDeeds?.counts.practice);
         assert.equals(1, restored.news.filter((n) => n.type === 'LORD').length);
+    });
+
+    suite.test('carrySeasonDeeds：同季保留，換季立刻回傳 undefined（不等下次累加）', () => {
+        const old = deedsOf({ gift: 3 });
+        assert.equals(old, carrySeasonDeeds(old, SEASON));
+        assert.equals(undefined, carrySeasonDeeds(old, 'S-2026-5'));
+        assert.equals(undefined, carrySeasonDeeds(undefined, SEASON));
+    });
+
+    suite.test('換季後的第一次日報不讀到舊季的數字（即使還沒有新季的任何行為）', () => {
+        const carried = { ...EMPTY_DAILY_NEWS, seasonDeeds: carrySeasonDeeds(deedsOf({ gift: 3 }), 'S-2026-5') };
+        const next = refreshDailyNews(carried, [], ROSTER, DAY2, ZERO_RANDOM);
+        assert.equals(0, next.news.filter((n) => n.type === 'LORD').length);
+        assert.equals(undefined, next.seasonDeeds);
+    });
+
+    suite.test('toLordNewsLocale：四語系照收，其他一律 zh-TW', () => {
+        assert.equals('zh-CN', toLordNewsLocale('zh-CN'));
+        assert.equals('en', toLordNewsLocale('en'));
+        assert.equals('ja', toLordNewsLocale('ja'));
+        assert.equals('zh-TW', toLordNewsLocale('zh-TW'));
+        assert.equals('zh-TW', toLordNewsLocale('fr'));
+    });
+
+    suite.test('refreshDailyNews 帶 en：主公小事為英文，不含中文', () => {
+        const base = { ...EMPTY_DAILY_NEWS, seasonDeeds: deedsOf({ gift: 3 }) };
+        const next = refreshDailyNews(base, [], ROSTER, DAY1, ZERO_RANDOM, 'en');
+        const lord = next.news.find((n) => n.type === 'LORD');
+        assert.equals((lordData as LordNewsData).character.en, lord?.character);
+        assert.isTrue(!!lord && !/[一-鿿]/.test(`${lord.action}${lord.result}`), '英文不含中文');
     });
 
     return suite;

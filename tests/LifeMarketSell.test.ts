@@ -118,6 +118,19 @@ export function createLifeMarketSellSuite(): TestSuite {
         assert.isTrue(res.delta?.some((d) => d.path === '/family/silver' && d.value === 10 + 2 * UNIT_BLADE) === true);
     });
 
+    suite.test('出售成功才通知宿主（主公小事的買賣計數）；失敗不通知', async () => {
+        const { bundle, api } = rig();
+        let calls = 0;
+        bundle.setLordDeedHook(() => { calls += 1; });
+        await api.cmd('shop.sell', { itemId: BLADE, qty: 1 });
+        assert.equals(calls, 1);
+        await api.cmd('shop.sell', { itemId: 'ITEM_ADMISSION_TOKEN', qty: 1 });
+        assert.equals(calls, 1);
+        bundle.setLordDeedHook(null);
+        await api.cmd('shop.sell', { itemId: BLADE, qty: 1 });
+        assert.equals(calls, 1);
+    });
+
     suite.test('賣到歸零：庫存移除該列，帳本記下 SHOP_SELL', async () => {
         const { api, authority } = rig();
         const res = await api.cmd<ShopSellResult>('shop.sell', { itemId: BASKET, qty: 1 });

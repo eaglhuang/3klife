@@ -36,11 +36,13 @@ import { setBattleTimeScale } from '../../core/systems/BattleTimeScale';
 import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '../../core/systems/ReadModelValidators';
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
+import { BattleFirstSightHint } from './BattleFirstSightHint';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
+import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
@@ -51,6 +53,7 @@ import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaB
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { ComboDeployHintView } from "./ComboDeployHintView";
 import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
 import { buildQaMixedTallyCards, parseQaTallyMode, parseQaTallyPage } from "../../core/systems/QaTallyFixture";
@@ -147,6 +150,9 @@ export class BattleScene extends Component {
   private deployRuntime: IDeployRuntimeLike | null = null;
   private tutorialHint: BattleTutorialHint | null = null;
   private defenseGuide: DefenseDeployGuide | null = null;
+  /** 敵方新兵種／敵將招式首見提示（PROG-2-11601）；教學戰與守城戰不建立 */
+  private firstSightHint: BattleFirstSightHint | null = null;
+  private enemyIntentView: EnemyIntentView | null = null;
   /** 守城保底券是否還在（用來偵測用券那一刻，PROG-2-10041） */
   private guardTicketHeld = false;
   private skillTargetingFlow: BattleSkillTargetingFlow | null = null;
@@ -383,6 +389,8 @@ export class BattleScene extends Component {
       this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);
       // 點 HUD 頭像叫出的主將快覽小窗（PROG-2-1864）
       ensureGeneralQuickView(canvas);
+      // 合攻組合與組合奧義提示（PROG-2-11201）：只顯示
+      if (canvas) ComboDeployHintView.mount(canvas, { getController: () => this.ctrl });
       this.sceneContext.boardRenderer = this.boardRenderer;
       this.sceneContext.unitRenderer = this.unitRenderer;
       this.sceneContext.resultPopup = this.resultPopup;
@@ -408,6 +416,9 @@ export class BattleScene extends Component {
       // 開場就顯示軍勢／糧草資源列與卡面費用章（doc_spec_1341）
       this.battleUIBridge.refreshResourceViews();
       this.turnFlowManager = new TurnFlowManager(this.sceneContext, this, this.battleUIBridge);
+      // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才推估第一回合
+      if (canvas) this.enemyIntentView = new EnemyIntentView(canvas, this.sceneContext.strategistHud?.node ?? null, () => this.ctrl);
+      this.ctrl.publishEnemyIntent();
       this.sceneFlow = new BattleSceneFlow({
         getCtrl: () => this.ctrl,
         getBattleParams: () => this._battleParams,
@@ -574,7 +585,10 @@ export class BattleScene extends Component {
         const speed = GAME_CONFIG.tutorialDefaultBattleSpeed;
         setBattleTimeScale(speed);
         this.battleLogPanel?.setSpeed?.(speed);
-        if (speed === 2) this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+        if (speed === 2) {
+          this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+          this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
+        }
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -594,6 +608,10 @@ export class BattleScene extends Component {
         }
         this.defenseGuide = new DefenseDeployGuide(services().event, lookup, hint => services().event.emit('first-battle-guide', hint), 0);
       }
+      // 新鮮感提示（PROG-2-11601）：只在非教學、非守城戰；沿用教學浮窗，不新增版面
+      if (!battleParams.tutorial && !this.defenseGuide) {
+        this.firstSightHint = new BattleFirstSightHint(services().event, hint => services().event.emit('first-battle-guide', hint));
+      }
 
       if (this.hud && !(await this.hud.waitUntilReady(15000))) {
         throw new Error('戰鬥 HUD 初始化逾時');
@@ -607,6 +625,8 @@ export class BattleScene extends Component {
       SceneLoadProgress.complete();
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
       this._releaseStartupGate();
+      // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
+      this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
       await this._signalCaptureReadyIfNeeded();
       // 戰場 BGM（PROG-2-10134）：UI 就緒、玩家看得到戰場時才開始，開戰段淡入後交叉淡入緊張段；截圖模式不播
       if (!isBattleCaptureMode) startBattleBgm();
@@ -657,8 +677,12 @@ export class BattleScene extends Component {
     this.battleUIBridge?.unsubscribeEvents();
     this.defenseGuide?.dispose();
     this.defenseGuide = null;
+    this.enemyIntentView?.dispose();
+    this.enemyIntentView = null;
     this.tutorialHint?.dispose();
     this.tutorialHint = null;
+    this.firstSightHint?.dispose();
+    this.firstSightHint = null;
     this.sceneContext.skillTargetingFlow = null;
     this.sceneContext.raycastBoardCell = null;
     this.battleUIBridge = null;
@@ -866,7 +890,7 @@ export class BattleScene extends Component {
 
   private _onEndTurn(): void {
     this._traceQaEndTurn();
-    this.turnFlowManager?.onEndTurn();
+    this.turnFlowManager?.onManualEndTurn();
   }
 
   /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */

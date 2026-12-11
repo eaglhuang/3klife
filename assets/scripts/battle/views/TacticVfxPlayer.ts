@@ -607,6 +607,7 @@ export class TacticVfxPlayer {
       case 'judgement': this.hitJudgement(g, f, burst, life, a, S); break;
       case 'banner': this.hitBanner(g, f, burst, life, a, S); break;
       case 'soundwave': this.hitSoundwave(g, f, burst, life, a, S); break;
+      case 'startle': this.hitStartle(g, f, burst, life, a, S); break;
     }
   }
 
@@ -877,6 +878,27 @@ export class TacticVfxPlayer {
       this.dot(g, f, f.x + (rnd(f.seed, i, 3) - 0.5) * 30 * S, f.y + 26 * S - p * 40 * S, 1.5 * S, a * Math.sin(p * Math.PI));
     }
     this.ring(g, f, f.x, f.y - 12 * S, (10 + 18 * e) * S, (10 + 18 * e) * 0.42 * S, 1.6 * S, a * 0.7);
+  }
+
+  /** 恐懼（PROG-2-11438）：頭頂紫色驚嚇符號「!」跳出後左右顫抖（抖動隨時間衰減），兩側抖動短線與下落冷汗點，與虛弱的下沉箭頭分開 */
+  private hitStartle(g: Graphics, f: Fx, burst: number, life: number, a: number, S: number): void {
+    const pop = easeOut(clamp01(burst * 1.6));
+    const shake = Math.sin(f.t * 46) * 2.2 * S * (1 - clamp01(life * 0.8));
+    const bx = f.x + shake; const by = f.y + 40 * S - (1 - pop) * 8 * S;
+    this.setFill(g, f.recipe.glow, a * 0.35); g.ellipse(f.x, f.y + 26 * S, 20 * S * (0.4 + pop * 0.6), 8 * S * (0.4 + pop * 0.6)); g.fill();
+    this.line(g, f, bx, by - 14 * S * pop, bx, by + 2 * S, 3 * S, a * pop);
+    this.dot(g, f, bx, by + 8 * S, 2 * S, a * pop);
+    const fade = a * 0.7 * (1 - clamp01(life));
+    for (let k = -1; k <= 1; k += 2) {
+      const tx = f.x + k * 16 * S + shake * 0.5; const ty = f.y + 28 * S - pop * 4 * S;
+      this.line(g, f, tx, ty - 3 * S, tx + k * 4 * S, ty - 6 * S, 1.4 * S, fade);
+      this.line(g, f, tx, ty + 1 * S, tx + k * 4 * S, ty - 2 * S, 1.4 * S, fade);
+    }
+    for (let i = 0; i < f.n; i++) {
+      const p = clamp01(life * (0.9 + 0.4 * rnd(f.seed, i, 1)) - rnd(f.seed, i, 2) * 0.15);
+      if (p <= 0) continue;
+      this.dot(g, f, f.x + (rnd(f.seed, i, 3) - 0.5) * 26 * S, f.y + 40 * S + p * 14 * S, 1.3 * S, a * Math.sin(p * Math.PI));
+    }
   }
 
   /** 混亂／魅惑／離間：星點繞頭旋轉（前後交錯大小），頭頂一顆旋轉小星與雙層橢圓軌道 */

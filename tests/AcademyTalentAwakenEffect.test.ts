@@ -18,7 +18,7 @@ import {
     type TalentAwakenEffect,
 } from '../assets/scripts/core/systems/nurture/AcademyTalentAwaken';
 import { seasonIndexOf } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
-import { readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+import { readSnapshotKnowledgeLedger, toSkillPointLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -100,7 +100,7 @@ export function createAcademyTalentAwakenEffectSuite(): TestSuite {
         const control = resolveAcademyAction({ ...before, talentAwaken: { ...AWAKENED } }, { actionType: 'REST' });
         assert.equals(control.stats.pol + 2, after.stats.pol);
         assert.equals(control.stats.int, after.stats.int);
-        assert.equals(readAcademyPoints(control.academyPoints).balance + 5, readAcademyPoints(after.academyPoints).balance);
+        assert.equals(toSkillPointLedger(readSnapshotKnowledgeLedger(control)).balance + 5, toSkillPointLedger(readSnapshotKnowledgeLedger(after)).balance);
         assert.equals(control.prngSeedHex, after.prngSeedHex);
         assert.equals('pol', after.talentAwakenEffect!.stat);
         assert.equals(105, after.talentAwakenEffect!.trainGainPct);
@@ -144,7 +144,7 @@ export function createAcademyTalentAwakenEffectSuite(): TestSuite {
             const first = playThrough(`run-${i}`);
             assert.isTrue(first.graduated);
             assert.equals(JSON.stringify(first), JSON.stringify(playThrough(`run-${i}`)));
-            const lines = first.chronicles.filter((c) => c.title === '天賦覺醒').length;
+            const lines = first.chronicles.filter((c) => c.kind === 'TALENT_AWAKEN').length;
             assert.equals(first.talentAwakenEffect ? 1 : 0, lines);
             awakenedRuns += lines;
         }

@@ -1163,8 +1163,15 @@ async function main() {
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
             // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
             { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+            // 內政結果彈窗（DomesticOutcomeView）：全螢幕吃點擊的節點，每點一下推進演出，演出完成後點一下收起；一輪一次，等到安靜為止
+            { kind: 'domestic-outcome', specs: [{ name: '^DomesticOutcomeView$' }] },
+            // 諸侯來訪強制選擇彈窗（LordInteractionHost）：只能點選項關閉；點第一個選項（Option0，TOUCH_END 節點、非 cc.Button），
+            // 之後下一輪前會等 1.5 秒（迴圈開頭的 delay），讓它播完收起動畫
+            // 同一輪可能連續排好幾位諸侯來訪，每位都要按一次；Option0 點不動（被擋或沒反應）就依序改按 Option1、Option2
+            { kind: 'lord-interaction', specs: [{ name: '^Option0$', under: '^LordInteractionHost$' }, { name: '^Option1$', under: '^LordInteractionHost$' }, { name: '^Option2$', under: '^LordInteractionHost$' }] },
             { kind: 'season-report-x', specs: [{ name: '.*', text: '^\\s*[Xx×]\\s*$', under: '^SeasonReportRoot$', button: true }] },
-            { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }] },
+            // 季度事件彈窗（SeasonEventHost）：先試主要按鈕 A（撥款）；被擋住或點不到就改試 B（婉拒，改日再說）
+            { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
             { kind: 'chronicle-choice', specs: [{ name: '^SeasonChronicleEncounterA$' }, { name: '^SeasonChronicleEncounterB$' }] },
             { kind: 'chronicle-close', specs: [{ name: '^SeasonChronicleClose$', button: true }] },
             { kind: 'year-report', specs: [{ name: 'close|confirm|ok', under: '^YearReportHost$', button: true }] },
@@ -1176,7 +1183,7 @@ async function main() {
             let quiet = 0;
             let blockedStreak = 0;
             const startedAt = Date.now();
-            for (let i = 0; i < 30 && quiet < 2; i++) {
+            for (let i = 0; i < 60 && quiet < 2; i++) {
                 await delay(1500);
                 // 年終典禮全螢幕擋輸入且要播約 23 秒：先等它收下賞賜收起，再處理底下的年報（等待時間不計入 30 輪上限）
                 const ceremony = await settleYearEndCeremony();
@@ -1190,10 +1197,18 @@ async function main() {
                 let blockedSpec = null;
                 for (const popup of SEASON_POPUPS) {
                     const n = attempts[popup.kind] || 0;
-                    const spec = popup.specs[Math.min(n, popup.specs.length - 1)];
-                    const r = await rm.locate(spec);
-                    if (!r.found) continue;
-                    if (!r.ok) { blockedSpec = blockedSpec || { popup, spec }; continue; }
+                    const primary = popup.specs[Math.min(n, popup.specs.length - 1)];
+                    // 主要規格點不到（找不到或被擋住）就依序試同一彈窗的其他規格（例如事件的「婉拒」）
+                    const candidates = [primary, ...popup.specs.filter((x) => x !== primary)];
+                    let r = null;
+                    let spec = null;
+                    for (const c of candidates) {
+                        const rc = await rm.locate(c);
+                        if (!rc.found) continue;
+                        if (!rc.ok) { blockedSpec = blockedSpec || { popup, spec: c }; continue; }
+                        r = rc; spec = c; break;
+                    }
+                    if (!r) continue;
                     await shot(rec, `${shotTag}-${popups.length + 1}-${popup.kind}`);
                     let cap = null;
                     if (popupLog) {
@@ -1236,7 +1251,7 @@ async function main() {
                 if (popups.length === 0 && Date.now() - startedAt < 15000) continue;
                 quiet += 1;
             }
-            if (quiet < 2) throw new Error(`彈窗 45 秒內沒處理完（已處理 ${popups.map((p) => p.kind).join('、') || '無'}）`);
+            if (quiet < 2) throw new Error(`彈窗 60 輪內沒處理完（已處理 ${popups.length} 個：${popups.map((p) => p.kind).join('、') || '無'}）`);
             return popups;
         };
         // ── 3b-2. 大廳任務完整循環（真滑鼠）：再探 → 選將執行 → 推進到回報季 → 季度結算「大廳任務」區塊與頂欄對帳 → 牆上補回 4 筆（PROG-2-9130）──
@@ -3263,9 +3278,24 @@ async function main() {
     }
 
     const passCount = report.steps.filter((s) => s.ok).length;
+    printStepTable(report.steps);
     console.log(`[playtest] 結果：${passCount}/${report.steps.length} 步通過，console error ${report.consoleErrors.length} 筆，pageerror ${report.pageErrors.length} 筆，已知環境錯誤：${report.knownEnvErrors.length} 筆`);
     console.log(`[playtest] 報告 ${path.join(outDir, 'report.json')}`);
     return exitCode;
+}
+
+/** 逐步表格：每步一列，標出 PASS／FAIL／SKIP、耗時、失敗原因（截斷）與截圖路徑 */
+function printStepTable(steps) {
+    const statusOf = (rec) => (rec.skipped ? 'SKIP' : rec.ok ? 'PASS' : 'FAIL');
+    const clip = (text, max) => { const t = String(text || '').replace(/\s+/g, ' '); return t.length > max ? t.slice(0, max - 1) + '…' : t; };
+    console.log('[playtest] 逐步表格：');
+    console.log('| # | 步驟 | 結果 | 耗時(ms) | 原因 | 截圖 |');
+    console.log('|---|---|---|---|---|---|');
+    for (const rec of steps) {
+        console.log(`| ${rec.index} | ${rec.name} | ${statusOf(rec)} | ${rec.durationMs} | ${clip(rec.reason || '-', 120)} | ${rec.screenshot || '-'} |`);
+    }
+    const count = (st) => steps.filter((rec) => statusOf(rec) === st).length;
+    console.log(`[playtest] 合計：PASS ${count('PASS')}、FAIL ${count('FAIL')}、SKIP ${count('SKIP')}`);
 }
 
 /**

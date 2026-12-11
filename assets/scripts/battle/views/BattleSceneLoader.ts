@@ -6,7 +6,7 @@
 
 import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
 import { warmBattleAudio } from '../shared/BattleAudio';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { ancestorSignatureSkillOf } from '../shared/AncestralSpirit';
 import { assetManager, AudioClip } from "cc";
 import { services } from "../../core/managers/ServiceLoader";

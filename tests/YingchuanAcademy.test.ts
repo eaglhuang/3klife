@@ -141,7 +141,7 @@ export function createYingchuanAcademySuite(): TestSuite {
         assert.equals(g.handCards.length - 3, yingchuanStateOf(debated).handCards.length);
         assert.isFalse(yingchuanStateOf(debated).debatePending);
         assert.equals(6, debated.currentTurn, '清談不消耗回合');
-        assert.contains(debated.chronicles.map((c) => c.title).join(','), '潁水清談');
+        assert.contains(debated.chronicles.map((c) => c.kind).join(','), 'YC_DEBATE');
         resolveAcademyAction(debated, { actionType: 'TRAIN', targetStat: 'int' }, G);
     });
 
@@ -176,7 +176,9 @@ export function createYingchuanAcademySuite(): TestSuite {
     });
 
     suite.test('結業：通過荀爽大考且達條件，發放三項專屬產出', () => {
+        // 季初機遇會佔戰法格，這支測試只驗結業發放，關掉機遇以免佔滿格子。
         let state = start();
+        state.opportunitySkill = { grantedSeasons: [1, 2, 3, 4] } as typeof state.opportunitySkill;
         for (let guard = 0; guard < 400; guard++) {
             if (state.pendingInterrupt === 'GRADUATION') break;
             state = resolveAcademyAction(state, manualAction(state), G);
@@ -213,7 +215,7 @@ export function createYingchuanAcademySuite(): TestSuite {
     suite.test('手動跑完 36 回合：六次清談、可畢業、結果可重播', () => {
         const a = runManual();
         assert.isTrue(a.graduated);
-        assert.equals(6, a.chronicles.filter((c) => c.title === '潁水清談').length);
+        assert.equals(6, a.chronicles.filter((c) => c.kind === 'YC_DEBATE').length);
         assert.equals(JSON.stringify(a), JSON.stringify(runManual()));
         assert.isTrue(a.stats.int > ADMISSION.initialStats.int);
     });
@@ -225,7 +227,7 @@ export function createYingchuanAcademySuite(): TestSuite {
             state = resolveAcademyAction(state, state.energy < 35 ? { actionType: 'REST' } : { actionType: 'TRAIN', targetStat: 'int' }, G);
         }
         assert.isTrue(state.graduated);
-        assert.equals(6, state.chronicles.filter((c) => c.title === '潁水清談').length);
+        assert.equals(6, state.chronicles.filter((c) => c.kind === 'YC_DEBATE').length);
     });
 
     suite.test('教官：入學第 1 回合才能指派，至多 3 位且不重複', () => {
@@ -256,7 +258,7 @@ export function createYingchuanAcademySuite(): TestSuite {
         const g = yingchuanStateOf(state);
         assert.isTrue(g.mentors[0].epiphanyDone);
         assert.isTrue(g.inspirations.indexOf(guoJia.signatureTactic) >= 0);
-        assert.contains(state.chronicles.map((c) => c.title).join(','), '七日清談頓悟');
+        assert.contains(state.chronicles.map((c) => c.kind).join(','), 'YC_EPIPHANY');
         assert.equals(guoJia.signatureTactic, G.comingOfAgeOptions!(state, null as never)[0]);
         assert.equals(3, G.comingOfAgeOptions!(state, null as never).length);
     });
@@ -282,9 +284,9 @@ export function createYingchuanAcademySuite(): TestSuite {
         const ids = YINGCHUAN_EVENTS.map((e) => `${e.turn}:${e.id}`).join(',');
         assert.contains(ids, '33:EVT_FINAL_STRATEGY');
         const a = runManual();
-        const titles = a.chronicles.map((c) => c.title);
-        assert.isTrue(titles.indexOf('水鏡先生之問') >= 0);
-        assert.isTrue(titles.indexOf('終考：王佐之策') >= 0);
+        const kinds = a.chronicles.map((c) => c.kind);
+        assert.isTrue(kinds.indexOf('YC_EVT_SHUIJING_QUESTION') >= 0);
+        assert.isTrue(kinds.indexOf('YC_EVT_FINAL_STRATEGY') >= 0);
         assert.isTrue(a.learnedTraits.indexOf(TRT_YINGSHUI_QINGLIU) >= 0, '終考選 B 解鎖潁水清流');
         // 體力不足時潁水文會不觸發
         let low = start();

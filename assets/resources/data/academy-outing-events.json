@@ -11,7 +11,7 @@
     {
       "id": "spring_01",
       "season": "spring",
-      "placeKey": "ui.academy.outing.place.river",
+      "placeKey": "ui.academy.outing.place.hill",
       "titleKey": "ui.academy.outing.spring_01.title",
       "lineKey": "ui.academy.outing.spring_01.line",
       "moodDelta": 10,
@@ -35,7 +35,7 @@
     {
       "id": "spring_03",
       "season": "spring",
-      "placeKey": "ui.academy.outing.place.temple",
+      "placeKey": "ui.academy.outing.place.garden",
       "titleKey": "ui.academy.outing.spring_03.title",
       "lineKey": "ui.academy.outing.spring_03.line",
       "moodDelta": 12,
@@ -83,7 +83,7 @@
     {
       "id": "summer_01",
       "season": "summer",
-      "placeKey": "ui.academy.outing.place.river",
+      "placeKey": "ui.academy.outing.place.hill",
       "titleKey": "ui.academy.outing.summer_01.title",
       "lineKey": "ui.academy.outing.summer_01.line",
       "moodDelta": 11,
@@ -119,7 +119,7 @@
     {
       "id": "summer_04",
       "season": "summer",
-      "placeKey": "ui.academy.outing.place.temple",
+      "placeKey": "ui.academy.outing.place.garden",
       "titleKey": "ui.academy.outing.summer_04.title",
       "lineKey": "ui.academy.outing.summer_04.line",
       "moodDelta": 14,
@@ -167,7 +167,7 @@
     {
       "id": "autumn_02",
       "season": "autumn",
-      "placeKey": "ui.academy.outing.place.river",
+      "placeKey": "ui.academy.outing.place.hill",
       "titleKey": "ui.academy.outing.autumn_02.title",
       "lineKey": "ui.academy.outing.autumn_02.line",
       "moodDelta": 13,
@@ -191,7 +191,7 @@
     {
       "id": "autumn_04",
       "season": "autumn",
-      "placeKey": "ui.academy.outing.place.temple",
+      "placeKey": "ui.academy.outing.place.garden",
       "titleKey": "ui.academy.outing.autumn_04.title",
       "lineKey": "ui.academy.outing.autumn_04.line",
       "moodDelta": 10,
@@ -239,7 +239,7 @@
     {
       "id": "winter_02",
       "season": "winter",
-      "placeKey": "ui.academy.outing.place.temple",
+      "placeKey": "ui.academy.outing.place.garden",
       "titleKey": "ui.academy.outing.winter_02.title",
       "lineKey": "ui.academy.outing.winter_02.line",
       "moodDelta": 14,
@@ -275,7 +275,7 @@
     {
       "id": "winter_05",
       "season": "winter",
-      "placeKey": "ui.academy.outing.place.river",
+      "placeKey": "ui.academy.outing.place.hill",
       "titleKey": "ui.academy.outing.winter_05.title",
       "lineKey": "ui.academy.outing.winter_05.line",
       "moodDelta": 12,

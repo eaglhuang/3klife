@@ -78,6 +78,27 @@ export const ACADEMY_SKIN_SLOTS = {
     labelTopbar: 'academy.ux.label.topbar',
     labelButton: 'academy.ux.label.button',
     labelStat: 'academy.ux.label.stat',
+    // 修業主畫面（PROG-2-11370）新增
+    courseClear: 'academy.ux.course.clear',
+    barTrack: 'academy.ux.bar.track',
+    barEnergy: 'academy.ux.bar.energy',
+    barTurnTrack: 'academy.ux.bar.turnTrack',
+    barTurn: 'academy.ux.bar.turn',
+    buttonNextBg: 'academy.ux.button.next.bg',
+    buttonDangerBg: 'academy.ux.button.danger.bg',
+    labelTopbarSub: 'academy.ux.label.topbarSub',
+    labelTopbarCenter: 'academy.ux.label.topbarCenter',
+    labelBtnInk: 'academy.ux.label.btnInk',
+    labelWrapCenter: 'academy.ux.label.wrapCenter',
+    labelWrapLeft: 'academy.ux.label.wrapLeft',
+    labelCourse: 'academy.ux.label.course',
+    labelStrip: 'academy.ux.label.strip',
+    labelStripBias: 'academy.ux.label.stripBias',
+    labelChip: 'academy.ux.label.chip',
+    labelNoticeSmall: 'academy.ux.label.noticeSmall',
+    labelGuideName: 'academy.ux.label.guideName',
+    labelTag: 'academy.ux.label.tag',
+    labelMarquee: 'academy.ux.label.marquee',
 } as const;
 
 export const ACADEMY_SKIN_IDS = {

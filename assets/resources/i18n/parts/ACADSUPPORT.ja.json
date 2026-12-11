@@ -1,0 +1,19 @@
+{
+  "ui.academy.supportform.title": "サポート編成",
+  "ui.academy.supportform.hint": "自分のサポートカードから最大5人、借りた友人の武将を最大1人選べます。",
+  "ui.academy.supportform.ownHeader": "所持サポートカード",
+  "ui.academy.supportform.borrowHeader": "友人から借りる",
+  "ui.academy.supportform.slotsHeader": "編成",
+  "ui.academy.supportform.ownEmpty": "選べるサポートカードがありません",
+  "ui.academy.supportform.borrowEmpty": "借りられる友人の武将がいません",
+  "ui.academy.supportform.slotEmpty": "空き",
+  "ui.academy.supportform.slotBorrowEmpty": "借用なし",
+  "ui.academy.supportform.reason.blocked": "今は借りられません",
+  "ui.academy.supportform.confirm": "編成を決定",
+  "ui.academy.supportform.close": "戻る",
+  "ui.academy.supportform.error.SLOT_COUNT": "編成の枠数が正しくありません",
+  "ui.academy.supportform.error.DUPLICATE_GENERAL": "同じ武将は重複して編成できません",
+  "ui.academy.supportform.error.TOO_FEW_OWN": "自分のサポートカードは最低 {0} 人必要です",
+  "ui.academy.supportform.error.BORROWED_SLOT_OVERFLOW": "借用枠は最大 {0} 人です",
+  "ui.academy.supportform.ready": "編成完了、入学できます"
+}

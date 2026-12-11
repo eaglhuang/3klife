@@ -17,7 +17,7 @@ import { DEFAULT_SUPPORT_RULES, supportEffectValue, supportTrainPct } from '../.
 import type { IAcademyCourseMentor, AcademyMentorRarity } from './AcademyCoursePlacement';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { isSameSchoolReady, SAME_SCHOOL_BONUS_PCT } from './AcademySameSchoolTraining';
-import { ACADEMY_STAT_KEYS, AcademyId, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, AcademyId, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export interface AcademyMentorTrainingConfig {
     schemaVersion: 1;
@@ -96,9 +96,26 @@ interface AcademyCoursePlacementConfig {
     rainbowCapPct: number;
     /** 同一課程站亮過彩圈後，之後幾回合不再亮（0 = 不冷卻；PROG-2-11320） */
     rainbowCooldownTurns: number;
+    /** 任何一課亮過彩圈後，之後幾回合五課都不再亮（0 = 不限；PROG-2-11441，讓整局彩圈次數落在 6～10 次） */
+    rainbowGlobalCooldownTurns: number;
     firstRainbowResonance: boolean;
+    /** 整局彩圈次數上限；達到後不再亮（PROG-2-11600，規格 6～10 次；建議值待 PM 校準） */
+    rainbowMaxPerRun: number;
+    /** 保底：第幾回合之前（不含）至少要亮 1 次；到了前一回合還沒亮過，專長課強制亮（0 = 不保底；建議值待 PM 校準） */
+    rainbowGuaranteeBeforeTurn: number;
+    /** 保底視窗長度（回合）：只在 beforeTurn 之前的最後幾回合強制，訓練失敗那回合不算亮，下一回合仍會補強制（建議值待 PM 校準） */
+    rainbowGuaranteeWindowTurns: number;
+    /** 整局下限：進入最後 rainbowFloorLastTurns 回合時，累計仍少於此次數就強制補亮（0 = 不補；建議值待 PM 校準） */
+    rainbowMinPerRun: number;
+    rainbowFloorLastTurns: number;
     specialtyByGeneralId: Record<string, string>;
     residentFillTo: number;
+    /** 駐院名師的起始好感（未寫入 courseResidentBonds 前的預設）；讓每一課一開始就有可亮彩圈的教官（PROG-2-11441） */
+    residentInitialBond: number;
+    /** true：先補齊五維都有得意教官（缺哪課補哪課），再補到 residentFillTo */
+    residentCoverAllStats: boolean;
+    /** 開學前幾回合（含）駐院名師必到場且站自己的得意課（新生導覽）；0 = 不啟用（PROG-2-11441） */
+    residentEarlyAttendTurns: number;
     residents: AcademyResidentMentorDef[];
 }
 
@@ -196,14 +213,30 @@ export function academyCourseRoster(state: Readonly<AcademyStateSnapshot>): Acad
         const specialty = isStat(m.specialty) ? m.specialty : isStat(listed) ? listed : CATEGORY_SPECIALTY[String(m.category)] ?? 'int';
         return { id, name: typeof m.name === 'string' ? m.name : id, bond: clampBond(m.bond), specialty, rarity: academyMentorRarityOf(m.rarity), resident: false };
     });
-    if (raw.length > 0 && state.academyId === AcademyId.YINGCHUAN) {
-        for (const def of ACADEMY_COURSE_CONFIG.residents) {
-            if (roster.length >= ACADEMY_COURSE_CONFIG.residentFillTo) break;
-            if (roster.some((m) => m.id === def.baseId || m.name.indexOf(def.name) >= 0)) continue;
+    // 舊存檔（駐院名師上線前存的、進行到一半）沒有 courseResidentBonds：不補駐院名師，進度與站位維持原樣。
+    // 新局由 createAcademySnapshot 寫入空的 courseResidentBonds，第 1 回合缺值也視為新局。
+    const legacyMidRun = state.courseResidentBonds === undefined && state.currentTurn > 1;
+    if (raw.length > 0 && !legacyMidRun && state.academyId === AcademyId.YINGCHUAN) {
+        const cfg = ACADEMY_COURSE_CONFIG;
+        const addResident = (def: AcademyResidentMentorDef): void => {
             roster.push({
-                id: def.id, name: def.name, bond: clampBond(state.courseResidentBonds?.[def.id]),
+                id: def.id, name: def.name, bond: clampBond(state.courseResidentBonds?.[def.id] ?? cfg.residentInitialBond),
                 specialty: def.specialty, rarity: def.rarity, resident: true,
             });
+        };
+        const taken = (def: AcademyResidentMentorDef): boolean => roster.some((m) => m.id === def.baseId || m.name.indexOf(def.name) >= 0);
+        if (cfg.residentCoverAllStats) {
+            // 五維都要有得意教官，彩圈才五維都出得來：缺哪一課，補該課第一位尚未在場的駐院名師
+            for (const key of ACADEMY_STAT_KEYS) {
+                if (roster.some((m) => m.specialty === key)) continue;
+                const def = cfg.residents.find((r) => r.specialty === key && !taken(r));
+                if (def) addResident(def);
+            }
+        }
+        for (const def of cfg.residents) {
+            if (roster.length >= cfg.residentFillTo) break;
+            if (taken(def)) continue;
+            addResident(def);
         }
     }
     for (const s of supports) {
@@ -232,6 +265,7 @@ export function academyTurnRng(state: Readonly<AcademyStateSnapshot>, label: str
 
 /** 這位教官本回合站哪一課；缺席回 null */
 function rollStation(state: Readonly<AcademyStateSnapshot>, mentor: AcademyStationedRoster): AcademyStatKey | null {
+    if (mentor.resident && state.currentTurn <= ACADEMY_COURSE_CONFIG.residentEarlyAttendTurns) return mentor.specialty;
     const rng = academyTurnRng(state, `station|${mentor.id}`);
     if (rng.chance(ACADEMY_COURSE_CONFIG.absentPct, 100, 'course-absent')) return null;
     if (rng.chance(ACADEMY_MENTOR_TRAINING.presence.burstRatePct, 100, 'course-specialty')) return mentor.specialty;
@@ -250,7 +284,30 @@ export interface AcademyCourseStation {
 /** 課程站是否還在彩圈冷卻期（剛亮過彩圈，冷卻回合內不再亮） */
 function rainbowCooling(state: Readonly<AcademyStateSnapshot>, stat: AcademyStatKey): boolean {
     const last = state.rainbowLastTurn?.[stat];
-    return last !== undefined && state.currentTurn - last <= ACADEMY_COURSE_CONFIG.rainbowCooldownTurns;
+    if (last !== undefined && state.currentTurn - last <= ACADEMY_COURSE_CONFIG.rainbowCooldownTurns) return true;
+    const globalCooldown = ACADEMY_COURSE_CONFIG.rainbowGlobalCooldownTurns;
+    if (globalCooldown <= 0) return false;
+    return ACADEMY_STAT_KEYS.some((key) => {
+        const turn = state.rainbowLastTurn?.[key];
+        return turn !== undefined && state.currentTurn - turn <= globalCooldown;
+    });
+}
+
+/** 本局已亮過幾次彩圈（舊存檔缺值視為 0） */
+export function rainbowTotalOf(state: Readonly<AcademyStateSnapshot>): number {
+    return state.rainbowTotalCount ?? 0;
+}
+
+/** 保底（保底那一堂不會訓練失敗，否則「強制出現」會被失敗吃掉）：(1) 還沒亮過彩圈、且在 beforeTurn 之前最後 windowTurns 回合內；(2) 最後幾回合累計仍少於下限。專長課略過好感與冷卻也亮 */
+export function rainbowGuaranteed(state: Readonly<AcademyStateSnapshot>): boolean {
+    const cfg = ACADEMY_COURSE_CONFIG;
+    const total = rainbowTotalOf(state);
+    const before = cfg.rainbowGuaranteeBeforeTurn;
+    const neverLit = total === 0 && !(state.rainbowLastTurn && Object.keys(state.rainbowLastTurn).length > 0);
+    if (before > 0 && neverLit && state.currentTurn >= before - cfg.rainbowGuaranteeWindowTurns && state.currentTurn < before) return true;
+    // 整局下限：最後幾回合累計還沒到下限，補亮（收尾補課，不讓整局少於 rainbowMinPerRun 次）
+    return cfg.rainbowMinPerRun > 0 && total < cfg.rainbowMinPerRun
+        && state.currentTurn > ACADEMY_TOTAL_TURNS - cfg.rainbowFloorLastTurns;
 }
 
 /** 五課的站位與加成。惡意中斷鎖定期間不亮彩圈 */
@@ -266,6 +323,7 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
         rainbowSum[key] = 0;
     }
     const support = ACADEMY_MENTOR_TRAINING.support;
+    const rainbowCapped = rainbowTotalOf(state) >= cfg.rainbowMaxPerRun;
     for (const mentor of academyCourseRoster(state)) {
         const stat = rollStation(state, mentor);
         if (!stat) continue;
@@ -285,7 +343,8 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
             });
             continue;
         }
-        const rainbow = isSpecialty && state.resonanceLockTurns === 0 && isSameSchoolReady(mentor.bond) && !rainbowCooling(state, stat);
+        const rainbow = isSpecialty && state.resonanceLockTurns === 0 && !rainbowCapped
+            && (rainbowGuaranteed(state) || (isSameSchoolReady(mentor.bond) && !rainbowCooling(state, stat)));
         const bondFactor = 100 + Math.floor((mentor.bond * cfg.bondScalePct) / ACADEMY_BOND_MAX);
         const trainPart = Math.floor((cfg.trainBoostPctByRarity[mentor.rarity] * (isSpecialty ? 100 : cfg.offSpecialtyPct) * bondFactor) / 10000);
         const rainbowPart = rainbow ? SAME_SCHOOL_BONUS_PCT - 100 : 0;

@@ -8,6 +8,7 @@
  * - rivals（六國新勢力邦交 relation、結盟旗標，#3610）
  * - prison（俘虜被俘季數 capturedSeason 與所屬勢力 factionId，#3545）
  * - nurture（培育狀態，含血緣相關 roster 欄位 mentorIds／shimenId，#2910）
+ * - dailyNews（日報：主公小事 seasonDeeds 含 trade 買賣計數、天下大勢 worldNews）
  *
  * 鎖住：
  * 1. 新欄位寫入後經 PlayerSaveService 存讀全等，GameSession 重建快照後仍全等。
@@ -22,6 +23,13 @@ import { EMPTY_WORLD_STAGE_SAVE, WAR_DECLARATION_KEY } from '../assets/scripts/c
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 type RawSave = Record<string, unknown>;
+
+/** 依鍵名排序後序列化：存檔層會正規化欄位順序（例如 dailyNews），比對語意而非鍵序。 */
+function canonical(value: unknown): string {
+    return JSON.stringify(value, (_k, v: unknown) => (v && typeof v === 'object' && !Array.isArray(v)
+        ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, (v as Record<string, unknown>)[k]]))
+        : v));
+}
 
 function roundTrip<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
@@ -85,6 +93,21 @@ function samplePrison(): Record<string, unknown> {
 /** 培育狀態（只驗證經存檔層原樣保留；GameSession 未掛培育埠時不重建）。 */
 const NURTURE = { sessions: [{ childId: 'gen_child', season: 3, progress: 2 }] };
 
+/** 日報：主公小事本季計數（含雜貨鋪買賣 trade）與天下大勢段（游標與事件）。 */
+const DAILY_NEWS = {
+    lastGeneratedDay: '2026-12-09',
+    lastLoginMs: Date.parse('2026-12-09T10:00:00+08:00'),
+    news: [],
+    seasonDeeds: { season: 'S-2026-4', counts: { gift: 2, prison: 0, practice: 1, trade: 3 } },
+    worldNews: {
+        season: 14, cursor: 1,
+        events: [
+            { id: 'ev-a', group: 'diplomacy', headlineKey: 'world.a', message: '甲', involvesPlayer: false },
+            { id: 'ev-b', group: 'war', headlineKey: 'world.b', message: '乙', involvesPlayer: true },
+        ],
+    },
+};
+
 /** 填入 12/08～12/09 新欄位的存檔原始物件（以新遊戲快照為底）。 */
 function buildNewFieldsRaw(): RawSave {
     const session = new GameSession();
@@ -96,16 +119,17 @@ function buildNewFieldsRaw(): RawSave {
     raw.rivals = roundTrip(sampleRivals());
     raw.prison = roundTrip(samplePrison());
     raw.nurture = roundTrip(NURTURE);
+    raw.dailyNews = roundTrip(DAILY_NEWS);
     return raw;
 }
 
 function pick(raw: RawSave | PlayerSaveSnapshot, keys: readonly string[]): string {
     const out: Record<string, unknown> = {};
     for (const key of keys) out[key] = (raw as unknown as RawSave)[key];
-    return JSON.stringify(out);
+    return canonical(out);
 }
 
-const NEW_KEYS = ['worldStage', 'firstMeetGeneralIds', 'playerOriginId', 'rivals', 'prison', 'nurture'] as const;
+const NEW_KEYS = ['worldStage', 'firstMeetGeneralIds', 'playerOriginId', 'rivals', 'prison', 'nurture', 'dailyNews'] as const;
 
 export function createSaveNewFieldsRoundTrip1209Suite(): TestSuite {
     const suite = new TestSuite('SaveNewFieldsRoundTrip1209 (12/08～12/09 新欄位存檔往返與舊檔載入)');
@@ -207,6 +231,23 @@ export function createSaveNewFieldsRoundTrip1209Suite(): TestSuite {
         assert.isTrue(rebuilt.playerOriginId === undefined || rebuilt.playerOriginId === null, 'playerOriginId 舊檔重建後應無');
         assert.equals(restored.playerOriginId, null, 'playerOriginId 舊檔應為 null');
         assert.equals(restored.rivals.nations.map((n) => n.id).join(','), createRivalWorld().nations.map((n) => n.id).join(','), '舊檔六國預設名單不對');
+    });
+
+    suite.test('日報存讀往返：seasonDeeds（含 trade）與 worldNews 服務層與 GameSession 重建後都全等', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        const raw = buildNewFieldsRaw();
+        await service.save(raw as unknown as PlayerSaveSnapshot);
+        const loaded = await service.load();
+        assert.equals(canonical(loaded!.dailyNews), canonical(DAILY_NEWS), '服務層 dailyNews 不全等');
+        const restored = new GameSession();
+        restored.setRosterStore(new InMemoryRosterStore());
+        restored.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await restored.load(), 'GameSession 讀檔失敗');
+        const daily = restored.dailyNews;
+        assert.equals(canonical(daily.seasonDeeds), canonical(DAILY_NEWS.seasonDeeds), 'seasonDeeds（主公小事計數）重建後不全等');
+        assert.equals(daily.seasonDeeds?.counts.trade, 3, 'trade 買賣計數遺失');
+        assert.equals(canonical(daily.worldNews), canonical(DAILY_NEWS.worldNews), 'worldNews（天下大勢）重建後不全等');
     });
 
     suite.test('舊俘虜條目（無 capturedSeason／factionId）載入：不補假值，舊欄位保留', async () => {

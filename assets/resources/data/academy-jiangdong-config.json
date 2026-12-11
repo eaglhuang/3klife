@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "academyId": "ACAD_JIANGDONG",
+  "_note": "江東督府學府設定，格式同隆中草廬。依 ACAD_03 規格（doc_spec_0305）§2、§3，及血統與家系 README §3 季度表。open=false 表示未開放，本檔不改開放判斷（ACADEMY_ORDER）。所有數值為建議值待 PM 校準；規格未給的事件內容為暫定。大閱兵回合 18 與期中考同回合，衝突待 PM 校準。",
+  "open": false,
+  "courses": ["str", "int", "lea", "pol", "cha"],
+  "statBias": { "lea": 30, "int": 20, "str": 15 },
+  "gimmick": {
+    "_note": "水文天時與陣型。風向與水勢由確定性 PRNG 決定，介面提前 1 回合預報。建議值待 PM 校準。",
+    "winds": ["SOUTHEAST", "NORTHWEST", "BREEZE"],
+    "tides": ["HIGH_TIDE", "LOW_TIDE"],
+    "formations": [
+      { "id": "WARSHIP_RAM", "nameKey": "ui.academy.jiangdong.formation.WARSHIP_RAM", "_note": "統率成長 +80%（規格 §2.2）" },
+      { "id": "TOWER_FORTRESS", "nameKey": "ui.academy.jiangdong.formation.TOWER_FORTRESS", "_note": "統率／防禦成長 +70%（規格 §2.2）" },
+      { "id": "FIRE_RAIDER", "nameKey": "ui.academy.jiangdong.formation.FIRE_RAIDER", "_note": "東南順風時觸發風助火勢（規格 §2.2）" }
+    ],
+    "synergy": [
+      { "formation": "FIRE_RAIDER", "wind": "SOUTHEAST", "multiplierPct": 230, "isPerfectMatch": true, "isFireStorm": true },
+      { "formation": "WARSHIP_RAM", "wind": "SOUTHEAST", "multiplierPct": 180, "isPerfectMatch": true, "isFireStorm": false },
+      { "formation": "TOWER_FORTRESS", "wind": "NORTHWEST", "multiplierPct": 170, "isPerfectMatch": true, "isFireStorm": false }
+    ],
+    "defaultMultiplierPct": 110,
+    "inspection": {
+      "turns": [9, 18, 27],
+      "window": 9,
+      "matchesRequired": 3
+    },
+    "tuning": {
+      "_note": "規格未給的數值（暫定）。",
+      "inspectionLeaBonus": 20
+    }
+  },
+  "graduationOutputs": [
+    { "id": "TAC_HENGJIANG_ESHO", "kind": "tactic", "condition": "統率 ≥ 85 且大閱兵評定甲等" },
+    { "id": "TAC_LIANHUAN_SHENHUO", "kind": "tactic", "condition": "智力 ≥ 88 且達成 3 次風助火勢" },
+    { "id": "TRT_JIANGDONG_NONGCHAO", "kind": "trait", "condition": "統率＋智力 ≥ 165" }
+  ],
+  "seasonEvents": {
+    "season": "江東橫江督府季",
+    "years": [7, 9],
+    "_note": "年份區間取自血統與家系 README §3 季度表（建議值待 PM 校準）。事件內容規格未給，以下為引用占位。",
+    "refs": [
+      {
+        "id": "EVT_JIANGDONG_GUEST_LECTURE",
+        "nameKey": "ui.academy.jiangdong.season.guest_lecture",
+        "status": "事件內容待 PM 指定"
+      }
+    ]
+  }
+}

@@ -58,6 +58,8 @@ export interface AcademyGrowthRules {
     };
     midtermGoal: {
         turn: number;
+        /** 弱冠加冠禮回合（兩學年制第二學年中點） */
+        comingOfAgeTurn: number;
         fiveStatTotalAtLeast: number;
         metReward: { statDelta: number };
         missPenalty: { energyDelta: number };
@@ -68,6 +70,8 @@ export interface AcademyGrowthRules {
         softCapStat: number;
         overSlopeDivisor: number;
         thresholds: { S: number; A: number; B: number };
+        /** 期中未達標時結業評級分固定扣的點數（12/09 使用者裁定，不補考；建議值 40，待 PM 校準） */
+        midtermMissDeduction: number;
     };
 }
 

@@ -44,11 +44,13 @@ import { dispelPick, dispelShieldPct, enemyMassDebuffParamsOf, massDebuffStatuse
 import { ultimateAttackOf } from '../../core/systems/UltimateDamage';
 import { ultimateCastLine, ultimateVitalityLowLine } from '../../core/systems/UltimateScriptLines';
 
-const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
-const ULTIMATE_USED_LINE = '此奧義本場已施放過';
-const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
+export const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
+export const ULTIMATE_USED_LINE = '此奧義本場已施放過';
+export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
+/** 精力耗盡（非究極奧義的戰法）擋下時的戰報／吐司字；畫面端經 fixedLineText 換成當前語系 */
+export const VITALITY_EXHAUSTED_LINE = '精力耗盡，無法發動戰法';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
-import { COMBO_ULTIMATE_MULTIPLIER, findComboUltimate } from '../shared/ComboUltimate';
+import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
 
 export interface GeneralSkillCastOptions {
@@ -326,12 +328,12 @@ export class BattleSkillDispatcher {
     return this.withUltimateModifiers(request).request;
   }
 
-  /** 奧義攻擊基準＋組合奧義倍率；comboName 只有真的加乘時才有值 */
-  private withUltimateModifiers(request: BattleSkillRequest): { request: BattleSkillRequest; comboName: string | null } {
+  /** 奧義攻擊基準＋組合奧義倍率；combo 只有真的加乘時才有值（戰報用它組四語文案） */
+  private withUltimateModifiers(request: BattleSkillRequest): { request: BattleSkillRequest; combo: ReturnType<typeof findComboUltimate> } {
     const combo = this.findCombo(request);
     const base = this.withUltimateAttack(request);
-    if (!combo || base.ultimateAttack == null) return { request: base, comboName: null };
-    return { request: { ...base, ultimateAttack: Math.floor(base.ultimateAttack * COMBO_ULTIMATE_MULTIPLIER) }, comboName: combo.name };
+    if (!combo || base.ultimateAttack == null) return { request: base, combo: null };
+    return { request: { ...base, ultimateAttack: Math.floor(base.ultimateAttack * COMBO_ULTIMATE_MULTIPLIER) }, combo };
   }
 
   /** 英靈附體的虛影請求（不判斷本場用過沒有以外的任何副作用）；不觸發回 null。units 為施放後的場上單位 */
@@ -421,10 +423,10 @@ export class BattleSkillDispatcher {
         battleLogLines: [vitalityCheck.reason],
       };
     }
-    const { request: ultimateRequest, comboName } = this.withUltimateModifiers(request);
+    const { request: ultimateRequest, combo } = this.withUltimateModifiers(request);
     const executed = this.skillExecutor.execute(ultimateRequest, this.buildBattleSkillExecutionContext());
-    const comboLine = comboName && executed.applied
-      ? `組合奧義：${comboName}（威力 ×${COMBO_ULTIMATE_MULTIPLIER}）`
+    const comboLine = combo && executed.applied
+      ? comboUltimateLogLine(combo, (key, ...args) => services().i18n.t(key, ...args))
       : null;
     const result = comboLine ? { ...executed, battleLogLines: [comboLine, ...executed.battleLogLines] } : executed;
     if (result.applied && request.sourceType === SkillSourceType.Ultimate) {
@@ -551,7 +553,7 @@ export class BattleSkillDispatcher {
     if (canPerformAction(band, action)) return { allowed: true, reason: '' };
     return {
       allowed: false,
-      reason: action === 'ultimate-tactic' ? ultimateVitalityLowLine(general.name) : '精力耗盡，無法發動戰法',
+      reason: action === 'ultimate-tactic' ? ultimateVitalityLowLine(general.name) : VITALITY_EXHAUSTED_LINE,
     };
   }
 

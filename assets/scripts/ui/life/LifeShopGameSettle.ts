@@ -60,7 +60,12 @@ export interface ShopBonusOutcome {
 export interface ShopSettlePorts {
     practice(generalId: string, skillId: string, exp: number): Promise<ApplyPracticeOutcome>;
     claim(bundleId: string, grantKey: string, sourceRef: string): Promise<ShopRewardOutcome>;
+    /** 採買成功入帳後通知宿主（主公小事 trade，每次玩法一筆；可省略） */
+    lordDeed?(): void;
 }
+
+/** 採買小玩法的店面（市井大街雜貨鋪，data/life-shop-games.json 的 game＝pack）；只有這家計入主公小事 trade */
+export const PURCHASE_GAME_SCENE_ID = 'mkt_grocery';
 
 export interface ShopSettleResult {
     tier: ShopTier;
@@ -102,6 +107,8 @@ export async function settleShopPlay(
         if (!practice.ok) return { tier, practice, refused: true, reward: null, bonus: null };
     }
     const reward = await ports.claim(gain.bundleId, `life_shop:${def.sceneId}:${playId}`, def.sceneId);
+    // 採買成功（入帳、非 bad 檔）才計一筆主公小事 trade
+    if (reward.ok && def.sceneId === PURCHASE_GAME_SCENE_ID && tier !== 'bad') ports.lordDeed?.();
     const bonus = reward.ok ? await settleBonus(ports, def.sceneId, tier, playId, opts) : null;
     return { tier, practice, refused: false, reward, bonus };
 }

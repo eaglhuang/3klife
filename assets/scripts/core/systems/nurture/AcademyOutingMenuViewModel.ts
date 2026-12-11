@@ -17,6 +17,7 @@ import {
 import { academyNegativeStatuses } from './AcademyTrainingEngine';
 import { seasonIndexOf } from './AcademyGrowthRules';
 import type { AcademyStateSnapshot } from './AcademyTypes';
+import { isOutingPlaceKey, outingPlaceKeyOf } from './AcademyOutingPlaces';
 
 /** 四個去處（畫面稿：市、書、郊、與教官同行）。placeKey 必須存在於 academy-outing-events.json */
 export interface AcademyOutingDestinationDef {
@@ -29,10 +30,10 @@ export interface AcademyOutingDestinationDef {
 }
 
 export const ACADEMY_OUTING_DESTINATIONS: readonly AcademyOutingDestinationDef[] = [
-    { id: 'market', placeKey: 'ui.academy.outing.place.market', nameKey: 'ui.academy.outingmenu.dest.market.name', descKey: 'ui.academy.outingmenu.dest.market.desc', needsTutorBond: false },
-    { id: 'teahouse', placeKey: 'ui.academy.outing.place.teahouse', nameKey: 'ui.academy.outingmenu.dest.teahouse.name', descKey: 'ui.academy.outingmenu.dest.teahouse.desc', needsTutorBond: false },
-    { id: 'hill', placeKey: 'ui.academy.outing.place.hill', nameKey: 'ui.academy.outingmenu.dest.hill.name', descKey: 'ui.academy.outingmenu.dest.hill.desc', needsTutorBond: false },
-    { id: 'tutor', placeKey: 'ui.academy.outing.place.garden', nameKey: 'ui.academy.outingmenu.dest.tutor.name', descKey: 'ui.academy.outingmenu.dest.tutor.desc', needsTutorBond: true },
+    { id: 'market', placeKey: outingPlaceKeyOf('market'), nameKey: 'ui.academy.outingmenu.dest.market.name', descKey: 'ui.academy.outingmenu.dest.market.desc', needsTutorBond: false },
+    { id: 'teahouse', placeKey: outingPlaceKeyOf('teahouse'), nameKey: 'ui.academy.outingmenu.dest.teahouse.name', descKey: 'ui.academy.outingmenu.dest.teahouse.desc', needsTutorBond: false },
+    { id: 'hill', placeKey: outingPlaceKeyOf('hill'), nameKey: 'ui.academy.outingmenu.dest.hill.name', descKey: 'ui.academy.outingmenu.dest.hill.desc', needsTutorBond: false },
+    { id: 'tutor', placeKey: outingPlaceKeyOf('garden'), nameKey: 'ui.academy.outingmenu.dest.tutor.name', descKey: 'ui.academy.outingmenu.dest.tutor.desc', needsTutorBond: true },
 ];
 
 export interface AcademyOutingDestinationRow {
@@ -72,9 +73,9 @@ const REASON_KEYS: Readonly<Record<string, string>> = {
     'no-negative-status': 'ui.academy.outingmenu.reason.noNegative',
 };
 
-/** 讀取 JSON 裡所有出遊 placeKey（供測試與除錯；選單本身只用 ACADEMY_OUTING_DESTINATIONS） */
+/** 出遊事件池裡屬於四個去處的 placeKey（供測試與除錯；選單本身只用 ACADEMY_OUTING_DESTINATIONS） */
 export function outingEventPlaceKeys(): string[] {
-    return Array.from(new Set(outingEvents.outingEvents.map((e) => e.placeKey)));
+    return Array.from(new Set(outingEvents.outingEvents.map((e) => e.placeKey))).filter((k) => isOutingPlaceKey(k));
 }
 
 /** 建立外出／療養選單資料。不修改傳入的快照。 */

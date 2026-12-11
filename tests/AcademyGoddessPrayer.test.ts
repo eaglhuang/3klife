@@ -17,9 +17,12 @@ import {
     type AcademyGoddessPrayerInput,
     type AcademyGoddessPrayerResult,
 } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
-import { readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+import { academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
+import { readSnapshotKnowledgeLedger, toSkillPointLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import {
     ACADEMY_STAT_KEYS,
+    ACADEMY_STAT_TOTAL_CAP,
     AcademyControlMode,
     AcademyId,
     type AcademyStateSnapshot,
@@ -164,7 +167,7 @@ export function buildPrayerSimReport(runs: readonly { run: Sim36RunResult; resul
     lines.push(`- 壓縮前潛力合計（第二波，主祈願 ×1.5）對彩圈次數：${st.potentialCorr.toFixed(2)}`);
     lines.push(`- 爆發合計對彩圈次數：全體 ${st.overallCorr.toFixed(2)}；` + SIM36_STRATEGIES.map((k) => `${k} ${st.perStrategyCorr[k].toFixed(2)}`).join('、'));
     lines.push('');
-    lines.push('注意：爆發合計跨策略呈負相關，原因是集中練一兩維（彩圈多）會把該維練到 500 附近，遭「補滿 500」與「壓縮」吃掉；平均練的玩法反而爆發合計較高。這是建議值公式的結果，待 PM 決定是否放寬壓縮。');
+    lines.push('說明：原壓縮係數（0.4/0.6/0.8）下，集中練一兩維（彩圈多）會把該維練到 500 附近而被壓縮吃掉，爆發合計對彩圈相關 -0.54；12/09 使用者裁定放寬壓縮為 0.8/0.9/1.0 後，相關轉為非負。');
     return lines.join('\n');
 }
 
@@ -201,11 +204,17 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         assert.equals(before, JSON.stringify(input));
     });
 
-    suite.test('最後一學年不演（回傳 null），其他學年照算', () => {
-        assert.equals(null, computeGoddessPrayer({ ...exampleInput(), isFinalYear: true }));
-        assert.isTrue(computeGoddessPrayer({ ...exampleInput(), isFinalYear: false }) !== null);
-        assert.isFalse(shouldPlayGoddessPrayer(true));
+    suite.test('每年都演、結業年也演（12/09 使用者裁定）：isFinalYear 只留記號給演出文字，結果數值不變', () => {
+        const fin = must(computeGoddessPrayer({ ...exampleInput(), isFinalYear: true }));
+        const mid = must(computeGoddessPrayer({ ...exampleInput(), isFinalYear: false }));
+        assert.equals(true, fin.isFinalYear);
+        assert.equals(undefined, mid.isFinalYear);
+        assert.equals(JSON.stringify(mid.perStat), JSON.stringify(fin.perStat));
+        assert.isTrue(shouldPlayGoddessPrayer(true));
         assert.isTrue(shouldPlayGoddessPrayer(undefined));
+        // 設定仍可關掉結業年（保留開關）
+        assert.equals(null, computeGoddessPrayer({ ...exampleInput(), isFinalYear: true }, { ...CFG, skipFinalYear: true }));
+        assert.isFalse(shouldPlayGoddessPrayer(true, { ...CFG, skipFinalYear: true }));
     });
 
     suite.test('主祈願：訓練次數最多；平手比彩圈；再平手取現值較低；全平手取五維順序第一', () => {
@@ -262,13 +271,13 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         assert.equals(1.1, must(computeGoddessPrayer(blankInput({ mood: undefined }))).perStat.str.moodMul);
     });
 
-    suite.test('壓縮：現值 <300／<400／<450／其餘 對應 1.0／0.8／0.6／0.4', () => {
+    suite.test('壓縮（12/09 使用者裁定放寬）：現值 <300／300／400／450 以上 對應 1.0／1.0／0.9／0.8', () => {
         const mk = (cur: number) => must(computeGoddessPrayer(blankInput({ stats: { str: cur, lea: 0, int: 0, pol: 0, cha: 0 }, trainCounts: { str: 10 } }))).perStat.str.compressionMul;
         assert.equals(1.0, mk(299));
-        assert.equals(0.8, mk(300));
-        assert.equals(0.6, mk(400));
-        assert.equals(0.4, mk(450));
-        assert.equals(0.4, mk(499));
+        assert.equals(1.0, mk(300));
+        assert.equals(0.9, mk(400));
+        assert.equals(0.8, mk(450));
+        assert.equals(0.8, mk(499));
     });
 
     suite.test('單維上限 500：不超過、溢出每 1 點轉 0.2 學識點（無條件捨去）', () => {
@@ -329,7 +338,7 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         })));
         const next = applyGoddessPrayerToSnapshot(snap, r);
         assert.equals(500, next.stats.str);
-        assert.equals(readAcademyPoints(snap.academyPoints).balance + r.overflowPoints, readAcademyPoints(next.academyPoints).balance);
+        assert.equals(toSkillPointLedger(readSnapshotKnowledgeLedger(snap)).balance + r.overflowPoints, toSkillPointLedger(readSnapshotKnowledgeLedger(next)).balance);
         assert.isTrue(hasGoddessPrayerFor(next, 1));
         assert.equals(1, readGoddessPrayerResults(next).length);
         // 重進不重領
@@ -355,13 +364,39 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         assert.equals(r.statsAfter.lea + 1, next.stats.lea);
     });
 
+    suite.test('總量上限：五維各 400 祈禱後超過 2000 會被夾回 ≤2000，單維仍 ≤500（紅燈修正）', () => {
+        const snap = snapshot();
+        const r = must(computeGoddessPrayer(blankInput({
+            stats: { str: 400, lea: 400, int: 400, pol: 400, cha: 400 },
+            trainCounts: { str: 5, lea: 5, int: 5, pol: 5, cha: 5 },
+        })));
+        const rawTotal = ACADEMY_STAT_KEYS.reduce((s, k) => s + r.statsAfter[k], 0);
+        assert.isTrue(rawTotal > ACADEMY_STAT_TOTAL_CAP, `前提：祈禱原始結果總量應超過 2000，實際 ${rawTotal}`);
+        const next = applyGoddessPrayerToSnapshot(snap, r);
+        const total = ACADEMY_STAT_KEYS.reduce((s, k) => s + next.stats[k], 0);
+        assert.isTrue(total <= ACADEMY_STAT_TOTAL_CAP, `入帳後總量 ${total} 應 ≤ 2000`);
+        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(next.stats[k] <= CFG.statCap, `${k} 應 ≤ 500`);
+    });
+
+    suite.test('總量上限：結業評級用夾後五維；同學年重進不重算', () => {
+        const snap: AcademyStateSnapshot = { ...snapshot(), stats: { str: 400, lea: 400, int: 400, pol: 400, cha: 400 }, yearTrainByStat: { str: 5, lea: 5, int: 5, pol: 5, cha: 5 }, yearRingByStat: {} };
+        const out = settleYearEndPrayer(snap, { year: 1, isFinalYear: false, mentors: [], flawlessYear: false });
+        assert.isTrue(out.prayer !== null);
+        const total = ACADEMY_STAT_KEYS.reduce((s, k) => s + out.snapshot.stats[k], 0);
+        assert.isTrue(total <= ACADEMY_STAT_TOTAL_CAP, `總量 ${total} 應 ≤ 2000`);
+        assert.equals(academyRatingScore(out.snapshot.stats, 0), out.ratingScore, '評級分用夾後五維');
+        const again = applyGoddessPrayerToSnapshot(out.snapshot, must(out.prayer));
+        assert.isTrue(again === out.snapshot, '同學年重進不重算');
+    });
+
     suite.test('設定檔：係數齊全且標示為建議值', () => {
         assert.equals(500, CFG.statCap);
         assert.equals(1.5, CFG.mainStatMul);
         assert.equals(0.2, CFG.overflowToPointsRate);
         assert.equals(5, CFG.moodTiers.length);
         assert.equals(4, CFG.compression.length);
-        assert.equals(true, CFG.skipFinalYear);
+        assert.equals(false, CFG.skipFinalYear);
+        assert.isTrue(CFG.compression.every((r) => r.mul >= 0.8 && r.mul <= 1), '放寬後壓縮不低於 0.8');
     });
 
     suite.test('sim36 式 64 組：爆發量不超上限、不為負、五維祈禱後不超 500', () => {
@@ -395,6 +430,15 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('sim36 式 64 組：放寬壓縮後，彩圈多者爆發合計不再偏小（相關 ≥ 0，專精玩法不低於平均練）', () => {
+        const runs = simRuns();
+        const st = sim36RingStats(runs);
+        assert.isTrue(st.overallCorr >= 0, `爆發合計對彩圈相關 ${st.overallCorr.toFixed(2)} 應 ≥ 0`);
+        const mean = (strategy: string) => avg(runs.filter((x) => x.run.strategy === strategy).map((x) => x.result.totalBurst));
+        assert.isTrue(mean('specialty') >= mean('rest-often'), '專精玩法爆發合計不應低於常休息玩法');
+        assert.isTrue(mean('rainbow') >= mean('random') - 5, '彩圈玩法爆發合計不應明顯低於隨機玩法');
     });
 
     suite.test('sim36 式 64 組：爆發合計分布合理（有成長、未暴衝），統計表可產出', () => {
