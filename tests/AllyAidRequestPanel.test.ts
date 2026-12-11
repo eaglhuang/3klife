@@ -86,10 +86,11 @@ export function createAllyAidRequestPanelSuite(): TestSuite {
         assert.equals('unavailable', row.status);
     });
 
-    suite.test('盟友自己正在打仗（facts）時不可求援', () => {
-        const [row] = buildAllyAidRequestRows([{ ...ally('wu'), facts: { atWarFlag: true } }], ctx());
-        assert.equals('unavailable', row.status);
-        assert.equals('busy_at_war', row.blockKey);
+    suite.test('盟友自己正在打仗（facts）時仍可求援（12/11 裁決：忙碌不擋），機率低於平時', () => {
+        const [calm] = buildAllyAidRequestRows([ally('wu')], ctx());
+        const [busy] = buildAllyAidRequestRows([{ ...ally('wu'), facts: { atWarFlag: true } }], ctx());
+        assert.equals('ready', busy.status);
+        assert.isTrue(busy.chancePct !== null && calm.chancePct !== null && busy.chancePct < calm.chancePct);
     });
 
     suite.test('名冊全部在一年冷卻內：狀態 cooling，顯示還要幾季（一年＝四季）', () => {

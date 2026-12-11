@@ -22,6 +22,7 @@ import {
 import {
     allyDispatchBlock,
     allyRosterSeasonsLeft,
+    isAllyBusyAtWar,
     rollAllyAidResponse,
     type AllyAidFlowTuning,
     type AllyAidResponseWithTroop,
@@ -73,12 +74,10 @@ export function buildAllyAidRequestRows(
     return allies.map((ally) => {
         const { nation, facts } = ally;
         const block = allyDispatchBlock({
-            facts,
             nation,
             cooldowns: ctx.cooldowns,
             season: ctx.season,
             aidTuning: ctx.aidTuning,
-            flowTuning: ctx.flowTuning,
         });
         if (block === 'resting') {
             return {
@@ -103,7 +102,10 @@ export function buildAllyAidRequestRows(
             return { nationId: ally.nationId, name: ally.name, status: 'unavailable', chancePct: null, blockKey: 'no_general', seasonsLeft: 0 };
         }
 
-        const chance = aidAcceptChance({ ...nation, busyAtWar: facts?.ongoingWarOrSortie === true || facts?.atWarFlag === true }, ctx.aidTuning, ctx.bonusesOf?.(ally.nationId) ?? {});
+        // 12/11 裁決：忙碌不擋派援，機率乘上 busyAcceptCoefficient（與 rollAllyAidResponse 一致）。
+        const busy = isAllyBusyAtWar(facts);
+        const base = aidAcceptChance({ ...nation, busyAtWar: busy }, ctx.aidTuning, ctx.bonusesOf?.(ally.nationId) ?? {});
+        const chance = busy ? base * ctx.flowTuning.busyAcceptCoefficient : base;
         return {
             nationId: ally.nationId,
             name: ally.name,
