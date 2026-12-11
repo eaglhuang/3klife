@@ -23,74 +23,74 @@
     "pool": [
       {
         "id": "SE_STUDY_CIRCLE",
-        "title": "同窗讀書會",
+        "title": "讀書會缺人手",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "加入讀書會", "statDelta": { "int": 4, "lea": 2 }, "moodDelta": 2 },
-          { "id": "B", "label": "回舍安歇", "statDelta": {}, "moodDelta": 8 }
+          { "id": "A", "label": "硬著頭皮加入（至少有點心）", "statDelta": { "int": 4, "lea": 2 }, "moodDelta": 2 },
+          { "id": "B", "label": "裝忙溜回宿舍", "statDelta": {}, "moodDelta": 8 }
         ]
       },
       {
         "id": "SE_CHESS_MATCH",
-        "title": "棋局邀約",
+        "title": "同窗拉你下棋",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "應戰", "statDelta": { "int": 5 }, "moodDelta": -2 },
-          { "id": "B", "label": "婉拒", "statDelta": {}, "moodDelta": 4 }
+          { "id": "A", "label": "接招（輸了別哭）", "statDelta": { "int": 5 }, "moodDelta": -2 },
+          { "id": "B", "label": "說自己正在盤算天下大勢", "statDelta": {}, "moodDelta": 4 }
         ]
       },
       {
         "id": "SE_DRILL_FIELD",
-        "title": "校場操練觀摩",
+        "title": "校場有人在耍大刀",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "下場試身手", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": 0 },
-          { "id": "B", "label": "在旁觀摩", "statDelta": { "str": 1 }, "moodDelta": 3 }
+          { "id": "A", "label": "衝下去秀兩招", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "站旁邊假裝內行", "statDelta": { "str": 1 }, "moodDelta": 3 }
         ]
       },
       {
         "id": "SE_LAMP_NIGHT",
-        "title": "夜讀失眠",
+        "title": "半夜翻來覆去睡不著",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "挑燈再讀", "statDelta": { "int": 3, "pol": 2 }, "moodDelta": -6 },
-          { "id": "B", "label": "早睡養神", "statDelta": {}, "moodDelta": 6 }
+          { "id": "A", "label": "點燈偷偷再讀兩頁", "statDelta": { "int": 3, "pol": 2 }, "moodDelta": -6 },
+          { "id": "B", "label": "數羊數到天快亮才睡著", "statDelta": {}, "moodDelta": 6 }
         ]
       },
       {
         "id": "SE_MARKET_TRIP",
-        "title": "外出市集採買",
+        "title": "被同學拖去逛市集",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "逛學問書肆", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 0 },
-          { "id": "B", "label": "逛街看熱鬧", "statDelta": { "cha": 3 }, "moodDelta": 5 }
+          { "id": "A", "label": "直奔書肆，錢包發抖", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "跟著小販吆喝看熱鬧", "statDelta": { "cha": 3 }, "moodDelta": 5 }
         ]
       },
       {
         "id": "SE_ELDER_TALK",
-        "title": "前輩閒談",
+        "title": "學長拉你聊天",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "虛心請教", "statDelta": { "lea": 3, "int": 2 }, "moodDelta": 0 },
-          { "id": "B", "label": "聽他講舊事", "statDelta": { "pol": 2 }, "moodDelta": 4 }
+          { "id": "A", "label": "趕緊掏出筆記本請教", "statDelta": { "lea": 3, "int": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "聽他把當年勇講第三遍", "statDelta": { "pol": 2 }, "moodDelta": 4 }
         ]
       },
       {
         "id": "SE_RAINY_BOOKHOUSE",
-        "title": "大雨困書樓",
+        "title": "大雨把你困在書樓",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "抄錄整本舊書", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -2 },
-          { "id": "B", "label": "煮茶閒坐", "statDelta": { "cha": 2 }, "moodDelta": 5 }
+          { "id": "A", "label": "抄書抄到手抽筋", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -2 },
+          { "id": "B", "label": "煮茶看雨，假裝很文青", "statDelta": { "cha": 2 }, "moodDelta": 5 }
         ]
       },
       {
         "id": "SE_HORSE_TRIAL",
-        "title": "馬場試騎",
+        "title": "馬場有匹脾氣很大的馬",
         "weight": 1,
         "options": [
-          { "id": "A", "label": "翻身上馬", "statDelta": { "str": 4 }, "moodDelta": -2 },
-          { "id": "B", "label": "請教馬倌", "statDelta": { "lea": 2, "int": 1 }, "moodDelta": 3 }
+          { "id": "A", "label": "跳上去，祈禱不被甩下來", "statDelta": { "str": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "先問馬倌：牠今天心情好嗎", "statDelta": { "lea": 2, "int": 1 }, "moodDelta": 3 }
         ]
       },
       {
@@ -191,9 +191,10 @@
     "restGain": { "min": 40, "max": 60 }
   },
   "midtermGoal": {
+    "_note": "12/11 PM 裁定：期中門檻 600→615（建議值待 PM 校準；2000 局模擬達標率約 73%）",
     "turn": 18,
     "comingOfAgeTurn": 27,
-    "fiveStatTotalAtLeast": 600,
+    "fiveStatTotalAtLeast": 615,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
   },
@@ -202,7 +203,7 @@
     "perStatDivisor": 2,
     "softCapStat": 200,
     "overSlopeDivisor": 4,
-    "_thresholdsNote": "數值標「建議值待 PM 校準」：兩學年制（每年 18 回合、祈禱 2 次）真引擎模擬，取自 academy-sim-2year-1210.md（2000 局）；全體 S 約 15%、A 約 30%、B 約 35%、C 約 20%。12/10 PM 決定：S602／A569／B530。12/11 burstcalib 以傳承爆發已接引擎的真引擎重跑 2000 局（期中 600）：S606／A572／B520 → 全體 S 約 15.5%、A 約 29.6%、B 約 35.0%、C 約 19.9%，建議值待 PM 校準。12/11 sim4：夏訓（第 19 回合起）、學堂失敗率、傳承爆發都接進引擎後，以學堂等級隨機 1～5、有傳承 50% 重跑 2000 局，舊門檻 S606／A572／B520 變成 S25.4／A34.0／B28.1／C12.4；改 S620／A586／B536 → S15.1／A30.6／B34.3／C20.0（期中 600 達標 76.0%，在容許範圍內不動），建議值待 PM 校準。",
+    "_thresholdsNote": "12/11 使用者裁定：評級門檻定案 S620／A586／B536。依兩學年制（每年 18 回合、祈禱 2 次）真引擎 2000 局模擬（sim4，夏訓、學堂失敗率、傳承爆發都已接引擎）：全體 S 15.1％、A 30.6％、B 34.3％、C 20.0％，期中 600。",
     "thresholds": { "S": 620, "A": 586, "B": 536 },
     "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。20 為建議值（數值標「建議值待 PM 校準，12/10 依模擬報告」），待 PM 校準；扣完不低於 0。",
     "midtermMissDeduction": 20

@@ -13,12 +13,19 @@ import { aiDiplomacyIntents, applyRelationEvent } from './RivalAiDiplomacy';
 import { nationDef, type NationState, type RivalProposal, type RivalWorld } from './RivalNations';
 import { PROPOSAL_TUNING, formatRivalProposal } from './RivalProposals';
 import { formatNationFallen, formatNationBetrayal, formatRaid } from './RivalRulerLines';
+import type { LordPersonality } from './WorldStageTypes';
 
 export const RAID_TUNING = Object.freeze({
     intervalSeasons: 6,
     foodRate: 0.1,
     troopRate: 0.05,
 });
+
+/** 掠奪損失倍率：好戰軸 50 為 1，每高／低 100 軸值增減一倍，限制在 0.5～1.5 */
+export function raidScaleOf(aggression: number | undefined): number {
+    const axis = Math.max(0, Math.min(100, aggression ?? 50));
+    return Math.max(0.5, Math.min(1.5, 1 + (axis - 50) / 100));
+}
 
 export interface RivalEventPlayer {
     readonly troops: number;
@@ -59,6 +66,8 @@ export function resolveRivalPlayerEvents(
     season: number,
     player: RivalEventPlayer,
     random: () => number,
+    /** 諸侯個性（天下大勢資料）；不給或缺該勢力時退回預設軸值，行為同舊版 */
+    personalities?: Readonly<Record<string, LordPersonality>>,
 ): RivalPlayerEventsResult {
     const notices: string[] = [];
     const strongest = strongestOf(world.nations);
@@ -67,7 +76,7 @@ export function resolveRivalPlayerEvents(
         const profile = nationDef(nation.id)?.profile;
         if (nation.fallen || nation.atWar || !profile) return withoutProposal(nation);
         const intents = aiDiplomacyIntents(
-            { profile, troops: nation.troops, gold: nation.resources?.gold ?? 0 },
+            { profile, troops: nation.troops, gold: nation.resources?.gold ?? 0, ...(personalities?.[nation.id] ? { axes: personalities[nation.id].axes } : {}) },
             { id: 'player', troops: player.troops, food: player.food },
             { value: nation.relation, allied: nation.allied },
             { id: strongest.id, troops: strongest.troops, isSelf: strongest.id === nation.id },
@@ -98,8 +107,9 @@ export function resolveRivalPlayerEvents(
     let troopsLost = 0;
     const raider = nations.find((nation) => nationDef(nation.id)?.profile === 'RAIDER' && !nation.fallen);
     if (raider && season > 0 && season % RAID_TUNING.intervalSeasons === 0) {
-        foodLost = Math.floor(player.food * RAID_TUNING.foodRate);
-        troopsLost = Math.floor(player.troops * RAID_TUNING.troopRate);
+        const scale = raidScaleOf(personalities?.[raider.id]?.axes.aggression);
+        foodLost = Math.floor(player.food * RAID_TUNING.foodRate * scale);
+        troopsLost = Math.floor(player.troops * RAID_TUNING.troopRate * scale);
         if (foodLost > 0 || troopsLost > 0) notices.push(formatRaid(foodLost, troopsLost));
     }
 

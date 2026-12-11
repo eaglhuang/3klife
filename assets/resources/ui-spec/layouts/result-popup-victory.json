@@ -150,7 +150,7 @@
             "name": "MainRow",
             "id": "mainRow",
             "width": "100%",
-            "height": "62%",
+            "height": "55%",
             "layout": {
               "type": "horizontal",
               "spacing": 16
@@ -1310,6 +1310,16 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "label",
+            "name": "NextStepLabel",
+            "id": "nextStepLabel",
+            "width": "100%",
+            "height": "7%",
+            "styleSlot": "result.label.nextStep",
+            "active": false,
+            "_comment": "下一步建議一句話（PROG-2-11580／11603）：預設隱藏，ResultNextStepLine 寫入並從主內容列讓出高度"
           },
           {
             "type": "container",

@@ -12,8 +12,8 @@
  * - 死／驚／休門的意志考驗未定，只記 log。
  * Unity 對照：像掛在訓練引擎上的 Strategy 物件，狀態序列化在 gimmickStatePayload。
  */
-import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId } from './AcademyTypes';
-import type { AcademyStateSnapshot, AcademyStatKey, AcademyTrainResult, IAcademyGimmickHandler, IDeterministicRng } from './AcademyTypes';
+import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId, academyChronicleDescKey, academyChronicleTitleKey } from './AcademyTypes';
+import type { AcademyChronicleDescName, AcademyStateSnapshot, AcademyStatKey, AcademyTrainResult, IAcademyGimmickHandler, IDeterministicRng } from './AcademyTypes';
 import { addAcademyStatCapped } from './AcademyTrainingEngine';
 import {
     addLongzhongParts, advanceLongzhongCompass, craftLongzhong, createLongzhongState, evaluateLongzhongGate,
@@ -23,6 +23,13 @@ import {
 export const LONGZHONG_GIMMICK_TUNING = {
     partsPerTrain: 1,
 } as const;
+
+/** 發明 id → 編年內文名；不在表內的發明走通用 lz_craft（descArgs 帶 id） */
+const LONGZHONG_CRAFT_DESC: Readonly<Record<string, AcademyChronicleDescName>> = {
+    WOODEN_OX: 'lz_craft_wooden_ox',
+    REPEATING_CROSSBOW: 'lz_craft_repeating_crossbow',
+    EIGHT_FORMATION_TABLE: 'lz_craft_eight_formation_table',
+};
 
 const PARTS: readonly LongzhongPart[] = ['gears', 'mortises', 'springs'];
 
@@ -72,7 +79,12 @@ export const LONGZHONG_GIMMICK: IAcademyGimmickHandler = {
         if (!r) throw new Error('部件不足、發明不存在或已完成');
         Object.assign(p, r.state);
         for (const key of Object.keys(r.rewards) as LongzhongStat[]) addAcademyStatCapped(state.stats, key, r.rewards[key] ?? 0);
-        state.chronicles.push({ turn: state.currentTurn, title: '機巧工造', description: `完成發明 ${option.slice('CRAFT:'.length)}`, highlightScore: 2 });
+        const inventionId = option.slice('CRAFT:'.length);
+        const descName = LONGZHONG_CRAFT_DESC[inventionId];
+        state.chronicles.push({
+            turn: state.currentTurn, kind: 'LONGZHONG_CRAFT', title: academyChronicleTitleKey('LONGZHONG_CRAFT'),
+            description: academyChronicleDescKey(descName ?? 'lz_craft'), descArgs: descName ? [] : [inventionId], highlightScore: 2,
+        });
     },
 
     onGraduate(state: AcademyStateSnapshot): void {

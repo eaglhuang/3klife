@@ -1,0 +1,20 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-11T12-55-40-141Z-scope-amendment-f49dd8e7fc19",
+  "taskId": "PROG-2-11681",
+  "action": "scope-amendment",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": null,
+  "fromStatus": "running",
+  "toStatus": "running",
+  "taskPath": ".atm/history/tasks/PROG-2-11681.json",
+  "taskSha256": "sha256:7e7310307d225fd8a190655c1b176225aee3f9a44cb34822ca515ffa20286be6",
+  "createdAt": "2026-12-11T12:55:40.141Z",
+  "command": "node atm.mjs tasks scope add --task PROG-2-11681 --actor claude-sonnet-5-5 --add atm.mjs --json",
+  "amendmentMetadata": {
+    "amendmentClass": "linked-surface",
+    "amendmentPhase": "during-implementation",
+    "amendmentMode": "normal"
+  }
+}

@@ -26,8 +26,17 @@
     "SWORN",
     "BTLTIPS",
     "NEXTSTEP",
+    "BTLSTATUS",
     "WHIMSY",
     "ACADSHOP",
-    "GRADSCR"
+    "ALLYAID",
+    "GRADSCR",
+    "BTLSIGHT",
+    "ACADSUPPORT",
+    "ACADI18N",
+    "LORDPANEL",
+    "TUTGOAL",
+    "SUMMEREVT",
+    "SUMMERPOP"
   ]
 }

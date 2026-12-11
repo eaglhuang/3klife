@@ -98,6 +98,8 @@ export interface IResultPopupLike {
     setRelief?(relief: ResultReliefView | null): void;
     /** 下一次結算窗若是勝利，改用勝利結算版面；null＝舊版結算（PROG-2-11494） */
     setVictoryView?(view: import('../../ui/components/VictoryResultPresenter').VictoryResultPresentation | null): void;
+    /** 下一次結算窗的「下一步建議」一句話（已翻譯；勝利與戰敗共用規則，PROG-2-11603）；null＝不顯示 */
+    setNextStep?(text: string | null): void;
     /** 勝敗停頓期間先載主將頭像，結算窗開出來不先閃剪影（PROG-2-9427） */
     preloadAvatar?(generalId?: string): void;
     /** 戰場覺醒定格演出（PROG-2-1702） */

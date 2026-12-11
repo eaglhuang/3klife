@@ -93,6 +93,8 @@ export interface StageMentorModel {
     bondRatio: number;
     isSpecialty: boolean;
     rainbow: boolean;
+    /** 女將：頭像框用粉紅，男將用淺藍（查不到性別當男將） */
+    female: boolean;
 }
 
 export interface StageCourseModel {
@@ -135,6 +137,8 @@ export interface StageInput {
     cards: readonly IAcademyCourseCard[];
     selected: AcademyStatKey | null;
     mode: AcademySessionMode;
+    /** 教官是否為女將；沒給就一律當男將 */
+    isFemale?: (mentorId: string) => boolean;
 }
 
 type T = (key: string, ...args: (string | number)[]) => string;
@@ -193,7 +197,7 @@ function midtermHistory(snapshot: Readonly<AcademyStateSnapshot>, t: T): string 
     return '';
 }
 
-function courseOf(card: IAcademyCourseCard | undefined, stat: AcademyStatKey, selected: boolean, t: T): StageCourseModel {
+function courseOf(card: IAcademyCourseCard | undefined, stat: AcademyStatKey, selected: boolean, t: T, isFemale?: (id: string) => boolean): StageCourseModel {
     const mentors = card?.mentors ?? [];
     // 彩圈教官排前面，超出格數時不會被藏掉
     const ordered = [...mentors].sort((a, b) => Number(b.rainbow) - Number(a.rainbow));
@@ -211,7 +215,7 @@ function courseOf(card: IAcademyCourseCard | undefined, stat: AcademyStatKey, se
         selected,
         mentors: ordered.slice(0, STAGE_MENTOR_SLOTS).map((m) => ({
             id: m.id, name: m.name, bondRatio: Math.max(0, Math.min(1, m.bond / BOND_MAX)),
-            isSpecialty: m.isSpecialty, rainbow: m.rainbow,
+            isSpecialty: m.isSpecialty, rainbow: m.rainbow, female: isFemale?.(m.id) === true,
         })),
     };
 }
@@ -221,7 +225,7 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
     const s = input.snapshot;
     const idle = input.mode === 'idle';
     const courses = ACADEMY_STAT_KEYS.map((stat) => courseOf(
-        input.cards.find((c) => c.stat === stat), stat, idle && input.selected === stat, t));
+        input.cards.find((c) => c.stat === stat), stat, idle && input.selected === stat, t, input.isFemale));
     const picked = idle && input.selected ? input.cards.find((c) => c.stat === input.selected) : undefined;
     const hint = !idle ? ''
         : picked ? t(`${K}hint.selected`, statLabelText(lookup, picked.stat), picked.gainPreview, picked.failRatePct)

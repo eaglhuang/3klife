@@ -1,12 +1,15 @@
-// @spec-source → 學府培育機制拆解_賽馬娘對照.md §3.1、§8、§9（學識點買戰法、升學堂等級）；學府缺口稽核 A3；PROG-2-11598
+// @spec-source → 學府培育機制拆解_賽馬娘對照.md §3.1、§8、§9（學識點買戰法、升學堂等級）；學府缺口稽核 A3；PROG-2-11598；接線 PROG-2-11685
 /**
- * AcademyKnowledgeShopView — 學識點商店（兩個頁籤：買戰法、升學堂）。
+ * AcademyKnowledgeShopView — 學識點商店（三個頁籤：買戰法、升學堂、花用明細）。
  *
  * 純邏輯（不依賴 cc）：輸出 FlowView，節點 id 見 academy-knowledge-shop-main.json，由 applyFlowView 套用。
  * 這個元件不改引擎、不改存檔，也不另寫價格規則：
- * - 戰法的身分判定走 tacticBlockReason（奧義、已學會），計價與可買判斷走 purchaseTacticWithKnowledge（只試算、不採用回傳帳本）。
+ * - 戰法的身分判定與購買判斷走 AcademyKnowledgeShop.buyTactic（純函式，只回傳新狀態、不入帳）；
+ *   顯示用的折後價與原價走 purchaseTacticWithKnowledge 試算。
  * - 季折扣由學堂等級帶入（seasonDiscountPctOf）；升學堂價格與上限走 upgradeFacilityWithKnowledge。
- * - 點選只回呼 onBuy／onUpgrade（頁籤、翻頁、關閉另有 onTab／onPage／onClose），由呼叫端決定要不要真的扣點。
+ * - 花用明細走 spendingDetails（統一帳本的 spend 紀錄），只讀不寫。
+ * - 點選只回呼 onBuy／onUpgrade／onPendingReplace（頁籤、翻頁、關閉另有 onTab／onPage／onClose），
+ *   真正扣點與替換戰法由呼叫端決定。戰法格滿時改發 onPendingReplace（候選＋目前已學戰法），不發 onBuy。
  * 接線屬後續卡（AcademyFlowController／季末畫面）；本檔只提供可獨立開啟的畫面元件。
  */
 import {
@@ -18,7 +21,16 @@ import {
     upgradeFacilityWithKnowledge,
     type AcademyKnowledgeLedger,
 } from '../../core/systems/nurture/AcademyKnowledgeLedger';
+import {
+    buyTactic,
+    createKnowledgeShopState,
+    spendingDetails,
+    type KnowledgeShopPendingReplace,
+    type KnowledgeShopState,
+    type KnowledgeSpendRow,
+} from '../../core/systems/nurture/AcademyKnowledgeShop';
 import { ACADEMY_SKILL_POINT_CONFIG, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
+import { ACADEMY_TACTIC_SLOTS } from '../../core/systems/nurture/AcademyTypes';
 import {
     academyTacticNameText,
     academyTextOf,
@@ -33,7 +45,7 @@ export const KNOWLEDGE_SHOP_ROW_SLOTS = 5;
 /** 升學堂頁那一列對應的學堂 id（目前學堂等級是整所學府共用的單一等級）。 */
 export const KNOWLEDGE_SHOP_FACILITY_ID = 'academy-hall';
 
-export type KnowledgeShopTab = 'tactic' | 'facility';
+export type KnowledgeShopTab = 'tactic' | 'facility' | 'spend';
 
 /** 買不了的原因；'none' 表示可點。 */
 export type KnowledgeShopReason = 'none' | 'secret' | 'learned' | 'insufficient' | 'season-cap' | 'max-level' | 'invalid';
@@ -47,7 +59,7 @@ export interface KnowledgeShopTacticItem {
 
 export interface KnowledgeShopViewModel {
     readonly tab: KnowledgeShopTab;
-    /** 買戰法頁的頁碼（0 起算，超出範圍會夾回）。 */
+    /** 目前頁碼（0 起算，超出範圍會夾回）。 */
     readonly page: number;
     readonly ledger: AcademyKnowledgeLedger;
     /** 目前學堂等級；季折扣由此帶入。 */
@@ -76,6 +88,8 @@ export interface KnowledgeShopRow {
     /** 點數不足時還差多少，其餘為 0。 */
     readonly shortBy: number;
     readonly canAct: boolean;
+    /** 戰法格已滿：點下去不會直接買，會發 onPendingReplace 讓玩家選要替換哪一招。 */
+    readonly needsReplace: boolean;
     /** 學堂列：目前等級與升級後等級、升級後的季折扣。 */
     readonly level?: number;
     readonly nextLevel?: number;
@@ -87,8 +101,10 @@ export interface KnowledgeShopModel {
     readonly page: number;
     readonly pageCount: number;
     readonly totalRows: number;
-    /** 目前頁的列（最多 KNOWLEDGE_SHOP_ROW_SLOTS 列）。 */
+    /** 買戰法／升學堂頁的列（最多 KNOWLEDGE_SHOP_ROW_SLOTS 列）。花用明細頁為空。 */
     readonly rows: readonly KnowledgeShopRow[];
+    /** 花用明細頁的列（最多 KNOWLEDGE_SHOP_ROW_SLOTS 列）。其他頁為空。 */
+    readonly spending: readonly KnowledgeSpendRow[];
     readonly balance: number;
     readonly facilityLevel: number;
     readonly seasonDiscountPct: number;
@@ -114,6 +130,8 @@ export interface KnowledgeShopUpgradePayload {
 export interface KnowledgeShopHandlers {
     readonly onBuy: (payload: KnowledgeShopBuyPayload) => void;
     readonly onUpgrade: (payload: KnowledgeShopUpgradePayload) => void;
+    /** 戰法格已滿時的事件：候選戰法＋目前已學戰法，由玩家決定替換或放棄。 */
+    readonly onPendingReplace?: (pending: KnowledgeShopPendingReplace) => void;
     readonly onTab?: (tab: KnowledgeShopTab) => void;
     readonly onPage?: (page: number) => void;
     readonly onClose?: () => void;
@@ -127,6 +145,7 @@ export const KNOWLEDGE_SHOP_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [`${K}balance`]: '學識點 {0}',
     [`${K}tab_tactic`]: '買戰法',
     [`${K}tab_facility`]: '升學堂',
+    [`${K}tab_spend`]: '花用明細',
     [`${K}season_discount`]: '本季折扣 {0}%（學堂 {1} 級）',
     [`${K}season_spent`]: '本季已花 {0}／{1}',
     [`${K}price`]: '{0} 點',
@@ -136,7 +155,13 @@ export const KNOWLEDGE_SHOP_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [`${K}upgrade_btn`]: '升級',
     [`${K}facility_name`]: '學堂（目前 {0} 級）',
     [`${K}facility_next`]: '升到 {0} 級後，季折扣 {1}%',
-    [`${K}reason.secret`]: '奧義只能靠事件取得',
+    [`${K}spend_tactic`]: '買戰法：{0}',
+    [`${K}spend_facility`]: '升學堂',
+    [`${K}spend_amount`]: '-{0} 點',
+    [`${K}spend_note`]: '花用後餘額 {0} 點',
+    [`${K}spend_empty`]: '還沒有花用紀錄',
+    [`${K}replace_hint`]: '戰法格已滿，點下去選要替換哪一招',
+    [`${K}reason.secret`]: '奧義只能透過事件取得',
     [`${K}reason.learned`]: '已經學會了',
     [`${K}reason.insufficient`]: '點數不足，還差 {0} 點',
     [`${K}reason.season_cap`]: '本季花費已達上限',
@@ -162,9 +187,23 @@ function safeLevel(raw: number): number {
     return Number.isInteger(raw) ? Math.max(0, Math.min(FACILITY_MAX_LEVEL, raw)) : 0;
 }
 
+function learnedListOf(vm: Readonly<KnowledgeShopViewModel>): string[] {
+    return Array.from(vm.learnedIds ?? []);
+}
+
+/** 把畫面狀態轉成購買邏輯用的商店狀態（只讀，不入帳）。 */
+function shopStateOf(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopState {
+    return {
+        ...createKnowledgeShopState(vm.ledger, safeLevel(vm.facilityLevel)),
+        learnedTactics: learnedListOf(vm),
+        purchasesThisSeason: vm.purchasesThisSeason,
+        spentThisSeason: vm.spentThisSeason,
+    };
+}
+
 function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, discountPct: number): KnowledgeShopRow {
     const hintLevel = item.hintLevel ?? 0;
-    const base = { kind: 'tactic' as const, id: item.id, tier: item.tier, hintLevel, discountPct, shortBy: 0, canAct: false };
+    const base = { kind: 'tactic' as const, id: item.id, tier: item.tier, hintLevel, discountPct, shortBy: 0, canAct: false, needsReplace: false };
     const blocked = tacticBlockReason(item.id, { learnedIds: vm.learnedIds, secretIds: vm.secretIds });
     if (blocked) {
         return { ...base, price: 0, originalPrice: 0, discountPct: 0, reason: blocked };
@@ -181,7 +220,9 @@ function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, di
     const discounted = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, seasonDiscountPct: discountPct });
     const original = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, seasonDiscountPct: 0 });
     if (discounted.ok) {
-        return { ...base, price: discounted.price, originalPrice: original.price, reason: 'none', canAct: true };
+        // 點數與單季上限都夠，但戰法格滿：仍可點，點下去走替換流程。
+        const needsReplace = learnedListOf(vm).length >= ACADEMY_TACTIC_SLOTS;
+        return { ...base, price: discounted.price, originalPrice: original.price, reason: 'none', canAct: true, needsReplace };
     }
     const reason: KnowledgeShopReason = discounted.reason === 'invalid-amount' ? 'invalid' : discounted.reason;
     const shortBy = reason === 'insufficient' ? Math.max(0, discounted.price - vm.ledger.balance) : 0;
@@ -196,6 +237,7 @@ function facilityRow(vm: KnowledgeShopViewModel, level: number): KnowledgeShopRo
         id: KNOWLEDGE_SHOP_FACILITY_ID,
         hintLevel: 0,
         discountPct: 0,
+        needsReplace: false,
         level,
         nextLevel,
         nextDiscountPct: nextLevel === undefined ? undefined : seasonDiscountPctOf(nextLevel),
@@ -208,19 +250,30 @@ function facilityRow(vm: KnowledgeShopViewModel, level: number): KnowledgeShopRo
     return { ...base, price: result.price, originalPrice: result.price, reason, shortBy, canAct: false };
 }
 
+function pageOf(raw: number, pageCount: number): number {
+    return Math.max(0, Math.min(pageCount - 1, Number.isInteger(raw) ? raw : 0));
+}
+
 /** 組出目前頁面要顯示的列（價格、折扣、原因都在這裡算好）。 */
 export function buildKnowledgeShopModel(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopModel {
     const facilityLevel = safeLevel(vm.facilityLevel);
     const seasonDiscountPct = seasonDiscountPctOf(facilityLevel);
     const common = { tab: vm.tab, balance: vm.ledger.balance, facilityLevel, seasonDiscountPct, spentThisSeason: vm.spentThisSeason };
     if (vm.tab === 'facility') {
-        return { ...common, page: 0, pageCount: 1, totalRows: 1, rows: [facilityRow(vm, facilityLevel)] };
+        return { ...common, page: 0, pageCount: 1, totalRows: 1, rows: [facilityRow(vm, facilityLevel)], spending: [] };
+    }
+    if (vm.tab === 'spend') {
+        const all = spendingDetails(vm.ledger);
+        const pageCount = Math.max(1, Math.ceil(all.length / KNOWLEDGE_SHOP_ROW_SLOTS));
+        const page = pageOf(vm.page, pageCount);
+        const slice = all.slice(page * KNOWLEDGE_SHOP_ROW_SLOTS, (page + 1) * KNOWLEDGE_SHOP_ROW_SLOTS);
+        return { ...common, page, pageCount, totalRows: all.length, rows: [], spending: slice };
     }
     const totalRows = vm.tactics.length;
     const pageCount = Math.max(1, Math.ceil(totalRows / KNOWLEDGE_SHOP_ROW_SLOTS));
-    const page = Math.max(0, Math.min(pageCount - 1, Number.isInteger(vm.page) ? vm.page : 0));
+    const page = pageOf(vm.page, pageCount);
     const slice = vm.tactics.slice(page * KNOWLEDGE_SHOP_ROW_SLOTS, (page + 1) * KNOWLEDGE_SHOP_ROW_SLOTS);
-    return { ...common, page, pageCount, totalRows, rows: slice.map((item) => tacticRow(item, vm, seasonDiscountPct)) };
+    return { ...common, page, pageCount, totalRows, rows: slice.map((item) => tacticRow(item, vm, seasonDiscountPct)), spending: [] };
 }
 
 function reasonText(lookup: AcademyFlowTextLookup, row: KnowledgeShopRow): string {
@@ -240,15 +293,17 @@ export function academyKnowledgeShopView(
     tacticName?: AcademyTacticNameLookup,
 ): AcademyFlowViewState {
     const model = buildKnowledgeShopModel(vm);
+    const spendTab = model.tab === 'spend';
     const t = (key: string, ...args: (string | number)[]): string => textOf(lookup, K + key, ...args);
     const texts: Record<string, string> = {
         shopTitle: t('title'),
         shopBalance: t('balance', model.balance),
         shopTabTacticLabel: t('tab_tactic'),
         shopTabFacilityLabel: t('tab_facility'),
+        shopTabSpendLabel: t('tab_spend'),
         shopSeasonDiscount: t('season_discount', model.seasonDiscountPct, model.facilityLevel),
         shopSeasonSpent: t('season_spent', model.spentThisSeason, ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap),
-        shopEmpty: t('empty'),
+        shopEmpty: t(spendTab ? 'spend_empty' : 'empty'),
         shopPageInfo: t('page', model.page + 1, model.pageCount),
         shopPagePrevLabel: t('prev'),
         shopPageNextLabel: t('next'),
@@ -257,29 +312,57 @@ export function academyKnowledgeShopView(
     const actives: Record<string, boolean> = {
         shopTabTacticOn: model.tab === 'tactic',
         shopTabFacilityOn: model.tab === 'facility',
-        shopEmpty: model.tab === 'tactic' && model.totalRows === 0,
+        shopTabSpendOn: spendTab,
+        shopEmpty: model.totalRows === 0,
     };
     const enabled: Record<string, boolean> = {
         shopTabTactic: true,
         shopTabFacility: true,
+        shopTabSpend: true,
         shopPagePrev: model.page > 0,
         shopPageNext: model.page < model.pageCount - 1,
         shopClose: true,
     };
 
+    const clearSlot = (i: number): void => {
+        for (const key of ['Name', 'Price', 'Orig', 'Reason', 'Note', 'ActLabel']) texts[`shopRow${key}${i}`] = '';
+        actives[`shopRowOrig${i}`] = false;
+        actives[`shopRowReason${i}`] = false;
+    };
+
     for (let i = 0; i < KNOWLEDGE_SHOP_ROW_SLOTS; i++) {
-        const row = model.rows[i];
-        actives[`shopRow${i}`] = row !== undefined;
-        enabled[`shopRowAct${i}`] = row?.canAct === true;
-        if (!row) {
-            for (const key of ['Name', 'Price', 'Orig', 'Reason', 'Note', 'ActLabel']) texts[`shopRow${key}${i}`] = '';
+        if (spendTab) {
+            // 花用明細：沿用同一組列節點，按鈕停用，只顯示明細。
+            const entry = model.spending[i];
+            actives[`shopRow${i}`] = entry !== undefined;
+            enabled[`shopRowAct${i}`] = false;
+            if (!entry) {
+                clearSlot(i);
+                continue;
+            }
+            texts[`shopRowName${i}`] = entry.category === 'tactic'
+                ? t('spend_tactic', academyTacticNameText(lookup, entry.refId ?? '', tacticName))
+                : t('spend_facility');
+            texts[`shopRowPrice${i}`] = t('spend_amount', entry.amount);
+            texts[`shopRowOrig${i}`] = '';
+            texts[`shopRowReason${i}`] = '';
+            texts[`shopRowNote${i}`] = t('spend_note', entry.balanceAfter);
+            texts[`shopRowActLabel${i}`] = '';
             actives[`shopRowOrig${i}`] = false;
             actives[`shopRowReason${i}`] = false;
             continue;
         }
+
+        const row = model.rows[i];
+        actives[`shopRow${i}`] = row !== undefined;
+        enabled[`shopRowAct${i}`] = row?.canAct === true;
+        if (!row) {
+            clearSlot(i);
+            continue;
+        }
         const priced = row.price > 0;
         const discounted = row.kind === 'tactic' && priced && row.originalPrice > row.price;
-        const reason = reasonText(lookup, row);
+        const reason = row.needsReplace ? t('replace_hint') : reasonText(lookup, row);
         texts[`shopRowName${i}`] = row.kind === 'tactic'
             ? academyTacticNameText(lookup, row.id, tacticName)
             : t('facility_name', row.level ?? 0);
@@ -299,6 +382,7 @@ export function academyKnowledgeShopView(
 /**
  * 處理一次點選：只回呼 handlers，不改引擎與帳本。回傳 true 表示這次點選有效並已回呼。
  * 買不了的列、空格、翻不動的頁、已在的頁籤與不認得的節點一律回 false。
+ * 戰法格已滿的可買列改發 onPendingReplace（不發 onBuy）。
  */
 export function dispatchKnowledgeShopTap(
     nodeId: string,
@@ -308,14 +392,30 @@ export function dispatchKnowledgeShopTap(
     const model = buildKnowledgeShopModel(vm);
     const act = /^shopRowAct(\d+)$/.exec(nodeId);
     if (act) {
+        if (model.tab === 'spend') return false;
         const row = model.rows[Number(act[1])];
         if (!row || !row.canAct) return false;
         if (row.kind === 'tactic') {
+            const bought = buyTactic(shopStateOf(vm), {
+                tacticId: row.id,
+                tier: row.tier as AcademySkillTier,
+                hintLevel: row.hintLevel,
+                seasonDiscountPct: row.discountPct,
+                secretIds: vm.secretIds,
+                turn: vm.turn,
+            });
+            if (!bought.ok) {
+                if (bought.reason === 'slot-full' && bought.pendingReplace && handlers.onPendingReplace) {
+                    handlers.onPendingReplace(bought.pendingReplace);
+                    return true;
+                }
+                return false;
+            }
             handlers.onBuy({
                 tacticId: row.id,
                 tier: row.tier as AcademySkillTier,
                 hintLevel: row.hintLevel,
-                price: row.price,
+                price: bought.price,
                 originalPrice: row.originalPrice,
                 seasonDiscountPct: row.discountPct,
             });
@@ -331,8 +431,9 @@ export function dispatchKnowledgeShopTap(
     }
     switch (nodeId) {
         case 'shopTabTactic':
-        case 'shopTabFacility': {
-            const tab: KnowledgeShopTab = nodeId === 'shopTabTactic' ? 'tactic' : 'facility';
+        case 'shopTabFacility':
+        case 'shopTabSpend': {
+            const tab: KnowledgeShopTab = nodeId === 'shopTabTactic' ? 'tactic' : nodeId === 'shopTabFacility' ? 'facility' : 'spend';
             if (!handlers.onTab || tab === model.tab) return false;
             handlers.onTab(tab);
             return true;

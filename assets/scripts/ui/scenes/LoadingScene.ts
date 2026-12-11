@@ -69,6 +69,7 @@ enum LoadingPreviewTarget {
     GeneralDetailFromLobbyGeneralsButton = 19,
     GeneralListNpcDialogueDev = 21,
     GachaPullResult = 22,
+    RivalDiplomacy = 23,
 }
 
 type GeneralDetailPreviewTab = 'Overview' | 'Basics' | 'Stats' | 'Bloodline' | 'Skills' | 'Aptitude';
@@ -336,6 +337,8 @@ export class LoadingScene extends Component {
             return 'general-detail-unified-screen';
         case LoadingPreviewTarget.SpiritTallyDetail:
             return 'spirit-tally-detail-screen';
+        case LoadingPreviewTarget.RivalDiplomacy:
+            return 'rival-diplomacy-screen';
         case LoadingPreviewTarget.Disabled:
         default:
             return 'lobby-main-screen';
@@ -696,6 +699,10 @@ export class LoadingScene extends Component {
             case LoadingPreviewTarget.SpiritTallyDetail:
                 await this._previewSpiritTallyDetail();
                 this._setCaptureState('ready', 'spirit-tally-detail-screen');
+                return;
+            case LoadingPreviewTarget.RivalDiplomacy:
+                await this._previewRivalDiplomacy();
+                this._setCaptureState('ready', 'rival-diplomacy-screen');
                 return;
             case LoadingPreviewTarget.Disabled:
             default:
@@ -1185,6 +1192,31 @@ export class LoadingScene extends Component {
         await lobbyScene.previewMissionDetailSmoke(this.previewVariant);
         await this._waitForLobbyMissionDetailDialogVisualReady(this.previewVariant);
         await this._delay(180);
+    }
+
+    private async _previewRivalDiplomacy(): Promise<void> {
+        UCUFLogger.info(LogCategory.LIFECYCLE, '[LoadingScene] Preview target -> LobbyScene rival-diplomacy-screen');
+
+        await new Promise<void>((resolve, reject) => {
+            director.loadScene('LobbyScene', (error) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+                resolve();
+            });
+        });
+
+        const lobbyScene = director.getScene()?.getComponentInChildren(LobbyScene) ?? null;
+        if (!lobbyScene) {
+            throw new Error('LobbyScene component not found after preview load');
+        }
+        if (!(await lobbyScene.waitForReady(10000))) {
+            throw new Error('[LoadingScene] LobbyScene not ready within 10s (rival diplomacy not mounted)');
+        }
+
+        lobbyScene.previewRivalDiplomacy();
+        await this._delay(600); // 等頭像槽圖片載入
     }
 
     private async _previewGeneralDetailByTab(tab: GeneralDetailPreviewTab): Promise<void> {

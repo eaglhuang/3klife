@@ -70,5 +70,25 @@ export function createTroopSpineClipCoverageSuite(): TestSuite {
 
     assert.deepEqual(problems, [], `小兵動作覆蓋缺口:\n${problems.join('\n')}`);
   });
+  suite.test('騎兵（PROG-2-11718）：受擊／閃避／倒地用騎乘版分動作 mount_*，缺時退回騎手動作', () => {
+    for (const isEnemy of [false, true]) {
+      const config = troopSpineConfig('cavalry', isEnemy, null);
+      assert.equal(config.clips.hit.name, 'mount_hit');
+      assert.equal(config.clips.dodge.name, 'mount_dodge');
+      assert.equal(config.clips.fall.name, 'mount_fall');
+      assert.equal(config.clips.hit.fallback, 'hit');
+      assert.equal(config.clips.dodge.fallback, 'hit');
+      assert.equal(config.clips.fall.fallback, 'hit');
+      // 攻擊與移動不受影響（沿用原本的槍兵突刺與小跑／奔馳）
+      assert.equal(config.clips.attack.name, 'attack_spear');
+      assert.equal(config.clips.move.name, 'gallop');
+    }
+    // 騎乘版骨架缺檔（工作樹沒有私有素材）時略過實際動作名比對
+    const blueFile = join(RESOURCES_ROOT, 'spine', 'soldiers', 'soldier_cavalry_blue', 'soldier_cavalry_blue__mount_horse_bay.json');
+    if (existsSync(blueFile)) {
+      const names = animationsOf('spine/soldiers/soldier_cavalry_blue/soldier_cavalry_blue__mount_horse_bay');
+      assert.ok(names?.has('mount_hit') && names.has('mount_dodge') && names.has('mount_fall'), '騎乘版藍骨架缺 mount_hit／mount_dodge／mount_fall');
+    }
+  });
   return suite;
 }

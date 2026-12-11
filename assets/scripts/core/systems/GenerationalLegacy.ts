@@ -17,6 +17,7 @@ import type { MentorCard } from '../models/MentorCard';
 import { EssayCardCategory, type YingchuanMentorDef } from './nurture/YingchuanAcademy';
 import type { AcademyStateSnapshot } from './nurture/AcademyTypes';
 import type { AncestralStars } from './nurture/AcademyInheritAndMarks';
+import { tacticBlockReason } from './nurture/AcademySkillPointLedger';
 
 export type LegacyStatKey = 'str' | 'int' | 'lea' | 'pol' | 'cha';
 const LEGACY_STATS: readonly LegacyStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
@@ -44,6 +45,8 @@ export interface ILegendaryMentorCard {
     statBonusPct: Partial<Record<LegacyStatKey, number>>;
     /** 起始羈絆：嫡系血親 50，否則 0 */
     initialAffinity: number;
+    /** 萃取時被 tacticBlockReason 擋下（奧義只能由事件取得）而跳過的戰法；沒有擋到就是空陣列 */
+    skippedTacticIds?: string[];
 }
 
 export interface LegacyExtractOptions {
@@ -70,13 +73,18 @@ export function topTwoLegacyStats(g: GeneralConfig): [LegacyStatKey, LegacyStatK
 export function extractLegendaryMentor(card: Readonly<MentorCard>, opts: LegacyExtractOptions): ILegendaryMentorCard {
     const g = card.generalSnapshot;
     const [first, second] = topTwoLegacyStats(g);
-    const tactic = opts.tacticId ?? g.learnedTactics?.[0] ?? null;
+    // 傳承入口守門：奧義只能由事件取得，被 tacticBlockReason 擋下的跳過，取第一個可傳的戰法
+    // 指定的戰法被擋時改從 learnedTactics 取第一個可傳的，並把被擋的 id 留在 skippedTacticIds
+    const candidates = Array.from(new Set([...(opts.tacticId ? [opts.tacticId] : []), ...(g.learnedTactics ?? [])]));
+    const skippedTacticIds = candidates.filter((id) => tacticBlockReason(id) !== null);
+    const tactic = candidates.find((id) => tacticBlockReason(id) === null) ?? null;
     return {
         mentorId: `MENTOR_ANCESTOR_${card.sourceGeneralId}`,
         sourceGeneralUid: card.sourceGeneralId,
         generalName: `${card.name}（先祖）`,
         finalRank: g.generalRank ?? 0,
         inherentTacticId: tactic || null,
+        skippedTacticIds,
         inherentTraitId: opts.traitId ?? g.coreFactorTag ?? null,
         statBonusPct: { [first]: LEGACY_TUNING.topStatBonusPct, [second]: LEGACY_TUNING.secondStatBonusPct },
         initialAffinity: opts.isBloodline ? LEGACY_TUNING.ancestralBond : 0,

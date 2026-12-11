@@ -3,7 +3,7 @@ import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 // Cocos view 模組使用 CLI register-cc-test-stub
-const { BattleStartupInputGate } = require('../assets/scripts/battle/views/BattleStartupInputGate');
+const { BattleStartupInputGate, GATE_MAX_LIFETIME_MS } = require('../assets/scripts/battle/views/BattleStartupInputGate');
 
 /** 只模擬閘門用到的節點行為：排序、停用、銷毀 */
 function fakeCanvas(): { siblings: any[]; node: any; destroyed: () => number } {
@@ -41,6 +41,35 @@ export function createBattleStartupInputGateSuite(): TestSuite {
         gate.release();
         assert.isFalse(rig.node.active);
         assert.equals(1, rig.destroyed());
+    });
+
+    suite.test('逾時保險：超過最長存活自動放行，放行後 lateUpdate 不再動作', () => {
+        const rig = fakeCanvas();
+        const gate = new BattleStartupInputGate();
+        gate.node = rig.node;
+        const warn = console.warn;
+        console.warn = () => undefined;
+        try {
+            gate.bornAtMs = Date.now() - GATE_MAX_LIFETIME_MS - 1;
+            gate.lateUpdate();
+        } finally { console.warn = warn; }
+        assert.isFalse(rig.node.active);
+        assert.equals(1, rig.destroyed());
+        rig.node.isValid = true;
+        rig.siblings.push({ name: 'Late' });
+        gate.lateUpdate();
+        assert.equals(1, rig.destroyed());
+        assert.equals(0, rig.siblings.indexOf(rig.node));
+    });
+
+    suite.test('未逾時仍維持最上層', () => {
+        const rig = fakeCanvas();
+        const gate = new BattleStartupInputGate();
+        gate.node = rig.node;
+        rig.siblings.push({ name: 'X' });
+        gate.lateUpdate();
+        assert.isTrue(rig.node.active);
+        assert.equals(1, rig.siblings.indexOf(rig.node));
     });
 
     suite.test('BattleScene：訂閱事件並揭露畫面後才放行，失敗路徑由 finally 放行', () => {

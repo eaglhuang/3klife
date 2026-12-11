@@ -65,6 +65,12 @@ export function retreatButtonText(armed: boolean, t?: SettingsTranslate): string
     return armed ? '確定撤退？再按一次' : '撤退（判定戰敗）';
 }
 
+// ───────── 新鮮感提示「已看過」（PROG-2-11601）：clientOwned 的提示偏好，同屬戰場設定；存取統一從這裡出（本機儲存）─────────
+/** 取本機儲存空間；不可用回 null（FirstSightTips 會當成沒看過，不影響戰鬥） */
+export function firstSightStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
+    try { return (globalThis as any)?.localStorage ?? null; } catch { return null; }
+}
+
 // ───────── 打擊感偏好（PROG-2-10243）：命中頓格、鏡頭震動預設開啟，玩家可在設定面板關閉 ─────────
 // 存 localStorage（clientOwned 偏好，與音訊偏好同屬戰場設定）；設定面板按鈕只要呼叫 saveJuicePrefs 即可，
 // 下一場戰鬥載入設定時由 UnitRenderer 讀回並疊在 data/battle-juice.json 上。

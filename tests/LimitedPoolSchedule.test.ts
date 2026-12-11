@@ -6,12 +6,15 @@
  *
  * Unity 對照：EditMode Test 驗證 ScheduledEvent 的 Active 區間邊界。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     featuredGeneralsOf,
     isLimitedPoolOpen,
     limitedPoolAcceptsCurrency,
     openLimitedPools,
+    parseLimitedPoolRates,
     type LimitedPoolWindow,
 } from '../assets/scripts/core/systems/LimitedPoolSchedule';
 
@@ -60,6 +63,23 @@ export function createLimitedPoolScheduleSuite(): TestSuite {
     suite.test('限定池接受靈玉、不接受銅錢符', () => {
         assert.isTrue(limitedPoolAcceptsCurrency('SPIRIT_JADE'));
         assert.isFalse(limitedPoolAcceptsCurrency('BRONZE_CHARM'));
+    });
+
+    suite.test('排程檔 rates 可解析，三階機率合計為 1（不再寫死在程式）', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/limited-pool-schedule.json'), 'utf8')) as unknown;
+        const rates = parseLimitedPoolRates(raw);
+        assert.isTrue(rates !== null, '排程檔的 rates 應可解析');
+        assert.isTrue(Math.abs(rates!.SSR + rates!.SR + rates!.R - 1) < 1e-9, '限定池機率合計應為 1');
+        assert.isTrue(rates!.SSR >= 0 && rates!.SR >= 0 && rates!.R >= 0);
+    });
+
+    suite.test('rates 缺欄位、負數、或合計不為 1 時回傳 null（退回共用機率）', () => {
+        assert.isTrue(parseLimitedPoolRates({}) === null);
+        assert.isTrue(parseLimitedPoolRates({ rates: { SSR: 0.03, SR: 0.1 } }) === null);
+        assert.isTrue(parseLimitedPoolRates({ rates: { SSR: -0.1, SR: 0.1, R: 1 } }) === null);
+        assert.isTrue(parseLimitedPoolRates({ rates: { SSR: 0.05, SR: 0.1, R: 0.87 } }) === null);
+        const ok = parseLimitedPoolRates({ rates: { SSR: 0.02, SR: 0.18, R: 0.8 } });
+        assert.equals(0.02, ok!.SSR);
     });
 
     return suite;

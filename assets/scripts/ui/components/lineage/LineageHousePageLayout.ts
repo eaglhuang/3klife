@@ -34,7 +34,7 @@ export interface HouseCard {
     name: string;
     /** 卡片上緣的身分字（父母／本人／配偶／親生…）；空格為 null */
     title: LineageTreeText | null;
-    /** 空格的說明字；有人時為 null */
+    /** 空格的說明字；有人時為 null，唯一例外是本人卡上的結業稱號 */
     summary: LineageTreeText | null;
     xFrac: number;
     yFrac: number;
@@ -70,7 +70,15 @@ function blank(nodeName: string, summary: LineageTreeText, xFrac: number, yFrac:
     return { nodeName, empty: true, gender: 'male', name: '', title: null, summary, xFrac, yFrac };
 }
 
-export function buildHousePageLayout(vm: LineageHouseViewModel, spousePage: number, childPage: number): HousePageLayout {
+/**
+ * @param selfGraduationTitleKey 本人的學府結業稱號 i18n 鍵；沒有就不在本人卡上畫稱號字
+ */
+export function buildHousePageLayout(
+    vm: LineageHouseViewModel,
+    spousePage: number,
+    childPage: number,
+    selfGraduationTitleKey: string | null = null,
+): HousePageLayout {
     const cards: HouseCard[] = [];
     const pagers: HousePager[] = [];
 
@@ -81,7 +89,9 @@ export function buildHousePageLayout(vm: LineageHouseViewModel, spousePage: numb
             : blank(`Parent_${i}`, { key: 'lineage.house.parentsUnknown' }, x, PARENT_ROW_Y));
     });
 
-    cards.push(filled('Self', vm.self.name, vm.self.gender, 'lineage.house.role.self', COLUMNS[0], SELF_ROW_Y));
+    const self = filled('Self', vm.self.name, vm.self.gender, 'lineage.house.role.self', COLUMNS[0], SELF_ROW_Y);
+    self.summary = selfGraduationTitleKey ? { key: selfGraduationTitleKey } : null;
+    cards.push(self);
 
     const spouses = pageOf(vm.spouses, spousePage, HOUSE_SPOUSES_PER_PAGE);
     if (vm.spousesEmpty) cards.push(blank('Spouse_0', vm.spousesEmpty, COLUMNS[1], SELF_ROW_Y));

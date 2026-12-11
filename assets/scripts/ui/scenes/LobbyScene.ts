@@ -15,7 +15,7 @@ import type { RivalRostersConfig } from '../../core/systems/RivalOfficers';
 import { buildRivalOfficerSetup, type RivalOfficerSetupInput, type RivalSetupGeneral } from '../../core/systems/RivalOfficerSetup';
 import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
-import { parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
+import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
 import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
@@ -64,7 +64,8 @@ import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
 import { seasonEndNpcBuyLines } from '../../core/economy/NpcMarketBuyer';
 import { seasonEndGrainDelistLines } from '../../core/economy/GrainDepletionDelist';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
-import { SceneName } from '../../core/config/Constants';
+import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
+import { SortieRosterStrip } from '../core/SortieRosterStrip';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
@@ -169,6 +170,7 @@ import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
 import { overflowToastText } from '../../core/systems/MentorOverflow';
 import { AGING_CIVIL_LINE } from '../../core/systems/PeakCurve';
 import { RIVAL_NATION_SLOTS, RivalDiplomacyController } from '../core/RivalDiplomacyController';
+import { nationPowerScore } from '../../core/systems/RivalRiseFall';
 import { WarehousePanelController } from '../core/WarehousePanelController';
 import { DISPATCH_MAX_ROWS, JournalHubController, OFFLINE_INTERACTION_MAX_LINES } from '../core/JournalHubController';
 import { journalSummaryText, type JournalTextLookup } from '../core/JournalTexts';
@@ -209,6 +211,12 @@ import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
+import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
+import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
+import { normalizeAcademyBorrowGroupRules } from '../../core/systems/nurture/AcademyBorrowCandidates';
+import { normalizeAcademyBorrowRules } from '../../core/systems/nurture/AcademyBorrowedSupport';
+import { buildAcademyWhimsyCollectionDef } from '../../shared/collection/AcademyWhimsyCollection';
 import { createAcademyStagePort } from '../core/AcademyStageHost';
 import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
@@ -227,6 +235,9 @@ import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
 import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedbackPopupController';
+import { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
+import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
+import { ACADEMY_LINES_PATH } from '../../core/dialogue/AcademyLineBank';
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
@@ -312,6 +323,7 @@ import { ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/sy
 import { ITEM_SHOP_OFFERS, JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { ShopMainController } from '../core/ShopMainController';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
+import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
 import { DuplicatePullPopupController, DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry, type DuplicatePullQuips, type DuplicatePullRoute } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
@@ -323,7 +335,7 @@ import { DestinyShopController } from '../core/DestinyShopController';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
 import { comboHandSources, listCombos } from '../../core/systems/ComboRoster';
-import { LEAD_BUSY_NOTICE_KEY, SortieSetupController, type SortieDeckCardInfo, type SortieRole } from '../core/SortieSetupController';
+import { LEAD_BUSY_NOTICE_KEY, SortieSetupController, type SortieDeckCardInfo, type SortieRole, type SortieStripCell } from '../core/SortieSetupController';
 import { parsePreBattleWeights, type PreBattleWeights } from '../../core/systems/PreBattleRecommend';
 import type { PowDecision } from '../../core/systems/PrisonerOfWar';
 import { OracleCouple, SageOracleController } from '../core/SageOracleController';
@@ -370,7 +382,6 @@ import { planPopupsAboveHall } from './LobbyPopupLayer';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { LordInteractionHost } from '../components/LordInteractionHost';
 import { LordLineService } from '../../core/dialogue/LordLineService';
-import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
 import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
 import { lordProfileOf } from '../core/LordPersonality';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
@@ -659,6 +670,8 @@ export class LobbyScene extends Component {
     private _academyTacticNames: ReadonlyMap<string, string> | null = null;
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
+    /** 學府台詞庫（PROG-2-11578）：入學、修業台詞由此取句，資料於 _mountAcademyFlow 載入 */
+    private readonly _academyLines = new AcademyLineBank(createResourcesLifeSkillLineLoader(), Math.random, ACADEMY_LINES_PATH);
     /** 祠堂聲望畫面（PROG-2-1958） */
     private _clanShrine: ClanShrineController<UIScreenPreviewHost> | null = null;
     private _openingOfferPopup: OpeningOfferPopupController<UIScreenPreviewHost> | null = null;
@@ -815,6 +828,8 @@ export class LobbyScene extends Component {
     private _marriageProposal: MarriageProposalPopupController | null = null;
     private _yearReport: YearReportController<UIScreenPreviewHost> | null = null;
     private _prisoner: PrisonerPopupController | null = null;
+    /** 監獄列表彈窗與大廳入口（PROG-2-11639）：列表、三鈕規則都在 PrisonCellPanel */
+    private _prisonCell: PrisonCellPanel<UIScreenPreviewHost> | null = null;
     private _duplicatePullHost: UIScreenPreviewHost | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
     private _rankUnlockHost: UIScreenPreviewHost | null = null;
@@ -828,6 +843,7 @@ export class LobbyScene extends Component {
     private _destinyShopHost: UIScreenPreviewHost | null = null;
     private _destinyShop: DestinyShopController | null = null;
     private _sortieHost: UIScreenPreviewHost | null = null;
+    private _sortieStrip: SortieRosterStrip | null = null;
     private _sortie: SortieSetupController | null = null;
     private _comboRoster: ComboRosterPanel | null = null;
     private _deckSelect: DeckSelectController<UIScreenPreviewHost> | null = null;
@@ -1914,13 +1930,12 @@ export class LobbyScene extends Component {
             translate: (key, fallback) => { const text = services().i18n.t(key); return text && text !== key ? text : fallback; },
         });
         await popup.mount();
-        let shownFor: string | null = null;
         this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => {
             const session = services().session;
             const head = session.pendingLineageMilestone;
-            if (head?.kind !== 'coming-of-age' || shownFor === head.generalId) return;
+            if (head?.kind !== 'coming-of-age' || session.isFactorFeedbackShown(head.generalId)) return;
             const child = session.roster.find((g) => g.id === head.generalId);
-            if (popup.open(head.generalName, child?.genes, session.factorDictionary)) shownFor = head.generalId;
+            if (popup.open(head.generalName, child?.genes, session.factorDictionary)) void session.markFactorFeedbackShown(head.generalId);
         }));
     }
 
@@ -2036,23 +2051,65 @@ export class LobbyScene extends Component {
         return true;
     }
 
+    /** 學府支援編組與童言收錄用的設定檔（借用規則、童言觸發率）；任一份讀不到回 null，該功能就不接 */
+    private async _loadAcademyWiringConfigs(): Promise<{ borrowRules: ReturnType<typeof normalizeAcademyBorrowRules>; borrowGroupRules: ReturnType<typeof normalizeAcademyBorrowGroupRules>; kidQuote: ReturnType<typeof normalizeKidQuoteTriggerConfig> } | null> {
+        try {
+            const borrowRaw = await services().resource.loadJson<unknown>('data/academy-borrow-rules', { tags: ['LobbyScene'] });
+            const quoteRaw = await services().resource.loadJson<unknown>(ACADEMY_KID_QUOTE_TRIGGER_JSON, { tags: ['LobbyScene'] });
+            return { borrowRules: normalizeAcademyBorrowRules(borrowRaw), borrowGroupRules: normalizeAcademyBorrowGroupRules(borrowRaw), kidQuote: normalizeKidQuoteTriggerConfig(quoteRaw) };
+        } catch {
+            return null;
+        }
+    }
+
     /** 學府入學與修業畫面（PROG-2-9189）：入口在培育類別的「學府」 */
     private async _mountAcademyFlow(): Promise<void> {
         // 任務／獎勵／劇情／物品定義表只在這支載入（原本只有開結緣畫面才載）；入學走 task.accept 要有 ACADEMY_36，否則回 E350。重複呼叫不會重載
         await services().loadBloodlineRuleTables();
         // 打斷彈窗的戰法選項要顯示戰法名，先載戰法庫（與學府結業共用快取）
         await this._ensureTacticNames();
+        await this._academyLines.ensure();
         const session = services().session;
+        // 支援編組（借好友教官）與童言收錄的設定檔；讀不到就不接（編組與童言不出現，修業照常）
+        const wiring = await this._loadAcademyWiringConfigs();
+        const borrow = wiring ? createBorrowRecorder({
+            rules: wiring.borrowRules, snapshots: () => npcFriendSnapshots(session.npcFriendMentors),
+            borrowerId: () => 'player', turn: () => 1,
+        }) : null;
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
+            // 學府台詞（PROG-2-11573／11578）：沒接就不顯示台詞；性格取入學武將，查不到回空字串由選句器退回預設
+            lineBank: this._academyLines,
+            studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
             mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
+            // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
+            mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
+            mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings),
+            mountTacticReplaceHost: (bindings) => this._mountPreviewScreenHost('AcademyTacticReplaceHost', 'academy-tactic-replace-screen', bindings),
+            mountSummerEventHost: (bindings) => this._mountPreviewScreenHost('AcademySummerEventHost', 'academy-summer-event-popup-screen', bindings),
+            ...(wiring && borrow ? {
+                supportFormationInput: createSupportFormationInput({
+                    rules: wiring.borrowRules, groupRules: wiring.borrowGroupRules, ledger: borrow.ledger,
+                    snapshots: () => npcFriendSnapshots(session.npcFriendMentors), borrowerId: () => 'player', turn: () => 1,
+                }),
+                onSupportFormationConfirm: borrow.onConfirm,
+                kidQuote: createKidQuoteDeps({
+                    state: () => session.collectionAuthority().state(),
+                    def: buildAcademyWhimsyCollectionDef(academyWhimsyConfig().collectionId, academyWhimsyConfig().entries),
+                    entries: academyWhimsyConfig().entries,
+                    config: wiring.kidQuote,
+                    parentIdsOf: (childId) => { const c = session.roster.find((g) => g.id === childId) as { fatherId?: string; motherId?: string } | undefined; return [c?.fatherId, c?.motherId]; },
+                    unlock: async (write) => { await services().api.cmd('collection.unlock', { ...write }); },
+                }),
+            } : {}),
             tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
             // 修業舞台（PROG-2-11272）：課程卡、立繪、訓練演出
             stage: createAcademyStagePort<UIScreenPreviewHost>({
                 lookup: () => (key: string): string => services().i18n.t(key),
                 loadSpriteFrame: (path) => services().resource.loadSpriteFrame(path).catch(() => null),
                 child: (childId) => session.roster.find((g) => g.id === childId),
+                isFemale: (id) => (session.roster.find((g) => g.id === id) ?? session.adultTemplateOf(id))?.gender === '女',
                 audio: services().audio,
             }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
@@ -2584,6 +2641,8 @@ export class LobbyScene extends Component {
         });
         // 逐期 windows ＋ 每週輪替 rotations 展開（PROG-2-9024）
         this._localGachaService.setLimitedPoolWindows([...parseLimitedPoolWindows(raw), ...expandLimitedPoolRotations(parseLimitedPoolRotations(raw), Date.now())]);
+        // 限定池機率由排程檔 rates 提供（12/11 裁決）；不合法時退回共用名將池機率
+        this._localGachaService.setLimitedPoolRates(parseLimitedPoolRates(raw));
     }
 
     /** 教官支援卡目錄（mentor-support-cards.json）：只讀一次；讀取失敗視為空目錄，不擋培育 */
@@ -6848,6 +6907,17 @@ export class LobbyScene extends Component {
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
             grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
             random: Math.random,
+            // 結盟被拒後的冷卻要用目前季序；玩家國力沿用勢力興衰同一條公式（RivalRiseFall.nationPowerScore）
+            season: () => services().session.gameTime.totalSeasonsElapsed,
+            playerPower: () => {
+                const session = services().session;
+                return nationPowerScore({
+                    troops: session.military.cityTroops,
+                    generalCount: session.roster.filter((g) => g.status !== 'dead').length,
+                    territories: session.territories.length,
+                    fame: 0,
+                });
+            },
             leaderName: (id) => this._generals.find((g) => g.id === id)?.name,
             onWarDeclared: (nationId) => { services().session.beginHomeWar(nationId); },
             recordBattle: (squad, nationId, battle) => { services().session.recordRivalCampaign(squad, nationId, battle); },
@@ -6989,6 +7059,14 @@ export class LobbyScene extends Component {
             },
         });
         this._activeMatchmakerPresenter = presenter;
+    }
+
+    /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交面板，八個國家頭像槽可見。 */
+    public previewRivalDiplomacy(): void {
+        if (!this._rivalHost) {
+            throw new Error('[LobbyScene] rival diplomacy host 尚未初始化，無法預覽外交畫面');
+        }
+        this._openRivalDiplomacy();
     }
 
     private _openRivalDiplomacy(): void {
@@ -7341,6 +7419,44 @@ export class LobbyScene extends Component {
         } finally {
             this._refreshMarriageProposalPopup();
         }
+    }
+
+    /** 監獄：大廳入口（有俘虜才顯示，標人數）；點開列表彈窗 */
+    private _bindPrisonCellEntry(binder: UITemplateBinder): void {
+        const entry = binder.getButton('btnPrisonCell');
+        if (!entry) return;
+        entry.node.off(Button.EventType.CLICK);
+        entry.node.on(Button.EventType.CLICK, () => { void this._openPrisonCell(); }, this);
+        this._refreshPrisonCellEntry();
+    }
+
+    private _getPrisonCellPanel(): PrisonCellPanel<UIScreenPreviewHost> {
+        if (!this._prisonCell) {
+            this._prisonCell = new PrisonCellPanel<UIScreenPreviewHost>({
+                session: services().session,
+                translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; },
+                grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }); },
+                mountHost: (hostName, screenId, bindings: PrisonCellButtonBinding[]) => this._mountPreviewScreenHost(hostName, screenId, bindings),
+                bringToFront: (node) => this._bringNodeToFront(node),
+            });
+        }
+        return this._prisonCell;
+    }
+
+    private async _openPrisonCell(): Promise<void> {
+        const panel = this._getPrisonCellPanel();
+        await panel.open();
+        this._refreshPrisonCellEntry();
+    }
+
+    private _refreshPrisonCellEntry(): void {
+        const binder = this._lobbyMainHost?.binder;
+        const entry = binder?.getButton('btnPrisonCell');
+        if (!entry) return;
+        const view = this._getPrisonCellPanel().entryView();
+        entry.node.active = view.visible;
+        const label = binder?.getLabel('prisonCellEntryLabel');
+        if (label) label.string = view.label;
     }
 
     private async _mountPrisonerPopup(): Promise<void> {
@@ -7977,6 +8093,8 @@ export class LobbyScene extends Component {
                 currentEncounterId: () => this._currentEncounter()?.id ?? null,
                 cards: () => tallyCards,
             },
+            // 一鍵最佳陣容（doc_spec_1603 卡 C）：剋制表沿用 TROOP_COUNTER_MAP，不另造
+            best: { counterTable: TROOP_COUNTER_MAP },
         });
         this._sortie = sortie;
         const step = (role: SortieRole, delta: number): void => { sortie.cycle(role, delta); this._refreshSortieSetup(); };
@@ -7985,6 +8103,8 @@ export class LobbyScene extends Component {
             { buttonId: 'btnPickLead', handler: () => { this._openHostFromSortie(this._leadSelect); } },
             { buttonId: 'btnPickDeck', handler: () => { this._openHostFromSortie(this._deckSelect); } },
             { buttonId: 'btnRecommend', handler: () => { void sortie.recommend().then(() => { this._refreshSortieSetup(); }); } },
+            { buttonId: 'btnBestLineup', handler: () => { void sortie.applyBestLineup().then(() => { this._refreshSortieSetup(); }); } },
+            { buttonId: 'btnUndoBestLineup', handler: () => { void sortie.undoBestLineup().then(() => { this._refreshSortieSetup(); }); } },
             { buttonId: 'btnConfirmSortie', handler: () => { this._confirmSortieSetup(); } },
             { buttonId: 'btnPrevStrategist', handler: () => { step('strategist', -1); } },
             { buttonId: 'btnNextStrategist', handler: () => { step('strategist', 1); } },
@@ -7997,6 +8117,9 @@ export class LobbyScene extends Component {
             { buttonId: 'btnToggleSceneGambit', handler: () => { void sortie.toggleSceneGambit().then(() => { this._refreshSortieSetup(); }); } },
         ]);
         await this._mountComboRoster(sortie);
+        // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
+        const stripNode = this._sortieHost.binder?.getNode('sortieRosterStrip') ?? null;
+        this._sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { this._onSortieStripTap(cell); }) : null;
         const refresh = (): void => { this._refreshSortieSetup(); };
         const event = services().event;
         this._sessionEventUnsubscribers.push(
@@ -8087,7 +8210,15 @@ export class LobbyScene extends Component {
             return;
         }
         applyFlowView(binder, this._sortie.getView());
+        this._sortieStrip?.setCells(this._sortie.rosterStripCells());
         this._comboRoster?.refresh();
+    }
+
+    /** 點底列的不可出戰者：顯示原因與解決提示（§10.2）；可出戰者不動作 */
+    private _onSortieStripTap(cell: SortieStripCell): void {
+        if (cell.eligible || !cell.reasonText) return;
+        const message = cell.fixText ? `${cell.reasonText}：${cell.fixText}` : cell.reasonText;
+        services().event.emit('SHOW_TOAST', { message, duration: 3 });
     }
 
     /** 編成卡上的「合攻組合」入口與名單（PROG-2-11201） */
@@ -8645,6 +8776,7 @@ export class LobbyScene extends Component {
         }
 
         this._bindLobbyDock(binder);
+        this._bindPrisonCellEntry(binder);
         this._refreshLobbyLeadPortrait();
 
         binder.setTexts({

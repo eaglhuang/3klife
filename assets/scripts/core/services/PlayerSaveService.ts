@@ -9,7 +9,7 @@ import type { MissionSaveV2 } from '../mission/MissionTypes';
 import { normalizeGovernanceBoosts, type ActiveGovernanceBoost } from '../systems/GovernanceEfficiencyItem';
 import { normalizeSeasonPersonalityState, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
 import { normalizeChronicleArchive, normalizeSeasonChronicle, type SeasonChronicleState } from '../systems/SeasonChronicle';
-import { normalizeLineageQueue, type LineageMilestone } from '../systems/LineageMilestones';
+import { normalizeFactorFeedbackShownIds, normalizeLineageQueue, type LineageMilestone } from '../systems/LineageMilestones';
 import { normalizeLineageSlice, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
 import type { InfusionRecord } from '../systems/DuplicatePullRouting';
 import { normalizeMarriageProposal, type MarriageProposal } from '../systems/MarriageProposal';
@@ -65,6 +65,7 @@ import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
 import { normalizeQuestState } from '../../shared/quest/QuestService';
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
+import { normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import { normalizeFamilyState } from '../../shared/family/FamilyService';
 import { isEmptyFamilyState, type FamilyStateV1 } from '../../shared/family/FamilyTypes';
 import { normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
@@ -239,6 +240,8 @@ export interface PlayerSaveSnapshot {
     rewardMeta?: RewardMeta;
     /** 任務 base 狀態（PROG-2-9209 QST-M）：實例、步驟、閘門、暫離、結算紀錄；空狀態不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     questState?: QuestStateV1;
+    /** 收藏／圖鑑權威狀態（COL；童言圖鑑等）：空狀態不寫，舊檔缺值讀回為空，版號不升 */
+    collectionState?: CollectionStateV1;
     /** 劇情 base 中繼資料（PROG-2-9208）：旗標、已看紀錄、等待選擇的打斷佇列、已完成實例（冪等）；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     storyMeta?: StoryMeta;
     /** 人員占用登記表（PROG-2-9207 OCC-M；只存 academy／mentorAssign），空表不寫；舊檔缺值讀回為空，學府占用由學府紀錄對帳重建 */
@@ -389,6 +392,8 @@ export interface PlayerSaveSnapshot {
     seasonChronicleArchive?: SeasonChronicleState[];
     /** 代際傳承里程碑隊列（PROG-2-2204）；後加的選填欄位，舊檔讀回為空 */
     lineageQueue?: LineageMilestone[];
+    /** 第二代因子回饋彈窗已看過的子嗣 id；後加的選填欄位，舊檔讀回為空（PROG-2-11578） */
+    factorFeedbackShownIds?: string[];
     /** 傳承分區（開蒙紀錄、傳承次數；PROG-2-11054）；全空不寫入，舊檔缺鍵讀回 LINEAGE_SAVE_DEFAULT */
     lineage?: LineageSaveSlice;
     /** 他國 AI 勢力狀態；後加的選填欄位，舊檔讀回為初始勢力（PROG-2-1088） */
@@ -829,6 +834,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.seasonChronicle ? { seasonChronicle: normalizeSeasonChronicle(snapshot.seasonChronicle) } : {}),
         ...(snapshot.seasonChronicleArchive ? { seasonChronicleArchive: normalizeChronicleArchive(snapshot.seasonChronicleArchive) } : {}),
         ...(snapshot.lineageQueue ? { lineageQueue: normalizeLineageQueue(snapshot.lineageQueue) } : {}),
+        ...(normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds).length > 0 ? { factorFeedbackShownIds: normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds) } : {}),
         ...(lineageSaveField(snapshot.lineage) ? { lineage: lineageSaveField(snapshot.lineage)! } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
@@ -926,6 +932,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.itemMeta !== undefined ? { itemMeta: normalizeItemMeta(snapshot.itemMeta) } : {}),
         ...(snapshot.rewardMeta !== undefined ? { rewardMeta: normalizeRewardMeta(snapshot.rewardMeta) } : {}),
         ...(snapshot.questState !== undefined ? { questState: normalizeQuestState(snapshot.questState) } : {}),
+        ...(snapshot.collectionState !== undefined ? { collectionState: normalizeCollectionState(snapshot.collectionState) } : {}),
         ...(snapshot.storyMeta !== undefined ? { storyMeta: normalizeStoryMeta(snapshot.storyMeta) } : {}),
         ...(normalizeSeasonDigest(snapshot.seasonDigest).length > 0 ? { seasonDigest: normalizeSeasonDigest(snapshot.seasonDigest) } : {}),
         ...(normalizeOccupancyRecords(snapshot.occupancy).length > 0 ? { occupancy: normalizeOccupancyRecords(snapshot.occupancy) } : {}),

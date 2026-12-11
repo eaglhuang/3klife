@@ -127,17 +127,17 @@ function withSnapshot(h: H, patch: (s: AcademyStateSnapshot) => void): AcademySt
 export function createAcademyFlowPrayerWireSuite(): TestSuite {
     const suite = new TestSuite('AcademyFlowPrayerWire (學府主畫面接祈禱／期中小卡／學識點帳本)');
 
-    // ── 期中目標小卡 ──
-    suite.test('期中小卡：第 1 回合顯示目前分、預估分與狀態；沒有趨勢時預估寫尚無趨勢', async () => {
+    // ── 期中進度條（flowwire 接 #3891） ──
+    suite.test('期中進度條：第 1 回合顯示目前分、預估分與狀態；沒有趨勢時預估寫尚無趨勢', async () => {
         const h = await harness();
         const v = h.session.last!;
-        assert.isTrue(v.actives.acMidtermCard, '第 1 回合要顯示');
-        assert.isTrue(v.texts.acMidtermNow.indexOf(String(ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast)) >= 0, v.texts.acMidtermNow);
-        assert.isTrue(v.texts.acMidtermProj.indexOf('尚無趨勢') >= 0, v.texts.acMidtermProj);
-        assert.equals(zhTw['ui.academy.midterm.status.noTrend'], v.texts.acMidtermStatus);
+        assert.isTrue(v.actives.midtermBarRoot, '第 1 回合要顯示');
+        assert.isTrue(v.texts.midtermBarNow.indexOf(String(ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast)) >= 0, v.texts.midtermBarNow);
+        assert.isTrue(v.texts.midtermBarProjected.indexOf('尚無趨勢') >= 0, v.texts.midtermBarProjected);
+        assert.equals(zhTw['ui.academy.midterm.status.noTrend'], v.texts.midtermBarStatus);
     });
 
-    suite.test('期中小卡：預估達標＝可達標、差一點、危險三種狀態文字', async () => {
+    suite.test('期中進度條：預估達標＝可達標、差一點、危險三種狀態文字', async () => {
         const h = await harness();
         const goal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
         const build = (perTurn: number): AcademyFlowViewState => {
@@ -151,21 +151,23 @@ export function createAcademyFlowPrayerWireSuite(): TestSuite {
         const remaining = ACADEMY_GROWTH_RULES.midtermGoal.turn - 6;
         const fast = Math.ceil((goal - 50) / remaining) + 1;
         const near = Math.floor((goal * 0.95 - 50) / remaining);
-        assert.equals(zhTw['ui.academy.midterm.status.reachable'], build(fast).texts.acMidtermStatus);
-        assert.equals(zhTw['ui.academy.midterm.status.nearMiss'], build(near).texts.acMidtermStatus);
-        assert.equals(zhTw['ui.academy.midterm.status.danger'], build(1).texts.acMidtermStatus);
-        assert.isTrue(build(fast).texts.acMidtermProj.indexOf(String(Math.round(50 + fast * remaining))) >= 0, build(fast).texts.acMidtermProj);
+        assert.equals(zhTw['ui.academy.midterm.status.reachable'], build(fast).texts.midtermBarStatus);
+        assert.equals(zhTw['ui.academy.midterm.status.nearMiss'], build(near).texts.midtermBarStatus);
+        assert.equals(zhTw['ui.academy.midterm.status.danger'], build(1).texts.midtermBarStatus);
+        assert.isTrue(build(fast).texts.midtermBarProjected.indexOf(String(Math.round(50 + fast * remaining))) >= 0, build(fast).texts.midtermBarProjected);
     });
 
-    suite.test('期中小卡：目標回合之後不顯示（回合讀 JSON，不寫死）', async () => {
+    suite.test('期中進度條：目標回合之後再留兩回合顯示結果，之後才收起（回合讀 JSON，不寫死）', async () => {
         const h = await harness();
         const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
         const at = (turn: number): boolean => sessionView({
             snapshot: withSnapshot(h, (s) => { s.currentTurn = turn; }), childName: '少主', mode: 'idle', settle: null, notice: '', pickedCards: [],
-        }, zhLookup).actives.acMidtermCard;
+        }, zhLookup).actives.midtermBarRoot;
         assert.isTrue(at(1));
         assert.isTrue(at(goalTurn));
-        assert.isFalse(at(goalTurn + 1));
+        assert.isTrue(at(goalTurn + 1));
+        assert.isTrue(at(goalTurn + 2));
+        assert.isFalse(at(goalTurn + 3));
     });
 
     // ── 學識點帳本 ──
@@ -320,7 +322,7 @@ export function createAcademyFlowPrayerWireSuite(): TestSuite {
     // ── 版面與語系 ──
     suite.test('版面 id：三件新節點與按鈕都在 academy-session-main，view 的每個 key 都合法', async () => {
         const ids = layoutIds('academy-session-main');
-        for (const id of ['acMidtermCard', 'acMidtermNow', 'acMidtermProj', 'acMidtermStatus', 'btnAcLedger', 'acLedgerLabel',
+        for (const id of ['midtermBarRoot', 'midtermBarNow', 'midtermBarProjected', 'midtermBarStatus', 'btnAcLedger', 'acLedgerLabel',
             'acLedgerBox', 'acLedgerTitle', 'acLedgerBalance', 'acLedgerIncome', 'acLedgerSpend', 'acLedgerRecent', 'acLedgerNext',
             'btnAcLedgerClose', 'acLedgerCloseLabel', 'acPrayerBox', 'acPrayerTitle', 'acPrayerBody', 'btnAcPrayerOk', 'acPrayerOkLabel']) {
             assert.isTrue(ids.has(id), `缺 ${id}`);

@@ -24,6 +24,8 @@ export interface AcademyStageSceneDeps {
     lookup(): AcademyFlowTextLookup;
     loadSpriteFrame(path: string): Promise<SpriteFrame | null>;
     child(childId: string): PortraitResourceTarget | undefined;
+    /** 教官是否為女將（頭像框色）；沒接就一律當男將 */
+    isFemale?(mentorId: string): boolean;
     audio: {
         hasClip(name: string): boolean;
         registerClip(name: string, clip: AudioClip): void;
@@ -60,7 +62,7 @@ export function createAcademyStagePort<H extends AcademyStageSceneHost>(deps: Ac
             if (!host.binder) return;
             warmSounds(deps.audio);
             const panel = host.node.getComponent(AcademyStagePanel) ?? host.node.addComponent(AcademyStagePanel);
-            panel.bind(host.binder, art, stageModel(input, deps.lookup()));
+            panel.bind(host.binder, art, stageModel({ ...input, isFemale: deps.isFemale }, deps.lookup()));
         },
         playTrain(host, fx, before, after, mentorNames, reward) {
             const script = trainFxScript(fx, before, after, mentorNames, deps.lookup(), reward);

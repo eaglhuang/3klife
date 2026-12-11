@@ -132,6 +132,8 @@ export class TurnFlowManager {
 
     c.battleLogPanel?.append(battleTr('battle.log.turn_advance', '執行回合推進'));
     c.isAdvancingTurn = true;
+    // 回合推進一開始就收起 buff 格小卡（PROG-2-11116）：TurnPhaseChanged 要等敵方回合演完才發，不能等它
+    this.bridge.hideTileBuffInfo?.();
     this._syncEndTurnLock();
     this._syncNeedDeployHint();
     c.boardRenderer?.setDeployHintFaction(Faction.Player);

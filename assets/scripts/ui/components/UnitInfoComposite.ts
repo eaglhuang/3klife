@@ -20,6 +20,8 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, ScrollView, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleTr } from '../../core/managers/BattleTr';
+import { localizeTallyCard } from '../../battle/shared/TallyCardLabel';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -66,9 +68,10 @@ export function buildUnitInfoBody(data: TallyCardData, t?: (key: string, ...args
         tr('battle.unitinfo.stats1', `攻擊 ${data.atk}　防禦 ${data.def}　生命 ${data.hp}`, data.atk, data.def, data.hp),
         tr('battle.unitinfo.stats2', `速度 ${data.spd}　糧草 ${data.cost}`, data.spd, data.cost),
     ];
+    const sep = tr('battle.log.list_sep', '、');
     const traits = data.traitDetails?.map(detail => detail.label) ?? data.traits ?? [];
-    if (traits.length > 0) lines.push(tr('battle.unitinfo.traits', `特性：${traits.join('、')}`, traits.join('、')));
-    const abilities = data.abilityDetails?.map(detail => detail.detail ? `${detail.name}：${detail.detail}` : detail.name)
+    if (traits.length > 0) lines.push(tr('battle.unitinfo.traits', `特性：${traits.join(sep)}`, traits.join(sep)));
+    const abilities = data.abilityDetails?.map(detail => detail.detail ? tr('battle.unitinfo.ability_line', `${detail.name}：${detail.detail}`, detail.name, detail.detail) : detail.name)
         ?? data.abilities ?? [];
     for (const ability of abilities) lines.push(`・${ability}`);
     if (data.desc) lines.push(data.desc);
@@ -76,7 +79,10 @@ export function buildUnitInfoBody(data: TallyCardData, t?: (key: string, ...args
     if (sourceLine) lines.push(tr('battle.unitinfo.source', `出處：${sourceLine}`, sourceLine));
     if (data.source?.obtainHint) lines.push(tr('battle.unitinfo.obtain', `取得：${data.source.obtainHint}`, data.source.obtainHint));
     const loreParts = [data.lore?.title, data.lore?.summary].filter(Boolean);
-    if (loreParts.length > 0) lines.push(tr('battle.unitinfo.lore', `典故：${loreParts.join('｜')}`, loreParts.join('｜')));
+    if (loreParts.length > 0) {
+        const loreJoin = tr('battle.unitinfo.lore_join', '｜');
+        lines.push(tr('battle.unitinfo.lore', `典故：${loreParts.join(loreJoin)}`, loreParts.join(loreJoin)));
+    }
     return lines.join('\n');
 }
 
@@ -217,12 +223,13 @@ export class UnitInfoComposite extends CompositePanel {
 
     // ── 私有：資料填充 ────────────────────────────────────────
 
-    private _populate(data: TallyCardData): void {
+    private _populate(raw: TallyCardData): void {
+        const data = localizeTallyCard(raw, battleTr);
         if (this._unitName)  this._unitName.string  = data.unitName;
         if (this._unitSub)   this._unitSub.string   = data.unitSub;
         this._applyTypeIcon(data);
         if (!this._bodyText) return;
-        this._lastData = data;
+        this._lastData = raw;
         this._bodyText.string = buildUnitInfoBody(data, (key, ...args) => services().i18n.t(key, ...args));
         this._bodyText.updateRenderData(true);
         const contentTf = this._contentNode?.getComponent(UITransform);
