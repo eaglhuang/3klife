@@ -1642,7 +1642,7 @@
               "left": 0,
               "right": 0
             },
-            "skinSlot": "academy.outingmenu.backdrop.bg",
+            "skinSlot": "academy.ux.drawer.bg",
             "id": "AcademyOutingMenuBackdrop"
           },
           {
@@ -1654,7 +1654,7 @@
               "top": "8%",
               "bottom": "8%"
             },
-            "skinSlot": "academy.outingmenu.panel.bg",
+            "skinSlot": "academy.ux.drawer.bg",
             "children": [
               {
                 "type": "panel",
@@ -1665,7 +1665,7 @@
                   "top": 0,
                   "bottom": "88%"
                 },
-                "skinSlot": "academy.outingmenu.bar.bg",
+                "skinSlot": "academy.ux.topbar.bg",
                 "children": [
                   {
                     "type": "label",
@@ -1678,7 +1678,7 @@
                     },
                     "id": "outingMenuTitle",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.title"
+                    "styleSlot": "academy.ux.label.topbar"
                   },
                   {
                     "type": "label",
@@ -1691,7 +1691,7 @@
                     },
                     "id": "outingMenuSeasonLeft",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.seasonLeft"
+                    "styleSlot": "academy.ux.label.topbarSub"
                   },
                   {
                     "type": "button",
@@ -1703,7 +1703,7 @@
                       "bottom": "15%"
                     },
                     "id": "outingMenuClose",
-                    "skinSlot": "academy.outingmenu.close.bg",
+                    "skinSlot": "academy.ux.button.danger.bg",
                     "children": [
                       {
                         "type": "label",
@@ -1716,7 +1716,7 @@
                         },
                         "id": "outingMenuCloseLabel",
                         "text": "",
-                        "styleSlot": "academy.outingmenu.label.close"
+                        "styleSlot": "academy.ux.label.button"
                       }
                     ]
                   }
@@ -1733,7 +1733,7 @@
                   "bottom": "71%"
                 },
                 "id": "outingItem0",
-                "skinSlot": "academy.outingmenu.card.bg",
+                "skinSlot": "academy.ux.card.bg",
                 "children": [
                   {
                     "type": "label",
@@ -1746,7 +1746,7 @@
                     },
                     "id": "outingItemName0",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.name"
+                    "styleSlot": "academy.ux.label.body"
                   },
                   {
                     "type": "label",
@@ -1759,7 +1759,7 @@
                     },
                     "id": "outingItemDesc0",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.desc"
+                    "styleSlot": "academy.ux.label.small"
                   },
                   {
                     "type": "label",
@@ -1772,7 +1772,7 @@
                     },
                     "id": "outingItemEffect0",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.effect"
+                    "styleSlot": "academy.ux.label.stat"
                   },
                   {
                     "type": "label",
@@ -1785,7 +1785,7 @@
                     },
                     "id": "outingItemReason0",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.reason"
+                    "styleSlot": "academy.ux.label.noticeSmall"
                   }
                 ]
               },
@@ -1799,7 +1799,7 @@
                   "bottom": "54%"
                 },
                 "id": "outingItem1",
-                "skinSlot": "academy.outingmenu.card.bg",
+                "skinSlot": "academy.ux.card.bg",
                 "children": [
                   {
                     "type": "label",
@@ -1812,7 +1812,7 @@
                     },
                     "id": "outingItemName1",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.name"
+                    "styleSlot": "academy.ux.label.body"
                   },
                   {
                     "type": "label",
@@ -1825,7 +1825,7 @@
                     },
                     "id": "outingItemDesc1",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.desc"
+                    "styleSlot": "academy.ux.label.small"
                   },
                   {
                     "type": "label",
@@ -1838,7 +1838,7 @@
                     },
                     "id": "outingItemEffect1",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.effect"
+                    "styleSlot": "academy.ux.label.stat"
                   },
                   {
                     "type": "label",
@@ -1851,7 +1851,7 @@
                     },
                     "id": "outingItemReason1",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.reason"
+                    "styleSlot": "academy.ux.label.noticeSmall"
                   }
                 ]
               },
@@ -1865,7 +1865,7 @@
                   "bottom": "37%"
                 },
                 "id": "outingItem2",
-                "skinSlot": "academy.outingmenu.card.bg",
+                "skinSlot": "academy.ux.card.bg",
                 "children": [
                   {
                     "type": "label",
@@ -1878,7 +1878,7 @@
                     },
                     "id": "outingItemName2",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.name"
+                    "styleSlot": "academy.ux.label.body"
                   },
                   {
                     "type": "label",
@@ -1891,7 +1891,7 @@
                     },
                     "id": "outingItemDesc2",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.desc"
+                    "styleSlot": "academy.ux.label.small"
                   },
                   {
                     "type": "label",
@@ -1904,7 +1904,7 @@
                     },
                     "id": "outingItemEffect2",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.effect"
+                    "styleSlot": "academy.ux.label.stat"
                   },
                   {
                     "type": "label",
@@ -1917,7 +1917,7 @@
                     },
                     "id": "outingItemReason2",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.reason"
+                    "styleSlot": "academy.ux.label.noticeSmall"
                   }
                 ]
               },
@@ -1931,7 +1931,7 @@
                   "bottom": "20%"
                 },
                 "id": "outingItem3",
-                "skinSlot": "academy.outingmenu.card.bg",
+                "skinSlot": "academy.ux.card.bg",
                 "children": [
                   {
                     "type": "label",
@@ -1944,7 +1944,7 @@
                     },
                     "id": "outingItemName3",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.name"
+                    "styleSlot": "academy.ux.label.body"
                   },
                   {
                     "type": "label",
@@ -1957,7 +1957,7 @@
                     },
                     "id": "outingItemDesc3",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.desc"
+                    "styleSlot": "academy.ux.label.small"
                   },
                   {
                     "type": "label",
@@ -1970,7 +1970,7 @@
                     },
                     "id": "outingItemEffect3",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.effect"
+                    "styleSlot": "academy.ux.label.stat"
                   },
                   {
                     "type": "label",
@@ -1983,7 +1983,7 @@
                     },
                     "id": "outingItemReason3",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.reason"
+                    "styleSlot": "academy.ux.label.noticeSmall"
                   }
                 ]
               },
@@ -1997,7 +1997,7 @@
                   "bottom": "3%"
                 },
                 "id": "outingItem4",
-                "skinSlot": "academy.outingmenu.card.bg",
+                "skinSlot": "academy.ux.card.bg",
                 "children": [
                   {
                     "type": "label",
@@ -2010,7 +2010,7 @@
                     },
                     "id": "outingItemName4",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.name"
+                    "styleSlot": "academy.ux.label.body"
                   },
                   {
                     "type": "label",
@@ -2023,7 +2023,7 @@
                     },
                     "id": "outingItemDesc4",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.desc"
+                    "styleSlot": "academy.ux.label.small"
                   },
                   {
                     "type": "label",
@@ -2036,7 +2036,7 @@
                     },
                     "id": "outingItemEffect4",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.effect"
+                    "styleSlot": "academy.ux.label.stat"
                   },
                   {
                     "type": "label",
@@ -2049,7 +2049,7 @@
                     },
                     "id": "outingItemReason4",
                     "text": "",
-                    "styleSlot": "academy.outingmenu.label.reason"
+                    "styleSlot": "academy.ux.label.noticeSmall"
                   }
                 ]
               }
