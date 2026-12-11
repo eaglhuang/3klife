@@ -776,7 +776,7 @@ export function academySummerSelectModel(s: Readonly<AcademyStateSnapshot>): Aca
 export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: KnowledgeShopTab, page: number): KnowledgeShopViewModel {
     const tiers = ACADEMY_TACTIC_TIER_TABLE.tiers;
     const hintCounts = s.academyHintCounts ?? {};
-    const ids = [...new Set([...(s.academyHintCandidates ?? []), ...Object.keys(tiers)])].filter((id) => tiers[id] !== undefined);
+    const ids = Array.from(new Set([...(s.academyHintCandidates ?? []), ...Object.keys(tiers)])).filter((id) => tiers[id] !== undefined);
     return {
         tab,
         page,
