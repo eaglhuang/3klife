@@ -18,6 +18,8 @@ export interface AcademyOnboardingStep {
     readonly buttonId: string;
     readonly hintKey: string;
     readonly requireLowEnergy: boolean;
+    /** 只在心情低落時才教（心情低落的判斷由呼叫端以 snapshot.moodLow 傳入） */
+    readonly requireLowMood: boolean;
 }
 
 export interface AcademyOnboardingConfig {
@@ -38,6 +40,8 @@ export interface AcademyOnboardingActions {
 export interface AcademyOnboardingSnapshot {
     readonly energy: number;
     readonly maxEnergy: number;
+    /** 心情是否低落；未傳或 false 時，requireLowMood 的步驟不出現 */
+    readonly moodLow?: boolean;
 }
 
 export interface AcademyOnboardingInput {
@@ -98,6 +102,7 @@ export function parseAcademyOnboardingConfig(raw: unknown): AcademyOnboardingCon
             buttonId: reqStr(s.buttonId, `${id}.buttonId`),
             hintKey,
             requireLowEnergy: s.requireLowEnergy === true,
+            requireLowMood: s.requireLowMood === true,
         };
     });
     return { lastTurn, lowEnergyRatio: ratio, steps };
@@ -165,6 +170,7 @@ export function pickOnboardingHint(
         if (flag && input.actions?.[flag] === true) continue;
         if (input.turn < step.minTurn) continue;
         if (step.requireLowEnergy && !low) continue;
+        if (step.requireLowMood && input.snapshot.moodLow !== true) continue;
         return { stepId: step.id, highlightButtonId: step.buttonId, hintKey: step.hintKey };
     }
     return null;
