@@ -50,6 +50,8 @@ export interface AcademyGuideContext {
     readonly interruptPending: boolean;
     /** 是否已結業；結業後不再導覽。 */
     readonly graduated: boolean;
+    /** 玩家這個回合已按過「知道了」的回合；同一回合不再接著彈下一步（被打斷後回來也不連彈） */
+    readonly lastDismissTurn?: number;
 }
 
 export function createAcademyGuideProgress(): AcademyGuideProgress {
@@ -140,6 +142,7 @@ export function pickAcademyGuideStep(
     if (progress.skipped) return null;
     if (context.graduated) return null;
     if (context.interruptPending) return null;
+    if (context.lastDismissTurn === context.turn) return null;
 
     const seen = new Set(progress.seenStepIds);
     const candidates = steps

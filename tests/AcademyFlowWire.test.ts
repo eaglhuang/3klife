@@ -177,5 +177,12 @@ export function createAcademyFlowWireSuite(): TestSuite {
         assert.equals(false, normalized!.committed.academyGuide?.skipped);
     });
 
+    suite.test('導覽框：按「知道了」後同一回合不連彈第二個框', async () => {
+        const h = await harness();
+        assert.isTrue(h.session.last!.actives.acGuideBox);
+        await h.ctrl.dismissGuide(false);
+        assert.isFalse(h.session.last!.actives.acGuideBox, '按完同回合不再彈');
+    });
+
     return suite;
 }

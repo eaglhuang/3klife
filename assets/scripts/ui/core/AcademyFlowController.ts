@@ -310,6 +310,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _settle: AcademySettleSummary | null = null;
     private _picked: number[] = [];
     private _busy = false;
+    /** 玩家最近一次按「知道了」的回合（只放記憶體）：同一回合不連彈第二個導覽框 */
+    private _guideDismissTurn: number | null = null;
     /** 入學畫面上剛點過的未開放學府（連點防重入）；點回潁川或重開入學畫面就清掉 */
     private _soonPicked: number | null = null;
     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
@@ -1645,6 +1647,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode !== 'idle') return null;
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
+            lastDismissTurn: this._guideDismissTurn ?? undefined,
         });
     }
 
@@ -1695,6 +1698,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._store.write({ committed, before: record.before, action: record.action, acknowledged: true, ...(onboardingDone ? { onboardingDone } : {}) });
             try {
                 await this._persist();
+                this._guideDismissTurn = committed.currentTurn;
             } catch {
                 this._store.replace(record);
                 this._notice = this._t('sess.err.save');

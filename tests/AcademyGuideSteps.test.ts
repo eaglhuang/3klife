@@ -157,5 +157,12 @@ export function createAcademyGuideStepsSuite(): TestSuite {
         assert.equals('b', next?.id ?? '', '讀回後不重複顯示 a');
     });
 
+    suite.test('同一回合按過「知道了」後不連彈下一步；下個回合才接著出', () => {
+        const p = markAcademyGuideStepSeen(createAcademyGuideProgress(), 'welcome');
+        assert.isTrue(pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, ctx(9)) !== null, '有逾期未看的步驟');
+        assert.isTrue(pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, ctx(9, { lastDismissTurn: 9 })) === null, '同回合不連彈');
+        assert.isTrue(pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, p, ctx(10, { lastDismissTurn: 9 })) !== null, '下回合再出');
+    });
+
     return suite;
 }
