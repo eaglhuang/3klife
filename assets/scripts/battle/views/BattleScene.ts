@@ -53,6 +53,7 @@ import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaB
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { DeployLaneHintView } from './DeployLaneHintView';
 import { ComboDeployHintView } from "./ComboDeployHintView";
 import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
@@ -477,6 +478,16 @@ export class BattleScene extends Component {
 
       this._deployPanelRuntime?.setController(this.ctrl);
       this._deployPanelRuntime?.registerDragDropCallback((screenX, screenY) => this.turnFlowManager?.doDeployRaycast(screenX, screenY));
+      // 部署剋制與路線提示（PROG-2-11151）：只顯示
+      if (canvas) {
+        DeployLaneHintView.mount(canvas, {
+          getController: () => this.ctrl,
+          getCellWorldPosition: (lane, depth) => this.boardRenderer?.getCellWorldPosition(lane, depth) ?? null,
+          getBoardCamera: () => this.getMainCamera(),
+          raycastCell: (x, y) => this._raycastBoardCell(x, y),
+          setBoardHover: (cell) => this.boardRenderer?.setDeployHoverCell(cell),
+        });
+      }
       this._deployPanelRuntime?.registerDragHoverCallback?.((point) => this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null));
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] deployRuntime 已連結: ${!!this._deployPanelRuntime}`);
 
