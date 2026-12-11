@@ -7003,6 +7003,14 @@ export class LobbyScene extends Component {
         this._activeMatchmakerPresenter = presenter;
     }
 
+    /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交面板，八個國家頭像槽可見。 */
+    public previewRivalDiplomacy(): void {
+        if (!this._rivalHost) {
+            throw new Error('[LobbyScene] rival diplomacy host 尚未初始化，無法預覽外交畫面');
+        }
+        this._openRivalDiplomacy();
+    }
+
     private _openRivalDiplomacy(): void {
         const host = this._rivalHost;
         if (!host) {
