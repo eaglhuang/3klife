@@ -177,5 +177,24 @@ export function createAcademyFlowWireSuite(): TestSuite {
         assert.equals(false, normalized!.committed.academyGuide?.skipped);
     });
 
+    suite.test('新手高亮：同一步驟只催 hintMaxTurns 回合，不照做就換下一步', async () => {
+        const h = await harness();
+        const seen: Array<string | null> = [];
+        for (let i = 0; i < 8; i++) {
+            while (h.session.last!.actives.acGuideBox) await h.ctrl.dismissGuide(false); // 彈窗開著時高亮會收起，先按知道了
+            seen.push(h.session.last!.highlight ?? null);
+            await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+            await h.ctrl.confirm();
+        }
+        const longestRun = seen.reduce((best, id, idx) => {
+            if (id === null) return best;
+            let n = 1;
+            while (idx + n < seen.length && seen[idx + n] === id) n += 1;
+            return Math.max(best, n);
+        }, 0);
+        assert.isTrue(longestRun <= 3, '同一個框最多連續提示 3 回合：' + JSON.stringify(seen));
+        assert.isTrue(new Set(seen.filter((x) => x !== null)).size >= 2, '有換到下一步：' + JSON.stringify(seen));
+    });
+
     return suite;
 }

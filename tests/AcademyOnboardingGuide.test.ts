@@ -8,6 +8,7 @@ import { assert, TestSuite } from './TestRunner';
 import {
     ACADEMY_ONBOARDING_CONFIG,
     createNewOnboardingDone,
+    isOnboardingHintExpired,
     isOnboardingFinished,
     markOnboardingStepDone,
     normalizeOnboardingDone,
@@ -130,6 +131,25 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
                 assert.isFalse(text.includes("AI") || /系統|系统|システム/.test(text) || text.toLowerCase().includes("system"), `${lang} ${step.id} 含禁用字`);
             }
         }
+    });
+
+    suite.test('同一步驟提示滿 hintMaxTurns 回合就視為看過，換下一步（不照做也不被一直催）', () => {
+        const max = ACADEMY_ONBOARDING_CONFIG.hintMaxTurns;
+        assert.isTrue(max >= 1, '設定檔要有上限回合');
+        const done = ['train', 'rest'];
+        const first = { outing: 3 };
+        assert.equals('outing', pickOnboardingHint({ turn: 3 + max - 1, onboardingDone: done, snapshot: FULL, firstShownTurns: first })?.stepId ?? '', '還沒滿期仍提示');
+        assert.equals('midterm', pickOnboardingHint({ turn: 3 + max, onboardingDone: done, snapshot: FULL, firstShownTurns: first })?.stepId ?? '', '滿期後換下一步');
+        assert.isTrue(isOnboardingHintExpired(3, 3 + max));
+        assert.isFalse(isOnboardingHintExpired(undefined, 99), '沒記錄過第一次提示不算滿期');
+    });
+
+    suite.test('hintMaxTurns 為 0 表示不限；負數或非整數設定直接報錯', () => {
+        const cfg = { ...ACADEMY_ONBOARDING_CONFIG, hintMaxTurns: 0 };
+        assert.isFalse(isOnboardingHintExpired(1, 99, cfg));
+        let threw = false;
+        try { parseAcademyOnboardingConfig({ lastTurn: 5, lowEnergyRatio: 0.4, hintMaxTurns: -1, steps: [{ id: 'a', minTurn: 1, buttonId: 'b', hintKey: 'k' }] }); } catch { threw = true; }
+        assert.isTrue(threw);
     });
 
     return suite;

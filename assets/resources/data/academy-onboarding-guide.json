@@ -2,6 +2,7 @@
   "_comment": "學府新手引導（引導官阿米）。前 6 回合為基礎步驟；後段補心情條、期中條、知識商店、夏訓（第 19 回合起）。數值為建議值待 PM 校準。buttonId 為建議的畫面按鈕 id，畫面接線時對齊。提示文字走四語系 hintKey，玩家文字白話，不出現「AI」「系統」。",
   "version": 2,
   "lastTurn": 19,
+  "hintMaxTurns": 3,
   "lowEnergyRatio": 0.4,
   "steps": [
     { "id": "train", "minTurn": 1, "buttonId": "acTrainBox", "hintKey": "academy.onboard.train.hint", "requireLowEnergy": false },

@@ -51,7 +51,7 @@ import {
     skipAcademyGuide,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
-import { createNewOnboardingDone, markOnboardingStepDone, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
+import { createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -308,6 +308,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _settle: AcademySettleSummary | null = null;
     private _picked: number[] = [];
     private _busy = false;
+    /** 新手高亮各步驟第一次被提示的回合（只放記憶體；滿期後標進 onboardingDone 才落盤） */
+    private _hintFirstTurn: Record<string, number> = {};
     /** 入學畫面上剛點過的未開放學府（連點防重入）；點回潁川或重開入學畫面就清掉 */
     private _soonPicked: number | null = null;
     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
@@ -527,6 +529,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._sessionHost) this._sessionHost.node.active = false;
         this._notice = '';
         this._soonPicked = null;
+        this._hintFirstTurn = {};
         this._controlMode = AcademyControlMode.MANUAL;
         await this._loadMentors();
         host.node.active = true;
@@ -1631,11 +1634,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode !== 'idle') return null;
         const record = this._store.read();
         if (!record) return null;
-        return pickOnboardingHint({
+        // 提示滿 hintMaxTurns 回合還沒照做就視為看過（寫進 onboardingDone，重開遊戲也不再催）
+        for (const [stepId, first] of Object.entries(this._hintFirstTurn)) {
+            if (isOnboardingHintExpired(first, snap.currentTurn)) this._markOnboarding(stepId);
+        }
+        const fresh = this._store.read() ?? record;
+        const hint = pickOnboardingHint({
             turn: snap.currentTurn,
             snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX },
-            onboardingDone: record.onboardingDone as readonly string[],
+            onboardingDone: fresh.onboardingDone as readonly string[],
+            firstShownTurns: this._hintFirstTurn,
         });
+        if (hint && this._hintFirstTurn[hint.stepId] === undefined) this._hintFirstTurn[hint.stepId] = snap.currentTurn;
+        return hint;
     }
 
     /** 玩家做了該步驟要教的事：標記完成（只改記憶體紀錄，隨下次存檔落盤，不彈存檔提示） */
