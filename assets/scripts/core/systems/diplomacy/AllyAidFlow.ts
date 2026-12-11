@@ -220,10 +220,12 @@ export function rollAllyAidResponse(params: {
         return { accept: false, reasonKey, chance: 0, delaySec };
     }
 
+    // 12/11 裁決（二次）：忙碌時不再扣 §5.1 的 busyPenalty，只乘 busyAcceptCoefficient（0.4）。
+    // 因此基礎機率一律以 busyAtWar: false 計算，忙碌效果統一由下方係數處理。
     const busy = isAllyBusyAtWar(facts);
     const base = rollAidResponse({
         battleId,
-        nation: { ...nation, busyAtWar: busy },
+        nation: { ...nation, busyAtWar: false },
         cooldowns,
         season,
         tuning: aidTuning,
@@ -232,13 +234,10 @@ export function rollAllyAidResponse(params: {
     });
     let response: AllyAidResponse = base;
     if (busy && base.chance > 0) {
-        // 12/11 裁決：忙碌不擋派援，最終機率乘上 busyAcceptCoefficient。
         // 沿用同一個種子重擲；rng < chance 單調，係數 ≤ 1 時不會因此變容易答應。
         const chance = base.chance * flowTuning.busyAcceptCoefficient;
         const accepted = base.accept && rollAidAccept(battleId, nation.nationId, chance);
-        response = accepted || !base.accept
-            ? { ...base, chance }
-            : { accept: false, reasonKey: 'busy_at_war', chance, delaySec };
+        response = accepted ? { ...base, chance } : { accept: false, reasonKey: 'busy_at_war', chance, delaySec };
     }
     if (!response.accept || response.generalId === undefined) return response;
 

@@ -82,7 +82,7 @@ export const DEFAULT_COACH_PLACEMENT: CoachPlacementConfig = {
     ],
     tabHintKeys: ['battle.guide.step.deploy'],
     blockedZone: { x: 0.2, y: 0.4, width: 0.35, height: 0.48 },
-    blockedZoneKeys: ['battle.guide.step.deploy'],
+    blockedZoneKeys: ['battle.guide.step.deploy', 'battle.guide.sight.*'],
     fallback: {
         prefer: { x: 0.15, y: 0.2 },
         cards: [
@@ -130,7 +130,7 @@ const toRect = (r: CoachRatioRect, width: number, height: number): CoachRect =>
     ({ x: r.x * width, y: r.y * height, width: r.width * width, height: r.height * height });
 /** 目前提示步驟要避開的部署帶（畫面座標）；其他步驟回傳空陣列 */
 export function coachBlockedZoneRects(cfg: CoachPlacementConfig, hintKey: string | null | undefined, width: number, height: number): CoachRect[] {
-    if (!cfg.blockedZone || !hintKey || !cfg.blockedZoneKeys.includes(hintKey)) return [];
+    if (!cfg.blockedZone || !hintKey || !cfg.blockedZoneKeys.some(k => k.endsWith('*') ? hintKey.startsWith(k.slice(0, -1)) : k === hintKey)) return []; // 結尾 * ＝ 前綴比對（PROG-2-11601 新鮮感提示整批共用）
     return [toRect(cfg.blockedZone, width, height)];
 }
 const inside = (r: CoachRect, area: CoachRect): boolean =>
