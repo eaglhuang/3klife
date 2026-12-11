@@ -443,6 +443,8 @@ export interface SessionViewModel {
     interruptHosted?: boolean;
     /** 阿米導覽目前要顯示的一步（PROG-2-11350）；沒有就不顯示導覽框 */
     guideStep?: Readonly<AcademyGuideStep> | null;
+    /** 玩家按過一次「略過導覽」、等第二次確認 */
+    guideSkipAsk?: boolean;
     /** 新手按鈕高亮引導要框的節點 id（控制器由 pickOnboardingHint 算出）；有彈窗或面板打開時不框 */
     highlightId?: string | null;
     /** 高亮那一步阿米的提示語系鍵（academy.onboard.*.hint）；框出按鈕時顯示在提示列（沒有通知時） */
@@ -762,7 +764,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acGuideTitle = guide ? t('guide.title', guide.speaker, guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
     texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
     texts.acGuideOkLabel = t('guide.ok');
-    texts.acGuideSkipLabel = t('guide.skip');
+    texts.acGuideSkipLabel = t(vm.guideSkipAsk ? 'guide.skipConfirm' : 'guide.skip');
     // 羊皮紙主畫面新增欄位（學子面板、五維標題、引導官名、回合進度條；PROG-2-11370）
     const home = academyHomeView({
         snapshot: s, childName: vm.childName, academyId: s.academyId, turnShown, mode: vm.mode,
