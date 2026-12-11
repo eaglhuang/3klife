@@ -261,6 +261,8 @@ export interface AcademyFlowViewState {
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
     fills?: Record<string, number>;
+    /** 新手引導要框起來的節點 id；null＝收起高亮框，欄位不存在＝不處理（PROG-2-11725） */
+    highlight?: string | null;
 }
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
@@ -441,6 +443,8 @@ export interface SessionViewModel {
     interruptHosted?: boolean;
     /** 阿米導覽目前要顯示的一步（PROG-2-11350）；沒有就不顯示導覽框 */
     guideStep?: Readonly<AcademyGuideStep> | null;
+    /** 新手按鈕高亮引導要框的節點 id（控制器由 pickOnboardingHint 算出）；有彈窗或面板打開時不框 */
+    highlightId?: string | null;
     /** 戰法庫顯示名；學府戰法（TACA_xx）以語系鍵為準 */
     tacticName?: AcademyTacticNameLookup;
     /** 學員台詞（PROG-2-11573）：選句器取到的句子，空字串或沒給＝不顯示泡泡 */
@@ -762,7 +766,9 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         snapshot: s, childName: vm.childName, academyId: s.academyId, turnShown, mode: vm.mode,
         moodLabels: Object.fromEntries(['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'].map((id) => [id, t(`sess.mood.${id}`)])),
     }, lookup);
-    return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills } };
+    const panelOpen = guide !== null || !!vm.ledgerOpen || !!vm.outingOpen || !!vm.summerSelectOpen || !!vm.shop || prayer !== null;
+    const highlight = idle && !panelOpen ? vm.highlightId ?? null : null;
+    return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
 }
 
 /** 夏訓方針選擇的資料（回合、精力、進行中／已完成狀態都讀快照） */

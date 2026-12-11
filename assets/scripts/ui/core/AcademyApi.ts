@@ -64,20 +64,26 @@ export interface AcademyApi {
 }
 
 /** 防 SL 管理器用的同步存檔快取 */
-export class AcademyRecordCache implements IAcademySaveStore {
-    private _record: AcademySaveRecord | null = null;
+/** 前端快取的紀錄：多帶新手引導已完成步驟 id（權威端存檔欄位 onboardingDone；PROG-2-11725） */
+export type AcademyCachedRecord = AcademySaveRecord & { onboardingDone?: string[] };
 
-    public write(record: AcademySaveRecord): void {
-        this._record = JSON.parse(JSON.stringify(record)) as AcademySaveRecord;
+export class AcademyRecordCache implements IAcademySaveStore {
+    private _record: AcademyCachedRecord | null = null;
+
+    /** 動作引擎寫入的紀錄不帶 onboardingDone 時，沿用快取裡已有的引導進度，不讓它被洗掉 */
+    public write(record: AcademyCachedRecord): void {
+        const kept = this._record?.onboardingDone;
+        this._record = JSON.parse(JSON.stringify(record)) as AcademyCachedRecord;
+        if (this._record.onboardingDone === undefined && kept !== undefined) this._record.onboardingDone = kept;
     }
 
-    public read(): AcademySaveRecord | null {
-        return this._record ? JSON.parse(JSON.stringify(this._record)) as AcademySaveRecord : null;
+    public read(): AcademyCachedRecord | null {
+        return this._record ? JSON.parse(JSON.stringify(this._record)) as AcademyCachedRecord : null;
     }
 
     /** 以權威端的紀錄整份取代（null＝沒有進行中的修業） */
-    public replace(record: AcademySaveRecord | null): void {
-        this._record = record ? JSON.parse(JSON.stringify(record)) as AcademySaveRecord : null;
+    public replace(record: AcademyCachedRecord | null): void {
+        this._record = record ? JSON.parse(JSON.stringify(record)) as AcademyCachedRecord : null;
     }
 }
 

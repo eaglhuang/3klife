@@ -23,6 +23,7 @@ import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
+    ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_KEYS,
     AcademyControlMode,
     AcademyId,
@@ -50,6 +51,7 @@ import {
     skipAcademyGuide,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
+import { createNewOnboardingDone, markOnboardingStepDone, pickOnboardingHint, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -655,6 +657,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             const qid = await this._deps.api.acceptTask(child.id, `academy:enroll:${child.id}:${this._deps.admissionTurn()}:${Date.now().toString(36)}`);
             const snapshot = this._buildSnapshot(child, cards);
             this._manager.begin(snapshot);
+            // 新入學：新手引導從頭開始（舊存檔缺值視為全部完成，不會被這裡影響）
+            const fresh = this._store.read();
+            if (fresh) this._store.write({ ...fresh, onboardingDone: createNewOnboardingDone() });
             try {
                 await this._deps.api.saveRecord(this._store.read());
                 this._qid = qid;
@@ -823,6 +828,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public openOuting(): void {
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._outingOpen = true;
+        this._markOnboarding('outing');
         this._refreshSession();
     }
 
@@ -856,6 +862,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public openSummerSelect(): void {
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._summerSelectOpen = true;
+        this._markOnboarding('summer');
         this._refreshSession();
     }
 
@@ -893,6 +900,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public openShop(): void {
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._shop = { tab: 'tactic', page: 0 };
+        this._markOnboarding('shop');
         this._refreshSession();
     }
 
@@ -988,6 +996,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
+            highlightId: this._onboardingHint(snap)?.highlightButtonId ?? null,
             lineText: this._line,
             ledgerOpen: this._ledgerOpen,
             outingOpen: this._outingOpen,
@@ -1008,6 +1017,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._busy || !allowed) return false;
         const before = this._store.read();
         if (!before) return false;
+        this._markOnboardingForAction(action, this._onboardingHint(before.committed));
         this._busy = true;
         this._line = '';
         let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
@@ -1169,6 +1179,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 學識點帳本：入口鈕切換（open 有給就設為該值） */
     public toggleLedger(open?: boolean): void {
         this._ledgerOpen = open ?? !this._ledgerOpen;
+        if (this._ledgerOpen) this._markOnboarding('ledger');
         this._refreshSession();
     }
 
@@ -1521,6 +1532,34 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
         });
+    }
+
+    /** 新手按鈕高亮：目前該框哪顆按鈕（PROG-2-11725）；舊存檔 onboardingDone 缺值視為全部完成，不打擾 */
+    private _onboardingHint(snap: Readonly<AcademyStateSnapshot>): AcademyOnboardingHint | null {
+        if (this._mode !== 'idle') return null;
+        const record = this._store.read();
+        if (!record) return null;
+        return pickOnboardingHint({
+            turn: snap.currentTurn,
+            snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX },
+            onboardingDone: record.onboardingDone as readonly string[],
+        });
+    }
+
+    /** 玩家做了該步驟要教的事：標記完成（只改記憶體紀錄，隨下次存檔落盤，不彈存檔提示） */
+    private _markOnboarding(stepId: string): void {
+        const record = this._store.read();
+        if (!record?.onboardingDone) return;
+        const next = markOnboardingStepDone(record.onboardingDone, stepId);
+        if (next.length === record.onboardingDone.length) return;
+        this._store.write({ ...record, onboardingDone: next });
+    }
+
+    /** 做了動作之後：訓練／休息標記對應步驟；沒有按鈕可按的說明步驟（心情條、期中條）看過一次就算完成 */
+    private _markOnboardingForAction(action: AcademyActionPayload, hint: AcademyOnboardingHint | null): void {
+        if (action.actionType === 'TRAIN') this._markOnboarding('train');
+        else if (action.actionType === 'REST') this._markOnboarding('rest');
+        if (hint && ['midterm', 'mood', 'midtermbar'].includes(hint.stepId)) this._markOnboarding(hint.stepId);
     }
 
     /**
