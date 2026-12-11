@@ -1375,6 +1375,8 @@
   "ui.academy.longzhong.grad.cond.EIGHT_ARRAY": "統率85以上かつ八陣演武沙盤を完成",
   "ui.academy.longzhong.grad.cond.REPEATING_CROSSBOW": "武力85以上かつ諸葛連弩を完成",
   "ui.academy.longzhong.grad.cond.TIANGONG": "五能力すべて70以上かつ発明3種をすべて完成",
+  "ui.academy.longzhong.trait.TIANGONG.name": "匠の天工",
+  "ui.academy.longzhong.trait.TIANGONG.desc": "所属勢力の攻城器械の建造時間 -40%；遠征部隊の輜重・兵糧の損耗を永久に20%減少",
   "ui.academy.youzhou.mode.REGULAR": "常規訓練",
   "ui.academy.youzhou.mode.RECON": "辺境巡哨",
   "ui.academy.youzhou.mode.SURGE": "殺気突破",

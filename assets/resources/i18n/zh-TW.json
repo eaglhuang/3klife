@@ -1388,6 +1388,8 @@
   "ui.academy.longzhong.grad.cond.EIGHT_ARRAY": "統率 ≥ 85 且完成八陣演武沙盤",
   "ui.academy.longzhong.grad.cond.REPEATING_CROSSBOW": "武力 ≥ 85 且完成諸葛連弩",
   "ui.academy.longzhong.grad.cond.TIANGONG": "五維皆 ≥ 70 且三項發明全數完成",
+  "ui.academy.longzhong.trait.TIANGONG.name": "巧匠天工",
+  "ui.academy.longzhong.trait.TIANGONG.desc": "所在勢力攻城器械建造工時 -40%；出征部隊輜重糧草損耗永久降低 20%",
   "ui.academy.youzhou.mode.REGULAR": "常規操練",
   "ui.academy.youzhou.mode.RECON": "邊境巡哨",
   "ui.academy.youzhou.mode.SURGE": "煞氣突破",
