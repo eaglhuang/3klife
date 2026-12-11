@@ -89,7 +89,7 @@
         {
           "zh-TW": "{general}：{horse}啊{horse}，你再這麼帥，其他馬都要跟你拜師了！",
           "zh-CN": "{general}：{horse}啊{horse}，你再这么帅，其他马都要跟你拜师了！",
-          "en": "{general}: Oh {horse}, you keep looking this good and every other horse will want to be your student!",
+          "en": "{general}: Oh {horse}, {horse}, you keep looking this good and every other horse will want to be your student!",
           "ja": "{general}：{horse}よ{horse}、そんなにかっこいいと、ほかの馬がみんな弟子入りしてくるぞ！"
         }
       ],

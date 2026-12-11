@@ -169,6 +169,21 @@ export function supportRoleTitle(t: SupportTranslate, role: SupportRole): string
     return t(`battle.support.role.${role}`);
 }
 
+/** 清單分隔符：走 battle.log.list_sep；鍵缺（t 回傳鍵本身或空）就用繁中頓號 */
+function listSepOf(t: SupportTranslate): string {
+    const sep = t('battle.log.list_sep');
+    return sep && sep !== 'battle.log.list_sep' ? sep : '、';
+}
+
+/** 武將顯示名：走既有武將名多語資料 life.find.name.<id 去掉連字號>；鍵缺（t 回傳鍵本身或空）就用原名 */
+function generalNameOf(t: SupportTranslate, general: SupportGeneralInfo): string {
+    const id = (general.id ?? '').replace(/-/g, '');
+    if (id === '') return general.name;
+    const key = `life.find.name.${id}`;
+    const text = t(key);
+    return text && text !== key ? text : general.name;
+}
+
 function summaryOf(t: SupportTranslate, input: SupportSlotInput): string {
     switch (input.role) {
         case 'strategist': {
@@ -176,7 +191,7 @@ function summaryOf(t: SupportTranslate, input: SupportSlotInput): string {
             const gaps = (input.gaps ?? []).filter((g) => g.length > 0);
             const lines: string[] = [];
             if (input.environmentText) lines.push(t('battle.support.summary.env', input.environmentText));
-            if (gaps.length > 0) lines.push(t('battle.support.summary.gap', gaps.join('、')));
+            if (gaps.length > 0) lines.push(t('battle.support.summary.gap', gaps.join(listSepOf(t))));
             if (lines.length === 0) return t('battle.support.summary.envNone');
             return lines.join('\n');
         }
@@ -206,7 +221,7 @@ export function buildSupportSlotView(t: SupportTranslate, input: SupportSlotInpu
         generalId: general.id,
         title,
         shortTitle,
-        name: general.name,
+        name: generalNameOf(t, general),
         summary: summaryOf(t, input),
         cooldownProgress: cd && !disabledReason ? remaining / cd.total : null,
         cooldownRemaining: cd && !disabledReason ? remaining : null,

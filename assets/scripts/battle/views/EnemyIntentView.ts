@@ -22,6 +22,7 @@ import {
     type EnemyIntentConfig,
 } from '../shared/EnemyIntentForecast';
 import { battleTr } from '../../core/managers/BattleTr';
+import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
 import { currentScreenCssScale } from '../../ui/core/ReadableText';
 
 export class EnemyIntentView {
@@ -111,8 +112,8 @@ export class EnemyIntentView {
         if (!ctrl || !planned || !general || ctrl.state.visionRadius !== null) return '';
         const staff = services().session.getSortieSupportSummary(general.id).strategist;
         const advisor = pickEnemyIntentAdvisor([
-            { name: general.name, int: general.int },
-            staff ? { name: staff.name, int: staff.int ?? staff.stats?.int ?? 0 } : null,
+            { name: battleGeneralDisplayName(general.id, general.name, battleTr), int: general.int },
+            staff ? { name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null,
         ]);
         if (!advisor) return '';
         const depth = GAME_CONFIG.GRID_DEPTH - 1;
