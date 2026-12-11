@@ -1,6 +1,6 @@
 /**
  * AcademyOutingEvents.test.ts — 學府出遊事件與療養台詞的資料驗證：
- * 四季各 6 則、key 完整（四語系皆有）、數值在出遊既有範圍內、文案不出現禁用字。
+ * 四季各 10 則（每季每地點 1 則，四地點各 +4）、key 完整（四語系皆有）、數值在出遊既有範圍內、文案不出現禁用字。
  */
 import { assert, TestSuite } from './TestRunner';
 import { ACADEMY_OUTING_RECUPERATE_RULES } from '../assets/scripts/core/systems/nurture/AcademyOutingRecuperate';
@@ -9,12 +9,14 @@ import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
 import ja from '../assets/resources/i18n/ja.json';
 import en from '../assets/resources/i18n/en.json';
+import enParts from '../assets/resources/i18n/parts/ACADI18N.en.json';
 
 const I18N: Record<string, Record<string, string>> = {
     'zh-TW': zhTW as Record<string, string>,
     'zh-CN': zhCN as Record<string, string>,
     ja: ja as Record<string, string>,
-    en: en as Record<string, string>,
+    // en 主檔不動；12/12 新增的出遊英文佔位放在 parts/ACADI18N.en.json，合併後檢查
+    en: { ...(en as Record<string, string>), ...(enParts as Record<string, string>) },
 };
 const BANNED = ['AI', '系統'];
 
@@ -23,13 +25,13 @@ export function createAcademyOutingEventsSuite(): TestSuite {
     const events = outingEvents.outingEvents;
     const outing = ACADEMY_OUTING_RECUPERATE_RULES.outing;
 
-    suite.test('四季各 6 則出遊事件，季節皆在 seasons 內，id 不重複', () => {
+    suite.test('四季各 10 則出遊事件，季節皆在 seasons 內，id 不重複', () => {
         assert.equals(4, outingEvents.seasons.length, '四季');
-        assert.equals(24, events.length, '共 24 則');
+        assert.equals(40, events.length, '共 40 則');
         const ids = new Set<string>();
         for (const season of outingEvents.seasons) {
             const n = events.filter((e) => e.season === season).length;
-            assert.equals(6, n, `${season} 應有 6 則`);
+            assert.equals(10, n, `${season} 應有 10 則`);
         }
         for (const e of events) {
             assert.isTrue(outingEvents.seasons.includes(e.season), `${e.id} 季節合法`);
