@@ -9,11 +9,11 @@ import {
     DEFAULT_FOOD_TO_GRAIN_CONFIG,
     GRAIN_GRANT_CMD,
     parseFoodToGrainConfig,
-    planFoodToGrain,
-    settleFoodToGrain,
+    planFoodToGrainCapped,
+    settleFoodToGrainCapped,
     type FoodToGrainConfig,
     type GrainGrantPort,
-} from '../assets/scripts/core/systems/life/FoodToGrain';
+} from '../assets/scripts/core/economy/LifeProductStock';
 import type { IInventoryPort } from '../assets/scripts/core/shared-base/SharedBasePorts';
 
 const CFG: FoodToGrainConfig = {
@@ -70,7 +70,7 @@ export function createFoodToGrainSuite(): TestSuite {
     });
 
     suite.test('計畫：在上限內全數換入，糧 = 數量 × 比例', () => {
-        const r = planFoodToGrain({ lines: [{ itemId: 'ITEM_A', count: 3 }], usedGrainThisSeason: 0, config: CFG });
+        const r = planFoodToGrainCapped({ lines: [{ itemId: 'ITEM_A', count: 3 }], usedGrainThisSeason: 0, config: CFG });
         assert.equals(true, r.ok);
         if (r.ok) {
             assert.equals(30, r.plan.grainGranted);
@@ -82,7 +82,7 @@ export function createFoodToGrainSuite(): TestSuite {
 
     suite.test('每季上限：超出部分留在背包（leftover），不視為錯誤', () => {
         // 上限 50，已換 20，剩 30：ITEM_A 比例 10 最多 3 個（30 糧），之後剩 0，ITEM_B 全部留背包。
-        const r = planFoodToGrain({
+        const r = planFoodToGrainCapped({
             lines: [{ itemId: 'ITEM_A', count: 5 }, { itemId: 'ITEM_B', count: 5 }],
             usedGrainThisSeason: 20,
             config: CFG,
@@ -99,7 +99,7 @@ export function createFoodToGrainSuite(): TestSuite {
     });
 
     suite.test('每季上限已滿：全部留背包，糧為 0', () => {
-        const r = planFoodToGrain({ lines: [{ itemId: 'ITEM_A', count: 2 }], usedGrainThisSeason: 50, config: CFG });
+        const r = planFoodToGrainCapped({ lines: [{ itemId: 'ITEM_A', count: 2 }], usedGrainThisSeason: 50, config: CFG });
         assert.equals(true, r.ok);
         if (r.ok) {
             assert.equals(0, r.plan.grainGranted);
@@ -109,16 +109,16 @@ export function createFoodToGrainSuite(): TestSuite {
     });
 
     suite.test('拒絕：未知食物、非正整數數量、負的已換量', () => {
-        assert.equals(false, planFoodToGrain({ lines: [{ itemId: 'ITEM_X', count: 1 }], usedGrainThisSeason: 0, config: CFG }).ok);
-        assert.equals(false, planFoodToGrain({ lines: [{ itemId: 'ITEM_A', count: 0 }], usedGrainThisSeason: 0, config: CFG }).ok);
-        assert.equals(false, planFoodToGrain({ lines: [{ itemId: 'ITEM_A', count: 1.5 }], usedGrainThisSeason: 0, config: CFG }).ok);
-        assert.equals(false, planFoodToGrain({ lines: [], usedGrainThisSeason: -1, config: CFG }).ok);
+        assert.equals(false, planFoodToGrainCapped({ lines: [{ itemId: 'ITEM_X', count: 1 }], usedGrainThisSeason: 0, config: CFG }).ok);
+        assert.equals(false, planFoodToGrainCapped({ lines: [{ itemId: 'ITEM_A', count: 0 }], usedGrainThisSeason: 0, config: CFG }).ok);
+        assert.equals(false, planFoodToGrainCapped({ lines: [{ itemId: 'ITEM_A', count: 1.5 }], usedGrainThisSeason: 0, config: CFG }).ok);
+        assert.equals(false, planFoodToGrainCapped({ lines: [], usedGrainThisSeason: -1, config: CFG }).ok);
     });
 
     suite.test('結算：先扣背包、再呼叫 grain.grant 入府庫，參數含數量與來源', async () => {
         const inv = fakeInventory({ ITEM_A: 4 });
         const grant = fakeGrant(true);
-        const r = await settleFoodToGrain({
+        const r = await settleFoodToGrainCapped({
             eventId: 'EV-1', season: 3, lines: [{ itemId: 'ITEM_A', count: 2 }],
             usedGrainThisSeason: 0, inventory: inv, grant, config: CFG,
         });
@@ -134,7 +134,7 @@ export function createFoodToGrainSuite(): TestSuite {
 
     suite.test('結算：grain.grant 失敗時已扣成品全數退回背包', async () => {
         const inv = fakeInventory({ ITEM_A: 4 });
-        const r = await settleFoodToGrain({
+        const r = await settleFoodToGrainCapped({
             eventId: 'EV-2', season: 1, lines: [{ itemId: 'ITEM_A', count: 2 }],
             usedGrainThisSeason: 0, inventory: inv, grant: fakeGrant(false), config: CFG,
         });
@@ -146,7 +146,7 @@ export function createFoodToGrainSuite(): TestSuite {
     suite.test('結算：背包不足時不扣、不呼叫 API', async () => {
         const inv = fakeInventory({ ITEM_A: 1 });
         const grant = fakeGrant(true);
-        const r = await settleFoodToGrain({
+        const r = await settleFoodToGrainCapped({
             eventId: 'EV-3', season: 2, lines: [{ itemId: 'ITEM_A', count: 2 }],
             usedGrainThisSeason: 0, inventory: inv, grant, config: CFG,
         });
@@ -157,13 +157,13 @@ export function createFoodToGrainSuite(): TestSuite {
     });
 
     suite.test('結算：季序必須為 1～4；上限已滿時不呼叫 API', async () => {
-        const bad = await settleFoodToGrain({
+        const bad = await settleFoodToGrainCapped({
             eventId: 'EV-4', season: 5, lines: [{ itemId: 'ITEM_A', count: 1 }],
             usedGrainThisSeason: 0, inventory: fakeInventory({ ITEM_A: 1 }), grant: fakeGrant(true), config: CFG,
         });
         assert.equals(false, bad.ok);
         const grant = fakeGrant(true);
-        const full = await settleFoodToGrain({
+        const full = await settleFoodToGrainCapped({
             eventId: 'EV-5', season: 4, lines: [{ itemId: 'ITEM_A', count: 1 }],
             usedGrainThisSeason: 50, inventory: fakeInventory({ ITEM_A: 1 }), grant, config: CFG,
         });
