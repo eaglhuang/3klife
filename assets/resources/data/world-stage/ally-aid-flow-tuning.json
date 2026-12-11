@@ -9,5 +9,5 @@
   "retreatExtraSeasons": 1,
   "allyInjuryRestSeasons": 2,
   "aidTroopsCommit": 1000,
-  "busyAtWarBlocksDispatch": true
+  "busyAcceptCoefficient": 0.4
 }

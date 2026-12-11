@@ -150,7 +150,7 @@ export function createGachaDrawSuite(): TestSuite {
     suite.test('支援卡召喚走支援卡池機率，其餘召喚維持名將池機率', () => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const src = (require('fs') as typeof import('fs')).readFileSync(require('path').join(__dirname, '..', 'assets/scripts/core/services/LocalGachaService.ts'), 'utf8');
-        assert.isTrue(src.includes("'LOCAL_SUPPORT_SUMMON' ? GACHA_MENTOR_RARITY_RATES : GACHA_RARITY_RATES"));
+        assert.isTrue(src.includes("'LOCAL_SUPPORT_SUMMON' ? GACHA_MENTOR_RARITY_RATES : this.ratesOf(request.poolId)"));
     });
 
     // ── 限定召喚回歸（候選只有 21 位 SR、R 桶是空的 → 十連全 SR 且大量重複）──

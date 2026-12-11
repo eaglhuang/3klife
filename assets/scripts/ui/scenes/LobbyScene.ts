@@ -15,7 +15,7 @@ import type { RivalRostersConfig } from '../../core/systems/RivalOfficers';
 import { buildRivalOfficerSetup, type RivalOfficerSetupInput, type RivalSetupGeneral } from '../../core/systems/RivalOfficerSetup';
 import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
-import { parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
+import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
 import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
@@ -64,7 +64,8 @@ import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
 import { seasonEndNpcBuyLines } from '../../core/economy/NpcMarketBuyer';
 import { seasonEndGrainDelistLines } from '../../core/economy/GrainDepletionDelist';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
-import { SceneName } from '../../core/config/Constants';
+import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
+import { SortieRosterStrip } from '../core/SortieRosterStrip';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
@@ -323,7 +324,7 @@ import { DestinyShopController } from '../core/DestinyShopController';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
 import { comboHandSources, listCombos } from '../../core/systems/ComboRoster';
-import { LEAD_BUSY_NOTICE_KEY, SortieSetupController, type SortieDeckCardInfo, type SortieRole } from '../core/SortieSetupController';
+import { LEAD_BUSY_NOTICE_KEY, SortieSetupController, type SortieDeckCardInfo, type SortieRole, type SortieStripCell } from '../core/SortieSetupController';
 import { parsePreBattleWeights, type PreBattleWeights } from '../../core/systems/PreBattleRecommend';
 import type { PowDecision } from '../../core/systems/PrisonerOfWar';
 import { OracleCouple, SageOracleController } from '../core/SageOracleController';
@@ -828,6 +829,7 @@ export class LobbyScene extends Component {
     private _destinyShopHost: UIScreenPreviewHost | null = null;
     private _destinyShop: DestinyShopController | null = null;
     private _sortieHost: UIScreenPreviewHost | null = null;
+    private _sortieStrip: SortieRosterStrip | null = null;
     private _sortie: SortieSetupController | null = null;
     private _comboRoster: ComboRosterPanel | null = null;
     private _deckSelect: DeckSelectController<UIScreenPreviewHost> | null = null;
@@ -2584,6 +2586,8 @@ export class LobbyScene extends Component {
         });
         // 逐期 windows ＋ 每週輪替 rotations 展開（PROG-2-9024）
         this._localGachaService.setLimitedPoolWindows([...parseLimitedPoolWindows(raw), ...expandLimitedPoolRotations(parseLimitedPoolRotations(raw), Date.now())]);
+        // 限定池機率由排程檔 rates 提供（12/11 裁決）；不合法時退回共用名將池機率
+        this._localGachaService.setLimitedPoolRates(parseLimitedPoolRates(raw));
     }
 
     /** 教官支援卡目錄（mentor-support-cards.json）：只讀一次；讀取失敗視為空目錄，不擋培育 */
@@ -7977,6 +7981,8 @@ export class LobbyScene extends Component {
                 currentEncounterId: () => this._currentEncounter()?.id ?? null,
                 cards: () => tallyCards,
             },
+            // 一鍵最佳陣容（doc_spec_1603 卡 C）：剋制表沿用 TROOP_COUNTER_MAP，不另造
+            best: { counterTable: TROOP_COUNTER_MAP },
         });
         this._sortie = sortie;
         const step = (role: SortieRole, delta: number): void => { sortie.cycle(role, delta); this._refreshSortieSetup(); };
@@ -7985,6 +7991,8 @@ export class LobbyScene extends Component {
             { buttonId: 'btnPickLead', handler: () => { this._openHostFromSortie(this._leadSelect); } },
             { buttonId: 'btnPickDeck', handler: () => { this._openHostFromSortie(this._deckSelect); } },
             { buttonId: 'btnRecommend', handler: () => { void sortie.recommend().then(() => { this._refreshSortieSetup(); }); } },
+            { buttonId: 'btnBestLineup', handler: () => { void sortie.applyBestLineup().then(() => { this._refreshSortieSetup(); }); } },
+            { buttonId: 'btnUndoBestLineup', handler: () => { void sortie.undoBestLineup().then(() => { this._refreshSortieSetup(); }); } },
             { buttonId: 'btnConfirmSortie', handler: () => { this._confirmSortieSetup(); } },
             { buttonId: 'btnPrevStrategist', handler: () => { step('strategist', -1); } },
             { buttonId: 'btnNextStrategist', handler: () => { step('strategist', 1); } },
@@ -7997,6 +8005,9 @@ export class LobbyScene extends Component {
             { buttonId: 'btnToggleSceneGambit', handler: () => { void sortie.toggleSceneGambit().then(() => { this._refreshSortieSetup(); }); } },
         ]);
         await this._mountComboRoster(sortie);
+        // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
+        const stripNode = this._sortieHost.binder?.getNode('sortieRosterStrip') ?? null;
+        this._sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { this._onSortieStripTap(cell); }) : null;
         const refresh = (): void => { this._refreshSortieSetup(); };
         const event = services().event;
         this._sessionEventUnsubscribers.push(
@@ -8087,7 +8098,15 @@ export class LobbyScene extends Component {
             return;
         }
         applyFlowView(binder, this._sortie.getView());
+        this._sortieStrip?.setCells(this._sortie.rosterStripCells());
         this._comboRoster?.refresh();
+    }
+
+    /** 點底列的不可出戰者：顯示原因與解決提示（§10.2）；可出戰者不動作 */
+    private _onSortieStripTap(cell: SortieStripCell): void {
+        if (cell.eligible || !cell.reasonText) return;
+        const message = cell.fixText ? `${cell.reasonText}：${cell.fixText}` : cell.reasonText;
+        services().event.emit('SHOW_TOAST', { message, duration: 3 });
     }
 
     /** 編成卡上的「合攻組合」入口與名單（PROG-2-11201） */

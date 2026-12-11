@@ -244,6 +244,16 @@
             "onClick": "onClickToggleDetail"
           },
           {
+            "type": "label",
+            "name": "NextStepLabel",
+            "id": "nextStepLabel",
+            "width": "100%",
+            "height": 80,
+            "styleSlot": "result.label.nextStep",
+            "active": false,
+            "_comment": "下一步建議一句話（PROG-2-11603，戰敗怎麼贏）：預設隱藏，ResultNextStepLine 寫入並從明細捲動區讓出高度"
+          },
+          {
             "type": "container",
             "name": "ButtonRow",
             "width": "100%",

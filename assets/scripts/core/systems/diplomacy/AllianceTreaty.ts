@@ -63,6 +63,8 @@ export interface TreatyNation extends TreatyPersonality {
     readonly allied: boolean;
     readonly atWar: boolean;
     readonly fallen?: boolean;
+    /** 拒絕任何結盟（原 RivalNations 的 WARLORD／RAIDER 規則，由呼叫端依勢力性格設定） */
+    readonly refusesAlliance?: boolean;
     /** 國力（與玩家比較用；缺漏視為 0） */
     readonly power?: number;
     /** 對方自己已有的盟約數（缺漏視為 0） */
@@ -95,6 +97,7 @@ export interface TreatyCallbacks {
 export type TreatyReason =
     | 'UNKNOWN_NATION'
     | 'ALREADY_ALLIED'
+    | 'REFUSES_ALLIANCE'
     | 'FALLEN'
     | 'AT_WAR'
     | 'RELATION_TOO_LOW'
@@ -106,6 +109,7 @@ export type TreatyReason =
 export const TREATY_REASON_I18N_KEY: Readonly<Record<TreatyReason, string>> = Object.freeze({
     UNKNOWN_NATION: 'TREATY.reason.UNKNOWN_NATION',
     ALREADY_ALLIED: 'TREATY.reason.ALREADY_ALLIED',
+    REFUSES_ALLIANCE: 'TREATY.reason.REFUSES_ALLIANCE',
     FALLEN: 'TREATY.reason.FALLEN',
     AT_WAR: 'TREATY.reason.AT_WAR',
     RELATION_TOO_LOW: 'TREATY.reason.RELATION_TOO_LOW',
@@ -197,6 +201,7 @@ export function checkProposeAlliance(
     const nation = findNation(world, id);
     if (!nation) return { ok: false, reason: 'UNKNOWN_NATION' };
     if (nation.allied) return { ok: false, reason: 'ALREADY_ALLIED' };
+    if (nation.refusesAlliance) return { ok: false, reason: 'REFUSES_ALLIANCE' };
     if (nation.fallen) return { ok: false, reason: 'FALLEN' };
     if (nation.atWar) return { ok: false, reason: 'AT_WAR' };
     if (nation.relation < tuning.allianceMinRelation) return { ok: false, reason: 'RELATION_TOO_LOW' };

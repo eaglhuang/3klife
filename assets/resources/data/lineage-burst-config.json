@@ -1,6 +1,7 @@
 {
   "provisional": true,
-  "burstRounds": [19],
+  "_burstRoundsNote": "12/11 使用者裁定：傳承爆發改為兩次，第 10、28 回合（原第 19 回合一次作廢）。",
+  "burstRounds": [10, 28],
   "base": { "teacher": 0.25, "grand": 0.12 },
   "compatMul": 1.0,
   "compatCap": 0.2,

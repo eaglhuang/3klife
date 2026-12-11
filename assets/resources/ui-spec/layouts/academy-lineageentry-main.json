@@ -1,0 +1,305 @@
+{
+  "id": "academy-lineageentry-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyLineageEntryRoot",
+    "widget": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyLineageEntryRootBackdrop",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "skinSlot": "academy.lineageentry.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "AcademyLineageEntryRootTopBar",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": "88%"
+        },
+        "skinSlot": "academy.lineageentry.bar.bg"
+      },
+      {
+        "type": "label",
+        "name": "LineageTitle",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "1.5%",
+          "bottom": "89.5%"
+        },
+        "id": "lineageTitle",
+        "text": "",
+        "styleSlot": "academy.lineageentry.label.title"
+      },
+      {
+        "type": "panel",
+        "name": "LineageKaimengCard",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "14%",
+          "bottom": "72%"
+        },
+        "skinSlot": "academy.lineageentry.card.bg"
+      },
+      {
+        "type": "label",
+        "name": "LineageKaimeng",
+        "widget": {
+          "left": "5%",
+          "right": "33%",
+          "top": "16%",
+          "bottom": "74%"
+        },
+        "id": "lineageKaimeng",
+        "text": "",
+        "styleSlot": "academy.lineageentry.label.body"
+      },
+      {
+        "type": "button",
+        "name": "LineageKaimengBtn",
+        "widget": {
+          "left": "71%",
+          "right": "5%",
+          "top": "15.5%",
+          "bottom": "73.5%"
+        },
+        "id": "lineageKaimengBtn",
+        "skinSlot": "academy.lineageentry.btn.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "LineageKaimengBtnLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "lineageKaimengBtnLabel",
+            "text": "",
+            "styleSlot": "academy.lineageentry.label.btn"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "LineageFactorCard",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "31%",
+          "bottom": "33%"
+        },
+        "skinSlot": "academy.lineageentry.card.bg"
+      },
+      {
+        "type": "label",
+        "name": "LineageFactorSummary",
+        "widget": {
+          "left": "5%",
+          "right": "33%",
+          "top": "32.5%",
+          "bottom": "59.5%"
+        },
+        "id": "lineageFactorSummary",
+        "text": "",
+        "styleSlot": "academy.lineageentry.label.body"
+      },
+      {
+        "type": "button",
+        "name": "LineageFactorBtn",
+        "widget": {
+          "left": "71%",
+          "right": "5%",
+          "top": "32.5%",
+          "bottom": "56.5%"
+        },
+        "id": "lineageFactorBtn",
+        "skinSlot": "academy.lineageentry.btn.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "LineageFactorBtnLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "lineageFactorBtnLabel",
+            "text": "",
+            "styleSlot": "academy.lineageentry.label.btn"
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "LineageFactorLine0",
+        "widget": {
+          "left": "5%",
+          "right": "5%",
+          "top": "44%",
+          "bottom": "49%"
+        },
+        "id": "lineageFactorLine0",
+        "text": "",
+        "styleSlot": "academy.lineageentry.label.small"
+      },
+      {
+        "type": "label",
+        "name": "LineageFactorLine1",
+        "widget": {
+          "left": "5%",
+          "right": "5%",
+          "top": "51.5%",
+          "bottom": "41.5%"
+        },
+        "id": "lineageFactorLine1",
+        "text": "",
+        "styleSlot": "academy.lineageentry.label.small"
+      },
+      {
+        "type": "label",
+        "name": "LineageFactorLine2",
+        "widget": {
+          "left": "5%",
+          "right": "5%",
+          "top": "59%",
+          "bottom": "34%"
+        },
+        "id": "lineageFactorLine2",
+        "text": "",
+        "styleSlot": "academy.lineageentry.label.small"
+      },
+      {
+        "type": "panel",
+        "name": "LineageFamilyArtCard",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "70%",
+          "bottom": "16%"
+        },
+        "skinSlot": "academy.lineageentry.card.bg"
+      },
+      {
+        "type": "label",
+        "name": "LineageFamilyArt",
+        "widget": {
+          "left": "5%",
+          "right": "33%",
+          "top": "72%",
+          "bottom": "18%"
+        },
+        "id": "lineageFamilyArt",
+        "text": "",
+        "styleSlot": "academy.lineageentry.label.body"
+      },
+      {
+        "type": "button",
+        "name": "LineageFamilyArtBtn",
+        "widget": {
+          "left": "71%",
+          "right": "5%",
+          "top": "71.5%",
+          "bottom": "17.5%"
+        },
+        "id": "lineageFamilyArtBtn",
+        "skinSlot": "academy.lineageentry.btn.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "LineageFamilyArtBtnLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "lineageFamilyArtBtnLabel",
+            "text": "",
+            "styleSlot": "academy.lineageentry.label.btn"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "LineageClose",
+        "widget": {
+          "left": "3%",
+          "right": "71%",
+          "top": "87%",
+          "bottom": "3%"
+        },
+        "id": "lineageClose",
+        "skinSlot": "academy.lineageentry.btn.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "LineageCloseLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "lineageCloseLabel",
+            "text": "",
+            "styleSlot": "academy.lineageentry.label.btn"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "LineageEnter",
+        "widget": {
+          "left": "60%",
+          "right": "3%",
+          "top": "87%",
+          "bottom": "3%"
+        },
+        "id": "lineageEnter",
+        "skinSlot": "academy.lineageentry.btn.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "LineageEnterLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "lineageEnterLabel",
+            "text": "",
+            "styleSlot": "academy.lineageentry.label.btn"
+          }
+        ]
+      }
+    ]
+  }
+}

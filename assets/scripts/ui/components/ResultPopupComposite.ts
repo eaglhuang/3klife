@@ -27,6 +27,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
 import { resolveResultLayout, type VictoryResultPresentation } from './VictoryResultPresenter';
+import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 
 /** 結算畫面規格掛載的等待上限（毫秒，PROG-2-9404）：畫面規格或皮膚下載 404／卡住時不能讓玩家永遠看不到結果 */
 const RESULT_MOUNT_MAX_MS = 15000;
@@ -134,6 +135,8 @@ export class ResultPopupComposite extends CompositePanel {
     private _replayAllowed = true;
     /** 「下一步建議」按鈕文字；null＝不顯示（戰敗敗因診斷，PROG-2-9712） */
     private _adviceLabel: string | null = null;
+    /** 「下一步建議」一句話（PROG-2-11603，勝利與戰敗共用規則）；null＝不顯示 */
+    private _nextStepText: string | null = null;
     /** 阿米敗戰小教學卡內容（PROG-2-10322）；null＝不顯示。顯示時免費重打鈕取代再戰鈕 */
     private _amiCard: { tag: string; line: string; name: string; retry: string } | null = null;
     /** 明細捲動區原本的高度（阿米卡顯示時讓出空間，隱藏時還原） */
@@ -315,6 +318,11 @@ export class ResultPopupComposite extends CompositePanel {
         this._visible = true;
     }
 
+    /** 「下一步建議」文字（已翻譯）：戰場橋接層在 showResult 前呼叫；null＝不顯示。勝利版面一併帶過去。 */
+    public setNextStep(text: string | null): void {
+        this._nextStepText = text;
+    }
+
     /** 勝利結算資料（PROG-2-11494）：戰場橋接層在 showResult 前呼叫；null 表示沒有，勝利也走舊版。 */
     public setVictoryView(view: VictoryResultPresentation | null): void {
         this._victoryView = view;
@@ -345,6 +353,7 @@ export class ResultPopupComposite extends CompositePanel {
         const panel = this._victoryPanel;
         panel.node.active = true;
         panel.setReplayAllowed(this._replayAllowed);
+        panel.setNextStep(this._nextStepText);
         panel.show(view, {
             onHome: () => this._onClickBack(),
             onAgain: () => this._onClickReplay(),
@@ -495,7 +504,9 @@ export class ResultPopupComposite extends CompositePanel {
         const gap = cardNode?.getComponent(Layout)?.spacingY ?? 12;
         const amiTaken = this._amiCard !== null ? (this._binder?.getNode('AmiCard')?.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
         const toggleTaken = this._binder?.getButton('BtnToggleDetail')?.node.active ? this._toggleGrowth : 0;
-        const available = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth;
+        // 下一步建議這一行從明細區讓出高度，不與明細或按鈕列重疊
+        const nextStepTaken = writeNextStepLine(this._binder?.getNode(NEXT_STEP_NODE_NAME), this._nextStepText, gap);
+        const available = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth - nextStepTaken;
         const target = this._compactDetailHeight !== null
             ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight))
             : available;
