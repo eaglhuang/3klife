@@ -20,6 +20,7 @@ import {
     type AcademyKnowledgeLedger,
 } from './AcademyKnowledgeLedger';
 import type { AcademySkillPointLedger, AcademySkillTier } from './AcademySkillPointLedger';
+import { seasonDiscountPctOf } from './AcademyFacilityBonus';
 import {
     buildSeasonEndViewModel,
     type SeasonEndCandidate,
@@ -78,6 +79,13 @@ export interface SeasonBuySnapshot {
     readonly academyPointsMigrated?: boolean;
     /** 已學會的戰法 id 清單（存檔的 learnedTactics）；已學會者不可重買。 */
     readonly learnedTactics?: unknown;
+    /** 學堂等級（存檔的 facilityLevel）；缺值視為 0 級。季折扣由此帶入。 */
+    readonly facilityLevel?: number;
+}
+
+/** 快照入口的季折扣百分比：由快照學堂等級經 seasonDiscountPctOf 帶入（缺值為 0 級）。 */
+function snapshotSeasonDiscountPct(snapshot: SeasonBuySnapshot): number {
+    return seasonDiscountPctOf(snapshot.facilityLevel ?? 0);
 }
 
 /** 讀出快照中已學會的戰法 id；非陣列或非字串項目一律忽略。 */
@@ -91,12 +99,8 @@ export interface SnapshotSeasonBuyRow extends SeasonBuyRowPreview {
     readonly hintLevel: number;
 }
 
-function candidateWithDiscount(
-    candidate: SeasonEndCandidate,
-    mainStat: AcademyStatKey | null,
-    tacticStatOf: (id: string) => AcademyStatKey | null,
-): SeasonEndCandidate {
-    return { ...candidate, seasonDiscountPct: seasonMainStatDiscountPct(tacticStatOf(candidate.id), mainStat) };
+function candidateWithDiscount(candidate: SeasonEndCandidate, seasonDiscountPct: number): SeasonEndCandidate {
+    return { ...candidate, seasonDiscountPct };
 }
 
 /**
@@ -105,11 +109,12 @@ function candidateWithDiscount(
  */
 export function previewSeasonBuyFromSnapshot(
     snapshot: SeasonBuySnapshot,
-    mainStat: AcademyStatKey | null,
-    tacticStatOf: (id: string) => AcademyStatKey | null,
+    _mainStat: AcademyStatKey | null,
+    _tacticStatOf: (id: string) => AcademyStatKey | null,
     input: Omit<SeasonEndInput, 'ledger'>,
 ): SnapshotSeasonBuyRow[] {
-    const candidates = input.candidates.map((c) => candidateWithDiscount(c, mainStat, tacticStatOf));
+    const seasonDiscountPct = snapshotSeasonDiscountPct(snapshot);
+    const candidates = input.candidates.map((c) => candidateWithDiscount(c, seasonDiscountPct));
     // 奧義（靜態表聯集呼叫端名單）與已學會（快照 learnedTactics）一律標不可買，預覽與實扣一致。
     const secretIds = [...ACADEMY_TACTIC_TIER_TABLE.secretTacticIds, ...input.secretIds];
     const learnedIds = [...learnedIdsOfSnapshot(snapshot), ...(input.learnedIds ?? [])];
@@ -139,8 +144,8 @@ export type SeasonBuyPurchaseResult =
 export function buySeasonTacticFromSnapshot(
     snapshot: SeasonBuySnapshot,
     candidate: { readonly id: string; readonly tier: AcademySkillTier; readonly hintLevel?: number },
-    mainStat: AcademyStatKey | null,
-    tacticStatOf: (id: string) => AcademyStatKey | null,
+    _mainStat: AcademyStatKey | null,
+    _tacticStatOf: (id: string) => AcademyStatKey | null,
     options: { purchasesThisSeason: number; spentThisSeason: number; turn?: number },
 ): SeasonBuyPurchaseResult {
     const ledger = readSnapshotKnowledgeLedger(snapshot);
@@ -148,7 +153,7 @@ export function buySeasonTacticFromSnapshot(
         ...options,
         learnedIds: learnedIdsOfSnapshot(snapshot),
         hintLevel: candidate.hintLevel ?? 0,
-        seasonDiscountPct: seasonMainStatDiscountPct(tacticStatOf(candidate.id), mainStat),
+        seasonDiscountPct: snapshotSeasonDiscountPct(snapshot),
     });
     if (!result.ok) {
         return { ok: false, price: result.price, knowledgeLedger: ledger, reason: result.reason };

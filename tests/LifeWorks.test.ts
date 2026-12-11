@@ -185,6 +185,21 @@ export function createLifeWorksSuite(): TestSuite {
         assert.equals(JSON.stringify(rollWork(recipe, asg, ctx)), JSON.stringify(rollWork(recipe, asg, ctx)));
     });
 
+    suite.test('雜貨鋪賣出：removeWork 移除一般作品；傳家寶與不存在的 uid 回 false 且不動帳本', () => {
+        const ledger = new LifeWorksLedger();
+        const a = ledger.craft(input([P('a', { smithing: 3 }), P('b', { cooking_brew: 3 })])).work!;
+        const b = ledger.craft(input([P('a', { smithing: 3 }), P('b', { cooking_brew: 3 })], { seed: 's2' })).work!;
+        assert.equals(2, ledger.worksCount);
+        assert.isTrue(ledger.markHeirloom(b.uid, 1));
+        assert.isFalse(ledger.removeWork(b.uid), '傳家寶不可移除');
+        assert.isFalse(ledger.removeWork('w_none'), '不存在的 uid');
+        assert.equals(2, ledger.worksCount);
+        assert.isTrue(ledger.removeWork(a.uid));
+        assert.isTrue(ledger.work(a.uid) === undefined);
+        assert.equals(1, ledger.worksCount);
+        assert.isFalse(ledger.removeWork(a.uid), '已移除不可重複移除');
+    });
+
     suite.test('TC-LW-04 權重隨個性與等級變化；傳說詞條只在傳世品質；統計上偏好個性較常出現', () => {
         const recipe = DEFAULT_LIFE_RECIPES.recipes[0];
         const asg = [{ skillId: 'smithing', generalId: 'a', lv: 2 }, { skillId: 'cooking_brew', generalId: 'b', lv: 2 }];

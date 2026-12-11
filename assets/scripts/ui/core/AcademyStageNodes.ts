@@ -43,7 +43,8 @@ export function childNode(parent: Node, name: string, width = 0, height = 0): No
     return node;
 }
 
-export function childLabel(parent: Node, name: string, size: number, hex: string, width = 0, bold = true): Label {
+/** outlineHex 為 null 時不加描邊（淺色底的深色字不用描邊） */
+export function childLabel(parent: Node, name: string, size: number, hex: string, width = 0, bold = true, outlineHex: string | null = STAGE_COLORS.ink): Label {
     const node = childNode(parent, name);
     let label = node.getComponent(Label);
     if (!label) {
@@ -51,9 +52,11 @@ export function childLabel(parent: Node, name: string, size: number, hex: string
         label.fontSize = size;
         label.lineHeight = Math.round(size * 1.2);
         label.isBold = bold;
-        const outline = node.addComponent(LabelOutline);
-        outline.color = colorOf(STAGE_COLORS.ink);
-        outline.width = Math.max(2, Math.round(size / 14));
+        if (outlineHex) {
+            const outline = node.addComponent(LabelOutline);
+            outline.color = colorOf(outlineHex);
+            outline.width = Math.max(2, Math.round(size / 14));
+        }
         if (width > 0) {
             node.getComponent(UITransform)!.setContentSize(width, label.lineHeight);
             label.overflow = Label.Overflow.SHRINK;

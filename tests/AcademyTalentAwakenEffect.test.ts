@@ -144,7 +144,7 @@ export function createAcademyTalentAwakenEffectSuite(): TestSuite {
             const first = playThrough(`run-${i}`);
             assert.isTrue(first.graduated);
             assert.equals(JSON.stringify(first), JSON.stringify(playThrough(`run-${i}`)));
-            const lines = first.chronicles.filter((c) => c.title === '天賦覺醒').length;
+            const lines = first.chronicles.filter((c) => c.kind === 'TALENT_AWAKEN').length;
             assert.equals(first.talentAwakenEffect ? 1 : 0, lines);
             awakenedRuns += lines;
         }

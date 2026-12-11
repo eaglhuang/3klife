@@ -122,6 +122,19 @@ export const ITEM_DEFS: readonly ItemDef[] = [
     { id: ITEM_WINE_GREEN_PLUM, name: '青梅煮酒', category: '消耗品', rarity: 2 },
     { id: ITEM_WINE_TUSU, name: '屠蘇酒', category: '消耗品', rarity: 1 },
     { id: ITEM_WINE_JIUYUN, name: '九醞春酒', category: '消耗品', rarity: 3 },
+    // 雜貨鋪品項（grocery-shop.json）：沿用資料檔的 itemId
+    { id: 'salt', name: '鹽', category: '消耗品', rarity: 1 },
+    { id: 'vinegar', name: '醋', category: '消耗品', rarity: 1 },
+    { id: 'oil', name: '食油', category: '消耗品', rarity: 1 },
+    { id: 'rice', name: '米', category: '消耗品', rarity: 1 },
+    { id: 'tea_leaf', name: '茶葉', category: '消耗品', rarity: 1 },
+    { id: 'soybean', name: '黃豆', category: '材料', rarity: 1 },
+    { id: 'chili', name: '辣椒', category: '材料', rarity: 1 },
+    { id: 'dried_fish', name: '魚乾', category: '材料', rarity: 1 },
+    { id: 'bamboo_shoot', name: '竹筍', category: '材料', rarity: 1 },
+    { id: 'watermelon', name: '西瓜', category: '材料', rarity: 1 },
+    { id: 'lotus_root', name: '蓮藕', category: '材料', rarity: 1 },
+    { id: 'winter_melon', name: '冬瓜', category: '材料', rarity: 1 },
 ];
 
 /** 依道具 ID 查定義；沒有定義時回傳 null（例如舊存檔的未知 key） */

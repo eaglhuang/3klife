@@ -28,7 +28,7 @@ export const ACADEMY_INHERIT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.academy.inherit.title_midterm': `第 ${ACADEMY_MIDTERM_TURN} 回合・期中先祖感應`,
     'ui.academy.inherit.title_rite': `第 ${ACADEMY_COMING_OF_AGE_TURN} 回合・弱冠先祖感應`,
     'ui.academy.inherit.hit': '先祖「{0}」顯靈！領悟 {1} +{2}',
-    'ui.academy.inherit.hit_apt': '先祖「{0}」顯靈！領悟 {1} +{2}、兵種適性躍升（{3}）',
+    'ui.academy.inherit.hit_apt': '先祖「{0}」顯靈！領悟 {1} +{2}、適性躍升（{3}）',
     'ui.academy.inherit.miss': '先祖「{0}」靜觀其變，尚未顯靈～ 且看下回蓄勢再發！',
     'ui.academy.inherit.pity_active': '（期中沉潛積蓄，本次保底感應 +10% 生效！）',
     'ui.academy.inherit.default_ancestor': '宗族先祖',
@@ -43,6 +43,9 @@ export const ACADEMY_INHERIT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.apt.pikeman': '槍兵',
     'ui.apt.navy': '水師',
     'ui.apt.siege': '工兵',
+    'ui.apt.terrain:water': '水域地形',
+    'ui.apt.terrain:mountain': '山地地形',
+    'ui.apt.terrain:forest': '林地地形',
 };
 
 const MARK_KEY_BY_ID: Readonly<Record<string, string>> = {
@@ -95,9 +98,11 @@ export function buildAncestralInheritView(
     } = {},
 ): AncestralInheritViewModel {
     const lookup = options.lookup ?? IDENTITY_LOOKUP;
+    const isMidterm = record.turn === ACADEMY_MIDTERM_TURN;
     const title = textOf(
         lookup,
-        record.turn === ACADEMY_MIDTERM_TURN ? 'ui.academy.inherit.title_midterm' : 'ui.academy.inherit.title_rite',
+        isMidterm ? 'ui.academy.inherit.title_midterm' : 'ui.academy.inherit.title_rite',
+        isMidterm ? ACADEMY_MIDTERM_TURN : ACADEMY_COMING_OF_AGE_TURN,
     );
     const ancestor = options.ancestorName?.trim() || textOf(lookup, 'ui.academy.inherit.default_ancestor');
     const statName = academyStatDisplayName(record.targetStat, lookup);

@@ -1,7 +1,7 @@
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { isGeneralSortieDepth } from '../shared/GeneralSortieBoost';
 
 /**

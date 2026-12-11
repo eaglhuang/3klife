@@ -17,6 +17,7 @@ import {
     type AcademyLineSelectOptions,
 } from './AcademyLineSelector';
 import type { AcademyOutingEncounterRecord } from '../systems/nurture/AcademyTypes';
+import { canonicalOutingPlaceId } from '../systems/nurture/AcademyOutingPlaces';
 import encounterRulesJson from '../../../resources/data/academy-outing-encounter.json';
 
 export interface AcademyEncounterNarrationInput {
@@ -50,11 +51,16 @@ interface EncounterPlaceRule {
 const PLACE_RULES = (encounterRulesJson as unknown as { places: Record<string, EncounterPlaceRule> }).places;
 const ENCOUNTER_PLACES: ReadonlySet<string> = new Set(Object.keys(PLACE_RULES));
 
-/** 從 titleKey／lineKey（ui.academy.encounter.<地點>.…）解析相遇地點；認不得回 null */
+/**
+ * 從 titleKey／lineKey（ui.academy.encounter.<地點>.…）解析相遇地點；認不得回 null。
+ * 舊存檔的舊地點 id（河畔 river→山丘、寺廟 temple→庭園）經 canonicalOutingPlaceId 別名轉成四去處之一。
+ */
 export function academyEncounterPlaceOf(record: Pick<AcademyOutingEncounterRecord, 'titleKey' | 'lineKey'>): AcademyEncounterPlace | null {
     for (const key of [record.titleKey, record.lineKey]) {
         const match = /^ui\.academy\.encounter\.([a-z]+)\./.exec(key ?? '');
-        if (match && ENCOUNTER_PLACES.has(match[1])) return match[1] as AcademyEncounterPlace;
+        if (!match) continue;
+        const place = canonicalOutingPlaceId(match[1]);
+        if (place && ENCOUNTER_PLACES.has(place)) return place as AcademyEncounterPlace;
     }
     return null;
 }

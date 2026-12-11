@@ -14,6 +14,8 @@
  */
 import rawConfig from '../../../resources/data/lineage-academy-bridge.json';
 import type { InheritanceRateConfig } from './LineageInheritanceRate';
+import type { BurstContributor, BurstPolicyId, BurstRole } from './LineageBurst';
+import type { AcademyStateSnapshot } from './nurture/AcademyTypes';
 
 export interface LineageAcademyBridgeConfig {
     readonly schemaVersion: number;
@@ -139,4 +141,95 @@ export function applyAcademyBonusToRateConfig(
     if (!input || !input.active || !(input.teacherRateBonus > 0)) return base;
     const teacherRate = Math.min(1, Math.max(0, base.teacherRate + input.teacherRateBonus));
     return Object.freeze({ ...base, teacherRate }) as InheritanceRateConfig;
+}
+
+/* ---------- 傳承爆發（第 19 回合）轉接：學府入口 → 學府引擎的選填欄位 lineageBurst ---------- */
+
+/** 爆發用的五項屬性代碼（與學府五維同一套） */
+export type AcademyBurstStatKey = 'str' | 'lea' | 'int' | 'pol' | 'cha';
+
+/** 傳承爆發參與者上限：兩位傳承師（role teacher）、至多四位祖代（role grand）；見 LineageBurst.ts 規則要點 */
+export const LINEAGE_BURST_TEACHER_MAX = 2;
+export const LINEAGE_BURST_GRAND_MAX = 4;
+
+/** 一位爆發來源（傳承師或祖代）的最小資料：來源 id、五項屬性、是否有可學奧義 */
+export interface AcademyBurstSourceLike {
+    readonly sourceId: string;
+    readonly stats: Readonly<Partial<Record<AcademyBurstStatKey, number>>>;
+    readonly hasSecret?: boolean;
+}
+
+/** 學府快照上的傳承爆發輸入（與 AcademyStateSnapshot.lineageBurst 同形） */
+export type AcademyLineageBurstInput = NonNullable<AcademyStateSnapshot['lineageBurst']>;
+
+export interface BuildAcademyLineageBurstInput {
+    /** 入學時選的教官中的真傳承師（客卿等假教官不要傳進來） */
+    readonly teachers: readonly AcademyBurstSourceLike[];
+    /** 孩子的先祖（不含已列為傳承師者） */
+    readonly grands: readonly AcademyBurstSourceLike[];
+    /** 學府世界種子（rng.issueSeed 簽發的字串） */
+    readonly worldSeed: string;
+    readonly childId: string;
+    /** 入學回合；用來組孩子鍵 childId#admissionTurn */
+    readonly admissionTurn: number;
+    /** 爆發方針；沒有玩家選擇時預設 steady */
+    readonly policy?: BurstPolicyId;
+}
+
+/** 屬性同分時依此順序取第一個（與 AcademyMentorDef 的專長取法一致：武勇、智略、統率、政務、魅力） */
+const BURST_STAT_ORDER: readonly AcademyBurstStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
+
+/** 取最高屬性當作該來源的爆發屬性（代替尚未定案的因子色→屬性表） */
+function topBurstStatOf(stats: Readonly<Partial<Record<AcademyBurstStatKey, number>>>): AcademyBurstStatKey {
+    let best: AcademyBurstStatKey = BURST_STAT_ORDER[0];
+    let bestValue = nonNegInt(stats[best]);
+    for (const key of BURST_STAT_ORDER) {
+        const value = nonNegInt(stats[key]);
+        if (value > bestValue) { best = key; bestValue = value; }
+    }
+    return best;
+}
+
+/** FNV-1a 32 位雜湊：同一世界種子＋孩子永遠得到同一個爆發種子（存檔重入結果相同） */
+function burstSeedOf(text: string): number {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+}
+
+function contributorOf(source: AcademyBurstSourceLike, role: BurstRole): BurstContributor {
+    return {
+        sourceId: source.sourceId,
+        role,
+        attr: topBurstStatOf(source.stats),
+        // 第 9 章相性總修正尚未接入：先給 0（只影響觸發機率，不影響流程）
+        compatTotal: 0,
+        hasSecret: source.hasSecret === true,
+    };
+}
+
+/**
+ * 由傳承資料組出學府的爆發輸入。沒有任何傳承師或祖代時回傳 undefined（這一局不爆發、不寫欄位）。
+ * 純函式：不讀存檔、不改傳入物件；同一輸入永遠得到同一輸出。
+ */
+export function buildAcademyLineageBurst(input: BuildAcademyLineageBurstInput): AcademyLineageBurstInput | undefined {
+    const teachers = input.teachers.slice(0, LINEAGE_BURST_TEACHER_MAX).map((s) => contributorOf(s, 'teacher'));
+    const grands = input.grands.slice(0, LINEAGE_BURST_GRAND_MAX).map((s) => contributorOf(s, 'grand'));
+    const contributors = [...teachers, ...grands];
+    if (contributors.length === 0) return undefined;
+    return {
+        policy: input.policy ?? 'steady',
+        contributors,
+        saveSeed: burstSeedOf(`${input.worldSeed}|${input.childId}`),
+        childKey: `${input.childId}#${input.admissionTurn}`,
+    };
+}
+
+/** 把爆發輸入掛到學府快照；沒有爆發輸入時原樣回傳（不長欄位，舊存檔行為不變） */
+export function attachAcademyLineageBurst<T extends object>(snapshot: T, burst: AcademyLineageBurstInput | undefined): T {
+    if (!burst) return snapshot;
+    return { ...snapshot, lineageBurst: burst };
 }

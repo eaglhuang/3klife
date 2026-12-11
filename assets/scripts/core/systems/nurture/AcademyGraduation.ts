@@ -129,6 +129,19 @@ export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>, 
 }
 
 /** 結業寫回；快照未結業或不屬於該武將時拋錯，輸入物件不會被改動 */
+/**
+ * 生平印記去重：同 id 只留最高星級；同星級留先出現的那筆。保留留下來那筆的原位置，回傳新陣列、不改傳入陣列。
+ */
+export function dedupeCareerMarks<T extends { readonly id: string; readonly stars: number }>(marks: readonly T[]): T[] {
+    const winnerIndex = new Map<string, number>();
+    marks.forEach((m, i) => {
+        const j = winnerIndex.get(m.id);
+        if (j === undefined || m.stars > marks[j].stars) winnerIndex.set(m.id, i);
+    });
+    const keep = new Set(winnerIndex.values());
+    return marks.filter((_, i) => keep.has(i)).map((m) => ({ ...m }));
+}
+
 export function applyAcademyGraduation(
     general: Readonly<GeneralConfig>,
     snapshot: Readonly<AcademyStateSnapshot>,
@@ -163,8 +176,8 @@ export function applyAcademyGraduation(
             && containsAllFactors(next.academyGraduationFactors ?? [], settledFactors));
     if (!alreadySettled) flagged.academyGradSettled = true;
     const careerMark = snapshot.graduatedCareerMark ?? null;
-    if (careerMark && !(next.careerMarks ?? []).some((m) => m.id === careerMark.id && m.stars === careerMark.stars)) {
-        next.careerMarks = [...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }];
+    if (careerMark) {
+        next.careerMarks = dedupeCareerMarks([...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }]);
     }
     const aptitudeBoosts: AptitudeBoostOutcome[] = [];
     for (const target of alreadySettled ? [] : snapshot.pendingAptitudeBoosts ?? []) {

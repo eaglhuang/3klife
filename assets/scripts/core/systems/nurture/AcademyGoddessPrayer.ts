@@ -123,6 +123,8 @@ export interface AcademyPrayerAchievement {
 
 export interface AcademyGoddessPrayerResult {
     year: number;
+    /** 祈禱所屬的新制回合（18、36）；舊三學年制存檔遷移時換算補上，新制缺值＝依 year 推算（PROG-2-11568） */
+    turn?: number;
     /** 結業年（演出文字用：結業前夜最後衝刺）；舊紀錄缺值視為 false */
     isFinalYear?: boolean;
     mainStat: AcademyStatKey;

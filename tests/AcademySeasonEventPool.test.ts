@@ -1,7 +1,7 @@
 /**
  * AcademySeasonEventPool.test.ts — 學府季事件池資料驗證（PROG-2-11180）
  *
- * 1. 池子共 12 件（原 6 件＋新 6 件）
+ * 1. 池子為聯集（PROG-2-11180 的 12 件＋#3598 補入且內容不重複的 6 件），總數不超過上限 18 件；數量一律讀池長度
  * 2. 事件 id 不重複、格式為 SE_ 開頭
  * 3. 每件欄位齊全、權重為正數、選項至少 2 個
  * 4. 選項 id 在同一事件內不重複，屬性 key 只用學府五維，數值為非負整數
@@ -16,7 +16,7 @@ import zhCn from '../assets/resources/i18n/zh-CN.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
 
-const EXPECTED_POOL_SIZE = 12;
+const POOL_SIZE_CAP = 18;
 const ORIGINAL_IDS = [
     'SE_STUDY_CIRCLE',
     'SE_CHESS_MATCH',
@@ -33,6 +33,15 @@ const ADDED_IDS = [
     'SE_LANTERN_FESTIVAL',
     'SE_HERB_SHOP',
 ];
+// 取自 #3598、內容與上面 12 件不重複的補入件（每件至少一個選項扣心情，形成取捨）
+const UNION_IDS = [
+    'SE_NEW_STUDENT',
+    'SE_BROKEN_BRUSH',
+    'SE_OVERSLEPT',
+    'SE_BLAMED_SEAL',
+    'SE_KITCHEN_HELP',
+    'SE_GHOST_STORY',
+];
 const FORBIDDEN_WORDS = ['AI', '系統'];
 
 function pool(): SeasonEventDef[] {
@@ -40,13 +49,29 @@ function pool(): SeasonEventDef[] {
 }
 
 export function createAcademySeasonEventPoolSuite(): TestSuite {
-    const suite = new TestSuite('AcademySeasonEventPool (學府季事件池 12 件 PROG-2-11180)');
+    const suite = new TestSuite('AcademySeasonEventPool (學府季事件池聯集 PROG-2-11180)');
 
-    suite.test('池子共 12 件，且包含原 6 件與新增 6 件', () => {
-        assert.equals(EXPECTED_POOL_SIZE, pool().length);
+    suite.test('池子是聯集：含原 6 件、第一批加深 6 件、補入 6 件，總數讀池長度且不超過 18 件', () => {
         const ids = pool().map((e) => e.id);
-        for (const id of [...ORIGINAL_IDS, ...ADDED_IDS]) {
+        const required = [...ORIGINAL_IDS, ...ADDED_IDS, ...UNION_IDS];
+        for (const id of required) {
             assert.isTrue(ids.indexOf(id) >= 0, `缺少事件 ${id}`);
+        }
+        assert.equals(required.length, pool().length, `池子應恰為 ${required.length} 則，實際 ${pool().length}`);
+        assert.isTrue(pool().length <= POOL_SIZE_CAP, `池子 ${pool().length} 則，超過上限 ${POOL_SIZE_CAP}`);
+    });
+
+    suite.test('補入件每件至少有一個選項扣心情（有取捨），且兩個選項結果不同', () => {
+        for (const id of UNION_IDS) {
+            const ev = pool().find((e) => e.id === id);
+            assert.isTrue(!!ev, `缺少事件 ${id}`);
+            if (!ev) continue;
+            assert.isTrue(ev.options.some((o) => o.moodDelta < 0), `${id} 沒有任何扣心情的選項`);
+            assert.isFalse(
+                JSON.stringify(ev.options[0].statDelta) === JSON.stringify(ev.options[1].statDelta)
+                    && ev.options[0].moodDelta === ev.options[1].moodDelta,
+                `${id} 兩個選項結果相同`,
+            );
         }
     });
 

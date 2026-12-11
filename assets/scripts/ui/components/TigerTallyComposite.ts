@@ -40,7 +40,8 @@ import {
 import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
 import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 import { battleUnitLabel } from '../../battle/shared/BattleLogLabel';
-import { battleTr } from '../../battle/views/BattleTr';
+import { localizeTallyCard } from '../../battle/shared/TallyCardLabel';
+import { battleTr } from '../../core/managers/BattleTr';
 import { TALLY_RAINBOW_TICK_SEC, tallyRainbowTint, type TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
 import {
     CARD_SELECTED_SCALE,
@@ -581,7 +582,7 @@ export class TigerTallyComposite extends CompositePanel {
             cardNode.active = true;
 
             // 殼戰法（效果未實作）：灰態＋「效果待補」，判定只看 BattleSkillProfiles，不在 UI 內另列清單
-            const face = buildTallyCardFaceB({ ...data, unitName: battleUnitLabel(data.unitType, data.unitName, battleTr), pendingEffect: isTallyCardPendingEffect(data) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
+            const face = buildTallyCardFaceB({ ...localizeTallyCard(data, battleTr), pendingEffect: isTallyCardPendingEffect(data) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
             this._applyFaceTexts(slot, face);
             useBitmapCacheForCardLabels(cardNode);
             this._applyGuardTicketBadge(cardNode, slot, data);
@@ -729,7 +730,7 @@ export class TigerTallyComposite extends CompositePanel {
             tier,
             starLevel: resolveTallyStarLevel(data),
             shortfall: this._statusOf(data),
-            effectText: tallyEffectText(data),
+            effectText: tallyEffectText(localizeTallyCard(data, battleTr)),
             pending: isTallyCardPendingEffect(data),
         }, tallyText);
 

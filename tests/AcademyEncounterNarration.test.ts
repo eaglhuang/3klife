@@ -102,6 +102,23 @@ export function createAcademyEncounterNarrationSuite(): TestSuite {
         }
     });
 
+    suite.test('舊存檔相遇紀錄的舊地點 id 經別名轉成新去處：river→山丘、temple→庭園，回傳四去處的地點鍵與台詞', () => {
+        const bank = fakeBank({
+            'academy-encounter-hill-met|Loyal': ['山丘的句子。'],
+            'academy-encounter-garden-met|Loyal': ['庭園的句子。'],
+        });
+        assert.equals('hill', academyEncounterPlaceOf(record('river', false)) ?? '', 'river 解析為山丘');
+        assert.equals('garden', academyEncounterPlaceOf(record('temple', false)) ?? '', 'temple 解析為庭園');
+        const fromRiver = buildAcademyEncounterNarration(bank, { lastOutingEncounter: record('river', false), personality: 'Loyal' });
+        assert.isTrue(fromRiver !== null, '舊河畔紀錄仍應顯示相遇台詞');
+        assert.equals(PLACE_RULES.hill.placeKey, fromRiver!.placeKey, '舊河畔的地點鍵為山丘');
+        assert.equals('山丘的句子。', fromRiver!.text, '台詞取山丘情境');
+        const fromTemple = buildAcademyEncounterNarration(bank, { lastOutingEncounter: record('temple', false), personality: 'Loyal' });
+        assert.isTrue(fromTemple !== null, '舊寺廟紀錄仍應顯示相遇台詞');
+        assert.equals(PLACE_RULES.garden.placeKey, fromTemple!.placeKey, '舊寺廟的地點鍵為庭園');
+        assert.equals('庭園的句子。', fromTemple!.text, '台詞取庭園情境');
+    });
+
     suite.test('台詞庫缺句（該情境四性格都沒有）回 null，不丟錯', () => {
         const out = buildAcademyEncounterNarration(fakeBank({}), { lastOutingEncounter: record('hill', true), personality: 'Playful' });
         assert.equals(null, out, '缺句回 null');

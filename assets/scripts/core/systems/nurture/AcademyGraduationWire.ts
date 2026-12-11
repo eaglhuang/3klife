@@ -50,7 +50,7 @@ export function buildGraduationSettleInput(snapshot: Readonly<AcademyStateSnapsh
     const input: AcademyGraduationSettleInput = {
         year: academyGraduationYear(snapshot),
         prayerMentors: roster.map((m) => ({ id: m.id, bond: m.bond, specialty: m.specialty })),
-        flawlessYear: !(snapshot.chronicles ?? []).some((c) => c.title === '訓練失敗' && c.turn > yearStart),
+        flawlessYear: !(snapshot.chronicles ?? []).some((c) => AcademyTypes.chronicleKindOf(c) === 'TRAIN_FAILED' && c.turn > yearStart),
         tacticsGrantedBySkillApi: true,
         greenCandidates: snapshot.academyHintCandidates,
     };

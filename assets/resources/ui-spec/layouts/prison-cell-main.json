@@ -1,0 +1,675 @@
+{
+  "id": "prison-cell-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "PrisonCellRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "PrisonCellBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "prison.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "PrisonCellCard",
+        "id": "prisonCellCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 1180,
+        "height": 620,
+        "skinSlot": "prison.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "PrisonTitle",
+            "id": "prisonTitle",
+            "widget": {
+              "top": 22,
+              "left": 32
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "prison.label.title",
+            "width": 360
+          },
+          {
+            "type": "label",
+            "name": "PrisonCount",
+            "id": "prisonCount",
+            "widget": {
+              "top": 30,
+              "left": 260
+            },
+            "height": 32,
+            "text": "",
+            "styleSlot": "prison.label.stats",
+            "width": 300
+          },
+          {
+            "type": "label",
+            "name": "PrisonPager",
+            "id": "prisonPager",
+            "widget": {
+              "top": 30,
+              "right": 150
+            },
+            "height": 32,
+            "text": "",
+            "styleSlot": "prison.label.stats",
+            "width": 200
+          },
+          {
+            "type": "button",
+            "name": "BtnClosePrison",
+            "id": "btnClosePrison",
+            "widget": {
+              "top": 16,
+              "right": 24
+            },
+            "width": 110,
+            "height": 48,
+            "skinSlot": "prison.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ClosePrisonLabel",
+                "id": "closePrisonLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "prison.label.button"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "PrisonEmptyHint",
+            "id": "prisonEmptyHint",
+            "widget": {
+              "top": 160,
+              "left": 80,
+              "right": 80
+            },
+            "height": 120,
+            "text": "",
+            "styleSlot": "prison.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "PrisonRow0",
+            "id": "prisonRow0",
+            "widget": {
+              "top": 84,
+              "left": 24,
+              "right": 24
+            },
+            "height": 64,
+            "skinSlot": "prison.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonRowName0",
+                "id": "prisonRowName0",
+                "widget": {
+                  "top": 16,
+                  "left": 24
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "prison.label.name",
+                "width": 360
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowHeld0",
+                "id": "prisonRowHeld0",
+                "widget": {
+                  "top": 20,
+                  "left": 400
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 260
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowFaction0",
+                "id": "prisonRowFaction0",
+                "widget": {
+                  "top": 20,
+                  "left": 680
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 240
+              },
+              {
+                "type": "button",
+                "name": "BtnPrisonVisit0",
+                "id": "btnPrisonVisit0",
+                "widget": {
+                  "top": 12,
+                  "right": 16
+                },
+                "width": 140,
+                "height": 40,
+                "skinSlot": "prison.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "PrisonVisitLabel0",
+                    "id": "prisonVisitLabel0",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "prison.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "PrisonRow1",
+            "id": "prisonRow1",
+            "widget": {
+              "top": 156,
+              "left": 24,
+              "right": 24
+            },
+            "height": 64,
+            "skinSlot": "prison.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonRowName1",
+                "id": "prisonRowName1",
+                "widget": {
+                  "top": 16,
+                  "left": 24
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "prison.label.name",
+                "width": 360
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowHeld1",
+                "id": "prisonRowHeld1",
+                "widget": {
+                  "top": 20,
+                  "left": 400
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 260
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowFaction1",
+                "id": "prisonRowFaction1",
+                "widget": {
+                  "top": 20,
+                  "left": 680
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 240
+              },
+              {
+                "type": "button",
+                "name": "BtnPrisonVisit1",
+                "id": "btnPrisonVisit1",
+                "widget": {
+                  "top": 12,
+                  "right": 16
+                },
+                "width": 140,
+                "height": 40,
+                "skinSlot": "prison.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "PrisonVisitLabel1",
+                    "id": "prisonVisitLabel1",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "prison.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "PrisonRow2",
+            "id": "prisonRow2",
+            "widget": {
+              "top": 228,
+              "left": 24,
+              "right": 24
+            },
+            "height": 64,
+            "skinSlot": "prison.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonRowName2",
+                "id": "prisonRowName2",
+                "widget": {
+                  "top": 16,
+                  "left": 24
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "prison.label.name",
+                "width": 360
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowHeld2",
+                "id": "prisonRowHeld2",
+                "widget": {
+                  "top": 20,
+                  "left": 400
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 260
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowFaction2",
+                "id": "prisonRowFaction2",
+                "widget": {
+                  "top": 20,
+                  "left": 680
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 240
+              },
+              {
+                "type": "button",
+                "name": "BtnPrisonVisit2",
+                "id": "btnPrisonVisit2",
+                "widget": {
+                  "top": 12,
+                  "right": 16
+                },
+                "width": 140,
+                "height": 40,
+                "skinSlot": "prison.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "PrisonVisitLabel2",
+                    "id": "prisonVisitLabel2",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "prison.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "PrisonRow3",
+            "id": "prisonRow3",
+            "widget": {
+              "top": 300,
+              "left": 24,
+              "right": 24
+            },
+            "height": 64,
+            "skinSlot": "prison.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonRowName3",
+                "id": "prisonRowName3",
+                "widget": {
+                  "top": 16,
+                  "left": 24
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "prison.label.name",
+                "width": 360
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowHeld3",
+                "id": "prisonRowHeld3",
+                "widget": {
+                  "top": 20,
+                  "left": 400
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 260
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowFaction3",
+                "id": "prisonRowFaction3",
+                "widget": {
+                  "top": 20,
+                  "left": 680
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 240
+              },
+              {
+                "type": "button",
+                "name": "BtnPrisonVisit3",
+                "id": "btnPrisonVisit3",
+                "widget": {
+                  "top": 12,
+                  "right": 16
+                },
+                "width": 140,
+                "height": 40,
+                "skinSlot": "prison.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "PrisonVisitLabel3",
+                    "id": "prisonVisitLabel3",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "prison.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "PrisonRow4",
+            "id": "prisonRow4",
+            "widget": {
+              "top": 372,
+              "left": 24,
+              "right": 24
+            },
+            "height": 64,
+            "skinSlot": "prison.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonRowName4",
+                "id": "prisonRowName4",
+                "widget": {
+                  "top": 16,
+                  "left": 24
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "prison.label.name",
+                "width": 360
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowHeld4",
+                "id": "prisonRowHeld4",
+                "widget": {
+                  "top": 20,
+                  "left": 400
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 260
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowFaction4",
+                "id": "prisonRowFaction4",
+                "widget": {
+                  "top": 20,
+                  "left": 680
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 240
+              },
+              {
+                "type": "button",
+                "name": "BtnPrisonVisit4",
+                "id": "btnPrisonVisit4",
+                "widget": {
+                  "top": 12,
+                  "right": 16
+                },
+                "width": 140,
+                "height": 40,
+                "skinSlot": "prison.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "PrisonVisitLabel4",
+                    "id": "prisonVisitLabel4",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "prison.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "PrisonRow5",
+            "id": "prisonRow5",
+            "widget": {
+              "top": 444,
+              "left": 24,
+              "right": 24
+            },
+            "height": 64,
+            "skinSlot": "prison.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonRowName5",
+                "id": "prisonRowName5",
+                "widget": {
+                  "top": 16,
+                  "left": 24
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "prison.label.name",
+                "width": 360
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowHeld5",
+                "id": "prisonRowHeld5",
+                "widget": {
+                  "top": 20,
+                  "left": 400
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 260
+              },
+              {
+                "type": "label",
+                "name": "PrisonRowFaction5",
+                "id": "prisonRowFaction5",
+                "widget": {
+                  "top": 20,
+                  "left": 680
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "prison.label.stats",
+                "width": 240
+              },
+              {
+                "type": "button",
+                "name": "BtnPrisonVisit5",
+                "id": "btnPrisonVisit5",
+                "widget": {
+                  "top": 12,
+                  "right": 16
+                },
+                "width": 140,
+                "height": 40,
+                "skinSlot": "prison.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "PrisonVisitLabel5",
+                    "id": "prisonVisitLabel5",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "prison.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "PrisonNotice",
+            "id": "prisonNotice",
+            "widget": {
+              "top": 522,
+              "left": 24,
+              "right": 24
+            },
+            "height": 30,
+            "text": "",
+            "styleSlot": "prison.label.stats"
+          },
+          {
+            "type": "button",
+            "name": "BtnPrisonPrev",
+            "id": "btnPrisonPrev",
+            "widget": {
+              "bottom": 14,
+              "left": 24
+            },
+            "width": 120,
+            "height": 44,
+            "skinSlot": "prison.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonPrevLabel",
+                "id": "prisonPrevLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "prison.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnPrisonNext",
+            "id": "btnPrisonNext",
+            "widget": {
+              "bottom": 14,
+              "left": 160
+            },
+            "width": 120,
+            "height": 44,
+            "skinSlot": "prison.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "PrisonNextLabel",
+                "id": "prisonNextLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "prison.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

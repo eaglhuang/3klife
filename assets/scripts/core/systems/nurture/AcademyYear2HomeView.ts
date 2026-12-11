@@ -6,9 +6,9 @@
  * (1) 女神祈禱加成狀態；(2) 夏訓入口是否可用；(3) 以目前五維算出的評級預告。
  * 不改快照、不改引擎；文案一律給 i18n key（ui.academy.year2.*），由畫面層翻譯。
  */
-import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, academyYearOf, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, academyYearOf, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 import { readGoddessPrayerResults } from './AcademyGoddessPrayer';
-import { canStartSummerCamp, isSummerCampComplete, readSummerCampState, summerCampStartTurn } from './AcademySummerCamp';
+import { canStartSummerCamp, isSummerCampComplete, readSummerCampState, summerCampRules, summerCampStartTurn } from './AcademySummerCamp';
 import { ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, midtermMissRatingDeduction, type AcademyGrade } from './AcademyGraduation';
 
 /** 學年長度與學年換算的單一來源在 AcademyTypes（兩學年制，每年 18 回合）；此處轉出給畫面層沿用舊匯入 */
@@ -17,8 +17,11 @@ export { ACADEMY_YEAR_TURNS, academyYearOf };
 /** 夏訓（避暑講學）開放的回合，起點由 academy-summer-camp.json startTurn 讀取（預設 19），畫面稿 70 寫「距離夏訓（第 19 回合）」 */
 export const ACADEMY_SUMMER_CAMP_TURN = summerCampStartTurn();
 
-/** 夏訓入口開放的回合數（含開放當回合），過了這段就收起入口 */
-export const ACADEMY_SUMMER_CAMP_WINDOW_TURNS = 6;
+/** 夏訓最後可開始的回合：弱冠回合 − 夏訓回合數，確保整段練完前不跨過弱冠（目前 27 − 4 = 23） */
+export const ACADEMY_SUMMER_CAMP_LAST_START_TURN = ACADEMY_COMING_OF_AGE_TURN - summerCampRules().turns;
+
+/** 夏訓入口開放的回合數（含開放當回合）：從夏訓起點到最後可開始回合，過了這段就收起入口（目前 19～23 共 5 回合） */
+export const ACADEMY_SUMMER_CAMP_WINDOW_TURNS = ACADEMY_SUMMER_CAMP_LAST_START_TURN - ACADEMY_SUMMER_CAMP_TURN + 1;
 
 export type AcademyYear2SummerState =
     | 'notYet'      // 尚未到夏訓回合

@@ -2,7 +2,7 @@
 /**
  * AcademyQuest — taskKind=academy 的定義常數與宿主 adapter 介面（零依賴）。
  *
- * 學府 36 回合修業＝一張 academy 任務、36 步，閘門在第 12、24、36 步（學期評核與結業）。
+ * 學府 36 回合修業＝一張 academy 任務、36 步，閘門在期中、弱冠、結業步數（常數 ACADEMY_MIDTERM_TURN／ACADEMY_COMING_OF_AGE_TURN／ACADEMY_TOTAL_TURNS）。
  * 本檔只提供「可接」的介面；學府現有流程（AcademyTrainingEngine、GameAcademySaveStore）改走 task.*
  * 屬下一張卡 A0（6a），這裡不動學府執行路徑。
  *

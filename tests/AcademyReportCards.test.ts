@@ -26,16 +26,15 @@ function inputOf(childId: string, startSeason: number, stats: AcademyStats = sta
 export function createAcademyReportCardsSuite(): TestSuite {
     const suite = new TestSuite('AcademyReportCards (G16 報告卡／名冊)');
 
-    suite.test('評級邊界沿用學府門檻（S>=602、A>=569、B>=530；兩學年 12/10 依模擬報告校準）', () => {
+    suite.test('評級邊界沿用學府門檻（S>=620、A>=586、B>=536；兩學年 12/11 sim4 依模擬報告校準）', () => {
         // 前四維固定 200（各 100 分），第五維 >200 時 100 + floor((stat-200)/4)
         const grade = (stats: AcademyStats) => buildAcademyReportCard(inputOf('c', 1, stats)).grade;
-        assert.equals('S', grade(statsOf(200, 200, 200, 200, 608)));  // 602
-        assert.equals('A', grade(statsOf(200, 200, 200, 200, 607)));  // 601
-        assert.equals('A', grade(statsOf(200, 200, 200, 200, 476)));  // 569
-        assert.equals('B', grade(statsOf(200, 200, 200, 200, 475)));  // 568
-        assert.equals('B', grade(statsOf(200, 200, 200, 200, 320)));  // 530
-        assert.equals('B', grade(statsOf(200, 200, 200, 200, 320)));  // 530
-        assert.equals('C', grade(statsOf(200, 200, 200, 200, 319)));  // 529
+        assert.equals('S', grade(statsOf(200, 200, 200, 200, 680)));  // 620
+        assert.equals('A', grade(statsOf(200, 200, 200, 200, 679)));  // 619
+        assert.equals('A', grade(statsOf(200, 200, 200, 200, 544)));  // 586
+        assert.equals('B', grade(statsOf(200, 200, 200, 200, 543)));  // 585
+        assert.equals('B', grade(statsOf(200, 200, 200, 200, 344)));  // 536
+        assert.equals('C', grade(statsOf(200, 200, 200, 200, 343)));  // 535
     });
 
     suite.test('RatingScore 每維 200 內 floor(stat/2)、200 以上每 4 點 1 分，總和與 statTotal 正確', () => {

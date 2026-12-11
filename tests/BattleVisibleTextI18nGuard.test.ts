@@ -11,7 +11,18 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { TALLY_UNIT_NAME_KEYS, troopCounterLineLabel } from '../assets/scripts/battle/shared/BattleLogLabel';
+import { TALLY_UNIT_NAME_KEYS, battleGlyphLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../assets/scripts/battle/shared/BattleLogLabel';
+import { STATUS_ICON_DEFS } from '../assets/scripts/battle/shared/UnitStatusIcons';
+import { VITALITY_EXHAUSTED_LINE } from '../assets/scripts/battle/runtime/BattleSkillDispatcher';
+import { ultimateVitalityLowLine } from '../assets/scripts/core/systems/UltimateScriptLines';
+import { localizeTallyCard } from '../assets/scripts/battle/shared/TallyCardLabel';
+import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
+import { buildEnvScoutLines } from '../assets/scripts/ui/core/EnvScoutPresenter';
+import { buildBattlefieldRecon } from '../assets/scripts/core/systems/BattlefieldRecon';
+import { environmentBonusText } from '../assets/scripts/core/systems/EnvironmentBonus';
+import { buildSupportSlotView } from '../assets/scripts/core/systems/BattleSupportRow';
+import { TerrainType, Weather } from '../assets/scripts/shared/CommonEnums';
+import type { TallyCardData } from '../assets/scripts/shared/TallyCardContract';
 
 const ROOT = path.resolve(__dirname, '..');
 const I18N_DIR = path.join(ROOT, 'assets/resources/i18n');
@@ -48,6 +59,27 @@ const NEW_KEYS = [
     'battle.glyph.hp',
     'battle.glyph.troops',
     'battle.glyph.food',
+    // PROG-2-11570：頭頂狀態圖示字、精力耗盡理由（BattleSkillDispatcher）
+    'battle.glyph.stun',
+    'battle.glyph.rooted',
+    'battle.glyph.controlled',
+    'battle.glyph.poison',
+    'battle.glyph.burn',
+    'battle.glyph.weak',
+    'battle.glyph.fear',
+    'battle.glyph.slow',
+    'battle.glyph.no_shoot',
+    'battle.glyph.defense',
+    'battle.glyph.accuracy',
+    'battle.glyph.morale',
+    'battle.glyph.invincible',
+    'battle.glyph.shield',
+    'battle.glyph.haste',
+    'battle.glyph.crit',
+    'battle.glyph.kin',
+    'battle.glyph.summoned',
+    'battle.log.vitality_exhausted',
+    'battle.log.ultimate_vitality_low',
     'battle.troop_counter.cavalry_shield',
     'battle.troop_counter.shield_archer',
     'battle.troop_counter.archer_infantry',
@@ -86,6 +118,22 @@ const TROOP_COUNTER_SAMPLES: readonly string[] = [
 function locale(lang: string): Record<string, string> {
     return JSON.parse(fs.readFileSync(path.join(I18N_DIR, `${lang}.json`), 'utf8')) as Record<string, string>;
 }
+
+/** 分檔 BTLSTATUS（PROG-2-11599）：戰場殘留中文改走鍵的新字串 */
+function btlStatus(lang: string): Record<string, string> {
+    return JSON.parse(fs.readFileSync(path.join(I18N_DIR, 'parts', `BTLSTATUS.${lang}.json`), 'utf8')) as Record<string, string>;
+}
+
+/** 以「主檔＋BTLSTATUS 分檔」組出的翻譯函式（與執行期合併後相同：主檔優先） */
+function trFor(lang: string): (key: string, fallback: string, ...args: (string | number)[]) => string {
+    const dict = { ...btlStatus(lang), ...locale(lang) };
+    return (key, fallback, ...args) => (dict[key] ?? fallback).replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+}
+
+const CJK_ANY = /[\u3040-\u30ff\u3400-\u9fff]/;
+/** ja 與 zh-TW 同形可接受的鍵尾（人名、陣營、虎符名與格式模板，日文本來就是同一寫法） */
+const JA_SAME_OK_SUFFIX = ['.origin', '.faction', '.sub'];
+const JA_SAME_OK_KEYS = ['battle.scout.terrain_line', 'battle.unitinfo.ability_line', 'battle.unitinfo.lore_join'];
 
 function placeholders(text: string): string {
     return (text.match(/\{\d+\}/g) ?? []).sort().join(',');
@@ -151,6 +199,40 @@ export function createBattleVisibleTextI18nGuardSuite(): TestSuite {
         }
     });
 
+    suite.test('頭頂／地格狀態圖示字（STATUS_ICON_DEFS）全部走鍵，en 無中文、ja 非繁中原字（攻命同形除外）', () => {
+        const zh = locale('zh-TW');
+        const en = locale('en');
+        const ja = locale('ja');
+        const keyTr = (key: string): string => key;
+        for (const glyph of new Set(Object.values(STATUS_ICON_DEFS).map((d) => d.glyph))) {
+            const key = battleGlyphLabel(glyph, keyTr);
+            assert.isTrue(key.startsWith('battle.glyph.'), `狀態圖示「${glyph}」未走鍵`);
+            assert.isTrue(!!en[key] && !/[一-鿿]/.test(en[key]), `en ${key} 缺譯或含中文`);
+            assert.isTrue(!!ja[key], `ja ${key} 缺譯`);
+            if (!JA_SAME_AS_ZH_OK.includes(key)) {
+                assert.isTrue(ja[key] !== zh[key], `ja ${key} 仍是繁中原字`);
+            }
+        }
+    });
+
+    suite.test('精力耗盡理由句走鍵：固定句與「○○精力不足」模板都能取到四語', () => {
+        const zh = locale('zh-TW');
+        const en = locale('en');
+        const ja = locale('ja');
+        const keyTr = (key: string): string => key;
+        // 固定句：字面值與 zh-TW 鍵一致，en／ja 有真譯文
+        assert.equals(VITALITY_EXHAUSTED_LINE, zh['battle.log.vitality_exhausted'], 'zh-TW 鍵值須與 dispatcher 固定句一致');
+        assert.isTrue(!!en['battle.log.vitality_exhausted'] && !/[一-鿿]/.test(en['battle.log.vitality_exhausted']), 'en vitality_exhausted 缺譯或含中文');
+        assert.isTrue(ja['battle.log.vitality_exhausted'] !== zh['battle.log.vitality_exhausted'], 'ja vitality_exhausted 仍是繁中');
+        // 模板：奧義精力不足句 → 鍵（帶武將名）
+        const line = ultimateVitalityLowLine('呂布');
+        assert.equals('battle.log.ultimate_vitality_low', vitalityBlockedLineLabel(line, keyTr));
+        assert.equals('無關的戰報句', vitalityBlockedLineLabel('無關的戰報句', keyTr), '無關戰報句原樣返回');
+        assert.equals(placeholders(zh['battle.log.ultimate_vitality_low']), '{0}', 'zh-TW 模板佔位符應為 {0}');
+        assert.isTrue(!!en['battle.log.ultimate_vitality_low'] && !/[一-鿿]/.test(en['battle.log.ultimate_vitality_low']), 'en 模板缺譯或含中文');
+        assert.isTrue(ja['battle.log.ultimate_vitality_low'] !== zh['battle.log.ultimate_vitality_low'], 'ja 模板仍是繁中');
+    });
+
     suite.test('TallyCardCatalog 的部隊名都能經 TALLY_UNIT_NAME_KEYS 取到 en／ja 譯文', () => {
         const en = locale('en');
         const ja = locale('ja');
@@ -164,6 +246,112 @@ export function createBattleVisibleTextI18nGuardSuite(): TestSuite {
             if (!en[key] || !ja[key]) missing.push(`${name}: ${key} 缺 en 或 ja`);
         }
         assert.equals(0, missing.length, `卡目錄部隊名未走鍵：\n${missing.join('\n')}`);
+    });
+
+    suite.test('BTLSTATUS 分檔：四語鍵集合一致、佔位符一致，en 無中文、ja 非繁中原字（人名／陣營／虎符名／格式模板除外）', () => {
+        const zh = btlStatus('zh-TW');
+        const keys = Object.keys(zh);
+        assert.isTrue(keys.length > 150, 'BTLSTATUS 鍵數過少');
+        for (const lang of ['zh-CN', 'en', 'ja']) {
+            const dict = btlStatus(lang);
+            assert.equals(keys.join(','), Object.keys(dict).join(','), `${lang} 鍵集合與 zh-TW 不同`);
+            for (const key of keys) {
+                assert.equals(placeholders(zh[key]), placeholders(dict[key]), `${lang} ${key} 佔位符不一致`);
+            }
+        }
+        const en = btlStatus('en');
+        const ja = btlStatus('ja');
+        for (const key of keys) {
+            assert.isTrue(!CJK_ANY.test(en[key]), `en ${key} 含中文：${en[key]}`);
+            const sameOk = JA_SAME_OK_KEYS.includes(key) || JA_SAME_OK_SUFFIX.some((suffix) => key.endsWith(suffix));
+            if (!sameOk) assert.isTrue(ja[key] !== zh[key], `ja ${key} 仍是繁中原字`);
+        }
+    });
+
+    suite.test('主檔與 BTLSTATUS 分檔不得有重複鍵（主檔優先會把分檔蓋掉）', () => {
+        const parts = Object.keys(btlStatus('zh-TW'));
+        for (const lang of LANGS) {
+            const main = locale(lang);
+            const dup = parts.filter((k) => k in main);
+            assert.equals(0, dup.length, `${lang} 主檔與分檔重複：${dup.slice(0, 5).join(', ')}`);
+        }
+    });
+
+    suite.test('虎符卡文字：zh-TW 分檔與目錄原文一致（不走樣）、en 無中文、ja 有真譯文', () => {
+        const catalog = Array.from(buildTallyCardCatalog().values());
+        assert.isTrue(catalog.length >= 40, '目錄卡數異常');
+        const fieldsOf = (c: TallyCardData): string[] => [
+            c.unitName, c.unitSub, c.desc,
+            ...(c.traitDetails ?? []).flatMap((d) => [d.label, d.detail ?? '']),
+            ...(c.abilityDetails ?? []).flatMap((d) => [d.name, d.detail ?? '']),
+            ...c.abilities, ...c.traits,
+            c.source?.faction ?? '', c.source?.origin ?? '', c.source?.sourceType ?? '', c.source?.obtainHint ?? '',
+            c.lore?.title ?? '', c.lore?.summary ?? '', c.lore?.body ?? '',
+        ];
+        const zhTr = trFor('zh-TW');
+        const enTr = trFor('en');
+        const jaTr = trFor('ja');
+        for (const card of catalog) {
+            const zhCard = localizeTallyCard(card, zhTr);
+            assert.equals(JSON.stringify(fieldsOf(card)), JSON.stringify(fieldsOf(zhCard)), `${card.tacticId} zh-TW 分檔與目錄原文不一致`);
+            for (const text of fieldsOf(localizeTallyCard(card, enTr))) {
+                assert.isTrue(!CJK_ANY.test(text), `${card.tacticId} en 殘留中文：${text}`);
+            }
+            const jaCard = localizeTallyCard(card, jaTr);
+            assert.isTrue(jaCard.desc !== card.desc, `${card.tacticId} ja desc 仍是繁中`);
+        }
+    });
+
+    suite.test('虎符卡文字：只回顯示副本，不改目錄原資料（特性字串仍供戰鬥比對）', () => {
+        const card = buildTallyCardCatalog().get('tiger-tally-cavalry-shock')!;
+        const before = JSON.stringify(card.traits);
+        const loc = localizeTallyCard(card, trFor('en'));
+        assert.equals(before, JSON.stringify(card.traits), '原卡 traits 被改動');
+        assert.isTrue(loc !== card && loc.traits[0] === 'Charge', 'en 特性名未譯');
+        assert.equals(card.unitSub, localizeTallyCard({ ...card, tacticId: undefined }, trFor('en')).unitSub, '無 tacticId 不處理');
+    });
+
+    suite.test('環境偵察地形／天氣行：en／ja 走鍵、無中文；zh-TW 與舊字串一致', () => {
+        const terrain = [[TerrainType.Mountain, TerrainType.Plain], [TerrainType.River, TerrainType.Plain]];
+        const recon = buildBattlefieldRecon({
+            terrain,
+            schedule: [{ turnStart: 2, turnEnd: 3, weather: Weather.Rain }],
+            forecastTurns: 4,
+        });
+        const zh = buildEnvScoutLines(recon, trFor('zh-TW'));
+        assert.equals('地形 2×2：平原 2、水域 1、山地 1', zh.terrainLine);
+        assert.equals('天氣預報（4 回合）：晴天、雨天、雨天、晴天；變化於第2、4回合', zh.weatherLine);
+        const en = buildEnvScoutLines(recon, trFor('en'));
+        assert.equals('Terrain 2x2: Plains 2, Water 1, Mountains 1', en.terrainLine);
+        assert.equals('Weather forecast (4 turns): Clear, Rain, Rain, Clear; changes on turn 2, 4', en.weatherLine);
+        const ja = buildEnvScoutLines(recon, trFor('ja'));
+        assert.isTrue(ja.weatherLine.includes('天気予報') && ja.weatherLine.includes('ターン'), `ja 天氣行：${ja.weatherLine}`);
+    });
+
+    suite.test('環境加成摘要的分隔符可注入（en 用逗號）', () => {
+        const text = environmentBonusText([{ label: 'Rain', grade: 'S' }, { label: 'Mountains', grade: 'D' }], ', ');
+        assert.equals('Rain +20%, Mountains -25%', text);
+        assert.equals('雨天 +20%、山地 -25%', environmentBonusText([{ label: '雨天', grade: 'S' }, { label: '山地', grade: 'D' }]));
+    });
+
+    suite.test('軍師／副官槽位的武將名走 life.find.name 鍵，缺鍵退回原名', () => {
+        const en = locale('en');
+        const t = (key: string): string => en[key] ?? key;
+        const view = buildSupportSlotView(t, { role: 'strategist', general: { id: 'lu-bu', name: '呂布' } as never });
+        assert.equals('Lu Bu', view.name);
+        const unknown = buildSupportSlotView(t, { role: 'strategist', general: { id: 'no-such-general', name: '無名氏' } as never });
+        assert.equals('無名氏', unknown.name);
+    });
+
+    suite.test('閃避飄字與兵種資訊面板連接符走鍵', () => {
+        for (const lang of LANGS) {
+            const dict = btlStatus(lang);
+            for (const key of ['battle.float.miss', 'battle.unitinfo.ability_line', 'battle.unitinfo.lore_join']) {
+                assert.isTrue(!!dict[key], `${lang} 缺 ${key}`);
+            }
+        }
+        assert.equals('Miss', btlStatus('en')['battle.float.miss']);
+        assert.equals('回避', btlStatus('ja')['battle.float.miss']);
     });
 
     return suite;

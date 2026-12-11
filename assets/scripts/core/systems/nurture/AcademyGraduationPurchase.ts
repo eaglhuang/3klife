@@ -14,6 +14,7 @@
 import tacticTiersJson from '../../../../resources/data/academy-tactic-tiers.json';
 import {
     SEASON_DISCOUNT_MAX_PCT,
+    tacticBlockReason,
     applySeasonDiscount,
     cumulativeLearnPrice,
     quoteTacticPrice,
@@ -99,7 +100,7 @@ export type AcademyTacticPurchaseResult =
     | { ok: true; ledger: AcademySkillPointLedger; price: number }
     | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' };
 
-export { SEASON_DISCOUNT_MAX_PCT, applySeasonDiscount };
+export { SEASON_DISCOUNT_MAX_PCT, applySeasonDiscount, tacticBlockReason };
 
 /**
  * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 單季上限 → 扣點。
@@ -127,21 +128,6 @@ export type TacticPurchaseFailReason = 'insufficient' | 'season-cap' | 'invalid-
 export type TacticKnowledgePurchaseResult =
     | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
     | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: TacticPurchaseFailReason };
-
-/**
- * 判定戰法是否因身分不可買：奧義（靜態表 secretTacticIds 與呼叫端傳入的名單取聯集，不依呼叫端漏傳）或已學會。
- * 回傳 null 表示可進入計價。
- */
-export function tacticBlockReason(
-    tacticId: string,
-    options: { learnedIds?: ReadonlySet<string> | readonly string[]; secretIds?: readonly string[] } = {},
-): 'secret' | 'learned' | null {
-    const secret = new Set<string>([...ACADEMY_TACTIC_TIER_TABLE.secretTacticIds, ...(options.secretIds ?? [])]);
-    if (secret.has(tacticId)) return 'secret';
-    const learned = new Set<string>(options.learnedIds ?? []);
-    if (learned.has(tacticId)) return 'learned';
-    return null;
-}
 
 /**
  * 以統一學識點帳本購買一個戰法（Lv1）：先擋奧義與已學會（不扣點、帳本原物件不變），

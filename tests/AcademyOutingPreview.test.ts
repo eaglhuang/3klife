@@ -128,6 +128,18 @@ export function createAcademyOutingPreviewSuite(): TestSuite {
         }
     });
 
+    suite.test('四季各季的預覽去處名與事件數都對上四去處，不出現河畔或寺廟的鍵', () => {
+        for (let idx = 0; idx < 4; idx++) {
+            const m = buildAcademyOutingPreview(fresh(turnOfSeason(idx)));
+            assert.equals(PLACES.join(','), m.places.map((p) => p.placeId).join(','), `第 ${idx} 季列出四去處`);
+            assert.equals(PLACES.map((id) => `ui.academy.outing.place.${id}`).join(','), m.places.map((p) => p.nameKey).join(','), `第 ${idx} 季去處名鍵`);
+            for (const p of m.places) {
+                assert.isTrue(p.eventCount > 0, `第 ${idx} 季 ${p.placeId} 有事件可算範圍`);
+                assert.isFalse(p.nameKey.indexOf('river') >= 0 || p.nameKey.indexOf('temple') >= 0, `第 ${idx} 季 ${p.placeId} 不含河畔／寺廟`);
+            }
+        }
+    });
+
     suite.test('缺鍵清單：空字典列出全部需要的鍵；完整字典回傳空陣列', () => {
         const all = missingOutingPreviewKeys({});
         assert.equals(4 + ACADEMY_OUTING_PREVIEW_TEXT_KEYS.length, all.length, '空字典缺全部鍵');
