@@ -63,6 +63,36 @@
         "title": "第一次期中考",
         "body": "走到第十八回合，學府會做一次期中考評，看看你第一學年練得怎麼樣。"
       }
+    },
+    {
+      "id": "secondYear",
+      "turn": 20,
+      "titleKey": "academy.guide.secondYear.title",
+      "bodyKey": "academy.guide.secondYear.body",
+      "zhTW": {
+        "title": "第二學年的目標",
+        "body": "新的一學年開始了！我陪你看看目前的目標。先找出哪一項還弱，就往那裡多練一點，期中考就穩了。"
+      }
+    },
+    {
+      "id": "adult",
+      "turn": 27,
+      "titleKey": "academy.guide.adult.title",
+      "bodyKey": "academy.guide.adult.body",
+      "zhTW": {
+        "title": "成年禮快到了",
+        "body": "再過一陣子就是成年禮，這是學府很重要的日子。平常的練習和心情，都會在那天看出差別。"
+      }
+    },
+    {
+      "id": "gradPrep",
+      "turn": 30,
+      "titleKey": "academy.guide.gradPrep.title",
+      "bodyKey": "academy.guide.gradPrep.body",
+      "zhTW": {
+        "title": "結業前的準備",
+        "body": "結業的日子快到了。把想練的能力練到位，留意心情和精力，別在最後幾回合把自己拖垮。"
+      }
     }
   ]
 }
