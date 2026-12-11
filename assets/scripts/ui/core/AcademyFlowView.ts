@@ -11,6 +11,7 @@ import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type Ac
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { chainSegmentAsSeasonDef } from '../../core/systems/nurture/AcademyEventChain';
 import type { AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { canteenDishOfTurn, canteenEaten } from '../../core/systems/nurture/AcademyCanteenWire';
 import { academyHomeView } from './AcademyHomeView';
@@ -522,7 +523,7 @@ function seasonEventText(lookup: AcademyFlowTextLookup, eventId: string, field: 
 function interruptPopupText(lookup: AcademyFlowTextLookup, kind: AcademyInterruptKind, seasonEventId?: string | null): string {
     if (kind === 'SEASON_EVENT') {
         // 季事件沒有劇本檔，直接讀規格資料；標題與選項文字走語系鍵
-        const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === seasonEventId);
+        const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === seasonEventId) ?? chainSegmentAsSeasonDef(seasonEventId);
         if (!def) return academyTextOf(lookup, 'ui.academy.flow.int.kind.SEASON_EVENT');
         return academyTextOf(lookup, 'ui.academy.flow.int.season_note', seasonEventText(lookup, def.id, 'title'), seasonEventText(lookup, def.id, 'a'));
     }
@@ -674,7 +675,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
 
     // 季事件（打斷點）：沒有彈窗宿主時，借用潁川事件的 A／B 按鈕做二選一；有彈窗宿主就只讓彈窗顯示，避免同一則事件出現兩次
     const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted
-        ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
+        ? (ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending) ?? chainSegmentAsSeasonDef(s.seasonEventPending) ?? undefined)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
     const schoolDef = s.pendingInterrupt === 'SCHOOL_EVENT'

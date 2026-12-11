@@ -406,6 +406,8 @@ export interface AcademyStateSnapshot {
     seasonEventDoneIds?: string[];
     /** 最近一次在食堂吃推薦菜的回合（同一回合只能吃一次）；缺值為沒吃過 */
     canteenEatenTurn?: number;
+    /** 已觸發的跨季連鎖事件段（段 id、觸發當下的季序）；缺值為空 */
+    eventChainTriggered?: { segmentId: string; seasonIndex: number }[];
     /** 入學時的年齡（校內事件 15～18 歲篩選用，PROG-2-11179）；缺值視為 0 歲，不抽校內事件 */
     childAge?: number;
     /** 入學時的血統（biological／orphan／reborn，校內事件篩選用）；缺值或無法辨識視為 null（只匹配 childOrigin 為 any 的事件） */
