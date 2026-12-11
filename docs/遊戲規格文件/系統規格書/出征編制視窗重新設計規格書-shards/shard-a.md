@@ -48,7 +48,7 @@
 |---|---|
 | 關卡指定主將（`encounter.playerGeneralId`，現況幾乎每關都有） | 主將頭像上掛「關卡指定」鎖頭，**不可換**；一鍵陣容照用該主將，其餘三項（參謀、後勤、卡槽）仍可編。提示文案白話：「這一關是指定這位帶隊」。**這是現況推薦不選新將當主將的主因（§10 原因 1），規格選擇保留鎖定，但必須讓玩家看得到原因。** |
 | 指定主將不在名冊（名冊外首戰，沿用 PROG-2-9913 裁決 A） | 顯示為主將、仍鎖定；`lead` 留空由戰場 fallback。 |
-| 新手教學戰（`isTutorialBattle`） | 視窗照開，但：主將鎖定；參謀／後勤維持空（沿用 `encounter-001` 覆寫 `skipStrategist/skipDeputy`，玩家可自行補派，**不強制清空**）；**邀請援軍鈕灰掉**，原因「教學戰不用請人」；一鍵陣容照用；勝率位置顯示「穩贏」（沿用既有 `isTutorialBattle` 判斷）。 |
+| 新手教學戰（`isTutorialBattle`） | 視窗照開，但：主將鎖定；參謀／後勤維持空（沿用 `encounter-001` 覆寫 `skipStrategist/skipDeputy`，玩家可自行補派，**不強制清空**）。#3762 實跑確認：`encounter-001` 覆寫 skipStrategist／skipDeputy 後，參謀官與後勤官維持不派；**邀請援軍鈕灰掉**，原因「教學戰不用請人」；一鍵陣容照用；勝率位置顯示「穩贏」（沿用既有 `isTutorialBattle` 判斷）。 |
 | 主將被派去大廳任務（`leadSubstitution`） | 沿用 `sortie.leadBusy` 提示並自動改選替補，主將頭像旁小字註明「代班」。 |
 
 ## 8. 版面規格

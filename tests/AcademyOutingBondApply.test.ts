@@ -74,6 +74,28 @@ export function createAcademyOutingBondApplySuite(): TestSuite {
         assert.equals(12, second.femaleSystemState.giftAffection['gen-b'] ?? 0, '讀檔後重寫舊快照不重複加');
     });
 
+    suite.test('新遊戲後同鍵的外出好感仍會套用（冪等鍵隨新遊戲清空）', () => {
+        const session = makeSession(new MemoryStorageAdapter());
+        const store = new GameAcademySaveStore(session);
+        store.write(recordOf(snapshot()));
+        session.startNewGame(7);
+        const before = session.femaleSystemState.giftAffection['gen-b'] ?? 0;
+        store.write(recordOf(snapshot()));
+        assert.equals(before + 12, session.femaleSystemState.giftAffection['gen-b'] ?? 0, '新遊戲同鍵要加');
+    });
+
+    suite.test('換存檔後同鍵的外出好感仍會套用（讀檔依存檔紀錄重建冪等鍵）', async () => {
+        const session = makeSession(new MemoryStorageAdapter());
+        new GameAcademySaveStore(session).write(recordOf(snapshot()));
+        const emptyAdapter = new MemoryStorageAdapter();
+        await makeSession(emptyAdapter).save();
+        session.setSaveService(new PlayerSaveService(emptyAdapter));
+        assert.isTrue(await session.load());
+        const before = session.femaleSystemState.giftAffection['gen-b'] ?? 0;
+        new GameAcademySaveStore(session).write(recordOf(snapshot()));
+        assert.equals(before + 12, session.femaleSystemState.giftAffection['gen-b'] ?? 0, '換存檔後同鍵要加');
+    });
+
     suite.test('沒有寫入時不動好感', () => {
         const session = makeSession(new MemoryStorageAdapter());
         new GameAcademySaveStore(session).write(recordOf(snapshot({ outingBondFavorWrites: undefined, outingBondWriteKeys: undefined })));

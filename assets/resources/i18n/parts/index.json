@@ -26,7 +26,10 @@
     "SWORN",
     "BTLTIPS",
     "NEXTSTEP",
+    "BTLSTATUS",
     "WHIMSY",
-    "ACADSHOP"
+    "ACADSHOP",
+    "GRADSCR",
+    "BTLSIGHT"
   ]
 }

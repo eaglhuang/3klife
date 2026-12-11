@@ -1,14 +1,21 @@
-// @spec-source → 戰鬥勝利結算畫面規格書.md (doc_spec_1605)；實作卡 PROG-2-11580
+// @spec-source → 戰鬥勝利結算畫面規格書.md (doc_spec_1605)；實作卡 PROG-2-11580、PROG-2-11603
 /**
- * VictoryNextStepHint — 首戰結算畫面的「下一步建議」（純邏輯，不依賴 cc）
+ * VictoryNextStepHint — 結算畫面的「下一步建議」（純邏輯，不依賴 cc）
  *
- * 只在首戰回傳一句建議的 i18n 鍵；非首戰回 null。判定只讀結算既有事實（勝負、撤退、星數、升級、新道具），
- * 不新增戰場規則。判定優先序與門檻在 data/victory-next-step-hint.json（資料驅動），文字在 i18n 四語系。
+ * 勝利、戰敗共用同一套規則與同一份 JSON：
+ * - 勝利／平手／撤退：只在首戰回傳一句建議的 i18n 鍵（規則預設限首戰）；
+ * - 戰敗「怎麼贏」（PROG-2-11603）：依軍師診斷的第一敗因挑建議，規則標 scope=any，每場戰敗都給。
+ * 判定只讀結算既有事實（勝負、撤退、星數、升級、新道具、敗因），不新增戰場規則。
+ * 判定優先序與門檻在 data/victory-next-step-hint.json（資料驅動），文字在 i18n 四語系。
  *
- * 畫面接線（ResultPopup／VictoryResult）不在本模組內，待勝利彩帶卡合併後另開。
+ * 畫面顯示由 ui/core/ResultNextStepLine 負責（勝利版面與戰敗版面共用）。
  */
 import hintJson from '../../../resources/data/victory-next-step-hint.json';
 import type { VictoryOutcome, VictoryRewards } from './BattleVictoryRewards';
+import type { DefeatReason } from './DefeatDiagnosis';
+
+/** 敗因 id：與軍師診斷同一份（DefeatDiagnosis），不另造一套 */
+export type DefeatCauseId = DefeatReason['id'];
 
 /** 首戰結算事實；全部來自既有結算資料，缺值一律視為未達成 */
 export interface NextStepFacts {
@@ -22,6 +29,8 @@ export interface NextStepFacts {
     leveledUp: boolean;
     /** 獲得任一道具或寶物（貨幣不算） */
     gainedNewItem: boolean;
+    /** 戰敗的第一敗因（軍師診斷）；沒有診斷（撤退、極速決戰、勝利）就不填 */
+    defeatCause?: DefeatCauseId | null;
 }
 
 export interface NextStepRuleWhen {
@@ -31,10 +40,14 @@ export interface NextStepRuleWhen {
     gainedNewItem?: boolean;
     /** 星數嚴格小於此值才成立 */
     starsBelow?: number;
+    /** 第一敗因是其中之一才成立 */
+    defeatCause?: DefeatCauseId[];
 }
 
 export interface NextStepRule {
     id: string;
+    /** first-battle（預設）＝只限首戰；any＝每場都判定 */
+    scope?: 'first-battle' | 'any';
     when: NextStepRuleWhen;
     key: string;
 }
@@ -53,20 +66,39 @@ function ruleMatches(when: NextStepRuleWhen, facts: NextStepFacts): boolean {
     if (when.leveledUp !== undefined && when.leveledUp !== facts.leveledUp) return false;
     if (when.gainedNewItem !== undefined && when.gainedNewItem !== facts.gainedNewItem) return false;
     if (when.starsBelow !== undefined && !(facts.stars < when.starsBelow)) return false;
+    if (when.defeatCause && !(facts.defeatCause && when.defeatCause.includes(facts.defeatCause))) return false;
     return true;
 }
 
 /**
- * 回傳首戰結算的「下一步建議」i18n 鍵；非首戰或無規則命中回 null。
- * 規則依 JSON 陣列順序判定，第一條命中者勝出。
+ * 回傳結算的「下一步建議」i18n 鍵；無規則命中回 null。
+ * 規則依 JSON 陣列順序判定，第一條命中者勝出；非首戰只判定 scope=any 的規則（戰敗敗因建議）。
  */
 export function resolveNextStepHint(facts: NextStepFacts, config: NextStepHintConfig = NEXT_STEP_HINT_CONFIG): string | null {
-    if (!facts.isFirstBattle) return null;
     if (config.firstBattleOnly === false) return null;
     for (const rule of config.rules) {
+        if (!facts.isFirstBattle && rule.scope !== 'any') continue;
         if (ruleMatches(rule.when, facts)) return rule.key;
     }
     return null;
+}
+
+/**
+ * 戰敗結算事實（PROG-2-11603）：勝負固定為 loss，星數 0；敗因取軍師診斷第一條（沒有診斷就是 null）。
+ */
+export function nextStepFactsFromDefeat(
+    diagnosis: readonly Pick<DefeatReason, 'id'>[],
+    context: { isFirstBattle: boolean; retreated: boolean },
+): NextStepFacts {
+    return {
+        isFirstBattle: context.isFirstBattle,
+        outcome: 'loss',
+        retreated: context.retreated,
+        stars: 0,
+        leveledUp: false,
+        gainedNewItem: false,
+        defeatCause: diagnosis[0]?.id ?? null,
+    };
 }
 
 /**
