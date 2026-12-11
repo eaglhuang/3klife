@@ -1,14 +1,35 @@
-import { _decorator, Color, Component, Label, Node, Sprite, UITransform, Vec3, tween } from 'cc';
+import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, UITransform, Vec3, tween } from 'cc';
 import type { FloatLine, InteractionView } from '../core/LordInteractionController';
 
 const { ccclass, property } = _decorator;
 
-/** 程式建立面板用的版面（暫定，待實機截圖後調整）：寬、標題與君主名、開場、內文、三個選項、飄字位置。 */
-const PANEL_SIZE = { width: 640, height: 420 };
+/**
+ * 程式建立面板用的版面：寬、標題與君主名、開場、內文、三個選項、飄字位置。
+ * 面板置中（設計解析度 1920x1080），上下不得碰到首年目標「前往」（上方）與底部「出征」（測試 LordInteractionGate 守住）。
+ */
+export const LORD_PANEL_SIZE = { width: 640, height: 420 };
 const OPTION_COUNT = 3;
+const PANEL_FILL = new Color(24, 18, 12, 240);
+const PANEL_BORDER = new Color(214, 170, 92, 255);
+const OPTION_FILL = new Color(122, 26, 22, 255);
+const OPTION_BORDER = new Color(214, 170, 92, 255);
+
+/** 圓角底框（程式畫，不佔圖集）；沒有底框時面板看不見卻會吃點擊（PROG-2-11641）。 */
+function drawBox(node: Node, width: number, height: number, fill: Color, border: Color, radius: number): void {
+    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+    g.clear();
+    g.fillColor = fill;
+    g.strokeColor = border;
+    g.lineWidth = 2;
+    g.roundRect(-width / 2, -height / 2, width, height, radius);
+    g.fill();
+    g.stroke();
+}
 
 function makeLabelNode(parent: Node, name: string, x: number, y: number, width: number, fontSize: number): Label {
     const node = new Node(name);
+    // 子節點一律跟父節點同一層（UI 層），否則 UI 相機看不到（PROG-2-11641）
+    node.layer = parent.layer;
     node.addComponent(UITransform).setContentSize(width, fontSize + 12);
     node.setPosition(x, y, 0);
     parent.addChild(node);
@@ -24,8 +45,12 @@ function makeLabelNode(parent: Node, name: string, x: number, y: number, width: 
  */
 export function mountLordInteractionPanelRuntime(parent: Node): LordInteractionPanel {
     const root = new Node('LordInteractionPanelRuntime');
-    root.addComponent(UITransform).setContentSize(PANEL_SIZE.width, PANEL_SIZE.height);
+    root.layer = parent.layer;
+    root.addComponent(UITransform).setContentSize(LORD_PANEL_SIZE.width, LORD_PANEL_SIZE.height);
     parent.addChild(root);
+    drawBox(root, LORD_PANEL_SIZE.width, LORD_PANEL_SIZE.height, PANEL_FILL, PANEL_BORDER, 12);
+    // 只擋面板本身範圍；面板收起（root 非啟用）時不擋任何點擊
+    root.addComponent(BlockInputEvents);
     const panel = root.addComponent(LordInteractionPanel);
     panel.titleLabel = makeLabelNode(root, 'Title', 0, 170, 600, 28);
     panel.lordNameLabel = makeLabelNode(root, 'LordName', 0, 130, 600, 22);
@@ -35,7 +60,9 @@ export function mountLordInteractionPanelRuntime(parent: Node): LordInteractionP
     panel.optionNodes = [];
     for (let i = 0; i < OPTION_COUNT; i++) {
         const option = new Node(`Option${i}`);
+        option.layer = root.layer;
         option.addComponent(UITransform).setContentSize(560, 48);
+        drawBox(option, 560, 48, OPTION_FILL, OPTION_BORDER, 6);
         option.setPosition(0, -40 - i * 60, 0);
         option.active = false;
         root.addChild(option);
@@ -44,6 +71,7 @@ export function mountLordInteractionPanelRuntime(parent: Node): LordInteractionP
         panel.optionNodes.push(option);
     }
     const template = new Node('FloatTemplate');
+    template.layer = root.layer;
     template.setPosition(0, -240, 0);
     template.active = false;
     root.addChild(template);
@@ -130,6 +158,7 @@ export class LordInteractionPanel extends Component {
         lines.forEach((line, index) => {
             const node = this.node.getChildByName(`float_${index}`) ?? new Node(`float_${index}`);
             if (!node.parent) {
+                node.layer = this.node.layer;
                 this.node.addChild(node);
                 node.setPosition(template.position);
                 node.addComponent(Label);
