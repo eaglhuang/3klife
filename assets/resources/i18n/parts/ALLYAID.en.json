@@ -2,5 +2,20 @@
   "worldstage.allyaid.askhelp.ask": "A letter from {lord}: {enemy} is attacking us. Please send someone to help.",
   "worldstage.allyaid.askhelp.thanks": "I won't forget this favor.",
   "worldstage.allyaid.askhelp.decline.honor": "We swore to be allies. How can you stand by and watch...",
-  "worldstage.allyaid.askhelp.decline.other": "Fine, then... maybe next time."
+  "worldstage.allyaid.askhelp.decline.other": "Fine, then... maybe next time.",
+  "worldstage.allyaid.panel.send": "Send request",
+  "worldstage.allyaid.panel.empty": "No allies can be asked for help right now",
+  "worldstage.allyaid.panel.hint": "Tap allies to invite several at once. Whoever says yes first comes.",
+  "worldstage.allyaid.panel.selected": "Selected",
+  "worldstage.allyaid.panel.chance": "Chance to agree {0}%",
+  "worldstage.allyaid.panel.status.ready": "Available",
+  "worldstage.allyaid.panel.status.cooling": "Resting, {0} seasons left",
+  "worldstage.allyaid.panel.result.accepted": "{0} agreed to send troops",
+  "worldstage.allyaid.panel.result.none": "No ally agreed this time",
+  "worldstage.allyaid.panel.reason.busy_at_war": "They are busy fighting their own war",
+  "worldstage.allyaid.panel.reason.resting": "Their officers are still resting",
+  "worldstage.allyaid.panel.reason.no_general": "No officer is free to send",
+  "worldstage.allyaid.panel.reason.low_trust": "Not close enough to lend anyone",
+  "worldstage.allyaid.panel.reason.troops_thin": "Too few troops to spare",
+  "worldstage.allyaid.panel.reason.just_not_now": "Not this time"
 }
