@@ -23,6 +23,7 @@ import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyK
 import type { AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
 import type { PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
 import { academyOutingMenuView, buildAcademyOutingMenuModel } from './AcademyOutingMenuView';
+import { isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import { academyMoodHintView, buildAcademyMoodHintModel } from './AcademyMoodHintBar';
 import { academyMidtermProgressView, buildAcademyMidtermProgressModel } from './AcademyMidtermProgressBar';
 import { academySummerCampSelectView, buildAcademySummerCampSelectModel, type AcademySummerCampSelectModel } from './AcademySummerCampSelectView';
@@ -708,7 +709,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acOutingLabel = academyTextOf(lookup, 'ui.academy.outingmenu.title');
     actives.btnAcOuting = idle;
     enabled.btnAcOuting = idle && !blockedByGimmick;
-    const outingMenu = academyOutingMenuView(buildAcademyOutingMenuModel(s, { tutorBondUnlocked: false }), lookup);
+    const outingMenu = academyOutingMenuView(buildAcademyOutingMenuModel(s, { tutorBondUnlocked: isTutorBondUnlocked(s) }), lookup);
     Object.assign(texts, outingMenu.texts);
     Object.assign(actives, outingMenu.actives);
     Object.assign(enabled, outingMenu.enabled);
