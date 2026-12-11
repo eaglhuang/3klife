@@ -157,6 +157,9 @@ export const ACADEMY_CHRONICLE_LONGZHONG_KINDS = ['LONGZHONG_CRAFT'] as const;
 /** 洛陽太學（LuoyangGimmick）的紀錄 kind（PROG-2-11757）；舊存檔沒有此 kind，照原文顯示 */
 export const ACADEMY_CHRONICLE_LUOYANG_KINDS = ['LUOYANG_PROMOTE', 'LUOYANG_IMPEACH'] as const;
 
+/** 幽州演武（YouzhouGimmick）的紀錄 kind（PROG-2-11759）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_YOUZHOU_KINDS = ['YOUZHOU_CHARGE', 'YOUZHOU_AMBUSH'] as const;
+
 export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LEGACY_KINDS,
     ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS,
@@ -164,6 +167,7 @@ export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_JIANGDONG_KINDS,
     ...ACADEMY_CHRONICLE_LONGZHONG_KINDS,
     ...ACADEMY_CHRONICLE_LUOYANG_KINDS,
+    ...ACADEMY_CHRONICLE_YOUZHOU_KINDS,
 ] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
@@ -206,6 +210,8 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     LONGZHONG_CRAFT: '機巧工造',
     LUOYANG_PROMOTE: '官聲晉升',
     LUOYANG_IMPEACH: '士林清議',
+    YOUZHOU_CHARGE: '白馬衝陣',
+    YOUZHOU_AMBUSH: '堅壁設伏',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -299,6 +305,11 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     lz_craft_eight_formation_table: '完成發明【八陣演武沙盤】',
     ly_promote: '晉升為{0}品',
     ly_impeach: '急功近利遭彈劾，官聲降等',
+    yz_rest: '【戰傷休養】：本回合無法操練。',
+    yz_injured: '【戰傷負傷】：體力透支，突破中止，須休養 1 回合。',
+    yz_surge_done: '【煞氣收束】：3 回合極限突破圓滿完成，獲取百戰武勳！',
+    yz_skirmish_win: '胡騎犯邊，擊退來敵',
+    yz_skirmish_lose: '胡騎犯邊，失利而還',
 } as const;
 
 export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
