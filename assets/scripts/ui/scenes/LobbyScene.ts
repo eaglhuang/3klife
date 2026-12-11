@@ -376,7 +376,6 @@ import { planPopupsAboveHall } from './LobbyPopupLayer';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { LordInteractionHost } from '../components/LordInteractionHost';
 import { LordLineService } from '../../core/dialogue/LordLineService';
-import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
 import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
 import { lordProfileOf } from '../core/LordPersonality';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
@@ -7016,6 +7015,14 @@ export class LobbyScene extends Component {
             },
         });
         this._activeMatchmakerPresenter = presenter;
+    }
+
+    /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交面板，八個國家頭像槽可見。 */
+    public previewRivalDiplomacy(): void {
+        if (!this._rivalHost) {
+            throw new Error('[LobbyScene] rival diplomacy host 尚未初始化，無法預覽外交畫面');
+        }
+        this._openRivalDiplomacy();
     }
 
     private _openRivalDiplomacy(): void {

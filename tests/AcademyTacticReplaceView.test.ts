@@ -116,5 +116,19 @@ export function createAcademyTacticReplaceViewSuite(): TestSuite {
         }
     });
 
+    suite.test('i18n 鍵四語系都有定義（zh-TW／zh-CN／en／ja）', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const path = require('path') as typeof import('path');
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const file = path.resolve(__dirname, '../assets/resources/i18n', `${lang}.json`);
+            const table = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, string>;
+            for (const key of Object.values(ACADEMY_TACTIC_REPLACE_KEYS)) {
+                assert.isTrue(typeof table[key] === 'string' && table[key].length > 0, `${lang} 缺鍵：${key}`);
+            }
+        }
+    });
+
     return suite;
 }
