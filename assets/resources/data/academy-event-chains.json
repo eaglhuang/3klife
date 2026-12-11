@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府跨季連鎖事件（12/12）。每條連鎖 2～3 段，前一段觸發後，隔至少 minSeasonGap 季、遇到指定季節（season：0春1夏2秋3冬，對應學期季序 seasonIndex % 4）才會出下一段。選項數值範圍沿用季事件池：五維加成 1～5 整數、心情 -6～8。數值為建議值，待 PM 校準。文案 key 為 ui.academy.chain.<段 id 小寫>.title／.line／.opt_a／.opt_b，四語系在 i18n/parts/EVTCHAIN.*.json（en 暫放 zh-TW 原文佔位）。本檔尚未接入 Flow。",
+  "chains": [
+    {
+      "id": "CAT",
+      "segments": [
+        {
+          "id": "CAT_1",
+          "step": 1,
+          "season": 0,
+          "titleKey": "ui.academy.chain.cat_1.title",
+          "lineKey": "ui.academy.chain.cat_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.cat_1.opt_a",
+              "statDelta": {
+                "cha": 2
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.cat_1.opt_b",
+              "statDelta": {},
+              "moodDelta": 4
+            }
+          ]
+        },
+        {
+          "id": "CAT_2",
+          "step": 2,
+          "season": 2,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.cat_2.title",
+          "lineKey": "ui.academy.chain.cat_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.cat_2.opt_a",
+              "statDelta": {
+                "cha": 3,
+                "lea": 1
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.cat_2.opt_b",
+              "statDelta": {},
+              "moodDelta": 5
+            }
+          ]
+        },
+        {
+          "id": "CAT_3",
+          "step": 3,
+          "season": 3,
+          "minSeasonGap": 1,
+          "titleKey": "ui.academy.chain.cat_3.title",
+          "lineKey": "ui.academy.chain.cat_3.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.cat_3.opt_a",
+              "statDelta": {
+                "lea": 3,
+                "cha": 1
+              },
+              "moodDelta": 3
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.cat_3.opt_b",
+              "statDelta": {},
+              "moodDelta": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NOODLE",
+      "segments": [
+        {
+          "id": "NOODLE_1",
+          "step": 1,
+          "season": 1,
+          "titleKey": "ui.academy.chain.noodle_1.title",
+          "lineKey": "ui.academy.chain.noodle_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.noodle_1.opt_a",
+              "statDelta": {
+                "pol": 2
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.noodle_1.opt_b",
+              "statDelta": {},
+              "moodDelta": 3
+            }
+          ]
+        },
+        {
+          "id": "NOODLE_2",
+          "step": 2,
+          "season": 3,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.noodle_2.title",
+          "lineKey": "ui.academy.chain.noodle_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.noodle_2.opt_a",
+              "statDelta": {
+                "cha": 3,
+                "pol": 1
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.noodle_2.opt_b",
+              "statDelta": {},
+              "moodDelta": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KITE",
+      "segments": [
+        {
+          "id": "KITE_1",
+          "step": 1,
+          "season": 0,
+          "titleKey": "ui.academy.chain.kite_1.title",
+          "lineKey": "ui.academy.chain.kite_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.kite_1.opt_a",
+              "statDelta": {
+                "str": 2
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.kite_1.opt_b",
+              "statDelta": {},
+              "moodDelta": 3
+            }
+          ]
+        },
+        {
+          "id": "KITE_2",
+          "step": 2,
+          "season": 1,
+          "minSeasonGap": 1,
+          "titleKey": "ui.academy.chain.kite_2.title",
+          "lineKey": "ui.academy.chain.kite_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.kite_2.opt_a",
+              "statDelta": {
+                "int": 2,
+                "str": 1
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.kite_2.opt_b",
+              "statDelta": {},
+              "moodDelta": 4
+            }
+          ]
+        },
+        {
+          "id": "KITE_3",
+          "step": 3,
+          "season": 2,
+          "minSeasonGap": 1,
+          "titleKey": "ui.academy.chain.kite_3.title",
+          "lineKey": "ui.academy.chain.kite_3.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.kite_3.opt_a",
+              "statDelta": {
+                "lea": 3,
+                "cha": 2
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.kite_3.opt_b",
+              "statDelta": {},
+              "moodDelta": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FAN",
+      "segments": [
+        {
+          "id": "FAN_1",
+          "step": 1,
+          "season": 2,
+          "titleKey": "ui.academy.chain.fan_1.title",
+          "lineKey": "ui.academy.chain.fan_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.fan_1.opt_a",
+              "statDelta": {
+                "pol": 2
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.fan_1.opt_b",
+              "statDelta": {},
+              "moodDelta": 3
+            }
+          ]
+        },
+        {
+          "id": "FAN_2",
+          "step": 2,
+          "season": 0,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.fan_2.title",
+          "lineKey": "ui.academy.chain.fan_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.fan_2.opt_a",
+              "statDelta": {
+                "int": 3,
+                "pol": 2
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.fan_2.opt_b",
+              "statDelta": {},
+              "moodDelta": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FROG",
+      "segments": [
+        {
+          "id": "FROG_1",
+          "step": 1,
+          "season": 1,
+          "titleKey": "ui.academy.chain.frog_1.title",
+          "lineKey": "ui.academy.chain.frog_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.frog_1.opt_a",
+              "statDelta": {
+                "int": 2
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.frog_1.opt_b",
+              "statDelta": {},
+              "moodDelta": 3
+            }
+          ]
+        },
+        {
+          "id": "FROG_2",
+          "step": 2,
+          "season": 2,
+          "minSeasonGap": 1,
+          "titleKey": "ui.academy.chain.frog_2.title",
+          "lineKey": "ui.academy.chain.frog_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.frog_2.opt_a",
+              "statDelta": {
+                "cha": 2
+              },
+              "moodDelta": -1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.frog_2.opt_b",
+              "statDelta": {},
+              "moodDelta": 4
+            }
+          ]
+        },
+        {
+          "id": "FROG_3",
+          "step": 3,
+          "season": 0,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.frog_3.title",
+          "lineKey": "ui.academy.chain.frog_3.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.frog_3.opt_a",
+              "statDelta": {
+                "cha": 3,
+                "lea": 2
+              },
+              "moodDelta": 3
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.frog_3.opt_b",
+              "statDelta": {},
+              "moodDelta": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SCARECROW",
+      "segments": [
+        {
+          "id": "SCARECROW_1",
+          "step": 1,
+          "season": 0,
+          "titleKey": "ui.academy.chain.scarecrow_1.title",
+          "lineKey": "ui.academy.chain.scarecrow_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.scarecrow_1.opt_a",
+              "statDelta": {
+                "str": 2
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.scarecrow_1.opt_b",
+              "statDelta": {},
+              "moodDelta": 3
+            }
+          ]
+        },
+        {
+          "id": "SCARECROW_2",
+          "step": 2,
+          "season": 2,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.scarecrow_2.title",
+          "lineKey": "ui.academy.chain.scarecrow_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.scarecrow_2.opt_a",
+              "statDelta": {
+                "cha": 3,
+                "str": 1
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.scarecrow_2.opt_b",
+              "statDelta": {},
+              "moodDelta": 6
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -24880,13 +24880,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_10860",
+      "id": "PROG-2-11776",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "feature",
+      "phase": "M1",
+      "created": "2026-12-12",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-11T20:50:00Z",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "completed_at": "",
+      "completed_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "academy-event-chains.json 有 6 條連鎖、每條 2～3 段，數值在季事件範圍內",
+        "純函式依已觸發鏈段回傳下一段可觸發事件",
+        "zh-TW／zh-CN／ja 文案齊全，en 暫放 zh-TW 原文佔位",
+        "附測試；本卡不接進 Flow"
+      ],
+      "deliverables": [
+        "assets/resources/data/academy-event-chains.json",
+        "assets/scripts/core/systems/nurture/AcademyEventChain.ts",
+        "assets/resources/i18n/parts/EVTCHAIN.*.json",
+        "tests/AcademyEventChain.test.ts"
+      ],
+      "notes": "狀態: in-progress | 變更: 見 deliverables",
+      "brief": {
+        "style": "classic",
+        "label": "學府跨季連鎖事件",
+        "summary": "春天救貓、秋天貓帶同伴報恩這類跨季連鎖，先做資料與純函式",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 401,
-    "in_progress": 2,
+    "in_progress": 3,
     "open": 88,
-    "total": 557,
+    "total": 558,
     "in_review": 0
   }
 }

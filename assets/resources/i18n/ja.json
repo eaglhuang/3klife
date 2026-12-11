@@ -6352,6 +6352,7 @@
   "ui.academy.gratitude.level": "師恩 Lv.{0}",
   "ui.academy.gratitude.bonus": "道場傳承ボーナス +{0}%",
   "ui.academy.gratitude.none": "まだ師恩はありません",
+  "ui.academy.gratitude.teacherLine": "師恩：{name}（絆 {bond}）",
   "ui.academy.gratitude.note": "教官との絆が深いほど、卒業時に残る師恩も厚くなり、道場の傳承に加わります。",
   "sortie.best.button": "ベスト編成",
   "sortie.best.undo": "元に戻す",
