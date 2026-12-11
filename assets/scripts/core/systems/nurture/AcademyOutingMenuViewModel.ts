@@ -68,6 +68,31 @@ export interface AcademyOutingMenuOptions {
     readonly tutorBondUnlocked?: boolean;
 }
 
+/** 庭園（與教官同行）開放條件，數值來自 academy-outing-events.json 的 tutorGarden */
+export interface AcademyTutorGardenRules {
+    /** 任一位教官羈絆達到此值即開放 */
+    readonly bondThreshold: number;
+    /** 教官羈絆尚未接線時的保底：此回合（含）之後開放 */
+    readonly fallbackFromTurn: number;
+}
+
+const TUTOR_GARDEN_RULES: AcademyTutorGardenRules =
+    (outingEvents as unknown as { readonly tutorGarden: AcademyTutorGardenRules }).tutorGarden;
+
+/**
+ * 庭園（與教官同行）是否開放，全專案共用的單一判定。
+ * - tutorBonds：各教官的羈絆值（尚未接線時傳空陣列）；任一 >= bondThreshold 即開放。
+ * - 保底：currentTurn >= fallbackFromTurn 即開放。羈絆接上後須拿掉保底。
+ */
+export function isTutorBondUnlocked(
+    snapshot: Readonly<Pick<AcademyStateSnapshot, 'currentTurn'>>,
+    tutorBonds: readonly number[] = [],
+    rules: AcademyTutorGardenRules = TUTOR_GARDEN_RULES,
+): boolean {
+    if (tutorBonds.some((b) => Number.isFinite(b) && b >= rules.bondThreshold)) return true;
+    return snapshot.currentTurn >= rules.fallbackFromTurn;
+}
+
 const REASON_KEYS: Readonly<Record<string, string>> = {
     'outing-season-limit': 'ui.academy.outingmenu.reason.seasonLimit',
     'no-negative-status': 'ui.academy.outingmenu.reason.noNegative',

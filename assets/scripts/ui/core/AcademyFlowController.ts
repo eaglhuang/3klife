@@ -18,6 +18,7 @@
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
+import { isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
@@ -839,8 +840,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!this._outingOpen || !snap) return;
         const id = ACADEMY_OUTING_MENU_ITEM_IDS[index];
         if (id === undefined) return;
-        // 教官羈絆來源尚未接線，庭園暫時不開放（待接線後改傳實際值）
-        const model = buildAcademyOutingMenuModel(snap, { tutorBondUnlocked: false });
+        // 庭園開放判定與畫面共用 isTutorBondUnlocked；教官羈絆接線前走回合保底
+        const model = buildAcademyOutingMenuModel(snap, { tutorBondUnlocked: isTutorBondUnlocked(snap) });
         pickAcademyOutingMenuItem(model, id, (picked: AcademyOutingMenuPickId) => { void this._commitOuting(picked); });
     }
 

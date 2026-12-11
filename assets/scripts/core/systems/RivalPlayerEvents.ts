@@ -13,6 +13,7 @@ import { aiDiplomacyIntents, applyRelationEvent } from './RivalAiDiplomacy';
 import { nationDef, type NationState, type RivalProposal, type RivalWorld } from './RivalNations';
 import { PROPOSAL_TUNING, formatRivalProposal } from './RivalProposals';
 import { formatNationFallen, formatNationBetrayal, formatRaid } from './RivalRulerLines';
+import type { LordPersonality } from './WorldStageTypes';
 
 export const RAID_TUNING = Object.freeze({
     intervalSeasons: 6,
@@ -59,6 +60,8 @@ export function resolveRivalPlayerEvents(
     season: number,
     player: RivalEventPlayer,
     random: () => number,
+    /** 諸侯個性（天下大勢資料）；不給或缺該勢力時退回預設軸值，行為同舊版 */
+    personalities?: Readonly<Record<string, LordPersonality>>,
 ): RivalPlayerEventsResult {
     const notices: string[] = [];
     const strongest = strongestOf(world.nations);
@@ -67,7 +70,7 @@ export function resolveRivalPlayerEvents(
         const profile = nationDef(nation.id)?.profile;
         if (nation.fallen || nation.atWar || !profile) return withoutProposal(nation);
         const intents = aiDiplomacyIntents(
-            { profile, troops: nation.troops, gold: nation.resources?.gold ?? 0 },
+            { profile, troops: nation.troops, gold: nation.resources?.gold ?? 0, ...(personalities?.[nation.id] ? { axes: personalities[nation.id].axes } : {}) },
             { id: 'player', troops: player.troops, food: player.food },
             { value: nation.relation, allied: nation.allied },
             { id: strongest.id, troops: strongest.troops, isSelf: strongest.id === nation.id },
