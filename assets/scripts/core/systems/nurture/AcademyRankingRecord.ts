@@ -8,7 +8,7 @@
  * - 本模組先定一個中立資料格式 `academyRankingRecord.v1`，欄位只用字串、數字與純物件，可直接 JSON 序列化。
  * - 之後風雲榜若要接收，由呼叫端把這筆紀錄映射成 addMetric／highlight（例如 metricKey 用 academy.grade.<grade>），
  *   映射規則不在這裡決定。
- * - 學府名稱由呼叫端傳入已在地化的字串；這裡不查 i18n 表。
+ * - 只存 academyId，不存在地化的學府名稱；顯示時由畫面查 i18n，換語系後不會留下舊語言。
  *
  * 數值與名稱佔位一律由呼叫端提供，這裡不寫死任何配表數字。
  */
@@ -28,10 +28,10 @@ export interface AcademyRankingRecordInput {
     generalId: string;
     /** 結業的學年（1 起算的整數；兩學年制為 1 或 2） */
     year: number;
+    /** 結業時的遊戲年份（1 起算的整數）；年度風雲榜依此歸檔 */
+    gameYear: number;
     /** 學府 id */
     academyId: AcademyId;
-    /** 已在地化的學府名稱（必填） */
-    academyName: string;
     /** 結業評級 */
     grade: AcademyGrade;
     /** 結業產出的藍／紅／綠因子；沒有則不傳或傳空陣列 */
@@ -42,8 +42,8 @@ export interface AcademyRankingRecord {
     readonly schema: typeof ACADEMY_RANKING_RECORD_SCHEMA;
     readonly generalId: string;
     readonly year: number;
+    readonly gameYear: number;
     readonly academyId: AcademyId;
-    readonly academyName: string;
     readonly grade: AcademyGrade;
     readonly factors: AcademyFactorRecord[];
 }
@@ -66,9 +66,8 @@ export function buildAcademyRankingRecord(input: AcademyRankingRecordInput): Aca
     if (!VALID_ACADEMY_IDS.includes(input.academyId)) {
         throw new AcademyRankingRecordError(`未知學府 id：${String(input.academyId)}`);
     }
-    const academyName = String(input.academyName ?? '').trim();
-    if (academyName === '') {
-        throw new AcademyRankingRecordError('academyName 不可為空');
+    if (!Number.isInteger(input.gameYear) || input.gameYear < 1) {
+        throw new AcademyRankingRecordError(`gameYear 必須是 1 以上的整數，收到 ${input.gameYear}`);
     }
     if (!VALID_GRADES.includes(input.grade)) {
         throw new AcademyRankingRecordError(`未知評級：${String(input.grade)}`);
@@ -92,8 +91,8 @@ export function buildAcademyRankingRecord(input: AcademyRankingRecordInput): Aca
         schema: ACADEMY_RANKING_RECORD_SCHEMA,
         generalId,
         year: input.year,
+        gameYear: input.gameYear,
         academyId: input.academyId,
-        academyName,
         grade: input.grade,
         factors,
     };
