@@ -2,6 +2,11 @@ import { TestSuite, assert } from './TestRunner';
 import {
     buildLineageHouseViewModel, lineageHouseInputForGeneral,
 } from '../assets/scripts/core/systems/LineageHouseModel';
+import zhTW from '../assets/resources/i18n/zh-TW.json';
+import zhCN from '../assets/resources/i18n/zh-CN.json';
+import en from '../assets/resources/i18n/en.json';
+import ja from '../assets/resources/i18n/ja.json';
+import { ACADEMY_GRADUATION_TITLE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyGraduationTitle';
 import { buildHousePageLayout, HOUSE_CARD_NAMES } from '../assets/scripts/ui/components/lineage/LineageHousePageLayout';
 import { lineageCellCenter, lineageCellSize } from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
 
@@ -64,6 +69,32 @@ export function createLineageHousePageLayoutSuite(): TestSuite {
                     assert.isTrue(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2, `重疊 ${i}/${i + j + 1} ${w}x${h}`);
                 });
             });
+        }
+    });
+
+    suite.test('本人卡帶結業稱號時畫在 summary；沒有稱號時 summary 為空', () => {
+        const vm = buildLineageHouseViewModel({ self: { id: 'self', name: '甲' } });
+        const withTitle = buildHousePageLayout(vm, 0, 0, 'ui.academy.gradTitle.yingchuan.S');
+        const self = withTitle.cards.find((c) => c.nodeName === 'Self');
+        assert.equals('ui.academy.gradTitle.yingchuan.S', self?.summary?.key ?? '');
+        assert.equals('lineage.house.role.self', self?.title?.key ?? '');
+        const without = buildHousePageLayout(vm, 0, 0).cards.find((c) => c.nodeName === 'Self');
+        assert.isTrue(without?.summary === null);
+    });
+
+    suite.test('每個學府結業稱號的 nameKey 在四語系都有譯文，en 不含中文', () => {
+        const locales: Array<{ name: string; table: Record<string, string> }> = [
+            { name: 'zh-TW', table: zhTW as Record<string, string> },
+            { name: 'zh-CN', table: zhCN as Record<string, string> },
+            { name: 'en', table: en as Record<string, string> },
+            { name: 'ja', table: ja as Record<string, string> },
+        ];
+        for (const entry of ACADEMY_GRADUATION_TITLE_CONFIG.titles) {
+            for (const locale of locales) {
+                const text = locale.table[entry.nameKey];
+                assert.isTrue(typeof text === 'string' && text.length > 0, `${locale.name} 缺 ${entry.nameKey}`);
+            }
+            assert.isTrue(!/[一-鿿]/.test(en[entry.nameKey as keyof typeof en] as string), `en 含中文 ${entry.nameKey}`);
         }
     });
 

@@ -13,6 +13,7 @@ import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
 import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
+import { graduationTitleNameKeyOf } from '../../../core/systems/nurture/AcademyGraduationTitle';
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
 import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC } from './LineageTreeCellLayout';
 import {
@@ -80,6 +81,13 @@ export function lineageHouseViewModelFor(generalId: string, fallbackName: string
     return buildLineageHouseViewModel(input ?? { self: { id: generalId, name: fallbackName } });
 }
 
+/** 本人的學府結業稱號 i18n 鍵；沒有結業稱號或名冊找不到人就回傳 null */
+export function graduationTitleKeyFor(generalId: string): string | null {
+    const general = services().session.roster.find((g) => g.id === generalId);
+    const titleId = general?.academyGraduationTitleId;
+    return titleId ? graduationTitleNameKeyOf(titleId) : null;
+}
+
 /** 建一次、之後重用的按鈕；點擊事件只在建立時掛上 */
 function ensureButton(parent: Node, name: string, onClick: () => void): Node {
     const existing = parent.getChildByName(name);
@@ -104,7 +112,10 @@ function paintHousePage(root: Node, body: Node, state: PagesState): void {
     const width = body.getComponent(UITransform)?.width ?? 0;
     const height = body.getComponent(UITransform)?.height ?? 0;
     const { translate } = state.content;
-    const layout = buildHousePageLayout(state.content.houseVm, state.spousePage, state.childPage);
+    const layout = buildHousePageLayout(
+        state.content.houseVm, state.spousePage, state.childPage,
+        graduationTitleKeyFor(state.content.houseVm.self.id),
+    );
     const size = lineageCellSize(width, height);
 
     for (const name of HOUSE_CARD_NAMES) {
