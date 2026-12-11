@@ -78,7 +78,7 @@ export interface AcademyGraduationSettleInput {
         rootSeedHex: string;
         sources: readonly AcademyFactorInheritanceSource[];
     };
-    /** 已在地化的學府名稱，給風雲榜紀錄用；缺值或空白則不寫紀錄（rankingRecord 為 null） */
+    /** 學府名稱的 i18n 鍵（如 ui.academy.flow.name.yingchuan），給風雲榜紀錄用；存鍵不存地化字串，缺值或空白則不寫紀錄（rankingRecord 為 null） */
     academyName?: string;
 }
 
