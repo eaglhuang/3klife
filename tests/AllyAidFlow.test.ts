@@ -209,11 +209,11 @@ export function createAllyAidFlowSuite(): TestSuite {
         assert.equals('no_general', none ?? '', '沒有武將');
     });
 
-    suite.test('§5.4 回覆：忙碌時機率 = 忙碌基礎機率 × 係數；係數 0 永不答應；忙碌機率低於閒置', () => {
+    suite.test('§5.4 回覆：忙碌時機率 = 無忙碌扣減的基礎機率 × 係數（不再扣 busyPenalty）；係數 0 永不答應；忙碌機率低於閒置', () => {
         const busyNation = nation({ relation: 95, personality: { aggression: 50, honor: 80, caution: 20 } });
         const idle = rollAllyAidResponse({ battleId: 'R-coef', nation: busyNation, cooldowns: {}, season: 10, aidTuning: AID, flowTuning: FLOW });
         const busy = rollAllyAidResponse({ battleId: 'R-coef', nation: busyNation, cooldowns: {}, season: 10, aidTuning: AID, flowTuning: FLOW, facts: { atWarFlag: true } });
-        const base = rollAidResponse({ battleId: 'R-coef', nation: { ...busyNation, busyAtWar: true }, cooldowns: {}, season: 10, tuning: AID });
+        const base = rollAidResponse({ battleId: 'R-coef', nation: { ...busyNation, busyAtWar: false }, cooldowns: {}, season: 10, tuning: AID });
         assert.isTrue(Math.abs(busy.chance - base.chance * FLOW.busyAcceptCoefficient) < 1e-9, '忙碌機率乘係數');
         assert.isTrue(busy.chance < idle.chance, '忙碌機率較低');
         const zero = rollAllyAidResponse({ battleId: 'R-coef', nation: busyNation, cooldowns: {}, season: 10, aidTuning: AID, flowTuning: { ...FLOW, busyAcceptCoefficient: 0 }, facts: { atWarFlag: true } });

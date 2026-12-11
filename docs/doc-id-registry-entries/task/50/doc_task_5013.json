@@ -1,6 +1,6 @@
 {
   "id": "doc_task_5013",
-  "path": "docs/agent-briefs/tasks/PROG/PROG-2-11641.md",
-  "title": "[PROG-2-11641] 諸侯來訪面板看不見卻吃掉季節事件按鈕（新手卡死第一戰）",
+  "path": "docs/tasks/PROG-2-11639_task.md",
+  "title": "PROG-2-11639 Server 架構規格書（serverspec）：雲端權威端、命令重演同步、防作弊與收據、戰鬥重演排行、台詞中台快取",
   "category": "task"
 }

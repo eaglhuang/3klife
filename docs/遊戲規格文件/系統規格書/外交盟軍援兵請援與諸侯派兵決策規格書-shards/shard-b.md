@@ -15,7 +15,6 @@ P = clamp( base
          + aggressionTerm
          + cautionTerm
          + enemyHateTerm
-         - busyTerm
          - troopsTerm
          - recentLossTerm
          - pesterTerm
@@ -30,7 +29,7 @@ P = clamp( base
 | aggressionTerm | (aggression − 50) / 100 × 0.15 | 好戰的人愛熱鬧，±0.075 |
 | cautionTerm | −(caution − 50) / 100 × 0.3 | 謹慎的人少出門，±0.15 |
 | enemyHateTerm | clamp(−relationToEnemy / 100, 0, 1) × 0.25 | 盟友本來就討厭這個敵人，最多 +0.25；沒有國際關係資料時取 0 |
-| busyTerm | 0.35 | 盟友自己正與他國交戰（見 §5.7 判定） |
+| busyTerm | — | **12/11 二次裁決：已移除，不再扣減**。忙碌（§5.7）改由下方係數統一處理 |
 | troopsTerm | 0.30 × max(0, (3000 − troops) / 3000) | 兵少就不敢分兵，最多 −0.30 |
 | recentLossTerm | 0.15 | 盟友近 `recentLossSeasons` 季內吃過敗仗 |
 | pesterTerm | 0.10 × max(0, 本季已被你邀請次數 − 2) | 同一季被問太多次會嫌煩 |
@@ -118,7 +117,7 @@ pHelpPlayer = clamp(0.5 + tilt, 0.1, 0.9)    // 暫定
 3. 資料不足時視為不忙。
 
 **忙碌時的處理（12/11 使用者裁決，取代「忙碌直接回絕」）**：忙碌不再直接擋派援，改為降低答應機率。
-- 忙碌仍先走 §5.1 的 `busyTerm` 扣減，之後最終機率再乘 `busyAcceptCoefficient`（暫定 **0.4**，存於 `ally-aid-flow-tuning.json`）。
+- 忙碌時**不再**扣 §5.1 的 `busyTerm`／`busyPenalty`（避免雙重扣減）；§5.1 基礎機率以無忙碌扣減計算，最終機率只乘 `busyAcceptCoefficient`（暫定 **0.4**，存於 `ally-aid-flow-tuning.json`）。
 - 最終擲骰沿用同一個種子 `hash(battleId, nationId)`，係數 ≤ 1 時只會更難答應，不會因此變容易。
 - 係數設 0 即等同舊的「直接不能派」；設 1 即不降低。
 - 盟友武將名冊全在冷卻／休養仍照擋（§5.5），不受忙碌規則影響。
