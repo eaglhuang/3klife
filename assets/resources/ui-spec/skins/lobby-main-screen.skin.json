@@ -2,6 +2,8 @@
   "id": "lobby-main-screen.skin",
   "version": 1,
   "slots": {
+    "prison.entry.bg": { "kind": "color-rect", "color": "primary", "alpha": 220 },
+    "prison.entry.label": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 24, "lineHeight": 30, "color": "secondaryLight", "overflow": "SHRINK", "isBold": true },
     "auto.lobby-main-screen.lobbymainscreen_div_1": {
       "kind": "label-style",
       "font": "fonts/newsreader/newsreader",
