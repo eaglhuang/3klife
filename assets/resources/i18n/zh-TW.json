@@ -6352,6 +6352,7 @@
   "ui.academy.gratitude.level": "師恩 Lv.{0}",
   "ui.academy.gratitude.bonus": "道場傳承加成 +{0}%",
   "ui.academy.gratitude.none": "尚未結下師恩",
+  "ui.academy.gratitude.teacherLine": "師恩：{name}（交情 {bond}）",
   "ui.academy.gratitude.note": "與教官的好感越深，結業時留下的師恩越厚，會加在道場傳承上。",
   "sortie.best.button": "一鍵最佳陣容",
   "sortie.best.undo": "復原",
