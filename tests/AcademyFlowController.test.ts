@@ -22,6 +22,7 @@ import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportC
 import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
 import { academyEventContextKey, type AcademyLineEvent } from '../assets/scripts/core/dialogue/AcademyLineSelector';
 import { getAcademyLastTrainFx } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
+import { academyTutorBonds, isTutorBondUnlocked } from '../assets/scripts/core/systems/nurture/AcademyOutingMenuViewModel';
 import { ACADEMY_ONBOARDING_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -968,9 +969,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const before = h.port.record!.committed.currentTurn;
         h.clickers.btnAcOuting();
         await flush();
-        assert.isFalse(h.session.last!.enabled.outingItem3 === true, '庭園未達羈絆門檻應不可去');
+        const snap0 = h.port.record!.committed;
+        assert.equals(isTutorBondUnlocked(snap0, academyTutorBonds(snap0)), h.session.last!.enabled.outingItem3 === true, '庭園可不可去與羈絆（含保底）判定一致');
         assert.isFalse(h.session.last!.enabled.outingItem4 === true, '沒有負面狀態時療養不可按');
-        h.clickers.outingItem3();
         h.clickers.outingItem4();
         await flush();
         await flush();
@@ -1137,6 +1138,29 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h2.ctrl.enroll();
         await h2.ctrl.dismissGuide(false);
         assert.isTrue(h2.session.last!.texts.acSessNotice.indexOf('academy.onboard') < 0, '語系缺鍵（查回原鍵）不顯示');
+    });
+
+    suite.test('略過導覽（review12 #3）：連新手按鈕高亮一起關掉，onboardingDone 全部標完成', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await h.ctrl.dismissGuide(true);
+        assert.equals(null, h.session.last!.highlight, '略過後不再框按鈕');
+        assert.equals(ACADEMY_ONBOARDING_CONFIG.steps.length, h.port.record!.onboardingDone.length, '全部步驟標完成');
+    });
+
+    suite.test('庭園羈絆（L4）：教官羈絆取自修業快照，達門檻在保底回合前就開放', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const snap = h.port.record!.committed;
+        const bonds = academyTutorBonds(snap);
+        assert.isTrue(bonds.length > 0, '有教官就有羈絆值');
+        assert.isTrue(bonds.every((b) => Number.isFinite(b)));
+        assert.isFalse(isTutorBondUnlocked({ currentTurn: 1 }, bonds.map(() => 0)), '羈絆都是 0、未到保底回合 → 關');
+        assert.isTrue(isTutorBondUnlocked({ currentTurn: 1 }, [999]), '羈絆達門檻 → 第 1 回合就開');
     });
 
     return suite;
