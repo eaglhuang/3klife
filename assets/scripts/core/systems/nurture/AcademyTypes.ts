@@ -154,12 +154,16 @@ export const ACADEMY_CHRONICLE_JIANGDONG_KINDS = ['JIANGDONG_PARADE'] as const;
 /** 隆中草廬（LongzhongGimmick）的紀錄 kind（PROG-2-11755）；舊存檔沒有此 kind，照原文顯示 */
 export const ACADEMY_CHRONICLE_LONGZHONG_KINDS = ['LONGZHONG_CRAFT'] as const;
 
+/** 洛陽太學（LuoyangGimmick）的紀錄 kind（PROG-2-11757）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_LUOYANG_KINDS = ['LUOYANG_PROMOTE', 'LUOYANG_IMPEACH'] as const;
+
 export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LEGACY_KINDS,
     ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS,
     ...ACADEMY_CHRONICLE_OPPORTUNITY_KINDS,
     ...ACADEMY_CHRONICLE_JIANGDONG_KINDS,
     ...ACADEMY_CHRONICLE_LONGZHONG_KINDS,
+    ...ACADEMY_CHRONICLE_LUOYANG_KINDS,
 ] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
@@ -200,6 +204,8 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     OPPORTUNITY_MISSED: '機遇錯過',
     JIANGDONG_PARADE: '長江大閱兵',
     LONGZHONG_CRAFT: '機巧工造',
+    LUOYANG_PROMOTE: '官聲晉升',
+    LUOYANG_IMPEACH: '士林清議',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -291,6 +297,8 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     lz_craft_wooden_ox: '完成發明【木牛流馬】',
     lz_craft_repeating_crossbow: '完成發明【諸葛連弩】',
     lz_craft_eight_formation_table: '完成發明【八陣演武沙盤】',
+    ly_promote: '晉升為{0}品',
+    ly_impeach: '急功近利遭彈劾，官聲降等',
 } as const;
 
 export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
