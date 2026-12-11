@@ -821,6 +821,17 @@
       "mood": "calm",
       "relationBucket": 3,
       "addressee": "player"
+    },
+    {
+      "contextKey": "academy-mentor-class-specialty",
+      "group": "mentor_class",
+      "label": "教官擅長課堂",
+      "situation": "教官在自己最拿手的課堂上授課，示範招式、講解要訣，語氣篤定，說給學員聽。",
+      "interactionType": "daily_chat",
+      "scene": "court",
+      "mood": "pride",
+      "relationBucket": 3,
+      "addressee": "student"
     }
   ]
 }
