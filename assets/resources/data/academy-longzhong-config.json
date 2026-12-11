@@ -41,16 +41,34 @@
     }
   ],
   "graduationOutputs": [
-    { "id": "TAC_BAZHEN_XUANJI", "kind": "tactic", "condition": "統率 ≥ 85 且完成八陣演武沙盤" },
-    { "id": "TAC_SHENJI_LIANNU", "kind": "tactic", "condition": "武力 ≥ 85 且完成諸葛連弩" },
-    { "id": "TRT_QIAOJIANG_TIANGONG", "kind": "trait", "condition": "五維皆 ≥ 70 且三項發明全數完成" }
+    {
+      "id": "TAC_BAZHEN_XUANJI",
+      "kind": "tactic",
+      "condition": { "stat": "lea", "min": 85, "inventionId": "EIGHT_FORMATION_TABLE" },
+      "conditionKey": "ui.academy.longzhong.grad.cond.EIGHT_ARRAY"
+    },
+    {
+      "id": "TAC_SHENJI_LIANNU",
+      "kind": "tactic",
+      "condition": { "stat": "str", "min": 85, "inventionId": "REPEATING_CROSSBOW" },
+      "conditionKey": "ui.academy.longzhong.grad.cond.REPEATING_CROSSBOW"
+    },
+    {
+      "id": "TRT_QIAOJIANG_TIANGONG",
+      "kind": "trait",
+      "condition": { "allStatsMin": 70, "allInventions": true },
+      "conditionKey": "ui.academy.longzhong.grad.cond.TIANGONG",
+      "nameKey": "ui.academy.longzhong.trait.TIANGONG.name",
+      "descKey": "ui.academy.longzhong.trait.TIANGONG.desc",
+      "effect": { "siegeBuildTimePct": -40, "supplyLossPermanentPct": -20 }
+    }
   ],
   "mentors": [
     { "generalId": "zhuge-liang", "specialty": "int", "_note": "規格 §1 點名；專長為暫定，待 PM 指定" },
     { "generalId": "huang-yue-ying", "specialty": "pol", "_note": "規格 §1 點名；專長為暫定，待 PM 指定" }
   ],
   "seasonEvents": {
-    "season": "隆中工造季",
+    "seasonNameKey": "ui.academy.longzhong.season.name",
     "years": [13, 15],
     "_note": "年份區間取自血統與家系 README §3 季度表（建議值待 PM 校準）。事件內容規格未給，以下為引用占位。",
     "refs": [

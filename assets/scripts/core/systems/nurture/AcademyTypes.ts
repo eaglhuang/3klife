@@ -9,6 +9,7 @@
  * Unity 對照：像一組 ScriptableObject 定義檔 + enum，Engine 與各學府 Gimmick 共用。
  */
 
+import type { AcademyRankingRecord } from './AcademyRankingRecord';
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
 import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
@@ -145,7 +146,7 @@ export const ACADEMY_CHRONICLE_YINGCHUAN_KINDS = [
 ] as const;
 
 /** 季初機遇習得（G11）：新增紀錄，舊存檔沒有此 kind */
-export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED'] as const;
+export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED', 'OPPORTUNITY_MISSED'] as const;
 
 export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LEGACY_KINDS,
@@ -188,6 +189,7 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     YC_EVT_CRITIC_DISPUTE: '名士品評異議',
     YC_EVT_FINAL_STRATEGY: '終考：王佐之策',
     OPPORTUNITY_GRANTED: '機遇習得',
+    OPPORTUNITY_MISSED: '機遇錯過',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -243,6 +245,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     mark_forged: '{0} ({1}★)',
     graduation: '修業圓滿',
     opportunity_granted: '季初機緣到了，習得戰法【{0}】',
+    opportunity_missed: '季初機緣到了，戰法格已滿，放棄習得【{0}】',
     yc_last_stand: '心力憔悴仍登壇立論，悟得【十勝十敗】',
     yc_debate_setback: '心力不濟，辯難受挫',
     yc_debate_three_of_kind: '【同氣相求】：三論歸一，單系專研大突破！',
@@ -384,10 +387,16 @@ export interface AcademyStateSnapshot {
     seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
+    /** 最近一次完成季初機遇判定的季序（PROG-2-11615）；缺值為尚未判定，同季不重判 */
+    opportunityTriggeredSeason?: number;
+    /** 戰法格滿時抽到、待玩家決定替換或放棄的候選（PROG-2-11615 C 方案）；缺值為無待決定 */
+    opportunityPending?: { candidateId: string; currentTactics: string[] };
     /** 阿米第一年導覽進度（PROG-2-11294 資料與邏輯、PROG-2-11341 接線）；缺值為尚未看過任何一步，見 readAcademyGuideProgress */
     academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
     graduatedFactors?: AcademyFactorRecord[];
+    /** 學府風雲榜結業紀錄（PROG-2-11687）；結業結算寫入，同一屆只寫一次；缺值為尚未寫入 */
+    academyRankingRecord?: AcademyRankingRecord;
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
     goddessPrayer?: AcademyGoddessPrayerState;
     /** 本學年各維訓練次數累計（女神祈禱用；不像 seasonTrainByStat 每季歸零）；缺值為空，見 AcademyYearTally */
