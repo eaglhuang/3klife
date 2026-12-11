@@ -14,12 +14,13 @@ import {
     parseAcademyOnboardingConfig,
     pickOnboardingHint,
     skipOnboarding,
+    type AcademyOnboardingSnapshot,
 } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 
 const FULL = { energy: 100, maxEnergy: 100 };
 const LOW = { energy: 20, maxEnergy: 100 };
 
-function hint(turn: number, done: string[], snapshot = FULL, actions = {}) {
+function hint(turn: number, done: string[], snapshot: AcademyOnboardingSnapshot = FULL, actions = {}) {
     return pickOnboardingHint({ turn, onboardingDone: done, snapshot, actions });
 }
 
