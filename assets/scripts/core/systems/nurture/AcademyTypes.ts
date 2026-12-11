@@ -148,10 +148,18 @@ export const ACADEMY_CHRONICLE_YINGCHUAN_KINDS = [
 /** 季初機遇習得（G11）：新增紀錄，舊存檔沒有此 kind */
 export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED', 'OPPORTUNITY_MISSED'] as const;
 
+/** 江東督府（JiangdongGimmick）的紀錄 kind（PROG-2-11752）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_JIANGDONG_KINDS = ['JIANGDONG_PARADE'] as const;
+
+/** 隆中草廬（LongzhongGimmick）的紀錄 kind（PROG-2-11755）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_LONGZHONG_KINDS = ['LONGZHONG_CRAFT'] as const;
+
 export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LEGACY_KINDS,
     ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS,
     ...ACADEMY_CHRONICLE_OPPORTUNITY_KINDS,
+    ...ACADEMY_CHRONICLE_JIANGDONG_KINDS,
+    ...ACADEMY_CHRONICLE_LONGZHONG_KINDS,
 ] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
@@ -190,6 +198,8 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     YC_EVT_FINAL_STRATEGY: '終考：王佐之策',
     OPPORTUNITY_GRANTED: '機遇習得',
     OPPORTUNITY_MISSED: '機遇錯過',
+    JIANGDONG_PARADE: '長江大閱兵',
+    LONGZHONG_CRAFT: '機巧工造',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -265,6 +275,22 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     yc_evt_critic_rest: '虛懷若谷拜謝：體力 +20',
     yc_evt_final_a: '獻平天下策：解鎖【料敵機先】',
     yc_evt_final_b: '獻固本安民策：解鎖【潁水清流】',
+    jd_syn_fire_storm: '【風助火勢】：東南風起，赤壁神火連鎖大彩圈！',
+    jd_syn_ram: '【順流破浪】：艨艟快船急馳，江面衝鋒勢不可擋！',
+    jd_syn_tower: '【鐵壁橫江】：逆風巨艦拋錨，陣勢固若金湯！',
+    jd_syn_calm: '【平流操演】：風向平緩，常態舟師演練。',
+    jd_parade_a: '三陣配合無間，評定甲上神威',
+    jd_parade_b: '舟師操演尚欠火候',
+    lz_gate_open: '【開門大吉】：八門通達，全屬性均衡大彩圈！',
+    lz_gate_bright: '【景門高懸】：文韜顯耀，智謀研習飛速！',
+    lz_gate_harm: '【傷門肅殺】：武藝突破，但極耗體力！',
+    lz_gate_life: '【生門休養】：精力充沛，神清氣爽！',
+    lz_gate_close: '【杜門閉關】：遁隱自省，諸邪不侵。',
+    lz_gate_shift: '【陣位轉移】：氣機流轉，平常演練。',
+    lz_craft: '完成發明 {0}',
+    lz_craft_wooden_ox: '完成發明【木牛流馬】',
+    lz_craft_repeating_crossbow: '完成發明【諸葛連弩】',
+    lz_craft_eight_formation_table: '完成發明【八陣演武沙盤】',
 } as const;
 
 export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
@@ -277,6 +303,14 @@ export const ACADEMY_CHRONICLE_DESC_KEY_PREFIX = 'ui.academy.chronicle.desc.';
 /** 編年內文的 i18n 鍵 */
 export function academyChronicleDescKey(name: AcademyChronicleDescName): string {
     return `${ACADEMY_CHRONICLE_DESC_KEY_PREFIX}${name}`;
+}
+
+/** 編年內文參數中人名的 i18n 鍵前綴（名士、教官），顯示時由語系表換名 */
+export const ACADEMY_CHRONICLE_PERSON_KEY_PREFIX = 'ui.academy.chronicle.person.';
+
+/** 人名的 i18n 鍵（slug 為武將 id 或名士代號，例如 xun-yu、sima-hui） */
+export function academyChroniclePersonKey(slug: string): string {
+    return `${ACADEMY_CHRONICLE_PERSON_KEY_PREFIX}${slug}`;
 }
 
 /** description 是否為 i18n 鍵（新紀錄）；舊存檔的繁中文字回 false */

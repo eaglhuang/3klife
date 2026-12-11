@@ -777,6 +777,61 @@
       "mood": "grateful",
       "relationBucket": 4,
       "addressee": "mentor"
+    },
+    {
+      "contextKey": "academy-outing-return",
+      "group": "outing",
+      "label": "外出回來",
+      "situation": "學員跟主公出門逛完回到學府，把路上見聞、買到的小東西與走路的累講給大家聽。",
+      "interactionType": "daily_chat",
+      "scene": "lobby",
+      "mood": "joy",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-knowledge-shop-buy",
+      "group": "shop",
+      "label": "知識商店買戰法",
+      "situation": "學員在知識商店買到一本戰法秘笈，講買到時的心情、價錢的看法與打算怎麼用。",
+      "interactionType": "praised",
+      "scene": "lobby",
+      "mood": "joy",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-season-chance-learn",
+      "group": "season_chance",
+      "label": "季初機遇學到技能",
+      "situation": "季初的機遇抽中一門新技能，學員學會了，講學會時的高興與接下來的練法。",
+      "interactionType": "daily_chat",
+      "scene": "lobby",
+      "mood": "pride",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-season-chance-skip",
+      "group": "season_chance",
+      "label": "季初機遇放棄技能",
+      "situation": "季初的機遇給了一門新技能，學員選擇先放掉，講放掉的理由與下一季的打算。",
+      "interactionType": "daily_chat",
+      "scene": "lobby",
+      "mood": "calm",
+      "relationBucket": 3,
+      "addressee": "player"
+    },
+    {
+      "contextKey": "academy-mentor-class-specialty",
+      "group": "mentor_class",
+      "label": "教官擅長課堂",
+      "situation": "教官在自己最拿手的課堂上授課，示範招式、講解要訣，語氣篤定，說給學員聽。",
+      "interactionType": "daily_chat",
+      "scene": "court",
+      "mood": "pride",
+      "relationBucket": 3,
+      "addressee": "student"
     }
   ]
 }

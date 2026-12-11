@@ -47,8 +47,8 @@ function snapshotWith(chronicles: AcademyChronicle[], extra: Partial<AcademyStat
 export function createAcademyChronicleKindSuite(): TestSuite {
     const suite = new TestSuite('AcademyChronicleKind');
 
-    suite.test('kind 清單共 32 種，且每種都有對應的 zh-TW 退回標題', () => {
-        assert.equals(32, ACADEMY_CHRONICLE_KINDS.length, 'kind 數量（舊 19＋潁水清談系 11＋季初機遇 2）');
+    suite.test('kind 清單共 34 種，且每種都有對應的 zh-TW 退回標題', () => {
+        assert.equals(34, ACADEMY_CHRONICLE_KINDS.length, 'kind 數量（舊 19＋潁水清談系 11＋季初機遇 2＋江東 1＋隆中 1）');
         for (const kind of ACADEMY_CHRONICLE_KINDS) {
             assert.isTrue(ACADEMY_CHRONICLE_TITLE_ZH_TW[kind].length > 0, `${kind} 有退回標題`);
         }
@@ -188,6 +188,32 @@ export function createAcademyChronicleKindSuite(): TestSuite {
         const en = loadLocale('en');
         const lookup = (key: string): string => en[key] ?? key;
         assert.equals('潁水清談', chronicleTitleText({ title: '潁水清談', turn: 6 }, lookup), '舊存檔標題照原文');
+    });
+
+    suite.test('全部類型掃描：每個 kind 的標題與每個編年內文鍵，四語系渲染後都不露內部代碼（TAC_／GEN_／stat／terrain／mark_ 等）', () => {
+        const RAW_CODE = /\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|\b[a-z]+_[a-z0-9_]+\b|\b[A-Za-z]+:[A-Za-z0-9_]+\b|\{\d+\}/;
+        const locales = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
+        const tables: Record<string, Record<string, string>> = {};
+        for (const locale of locales) tables[locale] = loadLocale(locale);
+        const SAMPLE_ARGS: (string | number)[] = ['TACA_01', 'GEN_LIUBEI', 'STR', 'terrain:water', 'mark_jiangdong_navy', 'BALANCE', 3, 2];
+        const noIdName = undefined;
+        for (const locale of locales) {
+            const table = tables[locale];
+            const lookup = (key: string): string => table[key] ?? key;
+            for (const kind of ACADEMY_CHRONICLE_KINDS) {
+                const title = chronicleTitleText({ turn: 1, title: '', kind }, lookup, noIdName);
+                assert.isFalse(RAW_CODE.test(title), `${locale} ${kind} 標題露出代碼：${title}`);
+                assert.isTrue(title.length > 0 && title !== academyChronicleTitleKey(kind), `${locale} ${kind} 標題為空或為鍵名`);
+            }
+            for (const name of ACADEMY_CHRONICLE_DESC_NAMES) {
+                const line = chronicleLineText(
+                    { turn: 1, title: '', kind: 'SCHOOL_EVENT', description: academyChronicleDescKey(name), descArgs: SAMPLE_ARGS },
+                    lookup,
+                    noIdName,
+                );
+                assert.isFalse(RAW_CODE.test(line), `${locale} ${name} 內文露出代碼：${line}`);
+            }
+        }
     });
 
     return suite;

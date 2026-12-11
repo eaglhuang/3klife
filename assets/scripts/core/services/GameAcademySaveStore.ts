@@ -31,12 +31,15 @@ import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 import { createNewOnboardingDone, normalizeOnboardingDone } from '../systems/nurture/AcademyOnboardingGuide';
 import { ACADEMY_RANKING_RECORD_SCHEMA, type AcademyRankingRecord } from '../systems/nurture/AcademyRankingRecord';
+import { readTeacherGratitude, type AcademyTeacherGratitude } from '../systems/nurture/AcademyTeacherGratitude';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
 export interface PersistedAcademyRecord extends AcademySaveRecord {
     frozenGameTime: GameTimeState;
     /** 新手引導已完成步驟 id（已套用 normalizeOnboardingDone；跳過 = 全部步驟） */
     onboardingDone: string[];
+    /** 師恩（結業時羈絆最高的教官）；舊存檔缺欄位讀回 null */
+    teacherGratitude?: AcademyTeacherGratitude | null;
 }
 
 /** GameSession 提供給存檔實作的最小介面（同步讀寫記憶體中的紀錄） */
@@ -96,6 +99,7 @@ function readRankingRecordOrDrop(raw: unknown): AcademyRankingRecord | undefined
     if (!r || typeof r !== 'object' || Array.isArray(r)) return undefined;
     if (r.schema !== ACADEMY_RANKING_RECORD_SCHEMA) return undefined;
     if (typeof r.generalId !== 'string' || r.generalId.trim() === '') return undefined;
+    // academyName 存的是 i18n 鍵（非地化字串），顯示端用 rankingAcademyLabel 翻譯
     if (typeof r.academyName !== 'string' || r.academyName.trim() === '') return undefined;
     if (typeof r.academyId !== 'string') return undefined;
     if (!Number.isSafeInteger(r.year) || (r.year as number) < 1) return undefined;
@@ -336,6 +340,8 @@ export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState
         frozenGameTime,
         // 舊存檔缺欄位 → normalize 補成全部已完成（不打擾舊玩家）
         onboardingDone: normalizeOnboardingDone(record.onboardingDone),
+        // 師恩：舊存檔缺欄位 → 空（null）
+        teacherGratitude: readTeacherGratitude(record.teacherGratitude),
     };
 }
 
@@ -351,7 +357,7 @@ export class GameAcademySaveStore implements IAcademySaveStore {
      * onboardingDone 未帶入時沿用既有紀錄的狀態（引導進度不因學府紀錄改寫而回退）；
      * 沒有既有紀錄時從新遊戲的空進度開始。
      */
-    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[] }): void {
+    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[]; readonly teacherGratitude?: AcademyTeacherGratitude | null }): void {
         if (!record || !isValidAcademySnapshot(record.committed)) {
             throw new Error('學府存檔格式錯誤：committed 快照不合格');
         }
@@ -366,6 +372,10 @@ export class GameAcademySaveStore implements IAcademySaveStore {
         const onboardingDone = record.onboardingDone !== undefined
             ? normalizeOnboardingDone(record.onboardingDone)
             : existing ? normalizeOnboardingDone(existing.onboardingDone) : createNewOnboardingDone();
+        // 師恩：未帶入時沿用既有紀錄（結業寫入一次後不被後續存檔抹掉）；帶入則以新值為準（壞值視為 null）
+        const teacherGratitude = record.teacherGratitude !== undefined
+            ? readTeacherGratitude(record.teacherGratitude)
+            : existing ? readTeacherGratitude(existing.teacherGratitude) : null;
         this._port.setAcademyRecord({
             committed: copyJson(record.committed),
             before: record.before ? copyJson(record.before) : null,
@@ -373,6 +383,7 @@ export class GameAcademySaveStore implements IAcademySaveStore {
             acknowledged: record.acknowledged,
             frozenGameTime,
             onboardingDone,
+            teacherGratitude,
         });
     }
 

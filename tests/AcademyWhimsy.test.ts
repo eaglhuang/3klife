@@ -32,10 +32,10 @@ export function createAcademyWhimsySuite(): TestSuite {
     const suite = new TestSuite('AcademyWhimsy (doc_spec_1500)');
     const cfg = normalizeWhimsyConfig(loadRaw());
 
-    suite.test('TC-WHM-01 設定 fail-fast：15 題每類 5 題；缺欄位或錯型別丟錯；玩家文字沒有紅線詞', () => {
-        assert.equals(15, cfg.entries.length);
+    suite.test('TC-WHM-01 設定 fail-fast：24 題每類 8 題；缺欄位或錯型別丟錯；玩家文字沒有紅線詞', () => {
+        assert.equals(24, cfg.entries.length);
         for (const c of ['object', 'ambition', 'math'] as const) {
-            assert.equals(5, cfg.entries.filter((e) => e.category === c).length, `${c} 應 5 題`);
+            assert.equals(8, cfg.entries.filter((e) => e.category === c).length, `${c} 應 8 題`);
         }
         const bad1 = loadRaw(); delete bad1.trigger;
         assert.throws(() => normalizeWhimsyConfig(bad1), '缺 trigger 應丟錯');
@@ -157,11 +157,11 @@ export function createAcademyWhimsySuite(): TestSuite {
         assert.equals('white', ok.factor!.color);
         assert.isTrue(ok.state.factorUnlocked);
         assert.equals(null, evaluateWhimsyFactor(ok.state, 3, 'child-a', cfg).factor, '只解鎖一次');
-        assert.isTrue(isFamilyTalkUnlocked({ collectedCount: 9, isSecondGen: true, graduationGrade: 'B' }, cfg));
-        assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 8, isSecondGen: true, graduationGrade: 'S' }, cfg), '圖鑑未達 60%');
+        assert.isTrue(isFamilyTalkUnlocked({ collectedCount: 15, isSecondGen: true, graduationGrade: 'B' }, cfg));
+        assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 14, isSecondGen: true, graduationGrade: 'S' }, cfg), '圖鑑未達 60%（24 題的 60% 為 14.4）');
         assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 15, isSecondGen: true, graduationGrade: 'C' }, cfg), '第二代未成材');
         assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 15, isSecondGen: false, graduationGrade: 'S' }, cfg), '非第二代');
-        const view = buildWhimsyPaperViewState(cfg.entries[5], cfg);
+        const view = buildWhimsyPaperViewState(cfg.entries.find((e) => e.category === 'ambition')!, cfg);
         for (const r of [view.panel, ...view.buttons.map((b) => b.rect)]) {
             assert.isTrue(r.cx - r.w / 2 >= 0 && r.cx + r.w / 2 <= 1 && r.cy - r.h / 2 >= 0 && r.cy + r.h / 2 <= 1, '矩形需落在 0～1 內');
         }
@@ -209,6 +209,25 @@ export function createAcademyWhimsySuite(): TestSuite {
         assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [] }), '空爆發清單應丟錯');
         assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [1] }), '第一學年不得爆發');
         assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [7] }), '非學年開春應丟錯');
+    });
+
+    suite.test('TC-WHM-09 童言四語系：每題的 paper／adult 在 zh-TW／zh-CN／en／ja 分檔都有且非空；zh-TW 與設定檔一致', () => {
+        const langs = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
+        const dicts = langs.map((l) => ({
+            lang: l,
+            map: JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/i18n/parts/WHIMSY.${l}.json`), 'utf8')) as Record<string, string>,
+        }));
+        for (const e of cfg.entries) {
+            for (const { lang, map } of dicts) {
+                for (const field of ['paper', 'adult'] as const) {
+                    const key = `ui.academy_whimsy.entry.${e.id}.${field}`;
+                    assert.isTrue(typeof map[key] === 'string' && map[key].trim().length > 0, `${lang} 缺 ${key}`);
+                }
+            }
+            const zh = dicts[0].map;
+            assert.equals(e.paper, zh[`ui.academy_whimsy.entry.${e.id}.paper`], `${e.id} zh-TW paper 應與設定檔一致`);
+            assert.equals(e.adult, zh[`ui.academy_whimsy.entry.${e.id}.adult`], `${e.id} zh-TW adult 應與設定檔一致`);
+        }
     });
 
     return suite;

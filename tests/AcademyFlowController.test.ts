@@ -22,6 +22,7 @@ import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportC
 import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
 import { academyEventContextKey, type AcademyLineEvent } from '../assets/scripts/core/dialogue/AcademyLineSelector';
 import { getAcademyLastTrainFx } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
+import { ACADEMY_ONBOARDING_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
@@ -564,9 +565,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         snap.seasonEventPending = 'SE_STUDY_CIRCLE';
         snap.mood = 80;
         const view = sessionView({ snapshot: snap, childName: '少主', mode: 'interrupt', settle: null, notice: '', pickedCards: [] });
-        assert.equals('同窗讀書會', view.texts.acGimmickTitle);
-        assert.equals('加入讀書會', view.texts.acEventALabel);
-        assert.equals('回舍安歇', view.texts.acEventBLabel);
+        assert.equals('讀書會缺人手', view.texts.acGimmickTitle);
+        assert.equals('硬著頭皮加入（至少有點心）', view.texts.acEventALabel);
+        assert.equals('裝忙溜回宿舍', view.texts.acEventBLabel);
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB && view.enabled.btnAcEventA && view.enabled.btnAcEventB);
         assert.isFalse(view.actives.acInterruptBox);
         assert.isFalse(view.enabled.btnAcRest);
@@ -1098,6 +1099,44 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h2.ctrl.openEnroll();
         await h2.ctrl.enroll();
         assert.isTrue(bank2.calls.every((c) => c.locale === 'zh-TW'), '不支援的語系退回繁中');
+    });
+
+    suite.test('新手按鈕高亮（PROG-2-11725）：彈窗關掉後框訓練區；開面板時收起；訓練後換下一步；引導用的按鈕 id 都在版面裡', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.equals(null, h.session.last!.highlight, '阿米彈窗在時不框按鈕');
+        await h.ctrl.dismissGuide(false);
+        assert.equals('acTrainBox', h.session.last!.highlight);
+        h.ctrl.toggleLedger(true);
+        assert.equals(null, h.session.last!.highlight, '帳本打開時收起');
+        h.ctrl.toggleLedger(false);
+        assert.equals('acTrainBox', h.session.last!.highlight, '還沒訓練，帳本步驟不會先出現');
+        await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+        await h.ctrl.confirm();
+        assert.isTrue(h.port.record!.onboardingDone.includes('train'), '訓練後標記完成並進存檔紀錄');
+        assert.isTrue(h.session.last!.highlight !== 'acTrainBox');
+        const ids = layoutIds('academy-session-main');
+        assert.isTrue(ids.has('tutorialHighlight'), '版面要有高亮框節點');
+        for (const step of ACADEMY_ONBOARDING_CONFIG.steps) assert.isTrue(ids.has(step.buttonId), `${step.id} 的 ${step.buttonId} 不在修業版面`);
+    });
+
+    suite.test('新手高亮的阿米提示文字：框出按鈕時顯示在提示列；有通知時讓位；語系缺鍵不顯示', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness({ extra: { lookup: () => (key: string) => (key === 'academy.onboard.train.hint' ? '阿米：先點一門課程' : key) } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.isTrue(h.session.last!.texts.acSessNotice !== '阿米：先點一門課程', '阿米彈窗在時不顯示提示');
+        await h.ctrl.dismissGuide(false);
+        assert.equals('阿米：先點一門課程', h.session.last!.texts.acSessNotice, '框訓練區時顯示阿米提示');
+        h.ctrl.toggleLedger(true);
+        assert.isTrue(h.session.last!.texts.acSessNotice !== '阿米：先點一門課程', '面板打開時收起');
+        const h2 = await harness();
+        await h2.ctrl.openEnroll();
+        await h2.ctrl.enroll();
+        await h2.ctrl.dismissGuide(false);
+        assert.isTrue(h2.session.last!.texts.acSessNotice.indexOf('academy.onboard') < 0, '語系缺鍵（查回原鍵）不顯示');
     });
 
     return suite;

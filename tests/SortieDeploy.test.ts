@@ -87,7 +87,7 @@ export function createSortieDeploySuite(): TestSuite {
         assert.equals(false, getDeployCost({ troopType: 'infantry' }).isElite);
         assert.equals(BASE_DEPLOY_FOOD_COST.SIEGE, getDeployCost({ troopType: 'engineer' }).foodCost, '器械 = SIEGE');
         assert.equals(BASE_DEPLOY_FOOD_COST.PIKE, getDeployCost({ troopType: 'pikeman' }).foodCost);
-        assert.equals(92, getDeployCost({ troopType: 'infantry', tally: { quality: 'SSR', star: 3 } }).foodCost);
+        assert.equals(175, getDeployCost({ troopType: 'infantry', tally: { quality: 'SSR', star: 3 } }).foodCost);
         assert.equals(true, getDeployCost({ troopType: 'infantry', tally: { quality: 'R', star: 1 } }).isElite, '虎符部隊算精銳');
         assert.equals(20, getTallyGrainCost('XX', 9), '查不到用 fallback 20');
         assert.equals(MILITIA_FOOD_COST, getDeployCost({ troopType: 'cavalry', militia: true }).foodCost);

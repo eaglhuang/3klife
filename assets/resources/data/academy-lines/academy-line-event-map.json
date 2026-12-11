@@ -68,6 +68,11 @@
     "coming_of_age": "academy-coming-of-age",
     "buy_skill": "academy-buy-skill",
     "hall_upgrade": "academy-hall-upgrade",
-    "mentor_thanks": "academy-mentor-thanks"
+    "mentor_thanks": "academy-mentor-thanks",
+    "mentor_class.specialty": "academy-mentor-class-specialty",
+    "outing.return": "academy-outing-return",
+    "shop.knowledge_buy": "academy-knowledge-shop-buy",
+    "season_chance.learn": "academy-season-chance-learn",
+    "season_chance.skip": "academy-season-chance-skip"
   }
 }

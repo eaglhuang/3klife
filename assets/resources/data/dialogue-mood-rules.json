@@ -678,6 +678,35 @@
       "mid": "grateful",
       "high": "grateful",
       "adjust": []
+    },
+    {
+      "contexts": ["academy-outing-return",
+        "academy-knowledge-shop-buy"],
+      "low": "joy",
+      "mid": "joy",
+      "high": "joy",
+      "adjust": []
+    },
+    {
+      "contexts": ["academy-season-chance-learn"],
+      "low": "pride",
+      "mid": "pride",
+      "high": "pride",
+      "adjust": []
+    },
+    {
+      "contexts": ["academy-season-chance-skip"],
+      "low": "calm",
+      "mid": "calm",
+      "high": "calm",
+      "adjust": []
+    },
+    {
+      "contexts": ["academy-mentor-class-specialty"],
+      "low": "pride",
+      "mid": "pride",
+      "high": "pride",
+      "adjust": []
     }
   ],
   "recentEvents": {
@@ -1535,6 +1564,36 @@
       "interactionType": "daily_chat",
       "scenes": [
         "private"
+      ]
+    },
+    "academy-outing-return": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-knowledge-shop-buy": {
+      "interactionType": "praised",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-chance-learn": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-chance-skip": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-mentor-class-specialty": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
       ]
     }
   }

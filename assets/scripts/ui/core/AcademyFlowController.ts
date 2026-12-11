@@ -18,10 +18,12 @@
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
+import { isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
+    ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_KEYS,
     AcademyControlMode,
     AcademyId,
@@ -49,6 +51,7 @@ import {
     skipAcademyGuide,
     type AcademyGuideStep,
 } from '../../core/systems/nurture/AcademyGuideSteps';
+import { createNewOnboardingDone, markOnboardingStepDone, pickOnboardingHint, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -93,7 +96,34 @@ import {
     type AcademyOutingMenuPickId,
 } from './AcademyOutingMenuView';
 
+import { shouldShowProgressReview } from '../../core/systems/nurture/AcademyProgressReview';
+import { academyProgressReviewView, buildAcademyProgressReviewViewModel, pressAcademyProgressReviewConfirm } from './AcademyProgressReviewView';
+import {
+    academySupportFormationView,
+    applyAcademySupportBorrowClear,
+    applyAcademySupportBorrowPick,
+    applyAcademySupportOwnPick,
+    applyAcademySupportSlotClear,
+    buildAcademySupportFormationModel,
+    createEmptyAcademySupportFormation,
+    pickAcademySupportConfirm,
+    ACADEMY_SUPPORT_BORROW_ROWS,
+    ACADEMY_SUPPORT_OWN_ROWS,
+    ACADEMY_SUPPORT_OWN_SLOTS,
+    type AcademySupportFormationInput,
+    type AcademySupportFormationState,
+} from './AcademySupportFormationView';
+import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
+import { resolveOpportunityReplace } from '../../core/systems/nurture/AcademyOpportunityTrigger';
+import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCandidate, type KidQuoteEvent } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
+import type { CollectionDefV1, CollectionStateV1 } from '../../shared/collection/CollectionRules';
+import type { WhimsyUnlockWrite } from '../../shared/collection/AcademyWhimsyCollection';
+import type { GeneralPersonalityType } from '../../core/models/GeneralUnit';
+
 const K = 'ui.academy.flow.';
+/** 換法視窗的戰法名稱鍵前綴：套用時由 tacticName 依戰法 id 轉成顯示名（換法元件的名稱走語系鍵） */
+const TACTIC_NAME_KEY_PREFIX = 'academy.tacticName:';
+const KID_QUOTE_PERSONALITIES: readonly string[] = ['Loyal', 'Brave', 'Wise', 'Playful'];
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
 const ENROLL_BLOCKING_REASONS: readonly string[] = [
     'child-not-found', 'child-dead', 'child-captive', 'not-unveiled', 'fate-pending', 'already-graduated', 'already-nurturing',
@@ -186,8 +216,33 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
      * 演出結束必須呼叫 onFinish，結果面板才會出現；沒接這個依賴時，直接顯示結果面板。
      */
     playPrayerFx?(host: H, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void): void;
+    /** 進度評量面板宿主（#3922）：第 6、12、24、30 回合結束確認後跳出；沒掛宿主就不顯示 */
+    mountProgressReviewHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 入學前支援編組宿主（#3921）；要和 supportFormationInput 一起接才會出現 */
+    mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
+    supportFormationInput?(childId: string): AcademySupportFormationInput | null;
+    /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
+    onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void;
+    /** 換法視窗宿主（#3929）：季初機遇抽到新戰法但戰法格已滿時開啟 */
+    mountTacticReplaceHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 童言觸發（#3920）：回合結算後擲骰；沒接就不觸發 */
+    kidQuote?: AcademyFlowKidQuoteDeps;
     /** 祈禱演出逾時保底（毫秒）：超過就強制顯示結果面板與確定鈕；缺值＝演出總長加 5 秒（建議值待 PM 校準） */
     prayerFxTimeoutMs?: number;
+}
+
+/** 童言觸發所需的收藏資料與出口（宿主接 CollectionCommands 的 collection.unlock） */
+export interface AcademyFlowKidQuoteDeps {
+    state(): CollectionStateV1;
+    def(): CollectionDefV1;
+    candidates(): readonly KidQuoteCandidate[];
+    config(): AcademyKidQuoteTriggerConfig;
+    /** 解鎖對象：孩子的父母與兩位傳承師 */
+    owners(childId: string): readonly string[];
+    /** 第幾世，進擲骰種子；沒接用 0 */
+    incarnation?(): number;
+    collect(write: WhimsyUnlockWrite): void | Promise<void>;
 }
 
 /** 快照上記錄最近出現的台詞編號，避免連續重複（選句器 lastLineId 的來源） */
@@ -261,6 +316,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _ledgerOpen = false;
     /** 外出／療養選單是否打開（outingwire）；選完一項即收起 */
     private _outingOpen = false;
+    /** 沒有換法宿主時自動放棄進行中（避免落盤失敗時重入） */
+    private _replaceAutoGiveUp = false;
     /** 夏訓方針選擇是否打開（flowwire）；選完方針或關閉即收起 */
     private _summerSelectOpen = false;
     /** 已自動跳過方針選擇的回合：同一回合只跳一次，玩家關掉後不再打擾 */
@@ -273,6 +330,17 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _graduationDeferred = false;
     /** 祈禱演出逾時保底的計時器 */
     private _prayerTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 進度評量面板宿主與是否顯示中（flowwire2） */
+    private _reviewHost: H | null = null;
+    private _reviewOpen = false;
+    /** 支援編組宿主與編組中的狀態；null＝沒開 */
+    private _formationHost: H | null = null;
+    private _formation: { state: AcademySupportFormationState; input: AcademySupportFormationInput } | null = null;
+    /** 編組已確定，enroll 不再攔截（只在確定鈕觸發的那一次入學有效） */
+    private _formationConfirmed = false;
+    /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
+    private _replaceHost: H | null = null;
+    private _replace: AcademyTacticReplaceController | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -335,10 +403,28 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ...Array.from({ length: ACADEMY_INTERRUPT_OPTION_SLOTS }, (_, i) => ({ buttonId: `interruptOption${i}`, handler: () => this.selectInterruptOption(i) })),
             { buttonId: 'interruptConfirm', handler: () => { void this.confirmInterrupt(); } },
         ];
+        const reviewBindings: AcademyButtonBinding[] = [
+            { buttonId: 'academyProgressConfirm', handler: () => this.closeProgressReview() },
+        ];
+        const formationBindings: AcademyButtonBinding[] = [
+            { buttonId: 'supportFormationClose', handler: () => this.closeSupportFormation() },
+            { buttonId: 'supportFormationConfirm', handler: () => { void this.confirmSupportFormation(); } },
+            { buttonId: 'supportSlotBorrow', handler: () => this._editFormation((state) => applyAcademySupportBorrowClear(state)) },
+            ...Array.from({ length: ACADEMY_SUPPORT_OWN_ROWS }, (_, i) => ({ buttonId: `supportPickOwn${i}`, handler: () => this.pickSupportOwn(i) })),
+            ...Array.from({ length: ACADEMY_SUPPORT_BORROW_ROWS }, (_, i) => ({ buttonId: `supportPickBorrow${i}`, handler: () => this.pickSupportBorrow(i) })),
+            ...Array.from({ length: ACADEMY_SUPPORT_OWN_SLOTS }, (_, i) => ({ buttonId: `supportSlot${i}`, handler: () => this._editFormation((state) => applyAcademySupportSlotClear(state, i)) })),
+        ];
+        const replaceBindings: AcademyButtonBinding[] = [
+            { buttonId: 'tacticReplaceGiveUp', handler: () => this.giveUpTacticReplace() },
+            ...Array.from({ length: ACADEMY_TACTIC_REPLACE_MAX_ROWS }, (_, i) => ({ buttonId: `tacticReplaceItem${i}`, handler: () => this.pickTacticReplace(i) })),
+        ];
         await this._hydrate();
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
+        if (this._deps.mountProgressReviewHost) this._reviewHost = await this._deps.mountProgressReviewHost(reviewBindings);
+        if (this._deps.mountSupportFormationHost) this._formationHost = await this._deps.mountSupportFormationHost(formationBindings);
+        if (this._deps.mountTacticReplaceHost) this._replaceHost = await this._deps.mountTacticReplaceHost(replaceBindings);
         this.closeAll();
     }
 
@@ -366,6 +452,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
+        this._reviewOpen = false;
+        this._formation = null;
+        this._replace = null;
+        for (const extra of [this._reviewHost, this._formationHost, this._replaceHost]) if (extra) extra.node.active = false;
         this._selected = null;
         this._deps.stage?.stop();
     }
@@ -554,6 +644,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._deps.nurtureBlockReasons(child.id).join(','))); return false; }
         const cards = this._chosenMentors();
         if (cards.length === 0) { this._failEnroll(this._t('enroll.err.no_mentor')); return false; }
+        // 入學前先過支援編組（#3921）：有接編組才攔，確定後由 confirmSupportFormation 再呼叫一次入學
+        if (!opts.qa && !this._formationConfirmed && this.openSupportFormation()) return false;
         // 先佔住 busy 再等扣令（扣令是非同步命令），避免連點重複入學
         this._busy = true;
         let tokenTaken = false;
@@ -567,6 +659,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             const qid = await this._deps.api.acceptTask(child.id, `academy:enroll:${child.id}:${this._deps.admissionTurn()}:${Date.now().toString(36)}`);
             const snapshot = this._buildSnapshot(child, cards);
             this._manager.begin(snapshot);
+            // 新入學：新手引導從頭開始（舊存檔缺值視為全部完成，不會被這裡影響）
+            const fresh = this._store.read();
+            if (fresh) this._store.write({ ...fresh, onboardingDone: createNewOnboardingDone() });
             try {
                 await this._deps.api.saveRecord(this._store.read());
                 this._qid = qid;
@@ -728,12 +823,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._maybePromptSummerCamp();
         this._refreshSession();
         this._refreshInterrupt();
+        this._maybeOpenTacticReplace();
     }
 
     /** 外出／療養入口：只在可操作的回合打開選單（outingwire） */
     public openOuting(): void {
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._outingOpen = true;
+        this._markOnboarding('outing');
         this._refreshSession();
     }
 
@@ -751,8 +848,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!this._outingOpen || !snap) return;
         const id = ACADEMY_OUTING_MENU_ITEM_IDS[index];
         if (id === undefined) return;
-        // 教官羈絆來源尚未接線，庭園暫時不開放（待接線後改傳實際值）
-        const model = buildAcademyOutingMenuModel(snap, { tutorBondUnlocked: false });
+        // 庭園開放判定與畫面共用 isTutorBondUnlocked；教官羈絆接線前走回合保底
+        const model = buildAcademyOutingMenuModel(snap, { tutorBondUnlocked: isTutorBondUnlocked(snap) });
         pickAcademyOutingMenuItem(model, id, (picked: AcademyOutingMenuPickId) => { void this._commitOuting(picked); });
     }
 
@@ -767,6 +864,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public openSummerSelect(): void {
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._summerSelectOpen = true;
+        this._markOnboarding('summer');
         this._refreshSession();
     }
 
@@ -804,6 +902,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public openShop(): void {
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._shop = { tab: 'tactic', page: 0 };
+        this._markOnboarding('shop');
         this._refreshSession();
     }
 
@@ -894,11 +993,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (!this._sessionHost || !snap) return;
         const child = this._deps.roster().find((g) => g.id === snap.childId);
+        const onboardHint = this._onboardingHint(snap);
         this._deps.apply(this._sessionHost, sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
+            highlightId: onboardHint?.highlightButtonId ?? null,
+            highlightHintKey: onboardHint?.hintKey ?? null,
             lineText: this._line,
             ledgerOpen: this._ledgerOpen,
             outingOpen: this._outingOpen,
@@ -919,6 +1021,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._busy || !allowed) return false;
         const before = this._store.read();
         if (!before) return false;
+        this._markOnboardingForAction(action, this._onboardingHint(before.committed));
         this._busy = true;
         this._line = '';
         let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
@@ -979,6 +1082,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._startPrayerIfNew(before.committed, next);
             const lineEvent = this._lineEventOf(action, before.committed, next);
             if (lineEvent) await this._sayLine(lineEvent);
+            await this._rollKidQuote(action, before.committed, next);
             this._deps.onChanged?.();
         } finally {
             this._busy = false;
@@ -1063,6 +1167,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _afterStep(): void {
+        this._maybeOpenTacticReplace();
         this._maybePromptSummerCamp();
         this._refreshSession();
         // 先收起打斷彈窗（結業時不能讓它壓在結業結算彈窗下面）
@@ -1078,6 +1183,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 學識點帳本：入口鈕切換（open 有給就設為該值） */
     public toggleLedger(open?: boolean): void {
         this._ledgerOpen = open ?? !this._ledgerOpen;
+        if (this._ledgerOpen) this._markOnboarding('ledger');
         this._refreshSession();
     }
 
@@ -1174,6 +1280,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode === 'graduated') { this.closeAll(); this._deps.onChanged?.(); return; }
         if (this._mode !== 'settling') return;
         this._busy = true;
+        const settledTurn = this._settle?.turn ?? null;
         try {
             const snap = this._manager.acknowledge();
             await this._persistQuiet();
@@ -1183,6 +1290,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._busy = false;
         }
         this._afterStep();
+        if (settledTurn !== null) this._maybeOpenProgressReview(settledTurn);
     }
 
     /** A／B 按鈕：待處理的是季事件就結算打斷點（選 A 或 B），否則照潁川事件走 */
@@ -1226,6 +1334,200 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         await this.resolveInterrupt(option);
     }
 
+    // ───────────── flowwire2：進度評量、支援編組、季初機遇換法、童言 ─────────────
+
+    /** 第 6、12、24、30 回合結束（確認結算）後開進度評量面板；期中、結業回合由 shouldShowProgressReview 排除 */
+    private _maybeOpenProgressReview(settledTurn: number): void {
+        const host = this._reviewHost;
+        const snap = this._snapshot();
+        if (!host || !snap || snap.graduated || !shouldShowProgressReview(settledTurn)) return;
+        const model = buildAcademyProgressReviewViewModel({
+            currentTurn: settledTurn,
+            stats: snap.stats,
+            turnTotalHistory: snap.turnTotalHistory,
+            midtermMissed: snap.midtermMissed,
+        });
+        this._deps.apply(host, academyProgressReviewView(model, this._lookup));
+        this._reviewOpen = true;
+        host.node.active = true;
+        this._deps.bringToFront(host);
+    }
+
+    /** 進度評量面板的確定鍵：只收起面板，不動存檔 */
+    public closeProgressReview(): void {
+        const host = this._reviewHost;
+        if (!host || !this._reviewOpen) return;
+        pressAcademyProgressReviewConfirm(() => {
+            this._reviewOpen = false;
+            host.node.active = false;
+        });
+    }
+
+    /** 進度評量面板目前是否顯示 */
+    public get progressReviewOpen(): boolean {
+        return this._reviewOpen;
+    }
+
+    /**
+     * 入學前開支援編組：要有編組宿主與輸入才會開，開了回 true（呼叫端據此先不入學）。
+     * 初始格子帶入目前選好的教官；借用格從空開始。
+     */
+    public openSupportFormation(): boolean {
+        const host = this._formationHost;
+        const child = this._currentChild();
+        const input = host && child ? this._deps.supportFormationInput?.(child.id) ?? null : null;
+        if (!host || !input) return false;
+        let state = createEmptyAcademySupportFormation();
+        for (const card of this._chosenMentors()) state = applyAcademySupportOwnPick(state, card.sourceGeneralId);
+        this._formation = { state, input };
+        this._refreshFormation();
+        host.node.active = true;
+        this._deps.bringToFront(host);
+        return true;
+    }
+
+    private _formationModel(): ReturnType<typeof buildAcademySupportFormationModel> | null {
+        const f = this._formation;
+        return f ? buildAcademySupportFormationModel(f.input, f.state) : null;
+    }
+
+    private _refreshFormation(): void {
+        const model = this._formationModel();
+        if (this._formationHost && model) this._deps.apply(this._formationHost, academySupportFormationView(model, this._lookup));
+    }
+
+    private _editFormation(edit: (state: Readonly<AcademySupportFormationState>) => AcademySupportFormationState): void {
+        const f = this._formation;
+        if (!f) return;
+        f.state = edit(f.state);
+        this._refreshFormation();
+    }
+
+    /** 左欄點第 index 張自有支援卡：放進第一個空格，再點取下 */
+    public pickSupportOwn(index: number): void {
+        const row = this._formationModel()?.ownRows[index];
+        if (row) this._editFormation((state) => applyAcademySupportOwnPick(state, row.generalId));
+    }
+
+    /** 中欄點第 index 位借用候選：不能借的不動 */
+    public pickSupportBorrow(index: number): void {
+        const model = this._formationModel();
+        const row = model?.borrowRows[index];
+        if (model && row) this._editFormation((state) => applyAcademySupportBorrowPick(state, model, row.candidate.cardKey));
+    }
+
+    public closeSupportFormation(): void {
+        this._formation = null;
+        if (this._formationHost) this._formationHost.node.active = false;
+    }
+
+    /**
+     * 編組確定：編組不合法不動作。合法時把自有格換成教官編成、通知宿主登記借用，再接著入學。
+     * 自有格裡找不到對應教官卡的武將略過；全部對不上就沿用原本的編成。
+     */
+    public async confirmSupportFormation(): Promise<boolean> {
+        const f = this._formation;
+        const model = this._formationModel();
+        if (!f || !model) return false;
+        let confirmed: AcademySupportFormationState | null = null;
+        if (!pickAcademySupportConfirm(model, f.state, (state) => { confirmed = state; }) || !confirmed) return false;
+        const picked = (confirmed as AcademySupportFormationState).ownSlots.map((gid) => this._candidates.find((c) => c.sourceGeneralId === gid)?.uid ?? null);
+        if (picked.some((uid) => uid !== null)) this._deck = sanitizeMentorDeck(picked, this._candidates);
+        this._deps.onSupportFormationConfirm?.(confirmed);
+        this.closeSupportFormation();
+        this._formationConfirmed = true;
+        try {
+            return await this.enroll();
+        } finally {
+            this._formationConfirmed = false;
+        }
+    }
+
+    /** 季初機遇抽到新戰法但戰法格已滿（快照有待決替換）時，在可操作回合開換法視窗；同一份待決只開一次 */
+    private _maybeOpenTacticReplace(): void {
+        const host = this._replaceHost;
+        const snap = this._snapshot();
+        const pending = snap?.opportunityPending;
+        // 保底：沒有換法宿主就沒人能回答，待決會一直擋住之後所有季初機遇；視同放棄，保留原本戰法
+        if (!host && snap && pending && this._mode === 'idle' && !this._replaceAutoGiveUp) {
+            this._replaceAutoGiveUp = true;
+            void this._resolveOpportunityReplace(null).finally(() => { this._replaceAutoGiveUp = false; });
+            return;
+        }
+        if (!host || !snap || !pending || this._replace || this._mode !== 'idle') return;
+        const entry = (id: string): { id: string; nameKey: string } => ({ id, nameKey: TACTIC_NAME_KEY_PREFIX + id });
+        this._replace = createAcademyTacticReplaceController(
+            { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
+            (replaceId) => { void this._resolveOpportunityReplace(replaceId); },
+        );
+        const lookup = this._lookup;
+        const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
+            ? this._deps.tacticName?.(key.slice(TACTIC_NAME_KEY_PREFIX.length)) ?? key.slice(TACTIC_NAME_KEY_PREFIX.length)
+            : lookup(key);
+        this._deps.apply(host, academyTacticReplaceView(
+            { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
+            named,
+        ));
+        host.node.active = true;
+        this._deps.bringToFront(host);
+    }
+
+    /** 換法視窗點第 index 列：換掉那一門 */
+    public pickTacticReplace(index: number): void {
+        const id = this._snapshot()?.opportunityPending?.currentTactics[index];
+        if (id !== undefined) this._replace?.pick(id);
+    }
+
+    /** 換法視窗的放棄鈕：保留原本的戰法 */
+    public giveUpTacticReplace(): void {
+        this._replace?.giveUp();
+    }
+
+    /** 玩家決定後：呼叫 resolveOpportunityReplace 改寫已確認紀錄、落盤；失敗就還原並重開視窗 */
+    private async _resolveOpportunityReplace(replaceTacticId: string | null): Promise<void> {
+        const record = this._store.read();
+        this._replace = null;
+        if (this._replaceHost) this._replaceHost.node.active = false;
+        if (!record) return;
+        try {
+            this._store.replace({ ...record, committed: resolveOpportunityReplace(record.committed, replaceTacticId) });
+            await this._persist();
+        } catch (err) {
+            this._store.replace(record);
+            this._notice = this._t('sess.err.action', (err as Error)?.message ?? String(err));
+            this._deps.toast(this._notice);
+            this._maybeOpenTacticReplace();
+            this._refreshSession();
+            return;
+        }
+        this._deps.onChanged?.();
+        this._refreshSession();
+    }
+
+    /** 這一步算哪一種童言事件：訓練失敗、外出、期中或結業考評；其餘不觸發 */
+    private _kidQuoteEventOf(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): KidQuoteEvent | null {
+        if (action.actionType === 'OUTING') return 'outing';
+        if (action.actionType === 'TRAIN') return getAcademyLastTrainFx(next)?.failed ? 'trainingFail' : null;
+        if (action.actionType === 'RESOLVE_INTERRUPT' && (prev.pendingInterrupt === 'MIDTERM' || prev.pendingInterrupt === 'GRADUATION')) return 'exam';
+        return null;
+    }
+
+    /** 回合結算後擲童言（#3920）；收藏是附加內容，任何失敗都不擋修業 */
+    private async _rollKidQuote(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): Promise<void> {
+        const quote = this._deps.kidQuote;
+        const event = quote ? this._kidQuoteEventOf(action, prev, next) : null;
+        if (!quote || event === null) return;
+        try {
+            const raw = this._deps.studentPersonality?.(next.childId) ?? '';
+            const personality = (KID_QUOTE_PERSONALITIES.indexOf(raw) >= 0 ? raw : KID_QUOTE_PERSONALITIES[0]) as GeneralPersonalityType;
+            const result = rollKidQuoteTrigger(
+                { event, personality, worldSeed: this._worldSeed, childId: next.childId, incarnation: quote.incarnation?.() ?? 0, round: prev.currentTurn, owners: quote.owners(next.childId) },
+                quote.state(), quote.def(), quote.candidates(), quote.config(),
+            );
+            for (const write of result.writes) await quote.collect(write);
+        } catch { /* 童言收錄失敗不影響修業 */ }
+    }
+
     /** 暫離：結算中先確認紀錄（正常離開不算異常中斷），修業進度保留，大廳有入口可回來 */
     public async leave(): Promise<void> {
         if (this._mode === 'settling') await this.confirm();
@@ -1240,6 +1542,34 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
         });
+    }
+
+    /** 新手按鈕高亮：目前該框哪顆按鈕（PROG-2-11725）；舊存檔 onboardingDone 缺值視為全部完成，不打擾 */
+    private _onboardingHint(snap: Readonly<AcademyStateSnapshot>): AcademyOnboardingHint | null {
+        if (this._mode !== 'idle') return null;
+        const record = this._store.read();
+        if (!record) return null;
+        return pickOnboardingHint({
+            turn: snap.currentTurn,
+            snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX },
+            onboardingDone: record.onboardingDone as readonly string[],
+        });
+    }
+
+    /** 玩家做了該步驟要教的事：標記完成（只改記憶體紀錄，隨下次存檔落盤，不彈存檔提示） */
+    private _markOnboarding(stepId: string): void {
+        const record = this._store.read();
+        if (!record?.onboardingDone) return;
+        const next = markOnboardingStepDone(record.onboardingDone, stepId);
+        if (next.length === record.onboardingDone.length) return;
+        this._store.write({ ...record, onboardingDone: next });
+    }
+
+    /** 做了動作之後：訓練／休息標記對應步驟；沒有按鈕可按的說明步驟（心情條、期中條）看過一次就算完成 */
+    private _markOnboardingForAction(action: AcademyActionPayload, hint: AcademyOnboardingHint | null): void {
+        if (action.actionType === 'TRAIN') this._markOnboarding('train');
+        else if (action.actionType === 'REST') this._markOnboarding('rest');
+        if (hint && ['midterm', 'mood', 'midtermbar'].includes(hint.stepId)) this._markOnboarding(hint.stepId);
     }
 
     /**

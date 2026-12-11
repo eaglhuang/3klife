@@ -600,6 +600,8 @@ export class BattleScene extends Component {
           this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
           this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
         }
+        // 開戰白話目標（PROG-2-11709）：守滿回合退兵算勝，只是說明，勝負規則不變
+        this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.goal_toast', String(GAME_CONFIG.TUTORIAL_TURN_LIMIT)), 5, { surviveOverlay: true });
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -745,6 +747,8 @@ export class BattleScene extends Component {
       // 再戰實跑掛鉤（PROG-2-10490）：強制我方勝利（走正式結算路徑）、讀出主將／虎符手牌實例／出征帳本
       g.__qaForceVictory = () => (this.ctrl ? this.ctrl.qaForcePlayerVictory() : null);
       g.__qaForceDefeat = () => (this.ctrl ? this.ctrl.qaForcePlayerDefeat() : null);
+      // 精力提示實跑（PROG-2-11635）：設我方主將精力並發出精力變化事件
+      g.__qaSetPlayerVitality = (v: number) => (this.ctrl ? this.ctrl.qaSetPlayerVitality(Number(v)) : null);
       g.__qaBattleState = () => {
         const sortie = this.ctrl?.getSortieState?.() ?? null;
         const cards = (((this.battleScenePanel as any)?.tigerTallyComposite?._cards) ?? []) as any[];

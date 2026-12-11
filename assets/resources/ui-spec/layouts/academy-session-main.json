@@ -808,8 +808,8 @@
                 "widget": {
                   "left": "3%",
                   "right": "3%",
-                  "top": "3%",
-                  "bottom": "67%"
+                  "top": "17%",
+                  "bottom": "60%"
                 },
                 "children": [
                   {
@@ -3616,6 +3616,60 @@
                 "styleSlot": "academy.ux.label.btnInk"
               }
             ]
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "TutorialHighlight",
+        "id": "tutorialHighlight",
+        "active": false,
+        "width": 240,
+        "height": 88,
+        "children": [
+          {
+            "type": "panel",
+            "name": "HighlightTop",
+            "widget": {
+              "top": 0,
+              "left": 0,
+              "right": 0
+            },
+            "height": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
+          },
+          {
+            "type": "panel",
+            "name": "HighlightBottom",
+            "widget": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "height": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
+          },
+          {
+            "type": "panel",
+            "name": "HighlightLeft",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "width": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
+          },
+          {
+            "type": "panel",
+            "name": "HighlightRight",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "right": 0
+            },
+            "width": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
           }
         ]
       }
