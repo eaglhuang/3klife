@@ -94,8 +94,9 @@ export function academySummerEventPopupView(
         summerEventLine: textOf(lookup, model.lineKey),
         summerEventStatsTitle: textOf(lookup, `${K}statsTitle`),
         summerEventStats: statLines.length > 0 ? statLines.join('　') : textOf(lookup, `${K}noStats`),
-        summerEventMoodTitle: textOf(lookup, `${K}moodTitle`),
-        summerEventMood: signed(model.moodDelta),
+        // 心情沒有變化時不顯示這一列（避免畫面出現孤單的「0」）
+        summerEventMoodTitle: model.moodDelta === 0 ? '' : textOf(lookup, `${K}moodTitle`),
+        summerEventMood: model.moodDelta === 0 ? '' : signed(model.moodDelta),
         summerEventConfirmLabel: textOf(lookup, `${K}confirm`),
     };
     return {

@@ -9,7 +9,7 @@
  * Unity 對照：像一個 Installer／Factory，把場景裡散落的依賴組成一個設定物件交給 Presenter。
  */
 import type { AcademyBorrowGroupRules } from '../../core/systems/nurture/AcademyBorrowCandidates';
-import { borrowedCardKeyOf, commitBorrow, createEmptyAcademyBorrowLedger, type AcademyBorrowLedger, type AcademyBorrowRules, type BorrowableGeneralSnapshot } from '../../core/systems/nurture/AcademyBorrowedSupport';
+import { borrowedCardKeyOf, commitBorrow, createEmptyAcademyBorrowLedger, normalizeAcademyBorrowLedger, type AcademyBorrowLedger, type AcademyBorrowRules, type BorrowableGeneralSnapshot } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import type { NpcFriendMentor } from '../../core/systems/NpcFriendMentor';
 import type { AcademyKidQuoteTriggerConfig, KidQuoteCandidate } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
 import { whimsyCollectionOwners } from '../../core/systems/nurture/AcademyWhimsy';
@@ -73,10 +73,11 @@ export function npcFriendSnapshots(friends: readonly NpcFriendMentor[]): Borrowa
 
 /**
  * 借用紀錄：編組確定時把借用格記進帳本（同一學年次數與同卡冷卻由 commitBorrow 把關）。
- * 帳本只存在本次遊戲（記憶體）；借不成（規則擋下）時不記。
+ * 帳本由宿主存檔：initial 帶入讀檔後的帳本，每次記帳成功呼叫 onChange 讓宿主寫回學府存檔（PROG-2-11766）；
+ * 借不成（規則擋下）時不記。
  */
-export function createBorrowRecorder(opts: Pick<SupportFormationWiringOptions, 'rules' | 'snapshots' | 'borrowerId' | 'turn'>): { ledger(): AcademyBorrowLedger; onConfirm(state: Readonly<AcademySupportFormationState>): void } {
-    let ledger = createEmptyAcademyBorrowLedger();
+export function createBorrowRecorder(opts: Pick<SupportFormationWiringOptions, 'rules' | 'snapshots' | 'borrowerId' | 'turn'> & { initial?: AcademyBorrowLedger; onChange?(ledger: AcademyBorrowLedger): void }): { ledger(): AcademyBorrowLedger; onConfirm(state: Readonly<AcademySupportFormationState>): void } {
+    let ledger = opts.initial ? normalizeAcademyBorrowLedger(opts.initial) : createEmptyAcademyBorrowLedger();
     return {
         ledger: () => ledger,
         onConfirm: (state) => {
@@ -84,7 +85,10 @@ export function createBorrowRecorder(opts: Pick<SupportFormationWiringOptions, '
             const snapshot = opts.snapshots().find((s) => borrowedCardKeyOf(s.ownerId, s.generalId) === state.borrowedCardKey);
             if (!snapshot) return;
             const outcome = commitBorrow(ledger, opts.rules, { borrowerId: opts.borrowerId(), snapshot, turn: opts.turn() });
-            if (outcome) ledger = outcome.ledger;
+            if (outcome) {
+                ledger = outcome.ledger;
+                opts.onChange?.(ledger);
+            }
         },
     };
 }

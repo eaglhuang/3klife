@@ -13,7 +13,7 @@ import { aiDiplomacyIntents, applyRelationEvent } from './RivalAiDiplomacy';
 import { nationDef, type NationState, type RivalProposal, type RivalWorld } from './RivalNations';
 import { PROPOSAL_TUNING, formatRivalProposal } from './RivalProposals';
 import { formatNationFallen, formatNationBetrayal, formatRaid } from './RivalRulerLines';
-import type { LordPersonality } from './WorldStageTypes';
+import type { LordAxis, LordPersonality } from './WorldStageTypes';
 
 export const RAID_TUNING = Object.freeze({
     intervalSeasons: 6,
@@ -53,12 +53,25 @@ function strongestOf(nations: readonly NationState[]): NationState {
     return nations.reduce((best, n) => (n.troops > best.troops ? n : best));
 }
 
-function proposalFrom(kinds: readonly string[], player: RivalEventPlayer): RivalProposal | null {
-    if (kinds.includes('PROPOSE_ALLIANCE')) return { kind: 'ALLIANCE' };
-    if (kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood) {
-        return { kind: 'TRADE', giveGold: PROPOSAL_TUNING.tradeGiveGold, askFood: PROPOSAL_TUNING.tradeAskFood };
+/**
+ * 暫定（可逆）：同時可結盟又可交易時，貪婪明顯高於榮譽的諸侯改提交易（貪婪 - 榮譽 ≥ 門檻）。
+ * 缺性格或軸值 50／50 時差為 0，維持原本優先結盟。
+ */
+export const PROPOSAL_CHOICE_TUNING = Object.freeze({ greedOverHonorMin: 20 });
+
+export function prefersTradeOverAlliance(axes: Partial<Readonly<Record<LordAxis, number>>> | undefined): boolean {
+    const greed = axes?.greed ?? 50;
+    const honor = axes?.honor ?? 50;
+    return greed - honor >= PROPOSAL_CHOICE_TUNING.greedOverHonorMin;
+}
+
+function proposalFrom(kinds: readonly string[], player: RivalEventPlayer, axes?: Partial<Readonly<Record<LordAxis, number>>>): RivalProposal | null {
+    const tradeOk = kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood;
+    const trade: RivalProposal = { kind: 'TRADE', giveGold: PROPOSAL_TUNING.tradeGiveGold, askFood: PROPOSAL_TUNING.tradeAskFood };
+    if (kinds.includes('PROPOSE_ALLIANCE')) {
+        return tradeOk && prefersTradeOverAlliance(axes) ? trade : { kind: 'ALLIANCE' };
     }
-    return null;
+    return tradeOk ? trade : null;
 }
 
 export function resolveRivalPlayerEvents(
@@ -88,7 +101,7 @@ export function resolveRivalPlayerEvents(
         }
         const current = nation.allied && nation.proposal?.kind === 'ALLIANCE' ? withoutProposal(nation) : nation;
         if (proposed || current.proposal || season < (current.proposalBlockedUntil ?? 0)) return current;
-        const proposal = proposalFrom(intents.map((intent) => intent.kind), player);
+        const proposal = proposalFrom(intents.map((intent) => intent.kind), player, personalities?.[nation.id]?.axes);
         if (!proposal) return current;
         proposed = true;
         notices.push(`${formatRivalProposal(current.id, proposal)}（請到外交畫面回覆）`);

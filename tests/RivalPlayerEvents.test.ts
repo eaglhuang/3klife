@@ -1,6 +1,6 @@
 import { TestSuite, assert } from './TestRunner';
 import { advanceRivalSeason, createRivalWorld, normalizeRivalWorld, type NationState, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
-import { RAID_TUNING, raidScaleOf, resolveRivalPlayerEvents } from '../assets/scripts/core/systems/RivalPlayerEvents';
+import { RAID_TUNING, prefersTradeOverAlliance, raidScaleOf, resolveRivalPlayerEvents } from '../assets/scripts/core/systems/RivalPlayerEvents';
 
 const PLAYER = { troops: 1000, food: 500 };
 
@@ -75,6 +75,22 @@ export function createRivalPlayerEventsSuite(): TestSuite {
         const world = withNation('wei', { territories: 0, fallen: true, atWar: true, relation: -100 });
         const tick = advanceRivalSeason(world, () => 0, { troops: 0, food: 0, gold: 0 });
         assert.isFalse(tick.events.some((event) => event.nationId === 'wei'));
+    });
+
+    suite.test('貪婪明顯高於榮譽的諸侯，同時可結盟與交易時改提交易；預設軸仍結盟', () => {
+        const base = createRivalWorld();
+        const shuBase = base.nations.find((n) => n.id === 'shu') as NationState;
+        const world = withNation('shu', { relation: 50, resources: { ...shuBase.resources!, gold: 5000 } });
+        const rich = { troops: 1000, food: 1000 };
+        const axes = (greed: number, honor: number) => ({ aggression: 50, ambition: 50, greed, honor, cunning: 50, charm: 50, caution: 50 });
+        const greedy = { shu: { rulerName: '劉備', axes: axes(90, 40) } } as unknown as Parameters<typeof resolveRivalPlayerEvents>[4];
+        const neutral = { shu: { rulerName: '劉備', axes: axes(50, 50) } } as unknown as Parameters<typeof resolveRivalPlayerEvents>[4];
+        assert.equals('TRADE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, greedy).world, 'shu').proposal?.kind);
+        assert.equals('ALLIANCE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, neutral).world, 'shu').proposal?.kind);
+        assert.equals('ALLIANCE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0).world, 'shu').proposal?.kind);
+        assert.isFalse(prefersTradeOverAlliance(undefined));
+        assert.isFalse(prefersTradeOverAlliance(axes(60, 50)));
+        assert.isTrue(prefersTradeOverAlliance(axes(70, 50)));
     });
 
     suite.test('滅亡狀態可存讀檔', () => {

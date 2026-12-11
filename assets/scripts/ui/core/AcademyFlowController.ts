@@ -308,6 +308,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _settle: AcademySettleSummary | null = null;
     private _picked: number[] = [];
     private _busy = false;
+    /** 入學畫面上剛點過的未開放學府（連點防重入）；點回潁川或重開入學畫面就清掉 */
+    private _soonPicked: number | null = null;
     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
     private _interruptHost: H | null = null;
     /** 打斷彈窗中玩家點選、尚未確認的選項（選擇型才會用到） */
@@ -524,6 +526,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!host) return;
         if (this._sessionHost) this._sessionHost.node.active = false;
         this._notice = '';
+        this._soonPicked = null;
         this._controlMode = AcademyControlMode.MANUAL;
         await this._loadMentors();
         host.node.active = true;
@@ -534,6 +537,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public async selectChild(step: number): Promise<void> {
         this._childIndex += step;
         this._notice = '';
+        this._soonPicked = null;
         this._deck = null;
         await this._loadMentors();
         this._refreshEnroll();
@@ -542,7 +546,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public pickAcademy(index: number): void {
         if (index === 0) {
             this._notice = '';
+            this._soonPicked = null;
         } else {
+            // 學府選擇畫面是純函式、每次點選都回呼：連點同一所未開放學府只提示一次（防重入在這裡擋）
+            if (this._soonPicked === index) return;
+            this._soonPicked = index;
             const names = ['', 'youzhou', 'jiangdong', 'luoyang', 'longzhong'];
             const name = academyTextOf(this._lookup, `${K}name.${names[index]}`);
             this._notice = this._t('soon_toast', name);
