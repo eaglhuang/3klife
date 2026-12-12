@@ -5,6 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import {
     ACADEMY_INSPIRATION_CONFIG,
     applyInspirationGrowth,
+    combineGrowthMultiplierPct,
     inspirationFlashChance,
     inspirationFlashLine,
     rollInspiration,
@@ -109,6 +110,9 @@ export function createAcademyInspirationFlashSuite(): TestSuite {
         const miss = { triggered: false, chancePermille: 0, appliedConditionIds: [], growthMultiplierPct: 100, lineKey: null };
         assert.equals(14, applyInspirationGrowth(7, hit));
         assert.equals(7, applyInspirationGrowth(7, miss));
+        assert.equals(200, combineGrowthMultiplierPct(200, 150, 100), '多來源取最大不相乘');
+        assert.equals(100, combineGrowthMultiplierPct(), '無來源為 100');
+        assert.isTrue(cfg.maxChancePermille <= 80, 'review16：上限不超過 8%');
         assert.equals(0, applyInspirationGrowth(0, hit));
     });
 
