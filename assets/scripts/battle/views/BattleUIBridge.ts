@@ -1415,6 +1415,8 @@ export class BattleUIBridge {
       this._enqueueCombatVisual(`general-dodge:${data.faction}`, async () => {
         c.unitRenderer?.playGeneralDodge?.(data.faction);
         c.unitRenderer?.playGeneralMissFloat?.(data.faction);
+        // 主將閃避也要有閃避音（小兵落空已有，這裡原本是無聲）
+        playBattleAudio(BATTLE_AUDIO_CUE.unitDodge);
         UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-dodge start faction=${data.faction}`);
         // 閃避：只借 recoil 的等待節奏，不閃白、不抖
         await c.unitRenderer?.playGeneralHitAnimationAsync(data.faction, data.attackerId || null, { silent: true });
