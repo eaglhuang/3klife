@@ -409,6 +409,8 @@
   "battle.duel.challenge.hint": "受ければ一騎打ち、断れば全軍の攻撃と体力が半減。",
   "battle.duel.challenge.accept": "受ける",
   "battle.duel.challenge.reject": "断る",
+  "battle.duel.skip": "スキップ",
+  "battle.duel.log.panel_failed": "一騎討ちの招待画面を表示できなかったため、自動で受諾しました",
   "battle.log.turn_start": "第{0}ターン開始、兵糧 {1}",
   "battle.log.restart": "再開：第{0}ターン、兵糧 {1}",
   "battle.tutorial.turn_limit": "初戦チュートリアルは最大{0}ターン。最後まで守れば敵軍は退却し、味方の勝利。いつでも撤退できます。",

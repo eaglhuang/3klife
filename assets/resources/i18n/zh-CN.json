@@ -419,6 +419,8 @@
   "battle.duel.challenge.hint": "接受可一决雌雄，拒绝则全军攻击与生命减半。",
   "battle.duel.challenge.accept": "接受",
   "battle.duel.challenge.reject": "拒绝",
+  "battle.duel.skip": "跳过",
+  "battle.duel.log.panel_failed": "单挑邀请窗口无法显示，已自动接受单挑",
   "battle.log.turn_start": "第 {0} 回合开始，粮草 {1}",
   "battle.log.restart": "重新开始：第 {0} 回合，粮草 {1}",
   "battle.tutorial.turn_limit": "首战教学最多 {0} 回合；守到最后敌军会自行退兵，算我方获胜。也可随时点“退出”，于设定确认撤退。",
