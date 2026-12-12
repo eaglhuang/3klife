@@ -89,6 +89,7 @@ const PAIR_GROUPS = [['meet', '兩人碰面時打招呼'], ['banter', '互相調
 const OS_SCENES = ['剛睜眼發現自己穿著古裝', '被人叫「主公」時不知所措', '第一次吃古代的飯', '看到城門口大排長龍', '被迫學騎馬', '看見手機沒訊號想滑手機的習慣動作', '半夜睡不著想念外送', '被武將誇獎時心虛', '看武將打架在心裡配音', '收到禮物不知該不該收', '上朝時想打哈欠', '被問天下大事只能裝懂', '逛市集比價的職業病', '洗澡很不方便', '點名遲到的社畜反射', '看到美人緊張', '被叫去學府看小孩上課', '戰場上腿軟', '打贏之後想自拍', '打輸之後想按重來鍵', '誤把古人當成演員', '想念咖啡', '想念冷氣', '想念沙發', '想念充電器', '被問從哪裡來要編理由', '不小心說溜嘴現代詞又硬拗', '看公文想開 Excel', '被迫寫字用毛筆', '看到諸葛亮覺得是天才', '看到呂布覺得好像動作片主角', '看到曹操覺得是頂級老闆', '半夜聽見遠處笛聲', '下雨天出不了門', '過年想念紅包', '被武將拉著喝酒', '被小孩問問題答不上來', '被叫去審案', '收到一堆待辦事項', '終於習慣古代生活的瞬間'];
 
 const AFF_FILES = ['greet', 'mission_done', 'mission_fail', 'request', 'thanks'];
+const AFF_COUNT = { greet: { stranger: 3, acquaint: 3, friend: 3, close: 3 }, mission_done: { stranger: 3, acquaint: 3, friend: 3, close: 3 }, mission_fail: {}, request: {}, thanks: {} };
 const AFF_FILE_DESC = { greet: '見面打招呼', mission_done: '主公交辦的任務完成後回報', mission_fail: '任務沒做成，不好意思地回報', request: '請主公幫一個小忙', thanks: '感謝主公' };
 const AFF_STAGES = [['stranger', '還很陌生'], ['acquaint', '點頭之交'], ['friend', '已是朋友'], ['close', '非常親近信任']];
 const GIFT_TAGS = [['book', '書籍'], ['document', '文書卷宗'], ['horse', '馬匹'], ['meat', '肉食'], ['music', '樂器樂譜'], ['tea', '茶葉茶具'], ['weapon', '兵器'], ['wine', '酒']];
@@ -449,7 +450,7 @@ function cmdApply(o) {
       writeJson(f, j);
     }
   } else if (o.cat === 'newgen') {
-    const get = (cell, key, loc) => { const zh = (cell.lines || {})[key]; const tr = (cell.tr || {})[key]; if (!zh || !zh.length) return null; const a = loc === 'zh-TW' ? zh : tr && tr[loc]; return a && a.length === zh.length ? a : null; };
+    const get = (cell, key, loc) => { const zh = (cell.lines || {})[key]; const tr = (cell.tr || {})[key]; if (!zh || !zh.length) return null; const a = loc === 'zh-TW' ? zh : tr && tr[loc]; if (!(a && a.length === zh.length)) return null; if (['zh-CN', 'en', 'ja'].some((l) => !tr || !tr[l] || tr[l].length !== zh.length)) return null; return a; };
     const byGen = {};
     for (const [id, cell] of Object.entries(state.cells)) { const gid = id.split('__')[1]; (byGen[gid] = byGen[gid] || []).push(cell); }
     const upd = (file, fn) => { const f = path.join(DATA, file); if (!fs.existsSync(f)) return; const j = readJson(f); fn(j); writeJson(f, j); };
@@ -457,8 +458,8 @@ function cmdApply(o) {
       for (const fl of AFF_FILES) upd('affinity-lines/' + loc + '/' + fl + '.json', (j) => {
         for (const [gid, cells] of Object.entries(byGen)) {
           const obj = {}; let ok = true;
-          for (const [st] of AFF_STAGES) { let a = null; for (const c of cells) a = a || get(c, 'aff.' + fl + '.' + st, loc); if (!a) ok = false; obj[st] = a; }
-          if (ok) { j[gid] = obj; if (loc === 'zh-TW') added += 8; }
+          for (const [st] of AFF_STAGES) { let a = null; for (const c of cells) a = a || get(c, 'aff.' + fl + '.' + st, loc); if (!a) ok = false; else a = a.slice(0, AFF_COUNT[fl][st] || 2); obj[st] = a; }
+          if (ok) { j[gid] = fl.startsWith('mission') ? [obj.stranger[0], obj.acquaint[0], obj.friend[0], obj.close[0]].slice(0, fl === 'mission_done' ? 3 : 2) : obj; if (loc === 'zh-TW') added += 8; }
         }
       });
       for (const [sn] of SEASONS) upd('dialogue/season/' + loc + '/' + sn + '.json', (j) => {

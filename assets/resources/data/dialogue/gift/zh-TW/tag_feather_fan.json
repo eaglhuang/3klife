@@ -1,0 +1,50 @@
+{
+ "zhuge-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇！這把扇子我用慣了，多謝你想得周到。",
+    "羽扇輕搖，正好配我今日的謀算，謝謝你。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好扇子！輕輕一搖，風裡都帶著花香呢。",
+    "這羽扇真雅緻，我拿著它跳舞都更好看了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇輕巧，人家很喜歡，謝謝主角記得人家的喜好。",
+    "這把扇子好雅，夏日裡拿來扇風最合適呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sima-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇雖輕，卻能扇出一番道理，我收下了。",
+    "此扇甚好，正合我平日閒坐思量時用。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}
