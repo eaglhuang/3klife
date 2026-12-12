@@ -1,9 +1,9 @@
 {
-  "ui.academy.prayer.caption.sprint": "Final Sprint: Incense to Heaven",
-  "ui.academy.prayer.achv.none": "No minor achievements this year",
+  "ui.academy.prayer.caption.sprint": "Final Sprint: Incense",
+  "ui.academy.prayer.achv.none": "No minor wins this year",
   "ui.academy.prayer.settle.sum": "Five-stat total {0} → {1}",
-  "ui.academy.prayer.settle.final": "The final rating will be based on these current values",
-  "ui.academy.prayer.newyear.grad": "Graduation Ceremony",
+  "ui.academy.prayer.settle.final": "Final rating uses these current values",
+  "ui.academy.prayer.newyear.grad": "Graduation",
   "ui.academy.prayer.hint.wave3": "Hold 1 second to skip",
   "ui.academy.prayer.hint.default": "Hold to skip",
   "ui.academy.prayer.sprint.body": "Sprint training {0} times  Rings {1}\nRings over three years {2}\nFinal sprint: pray tonight and settle the three-year total",
