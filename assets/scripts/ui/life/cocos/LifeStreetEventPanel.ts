@@ -1,0 +1,211 @@
+// @spec-source → 武將生活圈「市井大街每日小事件」（肉鴿式三選一）
+/**
+ * LifeStreetEventPanel — 每日街頭小事面板（Cocos 畫面端）
+ *
+ * 狀態與抽選全在 ui/life/LifeStreetEventModel.ts（純邏輯）。這裡只負責：
+ *  - 進生活圈時依今天的日期抽一件（同一天不重抽）；已處理過就只顯示「明天再來」；
+ *  - 一頁：台詞＋3 個選項＋回應＋效果說明＋離開鈕；節點一次建好，之後只改文字與顯示；
+ *  - 版面以父節點相對位置定位（不寫死螢幕像素）；文字全走 i18n（t 由外部注入）；
+ *  - 結算交給 onOutcome（銀兩、好感、技能經驗由呼叫端套用），回傳 false 代表銀兩不夠、整件未生效。
+ * 存檔：狀態以 JSON 寫入注入的 storage（本機偏好，同生活圈首訪提示的做法）。
+ */
+import { _decorator, Color, Component, Label, Node } from 'cc';
+import streetEventJson from '../../../../resources/data/life-street-events.json';
+import {
+    LifeStreetEventModel, dayKeyOf, normalizeStreetEventState, validateStreetEventData,
+} from '../LifeStreetEventModel';
+import type { StreetEventData, StreetEventOutcome, StreetEventView } from '../LifeStreetEventModel';
+import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import type { Translate } from './LifePanelView';
+
+const C_SCRIM = new Color(0, 0, 0, 150);
+const C_PANEL = new Color(28, 32, 44, 250);
+const C_BTN = new Color(70, 110, 170, 255);
+const C_BTN_OFF = new Color(60, 64, 76, 255);
+const C_CLOSE = new Color(150, 70, 60, 255);
+const C_TEXT = new Color(255, 255, 255, 255);
+const C_SUB = new Color(190, 200, 220, 255);
+const C_GOLD = new Color(255, 214, 120, 255);
+
+const STREET_EVENT_DATA = streetEventJson as unknown as StreetEventData;
+/** 本機存檔鍵（每日一件的狀態） */
+export const STREET_EVENT_STORAGE_KEY = 'life.streetEvent.v1';
+
+const PANEL_W = 720;
+const PANEL_H = 580;
+const BTN_H = 56;
+const BTN_GAP = 14;
+const CHOICE_COUNT = 3;
+
+export interface StreetEventStorage {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+}
+
+export interface StreetEventOpenOpts {
+    t: Translate;
+    storage: StreetEventStorage | null;
+    nameOf: (generalId: string) => string;
+    /** 結算：回傳 false 代表銀兩不夠、整件未生效 */
+    onOutcome: (outcome: StreetEventOutcome) => Promise<boolean>;
+    /** 預設用本地日期；測試或特殊情境可注入 */
+    dayKey?: string;
+}
+
+const { ccclass } = _decorator;
+
+@ccclass('LifeStreetEventPanel')
+export class LifeStreetEventPanel extends Component {
+    private t: Translate = (k) => k;
+    private nameOf: (generalId: string) => string = (id) => id;
+    private onOutcome: (outcome: StreetEventOutcome) => Promise<boolean> = async () => true;
+    private storage: StreetEventStorage | null = null;
+    private model: LifeStreetEventModel = new LifeStreetEventModel(STREET_EVENT_DATA);
+    private view: StreetEventView | null = null;
+
+    private titleLb!: Label;
+    private lineLb!: Label;
+    private replyLb!: Label;
+    private hintLb!: Label;
+    private choiceBtns: Node[] = [];
+    private choiceLbs: Label[] = [];
+
+    /**
+     * 開啟「今天的街頭小事」：抽件（或讀回今天已抽的那件）並顯示。
+     * 資料不合法或沒有可用的存檔環境時回傳 null（不擋住生活圈其他功能）。
+     */
+    public static openToday(parent: Node, opts: StreetEventOpenOpts): LifeStreetEventPanel | null {
+        if (validateStreetEventData(STREET_EVENT_DATA).length > 0) return null;
+        const node = newUiNode('LifeStreetEventPanel', parent);
+        const panel = node.addComponent(LifeStreetEventPanel);
+        panel.build(node, opts);
+        panel.showDay(opts.dayKey ?? dayKeyOf(new Date()));
+        return panel;
+    }
+
+    /** 節點一次建好；之後只改文字與顯示。 */
+    private build(root: Node, opts: StreetEventOpenOpts): void {
+        this.t = opts.t;
+        this.nameOf = opts.nameOf;
+        this.onOutcome = opts.onOutcome;
+        this.storage = opts.storage;
+        this.model = new LifeStreetEventModel(STREET_EVENT_DATA, this.loadState());
+
+        const scrim = makeBox(root, 'Scrim', C_SCRIM);
+        placeBox(scrim, 0, 0, 4000, 4000);
+        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+
+        const panel = makeBox(root, 'Panel', C_PANEL);
+        placeBox(panel, 0, 0, PANEL_W, PANEL_H);
+
+        this.titleLb = this.addText(panel, 'Title', 0, PANEL_H / 2 - 40, PANEL_W - 60, 44, 26, C_GOLD);
+        this.titleLb.string = this.t('life.street_event.title');
+        this.lineLb = this.addText(panel, 'Line', 0, 150, PANEL_W - 60, 120, 24, C_TEXT);
+        this.replyLb = this.addText(panel, 'Reply', 0, 50, PANEL_W - 60, 50, 22, C_SUB);
+        this.hintLb = this.addText(panel, 'Hint', 0, -4, PANEL_W - 60, 28, 20, C_GOLD);
+
+        for (let i = 0; i < CHOICE_COUNT; i++) {
+            const btn = makeBox(panel, `Choice${i}`, C_BTN);
+            placeBox(btn, 0, -70 - i * (BTN_H + BTN_GAP), PANEL_W - 80, BTN_H);
+            const lb = makeLabel(btn, 'Text', 24, C_TEXT);
+            fitLabel(lb, PANEL_W - 80, BTN_H, 16);
+            btn.active = false;
+            btn.on(Node.EventType.TOUCH_END, () => { void this.pick(i); });
+            this.choiceBtns.push(btn);
+            this.choiceLbs.push(lb);
+        }
+
+        const closeBtn = makeBox(panel, 'Close', C_CLOSE);
+        placeBox(closeBtn, 0, -PANEL_H / 2 + 28, 200, 44);
+        const closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
+        fitLabel(closeLb, 200, 44, 12);
+        closeLb.string = this.t('life.street_event.close');
+        closeBtn.on(Node.EventType.TOUCH_END, () => this.node.destroy());
+
+    }
+
+    private showDay(dayKey: string): void {
+        const view = this.model.drawForDay(dayKey);
+        this.saveState();
+        this.replyLb.string = '';
+        this.hintLb.string = '';
+        if (!view) {
+            this.view = null;
+            this.lineLb.string = this.t('life.street_event.done');
+            this.setChoicesVisible(false);
+            return;
+        }
+        this.view = view;
+        this.lineLb.string = this.fillName(this.t(view.lineKey), view.generalId);
+        view.choices.forEach((c, i) => {
+            this.choiceLbs[i].string = this.t(c.labelKey);
+            this.choiceBtns[i].active = true;
+            setBoxColor(this.choiceBtns[i], C_BTN);
+        });
+        this.setChoicesVisible(true);
+    }
+
+    /** 點了第 i 個選項：結算、顯示回應與效果、交給呼叫端套用。 */
+    private async pick(index: number): Promise<void> {
+        if (!this.view) return;
+        const choice = this.view.choices[index];
+        if (!choice) return;
+        const outcome = this.model.choose(choice.id);
+        if (!outcome) return;
+        this.saveState();
+        this.view = null;
+        this.setChoicesVisible(false);
+        this.lineLb.string = '';
+        this.replyLb.string = this.fillName(this.t(outcome.replyKey), outcome.generalId);
+        this.hintLb.string = this.effectText(outcome);
+        const applied = await this.onOutcome(outcome);
+        if (!applied) this.hintLb.string = this.t('life.encounter.not_applied');
+    }
+
+    private setChoicesVisible(on: boolean): void {
+        for (let i = 0; i < CHOICE_COUNT; i++) {
+            this.choiceBtns[i].active = on;
+            if (on) setBoxColor(this.choiceBtns[i], C_BTN);
+            else setBoxColor(this.choiceBtns[i], C_BTN_OFF);
+        }
+    }
+
+    private fillName(text: string, generalId: string): string {
+        return text.replace(/\{name\}/g, this.nameOf(generalId));
+    }
+
+    private effectText(o: StreetEventOutcome): string {
+        const parts: string[] = [];
+        const f = o.effect.friendship ?? 0;
+        const s = o.effect.silver ?? 0;
+        if (f !== 0) parts.push(this.t('life.street_event.friendship', f > 0 ? `+${f}` : `${f}`));
+        if (s !== 0) parts.push(this.t('life.street_event.silver', s > 0 ? `+${s}` : `${s}`));
+        if (o.effect.skill) parts.push(this.t('life.street_event.skill_exp', `${o.effect.skill.exp}`));
+        return parts.join('　');
+    }
+
+    private loadState() {
+        try {
+            return normalizeStreetEventState(JSON.parse(this.storage?.getItem(STREET_EVENT_STORAGE_KEY) ?? 'null'));
+        } catch {
+            return normalizeStreetEventState(null);
+        }
+    }
+
+    private saveState(): void {
+        try {
+            this.storage?.setItem(STREET_EVENT_STORAGE_KEY, JSON.stringify(this.model.serialize()));
+        } catch {
+            // 存檔失敗不擋遊戲（下次進來會依狀態重抽或顯示已處理）
+        }
+    }
+
+    private addText(parent: Node, name: string, x: number, y: number, w: number, h: number, size: number, color: Color): Label {
+        const n = newUiNode(name, parent);
+        placeBox(n, x, y, w, h);
+        const lb = makeLabel(n, 'Text', size, color, 'center');
+        fitLabel(lb, w, h, 8);
+        lb.string = '';
+        return lb;
+    }
+}

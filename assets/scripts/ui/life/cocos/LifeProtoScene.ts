@@ -66,6 +66,8 @@ import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { GroceryShopPanel } from './GroceryShopPanel';
+import { LifeStreetEventPanel } from './LifeStreetEventPanel';
+import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import { festivalToday } from '../../../core/economy/GroceryStock';
@@ -446,6 +448,15 @@ export class LifeProtoScene extends Component {
             this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
             this.firstHint.layout(this.w, this.h);
             this.firstHint.show();
+        }
+        // 每天第一次進生活圈：市井大街小事（三選一；同一天不重抽）
+        if (!this.opts.visit) {
+            LifeStreetEventPanel.openToday(this.node, {
+                t: this.t,
+                storage: lifeHintStorage(),
+                nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? id,
+                onOutcome: (o) => this.applyStreetEvent(o),
+            });
         }
         (globalThis as Record<string, unknown>)['__lifeProto'] = {
             stats: () => this.stats(),
@@ -1264,6 +1275,22 @@ export class LifeProtoScene extends Component {
         const key = 'life.encounter.not_applied';
         const text = this.t(key);
         return text;
+    }
+
+    /** 街頭小事結算：銀兩與好感走偶遇同一條路徑（銀兩不夠整件不生效），技能經驗走修習入帳 */
+    private async applyStreetEvent(o: StreetEventOutcome): Promise<boolean> {
+        const session = services().session;
+        const f = o.effect.friendship ?? 0;
+        const s = o.effect.silver ?? 0;
+        if (f !== 0 || s !== 0) {
+            const r = await session.settleLifeEncounter({ sceneId: 'street', generalId: o.generalId, reply: '', effect: { friendship: f, silver: s } }, this.encounterSilverPort());
+            if (!r.ok) return false;
+        }
+        if (o.effect.skill) {
+            session.applyLifeSkillPractice(o.generalId, o.effect.skill.id, { game: o.effect.skill.id as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp });
+        }
+        await session.save();
+        return true;
     }
 
     /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */
