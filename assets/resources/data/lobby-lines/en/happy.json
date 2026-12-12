@@ -2,122 +2,290 @@
   "da-qiao": [
     "Haha, great mood today, even the ledgers look nicer!",
     "Heh, that job went smoothly, I'm feeling great!",
-    "Nice weather, good tea, life should be this easy."
+    "Nice weather, good tea, life should be this easy.",
+    "The thread colors came together so nicely today. It's made me feel all warm inside.",
+    "Everything at home is in perfect order, so of course I'm in a great mood.",
+    "I heard things are going well for my little sister too. As her big sister, that makes me so happy.",
+    "Hehe, the rice count came out exactly right today, not a single grain off.",
+    "The flowers in the courtyard have bloomed. I keep looking at them and my lips just curl up on their own.",
+    "Someone just praised how well I brew tea. I could savor that all day long.",
+    "As I finish things one by one, my heart feels warm, like I've been basking in the sun."
   ],
   "diao-chan": [
     "Heh, I'm in a great mood, even my smile feels easy.",
     "Everything's going my way. Feels really nice.",
-    "Things are going so smoothly, I want to keep smiling."
+    "Things are going so smoothly, I want to keep smiling.",
+    "My heart's all warm and fuzzy right now. I could just hum a little tune.",
+    "I'm so lucky today, even the curtain rolled up beautifully for me.",
+    "Look, my lord, doesn't my smile shine a little brighter than the flowers?",
+    "Good things come in pairs, you know. Both my cheeks are burning.",
+    "When I'm in a good mood, I even want to twirl as I walk.",
+    "Today my eyes are a little more sparkly than usual, you know.",
+    "Thinking about what's coming next, I can't help giggling to myself."
   ],
   "zhang-fei": [
     "Ha ha! Even the wind is cheering me on today!",
     "Great fight! Drinks are on me, everybody!",
-    "Hehe, one shout and they run like rabbits. Love it!"
+    "Hehe, one shout and they run like rabbits. Love it!",
+    "What a rush! Even the horses are running extra strong today!",
+    "Haha, good wine and good weather, who wouldn't love this life!",
+    "Heh, that holler of mine just now scared every bird out of the trees!",
+    "I'm feeling great today. Anyone want to see who can laugh the loudest?",
+    "Big brother says I've been improving lately. Hehe, I'll be grinning all day!",
+    "Brothers gathered around eating meat, now THAT'S living!",
+    "My spear work keeps getting sharper. I'm impressed with myself!"
   ],
   "zhao-yun": [
     "Ha, great mood today. Even my spear feels brighter.",
     "Luck's on my side lately, I tell ya.",
-    "Feeling good! Care to share a drink?"
+    "Feeling good! Care to share a drink?",
+    "What a great day! I feel like I could fly just walking around.",
+    "Something good's coming my way, I can't stop grinning.",
+    "Look, my lord, the sun's so warm today. It lifts my spirits right up.",
+    "When my spear work really flows, it feels even better than a full belly.",
+    "Haha, I'm so lucky today even the stray cats are rubbing up against me.",
+    "My heart's at ease and my steps are light. Life is good.",
+    "I heard there's a feast tonight. I'm already looking forward to it."
   ],
   "zhuge-liang": [
     "Ha, things went well, I'm in a great mood!",
     "This tea turned out just right, feeling cheerful.",
-    "The plan worked! That feels really good."
+    "The plan worked! That feels really good.",
+    "Lucky day — even my fan is swaying in perfect rhythm.",
+    "Everything's flowing along like water, and I'm just going with it.",
+    "Heh, that was a beautiful move. I almost want to applaud myself.",
+    "I'm in such a good mood, even the birds under the eaves sound like they're cheering me on.",
+    "Everything's going exactly as I planned. What a satisfying feeling.",
+    "Anyone who comes by today will find me easy to talk to — I'm in great spirits.",
+    "Look, the clouds have parted. Even the heavens are happy for me."
   ],
   "ahui-nan": [
     "Ha, good mood today. Even my blade looks shinier.",
     "Heh, guess I'm still useful after all.",
-    "Alright, today's turning out to be a decent day."
+    "Alright, today's turning out to be a decent day.",
+    "Lucky day today — I didn't even step in mud with my sandals.",
+    "Haha, I just laughed out loud. Hope nobody heard that.",
+    "My lord, I'm in great shape today. I might even manage a second bowl of rice.",
+    "Hey, the weather's so nice that even zoning out feels kind of blissful.",
+    "Somebody got my name right just now. Little things like that make my whole day.",
+    "Nobody asked me to haul anything today. Absolutely wonderful.",
+    "I hummed a little tune just now — not half bad, if I say so myself."
   ],
   "bao-san-niang": [
     "Haha, great mood today, my spear feels light!",
     "Even the wind seems to be grinning with me.",
-    "What a fine day! Come on, smile for me!"
+    "What a fine day! Come on, smile for me!",
+    "What a fight today! I feel amazing from head to toe!",
+    "Haha, I was born to love a crowd. The noisier, the happier I get!",
+    "Look how gorgeous the sun is. Even my spearhead's sparkling!",
+    "I'm in such a good mood I could sing a mountain song. Too bad Guan Xing laughed at me last time.",
+    "Lady luck is really on my side today. Even plain cold water tastes sweet!",
+    "My lord, look! Isn't this new move I learned pretty?",
+    "Days like this are the best: wine, meat, and someone to spar with."
   ],
   "bian-fu-ren": [
     "Ha, everything went smoothly today, I'm in a great mood!",
     "Days like this are the best. Here, have some snacks on me.",
-    "Looks like my judgment was right. That arrangement worked out nicely."
+    "Looks like my judgment was right. That arrangement worked out nicely.",
+    "The books balanced out perfectly today. Oh, I feel so satisfied!",
+    "All the kids turned in their homework — now I can finally enjoy a cup of tea in peace.",
+    "Haha, the flowers in the courtyard are blooming beautifully. Just looking at them feels so nice.",
+    "A few quiet days with nothing going wrong around here — that's the greatest blessing there is.",
+    "See? I always said that if you plan things with care, nothing's impossible.",
+    "Even the cook made an extra dish today. What a good omen!",
+    "It's so rare to have some peace and quiet. Let me hum a little tune — it takes me right back to the old days."
   ],
   "bu-lian-shi": [
     "Everything's going smoothly today. Feels great!",
     "Hehe, when I'm cheerful, even the tea tastes better.",
-    "Seeing everyone smile makes me smile too."
+    "Seeing everyone smile makes me smile too.",
+    "Nobody's squabbled today, and I feel so light and happy about it.",
+    "Hehe, it's rare to see everyone smiling like this. It just feels nice.",
+    "Someone said something kind to me earlier, and I'm still grinning about it.",
+    "My lord, the flowers in the courtyard are especially pretty today.",
+    "Everything's been going smoothly, one thing after another. I could almost hum a little tune.",
+    "Let me tell you a secret: I had an extra bowl of rice today.",
+    "Everyone's getting along so peacefully. These days really make me happy."
   ],
   "bu-zhi": [
     "Nice weather today, and my mood's lifted with it!",
     "Ripe melons, good harvest. Looks like a fine year.",
-    "Ha, that went smoothly! We should celebrate!"
+    "Ha, that went smoothly! We should celebrate!",
+    "The melons are extra sweet today, and I feel like I'm floating on air.",
+    "That went off beautifully. I'm having a second bowl of rice tonight!",
+    "Haha, even the wind seems happy for us!",
+    "Things have been going so well lately, I could hum a tune while I walk.",
+    "Look how nicely the melon vines are climbing. It really puts my mind at ease.",
+    "Lucky day! Even the wildflowers by the road smell extra sweet.",
+    "Getting to work here, I honestly feel like I hit the jackpot."
   ],
   "cai-shi": [
     "Ha, great mood today. Even the tea tastes better.",
     "Things went smoothly, and that makes me happy.",
-    "Heh, looks like luck is on my side today."
+    "Heh, looks like luck is on my side today.",
+    "Everything went off without a hitch this time. Even I'm a little impressed with myself.",
+    "The flowers in the courtyard are lovely today, and my mood's brightened right along with them.",
+    "One thing after another has settled into place. I can't stop grinning!",
+    "Ah, a rare moment of peace. I'm going to enjoy every second of it.",
+    "They say all's quiet outside. That news beats any tonic.",
+    "Nobody's bothered me all day. That alone is enough to make me happy.",
+    "See? My eye for people has never steered me wrong."
   ],
   "cai-yan": [
     "Ha, I'm in such a good mood, even my brush feels light!",
     "Wrote a verse I'm proud of. I'll gloat about it a while.",
-    "Such a rare, relaxed day. I'm really glad."
+    "Such a rare, relaxed day. I'm really glad.",
+    "The strings are being so obedient today. Every little pluck comes out as a lovely tune.",
+    "I just figured out that one tricky line of poetry. What a relief!",
+    "The flowers in the courtyard have bloomed. I looked at them for a while and my lips curled up all on their own.",
+    "Haha, I dug up something I wrote as a girl. The characters are all wobbly and so adorable.",
+    "The tea came out just right today. I must remember this exact heat.",
+    "Someone praised my handwriting! I'll be basking in that pride for three days at least.",
+    "With you by my side, my lord, even grinding ink feels fun."
   ],
   "cao-ang": [
     "Feeling great today, even the breeze feels sweet.",
     "Haha, things went well! What a relief.",
-    "Seeing everyone safe really puts my mind at ease."
+    "Seeing everyone safe really puts my mind at ease.",
+    "The sun's so warm today, it's brightened my mood right up.",
+    "I just got some great news, and I can't help but share it with you.",
+    "Just living peacefully like this, day by day... honestly, that's happiness enough for me.",
+    "The flowers in the courtyard are blooming. Just looking at them makes me smile.",
+    "Everything's getting done one thing after another. What a great day!",
+    "Eating and laughing with everyone is my favorite time of the day.",
+    "Father praised me a couple of times today, and I've been grinning about it all day long."
   ],
   "cao-cao": [
     "Ha! Things are going our way today, I'm in a good mood.",
     "Good! That was a clean move, I enjoyed watching it.",
-    "Nice weather today. Makes me want to laugh a little."
+    "Nice weather today. Makes me want to laugh a little.",
+    "Everything's gone smoothly today. Even the wine tastes better.",
+    "Heh, the moment that news came in, I couldn't stop grinning.",
+    "Excellent! Tell the kitchen to cook up a couple more dishes tonight.",
+    "That was done beautifully. I could almost hum a little tune.",
+    "See? Didn't I say that move would pay off?",
+    "Haha, a quiet day and everything going my way. That calls for a proper drink.",
+    "Whoever comes to see me today is getting a smile."
   ],
   "cao-hong": [
     "Ha! Lucky day, and I'm in a great mood!",
     "Life's sweet today, even the breeze tastes good.",
-    "Good things come in pairs. Dinner's on me tonight!"
+    "Good things come in pairs. Dinner's on me tonight!",
+    "Haha, the books show a profit today. What a relief!",
+    "Clear skies, fat horses. I'm in a great mood today!",
+    "I heard grain prices dropped, so my purse gets a little fatter.",
+    "Heh heh, I just had a fantastic bowl of noodles. Day made!",
+    "Look at this, my lord, I can't stop smiling. Can't help it!",
+    "Smooth sailing all the way today. Even the hoofbeats sound like singing.",
+    "Money, horses, and friends. What more could a person want?"
   ],
   "cao-hua": [
     "I'm in a good mood today, even the breeze feels warm.",
     "Oh, I just heard some good news. I'm smiling now!",
-    "Everything's going smoothly. What a relief!"
+    "Everything's going smoothly. What a relief!",
+    "My embroidery went so smoothly today, and now I feel light as a feather.",
+    "The sparrows in the yard sound so lovely, I almost want to hum along.",
+    "I heard the front lines are safe, and my heart can finally rest.",
+    "The sunshine outside is just right. It makes me feel warm all over.",
+    "I just learned a new sweet treat. I'll let you try some in a little while.",
+    "My sisters sent their regards, and even the words in the letter sound like they're smiling.",
+    "Everything today is just right. There's nothing to complain about."
   ],
   "cao-jie": [
     "This tea is lovely, and I'm in high spirits. Here's a compliment!",
     "Ha, things are going exactly my way. It feels great.",
-    "Rare to be this cheerful. Want to share a bit of my luck?"
+    "Rare to be this cheerful. Want to share a bit of my luck?",
+    "With weather like this, even my hair went up so smoothly today.",
+    "Everything's going just the way I like it. Days like this should happen every day.",
+    "It's not a crime for me to smile, you know. Stop staring at me like that.",
+    "Hehe, if anyone comes to bother me today, I probably wouldn't even have the heart to get angry.",
+    "Things have been going so well lately that even the flowers in the courtyard are blooming extra lively.",
+    "I'm humming a little tune. Don't you dare go spreading that around outside.",
+    "When I'm in a good mood, even yesterday's cold soup tastes delicious."
   ],
   "cao-pi": [
     "Haha, great mood today. Even the wind seems to be on my side.",
     "Life's comfortable right now. Maybe conquering the realm isn't so hard.",
-    "Good things keep coming. Looks like my luck isn't bad at all, haha."
+    "Good things keep coming. Looks like my luck isn't bad at all, haha.",
+    "The sky's gorgeous today. Even my old drafts look pretty good.",
+    "I just thought up the perfect line, and I couldn't help laughing at myself.",
+    "Finished the storehouse inventory, and the books look fantastic. This is my kind of day.",
+    "Haha, not a single thing to worry about today. What a rare treat.",
+    "Word is the whole street's reciting my poems. Looks like somebody finally appreciates good taste.",
+    "Had a great meal, and now I'm in such a good mood I could hum a tune while I walk.",
+    "Everyone's been so well-behaved today. Being the boss feels pretty great right now."
   ],
   "cao-ren": [
     "No trouble in town today, so I'm feeling great. Cheers!",
     "Heard the enemy's out there staring at our walls. Feels good.",
-    "Nice weather on the wall, a breeze does wonders for the mood."
+    "Nice weather on the wall, a breeze does wonders for the mood.",
+    "The defenses didn't budge an inch today. I feel so at ease, even the tea tastes extra good.",
+    "Just made my rounds and every single brick is behaving itself. Couldn't be happier.",
+    "Heard the folks outside took a detour again. Ha! I've guarded this city so well they don't even want to come near.",
+    "Ahh, the sun's nice and warm today. Nothing beats sipping tea up on the wall.",
+    "This new tea isn't bad at all. Have a sip too, my lord!",
+    "The soldiers drilled in perfect formation today. Just watching them makes me want to treat them to some snacks.",
+    "The gates closed without a hitch. I wish every day could be like this."
   ],
   "cao-xian": [
     "What a lovely day, even the breeze feels soft.",
     "Seeing everyone get along makes my heart so happy.",
-    "Ha! Glad that's settled. Now I can finally rest a bit."
+    "Ha! Glad that's settled. Now I can finally rest a bit.",
+    "All the sisters were beaming today, and it's warmed my heart too.",
+    "One little joke cleared up the whole misunderstanding. I've been pleased with myself for ages!",
+    "My needlework went so smoothly today, even the loose threads behaved themselves.",
+    "The smell of pastries drifting from the kitchen, just that is enough to make me content.",
+    "The weather's so lovely for once. I think I'll take a slow stroll around the garden.",
+    "I heard everyone's been praising how well I talk. Oh my, now I'm blushing!",
+    "Everything I'm working on is falling into place one by one. Days like this are such a joy."
   ],
   "cao-xiu": [
     "Ha, great mood today, even the wind feels friendly!",
     "A good, clean battle like that always feels great.",
-    "Looks like my luck's good today. Everything's going my way."
+    "Looks like my luck's good today. Everything's going my way.",
+    "My horse ran extra lively today, and my mood's soaring right along with it!",
+    "My lord, I just finished my spear drills and I feel amazing. Days like this are the best.",
+    "I heard there'll be year-end rewards. Just thinking about it makes me grin.",
+    "Haha, the guys in camp say I've been in great spirits lately, and honestly, I think so too.",
+    "Had piping hot steamed buns today. Full belly, full heart.",
+    "Getting to serve you, my lord, makes this whole life worth it. Really.",
+    "Just beat a fellow soldier in a match. Heh heh, he's buying dinner tonight."
   ],
   "cao-zhang": [
     "Ha! Even the birds are singing for me today!",
     "Winning battles lately makes every drink taste better!",
-    "Seeing everyone smile makes me slap my thigh with joy."
+    "Seeing everyone smile makes me slap my thigh with joy.",
+    "The sky's so blue today I feel light as a feather. I could just let out a big roar!",
+    "A little bird just landed on my shoulder. That's a good omen, I tell you!",
+    "Full belly, warm sun on my back... I wouldn't trade this life for an emperor's throne.",
+    "Haha, my hawk's been so well-behaved today. Not a single tantrum.",
+    "I've got a warm glow inside, like I just downed a jug of good wine.",
+    "My form's amazing today. Even drawing the bow feels effortless.",
+    "Ah, just thinking about roast meat tonight and I can't stop grinning."
   ],
   "cao-zhi": [
     "Ha, inspiration's flowing today, everything's easy!",
     "If this poem gets out, everyone will be copying it.",
-    "I'm in such a good mood, I'm humming while I walk."
+    "I'm in such a good mood, I'm humming while I walk.",
+    "Verses are bubbling up like a spring today — I couldn't stop them if I tried.",
+    "Just finished one I'd happily applaud myself. What a feeling!",
+    "Look, my lord, even that cloud seems to be painting a picture for my poem.",
+    "The wine smells wonderful, the breeze is gentle — give me one more poem and I'll write till dawn.",
+    "Everything's going my way today. Even the ink in the stone is perfectly smooth.",
+    "I heard someone has memorized my poems by heart. I've been grinning all day!",
+    "It's rare to be this relaxed. I'm going to pour all this good mood into my verses."
   ],
   "chen-dao": [
     "Ha! Feeling good today, even my sword feels light!",
     "Won a clean fight. That's a real rush.",
-    "You actually made me laugh. Not bad at all."
+    "You actually made me laugh. Not bad at all.",
+    "The weather's so nice today, it'd be a shame not to go out for a walk.",
+    "I just heard some good news, and I feel great!",
+    "Ha, the men drilled in perfect formation today. Watching them made me really happy.",
+    "It's rare for everything to go this smoothly. I could almost hum a little tune.",
+    "With you around, life in this manor feels so steady and secure.",
+    "The food smells amazing today. I even had a second bowl!",
+    "Heh heh, I picked up a new sword move. I'll show you next time."
   ],
   "chen-qun": [
     "The roster finally lines up. My tea tastes extra good today.",
@@ -127,1051 +295,2521 @@
   "chen-wu": [
     "Feeling great today, my spear wants to dance!",
     "Ha, that last fight was a blast. Worth celebrating!",
-    "With you all around, no challenge scares me."
+    "With you all around, no challenge scares me.",
+    "The sun's so nice today, I'm full of energy. Makes me want to charge a lap!",
+    "Heh heh, someone praised me earlier, and I'm not forgetting that.",
+    "I'm in such a good mood I'm practically walking on air. Can you tell?",
+    "Word is there's wine tonight. Now I've got a spring in my step!",
+    "Thinking back to riding with Bofu across Jiangdong makes me grin every time.",
+    "Ate well, slept well. Nothing under heaven's too hard for me today.",
+    "Everyone says they want to share in my luck. Ha, then share away!"
   ],
   "chen-zhi": [
     "Ha, that went smoothly, I'm in a great mood!",
     "Everyone's getting along today. Feels nice.",
-    "That job's in the bag. Dinner's on me tonight!"
+    "That job's in the bag. Dinner's on me tonight!",
+    "Everyone I met today smiled at me. Life is just so good right now.",
+    "Look, my lord, even the birds under the eaves are singing for me.",
+    "Someone's always lending a hand with everything. I'm one lucky fellow.",
+    "I just heard some great news and I can't stop grinning.",
+    "\"Harmony brings fortune\", turns out that saying is absolutely right.",
+    "The moon's lovely tonight. Time for a little wine and a chat with friends.",
+    "Ha! That bit of small talk just now was so smooth, I could applaud myself."
   ],
   "cheng-bing": [
     "Read a clever passage today. Even the words look nicer.",
     "The lord praised me a bit. Not saying so, but I'm pleased.",
-    "Cracked a tough problem! Better than tea, honestly."
+    "Cracked a tough problem! Better than tea, honestly.",
+    "I read a really good line today. I recited it three times and still wasn't tired of it.",
+    "I lined up the whole shelf of books in order. It just looks so satisfying, my lord, take a look!",
+    "I just figured out an old puzzle, and it feels like a window swung open in my head.",
+    "The weather's great today, I even ground the ink extra smoothly. That's a good omen.",
+    "My lord, I found an amusing little annotation tucked inside an old book and laughed for ages.",
+    "My abacus work was fast and accurate. I could almost applaud myself.",
+    "Someone praised my memory. I played it modest, but honestly I'm secretly thrilled."
   ],
   "cheng-pu": [
     "Ha! Today's a fine day, even the breeze feels warm.",
     "Good! Days like this make an old man glad.",
-    "Heh, seeing young folks do well makes me proud."
+    "Heh, seeing young folks do well makes me proud.",
+    "Fine weather, fragrant wine — how could this old man not be in a good mood?",
+    "Hahaha! It's been ages since I laughed this heartily.",
+    "Look at Jiangdong, livelier every year. It does my heart good.",
+    "Not much to do today, so I get to bask in the sun. What a comfort.",
+    "Heh, I just remembered something funny and couldn't help laughing out loud.",
+    "With you around, my lord, life in Jiangdong just keeps getting sweeter.",
+    "My appetite's great today. I even had half a bowl of rice extra!"
   ],
   "cheng-yu": [
     "Haha, my luck's really good today, I feel great!",
     "Things went exactly as I figured. Feels fantastic.",
-    "Good mood today! Let me buy you a drink later."
+    "Good mood today! Let me buy you a drink later.",
+    "The sun's extra warm today. Guess changing my name wasn't for nothing, haha.",
+    "On a day when everything goes right, even the account books look pleasant.",
+    "I just won an extra game of chess, and I've got to brag about it to you, my lord.",
+    "When your luck's on the rise, nothing can stop it. Truly.",
+    "My steps feel light today. Good news must be about to come knocking.",
+    "I'm feeling so content I want a second bowl at dinner. That's rare for me.",
+    "One scheme after another, all clicking into place. What a thrill!"
   ],
   "deng-ai": [
     "Ha! That comeback was sharp, even I'm a little surprised!",
     "Feeling great, my steps feel lighter today.",
-    "A win like that deserves an extra cup of tea."
+    "A win like that deserves an extra cup of tea.",
+    "Today's grain count came out perfect, not a single grain off. I feel so relieved.",
+    "Haha, I finally finished filling in this map. Now I can sleep soundly!",
+    "Someone just praised my route drawing, and my ears are still burning.",
+    "Look, my lord, even the birds outside the window are chirping happily for me!",
+    "Everything's been going smoothly lately. I can't help humming a little tune as I walk.",
+    "Just thinking that little path actually works makes me grin to myself.",
+    "The snacks today are especially good. I grabbed an extra one, so don't tell anyone, okay?"
   ],
   "deng-zhi": [
     "Ha, today went splendidly, I'm in a great mood!",
     "That talk ended with them all nodding along. Nice!",
-    "Good news keeps coming. Life's looking good."
+    "Good news keeps coming. Life's looking good.",
+    "Today's speech just flowed. I'd applaud myself if I could.",
+    "They were nodding before I'd even finished talking!",
+    "Haha, what a clean job. I'm adding a good cup of wine to tonight's menu.",
+    "I'm in such a good mood I'm practically floating. What a feeling.",
+    "I spun it so beautifully they kept saying yes. Now that's real talent.",
+    "See, my lord? This mouth of mine is worth its weight in gold, isn't it?",
+    "Everything's gone my way today. Even the sky looks brighter."
   ],
   "dian-wei": [
     "Haha, I'm in a great mood today!",
     "Having a friend to chat with feels great!",
-    "Ha, life's been treating me nicely lately!"
+    "Ha, life's been treating me nicely lately!",
+    "What a beautiful day! I'm so full of energy I could carry ten men on my back!",
+    "Just had a big meal, belly's nice and warm. Life is good!",
+    "Haha, when I swing my twin halberds they whistle through the air. Even I'm impressed with myself!",
+    "Getting to work for my lord? I wake up smiling every single day.",
+    "It's so peaceful around the manor today. This is exactly the kind of day I love.",
+    "That training session was a blast. I feel fantastic right now.",
+    "Wine, meat, and good brothers by my side. What's there to complain about?"
   ],
   "ding-feng": [
     "Ha! Feeling good today, maybe I'll cut down a few more!",
     "Good fight today, and my bones held together. Nice.",
-    "Come on, first round's on me. Let's celebrate!"
+    "Come on, first round's on me. Let's celebrate!",
+    "My swing's been spot-on today, one clean cut, and what a rush!",
+    "Heh, it's freezing out, but my heart's warm as a hearth.",
+    "Life's good! Battles to fight, wine to drink, what more could a man want?",
+    "Look at that, my lord, these legs still work fine. Can't beat me, youngsters!",
+    "Just finished a round of blade drills, feeling loose all over. Ahh, wonderful!",
+    "Lucky day today, the snow even stopped. Perfect for heading out.",
+    "Old Ding's in great spirits, I'm having an extra half bowl of rice tonight."
   ],
   "dong-bai": [
     "Progress is smooth today, I'm in such a good mood!",
     "Ha, finally a breather. I can't stop smiling now.",
-    "No one's rushing me for once, I'll enjoy it."
+    "No one's rushing me for once, I'll enjoy it.",
+    "The flowers outside the curtain are blooming so beautifully today, and my mood's brightened right up with them.",
+    "I just got a new hairpin, and honestly, wearing it makes me want to grin like a fool.",
+    "Hehe, I just won a game of chess. I get to be smug about it all day now.",
+    "Nice weather, tasty snacks... if my days can go like this, I'm perfectly content.",
+    "I heard someone out there praising me, and my ears are getting all warm.",
+    "Everything's gone smoothly today. I feel like skipping down the road!",
+    "Let me tell you a secret: I spun around in front of the mirror three times all by myself just now."
   ],
   "dong-tu-na": [
     "Feeling good today, my spear's extra smooth!",
     "Haha, even backup runners get to have fun.",
-    "Good news today! Come on, I'll buy you tea!"
+    "Good news today! Come on, I'll buy you tea!",
+    "I'm having such a lucky day — nobody even butchered my name!",
+    "Haha, second place is fine today. There's candy either way!",
+    "I just got to the dinner table first. My life is complete!",
+    "The sun's so warm, even being the pacer feels easy.",
+    "My lord, I can't stop grinning today. Look at all these teeth!",
+    "I've been eating well and sleeping like a baby lately. Being runner-up feels pretty comfy.",
+    "Someone just said I run steady, and I'm so happy I could do a somersault!"
   ],
   "dong-yun": [
     "The Emperor finally listened to me today. Feels good.",
     "Things went smoothly for once, even the tea tastes better.",
-    "Looks like all the work paid off. I'm in a good mood."
+    "Looks like all the work paid off. I'm in a good mood.",
+    "Not a single bad idea landed on my desk today. What a pleasant day.",
+    "His Majesty actually listened to advice. That's a huge weight off my mind.",
+    "Even the evening breeze feels extra smooth. Today's a good day.",
+    "Everything's getting done one by one, so I can sneak in a smile.",
+    "Someone just praised me for being reliable. Hearing that felt pretty nice.",
+    "Today's accounts don't have a single error. Just looking at them feels great.",
+    "For once everyone in the hall is following the rules. I can finally breathe easy."
   ],
   "dong-zhao": [
     "Ha, lucky day! Everything's going smoothly.",
     "Everyone's pleased, so I'm in a great mood.",
-    "Nice! Results like this make me happy."
+    "Nice! Results like this make me happy.",
+    "Everything went off without a hitch. I could almost applaud myself.",
+    "Everyone left with a smile today. That's what I call getting things done.",
+    "Heh heh, the exact word I picked struck right at their hearts, just like I thought.",
+    "When I'm in a good mood, the right words just come on their own. Funny how that works.",
+    "Look, my lord, everyone's nodding along! Let me gloat just a little this time.",
+    "One piece of good news after another. I'm definitely having an extra drink tonight.",
+    "Say it well and the job is half done. Today, both halves are done!"
   ],
   "dong-zhuo": [
     "Haha! Great mood today, drinks on me, everyone join in!",
     "Good! Now this looks like a proper gathering.",
-    "Ha, respect and face, that's the life! Feels great."
+    "Ha, respect and face, that's the life! Feels great.",
+    "Ha ha ha, what a drink today! I could burst into song!",
+    "Now this is the life — everything going my way. This is what ruling is all about.",
+    "Heh heh, the whole court has to watch my mood. Just thinking about it makes me happy.",
+    "Every dish on the table today is a delicacy. I feel wonderful all over!",
+    "Magnificent! I can't keep a lid on how pleased with myself I am.",
+    "Ha! No matter how grand others get, none of them can match my table.",
+    "What a day — good food, good drink, and people to cheer me on."
   ],
   "du-qiong": [
     "Ha! That prediction came true. Told you the stars don't lie!",
     "Feeling great today. Even the stars look brighter.",
-    "Luck's clearly on my side. Time to celebrate a little!"
+    "Luck's clearly on my side. Time to celebrate a little!",
+    "Every star this month lined up just as I predicted. I could almost applaud myself.",
+    "The sky's so clear today, perfect for stargazing. Just thinking about it makes me feel great.",
+    "Somebody praised my fortune report! My tail's about to stick straight up.",
+    "I just brewed a nice pot of tea and I'm reading my star charts with it. Life is good.",
+    "Heh heh, I drew the best possible lot today. I'm practically floating when I walk.",
+    "I worked out that tomorrow night will be clear, so I can stargaze properly. I can't wait!",
+    "My luck's been on the rise lately. I might write a few extra pages just to celebrate."
   ],
   "e-huan": [
     "Ha! Good mood today, my spear feels light too!",
     "That last charge felt great. Pretty impressive, right?",
-    "When you feel good, you gotta laugh. Come on!"
+    "When you feel good, you gotta laugh. Come on!",
+    "Ha ha, my spear work is flowing so well today, even I'm impressed!",
+    "I'm in a good mood. I'll treat the boys to a proper feast later.",
+    "Just won a beautiful battle. What a rush!",
+    "The sun's out today. Even a lap on horseback feels great.",
+    "Ha, not a single one of my men has complained of being tired today. Makes me happy to see.",
+    "With you here, my lord, I feel like we could win any fight, no matter how tough.",
+    "Lucky day for me. I even drew the best fortune slip!"
   ],
   "fa-zheng": [
     "Ha! Everything went exactly as I figured!",
     "Feeling great today, even the clouds look nicer.",
-    "Yes! Another step ahead. Feels good!"
+    "Yes! Another step ahead. Feels good!",
+    "Ha! That was a beautiful move. Even I want to applaud myself.",
+    "Pretty lucky today. I'm practically walking on air.",
+    "Things went this smoothly? I'm starting to wonder if it was too easy.",
+    "Heh heh, told you. Smart people rarely come out on the losing end.",
+    "I'm in a great mood. Maybe I'll have an extra drink tonight. Join me, my lord?",
+    "Somebody's not going to sleep tonight, and just thinking about it feels so good.",
+    "Haven't felt this great in ages. Anyone who comes to me today will find me very agreeable."
   ],
   "fan-shi": [
     "My, what a fine mood I'm in today, even the breeze is gentle.",
     "Seeing you so lively has cheered me up too.",
-    "No one nagging me to work today. What a rare treat."
+    "No one nagging me to work today. What a rare treat.",
+    "Nobody's asked me to go haggle over terms today — it feels like a holiday!",
+    "This sunshine is so warm, I could hum a little tune.",
+    "You're smiling so nicely today, my lord — now I want to smile too.",
+    "There's the smell of pastries drifting from the kitchen. I've been happy since morning.",
+    "A rare quiet day. I'm going to tuck this easy feeling away in my heart.",
+    "My hair came out especially smooth today, and my mood's gotten pretty to match.",
+    "I heard no guests are coming today. I can finally breathe easy!"
   ],
   "fei-guan": [
     "Things went smoothly today, I'm in the mood to treat everyone to dinner!",
     "Ha, someone put in a good word for me. Feels great.",
-    "Best outcome, everyone saves face, and I can finally relax."
+    "Best outcome, everyone saves face, and I can finally relax.",
+    "Every reply I got today was good news. I'm practically floating!",
+    "That went off beautifully. I could hum a little tune as I walk.",
+    "A friend sent over some sweets. It's the thought that really makes me happy.",
+    "When everyone gets along, that's what makes me happiest. Nothing beats it.",
+    "I just heard someone say I'm good with people. Now that's a compliment I like!",
+    "My lord, it worked out! Dinner's on me tonight, let's make a night of it!",
+    "Good weather, good company, good mood. Everything's going my way."
   ],
   "fei-shi": [
     "Feeling good today, I could talk all afternoon.",
     "Things are looking up, everyone's talking openly.",
-    "Ha, now I can finally enjoy my tea in peace."
+    "Ha, now I can finally enjoy my tea in peace.",
+    "Nobody's been arguing today, and my ears finally got some peace and quiet.",
+    "Said my piece and didn't get glared at. Days like this should happen every day.",
+    "They actually took my advice! I'm definitely having an extra bowl of rice tonight to celebrate.",
+    "I'm in such a good mood that even the breeze in the courtyard sounds like it's praising me.",
+    "Haha, all my blunt truths got treated as good ideas today. How rare is that?",
+    "Everyone's singing the lord's praises, so for once I don't have to play the contrarian.",
+    "Clear skies, smooth sailing. I could hum a little tune just walking around."
   ],
   "fei-yi": [
     "Ahead of schedule today, and even my chess game feels sharper.",
     "Ha! That problem's finally solved. Worth celebrating a little.",
-    "Looks like my luck's good today. Everything's going smoothly."
+    "Looks like my luck's good today. Everything's going smoothly.",
+    "Everything's done for today. I feel like humming a little tune.",
+    "I actually turned this game around! What a pleasant surprise.",
+    "I heard everything's quiet on the front. Now I can finally sleep well.",
+    "Look, my lord, every last stack of documents is cleared. What a relief!",
+    "The weather's so nice today that even paperwork feels like a breeze.",
+    "I just thought of a great idea. Things are definitely going to go smoother now.",
+    "Everyone safe and sound, that's the sight I most want to see."
   ],
   "fu-shou": [
     "Ha! Good mood today. Maybe I'll cut down a few more.",
     "Nice breeze, and my blade's gleaming. Feels great!",
-    "Went well today! Cheers to that!"
+    "Went well today! Cheers to that!",
+    "The food today smelled amazing, I went back for two more bowls. Totally satisfying!",
+    "Just finished a full sword routine and I feel great. I wouldn't mind ten more days like this.",
+    "Look at that sky, blue like it's just been washed. Going out for a walk is a sure bet.",
+    "I heard the front lines are going smoothly, so I can finally put my mind at ease.",
+    "Haha, even the horse is livelier than usual today. Don't you think that's a good omen?",
+    "Someone said my swordsmanship has improved. I already knew that, but it still feels good to hear.",
+    "I've been sleeping well and eating well lately. I think I've actually put on a bit of weight."
   ],
   "fu-tong": [
     "Ha! Good mood today, up for a fight?",
     "Things are going smooth, I could sing.",
-    "That last bout felt great, let's go!"
+    "That last bout felt great, let's go!",
+    "What a beautiful day. Even these old bones of mine want to stretch out.",
+    "Ha! Just had a bowl of really good noodles. Life's worth living.",
+    "I'm in such a good mood I feel like I'm floating when I walk. Strange, right?",
+    "My colleagues said they'd treat me to a meal. Honestly, I'm a little embarrassed.",
+    "Anyone who talks to me today is gonna get a smile out of me.",
+    "The sun's warm on my back. I guess this is what you call good fortune.",
+    "Someone just praised my loyalty. I played it cool, but I'm over the moon inside."
   ],
   "gan-ning": [
     "Ha ha, great mood today, even the wind's on my side!",
     "Good wine, good food, good brothers. What more could I want?",
-    "Life's good right now. I'm tempted to pull another night raid."
+    "Life's good right now. I'm tempted to pull another night raid.",
+    "What luck today! Every wine lot I drew was a winner. Awesome!",
+    "Look at that smile, my lord. It's the real deal, not watered down one bit.",
+    "Heh heh, thinking about how I went from outlaw to drawing a salary, I'm too happy to sleep.",
+    "The sun feels so good on my skin today, even my blade is gleaming along with it.",
+    "The brothers are all grinning today, and watching them has me grinning like a fool too.",
+    "Passed the market earlier and the vendor threw in two extra buns. Best mood ever!",
+    "Meeting you in this lifetime, my lord? Gan Ning figures he really hit the jackpot."
   ],
   "gan-shi": [
     "Everything went smoothly today, I'm humming a tune.",
     "Oh! The flowers in the yard bloomed. Made my day.",
-    "Peaceful days like this are lovely. I'll smile some more."
+    "Peaceful days like this are lovely. I'll smile some more.",
+    "The sun's so warm today, even hanging laundry feels like a treat.",
+    "Hehe, I just thought of something funny and ended up giggling to myself for ages.",
+    "Everyone at home is safe and sound, and that just makes my heart feel settled and happy.",
+    "Adou finished his whole meal without a fuss today. That's a major victory!",
+    "The smell of pastries is drifting out of the kitchen, and I can't resist sneaking a bite.",
+    "Hmph, even the needle and thread are behaving today. The thread went right through on the first try!",
+    "A little bird built a nest under the eaves. Just seeing it makes me feel like good days are ahead."
   ],
   "gao-gan": [
     "Ha, great mood today. Even the wind sounds nice.",
     "Days like this call for a drink, don't they?",
-    "Hey, things went well. I'm pretty pleased!"
+    "Hey, things went well. I'm pretty pleased!",
+    "I'm so lucky today, I feel like humming as I walk.",
+    "Heh heh, the Bingzhou harvest is great. Being the boss feels pretty good right now.",
+    "I'm in such a good mood that even those old ledgers look nice.",
+    "Haha, built from nothing... wait, no, built on my relatives. Still, I'm kind of proud of it.",
+    "Anyone who drops by today will find me easygoing. I'm in a great mood!",
+    "Good news first thing in the morning. What a comfortable life.",
+    "Look, my lord, don't I look more imposing when I smile?"
   ],
   "gao-lan": [
     "Ha! Feeling great today!",
     "Days like this are the best.",
-    "Come on, let's celebrate loud!"
+    "Come on, let's celebrate loud!",
+    "Nice weather today, even the food tastes better. Not bad at all.",
+    "Come to think of it, I've always had pretty good luck, haha.",
+    "Ah, when I'm in a good mood I practically float when I walk.",
+    "Following you has been a lot more comfortable than I expected.",
+    "I heard a joke earlier and I'm still grinning about it.",
+    "A rare quiet spell... I wouldn't mind a few more days like this.",
+    "My mind works fast, and so do my moods, haha."
   ],
   "gongsun-yuan": [
     "Ha ha, luck's on my side today!",
     "Everything's going exactly my way. Feels great.",
-    "A few more days like this wouldn't be bad at all."
+    "A few more days like this wouldn't be bad at all.",
+    "Neither side bothered me today. Ah, what a peaceful life!",
+    "Heh heh, that was a clever move — I can't help patting myself on the back.",
+    "Look, my lord, the weather's so lovely even the birds in the yard are celebrating for me.",
+    "Just got a good letter — both sides were perfectly polite. I feel so much better.",
+    "I'm adding a dish to tonight's dinner. Care to join me for a drink, my lord?",
+    "Ha ha, at the end of the day it's this sharp mind of mine that wins out. Don't you agree, my lord?",
+    "I'm in such a great mood I could hum a little tune while I walk."
   ],
   "gongsun-zan": [
     "Ha! Feeling great today, even the horses are running smooth!",
     "That fight felt great. Come on, another round!",
-    "Good weather, good horses. Today I think anything goes."
+    "Good weather, good horses. Today I think anything goes.",
+    "What great luck today. Even the wildflowers by the road are blooming in neat little rows.",
+    "My white horse ate half a bag more beans last night, and now it runs like it's flying.",
+    "I hummed a little tune just now and surprised myself. I didn't even go off-key!",
+    "My lord, I had two extra bowls of rice today. Good mood, good appetite!",
+    "The sky's so blue for once, I feel like riding all the way around Youzhou.",
+    "Somebody just praised my white horse as handsome, and I can't stop grinning.",
+    "Everything's going smoothly today. I even got my boots on in one try. How strange!"
   ],
   "gou-fu": [
     "Great weather, the climb feels easy!",
     "Ha ha, I'm feeling great, let's go all out!",
-    "Such nice weather, it'd be a waste to stay in."
+    "Such nice weather, it'd be a waste to stay in.",
+    "Today's walk has been so smooth. I climbed all the way to the summit without even catching my breath.",
+    "Haha, one gust of mountain wind and I feel like I'm floating.",
+    "I just watched the sunrise from the ridge. Those colors, wow, so soothing.",
+    "I'm in such a good mood that even the rocks under my feet look friendly.",
+    "Hehe, I found a new shortcut. I'll take you there later.",
+    "The soldiers are keeping right up with me today. Climbing feels extra fun.",
+    "Come on, give me a smile. Don't frown on a day this nice."
   ],
   "gu-yong": [
     "Things went smoothly today, I feel easy.",
     "Ha, good news is rare, no need to rush it.",
-    "Not bad at all. Let's have more days like this."
+    "Not bad at all. Let's have more days like this.",
+    "I'm in a good mood today. Even the inkstone looks agreeable.",
+    "Days like this don't come around more than a few times a year. I'm making a note of it.",
+    "Mm, everything's going smoothly. I just want to sit here a while longer.",
+    "I heard some good news just now, and my mouth curled up all on its own.",
+    "Nothing special, really. The sky just looks wonderful today.",
+    "I thought of an old memory and couldn't help smiling. Don't mind me.",
+    "I won't say much, but today? I'm genuinely in a great mood."
   ],
   "guan-ning": [
     "Great mood today. Even the breeze feels nice.",
     "Ha, days like this, I wouldn't mind a few more.",
-    "Things are going smoothly. That's nice to see."
+    "Things are going smoothly. That's nice to see.",
+    "Reading went smoothly today, and even the ink ground up extra evenly. What a treat.",
+    "With weather this nice, I'm even tempted to go out and soak up some sun.",
+    "I could live this kind of calm, steady life for a hundred years.",
+    "I just figured out a little something that's been bugging me, and I feel so much lighter now.",
+    "Look, my lord, even the bird by the window is singing pretty well.",
+    "Nobody's bothered me all day. This kind of quiet is rare.",
+    "My vegetables came out nicely, so I can have a second bowl of rice tonight."
   ],
   "guan-suo": [
     "Feeling great today, even the breeze is nice.",
     "Ha, that last duel was awesome. What a win!",
-    "Rare chance to relax, and I'm floating on air."
+    "Rare chance to relax, and I'm floating on air.",
+    "Haha, my luck today is ridiculous. Everywhere I go, folks are saying hi.",
+    "Told you so! The power of legend can't be stopped. Even the kids are copying my sword moves.",
+    "I'm in a great mood. Want to hear one of my heroic tales? Guaranteed to be a good one.",
+    "The sun's so warm today, I feel a hundred times more energized.",
+    "Just heard someone singing about me. Sure, they got the tune all wrong, but I'm thrilled.",
+    "Heh heh, ate well, slept well. Nothing to complain about today.",
+    "With you by my side, my lord, I feel like I can pull off anything today."
   ],
   "guan-xing": [
     "Ha! Training went well today, I finally look the part!",
     "Did anyone see that last move? I'm in a great mood now!",
-    "Something actually went right for once. Maybe they'll stop nagging me now."
+    "Something actually went right for once. Maybe they'll stop nagging me now.",
+    "The sun's so nice today, even my shoulders feel lighter.",
+    "Someone just called me steady and reliable, and I still can't stop grinning.",
+    "I learned a new routine! I'll show you in a bit, promise I won't embarrass myself.",
+    "That smell drifting out of the kitchen put me in a great mood. Today's gonna go smoothly, I just know it!",
+    "For once nobody's watching me, so I can hum a little tune in peace.",
+    "My old man actually nodded at me today. That's huge!",
+    "My sword practice this morning went off without a hitch. I feel like I'm finally getting better."
   ],
   "guan-yin-ping": [
     "Ha! Now that's more like it. Good mood today, tea's on me!",
     "Winning feels great. Nobody can stop me today!",
-    "Not bad at all. The wind's at my back today."
+    "Not bad at all. The wind's at my back today.",
+    "I'm so lucky today, even the paving stones look pretty.",
+    "Hehe, I just won a little bout and I feel fantastic!",
+    "Look, my lord, the sun's so nice. It'd be a shame not to go out for a walk.",
+    "My big blade is extra shiny today. It must be happy for me.",
+    "Rare to have nothing on my plate. I think I'll treat myself to a proper meal.",
+    "Haha, just thinking about the next battle makes me grin.",
+    "I heard the kitchen's making something tasty today, and my nose never lies!"
   ],
   "guan-yu": [
     "Ha! Today feels good, even the wind sounds pleasant!",
     "Not bad at all, what a fine day!",
-    "Good wine, good friends, what more could I want? Ha ha!"
+    "Good wine, good friends, what more could I want? Ha ha!",
+    "This wine smells so good today, even my blade wants a sip.",
+    "Heh, look at that sky. Tomorrow's bound to be a fine day.",
+    "My heart feels light, I'm even walking easier than usual.",
+    "Just heard some happy news. I need a few extra laughs to do it justice.",
+    "Peaceful days like these, I'll have to remember them well.",
+    "The brothers under me are all in high spirits today. Just seeing it feels great.",
+    "My beard combed out extra smooth today, so of course my mood's good."
   ],
   "guo-huai": [
     "Quiet day. I like days like this.",
     "Things went exactly to plan. Feels great.",
-    "Tea's good today. Rare moment to relax."
+    "Tea's good today. Rare moment to relax.",
+    "Not a single gap in the city's defenses today. Days like this feel great.",
+    "Ha ha, the provisions arrived right on time, and the boys are eating with big grins.",
+    "Just got some good news. Looks like I can finally get a full night's sleep.",
+    "With you by my side, my heart feels especially steady.",
+    "The western front has been calm lately. I can't help smiling.",
+    "The newly replaced gate bolt is sturdy and easy to handle. Just looking at it makes me happy.",
+    "What a beautiful day. Even my footsteps on patrol feel lighter."
   ],
   "guo-jia": [
     "Ha! Things are going exactly as I calculated. Feels great!",
     "Good mood today, even the tea tastes better.",
-    "Predicted it perfectly! Go on, admire my genius a little."
+    "Predicted it perfectly! Go on, admire my genius a little.",
+    "I'm having the luckiest day. Even the dice are listening to me.",
+    "Heh heh, I won that game beautifully. Make sure you remember it, my lord.",
+    "Clear skies, good mood. Perfect weather for a drink or two.",
+    "Someone on the street called me clever just now. I've been grinning about it all this time.",
+    "Everything went smoothly. I might even get to bed early tonight. What a rarity!",
+    "You're smiling so nicely today, my lord. It's got me in a good mood too.",
+    "I just got a jar of fine wine. Just smelling it makes me feel like life is complete."
   ],
   "guo-tu": [
     "Ha! Things went exactly my way. Feels great!",
     "Another safe step ahead today. Life is good.",
-    "See? Didn't I say everyone would listen to me?"
+    "See? Didn't I say everyone would listen to me?",
+    "So many people have praised me today, I'm starting to float a little.",
+    "Hehe, my idea got picked, so of course I get a good share of the credit.",
+    "One piece of good news after another. My luck's just getting better and better.",
+    "That meeting went so well, even I want to applaud myself.",
+    "It's like I've got honey on my tongue today. Everyone nods at whatever I say.",
+    "The wind's blowing our way this time, and I called it ages ago. Ha ha!",
+    "People are fighting to pour my tea. Now this is the life."
   ],
   "han-dang": [
     "Ha ha, things are going well, that's a relief.",
     "Progress is good today, I'm pleased to see it.",
-    "Good, if we keep this up we'll be solid."
+    "Good, if we keep this up we'll be solid.",
+    "Everything's back in its place today. Just looking at it feels so satisfying.",
+    "Seeing you smile, my lord, makes me happy too.",
+    "Things went smoothly today — I think I can afford a second bowl of rice tonight.",
+    "Ha, a nice, peaceful day. Can't ask for better than that.",
+    "The men are all in high spirits. It warms my heart just to see it.",
+    "Not a single mistake today. This is exactly the kind of day I love.",
+    "I heard everyone's safe and sound. That's a weight off my chest."
   ],
   "han-hao": [
     "Good progress today. Everyone did well.",
     "Orders are done, and I can finally relax.",
-    "A smooth day for once. I might sleep in tonight."
+    "A smooth day for once. I might sleep in tonight.",
+    "The troops drilled in perfect formation today. It's a joy to watch, and a rare one at that.",
+    "The books balance down to the last coin. Days like this are my favorite.",
+    "The men have really got the hang of things lately. I can finally breathe a little easier.",
+    "Look at that, my lord, see how straight this batch of recruits stands? I'm very pleased.",
+    "Getting things done one by one, right on schedule, I sleep a lot easier at night.",
+    "Lovely weather today. My steps on patrol are lighter than usual.",
+    "Someone said I'm steady and reliable. I won't say it out loud, but I'm secretly delighted."
   ],
   "han-sui": [
     "Ha! Lucky day, and I'm in a great mood!",
     "That deal came out nice. I'm pleased.",
-    "Wine and meat today, life's good."
+    "Wine and meat today, life's good.",
+    "Luck's on my side today. Even plain cold water tastes sweet!",
+    "Life is good. I could almost break into a little song.",
+    "Hehe, no matter how I work the abacus, I come out ahead.",
+    "I'm in such a good mood even that herd of horses looks kind of nice.",
+    "Heard grain prices are up, and my purse is laughing its head off.",
+    "Whoever talks to me today, I'll agree to half of it right off the bat.",
+    "Nice weather like this is perfect for lying back and counting my profits."
   ],
   "han-xuan": [
     "No trouble today. I'm in a good mood.",
     "Ha, everything went my way. Feels nice.",
-    "A rare chance to relax. Not bad at all."
+    "A rare chance to relax. Not bad at all.",
+    "The books add up today and everyone's behaving. Ah, what a relief.",
+    "Nobody's whispering behind my back for once. What a peaceful day.",
+    "Haha, see? Told you I had it figured out. Not a single slip-up.",
+    "I'm in such a good mood, even the lamps in this hall look brighter.",
+    "Nobody's given me trouble today. I think I've earned a proper meal.",
+    "I've been sleeping soundly these past few days. Proof that things are finally going smoothly.",
+    "With you by my side, my lord, I just feel a lot more at ease somehow."
   ],
   "he-qi": [
     "Ha! Today's style pleased me so much, I'm in great spirits!",
     "Someone praised my shining armor earlier, today's a win.",
-    "My eye for style is unmatched. Feels great!"
+    "My eye for style is unmatched. Feels great!",
+    "The fleet's lined up in perfect rows along the river today. Even I want to applaud that sight.",
+    "Someone just said my armor shines like a mirror. I'm going to be happy about that for three days.",
+    "My new cloak finally arrived, and the color's exactly what I wanted. Now I can strut around like I own the place.",
+    "Hahaha, every blade today is so polished you can see your face in it. What a feeling!",
+    "The boys saw my formation and all stood up straighter. That's what you call morale.",
+    "The weather's great out toward Pingshanyue. Even the wind seems to be helping our banners along.",
+    "My lord nodded in approval of my style. That feels better than a good drink."
   ],
   "hu-zun": [
     "Feeling great today, even the breeze is nice.",
     "Ha! Days like this call for a little wine.",
-    "No one nagging me to drill troops? Awesome!"
+    "No one nagging me to drill troops? Awesome!",
+    "The weather's so nice today, even my spear wants to come out and soak up the sun.",
+    "Heh heh, I just ate the sweetest piece of fruit. Lucky me!",
+    "I'm in a great mood! Wanna take a stroll around the yard with me, my lord?",
+    "I heard our grain and fodder are plentiful this month. I can't stop grinning.",
+    "The troops trained so hard today. Makes me look good as their boss, too.",
+    "Haha, I just told a joke and cracked myself up so bad my stomach hurts.",
+    "Life's been smooth and peaceful lately. That's all I need. I'm content."
   ],
   "hua-man": [
     "Ha, I'm in a great mood today!",
     "Hey, wanna race to see who stops laughing first?",
-    "A day like this, I'd be wasting it if I wasn't smiling!"
+    "A day like this, I'd be wasting it if I wasn't smiling!",
+    "I'm so lucky today, even the cat in the hallway stepped aside for me!",
+    "Heh heh heh, I'm in a great mood, so nobody can make me mad today.",
+    "Good food, good sleep, good company. I could live like this forever.",
+    "I was just humming a little Nanman tune. Did you hear it, My Lord?",
+    "Come on, smile! Luck comes running to people who smile.",
+    "The flowers in the courtyard are extra gorgeous today, just like me!",
+    "I think I'm starting to love this place more and more. Weird, right?"
   ],
   "hua-tuo": [
     "What a fine day! My medicine stove is burning hot!",
     "Seeing everyone looking well cheers me more than any tonic.",
-    "Ha! Now I can save a few more people. Splendid!"
+    "Ha! Now I can save a few more people. Splendid!",
+    "The herbs are looking extra fresh and plump today. Just seeing them makes me happy.",
+    "I finally got the prescription balanced just right. Gotta celebrate a little!",
+    "Haha, everyone in the village says my medicine really works. My ears are burning from all the praise!",
+    "Had a good stretch today, and every muscle and joint feels wonderful.",
+    "Someone actually practiced the Five Animals exercises I taught them, and it really perked them up!",
+    "With sunshine this lovely, even the herbs I'm drying smell extra sweet.",
+    "Humming a little tune while mixing medicine, and my hands feel a bit nimbler somehow."
   ],
   "hua-xin": [
     "Feeling good today, even the tea tastes better.",
     "Things went smoothly, so I'm relaxed.",
-    "Ha, looks like today's talks will go well."
+    "Ha, looks like today's talks will go well.",
+    "Everything's going smoothly today. Even my steps feel lighter.",
+    "I've handled things so well lately, I can't help but pat myself on the back.",
+    "Look, my lord, such lovely weather today. Makes me want to get everything done!",
+    "I just ran the numbers, and this month's accounts came out perfectly balanced.",
+    "Some days are just like that. Everything falls into place, and it feels wonderful.",
+    "Everyone looks great to me today. I guess I'm just in a really good mood.",
+    "Nothing makes me happier than getting everything arranged just right."
   ],
   "huang-gai": [
     "Haha, I'm in a great mood today. Let's spar another time!",
     "Yes! Things went well, and it was worth it. Feels great!",
-    "Looks like luck is on my side today. Even the heavens agree."
+    "Looks like luck is on my side today. Even the heavens agree.",
+    "Haha, I feel great today. I could eat two extra bowls of rice!",
+    "I'm in such a good mood that even old Ma next door looks tolerable.",
+    "Good news calls for a celebration. My lord, how about wine tonight?",
+    "Things have been going smoothly lately. I can't stop grinning!",
+    "Heh heh, I just remembered something funny and couldn't help snickering.",
+    "The sun's nice and warm today. It feels wonderful all over.",
+    "Lady Luck's with me today. I even won three rounds of dice!"
   ],
   "huang-quan": [
     "Feeling great today, everything looks nice!",
     "Ha, things are going well. Let's celebrate a bit.",
-    "Good mood for once. Chat with me a while."
+    "Good mood for once. Chat with me a while.",
+    "Lady luck's with me today. Everything I wanted to do just fell into place, one after another. What a rush!",
+    "I'm not one to make a show of things, but I'll admit I'm genuinely delighted today.",
+    "Hey, I just got some good news. Care to hear it, my lord?",
+    "On days like this, even a bowl of plain rice tastes wonderfully sweet.",
+    "When everything's going my way, I like to stand in the courtyard and take a good long look at the sky.",
+    "My lord, I think I'll make an exception today and have one more drink to celebrate this good mood.",
+    "It doesn't cost a thing to smile, and today I've done it more than a few times!"
   ],
   "huang-yue-ying": [
     "Ha! The linkage finally stopped jamming. Feels great today.",
     "It worked! My design wasn't wasted, I'm really pleased.",
-    "Nice weather and the gears spin smoothly. Couldn't ask for more!"
+    "Nice weather and the gears spin smoothly. Couldn't ask for more!",
+    "Ha! The joint fit together on the very first try! I'm so lucky today.",
+    "The new farm tools worked great out in the fields. The villagers were all smiling, and that made me happy too.",
+    "That spin just now was smooth as butter! I can't stop humming.",
+    "Kongming said my blueprints looked beautiful. Heh heh, I've been secretly grinning all morning.",
+    "Look, look! This little wooden bird can actually flap its wings!",
+    "Everything's going my way today. Even the tea came out just right.",
+    "The new waterwheel turns so steady and fast. Just watching it feels great."
   ],
   "huang-zhong": [
     "That shot was beautiful, I'm in such a good mood I could hum!",
     "Ha, bullseye again! These old bones aren't falling apart yet.",
-    "Nice weather, steady hands, life feels pretty sweet right now."
+    "Nice weather, steady hands, life feels pretty sweet right now.",
+    "Lucky day! I drank three bowls of hot soup and didn't even feel the burn!",
+    "My touch is on fire today. Even the wind wants to cheer me on.",
+    "Haha, the more I look at myself today, the younger I seem. Don't believe me? Go count my white hairs!",
+    "I feel all warm inside, my lord. We should have more days like this.",
+    "A young soldier just praised me earlier, and I've been floating on air all day.",
+    "Ate well, slept well, and even the sound of the bowstring is sweet today.",
+    "I suddenly feel like singing a tune, but sadly my voice isn't as accurate as my arrows."
   ],
   "huo-yi": [
     "Ha! That last push was great, I'm feeling on top of the world!",
     "Feeling good today, I'm all fired up. Let's go!",
-    "Looks like today's going my way. I'm grinning ear to ear."
+    "Looks like today's going my way. I'm grinning ear to ear.",
+    "The sun's just right today and my mood's shining along with it. Feels so good!",
+    "That bowl of hot soup just now hit the spot. I'm warm all the way through.",
+    "Haha, the troops lined up so neatly today. I'm super pleased with them!",
+    "It's rare to have this much free time. I feel like humming a little tune, so don't laugh at me, okay?",
+    "My spear work felt especially smooth today. I went through the whole routine without breaking a sweat!",
+    "With you watching from the side, my lord, I'm bursting with energy. I can't stop smiling!",
+    "I heard the kitchen's adding extra dishes today. Just thinking about it makes me so happy!"
   ],
   "jia-xu": [
     "Ha, luck's on my side today, feeling great.",
     "This round's looking safe. My plans didn't fail.",
-    "Smooth sailing for once. Come, have a drink with me."
+    "Smooth sailing for once. Come, have a drink with me.",
+    "The weather's so nice today, even my abacus is clicking extra loud.",
+    "Things have been going so smoothly lately, I'm almost embarrassed to scheme any more.",
+    "Heh heh, someone owes me a favor. Feels pretty good, I'll admit.",
+    "When things go exactly the way I planned, that's my kind of day.",
+    "I'm not a man of great ambition. A full belly and a good sleep are enough for me.",
+    "The tea smells especially good today. Must be a good omen.",
+    "The situation's looking great. I've even got a little spring in my step."
   ],
   "jian-yong": [
     "Feeling great today, even the breeze is nice.",
     "Ha, that worked out! Feels good!",
-    "Seeing you lifts my mood, today's going well."
+    "Seeing you lifts my mood, today's going well.",
+    "Nice weather, great mood. Even the stray dogs look cute today.",
+    "Heh heh, I just thought up a great idea. Tell it and everybody's guaranteed to laugh.",
+    "Look at my mouth, my lord. I can't get these corners to stay down today, no matter what I do.",
+    "Haha, life's just so comfy right now, I feel like humming a tune.",
+    "Somebody just slapped their thigh laughing at my joke. I'm gonna be smug about that for three days.",
+    "I'm in such a good mood I'm swinging my sleeves as I walk.",
+    "Today everybody makes sense to me. So don't you go taking advantage and getting me to agree to anything, my lord!"
   ],
   "jiang-wan": [
     "Everything's running smoothly. Feeling good.",
     "Ha, this tea tastes extra good today.",
-    "Looks like everyone's doing well. Good to hear."
+    "Looks like everyone's doing well. Good to hear.",
+    "Every single document lined up today. Now that's rare.",
+    "With news this good, even this inkstone looks pretty to me.",
+    "Things have been smooth lately, so I even get to sleep an extra hour.",
+    "Everyone getting along is worth more to me than any reward.",
+    "Someone just praised me for being reliable. I'm definitely writing that down.",
+    "I'm in such a good mood today, I don't even mind that pile of old ledgers.",
+    "Seeing you smile like that makes me happy too, my lord."
   ],
   "jiang-wei": [
     "Ha! Today's plans are working out, I'm in a great mood!",
     "Won a little skirmish. Feels good, let's keep charging!",
-    "Seeing everyone improve makes me happy too!"
+    "Seeing everyone improve makes me happy too!",
+    "All the rations checked out today. Days like this are the best!",
+    "I just figured out a new move during spear practice. Now I can hold out a few more rounds!",
+    "I finally got through a whole chapter of the Chancellor's war manual. Feels so good!",
+    "With weather this clear, even my spear feels extra light. I want to swing it around a bit more.",
+    "I heard the brothers at the front are all safe. I can finally breathe easy.",
+    "They actually put meat in today's meal! Little joys like this really perk me up.",
+    "My lord, the troops have been in great spirits lately. The Northern Expedition might actually work!"
   ],
   "jin-huan-san-jie": [
     "Ha! Everything's going my way today, even the wind helps!",
     "Luck's on my side, I'm feeling like singing a little.",
-    "Won a round! Next one, I'm still taking first place."
+    "Won a round! Next one, I'm still taking first place.",
+    "Luck's on my side today, I feel like strutting with my toes in the air.",
+    "I'm in such a good mood, I think I'll give myself a few more titles.",
+    "Fortune's on my side, and nobody can take this swagger away from me.",
+    "Hahaha, I'm so happy my stomach's started rumbling.",
+    "Good things come in pairs, maybe there'll be good wine tonight too.",
+    "Everything looks good today, even the rocks seem to be nodding at me.",
+    "Heh heh, I knew the title First Cave Marshal wasn't just for show."
   ],
   "jin-xuan": [
     "No trouble in town today, what a rare treat!",
     "Ha, that grain shipment arrived. I feel much better now.",
-    "Good news for once. Drinks are on me tonight!"
+    "Good news for once. Drinks are on me tonight!",
+    "The gates opened and the weather's so nice today I could burst into song.",
+    "The townsfolk are all smiling, and it makes me feel good just watching them.",
+    "I just ran the numbers, and we actually didn't lose money this month. Amazing!",
+    "The city's been so peaceful, I even ate two extra bowls of rice.",
+    "I hear the neighboring city is safe today too. That's wonderful news.",
+    "Haha, the tea came out just right today. Even my mood smells sweet.",
+    "No one's bothered me all day for once. I can finally have a good stretch."
   ],
   "ju-shou": [
     "Ha! Half of this proposal finally got approved. Great mood today.",
     "The boss nodded for once. Drinks are on me tonight!",
-    "Guess all that effort paid off. I'm fired up today!"
+    "Guess all that effort paid off. I'm fired up today!",
+    "My handwriting's flowing so well today. Even the ink grinds more smoothly than usual.",
+    "Someone just said my idea made sense, and now I'm floating on air.",
+    "I finally got a full night's sleep. Even that stack of documents looks friendly now.",
+    "The sweets at the residence are extra delicious today, and my mood's gone sweet along with them.",
+    "Someone actually listened to my suggestion this time. A day like this deserves to be written down.",
+    "My lord just smiled at me. I can stay happy for a good three days off that.",
+    "Heh heh, the thing I predicted actually happened. Allow me a little smugness."
   ],
   "ke-bi-neng": [
     "Ha, it worked out! Today feels great!",
     "Nice, this merger deal is done. Time to celebrate.",
-    "Everyone's nodding along now. Feels good, honestly."
+    "Everyone's nodding along now. Feels good, honestly.",
+    "A few of the tribal chiefs finally nodded today. I'm drinking to that first!",
+    "The contract went through so smoothly, even my horse is prancing around.",
+    "Just thinking about the whole steppe becoming one family makes me grin.",
+    "Nobody slammed the table at the negotiations today. That's practically a miracle!",
+    "The herds are fat and everyone's on the same page. Life's good.",
+    "Someone just came to join us on their own. That doesn't happen often!",
+    "What I love most is seeing everyone get what they want and walk away happy."
   ],
   "kong-rong": [
     "Ha! I'm in a great mood, and the words are flowing!",
     "Guess I won that one. Even the lord's got nothing to say.",
-    "Haven't roasted someone this freely in ages. Feels great!"
+    "Haven't roasted someone this freely in ages. Feels great!",
+    "The weather's so nice today, even my words sound extra reasonable.",
+    "Haha, I just left someone speechless. So satisfying!",
+    "I'm in such a good mood that I'll go easy on the insults today — one fewer. Generous, right?",
+    "Look, my lord — don't I look even cuter smiling than back when I gave away the pears?",
+    "Good tea, good words... what more could a man ask for in life?",
+    "Inspiration's pouring out of me today — even my offhand remarks will be remembered for ages.",
+    "Heh heh, I just thought of the perfect metaphor. Even I'm impressed with myself."
   ],
   "le-jin": [
     "Ha, great mood today, my fists want to dance!",
     "That last win felt amazing, I'd fight it again.",
-    "Luck's on my side today, even the wind is cooperating."
+    "Luck's on my side today, even the wind is cooperating.",
+    "Training went really smoothly today, I'm full of energy.",
+    "Heh heh, I just beat a comrade in a match, and it feels so good.",
+    "This weather's the best. The breeze is cool and my steps feel light.",
+    "Just thinking about tomorrow's battle makes me grin.",
+    "Ate well, slept well. Even my blade looks a little shinier.",
+    "I heard everyone's praising how fast I charge. I'm pretty proud!",
+    "When I'm in a good mood, I even feel like skipping as I walk."
   ],
   "li-dian": [
     "Things are going well today, and I feel great.",
     "Everyone's been smooth sailing, and that feels nice.",
-    "Haha, luck seems to be on my side today."
+    "Haha, luck seems to be on my side today.",
+    "I really got into my reading today, and it feels so good!",
+    "Getting to work together with everyone... I think that's pretty happy, honestly.",
+    "Ha! I just cracked a tough problem, and I feel so much lighter now.",
+    "With comrades pitching in, everything just goes so smoothly.",
+    "The sun's so warm today, I feel like humming a tune as I walk.",
+    "Wenyuan just praised me, and I've been happy all day.",
+    "If my lord is willing to listen to me, then today wasn't wasted."
   ],
   "li-hui": [
     "Ha! Deal's done, the chiefs all nodded. Feels great!",
     "Lucky day, everything's falling into place nicely.",
-    "I'm in a great mood, might go grab a drink later."
+    "I'm in a great mood, might go grab a drink later.",
+    "The big shots down in Nanzhong were super easygoing today. I'm still grinning!",
+    "Things went so smoothly I'm practically skipping. Haha!",
+    "Just got good news. One less headache this month, finally.",
+    "Lovely weather, lovely company. What a perfectly comfy day.",
+    "Somebody said I have a way with words, and I'm over the moon about it.",
+    "Food and wine are all ready. Thinking of inviting a few friends over tonight.",
+    "A whole day without a single complaint? I'm cherishing this blessing."
   ],
   "liao-hua": [
     "Ha, great mood today, even my blade feels smoother!",
     "Life's comfy right now, I might even laugh a few times.",
-    "Hey, that last fight went well. Drinks on me later!"
+    "Hey, that last fight went well. Drinks on me later!",
+    "What a fine day. The sun's so warm it's got my old bones feeling good.",
+    "After running around all these years, old Liao finally feels like somebody's noticed him.",
+    "Haha, that bowl of noodles was so good I nearly drank the broth down to the last drop.",
+    "Knowing there are still battles ahead gets me itching to go. I'm tickled pink.",
+    "My step's extra light today. Maybe I've gotten young again!",
+    "I'll keep this trust you've shown me, my lord, in my heart for the rest of my days. Old Liao won't forget it.",
+    "Heh heh, my comrades all say I'm steady and reliable. I can't stop grinning."
   ],
   "liao-li": [
     "Ha, I'm in a good mood. You're almost tolerable today.",
     "Someone finally praised me. Now that's good judgment!",
-    "Rare to be noticed for my talent. I'll take the pride."
+    "Rare to be noticed for my talent. I'll take the pride.",
+    "What a lovely day. Even my colleagues look tolerable today.",
+    "Heh heh, told you so. People with good eyes will see my talent in the end.",
+    "I'm in a great mood. I'll go easy and scold two fewer people later. Try not to get too moved, my lord.",
+    "Just came up with a brilliant plan. This head of mine really isn't something ordinary folks can match.",
+    "The meal today actually suits my taste. Looks like my luck has finally turned.",
+    "Ha ha, someone said I made sense. I've got to write this moment down.",
+    "Quiet and comfortable for once. You know, I'm actually pretty easy to get along with."
   ],
   "ling-tong": [
     "Haha, I'm feeling unstoppable today!",
     "Heard the good news? I'm so fired up now!",
-    "I'm in such a good mood, wanna go spar after?"
+    "I'm in such a good mood, wanna go spar after?",
+    "The weather's so nice today, my mood's soaring right along with it!",
+    "Haha, I woke up feeling great, and even my blade is gleaming.",
+    "So happy! I just beat a comrade in a match, so it's extra food tonight.",
+    "Hehe, I'm super lucky today. I even found a copper coin on the road.",
+    "I'm telling you, a day like this calls for a good ten-mile run.",
+    "I've got all this energy inside me. If I don't let it out, I'll burst!",
+    "Whoa, I smell roast meat from the kitchen. Today's definitely a good day!"
   ],
   "liu-ba": [
     "The books finally balance. Feeling pretty good today.",
     "Hmph, my abacus work was slick this time. Satisfied.",
-    "No mistakes today for once. Maybe I'll have another tea."
+    "No mistakes today for once. Maybe I'll have another tea.",
+    "This month's income and expenses actually add up perfectly. Even I'm a little surprised.",
+    "Rice got a bit cheaper today. Little things like that can make my whole day.",
+    "The ledger's spotless, not a single typo. It's such a pleasure to look at.",
+    "The money we saved is enough to buy some decent military gear.",
+    "Mm, the tea smells especially good today. Must be my good mood.",
+    "The abacus beads are clicking in perfect rhythm. Just hearing it makes me feel like things are looking up.",
+    "Nobody came to borrow money from me today. Honestly, it's been wonderfully peaceful."
   ],
   "liu-bao": [
     "Ha, great mood today, even my bowstring sings!",
     "My son won another battle, didn't he? I knew he'd go far.",
-    "Days like this call for wine. Cheers, pal!"
+    "Days like this call for wine. Cheers, pal!",
+    "What a beautiful day! I feel like taking my horse out for a stroll.",
+    "I heard my son's got good news again. My heart's just overflowing with joy.",
+    "Life's good like this. I'd say a father like me hasn't lived in vain.",
+    "Look, my lord, I'm grinning so hard my beard's shaking!",
+    "Wine, meat, and good company. That's the life I want.",
+    "Of all the things I've done in my life, Liu Bao's proudest of raising that boy.",
+    "Ha ha, I'm in such a good mood today, I'll buy a drink for anyone who walks in!"
   ],
   "liu-bei": [
     "Great mood today, even the wind feels warm!",
     "Ha, it's done! Drinks on me, everyone!",
-    "Seeing the people at peace lifts my spirits."
+    "Seeing the people at peace lifts my spirits.",
+    "Lucky day! Even my knack for weaving mats is back!",
+    "With a lord like you, I, Liu Bei, walk with the wind at my back.",
+    "Having the three brothers together beats any feast you could name.",
+    "Just heard some great news, and I can't stop grinning!",
+    "Making friends is my greatest asset, and today I made a few more.",
+    "Life feels so solid and good right now, I could burst into song.",
+    "Seeing everyone laughing together, I feel like it's all worth it."
   ],
   "liu-biao": [
     "Nice weather today, my mood's lifted too.",
     "Everything's steady. That's good enough for me.",
-    "No troubles for once. I'm pretty pleased."
+    "No troubles for once. I'm pretty pleased.",
+    "The harvest was great this year. The granaries are packed full, so I can sleep easy at night.",
+    "Jingzhou is at peace and nothing's going wrong — that's the best news I could ask for.",
+    "The birds in the yard sounded so lovely just now that I stood there listening a while longer.",
+    "Look, my lord, how nicely this flower has bloomed! I water it every single day, you know.",
+    "Nothing big is happening today at all. What a wonderfully comfortable day.",
+    "Heh, I won a game of chess for once, and I'm in a mood as good as New Year's.",
+    "The townsfolk are all smiling and cheerful. Just seeing that makes it all feel worth it."
   ],
   "liu-chen": [
     "Haha, great mood today, feels good!",
     "Yes! Now that's more like it, drinks on me!",
-    "Seeing everyone fired up gets me going too!"
+    "Seeing everyone fired up gets me going too!",
+    "Great weather today! My sword work's feeling extra smooth.",
+    "Haha, just won a match and I feel fantastic.",
+    "This wine smells amazing. Have a sip, my lord!",
+    "With those words from you, my lord, I'm brimming with energy.",
+    "Full belly, good sleep. Everything looks great today.",
+    "Ha! My sword technique is finally starting to come together.",
+    "Heard there's a good show today. I'm grabbing a front-row seat!"
   ],
   "liu-du": [
     "Ha, great mood today, even the breeze feels nice.",
     "Good news at last, I can relax now.",
-    "Hey, things went smoothly. Let's celebrate!"
+    "Hey, things went smoothly. Let's celebrate!",
+    "Everything settled in one go, no running back and forth. Now that's satisfying!",
+    "Everything's going smoothly today. I even feel a spring in my step.",
+    "Haha, you agreed right away, and my days just got a lot more comfortable.",
+    "Every bit of paperwork I get to skip is one more laugh for me. Wonderful.",
+    "With nothing weighing on my mind, I even had an extra half bowl at dinner.",
+    "Nice weather, and everything's going well. I love days like this.",
+    "Heh heh, once you figure things out, it's so easy. All my worries just flew away!"
   ],
   "liu-feng": [
     "Ha, great mood today, even my sword feels smooth!",
     "Finally some praise. I can grin all day now.",
-    "Nice weather, good wine, not a bad life at all."
+    "Nice weather, good wine, not a bad life at all.",
+    "I'm having such good luck today — I even drew the best fortune slip!",
+    "Haha, I just won a little sparring match, and I feel fantastic.",
+    "Haven't felt this relaxed in ages. I could hum a tune just walking around.",
+    "I heard the kitchen's adding extra dishes tonight — just thinking about it perks me right up.",
+    "Somebody said I've been looking healthy lately. Honestly, I'm a little surprised myself.",
+    "Nobody's been nitpicking me lately. Life's been nice and easy.",
+    "My lord looks to be in a good mood today too — we're really in sync, huh?"
   ],
   "liu-yan": [
     "Ha! Feeling great today, even my abacus is working smoothly!",
     "Yes! I'm one step closer to running my own domain.",
-    "Good news all around, I have to buy you a cup of tea!"
+    "Good news all around, I have to buy you a cup of tea!",
+    "I just worked it out: once Yi Province's granaries fill up, life's going to be sweet.",
+    "Haha, the tea smells wonderful today, and my mood is just as light.",
+    "Thinking about being my own boss someday, I can't help humming as I walk.",
+    "These books look gorgeous! The Liu family's little capital can finally grow a bit.",
+    "Everything's going my way today. Even the tree out front looks extra lively.",
+    "Someone praised my management skills, and that sounded sweeter than candied fruit.",
+    "I heard good news passing through the market, and I still can't stop smiling."
   ],
   "liu-ye": [
     "Ha, things went my way today. Feels good.",
     "Looks like I'm one step ahead again.",
-    "Rare to feel this good. Come, let's talk more."
+    "Rare to feel this good. Come, let's talk more.",
+    "The breeze feels lovely today. Even my thoughts are flowing smoothly.",
+    "Ha ha, things are going just as I planned. What a relief!",
+    "When I'm in a good mood, even old, dusty ledgers seem kind of charming.",
+    "What a beautiful move. I think I'll give myself a little pat on the back.",
+    "One piece of good news after another. You're a lucky one, my lord.",
+    "Everyone looks agreeable to me today. Days like this are rare.",
+    "Smile and you'll take ten years off. Consider this my health regimen."
   ],
   "liu-zhang": [
     "Ha, good harvest this year, I'm in a great mood!",
     "Life's looking pretty comfortable lately.",
-    "No one nagging me today. Feels great!"
+    "No one nagging me today. Feels great!",
+    "The granary's a little fuller today. That puts my mind at ease.",
+    "With tea fragrance drifting through the courtyard, I could live like this forever.",
+    "I hear the folks outside the city are living peacefully. That makes me happy too.",
+    "Ha! The accounts finally balance. I'll sleep well tonight.",
+    "With you by my side, my lord, I speak with a lot more confidence.",
+    "The cook made a new pastry today, and it's so good I want to praise him.",
+    "The birds are singing outside the window, and my mood's gotten lighter too."
   ],
   "lu-bu": [
     "Ha! Today the wind's on my side, feels great.",
     "Been a while since I felt this good. Another round?",
-    "Life's good right now. Let's keep it rolling."
+    "Life's good right now. Let's keep it rolling.",
+    "Ha ha! Good wine, a full belly — even my spear feels a bit lighter today.",
+    "I'm feeling great. Makes me want to go find someone to spar with right now.",
+    "Look at that sun, shining as grand as my battle robe.",
+    "If every day were like this, I wouldn't mind sticking around a few more years.",
+    "Heh heh, someone just called me handsome. I'm keeping that one in my heart.",
+    "Lucky day. I'm practically walking on victory itself.",
+    "Let me tell you, after living here a while, this place has actually grown on me."
   ],
   "lu-kang": [
     "Feeling great today, even the wind's on my side!",
     "Ha, great news! Worth a toast, don't you think?",
-    "It's been ages since I felt this good. Right?"
+    "It's been ages since I felt this good. Right?",
+    "The sky's so clear and bright today, my heart feels lighter too.",
+    "Just got a wonderful letter. You can feel the smile in every line. What a delight!",
+    "Well, would you look at that, everything's going my way one thing after another. Lovely.",
+    "Haha, even the food from the kitchen smells extra good today. Must be a good omen!",
+    "You look happy today too, my lord, which puts my mind even more at ease.",
+    "I caught myself humming a little tune just now. Scared myself, honestly!",
+    "A rare day of peace and everything going smoothly. We should have more days like this."
   ],
   "lu-meng": [
     "Ha! Good mood today, even the wind feels nice!",
     "Finally, a good night's sleep. Feels great!",
-    "Looks like all my hard work is paying off."
+    "Looks like all my hard work is paying off.",
+    "I actually cracked a tough problem today, and now I feel great all over.",
+    "Someone praised my reading! That makes me happier than winning a battle.",
+    "The sunshine's so nice that even the characters in the military manuals look friendlier.",
+    "Haha, my predictions from yesterday all came true! Even I was shocked!",
+    "The afternoon tea smells amazing. I could use a few more days like this.",
+    "That spear routine I just practiced finally feels natural. What a rush!",
+    "My lord trusts me, and I'm going to carry that trust properly."
   ],
   "lu-su": [
     "Ha! Good mood today, come share a simple meal later!",
     "Seeing everyone safe makes me truly glad.",
-    "Rare free time, so I had a couple extra cups, heh."
+    "Rare free time, so I had a couple extra cups, heh.",
+    "The books balanced out perfectly today. Feels so good.",
+    "When my friends are doing well, I'm happier than if I'd eaten my fill myself.",
+    "Just gave away a sack of rice — seeing them smile made me smile too.",
+    "Warm weather, wine in the air... life's pretty good, isn't it?",
+    "Heard Jiangdong had a great harvest this year — I was so happy I had an extra bowl of rice.",
+    "I just thought of a great idea. Maybe it'll help everyone get by a little easier.",
+    "With you here, my lord, I feel like a quilt fresh from the sun."
   ],
   "lu-xun": [
     "Ha, every plan went exactly how I wanted today!",
     "Feeling great, the tea tastes extra good. Here, have a cup.",
-    "Looks like luck is on my side too. Not bad at all."
+    "Looks like luck is on my side too. Not bad at all.",
+    "Everything's gone smoothly today. I'm practically bouncing when I walk.",
+    "Haha, the game's going exactly as I calculated. What a satisfying feeling!",
+    "When I'm in a good mood, even the bamboo scrolls on my desk look nicer.",
+    "Just got some good news. Let me smile quietly for a moment so I don't embarrass myself.",
+    "The weather's so gorgeous today, it'd be a waste not to go out for a stroll.",
+    "For once everything's sorted out, so I can finally steal a moment for a hot cup of tea.",
+    "Just thinking about how well the plan's going makes the corners of my mouth curl up on their own."
   ],
   "lu-yin": [
     "Things went smoothly, feeling pretty good.",
     "Seeing the people settled makes me feel great.",
-    "The tea's great today, my mood's lifted too."
+    "The tea's great today, my mood's lifted too.",
+    "Everyone I ran into today was all smiles. It really lifts the spirits.",
+    "The kids in Jiaozhou were singing in the street. It just melted my heart.",
+    "Things went so smoothly that I'm practically bouncing along.",
+    "Just got a letter from home. Everyone's safe, so I can finally relax.",
+    "The villagers say the harvest is great this year. I'm happier about it than anyone!",
+    "The sunshine's so nice today, even the paperwork feels friendly.",
+    "Someone brought me fresh tea, light and sweet. Put me in a great mood!"
   ],
   "luo-xian": [
     "Feeling good today, even the breeze is kind.",
     "Ha, that went well, call it a small win!",
-    "Rare to relax like this, feels great."
+    "Rare to relax like this, feels great.",
+    "Everything in town went smoothly today, and I'm in a better mood than a clear sunny sky.",
+    "Haha, the ledgers add up. It's the little things like that that make me happiest.",
+    "Someone just praised me for holding the line so well, and my ears are burning.",
+    "A hot meal for once. Now this is the life.",
+    "Yong'an didn't have a single hiccup today. I think I deserve a round of applause.",
+    "With my lord walking around the estate, even my steps feel lighter.",
+    "One sip of good tea and I feel great all over. This job's worth it."
   ],
   "lv-dai": [
     "Haha, I'm in good spirits today, even my blade feels light.",
     "That was a fine fight. Have some tea, I'm in a good mood.",
-    "I'm glad, old as I am. Each extra day brings a little good news."
+    "I'm glad, old as I am. Each extra day brings a little good news.",
+    "Lucky day today! Even my old horse is running extra steady.",
+    "All these years of fighting, and today's the first time the sky looks this blue.",
+    "Limbs still nimble and spirits high. Beats any tonic out there.",
+    "I hear the front is quiet. Finally, half the weight's off my heart.",
+    "The food tastes especially good today. I had half a bowl more, ha ha!",
+    "I've got a spring in my step today. The youngsters can't keep up with me!",
+    "Good mood, easy breathing... still feeling like this at my age? Worth it."
   ],
   "lv-fan": [
     "Every account matches today. I feel great.",
     "Ha, not a single mistake. Feels good!",
-    "We saved a lot this month. You earned some credit."
+    "We saved a lot this month. You earned some credit.",
+    "Today's books balance out perfectly. Days like this are rare!",
+    "Not a single coin missing. This ledger is so beautiful I could hum a tune.",
+    "I counted the storehouse twice and it matches both times. Ahh, what a relief.",
+    "Finally, a day with not a single red number in the book.",
+    "Look how neatly these numbers line up. Just looking at them makes me happy.",
+    "We've got a nice surplus this month. I can finally sleep soundly.",
+    "Hey, I just dug up a small sum I forgot to record. Free money!"
   ],
   "lv-kai": [
     "Ha, everything's going smoothly today!",
     "Things are calm lately, I'm almost smiling.",
-    "Good news for once. Makes me happy to hear."
+    "Good news for once. Makes me happy to hear.",
+    "The mountain roads down south are all marked clearly now. Just looking at them feels so satisfying.",
+    "The breeze is lovely today. Even the lines on my map came out extra straight.",
+    "Those years holding Yongchang weren't wasted. I can't help smiling just thinking about it.",
+    "I hear the people of Nanzhong are living more and more peacefully. What wonderful news!",
+    "I just finished drawing the last river, and my heart feels so light.",
+    "Knowing I can lend a hand to my lord, I feel like I'm walking on air.",
+    "The tea smells especially good today. Even the inkstone seems to be nodding at me."
   ],
   "ma-chao": [
     "Great mood today, even the wind's on my side!",
     "Ha, winning a fight never gets old!",
-    "Looks like luck is smiling on me today."
+    "Looks like luck is smiling on me today.",
+    "The horse is well fed and my spear feels great today. What a rush!",
+    "Haha, I ran through my spear forms facing the sun this morning. Feeling fantastic.",
+    "With a lord like you, I walk with extra spring in my step.",
+    "Someone just called me handsome. All I can say is, the guy's got good taste.",
+    "Weather's this nice and I don't take a ride? What a waste.",
+    "Heh heh, my horse was running extra happy today, like it was smiling.",
+    "I'm in such a good mood I wanna sing, but I only know half of that Xiliang folk tune."
   ],
   "ma-dai": [
     "No disasters today. Rare, and I'm in a good mood.",
     "Got some free time, I'll admit I feel pretty proud. Ha.",
-    "Days like this, you can keep them coming."
+    "Days like this, you can keep them coming.",
+    "Everything's gone smoothly today, even the horse is behaving better than usual. What a relief.",
+    "One kind word from my lord and I'll eat an extra bowl of rice tonight.",
+    "Everyone's been so dependable lately that I can finally sneak in a cup of tea.",
+    "Weather like this is perfect for a ride around the grounds.",
+    "The job went off beautifully, I'm practically bouncing when I walk.",
+    "I hear the kitchen's adding extra dishes today. Life's pretty good, huh?",
+    "It's rare for anyone to call me reliable. I'm definitely remembering that one."
   ],
   "ma-liang": [
     "Lucky day, and I'm in a great mood!",
     "Haha, I'm impressed with this idea myself.",
-    "Seeing everyone laugh makes me smile too."
+    "Seeing everyone laugh makes me smile too.",
+    "My letters flowed so smoothly today, even the ink was easy to grind.",
+    "Ha ha, that job was done beautifully. I'll have to drink a couple extra cups of tea to celebrate.",
+    "When I'm in a good mood, even the clicking of the abacus sounds like a song.",
+    "I just figured out something tricky, and now I feel light as a feather.",
+    "The flowers in the courtyard have bloomed. Just looking at them makes me want to recite a few more lines of poetry.",
+    "I hear everyone ate well and slept well today. That's all I could ask for.",
+    "If my brothers could see this smile of mine, they'd surely be amazed."
   ],
   "ma-teng": [
     "Feeling good today, I could ride a lap around the field!",
     "Ha, good luck for once. Drinks are on me!",
-    "Life's been pretty sweet lately. More fun ahead, I bet."
+    "Life's been pretty sweet lately. More fun ahead, I bet.",
+    "Lucky day today. Even the horses look livelier than usual.",
+    "Heh heh, just heard some good news. Feeling all warm inside.",
+    "Weather like this, and not a drink or two? I'd be cheating myself.",
+    "Finally, something goes smoothly for once. I've got to celebrate!",
+    "Ha ha, my horses are eating like crazy today.",
+    "When I'm in a good mood, even the walls around here look pretty good.",
+    "I just thought of the grasslands back home, and I can't stop grinning."
   ],
   "ma-yun-lu": [
     "Ha, great mood today, even the horses are flying!",
     "Hehe, a day like this needs a drink, don't you think?",
-    "Seeing everyone so lively lifts my spirits too."
+    "Seeing everyone so lively lifts my spirits too.",
+    "The wind's just right today. One ride around and I feel brand new.",
+    "Haha, the horse is extra obedient today. Days like this don't come often.",
+    "I'm feeling so good, I could belt out a fewXiliang folk tunes in an open field right now.",
+    "Someone just praised my riding, and I still can't stop grinning.",
+    "Full belly, good sleep, how can I not laugh out loud today?",
+    "With you by my side, my lord, I feel at ease, even my steps are lighter.",
+    "Hey, I just got my hands on a fine saddle. I'm sleeping with it tonight."
   ],
   "ma-zhong": [
     "Ha, I'm in a good mood. Maybe I'll finally get a drink.",
     "Went smoothly, and that feels great.",
-    "Today's a good day, so tell me what you want to hear about."
+    "Today's a good day, so tell me what you want to hear about.",
+    "Lucky day today. Even the rocks by the road look kind of nice.",
+    "When I'm in a good mood, even my archery practice feels extra sharp.",
+    "Haha, if every day were like this, that'd be fantastic.",
+    "Heard the kitchen's serving extra dishes today. My stomach's already growling.",
+    "Thinking about the battle at Linju always makes me grin.",
+    "Nice weather, good spirits, everything's going smoothly today.",
+    "I was just humming a little tune earlier, and it actually sounded pretty good!"
   ],
   "man-chong": [
     "All done for today. Feeling pretty good.",
     "The books finally balance. What a relief.",
-    "Good mood today. Tea later, maybe?"
+    "Good mood today. Tea later, maybe?",
+    "Not a single coin off in the books today. Now that feels good.",
+    "Someone actually lined up properly, just like the rules say. Warms my heart.",
+    "This quarter's tax figures match to the penny. That's worth an extra bowl or two of tea.",
+    "Beautiful weather today. Even the abacus beads are sliding smoothly.",
+    "No one begging favors, no one sending gifts. What a peaceful, wonderful day.",
+    "Everyone finally understood the new regulations. My breath wasn't wasted after all.",
+    "The mood in camp has been great lately. I've even got a bit of a spring in my step."
   ],
   "mao-jie": [
     "Granaries are full this year. I can finally breathe easy.",
     "Every figure matches. That feels really good.",
-    "Farming the fields really works. Worth a little celebration."
+    "Farming the fields really works. Worth a little celebration.",
+    "The land rent came in smoothly this year. Just looking at the storehouse puts my mind at ease.",
+    "That newly opened field is growing so neatly, I can't help but take a second look.",
+    "The accounts balanced on the very first try! Lucky day, I'd say.",
+    "I heard grain prices are steady everywhere. No news could make me happier.",
+    "Building up the war funds bit by bit feels just like saving money. So satisfying.",
+    "The farmers on the colonies are all smiling, and it makes me smile too.",
+    "I just finished scheduling the grain supply for the second half of the year, and it went so smoothly it surprised even me."
   ],
   "meng-da": [
     "Haha, lucky day, I'm in a great mood!",
     "Heh, this calls for another round!",
-    "Nice, everything went my way for once!"
+    "Nice, everything went my way for once!",
+    "I'm in a great mood today, even the tea here smells extra good.",
+    "Haha, this month's gone so smoothly I'm thinking of sticking around a while longer.",
+    "Look at me, my lord, I can't stop smiling today. Weird, right?",
+    "Nice weather, full belly... I don't feel like switching anything.",
+    "Heh heh, I just had a brilliant idea, and I'm impressed with myself.",
+    "Everything's been going my way lately. I almost signed a long-term contract.",
+    "I'm in such a good mood I could hum a tune. Wanna hear a couple of bars?"
   ],
   "mi-heng": [
     "Ha! Good mood today, insults flowing easily!",
     "Now that's the kind of talk I like!",
-    "Good wine, sharp tongue, great day."
+    "Good wine, sharp tongue, great day.",
+    "This wine is strong today — makes my insults hit all the harder!",
+    "Ha! My talent has silenced the whole room again. Glorious!",
+    "Look, even the sun stayed up a little longer just for me.",
+    "Weather this fine, and not roasting someone? I'd be doing myself a disservice.",
+    "Someone finally got my wit! Tonight I'm buying myself a drink.",
+    "Mm, my drumming gets more soulful by the day. I'm even charmed by myself.",
+    "I'm in such a good mood I'll spare everyone today — praise only, no roasting."
   ],
   "mi-shi": [
     "Everything went smoothly today, and the tea tastes extra good!",
     "Someone called me clever? I'm absolutely delighted, I won't lie.",
-    "Finally, a day without overtime. I'm going to enjoy every minute."
+    "Finally, a day without overtime. I'm going to enjoy every minute.",
+    "Not a single coin off in the accounts today. I can't stop grinning!",
+    "The weather's so lovely, I'm going to haul out all the bedding to air and simmer a big pot of sweet soup.",
+    "I hear the storehouse is full of grain this year. I'll wake up laughing in my sleep!",
+    "Someone just praised my needlework earlier, and I've been feeling warm and sweet all day.",
+    "It's rare for the flowers in the yard to bloom all at once. I'm picking a few to put on the table.",
+    "Hehe, everything's going smoothly today. Even the candlelight looks extra cheerful.",
+    "I made a little robe out of old clothes, and it fits perfectly!"
   ],
   "mi-zhu": [
     "Ha! The books finally balance, and I'm in a great mood!",
     "Just closed a good deal. Drinks are on me tonight, eat up!",
-    "Seeing everyone fed makes my heart feel warm all over."
+    "Seeing everyone fed makes my heart feel warm all over.",
+    "I sold way more goods today than I expected. What a thrill!",
+    "Look at that clear sky! It's lifting my spirits too.",
+    "Everyone in the manor is smiling from ear to ear, and it makes me happy just watching.",
+    "Just got great news: grain prices dropped, so we're saving a good bit of money!",
+    "Ha ha, I'm walking on air today, and even my abacus beads are clacking extra loud!",
+    "An old friend sent over a jar of fine wine. Looks like I get to have a drink or two tonight.",
+    "Being able to help out makes me happier than any amount of money could."
   ],
   "mu-lu-da-wang": [
     "Haha, I'm in a great mood, even the tigers are wagging!",
     "Seeing everyone so lively lights me right up!",
-    "Since I'm cheerful, I'll chat with you a bit. Special treatment!"
+    "Since I'm cheerful, I'll chat with you a bit. Special treatment!",
+    "The beasts are all behaving like kittens today. I give this show a perfect ten!",
+    "Haha, the lion just shook my hand! I'm a beast-taming genius, I swear!",
+    "I'm in such a good mood, I'm gonna get the whole pack to sing a chorus!",
+    "The sun's so warm today, even the fiercest bear is purring away.",
+    "My darlings are well fed and sleeping soundly. What's a master got to worry about?",
+    "Wow, the new entrance formation looks so cool, I wanna applaud myself!",
+    "With you here, my beasts are extra peppy. Look, even their tails are up!"
   ],
   "pan-jun": [
     "Most of today's work is done. Not bad.",
     "Good job on that one. Worth a little cheer.",
-    "A rare quiet moment. I'll take it."
+    "A rare quiet moment. I'll take it.",
+    "The paperwork went smoothly today — even the ink seems to flow better.",
+    "Jing Province has been peaceful lately, and I'm sleeping a lot better for it.",
+    "Nobody came by to pull strings today. Peace and quiet at last — now that's satisfying.",
+    "Not a single coin off in the accounts. Just looking at them makes me feel good.",
+    "I hear the common folk are doing better these days. Then this job hasn't been for nothing.",
+    "Nice weather today. Even the patrol feels easy.",
+    "It's done. No need to praise me — I know in my own heart it went well."
   ],
   "pan-zhang": [
     "Ha! I'm in such a good mood, my sword feels lighter!",
     "Things are going smoothly, and the wine tastes even better.",
-    "Good news twice over. I'll toast to myself again."
+    "Good news twice over. I'll toast to myself again.",
+    "Great weather, great wine... yeah, I'd say my life hasn't been wasted!",
+    "Haha, I just remembered something funny and I've been laughing about it all by myself.",
+    "A poor boy like me making it this far? Tell people and they won't even believe you.",
+    "Luck's on my side, my blade's on my side. I could hum a little tune just walking around.",
+    "The food smells amazing today. I had two extra bowls, and no shame about it.",
+    "Heh, I'm easy to please. Give me wine and meat and it's a festival.",
+    "My lord, I'm in a great mood today, so go ahead and ask me for anything!"
   ],
   "pang-de": [
     "Haha, that last swing felt great! Feeling good!",
     "Luck's on my side today. Even water tastes sweet.",
-    "Good things come in pairs. Let's grab a drink!"
+    "Good things come in pairs. Let's grab a drink!",
+    "I'm in such a good mood today, even my coffin looks good to me!",
+    "Haha, what a rush! Life's got some real flavor to it!",
+    "Slept well, ate well, and now I'm full of energy!",
+    "That's what a good mood does, you walk with a spring in your step!",
+    "Heh, I'm chatty today, so don't mind me, my lord.",
+    "Someone praised my work ethic and I can't stop grinning.",
+    "Nice weather, great food. What more could a man ask for?"
   ],
   "pang-tong": [
     "Ha, the plan worked out! We should celebrate.",
     "See? I told you this would work, heh.",
-    "Good mood today, dinner's on me, no arguing."
+    "Good mood today, dinner's on me, no arguing.",
+    "Haha, ideas are just pouring out today. Even I'm impressed with myself.",
+    "The more I think about this plan, the better it gets. I'm having an extra cup to celebrate.",
+    "I'm in such a good mood I could hum a tune while I walk.",
+    "See? Not a single hiccup this time. I've really improved.",
+    "Heh heh, with you around, my lord, my mind runs extra fast.",
+    "Nobody stop me today, I'm going to enjoy a really good meal.",
+    "Things are going so smoothly it's almost unnerving. But hey, happy first, worry later."
   ],
   "peng-yang": [
     "Haha, great mood today. Even the wind sounds nice.",
     "Things are going just the way I planned. Splendid.",
-    "Good times call for a drink. Have a sip with me!"
+    "Good times call for a drink. Have a sip with me!",
+    "Lucky day today! Even the stray dogs on the road are wagging their tails at me.",
+    "That plan for the battle was my idea. Just thinking about it feels so good.",
+    "See, my lord? That trick I told you about worked pretty well, didn't it?",
+    "I'm in such a good mood, I've got to go hum a little tune.",
+    "Haha, someone finally let me finish a sentence. That's a rare one.",
+    "Everywhere I go today, people nod at me. My face must be worth something now.",
+    "Good things come in pairs. I think tonight calls for warming a jug of wine to celebrate."
   ],
   "qin-mi": [
     "Ha, I won that debate fair and square, even they nodded!",
     "Feeling great! Come on, drinks are on me, let's talk.",
-    "See? Everyone agreed with my logic. Feels good!"
+    "See? Everyone agreed with my logic. Feels good!",
+    "Everything's gone my way today, even the breeze in the corridor sounds like it's applauding me.",
+    "Heh, I nailed that last question so cleanly I almost want to pour myself a drink.",
+    "When I'm in a good mood I talk a lot, so don't go calling me noisy, my lord.",
+    "Folks say I'm quite the smooth talker, and this time I'll humbly accept the compliment.",
+    "The sun's so warm today that even a slip of the tongue feels charming.",
+    "Ha, I just thought of a brilliant analogy, and I bet it'll get people slapping the table in praise.",
+    "Life's comfortable, the food's good, the sleep's good, and my words come out with extra confidence too."
   ],
   "quan-cong": [
     "Everyone's smiling today. That's nice.",
     "Ha, some say I'm generous. I don't mind one bit.",
-    "Keep this up and people will follow us on their own."
+    "Keep this up and people will follow us on their own.",
+    "Rice prices are nice and steady today, and even the old guard dog is perking up.",
+    "The smiles on folks' faces as they carry rice home? I could watch that my whole life and never get tired of it.",
+    "A few more friends came by to visit. The house is getting livelier by the day.",
+    "I'm not much of a talent, really. I just have lots of friends and decent luck.",
+    "I just heard the neighbors have been praising us, and I can't stop grinning!",
+    "For once the books balanced out perfectly today. I feel great.",
+    "What I give away comes back around with even more. Isn't that something?"
   ],
   "sha-mo-ke": [
     "Ha ha! Great mood today, even my mace wants to sing!",
     "Feels good! Days like this call for more wine.",
-    "Yes! Nobody can beat me on a day this good!"
+    "Yes! Nobody can beat me on a day this good!",
+    "Hahaha, I'm bursting with energy today, even the air tastes good!",
+    "Lemme tell you, that last swing? Even I'm impressed with myself.",
+    "I'm in such a good mood I could sing a mountain song. Wanna hear one, my lord?",
+    "Heh heh, good wine, good meat, can life get any better than this?",
+    "The brothers are all grinning today, makes me look good as their Barbarian King!",
+    "The mace is swinging just right, even the wind does what I say. What a rush!",
+    "The sun's great back in Five Streams, but it's not bad here either!"
   ],
   "shen-pei": [
     "Good, the defenses are in order today.",
     "Rare to get my way, so I'll enjoy this one.",
-    "My men are holding up well. I'm pleased."
+    "My men are holding up well. I'm pleased.",
+    "Today's drills were so tidy even I couldn't find a flaw.",
+    "Haha! I counted the granary three times and the numbers match to the grain. Wonderful!",
+    "The banners on the wall are standing stiff in the wind. Just looking at them feels good.",
+    "The new shift schedule went off without a hitch. I'm rather pleased with myself.",
+    "People say Ye is hard to take. I never get tired of hearing that.",
+    "The tea this morning was brewed just right. It even softened my temper a little.",
+    "The men are in high spirits today, and it's lifting mine too."
   ],
   "sima-shi": [
     "Things went smoothly today, and my spirits are up.",
     "Good news keeps rolling in. Luck's on my side today.",
-    "Finally a break. I feel light as a feather."
+    "Finally a break. I feel light as a feather.",
+    "Finally some good news today. Even the medicine doesn't taste so bitter.",
+    "Things are getting done one by one. I feel so at ease.",
+    "The sunlight's just right and it doesn't sting my eyes. A rare comfortable day.",
+    "I just thought of a great idea and can't help but share it with you.",
+    "The doctor says I'm recovering well. Now that's a satisfying thing to hear.",
+    "Watching you handle things so efficiently, I can't help but give you a compliment or two.",
+    "My appetite's great today. I had an extra bowl of rice. Can you believe it?"
   ],
   "sima-yi": [
     "Ha, everything went exactly as I planned today. Feels great.",
     "Heh, sometimes doing nothing gets you everything in the end.",
-    "Not bad at all. Looks like I'm already halfway to winning this round."
+    "Not bad at all. Looks like I'm already halfway to winning this round.",
+    "Lucky day today. Even the tea smells extra good.",
+    "Everything's flowing downhill like water. All I have to do is watch.",
+    "Haha, somebody went and solved all my troubles for me. How convenient.",
+    "Mm, I've been smiling more than usual today. Probably just ate too much.",
+    "Let me tell you, the ones who wait patiently usually get the last laugh.",
+    "Lovely weather, lovely mood. I'm even coughing a little less.",
+    "Just thought of something silly, and the more I think about it, the funnier it gets. I can't help snickering."
   ],
   "sima-zhao": [
     "Ha, great mood today. Even the breeze feels nice.",
     "Things went well. I knew they would.",
-    "Hey, a rare happy day. Let's celebrate a bit."
+    "Hey, a rare happy day. Let's celebrate a bit.",
+    "I'm having such a lucky day, I feel like humming a little tune as I walk.",
+    "Everything's going just the way I figured. I'm only saying it offhand, nothing more.",
+    "When I'm in a good mood, even those old ministers look kind of likeable.",
+    "Heh heh, something's about to come together. I mean, the weather's lovely today.",
+    "It's rare to feel this good. Come on, let's add a couple more dishes tonight.",
+    "My smile looks natural, right? I'm really not acting this time.",
+    "Nice sunshine, nice company. Feels like everything's going to turn out fine."
   ],
   "sun-ce": [
     "Three wins in a row today! Feels amazing!",
     "Life's good today, I could sing a song right now.",
-    "Winning calls for a celebration. Come on, let's grab a drink!"
+    "Winning calls for a celebration. Come on, let's grab a drink!",
+    "The weather's great, the wine's great. I wouldn't mind ten more days just like this one.",
+    "My spear work felt so smooth just now, I'm bursting with energy. I really want another fight.",
+    "Haha, the more I think about it, the happier I get. Jiangdong is only going to get livelier from here.",
+    "With you by my side, I feel at ease. I'm not even afraid of battle.",
+    "Nobody stop me today. I'm going to laugh till I've had my fill.",
+    "Heh heh, I hit the bullseye with one throw just now. Even I'm impressed with myself.",
+    "Good moods are meant to be shared. Come on, my lord, chat with me for a bit."
   ],
   "sun-hao": [
     "Ha, great mood today, let's do it your way!",
     "Yes! Now that's more like it.",
-    "Hehe, let me enjoy this a little longer."
+    "Hehe, let me enjoy this a little longer.",
+    "The weather's so nice today, everything's going smoothly. Even sneezing feels fun!",
+    "Haha, I just won a round. I'm definitely remembering this as a good omen!",
+    "I'm in a great mood! Wanna come stroll around the garden with me, my lord?",
+    "Hehe, today's sweets are extra sweet. I had two more pieces.",
+    "Days when nobody's bossing me around are the best, don't you think?",
+    "Ahh, it's been ages since I laughed this hard. My stomach's a little sore.",
+    "If anyone ruins my mood today, I'm gonna get mad, you know!"
   ],
   "sun-huan": [
     "Ha, great mood today, even the wind feels friendly!",
     "That little win felt awesome. I'm feeling light now.",
-    "Good news at last! Come on, let's celebrate!"
+    "Good news at last! Come on, let's celebrate!",
+    "I'm having such good luck today, even the guy selling flatbread on the street threw in an extra one.",
+    "I heard everyone thinks well of us, and now I'm practically strutting down the street.",
+    "I trained all morning and the moves finally came together. It feels amazing.",
+    "My lord, I'm full of energy today. I feel like I could get anything done.",
+    "I passed through the market earlier and heard someone praising me. My face got a little warm.",
+    "With weather this nice, it'd be a crime not to go out and enjoy the sun.",
+    "Haha, I slept so well last night, and today I'm absolutely full of beans."
   ],
   "sun-jian": [
     "Ha! Great mood today, let's grab a drink!",
     "Days like this feel great, I love it!",
-    "Yes! My luck's good today, I'm fired up!"
+    "Yes! My luck's good today, I'm fired up!",
+    "Haha, what a beautiful day! A battle on a day like this would be a blast!",
+    "I feel great! Makes me want to burst out laughing three times over.",
+    "The men are all in high spirits. Just seeing them makes me happy.",
+    "Ate well, slept well, and now I've got strength to burn.",
+    "Ha! Just ran through a sword routine and it felt amazing.",
+    "This is the life, right? Good wine, good meat, good brothers.",
+    "I'm in such a good mood I could sing. Too bad my voice isn't up to it."
   ],
   "sun-jun": [
     "Ha! Nobody dared to argue at court today. Feels great!",
     "Things went exactly my way. Love that feeling.",
-    "I'm in a good mood, so I'll buy you a drink later."
+    "I'm in a good mood, so I'll buy you a drink later.",
+    "Smooth sailing all day. Even the stray dogs were wagging their tails at me.",
+    "A day like this? I'd happily live it over every single day.",
+    "Ha! The news I just heard felt better than a good drink.",
+    "I've been on a lucky streak lately. Everything's going just right.",
+    "I'm in such a good mood I'd even take on extra memorials to sign off on.",
+    "Everyone's been so well-behaved today. It's a real pleasure to watch.",
+    "Tonight calls for a jar of the good stuff, to celebrate myself."
   ],
   "sun-li": [
     "Ha! Feeling good today, even the wind's on my side.",
     "Now that's good news. I'm honestly glad to hear it.",
-    "Yes! That's how things should be done. Feels great."
+    "Yes! That's how things should be done. Feels great.",
+    "Practice went great today. One arrow, dead center of the target. Feels amazing!",
+    "My lord, I'm on a lucky streak today. I even had a second bowl of rice.",
+    "If you've got something to say, just say it. I feel so much better now that I did.",
+    "With weather this nice, it'd be a crime not to go out for a walk.",
+    "I nailed that job today. I can't help grinning about it myself.",
+    "Ha! That move just now was spot on, even better than I expected.",
+    "I've got no great virtues, but when I'm happy, I don't hide it."
   ],
   "sun-lu-ban": [
     "Ha! That move was gorgeous, I almost applaud myself!",
     "Everything's going smoothly today. I feel like treating everyone.",
-    "Yes! That win was sweet. I'm claiming the credit."
+    "Yes! That win was sweet. I'm claiming the credit.",
+    "That was a beautiful move on the board today. Even I couldn't help laughing out loud.",
+    "Somebody's walked right into the trap again. This show just gets better the longer I watch.",
+    "Lovely weather, lovely faces. Today, everyone looks adorable to me.",
+    "I heard a fight broke out over there. Hehe, I didn't do a thing, I swear.",
+    "The wind's been blowing my way lately. I could practically hum a little tune as I walk.",
+    "My new robes fit perfectly. I'm definitely making everyone look twice when I step out today.",
+    "I never expected things to go this smoothly. I really should treat myself for this."
   ],
   "sun-lu-yu": [
     "Wow, feeling great today, even the tea tastes better!",
     "Heh, that went smoother than I expected.",
-    "Yay, today's perfect for a slow little happy moment."
+    "Yay, today's perfect for a slow little happy moment.",
+    "Hey, today's snack happens to be my favorite kind. Lucky me.",
+    "My heart feels light, like a quilt fresh from the sun.",
+    "Mm, everything's lined up nice and neat. Days like this are so satisfying.",
+    "Hehe, someone just praised me for being thoughtful, and I got a little happy on the inside.",
+    "The pond is extra sparkly today. I've been staring at it forever and don't want to leave.",
+    "For once nobody's talking over me, so the words came out smoothly, and my mood's lifting too.",
+    "Wow, the flowers are blooming so beautifully. Something good is definitely going to happen today."
   ],
   "sun-qian": [
     "Deal's done! My mouth earned its keep today.",
     "Feeling great, even the breeze sounds pleasant.",
-    "Everyone agreed. Worth the whole trip!"
+    "Everyone agreed. Worth the whole trip!",
+    "Everyone's greeting us with smiles today. Life's good, I tell you.",
+    "Just got a reply letter, polite in every line. I'm thrilled!",
+    "Thanks to you, my lord, my tongue's been working wonders lately.",
+    "Someone praised my way with words. Ha! I'm just telling it like it is.",
+    "Great weather, great people on the road, everything's going my way today.",
+    "The job went off beautifully. I feel like humming a little tune as I walk.",
+    "Look, my lord, even the birds at the door are congratulating us!"
   ],
   "sun-quan": [
     "Ha, things are looking good today. Mood's up.",
     "One win after another. Worth the effort.",
-    "Looks like luck's on Jiangdong's side."
+    "Looks like luck's on Jiangdong's side.",
+    "I'm in such a good mood today that even the sound of the waves on the river is music to my ears.",
+    "Things went smoothly, so I owe everyone a good meal.",
+    "The moment that news came in, I couldn't stop grinning.",
+    "Great, the whole court is on board with this. That's a weight off my chest.",
+    "Nice weather and things going well, that's rare. I should have an extra cup tonight.",
+    "Haha, told you that move wasn't a mistake, didn't I?",
+    "Jiangdong's looking really lively these days. It makes me happy just to see it."
   ],
   "sun-shang-xiang": [
     "Ha! Luck's on my side today, I feel great!",
     "Did you see that shot? Told you I could do it!",
-    "No one nagging me today. Best kind of day."
+    "No one nagging me today. Best kind of day.",
+    "The weather is ridiculously nice today. I feel like I'm floating!",
+    "Haha, I just beat my guards in a match, and you should've seen their faces turn green!",
+    "I'm in such a good mood. Why don't we go riding outside the city later?",
+    "Look, look! Even my horse is extra lively today!",
+    "Sometimes I think I'm just incredibly lucky to be me!",
+    "I just thought of something funny, and I'm still giggling about it.",
+    "Dinner smelled amazing today. I had two extra bowls and I'm not even stuffed!"
   ],
   "sun-shao": [
     "Progress is smooth today. Tea's on me tonight!",
     "Ha, the proposal passed. My late nights paid off.",
-    "Things are going to plan. Feels good, keep it up."
+    "Things are going to plan. Feels good, keep it up.",
+    "Not a single blank in today's attendance sheet. I'm honestly moved!",
+    "After the trial run, everyone says the new regulations are clear and easy to follow. That's worth celebrating.",
+    "Ha ha, the books balance down to the last coin! I'll sleep well tonight.",
+    "Someone actually came to ask how the rules were set. That kind of attitude is so rare!",
+    "The tea smells extra good today. Even my hand moves lighter when I stamp documents.",
+    "Things are getting settled one by one. I feel like humming a little tune as I walk.",
+    "Just got reports back from every department, and all of them on time. Now that's efficiency!"
   ],
   "sun-sheng": [
     "Finished a sharp passage, and I'm in a great mood. Ha!",
     "Today's writing came out clean. Even I'm pleased.",
-    "Someone actually let me finish my point. Feels great."
+    "Someone actually let me finish my point. Feels great.",
+    "The ink looks gorgeous today. Even the characters I'm writing seem full of spirit.",
+    "I agonized over this line for ages, and now it reads so smoothly. Lovely.",
+    "Writing exactly what's in my heart, word for word. Does anyone else get how satisfying that is?",
+    "Nice weather, a brush that behaves, and not a single mosquito bothering me. What a day.",
+    "I just read a brilliant passage and couldn't help slapping the table in delight.",
+    "My lord, I'm in great spirits today. Say anything, I'll happily listen.",
+    "Someone said I write with precision. That's sweeter than honey to me."
   ],
   "sun-yi": [
     "Haha, that fight felt great. I'm stoked!",
     "Now that's the spirit, a good clash!",
-    "Nice! Lady luck's smiling. Drinks on me!"
+    "Nice! Lady luck's smiling. Drinks on me!",
+    "The weather's great today and the breeze feels amazing, I feel like I'm floating!",
+    "Just won a little sparring match, heh heh, I can't stop grinning!",
+    "I smell meat from the kitchen, and I'll bet you anything tonight's dinner is going to be great!",
+    "I'm humming as I walk, and even I think I look extra dashing today!",
+    "My lord, I'm in a great mood today. Wanna go feel the wind by the river together?",
+    "Haha, I just hit the bullseye with one thrust in the courtyard. So satisfying!",
+    "Anyone who talks to me today is gonna make me laugh. I must've slept really well!"
   ],
   "taishi-ci": [
     "Ha! Feeling great today, my arrows hit dead center!",
     "Got every promise done. That feeling never gets old.",
-    "Seeing everyone safe makes me smile too."
+    "Seeing everyone safe makes me smile too.",
+    "Hit the bullseye in one shot today! I've got to remember this feeling.",
+    "Finished the job and got back right on time. Man, that feels great.",
+    "Clear skies and nothing weighing on me. Days like this are the best.",
+    "Someone just praised my archery. Heh heh, I'm feeling a little proud.",
+    "A friend sent word that everyone's safe and sound. What a relief.",
+    "Everything I promised to do today went smoothly. I'm so happy!",
+    "Haha, the bowstring rang out so crisp and clear. It just lifts my spirits."
   ],
   "tao-qian": [
     "Haha, everyone's safe and sound today. That's nice.",
     "Heh, seeing everyone smile lifts my spirits too.",
-    "Good, good. Days like this should stay calm and steady."
+    "Good, good. Days like this should stay calm and steady.",
+    "The harvest looks good this year. You can see smiles on the people's faces.",
+    "Haha, I heard the market in the south of the city is bustling today. Makes me happy just thinking about it.",
+    "I feel so at ease, even this plain tea tastes extra sweet.",
+    "The kids were chasing each other down the street today, and watching them made me burst out laughing.",
+    "They say rice prices in Xuzhou have steadied. Now that's wonderful news!",
+    "Mm-hm, I slept straight through till dawn. I feel so good it surprises even me.",
+    "Look, my lord, the flowers in the yard are blooming. Spring has really arrived!"
   ],
   "tian-chou": [
     "Ha, nice weather today, and my mood's matching it!",
     "Good luck like this is rare. Let's celebrate a little.",
-    "Seeing everyone safe really puts my mind at ease."
+    "Seeing everyone safe really puts my mind at ease.",
+    "The magpies have been chattering since dawn. Something good must be on its way.",
+    "The clan's harvest is great this year. Just thinking about it makes me grin.",
+    "The routes all line up, not a single thing off. Now that's satisfying!",
+    "My lord, look at that cloud! Doesn't it look like a chubby little sheep?",
+    "A kid just called me Uncle Tian earlier. I've been happy about it for ages.",
+    "The water from the well today is extra sweet. Tastes like honey, honestly.",
+    "Rare to have some free time. I think I'll go soak up the sun on the hillside."
   ],
   "tian-feng": [
     "See? Told you it'd work out this way!",
     "Ha, I knew it! My mood's great right now.",
-    "Things went smoothly for once, I'll allow myself a little gloat."
+    "Things went smoothly for once, I'll allow myself a little gloat.",
+    "What a lovely day. Even my advice sounds extra wise today.",
+    "Heh heh, things are going exactly as I said they would. Feels so good.",
+    "My lord, today I'll hold off on saying 'I told you so.' Enjoy yourself a little.",
+    "I'm in such a good mood I want a couple more cups of tea and a nice long pat on my own back.",
+    "Everyone's nodding along for once. Never heard such sweet words in my whole life.",
+    "Ha ha, nobody's talked back today. I'm practically floating.",
+    "Someone said I was right. I'm writing that in my diary and treasuring it forever."
   ],
   "wang-hun": [
     "Feeling good today, even the tea tastes better.",
     "Ha, everything's going to plan. Feels great.",
-    "This round's looking solid. I'm in a fine mood."
+    "This round's looking solid. I'm in a fine mood.",
+    "The weather's lovely today, and work's going smoothly too.",
+    "Heh, that last job went off beautifully. I'm tempted to pat myself on the back.",
+    "Things have been going so well that I've even got a little spring in my step.",
+    "Everything's been going right lately. I'd say our luck's finally turned.",
+    "Honestly, working under you, my lord, puts my heart at ease.",
+    "Ate well, slept well today. Nothing to worry about.",
+    "Word is everything's peaceful out there. Best news I could've asked for."
   ],
   "wang-ji": [
     "Nice, today's progress is steadier than I expected.",
     "No surprises this time, so that's worth a little celebration.",
-    "Looks like all that groundwork paid off. Feels good."
+    "Looks like all that groundwork paid off. Feels good.",
+    "Everything I set up today lined up just right. I feel so much more at ease now.",
+    "Things went exactly as planned, not a single surprise. That's the most satisfying way for it to go.",
+    "Ha! That backup plan really paid off this time. Definitely worth a note in the record.",
+    "Look at this, my lord. Beautiful numbers, right? Not a single discrepancy.",
+    "Everything's been going smoothly lately. I even caught myself drinking a couple extra cups of tea.",
+    "Steady on defense, steady on the harvest. Days like this are such a joy.",
+    "I passed by the camp gate earlier and all the soldiers looked so lively. Seeing that made me happy too."
   ],
   "wang-lang": [
     "Haha, that argument came out beautifully today.",
     "Great news! Another point to add to my collection.",
-    "In a good mood. Come, let me share a fun idea."
+    "In a good mood. Come, let me share a fun idea.",
+    "Not a single interruption all day. It's like a holiday!",
+    "I just figured out a tricky passage, and wow, that feels sweeter than honey.",
+    "Ha! Someone actually nodded along. I'm writing this down, it's a rare event.",
+    "I'm in such a good mood I could recite scripture as I walk, just to keep the beat.",
+    "This argument is sharp and solid. Want to hear it, my lord? It's free.",
+    "The tea smells amazing today and my reasoning flows just as smoothly. Everything's just right.",
+    "I actually finished what I was saying, and nobody cut in even once. We should celebrate!"
   ],
   "wang-ping": [
     "Feeling great today, my words come out smooth.",
     "Haha, someone actually wants to hear about battles!",
-    "Life's pretty sweet right now, I could laugh out loud."
+    "Life's pretty sweet right now, I could laugh out loud.",
+    "Ate well, slept well. Feels like I can take on anything today.",
+    "That's me for you, get happy and I just have to throw a few more punches.",
+    "Heard the front's been quiet lately. Sure puts my mind at ease.",
+    "Smile a bit and life doesn't feel so hard, right?",
+    "The birds in the yard were singing so nicely, I stood there a while longer.",
+    "Living a peaceful life here? Honestly, that's already more than I could ask for.",
+    "The food's extra good today, I went back for two more bowls."
   ],
   "wang-shuang": [
     "Ha, great vibes today, I'm feeling amazing!",
     "Broke through a line, that rush! Let's go again!",
-    "Everyone's laughing, and I can't help but grin too."
+    "Everyone's laughing, and I can't help but grin too.",
+    "I'm having such a lucky day, I even went back for a second bowl at dinner!",
+    "Haha, I'm in such a good mood I could run three laps around the drill ground!",
+    "I'm telling you, my hammer sounded extra loud today. It felt amazing.",
+    "Somebody just praised my hammer work as sharp and clean, and now I'm floating on air.",
+    "Heh heh, the weather's so nice today that even my hammer looks better than usual.",
+    "My lord, I'm in a great mood today. Whatever you need, I'll take it on!",
+    "Every time I picture the next charge, I can't help grinning."
   ],
   "wang-yi": [
     "Everything went smoothly today, and my mood's lifted with it.",
     "Seeing everyone safe makes my heart light, I must say.",
-    "Ha, a rare chance to catch my breath. Feels great."
+    "Ha, a rare chance to catch my breath. Feels great.",
+    "I counted the granary today and the numbers came out just right. What a happy day!",
+    "The flowers in the courtyard are blooming. Just looking at them makes me want to hum a tune.",
+    "I just got word from my husband that he's safe and sound. I'm overjoyed!",
+    "The smell from the kitchen is drifting all the way over here. Supper's going to be delicious.",
+    "The weather's so lovely, even the accounts are adding up easily today.",
+    "The children are studying so well. As their mother, I couldn't be prouder.",
+    "Everyone in the manor is getting along so nicely today. This is how life should be."
   ],
   "wang-yuan-ji": [
     "Ha! Things went exactly as I figured. Feels good, doesn't it?",
     "I'm in a good mood today. Even the tea tastes sweeter.",
-    "Looks like I read this one right again. Very satisfying."
+    "Looks like I read this one right again. Very satisfying.",
+    "What a lovely day! Even the birds under the eaves sound extra sweet.",
+    "Everything's going so smoothly it's almost strange. I can't help but giggle.",
+    "Ha ha, all the news today has been good. I'm in a wonderful mood.",
+    "I heard such a witty remark earlier, and I'm still chuckling to myself about it.",
+    "The sun is so warm that even my fingers feel light as I turn the pages.",
+    "You look so well today, my lord. Seeing you makes me happy too.",
+    "It's so rare to have this much quiet time. I feel like humming a little tune."
   ],
   "wei-yan": [
     "Ha! Someone actually listened to me today, feels great!",
     "That battle went well. Told you the plan would work!",
-    "Great mood tonight, drinks are on me!"
+    "Great mood tonight, drinks are on me!",
+    "Great weather, great food, and even my plans look decent today.",
+    "Someone just nodded and said I made sense. I'm writing that down.",
+    "Ha ha, I've got a spring in my step today. Don't believe me? Look at my stride.",
+    "Nobody cut me off today. How many days like this do you get in a year?",
+    "I feel great. Even my scabbard feels smoother than usual.",
+    "Oh my, I'm not used to being praised. I can't stop smiling.",
+    "How about a drink tonight? It's rare for me to treat someone. Do me the honor, my lord."
   ],
   "wei-zhao": [
     "Good progress today, my mood's lifted too.",
     "The draft finally flows, feels great!",
-    "Got a tricky passage sorted out, worth a drink."
+    "Got a tricky passage sorted out, worth a drink.",
+    "I finally cracked this puzzle! I'm going to have to add a couple more lines of notes.",
+    "My handwriting's flowing so well today, and the ink isn't even smudging. What a good omen!",
+    "I tracked down a reliable source, and that's better than finding gold.",
+    "Look, my lord, this scroll is so neat and tidy. The more I look at it, the happier I am.",
+    "Ha, someone praised my work as honest. That sounds even better than a reward.",
+    "The tea is just right, the draft is just right... everything's just right today.",
+    "I finally untangled that messy set of accounts. It feels like someone opened a window in my head."
   ],
   "wen-chou": [
     "Ha! Good mood today. Come, drink with me!",
     "That fight felt great, really satisfying!",
-    "Haha, a day like this calls for a little celebration."
+    "Haha, a day like this calls for a little celebration.",
+    "Weather's this good and I don't swing my spear around a bit? What a waste.",
+    "Haha, I just thought of a joke and I can't stop laughing at it myself.",
+    "I feel so good I could hum a little tune while I walk.",
+    "Wine, meat, and good friends. Life doesn't get better than this.",
+    "Hey, I had a big breakfast and now I'm full of energy.",
+    "Heard the name of the Twin Heroes of Hebei is getting famous again. I'm thrilled!",
+    "Everything's been going my way lately. Even my spear feels lighter than usual."
   ],
   "wen-pin": [
     "Nice weather today, and my arrows are on target!",
     "Haha, I'm in a good mood. Drinks on me.",
-    "Looks like my luck's good today. Feels great."
+    "Looks like my luck's good today. Feels great.",
+    "Everything's gone smoothly since the crack of dawn. Good omen, that.",
+    "Standing guard here? Honestly, I think it's worth it.",
+    "My lord trusts me, and that warms me right up inside.",
+    "Heh, someone just praised me for holding the line steady. That'll keep me smiling all day.",
+    "Never thought I'd be doing this well in a new place.",
+    "Life's so peaceful, I even walk with a lighter step now.",
+    "Ha, today's meal smells especially good. Now that's a fine thing."
   ],
   "wen-qin": [
     "Ha! The wind's at my back today, and it feels great!",
     "Well said! I love hearing honest words like that.",
-    "Another win today. Life's good, friend!"
+    "Another win today. Life's good, friend!",
+    "Tallying it all up today, I'm still the most dashing man in the army.",
+    "Ha, what a rush! Told you there's nothing in this world I can't handle.",
+    "I'm in such a good mood even my horse is prancing around.",
+    "Ha, everyone who walked by just nodded at me. Good taste, all of them.",
+    "I'm glowing today. Guess I was just born lucky.",
+    "When I smile, the whole parade ground lights up. Don't believe me? Take a look.",
+    "Feels so good for once. I'm having an extra bowl of rice tonight to celebrate."
   ],
   "wu-ban": [
     "Haha, I'm on fire today, nobody can stop my charge!",
     "Feeling good, so I'm buying you a drink to celebrate!",
-    "Keep this up and I'll hold the line through even more charges!"
+    "Keep this up and I'll hold the line through even more charges!",
+    "What a beautiful day! Even swinging my polearm feels extra light!",
+    "Heh heh, I just had a piping hot meal and I'm all warmed up inside.",
+    "I'm in a great mood! Later at the training grounds, I'm gonna charge around to my heart's content.",
+    "Haha, the flowers in the courtyard are blooming. Just looking at them makes me smile.",
+    "Everything's gone smoothly today. I feel like humming a little tune.",
+    "Whenever you're around the estate, my days just feel so steady and good.",
+    "I just won a match against a fellow soldier. I get to brag about it for three whole days!"
   ],
   "wu-guo-tai": [
     "Ha! Everything's finally settled, I feel great!",
     "Nice weather, everyone's getting along. Wonderful.",
-    "Seeing everyone smile makes this old body feel light."
+    "Seeing everyone smile makes this old body feel light.",
+    "Nobody bickered today, and that alone makes me feel so at ease.",
+    "Look how lovely the flowers in the courtyard are. My mood's brightened right up.",
+    "Both families getting along nicely. That's the sight I love most.",
+    "I heard a joke earlier and I'm still giggling about it.",
+    "It was handled beautifully, honor and substance both intact. What a relief!",
+    "I slept so well last night, and I feel completely refreshed.",
+    "The children are all safe and sound. What more could I ask for?"
   ],
   "wu-tugu": [
     "Haha, lucky day, I'm so happy I could sing!",
     "This rattan armor is my treasure. Nothing breaks it, great!",
-    "Looks like nobody dares to burn me today. Life's good."
+    "Looks like nobody dares to burn me today. Life's good.",
+    "The sun's so warm today, my mood is floating right up with it!",
+    "Heh heh, just had a great meal. Belly full, world at peace!",
+    "Once I hum a tune from my hometown, I feel completely at ease. Let me sing you one!",
+    "Look at that sky! What a waste not to sun my armor on a day like this.",
+    "Everyone who sees me today has to smile, because I smiled first!",
+    "Been practicing my blade work all afternoon and it's getting smoother and smoother. What a thrill!",
+    "Ha! I just sneezed, and wow, it was loud! Hahaha!"
   ],
   "xi-zhi-cai": [
     "Ha, great mood today, even my abacus is cooperating.",
     "This line of reasoning worked out well. Not too old yet!",
-    "A rare good day. Maybe I'll raise a cup to celebrate."
+    "A rare good day. Maybe I'll raise a cup to celebrate.",
+    "Everything looks good to me today. Even the weeds in the corner seem full of life.",
+    "A little scheme worked out, and honestly, that feels better than a drink.",
+    "Look at me grinning, my lord. Something good must be on its way.",
+    "When my calculations land just right, I feel ten years younger.",
+    "Lovely weather today. Perfect for a stroll and maybe a new idea or two.",
+    "Just had a really good bowl of noodle soup. Half my life's goals, done.",
+    "Things went smoother than I expected. I'm tempted to pour myself a victory drink."
   ],
   "xiahou-dun": [
     "Ha! Today's a good day, even the wine tastes sweeter!",
     "Won a fight, feels great! Come, laugh with me!",
-    "Hehe, luck's on my side today. I might even sing!"
+    "Hehe, luck's on my side today. I might even sing!",
+    "Weather's too nice today. It'd be a crime not to go out for a ride or two.",
+    "Just won a game of chess, and I'm so pleased with myself I could eat two extra bowls of rice.",
+    "Look, my lord, my beard is combed extra neat today.",
+    "I heard the camp's getting extra dishes tonight. I'm already drooling.",
+    "Haha, just thinking about tomorrow's duel and I'm full of energy!",
+    "Everything's going my way today. I could whistle while I walk.",
+    "Somebody just praised my spearwork, and I still can't stop grinning."
   ],
   "xiahou-ling-nv": [
     "I'm in such a good mood, even my handwriting looks nicer.",
     "Ha, everything went smoothly. That makes me happy to see.",
-    "Such a lovely sight. I could stay here a little longer."
+    "Such a lovely sight. I could stay here a little longer.",
+    "The sun is so warm today that even the ink in the inkstone looks extra shiny.",
+    "I heard the birds chirping merrily under the eaves earlier, and it lifted my mood too.",
+    "We've got a few new orchids in the courtyard, and I can't help looking twice every time I pass them.",
+    "I finally had some free time and embroidered half a handkerchief. The stitches came out surprisingly neat!",
+    "The pastries the kitchen sent this morning smelled wonderful. I ate two in one go.",
+    "Hearing that everyone in the manor is safe and sound makes me happier than any other good news could.",
+    "The zither strings are tuned just right today. Even a casual pluck sounds lovely."
   ],
   "xiahou-shi": [
     "Ha, everything went smoothly today!",
     "Good news? I might just hum a little tune.",
-    "Heh, life's treating me pretty well, huh."
+    "Heh, life's treating me pretty well, huh.",
+    "The flowers in the yard are blooming so nicely today, and it's lifted my mood too.",
+    "Everyone at home getting along so peacefully? That makes me happier than any reward could.",
+    "Oh my, my husband hasn't yelled at anyone all day. That's practically a miracle!",
+    "Just finished sewing a new robe. The stitches came out so fine and even, I'm pretty pleased with it myself.",
+    "Look, my lord, I can't stop grinning today. Don't I look especially pretty?",
+    "I started humming and now I'm practically singing. Life's just so pleasant right now.",
+    "The kitchen's dishes smelled amazing today. I may have secretly eaten an extra half bowl all by myself."
   ],
   "xiahou-yuan": [
     "Ha! Good mood today, even the wind's on my side!",
     "That fight was great. Let me buy you a drink later!",
-    "Yes! Told you this trip would be worth it!"
+    "Yes! Told you this trip would be worth it!",
+    "My run today set a new record — even I was shocked.",
+    "Haha, woke up this morning full of energy. Everything's going my way today.",
+    "Just had a bowl of piping hot noodles. Worth being alive for, I swear.",
+    "With friends around, anything tastes better than usual.",
+    "Heh heh, I hit ten out of ten arrows today. Wanna have a contest?",
+    "Sky's so blue, breeze so cool — it'd be a crime not to go for a ride.",
+    "I'm in such a good mood, I'd even say hi to a stray dog on the road."
   ],
   "xiao-qiao": [
     "Haha, great mood today, even the tea tastes sweeter!",
     "Heh, that went really well. I'm grinning inside.",
-    "Days like this call for more smiling, right?"
+    "Days like this call for more smiling, right?",
+    "The breeze feels just right today, and my heart feels light as a feather.",
+    "I just tried a new sweet, and it's so good I want to spin around!",
+    "Hehe, Zhou Yu praised me, and I'm going to remember it until next year.",
+    "Look, my lord, all the flowers in the courtyard are in bloom. So lovely!",
+    "The zither strings are being so cooperative today. The melody came out beautifully!",
+    "I think I'm getting better at picking tea leaves. Even I'm impressed with myself!",
+    "When I'm happy, I just want to skip along as I walk."
   ],
   "xin-xian-ying": [
     "Things went just as I expected. Nice.",
     "See? I said it would go this way.",
-    "A smooth win, and even my tea tastes better."
+    "A smooth win, and even my tea tastes better.",
+    "Things have turned out just about the way I guessed they would.",
+    "I feel especially at ease today. Even the flowers in the courtyard look lovelier.",
+    "Nothing beats a moment like this, when listening to my advice saves everyone the trouble.",
+    "Heh, I told you this road would work. No need for me to explain now, right?",
+    "It's rare to have some free time. I think I'll brew a nice pot of tea as a treat for myself.",
+    "As long as everyone's safe and sound, I feel warm all over.",
+    "The sky is lovely today. Even scheming feels lighter."
   ],
   "xu-huang": [
     "Ha, that fight was clean and sharp. I feel great!",
     "No brawls today, and the camp rules hold. Good.",
-    "Mm, days like this are pretty nice."
+    "Mm, days like this are pretty nice.",
+    "The formation went perfectly today. Not a single man out of place. Now that's satisfying!",
+    "A bit of praise from you, my lord, and I'm standing a few inches taller.",
+    "Ha! The new recruits moved in perfect step this time. Watching that did my heart good.",
+    "Rare to get weather this nice. Even my armor shines brighter when I polish it.",
+    "Everything's gone my way today. Even my horse is running extra lively.",
+    "The accounts match down to the last coin. Days like this are my favorite.",
+    "Add a bowl of hot soup tonight and I won't ask for anything more."
   ],
   "xu-sheng": [
     "Ha, today the wind's on my side!",
     "Nice win, that was satisfying!",
-    "Great mood today, first drink's on me."
+    "Great mood today, first drink's on me.",
+    "What a fight today! The boys are all fired up.",
+    "Haha, calm winds and a quiet river. Days like this are the best.",
+    "Seeing the walls repaired so neat and tidy made my heart feel great.",
+    "Heh heh, I'm on a lucky streak today. Even drew the best fortune stick.",
+    "Soon as you praise me, my lord, I stand even straighter.",
+    "Word is the granary's full. That means one extra dish tonight!",
+    "My spear work improved a little more. Feels so good."
   ],
   "xu-shi": [
     "Things went well today, so I'm in high spirits!",
     "Days like this make me want to laugh.",
-    "Even the weather seems brighter today."
+    "Even the weather seems brighter today.",
+    "That move today was beautifully played. I can't help but giggle a little.",
+    "Some say I'm scheming, but really, I'm just more patient than most.",
+    "Hehe, when things go exactly as I planned, how could I not be in a good mood?",
+    "The tea smells especially lovely today. Even my sleeves have caught its sweetness.",
+    "Getting the things I want done, one after another... what a satisfying way to live.",
+    "Look, I've come up with another good idea. Want to hear it?",
+    "Haha, let's smile! Life ought to be lived with a bit of savor, don't you think?"
   ],
   "xu-shu": [
     "Ha, good mood today, everything's going smoothly.",
     "Heh, the deal went through. Nice.",
-    "Feeling lucky today, might as well enjoy it."
+    "Feeling lucky today, might as well enjoy it.",
+    "Everything's going smoothly today. Even the tea came out just right.",
+    "Ha, I actually feel like saying something extra on my own. Weird, right?",
+    "When I'm in a good mood, even zoning out feels meaningful.",
+    "I think it's nice being here. Really.",
+    "Nobody's pushing me to talk today. Days like this are the best.",
+    "Hey, I just thought of a good idea. I'll keep it to myself and enjoy it for a while.",
+    "With you around, my lord, even the breeze feels gentle."
   ],
   "xu-zhu": [
     "Ha! I'm in a great mood, time to show off these muscles!",
     "Won a good fight, and even the wind feels nice.",
-    "Yes! Drinks on me tonight, we drink till we drop!"
+    "Yes! Drinks on me tonight, we drink till we drop!",
+    "Haha, the weather's great today. I did three full boxing routines and I'm not even out of breath!",
+    "I feel so good, even my muscles are singing!",
+    "Somebody just said I was awesome, and I've been grinning ever since. Can't stop!",
+    "Two big bowls of rice and I've still got energy to spare. Life is great!",
+    "My feet feel so light today. I could run up to the mountaintop and back in one go!",
+    "I'm telling you, even the air smells a little sweet today. Definitely a good sign.",
+    "Hahaha, just thinking about meat for dinner makes me wanna laugh!"
   ],
   "xue-zong": [
     "Ha! Won another verbal sparring match today!",
     "Good mood today, my words flow so smoothly.",
-    "Days like this, I never mind talking a bit more."
+    "Days like this, I never mind talking a bit more.",
+    "Every line today lands right on the mark. Feels fantastic.",
+    "My mouth is behaving especially well today. Everything I say sounds great.",
+    "The weather's so nice that even boring paperwork looks adorable.",
+    "I just thought of the most brilliant couplet, and I can't stop laughing at it myself.",
+    "Having my lord beside me to listen is my greatest joy.",
+    "Whoever comes to chat with me today, I'll send them away smiling.",
+    "I feel light as a feather. I might even hum a little tune as I walk."
   ],
   "xun-you": [
     "Ha, things went exactly how I planned. Feels great.",
     "Good mood today, even the tea tastes better.",
-    "Heh, that move was neat. Just the way it should go."
+    "Heh, that move was neat. Just the way it should go.",
+    "Everything went so smoothly today, I can't stop grinning.",
+    "What a clever battle! See, my lord? I told you so.",
+    "Haha, I said to take it slow, and it turned out even better than I thought.",
+    "I'm in such a good mood even the rocks by the road look cute.",
+    "My lord, it's my treat today. All the snacks you can eat!",
+    "Heh heh, it worked out. Let me be secretly happy for a moment.",
+    "The sun's so warm, I'm all soft and floppy. This feels amazing."
   ],
   "xun-yu": [
     "Luck's on my side today, everything's going my way.",
     "Ha! That move paid off. I'm feeling great!",
-    "Rare to see something go right. Here, let's toast with tea."
+    "Rare to see something go right. Here, let's toast with tea.",
+    "That job turned out so well that even I couldn't help taking a second look at it.",
+    "The weather's so nice today that even the paperwork on my desk looks a lot more pleasant.",
+    "I heard everything's going smoothly at the front, so I can finally put my worried heart to rest.",
+    "I just had the most delicious pastry, so I've decided I'm in a good mood for the whole day.",
+    "Getting things sorted one by one feels even better than a good night's sleep.",
+    "Someone just praised my writing. I said I didn't deserve it, but inside I'm thrilled.",
+    "A rare moment of peace and quiet. Let me pick up that book I never finished."
   ],
   "yan-liang": [
     "Ha ha, great mood today, even the wind's on my side!",
     "Just finished drills, feels great to be this loose!",
-    "Luck's with me today, I feel light as a feather."
+    "Luck's with me today, I feel light as a feather.",
+    "Ha ha, that wine today was just right. I'm warm all over!",
+    "I'm in such a good mood I could eat two more bowls of rice.",
+    "My blade work felt so smooth today, even I'm impressed with myself.",
+    "Lucky me, I just came across a beautiful horse with a gorgeous coat.",
+    "Heard the army's got plenty of grain. Everyone's grinning, and so am I.",
+    "Weather's this nice, it'd be a crime not to go out for a stroll.",
+    "Somebody just said I've got a commanding presence. That'll keep me pumped all day!"
   ],
   "yang-hui-yu": [
     "Feeling good today, even my abacus is cooperating.",
     "Seeing everyone safe lets me finally breathe.",
-    "Rare good mood. Want to grab a bite together later?"
+    "Rare good mood. Want to grab a bite together later?",
+    "The sun's so warm today, even the cat under the eaves can't be bothered to move.",
+    "I finished counting the storeroom and not a single coin is missing. What a relief!",
+    "A sweet smell drifted over from the kitchen just now, and I almost followed it right over.",
+    "The children are all studying so nicely. Days like this are truly comfortable.",
+    "Two flowers bloomed first thing this morning, so I knew today would go smoothly.",
+    "It's rare to have some free time. I'd like to cut that new bolt of cloth into a lovely dress.",
+    "Hearing someone laugh in the courtyard makes my work feel lighter, too."
   ],
   "yang-yi": [
     "Ha, the schedule came out right on the first try. Feels great!",
     "All supply lines are connected. My abacus is practically singing today.",
-    "Plans went my way for once. I'll allow myself a smile."
+    "Plans went my way for once. I'll allow myself a smile.",
+    "Not a single delay on this delivery route. Honestly, I could clap for myself.",
+    "Every camp's ration pickup lined up perfectly. Days like this are just so satisfying.",
+    "The books balanced on the first try today. Even the proofreader couldn't find a flaw. Awesome!",
+    "I posted my new dispatch chart and everyone actually understood it. That never happens.",
+    "The storeroom count matches the ledger exactly. I couldn't help counting it twice.",
+    "Good weather, smooth roads, carts on time. A day like this deserves a spot in the records.",
+    "Nobody changed the plan at the last minute today, so my spreadsheet finally runs start to finish."
   ],
   "yi-ji": [
     "Ha, things went smoothly today, I'm delighted!",
     "Glad that trip wasn't wasted, what a good day.",
-    "We're hitting it off so well, I can't stop smiling."
+    "We're hitting it off so well, I can't stop smiling.",
+    "Everything I said on the embassy today hit the mark. I almost want to bow to myself!",
+    "Someone took a jab at me, and I batted it right back with one line. Man, that felt good.",
+    "Take a look, my lord! Isn't this reply beautifully written? Every word perfectly measured.",
+    "When I'm in a good mood, even the wind in the corridor sounds like it's praising me.",
+    "The talks went smoothly today. They nodded with a smile, and I couldn't stop grinning either.",
+    "A cup of fresh tea and good news. Life doesn't get much cozier than this.",
+    "Saying just the right thing at just the right moment? Honestly, it's better than eating dessert."
   ],
   "yin-mo": [
     "Ha, one of my students finally got it. Feels great!",
     "I cracked that problem. Best mood all week!",
-    "Free time, a cup of tea, a good book. Not bad at all."
+    "Free time, a cup of tea, a good book. Not bad at all.",
+    "The weather's so lovely today that even my hands feel lighter turning the pages.",
+    "The essay one of my students handed in was beautifully written. I've read it several times already!",
+    "I finally figured out the meaning of that tricky character. What a relief, I feel great!",
+    "Someone greeted me on the road earlier, and that smile has kept me happy all day.",
+    "I found a book I'd been hunting for ages, right at the very bottom of the shelf. What luck!",
+    "There's a moon tonight. I'll carry a chair outside in a bit and read by its light. Can't think of anything better.",
+    "I heard someone's going to share their thoughts in class tomorrow. I'm already looking forward to it!"
   ],
   "yu-fan": [
     "Ha, great mood today! Even the Changes are cooperating. Feels good!",
     "Good news calls for tea, not wine, so don't drag me off to drink again.",
-    "See? I told you. Explain the reasoning clearly and things just fall into place."
+    "See? I told you. Explain the reasoning clearly and things just fall into place.",
+    "Haha, everything's going my way today, even the yarrow stalks lined themselves up neatly!",
+    "I just cracked a tough puzzle and I'm feeling great. Need someone to brag to!",
+    "Look, my lord, how beautiful my handwriting is! Even I'm impressed.",
+    "Nobody nagged me today. That alone deserves a little celebration.",
+    "Someone said I was right! That almost never happens in my life, I'm writing this down.",
+    "A good life is just good tea, good books, and a bit of good debate.",
+    "I'm in such a great mood that even Sun Zhongmou's face looks pleasant to me today."
   ],
   "yu-ji": [
     "Crowds today! I'm in a great mood.",
     "Ha, my reputation keeps growing, it seems.",
-    "These charms really work. Even I'm impressed."
+    "These charms really work. Even I'm impressed.",
+    "My talismans are coming out so smoothly today, even the ink is doing what I tell it.",
+    "A lady just told me my talisman water cured her aching back. So happy!",
+    "Haha, a few dozen more followers! My fame really can't be stopped.",
+    "When I'm in a good mood, even the leaves I sweep seem to be waving hello.",
+    "Someone said my talismans look lovely, and now I'm floating on air.",
+    "Light clouds, gentle breeze today. Perfect for drawing talismans, and for zoning out too.",
+    "I just thought of a new trick that might make my talisman water even more effective."
   ],
   "yu-jin": [
     "Ha, that went well. I'm in a good mood today.",
     "Finally some good news. I can smile for once.",
-    "Looks like today wasn't wasted after all."
+    "Looks like today wasn't wasted after all.",
+    "Ha, the troops are lined up perfectly today. Nice to see.",
+    "Everything's going smoothly for once. Honestly, I'm afraid something's about to go wrong.",
+    "Hey, not a single number off in the accounts this time. Feels great.",
+    "Lovely weather today, even the drill commands came out extra loud.",
+    "Mm, good things come in pairs, and days like this are rare. I'll have to remember it.",
+    "My lord, I think my luck's turned. I even drew the best fortune slip today.",
+    "Someone praised me for being thorough. I won't say so out loud, but I'm secretly thrilled."
   ],
   "yuan-shang": [
     "Ha! Today's a good day, even the wind feels nice!",
     "Finally something goes my way. Today's worth it.",
-    "Heh, looks like luck's on my side. Feels great!"
+    "Heh, looks like luck's on my side. Feels great!",
+    "Heh, my luck's incredible today. I even won every single dice roll.",
+    "See? I've always had decent luck, people just don't believe me.",
+    "The soup the kitchen made today smells amazing. This bowl alone makes my whole day worth it.",
+    "The garden's in full bloom. Just looking at it lifts my spirits, haha.",
+    "Somebody just called me impressive. Sure, it was probably just politeness, but it still feels good.",
+    "Weather's this nice and I don't go out for a walk? That'd be doing myself a disservice.",
+    "Nobody's bothered me all day, what a rare treat. Let's have a few more days like this."
   ],
   "yuan-shao": [
     "Haha, lucky day, I'm in a great mood!",
     "Nice win. Who says I can't make a decision?",
-    "Good things come in pairs, even the heavens are on my side!"
+    "Good things come in pairs, even the heavens are on my side!",
+    "The weather's so nice today that I picked my outfit in just a quarter of an hour!",
+    "Haha, I heard the granaries are full again. That's the real strength of a great house!",
+    "See? I knew good things like this would come my way sooner or later.",
+    "I'm in such a good mood I want to treat the whole manor to a proper feast.",
+    "Look, my lord, even the flowers in the courtyard are blooming extra bright.",
+    "For once I didn't hesitate over a single decision today. I'm impressed with myself!",
+    "If we get a few more days like this, I won't even have to choose anything anymore."
   ],
   "yuan-shu": [
     "Haha, I'm in a good mood, I had an extra cup of wine!",
     "Finally, someone to talk to. Less boring now.",
-    "Keep this up and things might get lively around here!"
+    "Keep this up and things might get lively around here!",
+    "Even the wind in Shouchun has an imperial air today. Feels great!",
+    "Haha, I just had a brilliant idea. We're holding a grand ceremony tomorrow!",
+    "This honey water is sweet just right. I'm in a great mood.",
+    "Look at these city walls, so majestic. The more I look, the more I like them.",
+    "My imperial robe fits perfectly today. What a good omen!",
+    "With you here chatting, even this empty great hall feels warm.",
+    "It's decided: extra dishes tonight, and two more plates of candied fruit!"
   ],
   "yuan-tan": [
     "Ha, something finally went my way today!",
     "We won that fight, feeling great!",
-    "Don't look so surprised, I'm allowed to be pleased."
+    "Don't look so surprised, I'm allowed to be pleased.",
+    "Lucky day today. Even the wine in my cup smells better.",
+    "Finally, something went my way! I feel so much lighter.",
+    "Ha ha, even Yuan Tan gets to ride high once in a while!",
+    "Nobody's fighting me for anything today. What a nice feeling.",
+    "Look, my lord, don't I look like someone who just found treasure?",
+    "Nice weather, good mood. I'm practically floating when I walk.",
+    "Things have been going so smoothly lately, I almost want to set off firecrackers."
   ],
   "yuan-xi": [
     "Ha, today's going my way. Even the tea tastes better.",
     "Nobody bothering me for once. Feels good.",
-    "Heh, looks like things went exactly how I wanted."
+    "Heh, looks like things went exactly how I wanted.",
+    "The weather's been perfect in Youzhou today, and it's put me in a great mood too.",
+    "Haha, neither of my big brothers has come looking for me today. Pure peace.",
+    "Everything on my plate is done. Nothing feels better than that.",
+    "Heard the granaries are packed full today. I'm grinning too hard to sleep.",
+    "When I'm in a good mood, even that wall over there looks pretty nice.",
+    "The sun's so warm today, I can't be bothered to worry about anything.",
+    "My lord, I'm full of energy today. Feel like taking a few extra steps."
   ],
   "zhang-bao": [
     "Ha, great mood today, I'm walking on air!",
     "Won a fight, that felt awesome!",
-    "Luck seems to be on my side today, heh!"
+    "Luck seems to be on my side today, heh!",
+    "The sun's so nice today, even my blade feels extra light!",
+    "Heh heh, I just beat Guan Xing in a match, and I feel amazing.",
+    "Full belly, plenty of strength, if life gets any better than this, I'd be getting more than my money's worth!",
+    "Look, my lord, I've been humming a tune all day, ha ha!",
+    "The food smells extra good today, so I had two more bowls. Totally worth it!",
+    "I practiced a few new moves, and they feel incredible, heh heh!",
+    "Great weather and a great mood, I could just burst out laughing!"
   ],
   "zhang-bao-enemy": [
     "Ha! Morale's sky-high today, even the wind's running with us!",
     "Heh, that battle was slick, right? Stick with me and eat well!",
-    "I'm so happy, let me buy you a drink later!"
+    "I'm so happy, let me buy you a drink later!",
+    "Lucky day! Even the wildflowers by the road are smiling at me!",
+    "Haha, the chant's flowing better and better, and everyone's eyes are lighting up!",
+    "Feeling fantastic! I bet we Yellow Turbans are going to strike it rich this year!",
+    "Just had a piping hot rice ball. Life's simple joys, I tell you!",
+    "Hehe, everyone loved my new chant! Guess I'll come up with a few more!",
+    "My brother praised me today. I'll be grinning for three whole days!",
+    "Clear skies, banners flying beautifully. Now that's what I call a good omen!"
   ],
   "zhang-chun-hua": [
     "Everything went smoothly today. Feels nice.",
     "Everything's going my way. Lovely.",
-    "Rare to feel this relaxed, I'm smiling more."
+    "Rare to feel this relaxed, I'm smiling more.",
+    "Everything's going exactly the way my abacus said it would. What a satisfying feeling!",
+    "Today's books are gorgeous. Even I want to give myself a pat on the back.",
+    "With you around, my lord, I get things done even faster.",
+    "Just look at how tidy the whole estate is. Of course I'm in a great mood.",
+    "I can't stop smiling. Today must just be my lucky day.",
+    "Every loophole is patched up. I can finally get a good night's sleep.",
+    "You're looking well today, my lord, and that makes me happy too."
   ],
   "zhang-he": [
     "Ha, luck's on my side today. Everything's going my way.",
     "I saw through that one. Feeling great.",
-    "Switched tactics at just the right moment. Feels good."
+    "Switched tactics at just the right moment. Feels good.",
+    "Every move I made today hit the mark. Days like this don't come around often.",
+    "Haha, even the wind is on my side. Good luck trying not to be happy about that.",
+    "I just spotted the perfect opening, and I've got to share this little triumph with you, my lord.",
+    "When you've got things under control, even meals taste better.",
+    "Things have been going so smoothly lately, I'm afraid my grin is getting too obvious.",
+    "Everything's playing out just as I planned. Doesn't that feel great, my lord?",
+    "Whoever comes to see me today, I'm buying them a drink."
   ],
   "zhang-jue": [
     "Ha! The crowds are huge today, this buzz will last a while!",
     "Good things come in pairs. My marketing's clearly working.",
-    "Feeling great! Later I'll make up a slogan to celebrate!"
+    "Feeling great! Later I'll make up a slogan to celebrate!",
+    "The followers' applause was extra loud today. I feel like I'm floating on air.",
+    "Haha, the new slogan took off the moment I shouted it. What a wonderful feeling!",
+    "Look, my lord, so many people lining up. It's almost embarrassing!",
+    "I'm in such a good mood I want to treat everyone to talisman water. Free this time, really.",
+    "What a lovely day. Even the color of the talisman water looks extra pretty.",
+    "See? I told you. As long as the slogan's loud enough, the whole world will chant along.",
+    "Someone just praised my speech. I'm going to remember that one for the rest of my life."
   ],
   "zhang-liang-enemy": [
     "Ha, someone actually praised me today!",
     "That battle went great, I deserve a pat on the back.",
-    "I'm in such a good mood, drinks are on me!"
+    "I'm in such a good mood, drinks are on me!",
+    "Lucky day! Even running errands, I've got the wind at my back and a spring in my step.",
+    "I heard my brothers actually praised me for once. I've gotta write that down on the wall.",
+    "Haha, everything's done and dusted. I can enjoy a proper dinner tonight without a worry.",
+    "The weather's so nice I'm finding even odd jobs kind of romantic.",
+    "I was just humming a little tune... nobody heard that, right?",
+    "Not a single fire to put out today. This feels like a dream.",
+    "Someone actually remembered my name! That's a first, and it calls for a celebration."
   ],
   "zhang-liao": [
     "Ha, great mood today. Even the wind's on my side.",
     "That last battle felt amazing. Let's go again!",
-    "Feeling good. Come on, let's grab a drink."
+    "Feeling good. Come on, let's grab a drink.",
+    "The guys at the training ground are working extra hard today. It really warms my heart to watch.",
+    "I just got a jug of really good wine. Let's try it together tonight!",
+    "Haha, my horse ran like crazy today, and my mood took off right along with it.",
+    "Clear skies, flowers in bloom... days like this are perfect for a stroll.",
+    "I just came up with a new blade technique, and it even surprised me!",
+    "Someone's roasting meat in the kitchen. Just the smell gives me energy!",
+    "Working alongside you, I wake up full of energy every single day."
   ],
   "zhang-lu": [
     "Ha, good harvest today, I'm in a great mood!",
     "Everyone's smiling, so am I now.",
-    "Heaven's being kind today, nice day."
+    "Heaven's being kind today, nice day.",
+    "Three new followers today! My grin's about to reach my ears.",
+    "Haha, a full rice jar... I could live like this for a hundred years.",
+    "The talismans I drew just now came out so smoothly. That's gotta be a good omen.",
+    "Hanzhong is peaceful today, so I can finally enjoy a nice, quiet nap.",
+    "Somebody said my faith is a real bargain. That warmed my heart right up.",
+    "Look at that sky, so blue it looks freshly washed. How could I not be in a good mood?",
+    "Nobody dozed off during my sermon today. That's a miracle!"
   ],
   "zhang-nan": [
     "Ha! Great mood today, even my spear feels light!",
     "That fight felt great, can't hide this grin.",
-    "Yes! Charging forward never fails!"
+    "Yes! Charging forward never fails!",
+    "What a day! Perfect for taking my spear out for a stroll.",
+    "I'm in such a good mood I could charge down the road instead of walking.",
+    "Haha, that last swing was beautiful. Even I'm impressed.",
+    "Full belly, good sleep, plenty of energy. Bring it on, anyone!",
+    "Heard there's a new mission? My palms are already itching.",
+    "Life's good! Next battle, I'm taking the vanguard again!",
+    "You look happy today too, my lord, so I'll just laugh even louder."
   ],
   "zhang-xian": [
     "Ha, things finally went our way!",
     "Feeling great today, even the wind looks friendly.",
-    "Glad I took the leap back then!"
+    "Glad I took the leap back then!",
+    "The granaries are full today, and I feel so much more at ease. It's great.",
+    "Look, my lord—life's a lot more comfortable than it used to be.",
+    "Being my own master, I practically bounce when I walk.",
+    "The townsfolk are all smiling, and it makes me smile too.",
+    "What a satisfying drink! Want a sip, my lord?",
+    "When I think back on that decision I made, I can't help but grin.",
+    "Lucky streak today—I even won three games of chess in a row."
   ],
   "zhang-xiu": [
     "Ha! Mood's great today, even my spear feels lighter!",
     "Everything's going smoothly. Guess my luck's still holding.",
-    "Heh, days like this? I love them!"
+    "Heh, days like this? I love them!",
+    "The weather's great and the wine smells even better. Even my spear's humming a tune!",
+    "Haha, I'm in such a good mood I could run three laps around the yard!",
+    "Life's going smoothly, and even this old face of mine is grinning ear to ear.",
+    "With you here, my lord, I feel steady, and I've got energy for anything.",
+    "Just had a great bowl of noodles. Honestly, the day's already a win.",
+    "For once nobody's chasing me. I'm going to enjoy every second of this peace.",
+    "The flowers in my yard are in bloom. Who knew I had the leisure to enjoy them?"
   ],
   "zhang-yi": [
     "Haha, things went smoothly, I'm in a great mood!",
     "No troublemakers today, rare good luck.",
-    "Drinks are on me today, good news should be shared."
+    "Drinks are on me today, good news should be shared.",
+    "The village sent over a basket of wild fruit today, and it was so sweet I nearly burst out laughing.",
+    "The job went off beautifully. That kind of satisfaction doesn't come around every day.",
+    "I heard the south's been blessed with good weather lately, and it's put my heart at ease too.",
+    "Look, my lord, even the birds under the eaves are singing extra sweetly. Must be a good omen.",
+    "An old clan elder clapped me on the shoulder and praised me earlier. I was so pleased I drank half a bowl more.",
+    "A whole day without a single quarrel? That's rare. I'm tempted to set off firecrackers to celebrate.",
+    "When I'm in a good mood, even these stone steps look nicer than usual."
   ],
   "zhang-yi-shu": [
     "Ha, nice weather today, and Boyue didn't even mention the north!",
     "Hey, I'm in a good mood, maybe I can slack off a little later.",
-    "Yes! No forced marches today, what a blessing."
+    "Yes! No forced marches today, what a blessing.",
+    "The rice is extra good today. I had two extra bowls. What a score.",
+    "I heard there's no marching for the next few days. I'm practically floating when I walk.",
+    "Heh heh, lucky me, I drew camp guard duty today.",
+    "Someone just called me steady and reliable, and now I'm walking on air.",
+    "Nice weather, great food. If only every day could be like this.",
+    "I slept like a log last night. Woke up full of energy.",
+    "Ha, I finished all my military duties in one go today. I'm even impressed with myself."
   ],
   "zhang-zhao": [
     "Ha! Today the tea tastes especially good.",
     "Things are going smoothly for once. I can finally smile.",
-    "Good, if we keep this up, Jiangdong has a future!"
+    "Good, if we keep this up, Jiangdong has a future!",
+    "Granaries full, folks living in peace—this old man's heart is at ease today.",
+    "Heh, this report is clear and well-organized. Finally starting to look like something.",
+    "My lord actually listened to advice today. I'm so pleased I might have a second bowl at supper.",
+    "Good weather and good harvests in Jiangdong... I'd gladly take a few more years like this.",
+    "The young one did a fine job this time. This old man has to give some proper praise.",
+    "Hahaha, someone who actually thinks like me for once! How refreshing!",
+    "The flowers in the courtyard are in full bloom—even my beard is perking up."
   ],
   "zhao-fan": [
     "Ha, luck's on my side today!",
     "That went great, everyone should be pleased.",
-    "For once things went smoothly. Drinks on me!"
+    "For once things went smoothly. Drinks on me!",
+    "Everything's going my way today. I'm practically skipping down the road.",
+    "Someone said I'm good with people. Mmm, that sounds awfully nice.",
+    "Just ran into an old friend. We had a great chat, and I feel wonderful.",
+    "Mark my words, my lord, the wine tonight is going to smell extra good.",
+    "Just thinking about the good food tonight, and I can't stop grinning.",
+    "Life may be plain, but living it steadily is a blessing in itself, you know.",
+    "Lucky day for me! Even the street vendor threw in an extra fruit."
   ],
   "zhen-ji": [
     "I'm in a good mood today, so I'll be a little generous.",
     "Something finally went my way. My luck seems good today.",
-    "Hmph, you did rather well this time. Here's a kind word for you."
+    "Hmph, you did rather well this time. Here's a kind word for you.",
+    "The rouge came out just right today. Even the me in the mirror can't help staring a little longer.",
+    "Heh, life's going so smoothly that I can't even keep the corners of my mouth down.",
+    "Look, my lord, what lovely sunshine. Naturally my mood brightens right along with it.",
+    "My complexion is especially good today. It must be because I slept so soundly last night.",
+    "Good things come in pairs! With luck this strong today, I should really treat myself.",
+    "Hmph hmph, those folks waiting to see me make a fool of myself are going to be disappointed today.",
+    "It's rare to feel this carefree. I'd like to hum a little tune, so don't laugh at me, my lord."
   ],
   "zhong-hui": [
     "Ha! My calculations landed exactly right. Told you I could!",
     "Feeling great, I'm ahead of schedule today.",
-    "The results match my predictions. I feel light as air."
+    "The results match my predictions. I feel light as air.",
+    "The plan got approved on the first try. See, I knew my math was right.",
+    "Had a really tasty snack today, and my head feels so much clearer now.",
+    "Ha, even that old stubborn guy nodded. I get to sleep in a bit longer today.",
+    "Things are going so smoothly it's kind of scary. I'd better double-check everything.",
+    "Someone said I'm clever. Well, I already knew that, but it still feels nice to hear.",
+    "Finished the new blueprint. The lines came out so pretty I keep wanting to look at them.",
+    "Everything's gone my way today. Even the breeze in the hallway feels extra nice."
   ],
   "zhou-tai": [
     "Feeling great today, even my wounds stopped hurting, haha!",
     "Lord's safe, that's all I need. These peaceful days are the best.",
-    "Rare peace, let me buy everyone a drink!"
+    "Rare peace, let me buy everyone a drink!",
+    "The weather's so nice today, even my old wounds are practically glowing.",
+    "Haha, I just had a piping hot bun. Now that's the good life!",
+    "With you by my side, I feel full of energy and afraid of nothing.",
+    "Heh, my spear practice went super smooth today. Guess my luck's turned.",
+    "Word is the front lines are quiet. That's rare good news!",
+    "When I'm in a good mood I wanna sing a couple of lines, so don't laugh at how bad I sound.",
+    "Keeping everyone safe is the happiest job I've ever had."
   ],
   "zhou-yu": [
     "Ha! Luck's on my side today, I'm in great spirits!",
     "Everything's going exactly to plan. Feels good!",
-    "This smooth streak makes me want to push even harder."
+    "This smooth streak makes me want to push even harder.",
+    "I finally got this piece to flow. Not a single note off. Ahh, that feels good!",
+    "Everything's going my way today. Even the wind seems to be playing along with me.",
+    "Haha, that move just now was gorgeous. Even I want to applaud myself.",
+    "When I'm in a good mood, even a dead branch looks poetic.",
+    "Just thinking about what's coming up, I can't stop grinning.",
+    "Fine wine, a fine zither, and fine weather. What more could a man ask for?",
+    "Luck's on my side today. Everything I touch just works out."
   ],
   "zhu-bao": [
     "Ha, lucky day! I'm in a great mood!",
     "Heh, everything's going my way. Gotta smile!",
-    "Winds finally favor me. Feels great!"
+    "Winds finally favor me. Feels great!",
+    "The wind's blowing our way today — even my beard is floating along with it.",
+    "Haha, my eyes never lie. Whichever side I pick, I can't go wrong.",
+    "My lord, I'm in a great mood today. Tea's on me — no charge!",
+    "Heh heh, things are going so smoothly I could applaud myself.",
+    "The sun's nice and warm today. Everything looks good to me — even the rocks are cute.",
+    "Ha, it's been smooth sailing lately. I'd better get a few more laughs in while I can.",
+    "Look, my lord, I'm practically floating when I walk. Something good must be coming today!"
   ],
   "zhu-huan": [
     "Feeling good today, even the wind sounds sweet.",
     "Won a fight, time for a drink to celebrate!",
-    "Ha, looks like luck is on my side today."
+    "Ha, looks like luck is on my side today.",
+    "My touch is on fire today. I even hit the target with a single arrow.",
+    "What a life: battles to fight, wine to drink. Can't complain.",
+    "Heard the camp next door is bragging again. I can't help but laugh.",
+    "That move I was practicing earlier is finally starting to look decent.",
+    "When I'm in a good mood, even drilling the troops feels easy.",
+    "Working under you? I gotta say, it's pretty fun.",
+    "The moon's lovely tonight. Perfect for a drink or two."
   ],
   "zhu-ji": [
     "Ha, today's going great! Come on, share some of this good luck!",
     "That mission went perfectly. Even I'm a little surprised, heh.",
-    "See? I told you I could do it. Pretty happy with that result!"
+    "See? I told you I could do it. Pretty happy with that result!",
+    "Even the horse is running extra fast today. I'm in such a good mood I could sing, so don't laugh at me.",
+    "My spear practice just went so smoothly. This feeling is the best! I wish every day could be like this.",
+    "Someone said I'm just as good as my dad. I played it down, but honestly I'm over the moon.",
+    "The food today was amazing. I ate three whole bowls, and now my belly is round as a drum.",
+    "Everything's been getting done one after another, and I'm practically floating. Give me a sec to calm down.",
+    "Look how beautiful the sun is! When you're in a good mood, even the clouds look cute.",
+    "Haha, what luck today! I found a copper coin on the road. Does that count as a good omen?"
   ],
   "zhu-jun": [
     "Haha, great mood today, the tea tastes extra good!",
     "Ah, seeing things go this well sets my mind at ease.",
-    "Ha! Nicely done. This cup's for us!"
+    "Ha! Nicely done. This cup's for us!",
+    "Lucky day. First thing I saw when I opened the door was the sun. Feels good.",
+    "Heh, things have been going smoothly lately. Even these old bones feel a bit lighter.",
+    "I hear Jiangdong's had bumper harvests year after year. I'm in such a good mood I could hum a little tune.",
+    "Watching the young ones grow up to be somebody, well, it warms this old man's heart.",
+    "The tea's especially fragrant today. One sip and I'm warm all over.",
+    "Haha, I just remembered something from the old days and couldn't help laughing out loud.",
+    "A peaceful life beats any reward, if you ask me."
   ],
   "zhu-ran": [
     "Ha! Today feels great, even the wind is sweet.",
     "That went well, nicely done.",
-    "Rare good luck, come, have a drink with me!"
+    "Rare good luck, come, have a drink with me!",
+    "Lucky day today—even the tea came out extra fragrant.",
+    "Heh heh, an old friend sent a letter, and I've been grinning all morning.",
+    "Everything's going smoothly. Now this is the good life.",
+    "I just remembered something funny and I can't help laughing.",
+    "Clear skies and good wine, my lord—now that's living.",
+    "Those scuffles back at the academy… the more I think about them today, the funnier they get.",
+    "My form's been great today. Blade practice is going smooth as silk."
   ],
   "zhu-rong": [
     "Ha! Feeling great today, my blades are dancing!",
     "Good mood, even the wind seems to be on my side!",
-    "Days like this make me ready for another round!"
+    "Days like this make me ready for another round!",
+    "My knives hit every single target today! I could cheer for myself!",
+    "Hehe, I'm all warm inside, even hotter than a furnace!",
+    "Getting to live like this, no worries at all? I really lucked out.",
+    "Did you see that throw just now? Everyone here was totally speechless!",
+    "Let me tell you, I woke up this morning just knowing something good was coming.",
+    "I heard the kitchen made something tasty. My nose never lies!",
+    "Haha, clear skies and a warm breeze. Even my steps feel lighter!"
   ],
   "zhu-rong-furen": [
     "Ha! That throw was dead on. Meng will brag about it!",
     "Feeling great today, I'll buy you southern wine later!",
-    "What a fight! Even the wind cheered for me!"
+    "What a fight! Even the wind cheered for me!",
+    "The weather's great, my blade feels perfect—I'm bursting with energy!",
+    "Haha, I just learned a new tune and can't help humming it.",
+    "I feel so good, even the flowers in the courtyard look brighter than usual.",
+    "With you around, I wanna skip instead of walk!",
+    "Haven't laughed this much in ages—my stomach's actually sore.",
+    "Smelled meat cooking from the kitchen today, and that alone made my day!",
+    "Folks back in Nanzhong sent good news, and I wanna sing at the top of my lungs!"
   ],
   "zhu-yi": [
     "Ha! That battle went beautifully, I'm in a great mood!",
     "Our plan worked out nicely. Guess I didn't misjudge you.",
-    "Rare win! Drinks are on me tonight, you'd better show up!"
+    "Rare win! Drinks are on me tonight, you'd better show up!",
+    "Today's drills were so crisp I almost wanted to applaud the troops myself.",
+    "They actually took my idea! I'm going to be smug for the whole day.",
+    "Nice weather, strong troops... I wish we got more days like this.",
+    "I just won a game of chess, and against a veteran general no less. What a rush!",
+    "I told you that road was passable. Surely everyone believes me now?",
+    "The kitchen made my favorite today. Just the smell has me in a great mood.",
+    "See? I told you I was right. That move really worked. So satisfying!"
   ],
   "zhuge-jin": [
     "Ha, good mood today, even the tea tastes better.",
     "Glad that little problem got sorted out.",
-    "Free time at last, time to relax properly."
+    "Free time at last, time to relax properly.",
+    "Today's work went smoothly. I'm practically skipping down the hall.",
+    "I heard the border's been quiet lately, and that's put me in a good mood too.",
+    "Heh heh, just thinking about hot soup tonight makes life feel pretty great.",
+    "Getting things wrapped up one by one, nothing feels better than that.",
+    "None of my documents got sent back today. That deserves a little celebration.",
+    "Nice weather and a good mood. Even a casual stroll feels like a treat.",
+    "Somebody said I'm steady and reliable at work. That really made my day!"
   ],
   "zhuge-ke": [
     "Haha, I won that one clean! Feeling great!",
     "Heh, what a line. Even they had nothing to say.",
-    "Lucky day. My laugh is louder than usual, admit it."
+    "Lucky day. My laugh is louder than usual, admit it.",
+    "I'm in such a great mood today, even the sparrows under the eaves seem to like me.",
+    "Haha, someone tried to spar with me earlier and I shut them down in three lines.",
+    "Look, my lord, the sky's so lovely today I can't help laughing a little extra.",
+    "I just thought of a clever line and even I couldn't help clapping for myself.",
+    "When I'm this happy I practically float when I walk. Don't laugh at me for gloating, my lord.",
+    "Everything's going my way today. I think even Heaven is on my side.",
+    "Heh heh, I just won a verbal duel and I feel fantastic all over."
   ],
   "zuo-ci": [
     "Ha, lucky day today. Even the tea tastes better.",
     "The spell worked and nobody noticed. Nice!",
-    "Feeling good. Maybe I'll show you another small trick later."
+    "Feeling good. Maybe I'll show you another small trick later.",
+    "I'm in such a great mood today, I want to turn the straw broom into a flower.",
+    "Haha, nobody saw through my little trick just now. I could applaud myself.",
+    "Nice weather, nice tea. Let me conjure up some osmanthus cakes to go with it.",
+    "Look, my lord! Isn't my dove getting prettier every time?",
+    "I'm so happy I feel like skipping down the road. Don't laugh at me!",
+    "My magic is flowing so smoothly today, one incantation and done. What a thrill!",
+    "Hehe, I just made a kid laugh on my way past. That's worth more than anything."
   ],
   "li-yan": [
     "Haha, the supply route is finally open. I'm in a great mood!",
     "It arrived on time for once. Even I can hardly believe it.",
-    "See? I said we'd find a way. Things always work out!"
+    "See? I said we'd find a way. Things always work out!",
+    "The grain wagons actually showed up early today! I'm so happy I could spin around.",
+    "Things are going so smoothly I feel a little guilty. But hey, happy is happy, so let's not overthink it.",
+    "This month's report passed on the first try! I'm adding an extra dish at dinner tonight to celebrate.",
+    "See, my lord? I told you I had a way. Problem solved, right?",
+    "Nobody's rushing me for once. If only every day could be like this!",
+    "Even the Chancellor's letter was polite today. I'm practically floating.",
+    "The abacus came out exactly right. The numbers look so pretty I want to frame them and hang them on the wall."
   ],
   "lu-ling-qi": [
     "Haha, that last move felt amazing! I'm in such a good mood today!",
     "Hehe, my luck's clearly good today. Everything's going my way!",
-    "Keep this up and nobody will ever underestimate me again, hehe."
+    "Keep this up and nobody will ever underestimate me again, hehe.",
+    "My horse is being extra good today. I feel like I'm floating on air!",
+    "Haha, I just pulled off a really slick move. Even I wanna clap for myself!",
+    "I'm in such a good mood I could sing! Too bad I only know a couple of lines, hehe.",
+    "The sun's warm, the breeze is just right. What a perfect day!",
+    "My spear work is on fire today. Even my shadow can't keep up with me!",
+    "The smell of baking flatbread is drifting from the kitchen. Just sniffing it makes me so happy!",
+    "Hehe, nobody mess with me today. I'm feeling way too pleased with myself!"
   ],
   "meng-huo": [
     "Haha, I'm in a good mood, I can laugh even after losing!",
     "This wine packs a punch, I'm really enjoying it!",
-    "Heh, nice to have someone to chat with."
+    "Heh, nice to have someone to chat with.",
+    "Hahaha, the sun's so warm today, I feel like I'm glowing!",
+    "This wine is sweet just right. Have a cup too, my lord!",
+    "I've been pretty lucky lately. I can even find good stuff in the bushes!",
+    "I'm in such a good mood, I want to sing you a little Nanman tune.",
+    "Heh heh, you've caught me so many times, and I just keep getting more energized.",
+    "The food tastes extra good today. Three more bowls isn't too much, right?",
+    "You look great when you smile. Now I'm happy too."
   ],
   "zhao-e": [
     "Ha, what a fine mood! Even my sword's shining today.",
     "That last fight was beautiful. I'm in high spirits!",
-    "Rare to feel this good. Let's toast with a cup of wine!"
+    "Rare to feel this good. Let's toast with a cup of wine!",
+    "I'm having such good luck today, I feel like I'm floating when I walk.",
+    "I'm in such a good mood, I might even have a second bowl of rice later.",
+    "Haha, every time I think about that day, I can't stop grinning.",
+    "Everything's going my way today, so nobody better come spoil it.",
+    "The weather's so nice, it'd be a waste not to go out for a stroll.",
+    "I just heard something hilarious, and I still can't stop laughing.",
+    "Life's so good right now, even my blade seems to shine brighter."
   ],
   "chen-tai": [
     "That win was clean, even I'm impressed with myself.",
     "I'm in such a good mood, drinks are on me. Coming?",
-    "Luck's on my side today. Let's keep it rolling."
+    "Luck's on my side today. Let's keep it rolling.",
+    "The breeze feels so nice today, I could hum a little tune while I walk.",
+    "Someone just praised me for being quick on my feet. Guess I've earned a second bowl of rice!",
+    "Getting things done one by one feels so reassuring. It's great.",
+    "If my dad saw how I did today, he'd probably give me a nod.",
+    "Great weather, great mood. Even the horses are in high spirits.",
+    "It's rare to get free time and feel this good, too. I like days like this.",
+    "I just figured out something that's been bugging me for days. I feel so much lighter!"
   ],
   "guo-nu-wang": [
     "Hehe, everything went exactly as I planned today. Delightful!",
     "See? Stand in the right place and things fall into line.",
-    "I'm in a great mood. Maybe I'll give you a tip or two later."
+    "I'm in a great mood. Maybe I'll give you a tip or two later.",
+    "Everything's gone smoothly today. Even the breeze behind the curtain feels charming.",
+    "Hmph hmph, when has my judgment ever been wrong? I bet right again this time.",
+    "I'm in such a good mood that even those people who love talking in circles look endearing.",
+    "See, my lord? Once the timing is right, everything just flows your way like water.",
+    "It's rare to feel this comfortable. I'll have to remember today properly.",
+    "If someone pays me a compliment, I can smile about it for a full three days, you know.",
+    "This contentment pleases me even more than a whole box of jewels."
   ]
 }
