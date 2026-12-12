@@ -1509,6 +1509,7 @@
   "ui.academy.flow.enroll.confirm": "入学",
   "ui.academy.flow.enroll.bias": "课程偏向：{0}",
   "ui.academy.flow.enroll.bias_none": "课程偏向：不偏向",
+  "ui.academy.flow.enroll.loading": "学府资料读取中，请稍候…",
   "ui.academy.flow.enroll.ami_hint": "阿米：选好少主和教官，按“入学”就能开始。每回合训练或休息，36 回合后结业。",
   "ui.academy.flow.enroll.done": "{0} 进入{1}，36 回合修业开始",
   "ui.academy.flow.enroll.err.no_child": "请先选择子嗣",
