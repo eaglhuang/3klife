@@ -55,7 +55,7 @@ const SIM36_CHILD_STARTS: readonly Record<AcademyStatKey, number>[] = [
     { str: 48, lea: 49, int: 61, pol: 57, cha: 52 },
 ];
 /** 256 組子嗣開局：與 SIM36_CHILD_STARTS 同一公式（createChild：雙親平均 × EP、EP 加成），固定種子，供中位數斷言用 */
-function sim36CalibrationStarts(): Record<AcademyStatKey, number>[] {
+export function sim36CalibrationStarts(): Record<AcademyStatKey, number>[] {
     const raw = generalsRaw as unknown as { generals?: { stats?: Record<string, number> }[] } | { stats?: Record<string, number> }[];
     const arr = (Array.isArray(raw) ? raw : raw.generals ?? []) as { stats?: Record<string, number>; [k: string]: unknown }[];
     const keys = ['str', 'lea', 'int', 'pol', 'cha'] as const;
