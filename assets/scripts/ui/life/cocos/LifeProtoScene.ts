@@ -67,6 +67,8 @@ import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { GroceryShopPanel } from './GroceryShopPanel';
 import { WalletHud } from './WalletHud';
+import { LifeDailyBoardPanel } from './LifeDailyBoardPanel';
+import { BOARD_MARKET_SCENE_ID } from '../LifeDailyBoardModel';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import { festivalToday } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
@@ -295,6 +297,7 @@ export class LifeProtoScene extends Component {
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
     private walletHud: WalletHud | null = null;
+    private dailyBoard: LifeDailyBoardPanel | null = null;
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -438,6 +441,12 @@ export class LifeProtoScene extends Component {
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
         this.buildWorksButton();
+        this.dailyBoard = LifeDailyBoardPanel.mount(this.node, {
+            t: this.t, quarter: () => this.quarter, slotSeq: () => this.slotSeq,
+            roster: () => this.findRoster().map((e) => ({ name: e.name, sceneId: e.sceneId })),
+            onJump: (sceneId) => (sceneId === BOARD_MARKET_SCENE_ID ? this.onBuildingTap(sceneId) : this.enterScene(sceneId)),
+        });
+        this.dailyBoard.layout(this.w, this.h);
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
@@ -888,6 +897,7 @@ export class LifeProtoScene extends Component {
         this.panel.refresh();
         this.btnSlotLabel.string = this.t('life.proto.btn.slot', this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`));
         this.btnSeasonLabel.string = this.t('life.proto.btn.season', this.t(`life.panel.season.${seasonNo}`));
+        this.dailyBoard?.refresh();
     }
 
     private applyGround(): void {
@@ -957,6 +967,7 @@ export class LifeProtoScene extends Component {
         const h = this.h;
         this.layout = layoutStreet(w, h, this.cfg);
         const L = this.layout;
+        this.dailyBoard?.layout(w, h);
         placeBox(this.artNode, -w / 2, -h / 2, w, h);
         placeBox(this.skyBox, -w / 2, -h / 2, w, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
