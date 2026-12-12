@@ -33,14 +33,24 @@ export interface AcademyStageSceneDeps {
     };
 }
 
+/** 已送出載入、還沒回來的 clip 名稱；同一個 clip 不重複請求（失敗回來後可再試） */
+const pendingSounds = new Set<string>();
+
 /** 只取演出需要的幾個 clip，不整包載入 audio bundle（省手機記憶體）；失敗就靜音 */
 function warmSounds(audio: AcademyStageSceneDeps['audio']): void {
-    const missing = ACADEMY_FX_SOUNDS.filter((name) => !audio.hasClip(name));
+    const missing = ACADEMY_FX_SOUNDS.filter((name) => !audio.hasClip(name) && !pendingSounds.has(name));
     if (missing.length === 0) return;
+    for (const name of missing) pendingSounds.add(name);
     assetManager.loadBundle('audio', (err, bundle) => {
-        if (err || !bundle) return;
+        if (err || !bundle) {
+            for (const name of missing) pendingSounds.delete(name);
+            return;
+        }
         for (const name of missing) {
-            bundle.load(`clips/${name}`, AudioClip, (loadErr, clip) => { if (!loadErr && clip) audio.registerClip(name, clip); });
+            bundle.load(`clips/${name}`, AudioClip, (loadErr, clip) => {
+                pendingSounds.delete(name);
+                if (!loadErr && clip) audio.registerClip(name, clip);
+            });
         }
     });
 }
