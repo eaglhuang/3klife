@@ -23,7 +23,7 @@ export function createWorldDisasterAnimSuite(): TestSuite {
         budget: { areaConcurrent: number };
     }>(path.join(DATA, 'world-disaster-anim.json'));
     const catalog = load<{ events: { id: string; kind: string; headlineKey: string }[] }>(path.join(DATA, 'world-stage', 'world-event-catalog.json'));
-    const req = load<{ requests: { key: string }[] }>(path.join(ROOT, 'i18n-requests', 'PROG-2-12207.json'));
+    const req = load<{ requests: { key: string; zhTW: string }[] }>(path.join(ROOT, 'i18n-requests', 'PROG-2-12207.json'));
 
     suite.test('事件 id 都在目錄，種類都有參數且五種齊全', () => {
         const ids = new Set(catalog.events.map((e) => e.id));
