@@ -42,9 +42,24 @@ function makeLabelNode(parent: Node, name: string, x: number, y: number, width: 
     return label;
 }
 
+/** 頭像節點：與姓氏備援同一位置（左上），預設隱藏；載到圖才顯示並蓋住姓氏。 */
+export const LORD_PORTRAIT_LAYOUT = { x: -250, y: 115, size: 80 };
+
+function makePortraitSprite(parent: Node): Sprite {
+    const node = new Node('Portrait');
+    node.layer = parent.layer;
+    node.addComponent(UITransform).setContentSize(LORD_PORTRAIT_LAYOUT.size, LORD_PORTRAIT_LAYOUT.size);
+    node.setPosition(LORD_PORTRAIT_LAYOUT.x, LORD_PORTRAIT_LAYOUT.y, 0);
+    node.active = false;
+    parent.addChild(node);
+    const sprite = node.addComponent(Sprite);
+    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    return sprite;
+}
+
 /**
  * 不靠編輯器：在 parent 底下程式建立面板（標題、君主名、開場、內文、選項按鈕、飄字樣板），回傳綁好的面板元件。
- * 版面座標是暫定值；頭像與底圖未接，色塊退回用姓氏字。實機版面待截圖驗收。
+ * 版面座標是暫定值；頭像節點（Portrait + Sprite）已建並綁 portraitSprite；底圖未接，沒圖或載入失敗時用姓氏字。實機版面待截圖驗收。
  */
 export function mountLordInteractionPanelRuntime(parent: Node): LordInteractionPanel {
     const root = new Node('LordInteractionPanelRuntime');
@@ -57,7 +72,8 @@ export function mountLordInteractionPanelRuntime(parent: Node): LordInteractionP
     const panel = root.addComponent(LordInteractionPanel);
     panel.titleLabel = makeLabelNode(root, 'Title', 0, 170, 600, 28);
     panel.lordNameLabel = makeLabelNode(root, 'LordName', 0, 130, 600, 22);
-    panel.surnameLabel = makeLabelNode(root, 'Surname', -240, 130, 120, 40);
+    panel.surnameLabel = makeLabelNode(root, 'Surname', LORD_PORTRAIT_LAYOUT.x, LORD_PORTRAIT_LAYOUT.y, 120, 40);
+    panel.portraitSprite = makePortraitSprite(root);
     panel.openingLabel = makeLabelNode(root, 'Opening', 0, 80, 600, 20);
     panel.bodyLabel = makeLabelNode(root, 'Body', 0, 30, 600, 20);
     panel.optionNodes = [];
@@ -185,9 +201,10 @@ export class LordInteractionPanel extends Component {
     private renderPortrait(view: InteractionView): void {
         const token = ++this._portraitToken;
         const portrait = view.portrait;
-        if (portrait.kind === 'avatar' && this.portraitSprite) {
-            // 先顯示姓氏備援，載到圖才換成頭像；載入失敗就維持備援，不留空白。
+        if (portrait.kind === 'avatar') {
+            // 先顯示姓氏備援（沒有 Sprite 也一樣），有 Sprite 才載圖；載到圖才換成頭像，失敗維持備援。
             this.showFallback(portrait.color, portrait.surname);
+            if (!this.portraitSprite) return;
             void loadLordPortrait<SpriteFrame>(portrait.path, (p) => services().resource.loadSpriteFrame(p)).then((frame) => {
                 if (token !== this._portraitToken || !frame || !this.portraitSprite) return;
                 this.portraitSprite.spriteFrame = frame;
