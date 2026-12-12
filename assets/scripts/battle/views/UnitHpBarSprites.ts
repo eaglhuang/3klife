@@ -8,7 +8,7 @@
  */
 import { Color, Node, Sprite, UITransform } from "cc";
 import { loadBadgeAtlasFrames, TROOP_BADGE_IVORY } from "../../ui/shared/TroopTypeBadge";
-import type { UnitHpBarState } from "../shared/UnitHpBar";
+import { UNIT_HP_BAR_RGB, type UnitHpBarState } from "../shared/UnitHpBar";
 import { UNIT_HP_BAR_H, UNIT_HP_BAR_W, UNIT_HP_BAR_Y } from "../shared/UnitHudLayout";
 
 /** 象牙色底圖乘上 color 會變暗偏黃；先反除一次讓畫面色接近原設定（超過 255 夾住）。 */
@@ -20,8 +20,8 @@ export function compensateIvory(c: Color): Color {
 const BACK_COLOR = compensateIvory(new Color(22, 15, 9, 220));
 const CHIP_COLOR = compensateIvory(new Color(255, 232, 190, 235));
 const TONE_COLOR = {
-  player: compensateIvory(new Color(70, 150, 255, 255)),
-  enemy: compensateIvory(new Color(230, 70, 60, 255)),
+  player: compensateIvory(new Color(...UNIT_HP_BAR_RGB.player, 255)),
+  enemy: compensateIvory(new Color(...UNIT_HP_BAR_RGB.enemy, 255)),
 } as const;
 const BACK_PAD = 3;
 
