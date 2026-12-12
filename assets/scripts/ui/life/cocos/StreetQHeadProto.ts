@@ -24,6 +24,7 @@ import profileJson from '../../../../resources/data/life-profile.json';
 import factorsJson from '../../../../resources/data/life-factors.json';
 import scenesJson from '../../../../resources/data/life-scenes.json';
 import rosterJson from '../../../../resources/data/life-roster.json';
+import { LIFE_GENERAL_PREFS } from '../../../core/life/GeneralPrefsLoader';
 import praiseJson from '../../../../resources/data/street-praise-lines.json';
 import type { StreetPraiseData, StreetPraiseGender } from '../../../core/dialogue/StreetPraise';
 import type { PracticeResult } from '../../../core/life/LifeSkills';
@@ -354,6 +355,7 @@ export class StreetQHeadProto extends Component {
             factors: factorsJson as unknown as LifeData['factors'],
             scenes: scenesJson as unknown as LifeData['scenes'],
             roster: rosterJson as unknown as LifeData['roster'],
+            prefs: LIFE_GENERAL_PREFS,
         }, street.venues);
         this.lifeData = data;
         this.snapshot = buildSnapshot({ data, quarter: this.quarter, slotSeq: this.slotSeq, states: defaultStatesFromRoster(data) });
