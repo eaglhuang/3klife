@@ -112,7 +112,7 @@ export class LifeDevOpenDriver extends Component {
             if (this.tracked.parent === layer && this.tracked.getSiblingIndex() !== layer.children.length - 1) this.tracked.setSiblingIndex(layer.children.length - 1);
             if (layer.getSiblingIndex() !== this.node.children.length - 1) layer.setSiblingIndex(this.node.children.length - 1);
         }
-        if (!this.quotaReset && devResetQuotaAllowed(PREVIEW, typeof location !== 'undefined' ? location.search : '')) {
+        if (!this.quotaReset && devResetQuotaAllowed(PREVIEW, typeof location !== 'undefined' ? location.search : '', typeof location !== 'undefined' ? location.hostname : '')) {
             this.quotaReset = true;
             try { services().session.devResetPracticeQuota(); } catch { this.quotaReset = false; }
         }

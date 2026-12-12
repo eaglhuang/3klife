@@ -2384,7 +2384,7 @@ export class GameSession implements AcademyRecordPort {
     /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
     public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeWithGrant {
         const season = this._practiceSeasonKey();
-        const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
+        const quota = this._devQuotaUnlimited ? { ok: true as const, state: this._practiceQuota } : consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
             return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
         }
@@ -2403,10 +2403,12 @@ export class GameSession implements AcademyRecordPort {
         return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
     }
 
-    /** 開發旗標專用（?lifeProto&resetQuota=1）：把練習次數歸零重算，等於本季次數補滿；不寫存檔 */
+    /** 開發旗標專用（?lifeProto&resetQuota=1，限本機預覽）：練習次數不設限。用旗標而非一次性清零，避免之後讀檔把次數蓋回去 */
     public devResetPracticeQuota(): void {
+        this._devQuotaUnlimited = true;
         this._practiceQuota = emptyPracticeQuota();
     }
+    private _devQuotaUnlimited = false;
 
     /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
     private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };
@@ -2416,6 +2418,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 生活技能練習本季剩餘次數（PROG-2-10555）：每位武將每季 quota 次，換季歸零 */
     public practiceRemaining(generalId: string): number {
+        if (this._devQuotaUnlimited) return 99;
         return practiceRemaining(this._practiceQuota, this._practiceSeasonKey(), generalId, PRACTICE_QUOTA_CFG);
     }
 
