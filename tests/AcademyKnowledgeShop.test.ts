@@ -18,6 +18,7 @@ import {
     earnKnowledge,
     type AcademyKnowledgeLedger,
 } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
+import { resetSeason } from '../assets/scripts/core/systems/nurture/AcademyQuickLearnTrait';
 import { quickLearnDiscountPct } from '../assets/scripts/core/systems/nurture/AcademyQuickLearnTrait';
 import { quoteTacticPrice } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
 
@@ -243,6 +244,52 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
         assert.isTrue(a.ok, '可買');
         if (!a.ok) return;
         assert.equals(quoteTacticPrice('small', { purchasesThisSeason: 0 }), a.price, '無特質不打折');
+    });
+
+    suite.test('敏學：速學、敏學價格等於 quoteTacticPrice 帶折扣，且不低於 1 點', () => {
+        const quick = { points: 3, tier: 'QUICK' as const };
+        const sharp = { points: 6, tier: 'SHARP' as const };
+        for (const [qs, label] of [[quick, '速學'], [sharp, '敏學']] as const) {
+            const r = buyTactic(stateWith(500, { quickLearn: qs }), { tacticId: 'ql-' + label, tier: 'small' });
+            assert.isTrue(r.ok, label + '可買');
+            if (!r.ok) return;
+            const expect = quoteTacticPrice('small', { purchasesThisSeason: 0, quickLearnPct: quickLearnDiscountPct(qs.tier) });
+            assert.equals(expect, r.price, label + '價格同報價函式');
+            assert.isTrue(r.price >= 1, label + '至少 1 點');
+            assert.equals(500 - r.price, r.state.ledger.balance, label + '實扣等於報價');
+        }
+        const none = quoteTacticPrice('large', { purchasesThisSeason: 0 });
+        const withPct = quoteTacticPrice('large', { purchasesThisSeason: 0, quickLearnPct: 10 });
+        assert.isTrue(withPct < none, '折扣讓學費變低');
+        assert.equals(none, quoteTacticPrice('large', { purchasesThisSeason: 0, quickLearnPct: 0 }), '0% 與不傳相同');
+    });
+
+    suite.test('敏學：買不成（奧義、已學會、點數不足、格滿）不記點，特質狀態不變', () => {
+        const ql = { points: 2, tier: 'NONE' as const };
+        const cases: Array<[string, KnowledgeShopState, string]> = [
+            ['奧義', stateWith(500, { quickLearn: ql }), SECRET],
+            ['已學會', stateWith(500, { quickLearn: ql, learnedTactics: ['dup'] }), 'dup'],
+            ['點數不足', stateWith(0, { quickLearn: ql }), 'poor'],
+            ['格滿', stateWith(500, { quickLearn: ql, learnedTactics: ['a', 'b', 'c'] }), 'full'],
+        ];
+        for (const [label, st, id] of cases) {
+            const r = buyTactic(st, { tacticId: id, tier: 'small', hintLevel: 1 });
+            assert.isFalse(r.ok, label + '買不成');
+            assert.equals(2, r.state.quickLearn?.points ?? -1, label + '點數不變');
+        }
+    });
+
+    suite.test('敏學：沒提示買戰法只換季不記點；有提示累計跨過門檻升速學', () => {
+        let s = stateWith(5000);
+        for (let i = 0; i < 3; i++) {
+            const r = buyTactic({ ...s, learnedTactics: [], purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'q' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
+            assert.isTrue(r.ok, '可買');
+            if (!r.ok) return;
+            s = r.state;
+        }
+        assert.equals('QUICK', s.quickLearn?.tier, '三次有提示升速學');
+        assert.equals(resetSeason(s.quickLearn!).tier, 'QUICK', '換季歸零後等級保留');
+        assert.equals(0, resetSeason(s.quickLearn!).points, '換季點數歸零');
     });
 
     return suite;

@@ -1,5 +1,6 @@
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 // @spec-source → 見 docs/cross-reference-index.md
+import { chooseBuffGainSlot } from '../../shared/BuffGainSlotPolicy';
 import {
     _decorator, Component, Node, Material, Mesh, Color,
     MeshRenderer, ImageAsset, Texture2D, Layers, EffectAsset,
@@ -227,11 +228,12 @@ export class BuffGainEffectPool extends Component {
     play(worldPos: Vec3): void {
         if (!this.ready) return;
 
-        let slot = this.slots.find(s => !s.active);
-        if (!slot) {
-            slot = this.buildSlot(this.slots.length);
-            this.slots.push(slot);
-        }
+        const choice = chooseBuffGainSlot(this.slots);
+        if (choice.kind === 'drop') return; // 已達節點上限：略過這次特效，記憶體有界
+        const slot = choice.kind === 'reuse'
+            ? this.slots[choice.index]
+            : this.buildSlot(this.slots.length);
+        if (choice.kind === 'grow') this.slots.push(slot);
 
         this.playSlot(slot, worldPos);
     }

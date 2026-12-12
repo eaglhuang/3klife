@@ -196,7 +196,7 @@ import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills } from '../life/LifeSkills';
-import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
@@ -2409,6 +2409,13 @@ export class GameSession implements AcademyRecordPort {
         this._practiceQuota = emptyPracticeQuota();
     }
     private _devQuotaUnlimited = false;
+
+    /** 專屬玩法成品入「我的作品」（PROG-2-12179）：入帳後自動存檔 */
+    public addPracticeWork(input: Parameters<LifeWorksLedger['addPracticeWork']>[0]): LifeWork {
+        const work = this._lifeWorks.addPracticeWork(input);
+        if (this._autoSave && this._save) void this.save();
+        return work;
+    }
 
     /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
     private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };

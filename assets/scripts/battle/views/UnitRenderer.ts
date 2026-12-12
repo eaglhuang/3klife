@@ -78,7 +78,7 @@ import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
-import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
+import { currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
@@ -2043,7 +2043,9 @@ export class UnitRenderer extends Component {
       this.placeholders.hide(id);
       return;
     }
-    if (needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path))) {
+    // PROG-2-12230：回退順序由設定決定；預設 Q 版替身 → 剪影（不用立繪站牌，比例與小兵一致）
+    const fallbackOrder = generalMissingFallbackOrder(currentGeneralMissingFallback());
+    if (fallbackOrder.includes('standee') && needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path))) {
       if (this.generalStandees.sync(id, general.id, x, y, view.labelNode.active)) {
         this.silhouettes.remove(id);
         this.placeholders.hide(id);

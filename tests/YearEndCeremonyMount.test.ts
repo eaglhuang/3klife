@@ -164,28 +164,28 @@ export function createYearEndCeremonyMountSuite(): TestSuite {
     };
 
     suite.test('擋輸入護欄：掛載完成時典禮宿主 active=false（未播放不擋輸入）', () => {
-        const body = methodBody(lobbySrc(), /private async _mountYearEndCeremony\(/);
-        const tail = body.slice(body.lastIndexOf('this._ceremonyPanel = panel;'));
+        const body = methodBody(lobbySrc(), /export async function mountYearEndCeremony\(/);
+        const tail = body.slice(body.lastIndexOf('ctx.ceremonyPanel = panel;'));
         assert.isTrue(/host\.node\.active = false;/.test(tail), '_mountYearEndCeremony 結尾沒有把宿主收起');
     });
 
     suite.test('擋輸入護欄：只有 _openYearEndCeremony 會把典禮宿主打開，且必須有待播年份才開', () => {
         const src = lobbySrc();
-        const opener = methodBody(src, /private _openYearEndCeremony\(/);
+        const opener = methodBody(src, /export function openYearEndCeremony\(/);
         assert.isTrue(/year <= 0\) return false/.test(opener), '沒有待播年份仍會開典禮');
         assert.isTrue(/host\.node\.active = true/.test(opener));
         // 其他地方不得再把 _ceremonyHost 設成 active=true
         const stripped = src.replace(opener, '');
-        assert.isFalse(/_ceremonyHost[^;\n]*\.active\s*=\s*true/.test(stripped), '有別處把 _ceremonyHost 打開');
+        assert.isFalse(/ceremonyHost[^;\n]*\.active\s*=\s*true/.test(stripped), '有別處把 _ceremonyHost 打開');
     });
 
     suite.test('擋輸入護欄：收下賞賜成功後一定走 _closeYearEndCeremony 收起宿主，關閉就是 active=false', () => {
         const src = lobbySrc();
-        const close = methodBody(src, /private _closeYearEndCeremony\(/);
-        assert.isTrue(/_ceremonyHost\.node\.active = false/.test(close));
-        const claim = methodBody(src, /private async _claimYearEndCeremonyReward\(/);
-        assert.isTrue(/this\._closeYearEndCeremony\(\)/.test(claim), '收下賞賜成功後沒有關閉宿主');
-        assert.isTrue(/finally\s*\{[^}]*_ceremonyClaiming = false/.test(claim), '領取旗標沒有在 finally 釋放，失敗後會卡死');
+        const close = methodBody(src, /export function closeYearEndCeremony\(/);
+        assert.isTrue(/ceremonyHost\.node\.active = false/.test(close));
+        const claim = methodBody(src, /export async function claimYearEndCeremonyReward\(/);
+        assert.isTrue(/closeYearEndCeremony\(ctx\)/.test(claim), '收下賞賜成功後沒有關閉宿主');
+        assert.isTrue(/finally\s*\{[^}]*ceremonyClaiming = false/.test(claim), '領取旗標沒有在 finally 釋放，失敗後會卡死');
     });
 
     suite.test('擋輸入護欄：典禮面板播放中收下鈕隱藏；播完或跳過一律走 _finish 釋放（收下鈕出現、播放旗標歸零、完成回呼只觸發一次）', () => {
