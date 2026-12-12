@@ -20,8 +20,6 @@
  * Unity 對照：ShaderVariantCollection.WarmUp()。
  */
 import { Camera, Color, Director, EffectAsset, Graphics, Layers, Mask, Material, MeshRenderer, Node, RenderRoot2D, UITransform, Vec3, director, gfx, isValid, primitives, resources, utils } from 'cc';
-import type { TroopType } from '../../core/config/Constants';
-import { GENERAL_SUBFACTION_MAP, SubFaction, TROOP_UNIT_ASSET_CATALOG, getTroopSubFactionPrefabPath } from '../../core/config/UnitAssetCatalog';
 import { services } from '../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 
@@ -138,19 +136,6 @@ function loadBuffEffect(): Promise<EffectAsset | null> {
   return new Promise((resolve) => resources.load('effects/vfx-buff-quad', EffectAsset, (err, asset) => resolve(err ? null : asset)));
 }
 
-/** 與 UnitRenderer.loadTroopPrefab 同順序：子陣營 prefab → 預設 prefab；走 ResourceManager 快取，部署時直接命中 */
-async function preloadTroopPrefab(type: TroopType, generalId: string): Promise<void> {
-  const entry = TROOP_UNIT_ASSET_CATALOG[type];
-  if (!entry) return;
-  const path = getTroopSubFactionPrefabPath(type, GENERAL_SUBFACTION_MAP[generalId] ?? SubFaction.Shu);
-  try {
-    await services().resource.loadPrefab(path);
-  } catch (e) {
-    if (!entry.prefabPath || entry.prefabPath === path) throw e;
-    await services().resource.loadPrefab(entry.prefabPath);
-  }
-}
-
 /** 任何 Mask 第一次繪製會編譯 builtin-clear-stencil（奧義選單捲動清單等）。放在獨立的 RenderRoot2D 下，不受戰場 Canvas 的 UIOpacity=0 影響。 */
 async function warmMask(anchor: Node | null): Promise<void> {
   const scene = director.getScene();
@@ -203,11 +188,11 @@ async function warmParticle(host: Node, at: Vec3, poolId: string): Promise<boole
  * 依序暖機。任何一步失敗只警告、不擋戰場載入。
  * @param host 戰場根節點（暖機節點掛在其下，結束即銷毀）
  * @param uiAnchor 戰場 Canvas 節點（取世界座標讓 Mask 暖機落在 UI 鏡頭視野中央）
- * @param playerGeneralId 我方主將（決定兵模子陣營）
- * @param handCards 我方手牌虎符（只預載這些兵種的兵模）
+ * @param _playerGeneralId 保留給呼叫端相容（戰場已不載 3D 兵模，PROG-2-12123）
+ * @param _handCards 同上
  */
-export async function warmBattleShaders(host: Node, uiAnchor: Node | null, playerGeneralId: string,
-  handCards: ReadonlyArray<{ unitType?: string | null }>): Promise<ShaderWarmReport> {
+export async function warmBattleShaders(host: Node, uiAnchor: Node | null, _playerGeneralId: string,
+  _handCards: ReadonlyArray<{ unitType?: string | null }>): Promise<ShaderWarmReport> {
   const report: ShaderWarmReport = { steps: [], totalMs: 0 };
   const t0 = performance.now();
   const run = async (name: string, fn: () => Promise<unknown>): Promise<void> => {
@@ -217,9 +202,6 @@ export async function warmBattleShaders(host: Node, uiAnchor: Node | null, playe
     report.steps.push({ name, ms: performance.now() - s, ok });
   };
   const at = worldPointInFrontOfCamera();
-  const troops = new Set(handCards.map((c) => c.unitType?.trim().toLowerCase()).filter((t): t is string => !!t));
-  // 一次載一種，貼圖上傳分散在不同幀
-  for (const t of troops) await run(`troop:${t}`, () => withTimeout(preloadTroopPrefab(t as TroopType, playerGeneralId)));
   await run('unlit+buff+unit-base', async () => warmUnlitAndUnitBase(host, at, await withTimeout(loadBuffEffect())));
   await run('mask', () => warmMask(uiAnchor));
   for (const id of SHADER_WARM_PARTICLE_IDS) await run(id, () => warmParticle(host, at, id));
