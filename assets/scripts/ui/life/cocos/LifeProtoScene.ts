@@ -79,6 +79,7 @@ import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { LifeMarketBoardPanel } from './LifeMarketBoardPanel';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -123,6 +124,7 @@ const SHOP_GAME_PANEL = 'LifeShopGame';
 const NOPERSON_PANEL = 'LifeNoPersonPanel';
 /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
 const MARKET_SELL_PANEL = 'LifeMarketSell';
+const MARKET_BOARD_PANEL = 'LifeMarketBoard';
 const LISTING_BOARD_PANEL = 'LifeListingBoard';
 const ENCOUNTER_PANEL = 'LifeEncounter';
 const ENCOUNTER_SCENES = new Set<string>(
@@ -228,6 +230,8 @@ export class LifeProtoScene extends Component {
     private btnBackLabel: Label | null = null;
     private btnWorks: Node | null = null;
     private btnWorksLabel: Label | null = null;
+    private btnMarketBoard: Node | null = null;
+    private btnMarketBoardLabel: Label | null = null;
 
     // 引擎
     private lifeData!: LifeData;
@@ -441,6 +445,7 @@ export class LifeProtoScene extends Component {
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
         this.buildWorksButton();
+        this.buildMarketBoardButton();
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
@@ -700,6 +705,17 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => { LifeWorksPanel.open(this.node, this.t, () => undefined); });
         this.btnWorks = btn;
         this.btnWorksLabel = label;
+        this.relayout();
+    }
+
+    /** 「市集行情」入口 */
+    private buildMarketBoardButton(): void {
+        const btn = makeBox(this.node, 'LifeMarketBoardEntry', new Color(60, 120, 100, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        label.string = this.t('life.market_board.entry');
+        btn.on(Node.EventType.TOUCH_END, () => this.openMarketBoard());
+        this.btnMarketBoard = btn;
+        this.btnMarketBoardLabel = label;
         this.relayout();
     }
 
@@ -1058,6 +1074,13 @@ export class LifeProtoScene extends Component {
             placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnWorksLabel, bw, bh, 6);
         }
+        if (this.btnMarketBoard && this.btnMarketBoardLabel) {
+            // 我的作品鈕左側
+            const bw = Math.max(180, Math.min(w * 0.14, 260));
+            const bh = Math.max(56, h * 0.07);
+            placeBox(this.btnMarketBoard, w / 2 - bw * 3 - w * 0.06, -h / 2 + h * 0.03, bw, bh);
+            fitLabel(this.btnMarketBoardLabel, bw, bh, 6);
+        }
         // 除錯按鈕：左上，高 ≥ 56
         const bh = Math.max(56, h * 0.06);
         const bw = Math.max(220, Math.min(w * 0.22, 300));
@@ -1078,10 +1101,23 @@ export class LifeProtoScene extends Component {
     /** 雜貨鋪面板（買、賣、練手藝）；交易後刷新右上角錢包 */
     private openGroceryShop(tofuSpot: PracticeSpot): void {
         if (this.node.getChildByName('GroceryShopPanel')) return;
+        const close = (): void => { this.node.getChildByName('GroceryShopPanel')?.destroy(); };
+        const controller = this.makeGroceryController();
+        GroceryShopPanel.open(this.node, {
+            t: this.t,
+            controller,
+            workName: (uid) => { const w = svc.lifeWorks.allWorks().find((x) => x.uid === uid); return w ? workDisplayName(w) : uid; },
+            onPractice: () => { close(); this.onPracticeSpot(tofuSpot); },
+            onClose: close,
+            onChanged: () => this.refreshWalletHud(),
+        });
+    }
+
+    /** 雜貨鋪與市集行情共用的買賣控制器（同一份設定與存檔掛鉤） */
+    private makeGroceryController(): GroceryShopController {
         const svc = services();
         const port = this.groceryWalletPort();
-        const close = (): void => { this.node.getChildByName('GroceryShopPanel')?.destroy(); };
-        const controller = new GroceryShopController({
+        return new GroceryShopController({
             cfg: parseGroceryShopConfig(groceryShopJson),
             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
             wallet: port,
@@ -1093,14 +1129,6 @@ export class LifeProtoScene extends Component {
             removeWork: (uid) => svc.lifeWorks.removeWork(uid),
             works: () => svc.lifeWorks.allWorks().map((w) => ({ uid: w.uid, recipeId: w.recipeId, quality: w.quality, heirloom: w.heirloom })),
             festival: () => festivalToday(new Date()),
-        });
-        GroceryShopPanel.open(this.node, {
-            t: this.t,
-            controller,
-            workName: (uid) => { const w = svc.lifeWorks.allWorks().find((x) => x.uid === uid); return w ? workDisplayName(w) : uid; },
-            onPractice: () => { close(); this.onPracticeSpot(tofuSpot); },
-            onClose: close,
-            onChanged: () => this.refreshWalletHud(),
         });
     }
 
@@ -1233,6 +1261,19 @@ export class LifeProtoScene extends Component {
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+    }
+
+    /** 市集行情看板：今日買價漲跌、收購行情、持有量；買賣走雜貨鋪同一個控制器 */
+    private openMarketBoard(): void {
+        if (this.node.getChildByName(MARKET_BOARD_PANEL)) return;
+        const root = newUiNode(MARKET_BOARD_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        const controller = this.makeGroceryController();
+        root.addComponent(LifeMarketBoardPanel).open({
+            t: this.t, controller, buyRows: () => controller.buyRows(),
+            onClose: () => { if (root.isValid) root.destroy(); },
+            onChanged: () => this.refreshWalletHud(),
+        });
     }
 
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
