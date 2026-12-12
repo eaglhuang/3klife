@@ -248,7 +248,87 @@
       "historicalRiders": [
         "ma-chao"
       ]
-    }
+    },
+  {
+    "id": "mount_zhaoye",
+    "name": "照夜玉獅子",
+    "bonus": {
+      "moveSpeedMul": 0.1
+    },
+    "ultimate": "zhaoye_lion_roar",
+    "obtain": [
+      "event"
+    ],
+    "note": "月夜獵馬任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_wuzhui",
+    "name": "烏騅",
+    "bonus": {
+      "chargeFirstHitDamageMul": 0.1
+    },
+    "ultimate": "wuzhui_dark_charge",
+    "obtain": [
+      "event"
+    ],
+    "note": "楚地黑馬獵捕任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_ziyan",
+    "name": "紫燕",
+    "bonus": {
+      "dodgeChance": 0.05
+    },
+    "ultimate": "ziyan_swallow",
+    "obtain": [
+      "event"
+    ],
+    "note": "市集傳聞任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_hanxue",
+    "name": "大宛汗血",
+    "bonus": {
+      "counterDamageMul": 0.15
+    },
+    "ultimate": "hanxue_sweat_gallop",
+    "obtain": [
+      "event"
+    ],
+    "note": "西域商隊護送任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_feiyun",
+    "name": "浮雲",
+    "bonus": {
+      "surviveLethalOncePerBattle": true,
+      "invulnSecAfterSurvive": 1
+    },
+    "ultimate": "feiyun_drift",
+    "obtain": [
+      "event"
+    ],
+    "note": "山脊雲霧任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_taxue",
+    "name": "踏雪",
+    "bonus": {
+      "moveSpeedMul": 0.06,
+      "dodgeChance": 0.06
+    },
+    "ultimate": "taxue_snow_step",
+    "obtain": [
+      "event"
+    ],
+    "note": "雪原追蹤任務",
+    "historicalRiders": []
+  }
   ],
   "famousMountRules": {
     "obtainChannels": [
