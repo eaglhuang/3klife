@@ -33,9 +33,10 @@ import {
 } from 'cc';
 import provincesJson from '../../../resources/data/hall-map/han13-provinces.json';
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
+import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
 import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
-import type { AnimJob, WorldCity, WorldGeo } from './anim/WorldMapContracts';
+import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
@@ -84,6 +85,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _overlay: Sprite | null = null;
     private _overlayTex: Texture2D | null = null;
     private _cities: WorldMapCityLayer | null = null;
+    private _frontier: FrontierSilhouetteLayer | null = null;
     private _anim: WorldMapAnimLayer | null = null;
     private _card: Node | null = null;
     private _cardName: Label | null = null;
@@ -149,6 +151,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._overlay = overlayNode.addComponent(Sprite);
         this._cities = new WorldMapCityLayer(this._content);
         this._cities.setMapSize(MAP_W, MAP_H);
+        this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
+        this._frontier.setMapSize(MAP_W, MAP_H);
         const animHost = child(this._content, 'anim', MAP_W, MAP_H);
         this._anim = new WorldMapAnimLayer(animHost);
         this._anim.setMapSize(MAP_W, MAP_H);
@@ -230,6 +234,16 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._anim?.clear();
         this._hideCard();
         this.node.active = false;
+    }
+
+    /** 設定邊疆部族邊緣剪影（rawFrontier 為 world-geo.v1.json 的 frontier 段；需先 setGeo 才有投影）。 */
+    public setFrontier(rawFrontier: unknown, geo: WorldGeo): void {
+        this._frontier?.setFrontier(parseFrontier(rawFrontier), (lon, lat) => geo.project(lon, lat));
+    }
+
+    /** 某部族剪影位置（0..1），供組邊疆事件動畫的路徑起點。 */
+    public frontierPoint(tribeId: string): MapPt | null {
+        return this._frontier?.silhouetteOf(tribeId) ?? null;
     }
 
     /** 換地理資料（城的位置與名稱）。 */

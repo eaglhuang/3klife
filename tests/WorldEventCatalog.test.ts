@@ -21,7 +21,7 @@ const STRENGTHS = ['stronger', 'weaker', 'any'];
 const ROLES = ['actor', 'target', 'player'];
 const STATS = ['money', 'grain', 'troops', 'morale', 'prestige', 'relation'];
 const TRAITS = ['aggression', 'ambition', 'greed', 'honor', 'cunning', 'charm', 'caution'];
-const TRIBES = ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE'];
+const TRIBES = ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE', 'XIONGNU'];
 const DISASTER_SEASONS: Record<string, string[]> = {
     disaster_spring_cold_snap: ['spring'],
     disaster_drought_dance: ['summer'],

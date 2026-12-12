@@ -13,6 +13,7 @@ import { Color, Label, Node } from 'cc';
 import { QActorPool } from '../../shared/presentation/anim/QActorPool';
 import { createQHeadPool, type QHeadView } from '../../shared/presentation/anim/cocos/QAnimCocosView';
 import { ArmyPlayback, DuelPlayback, FlagPlayback, makeGfxItem, type AnimCtx, type GfxItem, type Playback } from './anim/WorldMapAnimPlayback';
+import { FrontierPlayback } from './anim/FrontierPlayback';
 import type { AnimJob } from './anim/WorldMapContracts';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
 
@@ -154,6 +155,8 @@ export class WorldMapAnimLayer {
                 return new DuelPlayback(job, this._ctx);
             case 'flag':
                 return new FlagPlayback(job, this._ctx);
+            case 'frontier':
+                return new FrontierPlayback(job, this._ctx);
             default:
                 return null;
         }
