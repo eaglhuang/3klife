@@ -6572,5 +6572,16 @@
   "treaty.term.seasons": "残り {0} 季",
   "treaty.btn.propose": "同盟を提案",
   "treaty.btn.dissolve": "同盟を解消",
-  "treaty.empty": "まだ交渉できる勢力がありません"
+  "treaty.empty": "まだ交渉できる勢力がありません",
+  "life.horse.title": "馬の市場",
+  "life.horse.close": "出る",
+  "life.horse.go": "進む",
+  "life.horse.capture": "手綱をかける",
+  "life.horse.no_clue": "馬商人「名馬は売り物じゃない。まずは噂を探しな。」",
+  "life.horse.tier_low": "騎術がまだ足りない。まず腕を磨こう。",
+  "life.horse.kind.scout": "聞き込み",
+  "life.horse.kind.trial": "試練",
+  "life.horse.kind.capture": "捕獲",
+  "life.horse.captured": "{0}を仲間にした！",
+  "life.horse.failed": "{0}は逃げてしまった。また今度。"
 }

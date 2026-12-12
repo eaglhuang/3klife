@@ -6572,5 +6572,16 @@
   "treaty.term.seasons": "{0} seasons left",
   "treaty.btn.propose": "Propose alliance",
   "treaty.btn.dissolve": "End alliance",
-  "treaty.empty": "No nations to deal with yet"
+  "treaty.empty": "No nations to deal with yet",
+  "life.horse.title": "Horse market",
+  "life.horse.close": "Leave",
+  "life.horse.go": "Go on",
+  "life.horse.capture": "Lasso",
+  "life.horse.no_clue": "The dealer says famous steeds are not for sale. Ask around for news of one first.",
+  "life.horse.tier_low": "Your riding is not good enough yet. Train first.",
+  "life.horse.kind.scout": "Scout",
+  "life.horse.kind.trial": "Trial",
+  "life.horse.kind.capture": "Capture",
+  "life.horse.captured": "{0} is yours now!",
+  "life.horse.failed": "{0} broke free and ran off. Try again later."
 }

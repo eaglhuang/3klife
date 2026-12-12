@@ -77,6 +77,7 @@ import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { LifeHorseEventPanel } from './LifeHorseEventPanel';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -1191,6 +1192,17 @@ export class LifeProtoScene extends Component {
         if (r.ok) this.onSwitched(r);
         this.panel.refresh();
         if (r.ok && ENCOUNTER_SCENES.has(sceneId)) this.openEncounter(sceneId);
+        if (r.ok && sceneId === 'mkt_horse') this.openHorsePanel();
+    }
+
+    /** 馬市名駒事件面板（?horseQa=1 強制觸發供截圖）；沒有事實就是無線索引導 */
+    private openHorsePanel(): void {
+        if (this.node.getChildByName(HORSE_PANEL)) return;
+        const root = newUiNode(HORSE_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        let tier = 0;
+        try { for (const g of services().session.roster) tier = Math.max(tier, (g as { ridingTier?: number }).ridingTier ?? 0); } catch { tier = 0; }
+        root.addComponent(LifeHorseEventPanel).open({ t: this.t, onClose: () => undefined, riderTier: tier, facts: [], force: horseQaOn() });
     }
 
     /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */

@@ -6572,5 +6572,16 @@
   "treaty.term.seasons": "剩 {0} 季",
   "treaty.btn.propose": "提議結盟",
   "treaty.btn.dissolve": "解除結盟",
-  "treaty.empty": "目前沒有可往來的勢力"
+  "treaty.empty": "目前沒有可往來的勢力",
+  "life.horse.title": "馬市",
+  "life.horse.close": "離開",
+  "life.horse.go": "前進",
+  "life.horse.capture": "套韁繩",
+  "life.horse.no_clue": "馬販說：名駒不賣，要憑本事。先打聽哪裡有名駒的消息吧。",
+  "life.horse.tier_low": "你的騎術還不夠，名駒不會讓你靠近。先練騎術吧。",
+  "life.horse.kind.scout": "打聽",
+  "life.horse.kind.trial": "試煉",
+  "life.horse.kind.capture": "收服",
+  "life.horse.captured": "收服了{0}！牠願意跟你走。",
+  "life.horse.failed": "{0}掙脫跑遠了，下次再來。"
 }

@@ -6572,5 +6572,16 @@
   "treaty.term.seasons": "剩 {0} 季",
   "treaty.btn.propose": "提议结盟",
   "treaty.btn.dissolve": "解除结盟",
-  "treaty.empty": "目前没有可往来的势力"
+  "treaty.empty": "目前没有可往来的势力",
+  "life.horse.title": "马市",
+  "life.horse.close": "离开",
+  "life.horse.go": "前进",
+  "life.horse.capture": "套缰绳",
+  "life.horse.no_clue": "马贩说：名驹不卖，要凭本事。先打听哪里有名驹的消息吧。",
+  "life.horse.tier_low": "你的骑术还不够，名驹不会让你靠近。先练骑术吧。",
+  "life.horse.kind.scout": "打听",
+  "life.horse.kind.trial": "试炼",
+  "life.horse.kind.capture": "收服",
+  "life.horse.captured": "收服了{0}！它愿意跟你走。",
+  "life.horse.failed": "{0}挣脱跑远了，下次再来。"
 }
