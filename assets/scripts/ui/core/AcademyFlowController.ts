@@ -102,7 +102,7 @@ import { buildAcademySummerEventPopupModel, academySummerEventPopupView, confirm
 import { applyAcademySummerEvent } from './AcademyFlowWiring';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS, pickAcademySummerCampSelectItem } from './AcademySummerCampSelectView';
-import { dispatchKnowledgeShopTap, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
+import { dispatchKnowledgeShopTap, type KnowledgeShopBuyPayload, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
 import { readGoddessPrayerResults, type AcademyGoddessPrayerResult } from '../../core/systems/nurture/AcademyGoddessPrayer';
 import { buildAcademyGoddessPrayerView, type AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
 import { buildPrayerFxPlan, resultForFx, type PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
@@ -1044,14 +1044,34 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         const shop = this._shop;
         if (!snap || !shop) return;
+        let bought: KnowledgeShopBuyPayload | null = null;
         dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page), {
-            onBuy: () => { /* 購買邏輯另卡（shoplogic）接線 */ },
+            onBuy: (payload) => { bought = payload; },
             onUpgrade: () => { /* 購買邏輯另卡（shoplogic）接線 */ },
             onTab: (tab) => { this._shop = { tab, page: 0 }; },
             onPage: (page) => { this._shop = { tab: shop.tab, page }; },
             onClose: () => { this._shop = null; },
         });
+        if (bought) this._applyShopBuy(bought);
         this._refreshSession();
+    }
+
+    /** 買戰法成功：把帳本、已學戰法、速學／敏學狀態寫回快照並落盤；速學升級時提示 */
+    private _applyShopBuy(bought: KnowledgeShopBuyPayload): void {
+        const record = this._store.read();
+        const after = bought.stateAfter;
+        if (!record || !after) return;
+        const before = record.committed.quickLearn?.tier ?? 'NONE';
+        const next = {
+            ...record.committed,
+            knowledgeLedger: after.ledger,
+            learnedTactics: [...after.learnedTactics],
+            quickLearn: bought.quickLearnAfter ?? record.committed.quickLearn,
+        };
+        this._store.replace({ ...record, committed: next });
+        const tier = next.quickLearn?.tier ?? 'NONE';
+        if (tier !== before && tier !== 'NONE') this._deps.toast(this._t('shop.quick_up', this._t(`shop.quick_tier.${tier}`)));
+        void this._persistQuiet();
     }
 
     /**

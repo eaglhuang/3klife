@@ -123,6 +123,8 @@ export interface KnowledgeShopBuyPayload {
     readonly seasonDiscountPct: number;
     /** 買完後的速學／敏學狀態（呼叫端寫回快照 quickLearn） */
     readonly quickLearnAfter?: AcademyQuickLearnTraitState;
+    /** 買完後的整份商店狀態（帳本、已學戰法、速學），呼叫端寫回快照 */
+    readonly stateAfter?: KnowledgeShopState;
 }
 
 export interface KnowledgeShopUpgradePayload {
@@ -426,6 +428,7 @@ export function dispatchKnowledgeShopTap(
                 originalPrice: row.originalPrice,
                 seasonDiscountPct: row.discountPct,
                 quickLearnAfter: bought.state.quickLearn,
+                stateAfter: bought.state,
             });
         } else {
             handlers.onUpgrade({
