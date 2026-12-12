@@ -116,6 +116,14 @@ export function applyInspirationGrowth(gain: number, result: AcademyInspirationR
     return Math.floor((gain * result.growthMultiplierPct) / NEUTRAL_PCT);
 }
 
+/**
+ * 同回合多個成長倍率來源（靈感閃光、彩圈、傳承爆發…）並存時，只取最大者，不相乘，避免單回合爆開破上限。
+ * 沒有任何來源時回 100（不變）。
+ */
+export function combineGrowthMultiplierPct(...pcts: readonly number[]): number {
+    return pcts.reduce((m, v) => (v > m ? v : m), NEUTRAL_PCT);
+}
+
 /** 靈感台詞（依語系；缺語系時退回 zh-TW） */
 export function inspirationFlashLine(
     lang: AcademyInspirationLang,

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "note": "靈感閃光（稀有爆發）。機率與倍率為 PM 暫定，待校準。與彩圈完全分開計算：不讀、不寫彩圈計數與彩圈亂數。",
+  "note": "靈感閃光（稀有爆發）。機率與倍率為 PM 暫定，待校準（review16：上限 8%、連練同科目加成降為 1.5%）。多個倍率來源同回合並存時取最大、不相乘，見 combineGrowthMultiplierPct。與彩圈完全分開計算：不讀、不寫彩圈計數與彩圈亂數。",
   "baseChancePermille": 20,
-  "maxChancePermille": 120,
+  "maxChancePermille": 80,
   "growthMultiplierPct": 200,
   "conditions": [
     { "id": "mood_high", "type": "moodAtLeast", "min": 80, "bonusPermille": 25 },
     { "id": "bond_orange", "type": "bondAtLeast", "min": 70, "bonusPermille": 25 },
-    { "id": "same_stat_streak", "type": "sameStatStreakAtLeast", "min": 3, "bonusPermille": 30 }
+    { "id": "same_stat_streak", "type": "sameStatStreakAtLeast", "min": 3, "bonusPermille": 15 }
   ],
   "lineKey": "academy.inspiration.flash.line",
   "line": {
