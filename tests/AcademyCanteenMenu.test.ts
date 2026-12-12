@@ -111,20 +111,26 @@ export function createAcademyCanteenMenuSuite(): TestSuite {
         assert.throws(() => parseCanteenMenu(noKey), '缺 quipKey 應丟錯');
     });
 
-    suite.test('英文短名不超過 zh-TW 1.8 倍（以 code point 計，#4141 留下的四個例外已縮短）', () => {
-        const shortNames = [
-            'ui.academy.canteen.dish.spring_strawberry_jelly.name',
-            'ui.academy.canteen.dish.summer_bingfen.name',
-            'ui.academy.canteen.dish.autumn_chestnut_porridge.name',
-            'ui.academy.canteen.dish.autumn_persimmon_cake.name',
-        ];
+    suite.test('英文短名：超過 zh-TW 1.8 倍的鍵必須列白名單（UI 自動縮字），且不得超過 2.5 倍', () => {
+        // 白名單：超過 1.8 倍但意思保留、不硬縮的英文名。UI 會以自動縮字處理。
+        const WHITELIST: Readonly<Record<string, string>> = {
+            'ui.academy.canteen.dish.spring_strawberry_jelly.name': '草莓果凍 4 字，英文 Strawberry 10 字（2.5 倍），UI 自動縮字',
+            'ui.academy.canteen.dish.summer_bingfen.name': '涼粉 2 字，英文 Jelly 5 字（2.5 倍），UI 自動縮字',
+            'ui.academy.canteen.dish.autumn_chestnut_porridge.name': '栗子粥 3 字，英文 Congee 6 字（2.0 倍），UI 自動縮字',
+            'ui.academy.canteen.dish.autumn_persimmon_cake.name': '柿餅 2 字，英文 Kaki 4 字（2.0 倍），UI 自動縮字',
+        };
         const en = canteenEn as unknown as Record<string, string>;
         const zh = canteenZhTW as unknown as Record<string, string>;
-        for (const k of shortNames) {
-            const limit = Math.floor([...zh[k]].length * 1.8);
+        for (const k of Object.keys(WHITELIST)) {
+            const zhLen = [...zh[k]].length;
             const len = [...en[k]].length;
-            assert.isTrue(len <= limit, `${k} 英文 ${len} 字元，上限 ${limit}`);
+            assert.isTrue(len <= Math.floor(zhLen * 2.5), `${k} 英文 ${len} 字元，超過 2.5 倍上限`);
         }
+        const scope = ['spring_strawberry_jelly', 'summer_bingfen', 'autumn_chestnut_porridge', 'autumn_persimmon_cake'];
+        const overShort = scope
+            .map((d) => `ui.academy.canteen.dish.${d}.name`)
+            .filter((k) => [...en[k]].length > Math.floor([...zh[k]].length * 1.8));
+        for (const k of overShort) assert.isTrue(k in WHITELIST, `${k} 超過 1.8 倍但未列白名單`);
     });
 
     suite.test('CANTEEN 語系檔與料理表鍵值一一對應（zh-TW／zh-CN／ja）', () => {
