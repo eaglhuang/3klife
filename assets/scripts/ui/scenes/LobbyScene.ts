@@ -376,6 +376,8 @@ import { Year1GoalsPanel } from '../components/Year1GoalsPanel';
 import { TodayThreeTasksCard } from '../components/TodayThreeTasksCard';
 import { buildTodayThreeView } from '../../core/systems/TodayThreeTasks';
 import { Year1GoalsController, type Year1GoalsSessionPort } from '../core/Year1GoalsController';
+import * as seasonPanels from './lobby/LobbySeasonPanels';
+import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../resources/data/master/year-end-ranking-config.json';
@@ -4044,6 +4046,40 @@ export class LobbyScene extends Component {
     /** 面板用翻譯：走 i18n 四語系（沒有鍵時回鍵名，驗收會抓到） */
     private readonly _panelT = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
 
+    private _seasonPanelsCtxCache: LobbySeasonPanelsContext | null = null;
+
+    /** Narrow context for lobby/LobbySeasonPanels.ts (replaces `this`); accessors forward to the fields that stay on the scene. */
+    private get _seasonPanelsCtx(): LobbySeasonPanelsContext {
+        if (this._seasonPanelsCtxCache) return this._seasonPanelsCtxCache;
+        const scene = this;
+        this._seasonPanelsCtxCache = {
+            get node() { return scene.node; },
+            panelT: scene._panelT,
+            get generals() { return scene._generals; },
+            get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
+            get childGrowthPopup() { return scene._childGrowthPopup; },
+            mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+            showToast: (message) => scene._showToast(message),
+            runCityHubAction: (action) => scene._runCityHubAction(action),
+            bringNodeToFront: (node) => scene._bringNodeToFront(node),
+            isOpeningInProgress: () => scene._isOpeningInProgress(),
+            showLockReason: (action, lock) => scene._showLockReason(action, lock),
+            queueYear1Toast: (message) => scene._queueYear1Toast(message),
+            settleYear1Goals: () => scene._settleYear1Goals(),
+            get ceremonyHost() { return scene._ceremonyHost; }, set ceremonyHost(v) { scene._ceremonyHost = v; },
+            get ceremonyPanel() { return scene._ceremonyPanel; }, set ceremonyPanel(v) { scene._ceremonyPanel = v; },
+            get ceremonyResult() { return scene._ceremonyResult; }, set ceremonyResult(v) { scene._ceremonyResult = v; },
+            get ceremonyClaiming() { return scene._ceremonyClaiming; }, set ceremonyClaiming(v) { scene._ceremonyClaiming = v; },
+            get pendingCeremonyYear() { return scene._pendingCeremonyYear; }, set pendingCeremonyYear(v) { scene._pendingCeremonyYear = v; },
+            get year1Goals() { return scene._year1Goals; }, set year1Goals(v) { scene._year1Goals = v; },
+            get year1Panel() { return scene._year1Panel; }, set year1Panel(v) { scene._year1Panel = v; },
+            get year1Strip() { return scene._year1Strip; }, set year1Strip(v) { scene._year1Strip = v; },
+            get year1StripLabel() { return scene._year1StripLabel; }, set year1StripLabel(v) { scene._year1StripLabel = v; },
+            get todayThreeCard() { return scene._todayThreeCard; }, set todayThreeCard(v) { scene._todayThreeCard = v; },
+        };
+        return this._seasonPanelsCtxCache;
+    }
+
     private async _mountBondingProposal(): Promise<void> {
         const host = await this._mountPreviewScreenHost('BondingProposalHost', 'bonding-proposal-screen', [
             { buttonId: 'btnClose', handler: () => { this._closeBondingProposal(); } },
@@ -4223,99 +4259,23 @@ export class LobbyScene extends Component {
     }
 
     /** 年終頒獎典禮（PROG-2-10046）：UCUF 畫面＋YearEndCeremonyPanel；名單與獎勵由 YearEndRankingService 以真實聲望結算 */
-    private async _mountYearEndCeremony(): Promise<void> {
-        const host = await this._mountPreviewScreenHost('YearEndCeremonyHost', 'year-end-ceremony-screen', [
-            { buttonId: 'btnYcSkip', handler: () => { this._ceremonyPanel?.skip(); } },
-            { buttonId: 'btnYcClose', handler: () => { void this._claimYearEndCeremonyReward(); } },
-        ]);
-        const nodeOf = (id: string): Node | null => host.binder.getNode(id) ?? null;
-        const labelOf = (id: string): Label | null => nodeOf(id)?.getComponent(Label) ?? null;
-        const panel = host.node.addComponent(YearEndCeremonyPanel);
-        panel.stageNode = nodeOf('ycStage');
-        panel.hintLabel = labelOf('ycHint');
-        panel.dialogueLabel = labelOf('ycDialogue');
-        panel.rewardLabel = labelOf('ycReward');
-        panel.crowdContainer = nodeOf('ycCrowd');
-        panel.crowdLineLabel = labelOf('ycCrowdLine');
-        panel.setNameTagStyle(await loadGeneralNameTagStyle());
-        panel.skipButton = nodeOf('btnYcSkip');
-        panel.closeButton = nodeOf('btnYcClose');
-        const theme = await services().specLoader.getThemeService().catch(() => null);
-        panel.setServices(this._panelT, theme);
-        // 敲鑼／掌聲：clip 名取自資料表，null＝目前沒有合適音檔（待補），不播
-        for (const clip of Object.values(ceremonyRankingConfig.ceremonyAudio)) {
-            if (clip) this._ensureCeremonyClip(clip);
-        }
-        panel.setOnCue((cue) => {
-            const clip = ceremonyRankingConfig.ceremonyAudio[cue];
-            if (clip) services().audio.playSfx(clip);
-        });
-        host.binder.setTexts({
-            btnYcSkipLabel: this._panelT('ui.ceremony.skip'),
-            btnYcCloseLabel: this._panelT('ui.ceremony.close'),
-        });
-        this._ceremonyHost = host;
-        this._ceremonyPanel = panel;
-        host.node.active = false;
-    }
+    private async _mountYearEndCeremony(): Promise<void> { return seasonPanels.mountYearEndCeremony(this._seasonPanelsCtx); }
 
     /** 首年目標（PROG-2-10062）：進度條掛在大廳上方中央；完成就領獎、跳 Toast，進度條隨事件刷新 */
     /** 今天三件事小卡（PROG-2-10752）：第一場勝利後出現在大廳左側；狀態走 session.todayThree，規則在 TodayThreeTasks.ts */
-    private _mountTodayThree(): void {
-        let host = this.node.getChildByName('TodayThreeHost');
-        if (!host) {
-            host = new Node('TodayThreeHost');
-            host.setParent(this.node);
-        }
-        const card = host.getComponent(TodayThreeTasksCard) ?? host.addComponent(TodayThreeTasksCard);
-        card.mount(this._panelT, {
-            onItem: (target) => this._onTodayThreeItem(target),
-            onToggle: (collapsed) => { services().session.setTodayThreeCollapsed(collapsed); this._refreshTodayThree(); },
-        });
-        this._todayThreeCard = card;
-        this._sessionEventUnsubscribers.push(
-            services().event.on(GAME_SESSION_EVENTS.Loaded, () => this._refreshTodayThree()),
-            services().event.on(GAME_SESSION_EVENTS.BattleSettled, () => this._refreshTodayThree()),
-            services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshTodayThree()),
-            services().event.on(GAME_SESSION_EVENTS.RosterChanged, () => this._refreshTodayThree()),
-        );
-        this._refreshTodayThree();
-    }
+    private _mountTodayThree(): void { return seasonPanels.mountTodayThree(this._seasonPanelsCtx); }
 
     /** 依 session.todayThree 刷新小卡；開場期間（信、名將登場、宿命轉蛋）先不顯示 */
-    private _refreshTodayThree(): void {
-        const card = this._todayThreeCard;
-        if (!card?.isValid) return;
-        const session = services().session;
-        card.refresh(buildTodayThreeView(session.todayThree, session.gameTime.currentYear));
-        if (this._isOpeningInProgress() || session.openingPhase !== null) card.node.active = false;
-        this._keepTodayThreeOnTop();
-    }
+    private _refreshTodayThree(): void { return seasonPanels.refreshTodayThree(this._seasonPanelsCtx); }
 
     /**
      * 小卡在大廳節點的排序要在後掛的面板（紅顏展示、開場面板、背景掛載的彈窗）之上，否則會被蓋住看不到（PROG-2-10752 實拍）。
      * 只在小卡顯示時才拉到最上層。
      */
-    private _keepTodayThreeOnTop(): void {
-        const card = this._todayThreeCard;
-        if (card?.isValid && card.node.active) this._bringNodeToFront(card.node);
-    }
+    private _keepTodayThreeOnTop(): void { return seasonPanels.keepTodayThreeOnTop(this._seasonPanelsCtx); }
 
     /** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
-    private _onTodayThreeItem(target: string): void {
-        if (target === 'season') {
-            this._showToast(this._panelT('todayThree.hint.season'));
-            return;
-        }
-        const action = target as LobbyActionId;
-        const session = services().session;
-        const lock = lobbyActionLock(action, session.officerState.currentTier);
-        if (lock.locked) {
-            this._showLockReason(action, lock);
-            return;
-        }
-        this._runCityHubAction(action);
-    }
+    private _onTodayThreeItem(target: string): void { return seasonPanels.onTodayThreeItem(this._seasonPanelsCtx, target); }
 
     /** 上鎖原因白話提示（PROG-2-11028）：走 lobby.lock.reason* 鍵與參數，不寫死中文 */
     private _showLockReason(action: string, lock: LobbyActionLock): void {
@@ -4324,45 +4284,7 @@ export class LobbyScene extends Component {
         if (text) this._showToast(text);
     }
 
-    private async _mountYear1Goals(): Promise<void> {
-        const host = await this._mountPreviewScreenHost('Year1GoalsHost', 'year1-goals-screen', [
-            { buttonId: 'btnY1Next', handler: () => { this._runYear1GoalsNext(); } },
-        ]);
-        const nodeOf = (id: string): Node | null => host.binder.getNode(id) ?? null;
-        const panel = host.node.getComponent(Year1GoalsPanel) ?? host.node.addComponent(Year1GoalsPanel);
-        panel.progressLabel = nodeOf('y1Progress')?.getComponent(Label) ?? null;
-        panel.hintLabel = nodeOf('y1Hint')?.getComponent(Label) ?? null;
-        panel.barTrack = nodeOf('y1BarTrack');
-        panel.barFill = nodeOf('y1BarFill');
-        panel.nextButton = nodeOf('btnY1Next');
-        const theme = await services().specLoader.getThemeService().catch(() => null);
-        panel.setServices(this._panelT, theme);
-        host.binder.setTexts({ btnY1NextLabel: this._panelT('year1.panel.go') });
-        const sessionPort: Year1GoalsSessionPort = {
-            get year1Goals() { return services().session.year1Goals; },
-            get currentYear() { return services().session.gameTime.currentYear; },
-            markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
-            excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
-        };
-        this._year1Goals = new Year1GoalsController({
-            session: sessionPort,
-            claim: (goal, kind) => claimYear1GoalReward(services().api, goal, kind),
-            t: this._panelT,
-            toast: (message) => this._queueYear1Toast(message),
-        });
-        this._year1Panel = panel;
-        this._ensureYear1Strip(host.node);
-        const refresh = (): void => { void this._settleYear1Goals(); };
-        this._sessionEventUnsubscribers.push(
-            services().event.on(GAME_SESSION_EVENTS.Year1GoalsChanged, refresh),
-            services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),
-            services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, refresh),
-            services().event.on(GAME_SESSION_EVENTS.BattleSettled, refresh),
-            services().event.on(GAME_SESSION_EVENTS.RosterChanged, refresh),
-        );
-        host.node.active = true;
-        refresh();
-    }
+    private async _mountYear1Goals(): Promise<void> { return seasonPanels.mountYear1Goals(this._seasonPanelsCtx); }
 
     /** 進度條要畫在大廳殿內（LobbyHallHost）之上，否則被殿內底圖蓋住；殿內還沒掛好就稍後再試（最多 30 次） */
     private _raiseYear1Host(): void {
@@ -4410,61 +4332,11 @@ export class LobbyScene extends Component {
     private _year1Strip: Node | null = null;
     private _year1StripLabel: Label | null = null;
 
-    private _ensureYear1Strip(parent: Node): void {
-        if (this._year1Strip?.isValid) return;
-        const node = new Node('Year1ProgressStrip');
-        node.layer = parent.layer;
-        node.addComponent(UITransform);
-        const label = node.addComponent(Label);
-        label.fontSize = YEAR1_STRIP.fontSize;
-        label.lineHeight = YEAR1_STRIP.lineHeight;
-        label.color = new Color().fromHEX('#FFF4D6');
-        const outline = node.addComponent(LabelOutline);
-        outline.color = Color.BLACK;
-        outline.width = 2;
-        // 條寬固定、文字縮放塞進去；位置貼在進度卡正下方（Year1StripLayout，避開頂列與進度卡）
-        node.getComponent(UITransform)!.setContentSize(YEAR1_STRIP.width, YEAR1_STRIP.height);
-        label.overflow = Label.Overflow.SHRINK;
-        label.horizontalAlign = Label.HorizontalAlign.CENTER;
-        label.verticalAlign = Label.VerticalAlign.CENTER;
-        const widget = node.addComponent(Widget);
-        widget.isAlignTop = true;
-        widget.isAbsoluteTop = true;
-        widget.top = year1StripTop();
-        widget.isAlignHorizontalCenter = true;
-        widget.isAbsoluteHorizontalCenter = false;
-        widget.horizontalCenter = 0;
-        node.on(Node.EventType.TOUCH_END, () => { this._runYear1GoalsNext(); }, this);
-        parent.addChild(node);
-        this._year1Strip = node;
-        this._year1StripLabel = label;
-    }
-
     /** 依 Year1ProgressHint 的接線決策更新精簡條；隱藏時只關顯示 */
-    private _refreshYear1Strip(): void {
-        const strip = this._year1Strip;
-        const goals = this._year1Goals;
-        if (!strip?.isValid || !goals) return;
-        const hint = goals.getProgressHint();
-        const wire = buildYear1StripWire(hint, hint.nextNameKey ? this._panelT(hint.nextNameKey) : '');
-        strip.active = wire.textKey !== null;
-        if (wire.textKey && this._year1StripLabel) {
-            this._year1StripLabel.string = this._panelT(wire.textKey, ...wire.textParams.map((value) => String(value)));
-        }
-    }
+    private _refreshYear1Strip(): void { return seasonPanels.refreshYear1Strip(this._seasonPanelsCtx); }
 
     /** 「下一步」按鈕與精簡條點擊共用：未解鎖只給提示，已解鎖就開對應功能 */
-    private _runYear1GoalsNext(): void {
-        const action = this._year1Goals?.getView().nextAction as LobbyActionId | null | undefined;
-        if (!action) return;
-        const session = services().session;
-        const lock = lobbyActionLock(action, session.officerState.currentTier);
-        if (lock.locked) {
-            this._showLockReason(action, lock);
-            return;
-        }
-        this._runCityHubAction(action);
-    }
+    private _runYear1GoalsNext(): void { return seasonPanels.runYear1GoalsNext(this._seasonPanelsCtx); }
 
     /** Toast 排隊：一次完成多項時逐則播，每則 2.4 秒 */
     private _queueYear1Toast(message: string): void {
@@ -4484,125 +4356,16 @@ export class LobbyScene extends Component {
         next();
     }
 
-    /** 典禮要的單一音效：大廳平常沒載入 audio bundle，只取這一個 clip（不整包載入，省手機記憶體）；失敗就靜音 */
-    private _ensureCeremonyClip(name: string): void {
-        const audio = services().audio;
-        if (audio.hasClip(name)) return;
-        const loadClip = (bundle: { load: (path: string, type: typeof AudioClip, cb: (err: Error | null, clip: AudioClip) => void) => void }): void => {
-            bundle.load(`clips/${name}`, AudioClip, (err, clip) => { if (!err && clip) audio.registerClip(name, clip); });
-        };
-        const existing = assetManager.getBundle('audio');
-        if (existing) { loadClip(existing); return; }
-        assetManager.loadBundle('audio', (err, bundle) => { if (!err && bundle) loadClip(bundle); });
-    }
-
     /** 有待播年份就開典禮；回傳是否真的開了。第 1 次看不給跳過，播完（或跳過）才記下「已看過」存檔 */
-    private _openYearEndCeremony(): boolean {
-        const host = this._ceremonyHost;
-        const panel = this._ceremonyPanel;
-        const year = this._pendingCeremonyYear;
-        if (!host || !panel || year <= 0) return false;
-        this._pendingCeremonyYear = 0;
-        const session = services().session;
-        const { scoreInput, context } = session.yearEndScoreInputs();
-        const result = buildYearEndCeremonyResult(year, scoreInput, this._panelT('ui.ceremony.house'), context);
-        // 首年目標（PROG-2-10062）：先用本年名次結算「金榜題名」，再判新手滿貫；只多一行賀詞，不動榜單分數與名次
-        session.recordYear1Sprint(year, result.playerRank);
-        if (this._year1Goals?.isGrandSlam(year)) result.newbieGrandSlam = true;
-        this._ceremonyResult = result;
-        const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
-        void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
-        // 觀禮武將（PROG-2-10106）：名冊好感高者優先，不足用資料檔名將補滿
-        panel.setCrowd(
-            pickCeremonyCrowd(session.roster, (id) => session.bondAffinityOf(id), ceremonyCrowdConfig),
-            ceremonyCrowdConfig.cheerKeys,
-            ceremonyCrowdConfig.lineIntervalSeconds,
-            { win: ceremonyCrowdConfig.winRelayKeys, lose: ceremonyCrowdConfig.loseRelayKeys },
-        );
-        // 觀眾彩蛋（shard-c 增補）：第 4～5 名勉勵；本府武將得獎時（以得獎者自己的 id 查），其結義兄弟觀眾說專屬祝賀
-        panel.setCrowdExtras(
-            ceremonyCrowdConfig as CeremonyCrowdConfig,
-            (winnerId) => {
-                const winner = session.roster.find((g) => g.id === winnerId);
-                return winner
-                    ? { winnerName: winner.name, winnerAge: (winner as { age?: number }).age, brotherIds: swornBrothersOf(session.swornState(), winnerId) }
-                    : null;
-            },
-        );
-        panel.setOnFinished(() => {
-            void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
-            void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
-        });
-        panel.setPortraits({
-            npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
-            player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
-        });
-        panel.setFameBoards(this._buildCeremonyFameBoards(year));
-        panel.bindRankingResult(result, session.yearEndCeremonySeen);
-        // 典禮期間把提示（例如 SR 升星）先收著，典禮收掉後再播，免得蓋住頒獎畫面
-        services().event.emit('TOAST_SUPPRESS', { on: true });
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        return true;
-    }
+    private _openYearEndCeremony(): boolean { return seasonPanels.openYearEndCeremony(this._seasonPanelsCtx); }
 
-    /**
-     * 風雲榜（第 2 幕的第 2、3 榜）：取各榜大廳預覽（前三名＋本府最佳名次）；
-     * 帳本沒資料、榜未啟用或任何錯誤都回空陣列，典禮退化成只有名門榜。
-     */
-    private _buildCeremonyFameBoards(year: number): CeremonyBoard[] {
-        try {
-            const manager = AnnualRankingManager.getInstance();
-            const roster = services().session.roster;
-            const generals: Record<string, { generalId: string; name: string; isPlayerFaction: boolean; gender: 'M' | 'F' }> = {};
-            for (const g of roster) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: true, gender: g.gender === '女' ? 'F' : 'M' };
-            for (const g of this._generals) if (!generals[g.id]) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: false, gender: g.gender === '女' ? 'F' : 'M' };
-            const previews = manager.getLobbyPreviews(Object.keys(generals), roster.map((g) => g.id), { year, quarter: 4, generals });
-            const boards: CeremonyBoard[] = [];
-            for (const preview of previews) {
-                const board = buildFameBoard(preview, (id) => {
-                    const g = this._generals.find((x) => x.id === id) ?? roster.find((x) => x.id === id);
-                    return { name: g?.name ?? id, gender: g?.gender === '女' ? 'F' : 'M' };
-                });
-                if (board) boards.push(board);
-            }
-            return boards;
-        } catch {
-            return [];
-        }
-    }
-
-    private _closeYearEndCeremony(): void {
-        services().event.emit('TOAST_SUPPRESS', { on: false });
-        if (this._ceremonyHost) this._ceremonyHost.node.active = false;
-        void this._childGrowthPopup?.refreshAvailability();
-    }
+    private _closeYearEndCeremony(): void { return seasonPanels.closeYearEndCeremony(this._seasonPanelsCtx); }
 
     /**
      * 「收下賞賜」：經 reward.claim 入帳銀兩與玉璧（grantKey 防重領，重按或重開遊戲都不會重發），
      * 成功後顯示入帳結果，停一下再關閉；失敗保留視窗讓玩家再按一次。
      */
-    private async _claimYearEndCeremonyReward(): Promise<void> {
-        const result: YearEndRankingResult | null = this._ceremonyResult;
-        const panel = this._ceremonyPanel;
-        if (!result || !panel || this._ceremonyClaiming) return;
-        this._ceremonyClaiming = true;
-        try {
-            const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
-            if (!outcome.ok) {
-                panel.showClaimMessage(this._panelT('ui.ceremony.claim_failed'));
-                return;
-            }
-            services().session.excludeFromYearSilverIncome(outcome.silver);
-            panel.showClaimMessage(outcome.alreadyClaimed
-                ? this._panelT('ui.ceremony.claimed_again')
-                : this._panelT('ui.ceremony.claimed', String(outcome.silver), String(outcome.silverBalance ?? ''), String(outcome.gems)));
-            this._ceremonyResult = null;
-            tween(this._ceremonyHost!.node).delay(1.6).call(() => this._closeYearEndCeremony()).start();
-        } finally {
-            this._ceremonyClaiming = false;
-        }
-    }
+    private async _claimYearEndCeremonyReward(): Promise<void> { return seasonPanels.claimYearEndCeremonyReward(this._seasonPanelsCtx); }
 
     /** 換季時的配偶事件：至少兩位配偶、且有人今年還沒哄過才吃醋（每位配偶每年一次由判定服務把關） */
     private _maybeTriggerJealousy(): void {
