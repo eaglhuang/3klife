@@ -165,10 +165,10 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
         const panels = readFileSync(join(__dirname, '../assets/scripts/ui/core/LobbyOpeningPanels.ts'), 'utf8');
         assert.contains(scene, 'private _openingUiReady = false');
         assert.contains(scene, 'canOpen: () => canShowSeasonChronicle(');
-        assert.contains(scene, 'onOpened: (host) => this._bringNodeToFront(host.node)');
+        assert.contains(scene, 'onOpened: (host) => ctx.bringNodeToFront(host.node)');
         assert.contains(scene, 'onOverlayChanged: () => { this._refreshPopupAvailability(); }');
         assert.contains(panels, 'this._ports.onOverlayChanged?.()');
-        assert.contains(scene, "this._openSeasonChronicle('daily-first-login')");
+        assert.contains(scene, "openSeasonChronicle(ctx, 'daily-first-login')");
         assert.contains(scene, 'if (session.seasonChronicleUnread) chronicle?.open()');
     });
     return suite;
