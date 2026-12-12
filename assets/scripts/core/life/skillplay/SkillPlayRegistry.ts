@@ -41,6 +41,14 @@ import { RIDDLES_ENTRY } from './games/RiddlesPlay';
 import { PAINTING_ENTRY } from './games/PaintingPlay';
 import { SEAL_ENTRY } from './games/SealCarvingPlay';
 import { STORY_ENTRY } from './games/StorytellingPlay';
+import { HERBAL_ENTRY } from './games/HerbalPlay';
+import { ACU_ENTRY } from './games/AcupuncturePlay';
+import { BONE_ENTRY } from './games/BoneSettingPlay';
+import { MIDWIFE_ENTRY } from './games/MidwifePlay';
+import { MASSAGE_ENTRY } from './games/MassagePlay';
+import { TRADE_ENTRY } from './games/TradingPlay';
+import { STALL_ENTRY } from './games/StreetStallPlay';
+import { APPRAISE_ENTRY } from './games/AppraisalPlay';
 
 const ENTRIES: readonly SkillPlayEntry[] = [
     TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
@@ -48,7 +56,9 @@ const ENTRIES: readonly SkillPlayEntry[] = [
     JADE_ENTRY, PAPER_ENTRY, SNACKS_ENTRY, TOFU_ENTRY, PICKLING_ENTRY, NOODLES_ENTRY,
     TEA_ROAST_ENTRY, DECOCTION_ENTRY, HORSE_ENTRY, FARM_ENTRY, HUNT_ENTRY, WOOD_ENTRY,
     BEE_ENTRY, FORAGE_ENTRY, STAR_ENTRY, FERRY_ENTRY, POETRY_ENTRY, DIVINATION_ENTRY,
-    CALLIGRAPHY_ENTRY, RIDDLES_ENTRY, PAINTING_ENTRY, SEAL_ENTRY, STORY_ENTRY,
+    CALLIGRAPHY_ENTRY, RIDDLES_ENTRY, PAINTING_ENTRY, SEAL_ENTRY, STORY_ENTRY, HERBAL_ENTRY,
+    ACU_ENTRY, BONE_ENTRY, MIDWIFE_ENTRY, MASSAGE_ENTRY, TRADE_ENTRY, STALL_ENTRY,
+    APPRAISE_ENTRY,
 ];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 

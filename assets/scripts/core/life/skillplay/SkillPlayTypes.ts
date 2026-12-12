@@ -45,7 +45,16 @@ export type VectorShapeId =
  | 'script_sheet' | 'ink_pot' | 'stroke_guide' | 'ink_bloom' | 'ink_gauge'
     | 'lantern' | 'mountain' | 'water_wave' | 'tree_mark'
     | 'seal_stone' | 'seal_cell' | 'stone_dust'
-    | 'wood_block' | 'fan_open' | 'scroll_hook' | 'crowd' | 'mood_meter' | 'clap_burst';
+    | 'wood_block' | 'fan_open' | 'scroll_hook' | 'crowd' | 'mood_meter' | 'clap_burst'
+    // 第 5 組（醫術與買賣）：圖形實作在 ui/life/cocos/SkillPlayShapesGroup5.ts
+    | 'herb_wall' | 'drawer' | 'sick_tag' | 'powder'
+    | 'clinic_wall' | 'body_map' | 'acu_point' | 'needle'
+    | 'bone' | 'bone_target' | 'palm'
+    | 'beat_track' | 'beat_marker' | 'warm_glow' | 'lung'
+    | 'massage_back' | 'sore_spot'
+    | 'goods_basket' | 'goods' | 'coin_stack' | 'stall_table' | 'street_wall'
+    | 'customer' | 'shout_bubble'
+    | 'relic' | 'magnifier' | 'seal_mark';
 
 export type ArtSource = 'existing' | 'vector';
 
