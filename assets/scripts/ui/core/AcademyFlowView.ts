@@ -79,7 +79,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.enroll.mentor_hint": "教官插槽 {0} 個（祠堂 Lv.4 起 +1），點格子輪換",
     "ui.academy.flow.enroll.tokens": "入學令 {0} 張",
     "ui.academy.flow.enroll.confirm": "入學",
-    "ui.academy.flow.enroll.bias": "課程偏向：{0}",
+    "ui.academy.flow.enroll.bias": "課程偏向：{0}（課程站會更常出這一項；不選就照教官專長）",
     "ui.academy.flow.enroll.bias_none": "課程偏向：不偏向",
     "ui.academy.flow.enroll.loading": "學府資料讀取中，請稍候…",
     "ui.academy.flow.enroll.ami_hint": "阿米：選好少主和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。",

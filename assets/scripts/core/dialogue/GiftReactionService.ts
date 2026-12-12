@@ -11,10 +11,18 @@ import type { GeneralPrefs } from '../life/GeneralPrefs';
 import type { LobbyLineLoader } from './LobbyLineService';
 import { genericDialoguePath, loadLocalizedDialogueFile, pickAvoiding, DIALOGUE_DATA_DIR, type GenericDialogueFile } from './FestiveLineService';
 
-export type GiftTag = 'tag_weapon' | 'tag_document' | 'tag_meat' | 'tag_wine' | 'tag_tea' | 'tag_book' | 'tag_music' | 'tag_horse';
+export type GiftTag =
+    | 'tag_weapon' | 'tag_document' | 'tag_meat' | 'tag_wine' | 'tag_tea' | 'tag_book' | 'tag_music' | 'tag_horse'
+    | 'tag_gambling' | 'tag_poetry' | 'tag_cloth' | 'tag_feather_fan' | 'tag_toy' | 'tag_boat' | 'tag_craft' | 'tag_food' | 'tag_material';
 export type GiftLevel = 'loved' | 'liked' | 'neutral' | 'disliked';
 
+/** 八類完整禮物：每位武將四個等級都有句。 */
 export const GIFT_TAGS: readonly GiftTag[] = ['tag_weapon', 'tag_document', 'tag_meat', 'tag_wine', 'tag_tea', 'tag_book', 'tag_music', 'tag_horse'];
+/**
+ * 部分覆蓋的禮物：檔內只寫有喜好（loved/liked）或討厭（disliked）的武將，該武將只有 relation 那一等級的句子；
+ * 其餘武將與等級退回通用句。
+ */
+export const GIFT_TAGS_PARTIAL: readonly GiftTag[] = ['tag_gambling', 'tag_poetry', 'tag_cloth', 'tag_feather_fan', 'tag_toy', 'tag_boat', 'tag_craft', 'tag_food', 'tag_material'];
 export const GIFT_LEVELS: readonly GiftLevel[] = ['loved', 'liked', 'neutral', 'disliked'];
 
 export interface GiftEntry { relation: GiftLevel; lines: Record<GiftLevel, string[]> }

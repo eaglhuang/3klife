@@ -427,6 +427,8 @@ import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState
 import grainDepletionData from '../../../resources/data/grain-depletion-delist.provisional.json';
 import seasonGrainHarvestData from '../../../resources/data/season-grain-harvest.provisional.json';
 import { endedSeasonOf, harvestGrainOf, parseSeasonalHarvestTable } from '../economy/SeasonalGrainHarvest';
+import grainExchangeData from '../../../resources/data/grain-exchange.provisional.json';
+import { grainExchangeRateOf, grainExchangeSeasonOf, parseGrainExchangeTable } from '../economy/GrainExchangeTable';
 import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
 import { planGeneralSeasonProducts, shouldGrantGeneralSeasonProducts, type GeneralSeasonInput } from '../economy/GeneralProductSeason';
 import { createSeededRng, parseTradeDecisionParams, type TradeContext, type TradeGeneral, type TradeGoodRef } from '../economy/GeneralTradeDecision';
@@ -512,6 +514,8 @@ import {
     recoverVitalityOneSeason,
     settleBattle,
 } from '../systems/BattleRoster';
+import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave } from '../systems/AllyAidDecision';
+import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
 
 /** 倉庫擴容次數的庫存標記道具 id（PROG-2-1103） */
@@ -2415,6 +2419,17 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoSave && this._save) void this.save();
     }
 
+    /** 盟軍援兵天下層存檔（規格 §5.8）：冷卻、請援次數、盟友來請、歷史；空狀態不寫，舊檔缺值補預設 */
+    private _allyAid: AllyAidSave = createDefaultAllyAidSave();
+
+    public get allyAid(): AllyAidSave { return this._allyAid; }
+
+    /** 寫入盟軍援兵存檔；有自動存檔就存一次 */
+    public setAllyAid(save: AllyAidSave): void {
+        this._allyAid = save;
+        if (this._autoSave && this._save) void this.save();
+    }
+
     /** 人員占用宿主：ServiceLoader 把它掛到本機 API 的 occupancy.* 命令 */
     public get occupancyHost(): OccupancyHost {
         return { service: this._occupancy };
@@ -3975,6 +3990,7 @@ export class GameSession implements AcademyRecordPort {
         this._practiceQuota = emptyPracticeQuota();
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
+        this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
         this._inventoryRecords = [];
@@ -8159,7 +8175,7 @@ export class GameSession implements AcademyRecordPort {
      * settleFoodToGrain 在快照上同步判定，成功後才經 item.consume 逐筆扣貨；扣貨途中失敗則以 REFUND 補回已扣的。
      * 沒綁共用 API 或沒有可換的食材時，軍糧原樣回傳。
      */
-    private async _settleFoodStockForSeason(season: number): Promise<number> {
+    private async _settleFoodStockForSeason(season: number, endedSeason: number): Promise<number> {
         const api = this._itemApi;
         const food = this._military.food;
         if (!api) return food;
@@ -8175,7 +8191,11 @@ export class GameSession implements AcademyRecordPort {
             lines.push({ goodId: good.id, count });
         }
         if (lines.length === 0) return food;
-        const dispo = resolveFoodDispositions(lines, {}, DEFAULT_PRODUCT_STOCK_CONFIG, DEFAULT_LIFE_GOODS, undefined, SALE_WALLET_PARAMS.foodToGrainRatePerUnit);
+        // 季節兌換表（grain-exchange）：表缺或該成品無值時沿用舊公式
+        const exchangeTable = parseGrainExchangeTable(grainExchangeData);
+        const exchangeSeason = grainExchangeSeasonOf(endedSeason);
+        const exchangeRateOf = (goodId: string) => exchangeSeason ? grainExchangeRateOf(exchangeTable, goodId, exchangeSeason) : undefined;
+        const dispo = resolveFoodDispositions(lines, {}, DEFAULT_PRODUCT_STOCK_CONFIG, DEFAULT_LIFE_GOODS, undefined, SALE_WALLET_PARAMS.foodToGrainRatePerUnit, exchangeRateOf);
         if (!dispo.ok) return food;
         const settled = settleFoodToGrain({
             eventId: `food:${season}`,
@@ -8270,7 +8290,7 @@ export class GameSession implements AcademyRecordPort {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
         // 季末第 ① 步：食材換糧草（先於發薪，換得的糧草計入本季軍糧）
-        this._military = { ...this._military, food: await this._settleFoodStockForSeason(season) };
+        this._military = { ...this._military, food: await this._settleFoodStockForSeason(season, endedSeasonOf(this._clock.state.currentSeason)) };
         // 季末第 ①b 步：季節收成（秋收最多、冬最少）入府庫軍糧，不超過糧倉上限；收成屬於剛結束的那一季
         const harvestTable = parseSeasonalHarvestTable(seasonGrainHarvestData);
         if (harvestTable) {
@@ -9539,6 +9559,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
             ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
+            ...(isAllyAidSaveEmpty(this._allyAid) ? {} : { allyAid: JSON.parse(JSON.stringify(this._allyAid)) as AllyAidSave }),
             ...(this._groceryMarket.log.length > 0 || Object.keys(this._groceryMarket.prevPrice).length > 0 ? { groceryMarket: this._groceryMarket } : {}),
         };
     }
@@ -9774,6 +9795,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
         this._groceryMarket = normalizeGroceryMarket(snapshot.groceryMarket);
+        this._allyAid = normalizeAllyAidSave(snapshot.allyAid, (allyAidTuningData as { historyLimit: number }).historyLimit).save;
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);
