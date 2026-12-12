@@ -1,6 +1,6 @@
 /**
  * 學府成長規則邊界測試（AcademyGrowthRules）。
- * 既有 AcademyTrainingEngine / AcademyEdgeCases1211 已涵蓋心情分段正常值與期中 615／614；
+ * 既有 AcademyTrainingEngine / AcademyEdgeCases1211 已涵蓋心情分段正常值與期中 600／599；
  * 本檔補：心情 0／上限／NaN／undefined／負值、季序第 1・9・10・36 回合與超出範圍、季事件抽取的空陣列（無已抽紀錄）與超出回合範圍。
  * 純邏輯，不依賴 cc。
  */
@@ -104,7 +104,7 @@ export function createAcademyGrowthRulesBoundarySuite(): TestSuite {
         assert.equals(null, dueSeasonEventIndex(-5, []));
     });
 
-    suite.test('期中達標：全 0、全負值皆未達標；總和剛好 615 達標、614 未達標（依設定門檻）', () => {
+    suite.test('期中達標：全 0、全負值皆未達標；總和剛好 600 達標、599 未達標（依設定門檻）', () => {
         const threshold = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
         assert.isFalse(midtermGoalMet(ALL_STATS(0)), '全 0 未達標');
         assert.isFalse(midtermGoalMet(ALL_STATS(-100)), '負值未達標');
