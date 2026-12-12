@@ -1,0 +1,202 @@
+{
+  "id": "academy-achievement-panel-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyAchievementPanelRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AchvBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.achv.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "AchvPanel",
+        "widget": {
+          "left": "4%",
+          "right": "4%",
+          "top": "5%",
+          "bottom": "5%"
+        },
+        "skinSlot": "academy.achv.panel.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "AchvTopBar",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "88%"
+            },
+            "skinSlot": "academy.achv.bar.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AchvTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "id": "achvTitle",
+                "text": "",
+                "styleSlot": "academy.achv.label.title"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AchvUnlockedColumn",
+            "widget": {
+              "left": "2%",
+              "right": "51%",
+              "top": "13%",
+              "bottom": "3%"
+            },
+            "skinSlot": "academy.achv.column.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AchvUnlockedHeader",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "1%",
+                  "bottom": "92%"
+                },
+                "id": "achvUnlockedHeader",
+                "text": "",
+                "styleSlot": "academy.achv.label.header"
+              },
+              {
+                "type": "scroll-view",
+                "name": "AchvUnlockedList",
+                "widget": {
+                  "left": "2%",
+                  "right": "2%",
+                  "top": "9%",
+                  "bottom": "2%"
+                },
+                "id": "achvUnlockedList",
+                "skinSlot": "academy.achv.list.bg",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "AchvUnlockedContent",
+                    "id": "achvUnlockedContent",
+                    "widget": {
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                      "bottom": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AchvUnlockedEmpty",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "40%",
+                  "bottom": "40%"
+                },
+                "id": "achvUnlockedEmpty",
+                "text": "",
+                "styleSlot": "academy.achv.label.empty"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AchvLockedColumn",
+            "widget": {
+              "left": "51%",
+              "right": "2%",
+              "top": "13%",
+              "bottom": "3%"
+            },
+            "skinSlot": "academy.achv.column.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AchvLockedHeader",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "1%",
+                  "bottom": "92%"
+                },
+                "id": "achvLockedHeader",
+                "text": "",
+                "styleSlot": "academy.achv.label.header"
+              },
+              {
+                "type": "scroll-view",
+                "name": "AchvLockedList",
+                "widget": {
+                  "left": "2%",
+                  "right": "2%",
+                  "top": "9%",
+                  "bottom": "2%"
+                },
+                "id": "achvLockedList",
+                "skinSlot": "academy.achv.list.bg",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "AchvLockedContent",
+                    "id": "achvLockedContent",
+                    "widget": {
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                      "bottom": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AchvLockedEmpty",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "40%",
+                  "bottom": "40%"
+                },
+                "id": "achvLockedEmpty",
+                "text": "",
+                "styleSlot": "academy.achv.label.empty"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
