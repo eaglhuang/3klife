@@ -24,7 +24,7 @@ import { UltCutinDirector } from './UltCutinDirector';
 import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { attachEnemyTurnNotices } from './EnemyTurnNotices';
-import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { loadReduceMotionPref, saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { isUltCutinPlaying } from '../../ui/core/UltCutinOverlay';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectLabel';
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
@@ -615,7 +615,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.BuffExpired,             this._onBuffExpired.bind(this)),
       svc.event.on(EVENT_NAMES.BuffCleansed,            this._onBuffCleansed.bind(this)),
       // 控制列 x2（PROG-2-1867）：整個戰場畫面加速，離開戰場時在 unsubscribeEvents 還原
-      svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => setBattleTimeScale(speed)),
+      svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => { setBattleTimeScale(speed); saveBattleControlPrefs({ speed: speed === 2 ? 2 : 1 }); }),
       svc.event.on(EVENT_NAMES.AutoBattleToggled,       this._onAutoBattleToggled.bind(this)),
       svc.event.on(EVENT_NAMES.RetreatRequested,        this._onRetreatRequested.bind(this)),
       svc.event.on(EVENT_NAMES.DelegateToggled,         this._onDelegateToggled.bind(this)),
@@ -1803,11 +1803,13 @@ export class BattleUIBridge {
         return;
       }
       this.autoPlay.press();
+      saveBattleControlPrefs({ autoPlay: false });
       this._syncAutoButton();
       void this._skipToQuickResolve(gate.usesWrit);
       return;
     }
     this.autoPlay.press();
+    saveBattleControlPrefs({ autoPlay: true });
     // 有出征軍勢就靠委任機制讓 AI 部署；沒有（demo 戰鬥）仍可自動結束回合，只是不部署
     const canDelegate = c.ctrl.canDelegate();
     if (canDelegate) {
@@ -1825,6 +1827,7 @@ export class BattleUIBridge {
   /** 停止自動代打（委任關閉等）；原本沒開就什麼都不做 */
   private _stopAutoPlay(notify: boolean): void {
     if (!this.autoPlay.stop()) return;
+    saveBattleControlPrefs({ autoPlay: false });
     this._syncAutoButton();
     this.appendLog(AUTO_PLAY_OFF_LINE);
     if (notify) this.ctx.deployRuntime?.showToast(AUTO_PLAY_OFF_LINE);
@@ -1885,7 +1888,7 @@ export class BattleUIBridge {
     if (!(await services().session.spendQuickResolveUse(gate.stage, Date.now(), gate.duelActive))) {
       this.ctx.deployRuntime?.showToast(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason || hlTranslate('battle.log.turbo_no_uses', '次數不足')));
       // 計次失敗：第二次按已把自動代打關掉，戰鬥還在進行就恢復自動代打，不讓玩家卡在無人指揮
-      if (!state.battleEndAnnounced && !this.autoPlay.active) { this.autoPlay.press(); this._syncAutoButton(); }
+      if (!state.battleEndAnnounced && !this.autoPlay.active) { this.autoPlay.press(); saveBattleControlPrefs({ autoPlay: true }); this._syncAutoButton(); }
       return;
     }
     // 計次期間戰鬥可能已結束（回合推進出勝負）；已計的次數不退，避免用重複點擊試探
