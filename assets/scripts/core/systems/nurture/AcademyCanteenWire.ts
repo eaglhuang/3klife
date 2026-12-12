@@ -37,7 +37,12 @@ export function canteenEaten(snapshot: Pick<AcademyStateSnapshot, 'currentTurn' 
 export function eatCanteenDish(snapshot: Readonly<AcademyStateSnapshot>): { snapshot: AcademyStateSnapshot; dish: CanteenDish } | null {
     if (snapshot.graduated || canteenEaten(snapshot)) return null;
     const dish = canteenDishOfTurn(snapshot);
-    const next: AcademyStateSnapshot = { ...snapshot, canteenEatenTurn: snapshot.currentTurn };
+    const seasons = snapshot.canteenSeasonsEaten ?? [];
+    const next: AcademyStateSnapshot = {
+        ...snapshot,
+        canteenEatenTurn: snapshot.currentTurn,
+        canteenSeasonsEaten: seasons.indexOf(dish.season) >= 0 ? seasons : [...seasons, dish.season],
+    };
     if (dish.effect.stat === 'energy') next.energy = Math.max(snapshot.energy, Math.min(snapshot.energyMax ?? snapshot.energy + dish.effect.amount, snapshot.energy + dish.effect.amount));
     else next.mood = clampMood(clampMood(snapshot.mood) + dish.effect.amount);
     return { snapshot: next, dish };

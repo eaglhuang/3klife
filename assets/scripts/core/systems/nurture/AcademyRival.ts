@@ -6,7 +6,7 @@
  * 玩家分數與勁敵分數相差在 drawMargin 內視為平手。數值全在 academy-rivals.json。
  */
 import rivalsJson from '../../../../resources/data/academy-rivals.json';
-import { ACADEMY_STAT_KEYS, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
 
 export type AcademyRivalExam = 'midterm' | 'final';
 /** 勝負為玩家視角。 */
@@ -116,4 +116,12 @@ export function resolveRivalExam(
         lineKey: pickRivalLineKey(rival, exam, outcome, rng),
         rivalNameKey: rival.nameKey,
     };
+}
+
+/** 勁敵這場贏了就把回合記進快照（同回合不重複記）；回新快照，非勝場或沒有結果原樣回傳。 */
+export function withRivalWinRecorded(snapshot: Readonly<AcademyStateSnapshot>, result: Readonly<AcademyRivalResult> | null): AcademyStateSnapshot {
+    if (!result || result.outcome !== 'win') return snapshot as AcademyStateSnapshot;
+    const turns = snapshot.rivalWinTurns ?? [];
+    if (turns.indexOf(result.round) >= 0) return snapshot as AcademyStateSnapshot;
+    return { ...snapshot, rivalWinTurns: [...turns, result.round] };
 }

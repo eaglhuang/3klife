@@ -57,7 +57,7 @@ import {
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
 import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
-import { resolveRivalExam, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
+import { resolveRivalExam, withRivalWinRecorded, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
@@ -1125,6 +1125,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             let next: AcademyStateSnapshot;
             try {
                 next = this._manager.commit(action);
+                // 勁敵這場贏了：把回合記進快照（結業成就的勁敵勝場計數來源），同一筆紀錄一起落盤
+                const recorded = withRivalWinRecorded(next, rivalResultOf(before.committed, next));
+                if (recorded !== next) {
+                    next = recorded;
+                    this._store.write({ committed: next, before: before.committed, action, acknowledged: false });
+                }
             } catch (err) {
                 this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);

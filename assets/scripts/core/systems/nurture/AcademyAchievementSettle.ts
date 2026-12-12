@@ -52,14 +52,23 @@ export function academyAchievementFacts(snapshot: Readonly<AcademyStateSnapshot>
 /**
  * 本局執行期計數：從結業快照取得目前存檔裡有的部分。
  * - chainCompletedCount：整條季事件連鎖的鏈段全數觸發才算 1 條（讀 eventChainTriggered）。
- * - 其餘（頓悟、賭一把、校訓、食堂、勁敵勝場）功能還沒把次數寫進快照，先不回傳（視為 0）；
- *   各功能接上存檔欄位後，在這裡補一行即可。
+ * - 勁敵勝場、食堂季數：由流程在對應動作時寫進快照（rivalWinTurns、canteenSeasonsEaten）。
+ * - 頓悟、賭一把大勝、校訓：快照已有欄位（缺值＝0，舊存檔相容），功能接線時由功能累加。
  */
 export function academyRunCountersOf(snapshot: Readonly<AcademyStateSnapshot>): NonNullable<AcademyAchievementRecord['runCounters']> {
     const done = new Set((snapshot.eventChainTriggered ?? []).map((t) => t.segmentId));
     const chainCompletedCount = getAcademyEventChains()
         .filter((chain) => chain.segments.length > 0 && chain.segments.every((seg) => done.has(seg.id))).length;
-    return { chainCompletedCount };
+    const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const listLen = (v: unknown): number => (Array.isArray(v) ? new Set(v).size : 0);
+    return {
+        chainCompletedCount,
+        rivalWinCount: listLen(snapshot.rivalWinTurns),
+        canteenSeasonCount: listLen(snapshot.canteenSeasonsEaten),
+        breakthroughCount: count(snapshot.breakthroughCount),
+        gambleBigWinCount: count(snapshot.gambleBigWinCount),
+        termThemeCount: listLen(snapshot.termThemeIds),
+    };
 }
 
 /**

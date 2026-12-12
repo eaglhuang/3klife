@@ -396,6 +396,16 @@ export interface AcademyStateSnapshot {
     rainbowLastTurn?: Partial<Record<AcademyStatKey, number>>;
     /** 本局已亮過幾次彩圈（上限與第 6 回合前保底用，PROG-2-11600）；缺值為 0 */
     rainbowTotalCount?: number;
+    /** 本局勁敵勝場所在回合（期中、期末各最多一筆；成就計數用）；缺值為空，舊存檔視為 0 勝 */
+    rivalWinTurns?: number[];
+    /** 本局食堂吃過的季節（成就計數用，去重）；缺值為空 */
+    canteenSeasonsEaten?: string[];
+    /** 本局頓悟（突破）次數；缺值為 0。尚無寫入者時維持 0，功能接線時由該功能累加 */
+    breakthroughCount?: number;
+    /** 本局賭一把大成功次數；缺值為 0 */
+    gambleBigWinCount?: number;
+    /** 本局抽到過的校訓主題 id（去重）；缺值為空 */
+    termThemeIds?: string[];
     /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
     mood?: number;
     /** 已抽過季隨機事件的季序（0～3）；缺值為空 */
