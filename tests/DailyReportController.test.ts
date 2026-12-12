@@ -28,11 +28,25 @@ export function createDailyReportControllerSuite(): TestSuite {
         assert.isTrue(DailyReportController.capture(news([]), morning([]), DATE) === null);
     });
 
+    suite.test('日報各列帶說話者與情緒表情：查得到的武將用武將，其餘用市民', () => {
+        const state = { lastGeneratedDay: '2026-10-28', lastLoginMs: 0, news: [
+            { type: 'GOSSIP', character: '貂蟬', emotion: '開心', action: '閒聊', result: '傳開了', read: false },
+            { type: 'RUMOR', character: '市井', emotion: '好奇', action: '議論', result: '紛紛', read: false },
+        ] } as unknown as DailyNewsState;
+        const panel = DailyReportController.capture(state, morning([]), DATE, false, undefined, (name) => (name === '貂蟬' ? { id: 'diaochan', gender: '女' } : null))!;
+        assert.equals('general', panel.newsRows[0].speaker.kind);
+        assert.equals('happy', panel.newsRows[0].face.id);
+        assert.equals('townsfolk', panel.newsRows[1].speaker.kind);
+        assert.equals('curious', panel.newsRows[1].face.id);
+        const view = panel.getFlowView();
+        assert.isTrue(view.actives.newsRow0 && view.actives.newsRow1 && !view.actives.newsRow2);
+    });
+
     suite.test('只列未讀日報，標題帶日期；晨報區有開場與各則', () => {
         const panel = DailyReportController.capture(news([true, false, false]), morning(['甲事', '乙事']), DATE)!;
         const view = panel.getFlowView();
         assert.equals('三國日報 —— 2026-10-28', view.texts.reportTitle);
-        assert.equals('將1（開心）：閒聊，傳開了', view.texts.newsLine0);
+        assert.equals('將1：閒聊，傳開了。', view.texts.newsLine0);
         assert.isTrue(view.actives.newsLine1 && !view.actives.newsLine2);
         assert.equals(MORNING_REPORT_OPENING, view.texts.morningHeader);
         assert.equals('乙事', view.texts.morningLine1);
@@ -51,7 +65,7 @@ export function createDailyReportControllerSuite(): TestSuite {
         const panel = DailyReportController.capture(state, morning([]), DATE)!;
         state.news[0].read = true;
         assert.isTrue(panel.hasNews && !panel.hasMorningReport);
-        assert.equals('將0（開心）：閒聊，傳開了', panel.getFlowView().texts.newsLine0);
+        assert.equals('將0：閒聊，傳開了。', panel.getFlowView().texts.newsLine0);
     });
 
     return suite;
