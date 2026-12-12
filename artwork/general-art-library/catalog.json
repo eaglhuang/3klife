@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -12511,6 +12511,29 @@
               "height": 1000
             },
             "note": "依照靜態→半身→大頭順序，從 v6 靜態候選直接裁切，未重畫。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/zhang_chun_hua__張春華__bust_0002.png",
+            "status": "rejected",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件：緊裁到胸，非三分之二身，資訊比舊 bust 少；改由已上線 standing_0004 重裁至大腿。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/zhang_chun_hua__張春華__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "91F1696D9F2005729CAD49409F1C34E91EBBA937EF0B4FFF03AF6A6B2CBC01F2",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "cropBox": {
+              "x": 90,
+              "y": 0,
+              "width": 900,
+              "height": 1000
+            },
+            "method": "crop-only; no redraw",
+            "note": "依 PM 指示由已上線 standing_0004 重裁至大腿，保持頭部、臉、髮型與服裝原樣；以 125px→250px→500px 縮圖複核。"
           }
         ]
       }
