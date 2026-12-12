@@ -412,6 +412,8 @@ export class BattleScene extends Component {
         raycastBoardCell: (screenX, screenY) => this._raycastBoardCell(screenX, screenY),
         refreshBattleViews: () => this.refreshBattleViews(),
         setPlateFocus: (ids) => this.unitRenderer?.setPlateFocus(ids),
+        showSkillPreviewEntries: (entries) => this.unitRenderer?.showSkillPreview(entries),
+        hideSkillPreviewEntries: () => this.unitRenderer?.hideSkillPreview(),
       });
       this.sceneContext.skillTargetingFlow = this.skillTargetingFlow;
       this.battleUIBridge = new BattleUIBridge(this.sceneContext, this);
