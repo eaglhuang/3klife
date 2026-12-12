@@ -1958,6 +1958,10 @@ export class LobbyScene extends Component {
             lineBank: this._academyLines,
             // 子嗣出身依承姓者→主傳承者（resolveHeirOrigin）；舊檔沒有欄位就沒有出身天賦
             childOrigin: (childId) => resolveHeirOrigin(session.roster.find((g) => g.id === childId)) ?? null,
+            parentTactics: (childId) => {
+                const child = session.roster.find((g) => g.id === childId);
+                return [child?.fatherId, child?.motherId].flatMap((pid) => (pid ? session.roster.find((g) => g.id === pid)?.learnedTactics ?? [] : []));
+            },
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
             mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
