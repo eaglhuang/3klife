@@ -142,6 +142,21 @@ export function dedupeCareerMarks<T extends { readonly id: string; readonly star
     return marks.filter((_, i) => keep.has(i)).map((m) => ({ ...m }));
 }
 
+/**
+ * 結業成長值同步到武將詳情讀的來源：名冊讀平面欄位，詳情「屬」分頁讀 dualLayerStats（實力欄）與巢狀 stats，
+ * 只寫平面欄位會讓詳情停在入學前的舊數字（趙雲 72/62/70/56/71/80 對名冊 410/240/366/226/145/80）。
+ * 與培育結業（NurtureSystem.graduate）一致：成長值寫進 dualLayerStats[key].prowess，資質（base/current）不動。
+ */
+export function syncGrownStatsToDetailSources(next: GeneralConfig, stats: Readonly<Record<AcademyStatKey, number>>): void {
+    const layers = (next.dualLayerStats ?? {}) as Record<string, Record<string, unknown>>;
+    const nested = next.stats as unknown as Record<string, number> | undefined;
+    for (const key of ACADEMY_STAT_KEYS) {
+        layers[key] = { ...layers[key], prowess: stats[key] };
+        if (nested && typeof nested[key] === 'number') nested[key] = stats[key];
+    }
+    (next as unknown as { dualLayerStats: unknown }).dualLayerStats = layers;
+}
+
 export function applyAcademyGraduation(
     general: Readonly<GeneralConfig>,
     snapshot: Readonly<AcademyStateSnapshot>,
@@ -157,6 +172,7 @@ export function applyAcademyGraduation(
         record[key] = snapshot.stats[key];
         statTotal += snapshot.stats[key];
     }
+    syncGrownStatsToDetailSources(next, snapshot.stats);
     const known = next.learnedTactics ?? [];
     const newTactics = snapshot.learnedTactics.filter((t, i, arr) => arr.indexOf(t) === i && known.indexOf(t) < 0);
     if (!options.tacticsGrantedBySkillApi) next.learnedTactics = [...known, ...newTactics];
