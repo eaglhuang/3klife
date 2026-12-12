@@ -5,6 +5,8 @@ import { assert, TestSuite } from './TestRunner';
 import { ACADEMY_ACHIEVEMENT_COLLECTION_ID, ACADEMY_PROGRESS_COLLECTION_ID, academyAchievementFacts, academyAchievementName, academyRunCountersOf, buildAcademyAchievementCollectionDefs, settleAcademyAchievements, type AcademyAchievementStorePort } from '../assets/scripts/core/systems/nurture/AcademyAchievementSettle';
 import { ACADEMY_ACHIEVEMENT_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyAchievements';
 import { getAcademyEventChains } from '../assets/scripts/core/systems/nurture/AcademyEventChain';
+import { withRivalWinRecorded } from '../assets/scripts/core/systems/nurture/AcademyRival';
+import { eatCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenWire';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function memoryPort(): AcademyAchievementStorePort & { data: Record<string, string[]> } {
@@ -90,6 +92,34 @@ export function createAcademyAchievementSettleSuite(): TestSuite {
         assert.equals('初出茅廬', academyAchievementName('ach.academy.first_graduation', 'en'));
         assert.equals('初出茅庐', academyAchievementName('ach.academy.first_graduation', 'zh-CN'));
         assert.equals('nope', academyAchievementName('nope', 'zh-TW'));
+    });
+
+
+    suite.test('真實流程資料：勁敵勝場與食堂季數寫進快照，結業才解得到宿敵與四季成就；舊存檔全 0', async () => {
+        const base = snap({ currentTurn: 5, energy: 10, energyMax: 100, mood: 50, childId: 'kid1', graduated: false });
+        // 勁敵：期中、期末各贏一場（同回合重複記不加）
+        const win = (round: number) => ({ schoolId: 'ACAD_YINGCHUAN', exam: 'midterm', round, rivalScore: 1, playerScore: 99, outcome: 'win', lineKey: '', rivalNameKey: '' } as unknown as Parameters<typeof withRivalWinRecorded>[1]);
+        let s1 = withRivalWinRecorded(base, win(18));
+        s1 = withRivalWinRecorded(s1, win(18));
+        s1 = withRivalWinRecorded(s1, win(36));
+        assert.equals(2, academyRunCountersOf(s1).rivalWinCount);
+        const lose = { ...win(10), outcome: 'lose' } as unknown as Parameters<typeof withRivalWinRecorded>[1];
+        assert.equals(2, academyRunCountersOf(withRivalWinRecorded(s1, lose)).rivalWinCount);
+        // 食堂：四個季節各吃一次
+        let s2: AcademyStateSnapshot = s1;
+        for (const turn of [1, 10, 19, 28]) {
+            const eaten = eatCanteenDish({ ...s2, currentTurn: turn, canteenEatenTurn: undefined });
+            assert.isTrue(eaten !== null);
+            s2 = eaten!.snapshot;
+        }
+        assert.equals(4, academyRunCountersOf(s2).canteenSeasonCount);
+        const port = memoryPort();
+        const got = await settleAcademyAchievements(s2, 'B', port, academyRunCountersOf(s2));
+        assert.isTrue(got.indexOf('ach.academy.rival_nemesis') >= 0 && got.indexOf('ach.academy.rival_first_win') >= 0, got.join(','));
+        const old = academyRunCountersOf(snap());
+        assert.equals(0, old.rivalWinCount);
+        assert.equals(0, old.canteenSeasonCount);
+        assert.equals(0, old.breakthroughCount);
     });
 
     return suite;
