@@ -638,7 +638,8 @@ export class LifeProtoScene extends Component {
         if (activity === 'idle') activity = null;
         if (a.activity === activity) return;
         a.activity = activity;
-        this.symbols.system.setHeadActivity(a.symId, activity);
+        // 還沒有真頭像（色塊已隱藏）的人不冒符號，否則符號零件會單獨浮在畫面上
+        this.symbols.system.setHeadActivity(a.symId, a.view.root.active ? activity : null);
     }
 
     private refreshPairs(): void {
@@ -646,12 +647,12 @@ export class LifeProtoScene extends Component {
         this.pairIds = [];
         const slot = slotOfSeq(this.slotSeq);
         const scenes: Record<string, string> = {};
-        for (const a of this.actors) if (a.arrived) scenes[a.id] = a.sceneId;
+        for (const a of this.actors) if (a.arrived && a.view.root.active) scenes[a.id] = a.sceneId;
         const counts = countByScene(scenes);
         for (const sid of Object.keys(counts)) {
             if (counts[sid] < 2 || this.pairIds.length >= this.maxPairs) continue;
             if (activityOf(this.cfg, sid, slot) !== this.cfg.defaultActivity) continue;
-            const group = this.actors.filter((a) => a.arrived && a.sceneId === sid);
+            const group = this.actors.filter((a) => a.arrived && a.view.root.active && a.sceneId === sid);
             const id = this.symbols.system.addPair(this.cfg.pairKind, 0, 0, this.layout.headH);
             this.pairIds.push({ id, a: group[0], b: group[1] });
         }
@@ -821,6 +822,7 @@ export class LifeProtoScene extends Component {
             const h = this.layout.headH;
             a.view.setAvatar(f, h, h * 0.18, new Color(90, 70, 60, 255), { scale: 1, dy: 0 });
             a.view.root.active = true;
+            this.symbols.system.setHeadActivity(a.symId, a.activity);
         });
     }
 
