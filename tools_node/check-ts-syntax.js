@@ -64,6 +64,29 @@ function checkFile(filePath) {
     return (result.diagnostics || []).filter((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error);
 }
 
+/**
+ * @ccclass(...) 的下一個非空白、非註解敘述必須是 class 宣告（或其他裝飾器）。
+ * 中間夾 function／const 會讓 Babel 報「A decorated export must export a class declaration」，
+ * Cocos 預覽整個編譯失敗，但 TS transpile 不會抓到。
+ */
+function checkCcclassTarget(filePath) {
+    const source = fs.readFileSync(filePath, 'utf8');
+    const stripped = source
+        .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+        .replace(/\/\/[^\n]*/g, (m) => ' '.repeat(m.length));
+    const errors = [];
+    const re = /@ccclass\s*\([^)]*\)/g;
+    let m;
+    while ((m = re.exec(stripped)) !== null) {
+        const rest = stripped.slice(m.index + m[0].length);
+        if (!/^\s*(@|(export\s+(default\s+)?)?(abstract\s+)?class\b)/.test(rest)) {
+            const line = stripped.slice(0, m.index).split('\n').length;
+            errors.push(`${path.relative(projectRoot, filePath)}:${line} - @ccclass 的下一個敘述必須是 class 宣告`);
+        }
+    }
+    return errors;
+}
+
 const files = scanRoots.flatMap((dir) => walk(dir));
 const failures = [];
 
@@ -72,6 +95,7 @@ for (const filePath of files) {
     for (const diagnostic of diagnostics) {
         failures.push(formatDiagnostic(filePath, diagnostic));
     }
+    failures.push(...checkCcclassTarget(filePath));
 }
 
 if (failures.length > 0) {
