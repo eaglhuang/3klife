@@ -115,7 +115,8 @@
       "fontSize": 24,
       "lineHeight": 30,
       "color": "textHintGray",
-      "horizontalAlign": "CENTER"
+      "horizontalAlign": "CENTER",
+      "overflow": "SHRINK"
     },
     "action.popup.bg": {
       "kind": "color",
