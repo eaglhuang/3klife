@@ -217,7 +217,148 @@ const DRAW: Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) =>
         fillRect(g, tintColor(s.tint === 'none' ? 'gold' : s.tint), w * 0.03, h * 0.08, w * 0.94, h * 0.84, h * 0.26);
         fillRect(g, col(255, 255, 255, 60), w * 0.06, h * 0.52, w * 0.88, h * 0.34, h * 0.16);
     },
+    // ---- 第 1 組（火與手工）：織布、木匠、雕刻、染布、燒陶、編繩、琢玉、造紙 ----
+    craft_wall: (g, w, h) => {
+        fillRect(g, col(92, 70, 52), 0, 0, w, h);
+        for (let i = 1; i < 5; i++) line(g, col(60, 44, 32, 200), 3, 0, h * i / 5, w, h * i / 5);
+        for (let i = 0; i < 4; i++) line(g, col(120, 92, 66, 160), 2, w * (i + 0.5) / 4, 0, w * (i + 0.5) / 4, h);
+    },
+    loom: (g, w, h) => {
+        fillRect(g, col(120, 84, 56), 0, 0, w, h, 6);
+        for (let i = 1; i < 6; i++) line(g, col(235, 220, 190), 2, w * i / 6, h * 0.05, w * i / 6, h * 0.95);
+        for (let i = 1; i < 5; i++) line(g, col(200, 150, 90), 2, w * 0.05, h * i / 5, w * 0.95, h * i / 5);
+    },
+    shuttle: (g, w, h, s) => {
+        fillPoly(g, col(150, 100, 60), [[0, h * 0.5], [w * 0.2, h * 0.1], [w * 0.8, h * 0.1], [w, h * 0.5], [w * 0.8, h * 0.9], [w * 0.2, h * 0.9]]);
+        line(g, tintColor(s.tint === 'none' ? 'item0' : s.tint), 3, w * 0.25, h * 0.5, w * 0.75, h * 0.5);
+    },
+    cloth_strip: (g, w, h, s) => {
+        fillRect(g, col(70, 60, 110), 0, 0, w, h, 4);
+        const n = Math.round(clamp01(s.value) * 8);
+        for (let i = 0; i < n; i++) line(g, col(200, 170, 230), 2, 0, h * (i + 0.5) / 8, w, h * (i + 0.5) / 8);
+    },
+    pattern_card: (g, w, h, s) => {
+        fillRect(g, col(245, 232, 200), 0, 0, w, h, 6);
+        const hi = Math.round(clamp01(s.value) * 4);
+        for (let i = 0; i < 5; i++) fillRect(g, i === hi ? col(230, 90, 70) : col(190, 170, 140), w * (0.06 + i * 0.19), h * 0.2, w * 0.15, h * 0.6, 3);
+    },
+    saw: (g, w, h) => {
+        fillRect(g, col(150, 150, 160), 0, h * 0.3, w * 0.72, h * 0.3, 4);
+        fillRect(g, col(120, 80, 50), w * 0.72, h * 0.1, w * 0.28, h * 0.8, 6);
+        for (let i = 0; i < 6; i++) fillPoly(g, col(200, 200, 210), [[w * (0.05 + i * 0.11), h * 0.6], [w * (0.1 + i * 0.11), h * 0.9], [w * (0.15 + i * 0.11), h * 0.6]]);
+    },
+    ink_line: (g, w, h, s) => {
+        const amp = h * 0.4 * Math.max(0.1, clamp01(s.value));
+        g.strokeColor = col(40, 30, 30); g.lineWidth = 3;
+        for (let i = 0; i <= 24; i++) {
+            const x = w * i / 24;
+            const y = h / 2 + amp * Math.sin(i / 24 * Math.PI * 4);
+            if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+    },
+    knot: (g, w, h) => {
+        fillEllipse(g, col(90, 56, 34), w / 2, h / 2, w * 0.45, h * 0.4);
+        fillEllipse(g, col(60, 36, 20), w / 2, h / 2, w * 0.2, h * 0.18);
+    },
+    wood_chip: (g, w, h) => {
+        fillPoly(g, col(225, 190, 130), [[w * 0.1, h * 0.8], [w * 0.4, h * 0.2], [w * 0.6, h * 0.5]]);
+        fillPoly(g, col(200, 160, 100), [[w * 0.55, h * 0.9], [w * 0.8, h * 0.4], [w * 0.95, h * 0.7]]);
+    },
+    carving_block: (g, w, h) => {
+        fillRect(g, col(196, 150, 96), 0, 0, w, h, 8);
+        for (let i = 0; i < 6; i++) line(g, col(160, 110, 66, 170), 2, w * 0.05, h * (0.15 + i * 0.14), w * 0.95, h * (0.18 + i * 0.14));
+    },
+    outline: (g, w, h, s) => {
+        const n = 48;
+        const p = clamp01(s.value);
+        for (let i = 0; i < n; i++) {
+            const a0 = i / n * Math.PI * 2;
+            const a1 = (i + 1) / n * Math.PI * 2;
+            g.strokeColor = i / n < p ? col(255, 210, 80) : col(250, 240, 220, 110);
+            g.lineWidth = 4;
+            g.moveTo(w / 2 + Math.cos(a0) * w * 0.46, h / 2 + Math.sin(a0) * h * 0.44);
+            g.lineTo(w / 2 + Math.cos(a1) * w * 0.46, h / 2 + Math.sin(a1) * h * 0.44);
+            g.stroke();
+        }
+    },
+    chisel: (g, w, h) => {
+        fillRect(g, col(160, 160, 170), w * 0.35, 0, w * 0.3, h * 0.6, 3);
+        fillRect(g, col(120, 80, 50), w * 0.3, h * 0.6, w * 0.4, h * 0.4, 6);
+    },
+    dye_vat: (g, w, h, s) => {
+        fillRect(g, col(70, 66, 60), 0, 0, w, h, w * 0.2);
+        fillEllipse(g, tintColor(s.tint === 'none' ? 'black_tea' : s.tint), w / 2, h * 0.82, w * 0.4, h * 0.1);
+    },
+    bamboo_pole: (g, w, h) => {
+        fillRect(g, col(170, 150, 80), w * 0.42, 0, w * 0.16, h, 4);
+        for (let i = 1; i < 4; i++) line(g, col(110, 95, 45), 2, w * 0.42, h * i / 4, w * 0.58, h * i / 4);
+        fillRect(g, col(140, 120, 60), w * 0.3, h * 0.2, w * 0.4, h * 0.05, 2);
+    },
+    sample_cloth: (g, w, h, s) => {
+        fillRect(g, tintColor(s.tint === 'none' ? 'item2' : s.tint), 0, 0, w, h, 6);
+        for (let i = 1; i < 4; i++) line(g, col(255, 255, 255, 60), 2, w * i / 4, 0, w * i / 4, h);
+    },
+    pottery_wheel: (g, w, h, s) => {
+        fillEllipse(g, col(120, 100, 90), w / 2, h / 2, w * 0.46, h * 0.36);
+        fillEllipse(g, col(160, 140, 120), w / 2, h / 2, w * 0.3, h * 0.24);
+        const a = clamp01(s.value) * Math.PI * 2;
+        line(g, col(70, 55, 45), 4, w / 2, h / 2, w / 2 + Math.cos(a) * w * 0.3, h / 2 + Math.sin(a) * h * 0.24);
+    },
+    clay_vase: (g, w, h, s) => {
+        const top = h * Math.max(0.05, clamp01(s.value));
+        fillPoly(g, col(180, 110, 70), [[w * 0.4, 0], [w * 0.1, h * 0.3], [w * 0.2, h * 0.5], [w * 0.4, top], [w * 0.6, top], [w * 0.8, h * 0.5], [w * 0.9, h * 0.3], [w * 0.6, 0]]);
+    },
+    mud_splash: (g, w, h) => {
+        for (let i = 0; i < 7; i++) fillCircle(g, col(120, 84, 56, 220), w * (0.15 + (i * 37 % 70) / 100), h * (0.2 + (i * 53 % 60) / 100), Math.min(w, h) * (0.06 + (i % 3) * 0.03));
+    },
+    rope_strand: (g, w, h, s) => {
+        for (let i = 0; i < 3; i++) {
+            const y = h * (0.3 + i * 0.2);
+            line(g, col(200 - i * 20, 170 - i * 20, 110 - i * 20), Math.max(3, h * 0.2), 0, y, w, y + (clamp01(s.value) - 0.5) * h * 0.2);
+        }
+    },
+    rope_ring: (g, w, h, s) => {
+        const r = Math.min(w, h) * 0.42;
+        g.strokeColor = col(90, 60, 40, 120); g.lineWidth = Math.max(4, w * 0.08);
+        g.circle(w / 2, h / 2, r); g.stroke();
+        g.strokeColor = col(200, 150, 80); g.lineWidth = Math.max(4, w * 0.08);
+        g.arc(w / 2, h / 2, r, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * clamp01(s.value), false);
+        g.stroke();
+    },
+    hemp_fiber: (g, w, h) => {
+        for (let i = 0; i < 9; i++) {
+            line(g, col(215, 190, 140, 220), 2, w * (0.1 + (i * 29 % 80) / 100), h * (0.1 + (i * 41 % 70) / 100), w * (0.2 + (i * 29 % 80) / 100), h * (0.4 + (i * 41 % 50) / 100));
+        }
+    },
+    jade_block: (g, w, h) => {
+        fillRect(g, col(150, 205, 170), 0, 0, w, h, Math.min(w, h) * 0.18);
+        fillRect(g, col(200, 235, 215, 120), w * 0.1, h * 0.55, w * 0.8, h * 0.12, 10);
+    },
+    jade_speck: (g, w, h, s) => {
+        if (s.tint && s.tint !== 'none') fillCircle(g, tintColor(s.tint), w / 2, h / 2, Math.min(w, h) * 0.3);
+        g.strokeColor = col(40, 90, 60, 200); g.lineWidth = 3;
+        g.circle(w / 2, h / 2, Math.min(w, h) * 0.34); g.stroke();
+    },
+    paper_screen: (g, w, h) => {
+        fillRect(g, col(120, 90, 60), 0, 0, w, h, 4);
+        for (let i = 1; i < 8; i++) line(g, col(200, 180, 150, 180), 2, w * i / 8, h * 0.08, w * i / 8, h * 0.92);
+        for (let i = 1; i < 8; i++) line(g, col(200, 180, 150, 180), 2, w * 0.08, h * i / 8, w * 0.92, h * i / 8);
+    },
+    pulp_vat: (g, w, h, s) => {
+        fillRect(g, col(80, 70, 60), 0, 0, w, h, 8);
+        fillRect(g, col(200, 190, 170, 230), w * 0.06, h * 0.08, w * 0.88, h * (0.3 + 0.5 * clamp01(s.value)), 6);
+    },
+    water_drop: (g, w, h) => {
+        fillEllipse(g, col(120, 180, 240, 220), w / 2, h * 0.4, w * 0.3, h * 0.36);
+        fillPoly(g, col(120, 180, 240, 220), [[w / 2, h], [w * 0.2, h * 0.45], [w * 0.8, h * 0.45]]);
+    },
+    paper_sheet: (g, w, h, s) => {
+        fillRect(g, col(245, 240, 225), 0, 0, w, h * Math.max(0.05, clamp01(s.value)), 4);
+    },
 };
+
+function clamp01(v: number): number { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 /** 把圖形畫進 Graphics（會先 clear） */
 export function drawShape(g: Graphics, shape: VectorShapeId, w: number, h: number, style: ShapeStyle): void {

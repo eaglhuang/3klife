@@ -22,7 +22,14 @@ export type VectorShapeId =
     | 'range_field' | 'archery_target' | 'crosshair' | 'wind_flag' | 'arrow_mark' | 'breath_gauge'
     | 'chess_board' | 'chess_stone' | 'chess_cell' | 'move_glow'
     | 'kitchen_wall' | 'wok' | 'flame' | 'ingredient' | 'recipe_ticket' | 'burn_gauge' | 'fan'
-    | 'button';
+    | 'button'
+    | 'craft_wall' | 'loom' | 'shuttle' | 'cloth_strip' | 'pattern_card'
+    | 'saw' | 'ink_line' | 'knot' | 'wood_chip' | 'carving_block' | 'outline' | 'chisel'
+    | 'dye_vat' | 'bamboo_pole' | 'sample_cloth'
+    | 'pottery_wheel' | 'clay_vase' | 'mud_splash'
+    | 'rope_strand' | 'rope_ring' | 'hemp_fiber'
+    | 'jade_block' | 'jade_speck'
+    | 'paper_screen' | 'pulp_vat' | 'water_drop' | 'paper_sheet';
 
 export type ArtSource = 'existing' | 'vector';
 
