@@ -43,7 +43,7 @@ export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.fx.double_rainbow': '連環彩圈！',
     'ui.academy.stage.fx.success': '訓練成功',
     'ui.academy.stage.fx.fail': '訓練失手',
-    'ui.academy.stage.fx.setback': '體力不濟',
+    'ui.academy.stage.fx.setback': '精力不濟',
     'ui.academy.stage.fx.unlock': '{0} 可以出彩圈了',
     'ui.academy.stage.fx.skip': '點一下跳過',
     'ui.academy.ux.guide_default': '先選一項修習，精力用完就休息。',
