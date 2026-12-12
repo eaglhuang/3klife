@@ -1507,12 +1507,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-hundred-steps",
+          "tacticId": "tactic-tpl-sun-ce-conqueror",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-you-qi-counter",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -1663,12 +1663,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-root",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         }
       ],
@@ -2163,12 +2163,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-tpl-guan-yu-slash",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         }
       ],
@@ -2553,12 +2553,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-tpl-guan-yu-slash",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-zhang-fei-roar",
           "source": "inborn"
         }
       ],
@@ -2631,12 +2631,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-sworn-fury",
+          "tacticId": "tactic-tpl-sun-ce-conqueror",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-combo-attack",
           "source": "inborn"
         }
       ],
@@ -2709,12 +2709,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -3247,12 +3247,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-cavalry-charge",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-wei-might",
+          "tacticId": "tactic-insp-combo-attack",
           "source": "inborn"
         }
       ],
@@ -3473,12 +3473,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sow-discord",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-heal",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -3707,12 +3707,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         }
       ],
@@ -4089,12 +4089,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -4159,12 +4159,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -4315,12 +4315,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-chain-link",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-link",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -4393,12 +4393,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -4931,7 +4931,7 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         },
         {
@@ -5009,12 +5009,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-guo-jia-foresight",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
           "source": "inborn"
         }
       ],
@@ -5087,12 +5087,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-sun-quan-tide",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-tpl-tally-link",
           "source": "inborn"
         }
       ],
@@ -5157,12 +5157,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-wei-zhen-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -5539,7 +5539,7 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-cavalry-charge",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         },
         {
@@ -5687,12 +5687,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-liu-bei-rally",
+          "tacticId": "tactic-tpl-guo-jia-foresight",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "tacticId": "tactic-tpl-sow-discord",
           "source": "inborn"
         }
       ],
@@ -5765,12 +5765,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sow-discord",
+          "tacticId": "tactic-tpl-tally-fire-god-hunt",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-cao-zhi-verse",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -5999,12 +5999,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-tpl-tally-changban-root",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -6381,12 +6381,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-tally-defense-pierce",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -6459,7 +6459,7 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sun-ce-conqueror",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
@@ -6615,12 +6615,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-defense-pierce",
+          "tacticId": "tactic-tpl-lu-bu-rampage",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-taunt",
+          "tacticId": "tactic-tpl-zhang-fei-roar",
           "source": "inborn"
         }
       ],
@@ -6763,12 +6763,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-combo-attack",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-wei-might",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         }
       ],
@@ -6997,12 +6997,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-zhang-fei-roar",
+          "tacticId": "tactic-insp-lance-thrust",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -7387,12 +7387,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-tpl-guo-jia-foresight",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-sow-discord",
           "source": "inborn"
         }
       ],
@@ -7543,12 +7543,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -7621,12 +7621,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-liu-bei-rally",
+          "tacticId": "tactic-tpl-liu-bei-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -7777,12 +7777,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-tpl-liu-bei-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-empty-fort",
           "source": "inborn"
         }
       ],
@@ -8237,12 +8237,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-tally-poison-arrow",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-tally-link",
           "source": "inborn"
         }
       ],
@@ -8705,12 +8705,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-guan-yu-slash",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-night-raid",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -8775,12 +8775,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-defense-pierce",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-taunt",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -8923,12 +8923,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sow-discord",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -9157,12 +9157,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-chain-link",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-cao-zhi-verse",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -9235,12 +9235,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-tpl-liu-bei-rally",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -9617,12 +9617,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-fire-god-hunt",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -9695,12 +9695,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-tpl-zhang-he-adaptive-camp",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-empty-fort",
           "source": "inborn"
         }
       ],
@@ -9773,12 +9773,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-insp-fire-attack",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-cao-zhi-verse",
+          "tacticId": "tactic-tpl-tally-link",
           "source": "inborn"
         }
       ],
@@ -9851,12 +9851,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-defense-pierce",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-taunt",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -11153,12 +11153,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sun-quan-tide",
+          "tacticId": "tactic-tpl-zhang-he-adaptive-camp",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         }
       ],
@@ -11301,12 +11301,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-zhang-he-adaptive-camp",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-heal",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -11449,12 +11449,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-lance-thrust",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -11527,12 +11527,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-tally-defense-pierce",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -11683,12 +11683,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-guo-jia-foresight",
+          "tacticId": "tactic-insp-empty-fort",
           "source": "inborn"
         }
       ],
@@ -11839,12 +11839,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-root",
+          "tacticId": "tactic-tpl-tally-hundred-steps",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         }
       ],
@@ -12073,12 +12073,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -12143,12 +12143,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-wei-might",
           "source": "inborn"
         }
       ],
@@ -12636,12 +12636,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sun-ce-conqueror",
+          "tacticId": "tactic-tpl-tally-changban-root",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-you-qi-counter",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         }
       ],
@@ -12859,7 +12859,7 @@
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -13446,12 +13446,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-wei-might",
           "source": "inborn"
         }
       ],
@@ -13602,12 +13602,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-hundred-steps",
+          "tacticId": "tactic-tpl-tally-changban-root",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-you-qi-counter",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -13742,12 +13742,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-wei-might",
           "source": "inborn"
         }
       ],
@@ -14568,12 +14568,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-tpl-liu-bei-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-link",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -15494,12 +15494,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-lance-thrust",
+          "tacticId": "tactic-tpl-tally-counter-weak",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-tpl-tally-changban-push",
           "source": "inborn"
         }
       ],
