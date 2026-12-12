@@ -787,6 +787,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acGuideTitle = guide ? t('guide.title', guide.speaker, guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
     texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
     texts.acGuideOkLabel = t('guide.ok');
+    // 重看導覽入口（PROG-2-11867）：可操作回合且導覽框沒開時顯示，點了把導覽與新手高亮清回開頭
+    texts.acGuideReplayLabel = t('guide.replay');
+    actives.btnAcGuideReplay = idle && guide === null;
+    enabled.btnAcGuideReplay = idle && guide === null;
     texts.acGuideSkipLabel = t(vm.guideSkipAsk ? 'guide.skipConfirm' : 'guide.skip');
     // 羊皮紙主畫面新增欄位（學子面板、五維標題、引導官名、回合進度條；PROG-2-11370）
     const home = academyHomeView({

@@ -434,6 +434,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
             { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
             { buttonId: 'btnAcGuideOk', handler: () => { void this.dismissGuide(false); } },
+            { buttonId: 'btnAcGuideReplay', handler: () => { void this.replayGuide(); } },
             { buttonId: 'btnAcGuideSkip', handler: () => { void this.requestSkipGuide(); } },
             ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.tapCourse(key); } })),
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
