@@ -119,6 +119,16 @@ export interface RefreshRequest {
     deviceId: string;
 }
 
+/** POST /api/v1/auth/link（需 JWT；§5.1.1）：第一階段只開 google，apple 第二階段，web 另定 */
+export interface LinkRequest {
+    v: number;
+    provider: 'google' | 'apple' | 'web';
+    /** 供應商發的身分憑證（Google ID token 等）；伺服器驗完即丟，不存原文 */
+    credential: string;
+    deviceId: string;
+    platform: ServerPlatform;
+}
+
 /** JWT payload（HS256，金鑰只在 Worker secret） */
 export interface AccessClaims {
     /** playerId */

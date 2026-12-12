@@ -1,0 +1,58 @@
+name: Server CF Test
+
+# Cloudflare Worker 工作區（server-cf/）的型別、Miniflare 整合測試與打包檢查（PROG-2-11665，doc_spec_1616 SRV-08 第 4 章）。
+# 只在改到伺服器會用到的路徑時跑；不部署、不需要任何 Cloudflare 帳號或祕密。
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'server-cf/**'
+      - 'assets/scripts/shared/**'
+      - 'assets/scripts/core/api/localserver/**'
+      - 'tools_node/check-server-imports.js'
+      - '.github/workflows/server-cf-test.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-cf-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server-cf-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server-cf
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server-cf/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Server imports guard (no cc)
+        working-directory: .
+        run: node tools_node/check-server-imports.js
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Miniflare tests
+        run: npm test
+
+      - name: Wrangler dry-run bundle
+        run: npm run dry-run
