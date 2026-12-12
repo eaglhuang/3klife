@@ -161,7 +161,7 @@ async function stepTo(h: Harness, kind: string): Promise<void> {
 /** 一路按「訓練 str → 確認」推進 n 回合 */
 async function playTurns(h: Harness, n: number): Promise<void> {
     for (let i = 0; i < n; i++) {
-        if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
         // 潁川有清談事件與清談大會時先處理
         const rec = h.port.record!.committed;
         const g = rec.gimmickStatePayload as { debatePending?: boolean; eventPending?: string | null; handCards?: unknown[] };
@@ -171,7 +171,7 @@ async function playTurns(h: Harness, n: number): Promise<void> {
             const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
             await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
         }
-        if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
         await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
         await h.ctrl.confirm();
     }

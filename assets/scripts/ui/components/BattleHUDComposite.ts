@@ -551,6 +551,8 @@ export class BattleHUDComposite extends CompositePanel {
             label.fontSize = 14;
             label.lineHeight = L.barHeight;
             label.isBold = true;
+            // 固定寬度資源條：文字（ui.battle.fortress.* + 數值）超寬時縮字，不溢出條外
+            label.overflow = Label.Overflow.SHRINK;
             label.horizontalAlign = Label.HorizontalAlign.CENTER;
             label.verticalAlign = Label.VerticalAlign.CENTER;
             label.enableOutline = true;
