@@ -799,11 +799,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     }, lookup);
     const panelOpen = guide !== null || !!vm.ledgerOpen || !!vm.outingOpen || !!vm.summerSelectOpen || !!vm.shop || prayer !== null;
     const highlight = idle && !panelOpen ? vm.highlightId ?? null : null;
-    // 阿米提示語：只在真的框出按鈕、且沒有其他通知時顯示；語系缺鍵（查回原鍵）就不顯示
-    if (highlight && vm.highlightHintKey && !vm.notice) {
-        const hint = lookup(vm.highlightHintKey);
-        if (hint && hint !== vm.highlightHintKey) texts.acSessNotice = hint;
-    }
+    // 阿米提示語（review20 新 2）：放獨立小氣泡，不再借用通知列，訓練結果通知出現也不會蓋掉；語系缺鍵（查回原鍵）不顯示
+    const hint = highlight && vm.highlightHintKey ? lookup(vm.highlightHintKey) : '';
+    const hintShown = !!hint && hint !== vm.highlightHintKey;
+    actives.acHintBubble = hintShown;
+    texts.acHintText = hintShown ? hint : '';
     return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
 }
 
