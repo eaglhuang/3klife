@@ -11,7 +11,7 @@
   "ui.academy.affix.gentle_term.desc": "Fatigue builds up 20% slower, but all classes grow -20%.",
   "ui.academy.affix.iron_body.name": "Iron Body",
   "ui.academy.affix.iron_body.desc": "Injury chance -30%, but martial classes grow -30%.",
-  "ui.academy.affix.daredevil.name": "Fearless Rookie",
+  "ui.academy.affix.daredevil.name": "Brave Rookie",
   "ui.academy.affix.daredevil.desc": "Martial classes grow +30%, but injury chance +30%.",
   "ui.academy.affix.summer_martial.name": "Martial Summer",
   "ui.academy.affix.summer_martial.desc": "Summer camp events lean 30% toward martial, but rest recovery -30%.",
@@ -19,7 +19,7 @@
   "ui.academy.affix.summer_strategy.desc": "Summer camp events lean 30% toward strategy, but rest recovery -30%.",
   "ui.academy.affix.late_bloom.name": "Late Bloomer",
   "ui.academy.affix.late_bloom.desc": "Graduation factor stars +1, but all classes grow -40%.",
-  "ui.academy.affix.risk_taker.name": "Thrill Seeker",
+  "ui.academy.affix.risk_taker.name": "Risk-Taker",
   "ui.academy.affix.risk_taker.desc": "Big-success chance on gambles +20%, but injury chance +20%.",
   "ui.academy.affix.night_owl.name": "Early to Bed",
   "ui.academy.affix.night_owl.desc": "Rest recovery +30%, but strategy classes grow -30%.",
@@ -47,6 +47,6 @@
   "ui.academy.affix.chl_no_support.desc": "No support cards may be brought into the academy.",
   "ui.academy.affix.chl_marathon.name": "Marathon Regimen",
   "ui.academy.affix.chl_marathon.desc": "Fatigue builds up +50% and rest recovery -20%.",
-  "ui.academy.affix.chl_bad_luck.name": "Bad Luck Streak",
+  "ui.academy.affix.chl_bad_luck.name": "Unlucky Streak",
   "ui.academy.affix.chl_bad_luck.desc": "Big-success chance on gambles -20%, injury chance +30%."
 }

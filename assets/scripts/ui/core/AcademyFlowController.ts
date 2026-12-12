@@ -57,6 +57,7 @@ import {
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
 import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
+import { termThemeName, termThemeOpening } from '../../core/systems/nurture/AcademyTermTheme';
 import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTrainBreakthrough';
 import { resolveRivalExam, withRivalWinRecorded, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { isCourseBiasAvailable } from '../../core/systems/nurture/AcademyHouseLearning';
@@ -753,6 +754,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._line = '';
             await this._sayLine({ kind: 'enroll' });
             this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)));
+            const enrolled = this._snapshot();
+            if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
             this._deps.onChanged?.();
         } catch (err) {
             this._store.replace(null);
@@ -806,6 +809,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             // 校內事件（PROG-2-11179）：入學年齡；血統來源尚未指定，不傳（childOrigin 為 null，孤兒向事件不抽）
             childAge: Math.floor(child.age ?? 0),
             eventChains: true,
+            termThemes: true,
             gamble: true,
             breakthrough: true,
             hintTacticIds: hintCandidatesFromCards(cards),
@@ -1194,6 +1198,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 if (fx) trained = { fx, after: next, names };
             }
             this._reportInheritDraws(before.committed, next);
+            this._reportTermTheme(before.committed, next);
             this._reportGamble(next);
             this._reportBreakthrough(next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
@@ -1275,6 +1280,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /** 台詞語系：宿主給的目前語系，不在台詞庫支援範圍就用繁中 */
+    /** 新的一季換了校訓：跳一則提示（校訓名與開學致詞）；沒開校訓或沒換就不說 */
+    private _reportTermTheme(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        if (!next.termThemeId || next.termThemeId === prev.termThemeId) return;
+        const lang = this._lineLocale();
+        this._deps.toast(`${termThemeName(next.termThemeId, lang)}：${termThemeOpening(next.termThemeId, lang)}`);
+    }
+
     /** 賭一把剛結算：跳結果文案與旁白（最近一次結果的回合與上一份不同才報，避免重複） */
     private _reportGamble(next: Readonly<AcademyStateSnapshot>): void {
         const r = next.gambleLastResult;
