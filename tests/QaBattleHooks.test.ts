@@ -157,6 +157,18 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.contains(ctrl, 'public qaCritHit(');
     });
 
+    suite.test('工具端 --sortie 旗標會帶 qaSortie=1 並呼叫 __qaOpenSortie（原始碼契約）', () => {
+        const tool = readFileSync(join(__dirname, '../tools_node/battle-qa/play-full-battle.js'), 'utf8');
+        assert.contains(tool, '--sortie');
+        assert.contains(tool, 'qaSortie');
+        assert.contains(tool, '__qaOpenSortie');
+    });
+
+    suite.test('listUnits 讀出武將代號：武將單位 generalId 來自 templateId（原始碼契約）', () => {
+        const src = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
+        assert.contains(src, 'generalId: u.templateId ?? null');
+    });
+
     suite.test('盟軍診斷掛鉤：QA 模式掛上 __qaAllyAidState 並回傳處理器結果（PROG-2-12200）', () => {
         const target: Record<string, unknown> = {};
         installQaBattleHooks(target, '?qaBattle=1&qaAllyAid=%E5%91%A8%E7%91%9C', makeHandlers([]));

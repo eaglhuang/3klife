@@ -35,18 +35,18 @@ export class LoginScene extends Component {
         // QA 慢動作／定格（PROG-2-9405）：沒有 qa* 參數時直接回傳，不改任何全域
         installQaTime(currentSearch());
         // QA 新手存檔（?qaSave=fresh，只在預覽模式有效）：隔離槽必須在任何讀檔之前啟用
-        applyQaSaveEntry();
+        const qaSaveIsolated = applyQaSaveEntry();
         // 沒帶 ?qaBattle 參數時維持原流程，完全不經過直進入口（PROG-2-9127）
         if (!isQaBattleRequested(currentSearch())) {
             void this._mountTitleScreen();
             return;
         }
-        void this._bootWithQaBattle();
+        void this._bootWithQaBattle(qaSaveIsolated);
     }
 
     /** 網頁 QA 直進戰場（PROG-2-9127）：驗證通過直接切往戰場、不掛標題畫面；失敗則照常掛標題並在畫面顯示錯誤 */
-    private async _bootWithQaBattle(): Promise<void> {
-        const outcome = await runQaBattleEntry();
+    private async _bootWithQaBattle(qaSaveIsolated: boolean): Promise<void> {
+        const outcome = await runQaBattleEntry(currentSearch(), { saveIsolated: qaSaveIsolated });
         if (outcome.entered) {
             this._finishWebBoot(); // 移除 HTML 啟動底圖，否則會一路蓋住戰場
             return;
