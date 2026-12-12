@@ -1,9 +1,9 @@
 /**
  * AcademyCanteenMenu 單元測試：學府四季食堂（純函式，未接畫面）。
- * 1. 每季剛好 4 道料理，每道 id 全域唯一、效果只能是 energy 或 mood、數值為小正整數（<= 3）
+ * 1. 每季剛好 6 道料理，每道 id 全域唯一、效果只能是 energy 或 mood、數值為小正整數（<= 3）
  * 2. 同季節＋同種子結果確定（重複呼叫一致）
  * 3. 推薦結果一定來自該季節的料理表，且不會跨季
- * 4. 種子涵蓋 0..63 時，四道料理都會被挑到（分布不會卡在單一道）
+ * 4. 種子涵蓋 0..63 時，六道料理都會被挑到（分布不會卡在單一道）
  * 5. 季節不合法、種子非有限數一律丟錯
  * 6. 料理表格式錯誤（缺 i18n 鍵、數值不合法、季節沒有料理）直接丟錯
  */
@@ -27,11 +27,11 @@ function cloneMenu(): CanteenMenuData {
 export function createAcademyCanteenMenuSuite(): TestSuite {
     const suite = new TestSuite('AcademyCanteenMenu');
 
-    suite.test('每季 4 道料理，id 全域唯一，效果與數值合法', () => {
+    suite.test('每季 6 道料理，id 全域唯一，效果與數值合法', () => {
         const seen = new Set<string>();
         for (const season of CANTEEN_SEASONS) {
             const dishes = listCanteenDishes(season);
-            assert.equals(4, dishes.length, `${season} 應有 4 道`);
+            assert.equals(6, dishes.length, `${season} 應有 6 道`);
             for (const d of dishes) {
                 assert.isTrue(!seen.has(d.id), `id 重複：${d.id}`);
                 seen.add(d.id);
@@ -42,7 +42,17 @@ export function createAcademyCanteenMenuSuite(): TestSuite {
                 assert.contains(d.quipKey, 'ui.academy.canteen.dish.', `${d.id} quipKey 前綴錯`);
             }
         }
-        assert.equals(16, seen.size, '總共應 16 道');
+        assert.equals(24, seen.size, '總共應 24 道');
+    });
+
+    suite.test('每季精力與心情各 3 道（新增菜不打破平衡）', () => {
+        for (const season of CANTEEN_SEASONS) {
+            const dishes = listCanteenDishes(season);
+            const energy = dishes.filter((d) => d.effect.stat === 'energy').length;
+            const mood = dishes.filter((d) => d.effect.stat === 'mood').length;
+            assert.equals(3, energy, `${season} 精力菜應有 3 道`);
+            assert.equals(3, mood, `${season} 心情菜應有 3 道`);
+        }
     });
 
     suite.test('同季節＋同種子結果確定', () => {
@@ -66,11 +76,11 @@ export function createAcademyCanteenMenuSuite(): TestSuite {
         }
     });
 
-    suite.test('種子 0..63 時四道料理都會被挑到', () => {
+    suite.test('種子 0..63 時六道料理都會被挑到', () => {
         for (const season of CANTEEN_SEASONS) {
             const hit = new Set<string>();
             for (let seed = 0; seed < 64; seed++) hit.add(recommendCanteenDish(season, seed).id);
-            assert.equals(4, hit.size, `${season} 只挑到 ${hit.size} 道`);
+            assert.equals(6, hit.size, `${season} 只挑到 ${hit.size} 道`);
         }
     });
 
