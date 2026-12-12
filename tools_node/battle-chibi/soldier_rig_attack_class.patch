@@ -1,17 +1,30 @@
---- a/tools/soldier_rig.py	2026-11-16 09:19:30.729432700 +0800
-+++ b/tools/soldier_rig.py	2026-11-16 09:19:31.534664700 +0800
-@@ -278,12 +278,22 @@
+--- a/tools/soldier_rig.py
++++ b/tools/soldier_rig.py
+@@ -9,6 +9,7 @@
+ import cv2, numpy as np
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import charcfg
++import soldier_windup
+ C = charcfg.load(); S = json.load(open('spec/standard.json')); T = S['tiers']['soldier']; H = S['hard']
+ CUT = json.load(open('spec/cut_spec.json'))['atlas']; PS, PAD = CUT['page'], CUT['padding']
+ res = []
+@@ -98,9 +99,9 @@
+ for sd in 'nf':
+     a, k, an = (np.array(W2S(J[f'{j}_{sd}'])) for j in ('leg', 'knee', 'ankle'))
+     t1 = np.degrees(np.arctan2(*(k - a)[::-1])); t2 = np.degrees(np.arctan2(*(an - k)[::-1]))
+-    bl = next(b for b in bones if b['name'] == f'leg_{sd}'); bl.update(rotation=round(t1, 2), length=round(float(np.linalg.norm(k - a)), 2))
++    bl = next(b for b in bones if b['name'] == f'leg_{sd}'); bl.update(rotation=round(t1, 2), length=round(T['reference_head_height'] * T['leg_lengths_h'][f'leg_{sd}'], 2))
+     bs = next(b for b in bones if b['name'] == f'shin_{sd}')
+-    bs.update(x=bl['length'], y=0, rotation=round(t2 - t1, 2), length=round(float(np.linalg.norm(an - k)), 2))
++    bs.update(x=bl['length'], y=0, rotation=round(t2 - t1, 2), length=round(T['reference_head_height'] * T['leg_lengths_h'][f'shin_{sd}'], 2))
+     BW[f'leg_{sd}'] = (a, t1); BW[f'shin_{sd}'] = (k, t2); BW[f'foot_{sd}'] = (an, 0.0)
+ def loc(bn, sp):
+     o, t = BW[bn]; d = np.subtract(sp, o); c, s_ = np.cos(np.radians(-t)), np.sin(np.radians(-t))
+@@ -278,12 +279,15 @@
       'shield': {'translate': TR((0, (0, 0)), (0.35, (14, 4)), (0.5, (14, 4)), (0.9, (0, 0)))},
       'arm_n': {'rotate': R((0, 0), (0.2, -60), (0.42, 40), (0.6, 40), (0.9, 0))},
       'foot_f': {'translate': TR((0, (0, 0)), (0.18, (6, 8)), (0.32, (18, 0)), (0.6, (18, 0)), (0.9, (0, 0)))}}},
-+ # 單手短兵／長柄鈍器共用的下劈：舉過肩 -> 前劈 -> 命中頓格 -> 收勢（刀、劍、錘、槳、杖共用；刀尖世界角 150 -> -30 度）
-+ 'attack_slash': {'bones': {
-+     'hip': {'translate': TR((0, (0, 0)), (0.3, (-8, -4)), (0.42, (14, -8)), (0.58, (14, -8)), (1.0, (0, 0)))},
-+     'torso': {'rotate': R((0, 0), (0.3, 8), (0.42, -12), (0.58, -12), (1.0, 0))},
-+     'arm_n': {'rotate': R((0, 0), (0.3, 120), (0.42, 60), (0.58, 60), (1.0, 0))},
-+     'weapon': {'rotate': R((0, 0), (0.3, -60), (0.42, -180), (0.58, -180), (1.0, 0))},
-+     'arm_f': {'rotate': R((0, 0), (0.3, -15), (0.42, 20), (0.58, 20), (1.0, 0))},
-+     'foot_f': {'translate': TR((0, (0, 0)), (0.22, (6, 8)), (0.4, (24, 0)), (0.62, (24, 0)), (0.82, (10, 8)), (1.0, (0, 0)))}}},
++ **soldier_windup.actions(C.cfg, T['reference_head_height']),
   'attack_bow': BOW_ACTION(),
  }
  # 共用戰場語意動作。移動採既有無滑步走姿，速度倍率由接入層同步。
@@ -24,8 +37,8 @@
  A['hit'] = {'bones': {
      'hip': {'translate': TR((0, (0, 0)), (0.12, (-9, -8)), (0.4, (-4, -4)), (0.9, (0, 0)))},
      'torso': {'rotate': R((0, 0), (0.12, 12), (0.4, 4), (0.9, 0))},
---- a/spec/standard.json	2026-11-16 09:19:30.811237300 +0800
-+++ b/spec/standard.json	2026-11-16 09:19:31.661177800 +0800
+--- a/spec/standard.json
++++ b/spec/standard.json
 @@ -465,6 +465,7 @@
      "idle",
      "walk",
@@ -34,3 +47,169 @@
      "attack_shield",
      "attack_bow",
      "dash_in",
+@@ -610,6 +611,8 @@
+     "default": "front parts",
+     "view_back": "head -> helmet_back"
+    },
++   "reference_head_height": 208,
++   "leg_lengths_h": {"leg_n": 0.3661745, "shin_n": 0.327805653, "leg_f": 0.366521511, "shin_f": 0.328193234},
+    "legs": {
+     "_doc": "Legs are 2-bone IK chains: thigh bone leg_* (hip socket->knee), shin_* (knee->ankle), IK target foot_* (child of root, at the ankle). The leg part stays ONE image, cut as a weighted mesh (thigh / shin / foot weights; the boot below the ankle follows foot_* so it stays flat on the ground). Draw the leg straight with the knee at 45 % and the ankle at 85 % of hip socket -> sole.",
+     "knee_frac": 0.45,
+diff --git a/tools/soldier_windup.py b/tools/soldier_windup.py
+new file mode 100644
+--- /dev/null
++++ b/tools/soldier_windup.py
+@@ -0,0 +1,76 @@
++"""Compile a loadout's pre-impact keys against the shared soldier action.
++
++Start, rise, hold and signed track delays are in seconds. Angles are local
++bone deltas in degrees; hip displacement is measured in reference head heights.
++The template owns the impact pose, recovery and any event timelines.
++"""
++import json
++import math
++from pathlib import Path
++
++from action_gen.timeline import timeline
++
++TEMPLATE = Path(__file__).resolve().parents[1] / 'spec' / 'soldier_slash.json'
++
++
++def _values(key, fields):
++    return tuple(key[field] for field in fields)
++
++
++def _windup_keys(bone, keys, fields, profile, impact, head_height):
++    initial = _values(keys[0], fields)
++    locked = [key for key in keys if key.get('time', 0) >= impact]
++    delay = profile['delay'].get(bone, 0)
++    start = round(profile['start'] + delay, 4)
++    peak = round(start + profile['rise'], 4)
++    release = round(peak + profile['hold'], 4)
++    if not (0 <= start < peak <= release < impact) or profile['hold'] < 0:
++        raise ValueError(f'{bone}: windup must finish before impact ({impact}s)')
++
++    if fields == ('x', 'y'):
++        apex = tuple(value * head_height for value in profile['hip_h'])
++    else:
++        apex = (profile['angles'][bone],)
++    preparation = profile.get('prepare', {})
++    pre_angle = preparation.get('angles', {}).get(bone)
++    points = []
++    if pre_angle is not None:
++        at = preparation['time']
++        if not 0 < at <= start:
++            raise ValueError(f'{bone}: preparation must finish by the windup start')
++        points.append((0, initial, profile['easing']['rise']))
++        initial = (pre_angle,)
++        if at < start:
++            points.append((at, initial, 'lin'))
++    elif start:
++        points.append((0, initial, 'lin'))
++
++    if len(apex) != len(fields) or not all(math.isfinite(value) for value in (*apex, *initial)):
++        raise ValueError(f'{bone}: invalid windup pose')
++    points.append((start, initial, profile['easing']['rise']))
++    points.append((peak, apex, 'lin' if release > peak else profile['easing']['strike']))
++    if release > peak:
++        points.append((release, apex, profile['easing']['strike']))
++    points.append((impact, _values(locked[0], fields), 'lin'))
++    return timeline(points, fields)[:-1] + locked
++
++
++def actions(config, head_height):
++    with TEMPLATE.open(encoding='utf8') as source:
++        template = json.load(source)
++    animation = template['animation']
++    profile = config.get('attack_windup')
++    if profile is not None:
++        for bone, channel in template['windup_tracks'].items():
++            track = animation['bones'][bone]
++            fields = ('value',) if channel == 'rotate' else ('x', 'y')
++            track[channel] = _windup_keys(
++                bone, track[channel], fields, profile, template['impact'], head_height,
++            )
++        if 'step_lift' in profile:
++            step = animation['bones'][template['step_track']]['translate']
++            lift = profile['step_lift']
++            if not 0 < lift <= step[1]['time']:
++                raise ValueError('step_lift must advance the original front-foot lift')
++            step[1]['time'] = lift
++    return {template['clip']: animation}
+diff --git a/spec/soldier_slash.json b/spec/soldier_slash.json
+new file mode 100644
+--- /dev/null
++++ b/spec/soldier_slash.json
+@@ -0,0 +1,71 @@
++{
++  "clip": "attack_slash",
++  "impact": 0.42,
++  "windup_tracks": {
++    "hip": "translate",
++    "torso": "rotate",
++    "arm_n": "rotate",
++    "weapon": "rotate",
++    "arm_f": "rotate"
++  },
++  "step_track": "foot_f",
++  "animation": {
++    "bones": {
++      "hip": {
++        "translate": [
++          {"x": 0, "y": 0},
++          {"time": 0.3, "x": -8, "y": -4},
++          {"time": 0.42, "x": 14, "y": -8},
++          {"time": 0.58, "x": 14, "y": -8},
++          {"time": 1.0, "x": 0, "y": 0}
++        ]
++      },
++      "torso": {
++        "rotate": [
++          {"value": 0},
++          {"time": 0.3, "value": 8},
++          {"time": 0.42, "value": -12},
++          {"time": 0.58, "value": -12},
++          {"time": 1.0, "value": 0}
++        ]
++      },
++      "arm_n": {
++        "rotate": [
++          {"value": 0},
++          {"time": 0.3, "value": 120},
++          {"time": 0.42, "value": 60},
++          {"time": 0.58, "value": 60},
++          {"time": 1.0, "value": 0}
++        ]
++      },
++      "weapon": {
++        "rotate": [
++          {"value": 0},
++          {"time": 0.3, "value": -60},
++          {"time": 0.42, "value": -180},
++          {"time": 0.58, "value": -180},
++          {"time": 1.0, "value": 0}
++        ]
++      },
++      "arm_f": {
++        "rotate": [
++          {"value": 0},
++          {"time": 0.3, "value": -15},
++          {"time": 0.42, "value": 20},
++          {"time": 0.58, "value": 20},
++          {"time": 1.0, "value": 0}
++        ]
++      },
++      "foot_f": {
++        "translate": [
++          {"x": 0, "y": 0},
++          {"time": 0.22, "x": 6, "y": 8},
++          {"time": 0.4, "x": 24, "y": 0},
++          {"time": 0.62, "x": 24, "y": 0},
++          {"time": 0.82, "x": 10, "y": 8},
++          {"time": 1.0, "x": 0, "y": 0}
++        ]
++      }
++    }
++  }
++}
