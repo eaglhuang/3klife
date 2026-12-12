@@ -2,8 +2,8 @@
 /**
  * AcademyHouseLearning — 學府再入學「家學層級」累積版（純邏輯雛型，不依賴 cc，不接畫面）。
  *
- * 功能開關：academy-house-learning.json 的 enabled，預設 false；關閉時所有「套用」函式原樣回傳（不加成）。
- * 等使用者選定再入學方案後才會打開並接線。
+ * 功能開關：academy-house-learning.json 的 enabled，12/12 使用者選定方案二後已正式開啟（預設 true）；
+ * 設為 false 時所有「套用」函式原樣回傳（不加成）。各項能力由家學層級解鎖（isHouseLearningUnlocked）。
  *
  * 內容：
  * - 歷屆結業紀錄 graduateHistory：只留最近 maxHistory 屆，可序列化，舊存檔缺欄位回傳空陣列。
@@ -12,6 +12,7 @@
  * - 師恩跨屆累積：上一屆羈絆乘衰減係數後向下取整，再加本屆，封頂 100，最後交給 computeMentorGratitude。
  * - 稱號集滿：同校累積稱號數換成「可選課程偏向」；4 評級集滿給顯示用榮譽稱號（無數值）。
  * - 綠池擴充：高評級讓下屆綠因子候選池多 N 個相鄰戰法（只增加變化，不增加強度）。
+ * - 家學點數與層級：結業累積點數（逐屆遞減、封頂），5 級層級解鎖玩法與變化；存檔欄位缺值讀成零級。
  * - 輸入不被改動；不寫存檔、不寫紀事。
  *
  * Unity 對照：像一份只讀設定的「轉生繼承計算器」，把歷屆成績單折成下一屆的起跑資源。
@@ -54,6 +55,15 @@ export interface AcademyHouseLearningConfig {
         readonly honorTitleIdDefault: string;
     };
     readonly greenPoolExtraByGrade: Readonly<Record<string, number>>;
+    readonly house: {
+        /** 結業基礎點數（依評級） */
+        readonly pointsByGrade: Readonly<Record<string, number>>;
+        /** 每多一屆已結業次數，點數乘此百分比（向下取整） */
+        readonly repeatDecayPct: number;
+        readonly minGain: number;
+        readonly pointsCap: number;
+        readonly levels: readonly { readonly level: number; readonly minPoints: number; readonly unlocks: readonly string[] }[];
+    };
 }
 
 export const ACADEMY_HOUSE_LEARNING_CONFIG = rawConfig as unknown as AcademyHouseLearningConfig;
@@ -252,4 +262,90 @@ export function greenPoolExtraCount(
     let best = 0;
     for (const h of history) best = Math.max(best, config.greenPoolExtraByGrade[h.grade] ?? 0);
     return Math.max(0, Math.floor(best));
+}
+
+/** 武將身上的家學存檔欄位（存放位置：武將資料 houseLearning；可 JSON 序列化） */
+export interface HouseLearningState {
+    /** 累積家學點數 */
+    points: number;
+    /** 已結業次數（遞減用） */
+    graduations: number;
+}
+
+export function createHouseLearningState(): HouseLearningState {
+    return { points: 0, graduations: 0 };
+}
+
+function cleanCount(v: unknown, max: number): number {
+    if (typeof v !== 'number' || !Number.isFinite(v)) return 0;
+    return Math.max(0, Math.min(max, Math.floor(v)));
+}
+
+/** 讀存檔：舊檔沒有欄位、或格式壞掉，一律回零級預設，不拋錯。 */
+export function readHouseLearningState(
+    raw: unknown,
+    config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
+): HouseLearningState {
+    if (!raw || typeof raw !== 'object') return createHouseLearningState();
+    const r = raw as Record<string, unknown>;
+    return { points: cleanCount(r.points, config.house.pointsCap), graduations: cleanCount(r.graduations, 9999) };
+}
+
+/** 這次結業會得幾點：基礎點數 × 0.9^已結業次數，向下取整、至少 minGain。未知評級為 0。 */
+export function houseLearningGain(
+    grade: AcademyGrade,
+    graduations: number,
+    config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
+): number {
+    const base = config.house.pointsByGrade[grade];
+    if (typeof base !== 'number' || base <= 0) return 0;
+    const decay = Math.max(0, Math.min(100, config.house.repeatDecayPct)) / 100;
+    const n = Math.max(0, Math.floor(graduations));
+    return Math.max(config.house.minGain, Math.floor(base * Math.pow(decay, n)));
+}
+
+/** 結業時累積家學點數；回傳新狀態（輸入不改）。功能關閉時原樣複製。 */
+export function accumulateHouseLearning(
+    state: Readonly<HouseLearningState>,
+    grade: AcademyGrade,
+    config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
+): HouseLearningState {
+    const cur = readHouseLearningState(state, config);
+    if (!isHouseLearningEnabled(config)) return cur;
+    const gain = houseLearningGain(grade, cur.graduations, config);
+    return {
+        points: Math.min(config.house.pointsCap, cur.points + gain),
+        graduations: cur.graduations + 1,
+    };
+}
+
+/** 目前家學層級（0～N，由點數門檻決定；只升不降因為點數只增不減）。 */
+export function houseLearningLevel(
+    state: Readonly<HouseLearningState>,
+    config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
+): number {
+    if (!isHouseLearningEnabled(config)) return 0;
+    const points = readHouseLearningState(state, config).points;
+    let level = 0;
+    for (const l of config.house.levels) if (points >= l.minPoints) level = Math.max(level, l.level);
+    return level;
+}
+
+/** 到某層級為止解鎖的所有內容鍵（含更低層級）。 */
+export function houseLearningUnlocks(
+    level: number,
+    config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
+): string[] {
+    const out: string[] = [];
+    for (const l of config.house.levels) if (l.level <= level) out.push(...l.unlocks);
+    return out;
+}
+
+/** 某項內容是否已由家學層級解鎖（呼叫端用它決定要不要套用各項加成）。 */
+export function isHouseLearningUnlocked(
+    state: Readonly<HouseLearningState>,
+    feature: string,
+    config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
+): boolean {
+    return houseLearningUnlocks(houseLearningLevel(state, config), config).includes(feature);
 }

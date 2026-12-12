@@ -216,6 +216,7 @@ export interface BattleSceneContext {
     isPending: boolean;
     beginPlayerSkillFlow(skillId: string, sourceType: SkillSourceType, sourceLabel: string, ultimateId?: string): void;
     handleSkillTargetClick(screenX: number, screenY: number): void;
+    handleSkillTargetHover?(screenX: number, screenY: number): void;
     cancelPendingSkillTargeting(showToast: boolean): void;
   } | null;
   raycastBoardCell?: ((screenX: number, screenY: number) => { lane: number; depth: number } | null) | null;
@@ -679,6 +680,10 @@ export class BattleUIBridge {
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this));
     this.unsubs.push(() => this._unwatchTileBuffUiTaps());
     input.on(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this);
+    input.on(Input.EventType.MOUSE_MOVE, this._onGlobalBoardPointerMove, this);
+    this.unsubs.push(() => input.off(Input.EventType.MOUSE_MOVE, this._onGlobalBoardPointerMove, this));
+    input.on(Input.EventType.TOUCH_MOVE, this._onGlobalBoardPointerMove, this);
+    this.unsubs.push(() => input.off(Input.EventType.TOUCH_MOVE, this._onGlobalBoardPointerMove, this));
     this.unsubs.push(() => input.off(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this));
     input.on(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this);
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this));
@@ -1214,6 +1219,8 @@ export class BattleUIBridge {
     const side = sideLabelOf(helper.faction);
     this.appendLog(hlTranslate('battle.log.combo_assist', '{0}{1} 與{2}史實合攻，追擊{3}', side, battleUnitLabel(helper.type, helper.name, hlTranslate), battleUnitLabel(attacker.type, attacker.name, hlTranslate), battleUnitLabel(target.type, target.name, hlTranslate)));
     this._enqueueCombatVisual(`kin-combo:${data.helperId}`, async () => {
+      // 連攜字卡：助攻者頭上浮一句（沿用生死相隨的飄字，不新增美術；只是表現層）
+      c.unitRenderer?.playBuffConsumeValue(helper.lane, helper.depth, services().i18n.t('ui.battle.kin_combo.float'));
       await (c.unitRenderer?.playAttackAnimationAsync(data.helperId, target.lane, target.depth) ?? Promise.resolve());
     });
   }
@@ -2492,6 +2499,14 @@ export class BattleUIBridge {
     this.handleTileBuffTap(loc.x, loc.y);
     this.handleNewbieTapDeploy(press, loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
+  }
+
+  /** 瞄準戰法時游標／手指移動：預覽實際命中範圍（只有瞄準中才有動作） */
+  private _onGlobalBoardPointerMove(ev: EventMouse | EventTouch): void {
+    const flow = this.ctx.skillTargetingFlow;
+    if (!flow?.isPending || isUltCutinPlaying()) return;
+    const loc = ev.getLocation();
+    flow.handleSkillTargetHover?.(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
