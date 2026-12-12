@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "_note": "12/12 出遊事件的勁敵互動與連鎖段推進（PROG-2-11963）。數值為 PM 授權暫定，待試玩校準。純資料，無玩家可見文字。",
+  "rivalMeet": {
+    "_note": "出遊事件帶 rivalSchoolId 時：該勁敵就是玩家自己學府的勁敵，敵意 +sameSchoolHostilityDelta；是別間學府的勁敵，好感 +otherSchoolBondDelta。兩值都夾在 0～max。",
+    "sameSchoolHostilityDelta": 1,
+    "otherSchoolBondDelta": 1,
+    "min": 0,
+    "max": 10
+  },
+  "chain": {
+    "_note": "出遊事件帶 triggersChainSegmentId 時：該段目前可觸發（前置事件、季節、段間隔都符合）才推進；推進就把該段記為本季已觸發。",
+    "requireAvailable": true
+  }
+}
