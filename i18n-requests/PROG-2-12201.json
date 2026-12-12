@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12201",
+  "requests": [
+    {
+      "key": "academy.lineage.factor_generation",
+      "zhTW": "第{0}代",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "傳承入口因子列尾的世代標籤，連續傳了幾代；{0} 是數字；簡短不加標點。"
+    }
+  ]
+}
