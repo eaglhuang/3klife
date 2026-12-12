@@ -275,6 +275,76 @@ export class FloatStaggerTracker {
 }
 
 // ─────────────────────────────────────────
+//  同單位短時間連打合併（dmgtext-stack）
+// ─────────────────────────────────────────
+
+/** 同一單位這段時間內（毫秒，真實時間）算同一波連打 */
+export const FLOAT_BURST_WINDOW_MS = 150;
+/** 一波連打最多同時顯示幾個字；超過的併入最後一個字（顯示總和） */
+export const FLOAT_BURST_MAX_SHOWN = 4;
+
+/** 傷害類跳字型別：只有這些數字字會合併 */
+export function isFloatBurstType(type: FloatTextType): boolean {
+    return type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy';
+}
+
+/** 只接受整數字串（可帶負號）；其他文字回 null，不合併 */
+export function parseFloatBurstValue(text: string): number | null {
+    return /^-?\d+$/.test(text) ? Number(text) : null;
+}
+
+export interface FloatBurstDecision<T> {
+    /** true：不要新增節點，改把 value 併入 target 並以 total 重設文字 */
+    merge: boolean;
+    target: T | null;
+    total: number;
+}
+
+/**
+ * 同錨點連打合併。純邏輯，與動態設定（減少動態）無關，兩種模式行為相同。
+ * 窗內已有 maxShown 個字時，新字併入最後一個字；否則登記為新字（呼叫端新增節點後再 register）。
+ */
+export class FloatBurstMerger<T> {
+    private readonly records = new Map<string, { ms: number; total: number; ref: T }[]>();
+
+    constructor(
+        private readonly windowMs = FLOAT_BURST_WINDOW_MS,
+        private readonly maxShown = FLOAT_BURST_MAX_SHOWN,
+    ) {}
+
+    /** 先問：這個字要合併還是新增？合併時內部總和已更新 */
+    check(anchor: string, nowMs: number, value: number): FloatBurstDecision<T> {
+        const list = this.live(anchor, nowMs);
+        if (this.maxShown > 0 && list.length >= this.maxShown) {
+            const last = list[list.length - 1];
+            last.total += value;
+            return { merge: true, target: last.ref, total: last.total };
+        }
+        return { merge: false, target: null, total: value };
+    }
+
+    /** 新增節點後登記（ref 為該字的節點資料） */
+    register(anchor: string, nowMs: number, value: number, ref: T): void {
+        const list = this.live(anchor, nowMs);
+        list.push({ ms: nowMs, total: value, ref });
+        this.records.set(anchor, list);
+        if (this.records.size > 64) this.prune(nowMs);
+    }
+
+    private live(anchor: string, nowMs: number): { ms: number; total: number; ref: T }[] {
+        const list = (this.records.get(anchor) ?? []).filter((r) => nowMs - r.ms <= this.windowMs);
+        if (list.length > 0) this.records.set(anchor, list); else this.records.delete(anchor);
+        return list;
+    }
+
+    private prune(nowMs: number): void {
+        for (const [key, list] of this.records) {
+            if (!list.some((r) => nowMs - r.ms <= this.windowMs)) this.records.delete(key);
+        }
+    }
+}
+
+// ─────────────────────────────────────────
 //  避讓棋盤標記（PROG-2-9415）
 // ─────────────────────────────────────────
 

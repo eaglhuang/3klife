@@ -130,6 +130,126 @@
           { "id": "susuang_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.susuang.step3", "note": "馴服後收服，依收服機率判定" }
         ]
       }
+    },
+    {
+      "id": "mount_zhaoye",
+      "nameKey": "HORSE.zhaoye.name",
+      "name": "照夜玉獅子",
+      "effectTentative": true,
+      "bonus": { "moveSpeedMul": 0.1 },
+      "ultimate": "zhaoye_lion_roar",
+      "historicalRiders": [],
+      "event": {
+        "id": "HORSE_EVENT_ZHAOYE",
+        "trigger": { "type": "quest", "targetId": "quest_zhaoye_moon_hunt", "note": "月夜獵馬任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.3, "pityEvery": 3 },
+        "steps": [
+          { "id": "zhaoye_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.zhaoye.step1", "note": "循著月下白影追查足跡" },
+          { "id": "zhaoye_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.zhaoye.step2", "note": "夜路並行，考驗騎術與速度" },
+          { "id": "zhaoye_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.zhaoye.step3", "note": "月光下套住韁繩，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_wuzhui",
+      "nameKey": "HORSE.wuzhui.name",
+      "name": "烏騅",
+      "effectTentative": true,
+      "bonus": { "chargeFirstHitDamageMul": 0.1 },
+      "ultimate": "wuzhui_dark_charge",
+      "historicalRiders": [],
+      "event": {
+        "id": "HORSE_EVENT_WUZHUI",
+        "trigger": { "type": "quest", "targetId": "quest_wuzhui_chu_ridge", "note": "楚地黑馬獵捕任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.25, "pityEvery": 3 },
+        "steps": [
+          { "id": "wuzhui_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.wuzhui.step1", "note": "順藤摸瓜追查黑馬蹤跡" },
+          { "id": "wuzhui_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.wuzhui.step2", "note": "山澗險坡衝刺，考驗膽識與騎術" },
+          { "id": "wuzhui_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.wuzhui.step3", "note": "黑馬認主後收服，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_ziyan",
+      "nameKey": "HORSE.ziyan.name",
+      "name": "紫燕",
+      "effectTentative": true,
+      "bonus": { "dodgeChance": 0.05 },
+      "ultimate": "ziyan_swallow",
+      "historicalRiders": [],
+      "event": {
+        "id": "HORSE_EVENT_ZIYAN",
+        "trigger": { "type": "quest", "targetId": "quest_ziyan_market_rumor", "note": "市集傳聞任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.35, "pityEvery": 3 },
+        "steps": [
+          { "id": "ziyan_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.ziyan.step1", "note": "打聽市集傳言中的紫色快馬" },
+          { "id": "ziyan_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.ziyan.step2", "note": "河邊小道比速，考驗移速" },
+          { "id": "ziyan_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.ziyan.step3", "note": "以草料換得點頭，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_hanxue",
+      "nameKey": "HORSE.hanxue.name",
+      "name": "大宛汗血",
+      "effectTentative": true,
+      "bonus": { "counterDamageMul": 0.15 },
+      "ultimate": "hanxue_sweat_gallop",
+      "historicalRiders": [],
+      "event": {
+        "id": "HORSE_EVENT_HANXUE",
+        "trigger": { "type": "quest", "targetId": "quest_hanxue_western_trade", "note": "西域商隊護送任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.2, "pityEvery": 3 },
+        "steps": [
+          { "id": "hanxue_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.hanxue.step1", "note": "商隊說西域來了一匹良馬" },
+          { "id": "hanxue_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.hanxue.step2", "note": "沙路護送回城，考驗耐力" },
+          { "id": "hanxue_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.hanxue.step3", "note": "與馬商議價，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_feiyun",
+      "nameKey": "HORSE.feiyun.name",
+      "name": "浮雲",
+      "effectTentative": true,
+      "bonus": { "surviveLethalOncePerBattle": true, "invulnSecAfterSurvive": 1 },
+      "ultimate": "feiyun_drift",
+      "historicalRiders": [],
+      "event": {
+        "id": "HORSE_EVENT_FEIYUN",
+        "trigger": { "type": "quest", "targetId": "quest_feiyun_cloud_ridge", "note": "山脊雲霧任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.3, "pityEvery": 3 },
+        "steps": [
+          { "id": "feiyun_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.feiyun.step1", "note": "雲影裡尋找藏匿的白馬" },
+          { "id": "feiyun_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.feiyun.step2", "note": "險峻山脊追趕，考驗平衡與騎術" },
+          { "id": "feiyun_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.feiyun.step3", "note": "雲霧中靠近，依收服機率判定" }
+        ]
+      }
+    },
+    {
+      "id": "mount_taxue",
+      "nameKey": "HORSE.taxue.name",
+      "name": "踏雪",
+      "effectTentative": true,
+      "bonus": { "moveSpeedMul": 0.06, "dodgeChance": 0.06 },
+      "ultimate": "taxue_snow_step",
+      "historicalRiders": [],
+      "event": {
+        "id": "HORSE_EVENT_TAXUE",
+        "trigger": { "type": "quest", "targetId": "quest_taxue_snowfield", "note": "雪原追蹤任務" },
+        "riderTierMin": 2,
+        "capture": { "chance": 0.28, "pityEvery": 3 },
+        "steps": [
+          { "id": "taxue_1", "kind": "scout", "riderTierMin": 1, "textKey": "HORSE.taxue.step1", "note": "追查雪原上罕見的蹄印" },
+          { "id": "taxue_2", "kind": "trial", "riderTierMin": 2, "textKey": "HORSE.taxue.step2", "note": "踏雪奔馳，考驗速度與閃避" },
+          { "id": "taxue_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.taxue.step3", "note": "雪停後套上馬具，依收服機率判定" }
+        ]
+      }
     }
   ]
 }

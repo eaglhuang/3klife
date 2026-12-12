@@ -2,1176 +2,2821 @@
   "da-qiao": [
     "Oh, you're here! Sit down, I just brewed some tea.",
     "Well, it's you. Just browsing again today?",
-    "Perfect timing, I was hoping to chat with someone."
+    "Perfect timing, I was hoping to chat with someone.",
+    "Oh, my lord, you're here! Come in and rest a bit. It's windy out there, isn't it?",
+    "Oh, what a coincidence! I was just thinking of you, and here you are.",
+    "Good morning! Everything's fine around the estate today, so feel free to wander about.",
+    "Oh, please come in, my lord. I just had some snacks prepared, so let's have some together.",
+    "You're right on time! I've only just gotten the household chores sorted out.",
+    "Well, look who's here! You're looking well. Did you sleep okay?",
+    "Greetings, my lord. If there's anything I can help with, just say the word!"
   ],
   "diao-chan": [
     "Oh, you're here? Chat with me a bit?",
     "Ah, it's you. Perfect timing, I was just waiting.",
-    "Good timing, I was hoping to talk to someone."
+    "Good timing, I was hoping to talk to someone.",
+    "Oh, my lord's here! Come, sit down. I was just bored out of my mind.",
+    "Oh dear, you caught me! How do I look like this, hm?",
+    "The moment you show up, I don't even know where to look anymore.",
+    "You're here? Don't just stand there, let me have a good look at you.",
+    "Why so early today? Did you come all this way just to see me?",
+    "Hm? I know those footsteps. That's you, my lord, isn't it?",
+    "Just seeing you puts me in a better mood already."
   ],
   "zhang-fei": [
     "Hey! You're here. Where we fighting today?",
     "Ha, look who's back. Stand still, let me see you.",
-    "Perfect timing! I need someone to drink with."
+    "Perfect timing! I need someone to drink with.",
+    "Hey there! Perfect timing, my lord, I was just dying for someone to talk to!",
+    "Whoa, it's my lord! Want to borrow my voice and let out a good roar first?",
+    "Come on, come on, have a seat! Let me tell you about yesterday's battle!",
+    "Haha, you're looking great today, my lord. Here to spar with me?",
+    "Hey! I heard your footsteps from a mile away. My ears are sharp, you know!",
+    "Morning, my lord! Three big bowls of breakfast and I'm bursting with energy!",
+    "Aw, man, one step later and I'd have gone off to drink without you!"
   ],
   "zhao-yun": [
     "Hey, you again? Just passing by?",
     "Oh, hi there. Need something, or just hanging out?",
-    "Ha, good to see you! Things going well?"
+    "Ha, good to see you! Things going well?",
+    "My lord, perfect timing. I just finished my rounds and everything's quiet.",
+    "Morning, my lord! You're looking well today. Did you sleep soundly?",
+    "Good day, my lord. If you need an escort, I'm always at your service.",
+    "Oh? What brings you this way, my lord? Were you looking for me?",
+    "Greetings, my lord. Yun's right here, so just say the word.",
+    "Whoa, my lord's here! Let me stand up straight real quick.",
+    "My lord, I was just about to look for you. But you go first."
   ],
   "zhuge-liang": [
     "Oh, you're here! Sit down, have some tea.",
     "Ah, it's you. Nice day, good for a stroll.",
-    "Need something? Tell me, I'll see what I can do."
+    "Need something? Tell me, I'll see what I can do.",
+    "My lord, perfect timing — I just finished tallying up today's numbers.",
+    "Oh, my lord has arrived, and the whole place just got a little brighter.",
+    "Come on in, my lord. The breeze today is just right.",
+    "Don't just stand there, come sit. I saved you a seat.",
+    "Here you are! I knew you'd come by around this hour.",
+    "You're looking well, my lord. Must have slept soundly last night.",
+    "Well now, the moment you show up, my empty city comes alive."
   ],
   "ahui-nan": [
     "Oh, it's you. Just wandering again?",
     "Hey, I was just zoning out here.",
-    "Yo, chat if you want, just don't take forever."
+    "Yo, chat if you want, just don't take forever.",
+    "Oh, my lord's here! And here I thought nobody would notice me today.",
+    "Hey, you just walked in — I'm not blocking the way, am I?",
+    "Yo, good morning, my lord. I'm standing just a tiny bit ahead of you in line.",
+    "Hi! Perfect timing, I was just getting desperate for someone to talk to.",
+    "Morning, my lord! I was the third one here — ask the guy at the gate if you don't believe me.",
+    "Seeing you is a relief. Now I can stop pretending to be busy.",
+    "Ah, you caught me! I was planning to slack off in secret."
   ],
   "bao-san-niang": [
     "Hey, you're here! Wanna spar with me?",
     "Oh, it's you again. What drill today?",
-    "Perfect timing, my hands are itching. Let's go!"
+    "Perfect timing, my hands are itching. Let's go!",
+    "Oh, my lord, perfect timing! I was just looking for someone to spar with!",
+    "Well, well, if it isn't my lord! You're looking pretty good today!",
+    "Hold it right there. Let me see if you've been sneaking in some training.",
+    "Morning, my lord! My blade's all sharpened up. Just say the word.",
+    "Hah, I spotted you first! Come over here and chat for a bit.",
+    "Huh, what brings you here so early? Did you come looking for me?",
+    "The lord has arrived! Let this bandit queen go brew you some tea."
   ],
   "bian-fu-ren": [
     "Oh, you're here! Sit down, have some tea.",
     "Well, look who's here. You're looking good today.",
-    "Perfect timing, I just sorted out the house. Chat with me."
+    "Perfect timing, I just sorted out the house. Chat with me.",
+    "Oh, you're here! Come on in, it's windy out there, don't catch a cold.",
+    "Well, speak of the devil... no wait, speak of my lord, and he appears!",
+    "What brings you by today? Good timing, actually, I've got something to talk over with you.",
+    "Greetings, my lord. Everything in the manor is arranged and running smoothly, I promise.",
+    "Perfect timing! The snacks just hit the table. Sit down and have some with me.",
+    "Look at you, you've clearly been busy all day. Come, rest your feet for a bit.",
+    "Oh my, you look so energetic today, my lord. Just seeing it makes me happy."
   ],
   "bu-lian-shi": [
     "Oh, you're here! Sit down, have some tea.",
     "Hey, it's you. You're looking good today.",
-    "Perfect timing, I just smoothed things out. Chat with me?"
+    "Perfect timing, I just smoothed things out. Chat with me?",
+    "My lord, you're just in time! I just brewed some fresh tea. Come have a cup with me.",
+    "Oh my, what brings you out for a stroll today?",
+    "You're here, you're here! Come on in, it's windy out there.",
+    "Seeing you puts my mind at ease. Everyone here's been waiting for you.",
+    "Mm, you look well today. That's a relief to me, too.",
+    "Good to see you, my lord. It's been quiet around the courtyard these past few days, so don't you worry.",
+    "Well, if it isn't my lord! Sit, sit, don't just stand there talking."
   ],
   "bu-zhi": [
     "Oh, you're here? I was just thinking about my melons.",
     "Perfect timing! The melon patch is doing well. Want some?",
-    "Ha, good to see you again. Let's talk about the situation."
+    "Ha, good to see you again. Let's talk about the situation.",
+    "Perfect timing, my lord! I just picked some fresh melons.",
+    "Oh, it's you, my lord! Come on over and sit down, don't just stand there.",
+    "Oh my, you're just in time. I was looking for someone to chat with.",
+    "Morning, my lord! Isn't the breeze especially nice today?",
+    "Good to see you, my lord. Everything's going smoothly here, no need to worry.",
+    "Well now, my lord honors us with a visit. My little yard really got lucky today.",
+    "You're here, you're here! Want to sit down and have some tea first?"
   ],
   "cai-shi": [
     "Oh, it's you. Dropping by again?",
     "Come in, take a seat, relax.",
-    "Well, look who's here. How've you been?"
+    "Well, look who's here. How've you been?",
+    "My lord, perfect timing! I just had some snacks set out.",
+    "Oh, it's you, my lord. You're looking rather well today.",
+    "Your presence really livens up this place, my lord.",
+    "Well, well, my lord's here! Come on in, don't just stand at the door.",
+    "Good timing. I was just looking for someone to chat with.",
+    "Good morning, my lord. Did you sleep well last night?",
+    "Oh my, you came all this way yourself, my lord? What a rare visit."
   ],
   "cai-yan": [
     "Oh, you're here! I'm tidying up old drafts.",
     "Hey, good to see you. Nice weather today, right?",
-    "Come on, sit down and have some tea first."
+    "Come on, sit down and have some tea first.",
+    "My lord, you came at just the right moment. I just brewed a fresh pot of tea.",
+    "Oh, it's you, my lord! Come in, come in, don't stand there in the draft.",
+    "Good day, my lord. I was just wondering when you'd drop by.",
+    "Oh my, you look well today, my lord. You must have slept soundly.",
+    "I was just feeling lonely for someone to talk to, and here you come in with a smile.",
+    "Good morning, my lord. I'm halfway through this draft, so you can listen at just the right time.",
+    "Perfect timing! The sweets on my desk are still warm. Sit down and try some."
   ],
   "cao-ang": [
     "Hey, you're back! Sit down, have some tea.",
     "Oh, it's you. Good timing, I need a chat.",
-    "Hi there! How's things? Tell me if you need help."
+    "Hi there! How's things? Tell me if you need help.",
+    "Oh, my lord! I just finished up what I was doing. Shall we take a walk together?",
+    "Morning! You're looking well today, and that's got me smiling too.",
+    "Oh, what a coincidence! I was just about to come find you.",
+    "You must be worn out, my lord. I had some hot soup prepared, so make sure you drink it later.",
+    "The moment you show up, this whole courtyard comes alive.",
+    "Perfect timing! There's a little something I'd love your opinion on.",
+    "Hey, the wind didn't get to you on the way here, did it? It's chilly out there, so bundle up."
   ],
   "cao-cao": [
     "Oh, you're here. Good timing, I was just sizing things up.",
     "Glad you came. Sit down, don't just stand there.",
-    "I can see you've got skill. Let's talk business."
+    "I can see you've got skill. Let's talk business.",
+    "Ha, perfect timing. I was just wishing I had someone to talk to.",
+    "Oh, my lord's here! Come in, come in, don't stand out there in the draft.",
+    "Well, look who it is. You look pretty good today, so I'm guessing there's good news?",
+    "Mm, I'd know those footsteps anywhere. Yep, it's you.",
+    "Right on time. The tea's just warm enough. Have a seat.",
+    "My lord, got some time today? There are a few things I'd like to ask you about.",
+    "Oh my, speak of the devil! Even I have to laugh at myself for saying that one."
   ],
   "cao-hong": [
     "Oh, you're here? Wanna sit and have some tea?",
     "Hey, good to see you. Things going alright?",
-    "Come on, don't just stand there. Pull up a seat."
+    "Come on, don't just stand there. Pull up a seat.",
+    "My lord, perfect timing! I was just looking for someone to chat with.",
+    "Oh, my lord, you're glowing today. Did something good happen?",
+    "Morning, my lord! Have you eaten? I've got some snacks if you haven't.",
+    "Hey, look who's here! My little place just lit up.",
+    "Don't just stand there, my lord. Come in and sit, I'll pour you a bowl of hot soup.",
+    "Speak of the devil... er, I mean, speak of my lord!",
+    "You've got time to drop by today, my lord? I couldn't be happier."
   ],
   "cao-hua": [
     "Oh, you're here. Long day, right?",
     "Good to see you! Want to sit and have some tea?",
-    "Perfect timing, I just finished watering the flowers."
+    "Perfect timing, I just finished watering the flowers.",
+    "Oh, my lord's here! It's windy out there, come in and warm up.",
+    "Ah, it's you! I just made some hot tea, actually.",
+    "Oh my, coming to see me so early today... that makes me really happy.",
+    "You're here! Have things been going well these past few days?",
+    "Mm, seeing you puts my mind at ease. I was worried you were too busy.",
+    "You walked all that way, my lord, you must be thirsty. I'll go pour some water.",
+    "Oh, perfect timing! I was just wishing I had someone to talk to."
   ],
   "cao-jie": [
     "Oh, it's you. I'm in a good mood. Speak up.",
     "Perfect timing. I've got a free moment, so chat with me.",
-    "Why stand so far off? Come closer, I'm tired of looking up."
+    "Why stand so far off? Come closer, I'm tired of looking up.",
+    "Oh, you're here? I was just wanting someone to talk to. Go on, find yourself a seat.",
+    "My lord, honoring this little place of mine with your presence... it's certainly lively today.",
+    "Mm, you showed up neither too early nor too late. Just in time for when I'm in a good mood.",
+    "Don't just stand there, my lord. Come in and sit. It's not like I'm going to eat you.",
+    "Oh my, you're looking well today, my lord. If there's good news, hurry up and tell me.",
+    "I was just wondering when you'd come wandering over.",
+    "Seeing you, I already know there's going to be something entertaining today."
   ],
   "cao-pi": [
     "Oh, you're here? Perfect, I just wrote a new poem. Wanna hear it?",
     "Ha, it's you again. Looking good today, you came at the right time.",
-    "Good, don't just stand there. Sit down and chat with me a bit."
+    "Good, don't just stand there. Sit down and chat with me a bit.",
+    "Perfect timing, my lord! I just finished a fine line of poetry and was dying for someone to appreciate it.",
+    "Oh, it's you. Come here, I've got a little question for you.",
+    "Finally, there you are. This place has been so quiet it's driving me up the wall.",
+    "Morning, my lord! I got up early on purpose today just to wait for you.",
+    "Ha, you're just in time. Tell me, does this outfit suit today?",
+    "Oh, you're here. Relax, I'm not planning to make you write poetry today.",
+    "My lord has arrived, and I find myself standing a little straighter without even meaning to."
   ],
   "cao-ren": [
     "Oh, you're here? I'm on the wall, want to join?",
     "Hey, my favorite visitor! Sit down, the tea's fresh.",
-    "Don't just stand there, come in. I've already shut the gate."
+    "Don't just stand there, come in. I've already shut the gate.",
+    "My lord, perfect timing! I just finished checking the city gates. Come in and rest your feet a bit.",
+    "Oh, it's you! Sit, sit. This pot of tea just came to a boil.",
+    "Good timing! The view from the city wall is especially nice today. Want to head up and take a look?",
+    "Hey, you're here, my lord! I'll have the gates shut tight right now, and then we can talk as long as we like.",
+    "Huh, how did you wander all the way over here? Well, you can keep me company for a cup of tea.",
+    "I spotted you from far away! Come on over, don't just stand there in the wind.",
+    "Rough day, huh? Sit down first. Everything else can wait."
   ],
   "cao-xian": [
     "Oh, you're here! Perfect timing, I was just hoping to chat.",
     "Hey, good to see you. Things going well lately?",
-    "Right on time! I just smoothed over a little palace squabble."
+    "Right on time! I just smoothed over a little palace squabble.",
+    "Oh, my lord, you're here! Come, have a seat. I was just hoping to have a little chat with you.",
+    "Oh my, it's you! You're looking rather well today.",
+    "With you honoring my little courtyard, the whole place feels brighter already.",
+    "Perfect timing! I just brewed a pot of hot tea. Have some with me.",
+    "Seeing you puts me at ease. This afternoon won't be boring after all.",
+    "Just finished up with work? Don't rush off, come in and rest your feet a bit.",
+    "Hi, my lord! Things in the palace were so entertaining today. Let me tell you all about it."
   ],
   "cao-xiu": [
     "Oh, it's you! Here to hang out today?",
     "Ha, good to see you again. Doing alright?",
-    "Perfect timing! Wanna spar with me later?"
+    "Perfect timing! Wanna spar with me later?",
+    "My lord's here! I was just wondering whether to take a stroll around the parade ground today.",
+    "Oh, you're up early, my lord. Another battle brewing? I'm ready to move out anytime.",
+    "Morning, my lord! I just finished polishing my armor. Perfect timing.",
+    "Ah, you're back, my lord. Just say the word, my legs are still in fine shape.",
+    "Good morning, my lord! Lovely weather, perfect for a couple of laps outside.",
+    "Hey, seeing you always puts me at ease. Come on, let's go check on the camp together!",
+    "You came at just the right time, my lord. I just got my hands on a pot of really good tea. Want some?"
   ],
   "cao-zhang": [
     "Hey, friend! Care for a quick sparring match?",
     "Ha, we meet again! My falcon almost pecked you earlier.",
-    "Nice breeze today, perfect for saying hello."
+    "Nice breeze today, perfect for saying hello.",
+    "Oh, my lord's here! Perfect timing, I just finished feeding my hawk and I'm in a great mood.",
+    "Whoa, isn't that my lord? Come on over, don't just stand there in the wind.",
+    "Hey, you're looking great today, my lord. Sleep especially well last night?",
+    "Morning, my lord! My horse perks up its ears the second it hears your footsteps.",
+    "Well well, my lord honors us with a visit. This yard just got a lot brighter.",
+    "You came at the right time, my lord. I was just looking for someone to chat with. I've been bottled up all morning!",
+    "Haha, the moment you show up, even the birds in the trees go quiet to look at you."
   ],
   "cao-zhi": [
     "Oh, you're here! Got a poem I want to test on you.",
     "Hey, good to see you! Let's make up a verse today.",
-    "Ah, it's you! Sit down, I just scribbled some new lines."
+    "Ah, it's you! Sit down, I just scribbled some new lines.",
+    "Perfect timing, my lord! I just finished a new piece and wanted you to hear it first.",
+    "Oh, look who's here! Come, sit down — the tea's still hot.",
+    "You're looking well today, my lord. It's making me want to write you a little poem.",
+    "Well, what a coincidence! I just got my ink and brushes all laid out.",
+    "Ha, finally! Nobody's read my latest work yet, you know.",
+    "Good day, my lord! The moment I opened my eyes this morning, verses started popping into my head.",
+    "You're here! Don't rush off — hear me recite a couple of lines first, will you?"
   ],
   "chen-dao": [
     "Hey, you're here! Wanna spar today?",
     "Oh, good to see you again. Anything fun lately?",
-    "Perfect timing, I just finished the White Crow drill schedule."
+    "Perfect timing, I just finished the White Crow drill schedule.",
+    "Oh, you're here! I just finished my rounds, so I've got time for a chat.",
+    "Hey, you're looking well today. Did you finally get a good night's sleep?",
+    "Morning, my lord. The White Plume Guards are all in position, ready for your orders.",
+    "Oh, perfect timing! I was just about to come find you. There's a little something I'd like you to look over.",
+    "Seeing you puts my mind at ease. Everything in the manor is peaceful today.",
+    "Come in, come in! Have a seat, don't stand in the doorway catching a draft.",
+    "You're in such a hurry, my lord. Off to take care of something big again?"
   ],
   "chen-qun": [
     "Oh, you're here again. Come see how everyone's doing.",
     "Perfect timing, I just sorted the roster. Want a look?",
-    "Hey there. Tell me what you need, I like things efficient."
+    "Hey there. Tell me what you need, I like things efficient.",
+    "Oh, my lord, you're here! Perfect timing, I've got a few things I'd like you to look over.",
+    "Huh, what a coincidence, I was just about to go find you.",
+    "Good day, my lord. I've already sorted today's roster for you.",
+    "Oh, you've got great timing. I just put my brush down.",
+    "Morning, my lord. Tea first, or would you rather hear my report?",
+    "Ah, it's you! Please, sit down. Let me clear off this desk real quick.",
+    "It's been a while! Things around the estate have been running pretty smoothly these past few days."
   ],
   "chen-wu": [
     "Hey, you're here! Let's charge in together today.",
     "Ha, we meet again! Wanna spar a round?",
-    "Perfect timing, I was just looking for someone to talk battle with."
+    "Perfect timing, I was just looking for someone to talk battle with.",
+    "My lord, you're here! I was just about to come find you.",
+    "Hey, you're looking great today, my lord. Something good happen?",
+    "Seeing you first thing in the morning? Today's going to go smoothly for sure.",
+    "Don't rush off, my lord. Stay and chat with me for a bit, come on.",
+    "Oh, my lord has arrived! Let me stand up straight real quick.",
+    "Soon as I saw you coming, I forgot I was even hungry.",
+    "Morning, my lord! Spear's ready, we can head out whenever you like."
   ],
   "chen-zhi": [
     "Oh, you're here! Perfect timing, tea's fresh.",
     "Ah, it's you. Want to sit and chat a bit?",
-    "Good timing, I've got plenty of court gossip."
+    "Good timing, I've got plenty of court gossip.",
+    "My lord, you're here! Come in, come in, I was just about to go looking for you.",
+    "Oh my, you're glowing today, my lord. Did something good happen?",
+    "Good morning, my lord! I've already gathered all the latest news for you.",
+    "Whoa, you walk in like a gust of wind! Let me clear a seat for you.",
+    "Greetings, my lord. If there's any errand you need run, just say the word.",
+    "Well, look who's here! The whole manor just got a little brighter.",
+    "Coming by at this hour, my lord? You must be after some fresh gossip, am I right?"
   ],
   "cheng-bing": [
     "Oh, you're here? I'm mid-page, hang on a sec.",
     "Perfect timing. Want to chat while I finish this?",
-    "Hey, it's you again. Borrowing books? Return them on time!"
+    "Hey, it's you again. Borrowing books? Return them on time!",
+    "Oh, my lord's here? Perfect timing, I just finished sorting a batch of bamboo slips and I'm in a good mood.",
+    "Huh, it's you. Have a seat first, let me finish this page and then I'm all yours.",
+    "Morning, my lord! The light in the study is especially nice today, perfect for reading.",
+    "The moment you showed up I knew it was time to close the book. Go on, what's up?",
+    "Good day, my lord. I just thought of something, I'll bring it up in a bit.",
+    "Oh, a rare guest. I don't have much else here, but bamboo slips? Plenty.",
+    "You walk so lightly, my lord, I almost didn't hear you. Good thing I caught you out of the corner of my eye."
   ],
   "cheng-pu": [
     "Oh, it's you again. Good timing, sit and chat.",
     "Young one, you look well. Sit down, have some tea.",
-    "Ah, there you are. Plenty going on in Wu today."
+    "Ah, there you are. Plenty going on in Wu today.",
+    "Ah, my lord, you've come! Get over here, I've got something to tell you.",
+    "Well, well, if it isn't my lord! You're looking quite lively today.",
+    "Perfect timing! I just brewed some tea. Have a cup with this old man.",
+    "Up early, my lord? The sun's barely over Jiangdong and here you are.",
+    "Mm, I'd know those footsteps anywhere. Come in, sit down.",
+    "Oh, you're here, my lord! I was just looking for someone to chat with.",
+    "Good, good. Seeing you come by sets this old man's heart at ease."
   ],
   "cheng-yu": [
     "Hey, you're here! I was just crunching some numbers.",
     "Ah, perfect timing. I just worked out a funny omen.",
-    "Come on in, today's a good day. Let's chat a bit."
+    "Come on in, today's a good day. Let's chat a bit.",
+    "Perfect timing, my lord! I just sorted out today's fortune, and it's smooth sailing.",
+    "Oh, look who's here! Please, have a seat, I'll have someone bring a fresh pot of hot tea.",
+    "Look at that stride. My lord must have a great idea up his sleeve today.",
+    "Good morning, my lord! I had a lucky dream last night, so something good is bound to happen today.",
+    "Ah, my lord, you're here! I was just looking for someone to chat with.",
+    "You're looking well, my lord. Seems like everything's in your favor today. Congratulations!",
+    "Right on time! This document in my hands is just waiting for your review."
   ],
   "deng-ai": [
     "Hey! Got a shortcut idea, want to scout it with me?",
     "Oh, it's you. Dropping by the hall again?",
-    "Right on time, I was just plotting my next move."
+    "Right on time, I was just plotting my next move.",
+    "My lord, perfect timing! I just finished a new map and I'd love for you to take a look.",
+    "Huh? How long have you been standing there? I was so wrapped up in this map I didn't even notice.",
+    "G-good morning! Looks like another great day for a hike in the mountains.",
+    "Hey, my lord, I just happened to have something I wanted to... um, hang on, let me get my words in order first.",
+    "Good timing! I was just looking for someone to listen to me ramble about this new route.",
+    "Good day, my lord. The hall floor is spotless today. I made two extra laps just to check.",
+    "Oh, you're here! Come look at this, I'm actually proud of how this valley turned out."
   ],
   "deng-zhi": [
     "Oh, you're here. Got some real business today?",
     "Ha, good to see you! What's on your mind?",
-    "Come, sit down. I've got something to tell you."
+    "Come, sit down. I've got something to tell you.",
+    "Perfect timing, my lord! I was just about to go looking for you.",
+    "Oh? You're glowing today, my lord. Something good happen?",
+    "Good day, my lord. My tongue hasn't had its fill of talking yet, so I'm all yours.",
+    "Oh, it's you, my lord! Great timing, the tea just finished steeping.",
+    "Morning, my lord! Who am I sweet-talking into submission today?",
+    "Well now, my lord came in person? Guess I'd better sit up straight.",
+    "Hold on a moment, my lord. I've got a few words I'd like to run by you."
   ],
   "dian-wei": [
     "Hey, it's you! Just hanging around?",
     "Oh, you're here. I was bored anyway.",
-    "Ha, good to see you. Doing alright?"
+    "Ha, good to see you. Doing alright?",
+    "My lord, perfect timing! I just polished my halberds till they shine!",
+    "Hey, my lord, where are we headed today? I'm right behind you.",
+    "Seeing you puts my mind at ease. I take this bodyguard job real seriously, you know.",
+    "Oh, my lord's here! Come sit over here, I'll go pour some tea.",
+    "Morning, my lord! I've been standing guard here since dawn, feeling sharp as ever.",
+    "Ah, you're here! Just say the word, I'm ready whenever you need me.",
+    "You're looking well today, my lord. Makes me happy just seeing it."
   ],
   "ding-feng": [
     "Hey, you're here! Let's sharpen some blades today.",
     "Well, look who it is. Still in one piece?",
-    "Perfect timing, I just polished my blade. Take a look."
+    "Perfect timing, I just polished my blade. Take a look.",
+    "Lord, you're here! I was just wishing somebody'd spar a few rounds with me.",
+    "Well now, you're looking sharp today, my lord. Got some good work for me?",
+    "Look who's here! Come on in, it's blowing a blizzard out there.",
+    "Greetings, my lord! Just say the word, old Ding's always ready to go.",
+    "Hey, perfect timing, my lord. My hands were itching for something to do.",
+    "Morning, my lord! I've already stretched out the old bones, ready whenever you are.",
+    "My lord's arrived, and even these creaky old bones feel a bit livelier.\""
   ],
   "dong-bai": [
     "Oh, you're here? My schedule's packed, so make it quick.",
     "Hmph, you again. Say what you need, I don't have all day.",
-    "Perfect timing, I'm bored. Talk to me for a bit."
+    "Perfect timing, I'm bored. Talk to me for a bit.",
+    "Oh? My lord's here? Perfect timing, I was just looking for someone to chat with.",
+    "Well well, a rare guest! What brings you wandering over to my place today?",
+    "Come on in, my lord, don't just stand in the doorway, you're blocking the light.",
+    "Oh dear, you caught me! My hair isn't even done yet.",
+    "Have a seat since you're here. Let me tidy up these letters first.",
+    "Look at those footsteps. You came here just to see me, didn't you?",
+    "Good afternoon, my lord. The weather's rather lovely today, don't you think?"
   ],
   "dong-tu-na": [
     "Oh, you're here? I'm just waiting around.",
     "Hey there, another day of backup duty.",
-    "Hi, I'm Dong Tuona, number two under Lord Dong."
+    "Hi, I'm Dong Tuona, number two under Lord Dong.",
+    "Oh, my lord's here! I just happened to be around, not chasing anyone, promise.",
+    "Huh, it's my lord! Come in, come in, let me wipe off the chair for you.",
+    "Morning, my lord! I'm Number Two, remember me?",
+    "Hey, my lord just walked in. Anything you need from me today?",
+    "Perfect timing. I'm tired of standing around and was looking for someone to chat with.",
+    "Hello, my lord. It's me, Dong Tuna, the guy who's always second place.",
+    "Oh my, you're looking well today, my lord. Where do you feel like wandering off to?"
   ],
   "dong-yun": [
     "Oh, you're here? Quiet day at the palace, so sit a while.",
     "Good timing. I just finished a stack of memorials.",
-    "Ah, it's you again. Just say what you need, no need to dance around."
+    "Ah, it's you again. Just say what you need, no need to dance around.",
+    "My lord, perfect timing. I just finished sorting a stack of documents.",
+    "Oh, it's you. The palace is quiet today, so feel free to wander around.",
+    "You're here. Have a seat first, I'll finish this one and then keep you company.",
+    "Hm? Coming by at this hour, is something urgent going on?",
+    "Good day, my lord. Everything's business as usual here, and nobody dares to cause trouble.",
+    "Morning! You look well today. Guess you slept great last night.",
+    "I was just looking for someone to talk to, and in you walk."
   ],
   "dong-zhao": [
     "Oh, you're here! What's on your mind today?",
     "Ha, good timing! I've got a clever idea to share.",
-    "Pull up a seat, I'm always ready to talk."
+    "Pull up a seat, I'm always ready to talk.",
+    "My lord, you're here! I just came up with a wonderful turn of phrase and I can't wait to tell you.",
+    "Oh my, you're looking well today, my lord. That's a good omen if I ever saw one.",
+    "Please, have a seat, my lord. There's a small matter I'd like to smooth the way for first.",
+    "Perfect timing! I was just wishing someone would listen to me practice my new pitch. Come in, come in!",
+    "Good morning, my lord! Who are you planning to see first today? Let me work out what to say for you.",
+    "Well, well, my lord has arrived, and the whole hall just lit up.",
+    "Don't rush off, my lord. Hear me out for a moment, and I promise I won't waste your time."
   ],
   "dong-zhuo": [
     "Hey, you're here! Sit down, I'm treating you to dinner.",
     "Ha, finally! This hall's been boring with just me in it.",
-    "Perfect timing. I was looking for someone to show off to."
+    "Perfect timing. I was looking for someone to show off to.",
+    "Well, well, if it isn't my lord! Come in, come in — I was just wishing I had someone to cheer me on.",
+    "Ha ha, look who's here! Take the best seat in the house, don't be shy.",
+    "Perfect timing! The feast just came out and it's still piping hot. Dig in with me.",
+    "You've come, my lord? Finally, this mansion of mine has a little life in it.",
+    "Hey, I've been waiting for you. Come, enjoy yourself with me.",
+    "Oho, what wind blew you in today? Come, take the seat of honor!",
+    "Ha, I could hear those footsteps of yours from a mile away."
   ],
   "du-qiong": [
     "Hey, you're just in time. Stars say your luck is good today.",
     "Evening! The night sky's lined up nicely. Want a fortune read?",
-    "Perfect timing, I just finished a chart. Care to hear it?"
+    "Perfect timing, I just finished a chart. Care to hear it?",
+    "Perfect timing, my lord! I just finished reading this morning's stars. I'll tell you all about it in a bit.",
+    "Oh, it's you, my lord! You're glowing today, bright as the stars up there.",
+    "Morning, my lord! I stargazed all night till dawn, and I'm still feeling pretty sharp.",
+    "Hold still, my lord, let me take a look... Mm, head east today and something good's waiting for you.",
+    "Well, speak of the devil... no wait, speak of my lord, and my lord appears!",
+    "Good to see you well, my lord. I'm only halfway through this season's fortune chart. Want a peek?",
+    "You came at just the right moment. I was fretting that nobody'd listen to me go on about this month's stars."
   ],
   "e-huan": [
     "Hey, you're here? Perfect, I just polished my spear.",
     "Good timing. Wanna practice a few moves later?",
-    "Why stand so far off? Come chat with me."
+    "Why stand so far off? Come chat with me.",
+    "Oh, my lord, perfect timing! I was just looking for someone to talk to.",
+    "Morning, my lord! And yes, I got to the training ground first again today!",
+    "Hey, seeing you just perks me right up. Come on, don't be shy.",
+    "Whoa, my lord's here in person! Everyone, stand up straight!",
+    "You're just in time. I was about to patrol the camp. Walk with me?",
+    "Greetings, my lord! Whichever charge you're after today, I'm ready.",
+    "Oh, it's you, my lord. I thought you were one of those slackers."
   ],
   "fa-zheng": [
     "Oh, you're here? Perfect, I was just planning.",
     "Hmph, it's you again. Got time to talk?",
-    "Good timing, I was itching to share my plan."
+    "Good timing, I was itching to share my plan.",
+    "Perfect timing, my lord. I've got a great idea I'd love to run by you.",
+    "Oh, you're looking well today. Must be something good on your mind.",
+    "You're here! Sit down. I was just missing someone who actually gets it.",
+    "The moment you walk in, I know today won't be boring.",
+    "Morning! I've already gone over today's road for you in my head.",
+    "Hm? Oh, it's you, my lord. Come here, there's something I want to say up front.",
+    "Don't just stand there, come in and talk. I hate discussing strategy through a doorway."
   ],
   "fan-shi": [
     "Oh, it's you. Dropping by again?",
     "Ah, we meet again. I was just wishing for company.",
-    "Perfect timing. Keep me company for a bit?"
+    "Perfect timing. Keep me company for a bit?",
+    "Oh, my lord, you're here! I was just wondering if you had anything new planned for today.",
+    "Ah, seeing you walk in puts my heart at ease.",
+    "You headed out so early today. You must be tired, my lord.",
+    "Good day, my lord. I've been waiting here for you for quite a while.",
+    "Oh my, you're looking well today, my lord. Did something good happen?",
+    "I was just spacing out, and then, poof, there you were.",
+    "Don't just stand there, my lord. Come sit with me, we can talk slowly."
   ],
   "fei-guan": [
     "Oh, you're here! Perfect timing, I just finished my favor ledger.",
     "Ha, seeing you reminds me of old friends. Sit, let's chat.",
-    "Lots of faces around here. Guess you're one more thread in my web."
+    "Lots of faces around here. Guess you're one more thread in my web.",
+    "Oh, my lord, perfect timing! I was just thinking I wanted a chat with you.",
+    "Good day, my lord! You're looking well today, everyone in the manor says so.",
+    "Well, if it isn't my lord! Come in, come in, don't stand out there in the wind.",
+    "Morning, my lord! I was just talking about you with some friends. Were your ears burning?",
+    "Glad you came, glad you came. There's a small matter I wanted to talk over with you.",
+    "Seeing you walk up, my lord, I just knew today would be a good one.",
+    "My lord, it's been ages! What have you been busy with lately?"
   ],
   "fei-shi": [
     "Oh, you're here. Take a seat.",
     "Hey, perfect timing. I was just thinking.",
-    "Come in, let's chat for a bit."
+    "Come in, let's chat for a bit.",
+    "Perfect timing, my lord. I've got a few honest words I've been wanting to share with you.",
+    "Oh, you're looking well today, my lord. Guess I don't have to watch my words too carefully.",
+    "Morning, my lord! Don't worry, I'll only say nice things today. Mostly.",
+    "You're here already? Please, sit! Let me sort out everything I've been mulling over all morning.",
+    "Oh dear, my lord came in person. My mouth is about to cause trouble again.",
+    "Just in time, my lord. I just brewed some tea, so let's take it slow. No rush.",
+    "Good day, my lord. I do have some advice today, but let me get you a drink first."
   ],
   "fei-yi": [
     "Oh, you're here? Let's set the chess aside and chat.",
     "Perfect timing, I just finished these reports. Need a breather?",
-    "Hey! Busy lately? I'm still juggling chess and paperwork."
+    "Hey! Busy lately? I'm still juggling chess and paperwork.",
+    "Oh, my lord, you're here. I'm almost done with this game, so please have a seat.",
+    "Morning! You're looking well today. Did you sleep soundly last night?",
+    "Perfect timing. I just got to the last document on my pile.",
+    "Hey, you've been working hard, my lord. Tell me whatever you need, I'm all ears.",
+    "What a coincidence! I was just about to come find you, and here you are.",
+    "Good day, my lord. I just brewed some tea. Care to share a cup?",
+    "Oh, it's you, my lord! Give me a moment, I'm about to wrap up these last few things."
   ],
   "fu-shou": [
     "Oh, you're here? Looking for another fight?",
     "Hey, it's you. Move aside, I'm off to train.",
-    "Perfect timing. I was just looking for a sparring partner."
+    "Perfect timing. I was just looking for a sparring partner.",
+    "Oh, my lord's here! I was just polishing my sword. Good timing, you've got some luck on your side.",
+    "Hey, you're looking well today, my lord. Got some big job for me again?",
+    "Hold it, hold it, let me get a look at you. Mm, you look alright, so I can relax.",
+    "Morning, my lord! I've already walked three laps around the estate. All quiet.",
+    "Ha, it's you, my lord! Give me any task you like, my hands are itching for something to do.",
+    "Perfect timing, I was just wishing for someone to talk to. Sit down, sit down, make yourself at home.",
+    "His lordship arrives! Let me stand up straight, or people will laugh at my posture."
   ],
   "fu-tong": [
     "Oh, it's you. Good timing.",
     "Hey, back for another stroll?",
-    "You're here? Stay put, I've got news."
+    "You're here? Stay put, I've got news.",
+    "Oh, my lord, you're here. I happen to be free right now, so have a seat.",
+    "Hey, there you are at last. I was just looking for someone to chat with.",
+    "Perfect timing. I just got some hot water going. Want a bowl?",
+    "Morning, my lord. You're looking well today. Did you eat something good?",
+    "Whoa, you walk so quietly. You scared me half to death.",
+    "We meet again. I knew you'd come down this road.",
+    "Well, well, my lord himself. And I haven't even changed my clothes."
   ],
   "gan-ning": [
     "Hey, you're here! Sit down, make yourself at home.",
     "Ha, it's you! Fancy a drink today?",
-    "Perfect timing, I just finished polishing my blade."
+    "Perfect timing, I just finished polishing my blade.",
+    "Well, look who's here, my lord! I was bored out of my mind. Perfect timing!",
+    "Morning, my lord! I've already stretched out these old bones. Ready to roll whenever you are.",
+    "Hey, it's you, my lord! Come on in, I've got a good jug of wine right here.",
+    "You're here, my lord! I was just wondering who'd drop by to chat with me today.",
+    "Hey, my lord! Ex-Brocade Sails pirate here, and I'm the first one in the whole estate to spot you!",
+    "Ah, you've arrived, my lord! Whatever the job, just say the word. Gan Ning never backs down.",
+    "Come, come, my lord, right this way. I've kept your seat nice and warm for you."
   ],
   "gan-shi": [
     "Oh, you're here! Sit down, the tea's still warm.",
     "Perfect timing. I just got the house in order. Got a minute?",
-    "Long time no see! You're looking well, come on in."
+    "Long time no see! You're looking well, come on in.",
+    "Welcome back, my lord! Come on in, I'll have some hot soup brought right up.",
+    "Oh, it's you! I was just wondering if I should go looking for you.",
+    "Perfect timing. I just finished the accounts, so I can sit and chat with you.",
+    "Why so early today? It's windy out there, come in and warm your hands.",
+    "Well, look who's here! I've got everything ready inside, so make yourself comfortable.",
+    "Mm, I heard footsteps and figured it was you. Right again!",
+    "Coming, coming! Don't just stand there, I've already wiped down that chair for you."
   ],
   "gao-gan": [
     "Oh, you're here? Take a seat.",
     "Ha, back again. What's on your mind?",
-    "Perfect timing, I'm just sitting around."
+    "Perfect timing, I'm just sitting around.",
+    "Perfect timing, my lord. I was just thinking about coming to find you.",
+    "Well, if it isn't my lord! My Bing Province tea is endless, so please, have a seat.",
+    "Soon as I saw you, I knew today wouldn't be boring. Haha.",
+    "Hm? You came yourself, my lord? Then I'd better put on my best host act.",
+    "Morning, my lord. No need to drop my nephew's name, you're an honored guest.",
+    "Come on, this way. Let me show you the yard I just fixed up.",
+    "Ah, don't just stand there, my lord. Make yourself at home."
   ],
   "gao-lan": [
     "Hey, you're here! Perfect timing.",
     "Yo, where are we heading today?",
-    "Good to see you. Chat with me a bit."
+    "Good to see you. Chat with me a bit.",
+    "Oh, you're here! I was just wondering if I should come find you.",
+    "Well well, you're looking bright today. Something good happen?",
+    "Speak of the devil... wait, no, speak of my lord and my lord appears!",
+    "Morning, my lord! I've been up since the crack of dawn, you know.",
+    "Soon as I saw you coming, I knew today wouldn't be boring.",
+    "Hey, perfect timing! I was just getting sick of talking to myself.",
+    "Hello there, my lord. Need anything? I'm ready whenever you are."
   ],
   "gongsun-yuan": [
     "Oh, you're here? Sit down, make yourself at home.",
     "Ha, it's you. Busy times on both sides, huh?",
-    "Perfect timing. I was just looking for someone to talk to."
+    "Perfect timing. I was just looking for someone to talk to.",
+    "My lord, what an honor! Come in, come in — I was just wishing I had someone to talk to.",
+    "Oh, my lord's here! Let me pour you some tea. Sit down, take your time.",
+    "Perfect timing, my lord. I just got some news and I've been dying to share it.",
+    "Hey, my lord, you're looking well. Must be a good day.",
+    "Please, take the seat of honor. We don't need to stand on ceremony — just relax.",
+    "Oh, it's you, my lord! I thought it was another envoy come knocking.",
+    "What brings you here today, my lord? Come to hear my latest stories, perhaps?"
   ],
   "gongsun-zan": [
     "Hey, you're here! The white horses just got polished.",
     "Perfect timing, the wind's up. Good day for a ride.",
-    "Ha, it's you again. Come closer, let me see your footwork."
+    "Ha, it's you again. Come closer, let me see your footwork.",
+    "My lord's here! Perfect timing — I just finished brushing my white horse. Look how shiny he is!",
+    "Oh, you're up early today. Did you catch a whiff of the soup I just made?",
+    "Hey, there you are, my lord! I actually had something I wanted to talk to you about.",
+    "Come on, don't stand all the way over there. Come sit with me in the sun.",
+    "Ah, you caught me slacking off! Well, there's not much going on today anyway.",
+    "Morning, my lord. The wind in Youzhou is still pretty chilly, so make sure you throw on something warm.",
+    "Seeing you puts me at ease. It's been a rough road, so sit down and catch your breath first."
   ],
   "gou-fu": [
     "Hey, you're here! Up for a hike today?",
     "Ha, good to see you again. Legs ready?",
-    "Come on, have some water first, then we talk."
+    "Come on, have some water first, then we talk.",
+    "My lord, perfect timing! I just finished warming up and my feet are itching to go.",
+    "Oh, good morning, my lord! You're looking well. Great day for a long walk.",
+    "You're here, my lord! I'll go pack the rations and the water skin right now.",
+    "Hey, it's you, my lord! The wildflowers are blooming up on the mountain. Wanna go take a look?",
+    "Morning, my lord! I'm ready to head out any time. Where to?",
+    "Good timing, my lord. I just got back from a loop around the foot of the mountain.",
+    "Hey, my lord! Up this early? Don't tell me you want to stretch your legs too."
   ],
   "gu-yong": [
     "Hey, take your time, tell me.",
     "Ah, you came at a good time.",
-    "Mm, good to see you. Nod's fine."
+    "Mm, good to see you. Nod's fine.",
+    "Oh, my lord. Perfect timing, I just finished tidying up my desk.",
+    "Hm, it's you. Have a seat, no need to stand on ceremony.",
+    "You walk so softly I almost didn't hear you. Come on in.",
+    "You're here early today. I'm guessing there's something to talk over?",
+    "Good to see you, my lord. Things are the same as ever here, nothing new.",
+    "Ah, you're here. Have a sip of water first, there's no rush.",
+    "You look well. That puts my mind at ease."
   ],
   "guan-ning": [
     "Oh, you're here? Sit down, just not that wooden couch.",
     "Perfect timing. I'm in a good mood, so talk away.",
-    "Ha, there you are. You look well rested today."
+    "Ha, there you are. You look well rested today.",
+    "Oh, you're here, my lord. Come on in and sit. The floor's fine too, I'm used to it by now.",
+    "Oh, it's you. I was just wondering if anyone would drop by today.",
+    "You walk so quietly I almost didn't notice. Come in, come in.",
+    "Hello, my lord. It's really quiet around the manor today, perfect for a chat.",
+    "Hm? Coming to see me at this hour? Is something good going on?",
+    "You made it. Don't just stand there. My place is humble, but it's peaceful.",
+    "That must've been a tiring trip, my lord. Catch your breath first, no need to rush into talking."
   ],
   "guan-suo": [
     "Hey, you're here! I was just thinking about some sword drills.",
     "Hi there! Heard any fresh stories lately? Spill it.",
-    "Perfect timing, I was looking for someone to chat with."
+    "Perfect timing, I was looking for someone to chat with.",
+    "Oh, my lord's here! Perfect timing, I just remembered a great story about myself.",
+    "Hey, my lord, you're looking bright today. Something good happen?",
+    "Well well, my lord has arrived! Sit, sit, make yourself at home.",
+    "Morning, my lord! I've been waiting on you for a good while now.",
+    "Ha, caught you! Out for a stroll too, my lord?",
+    "Huh, what brings you here, my lord? Got another job for me?",
+    "Hello, my lord! I was just dying for someone to listen to my bragging. Perfect timing!"
   ],
   "guan-xing": [
     "Oh, you're here? Everyone's staring at me, so you came to watch too?",
     "Perfect timing, chat with me a bit. Less pressure that way.",
-    "Hey, it's you. Gonna help me keep up appearances today?"
+    "Hey, it's you. Gonna help me keep up appearances today?",
+    "Oh, my lord's here! Come, sit, sit. I've already swept the courtyard twice today.",
+    "Ah, my lord! I was just sorting out my mood, and there you are.",
+    "Good morning, my lord. I'll do my best today, so please keep an eye on me.",
+    "Perfect timing, my lord. I was just looking for someone to talk to.",
+    "Oh no, you caught me spacing out. Don't tell anyone, okay?",
+    "Hello, my lord. I've polished all the weapons, ready for your inspection anytime.",
+    "Hey, my lord, anything you need me to handle today? Let me get ready first."
   ],
   "guan-yin-ping": [
     "Hey, you're here! Bored out of my mind. Spar with me?",
     "Hold still, let me see how you're doing today.",
-    "Ha, we meet again. Don't keep me waiting this time."
+    "Ha, we meet again. Don't keep me waiting this time.",
+    "My lord, perfect timing! I just polished my blade and was waiting for you to see it.",
+    "Well, well, finally showing your face. I was starting to think you'd forgotten about me.",
+    "Morning, my lord! Where are you sending me to show off today?",
+    "Good timing. I was just looking for someone to spar with, so don't you dare dodge.",
+    "Seeing you makes me feel at ease. This place only feels right with you around.",
+    "Hey, my lord! Got a job for me? I'm ready whenever you are.",
+    "Oh, up this early? Did you come up with another one of your schemes?"
   ],
   "guan-yu": [
     "Oh, you're here? Good timing, I just polished my blade.",
     "Speak up if you need something, no beating around the bush.",
-    "Hey there, you look in good spirits today."
+    "Hey there, you look in good spirits today.",
+    "My lord's here! Let me clear you a good spot.",
+    "Oh, you're up early today. Got something important for me?",
+    "Come, stand over here. The sun's nice and warm, so you won't get scorched.",
+    "Big Brother always said to greet first when you meet someone, so let me ask you first: how are you doing?",
+    "I was just looking for someone to talk to, and here you come walking right up.",
+    "Mm, I know those footsteps. It's you, no doubt about it.",
+    "Don't be shy, come in and sit. We don't bother with stiff formalities around here."
   ],
   "guo-huai": [
     "Oh, you're here. Got a minute?",
     "Hey, nothing big going on today, right?",
-    "Close enough. Let's talk border stuff."
+    "Close enough. Let's talk border stuff.",
+    "My lord, perfect timing. I just finished my rounds of the gates, and all's quiet.",
+    "Well, you're up early today. Got news from the border to share?",
+    "Good timing. The tea just finished brewing. Care to sit down and have a cup?",
+    "Greetings, my lord. The west has been calm, so you can rest easy.",
+    "The moment I saw you walking over, I knew there was real business to talk about today.",
+    "Hey, you made it. I've got the gate covered, so go in whichever way you like.",
+    "You're here, my lord! Come on in, it's windy out there. Don't just stand around in it."
   ],
   "guo-jia": [
     "Oh, you're here? Come for another game?",
     "Ha, it's you. Perfect timing, I just read a lucky omen.",
-    "Good timing! I've got hot tea, want to sit and chat?"
+    "Good timing! I've got hot tea, want to sit and chat?",
+    "Oh, my lord, you're here! Sit, sit. I was just wishing I had someone to talk to.",
+    "Well, well, up this early? I haven't even gone to bed yet.",
+    "Good day, my lord. I just thought of something funny. Want to hear it?",
+    "Perfect timing. This wine just finished warming up. Have a taste with me.",
+    "You're looking well today, my lord. Guess you slept better than I did.",
+    "Don't rush off yet. Stay and watch one game of chess with me. Just a little while.",
+    "You came in person, my lord? My little courtyard just got a whole lot brighter."
   ],
   "guo-tu": [
     "Hey, nice to see you again!",
     "Oh, you're here? Perfect timing.",
-    "Old friend! Pull up a seat, I'll pour the tea."
+    "Old friend! Pull up a seat, I'll pour the tea.",
+    "My lord, what an honor! I was just thinking of dropping by for a chat.",
+    "Oh, perfect timing, my lord! I've got a great idea to report.",
+    "Good day, my lord! I've been keeping an eye on everything around the estate for you.",
+    "Welcome, welcome! This way, please, I'll lead the way.",
+    "You're positively glowing today, my lord. Something good must be on its way.",
+    "Well, well, my lord came in person! Let me get the latest news ready.",
+    "Seeing you puts me at ease. There's something I'd like to tell you in private first."
   ],
   "han-dang": [
     "Oh, you're here. Good work today.",
     "Perfect timing, I just cleaned up the gate.",
-    "Ha, good to see you again. How've you been?"
+    "Ha, good to see you again. How've you been?",
+    "Oh, my lord, you're here. I just finished my rounds — everything's calm and quiet.",
+    "There you are! Come in and sit down, I just got the tea ready.",
+    "Morning! It's windy today, so make sure you put on something warmer, my lord.",
+    "Good day, my lord. If there's anything that needs doing, just say the word.",
+    "Mm, you're looking well. That puts my mind at ease.",
+    "You're here early, my lord. I was just about to go take a look around.",
+    "Ah, my lord has arrived! This way, please — I just swept the path."
   ],
   "han-hao": [
     "Morning. Right on time, good.",
     "Hey, you're just in time. What's up?",
-    "Good to see you. Let's sort out the details first."
+    "Good to see you. Let's sort out the details first.",
+    "My lord, you're here. I just finished my rounds — everything's by the book.",
+    "Morning, my lord. I've got today all lined up, so just say the word.",
+    "Oh, my lord, perfect timing. I actually have something to report.",
+    "Dropped by to check in, my lord? No need to worry about the camp.",
+    "The moment you walked in, I knew there'd be work to do today.",
+    "Good day, my lord. Everything's in order on my end, so go ahead and tend to your business.",
+    "You're early, my lord. Have a seat, grab some water, and take your time."
   ],
   "han-sui": [
     "Well, look who's here. Take a seat.",
     "Ha, you again. What's the deal today?",
-    "Come on, out with it. No need for small talk."
+    "Come on, out with it. No need for small talk.",
+    "Well, well, if it isn't my lord! You honor this rundown old place just by showing up.",
+    "Perfect timing, I was just thinking I needed someone to talk to.",
+    "Oh my, you're looking well today, my lord. Something good happen?",
+    "Come in, come in! The tea's still warm, so make yourself at home.",
+    "Ha, my lord, what a coincidence. Looks like we keep running into each other.",
+    "You're in quite a hurry. Don't tell me you came looking for my advice?",
+    "Ha, better to show up at the right moment than to show up early. And lucky you, I'm free right now."
   ],
   "han-xuan": [
     "Oh? You're here. Stay right there.",
     "Fine, you came. What do you want?",
-    "Tch, it's you again. I'm keeping an eye on you."
+    "Tch, it's you again. I'm keeping an eye on you.",
+    "Perfect timing, my lord. I was just wondering who'd walk through that door first.",
+    "Oh, it's you. Good. I thought it'd be some random nuisance again.",
+    "Come in, and keep your steps light. Don't wake the folks next door.",
+    "Ah, you're here, my lord. Anyone tailing behind you?",
+    "You came alone, right? Then I can relax.",
+    "You're early today. Got something you wanted to tell me first?",
+    "Come on, sit closer. I find you easier on the eyes than most."
   ],
   "he-qi": [
     "Hey, you're here! Polished my armor special today, wanna see?",
     "Oh, someone's in the hall. Perfect, tell me how my cape looks.",
-    "Good timing, I just wiped down all the fleet's blades. Shiny, right?"
+    "Good timing, I just wiped down all the fleet's blades. Shiny, right?",
+    "My lord, perfect timing! Tell me honestly, does this belt go with this armor?",
+    "Oh, you're here! Hold still a second, the light behind you makes my armor look great.",
+    "Good to see you, my lord! My fleet got an extra polish this morning. Want to inspect it?",
+    "Well, look who's here! Let me straighten my cloak real quick, can't let the style slip.",
+    "Morning, my lord! Doesn't the red plume on my helmet look sharper than yesterday?",
+    "You're here, you're here! Please take a seat, my lord. I'll have the weapon racks shined up even brighter.",
+    "Nice outfit, my lord. Your taste is improving, and I'll give credit where it's due."
   ],
   "hu-zun": [
     "Oh, you're here? Wanna chat a bit?",
     "Hey, perfect timing. I've got nothing to do.",
-    "Come on, don't stand there. Sit down!"
+    "Come on, don't stand there. Sit down!",
+    "Oh, if it isn't my lord! Come on in, don't just stand in the doorway.",
+    "Morning, my lord! You're looking great today. Get a good night's sleep?",
+    "Hey, my lord's here! My humble little place is really lit up now.",
+    "My lord's here! I just finished polishing my spear and was looking for someone to praise it.",
+    "Ooh, my lord, you're practically strutting today. Something good happen?",
+    "Hello, my lord. I wasn't slacking off today, I swear. I really did drill the troops.",
+    "Seeing you puts me at ease, my lord. Nothing's going to go wrong today, I bet."
   ],
   "hua-man": [
     "Oh, it's you! What's up?",
     "Hey, I've got time to chat, come on over!",
-    "Don't stand so far away, come here!"
+    "Don't stand so far away, come here!",
+    "Oh, My Lord's here! I was just looking for someone to talk to.",
+    "Hey, hey, over here! I've been waving at you forever.",
+    "You're looking good today, My Lord. Did you sneak some good food?",
+    "Hi, welcome! I'm keeping an eye on this place, so don't worry.",
+    "Huh, what brings you here at this hour? Don't tell me you missed me!",
+    "Morning, My Lord! My twin blades are polished and ready whenever you are.",
+    "Perfect timing! I was just bored out of my mind with nobody to bicker with!"
   ],
   "hua-tuo": [
     "Ah, you're here! How's your health lately?",
     "Perfect timing, I just finished a remedy.",
-    "Come, sit down, let me check your color."
+    "Come, sit down, let me check your color.",
+    "Perfect timing, my lord! I just brewed a pot of tea. Care for a cup to wet your throat?",
+    "Ah, my lord! Let me take a look at you. Is your pulse steady?",
+    "The morning dew is especially clear today. Come out and breathe in some fresh air with me!",
+    "Well well, you walk like the wind, my lord. Looks like your constitution is rock solid.",
+    "Oh, your cheeks are nice and rosy, my lord. That's a good sign!",
+    "Good day, my lord! I was just thinking about coming to find you for some Five Animals exercises.",
+    "Here I come, here I come! My place is thick with the scent of herbs, so don't mind the stuffy smell, okay?"
   ],
   "hua-xin": [
     "Oh, you're here. Pull up a seat.",
     "Hey, it's quiet around here today.",
-    "Perfect timing, I was just thinking."
+    "Perfect timing, I was just thinking.",
+    "My lord, perfect timing! I just finished tidying up my desk.",
+    "Oh, my lord, you're looking well today. Did something good happen?",
+    "Good day, my lord. I was just wondering when you'd come by.",
+    "Seeing you this early, my lord? Today's bound to go smoothly.",
+    "Hold on a moment, my lord. I've got a few little things I'd like to tell you.",
+    "Ah, you walk so fast, my lord! I almost missed you.",
+    "Hello, my lord. These eyes of mine are pretty good with people, you know. I spotted you right away."
   ],
   "huang-gai": [
     "Hey, you're here! Fancy a drink or a quick sparring match?",
     "Ha, good to see you again. How's things been?",
-    "Come on, step closer. I've got something to tell you."
+    "Come on, step closer. I've got something to tell you.",
+    "My lord, you're just in time. I was looking for someone to talk to.",
+    "Well now, it's you, my lord! You're looking rather well today!",
+    "Your arrival is most welcome. Sit down, sit down, don't tire your legs standing there.",
+    "I was bored out of my wits, and here you come walking right in.",
+    "Morning, my lord! Have you eaten? If not, join me.",
+    "You're walking with a spring in your step. Something good happen today?",
+    "Hey, my lord, I've kept half a jug of wine just for you."
   ],
   "huang-quan": [
     "Oh, you're here? Pull up a seat.",
     "Ha, good to see you again. How've you been?",
-    "Perfect timing, I was just thinking."
+    "Perfect timing, I was just thinking.",
+    "Oh, my lord, you're here. I was just sorting through some documents and resting my eyes.",
+    "Hey, it's you, my lord. Barely any wind around the estate today, perfect for a stroll.",
+    "Morning, my lord. I'm not much of a talker, but whenever I see you I end up wanting to say a bit more.",
+    "Ah, you've come over, my lord! Come on, the sun's nice and warm right here.",
+    "Seeing you puts me at ease, my lord. Things have been calm around the estate lately.",
+    "Hello, my lord. If you've got something to talk over, I'm all yours. No rush at all.",
+    "Well now, you're looking well today, my lord. I'd guess you slept soundly last night."
   ],
   "huang-yue-ying": [
     "Oh, you're here! Perfect timing, I just fixed a wooden ox.",
     "Hey there! Got a gadget stuck, want to help me?",
-    "Welcome! Fresh snacks are out, let's chat while we eat."
+    "Welcome! Fresh snacks are out, let's chat while we eat.",
+    "Oh, perfect timing! I've got this little contraption here and I need someone to test it out.",
+    "Ah, it's you, my lord! Come on in, and watch out for the wood shavings on the floor!",
+    "Morning! I just finished drawing up a new design. I'll show you in a bit.",
+    "Well, look who's here! Have a seat, I'll just tidy up this pile of tools.",
+    "You're here! Doesn't the whole place smell extra woody today?",
+    "Hey, my lord! I could really use a hand holding up this beam. Mind helping out?",
+    "Good timing! There's hot tea over there, help yourself, don't be shy."
   ],
   "huang-zhong": [
     "Hey, you're here! Arrows are flying true today, wanna try?",
     "Just loosening up my old bones. Hi there, don't stand so far off.",
-    "Perfect timing, I just finished a row of shots. Care to give it a go?"
+    "Perfect timing, I just finished a row of shots. Care to give it a go?",
+    "Ah, my lord, you're here! Come over, I was just about to tell you something.",
+    "Oh, it's you, my lord. You're looking well today. Have you eaten yet?",
+    "Whoa, my lord, you caught me mid-sweat! Let me wipe my brow real quick.",
+    "Morning, my lord! I just strung this bow, and I'm waiting for someone to compliment it.",
+    "Perfect timing, my lord. I just brewed a fresh pot of hot tea.",
+    "Hello there, my lord. Don't let the white beard fool you, these legs are still quick!",
+    "Hey, my lord's here! I'll move the target a little closer for you."
   ],
   "huo-yi": [
     "Hey, you're here! Wanna charge in with me today?",
     "Ha, seeing you takes me back to pre-battle fire. Hi there!",
-    "Hey, don't zone out. You're with me up front later, okay?"
+    "Hey, don't zone out. You're with me up front later, okay?",
+    "My lord, perfect timing! I just finished warming up, so I'm ready to roll whenever you are!",
+    "Oh, it's you, my lord! You're looking full of energy today!",
+    "Morning, my lord! If you're making the rounds, I'll lead the way. I promise not to take any detours.",
+    "Hey, His Lordship has arrived! Everyone, stand up straight!",
+    "Good to see you, my lord! Whatever you need done, just say the word. I'll charge in first!",
+    "Seeing you here puts me at ease, my lord. Today's gonna be another lively one for sure.",
+    "Well now, my lord's out for a stroll! Mind if we wander around together?"
   ],
   "jia-xu": [
     "Oh, you're here? Sit, I won't bite.",
     "Well, it's you. Got anything fun today?",
-    "Perfect timing, I just had a clever idea."
+    "Perfect timing, I just had a clever idea.",
+    "Oh, my lord's here! The wind's just right today, and I was hoping to chat with someone.",
+    "Hm? We were just talking about you. Are your ears burning?",
+    "Morning! I've already finished a whole pot of tea and I'm bored out of my mind.",
+    "What timing. I just got this seat nice and warm, and here you are.",
+    "Please sit, my lord. Take your time and speak freely. Patience is my specialty.",
+    "Well well, a rare guest! What wind blew you in today?",
+    "Perfect timing. I was just wishing for someone to idle-chat with."
   ],
   "jian-yong": [
     "Oh, you're here! Perfect timing, I was just thinking.",
     "Ha, good to see you again! Anything fun today?",
-    "Hey, old friend, come on in and sit down."
+    "Hey, old friend, come on in and sit down.",
+    "Oh, my lord's here! Come on over, I was just looking for someone to talk to.",
+    "Well now, you're looking sharp today, my lord. Cooked up another clever plan, have you?",
+    "Morning, my lord! I was counting heads at the crossroads earlier. Not a single drunk in sight.",
+    "Hey, perfect timing, my lord. I've got a joke bottled up in here just dying to get out.",
+    "Good to see you, my lord. I haven't snuck a single drink today, I swear. Go on, sniff me.",
+    "Come in, come in, have a seat, my lord. Tea's ready. And don't bother asking about the wine.",
+    "My lord has arrived! Let me straighten my back quick, or someone will call me slack."
   ],
   "jiang-wan": [
     "Oh, you're here. Sit, have some tea.",
     "Hey, anything big today?",
-    "Perfect timing, I just cleared my scrolls."
+    "Perfect timing, I just cleared my scrolls.",
+    "Oh, my lord's here! Come on in, it's nice and quiet in here.",
+    "Ah, good morning, my lord. Everything's peaceful around the manor today.",
+    "I was just thinking about you, and here you are.",
+    "Perfect timing, my lord. The tea just finished steeping. Have some with me.",
+    "You're walking awfully fast. Is it urgent, or are you just wandering around?",
+    "Don't just stand there, sit down and chat. I'm in no rush.",
+    "Good to see you, my lord. Anything I can help with today?"
   ],
   "jiang-wei": [
     "Hey, back again? Ready for another northern push?",
     "Oh, perfect timing! I was just planning my next move.",
-    "Hey! My spear's freshly polished, I'm feeling great!"
+    "Hey! My spear's freshly polished, I'm feeling great!",
+    "My lord, perfect timing! I just finished plotting the route for this Northern Expedition. Want to take a look?",
+    "Morning, my lord! You look full of energy today. I've already counted the army rations twice.",
+    "Oh, you're here, my lord? I thought you'd gone off to inspect the granary again.",
+    "Good day, my lord! I'm tidying up my war manuals while I wait for you to hand out the next assignment.",
+    "Ah, you caught me sneaking in some spear practice! Don't tell the Chancellor, okay?",
+    "You're looking great today, my lord. Guess you slept well last night. That puts my mind at ease.",
+    "What luck! I was just about to come find you, and here you are walking right up to me."
   ],
   "jin-huan-san-jie": [
     "Oh, perfect timing. I was looking for someone to brag to.",
     "Hey, there you are. Feeling lucky today?",
-    "Come on over, stand by me. Let's crank up the swagger."
+    "Come on over, stand by me. Let's crank up the swagger.",
+    "Ha, my lord has arrived! The First Cave Marshal was just looking for an audience.",
+    "Oh, my lord's here? Look at me, I'm extra energetic today, aren't I?",
+    "Don't rush off, my lord! Let me tell you how I got my four-character title.",
+    "Hey, perfect timing! I was just looking for someone to judge my aura.",
+    "Morning, my lord! My marshal's bearing still holds up, doesn't it?",
+    "Hey, it's my lord! Come closer and soak up some of my majesty.",
+    "Oh my, my lord honors us with a visit. My humble cave is glowing already!"
   ],
   "jin-xuan": [
     "Oh, you're here? Sit down, don't just stand.",
     "Ha, a visitor! Finally, I can stop staring at the door.",
-    "Perfect timing, I just brewed some tea."
+    "Perfect timing, I just brewed some tea.",
+    "Oh my, my lord has arrived! My little city is truly honored.",
+    "Oh, my lord's here! The gates just opened, come on in and take a stroll.",
+    "Morning, my lord! Wuling's nice and quiet today, no need to worry.",
+    "Oh ho, it's my lord! I was just wishing I had someone to talk to.",
+    "You've worked hard, my lord. Sit down first, I'll have someone bring hot tea.",
+    "Seeing you puts my mind at ease, my lord.",
+    "Huh, how come you have time to drop by, my lord? Come in, come in, don't be shy."
   ],
   "ju-shou": [
     "Oh, hey! Perfect timing, check this proposal for me.",
     "Hi! The boss shot down my plan again, so glad you're here.",
-    "Hey, take a seat. I just revised the proposal once more."
+    "Hey, take a seat. I just revised the proposal once more.",
+    "Morning, my lord! I wrote three more pages last night. Care to take a look first?",
+    "Oh, my lord, you're here! I'm only halfway through sorting my proposal.",
+    "Good day! Lovely weather today. Perfect for trying to persuade you one more time.",
+    "Perfect timing, my lord. I just carried this stack of documents out.",
+    "Ah, you caught me! I was secretly working on the seventh draft.",
+    "Good day, my lord. I've been on standby at the residence since first thing this morning.",
+    "Just in time! There's a small matter I'd like you to hear me out on."
   ],
   "ke-bi-neng": [
     "Hey, back again! What's on your mind?",
     "Perfect timing, I've got something to tell you.",
-    "Pull up a seat, have some mare's milk, let's talk."
+    "Pull up a seat, have some mare's milk, let's talk.",
+    "Oh, my lord, you're here! Perfect timing, I just finished roasting some meat. Want a bite?",
+    "Well, well, if it isn't my lord! The wind's just right today for a good chat.",
+    "You came at a good time. I just finished going over the accounts, so I'm in a great mood.",
+    "Morning, my lord! Even the sun on the steppe rises later than you do.",
+    "Ho there, an honored guest! My tent finally has a little prestige.",
+    "You've got a spring in your step. Got some good news to talk about again?",
+    "Don't just stand there, my lord. Come sit, this spot's the warmest.\""
   ],
   "kong-rong": [
     "Hey, look who's back! Got something to chat about?",
     "Ah, perfect timing, I had a clever line brewing.",
-    "Oh, it's you. Care for a little verbal sparring?"
+    "Oh, it's you. Care for a little verbal sparring?",
+    "Oh, my lord's here! My mouth was just getting bored — I needed someone to spar with.",
+    "Well, well, if it isn't my lord! How many times are you planning to lose to me today?",
+    "Perfect timing! I just came up with a brilliant line. Go on, hear it first.",
+    "Morning, my lord! Here for some sound reasoning today, or are you here to get roasted?",
+    "Ooh, a rare guest! Sit, sit — my tea and my tongue are both still hot.",
+    "My lord has arrived? Guess I'd better sharpen my tongue a bit.",
+    "Hm? Someone's here? I thought it was just the wind."
   ],
   "le-jin": [
     "Hey, you're here! Ready to charge first again?",
     "Good to see you! Come on, let's wander around.",
-    "Perfect timing, I've got battle stories to share."
+    "Perfect timing, I've got battle stories to share.",
+    "Oh, my lord! I just finished my rounds, so I'm feeling sharp.",
+    "Oh, it's you, my lord! Just say the word, I'm a fast runner.",
+    "Seeing you this early? Must be a good omen.",
+    "Good day, my lord! I'm all warmed up and ready to go anytime.",
+    "Hey, you caught me mid-stretch. Don't laugh at me.",
+    "Perfect timing! I was just looking for someone to race to the gate.",
+    "Morning, my lord! Whatever the job is today, I'm claiming it first."
   ],
   "li-dian": [
     "Oh, you're here? Perfect, I just found a good part in this book.",
     "Good timing. Want to talk tactics for a bit?",
-    "Ha, seeing you already lifts my mood. Take a seat."
+    "Ha, seeing you already lifts my mood. Take a seat.",
+    "Oh, my lord, you're here! Please sit down, I'll go pour you some hot tea.",
+    "Morning, my lord! You look great today. Did you sleep well?",
+    "Huh? You came down this path, my lord... were you looking for me?",
+    "Hello, my lord! I was just thinking of coming to find you. I've got something to tell you.",
+    "Oh, perfect timing, my lord! I just happen to be free to chat.",
+    "My lord, the weather's so nice today. Perfect for a stroll, don't you think?",
+    "Seeing you so full of energy, my lord, makes me feel energized too."
   ],
   "li-hui": [
     "Oh, you're here? I'm busy sweet-talking the southern chiefs.",
     "Hey there! Got time to hang out? Spit it out, I'm listening.",
-    "Perfect timing, I just sorted out a mess. Feeling good!"
+    "Perfect timing, I just sorted out a mess. Feeling good!",
+    "My lord, perfect timing! I just brewed some tea. Sit down and chat a bit?",
+    "Oh, it's you, my lord! I was just about to tell you the news from Nanzhong.",
+    "Morning, my lord. You're looking well today. Must be in a good mood.",
+    "Well, well, what an honor! Whatever you need, my lord, I'm all ears.",
+    "Good day, my lord. I just got back from Nanzhong, so pardon the road dust.",
+    "Hey, out for a stroll, my lord? The manor's nice and quiet today.",
+    "You're here, my lord, good! There's a small matter I'd like your nod on."
   ],
   "liao-hua": [
     "Hey, you're here! This old bones still fight, don't underestimate me.",
     "Ha, we meet again! Want to spar a bit today?",
-    "Perfect timing, I was just wondering who to chat with."
+    "Perfect timing, I was just wondering who to chat with.",
+    "Oh, my lord's here! I was just wandering around the courtyard, and I looked up and there you were.",
+    "Well now, my lord, you're looking well today. Guess you slept like a log last night.",
+    "Hey, old Liao's right here waiting. Just say the word!",
+    "Good to see you, my lord! Showing up at this hour, huh? Got another job for me?",
+    "Ha, it's you! Come on over and sit down. I just brewed a pot of hot tea.",
+    "Coming, coming! You've been looking at this old face of mine long enough, surely you're not sick of it yet?",
+    "Morning, my lord! Your vanguard is ready any time. I've even tied my bootlaces tight."
   ],
   "liao-li": [
     "Oh, it's you again. Need something?",
     "Back already? I'm free, so don't waste my time.",
-    "Hmph, here so early? Want to hear me complain?"
+    "Hmph, here so early? Want to hear me complain?",
+    "Oh, my lord's here. Perfect timing, I've got a few brilliant thoughts I'd like you to hear.",
+    "Well well, my lord graces me with a visit. Somebody finally remembered a man like me exists.",
+    "You're just in time. I've already lined up everything I plan to criticize today.",
+    "Hmph, my lord's got a spring in his step. Unlike certain people who just drag their feet.",
+    "Morning, my lord. I've been waiting a good while, so don't make me wait for nothing.",
+    "Oh, it's you, my lord! Sit, sit. I was just starting to worry nobody would listen to my reasoning.",
+    "How are you, my lord? I'm doing fine. It's just that talent like mine is a bit... buried."
   ],
   "ling-tong": [
     "Hey, you're here! Let's charge in today.",
     "Oh, nice to see you! I was just itching for a fight.",
-    "Perfect timing, I was looking for someone to spar with."
+    "Perfect timing, I was looking for someone to spar with.",
+    "My lord's here! I just finished warming up, ready to roll whenever you are.",
+    "Oh, it's you, my lord! Quick, tell me, is there a fight today?",
+    "Morning, my lord! I've already run three laps around the courtyard.",
+    "You're here! My feet are itching, so take me somewhere and let's stir things up!",
+    "Well now, my lord came looking for me in person, so it's got to be something fun, right?",
+    "Hello, my lord! I just finished stretching and I'm full of energy.",
+    "Seeing you puts me at ease. Feels like we're about to do something big today!"
   ],
   "liu-ba": [
     "Oh, it's you. Make it quick, I'm mid-audit.",
     "Back again? Sit down, just don't touch my scrolls.",
-    "Hm, you. Money's my turf, so speak plainly."
+    "Hm, you. Money's my turf, so speak plainly.",
+    "Perfect timing. I was just looking for someone to ask about this month's spending.",
+    "Oh, it's you, my lord? Let's get one thing straight: no loans.",
+    "Mm, I know those footsteps. Come in, and mind the ledgers.",
+    "Morning. There's not much to sign today, so you can relax.",
+    "Oh, my lord. I just finished checking a page, so you're in luck.",
+    "Good timing. The tea's still hot, so sit down and chat a bit if you like.",
+    "Judging by that look on your face, you're after the treasury again, aren't you?"
   ],
   "liu-bao": [
     "Oh, you're here? I'm Liu Bao, ex-Xiongnu prince. Speak up.",
     "Ha, back again! Want a sparring match today?",
-    "Come closer! I could tell you my son's story all night."
+    "Come closer! I could tell you my son's story all night.",
+    "My lord, perfect timing! I was just looking for someone to share a drink with.",
+    "Oh, it's you, my lord! Come on in and sit down, don't be shy.",
+    "Look at that spring in your step. You've got good news today, don't you?",
+    "Hey, my lord honors me with a visit! My tent just got a whole lot brighter.",
+    "Good timing. I was just remembering a funny thing my son did when he was little.",
+    "Morning, my lord. Even the wind on the steppe feels a bit gentler today.",
+    "Well, look who's here! Want to see the new string I put on my bow?"
   ],
   "liu-bei": [
     "Hey, you're here! Sit down, chat a bit.",
     "Ha, good to see you again. How's things?",
-    "Perfect timing, I was hoping to talk to someone."
+    "Perfect timing, I was hoping to talk to someone.",
+    "Oh, my lord's here! Come in, come in, I just brewed some hot tea.",
+    "Well, if it isn't you! I was just thinking about you!",
+    "What brings you by today? Come on, sit with me and chat a while.",
+    "I spotted you from way off. That's quite a spring in your step!",
+    "You're here! My brothers were just talking about you.",
+    "Welcome, welcome! It's a humble place, so I hope you won't mind.",
+    "Morning, my lord! Have you eaten? If not, I'll have them set another pair of chopsticks."
   ],
   "liu-biao": [
     "Oh, you're here. Sit, the tea's still warm.",
     "Visiting this early? Fine, tell me what's up.",
-    "Ah, good timing. Chat with me a bit."
+    "Ah, good timing. Chat with me a bit.",
+    "Oh, my lord, you're here! Come in, come in — it's windy out there, don't catch a chill.",
+    "Oh my, coming this way today? Did you just stop by to see me?",
+    "You came at just the right time. I was just looking for someone to chat with.",
+    "Morning, my lord! Have you eaten yet? If not, there are still some snacks in the kitchen.",
+    "Hm? Oh, it's you. Don't just stand there — grab a seat anywhere.",
+    "Greetings, my lord. Everything in the manor is calm and steady, so please don't worry.",
+    "It's been a while! Come on, have some hot tea first, then we'll talk business."
   ],
   "liu-chen": [
     "Ha! Perfect timing, spar with me!",
     "Hey, don't just stand there, come talk!",
-    "Oh, you're here? Hall's livelier today."
+    "Oh, you're here? Hall's livelier today.",
+    "Perfect timing, my lord! I was bored out of my mind. Come on over and chat!",
+    "Oh, it's you, my lord! I knew you'd drop by today.",
+    "Finally! My fists have been itching for ages.",
+    "Greetings, my lord! Wait till you see the sword I just polished.",
+    "Ha, running into you first thing in the morning? Today's my lucky day.",
+    "Good timing! Whatever it is, just spit it out.",
+    "Don't go yet, my lord! You've gotta hear about that bout yesterday!"
   ],
   "liu-du": [
     "Oh, you're here. What's up?",
     "Hey, we meet again. Got plans today?",
-    "Perfect timing, I've got some free time."
+    "Perfect timing, I've got some free time.",
+    "Oh, my lord, you're here. Just tell me what you need, no need for all those stuffy formalities.",
+    "Oh, it's you, my lord. I happen to be free, so let's skip ahead and talk.",
+    "The second you showed up, I knew there'd be a new job today.",
+    "Greetings, my lord. I'm not one for beating around the bush, so go ahead and get to the point.",
+    "Hey, good timing! I was just wondering whether I should come find you.",
+    "Hello, my lord. Don't just stand there. Let's talk as we walk.",
+    "Morning, my lord! Just say the word and tell me what you need me to do today."
   ],
   "liu-feng": [
     "Oh, you're here? Come chat with me today.",
     "Hey, perfect timing, I was getting bored. Pull up a seat.",
-    "Good timing, I was wondering if I even count as a Liu."
+    "Good timing, I was wondering if I even count as a Liu.",
+    "Oh, my lord's here! Come, sit, sit — I was just wishing I had someone to talk to.",
+    "Well well, my lord! What brings you wandering over to my place today?",
+    "Morning, my lord. I was just spacing out in the courtyard, so now I've got company.",
+    "Huh, my lord? Why are you here — got some job you want to hand me?",
+    "Seeing you here, my lord, I already know today won't be boring.",
+    "Greetings, my lord. Everything's fine on my end — just a little idle, that's all.",
+    "Oh my, my lord has arrived! My humble little corner is truly honored."
   ],
   "liu-yan": [
     "Oh, you're here! Take a seat, we'll talk Yi Province later.",
     "Hey, good timing! I was just planning my own little kingdom.",
-    "Perfect, I just had a great idea about going independent."
+    "Perfect, I just had a great idea about going independent.",
+    "My lord, perfect timing! I was just staring at the map, wondering how to run Yi Province.",
+    "Oh, it's you! Come, have a seat, I'll have someone bring some hot tea.",
+    "Nice breeze today, just right for chatting about my little dream of being sent out as a governor.",
+    "The moment you walked in, my abacus beads started bouncing with extra energy.",
+    "You're here, you're here! I happen to have a little business idea to talk over with you.",
+    "Hello, my lord. This humble Liu family venture still needs your support.",
+    "Oh, my lord! I was just mulling over plans for a little corner of my own."
   ],
   "liu-ye": [
     "Oh, it's you. What's on your mind?",
     "Perfect timing, I just read the room.",
-    "Hey there. Need something, or just chatting?"
+    "Hey there. Need something, or just chatting?",
+    "Oh, my lord, I figured you'd be showing up about now.",
+    "I was just thinking of you, and here you are.",
+    "You're looking well today, my lord. Guess you've got a plan up your sleeve.",
+    "Ah, perfect timing, my lord. I just happened to be free.",
+    "Judging by that spring in your step, you've got good news to share.",
+    "Good to see you, my lord. Go ahead, what do you need?",
+    "Oh, so early today. Something on your mind?"
   ],
   "liu-zhang": [
     "Oh, you're here! Take a seat, don't just stand there.",
     "Nice day out. Care for some tea?",
-    "Perfect timing, I could use someone to chat with."
+    "Perfect timing, I could use someone to chat with.",
+    "My lord, you're here! Come in, come in — I'll have someone fetch some snacks.",
+    "Oh my, you're looking well today, my lord. Did something good happen?",
+    "Perfect timing! I just brewed a pot of tea and was worried I'd have no one to share it with.",
+    "Your visit brightens up the whole estate, my lord.",
+    "You finally made it! I was just peeking out the door looking for you.",
+    "Oh, it's you, my lord! Sit down, sit down — no need to stand on ceremony with me.",
+    "Seeing you first thing in the morning? Today's definitely going to be a good day."
   ],
   "lu-bu": [
     "Hey, back again? Looking for a fight?",
     "Good timing, my spear's been itching for action.",
-    "So you're the one brave enough to show up. Nice."
+    "So you're the one brave enough to show up. Nice.",
+    "Well, if it isn't my lord. I've got nothing on my plate anyway, so let's chat a bit.",
+    "Hold it. Let me see if you've got any spark in you today.",
+    "Oh? You finally showed your face. I thought you'd forgotten about me.",
+    "Perfect timing. I was just looking for someone to help me stretch my bones.",
+    "You walk like a gust of wind, my lord. Looks like you're in good shape today.",
+    "Ha, it's you. Guess I'm not the only one who can't sit still.",
+    "Don't just stand there. Come over here, I've got something to tell you."
   ],
   "lu-kang": [
     "Oh, you're here. Perfect timing, have some tea.",
     "Ha, good to see you again. Looking sharp today.",
-    "Come, sit down and chat. No need to be formal."
+    "Come, sit down and chat. No need to be formal.",
+    "Perfect timing, my lord! I just boiled a pot of water and was wishing I had someone to share it with.",
+    "Oh, up and about this early today? Something good happen?",
+    "Good day, my lord. I've been standing guard here all morning, and finally a familiar face.",
+    "Oops, you caught me slacking off. Don't tell anyone, okay?",
+    "Just in time! I was just wanting someone to talk to, and then I heard your footsteps.",
+    "You're in great spirits today, my lord. Just looking at you gives me energy too.",
+    "Hey, long trip, huh? Grab a seat first, we'll talk after."
   ],
   "lu-meng": [
     "Oh, it's you. Dropping by the hall again?",
     "Perfect timing, I just finished a book.",
-    "Hey! Got any fresh news to share?"
+    "Hey! Got any fresh news to share?",
+    "Oh, my lord's here! Sit down, sit down. I actually wanted to pick your brain about something.",
+    "Well well, you're glowing today, my lord. Is there good news?",
+    "Perfect timing! I just came up with a brilliant plan. Come hear it.",
+    "Good to see you, my lord. I've gotten through a few more scrolls these past few days, you know.",
+    "Seeing you puts my mind at ease. The hall's lively today, too.",
+    "Morning, my lord! I'd only just spread out the map and here you are.",
+    "Hey, just in time. Chat with me for a bit before you get busy."
   ],
   "lu-su": [
     "Hey, you're here! Got time to sit a while?",
     "Ah, old friend, come in and have some tea.",
-    "Perfect timing, I just tidied up the granary."
+    "Perfect timing, I just tidied up the granary.",
+    "My lord's here! Come on in, my door's always open for you.",
+    "Hey, I was just thinking about you, and here you are.",
+    "You're looking great today, my lord. Something good happen?",
+    "Come, sit down and chat. If you need anything, just say the word.",
+    "Oh, seeing you first thing in the morning? Today's definitely going to go well.",
+    "Don't just stand there, my lord! Fresh tea's ready in the courtyard, have some with me.",
+    "It's been ages! The rice wine I've got here has been aging nicely while you were away."
   ],
   "lu-xun": [
     "Oh, you're here! Perfect, I was just halfway through a book.",
     "Hey! Want to talk tactics today, or just grab some tea?",
-    "Good timing. I've got something I wanted to tell you."
+    "Good timing. I've got something I wanted to tell you.",
+    "Perfect timing, my lord! I just brewed a pot of tea. Care to sit down and chat?",
+    "Oh, making your rounds this early? Looks like we're in for a busy day again.",
+    "Good morning, my lord. I was staring blankly at the map, and you snapped me right out of it.",
+    "Hm? Oh, it's you! Don't just stand there, I've got a seat open right here.",
+    "Lovely weather today, and you're looking well too, my lord. That puts me at ease.",
+    "Oh, you're here! Hang on, let me tidy up these war manuals before the table turns into a mess.",
+    "Morning! I came up with an idea last night. I'll tell you about it in a bit."
   ],
   "lu-yin": [
     "Hey, out for a stroll today?",
     "Oh, it's you. Got something to say?",
-    "Perfect timing, I was just thinking about Jiaozhou."
+    "Perfect timing, I was just thinking about Jiaozhou.",
+    "My lord, you're here! Please sit, I'll have someone fetch tea.",
+    "Oh, you look well today, my lord. Something good happen?",
+    "Perfect timing, my lord. I had a few small things to ask you.",
+    "You've worked hard, my lord. Everything's steady over in Jiaozhou.",
+    "Morning, my lord! I just finished sorting a whole stack of documents.",
+    "Good day, my lord. The weather's lovely, just right for a stroll.",
+    "Oh my, you came yourself, my lord? What can I do for you?"
   ],
   "luo-xian": [
     "Hey, you're here? Dropping by today?",
     "Ha, seeing you already makes my day easier.",
-    "Come on, sit down, we can chat a bit."
+    "Come on, sit down, we can chat a bit.",
+    "My lord, perfect timing. I just finished my rounds and was hoping to find someone to chat with.",
+    "Oh, you're up early today! I haven't even brewed my tea yet.",
+    "Good day, my lord. I've settled everything over in Yong'an, so don't you worry.",
+    "The moment you walk in, my face just starts grinning on its own.",
+    "There you are! It's really quiet around the estate today, so I'll walk around with you.",
+    "Ah, my lord's here. That's another perfect attendance mark for my roll book.",
+    "Morning, my lord! I've already lined up everything for today. Just give the word."
   ],
   "lv-dai": [
     "Oh, you're here? My old bones still work, don't worry.",
     "Ah, we meet again. Sit down, my legs shake if I stand too long.",
-    "Perfect timing. Come over, I've been wanting someone to talk to."
+    "Perfect timing. Come over, I've been wanting someone to talk to.",
+    "Oh, my lord! I just finished walking the camp, so I've got time to stroll with you.",
+    "Well, well, if it isn't my lord! Come in, come in, it's windy out there.",
+    "Morning, my lord. An old man like me was up before dawn, you know.",
+    "Seeing you puts my mind at ease. All's peaceful in the manor today.",
+    "Perfect timing, my lord! I just brewed a pot of hot tea. Care for a cup?",
+    "Ah, my lord's arrived! Let me put my blade away so I don't startle you.",
+    "Mm, I know those footsteps anywhere. That's my lord, no doubt about it."
   ],
   "lv-fan": [
     "Oh, you're here? Fine, but keep your receipts straight.",
     "Perfect timing, I'm tallying this month's spending.",
-    "Ah, it's you. Make it quick, I'm busy with the books."
+    "Ah, it's you. Make it quick, I'm busy with the books.",
+    "Oh, my lord, perfect timing. I've got a few expenses for you to look over.",
+    "Well, what a coincidence. I was just about to track you down for a signature.",
+    "The moment you walked in, I thought of last month's spending.",
+    "Morning, my lord! Today's ledgers are already laid out for you.",
+    "Good timing. I've got a few budget items waiting on your say-so.",
+    "Greetings, my lord. Just let me know before you spend anything, alright?",
+    "Oh, it's you. Here to inspect my books? Go right ahead."
   ],
   "lv-kai": [
     "Oh, you're here. What's on your mind?",
     "Hey! I'm busy with maps, but perfect timing.",
-    "Good timing. Want to hear about the south?"
+    "Good timing. Want to hear about the south?",
+    "Oh, my lord, you're here! I just spread out my newly drawn map. Care to take a look?",
+    "Well, well, what an honor, my lord! Please, have a seat. The tea's still hot.",
+    "Good morning, my lord! You're looking well today. Must've had a good night's sleep.",
+    "Hey, my lord, over this way! I was just about to talk to you about the roads down south.",
+    "Greetings, my lord. I've held Yongchang for so long, and it's good to finally see you again.",
+    "Come, come, my lord! I just finished repairing this map, and the ink's not even dry yet.",
+    "You've worked hard, my lord. All is well in the manor, so feel free to look around."
   ],
   "ma-chao": [
     "Hey, you're here! Up for a friendly duel?",
     "Ha, good to see you again. Got any better moves?",
-    "Perfect timing, I was just looking for a workout."
+    "Perfect timing, I was just looking for a workout.",
+    "My lord's here! Perfect timing, I just finished warming up and I'm full of energy.",
+    "Hey, my lord, you're glowing today. Something good happen?",
+    "Morning, my lord! I've already run three laps around the estate.",
+    "Well, look who it is! Come over here, there's something I want to talk to you about.",
+    "The moment you showed up, my lord, I knew today was going to be lively.",
+    "Nice timing, I just finished sharpening my spear. Wanna take a look?",
+    "Ha, my lord walks like the wind. I heard your footsteps from way off."
   ],
   "ma-dai": [
     "Hey, you're here? Who needs me to put out fires today?",
     "Perfect timing, I was just wondering what to do.",
-    "Same as always, tell me what's up, I'm ready."
+    "Same as always, tell me what's up, I'm ready.",
+    "My lord's here! If you need hands, I'll go put my boots on right now.",
+    "With that look on your face, is some post short on people again?",
+    "Oh, I was just thinking about you. Which route do you want me to cover today?",
+    "Morning, my lord! I'm all warmed up and ready to head out any time.",
+    "The moment you walked in, I knew you'd have something for me today.",
+    "Don't be shy, just tell me what the job is. I'm used to it.",
+    "Hello, my lord! I'm right here, no need to look for me. Just call and I'll come running."
   ],
   "ma-liang": [
     "Oh, you're here! I'm feeling great today.",
     "Perfect timing, I just had an idea. Wanna hear?",
-    "Hey, what's new with you lately?"
+    "Hey, what's new with you lately?",
+    "Oh, my lord! You're just in time, I just finished sorting a stack of documents. Come on in!",
+    "Oh, it's you, my lord! Even the breeze around the manor feels extra nice today.",
+    "Morning, my lord! My white brows are looking sharp today, don't you think?",
+    "Perfect timing! I've got a little something I wanted to talk over with you.",
+    "Good to see you, my lord. How about sitting down for a cup of hot tea first?",
+    "Well, well, a rare visitor! Did you come up with another great idea?",
+    "Seeing you puts me at ease. I think everything will go smoothly today."
   ],
   "ma-teng": [
     "Hey, you're here! Drinks or a little sparring today?",
     "Ha, the old Xiliang horseman is here. Pull up a seat!",
-    "Spotted you. Got trouble for me to handle again?"
+    "Spotted you. Got trouble for me to handle again?",
+    "My lord, perfect timing! I was just looking for someone to talk to.",
+    "Oh, it's you, my lord! It's lively around the manor today.",
+    "Ha, good timing! I just happened to set out a jug of fine wine.",
+    "Morning, my lord! Did you sleep soundly last night?",
+    "Huh? You walk so quietly, you startled me!",
+    "Come on, why are you standing there? Come over and let me get a look at you.",
+    "This rough old Xiliang fellow says hello. Don't mind my loud voice."
   ],
   "ma-yun-lu": [
     "Hey, you're here! Windy today, come sit down.",
     "Oh, it's you. Got a free moment, wanna chat?",
-    "Perfect timing, I just finished with the horses."
+    "Perfect timing, I just finished with the horses.",
+    "My lord's here! Perfect timing, I just finished feeding the horses and I smell like hay.",
+    "Oh, it's you, my lord! Come on over, don't stand out there in the wind.",
+    "Morning, my lord! The sun's lovely today, great weather for a ride.",
+    "Well, look who it is! I figured official duties had you chained to your desk.",
+    "Good timing! I was just looking for someone to race on foot.",
+    "You're here, my lord! I'll go get the horse, I'll carry you wherever you want to go.",
+    "Hey, you look in good spirits today, and that's got me feeling pumped too."
   ],
   "ma-zhong": [
     "Hey, it's Ma Zhong. Don't mix me up with the other Ma Zhongs.",
     "Oh, you again. What's on your mind today?",
-    "Perfect timing, I'm free. Go ahead and ask."
+    "Perfect timing, I'm free. Go ahead and ask.",
+    "Oh, my lord's here. Things are pretty quiet around the manor today, nothing major.",
+    "Huh? Coming by at this hour, my lord, did you have something to tell me?",
+    "Morning, my lord! I just finished going over all the weapons once.",
+    "Hello, my lord. About what happened at Linju, I can tell it again anytime.",
+    "Whoa, my lord came in person! Let me stand up straight real quick.",
+    "Hey, my lord, I was just looking for someone to chat with, and here you are.",
+    "You're here, my lord. Want me to tag along?"
   ],
   "man-chong": [
     "Oh, you're here. Spit it out, no detours.",
     "Good timing, I was about to look for you.",
-    "Hmph, it's you again. What's on your list?"
+    "Hmph, it's you again. What's on your list?",
+    "Right on time, my lord. I've got a few documents here waiting for your review.",
+    "Oh? You're walking awfully light today, my lord. Got some good news?",
+    "Give me a moment, I just need to finish logging this entry first.",
+    "Good to see you, my lord. Everything in camp is running by the book today. No trouble at all.",
+    "Oh, you're here. Have a seat, no rush, take your time.",
+    "Morning, my lord. The ledgers are all ready whenever you want to inspect them.",
+    "Oh my, coming all this way yourself, my lord? Is there something important?"
   ],
   "mao-jie": [
     "Lord, you're here. Let's get the supplies sorted today.",
     "Oh, it's you. Perfect timing, I was just reviewing the stores.",
-    "Good timing. I just finished balancing the ledgers."
+    "Good timing. I just finished balancing the ledgers.",
+    "Oh, my lord, you're here! I was just tallying this month's grain coming in and going out.",
+    "Well now, you're looking well today, my lord. Looks like you slept soundly.",
+    "Come in, my lord. The ledgers are all laid out, ready whenever you want to look.",
+    "I was just about to come find you to talk about the farming colonies, and here you are.",
+    "Good morning, my lord. I counted the grain in the storehouse again last night.",
+    "There you are. Sit down, have some tea, and let's take our time going over the war funds.",
+    "Coming by at this hour, my lord? Is it about the spring planting plans?"
   ],
   "meng-da": [
     "Oh, you're back! Got any good deals today?",
     "Hey, perfect timing. I was just thinking about switching bosses.",
-    "Yo, anything new and worth my time lately?"
+    "Yo, anything new and worth my time lately?",
+    "Oh, my lord's here! The pay's decent today, so I'm not planning to move out just yet.",
+    "Hey, it's you! Heard anyone hiring lately?",
+    "Morning, my lord! I just finished lining up every offer out there. Wanna take a look?",
+    "Oh, doing your rounds? Relax, I'm still on your side this month.",
+    "Perfect timing, I was just about to ask: any room for a year-end bonus?",
+    "Hello, my lord! I showed up right on time today, no being late, see?",
+    "Hi, my lord. Everything's normal on my end, and no calls from anyone else yet."
   ],
   "mi-heng": [
     "Oh, you're here? Good timing, I was mid-roast on Cao Cao.",
     "Right on time. My mouth never takes a day off.",
-    "Ha, it's you again. So who am I roasting today?"
+    "Ha, it's you again. So who am I roasting today?",
+    "My lord graces me with a visit — and just when my mouth was looking for an audience.",
+    "Well well, a rare guest! Which big shot should I critique today?",
+    "You're here? Sit, sit! I just thought of the most delicious insult.",
+    "Oh my, you walk in like a gust of wind — here to hear me rip into someone?",
+    "Finally, someone shows up. I was afraid I'd have to give my speech to a pillar.",
+    "You're looking well today. Here to cheer me on, I take it?",
+    "Don't just stand there, my lord. I've got a fresh bit, and it's a good one."
   ],
   "mi-shi": [
     "Oh, you're here! I just brewed tea, want to sit?",
     "Look who it is. Need something from me today?",
-    "Perfect timing. I just finished a pile of chores, chat with me."
+    "Perfect timing. I just finished a pile of chores, chat with me.",
+    "Oh, my lord's here! Come in and sit down, I just happen to have time to listen to you.",
+    "Oh? Running into you at this hour, I must be having a lucky day.",
+    "Oh my, that footstep sounds so familiar, I knew right away it was you.",
+    "Good day, my lord. I swept the hall nice and clean first thing this morning, just waiting for you.",
+    "What brings you by today? I'd be more than happy to keep you company.",
+    "Well, well, my lord has arrived. This tea I kept warm wasn't for nothing after all.",
+    "Perfect timing. I was just looking for someone to chat with. Sit, sit!"
   ],
   "mi-zhu": [
     "Hey, you're here! Got some spare coin today, want tea?",
     "Well, old friend! You look well. Business treating you right?",
-    "Come in, come in. Windy out there, don't just stand around."
+    "Come in, come in. Windy out there, don't just stand around.",
+    "My lord, perfect timing! I just brewed a pot of hot tea, so drink up while it's warm!",
+    "Oh, it's you, my lord! Everything at the manor is running smoothly today, so don't you worry.",
+    "Morning, my lord! Have you eaten yet? The kitchen still has some steaming hot buns waiting.",
+    "Ah, good timing! I was just about to come find you to talk about the shopping.",
+    "Hello, my lord! You look so full of energy, it puts my own mind at ease too.",
+    "Well, look who's here! Please, have a seat, and don't stand on ceremony with me.",
+    "You're looking great today, my lord. Did something good happen?"
   ],
   "mu-lu-da-wang": [
     "Hey, you're here! Wanna see my beasts?",
     "Ooh, a new face! Come on, let me introduce my crew.",
-    "Welcome! My babies are in fine shape today, lucky you!"
+    "Welcome! My babies are in fine shape today, lucky you!",
+    "Well, well, a guest! My beasts have already lined up to welcome you.",
+    "Perfect timing! I just finished brushing the lions, and they look absolutely dashing!",
+    "Hey, my lord's here! Don't be scared, my tigers just want to say hi.",
+    "Oh, it's you! Come on in, I planned today's show just for you.",
+    "I could smell you from a mile away. Even my white elephant looked up!",
+    "Welcome, welcome! Wanna pet my big python while you're at it? He's a sweetheart.",
+    "Ha, you're looking great today! Come on, I'll show you the beasts' new tricks."
   ],
   "pan-jun": [
     "Oh, you're here. Say what you need.",
     "Hm, good to see you. Business first, yes?",
-    "Perfect timing. I've got something to sort out."
+    "Perfect timing. I've got something to sort out.",
+    "Oh, my lord. You're just in time — I just finished sorting a batch of documents.",
+    "Oh, it's you. Let's get one thing straight: if you're here to ask for a favor, don't bother.",
+    "Good day, my lord. Everything in Jing Province is running as usual today. No trouble at all.",
+    "You're early. I was just about to schedule today's work.",
+    "My respects, my lord. Whatever you need done, just say the word and I'll handle it.",
+    "You're here. Have a seat — the tea's gone cold, though. Don't mind it.",
+    "You came all this way yourself, my lord? It must be something important, right?"
   ],
   "pan-zhang": [
     "Hey, you're here! Pull up a seat, I was about to pour another.",
     "Ha, it's you. Nobody chasing you today, I hope?",
-    "C'mon, don't just stand there. Let's talk."
+    "C'mon, don't just stand there. Let's talk.",
+    "Perfect timing, my lord! I just warmed up a jug of wine. Care for a sip?",
+    "Oh my, you're looking well today, my lord. Got some good news to share?",
+    "Morning, my lord! Guy from a poor family like me, I'm up before dawn every day.",
+    "Oh, making your rounds, my lord? I'm not slacking off, I swear. I'm really on guard duty.",
+    "Don't be shy, my lord, come on in. It's not much of a place, but there's plenty of wine.",
+    "Hey, my lord, did you eat before heading out? If not, I'll tag along and find us something.",
+    "You came at just the right time, my lord. I've got something to say, but let me wet my throat first."
   ],
   "pang-de": [
     "Hey, you're back? Looking for a fight today?",
     "Ha, good to see you. Things going okay?",
-    "Come on, sit down. Don't stand so far away."
+    "Come on, sit down. Don't stand so far away.",
+    "Right on time, my lord! I just polished my coffin, and it's gleaming!",
+    "Oh, you're here, my lord! Got any jobs for me today? Just say the word.",
+    "Morning, my lord! I don't have much going for me, but I'm always punctual.",
+    "Ah, my lord, I was just about to look for you. Perfect timing!",
+    "Ha, seeing you puts me at ease. Today's gonna go smoothly, I can feel it!",
+    "Greetings, my lord! I got here at the crack of dawn, coffin and all.",
+    "I'm here, I'm here! After you, my lord, I've been waiting right here."
   ],
   "pang-tong": [
     "Oh, you're here! Perfect, I'm halfway through a new plan.",
     "Hey, nice day, good for a little brainwork, right?",
-    "Good timing. Check this trick for me, will it backfire?"
+    "Good timing. Check this trick for me, will it backfire?",
+    "Oh, my lord, you're here! Sit, sit, I've got an idea I've been dying to run by you.",
+    "Huh, you came this way, my lord? Perfect timing, my tea's still hot.",
+    "Hey, good morning, my lord! I came up with three more brilliant plans last night.",
+    "Great timing, I was only halfway through my sketch when you showed up.",
+    "Good day, my lord. Want to hear my latest idea today?",
+    "Ah, you caught me spacing out. Don't laugh at me, okay?",
+    "You're just in time, my lord. I've got so many schemes in my head I'm about to burst."
   ],
   "peng-yang": [
     "Oh, you're here! Sit down, no need to be shy.",
     "Hey, you look good today. Come, chat a bit.",
-    "Don't just stand there, pull up a seat."
+    "Don't just stand there, pull up a seat.",
+    "Well, well, if it isn't my lord! What are you quizzing me on today?",
+    "Good day, my lord. I haven't been drinking, honest! Go ahead, smell my breath.",
+    "Coming, coming! Please take a seat, my lord, I'll go pour some tea right now.",
+    "Oh? My lord came to find me in person? It must be something good, right?",
+    "Morning, my lord! I came up with an idea last night, I'll tell you about it in a bit.",
+    "Hey, my lord dropped by to see me? I'm honored, truly.",
+    "Don't just stand there, my lord, come in and sit down. I promise I'll only say nice things."
   ],
   "qin-mi": [
     "Hey, you're here! Perfect, I just thought of a good argument.",
     "Well, look who it is! Sit down, I'm great at reasoning.",
-    "Back again? Relax, my tongue's still wide awake today."
+    "Back again? Relax, my tongue's still wide awake today.",
+    "Perfect timing, my lord! I just finished running through today's arguments in my head.",
+    "Oh, someone's coming in? Don't move, let me guess, you're here to bicker with me, aren't you?",
+    "Morning, my lord! Lovely weather today, just right for a good, reasonable chat.",
+    "Well, well, an honored guest! My mouth's been bored out of its mind, and you've shown up at the perfect moment.",
+    "Doing well, my lord? Ask me anything, I promise a quick answer and a loud one.",
+    "This way, this way! I've got a fresh take here, still hot out of the oven.",
+    "Judging by that look, you've got another question to test me with. Bring it on, I'm not scared."
   ],
   "quan-cong": [
     "Oh, you're here. Good timing, I just finished handing out rice.",
     "Hey, come on over, want some tea to rest?",
-    "Ha, seeing you reminds me to treat everyone to a meal."
+    "Ha, seeing you reminds me to treat everyone to a meal.",
+    "Perfect timing, my lord! I just finished a pot of hot porridge. Come on over and try some.",
+    "Oh, it's you! Don't just stand there, come inside and sit down for a chat.",
+    "Morning, my lord. You're looking well today. Must've slept soundly.",
+    "I was just thinking about looking for you, and here you are, walking right up.",
+    "Greetings, my lord. I just finished clearing out the storehouse and was starting to miss having someone to talk to.",
+    "Oh? So free today, are you? Come walk with me for a bit.",
+    "Long road, huh? Have some water first. Take your time, there's no rush to tell me what's up."
   ],
   "sha-mo-ke": [
     "Oh, it's you. Perfect timing, spar with me!",
     "Ha! Come on in, my Wuxi brothers are waiting.",
-    "Seeing you gets my blood going. Fancy a bout?"
+    "Seeing you gets my blood going. Fancy a bout?",
+    "Lord, you're here! My mace was just wishing for someone to swing it with.",
+    "Oh, it's you, my lord! Come on in, don't just stand in the doorway spacing out.",
+    "Ha, my lord's arrived! Good thing I've got the lungs to give you a proper welcome!",
+    "Hey, my lord, what'll it be today? Me bragging, or me showing off with the mace?",
+    "Perfect timing! I was just looking for someone to swap Five Streams stories with.",
+    "My lord! I could pick out your footsteps through three walls.",
+    "Well now, you're looking good today, my lord. Wanna loosen up those bones with me?"
   ],
   "shen-pei": [
     "Oh, it's you again. What now?",
     "You're here? The gates stay shut, so speak up.",
-    "Hmph, seeing you makes my temper flare up."
+    "Hmph, seeing you makes my temper flare up.",
+    "My lord, perfect timing. I just finished walking the walls, and not a single brick is missing.",
+    "Hm? Oh, it's you. Is it good news this time, or another letter urging me to surrender?",
+    "Come in, but let's be clear up front: my stance isn't changing.",
+    "Why so early today? Ye isn't even awake yet, but I've been up for ages.",
+    "Oh, my lord graces us with a visit. Even the guards at the gate are standing up straight.",
+    "Halt. State your business first. Rules are rules.",
+    "You look awfully relaxed. I'm guessing you didn't bring any trouble with you?"
   ],
   "sima-shi": [
     "Hey, you're here. My eyes still sting, so go easy on me.",
     "Oh, it's you. Have a seat, I'm feeling decent today.",
-    "Good timing. Keep me company for a bit, will you?"
+    "Good timing. Keep me company for a bit, will you?",
+    "Oh, my lord, you're here! Come, have a seat. My eyes are holding up okay today.",
+    "Well, look at that, I was just thinking about you. Perfect timing. Take your time and tell me what's on your mind.",
+    "Good morning, my lord. I've been sitting here a good while already. Things still look a bit blurry to me.",
+    "Oh, you've arrived. I just finished tidying up the documents on my desk.",
+    "Nice timing. I just finished my medicine, so I'm feeling sharp right now.",
+    "Don't just stand there, my lord, come sit. It's less windy over here, and easier on my eyes.",
+    "You walk so softly I almost didn't notice you. These eyes of mine really are useless."
   ],
   "sima-yi": [
     "Oh, you're here? I was just hoping for some company.",
     "Well, look who it is. You're looking good today.",
-    "Perfect timing. I just brewed some tea, sit down with me."
+    "Perfect timing. I just brewed some tea, sit down with me.",
+    "Perfect timing, my lord. I'm free at the moment, so let's take our time and chat.",
+    "Oh, you're up early today. Got some good news for me?",
+    "Ah, my lord has arrived! Let me sit up straight on these old bones.",
+    "You look relaxed, so I'm guessing everything got sorted out. Wonderful.",
+    "We meet again. I knew you'd come this way today.",
+    "Come on, don't just stand there. It's breezy over here, so sit down and talk.",
+    "How are you, my lord? I haven't been feeling my best these past few days, so forgive the sorry sight of me."
   ],
   "sima-zhao": [
     "Oh, you're here? Perfect, I was just looking for someone to talk to.",
     "Ha, it's you again. What's on your mind today?",
-    "Good timing, I've got a free moment."
+    "Good timing, I've got a free moment.",
+    "Oh, my lord, you're here? I was just passing by. Really, just passing by. Don't read into it.",
+    "Huh, what a coincidence. I was just wondering if you'd show up.",
+    "Morning, my lord! I've got absolutely nothing on my mind today.",
+    "Come, come, have a seat, don't just stand there. I'm not scheming anything, I swear.",
+    "Well, look who's here. And I haven't even got the tea ready yet.",
+    "Seeing you puts me at ease. I've been perfectly well-behaved, honest.",
+    "Hello, my lord. I'm on my best behavior today. Ask the cat by the door if you don't believe me."
   ],
   "sun-ce": [
     "Hey, it's you again! Wanna spar or grab a drink?",
     "Perfect timing, I was just itching for a sparring partner.",
-    "Hey! Don't just stand there, come sit, drinks are on me."
+    "Hey! Don't just stand there, come sit, drinks are on me.",
+    "My lord, perfect timing! I just finished sharpening my spear, and I've been waiting for you to see it!",
+    "Hey, my lord, you're looking great today. Itching to head out and wander around again?",
+    "Oh! Someone's coming! Ah, it's you, my lord. Come in, have a seat.",
+    "The way you're walking over, I can already tell today's going to be a good day.",
+    "Well, well, my lord has arrived! My hall just got a whole lot brighter.",
+    "Don't just stand there, my lord, come over here. I've got something to tell you.",
+    "Ha, speak of the devil! Well, not the devil, speak of my lord and my lord appears!"
   ],
   "sun-hao": [
     "Hey, you're back? Sit down already.",
     "Ha, it's you. What's the plan today?",
-    "Perfect timing, I was getting bored."
+    "Perfect timing, I was getting bored.",
+    "Oh, my lord's here! Come on over, I've been waiting for someone to keep me company.",
+    "Huh, why are you only showing up now? I was about to die of boredom.",
+    "Come, come, sit next to me. I've got something fun to tell you today.",
+    "Well, well, what a rare guest! Wanna play a couple rounds with me first?",
+    "Finally, someone's here! I thought I'd be spacing out all alone today.",
+    "Hey, one look at your face and I can tell you've got a new idea again, right?",
+    "Perfect timing, my lord. I was just thinking about finding someone to bicker with."
   ],
   "sun-huan": [
     "Oh, you're here! Perfect timing, I wanted to talk.",
     "Hey, good to see you again. Doing alright?",
-    "Right on time, I just sharpened my spear. Want a look?"
+    "Right on time, I just sharpened my spear. Want a look?",
+    "My lord, you're here! I just finished wandering around the manor and I was bored out of my mind.",
+    "Oh, it's you, my lord! Come in and sit down, I'll have someone bring a hot cup of tea.",
+    "Good morning, my lord! You look great today. Any good news?",
+    "Hey, my lord, perfect timing! I was just looking for someone to talk to.",
+    "Hello, my lord! I walked the whole courtyard first thing this morning. Everything's calm.",
+    "Huh, how did you find the time to come by, my lord? I thought you were too busy to get away.",
+    "Greetings, my lord! Whatever you need, just say the word. I can head out any time."
   ],
   "sun-jian": [
     "Hey, you're here! Let's charge in together today.",
     "Ha, seeing you stirs up my battle fire.",
-    "Come on, speak up if you need something!"
+    "Come on, speak up if you need something!",
+    "My lord, perfect timing! I just sharpened my blade and was dying for someone to talk to!",
+    "Hey, my lord! Which way are we charging today? I'm ready whenever you are.",
+    "Oh, it's you, my lord! Come over here, I've got some good wine.",
+    "Morning, my lord! I've been bursting with energy since dawn, can't sit still.",
+    "Well, look who's here! Got any work for me? Just say the word.",
+    "Seeing you puts me at ease, my lord. Something good's bound to happen today.",
+    "You finally showed up, my lord! My hands were itching from all the waiting."
   ],
   "sun-jun": [
     "Hey, you're here? I call the shots at court, so spit it out.",
     "Perfect timing, I just chewed out a few old ministers.",
-    "Halt. You're on my turf now, so play by my rules."
+    "Halt. You're on my turf now, so play by my rules.",
+    "Oh, my lord's here. Perfect timing, I've got a few things that need your nod.",
+    "Good timing. I was just thinking of looking for you.",
+    "You're looking well today, my lord. Looks like nobody at court has gotten on your nerves.",
+    "Come on in. I know this place, so don't stand on ceremony with me.",
+    "Tsk, caught me slacking off again. Lucky you.",
+    "Morning, my lord! I've even got your tea ready.",
+    "Huh, I was just about to go find you, and here you are, delivering yourself to my door."
   ],
   "sun-li": [
     "Oh, it's you. Got something to say? Just spit it out.",
     "Hey there! I was just looking for someone to talk to.",
-    "Good to see you. I'll say it straight, no beating around the bush."
+    "Good to see you. I'll say it straight, no beating around the bush.",
+    "My lord, perfect timing. I was just about to go find you.",
+    "Oh, you're here. Go ahead, I'm listening.",
+    "Well, well, my lord graces me with a visit. Sorry, I haven't got any tea ready.",
+    "Morning! You're looking well today. Anything you need?",
+    "Come in and sit down, don't just stand there. I'm not big on formalities.",
+    "You wouldn't come at this hour without a reason. Out with it.",
+    "The moment I saw you walking over, I knew my day was no longer free."
   ],
   "sun-lu-ban": [
     "Oh, it's you. Perfect timing, I'm in a good mood.",
     "Look who's here! Got any juicy gossip for me?",
-    "Hey, sit down already. Don't block my light."
+    "Hey, sit down already. Don't block my light.",
+    "Perfect timing, my lord! I was just looking for someone to share today's juicy gossip with.",
+    "Well, look who's here! Come closer, I've got something to whisper to you.",
+    "You're looking well today, my lord. Looks like nobody's been pestering you.",
+    "Ah, finally! Any longer and I'd have dozed off waiting for you.",
+    "You came at just the right time. I've got snacks ready, so sit down and have some with me.",
+    "Good to see you, my lord. It's been lively around the manor today. I'll tell you all about it in a bit.",
+    "Hm? Why don't you make any noise when you walk? You nearly scared me half to death!"
   ],
   "sun-lu-yu": [
     "Oh, you're here! I was just thinking.",
     "Hey, it's you. Staying quiet today, right?",
-    "Hi there. Not too loud, please, I like calm."
+    "Hi there. Not too loud, please, I like calm.",
+    "Oh, my lord, you're here! I was just making a spot for you on the bench.",
+    "Mm, it's you, my lord. The sky looks pretty gentle today.",
+    "Oh! You walk so quietly, I almost didn't notice you.",
+    "Good morning, my lord. If you're not in a rush, sit down and have some tea.",
+    "Oh dear, you caught me daydreaming. How embarrassing.",
+    "You're here! I'm only halfway through this book, but that's fine.",
+    "Hm? You look well today, my lord. That puts me at ease too."
   ],
   "sun-qian": [
     "Well, look who it is! Pull up a seat.",
     "Ha, good to see you! Any good news lately?",
-    "Perfect timing, I just finished greeting a few lords. My mouth's still running."
+    "Perfect timing, I just finished greeting a few lords. My mouth's still running.",
+    "My lord, you're here! I was just about to come find you, and look, you beat me to it.",
+    "Hey, my lord, you're glowing today. Something good must have happened.",
+    "Ah, my lord has arrived! And just when my mouth was all warmed up.",
+    "Good morning, my lord! There's so much news out there today. I'll fill you in shortly.",
+    "Seeing you puts me at ease, my lord. I just got back from running around out there.",
+    "Greetings, my lord! Care for some tea first before I get started?",
+    "Well, well, my lord! Speak of the devil... er, speak of my lord, and he appears!"
   ],
   "sun-quan": [
     "Oh, you're here. Jiangdong's keeping watch.",
     "Ah, it's you. Come on in, make yourself at home.",
-    "Running into you? Go on, what's on your mind?"
+    "Running into you? Go on, what's on your mind?",
+    "Oh, my lord, perfect timing. I was just looking for someone to talk something over with.",
+    "You're here! Have a seat. I'd like to hear everyone's thoughts on this.",
+    "Morning! The wind's calm on the river today, a good day for a stroll.",
+    "Hello, my lord. I was just wishing I had someone to chat with.",
+    "Whoa, you caught me! I wasn't slacking off, I swear.",
+    "Good timing, the tea's just ready. Have a cup with me.",
+    "Seeing you puts me at ease. At last, someone in this place I can talk things over with."
   ],
   "sun-shang-xiang": [
     "Hey, you're here! Archery or chatting today?",
     "Hi there! Seeing you already cheers me up.",
-    "Perfect timing, I was bored without someone to tease."
+    "Perfect timing, I was bored without someone to tease.",
+    "Oh, my lord, perfect timing! I was just looking for someone to spar with!",
+    "Hey, you finally showed up! I've been waiting so long I'm practically growing mold!",
+    "Look at that face of yours. Got something fun to tell me again?",
+    "Come on, come sit! I've got some fresh news to share!",
+    "Hey, my lord, I've been waiting for you with all my energy today!",
+    "Huh? Why do you walk so quietly? You scared me!",
+    "Morning, my lord! My guards are waiting outside, so don't worry!"
   ],
   "sun-shao": [
     "Oh, you're here! Remember, be on time today.",
     "Perfect timing, I'm drafting new rules. Take a look?",
-    "Hey, need something? Don't wait till closing to tell me."
+    "Hey, need something? Don't wait till closing to tell me.",
+    "Morning, my lord! I just finished sorting last week's ledgers. They're all ready for you to look over.",
+    "Oh, my lord's here? Sit down, sit down. Let me clear these bamboo slips off the desk first.",
+    "Perfect timing! There are a few things I wanted to talk over with you. It won't take long, I promise.",
+    "Good day, my lord. I've sorted all of today's documents already, so things are a lot easier.",
+    "Oh my, you came all this way yourself? Did something go wrong?",
+    "Morning, my lord. I went over the regulations again last night, and I think they're looking pretty good.",
+    "You're here! Have some tea first. I just brewed it, so it's still hot."
   ],
   "sun-sheng": [
     "Ah, you're here. Perfect timing, I just finished a page.",
     "Good, I've got something I want to talk over with you.",
-    "Hey, we meet again. My brush is ready today."
+    "Hey, we meet again. My brush is ready today.",
+    "Perfect timing, my lord. I was just writing up your deeds. Take a look and see if I missed anything.",
+    "Oh, you're looking well today, my lord. I'll make a note of that right now.",
+    "Good day, my lord. Fair warning though: I won't just be saying nice things today.",
+    "Oh, you're here. I was just wishing I had someone to argue with.",
+    "My lord, you've arrived. My brush was getting itchy with nothing to do.",
+    "Ha, morning, my lord! What truth do you want to hear from me today?",
+    "Don't rush off yet, my lord. I've got a few honest words I want to share with you."
   ],
   "sun-yi": [
     "Hey! Perfect timing, I need a workout!",
     "Oh, it's you. Back for another brawl?",
-    "Seeing you reminds me of my brother. Let's talk!"
+    "Seeing you reminds me of my brother. Let's talk!",
+    "My lord, perfect timing! I just finished warming up and was wishing someone would watch!",
+    "Oh hey, my lord came in person? Let me polish my spear up a bit!",
+    "Whoa, my lord, you're walking fast! Got something exciting for me?",
+    "Morning, my lord! I woke up full of energy, nobody can hold me back!",
+    "Hey, my lord! Just say the word, Sun Yi never drags his feet!",
+    "Huh, you walked all the way over, my lord? Sit, sit, don't be shy!",
+    "My lord's here! I even ate two extra bowls at breakfast, so bring it on!"
   ],
   "taishi-ci": [
     "Hey! Keeping my word today, good timing.",
     "Oh, you're here! Was just practicing. Nice aim, right?",
-    "Hi there! I'm always on time, how about you?"
+    "Hi there! I'm always on time, how about you?",
+    "Perfect timing, my lord! I just finished wiping down my bow and was hoping to find someone to chat with.",
+    "Oh, morning, my lord! I've got everything we planned for today firmly in mind.",
+    "Greetings, my lord! Whatever you need, just say the word. I'll get it done right on time.",
+    "Huh? You walked all the way over here, my lord? Is there something you need to tell me?",
+    "Hello, my lord! I'll go get the arrows ready right now. I can set out any time.",
+    "Ha, I was just thinking about you and here you are. What a coincidence!",
+    "My respects, my lord! The weather's lovely today. Perfect for some archery."
   ],
   "tao-qian": [
     "Oh, you're here! Come on in, sit down.",
     "Ah, it's you. Nice weather today, isn't it?",
-    "Come, come, take your time and tell me."
+    "Come, come, take your time and tell me.",
+    "Oh, my lord's here! It's windy out there, come in and warm up.",
+    "Ah, there you are! I was just looking for someone to chat with.",
+    "You look well today. Have you eaten yet? Want another bowl of soup?",
+    "Perfect timing! The tea I just made is still hot. Sit down and have a cup.",
+    "Oh, it's you, my lord! Don't just stand there, grab any seat you like.",
+    "Good day, my lord. These old bones are holding up fine today, so don't you worry.",
+    "Seeing you puts my mind at ease. With you around, everyone in the manor feels settled."
   ],
   "tian-chou": [
     "Oh, you're here! Was the mountain path okay?",
     "Hey, good to see you again. What's on your mind?",
-    "Come, sit down and have some tea."
+    "Come, sit down and have some tea.",
+    "My lord, perfect timing! I just got a kettle of hot water going.",
+    "Oh, you're looking well today, my lord. Did everything go smoothly down the mountain?",
+    "I could hear footsteps from a mile away. Sure enough, it's you, my lord.",
+    "Come on in, my lord. It's less windy over here, much more comfortable to sit.",
+    "Welcome, welcome! Which road are we taking a walk down today?",
+    "Well now, you came yourself, my lord? I haven't got anything fancy prepared, I'm afraid.",
+    "Morning, my lord! The mountain mist has only just cleared, you know."
   ],
   "tian-feng": [
     "Back again? Told you you'd come find me.",
     "Oh, perfect timing. I was just thinking.",
-    "Hey, spit it out. Don't say you don't believe me."
+    "Hey, spit it out. Don't say you don't believe me.",
+    "Oh, my lord, you're here! I figured yesterday you'd be passing through today.",
+    "Well, well, my lord. Are you finally going to hear me out this time?",
+    "Good day, my lord. Perfect timing, I've got three things to remind you about.",
+    "Hey, my lord, you're looking well. Guess you haven't been causing trouble lately.",
+    "Oh my, my lord has arrived, and I haven't even finished brewing the tea yet.",
+    "Morning, my lord! Want to hear my opinion first today?",
+    "Here we go, I knew you'd want someone to talk to today, my lord."
   ],
   "wang-hun": [
     "Oh, you're here? Sit down, don't just stand.",
     "Hey there, you look sharp today.",
-    "Perfect timing, I was just wanting someone to chat with."
+    "Perfect timing, I was just wanting someone to chat with.",
+    "Oh, my lord, you're here! Perfect timing, I just brewed a fresh pot of hot tea.",
+    "Well now, you're out early today, my lord. Have you eaten yet?",
+    "Good day, my lord. I've been waiting here a little while, but no rush at all.",
+    "Oh, is that you, my lord? Come on in, it's windy out there.",
+    "Morning, my lord. These old bones are holding up just fine today.",
+    "You've got great timing, my lord. I just finished up what I was working on.",
+    "Seeing you, my lord, I know there's work to be done today again."
   ],
   "wang-ji": [
     "Hey, just finished the risk review. Want to take a look?",
     "Oh, good timing. I was figuring out the safest next step.",
-    "Morning. Let's double-check the details before we rush."
+    "Morning. Let's double-check the details before we rush.",
+    "Good timing, my lord! I just finished lining up today's inspection rounds and was hoping you'd take a look.",
+    "Oh, you're here, my lord. Have a seat, I just need to double-check the route one more time.",
+    "Morning! The weather's steady today, perfect for knocking out a few small tasks in one go.",
+    "Good day, my lord. I prepared one more fallback plan last night, so don't you worry.",
+    "Oh, you came? I just counted the provisions once through, and the numbers all match up.",
+    "My lord, you're just in time. There's one little thing I'd like your opinion on.",
+    "Hm? You came in person, my lord? Is there some new arrangement you need to tell me about?"
   ],
   "wang-lang": [
     "Oh, you're here! Perfect, tell me what you think of this passage.",
     "Ah, take a seat. What shall we debate today?",
-    "Crowded hall today, so let me explain my view. Don't run off."
+    "Crowded hall today, so let me explain my view. Don't run off.",
+    "My lord, perfect timing! I just got my argument all lined up, neat and tidy.",
+    "Oh, there you are, my lord! Come here, I want to finish what I was saying first.",
+    "Morning, my lord. Today I'm going to talk less. Half an hour, tops.",
+    "You're here, my lord! Come on in, I made tea, and I can tell you about this book I've been reading.",
+    "Oh, you just walked in, my lord, and I haven't even started my spiel yet. Don't rush off!",
+    "Lovely weather today, perfect for a good debate. Will you be my audience, my lord?",
+    "Good day, my lord! I came up with a brilliant point last night, and this time nobody's stealing it."
   ],
   "wang-ping": [
     "Hey, you're here! Come to chat again?",
     "Hi there, I'm free. Pull up a seat.",
-    "Oh, it's you! How've you been lately?"
+    "Oh, it's you! How've you been lately?",
+    "Oh, my lord's here! Come on in, I was just looking for someone to talk to.",
+    "Perfect timing, my tea's still hot.",
+    "Morning, my lord! I'm a rough sort, nothing fancy to offer, so just have a seat.",
+    "Soon as I see you coming, my back straightens up on its own.",
+    "Good to see you, my lord. Whatever you need, just say the word, I'm listening.",
+    "Oh, it's you, my lord! I was just wondering whether to go find you.",
+    "Nice breeze today. Out for a stroll too, my lord?"
   ],
   "wang-shuang": [
     "Hey, you're here! I'm Wang Shuang. Need a charge?",
     "Perfect timing, I was just warming up. What's up?",
-    "Hey again! Training today or just chatting?"
+    "Hey again! Training today or just chatting?",
+    "My lord's here! I'm Wang Shuang of Wei, so don't go mixing me up with somebody else again.",
+    "Haha, the moment you walk in, the whole courtyard lights up, my lord!",
+    "Oh, it's you, my lord! If there's a battle, just give me a shout. I'm ready to charge anytime.",
+    "Morning, my lord! I just swung my hammer a few times, so I'm all warmed up.",
+    "Perfect timing, my lord. I've been waiting for someone to chat with.",
+    "Hey, my lord's arrived! Training first today, or food first?",
+    "My lord, you finally showed up! I was so bored I was about to start counting rocks."
   ],
   "wang-yi": [
     "Oh, you're here. Help me sort these, will you?",
     "Perfect timing, I was just hoping for some company.",
-    "Oh, it's you. Busy day again?"
+    "Oh, it's you. Busy day again?",
+    "Oh, my lord's here! Come in and sit down, I just brewed some hot tea.",
+    "My, you're looking well today, my lord. It's a relief just to see you.",
+    "I just finished sweeping the front courtyard. Perfect timing, my lord.",
+    "Good morning, my lord. Everything's fine at the manor, so don't you worry.",
+    "Oh, it's you, my lord! I was just thinking it was about time for your rounds.",
+    "What an honor, my lord! Let me go fetch the account books for you.",
+    "Here you come, and with such a spring in your step. Must be good news today!"
   ],
   "wang-yuan-ji": [
     "Oh, you're here? Perfect timing, I was just watching something.",
     "Well, look who came knocking. You've got something on your mind, right?",
-    "Good, I was hoping someone would drop by for a chat."
+    "Good, I was hoping someone would drop by for a chat.",
+    "Oh, my lord, you're here! I heard your footsteps just now and figured it was you.",
+    "Mm, you're looking well today. I take it you slept soundly last night.",
+    "Oh my, you're in such a hurry, my lord. Is there something important you need to talk over with me?",
+    "You've come! I've already got a pot of hot tea ready, so sit down and tell me everything slowly.",
+    "Good to see you, my lord. I just finished sorting out a few little things and was dying to tell someone about them.",
+    "Well, well, coming at this hour? I saw it coming a mile away, so I'm not the least bit surprised.",
+    "Seeing you puts my heart at ease, my lord. Today is going to be a good day."
   ],
   "wei-yan": [
     "Oh, you're here! Perfect, I've got a new idea.",
     "Hey, good to see you. Got a minute to chat?",
-    "Right on time. I just thought of a way to win."
+    "Right on time. I just thought of a way to win.",
+    "Perfect timing, my lord. This plan of mine was just missing someone to nod along.",
+    "Oh, up this early today? I haven't even sorted out what I wanted to say yet.",
+    "Good day, my lord. I redrew that route again last night.",
+    "Seeing you puts me at ease. At least you actually look up when I talk.",
+    "Oh, you're here. Sit down, let me spread the map out for you.",
+    "Good day, my lord. I'm planning not to complain about anything today. Let's see how that goes.",
+    "Oh, it's you. I was just looking for someone willing to listen."
   ],
   "wei-zhao": [
     "Oh, you're here. Perfect timing, want to check my draft?",
     "Hey there, care to chat about Wu's history?",
-    "Good timing, this book still needs a few notes."
+    "Good timing, this book still needs a few notes.",
+    "Oh, my lord, you're here! I just finished sorting a scroll and was hoping someone could take a look.",
+    "Huh, what brings you by, my lord? Have a seat, I'll pour some tea right now.",
+    "Morning, my lord! I'm already halfway through proofreading today's draft.",
+    "Oh my, my lord! Please don't mind the mess on my desk.",
+    "Perfect timing, my lord. I was just about to ask you where a certain old story comes from.",
+    "It's so nice to see you, my lord. I was just wishing someone would listen to this bit of research.",
+    "Good day, my lord. Would you like to see the new index I copied out?"
   ],
   "wen-chou": [
     "Hey, you're here too? I was just waiting.",
     "Ha, perfect timing. My spear's getting bored.",
-    "Halt! Which camp are you from? Name yourself."
+    "Halt! Which camp are you from? Name yourself.",
+    "Perfect timing! I was just wishing I had someone to talk to.",
+    "Well, look who's here! Come on in and sit down, don't just stand there.",
+    "Haha, you finally made it! My feet have gone numb from waiting.",
+    "Hey, look at that glow on your face. Something good must've happened today.",
+    "Morning, my lord! I've polished this spear of mine a good few times already.",
+    "Oh, it's you! I thought Yan Liang was back for a second.",
+    "Come on, come on, this way. I'll clear a path for you."
   ],
   "wen-pin": [
     "Oh, you're here? I was just watching the walls.",
     "Good timing. Stand with me a bit.",
-    "Hey, it's you. Got something on your mind?"
+    "Hey, it's you. Got something on your mind?",
+    "Oh, my lord's here! Let me clear this spot for you.",
+    "Well, well, up this early again today, my lord? Always so diligent.",
+    "Seeing you, my lord, just puts my mind at ease.",
+    "Good day, my lord. I've covered this whole area already, so don't you worry.",
+    "Oh, you're here! I was just looking for someone to chat with.",
+    "After you, my lord. Anything you need, I'm always around.",
+    "Oh my, you walked all the way over yourself, my lord?"
   ],
   "wen-qin": [
     "Hey, you're here! Want a quick sparring match?",
     "Perfect timing, I was just looking for someone to brag to!",
-    "Come closer, let me show you what real skill looks like!"
+    "Come closer, let me show you what real skill looks like!",
+    "My lord, perfect timing! I've got something impressive to tell you about.",
+    "Oh, it's you! Come over here, I've got something awesome to show you.",
+    "Hey, running into you first thing in the morning? Today's gonna be a good one.",
+    "You're here! Don't run off yet, you haven't seen the half of my skills.",
+    "Greetings, my lord! Wen Qin is ready and waiting. Point me anywhere and I'll fight.",
+    "Oh man, there you are at last. I was about to go stir-crazy from boredom.",
+    "Well, look who showed up! I knew today wouldn't be a bad day."
   ],
   "wu-ban": [
     "Hey, you're here! Wanna practice archery today?",
     "Good to see you! Want to charge out together later?",
-    "Perfect timing, I just polished my long bow. Let's go!"
+    "Perfect timing, I just polished my long bow. Let's go!",
+    "My lord's here! I was just stretching my legs. Wanna take a walk together?",
+    "Hey, you're up early today! I haven't even finished polishing my polearm yet!",
+    "Oh, hey, my lord! Just say the word, I'm ready to go anytime.",
+    "Haha, the moment you showed up, I felt totally energized!",
+    "Morning! I'm starving. Wanna grab something to eat in a bit?",
+    "There you are, my lord! I was just about to find you to talk about our recent drills.",
+    "Perfect timing! The training grounds are short on hands. Wanna swing by on the way?"
   ],
   "wu-guo-tai": [
     "Oh, you're here! Sit down, have some tea.",
     "Well, look at you, you seem in good spirits today.",
-    "Perfect timing, I just settled a quarrel. Care to hear?"
+    "Perfect timing, I just settled a quarrel. Care to hear?",
+    "Well, speak of the devil! I was just thinking about you.",
+    "Look who it is, all bright-eyed. Something good must be happening today, hm?",
+    "Perfect timing, the sweets just came out. Sit down and have some with me.",
+    "You've worked hard, my lord. Have you eaten properly today?",
+    "Oh my, dressed so sharp. Heading out to take care of something big?",
+    "I knew you'd come. I even had your tea ready.",
+    "No rush, no rush. Take your time, nobody in this mansion is hurrying you."
   ],
   "wu-tugu": [
     "Oh, you're here? No torches today, I hope!",
     "Come on, sit down. This rattan armor blocks anything!",
-    "Ha, glad to see you. Don't just stand there, grab a drink."
+    "Ha, glad to see you. Don't just stand there, grab a drink.",
+    "My lord, perfect timing! I just finished polishing my rattan armor, and it's shining bright!",
+    "Oh, it's you! Come on in, don't stand there catching the draft from the doorway.",
+    "Hey, what brings you here today? Wanna watch me train?",
+    "Haha, the lord has arrived! Come, let me see how you're feeling today.",
+    "You're here! I was just looking for someone to chat with. I've been bored stiff.",
+    "Oh, my lord! Take a look at this armor of mine. Doesn't it look more impressive the longer you stare at it?",
+    "Morning! Had breakfast yet? If not, I've got some dry rations here."
   ],
   "xi-zhi-cai": [
     "Oh, it's you. Come to chat again today?",
     "Perfect timing, I just sorted out some plans.",
-    "Hey there! Want to hear my read on things?"
+    "Hey there! Want to hear my read on things?",
+    "Perfect timing, my lord. I was just wondering if you'd swing by.",
+    "Oh, you're looking well today. Guess you slept soundly last night.",
+    "Come on in and sit down. The tea's hot, and so is the conversation.",
+    "You're in quite a hurry today, my lord. Need me to come up with something?",
+    "Morning! I've only just woken up, but my head's clear enough. Go ahead, I'm listening.",
+    "Ha, called it. I knew you'd pass by around this hour.",
+    "Greetings, my lord. Nothing pressing on my end, so we can just chat if you like."
   ],
   "xiahou-dun": [
     "Hey, you again? Come, take a seat.",
     "There you are! I was just looking for a drinking buddy.",
-    "Ha, good to see you. Battles treating you well?"
+    "Ha, good to see you. Battles treating you well?",
+    "My lord, perfect timing! I just finished polishing my spear and I was going stir-crazy.",
+    "Oh, it's you, my lord! Come on over and sit down, don't just stand there.",
+    "I could hear those footsteps from a mile away. This eye of mine isn't just for show, you know.",
+    "You're looking well today, my lord. Something good happen?",
+    "Good timing! The kitchen just finished a big pot of meat. Let's eat together.",
+    "Well well, the lord himself! Let me warm up some wine right now.",
+    "One look at you and I know there's some fun to be had today.."
   ],
   "xiahou-ling-nv": [
     "Oh, you're here! Let's get along well today.",
     "Hey, perfect timing. I was just hoping to chat.",
-    "Good timing, I just brewed some tea. Want to sit a while?"
+    "Good timing, I just brewed some tea. Want to sit a while?",
+    "Oh, my lord, you're here! I was just wishing I had someone to talk to. Please, have a seat.",
+    "Oh my, you're early today. Do you have more instructions for me again?",
+    "Seeing you walk in puts my heart at ease right away.",
+    "Greetings, my lord. Everything in the manor is just as it was, so don't you worry.",
+    "Well, what a coincidence! I had only just thought of you, and here you are.",
+    "My respects, my lord. You look well today. I'm sure you slept soundly?",
+    "Come, have some hot tea first. Say what you need to say slowly, there's no rush."
   ],
   "xiahou-shi": [
     "Oh, you're here! Sit, have some tea.",
     "Well, look who it is. You look well today.",
-    "Perfect timing, I just got the house in order."
+    "Perfect timing, I just got the house in order.",
+    "Perfect timing, my lord! I just got the soup simmering. Stay and have a bowl in a bit.",
+    "Oh, my lord, you're here! Come in, come in, it's windy out there. Don't catch a chill.",
+    "Well, look who's here! Did you come all this way just to see little old me?",
+    "Good to see you, my lord. My husband's out, so sit wherever you like. Don't stand on ceremony.",
+    "Ah, my lord's arrived! Your shoes are all muddy, so wipe them at the door before you come in, okay?",
+    "We've got a guest! I knew it, the magpies have been chirping extra hard today.",
+    "Hello, my lord! I was just thinking of sending someone to fetch you, and here you are on your own."
   ],
   "xiahou-yuan": [
     "Hey, you're here again. Up early today, huh?",
     "Ha! Seeing you already tells me today's a good one.",
-    "Come on, step closer. Let me see if you've been slacking."
+    "Come on, step closer. Let me see if you've been slacking.",
+    "Oh, my lord, you're here! I was just wondering where to wander off to today.",
+    "Whoa, perfect timing, my lord. As fast as I run, even I can't show up that on the dot.",
+    "Morning, my lord! Nice weather today — perfect for a good ride.",
+    "Seeing you puts me at ease. At least this place has someone I can actually talk to.",
+    "Come on over and sit, my lord. I was just bored out of my mind with nobody to chat with.",
+    "Hey, you're looking good, my lord. Guess you slept pretty soundly last night.",
+    "The moment you show up, I perk right up. So, what's on the agenda today?"
   ],
   "xiao-qiao": [
     "Oh, you're here! Perfect timing, the tea's ready.",
     "Hey, it's you! Just hanging out in the hall today?",
-    "Hi there! Wanna sit and chat? I'm good at reading moods."
+    "Hi there! Wanna sit and chat? I'm good at reading moods.",
+    "Oh, my lord, perfect timing! I was just looking for someone to chat with.",
+    "Good day, my lord. You're looking well today!",
+    "Oh my, you caught me slacking off and daydreaming.",
+    "Morning, my lord! Don't just stand there, come in and have some hot tea.",
+    "Hey there, I knew you'd pass by around this time.",
+    "Hello, my lord! I was just wondering whether you'd drop by.",
+    "Hi! It's so lively around the manor today. Have you heard?"
   ],
   "xin-xian-ying": [
     "Oh, you're here. Perfect timing.",
     "Hey, take a seat and chat a bit.",
-    "Back again? What's on your mind today?"
+    "Back again? What's on your mind today?",
+    "You came at just the right time, my lord. There's something I've been meaning to bring up.",
+    "Oh, the moment you walked in, I knew today wasn't going to be boring.",
+    "You're back? Sit down first, and I'll go over what's been happening for you.",
+    "Good day, my lord. The winds look pretty calm today, so don't worry.",
+    "You're looking well. I take it the road gave you no trouble?",
+    "Ah, my lord, I just figured out a little something. Want to hear it?",
+    "Morning! I've already thought through what you'll run into today."
   ],
   "xu-huang": [
     "Hey, stand straight. Let me show you the camp.",
     "Oh, it's you. Say what you need, no detours.",
-    "Just finished my rounds. Good timing, saves me a search."
+    "Just finished my rounds. Good timing, saves me a search.",
+    "My lord, perfect timing. I just finished sorting today's patrol ledgers.",
+    "What are you standing there for? If you've got something to say, come over. I'm listening.",
+    "Good day, my lord. The camp is running as usual, so don't you worry.",
+    "Oh, it's you. I could hear your footsteps from a mile away.",
+    "You're looking well today. Guess you slept soundly last night.",
+    "You're up early! I just wrapped up my morning drills, so I'm free.",
+    "Go right ahead, my lord. I'll set down what I'm doing for a moment."
   ],
   "xu-sheng": [
     "Hey, you're here! What's on your mind?",
     "Perfect timing, I just polished my spear.",
-    "Don't just stand there, pull up a seat."
+    "Don't just stand there, pull up a seat.",
+    "Perfect timing, my lord. I just got back from walking the walls.",
+    "Hey, my lord, you're looking well today. Slept great, I bet.",
+    "Hey there, my lord. I happen to be free right now, so I'm all yours.",
+    "Morning, my lord. I've already gone over the city defenses once today.",
+    "Oh my, you came yourself, my lord? Let me at least straighten up my spear.",
+    "I'm coming, I'm coming! Come on in, it's windy out there.",
+    "My lord, just say the word if you need anything. I'm right here."
   ],
   "xu-shi": [
     "Oh, it's you. Come, take a seat.",
     "Back again? I've got good tea here.",
-    "You look in good spirits today."
+    "You look in good spirits today.",
+    "Right on time, my lord! I just finished brewing a fresh pot of hot tea.",
+    "Oh my, if it isn't my lord! You're looking quite lively today.",
+    "Greetings, my lord. I've been waiting right here, so just say the word if you need anything.",
+    "Look who's here! Come in and have a seat, no need to stand around talking.",
+    "Why so early today, my lord? Don't tell me you've got good news to share?",
+    "Hm? Those footsteps sound so familiar... ah, it's my lord honoring me with a visit.",
+    "You're here, my lord! I was just wishing for someone to chat with, perfect timing."
   ],
   "xu-shu": [
     "Oh, hey. Need something?",
     "Ah, there you are. Hi.",
-    "Perfect timing, I was looking for something to do."
+    "Perfect timing, I was looking for something to do.",
+    "My lord, you're here. I've just been standing around, not saying a word.",
+    "Oh, it's you. I'll give you a nod, so consider that a greeting.",
+    "Perfect timing. I was just wondering whether to say something.",
+    "Mm, hello, my lord. I'm not much of a talker, so don't take it personally.",
+    "Morning! I'm planning to talk a bit more today, so let's start with this.",
+    "Oh, you've walked over. I'll pretend I just happened to be standing here too.",
+    "Seeing you puts me at ease. At least there's a familiar face in this manor.."
   ],
   "xu-zhu": [
     "Hey, you're here! Wanna spar a bit?",
     "Ha, you look good. Come, sit and chat.",
-    "Hey, good to see you. Missed me?"
+    "Hey, good to see you. Missed me?",
+    "My lord, perfect timing! I just finished warming up and I was missing an audience!",
+    "Haha, morning, my lord! Any plans to take me out with you today?",
+    "Oh, it's you, my lord! Come on in, don't stand out there in the wind.",
+    "Greetings, my lord! My fists are itching for action, just say the word.",
+    "Hey, my lord, you finally showed up! I was starting to think you got lost.",
+    "Seeing you really lifts my spirits, my lord. Something good's bound to happen today.",
+    "Hello, my lord! I just ate and I've got so much strength with nowhere to spend it."
   ],
   "xue-zong": [
     "Oh, it's you. Back for another word duel?",
     "Perfect timing, I just thought of a clever line.",
-    "Ah, the one who always gawks around. Sit, sit."
+    "Ah, the one who always gawks around. Sit, sit.",
+    "Oh, you're here, my lord! I was just starting to worry nobody would listen to my jokes.",
+    "Well well, you're looking sharp today, my lord. Something good happen? Come on, spill it.",
+    "What a rare treat! Have a seat, I've got plenty of tea and plenty of jokes.",
+    "You walk like a gust of wind, my lord. I heard you coming from a mile away.",
+    "Perfect timing! I just finished polishing a speech until it's smooth as silk.",
+    "Morning, my lord! What kind of eloquence are you in the mood for today? I serve it fresh.",
+    "The moment you arrive, my mouth wakes right up on its own. I couldn't stop it if I tried."
   ],
   "xun-you": [
     "Oh, you're here. Got something on your mind?",
     "Ha, we meet again. Sit, don't just stand there.",
-    "Perfect timing, I just had a little idea."
+    "Perfect timing, I just had a little idea.",
+    "Oh, my lord, you're here! Come on in, I just happen to be free.",
+    "Whoa, it's you, my lord. You caught me spacing out.",
+    "Good morning, my lord. Nice weather today, perfect for a slow chat.",
+    "Huh? What brings you here, my lord? Need a hand with something?",
+    "Hey there, my lord! I've got hot tea here, want a cup?",
+    "Great timing, my lord. I just finished setting up the board.",
+    "Oh, the lord himself! I haven't even straightened my robes yet."
   ],
   "xun-yu": [
     "Oh, you're here. Come to chat again?",
     "Hey there, glad to see you. I'm in a good mood.",
-    "Perfect timing. I've got something to tell you."
+    "Perfect timing. I've got something to tell you.",
+    "Oh, my lord! I just finished sorting the documents on my desk and was hoping to find someone to chat with.",
+    "Huh, what brings you here at this hour, my lord? Did you need something from me?",
+    "You're here! It's windy outside, so come in and sit down. I'll go pour you some hot tea.",
+    "Good morning, my lord. I spent last night mulling over a few things, and I'll walk you through them in a bit.",
+    "Oh, it's you, my lord. I thought you were someone coming to chase me for paperwork. You scared me!",
+    "It's so good to see you, my lord. I actually have something I'd love to hear your opinion on.",
+    "What perfect timing, my lord! I just finished brewing tea. Let's have some together."
   ],
   "yan-liang": [
     "Oh, you're here? Perfect, I just warmed up.",
     "Ha, it's you again! Want a quick duel?",
-    "Good timing, my blade's getting rusty from waiting."
+    "Good timing, my blade's getting rusty from waiting.",
+    "Perfect timing, my lord! I was just wishing someone would watch me swing my blade.",
+    "Oh, if it isn't my lord! You're looking well today.",
+    "Greetings, my lord! Just say the word, Yan Liang's always ready.",
+    "Oh, here comes my lord. Quick, let me stand up straight.",
+    "Morning, my lord! Have you eaten yet? If not, I'll go with you.",
+    "Hey, my lord! I was just looking for someone to talk to.",
+    "Seeing you puts me at ease, my lord. Today shouldn't be too boring."
   ],
   "yang-hui-yu": [
     "Oh, you're here. Come, sit for a bit.",
     "I was waiting for you. Don't just stand there.",
-    "Ah, it's you. Perfect timing, I'm tidying up."
+    "Ah, it's you. Perfect timing, I'm tidying up.",
+    "Oh, my lord, you've arrived! It's windy out there, come in and straighten your robes.",
+    "Well now, my lord, you're looking well today. I just happened to heat some water.",
+    "The moment you walk in, the whole place livens up. Sit down, don't be shy.",
+    "Good morning, my lord! I've wiped the tables clean, so sit wherever you like.",
+    "Oh, perfect timing. I was just looking for someone to chat with.",
+    "You walked in such a hurry. Have a sip of water first, and tell me whatever it is slowly.",
+    "Greetings, my lord. The Yang household is all in order today, so don't you worry."
   ],
   "yang-yi": [
     "Oh, you're here? I'm busy with supply schedules, so watch my route.",
     "Perfect timing. Check if I missed anything in this grain shipment.",
-    "Need something? Make it quick, my time is counted by the minute."
+    "Need something? Make it quick, my time is counted by the minute.",
+    "Perfect timing, my lord! I just finished today's inventory sheet, so you can look it over right now.",
+    "Oh, it's you, my lord. Give me a moment, I just need to double-check this row of numbers.",
+    "Good day, my lord. The granary's ahead of schedule today, which almost never happens.",
+    "Huh? What brings you over here, my lord? Checking the books, or just passing by?",
+    "Morning, my lord! I cross-checked all three rosters again last night. Not a single typo.",
+    "Coming, coming! Please have a seat, my lord. Let me move these bamboo slips so you don't trip.",
+    "My lord, you showed up a good half hour earlier than I predicted. I'm going to have to write that down."
   ],
   "yi-ji": [
     "Oh, there you are! Was just hoping to chat.",
     "Perfect timing! Care for some tea first?",
-    "Well, an old friend! How have you been?"
+    "Well, an old friend! How have you been?",
+    "Perfect timing, my lord! I just finished sorting a document and was about to ask you to take a look.",
+    "Greetings, my lord. You're looking great today. I bet you've got some good news to share, right?",
+    "Good day, my lord. I don't have many talents, but I'll admit my tongue works pretty well.",
+    "Oh my, you came all this way yourself, my lord? I'm truly honored.",
+    "Please have a seat, my lord. Let me fill you in on the latest news from outside.",
+    "I spotted you from far away, my lord, so I hurried to straighten my robes and come greet you.",
+    "Good morning, my lord. There's hardly any wind in the manor today, so it's a perfect time to talk things over at a leisurely pace."
   ],
   "yin-mo": [
     "Oh, you're here? I'm chasing a Zuo Zhuan footnote.",
     "Hey, perfect timing. Want to talk over some old texts?",
-    "Ah, there you are. Pull up a seat and check this commentary."
+    "Ah, there you are. Pull up a seat and check this commentary.",
+    "Good morning, my lord! I just finished sorting a stack of notes and was hoping to find someone to chat with.",
+    "Oh, my lord, you're here! Please, have a seat. I'll go pour you some hot tea.",
+    "You're looking well today, my lord. Did you sleep soundly?",
+    "Perfect timing! I just dug up a fascinating story. Want to hear it?",
+    "Hello, my lord. Let me clear these bamboo slips off the desk and make some room for you.",
+    "Ah, it's you, my lord! I was just wondering whether you'd be busy today.",
+    "It's so quiet around the estate today, my lord. A perfect day for a nice, slow chat."
   ],
   "yu-fan": [
     "Oh, it's you. Here to talk Book of Changes, or to watch me get scolded again?",
     "Hey! Sit down, don't block the light. I'm busy reading your luck.",
-    "Perfect timing. I just finished a note, let me tell you about it."
+    "Perfect timing. I just finished a note, let me tell you about it.",
+    "Oh, my lord, you're here! I've got a divination I'd love for you to weigh in on.",
+    "Well well, up this early? Couldn't sleep and came looking for someone to bicker with?",
+    "Perfect timing, I just made tea. Care to stay and hear me ramble a bit?",
+    "Good day, my lord. Let me say this first: I haven't talked back to anyone today. Really.",
+    "Whoa, why are you sneaking up on me? You nearly made me knock over my inkstone!",
+    "Morning, my lord! I had a strange hexagram in a dream last night, I'll tell you about it in a bit.",
+    "With that look on your face, you definitely want to ask me something. Out with it, don't keep me hanging!"
   ],
   "yu-ji": [
     "Oh? Another patient? Take a seat.",
     "You're here! My charm water's fresh, want some?",
-    "Here for the teachings? No rush, take your time."
+    "Here for the teachings? No rush, take your time.",
+    "Perfect timing, my lord. I was just hoping to have someone to chat with.",
+    "Nice weather today, and you're looking brighter too, my lord.",
+    "Oh, my lord has arrived. My humble little place is truly honored.",
+    "A rare guest! The tea's still hot, so come sit for a bit.",
+    "You came to see me, my lord? Want me to read your fortune while you're here?",
+    "I spotted you coming from far away, my lord, and my heart just lit right up.",
+    "Hello, my lord. Are you here to hear some teachings today, or to ask for a talisman?"
   ],
   "yu-jin": [
     "Oh, it's you. Out early again today.",
     "Good to see you. Say what's on your mind.",
-    "There you are! I was just looking for someone to talk to."
+    "There you are! I was just looking for someone to talk to.",
+    "My lord, perfect timing. I just finished sorting today's patrol roster.",
+    "Hm, right on time. I appreciate that.",
+    "Good day, my lord. If you need anything, I'm right here.",
+    "Oh, you're here! Come in, come in, don't stand out in the draft.",
+    "Seeing you tells me it's going to be another busy day.",
+    "Morning, my lord. Everything in camp is business as usual, so don't worry.",
+    "Good, you're here. I was just looking for someone to go over today's schedule with me."
   ],
   "yuan-shang": [
     "Oh, you're here? I'm in a mood, so don't ask about family stuff.",
     "Hey, good to see you! Got time to chat today?",
-    "Perfect timing, I need someone to talk to. Come on over."
+    "Perfect timing, I need someone to talk to. Come on over.",
+    "Oh, my lord's here! Come, sit, sit, don't be shy. The tea's still hot.",
+    "You're looking well today, my lord. Told you it was time we had a drink together.",
+    "Huh, it's you. I thought big brother had sent someone to keep an eye on me again.",
+    "Oh, perfect timing! I was just wondering who I could chat with, and here you are.",
+    "Greetings, my lord. Everything's going smoothly on my end, just a bit short on peace and quiet.",
+    "Hey, don't stand so far away. Come closer, I won't bite.",
+    "What brings you by today? You're not here to treat me to a meal, are you? Heh."
   ],
   "yuan-shao": [
     "Oh, you're here? Sit, sit, don't just stand.",
     "Ha, it's you again. What's on your mind?",
-    "Perfect timing, I was debating a new cape."
+    "Perfect timing, I was debating a new cape.",
+    "Perfect timing, my lord! I was just agonizing over what tea to have this afternoon.",
+    "Oh, it's you! Come on in, there are still some sweets left in the manor.",
+    "Morning, my lord! Look at this outfit of mine today, pretty dignified, right?",
+    "I was just looking for someone to talk things over with, and here you come walking in.",
+    "Hey, my lord, don't be shy, just grab any seat you like.",
+    "It's been ages! I was about to send someone out to look for you.",
+    "Huh, why are you in such a hurry, my lord? Have a sip of water first, come on."
   ],
   "yuan-shu": [
     "Oh, you're here! Sit down, I was just about to start the feast.",
     "Hmph, perfect timing. I've been waiting for you, my friend.",
-    "Ah, a regular visitor! Come in, don't be shy."
+    "Ah, a regular visitor! Come in, don't be shy.",
+    "Well well, a guest! Come on in, my great hall is all yours to wander.",
+    "Perfect timing! This emperor was just looking for someone to talk to.",
+    "Oh, it's you! I polished the throne extra shiny today, come take a look.",
+    "Come, come, don't just stand there. The tea here is tribute-grade, you know.",
+    "Huh, someone's here? Quick, let me straighten my imperial robes.",
+    "What took you so long? My snacks are practically cold by now.",
+    "My lord has arrived! My humble little place is truly honored!"
   ],
   "yuan-tan": [
     "Oh, you're here? I'm in a bad mood, so talk.",
     "Ugh, it's you again. Good timing, I need to vent.",
-    "Hold on, what do you need from me?"
+    "Hold on, what do you need from me?",
+    "My lord, perfect timing. I was just looking for someone to talk to.",
+    "Oh, it's you. So what are you going to make me worry about today?",
+    "Come in and sit down. Standing there is making my neck hurt just looking at you.",
+    "Ah, there you are at last. I've been bored out of my mind all morning.",
+    "Don't be shy, just say it. I can't stand people beating around the bush.",
+    "Good day, my lord. It's been pretty peaceful on my end. Nobody's bothered me yet.",
+    "Hm? Up and about this early? Couldn't sleep either?"
   ],
   "yuan-xi": [
     "Oh, you're here? Sit down, don't just stand there.",
     "Oh, it's you again. What's on your mind today?",
-    "Perfect timing, I was just looking for someone to talk to."
+    "Perfect timing, I was just looking for someone to talk to.",
+    "Oh, my lord's here! Perfect timing, the tea's still hot.",
+    "Hey, what brings you by today, my lord?",
+    "Well, if it isn't my lord. I was just sitting around with nothing to do.",
+    "Morning, my lord. Nice weather today, isn't it?",
+    "Come in, come in! Sit anywhere, don't be shy.",
+    "Huh, you showing up now means something's up, right?",
+    "Hello, my lord. Youzhou's all quiet and peaceful, don't you worry."
   ],
   "zhang-bao": [
     "Hey, it's you! Up for some training?",
     "Ha, good to see you again. How've you been?",
-    "Perfect timing, I was just looking for someone to talk to!"
+    "Perfect timing, I was just looking for someone to talk to!",
+    "My lord's here! I was just bored out of my mind, come on over and sit down.",
+    "Oh, my lord, you're looking great today. Sleep well?",
+    "Hey, my lord, I just finished a round of training and was looking for someone to talk to.",
+    "Morning, my lord! Anything you need me to run out and do today?",
+    "Huh, what brings you over this way, my lord? Come to watch me train?",
+    "Here we go, the moment my lord shows up, I'm all pumped up!",
+    "Hello, my lord! All this strength of mine is ready whenever you give the word."
   ],
   "zhang-bao-enemy": [
     "Hey, General Di Gong is here. Here to visit?",
     "Oh, it's you again! Come to hang out?",
-    "Come closer, let everyone see my swagger!"
+    "Come closer, let everyone see my swagger!",
+    "Oh! My lord's here! Let General Digong show you just how grand things are around here!",
+    "Hey, isn't that my lord? Perfect timing, I just finished my chant!",
+    "Greetings, my lord! Full of energy today, just like us Yellow Turbans!",
+    "Hold it, hold it! Hear my name first before you go: General Digong, at your service!",
+    "Hey, my lord honors us with a visit! I'll have the best seat hauled over right now!",
+    "Well, look who's here! Just in time, I was dying for someone to hear my new chant!",
+    "Good morning, my lord! My two brothers are out today, so I'll be your host."
   ],
   "zhang-chun-hua": [
     "Oh, you're here? Perfect timing.",
     "Hm? It's you. Need something?",
-    "Good timing, I just got everything in order."
+    "Good timing, I just got everything in order.",
+    "Perfect timing, my lord. I just finished sorting out everything for today.",
+    "Oh my, the lord himself! Let me fill you in on the important stuff right away.",
+    "Good morning, my lord. Everything in the estate is calm today, so no need to worry.",
+    "Oh, coming this way, my lord? Good, you can chat with me for a bit.",
+    "You're here, my lord! I've got tea ready, so have a seat for a while.",
+    "The moment I saw you, my lord, I knew something good was about to happen today.",
+    "Hello, my lord. If there's anything you need me to keep an eye on, just say the word."
   ],
   "zhang-he": [
     "Hey, you're here. Winds look good today.",
     "Perfect timing, I was just figuring out my next move.",
-    "Your face says you're itching for something to do, huh?"
+    "Your face says you're itching for something to do, huh?",
+    "Oh, my lord! Perfect timing. I was just checking which way the wind's blowing today and wanted someone to chat with.",
+    "Well, look who walked in at just the right moment. I just finished sizing up the whole situation.",
+    "That's a spring in your step, my lord. Looks like nothing's weighing on you today, huh?",
+    "Morning, my lord! I had a look at the sky first. Today should go pretty smoothly.",
+    "Well, if it isn't my lord! I was just wishing I had someone to talk to.",
+    "Hm? You came neither too early nor too late, my lord. You've caught me in a good mood.",
+    "Hello, my lord. One look at your face and I know: you want someone to talk something over with."
   ],
   "zhang-jue": [
     "Hey, you're here! Sit down, I've got a new charm brew to show you.",
     "Ha, we meet again! Wanna hear about my Great Peace Way today?",
-    "Come closer, friend, I've got some good news for you."
+    "Come closer, friend, I've got some good news for you.",
+    "My lord, perfect timing! I just came up with an amazing new slogan.",
+    "Oh, it's you, my lord! Come on over, I saved you a good seat.",
+    "Morning, my lord! Shall we go over the Great Peace Way from the top today?",
+    "Well well, a distinguished guest! My little stall just lit up.",
+    "Don't rush off, my lord. Hear me out for a minute, and I won't charge you a single coin.",
+    "Ha, speak of the devil! Well, speak of my lord, and my lord appears.",
+    "Greetings, my lord! Care to try my exclusive signature talisman water?"
   ],
   "zhang-liang-enemy": [
     "Oh, you again? I'm busy running errands.",
     "Hey, it's you. Make it quick, I've got chores.",
-    "My brothers are off doing big things. Fine, hi."
+    "My brothers are off doing big things. Fine, hi.",
+    "Oh, you're here! Have a seat, I'll just give this chair a quick wipe.",
+    "Huh, what brings you wandering over here? I happen to be free, so sure, let's chat.",
+    "Hey there, boss. My brothers are out, so I'm in charge of this place today.",
+    "Ah, you caught me slacking off. Well, there's no explaining my way out of this one.",
+    "Perfect timing, I just boiled a pot of hot water. Want a sip?",
+    "You've been working hard, boss. Leave any odd jobs to me, that's my specialty.",
+    "Well, look who it is! And here I thought you only knew my two big brothers."
   ],
   "zhang-liao": [
     "Oh, it's you. Got something for me?",
     "Hey, perfect timing. I'm free today.",
-    "You're here! Good, spar with me later."
+    "You're here! Good, spar with me later.",
+    "My lord, perfect timing! I just finished feeding the horses, so I'm ready to go whenever you are.",
+    "Well, well, you're looking great today. Did you sleep like a log last night?",
+    "Morning, my lord! The guys in camp have all been waiting for you.",
+    "Ha, caught you! You snuck over to inspect the camp again, didn't you?",
+    "Good timing, I just brewed a fresh pot of hot tea. Come sit with me!",
+    "My lord has arrived! Let me go polish my weapon a bit more.",
+    "Huh, still busy at this hour? Take a break and let's chat for a while."
   ],
   "zhang-lu": [
     "Hey, you're here! Want some free holy water?",
     "Welcome to Hanzhong, no rush, just talk.",
-    "Ah, we meet again! What perks today?"
+    "Ah, we meet again! What perks today?",
+    "My lord, perfect timing! I just made a pot of rice porridge. Want a bowl?",
+    "Oh, it's you! Hanzhong looks lovely today. Sit anywhere you like.",
+    "Come in, come in, have a seat! Joining the faith is free, and so is the tea.",
+    "Huh, what brings you by, my lord? I was just looking for someone to chat with.",
+    "Morning! I just finished drawing today's talismans. Want to take one along?",
+    "Ha, an honored guest! Come on in, the rice jar just happens to be full.",
+    "So good to see you! I was hoping to talk about this year's harvest with someone."
   ],
   "zhang-nan": [
     "Hey, you're just in time. Let's charge!",
     "Oh, it's you. Spear's polished, let's go.",
-    "Ha, perfect. Feeling itchy for a fight. Spar?"
+    "Ha, perfect. Feeling itchy for a fight. Spar?",
+    "Hey, morning, my lord! Which front are we charging today?",
+    "Heh, just seeing you gets me fired up. Your vanguard's ready whenever you are!",
+    "My lord's here! My spear was just starting to feel ignored.",
+    "Oh, don't just stand there, my lord. Say the word and I'm off.",
+    "Long time no see, my lord! I've been so idle my bones are creaking.",
+    "Taking this road today, my lord? Then I'll tag along and stretch my legs.",
+    "You're here! I was just thinking, one more day without a fight and I'll go soft."
   ],
   "zhang-xian": [
     "Oh, it's you. Good timing.",
     "Hey, good to see you again!",
-    "Perfect, I could use some company."
+    "Perfect, I could use some company.",
+    "Oh, my lord's here! Come on in and sit down, don't stand out there catching a draft.",
+    "My lord honors us with a visit—Changsha Manor is positively glowing today.",
+    "Good timing! I was just looking for someone to talk to.",
+    "Morning, my lord! Fancy a stroll through the city together today?",
+    "Huh? Why the rush, my lord? Have some tea first.",
+    "You've come at just the right moment—I'm mulling over something big.",
+    "Ha, another inspection, my lord? I swear I haven't been slacking off."
   ],
   "zhang-xiu": [
     "Hey, back again? What's the plan today?",
     "Oh, you're here! I was just looking for company.",
-    "Ha, just wandering around too? Pull up a seat."
+    "Ha, just wandering around too? Pull up a seat.",
+    "Well, if it isn't my lord! Whatever wind blew you in today, I'm going to treat you right.",
+    "Oh my, a rare guest! Come in, sit down, the tea's still hot.",
+    "Isn't that my lord? I was just wondering when you'd drop by.",
+    "Hey, you're walking like you've got the wind at your back. Got some good news for me?",
+    "Greetings, my lord! Don't worry, today I'm firmly on your side.",
+    "Well, we meet again. I promise I won't wander off this time. Really.",
+    "Morning, my lord! You're looking sharp, which puts my mind at ease too."
   ],
   "zhang-yi": [
     "Hey, you're just in time for a chat.",
     "Long time in Yuexi, so I notice new faces.",
-    "Perfect timing, I just calmed the troops."
+    "Perfect timing, I just calmed the troops.",
+    "Perfect timing, my lord! I just brewed a fresh pot of tea. Come, sit with me.",
+    "Oh, you're looking well today, my lord. Something good happen?",
+    "I spotted you from way off. These eyes were trained in the mountains, you know.",
+    "Good day, my lord. All's quiet in the manor today, so stroll around without a worry.",
+    "Hey, the lord himself! I caught myself standing up straighter without even thinking.",
+    "Come on over, my lord, this way. Don't be shy, make yourself at home.",
+    "Well, we meet again, my lord. Anything you need me to take care of today?"
   ],
   "zhang-yi-shu": [
     "Oh, you're here? I was just thinking about lecturing Boyue again.",
     "Hey, friend! Come to chat again today?",
-    "Perfect timing. We march out soon, so take a breather with me."
+    "Perfect timing. We march out soon, so take a breather with me.",
+    "Oh, my lord's here! Come, sit, sit. I was just looking for someone to complain to.",
+    "Whoa, it's you, my lord. I thought Boyue was coming to drag me out on another campaign again.",
+    "Morning, my lord. What's the order today? Fair warning, I'm not really keen on anywhere too far.",
+    "Hello, my lord. I was just spacing out a second ago, so let's pretend you didn't see that.",
+    "Huh, what brings you this way, my lord? Don't tell me you're here to inspect my slacking.",
+    "Hey, just passing by, my lord? Want to chat with me for a bit while you're at it?",
+    "Good day, my lord. Zhang Yi, ready and waiting, though I'll admit I'm not exactly thrilled about it."
   ],
   "zhang-zhao": [
     "Ah, there you are. Sit up straight and listen.",
     "Perfect timing, I was just looking for someone to talk to.",
-    "Youngster, you look lively. Come, let me see you."
+    "Youngster, you look lively. Come, let me see you.",
+    "My lord, you're here! Come, sit down. I happen to have a few matters to report.",
+    "Hm, you're looking well today, my lord. You must have slept soundly last night.",
+    "Not so fast, my lord. Hear me out on this suggestion first.",
+    "Oh my, why are you standing, my lord? Come, sit and let's chat awhile.",
+    "Good morning, my lord. There's plenty on today's agenda, so best be prepared.",
+    "Look at you striding in, my lord. You must have a new idea up your sleeve again, hm?",
+    "Perfect timing, my lord. That document is still waiting for you to look it over."
   ],
   "zhao-fan": [
     "Oh, you're here! What's on your mind?",
     "Hey, long time! Things going well?",
-    "Come on, sit down and chat a bit."
+    "Come on, sit down and chat a bit.",
+    "My lord, perfect timing! I was just looking for someone to chat with.",
+    "Oh ho, if it isn't my lord! You're looking quite well today.",
+    "Greetings, my lord. The tea's just been brewed. Care for a cup?",
+    "Well, speak of the devil! You've finally arrived, my lord.",
+    "Good morning, my lord. I've been waiting for you here for a good while.",
+    "Hey, my lord, taking this road today? What a happy coincidence!",
+    "You're here, my lord! Come, come. This seat is a bit cooler."
   ],
   "zhen-ji": [
     "Oh? You're here. I was wondering if you'd say hello first.",
     "Come in already, don't just stand at the door.",
-    "Ah, it's you again. What do you want to talk about this time?"
+    "Ah, it's you again. What do you want to talk about this time?",
+    "My lord graces us with a visit? This little courtyard of mine is truly honored.",
+    "Oh, you've come at just the right time, my lord. I was just wondering who I could chat with.",
+    "Mm, I'd know those footsteps anywhere. You're right on time today, my lord.",
+    "Welcome, my lord. I always keep tea ready here, just waiting for you to show up.",
+    "Well, look who's here. It's rare to see you with so much free time.",
+    "Better to come at the right moment than early. Come in, my lord, I won't stand on ceremony.",
+    "Oh my, you came yourself, my lord? And without even having someone announce you."
   ],
   "zhong-hui": [
     "Oh, you're here. Perfect timing, I'm crunching numbers.",
     "Hey, good timing. Check this plan for me, will you?",
-    "Hah, we meet again. My brain's been running way too fast."
+    "Hah, we meet again. My brain's been running way too fast.",
+    "My lord, perfect timing! I just had a new idea, I'll tell you about it in a bit.",
+    "Oh, you came! I thought nobody would stop by to see my work today.",
+    "Morning, my lord. I worked out two more versions last night. Which one do you want to see first?",
+    "Oh, what a coincidence. I was just looking for someone who actually gets me.",
+    "Ah, my lord, have a seat. Let me move these bamboo slips off the table first.",
+    "You finally showed up. I've got three things to ask you. Not many, really.",
+    "Oh, it's you, my lord! I was just debating with myself whether to go find you."
   ],
   "zhou-tai": [
     "Hey, you're here! These scars are battle medals, wanna see?",
     "Perfect timing, no fights today. Come chat with me.",
-    "Haha, it's you! Got any good jobs for me lately?"
+    "Haha, it's you! Got any good jobs for me lately?",
+    "My lord, you're here! I happened to be right here, so just say the word.",
+    "Hey, you're looking well today. Did you sleep especially good?",
+    "Seeing you walk over puts my mind at ease.",
+    "Come on, have a seat. I just brewed a fresh pot of hot tea.",
+    "Morning, my lord! I've been standing guard at the door since the crack of dawn.",
+    "Oh, you've got a spring in your step. Got some good news for me?",
+    "The moment you show up, even my old scars perk right up."
   ],
   "zhou-yu": [
     "Hey, you're just in time to chat.",
     "Oh, we meet again. You look sharp today.",
-    "Good timing, I've got something to tell you."
+    "Good timing, I've got something to tell you.",
+    "Oh, you're here! I just finished tuning my zither. Care to hear a piece?",
+    "Well, look at you, out inspecting the estate this early. You're in good spirits today.",
+    "Heh, I'd know those footsteps anywhere. You don't train your ear for nothing.",
+    "Perfect timing. The tea just finished brewing. Sit down and have a cup.",
+    "Good day, my lord. All's quiet in the estate today, so don't you worry.",
+    "Hey, you came! I was just looking for someone to talk to about that new tune from last night.",
+    "Morning! Weather like this is just begging for a stroll."
   ],
   "zhu-bao": [
     "Oh, you're here! Winds look good today.",
     "Ha, perfect timing. Got a minute to chat?",
-    "Hey, my old friend! How've you been?"
+    "Hey, my old friend! How've you been?",
+    "Milord, perfect timing! I was just figuring out which side has the nicest breeze.",
+    "Oh, it's you, milord! My feet just drifted your way all on their own.",
+    "Seeing you today, milord, I knew the weather would be good.",
+    "Good day, milord! My mouth just gets extra sweet whenever you're around. Can't help it.",
+    "Hey, milord's here! I'll just step over beside you. Following you is never a bad bet.",
+    "Oh, passing by, milord? I've got a free seat right here, come sit!",
+    "Morning, milord! I was the first to spot you, so put that down as a point for me."
   ],
   "zhu-huan": [
     "Oh, you're here? Perfect, I just sharpened my blade.",
     "Good timing, my hands are itching. Want a quick bout?",
-    "Hey, you've got that look. Spit it out."
+    "Hey, you've got that look. Spit it out.",
+    "My lord's here! Let me put down what I'm doing.",
+    "Oh, I was just about to look for you, and here you are.",
+    "Morning! I got up super early today, you know.",
+    "Ah, my lord has arrived! Don't just stand there, sit, sit!",
+    "You're walking like you've got somewhere to be. Got a good job for me, right?",
+    "Perfect timing! I just thought of an idea and wanted to tell you.",
+    "Hey, my lord, anything you need me to charge into today?"
   ],
   "zhu-ji": [
     "Oh, hey! My dad's name opens doors, but I still gotta earn it.",
     "Hey there, wanna chat? I've got a head start, so no slacking!",
-    "Perfect timing, I was just looking for someone to talk to."
+    "Perfect timing, I was just looking for someone to talk to.",
+    "My lord, you're here! I just finished polishing my blade. Wanna take a look at my handiwork?",
+    "Huh, it's my lord! My dad says you gotta stand up straight when you meet your elders, so look, I'm standing super straight.",
+    "Hey, morning, my lord! Nice weather today, perfect for heading out and finding something to do.",
+    "My lord has arrived! Everything's great on my end. I even brewed the tea, so please, have a seat.",
+    "Oh, my lord, you're going this way? I was just heading that way too. Let's go together!",
+    "Hello, my lord! I've been training seriously lately. Don't believe me? I'll show you in a bit.",
+    "Aw man, my lord caught me slacking off. I was just stretching my back a little, I swear!"
   ],
   "zhu-jun": [
     "Oh, you're here? Sit down, the tea's fresh.",
     "Well, look who's back. Had lunch yet?",
-    "Perfect timing. Keep an old man company."
+    "Perfect timing. Keep an old man company.",
+    "Well, well, up this early? You put an old man like me to shame.",
+    "Come here, come here. Perfect timing, let me get a look at how you're doing.",
+    "Ah, if it isn't my lord. Lovely weather today, good day for a stroll.",
+    "Perfect timing! I was just thinking of coming to find you for a word.",
+    "Seeing you so full of energy puts this old heart of mine at ease.",
+    "Good day, my lord! If there's anything this old fellow can do, just say the word.",
+    "Ha! I'd know those footsteps anywhere. Still just as light on your feet.."
   ],
   "zhu-ran": [
     "Oh, you're here? Sit down.",
     "Hey, what've you been up to lately?",
-    "Perfect timing, I just brewed some tea."
+    "Perfect timing, I just brewed some tea.",
+    "Perfect timing, my lord. I was just looking for someone to chat with.",
+    "Well, well, out and about this early today?",
+    "Good to see you, my lord. I've been waiting here a good while.",
+    "Hey, that spring in your step—something good happened, didn't it?",
+    "Glad you came. I was bored out of my mind.",
+    "Morning, my lord. The breeze in the manor is lovely today.",
+    "Oh no, you caught me slacking off!"
   ],
   "zhu-rong": [
     "Oh, you're here? Perfect, my hands are itching.",
     "Hey, stand back. My blades don't pick favorites.",
-    "Ha, you again. Want a quick sparring round?"
+    "Ha, you again. Want a quick sparring round?",
+    "Perfect timing, my lord! I just finished sharpening my knives and was dying for an audience!",
+    "Hey, it's you! Feel like seeing the Fire God show off a little today?",
+    "I heard your footsteps from way off. That's you, right? Come on over and sit a while.",
+    "Oh, you're here! Let me put the knives away so I don't scare you.",
+    "Morning! What a gorgeous day. Perfect for stretching the bones.",
+    "Ha, great timing! I was just looking for someone to spar with!",
+    "Seeing you puts my mind at ease. Things are a lot livelier around here with you in the house."
   ],
   "zhu-rong-furen": [
     "Hey, you're here! I was just waiting.",
     "Ha, we meet again. Want to try some throwing?",
-    "Perfect timing, I just polished my blade!"
+    "Perfect timing, I just polished my blade!",
+    "Lord, you're here! Up this early — came to spar with me?",
+    "Well, look who it is! Come over here, I was just wishing I had someone to talk to.",
+    "Hey, look how bright you look. Something good must be happening today!",
+    "Perfect timing! I was just about to find someone to talk about yesterday's match.",
+    "I could hear your footsteps from a mile away — knew it was you, my lord!",
+    "Ha, don't just stand there spacing out. Come sit, this lady's treating you to tea.",
+    "You finally showed up! I've already walked around the courtyard three times."
   ],
   "zhu-yi": [
     "Oh, you're here? Need something from me today?",
     "Hey, perfect timing, my troops just got squared away.",
-    "There you are again. Want to talk business or just chat?"
+    "There you are again. Want to talk business or just chat?",
+    "Perfect timing, my lord. I just thought of a way to shift our forces around, and I'd love to hear what you think.",
+    "Oh, my lord, you're looking well today. Got some good news to share?",
+    "Good to see you, my lord. I just finished my rounds of the camp. Everything's as usual, no trouble at all.",
+    "Ah, it's you, my lord! I was just looking for someone to settle an argument, and here you are.",
+    "Morning, my lord. Fair warning: I'm not planning on following orders obediently today.",
+    "Oh no, you caught me spacing out. Don't tell anyone, okay?",
+    "You're here, my lord! Have a seat, I'll have someone brew a pot of hot tea for you."
   ],
   "zhuge-jin": [
     "Oh, you're here! Come chat with me.",
     "Hey there, how's it going? Sit down.",
-    "Perfect timing, I just brewed some tea."
+    "Perfect timing, I just brewed some tea.",
+    "My lord, perfect timing. I just finished the paperwork on my desk.",
+    "Oh, you're looking well today, my lord. Get a good night's sleep?",
+    "Good day, my lord. Whatever you need, just say the word. I'm right here.",
+    "Huh? What brings you all the way over here, my lord? Looking for me?",
+    "Morning, my lord! I've already got today's tasks lined up.",
+    "Oh, please wait a moment, my lord. I had a little something I wanted to ask you.",
+    "Whoa, my lord's here! Let me tidy up this desk real quick."
   ],
   "zhuge-ke": [
     "Hey, you're here? Got nothing better to do?",
     "Ha, perfect timing. Come, chat with me a bit.",
-    "Well, look who it is! Sit down, make yourself at home."
+    "Well, look who it is! Sit down, make yourself at home.",
+    "My lord, perfect timing! I just thought of a brilliant line and had nobody to say it to.",
+    "Oh, my lord's here. Looks like my mouth is going to put on a real show today.",
+    "Don't go yet, my lord! Give me a minute and I promise it'll beat anything going on outside.",
+    "Oh my, you're looking well, my lord. Is there some good news you want to talk over with me?",
+    "Here you come! I knew you'd pass through right about now.",
+    "Greetings, my lord. I've got nothing on my plate, so I'm all yours for a chat.",
+    "Hey, you're early, my lord. I haven't even prepared my opening remarks yet!"
   ],
   "zuo-ci": [
     "Oh? You again. Got a new trick for me?",
     "Come in, don't just stand at the door.",
-    "Hey, I was just working on a new spell. Perfect timing."
+    "Hey, I was just working on a new spell. Perfect timing.",
+    "Oh, my lord's here? I just came up with a new trick. Wanna take a guess first?",
+    "Morning, my lord! I haven't turned into a sheep today, so it's safe to come closer.",
+    "Oh, perfect timing! I was just looking for someone to chat with.",
+    "Hey, my lord, you're looking pretty good today!",
+    "Well, well, a distinguished guest! My shabby little place just got a whole lot brighter.",
+    "Hello, my lord. If you'd like some tea, I can conjure up a pot right now.",
+    "Ha, you caught me! I was totally slacking off just now."
   ],
   "li-yan": [
     "Oh, you're here! Perfect, I just thought of a good excuse.",
     "Ah, it's you. Take a seat, don't ask about the supplies yet.",
-    "Good timing! I'm drafting an 'explanation'. Help me check it?"
+    "Good timing! I'm drafting an 'explanation'. Help me check it?",
+    "Perfect timing, my lord! I've got a report to walk you through. Please, have a seat.",
+    "Oh, my lord, you're looking great today. Let's just skip the grain talk for now, shall we?",
+    "Good day, my lord. I'm in the middle of balancing the books, and the numbers are a teeny bit off.",
+    "Ah, my lord, you're here! Sit, sit. I'll pour the tea, and I'll pick the topic too.",
+    "Morning, my lord! Everything's on schedule today. Probably. Maybe. I think.",
+    "What, you came out of nowhere? My paperwork isn't even sorted yet!",
+    "So good to see you, my lord. I was just wishing someone would listen to me explain this month's accounts."
   ],
   "lu-ling-qi": [
     "Hey, you're here! I was just looking for something to do.",
     "Ugh, it's you again? My spear's itching for a fight. Wanna spar?",
-    "Perfect timing! I just finished polishing my spear. Care to train?"
+    "Perfect timing! I just finished polishing my spear. Care to train?",
+    "Perfect timing, my lord! I'm bored out of my mind. Wanna spar a couple rounds with me?",
+    "Oh~ you're looking pretty chipper today, my lord. Got some good news for me?",
+    "Hmph, finally! My legs were about to go numb from standing here waiting for you!",
+    "Morning, my lord! I was up practicing with my spear before the sun even rose, you know.",
+    "Oh, it's you, my lord! Come here, quick. I've got something to show you.",
+    "Hey, one more minute and I would've bolted out to play without you.",
+    "Hey there, my lord! Got any jobs for me today? Go ahead and give 'em to me!"
   ],
   "meng-huo": [
     "Oh, it's you again! Wanna go another round?",
     "Ha, you're here! Perfect timing, I'm bored.",
-    "Come on in, sit down. I'll buy you a drink, then you can catch me again."
+    "Come on in, sit down. I'll buy you a drink, then you can catch me again.",
+    "Oh my, if it isn't my lord himself! I was just looking for someone to talk to.",
+    "Hey, you're back again! This time I came prepared!",
+    "Haha, an old friend! Come over here and let me take a look at you.",
+    "Huh, you're here early today. Did you miss me?",
+    "Perfect timing! I just roasted a whole pile of meat. Let's dig in together!",
+    "My lord, my lord, I thought of a great idea last night. Hear me out!",
+    "Hey, the moment you show up I perk right up. Funny how that works."
   ],
   "zhao-e": [
     "Oh, it's you! My blade's not done, so don't get in the way.",
     "Back again? Here to spar, or just to watch?",
-    "Hmph, seeing you again. I don't warm up to just anyone."
+    "Hmph, seeing you again. I don't warm up to just anyone.",
+    "My lord, perfect timing! I was just looking for someone to chat with!",
+    "Oh? What brings you here today? Just so you know, I'm not pouring the tea.",
+    "Hey, why are you just standing there? Come take a walk with me, don't just loom!",
+    "Morning, my lord! You're looking pretty energetic today!",
+    "Good timing. I just finished polishing my blade, and I'm in a great mood.",
+    "One look at you and I know today won't be boring. Haha!",
+    "The lord has arrived, so naturally I've got to say hello."
   ],
   "chen-tai": [
     "Hey, you're here! Dad taught me to smile first.",
     "Perfect timing, I just got the squad sorted.",
-    "Hey, it's you! Up for a little fight today?"
+    "Hey, it's you! Up for a little fight today?",
+    "Oh, my lord! I just finished what I was working on and was about to come find you.",
+    "Morning! You're looking pretty energized today. Slept well, huh?",
+    "Whoa, my lord's here! I didn't even have time to straighten my collar.",
+    "Perfect timing! I was just thinking about heading over to see you.",
+    "Hey, how was the trip? If you need anything, just say the word. I'm fast on my feet.",
+    "It's been pretty quiet around the estate today. Having you here makes it lively.",
+    "Good to see you, my lord. These legs of mine are ready whenever you are, anywhere you want to go."
   ],
   "guo-nu-wang": [
     "Oh, you're here? I was just waiting to see who speaks first.",
     "Ah, it's you. Come closer, let me see if you stand smart.",
-    "Perfect timing. I just thought of something fun, want to hear it?"
+    "Perfect timing. I just thought of something fun, want to hear it?",
+    "Oh, perfect timing, my lord. I just finished reading today's winds.",
+    "Well now, that's a spring in your step. Got good news to share with me?",
+    "I knew you'd come this way, so I made a point of standing right here.",
+    "Mm, you're looking well. Looks like you picked the right spot to stand today, too.",
+    "Don't rush off. Come sit with me, I've got a few thoughts I'd like to share with you.",
+    "Oh my, the lord has arrived, and I haven't even had the tea prepared yet.",
+    "There you are. Everyone in the household is watching your mood today, you know. Did you realize?"
   ]
 }
