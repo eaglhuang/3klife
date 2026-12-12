@@ -11,8 +11,20 @@ import { COOKING_ENTRY } from './games/CookingPlay';
 import { FISH_ENTRY } from './games/FishingPlay';
 import { SMITH_ENTRY } from './games/SmithingPlay';
 import { TEA_ENTRY } from './games/TeaBrewPlay';
+// 第 5 組（醫術與買賣）
+import { HERBAL_ENTRY } from './games/HerbalPlay';
+import { ACU_ENTRY } from './games/AcupuncturePlay';
+import { BONE_ENTRY } from './games/BoneSettingPlay';
+import { MIDWIFE_ENTRY } from './games/MidwifePlay';
+import { MASSAGE_ENTRY } from './games/MassagePlay';
+import { TRADE_ENTRY } from './games/TradingPlay';
+import { STALL_ENTRY } from './games/StreetStallPlay';
+import { APPRAISE_ENTRY } from './games/AppraisalPlay';
 
-const ENTRIES: readonly SkillPlayEntry[] = [TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY];
+const ENTRIES: readonly SkillPlayEntry[] = [
+    TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
+    HERBAL_ENTRY, ACU_ENTRY, BONE_ENTRY, MIDWIFE_ENTRY, MASSAGE_ENTRY, TRADE_ENTRY, STALL_ENTRY, APPRAISE_ENTRY,
+];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 
 export function findSkillPlay(skillId: string | null | undefined): SkillPlayEntry | null {
