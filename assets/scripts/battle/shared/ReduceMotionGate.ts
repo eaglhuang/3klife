@@ -66,3 +66,8 @@ export function freezeFxTime(t: number, reduceMotion: boolean, frozenT = 0): num
 export function slamSampleTime(t: number, popSec: number, reduceMotion: boolean): number {
     return reduceMotion ? t + Math.max(0, popSec) : t;
 }
+
+/** 小兵死亡倒地後的淡出：減少動態時跳過淡出，躺完停留時間直接回收（武將維持原樣）。 */
+export function troopDeathFadeAllowed(isGeneral: boolean, reduceMotion: boolean): boolean {
+    return isGeneral || !reduceMotion;
+}
