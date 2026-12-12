@@ -1261,6 +1261,12 @@ export class BattleController {
     return this.skillDispatcher.findUnmetGeneralTacticCondition(Faction.Player, this.resolveSeedTacticId({}));
   }
 
+  /** 長按戰法說明用：戰法庫定義與施放消耗（資料來源同施放扣點，PROG-2-12025） */
+  public getTacticTooltipSource(tacticId: string | null): { def: CanonicalTacticDefinition; cost: number } | null {
+    const def = tacticId ? this.tacticDefinitionMap.get(tacticId) : undefined;
+    return def ? { def, cost: getTacticTpCost(tacticId) } : null;
+  }
+
   public seedTacticNeedsSp(): boolean {
     return GAME_CONFIG.seedTacticRequiresFullSp || !this.sortie;
   }
@@ -2118,7 +2124,6 @@ export class BattleController {
           buildAttackAction: (unit, options) => this.combatResolver.buildAttackAction(unit, options),
           damageEnemyGeneral: (attacker, svc) => this.combatResolver.damageEnemyGeneral(attacker, svc),
           resolveCombat: (attacker, defender, svc) => this.combatResolver.resolveCombat(attacker, defender, svc),
-          advanceAfterKill: (attacker, svc) => this.combatResolver.advanceAfterKill(attacker, svc),
           resolveActionResetAfterAttack: (attacker, didKill, actions) => this.combatResolver.resolveActionResetAfterAttack(attacker, didKill, actions),
           onGeneralUnitKilled: (faction, svc) => this.combatResolver.onGeneralUnitKilled(faction, svc),
           onUnitKilled: (unit, killer, svc) => this.combatResolver.onUnitKilled(unit, killer, svc),
@@ -2134,7 +2139,6 @@ export class BattleController {
           buildAttackAction: (unit, options) => this.combatResolver.buildAttackAction(unit, options),
           damageEnemyGeneral: (attacker, svc) => this.combatResolver.damageEnemyGeneral(attacker, svc),
           resolveCombat: (attacker, defender, svc) => this.combatResolver.resolveCombat(attacker, defender, svc),
-          advanceAfterKill: (attacker, svc) => this.combatResolver.advanceAfterKill(attacker, svc),
           resolveActionResetAfterAttack: (attacker, didKill, actions) => this.combatResolver.resolveActionResetAfterAttack(attacker, didKill, actions),
           onGeneralUnitKilled: (faction, svc) => this.combatResolver.onGeneralUnitKilled(faction, svc),
           onUnitKilled: (unit, killer, svc) => this.combatResolver.onUnitKilled(unit, killer, svc),

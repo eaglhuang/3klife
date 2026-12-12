@@ -1,0 +1,21 @@
+{
+  "ui.academy.challenge.iron_marathon.name": "鉄人ランニング",
+  "ui.academy.challenge.iron_marathon.desc": "疲労が 30% たまりやすい。人生を疑っても完走。",
+  "ui.academy.challenge.title.iron_marathon": "長距離鉄人",
+  "ui.academy.challenge.lone_wolf.name": "孤狼ひとり修行",
+  "ui.academy.challenge.lone_wolf.desc": "サポートカード禁止。友達は校門で手を振るだけ。",
+  "ui.academy.challenge.title.lone_wolf": "一匹狼",
+  "ui.academy.challenge.glass_body.name": "ガラスの体",
+  "ui.academy.challenge.glass_body.desc": "ケガ率 +40%、成長 +10%。割れたら接着。",
+  "ui.academy.challenge.title.glass_body": "ガラスの肝",
+  "ui.academy.challenge.slow_starter.name": "大器晩成修行",
+  "ui.academy.challenge.slow_starter.desc": "成長 -25%。亀もいつかゴールする。",
+  "ui.academy.challenge.title.slow_starter": "遅咲きの人",
+  "ui.academy.challenge.tightrope.name": "綱渡り挑戦",
+  "ui.academy.challenge.tightrope.desc": "賭け成功率 -20%、ケガ率 +15%。度胸勝負。",
+  "ui.academy.challenge.title.tightrope": "綱渡り名人",
+  "ui.academy.challenge.insomnia.name": "眠れない夜",
+  "ui.academy.challenge.insomnia.desc": "休養回復 -30%。天井を見つめて朝を待つ。",
+  "ui.academy.challenge.title.insomnia": "夜更かし",
+  "ui.academy.challenge.title.full_set": "全挑戦制覇"
+}

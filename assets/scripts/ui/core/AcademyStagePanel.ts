@@ -40,6 +40,14 @@ const FRAME_MALE = '#7DB8EC';
 const EDGE_WOOD = '#7A5C3A';
 
 @ccclass('AcademyStagePanel')
+/** 換快取貨：新的先 addRef 再放掉舊的 decRef（同一張就不動），回傳新持有者 */
+export function swapHeldRef<T extends { addRef(): unknown; decRef(): unknown }>(prev: T | null, next: T | null): T | null {
+    if (prev === next) return next;
+    next?.addRef();
+    prev?.decRef();
+    return next;
+}
+
 export class AcademyStagePanel extends Component {
     private _model: StageModel | null = null;
     private _binder: AcademyStageBinder | null = null;
@@ -52,6 +60,9 @@ export class AcademyStagePanel extends Component {
     /** 掛過按下縮放回饋的按鈕節點；面板停用時還原縮放 */
     private _pressed: Node[] = [];
     private _spin: Node[] = [];
+    private readonly _pulseScale = new Vec3(1, 1, 1);
+    private _portraitId = '';
+    private _portraitFrame: SpriteFrame | null = null;
     private _radar: AcademyRadarDraw | null = null;
     private _radarKey = '';
 
@@ -75,7 +86,9 @@ export class AcademyStagePanel extends Component {
         for (const node of this._pulse) {
             opacityOf(node).opacity = 165 + Math.round(90 * wave);
             const s = 1 + 0.018 * wave;
-            node.setScale(new Vec3(s, s, 1));
+            this._pulseScale.x = s;
+            this._pulseScale.y = s;
+            node.setScale(this._pulseScale);
         }
         for (const node of this._spin) node.angle = -this._time * 110;
     }
@@ -134,13 +147,23 @@ export class AcademyStagePanel extends Component {
         this._backing(box.node, box.w, box.h, '#8A6D46', PAPER.pageBase, 2);
         const sprite = childSprite(box.node, 'StagePortrait', null, 10, 10);
         const childId = model.childId;
-        void this._art?.portrait(childId).then((frame) => {
-            if (!frame || !sprite.isValid || this._model?.childId !== childId) return;
+        const place = (frame: SpriteFrame): void => {
             sprite.spriteFrame = frame;
             const size = frame.originalSize;
             const k = Math.min((box.w - 12) / size.width, (box.h - 12) / size.height);
             sprite.node.getComponent(UITransform)!.setContentSize(size.width * k, size.height * k);
             sprite.node.setPosition(0, -(box.h - 12 - size.height * k) / 2, 0);
+        };
+        // 同一人已載過就直接用快取的圖重排，不重新請求
+        if (this._portraitId === childId && this._portraitFrame) {
+            place(this._portraitFrame);
+            return;
+        }
+        void this._art?.portrait(childId).then((frame) => {
+            if (!frame || !sprite.isValid || this._model?.childId !== childId) return;
+            this._portraitId = childId;
+            this._portraitFrame = swapHeldRef(this._portraitFrame, frame);
+            place(frame);
         });
     }
 
@@ -281,6 +304,12 @@ export class AcademyStagePanel extends Component {
             if (!node.activeInHierarchy) up();
         });
         this._pressed.push(node);
+    }
+
+    protected onDestroy(): void {
+        // 頭像快取持有的引用在面板銷毀時放掉，避免圖庫釋放貼圖後留下黑塊
+        this._portraitFrame = swapHeldRef(this._portraitFrame, null);
+        this._portraitId = '';
     }
 
     protected onDisable(): void {

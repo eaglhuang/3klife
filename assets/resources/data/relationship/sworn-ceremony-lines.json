@@ -1,0 +1,149 @@
+{
+  "_status": "暫定",
+  "_note": "結拜誓詞（通用，每組三行，輕鬆版，非桃園原文）與結拜後依性格兩兩組合的感想（每組兩句）。文字鍵皆定義於 assets/resources/i18n/parts/SWORN.<語系>.json。",
+  "oathCount": 10,
+  "oaths": [
+    {
+      "id": "oath_01",
+      "lines": [
+        "SWORN.OATH.01.1",
+        "SWORN.OATH.01.2",
+        "SWORN.OATH.01.3"
+      ]
+    },
+    {
+      "id": "oath_02",
+      "lines": [
+        "SWORN.OATH.02.1",
+        "SWORN.OATH.02.2",
+        "SWORN.OATH.02.3"
+      ]
+    },
+    {
+      "id": "oath_03",
+      "lines": [
+        "SWORN.OATH.03.1",
+        "SWORN.OATH.03.2",
+        "SWORN.OATH.03.3"
+      ]
+    },
+    {
+      "id": "oath_04",
+      "lines": [
+        "SWORN.OATH.04.1",
+        "SWORN.OATH.04.2",
+        "SWORN.OATH.04.3"
+      ]
+    },
+    {
+      "id": "oath_05",
+      "lines": [
+        "SWORN.OATH.05.1",
+        "SWORN.OATH.05.2",
+        "SWORN.OATH.05.3"
+      ]
+    },
+    {
+      "id": "oath_06",
+      "lines": [
+        "SWORN.OATH.06.1",
+        "SWORN.OATH.06.2",
+        "SWORN.OATH.06.3"
+      ]
+    },
+    {
+      "id": "oath_07",
+      "lines": [
+        "SWORN.OATH.07.1",
+        "SWORN.OATH.07.2",
+        "SWORN.OATH.07.3"
+      ]
+    },
+    {
+      "id": "oath_08",
+      "lines": [
+        "SWORN.OATH.08.1",
+        "SWORN.OATH.08.2",
+        "SWORN.OATH.08.3"
+      ]
+    },
+    {
+      "id": "oath_09",
+      "lines": [
+        "SWORN.OATH.09.1",
+        "SWORN.OATH.09.2",
+        "SWORN.OATH.09.3"
+      ]
+    },
+    {
+      "id": "oath_10",
+      "lines": [
+        "SWORN.OATH.10.1",
+        "SWORN.OATH.10.2",
+        "SWORN.OATH.10.3"
+      ]
+    }
+  ],
+  "afterBondingByPersonalityPair": [
+    {
+      "personalities": [
+        "Loyal",
+        "Brave"
+      ],
+      "lines": [
+        "SWORN.AFTER.LOYAL_BRAVE.1",
+        "SWORN.AFTER.LOYAL_BRAVE.2"
+      ]
+    },
+    {
+      "personalities": [
+        "Loyal",
+        "Wise"
+      ],
+      "lines": [
+        "SWORN.AFTER.LOYAL_WISE.1",
+        "SWORN.AFTER.LOYAL_WISE.2"
+      ]
+    },
+    {
+      "personalities": [
+        "Loyal",
+        "Playful"
+      ],
+      "lines": [
+        "SWORN.AFTER.LOYAL_PLAYFUL.1",
+        "SWORN.AFTER.LOYAL_PLAYFUL.2"
+      ]
+    },
+    {
+      "personalities": [
+        "Brave",
+        "Wise"
+      ],
+      "lines": [
+        "SWORN.AFTER.BRAVE_WISE.1",
+        "SWORN.AFTER.BRAVE_WISE.2"
+      ]
+    },
+    {
+      "personalities": [
+        "Brave",
+        "Playful"
+      ],
+      "lines": [
+        "SWORN.AFTER.BRAVE_PLAYFUL.1",
+        "SWORN.AFTER.BRAVE_PLAYFUL.2"
+      ]
+    },
+    {
+      "personalities": [
+        "Wise",
+        "Playful"
+      ],
+      "lines": [
+        "SWORN.AFTER.WISE_PLAYFUL.1",
+        "SWORN.AFTER.WISE_PLAYFUL.2"
+      ]
+    }
+  ]
+}

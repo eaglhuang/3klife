@@ -14,7 +14,7 @@ import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFa
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { hitPushPx, hitShakeAmplitude, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadSkeletonData } from './SpineSharedAtlas';
-import { ATTACK_SPINE_CLIP, AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
+import { ATTACK_SPINE_CLIP, AttackStyle, resolveAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
@@ -215,6 +215,8 @@ export class SpineUnitOverlay {
   private readonly nodePool = new Map<string, Node[]>();
   /** 戰前預載的骨架資料（PROG-2-10078）：持有一份引用，場景內不會被資源回收；clear() 時釋放。 */
   private readonly preloaded = new Map<string, sp.SkeletonData>();
+  /** 世代號：clear() 加一。preload 的回呼只在世代未變時才寫入，晚到（離場後）的回呼直接丟棄。 */
+  private epoch = 0;
   /**
    * 多頁圖集合併（PROG-2-10270）：原始骨架資料 → 單位實際使用的合併版。節點一律用合併版（頁數少的骨架原樣回傳），
    * 每個原始資料在本疊層只取一次引用，clear() 時歸還，最後一個使用者離開才銷毀合併貼圖。
@@ -256,9 +258,13 @@ export class SpineUnitOverlay {
     ensureHitFlashMaterial(() => { /* 預熱材質：之後單位載入時不用再等 */ });
     const paths = new Map<string, UnitSpineConfig>();
     for (const config of configs) if (!this.failed.has(config.path) && !this.preloaded.has(config.path)) paths.set(config.path, config);
+    const epoch = this.epoch;
     const jobs = Array.from(paths.values()).map(config => new Promise<void>(resolve => {
       loadSkeletonData(config.path, (err, data) => {
-        if (err || !data) { resolve(); return; }
+        // 疊層已 clear（離場／再戰）：不持有引用、不預建節點，否則這份引用永遠沒人歸還
+        if (err || !data || epoch !== this.epoch) { resolve(); return; }
+        // 同路徑已有預載（兩個 preload 並行）：不重複 addRef
+        if (this.preloaded.has(config.path)) { resolve(); return; }
         data.addRef();
         this.preloaded.set(config.path, data);
         if (prewarmNodes) this.prewarmNodes(config.path, this.renderDataOf(data), 1 + (config.squad?.length ?? 0));
@@ -431,12 +437,11 @@ export class SpineUnitOverlay {
     const resolved = resolveUnitClipName(entry.config.path, action, entry.config.clips[action], has);
     if (!has(resolved)) return false;
     // PROG-2-11072：兵種攻擊檔案指定了分動作就用它（plan.clip），並套動畫倍率；沒有就照風格預設
-    const clip = action === 'attack' && attackStyle
-      ? (plan?.clip ? pickAttackClipByName(plan.clip, entry.config.clips.attack, has) : pickAttackClip(attackStyle, entry.config.clips.attack, has)) : undefined;
+    const pick = action === 'attack' && attackStyle ? resolveAttackClip(plan?.clip || ATTACK_SPINE_CLIP[attackStyle], entry.config.clips.attack, has) : null;
+    const clip = pick?.clip;
     const speed = action === 'attack' && plan ? plan.timeScale : 1;
-    // PROG-2-11202：小兵缺兵種分動作會靜默改播通用攻擊，這裡留一次紀錄
-    const wanted = clip && attackStyle ? plan?.clip || ATTACK_SPINE_CLIP[attackStyle] : null;
-    if (wanted && !has(wanted) && isSoldierSpinePath(entry.config.path)) this.clipLog.note(entry.config.path, wanted, resolved);
+    // PROG-2-11202／11985：小兵缺兵種分動作時改借同類或退回通用攻擊，每個骨架每個缺動作只記一次，並寫明原因
+    if (pick?.wanted && pick.reason && isSoldierSpinePath(entry.config.path)) this.clipLog.note(entry.config.path, pick.wanted, pick.clip.name, pick.reason);
     if (action !== 'fall' || entry.core.snapshot().action !== 'fall') {
       entry.core.play(action, clip, speed);
       const replay = action === 'attack' ? createVolleyReplay(plan?.volleys) : null;
@@ -631,6 +636,7 @@ export class SpineUnitOverlay {
     for (const done of entry.ready.splice(0)) done(success);
   }
   public clear(): void {
+    this.epoch += 1; // 先讓在途的 preload 回呼失效
     if (this.duel) { this.duel.resolve(true); this.duel = null; }
     for (const id of Array.from(this.entries.keys())) this.remove(id);
     // 整池銷毀：場景結束後不留任何閒置節點
@@ -763,7 +769,7 @@ export class SpineUnitOverlay {
     if (skinChanged) { skeleton.setSkin(skin); entry.facing = state.facing; }
     if (clipChanged) {
       if (hasClip) skeleton.setAnimation(0, name, state.clip.loop);
-      if (name !== state.clip.name || !hasClip) this.clipLog.note(entry.config.path, state.clip.name, hasClip ? name : null);
+      if (name !== state.clip.name || !hasClip) this.clipLog.note(entry.config.path, state.clip.name, hasClip ? name : null, hasClip ? `${state.action} 動作缺 ${state.clip.name}，依後備表改播 ${name}` : `${state.action} 動作缺 ${state.clip.name} 且後備表也找不到可播的動作`);
       entry.revision = state.revision;
     }
     const speed = entry.freeze > 0 ? 0 : state.animationSpeed;

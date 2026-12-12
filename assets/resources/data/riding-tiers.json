@@ -248,6 +248,773 @@
       "historicalRiders": [
         "ma-chao"
       ]
+    },
+  {
+    "id": "mount_zhaoye",
+    "name": "照夜玉獅子",
+    "bonus": {
+      "moveSpeedMul": 0.1
+    },
+    "ultimate": "zhaoye_lion_roar",
+    "obtain": [
+      "event"
+    ],
+    "note": "月夜獵馬任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_wuzhui",
+    "name": "烏騅",
+    "bonus": {
+      "chargeFirstHitDamageMul": 0.1
+    },
+    "ultimate": "wuzhui_dark_charge",
+    "obtain": [
+      "event"
+    ],
+    "note": "楚地黑馬獵捕任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_ziyan",
+    "name": "紫燕",
+    "bonus": {
+      "dodgeChance": 0.05
+    },
+    "ultimate": "ziyan_swallow",
+    "obtain": [
+      "event"
+    ],
+    "note": "市集傳聞任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_hanxue",
+    "name": "大宛汗血",
+    "bonus": {
+      "counterDamageMul": 0.15
+    },
+    "ultimate": "hanxue_sweat_gallop",
+    "obtain": [
+      "event"
+    ],
+    "note": "西域商隊護送任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_feiyun",
+    "name": "浮雲",
+    "bonus": {
+      "surviveLethalOncePerBattle": true,
+      "invulnSecAfterSurvive": 1
+    },
+    "ultimate": "feiyun_drift",
+    "obtain": [
+      "event"
+    ],
+    "note": "山脊雲霧任務",
+    "historicalRiders": []
+  },
+  {
+    "id": "mount_taxue",
+    "name": "踏雪",
+    "bonus": {
+      "moveSpeedMul": 0.06,
+      "dodgeChance": 0.06
+    },
+    "ultimate": "taxue_snow_step",
+    "obtain": [
+      "event"
+    ],
+    "note": "雪原追蹤任務",
+    "historicalRiders": []
+  },
+    {
+      "id": "mount_chiji",
+      "name": "赤驥",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "chiji_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_daoli",
+      "name": "盜驪",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "daoli_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_baiyi",
+      "name": "白義",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "baiyi_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_hualiu",
+      "name": "驊騮",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "hualiu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_lver",
+      "name": "綠耳",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "lver_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_qukuang",
+      "name": "渠黃",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "qukuang_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_yulun",
+      "name": "踰輪",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "yulun_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_shanzi",
+      "name": "山子",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "shanzi_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "周朝・周穆王；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_zhuifeng",
+      "name": "追風",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "zhuifeng_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "秦朝・秦始皇；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_niejing",
+      "name": "躡景",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "niejing_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "秦朝・秦始皇；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_zhuidian",
+      "name": "追電",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "zhuidian_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "秦朝・秦始皇；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_feihe",
+      "name": "飛翮",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "feihe_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "秦朝・秦始皇；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_tongque",
+      "name": "銅爵",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "tongque_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "秦朝・秦始皇；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_baitu",
+      "name": "白兔",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "baitu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "秦朝・秦始皇；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_chenfu",
+      "name": "晨鳧",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "chenfu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "秦朝・秦始皇；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_qianli",
+      "name": "千里馬",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "qianli_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "春秋・伯樂與秦穆公；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_quchan",
+      "name": "屈產之乘",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "quchan_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "春秋・晉獻公；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_pushao",
+      "name": "蒲梢",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "pushao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "西漢・漢武帝；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_longwen",
+      "name": "龍文",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "longwen_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "西漢・漢武帝；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_yumu",
+      "name": "魚目",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "yumu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "西漢・漢武帝；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_wusun",
+      "name": "烏孫天馬",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "wusun_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "西漢・烏孫國獻給漢武帝；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_ershi",
+      "name": "貳師天馬",
+      "bonus": {
+        "moveSpeedMul": 0.12,
+        "dodgeChance": 0.06
+      },
+      "ultimate": "ershi_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "西漢・大宛國，李廣利遠征所得；難度 5",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_fuyun",
+      "name": "浮雲",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "fuyun_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "西漢・漢文帝；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_zhebai",
+      "name": "赭白馬",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "zhebai_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "南朝宋・宋文帝；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_baitan",
+      "name": "白檀",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "baitan_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "北魏・孝文帝；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_salu",
+      "name": "颯露紫",
+      "bonus": {
+        "moveSpeedMul": 0.12,
+        "surviveLethalOncePerBattle": true,
+        "invulnSecAfterSurvive": 1
+      },
+      "ultimate": "salu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐太宗；難度 5",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_quanmao",
+      "name": "拳毛騧",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "quanmao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐太宗；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_qingzhui",
+      "name": "青騅",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "qingzhui_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐太宗；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_shifachi",
+      "name": "什伐赤",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "shifachi_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐太宗；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_teleopiao",
+      "name": "特勒驃",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "teleopiao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐太宗；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_baitiwu",
+      "name": "白蹄烏",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "baitiwu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐太宗；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_zhaoyebai",
+      "name": "照夜白",
+      "bonus": {
+        "moveSpeedMul": 0.12,
+        "surviveLethalOncePerBattle": true,
+        "invulnSecAfterSurvive": 1
+      },
+      "ultimate": "zhaoyebai_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐玄宗；難度 5",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_yuhua",
+      "name": "玉花驄",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "yuhua_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐玄宗；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_wuma",
+      "name": "舞馬",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "wuma_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・唐玄宗；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_shizicong",
+      "name": "師子驄",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "shizicong_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・武則天；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_huangbiao",
+      "name": "黃驃馬",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "huangbiao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "唐朝・秦叔寶；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_lingyun",
+      "name": "凌雲驄",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "lingyun_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "北宋・西域進貢，李公麟入畫；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_jinbo",
+      "name": "錦膊驄",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "jinbo_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "北宋・西域進貢，李公麟入畫；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_manchuan",
+      "name": "滿川花",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "manchuan_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "北宋・西域進貢，李公麟入畫；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_baikou",
+      "name": "白口黃馬",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "baikou_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "蒙古・成吉思汗；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_wulong",
+      "name": "烏龍駒",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "wulong_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "明末・李自成（民間傳說）；難度 2",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_wanji",
+      "name": "萬吉驦",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "wanji_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "清朝・乾隆帝十駿；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_shiziyu",
+      "name": "獅子玉",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "shiziyu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "清朝・乾隆帝十駿；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_pili",
+      "name": "霹靂驃",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "pili_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "清朝・乾隆帝十駿；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_bensiao",
+      "name": "奔霄驪",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "bensiao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "清朝・乾隆帝十駿；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_maodun",
+      "name": "冒頓千里馬",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "maodun_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "匈奴・冒頓單于；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_qinghai",
+      "name": "青海驄",
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "qinghai_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "吐谷渾・青海湖畔；難度 4",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_gudu",
+      "name": "骨咄馬",
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "gudu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "突厥・骨咄國；難度 3",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_hequ",
+      "name": "河曲馬",
+      "bonus": {
+        "moveSpeedMul": 0.04
+      },
+      "ultimate": "hequ_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "吐蕃・河曲草原（地方名種）；難度 1",
+      "historicalRiders": []
     }
   ],
   "famousMountRules": {
