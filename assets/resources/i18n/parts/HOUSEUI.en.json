@@ -1,0 +1,14 @@
+{
+  "ui.academy.graduation.house": "House learning Lv.{0} (+{1} this time, {2} total)",
+  "ui.academy.graduation.house_up": "House learning reached Lv.{0}! Unlocked: {1}",
+  "ui.academy.graduation.honor": "Honor title: {0}",
+  "ui.academy.house.unlock.history.view": "Past records",
+  "ui.academy.house.unlock.mentor.carry": "Mentor gratitude carry-over",
+  "ui.academy.house.unlock.factor.reenroll": "Factors on re-enrollment",
+  "ui.academy.house.unlock.course.bias": "Course focus",
+  "ui.academy.house.unlock.green.pool.extra": "Wider green factor pool",
+  "ui.academy.house.unlock.honor.title": "Honor title",
+  "ui.academy.honor.htitle.yingchuan.full": "Yingchuan Polymath",
+  "ui.academy.honor.htitle.youzhou.full": "Youzhou Polymath",
+  "ui.academy.honor.htitle.full": "All-Round Scholar"
+}
