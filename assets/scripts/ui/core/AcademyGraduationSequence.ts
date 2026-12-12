@@ -127,7 +127,7 @@ export class AcademyGraduationSequence {
 
     private get _lineageInput() {
         const vm = buildAcademyLineageEntryViewModel(this._input.snapshot, this._input.saveSlice, { factorsWritten: this._input.factorsWritten });
-        return { vm, generalName: this._input.generalName, tacticName: this._input.tacticName };
+        return { vm, generalName: this._input.generalName, tacticName: this._input.tacticName, generations: this._input.snapshot.factorGenerations };
     }
 
     /** 目前這一段的畫面狀態；已結束為 null */

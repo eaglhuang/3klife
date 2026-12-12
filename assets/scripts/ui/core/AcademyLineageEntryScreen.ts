@@ -7,6 +7,7 @@
  * 傳承資格走 factorInheritability（讀 academy-factor-inheritance.json），本檔不另寫規則。
  * 按鈕只回呼 handlers，實際寫入（開蒙、因子寫回、家學奧義啟用）由呼叫端透過既有函式執行。
  */
+import { readFactorGeneration } from '../../core/systems/nurture/AcademyFactorGeneration';
 import type { AcademyLineageEntryViewModel } from '../../core/systems/nurture/AcademyLineageEntryView';
 import { buildFactorDrawView } from '../../core/systems/nurture/AcademyFactorDrawView';
 import type { AcademyFactorRecord } from '../../core/systems/nurture/AcademyGraduationFactors';
@@ -21,6 +22,8 @@ export interface LineageEntryScreenInput {
     readonly generalName?: string;
     /** 戰法 id → 顯示名（綠因子牌面用） */
     readonly tacticName?: (tacticId: string) => string | undefined;
+    /** 傳承因子世代表（`顏色:鍵` → 世代數）；第 2 代起在因子列後加「第N代」，缺值或第 1 代不顯示 */
+    readonly generations?: Readonly<Record<string, number>>;
 }
 
 export interface LineageEntryScreenHandlers {
@@ -29,6 +32,13 @@ export interface LineageEntryScreenHandlers {
     readonly onWriteFactors: () => void;
     readonly onActivateFamilyArt: () => void;
     readonly onClose: () => void;
+}
+
+/** 世代標籤：語系表有就用，沒有顯示繁中原文（翻譯走 i18n-requests 申請，key 見 PROG 卡） */
+const GENERATION_KEY = 'academy.lineage.factor_generation';
+function generationText(lookup: AcademyFlowTextLookup, gen: number): string {
+    const localized = lookup(GENERATION_KEY);
+    return (localized === GENERATION_KEY ? '第{0}代' : localized).replace('{0}', String(gen));
 }
 
 export function academyLineageEntryScreenView(input: Readonly<LineageEntryScreenInput>, lookup: AcademyFlowTextLookup): AcademyFlowViewState {
@@ -56,8 +66,10 @@ export function academyLineageEntryScreenView(input: Readonly<LineageEntryScreen
     const actives: Record<string, boolean> = {};
     for (let i = 0; i < LINEAGE_ENTRY_FACTOR_SLOTS; i++) {
         const card = draw.cards[i];
+        const gen = card ? readFactorGeneration(input.generations, `${card.color}:${card.targetId}`) : 1;
+        const genText = gen >= 2 ? ` ${generationText(lookup, gen)}` : '';
         texts[`lineageFactorLine${i}`] = card
-            ? t(gradKey('lineage.factor_line'), card.colorText, card.targetText, card.starText, factorInheritText(card.color, card.stars, lookup))
+            ? t(gradKey('lineage.factor_line'), card.colorText, card.targetText, card.starText, factorInheritText(card.color, card.stars, lookup)) + genText
             : '';
         actives[`lineageFactorLine${i}`] = card !== undefined;
     }
