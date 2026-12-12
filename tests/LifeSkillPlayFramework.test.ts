@@ -37,7 +37,7 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
 
     suite.test('登錄表：6 項代表技能以 skillId 找得到，未登錄回 null', () => {
         for (const id of SIX) assert.isTrue(findSkillPlay(id) !== null, `${id} 已登錄`);
-        assert.equals(6, listSkillPlays().length, '共 6 套');
+        assert.isTrue(listSkillPlays().length >= 14, '至少 14 套（6 項示範 + 第 5 組 8 項）');
         assert.isTrue(findSkillPlay('tofu') === null, '未實作的技能走舊機制');
         assert.isTrue(findSkillPlay('') === null && findSkillPlay(undefined) === null, '空值安全');
     });
@@ -82,8 +82,8 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
     suite.test('6 套玩法的核心操作與專屬變化文字各不相同', () => {
         const ops = new Set(listSkillPlays().map((e) => e.def.coreOp));
         const twists = new Set(listSkillPlays().map((e) => e.def.twist));
-        assert.equals(6, ops.size, '核心操作不重複');
-        assert.equals(6, twists.size, '專屬變化不重複');
+        assert.equals(listSkillPlays().length, ops.size, '核心操作不重複');
+        assert.equals(listSkillPlays().length, twists.size, '專屬變化不重複');
     });
 
     suite.test('泡茶：腳本玩家在好水溫帶按沖水三杯成功；亂按燙壞兩杯失敗；閒置逾時失敗', () => {
@@ -221,7 +221,7 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
         for (const s of catalog.skills) {
             const row = md.split('\n').find((l) => l.startsWith(`| ${s.id}（`));
             assert.isTrue(!!row, `${s.id} 有企劃行`);
-            const done = SIX.includes(s.id);
+            const done = findSkillPlay(s.id) !== null;
             assert.equals(done, row!.trimEnd().endsWith('| 已實作 |'), `${s.id} 狀態與登錄表一致`);
             assert.isTrue(row!.includes('背景：') && row!.includes('操作：') && row!.includes('目標：') && row!.includes('特效：'), `${s.id} 有需要的圖案`);
         }

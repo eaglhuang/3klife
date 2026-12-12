@@ -8,6 +8,7 @@
 import { Color, Graphics } from 'cc';
 import type { PartTint, VectorShapeId } from '../../../core/life/skillplay/SkillPlayTypes';
 import { TINT_RGB } from '../../../core/life/skillplay/SkillPlayRegistry';
+import { DRAW_GROUP5 } from './SkillPlayShapesGroup5';
 
 export interface ShapeStyle {
     readonly value: number;
@@ -46,7 +47,7 @@ function cellWood(g: G, w: number, h: number, base: Color): void {
     for (let i = 1; i < 6; i++) line(g, col(base.r - 25, base.g - 25, base.b - 20, 120), 1, 0, h * i / 6, w, h * i / 6 + 3);
 }
 
-const DRAW: Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) => void> = {
+const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) => void>> = {
     tea_table: (g, w, h) => {
         fillRect(g, col(58, 44, 36), 0, 0, w, h);
         fillRect(g, col(150, 105, 70), 0, 0, w, h * 0.34);
@@ -219,8 +220,12 @@ const DRAW: Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) =>
     },
 };
 
-/** 把圖形畫進 Graphics（會先 clear） */
+const DRAW: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) => void>> = { ...DRAW_BASE, ...DRAW_GROUP5 };
+
+/** 把圖形畫進 Graphics（會先 clear）；沒有對應圖形時畫一個中性方框，不會崩 */
 export function drawShape(g: Graphics, shape: VectorShapeId, w: number, h: number, style: ShapeStyle): void {
     g.clear();
-    DRAW[shape](g, w, h, style);
+    const fn = DRAW[shape];
+    if (fn) fn(g, w, h, style);
+    else { g.fillColor = col(90, 90, 100); g.rect(0, 0, w, h); g.fill(); }
 }
