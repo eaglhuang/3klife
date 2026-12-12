@@ -5,6 +5,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import type { SpiritCardEntry } from '../assets/scripts/core/systems/ReadModelValidators';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import {
     buildSpiritFamilyOverviewRows, spiritFamilyOverviewSummaryTexts, SPIRIT_FAMILY_SUMMARY_MAX_ROWS, SPIRIT_FAMILY_SUMMARY_TEXTS,
 } from '../assets/scripts/ui/core/SpiritFamilyOverviewSummary';
@@ -66,7 +67,7 @@ export function createSpiritFamilyOverviewSummarySuite(): TestSuite {
     });
 
     suite.test('大廳接線：大廳入口的世家總覽套用收藏摘要', () => {
-        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('...this._spiritFamilySummaryTexts()'));
         assert.isTrue(lobby.includes('services().session.inventoryViews.spiritCards'));
     });
