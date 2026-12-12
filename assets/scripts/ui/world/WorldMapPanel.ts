@@ -39,6 +39,7 @@ import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaH
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
+import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 
 const { ccclass } = _decorator;
@@ -46,9 +47,13 @@ const { ccclass } = _decorator;
 const PANEL_NAME = 'WorldMapPanel';
 const MAP_W = 1280;
 const MAP_H = 960;
-const OVERLAY_W = 320;
-const OVERLAY_H = 240;
-const OVERLAY_ALPHA = 105;
+const OVERLAY_W = 640;
+const OVERLAY_H = 480;
+/** 州色底色（半透明）、州界線、區塊外緣線的透明度；州往外長的像素（約 24 地圖像素） */
+const OVERLAY_FILL_ALPHA = 92;
+const OVERLAY_BORDER_ALPHA = 150;
+const OVERLAY_EDGE_ALPHA = 70;
+const OVERLAY_GROW_PX = 12;
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 4;
 const WHEEL_STEP = 1.15;
@@ -97,6 +102,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _owners = new Map<string, CityOwnerMark>();
     private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
     private _mask: ImageAsset | null = null;
+    /** 擴張後的每像素州序（遮罩載入後算一次，換州色只重上色） */
+    private _labels: Uint8Array | null = null;
     private _assetsRequested = false;
 
     private _zoom = 1;
@@ -311,32 +318,30 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         });
     }
 
-    /** 把遮罩縮到 320×240（最近鄰）後，依州色填成 RGBA 貼圖。 */
+    /** 把遮罩縮到 640×480（最近鄰）、各州往外長一圈後，依州色填半透明並描州界線，成一張 RGBA 貼圖。 */
     private _rebuildOverlay(): void {
         const img = this._mask;
         if (!img || !this._overlay || typeof document === 'undefined') return;
-        const cv = document.createElement('canvas');
-        cv.width = OVERLAY_W;
-        cv.height = OVERLAY_H;
-        const ctx2d = cv.getContext('2d');
-        if (!ctx2d) return;
-        ctx2d.imageSmoothingEnabled = false;
-        ctx2d.drawImage(img.data as unknown as CanvasImageSource, 0, 0, OVERLAY_W, OVERLAY_H);
-        const src = ctx2d.getImageData(0, 0, OVERLAY_W, OVERLAY_H).data;
-        const out = new Uint8Array(OVERLAY_W * OVERLAY_H * 4);
+        if (!this._labels) {
+            const cv = document.createElement('canvas');
+            cv.width = OVERLAY_W;
+            cv.height = OVERLAY_H;
+            const ctx2d = cv.getContext('2d');
+            if (!ctx2d) return;
+            ctx2d.imageSmoothingEnabled = false;
+            ctx2d.drawImage(img.data as unknown as CanvasImageSource, 0, 0, OVERLAY_W, OVERLAY_H);
+            const src = ctx2d.getImageData(0, 0, OVERLAY_W, OVERLAY_H).data;
+            const raw = new Uint8Array(OVERLAY_W * OVERLAY_H);
+            for (let i = 0; i < raw.length; i++) {
+                const v = src[i * 4];
+                raw[i] = v >= 1 && v <= PROVINCES.length ? v : 0;
+            }
+            this._labels = growLabels(raw, OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
+        }
         const neutral = hexRgb(NEUTRAL_OWNER_HEX);
         // 沒有持有者的州用中立色，13 州都有底色
         const rgbs = this._provinceColors.map((c) => (c ? hexRgb(c) : neutral));
-        for (let i = 0; i < OVERLAY_W * OVERLAY_H; i++) {
-            const v = src[i * 4];
-            if (v < 1 || v > PROVINCES.length) continue;
-            const rgb = rgbs[v - 1];
-            if (!rgb) continue;
-            out[i * 4] = rgb.r;
-            out[i * 4 + 1] = rgb.g;
-            out[i * 4 + 2] = rgb.b;
-            out[i * 4 + 3] = OVERLAY_ALPHA;
-        }
+        const out = paintOverlay(this._labels, OVERLAY_W, OVERLAY_H, rgbs, OVERLAY_FILL_ALPHA, OVERLAY_BORDER_ALPHA, OVERLAY_EDGE_ALPHA);
         const tex = new Texture2D();
         tex.reset({ width: OVERLAY_W, height: OVERLAY_H, format: Texture2D.PixelFormat.RGBA8888 });
         tex.uploadData(out);
