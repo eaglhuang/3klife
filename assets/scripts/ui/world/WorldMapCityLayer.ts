@@ -10,7 +10,7 @@
  */
 import { Color, Graphics, Label, Node } from 'cc';
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
-import { tr } from './anim/WorldMapI18n';
+import { cityName } from './anim/WorldMapCityNames';
 
 export interface CityOwnerMark {
     readonly colorHex: string;
@@ -24,8 +24,15 @@ export interface CityPoint {
 }
 
 const TIER_R: Record<CityTier, number> = { famous: 7, mid: 5, small: 3.6, pass: 3.2, port: 4 };
-/** 名字顯示所需的最小縮放（zoom）；沒列出的 tier 不顯名字。 */
-const LABEL_MIN_ZOOM: Partial<Record<CityTier, number>> = { famous: 0, mid: 1.6 };
+/** 名字顯示所需的最小縮放（zoom）：名城、大城一直顯示；小城、關隘、港口放大後才顯示。 */
+const LABEL_MIN_ZOOM: Record<CityTier, number> = { famous: 0, mid: 0, small: 1.6, pass: 2, port: 2 };
+/** 名字避讓的放置優先順序（小的先放）：名城 > 大城 > 小城 > 關隘／港口。 */
+const LABEL_PRIORITY: Record<CityTier, number> = { famous: 0, mid: 1, small: 2, pass: 3, port: 3 };
+const LABEL_FONT = 15;
+const LABEL_LINE = 17;
+const LABEL_PAD = 2;
+/** 沒有持有者的城（無主或資料缺）用中立灰褐。 */
+export const NEUTRAL_OWNER_HEX = '#9a8f7a';
 const STONE = new Color(232, 220, 192, 255);
 const INK = new Color(42, 31, 20, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
@@ -42,11 +49,13 @@ export class WorldMapCityLayer {
     private readonly _marks: Node;
     private readonly _gfx: Graphics;
     private _points: CityPoint[] = [];
-    private _labels: { node: Node; label: Label; tier: CityTier; city: WorldCity }[] = [];
+    private readonly _labels: { node: Node; label: Label; tier: CityTier; city: WorldCity; x: number; y: number }[] = [];
     private _owners: ReadonlyMap<string, CityOwnerMark> = new Map();
     private _geo: WorldGeo | null = null;
     private _mapW = 1280;
     private _mapH = 960;
+    private _zoom = 1;
+    private _namedCount = 0;
 
     constructor(host: Node) {
         this._host = host;
@@ -90,10 +99,8 @@ export class WorldMapCityLayer {
 
     /** 依縮放決定名字顯示：縮小只留名城，放大才有中城。 */
     public setDetail(zoom: number): void {
-        for (const l of this._labels) {
-            const minZoom = LABEL_MIN_ZOOM[l.tier];
-            l.node.active = minZoom !== undefined && zoom >= minZoom;
-        }
+        this._zoom = zoom;
+        this._layoutLabels();
     }
 
     /** 找離 (x, y) 最近、且在 maxDist 內的城；沒有回 null。 */
@@ -120,9 +127,10 @@ export class WorldMapCityLayer {
         return this._geo;
     }
 
-    /** 建立或重用名字節點：只給 famous／mid 城。 */
+    /** 建立或重用名字節點：每城一個（池化重用），顯示與否由 setDetail 依縮放決定。 */
     private _buildLabels(): void {
-        const named = this._points.filter((p) => LABEL_MIN_ZOOM[p.city.tier] !== undefined);
+        const named = this._points;
+        this._namedCount = named.length;
         for (let i = 0; i < named.length; i++) {
             const p = named[i];
             let slot = this._labels[i];
@@ -130,21 +138,54 @@ export class WorldMapCityLayer {
                 const node = new Node(`world_city_label_${i}`);
                 node.layer = this._host.layer;
                 const label = node.addComponent(Label);
-                label.fontSize = 13;
-                label.lineHeight = 15;
+                label.fontSize = LABEL_FONT;
+                label.lineHeight = LABEL_LINE;
                 label.color = LABEL_INK;
                 this._host.addChild(node);
-                slot = { node, label, tier: p.city.tier, city: p.city };
+                slot = { node, label, tier: p.city.tier, city: p.city, x: p.x, y: p.y };
                 this._labels.push(slot);
             }
             slot.tier = p.city.tier;
             slot.city = p.city;
-            slot.label.string = tr(p.city.nameKey, p.city.id);
-            slot.node.setPosition(p.x, p.y - TIER_R[p.city.tier] - 12, 0);
-            slot.node.active = true;
+            slot.label.string = cityName(p.city);
+            slot.x = p.x;
+            slot.y = p.y;
+            slot.node.active = false;
         }
         for (let i = named.length; i < this._labels.length; i++) {
             this._labels[i].node.active = false;
+        }
+        this._layoutLabels();
+    }
+
+    /**
+     * 名字排版：字級在畫面上固定（節點反向縮放），所以放大時名字之間變疏。
+     * 依 tier 優先級由高到低放，與已放名字的包圍盒相交的（較低優先）就隱藏；縮放變大空間夠了再出現。
+     */
+    private _layoutLabels(): void {
+        const zoom = this._zoom;
+        const s = 1 / zoom;
+        const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+        const ordered = this._labels.map((l, i) => ({ l, i })).sort((a, b) => LABEL_PRIORITY[a.l.tier] - LABEL_PRIORITY[b.l.tier] || a.i - b.i);
+        for (const { l, i } of ordered) {
+            if (i >= this._namedCount || zoom < LABEL_MIN_ZOOM[l.tier]) {
+                l.node.active = false;
+                continue;
+            }
+            const w = (l.label.string.length * LABEL_FONT + LABEL_PAD * 2) * s;
+            const h = (LABEL_LINE + LABEL_PAD * 2) * s;
+            const cx = l.x;
+            const cy = l.y - TIER_R[l.tier] - 3 * s - h / 2;
+            const box = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+            const hit = placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0);
+            if (hit) {
+                l.node.active = false;
+                continue;
+            }
+            placed.push(box);
+            l.node.setPosition(cx, cy, 0);
+            l.node.setScale(s, s, 1);
+            l.node.active = true;
         }
     }
 
@@ -156,7 +197,8 @@ export class WorldMapCityLayer {
             const owner = this._owners.get(p.city.id);
             g.lineWidth = 1.5;
             g.strokeColor = INK;
-            g.fillColor = STONE;
+            // 城標本體填持有者色（無主用中立色）；關隘維持石色方塊
+            g.fillColor = p.city.tier === 'pass' ? STONE : hexColor(owner?.colorHex ?? NEUTRAL_OWNER_HEX);
             if (p.city.tier === 'pass') {
                 g.rect(p.x - r, p.y - r, r * 2, r * 2);
             } else {

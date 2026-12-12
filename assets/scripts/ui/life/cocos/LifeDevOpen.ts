@@ -19,6 +19,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { LifeProtoScene } from './LifeProtoScene';
+import { installBigImageProbe } from '../../../core/bigimage/BigImageProbe';
 
 const LAYER_NODE = 'LifeProtoLayer';
 const WAIT_SECONDS = 10;
@@ -53,6 +54,8 @@ function openPractice(ctx: LifeDevPanelContext, skillId: string | null, generalI
     return true;
 }
 
+const bigImageStart = installBigImageProbe();
+if (bigImageStart) registerLifeDevPanel('bigimage', () => bigImageStart()); // 大圖記憶體實測（PROG-2-12215）
 registerLifeDevPanel('tea', (c) => openPractice(c, 'music_tea', devGeneralId()));
 registerLifeDevPanel('skill_art', (c) => openPractice(c, null, devGeneralId()));
 for (const name of ['grocery', 'granary', 'market', 'listing', 'notice', 'event']) {

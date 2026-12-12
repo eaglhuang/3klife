@@ -11,6 +11,7 @@ import { Color, Graphics, Label, Node, UIOpacity } from 'cc';
 import { tr } from './WorldMapI18n';
 import { QActorPool } from '../../../shared/presentation/anim/QActorPool';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
+import { faceIndexFor, type WorldMapFaces } from './WorldMapQFaces';
 import type { AnimJob, MapPt } from './WorldMapContracts';
 
 export interface LocalPt {
@@ -30,16 +31,16 @@ export interface AnimCtx {
     mapW: number;
     mapH: number;
     lowEnd: boolean;
-    readonly soldiers: QActorPool<GfxItem>;
     readonly flags: QActorPool<GfxItem>;
     readonly dots: QActorPool<GfxItem>;
     readonly heads: QActorPool<QHeadView>;
+    readonly faces: WorldMapFaces;
     /** 交戰字章：整層共用一顆（同時只會有一場交戰） */
     readonly seal: { node: Node; label: Label };
 }
 
 export interface Playback {
-    readonly kind: AnimJob['kind'];
+    readonly kind: string;
     readonly durationSec: number;
     /** 回傳 true 表示已播完（呼叫端會 dispose 並移除）。 */
     update(elapsed: number): boolean;
@@ -98,83 +99,86 @@ class Polyline {
     }
 }
 
+/** QHeadView 的節點預設在 DEFAULT 層，UI 相機看不到；掛上地圖後整串換成地圖的層。 */
+function adoptLayer(root: Node, layer: number): void {
+    root.layer = layer;
+    for (const c of root.children) adoptLayer(c, layer);
+}
+
+/** 幫一顆池化 Q 頭換上君主面孔（素材還沒載入完就退回彩色方塊頭）。 */
+function dressHead(view: QHeadView, ctx: AnimCtx, faceKey: string, color: Color, headH: number, flipFace = false): void {
+    ctx.faces.ensureLoaded();
+    let idx = faceIndexFor(faceKey);
+    if (flipFace) idx = (idx + 1) % 2;
+    const frame = ctx.faces.frame(idx);
+    if (frame) view.setAvatar(frame, headH, headH * 0.35, color, { scale: 1, dy: 0 });
+    else view.setup(color, headH);
+}
+
 /** 取一組池化節點；池滿回 null（呼叫端降級，不新建）。 */
 function borrow<T>(pool: QActorPool<T>): T | null {
     return pool.acquire();
 }
 
 // ---------------------------------------------------------------------------
-// army：5～8 小兵沿道路行進，隊首舉旗
+// army：主將 Q 頭領兩個隨從 Q 頭，沿道路一路跳著行軍
 // ---------------------------------------------------------------------------
 
 const ARMY_LAG_MAX = 0.28;
-const ARMY_LAG_STEP = 0.035;
+const ARMY_LAG_STEP = 0.09;
+/** 主將 Q 頭約 64 地圖像素（1280 寬畫面約 40px，可辨）；隨從較小 */
+const ARMY_LEAD_H = 64;
+const ARMY_FOLLOW_H = 44;
 
 export class ArmyPlayback implements Playback {
     readonly kind = 'army' as const;
     readonly durationSec: number;
     private readonly line: Polyline;
-    private readonly units: { item: GfxItem; lag: number }[] = [];
+    private readonly units: { view: QHeadView; lag: number; hopH: number }[] = [];
 
     constructor(job: AnimJob, private readonly ctx: AnimCtx) {
         this.durationSec = Math.max(0.6, job.durationSec);
         this.line = new Polyline(job.path.map((p) => toLocal(p, ctx.mapW, ctx.mapH)));
-        const wanted = Math.min(8, Math.max(5, Math.round(job.count ?? 6)));
-        const n = ctx.lowEnd ? Math.max(3, Math.round(wanted / 2)) : wanted;
+        // 一組＝主將＋兩個隨從；低階機只留主將
+        const n = ctx.lowEnd ? 1 : 3;
         const color = hexToColor(job.colorHex);
+        const faceKey = job.rulerId ?? job.colorHex;
         for (let i = 0; i < n; i++) {
-            const item = borrow(ctx.soldiers);
-            if (!item) break;
-            item.node.active = true;
-            this._drawSoldier(item.gfx, color, i === 0);
-            item.opacity.opacity = 255;
-            this.units.push({ item, lag: (i * ARMY_LAG_STEP) });
-        }
-    }
-
-    private _drawSoldier(g: Graphics, color: Color, leader: boolean): void {
-        g.clear();
-        // 身體：小方塊
-        g.fillColor = new Color(70, 52, 38, 255);
-        g.rect(-4, -10, 8, 12);
-        g.fill();
-        g.fillColor = color;
-        g.rect(-3, -9, 6, 9);
-        g.fill();
-        if (leader) {
-            // 隊首旗：旗杆＋旗面
-            g.strokeColor = new Color(60, 45, 30, 255);
-            g.lineWidth = 1.5;
-            g.moveTo(0, -10);
-            g.lineTo(0, -26);
-            g.stroke();
-            g.fillColor = color;
-            g.moveTo(0, -26);
-            g.lineTo(10, -22);
-            g.lineTo(0, -18);
-            g.close();
-            g.fill();
+            const view = borrow(ctx.heads);
+            if (!view) break;
+            const h = i === 0 ? ARMY_LEAD_H : ARMY_FOLLOW_H;
+            dressHead(view, ctx, faceKey, color, h, i > 0);
+            ctx.host.addChild(view.root);
+            adoptLayer(view.root, ctx.host.layer);
+            view.root.active = true;
+            this.units.push({ view, lag: i * ARMY_LAG_STEP, hopH: i === 0 ? 16 : 12 });
         }
     }
 
     update(elapsed: number): boolean {
         const f = clamp01(elapsed / this.durationSec);
-        for (const u of this.units) {
+        for (let i = 0; i < this.units.length; i++) {
+            const u = this.units[i];
             const p = clamp01((f - u.lag) / (1 - ARMY_LAG_MAX));
             const at = this.line.at(p);
             const moving = p > 0 && p < 1;
-            const bob = moving ? Math.sin(elapsed * 14 + u.lag * 50) * 1.6 : 0;
-            u.item.node.setPosition(at.x, at.y + bob, 0);
-            u.item.node.setScale(at.dir, 1, 1);
-            u.item.node.active = p < 1;
+            // 跳著走：頭離地的拋物線，影子隨高度縮小
+            const hop = moving ? Math.abs(Math.sin(elapsed * 8 + i * 1.7)) * u.hopH : 0;
+            const v = u.view;
+            v.root.setPosition(at.x, at.y, 0);
+            v.head.setPosition(0, v.lift + v.headH * 0.5 + hop, 0);
+            v.head.setScale(at.dir, 1, 1);
+            const sh = 1 - hop / (u.hopH * 2.5);
+            v.shadow.setScale(sh, sh, 1);
+            v.root.active = p < 1;
         }
         return f >= 1;
     }
 
     dispose(): void {
         for (const u of this.units) {
-            u.item.node.active = false;
-            this.ctx.soldiers.release(u.item);
+            u.view.root.active = false;
+            this.ctx.heads.release(u.view);
         }
         this.units.length = 0;
     }
@@ -186,8 +190,8 @@ export class ArmyPlayback implements Playback {
 
 const DUEL_APPROACH = 0.35;
 const DUEL_FADE = 0.45;
-const DUEL_GAP_START = 70;
-const DUEL_GAP_CLASH = 14;
+const DUEL_GAP_START = 110;
+const DUEL_GAP_CLASH = 34;
 
 export class DuelPlayback implements Playback {
     readonly kind = 'duel' as const;
@@ -202,7 +206,7 @@ export class DuelPlayback implements Playback {
         this.durationSec = Math.max(1.2, job.durationSec);
         const last = job.path.length > 0 ? job.path[job.path.length - 1] : { x: 0.5, y: 0.5 };
         this.center = toLocal(last, ctx.mapW, ctx.mapH);
-        this.headH = ctx.lowEnd ? 30 : 40;
+        this.headH = ctx.lowEnd ? 44 : 60;
         const colorA = job.colorHex;
         const colorB = job.fromColorHex ?? job.colorHex;
         const sides = [colorA, colorB];
@@ -210,8 +214,11 @@ export class DuelPlayback implements Playback {
             const view = borrow(ctx.heads);
             if (!view) break;
             view.seed = i === 0 ? 11 : 29;
-            view.setup(hexToColor(sides[i]), this.headH);
+            const faceKey = (i === 0 ? job.rulerA : job.rulerB) ?? sides[i];
+            const sameAsA = i === 1 && faceIndexFor(faceKey) === faceIndexFor(job.rulerA ?? sides[0]);
+            dressHead(view, ctx, faceKey, hexToColor(sides[i]), this.headH, sameAsA);
             ctx.host.addChild(view.root);
+            adoptLayer(view.root, ctx.host.layer);
             view.root.active = true;
             this.heads.push(view);
         }
@@ -269,6 +276,8 @@ export class DuelPlayback implements Playback {
             h.root.setPosition(pos[i].x, pos[i].y, 0);
             h.root.setScale(scale, scale, 1);
             h.head.angle = i === 0 ? wob : -wob;
+            h.head.setPosition(0, h.lift + h.headH * 0.5 + (t >= DUEL_APPROACH ? Math.abs(Math.sin((t - DUEL_APPROACH) * 16)) * 8 : 0), 0);
+            h.head.setScale(i === 0 ? 1 : -1, 1, 1);
         }
         for (let i = 0; i < this.fallbackFlags.length; i++) {
             const f = this.fallbackFlags[i];
@@ -295,6 +304,18 @@ export class DuelPlayback implements Playback {
             g.fillColor = new Color(110, 98, 86, Math.round(150 * (1 - ph)));
             g.circle((k - 2) * 9, ph * 10, r);
             g.fill();
+        }
+        // 刀光：每次互撞的前段，兩道交叉白光
+        const beat = ((t - DUEL_APPROACH) * 16 / Math.PI) % 1;
+        if (beat < 0.3) {
+            const a = Math.round(255 * (1 - beat / 0.3));
+            g.strokeColor = new Color(255, 250, 230, a);
+            g.lineWidth = 3;
+            g.moveTo(-32, 38);
+            g.lineTo(32, 76);
+            g.moveTo(32, 38);
+            g.lineTo(-32, 76);
+            g.stroke();
         }
     }
 

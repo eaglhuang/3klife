@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12179",
+  "requests": [
+    {
+      "key": "life.practice.result.workMade",
+      "zhTW": "成品「{0}」已收進我的作品",
+      "screen": "life-skill-practice-result",
+      "maxWidth": 18,
+      "note": "練習結算頁一行；{0} 為成品名（如百鍊鋼劍）；專屬玩法做出成品時顯示。"
+    }
+  ]
+}

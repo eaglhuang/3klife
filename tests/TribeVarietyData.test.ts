@@ -62,7 +62,7 @@ export function createTribeVarietyDataSuite(): TestSuite {
         const events = loadTribalEvents();
         assert.isTrue(events.length >= 4, `外族事件僅 ${events.length} 筆`);
         const tribes = Object.keys(tribeVectors(events));
-        for (const t of ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE']) {
+        for (const t of ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE', 'XIONGNU']) {
             assert.isTrue(tribes.indexOf(t) >= 0, `缺部族 ${t}`);
         }
     });

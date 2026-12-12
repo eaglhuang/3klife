@@ -45,7 +45,7 @@ export interface WorldGeo {
     seatCityOf(nationId: string): string | null;
 }
 
-export type AnimKind = 'army' | 'duel' | 'flag';
+export type AnimKind = 'army' | 'duel' | 'flag' | 'frontier';
 
 export interface AnimJob {
     readonly id: string;
@@ -58,9 +58,13 @@ export interface AnimJob {
     /** army：人數（5～8，超出會夾住） */
     readonly count?: number;
     /** duel：雙方君主 id（缺 Q 頭時只用旗色與字章） */
+    /** army：主將君主 id（挑 Q 頭面孔；沒有就用旗色代替） */
+    readonly rulerId?: string;
     readonly rulerA?: string;
     readonly rulerB?: string;
     readonly cityId?: string;
     /** flag：舊持有者色（舊旗倒下、城環由此色漸變） */
     readonly fromColorHex?: string;
+    /** frontier：部族與行動（入侵／劫掠／朝貢／議和／叛亂） */
+    readonly frontier?: { readonly tribeId: string; readonly act: 'invade' | 'raid' | 'tribute' | 'peace' | 'revolt' };
 }
