@@ -10,7 +10,8 @@
 import { _decorator, Label, Tween, tween, UIOpacity } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
-import { ENEMY_THINKING_BREATH, enemyThinkingText } from '../../core/systems/EnemyThinkingView';
+import { ENEMY_THINKING_BREATH, enemyThinkingSpeedNote, enemyThinkingText } from '../../core/systems/EnemyThinkingView';
+import { ENEMY_TURN_PLAYBACK_SCALE } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 
 const { ccclass } = _decorator;
@@ -21,7 +22,7 @@ const ENEMY_THINKING_KEY = 'battle.enemy_thinking';
 function localizedThinkingText(elapsedSec: number): string {
     const translated = services().i18n?.t(ENEMY_THINKING_KEY);
     const base = translated && translated !== ENEMY_THINKING_KEY ? translated : '敵軍行動中';
-    return enemyThinkingText(elapsedSec, base);
+    return enemyThinkingText(elapsedSec, base) + enemyThinkingSpeedNote(ENEMY_TURN_PLAYBACK_SCALE);
 }
 
 @ccclass('EnemyThinkingComposite')

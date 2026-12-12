@@ -7,7 +7,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
-    ENEMY_THINKING_BREATH, ENEMY_THINKING_DOT_STEP_SEC, enemyThinkingText,
+    ENEMY_THINKING_BREATH, ENEMY_THINKING_DOT_STEP_SEC, enemyThinkingLine, enemyThinkingSpeedNote, enemyThinkingText,
 } from '../assets/scripts/core/systems/EnemyThinkingView';
 
 export function createEnemyThinkingViewSuite(): TestSuite {
@@ -29,6 +29,25 @@ export function createEnemyThinkingViewSuite(): TestSuite {
         assert.equals(true, ENEMY_THINKING_BREATH.minOpacity >= 100);
         assert.equals(true, ENEMY_THINKING_BREATH.maxOpacity <= 255);
         assert.equals(true, ENEMY_THINKING_BREATH.minOpacity < ENEMY_THINKING_BREATH.maxOpacity);
+    });
+
+    suite.test('倍率大於 1 才標示加速，取一位小數', () => {
+        assert.equals(' · 加速 ×1.5', enemyThinkingSpeedNote(1.5));
+        assert.equals(' · 加速 ×2.0', enemyThinkingSpeedNote(2));
+        assert.equals(' · 加速 ×1.3', enemyThinkingSpeedNote(1.25 + 0.04));
+    });
+
+    suite.test('倍率為 1、負數、NaN 不標示', () => {
+        assert.equals('', enemyThinkingSpeedNote(1));
+        assert.equals('', enemyThinkingSpeedNote(0.5));
+        assert.equals('', enemyThinkingSpeedNote(NaN));
+        assert.equals('', enemyThinkingSpeedNote(Infinity));
+    });
+
+    suite.test('完整提示列 = 點數循環 + 加速標示', () => {
+        assert.equals('敵軍行動中. · 加速 ×1.5', enemyThinkingLine(0, 1.5));
+        assert.equals('敵軍行動中... · 加速 ×1.5', enemyThinkingLine(ENEMY_THINKING_DOT_STEP_SEC * 2, 1.5));
+        assert.equals(enemyThinkingText(1), enemyThinkingLine(1, 1));
     });
 
     return suite;
