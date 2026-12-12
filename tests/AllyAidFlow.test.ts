@@ -139,12 +139,21 @@ export function createAllyAidFlowSuite(): TestSuite {
         assert.equals(0, aidGeneralCooldownLeft(r.allyAid.generalCooldowns, 'guan_yu', 15, AID.cooldownSeasons), '從出發起 5 季後才可再派');
     });
 
-    suite.test('盟軍武將被擊敗：寫休養，不寫死亡，冷卻不短於既有冷卻（取較長者）', () => {
+    suite.test('盟軍武將被擊敗：休養以 2 季為準（不被一年冷卻拖長），一年冷卻欄位維持 4 季', () => {
         const saved = savedWithCommit(10);
+        assert.equals(4, AID.cooldownSeasons, '答應援助後的一年冷卻不變');
+        assert.equals(2, FLOW.allyInjuryRestSeasons, '被擊敗休養 2 季');
         const r = settleAid(saved, { playerRelation: 50 }, outcome({ allyStatus: 'defeated', result: 'lose' }), { aidTuning: AID, flowTuning: FLOW });
         assert.isTrue(r.newsKeys.includes('ally.news.ally_defeated_rest'), '休養日報 key');
-        assert.equals(0, aidGeneralCooldownLeft(r.allyAid.generalCooldowns, 'guan_yu', 14, AID.cooldownSeasons), '4 季後解除');
-        assert.equals(1, aidGeneralCooldownLeft(r.allyAid.generalCooldowns, 'guan_yu', 13, AID.cooldownSeasons), '休養與冷卻並行，不疊加');
+        assert.equals(1, aidGeneralCooldownLeft(r.allyAid.generalCooldowns, 'guan_yu', 11, AID.cooldownSeasons), '戰鬥季後 1 季還在休養');
+        assert.equals(0, aidGeneralCooldownLeft(r.allyAid.generalCooldowns, 'guan_yu', 12, AID.cooldownSeasons), '2 季後解除');
+    });
+
+    suite.test('答應援助後的一年冷卻：沒被擊敗時結算不縮短冷卻', () => {
+        const saved = savedWithCommit(10);
+        const r = settleAid(saved, { playerRelation: 50 }, outcome({ allyStatus: 'intact', result: 'win' }), { aidTuning: AID, flowTuning: FLOW });
+        assert.equals(1, aidGeneralCooldownLeft(r.allyAid.generalCooldowns, 'guan_yu', 13, AID.cooldownSeasons));
+        assert.equals(0, aidGeneralCooldownLeft(r.allyAid.generalCooldowns, 'guan_yu', 14, AID.cooldownSeasons));
     });
 
     suite.test('玩家中途撤退：−5；被拖累：敵方對盟友 −10，並發 ally_dragged', () => {
