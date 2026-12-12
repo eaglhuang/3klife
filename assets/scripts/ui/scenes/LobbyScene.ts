@@ -1,4 +1,4 @@
-import { academyAchievementName, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
+import { academyAchievementName, academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -2261,7 +2261,7 @@ export class LobbyScene extends Component {
                     const res = await api.cmd('collection.unlock', { collectionId, entryId });
                     if (isApiFail(res)) throw new Error(res.reason);
                 },
-            });
+            }, academyRunCountersOf(snapshot));
             const locale = services().i18n.currentLocale;
             for (const id of fresh) {
                 services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.achv.unlock', '解鎖成就：{0}').replace('{0}', academyAchievementName(id, locale)), duration: 4 });
