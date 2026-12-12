@@ -2,6 +2,7 @@
  * AcademyAchievements.test.ts — 學府成就（設定完整性、四語系、純函式解鎖判定）測試。
  */
 import { TestSuite, assert } from './TestRunner';
+import { warnLen } from './i18nLenGuard';
 import {
     ACADEMY_ACHIEVEMENT_CONFIG,
     ACADEMY_RUN_COUNTER_KEYS,
@@ -344,8 +345,9 @@ export function createAcademyAchievementsSuite(): TestSuite {
             assert.isTrue(a.desc.en !== a.desc['zh-TW'], id + ' en 說明照抄');
             assert.isTrue(a.desc.ja !== a.desc['zh-TW'], id + ' ja 說明照抄');
             for (const lang of ['en', 'ja'] as const) {
-                assert.isTrue(len(a.name[lang]) <= len(a.name['zh-TW']) * 1.8, `${id} name ${lang} 過長`);
-                assert.isTrue(len(a.desc[lang]) <= len(a.desc['zh-TW']) * 1.8, `${id} desc ${lang} 過長`);
+                // 長度 1.8 倍改為只警告（12/12 lenguard 裁決）；真正擋 CI 的是 tests/i18n-width-budget.json
+                if (len(a.name[lang]) > len(a.name['zh-TW']) * 1.8) warnLen(`${id} name ${lang} 過長`);
+                if (len(a.desc[lang]) > len(a.desc['zh-TW']) * 1.8) warnLen(`${id} desc ${lang} 過長`);
             }
         }
     });

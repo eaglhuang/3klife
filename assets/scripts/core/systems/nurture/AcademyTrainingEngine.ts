@@ -23,6 +23,7 @@ import {
     type AcademyCourseStation,
 } from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
+import { applyAptitudeGain, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
@@ -170,6 +171,8 @@ export interface AcademyAdmission {
     childAge?: number;
     /** 入學血統（校內事件篩選，PROG-2-11179）；未提供視為 null */
     childOrigin?: string | null;
+    /** 五維適性；未提供則依入學種子抽一組 */
+    aptitude?: AcademyAptitude;
     /** 師承提示候選戰法 id（支援卡 hintTactics 合併結果）；入學時固定進快照 */
     hintTacticIds?: readonly string[];
     /** 這一局開啟跨季連鎖事件（快照記下 eventChainTriggered 空陣列；缺值＝舊存檔或不開，只抽一般季事件） */
@@ -246,6 +249,8 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         schoolEventPending: null,
         schoolEventDoneIds: [],
         childOrigin: admission.childOrigin ?? null,
+        // 五維適性：入學時依快照種子固定；admission 指定了就用指定值（出身等來源）
+        aptitude: admission.aptitude ?? rollAcademyAptitude(seed),
         ...(admission.childAge !== undefined ? { childAge: admission.childAge } : {}),
         knowledgeLedger: earnKnowledge(createKnowledgeLedger(), 'course', ACADEMY_SKILL_POINT_CONFIG.startingPoints, { refId: 'starting-points' }).ledger,
         academyPointsMigrated: true,
@@ -789,7 +794,9 @@ function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: Academy
     const moodPct = moodGainPct(state.mood);
     // 天賦覺醒後到結業的訓練增益；未覺醒為 100，收益不變
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
-    const rawGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
+    const baseGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
+    // 五維適性：擅長的維度成長高、不擅長的低；快照沒有適性欄位（舊存檔）時原值不變
+    const rawGain = applyAptitudeGain(baseGain, state.aptitude, target);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
     const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
     return applyInjuryAndSummerCamp(state, target, facilityGain);

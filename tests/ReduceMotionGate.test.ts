@@ -12,7 +12,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams } from '../assets/scripts/battle/shared/ReduceMotionGate';
+import { calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams } from '../assets/scripts/battle/shared/ReduceMotionGate';
 
 const near = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
 const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
@@ -106,6 +106,25 @@ export function createReduceMotionGateSuite(): TestSuite {
             assert.isTrue(refresh.includes(name), `refreshTerrainPulse 未涵蓋 ${name}`);
         }
         assert.isTrue(refresh.includes('this.terrainPulseVec(base, reduceMotion)'), 'refreshTerrainPulse 未以基礎值重算');
+    });
+
+    suite.test('特效積木：減少動態時粒子縮小、速度與發射量減弱；關閉時原樣（PROG-2-12070）', () => {
+        const off = { sizeScale: 2, startSpeed: 10 };
+        assert.isTrue(calmBlockOverride(off, false) === off, '關閉應原樣回傳');
+        assert.isTrue(calmBlockOverride(undefined, false) === undefined, '關閉且無覆寫仍為 undefined');
+        const on = calmBlockOverride({ sizeScale: 2, startSpeed: 10, rateOverTime: 20 }, true)!;
+        assert.isTrue(near(on.sizeScale!, 2 * REDUCE_MOTION_BLOCK_SCALE) && near(on.startSpeed!, 10 * REDUCE_MOTION_BLOCK_SCALE) && near(on.rateOverTime!, 10), JSON.stringify(on));
+        const none = calmBlockOverride(undefined, true)!;
+        assert.isTrue(near(none.sizeScale!, REDUCE_MOTION_BLOCK_SCALE), '無覆寫也要縮小');
+    });
+
+    suite.test('EffectSystem.playBlock 入口套用 calmBlockOverride；收尾閃光與天氣雷閃接上 REDUCE_MOTION_FLASH_SCALE', () => {
+        const eff = read('assets/scripts/core/systems/EffectSystem.ts');
+        assert.isTrue(eff.includes('override = calmBlockOverride(override, loadReduceMotionPref());'), 'playBlock 缺減弱');
+        const cut = read('assets/scripts/shared/cutin/cutinCore.ts');
+        assert.isTrue(cut.includes('BURST_OUTRO_FLASH_PEAK * REDUCE_MOTION_FLASH_SCALE'), '收尾閃光未減弱');
+        const wx = read('assets/scripts/battle/shared/BattleWeatherFx.ts');
+        assert.isTrue(wx.includes('entry.flash.alpha * REDUCE_MOTION_FLASH_SCALE'), '天氣雷閃未減弱');
     });
 
     return suite;

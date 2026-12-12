@@ -3,7 +3,7 @@
   "ui.academy.gradscr.ceremony.next": "Next part",
   "ui.academy.gradscr.ceremony.finish": "Get report card",
   "ui.academy.gradscr.ceremony.prayer_row": "{0}  {1} → {2} (+{3})",
-  "ui.academy.gradscr.ceremony.prayer_none": "No prayer was recorded this year.",
+  "ui.academy.gradscr.ceremony.prayer_none": "No prayer recorded this year.",
   "ui.academy.gradscr.ceremony.rating_score": "Rating score {0}",
   "ui.academy.gradscr.ceremony.rating_before": "{0} before deduction",
   "ui.academy.gradscr.ceremony.no_gratitude": "No mentor bond formed yet",
