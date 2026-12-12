@@ -16,7 +16,7 @@ const SKILL_ID_PATTERN = /^[a-z][a-z0-9_]*$/;
  * 目前沒有彈出插圖的技能（待美術補圖）。這些技能直接顯示文字徽章，不嘗試讀檔。
  * 補圖後從此清單移除，測試會檢查檔案是否實際存在。
  */
-export const SKILL_POPUP_ART_MISSING: readonly string[] = ['chess_art', 'tea_roast', 'jade_carving', 'paper_making'];
+export const SKILL_POPUP_ART_MISSING: readonly string[] = [];
 
 /** 技能代號 → resources 路徑（不含副檔名）；代號不合法回傳 null。 */
 export function skillPopupArtPath(skillId: string): string | null {
