@@ -1083,7 +1083,7 @@ export class LifeProtoScene extends Component {
             this.openGroceryShop(spot);
         } else if (name === 'market') this.openMarketSell();
         else if (name === 'listing' || name === 'notice') this.openListingBoard();
-        else if (name === 'event') this.openEncounter([...ENCOUNTER_SCENES][0]);
+        else if (name === 'event') this.openEncounter(Array.from(ENCOUNTER_SCENES)[0]);
         else return false;
         return true;
     }

@@ -41,7 +41,7 @@ export function registerLifeDevPanel(name: string, opener: LifeDevPanelOpener): 
 }
 
 export function listLifeDevPanels(): string[] {
-    return [...REGISTRY.keys()];
+    return Array.from(REGISTRY.keys());
 }
 
 function openPractice(ctx: LifeDevPanelContext, skillId: string | null, generalId: string): boolean {

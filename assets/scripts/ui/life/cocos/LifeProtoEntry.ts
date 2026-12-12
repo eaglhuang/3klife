@@ -88,8 +88,8 @@ export class LifeProtoEntry {
         keeper.bind(btn);
         // 開發旗標：?lifeProto=street&open=<面板> 要開的是生活層裡的面板，所以走生活層；skillPlay／open 由 LifeDevOpen 每幀重試
         const devOpen = flag === 'street' && /[?&]open=/.test(typeof location !== 'undefined' ? location.search : '');
-        if (flag === 'open' || devOpen) LifeProtoEntry.open(canvas);
-        else if (flag === 'street') LifeProtoEntry.openStreet(canvas);
+        if (flag === 'open') LifeProtoEntry.open(canvas);
+        if (flag === 'street') { if (devOpen) LifeProtoEntry.open(canvas); else LifeProtoEntry.openStreet(canvas); }
         startLifeDevOpen(canvas);
     }
 
