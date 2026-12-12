@@ -41,6 +41,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'groceryMarket',
     'generalSeasonProductSeason',
     'lifeEncounter',
+    'streetEvent',
     'prison',
     'clearedStageIds',
     'favoriteGeneralIds',
