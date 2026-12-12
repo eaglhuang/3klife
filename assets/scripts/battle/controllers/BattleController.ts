@@ -26,7 +26,7 @@ import { applySoloBreachAtTurnStart } from '../runtime/BattleSoloBreach';
 import { BattleState, TerrainGrid } from "../models/BattleState";
 import type { BattleResult } from "../BattleTypes";
 import { detectWeatherTransition, validateWeatherSchedule, weatherForTurn, type WeatherScheduleEntry } from "../../core/systems/WeatherSchedule";
-import { WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
+import { WEATHER_ITEM_DURATION_TURNS, WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
 import { EnemyAI, AI_USABLE_TYPES } from "./EnemyAI";
 import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
@@ -2201,6 +2201,8 @@ export class BattleController {
   private weatherItemOverride: WeatherItemOverride | null = null;
   /** 本場已用過的天氣道具；每場每種只能用一次 */
   private readonly usedWeatherItems = new Set<WeatherItemId>();
+  /** 道具生效前的天氣：沒有排程時，道具到期要回到這個天氣（開場帶入的天氣），不能被打回預設晴天 */
+  private weatherBeforeItem: Weather | null = null;
 
   /**
    * 使用天氣道具（APT-15 / PROG-2-0930）：立即改變本場天氣，生效 3 回合後回到排程天氣。
@@ -2212,16 +2214,36 @@ export class BattleController {
     }
     const turn = services().battle.getSnapshot().turn;
     this.usedWeatherItems.add(item);
+    if (this.state.weatherSchedule.length === 0 && this.weatherBeforeItem === null) {
+      this.weatherBeforeItem = this.state.weather;
+    }
     this.weatherItemOverride = { weather: WEATHER_ITEM_TARGET[item], startTurn: turn };
     this.applyWeatherForTurn(turn);
+    this.announceWeatherItem(item, turn);
     return { ok: true, weather: this.state.weather };
+  }
+
+  /** 道具使用提示：發適性台詞事件（戰報＋Toast），玩家知道道具生效與持續回合 */
+  private announceWeatherItem(item: WeatherItemId, turn: number): void {
+    const key = item === 'wind-prayer' ? 'battle.weatherItem.windUsed' : 'battle.weatherItem.rainUsed';
+    const line = services().i18n.t(key, String(WEATHER_ITEM_DURATION_TURNS));
+    services().event.emit(EVENT_NAMES.AptitudeDialogue, { turn, line });
+  }
+
+  /** 道具天氣在本回合是最後一回合時提醒下回合恢復 */
+  private announceWeatherItemExpiring(turn: number): void {
+    const o = this.weatherItemOverride;
+    if (!o || turn !== o.startTurn + WEATHER_ITEM_DURATION_TURNS - 1 || turn === o.startTurn) return;
+    services().event.emit(EVENT_NAMES.AptitudeDialogue, { turn, line: services().i18n.t('battle.weatherItem.expiring') });
   }
 
   /** 依排程套用指定回合的天氣；道具生效中時以道具天氣為準。天氣改變時發出 WeatherChanged 事件。沒有排程也沒有道具時不動 */
   private applyWeatherForTurn(turn: number): void {
     const schedule = this.state.weatherSchedule;
     if (schedule.length === 0 && !this.weatherItemOverride) return;
-    const scheduled = detectWeatherTransition(schedule, turn).current;
+    const scheduled = schedule.length === 0 && this.weatherBeforeItem !== null
+      ? this.weatherBeforeItem
+      : detectWeatherTransition(schedule, turn).current;
     const current = weatherItemActiveAt(this.weatherItemOverride, turn) ?? scheduled;
     const previous = this.state.weather;
     this.state.weather = current;
@@ -2280,6 +2302,7 @@ export class BattleController {
     const weatherBefore = this.state.weather;
     this.applyWeatherForTurn(svc.battle.getSnapshot().turn);
     this.announceAptitudeDialogue(weatherBefore !== this.state.weather);
+    this.announceWeatherItemExpiring(services().battle.getSnapshot().turn);
     this.turnManager.refreshForNextTurn();
     this.orderRefusedThisTurn = this.rollOrderRefusal();
     applySoloBreachAtTurnStart(
