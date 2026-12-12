@@ -30,6 +30,8 @@ export interface AcademyEventChainSegment {
 
 export interface AcademyEventChainDef {
     readonly id: string;
+    /** 連鎖的前置事件 id，只能引用既有的季事件池 id（SE_*）或既有連鎖段 id；缺省表示無前置 */
+    readonly prerequisiteEventIds?: readonly string[];
     readonly segments: readonly AcademyEventChainSegment[];
 }
 

@@ -4,6 +4,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import chains from '../assets/resources/data/academy-event-chains.json';
+import growthRules from '../assets/resources/data/academy-growth-rules.json';
 import zhTW from '../assets/resources/i18n/parts/EVTCHAIN.zh-TW.json';
 import zhCN from '../assets/resources/i18n/parts/EVTCHAIN.zh-CN.json';
 import en from '../assets/resources/i18n/parts/EVTCHAIN.en.json';
@@ -20,8 +21,8 @@ const LOCALES: Readonly<Record<string, Record<string, string>>> = { zhTW, zhCN, 
 export function createAcademyEventChainSuite(): TestSuite {
     const suite = new TestSuite('AcademyEventChain (跨季連鎖事件)');
 
-    suite.test('JSON 結構：6 條連鎖、每條 2～3 段，段 id 不重複，step 連號', () => {
-        assert.equals(6, CHAINS.length);
+    suite.test('JSON 結構：9 條連鎖、每條 2～3 段，段 id 不重複，step 連號', () => {
+        assert.equals(9, CHAINS.length);
         const ids = new Set<string>();
         for (const c of CHAINS) {
             assert.inRange(c.segments.length, 2, 3, `${c.id} 段數`);
@@ -33,6 +34,28 @@ export function createAcademyEventChainSuite(): TestSuite {
                 ids.add(s.id);
             });
         }
+    });
+
+    suite.test('新增三條連鎖（HERB／INK／LANTERN）各 3 段，段序與季序符合規則', () => {
+        for (const id of ['HERB', 'INK', 'LANTERN']) {
+            const c = CHAINS.find((x) => x.id === id);
+            assert.isTrue(!!c, `${id} 要存在`);
+            assert.equals(3, c!.segments.length, `${id} 段數`);
+            assert.isTrue(c!.segments[0].minSeasonGap === undefined, `${id} 第 1 段無隔季`);
+            for (let i = 1; i < 3; i++) assert.isTrue((c!.segments[i].minSeasonGap ?? 0) >= 1, `${c!.segments[i].id} 需隔季`);
+        }
+    });
+
+    suite.test('連鎖前置條件只引用既有事件 id（季事件池 SE_* 或既有連鎖段）', () => {
+        const pool = new Set((growthRules.seasonEvent.pool as { id: string }[]).map((e) => e.id));
+        const segs = new Set(CHAINS.flatMap((c) => c.segments.map((s) => s.id)));
+        for (const c of CHAINS) {
+            for (const ref of c.prerequisiteEventIds ?? []) {
+                assert.isTrue(pool.has(ref) || segs.has(ref), `${c.id} 前置 ${ref} 不存在`);
+            }
+        }
+        const withPrereq = CHAINS.filter((c) => (c.prerequisiteEventIds ?? []).length > 0).map((c) => c.id);
+        assert.equals('HERB,INK,LANTERN', ['HERB', 'INK', 'LANTERN'].filter((id) => withPrereq.indexOf(id) >= 0).join(','));
     });
 
     suite.test('數值範圍沿用季事件：五維加成 1～5 整數、心情 -6～8', () => {
