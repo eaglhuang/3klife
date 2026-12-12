@@ -1,0 +1,602 @@
+{
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such soft silk! I'll make a sleeve from it, thank you.",
+    "This cloth feels lovely against the skin. You have fine taste."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine cloth, thank you. I'll have the maids sew a warm robe.",
+    "How thoughtful. A good fabric makes a household look its best."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Lovely fabric, thank you. I'll sew something for the spring.",
+    "This cloth is so fine. I'll treasure it, friend."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "This silk is elegant, just right for a noble gathering.",
+    "Thank you for the cloth. I'll have it tailored properly."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "da-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "What a fine cloth, thank you! It will make a lovely dress.",
+    "Soft and bright, I can see the care you took in choosing it."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Cloth! Nice, I've been wanting something new to wear.",
+    "Thanks, this is pretty fabric. I'll show it off at the market."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A soft fabric like this is always welcome. Thank you.",
+    "Thoughtful gift. I'll sew it into a warm winter cloak."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "gan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Lovely cloth, thank you. I'll sew it before the cold season.",
+    "Such a kind gift, the color suits me well."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine cloth! I'll wear it proudly for my next outing.",
+    "Thanks, friend. A good coat is always worth having on the road."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such fine fabric, thank you. I'll put it to good use.",
+    "This cloth is lovely. You always remember what suits me."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Good cloth, the quality is excellent. Thank you, friend.",
+    "A fine bolt of fabric. I can already see it selling well."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Cloth, nice! I like bold fabrics for my riding clothes.",
+    "Thanks, this is a fine piece. I'll wear it with pride."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Silk like this is a treasure, thank you for the gift.",
+    "Lovely fabric, I'll have my sewing maid make a new gown."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Cloth? I'd rather have something I can use for training, honestly.",
+    "Silk gets in the way when I move. Keep it for someone else."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Good cloth, thank you. The people will be glad of it.",
+    "Fine fabric, I'll have it given to the needy families."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such fine cloth, you're kind to think of an old woman like me.",
+    "Thank you, dear. I'll wear it to the next family gathering."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Thank you for the cloth. It's warm and will serve well.",
+    "Soft fabric, nice. I'll sew a shawl for my mother."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiao-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "What a lovely silk! I'll wear it when the blossoms bloom.",
+    "Thank you, the color is so gentle. You have a good eye."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Good cloth, thank you. It will make a fine account sleeve.",
+    "Practical and well-made, this is useful. I appreciate the gift."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine fabric, thank you. I'll embroider it with plum blossoms.",
+    "Such a kind gift. I'll wear it when I visit the temple."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yuan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Ah, fine cloth! Let's see how it looks on my banners.",
+    "Good silk, nice work. I'll reward you with something in return."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Thank you for the cloth, it's gentle and soft. I'll sew it neatly.",
+    "A lovely fabric. It reminds me of quiet afternoons at home."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such light silk, I'll turn it into a flowing sash.",
+    "Thank you, this is exactly the kind of cloth I adore."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-ning": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Good cloth, thank you. I'll stitch a new pouch with it.",
+    "Simple and sturdy, I like it. Thanks for the gift."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "What fine fabric! I'll have it sewn into something elegant.",
+    "Thank you, friend. Good cloth is always a pleasure to receive."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren-mei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Cloth! Thank you, I'll sew a new headscarf right away.",
+    "Pretty fabric, nice. I'll wear it when I go out to shop."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine cloth, thank you. I'll make a robe for my husband.",
+    "How kind. This fabric is soft and will last a long time."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-jiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Thank you for the cloth. I'll mend the household linens with it.",
+    "Nice fabric, good for everyday wear. I appreciate it."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Lovely cloth, I'll sew it into a summer shawl.",
+    "Thank you, this will keep the children warm this winter."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lai-ying-er": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Oh, cloth! Thank you, I'll sew it into a bright new dress.",
+    "Nice fabric, it's so cheerful. I'll wear it to the festival."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "du-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine silk, thank you. I'll keep it folded in my chest.",
+    "A kind gift. This cloth suits my quiet way of living."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "tang-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such soft silk, thank you. I'll wear it when I walk the garden.",
+    "Lovely cloth. You have a fine eye for what suits a lady."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine cloth, thank you. I'll keep it for the court ceremonies.",
+    "Such a gentle gift. I'm grateful for your kindness."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Good silk, thank you. The palace ladies will admire it.",
+    "Lovely fabric, you are thoughtful to bring it to me."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such fine silk! Thank you, I'll wear it at the next audience.",
+    "A lovely fabric. I'm glad someone remembered my taste."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Thank you for the cloth. It's delicate and calm, just right.",
+    "A gentle fabric for a quiet household. I appreciate it."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine silk, thank you. I'll have it sewn before the spring feast.",
+    "Good cloth. It shows care, and I appreciate that."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ding-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Lovely cloth, thank you. It will make a fine cloak.",
+    "Soft and warm, exactly what I needed this season."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Thank you for the cloth. I'll sew little clothes for the children.",
+    "Fine fabric, it's kind of you to think of our family."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yin-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such good cloth, thank you. I'll wear it to the next banquet.",
+    "A lovely fabric. The colors are gentle and graceful."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mao-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine silk, I appreciate the gift. It suits the court well.",
+    "Thank you, this cloth is elegant. I'll put it to good use."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Good cloth, thank you. I'll sew it when the evenings get cool.",
+    "A nice fabric. Thoughtful of you to bring it over."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine silk, thank you. I'll wear it for the autumn rites.",
+    "What a lovely gift. It's soft and easy on the eyes."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "feng-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Thank you, the cloth is fine. I'll make it into a sleeve lining.",
+    "Good fabric, and I'm truly grateful for the thoughtful gift."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Lovely cloth. I'll embroider a border on it, thank you.",
+    "Such a fine gift. It's the kind of fabric I enjoy working with."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine cloth, thank you. I'll have the household tailors use it.",
+    "Good silk, nicely made. I appreciate your kindness."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Thank you for the fabric. It's soft and suits my taste.",
+    "Lovely cloth, I'll sew a new shawl with it this week."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine silk, thank you. I'll use it to finish my embroidery.",
+    "How lovely. Such cloth is a pleasure to sew with."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xue-lingyun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Such delicate silk! I'll make a fan cover from it.",
+    "Thank you, this cloth is graceful. It's just my style."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Fine cloth, thank you. I'll wear it with pride at the feast.",
+    "Good fabric, I'm glad you thought of me."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

@@ -1,0 +1,770 @@
+{
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll? How lovely. I'll read it to the children tonight.",
+    "Thank you for the verses, they're gentle and kind. I'll keep them close."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry, how refined. I'll read it aloud by the window.",
+    "Such graceful lines. Thank you for thinking of my quiet hours."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cai-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Verses for a busy mind. Thank you, I'll study them tonight.",
+    "A poem scroll is perfect for my work. You have good taste."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? I'd rather hear the drums of the battlefield, friend.",
+    "Verse is too soft for me. Take it to a scholar."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "This verse is delicate and lovely. Thank you for the gift.",
+    "A poem scroll for a quiet afternoon. How thoughtful of you."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry! I'll recite a few lines for my guests this evening.",
+    "The verses are beautiful, thank you for remembering my taste."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-pi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A fine poem scroll. I'll write a reply in the same spirit.",
+    "Good verses, thank you. Poetry is worth more than gold to me."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry is so calming, thank you for the thought.",
+    "These verses suit my quiet temper. I'll read them slowly."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry won't win me a battle. Keep your scrolls, friend.",
+    "I'd rather drill with my men than read verses. Thanks."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Ah, a poem scroll! Let's trade verses over wine tonight.",
+    "These lines are fine, you have a true eye for good writing."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "chen-dao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Verses? I'd rather sharpen my spear, thanks anyway.",
+    "Poetry doesn't stir me. Give it to someone with more patience."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry, nice! I'll read it and show off to my friends.",
+    "Thanks for the scroll, I like a verse or two now and then."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, thank you. I'll recite it under the lamp tonight.",
+    "Lovely verses. They remind me of the quiet days at home."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry is not my thing, but I appreciate the effort.",
+    "Verses are too slow for a soldier like me. Thanks."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? Bah, I'd rather hear the clash of blades.",
+    "Verse doesn't suit me. Give it to a scholar."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry is wasted on a man with plans like mine.",
+    "I have no time for verses. Take the scroll away."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems on the trail? Too heavy to carry, friend.",
+    "I'd rather hear a good story than read verse. Thanks."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll? I'll read it between clever schemes. Thank you.",
+    "Good verses, sharp and clean. I appreciate the thought."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hu-zun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry? I'd rather have wine and meat, friend.",
+    "Verse makes my head spin. Take it back, please."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Verses are good for the spirit, as much as herbs. Thank you.",
+    "A poem scroll, how kind. I'll read it while the medicine brews."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "huang-gai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry doesn't fill the belly, friend. Keep it.",
+    "I'm a plain man, verses aren't for me."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Verses? I'm more at home with a bow than a brush.",
+    "Thanks, but poetry won't help me hit the target."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry is too soft for the frontier. I'll pass.",
+    "Verses? Keep them, I've got no patience for them."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll! Let's read it and laugh over a cup together.",
+    "Lovely verses, thanks. You always find the best things to share."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "kong-rong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry! Ah, verses are my favorite way to argue beautifully.",
+    "Thank you for the scroll. I'll quote it at the next banquet."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? I'm too old for that sort of thing now. Thanks.",
+    "I'd rather hear the marching drums. Give it to someone else."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Verses? Waste of ink, if you ask me.",
+    "Poetry isn't worth a copper. Keep it for yourself."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, thank you. Gentle verses are welcome here.",
+    "Such fine lines, I'll have them copied for the library."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry is not for a general like me. Take it away.",
+    "I'd rather polish my sword than read verses. Thanks."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Verses, nice. I'll read them when the reports are done.",
+    "A poem scroll? Thanks, it's a pleasant change from the ledgers."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lu-xun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, how thoughtful. Good verses help me think clearly.",
+    "Lovely lines. I'll keep this one in my study."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lv-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry is not for an old soldier. Keep it, thanks.",
+    "Verses are too light for my taste, friend."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? My mind is on the next march, sorry.",
+    "Not my kind of reading. Give it to someone else."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Verses don't suit a soldier. Take the scroll away.",
+    "I'll pass on poetry, thanks anyway for the kind gesture."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll! I'll pick apart every line, and enjoy it.",
+    "Good verses! Now I have something worth arguing about."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pang-de": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry? I'd rather die in battle than read verse.",
+    "Keep your scrolls. I've got no ear for them."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? Bring me something more lively and entertaining, friend.",
+    "Verses bore me to tears. Please take them away, thanks."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I don't read poetry on duty, thank you.",
+    "Verses aren't my style. Keep them for yourself."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry, lovely! I'll recite a verse for my sisters.",
+    "Thank you for the scroll, it brightens my day."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry is pleasant, but I have a kingdom to run. Thanks.",
+    "Verses can wait. Take the scroll to the library."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? I'm a soldier, not a scholar, thank you.",
+    "Keep the verses, I'd rather check the armory."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry is wasted on a warrior like me. Take it.",
+    "Verses don't win duels, friend. Please keep them yourself."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? My one good eye can barely read them, friend.",
+    "I'd rather hit something. Give it to a scholar."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, how thoughtful. I'll read a verse by the window.",
+    "Such gentle lines. They suit my quiet afternoons."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry is a fine gift. I'll study the verses with my family.",
+    "Thank you, these lines carry real wisdom. I'm glad you thought of me."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, thank you. I'll copy it neatly for my notes.",
+    "Good verses, straight and clear. I'll give them a careful read."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry? I'd rather charge the enemy lines, friend.",
+    "Verses are not for me. Take them away."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems won't settle the question of succession. Keep them.",
+    "I have no taste for verse. Give it to someone else."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry? Let me hold a spear instead, thanks.",
+    "Verses don't suit a fighter like me. Please keep them."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems are a fine thing, but not for a man on campaign.",
+    "I'd rather keep my cavalry busy. Thanks, no."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Verses? My hands are better at the bow, friend.",
+    "I'm no reader at all. Please take the scroll back."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry doesn't move me much. Thanks, but keep it.",
+    "I'd rather be out on the road. Give it to someone else."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems won't keep my blade sharp. Keep them yourself.",
+    "Verses are not for me. Please take them away."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Oh, a poem scroll! I'll copy a verse onto my silk fan.",
+    "These lines are lovely. Thank you for thinking of my taste."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhong-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, excellent. I'll study the structure carefully.",
+    "Good verses, thank you. They sharpen my argument nicely."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhou-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poetry? I'd rather fight than sit and read, friend.",
+    "Keep the scroll. I've got no patience for verses."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Verses don't suit my temper. Take them away.",
+    "I'd rather sharpen my blade than read. Thanks, no."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Poems? Not really my cup of wine, friend. Thanks anyway.",
+    "I'm no reader. Give the scroll to someone else."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Verses waste the good hours of the day. Keep them.",
+    "Poetry? Not for a man of the field. Thanks anyway."
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, how lovely. I'll read it aloud to my ladies.",
+    "Gentle verses, and a kind thought. Thank you for the gift."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry is a treasure. Thank you for sharing your favorite verse.",
+    "Such graceful words. I'll keep the scroll by my writing desk."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xun-cai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Verses are a pleasant gift. Thank you, I'll read them tonight.",
+    "A poem scroll, how kind. It suits my quiet hours."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Poetry, how refined. I'll have my maids read it aloud.",
+    "Thank you for the verses, they brighten the household."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A poem scroll, thank you. My husband will enjoy it too.",
+    "Lovely verses. I'll keep them where I can read them often."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}
