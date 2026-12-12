@@ -415,7 +415,8 @@ import { buildMissionGeneralOptions } from '../../core/systems/MissionGeneralOpt
 import { clanPerkVisible, treeGenerationVisible } from '../../core/systems/FamilyMilestone';
 import { isDevToolEnabled } from '../../core/dev/DevToolGate';
 import { attachCurrencyCheatPanel, detachCurrencyCheatPanel, detachRosterClearButton, ensureGlobalDevOverlay, refreshCurrencyDisplay, showGachaInfoModal } from '../dev/GachaDevOverlay';
-import { DailyReportController } from '../core/DailyReportController';
+import { DAILY_REPORT_MAX_LINES, DailyReportController } from '../core/DailyReportController';
+import { applyNewsAvatars } from '../core/DailyReportAvatarView';
 import { dailySubsidyText, economySubsidyBannerText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
@@ -1484,7 +1485,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         // 復仇取回（RET-05）：日報有帶百分比的復仇且有可取回的缺糧才顯示按鈕；需在標記已讀前擷取
         const revengeAvailable = session.revengeRecoverable > 0 && session.dailyNews.news.some((item) => item.type === 'REVENGE' && item.pct !== undefined);
-        this._dailyReport = DailyReportController.capture(session.dailyNews, session.morningReport, new Date(), revengeAvailable, (key, ...args) => services().i18n.t(key, ...args));
+        this._dailyReport = DailyReportController.capture(session.dailyNews, session.morningReport, new Date(), revengeAvailable, (key, ...args) => services().i18n.t(key, ...args), (name) => { const general = session.roster.find((g) => g.name === name); return general ? { id: general.id, gender: general.gender } : null; });
         if (!this._dailyReport) return;
         session.markDailyNewsRead();
         session.markMorningReportRead();
@@ -3723,6 +3724,7 @@ export class LobbyScene extends Component {
         if (!report) return;
         this._bringNodeToFront(this._dailyReportHost.node);
         applyFlowView(this._dailyReportHost.binder, report.getFlowView());
+        applyNewsAvatars(this._dailyReportHost.node, report.newsRows, DAILY_REPORT_MAX_LINES);
     }
 
     /** 復仇取回（RET-05）：扣掉缺糧紀錄、依擲出的百分比加回糧草，存檔後按鈕隱藏 */
