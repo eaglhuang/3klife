@@ -6794,5 +6794,19 @@
   "life.street.chat.0": "今天街上人真多。",
   "life.street.chat.1": "要不要去茶館坐坐？",
   "life.street.chat.2": "最近有什麼新鮮事嗎？",
-  "life.street.chat.3": "逛逛也好，天氣不錯。"
+  "life.street.chat.3": "逛逛也好，天氣不錯。",
+  "life.tea.brew": "泡茶",
+  "life.tea.close": "離開",
+  "life.tea.again": "再泡一杯",
+  "life.tea.stop": "停",
+  "life.tea.serve": "出茶",
+  "life.tea.want": "客人想喝：{0}",
+  "life.tea.taste.light": "清淡",
+  "life.tea.taste.warm": "溫潤",
+  "life.tea.taste.rich": "濃郁",
+  "life.tea.temp": "水溫 {0}°C",
+  "life.tea.steeping": "浸泡 {0} 秒",
+  "life.tea.rating.good": "好茶",
+  "life.tea.rating.ok": "普通",
+  "life.tea.rating.bad": "失手"
 }

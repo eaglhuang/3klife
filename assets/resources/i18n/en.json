@@ -6794,5 +6794,19 @@
   "life.street.chat.0": "Quite a crowd on the street today.",
   "life.street.chat.1": "Shall we sit down at the teahouse?",
   "life.street.chat.2": "Heard any news lately?",
-  "life.street.chat.3": "A stroll is nice. Lovely weather."
+  "life.street.chat.3": "A stroll is nice. Lovely weather.",
+  "life.tea.brew": "Brew tea",
+  "life.tea.close": "Leave",
+  "life.tea.again": "Brew another",
+  "life.tea.stop": "Stop",
+  "life.tea.serve": "Serve",
+  "life.tea.want": "Guest wants: {0}",
+  "life.tea.taste.light": "Light",
+  "life.tea.taste.warm": "Warm",
+  "life.tea.taste.rich": "Rich",
+  "life.tea.temp": "Water {0}°C",
+  "life.tea.steeping": "Steeping {0}s",
+  "life.tea.rating.good": "Great tea",
+  "life.tea.rating.ok": "Decent",
+  "life.tea.rating.bad": "Spoiled"
 }
