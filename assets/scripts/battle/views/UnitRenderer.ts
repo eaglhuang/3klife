@@ -7,6 +7,7 @@ import {
 } from "../../core/systems/BattleDuelArena";
 import { perfBegin, perfEnd, perfFrame } from "./BattlePerfProbe";
 import { BadgeBatchLayers } from "./BadgeBatchLayers";
+import { OwnerComponentCache } from "./OwnerComponentCache";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
 import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
 import { UnitHpBarSprites } from "./UnitHpBarSprites";
@@ -63,6 +64,7 @@ import { ArrowShotView } from "./ArrowShotView";
 import { SlashShotView } from "./SlashShotView";
 import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
 import { attackVfxFor } from "../shared/AttackVfxMapping";
+import { HEAL_RING_ARROW_UP, HEAL_RING_COLORS, HEAL_RING_TEXTURE_PATH } from "../shared/HealRingStyle";
 import { planUnitAttack } from "../shared/TroopAttackRuntime";
 import { cavalryDustSpec, cavalryLookFor, troopTypeForStyle, type AttackPlan } from "../shared/TroopAttackProfile";
 import { attackStyleFor } from "../shared/AttackStyle";
@@ -107,6 +109,7 @@ import {
   type AttackSurgeTier,
 } from "../shared/AttackSurgeHighlight";
 import { hpChipOnChange, stepHpChip, unitHpBarState, type HpChipState, type UnitHpBarState } from "../shared/UnitHpBar";
+import { GENERAL_HP_FLASH_SEC, generalHpDropped } from "../shared/GeneralHpFlash";
 import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
@@ -163,6 +166,9 @@ interface UnitView {
   /** 上一次畫的血條狀態與掉血殘影（PROG-2-9412）；殘影由每幀 update 推進。 */
   hpState?: UnitHpBarState;
   hpChip?: HpChipState | null;
+  /** 主將 HP 數字：上一次顯示的值與閃紅還原資訊（主戰場UI規格補充_v2 §顯示規則） */
+  lastShownHp?: number;
+  hpFlash?: HpFlashRun | null;
   /** 頭頂狀態小圖示列（buff／debuff，PROG-2-9399） */
   statusBar: UnitStatusIconBar;
   /** 上一次盤點的狀態種類；null 代表還沒畫過（出陣時不彈出） */
@@ -216,7 +222,19 @@ interface GeneralView {
   heroFailed?: boolean;
   /** 本體腳底（圖層座標）與名牌到腳底距離，部隊框避讓武將本體用（PROG-2-10118）；沒有骨架時為 undefined，物件每幀重用 */
   bodyFoot?: { x: number; y: number; labelToFoot: number };
+  /** 主將 HP 數字：上一次顯示的值與閃紅還原資訊（主戰場UI規格補充_v2 §顯示規則） */
+  lastShownHp?: number;
+  hpFlash?: HpFlashRun | null;
 }
+
+/** 主將 HP 閃紅進行中的記錄：base 是閃前的顏色，token 用來辨識最新一次閃紅（連續受傷時只還原最後一次） */
+interface HpFlashRun {
+  base: Color;
+  token: number;
+}
+
+/** 主將 HP 受傷閃紅的顏色（主戰場UI規格補充_v2：HP 數值閃紅 0.3s） */
+const GENERAL_HP_FLASH_RED = new Color(255, 70, 70, 255);
 
 interface BadgeView {
   rootNode: Node;
@@ -335,6 +353,8 @@ export class UnitRenderer extends Component {
   private canvasNode: Node | null = null;
   private worldRoot: Node | null = null;
   private uiRoot: Node | null = null;
+  /** uiRoot 的 UITransform 快取（projectClampedGeneralLabel 每幀用；節點換或銷毀即重取） */
+  private readonly uiRootTransformCache = new OwnerComponentCache<Node, UITransform>((n) => n.getComponent(UITransform));
   /** 部隊徽章分層合批（PROG-2-9713） */
   private badgeLayers: BadgeBatchLayers | null = null;
   private cubeMesh: Mesh | null = null;
@@ -349,6 +369,8 @@ export class UnitRenderer extends Component {
   private readonly ownedToonMaterials = new OwnedMaterialSet<Material>();
   private atkLossPool: BuffGainEffectPool | null = null;
   private hpLossPool:  BuffGainEffectPool | null = null;
+  /** 治療綠環（PROG-2-11720）：與 HP− 同一張環，改治療綠色、箭頭朝上。 */
+  private healRingPool: BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
   private readonly movingUnits = new Set<string>();
   /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
@@ -1332,17 +1354,36 @@ export class UnitRenderer extends Component {
     await this.waitSeconds(BATTLE_VISUAL_TIMING.hitAwaitSec);
   }
 
-  public playGeneralValueChange(defenderFaction: Faction, value: number, isCrit = false): void {
+  public playGeneralValueChange(defenderFaction: Faction, value: number, isCrit = false, heavy = false, damageSource?: string): void {
     const generalView = this.generalViews.get(defenderFaction);
     if (!generalView) return;
 
     const worldPos = generalView.worldNode.worldPosition.clone();
     worldPos.y += this.unitHeight * 0.5;
 
-    // 暴擊時使用 dmg_crit 字體，否則依陣營選色
+    // 與小兵同一套樣式選擇：燃燒橘紅、中毒紫綠、暴擊、重擊、一般依陣營（不改傷害數值）
     const isPlayerSide = defenderFaction === Faction.Player;
-    const floatType = isCrit ? 'dmg_crit' : (isPlayerSide ? 'dmg_player' : 'dmg_enemy');
+    const floatType = unitValueFloatType('damage', isPlayerSide, isCrit, heavy, damageSource);
     this.spawnFloatText(`-${value}`, floatType, worldPos, `general:${defenderFaction}`);
+  }
+
+  /**
+   * 主將 HP 數字掉血時閃紅 GENERAL_HP_FLASH_SEC 秒後還原（主戰場UI規格補充_v2 §顯示規則）。
+   * 只看顯示中的 HP 變少；連續受傷時以最新一次為準，舊的還原計時會被 token 作廢。
+   */
+  private flashHpLabelOnDrop(view: { hpLabel: Label; lastShownHp?: number; hpFlash?: HpFlashRun | null }, nextHp: number): void {
+    const dropped = generalHpDropped(view.lastShownHp, nextHp);
+    view.lastShownHp = nextHp;
+    if (!dropped || !isValid(view.hpLabel)) return;
+    const base = (view.hpFlash?.base ?? view.hpLabel.color).clone();
+    const token = (view.hpFlash?.token ?? 0) + 1;
+    view.hpFlash = { base, token };
+    view.hpLabel.color = GENERAL_HP_FLASH_RED.clone();
+    this.scheduleOnce(() => {
+      if (view.hpFlash?.token !== token) return;
+      view.hpFlash = null;
+      if (isValid(view.hpLabel)) view.hpLabel.color = base;
+    }, GENERAL_HP_FLASH_SEC);
   }
 
   /** 閃避飄字（灰字「閃避」）：小兵被攻擊落空時，在被攻擊的單位頭上跳。PROG-2-9401。 */
@@ -1362,8 +1403,8 @@ export class UnitRenderer extends Component {
     this.spawnFloatText(battleTr("battle.float.miss", FLOAT_MISS_TEXT), 'dmg_miss', worldPos, `general:${faction}`);
   }
 
-  public async playGeneralValueChangeAsync(defenderFaction: Faction, value: number, isCrit = false): Promise<void> {
-    this.playGeneralValueChange(defenderFaction, value, isCrit);
+  public async playGeneralValueChangeAsync(defenderFaction: Faction, value: number, isCrit = false, heavy = false, damageSource?: string): Promise<void> {
+    this.playGeneralValueChange(defenderFaction, value, isCrit, heavy, damageSource);
     await this.waitSeconds(BATTLE_VISUAL_TIMING.generalValueAwaitSec);
   }
 
@@ -1938,8 +1979,11 @@ export class UnitRenderer extends Component {
 
     this.atkLossPool = makePool("Pool_AtkLoss");
     this.hpLossPool  = makePool("Pool_HpLoss");
+    this.healRingPool = makePool("Pool_HealRing");
 
+    const healRing = HEAL_RING_COLORS;
     await Promise.all([
+      this.healRingPool.initialize({ variant: "HpLoss", prefabPath: "fx/buff/buff_debuff_3d", ringTexturePath: HEAL_RING_TEXTURE_PATH, mainTexturePath: "vfx_core:textures/icons/tex_icon_addlife", arrowTexturePath: "vfx_core:textures/shapes/tex_shape_arrow_addlife", sparkTexturePath: "vfx_core:textures/glow/ex_hit_flash", arrowUp: HEAL_RING_ARROW_UP, useDualArrows: true, mainRotationDeg: 90, ringColor: new Color(healRing.ring.r, healRing.ring.g, healRing.ring.b, healRing.ring.a), mainColor: new Color(healRing.main.r, healRing.main.g, healRing.main.b, healRing.main.a), arrowColor: new Color(healRing.arrow.r, healRing.arrow.g, healRing.arrow.b, healRing.arrow.a), label: "HealRing" }),
       this.atkLossPool.initialize({ variant: "AtkLoss", prefabPath: "fx/buff/buff_debuff_3d", ringTexturePath: "vfx_core:textures/rings/tex_ring_addatk",  mainTexturePath: "vfx_core:textures/icons/tex_icon_addatk",  arrowTexturePath: "vfx_core:textures/shapes/tex_shape_arrow_addatk",  sparkTexturePath: "vfx_core:textures/glow/ex_hit_flash",  arrowUp: false, mainScaleMultiplier: 0.78, ringColor: debuffRing, mainColor: debuffMain, arrowColor: debuffArrow, label: "AtkLoss" }),
       this.hpLossPool.initialize({ variant: "HpLoss", prefabPath: "fx/buff/buff_debuff_3d", ringTexturePath: "vfx_core:textures/rings/tex_ring_addlife", mainTexturePath: "vfx_core:textures/icons/tex_icon_addlife", arrowTexturePath: "vfx_core:textures/shapes/tex_shape_arrow_addlife", sparkTexturePath: "vfx_core:textures/glow/ex_hit_flash", arrowUp: false, useDualArrows: true, mainRotationDeg: 90, ringColor: debuffRing, mainColor: debuffMain, arrowColor: debuffArrow, label: "HpLoss" }),
     ]);
@@ -1972,6 +2016,7 @@ export class UnitRenderer extends Component {
       // 置於 Canvas 最底層，確保 3D 浮動名牌／武將徽章永遠排在 HUD／設定／結算視窗之下（Issue #2159）
       uiRoot.setSiblingIndex(0);
       this.uiRoot = uiRoot;
+      this.uiRootTransformCache.clear();
     } else if (this.uiRoot) {
       this.uiRoot.setSiblingIndex(0);
     }
@@ -2032,6 +2077,7 @@ export class UnitRenderer extends Component {
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
     view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
+    this.flashHpLabelOnDrop(view, Math.max(0, general.currentHp));
     // 名牌走武將名多語（life.find.name.<id>）；未收錄者退回原名
     const generalShownName = battleGeneralDisplayName(general.id, general.name, battleTr);
     if (view.nameLabel && view.nameLabel.string !== generalShownName) view.nameLabel.string = generalShownName;
@@ -2205,6 +2251,16 @@ export class UnitRenderer extends Component {
       if (p && this.tacticVfx.playHit(group, p.x, p.y, facing, p.scale)) played++;
     }
     return played;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：讓指定單位播施法動作（騎兵有 cast，缺時退回攻擊動作）；找不到回 false。 */
+  public qaPlayUnitCast(unitId: string): boolean {
+    return this.unitViews.has(unitId) ? this.spineUnits.playCast(unitId) : false;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：目前畫面上所有單位 id（含武將化身），唯讀。 */
+  public qaViewUnitIds(): string[] {
+    return Array.from(this.unitViews.keys());
   }
 
   public playGeneralAttackPose(faction: Faction): void {
@@ -2597,7 +2653,7 @@ export class UnitRenderer extends Component {
 
   private projectClampedGeneralLabel(view: GeneralView): Vec3 {
     this.projectWorldLabel(view.worldNode, view.labelNode, this.labelHeight + 0.28);
-    const rootSize = this.uiRoot?.getComponent(UITransform)?.contentSize;
+    const rootSize = this.uiRootTransformCache.get(this.uiRoot)?.contentSize;
     const pos = view.labelNode.position;
     const clamped = clampGeneralOverlayPosition(pos.x, pos.y, rootSize?.width, rootSize?.height);
     if (clamped.x !== pos.x || clamped.y !== pos.y) {
@@ -2785,7 +2841,11 @@ export class UnitRenderer extends Component {
     const surgeTier = attackSurgeTier(unit.getEffectiveAttack(), unit.attack, this.attackSurgeConfig);
     view.attackLabel.color = surgeTier === "none" ? this.statToneColor(statBonusTone(attackBonus)) : this.attackSurgeColor(surgeTier);
     this.applyAttackSurgeGlow(view, surgeTier === "red");
-    view.hpLabel.color = this.statToneColor(statBonusTone(hpBonus));
+    const hpTone = this.statToneColor(statBonusTone(hpBonus));
+    // 閃紅進行中先記下新的底色，閃完再還原成這個顏色；不在閃紅中才直接套用
+    if (view.hpFlash) view.hpFlash.base = hpTone.clone();
+    else view.hpLabel.color = hpTone;
+    if (isGeneral) this.flashHpLabelOnDrop(view, Math.max(0, shownHp));
     view.troopType = unit.type;
     view.labelOpacity.opacity = 255;
     const hpState = unitHpBarState(shownHp, unit.getEffectiveMaxHp(), unit.faction === Faction.Player);
@@ -2913,6 +2973,13 @@ export class UnitRenderer extends Component {
     if (!foot) return;
     const c = getBattleUiFeedback().poisonHit;
     this.glowPool().play(foot.x, foot.y, { fill: c.flashFillColor, edge: c.flashEdgeColor, peakAlpha: c.flashPeakAlpha, sec: c.flashSec, radiusX: c.flashRadiusX, radiusY: c.flashRadiusY, rise: c.flashRise });
+  }
+
+  /** 治療綠環（PROG-2-11720）：治療時在被治療者身上播一次 addlife 綠環，與治療光同時出現。 */
+  public playHealRing(lane: number, depth: number): void {
+    const worldPos = this.getUnitWorldPosition(lane, depth, 0.02);
+    if (!worldPos) return;
+    this.healRingPool?.play(worldPos);
   }
 
   /** 治療光：綠白光暈由下往上升（治療三步的第一步） */

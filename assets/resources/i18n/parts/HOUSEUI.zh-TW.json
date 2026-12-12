@@ -1,0 +1,14 @@
+{
+  "ui.academy.graduation.house": "家學 Lv.{0}（本次 +{1} 點，累計 {2} 點）",
+  "ui.academy.graduation.house_up": "家學升到 Lv.{0}！解鎖：{1}",
+  "ui.academy.graduation.honor": "榮譽稱號：{0}",
+  "ui.academy.house.unlock.history.view": "歷屆紀錄",
+  "ui.academy.house.unlock.mentor.carry": "師恩傳承",
+  "ui.academy.house.unlock.factor.reenroll": "因子再入學",
+  "ui.academy.house.unlock.course.bias": "課程偏向",
+  "ui.academy.house.unlock.green.pool.extra": "綠因子擴池",
+  "ui.academy.house.unlock.honor.title": "榮譽稱號",
+  "ui.academy.honor.htitle.yingchuan.full": "潁川全才",
+  "ui.academy.honor.htitle.youzhou.full": "幽州全才",
+  "ui.academy.honor.htitle.full": "全才學子"
+}

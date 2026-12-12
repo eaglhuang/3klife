@@ -243,6 +243,37 @@ export function firstBattleOpensLoadout(clearedStageIds: readonly string[], hasE
 }
 
 /**
+ * 出征編制視窗「本次已確認」旗標（出征編制視窗規格 §7.2，PROG-2-11953）：只在記憶體、不存檔。
+ * - 有關卡（encounter）且本次尚未確認 → 出戰前先開編制視窗；沒有關卡（純預覽）維持直接進戰場。
+ * - 按「出征」確認 → 記下目前關卡；模式彈窗按「返回」不動旗標（不重開編制，避免確認→模式選擇→又開編制的無限循環）。
+ * - 取消編制視窗、戰鬥結束回大廳、換了關卡 → 旗標歸零。
+ */
+export class SortieLoadoutGate {
+    private _confirmedEncounterId: string | null = null;
+
+    /** 旗標：本次出征是否已確認編制 */
+    get confirmed(): boolean {
+        return this._confirmedEncounterId !== null;
+    }
+
+    /** 這一關出戰前是否要先開編制視窗 */
+    needsLoadout(encounterId: string | null | undefined): boolean {
+        if (!encounterId) return false;
+        return this._confirmedEncounterId !== encounterId;
+    }
+
+    /** 按「出征」確認編制 */
+    confirm(encounterId: string | null | undefined): void {
+        this._confirmedEncounterId = encounterId ?? null;
+    }
+
+    /** 取消編制視窗、戰鬥結束或換關卡時重置 */
+    reset(): void {
+        this._confirmedEncounterId = null;
+    }
+}
+
+/**
  * 出陣前是否詢問戰前偵查（LVL-03）：教學戰直接開打、不跳偵查；一般關卡照舊詢問。
  */
 export function shouldAskScoutBeforeSortie(clearedStageIds: readonly string[]): boolean {

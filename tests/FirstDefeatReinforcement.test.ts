@@ -112,6 +112,14 @@ export function createFirstDefeatReinforcementSuite(): TestSuite {
         assert.isFalse(failureHintFlagsOf(covered, { terrainWeak: false, supplyShort: false }).formation);
     });
 
+    suite.test('失敗原因：地形不利、補給不足暫不顯示，即使呼叫端傳 true 也不成立（PROG-2-11829）', () => {
+        const flags = failureHintFlagsOf(counterInput(), { terrainWeak: true, supplyShort: true });
+        assert.isFalse(flags.terrain);
+        assert.isFalse(flags.supply);
+        assert.isFalse(pickFailureHints(flags).includes('terrain'));
+        assert.isFalse(pickFailureHints(flags).includes('supply'));
+    });
+
     suite.test('失敗原因：提示最多 3 條，依 相剋→地形→陣型→補給 優先序', () => {
         const all = { counter: true, terrain: true, formation: true, supply: true };
         const picked = pickFailureHints(all);

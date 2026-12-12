@@ -2,6 +2,7 @@ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
 import { battleTr } from '../../core/managers/BattleTr';
+import { TACTIC_REASON_NO_POINTS, tacticReasonText } from '../../ui/core/TacticAvailabilityPresenter';
 import { isGeneralSortieDepth } from '../shared/GeneralSortieBoost';
 
 /**
@@ -132,6 +133,8 @@ export class TurnFlowManager {
 
     c.battleLogPanel?.append(battleTr('battle.log.turn_advance', '執行回合推進'));
     c.isAdvancingTurn = true;
+    // 回合推進一開始就收起 buff 格小卡（PROG-2-11116）：TurnPhaseChanged 要等敵方回合演完才發，不能等它
+    this.bridge.hideTileBuffInfo?.();
     this._syncEndTurnLock();
     this._syncNeedDeployHint();
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
@@ -359,7 +362,7 @@ export class TurnFlowManager {
   private _pauseForDuelChallenge(): boolean {
     const c = this.ctx;
     if (!this.bridge.isAutoPlayActive || !loadAutoPausePref()) return false;
-    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? '敵將';
+    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? battleTr('battle.duel.name.theirs', '敵將');
     // 與單挑彈窗同樣視為「等人決定」：回合推進停在原地，也不計入演出卡死時限
     const resume = (): void => { c.isDuelPanelActive = false; this._duelDecisionPending = false; this._showDuelChallengePanel(); };
     c.isDuelPanelActive = true;
@@ -527,8 +530,12 @@ export class TurnFlowManager {
     }
 
     const descriptor = this.ctx.ctrl?.getPlayerSeedTacticDescriptor();
-    if (!descriptor || !this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
-      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_no_tp', '計謀點不足或尚未配置戰法'));
+    if (!descriptor) {
+      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_not_set', '尚未配置戰法，無法發動'));
+      return;
+    }
+    if (!this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
+      this.ctx.deployRuntime?.showToast(tacticReasonText(TACTIC_REASON_NO_POINTS));
       return;
     }
     this.ctx.skillTargetingFlow?.beginPlayerSkillFlow(descriptor.skillId, SkillSourceType.SeedTactic, services().i18n.t('ui.battle.skill.source_tactic'));

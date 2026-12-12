@@ -40,6 +40,9 @@ import {
 } from './AcademyFactorInheritance';
 import { settleYearEndPrayer } from './AcademyYearTally';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEARS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
+import { buildAcademyRankingRecord, type AcademyRankingRecord } from './AcademyRankingRecord';
+import { graduationTitleIdOf } from './AcademyGraduationTitle';
+import { pickTeacherGratitude, readTeacherGratitude, type AcademyTeacherGratitude } from './AcademyTeacherGratitude';
 
 /** 結算步驟 id；順序固定，見 ACADEMY_SETTLE_ORDER */
 export type AcademySettleStepId = 'prayer' | 'rating' | 'mentor' | 'factors';
@@ -77,6 +80,8 @@ export interface AcademyGraduationSettleInput {
         rootSeedHex: string;
         sources: readonly AcademyFactorInheritanceSource[];
     };
+    /** 學府名稱的 i18n 鍵（如 ui.academy.flow.name.yingchuan），給風雲榜紀錄用；存鍵不存地化字串，缺值或空白則不寫紀錄（rankingRecord 為 null） */
+    academyName?: string;
 }
 
 /** 每步的說明文字鍵（畫面翻譯；本檔不寫文案、不動 i18n 主檔） */
@@ -122,6 +127,14 @@ export interface AcademySettleFactorsPart {
     readonly inherited: AcademyFactorInheritanceResult | null;
 }
 
+/** 風雲榜結業紀錄（PROG-2-11687）：同一屆只寫一次；沒有學府名稱或已寫過時的行為見 settleAcademyGraduation */
+export interface AcademySettleRankingPart {
+    /** 本次結算後的紀錄（已存在則沿用、不重寫）；沒有學府名稱時為 null */
+    readonly record: AcademyRankingRecord | null;
+    /** true＝這次新寫入；false＝沿用快照既有紀錄或沒寫 */
+    readonly written: boolean;
+}
+
 /** 單一結算結果：畫面逐步演出與存檔共用；全部欄位可 JSON 序列化 */
 export interface AcademyGraduationSettleResult {
     readonly schemaVersion: number;
@@ -134,6 +147,11 @@ export interface AcademyGraduationSettleResult {
     readonly rating: AcademySettleRatingPart;
     readonly mentor: AcademySettleMentorPart;
     readonly factors: AcademySettleFactorsPart;
+    readonly ranking: AcademySettleRankingPart;
+    /** 學府結業稱號 id（依學府與評級查表）；查無（學府不在表內）為 null；已寫進 general.academyGraduationTitleId */
+    readonly graduationTitleId: string | null;
+    /** 師恩：羈絆最高的教官（只存 id 與羈絆）；沒有教官或最高羈絆為 0 時為 null */
+    readonly teacherGratitude: AcademyTeacherGratitude | null;
     readonly steps: readonly AcademySettleStepNote[];
 }
 
@@ -195,7 +213,40 @@ export function settleAcademyGraduation(
         tacticsGrantedBySkillApi: input.tacticsGrantedBySkillApi,
         greenCandidates: input.greenCandidates,
     });
-    const finalSnapshot: AcademyStateSnapshot = { ...ready, graduatedFactors: (graduation.graduationFactors ?? []).map((f) => ({ ...f })) };
+    // 風雲榜紀錄：快照已有紀錄就沿用（同一屆不重複寫入），否則依結業結果建一筆；沒有學府名稱則不寫
+    const existingRanking = snapshot.academyRankingRecord;
+    const academyName = input.academyName?.trim() ?? '';
+    let rankingRecord: AcademyRankingRecord | null;
+    let rankingWritten = false;
+    if (existingRanking) {
+        rankingRecord = existingRanking;
+    } else if (academyName !== '') {
+        rankingRecord = buildAcademyRankingRecord({
+            generalId: general.id,
+            year: input.year,
+            academyId: snapshot.academyId,
+            academyName,
+            grade,
+            factors: graduation.graduationFactors ?? [],
+        });
+        rankingWritten = true;
+    } else {
+        rankingRecord = null;
+    }
+    // 稱號：依學府與評級查表，寫進武將（道場傳承資料由 LineageAcademyBridge 讀取，接法同結業因子）
+    const graduationTitleId = graduationTitleIdOf(grade, snapshot.academyId);
+    // 師恩：同樣寫進武將（結業清學府紀錄後仍在）；重入時沿用武將身上既有的師恩
+    const teacherGratitude = pickTeacherGratitude(mentorState.entries) ?? readTeacherGratitude(general.academyTeacherGratitude);
+    const resultGeneral: GeneralConfig = {
+        ...graduation.general,
+        ...(graduationTitleId ? { academyGraduationTitleId: graduationTitleId } : {}),
+        ...(teacherGratitude ? { academyTeacherGratitude: teacherGratitude } : {}),
+    };
+    const finalSnapshot: AcademyStateSnapshot = {
+        ...ready,
+        graduatedFactors: (graduation.graduationFactors ?? []).map((f) => ({ ...f })),
+        ...(rankingRecord ? { academyRankingRecord: rankingRecord } : {}),
+    };
     const inherited = input.inheritance
         ? inheritAcademyFactors({
             rootSeedHex: input.inheritance.rootSeedHex,
@@ -215,12 +266,15 @@ export function settleAcademyGraduation(
     return {
         schemaVersion: ACADEMY_SETTLE_SCHEMA_VERSION,
         order: ACADEMY_SETTLE_ORDER,
-        general: graduation.general,
+        general: resultGeneral,
         snapshot: finalSnapshot,
         prayer: { result: prayed.prayer, applied: prayerApplied, statsBefore, statsAfter: statsOf(prayed.snapshot.stats) },
         rating: { score, grade, deduction, penaltyNote: midtermPenaltyNoteOf(deduction) },
         mentor: { state: mentorState, source: mentorSource },
         factors: { graduation, inherited },
+        ranking: { record: rankingRecord, written: rankingWritten },
+        graduationTitleId,
+        teacherGratitude,
         steps,
     };
 }

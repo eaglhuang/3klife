@@ -181,6 +181,8 @@ function startCocos(ctx) {
   const child = cp.spawn(ctx.creator, ['--project', ctx.worktree, '--build', opts, '--log-level', '2'], {
     detached: true,
     windowsHide: true,
+    // 打包不需要 MCP TCP bridge；設 off 避免與使用者開著的編輯器搶 port 6400
+    env: { ...process.env, COCOS_MCP_TCP_PORT: 'off' },
     stdio: ['ignore', out, err],
   });
   ctx.cocos = child;

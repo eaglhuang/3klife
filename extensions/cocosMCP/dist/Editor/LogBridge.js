@@ -15,13 +15,23 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LogBridge = void 0;
 const net = __importStar(require("net"));
@@ -54,6 +64,10 @@ class LogBridge {
         this.commandHandlers.set('LIST_SCENE_NODES', this.handleListSceneNodes.bind(this));
     }
     startTcpServer() {
+        if (!Config_1.Config.TCP_ENABLED) {
+            console.log('Cocos MCP TCP bridge disabled (COCOS_MCP_TCP_PORT=off or --build mode)');
+            return;
+        }
         this.server = net.createServer((socket) => {
             console.log('Client connected to Cocos MCP bridge');
             socket.on('data', async (data) => {
@@ -93,8 +107,13 @@ class LogBridge {
             this.isRunning = true;
         });
         this.server.on('error', (err) => {
-            console.error('TCP Server error:', err);
             this.isRunning = false;
+            if (err.code === 'EADDRINUSE') {
+                // port 被佔用（例如編輯器已開）：只記一行 warning，不拋錯
+                console.warn(`[cocos-mcp] TCP port ${Config_1.Config.TCP_PORT} 已被佔用，略過 bridge（可用 COCOS_MCP_TCP_PORT 換 port 或設為 off）`);
+                return;
+            }
+            console.error('TCP Server error:', err.message);
         });
     }
     setupLogListener() {
@@ -179,7 +198,7 @@ class LogBridge {
             throw error;
         }
     }
-    async handleClearLogs(params) {
+    async handleClearLogs(_params) {
         try {
             console.log('Clearing logs with Editor.Logger.clear()...');
             // @ts-ignore - Editor.Logger 是 Cocos Creator 编辑器 API
@@ -193,7 +212,7 @@ class LogBridge {
             throw error;
         }
     }
-    async handlePing(params) {
+    async handlePing(_params) {
         return { message: 'pong' };
     }
     async handleOpenScene(params) {
@@ -218,7 +237,7 @@ class LogBridge {
     /**
      * 处理获取场景信息命令
      */
-    async handleGetSceneInfo(params) {
+    async handleGetSceneInfo(_params) {
         try {
             // 调用场景脚本的 getSceneInfo 方法
             const result = await Editor.Message.request('scene', 'execute-scene-script', {
@@ -236,7 +255,7 @@ class LogBridge {
     /**
      * 处理列出场景节点命令
      */
-    async handleListSceneNodes(params) {
+    async handleListSceneNodes(_params) {
         try {
             // 调用场景脚本的 listSceneNodes 方法
             const result = await Editor.Message.request('scene', 'execute-scene-script', {

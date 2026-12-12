@@ -41,6 +41,23 @@ function makeSession(adapter: MemoryStorageAdapter): GameSession {
 export function createAcademyGraduationSaveSuite(): TestSuite {
     const suite = new TestSuite('AcademyGraduationSave (結業特質落存檔 PROG-2-1909)');
 
+    suite.test('結業成長值：詳情讀的 dualLayerStats 實力欄與名冊平面欄位同一份，資質不動', () => {
+        const zhao = {
+            ...CHILD, id: 'child-a', str: 72, lea: 62, int: 70, pol: 56, cha: 71, luk: 80,
+            stats: { str: 72, lea: 62, int: 70, pol: 56, cha: 71, luk: 80 },
+            dualLayerStats: { str: { base: 72, current: 72, prowess: 100 }, luk: { base: 80, current: 80 } },
+        } as unknown as GeneralConfig;
+        const g = applyAcademyGraduation(zhao, snapshot()).general as unknown as Record<string, any>;
+        for (const key of ACADEMY_STAT_KEYS) {
+            assert.equals(g[key], g.dualLayerStats[key].prowess);
+            assert.equals(g[key], g.stats[key]);
+        }
+        assert.equals(210, g.dualLayerStats.str.prowess);
+        assert.equals(72, g.dualLayerStats.str.current);
+        assert.equals(80, g.stats.luk);
+        assert.equals(100, (zhao as any).dualLayerStats.str.prowess);
+    });
+
     suite.test('結業特質寫進 learnedTraits，重複與既有的不再加', () => {
         const result = applyAcademyGraduation(CHILD, snapshot());
         assert.equals('TRT_GANGYI_GUOGAN', result.traits.join(','));

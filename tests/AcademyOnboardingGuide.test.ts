@@ -8,18 +8,20 @@ import { assert, TestSuite } from './TestRunner';
 import {
     ACADEMY_ONBOARDING_CONFIG,
     createNewOnboardingDone,
+    isOnboardingHintExpired,
     isOnboardingFinished,
     markOnboardingStepDone,
     normalizeOnboardingDone,
     parseAcademyOnboardingConfig,
     pickOnboardingHint,
     skipOnboarding,
+    type AcademyOnboardingSnapshot,
 } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 
 const FULL = { energy: 100, maxEnergy: 100 };
 const LOW = { energy: 20, maxEnergy: 100 };
 
-function hint(turn: number, done: string[], snapshot = FULL, actions = {}) {
+function hint(turn: number, done: string[], snapshot: AcademyOnboardingSnapshot = FULL, actions = {}) {
     return pickOnboardingHint({ turn, onboardingDone: done, snapshot, actions });
 }
 
@@ -47,7 +49,10 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
             assert.equals(id, h?.stepId ?? '', `第 ${turn} 回合`);
             done = markOnboardingStepDone(done, id);
         }
-        assert.isTrue(hint(6, done) === null, '全部完成後第 6 回合不再出現');
+        assert.equals('midtermbar', hint(6, done)?.stepId ?? '', '心情正常時略過心情條，直接接期中條');
+        assert.equals('mood', hint(6, done, { ...FULL, moodLow: true })?.stepId ?? '', '心情低落時才教心情條');
+        for (const id of ['mood', 'midtermbar', 'shop', 'summer']) done = markOnboardingStepDone(done, id);
+        assert.isTrue(hint(19, done) === null, '全部完成後不再出現');
     });
 
     suite.test('玩家都不照做時第 2～6 回合仍有提示，體力夠就先跳過休息', () => {
@@ -69,9 +74,14 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
     });
 
     suite.test('第 7 回合起與回合超出範圍不再出現', () => {
-        assert.isTrue(hint(7, []) === null, '第 7 回合');
-        assert.isTrue(hint(18, []) === null, '第 18 回合');
+        assert.isTrue(hint(20, []) === null, '第 20 回合');
         assert.isTrue(hint(0, []) === null, '回合 0');
+    });
+
+    suite.test('夏訓第 19 回合才出現，前面步驟都完成後才接到', () => {
+        const done = ['train', 'rest', 'outing', 'midterm', 'ledger', 'mood', 'midtermbar', 'shop'];
+        assert.equals('summer', hint(19, done)?.stepId ?? '', '第 19 回合夏訓');
+        assert.isTrue(hint(18, done) === null, '第 18 回合還沒到夏訓');
     });
 
     suite.test('跳過後不再出現且存檔往返一致', () => {
@@ -104,9 +114,13 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
         assert.throws(() => parseAcademyOnboardingConfig({ lastTurn: 6, lowEnergyRatio: 0.4, steps: [{ ...dup, minTurn: 9 }] }), '回合越界');
     });
 
-    suite.test('內建設定：最後回合 6、順序為訓練→休息→外出→期中→帳本', () => {
-        assert.equals(6, ACADEMY_ONBOARDING_CONFIG.lastTurn, '最後回合');
-        assert.equals('train,rest,outing,midterm,ledger', ACADEMY_ONBOARDING_CONFIG.steps.map((s) => s.id).join(','), '順序');
+    suite.test('內建設定：最後回合 19、順序為訓練→休息→外出→期中→帳本→心情→期中條→知識商店→夏訓', () => {
+        assert.equals(19, ACADEMY_ONBOARDING_CONFIG.lastTurn, '最後回合');
+        assert.equals(
+            'train,rest,outing,midterm,ledger,mood,midtermbar,shop,summer',
+            ACADEMY_ONBOARDING_CONFIG.steps.map((s) => s.id).join(','),
+            '順序',
+        );
     });
 
     suite.test('四語系都有每步提示，且不含「AI」「系統」', () => {
@@ -119,6 +133,47 @@ export function createAcademyOnboardingGuideSuite(): TestSuite {
                 assert.isFalse(text.includes("AI") || /系統|系统|システム/.test(text) || text.toLowerCase().includes("system"), `${lang} ${step.id} 含禁用字`);
             }
         }
+    });
+
+    suite.test('同一步驟提示滿 hintMaxTurns 回合就視為看過，換下一步（不照做也不被一直催）', () => {
+        const max = ACADEMY_ONBOARDING_CONFIG.hintMaxTurns;
+        assert.isTrue(max >= 1, '設定檔要有上限回合');
+        const done = ['train', 'rest'];
+        const first = { outing: 3 };
+        assert.equals('outing', pickOnboardingHint({ turn: 3 + max - 1, onboardingDone: done, snapshot: FULL, firstShownTurns: first })?.stepId ?? '', '還沒滿期仍提示');
+        assert.equals('midterm', pickOnboardingHint({ turn: 3 + max, onboardingDone: done, snapshot: FULL, firstShownTurns: first })?.stepId ?? '', '滿期後換下一步');
+        assert.isTrue(isOnboardingHintExpired(3, 3 + max));
+        assert.isFalse(isOnboardingHintExpired(undefined, 99), '沒記錄過第一次提示不算滿期');
+    });
+
+    suite.test('hintMaxTurns 為 0 表示不限；負數或非整數設定直接報錯', () => {
+        const cfg = { ...ACADEMY_ONBOARDING_CONFIG, hintMaxTurns: 0 };
+        assert.isFalse(isOnboardingHintExpired(1, 99, cfg));
+        let threw = false;
+        try { parseAcademyOnboardingConfig({ lastTurn: 5, lowEnergyRatio: 0.4, hintMaxTurns: -1, steps: [{ id: 'a', minTurn: 1, buttonId: 'b', hintKey: 'k' }] }); } catch { threw = true; }
+        assert.isTrue(threw);
+    });
+
+    suite.test('心情條只在心情低落時才出現，心情正常或未傳入都不框', () => {
+        const done = ['train', 'rest', 'outing', 'midterm', 'ledger'];
+        assert.equals('midtermbar', hint(5, done, FULL)?.stepId ?? '', '心情正常：略過心情條');
+        assert.equals('midtermbar', hint(5, done, { ...FULL, moodLow: false })?.stepId ?? '', '心情明確不低落：略過');
+        assert.equals('mood', hint(5, done, { ...FULL, moodLow: true })?.stepId ?? '', '心情低落：出現心情條');
+    });
+
+    suite.test('內建設定：心情步驟標記 requireLowMood，其他步驟都不要求心情低落', () => {
+        for (const step of ACADEMY_ONBOARDING_CONFIG.steps) {
+            assert.equals(step.id === 'mood', step.requireLowMood, step.id + ' requireLowMood');
+        }
+    });
+
+    suite.test('商店提示要學識點夠了才出現；沒傳點數視為不夠', () => {
+        const done = ['train', 'rest', 'outing', 'midterm', 'ledger', 'midtermbar'];
+        const need = ACADEMY_ONBOARDING_CONFIG.steps.find((st) => st.id === 'shop')!.minKnowledgePoints;
+        assert.isTrue(need > 0, '資料檔設了門檻');
+        assert.equals('', hint(6, done, FULL)?.stepId ?? '', '沒傳點數：不提示商店');
+        assert.equals('', hint(6, done, { ...FULL, knowledgePoints: need - 1 })?.stepId ?? '', '差一點不提示');
+        assert.equals('shop', hint(6, done, { ...FULL, knowledgePoints: need })?.stepId ?? '', '夠了才提示');
     });
 
     return suite;

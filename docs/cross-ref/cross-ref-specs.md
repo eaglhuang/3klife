@@ -247,9 +247,9 @@
 | 官職權限快照 API | doc_spec_0591 | 權限檢查範例 |
 | SYNC-06 補丁白名單（server/schema/sync06-patch-whitelist.ts） | 見 PROG-2-1396 | doc_spec_1182 5.7（clientOwned／critical 拆分） |
 
-### 雲端伺服器架構（SRV，PROG-2-11639）
+### 雲端伺服器架構（SRV，PROG-2-11639、PROG-2-11660、PROG-2-11679）
 
-> 總綱 doc_spec_1608（Cloudflare Workers ＋ 每位玩家一個 Durable Object ＋ D1）；分規格 doc_spec_1609～1612。母規格為 doc_spec_1182 第 5 章，本組規格是第 5 章「網路 adapter」那一端的落地。錯誤碼提案 E700～E799 已在 doc_spec_1182 5.3 表登記為提案。
+> 總綱 doc_spec_1608（Cloudflare Workers ＋ 每位玩家一個 Durable Object ＋ D1）；分規格 doc_spec_1609～1612。母規格為 doc_spec_1182 第 5 章，本組規格是第 5 章「網路 adapter」那一端的落地。錯誤碼 E700～E799 已於 2026-12-12 定案，登記在 doc_spec_1182 5.3 表與 doc_spec_0655（PROG-2-11694）。
 
 | doc_id | 規格書 | 說明 |
 |---|---|---|
@@ -258,6 +258,12 @@
 | doc_spec_1610 | 伺服器權威防作弊與收據驗證規格書.md | SRV-02：現有原型三個缺口修法、A 級權威、每小時上限與異常紀錄、Google／Apple／綠界收據與退款、購買帳本、E720～E749 |
 | doc_spec_1611 | 戰鬥決定性重演與雙排行榜規格書.md | SRV-03：三處 Math.random 退路、戰鬥純函式化、重演雜湊契約測試、單機諸侯武將風雲與全球排行榜、對手快照池、E750～E769 |
 | doc_spec_1612 | NPC台詞中台全球快取鍵與配額規格書.md | SRV-04：快取鍵＝所有變因、情境宣告變因、封閉記憶標籤、插槽、Worker 配額與全域預算、審核入庫、E770～E789；npc-brain 端另開卡 |
+| doc_spec_1613 | 雲端伺服器待決題建議方案.md | SRV-05：Q-SRV-01 Web 離線優先兩步走、Q-SRV-03 E7xx 加 E790～E799、Q-SRV-04 四項衝突收斂、Q-SRV-20 綠界遊戲點數詢問清單；Q-SRV-04 已於 12/11、Q-SRV-01 與 03 已於 12/12 確認並回寫；Q-SRV-20 由使用者書面詢問綠界 |
+| doc_spec_1614 | 伺服器API端點與命令封包規格書.md | SRV-06：共用規則與 HTTP 狀態對照、端點清單、命令 A／B／C 分級、shared/api/ServerProtocol.ts 型別、DO 內部 RPC、E790～E799、契約測試 |
+| doc_spec_1615 | 伺服器資料表結構規格書.md | SRV-07：PlayerAuthority SQLite 表、D1 表、KV 鍵、R2 路徑、客戶端欄位對照 |
+| doc_spec_1616 | 伺服器部署環境與免費額度成本路線規格書.md | SRV-08：三個環境、wrangler.toml 大綱、祕密清單、GitHub Actions、監控、成本階段（含 Render 現況）、首次設定由使用者本人做的步驟 |
+| doc_spec_1617 | 伺服器程式模組拆分與開發任務規格書.md | SRV-09：server-cf 與 core/api/remote 目錄、引用守門 check-server-imports、流程、開發卡 PROG-2-11661～11677 與依賴 |
+| doc_spec_1618 | 雲端伺服器抗轟炸與連續請求防護規格書.md | SRV-10：WAF／Rate Limiting binding／PlayerAuthority 三層防線、請求等級與建議初值、伺服器指定冷卻（notBefore 冷卻鎖、指數加長、伺服器亂數錯開）、金流冪等與一人一筆、回呼驗簽先行、LLM 同鍵只生成一次與全域併發、斷路器、沿用 E008 不新增碼 |
 
 | 規格書 | 被依賴（下游） | 依賴（上游） |
 |---|---|---|
@@ -266,8 +272,14 @@
 | doc_spec_1610 | doc_spec_1611 | doc_spec_1608、doc_spec_1609、doc_spec_1182、doc_spec_0469、doc_spec_0683 |
 | doc_spec_1611 | — | doc_spec_1608、doc_spec_1609、doc_spec_1610、doc_spec_1287、doc_spec_0512 |
 | doc_spec_1612 | — | doc_spec_1608、doc_spec_1609 |
+| doc_spec_1613 | — | doc_spec_1608、doc_spec_1609、doc_spec_1610、doc_spec_0655、doc_spec_0469、doc_spec_0512、doc_spec_0491 |
+| doc_spec_1614 | doc_spec_1615、doc_spec_1617 | doc_spec_1608、doc_spec_1609、doc_spec_1610、doc_spec_1611、doc_spec_1612、doc_spec_1613 |
+| doc_spec_1615 | doc_spec_1617 | doc_spec_1608、doc_spec_1609、doc_spec_1610、doc_spec_1611、doc_spec_1612、doc_spec_1614 |
+| doc_spec_1616 | doc_spec_1617 | doc_spec_1608、doc_spec_1614、doc_spec_1615 |
+| doc_spec_1617 | — | doc_spec_1608～doc_spec_1616 |
+| doc_spec_1618 | doc_spec_1617 | doc_spec_1608、doc_spec_1610、doc_spec_1612、doc_spec_1614、doc_spec_0656、doc_spec_1182 |
 
-> 待回寫（依待決題結論）：doc_spec_0469 GCH-14 限本機抽（Q-SRV-04）、doc_spec_0655 E005 定義（Q-SRV-04）、doc_spec_0512 名將挑戰賽三合一（Q-SRV-04）。
+> 已回寫（Q-SRV-04，12/11，PROG-2-11679）：doc_tech_0010 雜湊不符改 E011（E005 維持 SCHEMA_TOO_OLD）、doc_spec_0469 GCH-14 限本機抽、doc_spec_0007／doc_spec_0512 名將挑戰賽三階段路線、doc_spec_0020 出兵門檻 0.75（暫定）與 14 國。
 
 ### 首子與開場流程（PROG-2-9212）
 

@@ -14,7 +14,11 @@ import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { rollGraduationFactors, type AcademyFactorRecord } from './AcademyGraduationFactors';
 import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
+import {
+    accumulateHouseLearning, appendGraduate, houseLearningLevel, readGraduateHistory, readHouseLearningState, type HouseLearningState,
+} from './AcademyHouseLearning';
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
+import { academyCourseRoster } from './AcademyCourseStation';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
 
@@ -40,6 +44,8 @@ export interface AcademyGraduationResult {
     talentAwaken?: GeneralConfig['academyTalentAwaken'] | null;
     /** 這次結業產出的藍／紅／綠因子（G09）；沒有為空陣列 */
     graduationFactors?: AcademyFactorRecord[];
+    /** 這次結業的家學層級變化（點數、層級升降）；功能關閉或重入結算為 null */
+    houseLearning?: { gain: number; points: number; levelBefore: number; levelAfter: number } | null;
 }
 
 const APTITUDE_RANK_ORDER: readonly string[] = ['D', 'C', 'B', 'A', 'S'];
@@ -142,6 +148,21 @@ export function dedupeCareerMarks<T extends { readonly id: string; readonly star
     return marks.filter((_, i) => keep.has(i)).map((m) => ({ ...m }));
 }
 
+/**
+ * 結業成長值同步到武將詳情讀的來源：名冊讀平面欄位，詳情「屬」分頁讀 dualLayerStats（實力欄）與巢狀 stats，
+ * 只寫平面欄位會讓詳情停在入學前的舊數字（趙雲 72/62/70/56/71/80 對名冊 410/240/366/226/145/80）。
+ * 與培育結業（NurtureSystem.graduate）一致：成長值寫進 dualLayerStats[key].prowess，資質（base/current）不動。
+ */
+export function syncGrownStatsToDetailSources(next: GeneralConfig, stats: Readonly<Record<AcademyStatKey, number>>): void {
+    const layers = (next.dualLayerStats ?? {}) as Record<string, Record<string, unknown>>;
+    const nested = next.stats as unknown as Record<string, number> | undefined;
+    for (const key of ACADEMY_STAT_KEYS) {
+        layers[key] = { ...layers[key], prowess: stats[key] };
+        if (nested && typeof nested[key] === 'number') nested[key] = stats[key];
+    }
+    (next as unknown as { dualLayerStats: unknown }).dualLayerStats = layers;
+}
+
 export function applyAcademyGraduation(
     general: Readonly<GeneralConfig>,
     snapshot: Readonly<AcademyStateSnapshot>,
@@ -157,6 +178,7 @@ export function applyAcademyGraduation(
         record[key] = snapshot.stats[key];
         statTotal += snapshot.stats[key];
     }
+    syncGrownStatsToDetailSources(next, snapshot.stats);
     const known = next.learnedTactics ?? [];
     const newTactics = snapshot.learnedTactics.filter((t, i, arr) => arr.indexOf(t) === i && known.indexOf(t) < 0);
     if (!options.tacticsGrantedBySkillApi) next.learnedTactics = [...known, ...newTactics];
@@ -200,5 +222,32 @@ export function applyAcademyGraduation(
         ? rollGraduationFactors({ grade, greenCandidates: greenPool }, factorRng)
         : (snapshot.graduatedFactors ?? []).map((f) => ({ ...f }));
     if (graduationFactors.length > 0 && !alreadySettled) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
-    return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors };
+    // 家學層級：只在第一次結算時累積點數並記一屆歷史（重入不重複加）；舊檔缺欄位由 read* 讀成零級
+    let houseLearning: AcademyGraduationResult['houseLearning'] = null;
+    // 冪等鍵：新快照用 inheritSeedHex（每屆不同，再入學才會再累積）；舊快照沒有種子，退回武將端結算旗標
+    const houseKey = snapshot.inheritSeedHex;
+    const houseHolder = next as GeneralConfig & { academyHouseSettledKey?: string };
+    const houseCounted = houseKey ? houseHolder.academyHouseSettledKey === houseKey : alreadySettled;
+    if (!houseCounted) {
+        const before: HouseLearningState = readHouseLearningState(next.houseLearning);
+        const after = accumulateHouseLearning(before, grade);
+        if (after.graduations > before.graduations) {
+            next.houseLearning = after;
+            if (houseKey) houseHolder.academyHouseSettledKey = houseKey;
+            const history = readGraduateHistory(next.academyGraduateHistory);
+            // 各教官結業羈絆：與結算輸入（buildGraduationSettleInput）同一份名冊，供之後家學／稱號判定使用
+            // 快照沒有 gimmickStatePayload（舊測試樁）時名冊為空
+            const bondRoster = snapshot.gimmickStatePayload ? academyCourseRoster(snapshot) : [];
+            next.academyGraduateHistory = appendGraduate(history, {
+                cohort: after.graduations,
+                academyId: snapshot.academyId,
+                grade,
+                titleId: null,
+                factors: graduationFactors.map((f) => ({ ...f })),
+                mentorBonds: Object.fromEntries(bondRoster.map((m) => [m.id, m.bond])),
+            });
+            houseLearning = { gain: after.points - before.points, points: after.points, levelBefore: houseLearningLevel(before), levelAfter: houseLearningLevel(after) };
+        }
+    }
+    return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors, houseLearning };
 }

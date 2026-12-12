@@ -11,9 +11,11 @@ import {
   getBattleSkillPresentation,
 } from '../../shared/BattleSkillPresentation';
 import { BattleSkillTargetMode, SkillSourceType } from '../../shared/SkillRuntimeContract';
+import { BattleSkillTargetSelector } from '../skills/BattleSkillTargetSelector';
+import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 import { WEATHER_RESTRICTION_TOAST, checkTacticWeather } from '../../core/systems/WeatherTacticRestriction';
 import { describeTacticCondition } from '../../core/systems/TacticCondition';
-import { Faction, GAME_CONFIG } from '../../core/config/Constants';
+import { Faction } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { TACTIC_REASON_NO_POINTS, tacticReasonText } from '../../ui/core/TacticAvailabilityPresenter';
@@ -63,6 +65,9 @@ export interface BattleSkillTargetingFlowContext {
   refreshBattleViews(): void;
   /** 瞄準中的可選目標：名牌在滿血時也顯示（PROG-2-10436）；清空時傳 [] */
   setPlateFocus?(ids: string[]): void;
+  /** 命中單位的受影響標記（與長按預覽同一套）；hide 時收起 */
+  showSkillPreviewEntries?(entries: readonly SkillPreviewEntry[]): void;
+  hideSkillPreviewEntries?(): void;
 }
 
 /**
@@ -78,6 +83,9 @@ export interface BattleSkillTargetingFlowContext {
  */
 export class BattleSkillTargetingFlow {
   private pendingSkillTargeting: PendingSkillTargeting | null = null;
+  private readonly previewSelector = new BattleSkillTargetSelector();
+  /** 上次預覽的游標格；同一格不重算 */
+  private lastHoverKey: string | null = null;
 
   constructor(private readonly ctx: BattleSkillTargetingFlowContext) {}
 
@@ -93,6 +101,12 @@ export class BattleSkillTargetingFlow {
   beginPlayerSkillFlow(skillId: string, sourceType: SkillSourceType, sourceLabel: string, ultimateId?: string): void {
     const ctrl = this.ctx.getCtrl();
     if (!ctrl) return;
+
+    // 流程不在我方規劃階段（敵方行動、回合結算、出陣選格中）：先講清楚，不要落到下面的「沒有目標／發動失敗」
+    if (!ctrl.canUsePlayerSkills()) {
+      this.ctx.showToast(services().i18n.t('ui.battle.skill.flow_locked', sourceLabel), 1.8);
+      return;
+    }
 
     if (sourceType === SkillSourceType.SeedTactic && !ctrl.getPlayerTacticPointState().enabled) {
       this.ctx.showToast(tacticReasonText(TACTIC_REASON_NO_POINTS), 1.5);
@@ -139,6 +153,12 @@ export class BattleSkillTargetingFlow {
         const healNoWounded = resolveBattleSkillProfile(skillId)?.effectKind === 'heal' && allFriendliesFullHp(ctrl.state.units.values());
         this.ctx.showToast(services().i18n.t(castFailedToastKey(hasEnemyOnBoard(ctrl.state.units.values()), healNoWounded), sourceLabel), 2);
       }
+      return;
+    }
+
+    // 要點敵軍當目標的招式，場上沒有敵軍就不進選目標（進去也點不到人），直接說原因
+    if (this._requiresEnemyUnitTarget(targetMode) && !hasEnemyOnBoard(ctrl.state.units.values())) {
+      this.ctx.showToast(services().i18n.t(castFailedToastKey(false), sourceLabel), 2);
       return;
     }
 
@@ -208,6 +228,8 @@ export class BattleSkillTargetingFlow {
   cancelPendingSkillTargeting(showToast: boolean): void {
     if (!this.pendingSkillTargeting) return;
     this.pendingSkillTargeting = null;
+    this.lastHoverKey = null;
+    this.ctx.hideSkillPreviewEntries?.();
     this._syncPlateFocus();
     this.ctx.clearBoardSkillPreview();
     this.ctx.refreshBattleViews();
@@ -276,28 +298,69 @@ export class BattleSkillTargetingFlow {
     this._syncPlateFocus();
     const ctrl = this.ctx.getCtrl();
     if (!this.pendingSkillTargeting || !ctrl) {
+      this.lastHoverKey = null;
+      this.ctx.hideSkillPreviewEntries?.();
       this.ctx.clearBoardSkillPreview();
       return;
     }
-
-    const previewCells = this._requiresEnemyUnitTarget(this.pendingSkillTargeting.targetMode)
-      ? ctrl.state.units
-          ? Array.from(ctrl.state.units.values())
-              .filter((unit) => unit.faction === Faction.Enemy && !unit.isDead())
-              .map((unit) => ({ lane: unit.lane, depth: unit.depth }))
-          : []
-      : this._getAllBoardCells();
-    this.ctx.setBoardSkillPreviewCells(previewCells);
+    // 還沒有游標格：不亮格（只有名牌提示哪些單位可選）；有游標格就算實際命中範圍
+    this.ctx.setBoardSkillPreviewCells([]);
     this.ctx.refreshBattleViews();
   }
 
-  private _getAllBoardCells(): Array<{ lane: number; depth: number }> {
-    const cells: Array<{ lane: number; depth: number }> = [];
-    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
-      for (let depth = 0; depth < GAME_CONFIG.GRID_DEPTH; depth++) {
-        cells.push({ lane, depth });
+  /**
+   * 游標或手指移到棋盤某格（瞄準中才處理）：依該格即時算命中格，高亮並標出受影響單位。
+   * 只做預覽，施放仍走 handleSkillTargetClick。
+   */
+  handleSkillTargetHover(screenX: number, screenY: number): void {
+    if (!this.pendingSkillTargeting) return;
+    const cell = this.ctx.raycastBoardCell(screenX, screenY);
+    this.previewAtCell(cell);
+  }
+
+  /** 以指定格算命中範圍（cell 為 null＝游標離開棋盤，回到未瞄準的樣子） */
+  previewAtCell(cell: { lane: number; depth: number } | null): void {
+    const ctrl = this.ctx.getCtrl();
+    const p = this.pendingSkillTargeting;
+    if (!p || !ctrl) return;
+    const key = cell ? `${cell.lane},${cell.depth}` : null;
+    if (key === this.lastHoverKey) return;
+    this.lastHoverKey = key;
+
+    let cells: Array<{ lane: number; depth: number }> = [];
+    let entries: SkillPreviewEntry[] | null = null;
+    let hitUnitIds: string[] = [];
+    if (cell) {
+      const request = ctrl.buildSkillPreviewRequest(p.skillId, p.sourceType, cell, p.ultimateId);
+      const profile = request ? resolveBattleSkillProfile(request.battleSkillId) : undefined;
+      if (request && profile) {
+        cells = this.previewSelector.selectPreviewCells(request, profile, ctrl.getSkillPreviewContext());
+        hitUnitIds = this._unitIdsAt(cells);
+        entries = ctrl.previewPlayerSkill(p.skillId, p.sourceType, p.ultimateId, {
+          targetUnitUid: request.targetUnitUid ?? null,
+          targetTileId: request.targetTileId ?? null,
+        });
       }
     }
-    return cells;
+    this.ctx.setBoardSkillPreviewCells(cells);
+    if (entries?.length) {
+      this.ctx.showSkillPreviewEntries?.(entries);
+    } else {
+      this.ctx.hideSkillPreviewEntries?.();
+      if (hitUnitIds.length) this.ctx.setPlateFocus?.(hitUnitIds);
+      else this._syncPlateFocus();
+    }
+    this.ctx.refreshBattleViews();
+  }
+
+  private _unitIdsAt(cells: ReadonlyArray<{ lane: number; depth: number }>): string[] {
+    const state = this.ctx.getCtrl()?.state;
+    if (!state) return [];
+    const ids: string[] = [];
+    for (const c of cells) {
+      const id = state.getCell(c.lane, c.depth)?.occupantId;
+      if (id) ids.push(id);
+    }
+    return ids;
   }
 }

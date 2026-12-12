@@ -75,7 +75,9 @@ import { configureAcademyStories } from "../systems/nurture/AcademyStoryTexts";
 import { QUICK_RESOLVE_CONFIG_JSON, configureQuickResolve } from "../systems/QuickResolveGate";
 import { configureTroopLossRules, TROOP_LOSS_RULES_JSON, type TroopLossRulesConfig } from "../systems/CommandSortieLoss";
 import { ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules, type AcademyEnrollRulesConfig } from "../systems/nurture/AcademyEnrollRules";
-import { ACADEMY_WHIMSY_JSON, configureAcademyWhimsy } from "../systems/nurture/AcademyWhimsy";
+import { ACADEMY_WHIMSY_JSON, academyWhimsyConfig, configureAcademyWhimsy } from "../systems/nurture/AcademyWhimsy";
+import { buildAcademyWhimsyCollectionDef } from "../../shared/collection/AcademyWhimsyCollection";
+import { buildAcademyAchievementCollectionDefs } from "../systems/nurture/AcademyAchievementSettle";
 import { createAcademyQuestAdapter } from "../../shared/quest/AcademyQuest";
 import { DEFAULT_QUEST_CONFIG, normalizeQuestConfig } from "../../shared/quest/QuestConfig";
 import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
@@ -443,6 +445,8 @@ export class ServiceLoader {
         // 物品庫存（PROG-2-9203）：家庭倉庫＝玩家庫存表；季結的定期發放與入學／退還都走 item.* 命令
         this.applyItemConfig();
         this.localApi.setItemAuthority(this.session.itemAuthority());
+        // 收藏／圖鑑（COL）：狀態存在 GameSession，隨存檔 collectionState 保存
+        this.localApi.setCollectionAuthority(this.session.collectionAuthority());
         this.session.setItemApi(this.localApi.api);
         this.session.setMarketSellSink((ctx) => this.localApi?.setMarketSellContext(ctx));
         // 雜貨鋪買賣成功記入主公小事（DailyLordNews 的 trade）
@@ -651,6 +655,8 @@ export class ServiceLoader {
                 UCUFLogger.warn(LogCategory.DATA, `[ServiceLoader] ${path}.json 載入失敗，退回內建預設:`, e);
             }
         };
+        // 學府成就的兩個全域分類不靠外部檔，先掛上；童言圖鑑載入後會連同它們一起重設
+        this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: buildAcademyAchievementCollectionDefs() });
         await Promise.all([
             loadSafe<Partial<ChildAptitudeRulesConfig>>(CHILD_APTITUDE_RULES_JSON, configureChildAptitudeRules),
             loadSafe<Partial<FamilyCompatibilityRulesConfig>>(FAMILY_COMPATIBILITY_RULES_JSON, configureFamilyCompatibilityRules),
@@ -660,7 +666,12 @@ export class ServiceLoader {
             loadSafe<Partial<MindMarriageRulesConfig>>(MIND_MARRIAGE_RULES_JSON, configureMindMarriageRules),
             loadSafe<Partial<AcademyInheritMarksConfig>>(ACADEMY_INHERIT_MARKS_JSON, configureAcademyInheritMarks),
             loadSafe<Partial<AcademyEnrollRulesConfig>>(ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules),
-            loadSafe<unknown>(ACADEMY_WHIMSY_JSON, configureAcademyWhimsy),
+            loadSafe<unknown>(ACADEMY_WHIMSY_JSON, (raw) => {
+                configureAcademyWhimsy(raw);
+                // 童言圖鑑掛上收藏框架（collection.unlock 要查得到分類與條目）
+                const cfg = academyWhimsyConfig();
+                this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: [buildAcademyWhimsyCollectionDef(cfg.collectionId, cfg.entries), ...buildAcademyAchievementCollectionDefs()] });
+            }),
             loadSafe<Partial<TroopLossRulesConfig>>(TROOP_LOSS_RULES_JSON, configureTroopLossRules),
             loadSafe<unknown>(STORY_CONFIG_JSON, (raw) => { this.storyConfig = normalizeStoryConfig(raw); this.localApi?.setStoryConfig(this.storyConfig); configureAcademyStories(this.storyConfig); }),
             loadSafe<unknown>(DIALOGUE_MOOD_RULES_JSON, (raw) => { this.dialogue.setRules(raw); }),

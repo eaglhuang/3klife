@@ -13,7 +13,7 @@ import {
     DEFAULT_BATTLE_UI_FEEDBACK, NameplateCombatFade, isPlateFadeTask, parseBattleUiFeedback, planHealSteps,
     statusBadgeTexts, statusFloatWithStacks,
 } from '../assets/scripts/battle/shared/BattleUiFeedback';
-import { computeUnitStatusIcons, emptyStatusContext } from '../assets/scripts/battle/shared/UnitStatusIcons';
+import { buildUnitStatusContext, computeUnitStatusIcons, emptyStatusContext } from '../assets/scripts/battle/shared/UnitStatusIcons';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../assets/scripts/battle/shared/StatusEffectLabel';
 import { statusMakesTargetFlinch, statusPolarityOf } from '../assets/scripts/battle/shared/StatusApplyFeedback';
 import { FLOAT_TEXT_STYLES, overrideFloatTextStyle } from '../assets/scripts/core/systems/FloatTextStyle';
@@ -99,6 +99,27 @@ export function createBattleUiFeedbackSuite(): TestSuite {
         const poison = computeUnitStatusIcons(unit, { ...emptyStatusContext(), dot: { remainingTurns: 3 } });
         assert.equals(null, poison.icons[0].stacks);
         assert.equals(3, poison.icons[0].turns);
+    });
+
+    suite.test('反擊待發圖示：counterReactions 有剩餘觸發才顯示「反」，沒有或已用完則不顯示', () => {
+        const u = { id: 'u-counter', faction: 'player', ...unit };
+        const withReaction = buildUnitStatusContext(u, { counterReactions: new Map([['u-counter', { remainingTriggers: 2 }]]) }, []);
+        const shown = computeUnitStatusIcons(u, withReaction);
+        assert.isTrue(shown.allKinds.includes('counter-ready'), '有 counterReactions 時要顯示反擊待發');
+        const icon = shown.icons.find((i) => i.kind === 'counter-ready');
+        assert.equals('反', icon?.glyph ?? '');
+        assert.isTrue(!icon?.isDebuff, '反擊待發是增益');
+
+        const none = buildUnitStatusContext(u, { counterReactions: new Map() }, []);
+        assert.isTrue(!computeUnitStatusIcons(u, none).allKinds.includes('counter-ready'), '沒有 counterReactions 時不顯示');
+
+        const spent = buildUnitStatusContext(u, { counterReactions: new Map([['u-counter', { remainingTriggers: 0 }]]) }, []);
+        assert.isTrue(!computeUnitStatusIcons(u, spent).allKinds.includes('counter-ready'), '觸發次數用完不顯示');
+
+        const otherUnit = buildUnitStatusContext(u, { counterReactions: new Map([['someone-else', { remainingTriggers: 1 }]]) }, []);
+        assert.isTrue(!computeUnitStatusIcons(u, otherUnit).allKinds.includes('counter-ready'), '只對應該單位 id');
+
+        assert.isTrue(!computeUnitStatusIcons(u, emptyStatusContext()).allKinds.includes('counter-ready'), '空來源不顯示');
     });
 
     suite.test('燃燒飄字：第 2 層起加 ×N，第 1 層與無層數維持原字', () => {

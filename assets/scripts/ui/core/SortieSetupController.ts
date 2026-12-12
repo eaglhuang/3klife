@@ -273,6 +273,9 @@ export class SortieSetupController {
             sortieSummary: '',
             sortiePredict: '',
             sortieNotice: this._notice,
+            sortieEncounter: this._encounterText(),
+            sortieEncounterSub: '',
+            inviteLabel: t('sortie.invite'),
             recommendLabel: t('sortie.recommend'),
             bestLineupLabel: t('sortie.best.button'),
             undoBestLabel: t('sortie.best.undo'),
@@ -285,6 +288,8 @@ export class SortieSetupController {
         this._deckSlotTexts(texts);
         const actives: Record<string, boolean> = {
             sortiePanel: commander !== null,
+            // 舊「一鍵推薦編制」鈕已併入一鍵最佳陣容：節點保留隱藏（LobbyScene 仍綁定 btnRecommend，刪節點會開窗 throw）
+            btnRecommend: false,
             sortieEmptyHint: commander === null,
             btnToggleSceneGambit: false,
         };
@@ -293,7 +298,6 @@ export class SortieSetupController {
             btnToggleSceneGambit: true,
             btnPickLead: true,
             btnPickDeck: true,
-            btnRecommend: this._canRecommend(),
             btnBestLineup: this._canBestLineup(),
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,
@@ -312,6 +316,7 @@ export class SortieSetupController {
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
         texts.sortieCommander = t('sortie.commander', commander.name, String(statOf(commander, 'lea')));
+        texts.sortieCommander += '\n' + t('sortie.commander.stats', String(statOf(commander, 'str')), String(statOf(commander, 'int')), String(statOf(commander, 'lea')), String(statOf(commander, 'pol')));
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;
@@ -390,9 +395,19 @@ export class SortieSetupController {
         }
     }
 
-    private _canRecommend(): boolean {
-        const prebattle = this._deps.prebattle;
-        return prebattle !== undefined && prebattle.weights !== null && this._deps.session.getDeployableGenerals().length > 0;
+    /**
+     * 邀請援軍鈕（PROG-2-11638）：援軍流程另卡，目前只顯示「即將開放」。
+     * LobbyScene 的 btnInvite 已綁定此方法（PROG-2-11964）；提示文字走 sortieNotice 顯示。
+     */
+    inviteComingSoon(): string {
+        this._notice = this._t('sortie.invite.comingSoon');
+        return this._notice;
+    }
+
+    /** 頭列關卡名：守方敵將（資料未載入時空白）；關卡名稱資料目前沒有，不寫死假文字 */
+    private _encounterText(): string {
+        const enemy = this._deps.getEnemyGeneral?.() ?? null;
+        return enemy ? this._t('sortie.encounter.enemy', enemy.name) : '';
     }
 
     /** 切換任務戰法加成的勾選；沒有待發動時不變更 */

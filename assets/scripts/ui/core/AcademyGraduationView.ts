@@ -9,6 +9,7 @@ import type { AcademyGraduationResult } from '../../core/systems/nurture/Academy
 import type { GraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import type { SeasonEndViewModel } from '../../core/systems/nurture/AcademySeasonEndViewModel';
 import { formatCareerMarkBadge } from './AcademyInheritView';
+import { computeTitleCollectionBonus, houseLearningUnlocks, readGraduateHistory } from '../../core/systems/nurture/AcademyHouseLearning';
 
 export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.graduation.title': '學府結業',
@@ -27,6 +28,18 @@ export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>>
     'ui.academy.graduation.shop_empty': '目前沒有可買的戰法',
     'ui.academy.graduation.shop_buy_failed': '學識點不足，或已達本季花費上限',
     'ui.academy.graduation.shop_grant_failed': '戰法沒有學成，學識點沒有扣',
+    'ui.academy.graduation.house': '家學 Lv.{0}（本次 +{1} 點，累計 {2} 點）',
+    'ui.academy.graduation.house_up': '家學升到 Lv.{0}！解鎖：{1}',
+    'ui.academy.graduation.honor': '榮譽稱號：{0}',
+    'ui.academy.house.unlock.history.view': '歷屆紀錄',
+    'ui.academy.house.unlock.mentor.carry': '師恩傳承',
+    'ui.academy.house.unlock.factor.reenroll': '因子再入學',
+    'ui.academy.house.unlock.course.bias': '課程偏向',
+    'ui.academy.house.unlock.green.pool.extra': '綠因子擴池',
+    'ui.academy.house.unlock.honor.title': '榮譽稱號',
+    'ui.academy.honor.htitle.yingchuan.full': '潁川全才',
+    'ui.academy.honor.htitle.youzhou.full': '幽州全才',
+    'ui.academy.honor.htitle.full': '全才學子',
     'ui.academy.settle.prayer': '年末祈禱已生效（第 {0} 年）',
     'ui.academy.settle.prayer_done': '第 {0} 年的祈禱本次不重複計入',
     'ui.academy.settle.rating': '結業評級 {1}（{0} 分）',
@@ -83,10 +96,30 @@ export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>
         academyGradTraits: result.traits.length > 0
             ? textOf(lookup, 'ui.academy.graduation.traits', namesText(result.traits, deps.traitName))
             : textOf(lookup, 'ui.academy.graduation.traits_none'),
-        academyGradCareerMark: result.careerMark
-            ? textOf(lookup, 'ui.academy.graduation.career_mark', formatCareerMarkBadge(result.careerMark, lookup))
-            : textOf(lookup, 'ui.academy.graduation.career_mark_none'),
+        academyGradCareerMark: [
+            result.careerMark
+                ? textOf(lookup, 'ui.academy.graduation.career_mark', formatCareerMarkBadge(result.careerMark, lookup))
+                : textOf(lookup, 'ui.academy.graduation.career_mark_none'),
+            ...houseLearningLines(result, lookup),
+        ].join('\n'),
     };
+}
+
+/** 家學層級與榮譽稱號的結算行（功能關閉、重入結算沒有累積時為空；榮譽稱號只看這所學府集滿四評級）。 */
+export function houseLearningLines(result: Readonly<AcademyGraduationResult>, lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string[] {
+    const house = result.houseLearning;
+    if (!house) return [];
+    const lines = [textOf(lookup, 'ui.academy.graduation.house', house.levelAfter, house.gain, house.points)];
+    if (house.levelAfter > house.levelBefore) {
+        const fresh = houseLearningUnlocks(house.levelAfter).filter((key) => !houseLearningUnlocks(house.levelBefore).includes(key));
+        const names = fresh.map((key) => textOf(lookup, `ui.academy.house.unlock.${key}`));
+        if (names.length > 0) lines.push(textOf(lookup, 'ui.academy.graduation.house_up', house.levelAfter, names.join('、')));
+    }
+    const history = readGraduateHistory(result.general.academyGraduateHistory);
+    const academyId = history.length > 0 ? history[history.length - 1].academyId : '';
+    const honorId = academyId ? computeTitleCollectionBonus(history, academyId).honorTitleId : null;
+    if (honorId) lines.push(textOf(lookup, 'ui.academy.graduation.honor', textOf(lookup, `ui.academy.honor.${honorId}`)));
+    return lines;
 }
 
 /** 結業失敗時顯示的提示文字 */

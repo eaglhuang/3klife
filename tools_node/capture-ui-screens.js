@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const { execSync } = require('child_process');
 const { writeRuntimeVerdictCaptureResult } = require('./lib/ui-factory-manifest-validator');
 const browserCaptureCore = require('./lib/browser-capture-core');
+const sandboxGuard = require('./lib/chrome-sandbox-guard');
 const { createPageDiagnostics, collectBrowserViewportDiagnostics, summarizeDiagnostics, collectDiagnosticSamples, buildRuntimeResiduals, buildRuntimeStatus, collectTargetRuntimeGuard } = require('./lib/ui-capture-diagnostics');
 
 const targets = [
@@ -57,6 +58,7 @@ const targets = [
     { id: 'SpiritTallyDetail', screenId: 'spirit-tally-detail-screen', targetIndex: 7, uiSourceDir: 'spirit-tally-detail', runtimeScreenId: 'SpiritTallyDetail' },
     { id: 'GeneralList', screenId: 'general-list-screen', targetIndex: 8, uiSourceDir: 'general-list', runtimeScreenId: 'GeneralList' },
     { id: 'GeneralListNpcDialogueDev', screenId: 'general-list-screen', targetIndex: 21, previewVariant: 'zhang-fei', uiSourceDir: 'general-list', runtimeScreenId: 'GeneralListNpcDialogueDev' },
+    { id: 'RivalDiplomacy', screenId: 'rival-diplomacy-screen', targetIndex: 23, uiSourceDir: 'rival-diplomacy', runtimeScreenId: 'rival-diplomacy-screen' },
     { id: 'EliteTroopCodex', screenId: 'elite-troop-codex-screen', targetIndex: 9, uiSourceDir: 'elite-troop-codex', runtimeScreenId: 'EliteTroopCodex' },
     { id: 'LobbyMissionDetailDialog', screenId: 'lobby-mission-detail-dialog-screen', targetIndex: 10 },
 ];
@@ -1087,10 +1089,57 @@ async function writeFailureArtifacts(page, outputDir, target, error, diagnostics
     }
 }
 
+// 沙箱強制：不得含 --no-sandbox / --disable-setuid-sandbox 等旗標；啟動後以 /proc 證據驗證。
+const CHROME_ARGS = ['--disable-http-cache', '--disable-dev-shm-usage', '--disable-extensions', '--allow-file-access-from-files'];
+
+async function verifyBrowserSandbox(browser, outDir) {
+    const page = await browser.newPage();
+    await page.goto('about:blank');
+    const evidence = sandboxGuard.collectSandboxEvidence(browser);
+    await page.close();
+    fs.mkdirSync(outDir, { recursive: true });
+    const evidencePath = path.join(outDir, 'sandbox-evidence.json');
+    fs.writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
+    console.log(`[capture-ui-screens] sandbox ${evidence.verdict} -> ${evidencePath}`);
+    if (evidence.verdict !== 'PASS') {
+        await browser.close().catch(() => {});
+        throw new Error(`[capture-ui-screens] Chrome 沙箱驗證失敗，不降級：${evidence.failures.join('; ')}`);
+    }
+}
+
+// --sandbox-check：不需預覽主機，只啟動 Chrome 並驗證沙箱。
+// 負面測試：DIP_SANDBOX_NEGATIVE_TEST=1 會刻意加 --no-sandbox（預期 FAIL）。
+async function runSandboxCheck(browserExecutable, outDir) {
+    const args = CHROME_ARGS.slice();
+    if (process.env.DIP_SANDBOX_NEGATIVE_TEST === '1') {
+        args.push('--no-sandbox');
+    } else {
+        sandboxGuard.assertNoForbiddenFlags(args);
+    }
+    const browser = await browserCaptureCore.launchBrowser({ executablePath: browserExecutable, headless: true, args });
+    try {
+        await verifyBrowserSandbox(browser, outDir);
+    } finally {
+        await browser.close().catch(() => {});
+    }
+}
+
 async function main() {
     const jsonOutput = hasFlag('json');
     if (hasFlag('list-targets')) {
         printTargetList(jsonOutput);
+        return;
+    }
+
+    if (hasFlag('sandbox-check')) {
+        const exe = resolveBrowserExecutable(parseArg('browser', ''));
+        if (!exe) { console.error('[capture-ui-screens] 找不到可用瀏覽器'); process.exit(1); }
+        try {
+            await runSandboxCheck(exe, parseArg('outDir', path.join('artifacts', 'ui-qa', 'sandbox-check')));
+        } catch (error) {
+            console.error(String(error.message || error));
+            process.exit(1);
+        }
         return;
     }
 
@@ -1173,8 +1222,9 @@ async function main() {
             deviceScaleFactor: viewport.deviceScaleFactor || 1,
         },
         headless: true,
-        args: ['--disable-http-cache', '--no-sandbox', '--disable-dev-shm-usage', '--disable-extensions', '--allow-file-access-from-files'],
+        args: CHROME_ARGS,
     });
+    await verifyBrowserSandbox(browser, outDir);
 
     const captured = [];
     const runtimeUpdates = [];

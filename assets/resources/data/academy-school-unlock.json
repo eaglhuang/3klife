@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "_note": "五所學府開放門檻（純資料）。規格書未給開放條件，以下為 PM 暫定的漸進門檻，數值待 PM 校準。minYear 為第幾年（1 起算）；minFame 為名聲下限；minGraduated 為已結業屆數下限。潁川為基礎學府，不設門檻。",
+  "schools": {
+    "ACAD_YINGCHUAN": { "minYear": 0, "minFame": 0, "minGraduated": 0 },
+    "ACAD_YOUZHOU": { "minYear": 2, "minFame": 100, "minGraduated": 1 },
+    "ACAD_JIANGDONG": { "minYear": 3, "minFame": 200, "minGraduated": 2 },
+    "ACAD_LUOYANG": { "minYear": 4, "minFame": 300, "minGraduated": 3 },
+    "ACAD_LONGZHONG": { "minYear": 5, "minFame": 400, "minGraduated": 4 }
+  }
+}

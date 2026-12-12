@@ -58,6 +58,13 @@ interface DialogueCacheKey {
 ```
 
 - 鍵的雜湊由客戶端與伺服器用同一份 `shared/` 函式計算。
+- **本 repo 端已落地（2026-12-12，PROG-2-11661）**：`assets/scripts/shared/dialogue/DialogueKey.ts`。
+  - 鍵**直接從送往中台的請求本體推導**（`dialogueCacheKeyOf(request)`），不再另外手列欄位；請求多一個欄位，鍵就跟著變。
+  - 除上表外另入鍵：`locale`（語系不同不可共用）、`gender`、`age`（年齡先收成段代表值 12／30／65 再送，等同自稱分段）、`contextKey`、`interaction` 全部欄位（含 `eventId`、`targetId`、`targetName`）。`promptVer` 暫以請求的 `schemaVersion` 表示。
+  - 字數上限先收成 20／40／80／160 再送；省略的 `toneMode`、`locale`、`speechContextMode`、`llmModelPreset`、`maxChars` 以 `DIALOGUE_REQUEST_DEFAULTS` 補值（客戶端送出時用同一份）。
+  - `saveId`、`memoryContext` 為個人內容：有值時鍵標 `scope: personal`，只放雜湊 `personalRef`，不含原文；personal 鍵的台詞只能留在本機或玩家 DO，不得進全球庫。
+  - `memoryTags` 欄位已預留，記憶改封閉標籤前一律為空（第 4 章第 2 點，後續卡）。
+  - 測試 `tests/DialogueKeyCoverage.test.ts`：`NpcDialogueRequest` 新增欄位未在 `DIALOGUE_REQUEST_FIELD_COVERAGE` 分類即型別檢查失敗；任一 LLM 輸入改變而鍵不變即失敗。npc-brain 端的對應改動另由 `3klife-npc-brain` repo 開卡（SRV-09 第 5 章）。
 - 驗收測試：送進 LLM 的每一個欄位都必須能從 `DialogueCacheKey` 推導；測試列出 prompt builder 的所有輸入，任何一個不在鍵裡即失敗。
 
 ---
@@ -93,6 +100,7 @@ interface DialogueCacheKey {
 - 命中時完全不碰 Render；Render 上的 SQLite 留作生成工作區。
 - 延遲：進入場景時預取場景內武將最可能用到的鍵。無人遭遇過的情境，這次用最接近的本機模板，同時回報未知情境，伺服器生成後下次就有。
 - 台詞包下行：熱門鍵的句子打包走 CDN（SRV-01 第 7 章），離線也能用。
+- 轟炸防護（同鍵只生成一次、全域併發上限、Render 斷路器、伺服器指定冷卻）見 `docs/遊戲規格文件/系統規格書/雲端伺服器抗轟炸與連續請求防護規格書.md (doc_spec_1618)`（SRV-10）第 6 章。
 
 ---
 
@@ -117,7 +125,7 @@ interface DialogueCacheKey {
 
 ---
 
-## 9. 錯誤碼（提案，E770～E789；待 Q-SRV-03 確認）
+## 9. 錯誤碼（E770～E789；2026-12-12 定案，PROG-2-11694）
 
 | 碼 | reason | 說明 |
 |---|---|---|

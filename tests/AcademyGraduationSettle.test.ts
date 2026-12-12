@@ -16,6 +16,7 @@ import { academyGraduationYear, buildGraduationSettleInput, usesGraduationSettle
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 
 const CHILD = { id: 'k', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: [] } as unknown as GeneralConfig;
 const MENTORS = [{ id: 'm1', bond: 60, specialty: 'str' as const }];
@@ -217,6 +218,20 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         assert.equals(result!.grade, (session.roster.find((g) => g.id === 'k') as unknown as { graduationRating: string }).graduationRating);
     });
 
+    suite.test('接線：結業後風雲榜真的有寫入（呼叫端沒另外傳名稱，學府名稱存 i18n 鍵）', async () => {
+        const session = wireSession();
+        const s0 = finishedSnap();
+        assert.equals('ui.academy.flow.name.yingchuan', buildGraduationSettleInput(s0).academyName);
+        const result = await session.graduateFromAcademy('k', s0);
+        const rec = (result as unknown as { snapshot?: AcademyStateSnapshot }).snapshot?.academyRankingRecord;
+        assert.isTrue(!!rec, '結業後快照應有風雲榜紀錄');
+        assert.equals('academyRankingRecord.v1', rec!.schema);
+        assert.equals('k', rec!.generalId);
+        assert.equals(AcademyId.YINGCHUAN, rec!.academyId);
+        assert.equals('ui.academy.flow.name.yingchuan', rec!.academyName);
+        assert.equals(result!.grade, rec!.grade);
+    });
+
     suite.test('接線：結算快照回傳給呼叫端（祈禱已記錄、graduated），輸入快照不被改動', async () => {
         const session = wireSession();
         const s0 = finishedSnap();
@@ -277,6 +292,46 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         assert.equals(true, buildGraduationSettleInput(s).flawlessYear);
         const failed = { ...s, chronicles: [{ turn: ACADEMY_TOTAL_TURNS, title: '訓練失敗', description: '', highlightScore: 0 }] } as AcademyStateSnapshot;
         assert.equals(false, buildGraduationSettleInput(failed).flawlessYear);
+    });
+
+    suite.test('風雲榜：有學府名稱時結業寫入一筆紀錄，欄位對應結算結果並存進快照', () => {
+        const r = settleAcademyGraduation(CHILD, finishedSnap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS, academyName: '潁川學府' });
+        const rec = r.ranking.record;
+        assert.isTrue(rec !== null);
+        assert.equals(true, r.ranking.written);
+        assert.equals('academyRankingRecord.v1', rec!.schema);
+        assert.equals('k', rec!.generalId);
+        assert.equals(ACADEMY_YEARS, rec!.year);
+        assert.equals(AcademyId.YINGCHUAN, rec!.academyId);
+        assert.equals('潁川學府', rec!.academyName);
+        assert.equals(r.rating.grade, rec!.grade);
+        assert.equals((r.factors.graduation.graduationFactors ?? []).length, rec!.factors.length);
+        assert.equals(rec!.schema, r.snapshot.academyRankingRecord!.schema);
+    });
+
+    suite.test('風雲榜：同一屆重入不重寫，沿用快照既有紀錄', () => {
+        const first = settleAcademyGraduation(CHILD, finishedSnap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS, academyName: '潁川學府' });
+        const again = settleAcademyGraduation(CHILD, first.snapshot, { year: ACADEMY_YEARS, prayerMentors: MENTORS, academyName: '另一名稱' });
+        assert.equals(false, again.ranking.written);
+        assert.equals(JSON.stringify(first.ranking.record), JSON.stringify(again.ranking.record));
+        assert.equals('潁川學府', again.snapshot.academyRankingRecord!.academyName);
+    });
+
+    suite.test('風雲榜：沒有學府名稱（缺值或空白）時不寫紀錄，快照不帶欄位', () => {
+        const missing = settleAcademyGraduation(CHILD, finishedSnap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
+        const blank = settleAcademyGraduation(CHILD, finishedSnap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS, academyName: '   ' });
+        for (const r of [missing, blank]) {
+            assert.equals(null, r.ranking.record);
+            assert.equals(false, r.ranking.written);
+            assert.equals(undefined, r.snapshot.academyRankingRecord);
+        }
+    });
+
+    suite.test('風雲榜：紀錄可 JSON 往返且通過讀檔正規化（存檔保得住）', () => {
+        const r = settleAcademyGraduation(CHILD, finishedSnap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS, academyName: '潁川學府' });
+        const back = JSON.parse(JSON.stringify(r.snapshot)) as AcademyStateSnapshot;
+        const norm = normalizeAcademySnapshotP2(back);
+        assert.equals(JSON.stringify(r.ranking.record), JSON.stringify(norm.academyRankingRecord));
     });
 
     return suite;

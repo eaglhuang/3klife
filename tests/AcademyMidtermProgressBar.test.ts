@@ -1,7 +1,7 @@
 /**
  * AcademyMidtermProgressBar.test.ts — 學府期中目標進度條（獨立元件）測試
  *
- * 涵蓋：資料一律走 buildAcademyMidtermGoalView 預估（目標分與回合來自 JSON，目前 600）、
+ * 涵蓋：資料一律走 buildAcademyMidtermGoalView 預估（目標分與回合來自 JSON，目前 615）、
  * 進度比例夾在 0～1、剩餘回合、依狀態換色（fill 槽位）、文案走語系鍵且四語系齊全、白話不含 AI／系統、
  * 版面／screen／skin 節點齊全、不修改傳入快照。
  */
@@ -12,6 +12,8 @@ import {
     ACADEMY_MIDTERM_PROGRESS_FALLBACK_ZH_TW,
     ACADEMY_MIDTERM_PROGRESS_TEXT_KEYS,
     ACADEMY_MIDTERM_PROGRESS_TONE_SLOTS,
+    ACADEMY_MIDTERM_RESULT_HOLD_TURNS,
+    isAcademyMidtermBarVisible,
     academyMidtermProgressView,
     buildAcademyMidtermProgressModel,
     type AcademyMidtermProgressTone,
@@ -69,17 +71,17 @@ const identity = (key: string): string => key;
 export function createAcademyMidtermProgressBarSuite(): TestSuite {
     const suite = new TestSuite('AcademyMidtermProgressBar (學府期中目標進度條)');
 
-    suite.test('目標總分與目標回合來自 JSON；目標總分為 600', () => {
+    suite.test('目標總分與目標回合來自 JSON；目標總分為 615（12/11 PM 裁定）', () => {
         const model = buildAcademyMidtermProgressModel(snapshotWith(300, 3));
         assert.equals(ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast, model.goalTotal);
-        assert.equals(600, model.goalTotal);
+        assert.equals(615, model.goalTotal);
         assert.equals(ACADEMY_GROWTH_RULES.midtermGoal.turn, model.goalTurn);
     });
 
     suite.test('目前分數為五維加總；進度比例 = 目前 ÷ 目標，夾在 0～1', () => {
         const half = buildAcademyMidtermProgressModel(snapshotWith(300, 3));
         assert.equals(300, half.currentTotal);
-        assert.equals(0.5, half.fillRatio);
+        assert.equals(300 / 615, half.fillRatio);
         const over = buildAcademyMidtermProgressModel(snapshotWith(700, 5));
         assert.equals(1, over.fillRatio, '超過目標時比例夾在 1');
         const zero = buildAcademyMidtermProgressModel(snapshotWith(0, 1));
@@ -109,9 +111,9 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
         const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
         const cases: Array<{ tone: AcademyMidtermProgressTone; snap: AcademyStateSnapshot }> = [
             { tone: 'met', snap: snapshotWith(620, 5) },
-            // 目前 500，剩 4 回合，平均 +30 → 預估 620 ≥ 600
+            // 目前 500，剩 4 回合，平均 +30 → 預估 620 ≥ 615
             { tone: 'reachable', snap: snapshotWith(500, goalTurn - 4, [440, 470, 500]) },
-            // 目前 500，剩 4 回合，平均 +20 → 預估 580，落在 [540, 600)
+            // 目前 500，剩 4 回合，平均 +20 → 預估 580，落在 [540, 615)
             { tone: 'nearMiss', snap: snapshotWith(500, goalTurn - 4, [480, 500]) },
             // 目前 500，剩 4 回合，平均 +5 → 預估 520 < 540
             { tone: 'danger', snap: snapshotWith(500, goalTurn - 4, [495, 500]) },
@@ -127,7 +129,7 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
     });
 
     suite.test('達標時 tone 為 met，且與 goal view 的 statusKey 對應', () => {
-        const model = buildAcademyMidtermProgressModel(snapshotWith(600, 5));
+        const model = buildAcademyMidtermProgressModel(snapshotWith(615, 5));
         assert.equals('met', model.tone);
         assert.isTrue(model.met);
         assert.equals(0, model.gap);
@@ -136,7 +138,7 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
     suite.test('文案：預估有值時顯示預估分；無趨勢時顯示尚無趨勢；目前分與剩餘回合正確', () => {
         const withTrend = buildAcademyMidtermProgressModel(snapshotWith(500, ACADEMY_GROWTH_RULES.midtermGoal.turn - 4, [480, 500]));
         const shown = academyMidtermProgressView(withTrend, identity);
-        assert.equals('目前 500／600', shown.texts.midtermBarNow);
+        assert.equals('目前 500／615', shown.texts.midtermBarNow);
         assert.equals('預估 580', shown.texts.midtermBarProjected);
         assert.equals('距期中考還有 4 回合', shown.texts.midtermBarRemaining);
         assert.equals('差一點', shown.texts.midtermBarStatus);
@@ -151,7 +153,7 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
         const lookup = (key: string): string =>
             key === ACADEMY_MIDTERM_PROGRESS_TEXT_KEYS.now ? 'NOW {0} of {1}' : key;
         const view = academyMidtermProgressView(buildAcademyMidtermProgressModel(snapshotWith(300, 5)), lookup);
-        assert.equals('NOW 300 of 600', view.texts.midtermBarNow);
+        assert.equals('NOW 300 of 615', view.texts.midtermBarNow);
     });
 
     suite.test('不修改傳入快照', () => {
@@ -193,6 +195,27 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
         const screen = readJson<{ layout: string; skin: string }>(path.join(SPEC, SCREEN_FILE));
         assert.equals('academy-midterm-progress-bar-main', screen.layout, 'screen 指向版面');
         assert.equals('academy-midterm-progress-bar-default', screen.skin, 'screen 指向 skin');
+    });
+
+    suite.test('期中已過：結果態看期中旗標（已達標／未達標），不看之後增加的總分；留兩回合', () => {
+        const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
+        const goal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+        const missed = buildAcademyMidtermProgressModel(snapshotWith(goal + 50, goalTurn + 1, undefined, true));
+        assert.equals('miss', missed.tone, '期中沒達標：之後練高了也維持未達標');
+        assert.isFalse(missed.met);
+        const hit = buildAcademyMidtermProgressModel(snapshotWith(goal - 100, goalTurn + 1, undefined, false));
+        assert.equals('met', hit.tone);
+        assert.isTrue(hit.met);
+        assert.isTrue(isAcademyMidtermBarVisible(goalTurn + ACADEMY_MIDTERM_RESULT_HOLD_TURNS, goalTurn));
+        assert.isFalse(isAcademyMidtermBarVisible(goalTurn + ACADEMY_MIDTERM_RESULT_HOLD_TURNS + 1, goalTurn));
+    });
+
+    suite.test('舊存檔缺 midtermMissed：期中已過也退回即時判定，沒達標不誤報已達標', () => {
+        const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
+        const goal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+        const legacy = buildAcademyMidtermProgressModel(snapshotWith(goal - 100, goalTurn + 1));
+        assert.isFalse(legacy.met, '總分沒到門檻');
+        assert.equals('miss', legacy.tone);
     });
 
     return suite;

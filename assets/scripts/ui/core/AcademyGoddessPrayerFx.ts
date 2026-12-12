@@ -51,29 +51,54 @@ import {
     totalSecFor,
 } from './AcademyGoddessPrayerTimeline';
 import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, opacityOf, STAGE_COLORS } from './AcademyStageNodes';
+import type { AcademyFlowTextLookup } from './AcademyFlowView';
 
 const { ccclass } = _decorator;
 
-const STAT_NAMES: Record<AcademyStatKey, string> = { str: '武力', lea: '統率', int: '智力', pol: '政治', cha: '魅力' };
 const STAT_ORDER: readonly AcademyStatKey[] = ['str', 'lea', 'int', 'pol', 'cha'];
-const ACHIEVE_NAMES: Record<string, string> = {
-    STAR_RESONANCE: '星宿共鳴',
-    FIVE_STAR_CHAIN: '五星連鎖',
-    MENTOR_MOUNTAIN: '師恩如山',
-    CROSS_PASS: '跨越關口',
-    AUSPICIOUS: '祥瑞天降',
+const ACHIEVE_IDS: readonly string[] = ['STAR_RESONANCE', 'FIVE_STAR_CHAIN', 'MENTOR_MOUNTAIN', 'CROSS_PASS', 'AUSPICIOUS'];
+/** 分段標題的語系鍵（沿用既有 ui.academy.prayer.frame.*；衝刺期文案為新鍵）；結業年另由 newyear 鍵處理 */
+const CAPTION_KEYS: Readonly<Record<string, string>> = {
+    eve: 'ui.academy.prayer.frame.1',
+    sprint: 'ui.academy.prayer.caption.sprint',
+    descent: 'ui.academy.prayer.frame.2',
+    pupil: 'ui.academy.prayer.frame.3',
+    wave1: 'ui.academy.prayer.frame.4',
+    wave2: 'ui.academy.prayer.frame.5',
+    wave3: 'ui.academy.prayer.frame.6',
+    achieve: 'ui.academy.prayer.frame.7',
+    settle: 'ui.academy.prayer.frame.8',
 };
-/** 分段標題，依分段 id 取（一般版與結業年共用） */
-const CAPTIONS: Record<string, string> = {
-    eve: '結業前夜',
-    sprint: '最後衝刺・焚香祭天',
-    descent: '女神降臨',
-    pupil: '學子祈禱',
-    wave1: '五維逐條爆發',
-    wave2: '教官與支援卡加持',
-    wave3: '主屬性大爆發',
-    achieve: '小成就與天賦預告',
-    settle: '結算與評級',
+/** 沒給 lookup 時的繁中後備字（與 zh-TW.json 同值；新鍵的文字見 ACADI18N 分檔） */
+const PRAYER_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.prayer.stat.str': '武力',
+    'ui.academy.prayer.stat.lea': '統率',
+    'ui.academy.prayer.stat.int': '智力',
+    'ui.academy.prayer.stat.pol': '政治',
+    'ui.academy.prayer.stat.cha': '魅力',
+    'ui.academy.prayer.achv.STAR_RESONANCE': '星輝共鳴',
+    'ui.academy.prayer.achv.FIVE_STAR_CHAIN': '五星連珠',
+    'ui.academy.prayer.achv.MENTOR_MOUNTAIN': '師恩如山',
+    'ui.academy.prayer.achv.CROSS_PASS': '越關',
+    'ui.academy.prayer.achv.AUSPICIOUS': '天降祥瑞',
+    'ui.academy.prayer.achv.none': '本年未達成小成就',
+    'ui.academy.prayer.frame.1': '結業前夜',
+    'ui.academy.prayer.frame.2': '女神降臨',
+    'ui.academy.prayer.frame.3': '學子祈禱',
+    'ui.academy.prayer.frame.4': '五維逐條爆發',
+    'ui.academy.prayer.frame.5': '教官與支援卡加持',
+    'ui.academy.prayer.frame.6': '主屬性大爆發',
+    'ui.academy.prayer.frame.7': '小成就與天賦預告',
+    'ui.academy.prayer.frame.8': '結算與評級預告',
+    'ui.academy.prayer.frame.9': '第二年開學',
+    'ui.academy.prayer.caption.sprint': '最後衝刺・焚香祭天',
+    'ui.academy.prayer.settle.sum': '五維合計 {0} → {1}',
+    'ui.academy.prayer.settle.final': '結業評級將以此現值計算',
+    'ui.academy.prayer.newyear.grad': '結業典禮',
+    'ui.academy.prayer.hint.wave3': '長按 1 秒略過',
+    'ui.academy.prayer.hint.default': '長按略過',
+    'ui.academy.prayer.sprint.body': '衝刺期訓練 {0} 次　彩圈 {1} 圈\n三年累計彩圈 {2}\n最後衝刺——今夜祈願，結算三年總成果',
+    'ui.academy.prayer.cap.left': '距上限還有 {0}',
 };
 /** 小於此 0～1 的光環強度不畫（省 draw call） */
 const EPS = 0.001;
@@ -85,6 +110,8 @@ export interface AcademyGoddessPrayerFxOptions {
     onFinish?: () => void;
     /** 結業年 1b 最後衝刺格的數字；沒給時 1b 只顯示文字、數字為 0 */
     sprint?: PrayerSprintData;
+    /** 語系查詢（學府 Flow 傳入）；沒給時用繁中後備字 */
+    lookup?: AcademyFlowTextLookup;
 }
 
 @ccclass('AcademyGoddessPrayerFx')
@@ -281,6 +308,17 @@ export class AcademyGoddessPrayerFx extends Component {
         if (label.string !== text) label.string = text;
     }
 
+    /** 取祈禱文案：有 lookup 走語系，否則退回繁中後備字；{0}、{1}… 代入 args */
+    private tx(key: string, ...args: (string | number)[]): string {
+        const lookup = this.opts.lookup;
+        const localized = lookup ? lookup(key) : key;
+        const template = localized === key ? (PRAYER_FALLBACK_ZH_TW[key] ?? key) : localized;
+        return template.replace(/\{(\d+)\}/g, (match, index: string) => {
+            const value = args[Number(index)];
+            return value === undefined ? match : String(value);
+        });
+    }
+
     /** 依目前 t 更新所有節點（不重建節點、不 new 暫存物件） */
     private render(): void {
         if (!this.result || !this.world) return;
@@ -382,8 +420,8 @@ export class AcademyGoddessPrayerFx extends Component {
         const achievesOn = segId === 'achieve';
         this.achieveLabel!.node.active = achievesOn;
         if (achievesOn) {
-            const names = this.result.achievements.map((a) => ACHIEVE_NAMES[a.id] ?? a.id);
-            this.setText(this.achieveLabel!, names.length > 0 ? names.join('、') : '本年未達成小成就');
+            const names = this.result.achievements.map((a) => (ACHIEVE_IDS.includes(a.id) ? this.tx(`ui.academy.prayer.achv.${a.id}`) : a.id));
+            this.setText(this.achieveLabel!, names.length > 0 ? names.join('、') : this.tx('ui.academy.prayer.achv.none'));
         }
 
         const settleOn = segId === 'settle';
@@ -391,22 +429,23 @@ export class AcademyGoddessPrayerFx extends Component {
         if (settleOn) {
             const sumBefore = STAT_ORDER.reduce((s, k) => s + this.result!.perStat[k].before, 0);
             const sumAfter = STAT_ORDER.reduce((s, k) => s + this.result!.perStat[k].after, 0);
-            const head = `五維合計 ${sumBefore} → ${countValue(sumBefore, sumAfter, b, 48, 1.2)}`;
-            this.setText(this.settleLabel!, fin ? `${head}\n結業評級將以此現值計算` : head);
+            const head = this.tx('ui.academy.prayer.settle.sum', sumBefore, countValue(sumBefore, sumAfter, b, 48, 1.2));
+            this.setText(this.settleLabel!, fin ? `${head}\n${this.tx('ui.academy.prayer.settle.final')}` : head);
         }
 
         const newYearOn = segId === 'newYear';
         this.newYearLabel!.node.active = newYearOn;
-        if (newYearOn) this.setText(this.newYearLabel!, fin ? '結業典禮' : '第二年開學');
+        if (newYearOn) this.setText(this.newYearLabel!, this.tx(fin ? 'ui.academy.prayer.newyear.grad' : 'ui.academy.prayer.frame.9'));
 
         const hintOn = canSkipAt(seg, fin);
         this.hint!.node.active = hintOn;
-        if (hintOn) this.setText(this.hint!, segId === 'wave3' ? '長按 1 秒略過' : '長按略過');
+        if (hintOn) this.setText(this.hint!, this.tx(segId === 'wave3' ? 'ui.academy.prayer.hint.wave3' : 'ui.academy.prayer.hint.default'));
     }
 
     private captionFor(segId: string): string {
-        if (segId === 'newYear') return '';
-        return CAPTIONS[segId] ?? '';
+        const key = CAPTION_KEYS[segId];
+        if (segId === 'newYear' || key === undefined) return '';
+        return this.tx(key);
     }
 
     /** 固定位置的節點（不隨 t 變動）：尺寸變動才重設 */
@@ -436,10 +475,7 @@ export class AcademyGoddessPrayerFx extends Component {
         const v = sprintValues(d, t);
         const slide = sprintPanelProgress(t);
         this.sprintLabel!.node.setPosition(-W * 0.5 * (1 - slide), 0, 0);
-        this.setText(
-            this.sprintLabel!,
-            `衝刺期訓練 ${v.train} 次　彩圈 ${v.rings} 圈\n三年累計彩圈 ${v.total}\n最後衝刺——今夜祈願，結算三年總成果`,
-        );
+        this.setText(this.sprintLabel!, this.tx('ui.academy.prayer.sprint.body', v.train, v.rings, v.total));
     }
 
     /** 五維數字：第 4 格起逐維出現，數字依 statDisplayValue 滾動；第 6 格主祈願改由大數字顯示 */
@@ -455,7 +491,7 @@ export class AcademyGoddessPrayerFx extends Component {
             label.node.active = visible;
             if (!visible) continue;
             const value = statDisplayValue(p, i, isMain, b);
-            this.setText(label, `${STAT_NAMES[key]} ${value}${isMain ? ' ★' : ''}`);
+            this.setText(label, `${this.tx(`ui.academy.prayer.stat.${key}`)} ${value}${isMain ? ' ★' : ''}`);
         }
     }
 
@@ -469,7 +505,7 @@ export class AcademyGoddessPrayerFx extends Component {
         this.capLabel!.node.active = false;
         this.sealLabel!.node.active = false;
         if (!bigOn) return;
-        this.setText(this.bigLabel!, `${STAT_NAMES[r.mainStat]} ${mainBigValue(p, b)}`);
+        this.setText(this.bigLabel!, `${this.tx(`ui.academy.prayer.stat.${r.mainStat}`)} ${mainBigValue(p, b)}`);
 
         const bs = burstBadgeScale(b);
         if (bs > 0) {
@@ -478,7 +514,7 @@ export class AcademyGoddessPrayerFx extends Component {
             this.badgeLabel!.node.setScale(bs, bs, 1);
             const ca = capHintAlpha(b);
             this.capLabel!.node.active = ca > 0;
-            this.setText(this.capLabel!, `距上限還有 ${Math.max(0, ACADEMY_GODDESS_PRAYER_CONFIG.statCap - p.after)}`);
+            this.setText(this.capLabel!, this.tx('ui.academy.prayer.cap.left', Math.max(0, ACADEMY_GODDESS_PRAYER_CONFIG.statCap - p.after)));
             const co = opacityOf(this.capLabel!.node);
             const capOpacity = Math.round(ca * 255);
             if (co.opacity !== capOpacity) co.opacity = capOpacity;

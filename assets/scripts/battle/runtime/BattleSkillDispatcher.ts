@@ -50,6 +50,7 @@ export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
 /** 精力耗盡（非究極奧義的戰法）擋下時的戰報／吐司字；畫面端經 fixedLineText 換成當前語系 */
 export const VITALITY_EXHAUSTED_LINE = '精力耗盡，無法發動戰法';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
+import { markPendingComboUltimate } from '../shared/ComboCutinCap';
 import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
 
@@ -433,7 +434,10 @@ export class BattleSkillDispatcher {
       this.spendUltimateCost(request);
       if (usedKey) this.usedUltimates.add(usedKey);
       const announced = this.withUltimateCastLine(request, result);
-      if (comboLine) services().event.emit(EVENT_NAMES.BattleSkillNotice, comboLine);
+      if (comboLine) {
+        services().event.emit(EVENT_NAMES.BattleSkillNotice, comboLine);
+        markPendingComboUltimate(); // 只給畫面層限制 cut-in 時長，不影響結算
+      }
       return this.tryAncestralSpirit(ultimateRequest, announced);
     }
     return result;

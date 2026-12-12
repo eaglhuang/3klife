@@ -113,7 +113,10 @@
 - 硬規則：網路不在玩家操作路徑上；`api.mode=hybrid` 擴充為「玩法命令永遠本機即時回應，遠端只做 A 級命令、存檔對帳與事後重演」（回寫 doc_spec_1182 5.8）；同步改為上傳命令、伺服器用 `shared/` 規則重演，命令記 `seedRef`、`configVer`（doc_spec_1609）。
 - 防作弊與金流：拿掉客戶端 HMAC 金鑰改 JWT；A 級（付費貨幣、正式轉蛋、購買帳本）只有伺服器能寫；Web 第一階段接綠界、以伺服器回呼為準（doc_spec_1610）。
 - 排行：戰鬥須決定性（三處 Math.random 退路要拿掉）；單機「諸侯武將風雲」離線結算、全球排行榜走伺服器重演（doc_spec_1611）。台詞全球快取：鍵＝所有變因、記憶改封閉標籤、Worker 配額（doc_spec_1612）。
-- 雙向索引：`docs/cross-ref/cross-ref-specs.md`「雲端伺服器架構（SRV）」節。錯誤碼 E700～E799 為提案，待確認。
+- 實作層規格（PROG-2-11660，12/11）：待決題建議方案 doc_spec_1613（待使用者確認）、API 端點與命令封包 doc_spec_1614、資料表 doc_spec_1615、部署與免費額度成本 doc_spec_1616、模組拆分與開發卡 doc_spec_1617；開發卡 PROG-2-11661～11677（依賴見 doc_spec_1617 第 5 章）。
+- 12/11 Q-SRV-04 已裁決並回寫（PROG-2-11679）：E005＝SCHEMA_TOO_OLD、雜湊不符用 E011；GCH-14 只管本機抽，正式轉蛋只能連網；名將挑戰賽三階段路線；諸侯出兵門檻 0.75（暫定）、14 國。
+- 抗轟炸（PROG-2-11679，12/11）：`docs/遊戲規格文件/系統規格書/雲端伺服器抗轟炸與連續請求防護規格書.md (doc_spec_1618)`（SRV-10）。被擋一律 429＋E008＋Retry-After；伺服器記 notBefore，未到就拒絕且加重，秒數指數加長並以伺服器亂數錯開；金流一人一筆、冪等先行、沒驗證不發貨；LLM 同鍵只生成一次、全域併發與預算硬停。
+- 雙向索引：`docs/cross-ref/cross-ref-specs.md`「雲端伺服器架構（SRV）」節。12/12 使用者本人定案：Web 也離線優先（分兩步，A 級仍線上限定）、錯誤碼 E700～E799（E790～E799 帳號與憑證）；綠界由使用者書面詢問，回覆前 Web 不上金流（PROG-2-11694）。M1 卡：PROG-2-11861 ruleVer、PROG-2-11661 台詞快取鍵、PROG-2-11862 付費前綁定帳號。
 
 ## §M. keep-memory 記憶索引
 > 事實粒度記憶筆記層（沉澱層）。契約見 `docs/keep-memory/README.md (doc_index_keep_memory)`；本段由 memory-manager rebuild-index 維護，預算 30 行。

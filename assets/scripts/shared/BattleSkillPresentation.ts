@@ -74,6 +74,7 @@ const PRESENTATION_BY_SKILL_ID: Record<string, PresentationRow> = {
   'guo-jia-foresight': { categoryId: 'stratagem', categoryZh: '奇策' },
   'sima-yi-shadow': { categoryId: 'suppress', categoryZh: '壓制' },
   'sow-discord': { categoryId: 'sow', categoryZh: '離間' },
+  'summon-militia': { categoryId: 'summon', categoryZh: '召喚' },
   // 以下 23 個原本沒有招式名（顯示英文 id）；名稱取自 ultimate-definitions／tactic-library 的既有定名
   'cao-cao-revelry': { categoryId: 'morale', categoryZh: '鼓舞' },
   'cao-cao-ult-control': { categoryId: 'control', categoryZh: '控制' },
