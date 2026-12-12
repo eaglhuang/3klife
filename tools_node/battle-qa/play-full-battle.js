@@ -25,6 +25,10 @@
  *   --hook <js 檔>        打到回合上限後呼叫 module.exports = async ({ page, ev, shot, sleep, log, opt }) => {}，做額外的畫面驗收（截圖、直接觸發演出）
  *   --guard                部署時先補有敵軍而我方沒人的那一路（預設不補防，當最壞情況對照）
  *   --record <資料夾>      進場後逐渲染幀裁存命中點／倒地點附近 640x400 原尺寸 jpg（hit_*：命中或倒地後 1.1 秒；move_*：揚塵，每 6 秒一段），供逐格看打擊感
+ *   --battle-lang <語系>   zh-TW｜zh-CN｜en｜ja：網址加 battleLang 參數（直進戰場入口會採用）
+ *   --reduce-motion        開預覽前寫入 localStorage 3klife.reduceMotion=1（減少動態）
+ *   --viewport <寬x高>     視窗尺寸（預設 1920x1080，例如 812x375）
+ *   --keep-tutorial        不自動點「收起」教學浮窗（浮窗會保持展開，供驗收）
  *   --deploy-mode <模式>   full（預設，每回合部署到上限）｜one-per-turn（每回合 1 隊）｜first-turn-one（只第 1 回合 1 隊，之後只結束回合）
  *
  * 流程：
@@ -107,7 +111,7 @@ class QaError extends Error {
 const STARTER_NAMES = { 'zhang-fei': '張飛', 'wei-yan': '魏延', 'xiahou-dun': '夏侯惇', 'zhang-he': '張郃', 'sun-ce': '孫策', 'gan-ning': '甘寧' };
 
 function parseArgs(argv) {
-  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full' };
+  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false };
   for (let i = 2; i < argv.length; i += 1) {
     const a = argv[i];
     const next = () => { i += 1; if (i >= argv.length) throw new Error(`參數 ${a} 缺少值`); return argv[i]; };
@@ -124,8 +128,13 @@ function parseArgs(argv) {
     else if (a === '--record') o.record = next();
     else if (a === '--general') o.general = next();
     else if (a === '--hook') o.hook = next();
+    else if (a === '--battle-lang') o.battleLang = next();
+    else if (a === '--reduce-motion') o.reduceMotion = true;
+    else if (a === '--viewport') { const m = /^(\d+)x(\d+)$/.exec(next()); if (!m) throw new Error('--viewport 格式為 寬x高，例如 812x375'); o.viewport = { width: Number(m[1]), height: Number(m[2]) }; }
+    else if (a === '--keep-tutorial') o.keepTutorial = true;
     else throw new Error(`未知參數：${a}`);
   }
+  if (o.battleLang && !['zh-TW', 'zh-CN', 'en', 'ja'].includes(o.battleLang)) throw new Error('--battle-lang 只接受 zh-TW、zh-CN、en、ja');
   if (!['accept', 'reject'].includes(o.duel)) throw new Error('--duel 只接受 accept 或 reject');
   if (o.general && !STARTER_NAMES[o.general]) throw new Error(`--general 只接受 ${Object.keys(STARTER_NAMES).join('、')}`);
   if (o.general && !o.fresh) throw new Error('--general 要配 --fresh（靠宿命轉蛋重轉選主將）');
@@ -484,9 +493,12 @@ async function openPreview(page, opt) {
     if (vis === 'visible') break;
     await sleep(1000);
   }
-  await page.setViewport({ width: 1920, height: 1080 });
+  await page.setViewport(opt.viewport || { width: 1920, height: 1080 });
+  if (opt.reduceMotion) await page.evaluateOnNewDocument(() => { try { localStorage.setItem('3klife.reduceMotion', '1'); } catch (e) { /* 忽略 */ } });
   if (opt.fresh) await clearOriginStorage(page, opt);
-  await page.goto(opt.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  let target = opt.url;
+  if (opt.battleLang) { const u = new URL(opt.url); u.searchParams.set('battleLang', opt.battleLang); target = u.toString(); }
+  await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
   try {
     await page.waitForFunction(() => typeof cc !== 'undefined' && cc.director && cc.director.getScene(), { timeout: 120000 });
   } catch (e) {
@@ -885,7 +897,7 @@ async function playBattle(page, opt) {
       await sleep(1500);
       continue;
     }
-    if (s.texts.includes('收起') && dismissCount < 20 && Date.now() - lastDismiss > 4000) {
+    if (!opt.keepTutorial && s.texts.includes('收起') && dismissCount < 20 && Date.now() - lastDismiss > 4000) {
       await tapText(page, '收起');
       lastDismiss = Date.now();
       dismissCount += 1;
