@@ -10,7 +10,7 @@
  */
 
 /** 目前客戶端建置使用的共用規則版本；只增不減 */
-export const RULE_VER = 2;
+export const RULE_VER = 3;
 
 /** 伺服器保留可重演的規則版本數（含目前版本）；與配表保留 Q-SRV-10 同建議值 */
 export const RULE_VER_KEEP = 3;
