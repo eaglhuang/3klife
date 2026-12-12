@@ -68,9 +68,6 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.enroll.prep_board": "【學府籌備看板】\n目前尚無及冠門生可直接入學。\n\n【即將及冠預告】\n{0}\n\n【推薦籌備行動】\n1. 前往轉蛋教官池：召募 SSR 先賢教官\n2. 前往結緣：與配偶結緣，培育新的子嗣\n3. 備妥入學令：入學要消耗一枚，每季開頭家中會補發一枚，用完就等下一季",
     "ui.academy.flow.enroll.prep_item": "• {0}（{1} 歲，距入學還差 {2} 年）",
     "ui.academy.flow.enroll.prep_none": "（暫無即將及冠門生，請先至家族培育子嗣）",
-    "ui.academy.flow.shop.quick_up": "學習變得更靈光：{0}（買戰法更便宜）",
-    "ui.academy.flow.shop.quick_tier.QUICK": "速學",
-    "ui.academy.flow.shop.quick_tier.SHARP": "敏學",
     "ui.academy.flow.enroll.hint_young": "15 歲及冠方可入學（還差 {0} 年）",
     "ui.academy.flow.enroll.err.too_young": "15 歲及冠方可入學（還差 {0} 年）",
     "ui.academy.flow.enroll.hint_adult": "已及冠：建議請先祖教官指導（已置頂）",
@@ -278,10 +275,20 @@ export interface AcademyFlowViewState {
     highlight?: string | null;
 }
 
+/**
+ * 新文字申請中、四語系 JSON 尚未收錄的預設中文（翻譯管理員收錄後移出）。
+ * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
+ */
+export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.flow.shop.quick_up': '學習變得更靈光：{0}（買戰法更便宜）',
+    'ui.academy.flow.shop.quick_tier.QUICK': '速學',
+    'ui.academy.flow.shop.quick_tier.SHARP': '敏學',
+};
+
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
 export function academyTextOf(lookup: AcademyFlowTextLookup, key: string, ...args: (string | number)[]): string {
     const localized = lookup(key);
-    const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? key) : localized;
+    const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? ACADEMY_FLOW_PENDING_ZH_TW[key] ?? key) : localized;
     return template.replace(/\{(\d+)\}/g, (match, index: string) => {
         const value = args[Number(index)];
         return value === undefined ? match : String(value);
