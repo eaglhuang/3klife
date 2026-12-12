@@ -1,3 +1,4 @@
+import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
 import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
 import type { WorldStageSave } from '../systems/WorldStageTypes';
 import { normalizeIdleProposalSave, type IdleProposalSave } from '../life/IdleProposals';
@@ -451,7 +452,7 @@ export interface PlayerSaveSnapshot {
     /** 新手開場趕路倒數（OPEN-11）：絕對時間戳，離線時間自動計入；只在趕路中寫入，舊檔沒有時為 null */
     countdown?: CountdownState;
     /** 編制預設（DEP-14）：主將 id → 參謀官 / 後勤官；舊檔沒有此欄位時視為空 */
-    sortiePresets?: Readonly<Record<string, { strategistUid: string | null; deputyUid: string | null }>>;
+    sortiePresets?: Readonly<Record<string, SortiePresetEntry>>;
     /** 出生紀錄（PROG-2-1146）：child.UID 去重；舊檔缺省為空，不回填歷史資料。 */
     breedingBirthRecords?: BreedingBirthRecord[];
     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；空帳本不寫，舊檔缺值讀回為空帳本，版號不升（自帶 v） */
@@ -476,16 +477,14 @@ export interface PlayerSaveSnapshot {
     payrollGiftLog?: PayrollGiftLog;
 }
 
-/** 讀回編制預設：只保留格式正確的條目；缺欄位、非物件一律丟棄（舊存檔視為空） */
-export function normalizeSortiePresets(raw: unknown): Record<string, { strategistUid: string | null; deputyUid: string | null }> {
+/** 讀回編制預設：非物件丟棄；格式正確的條目一律補成版本 2（舊檔缺 deck／slotLeaders／savedAtSeason 補預設，版本 2 欄位原樣保留） */
+export function normalizeSortiePresets(raw: unknown): Record<string, SortieLoadoutPresetV2> {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-    const out: Record<string, { strategistUid: string | null; deputyUid: string | null }> = {};
+    const out: Record<string, SortieLoadoutPresetV2> = {};
     for (const [commanderId, value] of Object.entries(raw as Record<string, unknown>)) {
         if (!value || typeof value !== 'object') continue;
-        const entry = value as { strategistUid?: unknown; deputyUid?: unknown };
-        const strategistUid = typeof entry.strategistUid === 'string' ? entry.strategistUid : null;
-        const deputyUid = typeof entry.deputyUid === 'string' ? entry.deputyUid : null;
-        out[commanderId] = { strategistUid, deputyUid };
+        const entry = normalizePresetV2(value as SortiePresetEntry, commanderId);
+        if (entry) out[commanderId] = entry;
     }
     return out;
 }

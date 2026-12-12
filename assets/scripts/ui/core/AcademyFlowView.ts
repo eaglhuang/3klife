@@ -17,6 +17,7 @@ import { canteenDishOfTurn, canteenEaten } from '../../core/systems/nurture/Acad
 import { academyHomeView } from './AcademyHomeView';
 import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
 import { chronicleLineText } from './AcademyChronicleText';
+import { listGambleEvents } from '../../core/systems/nurture/AcademyGambleOption';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
@@ -152,7 +153,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.yc.event.EVT_XUN_LIBRARY.b": "B 考證《春秋經傳》（政治 +25、道德聲望 +10）",
     "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.title": "名士品評異議",
     "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.a": "A 舌戰群儒（可能獲得名聲 +25）",
-    "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.b": "B 虛懷若谷拜謝（體力 +20）",
+    "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.b": "B 虛懷若谷拜謝（精力 +20）",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.title": "終考：王佐之策",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.a": "A 獻平天下策（解鎖【料敵機先】）",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.b": "B 獻固本安民策（解鎖【潁水清流】）",
@@ -699,10 +700,17 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         ? (ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending) ?? chainSegmentAsSeasonDef(s.seasonEventPending) ?? undefined)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
+    // 賭一把（二選一）：A＝安全選項，B＝賭一把；標題與台詞取事件語系鍵，說明放修業紀錄區
+    const gambleDef = s.pendingInterrupt === 'GAMBLE_EVENT' ? listGambleEvents().find((e) => e.id === s.gambleEventPending) : undefined;
     const schoolDef = s.pendingInterrupt === 'SCHOOL_EVENT'
         ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
         : undefined;
-    if (schoolDef) {
+    if (gambleDef) {
+        texts.acGimmickTitle = academyTextOf(lookup, gambleDef.titleKey);
+        texts.acEventALabel = academyTextOf(lookup, gambleDef.safe.labelKey);
+        texts.acEventBLabel = `${academyTextOf(lookup, gambleDef.gamble.labelKey)}（${gambleDef.gamble.bigSuccessPercent}%）`;
+        texts.acSessLog = academyTextOf(lookup, gambleDef.lineKey);
+    } else if (schoolDef) {
         texts.acGimmickTitle = zhTwText(schoolDef.title);
         texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
         texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
@@ -712,7 +720,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         texts.acEventALabel = seasonEventText(lookup, seasonDef.id, 'a');
         texts.acEventBLabel = seasonEventText(lookup, seasonDef.id, 'b');
     }
-    if (seasonDef || schoolDef) {
+    if (seasonDef || schoolDef || gambleDef) {
         actives.acGimmickBox = true;
         actives.acInterruptBox = false;
         actives.btnAcEventA = true;

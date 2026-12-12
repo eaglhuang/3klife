@@ -9,6 +9,8 @@
  * Unity 對照：像一個純 C# 的 `EntitlementGate`，商店按鈕與伺服器 API 呼叫同一份判斷。
  */
 
+import type { CommandTier } from './ApiCommands';
+
 /** 未綁定帳號被擋時的錯誤碼（SRV-06 第 7 章） */
 export const AUTH_LINK_REQUIRED = 'E795';
 
@@ -25,7 +27,8 @@ export const GLOBAL_RANK_ROUTES: readonly string[] = [
     '/api/v1/rank/submit',
 ];
 
-export type CommandTier = 'A' | 'B' | 'C';
+/** 命令級別定義在 ApiCommands.ts（PROG-2-11663）；這裡沿用並轉出，舊引用不用改 */
+export type { CommandTier };
 
 /** 帳號綁定狀態：權杖的 `lnk` 或 accounts 的三個綁定欄位 */
 export interface AccountLinkState {
