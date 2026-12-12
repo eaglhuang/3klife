@@ -12,6 +12,10 @@ import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
+import houseZhTW from '../assets/resources/i18n/parts/HOUSEUI.zh-TW.json';
+import houseZhCN from '../assets/resources/i18n/parts/HOUSEUI.zh-CN.json';
+import houseEn from '../assets/resources/i18n/parts/HOUSEUI.en.json';
+import houseJa from '../assets/resources/i18n/parts/HOUSEUI.ja.json';
 import { ACADEMY_GRADUATION_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/AcademyGraduationView';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
 import { createKnowledgeLedger, earnKnowledge, type AcademyKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
@@ -245,7 +249,8 @@ export function createAcademyGraduationUiSuite(): TestSuite {
 
     suite.test('四語系：結業買戰法與結算文案鍵齊全', () => {
         const keys = Object.keys(ACADEMY_GRADUATION_FALLBACK_ZH_TW);
-        for (const [name, table] of [['zh-TW', zhTW], ['zh-CN', zhCN], ['en', en], ['ja', ja]] as const) {
+        for (const [name, table] of [['zh-TW', { ...zhTW, ...houseZhTW }], ['zh-CN', { ...zhCN, ...houseZhCN }], ['en', { ...en, ...houseEn }], ['ja', { ...ja, ...houseJa }]] as const) {
+            // 家學文字放分檔 HOUSEUI（base 語系檔之外），合併後檢查
             const missing = keys.filter((k) => !(k in (table as Record<string, unknown>)));
             assert.equals('', missing.join(','), name + ' 缺鍵');
         }
