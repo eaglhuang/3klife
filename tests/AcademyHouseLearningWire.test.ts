@@ -43,6 +43,16 @@ export function createAcademyHouseLearningWireSuite(): TestSuite {
         assert.equals(2, second.general.academyGraduateHistory!.length);
     });
 
+    suite.test('歷史紀錄的 mentorBonds 帶入名冊教官羈絆（不再永遠是空物件）', () => {
+        const withMentor = {
+            ...snap(200),
+            gimmickStatePayload: { mentors: [{ generalId: 'mentor-a', name: '甲', bond: 60 }] },
+        } as unknown as AcademyStateSnapshot;
+        const r = applyAcademyGraduation(CHILD, withMentor);
+        const bonds = r.general.academyGraduateHistory![0].mentorBonds;
+        assert.equals(60, bonds['mentor-a']);
+    });
+
     suite.test('存檔往返：JSON 序列化後讀回一致，壞資料讀成零級', () => {
         const r = applyAcademyGraduation(CHILD, snap(200));
         const back = JSON.parse(JSON.stringify(r.general)) as GeneralConfig;

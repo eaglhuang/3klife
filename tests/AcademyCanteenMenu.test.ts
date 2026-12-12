@@ -11,6 +11,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import menuJson from '../assets/resources/data/academy-canteen-menu.json';
+import canteenEn from '../assets/resources/i18n/parts/CANTEEN.en.json';
+import canteenZhTW from '../assets/resources/i18n/parts/CANTEEN.zh-TW.json';
 import {
     CANTEEN_SEASONS,
     CanteenSeason,
@@ -107,6 +109,22 @@ export function createAcademyCanteenMenuSuite(): TestSuite {
         const noKey = cloneMenu();
         delete (noKey.seasons['autumn'][1] as { quipKey?: string }).quipKey;
         assert.throws(() => parseCanteenMenu(noKey), '缺 quipKey 應丟錯');
+    });
+
+    suite.test('英文短名不超過 zh-TW 1.8 倍（以 code point 計，#4141 留下的四個例外已縮短）', () => {
+        const shortNames = [
+            'ui.academy.canteen.dish.spring_strawberry_jelly.name',
+            'ui.academy.canteen.dish.summer_bingfen.name',
+            'ui.academy.canteen.dish.autumn_chestnut_porridge.name',
+            'ui.academy.canteen.dish.autumn_persimmon_cake.name',
+        ];
+        const en = canteenEn as unknown as Record<string, string>;
+        const zh = canteenZhTW as unknown as Record<string, string>;
+        for (const k of shortNames) {
+            const limit = Math.floor([...zh[k]].length * 1.8);
+            const len = [...en[k]].length;
+            assert.isTrue(len <= limit, `${k} 英文 ${len} 字元，上限 ${limit}`);
+        }
     });
 
     suite.test('CANTEEN 語系檔與料理表鍵值一一對應（zh-TW／zh-CN／ja）', () => {

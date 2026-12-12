@@ -18,6 +18,7 @@ import {
     accumulateHouseLearning, appendGraduate, houseLearningLevel, readGraduateHistory, readHouseLearningState, type HouseLearningState,
 } from './AcademyHouseLearning';
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
+import { academyCourseRoster } from './AcademyCourseStation';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
 
@@ -234,13 +235,16 @@ export function applyAcademyGraduation(
             next.houseLearning = after;
             if (houseKey) houseHolder.academyHouseSettledKey = houseKey;
             const history = readGraduateHistory(next.academyGraduateHistory);
+            // 各教官結業羈絆：與結算輸入（buildGraduationSettleInput）同一份名冊，供之後家學／稱號判定使用
+            // 快照沒有 gimmickStatePayload（舊測試樁）時名冊為空
+            const bondRoster = snapshot.gimmickStatePayload ? academyCourseRoster(snapshot) : [];
             next.academyGraduateHistory = appendGraduate(history, {
                 cohort: after.graduations,
                 academyId: snapshot.academyId,
                 grade,
                 titleId: null,
                 factors: graduationFactors.map((f) => ({ ...f })),
-                mentorBonds: {},
+                mentorBonds: Object.fromEntries(bondRoster.map((m) => [m.id, m.bond])),
             });
             houseLearning = { gain: after.points - before.points, points: after.points, levelBefore: houseLearningLevel(before), levelAfter: houseLearningLevel(after) };
         }
