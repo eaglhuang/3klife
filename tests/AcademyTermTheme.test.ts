@@ -39,6 +39,37 @@ export function createAcademyTermThemeSuite(): TestSuite {
         }
     });
 
+    suite.test('每條校訓都有開學致詞（2～3 句）與結業評語，四語系齊全，en 與 ja 確實翻譯', () => {
+        const KANA = /[぀-ヿ]/;
+        for (const t of ACADEMY_TERM_THEMES) {
+            for (const lang of LANGS) {
+                assert.isTrue(t.opening[lang].length > 0, `${t.id} opening ${lang}`);
+                assert.isTrue(t.review[lang].length > 0, `${t.id} review ${lang}`);
+            }
+            // 句數：中日文算「。」，英文算「.」
+            const zhOpen = (s: string) => s.split('。').filter(x => x.trim()).length;
+            assert.isTrue(zhOpen(t.opening['zh-TW']) >= 2 && zhOpen(t.opening['zh-TW']) <= 3, `${t.id} zh-TW 致詞句數`);
+            assert.isTrue(zhOpen(t.opening['zh-CN']) >= 2 && zhOpen(t.opening['zh-CN']) <= 3, `${t.id} zh-CN 致詞句數`);
+            assert.isTrue(zhOpen(t.opening.ja) >= 2 && zhOpen(t.opening.ja) <= 3, `${t.id} ja 致詞句數`);
+            const enOpen = t.opening.en.split('.').filter(x => x.trim()).length;
+            assert.isTrue(enOpen >= 2 && enOpen <= 3, `${t.id} en 致詞句數`);
+            assert.isTrue(zhOpen(t.review['zh-TW']) === 1 && zhOpen(t.review['zh-CN']) === 1, `${t.id} 評語應為一句`);
+            // en 不含中日文，ja 必須含假名（真的是日文，不是照抄繁中）
+            assert.isFalse(CJK.test(t.opening.en), `${t.id} en 致詞不得有中日文`);
+            assert.isFalse(CJK.test(t.review.en), `${t.id} en 評語不得有中日文`);
+            assert.isTrue(KANA.test(t.opening.ja), `${t.id} ja 致詞需為日文`);
+            assert.isTrue(KANA.test(t.review.ja), `${t.id} ja 評語需為日文`);
+            assert.isTrue(t.opening.en !== t.opening['zh-TW'], `${t.id} en 致詞未翻譯`);
+            assert.isTrue(t.review.en !== t.review['zh-TW'], `${t.id} en 評語未翻譯`);
+            assert.isTrue(t.opening.ja !== t.opening['zh-TW'], `${t.id} ja 致詞未翻譯`);
+            assert.isTrue(t.review.ja !== t.review['zh-TW'], `${t.id} ja 評語未翻譯`);
+            // 玩家可見文字不出現「AI」「系統」
+            for (const lang of LANGS) {
+                assert.isFalse(/AI|系統/.test(t.opening[lang] + t.review[lang]), `${t.id} ${lang} 不得出現 AI／系統`);
+            }
+        }
+    });
+
     suite.test('修正值為整數、不超過上限，且每個主題有好有壞或只有小好處', () => {
         for (const t of ACADEMY_TERM_THEMES) {
             const keys = Object.keys(t.modifiers);

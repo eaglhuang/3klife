@@ -38,6 +38,10 @@ export interface AcademyTermThemeEntry {
     readonly id: string;
     readonly name: Readonly<Record<AcademyTermLang, string>>;
     readonly desc: Readonly<Record<AcademyTermLang, string>>;
+    /** 開學致詞（2～3 句，山長口吻）。 */
+    readonly opening: Readonly<Record<AcademyTermLang, string>>;
+    /** 結業回顧評語（一句）。 */
+    readonly review: Readonly<Record<AcademyTermLang, string>>;
     readonly modifiers: Partial<AcademyTermModifiers>;
 }
 
