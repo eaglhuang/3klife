@@ -14,8 +14,9 @@ import generalsRaw from '../assets/resources/data/generals.json';
 import { childBaseStat } from '../assets/scripts/core/systems/BreedingSystem';
 import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLegacyBonus';
 import { ACADEMY_GROWTH_RULES, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
-import { academyGradeOf, academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
-import { ACADEMY_TUNING, createAcademySnapshot, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { ACADEMY_TUNING, createAcademySnapshot, isAcademyMidtermMissed, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { canteenEaten, eatCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenWire';
 import { stationAcademyCourses, type AcademyCourseStation } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors, yingchuanStateOf } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import {
@@ -115,6 +116,10 @@ export interface Sim36RunResult {
     /** 本局結束時的心情與教官（id、好感、專長維度），女神祈禱 sim 驗證用 */
     endMood: number | undefined;
     endMentors: { id: string; bond: number; specialty: AcademyStatKey }[];
+    /** 整局機制模式（full）下吃了幾次食堂推薦菜 */
+    canteenMeals: number;
+    /** 期中是否未達標（引擎旗標 midtermMissed）；結業評級依此扣分 */
+    midtermMissed: boolean;
 }
 
 /** 可重現的偽亂數（只給策略用，與引擎亂數分開） */
@@ -190,14 +195,23 @@ function chooseAction(
  *   食堂在 AcademyCanteenWire.ts，不經 AcademyTrainingEngine；其餘定義在各自模組、未由 YINGCHUAN_GIMMICK 或引擎主流程呼叫到，
  *   要接進 sim 需改產品程式的注入點，本 PR 不做。傳入這些名稱會拋錯，避免空跑出「沒有差異」的假結果。
  */
-export const SIM36_MECHANICS: readonly string[] = ['epiphany', 'gamble', 'motto', 'canteen', 'rival', 'houseLearning'];
-const SIM36_SIM_COVERED: readonly string[] = ['epiphany'];
+export const SIM36_MECHANICS: readonly string[] = ['epiphany', 'gamble', 'motto', 'canteen', 'rival', 'houseLearning', 'midtermPenalty'];
+const SIM36_SIM_COVERED: readonly string[] = ['epiphany', 'canteen', 'midtermPenalty'];
 /** 消融組預設局數：與整套 sim36 相同（8 種子 × 4 策略 × 2 好感 = 64），腳本可指定其他局數 */
 export const SIM36_DEFAULT_GAMES = 64;
 
 export interface Sim36Options {
     /** 要關閉的機制名稱，預設空陣列（全開，與未加開關前行為完全相同） */
     readonly disable?: readonly string[];
+    /**
+     * 整局機制模式（simwire，12/12）：預設 false，行為與加開關前完全相同（既有測試、報告都走這條）。
+     * 設 true 時，食堂等「引擎本體沒呼叫、sim 另行接上」的機制才會生效，並可用 disable 逐項關閉。
+     */
+    readonly full?: boolean;
+}
+
+function mechOn(opts: Sim36Options, name: string): boolean {
+    return opts.full === true && (opts.disable ?? []).indexOf(name) < 0;
 }
 
 export function gimmickWithDisable(disable: readonly string[] = []): IAcademyGimmickHandler {
@@ -241,7 +255,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         trains: 0, rests: 0, rainbowTrains: 0, firstRainbowTurn: null, failures: 0, resonances: 0, setbacks: 0,
         midtermMet: null, midtermTotal: null, previewChecked: 0, previewMismatch: 0, rainbowMismatch: 0,
         rainbowAvailableTurns: 0, finalSnapshotJson: '', firstMismatch: null, extraStatDeltas: 0, firstExtraDelta: null,
-        trainByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, ringByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, endMood: undefined, endMentors: [],
+        trainByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, ringByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, endMood: undefined, endMentors: [], canteenMeals: 0, midtermMissed: false,
     };
     let midtermSeen = false;
     for (; r.steps < SIM36_MAX_STEPS && !s.graduated; r.steps++) {
@@ -260,6 +274,11 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         if (gimmick.blockingInteraction?.(s) && gimmick.autoInteraction) {
             s = resolveAcademyAction(s, { actionType: 'GIMMICK_INTERACT', selectedOptionId: gimmick.autoInteraction(s) }, gimmick);
             continue;
+        }
+        // 食堂：每回合第一次輪到玩家行動時吃推薦菜（精力或心情加成），同回合只吃一次
+        if (mechOn(opts, 'canteen') && !canteenEaten(s)) {
+            const meal = eatCanteenDish(s);
+            if (meal) { s = meal.snapshot; r.canteenMeals++; }
         }
         const { action, target } = chooseAction(s, strategy, rand);
         if (action.actionType === 'REST' || target === null) {
@@ -303,6 +322,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
     r.steps = Math.min(r.steps, SIM36_MAX_STEPS);
     r.finalStats = statsCopy(s.stats);
     r.endMood = s.mood;
+    r.midtermMissed = isAcademyMidtermMissed(s);
     const seenMentor = new Set<string>();
     const endStation = stationAcademyCourses(s);
     for (const key of ACADEMY_STAT_KEYS) {
@@ -375,7 +395,7 @@ function allRuns(): Sim36RunResult[] {
     return out;
 }
 
-/** 消融組統計：每組 N 局，評級以 academyGradeOf(終局五維, 扣分 0) 計（sim 未模擬期中扣分，結果為上限估計） */
+/** 消融組統計：每組 N 局，全機制模式（full），評級以 academyGradeOf(終局五維, 期中未達扣分) 計 */
 export interface AblationGroupResult {
     readonly label: string;
     readonly disable: readonly string[];
@@ -398,14 +418,16 @@ export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, dis
     for (let i = 0; i < games; i++) {
         const bond = SIM36_BOND_ARMS[i % SIM36_BOND_ARMS.length];
         const strategy = SIM36_STRATEGIES[Math.floor(i / SIM36_BOND_ARMS.length) % SIM36_STRATEGIES.length];
-        const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable });
+        const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable, full: true });
         if (r.graduated) graduated++;
-        const grade = academyGradeOf(r.finalStats);
+        // 期中未達扣分：關閉 midtermPenalty 時視為不扣
+        const deduction = disable.indexOf('midtermPenalty') >= 0 ? 0 : midtermMissRatingDeduction(r.midtermMissed);
+        const grade = academyGradeOf(r.finalStats, deduction);
         if (grade === 'S') S++;
         else if (grade === 'A') A++;
         else if (grade === 'B') B++;
         else C++;
-        scoreSum += academyRatingScore(r.finalStats);
+        scoreSum += academyRatingScore(r.finalStats, deduction);
     }
     return { label, disable: [...disable], games, S, A, B, C, graduated, avgScore: games === 0 ? 0 : scoreSum / games };
 }
@@ -528,8 +550,39 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
     });
 
     suite.test('消融開關：未覆蓋或未知的機制名稱直接拋錯（不得空跑）', () => {
-        assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['canteen'] }), 'sim 路徑未覆蓋');
+        assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['gamble'] }), 'sim 路徑未覆蓋');
         assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['nope'] }), '未知機制');
+    });
+
+    suite.test('整局機制模式：預設（不開 full）與加開關前完全相同，沒有食堂', () => {
+        const a = runSim36(SIM36_SEEDS[0], 0, 'specialty');
+        const b = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: false });
+        assert.equals(a.finalSnapshotJson, b.finalSnapshotJson, 'full=false 應等同預設');
+        assert.equals(0, a.canteenMeals, '預設不吃食堂');
+    });
+
+    suite.test('食堂：full 時每回合最多吃一次且確實吃了；關閉 canteen 後一次都沒吃', () => {
+        const on = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true });
+        const off = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true, disable: ['canteen'] });
+        assert.isTrue(on.graduated && off.graduated, '兩組都要結業');
+        assert.isTrue(on.canteenMeals > 0 && on.canteenMeals <= ACADEMY_TOTAL_TURNS, `食堂次數 ${on.canteenMeals}`);
+        assert.equals(0, off.canteenMeals, '關閉後不吃');
+    });
+
+    suite.test('期中未達扣分：關閉 midtermPenalty 時評級分不低於全開；全開時未達標的局確實被扣', () => {
+        const starts = sim36CalibrationStarts();
+        let missed = 0;
+        for (let i = 0; i < 24; i++) {
+            const r = runSim36(`sim36-ab-pen-${i}`, SIM36_BOND_ARMS[i % 2], SIM36_STRATEGIES[Math.floor(i / 2) % 4], starts[i], { full: true });
+            if (r.midtermMissed) {
+                missed++;
+                assert.isTrue(academyRatingScore(r.finalStats, midtermMissRatingDeduction(true)) <= academyRatingScore(r.finalStats), '扣分後分數不應更高');
+            }
+        }
+        const on = runAblationGroup('on', 24, []);
+        const off = runAblationGroup('off', 24, ['midtermPenalty']);
+        assert.isTrue(off.avgScore >= on.avgScore, '關閉扣分後平均分數不應更低');
+        assert.isTrue(missed === 0 || off.avgScore > on.avgScore, `有 ${missed} 局未達標但關閉後分數沒變`);
     });
 
     return suite;
