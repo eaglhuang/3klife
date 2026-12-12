@@ -12,6 +12,7 @@ import { formatCareerMarkBadge } from './AcademyInheritView';
 import { computeTitleCollectionBonus, houseLearningUnlocks, readGraduateHistory } from '../../core/systems/nurture/AcademyHouseLearning';
 
 export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.opportunity.tactic_unknown': '一門戰法',
     'ui.academy.graduation.title': '學府結業',
     'ui.academy.graduation.grade': '評級 {0}',
     'ui.academy.graduation.stat_total': '五維總和 {0}',
@@ -79,8 +80,13 @@ export interface AcademyGraduationViewTexts {
     academyGradCareerMark: string;
 }
 
-function namesText(ids: readonly string[], nameOf: AcademyGraduationNameLookup | undefined): string {
-    return ids.map((id) => nameOf?.(id) ?? id).join('、');
+/** 戰法庫 id（tactic-xxx）查不到名稱時不外露，改顯示「一門戰法」；其餘 id 照舊退回原字 */
+function idFallback(id: string, lookup: AcademyGraduationTextLookup): string {
+    return id.startsWith('tactic-') ? textOf(lookup, 'ui.academy.opportunity.tactic_unknown') : id;
+}
+
+function namesText(ids: readonly string[], nameOf: AcademyGraduationNameLookup | undefined, lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
+    return ids.map((id) => nameOf?.(id) ?? idFallback(id, lookup)).join('、');
 }
 
 export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>, deps: AcademyGraduationViewDeps = {}): AcademyGraduationViewTexts {
@@ -91,7 +97,7 @@ export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>
         academyGradGrade: textOf(lookup, 'ui.academy.graduation.grade', result.grade),
         academyGradStatTotal: textOf(lookup, 'ui.academy.graduation.stat_total', result.statTotal),
         academyGradTactics: result.newTactics.length > 0
-            ? textOf(lookup, 'ui.academy.graduation.tactics', namesText(result.newTactics, deps.tacticName))
+            ? textOf(lookup, 'ui.academy.graduation.tactics', namesText(result.newTactics, deps.tacticName, lookup))
             : textOf(lookup, 'ui.academy.graduation.tactics_none'),
         academyGradTraits: result.traits.length > 0
             ? textOf(lookup, 'ui.academy.graduation.traits', namesText(result.traits, deps.traitName))
@@ -152,7 +158,7 @@ export function academyGraduationShopView(
         const row = model.rows[i];
         actives[`btnAcademyGradBuy${i}`] = !!row;
         texts[`academyGradShopRow${i}`] = row
-            ? textOf(lookup, row.affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', deps.tacticName?.(row.id) ?? row.id, row.price)
+            ? textOf(lookup, row.affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', deps.tacticName?.(row.id) ?? idFallback(row.id, lookup), row.price)
             : (i === 0 ? textOf(lookup, 'ui.academy.graduation.shop_empty') : '');
     }
     return { texts, actives };
