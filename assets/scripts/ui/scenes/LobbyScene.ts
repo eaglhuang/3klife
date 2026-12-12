@@ -1821,10 +1821,8 @@ export class LobbyScene extends Component {
                 return result;
             },
             dismissComingOfAge: () => services().session.dismissComingOfAge(),
-            openAcademy: (childId) => {
-                this._openNurtureFlow();
-                void this._nurtureFlow?.recommendAncestorDeck(childId).then(() => { this._refreshNurtureFlow(); });
-            },
+            // 「送入學府」要開學府（含年齡守門），不是血脈命鏡培育；預選該子嗣日後再加
+            openAcademy: () => { this._openAcademyFlow(); },
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
         });
         await popup.mount();
