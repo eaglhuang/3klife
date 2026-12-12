@@ -76,6 +76,7 @@ import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDri
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import { LifeWorksPanel } from './LifeWorksPanel';
+import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
@@ -231,6 +232,8 @@ export class LifeProtoScene extends Component {
     private btnBackLabel: Label | null = null;
     private btnWorks: Node | null = null;
     private btnWorksLabel: Label | null = null;
+    private btnCityMap: Node | null = null;
+    private btnCityMapLabel: Label | null = null;
 
     // 引擎
     private lifeData!: LifeData;
@@ -445,6 +448,7 @@ export class LifeProtoScene extends Component {
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
         this.buildWorksButton();
+        this.buildCityMapButton();
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
@@ -708,6 +712,24 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => { LifeWorksPanel.open(this.node, this.t, () => undefined); });
         this.btnWorks = btn;
         this.btnWorksLabel = label;
+        this.relayout();
+    }
+
+    /** 「城市地圖」入口：大地圖→分區→景點三層導航（LifeCityMapPanel） */
+    private buildCityMapButton(): void {
+        const btn = makeBox(this.node, 'LifeCityMapEntry', new Color(60, 110, 80, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        const key = this.t('life.citymap.title');
+        label.string = key && key !== 'life.citymap.title' ? key : '城市地圖';
+        btn.on(Node.EventType.TOUCH_END, () => {
+            if (this.node.getChildByName('LifeCityMapPanel')) return;
+            LifeCityMapPanel.open(this.node, this.t, {
+                canEnter: (id) => !!this.registry.getScene(id),
+                onEnter: (id) => this.enterScene(id),
+            }, () => undefined);
+        });
+        this.btnCityMap = btn;
+        this.btnCityMapLabel = label;
         this.relayout();
     }
 
@@ -1068,6 +1090,12 @@ export class LifeProtoScene extends Component {
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnWorksLabel, bw, bh, 6);
+        }
+        if (this.btnCityMap && this.btnCityMapLabel) {
+            const bw = Math.max(180, Math.min(w * 0.14, 260));
+            const bh = Math.max(56, h * 0.07);
+            placeBox(this.btnCityMap, w / 2 - bw * 3 - w * 0.06, -h / 2 + h * 0.03, bw, bh);
+            fitLabel(this.btnCityMapLabel, bw, bh, 6);
         }
         // 除錯按鈕：左上，高 ≥ 56
         const bh = Math.max(56, h * 0.06);
