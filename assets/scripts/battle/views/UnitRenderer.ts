@@ -88,7 +88,7 @@ import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs, loadReduceMotionPref } from "../../core/systems/BattleSettingsView";
-import { hitPushPx, troopDeathFadeAllowed } from "../shared/ReduceMotionGate";
+import { deathFadeSec, hitPushPx } from "../shared/ReduceMotionGate";
 import { BATTLE_VISUAL_TIMING, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
 import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
@@ -361,6 +361,8 @@ export class UnitRenderer extends Component {
   /** 治療綠環（PROG-2-11720）：與 HP− 同一張環，改治療綠色、箭頭朝上。 */
   private healRingPool: BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
+  /** PROG-2-12222：陣亡中單位的 tween 目標（停止用）。 */
+  private readonly deathTweenTargets = new Map<string, object[]>();
   private readonly movingUnits = new Set<string>();
   /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
   private readonly scheduler = new BattleScheduler(() => isBattlePaused());
@@ -548,6 +550,7 @@ export class UnitRenderer extends Component {
 
     this.unitViews.forEach((view, unitId) => {
       if (!activeIds.has(unitId) && !this.dyingUnits.has(unitId)) {
+        this.stopDeathTweens(unitId);
         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
         this.releaseGroundShadow(unitId);
         view.worldNode.destroy();
@@ -924,13 +927,16 @@ export class UnitRenderer extends Component {
       // PROG-2-10317：倒地後先躺一會（holdSec）再淡出（fadeSec），最後才回收；以前躺滿 1.8 秒後瞬間消失
       const dfx = getBattleJuice().deathFx;
       // 減少動態：小兵跳過淡出，躺完停留時間直接回收
-      if (dfx.enabled && !troopDeathFadeAllowed(isGeneralAvatarUnitId(unitId), loadReduceMotionPref())) this.scheduleOnce(() => this.spineUnits.remove(unitId), dfx.holdSec);
-      else if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, dfx.fadeSec);
+      // PROG-2-12222：減少動態的小兵改短淡出（0.15 秒，無下沉、無碎屑）；武將與關閉時照原淡出
+      if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, deathFadeSec(isGeneralAvatarUnitId(unitId), loadReduceMotionPref(), dfx.fadeSec));
       else this.scheduleOnce(() => this.spineUnits.remove(unitId), 1.8);
     }
 
     // 死亡消融特效 (Tier 2 Instancing Dissolve)
     const dissolveObj = { val: 0 };
+    const labelOpacity = view.labelOpacity;
+    // PROG-2-12222：記下本次死亡的 tween 目標，單位回收（離場、重建）時一併停止，避免回收後 call 仍去碰已銷毀節點
+    this.deathTweenTargets.set(unitId, [dissolveObj, labelOpacity]);
     tween(dissolveObj)
       .to(BATTLE_VISUAL_TIMING.deathDissolveSec, { val: 1.0 }, {
         onUpdate: (target: any) => {
@@ -939,6 +945,8 @@ export class UnitRenderer extends Component {
         }
       })
       .call(() => {
+        this.deathTweenTargets.delete(unitId);
+        if (!view.worldNode.isValid) return;
         services().material.releaseUnit(`${unitId}_body`);
         services().material.releaseUnit(`${unitId}_accent`);
         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
@@ -954,9 +962,17 @@ export class UnitRenderer extends Component {
       .start();
 
     // UI 血條/文字退隱保持原樣
-    tween(view.labelOpacity)
+    tween(labelOpacity)
       .to(BATTLE_VISUAL_TIMING.deathLabelFadeSec, { opacity: 0 })
       .start();
+  }
+
+  /** 停止某單位死亡期間的 tween（PROG-2-12222；比照 #4326 用 Tween.stopAllByTarget，tween.stop() 停不到既有 tween）。 */
+  private stopDeathTweens(unitId: string): void {
+    const targets = this.deathTweenTargets.get(unitId);
+    if (!targets) return;
+    for (const target of targets) Tween.stopAllByTarget(target);
+    this.deathTweenTargets.delete(unitId);
   }
 
   public markDyingUnit(unitId: string): void {

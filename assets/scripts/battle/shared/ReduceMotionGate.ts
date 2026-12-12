@@ -108,3 +108,25 @@ export function unitGlowMotion(rise: number, reduceMotion: boolean): { rise: num
 export function tacticFlashPlan(reduceMotion: boolean, bandAlpha = 150): { slide: boolean; bandAlpha: number } {
     return { slide: !reduceMotion, bandAlpha: Math.round(reduceMotionFlashAlpha(bandAlpha, reduceMotion)) };
 }
+
+/** 小兵減少動態時的短淡出秒數（不下沉、不放碎屑），約 0.15 秒（PROG-2-12222）。 */
+export const REDUCE_MOTION_TROOP_FADE_SEC = 0.15;
+
+/** 倒地淡出的實際秒數：武將與關閉減少動態沿用原淡出秒數；減少動態的小兵改短淡出（PROG-2-12222）。 */
+export function deathFadeSec(isGeneral: boolean, reduceMotion: boolean, fullSec: number): number {
+    if (isGeneral || !reduceMotion) return fullSec;
+    return Math.min(Math.max(0, fullSec), REDUCE_MOTION_TROOP_FADE_SEC);
+}
+
+/**
+ * 倒地淡出時的下沉位移（畫面像素，往下為正）：停留段不動，淡出段以 ease-in 線性推到 maxPx 後停住。
+ * 減少動態、maxPx≤0 或 dur≤0 時為 0（PROG-2-12222）。
+ */
+export function deathSinkPx(t: number, hold: number, dur: number, maxPx: number, reduceMotion: boolean): number {
+    if (reduceMotion || maxPx <= 0 || dur <= 0) return 0;
+    const k = Math.min(1, Math.max(0, (t - Math.max(0, hold)) / dur));
+    return maxPx * k * k;
+}
+
+/** 倒地淡出下沉的最大距離（畫面像素）。 */
+export const DEATH_SINK_PX = 10;

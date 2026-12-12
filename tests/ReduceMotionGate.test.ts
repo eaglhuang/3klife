@@ -12,9 +12,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { calmParticleCount, tacticFlashPlan, calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams, slideEnterProgress, unitGlowMotion, troopDeathFadeAllowed } from '../assets/scripts/battle/shared/ReduceMotionGate';
+import { calmParticleCount, tacticFlashPlan, calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams, slideEnterProgress, unitGlowMotion, troopDeathFadeAllowed, deathFadeSec, deathSinkPx, REDUCE_MOTION_TROOP_FADE_SEC, DEATH_SINK_PX } from '../assets/scripts/battle/shared/ReduceMotionGate';
 
 const near = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
+const eqOk = (a: number, b: number, msg: string): void => assert.isTrue(near(a, b), msg);
 const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
 
 /** 取出 marker 起算 len 個字元的片段（方法本體開頭即可判斷入口守門）。 */
@@ -108,14 +109,37 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.isTrue(refresh.includes('this.terrainPulseVec(base, reduceMotion)'), 'refreshTerrainPulse 未以基礎值重算');
     });
 
-    suite.test('小兵死亡淡出：減少動態時跳過、武將與關閉時照舊；UnitRenderer.playDeath 呼叫處守門', () => {
-        assert.isTrue(!troopDeathFadeAllowed(false, true), '小兵減少動態應跳過淡出');
+    suite.test('小兵死亡淡出：減少動態改短淡出（0.15 秒）、武將與關閉時照原秒數；playDeath 呼叫處守門', () => {
         assert.isTrue(troopDeathFadeAllowed(false, false), '小兵關閉時應淡出');
         assert.isTrue(troopDeathFadeAllowed(true, true), '武將不受影響');
+        eqOk(deathFadeSec(false, false, 0.55), 0.55, '小兵關閉減少動態沿用原秒數');
+        eqOk(deathFadeSec(true, true, 0.55), 0.55, '武將減少動態沿用原秒數');
+        eqOk(deathFadeSec(false, true, 0.55), REDUCE_MOTION_TROOP_FADE_SEC, '小兵減少動態改短淡出');
+        eqOk(deathFadeSec(false, true, 0.1), 0.1, '原秒數已短於短淡出時不變長');
         const src = read('assets/scripts/battle/views/UnitRenderer.ts');
-        const body = head(src, 'public playDeath(unitId: string): void {', 1500);
-        assert.isTrue(body.includes('troopDeathFadeAllowed(isGeneralAvatarUnitId(unitId), loadReduceMotionPref())'), 'playDeath 缺減少動態守門');
-        assert.isTrue(body.includes('this.spineUnits.remove(unitId), dfx.holdSec'), '減少動態應停留後直接回收');
+        const body = head(src, 'public playDeath(unitId: string): void {', 1800);
+        assert.isTrue(body.includes('deathFadeSec(isGeneralAvatarUnitId(unitId), loadReduceMotionPref(), dfx.fadeSec)'), 'playDeath 缺減少動態短淡出');
+        assert.isTrue(body.includes('deathTweenTargets.set(unitId'), '陣亡 tween 目標未登記');
+    });
+
+    suite.test('小兵死亡下沉：停留段不動、淡出段漸進下沉、減少動態為 0', () => {
+        eqOk(deathSinkPx(0.5, 0.9, 0.55, 10, false), 0, '停留段不下沉');
+        eqOk(deathSinkPx(0.9 + 0.55, 0.9, 0.55, 10, false), 10, '淡完下沉到上限');
+        assert.isTrue(deathSinkPx(0.9 + 0.2, 0.9, 0.55, 10, false) < deathSinkPx(0.9 + 0.4, 0.9, 0.55, 10, false), '下沉應單調遞增');
+        eqOk(deathSinkPx(1.2, 0.9, 0.55, 10, true), 0, '減少動態不下沉');
+        eqOk(deathSinkPx(1.2, 0.9, 0.55, 0, false), 0, '上限 0 不下沉');
+        assert.isTrue(DEATH_SINK_PX > 0, '預設下沉上限應為正');
+        const src = read('assets/scripts/battle/views/SpineGeneralOverlay.ts');
+        assert.isTrue(src.includes('- this.deathSink(entry)'), '骨架位置未套用下沉');
+    });
+
+    suite.test('陣亡 tween 回收競態：回收時停止、完成時 call 先檢查節點仍有效', () => {
+        const src = read('assets/scripts/battle/views/UnitRenderer.ts');
+        assert.isTrue(src.includes('private stopDeathTweens(unitId: string): void'), '缺停止陣亡 tween 的方法');
+        const teardown = head(src, 'if (!activeIds.has(unitId) && !this.dyingUnits.has(unitId)) {', 300);
+        assert.isTrue(teardown.includes('this.stopDeathTweens(unitId);'), '單位回收未停止陣亡 tween');
+        const body = head(src, 'public playDeath(unitId: string): void {', 2600);
+        assert.isTrue(body.includes('if (!view.worldNode.isValid) return;'), '消融完成 call 未檢查節點有效');
     });
 
     suite.test('特效積木：減少動態時粒子縮小、速度與發射量減弱；關閉時原樣（PROG-2-12070）', () => {
