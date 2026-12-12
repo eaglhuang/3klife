@@ -6794,5 +6794,9 @@
   "life.street.chat.0": "今日は通りが賑やかだね。",
   "life.street.chat.1": "茶館で一息つかない？",
   "life.street.chat.2": "最近、何か面白い話はある？",
-  "life.street.chat.3": "散歩もいいね。いい天気だ。"
+  "life.street.chat.3": "散歩もいいね。いい天気だ。",
+  "life.teahouse_opening.skip": "スキップ",
+  "life.teahouse_opening.speaker.amei": "アミ",
+  "life.teahouse_opening.speaker.shopkeeper": "店主",
+  "life.teahouse_opening.speaker.patron": "お客"
 }
