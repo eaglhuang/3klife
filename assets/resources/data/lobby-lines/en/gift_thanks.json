@@ -2,1176 +2,2821 @@
   "da-qiao": [
     "Oh, this is for me? How thoughtful, thank you!",
     "Wow, you put in effort. I'd better hide it, or someone will steal it!",
-    "Thanks! Your kindness just took half my fatigue away."
+    "Thanks! Your kindness just took half my fatigue away.",
+    "Oh my, why the sudden gift? You're making me blush!",
+    "I'll gladly accept this gesture, and I'll treasure it from now on.",
+    "That's so thoughtful of you. I love it, and I'll keep it safe, I promise.",
+    "Hehe, knowing you were thinking of me really warms my heart.",
+    "Thank you! I'll put this right where everyone can see it.",
+    "Wow, this couldn't have come at a better time. It really cheered me up.",
+    "You're so considerate, thinking of even a little thing like this for me."
   ],
   "diao-chan": [
     "Oh, is this for me? That's so thoughtful of you.",
     "Thanks, I'll take good care of it.",
-    "How kind. I'll remember this gesture."
+    "How kind. I'll remember this gesture.",
+    "Oh my, is this for me? My lord, how thoughtful of you.",
+    "Receiving your kindness, a part of my heart just went soft.",
+    "Thank you! I'll keep it safe. I couldn't bear to just leave it lying around.",
+    "The things you pick, my lord, always suit me perfectly.",
+    "I love this gift. I'm sure I'll fall asleep smiling tonight.",
+    "You're so considerate, I don't even know how to repay you.",
+    "Oh, what a surprise! I think I'm blushing."
   ],
   "zhang-fei": [
     "Whoa, for me? Thanks, brother!",
     "Ha, a gift? I won't say no!",
-    "Appreciate it. I'll owe you a drink someday!"
+    "Appreciate it. I'll owe you a drink someday!",
+    "Whoa, this is for me? My lord, you're one heck of a friend!",
+    "Haha, I'll take it! I'll treasure it and never lose it, I swear!",
+    "I'll remember this kindness. Next time, drinks are on me!",
+    "Heh, didn't think you'd remember me. I'm so touched my voice got quiet!",
+    "Great stuff! I've got to show it off to big brother and second brother first!",
+    "Thanks, my lord! A rough guy like me has never gotten a gift like this before.",
+    "Ah, this is just what I needed, and right on time!"
   ],
   "zhao-yun": [
     "Oh, you shouldn't have! Thanks a lot!",
     "Got it, I won't forget this kindness.",
-    "Ha, thanks! Next round's on me."
+    "Ha, thanks! Next round's on me.",
+    "Thank you, my lord. Yun gratefully accepts your kindness. It really warms my heart.",
+    "Oh my, you're too generous, my lord. I'll keep this safe, for sure.",
+    "I'll cherish whatever you give me, my lord, and I won't lose it.",
+    "I got it! What a surprise. My whole day just brightened up.",
+    "You went to such trouble, my lord. I've nothing to give back but hard work.",
+    "I love this gift! How did you know I needed it?",
+    "Heh, if you treat me like this, my lord, I'll have to work even harder."
   ],
   "zhuge-liang": [
     "Oh, I'll take this, thank you kindly.",
     "Perfect timing, I was just short on this. Thanks.",
-    "That's thoughtful. I'll remember this favor and repay it."
+    "That's thoughtful. I'll remember this favor and repay it.",
+    "Oh my, I'll gladly accept this gesture. Thank you for the trouble, my lord.",
+    "I didn't think you'd still be thinking of me. It warms my heart.",
+    "What a well-chosen gift — it's exactly what I was hoping for.",
+    "One gift from you and most of today's weariness has melted away.",
+    "Thanks. I'll remember this favor and repay it someday for sure.",
+    "Getting this, I really have to say it — that was very thoughtful of you.",
+    "You're too kind, my lord. But I truly do love this gift."
   ],
   "ahui-nan": [
     "Well, you remembered me. Thanks.",
     "I'll take it. Next round's on me.",
-    "Oh? For me? Don't mind if I do."
+    "Oh? For me? Don't mind if I do.",
+    "Whoa, this is for me? Even someone ranked third like me gets a share?",
+    "Thanks, my lord. I'll keep it safe — no way I'm losing it.",
+    "I can't believe you remembered me. That really warms my heart.",
+    "I'll gladly take this. Someday I'll pay you back, for sure.",
+    "Heh heh, being treated like this is making me blush.",
+    "Thank you, thank you! I'm going to sleep hugging it tonight.",
+    "You're too kind, really. I don't even know what to say."
   ],
   "bao-san-niang": [
     "Wow, for me? Thanks, I'll take it!",
     "Aww, you remembered my favorite! So sweet.",
-    "Got your gift! I'll buy you a drink someday!"
+    "Got your gift! I'll buy you a drink someday!",
+    "Aw, you went out of your way to get me something. How thoughtful, my lord!",
+    "Heh heh, I'll take it! I just love surprises like this.",
+    "I'll remember this kindness. Next time we spar, I'll go easy on you.",
+    "Wow, so sweet! Nobody at the stronghold ever spoils me like this.",
+    "You're so generous, my lord. You're making me a little shy!",
+    "Thanks, thanks! I'll keep it safe. I'd hate to use it carelessly.",
+    "You're such a charmer. No wonder everyone's happy to follow you."
   ],
   "bian-fu-ren": [
     "Oh, you remembered to bring me something? How thoughtful, thank you!",
     "I'll take this gift. I'll have the servants put it away nicely.",
-    "Aww, so considerate. That warmed my heart, thanks a lot."
+    "Aww, so considerate. That warmed my heart, thanks a lot.",
+    "Oh my, I'll gladly accept this. You're so thoughtful, my lord.",
+    "You remembered me? My heart feels all warm. Thank you.",
+    "What a wonderful pick! I fell in love with it at first sight.",
+    "Honestly, you shouldn't have spent so much on me... but I'm really happy, I won't lie.",
+    "Thank you, my lord. I'll treasure it and keep it safe — I couldn't bear to use it carelessly.",
+    "Would you look at you, bringing me a present all on your own.",
+    "This is exactly what I like! I'll have to return the favor one of these days."
   ],
   "bu-lian-shi": [
     "Oh, how thoughtful! I'll have to return the favor.",
     "Thank you, I'll gladly take this. So sweet of you.",
-    "You remembered what I like? You're a caring one. Thanks!"
+    "You remembered what I like? You're a caring one. Thanks!",
+    "Oh my, is this for me? My lord, how thoughtful of you.",
+    "Receiving your kindness warms my heart.",
+    "Thank you, my lord. I'll keep it safe. I couldn't bear to just leave it lying around.",
+    "Hehe, the moment you gave it to me, all my tiredness today vanished.",
+    "How did you know this was exactly what I wanted? You're so considerate.",
+    "I'll gladly accept your kindness, but please don't spend too much on me.",
+    "Knowing you're thinking of me makes my heart feel so much steadier."
   ],
   "bu-zhi": [
     "Oh my, you're too kind. You've embarrassed me.",
     "Thanks for the gesture, I'll keep it safe. Ha!",
-    "Right on time! I accept this gift. Cheers!"
+    "Right on time! I accept this gift. Cheers!",
+    "Oh my, my lord, your kindness warms my heart.",
+    "Thank you, my lord. I'll treasure this gift for sure.",
+    "You actually thought of me. That's almost embarrassing!",
+    "This gift came at just the right time. I'm really happy.",
+    "How thoughtful of you, my lord. I'll take it inside and admire it slowly.",
+    "Haha, I never expected this. What a pleasant surprise!",
+    "Thank you for remembering me, my lord. I'll keep your kindness close to my heart."
   ],
   "cai-shi": [
     "Oh, you remembered my favorite. Thanks!",
     "Lovely, I'll gladly take it. Thank you.",
-    "I love this gift. Next round of tea's on me."
+    "I love this gift. Next round of tea's on me.",
+    "Oh my, you still think of me, my lord. I'll gladly accept this gesture.",
+    "How thoughtful! I love it the moment I see it.",
+    "You went to so much trouble, my lord. I'll have to keep this safe.",
+    "Hehe, being remembered like this warms my heart.",
+    "What a timely gift. It's exactly what I had in mind.",
+    "You're so generous, my lord. I'll remember this.",
+    "Thank you, my lord. I'll treasure it and never let you down."
   ],
   "cai-yan": [
     "Oh, I'll gladly take this. Thank you so much!",
     "For me? How thoughtful, I really love it.",
-    "Thanks a lot, this just brightened my day even more."
+    "Thanks a lot, this just brightened my day even more.",
+    "Oh my, I'll gladly accept your kind gesture. How thoughtful of you!",
+    "I never expected you'd still be thinking of me, my lord. My heart feels all warm.",
+    "Thank you. I'll keep it safe and I couldn't bear to use it carelessly.",
+    "What a wonderful gift. I can tell you put a lot of thought into choosing it.",
+    "I don't know how to thank you, so I'll just smile and accept it for now.",
+    "Oh, is this for me? I'm so happy I can hardly get my words out.",
+    "You went out of your way to bring this. I'll treasure it, I promise."
   ],
   "cao-ang": [
     "For me? That's so thoughtful, thank you!",
     "I'll treasure this, really. Thanks a lot.",
-    "I love this gift. Let me return the favor next time!"
+    "I love this gift. Let me return the favor next time!",
+    "Oh my, you got this ready just for me? I'll treasure it, I promise.",
+    "Receiving this gift makes me feel warm all over.",
+    "Thank you, my lord. I'll keep it with me always and take good care of it.",
+    "That's so thoughtful! I honestly don't know how to thank you enough.",
+    "You even remembered such a small thing. I'm truly touched.",
+    "I'm so happy! I'm sure I'll sleep really well tonight.",
+    "You're too kind, my lord. I'll remember this kindness."
   ],
   "cao-cao": [
     "Oh? I'll take this gesture, thank you.",
     "Thoughtful of you. This will come in handy, I won't forget it.",
-    "Good gifts don't go unrewarded. I'll pay you back someday."
+    "Good gifts don't go unrewarded. I'll pay you back someday.",
+    "Oh, I'll gladly accept this. I'll be sure to return the favor one of these days.",
+    "It's rare that you think of me. I'll remember this kindness.",
+    "Ha, what a fine gift. Looks like you really know my tastes.",
+    "Thanks, thanks! I'll put this right on my desk where I can see it.",
+    "How thoughtful of you. Half my weariness from today just melted away.",
+    "Good, this was a gift worth receiving. I like it a lot.",
+    "Mm, not bad at all. My lord's taste is truly one of a kind."
   ],
   "cao-hong": [
     "Well, a gift like this? I'll gladly take it!",
     "That's kind of you. Call me next time something good comes up.",
-    "Thanks a lot. I'll keep this kindness in mind."
+    "Thanks a lot. I'll keep this kindness in mind.",
+    "Oh my, you're too thoughtful, my lord. I'll remember this kindness.",
+    "I'll take it, I'll take it! I know how to treasure a good thing.",
+    "What a godsend! How did you know I needed this, my lord?",
+    "Thanks! I'll keep it safe and never waste it.",
+    "Heh heh, you're so generous, my lord. It's almost embarrassing.",
+    "Great, great! I'll take good care of this gift, don't you worry.",
+    "To think you care about me this much, my lord. It warms my heart."
   ],
   "cao-hua": [
     "Oh, how thoughtful. Thank you so much!",
     "You even brought something? I'm really touched.",
-    "I'll accept this with gratitude. I'll treasure it."
+    "I'll accept this with gratitude. I'll treasure it.",
+    "Oh my, is this for me? You're so thoughtful.",
+    "Getting your gift has kept me feeling warm all day.",
+    "Thank you for remembering me. I'll keep it safe.",
+    "I love this gift. It makes me happier than anything.",
+    "You're so sweet, you've got me at a loss for words.",
+    "Mm, I'll gladly take it. Thank you, really.",
+    "I never expected you'd think of me. My heart feels all warm and sweet."
   ],
   "cao-jie": [
     "Oh, I'll accept this gift. You're thoughtful, I'll give you that.",
     "Hmm, nice item. I'll owe you one favor.",
-    "Thoughtful of you. Bring another good gift next time, and I won't forget."
+    "Thoughtful of you. Bring another good gift next time, and I won't forget.",
+    "Oh my, how thoughtful of you, my lord. I'll graciously accept it.",
+    "I'll remember this kindness. One of these days I'll return something nice.",
+    "Mm, good taste. I like it very much. You're allowed to feel a little proud.",
+    "What perfect timing. I happened to need a little surprise today.",
+    "Hmph, I suppose you do have a conscience. I'll keep it safe, mind you.",
+    "Honestly, how do you always know what I like? It's so annoying.",
+    "Accepted, accepted! Just this once I'll make an exception and praise you a little extra."
   ],
   "cao-pi": [
     "Oh? For me? Thoughtful of you. I'll accept this gift.",
     "Ha, nice piece. I'll have it kept safe for now.",
-    "I've noted your kindness. I'll repay you someday, mark my words."
+    "I've noted your kindness. I'll repay you someday, mark my words.",
+    "I'll gladly accept this thoughtful gift. My lord is considerate, and I'll remember it.",
+    "Oh my, you actually got me something? That's worth more than any compliment.",
+    "Not bad, not bad. You've got better taste in gifts than I expected.",
+    "Got it. Don't worry, I won't just toss it aside.",
+    "I'm not one for gushing, but I genuinely like this gift.",
+    "It's rare for someone to think of me. That lifts my mood even more today.",
+    "Mm, I'm keeping this. I'll pull it out for inspiration next time I write a poem."
   ],
   "cao-ren": [
     "Oh, for me? I'll take it! Maybe I'll snack on it during watch.",
     "A gift? That's thoughtful. I'll buy you tea next time.",
-    "Thanks! I needed something to pass the time. Nice pick."
+    "Thanks! I needed something to pass the time. Nice pick.",
+    "Oh my, a gift for me? You shouldn't have! I'll gladly take it, thank you.",
+    "I can feel the thought behind this. It's a real lifesaver, thanks a lot, my lord.",
+    "Oh, you remembered me! That makes me happier than anything.",
+    "Getting this really perked me up today. I'm so grateful.",
+    "I'll keep this safe, and I'll think of your kindness whenever I'm on guard duty.",
+    "How thoughtful of you, my lord. I'll remember this favor.",
+    "Ha, you're so considerate, I don't even know how to repay you."
   ],
   "cao-xian": [
     "Oh, this is for me? How thoughtful, thank you!",
     "Your kindness makes me so happy. I'll treasure this.",
-    "You went to so much trouble. Thank you, truly."
+    "You went to so much trouble. Thank you, truly.",
+    "Oh my, this is for me? I'm so happy to receive your thoughtfulness.",
+    "My lord, you're so considerate. This little gift is exactly what I wanted. Thank you!",
+    "I never expected you'd remember me. It's made my heart so warm, and I don't even know how to thank you.",
+    "I fell in love with this at first glance. I'm going to keep it safe from now on.",
+    "Honestly, you're always so thoughtful. It's hard not to be touched.",
+    "Wow, this gift has made my day even better. Thank you so much, my lord.",
+    "I'll treasure it, truly. Next time we meet, let me treat you to tea in return."
   ],
   "cao-xiu": [
     "Whoa, that's too generous! You shouldn't have.",
     "Thanks, I'll take this. It'll keep me going for a while.",
-    "For me? Great, I'll fight even harder next time!"
+    "For me? Great, I'll fight even harder next time!",
+    "Aw, you went to so much trouble, my lord. I'm almost embarrassed. Thank you!",
+    "Got it, got it! I'll keep it safe, I promise I won't lose it.",
+    "That's very thoughtful of you, my lord. I'll remember this kindness and repay it twice over.",
+    "Seriously? For me? Haha, I'm thrilled. Thank you so much, my lord!",
+    "This gift couldn't have come at a better time. I was just in need of a surprise like this.",
+    "Thanks, my lord. I'll put it to good use so your kindness doesn't go to waste.",
+    "Wow, I never expected this. You're way too good to me, my lord."
   ],
   "cao-zhang": [
     "Oh, this is mine now! Thanks, drinks are on me later.",
     "Ha, you remembered my favorite! That's loyalty.",
-    "For me? Great, I'll share it with my falcon."
+    "For me? Great, I'll share it with my falcon.",
+    "Aw, I'll gladly take this gift. You're a thoughtful one, my lord.",
+    "Haha, how'd you know I was running low on this? Come on, drinks are on me.",
+    "Getting something from you warms my heart right up. You're a true friend.",
+    "I love this gift! I've gotta take it over and show the hawk, too.",
+    "Hey, my lord's generous! Cao Zhang won't forget this kindness.",
+    "Honestly, you're something else. Giving such a thoughtful gift, I don't even know how to take it.",
+    "Great stuff! Better stash it away first so that horse doesn't sneak a bite."
   ],
   "cao-zhi": [
     "Oh, I'll take this! I'll write you a poem in return!",
     "Thanks, your kindness moves me more than my own verses.",
-    "Nice gift! I'll work it into my next poem."
+    "Nice gift! I'll work it into my next poem.",
+    "Wow, I'll gladly accept this. Tonight I'm definitely writing you a poem in thanks.",
+    "How did you know I needed this, my lord? That's so thoughtful!",
+    "Getting this just lifted my mood by another notch. Thanks!",
+    "I'll keep this gift safe — it might just turn into inspiration for a poem someday.",
+    "Ha, after a gift like this, I can't not write you a verse.",
+    "I'm really moved, my lord. I'll treasure this like a relic.",
+    "I never thought you'd remember me. I'll be sure to write this kindness into a poem."
   ],
   "chen-dao": [
     "For me? Thanks, I'll take it!",
     "Being this polite? You're making me feel awkward.",
-    "Nice! Next time, I'll spar with you as a thank-you."
+    "Nice! Next time, I'll spar with you as a thank-you.",
+    "Oh my, I'll gladly accept this. Thank you so much!",
+    "I never expected you to be thinking of me, my lord. It really warms my heart.",
+    "I'll keep this safe. I couldn't bear to just use it carelessly.",
+    "Thanks! You're so thoughtful, I don't even know how to repay you.",
+    "Haha, after a gift like that, my face is getting a little hot.",
+    "Getting your gift made all my tiredness today disappear in an instant.",
+    "I'll remember this kindness. Next time, the tea's on me."
   ],
   "chen-qun": [
     "Oh, thank you for the thought. I'll take this gift.",
     "For me? How thoughtful. Thanks a lot.",
-    "Nice gift. I'll remember this favor and repay you later."
+    "Nice gift. I'll remember this favor and repay you later.",
+    "Oh my, I'll gladly accept this thoughtful gift. Thank you for going to the trouble.",
+    "You're so considerate, my lord. I don't even know how to repay you.",
+    "Thank you, this is exactly what I wanted. I'll take good care of it.",
+    "You even thought of me. I'll remember this kindness.",
+    "Getting a gift just brightened my whole mood. Thank you!",
+    "I really like this little gift. It's even given me energy for work.",
+    "I never expected you to give me something. You're too kind, really."
   ],
   "chen-wu": [
     "Oh, you shouldn't have! Thanks a bunch!",
     "Ha, I'll remember this. Next round's on me.",
-    "Got it, this one's a keeper. Thanks, friend."
+    "Got it, this one's a keeper. Thanks, friend.",
+    "Oh, this is for me? My lord, you're so thoughtful!",
+    "Got it, got it. I'll treasure it, I promise.",
+    "I'll remember this kindness. Next time, drinks are on me.",
+    "Heh heh, being thought of like this... it's really warming.",
+    "As expected from my lord. You're making me blush here.",
+    "Thanks! I'm tucking it right into my coat, and nobody else is touching it.",
+    "Never thought you'd remember me, my lord. My heart's all warm now."
   ],
   "chen-zhi": [
     "Oh, you went to all this trouble? I'll return the favor!",
     "Got your gift, how thoughtful. Thanks a lot!",
-    "I won't forget this. Next time, it's my turn."
+    "I won't forget this. Next time, it's my turn.",
+    "You're too kind, my lord. I'll treasure this gift for sure.",
+    "Knowing you think of me puts my heart at ease today.",
+    "Such a thoughtful present, how can I accept it? And yet I can't bear to refuse it.",
+    "Many thanks for your generosity, my lord. I must prepare a gift in return one of these days.",
+    "Just looking at what you gave me makes me happy.",
+    "To be favored like this, my lord, I'm truly honored and a little overwhelmed.",
+    "A small gift, but a big heart. I understand, and I'll serve you wholeheartedly from now on."
   ],
   "cheng-bing": [
     "This brush is great, I was missing a good one. Thanks!",
     "Oh, you remembered I like snacks? Thanks, I'll take it.",
-    "Nice! With this, I might finish my next book a day early."
+    "Nice! With this, I might finish my next book a day early.",
+    "I'll gladly accept this gift. You're thoughtful, my lord, and I'll remember it.",
+    "Oh, I'm embarrassed, but since you've already given it, I won't refuse.",
+    "Thank you, my lord. I'll keep it safe and set it by my desk so I can see it every day.",
+    "With this gift, my drive for reading today just went up by thirty percent.",
+    "What a pleasant surprise! How did you know this was exactly what I needed to lift my spirits?",
+    "I'm not good with words, so all I can say is thanks, but I really do feel warm inside.",
+    "That's so thoughtful of you, my lord. I'll treasure it and not let a single ink stain touch it."
   ],
   "cheng-pu": [
     "Well, you remembered an old man. Thoughtful of you.",
     "This is good, I'll take it. Drinks on me next time.",
-    "No need for courtesy, I'll remember your kindness."
+    "No need for courtesy, I'll remember your kindness.",
+    "Oh my, you still remember this old man, my lord! I gladly accept your kindness.",
+    "Hahaha, how thoughtful, how thoughtful! It warms this old heart.",
+    "This couldn't have come at a better time. You do have good taste, my lord.",
+    "Living this long and still getting gifts — what a joy!",
+    "Good, good. I'll remember this kindness and repay it in due time.",
+    "Heh, not a bad pick, my lord. I'll accept it without any fuss.",
+    "Such devotion from you is rare, my lord. It truly makes this old man happy."
   ],
   "cheng-yu": [
     "Oh, thanks! I'll cast a proper reading for you later.",
     "Thanks, that's very thoughtful. I really like it.",
-    "Many thanks! That's even better than my dream of the sun!"
+    "Many thanks! That's even better than my dream of the sun!",
+    "Oh my, I'll gladly accept this gesture. You're too kind, my lord.",
+    "I never expected you'd think of me, my lord. It warms my heart.",
+    "This gift is exactly to my taste. You've got a fine eye, my lord.",
+    "Thanks, my lord! I'll keep it safe. I couldn't bear to use it carelessly.",
+    "Haha, I really struck gold today. Thank you for your generosity, my lord.",
+    "I'll remember this favor. If you ever need anything, just say the word.",
+    "Your thoughtfulness means more to me than anything, my lord. I hardly deserve it."
   ],
   "deng-ai": [
     "Wow, that's thoughtful, I'll take it. Thanks a lot!",
     "Your kindness cut my weariness in half today.",
-    "Thanks! This'll make a perfect supply pack for the march!"
+    "Thanks! This'll make a perfect supply pack for the march!",
+    "I-I'll gladly accept this. Thank you so much, I'll treasure it.",
+    "Wow, you actually thought of me! I'm so happy I can't even talk straight.",
+    "Thank you, my lord. I'll put it on my desk and look at it every day.",
+    "I really like this. It's even more thoughtful than I expected. Thank you.",
+    "How did you know I wanted this? I'll remember your kindness.",
+    "Got it, got it! I'm definitely going to sleep extra well tonight.",
+    "Thank you, really. I don't even know how to repay you right now."
   ],
   "deng-zhi": [
     "Oh, I'll take this gift. Thanks, I appreciate it!",
     "You're too kind. I'll put this to good use.",
-    "No need for thanks, I'll remember this favor and repay it."
+    "No need for thanks, I'll remember this favor and repay it.",
+    "Oh my, I'm so happy to receive your thoughtfulness, my lord.",
+    "Thank you, my lord. This gift came right when I needed it. How considerate.",
+    "How kind of you, my lord. Even with all my talking, I couldn't thank you enough.",
+    "Getting this gift took away half of today's exhaustion.",
+    "I'll keep what you gave me safe, my lord. I won't let your kindness go to waste.",
+    "Haha, I never thought you'd still be thinking of me, my lord. That really warms my heart.",
+    "I accept your kindness. One of these days, I'll repay you properly."
   ],
   "dian-wei": [
     "Oh, you shouldn't have! Thanks, I'll take it.",
     "For me? Nice, thanks for thinking of me!",
-    "Haha, appreciate it. I won't forget this!"
+    "Haha, appreciate it. I won't forget this!",
+    "Whoa, you got me a gift, my lord? I'll gladly take it. Thanks!",
+    "Heh heh, didn't think you'd remember me. Makes me feel all warm inside.",
+    "I'll keep this gift safe, for sure. Maybe I'll show it off one day.",
+    "Thank you, my lord. Even a rough guy like me knows how to cherish a kind gesture.",
+    "Haha, getting a gift has me walking on air today!",
+    "You're really thoughtful, my lord. Dian Wei won't forget this.",
+    "I love this. I'll work even harder for you from now on."
   ],
   "ding-feng": [
     "Whoa, a gift for me? Thanks, friend!",
     "Much appreciated. I'll take you up on a sparring match later.",
-    "Nice stuff! Thanks a lot, brother."
+    "Nice stuff! Thanks a lot, brother.",
+    "Oh my, you remembered old Ding. That's mighty thoughtful of you, my lord. Thanks!",
+    "I'll gladly take this gift, and I'll serve you twice as hard from now on.",
+    "Heh, never thought you'd have me on your mind like this, my lord. Warms my heart.",
+    "Fine stuff. I'll keep it safe, can't bring myself to use it carelessly.",
+    "Thanks, my lord. This came at just the right time, exactly what I wanted.",
+    "With a gift like this, I'll wake up laughing from my dreams tonight.",
+    "Ha! A rough fellow like me getting such a kind gift, I'm touched!"
   ],
   "dong-bai": [
     "Wow, this gift really suits my taste. Thanks!",
     "Oh, you brought this for me? Then I won't refuse.",
-    "This has real taste. I'll remember your kindness."
+    "This has real taste. I'll remember your kindness.",
+    "Oh my, you remembered to bring me something. I'll give you credit for that.",
+    "Got it, got it, I'll take it. I'm actually pretty happy, you know.",
+    "I appreciate the thought. Next time it's my treat, with sweets on me.",
+    "Hmm, not bad taste. This is just what I like.",
+    "I didn't expect you to be so thoughtful. I'm getting a little embarrassed.",
+    "Thanks! I'll keep it safe and won't let anyone else touch it.",
+    "Hmph, it's not that easy to win me over... but I do like this one."
   ],
   "dong-tu-na": [
     "Oh, thanks! I appreciate the gesture.",
     "For me? That's too kind, thank you!",
-    "Nice gift! I'll return the favor someday!"
+    "Nice gift! I'll return the favor someday!",
+    "Wow, is this for me? You're too kind, my lord, I'm overwhelmed.",
+    "Thank you, my lord. I'll keep it safe and won't waste it.",
+    "I'll gladly accept this kindness. I'll be smiling in my dreams tonight.",
+    "You treat me so well, my lord. I'll run faster from now on to repay you.",
+    "Even Number Two gets some love. My eyes are getting a little misty.",
+    "So thoughtful! How did you know I was running low on this?",
+    "Got it, got it! I'm going to show it off to everyone."
   ],
   "dong-yun": [
     "Oh? For me? Fine, I'll take it. Thanks for thinking of me.",
     "I'll remember this kindness. I'll return the favor someday.",
-    "Nice gift. You know how to pick your timing, thanks."
+    "Nice gift. You know how to pick your timing, thanks.",
+    "I'll gladly accept your kindness. This is honestly a bit of a surprise.",
+    "How thoughtful of you, my lord. I'll treasure it and won't let it go to waste.",
+    "Oh, giving me a gift out of nowhere... you're making me a little embarrassed.",
+    "Thank you. This gift came at just the right time, and I'm really happy.",
+    "Received. I'll remember this kindness and repay it for sure.",
+    "You're being so polite that I don't even know how to respond.",
+    "Honestly, I really like this gift. Thank you for going to the trouble, my lord."
   ],
   "dong-zhao": [
     "Oh, I'll take this gesture gladly. Very thoughtful!",
     "Thanks, perfect timing. I won't forget this.",
-    "Too kind! I'll return the favor someday."
+    "Too kind! I'll return the favor someday.",
+    "Oh my, you actually thought of me, my lord! I'll remember this kindness.",
+    "With this in hand, my words will carry a lot more weight today.",
+    "You're too generous, my lord. Now I'd feel awkward talking big without something to show for it.",
+    "This gesture means more than any title could. I'm delighted to accept it.",
+    "Thank you, my lord! I'll be sure to put in a good word for you wherever I go.",
+    "Heh heh, with a gift like this, my mind's running even faster.",
+    "Such generosity, my lord! Even I can't think of a better way to thank you."
   ],
   "dong-zhuo": [
     "Oh, a nice gift! I accept it, you've got good sense.",
     "Excellent! You're quite thoughtful, thanks.",
-    "Well done! I'll remember this, you'll be rewarded later."
+    "Well done! I'll remember this, you'll be rewarded later.",
+    "Oho, a nice gesture! I'll gladly take it — and you'll be rewarded!",
+    "Ha, you remembered to pay tribute to me. You know how things are done.",
+    "Mm, just what I like. You've really given me face.",
+    "Good, good, good! This is exactly my taste. Come visit more often.",
+    "Ha ha, how thoughtful! This gift will make a fine showpiece in the mansion.",
+    "Not bad, not bad — far better than those who show up empty-handed.",
+    "Heh, accepted with pleasure! Extra dishes tonight, and you're staying to eat with me."
   ],
   "du-qiong": [
     "Oh, thanks for this! I'll cast a free fortune for you as a return.",
     "That's thoughtful, and it suits me well. Cheers!",
-    "With this, my luck should climb a notch. Thank you."
+    "With this, my luck should climb a notch. Thank you.",
+    "Oh my, I'll gladly accept this thoughtful gift. Tonight's stargazing will feel even livelier.",
+    "You're too kind, my lord. I'll keep this safe and won't dare use it carelessly.",
+    "What a pleasant surprise! I'd better jot this down. It counts as a lucky omen for today.",
+    "Thanks, my lord. This gift's made me feel warm all over.",
+    "Hey, how did you know I needed this? Do you secretly read fortunes too?",
+    "Since I got this gift, I've decided to do one extra fortune reading for you tomorrow as thanks.",
+    "Thank you, thank you! I'll set it on my desk where I can see it every day."
   ],
   "e-huan": [
     "For me? Thanks, I'll take it gladly!",
     "Perfect timing, this'll come in handy. Appreciate it!",
-    "Gifts always make my day. I owe you a drink next time."
+    "Gifts always make my day. I owe you a drink next time.",
+    "Oh my, you went out of your way to give me a gift, my lord. You're too kind!",
+    "I'll take it, I'll take it. I'll remember this thoughtfulness of yours.",
+    "Heh heh, there's just something special about knowing someone's thinking of you.",
+    "What perfect timing. I was just wondering how to reward myself.",
+    "Wow, that's so thoughtful. Now I'm getting embarrassed.",
+    "With this gift, I'm three times as fired up today!",
+    "All right, all right, I'll take it. I'll repay you one of these days, for sure."
   ],
   "fa-zheng": [
     "Oh? For me? Smart of you. I'll take it.",
     "I won't forget this. Come find me when you need help.",
-    "Thanks. I accept this gladly."
+    "Thanks. I accept this gladly.",
+    "Oh? For me? How thoughtful, my lord. I'll remember this favor.",
+    "Mm, good taste. I'll accept this with a clear conscience. Thanks.",
+    "Perfect timing on this. I was just running low on good moods.",
+    "That you remembered me feels even better than the gift itself.",
+    "Ha, I'm not the type to take something for nothing. Just say the word if you ever need anything.",
+    "I'll take it. I'll keep this kindness close to my heart and not forget it.",
+    "This is even more fitting than I expected. Thank you."
   ],
   "fan-shi": [
     "Oh, this is for me? You shouldn't have, truly.",
     "Thank you, I'll treasure it dearly.",
-    "It's heartwarming that someone remembers me. Many thanks."
+    "It's heartwarming that someone remembers me. Many thanks.",
+    "Oh my, I'll gladly accept this thoughtful gift. It truly warms my heart.",
+    "How can you be so considerate, my lord? I don't even know how to thank you.",
+    "It's rare for someone to keep me in mind. I'll remember this kindness.",
+    "With your gift in my hands, all my gloom today is gone.",
+    "I haven't been this happy in ages. Thank you for going to the trouble, my lord.",
+    "You picked this out just right for me. You've got a good eye, my lord.",
+    "So this is what it feels like to be thought of like that. It's such a lovely feeling."
   ],
   "fei-guan": [
     "Oh my, this gift is thoughtful. I'll remember your kindness.",
     "Got your gesture, I'll find a chance to repay you, don't worry.",
-    "Nice! You gave that favor beautifully. I owe you one."
+    "Nice! You gave that favor beautifully. I owe you one.",
+    "Oh my, how thoughtful of you, my lord. I'm so happy to receive this.",
+    "What a great choice! I loved it the moment I saw it. Thank you, thank you!",
+    "I'll remember this kindness of yours, and I'll definitely return the favor someday.",
+    "Getting this will keep me in a good mood the whole afternoon.",
+    "You're too kind, my lord, but I'll gladly accept. Truly, thank you.",
+    "Haha, it feels so nice to be thought of. I'll gratefully take this.",
+    "You're so considerate, I don't even know how to thank you enough."
   ],
   "fei-shi": [
     "Oh, you shouldn't have! Thanks a lot.",
     "Got it, I'll remember this kindness.",
-    "That's thoughtful. I'll return the favor someday."
+    "That's thoughtful. I'll return the favor someday.",
+    "Oh my, my lord is giving me a gift? I'll gladly accept your kindness.",
+    "I never expected you to think of me, my lord. Honestly, I'm a little touched.",
+    "I really like this gift. From now on, I might phrase my advice a bit more gently.",
+    "You're too kind, my lord. I'm stubborn with my words, but I'm genuinely happy inside.",
+    "After getting this, I'll probably fall asleep smiling tonight.",
+    "Thanks, my lord! I'll treasure it and won't just leave it lying around.",
+    "That came out of nowhere. And me, a big talker, for once I don't know what to say."
   ],
   "fei-yi": [
     "Oh, thank you! I'll gladly accept this gift.",
     "How thoughtful! It'll come in handy, thanks.",
-    "Got it, got it. You're kind, and I'll treasure it."
+    "Got it, got it. You're kind, and I'll treasure it.",
+    "Oh my, I'll gladly accept this thoughtful gift. Thank you so much!",
+    "I never thought you'd still be thinking of me, my lord. It warms my heart.",
+    "This gift came at just the right time. I could use a little pick-me-up.",
+    "Thank you, my lord. I'll treasure it and never let your kindness go to waste.",
+    "Something this thoughtful... I'm at a loss for words.",
+    "With this gift in hand, all of today's exhaustion just melted away.",
+    "You're too kind, my lord. I'll remember this favor."
   ],
   "fu-shou": [
     "Oh, you remembered me? Thanks, I'll take it.",
     "Nice! Next battle, you can stick behind me.",
-    "Hey, thanks! Great gift, I'll put it to good use."
+    "Hey, thanks! Great gift, I'll put it to good use.",
+    "Aw, you remembered me, my lord. I'll gladly accept this gesture.",
+    "This is just what I needed, and right on time. Thanks, my lord.",
+    "Haha, it feels pretty great to be thought of. Thanks.",
+    "I'm not good with words, so I can't say anything fancy. Just a plain thank you.",
+    "You're generous, my lord. I'll keep this safe and never leave it lying around.",
+    "Giving me this warms my heart, like a swallow of hot wine.",
+    "A good thing shouldn't be hidden away. I'm going to show it off to the brothers."
   ],
   "fu-tong": [
     "Thanks, I'll take this gladly!",
     "Oh, you remembered me. Loyal friend!",
-    "Much obliged, I won't forget this."
+    "Much obliged, I won't forget this.",
+    "Honestly, you're something else. Always thinking of me. Thanks.",
+    "Kinda heavy to hold. No wait, it's my heart that feels heavy.",
+    "I can't just take this for free. I'll treat you back one of these days, for sure.",
+    "Nice stuff. I'll keep it safe. Too precious to actually use.",
+    "Thank you, my lord. I'll remember this kindness.",
+    "Ha, getting a gift really lifts the mood. What a lucky day.",
+    "Your gift came at just the right time. I was running low on exactly this."
   ],
   "gan-ning": [
     "Oh, a gift? Now that's what I call loyalty!",
     "Ha, thanks for thinking of me. I'll buy you a drink next time.",
-    "Nice! I won't forget this, so don't you dare expect me to forget."
+    "Nice! I won't forget this, so don't you dare expect me to forget.",
+    "Oh, for me? You're too thoughtful, my lord. Gan Ning won't forget this kindness!",
+    "Well, would you look at that, perfect timing! I was just running short on this. Thanks a ton!",
+    "You're so generous, my lord, I'm almost embarrassed. But I'll gladly accept it.",
+    "Hey, now that's a fine gift! Out of everything I've ever received, this one's the most thoughtful.",
+    "A gift from you, my lord? I'll keep it safe. No way I'm trading it in for booze.",
+    "I got your kind thought. One of these days I'll buy you a drink to return the favor.",
+    "Ha ha, who'd have thought you'd know exactly what I like, my lord? I'm impressed."
   ],
   "gan-shi": [
     "Oh, you shouldn't have! Thank you, I'll keep it.",
     "For me? It's beautiful, I'll take good care of it.",
-    "You're so thoughtful. I won't forget this, I'll repay you."
+    "You're so thoughtful. I won't forget this, I'll repay you.",
+    "Oh my, this is for me? How thoughtful of you. I'll gladly take it!",
+    "I never expected you to remember me. It makes my heart feel all warm.",
+    "Thank you! I'll keep it safe. I couldn't bear to use it carelessly.",
+    "Well now, this is exactly what I wanted. Did you secretly ask around?",
+    "I'll remember this kindness. If you ever need anything, just say the word.",
+    "Hehe, getting a gift like this will keep me in a good mood all day long.",
+    "Honestly, you're always so considerate. How am I supposed to not be touched?"
   ],
   "gao-gan": [
     "Oh, you remembered a gift for me? Nice!",
     "I'll take this. Drinks are on me next time.",
-    "Ha, this is good stuff. I won't be polite about it."
+    "Ha, this is good stuff. I won't be polite about it.",
+    "Perfect timing for a gift. I was just feeling like something was missing.",
+    "You're too kind, my lord. I'm a sucker for this sort of thing. Thanks!",
+    "Heh, it feels great to be thought of. Thanks a lot!",
+    "I'll remember this favor. I'll definitely treat you to something next time.",
+    "Got it, I'll take it! I'm not going to pretend to turn it down.",
+    "You're generous, my lord. Even a Bingzhou boss like me has something to learn from you.",
+    "What a thoughtful gift. I'll put it somewhere nice and prominent."
   ],
   "gao-lan": [
     "Oh, thanks for the thoughtful gift!",
     "Nice one, I'll take it. Cheers!",
-    "You're kind! Drinks are on me next time!"
+    "You're kind! Drinks are on me next time!",
+    "Aw, I'll gladly take this. Thanks, really.",
+    "Didn't think you'd still have me on your mind. This makes me happy.",
+    "Good stuff! I'll keep it safe, won't waste it.",
+    "You're generous, my lord. And I'm someone who remembers a favor.",
+    "Heh heh, this gift came right on time. Many thanks!",
+    "I'll remember this kindness. I won't forget it.",
+    "After getting this, I can't stop smiling all day."
   ],
   "gongsun-yuan": [
     "Oh? For me? Thanks, I'll gladly take it!",
     "Ha, nice gift. I'll return the favor someday.",
-    "I appreciate it. I won't forget this, I'll repay you."
+    "I appreciate it. I won't forget this, I'll repay you.",
+    "Oh my, you actually remembered me, my lord! I'll gladly accept this gift.",
+    "What perfect timing — I was just wishing I had something new and interesting around.",
+    "How generous of you, my lord. I may not be good at much, but I'm great at accepting kindness.",
+    "Thanks, my lord. I'll keep this safe and not leave it lying around.",
+    "Heh heh, I'm truly flattered. I don't know what to say!",
+    "Anything you give me, my lord, I'll put in the most visible spot.",
+    "You're so kind, I don't even know how to repay you."
   ],
   "gongsun-zan": [
     "Wait, this is for me? Well, I won't refuse. Thanks!",
     "A gift for me? Noted, I owe you one. I'll repay it.",
-    "Got your gesture. When I get the chance, I'll buy you a drink."
+    "Got your gesture. When I get the chance, I'll buy you a drink.",
+    "Wow, I'll gladly accept this. You're so thoughtful, my lord!",
+    "Hey, how'd you know I was just running low on this? That's so considerate.",
+    "Thanks! I'll keep it safe. I'd hate to use it carelessly.",
+    "I love this gift. I'll show it to my white horse later, too.",
+    "You're so generous, my lord. I feel bad not having anything to give back.",
+    "Hehe, getting a gift puts me in a great mood. I'll be smiling a lot more today.",
+    "Thank you so much. I need to figure out where to put it so it looks proper."
   ],
   "gou-fu": [
     "Oh, how thoughtful! Thanks, let's climb sometime!",
     "Nice stuff, many thanks, I won't forget this.",
-    "Got it, I appreciate it, ha!"
+    "Got it, I appreciate it, ha!",
+    "Wow, I'll gladly take this gift. Thank you so much!",
+    "That's so thoughtful of you, my lord. I'll keep it safe and won't use it carelessly.",
+    "Haha, perfect timing. Thanks a lot!",
+    "I'll remember your kindness. Next time we climb, it's my treat.",
+    "Got it! With this, I'll have even more energy tomorrow.",
+    "I never thought you'd be thinking of me. It makes me feel all warm inside.",
+    "I love this gift. One of these days I'll take it up the mountain with me."
   ],
   "gu-yong": [
     "Received, thank you for thinking of me.",
     "I'll remember this kindness. Thanks.",
-    "Fine gift, I won't stand on ceremony. Thank you."
+    "Fine gift, I won't stand on ceremony. Thank you.",
+    "I'll gladly accept this. Thank you for thinking of me.",
+    "Hm, I didn't expect you to bring me something. I really appreciate it.",
+    "It's not about how valuable it is. I understand the thought behind it.",
+    "Thanks. I'll keep this safe and make good use of it.",
+    "That was thoughtful of you. I'm no good with words, so all I can say is thank you.",
+    "Got it. I'll remember this moment clearly.",
+    "You went out of your way to come all this way. I appreciate the kindness."
   ],
   "guan-ning": [
     "Oh, this is for me? Thanks, I'll take it.",
     "That was thoughtful. I'll remember this kindness.",
-    "Nice gift. Thanks for thinking of me."
+    "Nice gift. Thanks for thinking of me.",
+    "Oh, this is for me? Then I won't be shy about it. Thank you.",
+    "That's very thoughtful of you. I'm not great at pleasantries, but I'm truly happy.",
+    "I'll keep this safe. I won't just leave it lying around.",
+    "Thanks. I didn't think you'd remember me, and it's warmed my heart.",
+    "Oh my, how considerate. I don't even know how to return the favor.",
+    "Got it, I'll take it. One of these days I'll make a hot soup and have you over.",
+    "It's from you, my lord, so of course I'll treasure it. Don't worry."
   ],
   "guan-suo": [
     "Wow, this gift is great! Thanks, I'll treasure it.",
     "Your kindness means a lot. My sword might get a fancy tassel now.",
-    "Thanks a bunch! Such care deserves a drink on me."
+    "Thanks a bunch! Such care deserves a drink on me.",
+    "Wow, this is for me? I'll remember this kindness. Thanks, my lord.",
+    "Haha, with a gift like this, my heart's all warm and fuzzy.",
+    "How did you know I needed this? That's so thoughtful of you.",
+    "Thank you, my lord. I'll keep it safe. I can't bear to just use it carelessly.",
+    "Aw, sorry to make you spend your coin. Next time it's my treat.",
+    "Getting a gift feels great. That's one more happy thing to add to my day.",
+    "You're too kind, my lord. I'll definitely repay this favor."
   ],
   "guan-xing": [
     "Wow, this is for me? Thanks, I could use a little boost!",
     "For me? That's sweet, I'll keep it safe.",
-    "Thanks! Someone remembered me, that makes today worth it."
+    "Thanks! Someone remembered me, that makes today worth it.",
+    "Wow, this is for me? Thank you, my lord. I'll treasure it.",
+    "I'll gladly accept your kindness. At last, something today made me smile.",
+    "How did you know I needed this, my lord? That's so thoughtful.",
+    "Getting your gift, I feel like I'm not quite so wound up anymore.",
+    "You're really giving it to me? I'll put it in my room and keep everyone's hands off it.",
+    "Thank you, my lord. This means more than any compliment I've heard today.",
+    "It feels so good to be thought of. I'll work even harder so I don't let you down."
   ],
   "guan-yin-ping": [
     "Oh? For me? Smart pick, I'll take it!",
     "I won't forget this. Next battle, you'll see what I can do.",
-    "Well, that's thoughtful. Thanks!"
+    "Well, that's thoughtful. Thanks!",
+    "Aw, what are you giving me gifts for? Still, I'll gladly take it!",
+    "That's so thoughtful of you, my lord. I'll keep this safe.",
+    "Hehe, I didn't think you'd remember me. That makes me really happy.",
+    "This is great, even better than I imagined.",
+    "Thanks! Next time I head into battle, I'll use it to look sharp.",
+    "Wow, my lord, you sure are generous. I won't hold back, then.",
+    "It's rare for anyone to give me a present. I might be too happy to sleep tonight."
   ],
   "guan-yu": [
     "Well, I'll gladly accept this, thank you!",
     "Fine gift! Your thoughtfulness is appreciated, I won't forget it.",
-    "Ha, small gift, big heart. Thanks, I'll buy you a drink sometime."
+    "Ha, small gift, big heart. Thanks, I'll buy you a drink sometime.",
+    "I'll accept this gesture, and I'll repay it some day, that's a promise.",
+    "It's rare for someone to think of me like this. I'll keep this kindness in my heart.",
+    "A fine gift. I'll keep it safe and never leave it lying around.",
+    "Ha ha, you really are thoughtful. I won't turn it down.",
+    "A light gift carries heavy feeling. I understand that better than anyone.",
+    "Your thoughtfulness warms my heart more than anything else could.",
+    "Many thanks, many thanks. I, Guan, will remember this favor."
   ],
   "guo-huai": [
     "For me? Thanks, I appreciate it.",
     "Got it. I'll return the favor someday.",
-    "Kind of you. Supplies like this matter out here."
+    "Kind of you. Supplies like this matter out here.",
+    "I'll take good care of this gift. It'll go in the most visible spot I've got.",
+    "That's very thoughtful of you. A gatekeeper doesn't get kindness like this often.",
+    "Thanks. I'll remember this favor and pay you back one of these days.",
+    "Ha, with this in hand, I'll be walking a few extra laps on patrol today.",
+    "You're too kind, my lord. Now I'm getting embarrassed.",
+    "I like this one. I'm going to show it off to the boys later.",
+    "Thank you, thank you. The frontier is rough with all that wind and sand, so this gesture means a lot."
   ],
   "guo-jia": [
     "Oh! How did you know I needed this? Thanks a lot!",
     "I'll take this kindly. I'll cast a fortune for you in return.",
-    "Nice! It cheers me up more than my abacus does. Thanks!"
+    "Nice! It cheers me up more than my abacus does. Thanks!",
+    "Oh my, my lord, I'll treasure this gesture. I'm keeping it close to my heart.",
+    "I'll take it, I'll take it! I'm sure to sleep extra soundly tonight.",
+    "I never expected you to be so thoughtful, my lord. I'm almost a little embarrassed.",
+    "What perfect timing for a gift. I was just running low on good cheer.",
+    "Thank you, my lord. I'll keep it safe and won't let a speck of dust touch it.",
+    "Ha, a gift from you, my lord! I knew something good would happen today.",
+    "This gift is so thoughtful, it makes me want to live a few more years."
   ],
   "guo-tu": [
     "Oh, how thoughtful! I'll put in a good word for you.",
     "Got your gift, I won't forget this favor.",
-    "Nice! Next time something good comes up, you're my first call."
+    "Nice! Next time something good comes up, you're my first call.",
+    "Oh my, how thoughtful of you, my lord. I'll remember this kindness always.",
+    "This gift came at just the right moment. I don't even know how to thank you.",
+    "I'll treasure what you've given me, my lord, and look at it every single day.",
+    "You thought of me. That really warms my heart.",
+    "Thank you, my lord. I'll make sure everyone knows about the honor you've shown me.",
+    "Goodness, this is far too precious. What did I do to deserve it?",
+    "You're so generous, my lord. Whatever you need from now on, just say the word and I'll get it done."
   ],
   "han-dang": [
     "Oh, you shouldn't have. Thanks for the thought.",
     "Got it, I'll return the favor someday.",
-    "Many thanks, I won't forget this."
+    "Many thanks, I won't forget this.",
+    "I'll gladly accept your kindness. Thank you so much, my lord.",
+    "Oh my, you shouldn't have spent so much on me, my lord. I hardly deserve it.",
+    "Many thanks, my lord. I'll keep it safe and make sure I do right by you.",
+    "I really like this. I'll take good care of it from now on.",
+    "How thoughtful of you, my lord. Even this old frame of mine feels warm inside.",
+    "With a gift like this, I'll sleep even better tonight.",
+    "Thank you. I'll remember this kindness in my heart."
   ],
   "han-hao": [
     "Thanks, that was thoughtful. I'll take it.",
     "I won't forget this kindness.",
-    "Nice gift. I'll return the favor later."
+    "Nice gift. I'll return the favor later.",
+    "I'll gladly accept this thoughtful gift, my lord. From now on, I'll put even more effort into my work.",
+    "Oh, you went out of your way to think of me. I'll remember this kindness.",
+    "Thank you, my lord. I'll keep this safe and won't just leave it lying around.",
+    "You're so thoughtful, I don't even know how to repay you properly.",
+    "I've received it, my lord. This gesture means more to me than anything.",
+    "You shouldn't have gone to such expense. I'm not good with words, so all I can say is thank you.",
+    "What perfect timing for this gift. It's just what I needed to brighten my mood today."
   ],
   "han-sui": [
     "Oh, a fine gift! I'll gladly take it.",
     "Thanks, you're a sensible one.",
-    "Nice stuff. I owe you one, so let's talk later."
+    "Nice stuff. I owe you one, so let's talk later.",
+    "Well now, how thoughtful of you, my lord. I'll remember this kindness.",
+    "Oh my, what a considerate gift! I won't be shy about accepting it.",
+    "I'll take it, I'll take it! Our friendship really is something special.",
+    "Hey, I appreciate the gesture. I'll definitely return the favor someday.",
+    "You're so generous, my lord. Even an old hand like me is a little touched.",
+    "Fine goods, fine goods! Even my abacus is clicking more cheerfully now.",
+    "Thanks a bunch. Rest assured, I'll be carefully tallying this favor in my books."
   ],
   "han-xuan": [
     "For me? Set it down. Let me check it's not poisoned.",
     "Hmph, you've got some heart. Thanks.",
-    "Got it. Next time, don't spend so much. I won't sleep well."
+    "Got it. Next time, don't spend so much. I won't sleep well.",
+    "Huh, for me? Let me take a look first, but I'll gladly accept the thought.",
+    "Rare to have someone think of me. I'll remember this favor.",
+    "From you, my lord? Of course I'll take it without worry. Anyone else, and I wouldn't dare.",
+    "Mm, nice. I really like it. I'll keep it safe from now on.",
+    "Hey, why so polite all of a sudden? But I'm genuinely happy, I'll admit.",
+    "The thought behind it warms me even more than the gift itself.",
+    "All right, I'll take it. If you ever need anything, just ask."
   ],
   "he-qi": [
     "Oh, I'll take this! It pairs perfectly with today's outfit!",
     "Thanks! The taste here suits me well, I'll remember it.",
-    "Nice! I'll wear it next time I go out so everyone can see."
+    "Nice! I'll wear it next time I go out so everyone can see.",
+    "Thanks, my lord! I'll gladly accept this. It goes perfectly with my outfit.",
+    "Oh my, this gift came at just the right time, my lord. I was worried I was missing one finishing touch.",
+    "I really like this. Put it on my desk and the whole room lights up.",
+    "How thoughtful of you, my lord. I'll keep it safe and never let it gather dust.",
+    "Got it, got it! With taste like this, my lord, you really do know style.",
+    "This gift hit just the right spot. My mood's even better today.",
+    "Thank you, my lord! I'd better find a prominent spot to display it right away."
   ],
   "hu-zun": [
     "Oh, for me? Thanks, you're too kind.",
     "Such a nice gift! I won't be shy about it.",
-    "Thanks! I'll buy you a drink later as a return favor."
+    "Thanks! I'll buy you a drink later as a return favor.",
+    "Whoa, this is for me? You're too kind, my lord. I'll gladly take it!",
+    "Thank you, my lord! I'll keep this gift safe, I promise I won't lose it.",
+    "Aw, I love this! How'd you know I'm into this sort of thing, my lord?",
+    "That's so thoughtful of you, my lord. I'm terrible at turning things down, so I'll take it!",
+    "I'm so touched. I'll cherish it, and I definitely won't just toss it somewhere.",
+    "I never thought you'd still be thinking of me, my lord. It makes me feel all warm inside.",
+    "Happy to take this one! One of these days, I'll treat you to a drink in return."
   ],
   "hua-man": [
     "Wow, for me? Thanks, I'm keeping it!",
     "Who doesn't love gifts? I'll get you one back!",
-    "Aww, you remembered what I like. That's sweet."
+    "Aww, you remembered what I like. That's sweet.",
+    "Wow, this is for me? You're so thoughtful, My Lord. I'll gladly take it!",
+    "Aw, I'll remember this kindness. Next time it's my treat.",
+    "Heh heh, you actually thought of me? That makes me feel all warm inside.",
+    "Thanks! I'll keep it safe, I'm not just gonna toss it anywhere.",
+    "You're so sweet, now I feel bad about teasing you.",
+    "Getting a gift feels pretty great. I'm definitely sleeping well tonight.",
+    "You're so generous, My Lord! I'm totally going to show this off to my friends!"
   ],
   "hua-tuo": [
     "Oh, too kind! This will go straight into my herbs!",
     "Thanks, your kindness works better than any medicine.",
-    "Lovely! I'll keep it, and we'll brew tea together someday."
+    "Lovely! I'll keep it, and we'll brew tea together someday.",
+    "Oh my, how thoughtful of you, my lord! I'll gladly accept this kindness!",
+    "You're far too generous. I'm almost embarrassed!",
+    "This gesture warms the heart more than any fine medicine. Thank you, thank you!",
+    "My hands are actually trembling a bit receiving this gift. I'm truly overwhelmed.",
+    "You think of me so much, my lord. I'll have to repay you properly!",
+    "What a treasure! I'll put it somewhere nice and prominent.",
+    "Thank you, my lord. I'm going to sleep especially soundly tonight."
   ],
   "hua-xin": [
     "Oh, I'll take this. Thanks a lot.",
     "That's thoughtful, I really like it.",
-    "Thank you, this little gesture is warming."
+    "Thank you, this little gesture is warming.",
+    "Thank you for the gift, my lord. I'll remember your kindness.",
+    "Oh my, you went out of your way to give me something. You're too kind, my lord.",
+    "Getting this gift warms my heart. Thank you.",
+    "How thoughtful of you, my lord. I'll keep it safe and make sure I never lose it.",
+    "I never expected you'd think of me, my lord. I truly appreciate it.",
+    "This gift came at just the right moment. You really know your timing, my lord!",
+    "What did I do to deserve a gift from your own hands, my lord?"
   ],
   "huang-gai": [
     "Oh, I'll gladly take this. Thanks for the thought!",
     "Haha, that's generous! I like it, and I owe you one.",
-    "Mm, you're thoughtful. I won't forget this favor."
+    "Mm, you're thoughtful. I won't forget this favor.",
+    "Oh? For me? How thoughtful of you, my lord. Wonderful!",
+    "Haha, I'll gladly take it. I'll remember this kindness.",
+    "I never thought you'd remember this old man. It warms my heart.",
+    "What timing! This is exactly what I had in mind.",
+    "Many thanks, my lord. I'll treasure it too much to ever use it.",
+    "Heh, you rascal, you really know how to pick a gift.",
+    "I lack for nothing but this kind of thoughtfulness. Thanks!"
   ],
   "huang-quan": [
     "Oh, you shouldn't have! Thank you!",
     "I accept this with gratitude. How thoughtful.",
-    "Nice! I'll return the favor next time."
+    "Nice! I'll return the favor next time.",
+    "Oh my, you actually thought of me, my lord. I don't know how to repay you.",
+    "Thank you, my lord. I'll keep this safe. I couldn't bear to just use it carelessly.",
+    "I'll pay back this favor, my lord, bit by bit. Don't mind if I'm slow about it.",
+    "Getting this just brightened up my whole day.",
+    "You're so thoughtful, my lord. I'm no good with words, so all I can say is thank you.",
+    "I really like this. Whenever I see it from now on, I'll think of you, my lord.",
+    "I never expected you to remember me, my lord. I'll hold this kindness in my heart."
   ],
   "huang-yue-ying": [
     "Exactly what I was missing! Thanks, I'll make you a little gadget.",
     "For me? How thoughtful! I'll try fitting it into a new device.",
-    "Thank you! This'll make my farm tools even more efficient."
+    "Thank you! This'll make my farm tools even more efficient.",
+    "Oh my, this is for me? You're so thoughtful, my lord. I love it!",
+    "Thank you! I'll keep it safe and put it right at the front of my workshop.",
+    "This means more to me than any blueprint, honestly.",
+    "Huh, you're this sweet? I don't even know how to thank you.",
+    "I'll take it, I'll take it! I'll build you a little gadget in return one of these days.",
+    "How did you know I needed this? You're a lifesaver.",
+    "Hehe, what a lucky day. Thanks for keeping me in mind, my lord."
   ],
   "huang-zhong": [
     "Well now, I'll take this kind gesture. Thanks a lot!",
     "A gift for me? I won't forget this. Tea's on me next time.",
-    "Thoughtful of you! Good stuff, I won't be shy about accepting it."
+    "Thoughtful of you! Good stuff, I won't be shy about accepting it.",
+    "Well now, I'll gladly accept this kind gesture. Thank you for thinking of me, my lord.",
+    "Never expected you'd remember this old man, my lord. It warms my heart.",
+    "I'm so happy to get this gift, I can't even play the stubborn one anymore.",
+    "Thank you, my lord. I'll keep it safe and won't dare use it carelessly.",
+    "Heh, this gift came at just the right time. It's exactly what I wanted.",
+    "How thoughtful of you, my lord. To receive a gift at my age, what a blessing!",
+    "Thanks a lot, my lord. One of these days I'll treat you to a drink, and you must come."
   ],
   "huo-yi": [
     "Oh, for me? Thanks! Next battle, I'll step in front to cover you!",
     "Nice stuff! Thanks for remembering me, I won't forget this.",
-    "Got it, got it. Next good job, you're the first I'll think of."
+    "Got it, got it. Next good job, you're the first I'll think of.",
+    "Wow, is this for me? That's so thoughtful of you! I'll gladly take it!",
+    "You're too kind, my lord. I'll treasure this gift for sure.",
+    "Haha, I never thought you'd still be thinking of me, my lord. That really makes me happy!",
+    "Thanks, my lord! With this, I'll charge even harder tomorrow.",
+    "I can't bring myself to use this carelessly. I'll put it away safe and admire it slowly another day.",
+    "You're so generous, my lord. I'm almost embarrassed, heh heh.",
+    "Getting a gift has put me in a great mood. I'm going to go show it off to the guys right now!"
   ],
   "jia-xu": [
     "Oh, you remembered to bring me something. Thoughtful.",
     "I'll take this gift. I won't forget your kindness.",
-    "Thanks a lot, I'll keep this gesture in mind."
+    "Thanks a lot, I'll keep this gesture in mind.",
+    "Aw, my lord, you're too kind. Now I'm getting embarrassed!",
+    "Got it, got it! I'll remember this gesture.",
+    "I don't usually accept gifts I haven't earned, but since you went to the trouble, I'll happily take it!",
+    "What a great pick. Looks like you really know me, huh?",
+    "Thanks a ton! That just made my day even better.",
+    "You're something else, you know that? You actually remembered what I like.",
+    "I never turn down a good thing, so thank you, my lord!"
   ],
   "jian-yong": [
     "Oh, you remembered to bring me something? Kind of you!",
     "I'll take this gift, drinks are on me next time.",
-    "Thanks, this is just what I wanted. Many thanks!"
+    "Thanks, this is just what I wanted. Many thanks!",
+    "Oh my, a gift from my lord! I'll gladly accept the thought behind it.",
+    "Haha, I never expected such a nice surprise. My face is stuck in a grin.",
+    "Thanks, my lord. Perfect timing, now I'm even more pleased with myself today.",
+    "Hey, getting a gift from you feels even better than drinking wine!",
+    "I'll keep this safe, and one of these days I'll pull it out to show off to everyone.",
+    "You're too kind, my lord. A small thing like mine hardly deserves you spending money.",
+    "Thanks, thanks! I'll be laughing out loud in my dreams tonight."
   ],
   "jiang-wan": [
     "Oh, you shouldn't have. Thanks!",
     "Thoughtful of you. I'll take it.",
-    "Too kind! I'll buy you tea next time."
+    "Too kind! I'll buy you tea next time.",
+    "Oh my, I'll gladly accept this gift. Thank you so much.",
+    "What made you think of giving me something? I'm almost embarrassed.",
+    "I really like this. I'll keep it on my desk and smile every time I see it.",
+    "How thoughtful of you, my lord. I'll keep it safe.",
+    "I never expected you to remember me. That warms my heart more than anything.",
+    "Thanks! After this, all of today's hard work feels worth it.",
+    "You picked a great gift. It's exactly what I wanted."
   ],
   "jiang-wei": [
     "Wow, this gift is so thoughtful, thanks! I'll treasure it.",
     "Your kindness wiped away my fatigue. Thank you!",
-    "You put real care into this, I won't forget. Dinner's on me next time!"
+    "You put real care into this, I won't forget. Dinner's on me next time!",
+    "I'll gladly accept this. You're so thoughtful, my lord. It warms my heart.",
+    "Oh my, you got me a gift? I'll treasure it. Thank you!",
+    "That's very kind of you, my lord. I'll carry this with me always and never lose it.",
+    "I never expected you'd think of me. I'll remember this kindness.",
+    "Thanks, my lord. Just hearing you care makes my fatigue feel half as bad.",
+    "This gift couldn't have come at a better time. I was just wishing for something to lift my spirits.",
+    "Getting this means I can go to sleep smiling tonight. Really, thank you."
   ],
   "jin-huan-san-jie": [
     "For me? Well, I won't say no!",
     "Good stuff like this always hits different. Thanks, friend!",
-    "I won't forget this. Next time it's my treat."
+    "I won't forget this. Next time it's my treat.",
+    "I'll gladly accept this gift. My lord has good taste, knowing how to win over a marshal.",
+    "Wow, it's for me? Now my swagger just went up another notch.",
+    "You're too kind, my lord. I'll treasure this gift, and no tall tales about it, I promise.",
+    "Heh heh, getting a present, today's really a great day.",
+    "Thank you, my lord. This gift leaves me warm all over.",
+    "Great, great, I love thoughtful little gestures like this.",
+    "My lord is so kind. I'll carve this favor into the wall of my cave first thing."
   ],
   "jin-xuan": [
     "Oh, you brought this for me? Thanks, friend!",
     "For me? That's a big help, I appreciate it.",
-    "I won't forget this. Next time, the treat's on me."
+    "I won't forget this. Next time, the treat's on me.",
+    "Oh my, you went out of your way to give me a gift, my lord. I'll gladly accept your kindness.",
+    "I absolutely love this gift. I'll treasure it for sure.",
+    "You think of me so much, my lord, I don't even know how to thank you.",
+    "Wow, there's something for me too? What a lucky day.",
+    "Thank you, my lord. My little city rarely gets such kindness.",
+    "Getting this warms my heart, truly.",
+    "You're too kind, my lord. I'll keep this favor in my heart."
   ],
   "ju-shou": [
     "Wow, for me? Thanks, perfect snack for a late night.",
     "That's too kind. I'll take it, and dinner's on me next time.",
-    "Thanks for remembering me. I'll treasure this."
+    "Thanks for remembering me. I'll treasure this.",
+    "I'll gladly accept your kindness. It truly warms my heart more than any reward could.",
+    "Oh my, what's gotten into you all of a sudden? You've left me a bit flustered.",
+    "Thank you, my lord. I'll keep this gift on my desk where I can see it every day.",
+    "That you remembered me at all makes me really happy.",
+    "This is so thoughtful. My documents tonight should go a lot more smoothly.",
+    "With a gift like this, I'll be sighing three times less today.",
+    "How considerate of you, my lord. I'll treasure it and never leave it lying around carelessly."
   ],
   "ke-bi-neng": [
     "Oh, I accept this gift with thanks, appreciate it!",
     "Nice gift, right on time. Thanks a lot.",
-    "You're thoughtful, I won't forget this favor."
+    "You're thoughtful, I won't forget this favor.",
+    "Aw, I'll gladly take this. Thank you for going to the trouble.",
+    "You really know how to pick a gift. It's just right, I love it.",
+    "Good, I'll keep this safe. Won't leave it lying around.",
+    "Heh, that's thoughtful of you. Next time, the drinks are on me.",
+    "What perfect timing! I was just feeling like something was missing.",
+    "Got it, got it! I'm putting this favor down in my books.",
+    "You're too kind, my lord. Now I'm getting embarrassed."
   ],
   "kong-rong": [
     "For me? Then I owe you a witty reply, don't I?",
     "Thanks a lot, I'll remember this favor!",
-    "Got your gift, so next time the sparring's on me!"
+    "Got your gift, so next time the sparring's on me!",
+    "Oh, my lord remembered me! This gesture is sweeter than pears.",
+    "I'll take it! I'm a stubborn talker, but I'm actually really happy inside.",
+    "Haha, what a great gift — now I can't even find a word to tease you with.",
+    "Thanks, my lord. I've decided to be polite today. Just this once, mind you.",
+    "I'll accept your kindness for now — and I'll pay you back with a fine line someday.",
+    "Oh my, you're being so thoughtful all of a sudden. I don't know how to react.",
+    "My lord is so generous that my mouth has no choice but to stay shut for a while."
   ],
   "le-jin": [
     "Oh, a gift for me? Thanks a bunch!",
     "Didn't expect you to remember me, really kind, thanks!",
-    "This for me? I'll charge one step further for you next time!"
+    "This for me? I'll charge one step further for you next time!",
+    "Oh wow, is this for me? I'll keep it safe, for sure.",
+    "That's so thoughtful of you, my lord. It warms my heart. Thank you.",
+    "I'll remember this kindness, and I'll charge even harder from now on.",
+    "Getting this has me walking on air today.",
+    "How did you know I needed this? What perfect timing!",
+    "Heh heh, I'm no good with fancy words, but thanks a lot.",
+    "I'll treasure this. No way I'm leaving it lying around."
   ],
   "li-dian": [
     "Oh, you remembered me! Thanks a lot!",
     "I'll take this kindly and return the favor someday.",
-    "That's too kind. I love this gift, thanks!"
+    "That's too kind. I love this gift, thanks!",
+    "Why are you being so polite all of a sudden, my lord? I'm getting embarrassed.",
+    "Thank you. I'll keep it safe. I couldn't bear to just use it casually.",
+    "Getting this has really brightened up my whole day.",
+    "How thoughtful of you. I'll definitely treasure it.",
+    "Ha, I didn't expect you to remember me, my lord. It really warms my heart.",
+    "This gift came at just the right time. I needed it, so thank you.",
+    "What did I do to deserve all this trouble from my lord? I'm endlessly grateful."
   ],
   "li-hui": [
     "Oh, for me? Thanks, that's really thoughtful!",
     "A gift? Nice, I owe you one.",
-    "Thanks a lot, I'll put this to good use."
+    "Thanks a lot, I'll put this to good use.",
+    "Aw, my lord, I'll remember this kindness. Truly.",
+    "You shouldn't have! You spent money on me and now my old face is turning red.",
+    "Getting this just wiped out half of today's fatigue.",
+    "That's so thoughtful, my lord. I'll find a way to repay the favor.",
+    "Haha, I never expected a gift. What a pleasant surprise!",
+    "I'll keep this safe. I'd hate to just use it carelessly.",
+    "You're so considerate, my lord. All my running around feels worth it now."
   ],
   "liao-hua": [
     "Oh, too kind! Thanks, I won't forget this favor.",
     "Nice stuff! I'll take it, I get your heart.",
-    "Thanks a lot, this gift gives me a bit more fire for today."
+    "Thanks a lot, this gift gives me a bit more fire for today.",
+    "Aw, my lord, you thought of me! Old Liao accepts this kindness gladly!",
+    "This came at just the right moment. Thank you so much.",
+    "Heh, I haven't gotten many gifts in my life. My heart's all warm right now.",
+    "You're too kind, my lord. I'm almost embarrassed. I'll take good care of it, I swear.",
+    "Wow, it's for me? Let me put it away safe. I can't bear to use it right off.",
+    "How thoughtful, how thoughtful! Old Liao's just a rough fellow, all I know how to say is thanks.",
+    "I'll remember this favor. From now on I'll charge in at the front in every battle to repay you."
   ],
   "liao-li": [
     "Hmph, you meant well. It's decent, I'll accept it.",
     "Oh? For me? Next time pick something worthy of me.",
-    "Not bad taste. I'll remember your thoughtfulness."
+    "Not bad taste. I'll remember your thoughtfulness.",
+    "Oh, you went out of your way to give me something. My lord finally shows a bit of taste.",
+    "Mm, I'll accept this gesture. Credit to you for knowing how to appreciate talent.",
+    "Hmph, I never asked for it, but since you sent it, I'll gladly take it.",
+    "Rare for anyone to think of me. I'll keep this little gift safe.",
+    "Not bad, not bad. Your taste is far better than my colleagues'. I'm quite pleased.",
+    "That's thoughtful of you, my lord. I won't say much, but I'll remember it.",
+    "Never expected you'd remember me. Well, I'll take this without any fuss."
   ],
   "ling-tong": [
     "Wow, this is for me? Thanks, I really needed this!",
     "Nice! Next battle, I'll show you what I can do.",
-    "Got it! You really know me, thanks a lot!"
+    "Got it! You really know me, thanks a lot!",
+    "Whoa, for me? I'll gladly take this gift from you, my lord!",
+    "Thank you so much! Now I've got even more fire to go all out!",
+    "You're so thoughtful, my lord. Ling Tong won't forget this!",
+    "Hehe, getting a gift put me in a great mood. Nobody can stop me today.",
+    "Thanks, my lord. I'll treasure it and won't just toss it anywhere.",
+    "This gift came at just the right time. I was running low on exactly this!",
+    "Haha, you really know how to give, my lord. I'll tuck this away safe."
   ],
   "liu-ba": [
     "Oh? For me? Thoughtful of you, I'll take it.",
     "Fair exchange. Bring good tea next time and we're square.",
-    "Actually useful. Thanks, I'll note that down."
+    "Actually useful. Thanks, I'll note that down.",
+    "I'll accept your kind thought, but no need to spend money next time. Money should be used sparingly.",
+    "Mm, nice gift. You were thoughtful, my lord, and I'll remember it.",
+    "It's rare for anyone to give me a present. I honestly don't know what to say.",
+    "Thanks. Don't worry, I won't put it on the official books.",
+    "I really like this gift. I can tell you picked it out carefully.",
+    "Hm, got it. I'm in a rare good mood, so I won't nitpick you today.",
+    "Thank you, my lord. I'll treasure this kindness."
   ],
   "liu-bao": [
     "Oh, a gift? Too kind of you, I'll take it!",
     "Nice piece. I'll show it off to my son later.",
-    "Thanks, thanks! You're a sensible one, aren't you?"
+    "Thanks, thanks! You're a sensible one, aren't you?",
+    "Well now, my lord, that's thoughtful of you. Liu Bao won't forget this kindness.",
+    "I'm so happy to get a gift! Now I've got something new to show off.",
+    "You're a genuine sort, my lord. Liu Bao loves making friends like you.",
+    "Fine thing, this. I'll have to keep it safe and not leave it lying around.",
+    "Thank you, thank you. This gesture warms me more than anything.",
+    "Ha ha, I never thought you'd remember me. It really touches me.",
+    "I'll gladly accept this gift. One of these days I'll surely return the favor."
   ],
   "liu-bei": [
     "Oh, you shouldn't have! Thank you, truly.",
     "Kind of you, I won't forget this favor.",
-    "Lovely! Your thoughtfulness is much appreciated."
+    "Lovely! Your thoughtfulness is much appreciated.",
+    "Oh my, I'll gladly accept this kindness — it really touches me!",
+    "You think of me so much, it's making me a little embarrassed.",
+    "Thank you, thank you! I just can't handle it when people are this good to me.",
+    "Getting a gift like this, my eyes are getting misty.",
+    "This gesture means more than anything — I'll treasure it, I promise.",
+    "You're too kind! But I'm happy all the same.",
+    "With friendship like this, I'll never be short of friends in this life."
   ],
   "liu-biao": [
     "Oh, you remembered me. That's thoughtful.",
     "Nice gift. I'll take it, thanks a lot.",
-    "You shouldn't have! Come by, I'll pour you tea."
+    "You shouldn't have! Come by, I'll pour you tea.",
+    "Oh my, you even brought me something special. My lord, you're so thoughtful.",
+    "Got it, got it! I'll remember this kindness. Thank you so much.",
+    "Haha, now I'm really happy. I'll be smiling about this all day.",
+    "Honestly, you're too polite! I can't just take this for nothing, you know.",
+    "Wonderful — this is exactly what I wanted! How did you know?",
+    "Thank you, thank you. I'll keep it safe. I can't bear to use it carelessly.",
+    "Just knowing you thought of me warms my heart more than anything else could."
   ],
   "liu-chen": [
     "Oh? For me? Nice of you, I won't forget!",
     "Ha, this is good stuff. We fight together next time!",
-    "Thanks, friend, you've got a loyal ally in me!"
+    "Thanks, friend, you've got a loyal ally in me!",
+    "Oh, this is for me? I'll gladly take it, thanks for the thought!",
+    "Haha, you're too kind, my lord. I'll treasure this.",
+    "Nice one! I was just missing one of these!",
+    "Thanks! If you ever need me, just say the word.",
+    "Good stuff! I'm no good at fancy talk, but I'm truly grateful.",
+    "Aw, you shouldn't have spent on me, my lord. I'll remember this favor.",
+    "Wow, perfect timing! It's like you read my mind."
   ],
   "liu-du": [
     "Oh, I'll take this gift. Thanks a lot!",
     "That's thoughtful, I really like it.",
-    "Nice! Just ask if you need anything next time."
+    "Nice! Just ask if you need anything next time.",
+    "Oh my, a gift from you, my lord? I'll gladly accept the thought. Thank you!",
+    "What perfect timing. I was just feeling like something was missing today.",
+    "You're too kind, my lord. I won't turn it down. I'll just take it, thanks!",
+    "Haha, with a kind gesture like this, I feel totally refreshed.",
+    "Thank you, my lord. I'll keep this safe. I couldn't bear to use it carelessly.",
+    "Oh, I really don't deserve this, but since you've given it, I'll happily accept.",
+    "You're thinking of me this much, my lord? It warms my heart. Really, thank you."
   ],
   "liu-feng": [
     "Oh, so polite! Alright, I'll take it, thanks!",
     "For me? I won't play coy, thanks a lot.",
-    "Appreciate the thought. I'll return the favor next time."
+    "Appreciate the thought. I'll return the favor next time.",
+    "Oh my, is this for me? Thank you, my lord — I'm really touched.",
+    "You're so thoughtful, my lord. I don't even know how to thank you properly.",
+    "Getting this makes me feel all warm inside. I'm definitely going to sleep well tonight.",
+    "Thanks, my lord. I'll keep this gift safe — I promise I won't lose it.",
+    "I never expected anyone to be thinking of me. This makes me so happy!",
+    "I'll treasure what you gave me like a prized possession, my lord. Really.",
+    "Haha, now I feel a bit like I have family. Thank you so much."
   ],
   "liu-yan": [
     "Oh, you remembered me! Thanks, I'll gladly take this.",
     "That's thoughtful, I'll pass this along to my people later.",
-    "Thanks a lot! Let me treat you to dinner sometime."
+    "Thanks a lot! Let me treat you to dinner sometime.",
+    "Oh my, I'll gladly accept this gift. I'll savor it slowly later.",
+    "You're so thoughtful. I never even imagined you'd give me something.",
+    "Getting this gift warms my heart. I'm sure to sleep soundly tonight.",
+    "You're too kind! This little boss will remember it.",
+    "Good things never come in excess. I'll keep it safe and won't let it gather dust.",
+    "Your kindness makes me happier than any number in my ledger.",
+    "I'm really sorry to have you spend on me every time. Next time I'll definitely return the favor."
   ],
   "liu-ye": [
     "Oh, I'll take this kindly. Thank you.",
     "That's thoughtful, I'll put it to good use.",
-    "You've done me a favor, and I won't forget it."
+    "You've done me a favor, and I won't forget it.",
+    "Oh my, how thoughtful of you, my lord. I'll remember this kindness.",
+    "Getting this warms my heart, truly.",
+    "Honestly, you even give gifts just right.",
+    "Thank you, my lord. I'll treasure it and never let it gather dust.",
+    "What perfect timing. This is exactly what I wanted.",
+    "Ha ha, now you've made me a little embarrassed.",
+    "You're too kind, my lord, but I'll gladly accept the thought behind it."
   ],
   "liu-zhang": [
     "Oh, you shouldn't have! Thanks a lot!",
     "That's thoughtful of you, I'll gladly take it.",
-    "Next time, dinner's on me. No arguing!"
+    "Next time, dinner's on me. No arguing!",
+    "Oh my, how thoughtful of you, my lord. This gift warms my heart.",
+    "I never expected you to still be thinking of me. I'm honestly a bit embarrassed.",
+    "I'll gladly accept your kindness. I'll treat you in return one of these days, for sure.",
+    "You're being so polite, I'm actually at a loss for what to do.",
+    "Ha! What's the occasion that I'm getting a gift today?",
+    "You're so generous, my lord. I don't even know how to thank you properly.",
+    "I love this! It'll look great sitting in my room."
   ],
   "lu-bu": [
     "Oh? For me? Smart choice, thanks.",
     "Hmph, I'll take it. Next time, something less cheap.",
-    "Not bad. I'll take it, and you owe me one."
+    "Not bad. I'll take it, and you owe me one.",
+    "Oh? You actually got me a gift? Good eye. I'll take it.",
+    "Hmph, didn't expect you to be so thoughtful. I'll remember this favor.",
+    "Not bad. More practical than anything my last few bosses ever gave me.",
+    "Ha ha, my lord is generous, and I, Lü Bu, won't be stingy in return.",
+    "Hand it over. I was just running low on this. How'd you know?",
+    "Heh, gift accepted. In the next fight, I'll save a little extra strength for you.",
+    "You're an interesting one. You even pick the right moment to give gifts."
   ],
   "lu-kang": [
     "Well, you remembered me. I'll gladly take this.",
     "This gift suits me well. Many thanks!",
-    "Nice, nice. Now I've got to think of a return gift."
+    "Nice, nice. Now I've got to think of a return gift.",
+    "Oh my, I'll gladly accept this. It's so thoughtful of you.",
+    "I never expected you'd remember me, my lord. It warms my heart.",
+    "This gift came at just the right time. I really needed a mood boost like this.",
+    "Thanks! I'll keep it safe. I couldn't bear to just use it carelessly.",
+    "You're so generous, my lord. I don't even know how to repay you.",
+    "Getting this gift took away most of today's exhaustion.",
+    "Honestly, you're being so polite, it's making me blush."
   ],
   "lu-meng": [
     "For me? That's too kind, thanks!",
     "I'll accept this gracefully and return the favor soon.",
-    "Nice! You've got good taste. I won't forget this."
+    "Nice! You've got good taste. I won't forget this.",
+    "I'll gladly accept this thought. Thank you so much for thinking of me, my lord.",
+    "Oh my, this is too precious! How on earth can I repay you?",
+    "I never expected my lord to be so thoughtful. It really warms my heart.",
+    "Thanks. I'll treasure it and never let your kindness go to waste.",
+    "With this in hand, I'll have even more energy for my reading tonight.",
+    "My lord is so generous that I'm embarrassed to give back nothing in return.",
+    "This gift came at just the right moment. It's exactly what I wanted."
   ],
   "lu-su": [
     "Oh, you shouldn't have! Thanks, I'll take it!",
     "Nice! I'll return the favor next time, no need for formalities.",
-    "Thoughtful of you, I'll keep this in mind."
+    "Thoughtful of you, I'll keep this in mind.",
+    "Oh my, you got me a gift, my lord? I'll gladly accept your kindness.",
+    "You're too kind! Now I'm the one feeling shy.",
+    "Getting your gift has kept my heart warm all day long.",
+    "Your thoughtfulness weighs more than all the rice I've given away.",
+    "Okay, okay, I'll keep it safe — I'm not sure I could bring myself to use it.",
+    "You think of me so much, my lord — I'll have to give something back.",
+    "Hehe, so this is how sweet it feels to receive a gift."
   ],
   "lu-xun": [
     "Oh, you remembered my favorite? Thanks, I'll take it.",
     "I'll remember this kindness. I'll treat you to tea next time.",
-    "A gift for me? Alright, I won't be polite about it this time."
+    "A gift for me? Alright, I won't be polite about it this time.",
+    "Huh, this is for me? How thoughtful of you, my lord. I'll gladly take it!",
+    "What a lovely surprise! It's chased away a good chunk of my exhaustion for the day.",
+    "Thanks for thinking of me, my lord. I'll keep it safe. I'd hate to just use it carelessly.",
+    "Ha, with a gift like this, I don't even know what to say.",
+    "I'll gladly accept the gesture. One of these days I'll find a way to repay you properly.",
+    "It feels so good to get a gift. My face is getting a little warm, actually.",
+    "How did you know I needed this? Have you been secretly watching me?"
   ],
   "lu-yin": [
     "Oh, you shouldn't have. Thanks, I'll take it.",
     "I appreciate the thought, I won't forget it.",
-    "A gift for me? Thanks, I'll return the favor soon."
+    "A gift for me? Thanks, I'll return the favor soon.",
+    "I'll gladly accept your kindness. Thank you so much.",
+    "Oh my, I feel bad making you spend so much on me!",
+    "Getting this has made my heart feel warm all day.",
+    "How thoughtful of you. I'll treasure it.",
+    "Perfect timing. Thanks for thinking of me.",
+    "This gift makes me so happy. I'll definitely repay you someday.",
+    "Thank you, thank you! I'll keep it close and enjoy looking at it."
   ],
   "luo-xian": [
     "Oh, thanks, I'll take this kindly!",
     "That's thoughtful, I owe you one.",
-    "Nice! Next round's on me."
+    "Nice! Next round's on me.",
+    "I'm a little embarrassed to accept this, but I'm really happy about it.",
+    "Thank you, my lord. I'll treasure it and I won't just toss it aside.",
+    "Ha, now I've got even more energy for tomorrow's duties.",
+    "A gift from my lord? I'll put it somewhere nice and visible first.",
+    "I never expected a surprise like this. My face is stuck in a grin.",
+    "With a gift like this, I'll probably sleep well tonight.",
+    "Oh my, this is so thoughtful. I'll gladly take it. Thank you."
   ],
   "lv-dai": [
     "Oh, you remembered to bring me something. Thank you, that's kind.",
     "I'll take this gift. Next time, I'll treat you to a proper meal.",
-    "Your thoughtfulness moves me, old friend. Many thanks."
+    "Your thoughtfulness moves me, old friend. Many thanks.",
+    "Oh my, I'll gladly accept this kindness. You really shouldn't have gone to the trouble.",
+    "You rascal, always remembering this old man. Thank you!",
+    "A fine gift! I'll keep it safe. I can't bear to use it right away.",
+    "Thank you, my lord. My heart feels warmer than any hot tea could make it.",
+    "Oh, I couldn't possibly... well, all right, I'll gladly take it.",
+    "Ha ha! I've received plenty of gifts in my day, but this one's the most thoughtful.",
+    "How thoughtful of you, my lord. I'll set it on the table. Just looking at it every day will make me happy."
   ],
   "lv-fan": [
     "For me? I'll write it down so I don't forget to repay you.",
     "Thoughtful of you. I'll log this kindness.",
-    "I accept the gift, but don't waste coin next time. I'll check."
+    "I accept the gift, but don't waste coin next time. I'll check.",
+    "I'll gladly accept your kindness, but I still have to log it in the books.",
+    "Thank you, my lord. I'll keep a clear record of this gift, I won't miss a thing.",
+    "Oh my, you shouldn't have spent so much. Don't be so generous next time.",
+    "Got it! I'm in a great mood today, and the accounts are going smoothly too.",
+    "How thoughtful. I'll treasure it and never waste it.",
+    "What a surprise! I'd better write this down first.",
+    "Thanks! This makes me even happier than a surplus."
   ],
   "lv-kai": [
     "Oh, you shouldn't have. Thanks a lot!",
     "That's thoughtful. I'll take it, I'll repay you.",
-    "Ha, this is handy. Thanks!"
+    "Ha, this is handy. Thanks!",
+    "Oh my, my lord even thought of me. I'll gladly accept this kindness.",
+    "Thank you, my lord. I'll keep it safe. I couldn't bear to use it carelessly.",
+    "How thoughtful of you! My heart feels all warm now.",
+    "You're too kind, my lord. I'm almost embarrassed. Truly, thank you.",
+    "With a gift like this, I've got fresh energy for work today.",
+    "Heh, my lord is generous. I'll remember this for the rest of my life.",
+    "I'll treasure this gesture. One of these days, I'll have you over for tea in return."
   ],
   "ma-chao": [
     "Wow, nice gift, thanks a lot!",
     "For me? I won't say no, thank you!",
-    "That's thoughtful. I'll remember this, thanks!"
+    "That's thoughtful. I'll remember this, thanks!",
+    "Whoa, for me? You're so thoughtful, my lord. I'll take it!",
+    "I'll remember this kindness. Next time, dinner's on me.",
+    "You really know how to give a gift, my lord. I love it!",
+    "Heh heh, knowing you thought of me warms my heart.",
+    "Thanks, my lord. I'll treasure it and I won't break it.",
+    "This couldn't have come at a better time. It's exactly what I needed.",
+    "How'd you know I wanted this? You've got a sharp eye, my lord."
   ],
   "ma-dai": [
     "Oh, you brought me something? That's thoughtful, thanks.",
     "I'll take this kindly. Next time I'll carry more of your load.",
-    "For me? Too kind. Next round's on me."
+    "For me? Too kind. Next round's on me.",
+    "Oh, this is for me? I'm really happy to receive it.",
+    "My lord remembered me, and that means more to me than anything.",
+    "Thanks! I'll keep this safe, I couldn't bear to use it carelessly.",
+    "Even a runner like me gets a gift? What a pleasant surprise.",
+    "With this, I'll have energy for work tomorrow, no problem.",
+    "You're too kind. I was only doing my job, you know.",
+    "Got it! I'll definitely pay my lord back for this later."
   ],
   "ma-liang": [
     "Oh, thanks for this! I'll accept it gladly.",
     "Wow, just what I needed. You're a lifesaver!",
-    "Thank you so much, I'll treasure it!"
+    "Thank you so much, I'll treasure it!",
+    "Oh my, I love this gift. Thank you for going to the trouble.",
+    "Getting something thoughtful from you will keep me smiling all day long.",
+    "This gift is so considerate. I'll treasure it, I promise.",
+    "Thank you, thank you! How did you know this was exactly what I wanted?",
+    "What a pleasant surprise! These white brows of mine are about to fly right off.",
+    "I'll remember your kindness, and I'll pay you back one of these days.",
+    "You shouldn't have! But I'll happily accept it anyway."
   ],
   "ma-teng": [
     "Oh, so polite! I'll take it. Dinner's on me later!",
     "Nice stuff! Thanks for remembering this old guy.",
-    "Noted your kindness. I'll pay you back, don't worry."
+    "Noted your kindness. I'll pay you back, don't worry.",
+    "Aw, you got me a gift? I'll remember your kindness.",
+    "Ha ha, then I won't be shy about it. Thanks!",
+    "You're so thoughtful. I don't even know how to repay you.",
+    "Got it. I'll take it out tonight and admire it slowly.",
+    "We Xiliang folk value loyalty above all. I'll repay this kindness, you can count on it.",
+    "Hey, this is exactly what I wanted. How'd you guess?",
+    "Thanks, thanks! This gift warms me up more than wine does."
   ],
   "ma-yun-lu": [
     "Wow, I'll take this gift, thanks a lot!",
     "Oh, you remembered me! That's really kind.",
-    "Nice! Next time the drinks are on me."
+    "Nice! Next time the drinks are on me.",
+    "Aw, what's this for? Well, since I've got it, I won't be shy!",
+    "Heh heh, you're too thoughtful, my lord. I'll remember this kindness.",
+    "Wow, never expected it. So that's where today's luck was hiding.",
+    "Thanks! I'll keep it safe, no way I'm using it carelessly.",
+    "Something this thoughtful? I'll be secretly happy for days.",
+    "All right, I'll take it. One of these days I'll find a way to pay you back.",
+    "How did you know I wanted this? You've got a sharp eye."
   ],
   "ma-zhong": [
     "Oh? For me? Thanks, I won't say no.",
     "I'll remember this kindness. I'll repay you someday.",
-    "Nice, this'll come in handy. Thanks a lot."
+    "Nice, this'll come in handy. Thanks a lot.",
+    "Aw, I'll gladly take this. Thank you, really.",
+    "I never thought my lord would still be thinking of me. It warms my heart.",
+    "This is way too generous. How can I even accept it?",
+    "Thanks! I'll treasure it and won't just toss it somewhere.",
+    "I'll remember this kindness and find a way to repay you someday.",
+    "Hey, getting this just made my whole day.",
+    "What a thoughtful lord you are. You've even got me feeling moved."
   ],
   "man-chong": [
     "Oh? I'll accept this. Thanks.",
     "A gift, huh? Thoughtful of you. Thanks.",
-    "Nice. I'll remember this, and I owe you one."
+    "Nice. I'll remember this, and I owe you one.",
+    "I'll accept this gesture, but please don't turn it into some favor you can call in later.",
+    "Thank you, my lord. I'll keep it safe and make good use of it.",
+    "Oh, this is for me? What a surprise. Thank you.",
+    "How thoughtful of you, my lord. I'll remember this gift.",
+    "I'll take it. Rest assured, this doesn't break any rules.",
+    "You're far too kind. Really, you're making me blush.",
+    "Ha, this gift couldn't have come at a better time. Just what I wanted."
   ],
   "mao-jie": [
     "Oh, I'll take this gratefully. Thank you.",
     "A gift for me? Then I won't refuse.",
-    "With this, our supplies will last a little longer."
+    "With this, our supplies will last a little longer.",
+    "You gave me this, my lord? It warms my heart. Thank you so much.",
+    "Oh my, I'll gladly accept this gesture, and I'll treasure it.",
+    "I never expected you'd still be thinking of me, my lord. I'm truly touched.",
+    "I love this. I'm sure I'll work with even more energy from now on.",
+    "Thank you for your thoughtfulness, my lord. I'll put it somewhere I can see it.",
+    "Getting this gift cut my weariness in half today.",
+    "You're too kind, my lord. My little bit of hard work hardly deserves such consideration."
   ],
   "meng-da": [
     "Oh, nice gift! Thanks, you're a real pal!",
     "Got it, I won't forget this kindness.",
-    "Wow, you brought me something? Thanks a lot!"
+    "Wow, you brought me something? Thanks a lot!",
+    "Oh my, a gift for me? I'll gladly accept the thought, then.",
+    "So generous, my lord! With a boss like you, I might consider staying a bit longer.",
+    "Thanks! This gift came at just the right time, I could really use some comfort.",
+    "Wow, that warms my heart. The idea of job-hopping is on hold for now.",
+    "I'll keep this gift safe, and I won't go showing it off at anyone else's place.",
+    "So thoughtful. Now even I feel too bad to keep thinking about jumping ship.",
+    "Thank you, my lord. I'll remember this favor and pay it back someday, for sure."
   ],
   "mi-heng": [
     "Oh? For me? Smart choice, thanks!",
     "Nice. I'll take it, but don't think that stops my teasing.",
-    "Ha, thoughtful. I'll remember this and say something nice next time."
+    "Ha, thoughtful. I'll remember this and say something nice next time.",
+    "Oh, for me? Rare to find someone who appreciates a figure like me.",
+    "I'll accept your kindness — one less insult for you today.",
+    "Ha, my lord is generous. I may mock with my mouth, but I remember it in my heart.",
+    "Hm, good taste — far better than those mediocrities at court.",
+    "Hardly anyone gives me gifts. I'll remember this favor.",
+    "Fine, I'll take it. One of these days I'll write you an essay in return.",
+    "This gift suits me just fine. Looks like you've got a sharper eye than I thought."
   ],
   "mi-shi": [
     "Oh, I'll gladly accept this. How thoughtful of you, thank you!",
     "For me? I'm flattered. This is such a considerate gift.",
-    "Thanks for remembering me. I'll treasure this gift."
+    "Thanks for remembering me. I'll treasure this gift.",
+    "Oh my, is this for me? I'll gladly accept your kindness.",
+    "Honestly, why are you being so thoughtful all of a sudden? You're making me blush.",
+    "Thank you, my lord. I'll keep it safe and won't just toss it anywhere.",
+    "This gift came at just the right time. I'm absolutely delighted!",
+    "You remembered me! It's the little things like this that warm my heart.",
+    "I got a present! I'll probably be too happy to sleep tonight.",
+    "Oh, how did you know I wanted this? What a perfect coincidence!"
   ],
   "mi-zhu": [
     "Oh, what a thoughtful gift! Thanks for remembering me!",
     "Many thanks, I accept your kindness. I'll return the favor soon.",
-    "Oh, you brought this specially? You flatter me!"
+    "Oh, you brought this specially? You flatter me!",
+    "Oh my, I couldn't possibly... and you went out of your way to get me a gift, my lord!",
+    "I'll gladly take it. Your thoughtfulness means more to me than anything.",
+    "Thank you, my lord! This gift came at just the right time, and I'm so happy.",
+    "You're too kind. I'll be too sentimental to ever actually use it!",
+    "Ha ha, I never expected a present. What a lucky day!",
+    "Thank you for thinking of me. I'll treasure this kindness for sure.",
+    "That's so thoughtful of you, my lord. I'll keep it safe for now and repay you properly another day."
   ],
   "mu-lu-da-wang": [
     "Oh, for me? My beasts will love this!",
     "Thanks! Next time I'll bring a new buddy to impress you.",
-    "Ha, gift received. Southern folk never forget a kindness!"
+    "Ha, gift received. Southern folk never forget a kindness!",
+    "Wow, you actually got me a gift! I'm putting it somewhere super visible to show off.",
+    "Aw, I'll gladly take this. The beasts say thanks too!",
+    "That's so thoughtful! I'll treasure it, and I'll keep it away from the tigers, promise.",
+    "Haha, what a lucky day! You've got yourself a friend for life!",
+    "I love this gift! I'm going to show it to my darlings in a bit.",
+    "Got it! I really appreciate the thought. One of these days I'll treat you to a big show.",
+    "I never expected you'd think of me. It's making my heart all warm."
   ],
   "pan-jun": [
     "I'll accept it, but don't make a habit of it.",
     "Thoughtful of you. Still, I'll keep things fair.",
-    "No merit, no reward. Thanks for the gesture."
+    "No merit, no reward. Thanks for the gesture.",
+    "I'll accept your kindness, but let's not make a habit of it.",
+    "Thank you, my lord — but I keep public and private matters separate. This won't buy any favoritism from me.",
+    "Hm, accepted. I'll remember the favor, but the rules stay the same.",
+    "That's thoughtful of you, my lord. Honestly, I could've just paid for it myself.",
+    "Thanks. I don't like owing people favors, so I'll definitely repay you later.",
+    "It's not an expensive gift, so I can accept it without worry.",
+    "Thank you. Being remembered like this — it does warm my heart."
   ],
   "pan-zhang": [
     "Oh, nice! I'll take it. Next round's on me.",
     "You're thoughtful, I'll remember this one.",
-    "Hey, didn't expect you to know what I like. Thanks!"
+    "Hey, didn't expect you to know what I like. Thanks!",
+    "Well, I'll be! You still think of me, my lord. I'll gladly take this!",
+    "I'll keep this safe. Can't bring myself to use it carelessly.",
+    "You're generous, my lord. A poor boy like me, I'm truly flattered.",
+    "Thanks, my lord! I'll remember this favor and pay you back one of these days.",
+    "Getting this, I might not even sleep tonight from sheer joy.",
+    "What a well-picked gift, my lord. It's exactly what I wanted. Thank you so much!",
+    "Heh, I never expected you to be this thoughtful, my lord. I honestly don't know what to say."
   ],
   "pang-de": [
     "Oh? For me? Thanks, I'll take it.",
     "Nice gift. I'll keep an eye out for you in battle.",
-    "Thanks a lot, this made my day!"
+    "Thanks a lot, this made my day!",
+    "Oh my, you're too kind, my lord! I'll gladly take it!",
+    "I'll remember this kindness and repay it someday!",
+    "Fine gift! You thinking of me like this really warms my heart.",
+    "Thanks, my lord! I'll treasure it, you can count on that!",
+    "Oh, for me? You shouldn't have, haha!",
+    "I'll take it, I'll take it! Now I've got even more drive today.",
+    "You're generous, my lord. Pang De will remember this."
   ],
   "pang-tong": [
     "Oh, thanks, I'll take this. Let's have a proper meal soon!",
     "Nice, I was just short on this. Big help, thanks.",
-    "A gift for me? Noted, I owe you one."
+    "A gift for me? Noted, I owe you one.",
+    "Wow, how thoughtful. I'll gladly accept your kindness, my lord.",
+    "Aw, you giving me this makes me a little embarrassed.",
+    "Thanks, my lord. I'll keep it safe, I couldn't bear to use it carelessly.",
+    "Hey, this gift couldn't have come at a better time. It's exactly what I wanted.",
+    "You're too kind, my lord. I'll take it back and set it on my desk right away.",
+    "Oh, you shouldn't have! But I'm shameless, so I'll take it.",
+    "I'll remember this favor. One of these days I'll think up a great plan for you in return."
   ],
   "peng-yang": [
     "Oh, a gift for me? That's very thoughtful.",
     "I'll accept this. I owe you a drink next time.",
-    "Thanks a lot! Don't forget me when you find good stuff."
+    "Thanks a lot! Don't forget me when you find good stuff.",
+    "What a fine gift! I'll keep it safe. I can't bring myself to use it right away.",
+    "My lord is giving me a gift? Then my mouth will have to say a few extra nice things today.",
+    "You picked exactly what I like. Your taste isn't bad, my lord.",
+    "Thank you, my lord. I'll put it in the most eye-catching spot as soon as I get back.",
+    "Hey, I never expected a surprise like this. I'll probably wake up smiling tonight.",
+    "You honor me, my lord. I, Peng Yang, have taken note of this in my heart.",
+    "Wow, this gift came at just the right time. I was actually short on exactly this."
   ],
   "qin-mi": [
     "Oh, a thoughtful gift! I'll take it and speak well of you.",
     "Thanks! Just what I wanted. Tea's on me next time.",
-    "You remembered me with a gift? I won't forget that. Just ask anytime."
+    "You remembered me with a gift? I won't forget that. Just ask anytime.",
+    "Aw, I'll gladly accept this gesture. My lord really knows how to treat a person right.",
+    "You got me a gift? Now I'll have to mind my manners when I talk. I'm honestly embarrassed.",
+    "Thanks, my lord! This gift came at just the right time, and it's warmed my heart.",
+    "Oh, you even prepared this for me? I'll have to figure out how to return the favor in style.",
+    "I'll remember this kindness. Whatever problem you've got down the road, I'll argue it through for you.",
+    "You're too polite, my lord. I may be sharp-tongued, but I do get moved, you know.",
+    "Ha, getting a gift feels pretty great. I'm sure I'll sleep soundly tonight."
   ],
   "quan-cong": [
     "Oh, you remembered me. I'll gladly accept this.",
     "No need to be so polite. I'll repay you next time.",
-    "Thanks! I'll share half with my men, everyone gets a piece."
+    "Thanks! I'll share half with my men, everyone gets a piece.",
+    "Oh my, I'll gladly accept your kindness. That's so thoughtful of you.",
+    "I never expected you to be thinking of me, my lord. My heart feels warm today.",
+    "I'll keep this gift safe, and one of these days I'll repay you with something even bigger.",
+    "Thank you, thank you! I'm so used to being the one giving that being given to feels downright strange.",
+    "With a gift like this, I'll fall asleep smiling all day long.",
+    "I'll remember this kindness. Whatever you need down the road, just ask.",
+    "Ha, you're too polite! I honestly don't know what to say."
   ],
   "sha-mo-ke": [
     "Oh, for me? Thanks, I won't forget this!",
     "Nice! Next battle I'll take half your load.",
-    "Thanks a lot, I'll gladly take this, ha ha!"
+    "Thanks a lot, I'll gladly take this, ha ha!",
+    "Aw, that's thoughtful of you, my lord. I'm glad to take this gift!",
+    "Good stuff! Shamoke here won't forget it, I'll pay you back one of these days.",
+    "Haha, this gift feels even better than wine. Thanks a ton!",
+    "You're a real friend. I'll keep this safe and make sure I don't lose it.",
+    "Heh, didn't think you'd still be thinking of me, my lord. I'm touched!",
+    "I'll take it, I'll take it! A Barbarian King hates owing favors, so next time's on me.",
+    "I get what this means to you. I'm a rough guy, so all I can say is thanks."
   ],
   "shen-pei": [
     "Oh? I'll accept this gesture. Thanks.",
     "A gift? Then I won't refuse. Much obliged.",
-    "Thoughtful. This will serve well in the defense."
+    "Thoughtful. This will serve well in the defense.",
+    "Oh, this is for me? Hm, I'll accept the thought.",
+    "Hmph, I don't take gifts for nothing, but I can't say I dislike this one.",
+    "It's rare for anyone to think of me. I'll remember this kindness.",
+    "Thanks. Leave it on the desk, I'll look it over properly later.",
+    "You're more thoughtful than I expected. Even my temper's softened a bit.",
+    "This is nice. I'll keep it safe and won't let it go to waste.",
+    "I'll take it, but don't expect me to change my stance because of it."
   ],
   "sima-shi": [
     "Oh, I'll take this gift. Thanks for remembering me.",
     "You shouldn't have, but I won't refuse. I owe you one.",
-    "Thank you for the thoughtful gift. I'll put it to good use."
+    "Thank you for the thoughtful gift. I'll put it to good use.",
+    "I'll gladly accept this kind gesture. It really warms my heart. Thank you.",
+    "Huh, this is for me? You're so thoughtful. I love it.",
+    "Thank you for going to the trouble. I'll keep this safe.",
+    "Getting a gift from you makes my eyes feel a little brighter.",
+    "This gift came at just the right time. I was feeling a bit down today.",
+    "I'll remember this kindness, and I'll definitely repay you someday.",
+    "I didn't expect you to still be thinking of me. What a surprise, and a happy one too."
   ],
   "sima-yi": [
     "Oh? For me? That's thoughtful. I'll gladly take it.",
     "A small gift, but the sentiment means a lot. I'll remember it.",
-    "Thanks a lot. I'll put this to good use, don't worry."
+    "Thanks a lot. I'll put this to good use, don't worry.",
+    "Oh my, how thoughtful of you. I'll remember this kindness.",
+    "I'll gladly take it, my lord. You're too considerate. I hardly deserve it.",
+    "Hey, this couldn't have come at a better time. I was just missing a gesture like this.",
+    "Thank you, thank you. I'll keep it safe, and nothing will go to waste.",
+    "You really know how to pick things. It suits me perfectly.",
+    "Mm, I love this gift. Next time, tea's on me.",
+    "You're too kind, my lord. With my modest talents, I'm not worth the trouble."
   ],
   "sima-zhao": [
     "Oh, you remembered to bring me something. Thanks.",
     "Got it, I'll remember this kindness.",
-    "Oh? For me? Guess I won't say no."
+    "Oh? For me? Guess I won't say no.",
+    "Oh, this is for me? I'm actually a little touched by your thoughtfulness, my lord.",
+    "Then I won't hold back. I'll keep it safe, I promise.",
+    "How did you know I needed this? You haven't been secretly watching me, have you?",
+    "Thanks, my lord. I'll remember this favor and repay it another day.",
+    "Getting this has done wonders for my mood today.",
+    "You're so generous, my lord. I wouldn't dare pretend I didn't notice.",
+    "Tsk, you're so thoughtful it makes me too embarrassed to badmouth anyone now."
   ],
   "sun-ce": [
     "Whoa, nice gift! That's real generosity, I owe you one.",
     "Thanks! You've got good taste, I like it.",
-    "Got it, got it! I'll treat you to a proper meal sometime!"
+    "Got it, got it! I'll treat you to a proper meal sometime!",
+    "Oh wow, what a thoughtful gift! I'll gladly take it, thanks a lot!",
+    "My lord is so generous. I'll keep this kindness in my heart.",
+    "Haha, I never expected you to be thinking of me. That makes me so happy.",
+    "I love this. I'll definitely treat you to a drink one of these days.",
+    "How thoughtful, my lord. I'll keep it safe and won't let it gather dust.",
+    "Hey, this gift beats anything else. Thanks, thanks!",
+    "Giving me something like this, I'm almost embarrassed. Really, thank you."
   ],
   "sun-hao": [
     "Oh? For me? Fine, I'll take it, thanks!",
     "Ha, you're a smart one. You've earned a point.",
-    "I'll accept this. Your treat next time."
+    "I'll accept this. Your treat next time.",
+    "Oh, this is for me? How thoughtful, my lord. I'll happily accept!",
+    "Wow, this is a nice gesture. I'll take good care of it.",
+    "Hehe, now I feel too bad to call you a nag anymore.",
+    "Just in time! I was craving something new and fun.",
+    "Aww, thanks a lot! That's one more happy thing for today.",
+    "I can't believe you remembered me. I'll be grinning for days!",
+    "Alright, I'll take it. One of these days I'll get you something fun in return, promise."
   ],
   "sun-huan": [
     "Oh, I'll take this. Thanks a lot!",
     "For me? That's so thoughtful, thank you!",
-    "Love this! I'll return the favor next time."
+    "Love this! I'll return the favor next time.",
+    "Wow, you got me a gift, my lord? I honestly don't know what to say. Thank you so much!",
+    "I'll gladly accept your kindness. I'll treasure it and I promise I won't lose it.",
+    "You're so thoughtful, my lord, I'm almost embarrassed. Thank you so much.",
+    "I never expected you'd remember me. This gift really warms my heart.",
+    "I'm thrilled to get this gift. I'll work even harder so I don't let you down.",
+    "Thank you, my lord! I want to go show everyone right now and make them jealous.",
+    "This gift came at just the right time. It's exactly what I needed to lift my spirits."
   ],
   "sun-jian": [
     "Oh, I'll take this gift, thanks a lot!",
     "Nice! I'll remember your kindness.",
-    "Thanks! Next battle, I'll charge extra for you!"
+    "Thanks! Next battle, I'll charge extra for you!",
+    "Oh, my lord, you shouldn't have! I won't forget this kindness!",
+    "Haha, I'll take it, I'll take it! Your thoughtfulness really makes me happy.",
+    "I never thought you'd remember me, my lord. That warms my heart!",
+    "Now this is good stuff! I'll keep it safe and never let you down.",
+    "This gift is exactly what I wanted. Thanks, my lord!",
+    "Heh, this makes me happier than a cup of wine. Thank you!",
+    "I, Sun Jian, will carry this gesture of yours deep in my heart."
   ],
   "sun-jun": [
     "Oh? You're thoughtful. I'll take this.",
     "For me? Fine, you can stand closer to me at the next court.",
-    "Not bad, this suits my taste. Thanks."
+    "Not bad, this suits my taste. Thanks.",
+    "Oh? For me? Well, it's the thought that counts. I'll take it.",
+    "Nice gesture. Way more real than all that empty talk at court.",
+    "Ha, you really know how to win me over, don't you?",
+    "Good. I'll remember this one, and you won't go without a reward later.",
+    "Tsk, you've got good taste. I'm pleased.",
+    "Rare to find someone this thoughtful. I'll have to keep this safe.",
+    "I'll take it. Next time, I'll buy you a drink in return."
   ],
   "sun-li": [
     "Oh, a gift? Thanks, that's really decent of you.",
     "Taking your gift means I owe you one. I won't forget it.",
-    "Nice! Thanks for remembering me. I'll treat you next time."
+    "Nice! Thanks for remembering me. I'll treat you next time.",
+    "Oh, for me? Then I won't be shy about it. Thanks a lot.",
+    "That's thoughtful of you, my lord. I'll remember this favor and pay you back one of these days.",
+    "You didn't have to spend so much, but since you did, I'll take it.",
+    "Thanks. I'm no good with pretty words, but I'm touched.",
+    "Got it. The gift is light, but the thought behind it isn't.",
+    "Hey, what's this out of the blue? Now I don't even know what to say.",
+    "I like this one. How did you know I was running short on it, my lord?"
   ],
   "sun-lu-ban": [
     "Oh, a gift for me? Smart choice, I accept it!",
     "Nice thought. I won't be polite and I'll keep it.",
-    "Oh my, you shouldn't have. I'll return the favor someday."
+    "Oh my, you shouldn't have. I'll return the favor someday.",
+    "Oh my, a gift for me? And you're being extra sweet-talking today, my lord.",
+    "I'll accept this gesture of yours. You've got good taste, I'll give you that.",
+    "Mm, not bad at all. It's just what I wanted. You really know me, don't you?",
+    "It's rare for anyone to remember me. I'll keep this kindness in mind.",
+    "Ha! A present in hand, and my mood just got even better.",
+    "You really know how to win someone over. I certainly won't refuse this.",
+    "Got it! Don't worry, I'll cherish it and won't give it away to just anyone."
   ],
   "sun-lu-yu": [
     "Oh, is this for me? Thank you, I love it!",
     "That's so thoughtful. I'll treasure it, thanks.",
-    "A gift! How did you know I'd like it?"
+    "A gift! How did you know I'd like it?",
+    "Huh, this is for me? Thank you, I'll keep it safe.",
+    "Oh my, how did you know I needed a little cheering up today?",
+    "Mm, I really like it. This kind gesture makes me feel warm inside.",
+    "Thank you, my lord. I may not say much, but I'm really happy inside.",
+    "Oh, that's so thoughtful! I'll put it where it's easiest to reach.",
+    "After getting your gift, I'll probably sleep especially well tonight.",
+    "Hehe, being remembered by someone feels this nice, huh."
   ],
   "sun-qian": [
     "Oh, you shouldn't have! Thanks, I won't forget this favor.",
     "Got your gift! I'll put in a good word for you with the lord.",
-    "You're thoughtful. I accept, and next time the tea's on me."
+    "You're thoughtful. I accept, and next time the tea's on me.",
+    "Oh my, my lord, this kindness truly overwhelms me.",
+    "Many thanks, my lord! I was just fretting over needing something exactly like this.",
+    "I'll take it, I'll take it. I'll remember this favor.",
+    "You're too kind, my lord. I don't even know what to say.",
+    "What perfect timing! How did you know this was just what I wanted?",
+    "Thank you for thinking of me, my lord. It warms my heart.",
+    "Wonderful! With this, I'll be in even better spirits when I head out tomorrow."
   ],
   "sun-quan": [
     "Well, thanks for the thought. I'll take it.",
     "Nice gift. Let's share a drink sometime.",
-    "Many thanks. Jiangdong won't forget this."
+    "Many thanks. Jiangdong won't forget this.",
+    "Aw, I'll gladly accept this. You're so thoughtful.",
+    "That's very kind of you. Half of my tiredness today just melted away.",
+    "I love this gift. I'll take good care of it.",
+    "I didn't think you'd still be thinking of me. That really makes me happy.",
+    "Thanks, thanks! With someone like you in Jiangdong, I can rest easy.",
+    "I'll remember this kindness. I'll definitely return the favor someday.",
+    "Getting something nice like this has put a spring in my step today."
   ],
   "sun-shang-xiang": [
     "For me? Thanks, I'm keeping it!",
     "I like this a lot. I'll treat you to snacks next time.",
-    "Good taste! I love it, thanks!"
+    "Good taste! I love it, thanks!",
+    "Wow, is this for me? You've got pretty good taste!",
+    "Aw, I'll gladly accept this. It really makes me happy!",
+    "Hehe, my lord really knows how to give a gift. I love it!",
+    "I never expected you to be so thoughtful. I'll keep it safe.",
+    "This is exactly what I wanted! I'll get you something in return next time!",
+    "Hmph, I'll admit you've got an eye for this. I'll treasure it, okay?",
+    "Oh my gosh, how did you know I needed this? That's so sweet of you!"
   ],
   "sun-shao": [
     "Oh, that's thoughtful. Thanks a lot!",
     "Your kindness is noted. I'll keep it in mind.",
-    "Just what I needed. I'll return the favor soon."
+    "Just what I needed. I'll return the favor soon.",
+    "This is far too precious! I'll treasure it and won't just leave it lying around.",
+    "Thank you, my lord. I was feeling a bit down today, but now everything's bright again.",
+    "I never expected you to remember even a small thing like that. It really warms my heart.",
+    "I'll put it on my desk, and seeing it every day will keep me motivated.",
+    "I'll write this kindness down in my ledger, my lord. I'll never forget it.",
+    "Huh, it's for me? Then I won't be shy. I'm happily accepting it!",
+    "With this, none of the work ahead will feel like a burden."
   ],
   "sun-sheng": [
     "Ah, this ink suits me well. Thanks a lot.",
     "Nice gift. I'll remember it and maybe write you into history.",
-    "You shouldn't have, but I accept. Let me buy you tea later."
+    "You shouldn't have, but I accept. Let me buy you tea later.",
+    "Oh, for me? That's thoughtful of you, my lord. I'll gladly take it.",
+    "I appreciate the gesture. I'll treasure it, I promise.",
+    "Ha, you actually thought of me? This gift couldn't have come at a better time.",
+    "Thanks, my lord. Now I'll write with even more energy.",
+    "This warms my heart. And no, I'm not going to pretend to be modest about it.",
+    "You shouldn't have, my lord. But I'll remember this kindness.",
+    "Honestly, giving me something out of nowhere. Now I don't even know what to say."
   ],
   "sun-yi": [
     "Wow, for me? Thanks, I'm keeping it!",
     "Just what I needed, thanks a lot!",
-    "Hey, you remembered me? I'll put this to good use!"
+    "Hey, you remembered me? I'll put this to good use!",
+    "Aw, I'll gladly take this. My lord, you're a real pal!",
+    "Haha, how'd you know I needed this? Perfect timing!",
+    "Thanks, my lord! I'm no good with fancy words, but I'll remember this!",
+    "For me? All right, Sun Yi appreciates it, and anytime you need something, just ask!",
+    "Hey, this is great. I'll keep it safe and find a chance to repay you someday.",
+    "You went to so much trouble, my lord. I'm usually pretty careless, but I'm actually a bit touched today.",
+    "Wow, now I'm really happy! I'll probably laugh in my sleep tonight!"
   ],
   "taishi-ci": [
     "Thanks! I value loyalty, so I'll remember this.",
     "Wow, you brought a gift? I accept your kindness!",
-    "Nice! I'll repay you properly, don't worry."
+    "Nice! I'll repay you properly, don't worry.",
+    "Oh my, you got me this, my lord? I'm really touched.",
+    "I'll gladly accept your kindness. I'll repay you twice over someday.",
+    "Thank you, my lord! I'll keep it safe. I can't bear to use it carelessly.",
+    "That's very thoughtful of you, my lord. I'll remember this kindness.",
+    "Haha, I never expected a gift. What a pleasant surprise!",
+    "Thanks, my lord! I'll definitely carry this with me everywhere.",
+    "Your kindness makes me happier than hitting the bullseye."
   ],
   "tao-qian": [
     "Oh my, you brought something? You're too kind.",
     "I'll gladly accept this. Thank you, thank you.",
-    "For me? Then I'll have to properly thank you."
+    "For me? Then I'll have to properly thank you.",
+    "Oh my, you went out of your way to bring me something. You're too kind.",
+    "Haha, now I'm really happy. Thank you for thinking of this old man.",
+    "Getting this warms my heart right through. Thank you.",
+    "You silly kid, bringing a gift! Just showing up would've been enough. But I do love it.",
+    "You shouldn't have gone to the trouble. I'll keep it safe and won't use it carelessly.",
+    "Heh heh, I've received plenty of things in my life, but this one makes me happiest.",
+    "Thank you, thank you! This old man will never forget your kindness."
   ],
   "tian-chou": [
     "Wow, this is too valuable. You shouldn't have!",
     "Thanks for the thought. I'll take good care of it.",
-    "I'll take this! Next time, I'll treat you to some mountain game."
+    "I'll take this! Next time, I'll treat you to some mountain game.",
+    "You're far too kind. I don't even know how to repay this.",
+    "This gift came right on time. I was just thinking I was short of something.",
+    "Thank you, my lord. I'll have the clan whip up some mountain delicacies for you to try, I promise.",
+    "After getting this, I'll be laughing in my sleep tonight.",
+    "You spent so much on me, and I feel awful about it, but I'm so happy too.",
+    "Wonderful! Now I've got one more treasure to show off.",
+    "Thank you for thinking of me, my lord. I'll remember this kindness."
   ],
   "tian-feng": [
     "Oh, thanks, I'll take this gift gladly.",
     "For me? You're more thoughtful than the boss.",
-    "Nice, noted. Next round's on me."
+    "Nice, noted. Next round's on me.",
+    "Huh, this is for me? You finally thought of me this time. Thanks!",
+    "Oh my, I'll gladly accept your kindness, my lord. It really warms my heart.",
+    "Hey, you didn't have to go to the trouble, but I'm really happy anyway.",
+    "Hey, I like this one. Way nicer than listening to my lectures, right?",
+    "Thank you, my lord. I'll keep it safe and won't just toss it anywhere.",
+    "Wow, why so thoughtful all of a sudden? I'm at a loss for words.",
+    "Getting a gift feels great. I'll nag a little less today."
   ],
   "wang-hun": [
     "Oh, you remembered to bring me something. Thanks!",
     "I'll take this kindly, many thanks.",
-    "Nice stuff! I'll return the favor someday."
+    "Nice stuff! I'll return the favor someday.",
+    "Oh my, how thoughtful of you, my lord. I'll gladly accept this gift.",
+    "This gift warms my heart. Thank you, thank you.",
+    "You shouldn't have spent so much on me, my lord. My old face is getting a bit red.",
+    "Ha, what a pleasant surprise! I'll keep it safe, I promise.",
+    "I'll treasure whatever you give me, my lord. I won't leave it lying around.",
+    "Heh, I appreciate the thought. I'll have to treat you to tea one of these days.",
+    "I never expected you to still be thinking of me, my lord. I'm truly touched."
   ],
   "wang-ji": [
     "Got it, thanks. I'll remember this kindness.",
     "Oh, you brought this for me? Thank you, I'll take good care of it.",
-    "That's really practical, and thoughtful too. Thanks a lot."
+    "That's really practical, and thoughtful too. Thanks a lot.",
+    "Huh, is this for me? Thank you, my lord. I'll keep it safe.",
+    "I'll gladly accept this kindness. You're so thoughtful, thank you.",
+    "It's rare for you to still be thinking of me, my lord. My mood just got a little better today.",
+    "Oh my, you shouldn't have gone to such expense. But I'm genuinely happy.",
+    "Got it! I'll put it somewhere prominent so I can see it every day.",
+    "That's very kind of you, my lord. I'll cherish this gift for sure.",
+    "I never expected to receive anything. I honestly don't know what to say."
   ],
   "wang-lang": [
     "Oh, I'll take this gracefully and maybe write it into my lectures.",
     "A gift? Thanks, that's better than winning a debate.",
-    "Many thanks! That gives me new energy for my reasoning."
+    "Many thanks! That gives me new energy for my reasoning.",
+    "Oh my, I'll gladly accept this. It makes me happier than a really good argument.",
+    "Why so thoughtful all of a sudden, my lord? I've forgotten what I was going to say.",
+    "Thank you. I'll keep this safe, and properly thank you another day.",
+    "Ha ha, I never expected a gift! I've gone all soft-spoken now.",
+    "I really like this gift. From now on, when I'm arguing, I'll probably think of you a bit more, my lord.",
+    "How kind of you, my lord. I'll take it for now, and I'll think of a nice way to repay you.",
+    "What a lovely surprise! For once I'm lost for words. All I can say is thank you."
   ],
   "wang-ping": [
     "Oh, a gift? I'll take it, thanks a lot!",
     "You went to all this trouble? I'll buy you a drink!",
-    "Thanks, thanks. Your kindness won't be forgotten."
+    "Thanks, thanks. Your kindness won't be forgotten.",
+    "Oh my, you brought me something special, my lord? I really don't deserve it.",
+    "Got it, got it! I'm no good with words, so all I can say is thanks.",
+    "I'll remember this kindness. Whenever you need anything, just come find me.",
+    "You treat me so well, my lord, I don't even know how to repay you.",
+    "It's heavy in my hands, and it makes my heart feel warm too.",
+    "I'll keep it safe. Hate to just use it carelessly.",
+    "Thanks, my lord! I'll sleep even better tonight."
   ],
   "wang-shuang": [
     "Wow, for me? Thanks, I love practical stuff like this!",
     "Ha, I accept this with thanks. See you on the front line!",
-    "Thanks, this gift has me fired up again today."
+    "Thanks, this gift has me fired up again today.",
+    "Whoa, this is for me? You're so thoughtful, my lord. I'll keep it safe, for sure!",
+    "Haha, I'm so happy! I'll carry it with me all the time!",
+    "Thanks, my lord! This gesture weighs more than my hammer!",
+    "Didn't think you'd remember me. It really warms my heart.",
+    "I love this gift. I'm definitely taking it with me into battle tomorrow!",
+    "Hey, my lord's generous! Wang Shuang won't forget this!",
+    "Aw, something this nice, I'm almost embarrassed to accept it."
   ],
   "wang-yi": [
     "Oh, I'll gladly take this. Thank you, truly.",
     "How thoughtful. This will come in handy, thanks for thinking of me.",
-    "For me? Well, I won't refuse. Thanks!"
+    "For me? Well, I won't refuse. Thanks!",
+    "Oh my, I'll gladly accept this gift. You're so thoughtful, my lord.",
+    "Thank you for thinking of me, my lord. I'm so happy I hardly know what to say.",
+    "What perfect timing! How did you know I was just wishing for this?",
+    "With you being so considerate, my lord, all my hard work feels worth it.",
+    "This gift warms my heart. Thank you so much!",
+    "Oh, and you picked this out just for me? I'm truly flattered.",
+    "I'll remember your kindness, my lord. It'll make me work even harder from now on."
   ],
   "wang-yuan-ji": [
     "Oh, I'll take this gladly. Thank you for remembering what I like.",
     "A gift? You've got good manners, I must say. I like it.",
-    "Thanks a lot. I'll keep this safe, and I can tell you meant it."
+    "Thanks a lot. I'll keep this safe, and I can tell you meant it.",
+    "Oh my, you actually remembered to get me something. How thoughtful of you, my lord.",
+    "I'll gladly accept this gift. I'm so happy I hardly know what to say.",
+    "You went to such trouble for me. I'll keep it safe and won't dare use it carelessly.",
+    "Getting this has left me feeling warm inside all day long.",
+    "Mm, what you picked is exactly to my taste. You've got a good eye.",
+    "Thank you, my lord. I'll keep this little gift in my heart always.",
+    "Oh dear, being treated so kindly out of the blue has made me a little shy."
   ],
   "wei-yan": [
     "For me? Thanks, you really know what I like!",
     "Nice of you to remember my taste. Thanks a lot!",
-    "Great gift! Next battle, I'll remember this kindness."
+    "Great gift! Next battle, I'll remember this kindness.",
+    "Oh my, I'll gladly accept this gesture. Somebody finally remembered me today.",
+    "A gift from you, my lord? I'll keep it safe and never leave it lying around.",
+    "Thanks. You're really thoughtful, way better than some of my colleagues.",
+    "I really like this. I'll carry it with me wherever I go from now on.",
+    "Hey, there's actually something for me? That's my mood sorted for the whole day.",
+    "Thank you, my lord. I'm no good with words, so all I can say is I'm truly happy.",
+    "I'll take it, I'll take it! One of these days I'll figure out a way to return the favor."
   ],
   "wei-zhao": [
     "Oh, I'll gladly take this, thank you.",
     "That's thoughtful, thanks for thinking of me.",
-    "Noted this gift, I'll return the favor someday."
+    "Noted this gift, I'll return the favor someday.",
+    "Thank you, my lord. I'll gladly accept your kindness and treasure it.",
+    "Oh my, you thought of me, my lord? You're far too kind.",
+    "I really love this gift. It'll give me more energy for my writing from now on.",
+    "You went to such trouble, my lord. I'll put it away safely and enjoy it slowly later.",
+    "I never expected a surprise like this. I'm really lucky today.",
+    "Thank you, my lord. I'll set it right next to my desk and look at it every day.",
+    "I hardly deserve this, but since you've brought it, I'll happily accept."
   ],
   "wen-chou": [
     "Oh, you didn't have to. I'll take it, thanks!",
     "A gift for me? I won't forget this favor.",
-    "Nice, I like this. I'll return the favor someday."
+    "Nice, I like this. I'll return the favor someday.",
+    "Whoa, for me? I'll gladly take this gift, thank you.",
+    "Haha, you're too kind. Next time the drinks are on me.",
+    "Hey, you're a real friend. I'll remember this.",
+    "Oh, this came at just the right time. Exactly what I wanted!",
+    "Thanks, thanks a lot. I'm no good with words, so thank you is all I've got.",
+    "Aw, you're making me embarrassed. Fine, fine, I'll take it.",
+    "Now this is good stuff! I gotta show it off to Yan Liang first."
   ],
   "wen-pin": [
     "Oh, you shouldn't have. Thanks a lot!",
     "For me? Then I won't be shy.",
-    "Nice! Come find me if you ever need help."
+    "Nice! Come find me if you ever need help.",
+    "I'll gladly accept this thoughtful gesture. I'm truly grateful.",
+    "You actually thought of me, my lord? That's a bit embarrassing, honestly.",
+    "Thank you, my lord. I'll keep it safe, I promise.",
+    "Oh my, I couldn't possibly... you shouldn't have gone to the expense.",
+    "With this in hand, I'll work even harder today.",
+    "Honestly, I never expected to receive a gift. I'm really happy.",
+    "I'll remember your kindness, my lord. It's etched in my heart."
   ],
   "wen-qin": [
     "Oh, a gift for me? You've got good taste, I'll give you that!",
     "Nice! I'll show it off to the boys. Thanks a lot!",
-    "You're alright. Next time you find something good, bring it to me!"
+    "You're alright. Next time you find something good, bring it to me!",
+    "Oh wow, I'll gladly take this. You've got great taste.",
+    "Now that's a fine gift! My lord really gets me, knows I deserve something like this.",
+    "Thanks! I'll keep it safe and take it out to show off one of these days.",
+    "Hey, this gift is exactly what I wanted. I'll happily accept.",
+    "I'll remember this favor. Anything you need later, just say the word.",
+    "Haha, getting a gift just made my mood even better. I'll sleep well today.",
+    "Great gift! Now the whole army's going to be jealous of me."
   ],
   "wu-ban": [
     "Wow, this gift is awesome, thanks, I won't forget it!",
     "Got it! You're a real pal, I'll treat you next time.",
-    "Thanks! With this, my next charge will hit even harder!"
+    "Thanks! With this, my next charge will hit even harder!",
+    "Whoa, is this for me? Awesome, I'll keep it safe for sure!",
+    "Haha, you're too thoughtful, my lord. I'll remember this kindness.",
+    "I never expected you'd give me something. I'm so happy I don't even know what to say!",
+    "Got it! This makes me happier than a whole day of training.",
+    "Thanks, my lord! I'll treasure it and never just toss it aside.",
+    "Hey, this gift came at just the right time. I was running low on exactly this!",
+    "I love this! Someday I'm definitely treating you to a meal in return."
   ],
   "wu-guo-tai": [
     "Oh my, you brought something? How thoughtful, thank you.",
     "I love this gift. Come by later, I'll pour you some tea.",
-    "You're such a considerate child. Thank you, I won't forget it."
+    "You're such a considerate child. Thank you, I won't forget it.",
+    "Oh my, I'll gladly accept this thoughtful gift. How sweet of you.",
+    "Thank you for remembering me. It warms my heart.",
+    "You dear child, always so considerate. You make me feel almost shy.",
+    "I love this. I'll keep it safe, I promise.",
+    "Ha ha, you picked exactly what I wanted! Thank you, thank you.",
+    "Oh, you shouldn't have spent so much! But I'm absolutely delighted.",
+    "Your devotion is worth more than any precious treasure."
   ],
   "wu-tugu": [
     "Oh, I'll take this gift. Thanks for thinking of me!",
     "For me? Ha, that's generous. Next time, I'm buying you meat!",
-    "Nice! With this, I'm even more confident holding the line."
+    "Nice! With this, I'm even more confident holding the line.",
+    "Haha, I never expected to get something too. I'm really touched!",
+    "Thanks, my lord! I'll keep it safe. I'd hate to use it carelessly.",
+    "This gift is just what I wanted! How did you know I needed this?",
+    "With a thoughtful gift like this, I can't stop grinning today!",
+    "Thanks a lot! Wutugu will remember this. If you ever need anything, just say the word.",
+    "You're such a good person. I don't even know how to repay you.",
+    "Heh, getting a gift puts me in an even better mood. I'm having an extra bowl of rice tonight!"
   ],
   "xi-zhi-cai": [
     "Oh, you remembered my favorite! That's very thoughtful, thanks!",
     "I accept this gift. I'll treat you to tea next time.",
-    "Too kind. Your gesture already eased half my weariness."
+    "Too kind. Your gesture already eased half my weariness.",
+    "I'll gladly accept this. It's a godsend. Thank you, my lord.",
+    "Oh my, how did you know I wanted this? That's so thoughtful.",
+    "It's rare for anyone to think of me. I'll remember this kindness.",
+    "You're so generous, my lord. You're making my old face blush.",
+    "Heh, now I'll have to come up with a few extra good schemes to pay you back.",
+    "Honestly, you. Now I don't even know how to return the favor.",
+    "Alright, I'll keep it safe for now and enjoy it properly once I have some free time."
   ],
   "xiahou-dun": [
     "Well, I'll take this gift with thanks!",
     "Oh? For me? Then I won't stand on ceremony!",
-    "Nice! Next battle, I'll cut down extra enemies for you."
+    "Nice! Next battle, I'll cut down extra enemies for you.",
+    "Whoa, this is for me? My lord, you're far too thoughtful.",
+    "I'll gladly take it! I, Xiahou Dun, won't forget this kindness.",
+    "Giving me this warms my heart right up. I'm almost embarrassed.",
+    "Hey, nice! I'll treasure it, I promise I won't just toss it somewhere.",
+    "You keep me in mind like this, my lord. How could I not be moved?",
+    "This gift came right when I needed it. Thanks, thanks a lot!",
+    "I'm usually clumsy with my hands, but this time I'll be careful and keep it safe."
   ],
   "xiahou-ling-nv": [
     "Oh, this is for me? How thoughtful, thank you!",
     "What a delight. I'll treasure this gift.",
-    "Thanks for remembering me. I'm glad to accept this."
+    "Thanks for remembering me. I'm glad to accept this.",
+    "Oh! Is this really for me? What a surprise, and such a delight too.",
+    "How thoughtful of you, my lord. I'll remember this kindness in my heart.",
+    "I'll gladly accept it. Whenever I see it from now on, I'll think of today.",
+    "Oh my, how did you know I happened to be in need of this?",
+    "This gesture means so much to me. I'll be sure to keep it safe.",
+    "Thank you, thank you! I can't stop smiling right now.",
+    "You're always so considerate that I don't even know how to thank you properly."
   ],
   "xiahou-shi": [
     "Oh, how thoughtful! Thanks, I'll take it.",
     "For me? Then I won't stand on ceremony. Thank you!",
-    "You're so kind. I'll remember this, and return the favor."
+    "You're so kind. I'll remember this, and return the favor.",
+    "Oh my, my lord actually remembered to bring me a gift. It warms my heart.",
+    "I'll gladly accept this kindness. Thank you, and I'll return the favor one of these days.",
+    "Well now, is this for me? You really know how to be sweet to a woman.",
+    "All right, all right, I'll take it. I'll cook something delicious tonight as my thank-you.",
+    "That's very thoughtful of you, my lord. I'll keep this safe and not waste it on just anything.",
+    "See, I always said you were a considerate one. Thanks a bunch!",
+    "Hehe, now I'm delighted. If Zhang Fei saw this, he'd probably turn green with envy."
   ],
   "xiahou-yuan": [
     "Oh, you shouldn't have! Thanks a lot!",
     "Nice! I'll take it. Next round's on me.",
-    "Thanks for thinking of me. I won't forget this."
+    "Thanks for thinking of me. I won't forget this.",
+    "Whoa, my lord actually gave me a gift? I'll remember this kindness.",
+    "Haha, I never thought you'd still have me in mind. I'm really touched.",
+    "I'll gladly take this gift, and I'll treasure it from now on.",
+    "I'll keep this favor in my heart and repay you properly someday.",
+    "You're too kind, my lord. Something this precious — how can I even accept it?",
+    "Heh, now I've got to think hard about how to return the favor properly.",
+    "Thanks, my lord. I'm no good with words, but I'm really happy inside."
   ],
   "xiao-qiao": [
     "Wait, how'd you know I liked this? Thanks!",
     "I'll take this kindly. Next tea's on me.",
-    "Oh, it's gorgeous! Good taste, thank you~"
+    "Oh, it's gorgeous! Good taste, thank you~",
+    "Oh my, is this for me? You're so thoughtful!",
+    "Getting your gift has warmed me all over.",
+    "Wow, I love it! How did you guess?",
+    "Hehe, a gift in hand! I'm sure I'll sleep well tonight.",
+    "I'll remember this kindness, and I'll definitely return the favor someday.",
+    "You really know how to sweet-talk, my lord. My face is all red, so stop looking!",
+    "Something this thoughtful deserves a spot where everyone can see it."
   ],
   "xin-xian-ying": [
     "Thanks, I appreciate the gesture.",
     "For me? Then I won't refuse. Cheers.",
-    "That's kind of you. I'll put it to good use."
+    "That's kind of you. I'll put it to good use.",
+    "Oh, this is for me? How thoughtful of you, my lord. I'll gladly take it.",
+    "Thank you for still thinking of me. I'll keep this kindness in my heart.",
+    "Oh my, you picked this out so carefully? I'll treasure it.",
+    "This little thought of yours makes me happier than any expensive treasure could.",
+    "Got it. Don't worry, my lord, I'll keep it safe.",
+    "What a surprise! How did you know I've been thinking about this lately?",
+    "I accept your kindness. One of these days, I'll find a way to repay you."
   ],
   "xu-huang": [
     "For me? Fine, I owe you one.",
     "Gift received. A fair exchange is proper custom.",
-    "Thanks. Ask me anytime you need something."
+    "Thanks. Ask me anytime you need something.",
+    "That's thoughtful of you, my lord. I'll keep this safe.",
+    "You didn't have to go to such trouble... but since you've sent it, I'll gladly accept.",
+    "I never like owing anyone a favor, and this time you've really got me.",
+    "Mm, received. I'll put it in the most prominent spot in my tent.",
+    "Thank you, my lord. I'll remember this kindness.",
+    "Ha, you actually thought of me? Then I'll gladly take the gift.",
+    "After a gift like this, I'm walking lighter than usual today."
   ],
   "xu-sheng": [
     "Oh, a gift! Thanks, I appreciate it.",
     "For me? Don't mind if I do!",
-    "Nice! Next time you need help, I've got your back."
+    "Nice! Next time you need help, I've got your back.",
+    "You're so thoughtful, my lord. I don't even know how to repay you.",
+    "Getting this melted away all my tiredness for the day.",
+    "Heh heh, I'll keep this safe. I can't bring myself to use it carelessly.",
+    "Thank you for thinking of me, my lord. It warms my heart.",
+    "I'll remember this kindness. If you ever need anything, just ask.",
+    "Whoa, what a pleasant surprise! I'll treasure it.",
+    "Your thoughtfulness makes me happier than any reward could."
   ],
   "xu-shi": [
     "How thoughtful! I'll gladly accept this.",
     "Thank you for thinking of me. I won't forget it.",
-    "Lovely! I'll enjoy this properly."
+    "Lovely! I'll enjoy this properly.",
+    "Oh my, you remembered me, my lord. Such a warm gesture.",
+    "I'll take it, and I'll keep it safe. I couldn't bear to put it just anywhere.",
+    "How thoughtful of you, my lord. I love this gift the moment I see it.",
+    "Oh? This is for me? Then I really must thank you properly, my lord.",
+    "What perfect timing for a gift. It'll keep me in good spirits for days.",
+    "I simply adore little surprises like this. You have such good taste, my lord.",
+    "Thank you, my lord. From now on, I'll work even harder on your behalf."
   ],
   "xu-shu": [
     "Oh, thanks for this, I appreciate it.",
     "Nice gift, thanks a lot.",
-    "It's nice knowing someone thought of me."
+    "It's nice knowing someone thought of me.",
+    "Oh, this is for me? I'll take it. It's warming my heart already.",
+    "Thank you, my lord. I'll remember this kindness.",
+    "Getting a gift out of nowhere, I don't know what to say.",
+    "Mm, thanks. I'll take good care of it.",
+    "That's thoughtful of you. I'm bad with words, so all I can say is thanks.",
+    "I really like this. Wherever I put it, it'll make me feel at ease.",
+    "You're really giving it to me? Then I won't hold back. I'll gladly accept."
   ],
   "xu-zhu": [
     "Oh, I'll take this! You really get me.",
     "Ha, nice stuff! Thanks, I'll spar you next time.",
-    "Oh, I'll remember this kindness. Cheers!"
+    "Oh, I'll remember this kindness. Cheers!",
+    "Haha, that's so thoughtful of you, my lord. I'll remember this kindness.",
+    "Whoa, I'm so happy! This feels even better than winning a battle!",
+    "Thanks, my lord! I'm just a rough guy, I don't even know what to say.",
+    "Hehe, I'll gladly take it. Anytime you need a hand, just come find me.",
+    "You actually thought of me, my lord? My eyes are getting a little misty.",
+    "I get what this means. From now on I'll charge at the very front for you, no matter what.",
+    "You're really giving this to me? Then I'm eating two extra bowls today to celebrate!"
   ],
   "xue-zong": [
     "For me? Well, I'll gladly take it. Thanks!",
     "A fine gift, worth more than my silver tongue.",
-    "Thanks a lot! Next time, I'll tell you a good insult story."
+    "Thanks a lot! Next time, I'll tell you a good insult story.",
+    "Oh my, I'll have to tuck this kindness of yours safely away in my heart, my lord.",
+    "I'll gladly take it. This makes me happier than a hundred compliments.",
+    "You're too kind, my lord. For once, my mouth can't find the words to thank you.",
+    "What perfect timing for a gift. Now I get to smile even brighter today.",
+    "Thanks for thinking of me, my lord. From now on, I'll go three notches easier on you when I talk.",
+    "Heh, now I owe you one. One of these days I'll have to repay you with a really long story.",
+    "It's rare for me to be speechless, so fine, you win this round."
   ],
   "xun-you": [
     "Oh, thanks, I'll take this kindly.",
     "Really? For me? You're making me blush.",
-    "Thanks, this'll come in handy."
+    "Thanks, this'll come in handy.",
+    "Oh my, you got me a gift, my lord. I'm getting all shy.",
+    "I'll take it, I'll take it! It's the thought that counts, and I'll remember it.",
+    "I accept your kindness, and I'll treat you back one of these days, for sure.",
+    "You're too kind, my lord. A nobody like me doesn't deserve this.",
+    "Heh heh, I like this one. I'll keep it safe.",
+    "Wow, how did you know I needed this, my lord? What a coincidence!",
+    "Thank you, my lord. I'm going to fall asleep smiling tonight."
   ],
   "xun-yu": [
     "Oh, I'll take this. Thanks, I appreciate it!",
     "That was thoughtful. I'll remember this and return the favor.",
-    "Thanks, you really know my taste. This suits me well."
+    "Thanks, you really know my taste. This suits me well.",
+    "Oh, this is for me? I'll gladly accept your kindness. Thank you.",
+    "You remembered me, my lord. It warms my heart, and I'll treasure this kindness.",
+    "Oh my, how thoughtful! You've left me at a loss for words.",
+    "Thank you. After a whole day of work, this is exactly what I needed.",
+    "I'll keep it safe. I can't bear to use it, so I'll set it on my desk and just enjoy looking at it.",
+    "I love everything you give me. Really, I'm not just being polite.",
+    "Now I owe you a favor, my lord. I'll find a way to repay you someday, I promise."
   ],
   "yan-liang": [
     "Oh? For me? Then I won't refuse!",
     "Hey, you remembered what I like, that's thoughtful!",
-    "Nice! Next time there's a battle, I'll buy you a drink."
+    "Nice! Next time there's a battle, I'll buy you a drink.",
+    "Oh wow, this is for me, my lord? I'll gladly accept your kindness!",
+    "With this gift, I've got a little extra confidence today.",
+    "Ha ha, I never thought you'd keep me in mind like this, my lord. I'm really touched.",
+    "I'll keep this safe, I promise. No tossing it around.",
+    "You're too thoughtful, my lord. Yan Liang will remember this favor.",
+    "Whoa, I was just running low on this! How did you know, my lord?",
+    "Got it! I'm taking this straight over to show off to everybody."
   ],
   "yang-hui-yu": [
     "Oh, for me? How thoughtful, thank you.",
     "I'll keep it safe, I promise.",
-    "Your kindness is noted. Thank you."
+    "Your kindness is noted. Thank you.",
+    "Oh my, this is for me? You've gone to such trouble, my lord. I'm truly delighted.",
+    "I'll gladly accept it. I'll keep it safe and look at it every day.",
+    "Your thoughtfulness is more precious than anything. Thank you so much.",
+    "How lovely. I was just in need of a little thing like this. How did you know?",
+    "Thank you so much. I'll keep this gift safe forever.",
+    "Oh, you're so thoughtful, I don't even know how to repay you.",
+    "It's beautiful! I loved it the moment I saw it. Thank you, my lord."
   ],
   "yang-yi": [
     "Ah, this fits right into the supply roster. Thanks!",
     "A gift? Noted. You'll be first in line when I plan the next shift.",
-    "Kind of you. I'll count this as your contribution to the logistics."
+    "Kind of you. I'll count this as your contribution to the logistics.",
+    "Oh, this is for me? I'll remember this gesture, and I'll keep it safe, I promise.",
+    "How thoughtful of you, my lord. This came at just the right time. I could really use a little pick-me-up.",
+    "Thank you, my lord. I don't get gifts very often, so I'm not even sure where to put it.",
+    "I'll gladly accept this. Later I'll find the most prominent spot for it, for sure.",
+    "I'll keep your kindness in mind, my lord. When I arrange the shifts from now on, I'll look out for you a bit more.",
+    "Oh my, you didn't have to be so polite! But I'm genuinely happy. Thank you so much.",
+    "I spend all my time counting other people's things, so being on the receiving end feels brand new."
   ],
   "yi-ji": [
     "Oh, too kind! I feel a bit guilty taking it.",
     "What a thoughtful gift, thanks for remembering me.",
-    "I'll accept it, and I'll return the favor soon."
+    "I'll accept it, and I'll return the favor soon.",
+    "Thank you for the gift, my lord. I'll keep your kindness safe and never let it go to waste.",
+    "Oh my, you're too generous! I feel undeserving, but I'm delighted all the same.",
+    "What perfect timing for such a gift, my lord. Allow me to thank you first.",
+    "You thought of me... my heart's all warm, and I can hardly get my words out straight.",
+    "I'll treasure this gesture. One day I'll take it out and admire it slowly.",
+    "How thoughtful of you, my lord. No matter how sharp my tongue, it can't fully express my gratitude.",
+    "I never expected you to remember even such a small thing. I'm truly touched."
   ],
   "yin-mo": [
     "Oh, a fine inkstone! I was just missing one, thanks!",
     "A book for me? You know exactly what I like.",
-    "Thanks for the gift, I'll put these to good use."
+    "Thanks for the gift, I'll put these to good use.",
+    "Thank you for thinking of me. I'll treasure this.",
+    "With a gift like this, I'll be smiling through my reading all afternoon.",
+    "How did you know I needed this? It's like rain after a long drought!",
+    "I don't deserve this, but thank you anyway. It really makes me happy.",
+    "This gift couldn't have come at a better time. I'll keep it beside my desk and look at it every day.",
+    "I appreciate the thought. One of these days I'll find a way to repay you properly.",
+    "I love this! It's just what I need to reward myself for all my hard work."
   ],
   "yu-fan": [
     "Oh, I'll take it! Next time I read your fortune, I'll give you a good deal.",
     "Thoughtful. This is more useful than my commentary, thanks.",
-    "Got it! Took your gift, so now I owe you one. I won't forget."
+    "Got it! Took your gift, so now I owe you one. I won't forget.",
+    "Oh, this is for me? How thoughtful, rare for anyone to do that. I'll gladly take it.",
+    "Aw, my lord, you're too kind. I may not say much, but I'm genuinely happy inside.",
+    "I'll gladly accept this gesture. Next time, it's my treat: a lecture on the Changes, just for you.",
+    "Heh, I never expected you to remember me, my lord. What a pleasant surprise!",
+    "Nice, nice! I'll keep this safe. Too precious to just use carelessly.",
+    "Thanks! This is exactly what I wanted. How did you know I needed it?",
+    "With this in hand, I can probably write two more pages of commentary tonight."
   ],
   "yu-ji": [
     "For me? Too kind, I'll gladly take it!",
     "Thanks, this'll pair nicely with my charm water.",
-    "Nice! I'll paint you a charm in return."
+    "Nice! I'll paint you a charm in return.",
+    "I love this gift. I'll draw you a really good talisman in return one of these days.",
+    "Thank you, my lord. You're so thoughtful, I'm almost embarrassed.",
+    "Getting this gift gives me one more reason to be happy today.",
+    "You're too kind, my lord. I'll keep it safe and won't just toss it anywhere.",
+    "Haha, this gift came at just the right time. I was running low on exactly this.",
+    "How thoughtful. I'll remember this kindness and repay it for sure.",
+    "Anything you give me, my lord, I'm putting it in the most prominent spot."
   ],
   "yu-jin": [
     "You put thought into this. I'll take it, thanks.",
     "Oh, you remembered to bring me something. Appreciate it.",
-    "Good stuff. I'll put it to good use, thank you."
+    "Good stuff. I'll put it to good use, thank you.",
+    "I'll gladly accept your kindness. I'll repay it properly one of these days.",
+    "That's very thoughtful of you, my lord. I'm not good with words, but I really am grateful.",
+    "Oh my, giving me a gift out of the blue... I don't even know what to do with myself.",
+    "All right, I'll keep it safe and won't let a speck of dust land on it.",
+    "It's rare for someone to think of me. This day just got a little brighter.",
+    "Thank you, my lord. Let me log it first so I never forget this favor.",
+    "Mm, got it. This puts my mind more at ease than any reward could."
   ],
   "yuan-shang": [
     "Oh, a gift? Thanks, that's really thoughtful of you!",
     "Cheers, this'll come in handy. Nice of you!",
-    "Got it, got it! I'll return the favor next time, no need to thank me."
+    "Got it, got it! I'll return the favor next time, no need to thank me.",
+    "Oh, this is for me? You shouldn't have, but I'll keep it safe, I promise.",
+    "Ha, I didn't think you'd still be thinking of me. I'll remember this kindness.",
+    "I'll take it, I'll take it. No point being polite with you, I'm not exactly the polite type anyway.",
+    "Heh, what a thoughtful gift. My mood just got even better.",
+    "You're a real friend, you know that? Way more dependable than my brothers.",
+    "Wow, I was just running low on this! How did you know? What a coincidence!",
+    "Thanks, thanks! I'll get you something back one of these days, I won't take it for free."
   ],
   "yuan-shao": [
     "Oh, this is for me? So thoughtful, thanks!",
     "Ooh, nice! Glad I made friends with you.",
-    "Got it! I'll return the favor with something big soon!"
+    "Got it! I'll return the favor with something big soon!",
+    "Oh my, how thoughtful of you, my lord! I was just missing a little something like this.",
+    "I'll gladly accept it! The Yuan family will remember this kindness.",
+    "So considerate! How did you know I've been wanting something like this lately?",
+    "Thanks, my lord! I'm going to put it in the most eye-catching spot I can find.",
+    "Heh, you really do things differently, my lord. I love it.",
+    "This gift came right on time. My mood's even better now.",
+    "As expected of my lord, you even have great taste in picking gifts."
   ],
   "yuan-shu": [
     "For me? You're a smart one, I'll remember this!",
     "I'll accept this gift. You're invited to my next feast!",
-    "How thoughtful. Consider this a congratulatory gift from me."
+    "How thoughtful. Consider this a congratulatory gift from me.",
+    "Oh my, you brought something? I'll gladly accept it. Thank you!",
+    "I've received your kind gesture. You truly know how to respect your emperor.",
+    "Hey, a gift! Nothing makes me happier than being remembered.",
+    "Good, good, good! I'll keep this in my bedchamber and look at it every day.",
+    "You really know how things are done. I'll remember this favor.",
+    "Wow, it's been ages since I got anything. My heart feels so warm.",
+    "What a rare thing, someone giving a gift. I'm so touched I'm tempted to grant you an official post!"
   ],
   "yuan-tan": [
     "For me? Fine, I'll take it. Thanks.",
     "I'll remember this kindness and pay you back.",
-    "Not bad, you know what I like. Thanks."
+    "Not bad, you know what I like. Thanks.",
+    "Oh, this is for me? How thoughtful of you, my lord. I'll gladly take it.",
+    "I never thought you'd remember me. I'll remember this kindness.",
+    "Well now, this beats any pretty words. Thanks a lot!",
+    "It's rare for anyone to give me something. I'm actually a little embarrassed.",
+    "Getting this took half of today's grumpiness away.",
+    "Your kindness is appreciated, my lord. Yuan Tan will repay it another day.",
+    "Heh, you really think of everything. I'll put this away and enjoy it slowly."
   ],
   "yuan-xi": [
     "Oh? For me? Thanks, I'll keep it.",
     "Thoughtful of you. I'll hang on to this.",
-    "Hey, you remembered to bring me something. Nice."
+    "Hey, you remembered to bring me something. Nice.",
+    "Oh my, you shouldn't have, my lord. But I'll gladly take it.",
+    "I like this. You've got good taste, my lord.",
+    "Ha, a gift from my lord? Of course I'll take it with a smile.",
+    "What a pleasant surprise. Today really is my lucky day.",
+    "I'll remember this kindness, my lord.",
+    "Getting this will keep me in a good mood all day.",
+    "Thanks, my lord. If you ever need anything, just say the word."
   ],
   "zhang-bao": [
     "Wow, this one's for me? Thanks, that's really kind!",
     "Got it, I'll return the favor someday!",
-    "Ha, I won't forget this. Thanks a lot!"
+    "Ha, I won't forget this. Thanks a lot!",
+    "Whoa, for me, my lord? I won't be shy, I'll take it!",
+    "I'll remember this kindness, and it'll give me even more fire in battle from now on!",
+    "Heh heh, I never thought my lord would be thinking of me. That's really heartwarming.",
+    "Thanks, my lord! I'll keep this safe, and I'm not showing it to Guan Xing.",
+    "Oh wow, this gift came at just the right time, I could use a mood boost.",
+    "You're too kind, my lord. How can a rough guy like me accept this?",
+    "Got it, got it! I'm hugging this tonight when I sleep, ha ha."
   ],
   "zhang-bao-enemy": [
     "Wow, this is for me? General Di Gong owes you one!",
     "A gift! Knew being your friend was a good call!",
-    "Thanks! Next time something good comes up, you're my first pick."
+    "Thanks! Next time something good comes up, you're my first pick.",
+    "Wow, a gift for me? My lord has fine taste. I always said you were one of us!",
+    "Haha, I'll take it! General Digong owes you a big favor!",
+    "I'll remember this kindness. Next time something good comes up, you're the first I'll call!",
+    "Aw, how thoughtful! You're making me blush.",
+    "Awesome, now I've got fresh stuff to brag about!",
+    "My lord is the best! I'm showing this to my two brothers, they'll be so jealous.",
+    "Hehe, I love getting gifts more than anything. Thanks, my lord!"
   ],
   "zhang-chun-hua": [
     "Oh, I accept this with thanks.",
     "You're thoughtful. I'll remember this and return the favor.",
-    "Thanks, this will come in handy."
+    "Thanks, this will come in handy.",
+    "Oh my, I'll gladly accept this. How thoughtful of you, my lord.",
+    "I never expected you to remember me, my lord. What a surprise, and a happy one!",
+    "This little gift came at just the right time. I'll keep it safe.",
+    "A gift from you, my lord? How could I not treasure it?",
+    "Thanks! I'll remember this favor and pay you back someday.",
+    "Mm, it's just my taste. You've got a good eye, my lord.",
+    "It's rare for someone to think of me like this. It makes my heart feel warm."
   ],
   "zhang-he": [
     "For me? Well, I won't refuse. Thanks.",
     "Got your gift. I'll pay you back when a good chance comes.",
-    "With thoughtfulness like that, this visit was worth it."
+    "With thoughtfulness like that, this visit was worth it.",
+    "I'll gladly accept your kindness, my lord. You're so thoughtful.",
+    "Oh my, you went to so much trouble, my lord. Now I'm a little embarrassed.",
+    "I never thought you'd remember even this. It warms my heart.",
+    "Thank you, my lord. This gift couldn't have come at a better time.",
+    "I'm usually good at reading people, but your gesture really took me by surprise this time.",
+    "Got it, got it, it's mine! I'll have to put in even more effort from now on.",
+    "I'll keep whatever you give me safe, my lord. I won't just toss it aside."
   ],
   "zhang-jue": [
     "Oh, this gift is so thoughtful! Thanks a lot, I'll take it!",
     "For me? Too kind! I'll brew you a good charm next time.",
-    "Your kindness will make my followers say I've got great friends."
+    "Your kindness will make my followers say I've got great friends.",
+    "Wow, I'll gladly accept this gift. It warms my heart even more than a bowl of talisman water.",
+    "You're so generous, my lord. I'll treasure this gift.",
+    "Aw, I really shouldn't take this from you, but I won't hold back. Thanks!",
+    "I'm so moved! I'm going to write this kindness into the scriptures of the Great Peace Way.",
+    "This gift came at just the right time. I feel completely energized now.",
+    "Thank you, my lord. One of these days I'll brew you a special bowl of talisman water in return.",
+    "Hehe, it's nice to know someone's thinking of me. I'm going to sleep like a log tonight."
   ],
   "zhang-liang-enemy": [
     "For me? Thanks, I won't forget this!",
     "Nobody gives me gifts. I don't know what to say.",
-    "Thank you! I'll take it, and next time it's my treat."
+    "Thank you! I'll take it, and next time it's my treat.",
+    "Whoa, this is for me? I thought you got the wrong guy.",
+    "No way, someone actually thought of me? I'm about to tear up.",
+    "I'll take it, I'll take it! I'll treasure it and never lose it, promise.",
+    "Boss, this gesture means more to me than any praise from my brothers.",
+    "Thanks! Now all my hard work today finally feels worth it.",
+    "You're so kind. I'm going to put it right where everyone can see it.",
+    "Aw, you shouldn't have spent your money on me... but I won't say no, ha!"
   ],
   "zhang-liao": [
     "Oh, you shouldn't have. Thanks a lot!",
     "Thoughtful of you. I'll gladly take it.",
-    "Nice! I'll return the favor someday."
+    "Nice! I'll return the favor someday.",
+    "Aw, I'll gladly take this gift. It really makes me happy!",
+    "I never thought you'd remember me, my lord. That warms my heart.",
+    "Thanks! I'll keep it safe. I couldn't bear to just use it casually.",
+    "Haha, that's so thoughtful. I'll remember this kindness.",
+    "Nice! I'm taking this back to my room and putting it on display, so I can see it every day.",
+    "You're being so polite, it's actually making me a little embarrassed.",
+    "Thanks a ton! One of these days I'll return the favor with something big."
   ],
   "zhang-lu": [
     "Wow, thanks a lot, I'll treasure this!",
     "For me? I'll add extra rice as a return gift.",
-    "Thanks, thanks! I'll keep this safe!"
+    "Thanks, thanks! I'll keep this safe!",
+    "Oh my, I'll gladly accept this gift. How thoughtful of you!",
+    "Haha, you're too kind, my lord. Now I'm getting embarrassed.",
+    "After getting this, I'll be grinning all day long.",
+    "What perfect timing! I was just wondering how to treat myself.",
+    "I'll remember this kindness, and I'll definitely repay you someday.",
+    "Thank you so much! I'll keep it safe. I'd hate to use it carelessly.",
+    "With a friend like you, even life in Hanzhong feels brighter."
   ],
   "zhang-nan": [
     "Oh, you shouldn't have. Thanks a lot!",
     "For me? Noted, I owe you one.",
-    "Thanks! Next round's on me!"
+    "Thanks! Next round's on me!",
+    "Oh, a gift for me, my lord? I'll gladly take it!",
+    "Ha, you really get me. I was just short on this. Couldn't be better.",
+    "Thanks, my lord! I'll keep it safe. Don't wanna use it carelessly.",
+    "I love this. Next time I charge into battle, I'm bringing it along.",
+    "You're too kind, my lord. I'm almost embarrassed. Really, thank you.",
+    "Wow, what a pleasant surprise! Today's my lucky day!",
+    "Getting a gift makes me feel all warm inside. I'll have to work even harder from now on."
   ],
   "zhang-xian": [
     "Oh, you remembered me? Thanks a lot!",
     "I'll take this kindly, drinks are on me next time.",
-    "Thoughtful of you, I really love this gift."
+    "Thoughtful of you, I really love this gift.",
+    "Oh my, I'll gladly accept this kind gesture, my lord. No sense in being shy.",
+    "Thanks, thanks! You're always thinking of me, my lord. That's rare.",
+    "I love this. I'll keep it safe from now on, for sure.",
+    "So generous of you, my lord—it warms my heart.",
+    "Ha ha, who'd have thought I'd get such luck today! Thank you, my lord!",
+    "I'll take it, I'll take it! One of these days I'll give you something even better.",
+    "You're so thoughtful, my lord—I honestly don't know what to say."
   ],
   "zhang-xiu": [
     "Whoa, I'll take this gift, thanks!",
     "For me? Didn't expect that. Many thanks!",
-    "Nice stuff! I'll buy you a drink sometime."
+    "Nice stuff! I'll buy you a drink sometime.",
+    "Oh my, I'll gladly accept this kind gesture. I promise I'll treasure it.",
+    "You're so generous, my lord. Other than thank you, I honestly don't know what else to say.",
+    "Never thought I'd see the day I'd get a gift. It warms my heart.",
+    "What a thoughtful pick. I can't even come up with an excuse to turn it down.",
+    "I'll take it, I'll take it! From now on I'll work even harder for you.",
+    "Heh heh, somebody's actually thinking of me. Not a bad feeling at all.",
+    "Thanks, my lord. I'll carry this favor in my heart. I'll never forget it."
   ],
   "zhang-yi": [
     "Oh, this is kind of you, thanks a lot!",
     "A gift for me? You're pretty good at this.",
-    "Nice! I'll buy you a meal next time, we look out for each other."
+    "Nice! I'll buy you a meal next time, we look out for each other.",
+    "Oh my, you're too kind, my lord. This gesture warms my heart.",
+    "This is just what I needed, like rain after a drought. I was just thinking I was missing something.",
+    "How thoughtful of you, my lord. I'll keep it safe and won't waste it.",
+    "Haha, getting a gift feels pretty great. I'm going to sleep like a baby tonight.",
+    "Thank you, my lord. I'll remember this kindness and repay it someday.",
+    "You're making me blush, but I'll gladly accept it!",
+    "You're so generous, my lord. My face hurts from smiling. Thank you."
   ],
   "zhang-yi-shu": [
     "Oh, you shouldn't have! Thanks, I'll take it!",
     "That's thoughtful, I'll remember this kindness.",
-    "For me? Great, I'll save it to treat myself later."
+    "For me? Great, I'll save it to treat myself later.",
+    "Oh my, this is for me? You're too kind, my lord.",
+    "Getting this gift, half of today's exhaustion just vanished.",
+    "Thank you, my lord. I'll keep it safe, and I won't let Boyue see it.",
+    "My lord, this gift makes me happier than my military pay does.",
+    "Haha, I never expected to get anything. I don't even know how to repay you.",
+    "Thanks, my lord. With you caring like this, I'd even march a bit farther.",
+    "I'll remember this kindness. I'll be thinking of it on the road during the next campaign."
   ],
   "zhang-zhao": [
     "Well, you're thoughtful. I'll accept it without fuss.",
     "I've noted this gift. I'll repay your kindness someday.",
-    "Fine things! You know your manners. Well done."
+    "Fine things! You know your manners. Well done.",
+    "Oh, how thoughtful of you, my lord. I'll gladly accept this gift.",
+    "It's rare for you to think of this old man. It warms my heart.",
+    "Hm, not bad, not bad. I'll remember this kindness, my lord.",
+    "This gift suits me rather well. Thank you for going to the trouble, my lord.",
+    "Haha, your timing is perfect, my lord. I was just in need of one of these.",
+    "I scold people so often, and yet you still give me a gift. I truly feel I don't deserve it.",
+    "Good, good. This thought means more than any treasure. My thanks to you."
   ],
   "zhao-fan": [
     "Oh, I'll take this. Thanks!",
     "You're too kind. I won't forget this.",
-    "Nice! I'll return the favor next time."
+    "Nice! I'll return the favor next time.",
+    "Oh my, my lord, I'm almost embarrassed to accept such a thoughtful gift.",
+    "Thank you, my lord. This gift warms my heart.",
+    "You're too kind, my lord. A small fry like me hardly deserves it.",
+    "After getting your gift, I can't stop smiling all day.",
+    "So thoughtful of you, my lord. I don't even know how to repay you.",
+    "Thanks, my lord! This makes me happier than any tonic could.",
+    "Now that you've given me this, I'll treasure it and never leave it lying around."
   ],
   "zhen-ji": [
     "Oh, I'll accept this gift. You're thoughtful, I'll give you that.",
     "A gift for me? Thank you. Just don't bring anything too cheap next time.",
-    "My, you know how to pick your moment. I'll remember this kindness."
+    "My, you know how to pick your moment. I'll remember this kindness.",
+    "Oh, you still remember me, my lord. I'll gladly accept this token of your thoughtfulness.",
+    "How rare for you to be so considerate. I'll be sure to keep this gift safe.",
+    "Mm, you have good taste, far better than those people who only know how to say pretty things.",
+    "Oh my, how thoughtful. I hardly know how to praise you enough.",
+    "A gift from you, my lord? Of course I'm delighted. I'll put it on my desk and look at it every day.",
+    "Hmph, I suppose you do have a conscience. I'll graciously say thank you.",
+    "I'll remember this kindness. When the chance comes, I'll surely repay you."
   ],
   "zhong-hui": [
     "For me? Thanks, I'll treat myself with it.",
     "Nice, this will help me survive the next all-nighter.",
-    "Thanks for remembering me. I appreciate it."
+    "Thanks for remembering me. I appreciate it.",
+    "Huh, this is for me? What a surprise!",
+    "Thanks! I was just missing a little something for the edge of my desk.",
+    "That's thoughtful of you, my lord. I'll keep this safe.",
+    "With this, I might frown a little less today.",
+    "Hm, nice taste. Now I have to figure out how to return the favor fairly.",
+    "How did you know I needed this lately? What a coincidence.",
+    "I'm not good with polite small talk, but I really do like this."
   ],
   "zhou-tai": [
     "Oh, you shouldn't have! I'll remember this, thanks!",
     "Great stuff! I'm no scholar, but I never forget a kindness. Thanks.",
-    "Got it, got it! Once we win a battle, dinner's on me!"
+    "Got it, got it! Once we win a battle, dinner's on me!",
+    "Aw, I'll gladly take this. It really warms me right down to my heart.",
+    "You gave me a gift, my lord. I'll treasure it for the rest of my life.",
+    "Haha, I never thought you'd remember me. I'm so touched!",
+    "With a gift like this, I'll be laughing in my sleep tonight.",
+    "You're so good to me, I'd fight to the death to keep you safe.",
+    "I'll keep this gift safe and not let a speck of dust land on it.",
+    "Heh, this makes me happier than any reward ever could. Thanks a ton!"
   ],
   "zhou-yu": [
     "Oh, you remembered me! I'll gladly take this.",
     "What a fine gift! Let me buy you a drink later.",
-    "Thanks a lot, I'll treasure this gift well."
+    "Thanks a lot, I'll treasure this gift well.",
+    "I'll gladly accept this gesture. You're thoughtful, my lord, and Zhou Yu will remember it.",
+    "Oh my, how did you know I was running low on this? Perfect timing.",
+    "Thank you. I'll keep it safe, and cherish it even more than my zither.",
+    "What a well-chosen gift. Even I can't find a single flaw in it.",
+    "I appreciate it. One of these days I'll play you a piece in return.",
+    "Heh, after a gift like that, my mood's even better today.",
+    "Thanks! I do notice how considerate you are, you know."
   ],
   "zhu-bao": [
     "Oh, that's thoughtful! Thanks a lot!",
     "Nice stuff! I'll take it, thanks for thinking of me.",
-    "Ha, I'll remember this kindness, for sure."
+    "Ha, I'll remember this kindness, for sure.",
+    "Oh my, I'll gladly accept this kindness, milord. Just say the word if you ever need anything.",
+    "Haha, you're too polite, milord. I don't even know how to repay you.",
+    "Thank you, milord! I always said following you was a sure bet, and today proves it again.",
+    "I love this. You've got great taste, milord, even your gifts hit the spot.",
+    "Getting your gift warms my heart. Even the wind feels warmer lately.",
+    "Really, milord, now I'm embarrassed. Well then, I won't hold back!",
+    "Great, great! I'll keep this gift safe and never give it away casually."
   ],
   "zhu-huan": [
     "Well, I'll take this gift. Thanks, friend!",
     "Nice stuff! I'll watch your back next battle.",
-    "I won't forget this. Drinks are on me next time."
+    "I won't forget this. Drinks are on me next time.",
+    "Aw, I'll gladly take this gift. Thank you, my lord!",
+    "You're too kind, I'm getting embarrassed here, haha.",
+    "I was just short on this! How did you know?",
+    "Got it! I'll treat you to a drink one of these days as thanks.",
+    "Nice stuff! I'll keep it safe and won't break it.",
+    "The thought means more than anything. Thanks.",
+    "Haha, never thought my lord would be this thoughtful. I'll remember this."
   ],
   "zhu-ji": [
     "Wow, for me? Thanks, I really appreciate it!",
     "That's so thoughtful, I actually needed this. Thank you!",
-    "Got it, you're the best! I'll get you something back next time."
+    "Got it, you're the best! I'll get you something back next time.",
+    "Wow, is this for me? That's so thoughtful! I'll treasure it for sure!",
+    "How did my lord know I wanted this? I'll gladly accept your kindness. I'm really happy.",
+    "Aw, I'm kinda embarrassed to get a gift, but thank you anyway!",
+    "This gift came at just the right time. I was feeling like something was missing today.",
+    "Thank you, my lord! I'll keep it safe, and every time I see it I'll think of your kindness.",
+    "Ha, what did I do to deserve this? But since you gave it to me, I won't be shy about it!",
+    "My heart feels all warm. I'll remember this kindness, my lord, and I'll work twice as hard from now on."
   ],
   "zhu-jun": [
     "Oh my, you brought something? How thoughtful!",
     "I'll take this. I'll brew you a cup in return.",
-    "Thank you, kid. You've got good manners."
+    "Thank you, kid. You've got good manners.",
+    "Oh my, I couldn't possibly... but you're too kind, my lord. I'll gladly accept.",
+    "Heh, it's been a long time since this old man got a gift. My heart feels warm all over.",
+    "You really are thoughtful, you know that? I'll cherish this.",
+    "Haha, I'll remember this kindness. Come by for tea one of these days, my treat.",
+    "After getting this, I'll probably fall asleep smiling tonight.",
+    "You're too polite, my lord. I only do what's my duty.",
+    "Ah, what a fine gift. I can tell you chose it with care."
   ],
   "zhu-ran": [
     "Oh, you shouldn't have. Thanks!",
     "Thoughtful of you. I'll owe you one.",
-    "Nice! I won't forget this favor."
+    "Nice! I won't forget this favor.",
+    "Oh my, my lord, I'll gladly accept this kind gesture without any fuss.",
+    "How did you know I needed this? You really are thoughtful.",
+    "Good, I'll keep this kindness in my heart and repay it someday.",
+    "You went to such expense, my lord. Your old classmate is a bit embarrassed.",
+    "Ha, with this in hand, I'll be walking on air today.",
+    "Tsk, you really know how to do things right. How am I supposed to refuse?",
+    "Thanks a lot! I'll have to take this out tonight and admire it properly."
   ],
   "zhu-rong": [
     "For me? Nice, I owe you one!",
     "Now that's a fine gift. I'll fight even harder next time.",
-    "Thanks! I'll return the favor one of these days."
+    "Thanks! I'll return the favor one of these days.",
+    "Oh wow, a gift for me? I'll gladly take this!",
+    "Hey, you remembered me! Thanks, I'll keep it safe.",
+    "I love this! You're so thoughtful, my lord. Drinks are on me one of these days!",
+    "Haha, I never expected a gift from you. It warms my heart!",
+    "Got it! I'll remember this favor.",
+    "Now that's a good one! I'm a straight shooter, so here's a big thank-you from me.",
+    "You're a considerate one. Zhurong won't forget your kindness."
   ],
   "zhu-rong-furen": [
     "Oh, I'll take this! I'll return the favor soon.",
     "Good eye, I love this gift!",
-    "Thanks! I won't take it for free, consider me in your debt!"
+    "Thanks! I won't take it for free, consider me in your debt!",
+    "Aw, you really put some thought into this! I'll take it, thanks!",
+    "I'll remember this kindness. One of these days I'll get you something even better.",
+    "Hey, never thought you'd give me a gift. I'm thrilled!",
+    "Oh, you know I fall for this every time! Thanks a lot, milord!",
+    "Yes, I love it! I'm gonna carry it with me every single day.",
+    "Haha, you're so thoughtful, I'm almost embarrassed.",
+    "Gift accepted. Tonight's good wine is on me."
   ],
   "zhu-yi": [
     "Oh, I'll take this, thanks!",
     "For me? Too kind. I'll return the favor next time.",
-    "Nice! I won't forget this gesture of yours."
+    "Nice! I won't forget this gesture of yours.",
+    "Aw, I'll gladly accept this gesture. Next time it's my treat.",
+    "Why give me a gift? ...Well, since you did, I won't be shy about it.",
+    "I'll keep this safe, and I'll return the favor someday.",
+    "Hey, I didn't expect you to remember me, my lord. That warmed my heart a little.",
+    "Getting this chased away half of my tiredness today.",
+    "All right, I'll remember this one. Just say the word if you ever need anything.",
+    "You're being so kind that I'm almost embarrassed. Well then, thanks!"
   ],
   "zhuge-jin": [
     "Oh my, you shouldn't have, too kind.",
     "Thanks, I appreciate the thought.",
-    "Oh? You brought something? I'll buy you tea next time."
+    "Oh? You brought something? I'll buy you tea next time.",
+    "You actually thought of me, my lord? Now I'm a little embarrassed.",
+    "Thank you, my lord. I'll treasure this gift.",
+    "I love this. I'm definitely taking it out to look at again tonight.",
+    "Getting this chased away most of my tiredness. Thank you.",
+    "I never expected such a surprise. You're too kind, my lord.",
+    "I'll remember this kindness. I'll have to put even more effort into my work from now on.",
+    "Ha, knowing you were thinking of me warms my heart. Thanks a lot!"
   ],
   "zhuge-ke": [
     "Oh, a gift? I'll take it. Good eye on your part!",
     "Ha, you remembered me. That's thoughtful, thanks!",
-    "Nice present. I'll owe you one, haha."
+    "Nice present. I'll owe you one, haha.",
+    "Oh, you were thinking of me, my lord. I'll remember this kindness.",
+    "I'll take it, I'll take it! The timing on this gift is perfect, and I love it.",
+    "You're too kind, my lord. Even this mouth of mine doesn't know how to thank you properly.",
+    "I'm delighted to receive this. One of these days I'll definitely return the favor.",
+    "Ha, you really know how to give a gift, my lord. This does wonders for my reputation.",
+    "Thank you, thank you! Funny, I'm usually so quick with words, and now I'm actually a little shy.",
+    "How thoughtful, my lord. I'll keep this safe, and I won't lose it."
   ],
   "zuo-ci": [
     "Oh, I'll take this. Thanks for the thought!",
     "A gift? Best thing that's happened all day.",
-    "Thanks! Next time I'll show you a real show."
+    "Thanks! Next time I'll show you a real show.",
+    "Oh my, a gift for me? I'll remember your kindness.",
+    "My lord is so generous, I'd feel bad pulling any more tricks on you.",
+    "Thanks! I'll tuck it into my sleeve, and I promise it won't vanish.",
+    "Hey, what perfect timing! I could really use some good luck.",
+    "It's rare for anyone to think of me. I'm definitely having a few extra cups today.",
+    "Many thanks! One of these days I'll conjure up something fun to repay you.",
+    "Got it, I'm keeping it! Zuo Ci won't forget this kindness."
   ],
   "li-yan": [
     "Oh, that's just what I needed! You're a lifesaver.",
     "Got it, got it. With this, my reports can hold up a few more days.",
-    "Thanks a lot, I'll remember this. Next time, it's on me."
+    "Thanks a lot, I'll remember this. Next time, it's on me.",
+    "Oh my, a gift for me? I'll remember this favor, and I won't skip out on it, I promise.",
+    "You're so thoughtful, my lord. This gesture is far more reliable than my reports.",
+    "Got it! My heart's all warm. I should sleep well tonight.",
+    "I'll keep this gift safe, even more carefully than my account books.",
+    "You're too kind, my lord. I don't deserve it, but I'm happily taking it anyway.",
+    "Thanks! Now I'm actually motivated to write tomorrow's documents.",
+    "Wow, is this really for me? Then I won't refuse, before you change your mind."
   ],
   "lu-ling-qi": [
     "Wow, for me? Thanks, I won't refuse! I really appreciate it.",
     "This is just my style! I'll definitely use it in my next battle.",
-    "Aww, you're thoughtful. I'll remember this kindness, you hear?"
+    "Aww, you're thoughtful. I'll remember this kindness, you hear?",
+    "Huh, is this for me? Hmph, you've got good taste. I'll take it!",
+    "Wow, you're really giving it to me? I'll keep it safe, I promise I won't lose it.",
+    "Hehe, you're being extra smooth today, my lord. It's warming my heart!",
+    "I didn't think you'd still be thinking of me. I'll remember this, okay?",
+    "I love this! I'm totally going to show it off to my dad's old men later.",
+    "Aw geez, giving me stuff out of nowhere... now I don't even know what to say!",
+    "Thanks, my lord! Next time it's my treat. No backing out, I swear!"
   ],
   "meng-huo": [
     "Oh, a fine gift! I'll take it, thanks!",
     "Ha, you remembered what I like to eat. Appreciate it!",
-    "Got it, got it! Next round's on me, no need to be polite."
+    "Got it, got it! Next round's on me, no need to be polite.",
+    "Wow, is this for me? My lord, you're the best!",
+    "I'll gladly accept your kindness. I'll definitely return the favor someday.",
+    "Heh heh, I love getting presents! I'm so happy!",
+    "You're so nice to me, maybe next time I'll get caught one less time.",
+    "Thanks, my lord! I'm putting this in the most noticeable spot.",
+    "Oh my, I'm completely overwhelmed by this!",
+    "With a rival like you, I'm happy to lose."
   ],
   "zhao-e": [
     "Wow, I'll take this! You've got good taste.",
     "Thanks! This comes in handy. I owe you one.",
-    "Oh, for me? Then I won't be shy. I'll repay you with something good!"
+    "Oh, for me? Then I won't be shy. I'll repay you with something good!",
+    "Oh? I'll gladly accept this gesture, thanks!",
+    "Didn't expect you to have such good taste. I really like it.",
+    "Ha, I'm glad I made friends with you. Thanks a lot!",
+    "This is nice. I'll keep it safe.",
+    "It's rare for someone to think of me. I'll remember this kindness.",
+    "Perfect timing. You've made my day even better.",
+    "Hmph, I'll admit you've got an eye for this. I'll happily take it."
   ],
   "chen-tai": [
     "Wow, this gift is awesome, I'll put it to good use!",
     "Thanks! You remembered what I like, I love it.",
-    "Got your gift, today just got a little better."
+    "Got your gift, today just got a little better.",
+    "Oh wow, I'll gladly accept this. It's really so thoughtful of you.",
+    "How did you know I needed this? You really get me!",
+    "Thank you, my lord. I'll keep it safe and won't waste it.",
+    "This gift just took away most of my tiredness today.",
+    "I'm so touched, and I haven't even prepared a gift in return yet!",
+    "If my dad knew, he'd definitely say I'm a lucky one. Haha.",
+    "Getting your gift like this, I'll probably fall asleep smiling tonight."
   ],
   "guo-nu-wang": [
     "Oh, you remembered a gift for me? Thoughtful. I accept.",
     "Nice gesture. I'll remember your kindness, so come talk to me anytime.",
-    "I'll keep the gift, but don't think a present lets you cut in line."
+    "I'll keep the gift, but don't think a present lets you cut in line.",
+    "Oh my, how thoughtful of you, my lord. I'm delighted to accept this gift.",
+    "Mm, it suits my taste perfectly. Looks like you know my preferences quite well.",
+    "Sending it over without a word. That kind of attentiveness is rarer than anything expensive.",
+    "I'll keep it. From now on, I'll be sure to say a good word about you in front of others.",
+    "Oh? How considerate. I'll have to keep this firmly in mind.",
+    "I'm touched you still remembered me. I accept your kindness.",
+    "Let me see it... Not bad. Your eye is improving."
   ]
 }
