@@ -805,6 +805,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             // 校內事件（PROG-2-11179）：入學年齡；血統來源尚未指定，不傳（childOrigin 為 null，孤兒向事件不抽）
             childAge: Math.floor(child.age ?? 0),
             eventChains: true,
+            gamble: true,
             hintTacticIds: hintCandidatesFromCards(cards),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
@@ -1087,7 +1088,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!host) return;
         const snap = this._snapshot();
         // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
-        const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT';
+        const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT' || snap?.pendingInterrupt === 'GAMBLE_EVENT';
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
             this._interruptPick = null;
             host.node.active = false;
@@ -1191,6 +1192,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 if (fx) trained = { fx, after: next, names };
             }
             this._reportInheritDraws(before.committed, next);
+            this._reportGamble(next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
                 this._mode = 'settling';
@@ -1270,6 +1272,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /** 台詞語系：宿主給的目前語系，不在台詞庫支援範圍就用繁中 */
+    /** 賭一把剛結算：跳結果文案與旁白（最近一次結果的回合與上一份不同才報，避免重複） */
+    private _reportGamble(next: Readonly<AcademyStateSnapshot>): void {
+        const r = next.gambleLastResult;
+        if (!r || r.eventId === this._lastGambleShown) return;
+        this._lastGambleShown = r.eventId;
+        const text = academyTextOf(this._lookup, r.resultKey);
+        const note = r.narrationKey ? academyTextOf(this._lookup, r.narrationKey) : '';
+        this._deps.toast(note ? `${text}\n${note}` : text);
+    }
+
+    private _lastGambleShown: string | null = null;
+
     private _lineLocale(): AcademyLineLocale {
         const raw = this._deps.locale?.() ?? '';
         return (ACADEMY_LINE_LOCALES as readonly string[]).indexOf(raw) >= 0 ? raw as AcademyLineLocale : 'zh-TW';
@@ -1458,6 +1472,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             return;
         }
         // 校內事件（PROG-2-11179）：選項 id 是事件表的 id，A／B 依序對應第 1／第 2 個選項
+        if (snap?.pendingInterrupt === 'GAMBLE_EVENT') {
+            await this.resolveInterrupt(option === 'A' ? 'safe' : 'gamble');
+            return;
+        }
         if (snap?.pendingInterrupt === 'SCHOOL_EVENT') {
             await this.resolveInterrupt(option === 'A' ? snap.interruptOptions[0] : snap.interruptOptions[1]);
             return;
