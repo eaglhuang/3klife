@@ -6,6 +6,7 @@ import { assert, TestSuite } from './TestRunner';
 import { swornEntryState, swornRiteLines, swornRosterRows, type SwornEntryContext } from '../assets/scripts/ui/life/LifeSwornModel';
 import { emptySwornState, formPact, severTies } from '../assets/scripts/core/systems/SwornPact';
 import { DEFAULT_OATH_CONFIG } from '../assets/scripts/core/systems/OathConfig';
+import { DEFAULT_SWORN_PERSONALITY_CLASH, isPersonalityClash, normalizeSwornPersonalityClash } from '../assets/scripts/core/systems/SwornPersonalityClash';
 
 const t = (key: string, ...args: string[]): string => [key, ...args].join('|');
 const nameOf = (id: string): string => id.toUpperCase();
@@ -41,6 +42,25 @@ export function createLifeSwornModelSuite(): TestSuite {
         assert.equals(true, cut.ok);
         if (!cut.ok) return;
         assert.equals('life.sworn.hint.severed|B', swornEntryState(ctx({ state: cut.state }), t).hint);
+    });
+
+    suite.test('性格相剋：灰色並說明兩人性格；相合或缺性格則可結拜', () => {
+        const personalityOf = (id: string): string | null => (id === 'a' ? 'Loyal' : id === 'b' ? 'Wise' : id === 'c' ? 'Loyal' : null);
+        const withClash = (targetId: string) => ctx({ targetId, personalityClash: DEFAULT_SWORN_PERSONALITY_CLASH, personalityOf });
+        assert.equals('life.sworn.hint.personality|life.sworn.trait.Loyal|life.sworn.trait.Wise', swornEntryState(withClash('b'), t).hint);
+        // 同樣的好感，只要沒給性格表就不檢查
+        assert.equals(true, swornEntryState(ctx({ targetId: 'b', personalityOf }), t).enabled);
+        // 缺性格視為相容
+        assert.equals(true, swornEntryState(withClash('z'), t).enabled);
+        assert.equals(true, swornEntryState(withClash('c'), t).enabled);
+    });
+
+    suite.test('性格相剋表：JSON 壞資料退回預設；配對對稱', () => {
+        assert.equals(DEFAULT_SWORN_PERSONALITY_CLASH.clashPairs.length, normalizeSwornPersonalityClash(null).clashPairs.length);
+        const fixed = normalizeSwornPersonalityClash({ clashPairs: [['Brave', 'Playful'], ['X', 'Y'], ['Wise', 'Wise']] });
+        assert.equals(1, fixed.clashPairs.length);
+        assert.equals(true, isPersonalityClash(fixed, 'Playful', 'Brave'));
+        assert.equals(false, isPersonalityClash(fixed, 'Brave', 'Brave'));
     });
 
     suite.test('儀式三行與名單：割袍瓦解的盟約不列', () => {

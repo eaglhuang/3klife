@@ -100,16 +100,17 @@ export function nemesesOf(state: SwornState, generalId: string): string[] {
     return out;
 }
 
-export type PactRejectReason = 'member-count' | 'duplicate-member' | 'already-in-pact' | 'severed-pair' | 'affinity-too-low';
+export type PactRejectReason = 'member-count' | 'duplicate-member' | 'already-in-pact' | 'severed-pair' | 'affinity-too-low' | 'personality-clash';
 
 export type PactCheck = { ok: true } | { ok: false; reason: PactRejectReason; a?: string; b?: string };
 
-/** 檢查能否結盟：人數、重複、已在其他盟約、被割袍、好感門檻（兩兩都要達標）。 */
+/** 檢查能否結盟：人數、重複、已在其他盟約、被割袍、好感門檻（兩兩都要達標）、性格相剋（有傳入判定才檢查）。 */
 export function checkPactFormation(
     state: SwornState,
     memberIds: readonly string[],
     pairAffinity: (a: string, b: string) => number,
     config: OathConfig,
+    isPersonalityClash?: (a: string, b: string) => boolean,
 ): PactCheck {
     if (memberIds.length < config.pact.minMembers || memberIds.length > config.pact.maxMembers) return { ok: false, reason: 'member-count' };
     if (new Set(memberIds).size !== memberIds.length) return { ok: false, reason: 'duplicate-member' };
@@ -120,6 +121,7 @@ export function checkPactFormation(
             const b = memberIds[j];
             if (isSeveredPair(state, a, b)) return { ok: false, reason: 'severed-pair', a, b };
             if (pairAffinity(a, b) < config.affinityThreshold) return { ok: false, reason: 'affinity-too-low', a, b };
+            if (isPersonalityClash?.(a, b)) return { ok: false, reason: 'personality-clash', a, b };
         }
     }
     return { ok: true };
@@ -134,8 +136,9 @@ export function formPact(
     season: number,
     pairAffinity: (a: string, b: string) => number,
     config: OathConfig,
+    isPersonalityClash?: (a: string, b: string) => boolean,
 ): FormPactResult {
-    const check = checkPactFormation(state, memberIds, pairAffinity, config);
+    const check = checkPactFormation(state, memberIds, pairAffinity, config, isPersonalityClash);
     if (!check.ok) return check;
     const sorted = [...memberIds].sort();
     const pact: SwornPact = { pactId: `PACT-${season}-${sorted.join('+')}`, swornBrotherIds: sorted, isPactActive: true, createdSeason: season };

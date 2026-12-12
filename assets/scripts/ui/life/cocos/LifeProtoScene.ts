@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
@@ -317,6 +317,14 @@ export class LifeProtoScene extends Component {
         this.onExit = onExit;
         this.opts = options;
         this.buildAll();
+        this.loadSwornTraitClash();
+    }
+
+    /** 結拜性格相剋表（sworn-personality-clash.json）；讀不到時沿用 GameSession 內建預設 */
+    private loadSwornTraitClash(): void {
+        resources.load('data/relationship/sworn-personality-clash', JsonAsset, (err, asset) => {
+            if (!err && asset) services().session.setSwornTraitClash(asset.json);
+        });
     }
 
     // ───────────────────────────── 建構 ─────────────────────────────
@@ -848,6 +856,7 @@ export class LifeProtoScene extends Component {
         return swornEntryState({
             leadId: session.leadGeneralId, targetId: generalId, state: session.swornState(), config: session.oathConfig,
             pairAffinity: (a, b) => session.pairAffinity(a, b), nameOf: (id) => this.nameOf(id),
+            personalityClash: session.swornTraitClash, personalityOf: (id) => session.personalityOfGeneral(id),
         }, this.t);
     }
 

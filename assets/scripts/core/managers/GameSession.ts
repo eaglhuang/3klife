@@ -106,6 +106,7 @@ import {
     cloneSwornState, emptySwornState, formPact, isEmptySwornState, normalizeSwornState, severTies,
     type FormPactResult, type SeverResult, type SwornState,
 } from '../systems/SwornPact';
+import { DEFAULT_SWORN_PERSONALITY_CLASH, isPersonalityClash, normalizeSwornPersonalityClash, type SwornPersonalityClashTable } from '../systems/SwornPersonalityClash';
 import { partingGiftClaim, type PartingGiftClaim } from '../systems/MercenaryParting';
 import { useTrialTicket, type TrialTicketRejectReason, type TrialTicketResult } from '../systems/MercenaryTrialTicket';
 import { createUpkeepState } from '../systems/MercenaryUpkeep';
@@ -1176,6 +1177,7 @@ export class GameSession implements AcademyRecordPort {
     private _oathConfig: OathConfig = DEFAULT_OATH_CONFIG;
     /** 桃園結義盟約與割袍斷義狀態（PROG-2-10207）；空狀態不寫存檔 */
     private _swornState: SwornState = emptySwornState();
+    private _swornTraitClash: SwornPersonalityClashTable = DEFAULT_SWORN_PERSONALITY_CLASH;
     /** 離隊留念禮物：換日結算時排入，隨後以 reward.claim 入帳（失敗只記警告） */
     private _pendingPartingClaims: PartingGiftClaim[] = [];
     /** 親子談話話題表（PROG-2-10070，延後載入） */
@@ -1594,6 +1596,20 @@ export class GameSession implements AcademyRecordPort {
         return this._oathConfig;
     }
 
+    /** 載入結拜性格相剋對應表（sworn-personality-clash.json 原始內容）；壞資料退回預設 */
+    public setSwornTraitClash(raw: unknown): void {
+        this._swornTraitClash = normalizeSwornPersonalityClash(raw);
+    }
+
+    public get swornTraitClash(): SwornPersonalityClashTable {
+        return this._swornTraitClash;
+    }
+
+    /** 武將性格四型（Loyal／Brave／Wise／Playful）；查無資料回傳 null */
+    public personalityOfGeneral(generalId: string): string | null {
+        return this._roster.getAll().find((g) => g.id === generalId)?.personality?.type ?? null;
+    }
+
     /** 盟約與割袍斷義狀態（唯讀複本） */
     public swornState(): SwornState {
         return cloneSwornState(this._swornState);
@@ -1610,7 +1626,10 @@ export class GameSession implements AcademyRecordPort {
      */
     public async formSwornPact(memberIds: readonly string[]): Promise<FormPactResult> {
         const season = this._clock.state.totalSeasonsElapsed;
-        const result = formPact(this._swornState, memberIds, season, (a, b) => this.pairAffinity(a, b), this._oathConfig);
+        const result = formPact(
+            this._swornState, memberIds, season, (a, b) => this.pairAffinity(a, b), this._oathConfig,
+            (a, b) => isPersonalityClash(this._swornTraitClash, this.personalityOfGeneral(a), this.personalityOfGeneral(b)),
+        );
         if (!result.ok) return result;
         this._swornState = result.state;
         const ids = result.pact.swornBrotherIds;

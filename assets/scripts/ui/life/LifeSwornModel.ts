@@ -7,6 +7,7 @@
  */
 import { activePactOf, checkPactFormation, type SwornState } from '../../core/systems/SwornPact';
 import type { OathConfig } from '../../core/systems/OathConfig';
+import { isPersonalityClash, type SwornPersonalityClashTable } from '../../core/systems/SwornPersonalityClash';
 
 export type SwornTranslate = (key: string, ...args: string[]) => string;
 
@@ -17,6 +18,9 @@ export interface SwornEntryContext {
     readonly config: OathConfig;
     readonly pairAffinity: (a: string, b: string) => number;
     readonly nameOf: (id: string) => string;
+    /** 性格相剋：兩者都給才檢查；缺省則不檢查性格 */
+    readonly personalityClash?: SwornPersonalityClashTable;
+    readonly personalityOf?: (id: string) => string | null;
 }
 
 export interface SwornEntryState {
@@ -32,9 +36,16 @@ export function swornEntryState(ctx: SwornEntryContext, t: SwornTranslate): Swor
     if (leadId === targetId) return { enabled: false, hint: t('life.sworn.hint.self') };
     const pact = activePactOf(ctx.state, leadId);
     if (pact && pact.swornBrotherIds.includes(targetId)) return { enabled: false, hint: t('life.sworn.hint.already', ctx.nameOf(targetId)) };
-    const check = checkPactFormation(ctx.state, [leadId, targetId], ctx.pairAffinity, ctx.config);
+    const table = ctx.personalityClash;
+    const personalityOf = ctx.personalityOf ?? (() => null);
+    const clash = table ? (a: string, b: string) => isPersonalityClash(table, personalityOf(a), personalityOf(b)) : undefined;
+    const check = checkPactFormation(ctx.state, [leadId, targetId], ctx.pairAffinity, ctx.config, clash);
     if (check.ok) return { enabled: true, hint: '' };
     switch (check.reason) {
+        case 'personality-clash': return {
+            enabled: false,
+            hint: t('life.sworn.hint.personality', t(`life.sworn.trait.${personalityOf(leadId)}`), t(`life.sworn.trait.${personalityOf(targetId)}`)),
+        };
         case 'already-in-pact': return { enabled: false, hint: t('life.sworn.hint.in_pact', ctx.nameOf(check.a ?? leadId)) };
         case 'severed-pair': return { enabled: false, hint: t('life.sworn.hint.severed', ctx.nameOf(targetId)) };
         case 'affinity-too-low': return {
