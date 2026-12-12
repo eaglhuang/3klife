@@ -183,8 +183,6 @@ import { GeneralJournalController } from '../core/GeneralJournalController';
 import { BattleReviewController } from '../core/BattleReviewController';
 import { TournamentPanelController, tournamentSeasonCardLines } from '../core/TournamentPanelController';
 import { extremeRewardToast, extremeTaskFlowView } from '../core/ExtremeTaskPanelController';
-import { WishAltarController, WISH_ALTAR_SLOTS } from '../core/WishAltarController';
-import { SPEED_CARD_PRICE } from '../../core/systems/WishPool';
 import { dispatchClickMessage, dispatchSettleToast } from '../../core/systems/DispatchCatalog';
 
 /** 倉庫擴容費用：規格（doc_spec_0017）只寫「付費或任務解鎖」，暫定每次 5000 黃金 */
@@ -233,7 +231,6 @@ import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantRe
 import { claimToddlerBond, normalizeToddlerPool, TODDLER_POOL_JSON } from '../../core/fun/FunToddlerBark';
 import { oathGiftLine } from '../../core/systems/BloodlineOathGift';
 import { oathMatchmakerBonus, oathMatchmakerLine } from '../../core/systems/MarriageOathMatchmaker';
-import { OpeningOfferPopupController } from '../core/OpeningOfferPopupController';
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
@@ -246,7 +243,6 @@ import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnaps
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { buildChronicleDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
-import { parseOpeningOfferTable } from '../../core/systems/OpeningOffer';
 import { SeasonPassController } from '../core/SeasonPassController';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
 import type { AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
@@ -320,7 +316,7 @@ import { validateSupportPool } from '../../core/systems/SupportPoolValidator';
 import type { DomesticTaskId } from '../../core/systems/DomesticTasks';
 import { domesticAssignmentFor } from '../../core/systems/SpiritMcqRules';
 import { isDescendant } from '../../core/systems/ChildMagistrate';
-import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET, ITEM_WISH_SPEED_CARD } from '../../core/systems/PlayerInventory';
+import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET } from '../../core/systems/PlayerInventory';
 import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
 import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
@@ -422,7 +418,7 @@ import { isDevToolEnabled } from '../../core/dev/DevToolGate';
 import { attachCurrencyCheatPanel, detachCurrencyCheatPanel, detachRosterClearButton, ensureGlobalDevOverlay, refreshCurrencyDisplay, showGachaInfoModal } from '../dev/GachaDevOverlay';
 import { DAILY_REPORT_MAX_LINES, DailyReportController } from '../core/DailyReportController';
 import { applyNewsAvatars } from '../core/DailyReportAvatarView';
-import { dailySubsidyText, economySubsidyBannerText } from '../core/DailySubsidyNotice';
+import { dailySubsidyText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
 import { applyLobbyHonorWallEntry } from '../components/LobbyEntryButtons';
@@ -447,6 +443,7 @@ import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/Annu
 import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, EXPERT_VIEW_NODE_NAME, EXPERT_VIEW_ON_LINE, EXPERT_VIEW_OFF_LINE, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
 import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
 import { LobbyShopPanels } from './lobby/LobbyShopPanels';
+import { LobbyWishOfferPanels } from './lobby/LobbyWishOfferPanels';
 import { LobbyBagPanels } from './lobby/LobbyBagPanels';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
@@ -529,7 +526,6 @@ export class LobbyScene extends Component {
     private readonly _academyLines = new AcademyLineBank(createResourcesLifeSkillLineLoader(), Math.random, ACADEMY_LINES_PATH);
     /** 祠堂聲望畫面（PROG-2-1958） */
     private _clanShrine: ClanShrineController<UIScreenPreviewHost> | null = null;
-    private _openingOfferPopup: OpeningOfferPopupController<UIScreenPreviewHost> | null = null;
     private _seasonEventPopup: SeasonEventPopupController<UIScreenPreviewHost> | null = null;
     /** 武將信箱面板（PROG-2-9150）：右上角入口＋請求列表 */
     private _mindPanel: MindRequestPanel | null = null;
@@ -587,8 +583,6 @@ export class LobbyScene extends Component {
     private _journalHubReturn = false;
     private _battleReviewHost: UIScreenPreviewHost | null = null;
     private _tournament: TournamentPanelController | null = null;
-    private _wishAltar: WishAltarController | null = null;
-    private _wishAltarHost: UIScreenPreviewHost | null = null;
     private _tournamentHost: UIScreenPreviewHost | null = null;
     /** 登入讀檔時擷取的未讀日報／晨報；面板掛好後開啟（PROG-2-1192） */
     private _dailyReport: DailyReportController | null = null;
@@ -684,6 +678,20 @@ export class LobbyScene extends Component {
         showNotOpenYet: () => this._showNotOpenYet(),
         pickGeneral: (onPick) => { this._pickGeneralForItemBag(onPick); },
         applyFramePortraits: (binder, prefix, keys, nodeIds, spec, fillSilhouette) => this._applyFramePortraits(binder, prefix, keys, nodeIds, spec, fillSilhouette),
+    });
+    private readonly _wishOffer = new LobbyWishOfferPanels({
+        mountPreviewScreenHost: (hostName, screenId, bindings, retain) => this._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+        bringNodeToFront: (node) => this._bringNodeToFront(node),
+        refreshWalletPreviewState: () => this._refreshWalletPreviewState(),
+        canRetainFlowHosts: () => this._canRetainFlowHosts(),
+        closeJournalHubChild: (child) => this._closeJournalHubChild(child),
+        hideHallBubble: () => { this._lobbyHall?.hideBubble(); },
+        refreshLobbyHallAltar: () => this._refreshLobbyHallAltar(),
+        isReady: () => this._ready,
+        addSessionUnsubscriber: (unsubscribe) => { this._sessionEventUnsubscribers.push(unsubscribe); },
+        gems: () => this._localGachaService.getCurrencyAmount('gems'),
+        spendGems: (amount) => this._localGachaService.spendCurrency('gems', amount),
+        grantItem: (itemId, quantity, source) => services().session.addItem(itemId, quantity, source),
     });
     private readonly _codex = new LobbyCodexPanels({
         mountPreviewScreenHost: (hostName, screenId, bindings, retain) => this._mountPreviewScreenHost(hostName, screenId, bindings, retain),
@@ -1129,7 +1137,7 @@ export class LobbyScene extends Component {
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
         this._openDailyReportIfPending();
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
-        const offerPopup = this._openingOfferPopup;
+        const offerPopup = this._wishOffer.openingOfferPopup;
         if (offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
         ensureGlobalDevOverlay(this._localGachaService, undefined, () => { PlayerRosterService.clear(); }, () => {
             this._refreshWalletPreviewState();
@@ -1518,41 +1526,7 @@ export class LobbyScene extends Component {
      * 教學戰打完才出；讀檔進大廳與每場戰鬥結算後各檢查一次。只記錄回應，不收款。
      */
     private async _mountOpeningOffer(): Promise<void> {
-        let table = null;
-        try {
-            const raw = await services().resource.loadJson<unknown>('data/opening-offers', { tags: ['LobbyScene'] });
-            const parsed = parseOpeningOfferTable(raw);
-            table = parsed.ok ? parsed.table : null;
-        } catch {
-            table = null;
-        }
-        if (!table) return;
-        const offers = table;
-        const popup = new OpeningOfferPopupController<UIScreenPreviewHost>({
-            mountHost: (bindings) => this._mountPreviewScreenHost('OpeningOfferHost', 'opening-offer-screen', bindings, false),
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
-            next: (now) => services().session.nextOpeningOffer(offers, isTutorialBattle(services().session.clearedStageIds), now),
-            resolve: async (offerId, outcome, now) => {
-                const session = services().session;
-                const ok = session.resolveOpeningOffer(offers, offerId, outcome, now);
-                if (ok) await session.save().catch(() => undefined);
-                return ok;
-            },
-            now: () => Date.now(),
-            // 大廳載入完成（_ready 在 SceneLoadProgress.complete() 前設定）才允許開窗，避免黑畫面載入中跳出
-            isReady: () => this._ready,
-            toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
-        });
-        await popup.mount();
-        this._openingOfferPopup = popup;
-        const check = (): void => {
-            if (popup.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
-        };
-        this._sessionEventUnsubscribers.push(
-            services().event.on(GAME_SESSION_EVENTS.BattleSettled, check),
-            services().event.on(GAME_SESSION_EVENTS.Loaded, check),
-        );
-        check();
+        await this._wishOffer.mountOpeningOffer();
     }
 
     /** 換季武將性格事件彈窗（LOOP-01，PROG-2-2201）：手動換季、快進結束與讀檔後對齊本季待回應事件 */
@@ -3123,7 +3097,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnOpenGeneralJournal', handler: () => { this._openFromJournalHub(() => this.openGeneralJournal(), this._generalJournalHost); } },
             { buttonId: 'btnOpenBattleReview', handler: () => { this._openFromJournalHub(() => this._openBattleReview(), this._battleReviewHost); } },
             { buttonId: 'btnOpenTournament', handler: () => { this._openFromJournalHub(() => this._openTournament(), this._tournamentHost); } },
-            { buttonId: 'btnOpenWishAltar', handler: () => { this._openFromJournalHub(() => this._openWishAltar(), this._wishAltarHost); } },
+            { buttonId: 'btnOpenWishAltar', handler: () => { this._openFromJournalHub(() => this._openWishAltar(), this._wishOffer.wishAltarHost); } },
             { buttonId: 'btnPrevDispatchGeneral', handler: () => { this._journalHub?.cyclePick(-1); this._openJournalHub(); } },
             { buttonId: 'btnNextDispatchGeneral', handler: () => { this._journalHub?.cyclePick(1); this._openJournalHub(); } },
             ...Array.from({ length: DISPATCH_MAX_ROWS }, (_, i) => ({ buttonId: `dispatchRow${i}`, handler: () => { this._onClickDispatchRow(i); } })),
@@ -3377,59 +3351,15 @@ export class LobbyScene extends Component {
 
     /** 大廳許願祭壇（doc_spec_0002 §E-7，PROG-2-1199）：入口暫放晨報派遣板；許願／加速／領取成功後存檔 */
     private async _mountWishAltar(): Promise<void> {
-        const altar = new WishAltarController({
-            now: () => Date.now(),
-            pool: () => services().session.wishPool,
-            speedCards: () => services().session.itemCount(ITEM_WISH_SPEED_CARD),
-            startWish: (itemId, nowMs) => services().session.startWish(itemId, nowMs),
-            speedUp: (wishId, cards, nowMs) => services().session.speedUpWish(wishId, cards, nowMs),
-            // 加速卡可用玉買（SPEED_CARD_PRICE 玉／張）；addItem 在第一個 await 前就改好背包，接著 speedUp 馬上看得到卡
-            gems: () => this._localGachaService.getCurrencyAmount('gems'),
-            buyCard: () => {
-                if (!this._localGachaService.spendCurrency('gems', SPEED_CARD_PRICE)) return false;
-                void services().session.addItem(ITEM_WISH_SPEED_CARD, 1, 'SHOP');
-                this._refreshWalletPreviewState();
-                return true;
-            },
-            claim: (nowMs) => services().session.claimWishes(nowMs),
-            subsidyBanner: (nowMs) => economySubsidyBannerText(services().session.dailySubsidy, nowMs),
-        });
-        this._wishAltar = altar;
-        const afterAction = (ok: boolean): void => {
-            if (ok) void services().session.save().catch(() => undefined);
-            this._refreshWishAltar();
-        };
-        const slotHandlers = Array.from({ length: WISH_ALTAR_SLOTS }, (_, i) => ({ buttonId: `waSlot${i}`, handler: () => { afterAction(altar.tapSlot(i)); } }));
-        this._wishAltarHost = await this._mountPreviewScreenHost('WishAltarHost', 'wish-altar-screen', [
-            { buttonId: 'btnClose', handler: () => { this._closeJournalHubChild(this._wishAltarHost); } },
-            { buttonId: 'btnPrevItem', handler: () => { altar.prevItem(); this._refreshWishAltar(); } },
-            { buttonId: 'btnNextItem', handler: () => { altar.nextItem(); this._refreshWishAltar(); } },
-            { buttonId: 'btnWish', handler: () => { afterAction(altar.wish()); } },
-            { buttonId: 'btnClaim', handler: () => { afterAction(altar.claim()); } },
-            ...slotHandlers,
-        ], this._canRetainFlowHosts());
-        this._wishAltarHost.node.active = false;
+        await this._wishOffer.mountWishAltar();
     }
 
     private _openWishAltar(): void {
-        this._lobbyHall?.hideBubble();
-        const host = this._wishAltarHost;
-        if (!host || !this._wishAltar) {
-            return;
-        }
-        this._wishAltar.reset();
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshWishAltar();
+        this._wishOffer.openWishAltar();
     }
 
     private _refreshWishAltar(): void {
-        const binder = this._wishAltarHost?.binder;
-        if (!binder || !this._wishAltar) {
-            return;
-        }
-        applyFlowView(binder, this._wishAltar.getFlowView());
-        this._refreshLobbyHallAltar();
+        this._wishOffer.refreshWishAltar();
     }
 
     /** 幕府大廳祭壇面板（UI-2-0154）：顯示許願池即時狀態；開大廳與許願祭壇操作後刷新 */
@@ -6145,7 +6075,7 @@ export class LobbyScene extends Component {
     private _secondaryOverlayHosts(): Array<UIScreenPreviewHost | null> {
         return [
             this._hallBoardHost,
-            this._wishAltarHost,
+            this._wishOffer.wishAltarHost,
             this._rivalHost,
             this._domesticHost,
             this._nurtureFlowHost,
