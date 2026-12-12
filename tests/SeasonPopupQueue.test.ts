@@ -7,6 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import {
     SEASON_POPUP_ORDER, SEASON_POPUP_SKIPPABLE, SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, skipButtonNeedsRaise, type SeasonPopupKind,
 } from '../assets/scripts/core/systems/SeasonPopupQueue';
@@ -149,7 +150,7 @@ export function createSeasonPopupQueueSuite(): TestSuite {
     suite.test('略過全部鈕接線：彈窗開啟後與新增子節點時都會拉回最上層', () => {
         const root = path.resolve(__dirname, '..');
         const button = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonPopupSkipButton.ts'), 'utf8');
-        const lobby = fs.readFileSync(path.join(root, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(/host\.on\(Node\.EventType\.CHILD_ADDED, this\.raise, this\)/.test(button), '按鈕要監聽宿主新增子節點');
         assert.isTrue(/host\.off\(Node\.EventType\.CHILD_ADDED|_host\.off\(Node\.EventType\.CHILD_ADDED/.test(button), '銷毀時要解除監聽');
         assert.isTrue(/const stepDone = runStep\(entry\.kind\);[\s\S]{0,200}this\._seasonSkipButton\.raise\(\);/.test(lobby), '佇列每則彈窗開啟後要再拉回按鈕');
@@ -174,7 +175,7 @@ export function createSeasonPopupQueueSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 接線：輪到 lord-visit 呼叫宿主 showPending，並用 hasPending 決定要不要排', () => {
-        const lobby = fs.readFileSync(path.join(path.resolve(__dirname, '..'), 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(/kind === 'lord-visit'[\s\S]{0,200}showPending\(\)/.test(lobby));
         assert.isTrue(/showLordVisit: this\._lordInteractionHost\?\.hasPending\(\) === true/.test(lobby));
     });

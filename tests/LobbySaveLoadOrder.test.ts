@@ -8,11 +8,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 export function createLobbySaveLoadOrderSuite(): TestSuite {
     const suite = new TestSuite('LobbySaveLoadOrder');
 
     suite.test('LobbyScene.start 先 services().initialize() 再讀存檔', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         const start = src.indexOf('async start()');
         const init = src.indexOf('services().initialize(', start);
         const load = src.indexOf('this._loadPlayerSave()', start);

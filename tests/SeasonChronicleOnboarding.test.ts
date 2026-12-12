@@ -9,6 +9,7 @@ import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { LobbyOpeningPanels, type LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../assets/scripts/ui/core/SeasonChroniclePopupController';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 async function fixture(returning = false) {
     const context = { openingUiReady: false, openingInProgress: !returning,
         onboarding: { nextIndex: returning ? 3 : 0 }, openingLetter: { seen: returning } };
@@ -160,7 +161,7 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
         assert.equals(1, f.opened());
     });
     suite.test('場景接線：自動首登與手動開窗共用守衛，開場完成及面板退場都會重查', () => {
-        const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const scene = readLobbySceneSources();
         const panels = readFileSync(join(__dirname, '../assets/scripts/ui/core/LobbyOpeningPanels.ts'), 'utf8');
         assert.contains(scene, 'private _openingUiReady = false');
         assert.contains(scene, 'canOpen: () => canShowSeasonChronicle(');

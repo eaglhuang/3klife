@@ -6,6 +6,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { buildSpiritCodexTexts, SPIRIT_CODEX_TEXT_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/SpiritCodexController';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -49,7 +50,7 @@ export function createSpiritCodexLayoutSuite(): TestSuite {
         const ids = new Set<string>();
         collect(hub.root as never, ids, new Set<string>());
         assert.isTrue(ids.has('btnCatGenerals'));
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('spiritCodex: () => { void this._openSpiritCodex(); }'));
     });
 
