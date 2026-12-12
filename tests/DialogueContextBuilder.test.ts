@@ -342,7 +342,7 @@ export function createDialogueRequesterSuite(): TestSuite {
         assert.equals('老夫', elder.request.selfPronoun);
         assert.equals('我', kid.request.selfPronoun);
         assert.equals('某', none.request.selfPronoun, '缺性別年齡視為男成年');
-        assert.equals(undefined, none.request.age);
+        assert.equals(30, none.request.age, '缺年齡送成年代表值 30（年齡段入鍵，PROG-2-11661）');
         assert.equals(4, new Set([male.cacheKey, female.cacheKey, elder.cacheKey, kid.cacheKey]).size, '四種聲線快取鍵各不同');
         assert.equals(male.cacheKey, none.cacheKey, '男成年與缺值同鍵');
     });
