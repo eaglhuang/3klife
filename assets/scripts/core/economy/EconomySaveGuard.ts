@@ -23,6 +23,7 @@ export interface SaveGuardOptions {
 
 const LIFE_WORKS_KEY = 'lifeWorks';
 const PRACTICE_QUOTA_KEY = '__practiceQuota';
+const TEA_BREW_KEY = '__teaBrew';
 
 const defaultWarn = (message: string): void => console.warn(message);
 
@@ -154,7 +155,7 @@ export function guardLifeSkillsSave(raw: unknown, opts: SaveGuardOptions = {}): 
     const warn = opts.warn ?? defaultWarn;
     const out: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(raw)) {
-        if (key === LIFE_WORKS_KEY || key === PRACTICE_QUOTA_KEY) {
+        if (key === LIFE_WORKS_KEY || key === PRACTICE_QUOTA_KEY || key === TEA_BREW_KEY) {
             out[key] = value;
             continue;
         }

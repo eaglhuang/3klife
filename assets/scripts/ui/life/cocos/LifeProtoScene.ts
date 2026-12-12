@@ -80,6 +80,12 @@ import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
 import { LifeTeaPanel } from './LifeTeaPanel';
+import teaJson from '../../../../resources/data/life/tea-brewing.json';
+import { applyTeaInvite, type TeaInviteConfig } from '../LifeTeaInviteModel';
+import { isFirstTeaBrew } from '../../../core/life/LifeTeaBrewSave';
+import { FriendshipService } from '../../../core/services/FriendshipService';
+import type { GiftTag } from '../../../core/dialogue/GiftReactionService';
+import type { TeaRating } from '../../../core/systems/life/TeaBrewing';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -1246,7 +1252,33 @@ export class LifeProtoScene extends Component {
         if (this.node.getChildByName(TEA_PANEL)) return;
         const root = newUiNode(TEA_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
-        root.addComponent(LifeTeaPanel).open({ t: this.t, onClose: () => undefined });
+        // 在場的人＝茶館（mkt_teahouse）裡已到位的武將；存檔的泡茶次數決定是否給新手保底
+        const guests = this.actors
+            .filter((a) => a.arrived && a.sceneId === 'mkt_teahouse')
+            .map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) }));
+        const session = services().session;
+        root.addComponent(LifeTeaPanel).open({
+            t: this.t, onClose: () => undefined,
+            isFirstBrew: isFirstTeaBrew(session.teaBrew),
+            guests,
+            onBrewed: () => session.recordTeaBrew(),
+            onInvite: (guestId, rating) => this.inviteTea(guestId, rating),
+        });
+    }
+
+    /** 泡完茶請在場武將喝：好感依茶的評等與他對茶的喜好算，反應台詞走送禮反應檔（找不到退回好感數字） */
+    private async inviteTea(guestId: string, rating: TeaRating): Promise<string> {
+        const cfg = (teaJson as unknown as { invite: TeaInviteConfig }).invite;
+        const tag = cfg.tag as GiftTag;
+        const i18n = services().i18n;
+        const source = services().dialogue.giftReactionSource(() => i18n.currentLocale);
+        await source.ensureTag(tag);
+        const res = applyTeaInvite({
+            levelOf: (id) => source.levelOf(id, tag),
+            pickLine: (id, level) => source.pick(id, tag, level)?.text ?? null,
+            addFriendship: (id, delta, reason) => { FriendshipService.getInstance().add(id, delta, reason); },
+        }, guestId, rating, cfg);
+        return res.line ?? this.t('life.tea.invite.thanks', String(res.delta));
     }
 
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
