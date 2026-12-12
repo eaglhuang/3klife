@@ -57,6 +57,7 @@ import {
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
 import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
+import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTrainBreakthrough';
 import { resolveRivalExam, withRivalWinRecorded, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { isCourseBiasAvailable } from '../../core/systems/nurture/AcademyHouseLearning';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
@@ -806,6 +807,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             childAge: Math.floor(child.age ?? 0),
             eventChains: true,
             gamble: true,
+            breakthrough: true,
             hintTacticIds: hintCandidatesFromCards(cards),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
@@ -1193,6 +1195,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._reportInheritDraws(before.committed, next);
             this._reportGamble(next);
+            this._reportBreakthrough(next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
                 this._mode = 'settling';
@@ -1283,6 +1286,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** 這回合訓練觸發頓悟：跳提示（依科目的台詞＋這次多拿的成長）；沒觸發不說 */
+    private _reportBreakthrough(next: Readonly<AcademyStateSnapshot>): void {
+        const fx = next.lastTrainFx;
+        if (!fx?.breakthrough) return;
+        const lines = trainBreakthroughStatLines(fx.stat, this._lineLocale());
+        const line = lines.length > 0 ? lines[fx.breakthrough.lineIndex % lines.length] : '';
+        this._deps.toast(`${line}（+${fx.breakthrough.extraGain}）`);
+    }
 
     private _lineLocale(): AcademyLineLocale {
         const raw = this._deps.locale?.() ?? '';

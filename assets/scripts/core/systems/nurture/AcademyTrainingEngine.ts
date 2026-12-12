@@ -76,6 +76,7 @@ import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
+import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
@@ -174,6 +175,8 @@ export interface AcademyAdmission {
     eventChains?: boolean;
     /** 這一局開賭一把事件（每季至多一則，二選一）；缺值＝不開 */
     gamble?: boolean;
+    /** 這一局開頓悟（訓練時低機率爆發，當次成長加倍）；缺值＝不開 */
+    breakthrough?: boolean;
 }
 
 // 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
@@ -234,6 +237,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         seasonEventDoneIds: [],
         ...(admission.eventChains ? { eventChainTriggered: [] } : {}),
         ...(admission.gamble ? { gambleBigWinCount: 0, gambleDoneIds: [], gambleSeasonsDrawn: [] } : {}),
+        ...(admission.breakthrough ? { breakthroughCount: 0 } : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
@@ -877,10 +881,30 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         state.rainbowLastTurn = { ...(state.rainbowLastTurn ?? {}), [target]: state.currentTurn };
         state.rainbowTotalCount = (state.rainbowTotalCount ?? 0) + 1;
     }
+    const streak = state.trainStreakStat === target ? (state.trainStreakCount ?? 0) + 1 : 1;
+    state.trainStreakStat = target;
+    state.trainStreakCount = streak;
+    let breakthrough: IAcademyTrainFx['breakthrough'];
+    let totalGain = gain;
+    if (!failed && state.breakthroughCount !== undefined) {
+        const bondMax = bonds.reduce((m, b) => Math.max(m, b.after), 0);
+        const seed = `${state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`}|bt|${state.currentTurn}`;
+        const roll = rollBreakthrough({ mood: clampMood(state.mood), bondMax, sameStatStreak: streak }, seed);
+        if (roll.triggered) {
+            // 多個加成只取最大、不相乘：頓悟的倍率只吃不含教官／彩圈加成的基礎收益，
+            // 最後取「彩圈加成後的收益」與「頓悟加倍後的收益」較大者
+            const plain = trainSuccessGain(state, target, trainBonusPct(state, result.statBonusPct, 0));
+            const boosted = Math.max(gain, applyBreakthroughGrowth(plain, roll));
+            const extraGain = addAcademyStatCapped(state.stats, target, boosted - gain);
+            state.breakthroughCount += 1;
+            breakthrough = { extraGain, lineIndex: state.currentTurn };
+            totalGain = gain + extraGain;
+        }
+    }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
         stat: target,
-        gain,
+        gain: totalGain,
         rainbow: !failed && station.rainbowCount > 0,
         rainbowCount: failed ? 0 : station.rainbowCount,
         mentorIds: station.mentors.map((m) => m.id),
@@ -889,6 +913,7 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         bonusPct: station.bonusPct,
         bondChanges: bonds,
         resonance,
+        ...(breakthrough ? { breakthrough } : {}),
     };
     return { resonance, mentor: leadMentorEffect(station, bonds, target, failed), failed, fx };
 }
