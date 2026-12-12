@@ -31,7 +31,15 @@ export type VectorShapeId =
     | 'jade_block' | 'jade_speck'
     | 'paper_screen' | 'pulp_vat' | 'water_drop' | 'paper_sheet'
     | 'steamer' | 'dough' | 'hand' | 'mold' | 'press_plate' | 'drop' | 'jar' | 'bubble' | 'salt_spoon'
-    | 'noodle' | 'beat_bar' | 'flour' | 'spatula' | 'medicine_pot';
+    | 'noodle' | 'beat_bar' | 'flour' | 'spatula' | 'medicine_pot'
+    | 'horse' | 'brush' | 'sweat'
+    | 'seedling' | 'paddy_cell'
+    | 'prey' | 'grass_tuft' | 'footprint' | 'bow' | 'leaf'
+    | 'log' | 'axe' | 'chip'
+    | 'smoker' | 'hive' | 'honey_drip' | 'honeycomb'
+    | 'basket'
+    | 'star_point' | 'constellation_line' | 'cloud' | 'star_chart'
+    | 'boat' | 'dock' | 'whirlpool' | 'pole' | 'splash';
 
 export type ArtSource = 'existing' | 'vector';
 
@@ -68,7 +76,7 @@ export interface PlayControl {
     readonly tint?: PartTint;
 }
 
-export type PartTint = 'none' | 'good' | 'ok' | 'bad' | 'hot' | 'cold' | 'black' | 'white' | 'green' | 'oolong' | 'black_tea' | 'gold' | 'item0' | 'item1' | 'item2' | 'item3' | 'item4';
+export type PartTint = 'none' | 'gray' | 'good' | 'ok' | 'bad' | 'hot' | 'cold' | 'black' | 'white' | 'green' | 'oolong' | 'black_tea' | 'gold' | 'item0' | 'item1' | 'item2' | 'item3' | 'item4';
 
 /** 畫面上某個圖案這一幀的狀態 */
 export interface PartState {
