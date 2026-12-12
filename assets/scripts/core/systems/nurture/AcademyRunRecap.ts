@@ -34,6 +34,10 @@ export interface AcademyRunRecapInput {
     readonly midtermPerfect: boolean;
     /** 整學年是否零失敗訓練 */
     readonly flawlessYear: boolean;
+    /** 整學年沒有任何外出（呼叫端由外出紀錄推得）；省略視為 false */
+    readonly neverOuting?: boolean;
+    /** 所有賭一把的選項都大成功（呼叫端由賭局紀錄推得）；省略視為 false */
+    readonly gambleAllWon?: boolean;
 }
 
 export interface AcademyRunRecapCard {
@@ -53,9 +57,12 @@ interface RatingText {
     readonly noTitle: AcademyRecapLocalized;
 }
 
-interface ClosingEntry {
+/** 總評台詞的適用範圍：指定評級，或 'any'（特徵型，不分評級） */
+export type AcademyRecapClosingGrade = AcademyGrade | 'any';
+
+export interface ClosingEntry {
     readonly id: string;
-    readonly grade: AcademyGrade;
+    readonly grade: AcademyRecapClosingGrade;
     readonly requires: readonly string[];
     readonly text: AcademyRecapLocalized;
 }
@@ -93,20 +100,32 @@ export function academyRunRecapTraits(input: AcademyRunRecapInput): string[] {
     if (input.flawlessYear) traits.push('flawlessYear');
     if (input.midtermPerfect) traits.push('midtermPerfect');
     if (input.rival?.result === 'win') traits.push('rivalWon');
+    if (input.neverOuting) traits.push('neverOuting');
+    if (input.gambleAllWon) traits.push('gambleAllWon');
     return traits;
 }
 
-/** 依固定順序挑總評台詞：同評級中，第一條條件全部命中的台詞勝出；最後一條一定是無條件的預設句。 */
+/**
+ * 依固定順序挑總評台詞，優先序如下（無隨機）：
+ * 1. 同評級、有條件、條件全中的台詞（flawless／rival／midterm 等）
+ * 2. 特徵型台詞（grade 為 'any'，如 neverOuting、gambleAllWon）
+ * 3. 同評級的無條件預設句：一個評級有 6 句，依 seed 取模挑一句，同樣的 seed 永遠同一句。
+ */
 export function pickAcademyRunRecapClosing(
     grade: AcademyGrade,
     traits: readonly string[],
     config: RecapConfig = ACADEMY_RUN_RECAP_CONFIG,
+    seed = 0,
 ): ClosingEntry {
-    const hit = config.closing.find(
-        (entry) => entry.grade === grade && entry.requires.every((req) => traits.includes(req)),
-    );
-    if (!hit) throw new Error(`academy-run-recap: 找不到 ${grade} 級的預設總評台詞`);
-    return hit;
+    const met = (entry: ClosingEntry) => entry.requires.every((req) => traits.includes(req));
+    const specific = config.closing.find((e) => e.grade === grade && e.requires.length > 0 && met(e));
+    if (specific) return specific;
+    const trait = config.closing.find((e) => e.grade === 'any' && met(e));
+    if (trait) return trait;
+    const defaults = config.closing.filter((e) => e.grade === grade && e.requires.length === 0);
+    if (defaults.length === 0) throw new Error(`academy-run-recap: 找不到 ${grade} 級的預設總評台詞`);
+    const index = Math.floor(Math.abs(seed)) % defaults.length;
+    return defaults[index];
 }
 
 function fill(template: string, vars: Readonly<Record<string, string>>): string {
@@ -170,7 +189,9 @@ export function buildRunRecap(
         ? fill(config.rival[input.rival.result][lang], { rival: input.rival.name[lang] })
         : config.rival.none[lang];
 
-    const closing = pickAcademyRunRecapClosing(input.grade, traits, config);
+    // 預設句的挑選種子取本局數值（最高屬性值＋師恩），同一局永遠同一句
+    const seed = input.topStat.value + input.mentorGratitude;
+    const closing = pickAcademyRunRecapClosing(input.grade, traits, config, seed);
 
     return {
         grade: input.grade,
