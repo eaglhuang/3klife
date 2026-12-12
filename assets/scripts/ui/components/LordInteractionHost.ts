@@ -24,8 +24,6 @@ export interface LordInteractionHostBinding {
     isBlocked?: () => boolean;
     /** 其他由 UIManager 管理的彈窗是否開著（例如 SeasonReport）；預設讓位判斷會一併參考（PROG-2-11844） */
     isManagedPopupOpen?: () => boolean;
-    /** 新手首年期間不顯示來訪面板（PROG-2-11844） */
-    isFirstYearTutorial?: () => boolean;
 }
 
 /**
@@ -60,7 +58,7 @@ export class LordInteractionHost extends Component {
         if (!this.panel) this.panel = mountLordInteractionPanelRuntime(this.node);
         const panelNode = this.panel.node;
         panelNode.active = false;
-        const isBlocked = binding.isBlocked ?? (() => (binding.isFirstYearTutorial?.() ?? false) || (binding.isManagedPopupOpen?.() ?? false) || this.defaultBlocked());
+        const isBlocked = binding.isBlocked ?? (() => (binding.isManagedPopupOpen?.() ?? false) || this.defaultBlocked());
         this._gate = new LordInteractionGate(isBlocked, (visible) => {
             if (panelNode.isValid) panelNode.active = visible;
             if (visible) this.bringToFront();

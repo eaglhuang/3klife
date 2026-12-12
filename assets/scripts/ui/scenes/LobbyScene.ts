@@ -381,7 +381,6 @@ import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetServ
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
 import { planPopupsAboveHall } from './LobbyPopupLayer';
-import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { LordInteractionHost } from '../components/LordInteractionHost';
 import { LordLineService } from '../../core/dialogue/LordLineService';
@@ -3687,9 +3686,8 @@ export class LobbyScene extends Component {
                 }
                 return best?.id ?? null;
             },
-            // PROG-2-11844：季報開著、或新手首年期間，來訪面板不顯示（避免疊在小報／季報上擋住關閉鈕）
+            // PROG-2-11844：季報開著時，來訪面板不顯示（避免疊在小報／季報上擋住關閉鈕）
             isManagedPopupOpen: () => services().ui.isOpen(UIID.SeasonReport),
-            isFirstYearTutorial: () => isLobbyFirstYearTutorial(services().session),
         });
     }
 
