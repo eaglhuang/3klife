@@ -1,12 +1,13 @@
 ---
 id: PROG-2-12131
 title: 糧倉換糧改讀 grain-exchange 季節兌換表（只做邏輯，不改畫面）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
 started_at: 2026-12-12T19:13:00+08:00
 doc_id: pending
+notes: 季末食材換糧草改讀 grain-exchange.provisional.json（依剛結束季取 grainBySeason），表缺或該成品無值沿用舊公式；只改邏輯；單元測試 tests/GrainExchangeTable.test.ts（GRAINEX）。
 ---
 
 # PROG-2-12131 糧倉換糧改讀 grain-exchange 季節兌換表
