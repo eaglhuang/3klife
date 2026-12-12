@@ -6710,5 +6710,16 @@
   "life.street.chat.0": "今日は通りが賑やかだね。",
   "life.street.chat.1": "茶館で一息つかない？",
   "life.street.chat.2": "最近、何か面白い話はある？",
-  "life.street.chat.3": "散歩もいいね。いい天気だ。"
+  "life.street.chat.3": "散歩もいいね。いい天気だ。",
+  "life.granary.entry": "穀倉",
+  "life.granary.title": "穀倉",
+  "life.granary.close": "出る",
+  "life.granary.food": "府庫の糧 {0}／{1}",
+  "life.granary.empty": "換えられる食品の在庫がありません。",
+  "life.granary.unavailable": "穀倉は今使えません。",
+  "life.granary.row": "所持 {0}、1個で糧 {1}",
+  "life.granary.one": "1個換える",
+  "life.granary.all": "全部換える",
+  "life.granary.done": "{0}個を換えて糧 {1} を得た。",
+  "life.granary.failed": "交換できませんでした。"
 }

@@ -6710,5 +6710,16 @@
   "life.street.chat.0": "今天街上人真多。",
   "life.street.chat.1": "要不要去茶館坐坐？",
   "life.street.chat.2": "最近有什麼新鮮事嗎？",
-  "life.street.chat.3": "逛逛也好，天氣不錯。"
+  "life.street.chat.3": "逛逛也好，天氣不錯。",
+  "life.granary.entry": "糧倉",
+  "life.granary.title": "糧倉",
+  "life.granary.close": "離開",
+  "life.granary.food": "府庫糧草 {0}／{1}",
+  "life.granary.empty": "庫房沒有可換糧草的食物成品。",
+  "life.granary.unavailable": "糧倉暫時無法使用。",
+  "life.granary.row": "持有 {0}，每件換 {1} 糧",
+  "life.granary.one": "換 1",
+  "life.granary.all": "全換",
+  "life.granary.done": "換了 {0} 件，得糧草 {1}。",
+  "life.granary.failed": "兌換沒成功。"
 }
