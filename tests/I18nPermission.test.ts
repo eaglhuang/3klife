@@ -9,6 +9,8 @@ const perm = require('../tools_node/i18n-permission-check') as {
     loadPolicy: (root: string) => { translationManagers: { actors: string[]; branchPrefixes: string[] } };
 };
 // eslint-disable-next-line @typescript-eslint/no-require-imports
+const baseRef = require('../tools_node/i18n-base-ref') as { resolveBaseRef: (root: string, explicit?: string) => string };
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require('path') as typeof import('path');
 
 const policy = {
@@ -48,6 +50,11 @@ export function createI18nPermissionSuite(): TestSuite {
         const r = perm.run();
         r.warnings.forEach((w) => console.warn(w));
         assert.lengthEquals(0, r.errors, r.errors.join('; '));
+    });
+
+    suite.test('比對基準：明確指定優先；否則回傳可用的 git ref 字串（CI 合併提交用 HEAD^1）', () => {
+        assert.equals('abc123', baseRef.resolveBaseRef(path.join(__dirname, '..'), 'abc123'));
+        assert.isTrue(baseRef.resolveBaseRef(path.join(__dirname, '..')).length > 0);
     });
 
     return suite;

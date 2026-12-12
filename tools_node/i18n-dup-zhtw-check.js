@@ -56,7 +56,7 @@ function findNewDuplicates(base, current) {
 
 function run(opts = {}) {
     const root = opts.root || ROOT;
-    const ref = opts.ref || process.env.I18N_BASE_REF || 'origin/master';
+    const ref = opts.ref || require('./i18n-base-ref').resolveBaseRef(root);
     let base;
     try { base = baseKeys(root, ref); } catch { return { skipped: true, ref, warnings: [] }; }
     const dups = findNewDuplicates(base, workingKeys(root));

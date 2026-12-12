@@ -53,7 +53,7 @@ function diffKeys(a, b) {
 
 function run(opts = {}) {
     const root = opts.root || ROOT;
-    const ref = opts.ref || process.env.I18N_BASE_REF || 'origin/master';
+    const ref = opts.ref || require('./i18n-base-ref').resolveBaseRef(root);
     const policy = loadPolicy(root);
     let branch = opts.branch || process.env.I18N_BRANCH || process.env.GITHUB_HEAD_REF || '';
     if (!branch) { try { branch = git(root, ['rev-parse', '--abbrev-ref', 'HEAD']).trim(); } catch { branch = ''; } }
