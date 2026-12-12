@@ -1,0 +1,70 @@
+/**
+ * AcademyTrainFxLayer — 遮罩 dirty flag：連續兩幀內容沒變就不重畫 Graphics（效能審查 H1）
+ */
+import { assert, TestSuite } from './TestRunner';
+import { Graphics, Node, Texture2D, UITransform } from 'cc';
+import { AcademyTrainFxLayer } from '../assets/scripts/ui/core/AcademyTrainFxLayer';
+import type { TrainFxScript } from '../assets/scripts/ui/core/AcademyStageView';
+
+function script(tier: TrainFxScript['tier']): TrainFxScript {
+    return {
+        tier, durationSec: 10, sparks: 4, rays: 6, rings: 2, shakePx: 0, sounds: [], title: 't', statLabel: 'STR',
+        gain: 3, from: 10, to: 13, notes: [], reward: '', skipText: 's',
+    };
+}
+
+/** CLI 的 cc 替身節點缺少本測試要用的方法時補上（只補沒有的） */
+function patchNode(): void {
+    const proto = Node.prototype as unknown as Record<string, unknown>;
+    const fill = (name: string, fn: unknown): void => { if (typeof proto[name] !== 'function') proto[name] = fn; };
+    fill('addChild', function (this: Node, c: Node) { c.parent = this; this.children.push(c); });
+    fill('setScale', function () { /* 測試不看縮放 */ });
+    fill('setPosition', function () { /* 同上 */ });
+    fill('setSiblingIndex', function () { /* 同上 */ });
+    const tex = Texture2D as unknown as { PixelFormat?: unknown };
+    if (!tex.PixelFormat) tex.PixelFormat = { RGBA8888: 0 };
+    const tfp = UITransform.prototype as unknown as Record<string, unknown>;
+    if (typeof tfp.setAnchorPoint !== 'function') tfp.setAnchorPoint = (): void => { /* 同上 */ };
+    fill('on', function () { /* 同上 */ });
+}
+
+export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
+    const suite = new TestSuite('AcademyTrainFxLayerDirty');
+
+    suite.test('連續兩幀遮罩沒變：不再 clear／fill 全螢幕 Graphics', () => {
+        const proto = Graphics.prototype as unknown as { clear(): void; fill(): void };
+        if (typeof proto.clear !== 'function') proto.clear = (): void => { /* stub 沒有 clear */ };
+        const origClear = proto.clear;
+        const origFill = proto.fill;
+        let clears = 0;
+        let fills = 0;
+        proto.clear = (): void => { clears++; };
+        proto.fill = (): void => { fills++; };
+        patchNode();
+        try {
+            const parent = new Node('parent');
+            parent.addComponent(UITransform).setContentSize(1280, 720);
+            const node = new Node('fx');
+            node.addComponent(UITransform);
+            parent.addChild(node);
+            const layer = new AcademyTrainFxLayer();
+            layer.node = node;
+            // 一般跳字：Dim 透明度 40*fadeOut，durationSec 很長時中段 fadeOut=1 → 數值固定
+            layer.play(script('normal'), null);
+            const afterPlay = clears;
+            const update = (layer as unknown as { update(dt: number): void }).update.bind(layer);
+            update(0.5);
+            const afterFirst = clears;
+            update(0.5);
+            update(0.5);
+            assert.equals(afterFirst, clears);
+            assert.equals(true, afterPlay >= 1);
+            assert.equals(true, fills >= 1);
+        } finally {
+            proto.clear = origClear;
+            proto.fill = origFill;
+        }
+    });
+
+    return suite;
+}
