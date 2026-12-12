@@ -35,6 +35,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
+import { chronicleLineText } from './AcademyChronicleText';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
@@ -1232,6 +1233,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._reportInheritDraws(before.committed, next);
             this._reportTermTheme(before.committed, next);
+            this._reportMidtermResult(action, before.committed, next);
             this._reportGamble(next);
             this._reportHiddenEvent(next);
             this._reportBreakthrough(next);
@@ -1332,6 +1334,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** 期中考三選一做完：把這次寫進紀事的期中結果（達標／未達標＋方針）跳出來，不讓玩家選完就沒下文 */
+    private _reportMidtermResult(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        if (action.actionType !== 'RESOLVE_INTERRUPT' || prev.pendingInterrupt !== 'MIDTERM') return;
+        const lines = next.chronicles.slice(prev.chronicles.length)
+            .filter((c) => c.kind === 'MIDTERM_MET' || c.kind === 'MIDTERM_MISSED' || c.kind === 'MIDTERM_CHOICE')
+            .map((c) => chronicleLineText(c, this._lookup));
+        if (lines.length > 0) this._deps.toast(lines.join('\n'));
+    }
 
     /** 隱藏事件觸發：跳一則「名稱＋故事」；同一則只報一次（id＋回合去重） */
     private _reportHiddenEvent(next: Readonly<AcademyStateSnapshot>): void {
