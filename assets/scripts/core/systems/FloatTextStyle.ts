@@ -285,12 +285,100 @@ export const FLOAT_BURST_MAX_SHOWN = 4;
 
 /** 傷害類跳字型別：只有這些數字字會合併 */
 export function isFloatBurstType(type: FloatTextType): boolean {
-    return type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy';
+    return type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy' || type === 'heal';
 }
 
-/** 只接受整數字串（可帶負號）；其他文字回 null，不合併 */
+/** 只接受整數字串（可帶正負號，治療字是「+N」）；其他文字回 null，不合併 */
 export function parseFloatBurstValue(text: string): number | null {
-    return /^-?\d+$/.test(text) ? Number(text) : null;
+    return /^[+-]?\d+$/.test(text) ? Number(text) : null;
+}
+
+/** 合併記錄用的錨點：治療與傷害分開算，同單位同時被打又被補不會互相併成一個數字 */
+export function floatBurstKey(anchor: string, type: FloatTextType): string {
+    return type === 'heal' ? `${anchor}|heal` : anchor;
+}
+
+/** 合併後的顯示字：治療補回「+」，傷害的負號由總和本身帶出 */
+export function floatBurstText(type: FloatTextType, total: number): string {
+    return type === 'heal' && total >= 0 ? `+${total}` : `${total}`;
+}
+
+// ─────────────────────────────────────────
+//  減少動態、層級、同字狀態 ×N
+// ─────────────────────────────────────────
+
+/** 減少動態時的彈出峰值上限（不再放大成 2 倍的暴擊大字） */
+export const FLOAT_CALM_PEAK_MAX = 1.15;
+
+/**
+ * 依「減少動態」調整彈出：不歪斜、峰值壓低、回彈改平順緩動。純函式；資訊（上飄與淡出）不受影響。
+ * @param tilt     暴擊字原本的歪斜角度（度）
+ * @param peakBase 原本的彈出峰值倍率
+ */
+export function floatMotionFor(calm: boolean, tilt: number, peakBase: number): { tilt: number; peakBase: number; settleEasing: 'backOut' | 'quadOut' } {
+    if (!calm) return { tilt, peakBase, settleEasing: 'backOut' };
+    return { tilt: 0, peakBase: Math.min(peakBase, FLOAT_CALM_PEAK_MAX), settleEasing: 'quadOut' };
+}
+
+/** 層級權重：數字越大越在上面。暴擊／重擊 > 傷害 > 治療／閃避 > 狀態 > 提示 */
+export function floatLayerWeight(type: FloatTextType): number {
+    switch (type) {
+        case 'dmg_crit': return 6;
+        case 'dmg_heavy': return 5;
+        case 'dmg_player': case 'dmg_enemy': case 'dmg_burn': case 'dmg_dot_poison': return 4;
+        case 'heal': case 'dmg_miss': case 'defeat': return 3;
+        case 'hint': return 1;
+        default: return 2;
+    }
+}
+
+/**
+ * 新字要插到的兄弟索引：比它權重高的字當中最低的那個位置（插在它們下面）；沒有比它高的就放最上層。純函式。
+ * @param heavierIndices 權重比新字高的字目前的兄弟索引
+ * @param topIndex       最上層索引（新字剛掛上去時的位置）
+ */
+export function floatLayerInsertIndex(heavierIndices: readonly number[], topIndex: number): number {
+    let at = topIndex;
+    for (const i of heavierIndices) if (i < at) at = i;
+    return at;
+}
+
+/** 同字狀態合併時使用的型別（狀態字：增益、減益、控制、一般、毒） */
+export function isFloatRepeatType(type: FloatTextType): boolean {
+    return type === 'status' || type === 'status_buff' || type === 'status_debuff' || type === 'status_control' || type === 'poison';
+}
+
+/** 狀態字視窗：同單位同文字在這段真實時間內再跳，就改成「文字 ×N」 */
+export const FLOAT_REPEAT_WINDOW_MS = 600;
+
+/** 第 count 次的顯示字（1 次維持原字） */
+export function floatRepeatText(text: string, count: number): string {
+    return count <= 1 ? text : `${text} ×${count}`;
+}
+
+/** 同單位同文字的狀態字合併記錄。純邏輯，只存參照與數字。 */
+export class FloatRepeatMerger<T extends { startMs: number }> {
+    private readonly records = new Map<string, { ref: T; count: number; startMs: number }>();
+
+    /** 有仍活著的同字就累加並回傳；否則回 null（呼叫端新增節點後再 register） */
+    hit(key: string, nowMs: number, windowMs: number, isAlive: (ref: T) => boolean): { ref: T; count: number } | null {
+        const rec = this.records.get(key);
+        if (!rec) return null;
+        // 節點被物件池重用會換 startMs；超過視窗或已回收就不併
+        if (rec.ref.startMs !== rec.startMs || nowMs - rec.startMs > windowMs || !isAlive(rec.ref)) {
+            this.records.delete(key);
+            return null;
+        }
+        rec.count++;
+        return { ref: rec.ref, count: rec.count };
+    }
+
+    register(key: string, ref: T): void {
+        this.records.set(key, { ref, count: 1, startMs: ref.startMs });
+        if (this.records.size > 64) {
+            for (const [k, r] of this.records) if (r.ref.startMs !== r.startMs) this.records.delete(k);
+        }
+    }
 }
 
 export interface FloatBurstDecision<T> {
