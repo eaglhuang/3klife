@@ -502,6 +502,8 @@ export interface AcademyStateSnapshot {
     /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
     yearRingByStat?: Partial<AcademyStats>;
     /** 五維適性（S～D，每維一個等級；訓練成長乘上倍率）；舊存檔缺值＝每維倍率 100（AcademyAptitude） */
+    /** 入學當下適性機制是否開啟（旗標之後再開關，進行中的舊局不受影響）；缺值的舊檔讀入時補成 false，見 normalizeAcademySnapshotP2 */
+    aptitudeEnabled?: boolean;
     aptitude?: Partial<Record<AcademyStatKey, 'S' | 'A' | 'B' | 'C' | 'D'>>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;

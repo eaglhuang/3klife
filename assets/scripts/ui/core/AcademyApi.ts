@@ -85,6 +85,11 @@ export class AcademyRecordCache implements IAcademySaveStore {
         return this._record ? JSON.parse(JSON.stringify(this._record)) as AcademyCachedRecord : null;
     }
 
+    /** 唯讀參照（不拷貝）；只讀不改時用，要改寫請用 read() */
+    public peek(): Readonly<AcademyCachedRecord> | null {
+        return this._record;
+    }
+
     /** 以權威端的紀錄整份取代（null＝沒有進行中的修業） */
     public replace(record: AcademyCachedRecord | null): void {
         this._record = record ? JSON.parse(JSON.stringify(record)) as AcademyCachedRecord : null;
