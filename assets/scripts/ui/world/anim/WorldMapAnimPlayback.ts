@@ -126,8 +126,9 @@ function borrow<T>(pool: QActorPool<T>): T | null {
 
 const ARMY_LAG_MAX = 0.28;
 const ARMY_LAG_STEP = 0.09;
-const ARMY_LEAD_H = 44;
-const ARMY_FOLLOW_H = 32;
+/** 主將 Q 頭約 64 地圖像素（1280 寬畫面約 40px，可辨）；隨從較小 */
+const ARMY_LEAD_H = 64;
+const ARMY_FOLLOW_H = 44;
 
 export class ArmyPlayback implements Playback {
     readonly kind = 'army' as const;
@@ -150,7 +151,7 @@ export class ArmyPlayback implements Playback {
             ctx.host.addChild(view.root);
             adoptLayer(view.root, ctx.host.layer);
             view.root.active = true;
-            this.units.push({ view, lag: i * ARMY_LAG_STEP, hopH: i === 0 ? 12 : 9 });
+            this.units.push({ view, lag: i * ARMY_LAG_STEP, hopH: i === 0 ? 16 : 12 });
         }
     }
 
@@ -189,8 +190,8 @@ export class ArmyPlayback implements Playback {
 
 const DUEL_APPROACH = 0.35;
 const DUEL_FADE = 0.45;
-const DUEL_GAP_START = 70;
-const DUEL_GAP_CLASH = 14;
+const DUEL_GAP_START = 110;
+const DUEL_GAP_CLASH = 34;
 
 export class DuelPlayback implements Playback {
     readonly kind = 'duel' as const;
@@ -205,7 +206,7 @@ export class DuelPlayback implements Playback {
         this.durationSec = Math.max(1.2, job.durationSec);
         const last = job.path.length > 0 ? job.path[job.path.length - 1] : { x: 0.5, y: 0.5 };
         this.center = toLocal(last, ctx.mapW, ctx.mapH);
-        this.headH = ctx.lowEnd ? 30 : 40;
+        this.headH = ctx.lowEnd ? 44 : 60;
         const colorA = job.colorHex;
         const colorB = job.fromColorHex ?? job.colorHex;
         const sides = [colorA, colorB];
@@ -310,10 +311,10 @@ export class DuelPlayback implements Playback {
             const a = Math.round(255 * (1 - beat / 0.3));
             g.strokeColor = new Color(255, 250, 230, a);
             g.lineWidth = 3;
-            g.moveTo(-22, 26);
-            g.lineTo(22, 52);
-            g.moveTo(22, 26);
-            g.lineTo(-22, 52);
+            g.moveTo(-32, 38);
+            g.lineTo(32, 76);
+            g.moveTo(32, 38);
+            g.lineTo(-32, 76);
             g.stroke();
         }
     }
