@@ -6800,5 +6800,15 @@
   "life.street.chat.0": "今日は通りが賑やかだね。",
   "life.street.chat.1": "茶館で一息つかない？",
   "life.street.chat.2": "最近、何か面白い話はある？",
-  "life.street.chat.3": "散歩もいいね。いい天気だ。"
+  "life.street.chat.3": "散歩もいいね。いい天気だ。",
+  "common.confirm": "確認",
+  "common.ok": "OK",
+  "common.cancel": "キャンセル",
+  "common.close": "閉じる",
+  "common.back": "戻る",
+  "common.save": "保存",
+  "common.next": "次へ",
+  "common.done": "完了",
+  "common.reset": "リセット",
+  "common.vitality": "気力"
 }
