@@ -2445,6 +2445,9 @@ export class BattleUIBridge {
       ? { moraleOnVictory: this.ctx.ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: pgUnit?.isDead() ?? false, defeatMoraleDelta: this.ctx.ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: this.ctx.ctrl.defenseBattle.routPopulationLossRatio }
       : null;
     const battleOptions = { specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
+    // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
+    const allyRef = this.ctx.ctrl?.getAllyAidRef();
+    if (allyRef && this.ctx.ctrl) services().session.settleAllyAidFromBattle(allyRef, this.ctx.ctrl.getAllyAidReport(), result === 'player-win' ? 'win' : 'lose');
     void services().session.recordBattle([pgId], result, battleOptions).then((settlement) => {
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));

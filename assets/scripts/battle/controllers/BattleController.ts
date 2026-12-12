@@ -142,7 +142,7 @@ import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/En
 import { hasPendingPlayerActions } from './PendingPlayerActions';
 import { resolveEnemyInitialDeployment, type EnemyInitialDeploymentEntry } from '../shared/EnemyInitialDeployment';
 import { DEFAULT_TIME_UP_JUDGEMENT, isTimeUpRule, parseTimeUpJudgementConfig, type TimeUpJudgementConfig, type TimeUpRule } from "../../core/systems/TimeUpJudgement";
-import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes, pickLaneByScore, type AllyLaneFacts, type AllyPersona } from "../../core/systems/diplomacy/AllyAidArrival";
+import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes, pickLaneByScore, type AllyLaneFacts, type AllyPersona, type AllyAidRef } from "../../core/systems/diplomacy/AllyAidArrival";
 import type { AidAllyStatus } from "../../core/systems/diplomacy/AllyAidFlow";
 import { DEFAULT_DEFENSE_BATTLE, defenseReinforceAllowance, parseDefenseBattleConfig, type DefenseBattleConfig } from "../../core/systems/DefenseBattle";
 
@@ -2451,15 +2451,20 @@ export class BattleController {
   private _tutorialBattle = false;
 
   /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
-  private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona } | null = null;
+  private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
   private allyAidArrived = false;
   private allyAidUnits: TroopUnit[] = [];
 
   /** 設定本場盟軍援軍（需在 initBattle 之後呼叫）；到場時機與隊數見 ally-aid-battle-tuning.json */
-  public configureAllyAid(config: { generalName: string; troop: TroopType; persona?: AllyPersona } | null): void {
+  public configureAllyAid(config: { generalName: string; troop: TroopType; persona?: AllyPersona; ref?: AllyAidRef } | null): void {
     this.allyAid = config;
     this.allyAidArrived = false;
     this.allyAidUnits = [];
+  }
+
+  /** 戰後結算要用的盟軍識別（沒有盟軍回 null） */
+  public getAllyAidRef(): (AllyAidRef & { generalName: string }) | null {
+    return this.allyAid?.ref ? { ...this.allyAid.ref, generalName: this.allyAid.generalName } : null;
   }
 
   /** 戰場事實回報給戰後結算：援軍有沒有到場、到場後的狀態（全滅算受傷休養） */
