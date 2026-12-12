@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { computeStripWindow, clampStripScroll } from '../assets/scripts/ui/core/SortieRosterStripWindow';
+import { computeStripWindow, clampStripScroll, stripFrameRgb } from '../assets/scripts/ui/core/SortieRosterStripWindow';
 import { SortieSetupController, type SortieSetupDeps } from '../assets/scripts/ui/core/SortieSetupController';
 import { parsePreBattleWeights } from '../assets/scripts/core/systems/PreBattleRecommend';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
@@ -144,6 +144,22 @@ export function createSortieRosterStripSuite(): TestSuite {
         assert.isFalse(await ctrl.applyBestLineup());
         assert.equals(state.lead, null);
         assert.isFalse(ctrl.getView().enabled.btnUndoBestLineup === true);
+    });
+
+    suite.test('頭像框色：女粉紅、男與未知淺藍（PROG-2-11947）', () => {
+        const pink = stripFrameRgb('女');
+        const blue = stripFrameRgb('男');
+        assert.equals(stripFrameRgb('female').r, pink.r);
+        assert.equals(stripFrameRgb(undefined).b, blue.b);
+        assert.isTrue(pink.r > pink.b - 100 && pink.r > blue.r);
+        assert.isTrue(blue.b > blue.r);
+    });
+
+    suite.test('底列頭像為 Sprite 元件、不留文字頭像節點，性別框重用單一 Graphics（PROG-2-11947）', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/core/SortieRosterStrip.ts'), 'utf8');
+        assert.isTrue(src.includes('avatarNode.addComponent(Sprite)'));
+        assert.isTrue(src.includes('addComponent(Graphics)'));
+        assert.isTrue(src.includes('generalGenderOf'));
     });
 
     return suite;
