@@ -250,6 +250,2653 @@
           { "id": "taxue_3", "kind": "capture", "riderTierMin": 2, "textKey": "HORSE.taxue.step3", "note": "雪停後套上馬具，依收服機率判定" }
         ]
       }
+    },
+    {
+      "id": "mount_chiji",
+      "nameKey": "HORSE.chiji.name",
+      "name": "赤驥",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "chiji_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.chiji.desc",
+      "sourceKey": "HORSE.chiji.source",
+      "coatKey": "HORSE.chiji.coat",
+      "source": "周朝・周穆王",
+      "coat": "赤紅",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_CHIJI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_chiji_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "chiji_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.chiji.step1",
+            "note": "在草原打聽赤驥的下落"
+          },
+          {
+            "id": "chiji_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.chiji.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "chiji_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.chiji.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_daoli",
+      "nameKey": "HORSE.daoli.name",
+      "name": "盜驪",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "daoli_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.daoli.desc",
+      "sourceKey": "HORSE.daoli.source",
+      "coatKey": "HORSE.daoli.coat",
+      "source": "周朝・周穆王",
+      "coat": "純黑",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_DAOLI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_daoli_hunt",
+          "note": "在山谷展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "daoli_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.daoli.step1",
+            "note": "在山谷打聽盜驪的下落"
+          },
+          {
+            "id": "daoli_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.daoli.step2",
+            "note": "夜裡摸黑趕路，考驗閃避與判斷"
+          },
+          {
+            "id": "daoli_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.daoli.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_baiyi",
+      "nameKey": "HORSE.baiyi.name",
+      "name": "白義",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "baiyi_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.baiyi.desc",
+      "sourceKey": "HORSE.baiyi.source",
+      "coatKey": "HORSE.baiyi.coat",
+      "source": "周朝・周穆王",
+      "coat": "純白",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_BAIYI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_baiyi_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "baiyi_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.baiyi.step1",
+            "note": "在草原打聽白義的下落"
+          },
+          {
+            "id": "baiyi_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baiyi.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "baiyi_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baiyi.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_hualiu",
+      "nameKey": "HORSE.hualiu.name",
+      "name": "驊騮",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "hualiu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.hualiu.desc",
+      "sourceKey": "HORSE.hualiu.source",
+      "coatKey": "HORSE.hualiu.coat",
+      "source": "周朝・周穆王",
+      "coat": "栗紅",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_HUALIU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_hualiu_hunt",
+          "note": "在河岸展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "hualiu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.hualiu.step1",
+            "note": "在河岸打聽驊騮的下落"
+          },
+          {
+            "id": "hualiu_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.hualiu.step2",
+            "note": "一起躍過險處，考驗膽識與騎術"
+          },
+          {
+            "id": "hualiu_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.hualiu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_lver",
+      "nameKey": "HORSE.lver.name",
+      "name": "綠耳",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "lver_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.lver.desc",
+      "sourceKey": "HORSE.lver.source",
+      "coatKey": "HORSE.lver.coat",
+      "source": "周朝・周穆王",
+      "coat": "青綠色",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_LVER",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_lver_hunt",
+          "note": "在林道展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "lver_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.lver.step1",
+            "note": "在林道打聽綠耳的下落"
+          },
+          {
+            "id": "lver_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.lver.step2",
+            "note": "夜裡摸黑趕路，考驗閃避與判斷"
+          },
+          {
+            "id": "lver_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.lver.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_qukuang",
+      "nameKey": "HORSE.qukuang.name",
+      "name": "渠黃",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "qukuang_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.qukuang.desc",
+      "sourceKey": "HORSE.qukuang.source",
+      "coatKey": "HORSE.qukuang.coat",
+      "source": "周朝・周穆王",
+      "coat": "黃色",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_QUKUANG",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_qukuang_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "qukuang_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.qukuang.step1",
+            "note": "在草原打聽渠黃的下落"
+          },
+          {
+            "id": "qukuang_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qukuang.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "qukuang_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qukuang.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_yulun",
+      "nameKey": "HORSE.yulun.name",
+      "name": "踰輪",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "yulun_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.yulun.desc",
+      "sourceKey": "HORSE.yulun.source",
+      "coatKey": "HORSE.yulun.coat",
+      "source": "周朝・周穆王",
+      "coat": "青白雜毛",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_YULUN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_yulun_hunt",
+          "note": "在山谷展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "yulun_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.yulun.step1",
+            "note": "在山谷打聽踰輪的下落"
+          },
+          {
+            "id": "yulun_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.yulun.step2",
+            "note": "一起躍過險處，考驗膽識與騎術"
+          },
+          {
+            "id": "yulun_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.yulun.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_shanzi",
+      "nameKey": "HORSE.shanzi.name",
+      "name": "山子",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "shanzi_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.shanzi.desc",
+      "sourceKey": "HORSE.shanzi.source",
+      "coatKey": "HORSE.shanzi.coat",
+      "source": "周朝・周穆王",
+      "coat": "棕紅",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_SHANZI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_shanzi_hunt",
+          "note": "在山谷展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "shanzi_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.shanzi.step1",
+            "note": "在山谷打聽山子的下落"
+          },
+          {
+            "id": "shanzi_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shanzi.step2",
+            "note": "一起躍過險處，考驗膽識與騎術"
+          },
+          {
+            "id": "shanzi_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shanzi.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_zhuifeng",
+      "nameKey": "HORSE.zhuifeng.name",
+      "name": "追風",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "zhuifeng_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.zhuifeng.desc",
+      "sourceKey": "HORSE.zhuifeng.source",
+      "coatKey": "HORSE.zhuifeng.coat",
+      "source": "秦朝・秦始皇",
+      "coat": "青白雜毛",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_ZHUIFENG",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_zhuifeng_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "zhuifeng_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.zhuifeng.step1",
+            "note": "在草原打聽追風的下落"
+          },
+          {
+            "id": "zhuifeng_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.zhuifeng.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "zhuifeng_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.zhuifeng.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_niejing",
+      "nameKey": "HORSE.niejing.name",
+      "name": "躡景",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "niejing_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.niejing.desc",
+      "sourceKey": "HORSE.niejing.source",
+      "coatKey": "HORSE.niejing.coat",
+      "source": "秦朝・秦始皇",
+      "coat": "純黑",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_NIEJING",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_niejing_hunt",
+          "note": "在林道展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "niejing_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.niejing.step1",
+            "note": "在林道打聽躡景的下落"
+          },
+          {
+            "id": "niejing_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.niejing.step2",
+            "note": "夜裡摸黑趕路，考驗閃避與判斷"
+          },
+          {
+            "id": "niejing_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.niejing.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_zhuidian",
+      "nameKey": "HORSE.zhuidian.name",
+      "name": "追電",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "zhuidian_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.zhuidian.desc",
+      "sourceKey": "HORSE.zhuidian.source",
+      "coatKey": "HORSE.zhuidian.coat",
+      "source": "秦朝・秦始皇",
+      "coat": "純白",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_ZHUIDIAN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_zhuidian_hunt",
+          "note": "在邊塞展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "zhuidian_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.zhuidian.step1",
+            "note": "在邊塞打聽追電的下落"
+          },
+          {
+            "id": "zhuidian_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.zhuidian.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "zhuidian_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.zhuidian.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_feihe",
+      "nameKey": "HORSE.feihe.name",
+      "name": "飛翮",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "feihe_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.feihe.desc",
+      "sourceKey": "HORSE.feihe.source",
+      "coatKey": "HORSE.feihe.coat",
+      "source": "秦朝・秦始皇",
+      "coat": "金黃",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_FEIHE",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_feihe_hunt",
+          "note": "在山谷展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "feihe_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.feihe.step1",
+            "note": "在山谷打聽飛翮的下落"
+          },
+          {
+            "id": "feihe_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.feihe.step2",
+            "note": "一起躍過險處，考驗膽識與騎術"
+          },
+          {
+            "id": "feihe_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.feihe.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_tongque",
+      "nameKey": "HORSE.tongque.name",
+      "name": "銅爵",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "tongque_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.tongque.desc",
+      "sourceKey": "HORSE.tongque.source",
+      "coatKey": "HORSE.tongque.coat",
+      "source": "秦朝・秦始皇",
+      "coat": "黃色",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_TONGQUE",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_tongque_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "tongque_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.tongque.step1",
+            "note": "在御廄打聽銅爵的下落"
+          },
+          {
+            "id": "tongque_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.tongque.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "tongque_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.tongque.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_baitu",
+      "nameKey": "HORSE.baitu.name",
+      "name": "白兔",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "baitu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.baitu.desc",
+      "sourceKey": "HORSE.baitu.source",
+      "coatKey": "HORSE.baitu.coat",
+      "source": "秦朝・秦始皇",
+      "coat": "純白",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_BAITU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_baitu_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "baitu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.baitu.step1",
+            "note": "在草原打聽白兔的下落"
+          },
+          {
+            "id": "baitu_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baitu.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "baitu_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baitu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_chenfu",
+      "nameKey": "HORSE.chenfu.name",
+      "name": "晨鳧",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "chenfu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.chenfu.desc",
+      "sourceKey": "HORSE.chenfu.source",
+      "coatKey": "HORSE.chenfu.coat",
+      "source": "秦朝・秦始皇",
+      "coat": "青綠色",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_CHENFU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_chenfu_hunt",
+          "note": "在河岸展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "chenfu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.chenfu.step1",
+            "note": "在河岸打聽晨鳧的下落"
+          },
+          {
+            "id": "chenfu_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.chenfu.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "chenfu_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.chenfu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_qianli",
+      "nameKey": "HORSE.qianli.name",
+      "name": "千里馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "qianli_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.qianli.desc",
+      "sourceKey": "HORSE.qianli.source",
+      "coatKey": "HORSE.qianli.coat",
+      "source": "春秋・伯樂與秦穆公",
+      "coat": "棕紅",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_QIANLI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_qianli_hunt",
+          "note": "在馬市展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "qianli_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.qianli.step1",
+            "note": "在馬市打聽千里馬的下落"
+          },
+          {
+            "id": "qianli_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qianli.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "qianli_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qianli.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_quchan",
+      "nameKey": "HORSE.quchan.name",
+      "name": "屈產之乘",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "quchan_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.quchan.desc",
+      "sourceKey": "HORSE.quchan.source",
+      "coatKey": "HORSE.quchan.coat",
+      "source": "春秋・晉獻公",
+      "coat": "栗紅",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_QUCHAN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_quchan_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "quchan_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.quchan.step1",
+            "note": "在御廄打聽屈產之乘的下落"
+          },
+          {
+            "id": "quchan_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.quchan.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "quchan_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.quchan.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_pushao",
+      "nameKey": "HORSE.pushao.name",
+      "name": "蒲梢",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "pushao_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.pushao.desc",
+      "sourceKey": "HORSE.pushao.source",
+      "coatKey": "HORSE.pushao.coat",
+      "source": "西漢・漢武帝",
+      "coat": "栗紅",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_PUSHAO",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_pushao_hunt",
+          "note": "在沙漠邊緣展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "pushao_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.pushao.step1",
+            "note": "在沙漠邊緣打聽蒲梢的下落"
+          },
+          {
+            "id": "pushao_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.pushao.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "pushao_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.pushao.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_longwen",
+      "nameKey": "HORSE.longwen.name",
+      "name": "龍文",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "longwen_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.longwen.desc",
+      "sourceKey": "HORSE.longwen.source",
+      "coatKey": "HORSE.longwen.coat",
+      "source": "西漢・漢武帝",
+      "coat": "花斑",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_LONGWEN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_longwen_hunt",
+          "note": "在沙漠邊緣展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "longwen_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.longwen.step1",
+            "note": "在沙漠邊緣打聽龍文的下落"
+          },
+          {
+            "id": "longwen_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.longwen.step2",
+            "note": "頂著風沙一路奔馳，考驗耐力"
+          },
+          {
+            "id": "longwen_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.longwen.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_yumu",
+      "nameKey": "HORSE.yumu.name",
+      "name": "魚目",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "yumu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.yumu.desc",
+      "sourceKey": "HORSE.yumu.source",
+      "coatKey": "HORSE.yumu.coat",
+      "source": "西漢・漢武帝",
+      "coat": "白身黑點",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_YUMU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_yumu_hunt",
+          "note": "在沙漠邊緣展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "yumu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.yumu.step1",
+            "note": "在沙漠邊緣打聽魚目的下落"
+          },
+          {
+            "id": "yumu_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.yumu.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "yumu_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.yumu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_wusun",
+      "nameKey": "HORSE.wusun.name",
+      "name": "烏孫天馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "wusun_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.wusun.desc",
+      "sourceKey": "HORSE.wusun.source",
+      "coatKey": "HORSE.wusun.coat",
+      "source": "西漢・烏孫國獻給漢武帝",
+      "coat": "黑棕",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_WUSUN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_wusun_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "wusun_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.wusun.step1",
+            "note": "在草原打聽烏孫天馬的下落"
+          },
+          {
+            "id": "wusun_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wusun.step2",
+            "note": "頂著風沙一路奔馳，考驗耐力"
+          },
+          {
+            "id": "wusun_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wusun.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_ershi",
+      "nameKey": "HORSE.ershi.name",
+      "name": "貳師天馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.12,
+        "dodgeChance": 0.06
+      },
+      "ultimate": "ershi_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.ershi.desc",
+      "sourceKey": "HORSE.ershi.source",
+      "coatKey": "HORSE.ershi.coat",
+      "source": "西漢・大宛國，李廣利遠征所得",
+      "coat": "赤紅",
+      "difficulty": 5,
+      "event": {
+        "id": "HORSE_EVENT_ERSHI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_ershi_hunt",
+          "note": "在邊塞展開的尋馬任務"
+        },
+        "riderTierMin": 3,
+        "capture": {
+          "chance": 0.16,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "ershi_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.ershi.step1",
+            "note": "在邊塞打聽貳師天馬的下落"
+          },
+          {
+            "id": "ershi_2",
+            "kind": "trial",
+            "riderTierMin": 3,
+            "textKey": "HORSE.ershi.step2",
+            "note": "頂著風沙一路奔馳，考驗耐力"
+          },
+          {
+            "id": "ershi_3",
+            "kind": "capture",
+            "riderTierMin": 3,
+            "textKey": "HORSE.ershi.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_fuyun",
+      "nameKey": "HORSE.fuyun.name",
+      "name": "浮雲",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "fuyun_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.fuyun.desc",
+      "sourceKey": "HORSE.fuyun.source",
+      "coatKey": "HORSE.fuyun.coat",
+      "source": "西漢・漢文帝",
+      "coat": "灰白如雲",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_FUYUN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_fuyun_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "fuyun_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.fuyun.step1",
+            "note": "在草原打聽浮雲的下落"
+          },
+          {
+            "id": "fuyun_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.fuyun.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "fuyun_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.fuyun.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_zhebai",
+      "nameKey": "HORSE.zhebai.name",
+      "name": "赭白馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "zhebai_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.zhebai.desc",
+      "sourceKey": "HORSE.zhebai.source",
+      "coatKey": "HORSE.zhebai.coat",
+      "source": "南朝宋・宋文帝",
+      "coat": "赭紅帶白",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_ZHEBAI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_zhebai_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "zhebai_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.zhebai.step1",
+            "note": "在御廄打聽赭白馬的下落"
+          },
+          {
+            "id": "zhebai_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.zhebai.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "zhebai_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.zhebai.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_baitan",
+      "nameKey": "HORSE.baitan.name",
+      "name": "白檀",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "baitan_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.baitan.desc",
+      "sourceKey": "HORSE.baitan.source",
+      "coatKey": "HORSE.baitan.coat",
+      "source": "北魏・孝文帝",
+      "coat": "純白",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_BAITAN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_baitan_hunt",
+          "note": "在邊塞展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "baitan_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.baitan.step1",
+            "note": "在邊塞打聽白檀的下落"
+          },
+          {
+            "id": "baitan_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baitan.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "baitan_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baitan.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_salu",
+      "nameKey": "HORSE.salu.name",
+      "name": "颯露紫",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.12,
+        "surviveLethalOncePerBattle": true,
+        "invulnSecAfterSurvive": 1
+      },
+      "ultimate": "salu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.salu.desc",
+      "sourceKey": "HORSE.salu.source",
+      "coatKey": "HORSE.salu.coat",
+      "source": "唐朝・唐太宗",
+      "coat": "紅紫",
+      "difficulty": 5,
+      "event": {
+        "id": "HORSE_EVENT_SALU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_salu_hunt",
+          "note": "在軍營展開的尋馬任務"
+        },
+        "riderTierMin": 3,
+        "capture": {
+          "chance": 0.16,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "salu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.salu.step1",
+            "note": "在軍營打聽颯露紫的下落"
+          },
+          {
+            "id": "salu_2",
+            "kind": "trial",
+            "riderTierMin": 3,
+            "textKey": "HORSE.salu.step2",
+            "note": "衝進陣中奔馳，考驗穩定與反應"
+          },
+          {
+            "id": "salu_3",
+            "kind": "capture",
+            "riderTierMin": 3,
+            "textKey": "HORSE.salu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_quanmao",
+      "nameKey": "HORSE.quanmao.name",
+      "name": "拳毛騧",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "quanmao_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.quanmao.desc",
+      "sourceKey": "HORSE.quanmao.source",
+      "coatKey": "HORSE.quanmao.coat",
+      "source": "唐朝・唐太宗",
+      "coat": "黃色",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_QUANMAO",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_quanmao_hunt",
+          "note": "在軍營展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "quanmao_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.quanmao.step1",
+            "note": "在軍營打聽拳毛騧的下落"
+          },
+          {
+            "id": "quanmao_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.quanmao.step2",
+            "note": "衝進陣中奔馳，考驗穩定與反應"
+          },
+          {
+            "id": "quanmao_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.quanmao.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_qingzhui",
+      "nameKey": "HORSE.qingzhui.name",
+      "name": "青騅",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "qingzhui_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.qingzhui.desc",
+      "sourceKey": "HORSE.qingzhui.source",
+      "coatKey": "HORSE.qingzhui.coat",
+      "source": "唐朝・唐太宗",
+      "coat": "青白雜毛",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_QINGZHUI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_qingzhui_hunt",
+          "note": "在邊塞展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "qingzhui_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.qingzhui.step1",
+            "note": "在邊塞打聽青騅的下落"
+          },
+          {
+            "id": "qingzhui_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qingzhui.step2",
+            "note": "衝進陣中奔馳，考驗穩定與反應"
+          },
+          {
+            "id": "qingzhui_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qingzhui.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_shifachi",
+      "nameKey": "HORSE.shifachi.name",
+      "name": "什伐赤",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "shifachi_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.shifachi.desc",
+      "sourceKey": "HORSE.shifachi.source",
+      "coatKey": "HORSE.shifachi.coat",
+      "source": "唐朝・唐太宗",
+      "coat": "赤紅",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_SHIFACHI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_shifachi_hunt",
+          "note": "在軍營展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "shifachi_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.shifachi.step1",
+            "note": "在軍營打聽什伐赤的下落"
+          },
+          {
+            "id": "shifachi_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shifachi.step2",
+            "note": "衝進陣中奔馳，考驗穩定與反應"
+          },
+          {
+            "id": "shifachi_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shifachi.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_teleopiao",
+      "nameKey": "HORSE.teleopiao.name",
+      "name": "特勒驃",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "teleopiao_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.teleopiao.desc",
+      "sourceKey": "HORSE.teleopiao.source",
+      "coatKey": "HORSE.teleopiao.coat",
+      "source": "唐朝・唐太宗",
+      "coat": "黃身白嘴",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_TELEOPIAO",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_teleopiao_hunt",
+          "note": "在軍營展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "teleopiao_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.teleopiao.step1",
+            "note": "在軍營打聽特勒驃的下落"
+          },
+          {
+            "id": "teleopiao_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.teleopiao.step2",
+            "note": "衝進陣中奔馳，考驗穩定與反應"
+          },
+          {
+            "id": "teleopiao_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.teleopiao.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_baitiwu",
+      "nameKey": "HORSE.baitiwu.name",
+      "name": "白蹄烏",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "baitiwu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.baitiwu.desc",
+      "sourceKey": "HORSE.baitiwu.source",
+      "coatKey": "HORSE.baitiwu.coat",
+      "source": "唐朝・唐太宗",
+      "coat": "黑身白蹄",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_BAITIWU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_baitiwu_hunt",
+          "note": "在邊塞展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "baitiwu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.baitiwu.step1",
+            "note": "在邊塞打聽白蹄烏的下落"
+          },
+          {
+            "id": "baitiwu_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baitiwu.step2",
+            "note": "夜裡摸黑趕路，考驗閃避與判斷"
+          },
+          {
+            "id": "baitiwu_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baitiwu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_zhaoyebai",
+      "nameKey": "HORSE.zhaoyebai.name",
+      "name": "照夜白",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.12,
+        "surviveLethalOncePerBattle": true,
+        "invulnSecAfterSurvive": 1
+      },
+      "ultimate": "zhaoyebai_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.zhaoyebai.desc",
+      "sourceKey": "HORSE.zhaoyebai.source",
+      "coatKey": "HORSE.zhaoyebai.coat",
+      "source": "唐朝・唐玄宗",
+      "coat": "純白",
+      "difficulty": 5,
+      "event": {
+        "id": "HORSE_EVENT_ZHAOYEBAI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_zhaoyebai_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 3,
+        "capture": {
+          "chance": 0.16,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "zhaoyebai_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.zhaoyebai.step1",
+            "note": "在御廄打聽照夜白的下落"
+          },
+          {
+            "id": "zhaoyebai_2",
+            "kind": "trial",
+            "riderTierMin": 3,
+            "textKey": "HORSE.zhaoyebai.step2",
+            "note": "夜裡摸黑趕路，考驗閃避與判斷"
+          },
+          {
+            "id": "zhaoyebai_3",
+            "kind": "capture",
+            "riderTierMin": 3,
+            "textKey": "HORSE.zhaoyebai.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_yuhua",
+      "nameKey": "HORSE.yuhua.name",
+      "name": "玉花驄",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "yuhua_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.yuhua.desc",
+      "sourceKey": "HORSE.yuhua.source",
+      "coatKey": "HORSE.yuhua.coat",
+      "source": "唐朝・唐玄宗",
+      "coat": "青白雜毛",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_YUHUA",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_yuhua_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "yuhua_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.yuhua.step1",
+            "note": "在御廄打聽玉花驄的下落"
+          },
+          {
+            "id": "yuhua_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.yuhua.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "yuhua_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.yuhua.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_wuma",
+      "nameKey": "HORSE.wuma.name",
+      "name": "舞馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "wuma_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.wuma.desc",
+      "sourceKey": "HORSE.wuma.source",
+      "coatKey": "HORSE.wuma.coat",
+      "source": "唐朝・唐玄宗",
+      "coat": "棕紅",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_WUMA",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_wuma_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "wuma_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.wuma.step1",
+            "note": "在御廄打聽舞馬的下落"
+          },
+          {
+            "id": "wuma_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wuma.step2",
+            "note": "一起躍過險處，考驗膽識與騎術"
+          },
+          {
+            "id": "wuma_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wuma.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_shizicong",
+      "nameKey": "HORSE.shizicong.name",
+      "name": "師子驄",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "shizicong_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.shizicong.desc",
+      "sourceKey": "HORSE.shizicong.source",
+      "coatKey": "HORSE.shizicong.coat",
+      "source": "唐朝・武則天",
+      "coat": "青白雜毛",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_SHIZICONG",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_shizicong_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "shizicong_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.shizicong.step1",
+            "note": "在御廄打聽師子驄的下落"
+          },
+          {
+            "id": "shizicong_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shizicong.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "shizicong_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shizicong.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_huangbiao",
+      "nameKey": "HORSE.huangbiao.name",
+      "name": "黃驃馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "huangbiao_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.huangbiao.desc",
+      "sourceKey": "HORSE.huangbiao.source",
+      "coatKey": "HORSE.huangbiao.coat",
+      "source": "唐朝・秦叔寶",
+      "coat": "黃色",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_HUANGBIAO",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_huangbiao_hunt",
+          "note": "在軍營展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "huangbiao_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.huangbiao.step1",
+            "note": "在軍營打聽黃驃馬的下落"
+          },
+          {
+            "id": "huangbiao_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.huangbiao.step2",
+            "note": "衝進陣中奔馳，考驗穩定與反應"
+          },
+          {
+            "id": "huangbiao_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.huangbiao.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_lingyun",
+      "nameKey": "HORSE.lingyun.name",
+      "name": "凌雲驄",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "lingyun_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.lingyun.desc",
+      "sourceKey": "HORSE.lingyun.source",
+      "coatKey": "HORSE.lingyun.coat",
+      "source": "北宋・西域進貢，李公麟入畫",
+      "coat": "青白雜毛",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_LINGYUN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_lingyun_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "lingyun_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.lingyun.step1",
+            "note": "在御廄打聽凌雲驄的下落"
+          },
+          {
+            "id": "lingyun_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.lingyun.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "lingyun_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.lingyun.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_jinbo",
+      "nameKey": "HORSE.jinbo.name",
+      "name": "錦膊驄",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "jinbo_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.jinbo.desc",
+      "sourceKey": "HORSE.jinbo.source",
+      "coatKey": "HORSE.jinbo.coat",
+      "source": "北宋・西域進貢，李公麟入畫",
+      "coat": "花斑",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_JINBO",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_jinbo_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "jinbo_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.jinbo.step1",
+            "note": "在御廄打聽錦膊驄的下落"
+          },
+          {
+            "id": "jinbo_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.jinbo.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "jinbo_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.jinbo.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_manchuan",
+      "nameKey": "HORSE.manchuan.name",
+      "name": "滿川花",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "manchuan_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.manchuan.desc",
+      "sourceKey": "HORSE.manchuan.source",
+      "coatKey": "HORSE.manchuan.coat",
+      "source": "北宋・西域進貢，李公麟入畫",
+      "coat": "花斑",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_MANCHUAN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_manchuan_hunt",
+          "note": "在河岸展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "manchuan_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.manchuan.step1",
+            "note": "在河岸打聽滿川花的下落"
+          },
+          {
+            "id": "manchuan_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.manchuan.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "manchuan_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.manchuan.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_baikou",
+      "nameKey": "HORSE.baikou.name",
+      "name": "白口黃馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "baikou_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.baikou.desc",
+      "sourceKey": "HORSE.baikou.source",
+      "coatKey": "HORSE.baikou.coat",
+      "source": "蒙古・成吉思汗",
+      "coat": "黃身白嘴",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_BAIKOU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_baikou_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "baikou_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.baikou.step1",
+            "note": "在草原打聽白口黃馬的下落"
+          },
+          {
+            "id": "baikou_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baikou.step2",
+            "note": "衝進陣中奔馳，考驗穩定與反應"
+          },
+          {
+            "id": "baikou_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.baikou.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_wulong",
+      "nameKey": "HORSE.wulong.name",
+      "name": "烏龍駒",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.02
+      },
+      "ultimate": "wulong_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.wulong.desc",
+      "sourceKey": "HORSE.wulong.source",
+      "coatKey": "HORSE.wulong.coat",
+      "source": "明末・李自成（民間傳說）",
+      "coat": "純黑",
+      "difficulty": 2,
+      "event": {
+        "id": "HORSE_EVENT_WULONG",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_wulong_hunt",
+          "note": "在山谷展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.34,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "wulong_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.wulong.step1",
+            "note": "在山谷打聽烏龍駒的下落"
+          },
+          {
+            "id": "wulong_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wulong.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "wulong_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wulong.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_wanji",
+      "nameKey": "HORSE.wanji.name",
+      "name": "萬吉驦",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "wanji_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.wanji.desc",
+      "sourceKey": "HORSE.wanji.source",
+      "coatKey": "HORSE.wanji.coat",
+      "source": "清朝・乾隆帝十駿",
+      "coat": "花斑",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_WANJI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_wanji_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "wanji_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.wanji.step1",
+            "note": "在御廄打聽萬吉驦的下落"
+          },
+          {
+            "id": "wanji_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wanji.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "wanji_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.wanji.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_shiziyu",
+      "nameKey": "HORSE.shiziyu.name",
+      "name": "獅子玉",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "shiziyu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.shiziyu.desc",
+      "sourceKey": "HORSE.shiziyu.source",
+      "coatKey": "HORSE.shiziyu.coat",
+      "source": "清朝・乾隆帝十駿",
+      "coat": "純白",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_SHIZIYU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_shiziyu_hunt",
+          "note": "在御廄展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "shiziyu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.shiziyu.step1",
+            "note": "在御廄打聽獅子玉的下落"
+          },
+          {
+            "id": "shiziyu_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shiziyu.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "shiziyu_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.shiziyu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_pili",
+      "nameKey": "HORSE.pili.name",
+      "name": "霹靂驃",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "pili_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.pili.desc",
+      "sourceKey": "HORSE.pili.source",
+      "coatKey": "HORSE.pili.coat",
+      "source": "清朝・乾隆帝十駿",
+      "coat": "紅白相間",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_PILI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_pili_hunt",
+          "note": "在邊塞展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "pili_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.pili.step1",
+            "note": "在邊塞打聽霹靂驃的下落"
+          },
+          {
+            "id": "pili_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.pili.step2",
+            "note": "頂著風沙一路奔馳，考驗耐力"
+          },
+          {
+            "id": "pili_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.pili.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_bensiao",
+      "nameKey": "HORSE.bensiao.name",
+      "name": "奔霄驪",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "bensiao_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.bensiao.desc",
+      "sourceKey": "HORSE.bensiao.source",
+      "coatKey": "HORSE.bensiao.coat",
+      "source": "清朝・乾隆帝十駿",
+      "coat": "純黑",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_BENSIAO",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_bensiao_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "bensiao_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.bensiao.step1",
+            "note": "在草原打聽奔霄驪的下落"
+          },
+          {
+            "id": "bensiao_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.bensiao.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "bensiao_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.bensiao.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_maodun",
+      "nameKey": "HORSE.maodun.name",
+      "name": "冒頓千里馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "maodun_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.maodun.desc",
+      "sourceKey": "HORSE.maodun.source",
+      "coatKey": "HORSE.maodun.coat",
+      "source": "匈奴・冒頓單于",
+      "coat": "栗紅",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_MAODUN",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_maodun_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "maodun_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.maodun.step1",
+            "note": "在草原打聽冒頓千里馬的下落"
+          },
+          {
+            "id": "maodun_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.maodun.step2",
+            "note": "與同行的馬賽跑，考驗爆發力"
+          },
+          {
+            "id": "maodun_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.maodun.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_qinghai",
+      "nameKey": "HORSE.qinghai.name",
+      "name": "青海驄",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.1,
+        "dodgeChance": 0.05
+      },
+      "ultimate": "qinghai_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.qinghai.desc",
+      "sourceKey": "HORSE.qinghai.source",
+      "coatKey": "HORSE.qinghai.coat",
+      "source": "吐谷渾・青海湖畔",
+      "coat": "青白雜毛",
+      "difficulty": 4,
+      "event": {
+        "id": "HORSE_EVENT_QINGHAI",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_qinghai_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.22,
+          "pityEvery": 4
+        },
+        "steps": [
+          {
+            "id": "qinghai_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.qinghai.step1",
+            "note": "在草原打聽青海驄的下落"
+          },
+          {
+            "id": "qinghai_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qinghai.step2",
+            "note": "頂著風沙一路奔馳，考驗耐力"
+          },
+          {
+            "id": "qinghai_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.qinghai.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_gudu",
+      "nameKey": "HORSE.gudu.name",
+      "name": "骨咄馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.08,
+        "dodgeChance": 0.04
+      },
+      "ultimate": "gudu_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.gudu.desc",
+      "sourceKey": "HORSE.gudu.source",
+      "coatKey": "HORSE.gudu.coat",
+      "source": "突厥・骨咄國",
+      "coat": "棕紅",
+      "difficulty": 3,
+      "event": {
+        "id": "HORSE_EVENT_GUDU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_gudu_hunt",
+          "note": "在邊塞展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.28,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "gudu_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.gudu.step1",
+            "note": "在邊塞打聽骨咄馬的下落"
+          },
+          {
+            "id": "gudu_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.gudu.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "gudu_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.gudu.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mount_hequ",
+      "nameKey": "HORSE.hequ.name",
+      "name": "河曲馬",
+      "effectTentative": true,
+      "bonus": {
+        "moveSpeedMul": 0.04
+      },
+      "ultimate": "hequ_gallop",
+      "historicalRiders": [],
+      "descKey": "HORSE.hequ.desc",
+      "sourceKey": "HORSE.hequ.source",
+      "coatKey": "HORSE.hequ.coat",
+      "source": "吐蕃・河曲草原（地方名種）",
+      "coat": "黑棕",
+      "difficulty": 1,
+      "event": {
+        "id": "HORSE_EVENT_HEQU",
+        "trigger": {
+          "type": "quest",
+          "targetId": "quest_hequ_hunt",
+          "note": "在草原展開的尋馬任務"
+        },
+        "riderTierMin": 2,
+        "capture": {
+          "chance": 0.4,
+          "pityEvery": 3
+        },
+        "steps": [
+          {
+            "id": "hequ_1",
+            "kind": "scout",
+            "riderTierMin": 1,
+            "textKey": "HORSE.hequ.step1",
+            "note": "在草原打聽河曲馬的下落"
+          },
+          {
+            "id": "hequ_2",
+            "kind": "trial",
+            "riderTierMin": 2,
+            "textKey": "HORSE.hequ.step2",
+            "note": "並肩疾馳一段路，騎術不夠會被甩下"
+          },
+          {
+            "id": "hequ_3",
+            "kind": "capture",
+            "riderTierMin": 2,
+            "textKey": "HORSE.hequ.step3",
+            "note": "安撫後套上韁繩，依收服機率判定"
+          }
+        ]
+      }
     }
   ]
 }
