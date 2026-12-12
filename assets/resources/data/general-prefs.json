@@ -1,0 +1,4070 @@
+{
+  "schema": "general-prefs.v1",
+  "note": "武將喜好表（送禮／請喝茶／作息共用）。likes 2～3 個、dislikes 1 個（皆 tag_*）、places 1～2 個（life-scenes 場景 id）、chronotype：early 早起／night 夜貓／normal 一般。",
+  "generals": {
+    "zhang_fei": {
+      "likes": [
+        "tag_wine",
+        "tag_meat",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mkt_tavern",
+        "mil_barracks"
+      ],
+      "chronotype": "night"
+    },
+    "zhuge_liang": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_feather_fan"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "places": [
+        "gov_library",
+        "out_bamboo"
+      ],
+      "chronotype": "early"
+    },
+    "lu_bu": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mkt_tavern"
+      ],
+      "chronotype": "night"
+    },
+    "guan_yu": {
+      "likes": [
+        "tag_book",
+        "tag_horse",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "edu_temple",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "liu_bei": {
+      "likes": [
+        "tag_tea",
+        "tag_music",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_lord",
+        "mkt_teahouse"
+      ],
+      "chronotype": "normal"
+    },
+    "cao_cao": {
+      "likes": [
+        "tag_book",
+        "tag_music",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_tea"
+      ],
+      "places": [
+        "gov_hall",
+        "mil_barracks"
+      ],
+      "chronotype": "night"
+    },
+    "zhao_yun": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "early"
+    },
+    "zhou_yu": {
+      "likes": [
+        "tag_music",
+        "tag_wine",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mkt_theater",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "diao_chan": {
+      "likes": [
+        "tag_music",
+        "tag_cloth",
+        "tag_feather_fan"
+      ],
+      "dislikes": [
+        "tag_horse"
+      ],
+      "places": [
+        "mkt_tailor",
+        "home_garden"
+      ],
+      "chronotype": "normal"
+    },
+    "sun_shangxiang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "ahui_nan": {
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "bao_san_niang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_arena",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "bian_fu_ren": {
+      "likes": [
+        "tag_cloth",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "bu_lian_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "mkt_teahouse"
+      ],
+      "chronotype": "early"
+    },
+    "bu_zhi": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "cai_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_library"
+      ],
+      "chronotype": "night"
+    },
+    "cai_yan": {
+      "likes": [
+        "tag_music",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_teahouse",
+        "home_garden"
+      ],
+      "chronotype": "normal"
+    },
+    "cao_ang": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "cao_hong": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "cao_hua": {
+      "likes": [
+        "tag_tea",
+        "tag_poetry",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "cao_jie": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "edu_temple"
+      ],
+      "chronotype": "early"
+    },
+    "cao_pi": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "cao_ren": {
+      "likes": [
+        "tag_weapon",
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "cao_xian": {
+      "likes": [
+        "tag_tea",
+        "tag_poetry",
+        "tag_feather_fan"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "cao_xiu": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "cao_zhang": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "cao_zhi": {
+      "likes": [
+        "tag_poetry",
+        "tag_music",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_theater",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "chen_dao": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "chen_qun": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "chen_tai": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "mil_barracks"
+      ],
+      "chronotype": "early"
+    },
+    "chen_wu": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "chen_zhi": {
+      "likes": [
+        "tag_document",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "places": [
+        "gov_library",
+        "mkt_theater"
+      ],
+      "chronotype": "night"
+    },
+    "cheng_bing": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "cheng_pu": {
+      "likes": [
+        "tag_weapon",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "gov_hall"
+      ],
+      "chronotype": "normal"
+    },
+    "cheng_yu": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "da_qiao": {
+      "likes": [
+        "tag_cloth",
+        "tag_tea",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "mkt_tailor"
+      ],
+      "chronotype": "normal"
+    },
+    "deng_ai": {
+      "likes": [
+        "tag_horse",
+        "tag_book",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "out_forest",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "deng_zhi": {
+      "likes": [
+        "tag_document",
+        "tag_horse",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "out_river"
+      ],
+      "chronotype": "early"
+    },
+    "dian_wei": {
+      "likes": [
+        "tag_meat",
+        "tag_wine",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_barracks",
+        "mkt_tavern"
+      ],
+      "chronotype": "normal"
+    },
+    "ding_feng": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "dong_bai": {
+      "likes": [
+        "tag_poetry",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "dong_tu_na": {
+      "likes": [
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "dong_yun": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "dong_zhao": {
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "dong_zhuo": {
+      "likes": [
+        "tag_meat",
+        "tag_wine",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_book"
+      ],
+      "places": [
+        "mil_barracks",
+        "gov_hall"
+      ],
+      "chronotype": "night"
+    },
+    "du_qiong": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "out_forest",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "e_huan": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "fa_zheng": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_music"
+      ],
+      "places": [
+        "gov_library",
+        "mil_range"
+      ],
+      "chronotype": "night"
+    },
+    "fan_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "edu_temple"
+      ],
+      "chronotype": "normal"
+    },
+    "fei_guan": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "out_forest"
+      ],
+      "chronotype": "early"
+    },
+    "fei_shi": {
+      "likes": [
+        "tag_book",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "fei_yi": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "fu_shou": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "fu_tong": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "gan_ning": {
+      "likes": [
+        "tag_wine",
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mkt_tavern"
+      ],
+      "chronotype": "night"
+    },
+    "gan_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_nursery",
+        "home_garden"
+      ],
+      "chronotype": "normal"
+    },
+    "gao_gan": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "gov_office"
+      ],
+      "chronotype": "normal"
+    },
+    "gao_lan": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "gongsun_yuan": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "gongsun_zan": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "out_river"
+      ],
+      "chronotype": "night"
+    },
+    "gou_fu": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "gu_yong": {
+      "likes": [
+        "tag_music",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "guan_ning": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "guan_suo": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "guan_xing": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "guan_yin_ping": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "guo_huai": {
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "guo_jia": {
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "gov_library",
+        "mkt_teahouse"
+      ],
+      "chronotype": "night"
+    },
+    "guo_nu_wang": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "guo_tu": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "han_dang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_material"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "han_hao": {
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "han_sui": {
+      "likes": [
+        "tag_horse",
+        "tag_wine",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_river",
+        "mkt_tavern"
+      ],
+      "chronotype": "night"
+    },
+    "han_xuan": {
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "he_qi": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "hu_zun": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "hua_man": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "hua_tuo": {
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "out_forest",
+        "edu_academy"
+      ],
+      "chronotype": "normal"
+    },
+    "hua_xin": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "huang_gai": {
+      "likes": [
+        "tag_weapon",
+        "tag_wine",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "huang_quan": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "huang_yue_ying": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "huang_zhong": {
+      "likes": [
+        "tag_horse",
+        "tag_wine",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mkt_tavern"
+      ],
+      "chronotype": "early"
+    },
+    "huo_yi": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "jia_xu": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "places": [
+        "gov_library",
+        "mkt_teahouse"
+      ],
+      "chronotype": "night"
+    },
+    "jian_yong": {
+      "likes": [
+        "tag_wine",
+        "tag_gambling",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mkt_tavern",
+        "mkt_street"
+      ],
+      "chronotype": "night"
+    },
+    "jiang_wan": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "out_bamboo"
+      ],
+      "chronotype": "night"
+    },
+    "jiang_wei": {
+      "likes": [
+        "tag_weapon",
+        "tag_book",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "early"
+    },
+    "jin_huan_san_jie": {
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "jin_xuan": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "ju_shou": {
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "gov_library",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "ke_bi_neng": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "kong_rong": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "le_jin": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "li_dian": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "li_hui": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "li_yan": {
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "liao_hua": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "liao_li": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "ling_tong": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_boat"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "liu_ba": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "liu_bao": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "liu_biao": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "liu_chen": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "liu_du": {
+      "likes": [
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "liu_feng": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "liu_yan": {
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "liu_ye": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_hall"
+      ],
+      "chronotype": "night"
+    },
+    "liu_zhang": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "gov_library",
+        "edu_temple"
+      ],
+      "chronotype": "early"
+    },
+    "lu_kang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "lu_ling_qi": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "lu_meng": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "lu_su": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "lu_xun": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "gov_library",
+        "mkt_bookshop"
+      ],
+      "chronotype": "early"
+    },
+    "lu_yin": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "luo_xian": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "lv_dai": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "lv_fan": {
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "lv_kai": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "out_river"
+      ],
+      "chronotype": "night"
+    },
+    "ma_chao": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_tea"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "ma_dai": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "ma_liang": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "ma_teng": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "ma_yun_lu": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "ma_zhong": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "man_chong": {
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "mao_jie": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "meng_da": {
+      "likes": [
+        "tag_horse",
+        "tag_gambling",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_book"
+      ],
+      "places": [
+        "mkt_street",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "meng_huo": {
+      "likes": [
+        "tag_meat",
+        "tag_wine",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_book"
+      ],
+      "places": [
+        "out_forest",
+        "mkt_tavern"
+      ],
+      "chronotype": "normal"
+    },
+    "mi_heng": {
+      "likes": [
+        "tag_gambling",
+        "tag_book",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "places": [
+        "mkt_theater",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "mi_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_nursery",
+        "home_garden"
+      ],
+      "chronotype": "normal"
+    },
+    "mi_zhu": {
+      "likes": [
+        "tag_cloth",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mkt_street",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "mu_lu_da_wang": {
+      "likes": [
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "pan_jun": {
+      "likes": [
+        "tag_document",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "gov_library",
+        "mil_range"
+      ],
+      "chronotype": "night"
+    },
+    "pan_zhang": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "pang_de": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "pang_tong": {
+      "likes": [
+        "tag_wine",
+        "tag_book",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mkt_tavern",
+        "gov_library"
+      ],
+      "chronotype": "night"
+    },
+    "peng_yang": {
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "qin_mi": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "places": [
+        "gov_library",
+        "mkt_teahouse"
+      ],
+      "chronotype": "night"
+    },
+    "quan_cong": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "sha_mo_ke": {
+      "likes": [
+        "tag_weapon",
+        "tag_meat",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "shen_pei": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "sima_shi": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_office"
+      ],
+      "chronotype": "night"
+    },
+    "sima_yi": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_feather_fan"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "sima_zhao": {
+      "likes": [
+        "tag_document",
+        "tag_horse",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "sun_ce": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "sun_hao": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "sun_huan": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "sun_jian": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "sun_jun": {
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "sun_li": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "sun_lu_ban": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "places": [
+        "gov_hall",
+        "mkt_teahouse"
+      ],
+      "chronotype": "night"
+    },
+    "sun_lu_yu": {
+      "likes": [
+        "tag_tea",
+        "tag_poetry",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "sun_qian": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "sun_quan": {
+      "likes": [
+        "tag_horse",
+        "tag_boat",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "sun_shang_xiang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_toy"
+      ],
+      "dislikes": [
+        "tag_cloth"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "early"
+    },
+    "sun_shao": {
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "sun_sheng": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "edu_academy",
+        "out_river"
+      ],
+      "chronotype": "night"
+    },
+    "sun_yi": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "taishi_ci": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "tao_qian": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "mkt_street"
+      ],
+      "chronotype": "early"
+    },
+    "tian_chou": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_arena",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "tian_feng": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "wang_hun": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "wang_ji": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "wang_lang": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "gov_library",
+        "gov_hall"
+      ],
+      "chronotype": "early"
+    },
+    "wang_ping": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "wang_shuang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "wang_yi": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "wang_yuan_ji": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "wei_yan": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "wei_zhao": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "wen_chou": {
+      "likes": [
+        "tag_weapon",
+        "tag_meat",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "wen_pin": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "wen_qin": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "wu_ban": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "wu_guo_tai": {
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "mkt_teahouse"
+      ],
+      "chronotype": "normal"
+    },
+    "wu_tugu": {
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_tea"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "xi_zhi_cai": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "xiahou_dun": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "xiahou_ling_nv": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_temple"
+      ],
+      "chronotype": "night"
+    },
+    "xiahou_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_music",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "home_nursery",
+        "home_garden"
+      ],
+      "chronotype": "normal"
+    },
+    "xiahou_yuan": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "xiao_qiao": {
+      "likes": [
+        "tag_music",
+        "tag_tea",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_teahouse",
+        "home_garden"
+      ],
+      "chronotype": "normal"
+    },
+    "xin_xian_ying": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "xu_huang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "xu_sheng": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "out_river",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "xu_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "gov_library"
+      ],
+      "chronotype": "normal"
+    },
+    "xu_shu": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "xu_zhu": {
+      "likes": [
+        "tag_meat",
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "xue_zong": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "xun_you": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "xun_yu": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "yan_liang": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "yang_hui_yu": {
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "yang_yi": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "yi_ji": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "yin_mo": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "yu_fan": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "yu_ji": {
+      "likes": [
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "edu_temple",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "yu_jin": {
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "mil_barracks",
+        "out_river"
+      ],
+      "chronotype": "normal"
+    },
+    "yuan_shang": {
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_nursery"
+      ],
+      "chronotype": "early"
+    },
+    "yuan_shao": {
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_tea"
+      ],
+      "places": [
+        "gov_hall",
+        "mkt_teahouse"
+      ],
+      "chronotype": "early"
+    },
+    "yuan_shu": {
+      "likes": [
+        "tag_wine",
+        "tag_cloth",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mkt_teahouse",
+        "gov_hall"
+      ],
+      "chronotype": "night"
+    },
+    "yuan_tan": {
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "gov_hall",
+        "mil_barracks"
+      ],
+      "chronotype": "early"
+    },
+    "yuan_xi": {
+      "likes": [
+        "tag_weapon",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "gov_hall"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_bao": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_bao_enemy": {
+      "likes": [
+        "tag_document",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "edu_temple",
+        "out_forest"
+      ],
+      "chronotype": "night"
+    },
+    "zhang_chun_hua": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "zhang_he": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_document"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_jue": {
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "out_forest",
+        "edu_temple"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_liang_enemy": {
+      "likes": [
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_liao": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_book"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_lu": {
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_meat"
+      ],
+      "places": [
+        "edu_temple",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_nan": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_xian": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "zhang_xiu": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_yi": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_yi_shu": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "zhang_zhao": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "zhao_e": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "night"
+    },
+    "zhao_fan": {
+      "likes": [
+        "tag_document",
+        "tag_tea",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "mkt_teahouse"
+      ],
+      "chronotype": "early"
+    },
+    "zhen_ji": {
+      "likes": [
+        "tag_cloth",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "gov_library",
+        "out_river"
+      ],
+      "chronotype": "night"
+    },
+    "zhong_hui": {
+      "likes": [
+        "tag_book",
+        "tag_document",
+        "tag_poetry"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "night"
+    },
+    "zhou_tai": {
+      "likes": [
+        "tag_weapon",
+        "tag_meat",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_bao": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_huan": {
+      "likes": [
+        "tag_horse",
+        "tag_weapon"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_ji": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_range",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_jun": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_barracks",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_ran": {
+      "likes": [
+        "tag_document",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "mil_range",
+        "edu_academy"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_rong": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_tea"
+      ],
+      "places": [
+        "mil_arena",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_rong_furen": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "out_forest"
+      ],
+      "chronotype": "normal"
+    },
+    "zhu_yi": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse"
+      ],
+      "dislikes": [
+        "tag_poetry"
+      ],
+      "places": [
+        "mil_arena",
+        "mil_barracks"
+      ],
+      "chronotype": "normal"
+    },
+    "zhuge_jin": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_office",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "zhuge_ke": {
+      "likes": [
+        "tag_document",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "gov_office"
+      ],
+      "chronotype": "early"
+    },
+    "zuo_ci": {
+      "likes": [
+        "tag_book",
+        "tag_tea",
+        "tag_gambling"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "edu_temple",
+        "out_forest"
+      ],
+      "chronotype": "night"
+    },
+    "zhang_ning": {
+      "likes": [
+        "tag_tea",
+        "tag_book",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_wine"
+      ],
+      "places": [
+        "edu_temple",
+        "home_garden"
+      ],
+      "chronotype": "normal"
+    },
+    "he_fu_ren": {
+      "likes": [
+        "tag_cloth",
+        "tag_craft",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "gov_library"
+      ],
+      "chronotype": "early"
+    },
+    "he_fu_ren_mei": {
+      "likes": [
+        "tag_tea",
+        "tag_cloth",
+        "tag_food"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "mkt_tailor"
+      ],
+      "chronotype": "normal"
+    },
+    "dong_yi": {
+      "likes": [
+        "tag_cloth",
+        "tag_craft",
+        "tag_music"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "mkt_tailor"
+      ],
+      "chronotype": "night"
+    },
+    "zhen_jiang": {
+      "likes": [
+        "tag_cloth",
+        "tag_book",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "home_garden",
+        "gov_library"
+      ],
+      "chronotype": "normal"
+    },
+    "zou_shi": {
+      "likes": [
+        "tag_music",
+        "tag_cloth",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "mkt_tailor"
+      ],
+      "chronotype": "night"
+    },
+    "lai_ying_er": {
+      "likes": [
+        "tag_music",
+        "tag_wine",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "home_garden",
+        "out_peach"
+      ],
+      "chronotype": "night"
+    },
+    "du_shi": {
+      "likes": [
+        "tag_cloth",
+        "tag_music",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_tailor",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "tang_ji": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "fu_huanghou": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "dong_gui_ren": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "jing_ai_zhang": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "hou_zhang_huanghou": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "mu_huanghou_wu": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "ding_furen": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "ang_mu_liu_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "yin_furen": {
+      "likes": [
+        "tag_cloth",
+        "tag_music",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_tailor",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "mao_huanghou": {
+      "likes": [
+        "tag_cloth",
+        "tag_music",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_tailor",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "xiahou_hui": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "zhang_chang_pu": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "xun_cai": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "yan_shi": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "liu_furen_yuan": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "feng_shi": {
+      "likes": [
+        "tag_cloth",
+        "tag_music",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_tailor",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "pan_shu": {
+      "likes": [
+        "tag_cloth",
+        "tag_music",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_tailor",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "wang_furen_wu": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "quan_hui_jie": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "teng_fang_lan": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    },
+    "xue_lingyun": {
+      "likes": [
+        "tag_cloth",
+        "tag_music",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_weapon"
+      ],
+      "places": [
+        "mkt_tailor",
+        "home_garden"
+      ],
+      "chronotype": "night"
+    },
+    "zhao_furen_wu": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "xu_yun_qi": {
+      "likes": [
+        "tag_book",
+        "tag_poetry",
+        "tag_tea"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_library",
+        "edu_academy"
+      ],
+      "chronotype": "early"
+    },
+    "wang_tao": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "wang_yue": {
+      "likes": [
+        "tag_weapon",
+        "tag_horse",
+        "tag_meat"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "mil_range",
+        "mil_arena"
+      ],
+      "chronotype": "normal"
+    },
+    "xi_qiang_gongzhu": {
+      "likes": [
+        "tag_horse",
+        "tag_meat",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "nan_xiongnu_gongzhu": {
+      "likes": [
+        "tag_horse",
+        "tag_meat",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "xianbei_gongzhu": {
+      "likes": [
+        "tag_horse",
+        "tag_meat",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "wuhuan_gongzhu": {
+      "likes": [
+        "tag_horse",
+        "tag_meat",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "shanyue_nvshou": {
+      "likes": [
+        "tag_horse",
+        "tag_meat",
+        "tag_wine"
+      ],
+      "dislikes": [
+        "tag_document"
+      ],
+      "places": [
+        "out_forest",
+        "mil_range"
+      ],
+      "chronotype": "normal"
+    },
+    "yu_shi_goguryeo": {
+      "likes": [
+        "tag_tea",
+        "tag_document",
+        "tag_cloth"
+      ],
+      "dislikes": [
+        "tag_gambling"
+      ],
+      "places": [
+        "gov_hall",
+        "home_garden"
+      ],
+      "chronotype": "early"
+    }
+  }
+}
