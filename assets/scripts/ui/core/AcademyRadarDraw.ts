@@ -189,7 +189,7 @@ export class AcademyRadarDraw {
             nameNode.setPosition(new Vec3(barLeft - font * 1.2, rowY(i), 0));
             this._nameLabels.push(this._label(nameNode, names[i], font, RADAR_AXIS_COLORS[i], true));
             const valueNode = this._make(`ValueLabel${i}`);
-            valueNode.getComponent(UITransform)!.setAnchorPoint(0, 0.5);
+            (valueNode.getComponent(UITransform) ?? valueNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
             valueNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10, rowY(i), 0));
             this._valueLabels.push(this._label(valueNode, '', font, options.valueColor ?? '#2B2118', false));
         }
