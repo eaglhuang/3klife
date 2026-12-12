@@ -12,7 +12,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { calmParticleCount, tacticFlashPlan, calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams } from '../assets/scripts/battle/shared/ReduceMotionGate';
+import { calmParticleCount, tacticFlashPlan, calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams, slideEnterProgress, unitGlowMotion, troopDeathFadeAllowed } from '../assets/scripts/battle/shared/ReduceMotionGate';
 
 const near = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
 const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
@@ -108,6 +108,16 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.isTrue(refresh.includes('this.terrainPulseVec(base, reduceMotion)'), 'refreshTerrainPulse 未以基礎值重算');
     });
 
+    suite.test('小兵死亡淡出：減少動態時跳過、武將與關閉時照舊；UnitRenderer.playDeath 呼叫處守門', () => {
+        assert.isTrue(!troopDeathFadeAllowed(false, true), '小兵減少動態應跳過淡出');
+        assert.isTrue(troopDeathFadeAllowed(false, false), '小兵關閉時應淡出');
+        assert.isTrue(troopDeathFadeAllowed(true, true), '武將不受影響');
+        const src = read('assets/scripts/battle/views/UnitRenderer.ts');
+        const body = head(src, 'public playDeath(unitId: string): void {', 1500);
+        assert.isTrue(body.includes('troopDeathFadeAllowed(isGeneralAvatarUnitId(unitId), loadReduceMotionPref())'), 'playDeath 缺減少動態守門');
+        assert.isTrue(body.includes('this.spineUnits.remove(unitId), dfx.holdSec'), '減少動態應停留後直接回收');
+    });
+
     suite.test('特效積木：減少動態時粒子縮小、速度與發射量減弱；關閉時原樣（PROG-2-12070）', () => {
         const off = { sizeScale: 2, startSpeed: 10 };
         assert.isTrue(calmBlockOverride(off, false) === off, '關閉應原樣回傳');
@@ -144,6 +154,36 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.equals(1, calmParticleCount(1, true));
         assert.equals(0, calmParticleCount(0, true));
         assert.equals(14, calmParticleCount(14, false));
+    });
+
+    suite.test('滑入：減少動態時直接定位到終點，關閉時照原進度（PROG-2-12105）', () => {
+        assert.equals(1, slideEnterProgress(0.3, true));
+        assert.equals(1, slideEnterProgress(0, true));
+        assert.equals(0.3, slideEnterProgress(0.3, false));
+    });
+
+    suite.test('單位光暈：減少動態時不飄升、不放大；關閉時保留原飄升與縮放（PROG-2-12105）', () => {
+        const on = unitGlowMotion(40, true);
+        assert.equals(0, on.rise);
+        assert.equals(1, on.startScale);
+        assert.equals(1, on.endScale);
+        const off = unitGlowMotion(40, false);
+        assert.equals(40, off.rise);
+        assert.equals(0.85, off.startScale);
+        assert.equals(1.15, off.endScale);
+    });
+
+    suite.test('PROG-2-12105 呼叫處守門：BattleJuiceFx 光芒減半、UnitFeedbackGlow 不飄升＋峰值 ×0.4、UltCutinOverlay 半身像與速度線不滑入', () => {
+        const fx = read('assets/scripts/battle/views/BattleJuiceFx.ts');
+        assert.isTrue(fx.includes('const rays = calmParticleCount(spec.rays, loadReduceMotionPref());'), 'drawBurst 光芒未減半');
+        assert.isTrue(fx.includes('for (let i = 0; i < rays; i++)'), 'drawBurst 光芒迴圈未改用減半後數量');
+        const glow = read('assets/scripts/battle/views/UnitFeedbackGlow.ts');
+        assert.isTrue(glow.includes('const motion = unitGlowMotion(spec.rise, reduce);'), '光暈未套位移計畫');
+        assert.isTrue(glow.includes('reduceMotionFlashAlpha(spec.peakAlpha, reduce)'), '光暈峰值未 ×0.4');
+        const ult = read('assets/scripts/ui/core/UltCutinOverlay.ts');
+        assert.equals(2, ult.split('slideEnterProgress(p.introSeconds').length - 1, '半身像與速度線都要走滑入守門');
+        assert.isTrue(ult.includes('reduceMotionFlashAlpha') === false, '不應在 overlay 重複乘閃光（core 已處理）');
+        assert.isTrue(ult.includes('reduceMotion: reduce,') && ult.includes('args.placeholderStyle, reduce);'), 'reduce 未傳入 buildParts');
     });
 
     suite.test('AttackVfxPlayer 與 BuffGainEffectPool：粒子減量、閃光 ×0.4，讀 loadReduceMotionPref', () => {

@@ -1,0 +1,175 @@
+{
+  "schema": "life-shop-names.v1",
+  "note": "生活圈市井大街 17 棟建築的店名候選（每棟 3 個）、店家招牌標語一句、春夏秋冬促銷標語各一句。四語系（zh-TW／zh-CN／en／ja）同列。只放資料，不放畫面程式。venueId 與 life-proto-street.json 的 venues 同 id。店名由開店時從候選隨機挑一個或由玩家選。",
+  "locales": ["zh-TW", "zh-CN", "en", "ja"],
+  "shops": [
+    {
+      "venueId": "mkt_street",
+      "names": [
+        { "zh-TW": "街口茶攤", "zh-CN": "街口茶摊", "en": "Corner Tea Stall", "ja": "街角の茶屋台" },
+        { "zh-TW": "大街小吃攤", "zh-CN": "大街小吃摊", "en": "Main Street Snack Cart", "ja": "大通りの屋台" },
+        { "zh-TW": "百寶攤", "zh-CN": "百宝摊", "en": "Treasure Stall", "ja": "百宝台" }
+      ]
+    },
+    {
+      "venueId": "mkt_inn",
+      "names": [
+        { "zh-TW": "悅來客棧", "zh-CN": "悦来客栈", "en": "Yuelai Inn", "ja": "悦来宿" },
+        { "zh-TW": "同福客棧", "zh-CN": "同福客栈", "en": "Tongfu Inn", "ja": "同福宿" },
+        { "zh-TW": "歸雁客棧", "zh-CN": "归雁客栈", "en": "Homing Geese Inn", "ja": "帰雁宿" }
+      ]
+    },
+    {
+      "venueId": "mkt_tavern",
+      "names": [
+        { "zh-TW": "醉仙樓", "zh-CN": "醉仙楼", "en": "Drunken Immortal Tavern", "ja": "酔仙楼" },
+        { "zh-TW": "杏花村", "zh-CN": "杏花村", "en": "Apricot Village Tavern", "ja": "杏花村" },
+        { "zh-TW": "三碗不過崗", "zh-CN": "三碗不过冈", "en": "Three Bowls Tavern", "ja": "三碗不過岡" }
+      ]
+    },
+    {
+      "venueId": "mkt_theater",
+      "names": [
+        { "zh-TW": "梨園班", "zh-CN": "梨园班", "en": "Pear Garden Troupe", "ja": "梨園座" },
+        { "zh-TW": "聽雨軒", "zh-CN": "听雨轩", "en": "Rain-Listening Pavilion", "ja": "聴雨軒" },
+        { "zh-TW": "鳳鳴戲樓", "zh-CN": "凤鸣戏楼", "en": "Phoenix Opera House", "ja": "鳳鳴座" }
+      ]
+    },
+    {
+      "venueId": "mkt_teahouse",
+      "names": [
+        { "zh-TW": "清風茶舍", "zh-CN": "清风茶舍", "en": "Breeze Tea House", "ja": "清風茶舎" },
+        { "zh-TW": "品茗居", "zh-CN": "品茗居", "en": "Tea-Tasting House", "ja": "品茗居" },
+        { "zh-TW": "論道閣", "zh-CN": "论道阁", "en": "Debate Pavilion", "ja": "論道閣" }
+      ]
+    },
+    {
+      "venueId": "mkt_tailor",
+      "names": [
+        { "zh-TW": "錦繡坊", "zh-CN": "锦绣坊", "en": "Brocade Workshop", "ja": "錦繍坊" },
+        { "zh-TW": "張記布莊", "zh-CN": "张记布庄", "en": "Zhang's Cloth Shop", "ja": "張記布荘" },
+        { "zh-TW": "雲錦閣", "zh-CN": "云锦阁", "en": "Cloud Brocade Hall", "ja": "雲錦閣" }
+      ]
+    },
+    {
+      "venueId": "mkt_smithy",
+      "names": [
+        { "zh-TW": "張記鐵鋪", "zh-CN": "张记铁铺", "en": "Zhang's Iron Shop", "ja": "張記鉄舗" },
+        { "zh-TW": "赤火爐", "zh-CN": "赤火炉", "en": "Red Flame Forge", "ja": "赤火炉" },
+        { "zh-TW": "百煉坊", "zh-CN": "百炼坊", "en": "Hundred-Forge Workshop", "ja": "百錬坊" }
+      ]
+    },
+    {
+      "venueId": "mkt_carpenter",
+      "names": [
+        { "zh-TW": "魯班木坊", "zh-CN": "鲁班木坊", "en": "Lu Ban Woodworks", "ja": "魯班木工房" },
+        { "zh-TW": "墨線工房", "zh-CN": "墨线工房", "en": "Ink-Line Workshop", "ja": "墨線工房" },
+        { "zh-TW": "梁柱木行", "zh-CN": "梁柱木行", "en": "Beam and Pillar Timber", "ja": "梁柱木行" }
+      ]
+    },
+    {
+      "venueId": "mkt_grocery",
+      "names": [
+        { "zh-TW": "王記雜貨", "zh-CN": "王记杂货", "en": "Wang's General Store", "ja": "王記雑貨" },
+        { "zh-TW": "萬物齊備", "zh-CN": "万物齐备", "en": "Everything Here", "ja": "万物そろい" },
+        { "zh-TW": "小米鋪子", "zh-CN": "小米铺子", "en": "Millet Corner", "ja": "粟屋" }
+      ]
+    },
+    {
+      "venueId": "mkt_pharmacy",
+      "names": [
+        { "zh-TW": "回春堂", "zh-CN": "回春堂", "en": "Spring Recovery Hall", "ja": "回春堂" },
+        { "zh-TW": "百草坊", "zh-CN": "百草坊", "en": "Hundred Herbs Shop", "ja": "百草坊" },
+        { "zh-TW": "濟世藥行", "zh-CN": "济世药行", "en": "World Relief Pharmacy", "ja": "済世薬行" }
+      ]
+    },
+    {
+      "venueId": "mkt_clinic",
+      "names": [
+        { "zh-TW": "仁心醫館", "zh-CN": "仁心医馆", "en": "Benevolent Clinic", "ja": "仁心医館" },
+        { "zh-TW": "杏林堂", "zh-CN": "杏林堂", "en": "Apricot Grove Hall", "ja": "杏林堂" },
+        { "zh-TW": "妙手醫廬", "zh-CN": "妙手医庐", "en": "Skilled Hands Clinic", "ja": "妙手医廬" }
+      ]
+    },
+    {
+      "venueId": "mkt_pawn",
+      "names": [
+        { "zh-TW": "公道當", "zh-CN": "公道当", "en": "Fair Dealing Pawn", "ja": "公道質店" },
+        { "zh-TW": "典當行", "zh-CN": "典当行", "en": "Pledge House", "ja": "典当屋" },
+        { "zh-TW": "萬通當鋪", "zh-CN": "万通当铺", "en": "Myriad Pawnshop", "ja": "万通質店" }
+      ]
+    },
+    {
+      "venueId": "mkt_bookshop",
+      "names": [
+        { "zh-TW": "文昌書齋", "zh-CN": "文昌书斋", "en": "Wenchang Book Studio", "ja": "文昌書斎" },
+        { "zh-TW": "墨香書肆", "zh-CN": "墨香书肆", "en": "Ink Fragrance Bookshop", "ja": "墨香書肆" },
+        { "zh-TW": "聚賢閣", "zh-CN": "聚贤阁", "en": "Gathering of Sages", "ja": "聚賢閣" }
+      ]
+    },
+    {
+      "venueId": "mkt_guild",
+      "names": [
+        { "zh-TW": "英雄榜", "zh-CN": "英雄榜", "en": "Hero Board", "ja": "英雄榜" },
+        { "zh-TW": "義勇堂", "zh-CN": "义勇堂", "en": "Hall of Valor", "ja": "義勇堂" },
+        { "zh-TW": "傭兵總會", "zh-CN": "佣兵总会", "en": "Mercenary Guild", "ja": "傭兵総会" }
+      ]
+    },
+    {
+      "venueId": "mkt_match",
+      "names": [
+        { "zh-TW": "月老紅線館", "zh-CN": "月老红线馆", "en": "Matchmaker's Red Thread", "ja": "月下老縁館" },
+        { "zh-TW": "姻緣坊", "zh-CN": "姻缘坊", "en": "Fate Workshop", "ja": "縁結び屋" },
+        { "zh-TW": "喜鵲媒館", "zh-CN": "喜鹊媒馆", "en": "Magpie Matchmaking House", "ja": "喜鵲媒館" }
+      ]
+    },
+    {
+      "venueId": "mkt_gamble",
+      "names": [
+        { "zh-TW": "聚寶骰坊", "zh-CN": "聚宝骰坊", "en": "Treasure Dice Hall", "ja": "聚宝骰房" },
+        { "zh-TW": "一擲千金", "zh-CN": "一掷千金", "en": "One Throw Fortune", "ja": "一擲千金" },
+        { "zh-TW": "大小通賭館", "zh-CN": "大小通赌馆", "en": "Big-Small Gambling House", "ja": "大小通賭場" }
+      ]
+    },
+    {
+      "venueId": "mkt_bath",
+      "names": [
+        { "zh-TW": "湯泉居", "zh-CN": "汤泉居", "en": "Hot Spring Rest House", "ja": "湯泉居" },
+        { "zh-TW": "清波湯館", "zh-CN": "清波汤馆", "en": "Clear Wave Bathhouse", "ja": "清波湯館" },
+        { "zh-TW": "沐春池", "zh-CN": "沐春池", "en": "Spring Bath Pool", "ja": "沐春池" }
+      ]
+    }
+  ],
+  "signboardSlogan": {
+    "zh-TW": "童叟無欺，街坊都愛來",
+    "zh-CN": "童叟无欺，街坊都爱来",
+    "en": "Fair dealing, neighbors' favorite",
+    "ja": "正直商い、街の皆さまに愛されて"
+  },
+  "seasonPromoSlogans": {
+    "spring": {
+      "zh-TW": "春來萬物生，開春全場八折",
+      "zh-CN": "春来万物生，开春全场八折",
+      "en": "Spring sprouts: 20% off all week",
+      "ja": "春の大売り出し、全品2割引"
+    },
+    "summer": {
+      "zh-TW": "盛夏清涼大酬賓，冰飲買一送一",
+      "zh-CN": "盛夏清凉大酬宾，冰饮买一送一",
+      "en": "Summer cool-down sale: buy one iced drink, get one free",
+      "ja": "夏の大感謝祭、冷たい飲み物は1つ買うと1つ無料"
+    },
+    "autumn": {
+      "zh-TW": "金秋豐收慶，全場滿額送小禮",
+      "zh-CN": "金秋丰收庆，全场满额送小礼",
+      "en": "Harvest festival: a small gift with every purchase",
+      "ja": "秋の収穫祭、お買い上げでおまけ付き"
+    },
+    "winter": {
+      "zh-TW": "寒冬暖心市，熱茶湯圓免費送",
+      "zh-CN": "寒冬暖心市，热茶汤圆免费送",
+      "en": "Winter warm-up sale: free hot tea and dumplings",
+      "ja": "冬のあったか市、温かいお茶と団子を無料で"
+    }
+  }
+}

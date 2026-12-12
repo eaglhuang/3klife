@@ -2,6 +2,7 @@
 import { services } from '../../core/managers/ServiceLoader';
 import type { CutinConfig, CutinPanelConfig } from '../../shared/cutin/cutinCore';
 import { playBattleClip, duckBattleBgmForUlt } from './BattleAudio';
+import { scheduleBattleSfx } from './BattleSfxTimers';
 import { sfxListedClipVolume } from '../../core/config/SfxVolumeTable';
 
 /**
@@ -223,5 +224,5 @@ export function playUltSfx(node: UltSfxNode, ultId: string | null = null, scope:
   const e =resolveUltSfx(ultId ?? (node === 'settle' ? lastUltId : null), node, scope);
   if (!e || !e.clip || e.volume <= 0) return;
   const play = (): void => { playBattleClip(e.clip, e.volume, node === 'settle' ? 'hit-heavy' : 'cast'); };
-  if (e.offsetSec > 0) setTimeout(play, e.offsetSec * 1000); else play();
+  if (e.offsetSec > 0) scheduleBattleSfx(play, e.offsetSec * 1000); else play();
 }
