@@ -56,6 +56,7 @@ import {
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
+import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
 import { resolveRivalExam, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
@@ -1174,6 +1175,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 if (pointsAfter > pointsBefore) this._deps.toast(this._t('points_gain', pointsAfter - pointsBefore));
             }
             this._startPrayerIfNew(before.committed, next);
+            if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
+                const recap = amiRecapOf(before.committed.currentTurn, next.stats);
+                if (recap) this._deps.toast(this._t('ami_recap', academyTextOf(this._lookup, `ui.academy.ceremony.stat.${recap.topStat}`), recap.turnsToMidterm));
+            }
             const lineEvent = this._lineEventOf(action, before.committed, next);
             if (lineEvent) await this._sayLine(lineEvent);
             await this._rollKidQuote(action, before.committed, next);
