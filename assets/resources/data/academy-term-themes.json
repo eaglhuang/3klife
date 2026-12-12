@@ -145,6 +145,78 @@
         "en": "This term was so calm that you trained a little of everything without incident, and even I began to wonder if I had missed something."
       },
       "modifiers": { "wenTrainPct": 3, "wuTrainPct": 3 }
+    },
+    {
+      "id": "term.spring_fever",
+      "name": { "zh-TW": "春困校訓", "zh-CN": "春困校训", "ja": "春眠の校訓", "en": "Spring Drowsiness" },
+      "desc": { "zh-TW": "休息恢復多一成，但學識點少一成半。", "zh-CN": "休息恢复多一成，但学识点少一成半。", "ja": "休息の回復が1割増えるが、学識ポイントは15%減る。", "en": "Rest restores 10% more, but study points drop 15%." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『春困』。春天一到，人就像被棉被黏住，睡意多到連課本都能當枕頭。學識點會少一成半，但休息的效果多了一成，所以床鋪就是你最好的同學，不過上課鐘響還是要起來喔。",
+        "zh-CN": "新生们，本学期校训是『春困』。春天一到，人就像被棉被粘住，睡意多到连课本都能当枕头。学识点会少一成半，但休息的效果多了一成，所以床铺就是你最好的同学，不过上课钟响还是要起来哦。",
+        "ja": "新入生のみなさん、今学期の校訓は『春困』じゃ。春になると人は布団に貼りつき、眠気のあまり教本を枕にしてしまうのう。学識ポイントは15%減るが、休息は1割よく回復するゆえ、布団を良き友にするがよいが、授業の鐘には起きるのじゃぞ。",
+        "en": "Welcome, new students, and this term's motto is Spring Drowsiness. Spring glues everyone to their bedding, and your textbook will double as a pillow before you know it. Study points drop 15%, but rest restores 10% more, so befriend your bed, just not when the bell rings."
+      },
+      "review": {
+        "zh-TW": "這學期你春眠不覺曉，課本枕出一臉格子印，連窗外的鳥都來問你為什麼還在睡。",
+        "zh-CN": "这学期你春眠不觉晓，课本枕出一脸格子印，连窗外的鸟都来问你为什么还在睡。",
+        "ja": "今学期のおぬしは春眠暁を覚えずで、教本の枕跡が頬に残り、窓の鳥にまで寝坊を心配されておったのう。",
+        "en": "You slept through spring so thoroughly this term that your textbook left a print on your cheek and the birds outside asked if you were still alive."
+      },
+      "modifiers": { "restRecoverPct": 10, "skillPointPct": -15 }
+    },
+    {
+      "id": "term.iron_wrist",
+      "name": { "zh-TW": "鐵腕校訓", "zh-CN": "铁腕校训", "ja": "鉄腕の校訓", "en": "Iron Fist" },
+      "desc": { "zh-TW": "武類訓練多收一成二，但教官好感少兩成。", "zh-CN": "武类训练多收一成二，但教官好感少两成。", "ja": "武系の訓練が12%伸びるが、師との絆は2割減る。", "en": "Martial training gains 12% more, but mentor bond grows 20% slower." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『鐵腕』。拳頭要練到比石頭還硬，武類訓練會多收一成二。代價是教官跟你培養感情會慢兩成，他忙著把你揍成鐵打的，沒空跟你聊天。",
+        "zh-CN": "新生们，本学期校训是『铁腕』。拳头要练到比石头还硬，武类训练会多收一成二。代价是教官跟你培养感情会慢两成，他忙着把你揍成铁打的，没空跟你聊天。",
+        "ja": "新入生のみなさん、今学期の校訓は『鉄腕』じゃ。拳は石より硬くなるまで鍛えよ、武系の訓練は1割2分多く実るぞ。その代わり師との絆は2割遅れるのう、おぬしを鉄に打ち直すのに忙しいからの。",
+        "en": "Welcome, new students, and this term's motto is Iron Fist. Train your fists until they are harder than stone, and martial training will yield 12% more. The price is that your mentor's bond with you grows 20% slower, since they are busy hammering you into steel."
+      },
+      "review": {
+        "zh-TW": "這學期你的拳頭硬到能敲核桃，教官對你的關心卻只剩一句『還活著嗎』。",
+        "zh-CN": "这学期你的拳头硬到能敲核桃，教官对你的关心却只剩一句『还活着吗』。",
+        "ja": "今学期のおぬしの拳は胡桃も割れるほど硬くなったが、師匠の声かけは『生きておるか』の一言だけだったのう。",
+        "en": "Your fists got hard enough to crack walnuts this term, and your mentor's check-ins shrank to one question: are you still alive?"
+      },
+      "modifiers": { "wuTrainPct": 12, "mentorBondPct": -20 }
+    },
+    {
+      "id": "term.open_gate",
+      "name": { "zh-TW": "迎客校訓", "zh-CN": "迎客校训", "ja": "来客の校訓", "en": "Open Doors" },
+      "desc": { "zh-TW": "外出遇到人多兩成，但外出收穫少兩成，文類訓練少一成。", "zh-CN": "外出遇到人多两成，但外出收获少两成，文类训练少一成。", "ja": "外出で人に会う機会が2割増えるが、外出の収穫は2割減り、文系の訓練は1割減る。", "en": "Outings are 20% more likely to meet people, but outing gains drop 20% and literary training drops 10%." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『迎客』。大門打開，路上隨便一個人都可能變成你的朋友，外出遇到人的機會多了兩成。不過外出的收穫會少兩成，書也會少讀一成，所以交朋友之餘，別忘了把功課帶著。",
+        "zh-CN": "新生们，本学期校训是『迎客』。大门打开，路上随便一个人都可能变成你的朋友，外出遇到人的机会多了两成。不过外出的收获会少两成，书也会少读一成，所以交朋友之余，别忘了把功课带着。",
+        "ja": "新入生のみなさん、今学期の校訓は『迎客』じゃ。門を開け放てば、道ゆく者の誰もが友になり得て、外で人に会う機会は2割増すぞ。ただし外出の収穫は2割減り、勉学も1割減るゆえ、友と遊ぶ間も教本をお供に連れていくがよいぞ。",
+        "en": "Welcome, new students, and this term's motto is Open Doors. Throw the gates wide and any passerby might become your friend, with 20% more chances to meet people on the road. Outing gains drop 20% and literary training drops 10%, so bring your textbook along for the walk."
+      },
+      "review": {
+        "zh-TW": "這學期你在路上認識的人多到可以開同鄉會，連賣包子的老闆都記得你的口味。",
+        "zh-CN": "这学期你在路上认识的人多到可以开同乡会，连卖包子的老板都记得你的口味。",
+        "ja": "今学期のおぬしは道で知り合った者が多すぎて同郷会が開けるほどで、饅頭屋の親父までおぬしの好みを覚えておったぞ。",
+        "en": "This term you met so many people on the road that you could host a hometown reunion, and the bun seller remembers your order."
+      },
+      "modifiers": { "outingEncounterPct": 20, "outingGainPct": -20, "wenTrainPct": -10 }
+    },
+    {
+      "id": "term.thrift",
+      "name": { "zh-TW": "節儉校訓", "zh-CN": "节俭校训", "ja": "倹約の校訓", "en": "Thrifty Habits" },
+      "desc": { "zh-TW": "受傷機會少百分之八，沒有別的代價。", "zh-CN": "受伤机会少百分之八，没有别的代价。", "ja": "ケガをしやすさが8%減る。デメリットはない。", "en": "Injury chance drops 8%, with no downside." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『節儉』。木劍斷了就用竹竿湊合，練功不逞強，受傷機會少百分之八。省下的力氣拿來多睡一會兒，雖然不算大方，但平安最划算。",
+        "zh-CN": "新生们，本学期校训是『节俭』。木剑断了就用竹竿凑合，练功不逞强，受伤机会少百分之八。省下的力气拿来多睡一会儿，虽然不算大方，但平安最划算。",
+        "ja": "新入生のみなさん、今学期の校訓は『倹約』じゃ。木刀が折れたら竹竿で間に合わせ、無理に張り切らぬゆえ、ケガの恐れは8%減るぞ。浮いた力は昼寝にでも回すがよいが、無駄遣いはせぬことじゃ。",
+        "en": "Welcome, new students, and this term's motto is Thrifty Habits. Snap a wooden sword and make do with a bamboo pole, and skip the showing off in drills, so your injury chance drops 8%. Save your leftover energy for a nap, and spend it wisely."
+      },
+      "review": {
+        "zh-TW": "這學期你省錢省力，連繃帶都沒用幾條，只是床鋪被你睡出一個凹陷的形狀。",
+        "zh-CN": "这学期你省钱省力，连绷带都没用几条，只是床铺被你睡出一个凹陷的形状。",
+        "ja": "今学期のおぬしは倹約ぶりが見事で、包帯もほとんど使わず、布団だけがおぬしの形にへこんでおったのう。",
+        "en": "You saved money and strength all term, used barely any bandages, and your bed took the shape of you."
+      },
+      "modifiers": { "injuryRatePct": -8 }
     }
   ]
 }

@@ -84,6 +84,27 @@ export function createAcademyTermThemeSuite(): TestSuite {
         assert.isTrue(ACADEMY_TERM_MAX_ABS_PCT <= 20, '上限要小');
     });
 
+    suite.test('所有校訓修正值加總為 0（正負平衡）', () => {
+        let total = 0;
+        for (const t of ACADEMY_TERM_THEMES) {
+            for (const k of Object.keys(t.modifiers)) {
+                total += (t.modifiers as Record<string, number>)[k];
+            }
+        }
+        assert.equals(0, total, '全部校訓修正值加總');
+    });
+
+    suite.test('新增四條校訓（春困、鐵腕、迎客、節儉）存在且四語系齊全', () => {
+        for (const id of ['term.spring_fever', 'term.iron_wrist', 'term.open_gate', 'term.thrift']) {
+            const t = getTermTheme(id);
+            assert.isTrue(t !== null, `${id} 必須存在`);
+            for (const lang of LANGS) {
+                assert.isTrue(t!.opening[lang].length > 0, `${id} opening ${lang}`);
+                assert.isTrue(t!.review[lang].length > 0, `${id} review ${lang}`);
+            }
+        }
+    });
+
     suite.test('同樣輸入抽到同一條，結果補滿 8 個欄位', () => {
         const a = pickTermTheme('seed-A', 'ACAD_YINGCHUAN', 0);
         const b = pickTermTheme('seed-A', 'ACAD_YINGCHUAN', 0);
