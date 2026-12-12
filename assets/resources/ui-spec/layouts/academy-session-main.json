@@ -1397,12 +1397,38 @@
                 "skinSlot": "academy.ux.card.bg"
               },
               {
+                "type": "panel",
+                "name": "AcGuideFace",
+                "id": "acGuideFace",
+                "widget": {
+                  "top": 12,
+                  "left": 10
+                },
+                "width": 68,
+                "height": 68,
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcGuideFaceName",
+                    "id": "acGuideFaceName",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 4,
+                      "right": 4
+                    },
+                    "height": 36,
+                    "styleSlot": "academy.ux.label.guideName"
+                  }
+                ]
+              },
+              {
                 "type": "label",
                 "name": "AcGuideTitle",
                 "id": "acGuideTitle",
                 "widget": {
                   "top": 6,
-                  "left": 12,
+                  "left": 88,
                   "right": 200
                 },
                 "height": 30,
@@ -1414,7 +1440,7 @@
                 "id": "acGuideBody",
                 "widget": {
                   "top": 38,
-                  "left": 12,
+                  "left": 88,
                   "right": 200
                 },
                 "height": 48,
