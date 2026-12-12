@@ -137,3 +137,34 @@ export function installQaBattleHooks(
     target.__qaCastUnit = (unitId?: unknown) => (typeof unitId === 'string' && unitId ? handlers.castUnit(unitId) : false);
     return [...QA_BATTLE_HOOK_NAMES];
 }
+
+/**
+ * 記下本次掛上的 QA 全域掛鉤與其函式／物件本身，離場時交給 releaseQaGlobals 判斷歸屬。
+ * 只記錄目前確實存在於 target 的名稱。
+ */
+export function snapshotQaGlobals(target: Record<string, unknown>, names: readonly string[]): Map<string, unknown> {
+    const owned = new Map<string, unknown>();
+    for (const name of names) {
+        if (target[name] !== undefined) owned.set(name, target[name]);
+    }
+    return owned;
+}
+
+/**
+ * 離場時解除 QA 全域掛鉤。只刪除「仍是本實例掛上去的那個值」的 key：
+ * 若別的實例已經覆寫同名 key，不會誤刪。回傳實際刪除的名稱。
+ */
+export function releaseQaGlobals(target: Record<string, unknown>, owned: Map<string, unknown>): string[] {
+    const removed: string[] = [];
+    owned.forEach((value, name) => {
+        if (target[name] === value) {
+            delete target[name];
+            removed.push(name);
+        }
+    });
+    owned.clear();
+    return removed;
+}
+
+/** 證據用上限：結束回合追蹤陣列最多保留筆數（超過就丟最舊的） */
+export const QA_END_TURN_TRACE_LIMIT = 200;

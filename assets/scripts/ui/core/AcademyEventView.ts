@@ -75,6 +75,18 @@ export const ACADEMY_EVENT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.event.desc.SE_WINTER_NEW_YEAR_DEBT': '年關將近，同窗笑咪咪地走來，說手頭有點緊，想先跟你借一點壓歲錢。',
     'ui.academy.event.desc.SE_WINTER_HOT_POT': '冬至夜大家圍著火鍋吃，你剛夾起一片肉，一轉頭，碗裡就空得只剩湯汁。',
     'ui.academy.event.desc.SE_WINTER_ICE_SLIDE': '書院後的池塘結了厚冰，幾個人踩在上頭溜來溜去，笑聲一路傳到屋頂。',
+    'ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER': '同學從懷裡掏出三顆骰子，笑嘻嘻地說：輸的人請全寢室吃宵夜。',
+    'ui.academy.event.desc.SE_GAMBLE_WELL_WISH': '後院古井旁圍了一圈人，說丟枚銅板進去許願特別靈，連教官路過都多看了兩眼。',
+    'ui.academy.event.desc.SE_GAMBLE_CLIFF_HERB': '後山懸崖邊長著一株發亮的藥草，旁邊的岩壁看起來比你的腿還滑。',
+    'ui.academy.event.desc.SE_GAMBLE_POP_QUIZ': '隨堂小考只剩最後一題，你盯著題目，題目也盯著你，誰都不肯先眨眼。',
+    'ui.academy.event.desc.SE_GAMBLE_NIGHT_WALL': '半夜起來喝水，發現後牆有個剛好容得下一個人的破洞，外面隱約傳來夜市的吆喝聲。',
+    'ui.academy.event.desc.SE_GAMBLE_CRICKET_BET': '同學捧著一只小竹籠，說他的蟋蟀昨晚贏了三場，今天要拉你一起押注。',
+    'ui.academy.event.desc.SE_GAMBLE_SPEECH': '教官突然翻開名冊，抬頭掃了一圈，手指停在你的名字上：就你，上台講兩句。',
+    'ui.academy.event.desc.SE_GAMBLE_STRAY_PONY': '馬廄的小馬沒人看管，正低頭嚼草，鞍具就掛在牆上，一副「來呀」的樣子。',
+    'ui.academy.event.desc.SE_GAMBLE_SECRET_DISH': '食堂大叔一邊顛鍋一邊壓低聲音，說他有道傳了三代的獨門菜，問你想不想學。',
+    'ui.academy.event.desc.SE_GAMBLE_BOOK_STALL': '書攤老闆把兩本封皮一模一樣的書背在身後，說猜中哪本是孤本，整套都送你。',
+    'ui.academy.event.desc.SE_GAMBLE_PLANK_BRIDGE': '一場大雨讓河水漲了半尺，唯一的獨木橋在水面上晃啊晃，對岸就是回書院的近路。',
+    'ui.academy.event.desc.SE_GAMBLE_FORTUNE_STICK': '路邊算命攤的老先生朝你招手：抽一支籤不要錢，準不準都不收錢。',
 };
 
 export type AcademyEventSource = 'season' | 'school';

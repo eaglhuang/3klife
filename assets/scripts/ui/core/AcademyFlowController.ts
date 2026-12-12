@@ -482,13 +482,23 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 從權威端讀回修業紀錄與種子（掛載與每次從大廳進入時；讀檔、結業清檔後快取才不會過期） */
     private async _hydrate(): Promise<void> {
         // 上一次「確認」的落盤失敗時，快取比權威端新；不要拿舊的蓋掉，等下一次動作補寫
-        if (!this._unsaved) this._store.replace(await this._deps.api.loadRecord());
-        this._worldSeed = await this._deps.api.issueSeed();
+        // 讀紀錄與領種子互不相干，同時發出，進學府少等一趟往返
+        const [record, seed] = await Promise.all([this._unsaved ? null : this._deps.api.loadRecord(), this._deps.api.issueSeed()]);
+        if (!this._unsaved) this._store.replace(record);
+        this._worldSeed = seed;
     }
 
     /** 大廳「學府」入口：有進行中的修業就直接回修業畫面，否則開入學畫面 */
     public async openFromMenu(): Promise<void> {
-        await this._hydrate();
+        this._deps.toast(this._t('enroll.loading'));
+        try {
+            await this._hydrate();
+        } catch (err) {
+            // 讀取失敗（網路、存檔）：給玩家一句白話，不讓入口無聲卡住
+            console.warn('[AcademyFlow] 讀取學府資料失敗', err);
+            this._deps.toast(this._t('sess.err.generic'));
+            return;
+        }
         if (this._deps.isActive()) await this.openSession();
         else await this.openEnroll();
     }
@@ -1161,6 +1171,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             let next: AcademyStateSnapshot;
             try {
                 next = this._manager.commit(action);
+                // 剛處理完打斷彈窗的同一回合不再彈阿米導覽，避免彈窗接連出現（新手 #7）
+                if (action.actionType === 'RESOLVE_INTERRUPT') this._guideDismissTurn = next.currentTurn;
                 // 勁敵這場贏了：把回合記進快照（結業成就的勁敵勝場計數來源），同一筆紀錄一起落盤
                 const recorded = withRivalWinRecorded(next, rivalResultOf(before.committed, next));
                 if (recorded !== next) {

@@ -13,7 +13,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { ResultDetailRow } from '../../shared/ResultDetailSections';
 import {
-    FEAT_CONFIG_PATH, FEAT_REWARD_SOURCE, FeatTracker, featGrantKey, parseFeatConfig, pickFeats, settleFeats,
+    FEAT_CONFIG_PATH, FEAT_REWARD_SOURCE, isAimFeat, FeatTracker, featGrantKey, parseFeatConfig, pickFeats, settleFeats,
     type FeatConfig, type FeatDef, type FeatResult,
 } from '../../core/systems/BattleFeats';
 import { battleTr } from '../../core/managers/BattleTr';
@@ -30,6 +30,7 @@ const FEAT_NAMES: Readonly<Record<string, string>> = {
     mixed: '派出 {0} 種兵種',
     castSkill: '施放戰法或奧義 {0} 次',
     deployMany: '部署 {0} 隊兵力',
+    noGeneralLost: '取勝且主將平安',
 };
 
 export function featName(def: FeatDef): string {
@@ -70,7 +71,9 @@ export class BattleFeatsDirector {
             watch(EVENT_NAMES.UnitMoved, (d: { unitId: string; lane: number; depth: number }) => {
                 if (this.ctx.ctrl?.state.units.get(d.unitId)?.faction === Faction.Enemy) this.tracker.observeEnemyAt(d.lane, d.depth);
             }),
-            watch(EVENT_NAMES.UnitDied, (d: { faction: Faction }) => { this.tracker.observeDeath(d.faction === Faction.Player); }),
+            watch(EVENT_NAMES.UnitDied, (d: { faction: Faction; unitId?: string }) => {
+                this.tracker.observeDeath(d.faction === Faction.Player, !!d.unitId && d.unitId === this.ctx.ctrl?.playerGeneralUnitId);
+            }),
             watch(EVENT_NAMES.GeneralSkillUsed, (d: { faction: Faction }) => {
                 if (d.faction === Faction.Player) this.tracker.observePlayerSkill();
             }),
@@ -122,8 +125,10 @@ export class BattleFeatsDirector {
                 claimedKeys: this.claimedKeys(),
                 payable: !(ctrl?.isPreviewSortie?.() ?? false),
             });
-            void this.claim(results.filter((r) => r.status === 'rewarded'));
-            return results.map((r) => this.resultRow(r));
+            void this.claim(results.filter((r) => r.status === 'rewarded' && r.def.silver > 0));
+            const rows = results.map((r) => this.resultRow(r));
+            // 第二目標列放最前面：只顯示達成與否
+            return [...rows.filter((_, i) => isAimFeat(results[i].def)), ...rows.filter((_, i) => !isAimFeat(results[i].def))];
         } catch (error) {
             UCUFLogger.warn(LogCategory.BATTLE, '[BattleFeats] 結算略過', error);
             return [];
@@ -132,6 +137,10 @@ export class BattleFeatsDirector {
 
     private resultRow(r: FeatResult): ResultDetailRow {
         const name = featName(r.def);
+        if (isAimFeat(r.def)) {
+            const hit = r.status !== 'missed';
+            return { key: battleTr('ui.feat.aimKey', '第二目標'), value: battleTr(hit ? 'ui.feat.aimHit' : 'ui.feat.aimMiss', hit ? '{0}　達成' : '{0}　未達成', name) };
+        }
         if (r.status === 'missed') return { key: battleTr('ui.feat.miss', '✘ 戰功'), value: battleTr('ui.feat.failed', '{0}　未達成', name) };
         const value = r.status === 'rewarded' ? battleTr('ui.feat.item', '{0}　賞銀 {1}', name, r.def.silver)
             : r.status === 'claimed' ? battleTr('ui.feat.claimed', '{0}　本季賞銀已領', name)
@@ -181,10 +190,12 @@ export class BattleFeatsDirector {
             const ok = this.tracker.achievedNow(def);
             if (ok) done += 1;
             const name = featName(def);
-            const text = claimed.has(featGrantKey(this.encounterKey(), this.seasonKey(), def.id))
+            const failed = this.tracker.failedNow(def);
+            const text = isAimFeat(def) ? (failed ? battleTr('ui.feat.aimBroken', '{0}　已破功', name) : battleTr('ui.feat.aimKey', '第二目標') + '：' + name)
+                : claimed.has(featGrantKey(this.encounterKey(), this.seasonKey(), def.id))
                 ? battleTr('ui.feat.claimed', '{0}　本季賞銀已領', name)
                 : battleTr('ui.feat.item', '{0}　賞銀 {1}', name, def.silver);
-            return `${ok ? '✔' : '□'} ${text}`;
+            return `${ok ? '✔' : failed ? '✘' : '□'} ${text}`;
         });
         rows.push(battleTr('ui.feat.note', '打勝才發賞，每季限領一次'));
         this.panel.show(this.config.layout, { chip: battleTr('ui.feat.chip', '戰功 {0}/{1}', done, this.feats.length), rows }, open);

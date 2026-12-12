@@ -95,7 +95,7 @@ import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs, loadReduceMotionPref } from "../../core/systems/BattleSettingsView";
-import { hitPushPx, hitShakeAmplitude } from "../shared/ReduceMotionGate";
+import { hitPushPx, hitShakeAmplitude, troopDeathFadeAllowed } from "../shared/ReduceMotionGate";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
 import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
@@ -120,6 +120,7 @@ import type { TileBuffInfoLines } from "./TileBuffInfoCard";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
 import type { TileBuffBadge, TileBuffSpawnCell } from "../shared/TileBuffBadge";
 import { BADGE_HIT_PRIORITY_SEC, BODY_AVOID_MAX_SHIFT_RATIO, BODY_FADE_ALPHA, BadgeAvoidSolver, badgeRectFromExtent, easePlateOffset, generalBodyRect, unionExtent, type LabelRect, type LocalExtent, type StackBadgeEntry } from "../shared/GeneralPlateAvoidance";
+import { createIdentityMemo, createTtlCache } from "../shared/FrameCache";
 import { STATUS_ICON_DEFS, buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
 import { services } from "../../core/managers/ServiceLoader";
 import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } from "../../core/systems/FloatTextStyle";
@@ -351,6 +352,10 @@ export class UnitRenderer extends Component {
   private boardRenderer: BoardRenderer | null = null;
   private worldCamera: Camera | null = null;
   private canvasNode: Node | null = null;
+  private canvasMemo: ReturnType<typeof createIdentityMemo<Node, Canvas | null>> | null = null;
+  private uiRootTfMemo: ReturnType<typeof createIdentityMemo<Node, UITransform | null>> | null = null;
+  /** 減少動態偏好每 500ms 才重讀一次 localStorage，不再每幀讀（PROG-2-12133） */
+  private reduceMotionCached: (() => boolean) | null = null;
   private worldRoot: Node | null = null;
   private uiRoot: Node | null = null;
   /** uiRoot 的 UITransform 快取（projectClampedGeneralLabel 每幀用；節點換或銷毀即重取） */
@@ -937,7 +942,9 @@ export class UnitRenderer extends Component {
     if (this.spineUnits.play(unitId, 'fall')) {
       // PROG-2-10317：倒地後先躺一會（holdSec）再淡出（fadeSec），最後才回收；以前躺滿 1.8 秒後瞬間消失
       const dfx = getBattleJuice().deathFx;
-      if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, dfx.fadeSec);
+      // 減少動態：小兵跳過淡出，躺完停留時間直接回收
+      if (dfx.enabled && !troopDeathFadeAllowed(isGeneralAvatarUnitId(unitId), loadReduceMotionPref())) this.scheduleOnce(() => this.spineUnits.remove(unitId), dfx.holdSec);
+      else if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, dfx.fadeSec);
       else this.scheduleOnce(() => this.spineUnits.remove(unitId), 1.8);
     }
 
@@ -2897,13 +2904,15 @@ export class UnitRenderer extends Component {
   /** 每幀依名牌規則（滿血且未瞄準則隱藏）更新名牌透明度；陣亡與倒地交給死亡流程 */
   private updatePlateVisibility(): void {
     const state = this.latestState;
-    const reduce = loadReduceMotionPref();
+    const reduce = (this.reduceMotionCached ??= createTtlCache(loadReduceMotionPref, 500, Date.now))();
     this.unitViews.forEach((view, id) => {
       if (!isValid(view.labelOpacity) || this.dyingUnits.has(id)) return;
       const unit = state?.units.get(id);
       if (!unit || unit.isDead()) return;
       // 減少動態：滿血但有減益時名牌（含狀態圖示）保底顯示，避免減益完全看不到（PROG-2-11289）
-      const hasDebuff = (view.statusKinds ?? []).some((k) => STATUS_ICON_DEFS[k].isDebuff);
+      let hasDebuff = false;
+      const kinds = view.statusKinds;
+      if (kinds) for (let i = 0; i < kinds.length; i++) { if (STATUS_ICON_DEFS[kinds[i]].isDebuff) { hasDebuff = true; break; } }
       const keep = keepNameplateForReducedDebuff(reduce, hasDebuff);
       this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id), keep));
     });
@@ -3526,8 +3535,10 @@ export class UnitRenderer extends Component {
 
   private overlayPoint(worldPos: Vec3): Vec3 | null {
     if (!this.uiRoot || !this.worldCamera) return null;
-    const uiCamera = this.canvasNode?.getComponent(Canvas)?.cameraComponent;
-    const rootTf = this.uiRoot.getComponent(UITransform);
+    // 每幀會被呼叫多次：Canvas／UITransform 以節點身分快取，不重複 getComponent（PROG-2-12133）
+    const canvasComp = (this.canvasMemo ??= createIdentityMemo((n: Node) => n.getComponent(Canvas)))(this.canvasNode);
+    const uiCamera = canvasComp?.cameraComponent;
+    const rootTf = (this.uiRootTfMemo ??= createIdentityMemo((n: Node) => n.getComponent(UITransform)))(this.uiRoot);
     if (!uiCamera || !rootTf) {
       this.worldCamera.convertToUINode(worldPos, this.uiRoot, this.uiProjectionBuffer);
       return this.uiProjectionBuffer;
