@@ -107,7 +107,7 @@ export function createBattleFullscreenOverlaySuite(): TestSuite {
     suite.test('接線：兩段全屏演出都經 holdOpen；橫幅暫存；提示條訂閱釋放；招式名不因全屏設 resultSeen', () => {
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
         assert.isTrue(/holdOpen\(FULLSCREEN_STORY_LAYER,\s*\(\) => overlay\.play\(copy\)\)/.test(bridge), '首敗援兵經 holdOpen');
-        assert.isTrue(/holdOpen\(FULLSCREEN_STORY_LAYER,\s*\(\) => new EnemyLastWordsStage/.test(bridge), '敵將遺言經 holdOpen');
+        assert.isTrue(/holdOpen\(FULLSCREEN_STORY_LAYER,\s*\(\) => (\{\s*const stage = )?new EnemyLastWordsStage/.test(bridge), '敵將遺言經 holdOpen');
 
         const deploy = read('assets/scripts/ui/components/DeployComposite.ts');
         assert.isTrue(/Number\.isFinite\(waitMs\)\) \{ this\.deferBannerUntilReleased/.test(deploy), '全屏期間橫幅暫存而非排計時器');

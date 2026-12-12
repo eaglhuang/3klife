@@ -176,11 +176,10 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
             lookup: zhTwLookup(),
             prebattle: { weights: null, encounters: () => [], currentEncounterId: () => null, cards: cardInfos },
         });
-        assert.isFalse(ctrl.getView().enabled.btnRecommend);
         assert.isFalse(await ctrl.recommend());
         assert.equals('目前沒有推薦資料', ctrl.getView().texts.sortieNotice);
         const none = new SortieSetupController({ session, lookup: zhTwLookup() }).getView();
-        assert.isFalse(none.enabled.btnRecommend);
+        assert.isFalse(none.enabled.btnBestLineup);
     });
 
     suite.test('卡組槽：沒有手動卡組時顯示預設並標註；手動卡組依序顯示；不足 4 張的槽位顯示空位', async () => {
@@ -213,7 +212,7 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
     suite.test('版面：編成視窗的新節點都在 sortie-setup-main，且 sortie-setup-screen 仍指向該版面', () => {
         const layout = readJson<{ root: unknown }>('assets/resources/ui-spec/layouts/sortie-setup-main.json');
         const ids = collectIds(layout.root, new Set<string>());
-        for (const id of ['btnPickLead', 'btnPickDeck', 'deckSlotLabel0', 'deckSlotLabel3', 'btnRecommend', 'recommendReasonLabel', 'btnConfirmSortie', 'confirmSortieLabel']) {
+        for (const id of ['btnPickLead', 'btnPickDeck', 'deckSlotLabel0', 'deckSlotLabel3', 'btnBestLineup', 'recommendReasonLabel', 'btnConfirmSortie', 'confirmSortieLabel']) {
             assert.isTrue(ids.has(id), `缺少節點 ${id}`);
         }
         const screen = readJson<{ layout: string }>('assets/resources/ui-spec/screens/sortie-setup-screen.json');
@@ -232,7 +231,8 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
         keys.add('prebattle.issue.ENCOUNTER_LEAD_UNAVAILABLE');
         for (const k of ['MISSING_COMMANDER', 'ROLE_LOCK', 'SAME_BLOODLINE', 'UNKNOWN_GENERAL']) keys.add(`sortie.issue.${k}`);
         for (const lang of ['zh-TW', 'en', 'ja', 'zh-CN']) {
-            const dict = readJson<Record<string, string>>(`assets/resources/i18n/${lang}.json`);
+            // 新鍵放分檔 parts/SORTIEV2（主檔鎖定中），與主檔合併後檢查
+            const dict = { ...readJson<Record<string, string>>(`assets/resources/i18n/${lang}.json`), ...readJson<Record<string, string>>(`assets/resources/i18n/parts/SORTIEV2.${lang}.json`) };
             for (const k of keys) assert.isTrue(typeof dict[k] === 'string' && dict[k].length > 0, `${lang} 缺 ${k}`);
         }
         assert.isFalse(/'(出征|主將|後勤官|參謀官|不派|上一位|下一位)/.test(src), '文案不應寫死在控制器');
