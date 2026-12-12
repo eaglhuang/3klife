@@ -78,6 +78,7 @@ import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
 import { legacyHintCounts } from './AcademyLegacyHint';
+import { resetSeason } from './AcademyQuickLearnTrait';
 import { findHiddenEvents } from './AcademyHiddenEvent';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
@@ -1048,6 +1049,10 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         return;
     }
     state.currentTurn += 1;
+    // 新的一季開學：速學／敏學的點數歸零（等級保留）
+    if (state.quickLearn && (state.currentTurn - 1) % ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason === 0) {
+        state.quickLearn = resetSeason(state.quickLearn);
+    }
     // 新的一季開學：換一條校訓（只有這一局開了校訓才換）
     if (state.termThemeId && (state.currentTurn - 1) % ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason === 0) {
         const rootKey = state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`;
