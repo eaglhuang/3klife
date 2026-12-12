@@ -23,6 +23,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { UI_EVENTS } from '../core/UIEvents';
 import { battleTr } from '../../core/managers/BattleTr';
 import { ActionCommandComposite } from './ActionCommandComposite';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 import type { BattleHUD } from './BattleHUD';
 import { BattleHUDComposite } from './BattleHUDComposite';
 import { BattleLogComposite } from './BattleLogComposite';
@@ -82,6 +83,8 @@ export class BattleScenePanel extends Component {
     private readonly _guideLayoutTick = (): void => { this._layoutOperationGuide(); };
     /** 上次實際套用的教學浮窗版面簽章；相同則略過寫入，避免每 0.25 秒重排 */
     private _guideLayoutSig = '';
+    /** 操作指南 4 鈕的觸控判定區（小螢幕才生效；資料在 battle-touch-enlarge.json 的 BattleOperationGuide） */
+    private readonly _guideTouch = new BattleTouchEnlargeApplier('BattleOperationGuide');
     private _guideHint: OperationHint | null = null;
     /** 目前沿用中的後備展開卡位置（理想位置放不下時） */
     private _guideFallbackRect: CoachRect | null = null;
@@ -136,6 +139,7 @@ export class BattleScenePanel extends Component {
         this._guideFallbackRect = null;
         if (!this._guideControlsBound) {
             this._guideControlsBound = true;
+            this._guideTouch.load();
             const binder = this._guideHost.binder;
             binder?.getNode('guidePrevious')?.on(Button.EventType.CLICK, () => services().event.emit('first-battle-guide-previous', undefined), this);
             binder?.getNode('guideSkip')?.on(Button.EventType.CLICK, () => services().event.emit('first-battle-guide-skip', undefined), this);
@@ -160,6 +164,7 @@ export class BattleScenePanel extends Component {
         const binder = host.binder;
         const root = host.node.getComponent(UITransform);
         if (!root) return;
+        this._guideTouch.refresh(host.node);
         const obstacles: CoachRect[] = [];
         const keepClear: CoachRect[] = [];
         let target: Node | null = null;
