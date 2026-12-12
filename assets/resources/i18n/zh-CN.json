@@ -6794,5 +6794,9 @@
   "life.street.chat.0": "今天街上人真多。",
   "life.street.chat.1": "要不要去茶馆坐坐？",
   "life.street.chat.2": "最近有什么新鲜事吗？",
-  "life.street.chat.3": "逛逛也好，天气不错。"
+  "life.street.chat.3": "逛逛也好，天气不错。",
+  "life.teahouse_opening.skip": "略过",
+  "life.teahouse_opening.speaker.amei": "阿米",
+  "life.teahouse_opening.speaker.shopkeeper": "店家",
+  "life.teahouse_opening.speaker.patron": "茶客"
 }

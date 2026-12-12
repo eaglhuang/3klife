@@ -6794,5 +6794,9 @@
   "life.street.chat.0": "Quite a crowd on the street today.",
   "life.street.chat.1": "Shall we sit down at the teahouse?",
   "life.street.chat.2": "Heard any news lately?",
-  "life.street.chat.3": "A stroll is nice. Lovely weather."
+  "life.street.chat.3": "A stroll is nice. Lovely weather.",
+  "life.teahouse_opening.skip": "Skip",
+  "life.teahouse_opening.speaker.amei": "Ami",
+  "life.teahouse_opening.speaker.shopkeeper": "Shopkeeper",
+  "life.teahouse_opening.speaker.patron": "Patron"
 }

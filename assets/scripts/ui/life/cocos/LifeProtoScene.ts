@@ -79,6 +79,7 @@ import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { LifeTeahouseOpeningView } from './LifeTeahouseOpeningView';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -446,9 +447,14 @@ export class LifeProtoScene extends Component {
         this.startFirstVisit();
         // 首次進入生活圈的 4 步輕量提示（有街景首訪時讓位給 StreetFirstVisitHud）
         if (!this.opts.visit) {
-            this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
-            this.firstHint.layout(this.w, this.h);
-            this.firstHint.show();
+            // 新玩家先演茶館開場（阿米、店家、茶客）；播完會把首訪提示標為已看過，不會雙跳
+            const opening = new LifeTeahouseOpeningView(this.node, this.t, lifeHintStorage(), services().i18n.currentLocale);
+            opening.layout(this.w, this.h);
+            if (!opening.play()) {
+                this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
+                this.firstHint.layout(this.w, this.h);
+                this.firstHint.show();
+            }
         }
         (globalThis as Record<string, unknown>)['__lifeProto'] = {
             stats: () => this.stats(),
