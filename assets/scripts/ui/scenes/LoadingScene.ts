@@ -18,8 +18,10 @@ import {
     Widget,
     resources,
     JsonAsset,
+    view,
 } from 'cc';
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
+import { coverFitSize } from '../core/LoadingBackgroundFit';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
@@ -602,6 +604,20 @@ export class LoadingScene extends Component {
         let spr = this._bgNode.getComponent(Sprite);
         if (!spr) spr = this._bgNode.addComponent(Sprite);
         spr.spriteFrame = this._bgSpriteFrame;
+        this._fitBackgroundCover(this._bgSpriteFrame);
+    }
+
+    // PROG-2-12231: cover fit (see ui/core/LoadingBackgroundFit.ts)
+    private _fitBackgroundCover(sf: SpriteFrame): void {
+        if (!this._bgNode?.isValid) return;
+        const scale = view.getScaleX() || 1;
+        const canvas = view.getCanvasSize();
+        const img = sf.originalSize;
+        const size = coverFitSize(img.width, img.height, canvas.width / scale, canvas.height / scale);
+        const widget = this._bgNode.getComponent(Widget);
+        if (widget) widget.enabled = false;
+        this._bgNode.getComponent(UITransform)?.setContentSize(size.width, size.height);
+        this._bgNode.setPosition(0, 0, 0);
     }
 
     private async _startPreview(): Promise<void> {

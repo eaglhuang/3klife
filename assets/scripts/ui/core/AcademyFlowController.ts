@@ -718,6 +718,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ancestorRecommended: !!child && elig.yearsShort === 0 && shouldRecommendAncestor(child.age ?? 0),
             mentorSlots: slots,
             mentors,
+            legacyHints: child
+                ? legacyHintTacticIds(this._deps.parentTactics?.(child.id) ?? [], child.id)
+                    .map((id) => this._deps.tacticName?.(id)).filter((n): n is string => !!n)
+                : [],
             guestTeaching: this._guest,
             controlMode: this._controlMode,
             courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },

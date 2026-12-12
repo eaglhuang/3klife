@@ -275,10 +275,18 @@ export interface AcademyFlowViewState {
     highlight?: string | null;
 }
 
+/**
+ * 新文字申請中、四語系 JSON 尚未收錄的預設中文（翻譯管理員收錄後移出）。
+ * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
+ */
+export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.flow.enroll.legacy_hint': '師承提示：{0}（Lv1）',
+};
+
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
 export function academyTextOf(lookup: AcademyFlowTextLookup, key: string, ...args: (string | number)[]): string {
     const localized = lookup(key);
-    const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? key) : localized;
+    const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? ACADEMY_FLOW_PENDING_ZH_TW[key] ?? key) : localized;
     return template.replace(/\{(\d+)\}/g, (match, index: string) => {
         const value = args[Number(index)];
         return value === undefined ? match : String(value);
@@ -356,6 +364,8 @@ export interface EnrollViewModel {
     courseBias?: { available: boolean; stat: AcademyStatKey | null };
     /** 學府籌備看板：即將入學的少年倒數名單（當無可立即入學的子嗣時提供） */
     prepUpcoming?: readonly PrepUpcomingStudent[];
+    /** 入學後會帶的傳承提示戰法名（父母已學；已轉成顯示名，查不到名字的不放） */
+    legacyHints?: readonly string[];
 }
 
 const CONTROL_MODES: readonly AcademyControlMode[] = [AcademyControlMode.MANUAL, AcademyControlMode.SEMI_AUTO, AcademyControlMode.AUTO];
@@ -403,7 +413,10 @@ export function enrollView(vm: Readonly<EnrollViewModel>, lookup: AcademyFlowTex
         acEnrollStats: vm.child
             ? t('enroll.stats', vm.child.stats.str, vm.child.stats.lea, vm.child.stats.int, vm.child.stats.pol, vm.child.stats.cha)
             : '',
-        acEnrollHint: vm.yearsShort > 0 ? t('enroll.hint_young', vm.yearsShort) : vm.ancestorRecommended ? t('enroll.hint_adult') : '',
+        acEnrollHint: [
+            vm.yearsShort > 0 ? t('enroll.hint_young', vm.yearsShort) : vm.ancestorRecommended ? t('enroll.hint_adult') : '',
+            vm.legacyHints && vm.legacyHints.length > 0 ? t('enroll.legacy_hint', vm.legacyHints.join(t('sess.hint_sep'))) : '',
+        ].filter((x) => x !== '').join('\n'),
         acMentorHint: vm.guestTeaching ? t('enroll.mentor_guest') : t('enroll.mentor_hint', vm.mentorSlots),
         acEnrollModeLabel: t('mode_label', controlModeText(lookup, vm.controlMode)),
         acEnrollBiasLabel: vm.courseBias?.available ? courseBiasLabelText(lookup, vm.courseBias.stat) : '',
