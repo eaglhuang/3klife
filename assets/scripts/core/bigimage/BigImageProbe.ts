@@ -31,7 +31,7 @@ export async function runBigImageProbe(paths: string[] = DEFAULT_IMGS, rounds = 
         const perf = (typeof performance !== 'undefined' ? (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory : undefined);
         const row: BigImageProbeRow = { i, path, entries: s.entries, bytes: s.bytes, hits: s.hits, misses: s.misses, evictions: s.evictions, heapMB: perf ? Math.round(perf.usedJSHeapSize / 1048576) : null };
         rows.push(row);
-        console.log(`[BigImageProbe] i=${i} path=${path} entries=${s.entries} bytes=${(s.bytes / 1048576).toFixed(1)}MB hits=${s.hits} misses=${s.misses} evictions=${s.evictions} heap=${row.heapMB ?? 'n/a'}MB`);
+        console.warn(`[BigImageProbe] i=${i} path=${path} entries=${s.entries} bytes=${(s.bytes / 1048576).toFixed(1)}MB hits=${s.hits} misses=${s.misses} evictions=${s.evictions} heap=${row.heapMB ?? 'n/a'}MB`);
     }
     (globalThis as unknown as { __bigImageLog?: BigImageProbeRow[] }).__bigImageLog = rows;
     return rows;

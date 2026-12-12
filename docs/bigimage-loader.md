@@ -1,3 +1,4 @@
+<!-- doc_id: doc_other_4277 -->
 # 共用大圖載入器（BigImageCache）
 
 PROG-2-12215。場景大圖（生活圈場景、天下地圖底圖、立繪）離開畫面不卸載會讓手機記憶體爆掉閃退。本框架提供：引用計數、LRU（預設 3 張）、記憶體預算（預設 64MB，寬×高×4 估算）、縮圖先行、預載。生活圈與天下地圖共用同一個實例，不依賴 life 專屬型別。
@@ -38,7 +39,7 @@ cache.configure({ maxEntries: 2, budgetBytes: 48 * 1024 * 1024 });
 
 ## 記憶體實測（只在預覽模式且網址帶 ?lifeProto）
 `http://localhost:7456/?lifeProto=street&open=bigimage[&imgs=路徑1,路徑2][&rounds=20]`，或 console 呼叫 `__bigImageProbe(paths, 20)`。
-連續進出 20 個場景大圖，每輪 console 一行 `[BigImageProbe] i= path= entries= bytes= hits= misses= evictions= heap=`；完整紀錄在 `window.__bigImageLog`。`entries` 不應超過 3、`bytes` 不應超過 64MB 且不隨輪數上漲。
+連續進出 20 個場景大圖，每輪 console.warn 一行 `[BigImageProbe] i= path= entries= bytes= hits= misses= evictions= heap=`；完整紀錄在 `window.__bigImageLog`。`entries` 不應超過 3、`bytes` 不應超過 64MB 且不隨輪數上漲。
 
 ## 目前直接 resources.load 的大圖點（不遷移，另案）
 | 位置 | 內容 |
