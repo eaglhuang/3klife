@@ -354,9 +354,42 @@ function validateTasksAtmThinIndexIfPresent(group) {
   return issues;
 }
 
-function collectAffectedGroups(groups, fileToGroupDirs, groupByRcPath, changedFiles, managedFiles) {
+const EXEMPTIONS_PATH = path.join(__dirname, 'doc-shard-exemptions.json');
+
+function loadLargeFileExemptions(filePath = EXEMPTIONS_PATH) {
+  if (!fs.existsSync(filePath)) {
+    return new Map();
+  }
+
+  let parsed;
+  try {
+    parsed = readJson(filePath);
+  } catch (error) {
+    throw new Error(`${relativePath(filePath)} 不是合法 JSON: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.exemptions)) {
+    throw new Error(`${relativePath(filePath)} 的 exemptions 必須是陣列`);
+  }
+
+  const exemptions = new Map();
+  parsed.exemptions.forEach((entry, index) => {
+    if (!entry || typeof entry.path !== 'string' || entry.path.trim() === '') {
+      throw new Error(`${relativePath(filePath)} exemptions[${index}] 缺少 path`);
+    }
+    if (typeof entry.reason !== 'string' || entry.reason.trim() === '') {
+      throw new Error(`${relativePath(filePath)} exemptions[${index}] (${entry.path}) 缺少 reason`);
+    }
+    exemptions.set(toPosixPath(entry.path).replace(/^\.\//, ''), entry.reason);
+  });
+
+  return exemptions;
+}
+
+function collectAffectedGroups(groups, fileToGroupDirs, groupByRcPath, changedFiles, managedFiles, exemptions = new Map()) {
   const affected = new Map();
   const largeIssues = [];
+  const exempted = [];
 
   for (const filePath of changedFiles) {
     const absPath = path.resolve(ROOT, filePath);
@@ -371,7 +404,12 @@ function collectAffectedGroups(groups, fileToGroupDirs, groupByRcPath, changedFi
       const isLarge = stat.size >= LARGE_FILE_THRESHOLD_BYTES || tokens >= LARGE_FILE_THRESHOLD_TOKENS;
 
       if (isLarge && !managedFiles.has(absPath)) {
-        largeIssues.push(`${relativePath(absPath)} (${(stat.size / 1024).toFixed(1)} KB, ~${tokens} tokens) is a large unmanaged md/json file`);
+        const relPath = relativePath(absPath);
+        if (exemptions.has(relPath)) {
+          exempted.push(`已豁免：${relPath}（${exemptions.get(relPath)}）`);
+        } else {
+          largeIssues.push(`${relPath} (${(stat.size / 1024).toFixed(1)} KB, ~${tokens} tokens) is a large unmanaged md/json file`);
+        }
       }
     }
 
@@ -400,7 +438,7 @@ function collectAffectedGroups(groups, fileToGroupDirs, groupByRcPath, changedFi
     }
   }
 
-  return { affected, largeIssues };
+  return { affected, largeIssues, exempted };
 }
 
 function fail(issues) {
@@ -414,7 +452,11 @@ function fail(issues) {
 function main() {
   const { groups, managedFiles, fileToGroupDirs, groupByRcPath } = buildShardGroups();
   const changedFiles = collectChangedFiles();
-  const { affected, largeIssues } = collectAffectedGroups(groups, fileToGroupDirs, groupByRcPath, changedFiles, managedFiles);
+  const exemptions = loadLargeFileExemptions();
+  const { affected, largeIssues, exempted } = collectAffectedGroups(groups, fileToGroupDirs, groupByRcPath, changedFiles, managedFiles, exemptions);
+  for (const line of exempted) {
+    console.log(`[doc-shard-health] ${line}`);
+  }
 
   const issues = [...largeIssues];
 
@@ -461,6 +503,7 @@ module.exports = {
   collectAffectedGroups,
   collectChangedFiles,
   fail,
+  loadLargeFileExemptions,
   main,
   runShardManagerValidate,
   validateAutoPartsGroup,
