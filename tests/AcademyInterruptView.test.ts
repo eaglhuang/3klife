@@ -112,15 +112,15 @@ export function createAcademyInterruptViewSuite(): TestSuite {
         const state = academyInterruptView(model, lookup);
         assert.isTrue(isChoiceInterrupt('SEASON_EVENT'));
         assert.equals('季事件', state.texts.interruptTitle);
-        assert.equals('同窗讀書會', state.texts.interruptBody);
+        assert.equals('讀書會缺人手', state.texts.interruptBody);
         assert.equals(2, optionsActive(state));
-        assert.equals('加入讀書會', state.texts.interruptOptionLabel0);
-        assert.equals('回舍安歇', state.texts.interruptOptionLabel1);
+        assert.equals('硬著頭皮加入（至少有點心）', state.texts.interruptOptionLabel0);
+        assert.equals('裝忙溜回宿舍', state.texts.interruptOptionLabel1);
         assert.equals('ui.academy.int.btn.choose', state.texts.interruptConfirmLabel);
         assert.equals('ui.academy.int.hint.choice', state.texts.interruptHint);
         assert.isFalse(state.enabled.interruptConfirm);
         const picked = academyInterruptView({ ...model, picked: 'B' }, lookup);
-        assert.equals('▶ 回舍安歇', picked.texts.interruptOptionLabel1);
+        assert.equals('▶ 裝忙溜回宿舍', picked.texts.interruptOptionLabel1);
         assert.isTrue(picked.enabled.interruptConfirm);
     });
 

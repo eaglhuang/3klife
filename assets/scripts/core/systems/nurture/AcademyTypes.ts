@@ -146,12 +146,32 @@ export const ACADEMY_CHRONICLE_YINGCHUAN_KINDS = [
 ] as const;
 
 /** 季初機遇習得（G11）：新增紀錄，舊存檔沒有此 kind */
-export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED'] as const;
+export const ACADEMY_CHRONICLE_OPPORTUNITY_KINDS = ['OPPORTUNITY_GRANTED', 'OPPORTUNITY_MISSED'] as const;
+
+/** 江東督府（JiangdongGimmick）的紀錄 kind（PROG-2-11752）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_JIANGDONG_KINDS = ['JIANGDONG_PARADE'] as const;
+
+/** 隆中草廬（LongzhongGimmick）的紀錄 kind（PROG-2-11755）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_LONGZHONG_KINDS = ['LONGZHONG_CRAFT'] as const;
+
+/** 洛陽太學（LuoyangGimmick）的紀錄 kind（PROG-2-11757）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_LUOYANG_KINDS = ['LUOYANG_PROMOTE', 'LUOYANG_IMPEACH'] as const;
+
+/** 幽州演武（YouzhouGimmick）的紀錄 kind（PROG-2-11759）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_YOUZHOU_KINDS = ['YOUZHOU_CHARGE', 'YOUZHOU_AMBUSH'] as const;
+
+/** 惡意中斷保底結算（AcademyAntiSLManager）的紀錄 kind（PROG-2-11760）；舊存檔沒有此 kind，照原文顯示 */
+export const ACADEMY_CHRONICLE_ANTI_SL_KINDS = ['ABUSE_PENALTY'] as const;
 
 export const ACADEMY_CHRONICLE_KINDS = [
     ...ACADEMY_CHRONICLE_LEGACY_KINDS,
     ...ACADEMY_CHRONICLE_YINGCHUAN_KINDS,
     ...ACADEMY_CHRONICLE_OPPORTUNITY_KINDS,
+    ...ACADEMY_CHRONICLE_JIANGDONG_KINDS,
+    ...ACADEMY_CHRONICLE_LONGZHONG_KINDS,
+    ...ACADEMY_CHRONICLE_LUOYANG_KINDS,
+    ...ACADEMY_CHRONICLE_YOUZHOU_KINDS,
+    ...ACADEMY_CHRONICLE_ANTI_SL_KINDS,
 ] as const;
 
 export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
@@ -189,6 +209,14 @@ export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind
     YC_EVT_CRITIC_DISPUTE: '名士品評異議',
     YC_EVT_FINAL_STRATEGY: '終考：王佐之策',
     OPPORTUNITY_GRANTED: '機遇習得',
+    OPPORTUNITY_MISSED: '機遇錯過',
+    JIANGDONG_PARADE: '長江大閱兵',
+    LONGZHONG_CRAFT: '機巧工造',
+    LUOYANG_PROMOTE: '官聲晉升',
+    LUOYANG_IMPEACH: '士林清議',
+    YOUZHOU_CHARGE: '白馬衝陣',
+    YOUZHOU_AMBUSH: '堅壁設伏',
+    ABUSE_PENALTY: '學子心浮氣躁',
 };
 
 /** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
@@ -244,6 +272,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     mark_forged: '{0} ({1}★)',
     graduation: '修業圓滿',
     opportunity_granted: '季初機緣到了，習得戰法【{0}】',
+    opportunity_missed: '季初機緣到了，戰法格已滿，放棄習得【{0}】',
     yc_last_stand: '心力憔悴仍登壇立論，悟得【十勝十敗】',
     yc_debate_setback: '心力不濟，辯難受挫',
     yc_debate_three_of_kind: '【同氣相求】：三論歸一，單系專研大突破！',
@@ -263,6 +292,30 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     yc_evt_critic_rest: '虛懷若谷拜謝：體力 +20',
     yc_evt_final_a: '獻平天下策：解鎖【料敵機先】',
     yc_evt_final_b: '獻固本安民策：解鎖【潁水清流】',
+    jd_syn_fire_storm: '【風助火勢】：東南風起，赤壁神火連鎖大彩圈！',
+    jd_syn_ram: '【順流破浪】：艨艟快船急馳，江面衝鋒勢不可擋！',
+    jd_syn_tower: '【鐵壁橫江】：逆風巨艦拋錨，陣勢固若金湯！',
+    jd_syn_calm: '【平流操演】：風向平緩，常態舟師演練。',
+    jd_parade_a: '三陣配合無間，評定甲上神威',
+    jd_parade_b: '舟師操演尚欠火候',
+    lz_gate_open: '【開門大吉】：八門通達，全屬性均衡大彩圈！',
+    lz_gate_bright: '【景門高懸】：文韜顯耀，智謀研習飛速！',
+    lz_gate_harm: '【傷門肅殺】：武藝突破，但極耗體力！',
+    lz_gate_life: '【生門休養】：精力充沛，神清氣爽！',
+    lz_gate_close: '【杜門閉關】：遁隱自省，諸邪不侵。',
+    lz_gate_shift: '【陣位轉移】：氣機流轉，平常演練。',
+    lz_craft: '完成發明 {0}',
+    lz_craft_wooden_ox: '完成發明【木牛流馬】',
+    lz_craft_repeating_crossbow: '完成發明【諸葛連弩】',
+    lz_craft_eight_formation_table: '完成發明【八陣演武沙盤】',
+    ly_promote: '晉升為{0}品',
+    ly_impeach: '急功近利遭彈劾，官聲降等',
+    yz_rest: '【戰傷休養】：本回合無法操練。',
+    yz_injured: '【戰傷負傷】：體力透支，突破中止，須休養 1 回合。',
+    yz_surge_done: '【煞氣收束】：3 回合極限突破圓滿完成，獲取百戰武勳！',
+    yz_skirmish_win: '胡騎犯邊，擊退來敵',
+    yz_skirmish_lose: '胡騎犯邊，失利而還',
+    abuse_penalty: '同一決策點連續異常中斷，本回合以保底結算',
 } as const;
 
 export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
@@ -275,6 +328,14 @@ export const ACADEMY_CHRONICLE_DESC_KEY_PREFIX = 'ui.academy.chronicle.desc.';
 /** 編年內文的 i18n 鍵 */
 export function academyChronicleDescKey(name: AcademyChronicleDescName): string {
     return `${ACADEMY_CHRONICLE_DESC_KEY_PREFIX}${name}`;
+}
+
+/** 編年內文參數中人名的 i18n 鍵前綴（名士、教官），顯示時由語系表換名 */
+export const ACADEMY_CHRONICLE_PERSON_KEY_PREFIX = 'ui.academy.chronicle.person.';
+
+/** 人名的 i18n 鍵（slug 為武將 id 或名士代號，例如 xun-yu、sima-hui） */
+export function academyChroniclePersonKey(slug: string): string {
+    return `${ACADEMY_CHRONICLE_PERSON_KEY_PREFIX}${slug}`;
 }
 
 /** description 是否為 i18n 鍵（新紀錄）；舊存檔的繁中文字回 false */
@@ -343,6 +404,10 @@ export interface AcademyStateSnapshot {
     seasonEventPending?: string | null;
     /** 已發生過的季隨機事件 id，同一件不重複抽 */
     seasonEventDoneIds?: string[];
+    /** 最近一次在食堂吃推薦菜的回合（同一回合只能吃一次）；缺值為沒吃過 */
+    canteenEatenTurn?: number;
+    /** 已觸發的跨季連鎖事件段（段 id、觸發當下的季序）；缺值為空 */
+    eventChainTriggered?: { segmentId: string; seasonIndex: number }[];
     /** 入學時的年齡（校內事件 15～18 歲篩選用，PROG-2-11179）；缺值視為 0 歲，不抽校內事件 */
     childAge?: number;
     /** 入學時的血統（biological／orphan／reborn，校內事件篩選用）；缺值或無法辨識視為 null（只匹配 childOrigin 為 any 的事件） */
@@ -385,6 +450,10 @@ export interface AcademyStateSnapshot {
     seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
+    /** 最近一次完成季初機遇判定的季序（PROG-2-11615）；缺值為尚未判定，同季不重判 */
+    opportunityTriggeredSeason?: number;
+    /** 戰法格滿時抽到、待玩家決定替換或放棄的候選（PROG-2-11615 C 方案）；缺值為無待決定 */
+    opportunityPending?: { candidateId: string; currentTactics: string[] };
     /** 阿米第一年導覽進度（PROG-2-11294 資料與邏輯、PROG-2-11341 接線）；缺值為尚未看過任何一步，見 readAcademyGuideProgress */
     academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */

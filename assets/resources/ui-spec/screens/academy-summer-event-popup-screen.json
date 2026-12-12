@@ -1,0 +1,17 @@
+{
+  "id": "academy-summer-event-popup-screen",
+  "version": 1,
+  "uiId": "AcademySummerEventPopup",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-summer-event-popup-main",
+  "skin": "academy-summer-event-popup-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

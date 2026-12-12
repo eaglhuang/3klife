@@ -20,6 +20,7 @@ import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
 import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
+import { readOpportunityPending } from '../systems/nurture/AcademyOpportunityTrigger';
 import { readAcademyGuideProgress } from '../systems/nurture/AcademyGuideSteps';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
@@ -28,13 +29,17 @@ import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger
 import { readSummerCampState } from '../systems/nurture/AcademySummerCamp';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
+import { createEmptyAcademyBorrowLedger, normalizeAcademyBorrowLedger, type AcademyBorrowLedger } from '../systems/nurture/AcademyBorrowedSupport';
 import { createNewOnboardingDone, normalizeOnboardingDone } from '../systems/nurture/AcademyOnboardingGuide';
+import { ACADEMY_RANKING_RECORD_SCHEMA, type AcademyRankingRecord } from '../systems/nurture/AcademyRankingRecord';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
 export interface PersistedAcademyRecord extends AcademySaveRecord {
     frozenGameTime: GameTimeState;
     /** 新手引導已完成步驟 id（已套用 normalizeOnboardingDone；跳過 = 全部步驟） */
     onboardingDone: string[];
+    /** 好友教官借用帳本（同學年次數與同卡冷卻靠它；舊存檔缺值 → 空帳本；PROG-2-11766） */
+    borrowLedger: AcademyBorrowLedger;
 }
 
 /** GameSession 提供給存檔實作的最小介面（同步讀寫記憶體中的紀錄） */
@@ -86,6 +91,21 @@ function readCourseResidentBonds(raw: unknown): Record<string, number> {
         if (isFiniteNumber(bond)) out[id] = Math.max(0, Math.min(100, Math.floor(bond)));
     }
     return out;
+}
+
+/** 風雲榜紀錄：結構不合格丟掉（視為尚未寫入），合格原樣保留 */
+function readRankingRecordOrDrop(raw: unknown): AcademyRankingRecord | undefined {
+    const r = raw as Partial<AcademyRankingRecord> | null | undefined;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return undefined;
+    if (r.schema !== ACADEMY_RANKING_RECORD_SCHEMA) return undefined;
+    if (typeof r.generalId !== 'string' || r.generalId.trim() === '') return undefined;
+    // academyName 存的是 i18n 鍵（非地化字串），顯示端用 rankingAcademyLabel 翻譯
+    if (typeof r.academyName !== 'string' || r.academyName.trim() === '') return undefined;
+    if (typeof r.academyId !== 'string') return undefined;
+    if (!Number.isSafeInteger(r.year) || (r.year as number) < 1) return undefined;
+    if (typeof r.grade !== 'string' || !['S', 'A', 'B', 'C'].includes(r.grade)) return undefined;
+    if (!Array.isArray(r.factors)) return undefined;
+    return copyJson(r as AcademyRankingRecord);
 }
 
 /** 師承提示次數：只留非負整數 */
@@ -232,6 +252,16 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         else delete state.talentAwakenEffect;
     }
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    // 季初機遇判定季序：只認非負整數，壞值丟掉（缺值＝尚未判定）
+    if (state.opportunityTriggeredSeason !== undefined && !(Number.isInteger(state.opportunityTriggeredSeason) && state.opportunityTriggeredSeason >= 0)) {
+        delete state.opportunityTriggeredSeason;
+    }
+    // 待決定的機遇替換：壞值丟掉（缺值＝無待決定）
+    if (state.opportunityPending !== undefined) {
+        const pending = readOpportunityPending(state.opportunityPending);
+        if (pending) state.opportunityPending = pending;
+        else delete state.opportunityPending;
+    }
     if (state.academyGuide !== undefined) state.academyGuide = readAcademyGuideProgress(state.academyGuide);
     // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）
     if (state.midtermMissed !== undefined && typeof state.midtermMissed !== 'boolean') {
@@ -270,6 +300,12 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
             delete state.academyHintCounts;
         }
     }
+    // 風雲榜紀錄（PROG-2-11687）：壞值丟掉，缺值保持缺（尚未寫入，結業時再寫）
+    if (state.academyRankingRecord !== undefined) {
+        const ranking = readRankingRecordOrDrop(state.academyRankingRecord);
+        if (ranking) state.academyRankingRecord = ranking;
+        else delete state.academyRankingRecord;
+    }
     if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
     if (state.courseResidentBonds !== undefined) state.courseResidentBonds = readCourseResidentBonds(state.courseResidentBonds);
     if (state.rainbowResonanceDoneIds !== undefined) {
@@ -304,6 +340,8 @@ export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState
         frozenGameTime,
         // 舊存檔缺欄位 → normalize 補成全部已完成（不打擾舊玩家）
         onboardingDone: normalizeOnboardingDone(record.onboardingDone),
+        // 舊存檔缺帳本 → 空帳本；壞紀錄逐筆丟掉
+        borrowLedger: normalizeAcademyBorrowLedger(record.borrowLedger),
     };
 }
 
@@ -319,7 +357,7 @@ export class GameAcademySaveStore implements IAcademySaveStore {
      * onboardingDone 未帶入時沿用既有紀錄的狀態（引導進度不因學府紀錄改寫而回退）；
      * 沒有既有紀錄時從新遊戲的空進度開始。
      */
-    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[] }): void {
+    public write(record: AcademySaveRecord & { readonly onboardingDone?: readonly string[]; readonly borrowLedger?: AcademyBorrowLedger }): void {
         if (!record || !isValidAcademySnapshot(record.committed)) {
             throw new Error('學府存檔格式錯誤：committed 快照不合格');
         }
@@ -341,6 +379,10 @@ export class GameAcademySaveStore implements IAcademySaveStore {
             acknowledged: record.acknowledged,
             frozenGameTime,
             onboardingDone,
+            // 帳本未帶入時沿用既有紀錄的帳本（引擎寫入不帶帳本，不能把借用紀錄洗掉）
+            borrowLedger: record.borrowLedger !== undefined
+                ? normalizeAcademyBorrowLedger(record.borrowLedger)
+                : existing ? normalizeAcademyBorrowLedger(existing.borrowLedger) : createEmptyAcademyBorrowLedger(),
         });
     }
 

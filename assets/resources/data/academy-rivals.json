@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "_note": "同窗勁敵（純資料）。每間學府一位虛構勁敵；五維＝基礎值＋每回合成長；分數＝五維總和（對照期中期末門檻）。數值為 PM 暫定，待校準。",
+  "drawMargin": 3,
+  "statCap": 150,
+  "exams": {
+    "midterm": {
+      "scoreBonus": 0
+    },
+    "final": {
+      "scoreBonus": 8
+    }
+  },
+  "rivals": {
+    "ACAD_YINGCHUAN": {
+      "id": "RIVAL_YINGCHUAN",
+      "nameKey": "ui.academy.rival.yingchuan.name",
+      "introKey": "ui.academy.rival.yingchuan.intro",
+      "curve": {
+        "str": {
+          "base": 40,
+          "perRound": 1
+        },
+        "lea": {
+          "base": 45,
+          "perRound": 1.2
+        },
+        "int": {
+          "base": 70,
+          "perRound": 2.6
+        },
+        "pol": {
+          "base": 60,
+          "perRound": 2
+        },
+        "cha": {
+          "base": 55,
+          "perRound": 1.6
+        }
+      },
+      "lineKeys": {
+        "midterm_win": "ui.academy.rival.yingchuan.midterm_win",
+        "midterm_lose": "ui.academy.rival.yingchuan.midterm_lose",
+        "midterm_draw": "ui.academy.rival.yingchuan.midterm_draw",
+        "final_win": "ui.academy.rival.yingchuan.final_win",
+        "final_lose": "ui.academy.rival.yingchuan.final_lose",
+        "final_draw": "ui.academy.rival.yingchuan.final_draw"
+      },
+      "linePools": {
+        "win": [
+          "ui.academy.rival.yingchuan.pool_win_1",
+          "ui.academy.rival.yingchuan.pool_win_2",
+          "ui.academy.rival.yingchuan.pool_win_3",
+          "ui.academy.rival.yingchuan.pool_win_4"
+        ],
+        "lose": [
+          "ui.academy.rival.yingchuan.pool_lose_1",
+          "ui.academy.rival.yingchuan.pool_lose_2",
+          "ui.academy.rival.yingchuan.pool_lose_3",
+          "ui.academy.rival.yingchuan.pool_lose_4"
+        ],
+        "draw": [
+          "ui.academy.rival.yingchuan.pool_draw_1",
+          "ui.academy.rival.yingchuan.pool_draw_2"
+        ]
+      }
+    },
+    "ACAD_YOUZHOU": {
+      "id": "RIVAL_YOUZHOU",
+      "nameKey": "ui.academy.rival.youzhou.name",
+      "introKey": "ui.academy.rival.youzhou.intro",
+      "curve": {
+        "str": {
+          "base": 70,
+          "perRound": 2.4
+        },
+        "lea": {
+          "base": 62,
+          "perRound": 2
+        },
+        "int": {
+          "base": 42,
+          "perRound": 1
+        },
+        "pol": {
+          "base": 40,
+          "perRound": 0.9
+        },
+        "cha": {
+          "base": 52,
+          "perRound": 1.4
+        }
+      },
+      "lineKeys": {
+        "midterm_win": "ui.academy.rival.youzhou.midterm_win",
+        "midterm_lose": "ui.academy.rival.youzhou.midterm_lose",
+        "midterm_draw": "ui.academy.rival.youzhou.midterm_draw",
+        "final_win": "ui.academy.rival.youzhou.final_win",
+        "final_lose": "ui.academy.rival.youzhou.final_lose",
+        "final_draw": "ui.academy.rival.youzhou.final_draw"
+      },
+      "linePools": {
+        "win": [
+          "ui.academy.rival.youzhou.pool_win_1",
+          "ui.academy.rival.youzhou.pool_win_2",
+          "ui.academy.rival.youzhou.pool_win_3",
+          "ui.academy.rival.youzhou.pool_win_4"
+        ],
+        "lose": [
+          "ui.academy.rival.youzhou.pool_lose_1",
+          "ui.academy.rival.youzhou.pool_lose_2",
+          "ui.academy.rival.youzhou.pool_lose_3",
+          "ui.academy.rival.youzhou.pool_lose_4"
+        ],
+        "draw": [
+          "ui.academy.rival.youzhou.pool_draw_1",
+          "ui.academy.rival.youzhou.pool_draw_2"
+        ]
+      }
+    },
+    "ACAD_JIANGDONG": {
+      "id": "RIVAL_JIANGDONG",
+      "nameKey": "ui.academy.rival.jiangdong.name",
+      "introKey": "ui.academy.rival.jiangdong.intro",
+      "curve": {
+        "str": {
+          "base": 55,
+          "perRound": 1.6
+        },
+        "lea": {
+          "base": 60,
+          "perRound": 1.9
+        },
+        "int": {
+          "base": 62,
+          "perRound": 2
+        },
+        "pol": {
+          "base": 50,
+          "perRound": 1.4
+        },
+        "cha": {
+          "base": 58,
+          "perRound": 1.8
+        }
+      },
+      "lineKeys": {
+        "midterm_win": "ui.academy.rival.jiangdong.midterm_win",
+        "midterm_lose": "ui.academy.rival.jiangdong.midterm_lose",
+        "midterm_draw": "ui.academy.rival.jiangdong.midterm_draw",
+        "final_win": "ui.academy.rival.jiangdong.final_win",
+        "final_lose": "ui.academy.rival.jiangdong.final_lose",
+        "final_draw": "ui.academy.rival.jiangdong.final_draw"
+      },
+      "linePools": {
+        "win": [
+          "ui.academy.rival.jiangdong.pool_win_1",
+          "ui.academy.rival.jiangdong.pool_win_2",
+          "ui.academy.rival.jiangdong.pool_win_3",
+          "ui.academy.rival.jiangdong.pool_win_4"
+        ],
+        "lose": [
+          "ui.academy.rival.jiangdong.pool_lose_1",
+          "ui.academy.rival.jiangdong.pool_lose_2",
+          "ui.academy.rival.jiangdong.pool_lose_3",
+          "ui.academy.rival.jiangdong.pool_lose_4"
+        ],
+        "draw": [
+          "ui.academy.rival.jiangdong.pool_draw_1",
+          "ui.academy.rival.jiangdong.pool_draw_2"
+        ]
+      }
+    },
+    "ACAD_LUOYANG": {
+      "id": "RIVAL_LUOYANG",
+      "nameKey": "ui.academy.rival.luoyang.name",
+      "introKey": "ui.academy.rival.luoyang.intro",
+      "curve": {
+        "str": {
+          "base": 48,
+          "perRound": 1.3
+        },
+        "lea": {
+          "base": 50,
+          "perRound": 1.4
+        },
+        "int": {
+          "base": 55,
+          "perRound": 1.7
+        },
+        "pol": {
+          "base": 68,
+          "perRound": 2.4
+        },
+        "cha": {
+          "base": 66,
+          "perRound": 2.2
+        }
+      },
+      "lineKeys": {
+        "midterm_win": "ui.academy.rival.luoyang.midterm_win",
+        "midterm_lose": "ui.academy.rival.luoyang.midterm_lose",
+        "midterm_draw": "ui.academy.rival.luoyang.midterm_draw",
+        "final_win": "ui.academy.rival.luoyang.final_win",
+        "final_lose": "ui.academy.rival.luoyang.final_lose",
+        "final_draw": "ui.academy.rival.luoyang.final_draw"
+      },
+      "linePools": {
+        "win": [
+          "ui.academy.rival.luoyang.pool_win_1",
+          "ui.academy.rival.luoyang.pool_win_2",
+          "ui.academy.rival.luoyang.pool_win_3",
+          "ui.academy.rival.luoyang.pool_win_4"
+        ],
+        "lose": [
+          "ui.academy.rival.luoyang.pool_lose_1",
+          "ui.academy.rival.luoyang.pool_lose_2",
+          "ui.academy.rival.luoyang.pool_lose_3",
+          "ui.academy.rival.luoyang.pool_lose_4"
+        ],
+        "draw": [
+          "ui.academy.rival.luoyang.pool_draw_1",
+          "ui.academy.rival.luoyang.pool_draw_2"
+        ]
+      }
+    },
+    "ACAD_LONGZHONG": {
+      "id": "RIVAL_LONGZHONG",
+      "nameKey": "ui.academy.rival.longzhong.name",
+      "introKey": "ui.academy.rival.longzhong.intro",
+      "curve": {
+        "str": {
+          "base": 44,
+          "perRound": 1.1
+        },
+        "lea": {
+          "base": 58,
+          "perRound": 1.8
+        },
+        "int": {
+          "base": 78,
+          "perRound": 2.9
+        },
+        "pol": {
+          "base": 64,
+          "perRound": 2.1
+        },
+        "cha": {
+          "base": 48,
+          "perRound": 1.3
+        }
+      },
+      "lineKeys": {
+        "midterm_win": "ui.academy.rival.longzhong.midterm_win",
+        "midterm_lose": "ui.academy.rival.longzhong.midterm_lose",
+        "midterm_draw": "ui.academy.rival.longzhong.midterm_draw",
+        "final_win": "ui.academy.rival.longzhong.final_win",
+        "final_lose": "ui.academy.rival.longzhong.final_lose",
+        "final_draw": "ui.academy.rival.longzhong.final_draw"
+      },
+      "linePools": {
+        "win": [
+          "ui.academy.rival.longzhong.pool_win_1",
+          "ui.academy.rival.longzhong.pool_win_2",
+          "ui.academy.rival.longzhong.pool_win_3",
+          "ui.academy.rival.longzhong.pool_win_4"
+        ],
+        "lose": [
+          "ui.academy.rival.longzhong.pool_lose_1",
+          "ui.academy.rival.longzhong.pool_lose_2",
+          "ui.academy.rival.longzhong.pool_lose_3",
+          "ui.academy.rival.longzhong.pool_lose_4"
+        ],
+        "draw": [
+          "ui.academy.rival.longzhong.pool_draw_1",
+          "ui.academy.rival.longzhong.pool_draw_2"
+        ]
+      }
+    }
+  }
+}

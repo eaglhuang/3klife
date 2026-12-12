@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府屆次傳承（ngplus 方案一，12/12 雛型）。enabled 預設 false，等使用者選定方案才開；數值皆為建議值待 PM 校準。gradeRewards：前一屆結業評級換成一次性起跑資源；freeBuyTickets 涉及商業化，開啟前須先問價格商業化。mentorBondStart：前一屆師恩等級換成最高羈絆教官的起始羈絆加成（上限沿用師恩設定的 perMentorBondCap）。maxCarryoverSlots：同時生效的起跑禮物數上限，依 slotPriority 取捨。只看上一屆，不累積。",
+  "enabled": false,
+  "maxCarryoverSlots": 2,
+  "slotPriority": ["mentorBond", "freeBuyTickets", "startMood"],
+  "gradeRewards": {
+    "S": { "freeBuyTickets": 1, "startMood": 0 },
+    "A": { "freeBuyTickets": 0, "startMood": 1 },
+    "B": { "freeBuyTickets": 0, "startMood": 0 },
+    "C": { "freeBuyTickets": 0, "startMood": 0 }
+  },
+  "mentorBondStart": [
+    { "level": 1, "bond": 5 },
+    { "level": 2, "bond": 10 },
+    { "level": 3, "bond": 15 }
+  ],
+  "bondStartCap": 100
+}

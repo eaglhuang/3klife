@@ -30,9 +30,10 @@ import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, pla
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
-import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
 import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../shared/BattleLogLabel';
+import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
+import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { debuffHitFxAllowed } from '../shared/ReduceMotionGate';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
@@ -75,7 +76,7 @@ import { BattleHighlightTracker, buildBattleHighlights } from '../../core/system
 import { BattleFeatsDirector } from './BattleFeatsDirector';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
-import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
+import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
@@ -118,7 +119,7 @@ import { buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../s
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
-import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
+import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges, type DuelExchange } from '../shared/DuelPresentationCore';
@@ -139,6 +140,8 @@ import {
   playBattleFlowEffectAtBoardCenter,
   playBattleGeneralSkillEffect,
   playBattleFlowEffectAtCell,
+  DEATH_GENERAL_EXTRA_YOFFSET,
+  deathExtraBlockOf,
   resolveBattleGeneralSkillEffectKey,
   resolveBattleResultEffectKey,
   resolveBattleUnitHitEffectKey,
@@ -836,7 +839,8 @@ export class BattleUIBridge {
     const hitThrottled = useLayers && !tryAcquireHitSfx(hitSfxState, hitTier!, Date.now(), battleAudioLayers);
     const picked = useLayers && !hitThrottled ? pickHitSfx(hitTier!, battleAudioLayers, Math.random, hitSfxState, attackStyle) : null;
     const layered = picked && picked.clip ? picked : null;
-    const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource);
+    // 小兵受擊特效依攻擊風格分組（battle_hit_slash 等）；特效表沒有該鍵時回退 battle_hit_default
+    const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource, attackStyle, key => !!services().effect.getEffectDef(key));
     const play = () => {
       // PROG-2-11008：奧義時間窗內第一個命中疊一記傷害結算重音（回合扣血 tick 不算）
       if (!dotTickSfx && ultSettleGate.allow(juiceNowSec(), battleUltimateWindow.isActive(juiceNowSec()), getUltSfx().settleMinGapSec)) playUltSfx('settle');
@@ -872,7 +876,7 @@ export class BattleUIBridge {
     const state = c.ctrl?.state;
     if (!state) return '';
     const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel, hlTranslate);
-    const view = strategistHudViewOf(hudInput, state.wisdomMeter);
+    const view = strategistHudViewOf(hudInput, state.wisdomMeter, hlTranslate);
     c.strategistHud?.setView(view);
     this._syncSupportRow(hudInput.environmentBonus ?? '');
     return view.summaryText;
@@ -1260,6 +1264,7 @@ export class BattleUIBridge {
       const live = c.ctrl?.state.units.get(data.unitId);
       c.unitRenderer?.releaseNameplateFade?.(); // 血條在名牌上，治療時先讓名牌回來
       if (live) c.unitRenderer?.playHealLight?.(live.id);
+      if (live) c.unitRenderer?.playHealRing?.(live.lane, live.depth); // PROG-2-11720：治療綠環
       this.scene.scheduleOnce(() => {
         const u = c.ctrl?.state.units.get(data.unitId);
         if (u) c.unitRenderer?.playHealFloat?.(u, data.amount);
@@ -1332,6 +1337,8 @@ export class BattleUIBridge {
       playBattleAudio(BATTLE_AUDIO_CUE.unitDie);
       playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.deathBurst, data.lane, data.depth, 1.0, 0.16);
       playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.deathSmoke, data.lane, data.depth, 1.8, 0.05);
+      const extraBlock = deathExtraBlockOf(data.unitId);
+      if (extraBlock) playBattleFlowEffectAtCell(services().effect, c.boardRenderer, extraBlock, data.lane, data.depth, 1.0, DEATH_GENERAL_EXTRA_YOFFSET);
       await c.unitRenderer?.playDeathAsync(data.unitId);
       const killerFaction = data.faction === Faction.Player ? Faction.Enemy : Faction.Player;
       const isPlayerKiller = killerFaction === Faction.Player;
@@ -1359,7 +1366,7 @@ export class BattleUIBridge {
     return weapon !== null ? resolveBattleGeneralAttackSfxKey(weapon) : resolveBattleUnitAttackSfxKey(troopType);
   }
 
-  private _onGeneralDamaged(data: { faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean }): void {
+  private _onGeneralDamaged(data: { faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean; damageSource?: string }): void {
     if (this.duelCapture) { this.duelCapture.hits.push(data); return; }
     const c = this.ctx;
     const target = generalSideLabelOf(data.faction);
@@ -1397,7 +1404,7 @@ export class BattleUIBridge {
         : Promise.resolve();
       const hitPromise = (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-hit faction=${data.faction}`), c.unitRenderer?.playGeneralHitAnimationAsync(data.faction, data.attackerId || null, { heavy: isHeavyHit(data.damage ?? 0, maxHp, data.isCrit ?? false), lethal: data.hp <= 0, crit: data.isCrit === true }) ?? Promise.resolve());
       const valuePromise = data.damage && data.damage > 0
-        ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-damage-float faction=${data.faction} hp=${data.hp}`), c.unitRenderer?.playGeneralValueChangeAsync(data.faction, data.damage, data.isCrit ?? false) ?? Promise.resolve())
+        ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-damage-float faction=${data.faction} hp=${data.hp}`), c.unitRenderer?.playGeneralValueChangeAsync(data.faction, data.damage, data.isCrit ?? false, isHeavyHit(data.damage ?? 0, maxHp, data.isCrit ?? false), data.damageSource) ?? Promise.resolve())
         : Promise.resolve();
 
       const attackAudioPromise = data.attackerId && attackerUnit
@@ -1545,6 +1552,42 @@ export class BattleUIBridge {
     return castProfileOf(p?.targetMode, p?.effectKind);
   }
 
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：以指定武將代號播奧義表現（放招姿勢、爆發、奧義特效），不動 SP／血量／回合。
+   * effectKey 缺省時照正式規則依武將代號挑 battle_ult_<代號>，沒有專屬就用通用奧義特效。回傳實際播的特效鍵。
+   */
+  public qaPlayUltimate(generalId: string, faction: Faction, effectKey?: string): string | null {
+    const c = this.ctx;
+    const key = effectKey ?? resolveBattleGeneralSkillEffectKey(SkillSourceType.Ultimate, [generalId], k => !!services().effect.getEffectDef(k));
+    c.unitRenderer?.playGeneralAttackPose(faction);
+    c.unitRenderer?.playCastRelease?.({ faction, profile: this._castProfileOf(''), ultimate: true, skillName: generalId });
+    playBattleGeneralSkillEffect(services().effect, c.boardRenderer, c.unitRenderer?.getGeneralSidelineWorldPosition(faction) ?? null, key, 1.35);
+    return key;
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：讓指定單位以指定攻擊風格受擊（受擊動作＋命中特效＋受擊音），不扣血。
+   * style 為 generic 時走預設命中特效。找不到單位回 false。
+   */
+  public qaPlayUnitHit(unitId: string, style: string): boolean {
+    const unit = this.ctx.ctrl?.state.units.get(unitId);
+    if (!unit) return false;
+    this.ctx.unitRenderer?.playHitAnimation(unitId, null, {});
+    void this._scheduleBattleUnitHitFeedback(unit.lane, unit.depth, undefined, 0, 'light', undefined, style === 'generic' ? null : style);
+    return true;
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：只播陣亡演出（不改單位狀態），用於武將化身；
+   * 單位在狀態裡就用它的格子與陣營，否則依 id 前綴推陣營、放在 lane 2／depth 1。
+   */
+  public qaPlayUnitDeath(unitId: string): boolean {
+    const unit = this.ctx.ctrl?.state.units.get(unitId);
+    const faction = unit?.faction ?? (unitId.startsWith('enemy-') ? Faction.Enemy : Faction.Player);
+    this._onUnitDied({ unitId, name: unit?.name, lane: unit?.lane ?? 2, depth: unit?.depth ?? 1, faction, type: (unit?.type ?? TroopType.Infantry) as TroopType });
+    return true;
+  }
+
   private _presentGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
     // PROG-2-10239：奧義發動後一小段時間內的命中算「奧義命中」，頓格與鏡頭震動用較重的一級（只影響表現）
     if (data.sourceType === SkillSourceType.Ultimate) battleUltimateWindow.mark(juiceNowSec(), getBattleJuice().hitStop.ultimateWindowSec);
@@ -1632,16 +1675,16 @@ export class BattleUIBridge {
     this.appendLog(services().i18n.t(log.key, log.count));
   }
 
-  private _onTileBuffConsumed(data: { unitId: string; faction: Faction; lane: number; depth: number; buffText: string; stat?: string; op?: string; attackDelta: number; hpDelta: number; factor: number }): void {
+  private _onTileBuffConsumed(data: { unitId: string; faction: Faction; lane: number; depth: number; buffText: string; ruleId?: string; stat?: string; op?: string; attackDelta: number; hpDelta: number; factor: number }): void {
     const c = this.ctx;
     const deltaText = tileBuffDeltaText(data.attackDelta, data.hpDelta, hlTranslate);
     const isDebuff = tileBuffPickupIsDebuff(data.attackDelta, data.hpDelta);
+    const buffName = tileBuffNameOf(data.ruleId, data.factor, data.buffText, hlTranslate);
     // 減益格以前也寫「吃到增益」、播增益音效；PROG-2-9411 起分開
-    const buffText = data.stat && data.op ? tileBuffRuleLabel(data.stat, data.op, data.factor, hlTranslate) : data.buffText;
-    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
+    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText: buffName, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
     c.boardRenderer?.playBuffConsumeBurst(data.lane, data.depth, isDebuff);
     playBattleAudio(isDebuff ? BATTLE_AUDIO_CUE.debuffGained : BATTLE_AUDIO_CUE.buffGained);
-    c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, deltaText || data.buffText);
+    c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, deltaText || buffName);
     if (data.attackDelta !== 0 || data.hpDelta !== 0) {
       c.unitRenderer?.playBuffEffect(data.unitId, data.lane, data.depth, data.attackDelta, data.hpDelta);
       // 格子上的同款圖示飛到頭頂，抵達時頭頂圖示列彈出＋腳下光環（要在刷新收起標記之前呼叫）
@@ -2015,7 +2058,7 @@ export class BattleUIBridge {
         playerRank: player?.generalRank ?? 0, enemyRank: enemy?.generalRank ?? 0,
         enemyGeneralName: enemy?.name ?? '',
       };
-      // 地形、補給事實尚無來源，先給 false（該兩條不顯示）
+      // 地形、補給兩條原因暫不顯示（PROG-2-11829，選項 B）：事實尚無來源，等糧草資料齊全後恢復（見 FAILURE_HINT_DISABLED）
       const hintIds = pickFailureHints(failureHintFlagsOf(input, { terrainWeak: false, supplyShort: false }));
       const standby = pickReinforcement(reinforcementCandidatesOf(session.roster, session.deck));
       const copy: FirstDefeatPresentCopy = {
@@ -2028,6 +2071,7 @@ export class BattleUIBridge {
         hintHeading: t('ui.reinforce.hint.heading'),
         // 沒有實際原因時給一條通用白話文案（PROG-2-10408 補完），不留空
         hints: failureHintKeysOf(hintIds).map((key) => t(key)),
+        skipLabel: t('battle.guide.skip'),
       };
       const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
       const player2 = new StoryPlayer();
@@ -2307,6 +2351,12 @@ export class BattleUIBridge {
           milestoneAnnouncementLines(milestone, this.ctx.pg?.name ?? pgId, key => services().i18n.t(key)));
         for (const line of milestoneLines) this.appendLog(line);
         if (milestoneLines.length > 0) this.ctx.resultPopup?.appendDetails?.(milestoneLines);
+      }
+      // 救治傷兵、陣亡兩列（PROG-2-11831）：用實際入帳值，接在兵力列之後、獎懲之前
+      if (settlement.sortieLossApplied) {
+        const lossLines = formatSortieLossLines(settlement.sortieLossApplied, this._lineTranslate);
+        for (const line of lossLines) this.appendLog(line);
+        this.ctx.resultPopup?.appendDetails?.(lossLines);
       }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
       const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
@@ -2770,6 +2820,11 @@ export class BattleUIBridge {
     // 佇列已清空：不會再有排隊中的奧義 cut-in。任務逾時被略過時它的 finally 可能沒跑，旗標在這裡保底放掉。
     c.isUltCutinActive = false;
     UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] drain-end`);
+  }
+
+  /** 戰報顯示用單位名（經 battleUnitLabel：通用兵種走 battle.troop.<type>，專名走 TALLY_UNIT_NAME_KEYS） */
+  private unitNameOf(unit: { type: TroopType; name: string }): string {
+    return battleUnitLabel(unit.type, unit.name, hlTranslate);
   }
 
   private toTroopName(type: TroopType): string {

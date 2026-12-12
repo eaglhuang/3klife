@@ -43,6 +43,7 @@ import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
 import { battleTr } from '../../core/managers/BattleTr';
+import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
@@ -50,9 +51,11 @@ import { BattleLabelBatcher } from './BattleLabelBatcher';
 import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
+import { installQaBattleHooks } from '../../core/systems/QaBattleHooks';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { DeployLaneHintView } from './DeployLaneHintView';
 import { ComboDeployHintView } from "./ComboDeployHintView";
 import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
@@ -373,7 +376,7 @@ export class BattleScene extends Component {
       // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
       await this._qaGrantTallyCards();
       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
-      this.battleScenePanel?.setCards(handLoadout.cards);
+      this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
       this.battleScenePanel?.setUltimateSkills(buildUltimateSkills(pg));
       SceneLoadProgress.step();
@@ -477,6 +480,17 @@ export class BattleScene extends Component {
 
       this._deployPanelRuntime?.setController(this.ctrl);
       this._deployPanelRuntime?.registerDragDropCallback((screenX, screenY) => this.turnFlowManager?.doDeployRaycast(screenX, screenY));
+      // 部署剋制與路線提示（PROG-2-11151）：只顯示
+      if (canvas) {
+        DeployLaneHintView.mount(canvas, {
+          getController: () => this.ctrl,
+          getCellWorldPosition: (lane, depth) => this.boardRenderer?.getCellWorldPosition(lane, depth) ?? null,
+          getBoardCamera: () => this.getMainCamera(),
+          raycastCell: (x, y) => this._raycastBoardCell(x, y),
+          getInfoPanelSpan: () => this.battleScenePanel?.getUnitInfoSpan?.() ?? null,
+          setInfoPanelBottomLimit: (y) => this.battleScenePanel?.setUnitInfoBottomLimit?.(y),
+        });
+      }
       this._deployPanelRuntime?.registerDragHoverCallback?.((point) => this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null));
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] deployRuntime 已連結: ${!!this._deployPanelRuntime}`);
 
@@ -589,6 +603,8 @@ export class BattleScene extends Component {
           this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
           this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
         }
+        // 開戰白話目標（PROG-2-11709）：守滿回合退兵算勝，只是說明，勝負規則不變
+        this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.goal_toast', String(GAME_CONFIG.TUTORIAL_TURN_LIMIT)), 5, { surviveOverlay: true });
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -734,6 +750,8 @@ export class BattleScene extends Component {
       // 再戰實跑掛鉤（PROG-2-10490）：強制我方勝利（走正式結算路徑）、讀出主將／虎符手牌實例／出征帳本
       g.__qaForceVictory = () => (this.ctrl ? this.ctrl.qaForcePlayerVictory() : null);
       g.__qaForceDefeat = () => (this.ctrl ? this.ctrl.qaForcePlayerDefeat() : null);
+      // 精力提示實跑（PROG-2-11635）：設我方主將精力並發出精力變化事件
+      g.__qaSetPlayerVitality = (v: number) => (this.ctrl ? this.ctrl.qaSetPlayerVitality(Number(v)) : null);
       g.__qaBattleState = () => {
         const sortie = this.ctrl?.getSortieState?.() ?? null;
         const cards = (((this.battleScenePanel as any)?.tigerTallyComposite?._cards) ?? []) as any[];
@@ -747,6 +765,21 @@ export class BattleScene extends Component {
           battleEndAnnounced: this.ctrl?.state?.battleEndAnnounced ?? null,
         };
       };
+      // 無部隊時的表現層驗收（PROG-2-11842）：生成雙方部隊、放奧義、指定風格受擊、陣亡、騎兵放招；邏輯與開關在 QaBattleHooks
+      installQaBattleHooks(g, g?.window?.location?.search, {
+        spawnTroop: (faction, troop, lane, depth) => this.ctrl?.qaSpawnTroop(faction as Faction, troop, lane, depth) ?? null,
+        listUnits: () => ({
+          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, lane: u.lane, depth: u.depth, hp: u.currentHp })),
+          views: this.unitRenderer?.qaViewUnitIds?.() ?? [],
+        }),
+        castUltimate: (generalId, faction, effectKey) => this.battleUIBridge?.qaPlayUltimate(generalId, faction as Faction, effectKey) ?? null,
+        hitUnit: (unitId, style) => this.battleUIBridge?.qaPlayUnitHit(unitId, style) ?? false,
+        killUnit: (unitId) => {
+          if (/^(player|enemy)-general-/.test(unitId)) return this.battleUIBridge?.qaPlayUnitDeath(unitId) ?? false;
+          return this.ctrl?.qaKillTroop(unitId) ?? false;
+        },
+        castUnit: (unitId) => this.unitRenderer?.qaPlayUnitCast(unitId) ?? false,
+      });
       g.__qaBattleUnits = () => {
         const units = this.ctrl?.state?.units;
         if (!units) return [];

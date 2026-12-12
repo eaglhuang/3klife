@@ -104,6 +104,52 @@ export function createAcademyTacticReplaceViewSuite(): TestSuite {
         assert.equals(before, JSON.stringify(pending), '待決資料未被改動');
     });
 
+    suite.test('邊界：目前沒有戰法（空清單）時無列可選，只能放棄', () => {
+        const pending = pendingOf(0);
+        const view = academyTacticReplaceView(pending, identity);
+        assert.equals(false, view.actives.tacticReplaceItem0, '沒有任何列顯示');
+        const calls: (string | null)[] = [];
+        const ctrl = createAcademyTacticReplaceController(pending, (id) => calls.push(id));
+        assert.isTrue(!ctrl.pick('tactic_1'), '空清單點任何 id 都無效');
+        assert.equals(0, calls.length, '無回呼');
+        assert.isTrue(ctrl.giveUp(), '放棄仍可成立');
+        assert.equals(1, calls.length, '放棄回呼一次');
+        assert.isTrue(calls[0] === null, '回呼為 null');
+    });
+
+    suite.test('邊界：剛好滿格（列數等於上限）時每一列都顯示，最後一列可選', () => {
+        const pending = pendingOf(ACADEMY_TACTIC_REPLACE_MAX_ROWS);
+        const view = academyTacticReplaceView(pending, identity);
+        for (let i = 0; i < ACADEMY_TACTIC_REPLACE_MAX_ROWS; i++) {
+            assert.equals(true, view.actives[`tacticReplaceItem${i}`], `第 ${i} 列顯示`);
+        }
+        const calls: (string | null)[] = [];
+        const ctrl = createAcademyTacticReplaceController(pending, (id) => calls.push(id));
+        assert.isTrue(ctrl.pick(`tactic_${ACADEMY_TACTIC_REPLACE_MAX_ROWS}`), '最後一列可選');
+        assert.equals(`tactic_${ACADEMY_TACTIC_REPLACE_MAX_ROWS}`, calls[0] ?? '', '回呼最後一列');
+    });
+
+    suite.test('邊界：文字超長時原樣帶入畫面，不丟錯、不截斷資料', () => {
+        const longKey = `ui.academy.tactic.name.${'x'.repeat(400)}`;
+        const pending: AcademyTacticReplacePending = {
+            candidate: { id: 'tactic_new', nameKey: longKey },
+            current: [{ id: 'tactic_1', nameKey: longKey }],
+        };
+        const longText = 'Z'.repeat(400);
+        const view = academyTacticReplaceView(pending, (key) => (key === longKey ? longText : key));
+        assert.equals(longText, view.texts.tacticReplaceNewName, '新戰法超長名稱完整');
+        assert.equals(longText, view.texts.tacticReplaceItemName0, '目前戰法超長名稱完整');
+    });
+
+    suite.test('連點兩次：第一次定案後，第二次點選與放棄都無效且不再回呼', () => {
+        const calls: (string | null)[] = [];
+        const ctrl = createAcademyTacticReplaceController(pendingOf(2), (id) => calls.push(id));
+        assert.isTrue(ctrl.pick('tactic_2'), '第一次成立');
+        assert.isTrue(!ctrl.pick('tactic_2'), '第二次同一列無效');
+        assert.isTrue(!ctrl.giveUp(), '之後放棄也無效');
+        assert.equals(1, calls.length, '總共只回呼一次');
+    });
+
     suite.test('文字規範：後備字與版面文字不出現「AI」「系統」', () => {
         for (const value of Object.values(ACADEMY_TACTIC_REPLACE_FALLBACK_ZH_TW)) {
             assert.isTrue(!/AI|系統/.test(value), `後備字不得含 AI／系統：${value}`);

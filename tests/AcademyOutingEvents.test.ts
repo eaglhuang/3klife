@@ -1,20 +1,28 @@
 /**
  * AcademyOutingEvents.test.ts — 學府出遊事件與療養台詞的資料驗證：
- * 四季各 6 則、key 完整（四語系皆有）、數值在出遊既有範圍內、文案不出現禁用字。
+ * 四季各 12 則（12/12 outing2 每季 +2，共 48 則）、key 完整（四語系皆有）、數值在出遊既有範圍內、文案不出現禁用字。
+ * 另驗：至少 2 則事件與勁敵（rivalSchoolId）或連鎖段（triggersChainSegmentId）互動，引用的 id 真實存在且季節相符。
  */
 import { assert, TestSuite } from './TestRunner';
 import { ACADEMY_OUTING_RECUPERATE_RULES } from '../assets/scripts/core/systems/nurture/AcademyOutingRecuperate';
+import { ACADEMY_RIVAL_RULES } from '../assets/scripts/core/systems/nurture/AcademyRival';
+import { findAcademyChainSegment } from '../assets/scripts/core/systems/nurture/AcademyEventChain';
 import outingEvents from '../assets/resources/data/academy-outing-events.json';
 import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
 import ja from '../assets/resources/i18n/ja.json';
 import en from '../assets/resources/i18n/en.json';
+import outingZhTW from '../assets/resources/i18n/parts/OUTINGEV.zh-TW.json';
+import outingZhCN from '../assets/resources/i18n/parts/OUTINGEV.zh-CN.json';
+import outingJa from '../assets/resources/i18n/parts/OUTINGEV.ja.json';
+import outingEn from '../assets/resources/i18n/parts/OUTINGEV.en.json';
 
+// 12/12 新增的外出事件文案放在 parts/OUTINGEV.<語系>.json（總檔不動，合併後檢查）
 const I18N: Record<string, Record<string, string>> = {
-    'zh-TW': zhTW as Record<string, string>,
-    'zh-CN': zhCN as Record<string, string>,
-    ja: ja as Record<string, string>,
-    en: en as Record<string, string>,
+    'zh-TW': { ...(zhTW as Record<string, string>), ...(outingZhTW as Record<string, string>) },
+    'zh-CN': { ...(zhCN as Record<string, string>), ...(outingZhCN as Record<string, string>) },
+    ja: { ...(ja as Record<string, string>), ...(outingJa as Record<string, string>) },
+    en: { ...(en as Record<string, string>), ...(outingEn as Record<string, string>) },
 };
 const BANNED = ['AI', '系統'];
 
@@ -23,13 +31,13 @@ export function createAcademyOutingEventsSuite(): TestSuite {
     const events = outingEvents.outingEvents;
     const outing = ACADEMY_OUTING_RECUPERATE_RULES.outing;
 
-    suite.test('四季各 6 則出遊事件，季節皆在 seasons 內，id 不重複', () => {
+    suite.test('四季各 12 則出遊事件，季節皆在 seasons 內，id 不重複', () => {
         assert.equals(4, outingEvents.seasons.length, '四季');
-        assert.equals(24, events.length, '共 24 則');
+        assert.equals(48, events.length, '共 48 則');
         const ids = new Set<string>();
         for (const season of outingEvents.seasons) {
             const n = events.filter((e) => e.season === season).length;
-            assert.equals(6, n, `${season} 應有 6 則`);
+            assert.equals(12, n, `${season} 應有 12 則`);
         }
         for (const e of events) {
             assert.isTrue(outingEvents.seasons.includes(e.season), `${e.id} 季節合法`);
@@ -80,8 +88,30 @@ export function createAcademyOutingEventsSuite(): TestSuite {
                 }
             }
         }
-        const lines = events.map((e) => zhTW[e.lineKey as keyof typeof zhTW] as string);
+        const lines = events.map((e) => I18N['zh-TW'][e.lineKey]);
         assert.equals(lines.length, new Set(lines).size, 'zh-TW 出遊台詞不重複');
+    });
+
+    suite.test('至少 2 則事件與勁敵或連鎖互動；引用的勁敵與連鎖段真實存在、季節相符', () => {
+        const seasonIndexOf: Record<string, number> = { spring: 0, summer: 1, autumn: 2, winter: 3 };
+        let interactive = 0;
+        for (const e of events) {
+            const link = e as { rivalSchoolId?: string; triggersChainSegmentId?: string };
+            if (link.rivalSchoolId !== undefined) {
+                interactive += 1;
+                assert.isTrue(
+                    Object.prototype.hasOwnProperty.call(ACADEMY_RIVAL_RULES.rivals, link.rivalSchoolId),
+                    `${e.id} 的勁敵 ${link.rivalSchoolId} 須存在於 academy-rivals.json`,
+                );
+            }
+            if (link.triggersChainSegmentId !== undefined) {
+                interactive += 1;
+                const seg = findAcademyChainSegment(link.triggersChainSegmentId);
+                assert.isTrue(seg !== null, `${e.id} 的連鎖段 ${link.triggersChainSegmentId} 須存在於 academy-event-chains.json`);
+                assert.equals(seasonIndexOf[e.season], seg!.season, `${e.id} 季節須與連鎖段 ${link.triggersChainSegmentId} 相符`);
+            }
+        }
+        assert.isTrue(interactive >= 2, `勁敵或連鎖互動事件至少 2 則，目前 ${interactive} 則`);
     });
 
     return suite;

@@ -14,6 +14,7 @@
  * Unity 對照：像行為樹的 Selector 以外的平行 Decorator，每條規則獨立檢查、各自產生意圖。
  */
 import type { NationProfile } from './RivalNations';
+import type { LordAxis } from './WorldStageTypes';
 
 export type RelationEvent =
     | 'ALLIANCE' | 'TRADE' | 'DEFEAT_NEMESIS_TOGETHER'
@@ -72,7 +73,25 @@ export interface DiplomacySelf {
     readonly profile: NationProfile;
     readonly troops: number;
     readonly gold: number;
+    /** 諸侯七軸個性（0～100）；缺的軸視為 50，倍率為 1，行為與舊版相同 */
+    readonly axes?: Partial<Readonly<Record<LordAxis, number>>>;
 }
+
+/** 以軸值 50 為中點的線性倍率：軸 0 → 1-coef，軸 100 → 1+coef */
+function axisScale(axes: DiplomacySelf['axes'], weights: Partial<Record<LordAxis, number>>): number {
+    let scale = 1;
+    for (const axis of Object.keys(weights) as LordAxis[]) {
+        const value = axes?.[axis] ?? 50;
+        scale += (weights[axis] ?? 0) * (value - 50) / 50;
+    }
+    return Math.max(0, scale);
+}
+
+/** 暫定（可逆）：結盟機率隨榮譽、魅力升降；背叛機率隨貪婪升、榮譽降 */
+export const AI_PERSONALITY_CHANCE = Object.freeze({
+    allianceWeights: { honor: 0.4, charm: 0.4 } as Partial<Record<LordAxis, number>>,
+    betrayWeights: { greed: 0.3, honor: -0.3 } as Partial<Record<LordAxis, number>>,
+});
 
 export interface DiplomacyOther {
     readonly id: string;
@@ -109,8 +128,9 @@ export function aiDiplomacyIntents(
     const r = AI_DIPLOMACY_RULES;
     const intents: DiplomacyIntent[] = [];
 
+    const allianceChance = Math.min(1, r.allianceChance * axisScale(self.axes, AI_PERSONALITY_CHANCE.allianceWeights));
     if (relation.value > r.allianceMinRelation && self.profile === 'DIPLOMAT'
-        && !relation.allied && random() < r.allianceChance) {
+        && !relation.allied && random() < allianceChance) {
         intents.push({ kind: 'PROPOSE_ALLIANCE', targetId: other.id });
     }
 
@@ -118,8 +138,9 @@ export function aiDiplomacyIntents(
         intents.push({ kind: 'PROPOSE_TRADE', targetId: other.id, give: 'gold', receive: 'food' });
     }
 
+    const betrayChance = Math.min(1, r.betrayChance * axisScale(self.axes, AI_PERSONALITY_CHANCE.betrayWeights));
     if (relation.allied && self.profile === 'WARLORD'
-        && other.troops < self.troops * r.betrayWeakRatio && random() < r.betrayChance) {
+        && other.troops < self.troops * r.betrayWeakRatio && random() < betrayChance) {
         intents.push({ kind: 'BETRAY_ALLIANCE', targetId: other.id });
     }
 

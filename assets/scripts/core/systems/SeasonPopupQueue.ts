@@ -18,6 +18,7 @@ export type SeasonPopupKind =
     | 'mission-stack'
     | 'season-report'
     | 'season-news'
+    | 'lord-visit'
     | 'decision-event'
     | 'lineage'
     | 'ceremony'
@@ -29,6 +30,7 @@ export const SEASON_POPUP_ORDER: readonly SeasonPopupKind[] = [
     'mission-stack',
     'season-report',
     'season-news',
+    'lord-visit',
     'decision-event',
     'lineage',
     'ceremony',
@@ -41,6 +43,8 @@ export const SEASON_POPUP_SKIPPABLE: Readonly<Record<SeasonPopupKind, boolean>> 
     'mission-stack': true,
     'season-report': true,
     'season-news': true,
+    // 諸侯來訪有選項（三選項），不可略過
+    'lord-visit': false,
     'decision-event': false,
     'lineage': false,
     'ceremony': true,
@@ -135,10 +139,13 @@ export class SeasonPopupQueue {
  * 換季前段要排進佇列的彈窗（接線決策）：任務回報疊只在本季有開才排，之後一定是季報、季末小報。
  * 決策事件、血統、典禮、吃醋、孩子成長仍由 LobbyScene 既有同步觸發，不在這裡排。
  */
-export function planSeasonFrontPopups(input: { readonly showMissionStack: boolean }): SeasonPopupKind[] {
-    return input.showMissionStack
+export function planSeasonFrontPopups(input: { readonly showMissionStack: boolean; readonly showLordVisit?: boolean }): SeasonPopupKind[] {
+    const plan: SeasonPopupKind[] = input.showMissionStack
         ? ['mission-stack', 'season-report', 'season-news']
         : ['season-report', 'season-news'];
+    // 諸侯來訪排在小報之後（PROG-2-11845）：有待處理的報告才排，避免面板疊在小報／季報上
+    if (input.showLordVisit) plan.push('lord-visit');
+    return plan;
 }
 
 /** 「略過全部」要不要露出：佇列（含顯示中）裡純資訊彈窗至少 2 則 */

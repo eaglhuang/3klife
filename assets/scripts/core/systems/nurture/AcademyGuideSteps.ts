@@ -11,12 +11,12 @@
  *
  * 進度結構只存「看過的步驟 id」與「是否略過」，不存文案，方便之後改文案不影響存檔。
  */
-import { ACADEMY_YEAR_TURNS } from './AcademyTypes';
+import { ACADEMY_TOTAL_TURNS } from './AcademyTypes';
 import guideStepsJson from '../../../../resources/data/academy-guide-steps.json';
 
 export const ACADEMY_GUIDE_PROGRESS_VERSION = 1;
-/** 導覽的最後一個回合（第一學年 18 回合）。 */
-export const ACADEMY_GUIDE_LAST_TURN = ACADEMY_YEAR_TURNS;
+/** 導覽的最後一個回合（兩學年共 36 回合；第一學年 18 回合後仍有第二學年與結業的提示）。 */
+export const ACADEMY_GUIDE_LAST_TURN = ACADEMY_TOTAL_TURNS;
 /** 單次存檔最多記錄的已看步驟數（防髒資料撐大存檔）。 */
 const MAX_SEEN_STEP_IDS = 64;
 /** 玩家看得到的文字不得出現的字樣（規格：不出現「AI」「系統」）。 */
@@ -35,6 +35,8 @@ export interface AcademyGuideStep {
     readonly titleKey: string;
     readonly bodyKey: string;
     readonly zhTW: AcademyGuideStepZhTW;
+    /** 只有精力偏低時才顯示（例如「精力不夠了」）；沒填＝只看回合 */
+    readonly requireLowEnergy: boolean;
 }
 
 export interface AcademyGuideProgress {
@@ -50,6 +52,10 @@ export interface AcademyGuideContext {
     readonly interruptPending: boolean;
     /** 是否已結業；結業後不再導覽。 */
     readonly graduated: boolean;
+    /** 玩家這個回合已按過「知道了」的回合；同一回合不再接著彈下一步（被打斷後回來也不連彈） */
+    readonly lastDismissTurn?: number;
+    /** 目前精力是否偏低（宿主依實際精力算）；沒帶＝未知，要求低精力的步驟照回合顯示 */
+    readonly lowEnergy?: boolean;
 }
 
 export function createAcademyGuideProgress(): AcademyGuideProgress {
@@ -96,6 +102,7 @@ export function parseAcademyGuideSteps(raw: unknown): AcademyGuideStep[] {
             titleKey: requireNonEmptyString(s.titleKey, `${id}.titleKey`),
             bodyKey: requireNonEmptyString(s.bodyKey, `${id}.bodyKey`),
             zhTW: { title, body },
+            requireLowEnergy: s.requireLowEnergy === true,
         };
     });
 
@@ -140,10 +147,13 @@ export function pickAcademyGuideStep(
     if (progress.skipped) return null;
     if (context.graduated) return null;
     if (context.interruptPending) return null;
+    if (context.lastDismissTurn === context.turn) return null;
 
     const seen = new Set(progress.seenStepIds);
     const candidates = steps
         .filter((step) => step.turn <= context.turn && !seen.has(step.id))
+        // 「精力不夠了」這類步驟看實際精力，不再只看回合；精力夠的玩家不會被提醒一件沒發生的事
+        .filter((step) => !step.requireLowEnergy || context.lowEnergy !== false)
         .sort((a, b) => a.turn - b.turn);
     return candidates.length > 0 ? candidates[0] : null;
 }

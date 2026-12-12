@@ -59,6 +59,8 @@ import {
     type OutingRecuperateAction,
 } from './AcademyOutingRecuperate';
 import { hintLevelFor, pickHintOffer } from './AcademyHintSource';
+import { buildOpportunityChronicle, triggerSeasonOpportunity } from './AcademyOpportunityTrigger';
+import { createOpportunityState } from './AcademyOpportunitySkill';
 import { rollAncestralInheritEvent, rollGraduationCareerMark } from './AcademyInheritAndMarks';
 import {
     ACADEMY_GROWTH_RULES,
@@ -72,6 +74,7 @@ import { facilityBonusForTraining, failRateReductionOf } from './AcademyFacility
 import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst';
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
+import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
 import {
@@ -165,6 +168,8 @@ export interface AcademyAdmission {
     childOrigin?: string | null;
     /** 師承提示候選戰法 id（支援卡 hintTactics 合併結果）；入學時固定進快照 */
     hintTacticIds?: readonly string[];
+    /** 這一局開啟跨季連鎖事件（快照記下 eventChainTriggered 空陣列；缺值＝舊存檔或不開，只抽一般季事件） */
+    eventChains?: boolean;
 }
 
 // 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
@@ -223,6 +228,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         seasonEventsDrawn: [],
         seasonEventPending: null,
         seasonEventDoneIds: [],
+        ...(admission.eventChains ? { eventChainTriggered: [] } : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
@@ -876,6 +882,31 @@ function extremeStat(stats: AcademyStats, sign: 1 | -1): AcademyStatKey {
 
 const TURN_TOTAL_HISTORY_MAX = 36;
 
+/**
+ * 季初機遇習得（G11，PROG-2-11615）：目前回合是季首（推進進入新季時）才判定，且同一季只判定一次。
+ * 結果寫進 learnedTactics、opportunitySkill（季次紀錄）與編年；判定後記下 opportunityTriggeredSeason。
+ * 純邏輯，依快照種子決定性抽選；存檔讀回後重入不會重判。
+ */
+export function applyAcademySeasonOpportunity(state: AcademyStateSnapshot): void {
+    if ((state.currentTurn - 1) % ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason !== 0) return;
+    const season = seasonIndexOf(state.currentTurn);
+    if (state.opportunityTriggeredSeason === season) return;
+    // 上一次的替換候選還沒決定時不另判（等玩家決定後再說）
+    if (state.opportunityPending) return;
+    const result = triggerSeasonOpportunity({
+        state: state.opportunitySkill ?? createOpportunityState(),
+        seasonIndex: season,
+        learnedTactics: state.learnedTactics,
+        rootSeedHex: state.prngSeedHex,
+    });
+    state.opportunityTriggeredSeason = season;
+    state.opportunitySkill = result.state;
+    state.learnedTactics = result.learnedTactics;
+    if (result.pendingReplace) state.opportunityPending = result.pendingReplace;
+    const chronicle = buildOpportunityChronicle(result, state.currentTurn);
+    if (chronicle) state.chronicles.push(chronicle);
+}
+
 function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     if (state.midtermPolicy === 'NOURISH') {
         state.energy = clampEnergy(state.energy + ACADEMY_TUNING.midtermNourishEnergyPerTurn, state.energyMax);
@@ -897,6 +928,7 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         return;
     }
     state.currentTurn += 1;
+    applyAcademySeasonOpportunity(state);
     if (resonance) {
         setInterrupt(state, 'RESONANCE', rng, gimmick);
     } else {
@@ -1002,6 +1034,15 @@ function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicR
 /** 抽一件季隨機事件（同一件不重複），掛成 SEASON_EVENT 打斷點；池子抽空回傳 false */
 function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDeterministicRng): boolean {
     state.seasonEventsDrawn = [...(state.seasonEventsDrawn ?? []), season];
+    // 跨季連鎖：已開頭的連鎖接下一段一定出；新連鎖的第 1 段只有一半機率開頭，其餘季節仍抽一般季事件
+    const chain = state.eventChainTriggered ? nextAcademyChainEvent(state.eventChainTriggered, season) : null;
+    if (chain && (chain.step > 1 || rng.chance(1, 2, `chain-start-${season}`))) {
+        state.eventChainTriggered = [...(state.eventChainTriggered ?? []), { segmentId: chain.id, seasonIndex: season }];
+        state.seasonEventPending = chain.id;
+        state.pendingInterrupt = 'SEASON_EVENT';
+        state.interruptOptions = chain.options.map((o) => o.id);
+        return true;
+    }
     const done = state.seasonEventDoneIds ?? [];
     const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool.filter((e) => done.indexOf(e.id) < 0);
     if (pool.length === 0) {
@@ -1037,6 +1078,20 @@ function applyMidtermGoal(state: AcademyStateSnapshot): void {
 
 /** 季事件選項結算：屬性依 statDelta（受上限約束）、心情依 moodDelta */
 function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string): void {
+    const segment = findAcademyChainSegment(state.seasonEventPending);
+    if (segment) {
+        const choice = segment.options.find((o) => o.id === optionId);
+        if (!choice) throw new AcademyActionError(`連鎖事件 ${segment.id} 找不到選項 ${optionId}`);
+        for (const key of ACADEMY_STAT_KEYS) {
+            const delta = choice.statDelta[key] ?? 0;
+            if (delta) addAcademyStatCapped(state.stats, key, delta);
+        }
+        state.mood = clampMood(clampMood(state.mood) + choice.moodDelta);
+        state.seasonEventPending = null;
+        state.chronicles.push({ turn: state.currentTurn, kind: 'SEASON_EVENT', title: academyChronicleTitleKey('SEASON_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [segment.titleKey, choice.labelKey], highlightScore: 1 });
+        grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.seasonEventPoints);
+        return;
+    }
     const event = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === state.seasonEventPending);
     const option = event?.options.find((o) => o.id === optionId);
     if (!event || !option) throw new AcademyActionError(`季事件 ${state.seasonEventPending} 找不到選項 ${optionId}`);

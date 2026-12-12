@@ -25,6 +25,18 @@ export const ACADEMY_SUMMER_CAMP_SELECT_SLOTS = ACADEMY_SUMMER_CAMP_POLICIES.len
 
 const K = 'ui.academy.summercampselect.';
 
+/** 不可選原因的參數順序（{0}、{1}…）；依名稱取值，不依物件鍵的插入順序 */
+const BLOCK_REASON_ARG_ORDER: readonly string[] = ['required'];
+
+function blockReasonArgs(params: Readonly<Record<string, number>>): number[] {
+    const out: number[] = [];
+    BLOCK_REASON_ARG_ORDER.forEach((name, i) => {
+        const v = params[name];
+        if (v !== undefined) out[i] = v;
+    });
+    return out;
+}
+
 /** 語系檔還沒載入時的繁中後備字（與 zh-TW.json 同值，測試會對照） */
 export const ACADEMY_SUMMER_CAMP_SELECT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [`${K}title`]: '夏訓方針',
@@ -88,7 +100,7 @@ export function buildAcademySummerCampSelectModel(input: Readonly<AcademySummerC
 
     const items: AcademySummerCampSelectItem[] = base.policies.map((card) => {
         const reason: AcademySummerCampSelectReason | null = turnReason ?? (card.blockReason
-            ? { key: card.blockReason.key, args: Object.values(card.blockReason.params) }
+            ? { key: card.blockReason.key, args: blockReasonArgs(card.blockReason.params) }
             : null);
         return {
             id: card.id,
@@ -165,6 +177,7 @@ export function academySummerCampSelectView(
         texts[`summerCampItemReason${i}`] = blocked ? textOf(lookup, item.reason!.key, ...item.reason!.args) : '';
         texts[`summerCampItemPickLabel${i}`] = textOf(lookup, `${K}pick`);
         actives[`summerCampItem${i}`] = present;
+        actives[`summerCampItemOther${i}`] = present;
         actives[`summerCampItemReason${i}`] = blocked;
         enabled[`summerCampItemPick${i}`] = present && item.enabled;
     }

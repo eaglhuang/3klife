@@ -56,9 +56,11 @@
     {
       "id": "TRT_QIAOJIANG_TIANGONG",
       "kind": "trait",
-      "_note": "特質 id 尚未在任何特質表定義，待 PM 指定後補定義",
       "condition": { "allStatsMin": 70, "allInventions": true },
-      "conditionKey": "ui.academy.longzhong.grad.cond.TIANGONG"
+      "conditionKey": "ui.academy.longzhong.grad.cond.TIANGONG",
+      "nameKey": "ui.academy.longzhong.trait.TIANGONG.name",
+      "descKey": "ui.academy.longzhong.trait.TIANGONG.desc",
+      "effect": { "siegeBuildTimePct": -40, "supplyLossPermanentPct": -20 }
     }
   ],
   "mentors": [

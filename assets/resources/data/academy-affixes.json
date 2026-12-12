@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "_note": "12/12 雛型（PM 暫定，待校準；輪替詞綴＋挑戰詞綴合併版）。enabled 預設 false（feature flag，使用者選定後才打開）。pointWeightTenths：每 1 單位效果值折算的『十分之一點』，正為有利、負為不利。輪替詞綴（rotation）淨點數必須為 0；挑戰詞綴（challenge）淨點數必須 <= 0，不利越多獎勵越高：rewardPercent = 100 + (-淨點數) * rewardPercentPerTenth，上限 maxRewardPercent。文案 key 為 ui.academy.affix.*，語系檔 parts/ACADAFFIX.<語系>.json。本批不接畫面。",
+  "enabled": false,
+  "maxChallengeCount": 2,
+  "rewardPercentPerTenth": 1,
+  "maxRewardPercent": 200,
+  "pointWeightTenths": {
+    "courseGainPct": 1,
+    "fatigueGainPct": -1,
+    "injuryRatePct": -1,
+    "factorStarBonus": 40,
+    "supportDisabled": -40,
+    "summerBiasPct": 1,
+    "restRecoveryPct": 1,
+    "gambleSuccessPct": 1
+  },
+  "affixes": [
+    {
+      "id": "rot_strategy_focus",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.strategy_focus.name",
+      "descKey": "ui.academy.affix.strategy_focus.desc",
+      "effects": [
+        {
+          "type": "courseGainPct",
+          "target": "strategy",
+          "value": 30
+        },
+        {
+          "type": "courseGainPct",
+          "target": "martial",
+          "value": -30
+        }
+      ]
+    },
+    {
+      "id": "rot_martial_focus",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.martial_focus.name",
+      "descKey": "ui.academy.affix.martial_focus.desc",
+      "effects": [
+        {
+          "type": "courseGainPct",
+          "target": "martial",
+          "value": 30
+        },
+        {
+          "type": "courseGainPct",
+          "target": "strategy",
+          "value": -30
+        }
+      ]
+    },
+    {
+      "id": "rot_life_focus",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.life_focus.name",
+      "descKey": "ui.academy.affix.life_focus.desc",
+      "effects": [
+        {
+          "type": "courseGainPct",
+          "target": "life",
+          "value": 30
+        },
+        {
+          "type": "courseGainPct",
+          "target": "strategy",
+          "value": -15
+        },
+        {
+          "type": "courseGainPct",
+          "target": "martial",
+          "value": -15
+        }
+      ]
+    },
+    {
+      "id": "rot_hard_train",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.hard_train.name",
+      "descKey": "ui.academy.affix.hard_train.desc",
+      "effects": [
+        {
+          "type": "courseGainPct",
+          "target": "all",
+          "value": 20
+        },
+        {
+          "type": "fatigueGainPct",
+          "target": "all",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "rot_gentle_term",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.gentle_term.name",
+      "descKey": "ui.academy.affix.gentle_term.desc",
+      "effects": [
+        {
+          "type": "fatigueGainPct",
+          "target": "all",
+          "value": -20
+        },
+        {
+          "type": "courseGainPct",
+          "target": "all",
+          "value": -20
+        }
+      ]
+    },
+    {
+      "id": "rot_iron_body",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.iron_body.name",
+      "descKey": "ui.academy.affix.iron_body.desc",
+      "effects": [
+        {
+          "type": "injuryRatePct",
+          "target": "all",
+          "value": -30
+        },
+        {
+          "type": "courseGainPct",
+          "target": "martial",
+          "value": -30
+        }
+      ]
+    },
+    {
+      "id": "rot_daredevil",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.daredevil.name",
+      "descKey": "ui.academy.affix.daredevil.desc",
+      "effects": [
+        {
+          "type": "courseGainPct",
+          "target": "martial",
+          "value": 30
+        },
+        {
+          "type": "injuryRatePct",
+          "target": "all",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "rot_summer_martial",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.summer_martial.name",
+      "descKey": "ui.academy.affix.summer_martial.desc",
+      "effects": [
+        {
+          "type": "summerBiasPct",
+          "target": "martial",
+          "value": 30
+        },
+        {
+          "type": "restRecoveryPct",
+          "target": "all",
+          "value": -30
+        }
+      ]
+    },
+    {
+      "id": "rot_summer_strategy",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.summer_strategy.name",
+      "descKey": "ui.academy.affix.summer_strategy.desc",
+      "effects": [
+        {
+          "type": "summerBiasPct",
+          "target": "strategy",
+          "value": 30
+        },
+        {
+          "type": "restRecoveryPct",
+          "target": "all",
+          "value": -30
+        }
+      ]
+    },
+    {
+      "id": "rot_late_bloom",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.late_bloom.name",
+      "descKey": "ui.academy.affix.late_bloom.desc",
+      "effects": [
+        {
+          "type": "factorStarBonus",
+          "target": "all",
+          "value": 1
+        },
+        {
+          "type": "courseGainPct",
+          "target": "all",
+          "value": -40
+        }
+      ]
+    },
+    {
+      "id": "rot_risk_taker",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.risk_taker.name",
+      "descKey": "ui.academy.affix.risk_taker.desc",
+      "effects": [
+        {
+          "type": "gambleSuccessPct",
+          "target": "all",
+          "value": 20
+        },
+        {
+          "type": "injuryRatePct",
+          "target": "all",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "rot_night_owl",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.night_owl.name",
+      "descKey": "ui.academy.affix.night_owl.desc",
+      "effects": [
+        {
+          "type": "restRecoveryPct",
+          "target": "all",
+          "value": 30
+        },
+        {
+          "type": "courseGainPct",
+          "target": "strategy",
+          "value": -30
+        }
+      ]
+    },
+    {
+      "id": "chl_scholar",
+      "kind": "challenge",
+      "conflicts": [
+        "chl_marathon"
+      ],
+      "nameKey": "ui.academy.affix.chl_scholar.name",
+      "descKey": "ui.academy.affix.chl_scholar.desc",
+      "effects": [
+        {
+          "type": "courseGainPct",
+          "target": "all",
+          "value": -20
+        },
+        {
+          "type": "fatigueGainPct",
+          "target": "all",
+          "value": 30
+        },
+        {
+          "type": "factorStarBonus",
+          "target": "all",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "chl_frail",
+      "kind": "challenge",
+      "conflicts": [
+        "chl_bad_luck"
+      ],
+      "nameKey": "ui.academy.affix.chl_frail.name",
+      "descKey": "ui.academy.affix.chl_frail.desc",
+      "effects": [
+        {
+          "type": "injuryRatePct",
+          "target": "all",
+          "value": 100
+        },
+        {
+          "type": "factorStarBonus",
+          "target": "all",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "chl_no_support",
+      "kind": "challenge",
+      "conflicts": [],
+      "nameKey": "ui.academy.affix.chl_no_support.name",
+      "descKey": "ui.academy.affix.chl_no_support.desc",
+      "effects": [
+        {
+          "type": "supportDisabled",
+          "target": "all",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "chl_marathon",
+      "kind": "challenge",
+      "conflicts": [
+        "chl_scholar"
+      ],
+      "nameKey": "ui.academy.affix.chl_marathon.name",
+      "descKey": "ui.academy.affix.chl_marathon.desc",
+      "effects": [
+        {
+          "type": "fatigueGainPct",
+          "target": "all",
+          "value": 50
+        },
+        {
+          "type": "restRecoveryPct",
+          "target": "all",
+          "value": -20
+        }
+      ]
+    },
+    {
+      "id": "chl_bad_luck",
+      "kind": "challenge",
+      "conflicts": [
+        "chl_frail"
+      ],
+      "nameKey": "ui.academy.affix.chl_bad_luck.name",
+      "descKey": "ui.academy.affix.chl_bad_luck.desc",
+      "effects": [
+        {
+          "type": "gambleSuccessPct",
+          "target": "all",
+          "value": -20
+        },
+        {
+          "type": "injuryRatePct",
+          "target": "all",
+          "value": 30
+        }
+      ]
+    }
+  ]
+}

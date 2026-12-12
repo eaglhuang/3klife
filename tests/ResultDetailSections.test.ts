@@ -12,13 +12,16 @@ import {
     splitResultRow,
 } from '../assets/scripts/shared/ResultDetailSections';
 import { formatPerformance } from '../assets/scripts/core/systems/BattleRecordStats';
-import { formatSortieSummary } from '../assets/scripts/core/systems/SortieDeploy';
+import { formatSortieLossLines, formatSortieSummary } from '../assets/scripts/core/systems/SortieDeploy';
 import { formatAftermathLines } from '../assets/scripts/core/systems/BattleAftermath';
 import { fillTemplate, type LineTranslate } from '../assets/scripts/core/systems/LineTranslate';
 
 /** 讀四語系字串檔；缺鍵時回傳繁中原文（與 UI 端的退回規則一致） */
 function dictOf(locale: string): Record<string, string> {
-    return JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/i18n', `${locale}.json`), 'utf8')) as Record<string, string>;
+    const main = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/i18n', `${locale}.json`), 'utf8')) as Record<string, string>;
+    // 結算兩列新字串在分檔（PROG-2-11831）；總檔同鍵優先
+    const part = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/i18n/parts', `SETTLELOSS.${locale}.json`), 'utf8')) as Record<string, string>;
+    return { ...part, ...main };
 }
 function lineTranslateOf(dict: Record<string, string>): LineTranslate {
     return (key, zhTemplate, ...args) => fillTemplate(dict[key] ?? zhTemplate, args);
@@ -36,6 +39,7 @@ function settleLinesOf(tr: LineTranslate): string[] {
     return [
         formatPerformance(SETTLE_PERF as never, 7, tr),
         ...formatSortieSummary(SETTLE_SORTIE as never, tr),
+        ...formatSortieLossLines({ wounded: 12, killed: 8 }, tr),
         ...formatAftermathLines(SETTLE_LEDGER as never, tr),
     ];
 }
@@ -61,6 +65,8 @@ export function createResultDetailSectionsSuite(): TestSuite {
         assert.equals('battle', classifyResultLine('本場戰績：斬敵 3'));
         assert.equals('troops', classifyResultLine('出征軍勢 3000｜返還 2300'));
         assert.equals('troops', classifyResultLine('虎豹騎：投入 1200｜返還 1200'));
+        assert.equals('troops', classifyResultLine('救治傷兵 600'));
+        assert.equals('troops', classifyResultLine('陣亡 400'));
         assert.equals('rewards', classifyResultLine('戰利品：木材 ×1'));
         assert.equals('other', classifyResultLine('張飛 戰後覺醒「萬人敵」'));
     });
@@ -121,6 +127,8 @@ export function createResultDetailSectionsSuite(): TestSuite {
             assert.isTrue(keysOf('troops').includes(dict['settle.head.city']), `${locale} city key`);
             assert.isTrue(keysOf('troops').includes(dict['settle.head.refund']), `${locale} refund key`);
             assert.isTrue(keysOf('troops').includes(dict['settle.head.wounded']), `${locale} wounded key`);
+            assert.isTrue(keysOf('troops').includes(dict['settle.head.healed']), `${locale} healed key`);
+            assert.isTrue(keysOf('troops').includes(dict['settle.head.killed']), `${locale} killed key`);
             assert.isTrue(keysOf('rewards').includes(dict['settle.aft.head.loss']), `${locale} loss head key`);
             assert.isTrue(keysOf('rewards').includes(dict['settle.head.loot']), `${locale} loot key`);
             for (const row of [...rowsOf('battle'), ...rowsOf('troops')]) assert.isTrue(row.key.length > 0 && !row.key.includes('｜'), `${locale} row ${row.key}`);

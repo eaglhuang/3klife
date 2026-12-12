@@ -40,7 +40,10 @@
  *   --url       線上試玩網址（預設 https://eaglhuang.github.io/3klife-play/）
  *   --dir       本機建置目錄（給了就忽略 --url，自起本機靜態伺服器）
  *   --out       輸出目錄（預設 artifacts/playtest-online/<時間戳>；截圖與 report.json 寫這裡）
- *   --viewport  視窗尺寸 WxH（預設 1920x1080；可用 1920x1475 這類高視窗）
+ *   --viewport  視窗尺寸 WxH（預設 1280x720；可用 1920x1475 這類高視窗；812x375 等舊參數照常可用）
+ *   --no-gpu    改回舊的 --disable-gpu（預設開 GPU：--enable-gpu --use-angle=d3d11 --ignore-gpu-blocklist，不走 SwiftShader 軟算）
+ *   --framerate <n>  頁面載入後 cc.game 幀率（預設 10；--no-framerate 不改幀率）
+ *   --timeout-min <n>  整體逾時分鐘數（預設 20）；逾時會強制關閉瀏覽器並以失敗結束
  *   --browser   Chrome 路徑（也可用環境變數 CHROME_PATH）
  *   --stuck     單步卡住上限毫秒數（預設 120000）
  *   --mind      選用：換季後點大廳小人讀泡泡台詞（武將心智，PROG-2-9146）
@@ -85,7 +88,32 @@ const { formatYearQuarterLine, formatFirstBattleLine, isKnownEnvError, evaluateF
 
 const projectRoot = path.resolve(__dirname, '..');
 const DEFAULT_URL = 'https://eaglhuang.github.io/3klife-play/';
-const DEFAULT_VIEWPORT = '1920x1080';
+const DEFAULT_VIEWPORT = '1280x720';
+const DEFAULT_FRAME_RATE = 10;
+const DEFAULT_TIMEOUT_MIN = 20;
+/** 目前開著的 Chrome：整體逾時看門狗要關它（main 的 finally 也會關） */
+let liveBrowser = null;
+
+/**
+ * 關閉瀏覽器：最多等 ms 毫秒（預設 10 秒）；逾時就對瀏覽器程序送 SIGKILL。
+ * 避免 browser.close() 卡住，導致報告寫完後行程沒結束、被 20 分鐘看門狗砍掉（exit 1）。
+ */
+async function closeBrowserWithTimeout(target, ms = 10000) {
+    if (!target) return 'none';
+    let timer = null;
+    const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('timeout'), ms); });
+    const closing = Promise.resolve().then(() => target.close()).then(() => 'closed', () => 'error');
+    const result = await Promise.race([closing, timeout]);
+    clearTimeout(timer);
+    if (result === 'timeout') {
+        console.error(`[playtest] browser.close() 逾時 ${ms / 1000} 秒，強制 SIGKILL 瀏覽器程序`);
+        try {
+            const proc = typeof target.process === 'function' ? target.process() : null;
+            if (proc) proc.kill('SIGKILL');
+        } catch (_) { /* 程序已退出 */ }
+    }
+    return result;
+}
 const DEFAULT_STUCK_MS = 120000;
 const BATTLE_LIMIT_MS = 120000;
 /** 首戰計謀探針的嘗試時間窗（PROG-2-10014）：從第一個可放招空檔起算，超過就不再試 */
@@ -539,6 +567,7 @@ async function main() {
     const args = parseArgs(process.argv.slice(2));
     const viewport = parseViewport(args.viewport);
     const stuckMs = Number(args.stuck || DEFAULT_STUCK_MS);
+    const frameRate = args['no-framerate'] ? 0 : Number(args.framerate || DEFAULT_FRAME_RATE);
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
     const outDir = path.resolve(projectRoot, typeof args.out === 'string' ? args.out : path.join('artifacts', 'playtest-online', stamp));
 
@@ -626,6 +655,58 @@ async function main() {
     };
 
     /**
+     * 清除擋路彈窗：每一步開始前呼叫（見 step），避免上一步留下的彈窗擋住輸入。
+     * 1. 已知彈窗：季度事件（先點 A 撥款，被擋或點不到改點 B）、三國小報 SeasonNewsPopup（點一下收起）。
+     * 2. 通用：其他作用中的 Popup／Dialog／Modal 節點，底下有關閉鈕（BtnClose／CloseButton／BtnOk／BtnConfirm）、
+     *    選項鈕（Option0）或文字為「知道了／關閉／確定／確認／好／X」的按鈕，就點掉。
+     * 每點掉一個寫一行 log。最多 6 輪，本輪沒有可點的就停。
+     * 不碰的已知畫面（任務詳情、門客信箱、武將下拉）由各步驟自己開關，這裡不收。
+     */
+    const BLOCKING_POPUP_RULES = [
+        { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
+        { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+    ];
+    const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
+    const GENERIC_CLOSE_TEXT_RE = '^\\s*(知道了|關閉|確定|確認|好|[Xx×])\\s*$';
+    const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    async function clearBlockingPopups(tag) {
+        const cleared = [];
+        for (let round = 0; round < 6 && page; round++) {
+            let hit = null;
+            for (const rule of BLOCKING_POPUP_RULES) {
+                for (const spec of rule.specs) {
+                    const clicked = await rm.tryClick(spec);
+                    if (clicked) { hit = { kind: rule.kind, click: clicked }; break; }
+                }
+                if (hit) break;
+            }
+            if (!hit) {
+                const hosts = await page.evaluate((re) => window.__pt.activeNodeNames(re), GENERIC_POPUP_NAME_RE).catch(() => []);
+                for (const host of Array.from(new Set(hosts))) {
+                    const under = `^${escapeRegex(host)}$`;
+                    const specs = [
+                        { name: '^(BtnClose|CloseButton|BtnOk|BtnConfirm)$', under, button: true },
+                        { name: '^Option0$', under },
+                        { name: '.*', text: GENERIC_CLOSE_TEXT_RE, under, button: true },
+                    ];
+                    for (const spec of specs) {
+                        const clicked = await rm.tryClick(spec);
+                        if (clicked) { hit = { kind: `popup:${host}`, click: clicked }; break; }
+                    }
+                    if (hit) break;
+                }
+            }
+            if (!hit) break;
+            cleared.push(hit);
+            console.log(`[playtest] 清除擋路彈窗（${tag}）：${hit.kind}，點 ${hit.click}`);
+            await delay(800);
+        }
+        // 清除過程中被擋住的紀錄不算這一步的失敗原因
+        rm.takeBlocked();
+        return cleared;
+    }
+
+    /**
      * 執行一步：記錄耗時、截圖、期間的 console error／pageerror。
      * fn 回傳 detail 物件（併入報告）；丟錯即失敗。
      */
@@ -655,6 +736,8 @@ async function main() {
         if (perfProbe) await perfProbe.begin().catch(() => {});
         rm.takeBlocked(); // 清掉前一步殘留的「被擋住」紀錄
         if (await ensurePageAlive(`步驟 ${name} 開始前頁面已失效`)) rec.detail.pageRecovered = true;
+        const clearedPopups = await clearBlockingPopups(name).catch((e) => { console.log(`[playtest] 清除擋路彈窗失敗（${name}）：${String(e && e.message).split('\n')[0]}`); return []; });
+        if (clearedPopups.length) rec.detail.clearedPopups = clearedPopups.map((c) => c.kind);
         try {
             const detail = await fn(rec);
             if (detail) Object.assign(rec.detail, detail);
@@ -706,7 +789,12 @@ async function main() {
     const scene = () => page.evaluate(() => window.__pt.sceneName());
     // 所有點擊走真滑鼠：找節點 → 換算頁面座標 → 命中檢查 → page.mouse.click；被擋住時記錄（輪詢型步驟逾時會附上）
     const rm = createRealMouse(() => page);
-    const installHelpers = async () => { await page.evaluate(installPageHelpers); await rm.install(); };
+    const installHelpers = async () => {
+        await page.evaluate(installPageHelpers);
+        await rm.install();
+        // 省 CPU：把 cc.game 幀率降到 frameRate（預設 10）；沒有 cc 的頁面（LoadingScene 前）忽略
+        if (frameRate > 0) await page.evaluate((fr) => { const g = window.cc && window.cc.game; if (!g) return false; if (typeof g.setFrameRate === 'function') g.setFrameRate(fr); else g.frameRate = fr; return true; }, frameRate).catch(() => undefined);
+    };
     /** 點名稱符合 re 的可按按鈕；找不到或被擋住回傳 null（被擋住會記錄） */
     // 大廳底欄五個分類：玩家看得到、點得到的是大廳場景的 dock 節點（lobby-hall-screen.dock-*）；
     // 同名的 BtnCat* 按鈕在它底下（PROG-2-9125 真滑鼠命中檢查發現被 dock 蓋住），所以點 BtnCat* 時改點 dock
@@ -821,8 +909,9 @@ async function main() {
             executablePath: browserPath,
             headless: true,
             defaultViewport: viewport,
-            args: [...(args.gpu ? [] : ['--disable-gpu']), '--no-sandbox', '--disable-dev-shm-usage', '--disable-http-cache', '--allow-file-access-from-files'],
+            args: [...(args['no-gpu'] ? ['--disable-gpu'] : ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist']), '--no-sandbox', '--disable-dev-shm-usage', '--disable-http-cache', '--allow-file-access-from-files'],
         });
+        liveBrowser = browser;
         // 每次執行都是全新情境：沒有舊的 localStorage／IndexedDB／快取，等同新玩家
         context = await browser.createBrowserContext();
         page = await context.newPage();
@@ -1433,9 +1522,10 @@ async function main() {
             await closeMissionLayers();
             await waitToastGone();
             const readSilver = async () => readNum(await rm.textOfNodeName('LobbyHallScreen_silver_value'));
+            await waitUntil(async () => ((await rm.textOfNodeName('LobbyHallScreen_silver_value')) != null ? true : null), 15000, async () => `頂欄銀兩節點 15 秒內沒有出現（視窗 ${viewport.width}x${viewport.height}；金節點文字 ${(await rm.textOfNodeName('LobbyHallScreen_span_1')) ?? 'null'}）`);
             const silver0 = await readSilver();
             rec.detail.silverBefore = silver0;
-            if (!(silver0 > 0)) throw new Error(`頂欄銀兩讀不到或為 0（${silver0}）`);
+            if (!(silver0 > 0)) throw new Error(`頂欄銀兩讀不到或為 0（${silver0}；節點文字 ${(await rm.textOfNodeName('LobbyHallScreen_silver_value')) ?? 'null'}；視窗 ${viewport.width}x${viewport.height}）`);
             await shot(rec, 'commerce-topbar-silver');
             const COMMERCE = /市集巡察|特產運銷|平抑物價/;
             let found = null;
@@ -1918,7 +2008,7 @@ async function main() {
                 if (opts.shotTag) await shot(rec, opts.shotTag);
                 await waitUntil(async () => {
                     if ((await scene()) === 'LobbyScene') return true;
-                    const hit = (await clickByText('.*', '返回大廳')) || await clickButton('^(BtnBattleReviewClose|BtnReturnLobby|BtnBackLobby|BtnReturn|BtnContinue|BtnConfirm|BtnNext|BtnClose|BtnFinish|BtnBack)$');
+                    const hit = (await clickByText('.*', '^\\s*(返回首頁|返回大廳)\\s*$')) || await clickButton('^(BtnBattleReviewClose|BtnReturnLobby|BtnBackLobby|BtnReturn|BtnContinue|BtnConfirm|BtnNext|BtnClose|BtnFinish|BtnBack)$');
                     if (!hit) await delay(1000);
                     return false;
                 }, 60000, `結算後無法回大廳（可按按鈕：${(await listButtons()).join(', ')}）`);
@@ -2001,7 +2091,7 @@ async function main() {
                 rec.detail.quick = true;
                 if (opts.shotTag) await shot(rec, opts.shotTag);
                 for (let i = 0; i < 4; i++) {
-                    const hit = (await clickByText('.*', '^\\s*(收下戰果|確定|確認|關閉|返回大廳|知道了)\\s*$')) || (await clickButton('^(BtnConfirm|BtnClose|BtnNext)$'));
+                    const hit = (await clickByText('.*', '^\\s*(收下戰果|確定|確認|關閉|返回首頁|返回大廳|知道了)\\s*$')) || (await clickButton('^(BtnConfirm|BtnClose|BtnNext)$'));
                     if (!hit) break;
                     await delay(1200);
                 }
@@ -2412,7 +2502,7 @@ async function main() {
             const ensureLobby = async () => {
                 await ensurePageAlive('年循環子步驟前頁面已失效');
                 for (let i = 0; i < 6 && (await scene()) !== 'LobbyScene'; i++) {
-                    await clickByText('.*', '返回大廳');
+                    await clickByText('.*', '^\\s*(返回首頁|返回大廳)\\s*$');
                     await clickButton('^(GachaReturnToLobby|BtnBack|BtnClose|BtnCloseSortie|BtnBattleReviewClose|BtnReturnLobby|BtnConfirm)$');
                     await delay(1500);
                 }
@@ -3272,7 +3362,8 @@ async function main() {
         if (page) await page.close().catch(() => undefined);
         if (context) await context.close().catch(() => undefined);
         shuttingDown = true;
-        if (browser) await browser.close().catch(() => undefined);
+        if (browser) await closeBrowserWithTimeout(browser);
+        liveBrowser = null;
         if (staticServer) staticServer.server.close();
         exitCode = report.passed ? 0 : (report.fatal && report.steps.length === 0 ? 2 : 1);
     }
@@ -3334,11 +3425,34 @@ function buildBootAbortReason(rec) {
     return `${rec.reason || '開機步驟失敗'}${texts && texts.length ? `（最後畫面文字：${texts.join('|')}）` : ''}`;
 }
 
+/** 整體逾時：到點強制關瀏覽器，main 結束或逾時都以 exit code 回傳 */
+function runWithDeadline(minutes) {
+    const ms = Math.max(1, Number(minutes) || DEFAULT_TIMEOUT_MIN) * 60000;
+    let timer = null;
+    let timedOut = false;
+    const watchdog = new Promise((resolve) => {
+        timer = setTimeout(async () => {
+            timedOut = true;
+            console.error(`[playtest] 整體逾時 ${Number(minutes) || DEFAULT_TIMEOUT_MIN} 分鐘，強制關閉瀏覽器`);
+            if (liveBrowser) await closeBrowserWithTimeout(liveBrowser);
+            resolve(1);
+        }, ms);
+    });
+    return Promise.race([main(), watchdog]).finally(() => clearTimeout(timer)).then((code) => ({ code, timedOut }));
+}
+
 if (require.main === module) {
-    main().then((code) => { process.exitCode = code; }, (error) => {
+    const parsed = parseArgs(process.argv.slice(2));
+    runWithDeadline(parsed['timeout-min']).then(({ code, timedOut }) => {
+        process.exitCode = code;
+        // 逾時時 main 可能還掛著 puppeteer 呼叫，留 3 秒給它寫報告後強制結束
+        if (timedOut) setTimeout(() => process.exit(code), 3000).unref();
+        else process.exit(code); // 報告已寫入，明確結束行程，不等殘留句柄
+    }, (error) => {
         console.error(`[playtest] ${error && error.stack || error}`);
+        if (liveBrowser) closeBrowserWithTimeout(liveBrowser).catch(() => undefined);
         process.exitCode = 2;
     });
 }
 
-module.exports = { parseArgs, parseViewport, DEFAULT_URL, buildBootAbortReason };
+module.exports = { parseArgs, parseViewport, DEFAULT_URL, buildBootAbortReason, closeBrowserWithTimeout };

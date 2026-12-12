@@ -409,8 +409,34 @@
                   "left": "1%",
                   "right": "1%",
                   "top": "11%",
-                  "bottom": "12%"
+                  "bottom": "22%"
                 }
+              },
+              {
+                "type": "button",
+                "name": "AcCanteen",
+                "id": "btnAcCanteen",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "79%",
+                  "bottom": "12%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcCanteenLabel",
+                    "id": "acCanteenLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
               },
               {
                 "type": "label",
@@ -808,8 +834,8 @@
                 "widget": {
                   "left": "3%",
                   "right": "3%",
-                  "top": "3%",
-                  "bottom": "67%"
+                  "top": "17%",
+                  "bottom": "60%"
                 },
                 "children": [
                   {
@@ -972,7 +998,7 @@
                 "id": "btnAcMode",
                 "widget": {
                   "left": "3%",
-                  "right": "3%",
+                  "right": "45%",
                   "top": "84%",
                   "bottom": "3%"
                 },
@@ -982,6 +1008,32 @@
                     "type": "label",
                     "name": "AcModeLabel",
                     "id": "acModeLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcGuideReplay",
+                "id": "btnAcGuideReplay",
+                "widget": {
+                  "left": "57%",
+                  "right": "3%",
+                  "top": "84%",
+                  "bottom": "3%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcGuideReplayLabel",
+                    "id": "acGuideReplayLabel",
                     "widget": {
                       "left": "3%",
                       "right": "3%",
@@ -1371,12 +1423,38 @@
                 "skinSlot": "academy.ux.card.bg"
               },
               {
+                "type": "panel",
+                "name": "AcGuideFace",
+                "id": "acGuideFace",
+                "widget": {
+                  "top": 12,
+                  "left": 10
+                },
+                "width": 68,
+                "height": 68,
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcGuideFaceName",
+                    "id": "acGuideFaceName",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 4,
+                      "right": 4
+                    },
+                    "height": 36,
+                    "styleSlot": "academy.ux.label.guideName"
+                  }
+                ]
+              },
+              {
                 "type": "label",
                 "name": "AcGuideTitle",
                 "id": "acGuideTitle",
                 "widget": {
                   "top": 6,
-                  "left": 12,
+                  "left": 88,
                   "right": 200
                 },
                 "height": 30,
@@ -1388,7 +1466,7 @@
                 "id": "acGuideBody",
                 "widget": {
                   "top": 38,
-                  "left": 12,
+                  "left": 88,
                   "right": 200
                 },
                 "height": 48,
@@ -3616,6 +3694,60 @@
                 "styleSlot": "academy.ux.label.btnInk"
               }
             ]
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "TutorialHighlight",
+        "id": "tutorialHighlight",
+        "active": false,
+        "width": 240,
+        "height": 88,
+        "children": [
+          {
+            "type": "panel",
+            "name": "HighlightTop",
+            "widget": {
+              "top": 0,
+              "left": 0,
+              "right": 0
+            },
+            "height": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
+          },
+          {
+            "type": "panel",
+            "name": "HighlightBottom",
+            "widget": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "height": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
+          },
+          {
+            "type": "panel",
+            "name": "HighlightLeft",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "width": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
+          },
+          {
+            "type": "panel",
+            "name": "HighlightRight",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "right": 0
+            },
+            "width": 4,
+            "skinSlot": "academy.ux.button.primary.bg"
           }
         ]
       }

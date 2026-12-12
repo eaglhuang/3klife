@@ -11,6 +11,7 @@
  */
 import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
 import { migrateTallyTemplateAliases } from './TallyIdAliasMigration';
+import { readTeacherGratitude } from '../systems/nurture/AcademyTeacherGratitude';
 
 /**
  * 1.0.0 → 1.1.0：傳承系統批 0 一次性舊存檔遷移（PROG-2-10360）
@@ -105,6 +106,30 @@ export function migrateLineageToShimen110(raw: Record<string, unknown>): Record<
     return next;
 }
 
+/**
+ * 師恩搬家（PROG-2-11744 後續）：#3986 曾把師恩存在學府紀錄（academy.teacherGratitude），
+ * 結業時學府紀錄會被清掉，師恩跟著消失。現在改存武將身上的 academyTeacherGratitude（道場傳承資料）。
+ * 舊存檔的學府紀錄若還帶著師恩，搬到對應武將（武將已有師恩則不覆蓋），再從學府紀錄移除。冪等。
+ */
+export function migrateAcademyTeacherGratitude(raw: Record<string, unknown>): Record<string, unknown> {
+    const academy = raw.academy;
+    if (!academy || typeof academy !== 'object' || Array.isArray(academy)) return raw;
+    const academyRec = academy as Record<string, unknown>;
+    if (!('teacherGratitude' in academyRec)) return raw;
+    const { teacherGratitude, ...academyRest } = academyRec;
+    const next: Record<string, unknown> = { ...raw, academy: academyRest };
+    const gratitude = readTeacherGratitude(teacherGratitude);
+    const committed = academyRec.committed as { childId?: unknown } | null | undefined;
+    const childId = committed && typeof committed.childId === 'string' ? committed.childId : '';
+    if (!gratitude || !childId || !Array.isArray(raw.roster)) return next;
+    next.roster = raw.roster.map((g) => {
+        if (!g || typeof g !== 'object' || (g as Record<string, unknown>).id !== childId) return g;
+        if (readTeacherGratitude((g as Record<string, unknown>).academyTeacherGratitude)) return g;
+        return { ...(g as Record<string, unknown>), academyTeacherGratitude: gratitude };
+    });
+    return next;
+}
+
 /** 依版號由舊到新排列的遷移步驟 */
 export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [
     {
@@ -128,5 +153,5 @@ export function migratePlayerSaveRaw(
 ): Record<string, unknown> {
     const upgraded = runSemverMigrations(raw, steps, latest).data;
     // PROG-2-10864：虎符舊 id（tiger-tally-jiao-ji）同樣每次讀檔掃一次，不升版號（見 TallyIdAliasMigration）
-    return migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded));
+    return migrateAcademyTeacherGratitude(migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded)));
 }

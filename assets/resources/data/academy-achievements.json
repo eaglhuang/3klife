@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "achievements": [
+    {
+      "id": "ach.academy.first_graduation",
+      "condition": { "type": "totalGraduations", "min": 1 },
+      "name": { "zh-TW": "初出茅廬", "zh-CN": "初出茅庐", "ja": "旅立ちの第一歩", "en": "Fresh Out of the Cottage" },
+      "desc": { "zh-TW": "第一次從學府結業，踏出了成為名士的第一步。", "zh-CN": "第一次从学府结业，迈出了成为名士的第一步。", "ja": "学府を初めて卒業し、名士への第一歩を踏み出した。", "en": "Graduated from an academy for the first time. Step one toward becoming a scholar, done." }
+    },
+    {
+      "id": "ach.academy.first_s_grade",
+      "condition": { "type": "grade", "grade": "S" },
+      "name": { "zh-TW": "榜首之光", "zh-CN": "榜首之光", "ja": "首席の輝き", "en": "Top of the Board" },
+      "desc": { "zh-TW": "拿到 S 評級結業，名字被先生們念了三遍。", "zh-CN": "拿到 S 评级结业，名字被先生们念了三遍。", "ja": "Sランクで卒業し、先生方に三度名を呼ばれた。", "en": "Graduated with an S rank. The teachers read your name out three times, just to be sure." }
+    },
+    {
+      "id": "ach.academy.three_s_schools",
+      "condition": { "type": "sGradeSchools", "min": 3 },
+      "name": { "zh-TW": "三榜有名", "zh-CN": "三榜有名", "ja": "三つの榜に名あり", "en": "Name on Three Boards" },
+      "desc": { "zh-TW": "在三間不同的學府都拿到 S 評級。", "zh-CN": "在三间不同的学府都拿到 S 评级。", "ja": "三つの異なる学府でSランクを取った。", "en": "Earned an S rank at three different academies." }
+    },
+    {
+      "id": "ach.academy.five_s_schools",
+      "condition": { "type": "sGradeSchools", "min": 5 },
+      "name": { "zh-TW": "五院皆魁", "zh-CN": "五院皆魁", "ja": "五院総なめ", "en": "Champion of Five Academies" },
+      "desc": { "zh-TW": "五間學府全都拿到過 S 評級，天下沒有人比你更會讀書。", "zh-CN": "五间学府全都拿到过 S 评级，天下没有人比你更会读书。", "ja": "五つの学府すべてでSランクを取った。", "en": "An S rank at all five academies. Nobody under heaven studies harder than you." }
+    },
+    {
+      "id": "ach.academy.all_five_schools",
+      "condition": { "type": "graduatedSchools", "min": 5 },
+      "name": { "zh-TW": "遊學五院", "zh-CN": "游学五院", "ja": "五院遊学", "en": "Academy Hopper" },
+      "desc": { "zh-TW": "五間學府全部結業過一次。", "zh-CN": "五间学府全部结业过一次。", "ja": "五つの学府をすべて卒業した。", "en": "Graduated from all five academies at least once." }
+    },
+    {
+      "id": "ach.academy.ten_graduations",
+      "condition": { "type": "totalGraduations", "min": 10 },
+      "name": { "zh-TW": "桃李滿門", "zh-CN": "桃李满门", "ja": "門下生が十人", "en": "Teacher of Many" },
+      "desc": { "zh-TW": "累計結業十次，門下桃李滿天下。", "zh-CN": "累计结业十次，门下桃李满天下。", "ja": "通算十回卒業し、門下に人が集まった。", "en": "Graduated ten times. Your students, er, classmates are everywhere." }
+    },
+    {
+      "id": "ach.academy.midterm_perfect",
+      "condition": { "type": "midtermPerfect" },
+      "name": { "zh-TW": "期中無瑕", "zh-CN": "期中无瑕", "ja": "中間試験、無傷", "en": "Flawless Midterm" },
+      "desc": { "zh-TW": "期中考一題都沒錯過，先生看了直點頭。", "zh-CN": "期中考一题都没错过，先生看了直点头。", "ja": "中間試験で一問も落とさなかった。", "en": "Missed not one question on the midterm. The teacher can't stop nodding." }
+    },
+    {
+      "id": "ach.academy.flawless_year",
+      "condition": { "type": "flawlessYear" },
+      "name": { "zh-TW": "一年不敗", "zh-CN": "一年不败", "ja": "一年無敗", "en": "A Year Without a Slip" },
+      "desc": { "zh-TW": "整學年零失敗訓練，連教官都想問你祕訣。", "zh-CN": "整学年零失败训练，连教官都想问你秘诀。", "ja": "一学年を通して訓練に一度も失敗しなかった。", "en": "A whole school year with zero failed training. Even the instructor wants your secret." }
+    },
+    {
+      "id": "ach.academy.ring_three",
+      "condition": { "type": "colorCircleLinks", "min": 3 },
+      "name": { "zh-TW": "彩圈三連", "zh-CN": "彩圈三连", "ja": "彩環三連", "en": "Triple Ring" },
+      "desc": { "zh-TW": "同一屆結業前連出三次彩圈。", "zh-CN": "同一届结业前连出三次彩圈。", "ja": "一度の卒業までに彩環を三回つなげた。", "en": "Hit three color rings in a row before graduating." }
+    },
+    {
+      "id": "ach.academy.ring_five",
+      "condition": { "type": "colorCircleLinks", "min": 5 },
+      "name": { "zh-TW": "彩圈五連", "zh-CN": "彩圈五连", "ja": "彩環五連", "en": "Five-Ring Streak" },
+      "desc": { "zh-TW": "同一屆結業前連出五次彩圈，手感好到不像在練習。", "zh-CN": "同一届结业前连出五次彩圈，手感好到不像在练习。", "ja": "一度の卒業までに彩環を五回つなげた。", "en": "Hit five color rings in a row before graduating. This doesn't feel like practice anymore." }
+    },
+    {
+      "id": "ach.academy.mentor_bond_max",
+      "condition": { "type": "mentorBond", "min": 100 },
+      "name": { "zh-TW": "知己相交", "zh-CN": "知己相交", "ja": "終生の知己", "en": "Kindred Spirits" },
+      "desc": { "zh-TW": "和某位教官交情拉到滿，對方把你當自家人。", "zh-CN": "和某位教官交情拉到满，对方把你当自家人。", "ja": "ある教官との絆が最大になった。", "en": "Maxed out your bond with an instructor. They treat you like family now." }
+    },
+    {
+      "id": "ach.academy.mentor_bond_half",
+      "condition": { "type": "mentorBond", "min": 50 },
+      "name": { "zh-TW": "師生情深", "zh-CN": "师生情深", "ja": "師弟の情", "en": "Teacher's Pet, Sort Of" },
+      "desc": { "zh-TW": "和教官的交情過了一半，課後常被留下聊天。", "zh-CN": "和教官的交情过了一半，课后常被留下聊天。", "ja": "教官との絆が半分を超えた。", "en": "Got your instructor bond past halfway. You keep getting kept after class to chat." }
+    },
+    {
+      "id": "ach.academy.grade_a",
+      "condition": { "type": "gradeAtLeast", "grade": "A" },
+      "name": { "zh-TW": "優等生", "zh-CN": "优等生", "ja": "優等生", "en": "Honor Student" },
+      "desc": { "zh-TW": "拿到 A 以上的評級結業。", "zh-CN": "拿到 A 以上的评级结业。", "ja": "Aランク以上で卒業した。", "en": "Graduated with an A rank or better." }
+    },
+    {
+      "id": "ach.academy.grade_b",
+      "condition": { "type": "gradeAtLeast", "grade": "B" },
+      "name": { "zh-TW": "穩紮穩打", "zh-CN": "稳扎稳打", "ja": "着実な歩み", "en": "Slow and Steady" },
+      "desc": { "zh-TW": "拿到 B 以上的評級結業，每一步都踩得很實在。", "zh-CN": "拿到 B 以上的评级结业，每一步都踩得很实在。", "ja": "Bランク以上で卒業した。", "en": "Graduated with a B rank or better, one solid step at a time." }
+    },
+    {
+      "id": "ach.academy.grade_c",
+      "condition": { "type": "grade", "grade": "C" },
+      "name": { "zh-TW": "不離不棄", "zh-CN": "不离不弃", "ja": "諦めない心", "en": "Never Gave Up" },
+      "desc": { "zh-TW": "拿到 C 評級也算結業，撐到最後就是贏家。", "zh-CN": "拿到 C 评级也算结业，撑到最后就是赢家。", "ja": "Cランクでも最後までやり遂げた。", "en": "A C rank still counts as a graduation. Sticking it out to the end is a win." }
+    },
+    {
+      "id": "ach.academy.yingchuan_s",
+      "condition": { "type": "academyGrade", "academyId": "ACAD_YINGCHUAN", "grade": "S" },
+      "name": { "zh-TW": "潁水清談第一人", "zh-CN": "颍水清谈第一人", "ja": "潁水清談の筆頭", "en": "Yingchuan's Finest Talker" },
+      "desc": { "zh-TW": "在潁川書院拿到 S 評級結業。", "zh-CN": "在颍川书院拿到 S 评级结业。", "ja": "潁川書院でSランクで卒業した。", "en": "Graduated with an S rank from Yingchuan Academy." }
+    },
+    {
+      "id": "ach.academy.youzhou_s",
+      "condition": { "type": "academyGrade", "academyId": "ACAD_YOUZHOU", "grade": "S" },
+      "name": { "zh-TW": "幽州鐵騎", "zh-CN": "幽州铁骑", "ja": "幽州の鉄騎", "en": "Youzhou Ironhorse" },
+      "desc": { "zh-TW": "在幽州學府拿到 S 評級結業。", "zh-CN": "在幽州学府拿到 S 评级结业。", "ja": "幽州学府でSランクで卒業した。", "en": "Graduated with an S rank from Youzhou Academy." }
+    },
+    {
+      "id": "ach.academy.jiangdong_s",
+      "condition": { "type": "academyGrade", "academyId": "ACAD_JIANGDONG", "grade": "S" },
+      "name": { "zh-TW": "江東虎臣", "zh-CN": "江东虎臣", "ja": "江東の虎臣", "en": "Tiger of Jiangdong" },
+      "desc": { "zh-TW": "在江東學府拿到 S 評級結業。", "zh-CN": "在江东学府拿到 S 评级结业。", "ja": "江東学府でSランクで卒業した。", "en": "Graduated with an S rank from Jiangdong Academy." }
+    },
+    {
+      "id": "ach.academy.luoyang_s",
+      "condition": { "type": "academyGrade", "academyId": "ACAD_LUOYANG", "grade": "S" },
+      "name": { "zh-TW": "洛陽太學生", "zh-CN": "洛阳太学生", "ja": "洛陽太学の俊英", "en": "Luoyang Scholar" },
+      "desc": { "zh-TW": "在洛陽學府拿到 S 評級結業。", "zh-CN": "在洛阳学府拿到 S 评级结业。", "ja": "洛陽学府でSランクで卒業した。", "en": "Graduated with an S rank from Luoyang Academy." }
+    },
+    {
+      "id": "ach.academy.longzhong_s",
+      "condition": { "type": "academyGrade", "academyId": "ACAD_LONGZHONG", "grade": "S" },
+      "name": { "zh-TW": "臥龍門下", "zh-CN": "卧龙门下", "ja": "臥龍門下", "en": "Student of the Sleeping Dragon" },
+      "desc": { "zh-TW": "在隆中學府拿到 S 評級結業。", "zh-CN": "在隆中学府拿到 S 评级结业。", "ja": "隆中学府でSランクで卒業した。", "en": "Graduated with an S rank from Longzhong Academy." }
+    },
+    {
+      "id": "ach.academy.epiphany_first",
+      "condition": { "type": "runCounter", "counter": "breakthroughCount", "min": 1 },
+      "name": { "zh-TW": "靈光一閃", "zh-CN": "灵光一闪", "ja": "ひらめきの瞬間", "en": "Lightbulb Moment" },
+      "desc": { "zh-TW": "訓練時突然開竅，當次成長翻倍，連自己都嚇一跳。", "zh-CN": "训练时突然开窍，当次成长翻倍，连自己都吓一跳。", "ja": "訓練中に突然ひらめき、その回の成長が倍になった。自分でも驚いた。", "en": "Had a sudden flash of insight mid-training. Gains doubled, and even you were surprised." }
+    },
+    {
+      "id": "ach.academy.epiphany_triple",
+      "condition": { "type": "runCounter", "counter": "breakthroughCount", "min": 3 },
+      "name": { "zh-TW": "茅塞頓開", "zh-CN": "茅塞顿开", "ja": "目からうろこ", "en": "Mind Blown Thrice" },
+      "desc": { "zh-TW": "同一局頓悟三次，先生問你是不是偷偷開了外掛。", "zh-CN": "同一局顿悟三次，先生问你是不是偷偷开了外挂。", "ja": "一局で頓悟を三回起こした。先生に「何か秘密の特訓でも？」と聞かれた。", "en": "Three breakthroughs in one run. The teacher asked if you have been secretly cheating." }
+    },
+    {
+      "id": "ach.academy.gamble_first_win",
+      "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 1 },
+      "name": { "zh-TW": "賭贏一把", "zh-CN": "赌赢一把", "ja": "一か八かの勝ち", "en": "Lucky Roll" },
+      "desc": { "zh-TW": "賭一把居然大成功，那一刻你覺得自己是天命之子。", "zh-CN": "赌一把居然大成功，那一刻你觉得自己是天命之子。", "ja": "一か八かの賭けが大成功。その瞬間、自分は天に選ばれた気がした。", "en": "Rolled the dice on a gamble and it paid off big. For one moment you felt chosen by fate." }
+    },
+    {
+      "id": "ach.academy.gamble_godlike",
+      "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 4 },
+      "name": { "zh-TW": "賭神附體", "zh-CN": "赌神附体", "ja": "賭博神の憑依", "en": "Possessed by the Gambling God" },
+      "desc": { "zh-TW": "賭一把大成功四次，隔壁的賭徒都想拜你為師。", "zh-CN": "赌一把大成功四次，隔壁的赌徒都想拜你为师。", "ja": "賭けで大成功を四回決めた。隣の賭博師たちが弟子入りを志願してきた。", "en": "Four big wins from gambles. The gamblers next door want you as their teacher." }
+    },
+    {
+      "id": "ach.academy.motto_variety",
+      "condition": { "type": "runCounter", "counter": "termThemeCount", "min": 4 },
+      "name": { "zh-TW": "校訓百變", "zh-CN": "校训百变", "ja": "校訓とっかえひっかえ", "en": "Motto of the Month" },
+      "desc": { "zh-TW": "一局內輪過四條以上的學期校訓，每學期都換個新座右銘。", "zh-CN": "一局内轮过四条以上的学期校训，每学期都换个新座右铭。", "ja": "一局で四つ以上の学期校訓を経験した。学期ごとに座右の銘を変えている。", "en": "Lived by four or more different term mottos in one run. A new motto every term." }
+    },
+    {
+      "id": "ach.academy.canteen_four_seasons",
+      "condition": { "type": "runCounter", "counter": "canteenSeasonCount", "min": 4 },
+      "name": { "zh-TW": "四季飽食", "zh-CN": "四季饱食", "ja": "四季の食いしん坊", "en": "Four-Season Foodie" },
+      "desc": { "zh-TW": "春夏秋冬的食堂推薦菜都吃過一輪，這一年吃得很圓滿。", "zh-CN": "春夏秋冬的食堂推荐菜都吃过一轮，这一年吃得很圆满。", "ja": "春夏秋冬、四季すべての食堂おすすめを食べ尽くした。", "en": "Ate your way through the canteen recommendations in all four seasons. A full year of good meals." }
+    },
+    {
+      "id": "ach.academy.rival_first_win",
+      "condition": { "type": "runCounter", "counter": "rivalWinCount", "min": 1 },
+      "name": { "zh-TW": "勁敵初勝", "zh-CN": "劲敌初胜", "ja": "ライバルに初勝利", "en": "First Win Over Rival" },
+      "desc": { "zh-TW": "考試分數第一次壓過同窗勁敵，對方咬著手帕說下次見。", "zh-CN": "考试分数第一次压过同窗劲敌，对方咬着手帕说下次见。", "ja": "試験で初めてライバルに勝った。「次は負けないから」と言われた。", "en": "Beat your rival on an exam score for the first time. They said, \"Next time,\" with a glare." }
+    },
+    {
+      "id": "ach.academy.rival_nemesis",
+      "condition": { "type": "runCounter", "counter": "rivalWinCount", "min": 4 },
+      "name": { "zh-TW": "宿敵難纏", "zh-CN": "宿敌难缠", "ja": "宿敵との腐れ縁", "en": "Nemesis Standing" },
+      "desc": { "zh-TW": "考試壓過同窗勁敵四次，對方已經開始在你的書桌上留紙條。", "zh-CN": "考试压过同窗劲敌四次，对方已经开始在你的书桌上留纸条。", "ja": "ライバルに四回勝ち越した。机の上に挑戦状が置かれるようになった。", "en": "Beat your rival four times on exams. They have started leaving challenge notes on your desk." }
+    },
+    {
+      "id": "ach.academy.chain_first",
+      "condition": { "type": "runCounter", "counter": "chainCompletedCount", "min": 1 },
+      "name": { "zh-TW": "連環有續", "zh-CN": "连环有续", "ja": "一話完結じゃない", "en": "To Be Continued" },
+      "desc": { "zh-TW": "把一條跨季連鎖事件從頭看到尾，故事總算有了結局。", "zh-CN": "把一条跨季连锁事件从头看到尾，故事总算有了结局。", "ja": "季をまたぐ連鎖イベントを最後まで見届けた。話にようやく結末がついた。", "en": "Followed a cross-season event chain all the way to the end. The story finally has an ending." }
+    },
+    {
+      "id": "ach.academy.chain_all",
+      "condition": { "type": "runCounter", "counter": "chainCompletedCount", "min": 3 },
+      "name": { "zh-TW": "連鎖達人", "zh-CN": "连锁达人", "ja": "連鎖の達人", "en": "Chain Reaction Pro" },
+      "desc": { "zh-TW": "同一局把三條以上的連鎖事件全部看完，編劇都想來跟你要簽名。", "zh-CN": "同一局把三条以上的连锁事件全部看完，编剧都想来跟你要签名。", "ja": "一局で三本以上の連鎖イベントを完走した。脚本家がサインを求めてきそうだ。", "en": "Finished three or more event chains in a single run. The writers want your autograph." }
+    }
+  ]
+}

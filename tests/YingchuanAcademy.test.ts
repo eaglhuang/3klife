@@ -176,7 +176,9 @@ export function createYingchuanAcademySuite(): TestSuite {
     });
 
     suite.test('結業：通過荀爽大考且達條件，發放三項專屬產出', () => {
+        // 季初機遇會佔戰法格，這支測試只驗結業發放，關掉機遇以免佔滿格子。
         let state = start();
+        state.opportunitySkill = { grantedSeasons: [1, 2, 3, 4] } as typeof state.opportunitySkill;
         for (let guard = 0; guard < 400; guard++) {
             if (state.pendingInterrupt === 'GRADUATION') break;
             state = resolveAcademyAction(state, manualAction(state), G);

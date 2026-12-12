@@ -2,7 +2,7 @@
 # 伺服器 API 端點與命令封包規格書（SRV-06）
 
 > 版本：v0.1（2026-12-11，PROG-2-11660）
-> 狀態：實作層規格，可直接開工；標「提案」的錯誤碼待 SRV-05 Q-SRV-03 確認。
+> 狀態：實作層規格，可直接開工；錯誤碼分段已定案（2026-12-12，使用者本人，PROG-2-11694）。
 > 上游：`docs/遊戲規格文件/系統規格書/雲端伺服器架構總綱規格書.md (doc_spec_1608)`（SRV-00）；`docs/遊戲規格文件/系統規格書/命令上傳與伺服器重演同步協定規格書.md (doc_spec_1609)`（SRV-01）；`docs/遊戲規格文件/系統規格書/伺服器權威防作弊與收據驗證規格書.md (doc_spec_1610)`（SRV-02）；`docs/遊戲規格文件/系統規格書/戰鬥決定性重演與雙排行榜規格書.md (doc_spec_1611)`（SRV-03）；`docs/遊戲規格文件/系統規格書/NPC台詞中台全球快取鍵與配額規格書.md (doc_spec_1612)`（SRV-04）；`docs/遊戲規格文件/系統規格書/共用框架總綱規格書.md (doc_spec_1182)` 5.3 封包、5.4 冪等。
 > 程式依據：`assets/scripts/shared/api/ApiProtocol.ts`（封包型別）、`ApiCommands.ts`（命令登錄表）、`ApiErrors.ts`（錯誤碼）、`IApiClient.ts`（介面）。
 > 下游：SRV-07 資料表（doc_spec_1615）、SRV-09 模組拆分（doc_spec_1617）。
@@ -40,7 +40,7 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 |---|---|---|
 | 200 | 請求有被伺服器處理（成功或業務失敗都算） | `ApiOk` 或 `ApiFail` |
 | 400 | JSON 解析失敗、`v` 缺漏 | `ApiFail`，`E001` |
-| 401 | 權杖缺漏、過期、無效 | `ApiFail`，`E790`／`E791`（提案） |
+| 401 | 權杖缺漏、過期、無效 | `ApiFail`，`E790`／`E791` |
 | 413 | 超過 5 MB | `ApiFail`，`E007` |
 | 429 | 超過限流或全域忙碌 | `ApiFail`，`E008`，附 `Retry-After` 標頭與 `detail`（SRV-10 第 4.1 節） |
 | 503 | 維護中 | `ApiFail`，`E104` |
@@ -99,7 +99,7 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 | `rng.issueSeed` | 特殊 | `/rng/seeds` | — |
 | `debug.*` | 不上線 | — | 正式環境的 Worker 一律回 `E107 DEBUG_UNAVAILABLE` |
 
-離線時呼叫 A 級命令：`HybridApiClient` 直接回 `E706 ONLINE_ONLY`（提案），不排進 outbox。
+離線時呼叫 A 級命令：`HybridApiClient` 直接回 `E706 ONLINE_ONLY`，不排進 outbox。
 
 ---
 
@@ -280,7 +280,7 @@ export interface DialogueLookupResponse {
 
 ---
 
-## 7. 錯誤碼（帳號與憑證，提案 E790～E799；待 SRV-05 Q-SRV-03 確認）
+## 7. 錯誤碼（帳號與憑證，E790～E799；2026-12-12 定案）
 
 | 碼 | reason | HTTP | 說明 |
 |---|---|---|---|
