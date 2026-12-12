@@ -5174,6 +5174,16 @@ export class GameSession implements AcademyRecordPort {
         return { applied: value - before, value };
     }
 
+    /** 糧倉兌換用：府庫糧草現況與上限 */
+    public grainFoodState(): { food: number; cap: number } {
+        return { food: this._military.food, cap: this._military.foodCap };
+    }
+
+    /** 糧倉兌換用：品目沒有 grainValue 時的退回兌換率 */
+    public get foodToGrainFallbackRate(): number {
+        return SALE_WALLET_PARAMS.foodToGrainRatePerUnit;
+    }
+
     /** 測試工具 2.0：直接設定數值（recruitRegen／woundedCamp／discoveryLevel）；不寫檔 */
     public debugSetStat(key: 'recruitRegen' | 'woundedCamp' | 'discoveryLevel', value: number): number {
         const next = Math.max(0, Math.trunc(value));

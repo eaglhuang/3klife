@@ -45,6 +45,9 @@ export const API_COMMANDS = Object.freeze({
     'item.ledger': { kind: 'query', revGuard: false, tier: 'B' },
     // 糧草入帳（府庫軍糧 military.food，夾在上限內）：開局出身等系統來源入帳
     'grain.grant': { kind: 'cmd', revGuard: false, tier: 'B' },
+    // 食物成品兌換糧草（糧倉）：query 列可換的成品與匯率，exchange 扣成品入府庫
+    'grain.exchange.query': { kind: 'query', revGuard: false, tier: 'B' },
+    'grain.exchange': { kind: 'cmd', revGuard: false, tier: 'B' },
     'shop.sell': { kind: 'cmd', revGuard: false, tier: 'B' },
     'shop.sell.prices': { kind: 'query', revGuard: false, tier: 'B' },
     'market.list.sell': { kind: 'cmd', revGuard: false, tier: 'B' },
@@ -217,6 +220,29 @@ export interface ShopSellPricesResult {
 export interface GrainGrantResult {
     granted: number;
     lost: number;
+    value: number;
+}
+
+export interface GrainExchangeLine {
+    goodId: string;
+    itemId: string;
+    count: number;
+    /** 每件換多少糧草 */
+    rate: number;
+}
+
+/** grain.exchange.query：可換的食物成品清單與府庫糧草現況 */
+export interface GrainExchangeQueryResult {
+    lines: GrainExchangeLine[];
+    food: number;
+    cap: number;
+}
+
+/** grain.exchange：換了幾件、得多少糧草、換後府庫糧草 */
+export interface GrainExchangeResult {
+    goodId: string;
+    exchanged: number;
+    grainGained: number;
     value: number;
 }
 

@@ -6794,5 +6794,16 @@
   "life.street.chat.0": "Quite a crowd on the street today.",
   "life.street.chat.1": "Shall we sit down at the teahouse?",
   "life.street.chat.2": "Heard any news lately?",
-  "life.street.chat.3": "A stroll is nice. Lovely weather."
+  "life.street.chat.3": "A stroll is nice. Lovely weather.",
+  "life.granary.entry": "Granary",
+  "life.granary.title": "Granary",
+  "life.granary.close": "Leave",
+  "life.granary.food": "Treasury grain {0}/{1}",
+  "life.granary.empty": "No food products in stock to exchange.",
+  "life.granary.unavailable": "The granary is unavailable right now.",
+  "life.granary.row": "Held {0}, {1} grain each",
+  "life.granary.one": "Swap 1",
+  "life.granary.all": "Swap all",
+  "life.granary.done": "Swapped {0}, gained {1} grain.",
+  "life.granary.failed": "Exchange failed."
 }

@@ -79,6 +79,7 @@ import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { LifeGranaryPanel } from './LifeGranaryPanel';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -123,6 +124,8 @@ const SHOP_GAME_PANEL = 'LifeShopGame';
 const NOPERSON_PANEL = 'LifeNoPersonPanel';
 /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
 const MARKET_SELL_PANEL = 'LifeMarketSell';
+/** 糧倉面板的節點名 */
+const GRANARY_PANEL = 'LifeGranary';
 const LISTING_BOARD_PANEL = 'LifeListingBoard';
 const ENCOUNTER_PANEL = 'LifeEncounter';
 const ENCOUNTER_SCENES = new Set<string>(
@@ -228,6 +231,8 @@ export class LifeProtoScene extends Component {
     private btnBackLabel: Label | null = null;
     private btnWorks: Node | null = null;
     private btnWorksLabel: Label | null = null;
+    private btnGranary: Node | null = null;
+    private btnGranaryLabel: Label | null = null;
 
     // 引擎
     private lifeData!: LifeData;
@@ -700,6 +705,13 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => { LifeWorksPanel.open(this.node, this.t, () => undefined); });
         this.btnWorks = btn;
         this.btnWorksLabel = label;
+        // 糧倉：食物成品換府庫糧草（仿作品鈕，排在其左側）
+        const granary = makeBox(this.node, 'LifeGranaryEntry', new Color(90, 120, 60, 235));
+        const glabel = makeLabel(granary, 'Text', 26, new Color(255, 255, 255, 255));
+        glabel.string = this.t('life.granary.entry');
+        granary.on(Node.EventType.TOUCH_END, () => this.openGranary());
+        this.btnGranary = granary;
+        this.btnGranaryLabel = glabel;
         this.relayout();
     }
 
@@ -1057,6 +1069,10 @@ export class LifeProtoScene extends Component {
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnWorksLabel, bw, bh, 6);
+            if (this.btnGranary && this.btnGranaryLabel) {
+                placeBox(this.btnGranary, w / 2 - bw * 3 - w * 0.06, -h / 2 + h * 0.03, bw, bh);
+                fitLabel(this.btnGranaryLabel, bw, bh, 6);
+            }
         }
         // 除錯按鈕：左上，高 ≥ 56
         const bh = Math.max(56, h * 0.06);
@@ -1233,6 +1249,14 @@ export class LifeProtoScene extends Component {
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+    }
+
+    /** 糧倉面板：節點現建，清單與兌換走 grain.exchange API */
+    private openGranary(): void {
+        if (this.node.getChildByName(GRANARY_PANEL)) return;
+        const root = newUiNode(GRANARY_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.addComponent(LifeGranaryPanel).open({ t: this.t, onClose: () => undefined });
     }
 
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
