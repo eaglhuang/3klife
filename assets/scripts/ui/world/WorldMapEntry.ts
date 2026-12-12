@@ -10,6 +10,7 @@ import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
 import { nationName } from './anim/WorldMapNationNames';
+import { parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
 
@@ -21,6 +22,9 @@ export class WorldMapEntry {
     /** 勢力色（大寫 #RRGGBB）→ 勢力 id；來自 hall-map-events.json 的 nationColors */
     private readonly _nationByColor = new Map<string, string>();
     private _nationsRequested = false;
+    /** 飛地城 id → 勢力 id（world-city-owner.v1.json） */
+    private _cityOverrides: Record<string, string> = {};
+    private _cityOwnersRequested = false;
 
     constructor(private readonly _fallbackParent: Node) {}
 
@@ -34,6 +38,7 @@ export class WorldMapEntry {
         panel.show();
         this._loadGeo(panel);
         this._loadNations();
+        this._loadCityOwners();
         this._applyMarks();
         return panel;
     }
@@ -63,17 +68,43 @@ export class WorldMapEntry {
 
     private _applyMarks(): void {
         if (!this._panel) return;
-        const provinceColors: Record<string, string> = {};
-        for (const m of this._marks) provinceColors[m.provinceId] = m.color;
-        // 城的持有者色隨所在州（本期沒有逐城歸屬資料）；州沒有持有者的城交給中立色
+        // 州色 → 持有勢力 id（州歸屬來自大廳勢力圖），再疊上逐城飛地（world-city-owner.v1.json）
+        const provinceNation: Record<string, string> = {};
+        const rawProvinceColors: Record<string, string> = {};
+        for (const m of this._marks) {
+            rawProvinceColors[m.provinceId] = m.color;
+            const nation = this._nationByColor.get(m.color.toUpperCase());
+            if (nation) provinceNation[m.provinceId] = nation;
+        }
+        const nationColors: Record<string, string> = {};
+        for (const [hex, id] of this._nationByColor) nationColors[id] = hex;
         const cityOwners: Record<string, { colorHex: string; name?: string }> = {};
+        let provinceColors = rawProvinceColors;
         if (this._geo) {
+            const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides);
+            provinceColors = { ...rawProvinceColors, ...r.provinceColors };
             for (const c of this._geo.cities) {
-                const color = provinceColors[c.province];
-                if (color) cityOwners[c.id] = { colorHex: color, name: nationName(this._nationByColor.get(color.toUpperCase()) ?? '') };
+                const nation = r.cityNation[c.id];
+                if (nation) {
+                    cityOwners[c.id] = { colorHex: nationColors[nation], name: nationName(nation) };
+                } else if (rawProvinceColors[c.province]) {
+                    // 州色查不到勢力（色表尚未載入或自訂色）：維持舊做法，城跟州色
+                    cityOwners[c.id] = { colorHex: rawProvinceColors[c.province] };
+                }
             }
         }
         this._panel.setOwnership({ provinceColors, cityOwners });
+    }
+
+    /** 讀逐城飛地表；失敗就當沒有飛地（城全跟州）。 */
+    private _loadCityOwners(): void {
+        if (this._cityOwnersRequested) return;
+        this._cityOwnersRequested = true;
+        resources.load('data/world-city-owner.v1', JsonAsset, (err, asset) => {
+            if (err || !asset) return;
+            this._cityOverrides = parseCityOwnerOverrides(asset.json);
+            this._applyMarks();
+        });
     }
 
     /** 讀勢力色表（州色 → 勢力 id），讓資訊卡顯示勢力名而不是「有主」。 */
