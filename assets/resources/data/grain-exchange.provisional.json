@@ -1,0 +1,1060 @@
+{
+  "schema": "grain-exchange.v1",
+  "provisional": true,
+  "_comment": "成品換糧草兌換表（PROG-2-12119）。每種市場成品（market-goods-provisional.json 的 goods，每技能一種）可換多少糧草，分季節，並有全表倍率。食物取 grainValue；非食物取 basePrice × nonFoodFactor。全部暫定，待 PM 裁決。說明見 docs/grain-exchange-schema.md。",
+  "baseRule": {
+    "foodSource": "grainValue",
+    "nonFoodSource": "basePrice",
+    "nonFoodFactor": 0.4
+  },
+  "seasonMultiplier": {
+    "spring": 1,
+    "summer": 0.9,
+    "autumn": 0.8,
+    "winter": 1.2
+  },
+  "exchangeMultiplier": 1,
+  "minGrain": 1,
+  "items": [
+    {
+      "goodId": "good_smithing",
+      "skillId": "smithing",
+      "category": "craft",
+      "name": {
+        "zh-TW": "精鐵軍械",
+        "zh-CN": "精铁军械",
+        "en": "Iron Arms",
+        "ja": "鉄製武具"
+      },
+      "source": "basePrice",
+      "basePrice": 45,
+      "baseGrain": 18,
+      "grainBySeason": {
+        "spring": 18,
+        "summer": 16,
+        "autumn": 14,
+        "winter": 22
+      }
+    },
+    {
+      "goodId": "good_cooking_brew",
+      "skillId": "cooking_brew",
+      "category": "food",
+      "name": {
+        "zh-TW": "軍糧佳餚",
+        "zh-CN": "军粮佳肴",
+        "en": "Ration Meal",
+        "ja": "軍用携行食"
+      },
+      "source": "grainValue",
+      "basePrice": 22,
+      "baseGrain": 18,
+      "grainBySeason": {
+        "spring": 18,
+        "summer": 16,
+        "autumn": 14,
+        "winter": 22
+      }
+    },
+    {
+      "goodId": "good_fishing",
+      "skillId": "fishing",
+      "category": "nature",
+      "name": {
+        "zh-TW": "鮮魚肉",
+        "zh-CN": "鲜鱼肉",
+        "en": "Fresh Fish",
+        "ja": "鮮魚"
+      },
+      "source": "grainValue",
+      "basePrice": 12,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_chess_art",
+      "skillId": "chess_art",
+      "category": "letters",
+      "name": {
+        "zh-TW": "手抄棋譜",
+        "zh-CN": "手抄棋谱",
+        "en": "Chess Manual",
+        "ja": "棋譜写本"
+      },
+      "source": "basePrice",
+      "basePrice": 20,
+      "baseGrain": 8,
+      "grainBySeason": {
+        "spring": 8,
+        "summer": 7,
+        "autumn": 6,
+        "winter": 10
+      }
+    },
+    {
+      "goodId": "good_herbal",
+      "skillId": "herbal",
+      "category": "medicine",
+      "name": {
+        "zh-TW": "金創丹藥",
+        "zh-CN": "金创丹药",
+        "en": "Healing Pill",
+        "ja": "金創丸"
+      },
+      "source": "basePrice",
+      "basePrice": 35,
+      "baseGrain": 14,
+      "grainBySeason": {
+        "spring": 14,
+        "summer": 13,
+        "autumn": 11,
+        "winter": 17
+      }
+    },
+    {
+      "goodId": "good_music_tea",
+      "skillId": "music_tea",
+      "category": "music",
+      "name": {
+        "zh-TW": "名茶琴譜",
+        "zh-CN": "名茶琴谱",
+        "en": "Tea & Score",
+        "ja": "名茶と楽譜"
+      },
+      "source": "basePrice",
+      "basePrice": 24,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_weaving",
+      "skillId": "weaving",
+      "category": "craft",
+      "name": {
+        "zh-TW": "軍服布匹",
+        "zh-CN": "军服布匹",
+        "en": "Cloth Bolt",
+        "ja": "軍服用布"
+      },
+      "source": "basePrice",
+      "basePrice": 25,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_carpentry",
+      "skillId": "carpentry",
+      "category": "craft",
+      "name": {
+        "zh-TW": "軍用木件",
+        "zh-CN": "军用木件",
+        "en": "Timber Part",
+        "ja": "木工部材"
+      },
+      "source": "basePrice",
+      "basePrice": 30,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_horse_care",
+      "skillId": "horse_care",
+      "category": "nature",
+      "name": {
+        "zh-TW": "精選馬料",
+        "zh-CN": "精选马料",
+        "en": "Horse Feed",
+        "ja": "特選馬糧"
+      },
+      "source": "basePrice",
+      "basePrice": 26,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_farming",
+      "skillId": "farming",
+      "category": "nature",
+      "name": {
+        "zh-TW": "時蔬糧包",
+        "zh-CN": "时蔬粮包",
+        "en": "Veggie Pack",
+        "ja": "旬野菜包"
+      },
+      "source": "grainValue",
+      "basePrice": 10,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_hunting",
+      "skillId": "hunting",
+      "category": "nature",
+      "name": {
+        "zh-TW": "獵獲獸肉",
+        "zh-CN": "猎获兽肉",
+        "en": "Game Meat",
+        "ja": "ジビエ肉"
+      },
+      "source": "grainValue",
+      "basePrice": 20,
+      "baseGrain": 16,
+      "grainBySeason": {
+        "spring": 16,
+        "summer": 14,
+        "autumn": 13,
+        "winter": 19
+      }
+    },
+    {
+      "goodId": "good_poetry",
+      "skillId": "poetry",
+      "category": "letters",
+      "name": {
+        "zh-TW": "詩賦卷軸",
+        "zh-CN": "诗赋卷轴",
+        "en": "Poetry Scroll",
+        "ja": "詩賦巻物"
+      },
+      "source": "basePrice",
+      "basePrice": 18,
+      "baseGrain": 7,
+      "grainBySeason": {
+        "spring": 7,
+        "summer": 6,
+        "autumn": 6,
+        "winter": 8
+      }
+    },
+    {
+      "goodId": "good_divination",
+      "skillId": "divination",
+      "category": "letters",
+      "name": {
+        "zh-TW": "占星卦盤",
+        "zh-CN": "占星卦盘",
+        "en": "Divination Set",
+        "ja": "占星盤"
+      },
+      "source": "basePrice",
+      "basePrice": 22,
+      "baseGrain": 9,
+      "grainBySeason": {
+        "spring": 9,
+        "summer": 8,
+        "autumn": 7,
+        "winter": 11
+      }
+    },
+    {
+      "goodId": "good_acupuncture",
+      "skillId": "acupuncture",
+      "category": "medicine",
+      "name": {
+        "zh-TW": "銀針藥包",
+        "zh-CN": "银针药包",
+        "en": "Acupuncture Kit",
+        "ja": "鍼灸具"
+      },
+      "source": "basePrice",
+      "basePrice": 32,
+      "baseGrain": 13,
+      "grainBySeason": {
+        "spring": 13,
+        "summer": 12,
+        "autumn": 10,
+        "winter": 16
+      }
+    },
+    {
+      "goodId": "good_sword_dance",
+      "skillId": "sword_dance",
+      "category": "music",
+      "name": {
+        "zh-TW": "演武劍穗",
+        "zh-CN": "演武剑穗",
+        "en": "Sword Tassel",
+        "ja": "演武剣飾"
+      },
+      "source": "basePrice",
+      "basePrice": 25,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_archery",
+      "skillId": "archery",
+      "category": "martial",
+      "name": {
+        "zh-TW": "精製羽箭",
+        "zh-CN": "精制羽箭",
+        "en": "Fletched Arrows",
+        "ja": "精製矢束"
+      },
+      "source": "basePrice",
+      "basePrice": 28,
+      "baseGrain": 11,
+      "grainBySeason": {
+        "spring": 11,
+        "summer": 10,
+        "autumn": 9,
+        "winter": 13
+      }
+    },
+    {
+      "goodId": "good_spear_drill",
+      "skillId": "spear_drill",
+      "category": "martial",
+      "name": {
+        "zh-TW": "長槍槍頭",
+        "zh-CN": "长枪枪头",
+        "en": "Spearhead",
+        "ja": "槍穂先"
+      },
+      "source": "basePrice",
+      "basePrice": 30,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_storytelling",
+      "skillId": "storytelling",
+      "category": "market",
+      "name": {
+        "zh-TW": "說書話本",
+        "zh-CN": "说书话本",
+        "en": "Storybook",
+        "ja": "講談本"
+      },
+      "source": "basePrice",
+      "basePrice": 15,
+      "baseGrain": 6,
+      "grainBySeason": {
+        "spring": 6,
+        "summer": 5,
+        "autumn": 5,
+        "winter": 7
+      }
+    },
+    {
+      "goodId": "good_trading",
+      "skillId": "trading",
+      "category": "market",
+      "name": {
+        "zh-TW": "商路契書",
+        "zh-CN": "商路契书",
+        "en": "Trade Contract",
+        "ja": "商取引書"
+      },
+      "source": "basePrice",
+      "basePrice": 25,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_snacks",
+      "skillId": "snacks",
+      "category": "food",
+      "name": {
+        "zh-TW": "乾糧點心",
+        "zh-CN": "干粮点心",
+        "en": "Dry Snack",
+        "ja": "携帯菓子"
+      },
+      "source": "grainValue",
+      "basePrice": 15,
+      "baseGrain": 14,
+      "grainBySeason": {
+        "spring": 14,
+        "summer": 13,
+        "autumn": 11,
+        "winter": 17
+      }
+    },
+    {
+      "goodId": "good_carving",
+      "skillId": "carving",
+      "category": "craft",
+      "name": {
+        "zh-TW": "雕花玉佩",
+        "zh-CN": "雕花玉佩",
+        "en": "Jade Pendant",
+        "ja": "彫刻玉佩"
+      },
+      "source": "basePrice",
+      "basePrice": 42,
+      "baseGrain": 17,
+      "grainBySeason": {
+        "spring": 17,
+        "summer": 15,
+        "autumn": 14,
+        "winter": 20
+      }
+    },
+    {
+      "goodId": "good_dyeing",
+      "skillId": "dyeing",
+      "category": "craft",
+      "name": {
+        "zh-TW": "靛藍染布",
+        "zh-CN": "靛蓝染布",
+        "en": "Dyed Cloth",
+        "ja": "藍染め布"
+      },
+      "source": "basePrice",
+      "basePrice": 24,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_rope",
+      "skillId": "rope",
+      "category": "craft",
+      "name": {
+        "zh-TW": "結實麻繩",
+        "zh-CN": "结实麻绳",
+        "en": "Hemp Rope",
+        "ja": "麻縄"
+      },
+      "source": "basePrice",
+      "basePrice": 14,
+      "baseGrain": 6,
+      "grainBySeason": {
+        "spring": 6,
+        "summer": 5,
+        "autumn": 5,
+        "winter": 7
+      }
+    },
+    {
+      "goodId": "good_tofu",
+      "skillId": "tofu",
+      "category": "food",
+      "name": {
+        "zh-TW": "鮮製豆腐",
+        "zh-CN": "鲜制豆腐",
+        "en": "Fresh Tofu",
+        "ja": "手作り豆腐"
+      },
+      "source": "grainValue",
+      "basePrice": 12,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_pickling",
+      "skillId": "pickling",
+      "category": "food",
+      "name": {
+        "zh-TW": "軍用醃菜",
+        "zh-CN": "军用腌菜",
+        "en": "Pickled Ration",
+        "ja": "軍用漬物"
+      },
+      "source": "grainValue",
+      "basePrice": 24,
+      "baseGrain": 22,
+      "grainBySeason": {
+        "spring": 22,
+        "summer": 20,
+        "autumn": 18,
+        "winter": 26
+      }
+    },
+    {
+      "goodId": "good_noodles",
+      "skillId": "noodles",
+      "category": "food",
+      "name": {
+        "zh-TW": "手工乾麵",
+        "zh-CN": "手工干面",
+        "en": "Dried Noodles",
+        "ja": "乾麺"
+      },
+      "source": "grainValue",
+      "basePrice": 14,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_tea_roast",
+      "skillId": "tea_roast",
+      "category": "food",
+      "name": {
+        "zh-TW": "烘焙茶餅",
+        "zh-CN": "烘焙茶饼",
+        "en": "Roasted Tea Cake",
+        "ja": "焙煎茶餅"
+      },
+      "source": "grainValue",
+      "basePrice": 22,
+      "baseGrain": 8,
+      "grainBySeason": {
+        "spring": 8,
+        "summer": 7,
+        "autumn": 6,
+        "winter": 10
+      }
+    },
+    {
+      "goodId": "good_woodcutting",
+      "skillId": "woodcutting",
+      "category": "nature",
+      "name": {
+        "zh-TW": "營建木材",
+        "zh-CN": "营建木材",
+        "en": "Lumber",
+        "ja": "建築木材"
+      },
+      "source": "basePrice",
+      "basePrice": 18,
+      "baseGrain": 7,
+      "grainBySeason": {
+        "spring": 7,
+        "summer": 6,
+        "autumn": 6,
+        "winter": 8
+      }
+    },
+    {
+      "goodId": "good_foraging",
+      "skillId": "foraging",
+      "category": "nature",
+      "name": {
+        "zh-TW": "山野鮮蔬",
+        "zh-CN": "山野鲜蔬",
+        "en": "Wild Greens",
+        "ja": "山菜"
+      },
+      "source": "grainValue",
+      "basePrice": 10,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_stargazing",
+      "skillId": "stargazing",
+      "category": "letters",
+      "name": {
+        "zh-TW": "星象簡圖",
+        "zh-CN": "星象简图",
+        "en": "Star Chart",
+        "ja": "星図"
+      },
+      "source": "basePrice",
+      "basePrice": 160,
+      "baseGrain": 64,
+      "grainBySeason": {
+        "spring": 64,
+        "summer": 58,
+        "autumn": 51,
+        "winter": 77
+      }
+    },
+    {
+      "goodId": "good_riddles",
+      "skillId": "riddles",
+      "category": "letters",
+      "name": {
+        "zh-TW": "燈謎雅箋",
+        "zh-CN": "灯谜雅笺",
+        "en": "Riddle Scroll",
+        "ja": "謎解き札"
+      },
+      "source": "basePrice",
+      "basePrice": 15,
+      "baseGrain": 6,
+      "grainBySeason": {
+        "spring": 6,
+        "summer": 5,
+        "autumn": 5,
+        "winter": 7
+      }
+    },
+    {
+      "goodId": "good_seal_carving",
+      "skillId": "seal_carving",
+      "category": "letters",
+      "name": {
+        "zh-TW": "石雕私印",
+        "zh-CN": "石雕私印",
+        "en": "Stone Seal",
+        "ja": "石刻私印"
+      },
+      "source": "basePrice",
+      "basePrice": 32,
+      "baseGrain": 13,
+      "grainBySeason": {
+        "spring": 13,
+        "summer": 12,
+        "autumn": 10,
+        "winter": 16
+      }
+    },
+    {
+      "goodId": "good_bonesetting",
+      "skillId": "bonesetting",
+      "category": "medicine",
+      "name": {
+        "zh-TW": "接骨夾板",
+        "zh-CN": "接骨夹板",
+        "en": "Bone Splint",
+        "ja": "接骨副木"
+      },
+      "source": "basePrice",
+      "basePrice": 30,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_decoction",
+      "skillId": "decoction",
+      "category": "medicine",
+      "name": {
+        "zh-TW": "煎煮湯藥",
+        "zh-CN": "煎煮汤药",
+        "en": "Herbal Decoction",
+        "ja": "煎じ薬"
+      },
+      "source": "basePrice",
+      "basePrice": 30,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_midwife",
+      "skillId": "midwife",
+      "category": "medicine",
+      "name": {
+        "zh-TW": "安產藥包",
+        "zh-CN": "安产药包",
+        "en": "Maternity Kit",
+        "ja": "安産薬包"
+      },
+      "source": "basePrice",
+      "basePrice": 28,
+      "baseGrain": 11,
+      "grainBySeason": {
+        "spring": 11,
+        "summer": 10,
+        "autumn": 9,
+        "winter": 13
+      }
+    },
+    {
+      "goodId": "good_massage",
+      "skillId": "massage",
+      "category": "medicine",
+      "name": {
+        "zh-TW": "活血藥油",
+        "zh-CN": "活血药油",
+        "en": "Massage Oil",
+        "ja": "薬用油"
+      },
+      "source": "basePrice",
+      "basePrice": 22,
+      "baseGrain": 9,
+      "grainBySeason": {
+        "spring": 9,
+        "summer": 8,
+        "autumn": 7,
+        "winter": 11
+      }
+    },
+    {
+      "goodId": "good_flute",
+      "skillId": "flute",
+      "category": "music",
+      "name": {
+        "zh-TW": "竹製橫笛",
+        "zh-CN": "竹制横笛",
+        "en": "Bamboo Flute",
+        "ja": "竹製横笛"
+      },
+      "source": "basePrice",
+      "basePrice": 20,
+      "baseGrain": 8,
+      "grainBySeason": {
+        "spring": 8,
+        "summer": 7,
+        "autumn": 6,
+        "winter": 10
+      }
+    },
+    {
+      "goodId": "good_drumming",
+      "skillId": "drumming",
+      "category": "music",
+      "name": {
+        "zh-TW": "軍陣戰鼓",
+        "zh-CN": "军阵战鼓",
+        "en": "War Drum",
+        "ja": "陣太鼓"
+      },
+      "source": "basePrice",
+      "basePrice": 28,
+      "baseGrain": 11,
+      "grainBySeason": {
+        "spring": 11,
+        "summer": 10,
+        "autumn": 9,
+        "winter": 13
+      }
+    },
+    {
+      "goodId": "good_singing",
+      "skillId": "singing",
+      "category": "music",
+      "name": {
+        "zh-TW": "曲譜抄本",
+        "zh-CN": "曲谱抄本",
+        "en": "Songbook",
+        "ja": "歌曲集"
+      },
+      "source": "basePrice",
+      "basePrice": 18,
+      "baseGrain": 7,
+      "grainBySeason": {
+        "spring": 7,
+        "summer": 6,
+        "autumn": 6,
+        "winter": 8
+      }
+    },
+    {
+      "goodId": "good_puppetry",
+      "skillId": "puppetry",
+      "category": "music",
+      "name": {
+        "zh-TW": "木偶戲具",
+        "zh-CN": "木偶戏具",
+        "en": "Puppet Set",
+        "ja": "人形劇具"
+      },
+      "source": "basePrice",
+      "basePrice": 24,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_staff",
+      "skillId": "staff",
+      "category": "martial",
+      "name": {
+        "zh-TW": "硬木齊眉棍",
+        "zh-CN": "硬木齐眉棍",
+        "en": "Wooden Staff",
+        "ja": "六尺棒"
+      },
+      "source": "basePrice",
+      "basePrice": 26,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_dagger",
+      "skillId": "dagger",
+      "category": "martial",
+      "name": {
+        "zh-TW": "飛刀囊袋",
+        "zh-CN": "飞刀囊袋",
+        "en": "Throwing Dagger",
+        "ja": "投げナイフ"
+      },
+      "source": "basePrice",
+      "basePrice": 18,
+      "baseGrain": 7,
+      "grainBySeason": {
+        "spring": 7,
+        "summer": 6,
+        "autumn": 6,
+        "winter": 8
+      }
+    },
+    {
+      "goodId": "good_street_stall",
+      "skillId": "street_stall",
+      "category": "market",
+      "name": {
+        "zh-TW": "市集貨箱",
+        "zh-CN": "市集货箱",
+        "en": "Market Crate",
+        "ja": "露店荷箱"
+      },
+      "source": "basePrice",
+      "basePrice": 16,
+      "baseGrain": 6,
+      "grainBySeason": {
+        "spring": 6,
+        "summer": 5,
+        "autumn": 5,
+        "winter": 7
+      }
+    },
+    {
+      "goodId": "good_ferrying",
+      "skillId": "ferrying",
+      "category": "market",
+      "name": {
+        "zh-TW": "渡船纜索",
+        "zh-CN": "渡船缆索",
+        "en": "Ferry Rigging",
+        "ja": "渡し綱"
+      },
+      "source": "basePrice",
+      "basePrice": 18,
+      "baseGrain": 7,
+      "grainBySeason": {
+        "spring": 7,
+        "summer": 6,
+        "autumn": 6,
+        "winter": 8
+      }
+    },
+    {
+      "goodId": "good_pottery",
+      "skillId": "pottery",
+      "category": "craft",
+      "name": {
+        "zh-TW": "精陶酒甕",
+        "zh-CN": "精陶酒瓮",
+        "en": "Ceramic Jar",
+        "ja": "陶器甕"
+      },
+      "source": "basePrice",
+      "basePrice": 24,
+      "baseGrain": 10,
+      "grainBySeason": {
+        "spring": 10,
+        "summer": 9,
+        "autumn": 8,
+        "winter": 12
+      }
+    },
+    {
+      "goodId": "good_beekeeping",
+      "skillId": "beekeeping",
+      "category": "nature",
+      "name": {
+        "zh-TW": "純淨蜂蜜",
+        "zh-CN": "纯净蜂蜜",
+        "en": "Pure Honey",
+        "ja": "純粋蜂蜜"
+      },
+      "source": "grainValue",
+      "basePrice": 20,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_calligraphy",
+      "skillId": "calligraphy",
+      "category": "letters",
+      "name": {
+        "zh-TW": "名家字帖",
+        "zh-CN": "名家字帖",
+        "en": "Calligraphy Copy",
+        "ja": "名筆手本"
+      },
+      "source": "basePrice",
+      "basePrice": 150,
+      "baseGrain": 60,
+      "grainBySeason": {
+        "spring": 60,
+        "summer": 54,
+        "autumn": 48,
+        "winter": 72
+      }
+    },
+    {
+      "goodId": "good_painting",
+      "skillId": "painting",
+      "category": "letters",
+      "name": {
+        "zh-TW": "丹青畫軸",
+        "zh-CN": "丹青画轴",
+        "en": "Ink Painting",
+        "ja": "水墨画軸"
+      },
+      "source": "basePrice",
+      "basePrice": 30,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_wrestling",
+      "skillId": "wrestling",
+      "category": "martial",
+      "name": {
+        "zh-TW": "練武護腕",
+        "zh-CN": "练武护腕",
+        "en": "Training Bracer",
+        "ja": "練武籠手"
+      },
+      "source": "basePrice",
+      "basePrice": 20,
+      "baseGrain": 8,
+      "grainBySeason": {
+        "spring": 8,
+        "summer": 7,
+        "autumn": 6,
+        "winter": 10
+      }
+    },
+    {
+      "goodId": "good_appraisal",
+      "skillId": "appraisal",
+      "category": "market",
+      "name": {
+        "zh-TW": "鑑寶放大鏡",
+        "zh-CN": "鉴宝放大镜",
+        "en": "Appraisal Lens",
+        "ja": "鑑定ルーペ"
+      },
+      "source": "basePrice",
+      "basePrice": 30,
+      "baseGrain": 12,
+      "grainBySeason": {
+        "spring": 12,
+        "summer": 11,
+        "autumn": 10,
+        "winter": 14
+      }
+    },
+    {
+      "goodId": "good_jade_carving",
+      "skillId": "jade_carving",
+      "category": "craft",
+      "name": {
+        "zh-TW": "玉器雕件",
+        "zh-CN": "玉器雕件",
+        "en": "Jade Carving",
+        "ja": "玉彫りの細工"
+      },
+      "source": "basePrice",
+      "basePrice": 40,
+      "baseGrain": 16,
+      "grainBySeason": {
+        "spring": 16,
+        "summer": 14,
+        "autumn": 13,
+        "winter": 19
+      }
+    },
+    {
+      "goodId": "good_paper_making",
+      "skillId": "paper_making",
+      "category": "craft",
+      "name": {
+        "zh-TW": "精製宣紙",
+        "zh-CN": "精制宣纸",
+        "en": "Fine Paper",
+        "ja": "上質な和紙"
+      },
+      "source": "basePrice",
+      "basePrice": 35,
+      "baseGrain": 14,
+      "grainBySeason": {
+        "spring": 14,
+        "summer": 13,
+        "autumn": 11,
+        "winter": 17
+      }
+    }
+  ]
+}
