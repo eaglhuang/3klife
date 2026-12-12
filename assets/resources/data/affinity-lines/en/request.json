@@ -4228,5 +4228,563 @@
       "This has to be you. I trust you, so give me a hand with it.",
       "My books are a bit of a mess. You know my habits best, help me sort them?"
     ]
+  },
+  "ang-mu-liu-shi": {
+    "stranger": [
+      "My lord, sorry to bother you. Could I ask you for a small favor?",
+      "There's a little something I wanted to ask, though I hope it's not too forward. Only say yes if it's convenient for you."
+    ],
+    "acquaint": [
+      "My lord, I need a little help with something. It won't take much of your time.",
+      "Could I borrow your hands for a moment? Help me carry this over there, would you?"
+    ],
+    "friend": [
+      "My lord, could you do me a little favor? Just for a sec, it won't take long.",
+      "I've got something to ask of you. Don't worry, it's nothing troublesome."
+    ],
+    "close": [
+      "My lord, I want to ask you for something. Don't ask why yet, just say yes, okay?",
+      "Help me out, would you? Besides you, I don't want to trouble anyone."
+    ]
+  },
+  "ding-furen": {
+    "stranger": [
+      "My lord, might I trouble you for a bit of cotton thread for weaving?",
+      "Excuse me, could you have someone help me move this bundle of linen?"
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It won't take up much of your time.",
+      "Could you take a look at this bolt of cloth and tell me if the dye is even?"
+    ],
+    "friend": [
+      "My lord, could you do me a little favor? The thread in my hands is all tangled up.",
+      "Don't mind me nagging, but could you help me pick out colors for this batch of cloth?"
+    ],
+    "close": [
+      "My lord, there's a small thing only you can help with, so I'll just say it straight.",
+      "I'd like you to come with me to the market and pick out some good silk thread. Would that be all right?"
+    ]
+  },
+  "dong-gui-ren": {
+    "stranger": [
+      "My lord, sorry to bother you, but could you do me a small favor? It's fine if it's not convenient.",
+      "My lord, I have a small matter to trouble you with. It's just a minor thing, so please see if it's convenient."
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It shouldn't take up much of your time.",
+      "My lord, I wonder if you're free right now. I'd like to ask you for a little favor."
+    ],
+    "friend": [
+      "My lord, could you do me a little favor? I promise it won't wear you out.",
+      "My lord, my lord, I've got a small favor to ask. Could you say yes first and hear me out after?"
+    ],
+    "close": [
+      "My lord, I'd like to ask you for a small favor, because I'm only unafraid when I tell you.",
+      "My lord, could you stay by my side for a while? I'd like you to help me decide something."
+    ]
+  },
+  "dong-yi": {
+    "stranger": [
+      "My lord, sorry to bother you, but I have a small favor to ask. It won't be much trouble.",
+      "Um, if it's convenient for you, could you help me out with a little something?"
+    ],
+    "acquaint": [
+      "My lord, I have a small request. Just hear me out, and it's fine if you can't.",
+      "Oh, by the way, could you do me a little favor while you're at it? It'll only take a moment."
+    ],
+    "friend": [
+      "My lord, come on, help me out a little. It's really just a small thing this time.",
+      "Hey, got a minute? I've got something to ask you, and you've gotta say yes."
+    ],
+    "close": [
+      "My lord, there's something I only want to ask you. I wouldn't trust anyone else with it.",
+      "Could you come along and help me with a little thing? I feel braver when you're there."
+    ]
+  },
+  "du-shi": {
+    "stranger": [
+      "My lord, I have a small favor to ask. If it's inconvenient, please feel free to refuse.",
+      "Pardon the intrusion, my lord. I'd like to ask a small favor, it'll only take a moment."
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It won't be much trouble, just hear me out.",
+      "Is now a good time, my lord? I'd like you to take a look at something and give me your thoughts."
+    ],
+    "friend": [
+      "My lord, I need a little favor. Don't laugh at me, I'm really out of ideas.",
+      "My lord, could you help me out with a small thing? I'll treat you to something tasty afterward."
+    ],
+    "close": [
+      "My lord, I've got a little something to order you around with, and you'd better not call me a nuisance.",
+      "My lord, come help me out, would you? I know you're the easiest person to ask."
+    ]
+  },
+  "feng-shi": {
+    "stranger": [
+      "My lord, excuse me, could I ask you for a small favor?",
+      "Sorry to bother you. Would it be convenient for you to grab something for me?"
+    ],
+    "acquaint": [
+      "My lord, I have a little request. Do you happen to have time to help me right now?",
+      "Oh, by the way, my lord, could I borrow a bit of your time? I'd like your help with a small thing."
+    ],
+    "friend": [
+      "My lord, can you do me a little favor? Just for a moment, I won't keep you long.",
+      "Hey, my lord, I've got something to ask of you, and you'd better not say no, okay?"
+    ],
+    "close": [
+      "My lord, there's something I want to ask of you. I only dare to say it because you're here.",
+      "My lord, help me out, would you? I know you'll say yes, right?"
+    ]
+  },
+  "fu-huanghou": {
+    "stranger": [
+      "My lord, sorry to trouble you, but could you do me a small favor?",
+      "Forgive the intrusion, my lord. Could you carry something along for me?"
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It won't take much of your time.",
+      "Could you walk to the garden with me, my lord? I'd like to pick out some flower sprigs."
+    ],
+    "friend": [
+      "My lord, I have a little request, and you're not allowed to say no, okay?",
+      "Could you help me out? I want to pick a new curtain and I need your eye for it."
+    ],
+    "close": [
+      "My lord, there's something I want to ask of you, but I'm a little shy about saying it.",
+      "Could you stay and talk with me tonight? I'd like to have you by my side."
+    ]
+  },
+  "he-fu-ren-mei": {
+    "stranger": [
+      "My lord, forgive my boldness — could you pass a message along to the person over there for me?",
+      "Sorry to trouble you, but I have a small favor to ask. It won't take much effort."
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. Please don't mind me being long-winded about it.",
+      "Could you help me decide who should get this letter first? I can't quite make up my mind."
+    ],
+    "friend": [
+      "My lord, do me a favor? Hold off the people pestering me from both sides — just for a quarter of an hour.",
+      "I have a little something to ask of you. If you agree, I'll owe you a pot of good tea."
+    ],
+    "close": [
+      "My lord, you're the only one I'd ask: could you sit with me for a while today, and we won't talk about anything?",
+      "Could you do me a small favor? Help me decide — I've been agonizing over it all day."
+    ]
+  },
+  "he-fu-ren": {
+    "stranger": [
+      "My lord, I have a small favor to ask, if it's not inconvenient. If it is, just forget it.",
+      "Sorry to trouble you the first time I ask, but could you help me move this low table?"
+    ],
+    "acquaint": [
+      "My lord, do you have a moment? I'd like you to take a look at this list.",
+      "I have a small favor to ask. It won't take long, just a little while."
+    ],
+    "friend": [
+      "My lord, do me a little favor, just a tiny one. I'll treat you to some sweets another day.",
+      "Hey, my lord, I've got my hands full. Could you lend a hand while you're at it?"
+    ],
+    "close": [
+      "My lord, I'd like to ask you a small favor, and I don't want to ask anyone but you.",
+      "Won't you help me? As long as you're here, I'm not afraid of anything."
+    ]
+  },
+  "jing-ai-zhang": {
+    "stranger": [
+      "Um, I have a small favor to ask. It's fine if it's not a good time.",
+      "My lord, I'm a bit nervous to ask, but I really need your help with this."
+    ],
+    "acquaint": [
+      "My lord, I have a little request. It won't take much effort. Would you hear me out?",
+      "Could you help me out with something small? I've been fiddling with it for ages and it still isn't right."
+    ],
+    "friend": [
+      "My lord, can you do me a small favor? Just a sec, and I'll treat you to a snack.",
+      "Hey, my lord, I can't figure this little thing out. Can you come take a look?"
+    ],
+    "close": [
+      "My lord, would you do me a little favor? I know you'd never turn me down.",
+      "I'd like you to handle this with me. I'm not afraid as long as you're there."
+    ]
+  },
+  "lai-ying-er": {
+    "stranger": [
+      "My lord, sorry to bother you. Could I ask a small favor of you?",
+      "My lord, if it's convenient, could you spare a little time to look into this matter for me?"
+    ],
+    "acquaint": [
+      "My lord, I have a small request. Would you hear me out?",
+      "My lord, could you help me find a few musicians? I'd like to put together a new dance."
+    ],
+    "friend": [
+      "My lord, can you do me a little favor? I promise it's nothing difficult.",
+      "My lord, I'd love for you to come watch rehearsal tomorrow. If you don't, I'll have no motivation at all."
+    ],
+    "close": [
+      "My lord, I have a small favor to ask, but I won't feel at ease saying it until you promise to agree.",
+      "My lord, could you stay tonight and listen to me sing until the end? I only want you to hear it."
+    ]
+  },
+  "mao-huanghou": {
+    "stranger": [
+      "My lord, I have a small favor to ask. Is this a good time?",
+      "Sorry to impose, but could you keep an eye out for something for me? It's a small matter."
+    ],
+    "acquaint": [
+      "My lord, I'd like your help with a small thing. It shouldn't take much effort.",
+      "Could I borrow a bit of your time? I'd like you to take a look at this."
+    ],
+    "friend": [
+      "My lord, can you do me a little favor? It'll only take a sec.",
+      "I've got something small I can't get to. Can you lend a hand, my lord?"
+    ],
+    "close": [
+      "My lord, I'd like to ask you for a little favor. You wouldn't turn me down, right?",
+      "Only you can help me with this. I wouldn't trust anyone else."
+    ]
+  },
+  "nan-xiongnu-gongzhu": {
+    "stranger": [
+      "My lord, could I ask a small favor of you? Would you write a letter for me?",
+      "Sorry to trouble you, but could I borrow a map? I'll return it right after I take a look."
+    ],
+    "acquaint": [
+      "My lord, got a moment? Could you check this document and see if I wrote it correctly?",
+      "I'd like you to come with me to the market. I'm afraid I'll get overcharged again."
+    ],
+    "friend": [
+      "My lord, come take a walk with me. I've got so much I want to talk about.",
+      "Do me a favor, would you? Taste this pot of soup for me. Is it too salty?"
+    ],
+    "close": [
+      "My lord, I want you to ride across the grasslands with me. Just the two of us.",
+      "Come on, help me comb my hair. My hands are especially clumsy today."
+    ]
+  },
+  "pan-shu": {
+    "stranger": [
+      "Sorry to bother you, my lord. Could I ask a small favor? It won't take much of your time.",
+      "Forgive my boldness, my lord. Might you take a look at this for me?"
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It should be done in no time.",
+      "My lord, do you have a moment? I'd like your help carrying this cloth over here."
+    ],
+    "friend": [
+      "My lord, could you give me a hand? I can't move this crate by myself.",
+      "My lord, would you come along with me on a quick errand? It'll only take an hour."
+    ],
+    "close": [
+      "My lord, I have a small favor to ask. I wouldn't know who else to turn to besides you.",
+      "Come on, my lord, help me out. This is nothing for you, you'll sort it out in a flash."
+    ]
+  },
+  "quan-hui-jie": {
+    "stranger": [
+      "Excuse me, I'd like to ask a small favor. It's fine if it's not convenient.",
+      "My lord, sorry to bother you. I have a small matter to ask of you. Would that be alright?"
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It shouldn't take much of your time.",
+      "Could you take a look at this for me? I can't make up my mind on my own."
+    ],
+    "friend": [
+      "My lord, got a moment? I'd like a small favor. It'll be quick.",
+      "Perfect timing. I could use your hand right here, I can't move this on my own."
+    ],
+    "close": [
+      "My lord, I'd like to ask you a small favor, because you're the only one I feel safe asking.",
+      "There's a little something I'd like to trouble you with, but before you agree, let me say thank you first."
+    ]
+  },
+  "shanyue-nvshou": {
+    "stranger": [
+      "My lord, sorry to trouble you, but could you do me a small favor?",
+      "There's a small matter I'd like to ask your help with. It won't take long."
+    ],
+    "acquaint": [
+      "My lord, are you free? I'd like to ask for a small favor.",
+      "I can't handle this one on my own. Could I borrow a hand from you?"
+    ],
+    "friend": [
+      "My lord, give me a hand, would you? You're the most reliable one I know.",
+      "I've got a little something I wanna talk over with you. You won't get sick of me, right?"
+    ],
+    "close": [
+      "My lord, will you do me a little favor? I wouldn't ask anyone else, you know.",
+      "There's a small thing I want to lean on you for. I feel at ease when you're around."
+    ]
+  },
+  "tang-ji": {
+    "stranger": [
+      "My lord, sorry to trouble you. Could you do me a small favor?",
+      "I didn't want to bother you, but this really does need your approval, my lord."
+    ],
+    "acquaint": [
+      "My lord, I've got a small favor to ask. It won't take much of your time.",
+      "I thought about it for a long time before asking. Could you make a trip for me, my lord?"
+    ],
+    "friend": [
+      "My lord, help me out with something small, will you? I promise it's no big deal.",
+      "Hey, my lord, I've got a favor to ask. Don't frown when you hear it, okay?"
+    ],
+    "close": [
+      "My lord, only you can help with this one, so I'll just say it straight. Is that okay?",
+      "I won't stand on ceremony with you. Please, you have to help me with this."
+    ]
+  },
+  "teng-fang-lan": {
+    "stranger": [
+      "My lord, I have a small request. Would you be able to help me out?",
+      "Sorry to trouble you. I'd like to ask a small favor, but it's fine if it's not convenient."
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It shouldn't be too much trouble for you.",
+      "I'd like to trouble you for a moment. It's just a tiny thing. Do you have time, my lord?"
+    ],
+    "friend": [
+      "My lord, I have a little favor to ask, and you're not allowed to frown when you hear it, okay?",
+      "My lord, will you do me a small favor? I'll treat you to some sweets afterward."
+    ],
+    "close": [
+      "My lord, I have a small favor to ask. Besides you, I don't want to ask anyone else.",
+      "My lord, please help me with a little thing. If you say yes, I can rest easy today."
+    ]
+  },
+  "wang-furen-wu": {
+    "stranger": [
+      "My lord, sorry to bother you. I have a small favor to ask. Would that be all right?",
+      "If I may be so bold, I can't manage this on my own. Could you lend me a hand, my lord?"
+    ],
+    "acquaint": [
+      "My lord, do you have a moment? I'd like to ask you for a little favor.",
+      "I can't quite make up my mind about this. Could you give me a hand, my lord?"
+    ],
+    "friend": [
+      "My lord, can you do me a small favor? I promise it'll only take a minute.",
+      "Hey, my lord, you're better at this than I am. Could you teach me?"
+    ],
+    "close": [
+      "My lord, there's something only you can help me with. You'll help me, won't you?",
+      "I'd like you to keep me company for a while, my lord. You don't have to do anything, just be there."
+    ]
+  },
+  "wang-tao": {
+    "stranger": [
+      "My lord, I'd like to ask a small favor. It won't be much trouble.",
+      "Excuse me, could you keep an eye on this horse's fodder for me?"
+    ],
+    "acquaint": [
+      "My lord, got a moment? I'd like you to help me pick out a bow that feels right.",
+      "I have a small request. Could you come with me to the stables?"
+    ],
+    "friend": [
+      "My lord, do me a favor, will you? Come run a couple of laps at the riding ground with me.",
+      "Hey, my arms are sore. Can you hold this target steady for me?"
+    ],
+    "close": [
+      "My lord, come here a second. Could you help me tie this quiver strap?",
+      "I want you to come watch the sunset with me, just for a little while. Please?"
+    ]
+  },
+  "wuhuan-gongzhu": {
+    "stranger": [
+      "Excuse me, my lord. Could you take a look at this horse's hooves for me?",
+      "I have a small favor to ask. Could I borrow a bow to practice with?"
+    ],
+    "acquaint": [
+      "My lord, got a moment? I'd like you to come with me to pick out a new saddle.",
+      "Could you do me a small favor? We're short on spears for the new recruits, so I'd like you to approve a few more."
+    ],
+    "friend": [
+      "Hey, my lord, do me a favor? Come with me to the grassy slope to try out the new horse I bought.",
+      "Got a minute? I want you to watch my spear work and tell me if I've gotten any better."
+    ],
+    "close": [
+      "My lord, I have a selfish little request. Will you watch the stars with me tonight?",
+      "Do me a favor, just for a moment. Sit here and don't leave. I want to lean on you."
+    ]
+  },
+  "xiahou-hui": {
+    "stranger": [
+      "My lord, I have a small favor to ask. Would this be a good time?",
+      "Forgive my boldness in asking for a little help. This isn't easy for me to handle alone."
+    ],
+    "acquaint": [
+      "My lord, I've got a small thing I'd like your help with, if it's no trouble.",
+      "Could you keep an eye on this matter for me? It won't take up much of your time."
+    ],
+    "friend": [
+      "My lord, could you do me a little favor? Just a quick one, I promise it's no trouble.",
+      "I'd like to borrow your eye for this. What do you think, is it any good?"
+    ],
+    "close": [
+      "My lord, come here. I need a small favor, and you're the only one who's right for it.",
+      "I only want you to help me with this. I'd honestly feel uneasy with anyone else."
+    ]
+  },
+  "xianbei-gongzhu": {
+    "stranger": [
+      "My lord, could you do me a small favor? I'm still not familiar with this place.",
+      "Excuse me, I'd like to borrow one of your people to show me the way. Would that be all right?"
+    ],
+    "acquaint": [
+      "My lord, got a moment? I have a small favor to ask.",
+      "Could you keep an eye out for me? My saddle's come a little loose."
+    ],
+    "friend": [
+      "My lord, do me a favor, will you? I want to ride out of the city for a bit. Cover for me with a word, okay?",
+      "Honestly, I need you to come with me to the market to pick out a few things."
+    ],
+    "close": [
+      "My lord, I want you to come watch the sunset with me. Please? Pretty please?",
+      "Only you can help me with this. I don't trust anyone else."
+    ]
+  },
+  "xue-lingyun": {
+    "stranger": [
+      "My lord, sorry to bother you. Could you hand me that spool of thread, please?",
+      "Is this a good time, my lord? I'd like to borrow a brighter spot to sew in."
+    ],
+    "acquaint": [
+      "My lord, could you hold this piece of cloth for me? I need to thread my needle.",
+      "My lord, if you have a moment, could you help me find that missing needle?"
+    ],
+    "friend": [
+      "My lord, come help me out, would you? My needle's gone missing again.",
+      "My lord, can I lean on your shoulder? I want to rest a bit before I keep sewing."
+    ],
+    "close": [
+      "My lord, could you stay and keep me company while I sew tonight? I'd like to have you by my side.",
+      "My lord, would you try on this finished garment for me? I want to see if it fits."
+    ]
+  },
+  "xun-cai": {
+    "stranger": [
+      "My lord, I have a small favor to ask. If it's inconvenient, feel free to just say no.",
+      "Could you set aside a quiet spot for me, my lord? I don't like being disturbed when I'm reading."
+    ],
+    "acquaint": [
+      "My lord, could you help me with a small thing? It's not hard, I just need someone to come along with me.",
+      "Could I borrow a bit of your time? I want to pick out some books, but I can't carry them all by myself, which is kind of embarrassing."
+    ],
+    "friend": [
+      "My lord, do me a little favor, will you? Just a moment, and I promise you won't regret it.",
+      "Are you free? Come walk around with me. Wandering the streets alone is just too boring."
+    ],
+    "close": [
+      "My lord, I have a little favor to ask. If you say yes, I'll be good all day long.",
+      "Will you do me a favor? It's nothing big, I just want you to stay by my side."
+    ]
+  },
+  "yan-shi": {
+    "stranger": [
+      "My lord, I have a small request. If it's convenient, could you lend me a hand?",
+      "Forgive me for asking, my lord, but I can't manage this on my own. Could you help out?"
+    ],
+    "acquaint": [
+      "My lord, I have a little favor to ask. All I need is a nod from you.",
+      "My lord, is now a good time? I'd like to ask you for a small favor."
+    ],
+    "friend": [
+      "My lord, I need you to step in on a little something. I really can't handle it by myself.",
+      "My lord, would you do me a small favor? I'll treat you to tea afterward."
+    ],
+    "close": [
+      "My lord, I have a little favor to ask. I don't want to ask anyone but you.",
+      "My lord, will you do this with me? I feel at ease when you're around."
+    ]
+  },
+  "yin-furen": {
+    "stranger": [
+      "If it's not too much trouble, might I ask you for a small favor, my lord?",
+      "I really have no other options, so I've come to ask for your help, my lord."
+    ],
+    "acquaint": [
+      "My lord, could you do me a small favor? It's not difficult.",
+      "I have a little matter to ask you about, my lord. Do you have a moment to hear me out?"
+    ],
+    "friend": [
+      "My lord, could you help me out? This is something only you are really good at.",
+      "I have a little favor to ask. If it works out, I'll treat you to some freshly made sweets."
+    ],
+    "close": [
+      "My lord, there's something only you can help me with. You'll help me, right?",
+      "Come with me, please. I only feel at ease when you're there. I'm begging you!"
+    ]
+  },
+  "yu-shi-goguryeo": {
+    "stranger": [
+      "My lord, sorry to trouble you. Could I ask you for a small favor?",
+      "I have a small matter I'd like to ask you about. Would that be all right with you?"
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It shouldn't take much of your time.",
+      "If it's convenient for you, could you give me a hand while you're at it? I'll remember it."
+    ],
+    "friend": [
+      "My lord, could you do me a little favor? I'll treat you to something tasty next time.",
+      "Hey, got a minute? I need an extra pair of hands, and you're the first person I thought of."
+    ],
+    "close": [
+      "My lord, there's something I'd like your help with. I don't want to ask anyone but you.",
+      "Could you keep me company while I do one small thing? I only feel at ease with you by my side."
+    ]
+  },
+  "zhang-chang-pu": {
+    "stranger": [
+      "My lord, sorry to bother you. Could you take a look at this document for me?",
+      "Forgive my boldness, but if it's convenient, my lord, could I borrow a moment of your time for a small matter?"
+    ],
+    "acquaint": [
+      "My lord, I have a small favor to ask. It won't take long.",
+      "Sorry, could you grab that bamboo scroll for me? My hands are a bit full."
+    ],
+    "friend": [
+      "My lord, could you do me a small favor? It's nothing big, I just can't carry it by myself.",
+      "I'd like you to come along with me. It'd be nice to have someone to chat with on the way."
+    ],
+    "close": [
+      "My lord, I'd like you to do something small for me. I'd only feel at ease if it's you who does it.",
+      "Could you sit with me for a while? I really want someone to talk to today."
+    ]
+  },
+  "zhao-furen-wu": {
+    "stranger": [
+      "Sorry to bother you, my lord, but could you hand me that bundle of silk thread?",
+      "I hate to trouble you with a little thing, but could you steady the embroidery frame for me?"
+    ],
+    "acquaint": [
+      "My lord, got a moment? Could you hold one corner of this silk for me?",
+      "I'd like to ask a small favor. Could you pick out the blue that looks nicest to you?"
+    ],
+    "friend": [
+      "My lord, come give me a hand, will you? The thread in my hands is about to get all knotted up.",
+      "Can I borrow your hands? Hold this silk down for me. I'm about to start stitching."
+    ],
+    "close": [
+      "My lord, would you help me out? There's no one else I'd want to bother besides you.",
+      "Could you let me wind the thread around your hands? It's the easiest way for me to sort it out."
+    ]
+  },
+  "zou-shi": {
+    "stranger": [
+      "My lord, sorry to bother you, but I have a small favor to ask. Is this a good time?",
+      "Excuse me, could I trouble you for a little help, my lord? It's okay if you can't."
+    ],
+    "acquaint": [
+      "My lord, there's a small thing I'd like your help with. It shouldn't take much of your time.",
+      "I've run into a little trouble. Would you have time to take a look, my lord?"
+    ],
+    "friend": [
+      "My lord, can you help me out with something small? Just a minute, I won't keep you long.",
+      "I've got a favor to ask. If you say yes, I'll treat you to some snacks."
+    ],
+    "close": [
+      "My lord, please help me out. Other than you, I honestly don't know who else to ask.",
+      "I have a small favor to ask, my lord. Just a nod from you and I'll feel at ease."
+    ]
   }
 }

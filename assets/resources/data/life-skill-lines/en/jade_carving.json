@@ -23,5 +23,195 @@
     "start": "Sure, go slow with jade and it will turn out fine.",
     "good": "Alright, this piece is finished.",
     "fail_or_idle": "Slipped a bit and a corner broke off. It is fine."
+  },
+  "ang-mu-liu-shi": {
+    "start": "My lord, I'm turning this piece of jade over in my hands, trying to find the best spot to make the first cut.",
+    "good": "Look how delicate this little lotus turned out! Every petal is paper-thin. Even I'm pretty pleased with it.",
+    "fail_or_idle": "Oh no, my hand slipped and I chipped off a corner. Guess I'll have to make the whole design a bit smaller."
+  },
+  "ding-furen": {
+    "start": "My lord, this piece of jade has lovely grain. I'm thinking of carving a little lotus.",
+    "good": "With the final cut, the petals came out so thin the light shines right through. Even I was stunned.",
+    "fail_or_idle": "My hand slipped and I carved one line crooked. What a shame, this jade is ruined."
+  },
+  "dong-gui-ren": {
+    "start": "I pick up the chisel and draw a light line across the jade first, slowly feeling out the shape.",
+    "good": "This jade pendant is polished warm and smooth, and the pattern is really fine. Take a look, my lord. Do you like it?",
+    "fail_or_idle": "My hand shook and the chisel slipped a little. I winced looking at the jade, and now I've got to figure out how to save it."
+  },
+  "dong-yi": {
+    "start": "My lord, this jade is lovely. I'd like to carve a little lotus flower from it.",
+    "good": "These lines came out so smooth and round. I can't bear to put it down once it's in my hand.",
+    "fail_or_idle": "Oh no, the blade slipped and cracked it. Looks like this piece will have to become something else."
+  },
+  "du-shi": {
+    "start": "I set the jade on the table and study its grain first, then decide where the first cut should go.",
+    "good": "This lotus is done—the petals are so thin they let the light through. Pick it up, my lord, and see for yourself.",
+    "fail_or_idle": "My hand slipped and I cut too deep. There's a scar in the jade now, and I'm too heartbroken to even speak."
+  },
+  "feng-shi": {
+    "start": "My lord, I picked out a smooth piece of jade. I want to carve a pair of little pendants for you.",
+    "good": "This line came out so fine and smooth, even I can't stop staring at it.",
+    "fail_or_idle": "Oh no, my blade slipped and left a mark on the jade. Guess I'll have to carve a different design."
+  },
+  "fu-huanghou": {
+    "start": "First I need to study the grain of this jade properly, then I'll decide where to make the first cut.",
+    "good": "The lines are slowly taking shape, and this magnolia is actually starting to look decent. What do you think, my lord?",
+    "fail_or_idle": "The blade slipped and left a scratch on the surface, so I guess I'll carve it into something else instead."
+  },
+  "he-fu-ren-mei": {
+    "start": "Chisel in hand, I study the jade closely, slowly working out where to make the first cut.",
+    "good": "The blade slipped and left a scratch on the surface. I stroked it for ages, heartbroken, and had to rethink the whole design.",
+    "fail_or_idle": "The soft rasp of polishing jade fills the air, and I just listen, as if each stroke wears away a little more of my worries."
+  },
+  "he-fu-ren": {
+    "start": "My lord, I'm carving this piece of jade today. I'm determined to make something decent out of it.",
+    "good": "Wow, this magnolia looks so lifelike. Even I'm surprised!",
+    "fail_or_idle": "Ugh, I cut too hard and the jade cracked. What a waste of good material."
+  },
+  "hou-zhang-huanghou": {
+    "start": "The jade's on the table. Let me read the grain first and decide what this piece wants to become.",
+    "good": "The little jade cicada is done! The wings are so thin they let the light through. Even I can't stop admiring it.",
+    "fail_or_idle": "Ugh, my blade slipped and left a scratch. Guess this piece will have to be a plain little pendant."
+  },
+  "jing-ai-zhang": {
+    "start": "My lord, I'm holding the carving knife and tracing the lines slowly. The jade is so cool to the touch, but my hands are a little nervous.",
+    "good": "This little lotus is done! The petals are so thin, they almost seem to glow in the candlelight.",
+    "fail_or_idle": "Oh no, I cut too deep! There's a chip in the jade now. I can't help but look at it a couple more times, feeling sorry for it."
+  },
+  "lai-ying-er": {
+    "start": "The jade feels cool in my palm. Let me sketch a pattern on it first, then make the first cut.",
+    "good": "I carved this lotus with real care. The petals are so thin they glow when you hold them to the light. My lord, you'd better keep it safe, okay?",
+    "fail_or_idle": "The blade slipped and a little chip broke off the edge. Ugh, it really hurts to see. Now I've got to rework the whole pattern."
+  },
+  "liu-furen-yuan": {
+    "start": "My lord, the grain on this piece of jade is gorgeous. I'm going to carve it into an orchid.",
+    "good": "Smooth lines, petals so thin the light shines right through. Even I'm happy with this one.",
+    "fail_or_idle": "Cut too deep and a little chip broke off the edge. I'll have to turn this piece into a small pendant."
+  },
+  "mao-huanghou": {
+    "start": "My lord, this jade is wonderfully smooth. I'll draw my guide lines first, then carve it slowly, one cut at a time.",
+    "good": "The little lotus is done! The petals are so thin the light shines right through, and the more I look at it, the harder it is to put down.",
+    "fail_or_idle": "The blade slipped and chipped off a corner of a petal. I sighed, heartbroken, and had to carve something different instead."
+  },
+  "mu-huanghou-wu": {
+    "start": "I pick up a smooth, warm piece of jade, study the grain first, then make the first cut. Gotta be careful.",
+    "good": "The little flower is done. The edges are smooth and fine. Keep it safe, my lord, and don't go losing it, okay?",
+    "fail_or_idle": "The blade slipped and left a scratch on the jade. My heart sank, so I'll just carve it into something else."
+  },
+  "nan-xiongnu-gongzhu": {
+    "start": "After polishing it, I held it up in the sunlight. The jade glows soft and smooth. Keep it, my lord, it'll watch over you.",
+    "good": "My lord, let me turn the jade over first and read its grain. We don't see much of this on the steppe, so I have to take it slowly.",
+    "fail_or_idle": "This curve came out nice and round. Go on, my lord, feel it. It's like a stone worn smooth by the river over many years."
+  },
+  "pan-shu": {
+    "start": "My lord, this jade has a fine grain. I'll have to take my time — can't rush a single cut.",
+    "good": "Done! The lines on this lotus are so smooth. It'll look great on your desk.",
+    "fail_or_idle": "Ah, that cut went too deep and chipped a petal. I'll have to turn it into something else."
+  },
+  "quan-hui-jie": {
+    "start": "My lord, I've picked up my chisel to carve a little jade pendant with a lotus on it. It should look nice, right?",
+    "good": "The jade is smooth, the lines are delicate, and the lotus has finally taken shape. I held it in my hands and stared at it for ages.",
+    "fail_or_idle": "My hand shook and the cut went crooked. I sighed, set the jade down, and decided to have some tea first."
+  },
+  "shanyue-nvshou": {
+    "start": "This jade has such a warm, soft glow. I'll sketch the design in my head first, then cut slowly.",
+    "good": "Look at this leaf, I even carved the veins. Even mountain jade can be this delicate.",
+    "fail_or_idle": "My blade slipped and left a crack in the jade. Guess I'll carve something else instead. Still looks pretty good, though."
+  },
+  "tang-ji": {
+    "start": "This jade has such a smooth, warm feel. I'll grind out the rough shape first, then carve it into a little lotus, nice and slow.",
+    "good": "That last cut came out just right. The lotus petals are so thin the light shines through. My lord, feel how smooth it is!",
+    "fail_or_idle": "Oh no, my hand slipped and the cut went crooked. I guess this piece will have to become something else."
+  },
+  "teng-fang-lan": {
+    "start": "Let me study the jade for a bit first. You carve along the grain — no forcing it.",
+    "good": "A little lotus, smooth and glowing... I can hardly bring myself to put it down.",
+    "fail_or_idle": "Oops, the blade slipped and chipped a petal. Fine, it's a falling leaf now."
+  },
+  "wang-furen-wu": {
+    "start": "I picked out a smooth, warm piece of white jade. I'm going to carve a little good-luck pendant for Sun He.",
+    "good": "The finishing cuts came out just right. In the sunlight, this jade is as clear as water.",
+    "fail_or_idle": "Ugh, my hand slipped and the cut went crooked. Guess this nice piece of jade will have to become a little bead instead."
+  },
+  "wang-tao": {
+    "start": "The jade's on the table. I'll study the grain first, then make the first cut. I'll carve it slowly, no rush.",
+    "good": "It's done! Smooth and gleaming. I'm gently running my fingers over it. Take a look, my lord. Do you like it?",
+    "fail_or_idle": "My hand slipped and the blade went crooked. There's a scratch on the jade now. It hurts so much I can't even speak."
+  },
+  "wang-yue": {
+    "start": "With jade, you read the grain first. I need to think through where the blade goes — one wrong cut and it's ruined.",
+    "good": "This piece came out wonderfully smooth. It'll look great hanging at your waist, my lord — please take it.",
+    "fail_or_idle": "My hand slipped and chipped a little corner. What a shame — I'll have to turn it into a smaller piece so it isn't wasted."
+  },
+  "wuhuan-gongzhu": {
+    "start": "My lord, this piece of jade has lovely grain. I'll mark my lines first, then carve it slowly.",
+    "good": "The cloud pattern is done! Hold it to the light and it glows clear. Even I can't stop looking at it.",
+    "fail_or_idle": "Oh no, the blade slipped and chipped off a corner here. I'll have to change the design."
+  },
+  "xiahou-hui": {
+    "start": "I study the grain of the jade first, then make the first cut. No rushing it.",
+    "good": "This piece came out so smooth. Hold it to the light and it glows softly. What do you think, my lord?",
+    "fail_or_idle": "My blade slipped a little and left a mark on the surface. I'll have to polish it flat again."
+  },
+  "xianbei-gongzhu": {
+    "start": "I pick up the chisel and study the jade closely. I want to carve a galloping horse as a keepsake for my lord.",
+    "good": "Every strand of the mane is carved crisp and clear, and the jade glows in the light. Even I can't put it down.",
+    "fail_or_idle": "The blade slipped and snapped off part of a leg. Guess it's a little lamb now."
+  },
+  "xu-yun-qi": {
+    "start": "I turn the jade over a few times, study the grain first, then decide where the first cut goes.",
+    "good": "This piece came out warm and translucent, the grain flowing naturally. Virtue is like jade, too: it takes careful polishing to shine.",
+    "fail_or_idle": "The blade slipped and left a mark on the jade. I sighed. Guess I'll have to change the design and carve again."
+  },
+  "xue-lingyun": {
+    "start": "My lord, first I pick a nice, smooth piece of jade, then I cut slowly. No rushing this.",
+    "good": "This line came out just right, smooth and rounded. I'm really happy with it.",
+    "fail_or_idle": "Oh no, the blade slipped and a little corner of the jade cracked. It breaks my heart!"
+  },
+  "xun-cai": {
+    "start": "Watch closely, my lord. I'm going to carve this jade into a little lotus. First I'll sketch the lines on it.",
+    "good": "Done! Each petal is thinner than the last, and it glows even clearer against the light. I love it myself.",
+    "fail_or_idle": "Oh no, the blade slipped and a petal lost a corner. Guess I'll have to turn it into some other shape now."
+  },
+  "yan-shi": {
+    "start": "I picked a smooth, warm piece of jade and sketched the design on paper before making the first cut.",
+    "good": "This line came out so fine and smooth, even the jade's glow seems to brighten up.",
+    "fail_or_idle": "My hand shook and I carved one line crooked. Guess this piece is becoming a little pendant."
+  },
+  "yin-furen": {
+    "start": "The jade's all polished. Let me sketch the design first, then I'll carve it slowly, one cut at a time.",
+    "good": "This piece is done, smooth and round. It'd make the perfect ornament to give to Yan'er.",
+    "fail_or_idle": "The blade slipped and chipped a little corner. No big deal, I'll change it to a different pattern. It'll still look great."
+  },
+  "yu-shi-goguryeo": {
+    "start": "My lord, I've studied this piece of jade again and again. Time for the first cut, and I'll follow the grain.",
+    "good": "It's done! Look at that soft, warm glow. Once you hold it, you won't want to put it down.",
+    "fail_or_idle": "My hand slipped and left a thin scratch. Guess this one's becoming a little pendant instead."
+  },
+  "zhang-chang-pu": {
+    "start": "Jade's on the table. I study the grain first, then make the first cut.",
+    "good": "This curve came out nice and smooth, and the jade's got its luster. I'm pretty pleased.",
+    "fail_or_idle": "My hand slipped and the cut went crooked. A perfectly good piece of jade chipped at the corner, and I just sigh and stare at it."
+  },
+  "zhang-ning": {
+    "start": "First I turn the jade around to see which way the grain runs, then I start cutting nice and slow.",
+    "good": "This lotus came out smooth and delicate. Even I can't bear to sell it.",
+    "fail_or_idle": "My hand slipped and a petal lost its corner. Guess I'll turn it into a round bead instead."
+  },
+  "zhao-furen-wu": {
+    "start": "I set the jade on the table, sketched the outline first, then picked up my little knife and carved away bit by bit.",
+    "good": "This magnolia is finished! The petals are paper-thin, and when you hold it up to the light, a faint green glow comes through.",
+    "fail_or_idle": "The blade slipped and shaved off a tiny corner. I stared at the jade and sighed. Guess I'll have to carve something else."
+  },
+  "zhen-jiang": {
+    "start": "Let me set the jade down steady first. I'm planning to carve a little pendant for my sister to keep in her chest.",
+    "good": "Look how finely this pattern came out. In the light it's so warm and smooth. Even I'm happy with it!",
+    "fail_or_idle": "The blade slipped and chipped the edge of the jade. Sigh, I'll have to carve something else out of this piece."
+  },
+  "zou-shi": {
+    "start": "I turned the jade over and over in my hands, then sketched a few faint lines on it first.",
+    "good": "This lotus came out so smooth and round—even the veins on the petals are crystal clear.",
+    "fail_or_idle": "My hand slipped and I cut too deep. Now there's a scar on the jade, so I'll have to rethink the whole design."
   }
 }
