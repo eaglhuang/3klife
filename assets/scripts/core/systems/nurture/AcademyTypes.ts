@@ -396,6 +396,10 @@ export interface AcademyStateSnapshot {
     rainbowLastTurn?: Partial<Record<AcademyStatKey, number>>;
     /** 本局已亮過幾次彩圈（上限與第 6 回合前保底用，PROG-2-11600）；缺值為 0 */
     rainbowTotalCount?: number;
+    /** 出遊遇到勁敵學府的互動紀錄（學府 id → 好感、敵意、相遇次數）；缺值＝舊存檔，視為空 */
+    rivalRecords?: Record<string, { bond: number; hostility: number; meetCount: number }>;
+    /** 出遊觸發、等下一個空檔掛成打斷點的連鎖段 id；缺值為無 */
+    outingChainPending?: string;
     /** 本局勁敵勝場所在回合（期中、期末各最多一筆；成就計數用）；缺值為空，舊存檔視為 0 勝 */
     rivalWinTurns?: number[];
     /** 本局食堂吃過的季節（成就計數用，去重）；缺值為空 */

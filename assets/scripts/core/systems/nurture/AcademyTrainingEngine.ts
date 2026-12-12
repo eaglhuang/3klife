@@ -75,6 +75,7 @@ import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
+import { settleOutingLinkage } from './AcademyOutingLinkage';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
 import {
@@ -444,6 +445,19 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     if (fatigueAct) state.academyFatigue = recordTurn(readAcademyFatigue(state.academyFatigue), fatigueAct);
     gimmick?.onTurnEnd(state, rng);
     endTurn(state, resonance, rng, gimmick);
+    mountOutingChainSegment(state);
+}
+
+/** 出遊觸發的連鎖段：回合收尾後沒有其他打斷點時，掛成季事件打斷點（彈窗）；有別的打斷點就留到下次。 */
+function mountOutingChainSegment(state: AcademyStateSnapshot): void {
+    const id = state.outingChainPending;
+    if (!id || state.graduated || state.pendingInterrupt) return;
+    const segment = findAcademyChainSegment(id);
+    state.outingChainPending = undefined;
+    if (!segment) return;
+    state.seasonEventPending = id;
+    state.pendingInterrupt = 'SEASON_EVENT';
+    state.interruptOptions = segment.options.map((o) => o.id);
 }
 
 // ---- 受傷／夏訓掛接（PROG-2-11471）：state.injury、state.summerCamp 缺值時全部不啟動 ----
@@ -659,6 +673,20 @@ function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecupe
         moodDelta = pick.moodDelta;
         eventRecord = { turn: state.currentTurn, titleKey: pick.titleKey, lineKey: pick.lineKey, placeKey: pick.placeKey };
         applyOutingEncounter(state, rootKey, pick.placeKey, clampMood(state.mood));
+        // 出遊事件帶的勁敵互動與連鎖段：結算寫回快照；連鎖段等回合收尾後掛成打斷點（彈窗）
+        const linked = settleOutingLinkage({
+            eventId: pick.id,
+            playerSchoolId: state.academyId,
+            seasonIndex: seasonIndexOf(state.currentTurn),
+            rivalRecords: state.rivalRecords,
+            chainTriggered: state.eventChainTriggered,
+            seasonEventDoneIds: state.seasonEventDoneIds,
+        });
+        state.rivalRecords = { ...linked.rivalRecords };
+        if (linked.chainSegmentId && state.eventChainTriggered) {
+            state.eventChainTriggered = [...linked.chainTriggered];
+            state.outingChainPending = linked.chainSegmentId;
+        }
     }
     state.energy = clampEnergy(state.energy + energyGain, state.energyMax);
     state.mood = clampMood(clampMood(state.mood) + moodDelta);

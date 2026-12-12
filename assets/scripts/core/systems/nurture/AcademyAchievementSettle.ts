@@ -64,6 +64,7 @@ export function academyRunCountersOf(snapshot: Readonly<AcademyStateSnapshot>): 
     return {
         chainCompletedCount,
         rivalWinCount: listLen(snapshot.rivalWinTurns),
+        rivalMeetCount: Object.values(snapshot.rivalRecords ?? {}).reduce((sum, r) => sum + count(r?.meetCount), 0),
         canteenSeasonCount: listLen(snapshot.canteenSeasonsEaten),
         breakthroughCount: count(snapshot.breakthroughCount),
         gambleBigWinCount: count(snapshot.gambleBigWinCount),

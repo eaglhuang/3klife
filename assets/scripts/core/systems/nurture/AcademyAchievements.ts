@@ -22,6 +22,7 @@ export type AcademyRunCounterKey =
     | 'termThemeCount'
     | 'canteenSeasonCount'
     | 'rivalWinCount'
+    | 'rivalMeetCount'
     | 'chainCompletedCount';
 
 export const ACADEMY_RUN_COUNTER_KEYS: readonly AcademyRunCounterKey[] = [
@@ -30,6 +31,7 @@ export const ACADEMY_RUN_COUNTER_KEYS: readonly AcademyRunCounterKey[] = [
     'termThemeCount',
     'canteenSeasonCount',
     'rivalWinCount',
+    'rivalMeetCount',
     'chainCompletedCount',
 ];
 
