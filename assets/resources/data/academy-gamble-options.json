@@ -310,5 +310,23 @@
         }
       }
     }
-  ]
+  ],
+  "narration": {
+    "bigSuccess": [
+      "ui.academy.gamble.narration.win.1",
+      "ui.academy.gamble.narration.win.2",
+      "ui.academy.gamble.narration.win.3",
+      "ui.academy.gamble.narration.win.4",
+      "ui.academy.gamble.narration.win.5",
+      "ui.academy.gamble.narration.win.6"
+    ],
+    "failure": [
+      "ui.academy.gamble.narration.lose.1",
+      "ui.academy.gamble.narration.lose.2",
+      "ui.academy.gamble.narration.lose.3",
+      "ui.academy.gamble.narration.lose.4",
+      "ui.academy.gamble.narration.lose.5",
+      "ui.academy.gamble.narration.lose.6"
+    ]
+  }
 }
