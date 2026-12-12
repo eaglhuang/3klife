@@ -113,6 +113,18 @@ import { GENERAL_HP_FLASH_SEC, generalHpDropped } from "../shared/GeneralHpFlash
 import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
+import { groundShadowAlphaByte, groundShadowPose } from "./UnitGroundShadowModel";
+
+/** 單位接地陰影登記（表現層）：依 root 離地高度縮放／淡化 shadows；general 另有自有材質以便淡化 */
+interface GroundShadowRig {
+  readonly root: Node;
+  readonly shadows: Node[];
+  readonly baseScales: Vec3[];
+  /** 僅武將持有：專屬 blob 材質，離場時銷毀；士兵共用材質，不逐一淡化 */
+  readonly ownedMaterial: Material | null;
+  lastScale: number;
+  lastAlpha: number;
+}
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
 import { keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
@@ -370,6 +382,8 @@ export class UnitRenderer extends Component {
   private readonly factionRingMaterials = new Map<Faction, Material>();
   /** 腳下圓形影子材質：士兵影子與通用影子參數相同，全體共用一顆（PROG-2-11276） */
   private readonly blobShadowMaterials = new KeyedMaterialCache<'blob', Material>(() => this.createBlobShadowMaterial());
+  /** 接地陰影登記表：key 為 unitId 或 `general:${faction}`；離場時 releaseGroundShadow 清除 */
+  private readonly groundShadows = new Map<string, GroundShadowRig>();
   /** 武將 heroine-toon 材質為本類自建，覆蓋或移除時釋放；原始資產材質不碰（PROG-2-11276） */
   private readonly ownedToonMaterials = new OwnedMaterialSet<Material>();
   private atkLossPool: BuffGainEffectPool | null = null;
@@ -566,6 +580,7 @@ export class UnitRenderer extends Component {
     this.unitViews.forEach((view, unitId) => {
       if (!activeIds.has(unitId) && !this.dyingUnits.has(unitId)) {
         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
+        this.releaseGroundShadow(unitId);
         view.worldNode.destroy();
         view.labelNode.destroy();
         this.spineUnits.remove(unitId);
@@ -961,6 +976,7 @@ export class UnitRenderer extends Component {
         services().material.releaseUnit(`${unitId}_body`);
         services().material.releaseUnit(`${unitId}_accent`);
         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
+        this.releaseGroundShadow(unitId);
         view.worldNode.destroy();
         view.labelNode.destroy();
         this.unitViews.delete(unitId);
@@ -1633,6 +1649,7 @@ export class UnitRenderer extends Component {
 
   lateUpdate(dt = 0): void {
     this.scheduler.update(dt);
+    this.applyGroundShadows();
     if (!this.uiRoot || !this.worldCamera) return;
     perfFrame();
     const tAll = perfBegin();
@@ -2402,7 +2419,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
 
   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）。 */
   private releaseOwnedMaterials(): void {
@@ -2412,6 +2429,48 @@ export class UnitRenderer extends Component {
     this.raftMaterial?.destroy();
     this.raftMaterial = null;
     this.ownedToonMaterials.releaseAll();
+  }
+
+  /** 登記一組接地陰影：記下靜止尺寸，之後依 root 離地高度縮放（武將另外淡化）。同 key 重登會先釋放舊的。 */
+  private registerGroundShadow(key: string, root: Node, shadows: Node[], ownedMaterial: Material | null): void {
+    this.releaseGroundShadow(key);
+    this.groundShadows.set(key, {
+      root,
+      shadows,
+      baseScales: shadows.map(n => n.scale.clone()),
+      ownedMaterial,
+      lastScale: 1,
+      lastAlpha: 1,
+    });
+  }
+
+  /** 離場清除接地陰影登記，並銷毀武將專屬材質（節點本身隨單位 worldNode 銷毀）。 */
+  private releaseGroundShadow(key: string): void {
+    const rig = this.groundShadows.get(key);
+    if (!rig) return;
+    this.groundShadows.delete(key);
+    rig.ownedMaterial?.destroy();
+  }
+
+  private releaseAllGroundShadows(): void {
+    Array.from(this.groundShadows.keys()).forEach(key => this.releaseGroundShadow(key));
+  }
+
+  /** 每幀依單位離地高度（worldNode 的 y）更新接地陰影；貼地時不做任何寫入。 */
+  private applyGroundShadows(): void {
+    this.groundShadows.forEach((rig, key) => {
+      if (!rig.root.isValid) { this.releaseGroundShadow(key); return; }
+      const pose = groundShadowPose(rig.root.position.y, this.unitHeight);
+      if (pose.scale === rig.lastScale && pose.alpha === rig.lastAlpha) return;
+      rig.lastScale = pose.scale;
+      rig.lastAlpha = pose.alpha;
+      rig.shadows.forEach((node, i) => {
+        if (!node.isValid) return;
+        const base = rig.baseScales[i];
+        node.setScale(base.x * pose.scale, base.y, base.z * pose.scale);
+      });
+      if (rig.ownedMaterial) rig.ownedMaterial.setProperty('mainColor', new Color(0, 0, 0, groundShadowAlphaByte(pose.alpha)));
+    });
   }
 
   /** 腳下圓形影子材質（builtin-unlit 半透明黑）。士兵影子與通用影子共用此參數。 */
@@ -2440,7 +2499,10 @@ export class UnitRenderer extends Component {
     shadowNode.setScale(new Vec3(0.28, 1.0, 0.22));
     const shadowMr = shadowNode.addComponent(MeshRenderer);
     shadowMr.mesh = this.discMesh ?? this.cubeMesh;
-    shadowMr.setSharedMaterial(this.blobShadowMaterials.get('blob'), 0);
+    // 武將用專屬材質，才能隨離地高度淡化（不影響共用的士兵陰影）
+    const generalShadowMaterial = this.createBlobShadowMaterial();
+    shadowMr.setSharedMaterial(generalShadowMaterial, 0);
+    this.registerGroundShadow(`general:${faction}`, worldNode, [shadowNode], generalShadowMaterial);
 
     const bodyNode = new Node("Body");
     bodyNode.layer = Layers.Enum.DEFAULT;
@@ -2503,6 +2565,7 @@ export class UnitRenderer extends Component {
     view.worldNode.destroy();
     view.labelNode.destroy();
     this.ownedToonMaterials.releaseMany(toonMats);
+    this.releaseGroundShadow(`general:${faction}`);
     this.generalViews.delete(faction);
   }
 
@@ -3886,6 +3949,7 @@ export class UnitRenderer extends Component {
       view.formationRoot.addChild(soldierShadow);
     });
 
+    this.registerGroundShadow(unit.id, view.worldNode, view.formationRoot.children.filter(c => c.name.startsWith("Shadow_")), null);
     view.usingTroopFormation = true;
     view.bodyNode.active = false;
     view.accentNode.active = false;
