@@ -18,8 +18,11 @@ import { skillArtBadge } from '../../../core/life/LifeSkillArtFallback';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import practiceGamesJson from '../../../../resources/data/life-practice-games.json';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
-import { parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/life/LifeSkillPracticeEngine';
-import type { LifeSkillPracticeConfig, PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
+import { computePracticeExp, parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/life/LifeSkillPracticeEngine';
+import type { LifeSkillPracticeConfig, PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
+import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
+import { LifeSkillPlayView } from './LifeSkillPlayView';
 import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeSave';
 import { services } from '../../../core/managers/ServiceLoader';
 import { grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
@@ -194,6 +197,10 @@ export class LifeSkillPracticePanel extends Component {
     /** 目前已載入台詞檔的技能（面板關閉時要離開）；loadSeq 用來丟掉過期的非同步載入 */
     private lineSkill: string | null = null;
     private loadSeq = 0;
+    /** 專屬玩法（有登錄的技能）：畫面與已玩秒數；沒登錄的技能沿用上面的舊機制 */
+    private playView: LifeSkillPlayView | null = null;
+    private playEntry: SkillPlayEntry | null = null;
+    private playElapsed = 0;
     /** 「關閉」鈕的文字（選項頁與結算頁各一個） */
     private readonly closeLbs: Label[] = [];
     /** 結算頁的技能彈出插圖：有圖顯示 Sprite，缺圖顯示文字徽章（預設底圖） */
@@ -462,6 +469,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     protected onDestroy(): void {
+        this.endPlay();
         this.releaseArt();
         this.leaveLines();
     }
@@ -492,6 +500,8 @@ export class LifeSkillPracticePanel extends Component {
             this.refreshQuota();
             return;
         }
+        const playEntry = findSkillPlay(key);
+        if (playEntry) { this.startPlay(playEntry, key); return; }
         const started = startPracticeRound(newPracticeRound(), game, setupOf(game));
         if (started.phase !== 'playing') return;
         this.state = started;
@@ -532,6 +542,37 @@ export class LifeSkillPracticePanel extends Component {
         }
         this.showPage('playing');
         this.refresh();
+    }
+
+    /** 專屬玩法：隱藏舊機制的控件，把玩法畫面掛在練習頁上；結束後走同一套結算 */
+    private startPlay(entry: SkillPlayEntry, key: string): void {
+        this.endPlay();
+        this.state = { ...newPracticeRound(), phase: 'playing', game: entry.def.expGame };
+        this.skillKey = key;
+        this.enterLines(key);
+        this.settled = false;
+        this.playEntry = entry;
+        this.playElapsed = 0;
+        this.titleLb.string = this.t(entry.def.nameKey);
+        this.hintLb.string = this.t(entry.def.hintKey);
+        for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
+        this.showPage('playing');
+        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.02, 0.94, 0.72], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+    }
+
+    private endPlay(): void {
+        if (this.playView) this.playView.destroy();
+        this.playView = null;
+        this.playEntry = null;
+    }
+
+    /** 專屬玩法結束：依玩法回報的成敗與加成，沿用該玩法指定的舊機制經驗結算 */
+    private settlePlay(entry: SkillPlayEntry, r: PlayResult): void {
+        if (this.settled) return;
+        const game = entry.def.expGame;
+        const result: PracticeResult = { game, outcome: r.outcome, bonusRatio: r.bonusRatio, exp: computePracticeExp(PRACTICE_CFG, game, r.outcome, r.bonusRatio) };
+        this.endPlay();
+        this.settleWith(result);
     }
 
     /** 主按鈕：斟茶為加水，其餘為點擊紅熱條。 */
@@ -594,6 +635,13 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     public update(dt: number): void {
+        if (this.playView && this.playEntry) {
+            if (this.page !== 'playing' || this.settled) return;
+            this.playElapsed += dt;
+            this.timerLb.string = `${Math.max(0, Math.ceil(this.playEntry.def.durationSec - this.playElapsed))}s`;
+            this.playView.tick(dt);
+            return;
+        }
         if (this.page !== 'playing' || this.state.phase !== 'playing') return;
         this.state = tickPracticeRound(this.state, dt);
         this.refresh();
@@ -637,7 +685,12 @@ export class LifeSkillPracticePanel extends Component {
         this.settled = true;
         const perf = practicePerformanceOf(this.state);
         if (!perf) return;
-        const result = resolvePractice(PRACTICE_CFG, perf, Math.random);
+        this.settleWith(resolvePractice(PRACTICE_CFG, perf, Math.random));
+    }
+
+    /** 寫回存檔並顯示結算（舊機制與專屬玩法共用） */
+    private settleWith(result: PracticeResult): void {
+        this.settled = true;
         const session = services().session;
         const skillId = this.skillKey;
         const out = session.applyLifeSkillPractice(this.generalId, skillId, result);
