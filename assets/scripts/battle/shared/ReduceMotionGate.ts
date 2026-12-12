@@ -94,6 +94,16 @@ export function calmParticleCount(n: number, reduceMotion: boolean): number {
     return Math.max(1, Math.round(n * REDUCE_MOTION_PARTICLE_COUNT_SCALE));
 }
 
+/** 入場滑入進度：減少動態時直接定位到終點（1），不滑入；關閉時照原進度。 */
+export function slideEnterProgress(progress: number, reduceMotion: boolean): number {
+    return reduceMotion ? 1 : progress;
+}
+
+/** 單位身上光暈的位移與縮放：減少動態時不飄升、不放大，停在原位靜態淡入淡出（PROG-2-12105）。 */
+export function unitGlowMotion(rise: number, reduceMotion: boolean): { rise: number; startScale: number; endScale: number } {
+    return reduceMotion ? { rise: 0, startScale: 1, endScale: 1 } : { rise, startScale: 0.85, endScale: 1.15 };
+}
+
 /** 戰法閃現（SSR／UR 半身立繪）演出計畫：減少動態時不滑入（直接定位）、暗帶透明度 ×0.4；淡入淡出與文字保留。 */
 export function tacticFlashPlan(reduceMotion: boolean, bandAlpha = 150): { slide: boolean; bandAlpha: number } {
     return { slide: !reduceMotion, bandAlpha: Math.round(reduceMotionFlashAlpha(bandAlpha, reduceMotion)) };

@@ -491,7 +491,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 大廳「學府」入口：有進行中的修業就直接回修業畫面，否則開入學畫面 */
     public async openFromMenu(): Promise<void> {
         this._deps.toast(this._t('enroll.loading'));
-        await this._hydrate();
+        try {
+            await this._hydrate();
+        } catch (err) {
+            // 讀取失敗（網路、存檔）：給玩家一句白話，不讓入口無聲卡住
+            console.warn('[AcademyFlow] 讀取學府資料失敗', err);
+            this._deps.toast(this._t('sess.err.generic'));
+            return;
+        }
         if (this._deps.isActive()) await this.openSession();
         else await this.openEnroll();
     }

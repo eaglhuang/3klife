@@ -10,7 +10,7 @@
  * Unity 對照：像一個共用的 Additive 材質 LineRenderer 池，每個特效只是池裡一格的計時與參數。
  */
 import { Color, Graphics, Node, gfx, isValid } from 'cc';
-import { decorativeFxEnabled, freezeFxTime, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
+import { calmParticleCount, decorativeFxEnabled, freezeFxTime, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
 
@@ -355,8 +355,10 @@ export class BattleJuiceFx {
         this.color.set(fc[0], fc[1], fc[2], 255 * fade * this.flashK);
         g.fillColor = this.color;
         const rot = s.prof === 'single' ? Math.PI / 2 : s.seed;
-        for (let i = 0; i < spec.rays; i++) {
-          const a = rot + i * Math.PI * 2 / spec.rays;
+        // 減少動態：光芒數量減半（PROG-2-12105），至少留 1 道
+        const rays = calmParticleCount(spec.rays, loadReduceMotionPref());
+        for (let i = 0; i < rays; i++) {
+          const a = rot + i * Math.PI * 2 / rays;
           const len = R * (s.prof === 'single' ? (i & 1 ? 1.3 : 2.6) : (i & 1 ? 1.4 : 2.2));
           const hw = R * 0.14;
           const ca = Math.cos(a), sa = Math.sin(a);
