@@ -368,6 +368,7 @@ export class BattleController {
     this.allyAid = null;
     this.allyAidArrived = false;
     this.allyAidUnits = [];
+    this.allyAidLanes = [];
     this.state.aiDifficulty = aiDifficulty;
     this.state.aiDuelAcceptThreshold = null;
     this.state.aiSpGainModifier = 1;
@@ -2453,6 +2454,10 @@ export class BattleController {
   /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
   private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
   private allyAidArrived = false;
+  /** 到場的路（1 起算，供診斷與提示） */
+  private allyAidLanes: number[] = [];
+  /** 盟軍狀態變動時通知畫面（盟軍列換字）；由 BattleScene 設定 */
+  public onAllyAidChanged: (() => void) | null = null;
   private allyAidUnits: TroopUnit[] = [];
 
   /** 設定本場盟軍援軍（需在 initBattle 之後呼叫）；到場時機與隊數見 ally-aid-battle-tuning.json */
@@ -2460,6 +2465,7 @@ export class BattleController {
     this.allyAid = config;
     this.allyAidArrived = false;
     this.allyAidUnits = [];
+    this.allyAidLanes = [];
   }
 
   /** 戰後結算要用的盟軍識別（沒有盟軍回 null） */
@@ -2468,6 +2474,10 @@ export class BattleController {
   }
 
   /** 戰場事實回報給戰後結算：援軍有沒有到場、到場後的狀態（全滅算受傷休養） */
+  public getAllyAidDebug(): { arrived: boolean; spawned: number; alive: number; lanes: number[] } {
+    return { arrived: this.allyAidArrived, spawned: this.allyAidUnits.length, alive: this.allyAidUnits.filter((u) => !u.isDead()).length, lanes: [...this.allyAidLanes] };
+  }
+
   public getAllyAidReport(): { deployed: boolean; status: AidAllyStatus } {
     const alive = this.allyAidUnits.filter((u) => !u.isDead()).length;
     return { deployed: this.allyAidArrived, status: allyAidStatusFromUnits(this.allyAidArrived, alive) };
@@ -2507,7 +2517,6 @@ export class BattleController {
     const cfg = this.allyAid;
     const tuning = loadAllyAidBattleTuning();
     if (!cfg || !isAllyArrivalDue(turn, this.allyAidArrived, tuning)) return;
-    this.allyAidArrived = true;
     const open: number[] = [];
     const playerCount = new Array<number>(GAME_CONFIG.GRID_LANES).fill(0);
     for (const [, unit] of this.state.units) {
@@ -2524,10 +2533,14 @@ export class BattleController {
       this.turnManager.markUnitDeployed(unit.id);
       this.allyAidUnits.push(unit);
     }
-    if (this.allyAidUnits.length > 0) {
-      const line = battleTr('battle.ally.arrived', '盟軍{0}的援兵趕到戰場！', cfg.generalName);
-      services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
-    }
+    // 一隊都沒生成（開放路為空）不算到場：下個回合再試，避免只標記 deployed 卻畫面沒有援軍（QA 12/13）
+    if (this.allyAidUnits.length === 0) return;
+    this.allyAidArrived = true;
+    this.allyAidLanes = lanes.map((lane) => lane + 1);
+    const line = battleTr('battle.ally.arrived_lanes', '盟軍{0}的援兵從第 {1} 路趕到戰場！', cfg.generalName, this.allyAidLanes.join('、'));
+    services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
+    // 列文字要在到場當下就換成「已到場」，不等下一次整頁刷新
+    this.onAllyAidChanged?.();
   }
   /** 教學戰已提醒過「沒人守」的路線（PROG-2-9349） */
   private readonly leakHintedLanes = new Set<number>();

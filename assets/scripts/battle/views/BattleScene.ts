@@ -648,6 +648,7 @@ export class BattleScene extends Component {
       if (battleParams.allyAid && !battleParams.tutorial) {
         this.ctrl?.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
         this.allyAidName = battleParams.allyAid.generalName;
+        if (this.ctrl) this.ctrl.onAllyAidChanged = () => this.refreshBattleViews();
         const canvas = this.getCanvasNode();
         if (canvas) {
           this.allyAidBar = new AllyAidBar();
@@ -815,7 +816,7 @@ export class BattleScene extends Component {
         appendLog: (text) => this.battleUIBridge?.qaAppendLog(text) ?? false,
         showTurnTip: (turn) => this.tutorialHint?.qaShowTurnTip(turn) ?? false,
         defeatGeneral: (unitId) => this.ctrl?.qaKillTroop(unitId) ?? false,
-        allyAidState: () => (this.ctrl && this.allyAidName ? { name: this.allyAidName, ...this.ctrl.getAllyAidReport(), turn: services().battle.getSnapshot().turn, bar: this.allyAidBar?.debugState() ?? null } : null),
+        allyAidState: () => (this.ctrl && this.allyAidName ? { name: this.allyAidName, ...this.ctrl.getAllyAidReport(), debug: this.ctrl.getAllyAidDebug(), turn: services().battle.getSnapshot().turn, bar: this.allyAidBar?.debugState() ?? null } : null),
         useWeatherItem: (item) => {
           const r = this.ctrl?.useWeatherItem(item as any);
           return r ? (r.ok ? 'ok' : (r.reason ?? 'not-ok')) : 'no-controller';
