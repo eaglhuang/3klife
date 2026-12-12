@@ -173,13 +173,29 @@ function isWhitelisted(relative: string, whitelist: string[]): boolean {
     });
 }
 
+/**
+ * 檔案行快取：每個 .ts 只讀一次，所有規則共用（原本每條規則各讀一次全部檔案，極慢）。
+ * 只有實際需要比對的檔案才會進快取（豁免清單內的檔案不讀）。
+ */
+type LineCache = Map<string, string[]>;
+
+function readLinesCached(file: string, cache: LineCache): string[] {
+    let lines = cache.get(file);
+    if (lines === undefined) {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        lines = fs.readFileSync(file, 'utf-8').split('\n');
+        cache.set(file, lines);
+    }
+    return lines;
+}
+
 function scanForRule(
     files: string[],
     rule: DeprecatedRule,
-    relativeBase: string
+    relativeBase: string,
+    cache: LineCache
 ): Violation[] {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require('fs') as typeof import('fs');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const path = require('path') as typeof import('path');
     const violations: Violation[] = [];
@@ -188,7 +204,7 @@ function scanForRule(
 
         if (isWhitelisted(relative, rule.whitelist)) continue;
 
-        const lines = fs.readFileSync(file, 'utf-8').split('\n');
+        const lines = readLinesCached(file, cache);
         lines.forEach((lineContent, idx) => {
             if (isCommentLine(lineContent)) return;  // 跳過純注解行
             if (matchesPattern(lineContent, rule.pattern)) {
@@ -224,9 +240,10 @@ export function createDeprecatedApiSuite(options: ScannerOptions): TestSuite {
         allFiles.push(...scanDirectory(root));
     }
 
+    const lineCache: LineCache = new Map();
     for (const rule of DEPRECATED_RULES) {
         suite.test(`[${rule.id}] 不應直接使用棄用 API`, () => {
-            const violations = scanForRule(allFiles, rule, relativeBase);
+            const violations = scanForRule(allFiles, rule, relativeBase, lineCache);
             if (violations.length > 0) {
                 const lines = violations.map(v => `  ${v.file}:${v.line} → ${v.content}`);
                 const patternStr = rule.pattern instanceof RegExp
