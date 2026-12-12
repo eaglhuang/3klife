@@ -6708,5 +6708,9 @@
   "ui.academy.season_event.SE_WINTER_HOT_POT.opt_2": "もう一鍋作って守る",
   "ui.academy.season_event.SE_WINTER_ICE_SLIDE.title": "池で氷滑りをする人",
   "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1": "一緒に滑って尻もち",
-  "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_2": "岸から声援を送る"
+  "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_2": "岸から声援を送る",
+  "life.street.chat.0": "今日は通りが賑やかだね。",
+  "life.street.chat.1": "茶館で一息つかない？",
+  "life.street.chat.2": "最近、何か面白い話はある？",
+  "life.street.chat.3": "散歩もいいね。いい天気だ。"
 }
