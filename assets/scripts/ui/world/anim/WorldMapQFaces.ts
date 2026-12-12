@@ -135,9 +135,10 @@ export class WorldMapFaces {
 
     /** 君主臉超過上限就釋放最久沒用的（代替臉與剛要載的不動）。 */
     private _evict(keepId: string): void {
-        const lords = [...this._slots.entries()].filter(
-            ([id]) => id !== keepId && !(STAND_IN_FACE_IDS as readonly string[]).includes(id),
-        );
+        const lords: [string, FaceSlot][] = [];
+        this._slots.forEach((slot, id) => {
+            if (id !== keepId && !(STAND_IN_FACE_IDS as readonly string[]).includes(id)) lords.push([id, slot]);
+        });
         const loaded = lords.length;
         if (loaded < MAX_LORD_CACHE) return;
         lords.sort((a, b) => a[1].lastUse - b[1].lastUse);
@@ -152,11 +153,11 @@ export class WorldMapFaces {
 
     /** 面板銷毀時釋放全部。 */
     public dispose(): void {
-        for (const [id, s] of this._slots) {
+        this._slots.forEach((s, id) => {
             s.frame?.destroy();
             s.tex?.destroy();
             if (s.img) resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
-        }
+        });
         this._slots.clear();
         this._requested = false;
     }
