@@ -122,5 +122,15 @@ export function createAcademyAchievementSettleSuite(): TestSuite {
         assert.equals(0, old.breakthroughCount);
     });
 
+    suite.test('家學層級與詞條數：houseLevel 參數與 affixIdsSeen 進 runCounters，缺值為 0', () => {
+        const snap = { affixIdsSeen: ['a', 'b', 'a'] } as unknown as AcademyStateSnapshot;
+        const c = academyRunCountersOf(snap, 3);
+        assert.equals(3, c.houseLearningLevel);
+        assert.equals(2, c.affixCollectCount);
+        const d = academyRunCountersOf({} as unknown as AcademyStateSnapshot);
+        assert.equals(0, d.houseLearningLevel);
+        assert.equals(0, d.affixCollectCount);
+    });
+
     return suite;
 }
