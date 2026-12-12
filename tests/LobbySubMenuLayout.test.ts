@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const { computeSubMenuLayout, SUB_MENU_BTN_W } = require('../assets/scripts/ui/core/LobbyCityHubController');
 
 export function createLobbySubMenuLayoutSuite(): TestSuite {
@@ -46,7 +47,7 @@ export function createLobbySubMenuLayoutSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 只在數量或節點變動時套用版面，並遞迴重新對齊 Widget', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         assert.isTrue(src.includes('applySubMenuLayout(subMenuNode, layout)'));
         assert.isTrue(src.includes('_cityHubSubMenuAppliedCount !== view.visibleSubCount'));
         assert.isTrue(src.includes('realign(child)'));
