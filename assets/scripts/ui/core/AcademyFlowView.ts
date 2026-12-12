@@ -420,7 +420,8 @@ export function enrollView(vm: Readonly<EnrollViewModel>, lookup: AcademyFlowTex
         texts[`acAcademyLabel${i}`] = entry.open
             ? t('enroll.academy_picked', name, biasText(lookup, entry.id))
             : t('enroll.academy_card', name, t('soon'));
-        enabled[`btnAcAcademy${i}`] = true;
+        // 尚未開放的學府鈕灰階停用（舊版仍可點、只彈 toast，新手分不出差別；新手報告 #9）
+        enabled[`btnAcAcademy${i}`] = entry.open;
     });
     for (let i = 0; i < ENROLL_MENTOR_BUTTONS; i++) {
         const slot = vm.mentors[i];
