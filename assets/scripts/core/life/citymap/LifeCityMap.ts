@@ -144,3 +144,15 @@ export function jumpToSpot(d: CityMapData, spotId: string): CityNavState {
 export function isPreparing(s: CitySpot): boolean {
     return s.status === 'preparing';
 }
+
+export type CitySpotAction = 'practice' | 'enter' | 'preparing';
+
+/**
+ * 按「前往」的行為：籌備中或場景還沒實作（canEnterScene 為 false）→ preparing，留在景點頁顯示提示；
+ * 場景可進且有技能可練 → practice（進場景後開練習面板）；可進但沒技能 → enter。
+ * 不碰美術，缺圖與否都不影響結果。
+ */
+export function resolveSpotAction(s: CitySpot | null, canEnterScene: boolean): CitySpotAction {
+    if (!s || isPreparing(s) || !canEnterScene) return 'preparing';
+    return s.skills.length > 0 ? 'practice' : 'enter';
+}

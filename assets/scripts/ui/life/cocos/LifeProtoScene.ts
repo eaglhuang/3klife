@@ -725,7 +725,10 @@ export class LifeProtoScene extends Component {
             if (this.node.getChildByName('LifeCityMapPanel')) return;
             LifeCityMapPanel.open(this.node, this.t, {
                 canEnter: (id) => !!this.registry.getScene(id),
-                onEnter: (id) => this.enterScene(id),
+                onEnter: (id, action) => {
+                    this.enterScene(id);
+                    if (action === 'practice') this.openSkillPractice();
+                },
             }, () => undefined);
         });
         this.btnCityMap = btn;

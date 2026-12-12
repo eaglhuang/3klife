@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    applyOverrides, enterDistrict, enterSpot, isPreparing, jumpToSpot, navBack, navStart,
+    applyOverrides, enterDistrict, enterSpot, findSpot, isPreparing, jumpToSpot, navBack, navStart, resolveSpotAction,
     spotsInDistrict, spotsOfSkill, validateCityMap,
 } from '../assets/scripts/core/life/citymap/LifeCityMap';
 import type { CityMapData } from '../assets/scripts/core/life/citymap/LifeCityMap';
@@ -56,6 +56,17 @@ export function createLifeCityMapSuite(): TestSuite {
         assert.equals('wild_water', jumpToSpot(city, 'out_river').districtId);
         const o = applyOverrides({ ...city, overrides: { mkt_inn: { name: '改名客棧' } } });
         assert.equals('改名客棧', o.spots.find(s => s.id === 'mkt_inn')!.name);
+    });
+
+    suite.test('前往行為：籌備中或場景未實作只提示，不拋錯；缺圖不影響', () => {
+        const prep = city.spots.find(isPreparing)!;
+        assert.equals('preparing', resolveSpotAction(prep, true));
+        assert.equals('preparing', resolveSpotAction(findSpot(city, 'not_exist'), true));
+        const open = city.spots.find(s => !isPreparing(s) && s.skills.length > 0)!;
+        assert.equals('practice', resolveSpotAction(open, true));
+        assert.equals('preparing', resolveSpotAction(open, false));
+        const noSkill = city.spots.find(s => !isPreparing(s) && s.skills.length === 0)!;
+        assert.equals('enter', resolveSpotAction(noSkill, true));
     });
 
     return suite;

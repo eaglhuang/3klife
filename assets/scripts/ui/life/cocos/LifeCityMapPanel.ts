@@ -5,13 +5,13 @@
  * 缺美術時用色塊占位；status:'preparing' 的景點顯示「籌備中」，仍可點進景點頁。
  * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
  */
-import { _decorator, Color, Component, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Color, Component, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
 import {
-    districtsOfWorld, enterDistrict, enterSpot, findSpot, isPreparing, navBack, navStart, spotsInDistrict,
+    districtsOfWorld, enterDistrict, enterSpot, findSpot, isPreparing, navBack, navStart, resolveSpotAction, spotsInDistrict,
 } from '../../../core/life/citymap/LifeCityMap';
-import type { CityMapData, CityNavState, CitySpot } from '../../../core/life/citymap/LifeCityMap';
+import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
@@ -32,8 +32,8 @@ interface Area { l: number; r: number; t: number; b: number }
 export interface CityMapHost {
     /** 該場景是否能真的切過去（生活層服務認得且有圖） */
     canEnter(sceneId: string): boolean;
-    /** 點「前往」：宿主切場景 */
-    onEnter(sceneId: string): void;
+    /** 點「前往」：宿主切場景；action 為 practice 時再開該場景的練習面板 */
+    onEnter(sceneId: string, action: CitySpotAction): void;
 }
 
 const { ccclass } = _decorator;
@@ -50,6 +50,8 @@ export class LifeCityMapPanel extends Component {
     private h = 720;
     private skillNames: Record<string, string> = {};
     private artPath = '';
+    private artSprite: Sprite | null = null;
+    private tipLabel: Label | null = null;
     private artToken = 0;
 
     /** 以中心點定位（LifeUiKit 的節點錨點在左下角，placeBox 吃的是左下角座標）。 */
@@ -61,10 +63,14 @@ export class LifeCityMapPanel extends Component {
         this.releaseArt();
     }
 
+    /**
+     * 換頁或關閉時先把占位圖的 spriteFrame 拆掉，避免渲染階段讀到已釋放的貼圖（Simple.updateUVs 崩潰）。
+     * 場景底圖與 LifeProtoScene 共用同一份 resources 快取，這裡不 release，交給場景切換時釋放。
+     */
     private releaseArt(): void {
         this.artToken++;
-        if (!this.artPath) return;
-        resources.release(this.artPath, SpriteFrame);
+        if (this.artSprite && this.artSprite.isValid) this.artSprite.spriteFrame = null;
+        this.artSprite = null;
         this.artPath = '';
     }
 
@@ -210,11 +216,23 @@ export class LifeCityMapPanel extends Component {
             this.label(this.content, `${this.tr('life.citymap.skills', '可練技能')}：${names}`, 22, C_TEXT, cx, y, a.r - a.l, 40);
         }
         if (this.host.canEnter(s.sceneId)) {
-            this.button('Enter', C_BTN, this.tr('life.citymap.enter', '前往'), cx, a.b + 20, 220, 64, () => {
-                this.onClose();
-                this.host.onEnter(s.sceneId);
-            });
         }
+        this.tipLabel = null;
+        this.button('Enter', C_BTN, this.tr('life.citymap.enter', '前往'), cx, a.b + 20, 220, 64, () => {
+            const act = resolveSpotAction(s, this.host.canEnter(s.sceneId));
+            if (act === 'preparing') {
+                if (!this.tipLabel) {
+                    const box = newUiNode('Tip', this.content);
+                    this.put(box, cx, a.b + 80, a.r - a.l, 36);
+                    this.tipLabel = makeLabel(box, 'Text', 22, C_GOLD);
+                    fitLabel(this.tipLabel, a.r - a.l, 36, 8);
+                }
+                this.tipLabel.string = this.tr('life.citymap.preparing', '籌備中');
+                return;
+            }
+            this.onClose();
+            this.host.onEnter(s.sceneId, act);
+        });
     }
 
     /** 場景圖存在就貼上，缺圖保留色塊占位；換頁時由 releaseArt 釋放。 */
@@ -224,12 +242,11 @@ export class LifeCityMapPanel extends Component {
         const token = ++this.artToken;
         resources.load(path, SpriteFrame, (err, frame) => {
             if (err || !frame) return;
-            if (!this.isValid || !box.isValid || token !== this.artToken) {
-                resources.release(path, SpriteFrame);
-                return;
-            }
+            if (!this.isValid || !box.isValid || token !== this.artToken) return;
             this.artPath = path;
-            const sp = box.getComponent(Sprite)!;
+            const sp = box.getComponent(Sprite);
+            if (!sp) return;
+            this.artSprite = sp;
             sp.spriteFrame = frame;
             sp.color = new Color(255, 255, 255, 255);
         });
