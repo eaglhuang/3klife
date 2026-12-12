@@ -54,7 +54,15 @@ export type VectorShapeId =
     | 'massage_back' | 'sore_spot'
     | 'goods_basket' | 'goods' | 'coin_stack' | 'stall_table' | 'street_wall'
     | 'customer' | 'shout_bubble'
-    | 'relic' | 'magnifier' | 'seal_mark';
+    | 'relic' | 'magnifier' | 'seal_mark'
+    // 武藝與樂舞（第 6 組）
+    | 'scarecrow' | 'thrust_flash' | 'spear' | 'wrestle_ring' | 'wrestler' | 'dust_puff' | 'action_cue'
+    | 'staff_rod' | 'attack_cue' | 'dagger' | 'moving_board' | 'blade_trail'
+    | 'sword_blade' | 'dir_cue' | 'beat_line' | 'sword_glow'
+    | 'flute_pipe' | 'pitch_bar' | 'music_sheet' | 'music_note'
+    | 'drum' | 'drumstick' | 'shockwave'
+    | 'voice_wave' | 'song_curve' | 'lyric_card' | 'crack_burst'
+    | 'puppet' | 'string_line';
 
 export type ArtSource = 'existing' | 'vector';
 

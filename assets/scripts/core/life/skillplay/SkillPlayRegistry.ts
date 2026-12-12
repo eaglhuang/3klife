@@ -49,6 +49,15 @@ import { MASSAGE_ENTRY } from './games/MassagePlay';
 import { TRADE_ENTRY } from './games/TradingPlay';
 import { STALL_ENTRY } from './games/StreetStallPlay';
 import { APPRAISE_ENTRY } from './games/AppraisalPlay';
+import { SPEAR_ENTRY } from './games/SpearDrillPlay';
+import { WRESTLE_ENTRY } from './games/WrestlingPlay';
+import { STAFF_ENTRY } from './games/StaffPlay';
+import { DAGGER_ENTRY } from './games/DaggerPlay';
+import { SWORD_ENTRY } from './games/SwordDancePlay';
+import { FLUTE_ENTRY } from './games/FlutePlay';
+import { DRUM_ENTRY } from './games/DrummingPlay';
+import { SING_ENTRY } from './games/SingingPlay';
+import { PUPPET_ENTRY } from './games/PuppetryPlay';
 
 const ENTRIES: readonly SkillPlayEntry[] = [
     TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
@@ -58,7 +67,8 @@ const ENTRIES: readonly SkillPlayEntry[] = [
     BEE_ENTRY, FORAGE_ENTRY, STAR_ENTRY, FERRY_ENTRY, POETRY_ENTRY, DIVINATION_ENTRY,
     CALLIGRAPHY_ENTRY, RIDDLES_ENTRY, PAINTING_ENTRY, SEAL_ENTRY, STORY_ENTRY, HERBAL_ENTRY,
     ACU_ENTRY, BONE_ENTRY, MIDWIFE_ENTRY, MASSAGE_ENTRY, TRADE_ENTRY, STALL_ENTRY,
-    APPRAISE_ENTRY,
+    APPRAISE_ENTRY, SPEAR_ENTRY, WRESTLE_ENTRY, STAFF_ENTRY, DAGGER_ENTRY, SWORD_ENTRY,
+    FLUTE_ENTRY, DRUM_ENTRY, SING_ENTRY, PUPPET_ENTRY,
 ];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 
