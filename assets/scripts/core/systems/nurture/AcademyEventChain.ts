@@ -2,7 +2,7 @@
  * AcademyEventChain — 學府跨季連鎖事件（純邏輯，不依賴 cc）。
  *
  * - 資料：assets/resources/data/academy-event-chains.json（6 條連鎖，每條 2～3 段）。
- * - 規則：第 1 段只看季節（有前置事件的連鎖，前置未發生前整條不開頭）；第 N 段要前一段已觸發、距前一段至少 minSeasonGap 季，且季節符合。
+ * - 規則：第 1 段要季節符合，且連鎖的前置事件都已發生（有前置的連鎖，前置未發生前整條不開頭）；第 N 段只要前一段已觸發、距前一段至少 minSeasonGap 季，且季節符合（續段不再重查前置）。
  * - 輸入是存檔裡已觸發的鏈段（段 id 與觸發時的季序）；輸出是下一段可觸發的事件，不改存檔。
  * - 尚未接入 AcademyFlowController 或畫面。
  */
@@ -54,11 +54,15 @@ export function getAcademyEventChains(): readonly AcademyEventChainDef[] {
     return CHAINS;
 }
 
+const SEGMENT_IDS = new Set<string>(CHAINS.flatMap((c) => c.segments.map((s) => s.id)));
+
 /**
  * 目前季序下，所有可觸發的鏈段（依 JSON 順序）。
  * 已觸發過的段不再出現；已觸發的段若不在資料裡（舊存檔）直接忽略。
- * 連鎖有 prerequisiteEventIds 時，整條連鎖要等所有前置都發生過才會開頭：
+ * 連鎖有 prerequisiteEventIds 時，只擋第 1 段：要等所有前置都發生過才會開頭。
  * 前置可以是本局季事件歷史（seasonEventDoneIds）裡的 SE_* id，或已觸發的連鎖段 id。
+ * seasonEventDoneIds 為 undefined（舊存檔沒有此欄位）時無從判斷 SE_* 是否發生，視為已滿足，舊檔的連鎖照常開頭；
+ * 傳空陣列則代表本局確實沒有任何季事件。
  */
 export function availableAcademyChainEvents(
     triggered: readonly AcademyEventChainTriggered[] | undefined,
@@ -69,20 +73,23 @@ export function availableAcademyChainEvents(
     const done = new Map<string, number>();
     for (const t of triggered ?? []) done.set(t.segmentId, t.seasonIndex);
     const happened = new Set<string>(seasonEventDoneIds ?? []);
+    const historyUnknown = seasonEventDoneIds === undefined;
+    const prereqMet = (ref: string): boolean => (SEGMENT_IDS.has(ref) ? done.has(ref) : happened.has(ref) || historyUnknown);
     const season = Math.floor(seasonIndex) % SEASONS_PER_YEAR;
     const result: AcademyEventChainPick[] = [];
     for (const chain of CHAINS) {
-        const prereqs = chain.prerequisiteEventIds ?? [];
-        if (!prereqs.every((ref) => happened.has(ref) || done.has(ref))) continue;
+        const prereqsMet = (chain.prerequisiteEventIds ?? []).every(prereqMet);
         for (let i = 0; i < chain.segments.length; i++) {
             const seg = chain.segments[i];
             if (done.has(seg.id)) continue;
-            if (seg.season !== season) break;
-            if (i > 0) {
+            if (i === 0) {
+                if (!prereqsMet) break;
+            } else {
                 const prevAt = done.get(chain.segments[i - 1].id);
                 if (prevAt === undefined) break;
                 if (seasonIndex < prevAt + (seg.minSeasonGap ?? 1)) break;
             }
+            if (seg.season !== season) break;
             result.push({ ...seg, chainId: chain.id });
             break;
         }
