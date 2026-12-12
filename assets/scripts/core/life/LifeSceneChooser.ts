@@ -11,6 +11,7 @@
 import { createLifeRngFor, seasonOfQuarter, slotOfSeq } from './LifeClock';
 import type { LifeRng } from './LifeClock';
 import { energySceneMul } from './LifeEnergy';
+import { EARLY_SLOT_FIT, effectiveChronotype } from './GeneralPrefsWire';
 import { activeFactorRules, baseAffinity, factorAdjustForScene, resolveProfile } from './LifeFactors';
 import type {
     LifeChoice, LifeChooseContext, LifeData, LifeFactorsFile, LifeGeneralState, LifeSceneDef,
@@ -43,8 +44,9 @@ export function scoreScenes(ctx: LifeChooseContext): LifeSceneScore[] {
     const season = seasonOfQuarter(ctx.quarter);
     const profile = resolveProfile(data.profiles, state.generalId);
     const active = activeFactorRules(state, factors, season);
-    const nightOwl = profile.chronotype === 'night';
-    const chronoTable = factors.chronotypeSlotFit[profile.chronotype] || {};
+    const chrono = effectiveChronotype(data.prefs, state.generalId, profile.chronotype);
+    const nightOwl = chrono === 'night';
+    const chronoTable = (chrono === 'early' ? EARLY_SLOT_FIT : factors.chronotypeSlotFit[chrono]) || {};
     const chronoFit = chronoTable[String(slot)] !== undefined ? chronoTable[String(slot)] : 1;
     const recent = state.recentScenes || [];
     const stay = 1 + profile.stubbornness / 100;
@@ -137,7 +139,7 @@ export function maybeAdjacentMove(ctx: LifeChooseContext, currentSceneId: string
     const cur = data.scenes.scenes.find(s => s.id === currentSceneId);
     if (!cur) return currentSceneId;
     const slot = slotOfSeq(ctx.slotSeq);
-    const nightOwl = resolveProfile(data.profiles, state.generalId).chronotype === 'night';
+    const nightOwl = effectiveChronotype(data.prefs, state.generalId, resolveProfile(data.profiles, state.generalId).chronotype) === 'night';
     const occupants = ctx.occupants || {};
     const ids = cur.adjacent && cur.adjacent.length > 0
         ? cur.adjacent
