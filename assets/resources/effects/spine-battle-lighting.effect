@@ -1,0 +1,195 @@
+// 戰場 Q 版共用 Spine 光影（武將、小兵、馬匹共用一份材質）。
+// 規格：docs/battle-chibi-q-lighting-shader-spec.md（grok/battle-q-lighting-spec-r1 @ b7dc859f）§2～§6；
+// 說明與接法：docs/battle-q-lighting-shader.md；CPU 端同式數學：assets/scripts/battle/shared/BattleLightingMath.ts。
+//
+// 以 spine-hit-flash.effect（= builtin-spine + 頂點 z 閃白）為底，閃白功能完整保留：
+//   - 頂點 z ≥ 0（舊格式）：z 就是閃白強度 0～1，漸層關閉、只做全域調色 → 直接替換 spine-hit-flash 也不會壞。
+//   - 頂點 z < 0（新格式）：z = -(1 + packed/2^23)，packed = flash(5) | size(2)<<5 | qx(8)<<7 | qy(8)<<15，
+//     解出單位參考點（bounds 底部中心，世界座標）＋高度等級＋閃白。Skeleton.enableBatch 時頂點 z = 節點世界 z，
+//     所以每個單位的資料跟著頂點走，所有骨架仍共用一份材質、合成同一批（不靠逐實例 uniform）。
+// 漸層只用「頂點世界座標 - 單位參考點」，與骨架 scaleX 無關 → 翻面不顛倒。
+//
+// 宏：
+//   SPINE_PMA   必須與 sp.Skeleton.premultipliedAlpha 一致（引擎依此選 blend 因子，且 wasm 會把頂點色 rgb 乘 alpha）。
+//   ATLAS_PMA   圖集貼圖本身已預乘（atlas 檔 pma: true）。
+//   USE_RIM_EDGE  shader 內偵測 alpha 邊緣畫亮邊（多 4 次取樣；低階機可關）。
+// Multiply 陰影片：Cocos spine-4.2 對 Multiply 槽固定用 src=DST_COLOR、dst=ONE_MINUS_SRC_ALPHA（不看 pma），
+// 正確結果需要 premultiplied 的 src.rgb。控制器把 multiply 材質實例的 u_shade.w 設 1，這裡一律輸出 premultiplied，
+// 所以 straight-alpha 圖集＋premultipliedAlpha=false 時陰影片也不會變亮。
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: battle-light-vs:vert
+      frag: battle-light-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        alphaThreshold: { value: 0.5 }
+        u_refGrid: { value: [0, 0, 8, 8] }
+        u_refSize: { value: [180, 120, 0, 0] }
+        u_ambient: { value: [1, 1, 1, 1] }
+        u_grade: { value: [1, 1, 0, 0] }
+        u_shade: { value: [0, 0.5, 0.5, 0] }
+        u_rim: { value: [1, 1, 1, 0] }
+        u_rimTexel: { value: [0.0015, 0.0015, 0, 0] }
+}%
+
+CCProgram battle-light-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 v_light;
+  out vec2 uv0;
+  // x：水平相對位置 2(x-refX)/W（未夾，畫面左為負）；y：(y-refY)/H（未夾）；z：漸層開關；w：閃白強度
+  out vec4 v_ref;
+
+  #if TWO_COLORED
+    in vec4 a_color2;
+    out vec4 v_dark;
+  #endif
+
+  uniform LightingVS {
+    vec4 u_refGrid;  // originX, originY, stepX, stepY（參考點量化格，世界座標）
+    vec4 u_refSize;  // 基準高度, 基準寬度（世界 px）, -, -
+  };
+
+  vec4 vert () {
+    // z 只拿來帶資料，不當深度（depthTest 關），投影前歸零，避免大小 z 影響裁切
+    vec4 pos = vec4(a_position.xy, 0.0, 1.0);
+
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+      v_ref = vec4(0.0, 0.5, 0.0, 0.0);
+    #else
+      float z = a_position.z;
+      v_ref = vec4(0.0, 0.5, 0.0, clamp(z, 0.0, 1.0));
+      if (z < 0.0) {
+        float packed = floor((-z - 1.0) * 8388608.0 + 0.5);
+        float flashQ = mod(packed, 32.0);
+        float rest = floor(packed / 32.0);
+        float sizeIdx = mod(rest, 4.0);
+        rest = floor(rest / 4.0);
+        float qx = mod(rest, 256.0);
+        float qy = floor(rest / 256.0);
+        float s = pow(4.0 / 3.0, sizeIdx - 1.0);
+        vec2 ref = u_refGrid.xy + vec2(qx, qy) * u_refGrid.zw;
+        vec2 size = max(u_refSize.yx * s, vec2(1e-4)); // (寬, 高)
+        v_ref.x = 2.0 * (pos.x - ref.x) / size.x;
+        v_ref.y = (pos.y - ref.y) / size.y;
+        v_ref.z = 1.0;
+        v_ref.w = flashQ / 31.0;
+      }
+    #endif
+
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+
+    v_light = a_color;
+    #if SPINE_PMA
+      // wasm 在 premultipliedAlpha=true 時把頂點 rgb 乘上 alpha；還原成 straight，後面統一在 straight 空間調色
+      v_light.rgb /= max(a_color.a, 1.0 / 255.0);
+    #endif
+    #if TWO_COLORED
+      v_dark = a_color2;
+      #if SPINE_PMA
+        v_dark.rgb /= max(a_color.a, 1.0 / 255.0);
+      #endif
+    #endif
+
+    return pos;
+  }
+}%
+
+CCProgram battle-light-fs %{
+  precision highp float;
+  #include <builtin/internal/alpha-test>
+
+  in vec4 v_light;
+  #if TWO_COLORED
+    in vec4 v_dark;
+  #endif
+  in vec2 uv0;
+  in vec4 v_ref;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+
+  uniform LightingFS {
+    vec4 u_ambient;   // rgb 環境色, a 亮度
+    vec4 u_grade;     // 對比, 飽和度, lightDirX, 水平光強度
+    vec4 u_shade;     // 上亮下暗, 陰影深淺, 陰影基準(0.5), 陰影片旗標（multiply 實例 = 1，由控制器逐實例寫）
+    vec4 u_rim;       // rgb 亮邊色, a 亮邊強度
+    vec4 u_rimTexel;  // xy 亮邊取樣偏移（uv）
+  };
+
+  vec4 frag () {
+    vec4 tex = texture(cc_spriteTexture, uv0);
+    float a = tex.a * v_light.a;
+    vec3 t = tex.rgb;
+    #if ATLAS_PMA
+      t /= max(tex.a, 1e-4);
+    #endif
+
+    vec3 col;
+    #if TWO_COLORED
+      // tint black（straight 形式）：dark.rgb 為 0 的槽等同 t * light
+      col = (1.0 - t) * v_dark.rgb + t * v_light.rgb;
+    #else
+      col = t * v_light.rgb;
+    #endif
+
+    // ── 陰影片（multiply 槽）：深淺跟 u_shadowStrength 走，一律輸出 premultiplied（multiply 因子的正確輸入）──
+    if (u_shade.w > 0.5) {
+      float k = clamp(u_shade.y / max(u_shade.z, 1e-4), 0.0, 2.0);
+      float pa = clamp(a * k, 0.0, 1.0);
+      return vec4(col * pa, pa);
+    }
+
+    // ── 世界座標漸層（翻面不顛倒）──
+    float sx = clamp(v_ref.x, -1.0, 1.0);          // 畫面左 -1、右 +1
+    float ry = clamp(v_ref.y, 0.0, 1.0);           // 腳 0、頭 1
+    float gH = u_grade.z * sx * u_grade.w;         // lightDirX < 0 → 左亮
+    float gV = (ry - 0.5) * 2.0 * u_shade.x;       // 上亮下暗
+    col *= 1.0 + (gH + gV) * v_ref.z;
+
+    // ── 全域調色：環境色 → 亮度 → 對比 → 飽和度 ──
+    col *= u_ambient.rgb * u_ambient.a;
+    col = (col - 0.5) * u_grade.x + 0.5;
+    float l = dot(col, vec3(0.299, 0.587, 0.114));
+    col = clamp(mix(vec3(l), col, u_grade.y), 0.0, 1.0);
+
+    // ── 亮邊：在調色之後疊，夜晚冷色月光亮邊才不會被壓暗 ──
+    #if USE_RIM_EDGE
+      vec2 d = u_rimTexel.xy;
+      float an = 0.25 * (texture(cc_spriteTexture, uv0 + vec2(d.x, 0.0)).a + texture(cc_spriteTexture, uv0 - vec2(d.x, 0.0)).a
+                       + texture(cc_spriteTexture, uv0 + vec2(0.0, d.y)).a + texture(cc_spriteTexture, uv0 - vec2(0.0, d.y)).a);
+      float edge = clamp((tex.a - an) * 1.6, 0.0, 1.0) * step(0.02, tex.a);
+      col = mix(col, u_rim.rgb, edge * u_rim.a);
+    #endif
+
+    // ── 閃白（PROG-2-9412 行為不變：剪影形狀往純白混，保留透明度）──
+    col = mix(col, vec3(1.0), clamp(v_ref.w, 0.0, 1.0));
+
+    vec4 o = vec4(col, a);
+    #if SPINE_PMA
+      o.rgb *= a;
+    #endif
+    ALPHA_TEST(o);
+    return o;
+  }
+}%
