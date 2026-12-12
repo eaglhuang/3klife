@@ -4,6 +4,8 @@
  * 鎖住：非 QA 模式完全不掛（不碰 target）；QA 模式掛齊六個；預設陣容含雙方騎兵；
  * 參數整理不丟例外；掛鉤只轉呼叫場景實作。
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     QA_BATTLE_HOOK_NAMES,
@@ -111,6 +113,11 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.isTrue(calls.includes('hit:u1:charge') && calls.includes('hit:u1:generic'));
         assert.equals('slash', normalizeQaHitStyle('slash'));
         assert.equals(null, normalizeQaHitStyle('x'));
+    });
+
+    suite.test('listUnits 讀出武將代號：武將單位 generalId 來自 templateId（原始碼契約）', () => {
+        const src = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
+        assert.contains(src, 'generalId: u.templateId ?? null');
     });
 
     suite.test('盟軍診斷掛鉤：QA 模式掛上 __qaAllyAidState 並回傳處理器結果（PROG-2-12200）', () => {

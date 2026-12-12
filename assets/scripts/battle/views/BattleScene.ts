@@ -800,7 +800,8 @@ export class BattleScene extends Component {
       installQaBattleHooks(g, g?.window?.location?.search, {
         spawnTroop: (faction, troop, lane, depth) => this.ctrl?.qaSpawnTroop(faction as Faction, troop, lane, depth) ?? null,
         listUnits: () => ({
-          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, lane: u.lane, depth: u.depth, hp: u.currentHp })),
+          // generalId：武將單位的武將代號（GeneralUnit.templateId），小兵為 null，方便 QA 指定武將
+          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, generalId: u.templateId ?? null, name: u.name ?? null, lane: u.lane, depth: u.depth, hp: u.currentHp })),
           views: this.unitRenderer?.qaViewUnitIds?.() ?? [],
         }),
         castUltimate: (generalId, faction, effectKey) => this.battleUIBridge?.qaPlayUltimate(generalId, faction as Faction, effectKey) ?? null,
