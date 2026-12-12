@@ -1,0 +1,102 @@
+{
+  "id": "academy-tactic-replace-default",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "academy.tacticreplace.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "#000000",
+      "alpha": 160
+    },
+    "academy.tacticreplace.panel.bg": {
+      "kind": "color-rect",
+      "color": "#E2CFA6",
+      "alpha": 255
+    },
+    "academy.tacticreplace.bar.bg": {
+      "kind": "color-rect",
+      "color": "#3B2A17",
+      "alpha": 255
+    },
+    "academy.tacticreplace.card.bg": {
+      "kind": "color-rect",
+      "color": "#FFFDF5",
+      "alpha": 255
+    },
+    "academy.tacticreplace.row.bg": {
+      "kind": "color-rect",
+      "color": "#F3E8CC",
+      "alpha": 255
+    },
+    "academy.tacticreplace.giveup.bg": {
+      "kind": "color-rect",
+      "color": "#8A2424",
+      "alpha": 255
+    },
+    "academy.tacticreplace.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 48,
+      "lineHeight": 62,
+      "color": "#F4E3B5",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.tacticreplace.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#6B5530",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "academy.tacticreplace.label.section": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#8A6A2E",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.tacticreplace.label.newName": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 40,
+      "lineHeight": 52,
+      "color": "#4A3414",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.tacticreplace.label.rowName": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "#4A3414",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "academy.tacticreplace.label.giveUp": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 42,
+      "color": "#F4E3B5",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    }
+  }
+}

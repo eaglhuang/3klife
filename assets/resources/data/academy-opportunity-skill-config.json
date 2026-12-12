@@ -6,5 +6,11 @@
     "common": 5,
     "rare": 3,
     "epic": 1
+  },
+  "_rarityNote": "候選稀有度由學府檔位對照（academy-tactic-tiers.json 的 tiers 值）映射；不用戰法庫 rarityAccess。",
+  "rarityByTier": {
+    "small": "common",
+    "medium": "rare",
+    "large": "epic"
   }
 }

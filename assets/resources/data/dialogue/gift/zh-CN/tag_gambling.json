@@ -1,0 +1,1730 @@
+{
+ "guan-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博非君子所为，关某向来不沾，这东西你拿走吧。",
+    "骰子牌九这类玩意儿，关某看着就心烦，别在我面前晃。"
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，咱们举事是为了天下百姓，不该拿来消遣。",
+    "骰子一掷全凭运气，我更信人心，这份心意我收下，东西收回去吧。"
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，打仗靠的是本事，不是运气。",
+    "牌九我玩不来，还是多练几招枪法实在。"
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "俺不爱赌，输赢全靠天意，俺还是喜欢真刀真枪。",
+    "这骰子看着花哨，俺没那耐心玩，拿去给别人吧。"
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不便沾这些赌具，传出去于名声不好。",
+    "这类东西还是别放在府里，免得下人学坏了。"
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "本宫向来不碰赌具，还是拿去别处吧。",
+    "输赢之事最是磨人，本宫不喜，谢你一番心意。"
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，朝中事务已够烦心，哪有闲工夫玩这个。",
+    "这种东西最易误事，你还是拿回去吧。"
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不太懂，也不想学，你还是送给别人吧。",
+    "骰子这类东西我看着就乱，放回去吧，谢谢。"
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具……我从不接触这些，还是请你收回去吧。",
+    "府里的人若见了这些，怕要学坏，不如不留。"
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "本宫不爱这些赌具，拿去别处吧，谢你的好意。",
+    "输赢之间最是伤神，本宫可不想沾染。"
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，治国讲的是法度，不是侥幸。",
+    "这东西拿来无用，还是留给好赌之人吧。"
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，守城要靠纪律，哪能靠骰子。",
+    "这些东西我不懂也不想懂，拿去吧。"
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "人家不爱这些赌具，看着心里不踏实呢，拿走吧。",
+    "输赢的事太吵了，人家还是喜欢安静些。"
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博于事无益，我不取，还请收回。",
+    "此物于治政无用，你另作他用吧。"
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，行军打仗讲的是章法，不是运气。",
+    "这东西拿来无益，还请收回吧。"
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具啊，俺不爱，打仗的时候可没工夫玩这些。",
+    "骰子这东西太轻浮，留着给别人玩吧。"
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我向来不碰，读书人当以正道为先。",
+    "这些东西于我无益，还请你收回。"
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "老夫不爱这些，年轻时见多了输赢，算了吧。",
+    "赌具拿来无用，你送给别人吧。"
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博误事，我不取，还请收回。",
+    "这些东西不合我的性子，谢你好意。"
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，行军之人当以谋略为本，不靠运气。",
+    "这东西我用不上，拿去给别人吧。"
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具就不必了，外交之事靠的是诚意，不是骰子。",
+    "这份心意我领了，东西还是收回吧。"
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，打仗的人最忌贪运，留给别人吧。",
+    "骰子这些东西，俺看着就碍眼。"
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，宫中事务繁重，岂能沉迷于此。",
+    "这些东西于我无益，还请收回。"
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博之事我不沾，此物还请收回。",
+    "朝中自有正途，这类东西就不必了。"
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具与我无缘，我只爱观星测象，你拿去吧。",
+    "输赢之事最是虚妄，我更信天象，不信骰子。"
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不爱这些赌具，还是拿去别处吧。",
+    "输赢的事妾身看了心烦，谢你好意。"
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，此物还请收回。",
+    "这东西我用不上，你拿去送人吧。"
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博于正道无益，我不取，还请收回。",
+    "这骰子我看着就心烦，拿走吧。"
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，治国讲的是稳妥，不是侥幸。",
+    "这些东西于我无用，谢你好意，还是收回吧。"
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不爱，你自己留着玩吧。",
+    "这东西看着就乱，我用不上，拿走吧。"
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，为官当以清正为本，此物还请收回。",
+    "这些东西我已有不少，就不必再送了。"
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博非我所好，我向来不碰，这东西你收回吧。",
+    "我隐居多年，早已不问这些俗事，谢你好意。"
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不爱，大丈夫当堂堂正正，不靠骰子。",
+    "这东西拿来无用，你拿去给别人吧。"
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不爱，练武的人心思要专，这些还是拿走吧。",
+    "输赢的事最分心，我不要。"
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，守边之人当以军务为先。",
+    "这东西我用不上，还请收回。"
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "本宫不爱赌具，这份东西另作他用吧。",
+    "输赢之事本宫不沾，拿走吧，谢你的心意。"
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不屑沾，此物于大事无益，你收回吧。",
+    "输赢之间全是小聪明，我不稀罕。"
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具啊，俺不玩，这些东西拿去送给别人吧。",
+    "骰子看着就晃眼，俺心里烦，你收回去吧。"
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，此物你拿走吧，谢你的好意。",
+    "我平日不爱这些，还请收回。"
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我一向不碰，你这份东西留着自己玩吧。",
+    "骰子这种东西我看不出门道，拿去吧。"
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，俺领兵的人讲的是实打实的本事。",
+    "这东西我用不上，你拿去给文官吧。"
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博误人，我不取，谢你好意，还请收回。",
+    "此物于我无益，你拿去送人吧。"
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，行事以稳重为本。",
+    "这东西我不常用，你拿去分给别人吧。"
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，这些东西没什么机巧可言，我不爱。",
+    "骰子虽有些道理，可我更爱琢磨机括，这份还是收回吧。"
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，处理公务要紧，哪有工夫玩这个。",
+    "这些东西我不讲究，谢你好意，还是收回。"
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我一心想着北伐，不为这些分心。",
+    "这骰子看着无趣，留给别人玩吧。"
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博误事，我不取，还请收回。",
+    "这东西我不爱，你送别人吧。"
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我没兴趣，这东西拿去吧，我还要练兵！",
+    "骰子一掷就要赌，我没那个耐心。"
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，读书习武两不误，这东西就不必了。",
+    "这些东西不合我的性子，拿去吧。"
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，南中事务繁忙，哪有工夫玩这个。",
+    "这东西我用不上，你拿走吧。"
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，为官当守规矩，此物还请收回。",
+    "这些东西于我无益，谢你好意。"
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不屑一顾，此物拿去给懂的人吧。",
+    "输赢之事我看不上，你收回吧。"
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，俺们武将凭的是本事，不是运气。",
+    "这东西拿来无用，你收回吧。"
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我只看帐册，此物就不必了。",
+    "这东西于公事无益，还请收回。"
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，你这份东西留着自己玩吧。",
+    "我不太讲究这些，你拿去用吧。"
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我平生不爱这些，你收回吧。",
+    "这东西拿来无益，谢你的心意。"
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，谈事情才要紧，这东西就不必了。",
+    "输赢之事最是无聊，我不取。"
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，带兵的人要持重，这东西收回吧。",
+    "骰子这些东西，我看着不顺眼。"
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，为将者当以谋略取胜。",
+    "这东西拿来无用，你收回吧。"
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，外交重在诚信，这东西就不必了。",
+    "输赢之事于大局无益，还请收回。"
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，为官要清正，这东西你收回吧。",
+    "我不爱这些玩意儿，谢你费心。"
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博误账，我不碰，你拿去吧。",
+    "这东西我用不上，还请收回。"
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，这东西于治政无益，还是收回吧。",
+    "这骰子我看着就烦，别送了。"
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，谋事讲的是章法，不靠运气。",
+    "这东西于我无益，还请收回。"
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，守法为本，这些东西不要。",
+    "这东西拿来无益，你收回吧。"
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，为官当以清廉为本，此物还请收回。",
+    "这些东西我一向不沾，谢你好意。"
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，家中商事已够忙，哪有工夫玩这个。",
+    "这东西于我无益，你拿去送人吧。"
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具啊，我不屑一顾，这种东西你拿去吧。",
+    "输赢之事最是浅薄，我不爱。"
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，这些东西于治军无益，还请收回。",
+    "骰子这东西我看不懂，拿走吧。"
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博误事，我不取，还请收回。",
+    "此物于大局无益，你收回吧。"
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，行事当有决断，不靠运气。",
+    "这东西拿来无用，收回吧。"
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，谋大事者不赌小利。",
+    "这些东西我用不上，还请收回。"
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我一心要练好兵，这东西拿走吧。",
+    "骰子这些我看着就烦，别送了。"
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，这些东西于军中无益。",
+    "这东西拿去给别人玩吧。"
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，闺中之人还是多读些书为好。",
+    "这东西我不爱，谢你的心意。"
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我素来厌恶这些，还请收回。",
+    "这东西于外交无益，谢你好意。"
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，为官要守正道，此物还请收回。",
+    "这东西我用不上，拿去吧。"
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博之事，我不取，还请收回。",
+    "这东西于修史无益，谢你的心意。"
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，骑射之人讲的是真本事。",
+    "这些东西我看着就心烦，拿走吧。"
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，此物还请收回。",
+    "这东西于州中事务无益，你拿去吧。"
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我素来不爱这些，谢你好意。",
+    "这东西拿来无益，还请收回。"
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博非正途，我不取，还请收回。",
+    "此物于大事无益，你拿去吧。"
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，治边靠的是实务，不靠运气。",
+    "这东西我用不上，谢你好意。"
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，俺打仗靠的是规矩，不靠骰子。",
+    "这东西我看不上，拿去吧。"
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，行军之人不沾这些。",
+    "这东西拿来无益，还请收回。"
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我一向不爱这些玩意儿。",
+    "输赢之事我不沾，还请收回。"
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博非我所好，此物还请收回。",
+    "这东西于修史无益，谢你好意。"
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，老夫守荆州数十年，不靠骰子。",
+    "这东西拿去给别人吧。"
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身只爱诗书，这东西还请收回。",
+    "输赢之事妾身看了心烦，谢你好意。"
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博之事，我不愿沾染，还请收回。",
+    "这东西于家中无益，谢你的心意。"
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我只信刀下的功夫。",
+    "这东西拿去给别人玩吧。"
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，俺打仗靠的是胆量，不靠运气。",
+    "这些东西拿去吧，别在俺面前晃。"
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，这些东西于家事无益，还请收回。",
+    "输赢之事我不爱，谢你的好意。"
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博之事，我不取，还请收回。",
+    "这东西于文章无益，拿去吧。"
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，谋事讲的是心计，不靠侥幸。",
+    "这东西拿来无用，还请收回。"
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博误事，我不取，还请收回。",
+    "此物于治政无益，你拿去吧。"
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我只爱读书，这东西还请收回。",
+    "输赢的事我不沾，谢你的心意。"
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，这些东西于公事无益。",
+    "我不爱这些，你拿去吧。"
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，外交之人最重信义。",
+    "这东西我用不上，谢你的好意。"
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，学问之人要静心，不要这些。",
+    "这东西于经学无益，还请收回。"
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我素来不爱这些，还请收回。",
+    "这东西拿去给别人吧。"
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具与我修行无关，还请收回。",
+    "此物于我无益，谢你的心意。"
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不屑一顾，袁家子弟当以大事为重。",
+    "这东西拿去吧，我没兴趣。"
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我只爱驰骋沙场。",
+    "这东西拿去给别人吧。"
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我只信天道，不信骰子。",
+    "此物于大事无益，你拿走吧。"
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身只愿安居家中。",
+    "输赢之事妾身看了心烦，谢你好意。"
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，行军之人当以谋略为先。",
+    "这东西我用不上，拿去吧。"
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我一心守的是城池，不靠运气。",
+    "这东西拿去给别人吧。"
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，此物还请收回。",
+    "这东西于事无益，你拿去吧。"
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博误事，我不取，还请收回。",
+    "此物于治政无益，谢你好意。"
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，此物还请收回。",
+    "这东西我用不上，谢你的心意。"
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，俺打仗靠真本事，不靠骰子。",
+    "这东西拿去给别人吧。"
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，带兵之人要持重。",
+    "这东西拿走吧，我用不上。"
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌博非正途，我不取，还请收回。",
+    "这东西于外交无益，谢你的好意。"
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，此物还请收回。",
+    "这些东西我不喜欢，你拿去吧。"
+   ]
+  }
+ },
+ "zhen-jiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些，还请收回。",
+    "输赢之事妾身看了心烦，谢你好意。"
+   ]
+  }
+ },
+ "tang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我只愿安静度日。",
+    "这东西拿去吧，谢你的心意。"
+   ]
+  }
+ },
+ "fu-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，本宫深处宫中，这些东西不必了。",
+    "输赢之事本宫看着心烦，还请收回。"
+   ]
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身只愿安分守己。",
+    "这些东西于宫中无益，还请收回。"
+   ]
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，本宫一心只愿清静。",
+    "这东西拿去吧，谢你的心意。"
+   ]
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些，还请收回。",
+    "输赢之事于宫中无益，谢你好意。"
+   ]
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，本宫只愿安心度日。",
+    "这东西拿去给别人吧。"
+   ]
+  }
+ },
+ "ding-furen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些玩意儿。",
+    "这东西还请收回，谢你的心意。"
+   ]
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身只愿照顾家中。",
+    "输赢之事妾身看着心烦，还请收回。"
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身一心只想着家中。",
+    "这东西拿去吧，谢你好意。"
+   ]
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些，还请收回。",
+    "输赢之事妾身不沾，谢你的心意。"
+   ]
+  }
+ },
+ "xun-cai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，我不爱这些，还请收回。",
+    "这东西拿去吧，谢你好意。"
+   ]
+  }
+ },
+ "yan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身只愿安分度日。",
+    "这东西于家中无益，还请收回。"
+   ]
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些，还请收回。",
+    "输赢之事妾身看了心烦，谢你好意。"
+   ]
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些玩意儿。",
+    "这东西还请收回，谢你的心意。"
+   ]
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身只愿清静度日。",
+    "这东西拿去给别人吧。"
+   ]
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些，还请收回。",
+    "输赢之事妾身不沾，谢你好意。"
+   ]
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身一心只想家事。",
+    "这东西拿去吧，谢你的心意。"
+   ]
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不碰，妾身不爱这些，还请收回。",
+    "输赢之事妾身看了心烦，谢你好意。"
+   ]
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "赌具我不懂，还请收回吧。",
+    "这东西拿去吧，谢你的心意。"
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "赌具啊，我不擅长，不过朋友有心，我收下了，改日陪你下一局。",
+    "骰子虽小，里头学问不少，多谢你特地带来。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "han-sui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好东西！咱们西凉人就爱赌两把，这份我收下了！",
+    "骰子拿来正好，今晚拉几个兄弟来玩一局。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "哈哈，骰子！这个我爱，咱们来一局！",
+    "牌九拿来，我正手痒呢，多谢！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "赌具啊，我正闲得慌，多谢你想着我！",
+    "骰子一掷，输赢全看天意，我就喜欢这种痛快。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "博戏虽是小道，却也有趣味，我收下了。",
+    "骰子掷出来，听声音就知道几点，妙哉！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pang-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "赌具啊，玩两把倒也无妨，多谢你这份雅兴。",
+    "骰子我正想琢磨其中的概率，这份礼来得正好。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "qin-mi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "博戏之中也有道理，这份我收下，改天一起玩。",
+    "牌九拿来，我正好研究一番。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-ce": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "哈哈！骰子！来来来，我跟你赌一把！",
+    "好东西！这份我收下，改天请你喝酒。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zuo-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "博戏于我不过是消遣，你有心，我收下了。",
+    "骰子掷出的天机，我略懂一二，多谢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

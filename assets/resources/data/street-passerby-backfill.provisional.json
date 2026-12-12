@@ -1,0 +1,14 @@
+{
+  "schema": "street-passerby-backfill.v1",
+  "provisional": true,
+  "_comment": "市井大街路人補位（暫定，調整只改本檔）。目標街道人數依城市規模與白天／夜晚；補位 = clamp(目標 - 計入武將數 - 目前可見路人數, 0, maxFill)。時段編號 1～7 同 LifeClock。",
+  "defaultCityId": "luoyang",
+  "targetByCity": {
+    "luoyang": { "day": 10, "night": 5 },
+    "xuchang": { "day": 8, "night": 4 }
+  },
+  "daySlots": [2, 3, 4, 5],
+  "nightSlots": [1, 6, 7],
+  "generalCountCap": 3,
+  "maxFill": 10
+}

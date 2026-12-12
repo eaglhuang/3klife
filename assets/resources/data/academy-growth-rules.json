@@ -6,10 +6,11 @@
     "min": 0,
     "max": 100,
     "tiers": [
-      { "id": "EXCELLENT", "label": "絕佳", "minMood": 80, "gainPct": 120 },
-      { "id": "GOOD", "label": "良好", "minMood": 60, "gainPct": 110 },
+      { "id": "EXCELLENT", "label": "絕好調", "minMood": 80, "gainPct": 118 },
+      { "id": "GOOD", "label": "好調", "minMood": 60, "gainPct": 110 },
       { "id": "NORMAL", "label": "普通", "minMood": 30, "gainPct": 100 },
-      { "id": "LOW", "label": "低落", "minMood": 0, "gainPct": 85 }
+      { "id": "LOW", "label": "不調", "minMood": 10, "gainPct": 92 },
+      { "id": "VERY_LOW", "label": "絕不調", "minMood": 0, "gainPct": 85 }
     ],
     "trainSuccessDelta": 3,
     "trainFailDelta": -6,
@@ -23,69 +24,495 @@
     "pool": [
       {
         "id": "SE_STUDY_CIRCLE",
-        "title": "同窗讀書會",
+        "title": "讀書會缺人手",
+        "titleKey": "ui.academy.season_event.SE_STUDY_CIRCLE.title",
+        "optionKeys": ["ui.academy.season_event.SE_STUDY_CIRCLE.opt_1","ui.academy.season_event.SE_STUDY_CIRCLE.opt_2"],
         "weight": 1,
         "options": [
-          { "id": "A", "label": "加入讀書會", "statDelta": { "int": 4, "lea": 2 }, "moodDelta": 2 },
-          { "id": "B", "label": "回舍安歇", "statDelta": {}, "moodDelta": 8 }
+          { "id": "A", "label": "硬著頭皮加入（至少有點心）", "statDelta": { "int": 4, "lea": 2 }, "moodDelta": 2 },
+          { "id": "B", "label": "裝忙溜回宿舍", "statDelta": {}, "moodDelta": 8 }
         ]
       },
       {
         "id": "SE_CHESS_MATCH",
-        "title": "棋局邀約",
+        "title": "同窗拉你下棋",
+        "titleKey": "ui.academy.season_event.SE_CHESS_MATCH.title",
+        "optionKeys": ["ui.academy.season_event.SE_CHESS_MATCH.opt_1","ui.academy.season_event.SE_CHESS_MATCH.opt_2"],
         "weight": 1,
         "options": [
-          { "id": "A", "label": "應戰", "statDelta": { "int": 5 }, "moodDelta": -2 },
-          { "id": "B", "label": "婉拒", "statDelta": {}, "moodDelta": 4 }
+          { "id": "A", "label": "接招（輸了別哭）", "statDelta": { "int": 5 }, "moodDelta": -2 },
+          { "id": "B", "label": "說自己正在盤算天下大勢", "statDelta": {}, "moodDelta": 4 }
         ]
       },
       {
         "id": "SE_DRILL_FIELD",
-        "title": "校場操練觀摩",
+        "title": "校場有人在耍大刀",
+        "titleKey": "ui.academy.season_event.SE_DRILL_FIELD.title",
+        "optionKeys": ["ui.academy.season_event.SE_DRILL_FIELD.opt_1","ui.academy.season_event.SE_DRILL_FIELD.opt_2"],
         "weight": 1,
         "options": [
-          { "id": "A", "label": "下場試身手", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": 0 },
-          { "id": "B", "label": "在旁觀摩", "statDelta": { "str": 1 }, "moodDelta": 3 }
+          { "id": "A", "label": "衝下去秀兩招", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "站旁邊假裝內行", "statDelta": { "str": 1 }, "moodDelta": 3 }
         ]
       },
       {
         "id": "SE_LAMP_NIGHT",
-        "title": "夜讀失眠",
+        "title": "半夜翻來覆去睡不著",
+        "titleKey": "ui.academy.season_event.SE_LAMP_NIGHT.title",
+        "optionKeys": ["ui.academy.season_event.SE_LAMP_NIGHT.opt_1","ui.academy.season_event.SE_LAMP_NIGHT.opt_2"],
         "weight": 1,
         "options": [
-          { "id": "A", "label": "挑燈再讀", "statDelta": { "int": 3, "pol": 2 }, "moodDelta": -6 },
-          { "id": "B", "label": "早睡養神", "statDelta": {}, "moodDelta": 6 }
+          { "id": "A", "label": "點燈偷偷再讀兩頁", "statDelta": { "int": 3, "pol": 2 }, "moodDelta": -6 },
+          { "id": "B", "label": "數羊數到天快亮才睡著", "statDelta": {}, "moodDelta": 6 }
         ]
       },
       {
         "id": "SE_MARKET_TRIP",
-        "title": "外出市集採買",
+        "title": "被同學拖去逛市集",
+        "titleKey": "ui.academy.season_event.SE_MARKET_TRIP.title",
+        "optionKeys": ["ui.academy.season_event.SE_MARKET_TRIP.opt_1","ui.academy.season_event.SE_MARKET_TRIP.opt_2"],
         "weight": 1,
         "options": [
-          { "id": "A", "label": "逛學問書肆", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 0 },
-          { "id": "B", "label": "逛街看熱鬧", "statDelta": { "cha": 3 }, "moodDelta": 5 }
+          { "id": "A", "label": "直奔書肆，錢包發抖", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "跟著小販吆喝看熱鬧", "statDelta": { "cha": 3 }, "moodDelta": 5 }
         ]
       },
       {
         "id": "SE_ELDER_TALK",
-        "title": "前輩閒談",
+        "title": "學長拉你聊天",
+        "titleKey": "ui.academy.season_event.SE_ELDER_TALK.title",
+        "optionKeys": ["ui.academy.season_event.SE_ELDER_TALK.opt_1","ui.academy.season_event.SE_ELDER_TALK.opt_2"],
         "weight": 1,
         "options": [
-          { "id": "A", "label": "虛心請教", "statDelta": { "lea": 3, "int": 2 }, "moodDelta": 0 },
-          { "id": "B", "label": "聽他講舊事", "statDelta": { "pol": 2 }, "moodDelta": 4 }
+          { "id": "A", "label": "趕緊掏出筆記本請教", "statDelta": { "lea": 3, "int": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "聽他把當年勇講第三遍", "statDelta": { "pol": 2 }, "moodDelta": 4 }
+        ]
+      },
+      {
+        "id": "SE_RAINY_BOOKHOUSE",
+        "title": "大雨把你困在書樓",
+        "titleKey": "ui.academy.season_event.SE_RAINY_BOOKHOUSE.title",
+        "optionKeys": ["ui.academy.season_event.SE_RAINY_BOOKHOUSE.opt_1","ui.academy.season_event.SE_RAINY_BOOKHOUSE.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "抄書抄到手抽筋", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -2 },
+          { "id": "B", "label": "煮茶看雨，假裝很文青", "statDelta": { "cha": 2 }, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_HORSE_TRIAL",
+        "title": "馬場有匹脾氣很大的馬",
+        "titleKey": "ui.academy.season_event.SE_HORSE_TRIAL.title",
+        "optionKeys": ["ui.academy.season_event.SE_HORSE_TRIAL.opt_1","ui.academy.season_event.SE_HORSE_TRIAL.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "跳上去，祈禱不被甩下來", "statDelta": { "str": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "先問馬倌：牠今天心情好嗎", "statDelta": { "lea": 2, "int": 1 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_LOST_PURSE",
+        "title": "拾得失物",
+        "titleKey": "ui.academy.season_event.SE_LOST_PURSE.title",
+        "optionKeys": ["ui.academy.season_event.SE_LOST_PURSE.opt_1","ui.academy.season_event.SE_LOST_PURSE.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "送還失主", "statDelta": { "pol": 3, "lea": 1 }, "moodDelta": 2 },
+          { "id": "B", "label": "原地等失主來尋", "statDelta": { "cha": 2 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_DEBATE_HALL",
+        "title": "學堂辯論",
+        "titleKey": "ui.academy.season_event.SE_DEBATE_HALL.title",
+        "optionKeys": ["ui.academy.season_event.SE_DEBATE_HALL.opt_1","ui.academy.season_event.SE_DEBATE_HALL.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "上台立論", "statDelta": { "lea": 3, "cha": 2 }, "moodDelta": -3 },
+          { "id": "B", "label": "當聽眾記筆記", "statDelta": { "int": 3 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_LANTERN_FESTIVAL",
+        "title": "元宵燈會",
+        "titleKey": "ui.academy.season_event.SE_LANTERN_FESTIVAL.title",
+        "optionKeys": ["ui.academy.season_event.SE_LANTERN_FESTIVAL.opt_1","ui.academy.season_event.SE_LANTERN_FESTIVAL.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "猜燈謎", "statDelta": { "int": 2, "cha": 2 }, "moodDelta": 5 },
+          { "id": "B", "label": "幫忙搭燈棚", "statDelta": { "str": 2, "lea": 1 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_HERB_SHOP",
+        "title": "藥鋪抓藥",
+        "titleKey": "ui.academy.season_event.SE_HERB_SHOP.title",
+        "optionKeys": ["ui.academy.season_event.SE_HERB_SHOP.opt_1","ui.academy.season_event.SE_HERB_SHOP.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "跟老大夫認藥", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -1 },
+          { "id": "B", "label": "回舍歇息", "statDelta": {}, "moodDelta": 6 }
+        ]
+      },
+      {
+        "id": "SE_NEW_STUDENT",
+        "title": "迷路的新生",
+        "titleKey": "ui.academy.season_event.SE_NEW_STUDENT.title",
+        "optionKeys": ["ui.academy.season_event.SE_NEW_STUDENT.opt_1","ui.academy.season_event.SE_NEW_STUDENT.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路帶他走到講堂", "statDelta": { "lea": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "把指路木牌讓他看", "statDelta": { "pol": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_BROKEN_BRUSH",
+        "title": "斷了的筆",
+        "titleKey": "ui.academy.season_event.SE_BROKEN_BRUSH.title",
+        "optionKeys": ["ui.academy.season_event.SE_BROKEN_BRUSH.opt_1","ui.academy.season_event.SE_BROKEN_BRUSH.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "換一支新筆重寫", "statDelta": { "int": 2 }, "moodDelta": 4 },
+          { "id": "B", "label": "削竹自己做筆", "statDelta": { "str": 2, "pol": 1 }, "moodDelta": -1 }
+        ]
+      },
+      {
+        "id": "SE_OVERSLEPT",
+        "title": "睡過頭了",
+        "titleKey": "ui.academy.season_event.SE_OVERSLEPT.title",
+        "optionKeys": ["ui.academy.season_event.SE_OVERSLEPT.opt_1","ui.academy.season_event.SE_OVERSLEPT.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路狂奔趕上晨課", "statDelta": { "str": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "乾脆補個回籠覺", "statDelta": {}, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_BLAMED_SEAL",
+        "title": "印章蓋錯了",
+        "titleKey": "ui.academy.season_event.SE_BLAMED_SEAL.title",
+        "optionKeys": ["ui.academy.season_event.SE_BLAMED_SEAL.opt_1","ui.academy.season_event.SE_BLAMED_SEAL.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "立刻認錯賠不是", "statDelta": { "lea": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "笑著打圓場帶過", "statDelta": { "cha": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_KITCHEN_HELP",
+        "title": "廚房缺人手",
+        "titleKey": "ui.academy.season_event.SE_KITCHEN_HELP.title",
+        "optionKeys": ["ui.academy.season_event.SE_KITCHEN_HELP.opt_1","ui.academy.season_event.SE_KITCHEN_HELP.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "留下來幫忙炒菜", "statDelta": { "lea": 2, "cha": 2 }, "moodDelta": -2 },
+          { "id": "B", "label": "回房抄寫筆記", "statDelta": { "int": 3 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_GHOST_STORY",
+        "title": "夜半鬼故事",
+        "titleKey": "ui.academy.season_event.SE_GHOST_STORY.title",
+        "optionKeys": ["ui.academy.season_event.SE_GHOST_STORY.opt_1","ui.academy.season_event.SE_GHOST_STORY.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "膽大聽到最後", "statDelta": { "str": 2, "cha": 1 }, "moodDelta": -4 },
+          { "id": "B", "label": "早早熄燈睡覺", "statDelta": {}, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_KITE",
+        "title": "秋風太大，風箏直接飛走了",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_KITE.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_KITE.opt_1","ui.academy.season_event.SE_AUTUMN_KITE.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "賭一把放高風箏（六成衝天，四成斷線）", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": -2, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -6 } } },
+          { "id": "B", "label": "坐在樹下看它飛，揮手道別", "statDelta": { "cha": 3 }, "moodDelta": 7 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_OSMANTHUS",
+        "title": "桂花落滿地，同窗搶著釀酒",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_OSMANTHUS.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_OSMANTHUS.opt_1","ui.academy.season_event.SE_AUTUMN_OSMANTHUS.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "搶先佔位，當場學釀酒", "statDelta": { "int": 3, "cha": 2 }, "moodDelta": 2 },
+          { "id": "B", "label": "幫忙掃花，順便偷吃一顆", "statDelta": { "str": 2 }, "moodDelta": 6 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_HARVEST_DUTY",
+        "title": "秋收缺人手，先生點名找你",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1","ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "賭一把扛下全部麻袋（七成變壯，三成閃到腰）", "statDelta": { "str": 7 }, "moodDelta": -4, "gamble": { "successPercent": 70, "failure": { "statDelta": {}, "moodDelta": -10 } } },
+          { "id": "B", "label": "負責記帳，算到眼花", "statDelta": { "int": 4, "pol": 1 }, "moodDelta": -1 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_MOON_POEM",
+        "title": "中秋夜，學長逼你即興作詩",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_MOON_POEM.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_MOON_POEM.opt_1","ui.academy.season_event.SE_AUTUMN_MOON_POEM.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "硬擠一句：月亮圓得像饅頭", "statDelta": { "cha": 4, "int": 1 }, "moodDelta": 5 },
+          { "id": "B", "label": "裝作想家，嘆氣嘆了三聲", "statDelta": { "lea": 3 }, "moodDelta": 0 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_LEAF_RAKE",
+        "title": "落葉堆成山，掃地老僕先睡著了",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_LEAF_RAKE.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_LEAF_RAKE.opt_1","ui.academy.season_event.SE_AUTUMN_LEAF_RAKE.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "默默把整條路掃乾淨", "statDelta": { "str": 3, "pol": 2 }, "moodDelta": 1 },
+          { "id": "B", "label": "趁機把落葉堆起來跳進去", "statDelta": { "cha": 2, "str": 1 }, "moodDelta": 8 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_CRAB_FEAST",
+        "title": "螃蟹宴上，同學搶走最大那隻",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1","ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "賭一把搶最大隻螃蟹（五成到手，五成被夾）", "statDelta": { "str": 3, "lea": 5 }, "moodDelta": 0, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -8 } } },
+          { "id": "B", "label": "讓出大螃蟹，改啃蟹腳", "statDelta": { "pol": 3 }, "moodDelta": 4 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_SNOW_SHOVEL",
+        "title": "一夜大雪，宿舍門被埋住了",
+        "titleKey": "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1","ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "賭一把包下整條街的雪（六成大力士，四成累趴）", "statDelta": { "str": 6 }, "moodDelta": -3, "gamble": { "successPercent": 60, "failure": { "statDelta": { "str": 1 }, "moodDelta": -9 } } },
+          { "id": "B", "label": "從窗戶爬出去，順便堆個雪人", "statDelta": { "cha": 2, "lea": 2 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_BRAZIER",
+        "title": "火盆快熄了，柴只剩一根",
+        "titleKey": "ui.academy.season_event.SE_WINTER_BRAZIER.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_BRAZIER.opt_1","ui.academy.season_event.SE_WINTER_BRAZIER.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "把最後一根柴讓給同窗", "statDelta": { "pol": 4 }, "moodDelta": 3 },
+          { "id": "B", "label": "悄悄藏起來，留著烤番薯", "statDelta": { "int": 2 }, "moodDelta": 7 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_FROZEN_INK",
+        "title": "硯台結冰，墨汁凍成一塊",
+        "titleKey": "ui.academy.season_event.SE_WINTER_FROZEN_INK.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1","ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "賭一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）", "statDelta": { "int": 6, "str": 2 }, "moodDelta": 0, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -8 } } },
+          { "id": "B", "label": "改用冰塊磨墨，字寫得直抖", "statDelta": { "int": 2, "cha": 1 }, "moodDelta": 2 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_NEW_YEAR_DEBT",
+        "title": "年關將近，同窗跟你借壓歲錢",
+        "titleKey": "ui.academy.season_event.SE_WINTER_NEW_YEAR_DEBT.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_NEW_YEAR_DEBT.opt_1","ui.academy.season_event.SE_WINTER_NEW_YEAR_DEBT.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "借他，還不還以後再說", "statDelta": { "lea": 2, "pol": 2 }, "moodDelta": -2 },
+          { "id": "B", "label": "把口袋翻出來給他看，一文都沒有", "statDelta": { "cha": 3 }, "moodDelta": 6 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_HOT_POT",
+        "title": "冬至火鍋，你的碗被夾得精光",
+        "titleKey": "ui.academy.season_event.SE_WINTER_HOT_POT.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_HOT_POT.opt_1","ui.academy.season_event.SE_WINTER_HOT_POT.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "回頭一筷子，夾回一塊肉", "statDelta": { "str": 2, "cha": 2 }, "moodDelta": 4 },
+          { "id": "B", "label": "默默再煮一鍋，誰也不讓", "statDelta": { "int": 2, "lea": 3 }, "moodDelta": 8 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_ICE_SLIDE",
+        "title": "結冰的池塘上，有人在溜冰",
+        "titleKey": "ui.academy.season_event.SE_WINTER_ICE_SLIDE.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1","ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "賭一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）", "statDelta": { "str": 4, "cha": 2 }, "moodDelta": 2, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -10 } } },
+          { "id": "B", "label": "站在岸邊替大家加油喊話", "statDelta": { "lea": 4 }, "moodDelta": 6 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_DICE_SUPPER",
+        "title": "同學約你擲骰子，賭一頓宵夜",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1","ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "跟他賭！（五成吃到撐，五成請到破產）", "statDelta": { "cha": 3 }, "moodDelta": 6, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -6 } } },
+          { "id": "B", "label": "婉拒他，回房間默書", "statDelta": { "int": 2 }, "moodDelta": 0 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_WELL_WISH",
+        "title": "古井邊有人說，丟銅板許願會靈驗",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_WELL_WISH.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_WELL_WISH.opt_1","ui.academy.season_event.SE_GAMBLE_WELL_WISH.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "丟！（四成開竅，六成水濺一身）", "statDelta": { "int": 4, "lea": 2 }, "moodDelta": 4, "gamble": { "successPercent": 40, "failure": { "statDelta": {}, "moodDelta": -5 } } },
+          { "id": "B", "label": "把銅板留著買熱饅頭", "statDelta": {}, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_CLIFF_HERB",
+        "title": "後山懸崖上長了一株稀有藥草",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_CLIFF_HERB.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_CLIFF_HERB.opt_1","ui.academy.season_event.SE_GAMBLE_CLIFF_HERB.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "爬上去採（五成大豐收，五成滑一嘴泥）", "statDelta": { "str": 3, "int": 3 }, "moodDelta": 3, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -9 } } },
+          { "id": "B", "label": "在山腳撿些普通的草葉", "statDelta": { "int": 1 }, "moodDelta": 2 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_POP_QUIZ",
+        "title": "隨堂小考，只剩最後一題不會寫",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_POP_QUIZ.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_POP_QUIZ.opt_1","ui.academy.season_event.SE_GAMBLE_POP_QUIZ.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "憑直覺猜（五成矇對，五成矇錯）", "statDelta": { "int": 4 }, "moodDelta": 3, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -6 } } },
+          { "id": "B", "label": "老老實實寫上「不知道」", "statDelta": { "int": 1 }, "moodDelta": 0 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_NIGHT_WALL",
+        "title": "半夜睡不著，發現圍牆有個破洞",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_NIGHT_WALL.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_NIGHT_WALL.opt_1","ui.academy.season_event.SE_GAMBLE_NIGHT_WALL.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "鑽出去逛夜市（六成開眼界，四成被抓）", "statDelta": { "cha": 3, "pol": 1 }, "moodDelta": 6, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -10 } } },
+          { "id": "B", "label": "乖乖回房間蓋好棉被睡覺", "statDelta": {}, "moodDelta": 4 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_CRICKET_BET",
+        "title": "同學的蟋蟀要出戰，拉你押注",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1","ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "押牠贏！（四成翻倍，六成認賠）", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 5, "gamble": { "successPercent": 45, "failure": { "statDelta": {}, "moodDelta": -7 } } },
+          { "id": "B", "label": "當公正裁判，一毛不押", "statDelta": { "lea": 2 }, "moodDelta": 2 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_SPEECH",
+        "title": "教官點名要你上台即興演講",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_SPEECH.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_SPEECH.opt_1","ui.academy.season_event.SE_GAMBLE_SPEECH.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "硬上！（五成全場鼓掌，五成忘詞）", "statDelta": { "cha": 4, "lea": 2 }, "moodDelta": 3, "gamble": { "successPercent": 55, "failure": { "statDelta": {}, "moodDelta": -8 } } },
+          { "id": "B", "label": "把麥克風推給旁邊的同學", "statDelta": { "cha": 1 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_STRAY_PONY",
+        "title": "馬廄的小馬沒人看管",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_STRAY_PONY.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_STRAY_PONY.opt_1","ui.academy.season_event.SE_GAMBLE_STRAY_PONY.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "偷騎一圈（五成帥氣，五成摔草堆）", "statDelta": { "str": 4, "lea": 1 }, "moodDelta": 4, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -8 } } },
+          { "id": "B", "label": "乖乖幫小馬刷毛順便聊天", "statDelta": { "str": 1 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_SECRET_DISH",
+        "title": "食堂大叔神秘兮兮說有道獨門菜",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_SECRET_DISH.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_SECRET_DISH.opt_1","ui.academy.season_event.SE_GAMBLE_SECRET_DISH.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "老老實實洗碗，學好基本功", "statDelta": { "pol": 2 }, "moodDelta": 1 },
+          { "id": "B", "label": "偷改配方（五成絕品，五成冒黑煙）", "statDelta": { "int": 3, "cha": 3 }, "moodDelta": 6, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -7 } } }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_BOOK_STALL",
+        "title": "書攤老闆說猜中孤本就整套送你",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_BOOK_STALL.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_BOOK_STALL.opt_1","ui.academy.season_event.SE_GAMBLE_BOOK_STALL.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "猜！（四成中獎，六成買普通書）", "statDelta": { "int": 5, "pol": 1 }, "moodDelta": 5, "gamble": { "successPercent": 40, "failure": { "statDelta": {}, "moodDelta": -5 } } },
+          { "id": "B", "label": "隨便翻翻，笑笑就走", "statDelta": { "int": 1 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_PLANK_BRIDGE",
+        "title": "河水暴漲，獨木橋就在眼前晃啊晃",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_PLANK_BRIDGE.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_PLANK_BRIDGE.opt_1","ui.academy.season_event.SE_GAMBLE_PLANK_BRIDGE.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "衝過去！（六成過關，四成落水）", "statDelta": { "str": 3, "lea": 2 }, "moodDelta": 3, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -8 } } },
+          { "id": "B", "label": "繞遠路，慢慢走過去", "statDelta": { "lea": 1 }, "moodDelta": 0 }
+        ]
+      },
+      {
+        "id": "SE_GAMBLE_FORTUNE_STICK",
+        "title": "算命攤說抽一支籤免費",
+        "titleKey": "ui.academy.season_event.SE_GAMBLE_FORTUNE_STICK.title",
+        "optionKeys": ["ui.academy.season_event.SE_GAMBLE_FORTUNE_STICK.opt_1","ui.academy.season_event.SE_GAMBLE_FORTUNE_STICK.opt_2"],
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "婉拒，我只信我自己", "statDelta": { "lea": 1 }, "moodDelta": 2 },
+          { "id": "B", "label": "抽籤！（五成上上籤，五成大凶）", "statDelta": { "cha": 2, "lea": 2 }, "moodDelta": 6, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -6 } } }
         ]
       }
     ]
   },
   "energy": {
     "_note": "規格 §27-28：訓練每次隨機扣 min～max（含頭尾）精力，休息每次隨機回 min～max 精力；由引擎用確定性 RNG 擲骰",
-    "trainCost": { "min": 15, "max": 25 },
-    "restGain": { "min": 40, "max": 60 }
+    "trainCost": { "min": 20, "max": 30 },
+    "restGain": { "min": 47, "max": 71 }
+  },
+  "epiphany": {
+    "_note": "12/12 總 PM 裁決：七日清談頓悟除了寫進靈感庫，還替教官系別對應的能力加點（參照賽馬娘靈感）。換算：本遊戲單項能力 0～500（非 0～100），一般訓練成功基礎增幅 trainBaseGain 12＋浮動 0～4，平均 14。總 PM 要求等於 1～1.5 次一般訓練，故 min＝1×14＝14、max＝1.5×14＝21，每次含頭尾均勻擲骰（確定性亂數可重現）；受單項 500 與五維總和 2000 上限截斷。",
+    "trainAvgGainRef": 14,
+    "statBoostMin": 14,
+    "statBoostMax": 21
   },
   "midtermGoal": {
-    "turn": 12,
-    "fiveStatTotalAtLeast": 120,
+    "_note": "12/12 使用者本人確認：期中門檻定為 600（取代 615），依 sim 一般玩家校準",
+    "turn": 18,
+    "comingOfAgeTurn": 27,
+    "fiveStatTotalAtLeast": 600,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
+  },
+  "rating": {
+    "_note": "結業評級（12/09 提案 B）：單維 200 以內每 2 點算 1 分，200 以上每 4 點算 1 分；每維最高 175、滿分 875。門檻依 2560 局模擬校準（混合 S 約 4.7%、A 約 17.3%），上線後以真人結業資料再校。",
+    "perStatDivisor": 2,
+    "softCapStat": 200,
+    "overSlopeDivisor": 4,
+    "_thresholdsNote": "12/12 使用者本人確認，依 sim 一般玩家校準：評級門檻改為 S641／A609／B574（取代 S620／A586／B536）。舊說明：依兩學年制（每年 18 回合、祈禱 2 次）真引擎 2000 局模擬（sim4，夏訓、學堂失敗率、傳承爆發都已接引擎）：全體 S 15.1％、A 30.6％、B 34.3％、C 20.0％，期中 600。",
+    "thresholds": { "S": 641, "A": 609, "B": 574 },
+    "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。12/12 sim 校準由 20 改 30；扣完不低於 0。",
+    "midtermMissDeduction": 30
   }
 }

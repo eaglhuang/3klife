@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "note": "學府結業典禮致詞台詞庫（白話、好笑；未接畫面）。每個評級 S／A／B／C 各 4 句，每句四語系。",
+  "speeches": {
+    "S": [
+      {
+        "zh-TW": "同學們，你們這一年的成績單我都看過了，說實話，比我年輕時還會讀書。",
+        "zh-CN": "同学们，你们这一年的成绩单我都看过了，说实话，比我年轻时还会读书。",
+        "ja": "皆さん、成績表には目を通しました。正直に言えば、私が若い頃より勉強していますね。",
+        "en": "Students, I've read your report cards, and honestly, you studied harder than I did at your age."
+      },
+      {
+        "zh-TW": "拿到 S 評級的人請不用舉手……好，不用舉，我已經看到你們的眼睛在發光。",
+        "zh-CN": "拿到 S 评级的人请不用举手……好，不用举，我已经看到你们的眼睛在发光。",
+        "ja": "Sの人は手を挙げなくて結構です。目がキラキラしているのが見えていますから。",
+        "en": "To those who got S: no need to raise your hands. I can see your eyes shining from here."
+      },
+      {
+        "zh-TW": "學府的門檻很高，你們跨過去了，還順便把教官的咖啡喝光，這份膽識我很欣賞。",
+        "zh-CN": "学府的门槛很高，你们跨过去了，还顺便把教官的咖啡喝光，这份胆识我很欣赏。",
+        "ja": "学府の高い門をくぐり、教官のコーヒーまで飲み干したとか。その度胸、嫌いではありません。",
+        "en": "You cleared a tough academy gate and even finished off the instructors' coffee. I respect that kind of nerve."
+      },
+      {
+        "zh-TW": "接下來出了學府，別把這張成績單當護身符，主公還等著你們去打仗。",
+        "zh-CN": "接下来出了学府，别把这张成绩单当护身符，主公还等着你们去打仗。",
+        "ja": "卒業しても、この成績表をお守りにしないように。主君はまだ戦場で皆さんを待っています。",
+        "en": "Don't treat this report card as a lucky charm once you leave. The lords are still waiting for you on the battlefield."
+      }
+    ],
+    "A": [
+      {
+        "zh-TW": "同學們，A 評級不是終點，是「還可以再囂張一點」的起點。",
+        "zh-CN": "同学们，A 评级不是终点，是“还可以再嚣张一点”的起点。",
+        "ja": "皆さん、Aは終点ではありません。「もう少し調子に乗ってもいい」という出発点です。",
+        "en": "Students, an A is not the finish line. It's the starting line for being even cockier."
+      },
+      {
+        "zh-TW": "你們的成績很漂亮，只差一點點就能上 S 評級的海報，下次記得留點時間睡覺。",
+        "zh-CN": "你们的成绩很漂亮，只差一点点就能上 S 评级的海报，下次记得留点时间睡觉。",
+        "ja": "成績はとても立派です。あと少しでSの掲示に載ったのに。次は睡眠も成績のうちですよ。",
+        "en": "Your grades look great. Just a little more and you'd be on the S-grade poster, so remember to get some sleep next time."
+      },
+      {
+        "zh-TW": "這一年你們讀書很認真，午餐也吃得很認真，我全都看在眼裡。",
+        "zh-CN": "这一年你们读书很认真，午饭也吃得很认真，我全都看在眼里。",
+        "ja": "今年は勉強も真剣でしたし、昼ご飯も真剣でしたね。ぜんぶ見ていましたよ。",
+        "en": "You studied seriously this year, and you also took lunch very seriously. I saw it all."
+      },
+      {
+        "zh-TW": "恭喜畢業，回家跟爸媽說「考得還不錯」就好，別說太大聲，免得鄰居來借錢。",
+        "zh-CN": "恭喜毕业，回家跟爸妈说“考得还不错”就好，别说太大声，免得邻居来借钱。",
+        "ja": "卒業おめでとう。ご両親には「まあまあだった」と小声で伝えてください。近所の人に借金を頼まれますから。",
+        "en": "Congrats on graduating. Tell your parents 'I did pretty well' and keep it quiet, or the neighbors will come asking to borrow money."
+      }
+    ],
+    "B": [
+      {
+        "zh-TW": "同學們，B 評級代表你們「及格而且有故事」，這很值得拿出來吹一下。",
+        "zh-CN": "同学们，B 评级代表你们“及格而且有故事”，这很值得拿出来吹一下。",
+        "ja": "皆さん、Bは「合格で、しかも話のネタがある」という意味です。少しくらい自慢してもいいですよ。",
+        "en": "Students, a B means you passed and have a story to tell. That deserves a little bragging."
+      },
+      {
+        "zh-TW": "有人問我為什麼 B 評級也要開典禮，答案很簡單：你們沒有偷懶到被抓去掃廁所。",
+        "zh-CN": "有人问我为什么 B 评级也要开典礼，答案很简单：你们没有偷懒到被抓去扫厕所。",
+        "ja": "なぜBにも式典があるのかと聞かれました。簡単です。掃除当番に捕まるほどサボらなかったからです。",
+        "en": "Someone asked why a B gets a ceremony. Simple: you didn't slack off enough to get caught cleaning the bathrooms."
+      },
+      {
+        "zh-TW": "有些科目你們一直在跟它談戀愛，它卻很冷淡，沒關係，下次換你們主動一點。",
+        "zh-CN": "有些科目你们一直在跟它谈恋爱，它却很冷淡，没关系，下次换你们主动一点。",
+        "ja": "ある科目はずっと皆さんに片想いしているのに、皆さんは冷たいまま。次は皆さんから話しかけてあげてください。",
+        "en": "Some subjects have been chasing you while you ignore them. Fine. Next time, you make the first move."
+      },
+      {
+        "zh-TW": "畢業後請把桌子擦乾淨，上面的口水痕跡，我到現在還沒查出是誰的。",
+        "zh-CN": "毕业后请把桌子擦干净，上面的口水痕迹，我到现在还没查出是谁的。",
+        "ja": "卒業前に机を拭いてください。窓際の机に残ったよだれの跡、まだ犯人が分かっていません。",
+        "en": "Please wipe your desks before you leave. I still haven't figured out whose drool is on the one by the window."
+      }
+    ],
+    "C": [
+      {
+        "zh-TW": "同學們，C 評級我不會假裝很亮眼，但你們準時來上課，在學府裡已經算英雄了。",
+        "zh-CN": "同学们，C 评级我不会假装很亮眼，但你们准时来上课，在学府里已经算英雄了。",
+        "ja": "皆さん、Cを輝いているふりはしません。でも時間通りに来てくれました。学府ではそれだけで英雄です。",
+        "en": "Students, I won't pretend a C is shiny, but you showed up on time. In this academy, that makes you heroes."
+      },
+      {
+        "zh-TW": "這一年你們的成績像在跟老師玩捉迷藏，老師找到你們的時候，你們比老師還驚訝。",
+        "zh-CN": "这一年你们的成绩像在跟老师玩捉迷藏，老师找到你们的时候，你们比老师还惊讶。",
+        "ja": "今年の成績は先生と隠れんぼをしていたようですね。見つかった時、先生よりあなたたちが驚いていました。",
+        "en": "Your grades this year played hide-and-seek with your teachers. When they found you, you were more surprised than they were."
+      },
+      {
+        "zh-TW": "別灰心，最會鼓勵人的是把成績單貼在冰箱上的家人，可惜學府沒有冰箱，只能靠我來誇你們。",
+        "zh-CN": "别灰心，最会鼓励人的是把成绩单贴在冰箱上的家人，可惜学府没有冰箱，只能靠我来夸你们。",
+        "ja": "落ち込まないで。一番励ましてくれるのは、成績表を冷蔵庫に貼ってくれる家族です。残念ながら学府に冷蔵庫はないので、私が褒めておきます。",
+        "en": "Don't be discouraged. The best encouragers are the families who stick report cards on the fridge. Sadly, the academy has no fridge, so I'll have to praise you myself."
+      },
+      {
+        "zh-TW": "下一年不如試試「先翻開課本再睡覺」，我保證比「先睡覺再夢到課本」有效。",
+        "zh-CN": "下一年不如试试“先翻开课本再睡觉”，我保证比“先睡觉再梦到课本”有效。",
+        "ja": "来年は寝る前に教科書を開いてみては。寝てから教科書の夢を見るより、効果があると保証します。",
+        "en": "Next year, try opening the textbook before you go to sleep. I promise it works better than dreaming about the textbook afterward."
+      }
+    ]
+  }
+}

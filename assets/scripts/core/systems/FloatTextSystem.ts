@@ -3,7 +3,7 @@ import { Camera, Color, Font, Label, Node, Tween, tween, UIOpacity, UITransform,
 import { floatAnchorEvictFadeSec, floatAnchorSlotCap, floatCritTiltDeg, floatEvictFadeSec, floatPopMul, floatSpreadTuning } from "../../battle/shared/BattleJuice";
 import { currentRealPerDesign, readableScaleFor } from "../../ui/core/BattleReadableScale";
 import {
-    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAnchorEvictIndex, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatPositionAnchorKey, floatRealLifeMs, floatSpreadShift, FLOAT_READABLE_TARGET,
+    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatBurstMerger, FloatStaggerTracker, isFloatBurstType, parseFloatBurstValue, floatAnchorEvictIndex, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatPositionAnchorKey, floatRealLifeMs, floatSpreadShift, FLOAT_READABLE_TARGET,
     type FloatAvoidRect, type FloatSpreadRect, type FloatTextStyle, type FloatTextType,
 } from "./FloatTextStyle";
 
@@ -67,6 +67,8 @@ export class FloatTextSystem {
     private customFonts = new Map<FloatTextType, Font>();
     /** 同一單位連續跳字的錯開序號記錄 */
     private readonly stagger = new FloatStaggerTracker();
+    /** 同單位 150ms 內第 5 個起的傷害數字併入第 4 個（顯示總和），不新增節點 */
+    private readonly burst = new FloatBurstMerger<PoolEntry>();
     /** 設定 Label 顏色時共用的暫存色，避免每次跳字 new Color */
     private readonly tmpColor = new Color();
     private readonly tmpUiPos = new Vec3();
@@ -145,10 +147,23 @@ export class FloatTextSystem {
         const uiPos = this.toUiPosition(worldPos);
         const nowMs = Date.now();
         const anchor = anchorKey ?? floatPositionAnchorKey(worldPos);
+        // 連打合併：同單位短時間內超過 4 個傷害字，後面的併入最後一個字（重用既有節點，不新增）
+        const burstValue = isFloatBurstType(type) ? parseFloatBurstValue(text) : null;
+        if (burstValue !== null) {
+            const d = this.burst.check(anchor, nowMs, burstValue);
+            if (d.merge && d.target && d.target.node.parent) {
+                const merged = `${d.total}`;
+                d.target.label.string = merged;
+                d.target.label.fontSize = floatFitFontSize(merged, config.fontSize);
+                d.target.halfW = floatHalfWidth(merged, { fontSize: d.target.label.fontSize }) * k;
+                return;
+            }
+        }
         this.evictAnchorOverflow(anchor);
         const entry = this.acquireEntry(type, config);
         entry.anchor = anchor;
         entry.startMs = nowMs;
+        if (burstValue !== null) this.burst.register(anchor, nowMs, burstValue, entry);
 
         // ── 設定外觀（重用 tmpColor，避免每次跳字配置 Color） ──
         const font = this.customFonts.get(type) ?? null;

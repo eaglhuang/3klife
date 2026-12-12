@@ -9,6 +9,9 @@
  * Unity 對照：像 Cutscene 的 PlayableAsset 路徑解析 + 一個「本場已播過」旗標。
  */
 import type { CutinConfig, PlaybackMode, Rgb } from './cutinCore';
+import { INTRO_FLASH_PEAK } from './cutinCore';
+import { battleSkillSourceLabel } from '../BattleSkillPresentation';
+import { SkillSourceType } from '../SkillRuntimeContract';
 
 /** 設定清單：列出有 cut-in 的武將，避免對每位武將都去讀不存在的檔案而滿屏載入錯誤 */
 export const CUTIN_INDEX_PATH = 'data/ult-cutin/index';
@@ -220,7 +223,7 @@ export const CUTIN_LOAD_TIMEOUT_MS = 3000;
 export const CUTIN_HARD_TIMEOUT_MS = 12000;
 
 /** 組出暫代圖的 cut-in 設定：單格、約 1.7 秒（完整版），重播縮成 0.8 秒；格式與專屬設定完全相同 */
-export function buildPlaceholderCutinConfig(generalId: string, generalName: string, skillName = '奧義'): CutinConfig {
+export function buildPlaceholderCutinConfig(generalId: string, generalName: string, skillName = battleSkillSourceLabel(SkillSourceType.Ultimate)): CutinConfig {
   return {
     id: `ult_cutin.placeholder.${cutinFileKey(generalId)}`,
     generalId,
@@ -237,7 +240,7 @@ export function buildPlaceholderCutinConfig(generalId: string, generalName: stri
         transition: 'cut',
         flashFrames: 3,
         flashColor: [1, 1, 1],
-        flashPeak: 0.35,
+        flashPeak: INTRO_FLASH_PEAK,
         shakeAmp: 8,
         shakeFrames: 8,
         // 暫代圖以前完全靜音（PROG-2-9435）：補切入風聲與命中吼聲，走下方的替代音表

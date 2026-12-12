@@ -24,6 +24,15 @@ export function setNeedDeployHintPeekSuppressed(suppressed: boolean): void {
     for (const hint of Array.from(liveHints)) hint.setPeekSuppressed(suppressed);
 }
 
+/** 兵種資訊窗開著時為 true：提示會蓋住資訊窗標題，所以暫時收起（關窗後恢復） */
+let infoWindowCovers = false;
+
+/** 兵種資訊窗開關時呼叫；與快覽收起各自獨立，互不覆寫 */
+export function setNeedDeployHintInfoCovered(covered: boolean): void {
+    infoWindowCovers = covered;
+    for (const hint of Array.from(liveHints)) hint.applyActive();
+}
+
 @ccclass('NeedDeployHintComposite')
 export class NeedDeployHintComposite extends CompositePanel {
     private _isMounted = false;
@@ -40,7 +49,12 @@ export class NeedDeployHintComposite extends CompositePanel {
     /** 快覽顯示中收起提示；狀態仍記在 _visible，放開快覽後依原本的可見需求恢復 */
     public setPeekSuppressed(suppressed: boolean): void {
         this._peekSuppressed = suppressed;
-        if (this.node.isValid) this.node.active = this._visible && !suppressed;
+        this.applyActive();
+    }
+
+    /** 依「需要顯示」「快覽收起」「資訊窗遮住」三個條件決定節點是否顯示 */
+    public applyActive(): void {
+        if (this.node.isValid) this.node.active = this._visible && !this._peekSuppressed && !infoWindowCovers;
     }
 
     public async setVisible(visible: boolean): Promise<void> {
@@ -60,7 +74,7 @@ export class NeedDeployHintComposite extends CompositePanel {
             liveHints.add(this);
         }
         if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
-        this.node.active = !this._peekSuppressed;
+        this.node.active = !this._peekSuppressed && !infoWindowCovers;
     }
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {

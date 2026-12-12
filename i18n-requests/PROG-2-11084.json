@@ -1,0 +1,16 @@
+{
+  "task": "PROG-2-11084",
+  "requests": [
+    { "key": "lineage.kaimeng.tag.enroll", "zhTW": "開蒙覺醒", "screen": "lineage", "maxWidth": 6, "note": "開蒙禮提示句開頭的標籤，會被套進【】；短名詞。" },
+    { "key": "lineage.kaimeng.tag.capping", "zhTW": "加冠覺醒", "screen": "lineage", "maxWidth": 6, "note": "加冠禮提示句開頭的標籤，會被套進【】；短名詞。" },
+    { "key": "lineage.kaimeng.origin", "zhTW": "{0}「{1}」", "screen": "lineage", "maxWidth": 8, "note": "{0} 是關係稱謂（父親、祖父…），{1} 是祖輩名字；組成「來自……」那段；英日文語序自行調整。" },
+    { "key": "lineage.relation.father", "zhTW": "父親", "screen": "lineage", "maxWidth": 8, "note": "親屬稱謂；父系祖輩與母系祖輩要分得出來。" },
+    { "key": "lineage.relation.mother", "zhTW": "母親", "screen": "lineage", "maxWidth": 8, "note": "親屬稱謂。" },
+    { "key": "lineage.relation.paternal_grandfather", "zhTW": "祖父", "screen": "lineage", "maxWidth": 8, "note": "父親的父親；英文要分得出父系。" },
+    { "key": "lineage.relation.paternal_grandmother", "zhTW": "祖母", "screen": "lineage", "maxWidth": 8, "note": "父親的母親；英文要分得出父系。" },
+    { "key": "lineage.relation.maternal_grandfather", "zhTW": "外祖父", "screen": "lineage", "maxWidth": 8, "note": "母親的父親；英文要分得出母系。" },
+    { "key": "lineage.relation.maternal_grandmother", "zhTW": "外祖母", "screen": "lineage", "maxWidth": 8, "note": "母親的母親；英文要分得出母系。" },
+    { "key": "lineage.rite.notice.origin", "zhTW": "【{0}】{1} 展現了來自{2}的【{3}】資質！", "screen": "lineage", "maxWidth": 30, "note": "開蒙／加冠禮結果提示；{0} 標籤、{1} 孩子名、{2} 來自誰（含關係與名字）、{3} 因子名；語氣驚喜、白話。" },
+    { "key": "lineage.rite.notice.plain", "zhTW": "【{0}】{1} 展現了血脈中的【{2}】資質！", "screen": "lineage", "maxWidth": 28, "note": "同上，但查不到來源祖輩時用；{0} 標籤、{1} 孩子名、{2} 因子名。" }
+  ]
+}

@@ -50,6 +50,60 @@ export class DeltaPatchBuilder {
         return result as T;
     }
 
+    /**
+     * 嚴格版套用：用在「把本機尚未送出的 patch 重新套到另一份存檔（例如伺服器最新版）」。
+     * 與 apply 不同，路徑對不上就丟錯，不會悄悄建出破洞或半套用：
+     * 只接受 add／remove／replace；路徑必須是非空的 JSON Pointer；任一段是 __proto__／constructor／prototype 一律拒絕；
+     * 父節點必須存在；陣列索引需合法（add 可到 length 或 '-'，replace／remove 必須在範圍內）；
+     * 物件的 replace／remove 目標必須已存在。回傳新物件，不修改 base。
+     * @throws Error 任何一筆套用不了（整批作廢，呼叫端自行決定保留哪一版）
+     */
+    public static applyStrict<T = unknown>(base: T, patches: JsonPatch[]): T {
+        const root = DeltaPatchBuilder._deepClone(base) as unknown;
+        for (const patch of patches) {
+            if (patch.op !== 'add' && patch.op !== 'remove' && patch.op !== 'replace') {
+                throw new Error(`unsupported op: ${String(patch.op)}`);
+            }
+            if (typeof patch.path !== 'string' || !patch.path.startsWith('/') || patch.path === '/') {
+                throw new Error(`invalid path: ${String(patch.path)}`);
+            }
+            const keys = patch.path.slice(1).split('/').map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'));
+            if (keys.some((key) => key === '__proto__' || key === 'constructor' || key === 'prototype')) {
+                throw new Error(`forbidden path segment: ${patch.path}`);
+            }
+            let parent: unknown = root;
+            for (const key of keys.slice(0, -1)) {
+                if (parent === null || typeof parent !== 'object') throw new Error(`path not found: ${patch.path}`);
+                if (Array.isArray(parent)) {
+                    if (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= parent.length) throw new Error(`path not found: ${patch.path}`);
+                    parent = parent[Number(key)];
+                } else {
+                    if (!Object.prototype.hasOwnProperty.call(parent, key)) throw new Error(`path not found: ${patch.path}`);
+                    parent = (parent as Record<string, unknown>)[key];
+                }
+            }
+            if (parent === null || typeof parent !== 'object') throw new Error(`parent is not a container: ${patch.path}`);
+            const last = keys[keys.length - 1];
+            if (Array.isArray(parent)) {
+                const isAppend = last === '-' && patch.op === 'add';
+                const index = isAppend ? parent.length : Number(last);
+                const valid = isAppend || /^(0|[1-9][0-9]*)$/.test(last);
+                const limit = patch.op === 'add' ? parent.length : parent.length - 1;
+                if (!valid || index > limit) throw new Error(`array index out of range: ${patch.path}`);
+                if (patch.op === 'add') parent.splice(index, 0, patch.value);
+                else if (patch.op === 'remove') parent.splice(index, 1);
+                else parent[index] = patch.value;
+            } else {
+                const record = parent as Record<string, unknown>;
+                const exists = Object.prototype.hasOwnProperty.call(record, last);
+                if (patch.op !== 'add' && !exists) throw new Error(`target not found: ${patch.path}`);
+                if (patch.op === 'remove') delete record[last];
+                else record[last] = patch.value;
+            }
+        }
+        return root as T;
+    }
+
     // ---- 私有輔助方法 ----
 
     private static _diff(

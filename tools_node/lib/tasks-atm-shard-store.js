@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const lockStore = require('./task-lock-store');
 const {
   MILESTONE_PATH_REL,
   syncAtmStabilizationMilestone,
@@ -421,27 +422,15 @@ function partPathRel(partName) {
 }
 
 function collectLockedPartNames(projectRoot) {
-  const lockDir = path.join(projectRoot, '.task-locks');
   const locked = new Set();
-  if (!fs.existsSync(lockDir)) {
-    return locked;
-  }
-
-  for (const entryName of fs.readdirSync(lockDir)) {
-    if (!entryName.endsWith('.lock.json')) {
-      continue;
-    }
-    try {
-      const lock = readJson(path.join(lockDir, entryName));
-      for (const filePath of Array.isArray(lock.files) ? lock.files : []) {
-        const normalized = String(filePath || '').replace(/\\/g, '/');
-        const match = normalized.match(/^docs\/tasks\/tasks-atm\/(tasks-atm-part-\d+)\.json$/);
-        if (match) {
-          locked.add(match[1]);
-        }
+  // Ignore broken transient locks; lock validation still owns enforcement.
+  for (const { data: lock } of lockStore.listLocks(lockStore.resolveStore(projectRoot), { skipBroken: true })) {
+    for (const filePath of Array.isArray(lock.files) ? lock.files : []) {
+      const normalized = String(filePath || '').replace(/\\/g, '/');
+      const match = normalized.match(/^docs\/tasks\/tasks-atm\/(tasks-atm-part-\d+)\.json$/);
+      if (match) {
+        locked.add(match[1]);
       }
-    } catch {
-      // Ignore broken transient locks; lock validation still owns enforcement.
     }
   }
   return locked;

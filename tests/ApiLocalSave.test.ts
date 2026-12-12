@@ -42,6 +42,27 @@ export function createApiLocalSaveSuite(): TestSuite {
         assert.equals(hashSnapshot(loaded.result.snapshot), loaded.result.hash);
     });
 
+    suite.test('save.pull：沒有存檔回 null；save.commit 之後拉到最新快照與 anchorHash，且與 save.rev 的 hash 一致', async () => {
+        const { api } = rig();
+        const empty = await api.query<{ snapshot: unknown; anchorHash: string | null }>('save.pull');
+        if (isApiFail(empty)) throw new Error('save.pull 失敗');
+        assert.isTrue(empty.result.snapshot === null && empty.result.anchorHash === null, '沒有存檔時 snapshot 與 anchorHash 都是 null');
+
+        await api.cmd('save.full', { snapshot: { ...baseSnapshot(), favoriteGeneralIds: ['g1'] } });
+        const before = await api.query<{ anchorHash: string }>('save.pull');
+        if (isApiFail(before)) throw new Error('save.pull 失敗');
+        const rev = await api.query<{ hash: string }>('save.rev');
+        if (isApiFail(rev)) throw new Error('save.rev 失敗');
+        assert.equals(rev.result.hash, before.result.anchorHash, 'anchorHash 應等於 save.rev 的 hash');
+
+        await api.cmd('save.commit', { baseHash: before.result.anchorHash, patch: [{ op: 'add', path: '/favoriteGeneralIds/-', value: 'g2' }] });
+        const after = await api.query<{ snapshot: PlayerSaveSnapshot; anchorHash: string }>('save.pull');
+        if (isApiFail(after)) throw new Error('save.pull 失敗');
+        assert.equals('g1,g2', (after.result.snapshot.favoriteGeneralIds ?? []).join(','), '應拉到補丁後的最新快照');
+        assert.notEquals(before.result.anchorHash, after.result.anchorHash, '快照變了，anchorHash 要跟著變');
+        assert.equals(hashSnapshot(after.result.snapshot), after.result.anchorHash);
+    });
+
     suite.test('舊存檔相容：沒有 .rev 旁路鍵的舊檔照常讀回、版本戳視為 0，第一次新存檔變 1', async () => {
         const adapter = new MemoryStorageAdapter();
         await new PlayerSaveService(adapter).save(baseSnapshot());

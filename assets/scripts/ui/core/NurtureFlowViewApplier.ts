@@ -10,6 +10,7 @@
 import { UIOpacity, UITransform, Widget } from 'cc';
 import type { UITemplateBinder } from './UITemplateBinder';
 import type { FlowView } from './NurtureFlowController';
+import { placeTutorialTarget } from './OnboardingTargetHighlight';
 
 const DISABLED_OPACITY = 110;
 const ENABLED_OPACITY = 255;
@@ -17,7 +18,7 @@ const ENABLED_OPACITY = 255;
 /** 任何流程控制器吐出的 view 只要有這三組 key → 值，就能用同一個 applier 套到節點上 */
 export type FlowViewState = Pick<FlowView, 'texts' | 'actives' | 'enabled'>;
 
-export function applyFlowView(binder: UITemplateBinder, view: FlowViewState & { fills?: Record<string, number> }): void {
+export function applyFlowView(binder: UITemplateBinder, view: FlowViewState & { fills?: Record<string, number>; highlight?: string | null }): void {
     binder.setTexts(view.texts);
     binder.setActives(view.actives);
     for (const [id, ratio] of Object.entries(view.fills ?? {})) {
@@ -35,6 +36,8 @@ export function applyFlowView(binder: UITemplateBinder, view: FlowViewState & { 
         const opacity = button.node.getComponent(UIOpacity) ?? button.node.addComponent(UIOpacity);
         opacity.opacity = enabled ? ENABLED_OPACITY : DISABLED_OPACITY;
     }
+    // 新手引導高亮：欄位有給才處理（null＝收起框）；框在 tutorialHighlight 節點，按鈕已套完顯示狀態才量位置
+    if (view.highlight !== undefined) placeTutorialTarget(binder, view.highlight ? binder.getNode(view.highlight) ?? null : null);
 }
 
 export const applyNurtureFlowView = applyFlowView;

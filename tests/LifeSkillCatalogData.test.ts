@@ -28,11 +28,11 @@ function firstNonLegacy(c: LifeSkillCatalogFile) {
 export function createLifeSkillCatalogDataSuite(): TestSuite {
     const suite = new TestSuite('LifeSkillCatalogData (PROG-2-10594 / P17-01)');
 
-    suite.test('50 項技能全部可由目錄讀出，且資料檔確為 50 項', () => {
+    suite.test('52 項技能全部可由目錄讀出，且資料檔確為 52 項', () => {
         const raw = JSON.parse(fs.readFileSync(path.join(DATA, 'life-skill-catalog.json'), 'utf8'));
-        assert.equals(50, raw.skills.length, '資料檔技能數');
+        assert.equals(52, raw.skills.length, '資料檔技能數');
         const catalog = new LifeSkillCatalog();
-        assert.equals(50, catalog.skills.length, '目錄技能數');
+        assert.equals(52, catalog.skills.length, '目錄技能數');
         for (const s of raw.skills) {
             assert.isTrue(catalog.has(s.id), `目錄讀不到 ${s.id}`);
         }
@@ -101,6 +101,24 @@ export function createLifeSkillCatalogDataSuite(): TestSuite {
         const kept = c2.skills.filter(s => s.provisional === true).length;
         assert.equals(rawProvisional, kept, 'provisional=true 數量應與資料檔一致');
         assert.isTrue(rawProvisional > 0, '資料檔應含 provisional 項');
+    });
+
+    suite.test('玉雕、造紙：商品 skillId 與技能雙向可解析，名稱與白因子 i18n 四語系齊全', () => {
+        const catalog = new LifeSkillCatalog();
+        const goods = JSON.parse(fs.readFileSync(path.join(DATA, 'market-goods-provisional.json'), 'utf8')).goods as { id: string; skillId?: string }[];
+        const pairs: [string, string][] = [['good_jade_carving', 'jade_carving'], ['good_paper_making', 'paper_making']];
+        const keys = ['life.skill.jade_carving', 'life.skillfactor.life_jade_carving', 'life.quirk.jade_sand',
+            'life.skill.paper_making', 'life.skillfactor.life_paper_making', 'life.quirk.paper_pulp'];
+        for (const [goodId, skillId] of pairs) {
+            const g = goods.find(x => x.id === goodId);
+            assert.isTrue(!!g, `商品 ${goodId} 應存在`);
+            assert.equals(skillId, g!.skillId, `${goodId} 的 skillId 應指向 ${skillId}`);
+            assert.isTrue(catalog.has(skillId), `技能 ${skillId} 應可由目錄讀出`);
+        }
+        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = JSON.parse(fs.readFileSync(path.join(DATA, '..', 'i18n', `${locale}.json`), 'utf8')) as Record<string, string>;
+            for (const k of keys) assert.isTrue(typeof dict[k] === 'string' && dict[k].length > 0, `${locale} 缺 ${k}`);
+        }
     });
 
     return suite;

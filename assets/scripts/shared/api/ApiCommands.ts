@@ -11,94 +11,125 @@ import type { QuestInstanceView } from '../quest/QuestTypes';
 /** 命令種類 */
 export type ApiCommandKind = 'cmd' | 'query';
 
+/**
+ * 命令級別（伺服器 API 端點與命令封包規格書 (doc_spec_1614) §4；PROG-2-11663）：決定 HybridApiClient 走哪個端點。
+ * A＝伺服器權威、只走 /cmd（離線回 E706）；B＝本機先回應、寫進 outbox 後批次上傳重演；C＝只在本機、不同步；
+ * special＝有專屬端點（save.pull、save.full、rng.issueSeed）；debug＝不上線，正式環境回 E107。
+ * 同一命令依參數級別不同時，實際級別由 CommandTier.ts 的 tierOf(name, args, ctx) 判斷：
+ * wallet.* 表上填 B，幣別為付費貨幣（gems）時升為 A；reward.roll、shop.buy、shop.quote 表上填 A，
+ * 呼叫端能查到該池／貨架不收付費貨幣時才降為 B（查不到一律維持 A，寧可要求連線）。
+ */
+export type CommandTier = 'A' | 'B' | 'C' | 'special' | 'debug';
+
 export interface ApiCommandMeta {
     kind: ApiCommandKind;
     /** 是否做 saveRev 衝突檢查（落後即 E102）；意圖型命令由權威端驗證，不檢查 */
     revGuard: boolean;
+    /** 命令級別；新命令預設登錄為 B，A 級須明確標記（doc_spec_1614 §4） */
+    tier: CommandTier;
 }
 
 /** 共通命令表 */
 export const API_COMMANDS = Object.freeze({
-    'wallet.spend': { kind: 'cmd', revGuard: false },
-    'wallet.balance': { kind: 'query', revGuard: false },
-    'item.grant': { kind: 'cmd', revGuard: false },
-    'item.consume': { kind: 'cmd', revGuard: false },
-    'item.settlePeriodic': { kind: 'cmd', revGuard: false },
-    'item.use': { kind: 'cmd', revGuard: false },
-    'item.breakthrough': { kind: 'cmd', revGuard: false },
-    'item.instance': { kind: 'query', revGuard: false },
-    'item.count': { kind: 'query', revGuard: false },
-    'item.list': { kind: 'query', revGuard: false },
-    'item.ledger': { kind: 'query', revGuard: false },
-    'reward.roll': { kind: 'cmd', revGuard: false },
-    'reward.claim': { kind: 'cmd', revGuard: false },
-    'reward.pools': { kind: 'query', revGuard: false },
-    'reward.pity': { kind: 'query', revGuard: false },
-    'reward.pity.redeem': { kind: 'cmd', revGuard: false },
+    'wallet.spend': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'wallet.earn': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'wallet.balance': { kind: 'query', revGuard: false, tier: 'B' },
+    'item.grant': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'item.consume': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'item.settlePeriodic': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'item.use': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'item.breakthrough': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'item.instance': { kind: 'query', revGuard: false, tier: 'B' },
+    'item.count': { kind: 'query', revGuard: false, tier: 'B' },
+    'item.list': { kind: 'query', revGuard: false, tier: 'B' },
+    'item.ledger': { kind: 'query', revGuard: false, tier: 'B' },
+    // 糧草入帳（府庫軍糧 military.food，夾在上限內）：開局出身等系統來源入帳
+    'grain.grant': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'shop.sell': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'shop.sell.prices': { kind: 'query', revGuard: false, tier: 'B' },
+    'market.list.sell': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'market.list.query': { kind: 'query', revGuard: false, tier: 'B' },
+    'reward.roll': { kind: 'cmd', revGuard: false, tier: 'A' },
+    'reward.claim': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'reward.pools': { kind: 'query', revGuard: false, tier: 'B' },
+    'reward.pity': { kind: 'query', revGuard: false, tier: 'A' },
+    'reward.pity.redeem': { kind: 'cmd', revGuard: false, tier: 'A' },
     // 劇情（劇情演出 Base 規格 §11；STY-M 最小版）
-    'story.trigger': { kind: 'cmd', revGuard: false },
-    'story.choose': { kind: 'cmd', revGuard: false },
-    'story.available': { kind: 'query', revGuard: false },
-    'story.pending': { kind: 'query', revGuard: false },
-    'story.seen': { kind: 'query', revGuard: false },
-    'story.flags': { kind: 'query', revGuard: false },
-    'save.load': { kind: 'query', revGuard: false },
-    'save.rev': { kind: 'query', revGuard: false },
-    'save.commit': { kind: 'cmd', revGuard: true },
-    'save.full': { kind: 'cmd', revGuard: false },
+    'story.trigger': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'story.choose': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'story.available': { kind: 'query', revGuard: false, tier: 'B' },
+    'story.pending': { kind: 'query', revGuard: false, tier: 'B' },
+    'story.seen': { kind: 'query', revGuard: false, tier: 'B' },
+    'story.flags': { kind: 'query', revGuard: false, tier: 'B' },
+    'save.load': { kind: 'query', revGuard: false, tier: 'C' },
+    'save.rev': { kind: 'query', revGuard: false, tier: 'C' },
+    'save.pull': { kind: 'query', revGuard: false, tier: 'special' },
+    'save.commit': { kind: 'cmd', revGuard: true, tier: 'C' },
+    'save.full': { kind: 'cmd', revGuard: false, tier: 'special' },
     // 分域存檔（學府修業 domain=academy；A0 PROG-2-9215）：寫入由權威端驗證結構、補入學時鐘後落盤
-    'save.read': { kind: 'query', revGuard: false },
-    'save.write': { kind: 'cmd', revGuard: false },
+    'save.read': { kind: 'query', revGuard: false, tier: 'C' },
+    'save.write': { kind: 'cmd', revGuard: false, tier: 'C' },
     // 亂數種子簽發（客戶端不得自行生成；A0 PROG-2-9215）
-    'rng.issueSeed': { kind: 'query', revGuard: false },
+    'rng.issueSeed': { kind: 'query', revGuard: false, tier: 'special' },
     // 技能（技能 Base 規格 §11；SKL-M 最小版）
-    'skill.list': { kind: 'query', revGuard: false },
-    'skill.canLearn': { kind: 'query', revGuard: false },
-    'skill.learn': { kind: 'cmd', revGuard: false },
-    'skill.grant': { kind: 'cmd', revGuard: false },
-    'skill.upgrade': { kind: 'cmd', revGuard: false },
-    'skill.applyModifier': { kind: 'cmd', revGuard: false },
-    'skill.removeModifier': { kind: 'cmd', revGuard: false },
+    'skill.list': { kind: 'query', revGuard: false, tier: 'B' },
+    'skill.canLearn': { kind: 'query', revGuard: false, tier: 'B' },
+    'skill.learn': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'skill.grant': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'skill.upgrade': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'skill.applyModifier': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'skill.removeModifier': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 人員占用（共用框架總綱 §10／§12 OCC-M 中立版）
-    'occupancy.query': { kind: 'query', revGuard: false },
-    'occupancy.acquire': { kind: 'cmd', revGuard: false },
-    'occupancy.release': { kind: 'cmd', revGuard: false },
+    'occupancy.query': { kind: 'query', revGuard: false, tier: 'B' },
+    'occupancy.acquire': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'occupancy.release': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 家族（配偶納入名冊；只送意圖，名冊與上限由權威端判定；PROG-2-9582）
-    'family.enrollSpouse': { kind: 'cmd', revGuard: false },
-    'family.matchmakerOffer': { kind: 'query', revGuard: false },
+    'family.enrollSpouse': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'family.matchmakerOffer': { kind: 'query', revGuard: false, tier: 'B' },
+    // 買賣商店（商店 base 書 §11；本機最小版：無輪替、折扣、賣出）
+    'shop.list': { kind: 'query', revGuard: false, tier: 'B' },
+    'shop.shelf': { kind: 'query', revGuard: false, tier: 'B' },
+    'shop.quote': { kind: 'query', revGuard: false, tier: 'A' },
+    'shop.buy': { kind: 'cmd', revGuard: false, tier: 'A' },
+    // 收藏／圖鑑（COL；神秘圖鑑書 §6.1，本機最小版：無 collection.sync）
+    'collection.list': { kind: 'query', revGuard: false, tier: 'B' },
+    'collection.get': { kind: 'query', revGuard: false, tier: 'B' },
+    'collection.stats': { kind: 'query', revGuard: false, tier: 'B' },
+    'collection.unlock': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'collection.claim': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 子嗣成長（親子好感、小名碎片、同窗好友；PROG-2-10058）：帳本只讀，寫入由權威端的成長事件結算入帳
-    'family.childLedger': { kind: 'query', revGuard: false },
+    'family.childLedger': { kind: 'query', revGuard: false, tier: 'B' },
     // 子嗣成長事件（PROG-2-10059）：歲末排出的待決事件、玩家選擇後由權威端入帳（屬性、好感、銀兩、聲望、碎片、同窗好友）
-    'family.growthEvents': { kind: 'query', revGuard: false },
-    'family.resolveGrowthEvent': { kind: 'cmd', revGuard: false },
+    'family.growthEvents': { kind: 'query', revGuard: false, tier: 'B' },
+    'family.resolveGrowthEvent': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 親子談話（PROG-2-10070）：每名孩子每年一次，好感增量與話題由權威端依話題表決定，客戶端只送 childId
-    'family.talkToChild': { kind: 'cmd', revGuard: false },
+    'family.talkToChild': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 幼兒近況與摸頭、待產倒數與胎教祈福（PROG-2-10235）：次數、好感與扣款都由權威端判定，客戶端只送 id
-    'family.infantCare': { kind: 'query', revGuard: false },
-    'family.patInfant': { kind: 'cmd', revGuard: false },
-    'family.prenatalStatus': { kind: 'query', revGuard: false },
-    'family.prenatalBlessing': { kind: 'cmd', revGuard: false },
+    'family.infantCare': { kind: 'query', revGuard: false, tier: 'B' },
+    'family.patInfant': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'family.prenatalStatus': { kind: 'query', revGuard: false, tier: 'B' },
+    'family.prenatalBlessing': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 偵錯（只有本機 adapter 掛處理器；網路 adapter 一律回 COMMAND_UNKNOWN，避免變成外掛入口）
-    'debug.fastForward': { kind: 'cmd', revGuard: false },
+    'debug.fastForward': { kind: 'cmd', revGuard: false, tier: 'debug' },
     // 測試工具 2.0（PROG-2-9858）：資源、屬性、時間、存檔匯出入；同樣只有本機 adapter 掛處理器，且要綁定偵錯宿主才生效
-    'debug.grant': { kind: 'cmd', revGuard: false },
-    'debug.setStat': { kind: 'cmd', revGuard: false },
-    'debug.setRank': { kind: 'cmd', revGuard: false },
-    'debug.unlockAll': { kind: 'cmd', revGuard: false },
-    'debug.advanceTime': { kind: 'cmd', revGuard: false },
-    'debug.resetGame': { kind: 'cmd', revGuard: false },
-    'debug.exportSave': { kind: 'query', revGuard: false },
-    'debug.importSave': { kind: 'cmd', revGuard: false },
+    'debug.grant': { kind: 'cmd', revGuard: false, tier: 'debug' },
+    'debug.setStat': { kind: 'cmd', revGuard: false, tier: 'debug' },
+    'debug.setRank': { kind: 'cmd', revGuard: false, tier: 'debug' },
+    'debug.unlockAll': { kind: 'cmd', revGuard: false, tier: 'debug' },
+    'debug.advanceTime': { kind: 'cmd', revGuard: false, tier: 'debug' },
+    'debug.resetGame': { kind: 'cmd', revGuard: false, tier: 'debug' },
+    'debug.exportSave': { kind: 'query', revGuard: false, tier: 'debug' },
+    'debug.importSave': { kind: 'cmd', revGuard: false, tier: 'debug' },
     // 任務（任務 Base 規格 §11；QST-M 最小版，只有 taskKind=academy）
-    'task.query': { kind: 'query', revGuard: false },
-    'task.accept': { kind: 'cmd', revGuard: false },
-    'task.advance': { kind: 'cmd', revGuard: false },
-    'task.clearGate': { kind: 'cmd', revGuard: false },
-    'task.pause': { kind: 'cmd', revGuard: false },
-    'task.resume': { kind: 'cmd', revGuard: false },
-    'task.settle': { kind: 'cmd', revGuard: false },
-    'task.abandon': { kind: 'cmd', revGuard: false },
-    'task.tick': { kind: 'cmd', revGuard: false },
+    'task.query': { kind: 'query', revGuard: false, tier: 'B' },
+    'task.accept': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'task.advance': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'task.clearGate': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'task.pause': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'task.resume': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'task.settle': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'task.abandon': { kind: 'cmd', revGuard: false, tier: 'B' },
+    'task.tick': { kind: 'cmd', revGuard: false, tier: 'B' },
 } satisfies Record<string, ApiCommandMeta>);
 
 export type ApiCommandName = keyof typeof API_COMMANDS;
@@ -125,6 +156,15 @@ export interface WalletSpendArgs {
     reason: string;
 }
 
+/** wallet.earn：入帳意圖（偶遇獎勵等系統來源）。amount 為正整數；此權威不接受入帳時回 WALLET_UNAVAILABLE */
+export type WalletEarnArgs = WalletSpendArgs;
+
+export interface WalletEarnResult {
+    currency: string;
+    earned: number;
+    balance: number;
+}
+
 export interface WalletSpendResult {
     currency: string;
     spent: number;
@@ -149,6 +189,35 @@ export interface ItemGrantArgs extends ItemHolderArgs {
     qty: number;
     source: string;
     sourceRef?: string;
+}
+
+/** shop.sell：雜貨鋪收購庫房成品換銀兩（PROG-2-10823）。單價由權威端查收購表，客戶端只送物品與數量 */
+export interface ShopSellArgs {
+    itemId: string;
+    qty: number;
+}
+
+export interface ShopSellResult {
+    itemId: string;
+    sold: number;
+    /** 賣完後庫房剩餘數量 */
+    count: number;
+    silver: number;
+    /** 入帳後的銀兩餘額 */
+    balance: number;
+}
+
+/** shop.sell.prices：收購表今日單價與行情分級（PROG-2-10834 行情接線）；單價由權威端算，客戶端只顯示 */
+export interface ShopSellPricesResult {
+    currency: string;
+    prices: { itemId: string; unitSilver: number; band: 'high' | 'low' | 'normal' }[];
+}
+
+/** grain.grant：糧草入帳。granted 為實際入帳量；超過糧草上限的部分記在 lost（不折金）；value 為入帳後糧草。 */
+export interface GrainGrantResult {
+    granted: number;
+    lost: number;
+    value: number;
 }
 
 export interface ItemGrantResult {
@@ -469,6 +538,14 @@ export interface SaveLoadResult {
     snapshot: unknown | null;
     hash: string | null;
     recoveredFromBackup: boolean;
+}
+
+/** save.pull：衝突（E011／409）後拉取權威端最新存檔；對應連線版的 POST /sync/pull */
+export interface SavePullResult {
+    /** null 代表權威端還沒有存檔 */
+    snapshot: unknown | null;
+    /** 權威端目前存檔的錨點雜湊；下一次 save.commit 的 baseHash 以它為準。沒有存檔為 null */
+    anchorHash: string | null;
 }
 
 export interface SaveRevResult {

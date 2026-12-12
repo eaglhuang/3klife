@@ -90,7 +90,7 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
         const view = buildLobbyCityHubView(input());
         assert.equals('人口 8.6 萬', view.texts.cityPopulation);
         assert.equals('守軍 6,400 / 8,000', view.texts.cityGarrison);
-        assert.isTrue(view.texts.cityRivals.startsWith('天下 8 方勢力'));
+        assert.isTrue(view.texts.cityRivals.startsWith('天下 14 方勢力'));
     });
 
     suite.test('版型含所有綁定節點；季度卡只留推進一季', () => {

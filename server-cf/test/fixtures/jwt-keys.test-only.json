@@ -1,0 +1,5 @@
+{
+  "_note": "test-only：只給 Miniflare 測試用的 HS256 金鑰，與任何正式或 staging 金鑰無關（doc_spec_1621 第 2 章）",
+  "JWT_SIGNING_KEY": "test-only-signing-key-0123456789abcdef0123456789abcdef",
+  "JWT_SIGNING_KEY_PREV": "test-only-previous-key-fedcba9876543210fedcba9876543210"
+}

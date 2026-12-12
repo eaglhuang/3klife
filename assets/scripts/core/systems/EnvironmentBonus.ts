@@ -25,7 +25,7 @@ export function aptitudeAtkPct(grade: AptitudeGrade): number {
 }
 
 /** 「雨天 -10%、山地 +20%」；沒有任何非 0 項目時回傳空字串 */
-export function environmentBonusText(factors: readonly EnvironmentFactor[]): string {
+export function environmentBonusText(factors: readonly EnvironmentFactor[], sep = '、'): string {
     const seen = new Set<string>();
     const parts: string[] = [];
     for (const f of factors) {
@@ -34,5 +34,5 @@ export function environmentBonusText(factors: readonly EnvironmentFactor[]): str
         const pct = aptitudeAtkPct(f.grade);
         if (pct !== 0) parts.push(`${f.label} ${pct > 0 ? '+' : ''}${pct}%`);
     }
-    return parts.join('、');
+    return parts.join(sep);
 }

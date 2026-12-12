@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "_note": "輪替詞綴抽選池（PM 暫定）。候選 = byGrade[評級] 加 byAcademy[學府]；低評級（B／C）池偏冒險風格，避免只有高分才有好東西。冠軍師恩教官重逢與因子顏色傾向由 AcademyAffix.ts 另算。",
+  "byGrade": {
+    "S": [
+      "rot_strategy_focus",
+      "rot_martial_focus",
+      "rot_late_bloom",
+      "rot_hard_train",
+      "rot_spa_week",
+      "rot_rollercoaster"
+    ],
+    "A": [
+      "rot_life_focus",
+      "rot_hard_train",
+      "rot_iron_body",
+      "rot_night_owl",
+      "rot_careful_steps",
+      "rot_quiet_mind"
+    ],
+    "B": [
+      "rot_daredevil",
+      "rot_risk_taker",
+      "rot_gentle_term",
+      "rot_night_owl",
+      "rot_gambler_luck",
+      "rot_gossip_week"
+    ],
+    "C": [
+      "rot_risk_taker",
+      "rot_daredevil",
+      "rot_gentle_term",
+      "rot_iron_body",
+      "rot_aircon_heaven",
+      "rot_solo_week"
+    ]
+  },
+  "byAcademy": {
+    "ACAD_YINGCHUAN": [
+      "rot_strategy_focus"
+    ],
+    "ACAD_YOUZHOU": [
+      "rot_summer_martial"
+    ],
+    "ACAD_JIANGDONG": [
+      "rot_summer_strategy"
+    ],
+    "ACAD_LUOYANG": [
+      "rot_life_focus"
+    ],
+    "ACAD_LONGZHONG": [
+      "rot_late_bloom"
+    ]
+  },
+  "tendencyByFactorColor": {
+    "blue": "stats",
+    "red": "rest",
+    "green": "tactics"
+  }
+}

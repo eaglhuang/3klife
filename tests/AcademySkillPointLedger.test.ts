@@ -138,7 +138,7 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
     suite.test('預算草稿配置校核：起始 20＋訓練 29＋期中 16＋季事件 12＋結業 30 = 107（4 季）', () => {
         const cfg = ACADEMY_SKILL_POINT_CONFIG;
         const training = 15 * cfg.pointsPerTraining.STRENGTH + 7 * cfg.pointsPerTraining.INTELLECT;
-        const total = cfg.startingPoints + training + 2 * cfg.midtermPoints + 4 * cfg.seasonEventPoints + cfg.graduationBonus;
+        const total = cfg.startingPoints + training + cfg.midtermPoints + cfg.comingOfAgePoints + 4 * cfg.seasonEventPoints + cfg.graduationBonus;
         assert.equals(107, total, '預算總量應為 107');
         assert.equals(0.7, cfg.ceilingRatio, '天花板比例應為 0.7');
         assert.equals(3, cfg.maxSkillLevel, 'Lv 上限應為 3');

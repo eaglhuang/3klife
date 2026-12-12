@@ -55,6 +55,13 @@
             { "type": "resourceRow", "resource": "gems", "labelKey": "dev.res.gems", "label": "鑽石", "steps": [1, 10, 1000] },
             { "type": "resourceRow", "resource": "tickets", "labelKey": "dev.res.tickets", "label": "召喚券", "steps": [1, 10, 1000] }
           ]
+        },
+        {
+          "titleKey": "dev.group.goods",
+          "title": "生活成品（發放進背包，走正式庫房）",
+          "items": [
+            { "type": "goodsGrant", "labelKey": "dev.goods.row", "label": "成品", "counts": [1, 5, 20] }
+          ]
         }
       ]
     },

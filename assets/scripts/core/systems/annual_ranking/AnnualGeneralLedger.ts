@@ -274,9 +274,12 @@ export class AnnualGeneralLedger {
 
     if (data.metrics) {
       Object.keys(data.metrics).forEach((id) => {
+        const row = data.metrics[id];
+        // 舊檔或損毀存檔的列可能是 null／非物件：略過，不讓整份排行榜讀檔失敗
+        if (!row || typeof row !== 'object') return;
         const m = new Map<string, number>();
-        Object.keys(data.metrics[id]).forEach((k) => {
-          m.set(k, data.metrics[id][k]);
+        Object.keys(row).forEach((k) => {
+          if (typeof row[k] === 'number' && Number.isFinite(row[k])) m.set(k, row[k]);
         });
         this._metrics.set(id, m);
       });
@@ -284,14 +287,18 @@ export class AnnualGeneralLedger {
 
     if (data.highlights) {
       Object.keys(data.highlights).forEach((id) => {
-        this._highlights.set(id, [...data.highlights[id]]);
+        const list = data.highlights[id];
+        if (!Array.isArray(list)) return;
+        this._highlights.set(id, [...list]);
       });
     }
 
     if (data.snapshots) {
       Object.keys(data.snapshots).forEach((yStr) => {
         const y = parseInt(yStr, 10);
-        this._snapshots.set(y, data.snapshots[y]);
+        const snap = data.snapshots[y];
+        if (!Number.isFinite(y) || !snap || typeof snap !== 'object') return;
+        this._snapshots.set(y, snap);
       });
     }
   }

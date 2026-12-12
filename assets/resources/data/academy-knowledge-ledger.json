@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-proposal",
+  "_note": "學識點統一帳本（12/09 使用者裁定：學識點用來買戰法與升學堂等級，兩個用途共用一種點數）。提案數值，待 PM 校準。買戰法的學費仍在 academy-skill-points.json／academy-tactic-tiers.json；本檔只放升學堂等級的學識點價格。",
+  "facilityUpgradeCost": {
+    "_note": "鍵為升到的學堂等級（字串 \"1\"～\"5\"），值為學識點。0 級升 1 級要 4 點，依此類推。",
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20
+  }
+}

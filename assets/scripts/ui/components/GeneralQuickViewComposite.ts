@@ -14,7 +14,7 @@ import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../../core/config/Constants';
-import type { GeneralQuickViewData } from './GeneralQuickViewPanel';
+import type { GeneralQuickViewData } from './GeneralQuickViewTexts';
 import { generalQuickViewTexts } from './GeneralQuickViewTexts';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';

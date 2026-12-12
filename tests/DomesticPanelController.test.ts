@@ -292,6 +292,10 @@ export function createDomesticPanelControllerSuite(): TestSuite {
         const result = await controller.choose('farming');
         assert.isTrue(result !== null && result.ok);
         assert.equals(290, result!.output!.amount);
+        const cue = controller.takeOutcomeCue();
+        assert.equals('糧草', cue?.resourceLabel);
+        assert.equals(290, cue?.amount);
+        assert.equals(null, controller.takeOutcomeCue());
     });
 
     suite.test('自動指派：空格補上武將並顯示太守府提示；全滿時再按只提示', () => {
@@ -352,6 +356,69 @@ export function createDomesticPanelControllerSuite(): TestSuite {
         assert.equals('晨報・派遣板 ▶', controller.getFlowView().texts.btnOpenJournalHubLabel);
         pending = 2;
         assert.equals('晨報・派遣板 ▶ ●', controller.getFlowView().texts.btnOpenJournalHubLabel);
+    });
+
+    suite.test('換將（三格）：農耕、外交、偵查都能換將；格數有空時直接派上', () => {
+        const { controller, slots } = fakeGovernance([
+            { id: 'a', stats: statsWithPol(90) },
+            { id: 'b', stats: statsWithPol(80) },
+            { id: 'c', stats: statsWithPol(70) },
+        ]);
+        controller.cycleGovernor('farming');
+        controller.cycleGovernor('diplomacy');
+        controller.cycleGovernor('scouting');
+        assert.equals('a', slots.get('farming'));
+        assert.equals('b', slots.get('diplomacy'));
+        assert.equals('c', slots.get('scouting'));
+    });
+
+    suite.test('換將：太守府格數已滿時，空格不再顯示「無法指派」，改說明原因並列出閒置可派的人', () => {
+        const slots = new Map<DomesticTaskId, string>([['commerce', 'da'], ['arms', 'zhang']]);
+        const controller = new DomesticPanelController({
+            log: () => EMPTY_DOMESTIC_LOG,
+            season: () => 3,
+            choose: async () => { throw new Error('unused'); },
+            candidates: () => [
+                { id: 'da', name: '大喬', stats: statsWithPol(60) },
+                { id: 'zhang', name: '張飛', stats: statsWithPol(50) },
+                { id: 'idle', name: '閒人', stats: statsWithPol(40) },
+            ],
+            assignedUid: (task) => slots.get(task) ?? null,
+            assign: (task, uid) => {
+                if (uid === null) { slots.delete(task); return true; }
+                if (slots.size >= 2) return false;
+                slots.set(task, uid);
+                return true;
+            },
+            maxSlots: () => 2,
+            t: (key) => key,
+        });
+        controller.cycleGovernor('farming');
+        const notice = controller.getFlowView().texts.noticeLabel;
+        assert.isFalse(notice.includes('無法指派此武將'));
+        assert.isTrue(notice.includes('大喬、張飛'));
+        assert.isTrue(notice.includes('閒人'));
+        assert.equals(undefined, slots.get('farming'));
+        // 先卸下一格，空格就能派
+        controller.cycleGovernor('commerce');
+        controller.cycleGovernor('commerce');
+        controller.cycleGovernor('farming');
+        assert.isTrue(slots.has('farming'));
+    });
+
+    suite.test('引導文字：頂部白話引導走 i18n，缺鍵時退回 zh-TW 預設', () => {
+        const controller = new DomesticPanelController({
+            log: () => EMPTY_DOMESTIC_LOG,
+            season: () => 3,
+            choose: async () => { throw new Error('unused'); },
+            t: (key) => key,
+            autoMode: () => true,
+            setAutoMode: () => 0,
+        });
+        const line = controller.getFlowView().texts.sectionTasks;
+        assert.isTrue(line.includes('換將'));
+        assert.isTrue(line.includes('本季已選'));
+        assert.isTrue(line.includes('自動治理開著'));
     });
 
     return suite;

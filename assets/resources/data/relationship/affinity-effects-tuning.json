@@ -1,0 +1,39 @@
+{
+  "_doc": "男武將收禮好感四種用途的數值（PROG-2-11543，規格 Q版武將作息表與喜好查看規格書 §13）。全部暫定（PM 暫定），實測後再校準。好感沿用 FriendshipService 的友誼值（-100～100）；段門檻對齊 affinity-line-stages.json（20／60／80）。",
+  "status": "provisional",
+  "scopeGender": "男",
+  "friendshipRange": { "min": -100, "max": 100 },
+  "loyalty": {
+    "_doc": "用途一：好感達門檻，忠誠提升。每季上限 seasonalCap；鎖定忠誠（轉蛋）不加。",
+    "seasonalCap": 6,
+    "tiers": [
+      { "minFriendship": 20, "loyaltyGain": 1 },
+      { "minFriendship": 60, "loyaltyGain": 3 },
+      { "minFriendship": 80, "loyaltyGain": 4 }
+    ]
+  },
+  "unlocks": {
+    "_doc": "用途二：好感分段解鎖專屬對話與事件。輸出 generalId:id 作為解鎖鍵；i18nKey 前綴 AFFINITY，文字由後續 i18n 分檔補。",
+    "items": [
+      { "id": "talk-acquaint", "kind": "dialogue", "minFriendship": 20, "i18nKey": "AFFINITY.unlock.dialogue.acquaint" },
+      { "id": "talk-friend", "kind": "dialogue", "minFriendship": 60, "i18nKey": "AFFINITY.unlock.dialogue.friend" },
+      { "id": "event-friend", "kind": "event", "minFriendship": 60, "i18nKey": "AFFINITY.unlock.event.friend" },
+      { "id": "talk-close", "kind": "dialogue", "minFriendship": 80, "i18nKey": "AFFINITY.unlock.dialogue.close" },
+      { "id": "event-close", "kind": "event", "minFriendship": 80, "i18nKey": "AFFINITY.unlock.event.close" }
+    ]
+  },
+  "morale": {
+    "_doc": "用途三：戰場士氣小幅加成。只提供數值，戰場接線由戰場專家負責；單位暫定為士氣點。",
+    "cap": 4,
+    "tiers": [
+      { "minFriendship": 40, "morale": 1 },
+      { "minFriendship": 60, "morale": 2 },
+      { "minFriendship": 80, "morale": 3 }
+    ]
+  },
+  "eligibility": {
+    "_doc": "用途四：好感達標才能邀請上私塾，或結為兄弟（結拜）。",
+    "privateSchoolMinFriendship": 40,
+    "swornBrotherMinFriendship": 80
+  }
+}

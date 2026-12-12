@@ -56,6 +56,20 @@ export function createSfxThrottleSuite(): TestSuite {
         assert.equals(DEFAULT_SFX_THROTTLE.maxPerSecond, neg.maxPerSecond);
     });
 
+    suite.test('一般受擊仍照 60ms 合併；爆擊與武將受擊連發每一聲都播', () => {
+        const t = new SfxThrottle(cfg({ noMergeClips: ['crit-hit', 'general-hit-common'], exemptClips: ['crit-hit', 'general-hit-common'], maxPerSecond: 2 }));
+        assert.equals('true,false,false', ['hurt', 'hurt', 'hurt'].map((_, i) => t.allow('hurt', 1000 + i)).join(','), '小兵受擊 60ms 內合併');
+        assert.equals('true,true,true,true', [0, 10, 20, 30].map(ms => t.allow('crit-hit', ms)).join(','), '爆擊連發全播');
+        assert.equals('true,true,true', [0, 10, 20].map(ms => t.allow('general-hit-common', ms)).join(','), '武將受擊連發全播');
+    });
+
+    suite.test('noMergeClips 解析：缺漏為空，正式設定檔含爆擊與武將受擊', () => {
+        assert.equals(0, parseSfxThrottleConfig({ sfxThrottle: { sameClipWindowMs: 60 } }).noMergeClips.length);
+        const raw = require('../assets/resources/data/battle-audio.json');
+        const c = parseSfxThrottleConfig(raw);
+        assert.isTrue(c.noMergeClips.includes('crit-hit') && c.noMergeClips.includes('general-hit-common'), '正式設定含兩個 clip');
+    });
+
     suite.test('正式設定檔可解析，footstep 有上限', () => {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const raw = require('../assets/resources/data/battle-audio.json');

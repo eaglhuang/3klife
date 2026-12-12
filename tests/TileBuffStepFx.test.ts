@@ -8,6 +8,7 @@ import {
   stepFxBumpScale,
   stepFxParticleAt,
   stepFxRing,
+  stepFxStaticFrame,
   stepFxToneOf,
   type StepFxParticle,
 } from '../assets/scripts/battle/shared/TileBuffStepFxMath';
@@ -263,7 +264,7 @@ export function createTileBuffStepFxSuite(): TestSuite {
         assert.equals(1, slots.length);
     });
 
-    suite.test('減少動態：loadReduceMotionPref 讀 localStorage 3klife.reduceMotion（1 → 略過特效，其餘 → 播放）', () => {
+    suite.test('減少動態：loadReduceMotionPref 讀 localStorage 3klife.reduceMotion（1 → 靜態呈現，其餘 → 完整播放）', () => {
         const g = globalThis as { localStorage?: unknown };
         const saved = g.localStorage;
         const store = new Map<string, string>();
@@ -292,6 +293,26 @@ export function createTileBuffStepFxSuite(): TestSuite {
         assert.equals(60, cellHalfWidthFromProbe(0, 0, 60));
         assert.equals(60, cellHalfWidthFromProbe(NaN, Infinity, 60));
         assert.equals(40, cellHalfWidthFromProbe(NaN, 80, 60), '一邊壞掉仍用另一邊');
+    });
+
+    suite.test('減少動態：靜態呈現的半徑固定，前段全亮、末段淡出到 0', () => {
+        const a = stepFxStaticFrame(0, 14, 60, 0.6);
+        const mid = stepFxStaticFrame(0.6, 14, 60, 0.6);
+        const late = stepFxStaticFrame(0.8, 14, 60, 0.6);
+        const end = stepFxStaticFrame(1, 14, 60, 0.6);
+        assert.equals(37, a.radius);
+        assert.equals(37, end.radius);
+        assert.equals(1, a.alpha);
+        assert.equals(1, mid.alpha);
+        assert.isTrue(late.alpha > 0 && late.alpha < 1, `${late.alpha}`);
+        assert.equals(0, end.alpha);
+    });
+
+    suite.test('減少動態：踏入回饋不再整段略過，改走靜態分支', () => {
+        const fx = fs.readFileSync(path.join(__dirname, '../assets/scripts/battle/views/TileBuffStepFx.ts'), 'utf8');
+        assert.isFalse(/loadReduceMotionPref\(\)\)\s*return/.test(fx), '減少動態不可直接 return');
+        assert.isTrue(fx.includes('slot.calm = loadReduceMotionPref();'));
+        assert.isTrue(fx.includes('stepFxStaticFrame('));
     });
 
     suite.test('減少動態：parseReduceMotion 只認 1 與 true', () => {

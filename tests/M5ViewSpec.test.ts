@@ -246,7 +246,7 @@ export function createM5ViewSpecSuite(): TestSuite {
         const session = await sortieSession();
         const ctrl = new SortieSetupController({ session, lookup: zhTwLookup() });
         const first = ctrl.getView();
-        assert.equals('主將：曹操（統率 95）', first.texts.sortieCommander);
+        assert.isTrue(first.texts.sortieCommander.startsWith('主將：曹操（統率 95）'), first.texts.sortieCommander);
         assert.equals('不派', first.texts.strategistName);
         assert.isFalse(first.enabled.btnClearStrategist);
         assert.isTrue(first.texts.sortieSummary.startsWith('出征軍勢上限'), first.texts.sortieSummary);

@@ -58,6 +58,11 @@ export class HistoricalPairTable {
             .sort((a, b) => a.relationId.localeCompare(b.relationId));
     }
 
+    /** 全部史實關係（組合名單顯示用，PROG-2-11201） */
+    all(): HistoricalRelation[] {
+        return Array.from(this.byPair.values());
+    }
+
     size(): number {
         return this.byPair.size;
     }

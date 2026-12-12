@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "provisional": true,
+  "note": "美女大會每年排程與諸侯報名規則（暫定）。規格見 docs/遊戲規格文件/系統規格書/美女大會比賽規則規格書.md（doc_spec_1598）。人數上限與 NPC 紅顏人數沿用 beauty-contest/beauty-contest-config.json。",
+  "seasonsPerYear": 4,
+  "firstHoldYear": 1,
+  "holdSeasonOfYear": 3,
+  "announceLeadSeasons": 1,
+  "npcPick": {
+    "perLordMax": 2,
+    "minScore": 50,
+    "entryRate": 0.6,
+    "weights": {
+      "talent": 0.5,
+      "charm": 0.5
+    }
+  }
+}

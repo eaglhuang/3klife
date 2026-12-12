@@ -1,6 +1,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { ERA_SHIFT_TEXT, formatAllianceFormed, formatRivalDeclareWar, RULER_LINES } from '../assets/scripts/core/systems/RivalRulerLines';
-import { NATION_DEFS, proposeAlliance, createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+import { NATION_DEFS, createRivalWorld, toTreatyWorld } from '../assets/scripts/core/systems/RivalNations';
+import { proposeAlliance } from '../assets/scripts/core/systems/diplomacy/AllianceTreaty';
 
 export function createRivalRulerLinesSuite(): TestSuite {
     const suite = new TestSuite('RivalRulerLines (君主台詞 PROG-2-1707)');
@@ -22,9 +23,9 @@ export function createRivalRulerLinesSuite(): TestSuite {
     suite.test('結盟成功訊息附上結盟台詞', () => {
         const base = createRivalWorld();
         const world = { nations: base.nations.map(n => n.id === 'shu' ? { ...n, relation: 60 } : n) };
-        const r = proposeAlliance(world, 'shu');
-        assert.isTrue(r.ok);
-        assert.isTrue(r.message.includes('義結金蘭'), r.message);
+        const r = proposeAlliance(toTreatyWorld(world), 'shu', { season: 0, playerPower: 0 }, () => 0);
+        assert.isTrue(r.ok && r.accepted === true);
+        assert.isTrue(formatAllianceFormed('shu', '蜀').includes('義結金蘭'));
     });
 
     suite.test('天下大亂文案照規格 G-1', () => {

@@ -13,7 +13,7 @@ import { IdleProposalHost } from '../assets/scripts/core/life/IdleProposalHost';
 import type { IdleGeneralView } from '../assets/scripts/core/life/IdleProposalHost';
 import { DEFAULT_LIFE_SKILLS as SK, LifeSkillBook } from '../assets/scripts/core/life/LifeSkills';
 import { LifeEnergyBook } from '../assets/scripts/core/life/LifeEnergy';
-import { InteractionQuota } from '../assets/scripts/ui/life/InteractionQuota';
+import { InteractionQuota } from '../assets/scripts/core/life/InteractionQuota';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { buildSeasonReportSections, emptySeasonActivity } from '../assets/scripts/core/systems/SeasonReportSections';
 

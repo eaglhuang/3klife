@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "_note": "PM 暫定 12/09（設計稿 academy-g14-g15-design.md 建議預設，可翻案）。出遊：心情為主、精力少量回復、不算休息（不清連續訓練）、每季上限 1 次。療養：只清情緒類負面狀態，不處理受傷。數值為初值，實測再調。",
+  "outing": {
+    "moodDelta": 12,
+    "energyGain": { "min": 5, "max": 10 },
+    "perSeasonMax": 1,
+    "countsAsRestForFatigue": false,
+    "eventTitleKey": "academy.outing.title",
+    "eventLineKeys": [
+      "academy.outing.line.park",
+      "academy.outing.line.rain",
+      "academy.outing.line.market"
+    ]
+  },
+  "recuperate": {
+    "moodDelta": 5,
+    "energyGain": { "min": 15, "max": 25 },
+    "clearAllNegativeStatuses": true,
+    "countsAsRestForFatigue": true,
+    "eventTitleKey": "academy.recuperate.title",
+    "eventLineKey": "academy.recuperate.line"
+  },
+  "negativeStatusLabels": {
+    "心浮氣躁": "academy.status.restless"
+  }
+}

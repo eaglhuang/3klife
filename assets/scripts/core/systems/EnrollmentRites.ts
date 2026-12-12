@@ -30,15 +30,15 @@ export interface RiteAncestor {
 }
 
 /** 關係代號：程式只傳代號，玩家看到的稱謂由各語系 i18n 的 `lineage.relation.<代號>` 翻譯 */
-export type RelationCode = 'father' | 'mother' | 'paternal-grandfather' | 'paternal-grandmother' | 'maternal-grandfather' | 'maternal-grandmother';
+export type RelationCode = 'father' | 'mother' | 'paternal_grandfather' | 'paternal_grandmother' | 'maternal_grandfather' | 'maternal_grandmother';
 
 const RELATION_CODE_OF: Readonly<Record<AncestorRelation, RelationCode>> = {
     '父親': 'father',
     '母親': 'mother',
-    '祖父': 'paternal-grandfather',
-    '祖母': 'paternal-grandmother',
-    '外祖父': 'maternal-grandfather',
-    '外祖母': 'maternal-grandmother',
+    '祖父': 'paternal_grandfather',
+    '祖母': 'paternal_grandmother',
+    '外祖父': 'maternal_grandfather',
+    '外祖母': 'maternal_grandmother',
 };
 
 /** 文案查詢（與 i18n.t 同形）；典禮文案不在核心層寫死中文 */

@@ -198,8 +198,25 @@ export function pickDialogue(
 
 // ───────────────────────────── 泡泡排版 ─────────────────────────────
 
+/** 泡泡來源：同道中人說明、對話台詞、路人讚嘆（PROG-2-10373）、點名字 */
+export type BubbleKind = 'peer' | 'line' | 'praise' | 'name';
+
+/** 泡泡優先序（由先到後）：同道中人 > 對話台詞 > 路人讚嘆 > 點名字；超過 bubble.maxShown 時後面的先讓位 */
+export const BUBBLE_PRIORITY: readonly BubbleKind[] = ['peer', 'line', 'praise', 'name'];
+
+/** 依 BUBBLE_PRIORITY 穩定排序（同來源保留原順序） */
+export function orderByBubblePriority<T extends { kind: BubbleKind }>(items: readonly T[]): T[] {
+    const rank = (k: BubbleKind): number => BUBBLE_PRIORITY.indexOf(k);
+    return items
+        .map((it, i) => ({ it, i }))
+        .sort((a, b) => (rank(a.it.kind) - rank(b.it.kind)) || (a.i - b.i))
+        .map((x) => x.it);
+}
+
 export interface BubbleRequest {
     id: string;
+    /** 來源（省略＝不分來源，依陣列順序） */
+    kind?: BubbleKind;
     /** 指向的頭頂座標（螢幕座標，y 向上） */
     ax: number;
     ay: number;

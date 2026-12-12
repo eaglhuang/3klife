@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "source": "../外交盟軍援兵請援與諸侯派兵決策規格書.md",
+  "indexTitle": "外交盟軍援兵請援與諸侯派兵決策規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/外交盟軍援兵請援與諸侯派兵決策規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-d",
+  "shards": [
+    { "name": "shard-a", "title": "一句話、使用者原話、前置、玩家流程（§1-§4）", "pattern": "^[1-4][.] " },
+    { "name": "shard-b", "title": "資料與決策、戰後友好度（§5-§6）", "pattern": "^[5-6][.] " },
+    { "name": "shard-c", "title": "UI、台詞、結盟好處、邊界情況（§7-§10）", "pattern": "^([7-9]|10)[.] " },
+    { "name": "shard-d", "title": "分工、裁決紀錄、相關文件、戰場裁決（§11-§14）", "pattern": "." }
+  ]
+}

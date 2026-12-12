@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "$note": "盟軍援軍戰場到場（doc_spec_1596 §14.1）。全部為最保守暫定值，待使用者裁決（見 ally-mcq-1212）：第 2 回合自動到場、一隊三個小兵（普通小兵 40% 攻防）、一場只來一位。",
+  "arrivalTurn": 2,
+  "squadSize": 3,
+  "militia": true
+}

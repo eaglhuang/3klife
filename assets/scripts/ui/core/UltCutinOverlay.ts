@@ -10,8 +10,12 @@
  *
  * Unity 對照：像一個 Timeline Director 掛在全螢幕 Canvas 上，Time.unscaledDeltaTime 驅動。
  */
-import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
-import { OUTRO_FLASH_AREA_RATIO, createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
+import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
+import { buildRadialFlashPixels, createCutinPlayer, flashAreaRatio, flashTint, FLASH_RADIAL_TEX_SIZE, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { slideEnterProgress } from '../../battle/shared/ReduceMotionGate';
+import { battleSkillSourceLabel } from '../../shared/BattleSkillPresentation';
+import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
 import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
@@ -155,6 +159,42 @@ function makeSolid(name: string, layer: number, width: number, height: number, a
   return { node, opacity, paint };
 }
 
+/** 放射漸層貼圖：執行期只生成一次並快取（64x64，小尺寸拉伸；不佔 CHAR 圖集） */
+let radialFlashFrame: SpriteFrame | null = null;
+function getRadialFlashFrame(): SpriteFrame | null {
+  if (radialFlashFrame) return radialFlashFrame;
+  try {
+    const texture = new Texture2D();
+    texture.reset({ width: FLASH_RADIAL_TEX_SIZE, height: FLASH_RADIAL_TEX_SIZE, format: Texture2D.PixelFormat.RGBA8888 });
+    texture.uploadData(buildRadialFlashPixels());
+    const frame = new SpriteFrame();
+    frame.texture = texture;
+    radialFlashFrame = frame;
+  } catch {
+    radialFlashFrame = null;
+  }
+  return radialFlashFrame;
+}
+
+/**
+ * 閃光節點（PROG-2-11034）：中央放射漸層，中心最亮、邊緣羽化到 0，不是硬邊矩形。
+ * 單一 Sprite 重用預烘貼圖；色調走 Sprite.color（近白換暖白），峰值走 UIOpacity。貼圖建不起來才退回極淡平塗。
+ */
+function makeRadialFlash(name: string, layer: number, width: number, height: number): Solid {
+  const node = makeNode(name, layer, width, height);
+  const sprite = node.addComponent(Sprite);
+  sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+  const frame = getRadialFlashFrame();
+  if (frame) sprite.spriteFrame = frame;
+  const opacity = node.addComponent(UIOpacity);
+  opacity.opacity = 0;
+  const paint = (color: Color): void => {
+    sprite.color = new Color(color.r, color.g, color.b, frame ? 255 : 80);
+  };
+  paint(new Color(255, 255, 255, 255));
+  return { node, opacity, paint };
+}
+
 /**
  * 速度線（PROG-2-10880）：一張 Graphics 一次畫好，之後只調位置與 UIOpacity。
  * 線條位置用黃金分割排開（不用亂數，畫面可重現、好測）；線粗與透明度依序微調。
@@ -200,6 +240,8 @@ interface OverlayParts {
   speed: { node: Node; opacity: UIOpacity } | null;
   /** 入場秒數（半身像斜切入場的時間基準） */
   introSeconds: number;
+  /** 減少動態：半身像與速度線不滑入，直接定位（PROG-2-12105） */
+  reduceMotion: boolean;
   viewW: number;
   viewH: number;
   barMax: number;
@@ -300,7 +342,7 @@ export class UltCutinDriver extends Component {
   private _applyBust(p: OverlayParts, s: CutinSample, ox: number, oy: number): void {
     const slot = p.imageCur;
     const frame = this._frames(PLACEHOLDER_CUTIN_IMAGE_KEY) ?? null;
-    const enter = p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1;
+    const enter = slideEnterProgress(p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1, p.reduceMotion);
     let alpha = 0;
     if (s.phase === 'intro') alpha = enter;
     else if (s.phase === 'panel' && s.imageKey === PLACEHOLDER_CUTIN_IMAGE_KEY) alpha = s.panelAlpha;
@@ -321,7 +363,7 @@ export class UltCutinDriver extends Component {
   /** 速度線（PROG-2-10880）：入場段隨半身像一起從右往左收進來，之後淡出；只調位置與 UIOpacity，不重畫 */
   private _applySpeed(p: OverlayParts, s: CutinSample, ox: number, oy: number): void {
     const speed = p.speed!;
-    const enter = p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1;
+    const enter = slideEnterProgress(p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1, p.reduceMotion);
     let alpha = 0;
     if (s.phase === 'intro') alpha = enter;
     else if (s.phase === 'panel') alpha = Math.max(0, 1 - (s.t - p.introSeconds) / SPEED_FADE_SECONDS);
@@ -382,7 +424,7 @@ export class UltCutinDriver extends Component {
   }
 }
 
-function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: number, placeholder: boolean, style: PlaceholderStyle = DEFAULT_PLACEHOLDER_STYLE): OverlayParts {
+function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: number, placeholder: boolean, style: PlaceholderStyle = DEFAULT_PLACEHOLDER_STYLE, reduceMotion = false): OverlayParts {
   const layer = parent.layer;
   const root = makeNode(ULT_CUTIN_NODE, layer, viewW, viewH);
   // 全螢幕攔截：底下的戰場與按鈕收不到這次點擊
@@ -396,16 +438,12 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   const burstSize = viewH;
   const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
   const flash = new Map<string, Solid>();
-  // 收尾閃光色若不與分鏡閃光共用，只畫中央一塊（不整屏淺藍，PROG-2-10912）
-  const outroKey = flashColorKey(config.outro.flashColor ?? [0.86, 0.94, 1]);
+  // 閃光層一律是中央放射漸層（PROG-2-10912 收尾、PROG-2-11034 入場分鏡），邊緣羽化、不整屏
   const panelKeys = new Set(config.panels.map((p) => flashColorKey(p.flashColor ?? [1, 1, 1])));
   for (const color of collectFlashColors(config)) {
-    const k = flashColorKey(color);
-    const partial = k === outroKey && !panelKeys.has(k);
-    const solid = partial
-      ? makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW * OUTRO_FLASH_AREA_RATIO, viewH * OUTRO_FLASH_AREA_RATIO, 0.5)
-      : makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
-    solid.paint(toColor(color));
+    const ratio = flashAreaRatio(panelKeys.has(flashColorKey(color)));
+    const solid = makeRadialFlash(`${ULT_CUTIN_NODE}Flash`, layer, viewW * ratio, viewH * ratio);
+    solid.paint(toColor(flashTint(color)));
     flash.set(flashColorKey(color), solid);
   }
 
@@ -458,7 +496,7 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     node.addChild(skillNode);
     skillNode.setPosition(-Math.round(viewW * 0.27), 0, 0);
     const label = skillNode.addComponent(Label);
-    label.string = config.skillName || '奧義';
+    label.string = config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate);
     label.fontSize = size;
     label.lineHeight = Math.round(size * 1.3);
     label.isBold = true;
@@ -495,6 +533,7 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     placeholder: placeholderParts,
     speed: speedParts,
     introSeconds: config.intro.duration,
+    reduceMotion,
     viewW, viewH, barMax, textHeight,
   };
 }
@@ -506,10 +545,12 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
 export function playUltCutin(args: UltCutinPlayArgs): Promise<UltCutinOutcome> {
   if (!args.parent.isValid) return Promise.resolve('unplayable');
   return new Promise<UltCutinOutcome>((resolve) => {
+    const reduce = loadReduceMotionPref();
     let player: CutinPlayer;
     try {
       player = createCutinPlayer(args.config, {
         mode: args.mode,
+        reduceMotion: reduce,
         hasImage: (key) => !!args.frames(key),
         onPauseRequest: args.onPauseRequest,
         onResumeRequest: args.onResumeRequest,
@@ -528,7 +569,7 @@ export function playUltCutin(args: UltCutinPlayArgs): Promise<UltCutinOutcome> {
     const visible = view.getVisibleSize();
     const viewW = host?.width || visible.width || 1920;
     const viewH = host?.height || visible.height || 1080;
-    const parts = buildParts(args.parent, args.config, viewW, viewH, !!args.placeholder, args.placeholderStyle);
+    const parts = buildParts(args.parent, args.config, viewW, viewH, !!args.placeholder, args.placeholderStyle, reduce);
     args.parent.addChild(parts.root);
     parts.root.setPosition(new Vec3(0, 0, 0));
 

@@ -145,6 +145,7 @@ export function createRewardGachaPullSuite(): TestSuite {
         const { port, wallet } = rig();
         const service = {
             getOpenLimitedWindow: () => null,
+            ratesOf: () => ({ SSR: 0.03, SR: 0.10, R: 0.87 }),
             getPoolPityState: () => ({ pullCount: 0, lastSsrPull: 0 }),
             getWalletSnapshot: () => ({ ...wallet.bag, oracle: 0, mentorTickets: 0, scorePoints: 0 }),
         };

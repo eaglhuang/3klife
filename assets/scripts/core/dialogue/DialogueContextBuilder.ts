@@ -11,8 +11,9 @@
  *
  * Unity 對照：像一個 RequestFactory.Build(ctx)，回傳 Result<Request, Missing[]>。
  */
-import type { NpcDialogueRequest } from '../services/NpcDialogueService';
-import { selfOf, voiceGenderOf, type VoiceProfile } from '../mind/SpeakerVoice';
+import type { NpcDialogueLocale, NpcDialogueRequest } from '../services/NpcDialogueService';
+import { selfOf, voiceAgeGroupOf, voiceGenderOf, type VoiceAgeGroup, type VoiceProfile } from '../mind/SpeakerVoice';
+import { dialogueCacheKeyOf, maxCharsBucketOf } from '../../shared/dialogue/DialogueKey';
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
 
 export const DIALOGUE_MOOD_RULES_JSON = 'data/dialogue-mood-rules';
@@ -167,6 +168,8 @@ export interface DialogueBuildInput {
     witnessRecipientId?: string;
     maxChars?: number;
     saveId?: string;
+    /** 台詞語系；省略＝中台預設（zh-TW）。語系不同的台詞不共用快取（PROG-2-11661） */
+    locale?: NpcDialogueLocale;
 }
 
 export interface DialogueBuildOk {
@@ -180,10 +183,11 @@ export interface DialogueBuildOk {
 export interface DialogueBuildFail { ok: false; missing: string[]; invalid: string[] }
 export type DialogueBuildResult = DialogueBuildOk | DialogueBuildFail;
 
-export function dialogueCacheKey(r: { generalId: string; contextKey: string; eventId?: string; mood: string; relationBucket: number; worldPhase: string; scene: string; interactionType: string; target: DialogueTarget; selfPronoun?: string }): string {
-    const t = r.target.kind === 'general' ? `g:${r.target.id}` : 'player';
-    return [r.generalId, r.contextKey, r.eventId ?? '', r.mood, r.relationBucket, r.worldPhase, r.scene, r.interactionType, t, r.selfPronoun ?? ''].join('|');
-}
+/**
+ * 送往中台的年齡收成年齡段的代表值（SRV-04 第 4 章第 4 點）：LLM 只看得到年齡段，
+ * 快取鍵才不會因 29 歲與 31 歲分成兩把（PROG-2-11661）。
+ */
+export const DIALOGUE_AGE_REPRESENTATIVE: Readonly<Record<VoiceAgeGroup, number>> = { CHILD: 12, ADULT: 30, ELDER: 65 };
 
 export function buildDialogueRequest(input: DialogueBuildInput, source: DialogueStateSource, rules: DialogueRulesConfig | null): DialogueBuildResult {
     const missing: string[] = [];
@@ -236,12 +240,13 @@ export function buildDialogueRequest(input: DialogueBuildInput, source: Dialogue
         contextKey: input.contextKey,
         selectedKeywordKeys: input.keywordKeys ?? [],
         speechContextMode: scene === 'battlefield' ? 'encounter_speech' : 'life_chat',
-        maxChars: input.maxChars ?? 80,
+        maxChars: maxCharsBucketOf(input.maxChars ?? 80),
+        ...(input.locale ? { locale: input.locale } : {}),
         ...(input.saveId ? { saveId: input.saveId } : {}),
         schemaVersion: 2,
         personality: personality as string,
         gender: voiceGenderOf(voice?.gender),
-        ...(voice?.age !== undefined ? { age: voice.age } : {}),
+        age: DIALOGUE_AGE_REPRESENTATIVE[voiceAgeGroupOf(voice?.age)],
         selfPronoun,
         mood,
         relationBucket: bucket,
@@ -249,7 +254,8 @@ export function buildDialogueRequest(input: DialogueBuildInput, source: Dialogue
         scene,
         interaction,
     };
-    const cacheKey = dialogueCacheKey({ generalId: input.generalId, contextKey: input.contextKey, eventId: input.eventId, mood, relationBucket: bucket, worldPhase: phase, scene, interactionType: def.interactionType, target, selfPronoun });
+    // 快取鍵直接從請求本體推導：送進中台（LLM）的每個欄位都在鍵裡（SRV-04 第 3 章，PROG-2-11661）
+    const cacheKey = dialogueCacheKeyOf(request);
     return { ok: true, request, cacheKey, mood, relationBucket: bucket };
 }
 

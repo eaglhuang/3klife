@@ -76,8 +76,8 @@
     },
     "bow": {
       "kind": "arrowTrail",
-      "impactShakePx": 5,
-      "impactShakeSec": 0.14,
+      "impactShakePx": 9,
+      "impactShakeSec": 0.2,
       "_note": "弓兵：箭矢身後拖一條寬亮漸細尾跡＋閃光點，與既有箭矢 Sprite 同路徑同時間（flightSec 要一致）",
       "delaySec": 0,
       "durationSec": 0.5,

@@ -7,7 +7,7 @@
  * 單位：長度＝頭高 H（y 向上為正、x 為「朝對手」方向為正）；角度＝度；時間＝秒。
  * Unity 對照：相當於 Timeline 的 PlayableDirector 取樣結果（只有數值，不碰 Transform）。
  */
-import type { DuelEvent, DuelPlaybackConfig, DuelResult, DuelSide } from '../../../core/life/duel/DuelTypes';
+import type { DuelEvent, DuelPlaybackConfig, DuelResult, DuelSide } from './DuelTypes';
 
 export type DuelFloatKind = 'hit' | 'crit' | 'dodge';
 export type DuelPose = 'idle' | 'win' | 'stun';

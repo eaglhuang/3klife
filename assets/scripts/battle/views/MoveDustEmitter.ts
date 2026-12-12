@@ -2,17 +2,37 @@
 // 自寫輕量版：專案沒有現成的 2D 腳下塵土積木（ParticleSystem2D 沒人用、vfx-block-registry 都是大型 3D 煙霧）。
 // 不用 tween：逐幀自己推進每顆粒子，節點是否啟用都不影響進度（引擎不推進未啟用節點上的 tween）。
 // 手機記憶體優先：節點池有上限、共用一張程式產生的柔邊圓點貼圖，池滿就略過不新建。
-import { Color, Graphics, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
-import { DUST_START_ALPHA, MoveDustSpec, dustCountFor, rollDustParticle } from '../shared/MoveFeedback';
+import { Color, Graphics, JsonAsset, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources, sys } from 'cc';
+import { DUST_START_ALPHA, MOVE_DUST_POOL_MAX_DESKTOP, MoveDustSpec, MoveDustTuning, dustCountFor, resolveMoveDustTuning, rollDustParticle, scaleDustCount } from '../shared/MoveFeedback';
 import { DEPLOY_DEBRIS, DEPLOY_IMPACT_RING, LandingMaterial } from '../shared/DeployLanding';
+import { decorativeFxEnabled } from '../shared/ReduceMotionGate';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 
 /**
- * 粒子池上限。估法：每次落腳帶頭者 4～7 顆（騎兵 7～10、沙漠再 ×1.25）＋兩名隊員減量，一般約 11 顆；
+ * 粒子池上限（桌機）。估法：每次落腳帶頭者 4～7 顆（騎兵 7～10、沙漠再 ×1.25）＋兩名隊員減量，一般約 11 顆；
  * 步態倍率封頂 2.2 時約每 0.18 秒落一腳、塵粒壽命最長 0.9 秒，單隊同時存活約 50 顆。
  * 實機三隊同走時 120 顆會滿（11/19 量到 116），放寬到 160；再多的就略過（缺幾顆塵看不出來，節點不再增加）。
+ * 手機（窄螢幕／低階）改用 data/move-dust-vfx.json 的 lowEnd（預設池 64、每步粒子數 ×0.6），見 resolveMoveDustTuning。
  */
-export const DUST_PARTICLE_POOL_MAX = 160;
+export const DUST_PARTICLE_POOL_MAX = MOVE_DUST_POOL_MAX_DESKTOP;
+
+/** 資料檔 data/move-dust-vfx.json（PROG-2-11068）的形狀；讀不到時用 MoveFeedback 的預設。 */
+interface MoveDustVfxConfig { version: number; lowEnd?: Partial<MoveDustTuning> }
+let dustVfxCfg: MoveDustVfxConfig | null = null;
+let dustVfxLoading = false;
+/** 讀 resources/data/move-dust-vfx.json（只讀一次）。讀到前回傳 null，呼叫端退回預設後再試。 */
+function getMoveDustVfxConfig(): MoveDustVfxConfig | null {
+  if (!dustVfxCfg && !dustVfxLoading) {
+    dustVfxLoading = true;
+    resources.load('data/move-dust-vfx', JsonAsset, (err, asset) => {
+      if (!err && asset) dustVfxCfg = asset.json as MoveDustVfxConfig;
+      else dustVfxLoading = false;
+    });
+  }
+  return dustVfxCfg;
+}
 /** 落地圈同時存活上限（連續多隊落地時輪用，超過就略過）。 */
+const ringColor = new Color(); // 落地環每幀重用，不每幀 new（PROG-2-12133）
 const IMPACT_RING_POOL_MAX = 4;
 /** 貼圖邊長（像素）。小粒子不需要大圖，32×32 RGBA 只有 4KB。 */
 const DOT_TEXTURE_SIZE = 32;
@@ -78,6 +98,7 @@ export class MoveDustEmitter {
   private frame: SpriteFrame | null | undefined;
   private readonly pool: Particle[] = [];
   private readonly rings: ImpactRing[] = [];
+  private cachedTuning: MoveDustTuning | null = null;
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number = () => Layers.Enum.UI_2D) {}
 
@@ -87,7 +108,8 @@ export class MoveDustEmitter {
    * @param isLeader 帶頭者揚滿量，小隊隊員減量
    */
   public emit(x: number, y: number, facing: 1 | -1, spec: MoveDustSpec, isLeader = true): void {
-    const count = dustCountFor(spec, isLeader);
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return; // 減少動態：落腳塵不生成
+    const count = scaleDustCount(dustCountFor(spec, isLeader), this.tuning().countScale);
     for (let i = 0; i < count; i++) {
       const p = this.acquire();
       if (!p) return; // 池滿：略過，不新建
@@ -114,6 +136,7 @@ export class MoveDustEmitter {
    * 落地碎屑（PROG-2-10875）：依地形材質的小碎塊往兩側彈開再落下，沿用同一個粒子池（不新建貼圖）。
    */
   public emitDebris(x: number, y: number, material: LandingMaterial): void {
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return; // 減少動態：落地碎屑不生成
     const spec = DEPLOY_DEBRIS[material];
     for (let i = 0; i < spec.count; i++) {
       const p = this.acquire();
@@ -140,6 +163,7 @@ export class MoveDustEmitter {
 
   /** 落地圈（PROG-2-10875）：腳下一圈橢圓線向外擴散淡出；池滿略過。畫在地面層，單位之下。 */
   public emitImpactRing(x: number, y: number): void {
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return; // 減少動態：落地衝擊環不生成
     const ring = this.acquireRing();
     if (!ring) return;
     ring.t = 0;
@@ -181,7 +205,8 @@ export class MoveDustEmitter {
       const g = r.g;
       g.clear();
       g.lineWidth = DEPLOY_IMPACT_RING.lineWidthPx;
-      g.strokeColor = new Color(235, 225, 200, Math.round(255 * DEPLOY_IMPACT_RING.alpha * (1 - u)));
+      ringColor.set(235, 225, 200, Math.round(255 * DEPLOY_IMPACT_RING.alpha * (1 - u)));
+      g.strokeColor = ringColor;
       g.ellipse(0, 0, DEPLOY_IMPACT_RING.rxPx * k, DEPLOY_IMPACT_RING.ryPx * k);
       g.stroke();
     }
@@ -233,9 +258,18 @@ export class MoveDustEmitter {
     return ring;
   }
 
+  /** 揚塵調校（桌機固定、手機讀資料檔）；資料檔讀到後才快取，讀到前用預設。 */
+  private tuning(): MoveDustTuning {
+    if (this.cachedTuning) return this.cachedTuning;
+    const cfg = getMoveDustVfxConfig();
+    if (!cfg) return resolveMoveDustTuning(null, sys.isMobile);
+    this.cachedTuning = resolveMoveDustTuning(cfg.lowEnd, sys.isMobile);
+    return this.cachedTuning;
+  }
+
   private acquire(): Particle | null {
     for (const p of this.pool) if (!p.alive && p.node.isValid) return p;
-    if (this.pool.length >= DUST_PARTICLE_POOL_MAX) return null;
+    if (this.pool.length >= this.tuning().poolMax) return null;
     if (this.frame === undefined) this.frame = makeSoftDotFrame();
     const container = this.ensureContainer();
     if (!this.frame || !container) return null;

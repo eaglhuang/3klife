@@ -9,7 +9,7 @@ import { Camera, Layers, Node, UITransform, Sprite, Button, Label, Color, JsonAs
 
 import { BattleTactic, TroopType } from "../../core/config/Constants";
 import { SceneBackground } from "./SceneBackground";
-import { battleTr } from "./BattleTr";
+import { battleTr } from "../../core/managers/BattleTr";
 
 import { resolveBattleSceneBackgroundId } from "../shared/BattleSceneMode";
 import {

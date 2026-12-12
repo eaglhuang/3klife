@@ -32,6 +32,8 @@ import { drawTileStatic, getTileBuffVfxConfig, tileBuffVfxGlyphColor } from './T
 import { TileBuffInfoCard, type TileBuffInfoLines } from './TileBuffInfoCard';
 import { TileBuffStepFx, getTileBuffStepFxConfig } from './TileBuffStepFx';
 import { cellHalfWidthFromProbe } from '../shared/TileBuffStepFxMath';
+import { battleGlyphLabel } from '../shared/BattleLogLabel';
+import { battleTr } from '../../core/managers/BattleTr';
 
 /** 圖示比頭頂的（36）大一點：棋盤上是要讓玩家「找得到」的目標 */
 const ICON_RADIUS = 22;
@@ -228,7 +230,7 @@ export class TileBuffMarkers {
     fly.onArrive = onArrive;
     fly.graphics.clear();
     drawStatusIconDisc(fly.graphics, ICON_RADIUS, badge.isDebuff);
-    fly.glyph.string = badge.glyph;
+    fly.glyph.string = battleGlyphLabel(badge.glyph, battleTr);
     fly.glyph.color = statusIconTextColor(badge.isDebuff);
     fly.node.setPosition(from);
     fly.node.setScale(1, 1, 1);
@@ -308,7 +310,7 @@ export class TileBuffMarkers {
     const kind = badge.kind.startsWith('attack') ? 'attack' : 'hp';
     const cy = drawTileStatic(view.plate, cfg, kind, badge.isDebuff, badge.rare, tileBuffFactorFromText(badge.amountText));
     view.icon.setPosition(0, cy, 0);
-    view.glyph.string = badge.glyph;
+    view.glyph.string = battleGlyphLabel(badge.glyph, battleTr);
     view.glyph.color = tileBuffVfxGlyphColor(cfg, kind, badge.isDebuff);
     view.amount.node.setPosition(cfg.icon.radius + AMOUNT_GAP + (badge.rare ? 5 : 0), 0, 0);
     view.amount.string = badge.amountText;

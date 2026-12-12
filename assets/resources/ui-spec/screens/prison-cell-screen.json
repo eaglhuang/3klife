@@ -1,0 +1,17 @@
+{
+  "id": "prison-cell-screen",
+  "version": 1,
+  "uiId": "PrisonCell",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "prison-cell-main",
+  "skin": "prison-cell-screen.skin",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

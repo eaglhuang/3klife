@@ -1,0 +1,63 @@
+/**
+ * LobbyPopupLayer.test.ts — 大廳彈窗層序：彈窗永遠在殿內之上（PROG-2-11137）
+ */
+import { assert, TestSuite } from './TestRunner';
+import { planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
+
+const on = (name: string): LobbyLayerChild => ({ name, active: true });
+const off = (name: string): LobbyLayerChild => ({ name, active: false });
+
+const same = (actual: string[], expected: string[]): void => assert.equals(JSON.stringify(expected), JSON.stringify(actual));
+
+export function createLobbyPopupLayerSuite(): TestSuite {
+    const suite = new TestSuite('LobbyPopupLayer');
+
+    suite.test('戰後回大廳：季報、日報在殿內之下 → 整批抬上來並維持相對順序', () => {
+        const children = [on('Background'), on('Year1GoalsHost'), on('SeasonChronicleHost'), on('DailyReportHost'), on('LobbyHallHost')];
+        same(planPopupsAboveHall(children), ['Year1GoalsHost', 'SeasonChronicleHost', 'DailyReportHost']);
+    });
+
+    suite.test('彈窗已在殿內之上：不動', () => {
+        const children = [on('Background'), on('LobbyHallHost'), on('SeasonChronicleHost'), on('DailyReportHost')];
+        same(planPopupsAboveHall(children), []);
+    });
+
+    suite.test('沒開的彈窗不抬；只有沒開的在殿內之下也不動', () => {
+        const children = [on('Background'), off('SeasonChronicleHost'), off('DailyReportHost'), on('LobbyHallHost')];
+        same(planPopupsAboveHall(children), []);
+    });
+
+    suite.test('殿內還沒掛：不動（由掛載完成後再抬）', () => {
+        same(planPopupsAboveHall([on('Background'), on('DailyReportHost')]), []);
+    });
+
+    suite.test('非彈窗節點（城池、選將）不被抬', () => {
+        const children = [on('CityHubHost'), on('OpeningOfferHost'), on('LobbyHallHost'), on('DeckSelectHost')];
+        same(planPopupsAboveHall(children), ['OpeningOfferHost']);
+    });
+
+    suite.test('部分在上部分在下：整批依目前相對順序抬，彼此順序不亂', () => {
+        const children = [on('RedFaceShowcaseHost'), on('LobbyHallHost'), on('DailyReportHost'), on('SeasonChronicleHost')];
+        same(planPopupsAboveHall(children), ['RedFaceShowcaseHost', 'DailyReportHost', 'SeasonChronicleHost']);
+    });
+
+    suite.test('沒有大廳殿內，但城池底層宿主蓋住日報 → 仍抬起（不只看殿內）', () => {
+        same(planPopupsAboveHall([on('Background'), on('DailyReportHost'), on('CityHubHost')]), ['DailyReportHost']);
+    });
+
+    suite.test('提示條（ToastContainer）在彈窗之上不算蓋住，彈窗不動', () => {
+        same(planPopupsAboveHall([on('Background'), on('DailyReportHost'), on('ToastContainer')]), []);
+    });
+
+    suite.test('底層宿主被掛在彈窗之上後，多個彈窗整批抬起、彼此順序不變', () => {
+        const children = [on('Background'), on('DailyReportHost'), on('SeasonChronicleHost'), on('LeadSelectHost')];
+        same(planPopupsAboveHall(children), ['DailyReportHost', 'SeasonChronicleHost']);
+    });
+
+    suite.test('抬起後再算一次：已在最上層，不再重複抬', () => {
+        const after = [on('Background'), on('LeadSelectHost'), on('DailyReportHost'), on('SeasonChronicleHost'), on('ToastContainer')];
+        same(planPopupsAboveHall(after), []);
+    });
+
+    return suite;
+}

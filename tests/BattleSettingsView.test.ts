@@ -10,6 +10,8 @@ import { readReduceMotionPref } from '../assets/scripts/battle/shared/KillSpFlyP
 import {
     audioToggleText, hitStopToggleKey, loadReduceMotionPref, mergeJuicePrefsRaw, onReduceMotionChanged, parseAudioPrefs, reduceMotionToggleKey,
     saveJuicePrefs, saveReduceMotionPref, toggleReduceMotionPref, withReduceMotion, retreatButtonText, retreatClick, toggleHitStopPref,
+    computeSettingsPanelLayout, SETTINGS_BUTTON_MIN_CSS_PX, SETTINGS_PANEL_MAX_HEIGHT_RATIO,
+    BATTLE_CONTROL_PREFS_KEY, parseBattleControlPrefs, withBattleControlPrefs, loadBattleControlPrefs, saveBattleControlPrefs,
 } from '../assets/scripts/core/systems/BattleSettingsView';
 import { DEFAULT_JUICE_PREFS, JUICE_PREFS_KEY } from '../assets/scripts/battle/shared/BattleJuice';
 import * as fs from 'fs';
@@ -127,6 +129,75 @@ export function createBattleSettingsViewSuite(): TestSuite {
         const body = layout.root.children[0].children[1];
         const btn = body.children.find((c: any) => c.name === 'BtnReduceMotion');
         assert.isTrue(!!btn && btn.height >= 48, '面板有減少動態按鈕且觸控高度 ≥48');
+    });
+
+    suite.test('設定面板：812×375 與 1920×1080 按鈕實高 ≥48 CSS px、面板實際總高 ≤ 螢幕高 92%', () => {
+        for (const [w, h] of [[812, 375], [1920, 1080], [667, 375], [1280, 720], [568, 320]]) {
+            const s = Math.min(w / 1920, h / 1080);
+            const k = Math.min(2, Math.max(1, 0.6 / s)); // 與 BattleSettingsComposite 的 readablePanelScale(0.6) 一致
+            const lay = computeSettingsPanelLayout({ realPerDesign: s, k, screenRealHeight: h, buttonCount: 7 });
+            assert.isTrue(lay.buttonHeight * k * s >= SETTINGS_BUTTON_MIN_CSS_PX - 1e-9, `${w}x${h} 按鈕實高 ${lay.buttonHeight * k * s}`);
+            assert.isTrue(lay.cardHeight * k * s <= h * SETTINGS_PANEL_MAX_HEIGHT_RATIO + 1e-9, `${w}x${h} 面板實高 ${lay.cardHeight * k * s}`);
+            assert.isTrue(lay.cardWidth * k * s <= w, `${w}x${h} 面板寬度在螢幕內`);
+        }
+    });
+
+    suite.test('設定面板：1920×1080 維持設計高 52 單欄；812×375 七鍵改兩欄', () => {
+        const big = computeSettingsPanelLayout({ realPerDesign: 1, k: 1, screenRealHeight: 1080, buttonCount: 7 });
+        assert.equals(52, big.buttonHeight);
+        assert.equals(1, big.columns);
+        const s = 375 / 1080;
+        const small = computeSettingsPanelLayout({ realPerDesign: s, k: 0.6 / s, screenRealHeight: 375, buttonCount: 7 });
+        assert.equals(2, small.columns);
+        assert.equals(52, computeSettingsPanelLayout({ realPerDesign: 0, k: 0, buttonCount: 7 }).buttonHeight);
+    });
+
+    suite.test('戰鬥控制偏好（跨場保存）：沒存檔、格式錯誤或倍率不合法時預設 x1、自動關', () => {
+        assert.equals(1, parseBattleControlPrefs(null).speed);
+        assert.equals(false, parseBattleControlPrefs(null).autoPlay);
+        assert.equals(1, parseBattleControlPrefs('not json').speed);
+        assert.equals(1, parseBattleControlPrefs('{"speed":3,"autoPlay":"yes"}').speed);
+        assert.equals(false, parseBattleControlPrefs('{"speed":3,"autoPlay":"yes"}').autoPlay);
+        assert.equals(2, parseBattleControlPrefs('{"speed":2,"autoPlay":true}').speed);
+        assert.equals(true, parseBattleControlPrefs('{"speed":2,"autoPlay":true}').autoPlay);
+    });
+
+    suite.test('戰鬥控制偏好：只改倍率時保留自動代打與其他欄位', () => {
+        const raw = withBattleControlPrefs(null, { autoPlay: true });
+        const next = withBattleControlPrefs(raw, { speed: 2 });
+        assert.equals(2, parseBattleControlPrefs(next).speed);
+        assert.equals(true, parseBattleControlPrefs(next).autoPlay);
+        const kept = JSON.parse(withBattleControlPrefs('{"future":7}', { speed: 2 }));
+        assert.equals(7, kept.future);
+    });
+
+    suite.test('戰鬥控制偏好：存入與讀回走同一把 key，無 localStorage 時不拋錯', () => {
+        const g = globalThis as any;
+        const prev = g.localStorage;
+        const store = new Map<string, string>();
+        g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
+        try {
+            assert.equals(1, loadBattleControlPrefs().speed);
+            assert.equals(false, loadBattleControlPrefs().autoPlay);
+            assert.isTrue(saveBattleControlPrefs({ speed: 2 }));
+            assert.isTrue(saveBattleControlPrefs({ autoPlay: true }));
+            assert.isTrue(store.has(BATTLE_CONTROL_PREFS_KEY));
+            assert.equals(2, loadBattleControlPrefs().speed);
+            assert.equals(true, loadBattleControlPrefs().autoPlay);
+            assert.isTrue(saveBattleControlPrefs({ autoPlay: false }));
+            assert.equals(2, loadBattleControlPrefs().speed);
+            assert.equals(false, loadBattleControlPrefs().autoPlay);
+        } finally {
+            g.localStorage = prev;
+        }
+        g.localStorage = undefined;
+        try {
+            assert.equals(1, loadBattleControlPrefs().speed);
+            assert.equals(false, loadBattleControlPrefs().autoPlay);
+            assert.isFalse(saveBattleControlPrefs({ speed: 2 }));
+        } finally {
+            g.localStorage = prev;
+        }
     });
 
     return suite;

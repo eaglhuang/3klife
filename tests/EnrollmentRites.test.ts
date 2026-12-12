@@ -24,10 +24,10 @@ const ZH_RITE_TEXT: Readonly<Record<string, string>> = {
     'lineage.kaimeng.origin': '{0}「{1}」',
     'lineage.relation.father': '父親',
     'lineage.relation.mother': '母親',
-    'lineage.relation.paternal-grandfather': '祖父',
-    'lineage.relation.paternal-grandmother': '祖母',
-    'lineage.relation.maternal-grandfather': '外祖父',
-    'lineage.relation.maternal-grandmother': '外祖母',
+    'lineage.relation.paternal_grandfather': '祖父',
+    'lineage.relation.paternal_grandmother': '祖母',
+    'lineage.relation.maternal_grandfather': '外祖父',
+    'lineage.relation.maternal_grandmother': '外祖母',
     'lineage.rite.notice.origin': '【{0}】{1} 展現了來自{2}的【{3}】資質！',
     'lineage.rite.notice.plain': '【{0}】{1} 展現了血脈中的【{2}】資質！',
 };
@@ -37,10 +37,10 @@ const EN_RITE_TEXT: Readonly<Record<string, string>> = {
     'lineage.kaimeng.origin': '{0} {1}',
     'lineage.relation.father': 'Father',
     'lineage.relation.mother': 'Mother',
-    'lineage.relation.paternal-grandfather': 'Paternal Grandfather',
-    'lineage.relation.paternal-grandmother': 'Paternal Grandmother',
-    'lineage.relation.maternal-grandfather': 'Maternal Grandfather',
-    'lineage.relation.maternal-grandmother': 'Maternal Grandmother',
+    'lineage.relation.paternal_grandfather': 'Paternal Grandfather',
+    'lineage.relation.paternal_grandmother': 'Paternal Grandmother',
+    'lineage.relation.maternal_grandfather': 'Maternal Grandfather',
+    'lineage.relation.maternal_grandmother': 'Maternal Grandmother',
     'lineage.rite.notice.origin': '[{0}] {1} shows the [{3}] talent from {2}!',
     'lineage.rite.notice.plain': '[{0}] {1} shows a bloodline talent: [{2}]!',
 };
@@ -88,7 +88,7 @@ export function createEnrollmentRitesSuite(): TestSuite {
         const gene = (rite.general.genes ?? []).find((x) => x.id === 'water');
         assert.equals(1, gene?.level ?? 0);
         assert.isFalse(gene?.isLocked ?? true);
-        assert.equals('maternal-grandfather', rite.origin?.relation ?? '');
+        assert.equals('maternal_grandfather', rite.origin?.relation ?? '');
         assert.equals('【開蒙覺醒】趙統 展現了來自外祖父「黃承彥」的【水師統御】資質！', riteNoticeLines('趙統', rite, zhT)[0]);
         assert.equals('[Enlightenment Awakening] 趙統 shows the [水師統御] talent from Maternal Grandfather 黃承彥!', riteNoticeLines('趙統', rite, enT)[0]);
     });

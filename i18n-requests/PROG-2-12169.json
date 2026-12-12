@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12169",
+  "requests": [
+    {
+      "key": "battle.allybar.waiting",
+      "zhTW": "盟軍 {0}：第 {1} 回合到場",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場底部盟軍列；{0} 盟軍武將名，{1} 回合數；告知玩家援軍之後會自己到，不能拖。"
+    },
+    {
+      "key": "battle.allybar.arrived",
+      "zhTW": "盟軍 {0}：已到場作戰",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場底部盟軍列；援軍已到場自動作戰；{0} 盟軍武將名。"
+    },
+    {
+      "key": "battle.allybar.resting",
+      "zhTW": "盟軍 {0}：受傷退場休養",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場底部盟軍列；援軍被擊敗改說受傷休養，不說死亡，語氣輕鬆；{0} 盟軍武將名。"
+    }
+  ]
+}
