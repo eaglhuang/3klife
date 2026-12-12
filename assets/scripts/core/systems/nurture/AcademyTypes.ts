@@ -396,6 +396,8 @@ export interface AcademyStateSnapshot {
     rainbowLastTurn?: Partial<Record<AcademyStatKey, number>>;
     /** 本局已亮過幾次彩圈（上限與第 6 回合前保底用，PROG-2-11600）；缺值為 0 */
     rainbowTotalCount?: number;
+    /** 目前學期的校訓 id（每個學期＝一季開學時依種子抽一條）；缺值＝舊存檔或不開校訓，不套修正 */
+    termThemeId?: string;
     /** 本局收集到的詞條 id（去重，成就計數用）；詞條功能（旗標預設關）接線時由它寫入，缺值為空 */
     affixIdsSeen?: string[];
     /** 出遊遇到勁敵學府的互動紀錄（學府 id → 好感、敵意、相遇次數）；缺值＝舊存檔，視為空 */
