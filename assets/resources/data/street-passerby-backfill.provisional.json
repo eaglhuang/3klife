@@ -7,6 +7,7 @@
     "luoyang": { "day": 10, "night": 5 },
     "xuchang": { "day": 8, "night": 4 }
   },
+  "slotTargets": { "luoyang": [18, 20, 24, 18, 22, 10, 4], "xuchang": [14, 16, 20, 15, 18, 8, 3] },
   "daySlots": [2, 3, 4, 5],
   "nightSlots": [1, 6, 7],
   "generalCountCap": 3,
