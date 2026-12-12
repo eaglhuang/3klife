@@ -406,6 +406,8 @@ export interface AcademyStateSnapshot {
     gambleBigWinCount?: number;
     /** 本局抽到過的校訓主題 id（去重）；缺值為空 */
     termThemeIds?: string[];
+    /** 家學解鎖的課程偏向（入學時選，PROG-2 家學 PR C）；缺值為不偏向 */
+    courseBiasStat?: AcademyStatKey;
     /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
     mood?: number;
     /** 已抽過季隨機事件的季序（0～3）；缺值為空 */

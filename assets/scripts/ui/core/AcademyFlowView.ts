@@ -78,6 +78,8 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.enroll.mentor_hint": "教官插槽 {0} 個（祠堂 Lv.4 起 +1），點格子輪換",
     "ui.academy.flow.enroll.tokens": "入學令 {0} 張",
     "ui.academy.flow.enroll.confirm": "入學",
+    "ui.academy.flow.enroll.bias": "課程偏向：{0}",
+    "ui.academy.flow.enroll.bias_none": "課程偏向：不偏向",
     "ui.academy.flow.enroll.done": "{0} 進入{1}，36 回合修業開始",
     "ui.academy.flow.enroll.err.no_child": "請先選擇子嗣",
     "ui.academy.flow.enroll.err.no_token": "本季入學令已用完",
@@ -345,6 +347,8 @@ export interface EnrollViewModel {
     notice: string;
     /** 控制器判定的最終可否入學（年齡、令牌、教官與既有修業都已算入） */
     canEnroll: boolean;
+    /** 課程偏向（家學解鎖才有）：available 為 false 時不顯示按鈕；stat 為目前選的偏向，null＝不偏向 */
+    courseBias?: { available: boolean; stat: AcademyStatKey | null };
     /** 學府籌備看板：即將入學的少年倒數名單（當無可立即入學的子嗣時提供） */
     prepUpcoming?: readonly PrepUpcomingStudent[];
 }
@@ -357,6 +361,20 @@ export function controlModeText(lookup: AcademyFlowTextLookup, mode: AcademyCont
 
 export function nextControlMode(mode: AcademyControlMode): AcademyControlMode {
     return CONTROL_MODES[(CONTROL_MODES.indexOf(mode) + 1) % CONTROL_MODES.length];
+}
+
+/** 課程偏向按鈕文字：未選為「不偏向」，否則帶出偏向的那一課 */
+export function courseBiasLabelText(lookup: AcademyFlowTextLookup, stat: AcademyStatKey | null): string {
+    return stat === null
+        ? academyTextOf(lookup, `${K}enroll.bias_none`)
+        : academyTextOf(lookup, `${K}enroll.bias`, statLabelText(lookup, stat));
+}
+
+/** 偏向循環：不偏向 → 五課依序 → 回到不偏向 */
+export function nextCourseBias(stat: AcademyStatKey | null): AcademyStatKey | null {
+    if (stat === null) return ACADEMY_STAT_KEYS[0];
+    const i = ACADEMY_STAT_KEYS.indexOf(stat);
+    return i + 1 < ACADEMY_STAT_KEYS.length ? ACADEMY_STAT_KEYS[i + 1] : null;
 }
 
 export const ENROLL_MENTOR_BUTTONS = 4;
@@ -383,16 +401,18 @@ export function enrollView(vm: Readonly<EnrollViewModel>, lookup: AcademyFlowTex
         acEnrollHint: vm.yearsShort > 0 ? t('enroll.hint_young', vm.yearsShort) : vm.ancestorRecommended ? t('enroll.hint_adult') : '',
         acMentorHint: vm.guestTeaching ? t('enroll.mentor_guest') : t('enroll.mentor_hint', vm.mentorSlots),
         acEnrollModeLabel: t('mode_label', controlModeText(lookup, vm.controlMode)),
+        acEnrollBiasLabel: vm.courseBias?.available ? courseBiasLabelText(lookup, vm.courseBias.stat) : '',
         acEnrollTokens: t('enroll.tokens', vm.tokens),
         acEnrollConfirmLabel: t('enroll.confirm'),
         acEnrollNotice: vm.notice,
     };
-    const actives: Record<string, boolean> = { acEnrollBody: has, acEnrollEmpty: !has };
+    const actives: Record<string, boolean> = { acEnrollBody: has, acEnrollEmpty: !has, btnAcEnrollBias: has && vm.courseBias?.available === true };
     const enabled: Record<string, boolean> = {
         btnAcPrevChild: vm.childCount > 1,
         btnAcNextChild: vm.childCount > 1,
         btnAcEnrollBack: true,
         btnAcEnrollMode: has,
+        btnAcEnrollBias: has && vm.courseBias?.available === true,
         btnAcEnrollConfirm: vm.canEnroll,
     };
     ACADEMY_ORDER.forEach((entry, i) => {
