@@ -42,8 +42,8 @@ export function createAcademyAchievementsSuite(): TestSuite {
     const suite = new TestSuite('AcademyAchievements (學府成就)');
     const list = ACADEMY_ACHIEVEMENT_CONFIG.achievements;
 
-    suite.test('設定檔共 30 筆，id 不重複且有 ach.academy. 前綴', () => {
-        assert.equals(30, list.length);
+    suite.test('設定檔共 36 筆，id 不重複且有 ach.academy. 前綴', () => {
+        assert.equals(36, list.length);
         const ids = new Set(list.map((a) => a.id));
         assert.equals(list.length, ids.size);
         for (const a of list) assert.isTrue(a.id.startsWith('ach.academy.'), a.id);
@@ -85,6 +85,22 @@ export function createAcademyAchievementsSuite(): TestSuite {
         assert.isTrue(got.includes('ach.academy.grade_a'));
         assert.isFalse(got.includes('ach.academy.first_s_grade'));
         assert.isFalse(got.includes('ach.academy.grade_c'));
+    });
+
+    suite.test('新增 6 筆成就：門檻剛好達到才解鎖，差 1 不解鎖', () => {
+        const NEW_RULES: Array<[string, Partial<AcademyAchievementRecord>, Partial<AcademyAchievementRecord>]> = [
+            ['ach.academy.three_graduations', { totalGraduations: 3 }, { totalGraduations: 2 }],
+            ['ach.academy.five_graduations', { totalGraduations: 5 }, { totalGraduations: 4 }],
+            ['ach.academy.three_graduated_schools', { graduatedSchoolIds: ['ACAD_YINGCHUAN', 'ACAD_YOUZHOU', 'ACAD_LUOYANG'] }, { graduatedSchoolIds: ['ACAD_YINGCHUAN', 'ACAD_YOUZHOU'] }],
+            ['ach.academy.four_s_schools', { sGradeSchoolIds: ACADEMIES.slice(0, 4) }, { sGradeSchoolIds: ACADEMIES.slice(0, 3) }],
+            ['ach.academy.first_ring', { colorCircleLinks: 1 }, { colorCircleLinks: 0 }],
+            ['ach.academy.mentor_bond_quarter', { mentorBondMax: 25 }, { mentorBondMax: 24 }],
+        ];
+        for (const [id, hitOver, missOver] of NEW_RULES) {
+            assert.isTrue(idsOf(record(hitOver)).includes(id), `${id} 達標未解鎖`);
+            assert.isFalse(idsOf(record(missOver)).includes(id), `${id} 未達標卻解鎖`);
+        }
+        assert.equals(6, list.filter((a) => NEW_RULES.some(([id]) => id === a.id)).length);
     });
 
     suite.test('期中滿分與全年零失敗各自獨立判定', () => {
