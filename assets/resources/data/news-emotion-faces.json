@@ -1,0 +1,46 @@
+{
+  "schema": "news-emotion-faces.v1",
+  "note": "日報一行動態的情緒表情：情緒詞對到表情 id，表情用向量畫（眼、嘴、記號），不靠字型的表情符號（內建字型 Noto Sans TC 沒有表情符號字形）。emoji 欄只做對照。",
+  "fallbackFace": "neutral",
+  "emotions": {
+    "得意": "smirk",
+    "開心": "happy",
+    "好奇": "curious",
+    "生氣": "angry",
+    "憤怒": "angry",
+    "難過": "sad",
+    "害羞": "shy",
+    "驚訝": "surprised",
+    "疲累": "tired",
+    "擔憂": "worried",
+    "淡定": "calm",
+    "見聞": "surprised",
+    "議論": "talk"
+  },
+  "typeDefaults": {
+    "COMFORT": "worried",
+    "REVENGE": "angry",
+    "AUTO_TASK": "smirk",
+    "OFFLINE_SOCIAL": "happy",
+    "TRAINING": "calm",
+    "GOSSIP": "happy",
+    "SHOPPING": "happy",
+    "WORLD": "surprised",
+    "RUMOR": "curious",
+    "LORD": "talk"
+  },
+  "faces": {
+    "smirk":     { "emoji": "😏", "eyes": "half",       "mouth": "smirk", "mark": "none" },
+    "happy":     { "emoji": "😄", "eyes": "happy_arc",  "mouth": "open",  "mark": "none" },
+    "curious":   { "emoji": "🤔", "eyes": "side",       "mouth": "flat",  "mark": "question" },
+    "angry":     { "emoji": "😠", "eyes": "angry_slash","mouth": "frown", "mark": "vein" },
+    "sad":       { "emoji": "😢", "eyes": "sad_droop",  "mouth": "frown", "mark": "tear" },
+    "shy":       { "emoji": "😳", "eyes": "happy_arc",  "mouth": "wavy",  "mark": "blush" },
+    "surprised": { "emoji": "😲", "eyes": "wide",       "mouth": "o",     "mark": "none" },
+    "tired":     { "emoji": "😩", "eyes": "half",       "mouth": "wavy",  "mark": "sweat" },
+    "worried":   { "emoji": "😟", "eyes": "sad_droop",  "mouth": "flat",  "mark": "sweat" },
+    "calm":      { "emoji": "😌", "eyes": "happy_arc",  "mouth": "smile", "mark": "none" },
+    "talk":      { "emoji": "💬", "eyes": "open",       "mouth": "open",  "mark": "dots" },
+    "neutral":   { "emoji": "😐", "eyes": "open",       "mouth": "flat",  "mark": "none" }
+  }
+}
