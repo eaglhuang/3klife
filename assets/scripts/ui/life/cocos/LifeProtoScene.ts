@@ -76,6 +76,8 @@ import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDri
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import { LifeWorksPanel } from './LifeWorksPanel';
+import { LifeActorMenu } from './LifeActorMenu';
+import { LifeGiftPanel } from './LifeGiftPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
@@ -772,6 +774,11 @@ export class LifeProtoScene extends Component {
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x, local.y);
+        // 不在找人階段：點 Q 頭跳選單（送禮等），找人階段維持原本的「找到」判定
+        if (!visit || !hud || visit.phase !== 'searching') {
+            if (hit) this.openActorMenu(hit.id);
+            return;
+        }
         if (!hit) return;
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
         if (!visit || !hud || visit.phase !== 'searching') { this.chatBubble(hit); return; }
@@ -813,6 +820,20 @@ export class LifeProtoScene extends Component {
             f.texture = tex;
             const h = this.layout.headH;
             a.view.setAvatar(f, h, h * 0.18, new Color(90, 70, 60, 255), { scale: 1, dy: 0 });
+        });
+    }
+
+
+    /** 點 Q 頭的選單：目前有「送禮」；結拜等入口也加在這裡 */
+    private openActorMenu(generalId: string): void {
+        const name = this.nameOf(generalId);
+        LifeActorMenu.open(this.node, {
+            title: name,
+            closeLabel: this.t('life.actor_menu.close'),
+            entries: [
+                { key: 'gift', label: this.t('life.actor_menu.gift'), enabled: true, onTap: () => { LifeGiftPanel.open(this.node, this.t, { generalId, generalName: name }); } },
+                { key: 'talk', label: this.t('life.actor_menu.talk'), enabled: true, onTap: () => { const a = this.actors.find((x) => x.id === generalId); if (a) this.chatBubble(a); } },
+            ],
         });
     }
 
