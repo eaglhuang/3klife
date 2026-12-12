@@ -225,6 +225,7 @@ import { isApiFail } from '../../shared/api/ApiProtocol';
 import { ADMISSION_SEASON_RULE_ID, DEFAULT_CONTAINER_ID, type HolderRef } from '../../shared/item/ItemConfig';
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
+import type { SortiePresetEntry } from '../systems/SortieLoadoutPreset';
 import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
@@ -1061,7 +1062,7 @@ export class GameSession implements AcademyRecordPort {
     /** 出征支援（參謀官 / 後勤官）；暫定只存在本次遊玩，不寫存檔 */
     private _sortieSupport: SortieSupport = { strategistUid: null, deputyUid: null };
     /** 編制預設（DEP-14）：主將 id → 參謀官 / 後勤官，會寫入存檔 */
-    private _sortiePresets: Record<string, SortieSupport> = {};
+    private _sortiePresets: Record<string, SortiePresetEntry> = {};
     /** 趕路倒數（OPEN-11）；目前未存檔，讀檔後為 null。 */
     private _countdown: CountdownState | null = null;
     /** 回合制趕路（PROG-2-0475）：每季遞減，歸零即到達並清除；存檔欄位 travelCountdown。 */
@@ -7074,12 +7075,12 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 編制預設（DEP-14）的目前內容；回傳副本 */
-    public get sortiePresets(): Record<string, SortieSupport> {
+    public get sortiePresets(): Record<string, SortiePresetEntry> {
         return { ...this._sortiePresets };
     }
 
     /** 整批寫入編制預設（DEP-14）；有存檔服務時立刻存檔，不等下一次存檔（PROG-2-0791） */
-    public async setSortiePresets(store: Readonly<Record<string, SortieSupport>>): Promise<void> {
+    public async setSortiePresets(store: Readonly<Record<string, SortiePresetEntry>>): Promise<void> {
         this._sortiePresets = { ...store };
         if (this._autoSave && this._save) await this.save();
     }

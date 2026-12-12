@@ -233,7 +233,7 @@
       "id": "ach.academy.chain_double",
       "condition": { "type": "runCounter", "counter": "chainCompletedCount", "min": 2 },
       "name": { "zh-TW": "雙線連載", "zh-CN": "双线连载", "ja": "続編も完走", "en": "Sequel" },
-      "desc": { "zh-TW": "同一局把兩條連鎖事件從頭追到尾，故事越來越長。", "zh-CN": "同一局把两条连锁事件从头追到尾，故事越来越长。", "ja": "一局で連鎖イベントを二本、最後まで見届けた。", "en": "Finished two event chains, start to end." }
+      "desc": { "zh-TW": "同一局把兩條以上的連鎖事件從頭追到尾，故事越來越長。", "zh-CN": "同一局把两条以上的连锁事件从头追到尾，故事越来越长。", "ja": "一局で連鎖イベントを二本以上、最後まで見届けた。", "en": "Finished two or more chains in one run." }
     },
     {
       "id": "ach.academy.house_learning_three",

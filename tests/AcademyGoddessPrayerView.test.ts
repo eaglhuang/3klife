@@ -283,15 +283,15 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
 
     suite.test('M1：評級分與等級含五星連鎖全維加成，與入帳後五維一致', () => {
         const base = must(computeGoddessPrayer(exampleInput()));
-        // 門檻 B536（12/11 sim4 校準）：每維 231 -> 100+floor(31/4)=107，五維合計 535（C）；加 1 點全維後每維 232 -> 100+floor(32/4)=108，合計 540（B）
-        const statsAfter = { str: 231, int: 231, lea: 231, pol: 231, cha: 231 };
+        // 門檻 B574（12/12 使用者本人確認）：每維 259 -> 100+floor(59/4)=114，五維合計 570（C）；加 1 點全維後每維 260 -> 115，合計 575（B）
+        const statsAfter = { str: 259, int: 259, lea: 259, pol: 259, cha: 259 };
         const result: AcademyGoddessPrayerResult = {
             ...base,
             statsAfter,
             achievements: [{ id: 'FIVE_STAR_CHAIN', reward: { allStatBonus: 1 } }],
         };
         const v = buildAcademyGoddessPrayerView(result);
-        const credited = { str: 232, int: 232, lea: 232, pol: 232, cha: 232 };
+        const credited = { str: 260, int: 260, lea: 260, pol: 260, cha: 260 };
         assert.equals(academyRatingScore(credited), v.grade.scoreAfter, '評級分含全維加成');
         assert.equals(academyGradeOf(credited), v.grade.gradeAfter, '等級含全維加成');
         assert.equals('B', v.grade.gradeAfter);
