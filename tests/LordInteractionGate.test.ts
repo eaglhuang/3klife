@@ -19,6 +19,25 @@ export function createLordInteractionGateSuite(): TestSuite {
         assert.isTrue(LORD_PANEL_YIELD_TO_POPUPS.includes('DomesticOutcomeView'));
     });
 
+    suite.test('讓位名單也包含季末小報、季報紀事、季報與任務回報疊（PROG-2-11844）', () => {
+        for (const name of ['SeasonNewsPopup', 'SeasonChronicleHost', 'SeasonReportComposite', 'HallMissionReportStack']) {
+            assert.isTrue(LORD_PANEL_YIELD_TO_POPUPS.includes(name), name);
+            assert.isTrue(hasBlockingPopup([[{ name, active: true }]]), name);
+        }
+    });
+
+    suite.test('小報開著時來訪面板讓位，小報收起後才顯示', () => {
+        let newsOpen = true;
+        const log: boolean[] = [];
+        const gate = new LordInteractionGate(() => hasBlockingPopup([[{ name: 'SeasonNewsPopup', active: newsOpen }]]), (v) => log.push(v));
+        gate.request(true);
+        assert.isFalse(gate.visible);
+        newsOpen = false;
+        gate.tick();
+        assert.isTrue(gate.visible);
+        assert.equals(1, log.length);
+    });
+
     suite.test('hasBlockingPopup：只看啟用中的讓位彈窗，其他節點不算', () => {
         assert.isFalse(hasBlockingPopup([[{ name: 'SeasonEventHost', active: false }, { name: 'LobbyHallHost', active: true }]]));
         assert.isTrue(hasBlockingPopup([[{ name: 'LobbyHallHost', active: true }], [{ name: 'DomesticOutcomeView', active: true }]]));

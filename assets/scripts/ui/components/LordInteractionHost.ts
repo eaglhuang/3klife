@@ -22,6 +22,8 @@ export interface LordInteractionHostBinding {
     bestAllyOf?: (excludeNationId: string) => string | null;
     /** 是否有彈窗要先讓位（預設：看大廳 Canvas 底下季節事件／內政結果彈窗是否開著）。 */
     isBlocked?: () => boolean;
+    /** 其他由 UIManager 管理的彈窗是否開著（例如 SeasonReport）；預設讓位判斷會一併參考（PROG-2-11844） */
+    isManagedPopupOpen?: () => boolean;
 }
 
 /**
@@ -56,7 +58,7 @@ export class LordInteractionHost extends Component {
         if (!this.panel) this.panel = mountLordInteractionPanelRuntime(this.node);
         const panelNode = this.panel.node;
         panelNode.active = false;
-        const isBlocked = binding.isBlocked ?? (() => this.defaultBlocked());
+        const isBlocked = binding.isBlocked ?? (() => (binding.isManagedPopupOpen?.() ?? false) || this.defaultBlocked());
         this._gate = new LordInteractionGate(isBlocked, (visible) => {
             if (panelNode.isValid) panelNode.active = visible;
             if (visible) this.bringToFront();
