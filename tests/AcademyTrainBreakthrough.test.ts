@@ -1,32 +1,32 @@
 /**
- * AcademyInspirationFlash.test.ts — 學府靈感閃光（設定完整性、機率、可重播、與彩圈分開）測試。
+ * AcademyTrainBreakthrough.test.ts — 學府頓悟（設定完整性、機率、可重播、與彩圈分開）測試。
  */
 import { TestSuite, assert } from './TestRunner';
 import {
-    ACADEMY_INSPIRATION_CONFIG,
-    applyInspirationGrowth,
+    ACADEMY_BREAKTHROUGH_CONFIG,
+    applyBreakthroughGrowth,
     combineGrowthMultiplierPct,
-    inspirationFlashChance,
-    inspirationFlashLine,
-    rollInspiration,
-    type AcademyInspirationLang,
-    type AcademyInspirationState,
-} from '../assets/scripts/core/systems/nurture/AcademyInspirationFlash';
+    trainBreakthroughChance,
+    trainBreakthroughLine,
+    rollBreakthrough,
+    type AcademyBreakthroughLang,
+    type AcademyBreakthroughState,
+} from '../assets/scripts/core/systems/nurture/AcademyTrainBreakthrough';
 
-const LANGS: readonly AcademyInspirationLang[] = ['zh-TW', 'zh-CN', 'ja', 'en'];
+const LANGS: readonly AcademyBreakthroughLang[] = ['zh-TW', 'zh-CN', 'ja', 'en'];
 const CJK = /[一-鿿]/;
 
-const BASE_STATE: AcademyInspirationState = { mood: 50, bondMax: 0, sameStatStreak: 1 };
-const MAX_STATE: AcademyInspirationState = { mood: 90, bondMax: 80, sameStatStreak: 4 };
+const BASE_STATE: AcademyBreakthroughState = { mood: 50, bondMax: 0, sameStatStreak: 1 };
+const MAX_STATE: AcademyBreakthroughState = { mood: 90, bondMax: 80, sameStatStreak: 4 };
 
 /** 測試用 64 字元小寫 hex 種子 */
 function seedOf(n: number): string {
     return n.toString(16).padStart(64, '0');
 }
 
-export function createAcademyInspirationFlashSuite(): TestSuite {
-    const suite = new TestSuite('AcademyInspirationFlash (學府靈感閃光)');
-    const cfg = ACADEMY_INSPIRATION_CONFIG;
+export function createAcademyTrainBreakthroughSuite(): TestSuite {
+    const suite = new TestSuite('AcademyTrainBreakthrough (學府頓悟)');
+    const cfg = ACADEMY_BREAKTHROUGH_CONFIG;
 
     suite.test('設定檔：機率與倍率合理，上限不低於基礎值，條件 id 不重複', () => {
         assert.equals(1, cfg.schemaVersion);
@@ -46,16 +46,16 @@ export function createAcademyInspirationFlashSuite(): TestSuite {
         assert.notEquals(cfg.line['zh-TW'], cfg.line.en);
         assert.notEquals(cfg.line.ja, cfg.line.en);
         assert.isFalse(CJK.test(cfg.line.en), 'en 不可用中文佔位');
-        assert.equals(cfg.line['zh-TW'], inspirationFlashLine('zh-TW'));
-        assert.equals(cfg.line.en, inspirationFlashLine('en'));
+        assert.equals(cfg.line['zh-TW'], trainBreakthroughLine('zh-TW'));
+        assert.equals(cfg.line.en, trainBreakthroughLine('en'));
     });
 
     suite.test('機率：無條件為基礎值；全部條件達成為基礎值加總，且不超過上限', () => {
-        const none = inspirationFlashChance(BASE_STATE);
+        const none = trainBreakthroughChance(BASE_STATE);
         assert.equals(cfg.baseChancePermille, none.chancePermille);
         assert.equals(0, none.appliedConditionIds.length);
 
-        const all = inspirationFlashChance(MAX_STATE);
+        const all = trainBreakthroughChance(MAX_STATE);
         const sum = cfg.baseChancePermille + cfg.conditions.reduce((s, c) => s + c.bonusPermille, 0);
         assert.equals(Math.min(cfg.maxChancePermille, sum), all.chancePermille);
         assert.equals(cfg.conditions.length, all.appliedConditionIds.length);
@@ -63,15 +63,15 @@ export function createAcademyInspirationFlashSuite(): TestSuite {
 
     suite.test('機率：條件門檻邊界正確（剛好達標算達成，差 1 不算）', () => {
         const moodCond = cfg.conditions.find((c) => c.type === 'moodAtLeast')!;
-        const atMin = inspirationFlashChance({ ...BASE_STATE, mood: moodCond.min });
-        const belowMin = inspirationFlashChance({ ...BASE_STATE, mood: moodCond.min - 1 });
+        const atMin = trainBreakthroughChance({ ...BASE_STATE, mood: moodCond.min });
+        const belowMin = trainBreakthroughChance({ ...BASE_STATE, mood: moodCond.min - 1 });
         assert.isTrue(atMin.appliedConditionIds.indexOf(moodCond.id) >= 0);
         assert.isFalse(belowMin.appliedConditionIds.indexOf(moodCond.id) >= 0);
     });
 
     suite.test('可重播：同種子同狀態必得同結果；不同種子可能不同', () => {
-        const a = rollInspiration(MAX_STATE, seedOf(7));
-        const b = rollInspiration(MAX_STATE, seedOf(7));
+        const a = rollBreakthrough(MAX_STATE, seedOf(7));
+        const b = rollBreakthrough(MAX_STATE, seedOf(7));
         assert.equals(JSON.stringify(a), JSON.stringify(b));
     });
 
@@ -79,9 +79,9 @@ export function createAcademyInspirationFlashSuite(): TestSuite {
         const N = 2000;
         let hits = 0;
         for (let i = 0; i < N; i++) {
-            if (rollInspiration(MAX_STATE, seedOf(i + 1)).triggered) hits++;
+            if (rollBreakthrough(MAX_STATE, seedOf(i + 1)).triggered) hits++;
         }
-        const expected = (N * inspirationFlashChance(MAX_STATE).chancePermille) / 1000;
+        const expected = (N * trainBreakthroughChance(MAX_STATE).chancePermille) / 1000;
         // 約 4 個標準差的寬鬆區間，避免測試偶然失敗
         assert.inRange(hits, Math.floor(expected * 0.75), Math.ceil(expected * 1.25));
     });
@@ -90,7 +90,7 @@ export function createAcademyInspirationFlashSuite(): TestSuite {
         let triggeredSeen = false;
         let missSeen = false;
         for (let i = 0; i < 400 && !(triggeredSeen && missSeen); i++) {
-            const r = rollInspiration(MAX_STATE, seedOf(i + 1));
+            const r = rollBreakthrough(MAX_STATE, seedOf(i + 1));
             if (r.triggered) {
                 triggeredSeen = true;
                 assert.equals(cfg.growthMultiplierPct, r.growthMultiplierPct);
@@ -108,23 +108,23 @@ export function createAcademyInspirationFlashSuite(): TestSuite {
     suite.test('成長套用：觸發時 x2（向下取整），未觸發原值不變', () => {
         const hit = { triggered: true, chancePermille: 0, appliedConditionIds: [], growthMultiplierPct: 200, lineKey: 'k' };
         const miss = { triggered: false, chancePermille: 0, appliedConditionIds: [], growthMultiplierPct: 100, lineKey: null };
-        assert.equals(14, applyInspirationGrowth(7, hit));
-        assert.equals(7, applyInspirationGrowth(7, miss));
+        assert.equals(14, applyBreakthroughGrowth(7, hit));
+        assert.equals(7, applyBreakthroughGrowth(7, miss));
         assert.equals(200, combineGrowthMultiplierPct(200, 150, 100), '多來源取最大不相乘');
         assert.equals(100, combineGrowthMultiplierPct(), '無來源為 100');
         assert.isTrue(cfg.maxChancePermille <= 80, 'review16：上限不超過 8%');
-        assert.equals(0, applyInspirationGrowth(0, hit));
+        assert.equals(0, applyBreakthroughGrowth(0, hit));
     });
 
     suite.test('與彩圈分開：彩圈相關欄位不影響結果（同種子同學習狀態結果一致）', () => {
-        const polluted = { ...MAX_STATE, rainbowTotalCount: 99, rainbowLastTurn: { int: 1 } } as unknown as AcademyInspirationState;
-        const clean = rollInspiration(MAX_STATE, seedOf(42));
-        const dirty = rollInspiration(polluted, seedOf(42));
+        const polluted = { ...MAX_STATE, rainbowTotalCount: 99, rainbowLastTurn: { int: 1 } } as unknown as AcademyBreakthroughState;
+        const clean = rollBreakthrough(MAX_STATE, seedOf(42));
+        const dirty = rollBreakthrough(polluted, seedOf(42));
         assert.equals(JSON.stringify(clean), JSON.stringify(dirty));
     });
 
     suite.test('種子為空會丟錯，不默默改用預設種子', () => {
-        assert.throws(() => rollInspiration(MAX_STATE, ''));
+        assert.throws(() => rollBreakthrough(MAX_STATE, ''));
     });
 
     return suite;

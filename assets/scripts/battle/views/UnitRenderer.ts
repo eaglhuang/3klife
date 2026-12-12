@@ -2213,6 +2213,16 @@ export class UnitRenderer extends Component {
     return played;
   }
 
+  /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：讓指定單位播施法動作（騎兵有 cast，缺時退回攻擊動作）；找不到回 false。 */
+  public qaPlayUnitCast(unitId: string): boolean {
+    return this.unitViews.has(unitId) ? this.spineUnits.playCast(unitId) : false;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：目前畫面上所有單位 id（含武將化身），唯讀。 */
+  public qaViewUnitIds(): string[] {
+    return Array.from(this.unitViews.keys());
+  }
+
   public playGeneralAttackPose(faction: Faction): void {
     this.spineUnits.playCast(this.generalSpineId(faction));
     // PROG-2-9353：沒有目標位置，朝對方武將方向在自身前方播刀光；任何一方不在場就略過
