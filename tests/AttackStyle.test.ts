@@ -55,7 +55,8 @@ export function createAttackStyleSuite(): TestSuite {
         const has = (...names: string[]) => (n: string) => names.includes(n);
         assert.deepEqual(pickAttackClip('thrust', generic, has('attack_spear', 'duel_attack')), { name: 'attack_spear', loop: false, duration: 1.2 });
         assert.deepEqual(pickAttackClip('shield', generic, has('attack_shield')), { name: 'attack_shield', loop: false, duration: 1.2 });
-        assert.equal(pickAttackClip('slash', generic, has('attack_spear')), generic, '缺 attack_slash 要退回通用');
+        assert.deepEqual(pickAttackClip('slash', generic, has('attack_spear')), { name: 'attack_spear', loop: false, duration: 1.2 }, '缺 attack_slash 先借同類（PROG-2-11985）');
+        assert.equal(pickAttackClip('slash', generic, has('duel_attack')), generic, '同類也沒有才退回通用');
         assert.equal(pickAttackClip('bow', generic, () => false), generic);
         assert.equal(pickAttackClip('generic', generic, () => true), generic, 'generic 不指定分動作');
 
