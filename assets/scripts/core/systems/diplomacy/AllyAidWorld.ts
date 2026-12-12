@@ -49,3 +49,8 @@ export function allyTroopTypeOf(raw: string | undefined): TroopType {
     const hit = (Object.values(TroopType) as string[]).find((v) => v === raw?.toLowerCase());
     return (hit as TroopType | undefined) ?? TroopType.Infantry;
 }
+
+/** 戰後結算的勝負事實（總 PM 12/12 定案）：贏＝立功、severity 0；輸＝不立功、severity 0.5 */
+export function allyAidResultFacts(result: 'win' | 'lose' | 'cancelled'): { merit: boolean; severity: number } {
+    return result === 'win' ? { merit: true, severity: 0 } : { merit: false, severity: result === 'lose' ? 0.5 : 0 };
+}
