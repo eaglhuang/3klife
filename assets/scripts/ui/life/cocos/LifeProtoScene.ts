@@ -17,6 +17,8 @@ import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import shopNamesJson from '../../../../resources/data/life-shop-names.json';
+import { parseShopNames, seasonPromoFor, shopNameFor } from '../LifeShopNameModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
@@ -215,6 +217,8 @@ interface PracticeSpot {
 @ccclass('LifeProtoScene')
 export class LifeProtoScene extends Component {
     private readonly cfg = streetJson as unknown as StreetConfig;
+    /** 店名與季節促銷語（life-shop-names.json）；讀不到時 shopName 退回 life.scene.<id> 舊文字 */
+    private readonly shopNames = parseShopNames(shopNamesJson);
     private t: Translate = (k) => k;
     private onExit: () => void = () => undefined;
     private built = false;
@@ -466,7 +470,6 @@ export class LifeProtoScene extends Component {
 
     private buildVenues(dotFrame: ReturnType<QSymbolView['frameOf']>): void {
         const cfg = this.cfg;
-        const t = this.t;
         this.snowLayer = this.makeLayer('Snow');
         this.snowLayer.getComponent(UIOpacity)!.opacity = 255;
         this.glowLayer = this.makeLayer('Glow');
@@ -495,7 +498,7 @@ export class LifeProtoScene extends Component {
             this.nameBgs.push(makeBox(this.nameLayer, `NameBg_${id}`, LABEL_BACKING_COLOR));
             const lb = makeLabel(this.nameLayer, `Name_${id}`, 26, new Color(255, 255, 255, 255));
             outlineLabel(lb);
-            lb.string = t(`life.scene.${id}`);
+            lb.string = this.shopName(id);
             this.nameLabels.push(lb);
         }
     }
@@ -1146,6 +1149,19 @@ export class LifeProtoScene extends Component {
         if (text) this.showHintLine(text);
     }
 
+    /** 店名：優先讀 life-shop-names.json（目前固定取第一個候選），讀不到沿用 life.scene.<id> */
+    private shopName(venueId: string): string {
+        return shopNameFor(this.shopNames, venueId, services().i18n.currentLocale) ?? this.t(`life.scene.${venueId}`);
+    }
+
+    /** 店舖提示內文：說明文字，當季有促銷語就接在後面一行 */
+    private shopBody(lineKey: string): string {
+        const seasonNo = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
+        const promo = seasonPromoFor(this.shopNames, seasonNo, services().i18n.currentLocale);
+        const line = this.t(lineKey);
+        return promo ? `${line}\n${promo}` : line;
+    }
+
     /** 點街上的店：有美術的場景直接進；尚未開張（無美術）的跳小面板，說明與台詞都走資料檔與 i18n */
     private onBuildingTap(venueId: string): void {
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
@@ -1166,8 +1182,8 @@ export class LifeProtoScene extends Component {
             if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
             buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
-                title: this.t(`life.scene.${venueId}`),
-                body: this.t(game?.lineKey ?? cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default'),
+                title: this.shopName(venueId),
+                body: this.shopBody(game?.lineKey ?? cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default'),
                 buttons,
             });
             return;
@@ -1178,8 +1194,8 @@ export class LifeProtoScene extends Component {
         }
         const lineKey = cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default';
         this.openInfoPanel(SHOP_PANEL, {
-            title: this.t(`life.scene.${venueId}`),
-            body: this.t(lineKey),
+            title: this.shopName(venueId),
+            body: this.shopBody(lineKey),
             status: this.t('life.street_shop.closed'),
             buttons: [{ label: this.t('life.street_shop.close') }],
         });
