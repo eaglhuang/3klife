@@ -1,5 +1,5 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
-import { resolveLocalizedString } from './LocaleFallback';
+import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString } from './LocaleFallback';
 import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
@@ -118,6 +118,24 @@ export class I18nSystem {
         const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
         return fillI18nArgs(resolved, args);
     }
+
+    /**
+     * 保底版 t：查不到任何語系時顯示呼叫端附上的 zhTW 原文，絕不顯示 key（PROG-2-12159）。
+     * 新 key 的 zhTW 來自翻譯申請檔（i18n-requests）；缺字只記一次警告，方便翻譯管理員補譯。
+     * 既有 t(key) 契約不變（缺字回傳 key，呼叫端依此判斷）。
+     */
+    tr(key: string, zhTWSource: string, ...args: string[]): string {
+        const tableOf = (locale: string) => this.cache.get(locale as LocaleCode)?.strings;
+        if (lookupLocalizedString(key, this._locale, tableOf) === undefined && !this.missingWarned.has(key)) {
+            this.missingWarned.add(key);
+            UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 缺少翻譯，改顯示 zhTW 原文：${key}`);
+        }
+        const str = resolveLocalizedStringOr(key, this._locale, tableOf, zhTWSource);
+        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
+        return fillI18nArgs(resolved, args);
+    }
+
+    private readonly missingWarned = new Set<string>();
 
     /** 只展開字串中的 {@key} 引用（給版面／內容資料直接寫的文字用）；沒有引用就原樣回傳 */
     resolveRefs(text: string): string {
