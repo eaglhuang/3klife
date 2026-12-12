@@ -412,6 +412,14 @@ export function createDefaultAllyAidSave(): AllyAidSave {
     return { version: 1, generalCooldowns: {}, nationAskCount: {}, incomingAsks: {}, history: [] };
 }
 
+/** 全空（等同預設）就不必寫進存檔。 */
+export function isAllyAidSaveEmpty(save: AllyAidSave): boolean {
+    return Object.keys(save.generalCooldowns).length === 0
+        && Object.keys(save.nationAskCount).length === 0
+        && Object.keys(save.incomingAsks).length === 0
+        && save.history.length === 0;
+}
+
 const isObj = (v: unknown): v is Record<string, unknown> =>
     typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);

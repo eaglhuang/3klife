@@ -222,7 +222,7 @@
 
 ### 13.8.4 存檔上限（#4257）
 
-- `chronicles`（編年紀錄）上限 200 筆（`chroniclesMax`）。超量時從最舊的開始剔除，但 `chroniclesProtectedKinds` 所列類別不剔除：結業、傳承爆發、祖代期中與成年、成年禮、期中達標／未達標／選擇、女神祈禱、印記鑄成。
+- `chronicles`（編年紀錄）上限 200 筆（`chroniclesMax`）。超量時先從最舊的一般紀錄開始剔除，`chroniclesProtectedKinds` 所列類別優先保留（實際程式行為，`capAcademySnapshotGrowth`）；一般紀錄剔光仍超量時，才會剔除最舊的保護類紀錄，所以保護類並非絕對不剔除。保護類別：結業、傳承爆發、祖代期中與成年、成年禮、期中達標／未達標／選擇、女神祈禱、印記鑄成。
 - `outingBondWriteKeys` 上限 64 筆（`outingBondWriteKeysMax`），保留最新的；若有待寫入的 `outingBondFavorWrites`，保留數不少於待寫數量。
 - 讀檔時裁切：舊存檔超量時於 `capAcademySnapshotGrowth` 裁切（`GameAcademySaveStore.ts`）。無旗標，永遠生效。
 - 數值檔：`academy-save-caps.json`；測試：`tests/AcademySaveGrowthCap.test.ts`。

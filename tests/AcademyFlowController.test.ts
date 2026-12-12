@@ -1111,6 +1111,26 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(bank2.calls.every((c) => c.locale === 'zh-TW'), '不支援的語系退回繁中');
     });
 
+    suite.test('出身天賦：入學時依 childOrigin 套用開局五維；沒有出身來源就原樣（12/12 傳承專家裁決）', async () => {
+        resetAcademyEnrollRules();
+        const base = child();
+        const h0 = await harness({ roster: [base] });
+        await h0.ctrl.openEnroll();
+        await h0.ctrl.enroll();
+        const plain = h0.port.record!.committed.stats;
+        const h1 = await harness({ roster: [base], extra: { childOrigin: () => 'biological' } });
+        await h1.ctrl.openEnroll();
+        await h1.ctrl.enroll();
+        const s1 = h1.port.record!.committed;
+        assert.equals(plain.str + 2, s1.stats.str, '親生開局力 +2');
+        assert.equals(plain.lea + 1, s1.stats.lea, '親生開局統 +1');
+        assert.equals('biological', s1.childOrigin);
+        const h2 = await harness({ roster: [base], extra: { childOrigin: () => null } });
+        await h2.ctrl.openEnroll();
+        await h2.ctrl.enroll();
+        assert.equals(plain.str, h2.port.record!.committed.stats.str, '取不到出身就沒有天賦');
+    });
+
     suite.test('導覽彈窗：剛處理完打斷的同一回合不連彈（新手 #7）', async () => {
         resetAcademyEnrollRules();
         const h = await harness();

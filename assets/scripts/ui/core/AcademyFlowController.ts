@@ -22,6 +22,7 @@ import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLMa
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
+import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
     ACADEMY_ENERGY_MAX,
@@ -207,6 +208,12 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     refundToken(): void | Promise<void>;
     clanUuid(): string;
     clanPrestigeTier(): number;
+    /**
+     * 子嗣出身（biological／orphan／reborn）；缺值或回 null 走一般出身（無天賦）。
+     * 傳承專家裁決（12/12）：子嗣出身跟隨他選擇承姓的那位傳承者；沒有承姓資料就取主傳承者的出身；兩者都沒有就照現行預設（一般出身）。
+     * 查傳承者的邏輯在呼叫端，這裡只吃結果。
+     */
+    childOrigin?(childId: string): string | null;
     /** 入學當下已過幾季，進亂數種子（同一存檔固定） */
     admissionTurn(): number;
     /** 共通 API 出口：存檔（save）、36 回合任務推進（task.advance）、世界種子（rng） */
@@ -819,11 +826,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _buildSnapshot(child: AcademyChildLike, cards: readonly MentorCard[]): AcademyStateSnapshot {
+        const childOrigin = this._deps.childOrigin?.(child.id) ?? null;
+        const originTalent = applyOriginTalent({ str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 }, childOrigin);
         const admission: AcademyAdmission = {
             worldSeed: this._worldSeed, clanUuid: this._deps.clanUuid(), childId: child.id, academyId: AcademyId.YINGCHUAN,
             admissionTurn: this._deps.admissionTurn(), controlMode: this._controlMode,
-            initialStats: { str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 },
-            // 校內事件（PROG-2-11179）：入學年齡；血統來源尚未指定，不傳（childOrigin 為 null，孤兒向事件不抽）
+            // 出身天賦（#4238）：開局五維套用出身加減；出身依傳承專家裁決（見 deps.childOrigin），取不到就沒有天賦
+            initialStats: originTalent.stats,
+            childOrigin: childOrigin,
+            // 校內事件（PROG-2-11179）：入學年齡；出身為 null 時孤兒向事件不抽
             childAge: Math.floor(child.age ?? 0),
             eventChains: true,
             termThemes: true,

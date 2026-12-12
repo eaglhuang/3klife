@@ -266,6 +266,33 @@
 
 依賴順序：SUP-1 → SUP-2／SUP-3／SUP-4 → SUP-5 → SUP-6 → SUP-7；SUP-5 → SUP-8、SUP-9；SUP-1 → SUP-10 → SUP-11。
 
+## 24A. 支援卡羈絆事件鏈（12/12，PROG-2-12142，PM 已核准；功能旗標預設關閉）
+
+- 資料：`assets/resources/data/academy-support-bond-chains.json`。`enabled: false`；`levelThresholds: [20, 50, 80]`，羈絆點數達門檻即為等級 1～3；每張卡一條鏈，每段有 `eventId`、`level`、`titleKey`、`bodyKey`、`statGain`（五維加成）、`bondGain`。
+- 邏輯：`core/systems/nurture/AcademySupportBondChain.ts`（純函式、不依賴 cc）。`bondLevelOf` 點數換等級；`nextBondEvent` 回傳某張卡現在可播的下一段；`listDueBondEvents` 批次列出一組卡各自可播的下一段。
+- 規則：第 n 段需要等級 n，且前一段已看過（連續事件，不跳段）；已看過的不重播；旗標關閉或該卡沒有鏈時一律回傳空。
+- 首批 3 張卡各 3 段：司馬徽、諸葛亮、趙雲。文案在四語分檔 `i18n/parts/ACADBONDCHAIN.*.json`（鍵 `ui.academy.bondchain.<卡>.<段>.title／body`）。
+- 尚未接線：各卡羈絆點數與已看事件 id 的存檔欄位、何時彈事件、套用 `statGain`／`bondGain`，交給學府流程接線者；開旗標前須先接線。
+- 後續延伸（未做）：兩張卡同時滿羈絆的合作事件、羈絆結局寫進武將台詞庫、借用卡的「借用羈絆」累積；其餘 22 張卡的事件鏈。
+
+## 24B. 學府隱藏事件（12/12，#4318，PROG-2-12147；功能旗標預設關閉）
+
+- 資料：`assets/resources/data/academy-hidden-events.json`。`enabled: false`；`maxTotalStatDelta: 3`（每則事件五維加成絕對值合計上限）；`events` 每則有 `id`、`priority`（小者先）、`nameKey`／`textKey`／`hintKey`、`conditions`、`statDelta`。
+- 條件（全部成立才觸發，至少要寫一項）：`origins` 出身、`statMin`／`statMax` 五維門檻、`spreadMin` 五維最高減最低、`roundMin`／`roundMax` 回合、`rivalLossMin` 勁敵累計落敗次數、`outingMax` 外出次數（0＝從不外出）。
+- 首批 5 則：孤兒街頭智慧（孤兒、魅力 80、第 8 回合起）、再育體老靈魂（再育體、智力 90、第 12 回合起）、勁敵連敗（落敗 2 次、第 14 回合起）、偏科天才（五維差 60、第 10 回合起）、宅家學者（從不外出、智力 70、第 16 回合起）；各加 3 點單項五維。數值為提案，待校準。
+- 邏輯：`core/systems/nurture/AcademyHiddenEvent.ts`（純函式）。`findHiddenEvents(ctx, seenIds)` 回傳目前可觸發、尚未看過的事件並依 `priority` 排序；旗標關閉一律回空。`listHiddenEventHints(seenIds)` 給圖鑑剪影用，列出尚未看過事件的提示文案鍵。設定載入時會驗證：缺欄位、重複 id、沒有條件、加成超過上限都直接丟錯。
+- 文案：四語分檔 `i18n/parts/ACADHIDDEN.*.json`。
+- 尚未接線：季事件抽選前呼叫 `findHiddenEvents`，取第一則顯示、把 id 記進已看清單並套用 `statDelta`；存檔需新增「已看隱藏事件 id」欄位；勁敵落敗與外出次數由接線者提供。
+
+## 24C. 學府圖鑑（12/12，#4319，PROG-2-12141；掛在共用 COL 收藏框架）
+
+- 資料：`assets/resources/data/academy-collection-catalog.json`，四個全域分類（無階梯）：`collection.academy.grade` 結業評級（S／A／B／C）、`collection.academy.origin` 出身（來源 `academy-origin-talents.json`）、`collection.academy.event` 事件（來源 `academy-event-chains.json` 連鎖段與 `academy-outing-events.json` 外出事件）、`collection.academy.factor` 傳承因子（藍色五維＋紅色壽命，3／4／5 星）。每類的解鎖條件都寫在資料裡：結業時拿到該評級／用該出身結業／實際遇到該事件／傳承到該因子。
+- 條目 id：`grade.<評級>`、`origin.<出身>`、`event.chain.<段>`、`event.outing.<事件>`、`factor.<色>.<鍵>.<星數>`。
+- 邏輯：`shared/collection/AcademyCollectionCatalog.ts`（純函式）。`buildAcademyCatalogDefs` 依資料與各來源建出分類定義；`planAcademyCatalogUnlocks` 輸入一次學府事實（評級、出身、遇到的事件、拿到的因子），回傳要交給共用收藏解鎖的寫入清單，不改狀態；已解鎖者略過（冪等），不在圖鑑內的條目略過。
+- 文案：四語分檔 `i18n/parts/ACADCOL.*.json`。
+- 與隱藏事件的關係：圖鑑事件頁的剪影提示用 `listHiddenEventHints`；隱藏事件看過後再寫進事件分類。此串接尚未做。
+- 尚未接線：結業與遇事件時呼叫 `planAcademyCatalogUnlocks`、把寫入交給收藏系統；圖鑑畫面尚未做。
+
 ## 25. 待使用者決定
 
 | # | 題目 | 推薦 | 說明 |

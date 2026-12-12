@@ -7,7 +7,7 @@
  *
  * Unity 對照：像一個物件池化的 Timeline 演出 Canvas，蓋在畫面最上層攔截點擊。
  */
-import { _decorator, BlockInputEvents, Component, Node, Sprite, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, BlockInputEvents, Component, Graphics, Node, Sprite, UITransform, Vec3, Widget } from 'cc';
 import type { TrainFxScript } from './AcademyStageView';
 import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, hueColor, opacityOf, STAGE_COLORS, type FxTextureKind } from './AcademyStageNodes';
 
@@ -34,6 +34,18 @@ export class AcademyTrainFxLayer extends Component {
     private _shakeTarget: Node | null = null;
     private _shakeOrigin = new Vec3();
     private _bound = false;
+    // 建一次、反覆使用：避免每幀 getChildByName（字串重組）與重設貼圖／尺寸
+    private _dim: Graphics | null = null;
+    private _flash: Graphics | null = null;
+    private _core: Sprite | null = null;
+    private _rays: Sprite[] = [];
+    private _rings: Sprite[] = [];
+    private _sparks: Sprite[] = [];
+    private _textRoot: Node | null = null;
+    private _textOpacity: ReturnType<typeof opacityOf> | null = null;
+    /** 遮罩上一次畫的內容（顏色＋透明度＋尺寸）；沒變就不重畫 Graphics */
+    private _veilKeys = new Map<Graphics, string>();
+    private _uiTf: UITransform | null = null;
 
     public play(script: TrainFxScript, shakeTarget: Node | null): void {
         this.stop();
@@ -42,6 +54,7 @@ export class AcademyTrainFxLayer extends Component {
         this._shakeTarget = shakeTarget;
         if (shakeTarget) this._shakeOrigin = shakeTarget.position.clone();
         this._build();
+        this._veilKeys.clear();
         this.node.active = true;
         this.node.setSiblingIndex(this.node.parent!.children.length - 1);
         this._render(0);
@@ -76,7 +89,9 @@ export class AcademyTrainFxLayer extends Component {
     }
 
     private _size(): { w: number; h: number } {
-        const tf = this.node.getComponent(UITransform)!;
+        // 快取的 UITransform 若已失效（節點被銷毀重建）就重新查找
+        if (this._uiTf?.isValid === false) this._uiTf = null;
+        const tf = this._uiTf ?? (this._uiTf = this.node.getComponent(UITransform)!);
         return { w: tf.width, h: tf.height };
     }
 
@@ -87,55 +102,81 @@ export class AcademyTrainFxLayer extends Component {
             const widget = this.node.addComponent(Widget);
             widget.isAlignTop = widget.isAlignBottom = widget.isAlignLeft = widget.isAlignRight = true;
         }
-        if (this._bound) return;
-        this._bound = true;
-        this.node.addComponent(BlockInputEvents);
-        this.node.on(Node.EventType.TOUCH_END, this._skip, this);
+        if (!this._bound) {
+            this._bound = true;
+            this.node.addComponent(BlockInputEvents);
+            this.node.on(Node.EventType.TOUCH_END, this._skip, this);
+        }
+        this._resolve();
+    }
+
+    /** 重新查找（或補建）所有子節點並清掉遮罩 dirty 快取，強制下一幀重畫 */
+    private _resolve(): void {
         // 建立順序即繪製順序
-        childGraphics(this.node, 'Dim');
+        this._dim = childGraphics(this.node, 'Dim');
+        this._rays = [];
         for (let i = 0; i < MAX_RAYS; i++) {
             const ray = this._sprite(`Ray${i}`, 'ray', 110, 1100);
             ray.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
+            this._rays.push(ray);
         }
-        this._sprite('Core', 'glow', 600, 600);
-        for (let i = 0; i < MAX_RINGS; i++) this._sprite(`Ring${i}`, 'ring', 500, 500);
-        for (let i = 0; i < MAX_SPARKS; i++) this._sprite(`Spark${i}`, 'spark', 60, 60);
-        childGraphics(this.node, 'Flash');
-        childNode(this.node, 'Text');
+        this._core = this._sprite('Core', 'glow', 600, 600);
+        this._rings = [];
+        for (let i = 0; i < MAX_RINGS; i++) this._rings.push(this._sprite(`Ring${i}`, 'ring', 500, 500));
+        this._sparks = [];
+        for (let i = 0; i < MAX_SPARKS; i++) this._sparks.push(this._sprite(`Spark${i}`, 'spark', 60, 60));
+        this._flash = childGraphics(this.node, 'Flash');
+        this._textRoot = childNode(this.node, 'Text');
+        this._textOpacity = opacityOf(this._textRoot);
+        this._uiTf = null;
+        this._veilKeys.clear();
+    }
+
+    /** 快取的節點任一失效（isValid 為 false）就需要重新查找 */
+    private _cacheInvalid(): boolean {
+        const dead = (n: { isValid?: boolean } | null): boolean => !n || n.isValid === false;
+        return dead(this._dim) || dead(this._flash) || dead(this._core) || dead(this._textRoot)
+            || this._rays.some(dead) || this._rings.some(dead) || this._sparks.some(dead);
     }
 
     private _sprite(name: string, kind: FxTextureKind, w: number, h: number): Sprite {
         return childSprite(this.node, name, fxFrame(kind), w, h);
     }
 
-    private _veil(name: string, hex: string, alpha: number): void {
+    private _veil(g: Graphics, hex: string, alpha: number): void {
         const { w, h } = this._size();
-        const g = childGraphics(this.node, name);
+        const a = alpha <= 1 ? 0 : Math.round(alpha);
+        // dirty flag：顏色、透明度、尺寸都沒變就不 clear／重新三角化
+        const key = a === 0 ? 'off' : `${hex}|${a}|${w}|${h}`;
+        if (this._veilKeys.get(g) === key) return;
+        this._veilKeys.set(g, key);
         g.clear();
-        if (alpha <= 1) return;
-        g.fillColor = colorOf(hex, Math.round(alpha));
+        if (a === 0) return;
+        g.fillColor = colorOf(hex, a);
         g.rect(-w, -h, w * 2, h * 2);
         g.fill();
     }
 
     private _render(t: number): void {
         const script = this._script!;
+        // 使用快取節點前先確認有效；失效就重新查找並設 dirty（_resolve 會清掉遮罩快取）
+        if (this._cacheInvalid()) this._resolve();
         const { w, h } = this._size();
         const progress = t / script.durationSec;
         const fadeOut = clamp01((1 - progress) / 0.18);
         const rainbow = script.tier === 'rainbow';
         const fail = script.tier === 'fail';
 
-        this._veil('Dim', fail ? '#1B0A10' : '#07050F', (rainbow ? 190 : fail ? 150 : 40) * fadeOut);
-        this._veil('Flash', '#FFFFFF', rainbow ? 230 * clamp01(1 - t / 0.28) : 0);
+        this._veil(this._dim!, fail ? '#1B0A10' : '#07050F', (rainbow ? 190 : fail ? 150 : 40) * fadeOut);
+        this._veil(this._flash!, '#FFFFFF', rainbow ? 230 * clamp01(1 - t / 0.28) : 0);
 
-        const core = this._sprite('Core', 'glow', 600, 600);
+        const core = this._core!;
         const coreScale = rainbow ? 0.6 + 1.5 * easeOut(t / 0.5) + 0.08 * Math.sin(t * 14) : 0.5 + 0.4 * easeOut(t / 0.3);
         core.node.setScale(coreScale, coreScale, 1);
         core.color = fail ? colorOf('#5B6C99', 150 * fadeOut) : rainbow ? colorOf('#FFF3C4', 235 * fadeOut) : colorOf('#FFD77A', 130 * fadeOut);
 
         for (let i = 0; i < MAX_RAYS; i++) {
-            const ray = this._sprite(`Ray${i}`, 'ray', 110, 1100);
+            const ray = this._rays[i];
             ray.node.active = i < script.rays;
             if (!ray.node.active) continue;
             ray.node.angle = (360 / script.rays) * i + t * 38;
@@ -145,7 +186,7 @@ export class AcademyTrainFxLayer extends Component {
         }
 
         for (let i = 0; i < MAX_RINGS; i++) {
-            const ring = this._sprite(`Ring${i}`, 'ring', 500, 500);
+            const ring = this._rings[i];
             const local = (t - i * 0.2) / (rainbow ? 1.1 : 0.6);
             ring.node.active = i < script.rings && local > 0 && local < 1;
             if (!ring.node.active) continue;
@@ -156,7 +197,7 @@ export class AcademyTrainFxLayer extends Component {
         }
 
         for (let i = 0; i < MAX_SPARKS; i++) {
-            const spark = this._sprite(`Spark${i}`, 'spark', 60, 60);
+            const spark = this._sparks[i];
             spark.node.active = i < script.sparks;
             if (!spark.node.active) continue;
             const delay = noise(i, 2) * 0.18;
@@ -188,8 +229,8 @@ export class AcademyTrainFxLayer extends Component {
     }
 
     private _renderText(script: TrainFxScript, t: number, h: number, fadeOut: number): void {
-        const root = childNode(this.node, 'Text');
-        opacityOf(root).opacity = Math.round(255 * fadeOut);
+        const root = this._textRoot!;
+        this._textOpacity!.opacity = Math.round(255 * fadeOut);
         const rainbow = script.tier === 'rainbow';
         const fail = script.tier === 'fail';
         const pop = (delay: number): number => {
