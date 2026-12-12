@@ -212,6 +212,71 @@ const DRAW: Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) =>
         line(g, col(150, 100, 60), 4, w * 0.5, h * 0.1, w * 0.5, h * 0.0);
         for (let i = 1; i < 4; i++) line(g, col(200, 170, 120), 2, w * 0.5, h * 0.1, w * (0.1 + 0.27 * i), h * 0.85);
     },
+    steamer: (g, w, h) => {
+        fillRect(g, col(170, 120, 80), w * 0.04, h * 0.02, w * 0.92, h * 0.96, w * 0.08);
+        for (let i = 1; i < 3; i++) line(g, col(120, 80, 50), 3, w * 0.06, h * (0.02 + 0.32 * i), w * 0.94, h * (0.02 + 0.32 * i));
+        fillEllipse(g, col(235, 225, 200), w * 0.5, h * 0.9, w * 0.4, h * 0.05);
+    },
+    dough: (g, w, h, s) => {
+        const c = col(246, 232, 200);
+        fillEllipse(g, c, w * 0.5, h * 0.42, w * (0.3 + 0.12 * s.value), h * (0.3 + 0.08 * (1 - s.value)));
+        fillEllipse(g, col(220, 200, 160, 140), w * 0.46, h * 0.36, w * 0.12, h * 0.07);
+    },
+    hand: (g, w, h) => {
+        fillEllipse(g, col(240, 200, 170), w * 0.5, h * 0.62, w * 0.3, h * 0.24);
+        for (let i = 0; i < 4; i++) fillRect(g, col(240, 200, 170), w * (0.18 + i * 0.16), h * 0.1, w * 0.12, h * 0.48, w * 0.06);
+    },
+    mold: (g, w, h, s) => {
+        fillRect(g, col(120, 90, 60), 0, 0, w, h, 4);
+        fillRect(g, col(80, 60, 40), w * 0.06, h * 0.06, w * 0.88, h * 0.88, 4);
+        line(g, col(255, 230, 170, Math.floor(140 + 100 * s.value)), 3, w * 0.12, h * 0.2, w * 0.88, h * 0.2);
+    },
+    press_plate: (g, w, h) => {
+        fillRect(g, col(150, 110, 70), w * 0.1, h * 0.4, w * 0.8, h * 0.22, 6);
+        fillRect(g, col(110, 80, 50), w * 0.44, 0, w * 0.12, h * 0.4);
+        fillRect(g, col(90, 60, 40), w * 0.2, h * 0.02, w * 0.6, h * 0.12, 4);
+    },
+    drop: (g, w, h) => {
+        fillPoly(g, col(140, 200, 240), [[w * 0.5, 0], [w * 0.92, h * 0.6], [w * 0.5, h], [w * 0.08, h * 0.6]]);
+        fillCircle(g, col(255, 255, 255, 150), w * 0.38, h * 0.55, w * 0.1);
+    },
+    jar: (g, w, h) => {
+        fillRect(g, col(110, 140, 110), w * 0.1, h * 0.25, w * 0.8, h * 0.7, w * 0.2);
+        fillRect(g, col(70, 90, 70), w * 0.14, 0, w * 0.72, h * 0.22, 4);
+        line(g, col(200, 230, 190, 120), 3, w * 0.22, h * 0.4, w * 0.22, h * 0.8);
+    },
+    bubble: (g, w, h) => {
+        fillCircle(g, col(230, 245, 255, 170), w * 0.35, h * 0.35, w * 0.2);
+        fillCircle(g, col(230, 245, 255, 170), w * 0.7, h * 0.65, w * 0.14);
+        fillCircle(g, col(230, 245, 255, 120), w * 0.6, h * 0.25, w * 0.09);
+    },
+    salt_spoon: (g, w, h) => {
+        fillEllipse(g, col(190, 190, 200), w * 0.5, h * 0.32, w * 0.32, h * 0.22);
+        fillRect(g, col(120, 90, 60), w * 0.46, h * 0.5, w * 0.08, h * 0.48, 3);
+        fillCircle(g, col(255, 255, 255), w * 0.5, h * 0.3, w * 0.12);
+    },
+    noodle: (g, w, h) => {
+        for (let i = 0; i < 4; i++) {
+            const y = h * (0.2 + i * 0.2);
+            line(g, col(245, 215, 120), 5, w * 0.08, y, w * 0.92, y + (i % 2 ? h * 0.06 : -h * 0.06));
+        }
+    },
+    beat_bar: (g, w, h, s) => {
+        fillRect(g, col(40, 44, 58), 0, h * 0.4, w, h * 0.2, h * 0.1);
+        fillCircle(g, col(255, 200, 80), w * Math.min(0.96, Math.max(0.04, s.value)), h * 0.5, h * 0.3);
+    },
+    flour: (g, w, h) => {
+        for (let i = 0; i < 6; i++) fillCircle(g, col(250, 248, 240, 150 + i * 15), w * (0.15 + 0.13 * i), h * (0.3 + 0.2 * (i % 3)), Math.min(w, h) * 0.08);
+    },
+    spatula: (g, w, h) => {
+        fillRect(g, col(120, 90, 60), w * 0.44, h * 0.45, w * 0.12, h * 0.55, 4);
+        fillRect(g, col(170, 170, 178), w * 0.1, 0, w * 0.8, h * 0.5, w * 0.12);
+    },
+    medicine_pot: (g, w, h) => {
+        fillRect(g, col(80, 60, 50), w * 0.08, h * 0.3, w * 0.84, h * 0.66, w * 0.3);
+        fillEllipse(g, col(60, 44, 36), w * 0.5, h * 0.32, w * 0.42, h * 0.12);
+        fillRect(g, col(150, 90, 60), w * 0.42, 0, w * 0.16, h * 0.22, 4);
+    },
     button: (g, w, h, s) => {
         fillRect(g, col(40, 40, 50), 0, 0, w, h, h * 0.3);
         fillRect(g, tintColor(s.tint === 'none' ? 'gold' : s.tint), w * 0.03, h * 0.08, w * 0.94, h * 0.84, h * 0.26);

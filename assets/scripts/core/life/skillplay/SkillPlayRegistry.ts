@@ -5,6 +5,7 @@
  * 沒登錄的技能沿用舊的 8 種共用機制；之後每實作一項，在 ENTRIES 加一行即可，面板與結算不用改。
  */
 import type { PartTint, SkillPlayEntry } from './SkillPlayTypes';
+
 import { ARCHERY_ENTRY } from './games/ArcheryPlay';
 import { CHESS_ENTRY } from './games/ChessPlay';
 import { COOKING_ENTRY } from './games/CookingPlay';
@@ -19,10 +20,18 @@ import { POT_ENTRY } from './games/PotteryPlay';
 import { ROPE_ENTRY } from './games/RopePlay';
 import { JADE_ENTRY } from './games/JadeCarvingPlay';
 import { PAPER_ENTRY } from './games/PaperPlay';
+import { SNACKS_ENTRY } from './games/SnacksPlay';
+import { TOFU_ENTRY } from './games/TofuPlay';
+import { PICKLING_ENTRY } from './games/PicklingPlay';
+import { NOODLES_ENTRY } from './games/NoodlesPlay';
+import { TEA_ROAST_ENTRY } from './games/TeaRoastPlay';
+import { DECOCTION_ENTRY } from './games/DecoctionPlay';
 
 const ENTRIES: readonly SkillPlayEntry[] = [
     TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
-    WEAVE_ENTRY, SAW_ENTRY, CARVE_ENTRY, DYE_ENTRY, POT_ENTRY, ROPE_ENTRY, JADE_ENTRY, PAPER_ENTRY,
+    WEAVE_ENTRY, SAW_ENTRY, CARVE_ENTRY, DYE_ENTRY, POT_ENTRY, ROPE_ENTRY,
+    JADE_ENTRY, PAPER_ENTRY, SNACKS_ENTRY, TOFU_ENTRY, PICKLING_ENTRY, NOODLES_ENTRY,
+    TEA_ROAST_ENTRY, DECOCTION_ENTRY,
 ];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 

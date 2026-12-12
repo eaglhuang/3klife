@@ -29,7 +29,9 @@ export type VectorShapeId =
     | 'pottery_wheel' | 'clay_vase' | 'mud_splash'
     | 'rope_strand' | 'rope_ring' | 'hemp_fiber'
     | 'jade_block' | 'jade_speck'
-    | 'paper_screen' | 'pulp_vat' | 'water_drop' | 'paper_sheet';
+    | 'paper_screen' | 'pulp_vat' | 'water_drop' | 'paper_sheet'
+    | 'steamer' | 'dough' | 'hand' | 'mold' | 'press_plate' | 'drop' | 'jar' | 'bubble' | 'salt_spoon'
+    | 'noodle' | 'beat_bar' | 'flour' | 'spatula' | 'medicine_pot';
 
 export type ArtSource = 'existing' | 'vector';
 

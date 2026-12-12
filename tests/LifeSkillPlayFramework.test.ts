@@ -232,7 +232,7 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
         const md = fs.readFileSync(path.join(DOC_DIR, '生活技能專屬玩法缺圖清單.md'), 'utf8');
         assert.isTrue(md.startsWith('<!-- doc_id: doc_spec_'), '有 doc_id');
         const missing = collectMissingArt();
-        assert.isTrue(missing.length >= 6, '6 套都有缺圖標記');
+        assert.isTrue(missing.length >= 6, '缺圖標記齊全');
         for (const m of missing) assert.isTrue(md.includes(m.skillId), `${m.skillId} 在缺圖清單`);
     });
 
