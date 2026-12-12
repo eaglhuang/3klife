@@ -1,0 +1,318 @@
+{
+  "schema": "life-skill-art.v1",
+  "dir": "textures/life-skill-art",
+  "skills": [
+    {
+      "skillId": "smithing",
+      "category": "craft",
+      "path": "textures/life-skill-art/smithing",
+      "hasArt": false
+    },
+    {
+      "skillId": "cooking_brew",
+      "category": "food",
+      "path": "textures/life-skill-art/cooking_brew",
+      "hasArt": false
+    },
+    {
+      "skillId": "fishing",
+      "category": "nature",
+      "path": "textures/life-skill-art/fishing",
+      "hasArt": false
+    },
+    {
+      "skillId": "chess_art",
+      "category": "letters",
+      "path": "textures/life-skill-art/chess_art",
+      "hasArt": false
+    },
+    {
+      "skillId": "herbal",
+      "category": "medicine",
+      "path": "textures/life-skill-art/herbal",
+      "hasArt": false
+    },
+    {
+      "skillId": "music_tea",
+      "category": "music",
+      "path": "textures/life-skill-art/music_tea",
+      "hasArt": false
+    },
+    {
+      "skillId": "weaving",
+      "category": "craft",
+      "path": "textures/life-skill-art/weaving",
+      "hasArt": false
+    },
+    {
+      "skillId": "carpentry",
+      "category": "craft",
+      "path": "textures/life-skill-art/carpentry",
+      "hasArt": false
+    },
+    {
+      "skillId": "horse_care",
+      "category": "nature",
+      "path": "textures/life-skill-art/horse_care",
+      "hasArt": false
+    },
+    {
+      "skillId": "farming",
+      "category": "nature",
+      "path": "textures/life-skill-art/farming",
+      "hasArt": false
+    },
+    {
+      "skillId": "hunting",
+      "category": "nature",
+      "path": "textures/life-skill-art/hunting",
+      "hasArt": false
+    },
+    {
+      "skillId": "poetry",
+      "category": "letters",
+      "path": "textures/life-skill-art/poetry",
+      "hasArt": false
+    },
+    {
+      "skillId": "divination",
+      "category": "letters",
+      "path": "textures/life-skill-art/divination",
+      "hasArt": false
+    },
+    {
+      "skillId": "acupuncture",
+      "category": "medicine",
+      "path": "textures/life-skill-art/acupuncture",
+      "hasArt": false
+    },
+    {
+      "skillId": "sword_dance",
+      "category": "music",
+      "path": "textures/life-skill-art/sword_dance",
+      "hasArt": false
+    },
+    {
+      "skillId": "archery",
+      "category": "martial",
+      "path": "textures/life-skill-art/archery",
+      "hasArt": false
+    },
+    {
+      "skillId": "spear_drill",
+      "category": "martial",
+      "path": "textures/life-skill-art/spear_drill",
+      "hasArt": false
+    },
+    {
+      "skillId": "storytelling",
+      "category": "market",
+      "path": "textures/life-skill-art/storytelling",
+      "hasArt": false
+    },
+    {
+      "skillId": "trading",
+      "category": "market",
+      "path": "textures/life-skill-art/trading",
+      "hasArt": false
+    },
+    {
+      "skillId": "snacks",
+      "category": "food",
+      "path": "textures/life-skill-art/snacks",
+      "hasArt": false
+    },
+    {
+      "skillId": "carving",
+      "category": "craft",
+      "path": "textures/life-skill-art/carving",
+      "hasArt": false
+    },
+    {
+      "skillId": "dyeing",
+      "category": "craft",
+      "path": "textures/life-skill-art/dyeing",
+      "hasArt": false
+    },
+    {
+      "skillId": "pottery",
+      "category": "craft",
+      "path": "textures/life-skill-art/pottery",
+      "hasArt": false
+    },
+    {
+      "skillId": "rope",
+      "category": "craft",
+      "path": "textures/life-skill-art/rope",
+      "hasArt": false
+    },
+    {
+      "skillId": "tofu",
+      "category": "food",
+      "path": "textures/life-skill-art/tofu",
+      "hasArt": false
+    },
+    {
+      "skillId": "pickling",
+      "category": "food",
+      "path": "textures/life-skill-art/pickling",
+      "hasArt": false
+    },
+    {
+      "skillId": "noodles",
+      "category": "food",
+      "path": "textures/life-skill-art/noodles",
+      "hasArt": false
+    },
+    {
+      "skillId": "tea_roast",
+      "category": "food",
+      "path": "textures/life-skill-art/tea_roast",
+      "hasArt": false
+    },
+    {
+      "skillId": "woodcutting",
+      "category": "nature",
+      "path": "textures/life-skill-art/woodcutting",
+      "hasArt": false
+    },
+    {
+      "skillId": "beekeeping",
+      "category": "nature",
+      "path": "textures/life-skill-art/beekeeping",
+      "hasArt": false
+    },
+    {
+      "skillId": "foraging",
+      "category": "nature",
+      "path": "textures/life-skill-art/foraging",
+      "hasArt": false
+    },
+    {
+      "skillId": "stargazing",
+      "category": "nature",
+      "path": "textures/life-skill-art/stargazing",
+      "hasArt": false
+    },
+    {
+      "skillId": "calligraphy",
+      "category": "letters",
+      "path": "textures/life-skill-art/calligraphy",
+      "hasArt": false
+    },
+    {
+      "skillId": "riddles",
+      "category": "letters",
+      "path": "textures/life-skill-art/riddles",
+      "hasArt": false
+    },
+    {
+      "skillId": "painting",
+      "category": "letters",
+      "path": "textures/life-skill-art/painting",
+      "hasArt": false
+    },
+    {
+      "skillId": "seal_carving",
+      "category": "letters",
+      "path": "textures/life-skill-art/seal_carving",
+      "hasArt": false
+    },
+    {
+      "skillId": "bonesetting",
+      "category": "medicine",
+      "path": "textures/life-skill-art/bonesetting",
+      "hasArt": false
+    },
+    {
+      "skillId": "decoction",
+      "category": "medicine",
+      "path": "textures/life-skill-art/decoction",
+      "hasArt": false
+    },
+    {
+      "skillId": "midwife",
+      "category": "medicine",
+      "path": "textures/life-skill-art/midwife",
+      "hasArt": false
+    },
+    {
+      "skillId": "massage",
+      "category": "medicine",
+      "path": "textures/life-skill-art/massage",
+      "hasArt": false
+    },
+    {
+      "skillId": "flute",
+      "category": "music",
+      "path": "textures/life-skill-art/flute",
+      "hasArt": false
+    },
+    {
+      "skillId": "drumming",
+      "category": "music",
+      "path": "textures/life-skill-art/drumming",
+      "hasArt": false
+    },
+    {
+      "skillId": "singing",
+      "category": "music",
+      "path": "textures/life-skill-art/singing",
+      "hasArt": false
+    },
+    {
+      "skillId": "puppetry",
+      "category": "music",
+      "path": "textures/life-skill-art/puppetry",
+      "hasArt": false
+    },
+    {
+      "skillId": "wrestling",
+      "category": "martial",
+      "path": "textures/life-skill-art/wrestling",
+      "hasArt": false
+    },
+    {
+      "skillId": "staff",
+      "category": "martial",
+      "path": "textures/life-skill-art/staff",
+      "hasArt": false
+    },
+    {
+      "skillId": "dagger",
+      "category": "martial",
+      "path": "textures/life-skill-art/dagger",
+      "hasArt": false
+    },
+    {
+      "skillId": "street_stall",
+      "category": "market",
+      "path": "textures/life-skill-art/street_stall",
+      "hasArt": false
+    },
+    {
+      "skillId": "ferrying",
+      "category": "market",
+      "path": "textures/life-skill-art/ferrying",
+      "hasArt": false
+    },
+    {
+      "skillId": "appraisal",
+      "category": "market",
+      "path": "textures/life-skill-art/appraisal",
+      "hasArt": false
+    },
+    {
+      "skillId": "jade_carving",
+      "category": "craft",
+      "path": "textures/life-skill-art/jade_carving",
+      "hasArt": false
+    },
+    {
+      "skillId": "paper_making",
+      "category": "craft",
+      "path": "textures/life-skill-art/paper_making",
+      "hasArt": false
+    }
+  ]
+}
