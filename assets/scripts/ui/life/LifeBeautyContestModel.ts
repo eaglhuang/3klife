@@ -120,17 +120,18 @@ export function placeholderContestStats(generalId: string): ContestStats {
 }
 
 /**
- * 玩家報名名單：取前 CONTEST_PLAYER_MAX 位女將，依傳入順序（不重排）。
+ * 玩家報名名單：取前 CONTEST_PLAYER_MAX 位女將（isFemale 由呼叫端判斷），依傳入順序（不重排）。
  * 非女將與重複 id 會被略過。
  */
 export function buildPlayerEntries(
     roster: readonly { id: string; name: string; gender?: string }[],
+    isFemale: (g: { gender?: string }) => boolean,
     statsOf: (id: string) => ContestStats = placeholderContestStats,
 ): ContestPlayerEntry[] {
     const seen = new Set<string>();
     const out: ContestPlayerEntry[] = [];
     for (const g of roster) {
-        if (g.gender !== '女' || seen.has(g.id)) continue;
+        if (!isFemale(g) || seen.has(g.id)) continue;
         seen.add(g.id);
         out.push({ id: g.id, name: g.name, stats: statsOf(g.id) });
         if (out.length >= CONTEST_PLAYER_MAX) break;
