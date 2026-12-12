@@ -13,13 +13,16 @@ import { assert, TestSuite } from './TestRunner';
 import generalsRaw from '../assets/resources/data/generals.json';
 import { childBaseStat } from '../assets/scripts/core/systems/BreedingSystem';
 import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLegacyBonus';
-import { ACADEMY_GROWTH_RULES, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_TUNING, createAcademySnapshot, isAcademyMidtermMissed, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { listGambleEvents, resolveGamble, resolveSafeOption } from '../assets/scripts/core/systems/nurture/AcademyGambleOption';
+import { applyTermPct, pickTermTheme } from '../assets/scripts/core/systems/nurture/AcademyTermTheme';
 import { canteenEaten, eatCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenWire';
 import { stationAcademyCourses, type AcademyCourseStation } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors, yingchuanStateOf } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import {
+    ACADEMY_STAT_CAP,
     ACADEMY_STAT_KEYS,
     ACADEMY_TOTAL_TURNS,
     AcademyControlMode,
@@ -120,6 +123,39 @@ export interface Sim36RunResult {
     canteenMeals: number;
     /** 期中是否未達標（引擎旗標 midtermMissed）；結業評級依此扣分 */
     midtermMissed: boolean;
+    /** 校訓 id（full 且未關 motto 時才有）與校訓額外加的五維點數、休息額外回復精力 */
+    mottoId: string | null;
+    mottoStatGain: number;
+    mottoRestEnergy: number;
+    /** 賭一把：事件次數、賭中大成功次數、賭輸次數、走安全選項次數 */
+    gambles: number;
+    gambleBig: number;
+    gambleFail: number;
+    gambleSafe: number;
+}
+
+/** 校訓的「文類／武類」訓練分類（sim 假設：智政魅為文，武力統率為武） */
+const SIM36_WEN_STATS: readonly AcademyStatKey[] = ['int', 'pol', 'cha'];
+/** 賭一把事件間隔：第 3、9、15、21、27、33 回合各一則（sim 假設，引擎本體尚未排程） */
+const SIM36_GAMBLE_EVERY = 6;
+const SIM36_GAMBLE_PHASE = 3;
+
+function addStatPoints(s: AcademyStateSnapshot, key: AcademyStatKey, delta: number): AcademyStateSnapshot {
+    if (delta === 0) return s;
+    const stats = { ...s.stats };
+    stats[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, stats[key] + delta));
+    return { ...s, stats };
+}
+
+function seedHexOf(text: string): string {
+    let h = 2166136261;
+    let out = '';
+    for (let i = 0; out.length < 64; i++) {
+        h ^= text.charCodeAt(i % text.length) + i;
+        h = Math.imul(h, 16777619) >>> 0;
+        out += (h & 0xffff).toString(16).padStart(4, '0');
+    }
+    return out.slice(0, 64);
 }
 
 /** 可重現的偽亂數（只給策略用，與引擎亂數分開） */
@@ -196,7 +232,7 @@ function chooseAction(
  *   要接進 sim 需改產品程式的注入點，本 PR 不做。傳入這些名稱會拋錯，避免空跑出「沒有差異」的假結果。
  */
 export const SIM36_MECHANICS: readonly string[] = ['epiphany', 'gamble', 'motto', 'canteen', 'rival', 'houseLearning', 'midtermPenalty'];
-const SIM36_SIM_COVERED: readonly string[] = ['epiphany', 'canteen', 'midtermPenalty'];
+const SIM36_SIM_COVERED: readonly string[] = ['epiphany', 'canteen', 'midtermPenalty', 'motto', 'gamble'];
 /** 消融組預設局數：與整套 sim36 相同（8 種子 × 4 策略 × 2 好感 = 64），腳本可指定其他局數 */
 export const SIM36_DEFAULT_GAMES = 64;
 
@@ -256,6 +292,49 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         midtermMet: null, midtermTotal: null, previewChecked: 0, previewMismatch: 0, rainbowMismatch: 0,
         rainbowAvailableTurns: 0, finalSnapshotJson: '', firstMismatch: null, extraStatDeltas: 0, firstExtraDelta: null,
         trainByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, ringByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, endMood: undefined, endMentors: [], canteenMeals: 0, midtermMissed: false,
+        mottoId: null, mottoStatGain: 0, mottoRestEnergy: 0, gambles: 0, gambleBig: 0, gambleFail: 0, gambleSafe: 0,
+    };
+    const motto = mechOn(opts, 'motto') ? pickTermTheme(seed, 'ACAD_YINGCHUAN', 0) : null;
+    r.mottoId = motto ? motto.id : null;
+    // 校訓與賭一把：訓練／休息結算後由 sim 另行疊加（引擎本體沒呼叫這兩個模組）
+    const afterAction = (pre: AcademyStateSnapshot, post: AcademyStateSnapshot, target: AcademyStatKey | null, gain: number): AcademyStateSnapshot => {
+        let n = post;
+        const eMax = n.energyMax ?? 100;
+        if (motto) {
+            if (target !== null && gain > 0) {
+                const pct = SIM36_WEN_STATS.indexOf(target) >= 0 ? motto.modifiers.wenTrainPct : motto.modifiers.wuTrainPct;
+                const extra = applyTermPct(gain, pct) - gain;
+                n = addStatPoints(n, target, extra);
+                r.mottoStatGain += n.stats[target] - post.stats[target];
+            } else if (target === null) {
+                const extra = Math.round(Math.max(0, n.energy - pre.energy) * motto.modifiers.restRecoverPct / 100);
+                const e = Math.max(0, Math.min(eMax, n.energy + extra));
+                r.mottoRestEnergy += e - n.energy;
+                n = { ...n, energy: e };
+            }
+        }
+        if (mechOn(opts, 'gamble') && pre.currentTurn % SIM36_GAMBLE_EVERY === SIM36_GAMBLE_PHASE) {
+            const events = listGambleEvents();
+            const ev = events[(pre.currentTurn + seed.length * 7 + bond) % events.length];
+            // 策略：大成功機率不低於 40% 才賭，否則走安全選項（不吃亂數，可重現）
+            const takeGamble = ev.gamble.bigSuccessPercent >= 40;
+            let fxs;
+            if (takeGamble) {
+                const res = resolveGamble(ev, seedHexOf(`${seed}|${bond}|${strategy}|${pre.currentTurn}|${ev.id}`));
+                fxs = res.effects;
+                if (res.outcome === 'bigSuccess') r.gambleBig++; else r.gambleFail++;
+            } else {
+                fxs = resolveSafeOption(ev).effects;
+                r.gambleSafe++;
+            }
+            r.gambles++;
+            const lowest = target ?? ACADEMY_STAT_KEYS.reduce((a, k) => (n.stats[k] < n.stats[a] ? k : a), ACADEMY_STAT_KEYS[0]);
+            n = addStatPoints(n, lowest, fxs.growth);
+            // 受傷在 sim 以「額外扣 10 精力」近似
+            const energy = Math.max(0, Math.min(eMax, n.energy + fxs.energy - (fxs.injured ? 10 : 0)));
+            n = { ...n, energy, mood: clampMood(clampMood(n.mood) + fxs.mood) };
+        }
+        return n;
     };
     let midtermSeen = false;
     for (; r.steps < SIM36_MAX_STEPS && !s.graduated; r.steps++) {
@@ -283,7 +362,8 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         const { action, target } = chooseAction(s, strategy, rand);
         if (action.actionType === 'REST' || target === null) {
             r.rests++;
-            s = resolveAcademyAction(s, action, gimmick);
+            const preRest = s;
+            s = afterAction(preRest, resolveAcademyAction(s, action, gimmick), null, 0);
             continue;
         }
         const pre = s;
@@ -294,7 +374,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         r.trains++;
         r.trainByStat[target]++;
         const fx = s.lastTrainFx;
-        if (!fx) { r.rainbowMismatch++; continue; }
+        if (!fx) { r.rainbowMismatch++; s = afterAction(pre, s, target, 0); continue; }
         if (fx.failed) r.failures++;
         if (fx.resonance) r.resonances++;
         if (fx.setback) r.setbacks++;
@@ -317,6 +397,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
                 if (!r.firstMismatch) r.firstMismatch = `turn=${pre.currentTurn} stat=${target} pre=${pre.stats[target]} previewGain=${preview.gain} engineGain=${fx.gain} statDelta=${s.stats[target] - pre.stats[target]} station=${station.bonusPct} fx.bonus=${fx.bonusPct} mood=${pre.mood} energy=${pre.energy}`;
             }
         }
+        s = afterAction(pre, s, target, fx.failed ? 0 : fx.gain);
     }
     r.graduated = s.graduated;
     r.steps = Math.min(r.steps, SIM36_MAX_STEPS);
@@ -550,7 +631,7 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
     });
 
     suite.test('消融開關：未覆蓋或未知的機制名稱直接拋錯（不得空跑）', () => {
-        assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['gamble'] }), 'sim 路徑未覆蓋');
+        assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['rival'] }), 'sim 路徑未覆蓋');
         assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['nope'] }), '未知機制');
     });
 
@@ -583,6 +664,22 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         const off = runAblationGroup('off', 24, ['midtermPenalty']);
         assert.isTrue(off.avgScore >= on.avgScore, '關閉扣分後平均分數不應更低');
         assert.isTrue(missed === 0 || off.avgScore > on.avgScore, `有 ${missed} 局未達標但關閉後分數沒變`);
+    });
+
+    suite.test('校訓：full 時每局抽到校訓；關閉 motto 後沒有校訓、沒有額外加點', () => {
+        const on = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true });
+        const off = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true, disable: ['motto'] });
+        assert.isTrue(on.mottoId !== null, '全開要有校訓');
+        assert.isTrue(off.mottoId === null && off.mottoStatGain === 0 && off.mottoRestEnergy === 0, '關閉後不得有校訓痕跡');
+    });
+
+    suite.test('賭一把：full 時整局 6 次事件；關閉 gamble 後一次都沒有；各項計數相加相符', () => {
+        const on = runSim36(SIM36_SEEDS[1], 40, 'random', undefined, { full: true });
+        const off = runSim36(SIM36_SEEDS[1], 40, 'random', undefined, { full: true, disable: ['gamble'] });
+        assert.equals(6, on.gambles, '事件次數');
+        assert.equals(on.gambles, on.gambleBig + on.gambleFail + on.gambleSafe, '計數相符');
+        assert.equals(0, off.gambles, '關閉後不賭');
+        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(on.finalStats[k] <= ACADEMY_STAT_CAP, `${k} 超上限`);
     });
 
     return suite;
