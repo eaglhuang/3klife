@@ -271,6 +271,9 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
  */
 export const BATTLE_AUDIO_GATE_KEY: Partial<Record<BattleAudioCue, string>> = {
   [BATTLE_AUDIO_CUE.generalAttackSword]: 'general-attack-sword',
+  // 爆擊與武將受擊各自節流鍵：不與 fortressDamaged／小兵受擊共用 clip 的合併窗
+  [BATTLE_AUDIO_CUE.critHit]: 'crit-hit',
+  [BATTLE_AUDIO_CUE.generalHitCommon]: 'general-hit-common',
 };
 
 /**

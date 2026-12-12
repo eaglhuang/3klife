@@ -120,3 +120,9 @@ export function termThemeDesc(id: string, lang: AcademyTermLang): string {
 export function applyTermPct(base: number, pct: number): number {
     return Math.max(0, Math.round(base * (100 + pct) / 100));
 }
+
+/** 校訓開學致詞；找不到 id 回空字串；缺該語系退回 zh-TW。 */
+export function termThemeOpening(id: string, lang: AcademyTermLang): string {
+    const t = getTermTheme(id);
+    return t ? (t.opening[lang] || t.opening['zh-TW']) : '';
+}

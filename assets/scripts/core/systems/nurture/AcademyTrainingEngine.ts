@@ -23,6 +23,7 @@ import {
     type AcademyCourseStation,
 } from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
+import { applyAptitudeGain, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
@@ -75,7 +76,10 @@ import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
+import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
+import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
+import { applyTermPct, pickTermTheme, termModifiersOf } from './AcademyTermTheme';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
 import {
@@ -167,10 +171,18 @@ export interface AcademyAdmission {
     childAge?: number;
     /** 入學血統（校內事件篩選，PROG-2-11179）；未提供視為 null */
     childOrigin?: string | null;
+    /** 五維適性；未提供則依入學種子抽一組 */
+    aptitude?: AcademyAptitude;
     /** 師承提示候選戰法 id（支援卡 hintTactics 合併結果）；入學時固定進快照 */
     hintTacticIds?: readonly string[];
     /** 這一局開啟跨季連鎖事件（快照記下 eventChainTriggered 空陣列；缺值＝舊存檔或不開，只抽一般季事件） */
     eventChains?: boolean;
+    /** 這一局開校訓（開學與每季抽一條，修正文類／武類訓練收穫與休息回復）；缺值＝不開 */
+    termThemes?: boolean;
+    /** 這一局開賭一把事件（每季至多一則，二選一）；缺值＝不開 */
+    gamble?: boolean;
+    /** 這一局開頓悟（訓練時低機率爆發，當次成長加倍）；缺值＝不開 */
+    breakthrough?: boolean;
 }
 
 // 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
@@ -230,10 +242,15 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         seasonEventPending: null,
         seasonEventDoneIds: [],
         ...(admission.eventChains ? { eventChainTriggered: [] } : {}),
+        ...(admission.termThemes ? termThemeFieldsFor(deriveInheritSeedHex(seed), admission.academyId, 0, []) : {}),
+        ...(admission.gamble ? { gambleBigWinCount: 0, gambleDoneIds: [], gambleSeasonsDrawn: [] } : {}),
+        ...(admission.breakthrough ? { breakthroughCount: 0 } : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
         childOrigin: admission.childOrigin ?? null,
+        // 五維適性：入學時依快照種子固定；admission 指定了就用指定值（出身等來源）
+        aptitude: admission.aptitude ?? rollAcademyAptitude(seed),
         ...(admission.childAge !== undefined ? { childAge: admission.childAge } : {}),
         knowledgeLedger: earnKnowledge(createKnowledgeLedger(), 'course', ACADEMY_SKILL_POINT_CONFIG.startingPoints, { refId: 'starting-points' }).ledger,
         academyPointsMigrated: true,
@@ -389,6 +406,32 @@ export function resolveAcademyAction(
     return state;
 }
 
+/** 抽一條校訓：回要寫進快照的欄位（目前校訓、本局抽過的不同校訓） */
+function termThemeFieldsFor(rootKey: string, academyId: string, seasonIndex: number, drawn: readonly string[]): { termThemeId: string; termThemeIds: string[] } {
+    const pick = pickTermTheme(rootKey, academyId, seasonIndex);
+    return { termThemeId: pick.id, termThemeIds: drawn.indexOf(pick.id) >= 0 ? [...drawn] : [...drawn, pick.id] };
+}
+
+const TERM_WEN_STATS: readonly AcademyStatKey[] = ['int', 'pol', 'cha'];
+
+/** 校訓修正：訓練多（少）拿幾成收穫、休息多（少）回幾成精力；只在這一局開了校訓時才動 */
+function applyTermThemeEffects(state: AcademyStateSnapshot, pre: { stats: Readonly<AcademyStats>; energy: number }, action: AcademyActionPayload): void {
+    if (!state.termThemeId) return;
+    const mod = termModifiersOf(state.termThemeId);
+    if (action.actionType === 'TRAIN' && action.targetStat) {
+        const gain = state.stats[action.targetStat] - pre.stats[action.targetStat];
+        if (gain <= 0) return;
+        const pct = TERM_WEN_STATS.indexOf(action.targetStat) >= 0 ? mod.wenTrainPct : mod.wuTrainPct;
+        const extra = applyTermPct(gain, pct) - gain;
+        // 加成走上限夾限；減成最多減到這回合訓練前的值（不會把原本的數值扣掉）
+        if (extra > 0) addAcademyStatCapped(state.stats, action.targetStat, extra);
+        else state.stats[action.targetStat] = Math.max(pre.stats[action.targetStat], state.stats[action.targetStat] + extra);
+    } else if (action.actionType === 'REST') {
+        const extra = Math.round(Math.max(0, state.energy - pre.energy) * mod.restRecoverPct / 100);
+        state.energy = clampEnergy(state.energy + extra, state.energyMax);
+    }
+}
+
 function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     if (state.graduated) throw new AcademyActionError('已結業，不能再推進');
     if (action.actionType === 'RESOLVE_INTERRUPT') {
@@ -414,6 +457,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     const hadCamp = activeSummerCamp(state) !== null;
     state.lastTrainMentorEffect = null;
     state.lastTrainFx = null;
+    const preTerm = { stats: { ...state.stats }, energy: state.energy };
     if (action.actionType === 'TRAIN') {
         if (!action.targetStat) throw new AcademyActionError('TRAIN 必須指定 targetStat');
         const outcome = applyTrain(state, action.targetStat, rng, gimmick);
@@ -438,6 +482,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
         cureInjuryAtInfirmary(state);
     }
+    applyTermThemeEffects(state, preTerm, action);
     if (!injuredNow) tickInjuryAtTurnEnd(state);
     if (hadCamp) advanceSummerCamp(state);
     const fatigueAct = action.actionType === 'OUTING' || action.actionType === 'RECUPERATE'
@@ -749,7 +794,9 @@ function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: Academy
     const moodPct = moodGainPct(state.mood);
     // 天賦覺醒後到結業的訓練增益；未覺醒為 100，收益不變
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
-    const rawGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
+    const baseGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
+    // 五維適性：擅長的維度成長高、不擅長的低；快照沒有適性欄位（舊存檔）時原值不變
+    const rawGain = applyAptitudeGain(baseGain, state.aptitude, target);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
     const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
     return applyInjuryAndSummerCamp(state, target, facilityGain);
@@ -873,10 +920,30 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         state.rainbowLastTurn = { ...(state.rainbowLastTurn ?? {}), [target]: state.currentTurn };
         state.rainbowTotalCount = (state.rainbowTotalCount ?? 0) + 1;
     }
+    const streak = state.trainStreakStat === target ? (state.trainStreakCount ?? 0) + 1 : 1;
+    state.trainStreakStat = target;
+    state.trainStreakCount = streak;
+    let breakthrough: IAcademyTrainFx['breakthrough'];
+    let totalGain = gain;
+    if (!failed && state.breakthroughCount !== undefined) {
+        const bondMax = bonds.reduce((m, b) => Math.max(m, b.after), 0);
+        const seed = `${state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`}|bt|${state.currentTurn}`;
+        const roll = rollBreakthrough({ mood: clampMood(state.mood), bondMax, sameStatStreak: streak }, seed);
+        if (roll.triggered) {
+            // 多個加成只取最大、不相乘：頓悟的倍率只吃不含教官／彩圈加成的基礎收益，
+            // 最後取「彩圈加成後的收益」與「頓悟加倍後的收益」較大者
+            const plain = trainSuccessGain(state, target, trainBonusPct(state, result.statBonusPct, 0));
+            const boosted = Math.max(gain, applyBreakthroughGrowth(plain, roll));
+            const extraGain = addAcademyStatCapped(state.stats, target, boosted - gain);
+            state.breakthroughCount += 1;
+            breakthrough = { extraGain, lineIndex: state.currentTurn };
+            totalGain = gain + extraGain;
+        }
+    }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
         stat: target,
-        gain,
+        gain: totalGain,
         rainbow: !failed && station.rainbowCount > 0,
         rainbowCount: failed ? 0 : station.rainbowCount,
         mentorIds: station.mentors.map((m) => m.id),
@@ -885,6 +952,7 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         bonusPct: station.bonusPct,
         bondChanges: bonds,
         resonance,
+        ...(breakthrough ? { breakthrough } : {}),
     };
     return { resonance, mentor: leadMentorEffect(station, bonds, target, failed), failed, fx };
 }
@@ -956,6 +1024,11 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         return;
     }
     state.currentTurn += 1;
+    // 新的一季開學：換一條校訓（只有這一局開了校訓才換）
+    if (state.termThemeId && (state.currentTurn - 1) % ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason === 0) {
+        const rootKey = state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`;
+        Object.assign(state, termThemeFieldsFor(rootKey, state.academyId, seasonIndexOf(state.currentTurn), state.termThemeIds ?? []));
+    }
     applyAcademySeasonOpportunity(state);
     if (resonance) {
         setInterrupt(state, 'RESONANCE', rng, gimmick);
@@ -1055,8 +1128,71 @@ function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicR
     if (due !== null && drawSeasonEvent(state, due, rng)) return;
     const schoolDue = dueSchoolEventIndex(state.currentTurn, state.schoolEventsDrawn);
     if (schoolDue !== null && drawSchoolEvent(state, schoolDue, rng)) return;
+    const gambleDue = dueGambleIndex(state);
+    if (gambleDue !== null && drawGambleEvent(state, gambleDue, rng)) return;
     state.pendingInterrupt = null;
     state.interruptOptions = [];
+}
+
+/** 賭一把的抽選回合：季首 + 2（回合 3、12、21、30）；不撞季事件（+4）、校內事件（+6）與期中、弱冠 */
+export const GAMBLE_DRAW_OFFSET_IN_SEASON = 2;
+
+/** 這一局開了賭一把時，到期而還沒抽的季序（每季至多一則）；沒開或都抽過回 null */
+function dueGambleIndex(state: Readonly<AcademyStateSnapshot>): number | null {
+    if (state.gambleBigWinCount === undefined) return null;
+    const per = ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason;
+    const current = seasonIndexOf(state.currentTurn);
+    for (let s = 0; s <= current; s++) {
+        if ((state.gambleSeasonsDrawn ?? []).indexOf(s) >= 0) continue;
+        if (state.currentTurn >= s * per + 1 + GAMBLE_DRAW_OFFSET_IN_SEASON) return s;
+    }
+    return null;
+}
+
+/** 抽一則賭一把事件（同一局不重複），掛成 GAMBLE_EVENT 打斷點；事件抽空回傳 false */
+function drawGambleEvent(state: AcademyStateSnapshot, season: number, rng: IDeterministicRng): boolean {
+    state.gambleSeasonsDrawn = [...(state.gambleSeasonsDrawn ?? []), season];
+    const done = state.gambleDoneIds ?? [];
+    const pool = listGambleEvents().filter((e) => done.indexOf(e.id) < 0);
+    if (pool.length === 0) return false;
+    const event = pool[rng.pickWeighted(pool.map(() => 1), `gamble-event-${season}`)];
+    state.gambleEventPending = event.id;
+    state.pendingInterrupt = 'GAMBLE_EVENT';
+    state.interruptOptions = ['safe', 'gamble'];
+    return true;
+}
+
+/** 賭一把效果：growth 加在目前最高的屬性上（受上限約束），心情與精力夾限，受傷走既有扭傷狀態 */
+function applyGambleEffects(state: AcademyStateSnapshot, fx: GambleEffects): void {
+    if (fx.growth > 0) addAcademyStatCapped(state.stats, extremeStat(state.stats, 1), fx.growth);
+    state.mood = clampMood(clampMood(state.mood) + fx.mood);
+    state.energy = clampEnergy(state.energy + fx.energy, state.energyMax);
+    if (fx.injured && state.injury !== undefined) {
+        const hurt = rollSprain(readAcademyInjury(state.injury), 0);
+        if (hurt.injuredNow) state.injury = hurt.state;
+    }
+}
+
+/** 賭一把選項結算：safe 固定結果；gamble 用確定性種子開獎，大成功記進 gambleBigWinCount */
+function applyGambleOption(state: AcademyStateSnapshot, optionId: string): void {
+    const event = getGambleEvent(state.gambleEventPending ?? '');
+    if (optionId === 'safe') {
+        applyGambleEffects(state, event.safe.effects);
+        state.gambleLastResult = { eventId: event.id, choice: 'safe', outcome: 'safe', resultKey: event.safe.resultKey };
+    } else {
+        const root = state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`;
+        const res = resolveGamble(event, new AcademyRng(deriveInheritSeedHex(root), state.currentTurn).seedHex);
+        applyGambleEffects(state, res.effects);
+        if (res.outcome === 'bigSuccess') state.gambleBigWinCount = (state.gambleBigWinCount ?? 0) + 1;
+        const lines = gambleNarrationKeys(res.outcome);
+        state.gambleLastResult = {
+            eventId: event.id, choice: 'gamble', outcome: res.outcome, resultKey: res.resultKey,
+            ...(lines.length > 0 ? { narrationKey: lines[state.currentTurn % lines.length] } : {}),
+        };
+    }
+    state.gambleDoneIds = [...(state.gambleDoneIds ?? []), event.id];
+    state.gambleEventPending = null;
+    state.chronicles.push({ turn: state.currentTurn, kind: 'SEASON_EVENT', title: academyChronicleTitleKey('SEASON_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [event.titleKey, optionId === 'safe' ? event.safe.labelKey : event.gamble.labelKey], highlightScore: 1 });
 }
 
 /** 抽一件季隨機事件（同一件不重複），掛成 SEASON_EVENT 打斷點；池子抽空回傳 false */
@@ -1265,6 +1401,7 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
     }
     if (kind === 'SEASON_EVENT') applySeasonEventOption(state, optionId);
     if (kind === 'SCHOOL_EVENT') applySchoolEventOption(state, optionId);
+    if (kind === 'GAMBLE_EVENT') applyGambleOption(state, optionId);
     if (kind === 'RESONANCE') {
         setScheduledInterrupt(state, rng, gimmick);
     } else {
