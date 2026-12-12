@@ -9,7 +9,7 @@
     { "id": "bond_orange", "type": "bondAtLeast", "min": 70, "bonusPermille": 25 },
     { "id": "same_stat_streak", "type": "sameStatStreakAtLeast", "min": 3, "bonusPermille": 30 }
   ],
-  "lineKey": "academy.inspiration.flash.line",
+  "lineKey": "ui.academy.inspiration.flash.line",
   "line": {
     "zh-TW": "靈感忽然一閃，這一下練得格外扎實。",
     "zh-CN": "灵感忽然一闪，这一下练得格外扎实。",

@@ -116,6 +116,12 @@ export function createAcademyRunRecapSuite(): TestSuite {
         assert.isTrue(many.highlights[3].includes('初出茅廬'), many.highlights[3]);
     });
 
+    suite.test('不認得的成就 id 不會把原始 id 顯示給玩家', () => {
+        const card = buildRunRecap(input({ achievementIds: ['ach.unknown.nope'] }), 'zh-TW');
+        const text = JSON.stringify(card);
+        assert.isTrue(!text.includes('ach.unknown.nope') && !/\{\w+\}/.test(text), '不可出現原始 id 或占位符');
+    });
+
     suite.test('勁敵行：none／win／lose／draw 四種結果各自用對應句', () => {
         assert.equals(
             cfg.rival.none['zh-TW'],
