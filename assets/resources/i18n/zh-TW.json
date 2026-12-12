@@ -6805,5 +6805,9 @@
   "life.horse.kind.trial": "試煉",
   "life.horse.kind.capture": "收服",
   "life.horse.captured": "收服了{0}！牠願意跟你走。",
-  "life.horse.failed": "{0}掙脫跑遠了，下次再來。"
+  "life.horse.failed": "{0}掙脫跑遠了，下次再來。",
+  "life.stable.title": "馬廄",
+  "life.stable.count": "已收服 {0} 匹名駒",
+  "life.stable.empty": "馬廄還空著。到馬市打聽名駒的消息，收服了牠就會養在這裡。",
+  "life.stable.close": "離開"
 }

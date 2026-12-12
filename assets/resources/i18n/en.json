@@ -6805,5 +6805,9 @@
   "life.horse.kind.trial": "Trial",
   "life.horse.kind.capture": "Capture",
   "life.horse.captured": "{0} is yours now!",
-  "life.horse.failed": "{0} broke free and ran off. Try again later."
+  "life.horse.failed": "{0} broke free and ran off. Try again later.",
+  "life.stable.title": "Stable",
+  "life.stable.count": "Famous horses tamed: {0}",
+  "life.stable.empty": "The stable is empty. Ask around the horse market for famous horses; tamed ones stay here.",
+  "life.stable.close": "Close"
 }

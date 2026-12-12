@@ -6805,5 +6805,9 @@
   "life.horse.kind.trial": "試練",
   "life.horse.kind.capture": "捕獲",
   "life.horse.captured": "{0}を仲間にした！",
-  "life.horse.failed": "{0}は逃げてしまった。また今度。"
+  "life.horse.failed": "{0}は逃げてしまった。また今度。",
+  "life.stable.title": "厩舎",
+  "life.stable.count": "手なずけた名馬：{0} 頭",
+  "life.stable.empty": "厩舎はまだ空だ。馬市で名馬の噂を聞いてみよう。手なずけた馬はここにつながれる。",
+  "life.stable.close": "閉じる"
 }

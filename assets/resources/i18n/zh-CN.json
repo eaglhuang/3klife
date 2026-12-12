@@ -6805,5 +6805,9 @@
   "life.horse.kind.trial": "试炼",
   "life.horse.kind.capture": "收服",
   "life.horse.captured": "收服了{0}！它愿意跟你走。",
-  "life.horse.failed": "{0}挣脱跑远了，下次再来。"
+  "life.horse.failed": "{0}挣脱跑远了，下次再来。",
+  "life.stable.title": "马厩",
+  "life.stable.count": "已收服 {0} 匹名驹",
+  "life.stable.empty": "马厩还空着。到马市打听名驹的消息，收服了它就会养在这里。",
+  "life.stable.close": "离开"
 }
