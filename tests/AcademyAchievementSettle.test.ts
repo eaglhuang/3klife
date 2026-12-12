@@ -41,6 +41,16 @@ export function createAcademyAchievementSettleSuite(): TestSuite {
         assert.isTrue(port.data[ACADEMY_PROGRESS_COLLECTION_ID].indexOf('count.2') >= 0, '次數累計到 2');
     });
 
+    suite.test('本局計數（runCounters）傳進來會參與判定：一局內贏兩次勁敵即解鎖宿敵難纏', async () => {
+        const without = await settleAcademyAchievements(snap(), 'B', memoryPort());
+        assert.isTrue(without.indexOf('ach.academy.rival_nemesis') < 0, '沒傳計數不該解鎖');
+        const port = memoryPort();
+        const got = await settleAcademyAchievements(snap(), 'B', port, { rivalWinCount: 2 });
+        assert.isTrue(got.indexOf('ach.academy.rival_first_win') >= 0, got.join(','));
+        assert.isTrue(got.indexOf('ach.academy.rival_nemesis') >= 0, got.join(','));
+        assert.isTrue(port.data[ACADEMY_ACHIEVEMENT_COLLECTION_ID].indexOf('ach.academy.rival_nemesis') >= 0, '寫進收藏');
+    });
+
     suite.test('S 評級：解鎖榜首之光並記下 s.<學府>；非 S 不記', async () => {
         const port = memoryPort();
         const fresh = await settleAcademyAchievements(snap(), 'S', port);

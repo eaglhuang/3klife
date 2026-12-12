@@ -60,7 +60,7 @@
  *   --battle-shots <毫秒>  戰鬥中每隔這麼久截一張 bt-<序號>.png（PROG-2-10072）
  *   --no-auto-play  戰鬥改逐回合手按結束回合（預設開場按一次「自動」走自動代打，PROG-2-9711）
  *   --academy   選用：學府實玩（PROG-2-9192）：推進到第 2 年第 1 季 → 入學潁川（核對入學令 −1）→ 36 回合 → 結業彈窗 → 回大廳；
- *               另在複製存檔的第二情境用 ?qaAcademy=11 驗快進入口。輸出 academy-report.json（回合數、打斷、評級、前後季數、節點數、
+ *               另在複製存檔的第二情境用 ?qaAcademy=17 驗快進入口。輸出 academy-report.json（回合數、打斷、評級、前後季數、節點數、
  *               apiCalls＝學府寫入呼叫共通 API 的次數，分 item／skill／reward／story／occupancy／save）與 ac-*.png 截圖。
  *               結業串接推季（PROG-2-9191）、打斷彈窗讀劇情資料（PROG-2-9190）未完成的部分記在報告 todo
  *
@@ -69,7 +69,7 @@
  *               截出征選單與內政畫面（fam-*.png）並輸出 family-report.json；驗收：配偶在出征選單、哺乳中的母親不在但可當太守
  * 網址參數（QA 快進，不帶就完全不介入；只在本機 adapter 的 debug.fastForward 生效）：
  *   ?qaFamily=spouse|nursing   進大廳後經 family.enrollSpouse 納入首子系統配偶；nursing 再經 occupancy.acquire 進哺乳占用
- *   ?qaAcademy=<回合數 1~36>   進大廳後自動入學並連續訓練到已完成指定回合，停在下一回合的打斷點（11 → 第 12 回合期中打斷）
+ *   ?qaAcademy=<回合數 1~36>   進大廳後自動入學並連續訓練到已完成指定回合，停在下一回合的打斷點（17 → 第 18 回合期中打斷）
  *
  * puppeteer-core 從本 repo 的 node_modules 找；在 git worktree 內會自動改找主目錄的 node_modules，
  * 也可用環境變數 PLAYTEST_NODE_MODULES 指定。
@@ -82,6 +82,10 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { execFileSync } = require('child_process');
+/** 期中打斷回合：讀學府成長規則的單一來源，讀不到才用 18（避免再次寫死） */
+const ACADEMY_MIDTERM_TURN = (() => {
+    try { return Number(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'academy-growth-rules.json'), 'utf8')).midtermGoal.turn) || 18; } catch (e) { return 18; }
+})();
 const { createRealMouse } = require('./playtest-real-mouse');
 const { decideEndTurnAction } = require('./playtest-end-turn-fallback');
 const { formatYearQuarterLine, formatFirstBattleLine, isKnownEnvError, evaluateFullYear } = require('./playtest-year-summary');
@@ -1948,7 +1952,7 @@ async function main() {
                 }
                 if ((await scene()) === 'LobbyScene') { settled = 'auto-lobby'; break; }
                 if (await page.evaluate(() => window.__pt.scenePresence('BattleReview'))) { settled = 'review'; break; }
-                if ((await page.evaluate(() => window.__pt.textsMatching('^(勝利|失敗|戰敗|平手)$'))).length) { settled = 'review'; break; }
+                if ((await page.evaluate(() => window.__pt.textsMatching('^(勝利|大勝|敗北|失敗|戰敗|撤退|平手)$'))).length) { settled = 'review'; break; }
                 const roundTexts = await page.evaluate(() => window.__pt.textsMatching('^第\\s*\\d+(?:\\s*/\\s*\\d+)?\\s*回合$'));
                 // 守城戰 HUD 顯示「第 3/12 回合」（有回合上限），只取第一個數字（PROG-2-10107）
                 const round = roundTexts.length ? Number((String(roundTexts[0]).match(/\d+/) || ['-1'])[0]) : -1;
@@ -2001,7 +2005,7 @@ async function main() {
                 }
             }
             if (settled === 'review') {
-                rec.detail.result = (await page.evaluate(() => window.__pt.textsMatching('^(勝利|失敗|戰敗|平手)$')))[0] || null;
+                rec.detail.result = (await page.evaluate(() => window.__pt.textsMatching('^(勝利|大勝|敗北|失敗|戰敗|撤退|平手)$')))[0] || null;
                 // 戰後獎懲（PROG-2-9149）在 recordBattle 存檔後才補進結算框，要等一下才看得到
                 if (opts.shotTag) await delay(3000);
                 rec.detail.reviewTexts = await page.evaluate(() => window.__pt.textsMatching('.{2,}')).then((t) => t.slice(0, 60)).catch(() => []);
@@ -2967,7 +2971,7 @@ async function main() {
         }
 
         // ── 10. 學府實玩（--academy，選用；PROG-2-9192）：開局少年名將 → 推進到第 2 年第 1 季 → 入學潁川（扣入學令）→ 36 回合 → 結業 → 回大廳；
-        //        另在複製存檔的第二個情境用網址 qaAcademy=11 驗快進入口；輸出 academy-report.json（含 apiCalls：學府寫入呼叫共通 API 的次數）──
+        //        另在複製存檔的第二個情境用網址 qaAcademy=17 驗快進入口；輸出 academy-report.json（含 apiCalls：學府寫入呼叫共通 API 的次數）──
         if (args.academy) {
             const ACADEMY_ENROLL_SEASON = 8; // 第 2 年春（頂欄序數）：少年名將第 1 年末滿 15 歲後入學
             const ar = {
@@ -3085,7 +3089,7 @@ async function main() {
                 return rec.detail;
             }, { skipIfFailed: true });
 
-            // 10-1b. QA 快進入口 qaAcademy=11：把「入學前」存檔複製到全新情境，網址帶 qaAcademy=11 進大廳，第一個學府畫面要是第 12 回合期中打斷
+            // 10-1b. QA 快進入口 qaAcademy=17：把「入學前」存檔複製到全新情境，網址帶 qaAcademy=17 進大廳，第一個學府畫面要是第 18 回合期中打斷
             await step('academy-qa-fast-forward', async (rec) => {
                 if (!args.dir) { rec.detail.skipped = 'qa 第二情境需要本機建置目錄（--dir）才有同源空白頁，--url 模式略過'; return rec.detail; }
                 const dump = await page.evaluate(() => new Promise((resolve, reject) => {
@@ -3125,7 +3129,7 @@ async function main() {
                     }), dump);
                     context = qaContext;
                     page = qaPage;
-                    await qaPage.goto(`${target}?qaAcademy=11`, { waitUntil: 'load', timeout: stuckMs });
+                    await qaPage.goto(`${target}?qaAcademy=${ACADEMY_MIDTERM_TURN - 1}`, { waitUntil: 'load', timeout: stuckMs });
                     await waitUntil(() => page.evaluate(() => Boolean(window.cc && window.cc.director && window.cc.director.getScene())), stuckMs, 'qa 情境引擎未就緒');
                     await installHelpers();
                     await waitUntil(async () => (await scene()) === 'LoginScene', stuckMs, 'qa 情境未進入 LoginScene');
@@ -3136,8 +3140,8 @@ async function main() {
                     let st = null;
                     await waitUntil(async () => {
                         st = await readAcademy().catch(() => null);
-                        return st && st.hasRecord && st.turn === 12 && st.pendingInterrupt === 'MIDTERM';
-                    }, 300000, 'qaAcademy=11 沒有停在第 12 回合期中打斷').catch(async (e) => { throw new Error(`${e.message}；最後狀態 ${JSON.stringify(st)}；結果 ${JSON.stringify(await page.evaluate(() => window.__qaAcademy).catch(() => null))}；console：${qaLogs.filter((l) => !/UCUF/.test(l)).join(' | ') || '無'}`); });
+                        return st && st.hasRecord && st.turn === ACADEMY_MIDTERM_TURN && st.pendingInterrupt === 'MIDTERM';
+                    }, 300000, `qaAcademy=${ACADEMY_MIDTERM_TURN - 1} 沒有停在第 ${ACADEMY_MIDTERM_TURN} 回合期中打斷`).catch(async (e) => { throw new Error(`${e.message}；最後狀態 ${JSON.stringify(st)}；結果 ${JSON.stringify(await page.evaluate(() => window.__qaAcademy).catch(() => null))}；console：${qaLogs.filter((l) => !/UCUF/.test(l)).join(' | ') || '無'}`); });
                     await delay(3000);
                     const buttons = await listButtons();
                     const texts = (await rm.allTexts()).slice(0, 40);
@@ -3148,7 +3152,7 @@ async function main() {
                     rec.detail.shot = path.relative(projectRoot, file).replace(/\\/g, '/');
                     // 第 11 回合結算畫面還開著時要先按「確認」，打斷鈕才會出現（與 36 回合流程一致），結算確認鈕也算「打斷即將彈出」
                     const interruptVisible = buttons.some((n) => /^(?:[Bb]tn)?Ac(?:Interrupt|Confirm)$/.test(n));
-                    ar.qaFastForward = { url: '?qaAcademy=11', turn: st.turn, pendingInterrupt: st.pendingInterrupt, interruptButtonVisible: interruptVisible, texts: texts.slice(0, 20), screenshot: rec.detail.shot };
+                    ar.qaFastForward = { url: `?qaAcademy=${ACADEMY_MIDTERM_TURN - 1}`, turn: st.turn, pendingInterrupt: st.pendingInterrupt, interruptButtonVisible: interruptVisible, texts: texts.slice(0, 20), screenshot: rec.detail.shot };
                     if (!interruptVisible) throw new Error(`第一個學府畫面沒有打斷鈕／結算確認鈕（畫面按鈕：${buttons.join('、') || '無'}）`);
                 } finally {
                     page = origPage;
@@ -3187,6 +3191,12 @@ async function main() {
 
             // 10-3. 修業中的武將不在任務牆（OCC-M）：占用登記表有此人；任務牆與詳情窗文字不含此人
             await step('academy-occupancy-taskwall', async (rec) => {
+                // 戰後晚到的全螢幕季報彈窗會擋住任務牆：先清到沒有彈窗為止（最多 5 輪）
+                for (let k = 0; k < 5; k++) {
+                    const cleared = await clearBlockingPopups('academy-occupancy-taskwall').catch(() => []);
+                    if (!cleared || !cleared.length) break;
+                    await delay(500);
+                }
                 const st = await readAcademy();
                 const youthId = st.childId;
                 const youthName = ((st.roster || []).find((x) => x.id === youthId) || {}).name || youthId;
@@ -3242,6 +3252,7 @@ async function main() {
                 while (Date.now() < deadline) {
                     guard++;
                     const st = await readAcademy();
+                    if (!st.hasRecord && turnLog.length === 0) throw new Error('沒有修業紀錄，入學失敗（無法跑 36 回合）');
                     if (!st.hasRecord || st.graduated) break;
                     if (st.turn !== lastTurn) { lastTurn = st.turn; stuckSince = Date.now(); }
                     const buttons = await listButtons();
@@ -3297,6 +3308,7 @@ async function main() {
                 ar.turnsPlayed = turnLog.length;
                 rec.detail.turnsPlayed = turnLog.length;
                 rec.detail.lastTurn = lastTurn;
+                if (!fin.hasRecord && turnLog.length === 0) throw new Error('沒有修業紀錄，入學失敗');
                 rec.detail.graduated = fin.graduated || !fin.hasRecord;
                 rec.detail.interrupts = ar.interrupts.map((i) => `${i.kind}@${i.turn}`);
                 rec.detail.finalStats = fin.stats;

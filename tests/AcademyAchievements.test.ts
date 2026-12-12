@@ -13,7 +13,7 @@ import { ACADEMY_BREAKTHROUGH_CONFIG, rollBreakthrough } from '../assets/scripts
 import { listGambleEvents, getGambleEvent, resolveGamble } from '../assets/scripts/core/systems/nurture/AcademyGambleOption';
 import { ACADEMY_TERM_THEMES, pickTermTheme } from '../assets/scripts/core/systems/nurture/AcademyTermTheme';
 import { CANTEEN_SEASONS, recommendCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenMenu';
-import { rivalScoreAtRound, resolveRivalExam } from '../assets/scripts/core/systems/nurture/AcademyRival';
+import { ACADEMY_RIVAL_RULES, rivalScoreAtRound, resolveRivalExam, type AcademyRivalExam } from '../assets/scripts/core/systems/nurture/AcademyRival';
 import { getAcademyEventChains, nextAcademyChainEvent, type AcademyEventChainTriggered } from '../assets/scripts/core/systems/nurture/AcademyEventChain';
 
 const LANGS = ['zh-TW', 'zh-CN', 'ja', 'en'] as const;
@@ -180,7 +180,6 @@ export function createAcademyAchievementsSuite(): TestSuite {
         return hit.condition.min;
     };
     const withCounters = (counters: Partial<Record<AcademyRunCounterKey, number>>) => record({ runCounters: counters });
-    const ACADEMY_IDS = ['ACAD_YINGCHUAN', 'ACAD_YOUZHOU', 'ACAD_JIANGDONG', 'ACAD_LUOYANG', 'ACAD_LONGZHONG'];
 
     suite.test('新增 10 筆：條件都是 runCounter，計數鍵合法，門檻為正整數且 id 不與舊的重複', () => {
         assert.equals(10, runEntries().length);
@@ -228,7 +227,8 @@ export function createAcademyAchievementsSuite(): TestSuite {
         assert.isTrue(minOf('ach.academy.canteen_four_seasons') <= CANTEEN_SEASONS.length, '食堂季節');
         assert.isTrue(minOf('ach.academy.gamble_godlike') <= listGambleEvents().length, '賭一把事件數');
         assert.isTrue(minOf('ach.academy.chain_all') <= getAcademyEventChains().length, '連鎖條數');
-        assert.isTrue(minOf('ach.academy.rival_nemesis') <= ACADEMY_IDS.length * 2, '勁敵場次（期中期末各一次）');
+        // 一局只有一位勁敵、期中期末各一場，勝場上限就是考試場數
+        assert.isTrue(minOf('ach.academy.rival_nemesis') <= Object.keys(ACADEMY_RIVAL_RULES.exams).length, '勁敵場次（期中期末各一次）');
         assert.isTrue(ACADEMY_BREAKTHROUGH_CONFIG.maxChancePermille > 0, '頓悟上限機率');
     });
 
@@ -266,13 +266,16 @@ export function createAcademyAchievementsSuite(): TestSuite {
         assert.isTrue(idsOf(withCounters({ canteenSeasonCount: seasons.length })).includes('ach.academy.canteen_four_seasons'));
     });
 
-    suite.test('派生：勁敵勝場（resolveRivalExam 判定 win）能達到勁敵初勝與宿敵難纏的門檻', () => {
+    suite.test('派生：一局內勁敵勝場（resolveRivalExam 判定 win）能達到勁敵初勝與宿敵難纏的門檻', () => {
+        // 同一局只對同一位勁敵，期中、期末各考一次
+        const school = 'ACAD_YINGCHUAN';
         let wins = 0;
-        for (const school of ACADEMY_IDS) {
-            const rivalScore = rivalScoreAtRound(school, 1, 'midterm');
-            const res = resolveRivalExam(school, 1, 'midterm', rivalScore + 10);
+        for (const exam of Object.keys(ACADEMY_RIVAL_RULES.exams) as AcademyRivalExam[]) {
+            const rivalScore = rivalScoreAtRound(school, 1, exam);
+            const res = resolveRivalExam(school, 1, exam, rivalScore + 10);
             if (res && res.outcome === 'win') wins++;
         }
+        assert.equals(Object.keys(ACADEMY_RIVAL_RULES.exams).length, wins, '期中期末都該能贏');
         const got = idsOf(withCounters({ rivalWinCount: wins }));
         assert.isTrue(got.includes('ach.academy.rival_first_win'), '勁敵勝 ' + wins);
         assert.isTrue(got.includes('ach.academy.rival_nemesis'), '勁敵勝 ' + wins);
