@@ -38,6 +38,8 @@ export interface FamousHorseDef {
     readonly id: string;
     readonly nameKey: string;
     readonly name: string;
+    /** 傳說文字的 i18n key；資料尚未補上時為 undefined，面板顯示空白 */
+    readonly loreKey?: string;
     /** 數值仍為暫定，待 PM 定案 */
     readonly effectTentative: boolean;
     readonly bonus: Readonly<Record<string, number | boolean>>;

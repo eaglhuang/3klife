@@ -9,7 +9,7 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import horseJson from '../../../../resources/data/riding/famous-horses.json';
 import { parseFamousHorseData } from '../../../core/systems/riding/FamousHorseEvents';
-import type { HorseEventTrigger } from '../../../core/systems/riding/FamousHorseEvents';
+import type { FamousHorseDef, HorseEventTrigger } from '../../../core/systems/riding/FamousHorseEvents';
 import { allHorseFacts, beginHorseQuest, stepHorseQuest } from '../LifeHorseEventModel';
 import type { HorseQuestState } from '../LifeHorseEventModel';
 import { fitLabel, makeBox, makeLabel, placeBox } from './LifeUiKit';
@@ -44,6 +44,7 @@ export class LifeHorseEventPanel extends Component {
     private titleLb!: Label;
     private bodyLb!: Label;
     private subLb!: Label;
+    private loreLb!: Label;
     private actBtn!: Node;
     private actLb!: Label;
 
@@ -66,7 +67,7 @@ export class LifeHorseEventPanel extends Component {
         placeBox(scrim, 0, 0, W, H);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
         const cw = Math.min(W * 0.7, 640);
-        const ch = Math.min(H * 0.8, 400);
+        const ch = Math.min(H * 0.9, 520);
         const card = makeBox(this.node, 'Card', C_CARD);
         placeBox(card, (W - cw) / 2, (H - ch) / 2, cw, ch);
         const line = (name: string, size: number, color: Color, fy: number, fh: number): Label => {
@@ -76,18 +77,19 @@ export class LifeHorseEventPanel extends Component {
             fitLabel(lb, cw * 0.9, ch * fh);
             return lb;
         };
-        this.titleLb = line('Title', 26, C_GOLD, 0.84, 0.12);
-        this.bodyLb = line('Body', 20, C_TEXT, 0.5, 0.3);
-        this.subLb = line('Sub', 18, C_SUB, 0.38, 0.1);
+        this.titleLb = line('Title', 26, C_GOLD, 0.88, 0.1);
+        this.bodyLb = line('Body', 20, C_TEXT, 0.62, 0.2);
+        this.subLb = line('Sub', 18, C_SUB, 0.54, 0.07);
+        this.loreLb = line('Lore', 17, C_SUB, 0.3, 0.22);
         const bw = cw * 0.3;
-        const bh = ch * 0.16;
+        const bh = ch * 0.14;
         this.actBtn = makeBox(card, 'Act', C_BTN);
-        placeBox(this.actBtn, (cw - bw) / 2, ch * 0.2, bw, bh);
+        placeBox(this.actBtn, (cw - bw) / 2, ch * 0.16, bw, bh);
         this.actLb = makeLabel(this.actBtn, 'Text', 22, C_TEXT);
         fitLabel(this.actLb, bw, bh);
         this.actBtn.on(Node.EventType.TOUCH_END, () => { this.state = stepHorseQuest(this.state, Math.random); this.render(); });
         const close = makeBox(card, 'Close', C_CLOSE);
-        placeBox(close, (cw - bw) / 2, ch * 0.03, bw, bh);
+        placeBox(close, (cw - bw) / 2, ch * 0.02, bw, bh);
         const cl = makeLabel(close, 'Text', 20, C_TEXT);
         fitLabel(cl, bw, bh);
         cl.string = this.t('life.horse.close');
@@ -101,9 +103,11 @@ export class LifeHorseEventPanel extends Component {
             this.titleLb.string = this.t('life.horse.title');
             this.bodyLb.string = this.t(s.reason ? 'life.horse.tier_low' : 'life.horse.no_clue');
             this.subLb.string = '';
+            this.loreLb.string = '';
             return;
         }
         this.titleLb.string = this.t(s.horse.nameKey);
+        this.loreLb.string = this.loreText(s.horse);
         if (s.status === 'running' && s.step) {
             this.bodyLb.string = this.t(s.step.textKey);
             this.subLb.string = this.t(`life.horse.kind.${s.step.kind}`);
@@ -112,5 +116,12 @@ export class LifeHorseEventPanel extends Component {
             this.bodyLb.string = this.t(s.status === 'captured' ? 'life.horse.captured' : 'life.horse.failed', this.t(s.horse.nameKey));
             this.subLb.string = '';
         }
+    }
+
+    /** 傳說文字；資料未補（或 i18n 沒有此 key，t 原樣回傳）時回空字串 */
+    private loreText(horse: FamousHorseDef): string {
+        if (!horse.loreKey) return '';
+        const text = this.t(horse.loreKey);
+        return text === horse.loreKey ? '' : text;
     }
 }
