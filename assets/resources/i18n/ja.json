@@ -6794,5 +6794,19 @@
   "life.street.chat.0": "今日は通りが賑やかだね。",
   "life.street.chat.1": "茶館で一息つかない？",
   "life.street.chat.2": "最近、何か面白い話はある？",
-  "life.street.chat.3": "散歩もいいね。いい天気だ。"
+  "life.street.chat.3": "散歩もいいね。いい天気だ。",
+  "life.tea.brew": "お茶を淹れる",
+  "life.tea.close": "出る",
+  "life.tea.again": "もう一杯",
+  "life.tea.stop": "止める",
+  "life.tea.serve": "出す",
+  "life.tea.want": "お客の希望：{0}",
+  "life.tea.taste.light": "あっさり",
+  "life.tea.taste.warm": "まろやか",
+  "life.tea.taste.rich": "濃厚",
+  "life.tea.temp": "水温 {0}°C",
+  "life.tea.steeping": "蒸らし {0} 秒",
+  "life.tea.rating.good": "上出来",
+  "life.tea.rating.ok": "まずまず",
+  "life.tea.rating.bad": "失敗"
 }

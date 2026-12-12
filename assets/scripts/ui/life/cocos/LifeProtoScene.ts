@@ -79,6 +79,7 @@ import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { LifeTeaPanel } from './LifeTeaPanel';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -123,6 +124,8 @@ const SHOP_GAME_PANEL = 'LifeShopGame';
 const NOPERSON_PANEL = 'LifeNoPersonPanel';
 /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
 const MARKET_SELL_PANEL = 'LifeMarketSell';
+/** 茶館泡茶面板的節點名 */
+const TEA_PANEL = 'LifeTea';
 const LISTING_BOARD_PANEL = 'LifeListingBoard';
 const ENCOUNTER_PANEL = 'LifeEncounter';
 const ENCOUNTER_SCENES = new Set<string>(
@@ -1156,13 +1159,16 @@ export class LifeProtoScene extends Component {
         // 雜貨鋪（mkt_grocery）同時有小玩法與出售入口：兩者併在同一面板，不能因小玩法分支提前 return 而漏掉「出售成品」
         const game = shopGameOf(venueId);
         const sellHere = venueId === 'mkt_grocery';
-        if (game || sellHere) {
+        const teaHere = venueId === 'mkt_teahouse';
+        if (game || sellHere || teaHere) {
             const buttons: { label: string; onTap?: () => void }[] = [];
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
             if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
+            // 茶館：「泡茶」小玩法（選茶葉、水溫、出茶時機）
+            if (teaHere) buttons.push({ label: this.t('life.tea.brew'), onTap: () => this.openTeaPanel() });
             if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
             buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
@@ -1233,6 +1239,14 @@ export class LifeProtoScene extends Component {
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+    }
+
+    /** 茶館泡茶面板：節點現建，關閉即銷毀 */
+    private openTeaPanel(): void {
+        if (this.node.getChildByName(TEA_PANEL)) return;
+        const root = newUiNode(TEA_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.addComponent(LifeTeaPanel).open({ t: this.t, onClose: () => undefined });
     }
 
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
