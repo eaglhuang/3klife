@@ -21,20 +21,22 @@ const ALL_STATS = (v: number) => ({ str: v, lea: v, int: v, pol: v, cha: v });
 export function createAcademyGrowthRulesBoundarySuite(): TestSuite {
     const suite = new TestSuite('AcademyGrowthRules 邊界 (學府心情／季事件／期中)');
 
-    suite.test('心情下限 0：clampMood 為 0，訓練收益 ×0.85（低落），分段為低落', () => {
+    suite.test('心情下限 0：clampMood 為 0，訓練收益 ×0.85（絕不調），分段為絕不調', () => {
         assert.equals(0, clampMood(0));
         assert.equals(85, moodGainPct(0));
-        assert.equals('LOW', moodTierOf(0).id);
+        assert.equals('VERY_LOW', moodTierOf(0).id);
     });
 
-    suite.test('心情上限 100：clampMood 為 100，收益 ×1.20（絕佳），分段為絕佳', () => {
+    suite.test('心情上限 100：clampMood 為 100，收益 ×1.18（絕好調），分段為絕好調', () => {
         const max = ACADEMY_GROWTH_RULES.mood.max;
         assert.equals(max, clampMood(max));
-        assert.equals(120, moodGainPct(max));
+        assert.equals(118, moodGainPct(max));
         assert.equals('EXCELLENT', moodTierOf(max).id);
     });
 
     suite.test('心情分段門檻邊界：29/30、59/60、79/80', () => {
+        assert.equals('VERY_LOW', moodTierOf(9).id);
+        assert.equals('LOW', moodTierOf(10).id);
         assert.equals('LOW', moodTierOf(29).id);
         assert.equals('NORMAL', moodTierOf(30).id);
         assert.equals('NORMAL', moodTierOf(59).id);
@@ -48,7 +50,7 @@ export function createAcademyGrowthRulesBoundarySuite(): TestSuite {
         assert.equals(0, clampMood(-0.5), '小數負值向下取整後仍夾到 0');
         assert.equals(100, clampMood(101));
         assert.equals(100, clampMood(1e9));
-        assert.equals('LOW', moodTierOf(-1).id);
+        assert.equals('VERY_LOW', moodTierOf(-1).id);
         assert.equals('EXCELLENT', moodTierOf(999).id);
     });
 

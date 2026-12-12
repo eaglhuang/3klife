@@ -211,9 +211,15 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         assert.isTrue(at10 >= at0, '10 點不應低於 0 點');
     });
 
-    // ── 已知產品問題：先 skip，不修產品程式（見 side-session-notes/academy-moodtest-1212.md） ──
+    suite.test('五段心情：倍率單調遞減、最高段不超過 118、新段夾在相鄰兩段之間', () => {
+        const ids = MOOD.tiers.map((t) => t.id);
+        assert.equals('EXCELLENT,GOOD,NORMAL,LOW,VERY_LOW', ids.join(','), '五段由高到低');
+        const pcts = MOOD.tiers.map((t) => t.gainPct);
+        assert.equals(118, pcts[0], '最高段 118（PM 12/12 方案 a，比原 120 降 2 點）');
+        for (let i = 1; i < pcts.length; i++) assert.isTrue(pcts[i] < pcts[i - 1], `第 ${i} 段倍率應低於上一段`);
+    });
 
-    suite.skip('[BUG] 舊存檔缺 mood：外出預覽的相遇機率應與引擎實際使用的初始心情一致', () => {
+    suite.test('舊存檔缺 mood：外出預覽的相遇機率應與引擎實際使用的初始心情一致', () => {
         const legacy = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
         delete legacy.mood;
         const candidates = ['probe-candidate'];
