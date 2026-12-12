@@ -2,6 +2,7 @@ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
 import { battleTr } from '../../core/managers/BattleTr';
+import { TACTIC_REASON_NO_POINTS, tacticReasonText } from '../../ui/core/TacticAvailabilityPresenter';
 import { isGeneralSortieDepth } from '../shared/GeneralSortieBoost';
 
 /**
@@ -529,8 +530,12 @@ export class TurnFlowManager {
     }
 
     const descriptor = this.ctx.ctrl?.getPlayerSeedTacticDescriptor();
-    if (!descriptor || !this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
-      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_no_tp', '計謀點不足或尚未配置戰法'));
+    if (!descriptor) {
+      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_not_set', '尚未配置戰法，無法發動'));
+      return;
+    }
+    if (!this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
+      this.ctx.deployRuntime?.showToast(tacticReasonText(TACTIC_REASON_NO_POINTS));
       return;
     }
     this.ctx.skillTargetingFlow?.beginPlayerSkillFlow(descriptor.skillId, SkillSourceType.SeedTactic, services().i18n.t('ui.battle.skill.source_tactic'));
