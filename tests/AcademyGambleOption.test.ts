@@ -37,6 +37,14 @@ function eventKeys(ev: AcademyGambleEvent): string[] {
     ];
 }
 
+/** 旁白池（賭贏／賭輸各 6 句）的文案鍵 */
+function gambleNarrationKeys(): string[] {
+    const pool = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'academy-gamble-options.json'), 'utf8')) as {
+        narration: { bigSuccess: string[]; failure: string[] };
+    }).narration;
+    return [...pool.bigSuccess, ...pool.failure];
+}
+
 function rawEvents(): { events: Array<Record<string, unknown>> } {
     return JSON.parse(JSON.stringify({
         events: listGambleEvents(),
@@ -160,6 +168,16 @@ export function createAcademyGambleOptionSuite(): TestSuite {
         assert.equals(14, parseGambleEvents(base).length, '未改動的原始表應通過');
     });
 
+    suite.test('賭贏與賭輸旁白各 6 句，鍵不重複', () => {
+        const pool = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'academy-gamble-options.json'), 'utf8')) as {
+            narration: { bigSuccess: string[]; failure: string[] };
+        }).narration;
+        assert.equals(6, pool.bigSuccess.length, '賭贏旁白應為 6 句');
+        assert.equals(6, pool.failure.length, '賭輸旁白應為 6 句');
+        const all = [...pool.bigSuccess, ...pool.failure];
+        assert.equals(all.length, new Set(all).size, '旁白鍵應全域唯一');
+    });
+
     suite.test('非法種子與未知事件 id 直接丟錯', () => {
         const ev = getGambleEvent('cram');
         assert.throws(() => resolveGamble(ev, 'not-hex'), '非 hex 種子應丟錯');
@@ -169,6 +187,7 @@ export function createAcademyGambleOptionSuite(): TestSuite {
     suite.test('GAMBLE 語系檔四語系鍵值完整，en 不含中日文字元', () => {
         const keys: string[] = [];
         for (const ev of listGambleEvents()) keys.push(...eventKeys(ev));
+        keys.push(...gambleNarrationKeys());
         const cjk = /[぀-ヿ㐀-鿿]/;
         for (const loc of ['zh-TW', 'zh-CN', 'en', 'ja']) {
             const file = path.join(__dirname, '..', 'assets', 'resources', 'i18n', 'parts', `GAMBLE.${loc}.json`);

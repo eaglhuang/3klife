@@ -96,5 +96,17 @@
   "ui.academy.gamble.wall_climb.safe.result": "The gatekeeper scolded you twice. The candied hawthorn stayed a happy memory.",
   "ui.academy.gamble.wall_climb.gamble.label": "Climb the wall and buy a stick",
   "ui.academy.gamble.wall_climb.gamble.bigSuccess": "You made it over and back. The candied hawthorn was sweet and crunchy, and a street vendor threw in an extra one.",
-  "ui.academy.gamble.wall_climb.gamble.failure": "You got stuck on top of the wall, tumbled down, scraped your arm, and got caught by the night patrol."
+  "ui.academy.gamble.wall_climb.gamble.failure": "You got stuck on top of the wall, tumbled down, scraped your arm, and got caught by the night patrol.",
+  "ui.academy.gamble.narration.win.1": "You won! Your eyes shone like lanterns, and everyone nearby stared in disbelief.",
+  "ui.academy.gamble.narration.win.2": "The round went your way for sure, and even the thunder seemed to applaud you.",
+  "ui.academy.gamble.narration.win.3": "The table gasped as you pushed your stake forward, grinning like a little god of wealth.",
+  "ui.academy.gamble.narration.win.4": "Your luck was incredible, as if it had fallen from the sky, and you giggled until your belly hurt.",
+  "ui.academy.gamble.narration.win.5": "A clean comeback and a flawless win. Even the senior students wanted you as their teacher.",
+  "ui.academy.gamble.narration.win.6": "You won so much your hands went limp; you hummed all the way back to the dorm, light as a cloud.",
+  "ui.academy.gamble.narration.lose.1": "You lost. You pat your pockets and find only a single button clinking.",
+  "ui.academy.gamble.narration.lose.2": "Your luck got carried off by a dog, and this round left you with nothing but crumbs.",
+  "ui.academy.gamble.narration.lose.3": "Before you could even wail, your opponent was already grinning and scooping up your chips.",
+  "ui.academy.gamble.narration.lose.4": "You lost with grace, though your face was whiter than paper and your steps wobbled.",
+  "ui.academy.gamble.narration.lose.5": "Everything is gone. You quietly tell yourself: next time, next time.",
+  "ui.academy.gamble.narration.lose.6": "The winner pats your shoulder and says \"come back soon,\" and you can only force a wry smile."
 }
