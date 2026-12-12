@@ -393,6 +393,8 @@ export class BattleUIBridge {
   /** 路上 buff 格生成：同一回合連續生成的多格先收進這裡，下一拍一次刷新／一聲／一行戰報（PROG-2-10770） */
   private readonly pendingTileBuffSpawns: TileBuffSpawnCell[] = [];
   private tileBuffSpawnFlushQueued = false;
+  /** 磚格 buff 合批的延後計時器；離場時一併取消（PROG-2-12081 後續） */
+  private _tileBuffFlushTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly tileBuffSpawnCueThrottle = new StatusCueThrottle(TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS);
   /** 回合扣血 tick 每單位節流（PROG-2-9862）：同一回合火格＋中毒不疊兩聲 */
   private readonly dotTickSfxThrottle = new DotTickSfxThrottle();
@@ -719,6 +721,11 @@ export class BattleUIBridge {
     this.unsubs.forEach(fn => fn());
     this.unsubs.length = 0;
     this._disposeStoryOverlays();
+    // 離場洩漏修正：自動代打、奧義 cut-in、敵方奧義預告只停止／重置，不動玩家的自動代打偏好（不存檔）
+    this.autoPlay.stop();
+    this.ultCutin.resetBattle();
+    this.enemyUltTelegraph.stop();
+    this._cancelTileBuffSpawnFlush();
     // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
     this.skillBanner.destroy();
     this.onBoardPlacement = null;
@@ -1704,7 +1711,20 @@ export class BattleUIBridge {
     this.pendingTileBuffSpawns.push({ lane: data.lane, depth: data.depth, rarity: data.rarity });
     if (this.tileBuffSpawnFlushQueued) return;
     this.tileBuffSpawnFlushQueued = true;
-    setTimeout(() => this._flushTileBuffSpawns(), 0);
+    this._tileBuffFlushTimer = setTimeout(() => {
+      this._tileBuffFlushTimer = null;
+      this._flushTileBuffSpawns();
+    }, 0);
+  }
+
+  /** 取消待合批的磚格 buff 生成（離場用）：清計時器、清待處理佇列、重設旗標 */
+  private _cancelTileBuffSpawnFlush(): void {
+    if (this._tileBuffFlushTimer !== null) {
+      clearTimeout(this._tileBuffFlushTimer);
+      this._tileBuffFlushTimer = null;
+    }
+    this.pendingTileBuffSpawns.length = 0;
+    this.tileBuffSpawnFlushQueued = false;
   }
 
   private _flushTileBuffSpawns(): void {
