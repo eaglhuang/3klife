@@ -8178,6 +8178,8 @@ export class LobbyScene extends Component {
             { buttonId: 'btnSavePreset', handler: () => { sortie.savePreset(); this._refreshSortieSetup(); } },
             { buttonId: 'btnApplyPreset', handler: () => { sortie.applyPreset(); this._refreshSortieSetup(); } },
             { buttonId: 'btnToggleSceneGambit', handler: () => { void sortie.toggleSceneGambit().then(() => { this._refreshSortieSetup(); }); } },
+            // 邀請援軍（PROG-2-11964）：援軍流程另卡，目前只顯示「即將開放」提示（走 sortieNotice）
+            { buttonId: 'btnInvite', handler: () => { sortie.inviteComingSoon(); this._refreshSortieSetup(); } },
         ]);
         await this._mountComboRoster(sortie);
         // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
