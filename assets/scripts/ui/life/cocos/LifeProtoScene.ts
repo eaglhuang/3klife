@@ -20,6 +20,7 @@ import streetJson from '../../../../resources/data/life-proto-street.json';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
+import horseJson from '../../../../resources/data/riding/famous-horses.json';
 import lightingJson from '../../../../resources/data/life-lighting.json';
 import profileJson from '../../../../resources/data/life-profile.json';
 import factorsJson from '../../../../resources/data/life-factors.json';
@@ -80,6 +81,9 @@ import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
 import { LifeHorseEventPanel } from './LifeHorseEventPanel';
+import { LifeStablePanel } from './LifeStablePanel';
+import { parseFamousHorseData } from '../../../core/systems/riding/FamousHorseEvents';
+import { ownedFamousHorseIds } from '../../../core/systems/riding/HorseStable';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -126,6 +130,13 @@ const NOPERSON_PANEL = 'LifeNoPersonPanel';
 const MARKET_SELL_PANEL = 'LifeMarketSell';
 const LISTING_BOARD_PANEL = 'LifeListingBoard';
 const ENCOUNTER_PANEL = 'LifeEncounter';
+/** 馬市名駒事件面板與馬廄小面板的節點名 */
+const HORSE_PANEL = 'LifeHorseEvent';
+const STABLE_PANEL = 'LifeStable';
+/** QA 旗標：網址帶 ?horseQa=1 強制觸發名駒事件（供截圖） */
+function horseQaOn(): boolean {
+    try { return typeof location !== 'undefined' && new URLSearchParams(location.search).get('horseQa') === '1'; } catch { return false; }
+}
 const ENCOUNTER_SCENES = new Set<string>(
     (encounterDataJson as unknown as { locations: { sceneId: string }[] }).locations.map((l) => l.sceneId),
 );
@@ -1157,13 +1168,16 @@ export class LifeProtoScene extends Component {
         // 雜貨鋪（mkt_grocery）同時有小玩法與出售入口：兩者併在同一面板，不能因小玩法分支提前 return 而漏掉「出售成品」
         const game = shopGameOf(venueId);
         const sellHere = venueId === 'mkt_grocery';
-        if (game || sellHere) {
+        // 馬市：另給「馬廄」小面板（已收服的名駒）
+        const stableHere = venueId === 'mkt_horse';
+        if (game || sellHere || stableHere) {
             const buttons: { label: string; onTap?: () => void }[] = [];
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
             if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
+            if (stableHere) buttons.push({ label: this.t('life.stable.title'), onTap: () => this.openStable() });
             if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
             buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
@@ -1233,8 +1247,23 @@ export class LifeProtoScene extends Component {
         const root = newUiNode(HORSE_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
         let tier = 0;
-        try { for (const g of services().session.roster) tier = Math.max(tier, (g as { ridingTier?: number }).ridingTier ?? 0); } catch { tier = 0; }
-        root.addComponent(LifeHorseEventPanel).open({ t: this.t, onClose: () => undefined, riderTier: tier, facts: [], force: horseQaOn() });
+        let owned = new Set<string>();
+        try {
+            for (const g of services().session.roster) tier = Math.max(tier, (g as { ridingTier?: number }).ridingTier ?? 0);
+            owned = ownedFamousHorseIds(services().session.stable);
+        } catch { tier = 0; }
+        root.addComponent(LifeHorseEventPanel).open({
+            t: this.t, onClose: () => undefined, riderTier: tier, facts: [], force: horseQaOn(), owned,
+            onCaptured: (id) => { try { services().session.captureFamousHorse(id, parseFamousHorseData(horseJson)); } catch { /* 存檔失敗不擋面板 */ } },
+        });
+    }
+
+    /** 馬廄小面板：唯讀列出已收服的名駒（存檔欄位 stable） */
+    private openStable(): void {
+        if (this.node.getChildByName(STABLE_PANEL)) return;
+        const root = newUiNode(STABLE_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.addComponent(LifeStablePanel).open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, stable: services().session.stable });
     }
 
     /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */
