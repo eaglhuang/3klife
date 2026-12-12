@@ -532,6 +532,8 @@ export class StreetQHeadProto extends Component {
     }
 
     private setActivity(a: Actor, act: string | null): void {
+        // 閒置的「三個彈跳小白點」不顯示：畫面乾淨
+        if (act === 'idle') act = null;
         if (a.activity === act) return;
         a.activity = act;
         this.symbols.system.setHeadActivity(a.symId, act);
