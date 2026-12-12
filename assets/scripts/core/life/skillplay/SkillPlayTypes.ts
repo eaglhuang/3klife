@@ -22,6 +22,14 @@ export type VectorShapeId =
     | 'range_field' | 'archery_target' | 'crosshair' | 'wind_flag' | 'arrow_mark' | 'breath_gauge'
     | 'chess_board' | 'chess_stone' | 'chess_cell' | 'move_glow'
     | 'kitchen_wall' | 'wok' | 'flame' | 'ingredient' | 'recipe_ticket' | 'burn_gauge' | 'fan'
+    | 'horse' | 'brush' | 'sweat' | 'hand'
+    | 'seedling' | 'paddy_cell' | 'mud_splash'
+    | 'prey' | 'grass_tuft' | 'footprint' | 'bow' | 'leaf'
+    | 'log' | 'axe' | 'chip'
+    | 'smoker' | 'hive' | 'honey_drip' | 'honeycomb'
+    | 'basket'
+    | 'star_point' | 'constellation_line' | 'cloud' | 'star_chart'
+    | 'boat' | 'dock' | 'whirlpool' | 'pole' | 'splash'
     | 'button';
 
 export type ArtSource = 'existing' | 'vector';
@@ -59,7 +67,7 @@ export interface PlayControl {
     readonly tint?: PartTint;
 }
 
-export type PartTint = 'none' | 'good' | 'ok' | 'bad' | 'hot' | 'cold' | 'black' | 'white' | 'green' | 'oolong' | 'black_tea' | 'gold' | 'item0' | 'item1' | 'item2' | 'item3' | 'item4';
+export type PartTint = 'none' | 'gray' | 'good' | 'ok' | 'bad' | 'hot' | 'cold' | 'black' | 'white' | 'green' | 'oolong' | 'black_tea' | 'gold' | 'item0' | 'item1' | 'item2' | 'item3' | 'item4';
 
 /** 畫面上某個圖案這一幀的狀態 */
 export interface PartState {

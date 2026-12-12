@@ -11,8 +11,19 @@ import { COOKING_ENTRY } from './games/CookingPlay';
 import { FISH_ENTRY } from './games/FishingPlay';
 import { SMITH_ENTRY } from './games/SmithingPlay';
 import { TEA_ENTRY } from './games/TeaBrewPlay';
+import { HORSE_ENTRY } from './games/HorseCarePlay';
+import { FARM_ENTRY } from './games/FarmingPlay';
+import { HUNT_ENTRY } from './games/HuntingPlay';
+import { WOOD_ENTRY } from './games/WoodcuttingPlay';
+import { BEE_ENTRY } from './games/BeekeepingPlay';
+import { FORAGE_ENTRY } from './games/ForagingPlay';
+import { STAR_ENTRY } from './games/StargazingPlay';
+import { FERRY_ENTRY } from './games/FerryingPlay';
 
-const ENTRIES: readonly SkillPlayEntry[] = [TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY];
+const ENTRIES: readonly SkillPlayEntry[] = [
+    TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
+    HORSE_ENTRY, FARM_ENTRY, HUNT_ENTRY, WOOD_ENTRY, BEE_ENTRY, FORAGE_ENTRY, STAR_ENTRY, FERRY_ENTRY,
+];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 
 export function findSkillPlay(skillId: string | null | undefined): SkillPlayEntry | null {
@@ -32,7 +43,7 @@ export function collectMissingArt(): { skillId: string; partId: string; need: st
 
 /** 食材色調（烹飪）：給面板配色 */
 export const TINT_RGB: Record<PartTint, [number, number, number]> = {
-    none: [200, 200, 200], good: [110, 200, 120], ok: [240, 200, 90], bad: [220, 90, 80], hot: [255, 110, 50], cold: [120, 120, 130],
+    none: [200, 200, 200], gray: [150, 150, 150], good: [110, 200, 120], ok: [240, 200, 90], bad: [220, 90, 80], hot: [255, 110, 50], cold: [120, 120, 130],
     black: [30, 30, 36], white: [240, 240, 235], green: [130, 200, 100], oolong: [190, 140, 70], black_tea: [90, 50, 40], gold: [240, 190, 80],
     item0: [230, 90, 70], item1: [120, 190, 90], item2: [240, 200, 90], item3: [170, 110, 190], item4: [90, 160, 220],
 };

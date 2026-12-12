@@ -16,7 +16,7 @@ import { ARCHERY_ARROWS, archeryRingScore } from '../assets/scripts/core/life/sk
 import { CHESS_SIZE, CHESS_WIN, chessAiMove, chessWinner } from '../assets/scripts/core/life/skillplay/games/ChessPlay';
 import { COOK_STEPS } from '../assets/scripts/core/life/skillplay/games/CookingPlay';
 
-const SIX = ['music_tea', 'smithing', 'fishing', 'archery', 'chess_art', 'cooking_brew'];
+const SIX = ['music_tea', 'smithing', 'fishing', 'archery', 'chess_art', 'cooking_brew', 'horse_care', 'farming', 'hunting', 'woodcutting', 'beekeeping', 'foraging', 'stargazing', 'ferrying'];
 const DOC_DIR = path.join(__dirname, '..', 'docs', '遊戲規格文件', '系統規格書');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string }[] };
 
@@ -37,7 +37,7 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
 
     suite.test('登錄表：6 項代表技能以 skillId 找得到，未登錄回 null', () => {
         for (const id of SIX) assert.isTrue(findSkillPlay(id) !== null, `${id} 已登錄`);
-        assert.equals(6, listSkillPlays().length, '共 6 套');
+        assert.equals(14, listSkillPlays().length, '共 14 套');
         assert.isTrue(findSkillPlay('tofu') === null, '未實作的技能走舊機制');
         assert.isTrue(findSkillPlay('') === null && findSkillPlay(undefined) === null, '空值安全');
     });
@@ -82,8 +82,8 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
     suite.test('6 套玩法的核心操作與專屬變化文字各不相同', () => {
         const ops = new Set(listSkillPlays().map((e) => e.def.coreOp));
         const twists = new Set(listSkillPlays().map((e) => e.def.twist));
-        assert.equals(6, ops.size, '核心操作不重複');
-        assert.equals(6, twists.size, '專屬變化不重複');
+        assert.equals(14, ops.size, '核心操作不重複');
+        assert.equals(14, twists.size, '專屬變化不重複');
     });
 
     suite.test('泡茶：腳本玩家在好水溫帶按沖水三杯成功；亂按燙壞兩杯失敗；閒置逾時失敗', () => {

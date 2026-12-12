@@ -212,6 +212,149 @@ const DRAW: Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) =>
         line(g, col(150, 100, 60), 4, w * 0.5, h * 0.1, w * 0.5, h * 0.0);
         for (let i = 1; i < 4; i++) line(g, col(200, 170, 120), 2, w * 0.5, h * 0.1, w * (0.1 + 0.27 * i), h * 0.85);
     },
+    horse: (g, w, h) => {
+        fillEllipse(g, col(110, 70, 45), w * 0.45, h * 0.5, w * 0.36, h * 0.22);
+        fillPoly(g, col(110, 70, 45), [[w * 0.7, h * 0.45], [w * 0.8, h * 0.05], [w * 0.9, h * 0.1], [w * 0.86, h * 0.5]]);
+        fillEllipse(g, col(110, 70, 45), w * 0.9, h * 0.22, w * 0.08, h * 0.08);
+        fillPoly(g, col(40, 25, 18), [[w * 0.72, h * 0.45], [w * 0.66, h * 0.05], [w * 0.74, h * 0.1]]);
+        fillPoly(g, col(40, 25, 18), [[w * 0.1, h * 0.5], [w * 0.02, h * 0.85], [w * 0.14, h * 0.6]]);
+        for (const x of [0.24, 0.34, 0.6, 0.7]) line(g, col(80, 50, 32), 4, w * x, h * 0.66, w * x, h * 0.95);
+    },
+    brush: (g, w, h) => {
+        fillRect(g, col(150, 100, 60), 0, h * 0.55, w * 0.45, h * 0.3, 4);
+        fillRect(g, col(230, 220, 200), w * 0.42, h * 0.2, w * 0.58, h * 0.6, 6);
+        for (let i = 1; i < 5; i++) line(g, col(180, 160, 130), 2, w * (0.42 + 0.11 * i), h * 0.25, w * (0.42 + 0.11 * i), h * 0.75);
+    },
+    sweat: (g, w, h) => {
+        fillCircle(g, col(150, 210, 240, 220), w * 0.5, h * 0.35, Math.min(w, h) * 0.22);
+        fillPoly(g, col(150, 210, 240, 220), [[w * 0.5, 0], [w * 0.3, h * 0.36], [w * 0.7, h * 0.36]]);
+    },
+    hand: (g, w, h) => {
+        fillRect(g, col(240, 200, 170), w * 0.2, h * 0.3, w * 0.6, h * 0.55, w * 0.2);
+        for (let i = 0; i < 4; i++) fillRect(g, col(240, 200, 170), w * (0.22 + 0.16 * i), h * 0.05, w * 0.12, h * 0.4, w * 0.06);
+    },
+    seedling: (g, w, h) => {
+        line(g, col(90, 150, 70), 3, w * 0.5, 0, w * 0.5, h * 0.8);
+        fillPoly(g, col(110, 190, 90), [[w * 0.5, h * 0.5], [w * 0.1, h * 0.35], [w * 0.5, h * 0.25]]);
+        fillPoly(g, col(120, 200, 100), [[w * 0.5, h * 0.65], [w * 0.9, h * 0.5], [w * 0.5, h * 0.4]]);
+    },
+    paddy_cell: (g, w, h) => {
+        fillRect(g, col(90, 140, 150), 0, 0, w, h, 4);
+        for (let i = 1; i < 4; i++) line(g, col(70, 100, 80), 2, w * 0.1, h * i / 4, w * 0.9, h * i / 4);
+    },
+    mud_splash: (g, w, h) => {
+        for (const [x, y, r] of [[0.5, 0.5, 0.2], [0.25, 0.7, 0.12], [0.75, 0.3, 0.14], [0.3, 0.25, 0.08]]) fillCircle(g, col(120, 85, 55, 200), w * x, h * y, Math.min(w, h) * r);
+    },
+    prey: (g, w, h) => {
+        fillEllipse(g, col(150, 110, 70), w * 0.45, h * 0.45, w * 0.32, h * 0.25);
+        fillCircle(g, col(150, 110, 70), w * 0.8, h * 0.6, h * 0.14);
+        fillPoly(g, col(120, 85, 55), [[w * 0.76, h * 0.72], [w * 0.7, h * 0.95], [w * 0.84, h * 0.75]]);
+        fillPoly(g, col(120, 85, 55), [[w * 0.1, h * 0.4], [w * 0.0, h * 0.25], [w * 0.2, h * 0.4]]);
+    },
+    grass_tuft: (g, w, h) => {
+        for (let i = 0; i < 5; i++) fillPoly(g, col(70 + i * 8, 140 + i * 6, 70), [[w * (0.1 + 0.18 * i), h], [w * (0.2 + 0.18 * i), h * 0.1], [w * (0.28 + 0.18 * i), h]]);
+    },
+    footprint: (g, w, h) => {
+        fillEllipse(g, col(60, 45, 30, 200), w * 0.35, h * 0.35, w * 0.16, h * 0.28);
+        fillEllipse(g, col(60, 45, 30, 200), w * 0.65, h * 0.7, w * 0.16, h * 0.28);
+    },
+    bow: (g, w, h) => {
+        g.strokeColor = col(120, 80, 50); g.lineWidth = 5; g.arc(w * 0.3, h * 0.5, h * 0.45, -1.2, 1.2, true); g.stroke();
+        line(g, col(230, 230, 220), 2, w * 0.3 + Math.cos(1.2) * h * 0.45, h * 0.5 + Math.sin(1.2) * h * 0.45, w * 0.3 + Math.cos(-1.2) * h * 0.45, h * 0.5 + Math.sin(-1.2) * h * 0.45);
+    },
+    leaf: (g, w, h) => {
+        fillEllipse(g, col(120, 180, 90, 230), w * 0.5, h * 0.5, w * 0.45, h * 0.25);
+        line(g, col(70, 120, 60), 2, w * 0.05, h * 0.5, w * 0.95, h * 0.5);
+    },
+    log: (g, w, h) => {
+        fillRect(g, col(150, 100, 60), 0, h * 0.15, w, h * 0.7, 6);
+        fillEllipse(g, col(210, 170, 110), w * 0.85, h * 0.5, w * 0.12, h * 0.4);
+        g.strokeColor = col(120, 80, 45); g.lineWidth = 2; g.ellipse(w * 0.85, h * 0.5, w * 0.07, h * 0.25); g.stroke();
+    },
+    axe: (g, w, h) => {
+        line(g, col(120, 80, 50), 6, w * 0.5, h, w * 0.5, h * 0.25);
+        fillPoly(g, col(180, 185, 195), [[w * 0.5, h * 0.05], [w * 0.95, h * 0.2], [w * 0.95, h * 0.45], [w * 0.5, h * 0.3]]);
+    },
+    chip: (g, w, h) => {
+        fillPoly(g, col(230, 190, 120), [[w * 0.1, h * 0.2], [w * 0.4, h * 0.1], [w * 0.3, h * 0.45]]);
+        fillPoly(g, col(230, 190, 120), [[w * 0.6, h * 0.6], [w * 0.9, h * 0.5], [w * 0.7, h * 0.9]]);
+    },
+    smoker: (g, w, h, s) => {
+        fillRect(g, col(120, 120, 128), 0, h * 0.1, w * 0.7, h * 0.6, 8);
+        fillRect(g, col(90, 90, 96), w * 0.7, h * 0.4, w * 0.3, h * 0.12);
+        fillCircle(g, col(200, 200, 205, s.tint === 'gray' ? 200 : 60), w * 0.9, h * 0.7, Math.min(w, h) * 0.2);
+    },
+    hive: (g, w, h) => {
+        fillRect(g, col(170, 120, 70), 0, 0, w, h, 6);
+        for (let i = 1; i < 5; i++) line(g, col(120, 80, 45), 3, 0, h * i / 5, w, h * i / 5);
+        fillRect(g, col(90, 60, 35), w * 0.1, h * 0.05, w * 0.8, h * 0.08);
+    },
+    honey_drip: (g, w, h, s) => {
+        const c = s.tint === 'bad' ? col(200, 80, 60) : col(240, 180, 60);
+        fillCircle(g, c, w * 0.3, h * 0.35, w * 0.14);
+        fillPoly(g, c, [[w * 0.16, h * 0.35], [w * 0.44, h * 0.35], [w * 0.3, h * 0.98]]);
+        fillCircle(g, c, w * 0.72, h * 0.3, w * 0.1);
+    },
+    honeycomb: (g, w, h, s) => {
+        const c = s.tint === 'bad' ? col(150, 110, 70) : col(240, 190, 70);
+        for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) {
+            const cx = w * (0.2 + 0.3 * q + (r ? 0.15 : 0)); const cy = h * (0.3 + 0.4 * r);
+            fillPoly(g, c, [[cx - w * 0.12, cy], [cx - w * 0.06, cy + h * 0.18], [cx + w * 0.06, cy + h * 0.18], [cx + w * 0.12, cy], [cx + w * 0.06, cy - h * 0.18], [cx - w * 0.06, cy - h * 0.18]]);
+        }
+    },
+    basket: (g, w, h) => {
+        fillPoly(g, col(180, 140, 80), [[0, 0], [w, 0], [w * 0.85, h], [w * 0.15, h]]);
+        for (let i = 1; i < 4; i++) line(g, col(120, 90, 50), 2, w * (i / 4), 0, w * (0.15 + 0.7 * i / 4), h);
+    },
+    star_point: (g, w, h, s) => {
+        const c = s.tint === 'none' ? col(200, 200, 220) : tintColor(s.tint);
+        const pts: number[][] = [];
+        for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 0.5 : 0.22;
+            const a = -Math.PI / 2 + i * Math.PI / 5;
+            pts.push([w / 2 + Math.cos(a) * w * r, h / 2 + Math.sin(a) * h * r]);
+        }
+        fillPoly(g, c, pts);
+    },
+    constellation_line: (g, w, h, s) => {
+        for (let i = 0; i < 10; i++) {
+            const x = w * (i / 10);
+            if (x > w * s.value) break;
+            fillCircle(g, col(255, 230, 150, 230), x + w * 0.04, h / 2, Math.max(2, h * 0.25));
+        }
+    },
+    cloud: (g, w, h) => {
+        fillCircle(g, col(240, 240, 250, 150), w * 0.3, h * 0.55, h * 0.3);
+        fillCircle(g, col(240, 240, 250, 150), w * 0.55, h * 0.45, h * 0.36);
+        fillCircle(g, col(240, 240, 250, 150), w * 0.8, h * 0.6, h * 0.28);
+    },
+    star_chart: (g, w, h) => {
+        fillEllipse(g, col(150, 110, 60), w / 2, h / 2, w * 0.5, h * 0.5);
+        g.strokeColor = col(230, 190, 110); g.lineWidth = 3; g.ellipse(w / 2, h / 2, w * 0.4, h * 0.4); g.stroke();
+        line(g, col(230, 190, 110), 2, w * 0.1, h / 2, w * 0.9, h / 2);
+        line(g, col(230, 190, 110), 2, w / 2, h * 0.1, w / 2, h * 0.9);
+    },
+    boat: (g, w, h) => {
+        fillPoly(g, col(140, 95, 55), [[w * 0.5, 0], [w * 0.9, h * 0.6], [w * 0.75, h], [w * 0.25, h], [w * 0.1, h * 0.6]]);
+        line(g, col(90, 60, 35), 3, w * 0.5, h * 0.2, w * 0.5, h * 0.9);
+    },
+    dock: (g, w, h) => {
+        fillRect(g, col(130, 90, 55), 0, 0, w, h, 2);
+        for (let i = 1; i < 4; i++) line(g, col(90, 60, 35), 2, 0, h * i / 4, w, h * i / 4);
+    },
+    whirlpool: (g, w, h) => {
+        g.strokeColor = col(60, 120, 170); g.lineWidth = 3;
+        for (let i = 0; i < 3; i++) { g.ellipse(w / 2, h / 2, w * (0.15 + 0.12 * i), h * (0.2 + 0.2 * i)); g.stroke(); }
+    },
+    pole: (g, w, h, s) => {
+        line(g, tintColor(s.tint === 'none' ? 'oolong' : s.tint), 6, w * 0.5, 0, w * 0.5, h);
+    },
+    splash: (g, w, h) => {
+        g.strokeColor = col(220, 240, 255, 220); g.lineWidth = 3;
+        for (let i = 0; i < 3; i++) { g.arc(w / 2, h, h * (0.3 + 0.2 * i), Math.PI * 1.1, Math.PI * 1.9, false); g.stroke(); }
+        fillCircle(g, col(230, 245, 255), w * 0.2, h * 0.6, 3);
+        fillCircle(g, col(230, 245, 255), w * 0.8, h * 0.6, 3);
+    },
     button: (g, w, h, s) => {
         fillRect(g, col(40, 40, 50), 0, 0, w, h, h * 0.3);
         fillRect(g, tintColor(s.tint === 'none' ? 'gold' : s.tint), w * 0.03, h * 0.08, w * 0.94, h * 0.84, h * 0.26);
