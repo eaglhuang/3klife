@@ -998,7 +998,7 @@
                 "id": "btnAcMode",
                 "widget": {
                   "left": "3%",
-                  "right": "3%",
+                  "right": "45%",
                   "top": "84%",
                   "bottom": "3%"
                 },
@@ -1008,6 +1008,32 @@
                     "type": "label",
                     "name": "AcModeLabel",
                     "id": "acModeLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcGuideReplay",
+                "id": "btnAcGuideReplay",
+                "widget": {
+                  "left": "57%",
+                  "right": "3%",
+                  "top": "84%",
+                  "bottom": "3%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcGuideReplayLabel",
+                    "id": "acGuideReplayLabel",
                     "widget": {
                       "left": "3%",
                       "right": "3%",

@@ -145,6 +145,24 @@ export function createAcademyFlowWireSuite(): TestSuite {
         assert.equals('阿米：訓練的方法', h.session.last!.texts.acGuideTitle);
     });
 
+    suite.test('重看導覽入口：略過後按「重看導覽」，導覽框回來、略過狀態清掉；導覽框開著時入口不顯示', async () => {
+        const h = await harness();
+        assert.isFalse(h.session.last!.actives.btnAcGuideReplay === true, '導覽框開著時不顯示入口');
+        h.clickers.btnAcGuideSkip();
+        await new Promise((r) => setTimeout(r, 0));
+        h.clickers.btnAcGuideSkip();
+        await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => setTimeout(r, 0));
+        assert.isTrue(h.port.record!.committed.academyGuide?.skipped === true);
+        assert.isTrue(h.session.last!.actives.btnAcGuideReplay === true && h.session.last!.enabled.btnAcGuideReplay === true, '略過後顯示入口');
+        assert.equals('ui.academy.flow.guide.replay', h.session.last!.texts.acGuideReplayLabel);
+        h.clickers.btnAcGuideReplay();
+        await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => setTimeout(r, 0));
+        assert.isTrue(h.session.last!.actives.acGuideBox, '重看後導覽框回來');
+        assert.isTrue(h.port.record!.committed.academyGuide?.skipped !== true);
+    });
+
     suite.test('阿米導覽：略過後存檔記 skipped，之後回合都不再出現', async () => {
         const h = await harness();
         h.clickers.btnAcGuideSkip();
