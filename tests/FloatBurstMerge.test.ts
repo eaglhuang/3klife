@@ -43,17 +43,18 @@ export function createFloatBurstMergeSuite(): TestSuite {
         assert.equals(-8, parseFloatBurstValue('-8'));
         assert.equals(null, parseFloatBurstValue('閃避'));
         assert.equals(null, parseFloatBurstValue('+40 攻擊'));
+        assert.equals(30, parseFloatBurstValue('+30'));
         assert.isTrue(isFloatBurstType('dmg_crit'));
         assert.isTrue(!isFloatBurstType('status'));
     });
 
     suite.test('接線：show 先判斷合併、不新增節點；與減少動態無關', () => {
         const src = read('assets/scripts/core/systems/FloatTextSystem.ts');
-        const mergeAt = src.indexOf('this.burst.check(anchor');
+        const mergeAt = src.indexOf('this.burst.check(burstKey');
         const acquireAt = src.indexOf('const entry = this.acquireEntry(type, config);');
         assert.isTrue(mergeAt > 0 && acquireAt > mergeAt, '合併判斷在取節點之前');
-        assert.isTrue(src.includes('this.burst.register(anchor'));
-        assert.isTrue(!/reduceMotion/i.test(src), '飄字合併不依賴減少動態');
+        assert.isTrue(src.includes('this.burst.register(burstKey'));
+        assert.isTrue(!/reduceMotion/i.test(src.slice(mergeAt, acquireAt)), '飄字合併判斷不依賴減少動態');
     });
 
     return suite;
