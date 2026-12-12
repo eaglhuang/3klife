@@ -19,6 +19,8 @@ export interface AcademyRivalDef {
     introKey: string;
     curve: Record<AcademyStatKey, AcademyRivalCurve>;
     lineKeys: Record<string, string>;
+    /** 台詞池（勝利 4／落敗 4／平手 2 句，鍵為 i18n 鍵）；畫面未接，純資料。 */
+    linePools?: Record<AcademyRivalOutcome, string[]>;
 }
 export interface AcademyRivalRules {
     schemaVersion: number;
