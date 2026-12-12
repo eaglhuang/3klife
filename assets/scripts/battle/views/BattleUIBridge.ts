@@ -77,6 +77,9 @@ import { BattleHighlightTracker, buildBattleHighlights } from '../../core/system
 import { BattleFeatsDirector } from './BattleFeatsDirector';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
+import { buildTacticTooltipRows, formatTacticTooltip } from '../../core/systems/TacticTooltipInfo';
+import { DEFAULT_BATTLE_SUPPORT_ROW } from '../../core/systems/BattleSupportRow';
+import type { CanonicalTacticDefinition } from '../../shared/SkillRuntimeContract';
 import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
@@ -2478,6 +2481,16 @@ export class BattleUIBridge {
       return;
     }
     this.ctx.unitRenderer?.showSkillPreview?.(entries);
+    if (isTactic) this._showTacticTooltip(ctrl.getTacticTooltipSource(ctrl.getPlayerSeedTacticDescriptor()?.tacticId ?? null));
+  }
+
+  /** 長按戰法補充說明：消耗、冷卻、命中範圍形狀、目標陣營，全從戰法庫讀（PROG-2-12025） */
+  private _showTacticTooltip(source: { def: CanonicalTacticDefinition; cost: number } | null): void {
+    if (!source) return;
+    const rows = buildTacticTooltipRows({ def: source.def, cost: source.cost, defaultCooldownTurns: DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns });
+    if (!rows.length) return;
+    const i18n = services().i18n;
+    this.ctx.deployRuntime?.showToast(formatTacticTooltip(rows, (key, ...args) => i18n.t(key, ...args.map(String))), 3);
   }
 
   private _onUltimateSkillSelected(data: { skillId?: string | null; ultimateId?: string | null }): void {

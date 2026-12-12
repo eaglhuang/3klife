@@ -54,8 +54,14 @@ export function academyAchievementFacts(snapshot: Readonly<AcademyStateSnapshot>
  * - chainCompletedCount：整條季事件連鎖的鏈段全數觸發才算 1 條（讀 eventChainTriggered）。
  * - 勁敵勝場、食堂季數：由流程在對應動作時寫進快照（rivalWinTurns、canteenSeasonsEaten）。
  * - 頓悟、賭一把大勝、校訓：快照已有欄位（缺值＝0，舊存檔相容），功能接線時由功能累加。
+ * - 家學層級：houseLevel 參數（結業後武將身上的層級）；詞條：affixIdsSeen（詞條功能接線時寫入）。
+ * - 彩圈（colorCircleLinks）不是 runCounter，由 academyAchievementFacts 讀 rainbowTotalCount 另行傳入。
  */
-export function academyRunCountersOf(snapshot: Readonly<AcademyStateSnapshot>): NonNullable<AcademyAchievementRecord['runCounters']> {
+export function academyRunCountersOf(
+    snapshot: Readonly<AcademyStateSnapshot>,
+    /** 家學層級在武將身上、不在快照：結業時由呼叫端算好傳入（缺省 0） */
+    houseLevel = 0,
+): NonNullable<AcademyAchievementRecord['runCounters']> {
     const done = new Set((snapshot.eventChainTriggered ?? []).map((t) => t.segmentId));
     const chainCompletedCount = getAcademyEventChains()
         .filter((chain) => chain.segments.length > 0 && chain.segments.every((seg) => done.has(seg.id))).length;
@@ -69,6 +75,8 @@ export function academyRunCountersOf(snapshot: Readonly<AcademyStateSnapshot>): 
         breakthroughCount: count(snapshot.breakthroughCount),
         gambleBigWinCount: count(snapshot.gambleBigWinCount),
         termThemeCount: listLen(snapshot.termThemeIds),
+        houseLearningLevel: count(houseLevel),
+        affixCollectCount: listLen(snapshot.affixIdsSeen),
     };
 }
 

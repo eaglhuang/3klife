@@ -315,6 +315,12 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.rainbowTotalCount !== undefined) {
         state.rainbowTotalCount = isFiniteNumber(state.rainbowTotalCount) ? Math.max(0, Math.floor(state.rainbowTotalCount)) : 0;
     }
+    // 成就計數用的清單：只留字串、去重；非陣列整欄丟掉（缺值＝0）
+    for (const key of ['termThemeIds', 'affixIdsSeen', 'canteenSeasonsEaten'] as const) {
+        const raw: unknown = state[key];
+        if (raw === undefined) continue;
+        state[key] = Array.isArray(raw) ? Array.from(new Set(raw.filter((v): v is string => typeof v === 'string'))) : [];
+    }
     // 演出資料壞掉只丟掉這一欄，不影響修業進度（PROG-2-11258）
     if (state.lastTrainFx && (!Array.isArray(state.lastTrainFx.mentorIds) || !Array.isArray(state.lastTrainFx.bondChanges))) delete state.lastTrainFx;
     return state;
