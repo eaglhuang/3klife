@@ -815,6 +815,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 其他例外（網路、存檔、程式錯誤）不露出例外字串，改顯示通用說法並把原因記進主控台。
      */
     private _failText(err: unknown, key: 'sess.err.action' | 'enroll.err.failed'): string {
+        // 被清談／事件擋住：講白話「請先完成清談或事件」，不顯示「操作失敗」
+        if (err instanceof AcademyActionError && err.message.startsWith('須先完成學府專屬互動')) return this._t('sess.blocked');
         if (err instanceof AcademyActionError) return this._t(key, err.message);
         console.warn('[AcademyFlow] 操作失敗', err);
         return this._t('sess.err.generic');
@@ -846,6 +848,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
+        // 出身天賦：額外技能提示數，加在第一個提示候選戰法上
+        const firstHint = admission.hintTacticIds?.[0];
+        if (firstHint && originTalent.perks.skillHintCount > 0) snap.academyHintCounts = { ...(snap.academyHintCounts ?? {}), [firstHint]: (snap.academyHintCounts?.[firstHint] ?? 0) + originTalent.perks.skillHintCount };
         if (this._courseBias && this.courseBiasAvailable()) snap.courseBiasStat = this._courseBias;
         const ancestors = this._ancestors as Set<string>;
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))

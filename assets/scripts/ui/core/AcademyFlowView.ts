@@ -654,7 +654,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcMode: idle,
         btnAcConfirm: true,
         btnAcInterrupt: true,
-        btnAcRest: idle && !blockedByGimmick,
+        // 被清談／事件擋住時按鈕仍可按：按下去由 Controller 跳明顯提示，避免玩家以為沒反應
+        btnAcRest: idle,
         btnAcSummerCamp: idle && !blockedByGimmick && summer.enabled,
     };
     const fills: Record<string, number> = { acEnergyFill: energyMax > 0 ? s.energy / energyMax : 0 };
@@ -669,7 +670,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         const aptText = grade ? t('sess.aptitude', grade) : '';
         texts[`acBias_${k}`] = biasText && aptText ? `${biasText} ${aptText}` : biasText || aptText;
         texts[`acTrainLabel_${k}`] = t('sess.train', statLabelText(lookup, k));
-        enabled[`btnAcTrain_${k}`] = idle && !blockedByGimmick;
+        enabled[`btnAcTrain_${k}`] = idle;
     }
 
     // 潁川專屬：事件抉擇、清談選牌、待收新牌

@@ -20,6 +20,7 @@ import {
     ORACLE_TOKEN_FREE_CAP,
 } from '../assets/scripts/core/systems/PlayerInventory';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -219,7 +220,7 @@ export function createSageOracleSuite(): TestSuite {
         collectLayoutIds(bonding.root, bondIds);
         assert.isTrue(bondIds.has('btnOpenOracle'), '結緣畫面有名士占卜入口');
 
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("'sage-oracle-screen'"));
         assert.isTrue(lobby.includes("buttonId: 'btnOpenOracle'"));
         for (const id of ['btnCloseOracle', 'btnPrevTarget', 'btnNextTarget', 'btnPrevSage', 'btnNextSage', 'btnDivine', 'btnPredict']) {

@@ -20,6 +20,7 @@ import { SEASON_DIGEST_TEXTS, buildDigestRows } from '../assets/scripts/ui/compo
 import { buildSeasonReportPanelRows, buildSeasonReportPanelTexts } from '../assets/scripts/core/systems/SeasonReportPanel';
 import type { QuarterlyBattleReportRow } from '../assets/scripts/core/systems/RetireReviewCopy';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 function general(id: string): GeneralConfig {
     return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, maxLifespan: 70, str: 50, int: 50, cha: 50, luk: 10 } as unknown as GeneralConfig;
 }
@@ -183,7 +184,7 @@ export function createSeasonDigestSuite(): TestSuite {
     });
 
     suite.test('決策彈窗不被吞：換季流程只動任務回報與市井奇遇，性格事件與血統里程碑照舊開', () => {
-        const scene = readSource('assets/scripts/ui/scenes/LobbyScene.ts');
+        const scene = readLobbySceneSources();
         const start = scene.indexOf('private async _onClickAdvanceSeason');
         const body = scene.slice(start, scene.indexOf('private async _applyGachaMentorJournal', start));
         // followUps 仍照舊開性格事件與血統里程碑；只有季報（市井奇遇）受 flow 控制
@@ -202,7 +203,7 @@ export function createSeasonDigestSuite(): TestSuite {
         assert.isTrue(panel.includes('UnreadDot') && panel.includes('this._dot.active'));
         assert.isTrue(panel.includes('digest?: () => SeasonDigestNote[]'), '紀要來源是可選的');
         assert.isTrue(panel.includes('requests.length > 0 || notes.length > 0'), '只有紀要時入口也要顯示');
-        const scene = readSource('assets/scripts/ui/scenes/LobbyScene.ts');
+        const scene = readLobbySceneSources();
         assert.isTrue(scene.includes('openDigest: (id) => { this._openChronicleFromDigest(id); }'));
         assert.isTrue(scene.includes('if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle)'), '快進與隔天登入也走信箱');
     });
