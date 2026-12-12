@@ -16,6 +16,20 @@
       "overflow": null
     },
     {
+      "id": "item-weather-wind",
+      "kind": "consumable",
+      "stack": { "mode": "stackable", "max": null },
+      "bind": "none",
+      "overflow": null
+    },
+    {
+      "id": "item-weather-rain",
+      "kind": "consumable",
+      "stack": { "mode": "stackable", "max": null },
+      "bind": "none",
+      "overflow": null
+    },
+    {
       "id": "ITEM_SHOP_STEEL_BLADE",
       "kind": "material",
       "stack": { "mode": "stackable", "max": null },

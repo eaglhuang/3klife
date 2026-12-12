@@ -1,14 +1,21 @@
 /**
- * AcademyHouseLearning.test.ts — 學府再入學「家學層級」純邏輯單元測試（功能開關預設關閉，不接畫面）
+ * AcademyHouseLearning.test.ts — 學府再入學「家學層級」純邏輯單元測試（功能已正式開啟；關閉開關時不給加成；不接畫面）
  */
 import { assert, TestSuite } from './TestRunner';
 import {
     ACADEMY_HOUSE_LEARNING_CONFIG,
+    accumulateHouseLearning,
     accumulateMentorBonds,
     accumulatedGratitude,
     appendGraduate,
     computeTitleCollectionBonus,
     greenPoolExtraCount,
+    houseLearningGain,
+    houseLearningLevel,
+    houseLearningUnlocks,
+    isHouseLearningUnlocked,
+    readHouseLearningState,
+    createHouseLearningState,
     inheritAcademyFactorsForReenroll,
     isHouseLearningEnabled,
     readGraduateHistory,
@@ -20,6 +27,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 const ON: AcademyHouseLearningConfig = { ...ACADEMY_HOUSE_LEARNING_CONFIG, enabled: true };
+const OFF: AcademyHouseLearningConfig = { ...ACADEMY_HOUSE_LEARNING_CONFIG, enabled: false };
 
 function rec(cohort: number, grade: 'S' | 'A' | 'B' | 'C', over: Partial<AcademyGraduateRecord> = {}): AcademyGraduateRecord {
     return {
@@ -36,22 +44,22 @@ function rec(cohort: number, grade: 'S' | 'A' | 'B' | 'C', over: Partial<Academy
 export function createAcademyHouseLearningSuite(): TestSuite {
     const suite = new TestSuite('AcademyHouseLearning (再入學家學層級)');
 
-    suite.test('功能開關預設關閉（JSON 與載入結果）', () => {
+    suite.test('功能開關正式開啟（JSON 與載入結果）', () => {
         const filePath = path.resolve(__dirname, '../assets/resources/data/academy-house-learning.json');
         const loaded = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        assert.equals(false, loaded.enabled);
-        assert.equals(false, isHouseLearningEnabled());
+        assert.equals(true, loaded.enabled);
+        assert.equals(true, isHouseLearningEnabled());
     });
 
     suite.test('關閉時所有套用函式都不給加成', () => {
         const hist = [rec(1, 'S', { factors: [{ color: 'blue', key: 'str', stars: 5 }], mentorBonds: { m1: 100 } })];
-        const r = inheritAcademyFactorsForReenroll({ rootSeedHex: 'seed', generalId: 'g1', cohort: 2, history: hist });
+        const r = inheritAcademyFactorsForReenroll({ rootSeedHex: 'seed', generalId: 'g1', cohort: 2, history: hist }, undefined, OFF);
         assert.equals(0, r.granted.length);
-        assert.equals(0, greenPoolExtraCount(hist));
-        const t = computeTitleCollectionBonus(hist, 'ACAD_YINGCHUAN');
+        assert.equals(0, greenPoolExtraCount(hist, OFF));
+        const t = computeTitleCollectionBonus(hist, 'ACAD_YINGCHUAN', OFF);
         assert.equals(false, t.courseBiasUnlocked);
         assert.equals(null, t.honorTitleId);
-        assert.equals(0, appendGraduate([], rec(1, 'S')).length);
+        assert.equals(0, appendGraduate([], rec(1, 'S'), OFF).length);
     });
 
     suite.test('歷屆紀錄只留最近 maxHistory 屆', () => {
@@ -123,7 +131,7 @@ export function createAcademyHouseLearningSuite(): TestSuite {
             rec(2, 'S', { mentorBonds: { m1: 100, m2: 100, m3: 100 } }),
         ];
         const on = accumulatedGratitude(hist, ON);
-        const off = accumulatedGratitude(hist, ACADEMY_HOUSE_LEARNING_CONFIG);
+        const off = accumulatedGratitude(hist, OFF);
         assert.equals(300, off.totalPoints);
         assert.equals(300, on.totalPoints); // 50+100 封頂 100，三位 = 300
         const mixed = accumulatedGratitude([rec(1, 'S', { mentorBonds: { m1: 80 } }), rec(2, 'S', { mentorBonds: { m1: 40 } })], ON);
@@ -148,6 +156,77 @@ export function createAcademyHouseLearningSuite(): TestSuite {
         assert.equals(1, greenPoolExtraCount([rec(1, 'S'), rec(2, 'A')], ON));
         assert.equals(0, greenPoolExtraCount([rec(1, 'C'), rec(2, 'B')], ON));
         assert.equals(0, greenPoolExtraCount([], ON));
+    });
+
+    suite.test('家學存檔：舊檔缺欄位、壞值都讀成零級預設', () => {
+        assert.equals(JSON.stringify(createHouseLearningState()), JSON.stringify(readHouseLearningState(undefined)));
+        assert.equals(JSON.stringify({ points: 0, graduations: 0 }), JSON.stringify(readHouseLearningState('x')));
+        const bad = readHouseLearningState({ points: -5, graduations: 'a' });
+        assert.equals(0, bad.points);
+        assert.equals(0, bad.graduations);
+        assert.equals(300, readHouseLearningState({ points: 9999, graduations: 2 }).points);
+        const st = accumulateHouseLearning(createHouseLearningState(), 'A');
+        assert.equals(JSON.stringify(st), JSON.stringify(readHouseLearningState(JSON.parse(JSON.stringify(st)))));
+    });
+
+    suite.test('結業累積家學點數：依評級、逐屆遞減、至少 1 點、封頂', () => {
+        assert.equals(30, houseLearningGain('S', 0));
+        assert.equals(27, houseLearningGain('S', 1));
+        assert.equals(24, houseLearningGain('S', 2)); // floor(30*0.81)
+        assert.equals(1, houseLearningGain('C', 80));
+        assert.equals(0, houseLearningGain('Z' as never, 0));
+        const s0 = createHouseLearningState();
+        const s1 = accumulateHouseLearning(s0, 'S');
+        assert.equals(30, s1.points);
+        assert.equals(1, s1.graduations);
+        assert.equals(0, s0.points); // 輸入不變
+        let st = s0;
+        for (let i = 0; i < 100; i++) st = accumulateHouseLearning(st, 'S');
+        assert.equals(300, st.points);
+        assert.equals(0, accumulateHouseLearning(s0, 'S', OFF).points);
+    });
+
+    suite.test('家學層級與解鎖內容：門檻、累加、只升不降', () => {
+        const lv = (points: number) => houseLearningLevel({ points, graduations: 1 });
+        assert.equals(0, lv(19));
+        assert.equals(1, lv(20));
+        assert.equals(2, lv(50));
+        assert.equals(3, lv(90));
+        assert.equals(4, lv(140));
+        assert.equals(5, lv(200));
+        assert.equals(0, houseLearningLevel({ points: 300, graduations: 1 }, OFF));
+        assert.equals(0, houseLearningUnlocks(0).length);
+        const u3 = houseLearningUnlocks(3);
+        assert.equals(true, u3.includes('history.view') && u3.includes('mentor.carry') && u3.includes('factor.reenroll') && u3.includes('course.bias'));
+        assert.equals(false, u3.includes('green.pool.extra'));
+        assert.equals(true, isHouseLearningUnlocked({ points: 200, graduations: 5 }, 'honor.title'));
+        assert.equals(false, isHouseLearningUnlocked({ points: 49, graduations: 3 }, 'mentor.carry'));
+        // 逐屆結業點數只增不減，層級不會下降
+        let st = createHouseLearningState();
+        let prev = 0;
+        for (const g of ['C', 'B', 'S', 'A', 'S', 'C'] as const) {
+            st = accumulateHouseLearning(st, g);
+            const l = houseLearningLevel(st);
+            assert.equals(true, l >= prev);
+            prev = l;
+        }
+    });
+
+    suite.test('多屆模擬：最差評級也到得了一級；10 屆 S 仍未滿級', () => {
+        let c = createHouseLearningState();
+        for (let i = 0; i < 4; i++) c = accumulateHouseLearning(c, 'C'); // 6+5+4+4=19
+        assert.equals(0, houseLearningLevel(c));
+        c = accumulateHouseLearning(c, 'C');
+        assert.equals(1, houseLearningLevel(c));
+        let s = createHouseLearningState();
+        for (let i = 0; i < 5; i++) s = accumulateHouseLearning(s, 'S');
+        assert.equals(true, houseLearningLevel(s) >= 3 && houseLearningLevel(s) <= 5);
+        for (let i = 0; i < 5; i++) s = accumulateHouseLearning(s, 'S');
+        assert.equals(190, s.points);
+        assert.equals(4, houseLearningLevel(s)); // 十屆全 S 也還沒滿級
+        for (let i = 0; i < 20; i++) s = accumulateHouseLearning(s, 'S');
+        assert.equals(true, s.points <= ACADEMY_HOUSE_LEARNING_CONFIG.house.pointsCap);
+        assert.equals(5, houseLearningLevel(s));
     });
 
     return suite;

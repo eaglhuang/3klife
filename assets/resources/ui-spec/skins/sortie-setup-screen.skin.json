@@ -11,13 +11,19 @@
     },
     "sortie.card.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 246
+      "color": "#17120c",
+      "alpha": 246,
+      "cornerRadius": 12,
+      "borderColor": "#8a6e1f",
+      "borderWidth": 2
     },
     "sortie.slot.bg": {
       "kind": "color-rect",
-      "color": "backgroundMid",
-      "alpha": 230
+      "color": "#1d1609",
+      "alpha": 240,
+      "cornerRadius": 10,
+      "borderColor": "#8a6e1f",
+      "borderWidth": 2
     },
     "sortie.button.bg": {
       "kind": "color-rect",
@@ -26,8 +32,11 @@
     },
     "sortie.button.confirm.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 220
+      "color": "#D4AF37",
+      "alpha": 220,
+      "cornerRadius": 10,
+      "borderColor": "#3a2b08",
+      "borderWidth": 2
     },
     "sortie.label.title": {
       "kind": "label-style",
@@ -58,27 +67,93 @@
     "sortie.label.meta": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 18,
-      "lineHeight": 24,
-      "color": "secondaryLight",
-      "overflow": "SHRINK"
+      "fontSize": 20,
+      "lineHeight": 26,
+      "color": "#b8ad94",
+      "overflow": "SHRINK",
+      "isBold": false
     },
     "sortie.label.body": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 30,
-      "color": "secondaryLight",
-      "overflow": "RESIZE_HEIGHT"
+      "color": "#d9d2bf",
+      "overflow": "CLAMP",
+      "isBold": false
     },
     "sortie.label.button": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
-      "lineHeight": 28,
-      "color": "secondaryLight",
+      "lineHeight": 30,
+      "color": "#f2e6bd",
       "overflow": "SHRINK",
       "isBold": true
+    },
+    "sortie.frame.gold": {
+      "kind": "color-rect",
+      "color": "#1a1408",
+      "alpha": 235,
+      "cornerRadius": 10,
+      "borderColor": "#8a6e1f",
+      "borderWidth": 2
+    },
+    "sortie.leader.frame": {
+      "kind": "color-rect",
+      "color": "#1a1408",
+      "alpha": 235,
+      "cornerRadius": 10,
+      "borderColor": "#d4af37",
+      "borderWidth": 3
+    },
+    "sortie.advisor.bg": {
+      "kind": "color-rect",
+      "color": "#120e07",
+      "alpha": 235,
+      "cornerRadius": 10,
+      "borderColor": "#6a5418",
+      "borderWidth": 2
+    },
+    "sortie.button.primary": {
+      "kind": "gradient-rect",
+      "gradient": {
+        "type": "linear",
+        "angle": 90,
+        "stops": [
+          {
+            "color": "#FFE088",
+            "offset": 0
+          },
+          {
+            "color": "#D4AF37",
+            "offset": 0.55
+          },
+          {
+            "color": "#8A6E1F",
+            "offset": 1
+          }
+        ]
+      },
+      "cornerRadius": 10,
+      "borderColor": "#3a2b08",
+      "borderWidth": 2
+    },
+    "sortie.button.secondary": {
+      "kind": "color-rect",
+      "color": "#2a2216",
+      "alpha": 240,
+      "cornerRadius": 10,
+      "borderColor": "#6a5418",
+      "borderWidth": 2
+    },
+    "sortie.button.tertiary": {
+      "kind": "color-rect",
+      "color": "#ffffff",
+      "alpha": 12,
+      "cornerRadius": 10,
+      "borderColor": "#2a2a3a",
+      "borderWidth": 2
     }
   }
 }

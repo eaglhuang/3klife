@@ -6,6 +6,7 @@
     {
       "id": "tactic-cavalry-shock",
       "displayName": "騎軍衝鋒",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [
         "rare",
@@ -47,6 +48,7 @@
     {
       "id": "tactic-spear-phalanx",
       "displayName": "長槍列陣",
+      "icon": "battle/action_icon_tactics",
       "category": "formation",
       "rarityAccess": [
         "common",
@@ -88,6 +90,7 @@
     {
       "id": "tactic-archer-volley",
       "displayName": "箭雨齊發",
+      "icon": "battle/action_icon_tactics",
       "category": "ranged",
       "rarityAccess": [
         "common",
@@ -128,6 +131,7 @@
     {
       "id": "tactic-fire-scheme",
       "displayName": "火計佈陣",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [
         "rare",
@@ -173,6 +177,7 @@
     {
       "id": "tactic-morale-rally",
       "displayName": "軍心鼓舞",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [
         "common",
@@ -215,6 +220,7 @@
     {
       "id": "tactic-river-ambush",
       "displayName": "水路伏擊",
+      "icon": "battle/action_icon_tactics",
       "category": "ambush",
       "rarityAccess": [
         "rare",
@@ -247,6 +253,7 @@
     {
       "id": "tactic-battle-roar",
       "displayName": "震軍怒喝",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [
         "epic",
@@ -287,6 +294,7 @@
     {
       "id": "tactic-dragon-pierce",
       "displayName": "龍魂突刺",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [
         "legendary",
@@ -326,6 +334,7 @@
     {
       "id": "tactic-insp-lance-thrust",
       "displayName": "長槍突刺",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -345,6 +354,7 @@
     {
       "id": "tactic-insp-cavalry-charge",
       "displayName": "騎兵衝鋒",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [],
       "preferredStats": [
@@ -364,6 +374,7 @@
     {
       "id": "tactic-insp-dragon-gall",
       "displayName": "龍膽",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -385,6 +396,7 @@
     {
       "id": "tactic-insp-zhao-spear",
       "displayName": "趙家槍法",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -404,6 +416,7 @@
     {
       "id": "tactic-insp-lone-rider",
       "displayName": "單騎破陣",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [],
       "preferredStats": [
@@ -422,6 +435,7 @@
     {
       "id": "tactic-insp-combo-attack",
       "displayName": "連擊",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -443,6 +457,7 @@
     {
       "id": "tactic-insp-haste",
       "displayName": "疾行",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -465,6 +480,7 @@
     {
       "id": "tactic-insp-shield",
       "displayName": "堅盾",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -487,6 +503,7 @@
     {
       "id": "tactic-insp-eight-array",
       "displayName": "八陣圖",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -508,6 +525,7 @@
     {
       "id": "tactic-insp-heal",
       "displayName": "醫療",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -528,6 +546,7 @@
     {
       "id": "tactic-insp-inspire",
       "displayName": "鼓舞",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -550,6 +569,7 @@
     {
       "id": "tactic-insp-slow",
       "displayName": "緩速",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -571,6 +591,7 @@
     {
       "id": "tactic-insp-taunt",
       "displayName": "挑釁",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -592,6 +613,7 @@
     {
       "id": "tactic-insp-sworn-fury",
       "displayName": "結義之怒",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [],
       "preferredStats": [
@@ -611,6 +633,7 @@
     {
       "id": "tactic-insp-wei-might",
       "displayName": "威震華夏",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -632,6 +655,7 @@
     {
       "id": "tactic-insp-empty-fort",
       "displayName": "空城計",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -650,6 +674,7 @@
     {
       "id": "tactic-insp-fire-attack",
       "displayName": "火攻",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -669,6 +694,7 @@
     {
       "id": "tactic-insp-red-cliff",
       "displayName": "赤壁烈焰",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -688,6 +714,7 @@
     {
       "id": "tactic-insp-chain-link",
       "displayName": "連環計",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -709,6 +736,7 @@
     {
       "id": "tactic-insp-night-raid",
       "displayName": "夜襲",
+      "icon": "battle/action_icon_tactics",
       "category": "ambush",
       "rarityAccess": [],
       "preferredStats": [
@@ -730,6 +758,7 @@
     {
       "id": "tactic-tpl-cao-cao-tactics",
       "displayName": "兵不厭詐",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -749,6 +778,7 @@
     {
       "id": "tactic-tpl-cao-cao-ult-control",
       "displayName": "挾天子令",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -766,6 +796,7 @@
     {
       "id": "tactic-tpl-liu-bei-rally",
       "displayName": "仁德號召",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -785,6 +816,7 @@
     {
       "id": "tactic-tpl-liu-bei-reset",
       "displayName": "漢室餘暉",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -802,6 +834,7 @@
     {
       "id": "tactic-tpl-sun-quan-tide",
       "displayName": "江潮列陣",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -819,6 +852,7 @@
     {
       "id": "tactic-tpl-zhuge-liang-storm",
       "displayName": "諸葛風暴",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -836,6 +870,7 @@
     {
       "id": "tactic-tpl-guan-yu-slash",
       "displayName": "月牙刀斬",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -853,6 +888,7 @@
     {
       "id": "tactic-tpl-zhang-fei-roar",
       "displayName": "震軍怒喝",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -870,6 +906,7 @@
     {
       "id": "tactic-tpl-zhao-yun-immortal",
       "displayName": "白馬銀槍·不滅",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -887,6 +924,7 @@
     {
       "id": "tactic-tpl-lu-bu-rampage",
       "displayName": "天下無雙",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -904,6 +942,7 @@
     {
       "id": "tactic-tpl-sima-yi-shadow",
       "displayName": "司馬影策",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -921,6 +960,7 @@
     {
       "id": "tactic-tpl-sow-discord",
       "displayName": "離間",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -940,6 +980,7 @@
     {
       "id": "tactic-tpl-you-qi-counter",
       "displayName": "游騎反擊",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -959,6 +1000,7 @@
     {
       "id": "tactic-tpl-sun-ce-conqueror",
       "displayName": "小霸王之威",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -976,6 +1018,7 @@
     {
       "id": "tactic-tpl-tally-hundred-steps",
       "displayName": "百步穿楊",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -995,6 +1038,7 @@
     {
       "id": "tactic-tpl-tally-fire-god-hunt",
       "displayName": "火神狩獵",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -1012,6 +1056,7 @@
     {
       "id": "tactic-tpl-tally-changban-root",
       "displayName": "長坂雄咆",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -1028,6 +1073,7 @@
     {
       "id": "tactic-tpl-guo-jia-foresight",
       "displayName": "鬼謀先機",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -1045,6 +1091,7 @@
     {
       "id": "tactic-tpl-tally-link",
       "displayName": "連環同傷",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -1064,6 +1111,7 @@
     {
       "id": "tactic-tpl-tally-changban-push",
       "displayName": "長坂震退",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -1080,6 +1128,7 @@
     {
       "id": "tactic-tpl-xiahou-dun-eye-devour",
       "displayName": "拔矢啖睛",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -1099,6 +1148,7 @@
     {
       "id": "tactic-tpl-tally-poison-arrow",
       "displayName": "毒箭",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -1118,6 +1168,7 @@
     {
       "id": "tactic-tpl-cao-cao-revelry",
       "displayName": "對酒當歌",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -1134,6 +1185,7 @@
     {
       "id": "tactic-tpl-cao-zhi-verse",
       "displayName": "七步成章",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -1151,6 +1203,7 @@
     {
       "id": "tactic-tpl-tally-counter-weak",
       "displayName": "幼麒反擊",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -1170,6 +1223,7 @@
     {
       "id": "tactic-tpl-tally-defense-pierce",
       "displayName": "陷陣破甲",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -1189,6 +1243,7 @@
     {
       "id": "tactic-tpl-wei-zhen-reset",
       "displayName": "威震再戰",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -1206,6 +1261,7 @@
     {
       "id": "tactic-tpl-zhang-he-adaptive-camp",
       "displayName": "巧變連營",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -1223,6 +1279,7 @@
     {
       "id": "tactic-tpl-diao-chan-charm",
       "displayName": "閉月傾城",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -1240,6 +1297,7 @@
     {
       "id": "tactic-summon-militia",
       "displayName": "召喚民兵",
+      "icon": "battle/action_icon_tactics",
       "category": "summon",
       "rarityAccess": [],
       "preferredStats": [

@@ -46,29 +46,45 @@ export class BattleSkillTargetSelector {
     }
   }
 
+  /**
+   * 放招前預覽（唯讀）：回傳「照這個 request 現在施放」會命中的格子，與 selectTargets 同一套判定。
+   * 範圍型（九宮格／鄰格）回範圍內全部棋盤格（含空格，畫命中圈）；其餘模式回命中單位所在格。
+   * request 沒指定游標格／單位時，單點與範圍型回空陣列（還沒瞄準就不亮格）。
+   */
   public selectPreviewCells(
     request: BattleSkillRequest,
     profile: BattleSkillProfile,
     context: BattleSkillExecutionContext,
   ): BattleSkillCellRef[] {
-    const casterFaction = this.resolveCasterFaction(request);
+    const mode = profile.targetMode;
+    const aimed = !!request.targetUnitUid || !!this.parseTileId(request.targetTileId);
+    const needsAim = mode === BattleSkillTargetMode.EnemySingle
+      || mode === BattleSkillTargetMode.Line
+      || mode === BattleSkillTargetMode.Fan
+      || mode === BattleSkillTargetMode.Tile
+      || mode === BattleSkillTargetMode.Area
+      || mode === BattleSkillTargetMode.AdjacentTiles;
+    if (needsAim && !aimed) return [];
 
-    if ([
-      BattleSkillTargetMode.Self,
-      BattleSkillTargetMode.AllySingle,
-      BattleSkillTargetMode.AllyAll,
-      BattleSkillTargetMode.EnemyAll,
-      BattleSkillTargetMode.EnemySingle,
-      BattleSkillTargetMode.Line,
-      BattleSkillTargetMode.Fan,
-    ].includes(profile.targetMode)) {
-      if ([BattleSkillTargetMode.Self, BattleSkillTargetMode.AllySingle, BattleSkillTargetMode.AllyAll].includes(profile.targetMode)) {
-        return context.getFactionUnits(casterFaction).map((unit) => ({ lane: unit.lane, depth: unit.depth }));
+    if (mode === BattleSkillTargetMode.Area || mode === BattleSkillTargetMode.AdjacentTiles) {
+      const tile = this.parseTileId(request.targetTileId);
+      if (tile) {
+        const radius = profile.areaRadius ?? 1;
+        const excludeCenter = mode === BattleSkillTargetMode.AdjacentTiles && (profile.excludeCenter ?? true);
+        return context.getBoardCells().filter((cell) => {
+          const laneDelta = Math.abs(cell.lane - tile.lane);
+          const depthDelta = Math.abs(cell.depth - tile.depth);
+          if (Math.max(laneDelta, depthDelta) > radius) return false;
+          return !(excludeCenter && laneDelta === 0 && depthDelta === 0);
+        });
       }
-      return context.getOpposingUnits(casterFaction).map((unit) => ({ lane: unit.lane, depth: unit.depth }));
+    }
+    if (mode === BattleSkillTargetMode.Tile) {
+      const tile = this.parseTileId(request.targetTileId);
+      if (tile) return context.getBoardCells().filter((cell) => cell.lane === tile.lane && cell.depth === tile.depth);
     }
 
-    return context.getBoardCells();
+    return this.selectTargets(request, profile, context).map((unit) => ({ lane: unit.lane, depth: unit.depth }));
   }
 
   /**

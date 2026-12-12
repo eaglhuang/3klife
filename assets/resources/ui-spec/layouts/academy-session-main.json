@@ -338,6 +338,32 @@
                 "styleSlot": "academy.ux.label.noticeSmall"
               },
               {
+                "type": "panel",
+                "name": "AcHintBubble",
+                "id": "acHintBubble",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "85%",
+                  "bottom": "9.5%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcHintText",
+                    "id": "acHintText",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 12,
+                      "right": 12
+                    },
+                    "height": 28,
+                    "styleSlot": "academy.ux.label.noticeSmall"
+                  }
+                ]
+              },
+              {
                 "type": "label",
                 "name": "AcLineBubble",
                 "id": "acLineBubble",
