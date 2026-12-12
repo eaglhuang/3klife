@@ -6,9 +6,9 @@
  * 節點數與名冊人數無關：捲動時只換掉池中節點的資料，不新建節點（§15-13）。
  * 不可出戰者頭像灰階；點了回傳 id 與 false，由呼叫端顯示原因（§10.2）。
  */
-import { Color, Label, Node, Sprite, UITransform, Vec3, EventTouch } from 'cc';
-import { loadGeneralAvatar } from './GeneralAvatarLoader';
-import { computeStripWindow, clampStripScroll } from './SortieRosterStripWindow';
+import { Color, Graphics, Label, Node, Sprite, UITransform, Vec3, EventTouch } from 'cc';
+import { loadGeneralAvatar, generalGenderOf } from './GeneralAvatarLoader';
+import { computeStripWindow, clampStripScroll, stripFrameRgb } from './SortieRosterStripWindow';
 import type { SortieStripCell } from './SortieSetupController';
 
 const CELL_WIDTH = 120;
@@ -20,10 +20,17 @@ const WHITE = new Color(255, 255, 255, 255);
 const NEW_COLOR = new Color(229, 71, 47, 255);
 /** 拖曳超過這個距離才算捲動，否則視為點擊 */
 const TAP_SLOP = 8;
+/** 頭像框粗細與外擴（女粉紅、男淺藍） */
+const FRAME_WIDTH = 3;
+const FRAME_PAD = 2;
 
 interface StripCellNode {
     root: Node;
     avatar: Sprite;
+    /** 性別框（單一 Graphics，只在顏色改變時重畫，不為每格建圖） */
+    frame: Graphics;
+    /** 框目前的顏色鍵（r,g,b），相同就不重畫 */
+    frameKey: string;
     name: Label;
     badge: Label;
     reason: Label;
@@ -75,6 +82,8 @@ export class SortieRosterStrip {
     releaseAvatars(): void {
         for (const cell of this._pool) {
             cell.avatar.spriteFrame = null;
+            cell.frame.clear();
+            cell.frameKey = '';
             cell.boundId = null;
         }
     }
@@ -123,9 +132,28 @@ export class SortieRosterStrip {
         cell.boundId = data.id;
         cell.avatar.spriteFrame = null;
         const id = data.id;
+        // 先畫預設（男）框，查到性別再換；性別查詢走快取的索引，不重複讀檔
+        this._paintFrame(cell, undefined);
+        void generalGenderOf(id).then((gender) => {
+            if (cell.boundId === id) this._paintFrame(cell, gender);
+        }).catch(() => undefined);
         void loadGeneralAvatar(id).then((frame) => {
             if (frame && cell.boundId === id) cell.avatar.spriteFrame = frame;
         });
+    }
+
+    private _paintFrame(cell: StripCellNode, gender: string | undefined): void {
+        const rgb = stripFrameRgb(gender);
+        const key = `${rgb.r},${rgb.g},${rgb.b}`;
+        if (cell.frameKey === key) return;
+        cell.frameKey = key;
+        const half = AVATAR_SIZE / 2 + FRAME_PAD;
+        const g = cell.frame;
+        g.clear();
+        g.strokeColor = new Color(rgb.r, rgb.g, rgb.b, 255);
+        g.lineWidth = FRAME_WIDTH;
+        g.rect(-half, -half, half * 2, half * 2);
+        g.stroke();
     }
 
     private _createCell(): StripCellNode {
@@ -142,12 +170,19 @@ export class SortieRosterStrip {
         const avatar = avatarNode.addComponent(Sprite);
         avatar.sizeMode = Sprite.SizeMode.CUSTOM;
 
+        const frameNode = new Node('Frame');
+        frameNode.layer = root.layer;
+        frameNode.addComponent(UITransform).setContentSize(AVATAR_SIZE + FRAME_PAD * 2, AVATAR_SIZE + FRAME_PAD * 2);
+        frameNode.setPosition(avatarNode.position);
+        frameNode.parent = root;
+        const frame = frameNode.addComponent(Graphics);
+
         const name = this._label(root, 'Name', 16, 0, -CELL_HEIGHT / 2 + 40);
         const badge = this._label(root, 'New', 14, -CELL_WIDTH / 2 + 18, CELL_HEIGHT / 2 - 12);
         const reason = this._label(root, 'Reason', 12, 0, -CELL_HEIGHT / 2 + 14);
         reason.overflow = Label.Overflow.SHRINK;
 
-        return { root, avatar, name, badge, reason, boundId: null };
+        return { root, avatar, frame, frameKey: '', name, badge, reason, boundId: null };
     }
 
     private _label(parent: Node, name: string, size: number, x: number, y: number): Label {
