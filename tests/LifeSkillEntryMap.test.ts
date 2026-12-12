@@ -64,7 +64,7 @@ export function createLifeSkillEntryMapSuite(): TestSuite {
         assert.equals(10, b1.length);
         assert.isTrue(b1.every((e) => e.wired));
         const sceneIds = new Set(scenes.map((s) => s.id));
-        for (const e of listSkillEntries()) if (!e.wired) assert.isTrue(e.pendingReason === 'scene_not_in_street' && !sceneIds.has(e.spotId) || e.batch > 3, `${e.skillId} 未接線原因不明`);
+        for (const e of listSkillEntries()) if (!e.wired) assert.isTrue(e.pendingReason === 'scene_not_in_street' && !sceneIds.has(e.spotId) || e.batch > 4, `${e.skillId} 未接線原因不明`);
         for (const e of listSkillEntries()) assert.isTrue(e.batch >= 1 && e.batch <= 5);
     });
 
