@@ -17,6 +17,8 @@ export interface SfxThrottleConfig {
   maxPerSecond: number;
   perClipMaxPerSecond: Record<string, number>;
   exemptClips: string[];
+  /** 不做同 clip 合併窗（每一聲都播）；仍受 exemptClips 以外的上限規則約束。例：爆擊、武將受擊。 */
+  noMergeClips: string[];
 }
 
 export const DEFAULT_SFX_THROTTLE: SfxThrottleConfig = {
@@ -24,6 +26,7 @@ export const DEFAULT_SFX_THROTTLE: SfxThrottleConfig = {
   maxPerSecond: 16,
   perClipMaxPerSecond: { footstep: 6 },
   exemptClips: [],
+  noMergeClips: [],
 };
 
 function finiteNonNegative(v: unknown, fallback: number): number {
@@ -33,7 +36,7 @@ function finiteNonNegative(v: unknown, fallback: number): number {
 /** 讀設定檔內容；欄位缺漏或格式不對就用預設值，不丟例外。 */
 export function parseSfxThrottleConfig(raw: unknown): SfxThrottleConfig {
   const src = (raw && typeof raw === 'object' ? (raw as Record<string, unknown>).sfxThrottle : null) as Record<string, unknown> | null;
-  if (!src || typeof src !== 'object') return { ...DEFAULT_SFX_THROTTLE, perClipMaxPerSecond: { ...DEFAULT_SFX_THROTTLE.perClipMaxPerSecond } };
+  if (!src || typeof src !== 'object') return { ...DEFAULT_SFX_THROTTLE, perClipMaxPerSecond: { ...DEFAULT_SFX_THROTTLE.perClipMaxPerSecond }, noMergeClips: [] };
   const perClip: Record<string, number> = {};
   const rawPer = src.perClipMaxPerSecond;
   if (rawPer && typeof rawPer === 'object') {
@@ -49,6 +52,7 @@ export function parseSfxThrottleConfig(raw: unknown): SfxThrottleConfig {
     maxPerSecond: finiteNonNegative(src.maxPerSecond, DEFAULT_SFX_THROTTLE.maxPerSecond),
     perClipMaxPerSecond: perClip,
     exemptClips: exempt,
+    noMergeClips: Array.isArray(src.noMergeClips) ? src.noMergeClips.filter((c): c is string => typeof c === 'string') : [],
   };
 }
 
@@ -65,7 +69,8 @@ export class SfxThrottle {
   public allow(clip: string, nowMs: number): boolean {
     const cfg = this.config;
     const last = this.lastByClip.get(clip);
-    if (last !== undefined && nowMs - last >= 0 && nowMs - last < cfg.sameClipWindowMs) return false;
+    const noMerge = cfg.noMergeClips.includes(clip);
+    if (!noMerge && last !== undefined && nowMs - last >= 0 && nowMs - last < cfg.sameClipWindowMs) return false;
 
     const exempt = cfg.exemptClips.includes(clip);
     const since = nowMs - 1000;
