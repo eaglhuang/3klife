@@ -16,6 +16,7 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyEventChain';
 
 const CHAINS = chains.chains as unknown as readonly AcademyEventChainDef[];
+const SEASONS_PER_YEAR = 4;
 const LOCALES: Readonly<Record<string, Record<string, string>>> = { zhTW, zhCN, en, ja };
 
 export function createAcademyEventChainSuite(): TestSuite {
@@ -94,12 +95,41 @@ export function createAcademyEventChainSuite(): TestSuite {
         for (const chain of CHAINS.filter((c) => (c.prerequisiteEventIds ?? []).length > 0)) {
             const first = chain.segments[0];
             const sameSeason = first.season;
-            assert.isTrue(!availableAcademyChainEvents([], sameSeason).some((e) => e.chainId === chain.id), `${chain.id} 前置未發生不該出`);
+            assert.isTrue(!availableAcademyChainEvents([], sameSeason, []).some((e) => e.chainId === chain.id), `${chain.id} 前置未發生不該出`);
             assert.isTrue(!availableAcademyChainEvents([], sameSeason, ['SE_NOT_HAPPENED']).some((e) => e.chainId === chain.id), `${chain.id} 無關事件不該出`);
             const met = availableAcademyChainEvents([], sameSeason, chain.prerequisiteEventIds);
             assert.equals(first.id, met.find((e) => e.chainId === chain.id)!.id, `${chain.id} 前置發生後應開頭`);
         }
     });
+    suite.test('續段不重查前置：前置條件只擋第 1 段，第 1 段已觸發後不論歷史傳什麼都能接下一段', () => {
+        for (const chain of CHAINS.filter((c) => (c.prerequisiteEventIds ?? []).length > 0 && c.segments.length >= 2)) {
+            const [seg0, seg1] = chain.segments;
+            const gap = seg1.minSeasonGap ?? 1;
+            let at = gap;
+            while (at % SEASONS_PER_YEAR !== seg1.season) at++;
+            const done = [{ segmentId: seg0.id, seasonIndex: 0 }];
+            for (const history of [undefined, [], ['SE_NOT_HAPPENED']]) {
+                const got = availableAcademyChainEvents(done, at, history).find((e) => e.chainId === chain.id);
+                assert.equals(seg1.id, got?.id ?? '', `${chain.id} 續段應出現（歷史=${JSON.stringify(history)}）`);
+            }
+        }
+    });
+
+    suite.test('舊存檔沒有季事件歷史（undefined）：前置視為已滿足，連鎖第 1 段照常開頭', () => {
+        for (const chain of CHAINS.filter((c) => (c.prerequisiteEventIds ?? []).length > 0)) {
+            const first = chain.segments[0];
+            const got = availableAcademyChainEvents([], first.season).find((e) => e.chainId === chain.id);
+            assert.equals(first.id, got?.id ?? '', `${chain.id} 舊檔應能開頭`);
+        }
+    });
+
+    suite.test('新局（歷史為空陣列）前置仍生效：沒發生就不開頭', () => {
+        for (const chain of CHAINS.filter((c) => (c.prerequisiteEventIds ?? []).length > 0)) {
+            const first = chain.segments[0];
+            assert.isTrue(!availableAcademyChainEvents([], first.season, []).some((e) => e.chainId === chain.id), `${chain.id} 新局不該出`);
+        }
+    });
+
     suite.test('春天救貓、秋天貓帶同伴回來：第 2 段要等到秋季且隔足季數', () => {
         const done = [{ segmentId: 'CAT_1', seasonIndex: 0 }];
         assert.isTrue(!availableAcademyChainEvents(done, 1).some((e) => e.id === 'CAT_2'), '夏季不該出');

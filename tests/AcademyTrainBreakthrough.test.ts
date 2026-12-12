@@ -8,10 +8,12 @@ import {
     combineGrowthMultiplierPct,
     trainBreakthroughChance,
     trainBreakthroughLine,
+    trainBreakthroughStatLines,
     rollBreakthrough,
     type AcademyBreakthroughLang,
     type AcademyBreakthroughState,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainBreakthrough';
+import { ACADEMY_STAT_KEYS } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const LANGS: readonly AcademyBreakthroughLang[] = ['zh-TW', 'zh-CN', 'ja', 'en'];
 const CJK = /[一-鿿]/;
@@ -125,6 +127,24 @@ export function createAcademyTrainBreakthroughSuite(): TestSuite {
 
     suite.test('種子為空會丟錯，不默默改用預設種子', () => {
         assert.throws(() => rollBreakthrough(MAX_STATE, ''));
+    });
+
+    suite.test('屬性台詞：五種屬性各 3 句，四語系都有，en 不含中文字，同屬性句子彼此不重複', () => {
+        for (const stat of ACADEMY_STAT_KEYS) {
+            for (const lang of LANGS) {
+                const lines = trainBreakthroughStatLines(stat, lang);
+                assert.equals(3, lines.length, `${stat}/${lang} 應為 3 句`);
+                for (const line of lines) {
+                    assert.isTrue(line.length > 0, `${stat}/${lang} 不可為空句`);
+                }
+                assert.equals(3, new Set(lines).size, `${stat}/${lang} 句子不可重複`);
+            }
+            const en = trainBreakthroughStatLines(stat, 'en');
+            for (const line of en) {
+                assert.isFalse(CJK.test(line), `${stat} en 不可用中文佔位`);
+            }
+            assert.notEquals(trainBreakthroughStatLines(stat, 'zh-TW')[0], trainBreakthroughStatLines(stat, 'en')[0]);
+        }
     });
 
     return suite;
