@@ -444,6 +444,7 @@ import { AnnualRankingManager } from '../../core/systems/annual_ranking/AnnualRa
 import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/AnnualRankingTypes';
 
 import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, EXPERT_VIEW_NODE_NAME, EXPERT_VIEW_ON_LINE, EXPERT_VIEW_OFF_LINE, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike, DUPLICATE_HERO_PORTRAIT_SPEC } from './lobby/LobbyConstants';
+import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 const { ccclass } = _decorator;
@@ -669,12 +670,14 @@ export class LobbyScene extends Component {
     private _domestic: DomesticPanelController | null = null;
     private _lobbyHub: LobbyHub | null = null;
     private _oracleHost: UIScreenPreviewHost | null = null;
-    private _retireReviewHost: UIScreenPreviewHost | null = null;
-    private _spiritCodexHost: UIScreenPreviewHost | null = null;
-    private _ultimateCodex: UltimateCodexController<UIScreenPreviewHost> | null = null;
-    /** 英靈圖鑑目前列出的卡（與列上「詳情」按鈕同序） */
-    private _spiritCodexShown: SpiritCard[] = [];
-    private _spiritCardDetailHost: UIScreenPreviewHost | null = null;
+    /** Codex panels (retire review, spirit codex, ultimate codex) live in lobby/LobbyCodexPanels.ts */
+    private readonly _codex = new LobbyCodexPanels({
+        mountPreviewScreenHost: (hostName, screenId, bindings, retain) => this._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+        bringNodeToFront: (node) => this._bringNodeToFront(node),
+        showNotOpenYet: () => this._showNotOpenYet(),
+        generals: () => this._generals,
+        addSessionUnsubscriber: (unsubscribe) => { this._sessionEventUnsubscribers.push(unsubscribe); },
+    });
     private _oracle: SageOracleController | null = null;
     private _prisonerHost: UIScreenPreviewHost | null = null;
     private _daughterRouteHost: UIScreenPreviewHost | null = null;
@@ -6553,7 +6556,7 @@ export class LobbyScene extends Component {
             this._battleReviewHost,
             this._tournamentHost,
             this._extremeTaskHost,
-            this._spiritCodexHost,
+            this._codex.spiritCodexHost,
             this._warehouseHost,
             this._recruitHost,
             this._scoutPanelHost,
@@ -6576,7 +6579,7 @@ export class LobbyScene extends Component {
             ...this._secondaryOverlayHosts(),
             this._mentorCardHost,
             this._records.galleryHost,
-            this._spiritCardDetailHost,
+            this._codex.spiritCardDetailHost,
             this._spiritFamilyOverviewHost,
             this._deckSelect?.host,
             this._leadSelect?.host,
@@ -6606,7 +6609,7 @@ export class LobbyScene extends Component {
         this._journalHubReturn = false;
         this._seasonPassPanel?.setOpen(false);
         this._clanShrine?.setOpen(false);
-        this._ultimateCodex?.close();
+        this._codex.closeUltimateCodex();
     }
 
     /** 招賢館官職門檻：大廳選單與內政畫面入口共用 recruitHallAccess；擋下時提示並回傳 false */
@@ -7659,117 +7662,35 @@ export class LobbyScene extends Component {
         }
     }
 
-    /**
-     * 退役回顧面板：以 UCUF JSON（retire-review-screen）執行期組裝。退役成功後名冊發出開啟事件，
-     * 這裡用退役前的武將快照組文字；文字組句在 RetireReviewController（純邏輯），這裡只綁按鈕、套 view。
-     */
     private async _mountRetireReview(): Promise<void> {
-        this._retireReviewHost = await this._mountPreviewScreenHost('RetireReviewHost', 'retire-review-screen', [
-            { buttonId: 'btnCloseRetire', handler: () => { this._closeRetireReview(); } },
-        ]);
-        this._sessionEventUnsubscribers.push(
-            services().event.on(RETIRE_REVIEW_OPEN_EVENT, (payload?: unknown) => {
-                const general = (payload as RetireReviewOpenPayload | undefined)?.general;
-                if (general) {
-                    this._openRetireReview(general);
-                }
-            }),
-        );
+        await this._codex.mountRetireReview();
     }
 
     private _openRetireReview(general: GeneralConfig): void {
-        const host = this._retireReviewHost;
-        const binder = host?.binder;
-        if (!host || !binder) {
-            return;
-        }
-        const lookup = withRetireReviewFallback((key, ...args) => services().i18n.t(key, ...args));
-        applyFlowView(binder, { texts: buildRetireReviewTexts(general, lookup), actives: {}, enabled: {} });
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
+        this._codex.openRetireReview(general);
     }
 
-    /**
-     * 英靈圖鑑（PROG-2-0803）：以 UCUF JSON（spirit-codex-screen）組裝，從季度 HUD 的「英靈」鈕開啟。
-     * 英靈卡從歸檔層讀取（異步），列表文字在 SpiritCodexController（純邏輯）。
-     */
     private async _mountSpiritCodex(): Promise<void> {
-        const detailButtons: ScreenButtonBinding[] = Array.from({ length: SPIRIT_CODEX_MAX_ROWS }, (_, index) => ({
-            buttonId: `btnSpiritDetail${index}`,
-            handler: () => { this._openSpiritCardDetail(index); },
-        }));
-        this._spiritCodexHost = await this._mountPreviewScreenHost('SpiritCodexHost', 'spirit-codex-screen', [
-            { buttonId: 'btnCloseSpiritCodex', handler: () => { this._closeSpiritCodex(); } },
-            ...detailButtons,
-        ]);
-        this._spiritCardDetailHost = await this._mountPreviewScreenHost('SpiritCardDetailHost', SPIRIT_TALLY_DETAIL_SCREEN_ID, [
-            { buttonId: 'btnCloseSpiritCardDetail', handler: () => { this._closeSpiritCardDetail(); } },
-        ]);
+        await this._codex.mountSpiritCodex();
     }
 
-    /** 奧義圖鑑（ULT-16）：列出已解鎖奧義，資料由 buildUltimateCodex 組出（純邏輯）；入口待定，目前只有開關方法。 */
     private async _mountUltimateCodex(): Promise<void> {
-        this._ultimateCodex = new UltimateCodexController<UIScreenPreviewHost>({
-            mountHost: (bindings) => this._mountPreviewScreenHost('UltimateCodexHost', 'ultimate-codex-screen', bindings),
-            generals: () => this._generals,
-            lookup: (key: string, ...args: string[]): string => services().i18n.t(key, ...args),
-            bringToFront: (host) => this._bringNodeToFront(host.node),
-        });
-        await this._ultimateCodex.mount();
+        await this._codex.mountUltimateCodex();
     }
 
     private _openUltimateCodex(): void {
-        this._ultimateCodex?.open();
+        this._codex.openUltimateCodex();
     }
 
     private async _openSpiritCodex(): Promise<void> {
-        const host = this._spiritCodexHost;
-        const binder = host?.binder;
-        if (!host || !binder) {
-            this._showNotOpenYet();
-            return;
-        }
-        const cards = (await services().legacy?.getArchiver().getAllSpiritCards()) ?? [];
-        const lookup = withSpiritCodexFallback((key, ...args) => services().i18n.t(key, ...args));
-        this._spiritCodexShown = spiritRelicsNewestFirst(cards).slice(0, SPIRIT_CODEX_MAX_ROWS);
-        const { actives, enabled } = spiritCodexDetailButtonStates(this._spiritCodexShown.length);
-        applyFlowView(binder, { texts: buildSpiritCodexTexts(cards, lookup), actives, enabled });
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
+        await this._codex.openSpiritCodex();
     }
 
-    private _closeSpiritCodex(): void {
-        if (this._spiritCodexHost) {
-            this._spiritCodexHost.node.active = false;
-        }
-    }
 
-    /** 英靈卡詳情（DUP-02）：從圖鑑列上的「詳情」按鈕開啟；血脈灌注按鈕只在正式英靈卡上可點 */
-    private _openSpiritCardDetail(index: number): void {
-        const host = this._spiritCardDetailHost;
-        const binder = host?.binder;
-        const card = this._spiritCodexShown[index];
-        if (!host || !binder || !card) {
-            return;
-        }
-        const lookup = withSpiritCardDetailFallback((key, ...args) => services().i18n.t(key, ...args));
-        // SPV-04: fill the tally / elite troop columns with the tally produced by the same general
-        const view = spiritTallyChainView(card, Object.values(services().session.tallyCards), buildTallyCardCatalog().values(), lookup);
-        applyFlowView(binder, { texts: view.texts, actives: {}, enabled: { btnInfuseSpiritCard: view.infuseEnabled } });
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-    }
 
-    private _closeSpiritCardDetail(): void {
-        if (this._spiritCardDetailHost) {
-            this._spiritCardDetailHost.node.active = false;
-        }
-    }
 
     private _closeRetireReview(): void {
-        if (this._retireReviewHost) {
-            this._retireReviewHost.node.active = false;
-        }
+        this._codex.closeRetireReview();
     }
 
     private _openSageOracle(preferredTargetId: string | null, couple: OracleCouple | null = null): void {
