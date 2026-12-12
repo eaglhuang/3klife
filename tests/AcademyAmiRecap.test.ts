@@ -1,5 +1,5 @@
 /**
- * 阿米每 3 回合小結（PROG-2-11830）
+ * 阿米每 3 回合小結（PROG-2-11864）
  */
 import { assert, TestSuite } from './TestRunner';
 import { amiRecapOf } from '../assets/scripts/core/systems/nurture/AcademyAmiRecap';
@@ -8,7 +8,7 @@ import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/Aca
 const stats = { str: 10, lea: 30, int: 20, pol: 5, cha: 30 };
 
 export function createAcademyAmiRecapSuite(): TestSuite {
-    const suite = new TestSuite('AcademyAmiRecap (阿米小結 PROG-2-11830)');
+    const suite = new TestSuite('AcademyAmiRecap (阿米小結 PROG-2-11864)');
 
     suite.test('每 3 回合說一次；非 3 的倍數不說', () => {
         assert.isTrue(amiRecapOf(3, stats) !== null);
