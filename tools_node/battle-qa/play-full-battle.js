@@ -160,6 +160,14 @@ function tapText(page, text, pick) {
   return ev(page, (t, p) => window.__bqx.tapText(t, p), text, pick);
 }
 
+// 點「結束回合」；若畫面出現「再按確認」（battle.end_turn.confirm_btn）就再點一次
+async function endTurn(page) {
+  await tapText(page, '結束回合');
+  await sleep(300);
+  const s = await ev(page, pageSnapshot);
+  if (s.texts.includes('再按確認')) await tapText(page, '再按確認');
+}
+
 async function ensureHelpers(page) {
   const has = await page.evaluate(() => !!window.__bq).catch(() => false);
   if (has) return;
@@ -914,7 +922,7 @@ async function playBattle(page, opt) {
       cur.supplyEnd = await ev(page, pageSupply);
       const s2 = await ev(page, pageSnapshot);
       if (s2.turn === cur.turn && s2.texts.includes('結束回合')) {
-        await tapText(page, '結束回合');
+        await endTurn(page);
         cur.endTurnTapped = true;
       }
       cur.endedAt = Date.now();
@@ -923,9 +931,9 @@ async function playBattle(page, opt) {
     }
     if (cur && cur.endedAt && s.turn === cur.turn) {
       const waited = Date.now() - cur.endedAt;
-      if (waited > 8000 && !cur.retapped && s.texts.includes('結束回合')) {
+      if (waited > 8000 && !cur.retapped && (s.texts.includes('結束回合') || s.texts.includes('再按確認'))) {
         cur.retapped = true;
-        await tapText(page, '結束回合');
+        await endTurn(page);
         log(`第 ${cur.turn} 回合：結束回合點擊後 8 秒仍未前進，補點一次`);
       }
       if (waited > 20000) {
@@ -1178,7 +1186,7 @@ async function main() {
         for (let i = 0; i < 6 && /\d+點/.test(rep.secondBattle.tacticLabel || ''); i++) {
           const before = await ev(page, pageSnapshot);
           if (!before.texts.includes('結束回合')) { await sleep(3000); continue; }
-          await tapText(page, '結束回合');
+          await endTurn(page);
           for (let w = 0; w < 20; w++) { await sleep(1000); const n = await ev(page, pageSnapshot); if (n.turn !== before.turn && n.texts.includes('結束回合')) break; }
           const after = await ev(page, pageSnapshot);
           rep.secondBattle.tacticLabel = after.texts.find((t) => /^計謀/.test(t)) || null;

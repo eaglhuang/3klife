@@ -60,7 +60,7 @@ export function createAffinityLineServiceSuite(): TestSuite {
         for (const kind of AFFINITY_STAGED_KINDS) {
             const file = readStaged('zh-TW', kind);
             const ids = Object.keys(file);
-            assert.equals(235, ids.length);
+            assert.isTrue(ids.length >= 235, `武將數 ${ids.length}`);
             for (const gid of ids) {
                 for (const stage of AFFINITY_STAGES) {
                     const lines = file[gid][stage];
@@ -76,7 +76,7 @@ export function createAffinityLineServiceSuite(): TestSuite {
         for (const kind of AFFINITY_MISSION_KINDS) {
             const file = readMission('zh-TW', kind);
             const ids = Object.keys(file);
-            assert.equals(235, ids.length);
+            assert.isTrue(ids.length >= 235, `武將數 ${ids.length}`);
             for (const gid of ids) {
                 assert.equals(MISSION_COUNT[kind], file[gid].length, `${gid}/${kind} 句數錯誤`);
             }

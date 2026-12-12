@@ -1,6 +1,10 @@
 import { TestSuite, assert } from './TestRunner';
 import raw from '../assets/resources/data/riding/famous-horses.json';
 import riding from '../assets/resources/data/riding-tiers.json';
+import loreZhTW from '../assets/resources/i18n/parts/HORSE.zh-TW.json';
+import loreZhCN from '../assets/resources/i18n/parts/HORSE.zh-CN.json';
+import loreEn from '../assets/resources/i18n/parts/HORSE.en.json';
+import loreJa from '../assets/resources/i18n/parts/HORSE.ja.json';
 import {
     advanceHorseEvent,
     canAttemptHorseStep,
@@ -16,10 +20,26 @@ const chitu = getFamousHorse(data, 'mount_chitu')!;
 export function createFamousHorseEventsSuite(): TestSuite {
     const suite = new TestSuite('FamousHorseEvents');
 
-    suite.test('資料含六十一匹名駒，且 id 不重複', () => {
-        assert.equals(61, data.horses.length);
+    suite.test('資料含八十三匹名駒，且 id 不重複', () => {
+        assert.equals(83, data.horses.length);
         const ids = new Set(data.horses.map((h) => h.id));
-        assert.equals(61, ids.size);
+        assert.equals(83, ids.size);
+    });
+
+    suite.test('每匹名駒都有 lore 鍵、loreSource，且 HORSE 四語系皆有該鍵', () => {
+        const langs = [
+            loreZhTW as Record<string, string>,
+            loreZhCN as Record<string, string>,
+            loreEn as Record<string, string>,
+            loreJa as Record<string, string>,
+        ];
+        for (const horse of raw.horses) {
+            assert.isTrue(typeof horse.lore === 'string' && horse.lore.startsWith('HORSE.'), `${horse.id} 缺 lore 鍵`);
+            assert.isTrue(typeof horse.loreSource === 'string' && horse.loreSource.length > 0, `${horse.id} 缺 loreSource`);
+            for (const dict of langs) {
+                assert.isTrue(typeof dict[horse.lore] === 'string' && dict[horse.lore].length > 0, `${horse.id} 缺 ${horse.lore} 譯文`);
+            }
+        }
     });
 
     suite.test('名駒 id 與 riding-tiers.json 的 famousMounts 完全對上', () => {

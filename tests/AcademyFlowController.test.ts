@@ -1111,6 +1111,19 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(bank2.calls.every((c) => c.locale === 'zh-TW'), '不支援的語系退回繁中');
     });
 
+    suite.test('導覽彈窗：剛處理完打斷的同一回合不連彈（新手 #7）', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'MIDTERM');
+        await h.ctrl.resolveInterrupt();
+        if (h.ctrl.mode === 'settling') await h.ctrl.confirm();
+        assert.equals('idle', h.ctrl.mode);
+        const guide = (h.ctrl as unknown as { _guideStep(s: unknown): unknown })._guideStep(h.port.record!.committed);
+        assert.equals(null, guide, '打斷剛處理完，同一回合不再彈導覽');
+    });
+
     suite.test('新手按鈕高亮（PROG-2-11725）：彈窗關掉後框訓練區；開面板時收起；訓練後換下一步；引導用的按鈕 id 都在版面裡', async () => {
         resetAcademyEnrollRules();
         const h = await harness();

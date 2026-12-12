@@ -11,7 +11,10 @@
     "MIDTERM_MISSED",
     "MIDTERM_CHOICE",
     "GODDESS_PRAYER",
-    "MARK_FORGED"
+    "MARK_FORGED",
+    "TRAIN_FAILED"
   ],
+  "_outingNote": "outingBondWriteKeysMax 必須大於 2 年（36 回合）可能產生的結緣鍵數，否則剪掉的舊已套用鍵可能讓跨工作階段重載後重複加分。",
+  "_protectedNote": "TRAIN_FAILED 要保護：flawlessYear 掃整份 chronicles 找 TRAIN_FAILED，被剔掉會誤判成無失誤。",
   "outingBondWriteKeysMax": 64
 }
