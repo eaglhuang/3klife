@@ -160,6 +160,7 @@ import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMis
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
+import type { AllyAidSave } from '../systems/AllyAidDecision';
 import type { GroceryMarketSave } from '../economy/GroceryShopModel';
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
@@ -251,6 +252,8 @@ export interface PlayerSaveSnapshot {
     lifeSkills?: LifeSkillsSave;
     /** 雜貨鋪市場狀態（季價與近期成交紀錄）；空市場不寫，舊檔缺值讀回空市場（PROG-2-11275） */
     groceryMarket?: GroceryMarketSave;
+    /** 盟軍援兵天下層存檔（規格 §5.8）；空狀態不寫，舊檔缺值讀回預設（由 GameSession normalizeAllyAidSave 清洗） */
+    allyAid?: AllyAidSave;
     /** 家族成員登記表（PROG-2-9441 F1）：配偶、親生、義子（含開局義子特例）、家臣子嗣、分家標記；空表不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     familyState?: FamilyStateV1;
     /** 官職狀態（OFC-03）：階位、經驗、解鎖歷史；舊檔沒有此欄位時讀回為階位 1；版號不升（扁平欄位） */
@@ -815,6 +818,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
         // 雜貨鋪市場狀態：細部欄位由 GameSession 讀檔時 normalizeGroceryMarket 清洗，這裡只確保不被丟掉
         ...(snapshot.groceryMarket !== undefined && snapshot.groceryMarket !== null && typeof snapshot.groceryMarket === 'object' ? { groceryMarket: snapshot.groceryMarket } : {}),
+        ...(snapshot.allyAid !== undefined && snapshot.allyAid !== null && typeof snapshot.allyAid === 'object' ? { allyAid: snapshot.allyAid } : {}),
         ...(typeof snapshot.generalSeasonProductSeason === 'number' ? { generalSeasonProductSeason: snapshot.generalSeasonProductSeason } : {}),
         ...(snapshot.prison !== undefined ? { prison: normalizePrisonState<GeneralConfig>(snapshot.prison) } : {}),
         clearedStageIds: normalizeClearedStageIds(snapshot.clearedStageIds),
