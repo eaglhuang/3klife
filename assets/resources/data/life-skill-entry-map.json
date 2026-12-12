@@ -534,7 +534,7 @@
     {
       "skillId": "riddles",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_street",
       "spotStatus": "open",
       "hotspotId": "skill_riddles",
@@ -550,7 +550,7 @@
     {
       "skillId": "painting",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "edu_academy",
       "spotStatus": "open",
       "hotspotId": "skill_painting",
@@ -582,7 +582,7 @@
     {
       "skillId": "bonesetting",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mil_barracks",
       "spotStatus": "open",
       "hotspotId": "skill_bonesetting",
@@ -630,7 +630,7 @@
     {
       "skillId": "massage",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_street",
       "spotStatus": "open",
       "hotspotId": "skill_massage",
@@ -646,7 +646,7 @@
     {
       "skillId": "flute",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_teahouse",
       "spotStatus": "open",
       "hotspotId": "skill_flute",
@@ -662,7 +662,7 @@
     {
       "skillId": "drumming",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mil_barracks",
       "spotStatus": "open",
       "hotspotId": "skill_drumming",
@@ -694,7 +694,7 @@
     {
       "skillId": "puppetry",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_street",
       "spotStatus": "open",
       "hotspotId": "skill_puppetry",
@@ -710,7 +710,7 @@
     {
       "skillId": "wrestling",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mil_arena",
       "spotStatus": "open",
       "hotspotId": "skill_wrestling",
@@ -726,7 +726,7 @@
     {
       "skillId": "staff",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mil_barracks",
       "spotStatus": "open",
       "hotspotId": "skill_staff",
@@ -742,7 +742,7 @@
     {
       "skillId": "dagger",
       "batch": 3,
-      "wired": false,
+      "wired": true,
       "spotId": "mil_range",
       "spotStatus": "open",
       "hotspotId": "skill_dagger",
