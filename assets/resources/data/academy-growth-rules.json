@@ -305,10 +305,10 @@
     "statBoostMax": 21
   },
   "midtermGoal": {
-    "_note": "12/11 PM 裁定：期中門檻 600→615（建議值待 PM 校準；2000 局模擬達標率約 73%）",
+    "_note": "12/12 使用者本人確認：期中門檻定為 600（取代 615），依 sim 一般玩家校準",
     "turn": 18,
     "comingOfAgeTurn": 27,
-    "fiveStatTotalAtLeast": 615,
+    "fiveStatTotalAtLeast": 600,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
   },
@@ -317,8 +317,8 @@
     "perStatDivisor": 2,
     "softCapStat": 200,
     "overSlopeDivisor": 4,
-    "_thresholdsNote": "12/11 使用者裁定：評級門檻定案 S620／A586／B536。依兩學年制（每年 18 回合、祈禱 2 次）真引擎 2000 局模擬（sim4，夏訓、學堂失敗率、傳承爆發都已接引擎）：全體 S 15.1％、A 30.6％、B 34.3％、C 20.0％，期中 600。",
-    "thresholds": { "S": 620, "A": 586, "B": 536 },
+    "_thresholdsNote": "12/12 使用者本人確認，依 sim 一般玩家校準：評級門檻改為 S641／A609／B574（取代 S620／A586／B536）。舊說明：依兩學年制（每年 18 回合、祈禱 2 次）真引擎 2000 局模擬（sim4，夏訓、學堂失敗率、傳承爆發都已接引擎）：全體 S 15.1％、A 30.6％、B 34.3％、C 20.0％，期中 600。",
+    "thresholds": { "S": 641, "A": 609, "B": 574 },
     "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。12/12 sim 校準由 20 改 30；扣完不低於 0。",
     "midtermMissDeduction": 30
   }
