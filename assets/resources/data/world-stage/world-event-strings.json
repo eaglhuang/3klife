@@ -119,16 +119,7 @@
     "world.event.ally_aid_arrived.headline": "{actor}的{name}趕到戰場",
     "world.event.ally_aid_retreated.headline": "{actor}的{name}撤出戰場",
     "world.event.ally_aid_defeated_rest.headline": "{actor}的{name}受傷，回去休養",
-    "world.event.ally_aid_dragged.headline": "{actor}因出兵相助，被敵人記恨",
-    "world.event.barbarian_xiongnu_invasion.headline": "匈奴騎兵從北邊壓境，邊州的糧倉被搬走了一半。",
-    "world.event.barbarian_xiongnu_tribute.headline": "南匈奴的使者捧著皮毛和良馬來朝貢，說單于想跟大家做朋友。",
-    "world.event.barbarian_xianbei_plunder.headline": "鮮卑小股騎兵衝進邊村，搶了糧食和幾袋錢就跑。",
-    "world.event.barbarian_qiang_peace_talks.headline": "羌人首領舉著白旗來談和，說今年冬天不想再打了。",
-    "world.event.barbarian_shanyue_uprising.headline": "山越的寨子又不聽話了，費棧和尤突帶人封了山路。",
-    "world.event.barbarian_nanman_seven_captures.headline": "孟獲又被抓住了，這已經是第好幾次，要放他走嗎？",
-    "world.event.barbarian_nanman_seven_captures.choice.release": "請他吃頓飯，再放他回去",
-    "world.event.barbarian_nanman_seven_captures.choice.hold": "先關起來，等他想通",
-    "world.event.barbarian_nanman_seven_captures.choice.ignore": "不理他，讓部下處理"
+    "world.event.ally_aid_dragged.headline": "{actor}因出兵相助，被敵人記恨"
   },
   "zh-CN": {
     "world.event.trade_silk_caravan.headline": "西域丝绸商队路过，顺便把货卖了个好价钱。",
@@ -249,16 +240,7 @@
     "world.event.ally_aid_arrived.headline": "{actor}的{name}赶到战场",
     "world.event.ally_aid_retreated.headline": "{actor}的{name}撤出战场",
     "world.event.ally_aid_defeated_rest.headline": "{actor}的{name}受伤，回去休养",
-    "world.event.ally_aid_dragged.headline": "{actor}因出兵相助，被敌人记恨",
-    "world.event.barbarian_xiongnu_invasion.headline": "匈奴骑兵从北边压境，边州的粮仓被搬走了一半。",
-    "world.event.barbarian_xiongnu_tribute.headline": "南匈奴的使者捧着皮毛和良马来朝贡，说单于想跟大家做朋友。",
-    "world.event.barbarian_xianbei_plunder.headline": "鲜卑小股骑兵冲进边村，抢了粮食和几袋钱就跑。",
-    "world.event.barbarian_qiang_peace_talks.headline": "羌人首领举着白旗来谈和，说今年冬天不想再打了。",
-    "world.event.barbarian_shanyue_uprising.headline": "山越的寨子又不听话了，费栈和尤突带人封了山路。",
-    "world.event.barbarian_nanman_seven_captures.headline": "孟获又被抓住了，这已经是第好几次，要放他走吗？",
-    "world.event.barbarian_nanman_seven_captures.choice.release": "请他吃顿饭，再放他回去",
-    "world.event.barbarian_nanman_seven_captures.choice.hold": "先关起来，等他想通",
-    "world.event.barbarian_nanman_seven_captures.choice.ignore": "不理他，让部下处理"
+    "world.event.ally_aid_dragged.headline": "{actor}因出兵相助，被敌人记恨"
   },
   "en": {
     "world.event.trade_silk_caravan.headline": "A silk caravan passes through and sells its goods at a fine price.",
@@ -379,16 +361,7 @@
     "world.event.ally_aid_arrived.headline": "{name} of {actor} reached the battlefield",
     "world.event.ally_aid_retreated.headline": "{name} of {actor} pulled out of the battle",
     "world.event.ally_aid_defeated_rest.headline": "{name} of {actor} was hurt and went home to rest",
-    "world.event.ally_aid_dragged.headline": "{actor} earned the enemy's grudge for helping us",
-    "world.event.barbarian_xiongnu_invasion.headline": "Xiongnu riders press in from the north, and half the granary of a border province is carried off.",
-    "world.event.barbarian_xiongnu_tribute.headline": "Envoys of the Southern Xiongnu bring furs and fine horses as tribute, saying their Chanyu wants to be friends.",
-    "world.event.barbarian_xianbei_plunder.headline": "A small band of Xianbei riders storms a border village, grabs grain and a few bags of coin, and bolts.",
-    "world.event.barbarian_qiang_peace_talks.headline": "A Qiang chief comes under a white flag to talk peace, saying he does not want a fight this winter.",
-    "world.event.barbarian_shanyue_uprising.headline": "The Shanyue stockades are restless again, and Fei Zhan and You Tu have blocked the mountain paths.",
-    "world.event.barbarian_nanman_seven_captures.headline": "Meng Huo has been captured yet again, for who knows which time. Let him go?",
-    "world.event.barbarian_nanman_seven_captures.choice.release": "Feed him a meal, then let him go home",
-    "world.event.barbarian_nanman_seven_captures.choice.hold": "Keep him locked up until he comes around",
-    "world.event.barbarian_nanman_seven_captures.choice.ignore": "Ignore him and leave it to your officers"
+    "world.event.ally_aid_dragged.headline": "{actor} earned the enemy's grudge for helping us"
   },
   "ja": {
     "world.event.trade_silk_caravan.headline": "西域の絹商隊が通りかかり、よい値段で荷を売りさばいた。",
@@ -509,15 +482,6 @@
     "world.event.ally_aid_arrived.headline": "{actor}の{name}が戦場に到着した",
     "world.event.ally_aid_retreated.headline": "{actor}の{name}が戦場から撤退した",
     "world.event.ally_aid_defeated_rest.headline": "{actor}の{name}は負傷し、療養に戻った",
-    "world.event.ally_aid_dragged.headline": "{actor}は援軍を出したため、敵に恨まれた",
-    "world.event.barbarian_xiongnu_invasion.headline": "匈奴の騎兵が北から迫り、辺境の州の穀倉が半分持ち去られた。",
-    "world.event.barbarian_xiongnu_tribute.headline": "南匈奴の使者が毛皮と良馬を携えて朝貢に訪れ、単于は皆と仲良くしたいと言う。",
-    "world.event.barbarian_xianbei_plunder.headline": "鮮卑の小部隊が辺境の村に駆け込み、穀物と銭袋をいくつか奪って逃げた。",
-    "world.event.barbarian_qiang_peace_talks.headline": "羌の首領が白旗を掲げて和議を申し入れ、この冬はもう戦いたくないと言う。",
-    "world.event.barbarian_shanyue_uprising.headline": "山越の砦がまた従わなくなり、費棧と尤突が山道を封鎖した。",
-    "world.event.barbarian_nanman_seven_captures.headline": "孟獲がまたしても捕まった。もう何度目か。逃がしてやる？",
-    "world.event.barbarian_nanman_seven_captures.choice.release": "食事をふるまってから帰してやる",
-    "world.event.barbarian_nanman_seven_captures.choice.hold": "閉じ込めて、考え直すまで待つ",
-    "world.event.barbarian_nanman_seven_captures.choice.ignore": "相手にせず、部下に任せる"
+    "world.event.ally_aid_dragged.headline": "{actor}は援軍を出したため、敵に恨まれた"
   }
 }
