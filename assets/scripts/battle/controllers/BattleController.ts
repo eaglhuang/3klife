@@ -8,6 +8,7 @@ import { resolveAiDeployPreference, deployPreferenceForTroops } from '../../core
 import {
   EVENT_NAMES,
   Faction,
+  StatusEffect,
   GAME_CONFIG,
   TerrainType,
   TroopType,
@@ -2630,6 +2631,44 @@ export class BattleController {
     const cell = this.state.getCell(lane, depth);
     if (!cell || cell.occupantId) return null;
     return this.unitSpawner.spawnUnit(troop as TroopType, faction, lane, depth).id;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：同一單位一次獲得 count 個不同狀態（與正式獲得路徑相同：BuffSystem＋BuffApplied）。回傳實際獲得數 */
+  public qaApplyStatusBurst(unitId: string, count: number): number {
+    const unit = this.state.units.get(unitId);
+    if (!unit || unit.currentHp <= 0) return 0;
+    const svc = services();
+    const effects = Object.values(StatusEffect).slice(0, Math.max(0, Math.floor(count)));
+    for (const effect of effects) {
+      svc.buff.applyBuff(unitId, effect, 3);
+      svc.event.emit(EVENT_NAMES.BuffApplied, { unitId, effect, turns: 3 });
+    }
+    return effects.length;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：我方所有存活單位各回復 amount（與正式治療相同的 UnitHealed 事件）。回傳治療人數 */
+  public qaHealAllies(amount: number): number {
+    const svc = services();
+    let healed = 0;
+    for (const unit of this.state.units.values()) {
+      if (unit.faction !== Faction.Player || unit.currentHp <= 0) continue;
+      unit.heal(amount);
+      svc.event.emit(EVENT_NAMES.UnitHealed, { unitId: unit.id, amount, hp: unit.currentHp, sourceId: 'qa', lane: unit.lane, depth: unit.depth });
+      healed += 1;
+    }
+    return healed;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：指定單位受到一次暴擊傷害（UnitDamaged，isCrit=true）；不會把單位打到陣亡 */
+  public qaCritHit(unitId: string, damage: number): boolean {
+    const unit = this.state.units.get(unitId);
+    if (!unit || unit.currentHp <= damage || damage <= 0) return false;
+    unit.currentHp -= damage;
+    services().event.emit(EVENT_NAMES.UnitDamaged, {
+      unitId, damage, hp: unit.currentHp, attackerId: null, attackerLane: null, attackerDepth: null,
+      defenderLane: unit.lane, defenderDepth: unit.depth, attackerFaction: null, damageSource: 'qa', isCrit: true, shieldAbsorbed: 0,
+    });
+    return true;
   }
 
   /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：把場上指定小兵打到陣亡，走正式陣亡路徑（UnitDied → 陣亡演出）。 */

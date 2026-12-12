@@ -1,4 +1,5 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
@@ -1132,6 +1133,7 @@ export class LobbyScene extends Component {
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();
         // QA 快進（PROG-2-9582）：只靠共通 API 與已載入的存檔，不等背景面板，所以在背景掛載之前就啟動
+        this._installQaSortieHook();
         void this._startQaFamily();
         void this._runDeferredMounts();
         } catch (error) {
@@ -2034,6 +2036,13 @@ export class LobbyScene extends Component {
             services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.lobby.resume_toast', '學府修業進行中，請回到學府繼續'), duration: 3 });
         }
         this._startQaAcademy();
+    }
+
+    /** QA 出征編制掛鉤（網址 qaSortie=1 才掛）：globalThis.__qaOpenSortie() 走與大廳按鈕相同的路徑開出征編制 */
+    private _installQaSortieHook(): void {
+        const search = (globalThis as { window?: { location?: { search?: string } } }).window?.location?.search ?? '';
+        if (!isQaSortieRequested(search)) return;
+        (globalThis as { __qaOpenSortie?: () => boolean }).__qaOpenSortie = () => { this._openSortieSetupFromLobby(); return true; };
     }
 
     /**
