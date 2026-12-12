@@ -5,6 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
 import { resolvePreset, hasUsablePreset, savePresetFor, normalizePresetV2, resolvePresetDeck, resolveSlotLeaders } from '../assets/scripts/core/systems/SortieLoadoutPreset';
+import { normalizeSortiePresets } from '../assets/scripts/core/services/PlayerSaveService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const officer = (id: string, name: string, extra: Partial<GeneralConfig> = {}): GeneralConfig => ({
@@ -127,6 +128,28 @@ export function createSortieLoadoutPresetSuite(): TestSuite {
         assert.isTrue(ctrl.applyPreset());
         assert.equals(1, sess.deck.length);
         assert.equals('t1', sess.deck[0]);
+    });
+
+    suite.test('V2 預設經存檔讀回正規化後不遺失欄位', () => {
+        const store = savePresetFor({}, 'cao-cao', { strategistUid: 'xun-yu', deputyUid: 'cao-ren' },
+            { deck: ['t1', 't2'], slotLeaders: ['cao-ren', null], savedAtSeason: 7 });
+        const loaded = normalizeSortiePresets(JSON.parse(JSON.stringify(store)));
+        assert.equals(JSON.stringify(store), JSON.stringify(loaded));
+        assert.equals(2, loaded['cao-cao'].deck.length);
+        assert.equals('cao-ren', loaded['cao-cao'].slotLeaders[0]);
+        assert.equals(7, loaded['cao-cao'].savedAtSeason);
+    });
+
+    suite.test('舊存檔只有參謀／後勤，讀入補 V2 預設值', () => {
+        const loaded = normalizeSortiePresets({ 'cao-cao': { strategistUid: 'xun-yu', deputyUid: null }, bad: 5 });
+        const e = loaded['cao-cao'];
+        assert.equals('xun-yu', e.strategistUid);
+        assert.equals(null, e.deputyUid);
+        assert.equals(2, e.version);
+        assert.equals(0, e.deck.length);
+        assert.equals(0, e.slotLeaders.length);
+        assert.equals(null, e.savedAtSeason);
+        assert.equals(undefined, loaded.bad);
     });
 
     return suite;
