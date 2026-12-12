@@ -1173,5 +1173,185 @@
     "It's all finished, the figures match, and you did a great job.",
     "Perfect timing. I've checked the accounts for this job, not a coin off.",
     "You worked hard. You'll get your due reward by the rules, I won't shortchange you."
+  ],
+  "ang-mu-liu-shi": [
+    "My lord, the task you gave me is done. I did my best — please take a look and see if it'll do.",
+    "My lord, the errand you gave me is done! It went pretty smoothly.",
+    "Done, my lord! I put my whole heart into this one, you know."
+  ],
+  "ding-furen": [
+    "My lord, the task you gave me is done. Please feel free to check it over.",
+    "My lord, the task you gave me is done, and it went a bit more smoothly than I expected.",
+    "My lord, it's done. I even took a detour to double-check it for you."
+  ],
+  "dong-gui-ren": [
+    "My lord, I've finished what you asked. I don't think anything went wrong. Please take a look.",
+    "My lord, the task you entrusted to me is taken care of. No trouble at all, so please rest easy.",
+    "My lord, it's all done! I was careful the whole way, so you can relax now."
+  ],
+  "dong-yi": [
+    "My lord, the job you gave me is done. I took it seriously, so see for yourself.",
+    "My lord, I've finished what you asked. I shouldn't have to redo it this time, right?",
+    "Done, my lord! Leave little jobs like this to me and you can relax completely."
+  ],
+  "du-shi": [
+    "My lord, the task you gave me is done. Please check it over in case I missed anything.",
+    "My lord, I've finished what you asked, and it went a bit more smoothly than I expected.",
+    "My lord, it's done! Everything went smoothly the whole way, and I'm in a good mood."
+  ],
+  "feng-shi": [
+    "My lord, I've finished what you asked. I don't think I made any mistakes, but please take a look.",
+    "My lord, that matter's taken care of. It went smoother than I expected, so I guess I got lucky.",
+    "My lord, it's done! And this time I didn't get lost even once, start to finish."
+  ],
+  "fu-huanghou": [
+    "I've taken care of what you asked, my lord. I hope it's to your liking.",
+    "My lord, that matter's taken care of. It went fairly smoothly.",
+    "My lord, it's done! Honestly, I surprised myself a little."
+  ],
+  "he-fu-ren-mei": [
+    "The task you gave me is done, my lord, and nothing went wrong. Please rest easy.",
+    "It's done, my lord. And this time neither side got into a shouting match.",
+    "It's done, my lord! My legs are sore from all that running, so you owe me a piece of cake."
+  ],
+  "he-fu-ren": [
+    "The task you gave me is done, my lord. I didn't mess it up, so you can rest easy.",
+    "My lord, the thing you asked for is done. I was quite confident about it this time.",
+    "My lord, it's done! I did pretty well this time, so shouldn't you give me some praise?"
+  ],
+  "hou-zhang-huanghou": [
+    "The task you gave me is done, my lord. Please take a look, and tell me straight if anything's off.",
+    "My lord, the job you gave me is done. It went pretty smoothly.",
+    "All done, my lord! I put a lot of thought into this one, you know."
+  ],
+  "jing-ai-zhang": [
+    "My lord, I've finished what you asked. Please take a look, and if anything's wrong, I'll fix it.",
+    "My lord, that matter's taken care of. I was careful the whole way, and nothing went wrong.",
+    "My lord, it's done! I even double-checked it twice, so we're all good."
+  ],
+  "lai-ying-er": [
+    "My lord, the task you gave me is done. Please have a look, and correct me if anything falls short.",
+    "My lord, it's done! I really put extra effort into this one.",
+    "My lord! Done! I didn't slack off even once this time, so go ahead and praise me."
+  ],
+  "mao-huanghou": [
+    "The task you gave me is done, my lord. I hope nothing went wrong.",
+    "My lord, I've finished what you assigned me, and everything went smoothly.",
+    "My lord, it's done! I've been secretly happy about it the whole way back."
+  ],
+  "mu-huanghou-wu": [
+    "My lord, I've finished what you asked of me. Please take a look.",
+    "My lord, that matter's done—it went a lot more smoothly than I expected.",
+    "All done, my lord! I did a really great job on this one—go on, praise me!"
+  ],
+  "nan-xiongnu-gongzhu": [
+    "My lord, the task you gave me is done. Please take a look.",
+    "My lord, it's done! The other side even treated me to a bowl of hot soup.",
+    "My lord, all done! The other side tried to haggle at first, but I shut that down."
+  ],
+  "quan-hui-jie": [
+    "I've finished what you asked, my lord. I hope it meets your expectations. Please take a look.",
+    "My lord, the task you gave me is done. It went fairly smoothly, so please don't worry.",
+    "My lord, I got it done! I really put some thought into this one, so go on and give me some praise."
+  ],
+  "shanyue-nvshou": [
+    "My lord, the job you gave me is done. It went smoothly, and I didn't waste any steps.",
+    "My lord, it's done! Even a bit faster than I expected.",
+    "My lord, I'm back! I handled it beautifully, so go on, give me some praise."
+  ],
+  "tang-ji": [
+    "The task you gave me is done, my lord. Please take a look, and I'll fix anything that isn't right.",
+    "The errand you gave me is finished. I went over it one more time just to be safe.",
+    "Got it done, my lord! There was a little hiccup along the way, but I'll tell you all about it."
+  ],
+  "teng-fang-lan": [
+    "My lord, the task you assigned is done. Please take a look and see if it suits you.",
+    "My lord, the job you gave me is done. It went fairly smoothly, so please don't worry.",
+    "My lord, it's done! The whole way back I was thinking about how to show off to you."
+  ],
+  "wang-furen-wu": [
+    "The task you entrusted to me is done, my lord. If I overlooked anything, please let me know.",
+    "My lord, the task you gave me is done. It went fairly smoothly.",
+    "My lord, I did it! I put a lot of thought into this one, you know."
+  ],
+  "wang-tao": [
+    "My lord, the task you assigned is done. It went smoothly, so please rest easy.",
+    "My lord, that's taken care of. It went a bit more smoothly than I expected.",
+    "Done and dusted, my lord! I rode fast, so I got back earlier than planned."
+  ],
+  "wang-yue": [
+    "The mission is done. Reporting as per protocol, please take a look, my lord.",
+    "I've finished what you asked, my lord. It went fairly smoothly.",
+    "My lord, it's done! It went even smoother than I expected this time."
+  ],
+  "wuhuan-gongzhu": [
+    "The task you gave me is done, my lord. Please take a look, and I'll fix anything that's off.",
+    "My lord, that matter's taken care of. It went a bit more smoothly than I expected.",
+    "All done, my lord! I had a blast on this run."
+  ],
+  "xi-qiang-gongzhu": [
+    "The task you gave me is done, my lord. I did exactly what you said, no slacking.",
+    "My lord, it's done. The trip went pretty smoothly, no trouble along the way.",
+    "I'm back, my lord! It went smoothly, no effort at all."
+  ],
+  "xiahou-hui": [
+    "The task you assigned is done, my lord. The results are all here for your review.",
+    "The task you gave me is done, my lord. It went a lot smoother than I expected.",
+    "My lord, it's done! I even spotted something you hadn't noticed."
+  ],
+  "xianbei-gongzhu": [
+    "The job you gave me is done, my lord. It went smoothly, so rest easy.",
+    "My lord, the task you gave me is done, and a little faster than I expected.",
+    "My lord, all done! I had a blast riding the whole way, and I pulled it off nicely too."
+  ],
+  "xu-yun-qi": [
+    "The task you gave me is done, my lord. It went simply—please take a look.",
+    "My lord, I've finished what you asked—it went a bit more smoothly than I expected.",
+    "My lord, I got the job done—and this time I didn't slack off one bit!"
+  ],
+  "xue-lingyun": [
+    "My lord, the task you gave me is done. Please take a look and see if it suits you.",
+    "My lord, it's done. The stitches are fine and tight, so I promise you won't find a single flaw.",
+    "My lord, I did it! Even I think I did a beautiful job this time."
+  ],
+  "xun-cai": [
+    "My lord, the task you assigned is done. I've written up the details here, and you'll see for yourself.",
+    "My lord, it's done. I jotted down all the details while I was at it, so you won't have to chase me for them.",
+    "My lord, got it done! All the way back I kept wondering if you'd laugh when you saw the result."
+  ],
+  "yan-shi": [
+    "My lord, the task you assigned is done. The results are all here, please have a look.",
+    "My lord, the job you gave me is done. It went pretty smoothly.",
+    "My lord, it's done! I did pretty well this time, didn't I?"
+  ],
+  "yin-furen": [
+    "I've taken care of what you asked, my lord. I've come to report. Please take a look.",
+    "My lord, what you asked for is done, and it went fairly smoothly.",
+    "My lord, the errand's done! I kept a little extra watch over it, so don't you worry."
+  ],
+  "yu-shi-goguryeo": [
+    "The task you gave me is done, my lord. Please take a look, and tell me plainly if anything falls short.",
+    "My lord, I've finished what you asked. Nothing went wrong along the way.",
+    "My lord, all done! I even tied up the loose ends nice and clean — go on, give me a little praise."
+  ],
+  "zhang-chang-pu": [
+    "The task you gave me is done, my lord. It went smoothly — please take a look.",
+    "My lord, what you asked for is done — a bit faster than I expected, actually.",
+    "My lord, it's done! I double-checked everything before daring to come report."
+  ],
+  "zhao-furen-wu": [
+    "The task you gave me is done, my lord. Please take a look, and tell me if anything's not right.",
+    "My lord, the task is done, and I even stitched a little mark on it while I was at it.",
+    "My lord, all done! I didn't even stop to rest. I came straight to tell you."
+  ],
+  "zhen-jiang": [
+    "My lord, I've taken care of what you asked. Please have a look.",
+    "My lord, the task you gave me is done, and nothing went wrong.",
+    "I'm back, my lord! It went very smoothly, so you can rest easy."
+  ],
+  "zou-shi": [
+    "I've finished what you asked of me, my lord. Here are the results. Please take a look.",
+    "My lord, I finished that errand. It went fairly smoothly the whole way.",
+    "I'm back, my lord! I wrapped that up beautifully, so go on, give me some praise."
   ]
 }
