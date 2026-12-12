@@ -58,6 +58,8 @@ export interface AnimJob {
     /** army：人數（5～8，超出會夾住） */
     readonly count?: number;
     /** duel：雙方君主 id（缺 Q 頭時只用旗色與字章） */
+    /** army：主將君主 id（挑 Q 頭面孔；沒有就用旗色代替） */
+    readonly rulerId?: string;
     readonly rulerA?: string;
     readonly rulerB?: string;
     readonly cityId?: string;

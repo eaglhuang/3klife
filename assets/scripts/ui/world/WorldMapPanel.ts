@@ -37,6 +37,8 @@ import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { tr } from './anim/WorldMapI18n';
+import { cityName } from './anim/WorldMapCityNames';
+import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 
 const { ccclass } = _decorator;
 
@@ -308,7 +310,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         ctx2d.drawImage(img.data as unknown as CanvasImageSource, 0, 0, OVERLAY_W, OVERLAY_H);
         const src = ctx2d.getImageData(0, 0, OVERLAY_W, OVERLAY_H).data;
         const out = new Uint8Array(OVERLAY_W * OVERLAY_H * 4);
-        const rgbs = this._provinceColors.map((c) => (c ? hexRgb(c) : null));
+        const neutral = hexRgb(NEUTRAL_OWNER_HEX);
+        // 沒有持有者的州用中立色，13 州都有底色
+        const rgbs = this._provinceColors.map((c) => (c ? hexRgb(c) : neutral));
         for (let i = 0; i < OVERLAY_W * OVERLAY_H; i++) {
             const v = src[i * 4];
             if (v < 1 || v > PROVINCES.length) continue;
@@ -446,8 +450,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._selected = city;
         const owner = this._owners.get(city.id);
         const prov = PROVINCES.find((p) => p.id === city.province);
-        this._cardName.string = tr(city.nameKey, city.id);
-        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${owner?.name ?? tr('world.map.owner.none', '無主')}`;
+        this._cardName.string = cityName(city);
+        // 持有者有色但沒帶名字（本期只有州色）時寫「有主」，不可誤寫成無主
+        const ownerText = owner ? (owner.name ?? tr('world.map.owner.some', '有主')) : tr('world.map.owner.none', '無主');
+        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${ownerText}`;
         this._cardProv.string = `${tr('world.map.card.province', '州')}：${prov ? tr(`world.province.${prov.id}`, prov.name) : city.province}`;
         this._card.active = true;
     }
