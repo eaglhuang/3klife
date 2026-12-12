@@ -22,7 +22,15 @@ export type VectorShapeId =
     | 'range_field' | 'archery_target' | 'crosshair' | 'wind_flag' | 'arrow_mark' | 'breath_gauge'
     | 'chess_board' | 'chess_stone' | 'chess_cell' | 'move_glow'
     | 'kitchen_wall' | 'wok' | 'flame' | 'ingredient' | 'recipe_ticket' | 'burn_gauge' | 'fan'
-    | 'button';
+    | 'button'
+    // 武藝與樂舞（第 6 組）
+    | 'scarecrow' | 'thrust_flash' | 'spear' | 'wrestle_ring' | 'wrestler' | 'dust_puff' | 'action_cue'
+    | 'staff_rod' | 'attack_cue' | 'dagger' | 'moving_board' | 'blade_trail'
+    | 'sword_blade' | 'dir_cue' | 'beat_line' | 'sword_glow'
+    | 'flute_pipe' | 'pitch_bar' | 'music_sheet' | 'music_note'
+    | 'drum' | 'drumstick' | 'shockwave' | 'beat_track'
+    | 'voice_wave' | 'song_curve' | 'lyric_card' | 'crack_burst'
+    | 'puppet' | 'string_line' | 'clap_burst';
 
 export type ArtSource = 'existing' | 'vector';
 

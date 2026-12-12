@@ -17,6 +17,8 @@ import { CHESS_SIZE, CHESS_WIN, chessAiMove, chessWinner } from '../assets/scrip
 import { COOK_STEPS } from '../assets/scripts/core/life/skillplay/games/CookingPlay';
 
 const SIX = ['music_tea', 'smithing', 'fishing', 'archery', 'chess_art', 'cooking_brew'];
+/** 已實作玩法：原 6 項，加第 6 組武藝與樂舞 9 項（PROG-2-12013-G6） */
+const DONE = [...SIX, 'spear_drill', 'wrestling', 'staff', 'dagger', 'sword_dance', 'flute', 'drumming', 'singing', 'puppetry'];
 const DOC_DIR = path.join(__dirname, '..', 'docs', '遊戲規格文件', '系統規格書');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string }[] };
 
@@ -36,8 +38,8 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
     const suite = new TestSuite('LifeSkillPlayFramework 專屬玩法框架 (PROG-2-12013)');
 
     suite.test('登錄表：6 項代表技能以 skillId 找得到，未登錄回 null', () => {
-        for (const id of SIX) assert.isTrue(findSkillPlay(id) !== null, `${id} 已登錄`);
-        assert.equals(6, listSkillPlays().length, '共 6 套');
+        for (const id of DONE) assert.isTrue(findSkillPlay(id) !== null, `${id} 已登錄`);
+        assert.equals(DONE.length, listSkillPlays().length, `共 ${DONE.length} 套`);
         assert.isTrue(findSkillPlay('tofu') === null, '未實作的技能走舊機制');
         assert.isTrue(findSkillPlay('') === null && findSkillPlay(undefined) === null, '空值安全');
     });
@@ -82,8 +84,8 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
     suite.test('6 套玩法的核心操作與專屬變化文字各不相同', () => {
         const ops = new Set(listSkillPlays().map((e) => e.def.coreOp));
         const twists = new Set(listSkillPlays().map((e) => e.def.twist));
-        assert.equals(6, ops.size, '核心操作不重複');
-        assert.equals(6, twists.size, '專屬變化不重複');
+        assert.equals(DONE.length, ops.size, '核心操作不重複');
+        assert.equals(DONE.length, twists.size, '專屬變化不重複');
     });
 
     suite.test('泡茶：腳本玩家在好水溫帶按沖水三杯成功；亂按燙壞兩杯失敗；閒置逾時失敗', () => {
@@ -221,7 +223,7 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
         for (const s of catalog.skills) {
             const row = md.split('\n').find((l) => l.startsWith(`| ${s.id}（`));
             assert.isTrue(!!row, `${s.id} 有企劃行`);
-            const done = SIX.includes(s.id);
+            const done = DONE.includes(s.id);
             assert.equals(done, row!.trimEnd().endsWith('| 已實作 |'), `${s.id} 狀態與登錄表一致`);
             assert.isTrue(row!.includes('背景：') && row!.includes('操作：') && row!.includes('目標：') && row!.includes('特效：'), `${s.id} 有需要的圖案`);
         }
@@ -232,7 +234,7 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
         const md = fs.readFileSync(path.join(DOC_DIR, '生活技能專屬玩法缺圖清單.md'), 'utf8');
         assert.isTrue(md.startsWith('<!-- doc_id: doc_spec_'), '有 doc_id');
         const missing = collectMissingArt();
-        assert.isTrue(missing.length >= 6, '6 套都有缺圖標記');
+        assert.isTrue(missing.length >= DONE.length, `${DONE.length} 套都有缺圖標記`);
         for (const m of missing) assert.isTrue(md.includes(m.skillId), `${m.skillId} 在缺圖清單`);
     });
 
