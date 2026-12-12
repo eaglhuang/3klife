@@ -40,7 +40,7 @@ export interface AnimCtx {
 }
 
 export interface Playback {
-    readonly kind: AnimJob['kind'];
+    readonly kind: string;
     readonly durationSec: number;
     /** 回傳 true 表示已播完（呼叫端會 dispose 並移除）。 */
     update(elapsed: number): boolean;

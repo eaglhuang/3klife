@@ -2269,6 +2269,42 @@
       "harassment": false
     },
     {
+      "id": "disaster_plague",
+      "kind": "disaster",
+      "trigger": {
+        "seasons": [
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "caution": 0.4,
+        "charm": 0.1
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -2
+        }
+      ],
+      "headlineKey": "world.event.disaster_plague.headline",
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
+    },
+    {
       "id": "unrest_mountain_bandits",
       "kind": "unrest",
       "trigger": {
@@ -2774,6 +2810,42 @@
         }
       ],
       "headlineKey": "world.event.domestic_irrigation.headline",
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
+    },
+    {
+      "id": "harvest_bumper",
+      "kind": "domestic",
+      "trigger": {
+        "seasons": [
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 16,
+      "personalityCoef": {
+        "greed": 0.2,
+        "charm": 0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": 300
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": 2
+        }
+      ],
+      "headlineKey": "world.event.harvest_bumper.headline",
       "involvesPlayer": false,
       "declaration": false,
       "harassment": false

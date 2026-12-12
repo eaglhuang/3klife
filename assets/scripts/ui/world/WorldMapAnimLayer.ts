@@ -16,6 +16,7 @@ import { ArmyPlayback, DuelPlayback, FlagPlayback, makeGfxItem, type AnimCtx, ty
 import { FrontierPlayback } from './anim/FrontierPlayback';
 import type { AnimJob } from './anim/WorldMapContracts';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
+import { DISASTER_AREA_CONCURRENT, DisasterPlayback, isDisasterKind, type DisasterJob } from './anim/WorldDisasterPlayback';
 
 const MAX_EVENTS = 4;
 const MAX_DUEL = 1;
@@ -35,7 +36,7 @@ export class WorldMapAnimLayer {
     private readonly _host: Node;
     private readonly _ctx: AnimCtx;
     private readonly _running: Running[] = [];
-    private readonly _queue: AnimJob[] = [];
+    private readonly _queue: (AnimJob | DisasterJob)[] = [];
     private _acc = 0;
 
     constructor(host: Node) {
@@ -79,7 +80,7 @@ export class WorldMapAnimLayer {
     }
 
     /** 送入一件動畫；能開始就開始，否則排隊。回傳 false 表示佇列已丟棄最舊的一件（仍會加入）。 */
-    public play(job: AnimJob): boolean {
+    public play(job: AnimJob | DisasterJob): boolean {
         let dropped = false;
         if (this._queue.length >= MAX_QUEUE) {
             this._queue.shift();
@@ -132,12 +133,16 @@ export class WorldMapAnimLayer {
         return this._running.some((r) => r.pb.kind === 'duel');
     }
 
+    private _areaRunning(): number {
+        return this._running.filter((r) => isDisasterKind(r.pb.kind)).length;
+    }
+
     private _pump(): void {
         let i = 0;
         while (i < this._queue.length && this._running.length < MAX_EVENTS) {
             const job = this._queue[i];
             const isDuel = job.kind === 'duel';
-            if (isDuel && this._duelRunning()) {
+            if ((isDuel && this._duelRunning()) || (isDisasterKind(job.kind) && this._areaRunning() >= DISASTER_AREA_CONCURRENT)) {
                 i++;
                 continue;
             }
@@ -147,7 +152,8 @@ export class WorldMapAnimLayer {
         }
     }
 
-    private _start(job: AnimJob): Playback | null {
+    private _start(job: AnimJob | DisasterJob): Playback | null {
+        if (isDisasterKind(job.kind)) return new DisasterPlayback(job as DisasterJob, this._ctx);
         switch (job.kind) {
             case 'army':
                 return new ArmyPlayback(job, this._ctx);

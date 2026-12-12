@@ -1,0 +1,10 @@
+{
+  "task": "PROG-2-12207",
+  "requests": [
+    { "key": "world.map.anim.stamp.locust", "zhTW": "蝗", "screen": "world_map", "maxWidth": 1, "note": "大地圖蝗災動畫的單字紅章；單字，不加標點。" },
+    { "key": "world.map.anim.stamp.flood", "zhTW": "水", "screen": "world_map", "maxWidth": 1, "note": "大地圖水災動畫的單字章；單字，不加標點。" },
+    { "key": "world.map.anim.stamp.drought", "zhTW": "旱", "screen": "world_map", "maxWidth": 1, "note": "大地圖旱災動畫的單字章；單字，不加標點。" },
+    { "key": "world.map.anim.stamp.plague", "zhTW": "疫", "screen": "world_map", "maxWidth": 1, "note": "大地圖瘟疫動畫的單字章；單字，不加標點。" },
+    { "key": "world.map.anim.stamp.harvest", "zhTW": "豐", "screen": "world_map", "maxWidth": 1, "note": "大地圖豐收動畫的單字章（金色）；單字，不加標點。" }
+  ]
+}
