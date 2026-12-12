@@ -19,7 +19,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：BattleRightPanel，含 BattleLog + 控制列
  */
-import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, UITransform, view, Widget } from "cc";
+import { _decorator, Button, Label, Layout, Node, ScrollView, Tween, tween, UIOpacity, UITransform, view, Widget } from "cc";
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { pushLogLine } from '../../battle/shared/BattleLogLines';
@@ -103,6 +103,8 @@ export class BattleLogComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        const logOpacity = this._logPanelNode?.getComponent(UIOpacity);
+        if (logOpacity?.isValid) Tween.stopAllByTarget(logOpacity);
         this.unmount();
         this._isMounted = false;
     }
@@ -395,7 +397,7 @@ export class BattleLogComposite extends CompositePanel {
         const panelNode = this._logPanelNode;
         if (!panelNode) return;
         const op = panelNode.getComponent(UIOpacity) ?? panelNode.addComponent(UIOpacity);
-        tween(op).stop();
+        Tween.stopAllByTarget(op);
         if (!animated) {
             op.opacity = collapsed ? 0 : 255;
             panelNode.active = !collapsed;
