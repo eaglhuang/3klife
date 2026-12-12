@@ -62,6 +62,8 @@ export class WorldMapAnimLayer {
             faces: new WorldMapFaces(),
             seal: { node: sealNode, label },
         };
+        // 面板第一次建立時就預載兩顆 Q 頭，第一組行軍才不會先露出方塊頭
+        this._ctx.faces.ensureLoaded();
     }
 
     /** 地圖內容尺寸（0..1 座標換算用）。 */

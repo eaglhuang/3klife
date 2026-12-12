@@ -427,6 +427,13 @@
       "screen": "world_map",
       "maxWidth": 4,
       "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.map.owner.some",
+      "zhTW": "有主",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "城市資訊卡：城有持有者色但暫無勢力名稱時。"
     }
   ]
 }

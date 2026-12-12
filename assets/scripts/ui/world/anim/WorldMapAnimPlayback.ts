@@ -99,6 +99,12 @@ class Polyline {
     }
 }
 
+/** QHeadView 的節點預設在 DEFAULT 層，UI 相機看不到；掛上地圖後整串換成地圖的層。 */
+function adoptLayer(root: Node, layer: number): void {
+    root.layer = layer;
+    for (const c of root.children) adoptLayer(c, layer);
+}
+
 /** 幫一顆池化 Q 頭換上君主面孔（素材還沒載入完就退回彩色方塊頭）。 */
 function dressHead(view: QHeadView, ctx: AnimCtx, faceKey: string, color: Color, headH: number, flipFace = false): void {
     ctx.faces.ensureLoaded();
@@ -142,6 +148,7 @@ export class ArmyPlayback implements Playback {
             const h = i === 0 ? ARMY_LEAD_H : ARMY_FOLLOW_H;
             dressHead(view, ctx, faceKey, color, h, i > 0);
             ctx.host.addChild(view.root);
+            adoptLayer(view.root, ctx.host.layer);
             view.root.active = true;
             this.units.push({ view, lag: i * ARMY_LAG_STEP, hopH: i === 0 ? 12 : 9 });
         }
@@ -210,6 +217,7 @@ export class DuelPlayback implements Playback {
             const sameAsA = i === 1 && faceIndexFor(faceKey) === faceIndexFor(job.rulerA ?? sides[0]);
             dressHead(view, ctx, faceKey, hexToColor(sides[i]), this.headH, sameAsA);
             ctx.host.addChild(view.root);
+            adoptLayer(view.root, ctx.host.layer);
             view.root.active = true;
             this.heads.push(view);
         }

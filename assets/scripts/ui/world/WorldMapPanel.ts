@@ -451,7 +451,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const owner = this._owners.get(city.id);
         const prov = PROVINCES.find((p) => p.id === city.province);
         this._cardName.string = cityName(city);
-        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${owner?.name ?? tr('world.map.owner.none', '無主')}`;
+        // 持有者有色但沒帶名字（本期只有州色）時寫「有主」，不可誤寫成無主
+        const ownerText = owner ? (owner.name ?? tr('world.map.owner.some', '有主')) : tr('world.map.owner.none', '無主');
+        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${ownerText}`;
         this._cardProv.string = `${tr('world.map.card.province', '州')}：${prov ? tr(`world.province.${prov.id}`, prov.name) : city.province}`;
         this._card.active = true;
     }

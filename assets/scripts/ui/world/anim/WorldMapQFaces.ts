@@ -5,10 +5,10 @@
  *   cao_cao_qhead（曹操）、liu_bei_qhead（劉備）。
  * 其他君主還沒有 Q 頭素材，先用這兩顆代替（STAND_IN_FACE_IDS）；等 Codex 補檔後，
  * 在 RULER_FACE 表加一行即可，不必改播放器。
- * 載入走 GeneralAvatarLoader.loadAvatarTalkHead（Q 頭 → 頭像）；載入完成前回傳 null，播放器退回彩色方塊頭。
+ * Q 頭 png 的 meta 是 texture 型（沒有 spriteFrame 子資源），載成 ImageAsset 自己包 SpriteFrame；載入完成前回傳 null，播放器退回彩色方塊頭。
  */
-import type { SpriteFrame } from 'cc';
-import { loadAvatarTalkHead } from '../../core/GeneralAvatarLoader';
+import { ImageAsset, SpriteFrame, Texture2D, resources } from 'cc';
+import { QHEAD_DIR } from '../../../core/systems/AvatarTalkHead';
 
 /** 代替用的兩顆（順序固定：0＝曹操、1＝劉備）。 */
 export const STAND_IN_FACE_IDS = ['cao_cao', 'liu_bei'] as const;
@@ -42,7 +42,14 @@ export class WorldMapFaces {
         if (this._requested) return;
         this._requested = true;
         STAND_IN_FACE_IDS.forEach((id, i) => {
-            loadAvatarTalkHead(id).then((f) => { this._frames[i] = f; }).catch(() => undefined);
+            resources.load(`${QHEAD_DIR}/${id}_qhead`, ImageAsset, (err, img) => {
+                if (err || !img) return;
+                const tex = new Texture2D();
+                tex.image = img;
+                const sf = new SpriteFrame();
+                sf.texture = tex;
+                this._frames[i] = sf;
+            });
         });
     }
 
