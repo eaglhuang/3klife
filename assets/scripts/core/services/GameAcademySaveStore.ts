@@ -82,6 +82,8 @@ function isValidGameTime(value: unknown): value is GameTimeState {
         && isFiniteNumber(t.totalSeasonsElapsed) && typeof t.currentMode === 'string';
 }
 
+const PROTECTED_CHRONICLE_KINDS: ReadonlySet<string> = new Set<string>(savingCaps.chroniclesProtectedKinds);
+
 function copyJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -211,6 +213,8 @@ function migrateAcademySchedule<T extends AcademyStateSnapshot>(state: T & Recor
 export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
     const state = snapshot as T & Record<string, unknown>;
     migrateAcademySchedule(state);
+    // 舊檔沒有入學旗標：舊檔是在適性關閉時玩的，補成 false，之後旗標開了也不改變進行中的舊局
+    if (typeof state.aptitudeEnabled !== 'boolean') state.aptitudeEnabled = false;
     if (Array.isArray(state.learnedTactics)) {
         state.learnedTactics = Array.from(decodeLearnedSet(state.learnedTactics));
     }
@@ -347,20 +351,20 @@ export function capAcademySnapshotGrowth(snapshot: AcademyStateSnapshot): void {
     const chronicles = state.chronicles;
     const max = savingCaps.chroniclesMax;
     if (Array.isArray(chronicles) && chronicles.length > max) {
-        const protectedKinds = new Set<string>(savingCaps.chroniclesProtectedKinds);
         const isProtected = (c: AcademyChronicle): boolean => {
             const kind = c ? chronicleKindOf(c) : undefined;
-            return kind !== undefined && protectedKinds.has(kind);
+            return kind !== undefined && PROTECTED_CHRONICLE_KINDS.has(kind);
         };
         let drop = chronicles.length - max;
-        const kept: AcademyChronicle[] = [];
-        // 先從最舊的一般紀錄剔除
-        for (const c of chronicles) {
+        // 先從最舊的一般紀錄剔除；一般紀錄剔光仍超量，才剔最舊的重要紀錄（原地一趟完成，不再配置第二個陣列）
+        let w = 0;
+        for (let r = 0; r < chronicles.length; r++) {
+            const c = chronicles[r];
             if (drop > 0 && !isProtected(c)) { drop--; continue; }
-            kept.push(c);
+            chronicles[w++] = c;
         }
-        // 一般紀錄剔光仍超量，才剔最舊的重要紀錄
-        state.chronicles = drop > 0 ? kept.slice(drop) : kept;
+        chronicles.length = w;
+        if (drop > 0) chronicles.splice(0, drop);
     }
     const keys = state.outingBondWriteKeys;
     if (Array.isArray(keys)) {
@@ -444,6 +448,14 @@ export class GameAcademySaveStore implements IAcademySaveStore {
     public read(): PersistedAcademyRecord | null {
         const record = this._port.getAcademyRecord();
         return record ? copyJson(record) : null;
+    }
+
+    /**
+     * 唯讀參照（不拷貝）：只給「讀了就丟、不改寫、不往外傳」的呼叫端用；
+     * 要改寫或長期持有請用 read()（深拷貝）。
+     */
+    public peek(): Readonly<PersistedAcademyRecord> | null {
+        return this._port.getAcademyRecord();
     }
 
     /** 結業清檔或放棄；沒有紀錄時無事 */

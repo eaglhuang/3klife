@@ -23,7 +23,7 @@ import {
     type AcademyCourseStation,
 } from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
-import { applyAptitudeGain, aptitudeGainCeiling, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
+import { applyAptitudeGain, aptitudeGainCeiling, isAcademyAptitudeEnabled, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
@@ -251,6 +251,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         childOrigin: admission.childOrigin ?? null,
         // 五維適性：入學時依快照種子固定；admission 指定了就用指定值（出身等來源）
         aptitude: admission.aptitude ?? rollAcademyAptitude(seed),
+        aptitudeEnabled: isAcademyAptitudeEnabled(),
         ...(admission.childAge !== undefined ? { childAge: admission.childAge } : {}),
         knowledgeLedger: earnKnowledge(createKnowledgeLedger(), 'course', ACADEMY_SKILL_POINT_CONFIG.startingPoints, { refId: 'starting-points' }).ledger,
         academyPointsMigrated: true,
@@ -801,11 +802,13 @@ function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademySt
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
     const baseGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
     // 五維適性：擅長的維度成長高、不擅長的低；快照沒有適性欄位（舊存檔）時原值不變
-    const rawGain = applyAptitudeGain(baseGain, state.aptitude, target);
+    // 入學時適性關著的局（含舊檔）之後旗標再開也不生效：aptitudeEnabled 明確為 false 就當沒有適性
+    const aptitude = state.aptitudeEnabled === false ? undefined : state.aptitude;
+    const rawGain = applyAptitudeGain(baseGain, aptitude, target);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
     const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
     // 適性疊上學堂等倍率後的總封頂（不分適性等級）；頓悟與校訓加成也以同一個 ceiling 封頂
-    const ceiling = aptitudeGainCeiling(baseGain, state.aptitude);
+    const ceiling = aptitudeGainCeiling(baseGain, aptitude);
     return { gain: Math.min(applyInjuryAndSummerCamp(state, target, facilityGain), ceiling), ceiling };
 }
 
