@@ -7,7 +7,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { LocalGachaService, type GachaSaveStore, type LocalGachaWalletSnapshot } from '../assets/scripts/core/services/LocalGachaService';
-import { LEGACY_GACHA_PITY_KEY, LEGACY_GACHA_WALLET_KEY } from '../assets/scripts/core/api/localserver/GachaLegacyStorage';
+import { LEGACY_GACHA_PITY_KEY, LEGACY_GACHA_WALLET_KEY } from '../assets/scripts/core/api/clientstorage/GachaLegacyStorage';
 import type { GachaPityBook } from '../assets/scripts/core/systems/GachaDraw';
 import { sys } from 'cc';
 
