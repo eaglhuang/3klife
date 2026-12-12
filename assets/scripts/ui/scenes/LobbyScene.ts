@@ -801,6 +801,8 @@ export class LobbyScene extends Component {
     private _openingPanels: LobbyOpeningPanels | null = null;
     /** 開場沒有讀到存檔＝新玩家，需要先走宿命轉蛋 */
     private _isNewPlayer = false;
+    /** 諸侯來訪宿主：換季前段佇列輪到 lord-visit 時呼叫 showPending()（PROG-2-11845） */
+    private _lordInteractionHost: LordInteractionHost | null = null;
     private _introHost: UIScreenPreviewHost | null = null;
     private _intro: OpeningIntroController | null = null;
     /** 宿命轉蛋面板開不起來時為 true，此時開場不再擋住大廳 */
@@ -3661,6 +3663,7 @@ export class LobbyScene extends Component {
         if (!hostNode.parent) hostNode.parent = this.node;
         hostNode.active = false;
         const host = hostNode.getComponent(LordInteractionHost) ?? hostNode.addComponent(LordInteractionHost);
+        this._lordInteractionHost = host;
         const gacha = this._localGachaService;
         host.bind({
             lines: new LordLineService({ loader: createResourcesLifeSkillLineLoader(), locale: () => services().i18n.currentLocale }),
@@ -8628,7 +8631,7 @@ export class LobbyScene extends Component {
             });
             // 前段佇列：任務回報疊（有開才排）→ 季報 → 季末小報，一次只開一則，收起後才輪下一則（PROG-2-11020）
             const queue = new SeasonPopupQueue();
-            for (const kind of planSeasonFrontPopups({ showMissionStack: flow.showMissionStack })) queue.enqueue(kind);
+            for (const kind of planSeasonFrontPopups({ showMissionStack: flow.showMissionStack, showLordVisit: this._lordInteractionHost?.hasPending() === true })) queue.enqueue(kind);
             this._seasonPopupQueue = queue;
             const runStep = (kind: SeasonPopupKind): Promise<void> => {
                 if (kind === 'mission-stack') {
@@ -8636,6 +8639,10 @@ export class LobbyScene extends Component {
                     return this._showMissionReportStack(hallMissionReport?.cards ?? []);
                 }
                 if (kind === 'season-report') return showSeasonReportStep();
+                if (kind === 'lord-visit') {
+                    this._seasonPopupCloser = null;
+                    return this._lordInteractionHost?.showPending() ?? Promise.resolve();
+                }
                 this._seasonPopupCloser = () => this._seasonNewsPopup.dismiss();
                 return this._showSeasonNews(advance, newsBefore);
             };

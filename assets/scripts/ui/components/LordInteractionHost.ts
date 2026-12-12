@@ -47,6 +47,10 @@ export class LordInteractionHost extends Component {
     private _unsubscribe: (() => void) | null = null;
     private _bound = false;
     private _gate: LordInteractionGate | null = null;
+    /** 還沒顯示的季報：收到先存起來，輪到佇列的 lord-visit 才交給流程（PROG-2-11845） */
+    private _pendingReports: SeasonWorldReport[] = [];
+    private _firstYearCheck: (() => boolean) | null = null;
+    private _showWaiter: (() => void) | null = null;
 
     /** 綁定並開始監聽季報。只會生效一次，重複呼叫忽略。沒有編輯器接的面板時改用程式建立。 */
     public bind(binding: LordInteractionHostBinding): void {
@@ -75,7 +79,10 @@ export class LordInteractionHost extends Component {
             },
             showReaction: (text: string | null) => { this.panel?.showReaction(text); },
             showFloatLines: (lines: readonly FloatLine[]) => { this.panel?.showFloatLines(lines); },
-            hide: () => { this._gate?.request(false); },
+            hide: () => {
+                this._gate?.request(false);
+                this._settleWaiter();
+            },
         };
         this._flow = new LordInteractionFlow({
             table: binding.table,
@@ -90,10 +97,39 @@ export class LordInteractionHost extends Component {
             schedule: (fn, seconds) => { this.scheduleOnce(fn, seconds); },
         });
         this._unsubscribe = services().event.on(EVENT_WORLD_SEASON_REPORT, (report: SeasonWorldReport) => {
-            this._flow?.onSeasonReport(report);
+            this._pendingReports.push(report);
         });
+        this._firstYearCheck = binding.isFirstYearTutorial ?? null;
         // 宿主常駐啟用：flow 的延遲排程與 update() 都掛在這裡，不會因面板收起被暫停
         this.node.active = true;
+    }
+
+    /** 是否有還沒顯示的季報（LobbyScene 用來決定要不要排 lord-visit）。新手首年不顯示，視為沒有。 */
+    public hasPending(): boolean {
+        if (this._firstYearCheck?.()) return false;
+        return this._pendingReports.length > 0;
+    }
+
+    /**
+     * 輪到佇列的 lord-visit：把存起來的季報交給流程顯示，等面板收起（全部事件處理完）才 resolve。
+     * 沒有待處理的報告、新手首年、或沒有任何事件牽涉玩家時直接 resolve（不顯示面板）。
+     */
+    public showPending(): Promise<void> {
+        if (!this._flow || this.hasPending() === false) return Promise.resolve();
+        const reports = this._pendingReports;
+        this._pendingReports = [];
+        return new Promise<void>((resolve) => {
+            this._showWaiter = resolve;
+            let added = 0;
+            for (const report of reports) added += this._flow?.onSeasonReport(report) ?? 0;
+            if (added === 0) this._settleWaiter();
+        });
+    }
+
+    private _settleWaiter(): void {
+        const waiter = this._showWaiter;
+        this._showWaiter = null;
+        waiter?.();
     }
 
     /** 面板目前是否看得見（測試與自動試玩用）。 */
@@ -124,6 +160,7 @@ export class LordInteractionHost extends Component {
     protected onDestroy(): void {
         this._unsubscribe?.();
         this._unsubscribe = null;
+        this._settleWaiter();
         this._lines?.releaseAll();
         this._lines = null;
     }
