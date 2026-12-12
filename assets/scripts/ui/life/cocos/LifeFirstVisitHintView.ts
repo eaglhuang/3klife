@@ -48,7 +48,8 @@ export class LifeFirstVisitHintView {
     /** 依父節點內容尺寸排版（錨點比例），每次父節點尺寸變動時呼叫 */
     public layout(parentW: number, parentH: number): void {
         const r = firstVisitHintRect(parentW, parentH, this._config);
-        placeBox(this._root, 0, 0, parentW, parentH);
+        // 內容座標以左下角為原點（firstVisitHintRect 的 x、y 由左下算起），根節點要放在畫面左下，否則整塊偏到右上
+        placeBox(this._root, -parentW / 2, -parentH / 2, parentW, parentH);
         placeBox(this._bubble, r.x, r.y, r.w, r.h);
         const skip = firstVisitSkipRect(r);
         placeBox(this._skipNode, skip.x, skip.y, skip.w, skip.h);
