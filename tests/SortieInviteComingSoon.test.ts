@@ -4,6 +4,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { SortieSetupController, type SortieSetupDeps } from '../assets/scripts/ui/core/SortieSetupController';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
 const KEY = 'sortie.invite.comingSoon';
 
@@ -47,9 +48,9 @@ export function createSortieInviteComingSoonSuite(): TestSuite {
         assert.equals(4, seen.size);
     });
 
-    suite.test('LobbyScene 已把 btnInvite 綁到 inviteComingSoon', () => {
-        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts'), 'utf-8');
-        assert.isTrue(/buttonId: 'btnInvite',[^\n]*inviteComingSoon\(\)/.test(src), 'LobbyScene 沒有綁定 btnInvite');
+    suite.test('LobbyScene 已把 btnInvite 綁到 invite（PROG-2-12182 起由「即將開放」改為真邀請）', () => {
+        const src = readLobbySceneSources();
+        assert.isTrue(/buttonId: 'btnInvite',[^\n]*sortie\.invite\(\)/.test(src), 'LobbyScene 沒有綁定 btnInvite');
     });
 
     return suite;

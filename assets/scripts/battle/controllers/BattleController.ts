@@ -142,7 +142,7 @@ import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/En
 import { hasPendingPlayerActions } from './PendingPlayerActions';
 import { resolveEnemyInitialDeployment, type EnemyInitialDeploymentEntry } from '../shared/EnemyInitialDeployment';
 import { DEFAULT_TIME_UP_JUDGEMENT, isTimeUpRule, parseTimeUpJudgementConfig, type TimeUpJudgementConfig, type TimeUpRule } from "../../core/systems/TimeUpJudgement";
-import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes } from "../../core/systems/diplomacy/AllyAidArrival";
+import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes, pickLaneByScore, type AllyLaneFacts, type AllyPersona, type AllyAidRef } from "../../core/systems/diplomacy/AllyAidArrival";
 import type { AidAllyStatus } from "../../core/systems/diplomacy/AllyAidFlow";
 import { DEFAULT_DEFENSE_BATTLE, defenseReinforceAllowance, parseDefenseBattleConfig, type DefenseBattleConfig } from "../../core/systems/DefenseBattle";
 
@@ -2451,21 +2451,55 @@ export class BattleController {
   private _tutorialBattle = false;
 
   /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
-  private allyAid: { readonly generalName: string; readonly troop: TroopType } | null = null;
+  private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
   private allyAidArrived = false;
   private allyAidUnits: TroopUnit[] = [];
 
   /** 設定本場盟軍援軍（需在 initBattle 之後呼叫）；到場時機與隊數見 ally-aid-battle-tuning.json */
-  public configureAllyAid(config: { generalName: string; troop: TroopType } | null): void {
+  public configureAllyAid(config: { generalName: string; troop: TroopType; persona?: AllyPersona; ref?: AllyAidRef } | null): void {
     this.allyAid = config;
     this.allyAidArrived = false;
     this.allyAidUnits = [];
+  }
+
+  /** 戰後結算要用的盟軍識別（沒有盟軍回 null） */
+  public getAllyAidRef(): (AllyAidRef & { generalName: string }) | null {
+    return this.allyAid?.ref ? { ...this.allyAid.ref, generalName: this.allyAid.generalName } : null;
   }
 
   /** 戰場事實回報給戰後結算：援軍有沒有到場、到場後的狀態（全滅算受傷休養） */
   public getAllyAidReport(): { deployed: boolean; status: AidAllyStatus } {
     const alive = this.allyAidUnits.filter((u) => !u.isDead()).length;
     return { deployed: this.allyAidArrived, status: allyAidStatusFromUnits(this.allyAidArrived, alive) };
+  }
+
+  /** §5.11 挑路：壓力＝該路敵軍占比，缺口＝我方相對最多路的短缺，危險＝該路有敵方主將；逐隊挑最高分並移出候選 */
+  private pickAllyLanesByScore(open: readonly number[], playerCount: readonly number[], squadSize: number, persona: AllyPersona, weights: { pressure: number; gap: number; danger: number }): number[] {
+    const laneCount = GAME_CONFIG.GRID_LANES;
+    const enemyCount = new Array<number>(laneCount).fill(0);
+    let enemyTotal = 0;
+    for (const [, unit] of this.state.units) {
+      if (unit.faction === Faction.Enemy && !unit.isDead() && unit.lane >= 0 && unit.lane < laneCount) { enemyCount[unit.lane] += 1; enemyTotal += 1; }
+    }
+    const generalUnit = this.enemyGeneralUnitId ? this.state.units.get(this.enemyGeneralUnitId) : undefined;
+    const maxOwn = Math.max(1, ...playerCount);
+    const facts: AllyLaneFacts[] = [];
+    for (let lane = 0; lane < laneCount; lane++) {
+      facts.push({
+        pressure: enemyTotal > 0 ? enemyCount[lane] / enemyTotal : 0,
+        gap: (maxOwn - (playerCount[lane] ?? 0)) / maxOwn,
+        danger: generalUnit && generalUnit.lane === lane ? 1 : 0,
+      });
+    }
+    const remaining = [...open];
+    const picked: number[] = [];
+    for (let i = 0; i < squadSize; i++) {
+      const lane = pickLaneByScore(remaining, facts, persona, weights, laneCount);
+      if (lane === null) break;
+      picked.push(lane);
+      remaining.splice(remaining.indexOf(lane), 1);
+    }
+    return picked;
   }
 
   /** 回合開始時檢查援軍到場：自動生成幾隊我方小兵，不扣部署次數、不扣糧，之後由自動行動接手 */
@@ -2482,7 +2516,10 @@ export class BattleController {
     for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
       if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) open.push(lane);
     }
-    for (const lane of pickAllyArrivalLanes(open, playerCount, tuning.squadSize, () => services().session.randomSource())) {
+    const lanes = tuning.lanePick === 'laneScore'
+      ? this.pickAllyLanesByScore(open, playerCount, tuning.squadSize, cfg.persona ?? {}, tuning.laneWeights)
+      : pickAllyArrivalLanes(open, playerCount, tuning.squadSize, () => services().session.randomSource());
+    for (const lane of lanes) {
       const unit = this.unitSpawner.spawnUnit(cfg.troop, Faction.Player, lane, 0, cfg.generalName, { militia: tuning.militia });
       this.turnManager.markUnitDeployed(unit.id);
       this.allyAidUnits.push(unit);

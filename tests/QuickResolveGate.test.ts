@@ -23,6 +23,7 @@ import {
 import { quickSortieChooseView, quickSortieSide, resolveQuickSortie } from '../assets/scripts/ui/core/QuickSortieController';
 import { DEFAULT_ITEM_CONFIG, normalizeItemConfig } from '../assets/scripts/shared/item/ItemConfig';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.join(__dirname, '..');
 const json = (value: unknown): string => JSON.stringify(value);
 const DAY1 = Date.parse('2026-11-22T04:00:00Z');
@@ -304,7 +305,7 @@ export function createQuickResolveGateSuite(): TestSuite {
         const gateAt = bridge.indexOf('const gate = this._quickResolveGate();');
         const pressAt = bridge.indexOf('this.autoPlay.press();', gateAt);
         assert.isTrue(gateAt > 0 && pressAt > gateAt, '不可用時不呼叫 press（維持自動代打）');
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('gate: services().session.checkQuickResolve(encounter)'));
         const quick = lobby.slice(lobby.indexOf('private async _runQuickSortie'), lobby.indexOf('private _syncLineagePopup'));
         assert.isTrue(quick.includes('spendQuickResolveUse(') && quick.includes('playerTroops'));

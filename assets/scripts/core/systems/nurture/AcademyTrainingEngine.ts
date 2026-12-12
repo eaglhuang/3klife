@@ -11,6 +11,7 @@
  *
  * Unity 對照：像一個純 C# 的 StateMachine.Step(state, input)，MonoBehaviour 只負責顯示。
  */
+import { applyOriginTalent } from './AcademyOriginTalent';
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
 import {
     ACADEMY_COURSE_CONFIG,
@@ -1068,7 +1069,7 @@ function applyLineageBurstAtTurn(state: AcademyStateSnapshot): void {
     const prior = state.burstState ?? createBurstState();
     if (prior.done.includes(state.currentTurn)) return;
     const { state: next, result } = applyBurstRound(
-        prior, { round: state.currentTurn, policy: input.policy, contributors: input.contributors, saveSeed: input.saveSeed, childKey: input.childKey }, false,
+        prior, { round: state.currentTurn, policy: input.policy, contributors: input.contributors, saveSeed: input.saveSeed, childKey: input.childKey, chanceBonusPct: input.chanceBonusPct ?? applyOriginTalent(state.stats, state.childOrigin).perks.legacyBurstPctBonus }, false,
     );
     state.burstState = next;
     for (const hit of result.hits) {

@@ -99,6 +99,8 @@ export interface SortieSetupDeps {
         readonly tallyCards?: Readonly<Record<string, { templateId: string }>>;
         /** 不能出戰原因（BattleRoster.checkDeployable 的結果）；未提供時全部視為可出戰 */
         checkDeployable?(generalId: string): DeployCheck;
+        /** 邀請盟軍（GameSession.inviteAllyAid）；未提供時邀請鈕只回「沒有盟友」 */
+        inviteAllyAid?(): { status: 'none' | 'already' | 'declined' | 'accepted'; nationName?: string; generalName?: string };
     };
     /** 大廳開戰時的守方敵將（第一個關卡）；未載入時回傳 null，畫面顯示資料未載入 */
     getEnemyGeneral?: () => GeneralConfig | null;
@@ -403,6 +405,17 @@ export class SortieSetupController {
      */
     inviteComingSoon(): string {
         this._notice = this._t('sortie.invite.comingSoon');
+        return this._notice;
+    }
+
+    /** 邀請援軍（doc_spec_1596 §4.3）：對盟友發邀請，先答應者來；結果文字走 sortieNotice，開戰時才寫冷卻 */
+    invite(): string {
+        const out = this._deps.session.inviteAllyAid?.() ?? { status: 'none' as const };
+        const general = out.generalName ?? '';
+        this._notice = out.status === 'accepted' ? this._t('sortie.invite.accepted', general)
+            : out.status === 'already' ? this._t('sortie.invite.locked.chosen')
+            : out.status === 'declined' ? this._t('sortie.invite.none')
+            : this._t('sortie.invite.noAlly');
         return this._notice;
     }
 

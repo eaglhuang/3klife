@@ -16,6 +16,7 @@
  *
  * Unity 對照：像副本結算的一個 Coroutine 總流程，依序呼叫各步驟，最後吐出一份結算 DTO。
  */
+import { applyOriginTalent } from './AcademyOriginTalent';
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import {
     academyGradeOf,
@@ -260,6 +261,8 @@ export function settleAcademyGraduation(
             childId: general.id,
             sources: input.inheritance.sources,
             existing: graduation.general.academyGraduationFactors ?? [],
+            // 出身天賦：過關率外加百分點（出身記在入學快照；無出身為 0）
+            passBonusPct: applyOriginTalent(finalSnapshot.stats, finalSnapshot.childOrigin).perks.factorPassPctBonus,
         })
         : null;
 

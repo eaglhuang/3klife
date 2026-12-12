@@ -4,6 +4,7 @@ import { assert, TestSuite } from './TestRunner';
 import { presentLobbyLead } from '../assets/scripts/ui/core/LobbyLeadPresentation';
 import { sceneLoadingProgressText } from '../assets/scripts/ui/core/UIBloodlineMirrorLoading';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const read = (path: string): string => readFileSync(join(__dirname, '..', path), 'utf8');
 export function createNewcomerUiRegressionSuite(): TestSuite {
     const suite = new TestSuite('新手試玩 UI 回歸 PROG-2-2209');
@@ -87,7 +88,7 @@ export function createNewcomerUiRegressionSuite(): TestSuite {
         assert.isTrue(src.indexOf('await this.hud.waitUntilReady(15000)') < reveal);
     });
     suite.test('宿命轉蛋面板沒掛上先重掛再開，新玩家不跳日報（PROG-2-2241，issue #2099）', () => {
-        const src = read('assets/scripts/ui/scenes/LobbyScene.ts');
+        const src = readLobbySceneSources();
         const open = src.slice(src.indexOf('public openDestinyOpening(): void {'));
         const body = open.slice(0, open.indexOf('\n    }\n'));
         assert.isTrue(body.indexOf('this._mountDestinyOpening()') > 0, '先重掛');

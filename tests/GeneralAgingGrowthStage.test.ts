@@ -11,6 +11,7 @@ import {
     growthStagesCrossed,
 } from '../assets/scripts/core/systems/GeneralAging';
 import { LIFE_SCRIPT_KEYS } from '../assets/scripts/core/systems/LifeScriptCopy';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -60,7 +61,7 @@ export function createGeneralAgingGrowthStageSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 接了成長階段、退役與死亡劇本句（字串接線鎖定）', () => {
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8') as string;
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('GAME_SESSION_EVENTS.GeneralGrowthStage'));
         assert.isTrue(lobby.includes("this._showLifeScriptToast('retire'"));
         assert.isTrue(lobby.includes("this._lifeScriptText('death'"));

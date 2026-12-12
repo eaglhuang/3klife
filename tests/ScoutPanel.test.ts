@@ -8,6 +8,7 @@ import type { EncounterConfig } from '../assets/scripts/shared/BattleEntryParams
 import { findScoutLeaks } from '../assets/scripts/core/systems/ScoutIntel';
 import { buildLobbyScout, ScoutPanelController, SCOUT_PANEL_TEXTS } from '../assets/scripts/ui/core/ScoutPanelController';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const UI_SPEC = path.resolve(__dirname, '../assets/resources/ui-spec');
 
 interface SpecNode {
@@ -157,7 +158,7 @@ export function createScoutPanelSuite(): TestSuite {
     });
 
     suite.test('大廳接線：出征前先開偵查面板，取消就不開戰', () => {
-        const lobby = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("this._mountPreviewScreenHost('ScoutPanelHost', 'scout-panel-screen'"));
         assert.isTrue(lobby.includes('if (!(await this._askScoutBeforeSortie())) return;'));
     });

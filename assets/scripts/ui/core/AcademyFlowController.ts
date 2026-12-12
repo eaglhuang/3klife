@@ -35,6 +35,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
+import { chronicleLineText } from './AcademyChronicleText';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
@@ -848,6 +849,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
+        // 出身天賦：額外技能提示數，加在第一個提示候選戰法上
+        const firstHint = admission.hintTacticIds?.[0];
+        if (firstHint && originTalent.perks.skillHintCount > 0) snap.academyHintCounts = { ...(snap.academyHintCounts ?? {}), [firstHint]: (snap.academyHintCounts?.[firstHint] ?? 0) + originTalent.perks.skillHintCount };
         if (this._courseBias && this.courseBiasAvailable()) snap.courseBiasStat = this._courseBias;
         const ancestors = this._ancestors as Set<string>;
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))
@@ -1234,6 +1238,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._reportInheritDraws(before.committed, next);
             this._reportTermTheme(before.committed, next);
+            this._reportMidtermResult(action, before.committed, next);
             this._reportGamble(next);
             this._reportHiddenEvent(next);
             this._reportBreakthrough(next);
@@ -1334,6 +1339,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** 期中考三選一做完：把這次寫進紀事的期中結果（達標／未達標＋方針）跳出來，不讓玩家選完就沒下文 */
+    private _reportMidtermResult(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        if (action.actionType !== 'RESOLVE_INTERRUPT' || prev.pendingInterrupt !== 'MIDTERM') return;
+        const lines = next.chronicles.slice(prev.chronicles.length)
+            .filter((c) => c.kind === 'MIDTERM_MET' || c.kind === 'MIDTERM_MISSED' || c.kind === 'MIDTERM_CHOICE')
+            .map((c) => chronicleLineText(c, this._lookup));
+        if (lines.length > 0) this._deps.toast(lines.join('\n'));
+    }
 
     /** 隱藏事件觸發：跳一則「名稱＋故事」；同一則只報一次（id＋回合去重） */
     private _reportHiddenEvent(next: Readonly<AcademyStateSnapshot>): void {

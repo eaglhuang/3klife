@@ -646,7 +646,7 @@ export class BattleScene extends Component {
       }
       // 盟軍援軍（PROG-2-12169）：第 2 回合自動到場；底部盟軍列只顯示、不可拖
       if (battleParams.allyAid && !battleParams.tutorial) {
-        this.ctrl?.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType });
+        this.ctrl?.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
         this.allyAidName = battleParams.allyAid.generalName;
         const canvas = this.getCanvasNode();
         if (canvas) {

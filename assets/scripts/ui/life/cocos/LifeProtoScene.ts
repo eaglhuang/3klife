@@ -112,7 +112,10 @@ function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: 
     }
 }
 
-const STAR_COUNT = 20;
+/** 夜空星點（白點）預設關閉：使用者要求畫面乾淨 */
+const STAR_COUNT = 0;
+/** 店家夜間發光點（白點）預設關閉 */
+const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const SLOT_COUNT = 7;
@@ -362,6 +365,7 @@ export class LifeProtoScene extends Component {
         // 讓符號層在最上面：先建底圖，再把符號層與角色層排在後面
         this.buildVenues(dotFrame);
         this.starsLayer = this.makeLayer('Stars');
+        // 星點（白點）已拿掉：畫面保持乾淨（STAR_COUNT 設 0 即不建）
         for (let i = 0; i < STAR_COUNT; i++) this.starBoxes.push(makeBox(this.starsLayer, `Star${i}`, new Color(255, 255, 240, 230), dotFrame));
         this.snowLayer.setSiblingIndex(this.worldNode.children.length - 1);
         this.glowLayer.setSiblingIndex(this.worldNode.children.length - 1);
@@ -487,7 +491,7 @@ export class LifeProtoScene extends Component {
             roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));
             this.roofBoxes.push(roof);
             this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
-            this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
+            if (GLOW_DOTS) this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
         }
         // 建築名稱標籤放在所有建築與屋頂之後的獨立層，鄰棟色塊不會蓋住字；位置在 relayout 依版面算
         this.nameLayer = newUiNode('Names', this.worldNode);
@@ -574,7 +578,8 @@ export class LifeProtoScene extends Component {
             view.seed = (i + 1) * 7919 + 13;
             view.focusDistance = i;
             view.setup(hexToColor(cfg.headColors[i % cfg.headColors.length]), this.layout.headH);
-            view.root.active = true;
+            // 色塊占位小人不顯示：真頭像載入後（applyActorHead）才現身
+            view.root.active = false;
             this.actorLayer.addChild(view.root);
             const handle = this.anim.register(view);
             if (handle === INVALID_HANDLE) {
@@ -629,9 +634,12 @@ export class LifeProtoScene extends Component {
     }
 
     private setActivity(a: Actor, activity: string | null): void {
+        // 閒置的「三個彈跳小白點」不顯示：畫面乾淨
+        if (activity === 'idle') activity = null;
         if (a.activity === activity) return;
         a.activity = activity;
-        this.symbols.system.setHeadActivity(a.symId, activity);
+        // 還沒有真頭像（色塊已隱藏）的人不冒符號，否則符號零件會單獨浮在畫面上
+        this.symbols.system.setHeadActivity(a.symId, a.view.root.active ? activity : null);
     }
 
     private refreshPairs(): void {
@@ -639,12 +647,12 @@ export class LifeProtoScene extends Component {
         this.pairIds = [];
         const slot = slotOfSeq(this.slotSeq);
         const scenes: Record<string, string> = {};
-        for (const a of this.actors) if (a.arrived) scenes[a.id] = a.sceneId;
+        for (const a of this.actors) if (a.arrived && a.view.root.active) scenes[a.id] = a.sceneId;
         const counts = countByScene(scenes);
         for (const sid of Object.keys(counts)) {
             if (counts[sid] < 2 || this.pairIds.length >= this.maxPairs) continue;
             if (activityOf(this.cfg, sid, slot) !== this.cfg.defaultActivity) continue;
-            const group = this.actors.filter((a) => a.arrived && a.sceneId === sid);
+            const group = this.actors.filter((a) => a.arrived && a.view.root.active && a.sceneId === sid);
             const id = this.symbols.system.addPair(this.cfg.pairKind, 0, 0, this.layout.headH);
             this.pairIds.push({ id, a: group[0], b: group[1] });
         }
@@ -813,6 +821,8 @@ export class LifeProtoScene extends Component {
             f.texture = tex;
             const h = this.layout.headH;
             a.view.setAvatar(f, h, h * 0.18, new Color(90, 70, 60, 255), { scale: 1, dy: 0 });
+            a.view.root.active = true;
+            this.symbols.system.setHeadActivity(a.symId, a.activity);
         });
     }
 
@@ -829,6 +839,7 @@ export class LifeProtoScene extends Component {
         let best: Actor | null = null;
         let bestD = Infinity;
         for (const a of this.actors) {
+            if (!a.view.root.active) continue; // 還沒有真頭像的不可點
             const dx = x - a.walker.x;
             const dy = y - (a.walker.y + h * 0.6);
             if (Math.abs(dx) > h * 0.9 || Math.abs(dy) > h * 1.1) continue;
@@ -1007,7 +1018,7 @@ export class LifeProtoScene extends Component {
             placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
             placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
             const g = Math.min(b.w, b.h) * 0.28;
-            placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
+            if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);

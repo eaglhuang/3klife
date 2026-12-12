@@ -65,6 +65,8 @@ export interface AcademyFactorInheritanceInput {
     readonly sources: readonly AcademyFactorInheritanceSource[];
     /** 子嗣已持有的因子；省略視為空 */
     readonly existing?: readonly AcademyChildFactorRef[];
+    /** 過關率外加百分點（出身天賦）；省略視為 0，加完仍夾在 0～100% */
+    readonly passBonusPct?: number;
 }
 
 export interface InheritedAcademyFactor {
@@ -130,7 +132,7 @@ export function inheritAcademyFactors(
                 deriveRngSeed(input.rootSeedHex, ROLL_TAG, input.childId, source.sourceId, f.color, f.key),
             );
             // 兩次擲骰一律都擲，結果只依該候選的種子決定
-            const passed = rng.chance(toPermille(passChance(f.stars, config)), CHANCE_DENOMINATOR, 'pass');
+            const passed = rng.chance(toPermille(passChance(f.stars, config) + Math.max(0, input.passBonusPct ?? 0) / 100), CHANCE_DENOMINATOR, 'pass');
             const dropped = rng.chance(toPermille(config.starDropChance), CHANCE_DENOMINATOR, 'drop');
             if (!passed) continue;
 

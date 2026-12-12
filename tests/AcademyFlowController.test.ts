@@ -521,6 +521,24 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(blocked.indexOf('失敗') < 0, blocked);
     });
 
+    suite.test('期中考三選一做完：跳出期中結果，其他打斷不跳', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const prev = JSON.parse(JSON.stringify(h.port.record!.committed)) as AcademyStateSnapshot;
+        prev.pendingInterrupt = 'MIDTERM';
+        const next = JSON.parse(JSON.stringify(prev)) as AcademyStateSnapshot;
+        next.pendingInterrupt = null;
+        next.chronicles = [...prev.chronicles, { turn: 18, kind: 'MIDTERM_MISSED', title: 'x', description: 'ui.academy.chronicle.desc.midterm_missed', descArgs: [1000, -10, 5] } as never];
+        const report = (h.ctrl as unknown as { _reportMidtermResult(a: unknown, p: unknown, n: unknown): void })._reportMidtermResult.bind(h.ctrl);
+        const before = h.toasts.length;
+        report({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'BALANCE' }, prev, next);
+        assert.equals(before + 1, h.toasts.length);
+        report({ actionType: 'TRAIN', targetStat: 'str' }, prev, next);
+        report({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'a' }, { ...prev, pendingInterrupt: 'SEASON_EVENT' }, next);
+        assert.equals(before + 1, h.toasts.length, '訓練與其他打斷不跳期中結果');
+    });
+
     suite.test('學識點與師承提示：畫面顯示餘額、提示用戰法名，紀事不露原始 id', async () => {
         const h = await harness();
         await h.ctrl.openEnroll();

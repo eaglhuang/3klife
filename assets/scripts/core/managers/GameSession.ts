@@ -515,7 +515,10 @@ import {
     settleBattle,
 } from '../systems/BattleRoster';
 import { buildAllyAidWorldEvent, allyAidStageFromNewsKey, type AllyAidEventStage } from '../systems/diplomacy/AllyAidWorldEvents';
-import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidSettleOutcome, type AidSettleResult, type AidWorldRelations } from '../systems/diplomacy/AllyAidFlow';
+import { buildAllyAidAllies, allyAidResultFacts, allyTroopTypeOf } from '../systems/diplomacy/AllyAidWorld';
+import { sendAllyAidRequest } from '../systems/diplomacy/AllyAidRequestPanel';
+import lordPersonalityData from '../../../resources/data/world-stage/lord-personality.json';
+import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidAllyStatus, type AidSettleOutcome, type AidSettleResult, type AidWorldRelations } from '../systems/diplomacy/AllyAidFlow';
 import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave, type AllyAidTuning } from '../systems/AllyAidDecision';
 import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
@@ -2400,6 +2403,11 @@ export class GameSession implements AcademyRecordPort {
         return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
     }
 
+    /** 開發旗標專用（?lifeProto&resetQuota=1）：把練習次數歸零重算，等於本季次數補滿；不寫存檔 */
+    public devResetPracticeQuota(): void {
+        this._practiceQuota = emptyPracticeQuota();
+    }
+
     /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
     private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };
 
@@ -2488,6 +2496,83 @@ export class GameSession implements AcademyRecordPort {
         this._pushWorldEvents(inputs);
         if (this._autoSave && this._save) void this.save();
         return result;
+    }
+
+    /** 出征編制「邀請」已有人答應、但戰鬥尚未開始的盟軍（不進存檔；開戰時才 commit 冷卻） */
+    private _pendingAlly: { nationId: string; generalId: string; generalName: string; troop: string; nationTroops: number } | null = null;
+
+    public get pendingAlly(): Readonly<{ nationId: string; generalId: string; generalName: string }> | null { return this._pendingAlly; }
+
+    public clearPendingAlly(): void { this._pendingAlly = null; }
+
+    /**
+     * 出征編制右上「邀請」：對所有盟友發出邀請，先答應者來（§4.3）。
+     * 只擲回覆與記事件，不寫冷卻；答應者暫存到 _pendingAlly，開戰時由 takePendingAlly 才 commit。
+     * 一場只來一位：已有待命盟軍時不再邀請（回 already）。
+     */
+    public inviteAllyAid(): { status: 'none' | 'already' | 'declined' | 'accepted'; nationName?: string; generalName?: string } {
+        if (this._pendingAlly) return { status: 'already', nationName: nationDef(this._pendingAlly.nationId)?.name, generalName: this._pendingAlly.generalName };
+        const allies = buildAllyAidAllies(this._rivals.nations, (id) => nationDef(id)?.name ?? id, this.occupiedGeneralIds());
+        if (allies.length === 0) return { status: 'none' };
+        const season = this._clock.state.totalSeasonsElapsed;
+        const out = sendAllyAidRequest({
+            battleId: `invite-${season}-${this._allyAid.history.length}`,
+            allies,
+            ctx: { season, cooldowns: this._allyAid.generalCooldowns, aidTuning: allyAidTuningData as unknown as AllyAidTuning, flowTuning: loadAllyAidFlowTuning() },
+        });
+        for (const ally of allies) this.recordAllyAidEvent('invite', ally.nationId);
+        if (!out.winner || !out.winner.response.generalId) {
+            for (const ally of allies) this.recordAllyAidEvent('decline', ally.nationId);
+            return { status: 'declined' };
+        }
+        const { nationId, response } = out.winner;
+        const generalId = response.generalId as string;
+        const generalName = this.adultTemplateOf(generalId)?.name ?? generalId;
+        const nation = this._rivals.nations.find((n) => n.id === nationId);
+        this._pendingAlly = { nationId, generalId, generalName, troop: allyTroopTypeOf(response.troopType), nationTroops: nation?.troops ?? 0 };
+        return { status: 'accepted', nationName: nationDef(nationId)?.name ?? nationId, generalName };
+    }
+
+    /**
+     * 開戰時取走待命盟軍：此時才 commitAllyAid（寫冷卻、記答應事件）；冷卻或兵力不足則放棄。
+     * 回傳戰場入口參數（一場只一位，取走後清空）；沒有待命盟軍回 null。
+     */
+    public takePendingAlly(enemyNationId?: string): { generalName: string; nationName: string; troop: string; ref: { battleId: string; nationId: string; generalId: string; enemyNationId?: string } } | null {
+        const pending = this._pendingAlly;
+        if (!pending) return null;
+        this._pendingAlly = null;
+        const battleId = `ally-${this._clock.state.totalSeasonsElapsed}-${this._allyAid.history.length}-${pending.nationId}`;
+        const committed = this.commitAllyAid(battleId, pending.nationId, pending.generalId, pending.generalName, pending.nationTroops);
+        if (!committed.ok) return null;
+        return { generalName: pending.generalName, nationName: nationDef(pending.nationId)?.name ?? pending.nationId, troop: pending.troop, ref: { battleId, nationId: pending.nationId, generalId: pending.generalId, ...(enemyNationId ? { enemyNationId } : {}) } };
+    }
+
+    /**
+     * 戰後把戰場事實交給 settleAllyAidBattle，並把邦交變化寫回勢力世界。
+     * 立功與嚴重度依總 PM 12/12 定案：贏 merit=true、severity=0；輸 merit=false、severity=0.5（allyAidResultFacts）。
+     */
+    public settleAllyAidFromBattle(
+        ref: { battleId: string; nationId: string; generalId: string; generalName: string; enemyNationId?: string },
+        report: { deployed: boolean; status: AidAllyStatus },
+        result: 'win' | 'lose' | 'cancelled',
+        playerRetreated = false,
+    ): AidSettleResult {
+        const nation = this._rivals.nations.find((n) => n.id === ref.nationId);
+        const enemy = ref.enemyNationId ? this._rivals.nations.find((n) => n.id === ref.enemyNationId) : undefined;
+        const traits = (lordPersonalityData.nations as unknown as Record<string, { personality?: Record<string, number> }>)[ref.nationId]?.personality ?? {};
+        const pick = (axis: string): number => (typeof traits[axis] === 'number' ? traits[axis] : 50);
+        const facts = allyAidResultFacts(result);
+        const outcome: AidSettleOutcome = {
+            battleId: ref.battleId, nationId: ref.nationId, generalId: ref.generalId,
+            season: this._clock.state.totalSeasonsElapsed, result,
+            deployed: report.deployed, allyStatus: report.status, merit: facts.merit, playerRetreated,
+            ...(ref.enemyNationId ? { enemyNationId: ref.enemyNationId } : {}),
+            severity: facts.severity,
+            persona: { charm: pick('charm'), ambition: pick('ambition'), honor: pick('honor') },
+        };
+        const settled = this.settleAllyAidBattle(outcome, { playerRelation: nation?.relation ?? 0, ...(enemy ? { enemyRelationToAlly: enemy.relation } : {}) }, ref.generalName);
+        if (nation) this._rivals = { nations: this._rivals.nations.map((n) => (n.id === ref.nationId ? { ...n, relation: settled.world.playerRelation } : n)) };
+        return settled;
     }
 
     /** 人員占用宿主：ServiceLoader 把它掛到本機 API 的 occupancy.* 命令 */
