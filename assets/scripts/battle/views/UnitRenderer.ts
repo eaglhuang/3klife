@@ -7,6 +7,7 @@ import {
 } from "../../core/systems/BattleDuelArena";
 import { perfBegin, perfEnd, perfFrame } from "./BattlePerfProbe";
 import { BadgeBatchLayers } from "./BadgeBatchLayers";
+import { OwnerComponentCache } from "./OwnerComponentCache";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
 import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
 import { UnitHpBarSprites } from "./UnitHpBarSprites";
@@ -352,6 +353,8 @@ export class UnitRenderer extends Component {
   private canvasNode: Node | null = null;
   private worldRoot: Node | null = null;
   private uiRoot: Node | null = null;
+  /** uiRoot 的 UITransform 快取（projectClampedGeneralLabel 每幀用；節點換或銷毀即重取） */
+  private readonly uiRootTransformCache = new OwnerComponentCache<Node, UITransform>((n) => n.getComponent(UITransform));
   /** 部隊徽章分層合批（PROG-2-9713） */
   private badgeLayers: BadgeBatchLayers | null = null;
   private cubeMesh: Mesh | null = null;
@@ -2013,6 +2016,7 @@ export class UnitRenderer extends Component {
       // 置於 Canvas 最底層，確保 3D 浮動名牌／武將徽章永遠排在 HUD／設定／結算視窗之下（Issue #2159）
       uiRoot.setSiblingIndex(0);
       this.uiRoot = uiRoot;
+      this.uiRootTransformCache.clear();
     } else if (this.uiRoot) {
       this.uiRoot.setSiblingIndex(0);
     }
@@ -2649,7 +2653,7 @@ export class UnitRenderer extends Component {
 
   private projectClampedGeneralLabel(view: GeneralView): Vec3 {
     this.projectWorldLabel(view.worldNode, view.labelNode, this.labelHeight + 0.28);
-    const rootSize = this.uiRoot?.getComponent(UITransform)?.contentSize;
+    const rootSize = this.uiRootTransformCache.get(this.uiRoot)?.contentSize;
     const pos = view.labelNode.position;
     const clamped = clampGeneralOverlayPosition(pos.x, pos.y, rootSize?.width, rootSize?.height);
     if (clamped.x !== pos.x || clamped.y !== pos.y) {
