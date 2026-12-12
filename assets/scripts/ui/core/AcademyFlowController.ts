@@ -22,6 +22,7 @@ import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLMa
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
+import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
@@ -840,6 +841,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             termThemes: true,
             gamble: true,
             breakthrough: true,
+            hiddenEvents: true,
             hintTacticIds: hintCandidatesFromCards(cards),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
@@ -891,7 +893,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     // ── 修業 ────────────────────────────────────────────
 
     private _snapshot(): AcademyStateSnapshot | null {
-        return this._store.read()?.committed ?? null;
+        // 唯讀參照（不深拷貝）：呼叫端只讀、不改寫；要改寫的路徑自己用 read()
+        return this._store.peek()?.committed ?? null;
     }
 
     private _modeOf(snap: Readonly<AcademyStateSnapshot>): AcademySessionMode {
@@ -1230,6 +1233,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reportInheritDraws(before.committed, next);
             this._reportTermTheme(before.committed, next);
             this._reportGamble(next);
+            this._reportHiddenEvent(next);
             this._reportBreakthrough(next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
@@ -1328,6 +1332,20 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** 隱藏事件觸發：跳一則「名稱＋故事」；同一則只報一次（id＋回合去重） */
+    private _reportHiddenEvent(next: Readonly<AcademyStateSnapshot>): void {
+        const hit = next.hiddenEventLast;
+        if (!hit) return;
+        const key = `${hit.id}@${hit.turn}`;
+        if (key === this._lastHiddenShown) return;
+        this._lastHiddenShown = key;
+        const def = HIDDEN_EVENT_CONFIG.events.find((e) => e.id === hit.id);
+        if (!def) return;
+        this._deps.toast(`${academyTextOf(this._lookup, def.nameKey)}\n${academyTextOf(this._lookup, def.textKey)}`);
+    }
+
+    private _lastHiddenShown: string | null = null;
 
     /** 這回合訓練觸發頓悟：跳提示（依科目的台詞＋這次多拿的成長）；沒觸發不說 */
     private _reportBreakthrough(next: Readonly<AcademyStateSnapshot>): void {
@@ -1823,13 +1841,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 新手按鈕高亮：目前該框哪顆按鈕（PROG-2-11725）；舊存檔 onboardingDone 缺值視為全部完成，不打擾 */
     private _onboardingHint(snap: Readonly<AcademyStateSnapshot>): AcademyOnboardingHint | null {
         if (this._mode !== 'idle') return null;
-        const record = this._store.read();
+        const record = this._store.peek();
         if (!record) return null;
         // 提示滿 hintMaxTurns 回合還沒照做就視為看過（寫進 onboardingDone，重開遊戲也不再催）
         for (const [stepId, first] of Object.entries(this._hintFirstTurn)) {
             if (isOnboardingHintExpired(first, snap.currentTurn)) this._markOnboarding(stepId);
         }
-        const fresh = this._store.read() ?? record;
+        const fresh = this._store.peek() ?? record;
         const hint = pickOnboardingHint({
             turn: snap.currentTurn,
             snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },

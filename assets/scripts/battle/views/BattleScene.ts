@@ -39,6 +39,9 @@ import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '..
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
 import { BattleFirstSightHint } from './BattleFirstSightHint';
+import { AllyAidBar } from './AllyAidBar';
+import { buildAllyAidBarText } from '../../core/systems/diplomacy/AllyAidBarModel';
+import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArrival';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
@@ -159,6 +162,9 @@ export class BattleScene extends Component {
   private defenseGuide: DefenseDeployGuide | null = null;
   /** 敵方新兵種／敵將招式首見提示（PROG-2-11601）；教學戰與守城戰不建立 */
   private firstSightHint: BattleFirstSightHint | null = null;
+  /** 底部盟軍列（PROG-2-12169）；本場沒有盟軍就不建 */
+  private allyAidBar: AllyAidBar | null = null;
+  private allyAidName: string | null = null;
   private enemyIntentView: EnemyIntentView | null = null;
   /** 守城保底券是否還在（用來偵測用券那一刻，PROG-2-10041） */
   private guardTicketHeld = false;
@@ -638,6 +644,16 @@ export class BattleScene extends Component {
         }
         this.defenseGuide = new DefenseDeployGuide(services().event, lookup, hint => services().event.emit('first-battle-guide', hint), 0);
       }
+      // 盟軍援軍（PROG-2-12169）：第 2 回合自動到場；底部盟軍列只顯示、不可拖
+      if (battleParams.allyAid && !battleParams.tutorial) {
+        this.ctrl?.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType });
+        this.allyAidName = battleParams.allyAid.generalName;
+        const canvas = this.getCanvasNode();
+        if (canvas) {
+          this.allyAidBar = new AllyAidBar();
+          this.allyAidBar.mount(canvas);
+        }
+      }
       // 新鮮感提示（PROG-2-11601）：只在非教學、非守城戰；沿用教學浮窗，不新增版面
       if (!battleParams.tutorial && !this.defenseGuide) {
         this.firstSightHint = new BattleFirstSightHint(services().event, hint => services().event.emit('first-battle-guide', hint));
@@ -794,6 +810,15 @@ export class BattleScene extends Component {
           return this.ctrl?.qaKillTroop(unitId) ?? false;
         },
         castUnit: (unitId) => this.unitRenderer?.qaPlayUnitCast(unitId) ?? false,
+        forceDuel: () => this.ctrl?.startGeneralDuel() ?? 'no-controller',
+        setFeatsOpen: (open) => this.battleUIBridge?.qaSetFeatsOpen(open) ?? false,
+        appendLog: (text) => this.battleUIBridge?.qaAppendLog(text) ?? false,
+        showTurnTip: (turn) => this.tutorialHint?.qaShowTurnTip(turn) ?? false,
+        defeatGeneral: (unitId) => this.ctrl?.qaKillTroop(unitId) ?? false,
+        useWeatherItem: (item) => {
+          const r = this.ctrl?.useWeatherItem(item as any);
+          return r ? (r.ok ? 'ok' : (r.reason ?? 'not-ok')) : 'no-controller';
+        },
       });
       g.__qaBattleUnits = () => {
         const units = this.ctrl?.state?.units;
@@ -1065,6 +1090,9 @@ export class BattleScene extends Component {
     if (currentGeneral) {
       if (this.battleUIBridge) this.battleUIBridge.refreshTacticSummary();
       else this.battleScenePanel?.setTacticSummary(buildTacticSummary(currentGeneral).label, this.ctrl.getPlayerTacticPointState());
+    }
+    if (this.allyAidBar && this.allyAidName) {
+      this.allyAidBar.show(buildAllyAidBarText(this.allyAidName, loadAllyAidBattleTuning().arrivalTurn, this.ctrl.getAllyAidReport()));
     }
     this.hud?.setPlayerTallySetLabels?.(this.ctrl.activePlayerTallySetLabels);
     if (currentGeneral) this.hud?.setPlayerVitality?.(currentGeneral.vitality, currentGeneral.maxVitality);

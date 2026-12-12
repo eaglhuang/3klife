@@ -20,6 +20,12 @@ export const QA_BATTLE_HOOK_NAMES = [
     '__qaHitUnit',
     '__qaKillUnit',
     '__qaCastUnit',
+    '__qaForceDuel',
+    '__qaUseWeatherItem',
+    '__qaSetFeatsOpen',
+    '__qaAppendLog',
+    '__qaShowTurnTip',
+    '__qaDefeatGeneral',
 ] as const;
 
 export type QaHookFaction = 'player' | 'enemy';
@@ -102,6 +108,18 @@ export interface QaBattleHookHandlers {
     hitUnit(unitId: string, style: QaHitStyle): boolean;
     killUnit(unitId: string): boolean;
     castUnit(unitId: string): boolean;
+    /** 強制發起一場將領單挑（走正式單挑流程，回結果字串，如 ok／battle-locked） */
+    forceDuel(): string;
+    /** 使用天氣道具（走正式道具流程）；回 ok、ALREADY_USED 或 unknown-item */
+    useWeatherItem(item: string): string;
+    /** 強制展開（true）或收起（false）戰功清單；沒有題目時回 false */
+    setFeatsOpen(open: boolean): boolean;
+    /** 直接寫一行戰報（走正式戰報路徑，會合併連續相同行） */
+    appendLog(text: string): boolean;
+    /** 以指定回合跑早期提示排程，有新提示就顯示（例如第 4 回合城寨提示） */
+    showTurnTip(turn: number): boolean;
+    /** 把指定主將真的打到陣亡（走正式陣亡結算，不只播演出） */
+    defeatGeneral(unitId: string): boolean;
 }
 
 /**
@@ -135,6 +153,12 @@ export function installQaBattleHooks(
     };
     target.__qaKillUnit = (unitId?: unknown) => (typeof unitId === 'string' && unitId ? handlers.killUnit(unitId) : false);
     target.__qaCastUnit = (unitId?: unknown) => (typeof unitId === 'string' && unitId ? handlers.castUnit(unitId) : false);
+    target.__qaForceDuel = () => handlers.forceDuel();
+    target.__qaSetFeatsOpen = (open?: unknown) => handlers.setFeatsOpen(open !== false);
+    target.__qaAppendLog = (text?: unknown) => (typeof text === 'string' && text ? handlers.appendLog(text) : false);
+    target.__qaShowTurnTip = (turn?: unknown) => (Number.isInteger(turn) && (turn as number) >= 1 ? handlers.showTurnTip(turn as number) : false);
+    target.__qaDefeatGeneral = (unitId?: unknown) => (typeof unitId === 'string' && /^(player|enemy)-general-/.test(unitId) ? handlers.defeatGeneral(unitId) : false);
+    target.__qaUseWeatherItem = (item?: unknown) => (item === 'wind-prayer' || item === 'rain-charm' ? handlers.useWeatherItem(item) : 'unknown-item');
     return [...QA_BATTLE_HOOK_NAMES];
 }
 

@@ -28,6 +28,12 @@
  *   --battle-lang <語系>   zh-TW｜zh-CN｜en｜ja：網址加 battleLang 參數（直進戰場入口會採用）
  *   --reduce-motion        開預覽前寫入 localStorage 3klife.reduceMotion=1（減少動態）
  *   --viewport <寬x高>     視窗尺寸（預設 1920x1080，例如 812x375）
+ *   --force-duel <回合>    該回合強制發起將領單挑（需網址帶 qaBattle=1）
+ *   --weather-item <id@回合> 該回合使用天氣道具 wind-prayer 或 rain-charm（需網址帶 qaBattle=1）
+ *   --feats-open <回合>    該回合展開戰功清單（需 qaBattle=1，並已出題）
+ *   --log-spam <回合>      該回合戰報製造連續三行相同與一行超長句（需 qaBattle=1）
+ *   --fortress-tip <回合>  該回合強制跑早期提示排程，顯示城寨提示（需 qaBattle=1；第 4 回合用 4）
+ *   --defeat-general <回合> 該回合把我方主將真的打到陣亡（需 qaBattle=1，會結束戰鬥）
  *   --keep-tutorial        不自動點「收起」教學浮窗（浮窗會保持展開，供驗收）
  *   --deploy-mode <模式>   full（預設，每回合部署到上限）｜one-per-turn（每回合 1 隊）｜first-turn-one（只第 1 回合 1 隊，之後只結束回合）
  *
@@ -95,6 +101,8 @@ const PAGE_EXTRA_SRC = `window.__bqx = (() => {
 
 const T0 = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// 解析回合參數（正整數）；給錯就丟錯，讓參數在啟動時就報錯
+function turnArg(raw, flag) { const n = Number(raw); if (!Number.isInteger(n) || n < 1) throw new Error(`${flag} 須為正整數回合`); return n; }
 const elapsed = () => `${((Date.now() - T0) / 1000).toFixed(1)}s`;
 function log(msg) { console.log(`[${elapsed()}] ${msg}`); }
 
@@ -111,7 +119,7 @@ class QaError extends Error {
 const STARTER_NAMES = { 'zhang-fei': '張飛', 'wei-yan': '魏延', 'xiahou-dun': '夏侯惇', 'zhang-he': '張郃', 'sun-ce': '孫策', 'gan-ning': '甘寧' };
 
 function parseArgs(argv) {
-  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false };
+  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false, forceDuelTurn: 0, weatherItem: null, featsOpenTurn: 0, logSpamTurn: 0, fortressTipTurn: 0, defeatGeneralTurn: 0 };
   for (let i = 2; i < argv.length; i += 1) {
     const a = argv[i];
     const next = () => { i += 1; if (i >= argv.length) throw new Error(`參數 ${a} 缺少值`); return argv[i]; };
@@ -132,6 +140,12 @@ function parseArgs(argv) {
     else if (a === '--reduce-motion') o.reduceMotion = true;
     else if (a === '--viewport') { const m = /^(\d+)x(\d+)$/.exec(next()); if (!m) throw new Error('--viewport 格式為 寬x高，例如 812x375'); o.viewport = { width: Number(m[1]), height: Number(m[2]) }; }
     else if (a === '--keep-tutorial') o.keepTutorial = true;
+    else if (a === '--force-duel') { o.forceDuelTurn = Number(next()); if (!Number.isInteger(o.forceDuelTurn) || o.forceDuelTurn < 1) throw new Error('--force-duel 須為正整數回合'); }
+    else if (a === '--feats-open') o.featsOpenTurn = turnArg(next(), a);
+    else if (a === '--log-spam') o.logSpamTurn = turnArg(next(), a);
+    else if (a === '--fortress-tip') o.fortressTipTurn = turnArg(next(), a);
+    else if (a === '--defeat-general') o.defeatGeneralTurn = turnArg(next(), a);
+    else if (a === '--weather-item') { const m = /^(wind-prayer|rain-charm)@(\d+)$/.exec(next()); if (!m) throw new Error('--weather-item 格式為 wind-prayer@回合 或 rain-charm@回合'); o.weatherItem = { id: m[1], turn: Number(m[2]) }; }
     else throw new Error(`未知參數：${a}`);
   }
   if (o.battleLang && !['zh-TW', 'zh-CN', 'en', 'ja'].includes(o.battleLang)) throw new Error('--battle-lang 只接受 zh-TW、zh-CN、en、ja');
@@ -919,6 +933,46 @@ async function playBattle(page, opt) {
       if (s.turn % 5 === 0) await shot(page, opt, `turn-${String(s.turn).padStart(2, '0')}`);
     }
     if (cur && !cur.endedAt && s.texts.includes('結束回合')) {
+      if (opt.forceDuelTurn === s.turn && !cur.forcedDuel) {
+        cur.forcedDuel = await ev(page, () => (typeof globalThis.__qaForceDuel === 'function' ? globalThis.__qaForceDuel() : 'no-hook'));
+        log(`第 ${s.turn} 回合：強制單挑 → ${cur.forcedDuel}`);
+        await sleep(800);
+      }
+      if (opt.featsOpenTurn === s.turn && !cur.featsOpened) {
+        cur.featsOpened = await ev(page, () => (typeof globalThis.__qaSetFeatsOpen === 'function' ? globalThis.__qaSetFeatsOpen(true) : 'no-hook'));
+        log(`第 ${s.turn} 回合：展開戰功清單 → ${cur.featsOpened}`);
+        await sleep(600);
+        await shot(page, opt, `feats-open-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.logSpamTurn === s.turn && !cur.logSpammed) {
+        cur.logSpammed = await ev(page, () => {
+          const h = globalThis.__qaAppendLog;
+          if (typeof h !== 'function') return 'no-hook';
+          const long = '敵軍騎兵突破我方中軍，連續衝撞三路陣線，造成大量傷亡，戰況極為激烈，請指揮官留意後方補給與兵力調度，以免整線崩潰';
+          return [h('戰報連續測試'), h('戰報連續測試'), h('戰報連續測試'), h(long)].every(Boolean) ? 'ok' : 'fail';
+        });
+        log(`第 ${s.turn} 回合：戰報連續行與長句 → ${cur.logSpammed}`);
+        await sleep(600);
+        await shot(page, opt, `log-spam-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.fortressTipTurn === s.turn && !cur.fortressTipped) {
+        cur.fortressTipped = await ev(page, (t) => (typeof globalThis.__qaShowTurnTip === 'function' ? globalThis.__qaShowTurnTip(t) : 'no-hook'), s.turn);
+        log(`第 ${s.turn} 回合：城寨提示 → ${cur.fortressTipped}`);
+        await sleep(600);
+        await shot(page, opt, `fortress-tip-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.defeatGeneralTurn === s.turn && !cur.defeatedGeneral) {
+        cur.defeatedGeneral = await ev(page, () => {
+          const u = (typeof globalThis.__qaBattleUnits === 'function' ? globalThis.__qaBattleUnits() : []).find((x) => /^player-general-/.test(x.id));
+          return u && typeof globalThis.__qaDefeatGeneral === 'function' ? globalThis.__qaDefeatGeneral(u.id) : 'no-general';
+        });
+        log(`第 ${s.turn} 回合：主將陣亡 → ${cur.defeatedGeneral}`);
+        await sleep(1500);
+      }
+      if (opt.weatherItem && opt.weatherItem.turn === s.turn && !cur.weatherItemUsed) {
+        cur.weatherItemUsed = await ev(page, (id) => (typeof globalThis.__qaUseWeatherItem === 'function' ? globalThis.__qaUseWeatherItem(id) : 'no-hook'), opt.weatherItem.id);
+        log(`第 ${s.turn} 回合：天氣道具 ${opt.weatherItem.id} → ${cur.weatherItemUsed}`);
+      }
       // 回合開始的橫幅會蓋住棋盤、吃掉拖曳，先等橫幅消失再行動
       let ready = s;
       const bannerDeadline = Date.now() + 6000;

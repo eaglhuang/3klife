@@ -18,5 +18,11 @@
   ],
   "registeredInjectionPathPatterns": [
     "^docs/agent-briefs/tasks/"
-  ]
+  ],
+  "legacyFreeze": {
+    "enforce": true,
+    "allowBranchPrefixes": [
+      "docid-migration/"
+    ]
+  }
 }
