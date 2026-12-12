@@ -456,7 +456,10 @@ export class LifeSkillPracticePanel extends Component {
     private sayLine(kind: LifeSkillLineKind): void {
         const game = this.lineSkill;
         if (!game) return;
-        const text = this.lineSource().lineFor(this.generalId, game, kind);
+        // 專屬玩法自帶的開始／成功／失敗台詞（life.play.<技能>.line.*）優先；沒有才用武將台詞檔
+        const playKey = findSkillPlay(this.skillKey) ? `life.play.${this.skillKey}.line.${kind === 'good' ? 'success' : kind === 'start' ? 'start' : 'fail'}` : '';
+        const playText = playKey ? this.t(playKey) : '';
+        const text = playText && playText !== playKey ? playText : this.lineSource().lineFor(this.generalId, game, kind);
         if (!text || (this.state.game === 'pack' && this.page !== 'result')) { this.bubbleBox.active = false; return; }
         if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);
         else this.place(this.bubbleBox, 0.05, 0.66, 0.9, 0.08);

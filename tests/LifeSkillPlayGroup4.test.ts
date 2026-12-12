@@ -8,7 +8,6 @@ import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRe
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { RIDDLE_ANSWER } from '../assets/scripts/core/life/skillplay/games/RiddlesPlay';
 import { SEAL_SIZE } from '../assets/scripts/core/life/skillplay/games/SealCarvingPlay';
-import { HOLD_FULL } from '../assets/scripts/core/life/skillplay/games/PaintingPlay';
 
 const GROUP4 = ['poetry', 'divination', 'calligraphy', 'riddles', 'painting', 'seal_carving', 'storytelling'];
 
@@ -68,15 +67,13 @@ function riddlesBot(i: SkillPlayInstance): void {
     if (m) i.press(`lan${RIDDLE_ANSWER[Number(m[1])]}`, true);
 }
 
-/** 潑墨：按住到帶中點放開 */
+/** 調色：依配方逐色疊上去，疊滿按落筆 */
 function paintingBot(i: SkillPlayInstance): void {
-    const v = i.view().parts;
-    const band = v.find((p) => p.id === 'band')!;
-    const brush = v.find((p) => p.id === 'brush')!;
-    const mid = ((band.value ?? 0) + (band.value2 ?? 0)) / 2;
-    const density = brush.value ?? 0;
-    if (density === 0) i.press('brush', true);
-    else if (density >= mid) i.press('brush', false);
+    const want = (i as unknown as { peekRecipe(): number[] }).peekRecipe();
+    const mixed = String(i.view().statusArgs[3]);
+    const have = mixed === '—' ? 0 : mixed.length;
+    if (have < want.length) i.press(`pig${want[have]}`, true);
+    else i.press('apply', true);
 }
 
 /** 刻章：逐一刻掉紅色廢料 */
@@ -197,18 +194,21 @@ export function createLifeSkillPlayGroup4Suite(): TestSuite {
         assert.isTrue(part(inst, 'ink')!.value! > inkBefore, '蘸墨補滿');
     });
 
-    suite.test('潑墨：按得太短（墨淡）或太久（墨濃）都不過；三筆順序為山、水、樹', () => {
+    suite.test('調色：配方對才算畫好；疊錯可洗筆；題材依序山、水、樹', () => {
         const inst = mk('painting', 'pt-a');
-        assert.equals('mountain', inst.view().statusKey.replace('life.play.painting.next.', ''), '第一筆畫山');
-        inst.press('brush', true);
-        inst.tick(0.01);
-        inst.press('brush', false);
-        assert.equals('water', inst.view().statusKey.replace('life.play.painting.next.', ''), '第一筆後換水（即使墨不對也依序）');
-        const over = mk('painting', 'pt-b');
-        over.press('brush', true);
-        for (let t = 0; t < HOLD_FULL + 1; t += 0.05) over.tick(0.05);
-        over.press('brush', false);
-        assert.equals('bad', part(over, 'bloom')!.tint, '墨太濃（糊成一團）回饋為壞');
+        const want = (inst as unknown as { peekRecipe(): number[] }).peekRecipe();
+        const wrong = (want[0] + 1) % 3;
+        inst.press(`pig${wrong}`, true);
+        inst.press('wash', true);
+        assert.equals('—', String(inst.view().statusArgs[3]), '洗筆清掉顏料');
+        inst.press('pig0', true);
+        inst.press('apply', true);
+        assert.equals('2', String(inst.view().statusArgs[0]), '落筆後換下一個題材');
+        const bad = mk('painting', 'pt-b');
+        for (let k = 0; k < 4; k++) bad.press('pig0', true);
+        assert.equals(4, String(bad.view().statusArgs[3]).length, '最多疊四層');
+        bad.press('pig1', true);
+        assert.equals(4, String(bad.view().statusArgs[3]).length, '第五層無效');
     });
 
     suite.test('刻章：刻到筆畫會扣刻壞；空白格點了無效；全部廢料刻完才成功', () => {

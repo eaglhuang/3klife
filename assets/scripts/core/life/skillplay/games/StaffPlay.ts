@@ -1,8 +1,9 @@
 // @spec-source → 生活技能專屬玩法企劃表 staff（使棍的）；PROG-2-12013
 /**
- * StaffPlay — 棍影「格擋」
- * 敵棍從左、中、右打來，畫面先亮方位提示，在時限內點對應方位格擋；沒擋住就挨一下。
- * 專屬變化：攻擊序列隨機；約三成的攻擊是連擊，提示時限縮短、間隔變短。八次中失手（沒擋住）不超過 2 次過關。
+ * StaffPlay — 棍影「看招拆招」
+ * 兩段判斷：敵人起手時先看「方位」（上、中、下），點對應的守位；守對後才露出「招式」，
+ * 重招（紅）要「卸力」，輕招（綠）要「格擋」。守錯方位、招式用錯、或超時都算失手。
+ * 專屬變化：每局重招比例不同；八招中失手不超過 2 次過關。與耍槍的「看亮靶就刺」不同，這裡要連做兩次選擇。
  */
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
@@ -10,13 +11,12 @@ import { clamp } from '../SkillPlayTypes';
 export const STAFF_ATTACKS = 8;
 export const STAFF_SUCCESS_FAILS = 2;
 export const STAFF_DRAW_FAILS = 4;
-const WINDOW_NORMAL = 0.9;
-const WINDOW_COMBO = 0.6;
-const COMBO_CHANCE = 0.3;
-const GAP_NORMAL = 1.0;
-const GAP_COMBO = 0.3;
+const READ_WINDOW = 1.2;
+const METHOD_WINDOW = 0.9;
+const GAP = 0.7;
 const FLASH_SEC = 0.25;
-const SPACING = 0.3;
+const SPACING = 0.12;
+const MAX_SEC = 36;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'range_field', sprite: 'life/skill-art/popups/staff', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
@@ -25,55 +25,54 @@ const art: ArtPart[] = [
     { id: 'staff', slot: 'tool', shape: 'staff_rod', source: 'vector', fx: 0.3, fy: 0.22, fw: 0.4, fh: 0.08, missingArt: '長棍（格擋時橫架）' },
     { id: 'spark', slot: 'feedback', shape: 'spark', source: 'vector', fx: 0.4, fy: 0.42, fw: 0.2, fh: 0.2, missingArt: '火花（棍棒相擊，三幀）' },
 ];
-const controls: PlayControl[] = [0, 1, 2].map((i) => ({
-    id: `block${i}`, labelKey: `life.play.staff.block${i}`, kind: 'tap' as const, shape: 'staff_rod' as const,
-    fx: 0.04 + i * 0.32, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'ok' as const,
-}));
+const guardCtl = (i: number): PlayControl => ({
+    id: `guard${i}`, labelKey: `life.play.staff.guard${i}`, kind: 'tap', shape: 'staff_rod',
+    fx: 0.02 + i * 0.22, fy: 0.02, fw: 0.2, fh: 0.16, tint: 'ok',
+});
+const controls: PlayControl[] = [
+    guardCtl(0), guardCtl(1), guardCtl(2),
+    { id: 'block', labelKey: 'life.play.staff.block', kind: 'tap', shape: 'staff_rod', fx: 0.7, fy: 0.02, fw: 0.13, fh: 0.16, tint: 'good' },
+    { id: 'parry', labelKey: 'life.play.staff.parry', kind: 'tap', shape: 'staff_rod', fx: 0.85, fy: 0.02, fw: 0.13, fh: 0.16, tint: 'hot' },
+];
 
 export const STAFF_DEF: SkillPlayDef = {
     skillId: 'staff', nameKey: 'life.play.staff.name', hintKey: 'life.play.staff.hint',
-    coreOp: '敵棍打來前看方位，點對應位置格擋',
-    twist: '攻擊序列隨機；三成為連擊，時限變短；八次中失手不超過兩次過關',
-    expGame: 'timing', durationSec: 30, art, controls,
+    coreOp: '先看起手方位守上中下，再看招式選格擋或卸力（兩段判斷）',
+    twist: '每局重招比例不同；八招中失手不超過兩次過關',
+    expGame: 'timing', durationSec: MAX_SEC, art, controls,
 };
 
-/** 一次攻擊：方位 0 左、1 中、2 右；window 為格擋時限 */
-interface Attack { side: number; left: number; window: number; }
+type Phase = 'gap' | 'read' | 'method';
 
 class StaffInstance implements SkillPlayInstance {
     private t = 0;
-    private gap = 0.8;
-    private attack: Attack | null = null;
+    private phase: Phase = 'gap';
+    private left = GAP;
+    private height = 0;
+    private heavy = false;
     private count = 0;
     private blocked = 0;
     private fails = 0;
     private flash = 0;
-    private flashSide = 0;
-    private flashBlock = false;
+    private flashHeight = 0;
+    private flashOk = false;
     private done: PlayResult | null = null;
+    private readonly heavyChance: number;
 
-    constructor(private readonly rng: () => number) {}
-
-    /** 測試用：目前攻擊方位（沒有攻擊回 -1） */
-    peekSide(): number { return this.attack ? this.attack.side : -1; }
-
-    private spawn(): void {
-        const combo = this.count > 0 && this.rng() < COMBO_CHANCE;
-        this.attack = {
-            side: Math.min(2, Math.floor(this.rng() * 3)),
-            left: combo ? WINDOW_COMBO : WINDOW_NORMAL,
-            window: combo ? WINDOW_COMBO : WINDOW_NORMAL,
-        };
-        this.gap = combo ? GAP_COMBO : GAP_NORMAL;
+    constructor(private readonly rng: () => number) {
+        this.heavyChance = 0.35 + this.rng() * 0.3;
     }
 
-    private resolve(hit: boolean): void {
-        if (!this.attack) return;
-        if (hit) this.blocked += 1; else this.fails += 1;
+    /** 測試用：目前階段、方位（0 上 1 中 2 下）、是否重招（方位守對前不該使用） */
+    peek(): { phase: Phase; height: number; heavy: boolean } { return { phase: this.phase, height: this.height, heavy: this.heavy }; }
+
+    private resolve(ok: boolean): void {
+        if (ok) this.blocked += 1; else this.fails += 1;
         this.flash = FLASH_SEC;
-        this.flashSide = this.attack.side;
-        this.flashBlock = hit;
-        this.attack = null;
+        this.flashHeight = this.height;
+        this.flashOk = ok;
+        this.phase = 'gap';
+        this.left = GAP;
         this.count += 1;
         if (this.count >= STAFF_ATTACKS) this.finish('clear');
     }
@@ -82,22 +81,28 @@ class StaffInstance implements SkillPlayInstance {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
         this.flash = Math.max(0, this.flash - dt);
-        if (this.attack) {
-            this.attack.left -= dt;
-            if (this.attack.left <= 0) this.resolve(false);
-        } else {
-            this.gap -= dt;
-            if (this.gap <= 0) this.spawn();
+        this.left -= dt;
+        if (this.left <= 0) {
+            if (this.phase === 'gap') {
+                this.height = Math.min(2, Math.floor(this.rng() * 3));
+                this.heavy = this.rng() < this.heavyChance;
+                this.phase = 'read';
+                this.left = READ_WINDOW;
+            } else this.resolve(false);
         }
-        if (!this.done && this.t > 60) this.finish('timeout');
+        if (!this.done && this.t > MAX_SEC) this.finish('timeout');
     }
 
     press(id: string, down: boolean): void {
-        if (this.done || !down || !this.attack) return;
-        const m = /^block(\d)$/.exec(id);
-        if (!m) return;
-        const side = Number(m[1]);
-        if (side === this.attack.side) this.resolve(true);
+        if (this.done || !down) return;
+        if (this.phase === 'read') {
+            const m = /^guard(\d)$/.exec(id);
+            if (!m) return;
+            if (Number(m[1]) === this.height) { this.phase = 'method'; this.left = METHOD_WINDOW; } else this.resolve(false);
+        } else if (this.phase === 'method') {
+            if (id === 'block') this.resolve(!this.heavy);
+            else if (id === 'parry') this.resolve(this.heavy);
+        }
     }
 
     private finish(why: string): void {
@@ -106,16 +111,18 @@ class StaffInstance implements SkillPlayInstance {
     }
 
     view(): PlayView {
+        const active = this.phase !== 'gap';
         const parts: PartState[] = [
-            { id: 'enemy', dx: this.attack ? (this.attack.side - 1) * SPACING * 0.3 : 0 },
-            { id: 'cue', visible: this.attack !== null, dx: this.attack ? (this.attack.side - 1) * SPACING : 0, value: this.attack ? this.attack.left / this.attack.window : 0 },
-            { id: 'staff', visible: this.flash > 0 && this.flashBlock, dx: (this.flashSide - 1) * SPACING },
-            { id: 'spark', visible: this.flash > 0, dx: (this.flashSide - 1) * SPACING, tint: this.flashBlock ? 'good' : 'bad' },
+            { id: 'enemy', dy: active ? (1 - this.height) * SPACING * 0.4 : 0 },
+            { id: 'cue', visible: active, dy: active ? (1 - this.height) * SPACING : 0, value: active ? this.left / (this.phase === 'read' ? READ_WINDOW : METHOD_WINDOW) : 0, tint: this.phase === 'method' ? (this.heavy ? 'hot' : 'good') : 'ok' },
+            { id: 'staff', visible: this.flash > 0 && this.flashOk, dy: (1 - this.flashHeight) * SPACING },
+            { id: 'spark', visible: this.flash > 0, dy: (1 - this.flashHeight) * SPACING, tint: this.flashOk ? 'good' : 'bad' },
         ];
+        const twist = this.phase === 'method' ? (this.heavy ? 'heavy' : 'light') : 'read';
         return {
             parts,
             statusKey: 'life.play.staff.status', statusArgs: [String(Math.min(this.count + 1, STAFF_ATTACKS)), String(STAFF_ATTACKS), String(this.fails)],
-            twistKey: this.attack && this.attack.window < WINDOW_NORMAL ? 'life.play.staff.twist.combo' : 'life.play.staff.twist.normal', twistArgs: [],
+            twistKey: `life.play.staff.twist.${twist}`, twistArgs: [],
         };
     }
 

@@ -1,32 +1,30 @@
 // @spec-source → 生活技能專屬玩法企劃表 carving（雕刻）；PROG-2-12013
 /**
- * CarvingPlay — 雕刻「刀走輪廓」
- * 按住「刻」讓刻刀沿淡色輪廓慢慢走；木紋會把刀往一邊帶，按住「左移」「右移」把刀拉回輪廓中線。
- * 刀偏離中線太遠就不算數。刻滿輪廓後依「有效刻線比例」判定。
- * 專屬變化：每局隨機圖樣（鳥、花、魚）與木料硬度；硬紋木料木紋拉得更猛。
+ * CarvingPlay — 雕刻「落刀點深淺」
+ * 輪廓上有六個落刀點，依序亮起一個（顏色表示要淺刀或深刀）。先點對那個點，再選對刀法（淺刀／深刀）。
+ * 點錯點、刀法錯、或超時都算失手；六刀中失手不超過 1 次成功、3 次內平手。
+ * 專屬變化：每局隨機落刀順序與深淺；硬紋木料落刀時限更短。與鋸木的「按住沿線推」不同，這裡是分段選點選刀。
  */
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
-export const CARVE_TIME = 10;
-export const CARVE_GOOD_BAND = 0.18;
-export const CARVE_STEER_RATE = 0.7;
+export const CARVE_POINTS = 6;
+export const CARVE_SUCCESS_FAILS = 1;
+export const CARVE_DRAW_FAILS = 3;
+const PICK_WINDOW = 3.0;
+const CUT_WINDOW_SOFT = 2.0;
+const CUT_WINDOW_HARD = 1.3;
+const MAX_SEC = 40;
 
-export const CARVE_GRAINS = [
-    { id: 'soft', pull: 0.22 },
-    { id: 'hard', pull: 0.36 },
-] as const;
-
-/** 木紋帶動刀偏移（rng 呼叫順序固定，測試可重建） */
-export function grainSetup(rng: () => number): { grainId: string; pull: number; p1: number; p2: number } {
-    const g = CARVE_GRAINS[Math.floor(rng() * CARVE_GRAINS.length) % CARVE_GRAINS.length];
-    const p1 = rng() * Math.PI * 2;
-    const p2 = rng() * Math.PI * 2;
-    return { grainId: g.id, pull: g.pull, p1, p2 };
-}
-
-export function grainDrift(s: { pull: number; p1: number; p2: number }, t: number): number {
-    return s.pull * Math.sin(1.3 * t + s.p1) + 0.12 * Math.sin(2.9 * t + s.p2);
+/** 落刀順序與深淺（rng 呼叫順序固定，測試可重建）：order 是點編號，depth 是對應要淺（0）或深（1） */
+export function carveLayout(rng: () => number): { order: number[]; depth: number[]; hard: boolean } {
+    const order = Array.from({ length: CARVE_POINTS }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+    }
+    const depth = order.map(() => (rng() < 0.5 ? 0 : 1));
+    return { order, depth, hard: rng() < 0.5 };
 }
 
 const art: ArtPart[] = [
@@ -36,75 +34,96 @@ const art: ArtPart[] = [
     { id: 'blade', slot: 'tool', shape: 'chisel', source: 'vector', fx: 0.44, fy: 0.5, fw: 0.12, fh: 0.2, missingArt: '刻刀（小平口刀，Q 版）' },
     { id: 'chips', slot: 'feedback', shape: 'wood_chip', source: 'vector', fx: 0.5, fy: 0.22, fw: 0.2, fh: 0.12, missingArt: '木屑飛濺（三幀）' },
 ];
-
+const pointCtl = (i: number): PlayControl => ({
+    id: `pt${i}`, labelKey: `life.play.carving.pt${i}`, kind: 'tap', shape: 'chisel',
+    fx: 0.02 + i * 0.1, fy: 0.24, fw: 0.09, fh: 0.14, tint: 'oolong',
+});
 const controls: PlayControl[] = [
-    { id: 'carve', labelKey: 'life.play.carving.carve', kind: 'hold', shape: 'chisel', fx: 0.36, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'oolong' },
-    { id: 'left', labelKey: 'life.play.carving.left', kind: 'hold', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
-    { id: 'right', labelKey: 'life.play.carving.right', kind: 'hold', shape: 'button', fx: 0.7, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
+    ...[0, 1, 2, 3, 4, 5].map(pointCtl),
+    { id: 'shallow', labelKey: 'life.play.carving.shallow', kind: 'tap', shape: 'button', fx: 0.1, fy: 0.02, fw: 0.36, fh: 0.18, tint: 'ok' },
+    { id: 'deep', labelKey: 'life.play.carving.deep', kind: 'tap', shape: 'button', fx: 0.54, fy: 0.02, fw: 0.36, fh: 0.18, tint: 'hot' },
 ];
 
 export const CARVE_DEF: SkillPlayDef = {
     skillId: 'carving', nameKey: 'life.play.carving.name', hintKey: 'life.play.carving.hint',
-    coreOp: '按住拖動刻刀沿淡色輪廓描，偏出輪廓扣完整度',
-    twist: '每局隨機圖樣（鳥、花、魚）與木料硬度；硬紋木料木紋會把刀帶偏',
-    expGame: 'calligraphy', durationSec: 30, art, controls,
+    coreOp: '依序點亮起的落刀點，再選淺刀或深刀（分段選點選刀）',
+    twist: '每局隨機落刀順序與深淺；硬紋木料落刀時限更短',
+    expGame: 'calligraphy', durationSec: MAX_SEC, art, controls,
 };
 
 class CarvingInstance implements SkillPlayInstance {
     private t = 0;
-    private carved = 0;
+    private readonly layout: { order: number[]; depth: number[]; hard: boolean };
+    private step = 0;
+    private picked = false;
+    private left = PICK_WINDOW;
+    private fails = 0;
     private good = 0;
-    private steer = 0;
-    private carving = false;
-    private steerDir = 0;
+    private flash = 0;
+    private flashOk = false;
     private done: PlayResult | null = null;
-    private readonly grain: { pull: number; p1: number; p2: number };
-    private readonly grainId: string;
-    private err = 0;
 
     constructor(rng: () => number) {
-        const g = grainSetup(rng);
-        this.grain = { pull: g.pull, p1: g.p1, p2: g.p2 };
-        this.grainId = g.grainId;
+        this.layout = carveLayout(rng);
+    }
+
+    /** 測試用：目前要落刀的點與深淺、是否已點到點 */
+    peek(): { point: number; depth: number; picked: boolean } {
+        return { point: this.layout.order[Math.min(this.step, CARVE_POINTS - 1)], depth: this.layout.depth[Math.min(this.step, CARVE_POINTS - 1)], picked: this.picked };
+    }
+
+    private advance(ok: boolean): void {
+        if (ok) this.good += 1; else this.fails += 1;
+        this.flash = 0.3;
+        this.flashOk = ok;
+        this.step += 1;
+        this.picked = false;
+        this.left = PICK_WINDOW;
+        if (this.step >= CARVE_POINTS) this.finish('done');
     }
 
     tick(dt: number): void {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
-        this.steer = clamp(this.steer + this.steerDir * CARVE_STEER_RATE * dt, -1, 1);
-        this.err = grainDrift(this.grain, this.t) + this.steer;
-        if (this.carving) {
-            if (Math.abs(this.err) < CARVE_GOOD_BAND) this.good += dt;
-            this.carved += dt;
-            if (this.carved >= CARVE_TIME) { this.finish('done'); return; }
-        }
-        if (this.t >= CARVE_DEF.durationSec) this.finish('timeout');
+        this.flash = Math.max(0, this.flash - dt);
+        this.left -= dt;
+        if (this.left <= 0) this.advance(false);
+        if (!this.done && this.t >= MAX_SEC) this.finish('timeout');
     }
 
     press(id: string, down: boolean): void {
-        if (this.done) return;
-        if (id === 'carve') this.carving = down;
-        else if (id === 'left') this.steerDir = down ? -1 : (this.steerDir === -1 ? 0 : this.steerDir);
-        else if (id === 'right') this.steerDir = down ? 1 : (this.steerDir === 1 ? 0 : this.steerDir);
+        if (this.done || !down) return;
+        const pm = /^pt(\d)$/.exec(id);
+        if (pm) {
+            if (this.picked) return;
+            if (Number(pm[1]) === this.layout.order[this.step]) {
+                this.picked = true;
+                this.left = this.layout.hard ? CUT_WINDOW_HARD : CUT_WINDOW_SOFT;
+            } else this.advance(false);
+            return;
+        }
+        if (!this.picked) return;
+        if (id === 'shallow') this.advance(this.layout.depth[this.step] === 0);
+        else if (id === 'deep') this.advance(this.layout.depth[this.step] === 1);
     }
 
     private finish(why: string): void {
-        const ratio = clamp(this.good / CARVE_TIME, 0, 1);
-        let outcome: PlayResult['outcome'] = 'fail';
-        if (why === 'done') outcome = ratio >= 0.8 ? 'success' : ratio >= 0.6 ? 'draw' : 'fail';
-        this.done = { outcome, bonusRatio: ratio, endedBy: why };
+        const outcome = why !== 'done' ? 'fail' : this.fails <= CARVE_SUCCESS_FAILS ? 'success' : this.fails <= CARVE_DRAW_FAILS ? 'draw' : 'fail';
+        this.done = { outcome, bonusRatio: clamp(this.good / CARVE_POINTS, 0, 1), endedBy: why };
     }
 
     view(): PlayView {
+        const cur = Math.min(this.step, CARVE_POINTS - 1);
+        const depth = this.layout.depth[cur];
         const parts: PartState[] = [
-            { id: 'outline', value: clamp(this.carved / CARVE_TIME, 0, 1) },
-            { id: 'blade', dx: clamp(this.err, -1, 1) * 0.35, tint: Math.abs(this.err) < CARVE_GOOD_BAND ? 'good' : 'bad' },
-            { id: 'chips', visible: this.carving && !this.done, value: 1 },
+            { id: 'outline', value: this.step / CARVE_POINTS },
+            { id: 'blade', dx: ((this.layout.order[cur] - 2.5) / 6) * 0.8, tint: this.picked ? (depth ? 'hot' : 'ok') : 'none' },
+            { id: 'chips', visible: this.flash > 0, tint: this.flashOk ? 'good' : 'bad' },
         ];
         return {
             parts,
-            statusKey: 'life.play.carving.status', statusArgs: [String(Math.round(clamp(this.good / CARVE_TIME, 0, 1) * 100))],
-            twistKey: `life.play.carving.twist.${this.grainId}`, twistArgs: [],
+            statusKey: 'life.play.carving.status', statusArgs: [String(Math.min(this.step + 1, CARVE_POINTS)), String(CARVE_POINTS), String(this.layout.order[cur] + 1), String(this.fails)],
+            twistKey: `life.play.carving.twist.${this.layout.hard ? 'hard' : 'soft'}`, twistArgs: [],
         };
     }
 

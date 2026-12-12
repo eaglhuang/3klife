@@ -81,18 +81,23 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.equals('escape', idle.endedBy);
     });
 
-    suite.test('使棍：依方位提示格擋八擊全過關；閒置八擊全失手', () => {
+    suite.test('使棍：先守對方位、再依招式選格擋或卸力，八招全過關；閒置全失手', () => {
+        type StaffPeek = { peek(): { phase: string; height: number; heavy: boolean } };
         const inst = mk('staff', 'st-a');
         const r = run(inst, (i) => {
-            const cue = part(i, 'cue');
-            if (cue.visible) {
-                const side = Math.round((cue.dx ?? 0) / 0.3) + 1;
-                i.press(`block${side}`, true);
-            }
+            const p = (i as unknown as StaffPeek).peek();
+            if (p.phase === 'read') i.press(`guard${p.height}`, true);
+            else if (p.phase === 'method') i.press(p.heavy ? 'parry' : 'block', true);
         });
-        assert.equals('success', r.outcome, '照提示格擋過關');
-        assert.isTrue(r.bonusRatio >= 0.99, '八擊全擋 bonusRatio 為 1');
+        assert.equals('success', r.outcome, '兩段判斷都對過關');
+        assert.isTrue(r.bonusRatio >= 0.99, '八招全擋 bonusRatio 為 1');
 
+        const wrong = run(mk('staff', 'st-c'), (i) => {
+            const p = (i as unknown as StaffPeek).peek();
+            if (p.phase === 'read') i.press(`guard${p.height}`, true);
+            else if (p.phase === 'method') i.press(p.heavy ? 'block' : 'parry', true);
+        });
+        assert.equals('fail', wrong.outcome, '招式用反全部失手');
         const r2 = run(mk('staff', 'st-b'), () => {});
         assert.equals('fail', r2.outcome, '不格擋全部失手');
     });

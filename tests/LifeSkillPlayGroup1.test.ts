@@ -10,7 +10,8 @@ import type { PlayResult, PartState, SkillPlayInstance } from '../assets/scripts
 import { WEAVE_COLS, WEAVE_ROWS } from '../assets/scripts/core/life/skillplay/games/WeavingPlay';
 import { inkAt, sawSetup } from '../assets/scripts/core/life/skillplay/games/CarpentryPlay';
 import { dyeRecipe } from '../assets/scripts/core/life/skillplay/games/DyeingPlay';
-import { jadeLayout } from '../assets/scripts/core/life/skillplay/games/JadeCarvingPlay';
+import { carveLayout } from '../assets/scripts/core/life/skillplay/games/CarvingPlay';
+import { JADE_DIRS } from '../assets/scripts/core/life/skillplay/games/JadeCarvingPlay';
 
 function mk(id: string, seed: string): SkillPlayInstance {
     return findSkillPlay(id)!.create(makeRng(seed));
@@ -78,21 +79,39 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
     });
 
     // ---- 雕刻 ----
-    suite.test('雕刻：按住刻刀並用左右移把刀拉回中線，刻滿輪廓成功', () => {
-        const r = run(mk('carving', 'cv-a'), (i) => {
-            i.press('carve', true);
-            const err = part(i, 'blade').dx! / 0.35;
-            i.press('left', err > 0.05);
-            i.press('right', err < -0.05);
-        });
-        assert.equals('success', r.outcome, '有效刻線比例達 80%');
-        assert.equals('done', r.endedBy, '刻滿');
+    /** 雕刻腳本玩家：先點亮起的落刀點，再選對深淺 */
+    const carveBot = (i: SkillPlayInstance): void => {
+        const p = (i as unknown as { peek(): { point: number; depth: number; picked: boolean } }).peek();
+        if (!p.picked) i.press(`pt${p.point}`, true);
+        else i.press(p.depth === 0 ? 'shallow' : 'deep', true);
+    };
+
+    suite.test('雕刻：先點對落刀點、再選對深淺，六刀全中成功', () => {
+        const r = run(mk('carving', 'cv-a'), carveBot);
+        assert.equals('success', r.outcome, '六刀全中');
+        assert.equals('done', r.endedBy, '刻完');
+        assert.isTrue(r.bonusRatio >= 0.99, 'bonusRatio 為 1');
     });
 
-    suite.test('雕刻：完全不刻或不修正會失敗', () => {
-        assert.equals('timeout', run(mk('carving', 'cv-b'), () => undefined).endedBy, '閒置逾時');
-        const r = run(mk('carving', 'cv-c'), (i) => i.press('carve', true));
-        assert.isTrue(r.outcome !== 'success', '只按刻、不拉回中線，不能成功');
+    suite.test('雕刻：點錯點、刀法選反、或閒置都會失手', () => {
+        const wrongDepth = run(mk('carving', 'cv-b'), (i) => {
+            const p = (i as unknown as { peek(): { point: number; depth: number; picked: boolean } }).peek();
+            if (!p.picked) i.press(`pt${p.point}`, true);
+            else i.press(p.depth === 0 ? 'deep' : 'shallow', true);
+        });
+        assert.equals('fail', wrongDepth.outcome, '刀法全選反失敗');
+        const idle = run(mk('carving', 'cv-c'), () => undefined, 0.05);
+        assert.equals('fail', idle.outcome, '閒置失敗');
+        const inst = mk('carving', 'cv-d');
+        const p = (inst as unknown as { peek(): { point: number } }).peek();
+        inst.press(`pt${(p.point + 1) % 6}`, true);
+        assert.equals(1, Number(inst.view().statusArgs[3]), '點錯點記一次失手');
+    });
+
+    suite.test('雕刻：不同種子的落刀順序不同（專屬變化）', () => {
+        const orders = new Set<string>();
+        for (let n = 0; n < 12; n++) orders.add(JSON.stringify(carveLayout(makeRng(`cvl${n}`))));
+        assert.isTrue(orders.size >= 3, '落刀順序與深淺隨機');
     });
 
     // ---- 染布 ----
@@ -169,27 +188,39 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
         assert.equals('fail', r.outcome, '失敗');
     });
 
-    // ---- 琢玉 ----
-    suite.test('琢玉：點掉全部綠色雜質且不碰玉心紋路，成功', () => {
-        const seed = 'jd-a';
-        const layout = jadeLayout(makeRng(seed));
-        let k = 0;
-        const r = run(mk('jade_carving', seed), (i) => {
-            if (k < layout.impure.length) i.press(`c${layout.impure[k++]}`, true);
-        }, 0.05);
-        assert.equals('success', r.outcome, '雜質全磨、玉心完好');
-        assert.equals('done', r.endedBy, '磨完');
+    // ---- 轉玉找紋 ----
+    type JadePeek = { peek(): { vein: number; angle: number } };
+    /** 轉到紋路方向（走最短方向）再下刀 */
+    const jadeBot = (i: SkillPlayInstance): void => {
+        const p = (i as unknown as JadePeek).peek();
+        if (p.angle === p.vein) { i.press('cut', true); return; }
+        const cw = (p.vein - p.angle + JADE_DIRS) % JADE_DIRS;
+        i.press(cw <= JADE_DIRS / 2 ? 'rotR' : 'rotL', true);
+    };
+
+    suite.test('轉玉找紋：轉到紋路方向再下刀，三塊全切開成功', () => {
+        const r = run(mk('jade_carving', 'jd-a'), jadeBot, 0.05);
+        assert.equals('success', r.outcome, '三塊順紋切開');
+        assert.equals('done', r.endedBy, '切完');
     });
 
-    suite.test('琢玉：碰玉心紋路兩次就裂，閒置逾時失敗', () => {
-        const seed = 'jd-b';
-        const layout = jadeLayout(makeRng(seed));
-        const r = run(mk('jade_carving', seed), (i) => {
-            for (const v of layout.vein.slice(0, 2)) i.press(`c${v}`, true);
+    suite.test('轉玉找紋：沒對準就下刀崩裂三次失敗；照光時不能轉；閒置逾時失敗', () => {
+        const r = run(mk('jade_carving', 'jd-b'), (i) => {
+            const p = (i as unknown as JadePeek).peek();
+            if (p.angle !== p.vein) i.press('cut', true);
+            else i.press('rotR', true);
         }, 0.05);
-        assert.equals('crack', r.endedBy, '裂兩次');
+        assert.equals('crack', r.endedBy, '崩裂三次');
         assert.equals('fail', r.outcome, '失敗');
-        assert.equals('timeout', run(mk('jade_carving', 'jd-c'), () => undefined).endedBy, '閒置逾時');
+        assert.equals('timeout', run(mk('jade_carving', 'jd-c'), () => undefined, 0.05).endedBy, '閒置逾時');
+        const inst = mk('jade_carving', 'jd-d');
+        const before = (inst as unknown as JadePeek).peek().angle;
+        inst.press('light', true);
+        inst.press('rotR', true);
+        assert.equals(before, (inst as unknown as JadePeek).peek().angle, '照光中不能轉');
+        assert.isTrue(part(inst, 'stone').value! >= 0, '照光時顯示貼合度');
+        inst.press('light', false);
+        assert.equals(0, part(inst, 'stone').value ?? 0, '放開後不顯示貼合度');
     });
 
     // ---- 造紙 ----

@@ -1,18 +1,27 @@
 // @spec-source → 生活技能專屬玩法企劃表 painting（畫畫）；PROG-2-12013
 /**
- * PaintingPlay — 畫畫「潑墨作畫」
- * 依序畫山、水、樹三個題材。按住畫筆蓄墨，墨量隨按住時間增加（滿格約 2.5 秒）；放開即落墨。
- * 每個題材的濃淡要落在題材的帶內：山偏濃、水偏淡、樹最濃。太濃糊成一團（留白不足）也算不過。
- * 三筆都過算成功；兩筆過算平手；其餘失敗。30 秒內沒畫完算失敗。
- * 專屬變化：每局各題材的濃淡帶隨機微調。
+ * PaintingPlay — 畫畫「調色疊色」
+ * 依序畫山、水、樹三個題材，每個題材要用指定的顏料配方（畫面上用符號顯示，例如 ●●▲）。
+ * 點顏料鈕把顏色一層層疊上去（最多 4 層），疊好按「落筆」；配方對才算畫好，錯了這一筆報廢。
+ * 疊錯可以按「洗筆」清掉重疊（洗筆不扣分，但花時間）。三筆全對成功；兩筆平手；其餘失敗。
+ * 專屬變化：每局三個題材的配方隨機。與書法的「按住長短」不同，這裡比的是配方，不是時間。
  */
-import type { ArtPart, PlayControl, PlayView, PartState, PlayResult, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
+import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
 export const MOTIFS = ['mountain', 'water', 'tree'] as const;
-export const HOLD_FULL = 2.5;
-const BASE_BAND: readonly (readonly [number, number])[] = [[0.4, 0.6], [0.2, 0.35], [0.65, 0.85]];
-const DUR = 30;
+export const PIGMENTS = 3;
+export const MIX_MAX = 4;
+export const GLYPHS = ['●', '◆', '▲'] as const;
+const DUR = 40;
+
+/** 三個題材的配方（每個 2～3 層顏料編號，已排序）；rng 呼叫順序固定，測試可重建 */
+export function paintingRecipes(rng: () => number): number[][] {
+    return MOTIFS.map(() => {
+        const n = 2 + Math.floor(rng() * 2);
+        return Array.from({ length: n }, () => Math.min(PIGMENTS - 1, Math.floor(rng() * PIGMENTS))).sort((a, b) => a - b);
+    });
+}
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'paper_sheet', sprite: 'life/skill-art/popups/painting', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1, missingArt: '潑墨彈出插圖（畫紙與硯台）' },
@@ -25,89 +34,76 @@ const art: ArtPart[] = [
     { id: 'bloom', slot: 'feedback', shape: 'ink_bloom', source: 'vector', fx: 0.04, fy: 0.04, fw: 0.92, fh: 0.92, missingArt: '墨暈（落墨時擴散）' },
 ];
 const controls: PlayControl[] = [
-    { id: 'brush', labelKey: 'life.play.painting.brush', kind: 'hold', shape: 'brush', fx: 0.05, fy: 0.05, fw: 0.9, fh: 0.9 },
+    ...[0, 1, 2].map((i): PlayControl => ({ id: `pig${i}`, labelKey: `life.play.painting.pig${i}`, kind: 'tap', shape: 'brush', fx: 0.04 + i * 0.2, fy: 0.04, fw: 0.18, fh: 0.2, tint: (['black', 'green', 'oolong'] as const)[i] })),
+    { id: 'apply', labelKey: 'life.play.painting.apply', kind: 'tap', shape: 'brush', fx: 0.66, fy: 0.04, fw: 0.14, fh: 0.2, tint: 'good' },
+    { id: 'wash', labelKey: 'life.play.painting.wash', kind: 'tap', shape: 'button', fx: 0.82, fy: 0.04, fw: 0.14, fh: 0.2, tint: 'cold' },
 ];
 
 export const PAINTING_DEF: SkillPlayDef = {
     skillId: 'painting', nameKey: 'life.play.painting.name', hintKey: 'life.play.painting.hint',
-    coreOp: '按住畫筆蓄墨，依序在山、水、樹的位置放開落墨，濃淡要落在帶內',
-    twist: '每局濃淡帶微調；墨太濃留白不足也算不過',
+    coreOp: '照配方符號疊顏料（最多四層），疊對按落筆；疊錯可洗筆重來',
+    twist: '每局三個題材的顏料配方隨機',
     expGame: 'tea', durationSec: DUR, art, controls,
 };
 
+const glyphs = (list: readonly number[]): string => list.map((i) => GLYPHS[i]).join('') || '—';
+
 class PaintingInstance implements SkillPlayInstance {
     private t = 0;
-    private readonly band: [number, number][];
-    private stamp = 0;
-    private held = 0;
-    private holding = false;
+    private readonly recipes: number[][];
+    private round = 0;
+    private mix: number[] = [];
     private good = 0;
-    private lastDensity = 0;
-    private lastGood: boolean | null = null;
+    private fails = 0;
+    private flash = 0;
+    private flashOk = false;
     private done: PlayResult | null = null;
 
     constructor(rng: () => number) {
-        this.band = BASE_BAND.map(([lo, hi]) => {
-            const j = (rng() - 0.5) * 0.08;
-            return [clamp(lo + j, 0, 1), clamp(hi + j, 0, 1)] as [number, number];
-        });
+        this.recipes = paintingRecipes(rng);
     }
+
+    /** 測試用：目前題材的配方 */
+    peekRecipe(): number[] { return this.recipes[Math.min(this.round, MOTIFS.length - 1)]; }
 
     tick(dt: number): void {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
-        if (this.holding) this.held += dt;
-        if (this.t >= DUR) this.finish('timeout', 'fail');
+        this.flash = Math.max(0, this.flash - dt);
+        if (this.t >= DUR) this.finish('timeout');
     }
 
     press(id: string, down: boolean): void {
-        if (this.done || id !== 'brush') return;
-        if (down) {
-            if (!this.holding) { this.holding = true; this.held = 0; }
-            return;
-        }
-        if (!this.holding) return;
-        this.holding = false;
-        this.drop();
+        if (this.done || !down) return;
+        const pm = /^pig(\d)$/.exec(id);
+        if (pm) { if (this.mix.length < MIX_MAX) this.mix.push(Number(pm[1])); return; }
+        if (id === 'wash') { this.mix = []; return; }
+        if (id !== 'apply' || this.mix.length === 0) return;
+        const want = this.recipes[this.round];
+        const have = [...this.mix].sort((a, b) => a - b);
+        const ok = want.length === have.length && want.every((v, i) => v === have[i]);
+        if (ok) this.good += 1; else this.fails += 1;
+        this.flash = 0.4;
+        this.flashOk = ok;
+        this.mix = [];
+        this.round += 1;
+        if (this.round >= MOTIFS.length) this.finish('done');
     }
 
-    private drop(): void {
-        const density = clamp(this.held / HOLD_FULL, 0, 1);
-        const [lo, hi] = this.band[this.stamp];
-        // 滿格（已經糊成一團）算留白不足
-        const ok = this.held < HOLD_FULL && density >= lo && density <= hi;
-        this.lastDensity = density;
-        this.lastGood = ok;
-        if (ok) this.good += 1;
-        this.held = 0;
-        this.stamp += 1;
-        if (this.stamp >= MOTIFS.length) {
-            this.finish('paint', this.good === MOTIFS.length ? 'success' : this.good === 2 ? 'draw' : 'fail');
-        }
-    }
-
-    private finish(why: string, outcome: PlayResult['outcome']): void {
-        const bonus = outcome === 'success' ? 0.6 : outcome === 'draw' ? 0.2 : 0;
-        this.done = { outcome, bonusRatio: bonus, endedBy: why };
+    private finish(why: string): void {
+        const outcome = why !== 'done' ? 'fail' : this.good === MOTIFS.length ? 'success' : this.good === MOTIFS.length - 1 ? 'draw' : 'fail';
+        this.done = { outcome, bonusRatio: clamp(this.good / MOTIFS.length, 0, 1), endedBy: why };
     }
 
     view(): PlayView {
-        const density = this.holding ? clamp(this.held / HOLD_FULL, 0, 1) : 0;
-        const s = Math.min(this.stamp, MOTIFS.length - 1);
-        const parts: PartState[] = [
-            { id: 'band', value: this.band[s][0], value2: this.band[s][1] },
-            { id: 'ink', value: density },
-            { id: 'brush', value: density, visible: this.stamp < MOTIFS.length },
-            { id: 'bloom', visible: this.lastGood !== null, value: this.lastDensity, tint: this.lastGood ? 'good' : 'bad' },
-        ];
-        MOTIFS.forEach((m, i) => {
-            const done = i < this.stamp;
-            parts.push({ id: m, visible: done, value: done ? 0.5 : 0, tint: done ? 'black' : 'none' });
-        });
+        const cur = Math.min(this.round, MOTIFS.length - 1);
+        const parts: PartState[] = MOTIFS.map((m, i) => ({ id: m, tint: i < this.round ? 'good' : i === this.round ? 'gold' : 'cold' }));
+        parts.push({ id: 'ink', value: this.mix.length / MIX_MAX });
+        parts.push({ id: 'bloom', visible: this.flash > 0, tint: this.flashOk ? 'good' : 'bad' });
         return {
             parts,
-            statusKey: `life.play.painting.next.${this.stamp < MOTIFS.length ? MOTIFS[this.stamp] : 'done'}`,
-            statusArgs: [],
+            statusKey: 'life.play.painting.status',
+            statusArgs: [String(cur + 1), String(MOTIFS.length), glyphs(this.recipes[cur]), glyphs(this.mix), String(this.fails)],
             twistKey: 'life.play.painting.twist', twistArgs: [],
         };
     }

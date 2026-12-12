@@ -45,5 +45,32 @@ export function createLifeSkillPlayAll52Suite(): TestSuite {
         }
     });
 
+    suite.test('52 項都有練習熱點、彈出插圖，以及開始／成功／失敗三句專屬台詞（四語系鍵齊全）', () => {
+        const hotspots = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'data', 'life-practice-hotspots.json'), 'utf8')) as { hotspots: { skillId: string }[] };
+        const spotted = new Set(hotspots.hotspots.map((h) => h.skillId));
+        const parts = path.join(ROOT, 'assets', 'resources', 'i18n', 'parts');
+        const langs = ['zh-TW', 'zh-CN', 'en', 'ja'].map((l) => JSON.parse(fs.readFileSync(path.join(parts, `LIFEPLAY.${l}.json`), 'utf8')) as Record<string, string>);
+        for (const s of catalog.skills) {
+            assert.isTrue(spotted.has(s.id), `${s.id} 有練習熱點`);
+            assert.isTrue(fs.existsSync(path.join(ROOT, 'assets', 'resources', 'life', 'skill-art', 'popups', `${s.id}.png`)), `${s.id} 有彈出插圖`);
+            for (const kind of ['start', 'success', 'fail']) {
+                for (const dict of langs) assert.isTrue((dict[`life.play.${s.id}.line.${kind}`] ?? '').length > 0, `${s.id} 有 ${kind} 台詞`);
+            }
+            const zh = langs[0];
+            assert.isTrue(new Set(['start', 'success', 'fail'].map((k) => zh[`life.play.${s.id}.line.${k}`])).size === 3, `${s.id} 三句不同`);
+        }
+    });
+
+    suite.test('換皮改做的四組：核心操作與控制鈕組成各不相同（棍／槍、鋸木／雕刻、書法／繪畫、玉雕／篆刻）', () => {
+        const pairs = [['staff', 'spear_drill'], ['carpentry', 'carving'], ['calligraphy', 'painting'], ['jade_carving', 'seal_carving']];
+        for (const [a, b] of pairs) {
+            const ea = findSkillPlay(a)!.def; const eb = findSkillPlay(b)!.def;
+            const ca = ea.controls.map((c) => c.kind + ':' + c.id.replace(/\d+$/, '')).sort().join(',');
+            const cb = eb.controls.map((c) => c.kind + ':' + c.id.replace(/\d+$/, '')).sort().join(',');
+            assert.isTrue(ca !== cb, `${a} 與 ${b} 控制鈕組成不同`);
+            assert.isTrue(ea.coreOp !== eb.coreOp, `${a} 與 ${b} 核心操作不同`);
+        }
+    });
+
     return suite;
 }
