@@ -6800,5 +6800,15 @@
   "life.street.chat.0": "今天街上人真多。",
   "life.street.chat.1": "要不要去茶館坐坐？",
   "life.street.chat.2": "最近有什麼新鮮事嗎？",
-  "life.street.chat.3": "逛逛也好，天氣不錯。"
+  "life.street.chat.3": "逛逛也好，天氣不錯。",
+  "common.confirm": "確認",
+  "common.ok": "確定",
+  "common.cancel": "取消",
+  "common.close": "關閉",
+  "common.back": "返回",
+  "common.save": "儲存",
+  "common.next": "下一步",
+  "common.done": "完成",
+  "common.reset": "重置",
+  "common.vitality": "精力"
 }
