@@ -1497,6 +1497,8 @@
   "ui.academy.flow.enroll.mentor_hint": "教官插槽 {0} 個（祠堂 Lv.4 起 +1），點格子輪換",
   "ui.academy.flow.enroll.tokens": "入學令 {0} 張",
   "ui.academy.flow.enroll.confirm": "入學",
+  "ui.academy.flow.enroll.bias": "課程偏向：{0}",
+  "ui.academy.flow.enroll.bias_none": "課程偏向：不偏向",
   "ui.academy.flow.enroll.done": "{0} 進入{1}，36 回合修業開始",
   "ui.academy.flow.enroll.err.no_child": "請先選擇子嗣",
   "ui.academy.flow.enroll.err.no_token": "本季入學令已用完",

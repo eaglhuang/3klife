@@ -58,6 +58,7 @@ import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepD
 import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
 import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
 import { resolveRivalExam, withRivalWinRecorded, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
+import { isCourseBiasAvailable } from '../../core/systems/nurture/AcademyHouseLearning';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
@@ -70,6 +71,7 @@ import {
     debatePickCount,
     enrollView,
     nextControlMode,
+    nextCourseBias,
     sessionView,
     type AcademyFlowTextLookup,
     type AcademyFlowViewState,
@@ -169,6 +171,9 @@ export interface AcademyChildLike {
     adoptSource?: string;
     graduationRating?: string;
     captivity?: unknown;
+    /** 家學層級與歷屆結業紀錄（舊檔缺值＝零級、無紀錄）；課程偏向選單用 */
+    houseLearning?: unknown;
+    academyGraduateHistory?: unknown;
 }
 
 /** 修業舞台（PROG-2-11272）：課程卡繪製與訓練演出；實作在 AcademyStageHost */
@@ -341,6 +346,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _interruptPick: string | null = null;
     /** 已點選、等第二下確認的課程 */
     private _selected: AcademyStatKey | null = null;
+    /** 入學時選的課程偏向（家學解鎖才生效） */
+    private _courseBias: AcademyStatKey | null = null;
     /** 修業畫面台詞泡泡目前的句子；空字串＝不顯示 */
     private _line = '';
     /** 上次看到的學堂等級；回到修業畫面時比對，升了就說升學堂台詞（首次進來只記不說） */
@@ -406,6 +413,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcPrevChild', handler: () => { void this.selectChild(-1); } },
             { buttonId: 'btnAcNextChild', handler: () => { void this.selectChild(1); } },
             { buttonId: 'btnAcEnrollMode', handler: () => this.cycleEnrollMode() },
+            { buttonId: 'btnAcEnrollBias', handler: () => this.cycleCourseBias() },
             { buttonId: 'btnAcEnrollConfirm', handler: () => { void this.enroll(); } },
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcAcademy${i}`, handler: () => this.pickAcademy(i) })),
             ...Array.from({ length: 4 }, (_, i) => ({ buttonId: `btnAcMentor${i}`, handler: () => { void this.cycleMentor(i); } })),
@@ -593,6 +601,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._refreshEnroll();
     }
 
+    /** 目前這位子嗣能不能選課程偏向（家學層級與同校稱號都夠） */
+    public courseBiasAvailable(): boolean {
+        const child = this._currentChild();
+        return !!child && isCourseBiasAvailable(child.houseLearning, child.academyGraduateHistory, AcademyId.YINGCHUAN);
+    }
+
+    public cycleCourseBias(): void {
+        if (!this.courseBiasAvailable()) return;
+        this._courseBias = nextCourseBias(this._courseBias);
+        this._refreshEnroll();
+    }
+
     public async cycleMentor(slot: number): Promise<void> {
         if (this._guest) return;
         this._deck = cycleMentorDeckSlot(this._deck ?? preferredMentorDeck(this._candidates, this._ancestorUidSet()), this._candidates, slot);
@@ -669,6 +689,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mentors,
             guestTeaching: this._guest,
             controlMode: this._controlMode,
+            courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },
             tokens,
             notice: this._notice,
             canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
@@ -788,6 +809,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
+        if (this._courseBias && this.courseBiasAvailable()) snap.courseBiasStat = this._courseBias;
         const ancestors = this._ancestors as Set<string>;
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))
             .map((c) => extractLegendaryMentor(c, { isBloodline: true }));

@@ -1484,6 +1484,8 @@
   "ui.academy.flow.enroll.mentor_hint": "教官枠 {0}（祠堂Lv.4で+1）。タップで切替",
   "ui.academy.flow.enroll.tokens": "入学令 {0} 枚",
   "ui.academy.flow.enroll.confirm": "入学",
+  "ui.academy.flow.enroll.bias": "履修の重点：{0}",
+  "ui.academy.flow.enroll.bias_none": "履修の重点：なし",
   "ui.academy.flow.enroll.done": "{0} が{1}に入学。36ターンの修業が始まります",
   "ui.academy.flow.enroll.err.no_child": "先に子を選んでください",
   "ui.academy.flow.enroll.err.no_token": "今季の入学令を使い切りました",

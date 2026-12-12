@@ -57,6 +57,7 @@
     "extraStarDropChance": 0.25,
     "factorSlotCap": 4
   },
+  "courseBiasPickPct": 50,
   "mentorDecayPct": 50,
   "titleCollection": {
     "courseBiasMinTitles": 2,

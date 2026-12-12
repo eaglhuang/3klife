@@ -1494,6 +1494,8 @@
   "ui.academy.flow.enroll.mentor_hint": "{0} mentor slots (+1 from Shrine Lv.4). Tap a slot to cycle.",
   "ui.academy.flow.enroll.tokens": "Admission tokens: {0}",
   "ui.academy.flow.enroll.confirm": "Enroll",
+  "ui.academy.flow.enroll.bias": "Course focus: {0}",
+  "ui.academy.flow.enroll.bias_none": "Course focus: none",
   "ui.academy.flow.enroll.done": "{0} enters {1}: 36 turns of study begin.",
   "ui.academy.flow.enroll.err.no_child": "Choose a child first.",
   "ui.academy.flow.enroll.err.no_token": "No admission tokens left this season.",

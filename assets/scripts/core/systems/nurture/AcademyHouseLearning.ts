@@ -48,6 +48,8 @@ export interface AcademyHouseLearningConfig {
     };
     /** 師恩跨屆衰減（百分比整數，50＝上一屆羈絆減半） */
     readonly mentorDecayPct: number;
+    /** 課程偏向：非專長出席的教官，有此百分比機率改上偏向的那一課（只增加變化，不增加強度） */
+    readonly courseBiasPickPct: number;
     readonly titleCollection: {
         readonly courseBiasMinTitles: number;
         readonly fullSetGrades: readonly AcademyGrade[];
@@ -348,4 +350,16 @@ export function isHouseLearningUnlocked(
     config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
 ): boolean {
     return houseLearningUnlocks(houseLearningLevel(state, config), config).includes(feature);
+}
+
+/** 入學時能不能選課程偏向：家學層級已解鎖「課程偏向」，而且同校已集到足夠的不同評級稱號。 */
+export function isCourseBiasAvailable(
+    houseRaw: unknown,
+    historyRaw: unknown,
+    academyId: string,
+    config: AcademyHouseLearningConfig = ACADEMY_HOUSE_LEARNING_CONFIG,
+): boolean {
+    if (!isHouseLearningEnabled(config)) return false;
+    if (!isHouseLearningUnlocked(readHouseLearningState(houseRaw, config), 'course.bias', config)) return false;
+    return computeTitleCollectionBonus(readGraduateHistory(historyRaw, config), academyId, config).courseBiasUnlocked;
 }
