@@ -328,6 +328,10 @@ export interface GeneralConfig {
   careerMarks?: Array<{ id: string; stars: 1 | 2 | 3 }>;
   /** 學府結業產出的藍／紅／綠因子（G09）；缺值為無 */
   academyGraduationFactors?: import('../systems/nurture/AcademyGraduationFactors').AcademyFactorRecord[];
+  /** 家學點數與已結業次數（學府再入學家學層級，PROG-2-11901；舊檔缺欄位讀成零級） */
+  houseLearning?: import('../systems/nurture/AcademyHouseLearning').HouseLearningState;
+  /** 歷屆學府結業摘要，只留最近 maxHistory 屆（家學層級、課程偏向、榮譽稱號用） */
+  academyGraduateHistory?: import('../systems/nurture/AcademyHouseLearning').AcademyGraduateRecord[];
   /** 學府結業稱號 id（依學府與評級查 academy-graduation-titles.json）；缺值為無 */
   academyGraduationTitleId?: string;
   /** 結業師恩：結業時羈絆最高的教官 id 與羈絆值（和結業因子同放道場傳承資料；結業清學府紀錄後仍在）；缺值為無 */
