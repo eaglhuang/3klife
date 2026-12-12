@@ -39,7 +39,6 @@ const FRAME_FEMALE = '#F28DB5';
 const FRAME_MALE = '#7DB8EC';
 const EDGE_WOOD = '#7A5C3A';
 
-@ccclass('AcademyStagePanel')
 /** 換快取貨：新的先 addRef 再放掉舊的 decRef（同一張就不動），回傳新持有者 */
 export function swapHeldRef<T extends { addRef(): unknown; decRef(): unknown }>(prev: T | null, next: T | null): T | null {
     if (prev === next) return next;
@@ -48,6 +47,7 @@ export function swapHeldRef<T extends { addRef(): unknown; decRef(): unknown }>(
     return next;
 }
 
+@ccclass('AcademyStagePanel')
 export class AcademyStagePanel extends Component {
     private _model: StageModel | null = null;
     private _binder: AcademyStageBinder | null = null;
