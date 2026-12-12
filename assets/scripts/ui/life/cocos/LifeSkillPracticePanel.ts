@@ -12,9 +12,10 @@
  *  - 通用按時機練習（game='timing'）：沒有專屬小遊戲的生活技能共用，由 skillId 指定技能；
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
-import { _decorator, Color, Component, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
-import { hasSkillPopupArt, skillPopupArtPath } from '../../../core/life/LifeSkillArtPaths';
-import { skillArtBadge } from '../../../core/life/LifeSkillArtFallback';
+import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+import { findLifeSkillCategory, shouldShowSkillArtPopup } from '../LifeSkillArtPopupModel';
+import { LifeSkillArtPopup } from './LifeSkillArtPopup';
+import skillCatalogJson from '../../../../resources/data/life-skill-catalog.json';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import practiceGamesJson from '../../../../resources/data/life-practice-games.json';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
@@ -194,17 +195,10 @@ export class LifeSkillPracticePanel extends Component {
     /** 目前已載入台詞檔的技能（面板關閉時要離開）；loadSeq 用來丟掉過期的非同步載入 */
     private lineSkill: string | null = null;
     private loadSeq = 0;
+    /** 練習成功後彈出的技能插圖卡（建一次、重用） */
+    private artPopup: LifeSkillArtPopup | null = null;
     /** 「關閉」鈕的文字（選項頁與結算頁各一個） */
     private readonly closeLbs: Label[] = [];
-    /** 結算頁的技能彈出插圖：有圖顯示 Sprite，缺圖顯示文字徽章（預設底圖） */
-    private artSprite!: Sprite;
-    private artBadgeBox!: Node;
-    private artBadgeLb!: Label;
-    /** 目前持有的插圖資源路徑（關閉或換圖時 release） */
-    private artPath = '';
-    /** 載入序號：換圖或關閉後，舊的非同步回呼直接丟棄 */
-    private artSeq = 0;
-
     /**
      * 開啟練習面板：掛在 parent 底下、覆蓋整個 parent；關閉即銷毀根節點。
      * opts.game 有值＝從場景熱區進來，直接開始該項練習；無值＝停在選項頁。
@@ -339,65 +333,10 @@ export class LifeSkillPracticePanel extends Component {
         this.resultBarFill = makeBox(this.resultBarBox, 'ResultBarFill', C_FILL);
         this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.51, 0.68, 0.05, 22, C_SUB);
         this.resultNote = this.text(result, 'ResultNote', 0.05, 0.45, 0.68, 0.05, 22, C_GOLD);
-        this.buildArt(result);
         for (let i = 0; i < PERK_ROWS; i++) {
             this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.385 - i * 0.065, 0.92, 0.06, 20, C_SUB));
         }
         this.closeLbs.push(this.button(result, 'CloseB', 0.3, 0.02, 0.4, 0.1, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
-    }
-
-    /** 結算頁右上角的技能彈出插圖框（圖與文字徽章共用同一區） */
-    private buildArt(result: Node): void {
-        const frame = makeBox(result, 'SkillArt', C_TRACK);
-        this.place(frame, 0.74, 0.58, 0.24, 0.26);
-        const imgNode = newUiNode('Image', frame);
-        this.place(imgNode, 0, 0, 1, 1);
-        this.artSprite = imgNode.addComponent(Sprite);
-        this.artSprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        imgNode.active = false;
-        this.artBadgeBox = makeBox(frame, 'ArtBadge', C_BTN);
-        this.place(this.artBadgeBox, 0, 0, 1, 1);
-        this.artBadgeLb = makeLabel(this.artBadgeBox, 'Text', 64, C_TEXT, 'center');
-        const ui = this.artBadgeBox.getComponent(UITransform)!;
-        fitLabel(this.artBadgeLb, ui.width, ui.height);
-    }
-
-    /**
-     * 顯示技能彈出插圖：先顯示文字徽章，有圖檔再動態載入換上；缺圖或載入失敗就留徽章，不報錯。
-     * 換圖前會先 release 舊圖，避免記憶體累積。
-     */
-    private showArt(skillId: string): void {
-        this.releaseArt();
-        const seq = this.artSeq;
-        const badge = skillArtBadge({ skillId, category: '' });
-        this.artBadgeLb.string = badge.initial;
-        this.artBadgeLb.color = new Color(badge.foreground.r, badge.foreground.g, badge.foreground.b, 255);
-        setBoxColor(this.artBadgeBox, new Color(badge.background.r, badge.background.g, badge.background.b, 255));
-        this.artBadgeBox.active = true;
-        this.artSprite.node.active = false;
-        const path = skillPopupArtPath(skillId);
-        if (!path || !hasSkillPopupArt(skillId)) return;
-        resources.load(path, SpriteFrame, (err, sf) => {
-            if (!sf || err) return;
-            if (seq !== this.artSeq || !this.artSprite?.isValid) {
-                resources.release(path, SpriteFrame);
-                return;
-            }
-            this.artPath = path;
-            this.artSprite.spriteFrame = sf;
-            this.artSprite.node.active = true;
-            this.artBadgeBox.active = false;
-        });
-    }
-
-    /** 放掉目前持有的插圖並讓未完成的載入失效。 */
-    private releaseArt(): void {
-        this.artSeq++;
-        if (this.artSprite?.isValid) this.artSprite.spriteFrame = null;
-        if (this.artPath) {
-            resources.release(this.artPath, SpriteFrame);
-            this.artPath = '';
-        }
     }
 
     private showPage(p: Page): void {
@@ -462,7 +401,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     protected onDestroy(): void {
-        this.releaseArt();
+        this.artPopup?.hide();
         this.leaveLines();
     }
 
@@ -653,7 +592,6 @@ export class LifeSkillPracticePanel extends Component {
      */
     private showResult(outcome: string, out: ApplyPracticeOutcome): void {
         this.showPage('result');
-        this.showArt(this.skillKey);
         this.resultTitle.string = this.t(`life.practice.result.${outcome}`);
         if (!out.ok) {
             this.resultExp.string = '';
@@ -666,6 +604,10 @@ export class LifeSkillPracticePanel extends Component {
             return;
         }
         // 第二批技能自帶等級門檻（levelExp），進度要用該技能自己的曲線，不可沿用全域表
+        if (shouldShowSkillArtPopup(out)) {
+            this.artPopup = this.artPopup ?? new LifeSkillArtPopup(this.node, this.t);
+            this.artPopup.show(this.skillKey, findLifeSkillCategory((skillCatalogJson as { skills: Array<{ id: string; category: string }> }).skills, this.skillKey), out.leveledUp);
+        }
         const curve = findLifeSkillDef(DEFAULT_LIFE_SKILLS, out.skillId)?.levelExp;
         const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter, curve);
         this.showPerks(this.skillKey, p.level);
