@@ -45,7 +45,7 @@ export interface WorldGeo {
     seatCityOf(nationId: string): string | null;
 }
 
-export type AnimKind = 'army' | 'duel' | 'flag';
+export type AnimKind = 'army' | 'duel' | 'flag' | 'frontier';
 
 export interface AnimJob {
     readonly id: string;
@@ -65,4 +65,6 @@ export interface AnimJob {
     readonly cityId?: string;
     /** flag：舊持有者色（舊旗倒下、城環由此色漸變） */
     readonly fromColorHex?: string;
+    /** frontier：部族與行動（入侵／劫掠／朝貢／議和／叛亂） */
+    readonly frontier?: { readonly tribeId: string; readonly act: 'invade' | 'raid' | 'tribute' | 'peace' | 'revolt' };
 }

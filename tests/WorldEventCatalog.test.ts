@@ -9,6 +9,7 @@ import { ALLY_AID_EVENT_STAGES, allyAidHeadlineKey } from '../assets/scripts/cor
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { WORLD_EVENT_PENDING_ZH } from '../assets/scripts/core/systems/WorldEventPendingText';
 
 const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data', 'world-stage');
 const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'];
@@ -21,7 +22,7 @@ const STRENGTHS = ['stronger', 'weaker', 'any'];
 const ROLES = ['actor', 'target', 'player'];
 const STATS = ['money', 'grain', 'troops', 'morale', 'prestige', 'relation'];
 const TRAITS = ['aggression', 'ambition', 'greed', 'honor', 'cunning', 'charm', 'caution'];
-const TRIBES = ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE'];
+const TRIBES = ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE', 'XIONGNU'];
 const DISASTER_SEASONS: Record<string, string[]> = {
     disaster_spring_cold_snap: ['spring'],
     disaster_drought_dance: ['summer'],
@@ -128,8 +129,10 @@ export function createWorldEventCatalogSuite(): TestSuite {
         for (const locale of LOCALES) {
             const table = strings[locale];
             assert.isTrue(table !== undefined);
-            for (const key of referenced) assert.isTrue(typeof table[key] === 'string' && table[key].length > 0);
-            assert.equals(referenced.size, Object.keys(table).length);
+            // 翻譯管理員尚未收錄的申請中文字（WORLD_EVENT_PENDING_ZH）可缺譯，讀取端會顯示中文
+            const needed = [...referenced].filter((key) => WORLD_EVENT_PENDING_ZH[key] === undefined);
+            for (const key of needed) assert.isTrue(typeof table[key] === 'string' && table[key].length > 0);
+            assert.equals(needed.length, Object.keys(table).length);
         }
     });
 
