@@ -108,6 +108,7 @@ import {
   type AttackSurgeTier,
 } from "../shared/AttackSurgeHighlight";
 import { hpChipOnChange, stepHpChip, unitHpBarState, type HpChipState, type UnitHpBarState } from "../shared/UnitHpBar";
+import { GENERAL_HP_FLASH_SEC, generalHpDropped } from "../shared/GeneralHpFlash";
 import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
@@ -164,6 +165,9 @@ interface UnitView {
   /** 上一次畫的血條狀態與掉血殘影（PROG-2-9412）；殘影由每幀 update 推進。 */
   hpState?: UnitHpBarState;
   hpChip?: HpChipState | null;
+  /** 主將 HP 數字：上一次顯示的值與閃紅還原資訊（主戰場UI規格補充_v2 §顯示規則） */
+  lastShownHp?: number;
+  hpFlash?: HpFlashRun | null;
   /** 頭頂狀態小圖示列（buff／debuff，PROG-2-9399） */
   statusBar: UnitStatusIconBar;
   /** 上一次盤點的狀態種類；null 代表還沒畫過（出陣時不彈出） */
@@ -217,7 +221,19 @@ interface GeneralView {
   heroFailed?: boolean;
   /** 本體腳底（圖層座標）與名牌到腳底距離，部隊框避讓武將本體用（PROG-2-10118）；沒有骨架時為 undefined，物件每幀重用 */
   bodyFoot?: { x: number; y: number; labelToFoot: number };
+  /** 主將 HP 數字：上一次顯示的值與閃紅還原資訊（主戰場UI規格補充_v2 §顯示規則） */
+  lastShownHp?: number;
+  hpFlash?: HpFlashRun | null;
 }
+
+/** 主將 HP 閃紅進行中的記錄：base 是閃前的顏色，token 用來辨識最新一次閃紅（連續受傷時只還原最後一次） */
+interface HpFlashRun {
+  base: Color;
+  token: number;
+}
+
+/** 主將 HP 受傷閃紅的顏色（主戰場UI規格補充_v2：HP 數值閃紅 0.3s） */
+const GENERAL_HP_FLASH_RED = new Color(255, 70, 70, 255);
 
 interface BadgeView {
   rootNode: Node;
@@ -1348,6 +1364,25 @@ export class UnitRenderer extends Component {
     this.spawnFloatText(`-${value}`, floatType, worldPos, `general:${defenderFaction}`);
   }
 
+  /**
+   * 主將 HP 數字掉血時閃紅 GENERAL_HP_FLASH_SEC 秒後還原（主戰場UI規格補充_v2 §顯示規則）。
+   * 只看顯示中的 HP 變少；連續受傷時以最新一次為準，舊的還原計時會被 token 作廢。
+   */
+  private flashHpLabelOnDrop(view: { hpLabel: Label; lastShownHp?: number; hpFlash?: HpFlashRun | null }, nextHp: number): void {
+    const dropped = generalHpDropped(view.lastShownHp, nextHp);
+    view.lastShownHp = nextHp;
+    if (!dropped || !isValid(view.hpLabel)) return;
+    const base = (view.hpFlash?.base ?? view.hpLabel.color).clone();
+    const token = (view.hpFlash?.token ?? 0) + 1;
+    view.hpFlash = { base, token };
+    view.hpLabel.color = GENERAL_HP_FLASH_RED.clone();
+    this.scheduleOnce(() => {
+      if (view.hpFlash?.token !== token) return;
+      view.hpFlash = null;
+      if (isValid(view.hpLabel)) view.hpLabel.color = base;
+    }, GENERAL_HP_FLASH_SEC);
+  }
+
   /** 閃避飄字（灰字「閃避」）：小兵被攻擊落空時，在被攻擊的單位頭上跳。PROG-2-9401。 */
   public playMissFloat(unit: TroopUnit | null): void {
     if (!unit || !this.uiRoot || !this.worldCamera || !this.canvasNode) return;
@@ -2038,6 +2073,7 @@ export class UnitRenderer extends Component {
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
     view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
+    this.flashHpLabelOnDrop(view, Math.max(0, general.currentHp));
     // 名牌走武將名多語（life.find.name.<id>）；未收錄者退回原名
     const generalShownName = battleGeneralDisplayName(general.id, general.name, battleTr);
     if (view.nameLabel && view.nameLabel.string !== generalShownName) view.nameLabel.string = generalShownName;
@@ -2801,7 +2837,11 @@ export class UnitRenderer extends Component {
     const surgeTier = attackSurgeTier(unit.getEffectiveAttack(), unit.attack, this.attackSurgeConfig);
     view.attackLabel.color = surgeTier === "none" ? this.statToneColor(statBonusTone(attackBonus)) : this.attackSurgeColor(surgeTier);
     this.applyAttackSurgeGlow(view, surgeTier === "red");
-    view.hpLabel.color = this.statToneColor(statBonusTone(hpBonus));
+    const hpTone = this.statToneColor(statBonusTone(hpBonus));
+    // 閃紅進行中先記下新的底色，閃完再還原成這個顏色；不在閃紅中才直接套用
+    if (view.hpFlash) view.hpFlash.base = hpTone.clone();
+    else view.hpLabel.color = hpTone;
+    if (isGeneral) this.flashHpLabelOnDrop(view, Math.max(0, shownHp));
     view.troopType = unit.type;
     view.labelOpacity.opacity = 255;
     const hpState = unitHpBarState(shownHp, unit.getEffectiveMaxHp(), unit.faction === Faction.Player);
