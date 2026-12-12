@@ -76,6 +76,7 @@ import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
+import { applyTermPct, pickTermTheme, termModifiersOf } from './AcademyTermTheme';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
 import {
@@ -171,6 +172,8 @@ export interface AcademyAdmission {
     hintTacticIds?: readonly string[];
     /** 這一局開啟跨季連鎖事件（快照記下 eventChainTriggered 空陣列；缺值＝舊存檔或不開，只抽一般季事件） */
     eventChains?: boolean;
+    /** 這一局開校訓（開學與每季抽一條，修正文類／武類訓練收穫與休息回復）；缺值＝不開 */
+    termThemes?: boolean;
 }
 
 // 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
@@ -230,6 +233,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         seasonEventPending: null,
         seasonEventDoneIds: [],
         ...(admission.eventChains ? { eventChainTriggered: [] } : {}),
+        ...(admission.termThemes ? termThemeFieldsFor(deriveInheritSeedHex(seed), admission.academyId, 0, []) : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
@@ -389,6 +393,32 @@ export function resolveAcademyAction(
     return state;
 }
 
+/** 抽一條校訓：回要寫進快照的欄位（目前校訓、本局抽過的不同校訓） */
+function termThemeFieldsFor(rootKey: string, academyId: string, seasonIndex: number, drawn: readonly string[]): { termThemeId: string; termThemeIds: string[] } {
+    const pick = pickTermTheme(rootKey, academyId, seasonIndex);
+    return { termThemeId: pick.id, termThemeIds: drawn.indexOf(pick.id) >= 0 ? [...drawn] : [...drawn, pick.id] };
+}
+
+const TERM_WEN_STATS: readonly AcademyStatKey[] = ['int', 'pol', 'cha'];
+
+/** 校訓修正：訓練多（少）拿幾成收穫、休息多（少）回幾成精力；只在這一局開了校訓時才動 */
+function applyTermThemeEffects(state: AcademyStateSnapshot, pre: { stats: Readonly<AcademyStats>; energy: number }, action: AcademyActionPayload): void {
+    if (!state.termThemeId) return;
+    const mod = termModifiersOf(state.termThemeId);
+    if (action.actionType === 'TRAIN' && action.targetStat) {
+        const gain = state.stats[action.targetStat] - pre.stats[action.targetStat];
+        if (gain <= 0) return;
+        const pct = TERM_WEN_STATS.indexOf(action.targetStat) >= 0 ? mod.wenTrainPct : mod.wuTrainPct;
+        const extra = applyTermPct(gain, pct) - gain;
+        // 加成走上限夾限；減成最多減到這回合訓練前的值（不會把原本的數值扣掉）
+        if (extra > 0) addAcademyStatCapped(state.stats, action.targetStat, extra);
+        else state.stats[action.targetStat] = Math.max(pre.stats[action.targetStat], state.stats[action.targetStat] + extra);
+    } else if (action.actionType === 'REST') {
+        const extra = Math.round(Math.max(0, state.energy - pre.energy) * mod.restRecoverPct / 100);
+        state.energy = clampEnergy(state.energy + extra, state.energyMax);
+    }
+}
+
 function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     if (state.graduated) throw new AcademyActionError('已結業，不能再推進');
     if (action.actionType === 'RESOLVE_INTERRUPT') {
@@ -414,6 +444,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     const hadCamp = activeSummerCamp(state) !== null;
     state.lastTrainMentorEffect = null;
     state.lastTrainFx = null;
+    const preTerm = { stats: { ...state.stats }, energy: state.energy };
     if (action.actionType === 'TRAIN') {
         if (!action.targetStat) throw new AcademyActionError('TRAIN 必須指定 targetStat');
         const outcome = applyTrain(state, action.targetStat, rng, gimmick);
@@ -438,6 +469,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
         cureInjuryAtInfirmary(state);
     }
+    applyTermThemeEffects(state, preTerm, action);
     if (!injuredNow) tickInjuryAtTurnEnd(state);
     if (hadCamp) advanceSummerCamp(state);
     const fatigueAct = action.actionType === 'OUTING' || action.actionType === 'RECUPERATE'
@@ -956,6 +988,11 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         return;
     }
     state.currentTurn += 1;
+    // 新的一季開學：換一條校訓（只有這一局開了校訓才換）
+    if (state.termThemeId && (state.currentTurn - 1) % ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason === 0) {
+        const rootKey = state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`;
+        Object.assign(state, termThemeFieldsFor(rootKey, state.academyId, seasonIndexOf(state.currentTurn), state.termThemeIds ?? []));
+    }
     applyAcademySeasonOpportunity(state);
     if (resonance) {
         setInterrupt(state, 'RESONANCE', rng, gimmick);
