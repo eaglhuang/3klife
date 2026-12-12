@@ -530,6 +530,8 @@ export interface AblationGroupResult {
     readonly C: number;
     readonly graduated: number;
     readonly avgScore: number;
+    /** 每局評級分數（由高到低排序），供換算各級門檻用 */
+    readonly scores: readonly number[];
 }
 
 /**
@@ -539,6 +541,7 @@ export interface AblationGroupResult {
 export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, disable: readonly string[] = []): AblationGroupResult {
     const starts = sim36CalibrationStarts();
     let S = 0, A = 0, B = 0, C = 0, graduated = 0, scoreSum = 0;
+    const scores: number[] = [];
     for (let i = 0; i < games; i++) {
         const bond = SIM36_BOND_ARMS[i % SIM36_BOND_ARMS.length];
         const strategy = SIM36_STRATEGIES[Math.floor(i / SIM36_BOND_ARMS.length) % SIM36_STRATEGIES.length];
@@ -552,8 +555,9 @@ export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, dis
         else if (grade === 'B') B++;
         else C++;
         scoreSum += academyRatingScore(r.finalStats, deduction);
+        scores.push(academyRatingScore(r.finalStats, deduction));
     }
-    return { label, disable: [...disable], games, S, A, B, C, graduated, avgScore: games === 0 ? 0 : scoreSum / games };
+    return { label, disable: [...disable], games, S, A, B, C, graduated, avgScore: games === 0 ? 0 : scoreSum / games, scores: scores.sort((a, b) => b - a) };
 }
 
 /** 消融統計表（Markdown）：S／A／B／C 比例與平均分數 */
