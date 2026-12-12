@@ -23,5 +23,195 @@
     "start": "Soak it soft, then pound it, and paper is not hard.",
     "good": "The sheet is dried. Done.",
     "fail_or_idle": "It stuck to the screen and tore. Never mind."
+  },
+  "ang-mu-liu-shi": {
+    "start": "First we pound the bark into pulp. I'll roll up my sleeves, since this job takes some muscle.",
+    "good": "The sheet I scooped up is nice and even. Once it dries, it'll be great to write on.",
+    "fail_or_idle": "I made the pulp too watery, so the paper's thin as a cicada's wing and tears at a touch. Time to start over."
+  },
+  "ding-furen": {
+    "start": "The bark's all soaked and soft. Today I'm going to make a batch of really fine paper.",
+    "good": "The pulp is scooped up nice and even. Once it dries it'll be thin and smooth, don't you worry, my lord.",
+    "fail_or_idle": "The pulp was too watery and it's full of holes. I'll have to redo this whole batch."
+  },
+  "dong-gui-ren": {
+    "start": "First I soak the bark until it's soft. No rush, I'll take my time. I've got nothing else on today anyway.",
+    "good": "The pulp is strained nice and even, and this sheet feels so smooth. Go on, my lord, give it a touch.",
+    "fail_or_idle": "I scooped the pulp up too thick. It'll wrinkle into a mess once it dries, so I'll have to start over."
+  },
+  "dong-yi": {
+    "start": "First, soak the tree bark in water. Today I'm going to make a nice sheet of paper with my own hands.",
+    "good": "The pulp is scooped out nice and even. Once it dries it'll be thin and flat, perfect for writing on.",
+    "fail_or_idle": "I scooped the pulp too thick. It dried like a hard biscuit, so please don't try writing on it, my lord."
+  },
+  "du-shi": {
+    "start": "The bamboo pulp has softened up nicely. Time to roll up my sleeves and scoop out the sheets one by one.",
+    "good": "Look at this sheet, thin and even. Hold it up to the light and you won't find a single lump.",
+    "fail_or_idle": "My hand shook and I scooped up a sheet full of holes. Back into the vat it goes. What a waste of effort."
+  },
+  "feng-shi": {
+    "start": "First you boil the bark until it's soft, then pound it up. You can't cut corners when you're making paper.",
+    "good": "This sheet is so thin and even, you can see right through it when you hold it up to the light. It makes me so happy!",
+    "fail_or_idle": "I made the pulp too watery, and when I lifted it out there were holes all over it. Let's start over."
+  },
+  "fu-huanghou": {
+    "start": "My lord, the bark's all soaked. Today I'm going to try making a batch of fine paper.",
+    "good": "Look at this sheet, thin and even. It's perfect for writing letters.",
+    "fail_or_idle": "I scooped up too much pulp, so this sheet came out thick and wrinkled. Guess I'll have to start over."
+  },
+  "he-fu-ren-mei": {
+    "start": "The bamboo pulp is soaked. Today I'm making a batch of thin paper, so wait while I lift the screen, my lord.",
+    "good": "This sheet is so thin the light shines right through, and the fibers are all even. Go on, feel it, my lord!",
+    "fail_or_idle": "I scooped the pulp too watery, and the sheet tore the moment I lifted it. This one's only good as scrap."
+  },
+  "he-fu-ren": {
+    "start": "My lord, today I'm scooping the paper myself. My sleeves are already tied back, so I don't mind getting wet.",
+    "good": "Look how evenly the pulp is stirred! Lift it out and it's a thin sheet, light as a cloud.",
+    "fail_or_idle": "Oh no, this sheet came out so thick it could be a door. I'll have to start over."
+  },
+  "hou-zhang-huanghou": {
+    "start": "My lord, I've soaked the pulp until it's soft. Today I'll try scooping out a thin sheet of paper.",
+    "good": "Look at this sheet, so thin and even. Hold it up to the light and you won't find a single lump.",
+    "fail_or_idle": "Ugh, I scooped the pulp too thick, and once it dried it was stiff as a board. I'll have to redo it."
+  },
+  "jing-ai-zhang": {
+    "start": "My lord, the pulp has softened nicely. I'll roll up my sleeves and start by lifting the sheet.",
+    "good": "This sheet is thin and even. Hold it to the light and there's not a single lump. I'm so happy!",
+    "fail_or_idle": "The screen tilted and the pulp turned into one big mess. I just stood frozen by the vat for ages."
+  },
+  "liu-furen-yuan": {
+    "start": "First you soak the bark until it's soft, then pound it up. You can't rush this part, so I'm watching it myself.",
+    "good": "Look at this sheet, thin and flat, not a speck of junk in it. Told you so. Spotless.",
+    "fail_or_idle": "This paper's too thick and full of lumps. Dump it all back in the vat and start over. No slacking off today."
+  },
+  "mao-huanghou": {
+    "start": "My lord, the pulp is soaked nice and soft. Today I'm going to make a fine, good sheet of paper.",
+    "good": "Look at this sheet, thin and even! Hold it up to the light and there's not a single lump. I did it!",
+    "fail_or_idle": "Oh no, I put in too much pulp, and it came out as thick as cloth. I guess it's only good for wrapping things now."
+  },
+  "mu-huanghou-wu": {
+    "start": "The bamboo pulp has softened nicely. Let me hold the screen steady and slowly lift out the first sheet.",
+    "good": "This sheet is thin and even. Hold it up to the light and there's not a single lump. Gorgeous!",
+    "fail_or_idle": "I scooped the pulp way too thick, and now the paper's a stiff slab. Might as well use it as a pot holder."
+  },
+  "nan-xiongnu-gongzhu": {
+    "start": "My lord, the pulp has softened up nicely. I'll lower the bamboo screen in now and lift it out nice and slow.",
+    "good": "Look at this sheet, so flat and thin. Hold it up to the light and you won't find a single lump. This one's really beautiful.",
+    "fail_or_idle": "My hand shook and now there's a hole in the sheet. Guess I'll just toss the whole thing back in the vat and try again."
+  },
+  "pan-shu": {
+    "start": "The pulp has to be stirred evenly. I've seen this kind of skill in the weaving room.",
+    "good": "This sheet is just the right thickness. Hold it up to the light and there's not a speck of dirt.",
+    "fail_or_idle": "I added too much pulp water, and the surface is all bumpy. This sheet's a write-off."
+  },
+  "quan-hui-jie": {
+    "start": "The pulp has softened nicely. Let me gently scoop up the first sheet with the bamboo screen and get a feel for it.",
+    "good": "This sheet is thin and even. Hold it up to the light and you won't find a single lump. Go on, feel it, my lord.",
+    "fail_or_idle": "I lifted the screen too fast and the pulp splashed everywhere. My sleeves are soaked... let me wipe up first."
+  },
+  "shanyue-nvshou": {
+    "start": "I've pounded the mountain bark into pulp. Today I'm going to try making the thinnest paper ever.",
+    "good": "This sheet is so thin the light shines right through. Feel it, my lord. Isn't it extra fine?",
+    "fail_or_idle": "The pulp was too watery, so the paper tore the moment I lifted it out. I have to start all over."
+  },
+  "tang-ji": {
+    "start": "My lord, I've soaked the bark until it's soft. Today I'll try making a stack of fine paper.",
+    "good": "The pulp is strained evenly, and the sheet I peeled off is thin and flat. I'm so happy!",
+    "fail_or_idle": "The screen wobbled and the paper wrinkled. This one has to go back into the vat."
+  },
+  "teng-fang-lan": {
+    "start": "The pulp is well stirred. I'll lower the bamboo screen carefully and lift out a thin layer.",
+    "good": "This sheet is just the right thickness. Hold it up to the light—even the fibers are lined up neatly.",
+    "fail_or_idle": "Ugh, the screen tilted and now there's a hole in the paper. Guess I'll have to scoop up a new one."
+  },
+  "wang-furen-wu": {
+    "start": "Milord, I've boiled the bark until it's soft. Today I'm going to try making a stack of nice, fine paper.",
+    "good": "The pulp came out nice and even. Once it dries it'll be thin and white, perfect for He'er to practice writing on.",
+    "fail_or_idle": "Ugh, this sheet has holes all over it. I've been staring at it in a daze for a good while now."
+  },
+  "wang-tao": {
+    "start": "Sleeves rolled up, I'm wading in. I'm stirring this vat of pulp today, and nobody's taking it from me.",
+    "good": "I peeled it off and it's flat and thin! Feel it, my lord, this one's good enough for writing letters.",
+    "fail_or_idle": "The pulp fell apart into crumbs the moment I scooped it. I'm too heavy-handed, gotta go gentler."
+  },
+  "wang-yue": {
+    "start": "The bamboo pulp's softened up nicely, my lord. I'll start scooping out the sheets one by one.",
+    "good": "This sheet's nice and even. Hold it up to the light and there's not a speck in it. It's going to be the ledger paper.",
+    "fail_or_idle": "I scooped the pulp too thick and the surface came out all bumpy. This one's only good for wrapping stuff."
+  },
+  "wuhuan-gongzhu": {
+    "start": "I soaked the bark in water and stirred it up. Now I'll scoop it out slowly into a thin sheet, just watch, my lord.",
+    "good": "The sheet came out smooth and even. Hold it up to the light, not a single hole! This one's good enough for military orders.",
+    "fail_or_idle": "I scooped it crooked, and now one side's thick and the other's thin. Guess I have to dump it back and redo it. So annoying."
+  },
+  "xi-qiang-gongzhu": {
+    "start": "First we chop up the bark and old hemp cloth and soak them. Just wait, my lord, and you'll see it turn into pulp.",
+    "good": "Look at this sheet, thin and even. Write a pact on it and not even the wind could tear it.",
+    "fail_or_idle": "The pulp was too thick. What I fished out looks like a slab of wool felt. This one's only good as a pot mat."
+  },
+  "xiahou-hui": {
+    "start": "I've soaked the bark until it's soft. Today I'll scoop up some proper sheets of paper, so you can count on having them, my lord.",
+    "good": "This sheet came out thin and even. Hold it up to the light and there's not a single lump. I'm really pleased with it.",
+    "fail_or_idle": "The pulp was too thick, and the paper came out as thick as cloth. I'll have to pour it back and start over."
+  },
+  "xianbei-gongzhu": {
+    "start": "I soaked the bark in water and stirred it up, now I'm just waiting for it to turn into soft pulp.",
+    "good": "This sheet came out flat and thin. Feel it, my lord, it's way softer than sheepskin.",
+    "fail_or_idle": "I scooped the pulp too thick, and it dried all wrinkled up. Guess I'll have to start over."
+  },
+  "xu-yun-qi": {
+    "start": "The bamboo pulp's soaked soft now. I'll scoop it up carefully, one ladle at a time.",
+    "good": "This sheet's nice and even. Once it dries, it'll be perfect for writing.",
+    "fail_or_idle": "I scooped the pulp too thin and it dried full of holes. Guess I have to start over."
+  },
+  "xue-lingyun": {
+    "start": "My lord, the pulp is soaked soft. I'll start lifting out the sheets one by one.",
+    "good": "This sheet is thin and even. Hold it up to the light and you won't find a single lump.",
+    "fail_or_idle": "The pulp was too thick. It came out as heavy as a quilt, so I'll have to start over."
+  },
+  "xun-cai": {
+    "start": "First we soak the bark in water. Be patient, good paper is made by soaking it slowly.",
+    "good": "This sheet came out thin and even. Hold it up to the light, and there's not a single lump.",
+    "fail_or_idle": "The pulp was too thick, and the sheet came out as thick as a flatbread. Guess I'll have to pour it back and start over."
+  },
+  "yan-shi": {
+    "start": "The bamboo pulp has softened nicely. I'll roll up my sleeves and scoop out the first sheet, my lord.",
+    "good": "This sheet is perfectly even. Hold it up to the light and there's not a single lump. So pretty!",
+    "fail_or_idle": "My hand slipped and the pulp came out thick on one side and thin on the other. This one's only good for scratch paper now."
+  },
+  "yin-furen": {
+    "start": "I've soaked the bark in water and pounded it soft. This time I want to make a finer sheet of paper for Yan'er to practice writing on.",
+    "good": "The pulp came out nice and even. This sheet is thin and flat, just right for Yan'er to write on.",
+    "fail_or_idle": "The pulp was scooped up uneven, and it dried all wrinkled. I'll just have to soak it and start over."
+  },
+  "yu-shi-goguryeo": {
+    "start": "My lord, I soaked the bark all night. Today let's see if I can make a good sheet of paper.",
+    "good": "Look at this paper. It's thin enough to see light through, yet it doesn't tear. Perfect for writing letters.",
+    "fail_or_idle": "I added too much water and the pulp is as thin as soup. I'll have to start this batch over."
+  },
+  "zhang-chang-pu": {
+    "start": "The bamboo pulp has softened up. Time to make paper today, and I've got to keep my wrist steady.",
+    "good": "This sheet came out thin and even. Hold it up to the light, not a single lump.",
+    "fail_or_idle": "The pulp was too watery and the paper tore. I sighed and poured it back into the vat."
+  },
+  "zhang-ning": {
+    "start": "First I soak the bark in the trough. I need to make a few more sheets before the believers come looking for me.",
+    "good": "This sheet is thin and even. Hold it up to the light and you can count the fibers.",
+    "fail_or_idle": "Why's the pulp all clumped up? No matter how much I stir, it just won't behave. It's so worrying."
+  },
+  "zhao-furen-wu": {
+    "start": "First we soak the bark until it's soft. Today I'm making a batch of nice, white, even paper.",
+    "good": "I lift the bamboo screen, and look at that. The pulp's spread perfectly flat, not a single lump.",
+    "fail_or_idle": "Uh-oh, the pulp is too thick. This sheet came out like a little rug."
+  },
+  "zhen-jiang": {
+    "start": "The bamboo pulp has soaked all night. Time to lift the first sheet, and I need a steady hand.",
+    "good": "This sheet is nice and even. Hold it up to the light and there's not a single lump. It's good to go in the cabinet.",
+    "fail_or_idle": "The screen tilted and the pulp turned into one big blob. This one's only good for wrapping my needle and thread."
+  },
+  "zou-shi": {
+    "start": "The bamboo pulp is nice and soft now. I'll roll up my sleeves. Today I'm going to try and lift out a really good sheet of paper.",
+    "good": "This sheet is perfectly even, and there's not a single lump even when I hold it up to the light. I can keep this one with a clear conscience.",
+    "fail_or_idle": "When I lifted it out, one side was thick and the other was thin, like a cookie with a bite taken out of it. Guess I'll have to start over."
   }
 }

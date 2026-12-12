@@ -51,7 +51,7 @@ const RELATION_DESC = {
   3: '對對象友好信任，語氣親切，願意說心裡話。',
   4: '對對象視為至交，毫無保留，可以打趣、推心置腹。',
 };
-const ADDRESSEE = { player: '主公（玩家扮演的主角，學員稱他「主公」）', mentor: '教官（學府裡指導學員的前輩武將，學員稱他「教官」）' };
+const ADDRESSEE = { player: '主公（玩家扮演的主角，學員稱他「主公」）', mentor: '教官（學府裡指導學員的前輩武將，學員稱他「教官」）', student: '同窗學員（與自己同班的其他學員，學員稱他「同學」）' };
 /** 句首形式：每句依 hash 指定一種，避免全庫句式雷同。 */
 const OPENINGS = [
   '以一個小動作或表情帶入（整句仍要短）',
@@ -164,7 +164,7 @@ function buildTask(catalog, opts) {
   const rows = [];
   keys.forEach((k, idx) => {
     const have = state ? (state.keys[k.cacheKey] ? state.keys[k.cacheKey].lines : []) : [];
-    const need = LINES_PER_KEY - have.length;
+    const need = targetOf(state) - have.length;
     if (need <= 0) return;
     const salt = state ? 'retry' + have.length + (state.round || 0) : 'v1';
     rows.push({
@@ -208,6 +208,9 @@ function writeLibraryFile(f, lib) {
   const body = lib.lines.map((l) => JSON.stringify(l)).join(',\n');
   fs.writeFileSync(f, `${head},"lines":[\n${body}\n]}\n`, 'utf8');
 }
+
+/** 每鍵目標句數：預設 LINES_PER_KEY，state.target 可覆寫（補滿到 5 句用）。 */
+function targetOf(state) { return (state && state.target) || LINES_PER_KEY; }
 
 function loadState(file) {
   if (file && fs.existsSync(file)) return readJson(file);
@@ -270,7 +273,7 @@ function mergeResults(task, results, state) {
     for (const raw of res.data.lines) {
       stats.received++;
       const text = String(raw).trim();
-      if (entry.lines.length >= LINES_PER_KEY) { stats.rejected.push({ id: res.id, text, why: '已滿' }); continue; }
+      if (entry.lines.length >= targetOf(state)) { stats.rejected.push({ id: res.id, text, why: '已滿' }); continue; }
       const bad = checkLine(text);
       if (entry.lines.some((l) => l.text === text)) bad.push('重複');
       const op = openingOf(text);
@@ -325,7 +328,7 @@ function buildLibrary(catalog, state, nowIso) {
 function report(catalog, state) {
   const keys = expandKeys(catalog);
   const lines = allLines(state);
-  const missing = keys.filter((k) => ((state.keys[k.cacheKey] || { lines: [] }).lines.length) < LINES_PER_KEY);
+  const missing = keys.filter((k) => ((state.keys[k.cacheKey] || { lines: [] }).lines.length) < targetOf(state));
   const openings = new Map();
   for (const l of lines) openings.set(openingOf(l.text), (openings.get(openingOf(l.text)) || 0) + 1);
   const topOpen = [...openings.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -337,7 +340,7 @@ function report(catalog, state) {
   return { keys: keys.length, lines: lines.length, missingKeys: missing.length, costUsd: state.costUsd, topOpenings: topOpen, mostSimilar: worst };
 }
 
-const TRANSLATE_MODEL = 'claude-haiku-5-5';
+const TRANSLATE_MODEL = 'claude-sonnet-5-5';
 const TRANSLATE_SYSTEM = [
   '你是中文台詞的翻譯者。來源是三國題材手機遊戲「史境天下」武將私塾學員的台詞（繁體中文，語氣輕鬆口語）。',
   '請忠實翻成三種語言：簡體中文（zhCn）、英文（en）、日文（ja）。語氣保留原句的口吻與情緒，不增刪資訊，不加引號與表情符號。',
@@ -365,7 +368,7 @@ function buildTranslateTask(catalog, state, name) {
       rows.push({ id: 't' + String(rows.length + 1).padStart(4, '0'), cacheKey: key, index: i, ctx: labelOf.get(entry.contextKey) || entry.contextKey, persona: entry.personality, zhTw: l.text });
     });
   }
-  return { name: name || 'academy-lines-translate', model: TRANSLATE_MODEL, maxTokens: 500, thinking: { type: 'disabled' }, system: TRANSLATE_SYSTEM, promptTemplate: TRANSLATE_TEMPLATE, schema: TRANSLATE_SCHEMA, rows };
+  return { name: name || 'academy-lines-translate', model: TRANSLATE_MODEL, maxTokens: 500, thinking: { type: 'between_tools' }, system: TRANSLATE_SYSTEM, promptTemplate: TRANSLATE_TEMPLATE, schema: TRANSLATE_SCHEMA, rows };
 }
 
 function translateLooksValid(t) {

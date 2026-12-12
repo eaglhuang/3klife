@@ -60,6 +60,16 @@ export function createAcademySaveGrowthCapSuite(): TestSuite {
         assert.equals(caps.chroniclesMax + 51, list[list.length - 1].turn, '最新保留');
     });
 
+    suite.test('TRAIN_FAILED 受保護：超量裁切後仍留著，flawlessYear 不會誤判', () => {
+        const snap = fresh();
+        const list: unknown[] = [chron(1, 'TRAIN_FAILED')];
+        for (let i = 0; i < caps.chroniclesMax + 20; i++) list.push(chron(2 + i, 'SCHOOL_EVENT'));
+        snap.chronicles = list as never;
+        const back = normalizeAcademyRecord({ committed: snap, before: null, action: null, acknowledged: true, frozenGameTime: TIME }, TIME)!;
+        assert.equals(caps.chroniclesMax, back.committed.chronicles.length);
+        assert.equals('TRAIN_FAILED', back.committed.chronicles[0].kind, '最舊的失敗紀錄保留');
+    });
+
     suite.test('chronicles 未超量不動', () => {
         const snap = fresh();
         snap.chronicles = [chron(1, 'SCHOOL_EVENT'), chron(2, 'GRADUATION')] as never;

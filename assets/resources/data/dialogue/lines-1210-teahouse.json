@@ -39,6 +39,66 @@
           "zh-CN": "别愣着啦，放开手脚去逛！有不懂的，大声喊一句阿米，我马上到！",
           "en": "Don't just stand there, go have a look around! Stuck? Just shout Ami, and I'll be right there!",
           "ja": "ぼさっとするな、思い切って見て回れ！分からんことがあれば、アミと大声で呼べ。すぐ飛んでいくぞ！"
+        },
+        {
+          "zh-TW": "來來來，先喝碗熱茶！桂花糕剛出爐，趁熱吃最香！",
+          "zh-CN": "来来来，先喝碗热茶！桂花糕刚出炉，趁热吃最香！",
+          "en": "Come on in, have a bowl of hot tea first! The osmanthus cakes just came out of the oven, and they taste best hot!",
+          "ja": "さあさあ、まずは熱いお茶を一杯どうぞ！桂花糕が焼きたてだよ、熱いうちに食べるのが一番うまいんだ！"
+        },
+        {
+          "zh-TW": "你這身骨架不錯，改天一起去校場比劃兩下，怎麼樣？",
+          "zh-CN": "你这身骨架不错，改天一起去校场比划两下，怎么样？",
+          "en": "You've got a solid build there. How about we spar a bit at the training grounds one of these days?",
+          "ja": "いい体してるじゃないか。今度、練兵場でちょっと手合わせしてみないか？"
+        },
+        {
+          "zh-TW": "想找人幫手就直說，茶館裡的好漢多得是，我替你牽線！",
+          "zh-CN": "想找人帮手就直说，茶馆里的好汉多得是，我替你牵线！",
+          "en": "If you need a hand, just say so. This teahouse is full of good fighters, and I'll hook you up!",
+          "ja": "助っ人が欲しいなら遠慮なく言いなよ。この茶館には腕の立つ奴がいっぱいいるから、俺が取り持ってやる！"
+        },
+        {
+          "zh-TW": "今早街口的包子鋪大排長龍，我搶到最後一籠，分你一個！",
+          "zh-CN": "今早街口的包子铺大排长龙，我抢到最后一笼，分你一个！",
+          "en": "There was a huge line at the bun shop on the corner this morning, but I snagged the last basket. Here, have one!",
+          "ja": "今朝、通りの角の肉まん屋がものすごい行列でさ。最後の一籠をなんとか手に入れたんだ、一個分けてやるよ！"
+        },
+        {
+          "zh-TW": "聽說城東來了個耍刀的壯士，要不要我帶你去瞧瞧？",
+          "zh-CN": "听说城东来了个耍刀的壮士，要不要我带你去瞧瞧？",
+          "en": "I heard a blade-wielding warrior showed up on the east side of town. Want me to take you to see him?",
+          "ja": "城の東に刀を振り回す豪傑が来たって聞いたんだけど、見に行ってみないか？"
+        },
+        {
+          "zh-TW": "別害臊，坐下就是自己人，想問什麼儘管開口！",
+          "zh-CN": "别害臊，坐下就是自己人，想问什么尽管开口！",
+          "en": "Don't be shy. Sit down and you're one of us. Ask me anything!",
+          "ja": "恥ずかしがるなって。ここに座ったらもう仲間さ、何でも聞いてくれ！"
+        },
+        {
+          "zh-TW": "茶館的規矩簡單，吃飽喝足，交幾個朋友，保證不虧！",
+          "zh-CN": "茶馆的规矩简单，吃饱喝足，交几个朋友，保证不亏！",
+          "en": "The teahouse rules are simple: eat well, drink well, make a few friends. You won't regret it, I promise!",
+          "ja": "茶館の決まりは簡単さ。腹いっぱい食べて飲んで、友達を作る。損はさせないぜ！"
+        },
+        {
+          "zh-TW": "我這雙耳朵靈得很，哪家的馬跑得快，我都聽說過！",
+          "zh-CN": "我这双耳朵灵得很，哪家的马跑得快，我都听说过！",
+          "en": "My ears are sharp, you know. Whose horse runs fastest? I've heard all about it!",
+          "ja": "俺の耳は地獄耳でね、どこの馬が速いかなんて全部知ってるんだ！"
+        },
+        {
+          "zh-TW": "壯士要闖蕩四方，得先認識人，來，我給你引見幾位！",
+          "zh-CN": "壮士要闯荡四方，得先认识人，来，我给你引见几位！",
+          "en": "If you're going to make a name for yourself out there, you've gotta know people first. Come on, let me introduce you to a few!",
+          "ja": "四方を渡り歩くなら、まずは顔を広げないとな。さあ、何人か紹介してやるよ！"
+        },
+        {
+          "zh-TW": "這壺鐵觀音是老闆珍藏的，我偷偷倒一杯給你嚐鮮！",
+          "zh-CN": "这壶铁观音是老板珍藏的，我偷偷倒一杯给你尝鲜！",
+          "en": "This pot of Tieguanyin is the boss's private stash. I'll sneak you a cup to try!",
+          "ja": "この鉄観音は店主の秘蔵なんだ。こっそり一杯注いでやるから、味見してみな！"
         }
       ],
       "Loyal": [
@@ -65,6 +125,66 @@
           "zh-CN": "不用紧张，一步一步来就好，我会在旁边帮你。",
           "en": "No need to be nervous. Take it one step at a time, and I'll be right here to help.",
           "ja": "緊張しなくて大丈夫。一歩ずつ進めばいいんです。私がそばでお手伝いしますよ。"
+        },
+        {
+          "zh-TW": "剛出爐的桂花糕還熱著，你先嚐一塊再慢慢逛。",
+          "zh-CN": "刚出炉的桂花糕还热着，你先尝一块再慢慢逛。",
+          "en": "The osmanthus cakes just came out of the oven and they're still warm. Have a piece first, then take your time looking around.",
+          "ja": "焼きたての桂花糕がまだ温かいよ。まずは一口食べてから、ゆっくり見て回りな。"
+        },
+        {
+          "zh-TW": "二樓靠窗的位子最安靜，有事要談的話我帶你上去。",
+          "zh-CN": "二楼靠窗的位子最安静，有事要谈的话我带你上去。",
+          "en": "The seat by the window upstairs is the quietest. If you've got something to discuss, I'll take you up.",
+          "ja": "二階の窓際の席がいちばん静かなんだ。大事な話があるなら、案内するよ。"
+        },
+        {
+          "zh-TW": "那邊穿青衫的先生剛從遠方回來，想問消息可以找他。",
+          "zh-CN": "那边穿青衫的先生刚从远方回来，想打听消息可以找他。",
+          "en": "See that gentleman in the blue robe over there? He just got back from far away. Ask him if you want news.",
+          "ja": "あそこの青い衣の先生、遠くから戻ってきたばかりなんだ。知らせを聞きたいなら、あの人に聞いてみて。"
+        },
+        {
+          "zh-TW": "你的茶涼了嗎？我馬上叫小二再換一壺新的。",
+          "zh-CN": "你的茶凉了吗？我马上叫小二再换一壶新的。",
+          "en": "Has your tea gone cold? I'll have the waiter bring you a fresh pot right away.",
+          "ja": "お茶、冷めちゃった？すぐに小二に新しいのを淹れ直してもらうね。"
+        },
+        {
+          "zh-TW": "我會把每位客人的底細都說清楚，絕不讓你吃虧。",
+          "zh-CN": "我会把每位客人的底细都说清楚，绝不让你吃亏。",
+          "en": "I'll tell you everything about every customer in here, so you never get cheated.",
+          "ja": "お客さん一人ひとりの素性はちゃんと話してあげるから、損はさせないよ。"
+        },
+        {
+          "zh-TW": "門口賣燒餅的大叔今天多送了芝麻，真是好兆頭。",
+          "zh-CN": "门口卖烧饼的大叔今天多送了芝麻，真是好兆头。",
+          "en": "The man selling sesame flatbread by the door gave extra sesame today. What a lucky sign!",
+          "ja": "入口で焼餅を売ってるおじさん、今日はゴマをおまけしてくれたんだ。縁起がいいね。"
+        },
+        {
+          "zh-TW": "想找擅長打仗的人，我記得後桌有位大哥很可靠。",
+          "zh-CN": "想找擅长打仗的人，我记得后桌有位大哥很可靠。",
+          "en": "If you're looking for someone good at fighting, I remember there's a big fellow at the back table who's really reliable.",
+          "ja": "戦に強い人を探してるなら、奥の席にいるあの兄さんが頼りになるはずだよ。"
+        },
+        {
+          "zh-TW": "別擔心問得太多，替你跑腿打聽是我最開心的事。",
+          "zh-CN": "别担心问得太多，替你跑腿打听是我最开心的事。",
+          "en": "Don't worry about asking too much. Running around to find things out for you is what makes me happiest.",
+          "ja": "遠慮せずにどんどん聞いて。使い走りで情報を集めてくるのが、あたしは一番うれしいんだ。"
+        },
+        {
+          "zh-TW": "昨天有位旅人說東邊的市集很熱鬧，改天你可以去看看。",
+          "zh-CN": "昨天有位旅人说东边的集市很热闹，改天你可以去看看。",
+          "en": "A traveler said yesterday that the market in the east is really lively. You should go check it out sometime.",
+          "ja": "昨日、旅の人が東の市はすごく賑わってるって言ってたよ。そのうち行ってみたら？"
+        },
+        {
+          "zh-TW": "茶館裡的人都很好相處，需要引見的話儘管開口。",
+          "zh-CN": "茶馆里的人都很好相处，需要引见的话尽管开口。",
+          "en": "Everyone in the teahouse is easy to get along with. If you need an introduction, just say the word.",
+          "ja": "茶館の人たちはみんな付き合いやすいよ。紹介してほしいなら、遠慮なく言ってね。"
         }
       ],
       "Playful": [
@@ -91,6 +211,66 @@
           "zh-CN": "有不懂的就问我，我没答案也会编一个，保证让你笑着离开茶馆！",
           "en": "Got questions? Ask me! If I don't know the answer, I'll make one up. You'll leave smiling, guaranteed!",
           "ja": "わからないことは僕に聞いてね。答えがなくてもひねり出すから、笑顔で帰れること間違いなし！"
+        },
+        {
+          "zh-TW": "桂花糕剛出爐，還冒著熱氣呢，你先嚐一塊，不好吃我請客！",
+          "zh-CN": "桂花糕刚出炉，还冒着热气呢，你先尝一块，不好吃我请客！",
+          "en": "Osmanthus cakes, fresh out of the steamer and still piping hot! Try a piece first, and if it's not good, it's on me!",
+          "ja": "金木犀のお菓子、焼きたてでまだ湯気が立ってるよ！まず一個食べてみて、おいしくなかったらおごっちゃう！"
+        },
+        {
+          "zh-TW": "你看起來有點累，先喝杯熱茶，再慢慢告訴我今天碰到什麼事。",
+          "zh-CN": "你看起来有点累，先喝杯热茶，再慢慢告诉我今天碰到什么事。",
+          "en": "You look a little worn out. Have a cup of hot tea first, then tell me slowly what happened today.",
+          "ja": "なんだか疲れてるみたいだね。まず熱いお茶を飲んで、それから今日何があったかゆっくり聞かせてよ。"
+        },
+        {
+          "zh-TW": "門口那隻大黃狗是我們的守衛，它只對會分糕點的客人搖尾巴喔。",
+          "zh-CN": "门口那只大黄狗是我们的守卫，它只对会分点心的客人摇尾巴哦。",
+          "en": "That big yellow dog out front is our guard. He only wags his tail for customers who share their snacks, you know.",
+          "ja": "入り口のあの大きな黄色い犬はうちの番犬なんだ。お菓子を分けてくれるお客さんにしか尻尾を振らないんだよ。"
+        },
+        {
+          "zh-TW": "街尾的賣餅大嬸今天多送了一碟花生，這種好事可不是天天有。",
+          "zh-CN": "街尾卖饼的大婶今天多送了一碟花生，这种好事可不是天天有。",
+          "en": "The pancake auntie at the end of the street threw in an extra plate of peanuts today. That kind of luck doesn't come around every day.",
+          "ja": "通りの端っこの餅屋のおばさんが、今日はピーナッツをもう一皿おまけしてくれたの。こんないいこと、毎日はないよ。"
+        },
+        {
+          "zh-TW": "聽說城東來了位雲遊的先生，會算命還會變戲法，你想不想去瞧瞧？",
+          "zh-CN": "听说城东来了位云游的先生，会算命还会变戏法，你想不想去瞧瞧？",
+          "en": "I heard a wandering sage just showed up in the east of the city. Tells fortunes, does magic tricks and all. Wanna go take a look?",
+          "ja": "城の東に旅の先生が来てるらしいよ。占いもできるし手品もやるんだって。ちょっと見に行ってみない？"
+        },
+        {
+          "zh-TW": "茶館的規矩很簡單：茶要趁熱喝，八卦要趁新鮮聽，朋友要趁早交。",
+          "zh-CN": "茶馆的规矩很简单：茶要趁热喝，八卦要趁新鲜听，朋友要趁早交。",
+          "en": "The teahouse rules are simple: drink your tea while it's hot, hear your gossip while it's fresh, and make friends while it's early.",
+          "ja": "茶館のルールは簡単。お茶は熱いうちに、うわさ話は新鮮なうちに、友達は早いうちに、だよ。"
+        },
+        {
+          "zh-TW": "你想招兵買馬？先到我這邊登記，我幫你挑長得順眼又肯做事的。",
+          "zh-CN": "你想招兵买马？先到我这边登记，我帮你挑长得顺眼又肯干活的。",
+          "en": "Looking to recruit some troops? Register with me first. I'll pick out ones who are easy on the eyes and actually willing to work.",
+          "ja": "兵を集めたいの？じゃあまずここで登録してね。見た目が好印象で、ちゃんと働いてくれる人を選んであげる。"
+        },
+        {
+          "zh-TW": "今天的茶點有綠豆糕跟芝麻球，選不出來就各來一份，我幫你記帳。",
+          "zh-CN": "今天的茶点有绿豆糕跟芝麻球，选不出来就各来一份，我帮你记账。",
+          "en": "Today's tea snacks are mung bean cakes and sesame balls. Can't decide? Get one of each, and I'll put it on your tab.",
+          "ja": "今日のお茶うけは緑豆のお菓子とごま団子だよ。選べないなら両方どうぞ。つけにしといてあげる。"
+        },
+        {
+          "zh-TW": "打聽消息是我的專長，不過先說好，我的耳朵只收一個微笑當酬勞。",
+          "zh-CN": "打听消息是我的专长，不过先说好，我的耳朵只收一个微笑当酬劳。",
+          "en": "Digging up news is my specialty. But fair warning, my ears only accept one payment: a smile.",
+          "ja": "情報集めは私の得意分野。でも先に言っとくけど、私の耳は笑顔ひとつが報酬なんだ。"
+        },
+        {
+          "zh-TW": "來來來，先嚐嚐桂花糕，吃完再告訴我你今天想找誰聊天！",
+          "zh-CN": "来来来，先尝尝桂花糕，吃完再告诉我你今天想找谁聊天！",
+          "en": "Come on, come on, try the osmanthus cake first! Then tell me who you're looking to chat with today!",
+          "ja": "さあさあ、まず金木犀のお菓子を食べてみて！食べ終わったら、今日は誰とおしゃべりしたいか教えてね！"
         }
       ],
       "Wise": [
@@ -111,6 +291,66 @@
           "zh-CN": "我是阿米，有不懂的就问我。不过我答得多不多，看缘分咯。",
           "en": "I'm Ami. Ask me anything you like, though how much I answer depends on fate.",
           "ja": "私はアミ。わからないことは何でもどうぞ。どこまで答えるかは、ご縁次第ですけどね。"
+        },
+        {
+          "zh-TW": "這壺菊花茶先涼一涼再喝，性子急的人，往往最先燙到舌頭。",
+          "zh-CN": "这壶菊花茶先凉一凉再喝，性子急的人，往往最先烫到舌头。",
+          "en": "Let this chrysanthemum tea cool a bit before you drink it. Hasty folks are always the first to burn their tongues.",
+          "ja": "この菊花茶は、ちょっと冷ましてから飲みなよ。せっかちな人ほど、真っ先に舌を火傷するもんさ。"
+        },
+        {
+          "zh-TW": "想找人幫忙？先看他怎麼端茶，手穩不穩，心裡多半也差不多。",
+          "zh-CN": "想找人帮忙？先看他怎么端茶，手稳不稳，心里多半也差不多。",
+          "en": "Looking for someone to lend a hand? Watch how he carries a teacup first. If his hands are steady, his heart probably is too.",
+          "ja": "人に頼みごとをしたいなら、まずお茶の運び方を見てごらん。手が安定してるかどうかで、心の中もだいたい分かるもんだよ。"
+        },
+        {
+          "zh-TW": "街口那家的芝麻酥，每天只出兩籠，晚一步，就只剩香味可以聞了。",
+          "zh-CN": "街口那家的芝麻酥，每天只出两笼，晚一步，就只剩香味可以闻了。",
+          "en": "That sesame pastry shop at the corner only makes two steamers a day. Come late, and all you get is the smell.",
+          "ja": "街の角のあの店のごま菓子、一日に二せいろしか出さないんだ。遅れたら、もう香りを嗅ぐだけだよ。"
+        },
+        {
+          "zh-TW": "茶館的消息很雜，我都先放著，等過幾天回頭看，真假自然分明。",
+          "zh-CN": "茶馆的消息很杂，我都先放着，等过几天回头看，真假自然分明。",
+          "en": "Teahouse gossip is a messy bunch, so I just set it aside. Look back in a few days, and the true and the false sort themselves out.",
+          "ja": "茶屋の噂話はごちゃごちゃしててね、僕はとりあえず放っておくんだ。何日かして振り返れば、本当か嘘かは自然と分かるよ。"
+        },
+        {
+          "zh-TW": "新來的人多半愛問大事，我倒覺得，先問哪張桌子最安靜比較要緊。",
+          "zh-CN": "新来的人多半爱问大事，我倒觉得，先问哪张桌子最安静比较要紧。",
+          "en": "Newcomers usually want to ask about the big affairs. Me, I'd say first ask which table is the quietest. That matters more.",
+          "ja": "新入りはたいてい大事な話ばかり聞きたがるけど、僕に言わせれば、まず一番静かな席はどこかを聞くほうが大事だね。"
+        },
+        {
+          "zh-TW": "靠窗那位客人，說話不多，卻把每個人的腳步聲都記得清楚。",
+          "zh-CN": "靠窗那位客人，说话不多，却把每个人的脚步声都记得清清楚楚。",
+          "en": "That customer by the window doesn't say much, but he remembers the footsteps of every single person who walks in.",
+          "ja": "窓際のあのお客さん、口数は少ないのに、みんなの足音をしっかり覚えてるんだよ。"
+        },
+        {
+          "zh-TW": "想招人，不必急著開口，讓他先坐一盞茶的工夫，脾氣就看出來了。",
+          "zh-CN": "想招人，不必急着开口，让他先坐一盏茶的工夫，脾气就看出来了。",
+          "en": "If you want to recruit someone, no need to rush into it. Let him sit for the span of one cup of tea, and his temper shows itself.",
+          "ja": "人を雇いたいなら、焦って切り出さなくていいさ。お茶一杯ぶんだけ座らせてみれば、性格なんてすぐ分かるよ。"
+        },
+        {
+          "zh-TW": "綠豆糕配濃茶最好，甜的壓住苦的，日子也是這個道理。",
+          "zh-CN": "绿豆糕配浓茶最好，甜的压住苦的，日子也是这个道理。",
+          "en": "Mung bean cake goes best with strong tea. The sweet tames the bitter. Life works the same way.",
+          "ja": "緑豆糕には濃いお茶が一番さ。甘いのが苦いのを抑えてくれる。暮らしってのも、そういうもんだよ。"
+        },
+        {
+          "zh-TW": "聽說城東昨天有人迷路，繞了三圈才發現，原來路牌掛反了。",
+          "zh-CN": "听说城东昨天有人迷路，绕了三圈才发现，原来路牌挂反了。",
+          "en": "I heard someone got lost in the east of town yesterday. Went around three times before realizing the street sign was hung backwards.",
+          "ja": "昨日、城の東で道に迷った人がいたらしいよ。三周もしてやっと気づいたんだって、道しるべの札が逆さまに掛かってたって。"
+        },
+        {
+          "zh-TW": "你若問我誰最可靠，我會先問你，你想託付的是哪一件事。",
+          "zh-CN": "你若问我谁最可靠，我会先问你，你想托付的是哪一件事。",
+          "en": "If you ask me who's most reliable, I'll ask you first: what exactly are you trying to entrust to them?",
+          "ja": "誰が一番頼りになるかって？それならまず聞き返すよ。あんたは、いったい何を任せたいんだい？"
         }
       ]
     },
@@ -139,6 +379,66 @@
           "zh-CN": "街上那些传闻啊，我只信自己的拳头，哈哈！",
           "en": "All those rumors in the street? I only trust my own fists, ha ha!",
           "ja": "街の噂話？俺は自分の拳しか信じねえよ、はっはっは！"
+        },
+        {
+          "zh-TW": "剛才街口那賣燒餅的被人堵了，我一嗓子喊過去，那些人全跑了！",
+          "zh-CN": "刚才街口那卖烧饼的被人堵了，我一嗓子喊过去，那些人全跑了！",
+          "en": "Some guys were hassling the flatbread seller at the corner just now. I let out one big yell and they all ran off!",
+          "ja": "さっき通りの角の焼き餅屋が絡まれててさ、ひと声どなったら、あいつらみんな逃げてったぜ！"
+        },
+        {
+          "zh-TW": "這桂花糕甜得剛好，再來一碟，我邊吃邊講個大消息給你聽！",
+          "zh-CN": "这桂花糕甜得刚好，再来一碟，我边吃边讲个大消息给你听！",
+          "en": "This osmanthus cake is perfectly sweet. Another plate, please! I'll tell you some big news while I eat!",
+          "ja": "この桂花糕、甘さがちょうどいいな。もう一皿くれ！食べながらでっかい話を聞かせてやるよ！"
+        },
+        {
+          "zh-TW": "聽說城東又在招兵，我早就想去了，整天坐著骨頭都生鏽了。",
+          "zh-CN": "听说城东又在招兵，我早就想去了，整天坐着骨头都生锈了。",
+          "en": "I hear they're recruiting again in the east of the city. I've been itching to go. Sitting around all day, my bones are rusting.",
+          "ja": "城の東でまた兵を募ってるらしいな。前から行きたかったんだ。一日中座ってたら骨が錆びちまうぜ。"
+        },
+        {
+          "zh-TW": "老闆，茶別泡那麼淡，我要喝就喝最濃的，才夠勁！",
+          "zh-CN": "老板，茶别泡那么淡，我要喝就喝最浓的，才够劲！",
+          "en": "Boss, don't brew the tea so weak! If I'm drinking, I want it strong. That's the only way to get a real kick!",
+          "ja": "おやじ、お茶をそんなに薄く淹れるなよ。飲むなら濃いのだ、それじゃなきゃ気合いが入らねえ！"
+        },
+        {
+          "zh-TW": "昨晚有個外鄉人在酒肆吹牛，我當場叫他出來比劃，他腿都軟了。",
+          "zh-CN": "昨晚有个外乡人在酒肆吹牛，我当场叫他出来比划，他腿都软了。",
+          "en": "Last night some out-of-towner was bragging at the tavern. I called him out to fight right there, and his legs turned to jelly.",
+          "ja": "昨日の夜、酒場でよそ者がほら吹いてたからさ、その場で表に出ろって言ってやったら、足がガクガクになってたぜ。"
+        },
+        {
+          "zh-TW": "天下大事？誰強誰說話，簡單明白，不用想那麼多彎彎繞繞。",
+          "zh-CN": "天下大事？谁强谁说话，简单明白，不用想那么多弯弯绕绕。",
+          "en": "The affairs of the realm? Whoever's strongest gets to call the shots. Simple and clear, no need for all those twisty schemes.",
+          "ja": "天下の大事？強いやつが言うことを聞かせる、それだけさ。単純明快、ややこしく考えることなんてねえよ。"
+        },
+        {
+          "zh-TW": "那個說書的又在編故事了，不過他講到打仗那段，我聽得拍桌叫好！",
+          "zh-CN": "那个说书的又在编故事了，不过他讲到打仗那段，我听得拍桌叫好！",
+          "en": "That storyteller's spinning tales again. But when he got to the battle part, I slapped the table and cheered!",
+          "ja": "あの講釈師、また話を盛ってやがる。でも戦の場面になったら、思わず机を叩いて大喝采しちまったぜ！"
+        },
+        {
+          "zh-TW": "我這人就愛直來直往，有誰看不順眼，當面說清楚最痛快。",
+          "zh-CN": "我这人就爱直来直往，有谁看不顺眼，当面说清楚最痛快。",
+          "en": "I'm a straight shooter. If somebody rubs me the wrong way, I say it to their face. Nothing feels better!",
+          "ja": "俺は真っ直ぐなのが性に合ってるんだ。気に食わないやつがいたら、面と向かってはっきり言うのが一番すっきりするだろ。"
+        },
+        {
+          "zh-TW": "芝麻餅拿來，今天我心情好，連隔壁桌的茶錢也一起包了！",
+          "zh-CN": "芝麻饼拿来，今天我心情好，连隔壁桌的茶钱也一起包了！",
+          "en": "Bring on the sesame cakes! I'm in a great mood today, so I'm covering the tea for the next table too!",
+          "ja": "胡麻餅持ってこい！今日は機嫌がいいから、隣の席のお茶代もまとめて俺が払ってやる！"
+        },
+        {
+          "zh-TW": "聽說南邊有人造反，我倒想去看看，是哪個有種的敢這麼幹。",
+          "zh-CN": "听说南边有人造反，我倒想去看看，是哪个有种的敢这么干。",
+          "en": "I hear somebody's rebelling down south. I wanna go see which brave fool has the guts to pull that off.",
+          "ja": "南で反乱を起こしたやつがいるらしいな。どんな肝の据わったやつがそんなことをやってるのか、ちょっと見に行ってみたいぜ。"
         }
       ],
       "Loyal": [
@@ -165,6 +465,66 @@
           "zh-CN": "今天天气不错，喝杯热茶，聊两句，心里就踏实了。",
           "en": "Nice weather today. A cup of hot tea and a little chat, and my heart feels at ease.",
           "ja": "今日はいい天気ですね。熱いお茶を飲んで少し話せば、それだけで心が落ち着きます。"
+        },
+        {
+          "zh-TW": "東街的王嬸今早送了我一碟桂花糕，還熱著呢，你也嚐一塊。",
+          "zh-CN": "东街的王婶今早送了我一碟桂花糕，还热着呢，你也尝一块。",
+          "en": "Old Auntie Wang from East Street brought me a plate of osmanthus cake this morning. Still warm, too. Have a piece.",
+          "ja": "東通りの王おばさんが、今朝キンモクセイの餅菓子をひと皿くれてさ。まだ温かいんだ、あんたも一つ食べなよ。"
+        },
+        {
+          "zh-TW": "聽說城南新開了間豆腐坊，我打算明天一早去排隊看看。",
+          "zh-CN": "听说城南新开了间豆腐坊，我打算明天一早去排队看看。",
+          "en": "I heard a new tofu shop opened in the south of town. I'm thinking of lining up first thing tomorrow to check it out.",
+          "ja": "城の南に新しい豆腐屋ができたって聞いたんだ。明日の朝いちばんに並んでみようと思ってる。"
+        },
+        {
+          "zh-TW": "我這個人嘴笨，不會說大道理，只會把聽到的老實轉述給你。",
+          "zh-CN": "我这个人嘴笨，不会说大道理，只会把听到的老老实实转述给你。",
+          "en": "I'm no good with words, and I can't give you any fancy lectures. I can only pass along what I hear, honest and plain.",
+          "ja": "俺は口下手でさ、ご立派な理屈なんて言えないんだ。聞いたことをそのまんま、あんたに伝えるだけだよ。"
+        },
+        {
+          "zh-TW": "隔壁老張昨天幫我扛了半天的柴，這份情我一直記在心裡。",
+          "zh-CN": "隔壁老张昨天帮我扛了半天的柴，这份情我一直记在心里。",
+          "en": "Old Zhang next door spent half a day hauling firewood for me yesterday. I haven't forgotten that favor, not for a second.",
+          "ja": "隣の張じいさんが昨日、半日がかりで薪を担ぐのを手伝ってくれてな。その恩は、ずっと胸にしまってあるんだ。"
+        },
+        {
+          "zh-TW": "這碟花生米是我家婆娘炒的，鹹淡剛好，下茶最對味。",
+          "zh-CN": "这碟花生米是我家婆娘炒的，咸淡刚好，下茶最对味。",
+          "en": "My wife fried up these peanuts. Salty just right, perfect with tea.",
+          "ja": "この落花生は、うちのかみさんが炒めたんだ。塩加減もちょうどよくて、お茶のお供にぴったりだぞ。"
+        },
+        {
+          "zh-TW": "街口那隻老黃狗又來蹭桌腳了，我分牠半塊饅頭，牠就乖乖趴著。",
+          "zh-CN": "街口那只老黄狗又来蹭桌脚了，我分它半块馒头，它就乖乖趴着。",
+          "en": "That old yellow dog from the street corner is rubbing against the table leg again. I gave him half a bun, and now he's lying there nice and quiet.",
+          "ja": "通りの角のあの老いぼれ黄色い犬が、また机の脚にすり寄ってきてさ。饅頭を半分やったら、おとなしく伏せてたよ。"
+        },
+        {
+          "zh-TW": "茶錢我來付吧，你上回請過我，這回說什麼也輪到我了。",
+          "zh-CN": "茶钱我来付吧，你上回请过我，这回说什么也轮到我了。",
+          "en": "Let me get the tea this time. You treated me last time, so it's definitely my turn.",
+          "ja": "お茶代は俺が払うよ。この前おごってもらったんだし、今回はどうしても俺の番だろ。"
+        },
+        {
+          "zh-TW": "聽人說渡口的船家都很和氣，我過兩天去探探，要是真的就好了。",
+          "zh-CN": "听人说渡口的船家都很和气，我过两天去探探，要是真的就好了。",
+          "en": "People say the boatmen at the ferry are really friendly. I'll go take a look in a couple of days. Hope it's true.",
+          "ja": "渡し場の船頭はみんな気さくだって聞いたんだ。二、三日したら見に行ってみるよ。本当にそうだったらいいんだけどな。"
+        },
+        {
+          "zh-TW": "這家的茶雖然不貴，可是老闆人實在，我喝了十幾年都沒換過。",
+          "zh-CN": "这家的茶虽然不贵，可是老板人实在，我喝了十几年都没换过。",
+          "en": "The tea here isn't expensive, but the owner's an honest man. I've been drinking here for over ten years and never switched.",
+          "ja": "ここのお茶は高くないけど、店の主人が誠実でさ。十何年飲んでるけど、一度も店を変えたことないんだ。"
+        },
+        {
+          "zh-TW": "孩子們在巷口放紙鳶，一個個笑得開心，我看著也跟著高興。",
+          "zh-CN": "孩子们在巷口放纸鸢，一个个笑得开心，我看着也跟着高兴。",
+          "en": "The kids are flying kites at the mouth of the alley, laughing away. Just watching them makes me happy too.",
+          "ja": "子供たちが路地の入り口で凧揚げしててさ、みんな楽しそうに笑ってて。見てるこっちまで嬉しくなってくるよ。"
         }
       ],
       "Playful": [
@@ -191,6 +551,66 @@
           "zh-CN": "来来来，瓜子配茶，故事配笑，今天街头的传闻可精彩啦！",
           "en": "Come on in! Seeds with tea, stories with laughs. The street gossip today is a good one!",
           "ja": "さあさあ、お茶には種、話には笑い。今日の街の噂は傑作だよ！"
+        },
+        {
+          "zh-TW": "東街賣包子的老王昨天把豆沙餡包成肉餡，結果生意反而更好了！",
+          "zh-CN": "东街卖包子的老王昨天把豆沙馅包成了肉馅，结果生意反而更好了！",
+          "en": "Old Wang at the east-street bun stall stuffed the sweet bean buns with meat by mistake yesterday, and his business got even better!",
+          "ja": "東通りで肉まんを売ってるワンじいさん、昨日あんこ入りのつもりが肉餡を包んじゃってさ、そしたら逆に商売繁盛だって！"
+        },
+        {
+          "zh-TW": "聽說城門口新來一隻大黃狗，專門守著糖葫蘆攤，誰靠近都不行。",
+          "zh-CN": "听说城门口新来了一只大黄狗，专门守着糖葫芦摊，谁靠近都不行。",
+          "en": "I heard there's a big yellow dog at the city gate now, guarding the candied hawthorn stall. Nobody gets near it!",
+          "ja": "城門の前に大きな黄色い犬が来たらしいよ。タンフールー屋台の番をしてて、誰が近づいてもダメなんだってさ。"
+        },
+        {
+          "zh-TW": "這桂花糕軟得跟雲一樣，我一口氣吃三塊，手指都捨不得舔乾淨。",
+          "zh-CN": "这桂花糕软得跟云一样，我一口气吃了三块，手指都舍不得舔干净。",
+          "en": "This osmanthus cake is soft as a cloud. I wolfed down three pieces and couldn't bear to wipe my fingers clean.",
+          "ja": "この桂花糕、雲みたいにふわふわでさ。一気に三つも食べちゃって、指をなめるのがもったいなかったよ。"
+        },
+        {
+          "zh-TW": "有人說北邊要打大仗，我倒覺得先打贏隔壁老張的象棋比較重要。",
+          "zh-CN": "有人说北边要打大仗，我倒觉得先赢下隔壁老张的象棋比较重要。",
+          "en": "Some say a big war's coming up north, but I think beating old Zhang next door at chess comes first.",
+          "ja": "北で大きな戦が始まるって噂だけど、俺はまず隣のチャンさんに将棋で勝つほうが大事だと思うな。"
+        },
+        {
+          "zh-TW": "聽說西市有個算命先生，算啥都準，就是算不準自己的午飯吃什麼。",
+          "zh-CN": "听说西市有个算命先生，算什么都准，就是算不准自己午饭吃什么。",
+          "en": "They say there's a fortune-teller in the west market who gets everything right, except what he's having for lunch.",
+          "ja": "西の市に占い師がいてね、何でもピタリと当てるのに、自分の昼飯だけは当てられないんだって。"
+        },
+        {
+          "zh-TW": "老闆，再來一壺茶！我這張嘴忙著講故事，嗓子快冒煙啦。",
+          "zh-CN": "老板，再来一壶茶！我这张嘴忙着讲故事，嗓子都快冒烟啦。",
+          "en": "Boss, another pot of tea! My mouth's been so busy telling stories that my throat's about to catch fire.",
+          "ja": "おやじさん、お茶もう一杯ね！話すのに忙しくて、喉から煙が出そうだよ。"
+        },
+        {
+          "zh-TW": "昨天看到兩個將軍在街上比誰的鬍子長，圍觀的人比打仗還熱鬧。",
+          "zh-CN": "昨天看到两个将军在街上比谁的胡子长，围观的人比打仗还热闹。",
+          "en": "Yesterday I saw two generals in the street comparing whose beard was longer. The crowd was livelier than a battle.",
+          "ja": "昨日、将軍が二人で道端でどっちのひげが長いか競ってたんだ。見物人が戦より盛り上がってたよ。"
+        },
+        {
+          "zh-TW": "這花生米脆得很，我邊聽傳聞邊嚼，不知不覺就剩一顆了。",
+          "zh-CN": "这花生米脆得很，我一边听传闻一边嚼，不知不觉就剩一颗了。",
+          "en": "These peanuts are so crunchy. I was chewing away while listening to rumors, and now there's only one left.",
+          "ja": "このピーナッツ、カリッカリでさ。噂話を聞きながらつまんでたら、気づいたら残り一粒だよ。"
+        },
+        {
+          "zh-TW": "傳說南邊有種會唱歌的鳥，一開口全村的雞都跟著跑調，哈哈！",
+          "zh-CN": "传说南边有种会唱歌的鸟，一开口全村的鸡都跟着跑调，哈哈！",
+          "en": "They say there's a singing bird down south. The moment it opens its beak, every chicken in the village goes off-key. Haha!",
+          "ja": "南には歌う鳥がいるんだって。ひと声鳴いたら村中のニワトリが調子っぱずれになるらしいよ、あはは！"
+        },
+        {
+          "zh-TW": "我跟你說，布莊的小夥計把紅布當成綠布賣，客人居然還誇好看。",
+          "zh-CN": "我跟你说，布庄的小伙计把红布当成绿布卖，客人居然还夸好看。",
+          "en": "Let me tell you, the cloth shop's young clerk sold red cloth as green, and the customer even praised how nice it looked.",
+          "ja": "聞いてよ、布屋の小僧が赤い布を緑の布だって売っちゃってさ、お客さんが『きれいだね』ってほめたんだよ。"
         }
       ],
       "Wise": [
@@ -217,6 +637,66 @@
           "zh-CN": "喝茶时最聪明的事，就是多听少说，笑而不答。",
           "en": "The wisest thing over tea is to listen more, talk less, and just smile.",
           "ja": "お茶の席で一番賢いのは、よく聞いて少し話し、にっこり笑って流すことさ。"
+        },
+        {
+          "zh-TW": "這壺茶泡到第三道，味道才出來，凡事都急不得。",
+          "zh-CN": "这壶茶泡到第三道，味道才出来，凡事都急不得。",
+          "en": "This pot of tea only gets good on the third steep. Nothing worth having can be rushed.",
+          "ja": "このお茶、三煎目でやっと味が出てくるんだ。何事も焦っちゃだめってことさ。"
+        },
+        {
+          "zh-TW": "隔壁桌說城東米價漲了，我看是他自己吃得太多。",
+          "zh-CN": "隔壁桌说城东米价涨了，我看是他自己吃得太多。",
+          "en": "The folks at the next table say rice prices went up in the east end. I'd say they've just been eating too much themselves.",
+          "ja": "隣の席で、城東の米が値上がりしたって言ってたよ。ま、あいつが食いすぎなだけだと思うけどね。"
+        },
+        {
+          "zh-TW": "聽說南邊又有新動靜，我先配一碟花生米慢慢想。",
+          "zh-CN": "听说南边又有新动静，我先配一碟花生米慢慢想。",
+          "en": "Word is there's something stirring in the south again. Let me order a plate of peanuts and mull it over.",
+          "ja": "南でまた新しい動きがあるらしいね。まあ、ピーナッツでも摘まみながらゆっくり考えるとしよう。"
+        },
+        {
+          "zh-TW": "傳聞傳到我耳朵裡，早已換了三個版本，笑一笑便罷。",
+          "zh-CN": "传闻传到我耳朵里，早已换了三个版本，笑一笑便罢。",
+          "en": "By the time a rumor reaches my ears, it's already on its third version. I just smile and let it go.",
+          "ja": "噂ってのは、俺の耳に届く頃にはもう三つ目のバージョンさ。笑って聞き流すのが一番だよ。"
+        },
+        {
+          "zh-TW": "芝麻糕要趁熱吃，消息卻要放涼了再聽，才不燙嘴。",
+          "zh-CN": "芝麻糕要趁热吃，消息却要放凉了再听，才不烫嘴。",
+          "en": "Sesame cake is best eaten hot, but news is best heard cold. That way it won't burn your tongue.",
+          "ja": "ごま団子は熱いうちに、でも噂話は冷めてから聞くもんだ。そうすりゃ舌も火傷しない。"
+        },
+        {
+          "zh-TW": "街口賣餅的老伯今天沒出攤，這比什麼大事都值得留意。",
+          "zh-CN": "街口卖饼的老伯今天没出摊，这比什么大事都值得留意。",
+          "en": "The old man who sells flatbread at the corner didn't set up today. Now that's worth more attention than any big news.",
+          "ja": "通りの角の餅売りのおじさん、今日は店を出してないんだよ。どんな大事件よりこっちの方が気になるね。"
+        },
+        {
+          "zh-TW": "茶涼了可以續，話說滿了就收不回，我習慣留三分。",
+          "zh-CN": "茶凉了可以续，话说满了就收不回，我习惯留三分。",
+          "en": "You can always top up cold tea, but words, once said too fully, can't be taken back. I always hold a little in reserve.",
+          "ja": "お茶が冷めたらつぎ足せばいいけど、言葉は言い切っちゃったら取り戻せない。だから俺はいつも三分は残しとくのさ。"
+        },
+        {
+          "zh-TW": "有人急著下結論，我偏愛多喝兩口，看看風往哪邊吹。",
+          "zh-CN": "有人急着下结论，我偏爱多喝两口，看看风往哪边吹。",
+          "en": "Some people rush to a conclusion. Me, I'd rather take a few more sips and see which way the wind blows.",
+          "ja": "結論を急ぐ人もいるけど、俺はもう二口ほど飲んで、風がどっちに吹くか見てるほうが好きだな。"
+        },
+        {
+          "zh-TW": "看人別看他說什麼，看他茶杯放在哪裡，就知道心思。",
+          "zh-CN": "看人别看他说什么，看他茶杯放在哪里，就知道心思。",
+          "en": "Don't watch what a man says, watch where he puts his teacup. That tells you what's on his mind.",
+          "ja": "人を見るときは、何を言うかじゃなくて湯呑みをどこに置くかを見るんだ。それで腹の内が分かる。"
+        },
+        {
+          "zh-TW": "這桌的瓜子殼堆得高，可見今天的閒話也不少。",
+          "zh-CN": "这桌的瓜子壳堆得高，可见今天的闲话也不少。",
+          "en": "Look at the pile of sunflower seed shells on this table. Plenty of gossip going around today, clearly.",
+          "ja": "この席、ひまわりの種の殻がこんもり山になってるね。今日は世間話がだいぶ弾んだみたいだ。"
         }
       ]
     },
@@ -245,6 +725,66 @@
           "zh-CN": "想听消息？尽管问！我这茶馆，天下事都有人聊，聊得比茶还浓！",
           "en": "Want the news? Ask away! In my teahouse, folks gab about everything under the sun, stronger than the tea itself!",
           "ja": "噂が聞きたいか？何でも聞いてくれ！うちの茶館じゃ天下の話が飛び交って、茶より濃いぞ！"
+        },
+        {
+          "zh-TW": "喲，這位客官面生啊！別愣著，先來壺烏龍，我請你嚐個鮮！",
+          "zh-CN": "哟，这位客官面生啊！别愣着，先来壶乌龙，我请你尝个鲜！",
+          "en": "Well, well, a new face! Don't just stand there — sit down, I'll treat you to a pot of oolong to try!",
+          "ja": "おっ、見かけない顔だねぇ、お客さん！ぼーっとしてないで、まずは烏龍茶を一杯、おごるから味見してってよ！"
+        },
+        {
+          "zh-TW": "紅豆餅剛出爐，趁熱咬一口，燙嘴也值得，來一塊吧！",
+          "zh-CN": "红豆饼刚出炉，趁热咬一口，烫嘴也值得，来一块吧！",
+          "en": "Red bean cakes are fresh out of the oven! Take a bite while they're hot — worth burning your tongue, trust me. Want one?",
+          "ja": "小豆餅、焼きたてだよ！熱いうちにガブッといきな、舌を火傷しても価値アリさ！ひとつどう？"
+        },
+        {
+          "zh-TW": "要茶就點濃的！我家的老茶葉泡開，那股勁道才夠味！",
+          "zh-CN": "要茶就点浓的！我家的老茶叶泡开，那股劲道才够味！",
+          "en": "If you're having tea, go strong! Steep my old tea leaves and you'll taste what real punch is!",
+          "ja": "お茶を頼むなら濃いやつだよ！うちの古い茶葉を開かせると、あのコクがたまんないんだから！"
+        },
+        {
+          "zh-TW": "街口那家賣糖葫蘆的大叔，今天多送了一串，人家笑得可開心啦！",
+          "zh-CN": "街口那家卖糖葫芦的大叔，今天多送了一串，人家笑得可开心啦！",
+          "en": "The uncle selling candied haws at the corner threw in an extra stick today — you should've seen how happy he looked!",
+          "ja": "通りの角の飴がけの串のおじさん、今日は一本おまけしてくれてさ、もう大喜びだったんだよ！"
+        },
+        {
+          "zh-TW": "聽說城東辦了場射箭比賽，彩頭是一整頭肥豬，我真想去試試手氣！",
+          "zh-CN": "听说城东办了场射箭比赛，彩头是一整头肥猪，我真想去试试手气！",
+          "en": "I heard there's an archery contest in the east of town, and the prize is a whole fat pig! I really want to try my luck!",
+          "ja": "城の東で弓の大会があるって聞いたよ、景品は丸々太った豚一頭だって！ぜひ運試ししたいなぁ！"
+        },
+        {
+          "zh-TW": "你這腳程累壞了吧？坐下歇歇，我先端兩碟瓜子過來墊墊！",
+          "zh-CN": "你这脚程累坏了吧？坐下歇歇，我先端两碟瓜子过来垫垫！",
+          "en": "You must be worn out from all that walking, huh? Have a seat and rest — I'll bring over two plates of melon seeds to tide you over!",
+          "ja": "ずいぶん歩いて疲れたでしょ？座って休みなよ、まずは瓜の種を二皿持ってきてつなぐからさ！"
+        },
+        {
+          "zh-TW": "我說句實話，這雨前龍井就是比別家香，喝過一回你就認帳！",
+          "zh-CN": "我说句实话，这雨前龙井就是比别家香，喝过一回你就认账！",
+          "en": "Honestly? This pre-rain Longjing just smells better than anyone else's. Try it once and you'll be convinced!",
+          "ja": "正直に言うとね、この雨前龍井は他の店よりずっと香りがいいんだ、一度飲んだら納得するって！"
+        },
+        {
+          "zh-TW": "昨兒個有個挑擔的跟我講，南邊的橘子熟了，酸甜剛剛好！",
+          "zh-CN": "昨儿个有个挑担的跟我讲，南边的橘子熟了，酸甜刚刚好！",
+          "en": "Yesterday a guy with a carrying pole told me the oranges down south are ripe — sweet and sour, just right!",
+          "ja": "昨日さ、天秤棒を担いだ人が言ってたんだ、南のみかんが熟したって！甘酸っぱくてちょうどいいらしいよ！"
+        },
+        {
+          "zh-TW": "別怕花錢，三文錢一壺，管你坐到天黑，我才不趕人！",
+          "zh-CN": "别怕花钱，三文钱一壶，管你坐到天黑，我才不赶人！",
+          "en": "Don't worry about the cost — three coins a pot, and you can sit here till dark. I'm not shooing anybody out!",
+          "ja": "お金の心配はいらないよ、一壺三文、日が暮れるまで座っててもいいんだから、追い出したりしないって！"
+        },
+        {
+          "zh-TW": "綠豆糕今天賣得快，剩最後幾塊，你不搶我可要賣給別人囉！",
+          "zh-CN": "绿豆糕今天卖得快，剩最后几块，你不抢我可要卖给别人咯！",
+          "en": "The mung bean cakes are selling like crazy today — only a few left! If you don't grab one, I'll sell them to someone else, you know!",
+          "ja": "緑豆の菓子、今日は売れるのが早くてさ、残りあとわずか！取らないなら他の人に売っちゃうからね！"
         }
       ],
       "Loyal": [
@@ -271,6 +811,66 @@
           "zh-CN": "街上今天有些新鲜事，我边泡茶边慢慢说给您听，保证都是我亲耳听来的。",
           "en": "There's some fresh news around town today. I'll tell you while I brew the tea, and I promise I heard it all myself.",
           "ja": "今日は町で新しい話がいくつかあってね。お茶を淹れながらゆっくり話すよ。どれも私がこの耳で聞いた話だから間違いないさ。"
+        },
+        {
+          "zh-TW": "您放心坐，這壺茶我親手泡的，火候拿捏得穩穩當當。",
+          "zh-CN": "您放心坐，这壶茶我亲手泡的，火候拿捏得稳稳当当。",
+          "en": "Go ahead and have a seat. I brewed this pot of tea myself, and I've got the timing down just right.",
+          "ja": "どうぞ安心して座ってください。このお茶は私が自分で淹れたんです、火加減もばっちりですよ。"
+        },
+        {
+          "zh-TW": "今早的綠豆糕才剛蒸好，還熱呼呼的，我特地留一塊給您。",
+          "zh-CN": "今早的绿豆糕才刚蒸好，还热乎乎的，我特地留了一块给您。",
+          "en": "The mung bean cakes just came out of the steamer this morning, still piping hot. I saved a piece just for you.",
+          "ja": "今朝の緑豆のお菓子、ちょうど蒸し上がったばかりでまだ温かいんです。お客さんのために一つ取っておきました。"
+        },
+        {
+          "zh-TW": "這位客官面生，頭一回來嗎？我先送您一碟瓜子，慢慢聊。",
+          "zh-CN": "这位客官面生，头一回来吗？我先送您一碟瓜子，慢慢聊。",
+          "en": "Haven't seen your face around here before, sir. First time? Here, a plate of melon seeds on the house. Take your time and chat.",
+          "ja": "お客さん、見かけない顔ですね。初めてですか？まずはひまわりの種を一皿どうぞ、ゆっくりお話ししましょう。"
+        },
+        {
+          "zh-TW": "隔壁布莊的王嬸今天來喝茶，說昨晚街口的燈籠亮得特別好看。",
+          "zh-CN": "隔壁布庄的王婶今天来喝茶，说昨晚街口的灯笼亮得特别好看。",
+          "en": "Auntie Wang from the cloth shop next door came by for tea today. She said the lanterns at the street corner looked especially lovely last night.",
+          "ja": "隣の反物屋の王おばさんが今日お茶を飲みに来てね、昨夜の通りの角の提灯がすごくきれいだったって言ってましたよ。"
+        },
+        {
+          "zh-TW": "我不愛誇大，但這壺菊花茶清火氣，您連日趕路正合適。",
+          "zh-CN": "我不爱夸大，但这壶菊花茶清火气，您连日赶路正合适。",
+          "en": "I'm not one to brag, but this chrysanthemum tea is great for cooling you down, and after all those days on the road, it's just what you need.",
+          "ja": "大げさなことは言いたくないけど、この菊花茶は熱を冷ましてくれるんです。ずっと旅を続けてきたお客さんにぴったりですよ。"
+        },
+        {
+          "zh-TW": "有什麼要添的盡管喊我，茶水我一定給您續得滿滿的。",
+          "zh-CN": "有什么要添的尽管喊我，茶水我一定给您续得满满的。",
+          "en": "Need anything else, just holler. I'll keep your tea topped up, I promise.",
+          "ja": "何か足したいものがあったら遠慮なく呼んでくださいね。お茶はいつでもたっぷり注ぎ足しますから。"
+        },
+        {
+          "zh-TW": "聽說城東的橋修好了，挑擔子的大叔都說這下走起來順多了。",
+          "zh-CN": "听说城东的桥修好了，挑担子的大叔都说这下走起来顺多了。",
+          "en": "They say the bridge on the east side of town is fixed. The guys carrying loads all say it's way smoother to get across now.",
+          "ja": "街の東の橋が直ったそうですよ。天秤棒を担いだおじさんたちも、これでずいぶん歩きやすくなったって言ってました。"
+        },
+        {
+          "zh-TW": "這碟杏仁酥是我娘傳的方子，甜度剛好，不膩口，您試試。",
+          "zh-CN": "这碟杏仁酥是我娘传的方子，甜度刚好，不腻口，您尝尝。",
+          "en": "This almond cookie is my mom's recipe. Sweet, but not too sweet, so it won't get cloying. Give it a try.",
+          "ja": "この杏仁のお菓子はうちの母から伝わる作り方なんです。甘さもちょうどよくてしつこくないので、ぜひ食べてみてください。"
+        },
+        {
+          "zh-TW": "客官若是怕燙，我幫您換個大一點的碗，涼得快些。",
+          "zh-CN": "客官若是怕烫，我帮您换个大一点的碗，凉得快些。",
+          "en": "If you're worried it's too hot, sir, I'll swap you into a bigger bowl. It'll cool down faster.",
+          "ja": "お客さん、熱いのが苦手なら、もう少し大きめのお椀に替えましょうか。早く冷めますから。"
+        },
+        {
+          "zh-TW": "賣豆腐的老李今早多送了我兩塊，我拿來做了豆乾，免費請您嚐嚐。",
+          "zh-CN": "卖豆腐的老李今早多送了我两块，我拿来做了豆干，免费请您尝尝。",
+          "en": "Old Li, the tofu seller, gave me two extra blocks this morning, so I turned them into dried tofu. Have a taste, on me.",
+          "ja": "豆腐屋の李じいさんが今朝、二丁も多くおまけしてくれたんです。それで干し豆腐を作ったので、無料で味見してみてください。"
         }
       ],
       "Playful": [
@@ -297,6 +897,66 @@
           "zh-CN": "听说最近外头热闹得很，有人抢着打招呼，有人抢着吃饭！来来来，边喝边聊。",
           "en": "I hear it's lively out there lately — some folks rushing to say hello, others rushing to eat! Come on, let's chat over tea.",
           "ja": "最近は外もにぎやからしいですよ。挨拶に走る人もいれば、ご飯に走る人もいてね！さあさあ、お茶を飲みながら話しましょう。"
+        },
+        {
+          "zh-TW": "客官您來得巧，剛好有一壺茶泡開了，再晚來就被隔壁大嬸搶走啦！",
+          "zh-CN": "客官您来得巧，刚好有一壶茶泡开了，再晚来就被隔壁大婶抢走啦！",
+          "en": "Perfect timing, sir! I just brewed a fresh pot. Any later and the lady next door would've snatched it up!",
+          "ja": "お客さん、いいところに来たね！ちょうどお茶が入ったところだよ。もう少し遅かったら、隣のおばちゃんに取られちゃうとこだった！"
+        },
+        {
+          "zh-TW": "今天的綠豆糕包您滿意，吃不完我也不收錢，反正您肯定吃得完！",
+          "zh-CN": "今天的绿豆糕包您满意，吃不完我也不收钱，反正您肯定吃得完！",
+          "en": "I guarantee you'll love today's mung bean cakes. And if you can't finish them, I won't charge you. But let's be honest, you'll finish them all!",
+          "ja": "今日の緑豆ケーキは自信作さ。食べきれなかったらお代はいらないよ。まあ、お客さんなら絶対ペロリだけどね！"
+        },
+        {
+          "zh-TW": "別看我這茶館小，消息可比街口的算命先生靈通，還不收卦金呢！",
+          "zh-CN": "别看我这茶馆小，消息可比街口的算命先生灵通，还不收卦金呢！",
+          "en": "Don't let my little teahouse fool you. I've got better gossip than the fortune teller down the street, and I don't charge a fee for it either!",
+          "ja": "うちは小さな茶館だけど、情報なら通りの占い師より早いんだぜ。しかも見料はタダ！"
+        },
+        {
+          "zh-TW": "這盤花生剛炒好，邊吃邊聊最對味，剝殼的聲音就是最好的鑼鼓！",
+          "zh-CN": "这盘花生刚炒好，边吃边聊最对味，剥壳的声音就是最好的锣鼓！",
+          "en": "These peanuts just came out of the wok. Best enjoyed while chatting, and the crack of the shells is the finest drumbeat you could ask for!",
+          "ja": "この落花生、炒りたてだよ。おしゃべりしながらつまむのが一番！殻を割る音が最高の鳴り物ってやつさ！"
+        },
+        {
+          "zh-TW": "喲，客官的氣色真好，肯定是昨晚夢到銀子了，來壺茶沾沾喜氣吧！",
+          "zh-CN": "哟，客官的气色真好，肯定是昨晚梦到银子了，来壶茶沾沾喜气吧！",
+          "en": "Well now, you're glowing today, sir! Must've dreamed about silver last night. Have a pot of tea and soak up some of that good luck!",
+          "ja": "おっ、お客さん、顔色いいねえ！きっと昨夜、銀の夢でも見たんだろ？お茶でも飲んで、福を分けてもらおうかな！"
+        },
+        {
+          "zh-TW": "今天的龍井香得很，喝一口，包你連煩惱都忘了放哪兒！",
+          "zh-CN": "今天的龙井香得很，喝一口，包你连烦恼都忘了放哪儿！",
+          "en": "Today's Longjing is so fragrant, one sip and you'll forget where you even put your worries!",
+          "ja": "今日の龍井は香りがいいよ！ひと口飲めば、悩みなんてどこに置いたかも忘れちまうさ！"
+        },
+        {
+          "zh-TW": "這碟綠豆糕是我一早親手壓的，捏得比我家娃兒的臉還圓呢。",
+          "zh-CN": "这碟绿豆糕是我一早亲手压的，捏得比我家娃儿的脸还圆呢。",
+          "en": "I pressed this plate of mung bean cakes by hand this very morning. They're rounder than my kid's cheeks, I swear.",
+          "ja": "この緑豆ケーキ、朝いちばんに私が手で押して作ったんだ。うちの子のほっぺより丸いんだから、ほんとだよ。"
+        },
+        {
+          "zh-TW": "客官看起來口渴，我這壺酸梅湯冰冰涼，一杯下肚，暑氣全跑光啦！",
+          "zh-CN": "客官看起来口渴，我这壶酸梅汤冰冰凉，一杯下肚，暑气全跑光啦！",
+          "en": "You look parched, sir. This sour plum drink is ice cold. One cup and the summer heat is gone!",
+          "ja": "お客さん、喉が渇いてそうだね。この酸梅湯、キンキンに冷えてるよ。ひと杯飲めば、暑さなんて吹っ飛ぶさ！"
+        },
+        {
+          "zh-TW": "茶涼了就喊我一聲，我腿腳快得很，保證比街口那隻追雞的狗還快！",
+          "zh-CN": "茶凉了就喊我一声，我腿脚快得很，保证比街口那只追鸡的狗还快！",
+          "en": "When your tea goes cold, just give me a shout. I'm so quick on my feet, I'd beat that dog chasing chickens down the street!",
+          "ja": "お茶が冷めたら呼んでくれよ。足の速さなら自信あるんだ。通りで鶏を追っかけてる犬にも負けないよ！"
+        },
+        {
+          "zh-TW": "客官嘴巴閒著也是閒著，來塊綠豆糕吧，甜到你連煩惱都忘光光！",
+          "zh-CN": "客官嘴巴闲着也是闲着，来块绿豆糕吧，甜到你连烦恼都忘光光！",
+          "en": "Since your mouth's got nothing to do anyway, have a mung bean cake, sir. It's so sweet you'll forget every last worry!",
+          "ja": "お客さん、どうせ口が暇なんだろ？緑豆ケーキをどうぞ！甘すぎて、悩みなんて全部忘れちゃうよ！"
         }
       ],
       "Wise": [
@@ -323,6 +983,316 @@
           "zh-CN": "想吃甜的还是咸的？我家绿豆糕最受欢迎。消息我知道些，但不乱讲哦。",
           "en": "Something sweet or savory? My mung bean cakes are the favorite here. I do hear things, but I never spread them carelessly.",
           "ja": "甘いのとしょっぱいの、どちらにします？うちの緑豆糕は大人気ですよ。噂は耳に入りますが、むやみには喋りませんからね。"
+        },
+        {
+          "zh-TW": "茶要慢慢喝，話也要慢慢聽，客官先坐下再說。",
+          "zh-CN": "茶要慢慢喝，话也要慢慢听，客官先坐下再说。",
+          "en": "Good tea is sipped slowly, and good talk is heard slowly too. Have a seat first, friend, then we'll chat.",
+          "ja": "お茶はゆっくり味わうもの、話もゆっくり聞くもの。お客さん、まずは座ってからにしましょう。"
+        },
+        {
+          "zh-TW": "這壺普洱放了三年，入口溫厚，配杏仁酥正合適。",
+          "zh-CN": "这壶普洱放了三年，入口温厚，配杏仁酥正合适。",
+          "en": "This pot of Pu'er has aged three years. Smooth and mellow, and it goes perfectly with almond cookies.",
+          "ja": "このプーアル茶は三年寝かせたんです。口当たりがまろやかで、杏仁酥によく合いますよ。"
+        },
+        {
+          "zh-TW": "街口的消息我聽過不少，不急著講，等茶涼一點更有味道。",
+          "zh-CN": "街口的消息我听过不少，不急着讲，等茶凉一点更有味道。",
+          "en": "I've heard plenty of news from the street corner, but no rush. It'll taste better once the tea cools a bit.",
+          "ja": "通りの噂ならいろいろ耳にしてますけどね、急がなくていいですよ。お茶が少し冷めたころのほうが味わい深いですから。"
+        },
+        {
+          "zh-TW": "芝麻餅剛出爐，趁熱吃最香，茶水我再給您添。",
+          "zh-CN": "芝麻饼刚出炉，趁热吃最香，茶水我再给您添。",
+          "en": "The sesame flatbread just came out of the oven. It's best piping hot, and I'll top up your tea.",
+          "ja": "ごま餅が焼きたてですよ。熱いうちが一番おいしいんです。お茶はまた注ぎますからね。"
+        },
+        {
+          "zh-TW": "人來人往都是客，來我這兒，只需靜靜喝杯茶。",
+          "zh-CN": "人来人往都是客，来我这儿，只需静静喝杯茶。",
+          "en": "Everyone who passes through is a guest. Here at my place, all you need to do is sit back and enjoy a quiet cup of tea.",
+          "ja": "行き交う人はみんなお客さん。うちに来たら、ただ静かにお茶を飲んでくだされば、それでいいんです。"
+        },
+        {
+          "zh-TW": "天色漸涼，不如換壺菊花茶，清清火氣，也靜靜心。",
+          "zh-CN": "天色渐凉，不如换壶菊花茶，清清火气，也静静心。",
+          "en": "It's getting chilly. How about switching to a pot of chrysanthemum tea? It'll cool the fire in you and calm your mind too.",
+          "ja": "だんだん涼しくなってきましたね。菊花茶に替えませんか？ 火照りも取れるし、心も落ち着きますよ。"
+        },
+        {
+          "zh-TW": "昨日有位客人說起城東的事，我只聽，不多嘴。",
+          "zh-CN": "昨日有位客人说起城东的事，我只听，不多嘴。",
+          "en": "A guest mentioned something about the east side of town yesterday. I just listened, and kept my mouth shut.",
+          "ja": "昨日、お客さんが町の東の話をしてましてね。私は聞くだけで、余計なことは言いませんでしたよ。"
+        },
+        {
+          "zh-TW": "山楂糕酸中帶甜，適合邊喝茶邊想事情，您試試看。",
+          "zh-CN": "山楂糕酸中带甜，适合边喝茶边想事情，您试试看。",
+          "en": "Hawthorn cake is sweet and sour, just right for thinking things over with your tea. Give it a try.",
+          "ja": "山査子ケーキは甘酸っぱくて、お茶を飲みながら考えごとをするのにぴったりなんです。ぜひ試してみてください。"
+        },
+        {
+          "zh-TW": "茶香散了便是淡了，有些話，也是說早了就沒意思。",
+          "zh-CN": "茶香散了便是淡了，有些话，也是说早了就没意思。",
+          "en": "Once the tea's fragrance fades, it's gone flat. Some words are the same. Say them too early and they lose their meaning.",
+          "ja": "お茶の香りが飛んだら味気なくなるでしょう。話もそれと同じで、早く言いすぎると面白くないんですよ。"
+        },
+        {
+          "zh-TW": "今早賣豆腐的老李路過，說了些閒話，您要聽，我就慢慢說。",
+          "zh-CN": "今早卖豆腐的老李路过，说了些闲话，您要听，我就慢慢说。",
+          "en": "Old Li the tofu seller came by this morning and shared some gossip. If you want to hear it, I'll take my time telling you.",
+          "ja": "今朝、豆腐屋の李さんが通りかかって、ちょっとした世間話をしていきましてね。聞きたいなら、ゆっくりお話ししますよ。"
+        }
+      ]
+    },
+    "teahouse.gossip": {
+      "Brave": [
+        {
+          "zh-TW": "聽說東街賣餅的老張，把鹽當成糖撒了一整籠，客人吃完還誇夠味！",
+          "zh-CN": "听说东街卖饼的老张，把盐当成糖撒了一整笼，客人吃完还夸够味！",
+          "en": "I heard old Zhang, the flatbread seller on East Street, sprinkled salt instead of sugar over a whole steamer of buns, and the customers still raved about how good they were!",
+          "ja": "東通りでパンを売ってる張じいさん、塩を砂糖と間違えて蒸籠いっぱいにふりかけちゃったんだって。なのにお客さん、食べ終わって「いい味だ！」ってほめてたらしいよ！"
+        },
+        {
+          "zh-TW": "南市有個壯漢比腕力輸給賣豆腐的大嬸，當場請全桌喝茶認栽。",
+          "zh-CN": "南市有个壮汉比腕力输给卖豆腐的大婶，当场请全桌喝茶认栽。",
+          "en": "Some burly guy in South Market lost an arm-wrestling match to the tofu seller's wife, and he bought tea for the whole table on the spot to admit defeat.",
+          "ja": "南の市場でさ、ガタイのいい男が腕相撲で豆腐屋のおかみさんに負けて、その場でみんなにお茶をおごって参ったって言ったんだって。"
+        },
+        {
+          "zh-TW": "我親眼瞧見，隔壁村的屠夫追著自家跑掉的豬，一路跑進了私塾。",
+          "zh-CN": "我亲眼瞧见，隔壁村的屠夫追着自家跑掉的猪，一路跑进了私塾。",
+          "en": "I saw it with my own eyes: the butcher from the next village chased his runaway pig all the way into the schoolhouse.",
+          "ja": "この目で見たんだけどさ、隣村の肉屋が逃げ出したブタを追いかけて、そのまま私塾に駆け込んでったんだよ。"
+        },
+        {
+          "zh-TW": "西巷那個愛吹牛的獵戶，說他打過虎，結果被一隻鵝追得滿街跑！",
+          "zh-CN": "西巷那个爱吹牛的猎户，说他打过虎，结果被一只鹅追得满街跑！",
+          "en": "That big-talking hunter from West Alley swears he's fought a tiger, and then a goose chased him down the whole street!",
+          "ja": "西の路地にいるホラ吹きの猟師、虎を倒したことがあるなんて言ってたくせに、ガチョウに追いかけられて通り中を逃げ回ってたよ！"
+        },
+        {
+          "zh-TW": "昨兒有人在茶館睡著，醒來發現自己的帽子被夥計拿去當茶盤用了。",
+          "zh-CN": "昨儿有人在茶馆睡着，醒来发现自己的帽子被伙计拿去当茶盘用了。",
+          "en": "Somebody fell asleep in the teahouse yesterday, and when he woke up, the waiter was using his hat as a tea tray.",
+          "ja": "昨日、茶館で寝ちゃった人がいてさ、起きたら自分の帽子を店員にお盆代わりに使われてたんだって。"
+        },
+        {
+          "zh-TW": "綢緞莊的少東家學人舞劍，一劍揮出去，把自家招牌削成了半塊。",
+          "zh-CN": "绸缎庄的少东家学人舞剑，一剑挥出去，把自家招牌削成了半块。",
+          "en": "The young master of the silk shop tried swinging a sword like a hero, and with one swing he sliced his own shop sign in half.",
+          "ja": "絹問屋の若旦那が剣舞のまねごとをして、ひと振りしたら自分ちの看板が半分になっちゃったんだよ。"
+        },
+        {
+          "zh-TW": "那天集市上有人拿芝麻餅當令牌亂晃，居然真有幾個攤販乖乖讓路。",
+          "zh-CN": "那天集市上有人拿芝麻饼当令牌乱晃，居然真有几个摊贩乖乖让路。",
+          "en": "Someone at the market was waving a sesame cake around like an official token, and a few vendors actually stepped aside for him!",
+          "ja": "こないだ市場で、ゴマ餅を令牌みたいに振りかざしてる人がいてさ、なんと屋台の人が何人か本気で道を空けてたんだよ。"
+        },
+        {
+          "zh-TW": "聽說東街賣餅的老張，把芝麻當成鹽撒進湯裡，全桌吃得直喊甜！",
+          "zh-CN": "听说东街卖饼的老张，把芝麻当成盐撒进汤里，全桌吃得直喊甜！",
+          "en": "I heard old Zhang, the flatbread seller on East Street, tossed sesame into the soup thinking it was salt, and the whole table kept saying how sweet it was!",
+          "ja": "東通りでパンを売ってる張じいさん、ゴマを塩と間違えてスープに入れちゃったらしいよ。それで同じ卓の全員が「甘い甘い！」って大騒ぎしたんだって！"
+        },
+        {
+          "zh-TW": "隔壁村那個大塊頭，被一隻小花貓追著跑了三條街，哈哈哈！",
+          "zh-CN": "隔壁村那个大块头，被一只小花猫追着跑了三条街，哈哈哈！",
+          "en": "That big lug from the next village got chased through three whole streets by a tiny tabby cat, hahaha!",
+          "ja": "隣村のあのでっかい男、小さな三毛猫に三本向こうの通りまで追いかけ回されてたよ、あはは！"
+        },
+        {
+          "zh-TW": "南市有人買了匹馬，結果牽回家才發現是頭驢，還一臉得意呢！",
+          "zh-CN": "南市有人买了匹马，结果牵回家才发现是头驴，还一脸得意呢！",
+          "en": "Someone in South Market bought a horse, and only after leading it home did he realize it was a donkey, and he still looked all proud about it!",
+          "ja": "南の市場で馬を買った人がいてさ、連れて帰ってからロバだって気づいたのに、なぜかドヤ顔してたんだよ！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "聽說東街賣餅的老李，把糖餅當成鍋蓋，蓋在湯鍋上煮了半天呢。",
+          "zh-CN": "听说东街卖饼的老李，把糖饼当成锅盖，盖在汤锅上煮了半天呢。",
+          "en": "Heard old Li, the flatbread seller on East Street, used a sugar cake as a pot lid and let it simmer on the soup for ages!",
+          "ja": "東街で餅を売ってる李じいさんね、砂糖餅を鍋のフタ代わりにして、スープをずっと煮込んでたんだって。"
+        },
+        {
+          "zh-TW": "南村的阿福昨天趕集，牽了別人家的驢子回家，還餵了一整天草料。",
+          "zh-CN": "南村的阿福昨天赶集，牵了别人家的驴子回家，还喂了一整天草料。",
+          "en": "Afuk from South Village went to market yesterday, led home someone else's donkey by mistake, and even fed it a whole day's worth of fodder.",
+          "ja": "南村の阿福がきのう市に行ったんだけど、よその家のロバを連れて帰っちゃって、丸一日エサまであげてたらしいよ。"
+        },
+        {
+          "zh-TW": "隔壁王嬸說，她家公雞睡過頭，害得全巷的人都晚起了半個時辰。",
+          "zh-CN": "隔壁王婶说，她家公鸡睡过头，害得全巷的人都晚起了半个时辰。",
+          "en": "Auntie Wang next door says her rooster overslept, and now the whole lane woke up an hour late.",
+          "ja": "隣の王おばさんが言うには、うちのニワトリが寝坊して、路地じゅうのみんなが一時間も遅く起きたんだってさ。"
+        },
+        {
+          "zh-TW": "聽說東街的王大叔把油餅當成扇子，搧了半天才發現手上油油的。",
+          "zh-CN": "听说东街的王大叔把油饼当成扇子，扇了半天才发现手上油油的。",
+          "en": "Word is Uncle Wang on East Street used a fried dough cake as a fan, and only noticed his hand was all greasy after fanning for ages.",
+          "ja": "東街の王おじさん、油餅をうちわ代わりにして、さんざんあおいでからやっと手が油でべたべただって気づいたんだって。"
+        },
+        {
+          "zh-TW": "隔壁村的李嬸買了一籃雞蛋，走到半路發現自己手裡抱的是白菜。",
+          "zh-CN": "隔壁村的李婶买了一篮鸡蛋，走到半路发现自己手里抱的是白菜。",
+          "en": "Auntie Li from the next village bought a basket of eggs, and halfway home realized she was carrying cabbage instead.",
+          "ja": "隣村の李おばさんね、卵をひとカゴ買ったのに、途中で気づいたら抱えてたのは白菜だったんだって。"
+        },
+        {
+          "zh-TW": "聽說東街賣餅的老李，把糖當成鹽撒進肉餡，客人還誇甜得特別。",
+          "zh-CN": "听说东街卖饼的老李，把糖当成盐撒进肉馅，客人还夸甜得特别。",
+          "en": "Heard old Li, the cake seller on East Street, sprinkled sugar into the meat filling thinking it was salt, and the customers still praised how uniquely sweet it was.",
+          "ja": "東街の餅屋の李じいさん、砂糖を塩だと思って肉あんに振りかけちゃったのに、お客さんは『甘みが格別だ』って褒めてたんだって。"
+        },
+        {
+          "zh-TW": "我親眼看見，城南王大叔牽著驢找驢，找了半條街才發現。",
+          "zh-CN": "我亲眼看见，城南王大叔牵着驴找驴，找了半条街才发现。",
+          "en": "I saw it with my own eyes — Uncle Wang from south of the city was leading his donkey around looking for his donkey. Took him half the street to figure it out.",
+          "ja": "この目で見たんだよ、城南の王おじさんがロバに乗ってロバを探してて、通りの半分も探してやっと気づいたの。"
+        },
+        {
+          "zh-TW": "西市的張嬸拿饅頭當枕頭午睡，醒來竟然先咬了一口。",
+          "zh-CN": "西市的张婶拿馒头当枕头午睡，醒来竟然先咬了一口。",
+          "en": "Auntie Zhang from West Market used a steamed bun as a pillow for her nap, and when she woke up she took a bite of it first.",
+          "ja": "西市の張おばさんは蒸しパンを枕にしてお昼寝して、目が覚めたらなんとまず一口かじっちゃったんだって。"
+        },
+        {
+          "zh-TW": "聽說南村有個書生，對著茶壺作揖，還說失禮失禮。",
+          "zh-CN": "听说南村有个书生，对着茶壶作揖，还说失礼失礼。",
+          "en": "Heard there's a scholar in South Village who bowed to a teapot and said, 'Pardon my rudeness, pardon my rudeness.'",
+          "ja": "南村にね、茶壺に向かってお辞儀して『失礼しました、失礼しました』って言った書生がいるんだって。"
+        },
+        {
+          "zh-TW": "北坊的陳大哥幫鄰居提水，結果提錯了桶，提回自家的空桶。",
+          "zh-CN": "北坊的陈大哥帮邻居提水，结果提错了桶，提回自家的空桶。",
+          "en": "Big Brother Chen from North Ward went to fetch water for his neighbor, grabbed the wrong bucket, and hauled back his own empty one.",
+          "ja": "北坊の陳兄さんが隣の人の水くみを手伝ったんだけど、桶を間違えて、自分ちの空っぽの桶を持って帰ってきちゃったの。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "聽說東街的李掌櫃把桂花糕當成枕頭，睡醒還嫌太甜。",
+          "zh-CN": "听说东街的李掌柜把桂花糕当成枕头，睡醒还嫌太甜。",
+          "en": "I heard Shopkeeper Li over on East Street used a osmanthus cake as a pillow, and when he woke up he complained it was too sweet.",
+          "ja": "東街の李の旦那、桂花糕を枕にして寝て、起きたら「甘すぎる」って文句言ってたらしいよ。"
+        },
+        {
+          "zh-TW": "西市有個賣布的，抱著算盤找了半天算盤，笑死人了。",
+          "zh-CN": "西市有个卖布的，抱着算盘找了半天算盘，笑死人了。",
+          "en": "There's a cloth seller in the West Market who spent ages searching for his abacus while hugging his abacus. I can't even!",
+          "ja": "西市の布屋さん、そろばんを抱えたままそろばんを探し回ってたんだって。笑っちゃうよね。"
+        },
+        {
+          "zh-TW": "南邊村裡有人餵雞餵到一半，自己先把饅頭吃光了。",
+          "zh-CN": "南边村里有人喂鸡喂到一半，自己先把馒头吃光了。",
+          "en": "Some guy in the southern village was halfway through feeding the chickens when he ate up all the buns himself.",
+          "ja": "南の村でさ、鶏にエサをやってる途中で、自分が先に饅頭を全部食べちゃった人がいるんだって。"
+        },
+        {
+          "zh-TW": "聽說隔壁王大嬸打翻了醬油缸，結果整條巷子都飄著香。",
+          "zh-CN": "听说隔壁王大婶打翻了酱油缸，结果整条巷子都飘着香。",
+          "en": "Word is Auntie Wang next door knocked over her soy sauce vat, and now the whole alley smells amazing.",
+          "ja": "隣の王おばさん、醤油の甕をひっくり返しちゃってさ、おかげで路地じゅういい匂いだよ。"
+        },
+        {
+          "zh-TW": "北城門口有個小哥，穿錯兩隻不同的鞋還走了三條街。",
+          "zh-CN": "北城门口有个小哥，穿错两只不同的鞋还走了三条街。",
+          "en": "There's a young fellow at the north city gate who wore two mismatched shoes and walked three whole streets like that.",
+          "ja": "北の城門のところにいたお兄さん、左右ちがう靴を履いたまま三つも通りを歩いたらしいよ。"
+        },
+        {
+          "zh-TW": "茶館後頭的老張昨天把芝麻餅拿去當扇子，扇著扇著就吃掉了。",
+          "zh-CN": "茶馆后头的老张昨天把芝麻饼拿去当扇子，扇着扇着就吃掉了。",
+          "en": "Old Zhang behind the teahouse used a sesame flatbread as a fan yesterday. He fanned and fanned, and then just ate it.",
+          "ja": "茶館の裏のおじさん張さん、昨日ごま餅を扇子代わりにしてて、あおいでるうちに食べちゃったって。"
+        },
+        {
+          "zh-TW": "聽說有位大叔趕集忘了帶驢，一路扛著袋子走回家。",
+          "zh-CN": "听说有位大叔赶集忘了带驴，一路扛着袋子走回家。",
+          "en": "I heard some uncle went to market and forgot his donkey, so he lugged the sacks all the way home himself.",
+          "ja": "市に行くのにロバを連れてくの忘れたおじさんがいてさ、袋を担いだまま家まで歩いて帰ったんだって。"
+        },
+        {
+          "zh-TW": "城東那家鋪子的夥計，數錢數到睡著，夢裡還在喊找零。",
+          "zh-CN": "城东那家铺子的伙计，数钱数到睡着，梦里还在喊找零。",
+          "en": "The clerk at that shop in the east of town fell asleep counting coins, and he was still yelling for change in his dream.",
+          "ja": "城東のあの店の店員さん、お金を数えてるうちに寝ちゃって、夢の中でまだ「お釣りです！」って叫んでたらしいよ。"
+        },
+        {
+          "zh-TW": "據說有人學公雞叫早，結果把全村的鴨子都吵醒了。",
+          "zh-CN": "据说有人学公鸡叫早，结果把全村的鸭子都吵醒了。",
+          "en": "They say someone tried to crow like a rooster at dawn and woke up every duck in the village.",
+          "ja": "鶏の真似して朝を告げようとした人がいてさ、村じゅうのアヒルを全部起こしちゃったんだって。"
+        },
+        {
+          "zh-TW": "西巷的小娘子煮湯放錯了鹽，端出來說是海味特調。",
+          "zh-CN": "西巷的小娘子煮汤放错了盐，端出来说是海味特调。",
+          "en": "The young lady in West Alley put the wrong amount of salt in the soup and served it up as a 'seafood special'.",
+          "ja": "西の路地の若奥さん、スープに塩を入れまちがえて、「海の幸の特製スープです」って出してきたんだよ。"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "聽說東街的米鋪掌櫃，拿算盤當枕頭睡著，醒來臉上全是珠印。",
+          "zh-CN": "听说东街米铺的掌柜，拿算盘当枕头睡着了，醒来脸上全是珠印。",
+          "en": "I heard the rice shop owner on East Street fell asleep using his abacus as a pillow—woke up with bead marks all over his face.",
+          "ja": "東街の米屋の旦那さん、そろばんを枕にして寝ちゃったらしくて、起きたら顔じゅう珠の跡だらけだったんだって。"
+        },
+        {
+          "zh-TW": "西市有位老先生找了半天眼鏡，原來早就掛在自己頭頂上。",
+          "zh-CN": "西市有位老先生找了半天眼镜，原来早就挂在自己头顶上。",
+          "en": "Over in the West Market, an old gentleman searched forever for his glasses. Turns out they were sitting on top of his own head the whole time.",
+          "ja": "西の市で、おじいさんが眼鏡をずっと探してたんだけど、なんと自分の頭の上にかかってたんだよね。"
+        },
+        {
+          "zh-TW": "南邊渡口的船夫跟鴨子賽跑，結果輸了，還被笑了整整三天。",
+          "zh-CN": "南边渡口的船夫跟鸭子赛跑，结果输了，还被笑了整整三天。",
+          "en": "The ferryman at the south crossing raced a duck, lost, and got laughed at for three whole days.",
+          "ja": "南の渡し場の船頭さんがアヒルとかけっこして、負けちゃって、まる三日笑われたらしいよ。"
+        },
+        {
+          "zh-TW": "隔壁茶客說，他的鄰居把綠豆糕當硯台，磨了半天墨都沒磨出來。",
+          "zh-CN": "隔壁茶客说，他的邻居把绿豆糕当砚台，磨了半天墨都没磨出来。",
+          "en": "One of the tea guests next door said his neighbor mistook a mung bean cake for an inkstone and ground away for ages without getting a drop of ink.",
+          "ja": "隣のお茶のお客さんが言ってたんだけど、その人のご近所さん、緑豆のお菓子を硯だと思ってずっと墨をすってたんだって。でも全然墨が出なかったそうだよ。"
+        },
+        {
+          "zh-TW": "城北有個書生背詩背到入神，走進豆腐攤裡還連聲道歉。",
+          "zh-CN": "城北有个书生背诗背到入神，走进豆腐摊里还连声道歉。",
+          "en": "There's a scholar up north who got so lost in reciting poetry that he walked right into a tofu stall—and kept apologizing to it.",
+          "ja": "城の北にいる書生さん、詩を暗唱するのに夢中になりすぎて、豆腐屋に突っ込んじゃったのに、ずっと謝ってたんだって。"
+        },
+        {
+          "zh-TW": "聽聞北村的牧童騎著牛走丟了，最後發現牛一直循著回家的路。",
+          "zh-CN": "听闻北村的牧童骑着牛走丢了，最后发现牛一直循着回家的路走。",
+          "en": "They say a shepherd boy up in North Village rode his ox and got lost, only to find the ox had been following the road home all along.",
+          "ja": "北の村の牛飼いの子が、牛に乗ったまま迷子になったらしいんだけど、結局、牛はずっと家への道をたどってたんだって。"
+        },
+        {
+          "zh-TW": "據說鐵匠鋪的學徒，敲了一整天鐵，才發現打的是自己的鞋跟。",
+          "zh-CN": "据说铁匠铺的学徒，敲了一整天铁，才发现打的是自己的鞋跟。",
+          "en": "Word is the blacksmith's apprentice hammered iron all day long before realizing he'd been forging the heel of his own shoe.",
+          "ja": "鍛冶屋の弟子が、まる一日鉄を叩き続けて、やっと気づいたんだって。自分の靴のかかとを打ってたことに。"
+        },
+        {
+          "zh-TW": "有人說，布莊的夥計把兩匹布量成一樣長，客人還誇他手巧。",
+          "zh-CN": "有人说，布庄的伙计把两匹布量成一样长，客人还夸他手巧。",
+          "en": "Somebody said the cloth shop clerk measured two bolts of cloth to the exact same length, and the customer even praised his skillful hands.",
+          "ja": "布屋の店員さんが、二反の布をぴったり同じ長さに測ったら、お客さんに器用だねって褒められたんだって。"
+        },
+        {
+          "zh-TW": "茶館後巷那隻老貓，每天準時來討桂花糕，比更夫還守時。",
+          "zh-CN": "茶馆后巷那只老猫，每天准时来讨桂花糕，比更夫还守时。",
+          "en": "That old cat in the alley behind the teahouse shows up every day on the dot for her osmanthus cake—more punctual than the night watchman.",
+          "ja": "茶館の裏路地にいるあの年寄り猫、毎日きっちり桂花糕をねだりに来るんだ。夜回りよりも時間に正確だよ。"
+        },
+        {
+          "zh-TW": "聽說城東的掌櫃想賣燈籠，卻把價錢寫成倒著的，客人全搶著買。",
+          "zh-CN": "听说城东的掌柜想卖灯笼，却把价钱写成倒着的，客人全抢着买。",
+          "en": "I heard the shopkeeper in East City wanted to sell lanterns but wrote the price upside down, and the customers all rushed to buy.",
+          "ja": "城の東の店主が提灯を売ろうとして、値段を逆さまに書いちゃったらしいんだけど、お客さんが我先にと買ってったんだって。"
         }
       ]
     }

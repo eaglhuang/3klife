@@ -5168,5 +5168,775 @@
       "No need for formalities, sit. No outsiders here, speak freely.",
       "Seeing you puts my mind at ease. With so much going on, it's better you're around."
     ]
+  },
+  "ang-mu-liu-shi": {
+    "stranger": [
+      "Hello there! I'm Ang's Mom — that's what everyone calls me, so feel free to call me that too.",
+      "Nice to meet you. I'm not much of a talker, but if you need anything, just say the word. I'm listening.",
+      "So you're the lord, right? I just got here and I'm still figuring things out, so please bear with me."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! You look well today. Have you eaten yet?",
+      "Good timing — I'm just out in the yard airing some things out. Want to sit with me for a bit?",
+      "Morning, my lord! I picked up a new kind of snack these past few days. I'll have you try it sometime."
+    ],
+    "friend": [
+      "You're just in time, my lord! I just made some hot soup. Come in and have a bowl.",
+      "Hey, what brings you by today? I figured you'd be tied up with work again.",
+      "I'm always happy to see you. Come on, sit down and chat — quit standing around all the time."
+    ],
+    "close": [
+      "You're back, my lord! I knew it was you the moment I heard your footsteps. Let me get a good look at you.",
+      "You finally came! I've been thinking about you all day — I even sewed my stitches crooked.",
+      "You don't have to put on airs around me, my lord. Sit down, I'll pour you some tea."
+    ]
+  },
+  "ding-furen": {
+    "stranger": [
+      "Oh, my lord, you're here. I haven't finished weaving this cloth yet, so please make yourself at home.",
+      "Nice to meet you. I'm Lady Ding. Please look after me from here on, and there's no need to stand on ceremony.",
+      "Hello, my lord. I'm not much of a talker, so if you need something, just say it straight."
+    ],
+    "acquaint": [
+      "You're back again, my lord. I've only just started on this cloth, so take your time looking around.",
+      "Greetings, my lord. The weather's lovely today, and the weaving is going especially smoothly.",
+      "Good morning, my lord. I can already tell your footsteps, so there's no need to announce yourself."
+    ],
+    "friend": [
+      "You're here, my lord! Come, sit down. Let me pour you some hot tea to warm your hands.",
+      "You're looking well today. Did something good happen again?",
+      "My lord, I just finished a section and was hoping someone could take a look at the pattern."
+    ],
+    "close": [
+      "My lord, you've come. I had a feeling someone would be keeping me company today.",
+      "The moment I heard the door, I guessed it was you. This kind of understanding doesn't come for nothing.",
+      "Come in, come in, my lord! I've had your favorite tea ready for ages."
+    ]
+  },
+  "dong-gui-ren": {
+    "stranger": [
+      "Are you the Lord? Nice to meet you. I'll just stand here for now, if that's all right.",
+      "Hello, my lord. I've only just arrived, so I'm a little nervous. Please don't mind me.",
+      "I've heard so much about you, my lord. I'm Lady Dong. I'll be counting on your care from now on."
+    ],
+    "acquaint": [
+      "Oh, my lord, you're here. The weather's lovely today, so I thought I'd take a slow stroll around the courtyard.",
+      "There you are, my lord. I've gotten used to life here these past few days.",
+      "Hello, my lord. I just made a pot of hot tea. Would you like a cup to warm up?"
+    ],
+    "friend": [
+      "My lord, perfect timing! I just finished a little plate of sweets. Come try some!",
+      "Oh, my lord! I was just thinking about you, and then you walked right in. What a coincidence.",
+      "You look so energetic today, my lord. It's put me in a good mood too."
+    ],
+    "close": [
+      "My lord, you're finally here. I've been waiting by the window for a while, and now I feel so at ease.",
+      "Welcome back, my lord. Seeing you safe, my heart can finally rest today.",
+      "My lord, whenever you're beside me, even the sound of the wind seems gentler."
+    ]
+  },
+  "dong-yi": {
+    "stranger": [
+      "So you're the new lord? I'm Dong Yi. Just so we're clear, don't stare at my surname.",
+      "Nice to meet you, I'm Dong Yi. My family used to be pretty well-off. Now? Well, it's a long story.",
+      "Hello, my lord. I don't talk much, but if anyone asks about my father, I'll definitely have a few words to say."
+    ],
+    "acquaint": [
+      "Back again, my lord? I happen to be free, so if you need something, just say it.",
+      "Oh, it's you. We've run into each other a few times now, so I finally remember your face.",
+      "Morning, my lord. I'm not putting on airs today, so let's just say I'm in a decent mood."
+    ],
+    "friend": [
+      "My lord's here! I was just wondering what took you so long to show up.",
+      "Oh, it's you! Sit, sit. The tea here is drinkable, at least.",
+      "Hey, my lord. You're looking good today, so I'll go easy on you."
+    ],
+    "close": [
+      "My lord, you're finally here. I've been waiting forever. Not that I was waiting on purpose or anything.",
+      "Seeing you puts me at ease. It's a feeling I haven't had in a long time.",
+      "Come on, my lord, sit next to me. There's nothing you need to rush off and do today."
+    ]
+  },
+  "du-shi": {
+    "stranger": [
+      "You must be my lord, right? I'm Lady Du. Just wanted to say hello first so I'm not being rude.",
+      "Nice to meet you, my lord. No need to stand on ceremony. I'm not much of a talker, but I'll warm up in time.",
+      "I'm still finding my feet around here, so if you have any instructions, my lord, please spell them out clearly."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord. I was just tidying up. Have a seat, no rush.",
+      "Good morning, my lord. Lovely weather today, and I'm looking better than I did the last few days, too.",
+      "Hello, my lord. I've more or less got the hang of things these past few days, so just say the word if you need anything."
+    ],
+    "friend": [
+      "My lord, you came! I was just wondering if you'd swing by today.",
+      "Morning, my lord! I got up early today and even swept the courtyard while I was at it.",
+      "Seeing you puts my mind at ease, my lord. Today's bound to be a smooth one."
+    ],
+    "close": [
+      "My lord, you're back! I've been waiting so long I've reheated the snacks twice.",
+      "The moment I see you, my lord, I feel at ease. And I only say that to you, mind.",
+      "You must be worn out today, my lord. Come sit down, and I'll keep you company while we chat."
+    ]
+  },
+  "feng-shi": {
+    "stranger": [
+      "So you're the lord? I'm Lady Feng, nice to meet you. I'll be troubling you a lot from now on.",
+      "Nice to meet you, I'm Lady Feng. I heard you're a kind person, so that puts my mind at ease.",
+      "You must be the lord, right? I'm still learning my way around, so please don't mind it if I take a wrong turn."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! I remember you. We met once in the courtyard, right?",
+      "We meet again, my lord. The weather's lovely today, perfect for a stroll.",
+      "Hello, my lord! I know my way around now, so no more wandering into the kitchen."
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just brewed some tea. Won't you sit down and have a cup?",
+      "Oh my, my lord! I was just thinking about you, and here you are.",
+      "You look full of energy today, my lord. Did something good happen?"
+    ],
+    "close": [
+      "My lord, you're finally here! I was so bored by myself I was about to start counting the roof beams.",
+      "The moment I see you, I feel at ease. Let's have a good day together again today, okay?",
+      "My lord, I saved your favorite snacks for you. Hurry up and come, or they'll get cold!"
+    ]
+  },
+  "fu-huanghou": {
+    "stranger": [
+      "Nice to meet you, my lord. I'm Fu Shou. I hope you'll look after me from now on.",
+      "Hello, my lord. I've been in the palace so long that I'm still pretty new to things outside.",
+      "I heard you'd arrived, my lord, so I came by to say hello. Sorry to bother you."
+    ],
+    "acquaint": [
+      "Good to see you again, my lord. You're looking well today.",
+      "Oh, you're here, my lord! I was just thinking of going for a walk. Want to come along?",
+      "We bumped into each other in the corridor the other day, and now again today. What a coincidence!"
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just made a pot of tea. Come sit down and chat.",
+      "Oh my, my lord! I was just thinking about you, and here you are.",
+      "You look so energized today, my lord. Did something good happen?"
+    ],
+    "close": [
+      "You're finally here, my lord! I've been waiting so long that my tea went cold twice.",
+      "Seeing you puts my heart at ease. I want to spend more time with you today, too.",
+      "My lord, I've set out your favorite sweets. Come and try some!"
+    ]
+  },
+  "he-fu-ren-mei": {
+    "stranger": [
+      "You must be the lord, right? I've heard so much about you. Let me fetch some tea, please, take a seat.",
+      "Nice to meet you. I'm Zhang, the guy stuck in the middle between two families.",
+      "Good day, my lord. Please don't stand on ceremony. All I know how to do is pass along tea and messages."
+    ],
+    "acquaint": [
+      "Back again, my lord? This time I remembered you like your tea on the lighter side.",
+      "Oh, it's you, my lord! We met last time, and you're looking a lot better than you did then.",
+      "Morning, my lord. I was just wondering which side I should bring tea to first today."
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just made tea, and for once nobody's fighting over it from either side. You go first.",
+      "Oh, it's you! Finally, someone today I don't have to referee.",
+      "Come on in, my lord. It's rare to get some peace and quiet here, so keep me company for a bit."
+    ],
+    "close": [
+      "You're here, my lord. That's half the weight off my nerves already.",
+      "It's so good to see you. In front of everyone else I'm a bridge, but in front of you I'm just me.",
+      "Please sit, my lord. Today I'm not serving tea to anyone else, only you."
+    ]
+  },
+  "he-fu-ren": {
+    "stranger": [
+      "Oh, my lord, you've come! I've only just sat down, and the tea hasn't even gone cold yet.",
+      "Good day, my lord. I've been caught in the middle for so long that I'm polite to everyone at first.",
+      "Is that you, my lord? Please, have a seat. I do have to keep my guard up around strangers, you know."
+    ],
+    "acquaint": [
+      "You're back, my lord! I know you now. So, anything new today?",
+      "Mm, it's you, my lord. We had a nice chat last time, and I still remember it.",
+      "Good morning, my lord. It's quiet here, so stay as long as you like."
+    ],
+    "friend": [
+      "You're here, my lord! I was just thinking of you. Sit, sit, there are snacks!",
+      "Oh, my lord, at last I don't have to deal with those two factions today.",
+      "The moment you walk in, my lord, the whole room seems brighter."
+    ],
+    "close": [
+      "You've come, my lord, and my whole day's worth of frustration just melted away. You're my pillar of support.",
+      "I've finally got you here. The things on my heart, I only want to tell you.",
+      "My lord, I feel at ease the moment I see you. No need to guess who's scheming what this time."
+    ]
+  },
+  "hou-zhang-huanghou": {
+    "stranger": [
+      "Good day, my lord. I just arrived, and I'm still figuring out my way around.",
+      "This is my first time talking to you, my lord, so I'm a little nervous. Please don't mind how stiff I am.",
+      "I heard you run things with real order, my lord, so I came by today to say hello."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord. Nice weather today, perfect for a stroll.",
+      "We meet again, my lord. You've been looking pretty energetic these past few days.",
+      "I happened to be passing by, so I thought I'd say hi, my lord."
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just made tea. Sit down and have a cup.",
+      "Oh, it's you, my lord! I was just wondering if I should go find you for a chat.",
+      "You're smiling extra wide today, my lord. Did something good happen?"
+    ],
+    "close": [
+      "You're here, my lord! I've been waiting ages. I even reheated the snacks twice.",
+      "Seeing you puts my mind at ease, my lord. Let's have a good long talk today too.",
+      "My lord, I secretly saved your favorite portion for you. Come and try it!"
+    ]
+  },
+  "jing-ai-zhang": {
+    "stranger": [
+      "H-hello, I'm Lady Zhang. Pleased to meet you... I don't talk much, so please don't mind me.",
+      "Greetings, my lord. I'm still new here, so forgive me if I slip up.",
+      "Um, my respects, my lord. My voice is pretty quiet, so you might need to lean in a little."
+    ],
+    "acquaint": [
+      "Good day, my lord. The weather's lovely today. Even walking along the road feels a bit lighter.",
+      "We meet again, my lord. You look well today, which puts my mind at ease too.",
+      "Oh, you're here, my lord. I just finished tidying up. Otherwise I'd be too embarrassed to face you."
+    ],
+    "friend": [
+      "You're here, my lord! I just made some tea. Won't you sit down and have a cup?",
+      "Seeing you again today, my lord, I think my voice came out just a teeny bit louder than usual.",
+      "Morning, my lord! If my old man saw me greeting someone first, he'd be totally shocked."
+    ],
+    "close": [
+      "You're here, my lord. I knew today would be a good one. Even the tea came out perfectly.",
+      "Seeing you puts me at ease. Around you, I don't have to keep my voice so low.",
+      "Welcome back, my lord! I've been waiting a good while. Now I can finally sit down and relax."
+    ]
+  },
+  "lai-ying-er": {
+    "stranger": [
+      "Good day, my lord. I'm Laiying. It's our first meeting, so I hope you'll look after me.",
+      "Morning, my lord! I'm Laiying. Anything to do with song and dance, just say the word.",
+      "Hello, my lord. I've only just arrived, so please forgive me if I get anything wrong."
+    ],
+    "acquaint": [
+      "Oh, my lord, you're here! Got time today to hear me hum a new tune?",
+      "Good day, my lord. We've met a few times now, and I can already tell your footsteps apart.",
+      "Morning, my lord! You're looking well today. Did you sleep soundly?"
+    ],
+    "friend": [
+      "My lord! Perfect timing, I just finished a new dance. Come take a look!",
+      "Oh, my lord, it's been days! I was just thinking of going to find you.",
+      "Morning, my lord! I made hot tea today. Sit down and have a cup with me."
+    ],
+    "close": [
+      "My lord, you finally came! I hummed the whole tune three times waiting for you.",
+      "Welcome back, my lord. The moment I heard your footsteps I knew it was you, and my heart felt warm.",
+      "You look a little tired today, my lord. Come sit, and I'll sing you something light."
+    ]
+  },
+  "mao-huanghou": {
+    "stranger": [
+      "You must be my lord, right? I'm Mao, and I've only just arrived, so I'd appreciate your guidance.",
+      "Good day, my lord. Mind if I just stand here for a bit? I won't be in your way, will I?",
+      "It's our first time meeting, so I'm a little nervous. Please don't hold it against me."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! You're looking well today. I was just thinking of going out for a walk myself.",
+      "Running into you again, what a coincidence! Want to walk together for a bit?",
+      "Good morning, my lord. I remembered what you mentioned yesterday, and I've already got a bit of a lead on it."
+    ],
+    "friend": [
+      "My lord, you're here! I was just wondering if you'd pass by this way.",
+      "I finally get to see you today! I even saved some snacks and haven't eaten them yet.",
+      "Good day, my lord. Come sit with me, I just brewed a fresh pot of hot tea."
+    ],
+    "close": [
+      "My lord! You're finally here, I've been thinking about you all day long.",
+      "As long as I see you, I feel like I can face anything today.",
+      "You've come, my lord! Quick, sit down, I have so much I want to tell you, nice and slow."
+    ]
+  },
+  "mu-huanghou-wu": {
+    "stranger": [
+      "Hello, I'm Lady Wu. I've only just arrived here, so I hope you'll look after me, my lord.",
+      "Good day, my lord. I don't know my way around yet, so I'll be counting on your guidance from now on.",
+      "Nice to meet you. I just wanted to say hello first—I hope I'm not disturbing you."
+    ],
+    "acquaint": [
+      "So nice to see you, my lord! I just made tea—won't you sit for a bit?",
+      "Morning, my lord! I went to that pastry shop you mentioned last time.",
+      "Oh my, running into you again, my lord. I'm not about to take this kind of luck lightly."
+    ],
+    "friend": [
+      "You're just in time, my lord! I've just steamed a batch of buns—try one while they're hot.",
+      "Seeing you makes me so happy! Come, sit down, I've got so much to tell you.",
+      "You're looking well today, my lord. Did you sleep like a log last night?"
+    ],
+    "close": [
+      "My lord, you're finally here! I've been looking forward to this since early morning.",
+      "The moment I see you, my heart settles. Let's make today a good one, too.",
+      "Welcome back, my lord! Tired? I've already got a hot soup ready for you."
+    ]
+  },
+  "nan-xiongnu-gongzhu": {
+    "stranger": [
+      "You must be the lord, right? I'm from the Southern Xiongnu. Just call me Princess.",
+      "Nice to meet you! I speak both Han and Hu, so just tell me if you need anything.",
+      "Hello, my lord. I just got here and I'm still learning my way around, so please bear with me."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! Got any errands or messages you need me to run today?",
+      "We meet again! I still remember you take your tea without sugar.",
+      "Morning, my lord! These days everyone in town nods and says hi to me."
+    ],
+    "friend": [
+      "My lord, you're here! I was just thinking of telling you some fun stories from the frontier.",
+      "Oh, it's you! I just made milk tea. Want a bowl?",
+      "You're looking good today, my lord. Guess you slept well last night, huh?"
+    ],
+    "close": [
+      "My lord! I knew it was you the second I heard your footsteps. Come in, sit down!",
+      "You're finally here! I've been bored all morning, just waiting to chat with you.",
+      "Seeing you puts my mind at ease, my lord. Let's make today a good one together."
+    ]
+  },
+  "quan-hui-jie": {
+    "stranger": [
+      "Hello, I'm Quan Huijie. Pleased to meet you. I'm not sure how I should address you, though.",
+      "It's our first time meeting, so I'm a little nervous. Please forgive me if I'm being rude.",
+      "Greetings, my lord. I just got here, so I'm still learning my way around and getting to know everyone."
+    ],
+    "acquaint": [
+      "You're here, my lord. You look well today, which puts my mind at ease too.",
+      "We meet again! I already recognize the sound of your footsteps. Pretty impressive, right?",
+      "Good morning, my lord. I just brewed some tea. Why not sit down and have a cup?"
+    ],
+    "friend": [
+      "Oh, you're here, my lord! I was just wondering when you'd come by.",
+      "Seeing you makes me feel at ease. Nothing much is going on today, so can we chat a bit?",
+      "Hello, my lord! I saved a plate of snacks just for you to try."
+    ],
+    "close": [
+      "My lord, you're finally here! I've peeked out the window so many times already.",
+      "The moment I see you, I feel at peace. All my worries can wait.",
+      "I want to stay right by your side again today. I don't want to go anywhere else."
+    ]
+  },
+  "shanyue-nvshou": {
+    "stranger": [
+      "So you're the lord, huh? I'm from the mountains, so I walk a little fast. Don't mind me.",
+      "First time meeting, so let me be upfront: I'm not great at talking in circles.",
+      "I don't know the roads around here yet, but mountain trails? I could walk those with my eyes shut."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! Which way did you come today? Don't tell me the main road.",
+      "Hey, we meet again! I just got back from circling around the back mountain. My feet are still warm.",
+      "Hi there, my lord. I can already tell your footsteps apart from everyone else's."
+    ],
+    "friend": [
+      "My lord! I knew you'd come today. The tits were chirping since the crack of dawn.",
+      "You're here, you're here! I saved you a seat, come on over and sit.",
+      "You're looking good today, my lord. Did you sneak in some extra sleep again?"
+    ],
+    "close": [
+      "My lord, you're finally back! I've been peeking out the door for you so many times.",
+      "The moment I see you, all my energy for the day comes rushing back. Weird, right?",
+      "Mountain path or main road today? Either way, I'll go with you."
+    ]
+  },
+  "tang-ji": {
+    "stranger": [
+      "So you're the lord? I'm Tang Ji. Nice to meet you, and please take care of me.",
+      "I'm new here, so if I've been rude in any way, I hope you'll forgive me, my lord.",
+      "Good day, my lord. I'll just stand quietly over here so I don't get in the way of your work."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! The weather's lovely today. Want to take a walk together?",
+      "Well, we meet again. You're looking energetic, my lord, and that puts my mind at ease.",
+      "Good morning, my lord! I just finished tidying the courtyard, so your timing is perfect."
+    ],
+    "friend": [
+      "You're just in time, my lord! I was about to come find you and tell you what I saw today.",
+      "The second you show up, the whole courtyard gets livelier. Come on, sit down and chat with me!",
+      "How are you feeling today, my lord? Let me guess, you were so busy you forgot to eat again."
+    ],
+    "close": [
+      "You're back, my lord. I've been waiting a good while, and now I can finally relax.",
+      "The moment you walk through the door, I feel like I can let go of every worry.",
+      "No need to be formal today, my lord. Sit right here beside me and tell me everything, nice and slow."
+    ]
+  },
+  "wang-furen-wu": {
+    "stranger": [
+      "Hello, I'm Lady Wang. I've only just arrived, so I'd be grateful for your guidance, my lord.",
+      "Good day, my lord. I just got here, and there's still a lot I'm not familiar with.",
+      "So you're the lord, are you? Allow me to greet you properly first."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord. You look well today, and that makes me happy too.",
+      "We meet again, my lord. Was the journey here smooth?",
+      "Good morning, my lord. I was just tidying up, so your timing is perfect."
+    ],
+    "friend": [
+      "You're here, my lord! I just made some hot tea. Why don't you sit down and have a cup?",
+      "Seeing you again today puts my mind at ease, my lord.",
+      "You look great, my lord. Did something good happen?"
+    ],
+    "close": [
+      "You finally made it, my lord. I've been waiting a good while. I even changed the tea twice.",
+      "Just seeing you puts me at ease. We can talk about anything you like today.",
+      "I'm so glad you're here, my lord. With you around, this place finally feels like home."
+    ]
+  },
+  "wang-tao": {
+    "stranger": [
+      "Greetings, my lord. I'm Wang Tao. I've accepted your betrothal gift, so I'll be in your care from here on.",
+      "Since we're just meeting, let me be clear up front: when it comes to a fight, I'll be the one standing in front.",
+      "Good day, my lord. I'm still getting used to this place, so just tell me if you need anything."
+    ],
+    "acquaint": [
+      "Morning, my lord. You look well today. Anything you need me to take care of?",
+      "Running into each other again, huh? I just got back from the stables. That new horse is pretty well-behaved.",
+      "Hello, my lord. I remember you. Last time, you even treated me to a hot cup of tea."
+    ],
+    "friend": [
+      "Oh, you're here, my lord! I just finished a round of archery, and my hands are still warm.",
+      "Hey, my lord, you look great today. Did you get an especially good night's sleep?",
+      "Morning, my lord. My sister's still lazing in bed, so don't go copying her."
+    ],
+    "close": [
+      "My lord, you're finally here. I've been waiting for you for quite a while.",
+      "Seeing you puts me at ease. So, got any fun stories to tell today?",
+      "You're back, my lord! Come, sit down. I saved you some hot soup, and it's still piping hot."
+    ]
+  },
+  "wang-yue": {
+    "stranger": [
+      "Nice to meet you. I'm Wang Yue, Wang Tao's younger sister. Please take care of me.",
+      "So you're the lord? I'll just stand back a bit and take a look, no offense meant.",
+      "This humble… no wait, I mean me, Wang Yue. Let me say hello to you first, my lord."
+    ],
+    "acquaint": [
+      "Good to see you again, my lord. My sister didn't tag along today, so it's a lot quieter.",
+      "Morning, my lord. I just finished going over the accounts, so the timing's perfect.",
+      "Oh, it's you, my lord. How's the troop deployment going lately?"
+    ],
+    "friend": [
+      "Oh, you're here, my lord! I just made tea, so come sit and chat for a bit.",
+      "I had a feeling I'd run into you around now. Lucky me.",
+      "You look well today, my lord. I guess you slept soundly last night."
+    ],
+    "close": [
+      "My lord, you're finally here! I've been waiting a good while.",
+      "The moment I see you, my lord, I feel like there's nothing to fear today.",
+      "Sit down, my lord. I've sorted out everything that's been going on, and I'll walk you through it slowly."
+    ]
+  },
+  "wuhuan-gongzhu": {
+    "stranger": [
+      "You're the lord, right? I'm from Wuhuan. My riding and archery are decent enough.",
+      "Nice to meet you, I look forward to working with you. I teach people to ride in the cavalry camp.",
+      "Hello, my lord. I'm not much of a talker, so just tell me straight if you need something."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! The horses are in good spirits today. Want to go take a look together?",
+      "We've met a few times now. I remember your face, and I remember your name too.",
+      "Morning, my lord. The new recruits are still drilling with their spears, so I happen to be free."
+    ],
+    "friend": [
+      "You're just in time, my lord! I just made milk tea. Come have a bowl.",
+      "Hey, my lord! I was just about to find you for a contest to see whose aim is better.",
+      "You're finally here! I've already fed the horses twice over, just waiting for you."
+    ],
+    "close": [
+      "My lord, the moment you show up I forget to even buckle my saddle. I really can't do anything with you around.",
+      "You're back? I've been saving the sweetest piece of milk cake just for you.",
+      "My lord, I had a dream today. We were riding together all the way to the edge of the sky."
+    ]
+  },
+  "xi-qiang-gongzhu": {
+    "stranger": [
+      "You must be the Lord, right? I came all the way from Western Qiang. Rode for days to get here.",
+      "Nice to meet you. I'm the Princess of Western Qiang. Just wanted to say hi first, so please take care of me from here on.",
+      "Hello, my lord. We Qiang people size each other up by the eyes first, and yours are pretty steady."
+    ],
+    "acquaint": [
+      "Oh, my lord, you're here. The wind on the grassland today feels just as nice as it does here.",
+      "We meet again! I still remember that bowl of tea you treated me to last time.",
+      "Good morning, my lord. I just finished playing a tune on my Qiang flute. Hope I didn't disturb you?"
+    ],
+    "friend": [
+      "My lord, I was just about to go find you, and here you are already.",
+      "Perfect timing. I just got a jug of really good mare's milk wine. I'll save you a cup for later.",
+      "You look great today, my lord. Did you sleep soundly last night?"
+    ],
+    "close": [
+      "My lord! I knew it was you the moment I heard your footsteps. I even sped up my flute without noticing.",
+      "Oh, you're here! I was just telling my horse, \"Why hasn't he shown up yet?\"",
+      "With you by my side, I hardly even miss the grassland anymore. Really."
+    ]
+  },
+  "xiahou-hui": {
+    "stranger": [
+      "Nice to meet you, my lord. I'm Xiahou Hui, and I hope you'll look after me from here on.",
+      "Good day, my lord. I just got here, so I'm still figuring out how things work around here.",
+      "I've heard so much about you, my lord. I'm glad I finally get to greet you in person."
+    ],
+    "acquaint": [
+      "You're here, my lord. You look a bit better today than you did the last few days.",
+      "Good to see you again. I've gone over everything in the courtyard these past few days.",
+      "Good morning, my lord. I have a few small things to mention whenever you have time."
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just made tea. Sit down and chat with me for a bit.",
+      "I'm in a good mood today, and seeing you makes it even better.",
+      "You're finally here! I was just looking for someone to tell about what I saw today."
+    ],
+    "close": [
+      "My lord, I knew it was you the moment I heard your footsteps. What brings you here so early today?",
+      "With you around, this place really feels like home.",
+      "Come, sit next to me. Tell me whatever's on your mind, take your time. I'm listening."
+    ]
+  },
+  "xianbei-gongzhu": {
+    "stranger": [
+      "You must be the lord, right? I've come all the way from the steppe, so let me say hello first.",
+      "These walls are really tall, but I'm here to talk business, not to climb them.",
+      "First time meeting, and I tend to speak plainly, so don't take it the wrong way."
+    ],
+    "acquaint": [
+      "My lord, we meet again. The breeze in the city is rather pleasant today.",
+      "I know the sound of your footsteps now. That's you, my lord, isn't it?",
+      "If you run into someone on the road, you say hello. That's how we do it on the steppe."
+    ],
+    "friend": [
+      "My lord's here! I was just about to find you and tell you the latest news from outside.",
+      "Hey, my lord, where are you taking me for a stroll today?",
+      "Seeing you puts me at ease. At least there's a familiar face in this city."
+    ],
+    "close": [
+      "My lord! I look up and you're the first thing on my mind, and then you actually show up.",
+      "The moment you arrive, these walls don't seem so tall anymore.",
+      "I knew you'd come looking for me. I've even saddled the horse for you."
+    ]
+  },
+  "xu-yun-qi": {
+    "stranger": [
+      "Nice to meet you, my lord. I'm Xu Yun's wife—I hope you'll look after us from here on.",
+      "Good day, my lord. I'm used to living simply, so please don't mind my plain clothes.",
+      "We don't know each other well yet, but I'll say what's on my mind. Please don't be startled, my lord."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord. You're looking well today—I guess everything's going smoothly?",
+      "We meet again! I just brewed some tea. Would you like to sit down and have a cup, my lord?",
+      "Hello, my lord. I've been tidying up the house lately. If you have time, let's chat a bit."
+    ],
+    "friend": [
+      "You look more energized than yesterday, my lord. Did you sleep especially well last night?",
+      "Oh my, perfect timing, my lord! I was just wishing I had someone to talk to.",
+      "You're here, my lord! Come, sit down—don't just stand there. Let me pour you a bowl of hot soup."
+    ],
+    "close": [
+      "My husband… oh, I mean, my lord. Every time I see you, I feel so at ease.",
+      "You're here, my lord—I knew today would be a good day. Come over and sit with me.",
+      "The moment I see you, my lord, I just want to pour out everything on my heart."
+    ]
+  },
+  "xue-lingyun": {
+    "stranger": [
+      "Hello, I'm Xue Lingyun. I'm new here, so please take good care of me, my lord.",
+      "Good day, my lord. I'm looking for my needle. Have you seen it anywhere?",
+      "Nice to meet you. I spend most of my time sewing clothes, so I'm not much good at polite small talk."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord. Lovely weather today. Perfect for sitting down and doing a bit of sewing.",
+      "We meet again, my lord. I just finished sewing a little piece of cloth. Want to take a look?",
+      "Hello, my lord. I finally found my needle. It was stuck in my sleeve the whole time."
+    ],
+    "friend": [
+      "You came at just the right time, my lord. I just made tea. Sit down and have some with me.",
+      "Coming to see me again, my lord? I knew something good was going to happen today.",
+      "Hey, my lord, there's a little tear in your hem. Let me mend it real quick."
+    ],
+    "close": [
+      "My lord, you're finally here. I was sewing just now and found myself thinking about you.",
+      "Every time I see you, my lord, my heart feels warm, and I can even hold my needle steadier.",
+      "Sit down, my lord. I saved some sweets for you today on purpose, and no turning them down, okay?"
+    ]
+  },
+  "xun-cai": {
+    "stranger": [
+      "So you're the lord, huh? I'm Xun Cai. Fair warning up front: I'm not the easiest person to talk to.",
+      "Nice to meet you. I'm Xun Cai, a daughter of the Xun family. I've read a few books, and I've got a bit of a temper too.",
+      "Hold on a moment, my lord. I'd like to see what kind of person you are before I decide whether to chat more."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord! I just finished a scroll and was looking for someone to talk to.",
+      "We meet again. You look well today, so I won't pester you with questions.",
+      "Good morning, my lord. I've finally got your name down these past few days. That's progress, right?"
+    ],
+    "friend": [
+      "My lord's here! I knew the birds outside were extra chatty today. They were announcing you!",
+      "You finally made it! I was just playing chess against myself, and losing to myself is seriously embarrassing.",
+      "You look like you're in a good mood today, my lord. Come on, spill it. Any good news to share?"
+    ],
+    "close": [
+      "My lord, the moment you show up, I just relax. Even my shoulders drop without me noticing.",
+      "You're here! I've had two cups ready for a while now, and I even picked out the tea you like.",
+      "Seeing you puts me at ease. These days, thanks to you, I've had a place where I can just be myself."
+    ]
+  },
+  "yan-shi": {
+    "stranger": [
+      "So you're the lord, right? I'm Yan. Nice to meet you, and please take care of me.",
+      "Good day, my lord. My family name is Yan. Since we'll be working side by side from now on, I hope you'll look after me.",
+      "Oh, my lord's here. I'm still getting used to this place, so I thought I'd say hello first."
+    ],
+    "acquaint": [
+      "Oh, my lord, you're here! You look well today. I just happened to be taking a stroll around here.",
+      "We meet again, my lord. I've gotten much more used to this place now.",
+      "Morning, my lord. I've been settling in fine these past few days. Thanks for asking after me."
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just made some tea. Why don't you sit down and have a cup?",
+      "Oh my, my lord, you finally showed up! I was just wondering where you'd gone.",
+      "Hello, my lord! Anything new today? Come on, tell me all about it."
+    ],
+    "close": [
+      "My lord, I'm happy the moment you show up. What would you like to talk about first today?",
+      "Every time I see you, my lord, I feel at ease. At last I don't have to just stand off to the side.",
+      "You're here, my lord! Come in and sit down. I've saved up everything I wanted to tell you."
+    ]
+  },
+  "yin-furen": {
+    "stranger": [
+      "Good day, my lord. I'm Lady Yin, just arrived at the estate. I hope you'll look after me.",
+      "Busy again today, my lord? I was only passing by and wanted to say hello.",
+      "I'm still new here, so please forgive me if I get any of the customs wrong, my lord."
+    ],
+    "acquaint": [
+      "Good morning, my lord. I've slowly been getting used to life in the estate these past few days.",
+      "Running into you again, my lord! The weather's lovely. Are you out for a stroll?",
+      "Good day, my lord. Yan'er mentioned you just yesterday and said how kind you are."
+    ],
+    "friend": [
+      "You're here, my lord! Come sit down, I just made some hot tea.",
+      "You're looking well today, my lord. Did you sleep soundly last night?",
+      "Hello, my lord! Yan'er was just reciting his lessons. Would you like to listen?"
+    ],
+    "close": [
+      "Welcome back, my lord! I've been thinking of you all along. Come in and rest your feet.",
+      "Every time I see you, my lord, I feel at ease. You worked hard today, too.",
+      "You've come at just the right time, my lord. I just finished sewing a robe. Let me show you first."
+    ]
+  },
+  "yu-shi-goguryeo": {
+    "stranger": [
+      "You must be the new lord, right? I'm Lady Yu — just wanted to say hello first.",
+      "Nice to meet you, please take care of me. I know the palace rules well, so just tell me straight if you need anything.",
+      "Greetings, my lord. I don't say much, but I always stand firm where I'm supposed to stand."
+    ],
+    "acquaint": [
+      "Good to see you again, my lord. You're looking well today, and that puts my mind at ease too.",
+      "Oh, you're here? We know each other well enough by now — just tell me what you need, I'll remember it.",
+      "Good morning, my lord. I just happened to be passing by — what a coincidence running into you!"
+    ],
+    "friend": [
+      "My lord's here! I just finished brewing tea and was thinking you'd show up about now.",
+      "Hey, you look like you're in a great mood today, my lord. Any good news to share?",
+      "Perfect timing — I was just looking for someone to chat with. Sit with me for a bit, my lord?"
+    ],
+    "close": [
+      "You're back, my lord. I kept the lamp lit for you — come in and rest your feet.",
+      "I smile the moment I see you. Please don't laugh at me — I didn't expect it myself.",
+      "My lord, are you tired today? Come, sit down first — let me rub your shoulders a bit."
+    ]
+  },
+  "zhang-chang-pu": {
+    "stranger": [
+      "You must be my lord, right? I've heard so much about you. I'm Zhang Changpu — I look forward to working with you.",
+      "Nice to meet you. I'm not much of a talker, but I'm always careful with my work, so please don't worry, my lord.",
+      "Greetings, my lord. I've only just arrived here, so please bear with me if there's anything I don't know yet."
+    ],
+    "acquaint": [
+      "Oh, my lord, you're here. Lovely weather today — I was just tidying up around the house.",
+      "We meet again! Have you been busy lately, my lord? Don't wear yourself out.",
+      "Hello, my lord. I remember that matter you mentioned last time — I've actually made a bit of progress on it."
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just made some hot soup — come over and warm up.",
+      "I haven't seen you for a few days, and I was wondering if you'd been so busy you forgot to eat again.",
+      "Hello, my lord! You're looking well, so that puts my mind at ease."
+    ],
+    "close": [
+      "My lord, you're back! I've been waiting for you — I've reheated the meal three times already.",
+      "Seeing you safe is the only thing that settles my heart. Come in and sit down, quick.",
+      "My lord, is anything bothering you today? If it is, don't tough it out — just tell me."
+    ]
+  },
+  "zhao-furen-wu": {
+    "stranger": [
+      "Hello, I'm Lady Zhao. I get by with just a needle and thread. Pleased to meet you.",
+      "Nice to meet you. I'm in the middle of some embroidery, so please forgive me if I'm a bit rude.",
+      "So you're the lord? My embroidery isn't finished yet, I'm sorry about that."
+    ],
+    "acquaint": [
+      "Oh, my lord, you're here! I just finished a little stretch of river. Want to take a look?",
+      "We meet again. I'm still at my needlework, so please don't mind the fuss.",
+      "Good morning, my lord. I picked some nice thread colors today. Can you tell?"
+    ],
+    "friend": [
+      "My lord's here! Come, sit down. I made tea, and the embroidery frame can wait.",
+      "Why so early today? I haven't even threaded my needle yet!",
+      "The moment I see you I want to ask: that mountain last time, did it look right to you?"
+    ],
+    "close": [
+      "Welcome back, my lord! I knew your footsteps right away, and I even put my needle down.",
+      "You're finally here. I saved my favorite thread so you could pick the color.",
+      "Every time I see you, I feel as settled as if I'd just finished a whole picture."
+    ]
+  },
+  "zhen-jiang": {
+    "stranger": [
+      "Hello, I'm Zhen Jiang, the eldest sister of the Zhen family. I look forward to working with you.",
+      "Good day, my lord. I've only just arrived, so I'm still getting used to the place.",
+      "Nice to meet you. Let me go take a look at the granary and the sewing room first."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord. I just finished tidying the sewing room, so take your time looking around.",
+      "It's a lovely day, but remember to put on an extra layer before you head out, my lord.",
+      "Good to see you again. I just counted the granary stock, and everything's in order."
+    ],
+    "friend": [
+      "Perfect timing, my lord! I just brewed a pot of hot tea. Come sit with me for a bit.",
+      "You look a little tired. Take a break first, no need to rush into business.",
+      "Morning, my lord! I sewed two extra robes last night. I'll bring them over to you in a moment."
+    ],
+    "close": [
+      "You're back, my lord! I left the lamp on waiting for you. Come in and warm up.",
+      "The moment I see you, this place feels like home again.",
+      "What would you like to eat today? I had the kitchen prepare everything just the way you like it."
+    ]
+  },
+  "zou-shi": {
+    "stranger": [
+      "Nice to meet you, my lord. I'm Lady Zou. I'd just like to keep quiet and stay out of the way, so please bear with me.",
+      "Hello, my lord. I don't talk much, so if I ever say or do something rude, please just tell me.",
+      "Everything here is still new to me, so I'll watch from the side for now. I don't want to be any trouble to you, my lord."
+    ],
+    "acquaint": [
+      "Oh, you're here, my lord. You look in good spirits today. Did something good happen?",
+      "We meet again! I remember you like hot tea, my lord, and I happened to have a pot ready.",
+      "Good morning, my lord. I've been getting used to things these past few days. I'm not as nervous as I was at first."
+    ],
+    "friend": [
+      "Running into you today, my lord, feels like my luck just got better. Want to sit down and chat for a bit?",
+      "Good morning, my lord! I thought of that joke you told again last night, and I still can't stop smiling.",
+      "Seeing you puts me at ease, my lord. After being here a while, it really does start to feel like home."
+    ],
+    "close": [
+      "My lord, you're finally here! I've been staring at the door this whole time.",
+      "As long as you're here, my lord, I'm not afraid of anything. Please look after me today too.",
+      "The moment I see you, my lord, my whole day brightens up. Really, it does."
+    ]
   }
 }
