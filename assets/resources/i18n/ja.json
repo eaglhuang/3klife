@@ -1499,6 +1499,7 @@
   "ui.academy.flow.enroll.confirm": "入学",
   "ui.academy.flow.enroll.bias": "履修の重点：{0}",
   "ui.academy.flow.enroll.bias_none": "履修の重点：なし",
+  "ui.academy.flow.enroll.loading": "学府のデータを読み込み中です。しばらくお待ちください…",
   "ui.academy.flow.enroll.done": "{0} が{1}に入学。36ターンの修業が始まります",
   "ui.academy.flow.enroll.err.no_child": "先に子を選んでください",
   "ui.academy.flow.enroll.err.no_token": "今季の入学令を使い切りました。次の季の初めに1枚補充されます",
