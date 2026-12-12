@@ -21,6 +21,7 @@
   "battle.glyph.crit": "会",
   "battle.glyph.kin": "絆",
   "battle.glyph.summoned": "喚",
+  "battle.glyph.counter": "構",
   "battle.log.vitality_exhausted": "精力が尽きており、戦法を発動できません",
   "battle.log.ultimate_vitality_low": "{0}は精力不足のため、奥義を発動できません！",
   "battle.log.turbo_no_uses": "回数不足",

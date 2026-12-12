@@ -78,6 +78,7 @@ const NEW_KEYS = [
     'battle.glyph.crit',
     'battle.glyph.kin',
     'battle.glyph.summoned',
+    'battle.glyph.counter',
     'battle.log.vitality_exhausted',
     'battle.log.ultimate_vitality_low',
     'battle.troop_counter.cavalry_shield',

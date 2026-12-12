@@ -17,7 +17,7 @@ export type StatusIconKind =
   | 'stun' | 'rooted' | 'controlled' | 'poison' | 'burn' | 'weak' | 'fear' | 'slow' | 'no-shoot'
   | 'defense-down' | 'attack-down' | 'accuracy-down' | 'hp-down' | 'morale-down'
   | 'invincible' | 'shield' | 'attack-up' | 'defense-up' | 'hp-up' | 'morale-up'
-  | 'haste' | 'crit-up' | 'kin-aura' | 'summoned';
+  | 'haste' | 'crit-up' | 'kin-aura' | 'summoned' | 'counter-ready';
 
 export interface StatusIconDef {
   /** 圓底中央的單一中文字 */
@@ -55,6 +55,7 @@ export const STATUS_ICON_DEFS: Readonly<Record<StatusIconKind, StatusIconDef>> =
   'crit-up':       { glyph: '暴', isDebuff: false, order: 7 },
   'kin-aura':      { glyph: '義', isDebuff: false, order: 8 },
   'summoned':      { glyph: '召', isDebuff: false, order: 9 }, // PROG-2-10253：召喚物（doc_spec_1359 §4）
+  'counter-ready': { glyph: '反', isDebuff: false, order: 10 }, // 反擊待發（counterReactions 有剩餘觸發次數）
 };
 
 /** 頭頂最多同時顯示的圖示數；超過顯示「+N」 */
@@ -126,11 +127,13 @@ export interface UnitStatusContext {
   duelVictory: { critBonus: number; remainingTurns: number } | null;
   /** 被挾天子令控制 */
   controlled: { turnsLeft: number } | null;
+  /** 反擊待發（BattleState.counterReactions）：剩餘觸發次數 > 0 才顯示 */
+  counterReaction?: { remainingTriggers: number } | null;
 }
 
 /** 空來源：沒有任何狀態 */
 export function emptyStatusContext(): UnitStatusContext {
-  return { effects: [], dot: null, burn: null, teamAura: null, massDebuff: null, selfBurst: null, duelVictory: null, controlled: null };
+  return { effects: [], dot: null, burn: null, teamAura: null, massDebuff: null, selfBurst: null, duelVictory: null, controlled: null, counterReaction: null };
 }
 
 /** 比較順序：減益在前；同類依 order */
@@ -191,6 +194,8 @@ export function computeUnitStatusIcons(unit: UnitStatusSource, ctx: UnitStatusCo
   if (ctx.dot && ctx.dot.remainingTurns > 0) add('poison', ctx.dot.remainingTurns);
   if (ctx.burn && ctx.burn.remainingTurns > 0) add('burn', ctx.burn.remainingTurns, ctx.burn.stacks ?? null);
   if (ctx.controlled && ctx.controlled.turnsLeft > 0) add('controlled', ctx.controlled.turnsLeft);
+  // 反擊待發：只讀取 counterReactions，不改反擊規則；永久（無回合概念）
+  if (ctx.counterReaction && ctx.counterReaction.remainingTriggers > 0) add('counter-ready', null);
 
   // 4) 全隊增益 aura
   const aura = ctx.teamAura;
@@ -259,6 +264,7 @@ export interface StatusStateLike {
   selfBursts?: ReadonlyMap<string, UnitStatusContext['selfBurst']>;
   duelVictoryBuffs?: ReadonlyMap<string, UnitStatusContext['duelVictory']>;
   controlledUnits?: ReadonlyMap<string, { turnsLeft: number }>;
+  counterReactions?: ReadonlyMap<string, { remainingTriggers: number }>;
 }
 
 export function buildUnitStatusContext(
@@ -276,5 +282,6 @@ export function buildUnitStatusContext(
     selfBurst: state.selfBursts?.get(unit.faction) ?? null,
     duelVictory: state.duelVictoryBuffs?.get(unit.faction) ?? null,
     controlled: state.controlledUnits?.get(unit.id) ?? null,
+    counterReaction: state.counterReactions?.get(unit.id) ?? null,
   };
 }
