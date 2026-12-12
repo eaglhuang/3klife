@@ -419,6 +419,8 @@
   "battle.duel.challenge.hint": "Accept to settle it in battle; declining halves the whole army's attack and HP.",
   "battle.duel.challenge.accept": "Accept",
   "battle.duel.challenge.reject": "Decline",
+  "battle.duel.skip": "Skip",
+  "battle.duel.log.panel_failed": "The duel invitation could not be shown; the duel was accepted automatically",
   "battle.log.turn_start": "Turn {0} begins, supplies {1}",
   "battle.log.restart": "Restarted: turn {0}, supplies {1}",
   "battle.tutorial.turn_limit": "Tutorial battle lasts up to {0} turns; if we hold to the end, the enemy withdraws and we win. You can also retreat anytime.",
