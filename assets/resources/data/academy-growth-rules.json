@@ -6,10 +6,11 @@
     "min": 0,
     "max": 100,
     "tiers": [
-      { "id": "EXCELLENT", "label": "絕佳", "minMood": 80, "gainPct": 120 },
-      { "id": "GOOD", "label": "良好", "minMood": 60, "gainPct": 110 },
+      { "id": "EXCELLENT", "label": "絕好調", "minMood": 80, "gainPct": 118 },
+      { "id": "GOOD", "label": "好調", "minMood": 60, "gainPct": 110 },
       { "id": "NORMAL", "label": "普通", "minMood": 30, "gainPct": 100 },
-      { "id": "LOW", "label": "低落", "minMood": 0, "gainPct": 85 }
+      { "id": "LOW", "label": "不調", "minMood": 10, "gainPct": 92 },
+      { "id": "VERY_LOW", "label": "絕不調", "minMood": 0, "gainPct": 85 }
     ],
     "trainSuccessDelta": 3,
     "trainFailDelta": -6,
