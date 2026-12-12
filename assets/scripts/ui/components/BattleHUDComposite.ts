@@ -151,6 +151,7 @@ export class BattleHUDComposite extends CompositePanel {
 
     private _hideForSceneLeave(): void {
         this._sceneLeaving = true;
+        if (this._defenseBarNode?.isValid) Tween.stopAllByTarget(this._defenseBarNode);
         this.node.active = false;
     }
 

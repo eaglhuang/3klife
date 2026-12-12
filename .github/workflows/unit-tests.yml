@@ -24,6 +24,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      # i18n 閘門（重複 zhTW 警告、翻譯權限檢查）要和 master 比對；只抓 master 一層，不拉全歷史。
+      - name: Fetch base branch for i18n gates
+        run: |
+          git fetch --no-tags --depth=2 origin ${{ github.sha }}
+          git fetch --no-tags --depth=1 origin master:refs/remotes/origin/master
+
       - name: Setup Node
         uses: actions/setup-node@v6
         with:

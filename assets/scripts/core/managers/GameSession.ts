@@ -514,6 +514,10 @@ import {
     recoverVitalityOneSeason,
     settleBattle,
 } from '../systems/BattleRoster';
+import { buildAllyAidWorldEvent, allyAidStageFromNewsKey, type AllyAidEventStage } from '../systems/diplomacy/AllyAidWorldEvents';
+import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidSettleOutcome, type AidSettleResult, type AidWorldRelations } from '../systems/diplomacy/AllyAidFlow';
+import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave, type AllyAidTuning } from '../systems/AllyAidDecision';
+import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
 
 /** 倉庫擴容次數的庫存標記道具 id（PROG-2-1103） */
@@ -1824,7 +1828,20 @@ export class GameSession implements AcademyRecordPort {
             return null;
         }
         // 帶年度累計的新快照走結算入口（祈禱→評級→師恩→因子，重入安全）；舊存檔維持直接結業（PROG-2-11505）
-        const settled = usesGraduationSettle(snapshot) ? settleAcademyGraduation(general, snapshot, buildGraduationSettleInput(snapshot)) : null;
+        // 父母因子傳承：來源取父母武將的結業因子與世代表；承姓出身欄位一併帶進，結算後存回子嗣
+        const sources = [(general as { fatherId?: string }).fatherId, (general as { motherId?: string }).motherId].flatMap((pid) => {
+            const parent = pid ? this._roster.getAll().find((g) => g.id === pid) : undefined;
+            return parent ? [{ sourceId: parent.id, factors: parent.academyGraduationFactors, generations: parent.academyFactorGenerations }] : [];
+        });
+        const useSettle = usesGraduationSettle(snapshot);
+        const settleInput = useSettle ? buildGraduationSettleInput(snapshot) : null;
+        if (settleInput && sources.length > 0) {
+            settleInput.inheritance = {
+                rootSeedHex: general.id, sources,
+                surnameFromId: general.surnameFromId, surnameOriginId: general.surnameOriginId, primaryOriginId: general.primaryOriginId,
+            };
+        }
+        const settled = settleInput ? settleAcademyGraduation(general, snapshot, settleInput) : null;
         const applied = settled ? settled.factors.graduation : applyAcademyGraduation(general, snapshot, { tacticsGrantedBySkillApi: true, greenCandidates: snapshot.academyHintCandidates });
         // 先授予戰法：失敗就整個結業不前進（名冊、紀錄都沒動）
         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`);
@@ -1838,6 +1855,7 @@ export class GameSession implements AcademyRecordPort {
             graduationRating: applied.grade,
             graduatedSeason: this._clock.state.totalSeasonsElapsed,
             // 師恩存武將身上（道場傳承資料），結業清學府紀錄後仍在
+            ...(settled?.snapshot.factorGenerations ? { academyFactorGenerations: settled.snapshot.factorGenerations } : {}),
             ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
         } as GeneralConfig;
         // 結算後的快照與步驟交呼叫端（畫面逐步演出）；學府紀錄結業後本來就清，不回寫
@@ -2415,6 +2433,61 @@ export class GameSession implements AcademyRecordPort {
     public setGroceryMarket(save: GroceryMarketSave): void {
         this._groceryMarket = save;
         if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 盟軍援兵天下層存檔（規格 §5.8）：冷卻、請援次數、盟友來請、歷史；空狀態不寫，舊檔缺值補預設 */
+    private _allyAid: AllyAidSave = createDefaultAllyAidSave();
+
+    public get allyAid(): AllyAidSave { return this._allyAid; }
+
+    /** 寫入盟軍援兵存檔；有自動存檔就存一次 */
+    public setAllyAid(save: AllyAidSave): void {
+        this._allyAid = save;
+        if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 把一筆盟軍援兵事件記進季事件總線（邀請、拒絕等不改存檔的階段）；回傳入列事件 */
+    public recordAllyAidEvent(stage: AllyAidEventStage, nationId: string, generalName?: string): WorldEvent[] {
+        return this._pushWorldEvents([buildAllyAidWorldEvent({
+            stage,
+            season: this._clock.state.totalSeasonsElapsed,
+            nationId,
+            nationName: nationDef(nationId)?.name ?? nationId,
+            ...(generalName !== undefined ? { generalName } : {}),
+        })]);
+    }
+
+    /**
+     * 盟友答應、戰鬥正式開始：寫入武將冷卻（commitAidStart，§5.5）並記「答應」「冷卻」事件。
+     * 冷卻中或盟友兵力太薄回 ok=false，不改存檔、不記事件。
+     */
+    public commitAllyAid(battleId: string, nationId: string, generalId: string, generalName: string, nationTroops: number): { ok: boolean; reason?: 'cooldown' | 'troops_thin' } {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const aidTuning = allyAidTuningData as unknown as AllyAidTuning;
+        const result = commitAidStart(this._allyAid, battleId, nationId, generalId, season, { nationTroops, aidTuning, flowTuning: loadAllyAidFlowTuning() });
+        if (!result.ok) return { ok: false, reason: result.reason };
+        this._allyAid = result.allyAid;
+        this._pushWorldEvents([
+            buildAllyAidWorldEvent({ stage: 'accept', season, nationId, nationName: nationDef(nationId)?.name ?? nationId, generalName }),
+            buildAllyAidWorldEvent({ stage: 'cooldown', season, nationId, nationName: nationDef(nationId)?.name ?? nationId, generalName, cooldownUntilSeason: season + aidTuning.cooldownSeasons }),
+        ]);
+        if (this._autoSave && this._save) void this.save();
+        return { ok: true };
+    }
+
+    /** 戰後結算（§6）：更新存檔（冷卻、休養、歷史），並把到場、撤退、休養、被拖累記進事件；回傳邦交變化給呼叫端套用 */
+    public settleAllyAidBattle(outcome: AidSettleOutcome, world: AidWorldRelations, generalName: string): AidSettleResult {
+        const result = settleAid(this._allyAid, world, outcome, { aidTuning: allyAidTuningData as unknown as AllyAidTuning, flowTuning: loadAllyAidFlowTuning() });
+        this._allyAid = result.allyAid;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const nationName = nationDef(outcome.nationId)?.name ?? outcome.nationId;
+        const inputs = result.newsKeys.flatMap((key) => {
+            const stage = allyAidStageFromNewsKey(key);
+            return stage ? [buildAllyAidWorldEvent({ stage, season, nationId: outcome.nationId, nationName, generalName })] : [];
+        });
+        this._pushWorldEvents(inputs);
+        if (this._autoSave && this._save) void this.save();
+        return result;
     }
 
     /** 人員占用宿主：ServiceLoader 把它掛到本機 API 的 occupancy.* 命令 */
@@ -3977,6 +4050,7 @@ export class GameSession implements AcademyRecordPort {
         this._practiceQuota = emptyPracticeQuota();
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
+        this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
         this._inventoryRecords = [];
@@ -9545,6 +9619,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
             ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
+            ...(isAllyAidSaveEmpty(this._allyAid) ? {} : { allyAid: JSON.parse(JSON.stringify(this._allyAid)) as AllyAidSave }),
             ...(this._groceryMarket.log.length > 0 || Object.keys(this._groceryMarket.prevPrice).length > 0 ? { groceryMarket: this._groceryMarket } : {}),
         };
     }
@@ -9780,6 +9855,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
         this._groceryMarket = normalizeGroceryMarket(snapshot.groceryMarket);
+        this._allyAid = normalizeAllyAidSave(snapshot.allyAid, (allyAidTuningData as { historyLimit: number }).historyLimit).save;
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);

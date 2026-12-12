@@ -846,6 +846,17 @@ export class BattleUIBridge {
     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
 
+  /** QA 掛鉤：展開／收起戰功清單（沒有題目時回 false） */
+  public qaSetFeatsOpen(open: boolean): boolean {
+    return this._feats ? this._feats.qaSetOpen(open) : false;
+  }
+
+  /** QA 掛鉤：寫一行戰報 */
+  public qaAppendLog(text: string): boolean {
+    this.appendLog(text);
+    return true;
+  }
+
   public appendLog(raw: string): void {
     // 固定戰報（英靈附體、條件未達、撤退失敗等 shared／runtime 常數）統一換成 i18n 譯文
     const text = fixedLineText(raw);

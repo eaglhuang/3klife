@@ -7,12 +7,15 @@ import { assert, TestSuite } from './TestRunner';
 import { AcademyFrozenError, GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
-import { GameAcademySaveStore, isAcademyRecordActive, normalizeAcademyRecord, normalizeAcademySnapshotP2, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
+import { GameAcademySaveStore, isAcademyRecordActive, normalizeAcademyRecord, normalizeAcademySnapshotP2, capAcademySnapshotGrowth, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { AcademyAntiSLManager, AcademyStorageError } from '../assets/scripts/core/systems/nurture/AcademyAntiSLManager';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
-import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import { isOnboardingFinished, pickOnboardingHint, skipOnboarding } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
+import aptitudeJson from '../assets/resources/data/academy-aptitude.json';
+import { previewAcademyTrain } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { attachLegacySupport } from '../assets/scripts/core/systems/GenerationalLegacy';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const CHILD = { id: 'child-a', name: '少主', age: 16, str: 30, lea: 30, int: 30, pol: 30, cha: 30 } as unknown as GeneralConfig;
@@ -152,6 +155,71 @@ export function createGameAcademySaveStoreSuite(): TestSuite {
         assert.equals(JSON.stringify(skipOnboarding()), JSON.stringify(ok.onboardingDone), '缺欄位補成全部已完成');
         assert.isTrue(isOnboardingFinished(ok.onboardingDone));
         assert.equals(null, pickOnboardingHint({ turn: 1, onboardingDone: ok.onboardingDone, snapshot: { energy: 1, maxEnergy: 10 } }));
+    });
+
+    suite.test('peek 不拷貝、read 深拷貝；AntiSL 走 peek 後行為與存檔內容不變', () => {
+        const session = makeSession(new MemoryStorageAdapter());
+        const store = new GameAcademySaveStore(session);
+        const manager = new AcademyAntiSLManager(store, YINGCHUAN_GIMMICK);
+        manager.begin(freshSnapshot());
+        assert.isTrue(store.peek() === session.getAcademyRecord(), 'peek 回傳同一份參照');
+        const copy = store.read()!;
+        assert.isTrue(copy !== session.getAcademyRecord() && copy.committed !== session.getAcademyRecord()!.committed, 'read 是深拷貝');
+        manager.commit({ actionType: 'REST' });
+        const rec = session.academyRecord!;
+        assert.equals(2, rec.committed.currentTurn);
+        assert.equals(1, rec.before!.currentTurn);
+        assert.isTrue(rec.before !== rec.committed, 'before 與 committed 不共用物件');
+        const r = manager.recover()!;
+        assert.isTrue(r.snapshot !== session.getAcademyRecord()!.committed, 'recover 回傳的快照是複本');
+    });
+
+    suite.test('存檔上限裁切：原地一趟完成，保護紀錄保留、順序不變、剔最舊一般紀錄', () => {
+        const snap = freshSnapshot();
+        const mk = (i: number, kind: string) => ({ turn: i, title: `t${i}`, kind, description: 'd' } as never);
+        snap.chronicles = [mk(1, 'GRADUATION'), ...Array.from({ length: 205 }, (_, i) => mk(i + 2, 'TRAIN_OK'))];
+        const arr = snap.chronicles;
+        capAcademySnapshotGrowth(snap);
+        assert.isTrue(snap.chronicles === arr, '原地修改');
+        assert.equals(200, snap.chronicles.length);
+        assert.equals('GRADUATION', (snap.chronicles[0] as { kind?: string }).kind);
+        assert.equals(8, snap.chronicles[1].turn);
+        // 全是保護類別且超量：剔最舊的
+        const all = freshSnapshot();
+        all.chronicles = Array.from({ length: 203 }, (_, i) => mk(i + 1, 'GRADUATION'));
+        capAcademySnapshotGrowth(all);
+        assert.equals(200, all.chronicles.length);
+        assert.equals(4, all.chronicles[0].turn);
+    });
+
+    suite.test('舊檔沒有 aptitudeEnabled：讀入補 false；新入學快照記下當時旗標；旗標之後開啟不影響舊局', () => {
+        const old = JSON.parse(JSON.stringify(freshSnapshot())) as Record<string, unknown>;
+        delete old.aptitudeEnabled;
+        old.aptitude = { int: 'S' };
+        const loaded = normalizeAcademySnapshotP2(old as unknown as AcademyStateSnapshot);
+        assert.equals(false, loaded.aptitudeEnabled);
+        assert.equals(false, freshSnapshot().aptitudeEnabled);
+        const rules = aptitudeJson as unknown as { enabled?: boolean };
+        const prev = rules.enabled;
+        rules.enabled = true;
+        try {
+            const none = { ...loaded, aptitude: undefined };
+            assert.equals(previewAcademyTrain(none, 'int', 100).gain, previewAcademyTrain(loaded, 'int', 100).gain);
+            const newGame = freshSnapshot();
+            assert.equals(true, newGame.aptitudeEnabled);
+            const s = { ...newGame, aptitude: { int: 'S' as const } };
+            assert.isTrue(previewAcademyTrain(s, 'int', 100).gain >= previewAcademyTrain({ ...s, aptitude: undefined }, 'int', 100).gain);
+        } finally { rules.enabled = prev; }
+    });
+
+    suite.test('先祖傳承掛載改淺拷貝：輸入快照不被改動、結果掛上 legacySupport', () => {
+        const base = freshSnapshot();
+        const before = JSON.stringify(base);
+        const out = attachLegacySupport(base, [{ statBonusPct: { str: 10 }, inherentTraitId: 'T1' } as never]);
+        assert.equals(before, JSON.stringify(base));
+        assert.equals(10, out.legacySupport!.statBonusPct.str);
+        assert.equals('T1', out.legacySupport!.traitSeeds.join(','));
+        assert.isTrue(out.legacySupport !== base.legacySupport);
     });
 
     suite.test('引導 onboardingDone：跳過引導的狀態存檔再讀檔仍是跳過，之後不再出現', async () => {

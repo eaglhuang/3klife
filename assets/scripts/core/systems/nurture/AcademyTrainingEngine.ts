@@ -23,7 +23,7 @@ import {
     type AcademyCourseStation,
 } from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
-import { applyAptitudeGain, aptitudeGainCeiling, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
+import { applyAptitudeGain, aptitudeGainCeiling, isAcademyAptitudeEnabled, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
@@ -76,6 +76,7 @@ import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
+import { findHiddenEvents } from './AcademyHiddenEvent';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
@@ -181,6 +182,8 @@ export interface AcademyAdmission {
     termThemes?: boolean;
     /** 這一局開賭一把事件（每季至多一則，二選一）；缺值＝不開 */
     gamble?: boolean;
+    /** 這一局開隱藏事件（條件成立時悄悄加成並報喜）；缺值＝不開，實際還要 academy-hidden-events.json 的旗標開啟 */
+    hiddenEvents?: boolean;
     /** 這一局開頓悟（訓練時低機率爆發，當次成長加倍）；缺值＝不開 */
     breakthrough?: boolean;
 }
@@ -245,12 +248,14 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         ...(admission.termThemes ? termThemeFieldsFor(deriveInheritSeedHex(seed), admission.academyId, 0, []) : {}),
         ...(admission.gamble ? { gambleBigWinCount: 0, gambleDoneIds: [], gambleSeasonsDrawn: [] } : {}),
         ...(admission.breakthrough ? { breakthroughCount: 0 } : {}),
+        ...(admission.hiddenEvents ? { hiddenEventSeenIds: [], hiddenEventLast: null } : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
         childOrigin: admission.childOrigin ?? null,
         // 五維適性：入學時依快照種子固定；admission 指定了就用指定值（出身等來源）
         aptitude: admission.aptitude ?? rollAcademyAptitude(seed),
+        aptitudeEnabled: isAcademyAptitudeEnabled(),
         ...(admission.childAge !== undefined ? { childAge: admission.childAge } : {}),
         knowledgeLedger: earnKnowledge(createKnowledgeLedger(), 'course', ACADEMY_SKILL_POINT_CONFIG.startingPoints, { refId: 'starting-points' }).ledger,
         academyPointsMigrated: true,
@@ -801,11 +806,13 @@ function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademySt
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
     const baseGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
     // 五維適性：擅長的維度成長高、不擅長的低；快照沒有適性欄位（舊存檔）時原值不變
-    const rawGain = applyAptitudeGain(baseGain, state.aptitude, target);
+    // 入學時適性關著的局（含舊檔）之後旗標再開也不生效：aptitudeEnabled 明確為 false 就當沒有適性
+    const aptitude = state.aptitudeEnabled === false ? undefined : state.aptitude;
+    const rawGain = applyAptitudeGain(baseGain, aptitude, target);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
     const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
     // 適性疊上學堂等倍率後的總封頂（不分適性等級）；頓悟與校訓加成也以同一個 ceiling 封頂
-    const ceiling = aptitudeGainCeiling(baseGain, state.aptitude);
+    const ceiling = aptitudeGainCeiling(baseGain, aptitude);
     return { gain: Math.min(applyInjuryAndSummerCamp(state, target, facilityGain), ceiling), ceiling };
 }
 
@@ -1125,6 +1132,7 @@ function applyTalentAwakenEffect(state: AcademyStateSnapshot, trainByStat: Parti
 }
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
+    applyHiddenEvent(state);
     // 期中考評與弱冠的回合以 JSON midtermGoal.turn／comingOfAgeTurn 為準
     const scheduled = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
     // 舊三學年制存檔已發生過的期中／弱冠不再重掛（PROG-2-11568）
@@ -1145,6 +1153,30 @@ function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicR
     if (gambleDue !== null && drawGambleEvent(state, gambleDue, rng)) return;
     state.pendingInterrupt = null;
     state.interruptOptions = [];
+}
+
+/**
+ * 隱藏事件（學府深度稽核第 2 項）：每回合結算時比對條件，成立就把第一則的五維加成寫進來，
+ * 記進已見清單並留下 hiddenEventLast 供畫面報喜；不掛打斷點。這局沒開或設定旗標關閉時什麼都不做。
+ * 勁敵落敗次數＝見過勁敵的總次數減去勝場；外出次數＝已外出的季數。
+ */
+function applyHiddenEvent(state: AcademyStateSnapshot): void {
+    if (state.hiddenEventSeenIds === undefined) return;
+    const meets = Object.values(state.rivalRecords ?? {}).reduce((sum, r) => sum + (r.meetCount ?? 0), 0);
+    const [event] = findHiddenEvents({
+        origin: state.childOrigin ?? undefined,
+        stats: state.stats,
+        round: state.currentTurn,
+        rivalLosses: Math.max(0, meets - (state.rivalWinTurns?.length ?? 0)),
+        outingCount: state.outingUsedSeasons?.length ?? 0,
+    }, state.hiddenEventSeenIds);
+    if (!event) return;
+    for (const key of ACADEMY_STAT_KEYS) {
+        const delta = event.statDelta[key] ?? 0;
+        if (delta !== 0) addAcademyStatCapped(state.stats, key, delta);
+    }
+    state.hiddenEventSeenIds = [...state.hiddenEventSeenIds, event.id];
+    state.hiddenEventLast = { id: event.id, turn: state.currentTurn };
 }
 
 /** 賭一把的抽選回合：季首 + 2（回合 3、12、21、30）；不撞季事件（+4）、校內事件（+6）與期中、弱冠 */
