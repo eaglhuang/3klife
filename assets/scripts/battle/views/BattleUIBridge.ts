@@ -21,6 +21,7 @@ import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
+import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { attachEnemyTurnNotices } from './EnemyTurnNotices';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
@@ -540,6 +541,7 @@ export class BattleUIBridge {
     this.duelOutcomes = [];
     this.generalCaptures = [];
     this.ultCutin.resetBattle();
+    clearPendingComboUltimate();
     this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
     this.ultCutin.prefetch(this.ctx.pg?.id);
@@ -1498,6 +1500,7 @@ export class BattleUIBridge {
     // 奧義：先播武將的漫畫分鏡 cut-in（戰場暫停；沒有專屬分鏡圖的武將播「暫代圖 待替換」），播完（或玩家點擊跳過）才接奧義特效。
     // 走戰鬥動畫佇列並插隊到最前：回合推進會等佇列清空，敵方奧義也走同一條（PROG-2-9352）
     if (data.sourceType === SkillSourceType.Ultimate) {
+      const combo = takePendingComboUltimate(); // 組合奧義：全屏演出 ≤1.4 秒（PROG-2-11957）；不論有沒有播 cut-in 都取走，避免殘留
       const general = data.faction === Faction.Player ? this.ctx.pg : this.ctx.eg;
       const generalId = general?.id;
       const hud = this.ctx.hud;
@@ -1508,7 +1511,7 @@ export class BattleUIBridge {
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
           try {
-            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null });
+            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
           } finally {
             this.ctx.isUltCutinActive = false;
           }
