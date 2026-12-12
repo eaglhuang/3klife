@@ -11,8 +11,19 @@ import { COOKING_ENTRY } from './games/CookingPlay';
 import { FISH_ENTRY } from './games/FishingPlay';
 import { SMITH_ENTRY } from './games/SmithingPlay';
 import { TEA_ENTRY } from './games/TeaBrewPlay';
+import { WEAVE_ENTRY } from './games/WeavingPlay';
+import { SAW_ENTRY } from './games/CarpentryPlay';
+import { CARVE_ENTRY } from './games/CarvingPlay';
+import { DYE_ENTRY } from './games/DyeingPlay';
+import { POT_ENTRY } from './games/PotteryPlay';
+import { ROPE_ENTRY } from './games/RopePlay';
+import { JADE_ENTRY } from './games/JadeCarvingPlay';
+import { PAPER_ENTRY } from './games/PaperPlay';
 
-const ENTRIES: readonly SkillPlayEntry[] = [TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY];
+const ENTRIES: readonly SkillPlayEntry[] = [
+    TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
+    WEAVE_ENTRY, SAW_ENTRY, CARVE_ENTRY, DYE_ENTRY, POT_ENTRY, ROPE_ENTRY, JADE_ENTRY, PAPER_ENTRY,
+];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 
 export function findSkillPlay(skillId: string | null | undefined): SkillPlayEntry | null {
