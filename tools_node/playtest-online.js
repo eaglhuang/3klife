@@ -655,6 +655,58 @@ async function main() {
     };
 
     /**
+     * 清除擋路彈窗：每一步開始前呼叫（見 step），避免上一步留下的彈窗擋住輸入。
+     * 1. 已知彈窗：季度事件（先點 A 撥款，被擋或點不到改點 B）、三國小報 SeasonNewsPopup（點一下收起）。
+     * 2. 通用：其他作用中的 Popup／Dialog／Modal 節點，底下有關閉鈕（BtnClose／CloseButton／BtnOk／BtnConfirm）、
+     *    選項鈕（Option0）或文字為「知道了／關閉／確定／確認／好／X」的按鈕，就點掉。
+     * 每點掉一個寫一行 log。最多 6 輪，本輪沒有可點的就停。
+     * 不碰的已知畫面（任務詳情、門客信箱、武將下拉）由各步驟自己開關，這裡不收。
+     */
+    const BLOCKING_POPUP_RULES = [
+        { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
+        { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+    ];
+    const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
+    const GENERIC_CLOSE_TEXT_RE = '^\\s*(知道了|關閉|確定|確認|好|[Xx×])\\s*$';
+    const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    async function clearBlockingPopups(tag) {
+        const cleared = [];
+        for (let round = 0; round < 6 && page; round++) {
+            let hit = null;
+            for (const rule of BLOCKING_POPUP_RULES) {
+                for (const spec of rule.specs) {
+                    const clicked = await rm.tryClick(spec);
+                    if (clicked) { hit = { kind: rule.kind, click: clicked }; break; }
+                }
+                if (hit) break;
+            }
+            if (!hit) {
+                const hosts = await page.evaluate((re) => window.__pt.activeNodeNames(re), GENERIC_POPUP_NAME_RE).catch(() => []);
+                for (const host of Array.from(new Set(hosts))) {
+                    const under = `^${escapeRegex(host)}$`;
+                    const specs = [
+                        { name: '^(BtnClose|CloseButton|BtnOk|BtnConfirm)$', under, button: true },
+                        { name: '^Option0$', under },
+                        { name: '.*', text: GENERIC_CLOSE_TEXT_RE, under, button: true },
+                    ];
+                    for (const spec of specs) {
+                        const clicked = await rm.tryClick(spec);
+                        if (clicked) { hit = { kind: `popup:${host}`, click: clicked }; break; }
+                    }
+                    if (hit) break;
+                }
+            }
+            if (!hit) break;
+            cleared.push(hit);
+            console.log(`[playtest] 清除擋路彈窗（${tag}）：${hit.kind}，點 ${hit.click}`);
+            await delay(800);
+        }
+        // 清除過程中被擋住的紀錄不算這一步的失敗原因
+        rm.takeBlocked();
+        return cleared;
+    }
+
+    /**
      * 執行一步：記錄耗時、截圖、期間的 console error／pageerror。
      * fn 回傳 detail 物件（併入報告）；丟錯即失敗。
      */
@@ -684,6 +736,8 @@ async function main() {
         if (perfProbe) await perfProbe.begin().catch(() => {});
         rm.takeBlocked(); // 清掉前一步殘留的「被擋住」紀錄
         if (await ensurePageAlive(`步驟 ${name} 開始前頁面已失效`)) rec.detail.pageRecovered = true;
+        const clearedPopups = await clearBlockingPopups(name).catch((e) => { console.log(`[playtest] 清除擋路彈窗失敗（${name}）：${String(e && e.message).split('\n')[0]}`); return []; });
+        if (clearedPopups.length) rec.detail.clearedPopups = clearedPopups.map((c) => c.kind);
         try {
             const detail = await fn(rec);
             if (detail) Object.assign(rec.detail, detail);

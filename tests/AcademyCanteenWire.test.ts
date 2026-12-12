@@ -15,6 +15,13 @@ function snap(over: Record<string, unknown> = {}): AcademyStateSnapshot {
 export function createAcademyCanteenWireSuite(): TestSuite {
     const suite = new TestSuite('AcademyCanteenWire (食堂接線 PROG-2-11820)');
 
+    suite.test('精力已超過上限時吃菜不會掉精力', () => {
+        for (let turn = 1; turn <= 36; turn++) {
+            const r = eatCanteenDish(snap({ currentTurn: turn, energy: 120, energyMax: 100 }));
+            assert.isTrue(r !== null && r.snapshot.energy >= 120, `第 ${turn} 回合精力不可下降`);
+        }
+    });
+
     suite.test('季節隨回合輪替：第 1 回合春、第 10 回合夏、第 19 回合秋、第 28 回合冬', () => {
         assert.equals('spring', canteenSeasonOfTurn(1));
         assert.equals('summer', canteenSeasonOfTurn(10));

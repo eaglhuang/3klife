@@ -110,12 +110,17 @@ export function pickAcademyRunRecapClosing(
 }
 
 function fill(template: string, vars: Readonly<Record<string, string>>): string {
-    return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? vars[key] : whole));
+    return template.replace(/\{(\w+)\}/g, (whole, key: string) => {
+        if (key in vars) return vars[key];
+        console.warn(`[AcademyRunRecap] 台詞缺少代入值 {${key}}，已略過`);
+        return '';
+    });
 }
 
 function achievementNameOf(id: string, lang: AcademyRecapLang): string {
     const entry = ACHIEVEMENT_NAMES.find((a) => a.id === id);
-    return entry ? entry.name[lang] : id;
+    if (!entry) return '';
+    return entry.name[lang] || entry.name['zh-TW'];
 }
 
 /**
@@ -149,7 +154,12 @@ export function buildRunRecap(
             : config.mentor.none[lang];
 
     const achievementLine = (() => {
-        const ids = input.achievementIds;
+        // 不認得的成就 id 不顯示給玩家看（原樣的 id 字串很突兀），略過並警告
+        const ids = input.achievementIds.filter((id) => {
+            const known = ACHIEVEMENT_NAMES.some((a) => a.id === id);
+            if (!known) console.warn(`[AcademyRunRecap] 未知成就 id：${id}，已略過`);
+            return known;
+        });
         if (ids.length === 0) return config.achievement.none[lang];
         const first = achievementNameOf(ids[0], lang);
         if (ids.length === 1) return fill(config.achievement.one[lang], { achievement: first });

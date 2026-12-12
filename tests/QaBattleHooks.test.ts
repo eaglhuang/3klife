@@ -1,0 +1,98 @@
+/**
+ * QaBattleHooks.test.ts — qaBattle 專用戰場 QA 掛鉤（PROG-2-11842）
+ *
+ * 鎖住：非 QA 模式完全不掛（不碰 target）；QA 模式掛齊六個；預設陣容含雙方騎兵；
+ * 參數整理不丟例外；掛鉤只轉呼叫場景實作。
+ */
+import { assert, TestSuite } from './TestRunner';
+import {
+    QA_BATTLE_HOOK_NAMES,
+    QA_DEFAULT_ARMY,
+    installQaBattleHooks,
+    isQaBattleSearch,
+    normalizeQaArmyPlan,
+    normalizeQaHitStyle,
+    type QaBattleHookHandlers,
+} from '../assets/scripts/core/systems/QaBattleHooks';
+
+function makeHandlers(calls: string[]): QaBattleHookHandlers {
+    let serial = 0;
+    return {
+        spawnTroop: (faction, troop, lane, depth) => { calls.push(`spawn:${faction}:${troop}:${lane}:${depth}`); return `${faction}-${troop}-${++serial}`; },
+        listUnits: () => { calls.push('list'); return []; },
+        castUltimate: (generalId, faction, effectKey) => { calls.push(`ult:${generalId}:${faction}:${effectKey ?? ''}`); return effectKey ?? `battle_ult_${generalId}`; },
+        hitUnit: (unitId, style) => { calls.push(`hit:${unitId}:${style}`); return true; },
+        killUnit: (unitId) => { calls.push(`kill:${unitId}`); return true; },
+        castUnit: (unitId) => { calls.push(`cast:${unitId}`); return true; },
+    };
+}
+
+export function createQaBattleHooksSuite(): TestSuite {
+    const suite = new TestSuite('QaBattleHooks');
+
+    suite.test('非 qaBattle 模式：一個都不掛，target 完全沒被碰', () => {
+        for (const search of ['', '?', '?qaBattle=0', '?qaBattle=false', '?qaSlow=0.5', '?previewMode=true', null, undefined]) {
+            const target: Record<string, unknown> = {};
+            const calls: string[] = [];
+            const installed = installQaBattleHooks(target, search, makeHandlers(calls));
+            assert.equals(0, installed.length);
+            assert.equals(0, Object.keys(target).length);
+            assert.equals(0, calls.length);
+        }
+        assert.equals(false, isQaBattleSearch('?qaBattle=2'));
+    });
+
+    suite.test('qaBattle=1／true：六個掛鉤全掛上', () => {
+        for (const search of ['?qaBattle=1', '?foo=1&qaBattle=true']) {
+            const target: Record<string, unknown> = {};
+            const installed = installQaBattleHooks(target, search, makeHandlers([]));
+            assert.equals(QA_BATTLE_HOOK_NAMES.length, installed.length);
+            for (const name of QA_BATTLE_HOOK_NAMES) assert.equals('function', typeof target[name]);
+        }
+    });
+
+    suite.test('預設陣容：雙方都有騎兵，格子不重複、都在 5 路 8 深內', () => {
+        for (const faction of ['player', 'enemy']) {
+            assert.isTrue(QA_DEFAULT_ARMY.some((s) => s.faction === faction && s.troop === 'cavalry'));
+        }
+        const keys = new Set(QA_DEFAULT_ARMY.map((s) => `${s.lane},${s.depth}`));
+        assert.equals(QA_DEFAULT_ARMY.length, keys.size);
+        assert.isTrue(QA_DEFAULT_ARMY.every((s) => s.lane >= 0 && s.lane < 5 && s.depth >= 1 && s.depth < 8));
+    });
+
+    suite.test('__qaSpawnArmies：缺省用預設陣容，自訂陣容過濾壞項目', () => {
+        const target: Record<string, any> = {};
+        const calls: string[] = [];
+        installQaBattleHooks(target, '?qaBattle=1', makeHandlers(calls));
+        const spawned = target.__qaSpawnArmies();
+        assert.equals(QA_DEFAULT_ARMY.length, spawned.length);
+        assert.equals(QA_DEFAULT_ARMY.length, calls.length);
+        calls.length = 0;
+        const custom = target.__qaSpawnArmies([{ faction: 'enemy', troop: 'cavalry', lane: 2, depth: 5 }, { faction: 'x', troop: 'a', lane: 0, depth: 0 }, null, { faction: 'player', troop: 'archer', lane: 1.5, depth: 1 }]);
+        assert.equals(1, custom.length);
+        assert.equals('spawn:enemy:cavalry:2:5', calls[0]);
+        assert.equals(0, normalizeQaArmyPlan([]).length);
+    });
+
+    suite.test('奧義／受擊／陣亡／放招：參數不合法回失敗值，合法時轉呼叫實作', () => {
+        const target: Record<string, any> = {};
+        const calls: string[] = [];
+        installQaBattleHooks(target, '?qaBattle=1', makeHandlers(calls));
+        assert.equals(null, target.__qaCastUltimate());
+        assert.equals(null, target.__qaCastUltimate('zhen-ji', 'nobody'));
+        assert.equals('battle_ult_zhen-ji', target.__qaCastUltimate('zhen-ji'));
+        assert.equals('zhen_ji_nova', target.__qaCastUltimate('zhen-ji', 'enemy', 'zhen_ji_nova'));
+        assert.equals(false, target.__qaHitUnit('u1', 'laser'));
+        assert.equals(true, target.__qaHitUnit('u1', 'charge'));
+        assert.equals(true, target.__qaHitUnit('u1'));
+        assert.equals(false, target.__qaKillUnit());
+        assert.equals(true, target.__qaKillUnit('player-general-1'));
+        assert.equals(false, target.__qaCastUnit(42));
+        assert.equals(true, target.__qaCastUnit('player-cavalry-1'));
+        assert.isTrue(calls.includes('hit:u1:charge') && calls.includes('hit:u1:generic'));
+        assert.equals('slash', normalizeQaHitStyle('slash'));
+        assert.equals(null, normalizeQaHitStyle('x'));
+    });
+
+    return suite;
+}

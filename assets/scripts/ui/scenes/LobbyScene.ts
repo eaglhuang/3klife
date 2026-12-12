@@ -3686,6 +3686,8 @@ export class LobbyScene extends Component {
                 }
                 return best?.id ?? null;
             },
+            // PROG-2-11844：季報開著時，來訪面板不顯示（避免疊在小報／季報上擋住關閉鈕）
+            isManagedPopupOpen: () => services().ui.isOpen(UIID.SeasonReport),
         });
     }
 
