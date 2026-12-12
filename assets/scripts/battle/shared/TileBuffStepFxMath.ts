@@ -154,6 +154,18 @@ export function parseTileBuffStepFxConfig(raw: unknown): TileBuffStepFxConfig {
   };
 }
 
+// ───────────── 減少動態：靜態呈現（PROG-2-11203） ─────────────
+
+/**
+ * 減少動態時的一幀：光環固定在起訖半徑中間、倍數字固定停在上浮終點，不擴散、不位移、不縮放、沒有粒子；
+ * 只有末段（fadeStartK 之後）整體淡出。總長與一般模式相同。
+ */
+export function stepFxStaticFrame(k: number, startRadius: number, endRadius: number, fadeStartK: number): { radius: number; alpha: number } {
+  const t = clamp01(k);
+  const alpha = t <= fadeStartK ? 1 : clamp01((1 - t) / (1 - fadeStartK));
+  return { radius: (startRadius + endRadius) / 2, alpha };
+}
+
 // ───────────── 節點池（純邏輯，不碰 cc，節點有效性由呼叫端判斷） ─────────────
 
 /**

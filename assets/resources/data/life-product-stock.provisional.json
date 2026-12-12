@@ -1,0 +1,18 @@
+{
+  "schema": "life-product-stock.v1",
+  "provisional": true,
+  "_comment": "練習成品入庫與食物成品換糧草的純邏輯參數（PROG-2-10851）。成品本體見 market-goods-provisional.json（每技能一種）。數值 PM 暫定。",
+  "itemIdPrefix": "ITEM_",
+  "yieldByOutcome": {
+    "success": 1,
+    "draw": 1,
+    "fail": 0
+  },
+  "foodModes": {
+    "to_grain": "toGrain",
+    "list": "list",
+    "keep": "keep"
+  },
+  "defaultFoodMode": "keep",
+  "playerFoodModeChoices": ["to_grain", "list", "keep"]
+}

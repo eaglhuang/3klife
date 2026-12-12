@@ -15,7 +15,7 @@ import { createLifeRng } from '../LifeClock';
 import type {
     DuelConfig, DuelEvent, DuelFighter, DuelInjuryLevel, DuelInjuryResult, DuelInput, DuelMode,
     DuelOutcomeTier, DuelResult, DuelSide,
-} from './DuelTypes';
+} from '../../../shared/presentation/duel/DuelTypes';
 
 export const DEFAULT_DUEL_CONFIG: DuelConfig = duelJson as unknown as DuelConfig;
 

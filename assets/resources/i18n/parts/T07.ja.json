@@ -1,0 +1,9 @@
+{
+  "life.shop_game.result.packed": "かごの中身：{0}",
+  "life.shop_game.result.packedNone": "かごは空っぽでした。",
+  "life.shop_game.result.packStat": "{0}点・重さ {1}/{2}・価値 {3}（最大 {4}）",
+  "life.shop_game.result.combo": "連続 ×{0}",
+  "life.shop_game.result.comboBroke": "連続が途切れました。小成以上でまた繋ごう",
+  "life.shop_game.result.comboBonus": "連続ボーナス 銀両 +{0}",
+  "life.shop_game.result.dailyFirst": "本日初回 銀両 +{0}"
+}

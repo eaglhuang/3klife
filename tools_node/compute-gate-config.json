@@ -26,6 +26,28 @@
       "description": "確保所有文字檔為 UTF-8 without BOM"
     },
     {
+      "id": "life-i18n",
+      "label": "生活圈四語系完整性",
+      "cmd": "node",
+      "args": [
+        "tools_node/check-life-i18n.js"
+      ],
+      "priority": 2,
+      "failAction": "block",
+      "description": "生活圈鍵缺鍵／未翻譯／佔位符／禁用字樣／簡繁混用／重複鍵"
+    },
+    {
+      "id": "import-path-guard",
+      "label": "靜態匯入路徑守衛",
+      "cmd": "node",
+      "args": [
+        "tools_node/check-import-paths.js"
+      ],
+      "priority": 2.5,
+      "failAction": "block",
+      "description": "掃 assets/scripts 與 tests 的相對匯入與路徑別名，目標檔不存在即失敗（防止搬檔後舊路徑殘留）"
+    },
+    {
       "id": "ui-spec-contract",
       "label": "UI Spec 三層契約驗證",
       "cmd": "node",
@@ -233,6 +255,17 @@
       "description": "玩法與 UI 不得直接改庫存、貨幣、存檔；繞過點數只准減不准增（tools_node/api-bypass-baseline.json，PROG-2-9201）"
     },
     {
+      "id": "server-imports",
+      "label": "伺服器引用圖不碰 cc",
+      "cmd": "node",
+      "args": [
+        "tools_node/check-server-imports.js"
+      ],
+      "priority": 12.6,
+      "failAction": "block",
+      "description": "從 server-cf/src 走訪 import 圖，遇 cc 或 UI 即失敗（doc_spec_1617 §2.1，PROG-2-11664）"
+    },
+    {
       "id": "atm-police",
       "label": "ATM Police Gate",
       "cmd": "node",
@@ -287,6 +320,7 @@
       "gates": [
         "ts-syntax",
         "encoding",
+        "import-path-guard",
         "eslint-rules",
         "api-bypass"
       ]
@@ -296,6 +330,8 @@
       "gates": [
         "ts-syntax",
         "encoding",
+        "life-i18n",
+        "import-path-guard",
         "eslint-rules",
         "ui-spec-contract",
         "general-detail-ui",
@@ -305,6 +341,7 @@
         "dead-code",
         "test-tsc",
         "api-bypass",
+        "server-imports",
         "story-layers",
         "start-scene-refs",
         "untracked-meta"

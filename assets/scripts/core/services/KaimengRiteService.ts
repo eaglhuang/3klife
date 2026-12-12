@@ -222,6 +222,7 @@ export function performKaimeng(
 
     const next: LineageSaveSlice = {
         kaimeng: { ...slice.kaimeng, [input.childId]: record },
+        familyArt: { ...slice.familyArt },
         kaimengByYear: { ...slice.kaimengByYear, [String(input.year)]: (slice.kaimengByYear[String(input.year)] ?? 0) + 1 },
         teachLifetime: { ...slice.teachLifetime },
         teachByYear: { ...slice.teachByYear },

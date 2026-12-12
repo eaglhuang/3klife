@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "_note": "提案數值（12/09，非使用者原話，待 PM 校準）。學府季末買戰法：主修屬性相關戰法本季打折，折扣只到季末。預覽用，實際扣點仍走 purchaseTactic。",
+  "mainStatDiscountPct": 20
+}

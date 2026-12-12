@@ -40,6 +40,13 @@ export function createLobbyMountGuardSuite(): TestSuite {
         const destroyAt = src.indexOf('protected onDestroy(): void {');
         assert.isTrue(src.slice(destroyAt, destroyAt + 120).includes('this._cancelMountScheduler();'), 'onDestroy 取消背景排程');
     });
+    suite.test('建立掛載環境前先取消舊排程，避免重複綁定輸入監聽（審計 1207）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf-8');
+        const fn = src.slice(src.indexOf('private _createMountEnv(): LobbyMountEnv {'), src.indexOf('/** 玩家點到尚未建好的介面'));
+        const cancelAt = fn.indexOf('this._cancelMountScheduler();');
+        assert.isTrue(cancelAt >= 0, '_createMountEnv 要先呼叫 _cancelMountScheduler');
+        assert.isTrue(cancelAt < fn.indexOf('input.on(Input.EventType.TOUCH_START'), '取消舊監聽必須在 input.on 綁定之前');
+    });
     suite.test('開場面板拉回最上層時，少年挑選排在宿命池之後，不被結果面板蓋住（PROG-2-9214）', () => {
         const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf-8');
         const fn = src.slice(src.indexOf('private _keepOpeningOnTop(): void {'));

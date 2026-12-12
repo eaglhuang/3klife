@@ -1,0 +1,6 @@
+{
+  "id": "doc_task_3822",
+  "path": "docs/tasks/PROG-2-10921_task.md",
+  "title": "PROG-2-10921 模組邊界修正：core 不再依賴 ui",
+  "category": "task"
+}

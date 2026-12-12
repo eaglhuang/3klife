@@ -1,0 +1,25 @@
+/**
+ * Worker 的綁定與設定（doc_spec_1616 SRV-08 第 3 章）。
+ * 祕密（JWT_SIGNING_KEY 等）由 `wrangler secret put` 設定，程式碼與設定檔都不放值。
+ */
+import type { PlayerAuthority } from './do/PlayerAuthority';
+
+export interface Env {
+    PLAYER_AUTHORITY: DurableObjectNamespace<PlayerAuthority>;
+    DB: D1Database;
+    HOT: KVNamespace;
+    CONTENT: R2Bucket;
+    RL_PAY: RateLimit;
+    RL_LLM: RateLimit;
+    RL_AUTH: RateLimit;
+    ENV: string;
+    NPC_BRAIN_URL: string;
+    /** 逗號分隔的 Google OAuth 用戶端 id；空白＝不開放 Google 綁定 */
+    GOOGLE_CLIENT_IDS?: string;
+    /** HS256 金鑰（secret）；`kv` 版本 1 */
+    JWT_SIGNING_KEY?: string;
+    /** 換金鑰期間的上一把（secret）；`kv` 版本 0 */
+    JWT_SIGNING_KEY_PREV?: string;
+    /** 營運手動降級（normal／degraded／exhausted）；優先序低於 KV `cfg:quota-mode` */
+    QUOTA_MODE?: string;
+}

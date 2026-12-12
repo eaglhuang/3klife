@@ -4,7 +4,7 @@
  *
  * - 州的歸屬不另存一份獨立規則：依各勢力（含玩家）目前領地數，按比例分配漢末十三州。
  * - 根據地州（nationSeats）優先歸該勢力；其餘州依距離根據地由近到遠認領。
- * - 玩家沒有根據地，最後從剩餘州依列表順序補足。
+ * - 玩家的根據地由 geometry.seats.player 給（依開局出身，見 HallMapPlayerSeat）；沒給就從剩餘州依列表順序補足。
  * - 領地為 0（滅亡或已失守）的勢力不持有任何州。
  * - 全部數值（比例換算、認領順序）暫定，之後由企劃確認；戰場核心規則不在此檔。
  *
@@ -95,8 +95,9 @@ export function allocateHallMapOwnership(
     }
 
     const owners: Record<string, string> = {};
-    // 第一步：根據地先歸位
-    for (const h of active) {
+    // 第一步：根據地先歸位；玩家根據地（依開局出身）與勢力同州時玩家優先，其他依 id 順序
+    const seatOrder = [...active.filter((h) => h.id === PLAYER_OWNER_ID), ...active.filter((h) => h.id !== PLAYER_OWNER_ID)];
+    for (const h of seatOrder) {
         const seat = seatOf(h.id);
         if (!seat || (quota.get(h.id) ?? 0) === 0 || owners[seat.id] !== undefined) continue;
         owners[seat.id] = h.id;

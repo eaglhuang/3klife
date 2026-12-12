@@ -58,9 +58,12 @@ export class BattleHighlightTracker {
     }
 }
 
-/** 勝敗原因：用雙方傷害、擊殺與結束原因判斷，回傳翻譯鍵與預設中文 */
-export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance, retreated: boolean): { key: string; fallback: string } {
-    if (retreated) return { key: 'ui.result.hl.reason.retreat', fallback: '主動撤退保存實力，下回合再戰' };
+/**
+ * 勝敗原因：用雙方傷害、擊殺與結束原因判斷，回傳翻譯鍵與預設中文。
+ * timeUp：回合用盡落敗時 retreated 也會是 true，但玩家沒有撤退，不能列「主動撤退」（PROG-2-11121）。
+ */
+export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance, retreated: boolean, timeUp = false): { key: string; fallback: string } {
+    if (retreated && !timeUp) return { key: 'ui.result.hl.reason.retreat', fallback: '主動撤退保存實力，下回合再戰' };
     if (outcome === 'stalemate') return { key: 'ui.result.hl.reason.draw', fallback: '雙方傷害相近，無人能壓倒對方' };
     const ahead = perf.damageDealt >= perf.damageTaken;
     if (outcome === 'victory') {
@@ -80,11 +83,12 @@ export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance
 export function buildBattleHighlights(
     tracker: BattleHighlightTracker, perf: BattlePerformance, outcome: HighlightOutcome, retreated: boolean, tr: HighlightTranslate,
     omitReason = false,
+    timeUp = false,
 ): HighlightRow[] {
     if (perf.damageDealt <= 0 && perf.damageTaken <= 0 && perf.kills <= 0) return [];
     const unit = tracker.topUnit();
     const skill = tracker.topSkill();
-    const reason = outcomeReason(outcome, perf, retreated);
+    const reason = outcomeReason(outcome, perf, retreated, timeUp);
     const rows: HighlightRow[] = [
         {
             key: tr('ui.result.hl.merit', '首功'),

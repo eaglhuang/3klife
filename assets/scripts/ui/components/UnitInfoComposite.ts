@@ -20,12 +20,15 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, ScrollView, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleTr } from '../../core/managers/BattleTr';
+import { localizeTallyCard } from '../../battle/shared/TallyCardLabel';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { TallyCardData } from './TigerTallyComposite';
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
+import { setNeedDeployHintInfoCovered } from './NeedDeployHintComposite';
 
 const { ccclass } = _decorator;
 
@@ -46,6 +49,8 @@ const UNITINFO_HEADER_GAP = 4;
 /** 面板最高佔設計高度的比例：內文再長也不蓋到棋盤下半的可出陣格，超過改捲動 */
 const UNITINFO_MAX_HEIGHT_RATIO = 0.36;
 const UNITINFO_MIN_BODY_HEIGHT = 80;
+/** 讓路給部署剋制提示時，捲動區可縮到的最小高度（約兩行字） */
+const UNITINFO_LIMITED_BODY_HEIGHT = 56;
 
 /** 同一張卡的判斷鍵：再按同一張卡要關面板 */
 function unitInfoKey(data: TallyCardData): string {
@@ -63,9 +68,10 @@ export function buildUnitInfoBody(data: TallyCardData, t?: (key: string, ...args
         tr('battle.unitinfo.stats1', `攻擊 ${data.atk}　防禦 ${data.def}　生命 ${data.hp}`, data.atk, data.def, data.hp),
         tr('battle.unitinfo.stats2', `速度 ${data.spd}　糧草 ${data.cost}`, data.spd, data.cost),
     ];
+    const sep = tr('battle.log.list_sep', '、');
     const traits = data.traitDetails?.map(detail => detail.label) ?? data.traits ?? [];
-    if (traits.length > 0) lines.push(tr('battle.unitinfo.traits', `特性：${traits.join('、')}`, traits.join('、')));
-    const abilities = data.abilityDetails?.map(detail => detail.detail ? `${detail.name}：${detail.detail}` : detail.name)
+    if (traits.length > 0) lines.push(tr('battle.unitinfo.traits', `特性：${traits.join(sep)}`, traits.join(sep)));
+    const abilities = data.abilityDetails?.map(detail => detail.detail ? tr('battle.unitinfo.ability_line', `${detail.name}：${detail.detail}`, detail.name, detail.detail) : detail.name)
         ?? data.abilities ?? [];
     for (const ability of abilities) lines.push(`・${ability}`);
     if (data.desc) lines.push(data.desc);
@@ -73,7 +79,10 @@ export function buildUnitInfoBody(data: TallyCardData, t?: (key: string, ...args
     if (sourceLine) lines.push(tr('battle.unitinfo.source', `出處：${sourceLine}`, sourceLine));
     if (data.source?.obtainHint) lines.push(tr('battle.unitinfo.obtain', `取得：${data.source.obtainHint}`, data.source.obtainHint));
     const loreParts = [data.lore?.title, data.lore?.summary].filter(Boolean);
-    if (loreParts.length > 0) lines.push(tr('battle.unitinfo.lore', `典故：${loreParts.join('｜')}`, loreParts.join('｜')));
+    if (loreParts.length > 0) {
+        const loreJoin = tr('battle.unitinfo.lore_join', '｜');
+        lines.push(tr('battle.unitinfo.lore', `典故：${loreParts.join(loreJoin)}`, loreParts.join(loreJoin)));
+    }
     return lines.join('\n');
 }
 
@@ -96,6 +105,8 @@ export class UnitInfoComposite extends CompositePanel {
     private _readableK = 1;
     /** 版面檔原本的頂端偏移（第一次套用前記下，1920 時還原用） */
     private _baseTopOffset: number | null = null;
+    /** 底緣下限（世界座標 y）；null＝只受高度比例限制 */
+    private _bottomLimit: number | null = null;
 
     private _isMounted = false;
     private _visible = false;
@@ -103,6 +114,7 @@ export class UnitInfoComposite extends CompositePanel {
     // ── 生命週期 ─────────────────────────────────────────────
 
     protected onDestroy(): void {
+        if (this._visible) setNeedDeployHintInfoCovered(false);
         this._unsubLocale?.();
         this._unsubLocale = null;
         this.unmount();
@@ -126,6 +138,7 @@ export class UnitInfoComposite extends CompositePanel {
         this._populate(data);
         this._shownKey = unitInfoKey(data);
         this._visible = true;
+        setNeedDeployHintInfoCovered(true);
         this.playEnterTransition(this.node, { enter: 'fadeIn', duration: 0.2 });
     }
 
@@ -136,6 +149,7 @@ export class UnitInfoComposite extends CompositePanel {
         if (!this._visible) return;
         this._visible = false;
         this._shownKey = null;
+        setNeedDeployHintInfoCovered(false);
         this.playExitTransition(this.node, { exit: 'fadeOut', duration: 0.18 }, () => {
             this.node.active = false;
         });
@@ -147,6 +161,26 @@ export class UnitInfoComposite extends CompositePanel {
     /** 面板目前是否正在顯示這張卡 */
     public isShowing(data: TallyCardData): boolean {
         return this._visible && this._shownKey === unitInfoKey(data);
+    }
+
+    /** 面板目前的左右緣與頂緣（世界座標）；沒開時回 null */
+    public getWorldSpan(): { left: number; right: number; top: number } | null {
+        const root = this._rootNode;
+        const tf = root?.getComponent(UITransform);
+        if (!this._visible || !root || !tf) return null;
+        // 根節點錨點在左上角
+        const left = root.worldPosition.x;
+        return { left, right: left + tf.width * root.worldScale.x, top: root.worldPosition.y };
+    }
+
+    /** 限制面板底緣（PROG-2-11190）：內文放不下就改捲動；null＝還原。值沒變不重排 */
+    public setBottomLimit(worldY: number | null): void {
+        const same = worldY === null || this._bottomLimit === null
+            ? worldY === this._bottomLimit
+            : Math.abs(worldY - this._bottomLimit) < 1;
+        if (same) return;
+        this._bottomLimit = worldY;
+        if (this._visible && this._lastData) this._populate(this._lastData);
     }
 
     // ── CompositePanel 鉤子 ───────────────────────────────────
@@ -189,12 +223,13 @@ export class UnitInfoComposite extends CompositePanel {
 
     // ── 私有：資料填充 ────────────────────────────────────────
 
-    private _populate(data: TallyCardData): void {
+    private _populate(raw: TallyCardData): void {
+        const data = localizeTallyCard(raw, battleTr);
         if (this._unitName)  this._unitName.string  = data.unitName;
         if (this._unitSub)   this._unitSub.string   = data.unitSub;
         this._applyTypeIcon(data);
         if (!this._bodyText) return;
-        this._lastData = data;
+        this._lastData = raw;
         this._bodyText.string = buildUnitInfoBody(data, (key, ...args) => services().i18n.t(key, ...args));
         this._bodyText.updateRenderData(true);
         const contentTf = this._contentNode?.getComponent(UITransform);
@@ -222,8 +257,16 @@ export class UnitInfoComposite extends CompositePanel {
         // 高度上限換算成局部座標：實際高度 = 局部高度 × 放大倍數，仍不超過設計高度的比例
         const designHeight = view.getDesignResolutionSize().height || 1080;
         const maxLocal = (designHeight * UNITINFO_MAX_HEIGHT_RATIO) / this._readableK;
-        const maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, maxLocal - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
-        const viewport = Math.round(Math.max(UNITINFO_MIN_BODY_HEIGHT, Math.min(maxBody, wantedBodyHeight)));
+        let maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, maxLocal - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
+        let minBody = UNITINFO_MIN_BODY_HEIGHT;
+        const root = this._rootNode;
+        if (root && this._bottomLimit !== null) {
+            const room = (root.worldPosition.y - this._bottomLimit) / (root.worldScale.y || 1);
+            const limited = Math.max(UNITINFO_LIMITED_BODY_HEIGHT, room - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
+            maxBody = Math.min(maxBody, limited);
+            minBody = Math.min(minBody, maxBody);
+        }
+        const viewport = Math.round(Math.max(minBody, Math.min(maxBody, wantedBodyHeight)));
         const scrollNode = this._scrollView?.node;
         const scrollTf = scrollNode?.getComponent(UITransform);
         if (scrollNode && scrollTf) {

@@ -72,6 +72,7 @@ export function supportCardAsMentorCard(card: SupportCardV1, limitBreak: number)
         parentUids: ['', ''],
         generalSnapshot: snapshot,
         support: supportDefOf(card, kind),
+        hintTactics: [...card.hintTactics],
         source: 'Gacha',
         stars: Math.max(0, Math.min(MAX_STAR, Math.floor(limitBreak) || 0)),
     };

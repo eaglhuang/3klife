@@ -13,7 +13,7 @@ import {
     ACADEMY_SKILL_POINT_CONFIG,
     createLedger,
 } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
-import * as ledgerModule from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+import * as ledgerModule from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 
 const SECRET_ID = 'tactic-test-secret-ultimate';
 
@@ -225,11 +225,11 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
     });
 
     suite.test('計價異常（invalid-amount）只影響該列：標為 invalid、價格 0，其他列照常產生且不丟錯', () => {
-        // 現行計價恆為整數，invalid-amount 無法由正常輸入觸發；此處暫時替換 spendPoints 讓第一次扣款回 invalid-amount，結束後還原。
+        // 現行計價恆為整數，invalid-amount 無法由正常輸入觸發；此處暫時替換 spendKnowledge（統一帳本扣點）讓第一次扣款回 invalid-amount，結束後還原。
         const mod = ledgerModule as unknown as Record<string, unknown>;
-        const original = mod.spendPoints as (...args: unknown[]) => unknown;
+        const original = mod.spendKnowledge as (...args: unknown[]) => unknown;
         let calls = 0;
-        mod.spendPoints = (...args: unknown[]): unknown => {
+        mod.spendKnowledge = (...args: unknown[]): unknown => {
             calls += 1;
             if (calls === 1) {
                 return { ok: false, ledger: args[0], reason: 'invalid-amount' };
@@ -246,7 +246,7 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
                 secretIds: [],
             });
         } finally {
-            mod.spendPoints = original;
+            mod.spendKnowledge = original;
         }
         const bad = vm.rows[0];
         assert.equals<string>('invalid', bad.blockedReason, '第一列標為 invalid');

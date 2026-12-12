@@ -20,7 +20,7 @@ export interface ActiveTacticDef {
     activeSlot?: boolean;
     /** 冷卻回合；暫定值，PM 後續設計；沒填用全域預設 */
     activeCooldown?: number;
-    /** v1 只支援 self／ally-all 這類不需點格的招（auto），其餘不進底排 */
+    /** 只支援不需點格的招（self／auto，含自動選單一目標），其餘不進底排 */
     targetMode?: string;
 }
 
@@ -31,15 +31,18 @@ export interface SupportActiveSkillDef {
     activeCooldown: number;
 }
 
-/** v1 不需要玩家點目標（規格 §8.1.4：先只做 self／auto）的目標模式 */
-const AUTO_TARGET_MODES: readonly string[] = ['self', 'ally-all'];
+/**
+ * 不需要玩家點目標的目標模式（規格 §8.1.4：self／auto）。單體招沿用戰法既有的自動瞄準（PROG-2-11207）；
+ * 直線、扇形、範圍、點格的招要玩家瞄準，不收。
+ */
+const AUTO_TARGET_MODES: readonly string[] = ['self', 'ally-all', 'ally-single', 'enemy-single'];
 
 export function isAutoActiveTargetMode(mode: string | undefined): boolean {
     return !!mode && AUTO_TARGET_MODES.includes(mode);
 }
 
 /**
- * 從武將戰法槽找出主動技：依槽順序取第一個「戰法庫標 activeSlot、有 battleSkillId、目標模式為 self／auto」的招。
+ * 從武將戰法槽找出主動技：依槽順序取第一個「戰法庫標 activeSlot、有 battleSkillId、不需點目標」的招。
  * excludeTacticId（通常是主戰法）略過，避免同一招同時出現在計謀盤與底排（規格 §8.1.5）。
  */
 export function resolveSupportActiveSkill(
@@ -59,6 +62,20 @@ export function resolveSupportActiveSkill(
         return { tacticId: id, battleSkillId: def.battleSkillId, name: def.displayName ?? id, activeCooldown: turns };
     }
     return null;
+}
+
+/** 單體治療的自動目標：受傷比例最高的我方部隊；沒人受傷回 null（PROG-2-11207） */
+export function pickMostInjuredAllyId(
+    allies: ReadonlyArray<{ id: string; currentHp: number; maxHp: number }>,
+): string | null {
+    let best: string | null = null;
+    let bestRatio = 1;
+    for (const u of allies) {
+        if (u.currentHp <= 0 || u.maxHp <= 0) continue;
+        const ratio = u.currentHp / u.maxHp;
+        if (ratio < bestRatio) { best = u.id; bestRatio = ratio; }
+    }
+    return best;
 }
 
 interface Entry {

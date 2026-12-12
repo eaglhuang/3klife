@@ -473,7 +473,7 @@ export class NurtureFlowController {
     private _announceRites(childName: string, rites: readonly NurtureRiteResult[] | undefined): void {
         for (const rite of rites ?? []) {
             this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind]);
-            for (const line of riteNoticeLines(childName, rite)) this._notice += `　${line}`;
+            for (const line of riteNoticeLines(childName, rite, this._t.bind(this))) this._notice += `　${line}`;
         }
     }
 

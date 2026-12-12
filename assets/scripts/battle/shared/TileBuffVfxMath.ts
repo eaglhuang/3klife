@@ -148,3 +148,18 @@ export function tileBuffSpawnPose(elapsedSec: number, fx: TileBuffSpawnFx, rare:
     : peak + (1 - peak) * easeOut((k - rise) / (1 - rise));
   return { scale, alpha: Math.min(1, k / 0.4), done: k >= 1 };
 }
+
+/**
+ * 踩上瞬間的爆發環（PROG-2-11068）：只在 buff 被吃到的當下播一次，時長 PICKUP_BURST_SEC，
+ * 獨立於 2.5 秒的循環之外（不延長循環、也不計入循環的淡出）。
+ * 回傳 scale（相對於腳下橢圓的倍率，0.45 往外擴到 1.2）與 alpha（先亮後快速淡出）。
+ * 減少動態（reduceMotion）時呼叫端不播，這裡不判斷偏好。
+ */
+export const PICKUP_BURST_SEC = 0.3;
+
+export function pickupBurstFrame(t: number, burstSec: number = PICKUP_BURST_SEC): { scale: number; alpha: number } {
+  if (!Number.isFinite(t) || t < 0 || !(burstSec > 0) || t >= burstSec) return { scale: 0, alpha: 0 };
+  const u = t / burstSec;
+  const e = 1 - (1 - u) * (1 - u);
+  return { scale: 0.45 + 0.75 * e, alpha: Math.pow(1 - u, 1.5) };
+}

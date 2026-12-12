@@ -15,6 +15,7 @@ import type { GeneralConfig } from '../models/GeneralUnit';
 import type { RosterStore } from '../managers/GameSession';
 import { BloodlineGraph, PEDIGREE_SLOTS } from './BloodlineGraph';
 import { diversityOfPair } from '../systems/DiversityFactor';
+import { buildLineageAcademyPoolInput } from '../systems/LineageAcademyBridge';
 import { hiddenGoldsOf, type HiddenLineageReport, type PedigreeProbeReport } from '../systems/PedigreeProbe';
 import { normalizeRosterRoles } from '../systems/RosterRoleLoad';
 import {
@@ -286,6 +287,8 @@ export class BreedingService {
             dictionary: this._options.getDictionary?.() ?? this._options.dictionary,
             enabledColors: this._options.enabledColors,
             maxFactors: this._options.maxFactors,
+            // 學府結業因子（3 星以上藍／紅）進道場傳承池；舊存檔父母沒有該欄位時為空輸入，行為不變
+            academyInput: buildLineageAcademyPoolInput([father, mother]),
             isHistoricalPair: this._historicalResolver(),
             rosterLookup: this._rosterLookup(roster),
             roster,

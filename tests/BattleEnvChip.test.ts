@@ -93,7 +93,8 @@ export function createBattleEnvChipSuite(): TestSuite {
     suite.test('主將名牌：寫入武將名、我藍敵紅色票、名字不再留空字串', () => {
         const src = read('assets/scripts/battle/views/UnitRenderer.ts');
         assert.contains(src, 'GENERAL_PLATE_SIDE');
-        assert.contains(src, 'view.nameLabel.string = general.name');
+        assert.contains(src, 'view.nameLabel.string !== generalShownName');
+        assert.contains(src, 'battleGeneralDisplayName(general.id, general.name, battleTr)');
         const side = /const GENERAL_PLATE_SIDE = \{\s*player: \{ ring: new Color\((\d+), (\d+), (\d+)[^)]*\)[\s\S]*?enemy: \{ ring: new Color\((\d+), (\d+), (\d+)/.exec(src);
         assert.isTrue(!!side, '找不到陣營色票');
         const [pr, pg, pb, er, eg, eb] = side!.slice(1).map(Number);

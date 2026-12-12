@@ -5,7 +5,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  * Wave 3 migration from TigerTallyPanel - manage complex 4-card battle unit roster
  * 
  * 職責：
- *   1. 顯示最多 4 張虎符卡（比例 287:142，PROG-2-10131 乙版精簡）
+ *   1. 卡數由資料決定：版面模板 4 槽，超過時以第 4 張複製補足（PROG-2-11420）；比例 287:142，PROG-2-10131 乙版精簡
  *   2. 卡面只放重點：兵種章、名稱、品階、持有武將、星級、糧耗、共鳴、灌注小章、出戰中；
  *      攻／防／命改由短按面板顯示（UnitInfoPanel）；投入兵力、全場限調、效果文字、糧耗由長按快覽顯示（PROG-2-10881）
  *   3. 外框 7 階（白綠藍紫金紅彩）由品階＋星級查 ui-spec/tiger-tally-card-theme.json 的 frameTierRules；
@@ -14,14 +14,15 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *      移動超過門檻 → 拖曳部署（CardDragStart）。按住時卡片以 scale tween 浮起（重用卡節點本身）
  *   5. 派不出去的卡（軍勢、糧草、條件不足）灰態，右上角掛紅色缺口徽章（數字），卡名維持可讀；點擊仍可查看資訊
  */
-import { _decorator, Button, Canvas, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
-import { designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
+import { _decorator, Button, Canvas, Color, EventTouch, Graphics, instantiate, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
+import { BATTLE_HIT_MIN_PX, designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { pickResolutionPolicy } from '../core/AdaptiveResolution';
+import { TALLY_TEMPLATE_CARD_COUNT, extraTallyCardSlots, retargetTallySlotName } from '../../core/systems/TallyCardSlots';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UI_EVENTS } from '../core/UIEvents';
-import type { DeployShortfall } from '../../core/systems/SortieDeployScripts';
+import { tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { emitDeployDragDebug, isCardTap } from './DeployDragDebug';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
@@ -39,6 +40,9 @@ import {
 } from '../../core/systems/TallyCardStyle';
 import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
 import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
+import { battleUnitLabel } from '../../battle/shared/BattleLogLabel';
+import { localizeTallyCard } from '../../battle/shared/TallyCardLabel';
+import { battleTr } from '../../core/managers/BattleTr';
 import { TALLY_RAINBOW_TICK_SEC, tallyRainbowTint, type TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
 import {
     CARD_SELECTED_SCALE,
@@ -49,7 +53,7 @@ import {
 import { placeTallyPeek, type TallyPeekBounds } from '../../core/systems/TallyPeekLayout';
 import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf } from '../../core/systems/TallyCardPeek';
 import { setNeedDeployHintPeekSuppressed } from './NeedDeployHintComposite';
-import { TALLY_COLUMN_MIN_WIDTH, tallyCardHeightFor } from '../../core/systems/TallyPanelLayout';
+import { TALLY_COLUMN_MIN_WIDTH, TALLY_GRAIN_COST_RGBA, tallyCardHeightFor, tallyRarityRightInset } from '../../core/systems/TallyPanelLayout';
 
 const { ccclass } = _decorator;
 
@@ -83,6 +87,7 @@ const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 /** 費用章：夠付綠、缺紅（doc_spec_1341 §4） */
 const DEPLOY_OK_COLOR = new Color(120, 224, 130, 255);
 const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
+const GRAIN_COST_COLOR = new Color(TALLY_GRAIN_COST_RGBA[0], TALLY_GRAIN_COST_RGBA[1], TALLY_GRAIN_COST_RGBA[2], TALLY_GRAIN_COST_RGBA[3]);
 /** Graphics 上次重畫時的幾何鍵。兵糧每次變動都會整批重刷，幾何沒變就不 clear 重畫（PROG-2-10697；缺口徽章與快覽底板共用） */
 const _drawKeys = new WeakMap<Graphics, string>();
 /** 缺口徽章：直徑（設計單位）、底色（紅）與描邊；半個徽章探出卡片右上角 */
@@ -158,17 +163,21 @@ export class TigerTallyComposite extends CompositePanel {
     /** 各兵種目前派不派得出去與缺口（doc_spec_1341）；沒有出征帳本時為空 */
     private _deployStatus: Readonly<Record<string, DeployShortfall>> = {};
     private _cardNodes: Node[] = [];
+    /** 版面模板沒有的卡槽（第 5 張起）：以第 4 張複製，名稱已換成新槽號；依名稱查找 */
+    private readonly _extraNodes = new Map<string, Node>();
+    /** 第 4 張卡的原型（未加入場景）；卡片超過模板數時從這裡複製 */
+    private _cardPrototype: Node | null = null;
     /** 目前成立的虎符 Set 成員 id；卡的 tallyTemplateId 在內就掛「套裝羈絆」小標 */
     private _setActiveTemplateIds: ReadonlySet<string> = new Set();
     /** 精銳名額滿時是否改產普通小兵（規則待裁決，預設不顯示降級小標） */
     private _downgradeAllowed = false;
     private _isMounted = false;
-    private readonly _cardLoadSeq = [0, 0, 0, 0];
+    private readonly _cardLoadSeq: number[] = [];
     /** 各卡的按壓監聽（開始／移動／放開／中斷），重畫卡片時要先拔掉舊的（PROG-2-9390） */
-    private readonly _cardPressHandlers: Array<PressHandlers | null> = [null, null, null, null];
+    private readonly _cardPressHandlers: Array<PressHandlers | null> = [];
     /** 各卡目前的按壓狀態（純邏輯控制器，PROG-2-10881）；計時回呼仍由元件保管 */
     private readonly _press = new TallyCardPressController(4);
-    private readonly _pressTimers: Array<(() => void) | null> = [null, null, null, null];
+    private readonly _pressTimers: Array<(() => void) | null> = [];
     /** 長按快覽面板：全列只建一個、重用 */
     private _peekNode: Node | null = null;
     private readonly _warnedFallbacks = new Set<string>();
@@ -189,6 +198,9 @@ export class TigerTallyComposite extends CompositePanel {
         this._press.dispose();
         this._peekNode?.destroy();
         this._peekNode = null;
+        this._cardPrototype?.destroy();
+        this._cardPrototype = null;
+        this._extraNodes.clear();
         this._flashTween?.stop();
         this._flashTween = null;
         this._rainbowSlots.clear();
@@ -241,10 +253,58 @@ export class TigerTallyComposite extends CompositePanel {
         this._populateCards();
     }
 
+    /** 卡槽查找：模板綁定優先，沒有就找複製出來的（第 5 張起） */
+    private _slotNode(name: string): Node | null {
+        return this._templateBinder?.getNode(name) ?? this._extraNodes.get(name) ?? null;
+    }
+
+    private _slotSprite(name: string): Sprite | null {
+        return this._templateBinder?.getSprite(name) ?? this._extraNodes.get(name)?.getComponent(Sprite) ?? null;
+    }
+
+    /** 灰態遮罩排在框圖之上、文字之下（PROG-2-10881） */
+    private _orderCardMask(card: Node, slot: number): void {
+        const brushed = card.getChildByName(`FrameBrushed${slot}`);
+        const mask = this._slotNode(`DisabledMask${slot}`);
+        if (brushed && mask) mask.setSiblingIndex(brushed.getSiblingIndex() + 1);
+    }
+
+    /**
+     * 卡槽不夠時以原型複製（只增不減；多出的槽隱藏、不銷毀，之後重用）。
+     * 版面模板只畫 4 張，超過的卡以第 4 張為原型複製，子節點名稱一併換成新槽號。
+     */
+    private _ensureCardSlots(cardCount: number): void {
+        const parent = this._cardNodes[TALLY_TEMPLATE_CARD_COUNT - 1]?.parent;
+        if (!this._cardPrototype || !parent) return;
+        const extra = extraTallyCardSlots(cardCount, this._cardNodes.length);
+        for (let n = 0; n < extra; n++) {
+            const slot = this._cardNodes.length + 1;
+            const card = instantiate(this._cardPrototype);
+            this._retargetSubtree(card, TALLY_TEMPLATE_CARD_COUNT, slot);
+            parent.addChild(card);
+            card.setSiblingIndex(this._cardNodes[this._cardNodes.length - 1].getSiblingIndex() + 1);
+            this._cardNodes.push(card);
+            this._cardLoadSeq.push(0);
+            this._cardPressHandlers.push(null);
+            this._pressTimers.push(null);
+            this._orderCardMask(card, slot);
+            this._enforceCardTouchMin(card);
+        }
+    }
+
+    /** 複製後把整棵子樹的槽號從 fromSlot 改成 toSlot，並登錄到查找表 */
+    private _retargetSubtree(node: Node, fromSlot: number, toSlot: number): void {
+        const before = node.name;
+        const after = retargetTallySlotName(before, fromSlot, toSlot);
+        node.name = after;
+        if (after !== before) this._extraNodes.set(after, node);
+        for (const child of node.children) this._retargetSubtree(child, fromSlot, toSlot);
+    }
+
     /** 卡面「保」小標：模板有 GuardTicketBadge{slot} 就用，否則在卡右上角以錨點（相對比例）建一個，不寫死座標 */
     private _applyGuardTicketBadge(cardNode: Node, slot: number, data: TallyCardData): void {
         const name = `GuardTicketBadge${slot}`;
-        let badge = this._templateBinder?.getNode(name) ?? cardNode.getChildByName(name);
+        let badge = this._slotNode(name) ?? cardNode.getChildByName(name);
         const show = guardTicketApplies(this._guardTicketType, data.unitType);
         if (!badge && !show) return;
         if (!badge) {
@@ -279,6 +339,12 @@ export class TigerTallyComposite extends CompositePanel {
     public setDeployStatus(status: Readonly<Record<string, DeployShortfall>>): void {
         this._deployStatus = status;
         this._reapplyStatus();
+    }
+
+    /** 這張卡目前的出牌狀態：虎符卡讀自己品階那一格（含改派普通兵），一般兵種卡讀兵種格 */
+    private _statusOf(data: TallyCardData): DeployShortfall | null {
+        const tally = data.tacticId ? this._deployStatus[tallyStatusKey(data.unitType, resolveTallyTier(data))] : undefined;
+        return tally ?? this._deployStatus[data.unitType] ?? null;
     }
 
     /** 套裝羈絆成立的成員 id（戰場端每次場上變動後送入）；空集合＝全部收起 */
@@ -316,7 +382,7 @@ export class TigerTallyComposite extends CompositePanel {
     private _applyStateTags(cardNode: Node, slot: number, data: TallyCardData): void {
         const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
         const result = resolveTallyDeployBadges({
-            shortfall: this._deployStatus[data.unitType] ?? null,
+            shortfall: this._statusOf(data),
             downgradeAllowed: this._downgradeAllowed,
             setActive: !!data.tallyTemplateId && this._setActiveTemplateIds.has(data.tallyTemplateId),
             lockReason: data.deployLock ?? null,
@@ -384,10 +450,10 @@ export class TigerTallyComposite extends CompositePanel {
         const badge = card.getChildByName(`ShortBadge${slot}`);
         return {
             troops: troops.getComponent(Label)?.string ?? '',
-            food: this._templateBinder?.getNode(`CostBadge${slot}`)?.getComponent(Label)?.string ?? '',
+            food: this._slotNode(`CostBadge${slot}`)?.getComponent(Label)?.string ?? '',
             /** 缺口徽章上的字（沒缺就是空陣列；舊名 band 保留給實跑檢查腳本） */
             band: badge?.active ? badge.getComponentsInChildren(Label).filter((l) => l.node.active).map((l) => l.string) : [],
-            grayed: !!this._templateBinder?.getNode(`DisabledMask${slot}`)?.active,
+            grayed: !!this._slotNode(`DisabledMask${slot}`)?.active,
         };
     }
 
@@ -396,25 +462,26 @@ export class TigerTallyComposite extends CompositePanel {
         this._applyStateTags(cardNode, slot, data);
         // 鎖定卡一律灰態（規格 Locked）
         if (data.deployLock) {
-            const mask = this._templateBinder?.getNode(`DisabledMask${slot}`);
+            const mask = this._slotNode(`DisabledMask${slot}`);
             if (mask) mask.active = true;
         }
     }
 
     private _applyDeployStatusBody(cardNode: Node, slot: number, data: TallyCardData): void {
-        const status = this._deployStatus[data.unitType];
+        const status = this._statusOf(data);
         const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
-        const foodLabel = this._templateBinder?.getNode(`CostBadge${slot}`)?.getComponent(Label) ?? null;
+        const foodLabel = this._slotNode(`CostBadge${slot}`)?.getComponent(Label) ?? null;
         const troopName = `TroopCost${slot}`;
         let troopNode = cardNode.getChildByName(troopName);
         // 底列留給兵／糧兩枚費用章；共鳴字樣讓到上一列（右側原本是空的），兩邊才不會疊在一起
-        const resonanceWidget = this._templateBinder?.getNode(`ResonanceLabel${slot}`)?.getComponent(Widget) ?? null;
+        const resonanceWidget = this._slotNode(`ResonanceLabel${slot}`)?.getComponent(Widget) ?? null;
         if (resonanceWidget) {
             resonanceWidget.bottom = status ? 8 + 26 : 8;
             resonanceWidget.updateAlignment();
         }
         if (!status) {
             if (troopNode) troopNode.active = false;
+            if (foodLabel) foodLabel.color = GRAIN_COST_COLOR;
             this._applyShortBadge(cardNode, slot, null);
             return;
         }
@@ -435,7 +502,7 @@ export class TigerTallyComposite extends CompositePanel {
             cardNode.addChild(troopNode);
         }
         const troopsLabel = troopNode.getComponent(Label)!;
-        troopsLabel.string = t('battle.deploy.cost.troops', String(status.troops.need));
+        troopsLabel.string = t(status.plain ? 'battle.deploy.cost.plain_troops' : 'battle.deploy.cost.troops', String(status.troops.need));
         troopsLabel.color = tone(status.troops.gap);
         troopNode.active = true;
         const cardUi = cardNode.getComponent(UITransform);
@@ -445,7 +512,8 @@ export class TigerTallyComposite extends CompositePanel {
         troopNode.setSiblingIndex(cardNode.children.length - 1);
         if (foodLabel) {
             foodLabel.string = t('battle.deploy.cost.food', String(status.food.need));
-            foodLabel.color = tone(status.food.gap);
+            // 糧耗字色：規格鮮黃高亮；缺糧仍改紅，保留出征不足的狀態提示
+            foodLabel.color = status.food.gap > 0 ? DEPLOY_SHORT_COLOR : GRAIN_COST_COLOR;
             foodLabel.fontSize = 18;
             foodLabel.overflow = Label.Overflow.NONE;
             // 費用章並排：糧章貼在兵章右邊（兵章寬度依字數而變）
@@ -456,7 +524,7 @@ export class TigerTallyComposite extends CompositePanel {
                 widget.updateAlignment();
             }
         }
-        const mask = this._templateBinder?.getNode(`DisabledMask${slot}`);
+        const mask = this._slotNode(`DisabledMask${slot}`);
         const short = status.kind !== 'ok';
         if (mask && short) mask.active = true;
         else if (mask && !data.isDisabled) mask.active = false;
@@ -471,6 +539,12 @@ export class TigerTallyComposite extends CompositePanel {
         const name = `ShortBadge${slot}`;
         let badge = cardNode.getChildByName(name);
         const info = tallyShortBadgeOf(status, tallyText);
+        // 徽章探出右上角時，品階字右側讓出徽章寬，避免蓋住 R／SR／SSR／UR（PROG-2-10881 後的版面修正）
+        const rarityWidget = this._slotNode(`RarityLabel${slot}`)?.getComponent(Widget) ?? null;
+        if (rarityWidget) {
+            rarityWidget.right = tallyRarityRightInset(SHORT_BADGE_SIZE, info !== null);
+            rarityWidget.updateAlignment();
+        }
         if (!info) {
             if (badge) badge.active = false;
             return;
@@ -519,17 +593,22 @@ export class TigerTallyComposite extends CompositePanel {
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._templateBinder = binder;
         this._cardNodes = [];
-        for (let i = 1; i <= 4; i++) {
+        this._extraNodes.clear();
+        this._cardLoadSeq.length = 0;
+        this._cardPressHandlers.length = 0;
+        this._pressTimers.length = 0;
+        for (let i = 1; i <= TALLY_TEMPLATE_CARD_COUNT; i++) {
             const card = binder.getNode(`TallyCard${i}`);
             if (card) this._cardNodes.push(card);
         }
+        const template = this._cardNodes[TALLY_TEMPLATE_CARD_COUNT - 1];
+        if (template && !this._cardPrototype) this._cardPrototype = instantiate(template);
         for (const card of this._cardNodes) this._enforceCardTouchMin(card);
+        this._cardLoadSeq.push(...this._cardNodes.map(() => 0));
+        this._cardPressHandlers.push(...this._cardNodes.map(() => null));
+        this._pressTimers.push(...this._cardNodes.map(() => null));
         // 灰態遮罩墊在文字層下面（只暗化框與卡圖），卡名與費用章維持可讀（PROG-2-10881）
-        this._cardNodes.forEach((card, idx) => {
-            const brushed = card.getChildByName(`FrameBrushed${idx + 1}`);
-            const mask = binder.getNode(`DisabledMask${idx + 1}`);
-            if (brushed && mask) mask.setSiblingIndex(brushed.getSiblingIndex() + 1);
-        });
+        this._cardNodes.forEach((card, idx) => this._orderCardMask(card, idx + 1));
         UCUFLogger.info(LogCategory.UI, `[TigerTallyComposite] ready - ${this._cardNodes.length} card slots`);
 
         // 診斷：_onAfterBuildReady 時記錄詳細位置
@@ -548,6 +627,7 @@ export class TigerTallyComposite extends CompositePanel {
         // 整列重畫（setCards／setGuardTicket／重綁）前：所有卡歸零，開著的快覽先收，免得卡在畫面上（PROG-2-10881）
         this._resetPressAll();
         if (!this._templateBinder) return;
+        this._ensureCardSlots(this._cards.length);
         // 卡片尺寸可能被版面重排覆寫，每次刷新卡面前都重新撐到觸控下限（PROG-2-10474）
         for (const card of this._cardNodes) this._enforceCardTouchMin(card);
 
@@ -564,7 +644,7 @@ export class TigerTallyComposite extends CompositePanel {
             cardNode.active = true;
 
             // 殼戰法（效果未實作）：灰態＋「效果待補」，判定只看 BattleSkillProfiles，不在 UI 內另列清單
-            const face = buildTallyCardFaceB({ ...data, pendingEffect: isTallyCardPendingEffect(data) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
+            const face = buildTallyCardFaceB({ ...localizeTallyCard(data, battleTr), pendingEffect: isTallyCardPendingEffect(data) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
             this._applyFaceTexts(slot, face);
             useBitmapCacheForCardLabels(cardNode);
             this._applyGuardTicketBadge(cardNode, slot, data);
@@ -575,7 +655,7 @@ export class TigerTallyComposite extends CompositePanel {
             this._applyUnitTypeBadge(slot, data, loadSeq);
 
             // 派不出去（軍勢、糧草、條件不足）的灰態：遮罩蓋全卡，框圖與卡圖另外染暗（見 _applyTheme）
-            const disabledMask = this._templateBinder.getNode(`DisabledMask${slot}`);
+            const disabledMask = this._slotNode(`DisabledMask${slot}`);
             if (disabledMask) { disabledMask.active = face.grayed; }
             this._applyDeployStatus(cardNode, slot, data);
 
@@ -637,7 +717,7 @@ export class TigerTallyComposite extends CompositePanel {
             if (!isCardTap(s.x, s.y, e.x, e.y)) return;
             emitDeployDragDebug('TigerTallyComposite', 'emit-card-selected', { index: i, unitType: data.unitType });
             // 派不出去的卡：點了先看「缺多少、怎麼補」說明面板；面板上另有「兵種資訊」鈕可回到原本的資訊面板
-            const status = this._deployStatus[data.unitType];
+            const status = this._statusOf(data);
             if (status && status.kind !== 'ok') {
                 services().event.emit(UI_EVENTS.CardShortTapped, { index: i, data });
                 return;
@@ -707,11 +787,12 @@ export class TigerTallyComposite extends CompositePanel {
         if (!cardUi) return;
         const tier = resolveTallyTier(data);
         const content = buildTallyPeek({
-            name: data.unitName,
+            name: battleUnitLabel(data.unitType, data.unitName, battleTr),
+            unitType: data.unitType,
             tier,
             starLevel: resolveTallyStarLevel(data),
-            shortfall: this._deployStatus[data.unitType] ?? null,
-            effectText: tallyEffectText(data),
+            shortfall: this._statusOf(data),
+            effectText: tallyEffectText(localizeTallyCard(data, battleTr)),
             pending: isTallyCardPendingEffect(data),
         }, tallyText);
 
@@ -835,7 +916,7 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _applyUnitTypeBadge(slot: number, data: TallyCardData, loadSeq: number): void {
-        const badgeNode = this._templateBinder?.getNode(`UnitTypeBadge${slot}`);
+        const badgeNode = this._slotNode(`UnitTypeBadge${slot}`);
         if (!badgeNode) return;
 
         const sprite = badgeNode.getComponent(Sprite);
@@ -867,10 +948,9 @@ export class TigerTallyComposite extends CompositePanel {
 
     /** 乙版卡面文字：只放重點欄位，其餘改在短按面板（UnitInfoPanel）；文字全走 i18n */
     private _applyFaceTexts(slot: number, face: TallyCardFaceB): void {
-        const binder = this._templateBinder;
-        if (!binder) return;
+        if (!this._templateBinder) return;
         const setText = (name: string, text: string, show = true): void => {
-            const node = binder.getNode(`${name}${slot}`);
+            const node = this._slotNode(`${name}${slot}`);
             if (!node) return;
             const label = node.getComponent(Label);
             if (label) label.string = text;
@@ -880,6 +960,8 @@ export class TigerTallyComposite extends CompositePanel {
         setText('UnitSub', face.ownerLine, face.ownerLine !== '');
         setText('StarsLabel', face.starsText);
         setText('CostBadge', face.grainText);
+        const grainNode = this._slotNode(`CostBadge${slot}`)?.getComponent(Label);
+        if (grainNode) grainNode.color = GRAIN_COST_COLOR;
         setText('ResonanceLabel', face.resonanceText);
         setText('RarityLabel', face.tier);
         setText('InfuseBadge', face.infuseText, face.infuseBadge !== null);
@@ -892,8 +974,7 @@ export class TigerTallyComposite extends CompositePanel {
     private async _applyTheme(cardNode: Node, slot: number, face: TallyCardFaceB, loadSeq: number): Promise<void> {
         const theme = await loadTallyCardTheme();
         if (!theme || !this._isLoadSeqCurrent(slot, loadSeq)) return;
-        const binder = this._templateBinder;
-        if (!binder) return;
+        if (!this._templateBinder) return;
         const tt = theme.tiers[face.tier];
         // 外框 7 階：品階＋星級查規則表（資料驅動）；沒有正式框圖的階統一用共用框圖乘色調暫代
         const ft = theme.frameTiers[tallyFrameTierOfCard(theme, face)];
@@ -902,7 +983,7 @@ export class TigerTallyComposite extends CompositePanel {
         const own = ft.frame ? await this._loadThemeFrame(ft.frame) : null;
         const frame = own ?? await this._loadThemeFrame(theme.placeholderFrame);
         if (!this._isLoadSeqCurrent(slot, loadSeq)) return;
-        const frameSprite = binder.getSprite(`FrameShell${slot}`);
+        const frameSprite = this._slotSprite(`FrameShell${slot}`);
         if (frame && frameSprite) {
             this._applySliced(frameSprite, frame, theme);
             // 正式框圖自帶色，不再染；共用框圖是白底，乘外框階色調
@@ -917,7 +998,7 @@ export class TigerTallyComposite extends CompositePanel {
 
         const brushed = await this._loadThemeFrame(theme.brushed);
         if (!this._isLoadSeqCurrent(slot, loadSeq)) return;
-        const brushedSprite = binder.getSprite(`FrameBrushed${slot}`);
+        const brushedSprite = this._slotSprite(`FrameBrushed${slot}`);
         if (brushed && brushedSprite) {
             brushedSprite.spriteFrame = brushed;
             brushedSprite.type = Sprite.Type.TILED;
@@ -929,12 +1010,12 @@ export class TigerTallyComposite extends CompositePanel {
         }
 
         const setColor = (name: string, color: Color): void => {
-            const label = binder.getNode(`${name}${slot}`)?.getComponent(Label);
+            const label = this._slotNode(`${name}${slot}`)?.getComponent(Label);
             if (label) label.color = color;
         };
         setColor('UnitName', toColor(ft.accent, bright));
         setColor('StarsLabel', toColor(ft.accent, bright));
-        const rarityLabel = binder.getNode(`RarityLabel${slot}`)?.getComponent(Label);
+        const rarityLabel = this._slotNode(`RarityLabel${slot}`)?.getComponent(Label);
         if (rarityLabel) {
             rarityLabel.color = toColor(tt.chipText, bright);
             rarityLabel.outlineColor = toColor([tt.chipBg[0], tt.chipBg[1], tt.chipBg[2], 255]);
@@ -954,11 +1035,10 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private readonly _tickRainbow = (): void => {
-        const binder = this._templateBinder;
-        if (!binder) return;
+        if (!this._templateBinder) return;
         this._rainbowElapsed += TALLY_RAINBOW_TICK_SEC;
         for (const [slot, bright] of this._rainbowSlots) {
-            const frameSprite = binder.getSprite(`FrameShell${slot}`);
+            const frameSprite = this._slotSprite(`FrameShell${slot}`);
             if (frameSprite?.isValid) frameSprite.color = toColor(tallyRainbowTint(this._rainbowElapsed), bright);
             const glow = this._cardNodes[slot - 1]?.getChildByName(`FrameGlow${slot}`);
             const glowSprite = glow?.active ? glow.getComponent(Sprite) : null;
@@ -1021,7 +1101,8 @@ export class TigerTallyComposite extends CompositePanel {
         // 卡比例鎖 287:142：寬度不小於列寬下限（窄視窗），高度由寬換算（PROG-2-10881）；再撐觸控下限
         const w = Math.max(ui.width, TALLY_COLUMN_MIN_WIDTH);
         const h = tallyCardHeightFor(w);
-        ui.setContentSize(enforceTouchMinDesign(w, scale), enforceTouchMinDesign(h, scale));
+        // 熱區下限 48 螢幕 px（PROG-2-11210，統一戰場小螢幕門檻）
+        ui.setContentSize(enforceTouchMinDesign(w, scale, BATTLE_HIT_MIN_PX), enforceTouchMinDesign(h, scale, BATTLE_HIT_MIN_PX));
     }
 
     private _fitToCard(cardNode: Node, node: Node, theme: TallyCardTheme, scaled: boolean, extra = 1): void {
@@ -1042,7 +1123,7 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private async _applyCardArt(slot: number, data: TallyCardData, face: TallyCardFaceB, loadSeq: number): Promise<void> {
-        const artSprite = this._templateBinder?.getSprite(`ArtBg${slot}`) ?? this._templateBinder?.getSprite(`artBg${slot}`);
+        const artSprite = this._slotSprite(`ArtBg${slot}`) ?? this._slotSprite(`artBg${slot}`);
         if (!artSprite) return;
 
         const spriteFrame = await this._loadSpriteFrameWithFallback(

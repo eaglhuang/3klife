@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-11681",
+  "title": "同步 ATM 凍結 runner 到 0.1.42",
+  "status": "done",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-11681` and closed with `node atm.mjs taskflow close --task PROG-2-11681`."
+  ],
+  "deliverables": [
+    ".atm/runtime/pinned-runner.json"
+  ],
+  "scopePaths": [
+    ".atm/runtime/pinned-runner.json",
+    ".atm/history/evidence/PROG-2-11681.*",
+    ".atm/history/task-events/PROG-2-11681/**",
+    ".atm/history/tasks/PROG-2-11681.json",
+    "atm.mjs"
+  ],
+  "validators": [
+    "node atm.mjs --version"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-11681.md",
+    "sectionTitle": "PROG-2-11681",
+    "headingLine": 28,
+    "hash": "7f18fd17b8c8e6c0",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/3k-sync-0142",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-11681.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:7f18fd17b8c8e6c0cadc7cb7233e39046dc3ba97e2e0abbba9ca4371568ff5fe",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-11T12:52:40.025Z"
+    }
+  },
+  "importedAt": "2026-12-11T12:52:40.025Z",
+  "workAdmission": {
+    "recoveryMode": "auto",
+    "resolvedRecoveryMode": "disabled",
+    "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.atm.mjs.version",
+      "command": "node atm.mjs --version",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-11T13-01-51-352Z-close-da40c37acb23",
+  "lastTransitionAt": "2026-12-11T13:01:51.352Z",
+  "ledgerContractVersion": "task-ledger/v1",
+  "owner": "claude-sonnet-5-5",
+  "reservedAt": "2026-12-11T12:54:50.949Z",
+  "promotedAt": "2026-12-11T12:54:52.782Z",
+  "claim": {
+    "actorId": "claude-sonnet-5-5",
+    "leaseId": "lease-a897c0b8ea8d",
+    "claimedAt": "2026-12-11T12:54:52.793Z",
+    "heartbeatAt": "2026-12-11T13:01:51.325Z",
+    "ttlSeconds": 1800,
+    "files": [
+      ".atm/history/evidence/PROG-2-11681.*",
+      ".atm/history/task-events/PROG-2-11681/**",
+      ".atm/history/tasks/PROG-2-11681.json",
+      ".atm/runtime/pinned-runner.json",
+      "atm.mjs"
+    ],
+    "state": "released",
+    "laneSession": {
+      "laneSessionId": "lane-20261211125454-claude-sonnet-5-5-12a4f7280b",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261211125454-claude-sonnet-5-5-12a4f7280b\""
+    },
+    "reason": "closed"
+  },
+  "startedAt": "2026-12-11T12:54:52.793Z",
+  "startedByActor": "claude-sonnet-5-5",
+  "workAdmissionTicket": {
+    "schemaId": "atm.workAdmissionTicket.v1",
+    "specVersion": "0.1.0",
+    "ticketId": "wat-4c987a0b96a84450",
+    "ticketDigest": "sha256:4c987a0b96a84450e7afab06473eaa8e0b2a05c548b9cdeabb870de1a47e12bd",
+    "taskId": "PROG-2-11681",
+    "origin": "claim",
+    "actorId": "claude-sonnet-5-5",
+    "laneSessionId": "lane-20261211125454-claude-sonnet-5-5-12a4f7280b",
+    "claimGeneration": "lease-a897c0b8ea8d",
+    "issuedAt": "2026-12-11T12:55:39.829Z",
+    "expiresAt": "2026-12-11T13:25:39.829Z",
+    "scopeDigest": "sha256:8dce01c52b191696afc672521ffa7efe32855c0498892d3a515b3134fd487c86",
+    "runnerSelection": {
+      "runnerKind": "frozen",
+      "runnerRef": "release/atm-onefile/atm.mjs",
+      "selectedAt": "2026-12-11T12:55:39.829Z"
+    },
+    "grants": [
+      {
+        "kind": "file-write",
+        "values": [
+          ".atm/history/evidence/PROG-2-11681.*",
+          ".atm/history/task-events/PROG-2-11681/**",
+          ".atm/history/tasks/PROG-2-11681.json",
+          ".atm/runtime/pinned-runner.json",
+          "atm.mjs"
+        ],
+        "digest": "sha256:8029d9b79aa116561d37655f75f35ed23774c5f10adca39dfd860d5a12a251ad"
+      },
+      {
+        "kind": "lifecycle-operation",
+        "values": [
+          "close",
+          "commit",
+          "push",
+          "stage",
+          "write"
+        ],
+        "digest": "sha256:a2f98ae20b476885ded7ed9f79b94ad99cf2b615779e9a8cc266680fc60f009f"
+      },
+      {
+        "kind": "process-manifest",
+        "values": [],
+        "digest": "sha256:706ceedd89f6ac8c08a76e915fa88ba979c4552a0890c95d8f9e01cc090afb8f"
+      }
+    ],
+    "deferredForeignResidue": [],
+    "recovery": {
+      "requestedMode": "auto",
+      "resolvedMode": "disabled",
+      "reasons": [
+        "low-risk-task"
+      ],
+      "maxSavePoints": 0,
+      "perTaskByteBudget": 0,
+      "repositoryByteBudget": 0,
+      "handoffTtlSeconds": 0,
+      "tempRoot": ".atm/runtime/work-admission-temp",
+      "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+    }
+  },
+  "startedBySessionId": "session-20261211125452-claude-sonnet-5-5-PROG-2-11681-d7d7baacbf",
+  "taskDirectionLock": {
+    "schemaId": "atm.taskDirectionLock.v1",
+    "specVersion": "0.1.0",
+    "taskId": "PROG-2-11681",
+    "batchId": null,
+    "scopeKey": null,
+    "queueId": null,
+    "queueIndex": null,
+    "allowedFiles": [
+      ".atm/history/evidence/PROG-2-11681.*",
+      ".atm/history/task-events/PROG-2-11681/**",
+      ".atm/history/tasks/PROG-2-11681.json",
+      ".atm/runtime/pinned-runner.json",
+      "atm.mjs"
+    ],
+    "planningReadOnlyPaths": [
+      "C:/Users/User/atm-wt/3k-sync-0142/docs/agent-briefs/tasks/PROG/PROG-2-11681.md"
+    ],
+    "planningMirrorPaths": [],
+    "allowPlanningMirror": false,
+    "promptHash": "c23ecbc93f4b365e3acee8bce9cbbf8e56a3d1181c072d4cd68239b87947366e",
+    "actorId": "claude-sonnet-5-5",
+    "sessionId": null,
+    "laneSession": {
+      "laneSessionId": "lane-20261211125454-claude-sonnet-5-5-12a4f7280b",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261211125454-claude-sonnet-5-5-12a4f7280b\""
+    },
+    "createdAt": "2026-12-11T12:54:56.290Z",
+    "status": "active"
+  },
+  "closedAt": "2026-12-11T13:01:51.325Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261211125452-claude-sonnet-5-5-PROG-2-11681-d7d7baacbf"
+}

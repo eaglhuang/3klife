@@ -11,8 +11,8 @@
 import { DEFAULT_LIFE_SKILLS, type LifeSkillsConfig } from './LifeSkills';
 import { DEFAULT_LIFE_CATALOG, type LifeSkillCatalogFile, type LifeCatalogQuirk } from './LifeSkillCatalog';
 
-/** 戰場小加成的標記文字；數值未經戰場專家確認前一律顯示此標記。 */
-export const HIGH_PERK_BATTLE_NOTE = '待戰場專家確認';
+/** 戰場小加成的標記文字 i18n key（life.perk.battleNote.pending）；數值未經戰場專家確認前一律顯示此標記，由 UI 翻譯。 */
+export const HIGH_PERK_BATTLE_NOTE = 'life.perk.battleNote.pending';
 
 /** 滿級（Lv5）額外怪癖的機率（規格 shard-b §4.4：Lv5 再有 25% 長出第 2 個）。 */
 export const HIGH_PERK_LV5_EXTRA_QUIRK_CHANCE = 0.25;
@@ -120,4 +120,21 @@ export function resolveLifeSkillHighPerks(skillId: string, level: number, stars:
             rateMul: isMax ? cfg.lv5FactorRateMul : 1,
         },
     };
+}
+
+/**
+ * 依好處決定本次獲得的怪癖（呼叫端注入 0～1 亂數）：必得槽數先各抽一個，再以 extraQuirkChance 決定是否多一個。
+ * 池子不夠或未達門檻時回傳較少（或空）；不會重複抽到同一個怪癖。
+ */
+export function rollHighPerkQuirks(perks: LifeSkillHighPerks, rng: () => number): LifeCatalogQuirk[] {
+    const pool = perks.personality.quirkPool.slice();
+    const out: LifeCatalogQuirk[] = [];
+    const draw = (): void => {
+        if (pool.length === 0) return;
+        const i = Math.min(pool.length - 1, Math.floor(rng() * pool.length));
+        out.push(pool.splice(i, 1)[0]);
+    };
+    for (let s = 0; s < perks.personality.guaranteedQuirkSlots; s++) draw();
+    if (perks.personality.extraQuirkChance > 0 && rng() < perks.personality.extraQuirkChance) draw();
+    return out;
 }

@@ -32,7 +32,7 @@ export function createLifeWorksSuite(): TestSuite {
     const suite = new TestSuite('LifeWorks (QLIFE-05 第一批)');
 
     suite.test('TC-LW-01 技能目錄：分類、標籤 2～3 個且在標籤表、legacy 不重複經驗欄位', () => {
-        assert.equals(50, DEFAULT_LIFE_CATALOG.skills.length);
+        assert.equals(52, DEFAULT_LIFE_CATALOG.skills.length);
         assert.equals(8, DEFAULT_LIFE_CATALOG.categories.length);
         assert.equals(6, cat.byBatch(1).length);
         assert.equals(14, cat.byBatch(2).length);
@@ -52,7 +52,7 @@ export function createLifeWorksSuite(): TestSuite {
         c.skills.push({
             id: 'tea_making', legacy: false, batch: 3, category: 'food', tags: ['patience', 'caring'], shortName: '製茶的', gain: { patience: 2 },
             quirks: [{ id: 'q', textKey: 'k', text: '嗅茶葉' }], nameKey: 'life.skill.tea_making', name: '製茶', scenes: ['out_field'], festivals: [],
-            statWeights: { pol: 1 }, factorKey: 'life_tea_making', factorNameKey: 'x', factorEffect: { life: {}, combat: {} },
+            statWeights: { pol: 1 }, factorKey: 'life_tea_making', factorNameKey: 'x', factorEffect: { life: {}, combat: {} }, levelExp: [30, 120, 360, 900, 2000], baseExp: 4, hobbyMul: 1.5, energyMul: { fresh: 1, ok: 1, tired: 0.5, exhausted: 0 },
         });
         validateLifeSkillCatalog(c, buildDefaultCatalogContext());
         assert.equals('製茶的', new LifeSkillCatalog(c).shortName('tea_making'));
@@ -183,6 +183,21 @@ export function createLifeWorksSuite(): TestSuite {
         const asg = [{ skillId: 'smithing', generalId: 'a', lv: 3 }, { skillId: 'cooking_brew', generalId: 'b', lv: 3 }];
         const ctx = { materialsUsed: 0, familyName: 'x', year: 1, season: 1, ownerId: 'a', uid: 'w_9', seed: 'zz' };
         assert.equals(JSON.stringify(rollWork(recipe, asg, ctx)), JSON.stringify(rollWork(recipe, asg, ctx)));
+    });
+
+    suite.test('雜貨鋪賣出：removeWork 移除一般作品；傳家寶與不存在的 uid 回 false 且不動帳本', () => {
+        const ledger = new LifeWorksLedger();
+        const a = ledger.craft(input([P('a', { smithing: 3 }), P('b', { cooking_brew: 3 })])).work!;
+        const b = ledger.craft(input([P('a', { smithing: 3 }), P('b', { cooking_brew: 3 })], { seed: 's2' })).work!;
+        assert.equals(2, ledger.worksCount);
+        assert.isTrue(ledger.markHeirloom(b.uid, 1));
+        assert.isFalse(ledger.removeWork(b.uid), '傳家寶不可移除');
+        assert.isFalse(ledger.removeWork('w_none'), '不存在的 uid');
+        assert.equals(2, ledger.worksCount);
+        assert.isTrue(ledger.removeWork(a.uid));
+        assert.isTrue(ledger.work(a.uid) === undefined);
+        assert.equals(1, ledger.worksCount);
+        assert.isFalse(ledger.removeWork(a.uid), '已移除不可重複移除');
     });
 
     suite.test('TC-LW-04 權重隨個性與等級變化；傳說詞條只在傳世品質；統計上偏好個性較常出現', () => {

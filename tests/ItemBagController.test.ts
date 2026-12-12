@@ -65,8 +65,7 @@ export function createItemBagControllerSuite(): TestSuite {
         assert.equals(`第 1/${controller.pageCount()} 頁`, view.texts.bagPageLabel);
         assert.isFalse(view.actives.btnBagPrevPage);
         assert.isTrue(view.actives.btnBagNextPage);
-        controller.turnPage(1);
-        controller.turnPage(1);
+        for (let i = 0; i < controller.pageCount(); i++) controller.turnPage(1);
         assert.equals(controller.pageCount() - 1, controller.page);
         view = controller.getFlowView();
         assert.isTrue(view.actives.btnBagPrevPage);

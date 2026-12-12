@@ -11,6 +11,27 @@
       "legacyTemplateId": "EXP_EASY_03"
     },
     {
+      "id": "DIP_GRAIN_LOAN",
+      "theme": "diplomacy",
+      "difficulty": "EASY",
+      "path": "missions/diplomacy/DIP_GRAIN_LOAN.json",
+      "origin": "authored"
+    },
+    {
+      "id": "DIP_TRADE_ENVOY",
+      "theme": "diplomacy",
+      "difficulty": "EASY",
+      "path": "missions/diplomacy/DIP_TRADE_ENVOY.json",
+      "origin": "authored"
+    },
+    {
+      "id": "DIP_BORDER_TREATY",
+      "theme": "diplomacy",
+      "difficulty": "NORMAL",
+      "path": "missions/diplomacy/DIP_BORDER_TREATY.json",
+      "origin": "authored"
+    },
+    {
       "id": "DIP_HERMIT_PERSUADE",
       "theme": "diplomacy",
       "difficulty": "NORMAL",
@@ -33,6 +54,20 @@
       "path": "missions/diplomacy/DIP_ALLIANCE_NEIGHBOR.json",
       "origin": "authored",
       "legacyTemplateId": "EXP_ELITE_02"
+    },
+    {
+      "id": "DIP_HOSTAGE_RANSOM",
+      "theme": "diplomacy",
+      "difficulty": "ELITE",
+      "path": "missions/diplomacy/DIP_HOSTAGE_RANSOM.json",
+      "origin": "authored"
+    },
+    {
+      "id": "DIP_RIVAL_SUMMIT",
+      "theme": "diplomacy",
+      "difficulty": "ADVANCED",
+      "path": "missions/diplomacy/DIP_RIVAL_SUMMIT.json",
+      "origin": "authored"
     },
     {
       "id": "EXP_ADV_01",
@@ -99,6 +134,13 @@
       "legacyTemplateId": "DOM_EASY_01"
     },
     {
+      "id": "DOM_GRANARY_AUDIT",
+      "theme": "domestic",
+      "difficulty": "EASY",
+      "path": "missions/domestic/DOM_GRANARY_AUDIT.json",
+      "origin": "authored"
+    },
+    {
       "id": "DOM_NORMAL_01",
       "theme": "domestic",
       "difficulty": "NORMAL",
@@ -123,6 +165,13 @@
       "legacyTemplateId": "DOM_NORMAL_03"
     },
     {
+      "id": "DOM_WELL_REPAIR",
+      "theme": "domestic",
+      "difficulty": "NORMAL",
+      "path": "missions/domestic/DOM_WELL_REPAIR.json",
+      "origin": "authored"
+    },
+    {
       "id": "DOM_ELITE_01",
       "theme": "domestic",
       "difficulty": "ELITE",
@@ -137,6 +186,13 @@
       "path": "missions/domestic/DOM_ELITE_02.json",
       "origin": "converted",
       "legacyTemplateId": "DOM_ELITE_02"
+    },
+    {
+      "id": "DOM_SCHOOL_BUILD",
+      "theme": "domestic",
+      "difficulty": "ELITE",
+      "path": "missions/domestic/DOM_SCHOOL_BUILD.json",
+      "origin": "authored"
     },
     {
       "id": "DOM_ADV_01",
@@ -171,12 +227,26 @@
       "legacyTemplateId": "DOM_HELL_02"
     },
     {
+      "id": "ESP_MARKET_SPY",
+      "theme": "espionage",
+      "difficulty": "EASY",
+      "path": "missions/espionage/ESP_MARKET_SPY.json",
+      "origin": "authored"
+    },
+    {
       "id": "EXP_EASY_01",
       "theme": "espionage",
       "difficulty": "EASY",
       "path": "missions/espionage/EXP_EASY_01.json",
       "origin": "converted",
       "legacyTemplateId": "EXP_EASY_01"
+    },
+    {
+      "id": "ESP_FORGED_LETTER",
+      "theme": "espionage",
+      "difficulty": "NORMAL",
+      "path": "missions/espionage/ESP_FORGED_LETTER.json",
+      "origin": "authored"
     },
     {
       "id": "ESP_TRAITOR_HUNT",
@@ -186,10 +256,24 @@
       "origin": "authored"
     },
     {
+      "id": "ESP_NIGHT_ARCHIVE",
+      "theme": "espionage",
+      "difficulty": "ELITE",
+      "path": "missions/espionage/ESP_NIGHT_ARCHIVE.json",
+      "origin": "authored"
+    },
+    {
       "id": "ESP_SPY_RING",
       "theme": "espionage",
       "difficulty": "ELITE",
       "path": "missions/espionage/ESP_SPY_RING.json",
+      "origin": "authored"
+    },
+    {
+      "id": "ESP_DECOY_CARAVAN",
+      "theme": "espionage",
+      "difficulty": "ADVANCED",
+      "path": "missions/espionage/ESP_DECOY_CARAVAN.json",
       "origin": "authored"
     },
     {
@@ -217,6 +301,20 @@
       "legacyTemplateId": "EXP_EASY_04"
     },
     {
+      "id": "EXP_MOUNTAIN_HERBS",
+      "theme": "expedition",
+      "difficulty": "EASY",
+      "path": "missions/expedition/EXP_MOUNTAIN_HERBS.json",
+      "origin": "authored"
+    },
+    {
+      "id": "EXP_DESERT_CARAVAN",
+      "theme": "expedition",
+      "difficulty": "NORMAL",
+      "path": "missions/expedition/EXP_DESERT_CARAVAN.json",
+      "origin": "authored"
+    },
+    {
       "id": "EXP_NORMAL_02",
       "theme": "expedition",
       "difficulty": "NORMAL",
@@ -239,6 +337,13 @@
       "path": "missions/expedition/EXP_ADV_02.json",
       "origin": "converted",
       "legacyTemplateId": "EXP_ADV_02"
+    },
+    {
+      "id": "EXP_FLOOD_RESCUE",
+      "theme": "expedition",
+      "difficulty": "ADVANCED",
+      "path": "missions/expedition/EXP_FLOOD_RESCUE.json",
+      "origin": "authored"
     },
     {
       "id": "EXP_HELL_01",
@@ -288,6 +393,20 @@
       "origin": "authored"
     },
     {
+      "id": "MIL_RIVER_WATCH",
+      "theme": "military",
+      "difficulty": "EASY",
+      "path": "missions/military/MIL_RIVER_WATCH.json",
+      "origin": "authored"
+    },
+    {
+      "id": "MIL_BRIDGE_GUARD",
+      "theme": "military",
+      "difficulty": "NORMAL",
+      "path": "missions/military/MIL_BRIDGE_GUARD.json",
+      "origin": "authored"
+    },
+    {
       "id": "MIL_NORMAL_01",
       "theme": "military",
       "difficulty": "NORMAL",
@@ -310,6 +429,13 @@
       "path": "missions/military/MIL_NORMAL_03.json",
       "origin": "converted",
       "legacyTemplateId": "MIL_NORMAL_03"
+    },
+    {
+      "id": "MIL_ARMORY_DRILL",
+      "theme": "military",
+      "difficulty": "ELITE",
+      "path": "missions/military/MIL_ARMORY_DRILL.json",
+      "origin": "authored"
     },
     {
       "id": "MIL_ELITE_01",
@@ -367,10 +493,24 @@
       "origin": "authored"
     },
     {
+      "id": "ROM_TEA_HOUSE",
+      "theme": "romance",
+      "difficulty": "EASY",
+      "path": "missions/romance/ROM_TEA_HOUSE.json",
+      "origin": "authored"
+    },
+    {
       "id": "ROM_HERMIT_DAUGHTER",
       "theme": "romance",
       "difficulty": "NORMAL",
       "path": "missions/romance/ROM_HERMIT_DAUGHTER.json",
+      "origin": "authored"
+    },
+    {
+      "id": "ROM_MOON_POEM",
+      "theme": "romance",
+      "difficulty": "NORMAL",
+      "path": "missions/romance/ROM_MOON_POEM.json",
       "origin": "authored"
     }
   ]

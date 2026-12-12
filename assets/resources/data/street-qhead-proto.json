@@ -88,6 +88,10 @@
       "lane": 1,
       "x": 387
     },
+    "mkt_pharmacy": {
+      "lane": 1,
+      "x": 560
+    },
     "mkt_gamble": {
       "lane": 3,
       "x": 243

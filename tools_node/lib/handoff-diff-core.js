@@ -7,6 +7,7 @@ const { spawnSync } = require('child_process');
 
 const config = require('./project-config');
 const { findTaskCardPath, getTaskCardRelativePath } = require('./task-card-paths');
+const lockStore = require('./task-lock-store');
 
 const PROJECT_ROOT = config.ROOT;
 
@@ -337,12 +338,12 @@ function parseSimpleFrontmatter(content) {
   return result;
 }
 
-function readTaskLockEvidence(taskId, taskLockDir) {
+function readTaskLockEvidence(taskId, taskLockDir, root = PROJECT_ROOT) {
   if (!taskLockDir) {
     return { checked: false, found: false, path: '', taskId: '', agentName: '', files: [], scopeFingerprint: '', scopeFingerprintVersion: '', error: '' };
   }
 
-  const lockPath = path.join(taskLockDir, `${taskId}.lock.json`);
+  const lockPath = lockStore.lockPathFor(lockStore.resolveStore(root, taskLockDir), taskId);
   if (!fs.existsSync(lockPath)) {
     return { checked: true, found: false, path: toPosixPath(lockPath), taskId: '', agentName: '', files: [], scopeFingerprint: '', scopeFingerprintVersion: '', error: '' };
   }
@@ -358,6 +359,7 @@ function readTaskLockEvidence(taskId, taskLockDir) {
       files: normalizeScopeFiles(parsed.files),
       scopeFingerprint: String(parsed.scopeFingerprint || '').trim(),
       scopeFingerprintVersion: String(parsed.scopeFingerprintVersion || '').trim(),
+      worktree: String(parsed.worktree || ''),
       error: '',
     };
   } catch (error) {
@@ -375,12 +377,13 @@ function readTaskLockEvidence(taskId, taskLockDir) {
   }
 }
 
-function readAllTaskLocks(taskLockDir) {
+function readAllTaskLocks(taskLockDir, root = PROJECT_ROOT, taskId = '') {
   if (!taskLockDir) {
     return { checked: false, lockDir: '', locks: [], issues: [] };
   }
 
-  if (!fs.existsSync(taskLockDir)) {
+  const lockPaths = lockStore.checkoutLockFiles(root, taskLockDir, taskId);
+  if (lockPaths.length === 0 && !fs.existsSync(taskLockDir)) {
     return {
       checked: true,
       lockDir: toPosixPath(taskLockDir),
@@ -399,12 +402,7 @@ function readAllTaskLocks(taskLockDir) {
 
   const locks = [];
   const issues = [];
-  const entries = fs.readdirSync(taskLockDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.lock.json'))
-    .sort((left, right) => left.name.localeCompare(right.name));
-
-  for (const entry of entries) {
-    const lockPath = path.join(taskLockDir, entry.name);
+  for (const lockPath of lockPaths.sort((left, right) => path.basename(left).localeCompare(path.basename(right)))) {
     try {
       const parsed = readJsonOrThrow(lockPath, 'task lock');
       const taskId = String(parsed.taskId || '').trim();
@@ -417,6 +415,7 @@ function readAllTaskLocks(taskLockDir) {
         files,
         scopeFingerprint: String(parsed.scopeFingerprint || '').trim(),
         scopeFingerprintVersion: String(parsed.scopeFingerprintVersion || '').trim(),
+        worktree: String(parsed.worktree || ''),
       };
       locks.push(lock);
 
@@ -515,7 +514,7 @@ function buildTaskScopeResult({ artifact, repositoryRoot, taskLockDir = '', task
   }
 
   const lock = artifactTask
-    ? readTaskLockEvidence(artifactTask, resolvedLockDir)
+    ? readTaskLockEvidence(artifactTask, resolvedLockDir, repositoryRoot || PROJECT_ROOT)
     : { checked: Boolean(resolvedLockDir), found: false, path: '', taskId: '', agentName: '', files: [], error: '' };
   const frontmatter = artifactTask
     ? readTaskCardEvidence(artifactTask, resolvedCardDir, repositoryRoot || PROJECT_ROOT)
@@ -547,7 +546,7 @@ function buildTaskScopeResult({ artifact, repositoryRoot, taskLockDir = '', task
     });
   }
 
-  if (lock.found && lock.files.length > 0 && lock.scopeFingerprint) {
+  if (lock.found && lock.files.length > 0 && lock.scopeFingerprint && !lockStore.isOtherWorktree(lock, repositoryRoot || PROJECT_ROOT)) {
     const currentFingerprint = buildScopeFingerprint(repositoryRoot || PROJECT_ROOT, lock.files);
     if (currentFingerprint.fingerprint !== lock.scopeFingerprint) {
       issues.push({
@@ -595,12 +594,12 @@ function buildGitTaskScopeCoverage({ repositoryRoot, gitEntries, taskLockDir = '
   const root = repositoryRoot || PROJECT_ROOT;
   const resolvedLockDir = taskLockDir ? path.resolve(root, taskLockDir) : path.join(root, '.task-locks');
   const resolvedCardDir = taskCardDir ? path.resolve(root, taskCardDir) : path.join(root, 'docs', 'agent-briefs', 'tasks');
-  const lockInventory = readAllTaskLocks(resolvedLockDir);
+  const lockInventory = readAllTaskLocks(resolvedLockDir, root, taskId);
   const issues = [...lockInventory.issues];
   const locksWithScope = lockInventory.locks.filter((lock) => lock.files.length > 0);
 
   const currentTaskLock = taskId
-    ? readTaskLockEvidence(taskId, resolvedLockDir)
+    ? readTaskLockEvidence(taskId, resolvedLockDir, root)
     : { checked: Boolean(resolvedLockDir), found: false, path: '', taskId: '', agentName: '', files: [], error: '' };
   const currentTaskCard = taskId
     ? readTaskCardEvidence(taskId, resolvedCardDir, root)
@@ -674,7 +673,8 @@ function buildGitTaskScopeCoverage({ repositoryRoot, gitEntries, taskLockDir = '
     : [];
 
   for (const lock of locksWithScope) {
-    if (!lock.scopeFingerprint) {
+    // fingerprints hold file mtimes, meaningful only in the checkout that locked
+    if (!lock.scopeFingerprint || lockStore.isOtherWorktree(lock, root)) {
       continue;
     }
     const currentFingerprint = buildScopeFingerprint(root, lock.files);

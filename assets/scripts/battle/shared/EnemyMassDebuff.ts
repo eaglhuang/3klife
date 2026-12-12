@@ -11,6 +11,7 @@
  * 魅惑／沉默在戰場尚無專屬狀態，暫以暈眩近似；司馬懿轉化護盾待後續片。
  */
 import { StatusEffect } from '../../shared/CommonEnums';
+import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 
 export interface EnemyMassDebuffParams {
     durationTurns: number;
@@ -173,15 +174,15 @@ export interface EnemyMassDebuffChangedEvent {
 }
 
 /** 戰報摘要；isPlayer 指被減益的是否為我方 */
-export function enemyMassDebuffNoticeText(event: EnemyMassDebuffChangedEvent, isPlayer: boolean): string {
-    const side = isPlayer ? '我方' : '敵方';
-    if (event.phase === 'ended' || !event.debuff) return `${side}全體減益解除`;
+export function enemyMassDebuffNoticeText(event: EnemyMassDebuffChangedEvent, isPlayer: boolean, tr: BattleLabelTranslate = identityTranslate): string {
+    const side = isPlayer ? tr('battle.log.side.ours', '我方') : tr('battle.log.side.enemy', '敵方');
+    if (event.phase === 'ended' || !event.debuff) return tr('battle.enemy_mass.ended', '{0}全體減益解除', side);
     const d = event.debuff;
     const parts: string[] = [];
-    if (d.accuracyPenalty > 0) parts.push(`命中 -${Math.round(d.accuracyPenalty * 100)}%`);
-    if (d.critPenalty > 0) parts.push(`暴擊 -${Math.round(d.critPenalty * 100)}%`);
-    if (d.attackMultiplier < 1) parts.push(`攻擊 ×${d.attackMultiplier}`);
-    if (d.damageTakenMultiplier > 1) parts.push(`易傷 ×${d.damageTakenMultiplier}`);
-    if (d.dotPct > 0) parts.push(`每回合 -${Math.round(d.dotPct * 100)}% HP`);
-    return `${side}全體受減益：${parts.join('、')}（${d.turnsLeft} 回合）`;
+    if (d.accuracyPenalty > 0) parts.push(tr('battle.enemy_mass.accuracy', '命中 -{0}%', Math.round(d.accuracyPenalty * 100)));
+    if (d.critPenalty > 0) parts.push(tr('battle.enemy_mass.crit', '暴擊 -{0}%', Math.round(d.critPenalty * 100)));
+    if (d.attackMultiplier < 1) parts.push(tr('battle.enemy_mass.attack', '攻擊 ×{0}', d.attackMultiplier));
+    if (d.damageTakenMultiplier > 1) parts.push(tr('battle.enemy_mass.taken', '易傷 ×{0}', d.damageTakenMultiplier));
+    if (d.dotPct > 0) parts.push(tr('battle.enemy_mass.dot', '每回合 -{0}% HP', Math.round(d.dotPct * 100)));
+    return tr('battle.enemy_mass.line', '{0}全體受減益：{1}（{2} 回合）', side, parts.join(tr('battle.log.list_sep', '、')), d.turnsLeft);
 }

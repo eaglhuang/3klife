@@ -1,0 +1,45 @@
+{
+ "season": {
+  "spring": [
+   "Spring is here, everyone seems livelier."
+  ],
+  "summer": [
+   "It's hot out, remember to drink plenty of water."
+  ],
+  "autumn": [
+   "Crisp autumn air, perfect for a walk outside."
+  ],
+  "winter": [
+   "It's cold now, wrap up warm and stay healthy."
+  ],
+  "new_year": [
+   "Happy New Year, may everyone stay safe and well."
+  ],
+  "lantern": [
+   "Lantern night tonight, the streets look lovely."
+  ],
+  "dragon_boat": [
+   "Dragon Boat Festival is here, time for zongzi!"
+  ],
+  "mid_autumn": [
+   "The moon is round tonight, let's share some mooncakes."
+  ],
+  "double_ninth": [
+   "Climbing high on Double Ninth, the view clears the mind."
+  ]
+ },
+ "gift": {
+  "loved": [
+   "I really love this. Thank you for remembering what I like."
+  ],
+  "liked": [
+   "Thanks, I appreciate the gesture."
+  ],
+  "neutral": [
+   "Got it, thank you."
+  ],
+  "disliked": [
+   "This isn't really my thing, but I appreciate the thought."
+  ]
+ }
+}

@@ -349,6 +349,19 @@
       "capacity": 8
     },
     {
+      "id": "mkt_pharmacy",
+      "area": "mkt",
+      "nameKey": "life.scene.mkt_pharmacy",
+      "tag": [
+        "medical"
+      ],
+      "openSlots": [
+        2,
+        3
+      ],
+      "capacity": 4
+    },
+    {
       "id": "mkt_clinic",
       "area": "mkt",
       "nameKey": "life.scene.mkt_clinic",

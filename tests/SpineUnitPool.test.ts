@@ -5,6 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { SPINE_UNIT_POOL_MAX_PER_PATH, SpineUnitOverlay } from '../assets/scripts/battle/views/SpineGeneralOverlay';
 import { battleTroopPreloadList, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { SPINE_POOL_MAX_DESKTOP, SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax } from '../assets/scripts/battle/shared/SpineUnitPoolTuning';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -130,6 +131,42 @@ export function createSpineUnitPoolSuite(): TestSuite {
     assert.equals(3, overlay.pooledCount(squadCfg.path), '帶頭者＋兩名隊員的節點已進池');
     assert.isTrue(root.children.every(n => !n.active), '池內節點隱藏');
   });
+
+  suite.test('預載未完成就 clear：晚到回呼不 addRef、不預建節點（離場洩漏修正）', () => withStub(() => {
+    const root = new FakeNode('root');
+    const overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+    const pending: Array<() => void> = [];
+    cc.resources = {
+      load(path: string, _t: unknown, cb: (e: unknown, d: unknown) => void): void {
+        if (path === 'effects/spine-hit-flash') { cb(null, {}); return; }
+        if (path.startsWith('data/')) { cb(null, null); return; }
+        pending.push(() => cb(null, skeletonData)); // 骨架資料延後回來
+      },
+    };
+    addRefs = 0; decRefs = 0;
+    void overlay.preload([squadCfg]);
+    assert.isTrue(pending.length >= 1, '載入還在途');
+    overlay.clear();
+    pending.forEach(fire => fire());
+    assert.equals(0, addRefs, '清掉之後不得再持有引用');
+    assert.equals(0, overlay.preloadedCount());
+    assert.equals(0, overlay.pooledCount(squadCfg.path), '不預建節點');
+    assert.equals(0, root.children.length);
+  }));
+
+  suite.test('預載正常完成行為不變；clear 後重用同一疊層再 preload 可正常載入', () => withStub(() => {
+    const root = new FakeNode('root');
+    const overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+    addRefs = 0; decRefs = 0;
+    void overlay.preload([squadCfg]);
+    assert.equals(1, addRefs);
+    overlay.clear();
+    assert.equals(1, decRefs);
+    void overlay.preload([squadCfg]);
+    assert.equals(2, addRefs, '新一輪不受舊世代影響');
+    assert.equals(1, overlay.preloadedCount());
+    overlay.clear();
+  }));
 
   suite.test('預載後單位上場從池取節點、不多建；clear 釋放預載引用', () => withStub(() => {
     const root = new FakeNode('root');
@@ -284,6 +321,20 @@ export function createSpineUnitPoolSuite(): TestSuite {
     assert.equals('SpineUnit_a', root.children[0].name, '定期對齊後恢復 y 由大到小');
     overlay.clear();
   }));
+
+  suite.test('閒置池上限：手機讀 mobile、桌機讀 desktop；缺漏或不合法退回預設', () => {
+    const cfg = { version: 1, desktop: { maxPerPath: 12 }, mobile: { maxPerPath: 9 } };
+    assert.equals(12, resolveSpineUnitPoolMax(cfg, false), '桌機讀 desktop');
+    assert.equals(9, resolveSpineUnitPoolMax(cfg, true), '手機讀 mobile');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax(null, false), '讀不到資料檔用桌機預設');
+    assert.equals(SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax(null, true), '讀不到資料檔用手機預設');
+    assert.equals(SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 12 } }, true), '缺 mobile 欄位退回手機預設');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, mobile: { maxPerPath: 3 } }, false), '缺 desktop 欄位退回桌機預設');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 0 } }, false), '0 不合法');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 2.5 } }, false), '小數不合法');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 999 } }, false), '超過 64 不合法');
+    assert.equals(SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax({ version: 1, mobile: { maxPerPath: '9' as unknown as number } }, true), '字串不合法');
+  });
 
   return suite;
 }

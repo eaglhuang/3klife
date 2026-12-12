@@ -9,6 +9,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { applyUIScreenRuntimeState } from '../core/UIScreenRuntimeStateRegistry';
 import type { SkinSlot, UILayoutNodeSpec, UIScreenSpec, TabRoute } from '../core/UISpecTypes';
 import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
+import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 
 const { ccclass, property } = _decorator;
@@ -213,6 +214,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
     }
 
     public async showScreen(screenId: string): Promise<void> {
+        ensureTopmostPopupGuard(this.node);
         if (!screenId) {
             console.warn('[UIScreenPreviewHost] screenId 為空，略過載入');
             return;

@@ -11,7 +11,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
+import { childRectInParent, END_TURN_HINT_TOUCH_MIN_CSS_PX, END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintHitHeight, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
 import { hasPendingPlayerActions } from '../assets/scripts/battle/controllers/PendingPlayerActions';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -49,13 +49,32 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true }));
     });
 
-    suite.test('3 秒逾時收起：逾時（cancel）後不再算確認中', () => {
-        assert.equals(3, END_TURN_CONFIRM_TIMEOUT_SEC);
+    suite.test('逾時比對真實時間：時限內仍在確認中，到期才算過期', () => {
+        assert.equals(6, END_TURN_CONFIRM_TIMEOUT_SEC);
         const s = new EndTurnConfirmState();
-        s.onEndTurnPress({ locked: false, needsConfirm: true });
-        // 元件在 scheduleOnce(3s) 到期時呼叫 cancel
+        assert.isFalse(s.isExpired(1000));
+        s.onEndTurnPress({ locked: false, needsConfirm: true, nowMs: 1000 });
+        assert.isFalse(s.isExpired(1000 + END_TURN_CONFIRM_TIMEOUT_SEC * 1000 - 1));
+        assert.isTrue(s.isExpired(1000 + END_TURN_CONFIRM_TIMEOUT_SEC * 1000));
+        // 元件發現過期後呼叫 cancel，下一次按重新出提示
         s.cancel();
+        assert.isFalse(s.isExpired(999999));
         assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true }));
+    });
+
+    suite.test('快速連按：第二下不論多快都結束回合', () => {
+        const s = new EndTurnConfirmState();
+        assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true, nowMs: 1000 }));
+        assert.equals('end-turn', s.onEndTurnPress({ locked: false, needsConfirm: false, nowMs: 1000 }));
+    });
+
+    suite.test('四語系都有 battle.end_turn.confirm_btn 且不含「AI」「系統」', () => {
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/i18n/${lang}.json`), 'utf8').replace(/^﻿/, ''));
+            const text: string = dict['battle.end_turn.confirm_btn'];
+            assert.isTrue(typeof text === 'string' && text.length > 0);
+            assert.isFalse(/AI|系統|系统|システム/.test(text));
+        }
     });
 
     suite.test('確認中若鈕被鎖定，第二次按也直接結束並清除確認狀態', () => {
@@ -254,6 +273,44 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.contains(src, "getChildByName('Text')");
         assert.contains(src, 'roundRect(');
         assert.isFalse(src.includes('endNode.position.y + endHeight / 2 + 26'));
+    });
+
+    suite.test('結束回合提示熱區：縮小的戰場畫面（812x375，約 0.36）下至少 48 螢幕 px', () => {
+        const small = endTurnHintHitHeight(0.36);
+        assert.greaterOrEqual(END_TURN_HINT_TOUCH_MIN_CSS_PX / 0.36, small);
+        assert.isTrue(small * 0.36 >= END_TURN_HINT_TOUCH_MIN_CSS_PX - 1e-9);
+        assert.equals(END_TURN_HINT_HEIGHT, endTurnHintHitHeight(1));
+        assert.equals(END_TURN_HINT_HEIGHT, endTurnHintHitHeight(0));
+    });
+
+    suite.test('結束回合提示加大熱區後仍貼在結束回合鈕上方、不蓋按鈕與計謀鈕', () => {
+        const btn = { cx: 0, cy: -100, width: 120, height: 64 };
+        const tactics = { cx: -150, cy: -100, width: 80, height: 64 };
+        const bounds = { minX: -400, maxX: 400 };
+        const h = endTurnHintHitHeight(0.36);
+        const layout = endTurnHintPlacement(btn, [tactics], bounds, h);
+        const hint = { cx: layout.x, cy: layout.y, width: layout.width, height: h };
+        const btnTop = btn.cy + btn.height / 2;
+        assert.isTrue(layout.y - h / 2 >= btnTop - 1e-9);
+        assert.isFalse(rectsOverlap(hint, btn));
+        assert.isFalse(rectsOverlap(hint, tactics));
+    });
+
+    suite.test('結束回合提示避開按鈕向上加高的觸控判定區（TouchHit）', () => {
+        const btn = { cx: 0, cy: -100, width: 120, height: 64 };
+        const tacticsPos = { x: -80, y: 0 };
+        const hitArea = childRectInParent(tacticsPos, 1, { cx: 0, cy: 20, width: 100, height: 140 });
+        const h = endTurnHintHitHeight(0.36);
+        const layout = endTurnHintPlacement(btn, [hitArea], { minX: -400, maxX: 400 }, h);
+        assert.isFalse(rectsOverlap({ cx: layout.x, cy: layout.y, width: layout.width, height: h }, hitArea));
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
+        assert.contains(src, "getChildByName('TouchHit')");
+    });
+
+    suite.test('接線：結束回合提示用 endTurnHintHitHeight 換算熱區並重置文字位置', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
+        assert.contains(src, 'endTurnHintHitHeight(currentScreenCssScale())');
+        assert.contains(src, 'textNode.setPosition(');
     });
 
     suite.test('接線：HUD 退出鈕走 nudgeExitX，不再硬寫位移 28', () => {

@@ -5,9 +5,17 @@
  * 3. 收益四捨五入到整數（.5 進位）、baseGain 為 0 時結果為 0
  * 4. baseGain 為負或非有限數丟錯
  * 5. 與 FACILITY_MAX_LEVEL 一致：最高級加成 = FACILITY_MAX_LEVEL × 每級百分點
+ * 6. 學堂季折扣％（seasonDiscountPctOf）與失敗率減少（failRateReductionOf）：各級查表、越界丟錯、單調不減、壞值保底
  */
 import { assert, TestSuite } from './TestRunner';
-import { facilityBonusForTraining, facilityBonusPct, resolveBonusPctPerLevel } from '../assets/scripts/core/systems/nurture/AcademyFacilityBonus';
+import {
+    facilityBonusForTraining,
+    facilityBonusPct,
+    failRateReductionOf,
+    resolveBonusPctPerLevel,
+    resolveLevelPctTable,
+    seasonDiscountPctOf,
+} from '../assets/scripts/core/systems/nurture/AcademyFacilityBonus';
 import { FACILITY_MAX_LEVEL } from '../assets/scripts/core/systems/nurture/AcademyFacilityLevel';
 
 export function createAcademyFacilityBonusSuite(): TestSuite {
@@ -78,6 +86,77 @@ export function createAcademyFacilityBonusSuite(): TestSuite {
         assert.equals(3, resolveBonusPctPerLevel('3'), '字串 → 3');
         assert.equals(0, resolveBonusPctPerLevel(0), '合法 0 原樣採用');
         assert.equals(4, resolveBonusPctPerLevel(4), '合法 4 原樣採用');
+    });
+
+    suite.test('季折扣％各級查表：0 級 0、1 級 0、2 級 3、3 級 6、4 級 9、5 級 12（建議值待 PM 校準）', () => {
+        assert.equals(0, seasonDiscountPctOf(0), '0 級 0%');
+        assert.equals(0, seasonDiscountPctOf(1), '1 級 0%');
+        assert.equals(3, seasonDiscountPctOf(2), '2 級 3%');
+        assert.equals(6, seasonDiscountPctOf(3), '3 級 6%');
+        assert.equals(9, seasonDiscountPctOf(4), '4 級 9%');
+        assert.equals(12, seasonDiscountPctOf(5), '5 級 12%');
+    });
+
+    suite.test('失敗率減少（百分點）各級查表：0 級 0、1 級 0、2 級 1、3 級 2、4 級 3、5 級 5（建議值待 PM 校準）', () => {
+        assert.equals(0, failRateReductionOf(0), '0 級 0 點');
+        assert.equals(0, failRateReductionOf(1), '1 級 0 點');
+        assert.equals(1, failRateReductionOf(2), '2 級 1 點');
+        assert.equals(2, failRateReductionOf(3), '3 級 2 點');
+        assert.equals(3, failRateReductionOf(4), '4 級 3 點');
+        assert.equals(5, failRateReductionOf(5), '5 級 5 點');
+    });
+
+    suite.test('季折扣與失敗率減少等級越界、非整數一律丟錯', () => {
+        assert.throws(() => seasonDiscountPctOf(-1), '季折扣負等級應丟錯');
+        assert.throws(() => seasonDiscountPctOf(FACILITY_MAX_LEVEL + 1), '季折扣超上限應丟錯');
+        assert.throws(() => seasonDiscountPctOf(2.5), '季折扣小數應丟錯');
+        assert.throws(() => seasonDiscountPctOf(NaN), '季折扣 NaN 應丟錯');
+        assert.throws(() => failRateReductionOf(-1), '失敗率負等級應丟錯');
+        assert.throws(() => failRateReductionOf(FACILITY_MAX_LEVEL + 1), '失敗率超上限應丟錯');
+        assert.throws(() => failRateReductionOf(1.5), '失敗率小數應丟錯');
+        assert.throws(() => failRateReductionOf(NaN), '失敗率 NaN 應丟錯');
+    });
+
+    suite.test('季折扣與失敗率減少隨等級單調不減，且上限值落在合理範圍（折扣 ≤ 100％、失敗率減少 ≤ 100 點）', () => {
+        for (let level = 1; level <= FACILITY_MAX_LEVEL; level++) {
+            assert.isTrue(seasonDiscountPctOf(level) >= seasonDiscountPctOf(level - 1), `季折扣第 ${level} 級不低於上一級`);
+            assert.isTrue(failRateReductionOf(level) >= failRateReductionOf(level - 1), `失敗率減少第 ${level} 級不低於上一級`);
+        }
+        assert.isTrue(seasonDiscountPctOf(FACILITY_MAX_LEVEL) <= 100, '季折扣上限不超過 100%');
+        assert.isTrue(failRateReductionOf(FACILITY_MAX_LEVEL) <= 100, '失敗率減少上限不超過 100 點');
+    });
+
+    suite.test('季折扣與失敗率減少不影響既有訓練加成：facilityBonusPct 仍為每級 3%', () => {
+        for (let level = 0; level <= FACILITY_MAX_LEVEL; level++) {
+            assert.equals(level * 3, facilityBonusPct(level), `${level} 級既有加成不變`);
+        }
+    });
+
+    suite.test('查表解析：合法的完整表原樣採用，每一級都對應到表內值', () => {
+        const full = { '0': 0, '1': 0, '2': 3, '3': 6, '4': 9, '5': 12 };
+        const table = resolveLevelPctTable(full, [9, 9, 9, 9, 9, 9]);
+        assert.equals(6, table.length, '表長為 FACILITY_MAX_LEVEL + 1');
+        assert.equals(0, table[0], '0 級採用表內值');
+        assert.equals(12, table[5], '5 級採用表內值');
+        assert.equals(6, table[3], '3 級採用表內值');
+    });
+
+    suite.test('查表解析壞值保底：缺欄、NaN、負數、字串、超過 100 的格子改用程式保底，合法格子保留', () => {
+        const fallback = [0, 0, 3, 6, 9, 12];
+        const raw = { '1': NaN, '2': -3, '3': '6', '4': 9, '5': 150 };
+        const table = resolveLevelPctTable(raw, fallback);
+        assert.equals(0, table[0], '缺 0 級 → 保底 0');
+        assert.equals(0, table[1], 'NaN → 保底 0');
+        assert.equals(3, table[2], '負數 → 保底 3');
+        assert.equals(6, table[3], '字串 → 保底 6');
+        assert.equals(9, table[4], '合法 9 原樣採用');
+        assert.equals(12, table[5], '超過 100 → 保底 12');
+        assert.equals(6, resolveLevelPctTable(null, fallback)[3], '整張表為 null → 全用保底');
+    });
+
+    suite.test('季折扣與失敗率減少的 JSON 欄位存在且與程式保底一致（每級查表來源為 JSON，解析後不丟錯）', () => {
+        assert.equals(6, seasonDiscountPctOf(3), '季折扣 JSON 3 級 6%');
+        assert.equals(2, failRateReductionOf(3), '失敗率 JSON 3 級 2 點');
     });
 
     return suite;

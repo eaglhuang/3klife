@@ -1,0 +1,356 @@
+{
+  "id": "kaimeng-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "KaimengRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "KaimengBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "kaimeng.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "KaimengCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 980,
+        "height": 640,
+        "skinSlot": "kaimeng.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "KaimengTitle",
+            "id": "kaimengTitle",
+            "widget": {
+              "top": 20,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "kaimeng.label.title"
+          },
+          {
+            "type": "label",
+            "name": "KaimengChildLine",
+            "id": "kaimengChildLine",
+            "widget": {
+              "top": 72,
+              "left": 24,
+              "right": 24
+            },
+            "height": 36,
+            "text": "",
+            "styleSlot": "kaimeng.label.body"
+          },
+          {
+            "type": "button",
+            "name": "KaimengMentorA",
+            "id": "btnKaimengMentorA",
+            "widget": {
+              "top": 124,
+              "left": 24
+            },
+            "width": 460,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengMentorALabel",
+                "id": "kaimengMentorALabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengMentorB",
+            "id": "btnKaimengMentorB",
+            "widget": {
+              "top": 124,
+              "right": 24
+            },
+            "width": 460,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengMentorBLabel",
+                "id": "kaimengMentorBLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengSideA",
+            "id": "btnKaimengSideA",
+            "widget": {
+              "top": 196,
+              "left": 24
+            },
+            "width": 460,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengSideALabel",
+                "id": "kaimengSideALabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengSideB",
+            "id": "btnKaimengSideB",
+            "widget": {
+              "top": 196,
+              "right": 24
+            },
+            "width": 460,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengSideBLabel",
+                "id": "kaimengSideBLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengPolicySteady",
+            "id": "btnKaimengPolicySteady",
+            "widget": {
+              "top": 260,
+              "left": 24
+            },
+            "width": 290,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengPolicySteadyLabel",
+                "id": "kaimengPolicySteadyLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengPolicyRisk",
+            "id": "btnKaimengPolicyRisk",
+            "widget": {
+              "top": 260,
+              "hCenter": true
+            },
+            "width": 290,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengPolicyRiskLabel",
+                "id": "kaimengPolicyRiskLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengPolicyOdd",
+            "id": "btnKaimengPolicyOdd",
+            "widget": {
+              "top": 260,
+              "right": 24
+            },
+            "width": 290,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengPolicyOddLabel",
+                "id": "kaimengPolicyOddLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "KaimengPreviewBox",
+            "widget": {
+              "top": 324,
+              "left": 24,
+              "right": 24
+            },
+            "height": 170,
+            "skinSlot": "kaimeng.preview.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengPreviewBody",
+                "id": "kaimengPreviewBody",
+                "widget": {
+                  "top": 12,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 146,
+                "text": "",
+                "styleSlot": "kaimeng.label.body"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "KaimengNote",
+            "id": "kaimengNote",
+            "widget": {
+              "top": 506,
+              "left": 24,
+              "right": 24
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "kaimeng.label.note"
+          },
+          {
+            "type": "button",
+            "name": "KaimengClose",
+            "id": "btnKaimengClose",
+            "widget": {
+              "bottom": 24,
+              "left": 24
+            },
+            "width": 380,
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengCloseLabel",
+                "id": "kaimengCloseLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengConfirm",
+            "id": "btnKaimengConfirm",
+            "widget": {
+              "bottom": 24,
+              "right": 24
+            },
+            "width": 380,
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengConfirmLabel",
+                "id": "kaimengConfirmLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

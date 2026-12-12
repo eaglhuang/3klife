@@ -6,6 +6,8 @@ import {
     JsonAsset, ParticleSystem, Prefab, instantiate,
     Vec3, Vec4, tween, Tween, resources, utils, primitives, assetManager, AssetManager
 } from "cc";
+import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
+import { calmParticleCount, REDUCE_MOTION_BLOCK_SCALE } from '../../shared/ReduceMotionGate';
 import { BuffEffectPrefabController } from "./BuffEffectPrefabController";
 import { applyParticleOverride, ParticleBurstOverride, ParticleOverride } from "../../../core/utils/ParticleUtils";
 import {
@@ -543,13 +545,14 @@ export class BuffGainEffectPool extends Component {
     private playSparkBursts(slot: EffectSlot, _isHpStyle: boolean): void {
         const { sparkRoot, accentRoot, sparkQuads, sparkParticles, accentParticles } = slot;
         const profile = this.getVariantParticleProfile();
+        const reduceMotion = loadReduceMotionPref(); // 減少動態：粒子乘 0.6、發射量乘 0.5；增減益環與箭頭資訊照常
         if (sparkParticles.length > 0 || accentParticles.length > 0) {
             const primaryColor = this.getSparkParticleColor(profile);
             const accentColor = this.getAccentParticleColor(profile);
             sparkRoot.setPosition(0, profile.spark.startY, 0);
             accentRoot.setPosition(0, profile.accent.startY, 0);
-            this.playPrefabParticles(sparkParticles, primaryColor, profile.spark);
-            this.playPrefabParticles(accentParticles, accentColor, profile.accent);
+            this.playPrefabParticles(sparkParticles, primaryColor, profile.spark, reduceMotion);
+            this.playPrefabParticles(accentParticles, accentColor, profile.accent, reduceMotion);
             tween(sparkRoot)
                 .to(BuffGainEffectPool.SPARK_DURATION, { position: new Vec3(0, profile.spark.floatY, 0) }, { easing: "sineOut" })
                 .start();
@@ -564,7 +567,7 @@ export class BuffGainEffectPool extends Component {
             .to(BuffGainEffectPool.SPARK_DURATION, { position: new Vec3(0, profile.spark.floatY, 0) }, { easing: "sineOut" })
             .start();
         const radius = profile.spark.quadRadius;
-        const activeCount = Math.min(profile.spark.quadCount, sparkQuads.length);
+        const activeCount = calmParticleCount(Math.min(profile.spark.quadCount, sparkQuads.length), reduceMotion);
         for (let i = 0; i < sparkQuads.length; i++) {
             const spark = sparkQuads[i];
             if (i >= activeCount) {
@@ -736,20 +739,21 @@ export class BuffGainEffectPool extends Component {
         return node;
     }
 
-    private playPrefabParticles(systems: ParticleSystem[], color: Color, profile: ParticleLayerProfile): void {
+    private playPrefabParticles(systems: ParticleSystem[], color: Color, profile: ParticleLayerProfile, reduceMotion = false): void {
         systems.forEach(ps => {
-            const bursts: ParticleBurstOverride[] = [{ time: profile.burstTime, count: profile.burstCount }];
+            const bursts: ParticleBurstOverride[] = [{ time: profile.burstTime, count: calmParticleCount(profile.burstCount, reduceMotion) }];
             ps.clear();
             ps.stop();
+            const sz = reduceMotion ? REDUCE_MOTION_BLOCK_SCALE : 1;
             const override: ParticleOverride = {
                 startColor: color,
                 startLifetime: profile.startLifetime,
-                startSpeed: profile.startSpeed,
-                startSize: profile.startSize,
-                startSizeY: profile.startSize,
-                startSizeZ: profile.startSize,
+                startSpeed: profile.startSpeed * sz,
+                startSize: profile.startSize * sz,
+                startSizeY: profile.startSize * sz,
+                startSizeZ: profile.startSize * sz,
                 startDelay: profile.startDelay,
-                rateOverTime: profile.rateOverTime,
+                rateOverTime: calmParticleCount(profile.rateOverTime, reduceMotion),
                 capacity: profile.capacity,
                 duration: Math.max(profile.startLifetime + 0.35, 1),
                 simulationSpeed: profile.simulationSpeed,

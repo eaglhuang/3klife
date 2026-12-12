@@ -1,0 +1,99 @@
+# 3kLife Cloudflare Worker（doc_spec_1616 SRV-08 第 3 章、doc_spec_1618 SRV-10 第 9 章）
+# 資源 id（D1 database_id、KV id）由使用者本人在 Cloudflare 建立後填入（PROG-2-11677）；
+# 下面的 00000000… 只是本機與 CI 測試用的佔位值，Miniflare 與 `wrangler deploy --dry-run` 不需要真 id。
+# 祕密（JWT_SIGNING_KEY 等）一律用 `wrangler secret put`，不得寫進本檔。
+name = "3klife-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+# 共用檔在 repo 根目錄；根目錄 tsconfig 繼承 Cocos 產生的檔案，打包時改用本工作區設定
+tsconfig = "./tsconfig.json"
+
+[vars]
+ENV = "production"
+NPC_BRAIN_URL = ""
+# Google 登入的 OAuth 用戶端 id（可多個，以逗號分隔）；空白＝尚未開放 Google 綁定
+GOOGLE_CLIENT_IDS = ""
+
+[[durable_objects.bindings]]
+name = "PLAYER_AUTHORITY"
+class_name = "PlayerAuthority"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlayerAuthority"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "3klife-prod"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations/d1"
+
+[[kv_namespaces]]
+binding = "HOT"
+id = "00000000000000000000000000000000"
+
+[[r2_buckets]]
+binding = "CONTENT"
+bucket_name = "3klife-content"
+
+# 第 2 層限流（SRV-10 第 2、7、9 章）；門檻故意比 PlayerAuthority 的第 3 層寬
+[[ratelimits]]
+name = "RL_PAY"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "RL_LLM"
+namespace_id = "1002"
+simple = { limit = 120, period = 60 }
+
+# auth/guest、auth/refresh 以 IP 為鍵，每 60 秒 10 次（SRV-06 第 5.1.1 節第 5 點）
+[[ratelimits]]
+name = "RL_AUTH"
+namespace_id = "1003"
+simple = { limit = 10, period = 60 }
+
+[triggers]
+crons = ["10 19 * * *"]
+
+[env.staging]
+name = "3klife-api-staging"
+
+[env.staging.vars]
+ENV = "staging"
+NPC_BRAIN_URL = ""
+GOOGLE_CLIENT_IDS = ""
+
+[[env.staging.durable_objects.bindings]]
+name = "PLAYER_AUTHORITY"
+class_name = "PlayerAuthority"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "3klife-staging"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations/d1"
+
+[[env.staging.kv_namespaces]]
+binding = "HOT"
+id = "00000000000000000000000000000001"
+
+[[env.staging.r2_buckets]]
+binding = "CONTENT"
+bucket_name = "3klife-content-staging"
+
+[[env.staging.ratelimits]]
+name = "RL_PAY"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "RL_LLM"
+namespace_id = "1002"
+simple = { limit = 120, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "RL_AUTH"
+namespace_id = "1003"
+simple = { limit = 10, period = 60 }

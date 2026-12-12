@@ -51,6 +51,8 @@ export const QA_BATTLE_QUERY = {
     playerHp: 'qaPlayerHp',
     enemyHp: 'qaEnemyHp',
     playerFame: 'qaPlayerFame',
+    // 盟軍援軍（PROG-2-12169）：qaAllyAid=<武將名>，驗證底部盟軍列與第 2 回合到場
+    allyAid: 'qaAllyAid',
     // 持有虎符登記（PROG-2-10490）：由 BattleScene._qaGrantTallyCards 讀取，這裡只是不被擋下
     tally: 'qaTally',
     // qaTally=mixed 的七階輪播頁（PROG-2-11007）：由 QaTallyFixture 讀取，同樣不被擋下
@@ -230,6 +232,8 @@ export function resolveQaBattle(
     if (playerHp !== null) params.qaPlayerGeneralHp = playerHp;
     if (enemyHp !== null) params.qaEnemyGeneralHp = enemyHp;
     if (playerFame !== null) params.qaPlayerGeneralFame = playerFame;
+    const allyName = optional(query, QA_BATTLE_QUERY.allyAid);
+    if (allyName) params.allyAid = { generalName: allyName, nationName: allyName, troop: 'infantry' };
     return { requested: true, ok: true, params, tempRoster };
 }
 

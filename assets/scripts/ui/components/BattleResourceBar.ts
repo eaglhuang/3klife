@@ -18,6 +18,7 @@ import {
     type ResourceTone,
 } from '../../core/systems/SortieDeployScripts';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleGlyphLabel } from '../../battle/shared/BattleLogLabel';
 
 const { ccclass } = _decorator;
 
@@ -143,7 +144,11 @@ export class BattleResourceBar extends Component {
         barsNode.addComponent(UITransform);
         this.bars = barsNode.addComponent(Graphics);
 
-        this.sections = [this.buildSection('troops', '兵'), this.buildSection('food', '糧')];
+        const glyphTr = (key: string, zh: string): string => {
+            const t = services().i18n.t(key);
+            return t && t !== key ? t : zh;
+        };
+        this.sections = [this.buildSection('troops', battleGlyphLabel('兵', glyphTr)), this.buildSection('food', battleGlyphLabel('糧', glyphTr))];
         this.buildTip();
         this.applyTexts();
         this.enabled = false;

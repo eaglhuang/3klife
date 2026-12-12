@@ -70,3 +70,39 @@ export function toastUnitsPerLine(width: number, fontSize: number, spacingX: num
     if (!Number.isFinite(width) || width <= 0) return 0;
     return Math.max(1, Math.floor(width / Math.max(1, fontSize + spacingX)) - 1);
 }
+
+// ─── 戰場提示真實時間（PROG-2-11308）：淡入、停留、淡出一律吃真實時鐘，不吃戰場 x2／暫停的 dt ───
+
+export const TOAST_FX_IN_MS = 150;
+export const TOAST_FX_OUT_MS = 300;
+
+export type ToastFxPhase = 'in' | 'hold' | 'out';
+
+/** 真實時間的提示動畫狀態；startMs 為本段開始的毫秒（Date.now）。 */
+export interface ToastFx {
+    phase: ToastFxPhase;
+    startMs: number;
+    holdMs: number;
+    outMs: number;
+    /** 進入淡出時的起始透明度（0～255）；從停留直接進淡出時為 255 */
+    fromAlpha: number;
+}
+
+/**
+ * 推進到 nowMs：回傳這一幀的透明度（0～255）與新狀態；淡出段走完回傳 done=true。
+ * 段與段以「上一段的理論結束時刻」接續，不因幀率或卡頓累積誤差；nowMs 跳很遠也會一次跨過數段。
+ */
+export function stepToastFx(fx: ToastFx, nowMs: number): { fx: ToastFx; alpha: number; done: boolean } {
+    let cur = fx;
+    if (cur.phase === 'in') {
+        const k = Math.min(1, Math.max(0, (nowMs - cur.startMs) / TOAST_FX_IN_MS));
+        if (k < 1) return { fx: cur, alpha: 255 * k, done: false };
+        cur = { ...cur, phase: 'hold', startMs: cur.startMs + TOAST_FX_IN_MS };
+    }
+    if (cur.phase === 'hold') {
+        if (nowMs - cur.startMs < cur.holdMs) return { fx: cur, alpha: 255, done: false };
+        cur = { ...cur, phase: 'out', startMs: cur.startMs + cur.holdMs, fromAlpha: 255 };
+    }
+    const k = cur.outMs <= 0 ? 1 : Math.min(1, Math.max(0, (nowMs - cur.startMs) / cur.outMs));
+    return { fx: cur, alpha: cur.fromAlpha * (1 - k), done: k >= 1 };
+}

@@ -90,15 +90,21 @@ export interface FailureHintExtraFacts {
     readonly supplyShort: boolean;
 }
 
-/** 由戰報既有資料組出四種失敗原因是否成立 */
+/**
+ * 暫不顯示的失敗原因（PROG-2-11829，總 PM 裁決選項 B）：地形、糧草的事實來源未齊全。
+ * 兩條的 i18n 與判斷都保留；等糧草資料齊全後把這裡清空即可恢復。
+ */
+export const FAILURE_HINT_DISABLED: ReadonlySet<FailureHintId> = new Set<FailureHintId>(['terrain', 'supply']);
+
+/** 由戰報既有資料組出四種失敗原因是否成立（被 FAILURE_HINT_DISABLED 列入的一律不成立） */
 export function failureHintFlagsOf(input: AmiDefeatInput, extra: FailureHintExtraFacts): Record<FailureHintId, boolean> {
     const t = AMI_TUTOR_CONFIG.thresholds;
     const pressure = input.playerDeploys.length >= t.counterMinDeploys ? counterPressure(input) : null;
     return {
         counter: pressure !== null && pressure.share >= t.counterNetShare,
-        terrain: extra.terrainWeak,
+        terrain: extra.terrainWeak && !FAILURE_HINT_DISABLED.has('terrain'),
         formation: emptyLaneCount(input) >= t.formationEmptyLanes,
-        supply: extra.supplyShort,
+        supply: extra.supplyShort && !FAILURE_HINT_DISABLED.has('supply'),
     };
 }
 

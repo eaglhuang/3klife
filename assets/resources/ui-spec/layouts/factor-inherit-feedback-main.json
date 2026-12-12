@@ -1,0 +1,140 @@
+{
+  "id": "factor-inherit-feedback-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "FactorFeedbackRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "FactorFeedbackBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "factor.feedback.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "FactorFeedbackCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 880,
+        "height": 560,
+        "skinSlot": "factor.feedback.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "FactorFeedbackTitle",
+            "id": "feedbackTitle",
+            "widget": {
+              "top": 20,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "factor.feedback.label.title"
+          },
+          {
+            "type": "label",
+            "name": "FactorFeedbackSummary",
+            "id": "feedbackSummary",
+            "widget": {
+              "top": 72,
+              "left": 24,
+              "right": 24
+            },
+            "height": 36,
+            "text": "",
+            "styleSlot": "factor.feedback.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "FactorFeedbackRowsBox",
+            "widget": {
+              "top": 118,
+              "left": 24,
+              "right": 24
+            },
+            "height": 300,
+            "skinSlot": "factor.feedback.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "FactorFeedbackRows",
+                "id": "feedbackRows",
+                "widget": {
+                  "top": 12,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 276,
+                "text": "",
+                "styleSlot": "factor.feedback.label.body"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "FactorFeedbackNote",
+            "id": "feedbackNote",
+            "widget": {
+              "top": 432,
+              "left": 24,
+              "right": 24
+            },
+            "height": 56,
+            "text": "",
+            "styleSlot": "factor.feedback.label.note"
+          },
+          {
+            "type": "button",
+            "name": "FactorFeedbackClose",
+            "id": "btnFeedbackClose",
+            "widget": {
+              "bottom": 20,
+              "hCenter": true
+            },
+            "height": 52,
+            "width": 260,
+            "skinSlot": "factor.feedback.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "FactorFeedbackCloseLabel",
+                "id": "btnFeedbackCloseLabel",
+                "widget": {
+                  "top": 12,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "factor.feedback.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

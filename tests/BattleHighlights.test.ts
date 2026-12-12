@@ -64,6 +64,20 @@ export function createBattleHighlightsSuite(): TestSuite {
         assert.equals('ui.result.hl.reason.lose_behind', outcomeReason('defeat', perf(3, 9), false).key);
     });
 
+    suite.test('時限敗不列「主動撤退」（PROG-2-11121）：retreated 為 true 但 timeUp 時走敗因分支，真撤退仍列撤退', () => {
+        assert.equals('ui.result.hl.reason.lose_behind', outcomeReason('defeat', perf(3, 9), true, true).key);
+        assert.equals('ui.result.hl.reason.retreat', outcomeReason('defeat', perf(3, 9), true).key);
+        const t = new BattleHighlightTracker();
+        t.observePlayerDamage(10, 'u1', '弓兵');
+        const timeUpRows = buildBattleHighlights(t, perf(10, 20), 'defeat', true, tr, false, true);
+        const timeUpReason = timeUpRows[timeUpRows.length - 1];
+        assert.equals('敗因', timeUpReason.key);
+        assert.isFalse(timeUpReason.value.includes('主動撤退'), timeUpReason.value);
+        assert.isTrue(timeUpReason.value.includes('兵力被壓制'), timeUpReason.value);
+        const retreatRows = buildBattleHighlights(t, perf(10, 20), 'defeat', true, tr);
+        assert.isTrue(retreatRows[retreatRows.length - 1].value.includes('主動撤退'));
+    });
+
     suite.test('四語系字串齊全、版面有展開鈕、結算窗與戰場橋接已接線', () => {
         const keys = ['merit', 'merit.value', 'merit.none', 'skill', 'skill.value', 'skill.none', 'reason.win', 'reason.lose', 'reason.even',
             'reason.retreat', 'reason.draw', 'reason.win_ahead', 'reason.win_close', 'reason.lose_close', 'reason.lose_behind', 'expand', 'collapse'];

@@ -1,0 +1,15 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-09T05-05-52-914Z-import-538df0cc6b1c",
+  "taskId": "PROG-2-11351",
+  "action": "import",
+  "actorId": null,
+  "sessionId": null,
+  "fromStatus": null,
+  "toStatus": "planned",
+  "taskPath": ".atm/history/tasks/PROG-2-11351.json",
+  "taskSha256": "sha256:5565153ad7158fddd6bd875f917de18400cc77b318d42b52f81702343d061e4e",
+  "createdAt": "2026-12-09T05:05:52.914Z",
+  "command": "node atm.mjs tasks import"
+}

@@ -90,7 +90,6 @@ function runCombatPhase(w: World, faction: Faction): void {
         buildAttackAction: (u, o) => r.buildAttackAction(u, o),
         damageEnemyGeneral: (a, svc) => r.damageEnemyGeneral(a, svc),
         resolveCombat: (a, d, svc) => r.resolveCombat(a, d, svc),
-        advanceAfterKill: (u, svc) => r.advanceAfterKill(u, svc),
         resolveActionResetAfterAttack: (u, k, acts) => r.resolveActionResetAfterAttack(u, k, acts),
         onGeneralUnitKilled: (f, svc) => r.onGeneralUnitKilled(f, svc),
         onUnitKilled: (u, k, svc) => r.onUnitKilled(u, k, svc),

@@ -1,0 +1,54 @@
+{
+  "schema": "daily-world-news.v1",
+  "_comment": "三國日報「天下大勢」段的固定字句（PROG-2-11431）。標題取 world-event-strings.json 的四語系事件文字；這裡只放段落的署名、情緒與結果句。白話、不寫血腥字眼。句子 PM 暫定。",
+  "character": {
+    "zh-TW": "天下",
+    "zh-CN": "天下",
+    "en": "The realm",
+    "ja": "天下"
+  },
+  "emotion": {
+    "zh-TW": "見聞",
+    "zh-CN": "见闻",
+    "en": "Report",
+    "ja": "見聞"
+  },
+  "result": {
+    "player": {
+      "zh-TW": "這件事和主公有關，記得留意。",
+      "zh-CN": "这件事和主公有关，记得留意。",
+      "en": "This touches the lord, so keep an eye on it.",
+      "ja": "この件は主君に関わるので、お見逃しなく。"
+    },
+    "diplomacy": {
+      "zh-TW": "天下的交情又換了一番。",
+      "zh-CN": "天下的交情又换了一番。",
+      "en": "Alliances across the realm have shifted again.",
+      "ja": "天下の付き合いが、また一つ変わった。"
+    },
+    "military": {
+      "zh-TW": "戰火又往外延燒了一點。",
+      "zh-CN": "战火又往外延烧了一点。",
+      "en": "The fighting spread a little further.",
+      "ja": "戦火がまた少し広がった。"
+    },
+    "intrigue": {
+      "zh-TW": "暗地裡的較量，不會寫在明面上。",
+      "zh-CN": "暗地里的较量，不会写在明面上。",
+      "en": "Quiet contests behind closed doors, never written in the open.",
+      "ja": "裏での駆け引きは、表には出てこない。"
+    },
+    "world": {
+      "zh-TW": "市井間又多了一段閒話。",
+      "zh-CN": "市井间又多了一段闲话。",
+      "en": "Another tale makes the rounds in the markets.",
+      "ja": "市井にまた一つ噂話が増えた。"
+    },
+    "default": {
+      "zh-TW": "天下風向又變了。",
+      "zh-CN": "天下风向又变了。",
+      "en": "The winds of the realm have shifted again.",
+      "ja": "天下の風向きがまた変わった。"
+    }
+  }
+}

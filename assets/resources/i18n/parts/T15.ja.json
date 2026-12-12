@@ -1,0 +1,15 @@
+{
+  "life.gift.tag.weapon": "武器",
+  "life.gift.tag.document": "書状",
+  "life.gift.tag.meat": "肉料理",
+  "life.gift.tag.wine": "美酒",
+  "life.gift.tag.tea": "茶",
+  "life.gift.tag.book": "書物",
+  "life.gift.tag.music": "音楽",
+  "life.gift.tag.horse": "名馬",
+  "life.gift.tag.poetry": "詩歌",
+  "life.gift.tag.feather_fan": "羽扇",
+  "life.gift.tag.gambling": "博打",
+  "life.gift.hint.like": "{tag}が好きそうだ",
+  "life.gift.react.loved": "目を輝かせ、嬉しそうに笑った！"
+}

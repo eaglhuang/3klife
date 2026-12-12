@@ -109,7 +109,7 @@ export function createTimeUpJudgementSuite(): TestSuite {
         assert.isTrue((turnLimitIntroLine(15, 'by-damage') ?? '').includes('15 回合'));
         assert.equals(null, turnLimitIntroLine(undefined, 'by-damage'));
         const line = timeUpVerdictLine(judgeTimeUp(snap({ enemyFortressHp: 250, playerGeneralHp: 800 })));
-        assert.equals('時限到：我軍戰果 25%，敵軍戰果 10%，我軍戰果較優。', line);
+        assert.equals('時限到：我方攻下的進度 25%、敵方 10%，我軍進度較優。', line);
         assert.isTrue(timeUpVerdictLine(judgeTimeUp(snap())).includes('不分軒輊'));
     });
 

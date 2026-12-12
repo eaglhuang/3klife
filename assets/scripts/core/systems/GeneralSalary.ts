@@ -28,6 +28,8 @@ export interface SalaryLedger {
     arrears: Record<string, number>;
     /** 上次結算的季數，避免同一季重複發薪 */
     lastSettledSeason: number | null;
+    /** 處於下野警告中的武將 id（PROG-2-10651；舊帳本沒有時為空） */
+    warned?: string[];
 }
 
 export interface SalarySettlement {
@@ -93,5 +95,8 @@ export function normalizeSalaryLedger(value: unknown): SalaryLedger {
         }
     }
     const season = raw.lastSettledSeason;
-    return { arrears, lastSettledSeason: typeof season === 'number' && Number.isFinite(season) ? season : null };
+    const warned = Array.isArray((raw as { warned?: unknown }).warned)
+        ? ((raw as { warned: unknown[] }).warned.filter((id): id is string => typeof id === 'string'))
+        : [];
+    return { arrears, lastSettledSeason: typeof season === 'number' && Number.isFinite(season) ? season : null, warned };
 }
