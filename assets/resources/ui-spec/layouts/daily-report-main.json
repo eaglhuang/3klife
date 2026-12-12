@@ -52,31 +52,103 @@
             "styleSlot": "dr.label.body"
           },
           {
-            "type": "label",
-            "name": "NewsLine0",
-            "id": "newsLine0",
+            "type": "container",
+            "name": "NewsRow0",
+            "id": "newsRow0",
             "width": 944,
-            "height": 36,
-            "text": "",
-            "styleSlot": "dr.label.line"
+            "height": 56,
+            "children": [
+              {
+                "type": "container",
+                "name": "NewsAvatar0",
+                "id": "newsAvatar0",
+                "width": 52,
+                "height": 52,
+                "widget": {
+                  "left": 0,
+                  "vCenter": true
+                }
+              },
+              {
+                "type": "label",
+                "name": "NewsLine0",
+                "id": "newsLine0",
+                "width": 870,
+                "height": 56,
+                "text": "",
+                "styleSlot": "dr.label.line",
+                "widget": {
+                  "right": 0,
+                  "vCenter": true
+                }
+              }
+            ]
           },
           {
-            "type": "label",
-            "name": "NewsLine1",
-            "id": "newsLine1",
+            "type": "container",
+            "name": "NewsRow1",
+            "id": "newsRow1",
             "width": 944,
-            "height": 36,
-            "text": "",
-            "styleSlot": "dr.label.line"
+            "height": 56,
+            "children": [
+              {
+                "type": "container",
+                "name": "NewsAvatar1",
+                "id": "newsAvatar1",
+                "width": 52,
+                "height": 52,
+                "widget": {
+                  "left": 0,
+                  "vCenter": true
+                }
+              },
+              {
+                "type": "label",
+                "name": "NewsLine1",
+                "id": "newsLine1",
+                "width": 870,
+                "height": 56,
+                "text": "",
+                "styleSlot": "dr.label.line",
+                "widget": {
+                  "right": 0,
+                  "vCenter": true
+                }
+              }
+            ]
           },
           {
-            "type": "label",
-            "name": "NewsLine2",
-            "id": "newsLine2",
+            "type": "container",
+            "name": "NewsRow2",
+            "id": "newsRow2",
             "width": 944,
-            "height": 36,
-            "text": "",
-            "styleSlot": "dr.label.line"
+            "height": 56,
+            "children": [
+              {
+                "type": "container",
+                "name": "NewsAvatar2",
+                "id": "newsAvatar2",
+                "width": 52,
+                "height": 52,
+                "widget": {
+                  "left": 0,
+                  "vCenter": true
+                }
+              },
+              {
+                "type": "label",
+                "name": "NewsLine2",
+                "id": "newsLine2",
+                "width": 870,
+                "height": 56,
+                "text": "",
+                "styleSlot": "dr.label.line",
+                "widget": {
+                  "right": 0,
+                  "vCenter": true
+                }
+              }
+            ]
           },
           {
             "type": "label",
