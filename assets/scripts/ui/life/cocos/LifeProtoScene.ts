@@ -78,6 +78,8 @@ import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.p
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeActorMenu } from './LifeActorMenu';
 import { LifeGiftPanel } from './LifeGiftPanel';
+import { LifeSwornPanel } from './LifeSwornPanel';
+import { swornEntryState, swornRiteLines, swornRosterRows, type SwornEntryState } from '../LifeSwornModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
@@ -827,13 +829,51 @@ export class LifeProtoScene extends Component {
     /** 點 Q 頭的選單：目前有「送禮」；結拜等入口也加在這裡 */
     private openActorMenu(generalId: string): void {
         const name = this.nameOf(generalId);
+        const sworn = this.swornEntryOf(generalId);
         LifeActorMenu.open(this.node, {
             title: name,
             closeLabel: this.t('life.actor_menu.close'),
             entries: [
                 { key: 'gift', label: this.t('life.actor_menu.gift'), enabled: true, onTap: () => { LifeGiftPanel.open(this.node, this.t, { generalId, generalName: name }); } },
                 { key: 'talk', label: this.t('life.actor_menu.talk'), enabled: true, onTap: () => { const a = this.actors.find((x) => x.id === generalId); if (a) this.chatBubble(a); } },
+                { key: 'sworn', label: this.t('life.actor_menu.sworn'), enabled: sworn.enabled, hint: sworn.hint, onTap: () => { void this.swearBrotherhood(generalId); } },
+                { key: 'sworn_roster', label: this.t('life.actor_menu.sworn_roster'), enabled: true, onTap: () => this.openSwornRoster() },
             ],
+        });
+    }
+
+    /** 結拜按鈕的條件：規則全在 SwornPact（與結義堂同一套），主將與被點的武將結 2 人盟約 */
+    private swornEntryOf(generalId: string): SwornEntryState {
+        const session = services().session;
+        return swornEntryState({
+            leadId: session.leadGeneralId, targetId: generalId, state: session.swornState(), config: session.oathConfig,
+            pairAffinity: (a, b) => session.pairAffinity(a, b), nameOf: (id) => this.nameOf(id),
+        }, this.t);
+    }
+
+    /** 結成盟約並演三行焚香儀式；失敗（條件在選單後變了）顯示說明 */
+    private async swearBrotherhood(generalId: string): Promise<void> {
+        const session = services().session;
+        const lead = session.leadGeneralId;
+        if (!lead) return;
+        const result = await session.formSwornPact([lead, generalId]);
+        if (!result.ok) {
+            LifeSwornPanel.open(this.node, { title: this.t('life.sworn.title'), rows: [this.swornEntryOf(generalId).hint], closeLabel: this.t('life.actor_menu.close') });
+            return;
+        }
+        LifeSwornPanel.open(this.node, {
+            title: this.t('life.sworn.title'),
+            lines: swornRiteLines(this.nameOf(lead), this.nameOf(generalId), this.t),
+            closeLabel: this.t('life.actor_menu.close'),
+        });
+    }
+
+    private openSwornRoster(): void {
+        LifeSwornPanel.open(this.node, {
+            title: this.t('life.sworn.roster.title'),
+            rows: swornRosterRows(services().session.swornState(), (id) => this.nameOf(id), this.t),
+            emptyText: this.t('life.sworn.roster.empty'),
+            closeLabel: this.t('life.actor_menu.close'),
         });
     }
 
