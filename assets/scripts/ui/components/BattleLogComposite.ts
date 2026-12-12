@@ -22,6 +22,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, UITransform, view, Widget } from "cc";
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
+import { pushLogLine } from '../../battle/shared/BattleLogLines';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { BattleLogRunLabels } from './BattleLogRunLabels';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
@@ -138,7 +139,7 @@ export class BattleLogComposite extends CompositePanel {
      */
     public append(text: string): void {
         if (!text) return;
-        this._lines.push(text);
+        pushLogLine(this._lines, text);
         while (this._lines.length > Math.max(1, this.maxLines)) {
             this._lines.shift();
         }
