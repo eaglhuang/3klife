@@ -8,6 +8,7 @@
  * 讀寫都經 AcademyAchievementStorePort，核心不碰 API。
  */
 import { ACADEMY_ACHIEVEMENT_CONFIG, findNewlyUnlockedAcademyAchievements, type AcademyAchievementRecord } from './AcademyAchievements';
+import { getAcademyEventChains } from './AcademyEventChain';
 import type { AcademyGrade } from './AcademyGraduation';
 import { AcademyId, chronicleKindOf, type AcademyStateSnapshot } from './AcademyTypes';
 import type { CollectionDefV1 } from '../../../shared/collection/CollectionRules';
@@ -46,6 +47,19 @@ export function academyAchievementFacts(snapshot: Readonly<AcademyStateSnapshot>
         colorCircleLinks: snapshot.rainbowTotalCount ?? 0,
         mentorBondMax: bonds.length > 0 ? Math.max(...bonds) : 0,
     };
+}
+
+/**
+ * 本局執行期計數：從結業快照取得目前存檔裡有的部分。
+ * - chainCompletedCount：整條季事件連鎖的鏈段全數觸發才算 1 條（讀 eventChainTriggered）。
+ * - 其餘（頓悟、賭一把、校訓、食堂、勁敵勝場）功能還沒把次數寫進快照，先不回傳（視為 0）；
+ *   各功能接上存檔欄位後，在這裡補一行即可。
+ */
+export function academyRunCountersOf(snapshot: Readonly<AcademyStateSnapshot>): NonNullable<AcademyAchievementRecord['runCounters']> {
+    const done = new Set((snapshot.eventChainTriggered ?? []).map((t) => t.segmentId));
+    const chainCompletedCount = getAcademyEventChains()
+        .filter((chain) => chain.segments.length > 0 && chain.segments.every((seg) => done.has(seg.id))).length;
+    return { chainCompletedCount };
 }
 
 /**

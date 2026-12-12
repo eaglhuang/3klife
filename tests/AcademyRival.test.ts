@@ -66,7 +66,8 @@ export function createAcademyRivalSuite(): TestSuite {
                 for (const [score, outcome] of [[rs + 50, 'win'], [rs - 50, 'lose'], [rs, 'draw']] as const) {
                     const r = resolveRivalExam(s, 8, exam, score)!;
                     assert.equals(outcome, r.outcome, `${s} ${exam} ${outcome}`);
-                    assert.isTrue(r.lineKey.endsWith(`${exam}_${outcome}`), '鍵含考試與勝負');
+                    const fromPool = exam === 'final' && outcome !== 'draw' && r.lineKey.includes(`final_pool_${outcome}_`);
+                    assert.isTrue(r.lineKey.endsWith(`${exam}_${outcome}`) || fromPool, '鍵含考試與勝負');
                     for (let i = 0; i < parts.length; i++) {
                         const text = parts[i][r.lineKey];
                         assert.isTrue(typeof text === 'string' && text.length > 0, `${LOCALES[i]} 缺 ${r.lineKey}`);
@@ -111,6 +112,65 @@ export function createAcademyRivalSuite(): TestSuite {
             }
         }
         assert.equals(5 * 10, seen.size, '共 50 句');
+    });
+
+    suite.test('期末加料台詞：每位勁敵勝 2、落 2，四語齊全', () => {
+        const parts = LOCALES.map(loadPart);
+        for (const s of SCHOOLS) {
+            const pools = getAcademyRival(s)!.finalLinePools;
+            assert.isTrue(!!pools, `${s} 有期末台詞池`);
+            assert.equals(2, pools!.win.length, `${s} 期末勝 2 句`);
+            assert.equals(2, pools!.lose.length, `${s} 期末落 2 句`);
+            for (const key of [...pools!.win, ...pools!.lose]) {
+                for (let i = 0; i < parts.length; i++) {
+                    const text = parts[i][key];
+                    assert.isTrue(typeof text === 'string' && text.length > 0, `${LOCALES[i]} 缺 ${key}`);
+                    assert.isTrue(!/AI|系統|系统/.test(text), `${key} 不出現 AI／系統`);
+                }
+            }
+        }
+    });
+
+    suite.test('期末加料台詞不與 #4102 台詞池或既有期末台詞重複（逐字比對 zh-TW）', () => {
+        const zh = loadPart('zh-TW');
+        const taken = new Map<string, string>();
+        for (const [k, v] of Object.entries(zh)) {
+            if (k.includes('.pool_') || k.endsWith('.final_win') || k.endsWith('.final_lose')) taken.set(v, k);
+        }
+        const seen = new Set<string>();
+        for (const s of SCHOOLS) {
+            const pools = getAcademyRival(s)!.finalLinePools!;
+            for (const key of [...pools.win, ...pools.lose]) {
+                const text = zh[key];
+                assert.isTrue(!taken.has(text), `${key} 與 ${taken.get(text)} 重複`);
+                assert.isTrue(!seen.has(text), `${key} 與其他期末台詞重複`);
+                seen.add(text);
+            }
+        }
+        assert.equals(5 * 4, seen.size, '期末加料共 20 句');
+    });
+
+    suite.test('期末勝負會抽到加料台詞；期中與平手不受影響', () => {
+        const rs = rivalScoreAtRound('ACAD_YINGCHUAN', 10, 'final');
+        const pools = getAcademyRival('ACAD_YINGCHUAN')!.finalLinePools!;
+        const winCands = [getAcademyRival('ACAD_YINGCHUAN')!.lineKeys['final_win'], ...pools.win];
+        const seenWin = new Set<string>();
+        for (let i = 0; i < winCands.length; i++) {
+            const rng = () => (i + 0.5) / winCands.length;
+            seenWin.add(resolveRivalExam('ACAD_YINGCHUAN', 10, 'final', rs + 50, rng)!.lineKey);
+        }
+        assert.equals(winCands.length, seenWin.size, '期末勝三句都抽得到');
+        for (const k of winCands) assert.isTrue(seenWin.has(k), `${k} 會被抽到`);
+        const loseCands = [getAcademyRival('ACAD_YINGCHUAN')!.lineKeys['final_lose'], ...pools.lose];
+        const seenLose = new Set<string>();
+        for (let i = 0; i < loseCands.length; i++) {
+            seenLose.add(resolveRivalExam('ACAD_YINGCHUAN', 10, 'final', rs - 50, () => (i + 0.5) / loseCands.length)!.lineKey);
+        }
+        for (const k of loseCands) assert.isTrue(seenLose.has(k), `${k} 會被抽到`);
+        const mid = resolveRivalExam('ACAD_YINGCHUAN', 10, 'midterm', rs + 50, () => 0.99)!;
+        assert.equals('ui.academy.rival.yingchuan.midterm_win', mid.lineKey, '期中不用加料池');
+        const draw = resolveRivalExam('ACAD_YINGCHUAN', 10, 'final', rs, () => 0.99)!;
+        assert.equals('ui.academy.rival.yingchuan.final_draw', draw.lineKey, '期末平手不用加料池');
     });
 
     return suite;

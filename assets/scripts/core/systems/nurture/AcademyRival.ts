@@ -21,6 +21,8 @@ export interface AcademyRivalDef {
     lineKeys: Record<string, string>;
     /** 台詞池（勝利 4／落敗 4／平手 2 句，鍵為 i18n 鍵）；畫面未接，純資料。 */
     linePools?: Record<AcademyRivalOutcome, string[]>;
+    /** 期末對決結果加料台詞（勝、落各 2 句，鍵為 i18n 鍵）；與 lineKeys 的 final_win／final_lose 合併抽選。 */
+    finalLinePools?: Record<'win' | 'lose', string[]>;
 }
 export interface AcademyRivalRules {
     schemaVersion: number;
@@ -72,12 +74,31 @@ export function rivalScoreAtRound(schoolId: string, round: number, exam: Academy
     return sum + (ACADEMY_RIVAL_RULES.exams[exam]?.scoreBonus ?? 0);
 }
 
+/**
+ * 台詞鍵：期中與平手直接取 lineKeys；期末勝負則把 lineKeys 的 final_win／final_lose
+ * 與 finalLinePools 合併成候選，由 rng（0 以上、未滿 1）抽一句。
+ */
+export function pickRivalLineKey(
+    rival: AcademyRivalDef,
+    exam: AcademyRivalExam,
+    outcome: AcademyRivalOutcome,
+    rng: () => number = Math.random,
+): string {
+    const base = rival.lineKeys[`${exam}_${outcome}`];
+    if (exam !== 'final' || outcome === 'draw') return base;
+    const extra = rival.finalLinePools?.[outcome] ?? [];
+    const candidates = [base, ...extra];
+    const idx = Math.min(candidates.length - 1, Math.max(0, Math.floor(rng() * candidates.length)));
+    return candidates[idx];
+}
+
 /** 玩家分數對勁敵：回傳勝負與台詞鍵；未知學府回傳 null。 */
 export function resolveRivalExam(
     schoolId: string,
     round: number,
     exam: AcademyRivalExam,
     playerScore: number,
+    rng: () => number = Math.random,
 ): AcademyRivalResult | null {
     const rival = getAcademyRival(schoolId);
     if (!rival) return null;
@@ -92,7 +113,7 @@ export function resolveRivalExam(
         rivalScore,
         playerScore,
         outcome,
-        lineKey: rival.lineKeys[`${exam}_${outcome}`],
+        lineKey: pickRivalLineKey(rival, exam, outcome, rng),
         rivalNameKey: rival.nameKey,
     };
 }

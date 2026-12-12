@@ -1,4 +1,4 @@
-import { academyAchievementName, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
+import { academyAchievementName, academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -68,7 +68,7 @@ import { seasonEndGrainDelistLines } from '../../core/economy/GrainDepletionDeli
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
 import { SortieRosterStrip } from '../core/SortieRosterStrip';
-import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
+import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, SortieLoadoutGate, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
@@ -1840,13 +1840,20 @@ export class LobbyScene extends Component {
         void services().loadQuickResolveConfig();
     }
 
+    /** 出征編制「本次已確認」旗標（只在記憶體，PROG-2-11953） */
+    private _loadoutGate = new SortieLoadoutGate();
+    /** 目前開著的編制視窗是否由戰前入口開啟（確認鈕才會進戰場） */
+    private _sortieFromBattleEntry = false;
+
     /** 出戰：新手首戰先開戰前編成視窗（PROG-2-9912）；沒有關卡資料時照舊直接進戰場，其餘先彈出模式選擇 */
     private _chooseSortieMode(): void {
         const encounter = this._currentEncounter();
         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
         const lockedHint = this._seasonLockedNextHint();
         if (lockedHint) services().event.emit('SHOW_TOAST', { message: `${lockedHint}；本季可重打已通關的關卡`, duration: 3 });
-        if (firstBattleOpensLoadout(services().session.clearedStageIds, !!encounter)) {
+        // 有關卡且本次還沒確認編制 → 先開編制視窗（PROG-2-11953）；確認後旗標為 true，模式彈窗返回不會重開
+        if (this._loadoutGate.needsLoadout(encounter?.id)) {
+            this._sortieFromBattleEntry = true;
             void this._openFirstBattleLoadout();
             return;
         }
@@ -2261,7 +2268,7 @@ export class LobbyScene extends Component {
                     const res = await api.cmd('collection.unlock', { collectionId, entryId });
                     if (isApiFail(res)) throw new Error(res.reason);
                 },
-            });
+            }, academyRunCountersOf(snapshot));
             const locale = services().i18n.currentLocale;
             for (const id of fresh) {
                 services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.achv.unlock', '解鎖成就：{0}').replace('{0}', academyAchievementName(id, locale)), duration: 4 });
@@ -8092,7 +8099,7 @@ export class LobbyScene extends Component {
             deployable: () => services().session.getDeployableGenerals(),
             leadId: () => services().session.leadGeneralId,
             setLead: (id) => { this._sortie?.clearRecommendation(); return services().session.setLeadGeneral(id); },
-            openSortie: () => this._openSortieSetup(),
+            openSortie: () => this._openSortieSetupFromLobby(),
             toast: (message, duration) => services().event.emit('SHOW_TOAST', { message, duration }),
             warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
         });
@@ -8155,7 +8162,7 @@ export class LobbyScene extends Component {
         this._sortie = sortie;
         const step = (role: SortieRole, delta: number): void => { sortie.cycle(role, delta); this._refreshSortieSetup(); };
         this._sortieHost = await this._mountPreviewScreenHost('SortieSetupHost', 'sortie-setup-screen', [
-            { buttonId: 'btnCloseSortie', handler: () => { this._closeSortieSetup(); } },
+            { buttonId: 'btnCloseSortie', handler: () => { this._cancelSortieSetup(); } },
             { buttonId: 'btnPickLead', handler: () => { this._openHostFromSortie(this._leadSelect); } },
             { buttonId: 'btnPickDeck', handler: () => { this._openHostFromSortie(this._deckSelect); } },
             { buttonId: 'btnRecommend', handler: () => { void sortie.recommend().then(() => { this._refreshSortieSetup(); }); } },
@@ -8208,6 +8215,12 @@ export class LobbyScene extends Component {
         this._bringNodeToFront(host.node);
     }
 
+    /** 大廳「出征編組」與選主將入口：開同一個視窗但不帶旗標，確認只關窗不進戰場（PROG-2-11953） */
+    private _openSortieSetupFromLobby(): void {
+        this._sortieFromBattleEntry = false;
+        this._openSortieSetup();
+    }
+
     private _openSortieSetup(): void {
         const host = this._sortieHost;
         if (!host || !this._sortie) {
@@ -8240,14 +8253,29 @@ export class LobbyScene extends Component {
         this._refreshSortieSetup();
     }
 
-    /** 編成視窗的「確認出戰」（PROG-2-9912）：新手首戰已在編成視窗確認，直接進戰場；其餘照舊走出戰模式選擇 */
+    /**
+     * 編成視窗的「確認出戰」（PROG-2-9912、PROG-2-11953）：
+     * 戰前入口確認 → 旗標設 true；教學戰直接進戰場，其餘進模式彈窗（不再重開編制）。
+     * 大廳「出征編組」入口開的視窗不帶旗標，確認只關窗、不進戰場（規格 §7.2-4）。
+     */
     private _confirmSortieSetup(): void {
         this._closeSortieSetup();
-        if (firstBattleOpensLoadout(services().session.clearedStageIds, !!this._currentEncounter())) {
+        if (!this._sortieFromBattleEntry) return;
+        this._sortieFromBattleEntry = false;
+        const encounter = this._currentEncounter();
+        this._loadoutGate.confirm(encounter?.id);
+        if (firstBattleOpensLoadout(services().session.clearedStageIds, !!encounter)) {
             void this._enterBattle();
             return;
         }
         this.onClickEnterBattle();
+    }
+
+    /** 編成視窗的「取消」：關窗並把本次已確認旗標歸零 */
+    private _cancelSortieSetup(): void {
+        this._closeSortieSetup();
+        this._sortieFromBattleEntry = false;
+        this._loadoutGate.reset();
     }
 
     private _closeSortieSetup(): void {
@@ -8769,7 +8797,7 @@ export class LobbyScene extends Component {
     /** 大廳底部 dock（設計稿：出征編組／出　戰／訓練）：版面轉換只留下空按鈕，這裡補文字並接到既有流程 */
     private _bindLobbyDock(binder: UITemplateBinder): void {
         const dock: Array<[string, string, () => void]> = [
-            ['LobbyMainScreen_button_1', '出征編組', () => this._openSortieSetup()],
+            ['LobbyMainScreen_button_1', '出征編組', () => this._openSortieSetupFromLobby()],
             ['LobbyMainScreen_button_2', '出　戰', () => this.onClickEnterBattle()],
             ['LobbyMainScreen_button_3', '訓練', () => this._openNurtureFlow()],
         ];
