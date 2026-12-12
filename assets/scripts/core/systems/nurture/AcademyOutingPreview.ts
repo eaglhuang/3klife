@@ -13,7 +13,7 @@
  * 所有函式都是純函式：不修改傳入的快照。
  */
 import outingEventsJson from '../../../../resources/data/academy-outing-events.json';
-import { seasonIndexOf } from './AcademyGrowthRules';
+import { clampMood, seasonIndexOf } from './AcademyGrowthRules';
 import { encounterChancePct } from './AcademyOutingEncounter';
 import { outingSeasonOf, type AcademyOutingEventData } from './AcademyOutingEventPick';
 import {
@@ -98,7 +98,8 @@ export function buildAcademyOutingPreview(snapshot: Readonly<AcademyStateSnapsho
     const season = outingSeasonOf(seasonIndex);
     const lastVisitedPlaceId = canonicalOutingPlaceId(snapshot.lastOutingEvent?.placeKey ?? null);
     const candidates = Array.from(new Set(snapshot.outingEncounterCandidates ?? [])).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    const mood = snapshot.mood ?? 0;
+    // 舊存檔缺 mood 時與引擎一致，套用初始心情（普通）
+    const mood = clampMood(snapshot.mood);
 
     const places: AcademyOutingPlacePreview[] = ACADEMY_OUTING_PLACE_IDS.map((placeId) => {
         const { events, fromAllSeasons } = eventsAtPlace(placeId, season);

@@ -75,7 +75,7 @@ export function buildAcademyEmptyGuardViewState(query: AcademyEmptyGuardQuery): 
         titleKey: 'ui.academy.empty_guard.too_young_title',
         messageKey: 'ui.academy.empty_guard.too_young_seasons_desc',
         messageParams: {
-            currentAge: Math.floor(maxAge),
+            currentAge: Math.round(maxAge * 10) / 10,
             minAge,
             yearsRemaining,
             seasonsRemaining,
