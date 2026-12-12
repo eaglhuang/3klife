@@ -39,7 +39,7 @@ import type { WalletAuthority } from "../api/localserver/WalletCommands";
 import { SilverRoutedWallet } from "../api/localserver/SilverWalletPort";
 import type { IApiClient } from "../../shared/api/IApiClient";
 import { LegacyService } from "../services/LegacyService";
-import { PlayerRosterService } from "../services/PlayerRosterService";
+import { PlayerRosterService, setRosterKeyPrefix } from "../services/PlayerRosterService";
 import { BloodlineGraph } from "../services/BloodlineGraph";
 import { HistoricalPairTable } from "../systems/HistoricalPairs";
 import { NurtureService } from "../services/NurtureService";
@@ -50,6 +50,7 @@ import type { ChildUltimateDefinition } from "../systems/ChildUltimateAwaken";
 import { parseNpcFriendMentors } from "../systems/NpcFriendMentor";
 import type { PersonRegistryData } from "../models/PersonRegistry";
 import { DataStorageAdapter } from "../storage/DataStorageAdapter";
+import { PrefixedStorageAdapter } from "../storage/QaSaveSlot";
 import { IndexedDbAdapter } from "../storage/IndexedDbAdapter";
 import { MemoryStorageAdapter } from "../storage/MemoryStorageAdapter";
 import { UIManager } from "./UIManager";
@@ -128,6 +129,8 @@ export class ServiceLoader {
     };
     /** 暫時狀態模式（QA 直進戰場，PROG-2-9127）：true 時存檔與名冊都只放記憶體，不讀寫玩家真實存檔 */
     private ephemeralStorage = false;
+    /** QA 隔離存檔槽前綴（QaSaveSlot）；空字串＝正式存檔 */
+    private qaSavePrefix = '';
     private readonly ephemeralRoster = new InMemoryRosterStore();
     /** 宿命選擇（5 歲開獎後順應或逆天，PROG-2-0028） */
     public readonly unveiling = new UnveilingService(this.rosterStore, this.session.randomSource);
@@ -541,13 +544,25 @@ export class ServiceLoader {
     }
 
     /**
+     * 啟用 QA 隔離存檔槽：IndexedDB 存檔與武將名冊 key 都加前綴，不讀寫正式存檔，從新手局開始。
+     * 呼叫端（QaSaveEntry）已確認預覽模式；初始化前後呼叫皆可，重複呼叫無副作用。
+     */
+    public useQaSaveSlot(prefix: string): void {
+        if (!prefix || this.qaSavePrefix === prefix) return;
+        this.qaSavePrefix = prefix;
+        setRosterKeyPrefix(prefix);
+        if (this.initialized) this.bindSaveStorage();
+    }
+
+    /**
      * 選擇玩家存檔後端：瀏覽器用 IndexedDB；原生 SQLite 尚未接線前先用記憶體並警告。
      * 暫時狀態模式一律用記憶體。
      */
     private createSaveStorageAdapter(): DataStorageAdapter {
         if (this.ephemeralStorage) return new MemoryStorageAdapter();
         if (!sys.isNative && typeof indexedDB !== "undefined") {
-            return new IndexedDbAdapter();
+            const idb = new IndexedDbAdapter();
+            return this.qaSavePrefix ? new PrefixedStorageAdapter(idb, this.qaSavePrefix) : idb;
         }
         UCUFLogger.warn(LogCategory.DATA, "[ServiceLoader] 目前平台沒有可用的持久化存檔後端，改用記憶體暫存（重開後不會保留）");
         return new MemoryStorageAdapter();
