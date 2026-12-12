@@ -14,6 +14,9 @@ import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { rollGraduationFactors, type AcademyFactorRecord } from './AcademyGraduationFactors';
 import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
+import {
+    accumulateHouseLearning, appendGraduate, houseLearningLevel, readGraduateHistory, readHouseLearningState, type HouseLearningState,
+} from './AcademyHouseLearning';
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
@@ -40,6 +43,8 @@ export interface AcademyGraduationResult {
     talentAwaken?: GeneralConfig['academyTalentAwaken'] | null;
     /** 這次結業產出的藍／紅／綠因子（G09）；沒有為空陣列 */
     graduationFactors?: AcademyFactorRecord[];
+    /** 這次結業的家學層級變化（點數、層級升降）；功能關閉或重入結算為 null */
+    houseLearning?: { gain: number; points: number; levelBefore: number; levelAfter: number } | null;
 }
 
 const APTITUDE_RANK_ORDER: readonly string[] = ['D', 'C', 'B', 'A', 'S'];
@@ -216,5 +221,29 @@ export function applyAcademyGraduation(
         ? rollGraduationFactors({ grade, greenCandidates: greenPool }, factorRng)
         : (snapshot.graduatedFactors ?? []).map((f) => ({ ...f }));
     if (graduationFactors.length > 0 && !alreadySettled) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
-    return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors };
+    // 家學層級：只在第一次結算時累積點數並記一屆歷史（重入不重複加）；舊檔缺欄位由 read* 讀成零級
+    let houseLearning: AcademyGraduationResult['houseLearning'] = null;
+    // 冪等鍵：新快照用 inheritSeedHex（每屆不同，再入學才會再累積）；舊快照沒有種子，退回武將端結算旗標
+    const houseKey = snapshot.inheritSeedHex;
+    const houseHolder = next as GeneralConfig & { academyHouseSettledKey?: string };
+    const houseCounted = houseKey ? houseHolder.academyHouseSettledKey === houseKey : alreadySettled;
+    if (!houseCounted) {
+        const before: HouseLearningState = readHouseLearningState(next.houseLearning);
+        const after = accumulateHouseLearning(before, grade);
+        if (after.graduations > before.graduations) {
+            next.houseLearning = after;
+            if (houseKey) houseHolder.academyHouseSettledKey = houseKey;
+            const history = readGraduateHistory(next.academyGraduateHistory);
+            next.academyGraduateHistory = appendGraduate(history, {
+                cohort: after.graduations,
+                academyId: snapshot.academyId,
+                grade,
+                titleId: null,
+                factors: graduationFactors.map((f) => ({ ...f })),
+                mentorBonds: {},
+            });
+            houseLearning = { gain: after.points - before.points, points: after.points, levelBefore: houseLearningLevel(before), levelAfter: houseLearningLevel(after) };
+        }
+    }
+    return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors, houseLearning };
 }
