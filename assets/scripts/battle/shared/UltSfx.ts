@@ -1,7 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md；PROG-2-11008 奧義演出音效掛點
 import { services } from '../../core/managers/ServiceLoader';
 import type { CutinConfig, CutinPanelConfig } from '../../shared/cutin/cutinCore';
-import { playBattleClip } from './BattleAudio';
+import { playBattleClip, duckBattleBgmForUlt } from './BattleAudio';
 import { sfxListedClipVolume } from '../../core/config/SfxVolumeTable';
 
 /**
@@ -218,7 +218,9 @@ export const ultSettleGate = new UltSettleGate();
  * ultId（奧義 id，即 ultimateId）有值就先套該奧義覆蓋（PROG-2-11069）；settle 沒有奧義 id 時用最近一次 noteUltSfxUlt 記的。
  */
 export function playUltSfx(node: UltSfxNode, ultId: string | null = null, scope: UltSfxScope = {}): void {
-  const e = resolveUltSfx(ultId ?? (node === 'settle' ? lastUltId : null), node, scope);
+  // 放招瞬間（impact）壓低戰場 BGM，讓奧義音效不被背景曲蓋住
+  if (node === 'impact') duckBattleBgmForUlt();
+  const e =resolveUltSfx(ultId ?? (node === 'settle' ? lastUltId : null), node, scope);
   if (!e || !e.clip || e.volume <= 0) return;
   const play = (): void => { playBattleClip(e.clip, e.volume, node === 'settle' ? 'hit-heavy' : 'cast'); };
   if (e.offsetSec > 0) setTimeout(play, e.offsetSec * 1000); else play();
