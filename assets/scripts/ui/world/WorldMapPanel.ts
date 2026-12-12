@@ -35,8 +35,10 @@ import provincesJson from '../../../resources/data/hall-map/han13-provinces.json
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
 import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
 import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
+import { getMapTextureProvider } from './MapTextureProvider';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
+import type { DisasterJob } from './anim/WorldDisasterPlayback';
 import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
@@ -44,6 +46,8 @@ import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 const { ccclass } = _decorator;
 
 const PANEL_NAME = 'WorldMapPanel';
+/** 底圖 key（resources 路徑，不含 /spriteFrame）；經 MapTextureProvider 取用，離開畫面歸還。 */
+const TERRAIN_KEY = 'data/hall-map/han13-terrain';
 const MAP_W = 1280;
 const MAP_H = 960;
 const OVERLAY_W = 320;
@@ -98,6 +102,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
     private _mask: ImageAsset | null = null;
     private _assetsRequested = false;
+    private _terrainHeld = false;
+    private _terrainToken = 0;
 
     private _zoom = 1;
     private _fit = 1;
@@ -197,6 +203,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     protected onDestroy(): void {
+        this._releaseTerrain();
         this._overlayTex?.destroy();
         this._overlayTex = null;
     }
@@ -231,6 +238,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 關閉面板；動畫整批停止並還回池。 */
     public hide(): void {
+        this._releaseTerrain();
         this._anim?.clear();
         this._hideCard();
         this.node.active = false;
@@ -268,7 +276,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     /** 送入一件事件動畫（QA 掛鉤與正式事件共用）。 */
-    public play(job: AnimJob): boolean {
+    public play(job: AnimJob | DisasterJob): boolean {
         // 面板關著時不自動打開（事件在背景發生時不該跳出大地圖）
         if (!this.node.active) return false;
         return this._anim?.play(job) ?? false;
@@ -292,18 +300,35 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         return label;
     }
 
+    /** 底圖每次開面板都經 provider 取用，關閉時歸還（卸載與 LRU 由 provider 負責）。 */
+    private _requestTerrain(): void {
+        if (this._terrainHeld) return;
+        const token = ++this._terrainToken;
+        void getMapTextureProvider()
+            .acquire(TERRAIN_KEY)
+            .then((sf) => {
+                if (!sf) return;
+                if (token !== this._terrainToken || !this._terrain || !this._terrain.isValid) {
+                    getMapTextureProvider().release(TERRAIN_KEY);
+                    return;
+                }
+                this._terrain.spriteFrame = sf;
+                this._terrainHeld = true;
+            });
+    }
+
+    private _releaseTerrain(): void {
+        this._terrainToken++;
+        if (!this._terrainHeld) return;
+        this._terrainHeld = false;
+        if (this._terrain && this._terrain.isValid) this._terrain.spriteFrame = null;
+        getMapTextureProvider().release(TERRAIN_KEY);
+    }
+
     private _requestAssets(): void {
+        this._requestTerrain();
         if (this._assetsRequested) return;
         this._assetsRequested = true;
-        // han13-terrain.png 的 meta 是 texture 型（無 spriteFrame 子資源）：載成 ImageAsset 自己包 SpriteFrame
-        resources.load('data/hall-map/han13-terrain', ImageAsset, (err, img) => {
-            if (err || !img || !this._terrain) return;
-            const tex = new Texture2D();
-            tex.image = img;
-            const sf = new SpriteFrame();
-            sf.texture = tex;
-            this._terrain.spriteFrame = sf;
-        });
         resources.load('data/hall-map/han13-mask', ImageAsset, (err, img) => {
             if (err || !img) return;
             this._mask = img;
