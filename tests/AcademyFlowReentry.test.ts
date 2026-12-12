@@ -79,14 +79,15 @@ export function createAcademyFlowReentrySuite(): TestSuite {
 
     suite.test('學府選擇：連點同一所未開放學府只提示一次；換一所、點回潁川後再點才再提示', async () => {
         const h = await harness();
+        const base = h.toasts.length; // 開入學畫面時的阿米提示不算
         h.ctrl.pickAcademy(2);
         h.ctrl.pickAcademy(2);
-        assert.equals(1, h.toasts.length);
+        assert.equals(1, h.toasts.length - base);
         h.ctrl.pickAcademy(3);
-        assert.equals(2, h.toasts.length);
+        assert.equals(2, h.toasts.length - base);
         h.ctrl.pickAcademy(0);
         h.ctrl.pickAcademy(3);
-        assert.equals(3, h.toasts.length);
+        assert.equals(3, h.toasts.length - base);
     });
 
     suite.test('外出選單：同一個事件迴圈連點兩下只送出一次行動', async () => {

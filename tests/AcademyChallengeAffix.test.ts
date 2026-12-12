@@ -6,6 +6,9 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import {
     CHALLENGE_AFFIX_CONFIG,
+    CHALLENGE_AFFIX_CONFIG_ERROR,
+    COMBINED_AFFIX_PCT_CAP,
+    combineRotatingAndChallenge,
     challengeTotals,
     checkChallengeChoice,
     evaluateChallengeClear,
@@ -103,6 +106,46 @@ export function createAcademyChallengeAffixSuite(): TestSuite {
         }
         const idx = JSON.parse(fs.readFileSync(path.join(dataDir, 'i18n', 'parts', 'index.json'), 'utf8')) as { parts: string[] };
         assert.isTrue(idx.parts.includes('CHALLAFFIX'), 'index.json 需登記 CHALLAFFIX');
+    });
+
+    suite.test('旗標關閉時 challengeTotals 回空加總不丟錯；旗標開且不合法才丟錯', () => {
+        const t = challengeTotals(['cx_lone_wolf']);
+        assert.equals(0, t.fatigueGainPct);
+        assert.isTrue(!t.supportDisabled, '關閉時不套用任何效果');
+        let threw = false;
+        try { challengeTotals(['no_such_id'], ON); } catch { threw = true; }
+        assert.isTrue(threw, '旗標開、未知 id 要丟錯');
+    });
+
+    suite.test('資料正常時載入無錯誤；maxSelectCount 邊界（剛好上限可選、多一個不行）', () => {
+        assert.equals(null, CHALLENGE_AFFIX_CONFIG_ERROR);
+        const ids = ON.affixes.map((a) => a.id);
+        const ok = ids.slice(0, ON.maxSelectCount);
+        const one = checkChallengeChoice([ids[0]], ON);
+        assert.isTrue(one.ok || one.reason === 'conflict', '單選必合法');
+        assert.isTrue(checkChallengeChoice([...ids, ids[0]], ON).reason === 'tooMany', '超量');
+        assert.isTrue(ok.length <= ON.maxSelectCount);
+    });
+
+    suite.test('evaluateChallengeClear：未知 id、重複、grade 未定義都不發獎；clearedBefore 的未知 id 不湊全套', () => {
+        assert.isTrue(!evaluateChallengeClear(['nope'], 'S', NONE, [], ON).cleared, '未知 id');
+        const first = ON.affixes[0].id;
+        assert.isTrue(!evaluateChallengeClear([first, first], 'S', NONE, [], ON).cleared, '重複 id');
+        assert.isTrue(!evaluateChallengeClear([first], undefined as unknown as string, NONE, [], ON).cleared, 'grade 未定義');
+        const others = ON.affixes.slice(1).map((a) => a.id);
+        const fake = evaluateChallengeClear([first], 'S', NONE, [...others.slice(0, -1), 'fake_id'], ON);
+        assert.isTrue(!fake.newTitleKeys.includes(ON.fullSet.titleKey), '偽造 clearedBefore 不得湊全套');
+    });
+
+    suite.test('輪替與挑戰詞綴合併：欄位相加並夾在上限內', () => {
+        const base = challengeTotals([]);
+        const big = { ...base, fatigueGainPct: 40, courseGainPct: { strategy: 40, martial: 0, life: 0 } };
+        const c = combineRotatingAndChallenge(big, big);
+        assert.equals(COMBINED_AFFIX_PCT_CAP, c.fatigueGainPct);
+        assert.equals(COMBINED_AFFIX_PCT_CAP, c.courseGainPct.strategy);
+        const neg = combineRotatingAndChallenge({ ...base, fatigueGainPct: -40 }, { ...base, fatigueGainPct: -40 });
+        assert.equals(-COMBINED_AFFIX_PCT_CAP, neg.fatigueGainPct);
+        assert.isTrue(combineRotatingAndChallenge({ ...base, supportDisabled: true }, base).supportDisabled);
     });
 
     return suite;

@@ -83,5 +83,36 @@ export function createAcademyFactorGenerationSuite(): TestSuite {
         assert.equals(2, factorGenerationTier(5));
     });
 
+    suite.test('只有祖父母帶世代時，指定直系 parentIds 後不跳代', () => {
+        const sources = [
+            { sourceId: 'gp', generations: { 'blue:str': 5 } },
+            { sourceId: 'p', generations: {} as Record<string, number> },
+        ];
+        const loose = applyFactorGeneration({ rootSeedHex: 'r', childId: 'c', granted: [g('str', 4)], sources }, NEVER);
+        assert.equals(6, loose.factors[0].generation, '未指定直系：維持舊行為');
+        const strict = applyFactorGeneration({ rootSeedHex: 'r', childId: 'c', granted: [g('str', 4)], sources, parentIds: ['p'] }, NEVER);
+        assert.equals(2, strict.factors[0].generation, '祖父母的世代不傳給孫輩');
+    });
+
+    suite.test('預設星數上限取自傳承規則（9）；已升星的因子不再疊加世代星', () => {
+        const src = [{ sourceId: 'f', generations: { 'blue:str': 3 } }];
+        const full = applyFactorGeneration({ rootSeedHex: 'r', childId: 'c', granted: [g('str', 9)], sources: src }, SURE);
+        assert.equals(9, full.factors[0].stars);
+        const up = { ...g('str', 4), upgrade: true };
+        const r = applyFactorGeneration({ rootSeedHex: 'r', childId: 'c', granted: [up], sources: src }, SURE);
+        assert.isFalse(r.factors[0].bonus);
+        assert.equals(4, r.factors[0].stars);
+        const lowCap = applyFactorGeneration({ rootSeedHex: 'r', childId: 'c', granted: [g('str', 5)], sources: src }, SURE, 5);
+        assert.equals(5, lowCap.factors[0].stars, '星數已達呼叫端上限不加');
+    });
+
+    suite.test('bonusChance 為 NaN 或負數視為 0，不加星', () => {
+        const src = [{ sourceId: 'f', generations: { 'blue:str': 3 } }];
+        for (const c of [NaN, -1]) {
+            const r = applyFactorGeneration({ rootSeedHex: 'r', childId: 'c', granted: [g('str', 4)], sources: src }, { ...SURE, bonusChance: c });
+            assert.equals(4, r.factors[0].stars);
+        }
+    });
+
     return suite;
 }
