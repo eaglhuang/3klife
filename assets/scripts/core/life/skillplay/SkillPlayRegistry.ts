@@ -11,8 +11,20 @@ import { COOKING_ENTRY } from './games/CookingPlay';
 import { FISH_ENTRY } from './games/FishingPlay';
 import { SMITH_ENTRY } from './games/SmithingPlay';
 import { TEA_ENTRY } from './games/TeaBrewPlay';
+import { SPEAR_ENTRY } from './games/SpearDrillPlay';
+import { WRESTLE_ENTRY } from './games/WrestlingPlay';
+import { STAFF_ENTRY } from './games/StaffPlay';
+import { DAGGER_ENTRY } from './games/DaggerPlay';
+import { SWORD_ENTRY } from './games/SwordDancePlay';
+import { FLUTE_ENTRY } from './games/FlutePlay';
+import { DRUM_ENTRY } from './games/DrummingPlay';
+import { SING_ENTRY } from './games/SingingPlay';
+import { PUPPET_ENTRY } from './games/PuppetryPlay';
 
-const ENTRIES: readonly SkillPlayEntry[] = [TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY];
+const ENTRIES: readonly SkillPlayEntry[] = [
+    TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
+    SPEAR_ENTRY, WRESTLE_ENTRY, STAFF_ENTRY, DAGGER_ENTRY, SWORD_ENTRY, FLUTE_ENTRY, DRUM_ENTRY, SING_ENTRY, PUPPET_ENTRY,
+];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 
 export function findSkillPlay(skillId: string | null | undefined): SkillPlayEntry | null {
