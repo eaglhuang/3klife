@@ -6794,5 +6794,16 @@
   "life.street.chat.0": "Quite a crowd on the street today.",
   "life.street.chat.1": "Shall we sit down at the teahouse?",
   "life.street.chat.2": "Heard any news lately?",
-  "life.street.chat.3": "A stroll is nice. Lovely weather."
+  "life.street.chat.3": "A stroll is nice. Lovely weather.",
+  "life.horse.title": "Horse market",
+  "life.horse.close": "Leave",
+  "life.horse.go": "Go on",
+  "life.horse.capture": "Lasso",
+  "life.horse.no_clue": "The dealer says famous steeds are not for sale. Ask around for news of one first.",
+  "life.horse.tier_low": "Your riding is not good enough yet. Train first.",
+  "life.horse.kind.scout": "Scout",
+  "life.horse.kind.trial": "Trial",
+  "life.horse.kind.capture": "Capture",
+  "life.horse.captured": "{0} is yours now!",
+  "life.horse.failed": "{0} broke free and ran off. Try again later."
 }

@@ -6794,5 +6794,16 @@
   "life.street.chat.0": "今日は通りが賑やかだね。",
   "life.street.chat.1": "茶館で一息つかない？",
   "life.street.chat.2": "最近、何か面白い話はある？",
-  "life.street.chat.3": "散歩もいいね。いい天気だ。"
+  "life.street.chat.3": "散歩もいいね。いい天気だ。",
+  "life.horse.title": "馬の市場",
+  "life.horse.close": "出る",
+  "life.horse.go": "進む",
+  "life.horse.capture": "手綱をかける",
+  "life.horse.no_clue": "馬商人「名馬は売り物じゃない。まずは噂を探しな。」",
+  "life.horse.tier_low": "騎術がまだ足りない。まず腕を磨こう。",
+  "life.horse.kind.scout": "聞き込み",
+  "life.horse.kind.trial": "試練",
+  "life.horse.kind.capture": "捕獲",
+  "life.horse.captured": "{0}を仲間にした！",
+  "life.horse.failed": "{0}は逃げてしまった。また今度。"
 }

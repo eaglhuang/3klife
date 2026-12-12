@@ -6794,5 +6794,16 @@
   "life.street.chat.0": "今天街上人真多。",
   "life.street.chat.1": "要不要去茶馆坐坐？",
   "life.street.chat.2": "最近有什么新鲜事吗？",
-  "life.street.chat.3": "逛逛也好，天气不错。"
+  "life.street.chat.3": "逛逛也好，天气不错。",
+  "life.horse.title": "马市",
+  "life.horse.close": "离开",
+  "life.horse.go": "前进",
+  "life.horse.capture": "套缰绳",
+  "life.horse.no_clue": "马贩说：名驹不卖，要凭本事。先打听哪里有名驹的消息吧。",
+  "life.horse.tier_low": "你的骑术还不够，名驹不会让你靠近。先练骑术吧。",
+  "life.horse.kind.scout": "打听",
+  "life.horse.kind.trial": "试炼",
+  "life.horse.kind.capture": "收服",
+  "life.horse.captured": "收服了{0}！它愿意跟你走。",
+  "life.horse.failed": "{0}挣脱跑远了，下次再来。"
 }
