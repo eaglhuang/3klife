@@ -486,6 +486,13 @@ export interface AcademyStateSnapshot {
     academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
     graduatedFactors?: AcademyFactorRecord[];
+    /** 傳承因子世代表（`顏色:鍵` → 世代數）；結業傳承時寫入，讓重開後第三代加成仍會觸發；缺值為舊檔，一律當第 1 代 */
+    factorGenerations?: Record<string, number>;
+    /** 承姓的傳承者 id 與其出身 id；子嗣誕生時寫入，缺值（舊檔）為 undefined，見 resolveHeirOrigin */
+    surnameFromId?: string;
+    surnameOriginId?: string;
+    /** 主傳承者的出身 id；承姓者沒有出身時的後備 */
+    primaryOriginId?: string;
     /** 學府風雲榜結業紀錄（PROG-2-11687）；結業結算寫入，同一屆只寫一次；缺值為尚未寫入 */
     academyRankingRecord?: AcademyRankingRecord;
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */

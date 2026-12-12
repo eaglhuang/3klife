@@ -32,6 +32,8 @@ import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 import { createEmptyAcademyBorrowLedger, normalizeAcademyBorrowLedger, type AcademyBorrowLedger } from '../systems/nurture/AcademyBorrowedSupport';
 import { createNewOnboardingDone, normalizeOnboardingDone } from '../systems/nurture/AcademyOnboardingGuide';
+import { readHeirOriginRecord } from '../systems/nurture/AcademyHeirOrigin';
+import { readFactorGenerationMap } from '../systems/nurture/AcademyFactorGeneration';
 import { ACADEMY_RANKING_RECORD_SCHEMA, type AcademyRankingRecord } from '../systems/nurture/AcademyRankingRecord';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
@@ -306,6 +308,13 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         const ranking = readRankingRecordOrDrop(state.academyRankingRecord);
         if (ranking) state.academyRankingRecord = ranking;
         else delete state.academyRankingRecord;
+    }
+    // 傳承因子世代表：缺值保持缺（舊檔＝第 1 代），壞項丟掉
+    if (state.factorGenerations !== undefined) state.factorGenerations = readFactorGenerationMap(state.factorGenerations);
+    // 承姓者與出身：舊檔缺值保持 undefined，壞值丟掉
+    for (const key of ['surnameFromId', 'surnameOriginId', 'primaryOriginId'] as const) {
+        const v = readHeirOriginRecord({ [key]: state[key] })[key];
+        if (v === undefined) delete state[key]; else state[key] = v;
     }
     if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
     if (state.courseResidentBonds !== undefined) state.courseResidentBonds = readCourseResidentBonds(state.courseResidentBonds);
