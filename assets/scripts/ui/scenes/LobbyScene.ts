@@ -1,3 +1,4 @@
+import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
@@ -2110,6 +2111,8 @@ export class LobbyScene extends Component {
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
             // 學府台詞（PROG-2-11573／11578）：沒接就不顯示台詞；性格取入學武將，查不到回空字串由選句器退回預設
             lineBank: this._academyLines,
+            // 子嗣出身依承姓者→主傳承者（resolveHeirOrigin）；舊檔沒有欄位就沒有出身天賦
+            childOrigin: (childId) => resolveHeirOrigin(session.roster.find((g) => g.id === childId)) ?? null,
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
             mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
