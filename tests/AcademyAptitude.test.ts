@@ -1,7 +1,7 @@
 /** 學府五維適性：資料完整、抽取可重現、倍率套進成長、缺資料時與舊版逐位相同 */
 import { assert, TestSuite } from './TestRunner';
 import aptitudeJson from '../assets/resources/data/academy-aptitude.json';
-import { applyAptitudeGain, capAptitudeTotalGain, isAcademyAptitudeEnabled, aptitudePctFor, aptitudePctOfGrade, readAcademyAptitude, rollAcademyAptitude } from '../assets/scripts/core/systems/nurture/AcademyAptitude';
+import { applyAptitudeGain, aptitudeGainCeiling, capAptitudeTotalGain, isAcademyAptitudeEnabled, aptitudePctFor, aptitudePctOfGrade, readAcademyAptitude, rollAcademyAptitude } from '../assets/scripts/core/systems/nurture/AcademyAptitude';
 import { createAcademySnapshot, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { ACADEMY_STAT_KEYS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
@@ -109,15 +109,47 @@ export function createAcademyAptitudeSuite(): TestSuite {
         assert.equals(1, applyAptitudeGain(2, { str: 'D' }, 'str'));
     });
 
-    t('總倍率封頂：適性高於 100 時不超過基礎成長的 maxTotalPct%；其餘路徑不動', () => {
+    t('總倍率封頂：有適性資料就封頂（不分等級）；沒有適性資料不動', () => {
         const cap = (aptitudeJson as unknown as { maxTotalPct: number }).maxTotalPct;
         assert.isTrue(cap >= 125, '封頂不可低於 S 倍率本身');
         assert.equals(Math.floor((100 * cap) / 100), capAptitudeTotalGain(500, 100, { str: 'S' }, 'str'));
         assert.equals(125, capAptitudeTotalGain(125, 100, { str: 'S' }, 'str'));
-        assert.equals(500, capAptitudeTotalGain(500, 100, { str: 'B' }, 'str'));
+        assert.equals(160, capAptitudeTotalGain(500, 100, { str: 'B' }, 'str'));
         assert.equals(500, capAptitudeTotalGain(500, 100, undefined, 'str'));
-        assert.equals(500, capAptitudeTotalGain(500, 100, { str: 'D' }, 'str'));
+        assert.equals(160, capAptitudeTotalGain(500, 100, { str: 'D' }, 'str'));
+        assert.equals(160, aptitudeGainCeiling(100, { str: 'D' }));
+        assert.isTrue(aptitudeGainCeiling(100, undefined) === Number.POSITIVE_INFINITY);
     });
+
+    // 頓悟與校訓加成也要過總倍率封頂（codereview27 M1／M2／M3）：封頂壓到 100% 時，
+    // 不論適性等級，加滿學堂、頓悟、校訓後的單回合成長都不超過「無任何加成」的基礎成長
+    for (const grade of ['S', 'B'] as const) {
+        t(`頓悟與校訓加成不繞過封頂（適性 ${grade}）`, () => {
+            const r = aptitudeJson as unknown as { maxTotalPct: number };
+            const oldCap = r.maxTotalPct;
+            r.maxTotalPct = 100;
+            try {
+                let hits = 0;
+                for (let i = 0; i < 60; i++) {
+                    const base = createAcademySnapshot({
+                        worldSeed: `capfix-${i}`, clanUuid: 'clan', childId: 'kid', academyId: AcademyId.YINGCHUAN, admissionTurn: 60,
+                        initialStats: { str: 20, lea: 40, int: 60, pol: 55, cha: 40 }, controlMode: AcademyControlMode.MANUAL, breakthrough: true,
+                    }, YINGCHUAN_GIMMICK);
+                    const ref = { ...base, aptitude: undefined, facilityLevel: 0, breakthroughCount: undefined, termThemeId: '', energy: 90 };
+                    const boosted = { ...base, aptitude: { int: grade }, facilityLevel: 5, termThemeId: 'term.wen_focus', energy: 90 };
+                    const a = resolveAcademyAction({ ...ref, stats: { ...ref.stats } }, { actionType: 'TRAIN', targetStat: 'int' }, YINGCHUAN_GIMMICK);
+                    const b = resolveAcademyAction({ ...boosted, stats: { ...boosted.stats } }, { actionType: 'TRAIN', targetStat: 'int' }, YINGCHUAN_GIMMICK);
+                    const refGain = a.stats.int - ref.stats.int;
+                    const gain = b.stats.int - boosted.stats.int;
+                    if (a.lastTrainFx?.failed || b.lastTrainFx?.failed) continue;
+                    hits++;
+                    assert.isTrue(gain <= refGain, `seed ${i} 適性 ${grade}：成長 ${gain} 超過基礎 ${refGain}`);
+                    assert.isTrue(!b.lastTrainFx?.breakthrough || b.lastTrainFx.gain <= refGain, '頓悟後總成長超過封頂');
+                }
+                assert.isTrue(hits > 20, '樣本太少');
+            } finally { r.maxTotalPct = oldCap; }
+        });
+    }
 
     t('引擎：S 維度加滿學堂與彩圈後，單次成長不超過封頂；預覽等於結算', () => {
         const base = fresh('cap-seed');
