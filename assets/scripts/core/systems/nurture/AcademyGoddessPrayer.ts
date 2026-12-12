@@ -42,6 +42,16 @@ export interface AcademyGoddessPrayerConfig {
         crossPass: { thresholds: { value: number; titleId: string; label: string }[] };
         auspicious: { keepMoodTier: boolean };
     };
+    /** 祈禱結果文案與小效果（純資料，畫面尚未接線） */
+    outcomes?: AcademyPrayerOutcome[];
+}
+
+/** 一則祈禱結果：文案 key 走 i18n；心情變化 -6～8、學識點 0～5 */
+export interface AcademyPrayerOutcome {
+    id: string;
+    textKey: string;
+    moodDelta: number;
+    pointsDelta: number;
 }
 
 /** 讀入的設定表（建議值，待 PM 校準） */
