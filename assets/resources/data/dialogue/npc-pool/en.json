@@ -3385,7 +3385,7 @@
             "Man, standing guard feels great today. Even the wall bricks look nice to me.",
             "The pancake lady next door slipped me an extra one again. I'll have to pay her back for that.",
             "One shout from me at the gate and even the oxen outside turn to look.",
-            "Beat my buddy two games of chess last night — I've been walking on air all day.",
+            "Beat my buddy two matches of chess last night — I've been walking on air all day.",
             "Look at that sky. Bet it'll be a sunny one later — perfect for patrolling the walls.",
             "My new spear tassel is bright red. Just standing here, I feel extra sharp.",
             "The old locust tree by the gate is blooming. Smells so good I keep wanting to sneeze.",
@@ -3527,7 +3527,7 @@
             "Take your time, friend, no rush. Just make it to the next town before dark and you're fine.",
             "Alright then, you go about your business, and I'll keep soaking up the sun right here.",
             "Safe travels, traveler. If I've already clocked out when you're back, see you tomorrow.",
-            "Take care, young fella. When you've got some free time, come play a game of chess with me to pass the hours.",
+            "Take care, young fella. When you've got some free time, come play a match of chess with me to pass the hours.",
             "Go on, go on. Don't rush along the way. The scenery out there's pretty nice too.",
             "See you, friend. Getting to chat with you a bit today made my mood even better."
           ]
@@ -9481,7 +9481,7 @@
             "Wiping down these wine bowls till they shine. Customers love a clean bowl.",
             "The new peanuts are crispy and fragrant. With a bowl of wine, I wouldn't trade places with the gods.",
             "Humming a little tune and wiping down the jars one by one. Feels so good.",
-            "Old Li from next door came by for a drinking game last night, and he lost but still laughed it off. That's how a tavern should be, lively!",
+            "Old Li from next door came by for a drinking match last night, and he lost but still laughed it off. That's how a tavern should be, lively!",
             "Business has been good these past few days. Rice prices are steady and the wine's selling fast. Couldn't be happier!",
             "The willow tree out front is sprouting new buds again. Drinking under it is even better!"
           ],
@@ -9765,7 +9765,7 @@
             "Take a look at the wine menu. The handwriting's ugly, but the prices don't lie.",
             "Hey there, so are you drinking or eating? Stop standing around spacing out, you're hurting my business.",
             "Sit down already. The place may be old, but the wine's never watered down. I'll swear on that.",
-            "Strong stuff or light stuff today? Just say it clearly, so I don't have to play guessing games."
+            "Strong stuff or light stuff today? Just say it clearly, so I don't have to play guessing matches."
           ],
           "idle": [
             "Firewood's gone up again this month. Any more and I'll be serving my customers cold wine.",
@@ -12236,7 +12236,7 @@
           "greet": [
             "Oh, a customer! Look around all you like, the cloth's on the shelves. You break it, you pay for it.",
             "Buying cloth or just browsing? Browsing's fine, just don't stand in front of my loom.",
-            "Need something, young man? Cotton or hemp? Just say so, I'm not fond of guessing games.",
+            "Need something, young man? Cotton or hemp? Just say so, I'm not fond of guessing matches.",
             "Welcome. Prices are about the same as yesterday, so don't go expecting me to turn generous all of a sudden.",
             "Hello there. Tell me how much you want cut before I start. I won't take it back if you decide it's too short afterwards.",
             "This way, sir. The new coarse cloth is on your left, the fine stuff on your right. Pick for yourself.",
