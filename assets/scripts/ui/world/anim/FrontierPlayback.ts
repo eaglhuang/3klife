@@ -2,7 +2,7 @@
  * FrontierPlayback — 邊疆部族小隊伍動畫（入侵／劫掠／朝貢／議和／叛亂）。
  *
  * 小隊伍沿 job.path（0..1 座標，通常是「邊緣剪影 → 邊州城」，叛亂則反向）走過去。
- * 用現有節點池（AnimCtx.soldiers），算在 WorldMapAnimLayer 同時 ≤3 的預算內；池滿就少出幾人，不新建節點。
+ * 用現有節點池（AnimCtx.dots 的 Graphics 節點），算在 WorldMapAnimLayer 同時事件上限內；池滿就少出幾人，不新建節點。
  * 無美術：全用 Graphics 小方塊占位；朝貢隊首帶金色貢品，議和隊首舉白旗。
  */
 import { Color, Graphics } from 'cc';
@@ -71,7 +71,7 @@ export class FrontierPlayback implements Playback {
         this.lagMax = Math.min(0.4, this.style.lagStep * LAG_MAX_FACTOR);
         const color = hexToColor(job.colorHex);
         for (let i = 0; i < wanted; i++) {
-            const item = ctx.soldiers.acquire();
+            const item = ctx.dots.acquire();
             if (!item) break;
             item.node.active = true;
             this._draw(item.gfx, color, i === 0);
@@ -141,7 +141,7 @@ export class FrontierPlayback implements Playback {
     dispose(): void {
         for (const u of this.units) {
             u.item.node.active = false;
-            this.ctx.soldiers.release(u.item);
+            this.ctx.dots.release(u.item);
         }
         this.units.length = 0;
     }
