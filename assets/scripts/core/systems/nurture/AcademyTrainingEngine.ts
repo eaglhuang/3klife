@@ -75,6 +75,7 @@ import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
+import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
@@ -171,6 +172,8 @@ export interface AcademyAdmission {
     hintTacticIds?: readonly string[];
     /** 這一局開啟跨季連鎖事件（快照記下 eventChainTriggered 空陣列；缺值＝舊存檔或不開，只抽一般季事件） */
     eventChains?: boolean;
+    /** 這一局開頓悟（訓練時低機率爆發，當次成長加倍）；缺值＝不開 */
+    breakthrough?: boolean;
 }
 
 // 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
@@ -230,6 +233,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         seasonEventPending: null,
         seasonEventDoneIds: [],
         ...(admission.eventChains ? { eventChainTriggered: [] } : {}),
+        ...(admission.breakthrough ? { breakthroughCount: 0 } : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
@@ -873,6 +877,20 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         state.rainbowLastTurn = { ...(state.rainbowLastTurn ?? {}), [target]: state.currentTurn };
         state.rainbowTotalCount = (state.rainbowTotalCount ?? 0) + 1;
     }
+    const streak = state.trainStreakStat === target ? (state.trainStreakCount ?? 0) + 1 : 1;
+    state.trainStreakStat = target;
+    state.trainStreakCount = streak;
+    let breakthrough: IAcademyTrainFx['breakthrough'];
+    if (!failed && state.breakthroughCount !== undefined) {
+        const bondMax = bonds.reduce((m, b) => Math.max(m, b.after), 0);
+        const seed = `${state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`}|bt|${state.currentTurn}`;
+        const roll = rollBreakthrough({ mood: clampMood(state.mood), bondMax, sameStatStreak: streak }, seed);
+        if (roll.triggered) {
+            const extraGain = addAcademyStatCapped(state.stats, target, applyBreakthroughGrowth(gain, roll) - gain);
+            state.breakthroughCount += 1;
+            breakthrough = { extraGain, lineIndex: state.currentTurn };
+        }
+    }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
         stat: target,
@@ -885,6 +903,7 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         bonusPct: station.bonusPct,
         bondChanges: bonds,
         resonance,
+        ...(breakthrough ? { breakthrough } : {}),
     };
     return { resonance, mentor: leadMentorEffect(station, bonds, target, failed), failed, fx };
 }
