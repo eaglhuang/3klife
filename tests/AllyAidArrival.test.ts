@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 /**
  * AllyAidArrival.test.ts — 盟軍援軍戰場到場（PROG-2-12167）
  *
@@ -54,6 +56,16 @@ export function createAllyAidArrivalSuite(): TestSuite {
         assert.equals(2, pickLaneByScore([0, 1, 2, 3, 4], [cold, cold, cold, cold, cold], {}, w, 5)!, '全同分取中路');
         assert.equals(0, pickLaneByScore([0, 1, 2], [hot, cold, cold], { aggression: 80 }, w, 3)!);
         assert.isTrue(pickLaneByScore([], [], {}, w, 5) === null);
+    });
+
+    suite.test('到場標記要等真的生成單位：一隊都沒生成不算到場，且到場提示帶路號並通知畫面（PROG-2-12237）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'battle', 'controllers', 'BattleController.ts'), 'utf-8');
+        const body = src.slice(src.indexOf('private maybeArriveAlly'));
+        const spawnAt = body.indexOf('allyAidUnits.push');
+        const arrivedAt = body.indexOf('this.allyAidArrived = true');
+        assert.isTrue(spawnAt > 0 && arrivedAt > spawnAt, '到場旗標必須在生成之後才設');
+        assert.isTrue(/allyAidUnits\.length === 0\) return/.test(body), '沒生成就返回，下回合再試');
+        assert.isTrue(body.includes('battle.ally.arrived_lanes') && body.includes('onAllyAidChanged'));
     });
 
     return suite;
