@@ -3,6 +3,7 @@
  * 守住：彈窗開著時面板不顯示也不擋點擊、彈窗關掉後重新顯示、面板不蓋到首年「前往」與底部「出征」。
  */
 import { assert, TestSuite } from './TestRunner';
+import { isLobbyFirstYearTutorial } from '../assets/scripts/ui/core/LobbyPopupGuards';
 import { hasBlockingPopup, LORD_PANEL_YIELD_TO_POPUPS, LordInteractionGate, panelOverlapsRect } from '../assets/scripts/ui/core/LordInteractionGate';
 
 /** 大廳實測位置（設計解析度 1920x1080，中心為原點）：首年目標「前往」與底部「出征」按鈕。 */
@@ -17,6 +18,30 @@ export function createLordInteractionGateSuite(): TestSuite {
     suite.test('讓位名單包含季節事件與內政結果彈窗', () => {
         assert.isTrue(LORD_PANEL_YIELD_TO_POPUPS.includes('SeasonEventHost'));
         assert.isTrue(LORD_PANEL_YIELD_TO_POPUPS.includes('DomesticOutcomeView'));
+    });
+
+    suite.test('讓位名單也包含季末小報、季報紀事、季報與任務回報疊（PROG-2-11844）', () => {
+        for (const name of ['SeasonNewsPopup', 'SeasonChronicleHost', 'SeasonReportComposite', 'HallMissionReportStack']) {
+            assert.isTrue(LORD_PANEL_YIELD_TO_POPUPS.includes(name), name);
+            assert.isTrue(hasBlockingPopup([[{ name, active: true }]]), name);
+        }
+    });
+
+    suite.test('小報開著時來訪面板讓位，小報收起後才顯示', () => {
+        let newsOpen = true;
+        const log: boolean[] = [];
+        const gate = new LordInteractionGate(() => hasBlockingPopup([[{ name: 'SeasonNewsPopup', active: newsOpen }]]), (v) => log.push(v));
+        gate.request(true);
+        assert.isFalse(gate.visible);
+        newsOpen = false;
+        gate.tick();
+        assert.isTrue(gate.visible);
+        assert.equals(1, log.length);
+    });
+
+    suite.test('isLobbyFirstYearTutorial：第 1 年算新手首年，第 2 年起不算', () => {
+        assert.isTrue(isLobbyFirstYearTutorial({ gameTime: { currentYear: 1 } }));
+        assert.isFalse(isLobbyFirstYearTutorial({ gameTime: { currentYear: 2 } }));
     });
 
     suite.test('hasBlockingPopup：只看啟用中的讓位彈窗，其他節點不算', () => {

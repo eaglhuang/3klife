@@ -5,7 +5,15 @@
 // （Cocos 會暫停非啟用節點的 schedule，掛在那裡會永遠不再出現）。
 
 /** 開著時來訪面板必須讓位的彈窗節點名稱（大廳 Canvas 底下）。 */
-export const LORD_PANEL_YIELD_TO_POPUPS: readonly string[] = ['SeasonEventHost', 'DomesticOutcomeView'];
+export const LORD_PANEL_YIELD_TO_POPUPS: readonly string[] = [
+    'SeasonEventHost',
+    'DomesticOutcomeView',
+    // PROG-2-11844：季末小報、季報、季報紀事與任務回報疊開著時也要讓位，否則面板蓋住它們的關閉鈕
+    'SeasonNewsPopup',
+    'SeasonChronicleHost',
+    'SeasonReportComposite',
+    'HallMissionReportStack',
+];
 
 export interface NamedActiveNode {
     readonly name: string;
