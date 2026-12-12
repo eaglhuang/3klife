@@ -67,7 +67,7 @@
         },
         "int": {
           "greet_parent": [
-            "{parent}, you're back! I won another game today, come look!",
+            "{parent}, you're back! I won another match today, come look!",
             "Morning, {parent}! I've already figured out how to beat Little Tiger next door today.",
             "{parent}, you're finally home! I've got a new strategy to tell you about.",
             "Hi, {parent}! I read that scroll again last night, and I remember every bit of it!",
@@ -81,14 +81,14 @@
             "I'm the Great General, and you all have to follow my orders. Charge!",
             "Hold the left first, then sneak around and ambush from the right. This one's gonna work for sure.",
             "This pile of stones is the city wall. Let me think how to defend it so tight not even water can get through.",
-            "I refuse to lose! One more game, and this time I'm totally beating you.",
+            "I refuse to lose! One more match, and this time I'm totally beating you.",
             "Let me draw a map: supplies over here, troops over there. Perfect.",
             "Swing the wooden sword three times, then spin around. I named this move Flying Dragon Slash myself.",
             "Hmm, if I were the strategist, the first thing I'd do is check out the terrain."
           ],
           "proud": [
             "See? I told you I could do it. It wasn't hard at all!",
-            "I won that game in style. I didn't give up a single stone!",
+            "I won that match in style. I didn't give up a single stone!",
             "I came up with this idea all by myself, and it was even faster than what the grown-ups thought of!",
             "Haha, nobody can beat me. I'm the best today!",
             "When I say I'll win, I win. I always keep my word. Do you give up now?",
@@ -107,7 +107,7 @@
             "Fine, I lose this time, but I promise I won't make the same mistake again."
           ],
           "sleepy": [
-            "So sleepy... but this game isn't finished yet. I'll hang on a little longer.",
+            "So sleepy... but this match isn't finished yet. I'll hang on a little longer.",
             "My stomach's rumbling. Is there any hot steamed bun to eat?",
             "I'm not tired! My eyes just want to close all by themselves.",
             "I fought battles all day today, and now I can't even lift my sword.",
@@ -118,7 +118,7 @@
           ],
           "ask": [
             "{parent}, why do generals always ride horses? Can't they just walk?",
-            "How did you come up with that last move in this game?",
+            "How did you come up with that last move in this match?",
             "Why do they build city walls so tall? So the enemy can't climb over?",
             "{parent}, did anyone ever actually use those stratagems from the books?",
             "There are so many stars up there. How does the strategist tell from them if it'll rain tomorrow?",
@@ -425,7 +425,7 @@
             "You must be tired, {parent}. I brought your tea, and this time I didn't spill a single drop.",
             "{parent}, I heard your footsteps the moment you came in. My ears are pretty sharp, right?",
             "{parent}, come quick! I laid out a formation on the ground. Can you guess where the weak spot is?",
-            "{parent}, you're back! I just set up the board and I've been waiting for you to play a game with me.",
+            "{parent}, you're back! I just set up the board and I've been waiting for you to play a match with me.",
             "{parent}, look! I read a whole chapter of this book all by myself. Pretty impressive, huh?",
             "Morning, {parent}! I thought of a brilliant move last night, and I wanna tell you about it first."
           ],
@@ -460,19 +460,19 @@
             "I'll do better. Tonight I'll practice that writing a few more times and show it to you, {parent}."
           ],
           "sleepy": [
-            "*yawn* My eyes are so heavy. The game isn't over yet, but I'm really sleepy...",
+            "*yawn* My eyes are so heavy. The match isn't over yet, but I'm really sleepy...",
             "My tummy's growling! Can I get a bowl of hot porridge first?",
             "I thought about way too much today and my brain won't work anymore. Let me rest a bit.",
             "{parent}, can I lean on you for a moment? I'll only close my eyes for a teeny tiny bit.",
             "I dozed off halfway through reading. The words on the bamboo slips are starting to dance.",
-            "I'm so hungry! I can't even think of a single game right now. I just want a steamed bun.",
+            "I'm so hungry! I can't even think of a single match right now. I just want a steamed bun.",
             "The moon's already up, so I should go lie down too. We'll keep playing tomorrow.",
             "My belly's emptier than the city gates. Quick, find me something to eat!"
           ],
           "ask": [
             "Why is that city wall built so high? Are they afraid someone will sneak over it?",
             "The book says the best strategy is to attack the enemy's plans. So are people who use their brains stronger than people with swords?",
-            "Why are the stars arranged differently every night? Is somebody up in the sky playing a game of chess too?",
+            "Why are the stars arranged differently every night? Is somebody up in the sky playing a match of chess too?",
             "What does the chant for this formation mean? Can you teach me slowly?",
             "Is there some amazing secret plan hidden inside the strategist's fan?",
             "{parent}, if two people both want to win, how do you decide who comes out on top in the end?",
@@ -806,7 +806,7 @@
           "proud": [
             "See? I told you I'd solve this puzzle!",
             "{parent}, look! I came up with this trick all by myself. Pretty impressive, right?",
-            "Hmph hmph, I won this game in style. Didn't lose a single stone.",
+            "Hmph hmph, I won this match in style. Didn't lose a single stone.",
             "Three days in a row and the neighbors haven't caught on to my pranks. Total mastermind.",
             "I memorized that line from the book! Go ahead and quiz me, {parent}!",
             "Hehe, I traded a little scheme for a piece of candy, and nobody noticed.",
@@ -830,7 +830,7 @@
             "Haaah... the more I read, the more the words look like they're dancing.",
             "{parent}, I'm so hungry I could eat a whole ox!",
             "I just wanna lie down. A warm bed is perfect for sleeping.",
-            "Just a little more sleep, please. I've still got half a game left to finish in my dream.",
+            "Just a little more sleep, please. I've still got half a match left to finish in my dream.",
             "I'm so hungry I'm flat. I don't even have the energy to pull a prank."
           ],
           "ask": [
@@ -859,7 +859,7 @@
             "See? I told you I could do it. All my buddies listen to me!",
             "Yay! I got everyone lined up neat and tidy, and even naughty Ah Niu gave in.",
             "{parent}, look! I got the kids on the whole street to follow me all by myself!",
-            "Everyone says the new game I came up with is super fun. I'm the coolest today!",
+            "Everyone says the new match I came up with is super fun. I'm the coolest today!",
             "Haha, my prank worked! I even fooled the old man next door.",
             "I'm the kid boss today. One command and everyone charges in!",
             "Look, I built a camp out of bamboo poles. Pretty awesome, right?",
@@ -1081,7 +1081,7 @@
             "I'll be the general, and you're all my soldiers. Follow my orders!",
             "This leaf looks like a little boat. Let's see how far it floats down the stream.",
             "Hmm, this one goes here, then that one goes there... that should win it, right?",
-            "Everybody loves playing with me, because I'm the best at coming up with new games.",
+            "Everybody loves playing with me, because I'm the best at coming up with new matches.",
             "This ant can carry a grain of rice that big. It must be super strong.",
             "I'll hide first, and when they can't find me, I'll jump out and surprise them!"
           ],
@@ -1158,7 +1158,7 @@
             "I'm a little embarrassed. Next time I'll ask you first before I go ahead and do it."
           ],
           "sleepy": [
-            "Haaah... we're only halfway through the game and my eyes won't stay open. Let me rest for a bit.",
+            "Haaah... we're only halfway through the match and my eyes won't stay open. Let me rest for a bit.",
             "My tummy's rumbling. I did the math, and it's just a little while till mealtime.",
             "I'm so sleepy... let me finish thinking through this one page, then I'll go to bed. Just one page, I promise.",
             "My brain's been spinning too long and now it's all mushy. I need a snack to recharge.",
@@ -1173,7 +1173,7 @@
             "{parent}, when you were little, did you ask why about everything like I do?",
             "The river keeps flowing forward, so why doesn't it ever run dry?",
             "Why does that city wall have to be so tall? Is it just to keep the bad guys out?",
-            "If two people are both really smart, who wins when they play a game?",
+            "If two people are both really smart, who wins when they play a match?",
             "The writing on this letter is all curvy. How do people write each one?",
             "Why does looking at stars at night make me want to ask more questions than looking at the sun in the daytime?"
           ]
@@ -1495,11 +1495,11 @@
             "{parent}, I'm back! I beat that whole gang at the end of the alley again today!",
             "Oh, {parent}, you're here! I just finished spear practice. My palms are rubbed raw and I still don't want to stop.",
             "{parent}, look at me. Don't you think I've gotten taller these past few days?",
-            "Hi, {parent}! Play a game with me in a bit, okay? I'm not losing this time.",
+            "Hi, {parent}! Play a match with me in a bit, okay? I'm not losing this time.",
             "{parent}, stop staring at me all the time. I'm gonna blush!",
             "Morning, {parent}! There's a martial contest outside the city today. I wanna go. Will you let me?",
             "{parent}, I came to pay my respects. And while I'm at it, can I borrow that book on military strategy?",
-            "{parent}, I won another game today! Next time, you come take me on!"
+            "{parent}, I won another match today! Next time, you come take me on!"
           ],
           "play": [
             "I'll leave this move alone for now. When he gets greedy, I'll take his rook.",
@@ -1536,13 +1536,13 @@
             "My stomach's growling. Got anything to eat? Just something to tide me over.",
             "I'm not sleepy! I'm just... just resting my eyes for a bit.",
             "I practiced spear drills all day and my legs are jelly. I'm gonna sleep like a rock tonight.",
-            "I'm so hungry. If I don't eat soon, I won't even be able to pick up a game piece.",
+            "I'm so hungry. If I don't eat soon, I won't even be able to pick up a match piece.",
             "That bed looks so comfy. I'll just lie down for a second and get right back up.",
             "It was just a yawn, okay? Don't laugh at me. Everybody gets sleepy sometimes.",
             "My brain's been spinning all day. Right now I just want a soft pillow to lean on."
           ],
           "ask": [
-            "{parent}, if I give up the first move in this game, can I still turn it around?",
+            "{parent}, if I give up the first move in this match, can I still turn it around?",
             "Why do they build city walls so high? Is it so no one can climb in, or because the wind's too strong?",
             "{parent}, when you were young, were you as competitive as I am?",
             "That book on military strategy talks about winning as the underdog. Can that really be done?",
@@ -1868,7 +1868,7 @@
           "greet_parent": [
             "{parent}, I'm back! Nothing held me up on the way, so I came straight home.",
             "Morning, {parent}! I've dished out your meal for you, so eat it while it's hot.",
-            "Oh, {parent}, are you looking at a game record? Let me wash my hands and I'll play a round with you.",
+            "Oh, {parent}, are you looking at a match record? Let me wash my hands and I'll play a round with you.",
             "{parent}, you don't have to keep busy. Just leave the rest to me.",
             "Hey, {parent}, you look great today. Did something good happen?",
             "{parent}, I just happened to be passing by. It's not like I came here just to see you or anything.",
@@ -1876,12 +1876,12 @@
             "{parent}, I'll tell you the story the teacher told us today when I get a chance."
           ],
           "play": [
-            "If I get this move wrong, I'll lose the whole game. I need to find a safe way to play it.",
+            "If I get this move wrong, I'll lose the whole match. I need to find a safe way to play it.",
             "Come on, come on! I've set the stones up in formation. Let's see who breaks it first.",
             "I'm halfway through this book. Two more pages and then I'll go help out at home.",
             "Hmph, this riddle can't beat me. Just give me one more incense stick's worth of time.",
             "If we send the provisions by three routes, wouldn't that be safer than just one?",
-            "I can play a game all by myself. My left hand is the enemy and my right hand is me.",
+            "I can play a match all by myself. My left hand is the enemy and my right hand is me.",
             "The writing on this bamboo slip is so squiggly. It looks like a little snake crawling around.",
             "If I were a general, I'd secure the supply line first, no question."
           ],
@@ -1893,7 +1893,7 @@
             "See? I told you. Doing it my way was bound to work.",
             "I didn't make you worry this time, {parent}. I'm finally getting somewhere!",
             "I recited the whole text without a single mistake. It feels so good!",
-            "The kid next door lost three games to me, and his face turned bright red."
+            "The kid next door lost three matches to me, and his face turned bright red."
           ],
           "scolded": [
             "I get it, {parent}. Next time I'll definitely finish my chores before playing.",
@@ -1909,7 +1909,7 @@
             "I used my brain way too much today. My eyelids can barely stay open.",
             "My stomach is growling like crazy. {parent}, is there anything to eat on the stove?",
             "One more page and then I'll sleep. Just one page, really, I mean it.",
-            "I'm so sleepy, but this game isn't finished yet. I'll hang on a little longer.",
+            "I'm so sleepy, but this match isn't finished yet. I'll hang on a little longer.",
             "I smell dinner, and now I can't even focus on my book.",
             "{parent}, I'm going to go rest now. I'll definitely get up on time tomorrow.",
             "I ran around all day, and now all I want is to burrow into my blankets.",
@@ -1917,20 +1917,20 @@
           ],
           "ask": [
             "{parent}, how did you come up with that clever plan back then? Teach me, please?",
-            "Why do people take the corners first in this game instead of grabbing the center?",
+            "Why do people take the corners first in this match instead of grabbing the center?",
             "{parent}, are the stars arranged like that for some reason?",
             "Why was that city wall built so high? Who was it meant to keep out?",
             "Can the military tactics in books really be put to use?",
             "{parent}, did you also love thinking about all sorts of things when you were little, like me?",
             "Why do some people walk the same road fast and others slow?",
-            "In the teacher's stories, do all the clever people love playing board games?"
+            "In the teacher's stories, do all the clever people love playing board matches?"
           ]
         },
         "lea": {
           "play": [
             "Come on, come on, lefties stand on the left, righties stand on the right. I'm lining up the formation today!",
             "This bamboo pole is our spear, and I'm the one in front, so you all have to follow right behind me.",
-            "Hmph, who says I like bossing people around? I'm just good at organizing, so the game runs smoothly.",
+            "Hmph, who says I like bossing people around? I'm just good at organizing, so the match runs smoothly.",
             "Let me set up a formation. If we surround them like this, there's no way the other side can stop us.",
             "The little stones line up in a row. This is the vanguard, and that one over there guards the camp. Remember that, okay?",
             "It's fine if nobody listens to my orders. I'll act it out myself, and they'll get it soon enough.",
@@ -2221,7 +2221,7 @@
         "int": {
           "greet_parent": [
             "{parent}, I'm back! Did you miss your super smart kid today?",
-            "{parent}, is the board set up yet? I'm winning at least one game off you today!",
+            "{parent}, is the board set up yet? I'm winning at least one match off you today!",
             "Huh? Why do you keep staring at me, {parent}? There's nothing written on my face.",
             "{parent}, reporting in! And just so you know, I did NOT break the vase.",
             "Good day, {parent}! I just finished a scroll, and I've got a question to quiz you with.",
@@ -2255,7 +2255,7 @@
             "Hmph, {parent}'s lecture is giving me calluses on my ears. I'm gonna go hide for a bit.",
             "I promise I'll stop messing with the study. Except for that one scroll.",
             "Mischievous? I just think a few more steps ahead than everyone else!",
-            "I'm not sad at all. I'm just figuring out how to win the next game back.",
+            "I'm not sad at all. I'm just figuring out how to win the next match back.",
             "Alright, I miscalculated this time. Next time I'll pull it off clean."
           ],
           "sleepy": [
@@ -2276,7 +2276,7 @@
             "Why does the wind go from strong to weak all of a sudden? Is somebody hiding behind the mountain blowing on it?",
             "The book says a wise person wins without fighting. How do they do that? Come on, teach me!",
             "{parent}, do you think that when I'm a bit older, I'll be better at chess than you?",
-            "{parent}, if I start with the corners in this game, will it be easier to get the upper hand?"
+            "{parent}, if I start with the corners in this match, will it be easier to get the upper hand?"
           ]
         },
         "lea": {
@@ -2534,7 +2534,7 @@
             "If I line these pebbles up in a different order, would it turn into a whole other battle formation?",
             "Hmm, I stuck the bamboo pole here and the shadow leans over there. Is the sun actually walking?",
             "One more run through this routine. This time I'm definitely lasting three hits longer than yesterday.",
-            "Something's off about this game no matter how I look at it. Did I misplay, or is the board itself broken?",
+            "Something's off about this match no matter how I look at it. Did I misplay, or is the board itself broken?",
             "Shh, I'm thinking! Why does this ant keep circling the same tree?",
             "Before I untie this knot, let me guess how it got tied in the first place.",
             "Hmph, I'm the general today, so even the sparrows in the tree have to take my orders.",
@@ -2588,19 +2588,19 @@
             "{parent}, you look like you've got something on your mind. Did you run into a tough puzzle?",
             "Hello, {parent}! I finished all my homework today, so you can quiz me on anything.",
             "Huh, you're back earlier than usual, {parent}. Things must've gone well, right?",
-            "{parent}, I bet you've got something hidden in your sleeve. Did you bring back a new game manual?",
+            "{parent}, I bet you've got something hidden in your sleeve. Did you bring back a new match manual?",
             "Greetings, {parent}. I didn't come to welcome you on purpose, I was just passing by.",
             "{parent}, you got back at the perfect time! I've got a riddle I want to test you with first."
           ],
           "play": [
             "If I make this move here, they'll be completely trapped. Heh heh, I'm so smart.",
             "With the stones lined up like this, if I go around from the side, I'd win, right?",
-            "Just one more step, one more step, and I'll have this whole game figured out.",
+            "Just one more step, one more step, and I'll have this whole match figured out.",
             "The order of these bamboo slips looks weird. Somebody must've mixed them up on purpose.",
             "Let me run through it. If I were the opponent, how would I handle this move?",
             "Okay, three stones on the edge first, then leave a gap in the middle on purpose to lure him in.",
             "No matter how I look at this map on the ground, it seems like it's missing an escape route.",
-            "This game is kind of interesting. I need to think it over slowly, so don't bug me."
+            "This match is kind of interesting. I need to think it over slowly, so don't bug me."
           ],
           "proud": [
             "Hmph, I solved this one in barely a quarter of an hour. It wasn't hard at all.",
@@ -2608,7 +2608,7 @@
             "I didn't rely on luck this time. I thought through every step before making a move.",
             "It worked! I'd been working on this trick for days, and it's finally paid off.",
             "So, what do you say? I told you this would work, right? Listen to me next time, okay?",
-            "So I won the game. It's no big deal, I'm just good at thinking things through.",
+            "So I won the match. It's no big deal, I'm just good at thinking things through.",
             "I split that hard problem into three small pieces and solved them one by one. Way easier that way.",
             "{parent}, look! I came up with this method all by myself. Pretty clever, huh?"
           ],
@@ -2633,7 +2633,7 @@
             "Just a quick nap, okay? I promise I'll be back in a quarter of an hour, full of energy."
           ],
           "ask": [
-            "Say, in the very same game of chess, why do some people win by moving first and others win by moving second?",
+            "Say, in the very same match of chess, why do some people win by moving first and others win by moving second?",
             "That's odd. What the book says is a little different from what you taught me. Which one's actually right?",
             "Why do the stars move around at night? Is somebody sneaking up there and shifting them?",
             "{parent}, how did you come up with that plan back then? Can you teach me?",
@@ -2974,13 +2974,13 @@
             "Don't be mad, {parent}. {name} will be good from now on.",
             "I just wanted to try it. Why can't I? {name} doesn't get it.",
             "Hmph, {name} isn't talking to you. Just for a little while, though.",
-            "I'm sorry! {name} will put away the game pieces myself. Really, really!",
+            "I'm sorry! {name} will put away the match pieces myself. Really, really!",
             "I wasn't being naughty! The little pebble rolled away by itself!"
           ],
           "sleepy": [
             "{name}'s tummy is growling. Is there any hot steamed bun?",
             "So sleepy, so sleepy. {name}'s eyes are closing all by themselves.",
-            "{parent}, I wanna sleep, but we haven't finished the game yet.",
+            "{parent}, I wanna sleep, but we haven't finished the match yet.",
             "Yaaawn. I fought so many battles today, {name} is too tired to walk.",
             "My tummy's all flat. {name} wants food, lots and lots of it.",
             "I'm gonna lie down on my soft blanket and go fight the enemy in my dreams.",
@@ -3292,7 +3292,7 @@
             "Sit here, {parent}! {name} set up the little stool for you.",
             "{parent}'s back! {name} is gonna stick to you and not go anywhere.",
             "{parent}, you're back! {name} missed you soooo much!",
-            "Look, {parent}! {name} already lined up all the game pieces. Come play!",
+            "Look, {parent}! {name} already lined up all the match pieces. Come play!",
             "Where did you go today, {parent}? Why did it take you so long to come back?"
           ],
           "play": [
@@ -3636,7 +3636,7 @@
           ],
           "proud": [
             "Wow, {name} put on my shoes all by myself! Isn't that super awesome?",
-            "Look, look! {name} won a game of chess! {parent}, come praise me quick!",
+            "Look, look! {name} won a match of chess! {parent}, come praise me quick!",
             "Hehe, {name} stacked the blocks up so high, even taller than the table!",
             "{name} guessed the riddle right! Am I smarter than my big brother?",
             "Yay, {name} found the best hiding spot ever. Nobody can find me!",
@@ -3782,7 +3782,7 @@
             "Hehe, this cup goes here, that bowl goes there. All lined up neat and tidy!",
             "Giddy-up, little pony, run run run! Toot toot, the carriage is leaving, everybody sit tight!",
             "Hehe, {name} hid Daddy's writing brush. Let's see who can find it... shhh!",
-            "Statue game! No moving! {name} is taking roll call, and whoever moves has to stand in the corner!",
+            "Statue match! No moving! {name} is taking roll call, and whoever moves has to stand in the corner!",
             "Little duckies in a row, waddle waddle to the pond... splash! In they go!",
             "This paper's for the little bunny, that paper's for the little kitty. Everyone gets a share!",
             "Boom boom boom, {name} is the great general! All the toys have to do what I say!"
@@ -3979,7 +3979,7 @@
             "{name} gets it, okay? {name} just wanted to know why!",
             "{name} was listening, really! I just still wanna ask questions.",
             "{parent} says no, so {name} will think of another way.",
-            "{name} put the game pieces away, so {parent}, please don't frown!",
+            "{name} put the match pieces away, so {parent}, please don't frown!",
             "Hmph, {name} won't cry. {name} is gonna think about what I did wrong.",
             "{name} said sorry! A little hug and you won't be mad anymore, right, {parent}?",
             "{name} is gonna hide and think for a bit, then I'll go talk to {parent}.",
