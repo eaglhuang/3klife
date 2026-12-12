@@ -2,14 +2,14 @@
  * SeasonShowBattleFx — 季末天下演出「交戰特效」邏輯層（PROG-2-12255，docs/season-turn-world-show.md §3A-2、§3A-4）
  *
  * 純邏輯，不依賴 cc。兩州交戰時雙方主將 Q 頭互跳，撞擊瞬間出現：
- *   刀光（交叉兩道）／箭雨（弧線落點）／火攻（火苗粒子）。
+ *   刀光（交叉兩道）／箭雨（弧線落點）／火攻（火苗粒子）／槍刺（PROG-2-12262：雙手握、全伸、前腳跨、命中頓格）。
  * 本模組只決定「用哪種、什麼時候、同時幾個」，畫面層（ui/world/anim/WorldMapBattleFxDraw）依 FxFrame 畫幾筆線。
  * 數值皆暫定（provisional）；同時上限預設 3（任務卡指定；規劃書 §3A-4 寫 2，實測後定案）。
  */
 import type { GroupAnim, ShowGroup } from './SeasonShowStage';
 import type { ShowGrade } from './SeasonShowTypes';
 
-export type BattleFxKind = 'slash' | 'arrows' | 'fire';
+export type BattleFxKind = 'slash' | 'arrows' | 'fire' | 'spear';
 
 export interface BattleFxTuning {
     /** 同時最多幾組特效（暫定 3） */
@@ -33,22 +33,24 @@ export const DEFAULT_BATTLE_FX_TUNING: BattleFxTuning = {
 };
 
 /** 各特效的撞擊長度倍率（箭雨落地較久、火攻燃燒較久；暫定） */
-const IMPACT_SCALE: Record<BattleFxKind, number> = { slash: 1, arrows: 1.3, fire: 1.6 };
+const IMPACT_SCALE: Record<BattleFxKind, number> = { slash: 1, arrows: 1.3, fire: 1.6, spear: 1.15 };
 
 /** 事件 id 片段／kind → 特效（資料沒有武器欄位時的簡單對應；暫定） */
 const FIRE_WORDS = ['fire', 'burn', 'flame', '火'];
 const ARROW_WORDS = ['arrow', 'archer', 'bow', 'volley', 'ambush', '箭'];
+const SPEAR_WORDS = ['spear', 'lance', 'pike', 'thrust', '槍'];
 
 function has(text: string, words: string[]): boolean {
     for (const w of words) if (text.indexOf(w) >= 0) return true;
     return false;
 }
 
-/** 依事件 id／kind／選填 tag 挑特效：火攻 > 箭雨 > 刀光（預設） */
+/** 依事件 id／kind／選填 tag 挑特效：火攻 > 箭雨 > 槍刺 > 刀光（預設） */
 export function pickBattleFx(group: Pick<ShowGroup, 'eventId' | 'kind'>, tag?: string): BattleFxKind {
     const text = `${tag ?? ''}|${group.eventId}|${group.kind}`.toLowerCase();
     if (has(text, FIRE_WORDS)) return 'fire';
     if (has(text, ARROW_WORDS)) return 'arrows';
+    if (has(text, SPEAR_WORDS)) return 'spear';
     return 'slash';
 }
 
@@ -140,4 +142,44 @@ export function fxShouldRedraw(accumSec: number, dtSec: number, fps: number): [b
     const step = 1 / Math.max(1, fps);
     const acc = accumSec + dtSec;
     return acc >= step ? [true, acc % step] : [false, acc];
+}
+
+/** 槍刺姿勢（0..1 皆為比例，畫面層乘上像素長度；數值暫定 provisional） */
+export interface SpearPose {
+    /** 槍尖伸出比例：-0.2（後拉）… 1（全伸） */
+    reach: number;
+    /** 前腳跨出比例 0..1 */
+    stride: number;
+    /** 命中頓格中（全伸凍結，閃一下） */
+    hitStop: boolean;
+}
+
+/** 撞擊期前段多少比例刺出，其餘為命中頓格（凍結在全伸；暫定） */
+export const SPEAR_THRUST_PORTION = 0.35;
+
+/**
+ * 槍刺各階段姿勢：起手後拉蓄勢（雙手握、後拉）→ 撞擊前段快速刺出到全伸（前腳同步跨）→ 撞擊後段頓格（全伸不動）→ 收尾收回。
+ * 前手始終在桿上：畫面層以 reach 決定桿位置，前手固定在桿前段比例，不離桿。
+ */
+export function spearPoseAt(f: FxFrame): SpearPose {
+    switch (f.phase) {
+        case 'windup': {
+            const e = f.progress;
+            return { reach: -0.2 * e, stride: 0, hitStop: false };
+        }
+        case 'impact': {
+            if (f.progress < SPEAR_THRUST_PORTION) {
+                const k = f.progress / SPEAR_THRUST_PORTION;
+                const e = 1 - (1 - k) * (1 - k); // 快出
+                return { reach: -0.2 + 1.2 * e, stride: e, hitStop: false };
+            }
+            return { reach: 1, stride: 1, hitStop: true };
+        }
+        case 'recover': {
+            const e = 1 - f.progress;
+            return { reach: 1 * e, stride: e, hitStop: false };
+        }
+        default:
+            return { reach: 0, stride: 0, hitStop: false };
+    }
 }
