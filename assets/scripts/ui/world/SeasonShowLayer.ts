@@ -14,6 +14,10 @@ import type { QActorPool } from '../../shared/presentation/anim/QActorPool';
 import {
     SeasonShowRunner, ShowGroup, ShowScript, SeasonShowStageTuning, dialogueFor,
 } from '../../core/world/SeasonShowStage';
+import {
+    DEFAULT_BATTLE_FX_TUNING, FxSlot, fxFrameAt, fxShouldRedraw, planBattleFx,
+} from '../../core/world/SeasonShowBattleFx';
+import { drawBattleFx } from './anim/WorldMapBattleFxDraw';
 import { SegmentId } from '../../core/world/SeasonShowPlanner';
 import { Headline } from '../../core/world/SeasonShowHeadlines';
 import { allShowTexts, fmt, kindKey, kindText } from '../../core/world/SeasonShowTexts';
@@ -111,6 +115,12 @@ export class SeasonShowLayer {
     private readonly _faces = new WorldMapFaces();
     private readonly _headsRoot: Node;
     private readonly _marker: Graphics;
+    /** 交戰特效共用一支 Graphics（刀光／箭雨／火攻），不建貼圖、不逐組建節點 */
+    private readonly _fx: Graphics;
+    private _fxSlots: FxSlot[] = [];
+    private _fxMs = 0;
+    private _fxAcc = 0;
+    private _fxDrawn = false;
     private readonly _bubble: Node;
     private readonly _bubbleText: Label;
     private readonly _ui: Node;
@@ -143,6 +153,7 @@ export class SeasonShowLayer {
         this._pool = createQHeadPool(Math.max(2, maxGroups * 2 + 2));
         this._headsRoot = mk(host.content, 'season_show_heads', host.mapW, host.mapH);
         this._marker = mk(host.content, 'season_show_marker', host.mapW, host.mapH).addComponent(Graphics);
+        this._fx = mk(host.content, 'season_show_fx', host.mapW, host.mapH).addComponent(Graphics);
         this._bubble = box(host.content, 'season_show_bubble', 300, 84, new Color(255, 248, 228, 245), new Color(120, 84, 40, 255));
         this._bubbleText = label(this._bubble, '', 18, 0, 0, new Color(60, 36, 20, 255), 280);
         this._bubbleText.node.getComponent(UITransform)!.setContentSize(280, 70);
@@ -217,6 +228,7 @@ export class SeasonShowLayer {
         this._releaseHeads();
         this._closeTalk();
         this._marker.clear();
+        this._clearFx();
         this._ui.active = false;
         this._card.active = false;
         this._clearPlaques();
@@ -228,7 +240,7 @@ export class SeasonShowLayer {
         if (this._destroyed) return;
         this._destroyed = true;
         this.stop();
-        for (const n of [this._headsRoot, this._marker.node, this._bubble, this._ui]) if (n.isValid) n.destroy();
+        for (const n of [this._headsRoot, this._marker.node, this._fx.node, this._bubble, this._ui]) if (n.isValid) n.destroy();
     }
 
     /** 點到地圖空白處（不是 Q 頭）時由面板呼叫 */
@@ -263,6 +275,7 @@ export class SeasonShowLayer {
         }
         if (cur.id !== this._segId) this._enter(cur.id);
         this._animateHeads();
+        this._updateFx(dt);
         const count = this._beatCount(cur.id);
         const beat = runner.beatIndex(count);
         if (beat !== this._beat) {
@@ -399,6 +412,7 @@ export class SeasonShowLayer {
             });
             this._live.push(live);
         });
+        this._planFx();
     }
 
     private _setupHead(v: QHeadView, sideId: string, ally: boolean): void {
@@ -414,7 +428,41 @@ export class SeasonShowLayer {
         }
     }
 
+    /** 依腳本規劃交戰特效（只有 clash 組、同時 ≤3；上限可被 tuning.show.fxMaxConcurrent 壓低） */
+    private _planFx(): void {
+        const groups = this._opts?.script.groups ?? [];
+        const cfg = this._opts?.tuning.show?.fxMaxConcurrent;
+        this._fxSlots = planBattleFx(groups, DEFAULT_BATTLE_FX_TUNING, typeof cfg === 'number' ? cfg : undefined);
+        this._fxMs = 0;
+        this._fxAcc = 0;
+    }
+
+    private _clearFx(): void {
+        this._fxSlots = [];
+        if (this._fxDrawn) this._fx.clear();
+        this._fxDrawn = false;
+    }
+
+    /** 30FPS 節流重畫；組在 live 才畫，離場（Q 頭收回）即清空 */
+    private _updateFx(dt: number): void {
+        if (this._fxSlots.length === 0 || this._live.length === 0) return;
+        this._fxMs += dt * 1000;
+        const [draw, acc] = fxShouldRedraw(this._fxAcc, dt, DEFAULT_BATTLE_FX_TUNING.fps);
+        this._fxAcc = acc;
+        if (!draw) return;
+        const g = this._fx;
+        g.clear();
+        for (const slot of this._fxSlots) {
+            const live = this._live.find((l) => l.group.eventId === slot.eventId);
+            if (!live) continue;
+            const f = fxFrameAt(slot.timeline, this._fxMs - slot.offsetMs);
+            drawBattleFx(g, slot.timeline.kind, f, live.cx, live.cy + HEAD_PX * 0.7);
+        }
+        this._fxDrawn = true;
+    }
+
     private _releaseHeads(): void {
+        this._clearFx();
         for (const g of this._live) {
             for (const v of g.heads) {
                 v.head.targetOff(this);

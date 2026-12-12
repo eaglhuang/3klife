@@ -9,6 +9,8 @@ import { JsonAsset, Node, find, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
+import type { SeasonShowLayer, SeasonShowStartOptions } from './SeasonShowLayer';
+import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
 import { makeSampleJob } from './anim/WorldMapQaHook';
@@ -41,6 +43,15 @@ export class WorldMapEntry {
         this._loadCityOwners();
         this._applyMarks();
         return panel;
+    }
+
+    /** 季末天下演出入口：開大地圖並演出（ShowScriptInput 由結算端組好；開發驗收用 ?seasonShowDemo=1，見 SeasonShowEntry）。 */
+    openSeasonShow(
+        input: ShowScriptInput,
+        extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction'>,
+    ): SeasonShowLayer | null {
+        const panel = this.open();
+        return panel ? panel.openSeasonShow(input, extra) : null;
     }
 
     setMarks(marks: readonly HallMapOwnerMark[]): void {
