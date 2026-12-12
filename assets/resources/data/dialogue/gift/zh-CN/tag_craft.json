@@ -1,0 +1,26 @@
+{
+ "he-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好工艺！妾身最爱这样精巧的手艺，谢谢你。",
+    "器物精美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "这手工真精巧，我很喜欢，谢谢你！",
+    "工艺做得好，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

@@ -1,0 +1,602 @@
+{
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "da-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "gan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞？我穿慣了粗布，但這份心意我收下。",
+    "衣料不錯，回頭請人裁件新衣，也威風些。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這衣料顏色清素，我很喜歡，收下了。",
+    "好錦緞，裁件常服見客，正合身分。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我戰場上來去，穿這種料子只會被刮壞，不必送了。",
+    "衣裳我不講究，給我件粗布的就夠了，這個你留著。"
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "難得的好料子，府裡正好要添置新衣。",
+    "這衣料顏色清素，我很喜歡，收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiao-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yuan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料不錯，回頭請人裁件新衣，也威風些。",
+    "好布料！軍中正缺替換的衣裳，多謝你想到。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-ning": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren-mei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-jiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lai-ying-er": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "du-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "tang-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ding-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yin-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mao-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "feng-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這布料細滑，摸起來就舒服，謝謝你的心意。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。",
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "錦緞華美，正適合春天穿，多謝你想著我。",
+    "衣料顏色真好看，我找人裁件衣裳，你等著瞧。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xue-lingyun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "錦緞華美，正適合春天穿，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好漂亮的錦緞！妾身正想做件新衣裳呢。",
+    "這布料細滑，摸起來就舒服，謝謝你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

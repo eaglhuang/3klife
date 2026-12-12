@@ -1,0 +1,770 @@
+{
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "这卷诗写得真雅，妾身晚上正好读给孩子们听。",
+    "诗卷拿来，我正想找些好句子，多谢你费心。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "本宫最爱诗词，这卷正合心意，多谢你。",
+    "字迹清秀，读来有味，本宫一定细细品读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cai-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷我收下了，闲时吟诵，心也跟着静了。",
+    "这份雅礼我很喜欢，谢你想着我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊……老夫舞刀弄枪惯了，这种东西读不来。",
+    "拿去拿去，别耽误老夫练枪。"
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷精巧，正好拿来消遣，我很喜欢。",
+    "这首诗写得有味道，多谢你的心意。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗词之美，本宫最爱，这份礼来得正好。",
+    "诗卷收下了，本宫改日读给你听。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-pi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗！治世之余读诗，正合我意。",
+    "诗卷收下了，我闲时定会细读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "人家最喜欢读诗了，这份礼好雅致呢。",
+    "诗卷收下了，人家要好好读一读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？我一介武夫，念不出几句好的，还是拿走吧。",
+    "这东西读来费神，我没那个耐心。"
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗卷！我最爱读诗写字，多谢你懂我。",
+    "这卷诗正好拿来抄写，多谢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "chen-dao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？俺可读不懂，还是拿去给文官吧。",
+    "这些东西拿来无用，俺只认刀枪。"
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷！我最爱这些了，谢谢你！",
+    "这卷诗我要读给府里的人听，好有意思。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "妾身最爱读诗，这份礼好有心。",
+    "诗卷收下了，妾身晚上正好想读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷？俺是个粗人，读不懂这些文绉绉的东西。",
+    "拿去吧，俺念书念不过别人。"
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？我一向只懂兵法，这东西没什么用。",
+    "读诗误事，还是拿去给文人吧。"
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我看不上，此物留给读书人吧。",
+    "这些东西于我无益，还请收回。"
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊……俺看不懂，拿去给别人吧。",
+    "这种东西太文雅，俺受不住。"
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷，我正想琢磨其中的道理，多谢。",
+    "好诗！读来让人思路清明。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hu-zun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊，我更爱烈酒和刀枪，这份还是收回吧。",
+    "读诗太闷，你拿去吧。"
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷中也有养生之理，我收下了，多谢。",
+    "这卷诗读来有益身心，谢你费心。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "huang-gai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？老夫这把年纪，还是喜欢打仗，这东西拿去吧。",
+    "读诗我不擅长，多谢你的心意。"
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷？老夫还是喜欢练弓，这份你拿去吧。",
+    "这些东西于我无益，谢你好意。"
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊，俺念不来，你留着自己读吧。",
+    "这东西我用不上，拿走吧。"
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "哎呀，诗卷！这个我爱，咱们边喝边读！",
+    "好诗！念给我听听，多谢！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "kong-rong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷之中自有风雅，这份我收下了。",
+    "好诗好文，我正想找些新鲜的来读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊，老夫读不来，还是拿去给别人吧。",
+    "这东西于我无用，谢谢。"
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？我不爱这些，拿走吧。",
+    "这东西看着就酸，我不要。"
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗，我最爱在书房读诗，多谢你懂我。",
+    "诗卷收下了，有空我再细读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我不爱，留给文人吧。",
+    "这东西拿来无用，你拿去送人吧。"
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗卷！我闲时正好读读，多谢你。",
+    "诗卷收下了，有心了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lu-xun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗！正好拿来闲时品读，多谢。",
+    "这卷诗写得好，我细细品味，谢你费心。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lv-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷？老夫读不惯，还是拿去吧。",
+    "这东西我用不上，多谢心意。"
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊……俺看不懂，还是拿去吧。",
+    "这东西俺读不来，别送了。"
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？俺一向只爱打仗，拿去送别人吧。",
+    "这东西读来无味，谢你的心意。"
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗！这卷文采不错，我收下了。",
+    "诗卷拿来，我正好借此挥毫一番。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pang-de": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷？我只认刀，这东西拿走吧。",
+    "这些东西于我无益，还请收回。"
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊，我不太爱读，这份你留着吧。",
+    "这东西拿去给别人吧，谢谢。"
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我不太懂，老夫还是喜欢实干。",
+    "这东西拿去吧，谢你的心意。"
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗！我闺中最爱读诗，多谢你懂我。",
+    "诗卷收下了，改天读给你听。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我看不上，这份还是收回吧。",
+    "江东事务繁忙，这些东西就不必了。"
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊，我不爱读，你拿去吧。",
+    "这东西于我无用，还请收回。"
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷？我只爱痛快的，这东西拿去吧。",
+    "读诗太慢了，我不要。"
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？俺夏侯惇只认刀，这东西拿走！",
+    "这东西于我无益，别在我面前晃了。"
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷好雅致，妾身最爱读诗了，谢谢你。",
+    "这卷诗正合妾身心意，多谢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷收下，我正想找些好句子，多谢。",
+    "诗中有大道理，我会慢慢品读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗！我正想找些好文章来读，多谢。",
+    "诗卷收下了，改日与你论诗。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？我不爱读，这东西拿去吧。",
+    "这东西于我无用，别送了。"
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我不太爱，拿去给别人吧。",
+    "这东西于大事无益，还请收回。"
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊，俺读不来，拿去给别人吧。",
+    "这东西俺用不上，谢你。"
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我不爱，还是拿去吧。",
+    "这东西于我无益，还请收回。"
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？俺不认字多，这东西拿走吧。",
+    "读诗太闷，别送了。"
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我不太懂，还是拿去给文人吧。",
+    "这东西我用不上，谢谢。"
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？我不爱这些文绉绉的东西，拿走吧。",
+    "这东西我用不上，谢你好意。"
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗！我最爱读诗写字，谢谢你懂我。",
+    "诗卷收下了，改日我读给你听。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhong-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗卷！正好拿来借鉴文章，多谢。",
+    "这卷诗写得好，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhou-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗？俺大老粗一个，读不懂，拿去吧。",
+    "这东西于俺无益，谢你的心意。"
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷我不爱，拿去给别人吧。",
+    "这东西拿来无用，谢谢。"
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗啊，我念不来，你留着自己读吧。",
+    "这东西我不爱，谢你的心意。"
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "诗卷？我只懂带兵，这东西拿走吧。",
+    "读诗误事，我不要。"
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷好雅，妾身最爱读诗了，谢你。",
+    "这卷诗正合心意，多谢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷收下，妾身正想找些好句子。",
+    "诗中有深意，妾身会慢慢读。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xun-cai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好诗卷，我收下了，多谢你费心。",
+    "诗卷精致，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷好雅致，妾身最爱读诗，谢谢你。",
+    "这卷诗写得好，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "诗卷收下了，妾身闲时细读，多谢。",
+    "好诗，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

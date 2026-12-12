@@ -1,0 +1,50 @@
+{
+ "ahui-nan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "小玩意儿？哈哈，我喜欢，拿来给孩子们玩！",
+    "这玩意儿好玩，多谢你！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bao-san-niang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "玩意儿好玩！俺拿来给娃娃们玩，谢啦！",
+    "这东西有趣，俺喜欢！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-huo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好玩意儿！我南中的孩子也爱这个，多谢！",
+    "这玩具有趣，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "小玩意儿有趣！本姑娘收下了，改天拿来玩玩。",
+    "这玩意儿新奇，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

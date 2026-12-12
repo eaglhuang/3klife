@@ -1,0 +1,50 @@
+{
+ "ahui-nan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A toy? Ha, I'll show my friends how strong I am with it.",
+    "Thanks for the trinket. It's fun, I'll keep it close."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bao-san-niang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A toy! Thanks, I'll give it to the kids in camp.",
+    "Fun little thing, I like it. Thanks for thinking of me."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-huo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Toys for me? Ha! I'll keep this one on my desk.",
+    "Good trinket, thank you. It makes me smile."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A toy! Heh, I'll try it out on the training ground.",
+    "Fun trinket, thanks. You know what I like."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

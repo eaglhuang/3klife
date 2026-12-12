@@ -1,0 +1,50 @@
+{
+ "zhuge-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A feather fan, how fitting. I'll wave it while I plan the next move.",
+    "Thank you, friend. A fan like this always suits a calm mind."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A feather fan! So graceful, I'll carry it at the next gathering.",
+    "Thank you, it's light and lovely. You chose well."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "This feather fan is delicate. Thank you for the thoughtful gift.",
+    "A fan for a quiet summer afternoon. I'm glad you thought of me."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sima-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A feather fan? I'll keep it, though I rarely find time to cool off.",
+    "Thank you. Even a clever man needs a little rest now and then."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

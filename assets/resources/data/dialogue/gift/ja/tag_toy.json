@@ -1,0 +1,50 @@
+{
+ "ahui-nan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "玩具か！ちょうど体を動かしたかったところだ、ありがとうな。",
+    "こういうのは嫌いじゃないぜ、遊んでやるよ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bao-san-niang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "玩具なの？ふふ、いいじゃない。ありがとう！",
+    "子どもたちにも見せてあげようかしら、感謝するわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-huo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "ほう、玩具とは珍しい。戦の退屈しのぎにもなりそうだ、礼を言う。",
+    "面白い物をくれるな、ありがたく受け取ろう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "玩具ね！子どもみたいでわくわくしちゃう、ありがと！",
+    "ふふ、いい物をもらったわ。大事に遊ぶわね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}
