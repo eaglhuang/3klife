@@ -12,7 +12,7 @@
  *  - 通用按時機練習（game='timing'）：沒有專屬小遊戲的生活技能共用，由 skillId 指定技能；
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
-import { _decorator, Color, Component, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
 import { hasSkillPopupArt, skillPopupArtPath } from '../../../core/life/LifeSkillArtPaths';
 import { skillArtBadge } from '../../../core/life/LifeSkillArtFallback';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
@@ -38,6 +38,7 @@ import { packSum, pourAmount } from '../LifeShopGameLogic';
 import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
 import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../../../core/life/LifeSkills';
 import { buildHighPerkRows } from '../LifeSkillPresenter';
+import { drawShape } from './SkillPlayShapes';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
@@ -377,10 +378,11 @@ export class LifeSkillPracticePanel extends Component {
         this.releaseArt();
         const seq = this.artSeq;
         const badge = skillArtBadge({ skillId, category: '' });
-        this.artBadgeLb.string = badge.initial;
         this.artBadgeLb.color = new Color(badge.foreground.r, badge.foreground.g, badge.foreground.b, 255);
         setBoxColor(this.artBadgeBox, new Color(badge.background.r, badge.background.g, badge.background.b, 255));
         this.artBadgeBox.active = true;
+        this.artBadgeLb.string = '';
+        this.drawVectorArt(skillId, badge);
         this.artSprite.node.active = false;
         const path = skillPopupArtPath(skillId);
         if (!path || !hasSkillPopupArt(skillId)) return;
@@ -397,6 +399,22 @@ export class LifeSkillPracticePanel extends Component {
         });
     }
 
+    /** 沒有彈出插圖時，用該技能玩法裡的向量圖案（目標物／操作物）代替字母占位 */
+    private drawVectorArt(skillId: string, badge: { foreground: { r: number; g: number; b: number } }): void {
+        let g = this.artBadgeBox.getChildByName('VecArt')?.getComponent(Graphics) ?? null;
+        if (!g) {
+            const n = newUiNode('VecArt', this.artBadgeBox);
+            this.place(n, 0.12, 0.12, 0.76, 0.76);
+            g = n.addComponent(Graphics);
+        }
+        g.clear();
+        const parts = findSkillPlay(skillId)?.def.art ?? [];
+        const part = parts.find((a) => a.slot === 'target') ?? parts.find((a) => a.slot === 'tool') ?? parts[0];
+        if (!part) { this.artBadgeLb.string = skillArtBadge({ skillId, category: '' }).initial; return; }
+        const ui = g.node.getComponent(UITransform)!;
+        drawShape(g, part.shape, ui.width, ui.height, { value: 1, value2: 0, tint: 'none' });
+    }
+
     /** 放掉目前持有的插圖並讓未完成的載入失效。 */
     private releaseArt(): void {
         this.artSeq++;
@@ -409,6 +427,8 @@ export class LifeSkillPracticePanel extends Component {
 
     private showPage(p: Page): void {
         this.page = p;
+        // 結算頁有自己的大標題，頂端的技能名標題會與它重疊，所以結算頁先隱藏
+        this.titleLb.node.active = p !== 'result';
         for (const k of ['pick', 'playing', 'result'] as Page[]) {
             const n = this.pages[k];
             if (n) n.active = k === p;
