@@ -8,10 +8,11 @@
  * 座標：path 是 0..1；toLocal 轉成地圖內容的中心座標（原點在中央，y 向上）。
  */
 import { Color, Graphics, Label, Node, UIOpacity } from 'cc';
+import { drawCrossSlash } from './WorldMapBattleFxDraw';
 import { tr } from './WorldMapI18n';
 import { QActorPool } from '../../../shared/presentation/anim/QActorPool';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
-import { faceIndexFor, type WorldMapFaces } from './WorldMapQFaces';
+import { faceIdFor, type WorldMapFaces } from './WorldMapQFaces';
 import type { AnimJob, MapPt } from './WorldMapContracts';
 
 export interface LocalPt {
@@ -107,10 +108,7 @@ function adoptLayer(root: Node, layer: number): void {
 
 /** 幫一顆池化 Q 頭換上君主面孔（素材還沒載入完就退回彩色方塊頭）。 */
 function dressHead(view: QHeadView, ctx: AnimCtx, faceKey: string, color: Color, headH: number, flipFace = false): void {
-    ctx.faces.ensureLoaded();
-    let idx = faceIndexFor(faceKey);
-    if (flipFace) idx = (idx + 1) % 2;
-    const frame = ctx.faces.frame(idx);
+    const frame = ctx.faces.frameFor(faceKey, flipFace);
     if (frame) view.setAvatar(frame, headH, headH * 0.35, color, { scale: 1, dy: 0 });
     else view.setup(color, headH);
 }
@@ -215,7 +213,7 @@ export class DuelPlayback implements Playback {
             if (!view) break;
             view.seed = i === 0 ? 11 : 29;
             const faceKey = (i === 0 ? job.rulerA : job.rulerB) ?? sides[i];
-            const sameAsA = i === 1 && faceIndexFor(faceKey) === faceIndexFor(job.rulerA ?? sides[0]);
+            const sameAsA = i === 1 && faceIdFor(faceKey) === faceIdFor(job.rulerA ?? sides[0]);
             dressHead(view, ctx, faceKey, hexToColor(sides[i]), this.headH, sameAsA);
             ctx.host.addChild(view.root);
             adoptLayer(view.root, ctx.host.layer);
@@ -309,13 +307,7 @@ export class DuelPlayback implements Playback {
         const beat = ((t - DUEL_APPROACH) * 16 / Math.PI) % 1;
         if (beat < 0.3) {
             const a = Math.round(255 * (1 - beat / 0.3));
-            g.strokeColor = new Color(255, 250, 230, a);
-            g.lineWidth = 3;
-            g.moveTo(-32, 38);
-            g.lineTo(32, 76);
-            g.moveTo(32, 38);
-            g.lineTo(-32, 76);
-            g.stroke();
+            drawCrossSlash(g, 0, 57, 32, 19, a, 3);
         }
     }
 

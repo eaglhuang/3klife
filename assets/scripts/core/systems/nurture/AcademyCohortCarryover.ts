@@ -13,6 +13,8 @@
  */
 import rawConfig from '../../../../resources/data/academy-cohort-carryover.json';
 import { ACADEMY_MENTOR_GRATITUDE_CONFIG } from './AcademyMentorGratitude';
+import { clampMood } from './AcademyGrowthRules';
+import type { AcademyStateSnapshot } from './AcademyTypes';
 
 export type CarryoverSlotKind = 'mentorBond' | 'freeBuyTickets' | 'startMood';
 
@@ -146,4 +148,24 @@ export function applyCarryoverAtEnroll(
         next.mentorBonds[id] = Math.min(cap, cur + nonNegInt(carryover.mentorBond.bond));
     }
     return next;
+}
+
+/**
+ * 入學快照套用上一屆加成（只動心情與最高羈絆教官的羈絆；免費購買券涉及商業化，一律不給）。
+ * 旗標關閉、沒有上一屆或存檔欄位壞掉時，原樣回傳同一個快照物件。輸入不會被改動。
+ */
+export function applyLastGraduateToSnapshot(
+    snap: AcademyStateSnapshot,
+    rawLastGraduate: unknown,
+    config: AcademyCohortCarryoverConfig = ACADEMY_COHORT_CARRYOVER_CONFIG,
+): AcademyStateSnapshot {
+    if (!isCohortCarryoverEnabled(config)) return snap;
+    const carry = computeCohortCarryover(readLastGraduate(rawLastGraduate), config);
+    if (carry.startMood <= 0 && !carry.mentorBond) return snap;
+    const applied = applyCarryoverAtEnroll(
+        { mood: clampMood(snap.mood), freeBuyTickets: 0, mentorBonds: { ...(snap.schoolMentorBond ?? {}) } },
+        { ...carry, freeBuyTickets: 0 },
+        config,
+    );
+    return { ...snap, mood: clampMood(applied.mood), schoolMentorBond: applied.mentorBonds };
 }

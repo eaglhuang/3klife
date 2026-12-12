@@ -43,6 +43,9 @@ import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
+import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
+import { installSeasonShowDemoHook } from './SeasonShowEntry';
+import { buildShowScript, resolveMaxGroups, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 
 const { ccclass } = _decorator;
 
@@ -122,6 +125,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _lastW = -1;
     private _lastH = -1;
     private _selected: WorldCity | null = null;
+    private _geo: WorldGeo | null = null;
+    private _show: SeasonShowLayer | null = null;
 
     /** 取得或建立面板（掛在父節點底下，全螢幕）。 */
     public static ensure(parent: Node): WorldMapPanel {
@@ -210,6 +215,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     protected onDestroy(): void {
+        this._show?.dispose();
+        this._show = null;
         this._releaseTerrain();
         this._overlayTex?.destroy();
         this._overlayTex = null;
@@ -245,6 +252,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 關閉面板；動畫整批停止並還回池。 */
     public hide(): void {
+        this._show?.stop();
         this._releaseTerrain();
         this._anim?.clear();
         this._hideCard();
@@ -263,6 +271,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 換地理資料（城的位置與名稱）。 */
     public setGeo(geo: WorldGeo | null): void {
+        this._geo = geo;
         this._cities?.setGeo(geo);
         this._cities?.setDetail(this._zoom);
     }
@@ -293,6 +302,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     protected update(dt: number): void {
         if (!this.node.active) return;
         this._anim?.update(dt);
+        this._show?.update(dt);
     }
 
     private _labelChild(parent: Node, name: string, size: number, x: number, y: number): Label {
@@ -461,6 +471,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!wasSingle || this._moved > CLICK_SLOP_PX) return;
         // e.target 不是面板本身代表點到了卡片或按鈕，不當作點地圖
         if (e.target !== this.node) return;
+        this._show?.onBlankTap();
         this._pickAt(loc.x, loc.y);
     }
 
@@ -507,6 +518,44 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (this._card) this._card.active = false;
     }
 
+    /**
+     * 開啟季末天下演出（PROG-2-12240）：打開面板、地圖回到全圖，依腳本演七段。
+     * 腳本由 buildShowScript 產生（吃 SeasonShowPlanner／Headlines／Rumor 的輸出）；由 WorldMapEntry.openSeasonShow 呼叫。
+     */
+    public openSeasonShow(input: ShowScriptInput, extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction'>): SeasonShowLayer | null {
+        const script = buildShowScript(input);
+        if (!script.plan.enabled) return null;
+        if (!this.node.active) this.show();
+        if (!this._content) return null;
+        const maxGroups = resolveMaxGroups(input.tuning, input.deviceTier);
+        if (!this._show) {
+            this._show = new SeasonShowLayer({
+                root: this.node,
+                content: this._content,
+                mapW: MAP_W,
+                mapH: MAP_H,
+                geo: () => this._geo,
+                mapScale: () => this._fit * this._zoom,
+                resetView: () => this.resetView(),
+            }, maxGroups);
+        }
+        this._show.start({ script, tuning: input.tuning, ...extra });
+        return this._show;
+    }
+
+    /** 季末演出圖層（QA 與測試用）。 */
+    get seasonShow(): SeasonShowLayer | null {
+        return this._show;
+    }
+
+    /** 地圖回到全圖（不縮放、不平移）。 */
+    public resetView(): void {
+        this._zoom = 1;
+        this._panX = 0;
+        this._panY = 0;
+        this._applyTransform();
+    }
+
     // --- QA 掛鉤（WorldMapQaTarget） ---
     public open(): void {
         this.show();
@@ -534,3 +583,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
 /** 模組載入時註冊 QA 掛鉤（7456 console：__worldMapQa.open()／play(job)）。 */
 installWorldMapQaHook(() => WorldMapPanel.mountOnCanvas());
+
+/** ?seasonShowDemo=1 時自動演一輪季末天下演出（7456 驗收）。 */
+installSeasonShowDemoHook(() => WorldMapPanel.mountOnCanvas());
