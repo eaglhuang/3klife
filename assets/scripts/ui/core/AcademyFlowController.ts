@@ -815,6 +815,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 其他例外（網路、存檔、程式錯誤）不露出例外字串，改顯示通用說法並把原因記進主控台。
      */
     private _failText(err: unknown, key: 'sess.err.action' | 'enroll.err.failed'): string {
+        // 被清談／事件擋住：講白話「請先完成清談或事件」，不顯示「操作失敗」
+        if (err instanceof AcademyActionError && err.message.startsWith('須先完成學府專屬互動')) return this._t('sess.blocked');
         if (err instanceof AcademyActionError) return this._t(key, err.message);
         console.warn('[AcademyFlow] 操作失敗', err);
         return this._t('sess.err.generic');

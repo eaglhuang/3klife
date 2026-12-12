@@ -6,6 +6,7 @@
  *
  * Unity 對照：EditMode Test 驗證 Presenter 的狀態機與 ViewModel。
  */
+import { AcademyActionError } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -498,7 +499,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals('', problems.join(';'));
     });
 
-    suite.test('修業畫面：潁川清談手牌與事件選項顯示；blocked 時訓練與休息不可按', async () => {
+    suite.test('修業畫面：潁川清談手牌與事件選項顯示；blocked 時訓練與休息仍可按（按下去跳提示）', async () => {
         const h = await harness();
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
@@ -507,9 +508,17 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         g.eventPending = 'EVT_SHUIJING_QUESTION';
         const view = sessionView({ snapshot: snap, childName: '少主', mode: 'idle', settle: null, notice: '', pickedCards: [] });
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB);
-        assert.isFalse(view.enabled.btnAcRest);
-        assert.isFalse(view.enabled.btnAcTrain_int);
+        assert.isTrue(view.enabled.btnAcRest);
+        assert.isTrue(view.enabled.btnAcTrain_int);
         assert.isTrue(view.texts.acEventALabel.indexOf('兵爭') >= 0);
+    });
+
+    suite.test('被清談／事件擋住的失敗：提示白話「請先完成清談或事件」，不顯示操作失敗', async () => {
+        const h = await harness();
+        const failText = (h.ctrl as unknown as { _failText(e: unknown, k: string): string })._failText.bind(h.ctrl);
+        const blocked = failText(new AcademyActionError('須先完成學府專屬互動 EVENT'), 'sess.err.action');
+        assert.contains(blocked, '請先完成清談或事件');
+        assert.isTrue(blocked.indexOf('失敗') < 0, blocked);
     });
 
     suite.test('學識點與師承提示：畫面顯示餘額、提示用戰法名，紀事不露原始 id', async () => {
