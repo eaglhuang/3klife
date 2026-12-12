@@ -182,6 +182,13 @@ export class BattleFeatsDirector {
         return `${clock.currentYear}-${clock.currentSeason}`;
     }
 
+    /** QA 掛鉤：強制展開或收起清單；沒有題目時回 false */
+    public qaSetOpen(open: boolean): boolean {
+        if (!this.config || this.feats.length === 0) return false;
+        this.refresh(open);
+        return true;
+    }
+
     private refresh(open: boolean): void {
         if (!this.config || this.feats.length === 0) return;
         const claimed = this.claimedKeys();

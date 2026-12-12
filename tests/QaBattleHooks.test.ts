@@ -26,6 +26,10 @@ function makeHandlers(calls: string[]): QaBattleHookHandlers {
         castUnit: (unitId) => { calls.push(`cast:${unitId}`); return true; },
         forceDuel: () => { calls.push('duel'); return 'ok'; },
         useWeatherItem: (item) => { calls.push(`weather:${item}`); return 'ok'; },
+        setFeatsOpen: (open) => { calls.push(`feats:${open}`); return true; },
+        appendLog: (text) => { calls.push(`log:${text}`); return true; },
+        showTurnTip: (turn) => { calls.push(`tip:${turn}`); return true; },
+        defeatGeneral: (unitId) => { calls.push(`defeat:${unitId}`); return true; },
     };
 }
 
@@ -92,6 +96,14 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.equals(false, target.__qaCastUnit(42));
         assert.equals(true, target.__qaCastUnit('player-cavalry-1'));
         assert.equals('ok', target.__qaForceDuel());
+        assert.equals(true, target.__qaSetFeatsOpen());
+        assert.equals(false, target.__qaAppendLog(''));
+        assert.equals(true, target.__qaAppendLog('戰報測試'));
+        assert.equals(false, target.__qaShowTurnTip(0));
+        assert.equals(true, target.__qaShowTurnTip(4));
+        assert.equals(false, target.__qaDefeatGeneral('player-cavalry-1'));
+        assert.equals(true, target.__qaDefeatGeneral('enemy-general-2'));
+        assert.isTrue(calls.includes('feats:true') && calls.includes('tip:4') && calls.includes('defeat:enemy-general-2'));
         assert.equals('unknown-item', target.__qaUseWeatherItem('sun'));
         assert.equals('ok', target.__qaUseWeatherItem('rain-charm'));
         assert.isTrue(calls.includes('duel') && calls.includes('weather:rain-charm') && !calls.includes('weather:sun'));

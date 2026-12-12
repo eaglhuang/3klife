@@ -811,6 +811,10 @@ export class BattleScene extends Component {
         },
         castUnit: (unitId) => this.unitRenderer?.qaPlayUnitCast(unitId) ?? false,
         forceDuel: () => this.ctrl?.startGeneralDuel() ?? 'no-controller',
+        setFeatsOpen: (open) => this.battleUIBridge?.qaSetFeatsOpen(open) ?? false,
+        appendLog: (text) => this.battleUIBridge?.qaAppendLog(text) ?? false,
+        showTurnTip: (turn) => this.tutorialHint?.qaShowTurnTip(turn) ?? false,
+        defeatGeneral: (unitId) => this.ctrl?.qaKillTroop(unitId) ?? false,
         useWeatherItem: (item) => {
           const r = this.ctrl?.useWeatherItem(item as any);
           return r ? (r.ok ? 'ok' : (r.reason ?? 'not-ok')) : 'no-controller';
