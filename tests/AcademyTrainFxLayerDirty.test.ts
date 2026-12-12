@@ -12,10 +12,11 @@ function script(tier: TrainFxScript['tier']): TrainFxScript {
     };
 }
 
-/** CLI 的 cc 替身節點缺少本測試要用的方法時補上（只補沒有的） */
-function patchNode(): void {
+/** CLI 的 cc 替身節點缺少本測試要用的方法時補上（只補沒有的）；回傳還原函式，避免汙染其他測試（如 UnitRenderer 的 siblingIndex） */
+function patchNode(): () => void {
     const proto = Node.prototype as unknown as Record<string, unknown>;
-    const fill = (name: string, fn: unknown): void => { if (typeof proto[name] !== 'function') proto[name] = fn; };
+    const added: string[] = [];
+    const fill = (name: string, fn: unknown): void => { if (typeof proto[name] !== 'function') { proto[name] = fn; added.push(name); } };
     fill('addChild', function (this: Node, c: Node) { c.parent = this; this.children.push(c); });
     fill('setScale', function () { /* 測試不看縮放 */ });
     fill('setPosition', function () { /* 同上 */ });
@@ -25,6 +26,7 @@ function patchNode(): void {
     const tfp = UITransform.prototype as unknown as Record<string, unknown>;
     if (typeof tfp.setAnchorPoint !== 'function') tfp.setAnchorPoint = (): void => { /* 同上 */ };
     fill('on', function () { /* 同上 */ });
+    return (): void => { for (const n of added) delete proto[n]; };
 }
 
 export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
@@ -39,7 +41,7 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
         let fills = 0;
         proto.clear = (): void => { clears++; };
         proto.fill = (): void => { fills++; };
-        patchNode();
+        const restoreNode = patchNode();
         try {
             const parent = new Node('parent');
             parent.addComponent(UITransform).setContentSize(1280, 720);
@@ -63,6 +65,7 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
             assert.equals(true, afterPlay >= 1);
             assert.equals(true, fills >= 1);
         } finally {
+            restoreNode();
             proto.clear = origClear;
             proto.fill = origFill;
         }
@@ -76,7 +79,7 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
         let clears = 0;
         proto.clear = (): void => { clears++; };
         proto.fill = (): void => { /* 本測試不計 fill */ };
-        patchNode();
+        const restoreNode = patchNode();
         try {
             const parent = new Node('parent');
             parent.addComponent(UITransform).setContentSize(1280, 720);
@@ -100,6 +103,7 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
             update(0.5);
             assert.equals(true, clears > beforeInvalid);
         } finally {
+            restoreNode();
             proto.clear = origClear;
             proto.fill = origFill;
         }
