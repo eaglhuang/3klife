@@ -16,9 +16,11 @@ import { ARCHERY_ARROWS, archeryRingScore } from '../assets/scripts/core/life/sk
 import { CHESS_SIZE, CHESS_WIN, chessAiMove, chessWinner } from '../assets/scripts/core/life/skillplay/games/ChessPlay';
 import { COOK_STEPS } from '../assets/scripts/core/life/skillplay/games/CookingPlay';
 
-const DONE = ['music_tea', 'smithing', 'fishing', 'archery', 'chess_art', 'cooking_brew', 'weaving', 'carpentry', 'carving', 'dyeing', 'pottery', 'rope', 'jade_carving', 'paper_making'];
 const DOC_DIR = path.join(__dirname, '..', 'docs', '遊戲規格文件', '系統規格書');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string }[] };
+
+/** 52 項整合後全部都已實作 */
+const DONE = catalog.skills.map((s) => s.id);
 
 function mk(id: string, seed: string): SkillPlayInstance {
     return findSkillPlay(id)!.create(makeRng(seed));
@@ -38,7 +40,7 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
     suite.test('登錄表：6 項代表技能以 skillId 找得到，未登錄回 null', () => {
         for (const id of DONE) assert.isTrue(findSkillPlay(id) !== null, `${id} 已登錄`);
         assert.equals(DONE.length, listSkillPlays().length, '共 ' + DONE.length + ' 套');
-        assert.isTrue(findSkillPlay('tofu') === null, '未實作的技能走舊機制');
+        assert.isTrue(findSkillPlay('not_a_skill') === null, '未登錄的技能走舊機制');
         assert.isTrue(findSkillPlay('') === null && findSkillPlay(undefined) === null, '空值安全');
     });
 
