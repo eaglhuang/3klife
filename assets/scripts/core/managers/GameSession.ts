@@ -514,7 +514,9 @@ import {
     recoverVitalityOneSeason,
     settleBattle,
 } from '../systems/BattleRoster';
-import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave } from '../systems/AllyAidDecision';
+import { buildAllyAidWorldEvent, allyAidStageFromNewsKey, type AllyAidEventStage } from '../systems/diplomacy/AllyAidWorldEvents';
+import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidSettleOutcome, type AidSettleResult, type AidWorldRelations } from '../systems/diplomacy/AllyAidFlow';
+import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave, type AllyAidTuning } from '../systems/AllyAidDecision';
 import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
 
@@ -2428,6 +2430,50 @@ export class GameSession implements AcademyRecordPort {
     public setAllyAid(save: AllyAidSave): void {
         this._allyAid = save;
         if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 把一筆盟軍援兵事件記進季事件總線（邀請、拒絕等不改存檔的階段）；回傳入列事件 */
+    public recordAllyAidEvent(stage: AllyAidEventStage, nationId: string, generalName?: string): WorldEvent[] {
+        return this._pushWorldEvents([buildAllyAidWorldEvent({
+            stage,
+            season: this._clock.state.totalSeasonsElapsed,
+            nationId,
+            nationName: nationDef(nationId)?.name ?? nationId,
+            ...(generalName !== undefined ? { generalName } : {}),
+        })]);
+    }
+
+    /**
+     * 盟友答應、戰鬥正式開始：寫入武將冷卻（commitAidStart，§5.5）並記「答應」「冷卻」事件。
+     * 冷卻中或盟友兵力太薄回 ok=false，不改存檔、不記事件。
+     */
+    public commitAllyAid(battleId: string, nationId: string, generalId: string, generalName: string, nationTroops: number): { ok: boolean; reason?: 'cooldown' | 'troops_thin' } {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const aidTuning = allyAidTuningData as unknown as AllyAidTuning;
+        const result = commitAidStart(this._allyAid, battleId, nationId, generalId, season, { nationTroops, aidTuning, flowTuning: loadAllyAidFlowTuning() });
+        if (!result.ok) return { ok: false, reason: result.reason };
+        this._allyAid = result.allyAid;
+        this._pushWorldEvents([
+            buildAllyAidWorldEvent({ stage: 'accept', season, nationId, nationName: nationDef(nationId)?.name ?? nationId, generalName }),
+            buildAllyAidWorldEvent({ stage: 'cooldown', season, nationId, nationName: nationDef(nationId)?.name ?? nationId, generalName, cooldownUntilSeason: season + aidTuning.cooldownSeasons }),
+        ]);
+        if (this._autoSave && this._save) void this.save();
+        return { ok: true };
+    }
+
+    /** 戰後結算（§6）：更新存檔（冷卻、休養、歷史），並把到場、撤退、休養、被拖累記進事件；回傳邦交變化給呼叫端套用 */
+    public settleAllyAidBattle(outcome: AidSettleOutcome, world: AidWorldRelations, generalName: string): AidSettleResult {
+        const result = settleAid(this._allyAid, world, outcome, { aidTuning: allyAidTuningData as unknown as AllyAidTuning, flowTuning: loadAllyAidFlowTuning() });
+        this._allyAid = result.allyAid;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const nationName = nationDef(outcome.nationId)?.name ?? outcome.nationId;
+        const inputs = result.newsKeys.flatMap((key) => {
+            const stage = allyAidStageFromNewsKey(key);
+            return stage ? [buildAllyAidWorldEvent({ stage, season, nationId: outcome.nationId, nationName, generalName })] : [];
+        });
+        this._pushWorldEvents(inputs);
+        if (this._autoSave && this._save) void this.save();
+        return result;
     }
 
     /** 人員占用宿主：ServiceLoader 把它掛到本機 API 的 occupancy.* 命令 */
