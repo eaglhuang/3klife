@@ -17,6 +17,7 @@ import {
 import {
     DEFAULT_BATTLE_FX_TUNING, FxSlot, fxFrameAt, fxShouldRedraw, planBattleFx,
 } from '../../core/world/SeasonShowBattleFx';
+import { createCaptureTracker, type CaptureTracker, type CityCapture } from '../../core/world/SeasonShowCityCapture';
 import { drawBattleFx } from './anim/WorldMapBattleFxDraw';
 import { SegmentId } from '../../core/world/SeasonShowPlanner';
 import { Headline } from '../../core/world/SeasonShowHeadlines';
@@ -54,6 +55,8 @@ export interface SeasonShowStartOptions {
     onFinish?: () => void;
     /** 頭條上的建議行動被點到 */
     onAction?: (action: { id: string; target: string }, headline: Headline) => void;
+    /** 播到「城池易主」事件時（或演出結束補發）；接地圖逐城歸屬換色（PROG-2-12263） */
+    onCityCaptured?: (capture: CityCapture) => void;
 }
 
 function t(key: string): string {
@@ -144,6 +147,7 @@ export class SeasonShowLayer {
     private _beat = -1;
     private _t = 0;
     private _talkGroup = -1;
+    private _captures: CaptureTracker | null = null;
     private _lastW = -1;
     private _lastH = -1;
     private _destroyed = false;
@@ -213,6 +217,7 @@ export class SeasonShowLayer {
     start(opts: SeasonShowStartOptions): void {
         this.stop();
         this._opts = opts;
+        this._captures = createCaptureTracker(opts.script.events);
         this._runner = new SeasonShowRunner(opts.script, opts.tuning);
         this._faces.ensureLoaded();
         this._host.resetView();
@@ -269,6 +274,7 @@ export class SeasonShowLayer {
         const cur = runner.current;
         if (!cur) {
             const done = this._opts?.onFinish;
+            this._flushCaptures();
             this.stop();
             if (done) done();
             return;
@@ -344,6 +350,7 @@ export class SeasonShowLayer {
         } else if (id === 'worldMove') {
             const c = s.worldCards[beat];
             if (!c) { this._card.active = false; return; }
+            this._fireCapture(c.eventId);
             this._card.active = true;
             this._setCard(`${this._cityLabel(c.cityId)}　${kindText(c.kind)}`, this._moreText(), c.grade === 'S' ? t('season_show.stamp.urgent') : '');
             if (!c.hasHeads) this._flag(c.cityId);
@@ -351,11 +358,13 @@ export class SeasonShowLayer {
             if (this._runner?.staticMode) {
                 const sc = s.planSkipAll.staticCards[beat];
                 const c = sc ? s.events.get(sc.eventId) : undefined;
+                if (sc) this._fireCapture(sc.eventId);
                 if (c) this._setCard(`${this._cityLabel(c.event.cityId)}　${kindText(c.event.kind)}`, t('season_show.closeup.detail'), t('season_show.stamp.urgent'));
                 return;
             }
             const c = s.closeups[beat];
             if (!c) return;
+            this._fireCapture(c.eventId);
             this._setCard(`${this._cityLabel(c.cityId)}　${kindText(c.kind)}`, t('season_show.closeup.detail'), c.grade === 'S' ? t('season_show.stamp.urgent') : '');
             const idx = this._live.findIndex((g) => g.group.eventId === c.eventId);
             // 例外：S 級特寫的當事人台詞自動出現（§3A 第 3 點）；A 級仍要玩家點
@@ -373,6 +382,16 @@ export class SeasonShowLayer {
             const ok = v.verdict === 'confirmed';
             this._setCard(t(ok ? 'season_show.reveal.confirmed' : 'season_show.reveal.refuted'), '', t(ok ? 'season_show.stamp.confirmed' : 'season_show.stamp.refuted'));
         }
+    }
+
+    private _fireCapture(eventId: string): void {
+        const c = this._captures?.take(eventId);
+        if (c) this._opts?.onCityCaptured?.(c);
+    }
+
+    private _flushCaptures(): void {
+        const rest = this._captures?.takeRest() ?? [];
+        rest.forEach((c) => this._opts?.onCityCaptured?.(c));
     }
 
     private _moreText(): string {

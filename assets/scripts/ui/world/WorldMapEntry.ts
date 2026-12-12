@@ -12,9 +12,12 @@ import { WorldMapPanel } from './WorldMapPanel';
 import type { SeasonShowLayer, SeasonShowStartOptions } from './SeasonShowLayer';
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
-import { parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
+import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
+
+/** 城池易主插旗動畫秒數（暫定 provisional） */
+const CAPTURE_FLAG_SEC = 2.2;
 
 export class WorldMapEntry {
     private _panel: WorldMapPanel | null = null;
@@ -27,6 +30,8 @@ export class WorldMapEntry {
     /** 飛地城 id → 勢力 id（world-city-owner.v1.json） */
     private _cityOverrides: Record<string, string> = {};
     private _cityOwnersRequested = false;
+    /** 季末城池易主的即時歸屬（城 id → 勢力 id；PROG-2-12263） */
+    private _cityForced: Record<string, string> = {};
 
     constructor(private readonly _fallbackParent: Node) {}
 
@@ -36,6 +41,10 @@ export class WorldMapEntry {
         if (!parent) return null;
         const panel = WorldMapPanel.ensure(parent);
         this._panel = panel;
+        panel.onCityCaptured = (c) => {
+            const nation = nationOfActor(c.attackerId, this._nationColors());
+            if (nation) this.applyCityOwnerChange(c.cityId, nation);
+        };
         panel.node.setSiblingIndex(parent.children.length - 1);
         panel.show();
         this._loadGeo(panel);
@@ -48,7 +57,7 @@ export class WorldMapEntry {
     /** 季末天下演出入口：開大地圖並演出（ShowScriptInput 由結算端組好；開發驗收用 ?seasonShowDemo=1，見 SeasonShowEntry）。 */
     openSeasonShow(
         input: ShowScriptInput,
-        extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction'>,
+        extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'>,
     ): SeasonShowLayer | null {
         const panel = this.open();
         return panel ? panel.openSeasonShow(input, extra) : null;
@@ -77,9 +86,49 @@ export class WorldMapEntry {
         }
     }
 
+    private _nationColors(): Record<string, string> {
+        const nationColors: Record<string, string> = {};
+        this._nationByColor.forEach((id, hex) => { nationColors[id] = hex; });
+        return nationColors;
+    }
+
+    /**
+     * 城池易主（季末演出播到「失城」事件時呼叫；PROG-2-12263）：
+     * 更新逐城歸屬、重算該州底色（多數持有者），城標換色，並在城上播一次插旗（舊色漸變成新色）。
+     * 回傳是否真的換了主（沒資料、勢力不認得、歸屬沒變都回 false）。
+     */
+    applyCityOwnerChange(cityId: string, nationId: string): boolean {
+        if (!this._geo) return false;
+        const provinceNation: Record<string, string> = {};
+        for (const m of this._marks) {
+            const nation = this._nationByColor.get(m.color.toUpperCase());
+            if (nation) provinceNation[m.provinceId] = nation;
+        }
+        const change = applyCityOwnerChange({
+            cities: this._geo.cities, provinceNation, nationColors: this._nationColors(),
+            overrides: this._cityOverrides, forced: this._cityForced,
+        }, cityId, nationId);
+        if (!change) return false;
+        this._cityForced = change.forced;
+        this._applyMarks();
+        const at = this._geo.cityPoint(cityId);
+        if (this._panel && at) {
+            this._panel.play({
+                id: `capture|${cityId}|${nationId}`,
+                kind: 'flag',
+                durationSec: CAPTURE_FLAG_SEC,
+                path: [at],
+                colorHex: change.toColor,
+                cityId,
+                ...(change.fromColor ? { fromColorHex: change.fromColor } : {}),
+            });
+        }
+        return true;
+    }
+
     private _applyMarks(): void {
         if (!this._panel) return;
-        // 州色 → 持有勢力 id（州歸屬來自大廳勢力圖），再疊上逐城飛地（world-city-owner.v1.json）
+        // 州色 → 持有勢力 id（州歸屬來自大廳勢力圖），再疊上逐城飛地（world-city-owner.v1.json）與季末易主
         const provinceNation: Record<string, string> = {};
         const rawProvinceColors: Record<string, string> = {};
         for (const m of this._marks) {
@@ -87,12 +136,11 @@ export class WorldMapEntry {
             const nation = this._nationByColor.get(m.color.toUpperCase());
             if (nation) provinceNation[m.provinceId] = nation;
         }
-        const nationColors: Record<string, string> = {};
-        for (const [hex, id] of this._nationByColor) nationColors[id] = hex;
+        const nationColors = this._nationColors();
         const cityOwners: Record<string, { colorHex: string; name?: string }> = {};
         let provinceColors = rawProvinceColors;
         if (this._geo) {
-            const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides);
+            const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
             provinceColors = { ...rawProvinceColors, ...r.provinceColors };
             for (const c of this._geo.cities) {
                 const nation = r.cityNation[c.id];
