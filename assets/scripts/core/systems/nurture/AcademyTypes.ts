@@ -289,7 +289,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     yc_evt_library_b: '考證《春秋經傳》：政治 +25，道德聲望 +10',
     yc_evt_critic_win: '舌戰群儒告捷：名聲 +25',
     yc_evt_critic_lose: '舌戰群儒未竟全功',
-    yc_evt_critic_rest: '虛懷若谷拜謝：體力 +20',
+    yc_evt_critic_rest: '虛懷若谷拜謝：精力 +20',
     yc_evt_final_a: '獻平天下策：解鎖【料敵機先】',
     yc_evt_final_b: '獻固本安民策：解鎖【潁水清流】',
     jd_syn_fire_storm: '【風助火勢】：東南風起，赤壁神火連鎖大彩圈！',
@@ -494,6 +494,8 @@ export interface AcademyStateSnapshot {
     yearTrainByStat?: Partial<AcademyStats>;
     /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
     yearRingByStat?: Partial<AcademyStats>;
+    /** 五維適性（S～D，每維一個等級；訓練成長乘上倍率）；舊存檔缺值＝每維倍率 100（AcademyAptitude） */
+    aptitude?: Partial<Record<AcademyStatKey, 'S' | 'A' | 'B' | 'C' | 'D'>>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
     /** 學制版本：缺值或 1＝12/10 前的舊三學年制（期中 12、弱冠 24、祈禱 12／24／36），2＝兩學年制；讀檔時由 normalizeAcademySnapshotP2 遷移（PROG-2-11568） */

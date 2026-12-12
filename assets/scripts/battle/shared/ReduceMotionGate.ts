@@ -71,3 +71,16 @@ export function slamSampleTime(t: number, popSec: number, reduceMotion: boolean)
 export function troopDeathFadeAllowed(isGeneral: boolean, reduceMotion: boolean): boolean {
     return isGeneral || !reduceMotion;
 }
+
+/** 特效積木（playBlock）減少動態時的粒子縮放倍率：大型粒子縮小，仍可辨識施放者。 */
+export const REDUCE_MOTION_BLOCK_SCALE = 0.6;
+
+/** 特效積木粒子覆寫：減少動態時縮小粒子尺寸、速度與發射量；關閉時原樣回傳（PROG-2-12070）。 */
+export function calmBlockOverride<T extends { sizeScale?: number; startSpeed?: number; rateOverTime?: number }>(override: T | undefined, reduceMotion: boolean): T | undefined {
+    if (!reduceMotion) return override;
+    const o = { ...(override ?? {}) } as T;
+    o.sizeScale = (o.sizeScale ?? 1) * REDUCE_MOTION_BLOCK_SCALE;
+    if (o.startSpeed !== undefined) o.startSpeed *= REDUCE_MOTION_BLOCK_SCALE;
+    if (o.rateOverTime !== undefined) o.rateOverTime *= 0.5;
+    return o;
+}

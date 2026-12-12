@@ -132,6 +132,42 @@ export function createSpineUnitPoolSuite(): TestSuite {
     assert.isTrue(root.children.every(n => !n.active), '池內節點隱藏');
   });
 
+  suite.test('預載未完成就 clear：晚到回呼不 addRef、不預建節點（離場洩漏修正）', () => withStub(() => {
+    const root = new FakeNode('root');
+    const overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+    const pending: Array<() => void> = [];
+    cc.resources = {
+      load(path: string, _t: unknown, cb: (e: unknown, d: unknown) => void): void {
+        if (path === 'effects/spine-hit-flash') { cb(null, {}); return; }
+        if (path.startsWith('data/')) { cb(null, null); return; }
+        pending.push(() => cb(null, skeletonData)); // 骨架資料延後回來
+      },
+    };
+    addRefs = 0; decRefs = 0;
+    void overlay.preload([squadCfg]);
+    assert.isTrue(pending.length >= 1, '載入還在途');
+    overlay.clear();
+    pending.forEach(fire => fire());
+    assert.equals(0, addRefs, '清掉之後不得再持有引用');
+    assert.equals(0, overlay.preloadedCount());
+    assert.equals(0, overlay.pooledCount(squadCfg.path), '不預建節點');
+    assert.equals(0, root.children.length);
+  }));
+
+  suite.test('預載正常完成行為不變；clear 後重用同一疊層再 preload 可正常載入', () => withStub(() => {
+    const root = new FakeNode('root');
+    const overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+    addRefs = 0; decRefs = 0;
+    void overlay.preload([squadCfg]);
+    assert.equals(1, addRefs);
+    overlay.clear();
+    assert.equals(1, decRefs);
+    void overlay.preload([squadCfg]);
+    assert.equals(2, addRefs, '新一輪不受舊世代影響');
+    assert.equals(1, overlay.preloadedCount());
+    overlay.clear();
+  }));
+
   suite.test('預載後單位上場從池取節點、不多建；clear 釋放預載引用', () => withStub(() => {
     const root = new FakeNode('root');
     const overlay = new SpineUnitOverlay(() => root as Any, () => 1);

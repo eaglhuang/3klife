@@ -5,6 +5,8 @@
 
 export type WeatherFxTier = 'high' | 'low';
 
+import { REDUCE_MOTION_FLASH_SCALE } from '../../shared/cutin/cutinCore';
+
 export interface FxRange { min: number; max: number }
 export interface FxColor { r: number; g: number; b: number }
 
@@ -308,7 +310,7 @@ export function resolveWeatherFxSpec(
     dots: scaled(entry.dots, lim.maxDots),
     blobs: scaled(entry.blobs, lim.maxBlobs),
     ripples: scaled(entry.ripples, lim.maxRipples),
-    flash: entry.flash ?? null,
+    flash: entry.flash && rm ? { ...entry.flash, alpha: entry.flash.alpha * REDUCE_MOTION_FLASH_SCALE } : entry.flash ?? null,
     stepIntervalSec: rm ? Math.max(t.stepIntervalSec, rm.stepIntervalSec) : t.stepIntervalSec,
   };
   return spec.tint || spec.streaks || spec.dots || spec.blobs || spec.ripples || spec.flash ? spec : null;
