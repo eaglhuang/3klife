@@ -17,7 +17,8 @@ export function createTacticVfxGroupsSuite(): TestSuite {
     const suite = new TestSuite('TacticVfxGroups (戰法分組特效 PROG-2-10138)');
 
     suite.test('代表性戰法歸到正確的組', () => {
-        assert.equals('fire', tacticVfxGroupOf('zhou-yu-inferno'));
+        assert.equals('inferno', tacticVfxGroupOf('zhou-yu-inferno')); // 火攻：專屬組（PROG-2-10240 表優先）
+        assert.equals('fire', tacticVfxGroupOf('tally-fire-chain')); // 其他火計仍走第一批 fire 組
         assert.equals('fire', tacticVfxGroupOf('tally-fire-chain'));
         assert.equals('fire', tacticVfxGroupOf('tally-fire-god-hunt'));
         assert.equals('water', tacticVfxGroupOf('sun-quan-tide'));
