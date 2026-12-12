@@ -41,6 +41,8 @@ import {
 import { settleYearEndPrayer } from './AcademyYearTally';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEARS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
 import { buildAcademyRankingRecord, type AcademyRankingRecord } from './AcademyRankingRecord';
+import { applyFactorGeneration, type AcademyFactorGenerationResult } from './AcademyFactorGeneration';
+import { readHeirOriginRecord } from './AcademyHeirOrigin';
 import { graduationTitleIdOf } from './AcademyGraduationTitle';
 import { pickTeacherGratitude, readTeacherGratitude, type AcademyTeacherGratitude } from './AcademyTeacherGratitude';
 
@@ -79,6 +81,10 @@ export interface AcademyGraduationSettleInput {
     inheritance?: {
         rootSeedHex: string;
         sources: readonly AcademyFactorInheritanceSource[];
+        /** 承姓的傳承者 id 與出身、主傳承者出身（選填）；寫進快照供 resolveHeirOrigin 查 */
+        surnameFromId?: string;
+        surnameOriginId?: string;
+        primaryOriginId?: string;
     };
     /** 學府名稱的 i18n 鍵（如 ui.academy.flow.name.yingchuan），給風雲榜紀錄用；存鍵不存地化字串，缺值或空白則不寫紀錄（rankingRecord 為 null） */
     academyName?: string;
@@ -124,7 +130,8 @@ export interface AcademySettleFactorsPart {
     /** applyAcademyGraduation 的完整結果（含寫回後的武將） */
     readonly graduation: AcademyGraduationResult;
     /** 父母因子傳承結果；沒給 inheritance 資料為 null */
-    readonly inherited: AcademyFactorInheritanceResult | null;
+    readonly inherited: AcademyFactorInheritanceResult | null;    /** 世代加成結果（第 3 代起 20% 多 1 星）；沒給 inheritance 資料為 null。世代表已寫進 snapshot.factorGenerations */
+    readonly generation: AcademyFactorGenerationResult | null;
 }
 
 /** 風雲榜結業紀錄（PROG-2-11687）：同一屆只寫一次；沒有學府名稱或已寫過時的行為見 settleAcademyGraduation */
@@ -256,6 +263,23 @@ export function settleAcademyGraduation(
         })
         : null;
 
+    // 世代：父母世代表 +1 當子嗣世代，寫進快照（重開後第三代加成才會觸發）；只算直系來源
+    const generation = input.inheritance && inherited
+        ? applyFactorGeneration({
+            rootSeedHex: input.inheritance.rootSeedHex,
+            childId: general.id,
+            granted: inherited.granted,
+            sources: input.inheritance.sources.map((s) => ({ sourceId: s.sourceId, generations: s.generations })),
+            parentIds: input.inheritance.sources.map((s) => s.sourceId),
+        })
+        : null;
+    const origin = readHeirOriginRecord(input.inheritance);
+    const snapshotOut: AcademyStateSnapshot = {
+        ...finalSnapshot,
+        ...(generation ? { factorGenerations: { ...(finalSnapshot.factorGenerations ?? {}), ...generation.generations } } : {}),
+        ...origin,
+    };
+
     const steps: AcademySettleStepNote[] = [
         { id: 'prayer', order: 1, applied: prayerApplied, noteKey: prayerApplied ? 'ui.academy.settle.prayer' : 'ui.academy.settle.prayer_done', noteArgs: [String(input.year)] },
         { id: 'rating', order: 2, applied: true, noteKey: 'ui.academy.settle.rating', noteArgs: [String(score), grade] },
@@ -267,11 +291,11 @@ export function settleAcademyGraduation(
         schemaVersion: ACADEMY_SETTLE_SCHEMA_VERSION,
         order: ACADEMY_SETTLE_ORDER,
         general: resultGeneral,
-        snapshot: finalSnapshot,
+        snapshot: snapshotOut,
         prayer: { result: prayed.prayer, applied: prayerApplied, statsBefore, statsAfter: statsOf(prayed.snapshot.stats) },
         rating: { score, grade, deduction, penaltyNote: midtermPenaltyNoteOf(deduction) },
         mentor: { state: mentorState, source: mentorSource },
-        factors: { graduation, inherited },
+        factors: { graduation, inherited, generation },
         ranking: { record: rankingRecord, written: rankingWritten },
         graduationTitleId,
         teacherGratitude,

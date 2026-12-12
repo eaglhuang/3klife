@@ -16,6 +16,7 @@ import { academyGraduationYear, buildGraduationSettleInput, usesGraduationSettle
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { resolveHeirOrigin } from '../assets/scripts/core/systems/nurture/AcademyHeirOrigin';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 
 const CHILD = { id: 'k', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: [] } as unknown as GeneralConfig;
@@ -124,6 +125,56 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         assert.equals(JSON.stringify(f), JSON.stringify(r.general.academyGraduationFactors ?? []));
         assert.equals('TAC_A', r.factors.graduation.newTactics.join(','));
         assert.equals('TRT_A', r.general.learnedTraits?.join(','));
+    });
+
+    suite.test('世代表：連三代傳承、存檔讀檔後第 3 代加成照樣觸發；舊檔無世代表當第 1 代', () => {
+        const parent = [{ color: 'blue', key: 'str', stars: 5 }] as never;
+        const id = 'blue:str';
+        const run = (childId: string, generations?: Record<string, number>) => settleAcademyGraduation(
+            { ...CHILD, id: childId }, { ...snap(), childId },
+            { year: ACADEMY_YEARS, prayerMentors: MENTORS, inheritance: { rootSeedHex: 'seed', sources: [{ sourceId: 'p', factors: parent, generations }] } },
+        );
+        const reload = (r: ReturnType<typeof run>) => normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(r.snapshot)) as AcademyStateSnapshot);
+        // 第 1 代來源（無世代表）→ 子嗣第 2 代，寫進快照
+        const g2 = run('k0');
+        assert.equals(2, g2.snapshot.factorGenerations?.[id]);
+        assert.equals(false, g2.factors.generation?.factors[0]?.bonus ?? false);
+        // 存檔讀檔後世代表仍在；第 3 代
+        const saved = reload(g2);
+        assert.equals(2, saved.factorGenerations?.[id]);
+        let hit = 0;
+        for (let i = 0; i < 200; i++) {
+            const cid = `kid${i}`;
+            const withSave = run(cid, saved.factorGenerations);
+            const lost = run(cid, undefined);
+            const gf = withSave.factors.generation?.factors.find((f) => `${f.color}:${f.key}` === id);
+            if (!gf) continue;
+            assert.equals(3, gf.generation);
+            assert.equals(3, withSave.snapshot.factorGenerations?.[id]);
+            assert.equals(2, lost.factors.generation?.factors.find((f) => `${f.color}:${f.key}` === id)?.generation);
+            assert.equals(false, lost.factors.generation?.factors.find((f) => `${f.color}:${f.key}` === id)?.bonus ?? false);
+            if (gf.bonus) hit++;
+        }
+        assert.isTrue(hit > 0, '200 個孩子裡第 3 代加成至少觸發一次');
+        // 舊檔：沒有 factorGenerations 欄位，讀進來維持缺值（讀取端當第 1 代）；壞值被丟掉
+        const legacy = normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(snap())) as AcademyStateSnapshot);
+        assert.equals(undefined, legacy.factorGenerations);
+        const bad = normalizeAcademySnapshotP2({ ...snap(), factorGenerations: { 'blue:str': 0, 'red:x': 4, 'a': 'z' } } as unknown as AcademyStateSnapshot);
+        assert.equals(JSON.stringify({ 'red:x': 4 }), JSON.stringify(bad.factorGenerations));
+    });
+
+    suite.test('承姓者與出身：寫進快照、存讀不丟；resolveHeirOrigin 承姓者優先、再主傳承者、再 undefined', () => {
+        const r = settleAcademyGraduation(CHILD, snap(), {
+            year: ACADEMY_YEARS, prayerMentors: MENTORS,
+            inheritance: { rootSeedHex: 's', sources: [], surnameFromId: 'cao', surnameOriginId: 'noble', primaryOriginId: 'farmer' },
+        });
+        const loaded = normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(r.snapshot)) as AcademyStateSnapshot);
+        assert.equals('cao', loaded.surnameFromId);
+        assert.equals('noble', resolveHeirOrigin(loaded));
+        assert.equals('farmer', resolveHeirOrigin({ primaryOriginId: 'farmer' }));
+        assert.equals('farmer', resolveHeirOrigin({ surnameOriginId: '', primaryOriginId: 'farmer' }));
+        assert.equals(undefined, resolveHeirOrigin(normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(snap())) as AcademyStateSnapshot)));
+        assert.equals(undefined, resolveHeirOrigin(null));
     });
 
     suite.test('父母因子傳承：給資料才算，且不改武將；不給為 null', () => {

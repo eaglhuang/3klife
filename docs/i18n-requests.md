@@ -36,3 +36,7 @@ Feature PRs and task cards do **not** edit the four locale files or the shards. 
 1. Look for an existing key first (`common.*` shard for generic words such as confirm/cancel/stamina). If one exists, use it; do not request a duplicate.
 2. CI errors: bad shape, malformed or already-existing key, key requested twice, zhTW wider than `maxWidth`.
 3. CI warning: your zhTW is identical to an existing key's zhTW (or to another pending request) - reuse that key.
+
+## Common words (`common.*`)
+
+Generic words live in the `common` shard (`i18n-src/common.<locale>.json`): `common.confirm`, `common.ok`, `common.cancel`, `common.close`, `common.back`, `common.save`, `common.next`, `common.done`, `common.reset`, `common.vitality`. Use these keys in new UI; do not request a new key for a generic word. Older per-screen duplicates (`ui.close`, `*.close`...) keep working and are folded into `common.*` in later batches. `node tools_node/i18n-dup-zhtw-check.js` (run by `tests/I18nDupZhTw.test.ts`) warns when a new key's zhTW equals an existing key's zhTW (set `I18N_BASE_REF` to change the base, default `origin/master`).

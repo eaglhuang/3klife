@@ -89,7 +89,6 @@ export const ACADEMY_SUPPORT_DECK_FALLBACK_ZH_TW: Readonly<Record<string, string
     'ui.academy.deck.picked': '▶ {0}',
     'ui.academy.deck.ancestor': '【先祖】{0}',
     'ui.academy.deck.course': '{0}課',
-    'ui.academy.deck.bond_short': '好感 {0}',
     'ui.academy.deck.row_meta': '{1}　好感 {2}',
     'ui.academy.deck.add': '加入編組',
     'ui.academy.deck.added': '已編組',

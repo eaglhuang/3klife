@@ -45,6 +45,8 @@ export interface AcademyFactorInheritanceSource {
     readonly sourceId: string;
     /** 該來源的結業因子（academyGraduationFactors） */
     readonly factors: readonly AcademyFactorRecord[] | undefined;
+    /** 該來源的傳承因子世代表（snapshot.factorGenerations）；省略視為全部第 1 代 */
+    readonly generations?: Readonly<Record<string, number>>;
 }
 
 /** 子嗣已持有的因子（只需色、鍵、星數） */

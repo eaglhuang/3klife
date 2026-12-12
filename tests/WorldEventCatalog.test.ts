@@ -5,6 +5,7 @@
  * 涉及主公的事件有 2～3 個選項、其餘沒有；所有 headlineKey／labelKey 在四語系都有字串；
  * 玩家可見文字不出現「AI」「系統」，天災不寫死傷。
  */
+import { ALLY_AID_EVENT_STAGES, allyAidHeadlineKey } from '../assets/scripts/core/systems/diplomacy/AllyAidWorldEvents';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -122,6 +123,8 @@ export function createWorldEventCatalogSuite(): TestSuite {
         // 刺殺致死的白話句由 WorldStageDirector 直接引用（不經目錄），也算有用到
         referenced.add('world.event.assassination_death.headline');
         referenced.add('world.event.assassination_death_missing.headline');
+        // 盟軍援兵事件（PROG-2-12158）由 AllyAidWorldEvents 直接引用，不經目錄
+        for (const stage of ALLY_AID_EVENT_STAGES) referenced.add(allyAidHeadlineKey(stage));
         for (const locale of LOCALES) {
             const table = strings[locale];
             assert.isTrue(table !== undefined);

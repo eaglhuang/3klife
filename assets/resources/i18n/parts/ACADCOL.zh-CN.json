@@ -6,7 +6,7 @@
   "ui.academy.codex.event.name": "事件册",
   "ui.academy.codex.event.hint": "连锁事件和外出事件遇到才会亮，没遇到只有黑影",
   "ui.academy.codex.factor.name": "传承因子册",
-  "ui.academy.codex.factor.hint": "蓝、红因子各键各星数都传承到一次才算齐",
+  "ui.academy.codex.factor.hint": "蓝、红因子每一种、每个星数都传承过一次才算齐",
   "ui.academy.codex.entry.unknown": "？？？",
   "ui.academy.codex.entry.grade": "评级 {0}",
   "ui.academy.codex.entry.factor": "{0}因子 {1} {2}星",
