@@ -55,9 +55,9 @@ export function createBuildingSignModelSuite(): TestSuite {
         signs.mkt_ghost = { icon: 'dot', name: 'life.sign.mkt_ghost' };
         const broken: BuildingSignConfig = { ...signCfg, signs };
         const problems = validateSignConfig(broken, streetCfg.venues, symbolParts).join('\n');
-        assert.isTrue(problems.includes('缺招牌：mkt_inn'));
-        assert.isTrue(problems.includes('圖示不是既有部件：mkt_tavern'));
-        assert.isTrue(problems.includes('招牌不在街上：mkt_ghost'));
+        assert.isTrue(problems.includes('missing sign: mkt_inn'));
+        assert.isTrue(problems.includes('icon is not an existing part: mkt_tavern'));
+        assert.isTrue(problems.includes('sign not on street: mkt_ghost'));
     });
 
     suite.test('招牌板：橫式與直式下，每塊都在自己建築的屋頂之上、不蓋到建築、寬度不超過建築', () => {

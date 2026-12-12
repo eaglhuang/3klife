@@ -90,15 +90,15 @@ export function pressedScale(style: BuildingSignStyle): number {
 /** 檢查：每個街上場景都有招牌、圖示部件都存在、名稱 key 都有填 */
 export function validateSignConfig(cfg: BuildingSignConfig, venues: readonly string[], iconParts: readonly string[]): string[] {
     const problems: string[] = [];
-    if (cfg.schema !== 'life-building-signs.v1') problems.push(`schema 不符：${cfg.schema}`);
+    if (cfg.schema !== 'life-building-signs.v1') problems.push(`schema mismatch: ${cfg.schema}`);
     for (const v of venues) {
         const sign = signOf(cfg, v);
-        if (!sign) { problems.push(`缺招牌：${v}`); continue; }
-        if (!iconParts.includes(sign.icon)) problems.push(`圖示不是既有部件：${v} → ${sign.icon}`);
-        if (!sign.name) problems.push(`名稱 key 為空：${v}`);
+        if (!sign) { problems.push(`missing sign: ${v}`); continue; }
+        if (!iconParts.includes(sign.icon)) problems.push(`icon is not an existing part: ${v} -> ${sign.icon}`);
+        if (!sign.name) problems.push(`empty name key: ${v}`);
     }
     for (const id of Object.keys(cfg.signs)) {
-        if (!venues.includes(id)) problems.push(`招牌不在街上：${id}`);
+        if (!venues.includes(id)) problems.push(`sign not on street: ${id}`);
     }
     return problems;
 }
