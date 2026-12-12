@@ -27,6 +27,9 @@ export const QA_BATTLE_HOOK_NAMES = [
     '__qaShowTurnTip',
     '__qaDefeatGeneral',
     '__qaAllyAidState',
+    '__qaApplyBuffs',
+    '__qaHealAllies',
+    '__qaCritHit',
 ] as const;
 
 export type QaHookFaction = 'player' | 'enemy';
@@ -123,6 +126,12 @@ export interface QaBattleHookHandlers {
     defeatGeneral(unitId: string): boolean;
     /** 盟軍援兵診斷（到場與否、狀態、盟軍列節點）；沒有盟軍回 null。QA 用 ?qaAllyAid=武將名 注入待命盟軍 */
     allyAidState(): unknown;
+    /** 同一單位一次獲得 count 個狀態，回實際獲得數 */
+    applyBuffs(unitId: string, count: number): number;
+    /** 我方存活單位各回復 amount，回治療人數 */
+    healAllies(amount: number): number;
+    /** 指定單位受暴擊傷害，回是否成功 */
+    critHit(unitId: string, damage: number): boolean;
 }
 
 /**
@@ -160,6 +169,9 @@ export function installQaBattleHooks(
     target.__qaSetFeatsOpen = (open?: unknown) => handlers.setFeatsOpen(open !== false);
     target.__qaAppendLog = (text?: unknown) => (typeof text === 'string' && text ? handlers.appendLog(text) : false);
     target.__qaShowTurnTip = (turn?: unknown) => (Number.isInteger(turn) && (turn as number) >= 1 ? handlers.showTurnTip(turn as number) : false);
+    target.__qaApplyBuffs = (unitId?: unknown, count?: unknown) => (typeof unitId === 'string' && unitId && Number.isInteger(count) && (count as number) > 0 ? handlers.applyBuffs(unitId, count as number) : 0);
+    target.__qaHealAllies = (amount?: unknown) => (typeof amount === 'number' && amount > 0 ? handlers.healAllies(amount) : 0);
+    target.__qaCritHit = (unitId?: unknown, damage?: unknown) => (typeof unitId === 'string' && unitId && typeof damage === 'number' && damage > 0 ? handlers.critHit(unitId, damage) : false);
     target.__qaDefeatGeneral = (unitId?: unknown) => (typeof unitId === 'string' && /^(player|enemy)-general-/.test(unitId) ? handlers.defeatGeneral(unitId) : false);
     target.__qaAllyAidState = () => handlers.allyAidState();
     target.__qaUseWeatherItem = (item?: unknown) => (item === 'wind-prayer' || item === 'rain-charm' ? handlers.useWeatherItem(item) : 'unknown-item');
@@ -192,6 +204,16 @@ export function releaseQaGlobals(target: Record<string, unknown>, owned: Map<str
     });
     owned.clear();
     return removed;
+}
+
+/** 網址是否開啟出征編制 QA 掛鉤（?qaSortie=1）；只有這時大廳才會掛 __qaOpenSortie */
+export function isQaSortieRequested(search: string | null | undefined): boolean {
+    if (!search) return false;
+    try {
+        return new URLSearchParams(search).get('qaSortie') === '1';
+    } catch {
+        return false;
+    }
 }
 
 /** 證據用上限：結束回合追蹤陣列最多保留筆數（超過就丟最舊的） */

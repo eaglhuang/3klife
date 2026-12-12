@@ -817,6 +817,9 @@ export class BattleScene extends Component {
         appendLog: (text) => this.battleUIBridge?.qaAppendLog(text) ?? false,
         showTurnTip: (turn) => this.tutorialHint?.qaShowTurnTip(turn) ?? false,
         defeatGeneral: (unitId) => this.ctrl?.qaKillTroop(unitId) ?? false,
+        applyBuffs: (unitId, count) => this.ctrl?.qaApplyStatusBurst(unitId, count) ?? 0,
+        healAllies: (amount) => this.ctrl?.qaHealAllies(amount) ?? 0,
+        critHit: (unitId, damage) => this.ctrl?.qaCritHit(unitId, damage) ?? false,
         allyAidState: () => (this.ctrl && this.allyAidName ? { name: this.allyAidName, ...this.ctrl.getAllyAidReport(), debug: this.ctrl.getAllyAidDebug(), turn: services().battle.getSnapshot().turn, bar: this.allyAidBar?.debugState() ?? null } : null),
         useWeatherItem: (item) => {
           const r = this.ctrl?.useWeatherItem(item as any);
