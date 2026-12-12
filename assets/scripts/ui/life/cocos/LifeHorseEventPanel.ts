@@ -34,12 +34,17 @@ export interface HorsePanelOptions {
     facts: readonly HorseEventTrigger[];
     /** QA 強制觸發（?horseQa=1）：所有名駒事實視為已達成、騎術視為神駒 */
     force?: boolean;
+    /** 馬廄已擁有的名駒 id：不再開出來 */
+    owned?: ReadonlySet<string>;
+    /** 收服成功時回傳馬 id（由呼叫端寫入馬廄存檔） */
+    onCaptured?: (horseId: string) => void;
 }
 
 @ccclass('LifeHorseEventPanel')
 export class LifeHorseEventPanel extends Component {
     private t: Translate = (k) => k;
     private onClose: () => void = () => undefined;
+    private onCaptured: (horseId: string) => void = () => undefined;
     private state!: HorseQuestState;
     private titleLb!: Label;
     private bodyLb!: Label;
@@ -50,10 +55,11 @@ export class LifeHorseEventPanel extends Component {
     public open(opts: HorsePanelOptions): void {
         this.t = opts.t;
         this.onClose = opts.onClose;
+        this.onCaptured = opts.onCaptured ?? (() => undefined);
         const data = parseFamousHorseData(horseJson);
         const facts = opts.force ? allHorseFacts(data) : opts.facts;
         const tier = opts.force ? 3 : opts.riderTier;
-        this.state = beginHorseQuest(data, facts, tier, new Set());
+        this.state = beginHorseQuest(data, facts, tier, new Set(opts.owned ?? []));
         this.build();
         this.render();
     }
@@ -85,7 +91,11 @@ export class LifeHorseEventPanel extends Component {
         placeBox(this.actBtn, (cw - bw) / 2, ch * 0.2, bw, bh);
         this.actLb = makeLabel(this.actBtn, 'Text', 22, C_TEXT);
         fitLabel(this.actLb, bw, bh);
-        this.actBtn.on(Node.EventType.TOUCH_END, () => { this.state = stepHorseQuest(this.state, Math.random); this.render(); });
+        this.actBtn.on(Node.EventType.TOUCH_END, () => {
+            this.state = stepHorseQuest(this.state, Math.random);
+            if (this.state.status === 'captured' && this.state.horse) this.onCaptured(this.state.horse.id);
+            this.render();
+        });
         const close = makeBox(card, 'Close', C_CLOSE);
         placeBox(close, (cw - bw) / 2, ch * 0.03, bw, bh);
         const cl = makeLabel(close, 'Text', 20, C_TEXT);
