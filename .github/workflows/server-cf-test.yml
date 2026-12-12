@@ -46,6 +46,9 @@ jobs:
 
       - name: Server imports guard (no cc)
         working-directory: .
+        # 守門腳本需要 typescript；CI 只裝 server-cf 的套件，借用那裡的 typescript
+        env:
+          NODE_PATH: server-cf/node_modules
         run: node tools_node/check-server-imports.js
 
       - name: Typecheck
