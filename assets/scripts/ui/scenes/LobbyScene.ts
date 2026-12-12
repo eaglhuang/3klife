@@ -374,7 +374,9 @@ import { buildTodayThreeView } from '../../core/systems/TodayThreeTasks';
 import { Year1GoalsController, type Year1GoalsSessionPort } from '../core/Year1GoalsController';
 import * as seasonPanels from './lobby/LobbySeasonPanels';
 import * as seasonPopups from './lobby/LobbySeasonPopups';
+import * as seasonHud from './lobby/LobbySeasonHud';
 import type { LobbySeasonPopupsContext } from './lobby/LobbySeasonPopups';
+import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
@@ -2254,28 +2256,7 @@ export class LobbyScene extends Component {
     }
 
     /** 季度 HUD：以 UCUF JSON（lobby-season-hud-screen）執行期組裝，顯示「第 N 年 M 季」與推進入口 */
-    private async _mountSeasonHud(): Promise<void> {
-        this._seasonHud = new SeasonHudController<UIScreenPreviewHost>({
-            mountHost: (bindings) => this._mountPreviewScreenHost('SeasonHudHost', 'lobby-season-hud-screen', bindings),
-            gameTime: () => services().session.gameTime,
-            countdown: () => services().session.countdown,
-            now: () => Date.now(),
-            lookup: (key: string, ...args: string[]): string => services().i18n.t(key, ...args),
-            onAdvance: () => { void this._onClickAdvanceSeason(); },
-            afterRefresh: () => this._refreshCityHub(),
-        });
-        await this._seasonHud.mount();
-        this._treasuryStatus = new TreasuryStatusController(this.node);
-        await this._treasuryStatus.mount();
-
-        const refresh = (): void => { this._refreshSeasonHud(); };
-        const event = services().event;
-        this._sessionEventUnsubscribers.push(
-            event.on(GAME_SESSION_EVENTS.SeasonAdvanced, refresh),
-            event.on(GAME_SESSION_EVENTS.CountdownChanged, refresh),
-            event.on(GAME_SESSION_EVENTS.Loaded, refresh),
-        );
-    }
+    private async _mountSeasonHud(): Promise<void> { return seasonHud.mountSeasonHud(this._seasonHudCtx); }
 
     /** 存檔從備份還原時提示玩家（PROG-2-1000）：文案走 i18n，事件由 GameSession.load() 發出 */
     private _bindSaveRecoveryToast(): void {
@@ -2287,10 +2268,7 @@ export class LobbyScene extends Component {
         );
     }
 
-    private _refreshSeasonHud(): void {
-        this._seasonHud?.refresh();
-        this._treasuryStatus?.refresh();
-    }
+    private _refreshSeasonHud(): void { return seasonHud.refreshSeasonHud(this._seasonHudCtx); }
 
     /**
      * 城池主視覺（PROG-2-1148）：頂列君主與資源、都市卡、底部五類功能收納。
@@ -3917,6 +3895,26 @@ export class LobbyScene extends Component {
 
     /** 面板用翻譯：走 i18n 四語系（沒有鍵時回鍵名，驗收會抓到） */
     private readonly _panelT = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+
+    private _seasonHudCtxCache: LobbySeasonHudContext | null = null;
+
+    /** Narrow context for lobby/LobbySeasonHud.ts (replaces `this`); accessors forward to the fields that stay on the scene. */
+    private get _seasonHudCtx(): LobbySeasonHudContext {
+        if (this._seasonHudCtxCache) return this._seasonHudCtxCache;
+        const scene = this;
+        this._seasonHudCtxCache = {
+            get node() { return scene.node; },
+            get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
+            mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+            onClickAdvanceSeason: () => scene._onClickAdvanceSeason(),
+            refreshCityHub: () => scene._refreshCityHub(),
+            ensureWidget: (node) => scene._ensureWidget(node),
+            get seasonHud() { return scene._seasonHud; }, set seasonHud(v) { scene._seasonHud = v; },
+            get treasuryStatus() { return scene._treasuryStatus; }, set treasuryStatus(v) { scene._treasuryStatus = v; },
+            get seasonReportPanel() { return scene._seasonReportPanel; }, set seasonReportPanel(v) { scene._seasonReportPanel = v; },
+        };
+        return this._seasonHudCtxCache;
+    }
 
     private _seasonPopupsCtxCache: LobbySeasonPopupsContext | null = null;
 
@@ -8329,19 +8327,7 @@ export class LobbyScene extends Component {
         panelNode.active = false;
     }
 
-    private async _mountSeasonReportPanel(): Promise<void> {
-        const panelNode = this.node.getChildByName('SeasonReportComposite') ?? new Node('SeasonReportComposite');
-        panelNode.layer = this.node.layer;
-        if (!panelNode.parent) {
-            panelNode.parent = this.node;
-        }
-
-        this._ensureWidget(panelNode);
-        panelNode.setSiblingIndex(this.node.children.length - 1);
-
-        this._seasonReportPanel = panelNode.getComponent(SeasonReportComposite) ?? panelNode.addComponent(SeasonReportComposite);
-        panelNode.active = false;
-    }
+    private async _mountSeasonReportPanel(): Promise<void> { return seasonHud.mountSeasonReportPanel(this._seasonHudCtx); }
 
     private async _mountLobbyMissionDetailDialogPanel(): Promise<void> {
         const panelNode = this.node.getChildByName('LobbyMissionDetailDialogComposite') ?? new Node('LobbyMissionDetailDialogComposite');
@@ -9008,23 +8994,7 @@ export class LobbyScene extends Component {
         };
     }
 
-    private _createSeasonReportController(): IUIManagedController {
-        if (!this._seasonReportPanel) {
-            throw new Error('[LobbyScene] SeasonReportComposite cannot be registered before mount');
-        }
-
-        return {
-            node: this._seasonReportPanel.node,
-            show: async (payload?: unknown) => {
-                const panel = this._seasonReportPanel;
-                if (!panel) throw new Error('[LobbyScene] SeasonReportComposite 尚未掛載或已卸載，無法開啟季報');
-                await panel.show(payload as SeasonReportOpenPayload | undefined);
-            },
-            hide: () => {
-                this._seasonReportPanel!.hide();
-            },
-        };
-    }
+    private _createSeasonReportController(): IUIManagedController { return seasonHud.createSeasonReportController(this._seasonHudCtx); }
 
     private _createLobbyMissionDetailDialogController(): IUIManagedController {
         if (!this._missionDetailDialogPanel) {
