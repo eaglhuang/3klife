@@ -36,11 +36,14 @@ import {
 import { AI_TROOP_CODE_TO_TYPE } from './AiDeployTroopPick';
 import { isStageUnlocked } from './StageChainProgress';
 import { QA_TIME_QUERY } from './QaTimeScale';
+import { QA_SAVE_PARAM } from '../storage/QaSaveSlot';
 import { provisionalTeachingSpirit } from './TeachingSpiritProvisional';
 
 /** 網址參數名稱（單一出處，文件與測試共用） */
 export const QA_BATTLE_QUERY = {
     enable: 'qaBattle',
+    // 與直進戰場並用的獨立存檔（QaSaveSlot）：?qaSave=fresh 時存檔走 qa-fresh: 前綴，不走記憶體暫存
+    save: QA_SAVE_PARAM,
     encounter: 'qaEncounter',
     player: 'qaPlayer',
     enemy: 'qaEnemy',
