@@ -16,6 +16,11 @@ import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLega
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_TUNING, createAcademySnapshot, isAcademyMidtermMissed, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { resolveRivalExam } from '../assets/scripts/core/systems/nurture/AcademyRival';
+import { BOND_HARD_MAX } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
+import {
+    ACADEMY_HOUSE_LEARNING_CONFIG, accumulateHouseLearning, accumulateMentorBonds, createHouseLearningState, houseLearningLevel, isHouseLearningUnlocked,
+} from '../assets/scripts/core/systems/nurture/AcademyHouseLearning';
 import { listGambleEvents, resolveGamble, resolveSafeOption } from '../assets/scripts/core/systems/nurture/AcademyGambleOption';
 import { applyTermPct, pickTermTheme } from '../assets/scripts/core/systems/nurture/AcademyTermTheme';
 import { canteenEaten, eatCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenWire';
@@ -132,7 +137,21 @@ export interface Sim36RunResult {
     gambleBig: number;
     gambleFail: number;
     gambleSafe: number;
+    /** 勁敵：期中、期末各比一次的勝負平次數（勁敵沒有任何數值效果，只記錄；見 AcademyRival.ts） */
+    rivalWins: number;
+    rivalLosses: number;
+    rivalDraws: number;
+    /** 家學：本局是第幾屆再入學、家學層級、額外加到教官開局好感的點數 */
+    cohort: number;
+    houseLevel: number;
+    houseBondCarry: number;
 }
+
+/** 勁敵所在學府 id（與 AcademyRival 資料、勁敵接線測試一致） */
+const SIM36_RIVAL_SCHOOL = 'ACAD_YINGCHUAN';
+/** 再入學前幾屆都以 A 評級結業、各教官結業羈絆 60（sim 假設） */
+const SIM36_PRIOR_GRADE = 'A';
+const SIM36_PRIOR_MENTOR_BOND = 60;
 
 /** 校訓的「文類／武類」訓練分類（sim 假設：智政魅為文，武力統率為武） */
 const SIM36_WEN_STATS: readonly AcademyStatKey[] = ['int', 'pol', 'cha'];
@@ -174,12 +193,12 @@ function mulberryFor(seed: string): () => number {
     };
 }
 
-function enrollSim36(seed: string, bond: number, startStats: Record<AcademyStatKey, number>): AcademyStateSnapshot {
+function enrollSim36(seed: string, bond: number, startStats: Record<AcademyStatKey, number>, extraBond = 0): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: 'clan-sim36', childId: 'child-sim36', academyId: AcademyId.YINGCHUAN,
         admissionTurn: 1, initialStats: { ...startStats }, controlMode: AcademyControlMode.MANUAL,
     }, YINGCHUAN_GIMMICK);
-    const defs = SIM36_MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
+    const defs = SIM36_MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: Math.min(BOND_HARD_MAX, bond + extraBond) }));
     return assignYingchuanMentors(base, defs);
 }
 
@@ -232,7 +251,7 @@ function chooseAction(
  *   要接進 sim 需改產品程式的注入點，本 PR 不做。傳入這些名稱會拋錯，避免空跑出「沒有差異」的假結果。
  */
 export const SIM36_MECHANICS: readonly string[] = ['epiphany', 'gamble', 'motto', 'canteen', 'rival', 'houseLearning', 'midtermPenalty'];
-const SIM36_SIM_COVERED: readonly string[] = ['epiphany', 'canteen', 'midtermPenalty', 'motto', 'gamble'];
+const SIM36_SIM_COVERED: readonly string[] = ['epiphany', 'canteen', 'midtermPenalty', 'motto', 'gamble', 'rival', 'houseLearning'];
 /** 消融組預設局數：與整套 sim36 相同（8 種子 × 4 策略 × 2 好感 = 64），腳本可指定其他局數 */
 export const SIM36_DEFAULT_GAMES = 64;
 
@@ -244,6 +263,8 @@ export interface Sim36Options {
      * 設 true 時，食堂等「引擎本體沒呼叫、sim 另行接上」的機制才會生效，並可用 disable 逐項關閉。
      */
     readonly full?: boolean;
+    /** 第幾屆再入學（0＝新生，預設 0）；家學層級由前 cohort 屆結業累積，解鎖 mentor.carry 後把上屆教官羈絆乘衰減值加進開局好感 */
+    readonly cohort?: number;
 }
 
 function mechOn(opts: Sim36Options, name: string): boolean {
@@ -284,7 +305,21 @@ export function gimmickWithDisable(disable: readonly string[] = []): IAcademyGim
 export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, startStats: Record<AcademyStatKey, number> = sim36StartFor(seed), opts: Sim36Options = {}): Sim36RunResult {
     const gimmick = gimmickWithDisable(opts.disable ?? []);
     const rand = mulberryFor(`${seed}|${bond}|${strategy}`);
-    let s = enrollSim36(seed, bond, startStats);
+    // 家學：前 cohort 屆結業累積點數與師恩；解鎖 mentor.carry 才有跨屆羈絆
+    const cohort = Math.max(0, Math.floor(opts.cohort ?? 0));
+    let houseLevel = 0;
+    let carry = 0;
+    if (mechOn(opts, 'houseLearning') && cohort > 0) {
+        let hs = createHouseLearningState();
+        let bonds: Record<string, number> = {};
+        for (let c = 0; c < cohort; c++) {
+            hs = accumulateHouseLearning(hs, SIM36_PRIOR_GRADE);
+            bonds = accumulateMentorBonds(bonds, { m: SIM36_PRIOR_MENTOR_BOND });
+        }
+        houseLevel = houseLearningLevel(hs);
+        if (isHouseLearningUnlocked(hs, 'mentor.carry')) carry = Math.floor((bonds.m * ACADEMY_HOUSE_LEARNING_CONFIG.mentorDecayPct) / 100);
+    }
+    let s = enrollSim36(seed, bond, startStats, carry);
     const initialStats = statsCopy(s.stats);
     const r: Sim36RunResult = {
         seed, bond, strategy, graduated: false, steps: 0, initialStats, finalStats: initialStats,
@@ -292,7 +327,13 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         midtermMet: null, midtermTotal: null, previewChecked: 0, previewMismatch: 0, rainbowMismatch: 0,
         rainbowAvailableTurns: 0, finalSnapshotJson: '', firstMismatch: null, extraStatDeltas: 0, firstExtraDelta: null,
         trainByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, ringByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, endMood: undefined, endMentors: [], canteenMeals: 0, midtermMissed: false,
+        rivalWins: 0, rivalLosses: 0, rivalDraws: 0, cohort, houseLevel, houseBondCarry: carry,
         mottoId: null, mottoStatGain: 0, mottoRestEnergy: 0, gambles: 0, gambleBig: 0, gambleFail: 0, gambleSafe: 0,
+    };
+    const tallyRival = (round: number, exam: 'midterm' | 'final', total: number): void => {
+        const res = resolveRivalExam(SIM36_RIVAL_SCHOOL, round, exam, total);
+        if (!res) return;
+        if (res.outcome === 'win') r.rivalWins++; else if (res.outcome === 'lose') r.rivalLosses++; else r.rivalDraws++;
     };
     const motto = mechOn(opts, 'motto') ? pickTermTheme(seed, 'ACAD_YINGCHUAN', 0) : null;
     r.mottoId = motto ? motto.id : null;
@@ -343,6 +384,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
                 midtermSeen = true;
                 r.midtermMet = midtermGoalMet(s.stats);
                 r.midtermTotal = ACADEMY_STAT_KEYS.reduce((sum, k) => sum + s.stats[k], 0);
+                if (mechOn(opts, 'rival')) tallyRival(s.currentTurn, 'midterm', r.midtermTotal);
             }
             const option = s.interruptOptions[0];
             s = resolveAcademyAction(s, option === undefined
@@ -400,6 +442,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         s = afterAction(pre, s, target, fx.failed ? 0 : fx.gain);
     }
     r.graduated = s.graduated;
+    if (mechOn(opts, 'rival')) tallyRival(ACADEMY_TOTAL_TURNS, 'final', ACADEMY_STAT_KEYS.reduce((sum, k) => sum + s.stats[k], 0));
     r.steps = Math.min(r.steps, SIM36_MAX_STEPS);
     r.finalStats = statsCopy(s.stats);
     r.endMood = s.mood;
@@ -487,6 +530,8 @@ export interface AblationGroupResult {
     readonly C: number;
     readonly graduated: number;
     readonly avgScore: number;
+    /** 每局評級分數（由高到低排序），供換算各級門檻用 */
+    readonly scores: readonly number[];
 }
 
 /**
@@ -496,10 +541,11 @@ export interface AblationGroupResult {
 export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, disable: readonly string[] = []): AblationGroupResult {
     const starts = sim36CalibrationStarts();
     let S = 0, A = 0, B = 0, C = 0, graduated = 0, scoreSum = 0;
+    const scores: number[] = [];
     for (let i = 0; i < games; i++) {
         const bond = SIM36_BOND_ARMS[i % SIM36_BOND_ARMS.length];
         const strategy = SIM36_STRATEGIES[Math.floor(i / SIM36_BOND_ARMS.length) % SIM36_STRATEGIES.length];
-        const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable, full: true });
+        const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable, full: true, cohort: i % 6 });
         if (r.graduated) graduated++;
         // 期中未達扣分：關閉 midtermPenalty 時視為不扣
         const deduction = disable.indexOf('midtermPenalty') >= 0 ? 0 : midtermMissRatingDeduction(r.midtermMissed);
@@ -509,8 +555,9 @@ export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, dis
         else if (grade === 'B') B++;
         else C++;
         scoreSum += academyRatingScore(r.finalStats, deduction);
+        scores.push(academyRatingScore(r.finalStats, deduction));
     }
-    return { label, disable: [...disable], games, S, A, B, C, graduated, avgScore: games === 0 ? 0 : scoreSum / games };
+    return { label, disable: [...disable], games, S, A, B, C, graduated, avgScore: games === 0 ? 0 : scoreSum / games, scores: scores.sort((a, b) => b - a) };
 }
 
 /** 消融統計表（Markdown）：S／A／B／C 比例與平均分數 */
@@ -630,8 +677,7 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         }
     });
 
-    suite.test('消融開關：未覆蓋或未知的機制名稱直接拋錯（不得空跑）', () => {
-        assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['rival'] }), 'sim 路徑未覆蓋');
+    suite.test('消融開關：未知的機制名稱直接拋錯（不得空跑）', () => {
         assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['nope'] }), '未知機制');
     });
 
@@ -680,6 +726,24 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         assert.equals(on.gambles, on.gambleBig + on.gambleFail + on.gambleSafe, '計數相符');
         assert.equals(0, off.gambles, '關閉後不賭');
         for (const k of ACADEMY_STAT_KEYS) assert.isTrue(on.finalStats[k] <= ACADEMY_STAT_CAP, `${k} 超上限`);
+    });
+
+    suite.test('勁敵：full 時每局比兩場（期中、期末）；關閉 rival 後沒有紀錄；勁敵不影響五維', () => {
+        const on = runSim36(SIM36_SEEDS[2], 0, 'rainbow', undefined, { full: true });
+        const off = runSim36(SIM36_SEEDS[2], 0, 'rainbow', undefined, { full: true, disable: ['rival'] });
+        assert.equals(2, on.rivalWins + on.rivalLosses + on.rivalDraws, '兩場比分');
+        assert.equals(0, off.rivalWins + off.rivalLosses + off.rivalDraws, '關閉後不比');
+        assert.equals(on.finalSnapshotJson, off.finalSnapshotJson, '勁敵沒有數值效果，兩組最終快照應相同');
+    });
+
+    suite.test('家學：新生沒有跨屆羈絆；第 3 屆起解鎖師恩傳承、開局好感增加；關閉 houseLearning 後不加', () => {
+        const fresh = runSim36(SIM36_SEEDS[3], 0, 'specialty', undefined, { full: true, cohort: 0 });
+        const third = runSim36(SIM36_SEEDS[3], 0, 'specialty', undefined, { full: true, cohort: 3 });
+        const off = runSim36(SIM36_SEEDS[3], 0, 'specialty', undefined, { full: true, cohort: 3, disable: ['houseLearning'] });
+        assert.equals(0, fresh.houseBondCarry, '新生不加');
+        assert.isTrue(third.houseBondCarry > 0 && third.houseLevel >= 2, `第 3 屆應解鎖師恩傳承（層級 ${third.houseLevel}，加 ${third.houseBondCarry}）`);
+        assert.equals(0, off.houseBondCarry + off.houseLevel, '關閉後不加');
+        assert.isTrue(third.graduated, '第 3 屆要能結業');
     });
 
     return suite;
