@@ -51,11 +51,14 @@ export function academyAchievementFacts(snapshot: Readonly<AcademyStateSnapshot>
 /**
  * 結業判定：先把這次結業記進累計，再判定新解鎖的成就並寫入，回傳新解鎖的成就 id（依設定檔順序）。
  * 任何一步寫入失敗就丟錯由呼叫端接住（成就不拖垮結業流程）；已寫入的條目下次結業會重算，不會遺失。
+ * @param runCounters 本局執行期計數（頓悟、賭一把、校訓、食堂、勁敵、連鎖）；缺省視為全 0，
+ *   呼叫端在結業前從各判定函式的輸出累加後傳入，否則只有 runCounter 型成就會永遠拿不到。
  */
 export async function settleAcademyAchievements(
     snapshot: Readonly<AcademyStateSnapshot>,
     grade: AcademyGrade,
     port: AcademyAchievementStorePort,
+    runCounters?: AcademyAchievementRecord['runCounters'],
 ): Promise<string[]> {
     const facts = academyAchievementFacts(snapshot);
     const progress = [...await port.unlocked(ACADEMY_PROGRESS_COLLECTION_ID)];
@@ -74,6 +77,7 @@ export async function settleAcademyAchievements(
         graduatedSchoolIds: progress.filter((e) => e.startsWith('grad.')).map((e) => e.slice(5)),
         sGradeSchoolIds: progress.filter((e) => e.startsWith('s.')).map((e) => e.slice(2)),
         totalGraduations: progress.filter((e) => e.startsWith('count.')).length,
+        ...(runCounters ? { runCounters } : {}),
     };
     const have = await port.unlocked(ACADEMY_ACHIEVEMENT_COLLECTION_ID);
     const fresh = findNewlyUnlockedAcademyAchievements(record, have);

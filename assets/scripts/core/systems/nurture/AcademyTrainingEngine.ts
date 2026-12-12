@@ -1035,7 +1035,7 @@ function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicR
 function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDeterministicRng): boolean {
     state.seasonEventsDrawn = [...(state.seasonEventsDrawn ?? []), season];
     // 跨季連鎖：已開頭的連鎖接下一段一定出；新連鎖的第 1 段只有一半機率開頭，其餘季節仍抽一般季事件
-    const chain = state.eventChainTriggered ? nextAcademyChainEvent(state.eventChainTriggered, season) : null;
+    const chain = state.eventChainTriggered ? nextAcademyChainEvent(state.eventChainTriggered, season, state.seasonEventDoneIds) : null;
     if (chain && (chain.step > 1 || rng.chance(1, 2, `chain-start-${season}`))) {
         state.eventChainTriggered = [...(state.eventChainTriggered ?? []), { segmentId: chain.id, seasonIndex: season }];
         state.seasonEventPending = chain.id;
