@@ -76,6 +76,9 @@ import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDri
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import { LifeWorksPanel } from './LifeWorksPanel';
+import { LifeBeautyContestPanel } from './LifeBeautyContestPanel';
+import { buildPlayerEntries, runContestBoard } from '../LifeBeautyContestModel';
+import type { ContestBoard } from '../LifeBeautyContestModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
@@ -228,6 +231,8 @@ export class LifeProtoScene extends Component {
     private btnBackLabel: Label | null = null;
     private btnWorks: Node | null = null;
     private btnWorksLabel: Label | null = null;
+    private btnBeauty: Node | null = null;
+    private btnBeautyLabel: Label | null = null;
 
     // 引擎
     private lifeData!: LifeData;
@@ -441,6 +446,7 @@ export class LifeProtoScene extends Component {
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
         this.buildWorksButton();
+        this.buildBeautyButton();
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
@@ -690,6 +696,30 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => this.onExit());
         this.btnBack = btn;
         this.btnBackLabel = label;
+    }
+
+    /** 「美女大會」入口：開名次面板（LifeBeautyContestPanel）；位置在「我的作品」左側 */
+    private buildBeautyButton(): void {
+        const btn = makeBox(this.node, 'LifeBeautyContestEntry', new Color(150, 80, 110, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        label.string = this.t('life.beauty.entry');
+        btn.on(Node.EventType.TOUCH_END, () => this.openBeautyContest());
+        this.btnBeauty = btn;
+        this.btnBeautyLabel = label;
+        this.relayout();
+    }
+
+    /** 以角色清單的女將報名（暫定數值，見 LifeBeautyContestModel）；本季比賽跑完直接開面板 */
+    private openBeautyContest(): void {
+        if (this.node.getChildByName('LifeBeautyContestPanel')) return;
+        const roster = services().session.roster;
+        const board: ContestBoard = runContestBoard({
+            season: this.quarter,
+            citySeed: 'life',
+            players: buildPlayerEntries(roster, (g) => g.gender === '女'),
+            npcs: [],
+        });
+        LifeBeautyContestPanel.open(this.node, this.t, board, () => undefined);
     }
 
     /** 「我的作品」入口：開作品清單與同步按鈕（LifeWorksPanel） */
@@ -1057,6 +1087,13 @@ export class LifeProtoScene extends Component {
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnWorksLabel, bw, bh, 6);
+        }
+        if (this.btnBeauty && this.btnBeautyLabel) {
+            // 緊靠「我的作品」鈕左側
+            const bw = Math.max(180, Math.min(w * 0.14, 260));
+            const bh = Math.max(56, h * 0.07);
+            placeBox(this.btnBeauty, w / 2 - bw * 3 - w * 0.06, -h / 2 + h * 0.03, bw, bh);
+            fitLabel(this.btnBeautyLabel, bw, bh, 6);
         }
         // 除錯按鈕：左上，高 ≥ 56
         const bh = Math.max(56, h * 0.06);
