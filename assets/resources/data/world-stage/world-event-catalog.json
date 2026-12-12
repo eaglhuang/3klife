@@ -2282,7 +2282,7 @@
         ],
         "needsTarget": false
       },
-      "baseWeight": 10,
+      "baseWeight": 6,
       "personalityCoef": {
         "caution": 0.4,
         "charm": 0.1
