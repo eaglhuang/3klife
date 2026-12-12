@@ -120,6 +120,66 @@
       "condition": { "type": "academyGrade", "academyId": "ACAD_LONGZHONG", "grade": "S" },
       "name": { "zh-TW": "臥龍門下", "zh-CN": "卧龙门下", "ja": "臥龍門下", "en": "Student of the Sleeping Dragon" },
       "desc": { "zh-TW": "在隆中學府拿到 S 評級結業。", "zh-CN": "在隆中学府拿到 S 评级结业。", "ja": "隆中学府でSランクで卒業した。", "en": "Graduated with an S rank from Longzhong Academy." }
+    },
+    {
+      "id": "ach.academy.epiphany_first",
+      "condition": { "type": "runCounter", "counter": "breakthroughCount", "min": 1 },
+      "name": { "zh-TW": "靈光一閃", "zh-CN": "灵光一闪", "ja": "ひらめきの瞬間", "en": "Lightbulb Moment" },
+      "desc": { "zh-TW": "訓練時突然開竅，當次成長翻倍，連自己都嚇一跳。", "zh-CN": "训练时突然开窍，当次成长翻倍，连自己都吓一跳。", "ja": "訓練中に突然ひらめき、その回の成長が倍になった。自分でも驚いた。", "en": "Had a sudden flash of insight mid-training. Gains doubled, and even you were surprised." }
+    },
+    {
+      "id": "ach.academy.epiphany_triple",
+      "condition": { "type": "runCounter", "counter": "breakthroughCount", "min": 3 },
+      "name": { "zh-TW": "茅塞頓開", "zh-CN": "茅塞顿开", "ja": "目からうろこ", "en": "Mind Blown Thrice" },
+      "desc": { "zh-TW": "同一局頓悟三次，先生問你是不是偷偷開了外掛。", "zh-CN": "同一局顿悟三次，先生问你是不是偷偷开了外挂。", "ja": "一局で頓悟を三回起こした。先生に「何か秘密の特訓でも？」と聞かれた。", "en": "Three breakthroughs in one run. The teacher asked if you have been secretly cheating." }
+    },
+    {
+      "id": "ach.academy.gamble_first_win",
+      "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 1 },
+      "name": { "zh-TW": "賭贏一把", "zh-CN": "赌赢一把", "ja": "一か八かの勝ち", "en": "Lucky Roll" },
+      "desc": { "zh-TW": "賭一把居然大成功，那一刻你覺得自己是天命之子。", "zh-CN": "赌一把居然大成功，那一刻你觉得自己是天命之子。", "ja": "一か八かの賭けが大成功。その瞬間、自分は天に選ばれた気がした。", "en": "Rolled the dice on a gamble and it paid off big. For one moment you felt chosen by fate." }
+    },
+    {
+      "id": "ach.academy.gamble_godlike",
+      "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 4 },
+      "name": { "zh-TW": "賭神附體", "zh-CN": "赌神附体", "ja": "賭博神の憑依", "en": "Possessed by the Gambling God" },
+      "desc": { "zh-TW": "賭一把大成功四次，隔壁的賭徒都想拜你為師。", "zh-CN": "赌一把大成功四次，隔壁的赌徒都想拜你为师。", "ja": "賭けで大成功を四回決めた。隣の賭博師たちが弟子入りを志願してきた。", "en": "Four big wins from gambles. The gamblers next door want you as their teacher." }
+    },
+    {
+      "id": "ach.academy.motto_variety",
+      "condition": { "type": "runCounter", "counter": "termThemeCount", "min": 4 },
+      "name": { "zh-TW": "校訓百變", "zh-CN": "校训百变", "ja": "校訓とっかえひっかえ", "en": "Motto of the Month" },
+      "desc": { "zh-TW": "一局內輪過四條以上的學期校訓，每學期都換個新座右銘。", "zh-CN": "一局内轮过四条以上的学期校训，每学期都换个新座右铭。", "ja": "一局で四つ以上の学期校訓を経験した。学期ごとに座右の銘を変えている。", "en": "Lived by four or more different term mottos in one run. A new motto every term." }
+    },
+    {
+      "id": "ach.academy.canteen_four_seasons",
+      "condition": { "type": "runCounter", "counter": "canteenSeasonCount", "min": 4 },
+      "name": { "zh-TW": "四季飽食", "zh-CN": "四季饱食", "ja": "四季の食いしん坊", "en": "Four-Season Foodie" },
+      "desc": { "zh-TW": "春夏秋冬的食堂推薦菜都吃過一輪，這一年吃得很圓滿。", "zh-CN": "春夏秋冬的食堂推荐菜都吃过一轮，这一年吃得很圆满。", "ja": "春夏秋冬、四季すべての食堂おすすめを食べ尽くした。", "en": "Ate your way through the canteen recommendations in all four seasons. A full year of good meals." }
+    },
+    {
+      "id": "ach.academy.rival_first_win",
+      "condition": { "type": "runCounter", "counter": "rivalWinCount", "min": 1 },
+      "name": { "zh-TW": "勁敵初勝", "zh-CN": "劲敌初胜", "ja": "ライバルに初勝利", "en": "First Win Over Rival" },
+      "desc": { "zh-TW": "考試分數第一次壓過同窗勁敵，對方咬著手帕說下次見。", "zh-CN": "考试分数第一次压过同窗劲敌，对方咬着手帕说下次见。", "ja": "試験で初めてライバルに勝った。「次は負けないから」と言われた。", "en": "Beat your rival on an exam score for the first time. They said, \"Next time,\" with a glare." }
+    },
+    {
+      "id": "ach.academy.rival_nemesis",
+      "condition": { "type": "runCounter", "counter": "rivalWinCount", "min": 4 },
+      "name": { "zh-TW": "宿敵難纏", "zh-CN": "宿敌难缠", "ja": "宿敵との腐れ縁", "en": "Nemesis Standing" },
+      "desc": { "zh-TW": "考試壓過同窗勁敵四次，對方已經開始在你的書桌上留紙條。", "zh-CN": "考试压过同窗劲敌四次，对方已经开始在你的书桌上留纸条。", "ja": "ライバルに四回勝ち越した。机の上に挑戦状が置かれるようになった。", "en": "Beat your rival four times on exams. They have started leaving challenge notes on your desk." }
+    },
+    {
+      "id": "ach.academy.chain_first",
+      "condition": { "type": "runCounter", "counter": "chainCompletedCount", "min": 1 },
+      "name": { "zh-TW": "連環有續", "zh-CN": "连环有续", "ja": "一話完結じゃない", "en": "To Be Continued" },
+      "desc": { "zh-TW": "把一條跨季連鎖事件從頭看到尾，故事總算有了結局。", "zh-CN": "把一条跨季连锁事件从头看到尾，故事总算有了结局。", "ja": "季をまたぐ連鎖イベントを最後まで見届けた。話にようやく結末がついた。", "en": "Followed a cross-season event chain all the way to the end. The story finally has an ending." }
+    },
+    {
+      "id": "ach.academy.chain_all",
+      "condition": { "type": "runCounter", "counter": "chainCompletedCount", "min": 3 },
+      "name": { "zh-TW": "連鎖達人", "zh-CN": "连锁达人", "ja": "連鎖の達人", "en": "Chain Reaction Pro" },
+      "desc": { "zh-TW": "同一局把三條以上的連鎖事件全部看完，編劇都想來跟你要簽名。", "zh-CN": "同一局把三条以上的连锁事件全部看完，编剧都想来跟你要签名。", "ja": "一局で三本以上の連鎖イベントを完走した。脚本家がサインを求めてきそうだ。", "en": "Finished three or more event chains in a single run. The writers want your autograph." }
     }
   ]
 }

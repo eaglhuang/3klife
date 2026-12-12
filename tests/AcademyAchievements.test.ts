@@ -4,9 +4,17 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     ACADEMY_ACHIEVEMENT_CONFIG,
+    ACADEMY_RUN_COUNTER_KEYS,
     findNewlyUnlockedAcademyAchievements,
     type AcademyAchievementRecord,
+    type AcademyRunCounterKey,
 } from '../assets/scripts/core/systems/nurture/AcademyAchievements';
+import { ACADEMY_BREAKTHROUGH_CONFIG, rollBreakthrough } from '../assets/scripts/core/systems/nurture/AcademyTrainBreakthrough';
+import { listGambleEvents, getGambleEvent, resolveGamble } from '../assets/scripts/core/systems/nurture/AcademyGambleOption';
+import { ACADEMY_TERM_THEMES, pickTermTheme } from '../assets/scripts/core/systems/nurture/AcademyTermTheme';
+import { CANTEEN_SEASONS, recommendCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenMenu';
+import { rivalScoreAtRound, resolveRivalExam } from '../assets/scripts/core/systems/nurture/AcademyRival';
+import { getAcademyEventChains, nextAcademyChainEvent, type AcademyEventChainTriggered } from '../assets/scripts/core/systems/nurture/AcademyEventChain';
 
 const LANGS = ['zh-TW', 'zh-CN', 'ja', 'en'] as const;
 const ACADEMIES = ['ACAD_YINGCHUAN', 'ACAD_YOUZHOU', 'ACAD_JIANGDONG', 'ACAD_LUOYANG', 'ACAD_LONGZHONG'];
@@ -34,8 +42,8 @@ export function createAcademyAchievementsSuite(): TestSuite {
     const suite = new TestSuite('AcademyAchievements (學府成就)');
     const list = ACADEMY_ACHIEVEMENT_CONFIG.achievements;
 
-    suite.test('設定檔共 20 筆，id 不重複且有 ach.academy. 前綴', () => {
-        assert.equals(20, list.length);
+    suite.test('設定檔共 30 筆，id 不重複且有 ach.academy. 前綴', () => {
+        assert.equals(30, list.length);
         const ids = new Set(list.map((a) => a.id));
         assert.equals(list.length, ids.size);
         for (const a of list) assert.isTrue(a.id.startsWith('ach.academy.'), a.id);
@@ -134,6 +142,137 @@ export function createAcademyAchievementsSuite(): TestSuite {
         const sorted = [...got].sort((x, y) => order.indexOf(x) - order.indexOf(y));
         assert.equals(JSON.stringify(sorted), JSON.stringify(got));
         assert.isFalse(got.includes('ach.academy.first_graduation'));
+    });
+
+    // ── 本局執行期計數成就（頓悟、賭一把、校訓、食堂、勁敵、連鎖）──
+    const RUN_IDS: Record<string, AcademyRunCounterKey> = {
+        'ach.academy.epiphany_first': 'breakthroughCount',
+        'ach.academy.epiphany_triple': 'breakthroughCount',
+        'ach.academy.gamble_first_win': 'gambleBigWinCount',
+        'ach.academy.gamble_godlike': 'gambleBigWinCount',
+        'ach.academy.motto_variety': 'termThemeCount',
+        'ach.academy.canteen_four_seasons': 'canteenSeasonCount',
+        'ach.academy.rival_first_win': 'rivalWinCount',
+        'ach.academy.rival_nemesis': 'rivalWinCount',
+        'ach.academy.chain_first': 'chainCompletedCount',
+        'ach.academy.chain_all': 'chainCompletedCount',
+    };
+    const runEntries = () => list.filter((a) => a.id in RUN_IDS);
+    const minOf = (id: string): number => {
+        const hit = list.find((a) => a.id === id);
+        if (!hit || hit.condition.type !== 'runCounter') throw new Error('not a runCounter achievement: ' + id);
+        return hit.condition.min;
+    };
+    const withCounters = (counters: Partial<Record<AcademyRunCounterKey, number>>) => record({ runCounters: counters });
+    const ACADEMY_IDS = ['ACAD_YINGCHUAN', 'ACAD_YOUZHOU', 'ACAD_JIANGDONG', 'ACAD_LUOYANG', 'ACAD_LONGZHONG'];
+
+    suite.test('新增 10 筆：條件都是 runCounter，計數鍵合法，門檻為正整數且 id 不與舊的重複', () => {
+        assert.equals(10, runEntries().length);
+        for (const a of runEntries()) {
+            assert.isTrue(a.condition.type === 'runCounter', a.id);
+            if (a.condition.type !== 'runCounter') continue;
+            assert.isTrue(ACADEMY_RUN_COUNTER_KEYS.includes(a.condition.counter), a.id + ' counter');
+            assert.isTrue(Number.isInteger(a.condition.min) && a.condition.min >= 1, a.id + ' min');
+            assert.equals(RUN_IDS[a.id], a.condition.counter, a.id + ' counter 對應');
+        }
+    });
+
+    suite.test('新成就的名稱與說明四語系都有，且 en／ja 不是照抄 zh-TW', () => {
+        for (const a of runEntries()) {
+            for (const lang of LANGS) {
+                assert.isTrue(a.name[lang].trim().length > 0, a.id + ' name ' + lang);
+                assert.isTrue(a.desc[lang].trim().length > 0, a.id + ' desc ' + lang);
+            }
+            assert.isTrue(a.name.en !== a.name['zh-TW'], a.id + ' en 名稱');
+            assert.isTrue(a.name.ja !== a.name['zh-TW'], a.id + ' ja 名稱');
+            assert.isTrue(a.desc.en !== a.desc['zh-TW'], a.id + ' en 說明');
+            assert.isTrue(a.desc.ja !== a.desc['zh-TW'], a.id + ' ja 說明');
+        }
+    });
+
+    suite.test('沒有任何本局計數的結業紀錄，不會解鎖新的 10 筆', () => {
+        const got = idsOf(record({ grade: 'S', sGradeSchoolIds: ['ACAD_YINGCHUAN'], colorCircleLinks: 5, mentorBondMax: 100 }));
+        for (const a of runEntries()) assert.isFalse(got.includes(a.id), a.id);
+        const zero = idsOf(withCounters({ breakthroughCount: 0, gambleBigWinCount: 0, termThemeCount: 0, canteenSeasonCount: 0, rivalWinCount: 0, chainCompletedCount: 0 }));
+        for (const a of runEntries()) assert.isFalse(zero.includes(a.id), a.id + ' 全 0');
+    });
+
+    suite.test('每個新成就在門檻前一格不解鎖、剛好達門檻解鎖（邊界）', () => {
+        for (const a of runEntries()) {
+            if (a.condition.type !== 'runCounter') continue;
+            const key = a.condition.counter;
+            const min = a.condition.min;
+            assert.isFalse(idsOf(withCounters({ [key]: min - 1 })).includes(a.id), a.id + ' 少一');
+            assert.isTrue(idsOf(withCounters({ [key]: min })).includes(a.id), a.id + ' 剛好');
+        }
+    });
+
+    suite.test('數值界線：門檻不超過既有資料能提供的上限', () => {
+        assert.isTrue(minOf('ach.academy.motto_variety') <= ACADEMY_TERM_THEMES.length, '校訓種類');
+        assert.isTrue(minOf('ach.academy.canteen_four_seasons') <= CANTEEN_SEASONS.length, '食堂季節');
+        assert.isTrue(minOf('ach.academy.gamble_godlike') <= listGambleEvents().length, '賭一把事件數');
+        assert.isTrue(minOf('ach.academy.chain_all') <= getAcademyEventChains().length, '連鎖條數');
+        assert.isTrue(minOf('ach.academy.rival_nemesis') <= ACADEMY_IDS.length * 2, '勁敵場次（期中期末各一次）');
+        assert.isTrue(ACADEMY_BREAKTHROUGH_CONFIG.maxChancePermille > 0, '頓悟上限機率');
+    });
+
+    suite.test('派生：頓悟計數（rollBreakthrough 觸發次數）能達到兩個頓悟成就的門檻', () => {
+        const state = { mood: 90, bondMax: 80, sameStatStreak: 3 };
+        let triggered = 0;
+        const N = 500;
+        for (let i = 0; i < N; i++) if (rollBreakthrough(state, 'achv2-epiphany-' + i).triggered) triggered++;
+        assert.isTrue(triggered <= N);
+        assert.isTrue(idsOf(withCounters({ breakthroughCount: triggered })).includes('ach.academy.epiphany_first'), 'first 觸發 ' + triggered);
+        assert.isTrue(idsOf(withCounters({ breakthroughCount: triggered })).includes('ach.academy.epiphany_triple'), 'triple 觸發 ' + triggered);
+    });
+
+    suite.test('派生：賭一把大成功次數（resolveGamble）能達到賭神附體的門檻', () => {
+        const event = getGambleEvent('kite');
+        let big = 0;
+        for (let i = 0; i < 50; i++) {
+            const seed = i.toString(16).padStart(64, '0');
+            if (resolveGamble(event, seed).outcome === 'bigSuccess') big++;
+        }
+        const got = idsOf(withCounters({ gambleBigWinCount: big }));
+        assert.isTrue(got.includes('ach.academy.gamble_first_win'), '大成功 ' + big);
+        assert.isTrue(got.includes('ach.academy.gamble_godlike'), '大成功 ' + big);
+    });
+
+    suite.test('派生：本局抽過的不同校訓數（pickTermTheme）能達到校訓百變的門檻', () => {
+        const ids = new Set<string>();
+        for (let term = 0; term < 16; term++) ids.add(pickTermTheme('achv2-run-seed', 'ACAD_YINGCHUAN', term).id);
+        assert.isTrue(idsOf(withCounters({ termThemeCount: ids.size })).includes('ach.academy.motto_variety'), '校訓種類 ' + ids.size);
+    });
+
+    suite.test('派生：食堂吃過的季節數（recommendCanteenDish）能達到四季飽食的門檻', () => {
+        const seasons = CANTEEN_SEASONS.filter((season) => recommendCanteenDish(season, 20260612) !== undefined);
+        assert.equals(CANTEEN_SEASONS.length, seasons.length);
+        assert.isTrue(idsOf(withCounters({ canteenSeasonCount: seasons.length })).includes('ach.academy.canteen_four_seasons'));
+    });
+
+    suite.test('派生：勁敵勝場（resolveRivalExam 判定 win）能達到勁敵初勝與宿敵難纏的門檻', () => {
+        let wins = 0;
+        for (const school of ACADEMY_IDS) {
+            const rivalScore = rivalScoreAtRound(school, 1, 'midterm');
+            const res = resolveRivalExam(school, 1, 'midterm', rivalScore + 10);
+            if (res && res.outcome === 'win') wins++;
+        }
+        const got = idsOf(withCounters({ rivalWinCount: wins }));
+        assert.isTrue(got.includes('ach.academy.rival_first_win'), '勁敵勝 ' + wins);
+        assert.isTrue(got.includes('ach.academy.rival_nemesis'), '勁敵勝 ' + wins);
+    });
+
+    suite.test('派生：整條連鎖走完的條數（nextAcademyChainEvent）能達到連鎖成就的門檻', () => {
+        const triggered: AcademyEventChainTriggered[] = [];
+        for (let season = 0; season < 24; season++) {
+            const pick = nextAcademyChainEvent(triggered, season);
+            if (pick) triggered.push({ segmentId: pick.id, seasonIndex: season });
+        }
+        const completed = getAcademyEventChains().filter((c) => c.segments.every((seg) => triggered.some((t) => t.segmentId === seg.id))).length;
+        const got = idsOf(withCounters({ chainCompletedCount: completed }));
+        assert.isTrue(got.includes('ach.academy.chain_first'), '完成連鎖 ' + completed);
+        if (completed >= minOf('ach.academy.chain_all')) assert.isTrue(got.includes('ach.academy.chain_all'));
+        else assert.isFalse(got.includes('ach.academy.chain_all'), '完成連鎖 ' + completed);
     });
 
     return suite;
