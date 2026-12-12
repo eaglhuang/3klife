@@ -4,6 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { showcaseBannerLines, showcaseDesc, shouldSwitchShowcase } from '../assets/scripts/ui/core/GachaShowcaseBanner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -53,7 +54,7 @@ export function createGachaShowcaseBannerSuite(): TestSuite {
     });
 
     suite.test('入冊後不再整批丟武將提示：LobbyScene 不再呼叫 gachaFemaleLines／rebirthVoiceLines', () => {
-        const lobby = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isFalse(lobby.includes('gachaFemaleLines(') || lobby.includes('rebirthVoiceLines('));
     });
 

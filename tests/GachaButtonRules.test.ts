@@ -16,6 +16,7 @@ import { gachaApiView } from '../assets/scripts/ui/core/GachaApiTexts';
 import { GACHA_ACTION_NODES } from '../assets/scripts/ui/core/GachaActionBindings';
 import { GACHA_NODES, GACHA_POOLS, gachaPullBarTexts } from '../assets/scripts/ui/core/GachaScreenNodes';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.join(__dirname, '..');
 const UI_SPEC = path.join(ROOT, 'assets/resources/ui-spec');
 
@@ -181,7 +182,7 @@ export function createGachaButtonRulesSuite(): TestSuite {
         assert.notContains(history, '!DEV', 'showGachaHistory 不可被 DEV 擋掉');
         const results = overlay.slice(overlay.indexOf('export async function showGachaResults'), overlay.indexOf('export async function showGachaHistory'));
         assert.notContains(results, '!DEV');
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.contains(lobby, 'bindGachaPoolDetail(');
         assert.contains(lobby, 'PoolDot_${pool.layoutKey}', '圓點用原稿池 id，不是程式 key');
     });
