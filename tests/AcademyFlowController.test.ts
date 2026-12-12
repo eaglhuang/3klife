@@ -1131,6 +1131,22 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(plain.str, h2.port.record!.committed.stats.str, '取不到出身就沒有天賦');
     });
 
+    suite.test('適性徽章：快照有適性時訓練區小字顯示等級；沒有（旗標關閉或舊存檔）就不顯示（接線 #7）', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.isFalse(String(h.session.last!.texts.acBias_str).includes('適性'), '沒有適性不顯示');
+        const store = (h.ctrl as unknown as { _store: { read(): { committed: { aptitude?: Record<string, string> } }; write(r: unknown): void } })._store;
+        const rec = store.read();
+        rec.committed.aptitude = { str: 'S', lea: 'A', int: 'B', pol: 'C', cha: 'D' };
+        store.write(rec);
+        h.ctrl.toggleLedger(true);
+        h.ctrl.toggleLedger(false);
+        assert.isTrue(String(h.session.last!.texts.acBias_str).includes('適性 S'), `acBias_str：${h.session.last!.texts.acBias_str}`);
+        assert.isTrue(String(h.session.last!.texts.acBias_cha).includes('適性 D'));
+    });
+
     suite.test('導覽彈窗：剛處理完打斷的同一回合不連彈（新手 #7）', async () => {
         resetAcademyEnrollRules();
         const h = await harness();

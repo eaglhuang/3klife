@@ -7,6 +7,7 @@
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import { readAcademyAptitude } from '../../core/systems/nurture/AcademyAptitude';
 import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
@@ -102,6 +103,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.mood.LOW": "低落",
     "ui.academy.flow.sess.stat": "{0} {1}",
     "ui.academy.flow.sess.train": "訓練{0}",
+    "ui.academy.flow.sess.aptitude": "適性 {0}",
     "ui.academy.flow.sess.rest": "休息（精力 +{0}～{1}）",
     "ui.academy.flow.sess.mentors": "教官：{0}",
     "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
@@ -661,7 +663,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     for (const k of ACADEMY_STAT_KEYS) {
         texts[`acStat_${k}`] = t('sess.stat', statLabelText(lookup, k), s.stats[k]);
         const pct = bias[k] ?? 0;
-        texts[`acBias_${k}`] = pct > 0 ? t('bias', `+${pct}%`) : '';
+        // 偏向與抽到的適性（S／A／B／C／D）共用同一個小字節點；舊存檔沒有適性就不顯示（新機制接線 #7）
+        const grade = readAcademyAptitude(s.aptitude)[k];
+        const biasText = pct > 0 ? t('bias', `+${pct}%`) : '';
+        const aptText = grade ? t('sess.aptitude', grade) : '';
+        texts[`acBias_${k}`] = biasText && aptText ? `${biasText} ${aptText}` : biasText || aptText;
         texts[`acTrainLabel_${k}`] = t('sess.train', statLabelText(lookup, k));
         enabled[`btnAcTrain_${k}`] = idle && !blockedByGimmick;
     }
