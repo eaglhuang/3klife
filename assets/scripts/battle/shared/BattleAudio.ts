@@ -432,12 +432,19 @@ const bgmPort: BgmPort = {
   crossfadeTo: (clip, o) => { try { services().audio.crossfadeTo(clip, o.fadeSec, { volume: o.volume, loop: o.loop }); } catch { /* 靜音 */ } },
   fadeOut: (sec) => { try { services().audio.fadeOutBgm(sec); } catch { /* 靜音 */ } },
   stop: () => { try { services().audio.fadeOutBgm(0); } catch { /* 靜音 */ } },
+  // AudioSystem.setBgmVolume 即時生效（無淡變），fadeSec 暫不使用
+  setVolume: (v) => { try { services().audio.setBgmVolume(v); } catch { /* 靜音 */ } },
 };
 const bgmTimers: BgmTimerPort = {
   set: (fn, ms) => setTimeout(fn, ms),
   clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
 };
 export const battleBgm = new BattleBgmController(bgmPort, bgmTimers, () => battleAudioLayers.bgm);
+
+/** 奧義放招：壓低戰場 BGM，holdSec 秒後自動恢復（未傳則用設定預設）。 */
+export function duckBattleBgmForUlt(holdSec?: number): void {
+  battleBgm.duck(holdSec);
+}
 
 /** 戰場開始：播開戰段 BGM（淡入），之後自動交叉淡入緊張段。設定載入完成後才開始。 */
 export function startBattleBgm(): void {
