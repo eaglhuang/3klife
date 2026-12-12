@@ -113,7 +113,25 @@ export function parseChallengeAffixConfig(raw: unknown): ChallengeAffixConfig {
     };
 }
 
-export const CHALLENGE_AFFIX_CONFIG: ChallengeAffixConfig = parseChallengeAffixConfig(challengeJson);
+/** 資料壞掉時的安全設定：旗標關閉、清單空，不讓整包載入失敗。 */
+const DISABLED_CONFIG: ChallengeAffixConfig = {
+    enabled: false, maxSelectCount: 1, minClearGrade: 'S',
+    fullSet: { titleKey: '', collectionPageId: '' }, affixes: [],
+};
+
+/** 載入時的解析錯誤（null＝正常），供啟動檢查與測試讀取。 */
+export let CHALLENGE_AFFIX_CONFIG_ERROR: string | null = null;
+
+function loadConfig(): ChallengeAffixConfig {
+    try {
+        return parseChallengeAffixConfig(challengeJson);
+    } catch (e) {
+        CHALLENGE_AFFIX_CONFIG_ERROR = e instanceof Error ? e.message : String(e);
+        return DISABLED_CONFIG;
+    }
+}
+
+export const CHALLENGE_AFFIX_CONFIG: ChallengeAffixConfig = loadConfig();
 
 /** feature flag：預設 false */
 export function isChallengeAffixEnabled(config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG): boolean {
@@ -147,11 +165,12 @@ export function checkChallengeChoice(
     return { ok: true, reason: 'ok' };
 }
 
-/** 選定詞綴的效果加總（交給呼叫端套用）；選擇不合法丟錯。 */
+/** 選定詞綴的效果加總（交給呼叫端套用）；旗標關閉回空加總，旗標開且選擇不合法丟錯。 */
 export function challengeTotals(
     ids: readonly string[],
     config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
 ): AffixTotals {
+    if (!config.enabled) return combineAffixEffects([], ACADEMY_AFFIX_CONFIG); // 旗標關閉：回傳空加總，呼叫端不用另外判斷
     const chk = checkChallengeChoice(ids, config);
     if (!chk.ok) fail(`invalid selection (${chk.reason}${chk.detail ? `: ${chk.detail}` : ''})`);
     const pick = config.affixes.filter((a) => ids.includes(a.id));
@@ -159,6 +178,36 @@ export function challengeTotals(
         pick.map((a) => a.id),
         { ...ACADEMY_AFFIX_CONFIG, affixes: pick.map((a) => ({ ...a, kind: 'challenge' as const, effects: a.effects })) },
     );
+}
+
+/** 輪替與挑戰詞綴合併時，各百分比欄位的絕對值上限。 */
+export const COMBINED_AFFIX_PCT_CAP = 50;
+
+const clampPct = (v: number, cap: number): number => Math.max(-cap, Math.min(cap, v));
+
+/** 把輪替詞綴加總與挑戰詞綴加總相加，並把百分比欄位夾在 ±cap，避免兩邊疊乘失控。 */
+export function combineRotatingAndChallenge(
+    rotating: AffixTotals,
+    challenge: AffixTotals,
+    cap: number = COMBINED_AFFIX_PCT_CAP,
+): AffixTotals {
+    return {
+        courseGainPct: {
+            strategy: clampPct(rotating.courseGainPct.strategy + challenge.courseGainPct.strategy, cap),
+            martial: clampPct(rotating.courseGainPct.martial + challenge.courseGainPct.martial, cap),
+            life: clampPct(rotating.courseGainPct.life + challenge.courseGainPct.life, cap),
+        },
+        fatigueGainPct: clampPct(rotating.fatigueGainPct + challenge.fatigueGainPct, cap),
+        injuryRatePct: clampPct(rotating.injuryRatePct + challenge.injuryRatePct, cap),
+        factorStarBonus: rotating.factorStarBonus + challenge.factorStarBonus,
+        supportDisabled: rotating.supportDisabled || challenge.supportDisabled,
+        summerBiasPct: {
+            strategy: clampPct(rotating.summerBiasPct.strategy + challenge.summerBiasPct.strategy, cap),
+            martial: clampPct(rotating.summerBiasPct.martial + challenge.summerBiasPct.martial, cap),
+        },
+        restRecoveryPct: clampPct(rotating.restRecoveryPct + challenge.restRecoveryPct, cap),
+        gambleSuccessPct: clampPct(rotating.gambleSuccessPct + challenge.gambleSuccessPct, cap),
+    };
 }
 
 /** 預告：這組選擇通關後可拿的獎勵（不含已擁有判斷）。 */
@@ -183,6 +232,7 @@ export function evaluateChallengeClear(
 ): ChallengeClearResult {
     const none: ChallengeClearResult = { cleared: false, newTitleKeys: [], newCollectionPageIds: [] };
     if (!config.enabled || ids.length === 0) return none;
+    if (!checkChallengeChoice(ids, config).ok) return none; // 未知、重複、超量、衝突一律不發獎
     if ((GRADE_RANK[grade] ?? -1) < GRADE_RANK[config.minClearGrade]) return none;
     const titles: string[] = [];
     const pages: string[] = [];
@@ -191,7 +241,8 @@ export function evaluateChallengeClear(
         if (!owned.collectionPageIds.includes(r.collectionPageId) && !pages.includes(r.collectionPageId)) pages.push(r.collectionPageId);
     };
     for (const a of config.affixes) if (ids.includes(a.id)) give(a.reward);
-    const all = new Set([...clearedBefore, ...ids]);
+    const known = new Set(config.affixes.map((a) => a.id));
+    const all = new Set([...clearedBefore.filter((id) => known.has(id)), ...ids]); // 未知 id 不計入全套
     if (config.affixes.every((a) => all.has(a.id))) give(config.fullSet);
     return { cleared: true, newTitleKeys: titles, newCollectionPageIds: pages };
 }
