@@ -705,7 +705,7 @@ export class TurnFlowManager {
       c.battleLogPanel?.append(line);
       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       this._duelDecisionPending = true;
-      this.scene.scheduleOnce(() => { void this._onPlayerDuelDecision(accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+      this.scene.scheduleOnce(() => { if (this._duelDecisionPending) void this._onPlayerDuelDecision(accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       return;
     }
 
@@ -718,13 +718,28 @@ export class TurnFlowManager {
       if (!c.duelChallengePanel) panel.node.off('duelRejected');
       panel.show(enemyGeneralName, playerGeneralName, playerScore);
     } catch (error) {
+      // 失敗時仍退回接受（規則不變），但要讓玩家知道不是自己選的
       UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] 單挑彈窗建立失敗，退回自動接受單挑', error);
-      this._onPlayerDuelDecision(true);
+      const notice = battleTr('battle.duel.log.panel_failed', '單挑邀請視窗無法顯示，已自動接受單挑');
+      c.battleLogPanel?.append(notice);
+      c.deployRuntime?.showToast(notice, 2.5);
+      void this._onPlayerDuelDecision(true);
       return;
     }
     this._duelDecisionPending = true;
-    panel.node.once('duelAccepted', () => this._onPlayerDuelDecision(true), this.scene);
-    panel.node.once('duelRejected', () => this._onPlayerDuelDecision(false), this.scene);
+    // 兩個 once 只會觸發其中一個：決定後兩個都拆掉，且只處理一次，避免日後綁定真面板時殘留的監聽重複結算
+    let decided = false;
+    const decide = (accepted: boolean): void => {
+      if (decided) return;
+      decided = true;
+      panel.node.off('duelAccepted', onAccept, this.scene);
+      panel.node.off('duelRejected', onReject, this.scene);
+      void this._onPlayerDuelDecision(accepted);
+    };
+    const onAccept = (): void => decide(true);
+    const onReject = (): void => decide(false);
+    panel.node.on('duelAccepted', onAccept, this.scene);
+    panel.node.on('duelRejected', onReject, this.scene);
   }
 
   /** 取得或建立後備單挑彈窗；掛在 Canvas 之下（找不到 Canvas 則掛在 BattleScene 節點下） */

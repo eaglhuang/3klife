@@ -21,6 +21,7 @@ import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
+import { DuelSkipButton, duelPlaybackPlan } from './DuelSkipButton';
 import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { attachEnemyTurnNotices } from './EnemyTurnNotices';
@@ -454,21 +455,31 @@ export class BattleUIBridge {
     const winner: 0 | 1 | null = playerDead !== enemyDead ? (playerDead ? 1 : 0)
       : duelWinner === Faction.Player ? 0 : duelWinner === Faction.Enemy ? 1 : null;
     const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged, crit: !!hit.isCrit })));
-    let played: unknown;
+    // 預設「沒播」：演出缺席或丟錯時也要走逐招跳傷害，不能一幀全寫（played 為 undefined 會漏掉停頓與音效）
+    let played: unknown = false;
+    let skipped = false;
+    let skipButton: DuelSkipButton | null = null;
     // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
     // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
     // 減少動態：不播交鋒位移動畫，直接走下面的逐招跳傷害（PROG-2-11123）
     try {
-      if (loadReduceMotionPref()) played = false;
-      else played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer?.playDuelPresentation?.(winner, playerDead || enemyDead, exchanges,
-        (exchange: DuelExchange) => playDuelSfx(duelHitSfxKind(exchange), true)) ?? Promise.resolve(),
-        BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
-        { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
+      if (!loadReduceMotionPref() && this.ctx.unitRenderer?.playDuelPresentation) {
+        // 演出可跳過：按鈕建失敗（缺場景節點）不影響演出本身
+        try {
+          skipButton = new DuelSkipButton(this.duelUiHost(), () => { skipped = true; this.ctx.unitRenderer?.abortDuelPresentation?.(); });
+        } catch (error) { UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑跳過鈕建立失敗', error); }
+        played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer.playDuelPresentation(winner, playerDead || enemyDead, exchanges,
+          (exchange: DuelExchange) => playDuelSfx(duelHitSfxKind(exchange), true)),
+          BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
+          { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
+      }
     }
-    catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); }
+    catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); played = false; }
+    finally { skipButton?.destroy(); }
     if (!this.scene.isValid) return result;
-    // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算
-    const gap = played === false && capture.hits.length > 1 ? duelHitGapSeconds(capture.hits.length) : 0;
+    // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算；玩家按跳過則一次寫入
+    const plan = duelPlaybackPlan(played, skipped, capture.hits.length, duelHitGapSeconds);
+    const gap = plan.gapSeconds;
     for (let i = 0; i < capture.hits.length; i++) {
       if (gap > 0 && i > 0) {
         await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, gap));
@@ -476,7 +487,7 @@ export class BattleUIBridge {
       }
       this.commitDuelDamage(capture.hits[i]);
       // 有交鋒動畫時聲音跟著動畫走；逐招跳傷害時跟著跳字走
-      if (played === false) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
+      if (plan.perHitSfx) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
     }
     if (gap > 0) {
       await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
@@ -495,6 +506,14 @@ export class BattleUIBridge {
     for (const death of capture.deaths) this._onUnitDied(death);
     if (capture.ended) this._onBattleEnded(capture.ended);
     return result;
+  }
+
+  /** 單挑跳過鈕掛載點：最近的 Canvas，找不到就用 BattleScene 節點 */
+  private duelUiHost(): Node {
+    for (let n: Node | null = this.scene.node; n; n = n.parent) {
+      if (n.getComponent('cc.Canvas')) return n;
+    }
+    return this.scene.node;
   }
 
   private commitDuelDamage(data: NonNullable<BattleUIBridge['duelCapture']>['hits'][number]): void {
