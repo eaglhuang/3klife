@@ -42,7 +42,7 @@
           "hCenter": true,
           "vCenter": true
         },
-        "width": 1200,
+        "width": 1340,
         "height": 780,
         "skinSlot": "rival.card.bg",
         "children": [
@@ -104,7 +104,7 @@
             "id": "goldLabel",
             "widget": {
               "top": 30,
-              "left": 420
+              "left": 578
             },
             "width": 600,
             "height": 34,
@@ -119,7 +119,7 @@
               "top": 90,
               "left": 32
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -187,7 +187,7 @@
               "top": 170,
               "left": 32
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -255,7 +255,7 @@
               "top": 250,
               "left": 32
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -323,7 +323,7 @@
               "top": 330,
               "left": 32
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -391,7 +391,7 @@
               "top": 410,
               "left": 32
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -459,7 +459,7 @@
               "top": 490,
               "left": 32
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -527,7 +527,7 @@
               "top": 570,
               "left": 32
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -592,10 +592,10 @@
             "name": "BtnNation7",
             "id": "btnNation7",
             "widget": {
-              "top": 650,
-              "left": 32
+              "top": 90,
+              "left": 304
             },
-            "width": 360,
+            "width": 260,
             "height": 64,
             "skinSlot": "rival.button.bg",
             "children": [
@@ -656,12 +656,420 @@
             ]
           },
           {
+            "type": "button",
+            "name": "BtnNation8",
+            "id": "btnNation8",
+            "widget": {
+              "top": 170,
+              "left": 304
+            },
+            "width": 260,
+            "height": 64,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "RivalAvatarMask8",
+                "id": "rivalAvatarMask8",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8
+                },
+                "width": 58,
+                "height": 58,
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "RivalAvatarBg8",
+                    "id": "rivalAvatarBg8",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar.bg"
+                  },
+                  {
+                    "type": "image",
+                    "name": "RivalAvatar8",
+                    "id": "rivalAvatar8",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "BtnNation8Label",
+                "id": "btnNation8Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 76,
+                  "right": 12
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "rival.label.row"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnNation9",
+            "id": "btnNation9",
+            "widget": {
+              "top": 250,
+              "left": 304
+            },
+            "width": 260,
+            "height": 64,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "RivalAvatarMask9",
+                "id": "rivalAvatarMask9",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8
+                },
+                "width": 58,
+                "height": 58,
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "RivalAvatarBg9",
+                    "id": "rivalAvatarBg9",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar.bg"
+                  },
+                  {
+                    "type": "image",
+                    "name": "RivalAvatar9",
+                    "id": "rivalAvatar9",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "BtnNation9Label",
+                "id": "btnNation9Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 76,
+                  "right": 12
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "rival.label.row"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnNation10",
+            "id": "btnNation10",
+            "widget": {
+              "top": 330,
+              "left": 304
+            },
+            "width": 260,
+            "height": 64,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "RivalAvatarMask10",
+                "id": "rivalAvatarMask10",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8
+                },
+                "width": 58,
+                "height": 58,
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "RivalAvatarBg10",
+                    "id": "rivalAvatarBg10",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar.bg"
+                  },
+                  {
+                    "type": "image",
+                    "name": "RivalAvatar10",
+                    "id": "rivalAvatar10",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "BtnNation10Label",
+                "id": "btnNation10Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 76,
+                  "right": 12
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "rival.label.row"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnNation11",
+            "id": "btnNation11",
+            "widget": {
+              "top": 410,
+              "left": 304
+            },
+            "width": 260,
+            "height": 64,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "RivalAvatarMask11",
+                "id": "rivalAvatarMask11",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8
+                },
+                "width": 58,
+                "height": 58,
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "RivalAvatarBg11",
+                    "id": "rivalAvatarBg11",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar.bg"
+                  },
+                  {
+                    "type": "image",
+                    "name": "RivalAvatar11",
+                    "id": "rivalAvatar11",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "BtnNation11Label",
+                "id": "btnNation11Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 76,
+                  "right": 12
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "rival.label.row"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnNation12",
+            "id": "btnNation12",
+            "widget": {
+              "top": 490,
+              "left": 304
+            },
+            "width": 260,
+            "height": 64,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "RivalAvatarMask12",
+                "id": "rivalAvatarMask12",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8
+                },
+                "width": 58,
+                "height": 58,
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "RivalAvatarBg12",
+                    "id": "rivalAvatarBg12",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar.bg"
+                  },
+                  {
+                    "type": "image",
+                    "name": "RivalAvatar12",
+                    "id": "rivalAvatar12",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "BtnNation12Label",
+                "id": "btnNation12Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 76,
+                  "right": 12
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "rival.label.row"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnNation13",
+            "id": "btnNation13",
+            "widget": {
+              "top": 570,
+              "left": 304
+            },
+            "width": 260,
+            "height": 64,
+            "skinSlot": "rival.button.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "RivalAvatarMask13",
+                "id": "rivalAvatarMask13",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8
+                },
+                "width": 58,
+                "height": 58,
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "RivalAvatarBg13",
+                    "id": "rivalAvatarBg13",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar.bg"
+                  },
+                  {
+                    "type": "image",
+                    "name": "RivalAvatar13",
+                    "id": "rivalAvatar13",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 58,
+                    "height": 58,
+                    "skinSlot": "rival.avatar"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "BtnNation13Label",
+                "id": "btnNation13Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 76,
+                  "right": 12
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "rival.label.row"
+              }
+            ]
+          },
+          {
             "type": "label",
             "name": "NationDetail",
             "id": "nationDetail",
             "widget": {
               "top": 90,
-              "left": 430
+              "left": 588
             },
             "width": 720,
             "height": 140,
@@ -674,7 +1082,7 @@
             "id": "btnGift",
             "widget": {
               "top": 250,
-              "left": 430
+              "left": 588
             },
             "width": 170,
             "height": 72,
@@ -701,7 +1109,7 @@
             "id": "btnAlliance",
             "widget": {
               "top": 250,
-              "left": 612
+              "left": 770
             },
             "width": 170,
             "height": 72,
@@ -728,7 +1136,7 @@
             "id": "btnWar",
             "widget": {
               "top": 250,
-              "left": 794
+              "left": 952
             },
             "width": 170,
             "height": 72,
@@ -755,7 +1163,7 @@
             "id": "btnCampaign",
             "widget": {
               "top": 250,
-              "left": 976
+              "left": 1134
             },
             "width": 170,
             "height": 72,
@@ -782,7 +1190,7 @@
             "id": "resultLabel",
             "widget": {
               "top": 350,
-              "left": 430
+              "left": 588
             },
             "width": 720,
             "height": 200,
@@ -795,7 +1203,7 @@
             "id": "proposalGroup",
             "widget": {
               "top": 560,
-              "left": 430
+              "left": 588
             },
             "width": 720,
             "height": 162,
