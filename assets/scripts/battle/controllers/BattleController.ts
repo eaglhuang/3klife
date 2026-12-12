@@ -142,6 +142,8 @@ import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/En
 import { hasPendingPlayerActions } from './PendingPlayerActions';
 import { resolveEnemyInitialDeployment, type EnemyInitialDeploymentEntry } from '../shared/EnemyInitialDeployment';
 import { DEFAULT_TIME_UP_JUDGEMENT, isTimeUpRule, parseTimeUpJudgementConfig, type TimeUpJudgementConfig, type TimeUpRule } from "../../core/systems/TimeUpJudgement";
+import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes } from "../../core/systems/diplomacy/AllyAidArrival";
+import type { AidAllyStatus } from "../../core/systems/diplomacy/AllyAidFlow";
 import { DEFAULT_DEFENSE_BATTLE, defenseReinforceAllowance, parseDefenseBattleConfig, type DefenseBattleConfig } from "../../core/systems/DefenseBattle";
 
 /**
@@ -362,6 +364,10 @@ export class BattleController {
   ): void {
     this.state.reset(playerGeneral, enemyGeneral, terrainGrid, weather, battleTactic);
     this.leakHintedLanes.clear();
+    // 盟軍援軍：開戰清空，需要時在 initBattle 之後呼叫 configureAllyAid
+    this.allyAid = null;
+    this.allyAidArrived = false;
+    this.allyAidUnits = [];
     this.state.aiDifficulty = aiDifficulty;
     this.state.aiDuelAcceptThreshold = null;
     this.state.aiSpGainModifier = 1;
@@ -2311,6 +2317,7 @@ export class BattleController {
       this.playerGeneralUnitId,
     );
     this.refreshKinAura();
+    this.maybeArriveAlly(svc.battle.getSnapshot().turn);
     this.tileBuffLifecycleManager.spawnTileBuffsForTurn();
     this.publishEnemyIntent();
   }
@@ -2442,6 +2449,49 @@ export class BattleController {
     this.applyTutorialRules();
   }
   private _tutorialBattle = false;
+
+  /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
+  private allyAid: { readonly generalName: string; readonly troop: TroopType } | null = null;
+  private allyAidArrived = false;
+  private allyAidUnits: TroopUnit[] = [];
+
+  /** 設定本場盟軍援軍（需在 initBattle 之後呼叫）；到場時機與隊數見 ally-aid-battle-tuning.json */
+  public configureAllyAid(config: { generalName: string; troop: TroopType } | null): void {
+    this.allyAid = config;
+    this.allyAidArrived = false;
+    this.allyAidUnits = [];
+  }
+
+  /** 戰場事實回報給戰後結算：援軍有沒有到場、到場後的狀態（全滅算受傷休養） */
+  public getAllyAidReport(): { deployed: boolean; status: AidAllyStatus } {
+    const alive = this.allyAidUnits.filter((u) => !u.isDead()).length;
+    return { deployed: this.allyAidArrived, status: allyAidStatusFromUnits(this.allyAidArrived, alive) };
+  }
+
+  /** 回合開始時檢查援軍到場：自動生成幾隊我方小兵，不扣部署次數、不扣糧，之後由自動行動接手 */
+  private maybeArriveAlly(turn: number): void {
+    const cfg = this.allyAid;
+    const tuning = loadAllyAidBattleTuning();
+    if (!cfg || !isAllyArrivalDue(turn, this.allyAidArrived, tuning)) return;
+    this.allyAidArrived = true;
+    const open: number[] = [];
+    const playerCount = new Array<number>(GAME_CONFIG.GRID_LANES).fill(0);
+    for (const [, unit] of this.state.units) {
+      if (unit.faction === Faction.Player && !unit.isDead() && unit.lane >= 0 && unit.lane < GAME_CONFIG.GRID_LANES) playerCount[unit.lane] += 1;
+    }
+    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+      if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) open.push(lane);
+    }
+    for (const lane of pickAllyArrivalLanes(open, playerCount, tuning.squadSize, () => services().session.randomSource())) {
+      const unit = this.unitSpawner.spawnUnit(cfg.troop, Faction.Player, lane, 0, cfg.generalName, { militia: tuning.militia });
+      this.turnManager.markUnitDeployed(unit.id);
+      this.allyAidUnits.push(unit);
+    }
+    if (this.allyAidUnits.length > 0) {
+      const line = battleTr('battle.ally.arrived', '盟軍{0}的援兵趕到戰場！', cfg.generalName);
+      services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
+    }
+  }
   /** 教學戰已提醒過「沒人守」的路線（PROG-2-9349） */
   private readonly leakHintedLanes = new Set<number>();
 
