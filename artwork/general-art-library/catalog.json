@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-13",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -14119,14 +14119,14 @@
             "version": "0004",
             "file": "standing/hua_man__花鬘__standing_0004.png",
             "status": "review-pending",
-            "sha256": "718B37A1310935ED96BA6067E12F7AE409B5756169D5364058E8CB5D7E81FCCD",
+            "sha256": "AF6A935DBEF31688E7B7C2783AB0A5EB8E86A0A60D8A85FC5020819DB1E1D525",
             "canvas": "1024x1536 RGBA",
             "poseLabel": "three-quarter poised stance",
             "weaponClass": "twin short curved blades",
             "source": "standing/hua_man__花鬘__standing_0003.png",
             "method": "Image generation guided by the selected standing pose and approved bust identity.",
-            "qc": "Transparent RGBA; head centered; full body and both blades in frame with margin; twin-blade grips and main directions checked on 250px thumbnails.",
-            "note": "Review candidate only; refined face, mature feminine silhouette and cohesive outfit; activeVersion remains 0003 pending PM review."
+            "qc": "Transparent RGBA; full body and both blades framed with margin; head centered; fuller mature chest and waist-to-hip curve; checked at 125px and 250px.",
+            "note": "Reworked from the approved pose following user feedback; mature feminine silhouette and restrained, cohesive armor. Review candidate; activeVersion remains unchanged."
           }
         ],
         "activeVersion": "0003"
@@ -14199,14 +14199,14 @@
             "version": "0003",
             "file": "battle/hua_man__花鬘__battle_0003.png",
             "status": "review-pending",
-            "sha256": "868DCDEDCD74A69D37B25D215FE31CC12866E75E98F39E2C7B8205986F15D41A",
+            "sha256": "9730E33A14EC71545F0799BB440C0347EE40AFEC65B46D6682CFD767D36BCE20",
             "canvas": "1024x1536 RGBA",
             "poseLabel": "cross-body twin-blade sweep and low guard",
             "weaponClass": "twin short crescent-hook blades",
             "sourceStanding": "standing/hua_man__花鬘__standing_0004.png",
             "method": "Image generation guided by the same-batch standing identity and the selected battle-pose candidate.",
-            "qc": "Transparent RGBA; both hands grip separate blades; axes and curved blade directions checked on 250px thumbnails; no check marks in final.",
-            "note": "Review candidate only; face, hair, outfit and equipment match standing_0004; activeVersion remains 0002 pending PM review."
+            "qc": "Transparent RGBA; selected cross-body twin-blade sweep and low guard retained; body and face match standing_0004; separate grips and curved blade directions checked at 125px and 250px.",
+            "note": "Reworked with the same-batch face, hair, outfit, and mature silhouette. Review candidate; activeVersion remains unchanged."
           }
         ]
       },
@@ -14294,12 +14294,17 @@
             "version": "0002",
             "file": "bust/hua_man__花鬘__bust_0002.png",
             "status": "review-pending",
-            "sha256": "176F4CE25B353C90E3BA65CA3306163CA46BCA81A7314804A697CC638E0CCC33",
+            "sha256": "3EF995DD6CA5420C730E65C11AE33E33002C50F32F5019C3CFDF558173719127",
             "canvas": "1024x1024 RGBA",
             "sourceStanding": "standing/hua_man__花鬘__standing_0004.png",
-            "cropBox": [312, 0, 712, 450],
-            "method": "Direct geometric crop and uniform scaling; no redraw.",
-            "note": "由同批靜態圖裁至完整胸部底線；保留同一臉、髮型與雙肩。待 PM 審核。"
+            "cropBox": [
+              256,
+              0,
+              768,
+              512
+            ],
+            "method": "Direct square crop from standing_0004; uniform resize; no redraw.",
+            "note": "Same-batch square crop through the complete chest baseline; original face, hairstyle, and outfit preserved without redraw."
           }
         ],
         "activeVersion": "0001",
