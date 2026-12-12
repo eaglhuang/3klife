@@ -14,7 +14,7 @@ import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFa
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { hitPushPx, hitShakeAmplitude, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadSkeletonData } from './SpineSharedAtlas';
-import { ATTACK_SPINE_CLIP, AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
+import { ATTACK_SPINE_CLIP, AttackStyle, resolveAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
@@ -431,12 +431,11 @@ export class SpineUnitOverlay {
     const resolved = resolveUnitClipName(entry.config.path, action, entry.config.clips[action], has);
     if (!has(resolved)) return false;
     // PROG-2-11072：兵種攻擊檔案指定了分動作就用它（plan.clip），並套動畫倍率；沒有就照風格預設
-    const clip = action === 'attack' && attackStyle
-      ? (plan?.clip ? pickAttackClipByName(plan.clip, entry.config.clips.attack, has) : pickAttackClip(attackStyle, entry.config.clips.attack, has)) : undefined;
+    const pick = action === 'attack' && attackStyle ? resolveAttackClip(plan?.clip || ATTACK_SPINE_CLIP[attackStyle], entry.config.clips.attack, has) : null;
+    const clip = pick?.clip;
     const speed = action === 'attack' && plan ? plan.timeScale : 1;
-    // PROG-2-11202：小兵缺兵種分動作會靜默改播通用攻擊，這裡留一次紀錄
-    const wanted = clip && attackStyle ? plan?.clip || ATTACK_SPINE_CLIP[attackStyle] : null;
-    if (wanted && !has(wanted) && isSoldierSpinePath(entry.config.path)) this.clipLog.note(entry.config.path, wanted, resolved);
+    // PROG-2-11202／11985：小兵缺兵種分動作時改借同類或退回通用攻擊，每個骨架每個缺動作只記一次，並寫明原因
+    if (pick?.wanted && pick.reason && isSoldierSpinePath(entry.config.path)) this.clipLog.note(entry.config.path, pick.wanted, pick.clip.name, pick.reason);
     if (action !== 'fall' || entry.core.snapshot().action !== 'fall') {
       entry.core.play(action, clip, speed);
       const replay = action === 'attack' ? createVolleyReplay(plan?.volleys) : null;
@@ -763,7 +762,7 @@ export class SpineUnitOverlay {
     if (skinChanged) { skeleton.setSkin(skin); entry.facing = state.facing; }
     if (clipChanged) {
       if (hasClip) skeleton.setAnimation(0, name, state.clip.loop);
-      if (name !== state.clip.name || !hasClip) this.clipLog.note(entry.config.path, state.clip.name, hasClip ? name : null);
+      if (name !== state.clip.name || !hasClip) this.clipLog.note(entry.config.path, state.clip.name, hasClip ? name : null, hasClip ? `${state.action} 動作缺 ${state.clip.name}，依後備表改播 ${name}` : `${state.action} 動作缺 ${state.clip.name} 且後備表也找不到可播的動作`);
       entry.revision = state.revision;
     }
     const speed = entry.freeze > 0 ? 0 : state.animationSpeed;

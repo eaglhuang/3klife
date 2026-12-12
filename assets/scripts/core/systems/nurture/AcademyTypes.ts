@@ -408,6 +408,9 @@ export interface AcademyStateSnapshot {
     canteenSeasonsEaten?: string[];
     /** 本局頓悟（突破）次數；缺值為 0。尚無寫入者時維持 0，功能接線時由該功能累加 */
     breakthroughCount?: number;
+    /** 連續訓練同一科目（頓悟條件用）：科目與含本回合的連續回合數 */
+    trainStreakStat?: AcademyStatKey;
+    trainStreakCount?: number;
     /** 本局賭一把大成功次數；缺值為 0 */
     gambleBigWinCount?: number;
     /** 本局抽到過的校訓主題 id（去重）；缺值為空 */
