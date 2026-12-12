@@ -11,16 +11,27 @@ import {
     parseStreetPasserbyBackfillConfig,
     planPasserbyBackfill,
     planStreetPasserbyFill,
+    planStreetPasserbyVisible,
     streetCrowdTarget,
 } from '../assets/scripts/ui/civilian/StreetPasserbyBackfill';
 import rawConfig from '../assets/resources/data/npc-backfill.provisional.json';
 import rawStreetConfig from '../assets/resources/data/street-passerby-backfill.provisional.json';
 
 const config = parseNpcBackfillConfig(rawConfig);
-const streetConfig = parseStreetPasserbyBackfillConfig(rawStreetConfig);
+const crowdConfig = parseStreetPasserbyBackfillConfig(rawStreetConfig);
+// 舊測試驗 day／night 目標：拿掉各時段表
+const streetConfig = { ...crowdConfig, slotTargets: undefined };
 
 export function createStreetPasserbyBackfillSuite(): TestSuite {
     const suite = new TestSuite('StreetPasserbyBackfill (市井路人補位 PROG-2-10884)');
+
+    suite.test('各時段人潮（PROG-2-12180）：早午晚≥15 位路人且各不相同，夜深最少', () => {
+        const at = (slot: number, gen = 3) => planStreetPasserbyVisible({ cityId: 'luoyang', slot, walkingGenerals: gen }, crowdConfig);
+        for (const slot of [1, 2, 3, 4, 5]) assert.isTrue(at(slot) >= 15, `slot ${slot} 路人應至少 15`);
+        assert.isTrue(at(3) > at(1) && at(5) > at(4), '午、傍晚人潮高於早與下午');
+        assert.isTrue(at(7) < at(6) && at(6) < at(1), '夜與深夜人漸少');
+        assert.equals(at(3, 3), at(3, 9), '武將數計入上限 3');
+    });
 
     suite.test('新介面：武將多（計入上限 3）、路人已夠時補 0，不為負', () => {
         // 白天洛陽目標 10：武將 6 位走動只計 3 位，路人 6 位 → 10 - 3 - 6 = 1
