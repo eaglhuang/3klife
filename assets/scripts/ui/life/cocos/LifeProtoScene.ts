@@ -67,6 +67,7 @@ import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { GroceryShopPanel } from './GroceryShopPanel';
 import { LifeStreetEventPanel } from './LifeStreetEventPanel';
+import type { StreetEventStore } from './LifeStreetEventPanel';
 import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
@@ -453,7 +454,8 @@ export class LifeProtoScene extends Component {
         if (!this.opts.visit) {
             LifeStreetEventPanel.openToday(this.node, {
                 t: this.t,
-                storage: lifeHintStorage(),
+                store: this.streetEventStore(),
+                silverBalance: () => this.encounterSilverPort().silverBalance(),
                 nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? id,
                 onOutcome: (o) => this.applyStreetEvent(o),
             });
@@ -1275,6 +1277,15 @@ export class LifeProtoScene extends Component {
         const key = 'life.encounter.not_applied';
         const text = this.t(key);
         return text;
+    }
+
+    /** 街頭小事狀態接到 GameSession 存檔（PROG-2-12016），不再用 localStorage */
+    private streetEventStore(): StreetEventStore {
+        const session = services().session;
+        return {
+            load: () => session.streetEventState,
+            save: (state) => { session.setStreetEventState(state); void session.save(); },
+        };
     }
 
     /** 街頭小事結算：銀兩與好感走偶遇同一條路徑（銀兩不夠整件不生效），技能經驗走修習入帳 */

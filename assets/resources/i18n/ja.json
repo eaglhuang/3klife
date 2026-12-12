@@ -5705,6 +5705,7 @@
   "life.street_event.silver": "銀 {0}",
   "life.street_event.friendship": "好感度 {0}",
   "life.street_event.skill_exp": "技能経験 +{0}",
+  "life.street_event.silver_short": "銀両が足りないため、この選択肢は今は選べません。",
   "life.street_event.vendor_quarrel.line": "肉まん売りの二人が同じ場所をめぐって言い争っている。先に来たのは俺だ、いや声の大きいほうが勝ちだ、と。",
   "life.street_event.vendor_quarrel.a.label": "間に入って仲裁する",
   "life.street_event.vendor_quarrel.a.reply": "いくつか言葉をかけると、二人とも納得して少しずつ譲り合い、肉まんを一つもらった。",

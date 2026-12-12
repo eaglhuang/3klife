@@ -6,15 +6,16 @@
  *  - 進生活圈時依今天的日期抽一件（同一天不重抽）；已處理過就只顯示「明天再來」；
  *  - 一頁：台詞＋3 個選項＋回應＋效果說明＋離開鈕；節點一次建好，之後只改文字與顯示；
  *  - 版面以父節點相對位置定位（不寫死螢幕像素）；文字全走 i18n（t 由外部注入）；
+ *  - 銀兩不夠的選項顯示灰色、說明「銀兩不足」，不能點（不會把當天標成已處理）。
  *  - 結算交給 onOutcome（銀兩、好感、技能經驗由呼叫端套用），回傳 false 代表銀兩不夠、整件未生效。
- * 存檔：狀態以 JSON 寫入注入的 storage（本機偏好，同生活圈首訪提示的做法）。
+ * 存檔：狀態經注入的 store 寫入 GameSession 存檔（PROG-2-12016，不再用 localStorage）。
  */
 import { _decorator, Color, Component, Label, Node } from 'cc';
 import streetEventJson from '../../../../resources/data/life-street-events.json';
 import {
-    LifeStreetEventModel, dayKeyOf, normalizeStreetEventState, validateStreetEventData,
+    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, validateStreetEventData,
 } from '../LifeStreetEventModel';
-import type { StreetEventData, StreetEventOutcome, StreetEventView } from '../LifeStreetEventModel';
+import type { StreetEventData, StreetEventOutcome, StreetEventState, StreetEventView } from '../LifeStreetEventModel';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -28,8 +29,6 @@ const C_SUB = new Color(190, 200, 220, 255);
 const C_GOLD = new Color(255, 214, 120, 255);
 
 const STREET_EVENT_DATA = streetEventJson as unknown as StreetEventData;
-/** 本機存檔鍵（每日一件的狀態） */
-export const STREET_EVENT_STORAGE_KEY = 'life.streetEvent.v1';
 
 const PANEL_W = 720;
 const PANEL_H = 580;
@@ -37,14 +36,17 @@ const BTN_H = 56;
 const BTN_GAP = 14;
 const CHOICE_COUNT = 3;
 
-export interface StreetEventStorage {
-    getItem(key: string): string | null;
-    setItem(key: string, value: string): void;
+/** 每日一件的狀態存取（由呼叫端接到 GameSession 存檔） */
+export interface StreetEventStore {
+    load(): StreetEventState;
+    save(state: StreetEventState): void;
 }
 
 export interface StreetEventOpenOpts {
     t: Translate;
-    storage: StreetEventStorage | null;
+    store: StreetEventStore | null;
+    /** 目前銀兩餘額（用來決定哪些選項能點） */
+    silverBalance: () => Promise<number>;
     nameOf: (generalId: string) => string;
     /** 結算：回傳 false 代表銀兩不夠、整件未生效 */
     onOutcome: (outcome: StreetEventOutcome) => Promise<boolean>;
@@ -59,7 +61,10 @@ export class LifeStreetEventPanel extends Component {
     private t: Translate = (k) => k;
     private nameOf: (generalId: string) => string = (id) => id;
     private onOutcome: (outcome: StreetEventOutcome) => Promise<boolean> = async () => true;
-    private storage: StreetEventStorage | null = null;
+    private store: StreetEventStore | null = null;
+    private silverBalanceOf: () => Promise<number> = async () => 0;
+    /** 各選項目前是否可選（銀兩夠）；尚未查到餘額前一律不可選 */
+    private affordable: boolean[] = [false, false, false];
     private model: LifeStreetEventModel = new LifeStreetEventModel(STREET_EVENT_DATA);
     private view: StreetEventView | null = null;
 
@@ -88,7 +93,8 @@ export class LifeStreetEventPanel extends Component {
         this.t = opts.t;
         this.nameOf = opts.nameOf;
         this.onOutcome = opts.onOutcome;
-        this.storage = opts.storage;
+        this.store = opts.store;
+        this.silverBalanceOf = opts.silverBalance;
         this.model = new LifeStreetEventModel(STREET_EVENT_DATA, this.loadState());
 
         const scrim = makeBox(root, 'Scrim', C_SCRIM);
@@ -140,14 +146,33 @@ export class LifeStreetEventPanel extends Component {
         view.choices.forEach((c, i) => {
             this.choiceLbs[i].string = this.t(c.labelKey);
             this.choiceBtns[i].active = true;
-            setBoxColor(this.choiceBtns[i], C_BTN);
+            this.affordable[i] = false;
+            setBoxColor(this.choiceBtns[i], C_BTN_OFF);
         });
         this.setChoicesVisible(true);
+        void this.refreshAffordability();
+    }
+
+    /** 查餘額，銀兩不夠的選項灰掉並說明；查不到前全部灰著 */
+    private async refreshAffordability(): Promise<void> {
+        const view = this.view;
+        if (!view) return;
+        const balance = await this.silverBalanceOf();
+        if (this.view !== view) return;
+        const effects = view.choices.map((c) => this.model.effectOf(c.id));
+        let short = false;
+        effects.forEach((effect, i) => {
+            const ok = !!effect && canAffordStreetEffect(effect, balance);
+            this.affordable[i] = ok;
+            if (!ok) short = true;
+            setBoxColor(this.choiceBtns[i], ok ? C_BTN : C_BTN_OFF);
+        });
+        this.hintLb.string = short ? this.t('life.street_event.silver_short') : '';
     }
 
     /** 點了第 i 個選項：結算、顯示回應與效果、交給呼叫端套用。 */
     private async pick(index: number): Promise<void> {
-        if (!this.view) return;
+        if (!this.view || !this.affordable[index]) return;
         const choice = this.view.choices[index];
         if (!choice) return;
         const outcome = this.model.choose(choice.id);
@@ -184,17 +209,17 @@ export class LifeStreetEventPanel extends Component {
         return parts.join('　');
     }
 
-    private loadState() {
+    private loadState(): StreetEventState {
         try {
-            return normalizeStreetEventState(JSON.parse(this.storage?.getItem(STREET_EVENT_STORAGE_KEY) ?? 'null'));
+            return this.store?.load() ?? emptyStreetEventState();
         } catch {
-            return normalizeStreetEventState(null);
+            return emptyStreetEventState();
         }
     }
 
     private saveState(): void {
         try {
-            this.storage?.setItem(STREET_EVENT_STORAGE_KEY, JSON.stringify(this.model.serialize()));
+            this.store?.save(this.model.serialize());
         } catch {
             // 存檔失敗不擋遊戲（下次進來會依狀態重抽或顯示已處理）
         }

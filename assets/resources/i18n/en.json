@@ -5771,6 +5771,7 @@
   "life.street_event.silver": "Silver {0}",
   "life.street_event.friendship": "Affinity {0}",
   "life.street_event.skill_exp": "Skill EXP +{0}",
+  "life.street_event.silver_short": "Not enough silver. This choice is unavailable for now.",
   "life.street_event.vendor_quarrel.line": "Two bun vendors are shouting over the same spot. One says he was here first, the other says the loudest one gets it.",
   "life.street_event.vendor_quarrel.a.label": "Play peacemaker",
   "life.street_event.vendor_quarrel.a.reply": "You say a few words, both see sense and give a little. One of them hands you a bun.",

@@ -148,6 +148,12 @@ export function validateStreetEventData(data: StreetEventData): string[] {
     return errors;
 }
 
+/** 銀兩夠不夠選這個效果：花費（silver 負值）超過餘額時回 false，選項要灰掉不能點 */
+export function canAffordStreetEffect(effect: StreetEventEffect, silverBalance: number): boolean {
+    const cost = Math.max(0, -(effect.silver ?? 0));
+    return silverBalance >= cost;
+}
+
 export function emptyStreetEventState(): StreetEventState {
     return { day: null, eventId: null, generalId: null, resolved: false };
 }
@@ -203,6 +209,13 @@ export class LifeStreetEventModel {
         if (!ev || !choice) return null;
         this._state = { ...this._state, resolved: true };
         return { eventId: ev.id, generalId, replyKey: choice.replyKey, effect: choice.effect };
+    }
+
+    /** 目前待選事件中某選項的效果；沒有待選事件或選項不存在回 null */
+    public effectOf(choiceId: string): StreetEventEffect | null {
+        if (this._state.resolved) return null;
+        const ev = this._state.eventId ? this._byId.get(this._state.eventId) : undefined;
+        return ev?.choices.find((c) => c.id === choiceId)?.effect ?? null;
     }
 
     public serialize(): StreetEventState {

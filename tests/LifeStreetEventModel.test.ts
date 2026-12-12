@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    LifeStreetEventModel, dayKeyOf, hashSeed, makeSeededRng, normalizeStreetEventState, validateStreetEventData,
+    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, hashSeed, makeSeededRng, normalizeStreetEventState, validateStreetEventData,
 } from '../assets/scripts/ui/life/LifeStreetEventModel';
 import type { StreetEventData } from '../assets/scripts/ui/life/LifeStreetEventModel';
 
@@ -149,6 +149,23 @@ export function createLifeStreetEventModelSuite(): TestSuite {
             assert.equals(null, s.day, `壞資料 ${JSON.stringify(junk)} 應為全新`);
             assert.isTrue(!s.resolved);
         }
+    });
+
+    suite.test('銀兩不足的選項：canAffordStreetEffect 判斷正確，效果為正或零一律可選', () => {
+        assert.isTrue(canAffordStreetEffect({ silver: -30 }, 30), '剛好夠');
+        assert.isTrue(!canAffordStreetEffect({ silver: -30 }, 29), '差一文不能選');
+        assert.isTrue(canAffordStreetEffect({ friendship: 5 }, 0), '沒有花費可選');
+        assert.isTrue(canAffordStreetEffect({ silver: 10 }, 0), '得到銀兩可選');
+    });
+
+    suite.test('effectOf：回傳待選事件的選項效果，沒有待選事件回 null', () => {
+        const m = new LifeStreetEventModel(data);
+        assert.equals(null, m.effectOf('a'), '尚未抽選');
+        const view = m.drawForDay('2026-12-12')!;
+        const choiceId = view.choices[0].id;
+        assert.isTrue(m.effectOf(choiceId) !== null, '待選事件應有效果');
+        m.choose(choiceId);
+        assert.equals(null, m.effectOf(choiceId), '已選之後不再提供效果');
     });
 
     suite.test('dayKeyOf：本地時間格式 YYYY-MM-DD（月日補零）', () => {

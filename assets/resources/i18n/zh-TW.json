@@ -5771,6 +5771,7 @@
   "life.street_event.silver": "銀兩 {0}",
   "life.street_event.friendship": "好感 {0}",
   "life.street_event.skill_exp": "技能經驗 +{0}",
+  "life.street_event.silver_short": "銀兩不足，這個選項暫時不能選。",
   "life.street_event.vendor_quarrel.line": "兩個賣包子的攤主為了搶同一個位子吵起來，一個說先來的，一個說嗓門大的先占。",
   "life.street_event.vendor_quarrel.a.label": "上前當和事佬",
   "life.street_event.vendor_quarrel.a.reply": "你講了幾句，兩人都覺得有理，各讓一步，還分了你一個包子。",
