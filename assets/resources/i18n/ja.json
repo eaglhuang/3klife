@@ -2655,6 +2655,7 @@
   "ui.result.desc.retreat": "自ら撤退した。本戦は敗北と判定する。",
   "ui.result.cause.general_defeat": "主将が倒れ、我が軍は潰走した。次こそは！",
   "ui.result.cause.fortress_victory": "敵の城砦を攻め落とし、大勝利を収めた！",
+  "ui.result.cause.fortress_stalemate": "双方の城砦が落ち、引き分けとなった。",
   "ui.result.cause.camp_victory": "敵の陣営を奪い、敵軍は戦わずして崩れた！",
   "ui.result.cause.auto_victory": "極速決戦：敵軍は潰走し、我が軍の大勝利！",
   "ui.result.cause.auto_defeat": "極速決戦：我が軍は持ちこたえられず、兵を退いた。",

@@ -2723,6 +2723,7 @@
   "ui.result.desc.retreat": "We withdrew on our own. This battle counts as a defeat.",
   "ui.result.cause.general_defeat": "Our commander fell and our army broke. We will try again!",
   "ui.result.cause.fortress_victory": "We broke the enemy fortress and won a decisive victory!",
+  "ui.result.cause.fortress_stalemate": "Both fortresses have fallen, and the battle ends in a stalemate.",
   "ui.result.cause.camp_victory": "We seized the enemy camp and the enemy fell apart without a fight!",
   "ui.result.cause.auto_victory": "Quick Battle: the enemy scattered and we won decisively!",
   "ui.result.cause.auto_defeat": "Quick Battle: our forces could not hold and withdrew.",
