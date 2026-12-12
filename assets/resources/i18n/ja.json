@@ -5797,7 +5797,7 @@
   "life.gift.title": "{0}への贈り物",
   "life.gift.empty": "贈れる物が倉庫にない",
   "life.gift.close": "閉じる",
-  "life.gift.gain": "好感 +{0}（現在 {1}）",
+  "life.gift.gain": "好感度 +{0}（現在 {1}）",
   "life.gift.fail.unknown": "これは贈り物にできない",
   "life.gift.fail.consume": "倉庫にもう残っていない",
   "life.market_sell.band.high": "今日は相場が高め",
