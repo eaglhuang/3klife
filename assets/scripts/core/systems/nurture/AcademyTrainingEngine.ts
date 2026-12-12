@@ -881,20 +881,26 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     state.trainStreakStat = target;
     state.trainStreakCount = streak;
     let breakthrough: IAcademyTrainFx['breakthrough'];
+    let totalGain = gain;
     if (!failed && state.breakthroughCount !== undefined) {
         const bondMax = bonds.reduce((m, b) => Math.max(m, b.after), 0);
         const seed = `${state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`}|bt|${state.currentTurn}`;
         const roll = rollBreakthrough({ mood: clampMood(state.mood), bondMax, sameStatStreak: streak }, seed);
         if (roll.triggered) {
-            const extraGain = addAcademyStatCapped(state.stats, target, applyBreakthroughGrowth(gain, roll) - gain);
+            // 多個加成只取最大、不相乘：頓悟的倍率只吃不含教官／彩圈加成的基礎收益，
+            // 最後取「彩圈加成後的收益」與「頓悟加倍後的收益」較大者
+            const plain = trainSuccessGain(state, target, trainBonusPct(state, result.statBonusPct, 0));
+            const boosted = Math.max(gain, applyBreakthroughGrowth(plain, roll));
+            const extraGain = addAcademyStatCapped(state.stats, target, boosted - gain);
             state.breakthroughCount += 1;
             breakthrough = { extraGain, lineIndex: state.currentTurn };
+            totalGain = gain + extraGain;
         }
     }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
         stat: target,
-        gain,
+        gain: totalGain,
         rainbow: !failed && station.rainbowCount > 0,
         rainbowCount: failed ? 0 : station.rainbowCount,
         mentorIds: station.mentors.map((m) => m.id),
