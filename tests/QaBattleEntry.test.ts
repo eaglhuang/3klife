@@ -29,6 +29,7 @@ import {
 } from '../assets/scripts/core/systems/QaBattleEntry';
 import { executeQaBattleEntry, type QaBattleEntryDeps } from '../assets/scripts/ui/scenes/QaBattleEntryRunner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const read = (rel: string): string => readFileSync(join(__dirname, '..', rel), 'utf8');
 const encounters = (JSON.parse(read('assets/resources/data/encounters.json')) as { encounters: EncounterConfig[] }).encounters;
 const generals = JSON.parse(read('assets/resources/data/generals.json')) as Array<{ id: string }>;
@@ -295,7 +296,7 @@ export function createQaBattleEntrySuite(): TestSuite {
         assert.contains(runner, 'await services().i18n.setLocale(locale)');
         assert.contains(runner, 'services().i18n.locale');
         // 大廳開場的載語系呼叫維持不變
-        assert.contains(read('assets/scripts/ui/scenes/LobbyScene.ts'), 'await services().i18n.setLocale(services().i18n.locale)');
+        assert.contains(readLobbySceneSources(), 'await services().i18n.setLocale(services().i18n.locale)');
     });
 
     return suite;

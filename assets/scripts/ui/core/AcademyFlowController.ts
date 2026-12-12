@@ -848,6 +848,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
+        // 出身天賦：額外技能提示數，加在第一個提示候選戰法上
+        const firstHint = admission.hintTacticIds?.[0];
+        if (firstHint && originTalent.perks.skillHintCount > 0) snap.academyHintCounts = { ...(snap.academyHintCounts ?? {}), [firstHint]: (snap.academyHintCounts?.[firstHint] ?? 0) + originTalent.perks.skillHintCount };
         if (this._courseBias && this.courseBiasAvailable()) snap.courseBiasStat = this._courseBias;
         const ancestors = this._ancestors as Set<string>;
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))

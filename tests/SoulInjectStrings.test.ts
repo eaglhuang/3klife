@@ -8,6 +8,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { SOUL_INJECT_REASON_I18N_KEY } from '../assets/scripts/core/systems/SoulInjectCandidates';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.resolve(__dirname, '..');
 const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
 const EXTRA_KEYS = ['ui.general.soul_inject.failed', 'ui.general.soul_inject.total_tp'];
@@ -40,7 +41,7 @@ export function createSoulInjectStringsSuite(): TestSuite {
     });
 
     suite.test('人物頁總 TP 標籤存在；寄宿後 LobbyScene 重讀名冊並刷新標籤', () => {
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('ensureDs3SideLabel(hostNode, TOTAL_TP_NODE_NAME'));
         assert.isTrue(lobby.includes('services().session.roster.find((g) => g.id === general.id)'));
     });

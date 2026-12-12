@@ -9,11 +9,11 @@
  */
 import { assert, TestSuite } from './TestRunner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 
 const ENTRY_SRC = 'assets/scripts/ui/life/cocos/LifeProtoEntry.ts';
-const LOBBY_SRC = 'assets/scripts/ui/scenes/LobbyScene.ts';
 const SCENE_SRC = 'assets/scripts/ui/life/cocos/LifeProtoScene.ts';
 const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
 
@@ -25,7 +25,7 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
     const suite = new TestSuite('LifeProtoEntryWiring (大廳生活入口接線 PROG-2-10472)');
 
     suite.test('大廳 LobbyScene 會安裝生活入口', () => {
-        assert.isTrue(read(LOBBY_SRC).includes('LifeProtoEntry.install(this.node)'), 'LobbyScene 未呼叫 LifeProtoEntry.install');
+        assert.isTrue(readLobbySceneSources().includes('LifeProtoEntry.install(this.node)'), 'LobbyScene 未呼叫 LifeProtoEntry.install');
     });
 
     suite.test('入口鈕不再受 ?lifeProto 旗標閘控（旗標只控制自動打開）', () => {

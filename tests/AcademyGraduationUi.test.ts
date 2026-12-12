@@ -101,6 +101,12 @@ async function shopController(points: number, grant: (id: string) => boolean = (
 export function createAcademyGraduationUiSuite(): TestSuite {
     const suite = new TestSuite('AcademyGraduationUi (學府結業結算 PROG-2-1956)');
 
+    suite.test('戰法庫 id 查不到名稱時不外露英文鍵', () => {
+        const t = academyGraduationTexts({ ...resultOf(), newTactics: ['tactic-insp-fire-attack'] } as never, {});
+        assert.isTrue(!t.academyGradTactics.includes('tactic-'), t.academyGradTactics);
+        assert.isTrue(t.academyGradTactics.includes('一門戰法'));
+    });
+
     suite.test('檢視文字：評級、總和、戰法名稱查表、特質退回 id', () => {
         const t = academyGraduationTexts(resultOf(), { tacticName: (id) => (id === 'TAC_A' ? '火攻' : undefined), generalName: '小曹' });
         assert.equals('學府結業　小曹', t.academyGradTitle);

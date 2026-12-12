@@ -11,6 +11,7 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import {
     CEREMONY_ACT_SECONDS,
     CEREMONY_MAX_TOTAL_SECONDS,
@@ -149,7 +150,7 @@ export function createYearEndCeremonyMountSuite(): TestSuite {
 
     // ── 擋輸入護欄（PROG-2-10054）：典禮宿主 YearEndCeremonyHost 帶 BlockInputEvents，
     //    只有「播放中／等玩家收下賞賜」才允許作用中；未播放、已關閉都必須 active=false，否則會擋住結算彈窗關閉鈕與底欄 ──
-    const lobbySrc = (): string => fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+    const lobbySrc = (): string => readLobbySceneSources();
     const methodBody = (src: string, signature: RegExp): string => {
         const start = src.search(signature);
         assert.isTrue(start >= 0, `找不到方法 ${signature}`);
