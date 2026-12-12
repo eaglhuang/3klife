@@ -1,8 +1,8 @@
 {
   "schema": "life-city-map.v1",
-  "cityId": "template_city",
-  "name": "範本城",
-  "province": "template",
+  "cityId": "luoyang",
+  "name": "洛陽",
+  "province": "sili",
   "skeletonId": "shared_city_skeleton",
   "overrides": {},
   "functionIndex": {},

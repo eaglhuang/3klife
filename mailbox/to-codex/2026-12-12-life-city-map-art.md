@@ -1,6 +1,6 @@
 # 城市地圖缺圖清單（一次一張，依優先順序）
 
-規格：1280x720 PNG，路徑 `assets/resources/life/scenes/<檔名>.png`，不畫人臉（可有遠景小剪影），風格同既有 mkt_inn。來源：`life-city-map.template_city.json` 中 status 為 preparing 者。之後會依城市規劃書重排，先做共用建築，各州特色先不要增補。
+規格：1280x720 PNG，路徑 `assets/resources/life/scenes/<檔名>.png`，不畫人臉（可有遠景小剪影），風格同既有 mkt_inn。來源：`life-city-map.luoyang.json` 中 status 為 preparing 者。之後會依城市規劃書重排，先做共用建築，各州特色先不要增補。
 
 ## 第一批（有技能掛著）
 1. mkt_story 說書攤：街角木台、驚堂木、聽眾背影、竹棚
