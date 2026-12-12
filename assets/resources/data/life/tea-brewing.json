@@ -414,5 +414,20 @@
       "TEABREW.comment.bad.29",
       "TEABREW.comment.bad.30"
     ]
+  },
+  "invite": {
+    "note": "請在場武將喝茶（PROG-2-11993）：好感基本值依茶的評等；對他的茶喜好（gift tag_tea 的等級）再乘係數。數值暫定。",
+    "tag": "tag_tea",
+    "friendship": {
+      "good": 4,
+      "ok": 2,
+      "bad": 1
+    },
+    "levelMul": {
+      "loved": 2,
+      "liked": 1.5,
+      "neutral": 1,
+      "disliked": 0.5
+    }
   }
 }
