@@ -16,6 +16,9 @@ import {
     type ApiCmdOptions, type ApiDeltaOp, type ApiEvent, type ApiReadModel, type ApiRequest, type ApiResult, type Unsubscribe,
 } from '../../../shared/api/ApiProtocol';
 import type { IApiClient } from '../../../shared/api/IApiClient';
+import { tierOf, isOutboxTier, type TierContext } from '../../../shared/api/CommandTier';
+import { RULE_VER } from '../../../shared/api/RuleVersion';
+import type { CommandRecord, SeedRef } from '../../../shared/api/ServerProtocol';
 
 export interface HandlerContext {
     request: ApiRequest;
@@ -31,6 +34,8 @@ export interface HandlerOutcome<T = unknown> {
     delta?: ApiDeltaOp[];
     /** rev 由 adapter 填；事件名稱見總綱 §5.6 */
     events?: Array<{ evt: string; data?: unknown }>;
+    /** 用到亂數的 B 級命令回報種子來源，寫進 CommandRecord（doc_spec_1609 §3） */
+    seedRef?: SeedRef;
 }
 
 export type CommandHandler = (args: Record<string, unknown>, ctx: HandlerContext) => Promise<HandlerOutcome> | HandlerOutcome;
@@ -41,6 +46,17 @@ export interface LocalApiAdapterOptions {
     initialRev?: number;
     /** 維護中旗標（E104）；回傳 true 時拒絕所有命令 */
     maintenance?: () => boolean;
+    /**
+     * B 級命令成功後交出一筆命令紀錄（doc_spec_1617 §3；PROG-2-11663）。
+     * 持久化 outbox 由 PROG-2-11662 接；不給就不產生紀錄（伺服器端的 PlayerAuthority 不給）。
+     */
+    onCommandRecord?: (record: CommandRecord) => void;
+    /** 目前配表版本，填進 CommandRecord.configVer；不給時填 'unknown' */
+    configVer?: () => string;
+    /** tierOf 查獎池、貨架貨幣用 */
+    tierContext?: TierContext;
+    /** 上次被伺服器確認的命令序號；下一筆紀錄從它 +1 */
+    lastRecordSeq?: number;
 }
 
 export class LocalApiAdapter implements IApiClient {
@@ -50,6 +66,10 @@ export class LocalApiAdapter implements IApiClient {
     private readonly _subscribers = new Map<string, Array<(e: ApiEvent) => void>>();
     private readonly _now: () => number;
     private readonly _maintenance: () => boolean;
+    private readonly _onRecord?: (record: CommandRecord) => void;
+    private readonly _configVer: () => string;
+    private readonly _tierContext: TierContext;
+    private _recordSeq: number;
     private _rev: number;
     private _serverTime = 0;
     private _reqSeq = 0;
@@ -60,6 +80,10 @@ export class LocalApiAdapter implements IApiClient {
         this._now = opts.now ?? (() => Date.now());
         this._maintenance = opts.maintenance ?? (() => false);
         this._rev = Math.max(0, Math.floor(opts.initialRev ?? 0));
+        this._onRecord = opts.onCommandRecord;
+        this._configVer = opts.configVer ?? (() => 'unknown');
+        this._tierContext = opts.tierContext ?? {};
+        this._recordSeq = Math.max(0, Math.floor(opts.lastRecordSeq ?? 0));
     }
 
     public get view(): ApiReadModel {
@@ -189,8 +213,27 @@ export class LocalApiAdapter implements IApiClient {
             ...(events.length > 0 ? { events } : {}),
         };
         if (meta.kind === 'cmd' && req.idemKey) this._idem.put(req.idemKey, ok, nowMs);
+        if (meta.kind === 'cmd' && req.idemKey) this._emitRecord(req, args, outcome, nowMs);
         for (const e of events) this._publish(e);
         return ok;
+    }
+
+    /** B 級命令成功（且不是冪等重送）才產生紀錄；A、C 級與查詢不產生 */
+    private _emitRecord(req: ApiRequest, args: Record<string, unknown>, outcome: HandlerOutcome, nowMs: number): void {
+        if (!this._onRecord || !req.idemKey) return;
+        if (!isOutboxTier(tierOf(req.cmd, args, this._tierContext))) return;
+        this._recordSeq += 1;
+        const record: CommandRecord = {
+            seq: this._recordSeq,
+            name: req.cmd,
+            args,
+            idemKey: req.idemKey,
+            configVer: this._configVer(),
+            ruleVer: RULE_VER,
+            clientTime: nowMs,
+            ...(outcome.seedRef ? { seedRef: outcome.seedRef } : {}),
+        };
+        try { this._onRecord(record); } catch { /* outbox 壞掉不影響命令結果；PROG-2-11662 負責重試 */ }
     }
 
     private _publish(e: ApiEvent): void {

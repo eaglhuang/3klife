@@ -1,0 +1,19 @@
+{
+  "name": "3klife-server-cf",
+  "private": true,
+  "version": "0.1.0",
+  "description": "3kLife Cloudflare Worker：PlayerAuthority（Durable Object）、D1、KV、R2（doc_spec_1617 SRV-09）",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dry-run": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --outdir dist"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.11.3",
+    "@cloudflare/workers-types": "5.20261210.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.173.1"
+  }
+}

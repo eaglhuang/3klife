@@ -2,7 +2,7 @@
  * AcademyFullRunSmoke2 — 學府整局純邏輯冒煙第二版（smoke2，12/10b 兩學年制）
  *
  * 與 AcademyFullRunSmoke（舊版，不動）分開：這一版專門釘住幾項玩家會直接感受到的規則：
- * 1. 期中目標總和 615（期中回合只判一次）
+ * 1. 期中目標總和 600（期中回合只判一次）
  * 2. 傳承爆發只在第 10、28 回合各一次
  * 3. 彩圈整局 6～10 次，且第 6 回合前至少 1 次
  * 4. 外出：每季最多一次、四去處輪用，並寫進外出紀錄
@@ -53,8 +53,8 @@ const SMOKE2_BOND = 40;
 const SMOKE2_START: Readonly<Record<AcademyStatKey, number>> = { str: 120, lea: 110, int: 130, pol: 100, cha: 115 };
 const SMOKE2_MAX_STEPS = 800;
 const RECUPERATE_BELOW_ENERGY = 40;
-/** 期中目標總和（使用者裁定 12/10：615） */
-const MIDTERM_TOTAL = 615;
+/** 期中目標總和（使用者裁定 12/12：600） */
+const MIDTERM_TOTAL = 600;
 /** 傳承爆發回合（12/11 使用者裁定：第 10、28 回合） */
 const BURST_TURNS: readonly number[] = [10, 28];
 /** 彩圈整局次數區間（12/10 規格：6～10） */
@@ -265,11 +265,11 @@ function generalFor(): GeneralConfig {
 export function createAcademyFullRunSmoke2Suite(): TestSuite {
     const suite = new TestSuite('AcademyFullRunSmoke2 (學府整局純邏輯冒煙第二版 smoke2)');
 
-    suite.test('期中目標判定：總和 615 達標、614 未達標（純判定式）', () => {
-        assert.equals(MIDTERM_TOTAL, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast, '期中目標總和應為 615');
+    suite.test('期中目標判定：總和 600 達標、599 未達標（純判定式）', () => {
+        assert.equals(MIDTERM_TOTAL, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast, '期中目標總和應為 600');
         const at = (total: number): Record<AcademyStatKey, number> => ({ str: total, lea: 0, int: 0, pol: 0, cha: 0 });
-        assert.isTrue(midtermGoalMet(at(MIDTERM_TOTAL)), '總和 615 應達標');
-        assert.isFalse(midtermGoalMet(at(MIDTERM_TOTAL - 1)), '總和 614 應未達標');
+        assert.isTrue(midtermGoalMet(at(MIDTERM_TOTAL)), '總和 600 應達標');
+        assert.isFalse(midtermGoalMet(at(MIDTERM_TOTAL - 1)), '總和 599 應未達標');
     });
 
     suite.test('期中考只觸發一次，在期中回合；達標與否與觸發時的五維總和一致', () => {
