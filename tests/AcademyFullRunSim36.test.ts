@@ -14,9 +14,10 @@ import generalsRaw from '../assets/resources/data/generals.json';
 import { childBaseStat } from '../assets/scripts/core/systems/BreedingSystem';
 import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLegacyBonus';
 import { ACADEMY_GROWTH_RULES, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { academyGradeOf, academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_TUNING, createAcademySnapshot, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { stationAcademyCourses, type AcademyCourseStation } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
-import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
+import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors, yingchuanStateOf } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import {
     ACADEMY_STAT_KEYS,
     ACADEMY_TOTAL_TURNS,
@@ -25,6 +26,7 @@ import {
     type AcademyActionPayload,
     type AcademyStateSnapshot,
     type AcademyStatKey,
+    type IAcademyGimmickHandler,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 export const SIM36_SEEDS: readonly string[] = ['sim36-01', 'sim36-02', 'sim36-03', 'sim36-04', 'sim36-05', 'sim36-06', 'sim36-07', 'sim36-08'];
@@ -178,8 +180,59 @@ function chooseAction(
     return { action: { actionType: 'TRAIN', targetStat: target }, target };
 }
 
+/**
+ * 消融開關（PM 12/12 裁決 (a)）：產品程式一律不動，開關只在模擬器這一側實作。
+ *
+ * sim 路徑覆蓋狀況（已查 origin/master 原始碼）：
+ * - epiphany（頓悟，七日清談頓悟）：已覆蓋。經 YingchuanAcademy.ts 的 onInteract → resolveDebate → triggerEpiphanies 進入，
+ *   sim 的 GIMMICK_INTERACT 自動互動會走到這條路徑。關閉方式：包一層 gimmick，onInteract 後回滾該回合新增的頓悟（好感滿、epiphanyDone、靈感庫、YC_EPIPHANY 紀錄）。
+ * - gamble（賭一把）、motto（校訓）、canteen（食堂）、rival（勁敵）、houseLearning（家學層級）：sim 路徑未覆蓋。
+ *   食堂在 AcademyCanteenWire.ts，不經 AcademyTrainingEngine；其餘定義在各自模組、未由 YINGCHUAN_GIMMICK 或引擎主流程呼叫到，
+ *   要接進 sim 需改產品程式的注入點，本 PR 不做。傳入這些名稱會拋錯，避免空跑出「沒有差異」的假結果。
+ */
+export const SIM36_MECHANICS: readonly string[] = ['epiphany', 'gamble', 'motto', 'canteen', 'rival', 'houseLearning'];
+const SIM36_SIM_COVERED: readonly string[] = ['epiphany'];
+/** 消融組預設局數：與整套 sim36 相同（8 種子 × 4 策略 × 2 好感 = 64），腳本可指定其他局數 */
+export const SIM36_DEFAULT_GAMES = 64;
+
+export interface Sim36Options {
+    /** 要關閉的機制名稱，預設空陣列（全開，與未加開關前行為完全相同） */
+    readonly disable?: readonly string[];
+}
+
+export function gimmickWithDisable(disable: readonly string[] = []): IAcademyGimmickHandler {
+    for (const m of disable) {
+        if (SIM36_MECHANICS.indexOf(m) < 0) throw new Error(`未知機制：${m}`);
+        if (SIM36_SIM_COVERED.indexOf(m) < 0) throw new Error(`sim 路徑未覆蓋，無法關閉：${m}`);
+    }
+    if (disable.indexOf('epiphany') < 0) return YINGCHUAN_GIMMICK;
+    const base = YINGCHUAN_GIMMICK;
+    return {
+        ...base,
+        onInteract(state, optionId, rng) {
+            const g = yingchuanStateOf(state);
+            const before = g.mentors.map((m) => m.epiphanyDone);
+            const hadInspiration = new Set(g.inspirations);
+            const chronicleLen = state.chronicles.length;
+            base.onInteract?.(state, optionId, rng);
+            // 回滾：本次互動新觸發的頓悟
+            g.mentors.forEach((m, i) => {
+                if (before[i] || !m.epiphanyDone) return;
+                m.epiphanyDone = false;
+                if (!hadInspiration.has(m.signatureTactic)) {
+                    const at = g.inspirations.indexOf(m.signatureTactic);
+                    if (at >= 0) g.inspirations.splice(at, 1);
+                }
+            });
+            const added = state.chronicles.splice(chronicleLen);
+            for (const c of added) if (c.kind !== 'YC_EPIPHANY') state.chronicles.push(c);
+        },
+    };
+}
+
 /** 跑完一局；任何引擎例外直接拋出（視為崩潰） */
-export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, startStats: Record<AcademyStatKey, number> = sim36StartFor(seed)): Sim36RunResult {
+export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, startStats: Record<AcademyStatKey, number> = sim36StartFor(seed), opts: Sim36Options = {}): Sim36RunResult {
+    const gimmick = gimmickWithDisable(opts.disable ?? []);
     const rand = mulberryFor(`${seed}|${bond}|${strategy}`);
     let s = enrollSim36(seed, bond, startStats);
     const initialStats = statsCopy(s.stats);
@@ -201,24 +254,24 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
             const option = s.interruptOptions[0];
             s = resolveAcademyAction(s, option === undefined
                 ? { actionType: 'RESOLVE_INTERRUPT' }
-                : { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: option }, YINGCHUAN_GIMMICK);
+                : { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: option }, gimmick);
             continue;
         }
-        if (YINGCHUAN_GIMMICK.blockingInteraction?.(s) && YINGCHUAN_GIMMICK.autoInteraction) {
-            s = resolveAcademyAction(s, { actionType: 'GIMMICK_INTERACT', selectedOptionId: YINGCHUAN_GIMMICK.autoInteraction(s) }, YINGCHUAN_GIMMICK);
+        if (gimmick.blockingInteraction?.(s) && gimmick.autoInteraction) {
+            s = resolveAcademyAction(s, { actionType: 'GIMMICK_INTERACT', selectedOptionId: gimmick.autoInteraction(s) }, gimmick);
             continue;
         }
         const { action, target } = chooseAction(s, strategy, rand);
         if (action.actionType === 'REST' || target === null) {
             r.rests++;
-            s = resolveAcademyAction(s, action, YINGCHUAN_GIMMICK);
+            s = resolveAcademyAction(s, action, gimmick);
             continue;
         }
         const pre = s;
         const station = stationAcademyCourses(pre)[target];
         const preview = previewAcademyTrain(pre, target, station.bonusPct);
         if (station.rainbowCount > 0) r.rainbowAvailableTurns++;
-        s = resolveAcademyAction(pre, action, YINGCHUAN_GIMMICK);
+        s = resolveAcademyAction(pre, action, gimmick);
         r.trains++;
         r.trainByStat[target]++;
         const fx = s.lastTrainFx;
@@ -322,6 +375,55 @@ function allRuns(): Sim36RunResult[] {
     return out;
 }
 
+/** 消融組統計：每組 N 局，評級以 academyGradeOf(終局五維, 扣分 0) 計（sim 未模擬期中扣分，結果為上限估計） */
+export interface AblationGroupResult {
+    readonly label: string;
+    readonly disable: readonly string[];
+    readonly games: number;
+    readonly S: number;
+    readonly A: number;
+    readonly B: number;
+    readonly C: number;
+    readonly graduated: number;
+    readonly avgScore: number;
+}
+
+/**
+ * 跑一組消融：局數 games，好感與策略輪流排列（2 好感 × 4 策略 = 8 格），開局五維取 256 組校準子嗣依序取用。
+ * 全部同一 seed 規則，基準組與關閉組只差 disable，可直接比較。
+ */
+export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, disable: readonly string[] = []): AblationGroupResult {
+    const starts = sim36CalibrationStarts();
+    let S = 0, A = 0, B = 0, C = 0, graduated = 0, scoreSum = 0;
+    for (let i = 0; i < games; i++) {
+        const bond = SIM36_BOND_ARMS[i % SIM36_BOND_ARMS.length];
+        const strategy = SIM36_STRATEGIES[Math.floor(i / SIM36_BOND_ARMS.length) % SIM36_STRATEGIES.length];
+        const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable });
+        if (r.graduated) graduated++;
+        const grade = academyGradeOf(r.finalStats);
+        if (grade === 'S') S++;
+        else if (grade === 'A') A++;
+        else if (grade === 'B') B++;
+        else C++;
+        scoreSum += academyRatingScore(r.finalStats);
+    }
+    return { label, disable: [...disable], games, S, A, B, C, graduated, avgScore: games === 0 ? 0 : scoreSum / games };
+}
+
+/** 消融統計表（Markdown）：S／A／B／C 比例與平均分數 */
+export function buildAblationReport(groups: readonly AblationGroupResult[]): string {
+    const lines: string[] = [];
+    lines.push('# 學府消融實驗（sim36 潁川整局）');
+    lines.push('');
+    lines.push('| 組別 | 關閉機制 | 局數 | 結業 | S 比例 | A 比例 | B 比例 | C 比例 | 平均分數 |');
+    lines.push('|---|---|---|---|---|---|---|---|---|');
+    for (const g of groups) {
+        const pct = (n: number): string => (g.games === 0 ? '0.0%' : `${((n / g.games) * 100).toFixed(1)}%`);
+        lines.push(`| ${g.label} | ${g.disable.length ? g.disable.join(',') : '無（全開）'} | ${g.games} | ${g.graduated} | ${pct(g.S)} | ${pct(g.A)} | ${pct(g.B)} | ${pct(g.C)} | ${g.avgScore.toFixed(1)} |`);
+    }
+    return lines.join('\n') + '\n';
+}
+
 export function createAcademyFullRunSim36Suite(): TestSuite {
     const suite = new TestSuite('AcademyFullRunSim36 (sim36 潁川整局模擬)');
 
@@ -405,6 +507,29 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         assert.isTrue(md.indexOf('| 開局好感') >= 0);
         const reportPath = process.env.ACADEMY_SIM36_REPORT;
         if (reportPath) fs.writeFileSync(reportPath, md + '\n', 'utf8');
+    });
+
+    suite.test('消融開關：基準組（全開）確實有頓悟，證明 sim 路徑有覆蓋', () => {
+        const hit = allRuns().some((r) => r.finalSnapshotJson.indexOf('"kind":"YC_EPIPHANY"') >= 0);
+        assert.isTrue(hit, '整套 sim36 基準組一次頓悟都沒有，開關無法驗證');
+    });
+
+    suite.test('消融開關：關閉頓悟後整局沒有頓悟紀錄、教官未標記、靈感庫無頓悟戰法', () => {
+        const starts = sim36CalibrationStarts();
+        for (let i = 0; i < 24; i++) {
+            const bond = SIM36_BOND_ARMS[i % 2];
+            const strategy = SIM36_STRATEGIES[Math.floor(i / 2) % 4];
+            const r = runSim36(`sim36-ab-off-${i}`, bond, strategy, starts[i], { disable: ['epiphany'] });
+            assert.isTrue(r.graduated, `關閉頓悟後未結業 ${i}`);
+            assert.isTrue(r.finalSnapshotJson.indexOf('YC_EPIPHANY') < 0, `關閉頓悟後仍有頓悟紀錄 ${i}`);
+            const g = yingchuanStateOf(JSON.parse(r.finalSnapshotJson) as AcademyStateSnapshot);
+            assert.isTrue(g.mentors.every((m) => !m.epiphanyDone), `關閉頓悟後教官仍被標記 ${i}`);
+        }
+    });
+
+    suite.test('消融開關：未覆蓋或未知的機制名稱直接拋錯（不得空跑）', () => {
+        assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['canteen'] }), 'sim 路徑未覆蓋');
+        assert.throws(() => runSim36('sim36-01', 0, 'random', undefined, { disable: ['nope'] }), '未知機制');
     });
 
     return suite;

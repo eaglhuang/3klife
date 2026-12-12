@@ -80,15 +80,26 @@ export function createAcademyEventChainSuite(): TestSuite {
         }
     });
 
-    suite.test('沒有存檔記錄時只出現各連鎖第 1 段，且季節要符合', () => {
+    suite.test('沒有存檔記錄時只出現各連鎖第 1 段，且季節要符合（前置事件都已發生）', () => {
+        const allPrereqs = CHAINS.flatMap((c) => c.prerequisiteEventIds ?? []);
         const firstSeasons = CHAINS.map((c) => c.segments[0].season);
         for (let s = 0; s < 4; s++) {
-            const got = availableAcademyChainEvents([], s).map((e) => e.chainId);
+            const got = availableAcademyChainEvents([], s, allPrereqs).map((e) => e.chainId);
             const want = CHAINS.filter((c, i) => firstSeasons[i] === s).map((c) => c.id);
             assert.equals(want.join(','), got.join(','));
         }
     });
 
+    suite.test('有前置事件的連鎖：前置未發生前整條不開頭，發生後同季才出現', () => {
+        for (const chain of CHAINS.filter((c) => (c.prerequisiteEventIds ?? []).length > 0)) {
+            const first = chain.segments[0];
+            const sameSeason = first.season;
+            assert.isTrue(!availableAcademyChainEvents([], sameSeason).some((e) => e.chainId === chain.id), `${chain.id} 前置未發生不該出`);
+            assert.isTrue(!availableAcademyChainEvents([], sameSeason, ['SE_NOT_HAPPENED']).some((e) => e.chainId === chain.id), `${chain.id} 無關事件不該出`);
+            const met = availableAcademyChainEvents([], sameSeason, chain.prerequisiteEventIds);
+            assert.equals(first.id, met.find((e) => e.chainId === chain.id)!.id, `${chain.id} 前置發生後應開頭`);
+        }
+    });
     suite.test('春天救貓、秋天貓帶同伴回來：第 2 段要等到秋季且隔足季數', () => {
         const done = [{ segmentId: 'CAT_1', seasonIndex: 0 }];
         assert.isTrue(!availableAcademyChainEvents(done, 1).some((e) => e.id === 'CAT_2'), '夏季不該出');
