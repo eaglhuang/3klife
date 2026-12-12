@@ -1197,7 +1197,7 @@ function applyMidtermGoal(state: AcademyStateSnapshot): void {
 }
 
 /** 季事件選項結算：屬性依 statDelta（受上限約束）、心情依 moodDelta */
-function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string): void {
+function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string, rng: IDeterministicRng): void {
     const segment = findAcademyChainSegment(state.seasonEventPending);
     if (segment) {
         const choice = segment.options.find((o) => o.id === optionId);
@@ -1215,11 +1215,14 @@ function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string): 
     const event = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === state.seasonEventPending);
     const option = event?.options.find((o) => o.id === optionId);
     if (!event || !option) throw new AcademyActionError(`季事件 ${state.seasonEventPending} 找不到選項 ${optionId}`);
+    // 賭注選項：依機率決定套成功（option 本身的數值）或失敗結果；同種子同回合結果固定，防 SL
+    const failed = option.gamble !== undefined && !rng.chance(option.gamble.successPercent, 100, `season-gamble-${state.currentTurn}`);
+    const effect = failed && option.gamble ? option.gamble.failure : option;
     for (const key of ACADEMY_STAT_KEYS) {
-        const delta = option.statDelta[key] ?? 0;
+        const delta = effect.statDelta[key] ?? 0;
         if (delta) addAcademyStatCapped(state.stats, key, delta);
     }
-    state.mood = clampMood(clampMood(state.mood) + option.moodDelta);
+    state.mood = clampMood(clampMood(state.mood) + effect.moodDelta);
     state.seasonEventDoneIds = [...(state.seasonEventDoneIds ?? []), event.id];
     state.seasonEventPending = null;
     state.chronicles.push({ turn: state.currentTurn, kind: 'SEASON_EVENT', title: academyChronicleTitleKey('SEASON_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [event.title, option.label], highlightScore: 1 });
@@ -1355,7 +1358,7 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
         state.graduated = true;
         state.chronicles.push({ turn: state.currentTurn, kind: 'GRADUATION', title: academyChronicleTitleKey('GRADUATION'), description: academyChronicleDescKey('graduation'), highlightScore: 2 });
     }
-    if (kind === 'SEASON_EVENT') applySeasonEventOption(state, optionId);
+    if (kind === 'SEASON_EVENT') applySeasonEventOption(state, optionId, rng);
     if (kind === 'SCHOOL_EVENT') applySchoolEventOption(state, optionId);
     if (kind === 'GAMBLE_EVENT') applyGambleOption(state, optionId);
     if (kind === 'RESONANCE') {
