@@ -1,0 +1,138 @@
+{
+  "task": "PROG-2-12194",
+  "requests": [
+    {
+      "key": "world.map.title",
+      "zhTW": "天下大地圖",
+      "screen": "world_map",
+      "maxWidth": 10,
+      "note": "大地圖標題（疊層頂部）。"
+    },
+    {
+      "key": "world.map.close",
+      "zhTW": "關閉",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "大地圖關閉鈕。"
+    },
+    {
+      "key": "world.map.owner.none",
+      "zhTW": "無主",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "城市資訊卡：沒有持有勢力時。"
+    },
+    {
+      "key": "world.map.card.owner",
+      "zhTW": "持有",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "城市資訊卡欄位名，後接「：」與勢力名。"
+    },
+    {
+      "key": "world.map.card.province",
+      "zhTW": "州",
+      "screen": "world_map",
+      "maxWidth": 2,
+      "note": "城市資訊卡欄位名，後接「：」與州名。"
+    },
+    {
+      "key": "world.map.anim.duelSeal",
+      "zhTW": "戰",
+      "screen": "world_map",
+      "maxWidth": 2,
+      "note": "交戰動畫的字章（一個字）。"
+    },
+    {
+      "key": "world.province.sili",
+      "zhTW": "司隸",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.yu",
+      "zhTW": "豫州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.yan",
+      "zhTW": "兗州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.xu",
+      "zhTW": "徐州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.qing",
+      "zhTW": "青州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.ji",
+      "zhTW": "冀州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.you",
+      "zhTW": "幽州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.bing",
+      "zhTW": "并州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.liang",
+      "zhTW": "涼州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.jing",
+      "zhTW": "荊州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.yang",
+      "zhTW": "揚州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.yi",
+      "zhTW": "益州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    },
+    {
+      "key": "world.province.jiao",
+      "zhTW": "交州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "州名（資訊卡）。遊戲內名稱已在 han13-provinces.json；此為翻譯用鍵。"
+    }
+  ]
+}
