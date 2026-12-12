@@ -46,7 +46,7 @@ export function duelCardLayout(realPerDesign: number): DuelCardLayout {
   return { cardHeight, buttonHeight, buttonY: -cardHeight / 2 + BTN_BOTTOM_GAP + buttonHeight / 2, shift: extra / 2 };
 }
 
-function screenPerDesign(): number {
+export function screenPerDesign(): number {
   const frame = view?.getFrameSize?.();
   const design = view?.getDesignResolutionSize?.();
   if (!frame || !design || !(design.width > 0) || !(design.height > 0)) return 0;

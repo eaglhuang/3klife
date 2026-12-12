@@ -52,10 +52,9 @@ export function createUnitGroundShadowModelSuite(): TestSuite {
     assert.equals(90, groundShadowAlphaByte(5));
   });
 
-  suite.test('陰影節點存在：武將與士兵的接地陰影都在建立時登記', () => {
+  suite.test('陰影節點存在：武將接地陰影在建立時登記', () => {
     const src = readFileSync(join(__dirname, '../assets/scripts/battle/views/UnitRenderer.ts'), 'utf8');
     assert.isTrue(src.includes('this.registerGroundShadow(`general:${faction}`'));
-    assert.isTrue(src.includes('this.registerGroundShadow(unit.id, view.worldNode'));
   });
 
   suite.test('陰影跟隨單位：每幀依 root 離地高度縮放子陰影', () => {

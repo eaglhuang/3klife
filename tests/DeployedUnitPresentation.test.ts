@@ -6,11 +6,10 @@ const { UnitRenderer } = require('../assets/scripts/battle/views/UnitRenderer');
 import { DeployMoveGate } from '../assets/scripts/battle/shared/DeployMoveGate';
 export function createDeployedUnitPresentationSuite(): TestSuite {
  const suite = new TestSuite('DeployedUnitPresentation');
- suite.test('主將化身不再略過顯示而留下小兵方塊，會建立主將棋子', async () => {
-   let built=0;
-   await UnitRenderer.prototype['ensureTroopFormation'].call({isGeneralAvatarUnit:()=>true,
-     ensureGeneralPawn:()=>{built++;}} as any,{}, {id:'player-general-xiahou-dun'});
-   assert.equals(1,built);
+ suite.test('主將化身沒有 Spine 時走 Q 版替身，不再建立 3D 棋子', () => {
+   const src=readFileSync(join(__dirname,'../assets/scripts/battle/views/UnitRenderer.ts'),'utf8');
+   assert.contains(src,"this.placeholders.sync(unitId, isGeneral ? 'general' : 'troop'");
+   assert.isTrue(!src.includes('ensureGeneralPawn'),'3D 戰術棋子已移除');
  });
  suite.test('名牌走引擎3D→UI轉換並加高度，不把3D深度交給UI相機', () => {
    let input:any=null, placed:any=null;
@@ -25,13 +24,13 @@ export function createDeployedUnitPresentationSuite(): TestSuite {
    const start=src.indexOf('private createUnitView('),end=src.indexOf('private updateUnitView(',start);
    const create=src.slice(start,end);
    const positionAt = create.indexOf('worldNode.setWorldPosition(initialPosition)');
-   const loadAt = create.indexOf('void this.ensureTroopFormation');
+   const loadAt = create.indexOf('void this.placeholders.preload');
    assert.isTrue(positionAt >= 0 && loadAt >= 0 && positionAt < loadAt);
  });
- suite.test('缺專屬美術使用可辨識棋子與真實姓名，沒有借用其他角色模型', () => {
+ suite.test('缺專屬美術用 Q 版替身，名牌是真實姓名，沒有借用其他角色模型', () => {
    const src=readFileSync(join(__dirname,'../assets/scripts/battle/views/UnitRenderer.ts'),'utf8');
-   assert.contains(src,"name: 'GeneralPawnHead'");assert.contains(src,'primitives.cylinder(0.16, 0.27, 0.44');
-   assert.isTrue(!src.includes('（主將棋子）'), '名牌不可顯示開發用「（主將棋子）」字樣');assert.contains(src,'view.usingGeneralPawn');
+   assert.isTrue(!src.includes('GeneralPawn') && !src.includes('（主將棋子）') && !src.includes('（戰術棋子）') && !src.includes('（模型載入中）'),'不可有開發用 3D 棋子字樣');
+   assert.contains(src,"this.placeholders.sync(id, 'general'");
  });
  suite.test('小兵一回合連走三格：三個事件同瞬間到達，起點仍是原格、終點是第三格', () => {
    const cellPos = (d:number) => ({x:0,y:0,z:d*2,clone(){return {...this};}});

@@ -33,6 +33,7 @@
     "GRADSCR",
     "BTLSIGHT",
     "ACADSUPPORT",
+    "ACADBONDCHAIN",
     "ACADI18N",
     "LORDPANEL",
     "TUTGOAL",
@@ -57,6 +58,7 @@
     "ACADORIGIN",
     "ACADAMIRECAP",
     "ACADREPLAY",
-    "HOUSEUI"
+    "HOUSEUI",
+    "ACADHIDDEN"
   ]
 }
