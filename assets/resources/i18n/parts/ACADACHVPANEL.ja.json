@@ -1,0 +1,7 @@
+{
+  "ui.academy.achv.panel.title": "学府成就図鑑",
+  "ui.academy.achv.panel.unlocked": "解除済み（{0}）",
+  "ui.academy.achv.panel.locked": "まだ未入手（{0}）",
+  "ui.academy.achv.panel.progress": "進捗 {0} / {1}",
+  "ui.academy.achv.panel.empty": "まだ空っぽだ。もっと本を読もう。"
+}
