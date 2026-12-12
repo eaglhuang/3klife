@@ -12,6 +12,7 @@ import { scoreScenes } from '../assets/scripts/core/life/LifeSceneChooser';
 import { giftTasteOf } from '../assets/scripts/core/systems/GiftWorkAffection';
 import { GiftReactionService } from '../assets/scripts/core/dialogue/GiftReactionService';
 import type { LifeData, LifeGeneralState } from '../assets/scripts/core/life/types';
+import { LIFE_GENERAL_PREFS } from '../assets/scripts/core/life/GeneralPrefsLoader';
 
 const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const read = (n: string) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, n), 'utf8'));
@@ -120,6 +121,27 @@ export function createGeneralPrefsWireSuite(): TestSuite {
             assert.equals(sig(run(nightProfile, seq)), sig(run({ ...withPrefs('night'), profiles: dayData.profiles }, seq)), `night 等同夜貓表（時段 ${seq}）`);
         }
         assert.isTrue(base === 'day' || base === 'night');
+    });
+
+    suite.test('LifeData 讀入 general-prefs 後，早起型與夜貓型作息不同（PROG-2-12111）', () => {
+        // 早起型 zhuge_liang、夜貓型 zhang_fei；兩人 life-profile 都改成同一份預設（作息 day），差異只能來自喜好表
+        const early = 'zhuge_liang', night = 'zhang_fei';
+        const dayFor = (id: string): LifeData['profiles'] => ({
+            ...lifeData.profiles,
+            generals: { ...lifeData.profiles.generals, [id]: { ...lifeData.profiles.defaults } },
+        });
+        const schedule = (id: string, prefs: GeneralPrefsTable | undefined): string[] => {
+            const data: LifeData = { ...lifeData, profiles: dayFor(id), prefs };
+            const state: LifeGeneralState = { generalId: id, faction: 'shu' };
+            return [0, 1, 2, 3, 4, 5, 6].map((seq) => JSON.stringify(scoreScenes({ data, state, quarter: 1, slotSeq: seq })));
+        };
+        assert.equals(JSON.stringify(schedule(early, undefined)), JSON.stringify(schedule(night, undefined)), '沒有喜好表時兩人作息應相同');
+        assert.equals(LIFE_GENERAL_PREFS[early].chronotype, 'early');
+        assert.equals(LIFE_GENERAL_PREFS[night].chronotype, 'night');
+        const earlyWithPrefs = schedule(early, LIFE_GENERAL_PREFS);
+        const nightWithPrefs = schedule(night, LIFE_GENERAL_PREFS);
+        assert.isTrue(JSON.stringify(earlyWithPrefs) !== JSON.stringify(nightWithPrefs), '讀入喜好表後早起型與夜貓型排程應不同');
+        assert.isTrue(JSON.stringify(earlyWithPrefs) !== JSON.stringify(schedule(early, undefined)), '早起型有喜好表後應與沒有時不同');
     });
 
     return suite;

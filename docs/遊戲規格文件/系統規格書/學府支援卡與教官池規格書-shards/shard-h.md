@@ -266,6 +266,15 @@
 
 依賴順序：SUP-1 → SUP-2／SUP-3／SUP-4 → SUP-5 → SUP-6 → SUP-7；SUP-5 → SUP-8、SUP-9；SUP-1 → SUP-10 → SUP-11。
 
+## 24A. 支援卡羈絆事件鏈（12/12，PROG-2-12142，PM 已核准；功能旗標預設關閉）
+
+- 資料：`assets/resources/data/academy-support-bond-chains.json`。`enabled: false`；`levelThresholds: [20, 50, 80]`，羈絆點數達門檻即為等級 1～3；每張卡一條鏈，每段有 `eventId`、`level`、`titleKey`、`bodyKey`、`statGain`（五維加成）、`bondGain`。
+- 邏輯：`core/systems/nurture/AcademySupportBondChain.ts`（純函式、不依賴 cc）。`bondLevelOf` 點數換等級；`nextBondEvent` 回傳某張卡現在可播的下一段；`listDueBondEvents` 批次列出一組卡各自可播的下一段。
+- 規則：第 n 段需要等級 n，且前一段已看過（連續事件，不跳段）；已看過的不重播；旗標關閉或該卡沒有鏈時一律回傳空。
+- 首批 3 張卡各 3 段：司馬徽、諸葛亮、趙雲。文案在四語分檔 `i18n/parts/ACADBONDCHAIN.*.json`（鍵 `ui.academy.bondchain.<卡>.<段>.title／body`）。
+- 尚未接線：各卡羈絆點數與已看事件 id 的存檔欄位、何時彈事件、套用 `statGain`／`bondGain`，交給學府流程接線者；開旗標前須先接線。
+- 後續延伸（未做）：兩張卡同時滿羈絆的合作事件、羈絆結局寫進武將台詞庫、借用卡的「借用羈絆」累積；其餘 22 張卡的事件鏈。
+
 ## 25. 待使用者決定
 
 | # | 題目 | 推薦 | 說明 |

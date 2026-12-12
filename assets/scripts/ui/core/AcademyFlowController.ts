@@ -1171,6 +1171,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             let next: AcademyStateSnapshot;
             try {
                 next = this._manager.commit(action);
+                // 剛處理完打斷彈窗的同一回合不再彈阿米導覽，避免彈窗接連出現（新手 #7）
+                if (action.actionType === 'RESOLVE_INTERRUPT') this._guideDismissTurn = next.currentTurn;
                 // 勁敵這場贏了：把回合記進快照（結業成就的勁敵勝場計數來源），同一筆紀錄一起落盤
                 const recorded = withRivalWinRecorded(next, rivalResultOf(before.committed, next));
                 if (recorded !== next) {

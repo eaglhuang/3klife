@@ -25,6 +25,7 @@ import profileJson from '../../../../resources/data/life-profile.json';
 import factorsJson from '../../../../resources/data/life-factors.json';
 import scenesJson from '../../../../resources/data/life-scenes.json';
 import rosterJson from '../../../../resources/data/life-roster.json';
+import { LIFE_GENERAL_PREFS } from '../../../core/life/GeneralPrefsLoader';
 import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
 import type { ActorHandle, QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
@@ -337,6 +338,7 @@ export class LifeProtoScene extends Component {
             roster: this.opts.roster
                 ? { schema: 'life-roster.v1', includeKinds: ['retainer', 'visitor'], generals: this.opts.roster.lifeRoster }
                 : rosterJson as unknown as LifeData['roster'],
+            prefs: LIFE_GENERAL_PREFS,
         }, cfg.venues);
         this.states = defaultStatesFromRoster(this.lifeData);
         this.quarter = cfg.clock.startQuarter;

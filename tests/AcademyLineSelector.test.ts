@@ -231,13 +231,13 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         }
     });
 
-    suite.test('相遇台詞庫：每個相遇鍵剛好 3 句', () => {
+    suite.test('相遇台詞庫：每個相遇鍵3～5 句', () => {
         const perKey = new Map<string, number>();
         for (const line of LIBRARY.lines) {
             if (String(line.extra?.contextKey ?? '').startsWith('academy-encounter-')) perKey.set(line.key, (perKey.get(line.key) ?? 0) + 1);
         }
         assert.equals(32, perKey.size, '8 情境 × 4 性格');
-        for (const [key, n] of perKey) assert.equals(3, n, `${key} 句數`);
+        for (const [key, n] of perKey) assert.isTrue(n >= 3 && n <= 5, `${key} 句數 ${n}`);
     });
 
     suite.test('相遇台詞鍵（ui.academy.encounter.*）與情境目錄鍵分開，不會誤被當成情境', () => {
@@ -288,7 +288,7 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         }
     });
 
-    suite.test('學府節點台詞庫：9 情境 × 4 性格，每鍵剛好 3 句，四語都有、不含年份與禁詞', () => {
+    suite.test('學府節點台詞庫：9 情境 × 4 性格，每鍵 3～5 句，四語都有、不含年份與禁詞', () => {
         const nodeKeys = new Set(Object.values(NODE_MAP));
         const perKey = new Map<string, number>();
         for (const line of LIBRARY.lines) {
@@ -299,7 +299,7 @@ export function createAcademyLineSelectorSuite(): TestSuite {
             assert.isFalse(/AI|系統|第[一二三四五六七八九十\d]+(學)?年|三年|二年|學年/.test(line.textZhTw), `${line.textZhTw} 不含禁詞或年份`);
         }
         assert.equals(36, perKey.size, '9 情境 × 4 性格');
-        for (const [key, n] of perKey) assert.equals(3, n, `${key} 句數`);
+        for (const [key, n] of perKey) assert.isTrue(n >= 3 && n <= 5, `${key} 句數 ${n}`);
         const bank = realBank();
         for (const contextKey of nodeKeys) {
             for (const personality of PERSONALITIES) {

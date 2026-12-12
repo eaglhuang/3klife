@@ -16,6 +16,9 @@ import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLega
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_TUNING, createAcademySnapshot, isAcademyMidtermMissed, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import aptitudeJson from '../assets/resources/data/academy-aptitude.json';
+import { applyOriginTalent } from '../assets/scripts/core/systems/nurture/AcademyOriginTalent';
+import { CHALLENGE_AFFIX_CONFIG, challengeTotals } from '../assets/scripts/core/systems/nurture/AcademyChallengeAffix';
 import { resolveRivalExam } from '../assets/scripts/core/systems/nurture/AcademyRival';
 import { BOND_HARD_MAX } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
 import {
@@ -197,10 +200,11 @@ function mulberryFor(seed: string): () => number {
     };
 }
 
-function enrollSim36(seed: string, bond: number, startStats: Record<AcademyStatKey, number>, extraBond = 0): AcademyStateSnapshot {
+function enrollSim36(seed: string, bond: number, startStats: Record<AcademyStatKey, number>, extraBond = 0, opt: { origin?: string | null } = {}): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: 'clan-sim36', childId: 'child-sim36', academyId: AcademyId.YINGCHUAN,
         admissionTurn: 1, initialStats: { ...startStats }, controlMode: AcademyControlMode.MANUAL,
+        ...(opt.origin !== undefined ? { childOrigin: opt.origin } : {}),
     }, YINGCHUAN_GIMMICK);
     const defs = SIM36_MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: Math.min(BOND_HARD_MAX, bond + extraBond) }));
     return assignYingchuanMentors(base, defs);
@@ -274,6 +278,19 @@ export interface Sim36Options {
     readonly full?: boolean;
     /** 第幾屆再入學（0＝新生，預設 0）；家學層級由前 cohort 屆結業累積，解鎖 mentor.carry 後把上屆教官羈絆乘衰減值加進開局好感 */
     readonly cohort?: number;
+    /** 出身（biological／orphan／reborn）：套用 AcademyOriginTalent 的開局五維加減並寫進快照 childOrigin；預設不設＝與舊行為相同。出身的 perks（因子過關率、傳承爆發）本 sim 不含。 */
+    readonly origin?: string | null;
+    /**
+     * 挑戰詞綴：給 id 陣列＝把 flag 在 sim 內開啟（不改產品 json）並套用這些詞綴；空陣列或不給＝關。
+     * sim 側只近似套用：課程成長%（strategy＝智政魅、martial＝武統）、疲勞%（訓練精力多扣）、休息回復%、輔助停用（教官好感歸零）；
+     * 受傷率與賭一把成功率未接（引擎沒有對應注入點）。
+     */
+    readonly challenge?: readonly string[];
+    /**
+     * 適性 flag（academy-aptitude.json 的 enabled）：true／false＝這一局暫時強制開／關（跑完還原，不改檔案）；
+     * 不給＝照產品目前的旗標（master 預設關）。
+     */
+    readonly aptitude?: boolean;
 }
 
 function mechOn(opts: Sim36Options, name: string): boolean {
@@ -312,6 +329,14 @@ export function gimmickWithDisable(disable: readonly string[] = []): IAcademyGim
 
 /** 跑完一局；任何引擎例外直接拋出（視為崩潰） */
 export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, startStats: Record<AcademyStatKey, number> = sim36StartFor(seed), opts: Sim36Options = {}): Sim36RunResult {
+    if (opts.aptitude === undefined) return runSim36Body(seed, bond, strategy, startStats, opts);
+    const flags = aptitudeJson as unknown as { enabled?: boolean };
+    const prev = flags.enabled;
+    flags.enabled = opts.aptitude;
+    try { return runSim36Body(seed, bond, strategy, startStats, opts); } finally { flags.enabled = prev; }
+}
+
+function runSim36Body(seed: string, bond: number, strategy: Sim36Strategy, startStats: Record<AcademyStatKey, number>, opts: Sim36Options): Sim36RunResult {
     const gimmick = gimmickWithDisable(opts.disable ?? []);
     const rand = mulberryFor(`${seed}|${bond}|${strategy}`);
     // 家學：前 cohort 屆結業累積點數與師恩；解鎖 mentor.carry 才有跨屆羈絆
@@ -328,7 +353,10 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         houseLevel = houseLearningLevel(hs);
         if (isHouseLearningUnlocked(hs, 'mentor.carry')) carry = Math.floor((bonds.m * ACADEMY_HOUSE_LEARNING_CONFIG.mentorDecayPct) / 100);
     }
-    let s = enrollSim36(seed, bond, startStats, carry);
+    const affixCfg = { ...CHALLENGE_AFFIX_CONFIG, enabled: true };
+    const cx = (opts.challenge ?? []).length > 0 ? challengeTotals(opts.challenge as readonly string[], affixCfg) : null;
+    const originStats = opts.origin ? applyOriginTalent(startStats, opts.origin).stats : startStats;
+    let s = enrollSim36(seed, bond, originStats, cx && cx.supportDisabled ? 0 : carry, { origin: opts.origin });
     const initialStats = statsCopy(s.stats);
     const r: Sim36RunResult = {
         seed, bond, strategy, graduated: false, steps: 0, initialStats, finalStats: initialStats,
@@ -350,6 +378,21 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
     const afterAction = (pre: AcademyStateSnapshot, post: AcademyStateSnapshot, target: AcademyStatKey | null, gain: number): AcademyStateSnapshot => {
         let n = post;
         const eMax = n.energyMax ?? 100;
+        if (cx) {
+            if (target !== null && gain > 0) {
+                const cat = target === 'int' || target === 'pol' ? cx.courseGainPct.strategy : target === 'cha' ? cx.courseGainPct.life : cx.courseGainPct.martial;
+                const extra = Math.trunc((gain * cat) / 100);
+                n = addStatPoints(n, target, extra);
+            }
+            if (target !== null && cx.fatigueGainPct !== 0) {
+                const spent = Math.max(0, pre.energy - post.energy);
+                n = { ...n, energy: Math.max(0, Math.min(eMax, n.energy - Math.round((spent * cx.fatigueGainPct) / 100))) };
+            }
+            if (target === null && cx.restRecoveryPct !== 0) {
+                const rec = Math.max(0, post.energy - pre.energy);
+                n = { ...n, energy: Math.max(0, Math.min(eMax, n.energy + Math.round((rec * cx.restRecoveryPct) / 100))) };
+            }
+        }
         if (motto) {
             if (target !== null && gain > 0) {
                 const pct = SIM36_WEN_STATS.indexOf(target) >= 0 ? motto.modifiers.wenTrainPct : motto.modifiers.wuTrainPct;
@@ -550,14 +593,14 @@ export interface AblationGroupResult {
  * 跑一組消融：局數 games，好感與策略輪流排列（2 好感 × 4 策略 = 8 格），開局五維取 256 組校準子嗣依序取用。
  * 全部同一 seed 規則，基準組與關閉組只差 disable，可直接比較。
  */
-export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, disable: readonly string[] = [], only?: Sim36Strategy): AblationGroupResult {
+export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, disable: readonly string[] = [], only?: Sim36Strategy, extra: Pick<Sim36Options, 'origin' | 'challenge' | 'aptitude'> = {}): AblationGroupResult {
     const starts = sim36CalibrationStarts();
     let S = 0, A = 0, B = 0, C = 0, graduated = 0, scoreSum = 0;
     const scores: number[] = [];
     for (let i = 0; i < games; i++) {
         const bond = SIM36_BOND_ARMS[i % SIM36_BOND_ARMS.length];
         const strategy = only ?? SIM36_STRATEGIES[Math.floor(i / SIM36_BOND_ARMS.length) % SIM36_STRATEGIES.length];
-        const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable, full: true, cohort: i % 6 });
+        const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable, full: true, cohort: i % 6, ...extra });
         if (r.graduated) graduated++;
         // 期中未達扣分：關閉 midtermPenalty 時視為不扣
         const deduction = disable.indexOf('midtermPenalty') >= 0 ? 0 : midtermMissRatingDeduction(r.midtermMissed);
@@ -770,5 +813,25 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         assert.isTrue(third.graduated, '第 3 屆要能結業');
     });
 
+    suite.test('出身／挑戰詞綴／適性參數：預設不變；出身改開局五維；詞綴 flag 在 sim 內可開；適性可關', () => {
+        const base = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true });
+        const same = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true, challenge: [] });
+        assert.equals(base.finalSnapshotJson, same.finalSnapshotJson, '空詞綴＝預設');
+        const orphan = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true, origin: 'orphan' });
+        assert.equals(orphan.initialStats.pol, base.initialStats.pol + 2, 'orphan 政治 +2');
+        assert.equals(orphan.initialStats.int, base.initialStats.int - 1, 'orphan 智力 -1');
+        const slow = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true, challenge: ['cx_slow_starter'] });
+        assert.isTrue(slow.graduated, '詞綴局可結業');
+        const sum = (r: Sim36RunResult): number => ACADEMY_STAT_KEYS.reduce((t, k) => t + r.finalStats[k], 0);
+        assert.isTrue(sum(slow) <= sum(base), '成長 -25% 不會比預設高');
+        const flagOff = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true, aptitude: false });
+        const flagOn = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true, aptitude: true });
+        assert.isTrue(flagOff.graduated && flagOn.graduated, '開關適性都可結業');
+        assert.isTrue(flagOff.finalSnapshotJson !== flagOn.finalSnapshotJson, '適性開關要真的改變結果');
+        const after = runSim36(SIM36_SEEDS[0], 0, 'specialty', undefined, { full: true });
+        assert.equals(after.finalSnapshotJson, base.finalSnapshotJson, '跑完旗標要還原');
+        const grp = runAblationGroup('wire', 6, [], 'casual', { origin: 'reborn', challenge: ['cx_lone_wolf'], aptitude: true });
+        assert.equals(grp.graduated, 6, '三項參數同開 6 局全結業');
+    });
     return suite;
 }

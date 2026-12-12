@@ -1320,7 +1320,8 @@ export class LobbyScene extends Component {
             this._mountNotice.markFailed(id);
             UCUFLogger.error(LogCategory.UI, `[LobbyScene] 背景面板 ${id} 掛載失敗，已略過`, error);
         });
-        this._mountNotice.finish();
+        // 背景掛載途中離開大廳時節點已銷毀，不再收尾提示
+        if (this.node?.isValid) this._mountNotice.finish();
         if (scheduler.cancelled || !this.node?.isValid) return;
         if (ownsProgress()) SceneLoadProgress.complete();
         this._keepOpeningOnTop();
@@ -1820,10 +1821,8 @@ export class LobbyScene extends Component {
                 return result;
             },
             dismissComingOfAge: () => services().session.dismissComingOfAge(),
-            openAcademy: (childId) => {
-                this._openNurtureFlow();
-                void this._nurtureFlow?.recommendAncestorDeck(childId).then(() => { this._refreshNurtureFlow(); });
-            },
+            // 「送入學府」要開學府（含年齡守門），不是血脈命鏡培育；預選該子嗣日後再加
+            openAcademy: () => { this._openAcademyFlow(); },
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
         });
         await popup.mount();
