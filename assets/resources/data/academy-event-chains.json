@@ -393,6 +393,262 @@
           ]
         }
       ]
+    },
+    {
+      "id": "HERB",
+      "prerequisiteEventIds": [
+        "SE_HERB_SHOP"
+      ],
+      "segments": [
+        {
+          "id": "HERB_1",
+          "step": 1,
+          "season": 0,
+          "titleKey": "ui.academy.chain.herb_1.title",
+          "lineKey": "ui.academy.chain.herb_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.herb_1.opt_a",
+              "statDelta": {
+                "str": 2
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.herb_1.opt_b",
+              "statDelta": {
+                "int": 2
+              },
+              "moodDelta": 1
+            }
+          ]
+        },
+        {
+          "id": "HERB_2",
+          "step": 2,
+          "season": 2,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.herb_2.title",
+          "lineKey": "ui.academy.chain.herb_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.herb_2.opt_a",
+              "statDelta": {
+                "cha": 2
+              },
+              "moodDelta": 3
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.herb_2.opt_b",
+              "statDelta": {
+                "lea": 2
+              },
+              "moodDelta": 4
+            }
+          ]
+        },
+        {
+          "id": "HERB_3",
+          "step": 3,
+          "season": 3,
+          "minSeasonGap": 1,
+          "titleKey": "ui.academy.chain.herb_3.title",
+          "lineKey": "ui.academy.chain.herb_3.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.herb_3.opt_a",
+              "statDelta": {
+                "lea": 2,
+                "int": 1
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.herb_3.opt_b",
+              "statDelta": {},
+              "moodDelta": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INK",
+      "prerequisiteEventIds": [
+        "SE_BROKEN_BRUSH",
+        "SE_RAINY_BOOKHOUSE"
+      ],
+      "segments": [
+        {
+          "id": "INK_1",
+          "step": 1,
+          "season": 1,
+          "titleKey": "ui.academy.chain.ink_1.title",
+          "lineKey": "ui.academy.chain.ink_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.ink_1.opt_a",
+              "statDelta": {
+                "int": 2
+              },
+              "moodDelta": 1
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.ink_1.opt_b",
+              "statDelta": {
+                "cha": 2
+              },
+              "moodDelta": 3
+            }
+          ]
+        },
+        {
+          "id": "INK_2",
+          "step": 2,
+          "season": 2,
+          "minSeasonGap": 1,
+          "titleKey": "ui.academy.chain.ink_2.title",
+          "lineKey": "ui.academy.chain.ink_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.ink_2.opt_a",
+              "statDelta": {
+                "cha": 3
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.ink_2.opt_b",
+              "statDelta": {
+                "pol": 1,
+                "lea": 1
+              },
+              "moodDelta": 4
+            }
+          ]
+        },
+        {
+          "id": "INK_3",
+          "step": 3,
+          "season": 0,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.ink_3.title",
+          "lineKey": "ui.academy.chain.ink_3.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.ink_3.opt_a",
+              "statDelta": {
+                "int": 3
+              },
+              "moodDelta": 3
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.ink_3.opt_b",
+              "statDelta": {
+                "pol": 2
+              },
+              "moodDelta": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LANTERN",
+      "prerequisiteEventIds": [
+        "SE_LANTERN_FESTIVAL"
+      ],
+      "segments": [
+        {
+          "id": "LANTERN_1",
+          "step": 1,
+          "season": 3,
+          "titleKey": "ui.academy.chain.lantern_1.title",
+          "lineKey": "ui.academy.chain.lantern_1.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.lantern_1.opt_a",
+              "statDelta": {
+                "cha": 2
+              },
+              "moodDelta": 4
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.lantern_1.opt_b",
+              "statDelta": {
+                "str": 2
+              },
+              "moodDelta": 2
+            }
+          ]
+        },
+        {
+          "id": "LANTERN_2",
+          "step": 2,
+          "season": 0,
+          "minSeasonGap": 1,
+          "titleKey": "ui.academy.chain.lantern_2.title",
+          "lineKey": "ui.academy.chain.lantern_2.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.lantern_2.opt_a",
+              "statDelta": {
+                "lea": 2,
+                "cha": 1
+              },
+              "moodDelta": 2
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.lantern_2.opt_b",
+              "statDelta": {
+                "pol": 1
+              },
+              "moodDelta": 5
+            }
+          ]
+        },
+        {
+          "id": "LANTERN_3",
+          "step": 3,
+          "season": 1,
+          "minSeasonGap": 2,
+          "titleKey": "ui.academy.chain.lantern_3.title",
+          "lineKey": "ui.academy.chain.lantern_3.line",
+          "options": [
+            {
+              "id": "A",
+              "labelKey": "ui.academy.chain.lantern_3.opt_a",
+              "statDelta": {
+                "int": 2,
+                "cha": 2
+              },
+              "moodDelta": 3
+            },
+            {
+              "id": "B",
+              "labelKey": "ui.academy.chain.lantern_3.opt_b",
+              "statDelta": {},
+              "moodDelta": 6
+            }
+          ]
+        }
+      ]
     }
   ]
 }
