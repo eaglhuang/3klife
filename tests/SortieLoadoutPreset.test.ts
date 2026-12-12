@@ -4,7 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
-import { resolvePreset, hasUsablePreset, savePresetFor } from '../assets/scripts/core/systems/SortieLoadoutPreset';
+import { resolvePreset, hasUsablePreset, savePresetFor, normalizePresetV2, resolvePresetDeck, resolveSlotLeaders } from '../assets/scripts/core/systems/SortieLoadoutPreset';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const officer = (id: string, name: string, extra: Partial<GeneralConfig> = {}): GeneralConfig => ({
@@ -79,6 +79,54 @@ export function createSortieLoadoutPresetSuite(): TestSuite {
         store.set({ 'cao-cao': { strategistUid: 'gone', deputyUid: null } });
         assert.isFalse(new SortieSetupController({ session: s, presets: store }).applyPreset());
         assert.equals(null, s.sortieSupport.strategistUid);
+    });
+
+    suite.test('V2：舊版預設讀入補 deck／slotLeaders 空陣列，不丟棄參謀後勤', () => {
+        const v2 = normalizePresetV2({ strategistUid: 'xun-yu', deputyUid: 'cao-ren' }, 'cao-cao');
+        assert.equals(2, v2?.version);
+        assert.equals('xun-yu', v2?.strategistUid);
+        assert.equals(0, v2?.deck.length);
+        assert.equals(0, v2?.slotLeaders.length);
+        assert.equals(null, v2?.savedAtSeason);
+        assert.equals(undefined, normalizePresetV2(undefined, 'cao-cao'));
+    });
+
+    suite.test('V2：儲存帶 deck、slotLeaders、季數；解析時失效的卡與帶隊置空', () => {
+        const store = savePresetFor({}, 'cao-cao', { strategistUid: null, deputyUid: null },
+            { deck: ['t1', 't2', 'gone'], slotLeaders: ['xun-yu', 'x', null], savedAtSeason: 3 });
+        const v2 = normalizePresetV2(store['cao-cao'], 'cao-cao');
+        assert.equals(3, v2?.deck.length);
+        assert.equals(3, v2?.savedAtSeason);
+        const deck = resolvePresetDeck(v2?.deck, new Set(['t1', 't2']));
+        assert.equals(2, deck.deck.length);
+        assert.equals('gone', deck.dropped[0]);
+        const leaders = resolveSlotLeaders(v2?.slotLeaders, 'cao-cao', new Set(['xun-yu']));
+        assert.equals('xun-yu', leaders[0]);
+        assert.equals(null, leaders[1]);
+        assert.equals(3, leaders.length);
+    });
+
+    suite.test('控制器：儲存預設含卡組，套用時失效卡不替補並顯示原因', async () => {
+        const s = await session();
+        const store = presetStore();
+        const cards = [{ cardId: 't1', name: '虎符一', unitType: 'infantry', rarity: 'N' }, { cardId: 't2', name: '虎符二', unitType: 'infantry', rarity: 'N' }];
+        const owned: Record<string, { templateId: string }> = { u1: { templateId: 't1' }, u2: { templateId: 't2' } };
+        const sess = Object.create(s, { tallyCards: { get: () => owned } }) as GameSession;
+        const ctrl = new SortieSetupController({
+            session: sess, presets: store, currentSeason: () => 2,
+            prebattle: { weights: null, encounters: () => [], currentEncounterId: () => null, cards: () => cards as never },
+        });
+        await sess.setDeck(['t1', 't2'], ['t1', 't2']);
+        assert.isTrue(ctrl.savePreset());
+        const saved = store.get()['cao-cao'] as unknown as { deck: string[]; savedAtSeason: number };
+        assert.equals(2, saved.deck.length);
+        assert.equals(2, saved.savedAtSeason);
+
+        delete owned.u2;
+        await sess.setDeck([], ['t1', 't2']);
+        assert.isTrue(ctrl.applyPreset());
+        assert.equals(1, sess.deck.length);
+        assert.equals('t1', sess.deck[0]);
     });
 
     return suite;

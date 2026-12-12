@@ -28,7 +28,7 @@ import {
     type SortieLoadoutCheck,
 } from '../../core/systems/SortieDeploy';
 import { sortiePredictText } from '../../core/systems/SortiePrediction';
-import { hasUsablePreset, resolvePreset, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
+import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, resolveSlotLeaders, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
 import {
     recommendForEncounter,
     recommendPreBattleLoadout,
@@ -117,6 +117,8 @@ export interface SortieSetupDeps {
         get(): SortiePresetStore;
         set(store: SortiePresetStore): void;
     };
+    /** 目前季數（存預設時記錄 savedAtSeason）；未提供時記 null */
+    currentSeason?: () => number | null;
     /** 文案查詢（services().i18n.t，支援 {0}{1} 佔位符）；未提供時直接回傳 key */
     lookup?: (key: string, ...args: string[]) => string;
     /** 一鍵推薦（PROG-2-9911）；未提供時推薦鈕停用 */
@@ -654,12 +656,21 @@ export class SortieSetupController {
         return pickStartingLead(generals, this._deps.session.leadGeneralId)?.id ?? null;
     }
 
+    /** 最近一次套用預設時解析出的帶隊武將（卡 D 之後接卡槽用；失效者為 null） */
+    lastAppliedSlotLeaders: (string | null)[] = [];
+
     /** 把目前的參謀官 / 後勤官存成這位主將的編制預設（DEP-14）；沒有預設儲存時回傳 false */
     savePreset(): boolean {
         const commander = this.commander();
         const store = this._deps.presets;
         if (!commander || !store) return false;
-        store.set(savePresetFor(store.get(), commander.id, this._effective(commander.id)));
+        const old = normalizePresetV2(store.get()[commander.id], commander.id);
+        store.set(savePresetFor(store.get(), commander.id, this._effective(commander.id), {
+            deck: this._deps.session.deck,
+            // 帶隊武將要等卡 D 才有狀態；先保留舊預設的值，不覆蓋成空
+            slotLeaders: old?.slotLeaders ?? [],
+            savedAtSeason: this._deps.currentSeason?.() ?? null,
+        }));
         this._notice = this._t('sortie.preset.saved');
         return true;
     }
@@ -673,13 +684,33 @@ export class SortieSetupController {
         const store = this._deps.presets;
         if (!commander || !store) return false;
         const deployableIds = new Set(this._deps.session.getDeployableGenerals().map((g) => g.id));
-        const resolved = resolvePreset(store.get()[commander.id], commander.id, deployableIds);
-        if (!hasUsablePreset(resolved)) {
+        const entry = normalizePresetV2(store.get()[commander.id], commander.id);
+        const resolved = resolvePreset(entry, commander.id, deployableIds);
+        const owned = new Set(Object.values(this._deps.session.tallyCards ?? {}).map((card) => card.templateId));
+        const catalog = this._deps.prebattle?.cards();
+        const usableCards = new Set((catalog ? catalog.map((c) => c.cardId) : [...owned]).filter((id) => owned.has(id)));
+        const deckResult = resolvePresetDeck(entry?.deck, usableCards);
+        this.lastAppliedSlotLeaders = resolveSlotLeaders(entry?.slotLeaders, commander.id, deployableIds);
+        if (!hasUsablePreset(resolved) && deckResult.deck.length === 0) {
             this._notice = this._t('sortie.preset.unavailable');
             return false;
         }
+        const t = (key: string, ...args: string[]) => this._t(key, ...args);
+        const nameOfCard = (id: string): string => catalog?.find((c) => c.cardId === id)?.name ?? id;
+        // 失效欄位置空並顯示原因（不自動替補）
+        const invalid = [
+            ...[entry?.strategistUid, entry?.deputyUid]
+                .filter((uid): uid is string | null => uid !== undefined)
+                .filter((uid) => uid && uid !== resolved.strategistUid && uid !== resolved.deputyUid)
+                .map((uid) => this.nameOf(uid as string)),
+            ...deckResult.dropped.map(nameOfCard),
+        ];
+        // setDeck 的卡組是同步先寫入、存檔才非同步，這裡不等存檔
+        if (entry && entry.deck.length > 0) void this._deps.session.setDeck(deckResult.deck, (catalog ?? []).map((c) => c.cardId));
         const check = this._deps.session.setSortieSupport(resolved.strategistUid, resolved.deputyUid, commander.id);
-        this._notice = check.ok ? this._t('sortie.preset.applied') : check.issues.map((i) => this._t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、');
+        const notes = [check.ok ? t('sortie.preset.applied') : check.issues.map((i) => t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、')];
+        for (const name of invalid) notes.push(t('sortie.preset.invalid', name));
+        this._notice = notes.join('；');
         return check.ok;
     }
 
