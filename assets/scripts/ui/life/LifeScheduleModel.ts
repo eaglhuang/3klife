@@ -11,7 +11,9 @@
 import { createLifeRngFor } from '../../core/life/LifeClock';
 import type { LifeRng } from '../../core/life/LifeClock';
 
+/** 時段區（與 life-schedule-config.json 的 buckets 陣列一致；id、nameKey 等其他欄位此處不用） */
 export interface LifeScheduleBucket {
+    id: string;
     slots: number[];
     anchor: string;
     candidates: string[];
@@ -20,15 +22,19 @@ export interface LifeScheduleBucket {
 export interface LifeScheduleFile {
     schema: string;
     affinityK: number;
-    buckets: Record<string, LifeScheduleBucket>;
+    buckets: LifeScheduleBucket[];
+}
+
+function bucketById(file: LifeScheduleFile, bucketId: string): LifeScheduleBucket | undefined {
+    return file.buckets.find((b) => b.id === bucketId);
 }
 
 export interface ScheduleWeight { scene: string; weight: number }
 
 /** 時段（1～7）→ 時段區 id；沒有對應的時段回傳 null。 */
 export function bucketOfSlot(file: LifeScheduleFile, slot: number): string | null {
-    for (const id of Object.keys(file.buckets)) {
-        if (file.buckets[id].slots.indexOf(slot) >= 0) return id;
+    for (const b of file.buckets) {
+        if (b.slots.indexOf(slot) >= 0) return b.id;
     }
     return null;
 }
@@ -39,7 +45,7 @@ export function scheduleWeights(
     bucketId: string,
     affinityScene: Readonly<Record<string, number>>,
 ): ScheduleWeight[] {
-    const b = file.buckets[bucketId];
+    const b = bucketById(file, bucketId);
     if (!b) return [];
     const out: ScheduleWeight[] = [{ scene: b.anchor, weight: 1 }];
     for (const c of b.candidates) {

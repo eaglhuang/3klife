@@ -11,7 +11,8 @@ import type { LifeScheduleFile } from '../assets/scripts/ui/life/LifeScheduleMod
 
 const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const read = (n: string) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, n), 'utf8'));
-const sched = read('life-schedule.json') as LifeScheduleFile;
+const sched = read('life-schedule-config.json') as LifeScheduleFile;
+const bucket = (id: string) => sched.buckets.find((b) => b.id === id)!;
 const street = read('life-proto-street.json') as { venues: string[] };
 const profiles = read('life-profile.json') as { generals: Record<string, { affinityScene?: Record<string, number> }> };
 
@@ -27,7 +28,8 @@ export function createLifeScheduleModelSuite(): TestSuite {
 
     suite.test('資料：錨點與候選都是市井大街場景（或 home_general 回家）', () => {
         const ok = new Set([...street.venues, 'home_general']);
-        for (const [id, b] of Object.entries(sched.buckets)) {
+        for (const b of sched.buckets) {
+            const id = b.id;
             assert.isTrue(ok.has(b.anchor), `${id} 錨點 ${b.anchor} 不在街上`);
             for (const c of b.candidates) assert.isTrue(ok.has(c), `${id} 候選 ${c} 不在街上`);
         }
@@ -39,9 +41,9 @@ export function createLifeScheduleModelSuite(): TestSuite {
         assert.equals(bucketOfSlot(sched, 3), 'noon');
         assert.equals(bucketOfSlot(sched, 4), 'noon');
         assert.equals(bucketOfSlot(sched, 5), 'evening');
-        assert.equals(sched.buckets.morning.anchor, 'mkt_grocery');
-        assert.equals(sched.buckets.noon.anchor, 'mkt_teahouse');
-        assert.equals(sched.buckets.evening.anchor, 'home_general');
+        assert.equals(bucket('morning').anchor, 'mkt_grocery');
+        assert.equals(bucket('noon').anchor, 'mkt_teahouse');
+        assert.equals(bucket('evening').anchor, 'home_general');
     });
 
     suite.test('權重：錨點權重 1；沒有喜好分數的候選不列出；有分數的按比例', () => {
@@ -80,7 +82,7 @@ export function createLifeScheduleModelSuite(): TestSuite {
 
     suite.test('喜好調整：張飛（酒館 100 分）中午會去酒館，且結果都在候選內', () => {
         const aff = profiles.generals.zhang_fei.affinityScene ?? {};
-        const allowed = new Set([sched.buckets.noon.anchor, ...sched.buckets.noon.candidates]);
+        const allowed = new Set([bucket('noon').anchor, ...bucket('noon').candidates]);
         let tavern = 0;
         let total = 0;
         for (let q = 1; q <= 20; q++) {
@@ -98,7 +100,7 @@ export function createLifeScheduleModelSuite(): TestSuite {
     });
 
     suite.test('時段不在作息表內：回傳 null（畫面端保持原行為）', () => {
-        const s = scheduledSceneFor({ ...sched, buckets: { only: { slots: [1], anchor: 'mkt_grocery', candidates: [] } } }, {
+        const s = scheduledSceneFor({ ...sched, buckets: [{ id: 'only', slots: [1], anchor: 'mkt_grocery', candidates: [] }] }, {
             generalId: 'x', quarter: 1, slotSeq: 3, slot: 4, affinityScene: {},
         });
         assert.isTrue(s === null);

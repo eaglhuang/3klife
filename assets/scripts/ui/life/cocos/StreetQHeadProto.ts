@@ -51,7 +51,7 @@ import { resolveProfile } from '../../../core/life/LifeFactors';
 import type { LifeData, LifeSnapshot } from '../../../core/life/types';
 import { filterStreetData } from '../LifeStreetModel';
 import type { StreetConfig } from '../LifeStreetModel';
-import scheduleJson from '../../../../resources/data/life-schedule.json';
+import scheduleJson from '../../../../resources/data/life-schedule-config.json';
 import { scheduledSceneFor } from '../LifeScheduleModel';
 import type { LifeScheduleFile } from '../LifeScheduleModel';
 import {
