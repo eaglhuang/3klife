@@ -1828,7 +1828,20 @@ export class GameSession implements AcademyRecordPort {
             return null;
         }
         // 帶年度累計的新快照走結算入口（祈禱→評級→師恩→因子，重入安全）；舊存檔維持直接結業（PROG-2-11505）
-        const settled = usesGraduationSettle(snapshot) ? settleAcademyGraduation(general, snapshot, buildGraduationSettleInput(snapshot)) : null;
+        // 父母因子傳承：來源取父母武將的結業因子與世代表；承姓出身欄位一併帶進，結算後存回子嗣
+        const sources = [(general as { fatherId?: string }).fatherId, (general as { motherId?: string }).motherId].flatMap((pid) => {
+            const parent = pid ? this._roster.getAll().find((g) => g.id === pid) : undefined;
+            return parent ? [{ sourceId: parent.id, factors: parent.academyGraduationFactors, generations: parent.academyFactorGenerations }] : [];
+        });
+        const useSettle = usesGraduationSettle(snapshot);
+        const settleInput = useSettle ? buildGraduationSettleInput(snapshot) : null;
+        if (settleInput && sources.length > 0) {
+            settleInput.inheritance = {
+                rootSeedHex: general.id, sources,
+                surnameFromId: general.surnameFromId, surnameOriginId: general.surnameOriginId, primaryOriginId: general.primaryOriginId,
+            };
+        }
+        const settled = settleInput ? settleAcademyGraduation(general, snapshot, settleInput) : null;
         const applied = settled ? settled.factors.graduation : applyAcademyGraduation(general, snapshot, { tacticsGrantedBySkillApi: true, greenCandidates: snapshot.academyHintCandidates });
         // 先授予戰法：失敗就整個結業不前進（名冊、紀錄都沒動）
         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`);
@@ -1842,6 +1855,7 @@ export class GameSession implements AcademyRecordPort {
             graduationRating: applied.grade,
             graduatedSeason: this._clock.state.totalSeasonsElapsed,
             // 師恩存武將身上（道場傳承資料），結業清學府紀錄後仍在
+            ...(settled?.snapshot.factorGenerations ? { academyFactorGenerations: settled.snapshot.factorGenerations } : {}),
             ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
         } as GeneralConfig;
         // 結算後的快照與步驟交呼叫端（畫面逐步演出）；學府紀錄結業後本來就清，不回寫
