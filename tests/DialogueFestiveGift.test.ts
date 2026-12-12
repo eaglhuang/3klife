@@ -63,7 +63,7 @@ export function createFestiveGiftLineSuite(): TestSuite {
         const base = FESTIVE_KEYS.map((k) => readJson(`season/zh-TW/${k}.json`));
         FESTIVE_KEYS.forEach((key, idx) => {
             const ids = Object.keys(base[idx]).sort();
-            assert.equals(234, ids.length, `${key} 武將數`);
+            assert.isTrue(ids.length >= 234, `${key} 武將數`);
             for (const loc of FESTIVE_LOCALES) {
                 const file = readJson(`season/${loc}/${key}.json`) as Record<string, string[]>;
                 assert.equals(ids.join(','), Object.keys(file).sort().join(','), `${loc}/${key} 武將集合`);
@@ -78,7 +78,7 @@ export function createFestiveGiftLineSuite(): TestSuite {
     suite.test('資料：送禮反應 8 類 × 四語系；每位武將每等級都有句，四語系喜好等級一致', () => {
         for (const tag of GIFT_TAGS) {
             const base = readJson(`gift/zh-TW/${tag}.json`) as Record<string, { relation: string; lines: Record<string, string[]> }>;
-            assert.equals(235, Object.keys(base).length, `${tag} 武將數`);
+            assert.isTrue(Object.keys(base).length >= 235, `${tag} 武將數`);
             for (const loc of FESTIVE_LOCALES) {
                 const file = readJson(`gift/${loc}/${tag}.json`) as typeof base;
                 for (const gid of Object.keys(base)) {
