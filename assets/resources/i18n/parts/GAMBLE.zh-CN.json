@@ -96,5 +96,17 @@
   "ui.academy.gamble.wall_climb.safe.result": "门房念了你两句，糖葫芦的香味只能在脑子里回味。",
   "ui.academy.gamble.wall_climb.gamble.label": "翻墙出去买一串",
   "ui.academy.gamble.wall_climb.gamble.bigSuccess": "翻墙成功，糖葫芦又甜又脆，还被路边的小贩送了一颗。",
-  "ui.academy.gamble.wall_climb.gamble.failure": "翻墙时卡在墙头，摔下来擦破了手臂，还被巡夜人抓个正着。"
+  "ui.academy.gamble.wall_climb.gamble.failure": "翻墙时卡在墙头，摔下来擦破了手臂，还被巡夜人抓个正着。",
+  "ui.academy.gamble.narration.win.1": "赌赢了！你的眼睛亮得像灯笼，旁边的人都看呆了。",
+  "ui.academy.gamble.narration.win.2": "这把稳稳拿下，连老天爷都替你打雷鼓掌。",
+  "ui.academy.gamble.narration.win.3": "赌桌上一片惊呼，你把赌注往前一推，笑得像个小财神。",
+  "ui.academy.gamble.narration.win.4": "手气真好，运气像是从天上掉下来的，你偷笑到肚子疼。",
+  "ui.academy.gamble.narration.win.5": "一把翻盘，赢得干净利落，连旁观的师兄都想拜你为师。",
+  "ui.academy.gamble.narration.win.6": "赢到手软，回宿舍的路上都在哼歌，脚步轻得像踩着云。",
+  "ui.academy.gamble.narration.lose.1": "赌输了。你摸摸口袋，只剩一颗纽扣叮当作响。",
+  "ui.academy.gamble.narration.lose.2": "运气像被狗叼走，这一把输得连渣都不剩。",
+  "ui.academy.gamble.narration.lose.3": "你还来不及哀号，对方已经笑嘻嘻地把筹码收走了。",
+  "ui.academy.gamble.narration.lose.4": "输得很有风度，只是脸色比纸还白，走路都在飘。",
+  "ui.academy.gamble.narration.lose.5": "一把输光，你默默告诉自己：下次一定，下次一定。",
+  "ui.academy.gamble.narration.lose.6": "赢家拍拍你的肩说“下次再来”，你只能挤出一个苦笑。"
 }

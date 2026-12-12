@@ -96,5 +96,17 @@
   "ui.academy.gamble.wall_climb.safe.result": "門番に二回叱られた。飴の香りは頭の中で思い出すだけになった。",
   "ui.academy.gamble.wall_climb.gamble.label": "塀を乗り越えて一本買いに行く",
   "ui.academy.gamble.wall_climb.gamble.bigSuccess": "無事に乗り越え、飴はあまくてパリッとしていた。露店の売り子がおまけを一つくれた。",
-  "ui.academy.gamble.wall_climb.gamble.failure": "塀の上で引っかかって転げ落ち、腕をすりむいたところを夜回りに捕まった。"
+  "ui.academy.gamble.wall_climb.gamble.failure": "塀の上で引っかかって転げ落ち、腕をすりむいたところを夜回りに捕まった。",
+  "ui.academy.gamble.narration.win.1": "勝った！目はランタンのように輝き、周りの人がみんな呆気にとられて見ている。",
+  "ui.academy.gamble.narration.win.2": "この勝負は確実に取れた。空の雷まで拍手しているようだ。",
+  "ui.academy.gamble.narration.win.3": "賭け金を前に押し出すと、テーブルがどよめいた。あなたは小さな福の神のように笑っている。",
+  "ui.academy.gamble.narration.win.4": "運が信じられないほど良く、天から降ってきたかのよう。お腹が痛くなるまでくすくす笑った。",
+  "ui.academy.gamble.narration.win.5": "鮮やかな逆転勝ち。先輩たちまであなたを弟子にしたいと言い出した。",
+  "ui.academy.gamble.narration.win.6": "勝ちすぎて手に力が入らないほど。寮までの帰り道、雲の上を歩くように軽やかに鼻歌をうたった。",
+  "ui.academy.gamble.narration.lose.1": "負けた。ポケットを探ると、ボタンが一つカランと鳴るだけだった。",
+  "ui.academy.gamble.narration.lose.2": "運は犬にくわえて持っていかれたらしく、この一戦で何も残らなかった。",
+  "ui.academy.gamble.narration.lose.3": "悲鳴を上げる間もなく、相手はにこにこ笑いながらあなたのチップを集めていった。",
+  "ui.academy.gamble.narration.lose.4": "負けっぷりは立派だが、顔は紙より白く、足元もふらついている。",
+  "ui.academy.gamble.narration.lose.5": "すっかり失った。そっと自分に言い聞かせる。次こそは、次こそは。",
+  "ui.academy.gamble.narration.lose.6": "勝者が肩を叩いて「また来いよ」と言う。あなたは苦笑いを浮かべるしかなかった。"
 }

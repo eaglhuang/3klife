@@ -96,5 +96,17 @@
   "ui.academy.gamble.wall_climb.safe.result": "門房唸了你兩句，糖葫蘆的香味只能在腦子裡回味。",
   "ui.academy.gamble.wall_climb.gamble.label": "翻牆出去買一串",
   "ui.academy.gamble.wall_climb.gamble.bigSuccess": "翻牆成功，糖葫蘆又甜又脆，還被路邊的小販送了一顆。",
-  "ui.academy.gamble.wall_climb.gamble.failure": "翻牆時卡在牆頭，摔下來擦破了手臂，還被巡夜人抓個正著。"
+  "ui.academy.gamble.wall_climb.gamble.failure": "翻牆時卡在牆頭，摔下來擦破了手臂，還被巡夜人抓個正著。",
+  "ui.academy.gamble.narration.win.1": "賭贏了！你的眼睛亮得像燈籠，旁邊的人都看呆了。",
+  "ui.academy.gamble.narration.win.2": "這把穩穩拿下，連老天爺都替你打雷鼓掌。",
+  "ui.academy.gamble.narration.win.3": "賭桌上一片驚呼，你把賭注往前一推，笑得像個小財神。",
+  "ui.academy.gamble.narration.win.4": "手氣真好，運氣像是從天上掉下來的，你偷笑到肚子疼。",
+  "ui.academy.gamble.narration.win.5": "一把翻盤，贏得乾淨俐落，連旁觀的師兄都想拜你為師。",
+  "ui.academy.gamble.narration.win.6": "贏到手軟，回宿舍的路上都在哼歌，腳步輕得像踩著雲。",
+  "ui.academy.gamble.narration.lose.1": "賭輸了。你摸摸口袋，只剩一顆鈕扣叮噹作響。",
+  "ui.academy.gamble.narration.lose.2": "運氣像被狗叼走，這一把輸得連渣都不剩。",
+  "ui.academy.gamble.narration.lose.3": "你還來不及哀號，對方已經笑嘻嘻地把籌碼收走了。",
+  "ui.academy.gamble.narration.lose.4": "輸得很有風度，只是臉色比紙還白，走路都在飄。",
+  "ui.academy.gamble.narration.lose.5": "一把輸光，你默默告訴自己：下次一定，下次一定。",
+  "ui.academy.gamble.narration.lose.6": "贏家拍拍你的肩說「下次再來」，你只能擠出一個苦笑。"
 }

@@ -570,7 +570,8 @@
           "scale": 1.4,
           "tintHex": "#FFF0B8"
         }
-      ]
+      ],
+      "cameraShake": {"strength": 0.1, "duration": 0.2}
     },
     "battle_ult_diao_chan": {
       "blockId": "p3d_cfxr_flare_heal",
@@ -605,7 +606,8 @@
           "scale": 1.4,
           "tintHex": "#FF9AD6"
         }
-      ]
+      ],
+      "cameraShake": {"strength": 0.1, "duration": 0.2}
     },
     "battle_ult_liu_bei": {
       "blockId": "p3d_mep_healing_aura",
@@ -640,7 +642,8 @@
           "scale": 1.5,
           "tintHex": "#FFE680"
         }
-      ]
+      ],
+      "cameraShake": {"strength": 0.14, "duration": 0.26}
     },
     "battle_ult_zhao_yun": {
       "blockId": "p3d_cfxr_ring_ice",
@@ -714,7 +717,8 @@
           "scale": 1.4,
           "tintHex": "#9AD0FF"
         }
-      ]
+      ],
+      "cameraShake": {"strength": 0.1, "duration": 0.2}
     },
     "battle_ult_sun_quan": {
       "blockId": "p3d_cfxr_ring_ice",
@@ -827,7 +831,8 @@
           "scale": 1.2,
           "tintHex": "#FFB45A"
         }
-      ]
+      ],
+      "cameraShake": {"strength": 0.2, "duration": 0.3}
     },
     "battle_ult_zhang_he": {
       "blockId": "p3d_cfxr_runic_aura",
@@ -862,7 +867,8 @@
           "scale": 1.4,
           "tintHex": "#FFB45A"
         }
-      ]
+      ],
+      "cameraShake": {"strength": 0.14, "duration": 0.26}
     },
     "battle_ult_sun_ce": {
       "blockId": "p3d_cfxr_aura_rays",
