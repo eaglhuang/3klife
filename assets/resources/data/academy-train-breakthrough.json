@@ -15,5 +15,37 @@
     "zh-CN": "灵感忽然一闪，这一下练得格外扎实。",
     "ja": "ふいにひらめいた。この一振りは格段に身につく。",
     "en": "A sudden flash of insight. This session sinks in far deeper than usual."
+  },
+  "statLines": {
+    "str": {
+      "zh-TW": ["腦袋一片空白，手卻自己把劍揮出去了，還挺準的。", "這一下扎實到教頭都忍不住拍手，說你手臂像偷偷升了級。", "忽然悟到力氣不等於蠻力，用了一半的勁，效果翻了一倍。"],
+      "zh-CN": ["脑子一片空白，手却自己把剑挥了出去，还挺准。", "这一下扎实得教头都忍不住鼓掌，说你手臂像偷偷升了级。", "忽然悟到力气不等于蛮力，用了一半的劲，效果翻了一倍。"],
+      "ja": ["頭が真っ白になったのに、手が勝手に剣を振っていた。しかも結構正確だった。", "その一撃があまりにきれいに決まって、師範が思わず拍手した。腕に裏技でも入ったのかと言われた。", "力任せがいちばんじゃないと、ふいに気づいた。力は半分で済んで、効き目は倍になった。"],
+      "en": ["Your mind went blank, and then your hands swung the sword on their own. Surprisingly accurate, too.", "That hit landed so cleanly the coach started clapping. He says your arms look like they got a secret upgrade.", "You suddenly realized strength is not brute force. Half the effort, double the result."]
+    },
+    "lea": {
+      "zh-TW": ["忽然想通了：大家不是聽你的大嗓門，是聽你講得有道理。", "嘴還沒張，隊伍已經自己排好了，這就是頓悟的功勞。", "一句「跟我來」說出口，連自己都嚇一跳，可大家真的跟上了。"],
+      "zh-CN": ["忽然想通了：大家不是听你的大嗓门，是听你讲得有道理。", "嘴还没张，队伍已经自己排好了，这就是顿悟的功劳。", "一句「跟我来」说出口，连自己都吓一跳，可大家真的跟上了。"],
+      "ja": ["ふと腑に落ちた。人がついてくるのは声が大きいからじゃなく、言っていることが筋が通っているからだ。", "まだ口も開いていないのに、列がひとりでにきれいに並んでいた。ひらめきとはありがたいものだ。", "「ついてこい」と言ったら自分でも驚いた。なぜか、本当に全員ついてきた。"],
+      "en": ["It suddenly clicked: people don't follow you because you're loud. They follow you because you make sense.", "You hadn't even opened your mouth and the line had already sorted itself out. Insight is a wonderful thing.", "You said \"follow me\" and surprised yourself. Somehow, everyone actually did."]
+    },
+    "int": {
+      "zh-TW": ["題目還沒看完，答案已經自己跳進腦子裡，草稿都省了。", "前三天搞不懂的公式忽然串起來了，原來是這麼回事！", "一個念頭閃過去，書上的字不再只是字，變成了會說話的道理。"],
+      "zh-CN": ["题目还没看完，答案已经自己跳进脑子里，草稿都省了。", "前三天搞不懂的公式忽然串起来了，原来是这么回事！", "一个念头闪过去，书上的字不再只是字，变成了会说话的道理。"],
+      "ja": ["問題文を読み終える前に、答えが頭の中に勝手に浮かんだ。下書きも要らなかった。", "前の三日間こんがらがっていた公式が、いきなりつながった。ああ、そういうことか！", "ひとつの考えがさっと通り過ぎ、紙の上の文字がただの文字ではなく、語りかけてくる道理に変わった。"],
+      "en": ["You hadn't finished reading the question and the answer was already in your head. No scratch paper needed.", "Three days of tangled formulas suddenly connected. Oh, so that's what it meant!", "One thought flashed by, and the words on the page stopped being just words and started making sense."]
+    },
+    "pol": {
+      "zh-TW": ["算盤打著打著忽然打通了任督二脈，帳目一下子清清楚楚。", "看著公文忽然懂了上頭的用意，蓋章蓋得特別有底氣。", "忽然想明白「為什麼要這樣分糧」，連後勤的小吏都點頭稱是。"],
+      "zh-CN": ["算盘打着打着忽然打通了任督二脉，账目一下子清清楚楚。", "看着公文忽然懂了上头的用意，盖章盖得特别有底气。", "忽然想明白「为什么要这样分粮」，连后勤的小吏都点头称是。"],
+      "ja": ["そろばんをはじいていたら、いきなりツボが抜けた。帳簿がすっきり見えるようになった。", "公文を読んでいて、上の人の本当の意図がふいに分かった。判を押す手にも迷いがなくなった。", "「なぜ米をこう分けるのか」がやっと分かった。兵站係の小役人たちまで、うんうんとうなずいていた。"],
+      "en": ["Your abacus suddenly clicked like a lock opening. The ledgers finally made sense.", "You read the memo and understood exactly what the boss meant. Your stamp came down with real confidence.", "You finally figured out why the grain is split this way, and even the supply clerks nodded along."]
+    },
+    "cha": {
+      "zh-TW": ["笑容不自覺地亮了一圈，連鏡子裡的自己都多看了兩眼。", "忽然懂了怎麼說話最動聽，路過的人都停下來聽你講完。", "一個眼神就讓人心服，自己都驚訝怎麼突然會這招。"],
+      "zh-CN": ["笑容不自觉地亮了一圈，连镜子里的自己都多看了两眼。", "忽然懂了怎么说话最动听，路过的人都停下来听你讲完。", "一个眼神就让人心服，自己都惊讶怎么突然会这招。"],
+      "ja": ["頼んでもいないのに、笑顔がひとつ明るくなった。鏡の中の自分まで二度見していた。", "いちばん心に響く話し方がふいに分かった。通りすがりの人まで足を止めて、最後まで聞いてくれた。", "ひと目見ただけで人の心をつかめて、自分でも驚いた。いつの間にこんな技を覚えたのだろう。"],
+      "en": ["Your smile got a little brighter without you trying. Even your reflection looked twice.", "You suddenly knew the perfect way to talk, and passersby stopped to hear you out.", "One look was enough to win people over, and you were surprised it worked."]
+    }
   }
 }

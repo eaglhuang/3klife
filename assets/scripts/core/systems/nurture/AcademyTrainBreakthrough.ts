@@ -13,6 +13,7 @@
  */
 import rawConfig from '../../../../resources/data/academy-train-breakthrough.json';
 import { DeterministicRngSession, deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
+import type { AcademyStatKey } from './AcademyTypes';
 
 export type AcademyBreakthroughLang = 'zh-TW' | 'zh-CN' | 'ja' | 'en';
 
@@ -29,6 +30,8 @@ export interface AcademyBreakthroughConfig {
     readonly conditions: readonly AcademyBreakthroughCondition[];
     readonly lineKey: string;
     readonly line: Readonly<Record<AcademyBreakthroughLang, string>>;
+    /** 依學府屬性的頓悟台詞（每屬性多句、四語系） */
+    readonly statLines: Readonly<Record<AcademyStatKey, Readonly<Record<AcademyBreakthroughLang, readonly string[]>>>>;
 }
 
 /** 本次訓練的判定輸入（呼叫端從快照算好） */
@@ -130,4 +133,14 @@ export function trainBreakthroughLine(
     config: AcademyBreakthroughConfig = ACADEMY_BREAKTHROUGH_CONFIG,
 ): string {
     return config.line[lang] ?? config.line['zh-TW'];
+}
+
+/** 依屬性的頓悟台詞清單（依語系；缺語系時退回 zh-TW） */
+export function trainBreakthroughStatLines(
+    stat: AcademyStatKey,
+    lang: AcademyBreakthroughLang,
+    config: AcademyBreakthroughConfig = ACADEMY_BREAKTHROUGH_CONFIG,
+): readonly string[] {
+    const byLang = config.statLines[stat];
+    return byLang[lang] ?? byLang['zh-TW'];
 }
