@@ -53,7 +53,7 @@ export const RETREAT_DESCRIPTION = '主動撤退，本場判定戰敗。';
  */
 export const RESULT_CAUSE_DESCRIPTION: Readonly<Record<string, Partial<Record<BattleResult['resultType'], string>>>> = {
     general: { defeat: '主將倒下，我軍潰敗，再接再厲！' },
-    fortress: { victory: '我軍攻破敵方城寨，取得大勝！' },
+    fortress: { victory: '我軍攻破敵方城寨，取得大勝！', stalemate: '雙方城寨皆破，平手收兵。' },
     'time-up': { defeat: '時限已到仍未破敵，我軍鳴金撤兵。', victory: '時限已到，敵軍鳴金退兵，我方獲勝！' },
     camp: { victory: '我軍奪下敵營，敵軍不戰自潰！' },
     // PROG-2-9703：極速決戰是戰力模擬，城寨與主將都還在，不能說「敵方突破防線」
@@ -63,7 +63,7 @@ export const RESULT_CAUSE_DESCRIPTION: Readonly<Record<string, Partial<Record<Ba
 /** 已有多語系的結束原因文案（PROG-2-9424）；找不到翻譯時用 RESULT_CAUSE_DESCRIPTION 的中文 */
 const RESULT_CAUSE_I18N: Readonly<Record<string, Partial<Record<BattleResult['resultType'], string>>>> = {
     'general': { defeat: 'ui.result.cause.general_defeat' },
-    'fortress': { victory: 'ui.result.cause.fortress_victory' },
+    'fortress': { victory: 'ui.result.cause.fortress_victory', stalemate: 'ui.result.cause.fortress_stalemate' },
     'time-up': { victory: 'ui.result.cause.time_up_victory', defeat: 'ui.result.cause.time_up_defeat' },
     'camp': { victory: 'ui.result.cause.camp_victory' },
     'auto': { victory: 'ui.result.cause.auto_victory', defeat: 'ui.result.cause.auto_defeat', stalemate: 'ui.result.cause.auto_stalemate' },

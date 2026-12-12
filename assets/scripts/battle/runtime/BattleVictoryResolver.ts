@@ -84,10 +84,13 @@ export function resolveBattleVictory(state: BattleState): BattleResult {
   if (result !== 'ongoing') {
     // 只因回合用盡而落敗時，主將與城寨都還在：結算文案要說撤退，不說「敵方突破防線」
     const retreated = timeUp && result === 'enemy-win';
+    // 平手只可能是雙方同時敗；雙方城寨都歸零時算城寨被破，否則（主將倒下）算 general
+    const bothFortressesDown = state.playerFortressHp <= 0 && state.enemyFortressHp <= 0;
     const cause: BattleEndCause = timeUp
       ? 'time-up'
       : (result === 'enemy-win' ? (playerGeneral?.isDead() ? 'general' : 'fortress')
-        : result === 'player-win' ? (enemyGeneral?.isDead() ? 'general' : 'fortress') : 'general');
+        : result === 'player-win' ? (enemyGeneral?.isDead() ? 'general' : 'fortress')
+        : bothFortressesDown ? 'fortress' : 'general');
     announceBattleEnd(state, result, {
       cause,
       ...(retreated ? { retreated: true } : {}),
