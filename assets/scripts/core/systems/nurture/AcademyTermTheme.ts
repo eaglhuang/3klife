@@ -38,6 +38,10 @@ export interface AcademyTermThemeEntry {
     readonly id: string;
     readonly name: Readonly<Record<AcademyTermLang, string>>;
     readonly desc: Readonly<Record<AcademyTermLang, string>>;
+    /** 開學致詞（2～3 句，山長口吻）。 */
+    readonly opening: Readonly<Record<AcademyTermLang, string>>;
+    /** 結業回顧評語（一句）。 */
+    readonly review: Readonly<Record<AcademyTermLang, string>>;
     readonly modifiers: Partial<AcademyTermModifiers>;
 }
 
@@ -100,14 +104,16 @@ export function pickTermTheme(seed: string, schoolId: string, termIndex = 0): Ac
     return { id: theme.id, modifiers: fillModifiers(theme.modifiers) };
 }
 
-/** 校訓名稱；找不到 id 回空字串。 */
+/** 校訓名稱；找不到 id 回空字串；缺該語系退回 zh-TW。 */
 export function termThemeName(id: string, lang: AcademyTermLang): string {
-    return getTermTheme(id)?.name[lang] ?? '';
+    const t = getTermTheme(id);
+    return t ? (t.name[lang] || t.name['zh-TW']) : '';
 }
 
-/** 校訓說明；找不到 id 回空字串。 */
+/** 校訓說明；找不到 id 回空字串；缺該語系退回 zh-TW。 */
 export function termThemeDesc(id: string, lang: AcademyTermLang): string {
-    return getTermTheme(id)?.desc[lang] ?? '';
+    const t = getTermTheme(id);
+    return t ? (t.desc[lang] || t.desc['zh-TW']) : '';
 }
 
 /** 套用百分比修正：round(base * (100 + pct) / 100)，結果不小於 0。 */

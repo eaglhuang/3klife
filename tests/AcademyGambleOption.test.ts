@@ -3,7 +3,7 @@
  * 1. 事件表 8 則，id 唯一，每則都有安全選項與賭一把選項，機率為 1～99 的整數
  * 2. 同事件＋同種子結果確定（重複呼叫一致）
  * 3. 種子涵蓋多筆時，大成功與失敗兩種結果都會出現
- * 4. 大量種子下，大成功比例接近 bigSuccessPercent（50% 事件落在 40%～60%）
+ * 4. 大量種子下，大成功比例接近 bigSuccessPercent（40% 事件落在 30%～50%）
  * 5. 安全選項不走亂數，每次回傳相同
  * 6. 格式錯誤（缺鍵、機率越界、id 重複、數值非整數）與非法種子直接丟錯
  * 7. GAMBLE 語系檔四語系鍵值完整，en 不含中日文字元
@@ -45,6 +45,15 @@ function rawEvents(): { events: Array<Record<string, unknown>> } {
 
 export function createAcademyGambleOptionSuite(): TestSuite {
     const suite = new TestSuite('AcademyGambleOption');
+
+    suite.test('數值護欄：大成功成長 ≤5，賭的成長期望不高於安全選項（無安全成長者 ≤1）', () => {
+        for (const ev of listGambleEvents()) {
+            const p = ev.gamble.bigSuccessPercent / 100;
+            const ev1 = p * ev.gamble.bigSuccess.effects.growth + (1 - p) * ev.gamble.failure.effects.growth;
+            assert.isTrue(ev.gamble.bigSuccess.effects.growth <= 5, `${ev.id} 大成功成長需 ≤5`);
+            assert.isTrue(ev1 <= Math.max(ev.safe.effects.growth, 1), `${ev.id} 賭的成長期望 ${ev1} 不可高於安全選項`);
+        }
+    });
 
     suite.test('事件表 8 則，id 唯一，每則有安全與賭一把兩個選項，機率合法', () => {
         const events = listGambleEvents();
@@ -90,16 +99,16 @@ export function createAcademyGambleOptionSuite(): TestSuite {
         assert.isTrue(fail > 0, '200 個種子內應出現失敗');
     });
 
-    suite.test('大量種子下大成功比例接近機率（50% 事件落在 40%～60%）', () => {
+    suite.test('大量種子下大成功比例接近機率（40% 事件落在 30%～50%）', () => {
         const ev = getGambleEvent('cram');
-        assert.equals(50, ev.gamble.bigSuccessPercent, 'cram 機率應為 50%');
+        assert.equals(40, ev.gamble.bigSuccessPercent, 'cram 機率應為 40%');
         let big = 0;
         const total = 1000;
         for (let n = 0; n < total; n++) {
             if (resolveGamble(ev, seedOf(n)).outcome === 'bigSuccess') big++;
         }
         const rate = big / total;
-        assert.isTrue(rate >= 0.4 && rate <= 0.6, `大成功比例應在 40%～60%，實際 ${rate}`);
+        assert.isTrue(rate >= 0.3 && rate <= 0.5, `大成功比例應在 30%～50%，實際 ${rate}`);
     });
 
     suite.test('安全選項不走亂數，每次回傳相同', () => {

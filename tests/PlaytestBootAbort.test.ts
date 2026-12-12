@@ -56,5 +56,15 @@ export function createPlaytestBootAbortSuite(): TestSuite {
         assert.contains(src, 'await closeBrowserWithTimeout(browser)');
     });
 
+    suite.test('每一步開始前呼叫 clearBlockingPopups；季事件先 A 後 B、小報收起、通用彈窗含關閉鈕', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'tools_node', 'playtest-online.js'), 'utf8');
+        assert.contains(src, 'async function clearBlockingPopups(tag)');
+        assert.contains(src, 'const clearedPopups = await clearBlockingPopups(name)');
+        assert.contains(src, "name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$'");
+        assert.contains(src, "name: '^SeasonNewsPopup$'");
+        assert.contains(src, '[playtest] 清除擋路彈窗');
+        assert.contains(src, '^(BtnClose|CloseButton|BtnOk|BtnConfirm)$');
+    });
+
     return suite;
 }

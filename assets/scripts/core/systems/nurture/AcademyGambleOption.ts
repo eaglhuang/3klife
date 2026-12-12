@@ -52,7 +52,7 @@ export interface GambleResolution {
     readonly bigSuccessPercent: number;
 }
 
-const GROWTH_RANGE: readonly [number, number] = [0, 20];
+const GROWTH_RANGE: readonly [number, number] = [0, 6];
 const STAT_RANGE: readonly [number, number] = [-20, 20];
 
 function requireString(value: unknown, where: string): string {
