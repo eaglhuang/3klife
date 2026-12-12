@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_note": "12/12 提案數值（PM 暫定，待校準；review16 已壓低：大成功成長上限 5，賭的成長期望不高於安全選項）。賭一把事件：每則兩個選項，一個安全選項（必定結果），一個賭一把（依 bigSuccessPercent 的機率分成大成功 bigSuccess 或失敗 failure）。effects：growth＝成長點，mood／energy＝心情／精力增減，injured＝是否受傷。文案 key 皆為 ui.academy.gamble.*，語系檔為 parts/GAMBLE.<語系>.json。本批不接畫面。",
+  "_note": "12/12 提案數值（PM 暫定，待校準；review16 已壓低：大成功成長上限 5；12/12 sim 校準再下調約 25%：大成功成長總和 36→27，上限 4，且每則至少 1（整數欄位，無法直接乘 0.75），賭的成長期望不高於安全選項）。賭一把事件：每則兩個選項，一個安全選項（必定結果），一個賭一把（依 bigSuccessPercent 的機率分成大成功 bigSuccess 或失敗 failure）。effects：growth＝成長點，mood／energy＝心情／精力增減，injured＝是否受傷。文案 key 皆為 ui.academy.gamble.*，語系檔為 parts/GAMBLE.<語系>.json。本批不接畫面。",
   "events": [
     {
       "id": "cram",
@@ -16,7 +16,7 @@
         "bigSuccessPercent": 40,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.cram.gamble.bigSuccess",
-          "effects": { "growth": 5, "mood": 0, "energy": -3, "injured": false }
+          "effects": { "growth": 4, "mood": 0, "energy": -3, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.cram.gamble.failure",
@@ -82,7 +82,7 @@
         "bigSuccessPercent": 30,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.fortune.gamble.bigSuccess",
-          "effects": { "growth": 2, "mood": 6, "energy": 0, "injured": false }
+          "effects": { "growth": 1, "mood": 6, "energy": 0, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.fortune.gamble.failure",
@@ -104,7 +104,7 @@
         "bigSuccessPercent": 40,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.stray_dog.gamble.bigSuccess",
-          "effects": { "growth": 2, "mood": 8, "energy": -1, "injured": false }
+          "effects": { "growth": 1, "mood": 8, "energy": -1, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.stray_dog.gamble.failure",
@@ -126,7 +126,7 @@
         "bigSuccessPercent": 35,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.rumor.gamble.bigSuccess",
-          "effects": { "growth": 5, "mood": 2, "energy": -2, "injured": false }
+          "effects": { "growth": 4, "mood": 2, "energy": -2, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.rumor.gamble.failure",
@@ -192,7 +192,7 @@
         "bigSuccessPercent": 40,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.lost_umbrella.gamble.bigSuccess",
-          "effects": { "growth": 2, "mood": 5, "energy": -1, "injured": false }
+          "effects": { "growth": 1, "mood": 5, "energy": -1, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.lost_umbrella.gamble.failure",
@@ -214,7 +214,7 @@
         "bigSuccessPercent": 35,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.night_bell.gamble.bigSuccess",
-          "effects": { "growth": 4, "mood": 3, "energy": -2, "injured": false }
+          "effects": { "growth": 3, "mood": 3, "energy": -2, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.night_bell.gamble.failure",
@@ -236,7 +236,7 @@
         "bigSuccessPercent": 30,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.chess_bet.gamble.bigSuccess",
-          "effects": { "growth": 3, "mood": 5, "energy": -1, "injured": false }
+          "effects": { "growth": 2, "mood": 5, "energy": -1, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.chess_bet.gamble.failure",
@@ -280,7 +280,7 @@
         "bigSuccessPercent": 40,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.old_scroll.gamble.bigSuccess",
-          "effects": { "growth": 5, "mood": 1, "energy": -3, "injured": false }
+          "effects": { "growth": 4, "mood": 1, "energy": -3, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.old_scroll.gamble.failure",
@@ -302,7 +302,7 @@
         "bigSuccessPercent": 35,
         "bigSuccess": {
           "resultKey": "ui.academy.gamble.wall_climb.gamble.bigSuccess",
-          "effects": { "growth": 2, "mood": 7, "energy": -2, "injured": false }
+          "effects": { "growth": 1, "mood": 7, "energy": -2, "injured": false }
         },
         "failure": {
           "resultKey": "ui.academy.gamble.wall_climb.gamble.failure",

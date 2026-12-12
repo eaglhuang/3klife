@@ -216,6 +216,42 @@
       "condition": { "type": "mentorBond", "min": 25 },
       "name": { "zh-TW": "初識師恩", "zh-CN": "初识师恩", "ja": "師の情けを知る", "en": "A Taste of Mentorship" },
       "desc": { "zh-TW": "教官的羈絆值碰到 25，至少他不會再把你當空氣。", "zh-CN": "教官的羁绊值碰到 25，至少他不会再把你当空气。", "ja": "教官との絆が25に届いた。少なくとも空気扱いはされなくなった。", "en": "A mentor's bond reached 25. At least they've stopped treating you like furniture." }
+    },
+    {
+      "id": "ach.academy.epiphany_six",
+      "condition": { "type": "runCounter", "counter": "breakthroughCount", "min": 6 },
+      "name": { "zh-TW": "靈犀不絕", "zh-CN": "灵犀不绝", "ja": "閃き連発", "en": "Sparks" },
+      "desc": { "zh-TW": "同一局頓悟六次，先生懷疑你偷看了答案。", "zh-CN": "同一局顿悟六次，先生怀疑你偷看了答案。", "ja": "一局で頓悟を六回。先生にカンニングを疑われた。", "en": "Six breakthroughs. Cheating?" }
+    },
+    {
+      "id": "ach.academy.rival_meet_three",
+      "condition": { "type": "runCounter", "counter": "rivalMeetCount", "min": 3 },
+      "name": { "zh-TW": "冤家路窄", "zh-CN": "冤家路窄", "ja": "宿敵との遭遇", "en": "Rivals" },
+      "desc": { "zh-TW": "出遊時三次撞見同窗勁敵，你們的緣分斷不了。", "zh-CN": "出游时三次撞见同窗劲敌，你们的缘分断不了。", "ja": "お出かけ先で三度ライバルと鉢合わせした。", "en": "Met your rival on three trips. Fate." }
+    },
+    {
+      "id": "ach.academy.chain_double",
+      "condition": { "type": "runCounter", "counter": "chainCompletedCount", "min": 2 },
+      "name": { "zh-TW": "雙線連載", "zh-CN": "双线连载", "ja": "続編も完走", "en": "Sequel" },
+      "desc": { "zh-TW": "同一局把兩條連鎖事件從頭追到尾，故事越來越長。", "zh-CN": "同一局把两条连锁事件从头追到尾，故事越来越长。", "ja": "一局で連鎖イベントを二本、最後まで見届けた。", "en": "Finished two event chains, start to end." }
+    },
+    {
+      "id": "ach.academy.house_learning_three",
+      "condition": { "type": "runCounter", "counter": "houseLearningLevel", "min": 3 },
+      "name": { "zh-TW": "家學三級", "zh-CN": "家学三级", "ja": "家学の極み", "en": "Legacy" },
+      "desc": { "zh-TW": "家學研習練到第三級，家裡的老規矩都快背熟了。", "zh-CN": "家学研习练到第三级，家里的老规矩都快背熟了。", "ja": "家学を三段階まで極めた。家訓はもう暗唱できる。", "en": "Family studies reached level 3. Proud." }
+    },
+    {
+      "id": "ach.academy.affix_collector",
+      "condition": { "type": "runCounter", "counter": "affixCollectCount", "min": 4 },
+      "name": { "zh-TW": "詞條收集", "zh-CN": "词条收集", "ja": "詞条コレクター", "en": "Hoarder" },
+      "desc": { "zh-TW": "同一局收集到四種不同詞條，口袋裡的寶貝快裝不下了。", "zh-CN": "同一局收集到四种不同词条，口袋里的宝贝快装不下了。", "ja": "一局で四種類の詞条を集めた。ポケットがもう限界だ。", "en": "Gathered four different affixes in one run." }
+    },
+    {
+      "id": "ach.academy.ring_eight",
+      "condition": { "type": "colorCircleLinks", "min": 8 },
+      "name": { "zh-TW": "彩圈八連", "zh-CN": "彩圈八连", "ja": "彩環八連", "en": "8 Rings" },
+      "desc": { "zh-TW": "結業前連出八次彩圈，這手感已經不是運氣了。", "zh-CN": "结业前连出八次彩圈，这手感已经不是运气了。", "ja": "卒業前に彩環を八回つなげた。もう運ではない。", "en": "Eight color rings in a row. Not luck." }
     }
   ]
 }

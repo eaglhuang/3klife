@@ -1,3 +1,5 @@
+import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
+import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyAchievementName, academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
@@ -2248,7 +2250,10 @@ export class LobbyScene extends Component {
             const host = this._academyGraduation?.host;
             if (result) this._academyFlow?.closeAll(); // 修業畫面收起，只留結業結算彈窗
             if (result && host) this._bringNodeToFront(host.node);
-            if (result) await this._settleAcademyAchievements(snapshot, result.grade);
+            if (result) {
+                const fresh = await this._settleAcademyAchievements(snapshot, result.grade);
+                this._showAcademyRunRecap(snapshot, result.grade, fresh);
+            }
         } finally {
             this._academyGraduating = false;
             this._refreshCityHub();
@@ -2256,7 +2261,7 @@ export class LobbyScene extends Component {
     }
 
     /** 結業判定學府成就並跳提示；寫入失敗只記警告，不影響結業流程（PROG-2-11817） */
-    private async _settleAcademyAchievements(snapshot: Readonly<AcademyStateSnapshot>, grade: AcademyGrade): Promise<void> {
+    private async _settleAcademyAchievements(snapshot: Readonly<AcademyStateSnapshot>, grade: AcademyGrade): Promise<string[]> {
         try {
             const api = services().api;
             const fresh = await settleAcademyAchievements(snapshot, grade, {
@@ -2273,8 +2278,24 @@ export class LobbyScene extends Component {
             for (const id of fresh) {
                 services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.achv.unlock', '解鎖成就：{0}').replace('{0}', academyAchievementName(id, locale)), duration: 4 });
             }
+            return fresh;
         } catch (err) {
             console.warn('[LobbyScene] 學府成就判定失敗', err);
+            return [];
+        }
+    }
+
+    /** 結業回顧卡（五行重點＋總評）寫進結業結算彈窗；算不出來不擋結業 */
+    private _showAcademyRunRecap(snapshot: Readonly<AcademyStateSnapshot>, grade: AcademyGrade, achievementIds: readonly string[]): void {
+        try {
+            const locale = services().i18n.currentLocale;
+            const lang = locale === 'zh-CN' || locale === 'ja' || locale === 'en' ? locale : 'zh-TW';
+            const rival = getAcademyRival(snapshot.academyId);
+            const rivalName = rival ? this._academyText(rival.nameKey, '') : '';
+            const text = buildAcademyRunRecapText(snapshot, grade, achievementIds, lang, rivalName ? { rivalName } : {});
+            this._academyGraduation?.host?.binder?.setTexts({ academyGradRecap: text });
+        } catch (err) {
+            console.warn('[LobbyScene] 結業回顧卡產生失敗', err);
         }
     }
 
