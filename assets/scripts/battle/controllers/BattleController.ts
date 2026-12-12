@@ -86,9 +86,11 @@ import {
   SkillSourceType,
   buildIdMap,
   type CanonicalTacticDefinition,
+  type BattleSkillRequest,
   type JsonListEnvelope,
   type SkillExecutionResult,
 } from '../../shared/SkillRuntimeContract';
+import type { BattleSkillExecutionContext } from '../skills/BattleSkillResolver';
 import {
   applyDeploy,
   checkDeploy,
@@ -1726,18 +1728,57 @@ export class BattleController {
    * 放招前預覽（唯讀，PROG-2-11160）：長按計謀鈕或奧義列時用。參數取法與實際施放（BattleSkillTargetingFlow →
    * triggerPlayerBattleSkill）一致。不扣任何資源；不能放或招式不直接扣血時回 null。
    */
-  public previewPlayerSkill(skillId: string, sourceType: SkillSourceType, ultimateId?: string): SkillPreviewEntry[] | null {
+  public previewPlayerSkill(
+    skillId: string,
+    sourceType: SkillSourceType,
+    ultimateId?: string,
+    aim?: Pick<GeneralSkillCastOptions, 'targetUnitUid' | 'targetTileId'>,
+  ): SkillPreviewEntry[] | null {
     if (!this.canUsePlayerSkills()) return null;
     const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
     const options: GeneralSkillCastOptions = sourceType === SkillSourceType.SeedTactic
-      ? { targetMode, battleSkillId: skillId, tacticId: this.resolveSeedTacticId({}) }
-      : { targetMode, ultimateId };
+      ? { targetMode, battleSkillId: skillId, tacticId: this.resolveSeedTacticId({}), ...aim }
+      : { targetMode, ultimateId, ...aim };
     return previewSkillDamage({
       state: this.state,
       dispatcher: this.skillDispatcher,
       combatResolver: this.combatResolver,
       getGeneralUnitId: (faction) => (faction === Faction.Player ? this.playerGeneralUnitId : this.enemyGeneralUnitId),
     }, Faction.Player, sourceType, skillId, options);
+  }
+
+  /**
+   * 選目標預覽用（唯讀）：組出「游標停在 anchorCell 時按下去」會送進執行器的請求。
+   * 參數取法與 BattleSkillTargetingFlow.handleSkillTargetClick 一致：點敵單位的招式用 targetUnitUid（格上不是敵軍就不帶），
+   * 點格子的招式用 targetTileId。不扣資源、不發事件；不能放時回 null。
+   */
+  public buildSkillPreviewRequest(
+    skillId: string,
+    sourceType: SkillSourceType,
+    anchorCell: { lane: number; depth: number },
+    ultimateId?: string,
+  ): BattleSkillRequest | null {
+    const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
+    const byUnit = targetMode === BattleSkillTargetMode.EnemySingle
+      || targetMode === BattleSkillTargetMode.Line
+      || targetMode === BattleSkillTargetMode.Fan;
+    const occupantId = this.state.getCell(anchorCell.lane, anchorCell.depth)?.occupantId ?? null;
+    const occupant = occupantId ? this.state.units.get(occupantId) ?? null : null;
+    const options: GeneralSkillCastOptions = {
+      targetMode,
+      battleSkillId: skillId,
+      ultimateId,
+      ...(sourceType === SkillSourceType.SeedTactic ? { tacticId: this.resolveSeedTacticId({}) } : {}),
+      ...(byUnit
+        ? (occupant && occupant.faction === Faction.Enemy && !occupant.isDead() ? { targetUnitUid: occupant.id } : {})
+        : { targetTileId: `${anchorCell.lane},${anchorCell.depth}` }),
+    };
+    return this.skillDispatcher.planPreviewRequest(Faction.Player, sourceType, skillId, options);
+  }
+
+  /** 選目標預覽用（唯讀）：執行器目前看到的盤面查詢介面，交給 BattleSkillTargetSelector.selectPreviewCells */
+  public getSkillPreviewContext(): BattleSkillExecutionContext {
+    return this.skillDispatcher.buildBattleSkillExecutionContext();
   }
 
   /**

@@ -4259,6 +4259,7 @@
   "ui.battle.terrain_tag.S": "Excellent",
   "ui.battle.terrain_tag.D": "Poor",
   "ui.battle.kin_rescue.float": "Bound in life and death!",
+  "ui.battle.kin_combo.float": "Combined!",
   "ui.battle.kin_rescue.log": "{0} stepped in for {1}, taking {2} damage",
   "ui.battle.highlight.ascend.banner": "Promoted to rank {0}",
   "ui.battle.highlight.ascend.float": "Rank up!",

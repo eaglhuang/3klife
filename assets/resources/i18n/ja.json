@@ -4191,6 +4191,7 @@
   "ui.battle.terrain_tag.S": "得意",
   "ui.battle.terrain_tag.D": "苦手",
   "ui.battle.kin_rescue.float": "生死を共に！",
+  "ui.battle.kin_combo.float": "連携！",
   "ui.battle.kin_rescue.log": "{0}が{1}をかばい、{2}ダメージを肩代わりした",
   "ui.battle.highlight.ascend.banner": "第{0}将階に昇進",
   "ui.battle.highlight.ascend.float": "昇進！",

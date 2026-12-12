@@ -9,6 +9,11 @@
       "color": "backgroundDeep",
       "alpha": 246
     },
+    "dr.avatar.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 0
+    },
     "dr.button.bg": {
       "kind": "color-rect",
       "color": "primary",
