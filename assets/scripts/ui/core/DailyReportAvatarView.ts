@@ -62,8 +62,8 @@ export function drawNewsFace(g: Graphics, spec: NewsFaceSpec, r: number): void {
             case 'wide': g.circle(cx, ey, er * 1.5); g.stroke(); g.circle(cx, ey, er * 0.6); g.fill(); break;
             case 'half': g.moveTo(cx - er * 1.4, ey); g.lineTo(cx + er * 1.4, ey); g.stroke(); break;
             case 'happy_arc': g.arc(cx, ey - er * 0.6, er * 1.5, 0.15 * Math.PI, 0.85 * Math.PI, true); g.stroke(); break;
-            case 'angry_slash': g.moveTo(cx - sx * er * 1.6, ey + er * 1.6); g.lineTo(cx + sx * er * 1.2, ey - er * 0.2); g.stroke(); g.circle(cx, ey - er * 0.8, er * 0.8); g.fill(); break;
-            case 'sad_droop': g.moveTo(cx - sx * er * 1.4, ey - er * 0.2); g.lineTo(cx + sx * er * 1.4, ey + er * 1.4); g.stroke(); g.circle(cx, ey - er * 0.9, er * 0.8); g.fill(); break;
+            case 'angry_slash': g.moveTo(cx + sx * er * 1.6, ey + er * 1.6); g.lineTo(cx - sx * er * 1.2, ey - er * 0.2); g.stroke(); g.circle(cx, ey - er * 0.8, er * 0.8); g.fill(); break;
+            case 'sad_droop': g.moveTo(cx - sx * er * 1.4, ey + er * 1.4); g.lineTo(cx + sx * er * 1.4, ey - er * 0.2); g.stroke(); g.circle(cx, ey - er * 0.9, er * 0.8); g.fill(); break;
             case 'side': g.circle(cx, ey, er * 1.3); g.stroke(); g.circle(cx + er * 0.7, ey, er * 0.6); g.fill(); break;
         }
     }
@@ -74,7 +74,7 @@ export function drawNewsFace(g: Graphics, spec: NewsFaceSpec, r: number): void {
         case 'smile': g.arc(0, my + mw * 0.7, mw, 1.25 * Math.PI, 1.75 * Math.PI, true); g.stroke(); break;
         case 'smirk': g.moveTo(-mw * 0.7, my); g.quadraticCurveTo(0, my - mw * 0.2, mw * 0.8, my + mw * 0.5); g.stroke(); break;
         case 'flat': g.moveTo(-mw * 0.7, my); g.lineTo(mw * 0.7, my); g.stroke(); break;
-        case 'frown': g.arc(0, my - mw * 0.7, mw, 0.25 * Math.PI, 0.75 * Math.PI, false); g.stroke(); break;
+        case 'frown': g.arc(0, my - mw * 0.7, mw, 0.25 * Math.PI, 0.75 * Math.PI, true); g.stroke(); break;
         case 'o': g.circle(0, my, mw * 0.4); g.stroke(); break;
         case 'open': g.arc(0, my + mw * 0.2, mw * 0.8, Math.PI, 2 * Math.PI, true); g.close(); g.fill(); break;
         case 'wavy': g.moveTo(-mw, my); g.quadraticCurveTo(-mw * 0.5, my + mw * 0.5, 0, my); g.quadraticCurveTo(mw * 0.5, my - mw * 0.5, mw, my); g.stroke(); break;
@@ -84,7 +84,7 @@ export function drawNewsFace(g: Graphics, spec: NewsFaceSpec, r: number): void {
         case 'sweat': g.fillColor = MARK_SWEAT; g.circle(r * 0.75, r * 0.55, r * 0.14); g.fill(); break;
         case 'vein': g.strokeColor = MARK_VEIN; g.lineWidth = 1.5; g.moveTo(r * 0.5, r * 0.85); g.lineTo(r * 0.85, r * 0.5); g.moveTo(r * 0.5, r * 0.5); g.lineTo(r * 0.85, r * 0.85); g.stroke(); break;
         case 'tear': g.fillColor = MARK_SWEAT; g.circle(-ex, ey - r * 0.4, r * 0.12); g.fill(); break;
-        case 'question': g.strokeColor = MARK_Q; g.lineWidth = 1.5; g.arc(r * 0.8, r * 0.7, r * 0.18, 0.1 * Math.PI, 1.3 * Math.PI, false); g.stroke(); g.circle(r * 0.8, r * 0.28, r * 0.05); g.fill(); break;
+        case 'question': g.strokeColor = MARK_Q; g.lineWidth = 1.5; g.arc(r * 0.8, r * 0.7, r * 0.18, 0.1 * Math.PI, 1.3 * Math.PI, true); g.stroke(); g.circle(r * 0.8, r * 0.28, r * 0.05); g.fill(); break;
         case 'dots': g.fillColor = FACE_LINE; for (const dx of [-0.35, 0, 0.35]) { g.circle(dx * r, -r * 0.1, r * 0.07); g.fill(); } break;
         case 'none': break;
     }
