@@ -1509,6 +1509,7 @@
   "ui.academy.flow.enroll.confirm": "Enroll",
   "ui.academy.flow.enroll.bias": "Course focus: {0}",
   "ui.academy.flow.enroll.bias_none": "Course focus: none",
+  "ui.academy.flow.enroll.ami_hint": "Ami: Pick a young heir and a mentor, then press Enroll. Train or rest each turn; you graduate after 36 turns.",
   "ui.academy.flow.enroll.done": "{0} enters {1}: 36 turns of study begin.",
   "ui.academy.flow.enroll.err.no_child": "Choose a child first.",
   "ui.academy.flow.enroll.err.no_token": "No admission tokens left this season. A new one arrives at the start of next season.",

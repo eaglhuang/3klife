@@ -571,7 +571,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         host.node.active = true;
         this._deps.bringToFront(host);
         this._refreshEnroll();
+        if (!this._enrollHintShown) {
+            this._enrollHintShown = true;
+            this._deps.toast(this._t('enroll.ami_hint'));
+        }
     }
+
+    /** 入學畫面的阿米提示本次執行只講一次 */
+    private _enrollHintShown = false;
 
     public async selectChild(step: number): Promise<void> {
         this._childIndex += step;
