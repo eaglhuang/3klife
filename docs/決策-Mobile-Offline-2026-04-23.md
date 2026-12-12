@@ -6,6 +6,8 @@ date: 2026-04-23
 
 # 決策：Mobile-first Offline Support（2026-04-23）
 
+> **2026-12-12 裁決更新（使用者本人「照建議定案」，PROG-2-11694，見 doc_spec_1613 第 2 章、doc_spec_1608 第 6 章）：Web 同樣離線優先，分兩步：先做持久化 outbox、連線時 save.pull 對帳、顯示最後同步時間；PWA 與 navigator.storage.persist() 排 Phase 2。金流、付費、正式轉蛋維持 online-only 不變。下方 Web 線上優先的段落以此更新為準。**
+
 ## TL;DR
 - 決策：離線支援只要求 `Android` / `iOS` 原生 App 必須提供可靠離線體驗；`Web` / `PC` 為線上優先，行動瀏覽器 / PWA 支援列入 Phase 2。
 - 行為約束：所有金流、付費、以及正式的 `Gacha` 動作維持 online-only（無網路時阻擋）。
