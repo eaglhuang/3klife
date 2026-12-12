@@ -5,7 +5,6 @@
  */
 import { assetManager, Node } from 'cc';
 import { TestSuite, assert } from './TestRunner';
-import { createAcademyStagePort } from '../assets/scripts/ui/core/AcademyStageHost';
 
 export function createAcademyStageHostWarmSoundsSuite(): TestSuite {
     const suite = new TestSuite('AcademyStageHost warmSounds');
@@ -16,6 +15,9 @@ export function createAcademyStageHostWarmSoundsSuite(): TestSuite {
         const callbacks: Array<(e: unknown, b: unknown) => void> = [];
         am.loadBundle = (_n, cb) => { callbacks.push(cb); };
         try {
+            // 用 require 避免 tsc 測試專案連帶型別檢查 Stage 面板（cc mock 型別不全）
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { createAcademyStagePort } = require('../assets/scripts/ui/core/AcademyStageHost');
             const port = createAcademyStagePort({
                 lookup: () => ((k: string) => k),
                 loadSpriteFrame: async () => null,
