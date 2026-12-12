@@ -14,6 +14,13 @@ import {
 const GRADES = ['S', 'A', 'B', 'C'] as const;
 const STAT_KEYS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
 
+/** 某評級所有無條件預設句的 id */
+function defaultIdsOf(grade: (typeof GRADES)[number]): string[] {
+    return ACADEMY_RUN_RECAP_CONFIG.closing
+        .filter((c) => c.grade === grade && c.requires.length === 0)
+        .map((c) => c.id);
+}
+
 const TITLE = { 'zh-TW': '龍門少年', 'zh-CN': '龙门少年', ja: '龍門の少年', en: 'Gate Youth' };
 const MENTOR = { 'zh-TW': '諸葛瑾', 'zh-CN': '诸葛瑾', ja: '諸葛瑾', en: 'Zhuge Jin' };
 const RIVAL = { 'zh-TW': '周瑜少年', 'zh-CN': '周瑜少年', ja: '周瑜の少年', en: 'Young Zhou Yu' };
@@ -56,12 +63,12 @@ export function createAcademyRunRecapSuite(): TestSuite {
         }
     });
 
-    suite.test('總評台詞每個評級都有無條件的預設句，id 不重複，四語系齊全', () => {
+    suite.test('總評台詞每個評級都有 6 句無條件預設句，id 不重複，四語系齊全', () => {
         const ids = new Set(cfg.closing.map((c) => c.id));
         assert.equals(cfg.closing.length, ids.size, 'closing id 重複');
         for (const grade of GRADES) {
             const defaults = cfg.closing.filter((c) => c.grade === grade && c.requires.length === 0);
-            assert.equals(1, defaults.length, `${grade} 預設句數`);
+            assert.equals(6, defaults.length, `${grade} 預設句數`);
         }
         for (const c of cfg.closing) {
             for (const lang of ACADEMY_RECAP_LANGS) {
@@ -135,7 +142,7 @@ export function createAcademyRunRecapSuite(): TestSuite {
 
     suite.test('總評依評級：S 無特徵時回預設句，S 有整年零失敗時回 flawless 句', () => {
         const plain = buildRunRecap(input({ grade: 'S' }), 'zh-TW');
-        assert.equals('closing.S.default', plain.closingId);
+        assert.isTrue(defaultIdsOf('S').includes(plain.closingId), plain.closingId);
         const flawless = buildRunRecap(input({ grade: 'S', flawlessYear: true }), 'zh-TW');
         assert.equals('closing.S.flawless', flawless.closingId);
         assert.equals(cfg.closing.find((c) => c.id === 'closing.S.flawless')!.text['zh-TW'], flawless.summary);
@@ -152,8 +159,56 @@ export function createAcademyRunRecapSuite(): TestSuite {
 
     suite.test('勁敵落敗不算 rivalWon，不會挑到勝利的總評句', () => {
         const card = buildRunRecap(input({ grade: 'A', rival: { name: RIVAL, result: 'lose' } }), 'zh-TW');
-        assert.equals('closing.A.default', card.closingId);
+        assert.isTrue(defaultIdsOf('A').includes(card.closingId), card.closingId);
         assert.isFalse(card.traits.includes('rivalWon'));
+    });
+
+    suite.test('6 句預設句會被輪流挑到，每句都可達，且同一種子永遠同一句', () => {
+        const reached = new Set<string>();
+        for (let seed = 0; seed < 6; seed++) {
+            reached.add(pickAcademyRunRecapClosing('B', [], cfg, seed).id);
+        }
+        assert.equals(6, reached.size, '6 個種子應挑到 6 句不同預設句');
+        for (const id of reached) assert.isTrue(defaultIdsOf('B').includes(id), id);
+        assert.equals(
+            pickAcademyRunRecapClosing('B', [], cfg, 7).id,
+            pickAcademyRunRecapClosing('B', [], cfg, 1).id,
+            '種子取模',
+        );
+    });
+
+    suite.test('特徵型總評：整年沒外出時挑 neverOuting 句，不分評級', () => {
+        for (const grade of GRADES) {
+            const card = buildRunRecap(input({ grade, neverOuting: true }), 'zh-TW');
+            assert.equals('trait.neverOuting', card.closingId, `${grade} neverOuting`);
+            assert.isTrue(card.traits.includes('neverOuting'));
+        }
+    });
+
+    suite.test('特徵型總評：賭一把全勝時挑 gambleAllWon 句；英文與日文也有真翻譯', () => {
+        const card = buildRunRecap(input({ grade: 'B', gambleAllWon: true }), 'zh-TW');
+        assert.equals('trait.gambleAllWon', card.closingId);
+        assert.equals(cfg.closing.find((c) => c.id === 'trait.gambleAllWon')!.text.ja, buildRunRecap(input({ grade: 'B', gambleAllWon: true }), 'ja').summary);
+        const en = buildRunRecap(input({ grade: 'B', gambleAllWon: true }), 'en').summary;
+        assert.isTrue(en.includes('Gambled'), en);
+    });
+
+    suite.test('優先序：有條件的評級句 > 特徵型句 > 無條件預設句', () => {
+        // S 有 flawless：即使同時 neverOuting，仍取 flawless（有條件的評級句優先）
+        const flawless = buildRunRecap(input({ grade: 'S', flawlessYear: true, neverOuting: true }), 'zh-TW');
+        assert.equals('closing.S.flawless', flawless.closingId);
+        // A 沒有任何評級條件：neverOuting 勝過預設句
+        const trait = buildRunRecap(input({ grade: 'A', neverOuting: true, gambleAllWon: true }), 'zh-TW');
+        assert.equals('trait.neverOuting', trait.closingId);
+    });
+
+    suite.test('特徵型與新增預設句的文字不含「AI」或「系統」，四語系皆不為空', () => {
+        const banned = /AI|系統|系统/;
+        for (const c of cfg.closing) {
+            for (const lang of ACADEMY_RECAP_LANGS) {
+                assert.isFalse(banned.test(c.text[lang]), `${c.id} ${lang}：${c.text[lang]}`);
+            }
+        }
     });
 
     suite.test('B、C 級各自挑到自己的台詞，不跨評級', () => {
