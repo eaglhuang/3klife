@@ -414,6 +414,8 @@ export interface PlayerSaveSnapshot {
     femaleSystem?: FemaleSystemState;
     /** 新手 3 段式引導進度；後加的選填欄位，舊檔讀回視為從頭開始（PROG-2-0229） */
     onboarding?: OnboardingState;
+    /** 上一屆學府結業摘要（屆次傳承）；後加的選填欄位，舊檔讀回視為沒有上一屆 */
+    lastAcademyGraduate?: import('../systems/nurture/AcademyCohortCarryover').AcademyLastGraduate;
     /** 首年目標清單進度（已完成、已領獎、稱號、計數）；後加的選填欄位，舊檔讀回視為全空（PROG-2-10062） */
     year1Goals?: Year1GoalsState;
     /** 今天三件事小卡（PROG-2-10752）；後加的選填欄位，舊檔讀回視為全空（未解鎖） */

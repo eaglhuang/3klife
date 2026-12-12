@@ -24,6 +24,7 @@ import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHin
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
+import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyCohortCarryover';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
@@ -219,6 +220,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     childOrigin?(childId: string): string | null;
     /** 孩子雙親已學的戰法 id（傳承提示用）；缺值＝沒有傳承提示 */
     parentTactics?(childId: string): readonly string[];
+    /** 上一屆學府結業摘要（屆次傳承）；沒接或沒有就不加成 */
+    lastGraduate?(): unknown;
     /** 入學當下已過幾季，進亂數種子（同一存檔固定） */
     admissionTurn(): number;
     /** 共通 API 出口：存檔（save）、36 回合任務推進（task.advance）、世界種子（rng） */
@@ -870,7 +873,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         snap = attachAncestralStars(snap, computeAncestralStars(child.id, (id) => this._ancestorRecord(id)));
         const defs: YingchuanMentorDef[] = cards.map((card, i) => this._mentorDef(card, i, ancestors));
         snap = attachAcademyLineageBurst(snap, this._lineageBurstOf(child, cards));
-        return assignYingchuanMentors(snap, defs);
+        // 屆次傳承：旗標預設關；開啟時只加心情與最高羈絆教官的起始羈絆
+        return applyLastGraduateToSnapshot(assignYingchuanMentors(snap, defs), this._deps.lastGraduate?.());
     }
 
     /** 傳承爆發輸入：真傳承師（客卿不算）與先祖名冊；沒有傳承資料回傳 undefined，這一局不爆發 */
