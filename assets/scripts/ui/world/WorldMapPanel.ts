@@ -198,10 +198,20 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     protected lateUpdate(): void {
         const ui = this.node.getComponent(UITransform);
         if (!ui || !this.node.active) return;
+        this._keepOnTop();
         if (ui.width === this._lastW && ui.height === this._lastH) return;
         this._lastW = ui.width;
         this._lastH = ui.height;
         this._relayout();
+    }
+
+    /** 大廳其他浮層（今日三事、君主互動等）會自己抬到最上層；開著時保持在它們上面、提示條下面。 */
+    private _keepOnTop(): void {
+        const parent = this.node.parent;
+        if (!parent) return;
+        const toast = parent.getChildByName('ToastContainer');
+        const top = parent.children.length - (toast && toast !== this.node ? 2 : 1);
+        if (top >= 0 && this.node.getSiblingIndex() !== top) this.node.setSiblingIndex(top);
     }
 
     /** 開啟面板；第一次開啟時載入底圖與遮罩。 */
@@ -269,8 +279,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _requestAssets(): void {
         if (this._assetsRequested) return;
         this._assetsRequested = true;
-        resources.load('data/hall-map/han13-terrain/spriteFrame', SpriteFrame, (err, sf) => {
-            if (err || !sf || !this._terrain) return;
+        // han13-terrain.png 的 meta 是 texture 型（無 spriteFrame 子資源）：載成 ImageAsset 自己包 SpriteFrame
+        resources.load('data/hall-map/han13-terrain', ImageAsset, (err, img) => {
+            if (err || !img || !this._terrain) return;
+            const tex = new Texture2D();
+            tex.image = img;
+            const sf = new SpriteFrame();
+            sf.texture = tex;
             this._terrain.spriteFrame = sf;
         });
         resources.load('data/hall-map/han13-mask', ImageAsset, (err, img) => {
