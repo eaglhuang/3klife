@@ -12,8 +12,7 @@ import { LifeProtoScene } from './LifeProtoScene';
 import { StreetQHeadProto } from './StreetQHeadProto';
 import { currentStreetEntryState } from './LifeStreetEntry';
 import { fitLabel, makeBox, makeLabel, placeBox } from './LifeUiKit';
-import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
-import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+import { startLifeDevOpen } from './LifeDevOpen';
 
 const { ccclass } = _decorator;
 
@@ -87,29 +86,11 @@ export class LifeProtoEntry {
         let keeper = canvas.getComponent(LifeProtoEntryKeeper);
         if (!keeper) keeper = canvas.addComponent(LifeProtoEntryKeeper);
         keeper.bind(btn);
-        if (flag === 'open') {
-            LifeProtoEntry.open(canvas);
-            LifeProtoEntry.openSkillPlayFromQuery(canvas);
-        }
-        if (flag === 'street') LifeProtoEntry.openStreet(canvas);
-    }
-
-    /**
-     * 開發旗標：?lifeProto=open&skillPlay=<skillId>，進大廳後直接打開該技能的練習面板並開始專屬玩法。
-     * 只在帶 ?lifeProto 時才會走到這裡；技能沒有登錄專屬玩法或名冊空就略過。
-     */
-    private static openSkillPlayFromQuery(canvas: Node): void {
-        let skillId: string | null = null;
-        try {
-            skillId = new URLSearchParams(typeof location !== 'undefined' ? location.search : '').get('skillPlay');
-        } catch {
-            // 沒有 location（原生平台）就略過
-        }
-        const entry = findSkillPlay(skillId);
-        const generalId = services().session.roster[0]?.id;
-        const layer = canvas.getChildByName(LAYER_NODE);
-        if (!skillId || !entry || !generalId || !layer) return;
-        LifeSkillPracticePanel.open(layer, (k, ...a) => services().i18n.t(k, ...a), () => undefined, { generalId, game: entry.def.expGame, skillId });
+        // 開發旗標：?lifeProto=street&open=<面板> 要開的是生活層裡的面板，所以走生活層；skillPlay／open 由 LifeDevOpen 每幀重試
+        const devOpen = flag === 'street' && /[?&]open=/.test(typeof location !== 'undefined' ? location.search : '');
+        if (flag === 'open' || devOpen) LifeProtoEntry.open(canvas);
+        else if (flag === 'street') LifeProtoEntry.openStreet(canvas);
+        startLifeDevOpen(canvas);
     }
 
     /** 市井大街 Q 頭生活雛形：全螢幕疊層，離開就銷毀 */

@@ -1073,6 +1073,19 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /** 開發旗標用（LifeDevOpen）：直接打開街上的面板；回傳是否已開 */
+    public devOpen(name: string): boolean {
+        if (name === 'grocery') {
+            const spot = this.practiceSpots.find((p) => p.spot.sceneId === GROCERY_SCENE_ID)?.spot;
+            if (!spot) return false;
+            this.openGroceryShop(spot);
+        } else if (name === 'market') this.openMarketSell();
+        else if (name === 'listing' || name === 'notice') this.openListingBoard();
+        else if (name === 'event') this.openEncounter([...ENCOUNTER_SCENES][0]);
+        else return false;
+        return true;
+    }
+
     /** 雜貨鋪面板（買、賣、練手藝）；交易後刷新右上角錢包 */
     private openGroceryShop(tofuSpot: PracticeSpot): void {
         if (this.node.getChildByName('GroceryShopPanel')) return;
