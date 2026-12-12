@@ -253,6 +253,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     groceryMarket: 'object',
     generalSeasonProductSeason: 'number',
     lifeEncounter: 'object',
+    streetEvent: 'object',
     grainDelist: 'object',
     todayThree: 'object',
     payrollGiftLog: 'object',
