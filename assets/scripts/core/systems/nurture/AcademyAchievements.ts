@@ -10,6 +10,29 @@ import type { AcademyGrade } from './AcademyGraduation';
 
 export type AcademyAchievementLang = 'zh-TW' | 'zh-CN' | 'ja' | 'en';
 
+/**
+ * 本局執行期計數（頓悟、賭一把、校訓、食堂、勁敵、連鎖）。
+ * 呼叫端從既有純函式的輸出累加：rollBreakthrough（triggered）、resolveGamble（bigSuccess）、
+ * pickTermTheme（不同 id 的數量）、recommendCanteenDish（不同季節數）、resolveRivalExam（win）、
+ * nextAcademyChainEvent／getAcademyEventChains（整條鏈段全數觸發）。缺值視為 0。
+ */
+export type AcademyRunCounterKey =
+    | 'breakthroughCount'
+    | 'gambleBigWinCount'
+    | 'termThemeCount'
+    | 'canteenSeasonCount'
+    | 'rivalWinCount'
+    | 'chainCompletedCount';
+
+export const ACADEMY_RUN_COUNTER_KEYS: readonly AcademyRunCounterKey[] = [
+    'breakthroughCount',
+    'gambleBigWinCount',
+    'termThemeCount',
+    'canteenSeasonCount',
+    'rivalWinCount',
+    'chainCompletedCount',
+];
+
 export type AcademyAchievementCondition =
     | { readonly type: 'totalGraduations'; readonly min: number }
     | { readonly type: 'grade'; readonly grade: AcademyGrade }
@@ -20,7 +43,8 @@ export type AcademyAchievementCondition =
     | { readonly type: 'colorCircleLinks'; readonly min: number }
     | { readonly type: 'mentorBond'; readonly min: number }
     | { readonly type: 'graduatedSchools'; readonly min: number }
-    | { readonly type: 'sGradeSchools'; readonly min: number };
+    | { readonly type: 'sGradeSchools'; readonly min: number }
+    | { readonly type: 'runCounter'; readonly counter: AcademyRunCounterKey; readonly min: number };
 
 export interface AcademyAchievementEntry {
     readonly id: string;
@@ -57,6 +81,8 @@ export interface AcademyAchievementRecord {
     readonly sGradeSchoolIds: readonly string[];
     /** 累計結業次數（含這次） */
     readonly totalGraduations: number;
+    /** 本局執行期計數（選填；缺值視為 0）。見 AcademyRunCounterKey。 */
+    readonly runCounters?: Readonly<Partial<Record<AcademyRunCounterKey, number>>>;
 }
 
 const GRADE_RANK: Readonly<Record<AcademyGrade, number>> = { C: 1, B: 2, A: 3, S: 4 };
@@ -93,6 +119,8 @@ export function isAcademyAchievementMet(
             return uniqueCount(record.graduatedSchoolIds) >= condition.min;
         case 'sGradeSchools':
             return uniqueCount(record.sGradeSchoolIds) >= condition.min;
+        case 'runCounter':
+            return (record.runCounters?.[condition.counter] ?? 0) >= condition.min;
         default:
             return false;
     }
