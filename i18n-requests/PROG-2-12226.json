@@ -1,0 +1,432 @@
+{
+  "task": "PROG-2-12226",
+  "requests": [
+    {
+      "key": "world.city.luoyang",
+      "zhTW": "洛陽",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（famous級）。"
+    },
+    {
+      "key": "world.city.changan",
+      "zhTW": "長安",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（famous級）。"
+    },
+    {
+      "key": "world.city.hongnong",
+      "zhTW": "弘農",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.henei",
+      "zhTW": "河內",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.tongguan",
+      "zhTW": "潼關",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（pass級）。"
+    },
+    {
+      "key": "world.city.hulao",
+      "zhTW": "虎牢",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（pass級）。"
+    },
+    {
+      "key": "world.city.xuchang",
+      "zhTW": "許昌",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（famous級）。"
+    },
+    {
+      "key": "world.city.runan",
+      "zhTW": "汝南",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.chen",
+      "zhTW": "陳",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.qiao",
+      "zhTW": "譙",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.chenliu",
+      "zhTW": "陳留",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.puyang",
+      "zhTW": "濮陽",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.dongping",
+      "zhTW": "東平",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.rencheng",
+      "zhTW": "任城",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.xiapi",
+      "zhTW": "下邳",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.pengcheng",
+      "zhTW": "彭城",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.tan",
+      "zhTW": "郯",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.guangling",
+      "zhTW": "廣陵",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（port級）。"
+    },
+    {
+      "key": "world.city.linzi",
+      "zhTW": "臨淄",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.beihai",
+      "zhTW": "北海",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.donglai",
+      "zhTW": "東萊",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（port級）。"
+    },
+    {
+      "key": "world.city.ye",
+      "zhTW": "鄴",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（famous級）。"
+    },
+    {
+      "key": "world.city.nanpi",
+      "zhTW": "南皮",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.zhongshan",
+      "zhTW": "中山",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.julu",
+      "zhTW": "巨鹿",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.jicheng",
+      "zhTW": "薊城",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.zhuo",
+      "zhTW": "涿",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.yangle",
+      "zhTW": "陽樂",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（pass級）。"
+    },
+    {
+      "key": "world.city.xiangping",
+      "zhTW": "襄平",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.liucheng",
+      "zhTW": "柳城",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.jinyang",
+      "zhTW": "晉陽",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.pingyang",
+      "zhTW": "平陽",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.changzi",
+      "zhTW": "長子",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.yanmen",
+      "zhTW": "雁門",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（pass級）。"
+    },
+    {
+      "key": "world.city.meixi",
+      "zhTW": "美稷",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.xianbeizhai",
+      "zhTW": "鮮卑寨",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.wuwei",
+      "zhTW": "武威",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.tianshui",
+      "zhTW": "天水",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.jincheng",
+      "zhTW": "金城",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.anding",
+      "zhTW": "安定",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.qiangying",
+      "zhTW": "羌營",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.chengdu",
+      "zhTW": "成都",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（famous級）。"
+    },
+    {
+      "key": "world.city.hanzhong",
+      "zhTW": "漢中",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（pass級）。"
+    },
+    {
+      "key": "world.city.jiangzhou",
+      "zhTW": "江州",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.jianning",
+      "zhTW": "建寧",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.jianguan",
+      "zhTW": "劍閣",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（pass級）。"
+    },
+    {
+      "key": "world.city.nanzhai",
+      "zhTW": "南蠻寨",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.xiangyang",
+      "zhTW": "襄陽",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（famous級）。"
+    },
+    {
+      "key": "world.city.jiangling",
+      "zhTW": "江陵",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.wan",
+      "zhTW": "宛",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.changsha",
+      "zhTW": "長沙",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.chaisang",
+      "zhTW": "柴桑",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（port級）。"
+    },
+    {
+      "key": "world.city.jianye",
+      "zhTW": "建業",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（famous級）。"
+    },
+    {
+      "key": "world.city.shouchun",
+      "zhTW": "壽春",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.shanyin",
+      "zhTW": "山陰",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（mid級）。"
+    },
+    {
+      "key": "world.city.lujiang",
+      "zhTW": "廬江",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.shanyuezhai",
+      "zhTW": "山越寨",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.panyu",
+      "zhTW": "番禺",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（port級）。"
+    },
+    {
+      "key": "world.city.longbian",
+      "zhTW": "龍編",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    },
+    {
+      "key": "world.city.hepu",
+      "zhTW": "合浦",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（port級）。"
+    },
+    {
+      "key": "world.city.cangwu",
+      "zhTW": "蒼梧",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "天下大地圖城名（small級）。"
+    }
+  ]
+}
