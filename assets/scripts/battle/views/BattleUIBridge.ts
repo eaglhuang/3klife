@@ -1552,6 +1552,42 @@ export class BattleUIBridge {
     return castProfileOf(p?.targetMode, p?.effectKind);
   }
 
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：以指定武將代號播奧義表現（放招姿勢、爆發、奧義特效），不動 SP／血量／回合。
+   * effectKey 缺省時照正式規則依武將代號挑 battle_ult_<代號>，沒有專屬就用通用奧義特效。回傳實際播的特效鍵。
+   */
+  public qaPlayUltimate(generalId: string, faction: Faction, effectKey?: string): string | null {
+    const c = this.ctx;
+    const key = effectKey ?? resolveBattleGeneralSkillEffectKey(SkillSourceType.Ultimate, [generalId], k => !!services().effect.getEffectDef(k));
+    c.unitRenderer?.playGeneralAttackPose(faction);
+    c.unitRenderer?.playCastRelease?.({ faction, profile: this._castProfileOf(''), ultimate: true, skillName: generalId });
+    playBattleGeneralSkillEffect(services().effect, c.boardRenderer, c.unitRenderer?.getGeneralSidelineWorldPosition(faction) ?? null, key, 1.35);
+    return key;
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：讓指定單位以指定攻擊風格受擊（受擊動作＋命中特效＋受擊音），不扣血。
+   * style 為 generic 時走預設命中特效。找不到單位回 false。
+   */
+  public qaPlayUnitHit(unitId: string, style: string): boolean {
+    const unit = this.ctx.ctrl?.state.units.get(unitId);
+    if (!unit) return false;
+    this.ctx.unitRenderer?.playHitAnimation(unitId, null, {});
+    void this._scheduleBattleUnitHitFeedback(unit.lane, unit.depth, undefined, 0, 'light', undefined, style === 'generic' ? null : style);
+    return true;
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：只播陣亡演出（不改單位狀態），用於武將化身；
+   * 單位在狀態裡就用它的格子與陣營，否則依 id 前綴推陣營、放在 lane 2／depth 1。
+   */
+  public qaPlayUnitDeath(unitId: string): boolean {
+    const unit = this.ctx.ctrl?.state.units.get(unitId);
+    const faction = unit?.faction ?? (unitId.startsWith('enemy-') ? Faction.Enemy : Faction.Player);
+    this._onUnitDied({ unitId, name: unit?.name, lane: unit?.lane ?? 2, depth: unit?.depth ?? 1, faction, type: (unit?.type ?? TroopType.Infantry) as TroopType });
+    return true;
+  }
+
   private _presentGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
     // PROG-2-10239：奧義發動後一小段時間內的命中算「奧義命中」，頓格與鏡頭震動用較重的一級（只影響表現）
     if (data.sourceType === SkillSourceType.Ultimate) battleUltimateWindow.mark(juiceNowSec(), getBattleJuice().hitStop.ultimateWindowSec);

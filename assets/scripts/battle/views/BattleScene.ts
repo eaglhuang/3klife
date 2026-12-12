@@ -51,6 +51,7 @@ import { BattleLabelBatcher } from './BattleLabelBatcher';
 import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
+import { installQaBattleHooks } from '../../core/systems/QaBattleHooks';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
@@ -764,6 +765,21 @@ export class BattleScene extends Component {
           battleEndAnnounced: this.ctrl?.state?.battleEndAnnounced ?? null,
         };
       };
+      // 無部隊時的表現層驗收（PROG-2-11842）：生成雙方部隊、放奧義、指定風格受擊、陣亡、騎兵放招；邏輯與開關在 QaBattleHooks
+      installQaBattleHooks(g, g?.window?.location?.search, {
+        spawnTroop: (faction, troop, lane, depth) => this.ctrl?.qaSpawnTroop(faction as Faction, troop, lane, depth) ?? null,
+        listUnits: () => ({
+          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, lane: u.lane, depth: u.depth, hp: u.currentHp })),
+          views: this.unitRenderer?.qaViewUnitIds?.() ?? [],
+        }),
+        castUltimate: (generalId, faction, effectKey) => this.battleUIBridge?.qaPlayUltimate(generalId, faction as Faction, effectKey) ?? null,
+        hitUnit: (unitId, style) => this.battleUIBridge?.qaPlayUnitHit(unitId, style) ?? false,
+        killUnit: (unitId) => {
+          if (/^(player|enemy)-general-/.test(unitId)) return this.battleUIBridge?.qaPlayUnitDeath(unitId) ?? false;
+          return this.ctrl?.qaKillTroop(unitId) ?? false;
+        },
+        castUnit: (unitId) => this.unitRenderer?.qaPlayUnitCast(unitId) ?? false,
+      });
       g.__qaBattleUnits = () => {
         const units = this.ctrl?.state?.units;
         if (!units) return [];
