@@ -12,7 +12,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { calmParticleCount, tacticFlashPlan, calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams } from '../assets/scripts/battle/shared/ReduceMotionGate';
+import { calmParticleCount, tacticFlashPlan, calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams, troopDeathFadeAllowed } from '../assets/scripts/battle/shared/ReduceMotionGate';
 
 const near = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
 const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
@@ -106,6 +106,16 @@ export function createReduceMotionGateSuite(): TestSuite {
             assert.isTrue(refresh.includes(name), `refreshTerrainPulse 未涵蓋 ${name}`);
         }
         assert.isTrue(refresh.includes('this.terrainPulseVec(base, reduceMotion)'), 'refreshTerrainPulse 未以基礎值重算');
+    });
+
+    suite.test('小兵死亡淡出：減少動態時跳過、武將與關閉時照舊；UnitRenderer.playDeath 呼叫處守門', () => {
+        assert.isTrue(!troopDeathFadeAllowed(false, true), '小兵減少動態應跳過淡出');
+        assert.isTrue(troopDeathFadeAllowed(false, false), '小兵關閉時應淡出');
+        assert.isTrue(troopDeathFadeAllowed(true, true), '武將不受影響');
+        const src = read('assets/scripts/battle/views/UnitRenderer.ts');
+        const body = head(src, 'public playDeath(unitId: string): void {', 1500);
+        assert.isTrue(body.includes('troopDeathFadeAllowed(isGeneralAvatarUnitId(unitId), loadReduceMotionPref())'), 'playDeath 缺減少動態守門');
+        assert.isTrue(body.includes('this.spineUnits.remove(unitId), dfx.holdSec'), '減少動態應停留後直接回收');
     });
 
     suite.test('特效積木：減少動態時粒子縮小、速度與發射量減弱；關閉時原樣（PROG-2-12070）', () => {
