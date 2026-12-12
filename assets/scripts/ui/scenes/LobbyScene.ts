@@ -1874,6 +1874,7 @@ export class LobbyScene extends Component {
                 const child = session.roster.find((g) => g.id === childId);
                 return [child?.fatherId, child?.motherId].flatMap((pid) => (pid ? session.roster.find((g) => g.id === pid)?.learnedTactics ?? [] : []));
             },
+            lastGraduate: () => session.lastAcademyGraduate,
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
             mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
