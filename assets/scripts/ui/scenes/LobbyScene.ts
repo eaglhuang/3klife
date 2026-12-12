@@ -118,7 +118,6 @@ import { attachSupportToCards, MENTOR_POOL_ID, parseSupportCatalog, SupportCatal
 import { friendMentorCard } from '../../core/systems/NpcFriendMentor';
 import { NurtureFlowController } from '../core/NurtureFlowController';
 import { VitalityPillController } from '../core/VitalityPillController';
-import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
@@ -276,7 +275,7 @@ import { MercenaryPanelController, MERC_PANEL_MAX_ROWS, fallenOwnerLabel } from 
 import { OathHallController, OATH_HALL_MAX_ROWS, oathHallText } from '../core/OathHallController';
 import { rivalRulerIds } from '../../core/systems/FallenOfficerMarket';
 import { GovernorHallController, GovernorTerritoryInfo } from '../core/GovernorHallController';
-import { BAG_CATEGORY_TABS, BAG_ROW_SLOTS, ItemBagController, type ItemBagGeneralTarget } from '../core/ItemBagController';
+import type { ItemBagGeneralTarget } from '../core/ItemBagController';
 import { planTerritoryUpgrade } from '../../core/systems/TerritoryUpgrade';
 import { rarityOfTemplate } from '../../core/systems/MercenaryRoster';
 import { buildOathRitual, oathText, swornPartnerOf, type OathRitualStep } from '../../core/systems/MercenaryOath';
@@ -304,7 +303,6 @@ import { bindGachaPoolDetail, setGachaTexts, textLabelOf, updateGachaWalletStrip
 import { GachaPoolSwitcher } from '../core/GachaPoolSwitcher';
 import { PORTRAIT_GALLERY_PAGE_SIZE } from '../core/PortraitGallery';
 import { FaceMarks, PORTRAIT_FRAME_SPEC, PortraitFrameSpec, SHOWCASE_ROW_PORTRAIT_SPEC, buildPortraitHeadReference, fitPortraitByHead, fitPortraitInFrame, fitSilhouetteToFrame } from '../core/PortraitFrameFit';
-import { buildDupPopupAliases } from '../core/GachaResultCardTheme';
 import { LobbyOpeningPanels } from '../core/LobbyOpeningPanels';
 import { INTRO_TICK_SEC, OpeningIntroController } from '../core/OpeningIntroController';
 import { InitialShowcaseController } from '../core/InitialShowcaseController';
@@ -322,11 +320,11 @@ import type { DomesticTaskId } from '../../core/systems/DomesticTasks';
 import { domesticAssignmentFor } from '../../core/systems/SpiritMcqRules';
 import { isDescendant } from '../../core/systems/ChildMagistrate';
 import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET, ITEM_WISH_SPEED_CARD } from '../../core/systems/PlayerInventory';
-import { ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
+import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
 import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
 import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
-import { DuplicatePullPopupController, DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry, type DuplicatePullQuips, type DuplicatePullRoute } from '../core/DuplicatePullPopupController';
+import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
 import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
@@ -443,9 +441,10 @@ import { delegateSchedule } from '../../core/systems/AutoNurture';
 import { AnnualRankingManager } from '../../core/systems/annual_ranking/AnnualRankingManager';
 import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/AnnualRankingTypes';
 
-import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, EXPERT_VIEW_NODE_NAME, EXPERT_VIEW_ON_LINE, EXPERT_VIEW_OFF_LINE, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike, DUPLICATE_HERO_PORTRAIT_SPEC } from './lobby/LobbyConstants';
+import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, EXPERT_VIEW_NODE_NAME, EXPERT_VIEW_ON_LINE, EXPERT_VIEW_OFF_LINE, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
 import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
 import { LobbyShopPanels } from './lobby/LobbyShopPanels';
+import { LobbyBagPanels } from './lobby/LobbyBagPanels';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 const { ccclass } = _decorator;
@@ -634,11 +633,9 @@ export class LobbyScene extends Component {
     private _mercPanel: MercenaryPanelController | null = null;
     private _govHallHost: UIScreenPreviewHost | null = null;
     private _govHall: GovernorHallController | null = null;
-    private _itemBagHost: UIScreenPreviewHost | null = null;
     private _relationGraphHost: UIScreenPreviewHost | null = null;
     private _relationGraph: RelationGraphController | null = null;
     private _relationGraphRenderer: RelationGraphRenderer | null = null;
-    private _itemBag: ItemBagController | null = null;
     /** 太守府升級因黃金不足被拒（PROG-2-0991）；重新開啟太守府時清除。 */
     private _territoryGoldShortage = false;
     /** 名將池武將 id（gacha-config hero-pool）；招賢館與傭兵試用招募共用 */
@@ -678,6 +675,13 @@ export class LobbyScene extends Component {
         spendGems: (amount) => this._localGachaService.spendCurrency('gems', amount),
         grantItem: (itemId, quantity, source) => services().session.addItem(itemId, quantity, source),
     });
+    private readonly _bag = new LobbyBagPanels({
+        mountPreviewScreenHost: (hostName, screenId, bindings, retain) => this._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+        bringNodeToFront: (node) => this._bringNodeToFront(node),
+        showNotOpenYet: () => this._showNotOpenYet(),
+        pickGeneral: (onPick) => { this._pickGeneralForItemBag(onPick); },
+        applyFramePortraits: (binder, prefix, keys, nodeIds, spec, fillSilhouette) => this._applyFramePortraits(binder, prefix, keys, nodeIds, spec, fillSilhouette),
+    });
     private readonly _codex = new LobbyCodexPanels({
         mountPreviewScreenHost: (hostName, screenId, bindings, retain) => this._mountPreviewScreenHost(hostName, screenId, bindings, retain),
         bringNodeToFront: (node) => this._bringNodeToFront(node),
@@ -695,10 +699,8 @@ export class LobbyScene extends Component {
     private _prisoner: PrisonerPopupController | null = null;
     /** 監獄列表彈窗與大廳入口（PROG-2-11639）：列表、三鈕規則都在 PrisonCellPanel */
     private _prisonCell: PrisonCellPanel<UIScreenPreviewHost> | null = null;
-    private _duplicatePullHost: UIScreenPreviewHost | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
     private _rankUnlockHost: UIScreenPreviewHost | null = null;
-    private readonly _duplicatePull = new DuplicatePullPopupController();
     private _scoutPanelHost: UIScreenPreviewHost | null = null;
     private readonly _scoutPanel = new ScoutPanelController((key, ...args) => services().i18n.t(key, ...args));
     private _tacticCounterTags: TacticCounterTagTable | null = null;
@@ -4395,52 +4397,15 @@ export class LobbyScene extends Component {
 
     /** 道具背包（ITM-10）：大廳內政區的「背包」入口；隱藏掛載，對外提供 openItemBag()。 */
     private async _mountItemBag(): Promise<void> {
-        this._itemBag = new ItemBagController({
-            inventory: () => services().session.inventory,
-            acquisitionLog: () => services().session.itemAcquisitionLog,
-            useItem: (itemId, nowMs) => services().session.useItem(itemId, nowMs),
-            now: () => Date.now(),
-            generalTargetUses: {
-                [ITEM_LONGEVITY_PILL]: (target) => new LongevityPillController({ session: services().session }).use(target.id, target.name),
-            },
-            pickGeneral: (onPick) => { this._pickGeneralForItemBag(onPick); },
-        });
-        const rowBindings = Array.from({ length: BAG_ROW_SLOTS }, (_, index) => ({
-            buttonId: `btnBagRow${index}`,
-            handler: () => { this._itemBag?.select(index); this._refreshItemBag(); },
-        }));
-        const categoryTabBindings = BAG_CATEGORY_TABS.map((_, index) => ({
-            buttonId: `btnBagTab${index}`,
-            handler: () => { this._itemBag?.selectCategoryTab(index); this._refreshItemBag(); },
-        }));
-        this._itemBagHost = await this._mountPreviewScreenHost('ItemBagHost', 'item-bag-screen', [
-            { buttonId: 'btnClose', handler: () => { this._closeItemBag(); } },
-            { buttonId: 'btnBagUse', handler: () => { this._itemBag?.requestUse(); this._refreshItemBag(); } },
-            { buttonId: 'btnBagCancel', handler: () => { this._itemBag?.cancelUse(); this._refreshItemBag(); } },
-            { buttonId: 'btnBagConfirm', handler: () => { this._onConfirmItemBagUse(); } },
-            { buttonId: 'btnBagPrevPage', handler: () => { this._itemBag?.turnPage(-1); this._refreshItemBag(); } },
-            { buttonId: 'btnBagNextPage', handler: () => { this._itemBag?.turnPage(1); this._refreshItemBag(); } },
-            ...rowBindings,
-            ...categoryTabBindings,
-        ]);
-        this._itemBagHost.node.active = false;
+        await this._bag.mountItemBag();
     }
 
     public openItemBag(): void {
-        const host = this._itemBagHost;
-        if (!host) {
-            this._showNotOpenYet();
-            return;
-        }
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshItemBag();
+        this._bag.openItemBag();
     }
 
     private _closeItemBag(): void {
-        if (this._itemBagHost) {
-            this._itemBagHost.node.active = false;
-        }
+        this._bag.closeItemBag();
     }
 
     /** 關係圖鑑（KIN-07）：隱藏掛載；開啟時先選中心武將，選定後才顯示圖。 */
@@ -4531,29 +4496,6 @@ export class LobbyScene extends Component {
             },
             options: { factionFilter: 'all', pickerMode: true },
         } satisfies GeneralListOpenPayload);
-    }
-
-    /** 確定使用：成功才存檔；失敗的提示已由 ItemBagController 寫入畫面。 */
-    private _onConfirmItemBagUse(): void {
-        if (this._itemBag?.hasUseTarget) {
-            void this._itemBag.confirmTargetUse().then(() => {
-                void services().session.save().catch(() => undefined);
-                this._refreshItemBag();
-            });
-            this._refreshItemBag();
-            return;
-        }
-        const result = this._itemBag?.confirmUse();
-        if (result?.ok) void services().session.save().catch(() => undefined);
-        this._refreshItemBag();
-    }
-
-    private _refreshItemBag(): void {
-        const binder = this._itemBagHost?.binder;
-        if (!binder || !this._itemBag) {
-            return;
-        }
-        applyFlowView(binder, { enabled: {}, ...this._itemBag.getFlowView() });
     }
 
     public openMercenaryPanel(): void {
@@ -6206,7 +6148,7 @@ export class LobbyScene extends Component {
             this._jobChangeHost,
             this._mercPanelHost,
             this._govHallHost,
-            this._itemBagHost,
+            this._bag.itemBagHost,
             this._relationGraphHost,
             this._journalHubHost,
             this._generalJournalHost,
@@ -6973,32 +6915,12 @@ export class LobbyScene extends Component {
 
     /** DUP-01: duplicate pull popup (rebirth / infusion). Choice logic lives in DuplicatePullPopupController. */
     private async _mountDuplicatePullPopup(): Promise<void> {
-        const choose = (route: DuplicatePullRoute): void => {
-            if (this._duplicatePull.choose(route)) this._closeDuplicatePullPopup();
-            else this._refreshDuplicatePullPopup();
-        };
-        void services().resource.loadJson<DuplicatePullQuips>('data/duplicate-pull-quips', { tags: ['LobbyScene'] })
-            .then((quips) => this._duplicatePull.setQuips(quips)).catch(() => undefined);
-        this._duplicatePullHost = await this._mountPreviewScreenHost('DuplicatePullPopupHost', 'duplicate-pull-popup-screen', [
-            { buttonId: 'btnDupRebirth', handler: () => { choose('rebirth'); } },
-            { buttonId: 'btnDupInfusion', handler: () => { choose('infusion'); } },
-            { buttonId: 'btnDupStarUp', handler: () => { choose('starUp'); } },
-            { buttonId: 'btnDupBatchDefault', handler: () => { this._duplicatePull.toggleBatchDefault(); this._refreshDuplicatePullPopup(); } },
-        ]);
+        await this._bag.mountDuplicatePullPopup();
     }
 
     /** DUP-01: ask the player to route each duplicate pull; resolves with one choice per entry. */
     public askDuplicatePullRoutes(entries: DuplicatePullEntry[]): Promise<DuplicatePullChoice[]> {
-        const result = this._duplicatePull.ask(entries);
-        const host = this._duplicatePullHost;
-        if (!host) {
-            this._duplicatePull.cancel();
-        } else if (this._duplicatePull.isOpen()) {
-            host.node.active = true;
-            this._bringNodeToFront(host.node);
-            this._refreshDuplicatePullPopup();
-        }
-        return result;
+        return this._bag.askDuplicatePullRoutes(entries);
     }
 
     /** LVL-03: pre-battle scout panel (four intel blocks, high-risk confirm). Rules live in ScoutPanelController. */
@@ -7128,24 +7050,6 @@ export class LobbyScene extends Component {
             return {};
         }
         return this._tacticCounterTags;
-    }
-
-    private _refreshDuplicatePullPopup(): void {
-        const host = this._duplicatePullHost;
-        const binder = host?.binder;
-        if (!host || !binder) return;
-        const view = this._duplicatePull.getView();
-        applyFlowView(binder, view);
-        // 左側稀有度徽章、立繪外框、徽章字色照稀有度色票（與十連結果卡同一套，PROG-2-9810）
-        void host.restyleWithSlots(buildDupPopupAliases(view.texts.dupRarity));
-        // 左側重逢名將立繪：沿用六框的頭頂對齊；沒立繪時 _applyFramePortraits 會退成剪影頭像
-        if (view.portraitKey) this._applyFramePortraits(binder, 'dupHero', [view.portraitKey], () => ['dupHeroMask', 'dupHeroPortrait'], DUPLICATE_HERO_PORTRAIT_SPEC, true);
-    }
-
-    private _closeDuplicatePullPopup(): void {
-        if (this._duplicatePullHost) {
-            this._duplicatePullHost.node.active = false;
-        }
     }
 
     private _openPrisonerPopupIfPending(): void {
