@@ -234,6 +234,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(h.enroll.last!.enabled.btnAcEnrollConfirm);
         assert.equals(ACADEMY_ORDER.filter((a) => a.open).length, 1);
         assert.isTrue(h.enroll.last!.texts.acAcademyLabel1.indexOf('即將開放') >= 0);
+        // 未開放學府灰階停用，潁川仍可點（新手報告 #9）
+        assert.isFalse(h.enroll.last!.enabled!.btnAcAcademy1);
+        assert.isTrue(h.enroll.last!.enabled!.btnAcAcademy0);
         assert.isTrue(await h.ctrl.enroll());
         assert.equals(0, h.tokens.left);
         const rec = h.port.record!;
