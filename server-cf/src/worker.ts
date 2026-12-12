@@ -71,6 +71,7 @@ function authResponse(reqId: string, out: AuthOutcome, now: number): Response {
 
 function authorityToResponse(reqId: string, res: AuthorityResponse, now: number): Response {
     if (res.kind === 'rateLimited') return rateLimited(reqId, res.detail, now);
+    if (res.kind === 'api') return json(res.result);
     if (res.kind === 'fail') return fail(reqId, res.code === 'E105' ? API_ERRORS.COMMAND_UNKNOWN : API_ERRORS.MAINTENANCE, res.message, now);
     return ok(reqId, res.result, now, res.saveRev);
 }
