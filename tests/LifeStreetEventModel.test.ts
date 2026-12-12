@@ -28,9 +28,9 @@ function collectIds(node: unknown, out: Set<string>): Set<string> {
 export function createLifeStreetEventModelSuite(): TestSuite {
     const suite = new TestSuite('LifeStreetEventModel (市井大街每日小事件)');
 
-    suite.test('資料：結構合法、15 件、每件 3 個選項', () => {
+    suite.test('資料：結構合法、45 件、每件 3 個選項', () => {
         assert.equals(0, validateStreetEventData(data).length, validateStreetEventData(data).join(';'));
-        assert.equals(15, data.events.length);
+        assert.equals(45, data.events.length);
         for (const ev of data.events) assert.equals(3, ev.choices.length, ev.id);
     });
 
