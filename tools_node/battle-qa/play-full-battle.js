@@ -28,6 +28,8 @@
  *   --battle-lang <語系>   zh-TW｜zh-CN｜en｜ja：網址加 battleLang 參數（直進戰場入口會採用）
  *   --reduce-motion        開預覽前寫入 localStorage 3klife.reduceMotion=1（減少動態）
  *   --viewport <寬x高>     視窗尺寸（預設 1920x1080，例如 812x375）
+ *   --force-duel <回合>    該回合強制發起將領單挑（需網址帶 qaBattle=1）
+ *   --weather-item <id@回合> 該回合使用天氣道具 wind-prayer 或 rain-charm（需網址帶 qaBattle=1）
  *   --keep-tutorial        不自動點「收起」教學浮窗（浮窗會保持展開，供驗收）
  *   --deploy-mode <模式>   full（預設，每回合部署到上限）｜one-per-turn（每回合 1 隊）｜first-turn-one（只第 1 回合 1 隊，之後只結束回合）
  *
@@ -111,7 +113,7 @@ class QaError extends Error {
 const STARTER_NAMES = { 'zhang-fei': '張飛', 'wei-yan': '魏延', 'xiahou-dun': '夏侯惇', 'zhang-he': '張郃', 'sun-ce': '孫策', 'gan-ning': '甘寧' };
 
 function parseArgs(argv) {
-  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false };
+  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false, forceDuelTurn: 0, weatherItem: null };
   for (let i = 2; i < argv.length; i += 1) {
     const a = argv[i];
     const next = () => { i += 1; if (i >= argv.length) throw new Error(`參數 ${a} 缺少值`); return argv[i]; };
@@ -132,6 +134,8 @@ function parseArgs(argv) {
     else if (a === '--reduce-motion') o.reduceMotion = true;
     else if (a === '--viewport') { const m = /^(\d+)x(\d+)$/.exec(next()); if (!m) throw new Error('--viewport 格式為 寬x高，例如 812x375'); o.viewport = { width: Number(m[1]), height: Number(m[2]) }; }
     else if (a === '--keep-tutorial') o.keepTutorial = true;
+    else if (a === '--force-duel') { o.forceDuelTurn = Number(next()); if (!Number.isInteger(o.forceDuelTurn) || o.forceDuelTurn < 1) throw new Error('--force-duel 須為正整數回合'); }
+    else if (a === '--weather-item') { const m = /^(wind-prayer|rain-charm)@(\d+)$/.exec(next()); if (!m) throw new Error('--weather-item 格式為 wind-prayer@回合 或 rain-charm@回合'); o.weatherItem = { id: m[1], turn: Number(m[2]) }; }
     else throw new Error(`未知參數：${a}`);
   }
   if (o.battleLang && !['zh-TW', 'zh-CN', 'en', 'ja'].includes(o.battleLang)) throw new Error('--battle-lang 只接受 zh-TW、zh-CN、en、ja');
@@ -919,6 +923,15 @@ async function playBattle(page, opt) {
       if (s.turn % 5 === 0) await shot(page, opt, `turn-${String(s.turn).padStart(2, '0')}`);
     }
     if (cur && !cur.endedAt && s.texts.includes('結束回合')) {
+      if (opt.forceDuelTurn === s.turn && !cur.forcedDuel) {
+        cur.forcedDuel = await ev(page, () => (typeof globalThis.__qaForceDuel === 'function' ? globalThis.__qaForceDuel() : 'no-hook'));
+        log(`第 ${s.turn} 回合：強制單挑 → ${cur.forcedDuel}`);
+        await sleep(800);
+      }
+      if (opt.weatherItem && opt.weatherItem.turn === s.turn && !cur.weatherItemUsed) {
+        cur.weatherItemUsed = await ev(page, (id) => (typeof globalThis.__qaUseWeatherItem === 'function' ? globalThis.__qaUseWeatherItem(id) : 'no-hook'), opt.weatherItem.id);
+        log(`第 ${s.turn} 回合：天氣道具 ${opt.weatherItem.id} → ${cur.weatherItemUsed}`);
+      }
       // 回合開始的橫幅會蓋住棋盤、吃掉拖曳，先等橫幅消失再行動
       let ready = s;
       const bannerDeadline = Date.now() + 6000;

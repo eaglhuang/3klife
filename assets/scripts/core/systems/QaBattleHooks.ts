@@ -20,6 +20,8 @@ export const QA_BATTLE_HOOK_NAMES = [
     '__qaHitUnit',
     '__qaKillUnit',
     '__qaCastUnit',
+    '__qaForceDuel',
+    '__qaUseWeatherItem',
 ] as const;
 
 export type QaHookFaction = 'player' | 'enemy';
@@ -102,6 +104,10 @@ export interface QaBattleHookHandlers {
     hitUnit(unitId: string, style: QaHitStyle): boolean;
     killUnit(unitId: string): boolean;
     castUnit(unitId: string): boolean;
+    /** 強制發起一場將領單挑（走正式單挑流程，回結果字串，如 ok／battle-locked） */
+    forceDuel(): string;
+    /** 使用天氣道具（走正式道具流程）；回 ok、ALREADY_USED 或 unknown-item */
+    useWeatherItem(item: string): string;
 }
 
 /**
@@ -135,6 +141,8 @@ export function installQaBattleHooks(
     };
     target.__qaKillUnit = (unitId?: unknown) => (typeof unitId === 'string' && unitId ? handlers.killUnit(unitId) : false);
     target.__qaCastUnit = (unitId?: unknown) => (typeof unitId === 'string' && unitId ? handlers.castUnit(unitId) : false);
+    target.__qaForceDuel = () => handlers.forceDuel();
+    target.__qaUseWeatherItem = (item?: unknown) => (item === 'wind-prayer' || item === 'rain-charm' ? handlers.useWeatherItem(item) : 'unknown-item');
     return [...QA_BATTLE_HOOK_NAMES];
 }
 

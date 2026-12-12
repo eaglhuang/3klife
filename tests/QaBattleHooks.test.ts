@@ -24,6 +24,8 @@ function makeHandlers(calls: string[]): QaBattleHookHandlers {
         hitUnit: (unitId, style) => { calls.push(`hit:${unitId}:${style}`); return true; },
         killUnit: (unitId) => { calls.push(`kill:${unitId}`); return true; },
         castUnit: (unitId) => { calls.push(`cast:${unitId}`); return true; },
+        forceDuel: () => { calls.push('duel'); return 'ok'; },
+        useWeatherItem: (item) => { calls.push(`weather:${item}`); return 'ok'; },
     };
 }
 
@@ -42,7 +44,7 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.equals(false, isQaBattleSearch('?qaBattle=2'));
     });
 
-    suite.test('qaBattle=1／true：六個掛鉤全掛上', () => {
+    suite.test('qaBattle=1／true：所有 QA 掛鉤全掛上', () => {
         for (const search of ['?qaBattle=1', '?foo=1&qaBattle=true']) {
             const target: Record<string, unknown> = {};
             const installed = installQaBattleHooks(target, search, makeHandlers([]));
@@ -89,6 +91,10 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.equals(true, target.__qaKillUnit('player-general-1'));
         assert.equals(false, target.__qaCastUnit(42));
         assert.equals(true, target.__qaCastUnit('player-cavalry-1'));
+        assert.equals('ok', target.__qaForceDuel());
+        assert.equals('unknown-item', target.__qaUseWeatherItem('sun'));
+        assert.equals('ok', target.__qaUseWeatherItem('rain-charm'));
+        assert.isTrue(calls.includes('duel') && calls.includes('weather:rain-charm') && !calls.includes('weather:sun'));
         assert.isTrue(calls.includes('hit:u1:charge') && calls.includes('hit:u1:generic'));
         assert.equals('slash', normalizeQaHitStyle('slash'));
         assert.equals(null, normalizeQaHitStyle('x'));

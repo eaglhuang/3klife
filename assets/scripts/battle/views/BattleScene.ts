@@ -794,6 +794,11 @@ export class BattleScene extends Component {
           return this.ctrl?.qaKillTroop(unitId) ?? false;
         },
         castUnit: (unitId) => this.unitRenderer?.qaPlayUnitCast(unitId) ?? false,
+        forceDuel: () => this.ctrl?.startGeneralDuel() ?? 'no-controller',
+        useWeatherItem: (item) => {
+          const r = this.ctrl?.useWeatherItem(item as any);
+          return r ? (r.ok ? 'ok' : (r.reason ?? 'not-ok')) : 'no-controller';
+        },
       });
       g.__qaBattleUnits = () => {
         const units = this.ctrl?.state?.units;
