@@ -238,6 +238,88 @@
       ]
     },
     {
+      "id": "rot_gambler_luck",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.gambler_luck.name",
+      "descKey": "ui.academy.affix.gambler_luck.desc",
+      "effects": [
+        { "type": "gambleSuccessPct", "target": "all", "value": 20 },
+        { "type": "courseGainPct", "target": "all", "value": -20 }
+      ]
+    },
+    {
+      "id": "rot_spa_week",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.spa_week.name",
+      "descKey": "ui.academy.affix.spa_week.desc",
+      "effects": [
+        { "type": "restRecoveryPct", "target": "all", "value": 30 },
+        { "type": "fatigueGainPct", "target": "all", "value": 30 }
+      ]
+    },
+    {
+      "id": "rot_careful_steps",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.careful_steps.name",
+      "descKey": "ui.academy.affix.careful_steps.desc",
+      "effects": [
+        { "type": "injuryRatePct", "target": "all", "value": -20 },
+        { "type": "gambleSuccessPct", "target": "all", "value": -20 }
+      ]
+    },
+    {
+      "id": "rot_solo_week",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.solo_week.name",
+      "descKey": "ui.academy.affix.solo_week.desc",
+      "effects": [
+        { "type": "factorStarBonus", "target": "all", "value": 1 },
+        { "type": "supportDisabled", "target": "all", "value": 1 }
+      ]
+    },
+    {
+      "id": "rot_aircon_heaven",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.aircon_heaven.name",
+      "descKey": "ui.academy.affix.aircon_heaven.desc",
+      "effects": [
+        { "type": "restRecoveryPct", "target": "all", "value": 20 },
+        { "type": "summerBiasPct", "target": "strategy", "value": -20 }
+      ]
+    },
+    {
+      "id": "rot_rollercoaster",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.rollercoaster.name",
+      "descKey": "ui.academy.affix.rollercoaster.desc",
+      "effects": [
+        { "type": "courseGainPct", "target": "all", "value": 10 },
+        { "type": "injuryRatePct", "target": "all", "value": 10 },
+        { "type": "fatigueGainPct", "target": "all", "value": 20 },
+        { "type": "restRecoveryPct", "target": "all", "value": 20 }
+      ]
+    },
+    {
+      "id": "rot_gossip_week",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.gossip_week.name",
+      "descKey": "ui.academy.affix.gossip_week.desc",
+      "effects": [
+        { "type": "gambleSuccessPct", "target": "all", "value": 20 },
+        { "type": "restRecoveryPct", "target": "all", "value": -20 }
+      ]
+    },
+    {
+      "id": "rot_quiet_mind",
+      "kind": "rotation",
+      "nameKey": "ui.academy.affix.quiet_mind.name",
+      "descKey": "ui.academy.affix.quiet_mind.desc",
+      "effects": [
+        { "type": "restRecoveryPct", "target": "all", "value": 20 },
+        { "type": "courseGainPct", "target": "all", "value": -20 }
+      ]
+    },
+    {
       "id": "chl_scholar",
       "kind": "challenge",
       "conflicts": [

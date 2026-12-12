@@ -50,6 +50,22 @@ export function createAcademyAffixSuite(): TestSuite {
         for (const a of chl) assert.isTrue(a.netTenths <= 0, `${a.id} 挑戰詞綴不可淨有利`);
     });
 
+    suite.test('新增 8 個輪替詞綴：存在、為輪替型、淨點數 0、皆已列入評級池', () => {
+        const added = [
+            'rot_gambler_luck', 'rot_spa_week', 'rot_careful_steps', 'rot_solo_week',
+            'rot_aircon_heaven', 'rot_rollercoaster', 'rot_gossip_week', 'rot_quiet_mind',
+        ];
+        const byId = new Map(ACADEMY_AFFIX_CONFIG.affixes.map((a) => [a.id, a]));
+        const pooled = new Set<string>(Object.values(ACADEMY_AFFIX_CONFIG.byGrade).flat());
+        for (const id of added) {
+            const a = byId.get(id);
+            assert.isTrue(!!a, `${id} 應存在`);
+            assert.equals('rotation', a!.kind, `${id} 應為輪替詞綴`);
+            assert.equals(0, a!.netTenths, `${id} 輪替詞綴要淨 0`);
+            assert.isTrue(pooled.has(id), `${id} 應列入評級池`);
+        }
+    });
+
     suite.test('每個學府×評級都有候選；B／C 池含冒險風格詞綴', () => {
         for (const ac of ACADEMIES) for (const g of GRADES) {
             assert.isTrue(rotationCandidates({ academyId: ac, grade: g }).length >= 3, `${ac}/${g} 候選不足`);
