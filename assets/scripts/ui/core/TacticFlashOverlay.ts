@@ -8,6 +8,8 @@
  * Unity 對照：像掛在 HUD Canvas 上、播完自毀的 Cut-in Prefab。
  */
 import { Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { tacticFlashPlan } from '../../battle/shared/ReduceMotionGate';
 import type { TacticFlashTiming, TacticFlashView } from '../../shared/interfaces/IBattleUIComponents';
 
 export const TACTIC_FLASH_NODE = 'TacticFlash';
@@ -32,8 +34,9 @@ function addTransform(node: Node, width: number, height: number): UITransform {
 }
 
 /** 在 parent 上播一次閃現；portrait 為 null 時只顯示文字 */
-export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view: TacticFlashView, t: TacticFlashTiming): Promise<void> {
+export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view: TacticFlashView, t: TacticFlashTiming, reduceMotion: boolean = loadReduceMotionPref()): Promise<void> {
     if (!parent.isValid) return Promise.resolve();
+    const plan = tacticFlashPlan(reduceMotion);
     const host = parent.getComponent(UITransform);
     const width = host?.width ?? 1920;
     const height = host?.height ?? 1080;
@@ -49,7 +52,7 @@ export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view
     band.layer = parent.layer;
     addTransform(band, width, BAND_HEIGHT);
     const dim = band.addComponent(Graphics);
-    dim.fillColor = new Color(0, 0, 0, 150);
+    dim.fillColor = new Color(0, 0, 0, plan.bandAlpha);
     dim.rect(-width / 2, -BAND_HEIGHT / 2, width, BAND_HEIGHT);
     dim.fill();
     overlay.addChild(band);
@@ -97,8 +100,10 @@ export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view
         node.setPosition(target.x - dir * SLIDE_DISTANCE, target.y, 0);
         tween(node).to(t.slideIn, { position: target }, { easing: 'quadOut' }).start();
     };
-    slideFrom(frame);
-    slideFrom(caption);
+    if (plan.slide) {
+        slideFrom(frame);
+        slideFrom(caption);
+    }
 
     return new Promise<void>((resolve) => {
         tween(fade)

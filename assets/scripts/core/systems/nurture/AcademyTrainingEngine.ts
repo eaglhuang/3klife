@@ -23,7 +23,7 @@ import {
     type AcademyCourseStation,
 } from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
-import { applyAptitudeGain, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
+import { applyAptitudeGain, capAptitudeTotalGain, rollAcademyAptitude, type AcademyAptitude } from './AcademyAptitude';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
@@ -799,7 +799,8 @@ function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: Academy
     const rawGain = applyAptitudeGain(baseGain, state.aptitude, target);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
     const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
-    return applyInjuryAndSummerCamp(state, target, facilityGain);
+    // 適性疊上學堂等倍率後的總封頂；只在適性倍率高於 100 時生效
+    return capAptitudeTotalGain(applyInjuryAndSummerCamp(state, target, facilityGain), baseGain, state.aptitude, target);
 }
 
 /** 進行中的夏訓；缺值、無法辨識或已練完都回 null（舊存檔不啟動） */

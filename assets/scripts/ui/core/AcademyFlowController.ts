@@ -482,12 +482,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 從權威端讀回修業紀錄與種子（掛載與每次從大廳進入時；讀檔、結業清檔後快取才不會過期） */
     private async _hydrate(): Promise<void> {
         // 上一次「確認」的落盤失敗時，快取比權威端新；不要拿舊的蓋掉，等下一次動作補寫
-        if (!this._unsaved) this._store.replace(await this._deps.api.loadRecord());
-        this._worldSeed = await this._deps.api.issueSeed();
+        // 讀紀錄與領種子互不相干，同時發出，進學府少等一趟往返
+        const [record, seed] = await Promise.all([this._unsaved ? null : this._deps.api.loadRecord(), this._deps.api.issueSeed()]);
+        if (!this._unsaved) this._store.replace(record);
+        this._worldSeed = seed;
     }
 
     /** 大廳「學府」入口：有進行中的修業就直接回修業畫面，否則開入學畫面 */
     public async openFromMenu(): Promise<void> {
+        this._deps.toast(this._t('enroll.loading'));
         await this._hydrate();
         if (this._deps.isActive()) await this.openSession();
         else await this.openEnroll();
@@ -571,7 +574,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         host.node.active = true;
         this._deps.bringToFront(host);
         this._refreshEnroll();
+        if (!this._enrollHintShown) {
+            this._enrollHintShown = true;
+            this._deps.toast(this._t('enroll.ami_hint'));
+        }
     }
+
+    /** 入學畫面的阿米提示本次執行只講一次 */
+    private _enrollHintShown = false;
 
     public async selectChild(step: number): Promise<void> {
         this._childIndex += step;
