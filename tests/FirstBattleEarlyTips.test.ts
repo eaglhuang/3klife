@@ -44,31 +44,35 @@ export function createFirstBattleEarlyTipsSuite(): TestSuite {
         assert.isTrue(index.parts.includes('BTLTIPS'));
     });
 
-    suite.test('觸發：第 1、2 回合不換掉既有步驟；第 3 回合先出戰法、再出糧草；之後不再出', () => {
+    suite.test('觸發：第 1 回合不換掉部署步驟；第 2 回合先出糧草（第 1 回合已排入）、再出戰法；第 4 回合出城寨；之後不再出', () => {
         const tips = new FirstBattleEarlyTips();
         assert.isFalse(tips.onTurn(1));
-        assert.isFalse(tips.onTurn(2));
-        assert.isTrue(tips.onTurn(3));
-        assert.equals('tactic', tips.current!.id);
-        assert.isTrue(tips.dismiss());
+        assert.isTrue(tips.onTurn(2));
         assert.equals('food', tips.current!.id);
+        assert.isTrue(tips.dismiss());
+        assert.equals('tactic', tips.current!.id);
         tips.dismiss();
-        assert.isFalse(tips.onTurn(4));
+        assert.isFalse(tips.onTurn(3));
+        assert.isTrue(tips.onTurn(4));
+        assert.equals('fortress', tips.current!.id);
+        tips.dismiss();
+        assert.isFalse(tips.onTurn(5));
         assert.equals(null, tips.current);
     });
 
     suite.test('只出一次：同一回合重複通知、已出過的提示不會再排', () => {
         const tips = new FirstBattleEarlyTips();
-        tips.onTurn(3); tips.dismiss(); tips.dismiss();
-        assert.isFalse(tips.onTurn(3));
+        tips.onTurn(2); tips.dismiss(); tips.dismiss();
+        assert.isFalse(tips.onTurn(2));
         assert.isFalse(tips.onTurn(3));
         assert.equals(null, tips.current);
         assert.isTrue(tips.has('tactic') && tips.has('food'));
     });
 
-    suite.test('精力提示：第 3 回合內下降立即顯示；第 4 回合後不排', () => {
+    suite.test('精力提示：不限回合，第一次精力下降（含第 6 回合）就顯示，只出一次', () => {
         const late = new FirstBattleEarlyTips();
-        assert.isFalse(late.onVitalityDrop(4));
+        assert.isTrue(late.onVitalityDrop(6));
+        assert.equals('vitality', late.current!.id);
         const tips = new FirstBattleEarlyTips();
         assert.isTrue(tips.onVitalityDrop(1));
         assert.equals('vitality', tips.current!.id);
@@ -77,10 +81,16 @@ export function createFirstBattleEarlyTipsSuite(): TestSuite {
         assert.isFalse(tips.onVitalityDrop(2));
     });
 
+    suite.test('提示字數：每則 zh-TW 不超過 60 字，精力提示拆成兩句', () => {
+        for (const tip of EARLY_TIPS_CONFIG.tips) assert.isTrue(tip.message.length <= 60, `${tip.id} 太長`);
+        const vit = EARLY_TIPS_CONFIG.tips.find(t => t.id === 'vitality')!;
+        assert.isTrue(vit.message.split('。').filter(Boolean).length >= 2);
+    });
+
     suite.test('同時多條：一次只顯示一條，收掉後才出下一條', () => {
         const tips = new FirstBattleEarlyTips();
-        tips.onTurn(3);
-        tips.onVitalityDrop(3);
+        tips.onTurn(2);
+        tips.onVitalityDrop(2);
         assert.equals('tactic', tips.current!.id);
         tips.dismiss();
         assert.equals('food', tips.current!.id);
@@ -90,7 +100,7 @@ export function createFirstBattleEarlyTipsSuite(): TestSuite {
 
     suite.test('跳過：目前與之後的提示全部消失', () => {
         const tips = new FirstBattleEarlyTips();
-        tips.onTurn(3);
+        tips.onTurn(2);
         tips.skipAll();
         assert.equals(null, tips.current);
         assert.isFalse(tips.onTurn(3));
@@ -105,16 +115,16 @@ export function createFirstBattleEarlyTipsSuite(): TestSuite {
         coach.dispose();
     });
 
-    suite.test('接線：第 3 回合浮窗換成戰法提示，下一頁收掉後回到原步驟；跳過後不再出現', () => {
+    suite.test('接線：第 2 回合浮窗換成戰法、糧草提示，下一頁收掉後回到原步驟；跳過後不再出現', () => {
         const { coach, emit, current } = makeCoach();
         emit(EVENT_NAMES.UnitDeployed, { faction: Faction.Player });
         emit(EVENT_NAMES.TurnPhaseChanged, { turn: 2 });
-        assert.isTrue(current()!.key !== 'battle.guide.early.tactic');
-        emit(EVENT_NAMES.TurnPhaseChanged, { turn: 3 });
         assert.equals('battle.guide.early.tactic', current()!.key);
         emit('first-battle-guide-next', {});
-        assert.isTrue(current()!.key !== 'battle.guide.early.tactic');
         assert.equals('battle.guide.early.food', current()!.key);
+        emit('first-battle-guide-next', {});
+        assert.isTrue(!(current()?.key ?? '').startsWith('battle.guide.early.'));
+        emit(EVENT_NAMES.TurnPhaseChanged, { turn: 3 });
         emit('first-battle-guide-skip', {});
         assert.equals(null, current());
         emit(EVENT_NAMES.GeneralVitalityChanged, { faction: Faction.Player, vitality: 10, before: 20, maxVitality: 100 });

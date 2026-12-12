@@ -1,0 +1,26 @@
+{
+ "he-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Handmade wares? Lovely work, thank you. I'll display them at home.",
+    "Such fine craftsmanship. Thank you for thinking of my taste."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Crafts like these are a pleasure. Thank you, they're well made.",
+    "Nicely done, friend. I'll keep these on the shelf by the window."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}
