@@ -21,6 +21,7 @@
   "battle.glyph.crit": "暴",
   "battle.glyph.kin": "義",
   "battle.glyph.summoned": "召",
+  "battle.glyph.counter": "反",
   "battle.log.vitality_exhausted": "精力耗盡，無法發動戰法",
   "battle.log.ultimate_vitality_low": "{0} 精力不足，無法發動奧義！",
   "battle.log.turbo_no_uses": "次數不足",

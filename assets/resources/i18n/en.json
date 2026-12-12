@@ -21,6 +21,7 @@
   "battle.glyph.crit": "Cr",
   "battle.glyph.kin": "K",
   "battle.glyph.summoned": "Su",
+  "battle.glyph.counter": "Ct",
   "battle.log.vitality_exhausted": "Vitality exhausted; cannot activate tactic",
   "battle.log.ultimate_vitality_low": "{0} lacks vitality; cannot unleash ultimate!",
   "battle.log.turbo_no_uses": "No uses left",
