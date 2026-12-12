@@ -205,3 +205,5 @@ function main() {
 if (require.main === module) main();
 
 module.exports = { checkLocales, checkDuplicateKeys, loadLocales, loadJaSameAllow, inScope, LIFE_SCOPE_PREFIXES, LOCALES };
+
+// ci probe: no-op comment
