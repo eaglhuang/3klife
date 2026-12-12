@@ -6707,5 +6707,9 @@
   "ui.academy.season_event.SE_WINTER_HOT_POT.opt_2": "Cook a second pot",
   "ui.academy.season_event.SE_WINTER_ICE_SLIDE.title": "Someone's Skating",
   "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1": "Slip and fall flat",
-  "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_2": "Cheer from the bank"
+  "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_2": "Cheer from the bank",
+  "life.street.chat.0": "Quite a crowd on the street today.",
+  "life.street.chat.1": "Shall we sit down at the teahouse?",
+  "life.street.chat.2": "Heard any news lately?",
+  "life.street.chat.3": "A stroll is nice. Lovely weather."
 }
