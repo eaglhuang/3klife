@@ -11,6 +11,8 @@ import { ACADEMY_FATIGUE_RULES } from './AcademyFatigue';
 
 /** 心情低落的分段 id（對應 academy-growth-rules.json mood.tiers）。 */
 export const MOOD_NOTICE_LOW_TIER_ID = 'LOW';
+/** 五段心情中需要提示的兩段（不調、絕不調）。 */
+export const MOOD_NOTICE_TIER_IDS: readonly string[] = [MOOD_NOTICE_LOW_TIER_ID, 'VERY_LOW'];
 
 export interface MoodNotice {
     /** 是否顯示提示條 */
@@ -32,7 +34,7 @@ export function moodNotice(mood: number | undefined, consecutiveTraining: number
     const tier = moodTierOf(mood);
     const consecutive = Number.isFinite(consecutiveTraining) && consecutiveTraining > 0 ? Math.floor(consecutiveTraining) : 0;
     return {
-        show: tier.id === MOOD_NOTICE_LOW_TIER_ID,
+        show: MOOD_NOTICE_TIER_IDS.indexOf(tier.id) >= 0,
         tierId: tier.id,
         gainPct: moodGainPct(mood),
         consecutiveTraining: consecutive,
