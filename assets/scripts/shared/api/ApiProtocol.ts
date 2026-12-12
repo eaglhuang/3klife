@@ -43,6 +43,8 @@ export interface ApiOk<T = unknown> {
     reqId: string;
     ok: true;
     saveRev: number;
+    /** A 級版本號（伺服器回應才有；A 級命令不推進 saveRev，SRV-01 §5.1） */
+    aRev?: number;
     serverTime: number;
     result: T;
     delta?: ApiDeltaOp[];
