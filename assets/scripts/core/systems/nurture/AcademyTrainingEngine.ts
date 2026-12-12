@@ -77,6 +77,7 @@ import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
+import { legacyHintCounts } from './AcademyLegacyHint';
 import { findHiddenEvents } from './AcademyHiddenEvent';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
@@ -177,6 +178,8 @@ export interface AcademyAdmission {
     aptitude?: AcademyAptitude;
     /** 師承提示候選戰法 id（支援卡 hintTactics 合併結果）；入學時固定進快照 */
     hintTacticIds?: readonly string[];
+    /** 傳承提示（legacyHintTacticIds 的結果）：併入提示候選，並以起手提示級數入快照；缺值＝無 */
+    legacyHintTacticIds?: readonly string[];
     /** 這一局開啟跨季連鎖事件（快照記下 eventChainTriggered 空陣列；缺值＝舊存檔或不開，只抽一般季事件） */
     eventChains?: boolean;
     /** 這一局開校訓（開學與每季抽一條，修正文類／武類訓練收穫與休息回復）；缺值＝不開 */
@@ -260,8 +263,8 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         ...(admission.childAge !== undefined ? { childAge: admission.childAge } : {}),
         knowledgeLedger: earnKnowledge(createKnowledgeLedger(), 'course', ACADEMY_SKILL_POINT_CONFIG.startingPoints, { refId: 'starting-points' }).ledger,
         academyPointsMigrated: true,
-        academyHintCandidates: [...(admission.hintTacticIds ?? [])],
-        academyHintCounts: {},
+        academyHintCandidates: Array.from(new Set([...(admission.hintTacticIds ?? []), ...(admission.legacyHintTacticIds ?? [])])),
+        academyHintCounts: legacyHintCounts(admission.legacyHintTacticIds ?? []),
         // 啟用 #3744 引擎掛接：缺值就不啟動，新入學一律帶初值（舊檔補值見 GameAcademySaveStore）
         injury: createInjury(),
         yearTrainByStat: {},
