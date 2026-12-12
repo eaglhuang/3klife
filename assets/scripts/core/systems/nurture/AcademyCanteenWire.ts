@@ -32,13 +32,13 @@ export function canteenEaten(snapshot: Pick<AcademyStateSnapshot, 'currentTurn' 
 
 /**
  * 吃推薦菜：回新快照（不改原物件）。已吃過、畢業後回傳 null。
- * 精力補到上限為止；心情走統一上下限。
+ * 精力補到上限為止，原本已超過上限時維持原值（不會吃了反而掉精力）；心情走統一上下限。
  */
 export function eatCanteenDish(snapshot: Readonly<AcademyStateSnapshot>): { snapshot: AcademyStateSnapshot; dish: CanteenDish } | null {
     if (snapshot.graduated || canteenEaten(snapshot)) return null;
     const dish = canteenDishOfTurn(snapshot);
     const next: AcademyStateSnapshot = { ...snapshot, canteenEatenTurn: snapshot.currentTurn };
-    if (dish.effect.stat === 'energy') next.energy = Math.min(snapshot.energyMax ?? snapshot.energy + dish.effect.amount, snapshot.energy + dish.effect.amount);
+    if (dish.effect.stat === 'energy') next.energy = Math.max(snapshot.energy, Math.min(snapshot.energyMax ?? snapshot.energy + dish.effect.amount, snapshot.energy + dish.effect.amount));
     else next.mood = clampMood(clampMood(snapshot.mood) + dish.effect.amount);
     return { snapshot: next, dish };
 }
