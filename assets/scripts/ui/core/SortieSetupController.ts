@@ -688,7 +688,7 @@ export class SortieSetupController {
         const resolved = resolvePreset(entry, commander.id, deployableIds);
         const owned = new Set(Object.values(this._deps.session.tallyCards ?? {}).map((card) => card.templateId));
         const catalog = this._deps.prebattle?.cards();
-        const usableCards = new Set((catalog ? catalog.map((c) => c.cardId) : [...owned]).filter((id) => owned.has(id)));
+        const usableCards = new Set((catalog ? catalog.map((c) => c.cardId) : Array.from(owned)).filter((id) => owned.has(id)));
         const deckResult = resolvePresetDeck(entry?.deck, usableCards);
         this.lastAppliedSlotLeaders = resolveSlotLeaders(entry?.slotLeaders, commander.id, deployableIds);
         if (!hasUsablePreset(resolved) && deckResult.deck.length === 0) {
