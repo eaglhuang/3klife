@@ -50,5 +50,12 @@
       ]
     },
     "auspicious": { "keepMoodTier": true }
-  }
+  },
+  "outcomes": [
+    { "id": "GODDESS_SMILE", "textKey": "ui.academy.prayer.outcome.goddess_smile", "moodDelta": 6, "pointsDelta": 0 },
+    { "id": "PIGEON_BLESSING", "textKey": "ui.academy.prayer.outcome.pigeon_blessing", "moodDelta": 2, "pointsDelta": 2 },
+    { "id": "CANDLE_TIPPED", "textKey": "ui.academy.prayer.outcome.candle_tipped", "moodDelta": -3, "pointsDelta": 0 },
+    { "id": "ORACLE_NAPPED", "textKey": "ui.academy.prayer.outcome.oracle_napped", "moodDelta": 0, "pointsDelta": 3 },
+    { "id": "CHANT_FORGOT", "textKey": "ui.academy.prayer.outcome.chant_forgot", "moodDelta": 1, "pointsDelta": 1 }
+  ]
 }
