@@ -33,19 +33,31 @@ import {
 } from 'cc';
 import provincesJson from '../../../resources/data/hall-map/han13-provinces.json';
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
+import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
 import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
+import { getMapTextureProvider } from './MapTextureProvider';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
-import type { AnimJob, WorldCity, WorldGeo } from './anim/WorldMapContracts';
+import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
+import type { DisasterJob } from './anim/WorldDisasterPlayback';
 import { tr } from './anim/WorldMapI18n';
+import { cityName } from './anim/WorldMapCityNames';
+import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
+import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 
 const { ccclass } = _decorator;
 
 const PANEL_NAME = 'WorldMapPanel';
+/** 底圖 key（resources 路徑，不含 /spriteFrame）；經 MapTextureProvider 取用，離開畫面歸還。 */
+const TERRAIN_KEY = 'data/hall-map/han13-terrain';
 const MAP_W = 1280;
 const MAP_H = 960;
-const OVERLAY_W = 320;
-const OVERLAY_H = 240;
-const OVERLAY_ALPHA = 105;
+const OVERLAY_W = 640;
+const OVERLAY_H = 480;
+/** 州色底色（半透明）、州界線、區塊外緣線的透明度；州往外長的像素（約 24 地圖像素） */
+const OVERLAY_FILL_ALPHA = 92;
+const OVERLAY_BORDER_ALPHA = 150;
+const OVERLAY_EDGE_ALPHA = 70;
+const OVERLAY_GROW_PX = 12;
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 4;
 const WHEEL_STEP = 1.15;
@@ -82,6 +94,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _overlay: Sprite | null = null;
     private _overlayTex: Texture2D | null = null;
     private _cities: WorldMapCityLayer | null = null;
+    private _frontier: FrontierSilhouetteLayer | null = null;
     private _anim: WorldMapAnimLayer | null = null;
     private _card: Node | null = null;
     private _cardName: Label | null = null;
@@ -93,7 +106,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _owners = new Map<string, CityOwnerMark>();
     private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
     private _mask: ImageAsset | null = null;
+    /** 擴張後的每像素州序（遮罩載入後算一次，換州色只重上色） */
+    private _labels: Uint8Array | null = null;
     private _assetsRequested = false;
+    private _terrainHeld = false;
+    private _terrainToken = 0;
 
     private _zoom = 1;
     private _fit = 1;
@@ -147,6 +164,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._overlay = overlayNode.addComponent(Sprite);
         this._cities = new WorldMapCityLayer(this._content);
         this._cities.setMapSize(MAP_W, MAP_H);
+        this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
+        this._frontier.setMapSize(MAP_W, MAP_H);
         const animHost = child(this._content, 'anim', MAP_W, MAP_H);
         this._anim = new WorldMapAnimLayer(animHost);
         this._anim.setMapSize(MAP_W, MAP_H);
@@ -191,6 +210,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     protected onDestroy(): void {
+        this._releaseTerrain();
         this._overlayTex?.destroy();
         this._overlayTex = null;
     }
@@ -225,9 +245,20 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 關閉面板；動畫整批停止並還回池。 */
     public hide(): void {
+        this._releaseTerrain();
         this._anim?.clear();
         this._hideCard();
         this.node.active = false;
+    }
+
+    /** 設定邊疆部族邊緣剪影（rawFrontier 為 world-geo.v1.json 的 frontier 段；需先 setGeo 才有投影）。 */
+    public setFrontier(rawFrontier: unknown, geo: WorldGeo): void {
+        this._frontier?.setFrontier(parseFrontier(rawFrontier), (lon, lat) => geo.project(lon, lat));
+    }
+
+    /** 某部族剪影位置（0..1），供組邊疆事件動畫的路徑起點。 */
+    public frontierPoint(tribeId: string): MapPt | null {
+        return this._frontier?.silhouetteOf(tribeId) ?? null;
     }
 
     /** 換地理資料（城的位置與名稱）。 */
@@ -252,7 +283,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     /** 送入一件事件動畫（QA 掛鉤與正式事件共用）。 */
-    public play(job: AnimJob): boolean {
+    public play(job: AnimJob | DisasterJob): boolean {
         // 面板關著時不自動打開（事件在背景發生時不該跳出大地圖）
         if (!this.node.active) return false;
         return this._anim?.play(job) ?? false;
@@ -276,18 +307,35 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         return label;
     }
 
+    /** 底圖每次開面板都經 provider 取用，關閉時歸還（卸載與 LRU 由 provider 負責）。 */
+    private _requestTerrain(): void {
+        if (this._terrainHeld) return;
+        const token = ++this._terrainToken;
+        void getMapTextureProvider()
+            .acquire(TERRAIN_KEY)
+            .then((sf) => {
+                if (!sf) return;
+                if (token !== this._terrainToken || !this._terrain || !this._terrain.isValid) {
+                    getMapTextureProvider().release(TERRAIN_KEY);
+                    return;
+                }
+                this._terrain.spriteFrame = sf;
+                this._terrainHeld = true;
+            });
+    }
+
+    private _releaseTerrain(): void {
+        this._terrainToken++;
+        if (!this._terrainHeld) return;
+        this._terrainHeld = false;
+        if (this._terrain && this._terrain.isValid) this._terrain.spriteFrame = null;
+        getMapTextureProvider().release(TERRAIN_KEY);
+    }
+
     private _requestAssets(): void {
+        this._requestTerrain();
         if (this._assetsRequested) return;
         this._assetsRequested = true;
-        // han13-terrain.png 的 meta 是 texture 型（無 spriteFrame 子資源）：載成 ImageAsset 自己包 SpriteFrame
-        resources.load('data/hall-map/han13-terrain', ImageAsset, (err, img) => {
-            if (err || !img || !this._terrain) return;
-            const tex = new Texture2D();
-            tex.image = img;
-            const sf = new SpriteFrame();
-            sf.texture = tex;
-            this._terrain.spriteFrame = sf;
-        });
         resources.load('data/hall-map/han13-mask', ImageAsset, (err, img) => {
             if (err || !img) return;
             this._mask = img;
@@ -295,30 +343,30 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         });
     }
 
-    /** 把遮罩縮到 320×240（最近鄰）後，依州色填成 RGBA 貼圖。 */
+    /** 把遮罩縮到 640×480（最近鄰）、各州往外長一圈後，依州色填半透明並描州界線，成一張 RGBA 貼圖。 */
     private _rebuildOverlay(): void {
         const img = this._mask;
         if (!img || !this._overlay || typeof document === 'undefined') return;
-        const cv = document.createElement('canvas');
-        cv.width = OVERLAY_W;
-        cv.height = OVERLAY_H;
-        const ctx2d = cv.getContext('2d');
-        if (!ctx2d) return;
-        ctx2d.imageSmoothingEnabled = false;
-        ctx2d.drawImage(img.data as unknown as CanvasImageSource, 0, 0, OVERLAY_W, OVERLAY_H);
-        const src = ctx2d.getImageData(0, 0, OVERLAY_W, OVERLAY_H).data;
-        const out = new Uint8Array(OVERLAY_W * OVERLAY_H * 4);
-        const rgbs = this._provinceColors.map((c) => (c ? hexRgb(c) : null));
-        for (let i = 0; i < OVERLAY_W * OVERLAY_H; i++) {
-            const v = src[i * 4];
-            if (v < 1 || v > PROVINCES.length) continue;
-            const rgb = rgbs[v - 1];
-            if (!rgb) continue;
-            out[i * 4] = rgb.r;
-            out[i * 4 + 1] = rgb.g;
-            out[i * 4 + 2] = rgb.b;
-            out[i * 4 + 3] = OVERLAY_ALPHA;
+        if (!this._labels) {
+            const cv = document.createElement('canvas');
+            cv.width = OVERLAY_W;
+            cv.height = OVERLAY_H;
+            const ctx2d = cv.getContext('2d');
+            if (!ctx2d) return;
+            ctx2d.imageSmoothingEnabled = false;
+            ctx2d.drawImage(img.data as unknown as CanvasImageSource, 0, 0, OVERLAY_W, OVERLAY_H);
+            const src = ctx2d.getImageData(0, 0, OVERLAY_W, OVERLAY_H).data;
+            const raw = new Uint8Array(OVERLAY_W * OVERLAY_H);
+            for (let i = 0; i < raw.length; i++) {
+                const v = src[i * 4];
+                raw[i] = v >= 1 && v <= PROVINCES.length ? v : 0;
+            }
+            this._labels = growLabels(raw, OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
         }
+        const neutral = hexRgb(NEUTRAL_OWNER_HEX);
+        // 沒有持有者的州用中立色，13 州都有底色
+        const rgbs = this._provinceColors.map((c) => (c ? hexRgb(c) : neutral));
+        const out = paintOverlay(this._labels, OVERLAY_W, OVERLAY_H, rgbs, OVERLAY_FILL_ALPHA, OVERLAY_BORDER_ALPHA, OVERLAY_EDGE_ALPHA);
         const tex = new Texture2D();
         tex.reset({ width: OVERLAY_W, height: OVERLAY_H, format: Texture2D.PixelFormat.RGBA8888 });
         tex.uploadData(out);
@@ -446,8 +494,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._selected = city;
         const owner = this._owners.get(city.id);
         const prov = PROVINCES.find((p) => p.id === city.province);
-        this._cardName.string = tr(city.nameKey, city.id);
-        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${owner?.name ?? tr('world.map.owner.none', '無主')}`;
+        this._cardName.string = cityName(city);
+        // 持有者有色但沒帶名字（本期只有州色）時寫「有主」，不可誤寫成無主
+        const ownerText = owner ? (owner.name ?? tr('world.map.owner.some', '有主')) : tr('world.map.owner.none', '無主');
+        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${ownerText}`;
         this._cardProv.string = `${tr('world.map.card.province', '州')}：${prov ? tr(`world.province.${prov.id}`, prov.name) : city.province}`;
         this._card.active = true;
     }

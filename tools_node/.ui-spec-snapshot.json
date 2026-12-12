@@ -763,6 +763,10 @@
     "hash": "0332671a6f023cb4",
     "nodeCount": 1
   },
+  "skins/lobby-main-default.json": {
+    "hash": "533e982e3958175b",
+    "nodeCount": 1
+  },
   "skins/lobby-main-screen.skin.json": {
     "hash": "27a56d38e825a1cb",
     "nodeCount": 1

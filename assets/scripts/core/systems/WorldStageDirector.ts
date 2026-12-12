@@ -31,6 +31,7 @@ import personalityJson from '../../../resources/data/world-stage/lord-personalit
 import catalogJson from '../../../resources/data/world-stage/world-event-catalog.json';
 import stringsJson from '../../../resources/data/world-stage/world-event-strings.json';
 import generalsJson from '../../../resources/data/world-stage/nation-generals.json';
+import { WORLD_EVENT_PENDING_ZH } from './WorldEventPendingText';
 
 /** 刺殺致死的文字 key（內文含 {name}） */
 /** 陣亡的白話句（輕鬆寫法，不血腥）：告老還鄉／下落不明二選一 */
@@ -190,9 +191,9 @@ const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'] as const;
 
 type StringTable = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
-/** 天下大勢事件文字（四語系）；直接查 world-event-strings.json，查不到回 key 本身 */
+/** 天下大勢事件文字（四語系）；直接查 world-event-strings.json，缺譯時顯示待收錄的繁中原文，再查不到回 key 本身 */
 export function worldEventText(key: string, locale: string = 'zh-TW', table: StringTable = stringsJson as unknown as StringTable): string {
-    return table[locale]?.[key] ?? table['zh-TW']?.[key] ?? key;
+    return table[locale]?.[key] ?? table['zh-TW']?.[key] ?? WORLD_EVENT_PENDING_ZH[key] ?? key;
 }
 
 let cachedData: WorldStageData | null = null;

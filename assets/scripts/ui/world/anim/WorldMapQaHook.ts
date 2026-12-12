@@ -54,6 +54,19 @@ export function makeSampleJob(kind: AnimKind): AnimJob {
                 fromColorHex: '#2e86c1',
                 cityId: 'qa_city',
             };
+        case 'frontier':
+            return {
+                id: 'qa_frontier',
+                kind: 'frontier',
+                durationSec: 4,
+                path: [
+                    { x: 0.5, y: 0.04 },
+                    { x: 0.52, y: 0.2 },
+                    { x: 0.55, y: 0.36 },
+                ],
+                colorHex: '#7a3b2e',
+                frontier: { tribeId: 'xiongnu', act: 'invade' },
+            };
     }
 }
 

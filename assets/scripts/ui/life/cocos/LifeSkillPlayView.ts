@@ -80,13 +80,13 @@ export class LifeSkillPlayView {
             this.ctrlNodes.push(n);
         }
         const sbox = newUiNode('Status', this.area);
-        placeBox(sbox, 0.02 * aw, 0.92 * ah, 0.6 * aw, 0.08 * ah);
+        placeBox(sbox, 0.02 * aw, 0.92 * ah, 0.96 * aw, 0.08 * ah);
         this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');
-        fitLabel(this.statusLb, 0.6 * aw, 0.08 * ah);
+        fitLabel(this.statusLb, 0.96 * aw, 0.08 * ah);
         const tbox = newUiNode('Twist', this.area);
-        placeBox(tbox, 0.5 * aw, 0.92 * ah, 0.5 * aw, 0.08 * ah);
-        this.twistLb = makeLabel(tbox, 'Text', 22, C_SUB, 'right');
-        fitLabel(this.twistLb, 0.5 * aw, 0.08 * ah);
+        placeBox(tbox, 0.02 * aw, 0.84 * ah, 0.96 * aw, 0.08 * ah);
+        this.twistLb = makeLabel(tbox, 'Text', 22, C_SUB, 'left');
+        fitLabel(this.twistLb, 0.96 * aw, 0.08 * ah);
         this.render();
     }
 

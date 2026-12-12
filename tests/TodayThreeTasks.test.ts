@@ -96,7 +96,7 @@ export function createTodayThreeTasksSuite(): TestSuite {
         const src = readLobbySceneSources();
         assert.isTrue(src.includes('private _keepTodayThreeOnTop(): void'), '缺 _keepTodayThreeOnTop');
         // 掛載迴圈每一步後、背景掛載每批後、刷新時各呼叫一次
-        const calls = src.split('this._keepTodayThreeOnTop();').length - 1;
+        const calls = (src.match(/(?:this\._keepTodayThreeOnTop\(\)|keepTodayThreeOnTop\(ctx\));/g) ?? []).length;
         assert.isTrue(calls >= 3, `_keepTodayThreeOnTop 呼叫次數不足：${calls}`);
     });
 

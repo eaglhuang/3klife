@@ -477,5 +477,24 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
         assert.equals(longId, got, 'payload 的 id 原樣');
     });
 
+    suite.test('敏學：畫面價格帶折扣，onBuy 帶回 quickLearnAfter；沒帶特質時價格與舊版相同', () => {
+        const plainRow = buildKnowledgeShopModel(vm({ ledger: ledgerOf(1000) })).rows[0];
+        const sharpVm = vm({ ledger: ledgerOf(1000), quickLearn: { points: 6, tier: 'SHARP' } });
+        const sharpRow = buildKnowledgeShopModel(sharpVm).rows[0];
+        assert.isTrue(sharpRow.price < plainRow.price, '敏學列價格較低');
+        const got: Array<{ price: number; after?: { points: number; tier: string } }> = [];
+        const handlers: KnowledgeShopHandlers = {
+            onBuy: (p) => got.push({ price: p.price, after: p.quickLearnAfter }),
+            onUpgrade: () => got.push({ price: -1 }),
+        };
+        assert.isTrue(dispatchKnowledgeShopTap('shopRowAct0', sharpVm, handlers), '有處理');
+        assert.equals(sharpRow.price, got[0].price, 'onBuy 價格同畫面價格');
+        assert.isTrue(got[0].after !== undefined, '帶回買後特質');
+        const withHint = vm({ tactics: [{ id: 'tactic-spear-phalanx', tier: 'small', hintLevel: 1 }] });
+        const got2: Array<number | undefined> = [];
+        dispatchKnowledgeShopTap('shopRowAct0', withHint, { onBuy: (p) => got2.push(p.quickLearnAfter?.points), onUpgrade: () => undefined });
+        assert.equals(1, got2[0] as number, '有提示買下記一點');
+    });
+
     return suite;
 }

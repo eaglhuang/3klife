@@ -9,6 +9,7 @@ import { JsonAsset, Node, find, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
+import { nationName } from './anim/WorldMapNationNames';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
 
@@ -16,6 +17,10 @@ export class WorldMapEntry {
     private _panel: WorldMapPanel | null = null;
     private _geoRequested = false;
     private _marks: readonly HallMapOwnerMark[] = [];
+    private _geo: WorldGeo | null = null;
+    /** 勢力色（大寫 #RRGGBB）→ 勢力 id；來自 hall-map-events.json 的 nationColors */
+    private readonly _nationByColor = new Map<string, string>();
+    private _nationsRequested = false;
 
     constructor(private readonly _fallbackParent: Node) {}
 
@@ -28,6 +33,7 @@ export class WorldMapEntry {
         panel.node.setSiblingIndex(parent.children.length - 1);
         panel.show();
         this._loadGeo(panel);
+        this._loadNations();
         this._applyMarks();
         return panel;
     }
@@ -59,7 +65,30 @@ export class WorldMapEntry {
         if (!this._panel) return;
         const provinceColors: Record<string, string> = {};
         for (const m of this._marks) provinceColors[m.provinceId] = m.color;
-        this._panel.setOwnership({ provinceColors });
+        // 城的持有者色隨所在州（本期沒有逐城歸屬資料）；州沒有持有者的城交給中立色
+        const cityOwners: Record<string, { colorHex: string; name?: string }> = {};
+        if (this._geo) {
+            for (const c of this._geo.cities) {
+                const color = provinceColors[c.province];
+                if (color) cityOwners[c.id] = { colorHex: color, name: nationName(this._nationByColor.get(color.toUpperCase()) ?? '') };
+            }
+        }
+        this._panel.setOwnership({ provinceColors, cityOwners });
+    }
+
+    /** 讀勢力色表（州色 → 勢力 id），讓資訊卡顯示勢力名而不是「有主」。 */
+    private _loadNations(): void {
+        if (this._nationsRequested) return;
+        this._nationsRequested = true;
+        resources.load('data/hall-map/hall-map-events', JsonAsset, (err, asset) => {
+            if (err || !asset) {
+                this._nationsRequested = false;
+                return;
+            }
+            const colors = (asset.json as { nationColors?: Record<string, string> } | null)?.nationColors ?? {};
+            for (const [id, hex] of Object.entries(colors)) this._nationByColor.set(hex.toUpperCase(), id);
+            this._applyMarks();
+        });
     }
 
     private _loadGeo(panel: WorldMapPanel): void {
@@ -72,14 +101,9 @@ export class WorldMapEntry {
             }
             try {
                 const geo = createWorldGeo(asset.json) as unknown as WorldGeo;
+                this._geo = geo;
                 panel.setGeo(geo);
-                const cityOwners: Record<string, { colorHex: string }> = {};
-                const byProv = new Map(this._marks.map((m) => [m.provinceId, m.color]));
-                for (const c of geo.cities) {
-                    const color = byProv.get(c.province);
-                    if (color) cityOwners[c.id] = { colorHex: color };
-                }
-                panel.setOwnership({ cityOwners });
+                this._applyMarks();
             } catch {
                 this._geoRequested = false;
             }
