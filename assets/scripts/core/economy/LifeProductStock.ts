@@ -188,6 +188,8 @@ export function resolveFoodDispositions(
     grainPricing?: { readonly quote: GoldGrainRateQuote; readonly baseGoldPerGrain: number },
     /** 品目沒有正整數 grainValue 時的退回兌換率（economy-wallet 的 foodToGrainRatePerUnit）；省略則沿用 grainValue。 */
     fallbackGrainRate?: number,
+    /** 有值且回傳數字時優先採用（季節兌換表 grain-exchange，PROG-2-12131）；回傳 undefined 則走舊公式。 */
+    exchangeRateOf?: (goodId: string) => number | undefined,
 ): { ok: true; entries: FoodDisposition[] } | { ok: false; reason: FoodRefuse } {
     const entries: FoodDisposition[] = [];
     for (const line of lines) {
@@ -197,13 +199,16 @@ export function resolveFoodDispositions(
         if (!Number.isInteger(line.count) || line.count <= 0) return { ok: false, reason: 'bad-amount' };
         const mode = prefs[line.goodId] ?? good.defaultFoodMode ?? cfg.defaultFoodMode;
         if (!cfg.playerFoodModeChoices.includes(mode)) return { ok: false, reason: 'bad-mode' };
+        const tableRate = exchangeRateOf?.(good.id);
         entries.push({
             goodId: good.id,
             itemId: productItemIdOf(good.id, cfg),
             count: line.count,
             mode,
             policy: cfg.foodModes[mode],
-            grainRate: grainPricing && good.grainValue > 0
+            grainRate: tableRate !== undefined
+                ? tableRate
+                : grainPricing && good.grainValue > 0
                 ? foodGrainRateFromQuote(good.grainValue, grainPricing.quote, grainPricing.baseGoldPerGrain)
                 : fallbackGrainRate !== undefined
                     ? resolveFoodGrainRate(good.grainValue, fallbackGrainRate)
