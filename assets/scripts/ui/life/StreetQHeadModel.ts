@@ -35,7 +35,8 @@ export interface StreetDialogue {
     id: string;
     /** 指定搭檔（順序＝第 0 位、第 1 位發言者）；沒寫＝通用，誰都能用 */
     pair?: [string, string];
-    lines: Array<{ who: 0 | 1; key: string }>;
+    /** text 有值就直接顯示（街上聊天用量產技能台詞）；沒有就走 key 翻譯 */
+    lines: Array<{ who: 0 | 1; key: string; text?: string }>;
 }
 
 /** 生活技能同道中人（QLIFE-03）：泡泡短暫、同一對有冷卻、靠攏間距 */
