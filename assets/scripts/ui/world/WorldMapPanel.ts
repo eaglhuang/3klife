@@ -44,7 +44,7 @@ import { cityName } from './anim/WorldMapCityNames';
 import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
-import { installSeasonShowDemoHook } from './SeasonShowEntry';
+import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { buildShowScript, resolveMaxGroups, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 
 const { ccclass } = _decorator;
@@ -69,6 +69,7 @@ const PICK_RADIUS_PX = 26;
 const CARD_W = 300;
 const CARD_H = 104;
 const CLOSE_W = 96;
+const SHOW_BTN_W = 120;
 const CLOSE_H = 38;
 
 const PROVINCES: readonly { id: string; name: string }[] = (provincesJson as { provinces: { id: string; name: string }[] }).provinces;
@@ -105,6 +106,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardProv: Label | null = null;
     private _title: Label | null = null;
     private _closeBtn: Node | null = null;
+    private _showBtn: Node | null = null;
+    /** 結算端可換成真實季末資料；沒設就用範例資料演一輪（PROG-2-12261）。 */
+    public onSeasonShowRequest: (() => void) | null = null;
 
     private _owners = new Map<string, CityOwnerMark>();
     private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
@@ -205,6 +209,22 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         closeLabel.color = new Color(255, 240, 210, 255);
         this._closeBtn.on(Node.EventType.TOUCH_END, () => {
             this.hide();
+        });
+        // 「季末演出」鈕：放在關閉鈕左側（相對關閉鈕定位，見 _layout）
+        this._showBtn = child(root, 'seasonShowBtn', SHOW_BTN_W, CLOSE_H);
+        const showBg = this._showBtn.addComponent(Graphics);
+        showBg.fillColor = new Color(70, 52, 36, 240);
+        showBg.strokeColor = new Color(214, 188, 128, 255);
+        showBg.lineWidth = 2;
+        showBg.roundRect(-SHOW_BTN_W / 2, -CLOSE_H / 2, SHOW_BTN_W, CLOSE_H, 8);
+        showBg.fill();
+        showBg.stroke();
+        const showLabel = this._labelChild(this._showBtn, 'label', 18, 0, 0);
+        showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+        showLabel.color = new Color(255, 240, 210, 255);
+        this._showBtn.on(Node.EventType.TOUCH_END, () => {
+            if (this.onSeasonShowRequest) this.onSeasonShowRequest();
+            else runSeasonShowDemo(this);
         });
 
         root.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
@@ -404,6 +424,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._applyTransform();
         if (this._title) this._title.node.setPosition(0, H / 2 - 30, 0);
         this._closeBtn?.setPosition(W / 2 - CLOSE_W / 2 - 18, H / 2 - CLOSE_H / 2 - 14, 0);
+        this._showBtn?.setPosition(W / 2 - CLOSE_W - 18 - 10 - SHOW_BTN_W / 2, H / 2 - CLOSE_H / 2 - 14, 0);
         this._card?.setPosition(-W / 2 + CARD_W / 2 + 18, -H / 2 + CARD_H / 2 + 18, 0);
     }
 
