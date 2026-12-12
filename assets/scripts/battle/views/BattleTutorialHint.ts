@@ -70,6 +70,13 @@ export class BattleTutorialHint {
         );
         this._showCurrent();
     }
+    /** QA 掛鉤（只供驗收）：以指定回合跑早期提示排程，有新提示就顯示；回傳是否顯示 */
+    public qaShowTurnTip(turn: number): boolean {
+        const shown = this._tips.onTurn(turn);
+        if (shown) this._showCurrent();
+        return shown;
+    }
+
     private _showCurrent(): void {
         // 講到「勝負」就開始倒數自動收起；換頁或跳過會清掉
         if (this._dismissTimer) { clearTimeout(this._dismissTimer); this._dismissTimer = null; }
