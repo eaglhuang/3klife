@@ -31,6 +31,7 @@ import { Color, gfx, Graphics, JsonAsset, Material, Node, resources } from 'cc';
 import { AptitudeWeaponRule, buildGeneralWeaponTable, resolveGeneralWeapon, weaponByAptitude, weaponTemplateKeys } from '../shared/GeneralWeapon';
 import { CRIT_SIZE_MUL, HIT_SHAPE_DEFAULTS, impactShakeOffset } from '../shared/AttackVfxMapping';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { calmParticleCount, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 
 export interface AtkPalette { main: string; glow: string; core: string; accent: string }
 type Params = Record<string, number | string | AtkPalette>;
@@ -84,7 +85,7 @@ export const attackVfxStats = { activeFx: 0, particles: 0, peakFx: 0, peakPartic
 interface Fx {
   active: boolean; kind: string; t: number; seed: number;
   ax: number; ay: number; bx: number; by: number; ang: number; angC: number; dist: number; flip: number;
-  p: Params; pal: AtkPalette; sig: Params | null; sigName: string; particles: number; total: number;
+  p: Params; pal: AtkPalette; sig: Params | null; sigName: string; particles: number; total: number; calm: boolean;
   /** 不透明度倍率（來自 JSON alphaMul，預設 1） */
   alphaMul: number;
 }
@@ -226,6 +227,15 @@ function derivedParams(src: object, tag: string, make: () => Params): Params {
   if (!r) { r = make(); byTag.set(tag, r); }
   return r;
 }
+/** 減少動態：粒子類數量欄位減半（calmParticleCount），結果依來源快取不重複配置 */
+const CALM_COUNT_KEYS = ['sparkCount', 'speedLines', 'glints', 'burstRays', 'spiralArms', 'starCount', 'impactLines'];
+function calmAttackParams(p: Params): Params {
+  return derivedParams(p, 'calmCount', () => {
+    const r: Params = { ...p };
+    for (const k of CALM_COUNT_KEYS) if (typeof p[k] === 'number') r[k] = calmParticleCount(p[k] as number, true);
+    return r;
+  });
+}
 /** 刀光寬度剖面：k=0（尾）→1（前緣），兩端為 0（收尖），峰值偏向前緣。 */
 const slashProfile = (k: number): number => Math.pow(Math.sin(Math.PI * Math.pow(clamp01(k), 1.4)), 1.7); // 次方 >1：兩端收得更尖更細
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -321,7 +331,10 @@ export class AttackVfxPlayer {
       let slot: Fx | null = null;
       for (const f of this.pool) { if (f.active) { used += f.particles; activeN++; } else if (!slot) slot = f; }
       if (activeN >= cfg.budget.maxEffects) { attackVfxStats.skipped++; return true; } // 已滿：略過但視為已處理，不退回舊特效疊畫
-      if (!slot) { slot = { active: false, kind: '', t: 0, seed: 0, ax: 0, ay: 0, bx: 0, by: 0, ang: 0, angC: 0, dist: 0, flip: 1, p, pal, sig: null, sigName: '', particles: 0, total: 0, alphaMul: 1 }; this.pool.push(slot); }
+      if (!slot) { slot = { active: false, kind: '', t: 0, seed: 0, ax: 0, ay: 0, bx: 0, by: 0, ang: 0, angC: 0, dist: 0, flip: 1, p, pal, sig: null, sigName: '', particles: 0, total: 0, calm: false, alphaMul: 1 }; this.pool.push(slot); }
+      // 減少動態：粒子數 ×0.5、命中閃光透明度 ×0.4、震顫歸 0（每次出招才讀偏好，中途切換即時生效；傷害數字等資訊不受影響）
+      const calm = loadReduceMotionPref();
+      if (calm) p = calmAttackParams(p);
       const want = this.wantParticles(kind, p, sig);
       slot.particles = Math.max(0, Math.min(want, cfg.budget.maxParticles - used));
       slot.total = want;
@@ -330,6 +343,7 @@ export class AttackVfxPlayer {
       slot.kind = kind; slot.p = scaleParams(p); slot.pal = pal; slot.sig = sig; slot.sigName = sigName;
       // 減少動態：命中震顫關掉（其餘命中閃光保留）；看參數有沒有震幅、不限種類，每次出招才讀偏好，中途切換即時生效
       if (numOr(slot.p, 'impactShakePx', HIT_SHAPE_DEFAULTS.shakePx) > 0 && loadReduceMotionPref()) { const base = slot.p; slot.p = derivedParams(base, 'calm', () => ({ ...base, impactShakePx: 0 })); }
+      slot.calm = calm;
       slot.t = 0; slot.seed = this.seedCounter++ * 7.31; slot.flip = (this.flipCounter++ & 1) ? -1 : 1;
       slot.ang = Math.atan2(dy, dx); slot.dist = Math.hypot(dx, dy);
       slot.ax = ax; slot.ay = ay;
@@ -528,7 +542,7 @@ export class AttackVfxPlayer {
   /** 命中星形閃光：k=0→1 在 flash.sec 內完成。中心亮點＋收尖放射芒（長短相間），回傳圖元數 */
   private flash(g: Graphics, f: Fx, x: number, y: number, k: number, scale: number): number {
     if (k <= 0 || k >= 1) return 0;
-    const F = GL.flash; const fade = 1 - k * k; const e = easeOut(k);
+    const F = GL.flash; const fade = reduceMotionFlashAlpha(1 - k * k, f.calm); const e = easeOut(k);
     const n = F.rays; const len = F.lenPx * scale * (0.5 + 0.5 * e);
     const rot = hash(f.seed) * Math.PI;
     for (let i = 0; i < n; i++) {

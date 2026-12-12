@@ -12,7 +12,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams } from '../assets/scripts/battle/shared/ReduceMotionGate';
+import { calmParticleCount, tacticFlashPlan, calmBlockOverride, REDUCE_MOTION_BLOCK_SCALE, cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp, reduceMotionPulseParams } from '../assets/scripts/battle/shared/ReduceMotionGate';
 
 const near = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
 const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
@@ -125,6 +125,32 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.isTrue(cut.includes('BURST_OUTRO_FLASH_PEAK * REDUCE_MOTION_FLASH_SCALE'), '收尾閃光未減弱');
         const wx = read('assets/scripts/battle/shared/BattleWeatherFx.ts');
         assert.isTrue(wx.includes('entry.flash.alpha * REDUCE_MOTION_FLASH_SCALE'), '天氣雷閃未減弱');
+    });
+
+    suite.test('戰法閃現：減少動態不滑入、暗帶 ×0.4，關閉時原樣；overlay 讀偏好並套用計畫', () => {
+        const on = tacticFlashPlan(true);
+        assert.isFalse(on.slide, '減少動態不應滑入');
+        assert.equals(60, on.bandAlpha);
+        const off = tacticFlashPlan(false);
+        assert.isTrue(off.slide);
+        assert.equals(150, off.bandAlpha);
+        const src = read('assets/scripts/ui/core/TacticFlashOverlay.ts');
+        assert.isTrue(src.includes('loadReduceMotionPref()') && src.includes('plan.bandAlpha') && src.includes('if (plan.slide)'), '戰法閃現未套計畫');
+        assert.isTrue(src.includes('label.string'), '文字資訊要保留');
+    });
+
+    suite.test('粒子數量：減少動態減半且至少 1，0 維持 0，關閉時原值', () => {
+        assert.equals(7, calmParticleCount(14, true));
+        assert.equals(1, calmParticleCount(1, true));
+        assert.equals(0, calmParticleCount(0, true));
+        assert.equals(14, calmParticleCount(14, false));
+    });
+
+    suite.test('AttackVfxPlayer 與 BuffGainEffectPool：粒子減量、閃光 ×0.4，讀 loadReduceMotionPref', () => {
+        const atk = read('assets/scripts/battle/views/AttackVfxPlayer.ts');
+        assert.isTrue(atk.includes('calmAttackParams(p)') && atk.includes('reduceMotionFlashAlpha(1 - k * k, f.calm)'), '攻擊特效未減弱');
+        const buff = read('assets/scripts/battle/views/effects/BuffGainEffectPool.ts');
+        assert.isTrue(buff.includes('loadReduceMotionPref()') && buff.includes('calmParticleCount('), '增減益粒子未減弱');
     });
 
     return suite;
