@@ -147,7 +147,7 @@ export function createWorldEventCatalogSuite(): TestSuite {
             .filter((e) => e.kind === 'disaster')
             .map((e) => e.headlineKey);
         for (const key of disasterKeys) {
-            const text = strings['zh-TW'][key];
+            const text = strings['zh-TW'][key] ?? WORLD_EVENT_PENDING_ZH[key];
             assert.isTrue(!/死|傷|亡|血/.test(text));
         }
     });

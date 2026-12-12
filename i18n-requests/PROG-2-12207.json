@@ -1,10 +1,54 @@
 {
   "task": "PROG-2-12207",
   "requests": [
-    { "key": "world.map.anim.stamp.locust", "zhTW": "蝗", "screen": "world_map", "maxWidth": 1, "note": "大地圖蝗災動畫的單字紅章；單字，不加標點。" },
-    { "key": "world.map.anim.stamp.flood", "zhTW": "水", "screen": "world_map", "maxWidth": 1, "note": "大地圖水災動畫的單字章；單字，不加標點。" },
-    { "key": "world.map.anim.stamp.drought", "zhTW": "旱", "screen": "world_map", "maxWidth": 1, "note": "大地圖旱災動畫的單字章；單字，不加標點。" },
-    { "key": "world.map.anim.stamp.plague", "zhTW": "疫", "screen": "world_map", "maxWidth": 1, "note": "大地圖瘟疫動畫的單字章；單字，不加標點。" },
-    { "key": "world.map.anim.stamp.harvest", "zhTW": "豐", "screen": "world_map", "maxWidth": 1, "note": "大地圖豐收動畫的單字章（金色）；單字，不加標點。" }
+    {
+      "key": "world.map.anim.stamp.locust",
+      "zhTW": "蝗",
+      "screen": "world_map",
+      "maxWidth": 1,
+      "note": "大地圖蝗災動畫的單字紅章；單字，不加標點。"
+    },
+    {
+      "key": "world.map.anim.stamp.flood",
+      "zhTW": "水",
+      "screen": "world_map",
+      "maxWidth": 1,
+      "note": "大地圖水災動畫的單字章；單字，不加標點。"
+    },
+    {
+      "key": "world.map.anim.stamp.drought",
+      "zhTW": "旱",
+      "screen": "world_map",
+      "maxWidth": 1,
+      "note": "大地圖旱災動畫的單字章；單字，不加標點。"
+    },
+    {
+      "key": "world.map.anim.stamp.plague",
+      "zhTW": "疫",
+      "screen": "world_map",
+      "maxWidth": 1,
+      "note": "大地圖瘟疫動畫的單字章；單字，不加標點。"
+    },
+    {
+      "key": "world.map.anim.stamp.harvest",
+      "zhTW": "豐",
+      "screen": "world_map",
+      "maxWidth": 1,
+      "note": "大地圖豐收動畫的單字章（金色）；單字，不加標點。"
+    },
+    {
+      "key": "world.event.disaster_plague.headline",
+      "zhTW": "瘟疫在城裡悄悄傳開，大夫們忙得連飯都顧不上吃。",
+      "screen": "world_stage",
+      "maxWidth": 30,
+      "note": "天下大勢事件標題（災害，輕鬆口吻，不寫死傷）。"
+    },
+    {
+      "key": "world.event.harvest_bumper.headline",
+      "zhTW": "秋天的稻穗沉甸甸的，今年大豐收，糧倉都快塞不下了。",
+      "screen": "world_stage",
+      "maxWidth": 30,
+      "note": "天下大勢事件標題（豐收，輕鬆口吻）。"
+    }
   ]
 }
