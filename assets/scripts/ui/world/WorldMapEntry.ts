@@ -103,6 +103,7 @@ export class WorldMapEntry {
                 const geo = createWorldGeo(asset.json) as unknown as WorldGeo;
                 this._geo = geo;
                 panel.setGeo(geo);
+                panel.setFrontier((asset.json as { frontier?: unknown } | null)?.frontier, geo);
                 this._applyMarks();
             } catch {
                 this._geoRequested = false;
