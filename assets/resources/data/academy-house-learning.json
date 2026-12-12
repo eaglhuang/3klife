@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "enabled": false,
+  "_note": "學府再入學「家學層級」雛型（方案二，12/12）。enabled 預設 false，等使用者選定方案後才開；所有數值為建議值，待 PM 校準。maxHistory：只留最近幾屆結業紀錄；reenroll：再入學因子繼承倍率（passChanceMult 乘在原進池機率上、extraStarDropChance 加在原掉星率上、factorSlotCap 為再入學因子格上限）；mentorDecayPct：師恩跨屆衰減，上一屆羈絆乘此百分比後向下取整再加本屆；titleCollection：同校集滿的評級數與榮譽稱號 id、第二屆起可選課程偏向的稱號門檻；greenPoolExtraByGrade：高評級時下屆綠因子候選池多幾個相鄰戰法（只增加變化，不增加強度）。",
+  "maxHistory": 5,
+  "reenroll": {
+    "passChanceMult": 0.5,
+    "extraStarDropChance": 0.25,
+    "factorSlotCap": 4
+  },
+  "mentorDecayPct": 50,
+  "titleCollection": {
+    "courseBiasMinTitles": 2,
+    "fullSetGrades": ["S", "A", "B", "C"],
+    "honorTitleIdByAcademy": {
+      "ACAD_YINGCHUAN": "htitle.yingchuan.full",
+      "ACAD_YOUZHOU": "htitle.youzhou.full"
+    },
+    "honorTitleIdDefault": "htitle.full"
+  },
+  "greenPoolExtraByGrade": { "S": 1, "A": 1, "B": 0, "C": 0 }
+}

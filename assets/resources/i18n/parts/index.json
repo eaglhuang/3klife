@@ -45,11 +45,13 @@
     "GAMBLE",
     "ACADERR",
     "ACADGUIDE",
-    "ACADEXAM",
     "OUTINGEV",
+    "ACADACHV",
+    "ACADEXAM",
     "ACADRIVALUI",
     "ACADCANTEENUI",
     "ACADCHAINUI",
-    "SETTLELOSS"
+    "SETTLELOSS",
+    "ACADAFFIX"
   ]
 }

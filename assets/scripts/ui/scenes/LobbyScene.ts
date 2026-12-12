@@ -1,3 +1,5 @@
+import { academyAchievementName, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
+import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 import { presentLobbyLead } from '../core/LobbyLeadPresentation';
@@ -2235,9 +2237,33 @@ export class LobbyScene extends Component {
             const host = this._academyGraduation?.host;
             if (result) this._academyFlow?.closeAll(); // 修業畫面收起，只留結業結算彈窗
             if (result && host) this._bringNodeToFront(host.node);
+            if (result) await this._settleAcademyAchievements(snapshot, result.grade);
         } finally {
             this._academyGraduating = false;
             this._refreshCityHub();
+        }
+    }
+
+    /** 結業判定學府成就並跳提示；寫入失敗只記警告，不影響結業流程（PROG-2-11817） */
+    private async _settleAcademyAchievements(snapshot: Readonly<AcademyStateSnapshot>, grade: AcademyGrade): Promise<void> {
+        try {
+            const api = services().api;
+            const fresh = await settleAcademyAchievements(snapshot, grade, {
+                unlocked: async (collectionId) => {
+                    const res = await api.query<{ entries: { entryId: string; unlocked: boolean }[] }>('collection.get', { collectionId });
+                    return isApiFail(res) ? [] : res.result.entries.filter((e) => e.unlocked).map((e) => e.entryId);
+                },
+                unlock: async (collectionId, entryId) => {
+                    const res = await api.cmd('collection.unlock', { collectionId, entryId });
+                    if (isApiFail(res)) throw new Error(res.reason);
+                },
+            });
+            const locale = services().i18n.currentLocale;
+            for (const id of fresh) {
+                services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.achv.unlock', '解鎖成就：{0}').replace('{0}', academyAchievementName(id, locale)), duration: 4 });
+            }
+        } catch (err) {
+            console.warn('[LobbyScene] 學府成就判定失敗', err);
         }
     }
 
