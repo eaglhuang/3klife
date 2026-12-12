@@ -2,7 +2,7 @@ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin'
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
-import { academyAchievementName, academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
+import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -2121,10 +2121,7 @@ export class LobbyScene extends Component {
                     if (isApiFail(res)) throw new Error(res.reason);
                 },
             }, academyRunCountersOf(snapshot, houseLevel));
-            const locale = services().i18n.currentLocale;
-            for (const id of fresh) {
-                services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.achv.unlock', '解鎖成就：{0}').replace('{0}', academyAchievementName(id, locale)), duration: 4 });
-            }
+            // 新解鎖成就由結業摘要（_showAcademyRunRecap）列出；這裡不再跳提示，免得壓在結業畫面文字上
             return fresh;
         } catch (err) {
             console.warn('[LobbyScene] 學府成就判定失敗', err);
