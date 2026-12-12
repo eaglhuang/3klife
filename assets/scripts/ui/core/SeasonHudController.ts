@@ -9,7 +9,7 @@ import { formatModeLabel, type GameTimeState } from '../../core/systems/GameCloc
 import { buildCountdownIconFlowView } from '../../core/systems/CountdownIconView';
 import type { CountdownState } from '../../core/systems/CountdownManager';
 import type { BreedTextLookup } from './BreedingTexts';
-import { seasonDisplayText, seasonEffectHintText } from './SeasonTexts';
+import { countdownTravelText, seasonDisplayText, seasonEffectHintText } from './SeasonTexts';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
 export interface SeasonHudDeps<H extends MentorHoldingsHostLike> {
@@ -48,6 +48,9 @@ export class SeasonHudController<H extends MentorHoldingsHostLike> {
             seasonEffectLabel: seasonEffectHintText(lookup, time.currentSeason),
         });
         const countdownIcon = buildCountdownIconFlowView(this._deps.countdown(), this._deps.now());
+        if (countdownIcon.actives.countdownIconLabel) {
+            countdownIcon.texts.countdownIconLabel = countdownTravelText(lookup, countdownIcon.texts.countdownIconLabel);
+        }
         this._host?.binder?.setTexts(countdownIcon.texts);
         this._host?.binder?.setActives(countdownIcon.actives);
         this._deps.afterRefresh();

@@ -4,6 +4,9 @@
 import { assert, TestSuite } from './TestRunner';
 import { createCountdown } from '../assets/scripts/core/systems/CountdownManager';
 import { buildCountdownIconFlowView, buildCountdownIconView, formatRemaining } from '../assets/scripts/core/systems/CountdownIconView';
+import { COUNTDOWN_TRAVEL_KEY, countdownTravelText } from '../assets/scripts/ui/core/SeasonTexts';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 export function createCountdownIconViewSuite(): TestSuite {
     const suite = new TestSuite('CountdownIconView (OPEN-11 趕路倒數圖示)');
@@ -49,6 +52,17 @@ export function createCountdownIconViewSuite(): TestSuite {
         const shown = buildCountdownIconFlowView(state, 0);
         assert.isTrue(shown.actives.countdownIconLabel);
         assert.equals('01:30', shown.texts.countdownIconLabel);
+    });
+
+    suite.test('趕路倒數前加白話說明：語系沒有就退回 zh-TW，有就用語系句；不用等就能推進', () => {
+        const fallback = countdownTravelText(key => key, '01:30');
+        assert.equals('紅顏趕路中 01:30（不用等，可直接推進）', fallback);
+        const localized = countdownTravelText((key, ...args) => (key === COUNTDOWN_TRAVEL_KEY ? `X ${args[0]}` : key), '00:05');
+        assert.equals('X 00:05', localized);
+        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = JSON.parse(readFileSync(join(__dirname, '..', `assets/resources/i18n/${locale}.json`), 'utf8')) as Record<string, string>;
+            assert.isTrue(typeof table[COUNTDOWN_TRAVEL_KEY] === 'string' && table[COUNTDOWN_TRAVEL_KEY].includes('{0}'), locale);
+        }
     });
 
     return suite;
