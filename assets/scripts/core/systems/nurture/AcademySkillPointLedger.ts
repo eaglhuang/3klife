@@ -209,15 +209,17 @@ export function applySeasonDiscount(price: number, discountPct: number): number 
 }
 
 /**
- * 買戰法（Lv1）的實際學費報價：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）。
+ * 買戰法（Lv1）的實際學費報價：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 敏學折扣（選填，預設 0）。
  * 預覽與扣點都走這支，避免兩邊各算各的。
  */
 export function quoteTacticPrice(
     tier: AcademySkillTier,
-    options: { purchasesThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
+    options: { purchasesThisSeason: number; hintLevel?: number; seasonDiscountPct?: number; quickLearnPct?: number },
 ): number {
     const base = cumulativeLearnPrice(tier, 1, options.purchasesThisSeason);
-    return applySeasonDiscount(discountedPrice(base, options.hintLevel ?? 0), options.seasonDiscountPct ?? 0);
+    const seasoned = applySeasonDiscount(discountedPrice(base, options.hintLevel ?? 0), options.seasonDiscountPct ?? 0);
+    // 敏學折扣（速學特質，選填；不傳或 0 時與舊版逐位相同）
+    return options.quickLearnPct ? applySeasonDiscount(seasoned, options.quickLearnPct) : seasoned;
 }
 
 /**

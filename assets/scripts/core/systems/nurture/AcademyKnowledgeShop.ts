@@ -25,6 +25,7 @@ import {
     type AcademySkillTier,
 } from './AcademySkillPointLedger';
 import { ACADEMY_TACTIC_SLOTS } from './AcademyTypes';
+import { createQuickLearnTrait, quickLearnDiscountPct, recordSkillLearned, type AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
 
 /** 學識點商店價格檔（academy-knowledge-shop.json）的型別。 */
 export interface AcademyKnowledgeShopConfig {
@@ -42,6 +43,8 @@ export interface KnowledgeShopState {
     readonly facilityLevel: number;
     readonly purchasesThisSeason: number;
     readonly spentThisSeason: number;
+    /** 速學／敏學特質（選填；缺值＝初始）：買戰法時依等級折學費，並以提示級數記點 */
+    readonly quickLearn?: AcademyQuickLearnTraitState;
 }
 
 /** 戰法格滿時的待決定候選（形狀同 #3899 的 AcademyOpportunityPendingReplace）。 */
@@ -108,10 +111,12 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
     if (blocked) {
         return { ok: false, state, price: 0, reason: blocked, pendingReplace: null };
     }
+    const quickLearnPct = quickLearnDiscountPct(state.quickLearn?.tier);
     const price = quoteTacticPrice(options.tier, {
         purchasesThisSeason: state.purchasesThisSeason,
         hintLevel: options.hintLevel,
         seasonDiscountPct: options.seasonDiscountPct,
+        quickLearnPct,
     });
     if (state.ledger.balance < price) {
         return { ok: false, state, price, reason: 'insufficient', pendingReplace: null };
@@ -134,6 +139,7 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
         spentThisSeason: state.spentThisSeason,
         hintLevel: options.hintLevel,
         seasonDiscountPct: options.seasonDiscountPct,
+        quickLearnPct,
         turn: options.turn,
         learnedIds: state.learnedTactics,
         secretIds: options.secretIds,
@@ -147,6 +153,8 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
         learnedTactics: [...state.learnedTactics, options.tacticId],
         purchasesThisSeason: state.purchasesThisSeason + 1,
         spentThisSeason: state.spentThisSeason + bought.price,
+        // 以提示折扣學會（提示級數達門檻）記一點速學點數；沒提示不計
+        quickLearn: recordSkillLearned(state.quickLearn ?? createQuickLearnTrait(), { hintLevel: options.hintLevel ?? 0 }),
     };
     return {
         ok: true,
