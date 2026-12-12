@@ -69,5 +69,16 @@ export function createLifeCityMapSuite(): TestSuite {
         assert.equals('enter', resolveSpotAction(noSkill, true));
     });
 
+    suite.test('許昌、建業最小版：可載入、分區與洛陽一致、景點皆籌備中', () => {
+        for (const [id, prov] of [['xuchang', 'yu'], ['jianye', 'yang']]) {
+            const c = read(`life-city-map.${id}.json`) as CityMapData;
+            assert.equals(id, c.cityId);
+            assert.equals(prov, c.province);
+            assert.lengthEquals(0, validateCityMap(c, skillIds));
+            assert.lengthEquals(city.districts.length, c.districts);
+            assert.isTrue(c.spots.every(isPreparing));
+        }
+    });
+
     return suite;
 }
