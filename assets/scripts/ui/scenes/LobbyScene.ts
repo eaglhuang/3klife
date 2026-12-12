@@ -377,6 +377,8 @@ import { TodayThreeTasksCard } from '../components/TodayThreeTasksCard';
 import { buildTodayThreeView } from '../../core/systems/TodayThreeTasks';
 import { Year1GoalsController, type Year1GoalsSessionPort } from '../core/Year1GoalsController';
 import * as seasonPanels from './lobby/LobbySeasonPanels';
+import * as seasonPopups from './lobby/LobbySeasonPopups';
+import type { LobbySeasonPopupsContext } from './lobby/LobbySeasonPopups';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
@@ -1542,28 +1544,7 @@ export class LobbyScene extends Component {
     }
 
     /** 換季武將性格事件彈窗（LOOP-01，PROG-2-2201）：手動換季、快進結束與讀檔後對齊本季待回應事件 */
-    private async _mountSeasonEventPopup(): Promise<void> {
-        const gacha = this._localGachaService;
-        const popup = new SeasonEventPopupController<UIScreenPreviewHost>({
-            mountHost: (bindings) => this._mountPreviewScreenHost('SeasonEventHost', 'season-event-screen', bindings),
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
-            next: () => services().session.pendingSeasonEvent,
-            resolve: async (optionIndex) => {
-                const result = await services().session.resolveSeasonEvent(optionIndex, {
-                    gold: () => gacha.getCurrencyAmount('gold'),
-                    spendGold: (amount) => gacha.spendCurrency('gold', amount),
-                });
-                if (result.ok) { this._refreshDomestic(); this._refreshLobbyHallTopbar(); }
-                return result;
-            },
-            toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
-            lookup: (key, ...args) => services().i18n.t(key, ...args),
-        });
-        await popup.mount();
-        this._seasonEventPopup = popup;
-        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.Loaded, () => { this._syncSeasonEventPopup(); }));
-        this._syncSeasonEventPopup();
-    }
+    private async _mountSeasonEventPopup(): Promise<void> { return seasonPopups.mountSeasonEventPopup(this._seasonPopupsCtx); }
 
     /** 武將信箱（PROG-2-9150）：程式碼建節點，換季與讀檔後重畫入口數字 */
     private _mountMindMailbox(): void {
@@ -1614,48 +1595,13 @@ export class LobbyScene extends Component {
         return { mailbox: box.length, pending: box.filter((r) => r.status === 'PENDING').length, entryActive: Boolean(entry?.active), entryInHierarchy: Boolean(entry?.activeInHierarchy) };
     }
 
-    private _syncSeasonEventPopup(): void {
-        this._mindPanel?.refresh();
-        const popup = this._seasonEventPopup;
-        if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
-    }
+    private _syncSeasonEventPopup(): void { return seasonPopups.syncSeasonEventPopup(this._seasonPopupsCtx); }
 
     /**
      * 三國季報彈窗（LOOP-03，PROG-2-2203）：只在換季與換日首登時自動開；戰後回大廳同一天再進場不開（規格 §三-2）。
      * 掛在性格事件彈窗之前，兩者同時開時性格事件在上層。
      */
-    private async _mountSeasonChroniclePopup(): Promise<void> {
-        const gacha = this._localGachaService;
-        const popup = new SeasonChroniclePopupController<UIScreenPreviewHost>({
-            mountHost: (bindings) => this._mountPreviewScreenHost('SeasonChronicleHost', 'season-chronicle-screen', bindings),
-            canOpen: () => canShowSeasonChronicle({
-                openingUiReady: this._openingUiReady,
-                openingInProgress: this._isOpeningInProgress(),
-                onboarding: services().session.onboarding,
-                openingLetter: services().session.openingLetter,
-            }),
-            onOpened: (host) => this._bringNodeToFront(host.node),
-            onClosed: () => { void this._childGrowthPopup?.refreshAvailability(); },
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
-            state: () => services().session.seasonChronicle,
-            archive: () => services().session.chronicleArchive,
-            seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
-            stock: () => ({ gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
-            markRead: () => { void services().session.markSeasonChronicleRead().catch(() => undefined); this._refreshDomestic(); },
-            resolve: async (optionIndex) => {
-                const result = await services().session.resolveCityEncounter(optionIndex, {
-                    gold: () => gacha.getCurrencyAmount('gold'),
-                    spendGold: (amount) => gacha.spendCurrency('gold', amount),
-                });
-                if (result.ok) { this._refreshDomestic(); this._refreshLobbyHallTopbar(); }
-                return result;
-            },
-            toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
-        });
-        await popup.mount();
-        this._seasonChroniclePopup = popup;
-        if (services().session.loginStartedNewDay) this._openSeasonChronicle('daily-first-login');
-    }
+    private async _mountSeasonChroniclePopup(): Promise<void> { return seasonPopups.mountSeasonChroniclePopup(this._seasonPopupsCtx); }
 
     /** 代際傳承彈窗（LOOP-04，PROG-2-2204）：換季、快進結束與讀檔後依序處理抓周與及冠入學 */
     private async _mountLineagePopup(): Promise<void> {
@@ -1802,72 +1748,24 @@ export class LobbyScene extends Component {
         }));
     }
 
-    private _openSeasonChronicle(trigger: ChronicleTrigger): void {
-        const popup = this._seasonChroniclePopup;
-        if (!popup?.host || !services().session.chronicleShouldOpen(trigger)) return;
-        // 首年前 2 季不彈季報：改收進信箱（紅點），玩家想看再從信箱點「去看看」（PROG-2-10068）
-        if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle) {
-            this._fileSeasonDigest(null);
-            return;
-        }
-        popup.open();
-    }
+    private _openSeasonChronicle(trigger: ChronicleTrigger): void { return seasonPopups.openSeasonChronicle(this._seasonPopupsCtx, trigger); }
 
     /** 這則紀要對應的市井奇遇是否還能抉擇（只有本季季報可抉擇，往期已逝） */
-    private _digestEncounterOpen(note: SeasonDigestNote): boolean {
-        const chronicle = services().session.seasonChronicle;
-        return note.kind === 'chronicle' && chronicle.season === note.season && chronicle.encounterId !== null && chronicle.encounterChoice === null;
-    }
+    private _digestEncounterOpen(note: SeasonDigestNote): boolean { return seasonPopups.digestEncounterOpen(this._seasonPopupsCtx, note); }
 
     /** 信箱「去看看」：收起信箱、開三國季報（可抉擇奇遇）；看過就算已讀 */
-    private _openChronicleFromDigest(id: string): void {
-        const popup = this._seasonChroniclePopup;
-        if (!popup?.host) return;
-        services().session.markSeasonDigestRead(id);
-        this._mindPanel?.close();
-        popup.open();
-    }
+    private _openChronicleFromDigest(id: string): void { return seasonPopups.openChronicleFromDigest(this._seasonPopupsCtx, id); }
 
     /**
      * 把純資訊報表（任務回報、三國季報／市井奇遇）寫進信箱紀要（PROG-2-10068）。
      * 只寫純資訊的；需要玩家選擇的性格事件、血統里程碑照舊彈窗，不經這裡。有新增才提示一次。
      */
-    private _fileSeasonDigest(missionReport: { settled: number; succeeded: number; lines: readonly string[] } | null | undefined): void {
-        const session = services().session;
-        const season = session.gameTime.totalSeasonsElapsed;
-        const chronicle = session.seasonChronicle;
-        const def = cityEncounterDef(chronicle.encounterId);
-        const notes = [
-            buildMissionDigestNote(season, missionReport),
-            buildChronicleDigestNote(season, { season: chronicle.season, trend: chronicle.trend, encounterTitle: def?.title, encounterDesc: def?.desc }),
-        ].filter((n): n is SeasonDigestNote => n !== null);
-        if (session.fileSeasonDigest(notes) === 0) return;
-        void session.save().catch(() => undefined);
-        this._mindPanel?.refresh();
-        services().event.emit('SHOW_TOAST', { message: digestText((key, ...args) => services().i18n.t(key, ...args), SEASON_DIGEST_TEXTS.toast), duration: 4 });
-    }
+    private _fileSeasonDigest(missionReport: { settled: number; succeeded: number; lines: readonly string[] } | null | undefined): void { return seasonPopups.fileSeasonDigest(this._seasonPopupsCtx, missionReport); }
 
     /** 季度通行證面板（ECO-13 Mock，PROG-2-2197） */
-    private async _mountSeasonPass(): Promise<void> {
-        const panel = new SeasonPassController<UIScreenPreviewHost>({
-            mountHost: (bindings) => this._mountPreviewScreenHost('SeasonPassHost', 'season-pass-screen', bindings),
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
-            state: () => services().session.seasonPass,
-            levelUp: () => services().session.mockSeasonPassLevelUp(),
-            unlockPremium: () => services().session.mockUnlockSeasonPassPremium(),
-            claimAll: () => services().session.claimAllSeasonPass(),
-            toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
-        });
-        await panel.mount();
-        this._seasonPassPanel = panel;
-    }
+    private async _mountSeasonPass(): Promise<void> { return seasonPopups.mountSeasonPass(this._seasonPopupsCtx); }
 
-    private _openSeasonPass(): void {
-        const panel = this._seasonPassPanel;
-        if (!panel?.host) { this._showNotOpenYet(); return; }
-        panel.setOpen(true);
-        this._bringNodeToFront(panel.host.node);
-    }
+    private _openSeasonPass(): void { return seasonPopups.openSeasonPass(this._seasonPopupsCtx); }
 
     private _openClanShrine(): void {
         const shrine = this._clanShrine;
@@ -4049,6 +3947,31 @@ export class LobbyScene extends Component {
 
     /** 面板用翻譯：走 i18n 四語系（沒有鍵時回鍵名，驗收會抓到） */
     private readonly _panelT = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+
+    private _seasonPopupsCtxCache: LobbySeasonPopupsContext | null = null;
+
+    /** Narrow context for lobby/LobbySeasonPopups.ts (replaces `this`); accessors forward to the fields that stay on the scene. */
+    private get _seasonPopupsCtx(): LobbySeasonPopupsContext {
+        if (this._seasonPopupsCtxCache) return this._seasonPopupsCtxCache;
+        const scene = this;
+        this._seasonPopupsCtxCache = {
+            get localGachaService() { return scene._localGachaService; },
+            get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
+            get childGrowthPopup() { return scene._childGrowthPopup; },
+            get mindPanel() { return scene._mindPanel; },
+            get openingUiReady() { return scene._openingUiReady; },
+            mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+            refreshDomestic: () => scene._refreshDomestic(),
+            refreshLobbyHallTopbar: () => scene._refreshLobbyHallTopbar(),
+            bringNodeToFront: (node) => scene._bringNodeToFront(node),
+            isOpeningInProgress: () => scene._isOpeningInProgress(),
+            showNotOpenYet: () => scene._showNotOpenYet(),
+            get seasonEventPopup() { return scene._seasonEventPopup; }, set seasonEventPopup(v) { scene._seasonEventPopup = v; },
+            get seasonChroniclePopup() { return scene._seasonChroniclePopup; }, set seasonChroniclePopup(v) { scene._seasonChroniclePopup = v; },
+            get seasonPassPanel() { return scene._seasonPassPanel; }, set seasonPassPanel(v) { scene._seasonPassPanel = v; },
+        };
+        return this._seasonPopupsCtxCache;
+    }
 
     private _seasonPanelsCtxCache: LobbySeasonPanelsContext | null = null;
 
