@@ -444,6 +444,7 @@ import { AnnualRankingManager } from '../../core/systems/annual_ranking/AnnualRa
 import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/AnnualRankingTypes';
 
 import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, EXPERT_VIEW_NODE_NAME, EXPERT_VIEW_ON_LINE, EXPERT_VIEW_OFF_LINE, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike, DUPLICATE_HERO_PORTRAIT_SPEC } from './lobby/LobbyConstants';
+import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 const { ccclass } = _decorator;
 
@@ -548,17 +549,17 @@ export class LobbyScene extends Component {
     /** 教官卡詳情（MENT-13）：頁籤與目前卡的狀態 */
     private _mentorCardHost: UIScreenPreviewHost | null = null;
     private readonly _mentorCardDetail = new MentorCardDetailController();
-    private _generalGalleryHost: UIScreenPreviewHost | null = null;
-    private readonly _generalGallery = new GeneralVersionGalleryController();
-    private _honorWallHost: UIScreenPreviewHost | null = null;
+    /** Records panels (gallery, ranking board, honor wall) live in lobby/LobbyRecordsPanels.ts */
+    private readonly _records = new LobbyRecordsPanels({
+        mountPreviewScreenHost: (hostName, screenId, bindings, retain) => this._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+        bringNodeToFront: (node) => this._bringNodeToFront(node),
+        generals: () => this._generals,
+        showNotOpenYet: () => this._showNotOpenYet(),
+    });
     /** 大廳面板點不開時說白話原因（PROG-2-11238） */
     private readonly _mountNotice = new LobbyMountNoticeController();
     /** 大廳武將閒晃／心情／送禮時自己開口（PROG-2-11238） */
     private _avatarTalk: LobbyAvatarTalkController | null = null;
-    /** 天下風雲榜即時看板（PROG-2-11194 controller，PROG-2-11238 掛載） */
-    private _rankingBoardHost: UIScreenPreviewHost | null = null;
-    private _rankingBoard: LobbyRankingBoardController | null = null;
-    private readonly _honorWall = new HonorWallCollectionController();
     private _supportCatalog: SupportCatalog | null = null;
     private _bondingHost: UIScreenPreviewHost | null = null;
     private _bonding: BondingSetupController | null = null;
@@ -2811,56 +2812,17 @@ export class LobbyScene extends Component {
         this._refreshMentorCardDetail();
     }
 
-    /**
-     * 同名武將版本圖鑑（PROG-2-0708 cc 接線）：以 general-version-gallery-screen 組裝，
-     * 狀態在 GeneralVersionGalleryController，這裡只綁按鈕與套 view。
-     */
     private async _mountGeneralVersionGallery(): Promise<void> {
-        const bindings = [{ buttonId: 'btnCloseGallery', handler: () => { this._closeGeneralVersionGallery(); } }];
-        for (let i = 0; i < GALLERY_GROUP_SLOTS; i++) {
-            bindings.push({ buttonId: `btnGroup_${i}`, handler: () => this._selectGalleryGroup(i) });
-        }
-        this._generalGalleryHost = await this._mountPreviewScreenHost('GeneralVersionGalleryHost', 'general-version-gallery-screen', bindings);
-        if (this._generalGalleryHost) {
-            this._generalGalleryHost.node.active = false;
-        }
+        await this._records.mountGeneralVersionGallery();
     }
 
-    /** 開啟圖鑑。版本表與已擁有集合由呼叫端傳入（正式版本資料由企劃提供後接來源）。 */
     public openGeneralVersionGallery(table: GeneralVersionRecord[], owned: ReadonlySet<string>): void {
-        const host = this._generalGalleryHost;
-        if (!host) {
-            return;
-        }
-        this._generalGallery.open(table, owned);
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshGeneralVersionGallery();
+        this._records.openGeneralVersionGallery(table, owned);
     }
 
-    private _selectGalleryGroup(index: number): void {
-        const bloodlineId = this._generalGallery.getBloodlineIdAt(index);
-        if (bloodlineId) {
-            this._generalGallery.selectBloodline(bloodlineId);
-            this._refreshGeneralVersionGallery();
-        }
-    }
 
-    private _closeGeneralVersionGallery(): void {
-        this._generalGallery.close();
-        if (this._generalGalleryHost) {
-            this._generalGalleryHost.node.active = false;
-        }
-    }
 
-    private _refreshGeneralVersionGallery(): void {
-        const binder = this._generalGalleryHost?.binder;
-        if (!binder) {
-            return;
-        }
-        const view = this._generalGallery.getView();
-        applyFlowView(binder, { texts: view.texts, actives: view.actives, enabled: {} });
-    }
+
 
     /**
      * 大廳就緒後的接線（PROG-2-11238）：武將偶爾自己開口（閒晃／心情）、放風雲榜入口鈕。
@@ -2909,59 +2871,17 @@ export class LobbyScene extends Component {
     }
 
     private async _mountLobbyRankingBoard(): Promise<void> {
-        const board = new LobbyRankingBoardController({
-            view: new LobbyRankingBoardView(AnnualRankingManager.getInstance()),
-            boardIds: () => AnnualRankingManager.getInstance().getActiveBoardConfigs().map((b) => b.boardId),
-            candidateIds: () => this._generals.map((g) => g.id),
-            playerGeneralIds: () => services().session.roster.map((g) => g.id),
-            context: () => {
-                const time = services().session.gameTime;
-                const generals: Record<string, { generalId: string; name: string; isPlayerFaction: boolean }> = {};
-                const roster = services().session.roster;
-                for (const g of roster) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: true };
-                for (const g of this._generals) if (!generals[g.id]) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: false };
-                return { year: time.currentYear, quarter: time.currentSeason, generals };
-            },
-            nameOf: (id) => this._generals.find((g) => g.id === id)?.name ?? services().session.roster.find((g) => g.id === id)?.name ?? id,
-            // 風雲榜字串用具名佔位（{index}／{total}），i18n.t 只認 {0}，所以先取原字串再換具名佔位
-            t: (key, params) => services().i18n.t(key).replace(/\{(\w+)\}/g, (whole, name: string) => (params && name in params ? String(params[name]) : whole)),
-        });
-        this._rankingBoard = board;
-        this._rankingBoardHost = await this._mountPreviewScreenHost('LobbyRankingBoardHost', 'lobby-ranking-board-screen', [
-            { buttonId: 'btnPrevBoard', handler: () => { board.prevBoard(); this._refreshRankingBoard(); } },
-            { buttonId: 'btnNextBoard', handler: () => { board.nextBoard(); this._refreshRankingBoard(); } },
-            { buttonId: 'btnClose', handler: () => this._closeRankingBoard() },
-        ]);
-        if (this._rankingBoardHost) this._rankingBoardHost.node.active = false;
+        await this._records.mountLobbyRankingBoard();
     }
 
     private _openRankingBoard(): void {
-        const host = this._rankingBoardHost;
-        if (!host || !this._rankingBoard) { this._showNotOpenYet(); return; }
-        this._rankingBoard.reset();
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshRankingBoard();
+        this._records.openRankingBoard();
     }
 
-    private _closeRankingBoard(): void {
-        if (this._rankingBoardHost) this._rankingBoardHost.node.active = false;
-    }
 
-    private _refreshRankingBoard(): void {
-        const binder = this._rankingBoardHost?.binder;
-        if (!binder || !this._rankingBoard) return;
-        const view = this._rankingBoard.getFlowView();
-        applyFlowView(binder, { texts: view.texts, actives: view.visible, enabled: view.enabled });
-    }
 
-    /** 歷年榮譽牆 COL 分頁（PROG-2-10284）：以 honor-wall-panel-screen 組裝並對接共通存檔與獎勵徽章 */
     private async _mountHonorWall(): Promise<void> {
-        const bindings = [{ buttonId: 'btnCloseHonorWall', handler: () => { this._closeHonorWall(); } }];
-        this._honorWallHost = await this._mountPreviewScreenHost('HonorWallHost', 'honor-wall-panel-screen', bindings);
-        if (this._honorWallHost) {
-            this._honorWallHost.node.active = false;
-        }
+        await this._records.mountHonorWall();
     }
 
     /** 榮譽牆入口（大廳角落）：第一年尚無紀錄時顯示白話預告（PROG-2-11285） */
@@ -2978,30 +2898,10 @@ export class LobbyScene extends Component {
     }
 
     public openHonorWall(): void {
-        const host = this._honorWallHost;
-        if (!host) return;
-        const snapshot = services().session.saveSnapshot();
-        const slice = migrateHonorWallSaveSlice(snapshot.honorWall);
-        const currentYear = snapshot.gameTime?.year ?? 1;
-        this._honorWall.open(slice, currentYear, (badgeId) => services().i18n.t(`ui.reward.badge.${badgeId}`));
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshHonorWall();
+        this._records.openHonorWall();
     }
 
-    private _closeHonorWall(): void {
-        this._honorWall.close();
-        if (this._honorWallHost) {
-            this._honorWallHost.node.active = false;
-        }
-    }
 
-    private _refreshHonorWall(): void {
-        const binder = this._honorWallHost?.binder;
-        if (!binder) return;
-        const view = this._honorWall.getView((key, ...args) => services().i18n.t(key, ...args));
-        applyFlowView(binder, { texts: view.texts, actives: view.actives, enabled: {} });
-    }
 
     private _closeMentorCardDetail(): void {
         this._mentorCardDetail.close();
@@ -6675,7 +6575,7 @@ export class LobbyScene extends Component {
         const hosts = [
             ...this._secondaryOverlayHosts(),
             this._mentorCardHost,
-            this._generalGalleryHost,
+            this._records.galleryHost,
             this._spiritCardDetailHost,
             this._spiritFamilyOverviewHost,
             this._deckSelect?.host,
