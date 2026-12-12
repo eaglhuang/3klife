@@ -1,0 +1,9 @@
+{
+  "_comment": "虎符出陣投入兵力（實際扣兵）依品階查表。使用者裁決 2026-12-08：R 1200 / SR 1300 / SSR 1400 / UR 1500。SortieDeploy.getDeployCost 與所有顯示共用此表（單一來源）。",
+  "troopCostByQuality": {
+    "R": 1200,
+    "SR": 1300,
+    "SSR": 1400,
+    "UR": 1500
+  }
+}
