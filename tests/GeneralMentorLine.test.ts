@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { buildMentorLines } from '../assets/scripts/ui/components/general-detail/GeneralMentorLine';
+import { buildMentorLines, mentorBadgeKind } from '../assets/scripts/ui/components/general-detail/GeneralMentorLine';
 import mentorsJson from '../assets/resources/data/general-mentors.json';
 
 const tr = (_k: string, zh: string): string => zh;
@@ -54,6 +54,40 @@ export function createGeneralMentorLineSuite(): TestSuite {
             const lines = buildMentorLines({ generalId: id, generalName: (m) => m, tr: (k, zh) => zh || k });
             assert.isTrue(lines.length <= 2, `${id} 至多 2 筆`);
         }
+    });
+
+    suite.test('mentorBadgeKind：未知 grade 回 null；folk 沒標 folkKind 當虛構', () => {
+        assert.equals(null, mentorBadgeKind({ generalId: 'a', mentorId: 'b', grade: 'weird' }));
+        assert.equals('fiction', mentorBadgeKind({ generalId: 'a', mentorId: 'b', grade: 'folk' }));
+        assert.equals('legend', mentorBadgeKind({ generalId: 'a', mentorId: 'b', grade: 'folk', folkKind: 'legend' }));
+    });
+
+    suite.test('未知 grade 的筆數略過，不佔 2 筆名額；後面合法的仍顯示', () => {
+        const mixed = [
+            { generalId: 'z', mentorId: 'liu-bei', grade: 'weird' },
+            { generalId: 'z', mentorId: 'liu-bei', grade: 'history' },
+            { generalId: 'z', mentorId: 'zhang-zhao', grade: 'romance' },
+        ];
+        const lines = buildMentorLines({ generalId: 'z', entries: mixed, npcMentors: npcs, generalName: (id) => names[id], tr });
+        assert.equals(2, lines.length, '兩筆合法');
+        assert.equals('正史', lines[0].badgeText);
+    });
+
+    suite.test('老師名字查不到的筆數略過，後面查得到的仍顯示；NPC 缺譯（回鍵名）也略過', () => {
+        const rows = [
+            { generalId: 'y', mentorId: 'ghost', grade: 'history' },
+            { generalId: 'y', mentorId: 'npc-x', grade: 'history' },
+            { generalId: 'y', mentorId: 'liu-bei', grade: 'history' },
+        ];
+        const lines = buildMentorLines({ generalId: 'y', entries: rows, npcMentors: npcs, generalName: (id) => names[id], tr: (k, zh) => (k === 'k.npc.x' ? k : zh) });
+        assert.equals(1, lines.length, '只剩劉備');
+        assert.equals('劉備', lines[0].mentorName);
+    });
+
+    suite.test('徽記文字走翻譯函式：缺譯用中文後備，有譯用譯文', () => {
+        const lines = buildMentorLines({ generalId: 'a', entries, npcMentors: npcs, generalName: (id) => names[id], tr: (k, zh) => (k.endsWith('.history') ? 'Canon' : zh) });
+        assert.equals('Canon', lines[0].badgeText);
+        assert.equals('演義', buildMentorLines({ generalId: 'b', entries, npcMentors: npcs, generalName: (id) => names[id], tr })[0].badgeText);
     });
 
     return suite;

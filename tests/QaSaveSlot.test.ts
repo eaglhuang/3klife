@@ -67,5 +67,25 @@ export function createQaSaveSlotSuite(): TestSuite {
         assert.equals('real', (await inner.get<{ who: string }>('player.save'))!.who);
     });
 
+    suite.test('網址字串沒有問號也能解析；同名參數重複取第一個；其他值不啟用', () => {
+        assert.equals(QA_SAVE_FRESH_PREFIX, resolveQaSavePrefix(true, 'qaSave=fresh'));
+        assert.equals('', resolveQaSavePrefix(true, '?qaSave=Fresh'), '大小寫不同不啟用');
+        assert.equals('', resolveQaSavePrefix(true, '?qasave=fresh'), '參數名大小寫不同不啟用');
+        assert.equals('', resolveQaSavePrefix(true, null));
+        assert.equals(QA_SAVE_FRESH_PREFIX, resolveQaSavePrefix(true, '?qaSave=fresh&qaSave=other'), '重複取第一個');
+    });
+
+    suite.test('隔離槽轉發 query／統計／名稱，名稱含前綴；init 只清主存檔不清別的 key', async () => {
+        const inner = new MemoryStorageAdapter();
+        await inner.set('qa-fresh:keep.me', 7);
+        const qa = new PrefixedStorageAdapter(inner, QA_SAVE_FRESH_PREFIX);
+        assert.isTrue(qa.adapterName.endsWith(QA_SAVE_FRESH_PREFIX), '名稱含前綴');
+        await qa.init();
+        assert.equals(7, await qa.get('keep.me'), '非主存檔的槽內 key 不被清');
+        const stats = await qa.getStorageStats();
+        assert.isTrue(stats !== undefined, '統計可取');
+        await qa.dispose();
+    });
+
     return suite;
 }

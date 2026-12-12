@@ -59,5 +59,31 @@ export function createAcademyLegacyHintSuite(): TestSuite {
         assert.equals('{}', JSON.stringify(snap.academyHintCounts), '次數表為空');
     });
 
+    suite.test('父母戰法順序不影響結果；不足上限時全部入選；起手次數表空輸入為空', () => {
+        const a = legacyHintTacticIds(['t1', 't2', 't3', 't4'], 'kid-9');
+        const b = legacyHintTacticIds(['t4', 't3', 't2', 't1'], 'kid-9');
+        assert.equals(JSON.stringify(a), JSON.stringify(b), '順序不同結果相同');
+        assert.equals(1, legacyHintTacticIds(['only'], 'kid-9').length, '只有一個就一個');
+        assert.equals(0, Object.keys(legacyHintCounts([])).length, '空輸入空表');
+        assert.equals(0, legacyHintTacticIds(['t1'], 'kid-9', { max: -3 }).length, '負上限視為 0');
+        assert.equals(1, legacyHintTacticIds(['t1', 't2', 't3'], 'kid-9', { max: 1 }).length, 'max 參數可調');
+    });
+
+    suite.test('呼叫端額外傳入的奧義 id 也排除；傳入的陣列不被修改', () => {
+        const parents = ['t1', 'x-secret', 't2'];
+        const frozen = JSON.stringify(parents);
+        const r = legacyHintTacticIds(parents, 'kid-1', { secretIds: ['x-secret'], max: 5 });
+        assert.isFalse(r.includes('x-secret'), '額外奧義被排除');
+        assert.equals(2, r.length, '其餘入選');
+        assert.equals(frozen, JSON.stringify(parents), '輸入不變');
+    });
+
+    suite.test('傳承提示經存檔往返：候選與次數表仍在', () => {
+        const snap = createAcademySnapshot({ ...ADMISSION, legacyHintTacticIds: ['leg-1', 'leg-2'] });
+        const back = JSON.parse(JSON.stringify(snap));
+        assert.equals(2, back.academyHintCandidates.length, '候選保留');
+        assert.equals(ACADEMY_LEGACY_HINT_CONFIG.startHintCount, back.academyHintCounts['leg-2'], '次數保留');
+    });
+
     return suite;
 }
