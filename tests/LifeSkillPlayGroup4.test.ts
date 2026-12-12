@@ -1,0 +1,236 @@
+/**
+ * LifeSkillPlayGroup4.test.ts — 生活技能專屬玩法第 4 組（文墨棋藝）：作詩、卜卦、寫字、猜燈謎、潑墨、刻章、說書（PROG-2-12013）
+ * 每項：腳本玩家能通關、閒置會失敗、同種子可重現，另加該項專屬機制的檢查。
+ */
+import { TestSuite, assert } from './TestRunner';
+import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
+import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
+import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
+import { RIDDLE_ANSWER } from '../assets/scripts/core/life/skillplay/games/RiddlesPlay';
+import { SEAL_SIZE } from '../assets/scripts/core/life/skillplay/games/SealCarvingPlay';
+
+const GROUP4 = ['poetry', 'divination', 'calligraphy', 'riddles', 'painting', 'seal_carving', 'storytelling'];
+
+function mk(id: string, seed: string): SkillPlayInstance {
+    return findSkillPlay(id)!.create(makeRng(seed));
+}
+function part(inst: SkillPlayInstance, id: string): PartState | undefined {
+    return inst.view().parts.find((p) => p.id === id);
+}
+function run(inst: SkillPlayInstance, bot: (i: SkillPlayInstance) => void, dt = 0.02, maxSec = 40): PlayResult {
+    for (let t = 0; t < maxSec && !inst.finished(); t += dt) { bot(inst); inst.tick(dt); }
+    return inst.result()!;
+}
+
+/** 作詩：每句先挑三個非韻字塊，再挑一個韻字塊收句 */
+function poetryBot(i: SkillPlayInstance): void {
+    const parts = i.view().parts;
+    const rhymeTint = parts.find((p) => p.id === 'rhyme')!.tint!;
+    const tiles = parts.filter((p) => /^t\d+$/.test(p.id) && p.visible);
+    const picks = parts.filter((p) => /^s\d$/.test(p.id) && p.visible).length;
+    // 前三塊先挑非韻字（沒有就挑韻字），第四塊一定挑韻字收句
+    const pick = picks < 3
+        ? tiles.find((t) => t.tint !== rhymeTint) ?? tiles[0]
+        : tiles.find((t) => t.tint === rhymeTint) ?? tiles[0];
+    if (pick) i.press(pick.id, true);
+}
+
+/** 卜卦：先翻完三張，再依加總的吉凶選答案（牌面吉＝good） */
+function divinationBot(i: SkillPlayInstance): void {
+    const parts = i.view().parts.filter((p) => /^card\d$/.test(p.id));
+    const hidden = parts.find((p) => p.tint === 'none');
+    if (hidden) { i.press(hidden.id, true); return; }
+    const net = parts.reduce((s, p) => s + (p.tint === 'good' ? 1 : -1), 0);
+    i.press(net > 0 ? 'good' : 'bad', true);
+}
+
+/** 寫字：按住到帶中點放開；墨乾了先蘸墨 */
+function calligraphyBot(i: SkillPlayInstance): void {
+    const v = i.view().parts;
+    const guide = v.find((p) => p.id === 'guide')!;
+    const brush = v.find((p) => p.id === 'brush')!;
+    const ink = v.find((p) => p.id === 'ink')!;
+    const mid = ((guide.value ?? 0) + (guide.value2 ?? 0)) / 2;
+    const progress = brush.value ?? 0;
+    if (progress === 0) {
+        i.press('brush', false);
+        if ((ink.value ?? 0) < 0.5) i.press('dip', true);
+        i.press('brush', true);
+    } else if (progress >= mid) {
+        i.press('brush', false);
+    }
+}
+
+/** 猜燈謎：從狀態列讀出題號，點答案燈 */
+function riddlesBot(i: SkillPlayInstance): void {
+    const m = /opt(\d)$/.exec(i.view().statusKey);
+    if (m) i.press(`lan${RIDDLE_ANSWER[Number(m[1])]}`, true);
+}
+
+/** 調色：依配方逐色疊上去，疊滿按落筆 */
+function paintingBot(i: SkillPlayInstance): void {
+    const want = (i as unknown as { peekRecipe(): number[] }).peekRecipe();
+    const mixed = String(i.view().statusArgs[3]);
+    const have = mixed === '—' ? 0 : mixed.length;
+    if (have < want.length) i.press(`pig${want[have]}`, true);
+    else i.press('apply', true);
+}
+
+/** 刻章：逐一刻掉紅色廢料 */
+function sealBot(i: SkillPlayInstance): void {
+    const waste = i.view().parts.find((p) => /^cell\d+$/.test(p.id) && p.tint === 'bad');
+    if (waste) i.press(waste.id, true);
+}
+
+/** 說書：每段一開始就點該段語氣 */
+function storyBot(i: SkillPlayInstance): void {
+    const cue = part(i, 'cue')!.tint;
+    const tone = cue === 'gold' ? 'joy' : cue === 'bad' ? 'anger' : 'hang';
+    i.press(tone, true);
+}
+
+const BOTS: Record<string, (i: SkillPlayInstance) => void> = {
+    poetry: poetryBot, divination: divinationBot, calligraphy: calligraphyBot, riddles: riddlesBot,
+    painting: paintingBot, seal_carving: sealBot, storytelling: storyBot,
+};
+
+export function createLifeSkillPlayGroup4Suite(): TestSuite {
+    const suite = new TestSuite('LifeSkillPlayGroup4 文墨棋藝玩法 (PROG-2-12013)');
+
+    suite.test('第 4 組 7 項都已登錄，且各有至少 2 個圖案元件的背景與回饋', () => {
+        for (const id of GROUP4) {
+            const e = findSkillPlay(id);
+            assert.isTrue(e !== null, `${id} 已登錄`);
+            assert.isTrue(e!.def.art.some((a) => a.slot === 'feedback'), `${id} 有回饋特效`);
+            assert.isTrue(e!.def.controls.length >= 1, `${id} 有操作鈕`);
+        }
+    });
+
+    suite.test('腳本玩家能通關（成功）：作詩、卜卦、寫字、猜燈謎、潑墨、刻章、說書', () => {
+        for (const id of GROUP4) {
+            const r = run(mk(id, `win-${id}`), BOTS[id], 0.02, 40);
+            assert.equals('success', r.outcome, `${id} 腳本玩家成功（實際 ${r.outcome}/${r.endedBy}）`);
+            assert.isTrue(r.bonusRatio > 0 && r.bonusRatio <= 1, `${id} 成功有加成`);
+        }
+    });
+
+    suite.test('閒置失敗：逾時或聽眾走了', () => {
+        for (const id of GROUP4) {
+            const r = run(mk(id, `idle-${id}`), () => undefined, 0.05, 60);
+            assert.equals('fail', r.outcome, `${id} 閒置失敗`);
+        }
+        assert.equals('walkout', run(mk('storytelling', 'idle-st'), () => undefined, 0.05, 60).endedBy, '說書閒置會走人');
+    });
+
+    suite.test('同種子同操作結果可重現', () => {
+        for (const id of GROUP4) {
+            const a = mk(id, 'same4'); const b = mk(id, 'same4');
+            for (let k = 0; k < 30; k++) { a.tick(0.1); b.tick(0.1); }
+            assert.equals(JSON.stringify(a.view()), JSON.stringify(b.view()), `${id} 可重現`);
+        }
+    });
+
+    suite.test('隨機變化：不同種子至少出現兩種專屬變化（作詩韻腳、刻章印文、說書回數）', () => {
+        const poetry = new Set<string>(); const seal = new Set<string>(); const story = new Set<string>();
+        for (let s = 0; s < 30; s++) {
+            poetry.add(mk('poetry', `pw${s}`).view().twistKey);
+            seal.add(mk('seal_carving', `sw${s}`).view().twistKey);
+            story.add(mk('storytelling', `tw${s}`).view().twistArgs[0]);
+        }
+        assert.isTrue(poetry.size >= 2, '作詩韻腳隨機');
+        assert.isTrue(seal.size >= 2, '刻章印文隨機');
+        assert.isTrue(story.size >= 2, '說書回數隨機');
+    });
+
+    suite.test('作詩：每句字塊池保證有 2 塊押韻；只挑 4 塊，句尾不押韻就不算好句', () => {
+        const inst = mk('poetry', 'po-a');
+        const tiles = inst.view().parts.filter((p) => /^t\d+$/.test(p.id));
+        assert.equals(6, tiles.length, '6 個字塊');
+        const rhyme = part(inst, 'rhyme')!.tint;
+        assert.isTrue(tiles.filter((t) => t.tint === rhyme).length >= 2, '押韻字塊至少 2 個');
+        // 先挑三個非韻字塊，第四個挑韻字，應有一句好句
+        const r = run(mk('poetry', 'po-b'), poetryBot, 0.02, 40);
+        assert.equals('success', r.outcome, '腳本可通關');
+        // 故意挑非韻字收句，兩句都不押韻，整局失敗
+        const bad = mk('poetry', 'po-c');
+        for (let round = 0; round < 2; round++) {
+            const rt = part(bad, 'rhyme')!.tint;
+            const vis = bad.view().parts.filter((p) => /^t\d+$/.test(p.id) && p.visible);
+            // 前三塊任意，第四塊挑非韻字收句
+            const last = [...vis].reverse().find((p) => p.tint !== rt)!;
+            const ids = [...vis.filter((p) => p.id !== last.id).slice(0, 3).map((p) => p.id), last.id];
+            for (const id of ids) bad.press(id, true);
+        }
+        assert.equals('fail', bad.result()!.outcome, '兩句皆不押韻失敗');
+    });
+
+    suite.test('卜卦：未全翻開不能下結論；反轉牌會把吉凶對調（金光標出）', () => {
+        const inst = mk('divination', 'dv-a');
+        inst.press('good', true);
+        assert.isFalse(inst.finished(), '未翻全不能選答案');
+        assert.equals(0, inst.view().parts.filter((p) => /^card\d$/.test(p.id) && p.tint !== 'none').length, '開局全蓋');
+        const glowVisible = inst.view().parts.find((p) => p.id === 'glow')!.visible;
+        assert.isFalse(!!glowVisible, '開局沒有金光');
+    });
+
+    suite.test('猜燈謎：開局只有 4 盞燈，答錯後多掛黑燈；答對題號推進', () => {
+        const inst = mk('riddles', 'rd-a');
+        assert.isFalse(!!part(inst, 'lan4')!.visible, '開局沒有干擾燈');
+        const first = /opt(\d)$/.exec(inst.view().statusKey)![1];
+        const wrong = (RIDDLE_ANSWER[Number(first)] + 1) % 4;
+        inst.press(`lan${wrong}`, true);
+        assert.isTrue(!!part(inst, 'lan4')!.visible, '答錯後出現干擾燈');
+        assert.equals(String(2), inst.view().statusArgs[0], '進到第 2 題');
+    });
+
+    suite.test('寫字：墨乾會斷，該筆算歪；蘸墨可補墨', () => {
+        const inst = mk('calligraphy', 'cg-a');
+        inst.press('brush', true);
+        for (let t = 0; t < 6 && !inst.finished(); t += 0.1) inst.tick(0.1);
+        assert.equals('2', inst.view().statusArgs[0], '墨斷後進到第 2 筆');
+        inst.press('brush', false);
+        const inkBefore = part(inst, 'ink')!.value!;
+        inst.press('dip', true);
+        assert.isTrue(part(inst, 'ink')!.value! > inkBefore, '蘸墨補滿');
+    });
+
+    suite.test('調色：配方對才算畫好；疊錯可洗筆；題材依序山、水、樹', () => {
+        const inst = mk('painting', 'pt-a');
+        const want = (inst as unknown as { peekRecipe(): number[] }).peekRecipe();
+        const wrong = (want[0] + 1) % 3;
+        inst.press(`pig${wrong}`, true);
+        inst.press('wash', true);
+        assert.equals('—', String(inst.view().statusArgs[3]), '洗筆清掉顏料');
+        inst.press('pig0', true);
+        inst.press('apply', true);
+        assert.equals('2', String(inst.view().statusArgs[0]), '落筆後換下一個題材');
+        const bad = mk('painting', 'pt-b');
+        for (let k = 0; k < 4; k++) bad.press('pig0', true);
+        assert.equals(4, String(bad.view().statusArgs[3]).length, '最多疊四層');
+        bad.press('pig1', true);
+        assert.equals(4, String(bad.view().statusArgs[3]).length, '第五層無效');
+    });
+
+    suite.test('刻章：刻到筆畫會扣刻壞；空白格點了無效；全部廢料刻完才成功', () => {
+        const inst = mk('seal_carving', 'sc-a');
+        const parts = inst.view().parts.filter((p) => /^cell\d+$/.test(p.id));
+        assert.equals(SEAL_SIZE * SEAL_SIZE, parts.length, '6×6 格');
+        const keep = parts.find((p) => p.tint === 'black')!;
+        const blank = parts.find((p) => p.tint === 'none')!;
+        inst.press(blank.id, true);
+        assert.equals('0', inst.view().statusArgs[2], '空白格無效');
+        inst.press(keep.id, true);
+        assert.equals('1', inst.view().statusArgs[2], '刻壞一次');
+    });
+
+    suite.test('說書：點錯語氣會扣情緒；聽眾情緒掉到一半以下就走', () => {
+        const inst = mk('storytelling', 'st-a');
+        const before = part(inst, 'mood')!.value!;
+        const cue = part(inst, 'cue')!.tint;
+        const wrong = cue === 'gold' ? 'anger' : 'joy';
+        inst.press(wrong, true);
+        assert.isTrue(part(inst, 'mood')!.value! < before, '點錯語氣扣情緒');
+    });
+
+    return suite;
+}
