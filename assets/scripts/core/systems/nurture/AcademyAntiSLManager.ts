@@ -24,6 +24,8 @@ export interface AcademySaveRecord {
 export interface IAcademySaveStore {
     write(record: AcademySaveRecord): void;
     read(): AcademySaveRecord | null;
+    /** 選填：唯讀參照（不拷貝），AntiSL 內部只讀不改時優先用，省掉整份深拷貝 */
+    peek?(): Readonly<AcademySaveRecord> | null;
 }
 
 export class AcademyStorageError extends Error {}
@@ -69,7 +71,7 @@ export class AcademyAntiSLManager {
 
     /** 重啟載入；沒有存檔回傳 null */
     recover(): AcademyRecoveryResult | null {
-        const record = this._store.read();
+        const record = this._peek();
         if (!record) return null;
         if (record.acknowledged) {
             return { snapshot: cloneAcademySnapshot(record.committed), recovered: false, warning: false, penalized: false };
@@ -89,8 +91,12 @@ export class AcademyAntiSLManager {
         };
     }
 
-    private _readRequired(): AcademySaveRecord {
-        const record = this._store.read();
+    private _peek(): Readonly<AcademySaveRecord> | null {
+        return this._store.peek ? this._store.peek() : this._store.read();
+    }
+
+    private _readRequired(): Readonly<AcademySaveRecord> {
+        const record = this._peek();
         if (!record) throw new AcademyStorageError('找不到學府存檔，請先 begin()');
         return record;
     }
