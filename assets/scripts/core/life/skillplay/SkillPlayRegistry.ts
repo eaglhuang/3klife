@@ -34,13 +34,21 @@ import { BEE_ENTRY } from './games/BeekeepingPlay';
 import { FORAGE_ENTRY } from './games/ForagingPlay';
 import { STAR_ENTRY } from './games/StargazingPlay';
 import { FERRY_ENTRY } from './games/FerryingPlay';
+import { POETRY_ENTRY } from './games/PoetryPlay';
+import { DIVINATION_ENTRY } from './games/DivinationPlay';
+import { CALLIGRAPHY_ENTRY } from './games/CalligraphyPlay';
+import { RIDDLES_ENTRY } from './games/RiddlesPlay';
+import { PAINTING_ENTRY } from './games/PaintingPlay';
+import { SEAL_ENTRY } from './games/SealCarvingPlay';
+import { STORY_ENTRY } from './games/StorytellingPlay';
 
 const ENTRIES: readonly SkillPlayEntry[] = [
     TEA_ENTRY, SMITH_ENTRY, FISH_ENTRY, ARCHERY_ENTRY, CHESS_ENTRY, COOKING_ENTRY,
     WEAVE_ENTRY, SAW_ENTRY, CARVE_ENTRY, DYE_ENTRY, POT_ENTRY, ROPE_ENTRY,
     JADE_ENTRY, PAPER_ENTRY, SNACKS_ENTRY, TOFU_ENTRY, PICKLING_ENTRY, NOODLES_ENTRY,
     TEA_ROAST_ENTRY, DECOCTION_ENTRY, HORSE_ENTRY, FARM_ENTRY, HUNT_ENTRY, WOOD_ENTRY,
-    BEE_ENTRY, FORAGE_ENTRY, STAR_ENTRY, FERRY_ENTRY,
+    BEE_ENTRY, FORAGE_ENTRY, STAR_ENTRY, FERRY_ENTRY, POETRY_ENTRY, DIVINATION_ENTRY,
+    CALLIGRAPHY_ENTRY, RIDDLES_ENTRY, PAINTING_ENTRY, SEAL_ENTRY, STORY_ENTRY,
 ];
 const BY_SKILL = new Map<string, SkillPlayEntry>(ENTRIES.map((e) => [e.def.skillId, e]));
 

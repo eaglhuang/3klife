@@ -39,7 +39,13 @@ export type VectorShapeId =
     | 'smoker' | 'hive' | 'honey_drip' | 'honeycomb'
     | 'basket'
     | 'star_point' | 'constellation_line' | 'cloud' | 'star_chart'
-    | 'boat' | 'dock' | 'whirlpool' | 'pole' | 'splash';
+    | 'boat' | 'dock' | 'whirlpool' | 'pole' | 'splash'
+    | 'word_tile' | 'rhyme_card' | 'paper_poem' | 'ink_dot'
+    | 'turtle_shell' | 'lot_tube' | 'oracle_card' | 'gold_glow'
+ | 'script_sheet' | 'ink_pot' | 'stroke_guide' | 'ink_bloom' | 'ink_gauge'
+    | 'lantern' | 'mountain' | 'water_wave' | 'tree_mark'
+    | 'seal_stone' | 'seal_cell' | 'stone_dust'
+    | 'wood_block' | 'fan_open' | 'scroll_hook' | 'crowd' | 'mood_meter' | 'clap_burst';
 
 export type ArtSource = 'existing' | 'vector';
 
