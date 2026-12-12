@@ -66,3 +66,45 @@ export function freezeFxTime(t: number, reduceMotion: boolean, frozenT = 0): num
 export function slamSampleTime(t: number, popSec: number, reduceMotion: boolean): number {
     return reduceMotion ? t + Math.max(0, popSec) : t;
 }
+
+/** 小兵死亡倒地後的淡出：減少動態時跳過淡出，躺完停留時間直接回收（武將維持原樣）。 */
+export function troopDeathFadeAllowed(isGeneral: boolean, reduceMotion: boolean): boolean {
+    return isGeneral || !reduceMotion;
+}
+
+/** 特效積木（playBlock）減少動態時的粒子縮放倍率：大型粒子縮小，仍可辨識施放者。 */
+export const REDUCE_MOTION_BLOCK_SCALE = 0.6;
+
+/** 特效積木粒子覆寫：減少動態時縮小粒子尺寸、速度與發射量；關閉時原樣回傳（PROG-2-12070）。 */
+export function calmBlockOverride<T extends { sizeScale?: number; startSpeed?: number; rateOverTime?: number }>(override: T | undefined, reduceMotion: boolean): T | undefined {
+    if (!reduceMotion) return override;
+    const o = { ...(override ?? {}) } as T;
+    o.sizeScale = (o.sizeScale ?? 1) * REDUCE_MOTION_BLOCK_SCALE;
+    if (o.startSpeed !== undefined) o.startSpeed *= REDUCE_MOTION_BLOCK_SCALE;
+    if (o.rateOverTime !== undefined) o.rateOverTime *= 0.5;
+    return o;
+}
+
+/** 一般粒子數量倍率：減少動態時發射量 ×0.5（與特效積木 rateOverTime 同值）。 */
+export const REDUCE_MOTION_PARTICLE_COUNT_SCALE = 0.5;
+
+/** 粒子數量：減少動態時減半（四捨五入，至少留 1 顆讓特效仍可辨識）；0 維持 0。 */
+export function calmParticleCount(n: number, reduceMotion: boolean): number {
+    if (!reduceMotion || n <= 0) return n;
+    return Math.max(1, Math.round(n * REDUCE_MOTION_PARTICLE_COUNT_SCALE));
+}
+
+/** 入場滑入進度：減少動態時直接定位到終點（1），不滑入；關閉時照原進度。 */
+export function slideEnterProgress(progress: number, reduceMotion: boolean): number {
+    return reduceMotion ? 1 : progress;
+}
+
+/** 單位身上光暈的位移與縮放：減少動態時不飄升、不放大，停在原位靜態淡入淡出（PROG-2-12105）。 */
+export function unitGlowMotion(rise: number, reduceMotion: boolean): { rise: number; startScale: number; endScale: number } {
+    return reduceMotion ? { rise: 0, startScale: 1, endScale: 1 } : { rise, startScale: 0.85, endScale: 1.15 };
+}
+
+/** 戰法閃現（SSR／UR 半身立繪）演出計畫：減少動態時不滑入（直接定位）、暗帶透明度 ×0.4；淡入淡出與文字保留。 */
+export function tacticFlashPlan(reduceMotion: boolean, bandAlpha = 150): { slide: boolean; bandAlpha: number } {
+    return { slide: !reduceMotion, bandAlpha: Math.round(reduceMotionFlashAlpha(bandAlpha, reduceMotion)) };
+}

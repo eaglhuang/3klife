@@ -11,6 +11,7 @@
  *
  * Unity 對照：像把 SaveData 的一個欄位包成 ISaveSlot，讓學府引擎不必知道玩家存檔長什麼樣子。
  */
+import savingCaps from '../../../resources/data/academy-save-caps.json';
 import type { AcademyActionPayload, AcademyChronicle, AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
 import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, ACADEMY_SCHEDULE_VERSION, ACADEMY_TOTAL_TURNS, ACADEMY_YEARS, ACADEMY_YEAR_TURNS, chronicleKindOf } from '../systems/nurture/AcademyTypes';
@@ -315,9 +316,49 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.rainbowTotalCount !== undefined) {
         state.rainbowTotalCount = isFiniteNumber(state.rainbowTotalCount) ? Math.max(0, Math.floor(state.rainbowTotalCount)) : 0;
     }
+    // 成就計數用的清單：只留字串、去重；非陣列整欄丟掉（缺值＝0）
+    for (const key of ['termThemeIds', 'affixIdsSeen', 'canteenSeasonsEaten'] as const) {
+        const raw: unknown = state[key];
+        if (raw === undefined) continue;
+        state[key] = Array.isArray(raw) ? Array.from(new Set(raw.filter((v): v is string => typeof v === 'string'))) : [];
+    }
     // 演出資料壞掉只丟掉這一欄，不影響修業進度（PROG-2-11258）
     if (state.lastTrainFx && (!Array.isArray(state.lastTrainFx.mentorIds) || !Array.isArray(state.lastTrainFx.bondChanges))) delete state.lastTrainFx;
     return state;
+}
+
+/**
+ * 存檔瘦身：編年紀錄與外出好感冪等鍵只增不減，這裡依 academy-save-caps.json 封頂（讀檔、寫檔都套用，舊存檔超量也會裁）。
+ * - chronicles：超過上限從最舊的剔除；重要類別（結業、傳承、期中、弱冠…）優先保留，保留後仍超量才剔重要的最舊者。
+ * - outingBondWriteKeys：尾端是「尚未套用」的待寫鍵，一定保留；其餘已套用的過期鍵只留最近上限筆。
+ * 直接改傳入的快照（呼叫端已是複本）。
+ */
+export function capAcademySnapshotGrowth(snapshot: AcademyStateSnapshot): void {
+    const state = snapshot as AcademyStateSnapshot & { outingBondWriteKeys?: unknown };
+    const chronicles = state.chronicles;
+    const max = savingCaps.chroniclesMax;
+    if (Array.isArray(chronicles) && chronicles.length > max) {
+        const protectedKinds = new Set<string>(savingCaps.chroniclesProtectedKinds);
+        const isProtected = (c: AcademyChronicle): boolean => {
+            const kind = c ? chronicleKindOf(c) : undefined;
+            return kind !== undefined && protectedKinds.has(kind);
+        };
+        let drop = chronicles.length - max;
+        const kept: AcademyChronicle[] = [];
+        // 先從最舊的一般紀錄剔除
+        for (const c of chronicles) {
+            if (drop > 0 && !isProtected(c)) { drop--; continue; }
+            kept.push(c);
+        }
+        // 一般紀錄剔光仍超量，才剔最舊的重要紀錄
+        state.chronicles = drop > 0 ? kept.slice(drop) : kept;
+    }
+    const keys = state.outingBondWriteKeys;
+    if (Array.isArray(keys)) {
+        const pending = Array.isArray(state.outingBondFavorWrites) ? state.outingBondFavorWrites.length : 0;
+        const keep = Math.max(savingCaps.outingBondWriteKeysMax, pending);
+        if (keys.length > keep) state.outingBondWriteKeys = keys.slice(keys.length - keep) as string[];
+    }
 }
 
 /**
@@ -333,8 +374,8 @@ export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState
     const frozenGameTime = isValidGameTime(record.frozenGameTime) ? { ...record.frozenGameTime } : fallbackTime ? { ...fallbackTime } : null;
     if (!frozenGameTime) return null;
     return {
-        committed: normalizeAcademySnapshotP2(copyJson(record.committed)),
-        before,
+        committed: capped(normalizeAcademySnapshotP2(copyJson(record.committed))),
+        before: before ? capped(before) : null,
         action: before ? action : null,
         acknowledged: record.acknowledged !== false,
         frozenGameTime,
@@ -343,6 +384,11 @@ export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState
         // 舊存檔缺帳本 → 空帳本；壞紀錄逐筆丟掉
         borrowLedger: normalizeAcademyBorrowLedger(record.borrowLedger),
     };
+}
+
+function capped<T extends AcademyStateSnapshot>(snapshot: T): T {
+    capAcademySnapshotGrowth(snapshot);
+    return snapshot;
 }
 
 /** 有進行中（尚未結業）的學府紀錄 */
@@ -373,8 +419,8 @@ export class GameAcademySaveStore implements IAcademySaveStore {
             ? normalizeOnboardingDone(record.onboardingDone)
             : existing ? normalizeOnboardingDone(existing.onboardingDone) : createNewOnboardingDone();
         this._port.setAcademyRecord({
-            committed: copyJson(record.committed),
-            before: record.before ? copyJson(record.before) : null,
+            committed: capped(copyJson(record.committed)),
+            before: record.before ? capped(copyJson(record.before)) : null,
             action: record.action ? copyJson(record.action) : null,
             acknowledged: record.acknowledged,
             frozenGameTime,

@@ -10,6 +10,8 @@
  */
 import { Color, Graphics, Layers, Node, tween, Tween, UIOpacity, UITransform, Vec3, isValid } from 'cc';
 import type { Rgba } from '../shared/BattleUiFeedback';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { reduceMotionFlashAlpha, unitGlowMotion } from '../shared/ReduceMotionGate';
 
 export interface UnitGlowSpec {
   fill: Rgba;
@@ -48,10 +50,14 @@ export class UnitFeedbackGlowPool {
     g.ellipse(0, spec.radiusY, spec.radiusX, spec.radiusY);
     g.stroke();
 
+    // 減少動態：不飄升、不放大，光暈停在原位；峰值透明度 ×0.4（PROG-2-12105）
+    const reduce = loadReduceMotionPref();
+    const motion = unitGlowMotion(spec.rise, reduce);
+    const peak = reduceMotionFlashAlpha(spec.peakAlpha, reduce);
     const opacity = node.getComponent(UIOpacity)!;
     opacity.opacity = 0;
     node.setPosition(x, y, 0);
-    node.setScale(0.85, 0.85, 1);
+    node.setScale(motion.startScale, motion.startScale, 1);
     node.active = true;
     this.active++;
     this.playCount++;
@@ -59,9 +65,9 @@ export class UnitFeedbackGlowPool {
     const half = spec.sec * 0.3;
     Tween.stopAllByTarget(node);
     Tween.stopAllByTarget(opacity);
-    tween(node).to(spec.sec, { position: new Vec3(x, y + spec.rise, 0), scale: new Vec3(1.15, 1.15, 1) }, { easing: 'quadOut' }).start();
+    tween(node).to(spec.sec, { position: new Vec3(x, y + motion.rise, 0), scale: new Vec3(motion.endScale, motion.endScale, 1) }, { easing: 'quadOut' }).start();
     tween(opacity)
-      .to(half, { opacity: Math.max(0, Math.min(255, spec.peakAlpha)) })
+      .to(half, { opacity: Math.max(0, Math.min(255, peak)) })
       .to(spec.sec - half, { opacity: 0 })
       .call(() => this.release(node))
       .start();

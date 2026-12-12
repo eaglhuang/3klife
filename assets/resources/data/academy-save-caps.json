@@ -1,0 +1,17 @@
+{
+  "_comment": "學府存檔無限增長欄位的上限（PROG-2 存檔瘦身）。超量時從最舊的剔除。",
+  "chroniclesMax": 200,
+  "chroniclesProtectedKinds": [
+    "GRADUATION",
+    "LINEAGE_BURST",
+    "ANCESTRAL_MIDTERM",
+    "ANCESTRAL_COMING_OF_AGE",
+    "COMING_OF_AGE",
+    "MIDTERM_MET",
+    "MIDTERM_MISSED",
+    "MIDTERM_CHOICE",
+    "GODDESS_PRAYER",
+    "MARK_FORGED"
+  ],
+  "outingBondWriteKeysMax": 64
+}

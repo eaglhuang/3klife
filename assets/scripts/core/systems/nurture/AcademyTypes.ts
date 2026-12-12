@@ -98,7 +98,7 @@ export const ACADEMY_STAT_BIAS_PCT: Record<AcademyId, Partial<AcademyStats>> = {
 
 export type AcademyPhase = 'FOUNDATION' | 'MASTERY' | 'CULMINATION';
 
-export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT' | 'SCHOOL_EVENT';
+export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT' | 'SCHOOL_EVENT' | 'GAMBLE_EVENT';
 
 /** 期中考評三選一方針（§3.2） */
 export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
@@ -289,7 +289,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     yc_evt_library_b: '考證《春秋經傳》：政治 +25，道德聲望 +10',
     yc_evt_critic_win: '舌戰群儒告捷：名聲 +25',
     yc_evt_critic_lose: '舌戰群儒未竟全功',
-    yc_evt_critic_rest: '虛懷若谷拜謝：體力 +20',
+    yc_evt_critic_rest: '虛懷若谷拜謝：精力 +20',
     yc_evt_final_a: '獻平天下策：解鎖【料敵機先】',
     yc_evt_final_b: '獻固本安民策：解鎖【潁水清流】',
     jd_syn_fire_storm: '【風助火勢】：東南風起，赤壁神火連鎖大彩圈！',
@@ -396,6 +396,10 @@ export interface AcademyStateSnapshot {
     rainbowLastTurn?: Partial<Record<AcademyStatKey, number>>;
     /** 本局已亮過幾次彩圈（上限與第 6 回合前保底用，PROG-2-11600）；缺值為 0 */
     rainbowTotalCount?: number;
+    /** 目前學期的校訓 id（每個學期＝一季開學時依種子抽一條）；缺值＝舊存檔或不開校訓，不套修正 */
+    termThemeId?: string;
+    /** 本局收集到的詞條 id（去重，成就計數用）；詞條功能（旗標預設關）接線時由它寫入，缺值為空 */
+    affixIdsSeen?: string[];
     /** 出遊遇到勁敵學府的互動紀錄（學府 id → 好感、敵意、相遇次數）；缺值＝舊存檔，視為空 */
     rivalRecords?: Record<string, { bond: number; hostility: number; meetCount: number }>;
     /** 出遊觸發、等下一個空檔掛成打斷點的連鎖段 id；缺值為無 */
@@ -411,6 +415,11 @@ export interface AcademyStateSnapshot {
     trainStreakCount?: number;
     /** 本局賭一把大成功次數；缺值為 0 */
     gambleBigWinCount?: number;
+    /** 賭一把事件：待處理的事件 id、已抽過的事件 id、已抽過的季序（每季最多一則）、最近一次結果（畫面報結果用） */
+    gambleEventPending?: string | null;
+    gambleDoneIds?: string[];
+    gambleSeasonsDrawn?: number[];
+    gambleLastResult?: { eventId: string; choice: 'safe' | 'gamble'; outcome: 'safe' | 'bigSuccess' | 'failure'; resultKey: string; narrationKey?: string };
     /** 本局抽到過的校訓主題 id（去重）；缺值為空 */
     termThemeIds?: string[];
     /** 家學解鎖的課程偏向（入學時選，PROG-2 家學 PR C）；缺值為不偏向 */
@@ -485,6 +494,8 @@ export interface AcademyStateSnapshot {
     yearTrainByStat?: Partial<AcademyStats>;
     /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
     yearRingByStat?: Partial<AcademyStats>;
+    /** 五維適性（S～D，每維一個等級；訓練成長乘上倍率）；舊存檔缺值＝每維倍率 100（AcademyAptitude） */
+    aptitude?: Partial<Record<AcademyStatKey, 'S' | 'A' | 'B' | 'C' | 'D'>>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
     /** 學制版本：缺值或 1＝12/10 前的舊三學年制（期中 12、弱冠 24、祈禱 12／24／36），2＝兩學年制；讀檔時由 normalizeAcademySnapshotP2 遷移（PROG-2-11568） */

@@ -163,6 +163,15 @@
 3. **品階規則**：不論父母的該奧義是幾階，**一律從 1 階（低階）開始**；升階走既有奧義進階系統（師門階位、戰績等），**不經因子、不經儀式**。孩子不會天生高階。
 4. **數量**：固定 1 個（`innateArt.maxCount`），不會多拿。
 5. **揭曉與生效**：出生當下揭曉名稱（出生賀禮演出，首年即可看到）；**開蒙禮完成時生效**（與命紋初段甦醒同時，見 13.1）。
+
+## 4C. 12/12 更新：傳承世代累積（#4230，specsync PROG-2-12108）
+
+- 規則：同色、同鍵的因子若連續傳到第 `minGeneration`（3）代起，有 `bonusChance`（20%）機率多 1 星（`bonusStars: 1`）。
+- 每個子嗣最多 1 顆因子享有此加成（`maxBonusFactorsPerChild: 1`）。
+- 不改進池、不掉星、不改格數規則。
+- `tierGenerations: [3, 5]` 為兩個分段代數，JSON 內未另述分段效果，接線前由 PM 確認。
+- 數值檔：`assets/resources/data/academy-factor-generation.json`（`provisional: true`，待 PM 確認）。
+- 預設：無 `enabled` 旗標，目前只有純邏輯（`AcademyFactorGeneration.ts`）與測試（`tests/AcademyFactorGeneration.test.ts`），尚未接線，等同未啟用。
 6. **防重抽**：`rng.derive`（種子＝孩子 id＋父母 id＋`incarnation`），存讀檔不重抽。
 
 ### 4A.3 與傳承因子、名將天賦怎麼疊加

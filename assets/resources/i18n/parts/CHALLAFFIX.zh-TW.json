@@ -1,0 +1,21 @@
+{
+  "ui.academy.challenge.iron_marathon.name": "鐵人長跑修行",
+  "ui.academy.challenge.iron_marathon.desc": "疲勞累積變快 30%，累到你開始懷疑人生，但還是要跑完。",
+  "ui.academy.challenge.title.iron_marathon": "長跑鐵人",
+  "ui.academy.challenge.lone_wolf.name": "孤狼單挑修行",
+  "ui.academy.challenge.lone_wolf.desc": "不能帶輔助卡進學府，朋友再多也只能在校門口揮手。",
+  "ui.academy.challenge.title.lone_wolf": "獨行俠",
+  "ui.academy.challenge.glass_body.name": "玻璃身子骨",
+  "ui.academy.challenge.glass_body.desc": "受傷機率 +40%，但課程成長 +10%，碎了再黏就好。",
+  "ui.academy.challenge.title.glass_body": "玻璃心肝",
+  "ui.academy.challenge.slow_starter.name": "大器晚成修行",
+  "ui.academy.challenge.slow_starter.desc": "課程成長 -25%，別急，烏龜最後也是會到終點的，只是慢一點。",
+  "ui.academy.challenge.title.slow_starter": "大器晚成之人",
+  "ui.academy.challenge.tightrope.name": "走鋼索挑戰",
+  "ui.academy.challenge.tightrope.desc": "賭一把成功率 -20%，受傷機率 +15%，膽子大才敢走。",
+  "ui.academy.challenge.title.tightrope": "走鋼索達人",
+  "ui.academy.challenge.insomnia.name": "失眠睡不著",
+  "ui.academy.challenge.insomnia.desc": "休養回復 -30%，躺下去也睡不著，眼睛瞪著天花板。",
+  "ui.academy.challenge.title.insomnia": "夜貓子本貓",
+  "ui.academy.challenge.title.full_set": "全挑戰通關"
+}

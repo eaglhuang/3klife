@@ -7,6 +7,7 @@ import { ACADEMY_ACHIEVEMENT_CONFIG } from '../assets/scripts/core/systems/nurtu
 import { getAcademyEventChains } from '../assets/scripts/core/systems/nurture/AcademyEventChain';
 import { withRivalWinRecorded } from '../assets/scripts/core/systems/nurture/AcademyRival';
 import { eatCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenWire';
+import { withAffixesSeen, type AffixResolution } from '../assets/scripts/core/systems/nurture/AcademyAffix';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function memoryPort(): AcademyAchievementStorePort & { data: Record<string, string[]> } {
@@ -136,6 +137,24 @@ export function createAcademyAchievementSettleSuite(): TestSuite {
         assert.equals(0, old.rivalWinCount);
         assert.equals(0, old.canteenSeasonCount);
         assert.equals(0, old.breakthroughCount);
+    });
+
+    suite.test('家學層級與詞條數：houseLevel 參數與 affixIdsSeen 進 runCounters，缺值為 0', () => {
+        const snap = { affixIdsSeen: ['a', 'b', 'a'] } as unknown as AcademyStateSnapshot;
+        const c = academyRunCountersOf(snap, 3);
+        assert.equals(3, c.houseLearningLevel);
+        assert.equals(2, c.affixCollectCount);
+        const d = academyRunCountersOf({} as unknown as AcademyStateSnapshot);
+        assert.equals(0, d.houseLearningLevel);
+        assert.equals(0, d.affixCollectCount);
+    });
+
+    suite.test('withAffixesSeen：旗標關閉不動；開啟時輪替與挑戰詞綴去重寫入', () => {
+        const base = { affixIdsSeen: ['a'] };
+        const off = { enabled: false, rotationId: null, challengeIds: [] } as unknown as AffixResolution;
+        assert.equals(base, withAffixesSeen(base, off));
+        const on = { enabled: true, rotationId: 'r', challengeIds: ['a', 'c'] } as unknown as AffixResolution;
+        assert.equals('a,r,c', (withAffixesSeen(base, on).affixIdsSeen ?? []).join(','));
     });
 
     return suite;
