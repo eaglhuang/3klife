@@ -397,7 +397,7 @@ export class SortieSetupController {
 
     /**
      * 邀請援軍鈕（PROG-2-11638）：援軍流程另卡，目前只顯示「即將開放」。
-     * 按鈕要能按到需 LobbyScene 綁定 btnInvite（另一張卡，本卡不碰 LobbyScene），綁定後呼叫此方法。
+     * LobbyScene 的 btnInvite 已綁定此方法（PROG-2-11964）；提示文字走 sortieNotice 顯示。
      */
     inviteComingSoon(): string {
         this._notice = this._t('sortie.invite.comingSoon');
