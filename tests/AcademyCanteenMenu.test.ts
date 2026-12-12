@@ -113,11 +113,10 @@ export function createAcademyCanteenMenuSuite(): TestSuite {
 
     suite.test('英文短名：超過 zh-TW 1.8 倍的鍵必須列白名單（UI 自動縮字），且不得超過 2.5 倍', () => {
         // 白名單：超過 1.8 倍但意思保留、不硬縮的英文名。UI 會以自動縮字處理。
+        // 柿餅 2 字，上限 3 字元；英文 3 字內找不到「柿」的原音且意思清楚的說法（Pie 會誤會成派），故保留 Kaki（4 字，2.0 倍）。
+        // 草莓果凍（Berry）、涼粉（Gel）、栗子粥（Gruel）已縮進 1.8 倍內，不再需要白名單。
         const WHITELIST: Readonly<Record<string, string>> = {
-            'ui.academy.canteen.dish.spring_strawberry_jelly.name': '草莓果凍 4 字，英文 Strawberry 10 字（2.5 倍），UI 自動縮字',
-            'ui.academy.canteen.dish.summer_bingfen.name': '涼粉 2 字，英文 Jelly 5 字（2.5 倍），UI 自動縮字',
-            'ui.academy.canteen.dish.autumn_chestnut_porridge.name': '栗子粥 3 字，英文 Congee 6 字（2.0 倍），UI 自動縮字',
-            'ui.academy.canteen.dish.autumn_persimmon_cake.name': '柿餅 2 字，英文 Kaki 4 字（2.0 倍），UI 自動縮字',
+            'ui.academy.canteen.dish.autumn_persimmon_cake.name': '柿餅 2 字，英文 Kaki 4 字（2.0 倍），3 字內無意思清楚的說法，UI 自動縮字',
         };
         const en = canteenEn as unknown as Record<string, string>;
         const zh = canteenZhTW as unknown as Record<string, string>;
