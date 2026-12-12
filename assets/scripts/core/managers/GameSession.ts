@@ -197,6 +197,7 @@ import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplo
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills } from '../life/LifeSkills';
 import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { emptyTeaBrewState, recordTeaBrew, type TeaBrewSaveState } from '../life/LifeTeaBrewSave';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
@@ -2368,7 +2369,7 @@ export class GameSession implements AcademyRecordPort {
         this._bumpLordDeed('practice');
         // 清貧共苦：上次季末發薪欠足時練習效率打折（PoorShareEffect，係數由 settleSeasonPayroll 更新）
         const effective = { ...result, exp: Math.round(result.exp * this._poorShare.coefficient) };
-        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
+        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._teaBrew);
         const out = applyPracticeResult(current, generalId, skillId, effective);
         if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
@@ -2398,6 +2399,17 @@ export class GameSession implements AcademyRecordPort {
 
     /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
     private _practiceQuota: PracticeQuotaState = emptyPracticeQuota();
+
+    /** 泡茶累計次數（PROG-2-11993）：存在 lifeSkills 保留鍵 __teaBrew 下；新手保底只看是否為 0 */
+    private _teaBrew: TeaBrewSaveState = emptyTeaBrewState();
+
+    public get teaBrew(): TeaBrewSaveState { return { ...this._teaBrew }; }
+
+    /** 泡茶出茶結算後記一次並存檔（有自動存檔才寫） */
+    public recordTeaBrew(): void {
+        this._teaBrew = recordTeaBrew(this._teaBrew);
+        if (this._autoSave && this._save) void this.save();
+    }
 
     /** 配方作品帳本（QLIFE-05，PROG-2-10361）：存在 lifeSkills 欄位的 lifeWorks 鍵下，不另開存檔欄位 */
     private _lifeWorks: LifeWorksLedger = new LifeWorksLedger();
@@ -3973,6 +3985,7 @@ export class GameSession implements AcademyRecordPort {
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
+        this._teaBrew = emptyTeaBrewState();
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
         this._tallyHoldings = createTallyHoldings([]);
@@ -9538,7 +9551,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
-            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
+            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._teaBrew) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._teaBrew) } : {}),
             ...(this._groceryMarket.log.length > 0 || Object.keys(this._groceryMarket.prevPrice).length > 0 ? { groceryMarket: this._groceryMarket } : {}),
         };
     }
@@ -9773,6 +9786,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
+        this._teaBrew = lifeSave.teaBrew;
         this._groceryMarket = normalizeGroceryMarket(snapshot.groceryMarket);
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
