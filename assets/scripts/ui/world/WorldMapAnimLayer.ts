@@ -87,6 +87,8 @@ export class WorldMapAnimLayer {
             dropped = true;
         }
         this._queue.push(job);
+        const j = job as { rulerId?: string; rulerA?: string; rulerB?: string };
+        this._ctx.faces.prefetch([j.rulerId, j.rulerA, j.rulerB]);
         this._pump();
         return !dropped;
     }
