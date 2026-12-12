@@ -14,7 +14,10 @@ export type AcademyAchievementLang = 'zh-TW' | 'zh-CN' | 'ja' | 'en';
  * 本局執行期計數（頓悟、賭一把、校訓、食堂、勁敵、連鎖）。
  * 呼叫端從既有純函式的輸出累加：rollBreakthrough（triggered）、resolveGamble（bigSuccess）、
  * pickTermTheme（不同 id 的數量）、recommendCanteenDish（不同季節數）、resolveRivalExam（win）、
- * nextAcademyChainEvent／getAcademyEventChains（整條鏈段全數觸發）。缺值視為 0。
+ * nextAcademyChainEvent／getAcademyEventChains（整條鏈段全數觸發）。
+ * houseLearningLevel：家學層級（houseLearningLevel(points)，是等級值不是累加，取當下值）。
+ * affixCollectCount：本局收集到的不同詞條數（輪替詞綴，#4152）。
+ * 缺值視為 0。
  */
 export type AcademyRunCounterKey =
     | 'breakthroughCount'
@@ -23,7 +26,9 @@ export type AcademyRunCounterKey =
     | 'canteenSeasonCount'
     | 'rivalWinCount'
     | 'rivalMeetCount'
-    | 'chainCompletedCount';
+    | 'chainCompletedCount'
+    | 'houseLearningLevel'
+    | 'affixCollectCount';
 
 export const ACADEMY_RUN_COUNTER_KEYS: readonly AcademyRunCounterKey[] = [
     'breakthroughCount',
@@ -33,6 +38,8 @@ export const ACADEMY_RUN_COUNTER_KEYS: readonly AcademyRunCounterKey[] = [
     'rivalWinCount',
     'rivalMeetCount',
     'chainCompletedCount',
+    'houseLearningLevel',
+    'affixCollectCount',
 ];
 
 export type AcademyAchievementCondition =

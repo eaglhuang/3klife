@@ -1,6 +1,7 @@
 // @spec-source → NPC人性化規格書.md (doc_spec_0176)；PROG-2-1429 依建檔紀錄補標出處
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { readNpcBrainEnv, resolveNpcBrainBaseUrl } from './NpcBrainEndpoint';
+import { DIALOGUE_REQUEST_DEFAULTS } from '../../shared/dialogue/DialogueKey';
 
 export interface NpcKeywordOption {
     keywordKey: string;
@@ -266,11 +267,12 @@ export class NpcDialogueService {
             generalId: request.generalId,
             contextKey: request.contextKey,
             selectedKeywordKeys: request.selectedKeywordKeys,
-            toneMode: request.toneMode ?? 'in-character',
-            locale: request.locale ?? 'zh-TW',
-            speechContextMode: request.speechContextMode ?? 'life_chat',
-            llmModelPreset: request.llmModelPreset ?? 'fallback_chain',
-            maxChars: request.maxChars ?? 90,
+            // 預設值與台詞快取鍵共用（shared/dialogue/DialogueKey，PROG-2-11661）
+            toneMode: request.toneMode ?? DIALOGUE_REQUEST_DEFAULTS.toneMode,
+            locale: request.locale ?? DIALOGUE_REQUEST_DEFAULTS.locale,
+            speechContextMode: request.speechContextMode ?? DIALOGUE_REQUEST_DEFAULTS.speechContextMode,
+            llmModelPreset: request.llmModelPreset ?? DIALOGUE_REQUEST_DEFAULTS.llmModelPreset,
+            maxChars: request.maxChars ?? DIALOGUE_REQUEST_DEFAULTS.maxChars,
             saveId: request.saveId,
             memoryContext: request.memoryContext ?? undefined,
             ...(request.schemaVersion && request.schemaVersion >= 2 ? {

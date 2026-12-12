@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "_note": "提案數值（12/12，待 PM 確認）。學府四季食堂：每季 6 道料理（12/12 加入新菜，每季 2 道），每道只給一項小回復（energy＝精力、mood＝心情），數值刻意偏小（1～3）。nameKey／quipKey 指向 i18n 分檔 CANTEEN.<語系>.json。",
+  "_note": "提案數值（12/12，待 PM 確認）。學府四季食堂：每季 6 道料理（12/12 加入新菜，每季 2 道），每道只給一項小回復（energy＝精力、mood＝心情），數值刻意偏小（1～2）；12/12 sim 校準下調約 20%（amount 總和 43→34，欄位須為正整數，故逐道調整）。nameKey／quipKey 指向 i18n 分檔 CANTEEN.<語系>.json。",
   "seasons": {
     "spring": [
-      { "id": "spring_bamboo", "nameKey": "ui.academy.canteen.dish.spring_bamboo.name", "quipKey": "ui.academy.canteen.dish.spring_bamboo.quip", "effect": { "stat": "energy", "amount": 3 } },
+      { "id": "spring_bamboo", "nameKey": "ui.academy.canteen.dish.spring_bamboo.name", "quipKey": "ui.academy.canteen.dish.spring_bamboo.quip", "effect": { "stat": "energy", "amount": 2 } },
       { "id": "spring_wonton", "nameKey": "ui.academy.canteen.dish.spring_wonton.name", "quipKey": "ui.academy.canteen.dish.spring_wonton.quip", "effect": { "stat": "energy", "amount": 2 } },
       { "id": "spring_plum_tea", "nameKey": "ui.academy.canteen.dish.spring_plum_tea.name", "quipKey": "ui.academy.canteen.dish.spring_plum_tea.quip", "effect": { "stat": "mood", "amount": 2 } },
       { "id": "spring_cherry_pudding", "nameKey": "ui.academy.canteen.dish.spring_cherry_pudding.name", "quipKey": "ui.academy.canteen.dish.spring_cherry_pudding.quip", "effect": { "stat": "mood", "amount": 1 } },
@@ -11,25 +11,25 @@
       { "id": "spring_strawberry_jelly", "nameKey": "ui.academy.canteen.dish.spring_strawberry_jelly.name", "quipKey": "ui.academy.canteen.dish.spring_strawberry_jelly.quip", "effect": { "stat": "mood", "amount": 1 } }
     ],
     "summer": [
-      { "id": "summer_mung_soup", "nameKey": "ui.academy.canteen.dish.summer_mung_soup.name", "quipKey": "ui.academy.canteen.dish.summer_mung_soup.quip", "effect": { "stat": "energy", "amount": 2 } },
-      { "id": "summer_cold_noodle", "nameKey": "ui.academy.canteen.dish.summer_cold_noodle.name", "quipKey": "ui.academy.canteen.dish.summer_cold_noodle.quip", "effect": { "stat": "energy", "amount": 3 } },
-      { "id": "summer_watermelon", "nameKey": "ui.academy.canteen.dish.summer_watermelon.name", "quipKey": "ui.academy.canteen.dish.summer_watermelon.quip", "effect": { "stat": "mood", "amount": 2 } },
+      { "id": "summer_mung_soup", "nameKey": "ui.academy.canteen.dish.summer_mung_soup.name", "quipKey": "ui.academy.canteen.dish.summer_mung_soup.quip", "effect": { "stat": "energy", "amount": 1 } },
+      { "id": "summer_cold_noodle", "nameKey": "ui.academy.canteen.dish.summer_cold_noodle.name", "quipKey": "ui.academy.canteen.dish.summer_cold_noodle.quip", "effect": { "stat": "energy", "amount": 2 } },
+      { "id": "summer_watermelon", "nameKey": "ui.academy.canteen.dish.summer_watermelon.name", "quipKey": "ui.academy.canteen.dish.summer_watermelon.quip", "effect": { "stat": "mood", "amount": 1 } },
       { "id": "summer_sour_plum", "nameKey": "ui.academy.canteen.dish.summer_sour_plum.name", "quipKey": "ui.academy.canteen.dish.summer_sour_plum.quip", "effect": { "stat": "mood", "amount": 1 } },
       { "id": "summer_lotus_seed_soup", "nameKey": "ui.academy.canteen.dish.summer_lotus_seed_soup.name", "quipKey": "ui.academy.canteen.dish.summer_lotus_seed_soup.quip", "effect": { "stat": "energy", "amount": 1 } },
       { "id": "summer_bingfen", "nameKey": "ui.academy.canteen.dish.summer_bingfen.name", "quipKey": "ui.academy.canteen.dish.summer_bingfen.quip", "effect": { "stat": "mood", "amount": 1 } }
     ],
     "autumn": [
-      { "id": "autumn_crab_bun", "nameKey": "ui.academy.canteen.dish.autumn_crab_bun.name", "quipKey": "ui.academy.canteen.dish.autumn_crab_bun.quip", "effect": { "stat": "energy", "amount": 3 } },
+      { "id": "autumn_crab_bun", "nameKey": "ui.academy.canteen.dish.autumn_crab_bun.name", "quipKey": "ui.academy.canteen.dish.autumn_crab_bun.quip", "effect": { "stat": "energy", "amount": 2 } },
       { "id": "autumn_taro_rice", "nameKey": "ui.academy.canteen.dish.autumn_taro_rice.name", "quipKey": "ui.academy.canteen.dish.autumn_taro_rice.quip", "effect": { "stat": "energy", "amount": 2 } },
-      { "id": "autumn_pear_stew", "nameKey": "ui.academy.canteen.dish.autumn_pear_stew.name", "quipKey": "ui.academy.canteen.dish.autumn_pear_stew.quip", "effect": { "stat": "mood", "amount": 2 } },
+      { "id": "autumn_pear_stew", "nameKey": "ui.academy.canteen.dish.autumn_pear_stew.name", "quipKey": "ui.academy.canteen.dish.autumn_pear_stew.quip", "effect": { "stat": "mood", "amount": 1 } },
       { "id": "autumn_osmanthus_cake", "nameKey": "ui.academy.canteen.dish.autumn_osmanthus_cake.name", "quipKey": "ui.academy.canteen.dish.autumn_osmanthus_cake.quip", "effect": { "stat": "mood", "amount": 1 } },
-      { "id": "autumn_chestnut_porridge", "nameKey": "ui.academy.canteen.dish.autumn_chestnut_porridge.name", "quipKey": "ui.academy.canteen.dish.autumn_chestnut_porridge.quip", "effect": { "stat": "energy", "amount": 2 } },
+      { "id": "autumn_chestnut_porridge", "nameKey": "ui.academy.canteen.dish.autumn_chestnut_porridge.name", "quipKey": "ui.academy.canteen.dish.autumn_chestnut_porridge.quip", "effect": { "stat": "energy", "amount": 1 } },
       { "id": "autumn_persimmon_cake", "nameKey": "ui.academy.canteen.dish.autumn_persimmon_cake.name", "quipKey": "ui.academy.canteen.dish.autumn_persimmon_cake.quip", "effect": { "stat": "mood", "amount": 1 } }
     ],
     "winter": [
-      { "id": "winter_mutton_pot", "nameKey": "ui.academy.canteen.dish.winter_mutton_pot.name", "quipKey": "ui.academy.canteen.dish.winter_mutton_pot.quip", "effect": { "stat": "energy", "amount": 3 } },
+      { "id": "winter_mutton_pot", "nameKey": "ui.academy.canteen.dish.winter_mutton_pot.name", "quipKey": "ui.academy.canteen.dish.winter_mutton_pot.quip", "effect": { "stat": "energy", "amount": 2 } },
       { "id": "winter_ginger_tea", "nameKey": "ui.academy.canteen.dish.winter_ginger_tea.name", "quipKey": "ui.academy.canteen.dish.winter_ginger_tea.quip", "effect": { "stat": "energy", "amount": 2 } },
-      { "id": "winter_tangyuan", "nameKey": "ui.academy.canteen.dish.winter_tangyuan.name", "quipKey": "ui.academy.canteen.dish.winter_tangyuan.quip", "effect": { "stat": "mood", "amount": 2 } },
+      { "id": "winter_tangyuan", "nameKey": "ui.academy.canteen.dish.winter_tangyuan.name", "quipKey": "ui.academy.canteen.dish.winter_tangyuan.quip", "effect": { "stat": "mood", "amount": 1 } },
       { "id": "winter_roast_chestnut", "nameKey": "ui.academy.canteen.dish.winter_roast_chestnut.name", "quipKey": "ui.academy.canteen.dish.winter_roast_chestnut.quip", "effect": { "stat": "mood", "amount": 1 } },
       { "id": "winter_radish_soup", "nameKey": "ui.academy.canteen.dish.winter_radish_soup.name", "quipKey": "ui.academy.canteen.dish.winter_radish_soup.quip", "effect": { "stat": "energy", "amount": 2 } },
       { "id": "winter_red_bean_cake", "nameKey": "ui.academy.canteen.dish.winter_red_bean_cake.name", "quipKey": "ui.academy.canteen.dish.winter_red_bean_cake.quip", "effect": { "stat": "mood", "amount": 1 } }

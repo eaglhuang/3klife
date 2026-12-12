@@ -1,7 +1,7 @@
 <!-- doc_id: doc_spec_1612 -->
 # NPC 台詞中台全球快取鍵與配額規格書（SRV-04）
 
-> 版本：v0.1（2026-12-11，PROG-2-11639）
+> 版本：v0.2（2026-12-12，PROG-2-12010：依總PM 12/11 審查第 4 點與 Grok 審 #3911 的 L2，補第 5.1 節線上生成預設關閉與開啟條件、第 4 章每情境鍵數上限、第 5.2 節 Render 休眠逾時）；v0.1（2026-12-11，PROG-2-11639）
 > 上游：`docs/遊戲規格文件/系統規格書/雲端伺服器架構總綱規格書.md (doc_spec_1608)`（SRV-00）；`docs/遊戲規格文件/系統規格書/命令上傳與伺服器重演同步協定規格書.md (doc_spec_1609)`（SRV-01）第 7 章內容下行。
 > 跨 repo：全球台詞庫 `dialogue_library` 與生成流程在 `3klife-npc-brain`（keep.summary §1 repo 邊界）。本書定義規則與介面；npc-brain 端的程式修改須在該 repo 開卡，並回報本書。
 > 原則來源：2026-12-11 使用者說明「同一位武將在所有變因完全相同時直接取用全球快取，任何一個變因不同就重新由 LLM 產生」。
@@ -58,6 +58,13 @@ interface DialogueCacheKey {
 ```
 
 - 鍵的雜湊由客戶端與伺服器用同一份 `shared/` 函式計算。
+- **本 repo 端已落地（2026-12-12，PROG-2-11661）**：`assets/scripts/shared/dialogue/DialogueKey.ts`。
+  - 鍵**直接從送往中台的請求本體推導**（`dialogueCacheKeyOf(request)`），不再另外手列欄位；請求多一個欄位，鍵就跟著變。
+  - 除上表外另入鍵：`locale`（語系不同不可共用）、`gender`、`age`（年齡先收成段代表值 12／30／65 再送，等同自稱分段）、`contextKey`、`interaction` 全部欄位（含 `eventId`、`targetId`、`targetName`）。`promptVer` 暫以請求的 `schemaVersion` 表示。
+  - 字數上限先收成 20／40／80／160 再送；省略的 `toneMode`、`locale`、`speechContextMode`、`llmModelPreset`、`maxChars` 以 `DIALOGUE_REQUEST_DEFAULTS` 補值（客戶端送出時用同一份）。
+  - `saveId`、`memoryContext` 為個人內容：有值時鍵標 `scope: personal`，只放雜湊 `personalRef`，不含原文；personal 鍵的台詞只能留在本機或玩家 DO，不得進全球庫。
+  - `memoryTags` 欄位已預留，記憶改封閉標籤前一律為空（第 4 章第 2 點，後續卡）。
+  - 測試 `tests/DialogueKeyCoverage.test.ts`：`NpcDialogueRequest` 新增欄位未在 `DIALOGUE_REQUEST_FIELD_COVERAGE` 分類即型別檢查失敗；任一 LLM 輸入改變而鍵不變即失敗。npc-brain 端的對應改動另由 `3klife-npc-brain` repo 開卡（SRV-09 第 5 章）。
 - 驗收測試：送進 LLM 的每一個欄位都必須能從 `DialogueCacheKey` 推導；測試列出 prompt builder 的所有輸入，任何一個不在鍵裡即失敗。
 
 ---
@@ -74,6 +81,8 @@ interface DialogueCacheKey {
 4. **年齡與性別收成自稱分段**放進鍵。
 5. **一次 LLM 呼叫產 5 句**，鍵有 1 句就開始供應（取代「滿 5 句才供應」）。
 6. **開服前只對實際遊玩紀錄走得到的鍵批次預生成**，不窮舉。
+7. **標籤數上限**：一個鍵最多帶 `dialogue.maxTagsPerKey` 個記憶標籤（初值 2）與 2 個關鍵詞，超過時依配表優先序取前幾個。
+8. **每情境鍵數上限**（Grok L2）：每個情境宣告後的理論鍵數（各變因取值數相乘 × 標籤與關鍵詞組合數）不得超過 `dialogue.maxKeysPerContext`（初值 500）。配表檢查工具在 CI 計算並擋下超限的宣告，企劃要減少變因或合併取值。
 
 ---
 
@@ -94,6 +103,27 @@ interface DialogueCacheKey {
 - 延遲：進入場景時預取場景內武將最可能用到的鍵。無人遭遇過的情境，這次用最接近的本機模板，同時回報未知情境，伺服器生成後下次就有。
 - 台詞包下行：熱門鍵的句子打包走 CDN（SRV-01 第 7 章），離線也能用。
 - 轟炸防護（同鍵只生成一次、全域併發上限、Render 斷路器、伺服器指定冷卻）見 `docs/遊戲規格文件/系統規格書/雲端伺服器抗轟炸與連續請求防護規格書.md (doc_spec_1618)`（SRV-10）第 6 章。
+
+### 5.1 線上生成預設關閉（總PM 審查第 4 點）
+
+上線初期的主力是**預寫台詞加批次預生成**，線上即時生成只是補洞：
+
+- 本機台詞包：現有預寫台詞（總PM 12/11 審查信估約 25MB）與書院 576 句隨安裝包出貨，離線就能用。
+- 批次預生成：開發期由批次工作依遊玩紀錄挑出高頻鍵先生成、審核後打包進台詞包（第 4 章第 6 點），走 CDN 下行。
+- **線上生成開關** `dialogue.onlineGeneration` 預設 `false`。要對某個請求呼叫 LLM，以下四項都要成立：
+  1. 開關已由使用者確認打開；
+  2. 全域每日預算還有餘額（初值訂低，先以每日 1 美元換算呼叫次數，Q-SRV-41）；
+  3. 該情境已在 `dialogue.contextVariables` 宣告變因；
+  4. 玩家帳號已綁定（訪客不觸發線上生成，避免大量開訪客帳號消耗預算）。
+- 任一項不成立就只回全球快取或本機台詞，不報錯給玩家。
+
+### 5.2 Render 休眠與逾時
+
+Render 免費方案閒置 15 分鐘會休眠，喚醒約 1 分鐘（SRV-08 第 6.2 節）。所以：
+
+- Worker 對 Render 的呼叫一律放背景（`ctx.waitUntil`），不讓玩家等；玩家當下看本機台詞。
+- Worker 呼叫 Render 逾時 90 秒；逾時算一次失敗，交給 SRV-10 的斷路器。不在同一請求內重試，改由下一次同鍵 miss 時再觸發。
+- 客戶端等伺服器台詞的上限維持 6 秒，逾時就繼續用本機台詞，不顯示錯誤。
 
 ---
 
@@ -136,7 +166,7 @@ interface DialogueCacheKey {
 | 編號 | 題目 | 建議 |
 |---|---|---|
 | Q-SRV-40 | 記憶標籤的封閉清單由誰訂？ | 企劃訂初版約 20 個，放配表 |
-| Q-SRV-41 | 每位玩家每日配額與全域每日預算？ | 先以 LLM 月預算上限反推，上線後依命中率調整 |
+| Q-SRV-41 | 每位玩家每日配額與全域每日預算？ | 先以每日 1 美元的 LLM 預算反推呼叫次數；線上生成預設關閉（第 5.1 節），開啟前由使用者確認預算 |
 | Q-SRV-42 | 全球庫從 Render SQLite 搬到 Cloudflare（D1＋KV）的時機？ | 隨 Worker 上線一起搬；Render 只留生成 |
 
 ---

@@ -1,10 +1,11 @@
-// @spec-source → 共用框架總綱規格書 (doc_spec_1182) §5.2 本機 adapter；PROG-2-11173
+// @spec-source → 共用框架總綱規格書 (doc_spec_1182) §5.2 本機 adapter；PROG-2-11173、PROG-2-11664
 /**
  * GachaLegacyStorage — 轉蛋錢包與保底表的「舊版 localStorage」讀寫，只供一次性遷移使用。
  *
  * 舊版（PROG-2-0337／0338 之前）把錢包與保底存在 localStorage。現在兩者都走存檔（GachaSaveStore）。
  * 本模組是唯一保留舊鍵的地方：服務只在存檔沒有資料時讀一次，遷入存檔後呼叫 clear* 清掉舊鍵。
  * 純讀寫，不含任何錢包或保底邏輯；正規化由 LocalGachaService 處理。
+ * 這是客戶端專用（import cc）：PROG-2-11664 從 core/api/localserver 移到 core/api/clientstorage，讓命令處理器目錄可被伺服器引用（doc_spec_1617 §2.2）。
  */
 import { sys } from 'cc';
 

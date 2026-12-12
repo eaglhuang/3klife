@@ -64,6 +64,22 @@ export function createAcademyAchievementSettleSuite(): TestSuite {
         assert.isTrue(got.indexOf('ach.academy.chain_first') >= 0, got.join(','));
     });
 
+    suite.test('連鎖成就區隔：單條連鎖結業只解鎖連環有續，不會同時解鎖雙線連載；兩條以上才解鎖雙線連載', async () => {
+        const chains = getAcademyEventChains();
+        assert.isTrue(chains.length >= 2, '至少要兩條連鎖才能測區隔');
+        const seasonal = (chain: ReturnType<typeof getAcademyEventChains>[number], base: number) =>
+            chain.segments.map((seg, i) => ({ segmentId: seg.id, seasonIndex: base + i }));
+        const one = seasonal(chains[0], 0);
+        const oneGot = await settleAcademyAchievements(snap({ eventChainTriggered: one }), 'B', memoryPort(), academyRunCountersOf(snap({ eventChainTriggered: one })));
+        assert.isTrue(oneGot.indexOf('ach.academy.chain_first') >= 0, oneGot.join(','));
+        assert.isTrue(oneGot.indexOf('ach.academy.chain_double') < 0, '單條不該解鎖雙線連載：' + oneGot.join(','));
+        const two = [...one, ...seasonal(chains[1], 100)];
+        const twoCounters = academyRunCountersOf(snap({ eventChainTriggered: two }));
+        assert.equals(2, twoCounters.chainCompletedCount);
+        const twoGot = await settleAcademyAchievements(snap({ eventChainTriggered: two }), 'B', memoryPort(), twoCounters);
+        assert.isTrue(twoGot.indexOf('ach.academy.chain_double') >= 0, twoGot.join(','));
+    });
+
     suite.test('S 評級：解鎖榜首之光並記下 s.<學府>；非 S 不記', async () => {
         const port = memoryPort();
         const fresh = await settleAcademyAchievements(snap(), 'S', port);

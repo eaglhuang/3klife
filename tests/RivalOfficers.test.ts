@@ -40,7 +40,8 @@ export function createRivalOfficersSuite(): TestSuite {
         assert.equals(cao.generalId, 'cao-cao', '曹操');
         assert.equals(cao.age, 36, '年齡');
         assert.equals(cao.vitality, 100, '精力');
-        assert.equals(cao.baseStats.int, 94, '智力');
+        const caoSrc = GENERALS.find((g) => g.id === 'cao-cao') as unknown as { int: number };
+        assert.equals(cao.baseStats.int, caoSrc.int, '智力（跟資料走，不寫死數值；#3913 起數值上調）');
         assert.equals(rosters.wei.tallies[0].equippedGeneralId, null, '未裝備');
         assert.equals(rosters.wei.tallies[0].starExp, 0, '星級經驗');
     });

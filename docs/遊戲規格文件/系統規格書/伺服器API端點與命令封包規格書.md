@@ -1,7 +1,7 @@
 <!-- doc_id: doc_spec_1614 -->
 # 伺服器 API 端點與命令封包規格書（SRV-06）
 
-> 版本：v0.1（2026-12-11，PROG-2-11660）
+> 版本：v0.3（2026-12-12，PROG-2-11666：更新權杖重複使用改為作廢整個帳號的權杖；新增 `LinkRequest` 型別）；v0.2（2026-12-12，PROG-2-12010：加帳號刪除與匯出端點、E796／E797）；v0.1（2026-12-11，PROG-2-11660）
 > 狀態：實作層規格，可直接開工；錯誤碼分段已定案（2026-12-12，使用者本人，PROG-2-11694）。
 > 上游：`docs/遊戲規格文件/系統規格書/雲端伺服器架構總綱規格書.md (doc_spec_1608)`（SRV-00）；`docs/遊戲規格文件/系統規格書/命令上傳與伺服器重演同步協定規格書.md (doc_spec_1609)`（SRV-01）；`docs/遊戲規格文件/系統規格書/伺服器權威防作弊與收據驗證規格書.md (doc_spec_1610)`（SRV-02）；`docs/遊戲規格文件/系統規格書/戰鬥決定性重演與雙排行榜規格書.md (doc_spec_1611)`（SRV-03）；`docs/遊戲規格文件/系統規格書/NPC台詞中台全球快取鍵與配額規格書.md (doc_spec_1612)`（SRV-04）；`docs/遊戲規格文件/系統規格書/共用框架總綱規格書.md (doc_spec_1182)` 5.3 封包、5.4 冪等。
 > 程式依據：`assets/scripts/shared/api/ApiProtocol.ts`（封包型別）、`ApiCommands.ts`（命令登錄表）、`ApiErrors.ts`（錯誤碼）、`IApiClient.ts`（介面）。
@@ -55,7 +55,7 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 | `GET /healthz` | 健康檢查 | 免 | — | 1 |
 | `POST /api/v1/auth/guest` | 訪客帳號換權杖 | 免 | SRV-00 第 5 章 | 1 |
 | `POST /api/v1/auth/refresh` | 用更新權杖換新存取權杖 | 免（帶更新權杖） | 同上 | 1 |
-| `POST /api/v1/auth/link` | 綁定 Google／Apple 帳號 | 必 | 同上 | 2 |
+| `POST /api/v1/auth/link` | 綁定 Google／Apple 帳號、Web 電子信箱或第三方登入 | 必 | 同上；第 5.1.1 節 | 1（Google、Web）／2（Apple） |
 | `POST /api/v1/cmd` | 單一命令（A 級，或 `remote` 模式下全部命令） | 必 | `IApiClient.cmd` | 1 |
 | `POST /api/v1/query` | 唯讀查詢 | 必 | `IApiClient.query` | 1 |
 | `POST /api/v1/commands` | B 級命令批次上傳與重演 | 必 | SRV-01 第 4 章 | 1 |
@@ -74,6 +74,8 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 | `GET /api/v1/rank/board?season=&board=&from=&size=` | 讀排行榜 | 必 | 同上 | 3 |
 | `POST /api/v1/dialogue/lookup` | 依完整快取鍵取台詞 | 必 | SRV-04 第 5 章 | 1 |
 | `POST /api/v1/dialogue/report` | 回報本機沒有的情境 | 必 | 同上 | 1 |
+| `POST /api/v1/account/delete` | 申請刪除帳號（7 天冷靜期）；冷靜期內再送 `{cancel:true}` 取消 | 必（已綁定者需重新登入） | SRV-12 第 4 章 | 1 |
+| `POST /api/v1/account/export` | 申請匯出玩家資料，回一次性下載連結 | 必 | SRV-12 第 5 章 | 2 |
 
 階段：1＝第一批上線（Worker、PlayerAuthority、錢包、存檔、命令上傳、Web 與 Google 金流、台詞閘道）；2＝帳號綁定與 iOS；3＝全球排行。對應 SRV-00 第 8 章實作順序。
 
@@ -105,7 +107,7 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 
 ## 5. 資料結構
 
-型別放 `assets/scripts/shared/api/ServerProtocol.ts`（新檔，零依賴，不 import `cc`；伺服器與客戶端共用）。`CommandRecord`、`SeedRef` 沿用 SRV-01 第 3 章，不重複定義。
+型別放 `assets/scripts/shared/api/ServerProtocol.ts`（新檔，零依賴，不 import `cc`；伺服器與客戶端共用）。`CommandRecord`（含 2026-12-12 新增的 `ruleVer`，PROG-2-11861）、`SeedRef` 沿用 SRV-01 第 3 章，不重複定義。
 
 ### 5.1 帳號
 
@@ -135,11 +137,28 @@ export interface AccessClaims {
   iat: number;
   exp: number;
   kv: number;    // 金鑰版本，換金鑰時用
+  lnk: 0 | 1;    // 是否已綁定帳號（第 5.1.1 節）；未綁定不可呼叫 A 級命令、付費與全球排行
 }
 ```
 
 - 同一個 `deviceId` 第二次呼叫 `auth/guest` 回原帳號（不開新帳號）；換裝置要靠第二階段的帳號綁定。
-- 更新權杖只存雜湊（SRV-07 `refresh_tokens`）；被盜用偵測：已作廢的更新權杖被再次使用時，作廢該裝置全部權杖並寫異常紀錄。
+- 更新權杖只存雜湊（SRV-07 `refresh_tokens`）；被盜用偵測：已作廢的更新權杖被再次使用時，回 `E792`，作廢該帳號所有裝置的更新權杖並寫異常紀錄（與 SRV-13 TC-SRV-AUTH-04 一致；2026-12-12 PROG-2-11666 由「該裝置」改為「該帳號」，被盜時不留任何一條可續用的權杖）。
+
+### 5.1.1 帳號綁定與付費門檻（2026-12-12，PROG-2-11862）
+
+依總PM 12/11 審查第 3 點與 Grok 審查 M4：
+
+1. **已綁定**：`accounts` 的 `google_sub`、`apple_sub`、`web_sub` 任一有值（SRV-07 第 3.1 節）。原生 App 綁 Google（Android）或 Apple（iOS）；Web 綁電子信箱或第三方登入。
+2. **未綁定訪客只能玩非 A 級內容**。下列一律先檢查綁定，未綁定回 `E795 AUTH_LINK_REQUIRED`（HTTP 200，業務失敗，第 2.1 節），不進 `PlayerAuthority`：
+   - 所有 A 級命令（第 4 章：`gems`、正式轉蛋與保底、付費商城）；
+   - 所有付費入口：`/api/v1/shop/order`、`/api/v1/iap/google/verify`、`/api/v1/iap/apple/verify`；
+   - 全球排行：`/api/v1/rank/begin`、`/api/v1/rank/submit`（讀榜 `rank/board` 不限）。
+   - 判斷由共用函式 `checkLinkRequired`（`assets/scripts/shared/api/AccountLinkPolicy.ts`）提供，Worker 與客戶端同一份；客戶端據此在玩家點付費入口前先導向綁定頁，不送出會被拒的請求。
+3. **權杖帶綁定狀態**：`AccessClaims` 加 `lnk: 0 | 1`。Worker 只看權杖就能擋，不必每次查 D1；`auth/link` 成功後回傳新的 `TokenPair`（`lnk:1`），舊存取權杖最多 15 分鐘後自然失效。
+4. **`auth/link` 提前到第 1 階段**：付費（Web 綠界、Google Play）在第 1 階段，付費又必須先綁定，所以 Google 與 Web 綁定跟著進第 1 階段；Apple 維持第 2 階段（iOS 本來就在第 2 階段）。
+5. **訪客註冊依 IP 限流**：`auth/guest` 屬 SRV-10 的 `auth` 等級——WAF 對 `/api/v1/auth/` 每 IP 10 秒 20 次、Worker 第 2 層以 IP 為鍵每 60 秒 10 次，超過回 `E008` 並套冷卻（SRV-10 第 3、4、7 章）。同一 `deviceId` 回原帳號不算新註冊，但仍計入次數。
+6. **Web 更新權杖改存 HttpOnly cookie**：Web 平台的 `auth/guest`、`auth/refresh`、`auth/link` 以 `Set-Cookie: rt=<refreshToken>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/` 下發，回應本體的 `refreshToken` 為空字串；Web 客戶端不得把更新權杖寫進 IndexedDB、localStorage 或存檔。存取權杖只放記憶體。原生 App 的更新權杖放系統安全儲存區（Android Keystore／iOS Keychain）。存放位置由 `refreshTokenStorageFor(platform)` 決定。
+7. **Web 付費入口**：綠界遊戲點數未定案（Q-SRV-20）前 Web 不開任何付費入口；本節只定門檻，不新增入口。
 
 ### 5.2 單一命令與查詢
 
@@ -289,7 +308,10 @@ export interface DialogueLookupResponse {
 | E792 | `AUTH_REFRESH_REVOKED` | 401 | 更新權杖已作廢或被重複使用；需重新訪客登入，伺服器寫異常紀錄 |
 | E793 | `AUTH_LINK_CONFLICT` | 200 | 要綁定的 Google／Apple 帳號已屬於另一位玩家 |
 | E794 | `AUTH_DEVICE_LIMIT` | 200 | 同一帳號綁定裝置數超過上限 |
-| E795～E799 | 保留 | — | — |
+| E795 | `AUTH_LINK_REQUIRED` | 200 | 未綁定帳號呼叫 A 級命令、付費入口或全球排行（第 5.1.1 節）；客戶端導向綁定頁 |
+| E796 | `ACCOUNT_DELETION_PENDING` | 200 | 帳號在刪除冷靜期；登入成功但提示可取消（SRV-12 第 4 章） |
+| E797 | `ACCOUNT_DELETED` | 401 | 帳號已刪除；客戶端清除本機存檔與 outbox |
+| E798～E799 | 保留 | — | — |
 
 其他端點的碼見 SRV-01 第 9 章（E700～E719）、SRV-02 第 8 章（E720～E749）、SRV-03 第 5 章（E750～E769）、SRV-04 第 9 章（E770～E789）。
 
