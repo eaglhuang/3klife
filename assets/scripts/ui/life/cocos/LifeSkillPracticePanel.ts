@@ -583,7 +583,7 @@ export class LifeSkillPracticePanel extends Component {
         this.hintLb.string = this.t(entry.def.hintKey);
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
-        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.02, 0.94, 0.72], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.02, 0.94, 0.63], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
     }
 
     private endPlay(): void {
@@ -744,7 +744,9 @@ export class LifeSkillPracticePanel extends Component {
             recipeId: prod.workId, name, score: prod.score, generalId: this.generalId, skillId, lv: level,
             familyName: '', year: gt.currentYear, season: gt.currentSeason,
         });
-        return this.t('life.practice.result.workMade', name);
+        const msg = this.t('life.practice.result.workMade', name);
+        // 翻譯還沒入檔時讀取端退回中文，不顯示鍵名
+        return !msg || msg.includes('life.practice.result.workMade') ? `成品「${name}」已收進我的作品` : msg;
     }
 
     /**
