@@ -1589,7 +1589,7 @@
   "ui.academy.flow.yc.event.EVT_XUN_LIBRARY.b": "B 考證《春秋經傳》（政治 +25、道德聲望 +10）",
   "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.title": "名士品評異議",
   "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.a": "A 舌戰群儒（可能獲得名聲 +25）",
-  "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.b": "B 虛懷若谷拜謝（體力 +20）",
+  "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.b": "B 虛懷若谷拜謝（精力 +20）",
   "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.title": "終考：王佐之策",
   "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.a": "A 獻平天下策（解鎖【料敵機先】）",
   "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.b": "B 獻固本安民策（解鎖【潁水清流】）",
