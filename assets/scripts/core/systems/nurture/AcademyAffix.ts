@@ -331,3 +331,14 @@ export function resolveAcademyAffixes(
         courseTendency: input.prev ? courseTendencyOf(input.prev.factorColors, config) : null,
     };
 }
+
+/**
+ * 把本屆解出的詞綴（輪替＋挑戰）記進快照的 affixIdsSeen（去重），成就 affixCollectCount 由它算。
+ * 旗標關閉（enabled=false）或沒有詞綴時原樣回傳；詞綴功能接進入學流程時在入學後呼叫一次。
+ */
+export function withAffixesSeen<T extends { affixIdsSeen?: string[] }>(snapshot: T, resolution: AffixResolution): T {
+    if (!resolution.enabled) return snapshot;
+    const ids = [resolution.rotationId, ...resolution.challengeIds].filter((id): id is string => typeof id === 'string');
+    if (ids.length === 0) return snapshot;
+    return { ...snapshot, affixIdsSeen: Array.from(new Set([...(snapshot.affixIdsSeen ?? []), ...ids])) };
+}

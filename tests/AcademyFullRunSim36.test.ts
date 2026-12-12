@@ -40,7 +40,11 @@ import {
 
 export const SIM36_SEEDS: readonly string[] = ['sim36-01', 'sim36-02', 'sim36-03', 'sim36-04', 'sim36-05', 'sim36-06', 'sim36-07', 'sim36-08'];
 export const SIM36_BOND_ARMS: readonly number[] = [0, 40];
-export type Sim36Strategy = 'rainbow' | 'specialty' | 'rest-often' | 'random';
+/**
+ * casual＝一般玩家（tune1，12/12）：隨機選課、不看彩圈與教官羈絆；精力不夠才休息，偶爾想休息就休息；賭一把靠運氣各半。
+ * 刻意不放進 SIM36_STRATEGIES（既有四策略的測試、報告與基準數字不受影響），只供 runAblationGroup 的 only 參數與單獨測試使用。
+ */
+export type Sim36Strategy = 'rainbow' | 'specialty' | 'rest-often' | 'random' | 'casual';
 export const SIM36_STRATEGIES: readonly Sim36Strategy[] = ['rainbow', 'specialty', 'rest-often', 'random'];
 const SIM36_MENTOR_IDS: readonly string[] = ['xun-yu', 'guo-jia', 'chen-qun'];
 /** 開局五維：8 組子嗣初始值，依 BreedingSystem.createChild 公式（雙親平均 × EP、EP 加成）抽樣，總和 p10/p50/p90 ≈ 238/267/307 */
@@ -227,6 +231,11 @@ function chooseAction(
         const target = ACADEMY_STAT_KEYS[s.currentTurn % ACADEMY_STAT_KEYS.length];
         return { action: { actionType: 'TRAIN', targetStat: target }, target };
     }
+    if (strategy === 'casual') {
+        if (s.energy < ACADEMY_GROWTH_RULES.energy.trainCost.max || rand() < 0.12) return rest;
+        const target = ACADEMY_STAT_KEYS[Math.floor(rand() * ACADEMY_STAT_KEYS.length)];
+        return { action: { actionType: 'TRAIN', targetStat: target }, target };
+    }
     if (strategy === 'random') {
         if (rand() < 0.2) return rest;
         const target = ACADEMY_STAT_KEYS[Math.floor(rand() * ACADEMY_STAT_KEYS.length)];
@@ -358,7 +367,10 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
             const events = listGambleEvents();
             const ev = events[(pre.currentTurn + seed.length * 7 + bond) % events.length];
             // 策略：大成功機率不低於 40% 才賭，否則走安全選項（不吃亂數，可重現）
-            const takeGamble = ev.gamble.bigSuccessPercent >= 40;
+            // 一般玩家（casual）：憑運氣各半，用獨立亂數，不影響選課亂數流
+            const takeGamble = strategy === 'casual'
+                ? mulberryFor(`${seed}|${bond}|${strategy}|gamble|${pre.currentTurn}`)() < 0.5
+                : ev.gamble.bigSuccessPercent >= 40;
             let fxs;
             if (takeGamble) {
                 const res = resolveGamble(ev, seedHexOf(`${seed}|${bond}|${strategy}|${pre.currentTurn}|${ev.id}`));
@@ -538,13 +550,13 @@ export interface AblationGroupResult {
  * 跑一組消融：局數 games，好感與策略輪流排列（2 好感 × 4 策略 = 8 格），開局五維取 256 組校準子嗣依序取用。
  * 全部同一 seed 規則，基準組與關閉組只差 disable，可直接比較。
  */
-export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, disable: readonly string[] = []): AblationGroupResult {
+export function runAblationGroup(label: string, games = SIM36_DEFAULT_GAMES, disable: readonly string[] = [], only?: Sim36Strategy): AblationGroupResult {
     const starts = sim36CalibrationStarts();
     let S = 0, A = 0, B = 0, C = 0, graduated = 0, scoreSum = 0;
     const scores: number[] = [];
     for (let i = 0; i < games; i++) {
         const bond = SIM36_BOND_ARMS[i % SIM36_BOND_ARMS.length];
-        const strategy = SIM36_STRATEGIES[Math.floor(i / SIM36_BOND_ARMS.length) % SIM36_STRATEGIES.length];
+        const strategy = only ?? SIM36_STRATEGIES[Math.floor(i / SIM36_BOND_ARMS.length) % SIM36_STRATEGIES.length];
         const r = runSim36(`sim36-ab-${i}`, bond, strategy, starts[i % starts.length], { disable, full: true, cohort: i % 6 });
         if (r.graduated) graduated++;
         // 期中未達扣分：關閉 midtermPenalty 時視為不扣
@@ -710,6 +722,18 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         const off = runAblationGroup('off', 24, ['midtermPenalty']);
         assert.isTrue(off.avgScore >= on.avgScore, '關閉扣分後平均分數不應更低');
         assert.isTrue(missed === 0 || off.avgScore > on.avgScore, `有 ${missed} 局未達標但關閉後分數沒變`);
+    });
+
+    suite.test('一般玩家 casual：亂數可重現、能結業；選課分散且不是只練同一維；單策略組局數相符', () => {
+        const a = runSim36(SIM36_SEEDS[2], 0, 'casual', undefined, { full: true });
+        const b = runSim36(SIM36_SEEDS[2], 0, 'casual', undefined, { full: true });
+        assert.equals(a.finalSnapshotJson, b.finalSnapshotJson, 'casual 不可重現');
+        assert.isTrue(a.graduated, 'casual 未結業');
+        const spread = ACADEMY_STAT_KEYS.filter((k) => a.trainByStat[k] > 0).length;
+        assert.isTrue(spread >= 4, `casual 選課只涵蓋 ${spread} 維`);
+        const g = runAblationGroup('casual', 16, [], 'casual');
+        assert.equals(16, g.games, '局數');
+        assert.equals(16, g.S + g.A + g.B + g.C, '評級總數');
     });
 
     suite.test('校訓：full 時每局抽到校訓；關閉 motto 後沒有校訓、沒有額外加點', () => {

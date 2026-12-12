@@ -1,5 +1,5 @@
 /**
- * 學府邊界情況（PROG-2-11740）：精力 0 還去訓練、學識點不夠、超過第 36 回合、期中剛好 615、沒有教官、戰法格滿時放棄。
+ * 學府邊界情況（PROG-2-11740）：精力 0 還去訓練、學識點不夠、超過第 36 回合、期中剛好 600、沒有教官、戰法格滿時放棄。
  * 純邏輯，只呼叫引擎與商店函式。
  */
 import { assert, TestSuite } from './TestRunner';
@@ -69,10 +69,10 @@ export function createAcademyEdgeCases1211Suite(): TestSuite {
         assert.isTrue(blocked, '已結業不能再訓練');
     });
 
-    suite.test('期中剛好 615 算達標，614 不算', () => {
-        assert.equals(615, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
-        assert.isTrue(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 123 }), '615 剛好達標');
-        assert.isFalse(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 122 }), '614 未達標');
+    suite.test('期中剛好 600 算達標，599 不算', () => {
+        assert.equals(600, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
+        assert.isTrue(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 120 }), '600 剛好達標');
+        assert.isFalse(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 119 }), '599 未達標');
     });
 
     suite.test('沒有教官：課程站位沒有任何教官，訓練照常、不加成', () => {

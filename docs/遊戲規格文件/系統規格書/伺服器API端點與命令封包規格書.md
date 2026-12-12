@@ -1,7 +1,7 @@
 <!-- doc_id: doc_spec_1614 -->
 # 伺服器 API 端點與命令封包規格書（SRV-06）
 
-> 版本：v0.1（2026-12-11，PROG-2-11660）
+> 版本：v0.3（2026-12-12，PROG-2-11666：更新權杖重複使用改為作廢整個帳號的權杖；新增 `LinkRequest` 型別）；v0.2（2026-12-12，PROG-2-12010：加帳號刪除與匯出端點、E796／E797）；v0.1（2026-12-11，PROG-2-11660）
 > 狀態：實作層規格，可直接開工；錯誤碼分段已定案（2026-12-12，使用者本人，PROG-2-11694）。
 > 上游：`docs/遊戲規格文件/系統規格書/雲端伺服器架構總綱規格書.md (doc_spec_1608)`（SRV-00）；`docs/遊戲規格文件/系統規格書/命令上傳與伺服器重演同步協定規格書.md (doc_spec_1609)`（SRV-01）；`docs/遊戲規格文件/系統規格書/伺服器權威防作弊與收據驗證規格書.md (doc_spec_1610)`（SRV-02）；`docs/遊戲規格文件/系統規格書/戰鬥決定性重演與雙排行榜規格書.md (doc_spec_1611)`（SRV-03）；`docs/遊戲規格文件/系統規格書/NPC台詞中台全球快取鍵與配額規格書.md (doc_spec_1612)`（SRV-04）；`docs/遊戲規格文件/系統規格書/共用框架總綱規格書.md (doc_spec_1182)` 5.3 封包、5.4 冪等。
 > 程式依據：`assets/scripts/shared/api/ApiProtocol.ts`（封包型別）、`ApiCommands.ts`（命令登錄表）、`ApiErrors.ts`（錯誤碼）、`IApiClient.ts`（介面）。
@@ -74,6 +74,8 @@ Unity 對照：`ApiRequest`／`ApiResult` 就像 Unity 專案裡共用的 Reques
 | `GET /api/v1/rank/board?season=&board=&from=&size=` | 讀排行榜 | 必 | 同上 | 3 |
 | `POST /api/v1/dialogue/lookup` | 依完整快取鍵取台詞 | 必 | SRV-04 第 5 章 | 1 |
 | `POST /api/v1/dialogue/report` | 回報本機沒有的情境 | 必 | 同上 | 1 |
+| `POST /api/v1/account/delete` | 申請刪除帳號（7 天冷靜期）；冷靜期內再送 `{cancel:true}` 取消 | 必（已綁定者需重新登入） | SRV-12 第 4 章 | 1 |
+| `POST /api/v1/account/export` | 申請匯出玩家資料，回一次性下載連結 | 必 | SRV-12 第 5 章 | 2 |
 
 階段：1＝第一批上線（Worker、PlayerAuthority、錢包、存檔、命令上傳、Web 與 Google 金流、台詞閘道）；2＝帳號綁定與 iOS；3＝全球排行。對應 SRV-00 第 8 章實作順序。
 
@@ -140,7 +142,7 @@ export interface AccessClaims {
 ```
 
 - 同一個 `deviceId` 第二次呼叫 `auth/guest` 回原帳號（不開新帳號）；換裝置要靠第二階段的帳號綁定。
-- 更新權杖只存雜湊（SRV-07 `refresh_tokens`）；被盜用偵測：已作廢的更新權杖被再次使用時，作廢該裝置全部權杖並寫異常紀錄。
+- 更新權杖只存雜湊（SRV-07 `refresh_tokens`）；被盜用偵測：已作廢的更新權杖被再次使用時，回 `E792`，作廢該帳號所有裝置的更新權杖並寫異常紀錄（與 SRV-13 TC-SRV-AUTH-04 一致；2026-12-12 PROG-2-11666 由「該裝置」改為「該帳號」，被盜時不留任何一條可續用的權杖）。
 
 ### 5.1.1 帳號綁定與付費門檻（2026-12-12，PROG-2-11862）
 
@@ -307,7 +309,9 @@ export interface DialogueLookupResponse {
 | E793 | `AUTH_LINK_CONFLICT` | 200 | 要綁定的 Google／Apple 帳號已屬於另一位玩家 |
 | E794 | `AUTH_DEVICE_LIMIT` | 200 | 同一帳號綁定裝置數超過上限 |
 | E795 | `AUTH_LINK_REQUIRED` | 200 | 未綁定帳號呼叫 A 級命令、付費入口或全球排行（第 5.1.1 節）；客戶端導向綁定頁 |
-| E796～E799 | 保留 | — | — |
+| E796 | `ACCOUNT_DELETION_PENDING` | 200 | 帳號在刪除冷靜期；登入成功但提示可取消（SRV-12 第 4 章） |
+| E797 | `ACCOUNT_DELETED` | 401 | 帳號已刪除；客戶端清除本機存檔與 outbox |
+| E798～E799 | 保留 | — | — |
 
 其他端點的碼見 SRV-01 第 9 章（E700～E719）、SRV-02 第 8 章（E720～E749）、SRV-03 第 5 章（E750～E769）、SRV-04 第 9 章（E770～E789）。
 
