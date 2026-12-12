@@ -21,6 +21,7 @@ import shopGamesJson from '../../../../resources/data/life-shop-games.json';
 import { computePracticeExp, parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/life/LifeSkillPracticeEngine';
 import type { LifeSkillPracticeConfig, PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+import { playWorkOutput } from '../../../core/life/skillplay/PlayWorkOutput';
 import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
 import { LifeSkillPlayView } from './LifeSkillPlayView';
 import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeSave';
@@ -150,6 +151,8 @@ export class LifeSkillPracticePanel extends Component {
     private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
+    /** 本局專屬玩法的結果（結算時換算成品入我的作品；舊機制為 null） */
+    private lastPlayResult: PlayResult | null = null;
     private page: Page = 'pick';
     private readonly pages: Partial<Record<Page, Node>> = {};
 
@@ -593,6 +596,7 @@ export class LifeSkillPracticePanel extends Component {
     private settlePlay(entry: SkillPlayEntry, r: PlayResult): void {
         if (this.settled) return;
         const game = entry.def.expGame;
+        this.lastPlayResult = r;
         const result: PracticeResult = { game, outcome: r.outcome, bonusRatio: r.bonusRatio, exp: computePracticeExp(PRACTICE_CFG, game, r.outcome, r.bonusRatio) };
         this.endPlay();
         this.settleWith(result);
@@ -719,8 +723,28 @@ export class LifeSkillPracticePanel extends Component {
         const out = session.applyLifeSkillPractice(this.generalId, skillId, result);
         // 成品入庫走共用 API（item.grant），GameSession 只給入庫意圖
         if (out.ok) void grantPracticeProductViaApi(services().api, out.productGrant, skillId);
+        const workNote = out.ok ? this.collectPlayWork(skillId, out.levelAfter) : '';
+        this.lastPlayResult = null;
         this.showResult(result.outcome, out);
+        if (workNote) this.resultNote.string = workNote;
         this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle');
+    }
+
+    /** 專屬玩法成品：入「我的作品」帳本，回結算頁一行說明（沒有成品回空字串） */
+    private collectPlayWork(skillId: string, level: number): string {
+        const r = this.lastPlayResult;
+        if (!r) return '';
+        const prod = playWorkOutput(skillId, r, level);
+        if (!prod) return '';
+        const session = services().session;
+        const gt = session.gameTime;
+        const tr = this.t(prod.nameKey);
+        const name = tr && tr !== prod.nameKey ? tr : prod.name;
+        session.addPracticeWork({
+            recipeId: prod.workId, name, score: prod.score, generalId: this.generalId, skillId, lv: level,
+            familyName: '', year: gt.currentYear, season: gt.currentSeason,
+        });
+        return this.t('life.practice.result.workMade', name);
     }
 
     /**
