@@ -1,4 +1,4 @@
-// @spec-source → QA 新手存檔入口（總 PM 12/13 核准）；PROG-2-12201
+// @spec-source → QA 新手存檔入口（總 PM 12/13 核准）；PROG-2-12205
 /**
  * QaSaveEntry — 網頁 QA 新手存檔入口：預覽模式 + ?qaSave=fresh 才啟用隔離存檔槽。
  *

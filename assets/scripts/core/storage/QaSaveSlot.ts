@@ -1,4 +1,4 @@
-// @spec-source → QA 新手存檔入口（總 PM 12/13 核准）；PROG-2-12201
+// @spec-source → QA 新手存檔入口（總 PM 12/13 核准）；PROG-2-12205
 /**
  * QaSaveSlot — QA 隔離存檔槽（純邏輯，不依賴 cc）。
  *

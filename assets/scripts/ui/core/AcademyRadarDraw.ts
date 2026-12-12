@@ -68,15 +68,23 @@ export function radarAxisDirection(index: number, count: number = RADAR_AXIS_COU
     return { x: Math.sin(theta), y: Math.cos(theta) };
 }
 
-/** 數值多邊形的頂點（每軸 r = radius × ratio）。 */
+/**
+ * 畫面上多邊形用的顯示曲線指數（<1 讓小數值也看得清楚；0 與 100% 端點不變）。
+ * 色條與評級仍用原始比例，只有雷達多邊形套用。
+ */
+export const RADAR_SHAPE_GAMMA = 0.7;
+
+/** 數值多邊形的頂點（每軸 r = radius × ratio^gamma；gamma 預設 1＝線性）。 */
 export function computeRadarValuePoints(
     values: readonly number[],
     radius: number,
     max: number = RADAR_MAX_VALUE,
+    gamma: number = 1,
 ): RadarPoint[] {
     return values.map((v, i) => {
         const dir = radarAxisDirection(i, values.length);
-        const r = radius * radarRatio(v, max);
+        const ratio = radarRatio(v, max);
+        const r = radius * (gamma > 0 && gamma !== 1 ? Math.pow(ratio, gamma) : ratio);
         return { x: dir.x * r, y: dir.y * r };
     });
 }
@@ -262,7 +270,7 @@ export class AcademyRadarDraw {
         }
 
         // 數值多邊形
-        const pts = computeRadarValuePoints(values, r, RADAR_MAX_VALUE).map((p) => ({ x: p.x + c.x, y: p.y + c.y }));
+        const pts = computeRadarValuePoints(values, r, RADAR_MAX_VALUE, RADAR_SHAPE_GAMMA).map((p) => ({ x: p.x + c.x, y: p.y + c.y }));
         g.lineWidth = 2;
         g.strokeColor = new Color(181, 64, 42, 255);
         g.fillColor = new Color(181, 64, 42, 64);

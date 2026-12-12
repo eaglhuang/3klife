@@ -314,6 +314,17 @@ export function createAcademyGradScreensSuite(): TestSuite {
         assert.isFalse(locked.enabled.lineageKaimengBtn);
     });
 
+    suite.test('傳承入口：因子第 2 代起標出世代，第 1 代與缺表不標', () => {
+        const snap = { ...settled().snapshot, graduatedFactors: FACTORS } as AcademyStateSnapshot;
+        const vm = buildAcademyLineageEntryViewModel(snap, sliceOf({}));
+        const plain = academyLineageEntryScreenView({ vm, generalName: '少主' }, lookup);
+        const first = FACTORS[0] as { color: string; key: string };
+        const gen = academyLineageEntryScreenView({ vm, generalName: '少主', generations: { [`${first.color}:${first.key}`]: 3 } }, lookup);
+        assert.contains(gen.texts.lineageFactorLine0, '第3代');
+        const one = academyLineageEntryScreenView({ vm, generalName: '少主', generations: { [`${first.color}:${first.key}`]: 1 } }, lookup);
+        assert.equals(plain.texts.lineageFactorLine0, one.texts.lineageFactorLine0);
+    });
+
     suite.test('傳承入口：點選只回呼；不可點的按鈕不回呼', () => {
         const snap = { ...settled().snapshot, graduatedFactors: FACTORS } as AcademyStateSnapshot;
         const vm = buildAcademyLineageEntryViewModel(snap, sliceOf({}));

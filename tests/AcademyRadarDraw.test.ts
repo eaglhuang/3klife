@@ -18,6 +18,7 @@ import {
     isRadarAtCap,
     AcademyRadarDraw,
     radarAxisDirection,
+    RADAR_SHAPE_GAMMA,
     radarRatio,
 } from '../assets/scripts/ui/core/AcademyRadarDraw';
 
@@ -78,6 +79,17 @@ export function createAcademyRadarDrawSuite(): TestSuite {
         const pts = computeRadarValuePoints([9999, 0, 0, 0, 0], 100);
         near(Math.hypot(pts[0].x, pts[0].y), 100, '超過上限應貼齊外框半徑');
         near(Math.hypot(pts[1].x, pts[1].y), 0, '0 值應在圓心');
+    });
+
+    suite.test('顯示曲線讓小數值更明顯、端點不變（結業畫面 126/123/418/134/104）', () => {
+        const lin = computeRadarValuePoints([126, 123, 418, 134, 104], 100);
+        const cur = computeRadarValuePoints([126, 123, 418, 134, 104], 100, 500, RADAR_SHAPE_GAMMA);
+        for (let i = 0; i < 5; i++) {
+            assert.isTrue(Math.hypot(cur[i].x, cur[i].y) > Math.hypot(lin[i].x, lin[i].y), `第 ${i} 頂點應比線性更外`);
+        }
+        const ends = computeRadarValuePoints([500, 0, 0, 0, 0], 100, 500, RADAR_SHAPE_GAMMA);
+        near(Math.hypot(ends[0].x, ends[0].y), 100, '滿值仍貼外框');
+        near(Math.hypot(ends[1].x, ends[1].y), 0, '0 值仍在圓心');
     });
 
     suite.test('格線環應為五邊形且半徑隨 level 線性變化', () => {

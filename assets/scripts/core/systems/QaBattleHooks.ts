@@ -26,6 +26,7 @@ export const QA_BATTLE_HOOK_NAMES = [
     '__qaAppendLog',
     '__qaShowTurnTip',
     '__qaDefeatGeneral',
+    '__qaAllyAidState',
 ] as const;
 
 export type QaHookFaction = 'player' | 'enemy';
@@ -120,6 +121,8 @@ export interface QaBattleHookHandlers {
     showTurnTip(turn: number): boolean;
     /** 把指定主將真的打到陣亡（走正式陣亡結算，不只播演出） */
     defeatGeneral(unitId: string): boolean;
+    /** 盟軍援兵診斷（到場與否、狀態、盟軍列節點）；沒有盟軍回 null。QA 用 ?qaAllyAid=武將名 注入待命盟軍 */
+    allyAidState(): unknown;
 }
 
 /**
@@ -158,6 +161,7 @@ export function installQaBattleHooks(
     target.__qaAppendLog = (text?: unknown) => (typeof text === 'string' && text ? handlers.appendLog(text) : false);
     target.__qaShowTurnTip = (turn?: unknown) => (Number.isInteger(turn) && (turn as number) >= 1 ? handlers.showTurnTip(turn as number) : false);
     target.__qaDefeatGeneral = (unitId?: unknown) => (typeof unitId === 'string' && /^(player|enemy)-general-/.test(unitId) ? handlers.defeatGeneral(unitId) : false);
+    target.__qaAllyAidState = () => handlers.allyAidState();
     target.__qaUseWeatherItem = (item?: unknown) => (item === 'wind-prayer' || item === 'rain-charm' ? handlers.useWeatherItem(item) : 'unknown-item');
     return [...QA_BATTLE_HOOK_NAMES];
 }
