@@ -16,10 +16,10 @@ const chitu = getFamousHorse(data, 'mount_chitu')!;
 export function createFamousHorseEventsSuite(): TestSuite {
     const suite = new TestSuite('FamousHorseEvents');
 
-    suite.test('資料含六匹名駒，且 id 不重複', () => {
-        assert.equals(6, data.horses.length);
+    suite.test('資料含十二匹名駒，且 id 不重複', () => {
+        assert.equals(12, data.horses.length);
         const ids = new Set(data.horses.map((h) => h.id));
-        assert.equals(6, ids.size);
+        assert.equals(12, ids.size);
     });
 
     suite.test('名駒 id 與 riding-tiers.json 的 famousMounts 完全對上', () => {

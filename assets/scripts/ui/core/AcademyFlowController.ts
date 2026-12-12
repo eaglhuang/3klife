@@ -810,6 +810,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             childAge: Math.floor(child.age ?? 0),
             eventChains: true,
             termThemes: true,
+            gamble: true,
             breakthrough: true,
             hintTacticIds: hintCandidatesFromCards(cards),
         };
@@ -1093,7 +1094,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!host) return;
         const snap = this._snapshot();
         // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
-        const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT';
+        const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT' || snap?.pendingInterrupt === 'GAMBLE_EVENT';
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
             this._interruptPick = null;
             host.node.active = false;
@@ -1198,6 +1199,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._reportInheritDraws(before.committed, next);
             this._reportTermTheme(before.committed, next);
+            this._reportGamble(next);
             this._reportBreakthrough(next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
@@ -1284,6 +1286,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const lang = this._lineLocale();
         this._deps.toast(`${termThemeName(next.termThemeId, lang)}：${termThemeOpening(next.termThemeId, lang)}`);
     }
+
+    /** 賭一把剛結算：跳結果文案與旁白（最近一次結果的回合與上一份不同才報，避免重複） */
+    private _reportGamble(next: Readonly<AcademyStateSnapshot>): void {
+        const r = next.gambleLastResult;
+        if (!r || r.eventId === this._lastGambleShown) return;
+        this._lastGambleShown = r.eventId;
+        const text = academyTextOf(this._lookup, r.resultKey);
+        const note = r.narrationKey ? academyTextOf(this._lookup, r.narrationKey) : '';
+        this._deps.toast(note ? `${text}\n${note}` : text);
+    }
+
+    private _lastGambleShown: string | null = null;
 
     /** 這回合訓練觸發頓悟：跳提示（依科目的台詞＋這次多拿的成長）；沒觸發不說 */
     private _reportBreakthrough(next: Readonly<AcademyStateSnapshot>): void {
@@ -1482,6 +1496,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             return;
         }
         // 校內事件（PROG-2-11179）：選項 id 是事件表的 id，A／B 依序對應第 1／第 2 個選項
+        if (snap?.pendingInterrupt === 'GAMBLE_EVENT') {
+            await this.resolveInterrupt(option === 'A' ? 'safe' : 'gamble');
+            return;
+        }
         if (snap?.pendingInterrupt === 'SCHOOL_EVENT') {
             await this.resolveInterrupt(option === 'A' ? snap.interruptOptions[0] : snap.interruptOptions[1]);
             return;

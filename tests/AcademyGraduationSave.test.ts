@@ -105,15 +105,15 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals([...TRAINING_KINDS].sort().join(','), [...ACADEMY_STAT_KEYS].sort().join(','));
     });
 
-    suite.test('結業評級邊界（academyRatingScore：200 內每 2 點 1 分、200 以上每 4 點 1 分；門檻 S≥620、A≥586、B≥536，兩學年 12/11 sim4 夏訓／學堂／傳承爆發接引擎後重校（建議值待 PM 校準））', () => {
+    suite.test('結業評級邊界（academyRatingScore：200 內每 2 點 1 分、200 以上每 4 點 1 分；門檻 S≥641、A≥609、B≥574（12/12 使用者本人確認，依 sim 一般玩家校準），兩學年 12/11 sim4 夏訓／學堂／傳承爆發接引擎後重校（建議值待 PM 校準））', () => {
         // 前四維固定 200（各 100 分），第五維 >200 時 100 + floor((stat-200)/4)
-        assert.equals('S', academyGradeOf(statsOf(300, 300, 300, 300, 300)));   // 625
-        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 680)));   // 620
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 679)));   // 619
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 544)));   // 586
-        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 543)));   // 585
-        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 344)));   // 536
-        assert.equals('C', academyGradeOf(statsOf(200, 200, 200, 200, 343)));   // 535
+        assert.equals('S', academyGradeOf(statsOf(400, 400, 400, 400, 400)));   // 750
+        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 764)));   // 641
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 763)));   // 640
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 636)));   // 609
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 635)));   // 608
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 496)));   // 574
+        assert.equals('C', academyGradeOf(statsOf(200, 200, 200, 200, 495)));   // 573
     });
 
     suite.test('200 以上每 4 點算 1 分：單項 500 算 175，三維堆滿即達 S，不再被硬封頂', () => {
@@ -123,7 +123,7 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals(101, academyRatingScore(statsOf(204, 0, 0, 0, 0)));
         assert.equals(875, academyRatingScore(statsOf(500, 500, 500, 500, 500)), '滿分 875');
         assert.equals('C', academyGradeOf(statsOf(500, 0, 0, 0, 0)));           // 175
-        assert.equals('S', academyGradeOf(statsOf(500, 500, 500, 200, 0)));     // 625
+        assert.equals('S', academyGradeOf(statsOf(500, 500, 500, 500, 0)));     // 700
     });
 
     suite.test('學府評級＝RatingScore 分數套用學府門檻（ACADEMY_GRADE_SCORE_MIN），不沿用培育門檻', () => {
@@ -142,28 +142,28 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
     });
 
     suite.test('結業寫回的評級走新公式（applyAcademyGraduation.grade 與 academyGradeOf 一致）', () => {
-        const stats = statsOf(200, 200, 200, 200, 544);           // 586 → A
+        const stats = statsOf(200, 200, 200, 200, 636);           // 609 → A
         const result = applyAcademyGraduation(CHILD, snapshot({ stats }));
         assert.equals('A', result.grade);
         assert.equals(academyGradeOf(stats), result.grade);
-        assert.equals(1344, result.statTotal);
+        assert.equals(1436, result.statTotal);
     });
 
     suite.test('期中未達標：結業評級分固定扣 midtermMissDeduction（12/09 裁定，不補考），扣完不低於 0', () => {
         const deduction = ACADEMY_GROWTH_RULES.rating.midtermMissDeduction;
-        const stats = statsOf(200, 200, 200, 200, 544);           // 原始 586 → A
+        const stats = statsOf(200, 200, 200, 200, 636);           // 原始 609 → A
         assert.equals(0, midtermMissRatingDeduction(false));
         assert.equals(0, midtermMissRatingDeduction(undefined));
         assert.equals(deduction, midtermMissRatingDeduction(true));
-        assert.equals(586, academyRatingScore(stats));
-        assert.equals(586 - deduction, academyRatingScore(stats, deduction));
+        assert.equals(609, academyRatingScore(stats));
+        assert.equals(609 - deduction, academyRatingScore(stats, deduction));
         assert.equals('A', academyGradeOf(stats));
-        assert.equals('B', academyGradeOf(stats, deduction));     // 586 - 20 = 566 → B
+        assert.equals('B', academyGradeOf(stats, deduction));     // 609 - 30 = 579 → B
         assert.equals(0, academyRatingScore(statsOf(0, 0, 0, 0, 0), deduction), '扣完不低於 0');
     });
 
     suite.test('期中未達標快照結業寫回：評級與 academyGradeOf(stats, 扣分) 一致；未達標旗標缺值不扣', () => {
-        const stats = statsOf(200, 200, 200, 200, 544);
+        const stats = statsOf(200, 200, 200, 200, 636);
         const plain =applyAcademyGraduation(CHILD, snapshot({ stats }));
         const missed = applyAcademyGraduation(CHILD, snapshot({ stats, midtermMissed: true }));
         const notMissed = applyAcademyGraduation(CHILD, snapshot({ stats, midtermMissed: false }));

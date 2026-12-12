@@ -7,7 +7,7 @@ import { assert, TestSuite } from './TestRunner';
 import { AcademyFrozenError, GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
-import { GameAcademySaveStore, isAcademyRecordActive, normalizeAcademyRecord, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
+import { GameAcademySaveStore, isAcademyRecordActive, normalizeAcademyRecord, normalizeAcademySnapshotP2, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { AcademyAntiSLManager, AcademyStorageError } from '../assets/scripts/core/systems/nurture/AcademyAntiSLManager';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -174,6 +174,15 @@ export function createGameAcademySaveStoreSuite(): TestSuite {
         store.write({ committed: freshSnapshot(), before: null, action: null, acknowledged: true, onboardingDone: ['train'] });
         store.write({ committed: freshSnapshot(), before: null, action: null, acknowledged: true });
         assert.equals(JSON.stringify(['train']), JSON.stringify(store.read()!.onboardingDone));
+    });
+
+    suite.test('讀檔清洗成就計數清單：校訓、詞條、食堂季只留字串並去重，非陣列丟成空', () => {
+        const snap = normalizeAcademySnapshotP2({
+            ...freshSnapshot(), termThemeIds: ['a', 'a', 3, null, 'b'], affixIdsSeen: 'oops', canteenSeasonsEaten: ['x', 'x'],
+        } as unknown as ReturnType<typeof freshSnapshot>);
+        assert.equals('a,b', (snap.termThemeIds ?? []).join(','));
+        assert.equals(0, (snap.affixIdsSeen ?? ['?']).length);
+        assert.equals('x', (snap.canteenSeasonsEaten ?? []).join(','));
     });
 
     return suite;
