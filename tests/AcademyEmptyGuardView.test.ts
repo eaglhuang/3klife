@@ -57,9 +57,9 @@ export function createAcademyEmptyGuardViewSuite(): TestSuite {
         assert.equals(4, buildAcademyEmptyGuardViewState({ candidateAges: [14] }).messageParams?.seasonsRemaining, '未傳門檻時預設 15 歲');
     });
 
-    suite.test('多名子嗣以最大年齡計算，顯示年齡取整數', () => {
+    suite.test('多名子嗣以最大年齡計算，顯示年齡取一位小數', () => {
         const guard = buildAcademyEmptyGuardViewState({ candidateAges: [9, 14.25], minEnrollAge: 15 });
-        assert.equals(14, guard.messageParams?.currentAge, '顯示整數歲');
+        assert.equals(14.3, guard.messageParams?.currentAge, '顯示一位小數，14.9 歲不會被顯示成 14');
         assert.equals(3, guard.messageParams?.seasonsRemaining, '14.25 歲還要 3 季');
     });
 
