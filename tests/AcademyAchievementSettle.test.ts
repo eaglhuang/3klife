@@ -2,8 +2,9 @@
  * 學府成就結業判定（PROG-2-11817）：累計存在收藏框架，結業時判定並回傳新解鎖
  */
 import { assert, TestSuite } from './TestRunner';
-import { ACADEMY_ACHIEVEMENT_COLLECTION_ID, ACADEMY_PROGRESS_COLLECTION_ID, academyAchievementFacts, academyAchievementName, buildAcademyAchievementCollectionDefs, settleAcademyAchievements, type AcademyAchievementStorePort } from '../assets/scripts/core/systems/nurture/AcademyAchievementSettle';
+import { ACADEMY_ACHIEVEMENT_COLLECTION_ID, ACADEMY_PROGRESS_COLLECTION_ID, academyAchievementFacts, academyAchievementName, academyRunCountersOf, buildAcademyAchievementCollectionDefs, settleAcademyAchievements, type AcademyAchievementStorePort } from '../assets/scripts/core/systems/nurture/AcademyAchievementSettle';
 import { ACADEMY_ACHIEVEMENT_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyAchievements';
+import { getAcademyEventChains } from '../assets/scripts/core/systems/nurture/AcademyEventChain';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function memoryPort(): AcademyAchievementStorePort & { data: Record<string, string[]> } {
@@ -49,6 +50,16 @@ export function createAcademyAchievementSettleSuite(): TestSuite {
         assert.isTrue(got.indexOf('ach.academy.rival_first_win') >= 0, got.join(','));
         assert.isTrue(got.indexOf('ach.academy.rival_nemesis') >= 0, got.join(','));
         assert.isTrue(port.data[ACADEMY_ACHIEVEMENT_COLLECTION_ID].indexOf('ach.academy.rival_nemesis') >= 0, '寫進收藏');
+    });
+
+    suite.test('academyRunCountersOf：整條連鎖鏈段全數觸發才算完成一條，半條不算；舊檔缺欄位為 0', async () => {
+        assert.equals(0, academyRunCountersOf(snap()).chainCompletedCount);
+        const chain = getAcademyEventChains()[0];
+        const all = chain.segments.map((seg, i) => ({ segmentId: seg.id, seasonIndex: i }));
+        assert.equals(1, academyRunCountersOf(snap({ eventChainTriggered: all })).chainCompletedCount);
+        if (all.length > 1) assert.equals(0, academyRunCountersOf(snap({ eventChainTriggered: all.slice(0, -1) })).chainCompletedCount);
+        const got = await settleAcademyAchievements(snap({ eventChainTriggered: all }), 'B', memoryPort(), academyRunCountersOf(snap({ eventChainTriggered: all })));
+        assert.isTrue(got.indexOf('ach.academy.chain_first') >= 0, got.join(','));
     });
 
     suite.test('S 評級：解鎖榜首之光並記下 s.<學府>；非 S 不記', async () => {
