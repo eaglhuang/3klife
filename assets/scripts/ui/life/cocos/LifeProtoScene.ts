@@ -17,6 +17,9 @@ import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
+import { BuildingSignsPanel } from './BuildingSignsPanel';
+import type { BuildingSignConfig } from '../BuildingSignModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
@@ -269,6 +272,7 @@ export class LifeProtoScene extends Component {
     private readonly glowBoxes: Node[] = [];
     private readonly snowBoxes: Node[] = [];
     private readonly nameLabels: Label[] = [];
+    private signs: BuildingSignsPanel | null = null;
     private readonly nameBgs: Node[] = [];
     private nameLayer!: Node;
     private readonly starBoxes: Node[] = [];
@@ -495,6 +499,8 @@ export class LifeProtoScene extends Component {
             lb.string = t(`life.scene.${id}`);
             this.nameLabels.push(lb);
         }
+        // 建築上方招牌（圖示＋兩字名）：點招牌同樣進店
+        this.signs = BuildingSignsPanel.create(this.worldNode, { cfg: buildingSignsJson as unknown as BuildingSignConfig, venues: cfg.venues, frameOf: (p) => this.symbols.frameOf(p), t, onTap: (id) => this.onBuildingTap(id) });
     }
 
     /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
@@ -977,6 +983,7 @@ export class LifeProtoScene extends Component {
             const g = Math.min(b.w, b.h) * 0.28;
             placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
+        this.signs?.relayout(L);
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
             const v = ((i * 0.3819660 + 0.11) % 1);
