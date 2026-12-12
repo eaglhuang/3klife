@@ -376,8 +376,8 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(JSON.stringify(replay), JSON.stringify(resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' })));
     });
 
-    suite.test('心情分段：絕好調 ×1.18、好調 ×1.10、普通 ×1.00、不調 ×0.92、絕不調 ×0.85；入學預設 60', () => {
-        assert.equals(118, moodGainPct(80));
+    suite.test('心情分段：絕好調 ×1.16、好調 ×1.10、普通 ×1.00、不調 ×0.92、絕不調 ×0.85；入學預設 60', () => {
+        assert.equals(116, moodGainPct(80));
         assert.equals(110, moodGainPct(60));
         assert.equals(100, moodGainPct(30));
         assert.equals(92, moodGainPct(29));
