@@ -17,6 +17,5 @@
   "worldstage.allyaid.panel.reason.no_general": "No officer is free to send",
   "worldstage.allyaid.panel.reason.low_trust": "Not close enough to lend anyone",
   "worldstage.allyaid.panel.reason.troops_thin": "Too few troops to spare",
-  "worldstage.allyaid.panel.reason.just_not_now": "Not this time",
-  "battle.ally.arrived": "Allied reinforcements led by {0} have arrived!"
+  "worldstage.allyaid.panel.reason.just_not_now": "Not this time"
 }

@@ -17,6 +17,5 @@
   "worldstage.allyaid.panel.reason.no_general": "出せる武将がいません",
   "worldstage.allyaid.panel.reason.low_trust": "まだ信頼が足りず、人は貸せません",
   "worldstage.allyaid.panel.reason.troops_thin": "相手の兵が足りず、人を出せません",
-  "worldstage.allyaid.panel.reason.just_not_now": "今回は見送ります",
-  "battle.ally.arrived": "同盟軍の{0}が援軍として到着した！"
+  "worldstage.allyaid.panel.reason.just_not_now": "今回は見送ります"
 }

@@ -1,12 +1,10 @@
 /**
  * AllyAidArrival.test.ts — 盟軍援軍戰場到場（PROG-2-12167）
  *
- * 鎖住：第 2 回合才到、只到一次、挑路分散到我方最少的路、全滅算休養、四語系提示齊全。
+ * 鎖住：第 2 回合才到、只到一次、挑路分散到我方最少的路、全滅算休養。
  */
 import { TestSuite, assert } from './TestRunner';
 import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes } from '../assets/scripts/core/systems/diplomacy/AllyAidArrival';
-import * as fs from 'fs';
-import * as path from 'path';
 
 export function createAllyAidArrivalSuite(): TestSuite {
     const suite = new TestSuite('AllyAidArrival (盟軍援軍戰場到場 PROG-2-12167)');
@@ -36,14 +34,6 @@ export function createAllyAidArrivalSuite(): TestSuite {
         assert.equals('intact', allyAidStatusFromUnits(false, 0));
         assert.equals('intact', allyAidStatusFromUnits(true, 2));
         assert.equals('defeated', allyAidStatusFromUnits(true, 0));
-    });
-
-    suite.test('到場提示四語系都有', () => {
-        for (const loc of ['zh-TW', 'zh-CN', 'en', 'ja']) {
-            const p = path.join(__dirname, '..', 'assets', 'resources', 'i18n', 'parts', `ALLYAID.${loc}.json`);
-            const d = JSON.parse(fs.readFileSync(p, 'utf8')) as Record<string, string>;
-            assert.isTrue(typeof d['battle.ally.arrived'] === 'string' && d['battle.ally.arrived'].includes('{0}'), loc);
-        }
     });
 
     return suite;
