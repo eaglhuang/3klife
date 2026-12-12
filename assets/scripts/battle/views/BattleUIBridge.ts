@@ -1186,6 +1186,8 @@ export class BattleUIBridge {
     const side = sideLabelOf(helper.faction);
     this.appendLog(hlTranslate('battle.log.combo_assist', '{0}{1} 與{2}史實合攻，追擊{3}', side, battleUnitLabel(helper.type, helper.name, hlTranslate), battleUnitLabel(attacker.type, attacker.name, hlTranslate), battleUnitLabel(target.type, target.name, hlTranslate)));
     this._enqueueCombatVisual(`kin-combo:${data.helperId}`, async () => {
+      // 連攜字卡：助攻者頭上浮一句（沿用生死相隨的飄字，不新增美術；只是表現層）
+      c.unitRenderer?.playBuffConsumeValue(helper.lane, helper.depth, services().i18n.t('ui.battle.kin_combo.float'));
       await (c.unitRenderer?.playAttackAnimationAsync(data.helperId, target.lane, target.depth) ?? Promise.resolve());
     });
   }
