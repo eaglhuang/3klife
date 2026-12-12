@@ -1,6 +1,6 @@
 /**
  * AcademyGambleOption 單元測試：學府「賭一把」事件選項（純函式，未接畫面）。
- * 1. 事件表 8 則，id 唯一，每則都有安全選項與賭一把選項，機率為 1～99 的整數
+ * 1. 事件表 14 則，id 唯一，每則都有安全選項與賭一把選項，機率為 1～99 的整數
  * 2. 同事件＋同種子結果確定（重複呼叫一致）
  * 3. 種子涵蓋多筆時，大成功與失敗兩種結果都會出現
  * 4. 大量種子下，大成功比例接近 bigSuccessPercent（40% 事件落在 30%～50%）
@@ -55,9 +55,9 @@ export function createAcademyGambleOptionSuite(): TestSuite {
         }
     });
 
-    suite.test('事件表 8 則，id 唯一，每則有安全與賭一把兩個選項，機率合法', () => {
+    suite.test('事件表 14 則，id 唯一，每則有安全與賭一把兩個選項，機率合法', () => {
         const events = listGambleEvents();
-        assert.equals(8, events.length, '應有 8 則事件');
+        assert.equals(14, events.length, '應有 14 則事件');
         const ids = new Set(events.map((e) => e.id));
         assert.equals(events.length, ids.size, 'id 應全域唯一');
         for (const ev of events) {
@@ -65,6 +65,14 @@ export function createAcademyGambleOptionSuite(): TestSuite {
             assert.isTrue(ev.gamble.labelKey.length > 0, `${ev.id} 賭一把選項要有文案`);
             assert.isTrue(Number.isInteger(ev.gamble.bigSuccessPercent), `${ev.id} 機率要是整數`);
             assert.isTrue(ev.gamble.bigSuccessPercent >= 1 && ev.gamble.bigSuccessPercent <= 99, `${ev.id} 機率需在 1～99`);
+        }
+    });
+
+    suite.test('新增六則事件存在，機率落在 30%～50% 區間（#4075 界線）', () => {
+        const newIds = ['lost_umbrella', 'night_bell', 'chess_bet', 'pot_fire', 'old_scroll', 'wall_climb'];
+        for (const id of newIds) {
+            const ev = getGambleEvent(id);
+            assert.isTrue(ev.gamble.bigSuccessPercent >= 30 && ev.gamble.bigSuccessPercent <= 50, `${id} 機率需在 30～50`);
         }
     });
 
@@ -149,7 +157,7 @@ export function createAcademyGambleOptionSuite(): TestSuite {
         assert.throws(() => parseGambleEvents(noKey), '缺 titleKey 應丟錯');
 
         assert.throws(() => parseGambleEvents({ events: [] }), '空事件表應丟錯');
-        assert.equals(8, parseGambleEvents(base).length, '未改動的原始表應通過');
+        assert.equals(14, parseGambleEvents(base).length, '未改動的原始表應通過');
     });
 
     suite.test('非法種子與未知事件 id 直接丟錯', () => {
