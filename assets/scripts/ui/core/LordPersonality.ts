@@ -53,13 +53,33 @@ export function traitsOfAxes(axes: AxisMap | null): LordTraits {
     return { aggression: get('aggression'), cunning: get('cunning'), honor: get('honor') };
 }
 
-/** 面板用的諸侯資料：名字、色塊（沒有頭像）、個性三軸。 */
+/**
+ * 諸侯 Q 頭資源路徑（resources 下、不含副檔名；PR #3587）。key 為 NATION id，檔名為武將 id（底線）：
+ * gongsunzan（NATION id 無底線）→ gong_sun_zan_qhead。沒有列的諸侯沒有 Q 頭，面板走姓氏備援。
+ */
+export const LORD_PORTRAIT_PATHS: Readonly<Record<string, string>> = {
+    liubiao: 'sprites/generals/qhead/liu_biao_qhead',
+    gongsunzan: 'sprites/generals/qhead/gong_sun_zan_qhead',
+    taoqian: 'sprites/generals/qhead/tao_qian_qhead',
+    kongrong: 'sprites/generals/qhead/kong_rong_qhead',
+    sunjian: 'sprites/generals/qhead/sun_jian_qhead',
+    dongzhuo: 'sprites/generals/qhead/dong_zhuo_qhead',
+};
+
+/** 諸侯 Q 頭路徑；沒有就回 undefined（備援用姓氏色塊）。 */
+export function portraitPathOfLord(nationId: string): string | undefined {
+    return LORD_PORTRAIT_PATHS[nationId];
+}
+
+/** 面板用的諸侯資料：名字、色塊（頭像載不到時的備援）、Q 頭路徑（有的話）、個性三軸。 */
 export function lordProfileOf(nationId: string, displayName: string, factionColor = '#8a6d3b'): LordProfile {
+    const portraitPath = portraitPathOfLord(nationId);
     return {
         factionId: nationId,
         surname: displayName.charAt(0),
         displayName,
         factionColor,
+        ...(portraitPath ? { portraitPath } : {}),
         traits: traitsOfAxes(axesOfLord(nationId)),
     };
 }

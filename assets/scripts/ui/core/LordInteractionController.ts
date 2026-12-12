@@ -290,10 +290,22 @@ export class LordInteractionController {
 export interface InteractionView {
     title: string;
     lordName: string;
-    portrait: { kind: 'avatar'; path: string } | { kind: 'color'; color: string; surname: string };
+    portrait: { kind: 'avatar'; path: string; color: string; surname: string } | { kind: 'color'; color: string; surname: string };
     opening: string;
     body: string;
     options: { id: string; label: string }[];
+}
+
+/**
+ * 頭像載入（純邏輯）：用傳入的 loader（場景端是共用的 services().resource.loadSpriteFrame）載 Q 頭；
+ * 載入失敗或拋錯回 null，呼叫端據此退回姓氏備援。
+ */
+export async function loadLordPortrait<T>(path: string, load: (path: string) => Promise<T | null | undefined>): Promise<T | null> {
+    try {
+        return (await load(path)) ?? null;
+    } catch {
+        return null;
+    }
 }
 
 /** 組出畫面資料；t 為翻譯函式（四語系），拿不到時回傳鍵本身。開場台詞優先用 linePicker，取不到才退回 i18n 佔位。 */
@@ -305,7 +317,7 @@ export function buildInteractionView(
 ): InteractionView {
     const variant = resolveVariant(event);
     const portrait: InteractionView['portrait'] = lord.portraitPath
-        ? { kind: 'avatar', path: lord.portraitPath }
+        ? { kind: 'avatar', path: lord.portraitPath, color: lord.factionColor, surname: lord.surname }
         : { kind: 'color', color: lord.factionColor, surname: lord.surname };
     const openingLine = linePicker ? linePicker(event, 'opening') : null;
     return {

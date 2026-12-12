@@ -2,12 +2,15 @@
  * LordPersonality.test.ts — 諸侯個性：讀七軸（NATION id 與 extraLords）、語氣用三軸、
  * 效果依個性換算（好排場送禮加成、重信違約加重、只套到指定 stat、夾在係數範圍、非零不縮成 0）。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { lordTone, type LordInteractionEvent } from '../assets/scripts/ui/core/LordInteractionController';
+import { buildInteractionView, loadLordPortrait, lordTone, type LordInteractionEvent } from '../assets/scripts/ui/core/LordInteractionController';
 import {
     DEFAULT_EFFECT_TUNING,
     axesOfLord,
     effectMultiplier,
+    LORD_PORTRAIT_PATHS,
     lordProfileOf,
     rulerNameOf,
     scaleEffect,
@@ -20,6 +23,13 @@ import { LordInteractionFlow, toLordInteractionEvent } from '../assets/scripts/u
 import type { WorldStageEvent } from '../assets/scripts/core/systems/WorldStageTypes';
 
 const neutral: AxisMap = { aggression: 50, ambition: 50, greed: 50, honor: 50, cunning: 50, charm: 50, caution: 50 };
+
+function fixtureEvent(): LordInteractionEvent {
+    return {
+        id: 'ev_gift_portrait', season: 1, kind: 'gift', actorFactionId: 'wei', headlineKey: 'k', involvesPlayer: true,
+        playerChoices: [{ id: 'take', labelKey: 'l', effects: [] }],
+    };
+}
 
 export function createLordPersonalitySuite(): TestSuite {
     const suite = new TestSuite('LordPersonality (諸侯個性換算)');
@@ -116,6 +126,40 @@ export function createLordPersonalitySuite(): TestSuite {
         assert.isTrue(onChoose !== null);
         if (onChoose) (onChoose as (id: string) => void)('take');
         assert.equals(14, nationCalls[0]?.delta ?? 0);
+    });
+
+    // ── Q 頭接線（portraitPath → loader → 備援）──
+    const SIX = ['liubiao', 'gongsunzan', 'taoqian', 'kongrong', 'sunjian', 'dongzhuo'];
+    suite.test('六位諸侯的 portraitPath 都對得到實際資源檔', () => {
+        const root = path.resolve(__dirname, '..', 'assets', 'resources');
+        for (const id of SIX) {
+            const p = LORD_PORTRAIT_PATHS[id];
+            assert.isTrue(!!p, `${id} 缺 portraitPath`);
+            assert.isTrue(fs.existsSync(path.join(root, `${p}.png`)), `${id} 的 ${p}.png 不存在`);
+            assert.isTrue(fs.existsSync(path.join(root, `${p}.png.meta`)), `${id} 的 ${p}.png.meta 不存在`);
+        }
+    });
+    suite.test('lordProfileOf：有 Q 頭的諸侯帶 portraitPath，沒有的維持姓氏備援', () => {
+        assert.equals('sprites/generals/qhead/gong_sun_zan_qhead', lordProfileOf('gongsunzan', '公孫瓚').portraitPath);
+        assert.equals(undefined, lordProfileOf('wei', '曹操').portraitPath);
+        const view = buildInteractionView(fixtureEvent(), lordProfileOf('wei', '曹操'), (k) => k);
+        assert.equals('color', view.portrait.kind);
+    });
+    suite.test('有路徑時走 loader 並拿到 SpriteFrame；avatar 畫面資料帶備援姓氏與色', async () => {
+        const seen: string[] = [];
+        const frame = await loadLordPortrait<string>('sprites/generals/qhead/liu_biao_qhead', async (p) => { seen.push(p); return 'frame'; });
+        assert.equals('frame', frame);
+        assert.equals('sprites/generals/qhead/liu_biao_qhead', seen[0]);
+        const view = buildInteractionView(fixtureEvent(), lordProfileOf('liubiao', '劉表'), (k) => k);
+        assert.equals('avatar', view.portrait.kind);
+        if (view.portrait.kind === 'avatar') {
+            assert.equals('劉', view.portrait.surname);
+            assert.equals('sprites/generals/qhead/liu_biao_qhead', view.portrait.path);
+        }
+    });
+    suite.test('路徑錯（loader 拋錯或回空）時回 null，由面板退回姓氏備援', async () => {
+        assert.equals(null, await loadLordPortrait<string>('bad/path', async () => { throw new Error('missing'); }));
+        assert.equals(null, await loadLordPortrait<string>('bad/path', async () => null));
     });
 
     return suite;

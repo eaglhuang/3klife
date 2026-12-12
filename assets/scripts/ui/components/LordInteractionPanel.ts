@@ -1,4 +1,7 @@
 import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, UITransform, Vec3, tween } from 'cc';
+import type { SpriteFrame } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { loadLordPortrait } from '../core/LordInteractionController';
 import type { FloatLine, InteractionView } from '../core/LordInteractionController';
 
 const { ccclass, property } = _decorator;
@@ -177,19 +180,37 @@ export class LordInteractionPanel extends Component {
         });
     }
 
+    private _portraitToken = 0;
+
     private renderPortrait(view: InteractionView): void {
-        const isAvatar = view.portrait.kind === 'avatar';
-        if (this.portraitSprite) this.portraitSprite.node.active = isAvatar;
+        const token = ++this._portraitToken;
+        const portrait = view.portrait;
+        if (portrait.kind === 'avatar' && this.portraitSprite) {
+            // 先顯示姓氏備援，載到圖才換成頭像；載入失敗就維持備援，不留空白。
+            this.showFallback(portrait.color, portrait.surname);
+            void loadLordPortrait<SpriteFrame>(portrait.path, (p) => services().resource.loadSpriteFrame(p)).then((frame) => {
+                if (token !== this._portraitToken || !frame || !this.portraitSprite) return;
+                this.portraitSprite.spriteFrame = frame;
+                this.portraitSprite.node.active = true;
+                if (this.portraitFallback) this.portraitFallback.active = false;
+                if (this.surnameLabel) this.surnameLabel.node.active = false;
+            });
+            return;
+        }
+        if (this.portraitSprite) this.portraitSprite.node.active = false;
+        if (portrait.kind === 'color') this.showFallback(portrait.color, portrait.surname);
+    }
+
+    private showFallback(color: string, surname: string): void {
+        if (this.portraitSprite) this.portraitSprite.node.active = false;
         if (this.portraitFallback) {
-            this.portraitFallback.active = !isAvatar;
-            if (!isAvatar) {
-                const sprite = this.portraitFallback.getComponent(Sprite);
-                if (sprite) sprite.color = new Color(view.portrait.color);
-            }
+            this.portraitFallback.active = true;
+            const sprite = this.portraitFallback.getComponent(Sprite);
+            if (sprite) sprite.color = new Color(color);
         }
         if (this.surnameLabel) {
-            this.surnameLabel.node.active = !isAvatar;
-            if (view.portrait.kind === 'color') this.surnameLabel.string = view.portrait.surname;
+            this.surnameLabel.node.active = true;
+            this.surnameLabel.string = surname;
         }
     }
 }
