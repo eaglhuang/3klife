@@ -1320,7 +1320,8 @@ export class LobbyScene extends Component {
             this._mountNotice.markFailed(id);
             UCUFLogger.error(LogCategory.UI, `[LobbyScene] 背景面板 ${id} 掛載失敗，已略過`, error);
         });
-        this._mountNotice.finish();
+        // 背景掛載途中離開大廳時節點已銷毀，不再收尾提示
+        if (this.node?.isValid) this._mountNotice.finish();
         if (scheduler.cancelled || !this.node?.isValid) return;
         if (ownsProgress()) SceneLoadProgress.complete();
         this._keepOpeningOnTop();
