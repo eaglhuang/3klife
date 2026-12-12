@@ -18,6 +18,7 @@
  * Unity 對照：像掛在 AcademyTrainingEngine 上的一個 Strategy 物件，狀態存在快照的 gimmickStatePayload。
  */
 import { ACADEMY_GENERIC_RITE_OPTIONS, addAcademyStatCapped } from './AcademyTrainingEngine';
+import growthRulesJson from '../../../../resources/data/academy-growth-rules.json';
 import type { AcademyMentorRarity } from './AcademyCoursePlacement';
 import { ACADEMY_MENTOR_TRAINING, normalizeAcademyMentorTrainingConfig } from './AcademyCourseStation';
 import {
@@ -266,7 +267,7 @@ function resolveDebate(state: AcademyStateSnapshot, g: YingchuanGimmickState, in
     }
     const selected = indices.map((i) => g.handCards[i]);
     g.handCards = g.handCards.filter((_, i) => !unique.has(i));
-    triggerEpiphanies(state, g);
+    triggerEpiphanies(state, g, rng);
     for (const mentor of g.mentors) {
         const matches = selected.filter((c) => c.category === mentor.category).length;
         mentor.bond = Math.min(YINGCHUAN_BOND_MAX, mentor.bond + matches * YINGCHUAN_TUNING.mentorBondPerCard);
@@ -308,13 +309,24 @@ function resolveDebate(state: AcademyStateSnapshot, g: YingchuanGimmickState, in
     g.debatePending = false;
 }
 
-/** 好感已滿的教官在本場清談觸發【七日清談頓悟】，專屬戰法寫入靈感庫 */
-function triggerEpiphanies(state: AcademyStateSnapshot, g: YingchuanGimmickState): void {
+/** 頓悟加成設定（academy-growth-rules.json 的 epiphany 區塊；缺值時退回 14～21，等於 1～1.5 次一般訓練） */
+export function yingchuanEpiphanyBoostRange(): { min: number; max: number } {
+    const cfg = (growthRulesJson as unknown as { epiphany?: { statBoostMin?: number; statBoostMax?: number } }).epiphany;
+    const min = Math.max(0, Math.floor(cfg?.statBoostMin ?? 14));
+    const max = Math.max(min, Math.floor(cfg?.statBoostMax ?? 21));
+    return { min, max };
+}
+
+/** 好感已滿的教官在本場清談觸發【七日清談頓悟】：專屬戰法寫入靈感庫，並依教官系別替對應能力加 min～max 點（確定性亂數，可重現） */
+function triggerEpiphanies(state: AcademyStateSnapshot, g: YingchuanGimmickState, rng: IDeterministicRng): void {
+    const { min, max } = yingchuanEpiphanyBoostRange();
     for (const mentor of g.mentors) {
         if (mentor.bond < YINGCHUAN_BOND_MAX || mentor.epiphanyDone) continue;
         mentor.epiphanyDone = true;
         if (g.inspirations.indexOf(mentor.signatureTactic) < 0) g.inspirations.push(mentor.signatureTactic);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_EPIPHANY', title: academyChronicleTitleKey('YC_EPIPHANY'), description: academyChronicleDescKey('yc_epiphany'), descArgs: [chroniclePersonArg(mentor.generalId, mentor.name), mentor.signatureTactic], highlightScore: 3 });
+        const statKey = CATEGORY_STAT[mentor.category];
+        const boost = addAcademyStatCapped(state.stats, statKey, min + rng.nextInt(max - min + 1, 'yc-epiphany-boost'));
+        state.chronicles.push({ turn: state.currentTurn, kind: 'YC_EPIPHANY', title: academyChronicleTitleKey('YC_EPIPHANY'), description: academyChronicleDescKey('yc_epiphany'), descArgs: [chroniclePersonArg(mentor.generalId, mentor.name), mentor.signatureTactic, statKey, boost], highlightScore: 3 });
     }
 }
 
