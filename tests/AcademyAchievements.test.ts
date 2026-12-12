@@ -42,8 +42,8 @@ export function createAcademyAchievementsSuite(): TestSuite {
     const suite = new TestSuite('AcademyAchievements (學府成就)');
     const list = ACADEMY_ACHIEVEMENT_CONFIG.achievements;
 
-    suite.test('設定檔共 36 筆，id 不重複且有 ach.academy. 前綴', () => {
-        assert.equals(36, list.length);
+    suite.test('設定檔共 42 筆，id 不重複且有 ach.academy. 前綴', () => {
+        assert.equals(42, list.length);
         const ids = new Set(list.map((a) => a.id));
         assert.equals(list.length, ids.size);
         for (const a of list) assert.isTrue(a.id.startsWith('ach.academy.'), a.id);
@@ -292,6 +292,62 @@ export function createAcademyAchievementsSuite(): TestSuite {
         assert.isTrue(got.includes('ach.academy.chain_first'), '完成連鎖 ' + completed);
         if (completed >= minOf('ach.academy.chain_all')) assert.isTrue(got.includes('ach.academy.chain_all'));
         else assert.isFalse(got.includes('ach.academy.chain_all'), '完成連鎖 ' + completed);
+    });
+
+    // ── 新增 6 筆（頓悟累計、勁敵相遇、連鎖全段、家學層級、詞條收集、彩圈連發）──
+    const NEW6: Array<[string, AcademyRunCounterKey | 'colorCircleLinks', number]> = [
+        ['ach.academy.epiphany_six', 'breakthroughCount', 6],
+        ['ach.academy.rival_meet_three', 'rivalMeetCount', 3],
+        ['ach.academy.chain_double', 'chainCompletedCount', 2],
+        ['ach.academy.house_learning_three', 'houseLearningLevel', 3],
+        ['ach.academy.affix_collector', 'affixCollectCount', 4],
+        ['ach.academy.ring_eight', 'colorCircleLinks', 8],
+    ];
+    const recordFor = (key: AcademyRunCounterKey | 'colorCircleLinks', n: number): AcademyAchievementRecord =>
+        key === 'colorCircleLinks' ? record({ colorCircleLinks: n }) : record({ runCounters: { [key]: n } });
+
+    suite.test('PROG-2-11982：新增 6 筆後總數 42，每筆條件與門檻符合設計', () => {
+        assert.equals(42, list.length);
+        for (const [id, key, min] of NEW6) {
+            const hit = list.find((a) => a.id === id);
+            assert.isTrue(hit !== undefined, id + ' 存在');
+            if (!hit) continue;
+            if (key === 'colorCircleLinks') {
+                assert.equals('colorCircleLinks', hit.condition.type, id + ' 條件型別');
+            } else {
+                assert.equals('runCounter', hit.condition.type, id + ' 條件型別');
+                assert.equals(key, (hit.condition as { counter: string }).counter, id + ' 計數鍵');
+            }
+            assert.equals(min, (hit.condition as { min: number }).min, id + ' 門檻');
+        }
+    });
+
+    suite.test('PROG-2-11982：新 6 筆達標時解鎖，差一點不解鎖', () => {
+        for (const [id, key, min] of NEW6) {
+            assert.isTrue(idsOf(recordFor(key, min)).includes(id), id + ' 達標未解鎖');
+            assert.isFalse(idsOf(recordFor(key, min - 1)).includes(id), id + ' 差一點卻解鎖');
+            assert.isFalse(idsOf(recordFor(key, 0)).includes(id), id + ' 0 卻解鎖');
+        }
+    });
+
+    suite.test('PROG-2-11982：新 6 筆四語系齊全，英文與日文不照抄，且長度不超過 zh-TW 的 1.8 倍', () => {
+        const len = (s: string) => [...s].length;
+        for (const [id] of NEW6) {
+            const a = list.find((x) => x.id === id);
+            if (!a) throw new Error('missing ' + id);
+            for (const lang of LANGS) {
+                assert.isTrue(a.name[lang].trim().length > 0, id + ' name ' + lang);
+                assert.isTrue(a.desc[lang].trim().length > 0, id + ' desc ' + lang);
+            }
+            assert.isTrue(a.name.en !== a.name['zh-TW'], id + ' en 名稱照抄');
+            assert.isTrue(a.name.ja !== a.name['zh-TW'], id + ' ja 名稱照抄');
+            assert.isTrue(a.desc.en !== a.desc['zh-TW'], id + ' en 說明照抄');
+            assert.isTrue(a.desc.ja !== a.desc['zh-TW'], id + ' ja 說明照抄');
+            for (const lang of ['en', 'ja'] as const) {
+                assert.isTrue(len(a.name[lang]) <= len(a.name['zh-TW']) * 1.8, `${id} name ${lang} 過長`);
+                assert.isTrue(len(a.desc[lang]) <= len(a.desc['zh-TW']) * 1.8, `${id} desc ${lang} 過長`);
+            }
+        }
     });
 
     return suite;
