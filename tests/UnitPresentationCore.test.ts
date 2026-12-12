@@ -10,6 +10,7 @@ import { Faction } from '../assets/scripts/core/config/Constants';
 import { troopSpineConfigWithFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { DUST_RING_PUFFS, riderDeployRingPuffs } from '../assets/scripts/battle/shared/DeployLanding';
 import { TroopType } from '../assets/scripts/shared/CommonEnums';
+import { needsStandeeFallback } from '../assets/scripts/battle/views/GeneralPortraitStandee';
 import { TestSuite } from './TestRunner';
 
 export function createUnitPresentationCoreSuite(): TestSuite {
@@ -264,6 +265,34 @@ for (let i = 1; i < brakeSpeeds.length; i++) assert.ok(brakeSpeeds[i] <= brakeSp
 assert.ok(brakeSpeeds[brakeSpeeds.length - 1] < 0.5, '到點前步態已明顯放慢');
 assert.ok(brakeSpeeds[brakeSpeeds.length - 1] >= STOP_BRAKE_MIN_RATIO, '到點前保留最低速度，不會卡住');
 console.log('UnitPresentationCore retreat facing ok');
+    });
+    // 12/12 盤點草稿：曹操、呂玲綺、諸葛亮、張遼的 Q 版四視已交件，Spine 尚未切件，條目「不啟用」。
+    // 下列 fixture 只作為待辦記錄，不寫進 UnitPresentationConfig.generals；footX 待實機量測。
+    // 啟用時：先確認 spine/generals/<id>/<name>.json 存在，再把條目加進 generals 表，並刪掉本段「缺條目」斷言。
+    suite.test('UnitPresentationCore：未接線武將（草稿）缺 Spine 條目時不回傳 Spine 設定，走站牌／替身回退', () => {
+        const pendingDraft: Record<string, { name: string; footX: number | null }> = {
+            cao_cao: { name: 'cao_cao', footX: null },
+            zhang_liao: { name: 'zhang_liao', footX: null },
+            lu_lingqi: { name: 'lu_lingqi', footX: null },
+            zhuge_liang: { name: 'zhuge_liang', footX: null },
+        };
+        const cases: Array<[string, string | null]> = [
+            ['cao-cao', 'GEN_WEI_CAO_CAO'], ['zhang-liao', 'GEN_WEI_ZHANG_LIAO'], ['lu-lingqi', 'GEN_WU_LU_LINGQI'], ['zhuge-liang', 'GEN_SHU_ZHUGE_LIANG'],
+        ];
+        for (const [id, templateId] of cases) {
+            const key = id.replace(/-/g, '_');
+            assert.ok(key in pendingDraft, `草稿清單應含 ${key}`);
+            for (const tier of [0, 1, 2, 3]) {
+                assert.equal(generalSpineConfig(id, null, tier), null, `${id} 騎術 ${tier} 不應有 Spine（尚未接線）`);
+            }
+            // templateId 形式（GEN_*）不是查表鍵，即使帶進來也必須仍然回 null
+            assert.equal(generalSpineConfig(id, templateId, 0), null, `${id} 以 templateId ${templateId} 查表也應為 null`);
+            // 缺條目 → 路徑為空 → 立繪站牌（站牌也載不到時才是 Q 版替身），兩者都不載 3D
+            assert.equal(needsStandeeFallback(generalSpineConfig(id)?.path, () => false), true);
+        }
+        // 既有四位不受影響（回歸）
+        assert.equal(generalSpineConfig('lu-bu')?.path, 'spine/generals/lu_bu/lu_bu');
+        console.log('UnitPresentationCore pending-general fallback ok');
     });
     return suite;
 }
