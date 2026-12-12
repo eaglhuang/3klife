@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "note": "美女大會評審資料（暫定、白話、未接程式）。judges 為 8 位評審，id 為 kebab-case。favoredActs 對應 beauty-contest-acts.json 的 actKinds，代表該評審特別在意的才藝。praise 為加分口頭禪、critique 為扣分口頭禪，各 3 句。每句四語系（zh-TW／zh-CN／ja／en）。",
+  "judges": [
+    {
+      "id": "cao-zhi",
+      "name": { "zh-TW": "曹植", "zh-CN": "曹植", "ja": "曹植", "en": "Cao Zhi" },
+      "style": {
+        "zh-TW": "才情洋溢，重詩意，愛挑字句的韻味。",
+        "zh-CN": "才情洋溢，重诗意，爱挑字句的韵味。",
+        "ja": "才気にあふれ、詩情と言葉の響きを重んじる。",
+        "en": "Brilliant and poetic, fussy about the sound of every word."
+      },
+      "favoredActs": ["poetry", "song"],
+      "praise": [
+        { "zh-TW": "這句用字真妙，讀來像月下聽風。", "zh-CN": "这句用字真妙，读来像月下听风。", "ja": "この言葉選びは絶妙ですね。月下で風の音を聴くようです。", "en": "Such a clever choice of words, like listening to the wind under the moon." },
+        { "zh-TW": "情意都藏在字裡，我聽得心頭一暖。", "zh-CN": "情意都藏在字里，我听得心头一暖。", "ja": "想いが言葉の奥にちゃんと宿っていて、胸が温かくなりました。", "en": "The feeling sits right inside the words, and it warmed my heart." },
+        { "zh-TW": "節奏順，詞句有畫面，好！", "zh-CN": "节奏顺，词句有画面，好！", "ja": "リズムが心地よく、言葉に情景が浮かびます。いいですね！", "en": "Smooth rhythm and vivid images. Well done!" }
+      ],
+      "critique": [
+        { "zh-TW": "意思是有了，字還可以再斟酌一下。", "zh-CN": "意思是有了，字还可以再斟酌一下。", "ja": "言いたいことは伝わりますが、言葉選びをもう少し練りましょう。", "en": "The meaning is there, but polish the wording a little more." },
+        { "zh-TW": "前半段很美，後頭有點散，收尾再收一收。", "zh-CN": "前半段很美，后头有点散，收尾再收一收。", "ja": "前半はとても美しいのですが、後半がやや散ってしまいました。締めをもう少し。", "en": "The first half is lovely, but the ending drifts. Tighten it up." },
+        { "zh-TW": "這段像寫到一半就跑去喝茶了。", "zh-CN": "这段像写到一半就跑去喝茶了。", "ja": "途中でお茶を飲みに行ってしまったような流れですね。", "en": "It feels like you wandered off for tea halfway through." }
+      ]
+    },
+    {
+      "id": "cai-yong",
+      "name": { "zh-TW": "蔡邕", "zh-CN": "蔡邕", "ja": "蔡邕", "en": "Cai Yong" },
+      "style": {
+        "zh-TW": "懂琴也懂字，重手上的功夫與韻律。",
+        "zh-CN": "懂琴也懂字，重手上的功夫与韵律。",
+        "ja": "琴にも書にも通じ、手の技と韻律を重んじる。",
+        "en": "Knows both the qin and calligraphy, and values skill and rhythm in the hands."
+      },
+      "favoredActs": ["qin", "calligraphy"],
+      "praise": [
+        { "zh-TW": "指下有餘音，這才叫有韻。", "zh-CN": "指下有余音，这才叫有韵。", "ja": "指先に余韻が残っています。これこそ趣きですね。", "en": "The notes linger under the fingers. That is real charm." },
+        { "zh-TW": "筆鋒穩，力道藏在裡頭。", "zh-CN": "笔锋稳，力道藏在里头。", "ja": "筆先が安定して、力がしっかり内側に込められていますね。", "en": "The brush is steady and the strength is held inside." },
+        { "zh-TW": "這一下很有分寸，不急不躁。", "zh-CN": "这一下很有分寸，不急不躁。", "ja": "ほどよい加減で、急がず落ち着いた動きです。", "en": "Nicely measured, neither rushed nor restless." }
+      ],
+      "critique": [
+        { "zh-TW": "弦有一根稍稍走音，下次調準些。", "zh-CN": "弦有一根稍稍走音，下次调准些。", "ja": "一本の弦がわずかに外れています。次は調弦を確かめましょう。", "en": "One string drifted a bit. Tune it more carefully next time." },
+        { "zh-TW": "起筆漂亮，收筆太急。", "zh-CN": "起笔漂亮，收笔太急。", "ja": "始まりは見事ですが、終わりが少し急ぎすぎです。", "en": "A beautiful start, but the finish came on too fast." },
+        { "zh-TW": "節拍有點亂，像是心在催手。", "zh-CN": "节拍有点乱，像是心在催手。", "ja": "拍子が少し乱れて、気持ちが手を急かしているようです。", "en": "The beat wobbles, as if your heart is hurrying your hands." }
+      ]
+    },
+    {
+      "id": "kong-rong",
+      "name": { "zh-TW": "孔融", "zh-CN": "孔融", "ja": "孔融", "en": "Kong Rong" },
+      "style": {
+        "zh-TW": "機智幽默，愛讓人笑，重巧思與妙答。",
+        "zh-CN": "机智幽默，爱让人笑，重巧思与妙答。",
+        "ja": "機知にとみ、人を笑わせるのが好き。巧みな発想と受け答えを重んじる。",
+        "en": "Witty and playful, loves a good laugh and a clever answer."
+      },
+      "favoredActs": ["wit", "poetry"],
+      "praise": [
+        { "zh-TW": "這個點子妙，逗得我笑出聲來！", "zh-CN": "这个点子妙，逗得我笑出声来！", "ja": "その発想は面白い！思わず声を出して笑ってしまいました！", "en": "What a clever idea. You made me laugh out loud!" },
+        { "zh-TW": "說得好，連評審席都被你說服了。", "zh-CN": "说得好，连评审席都被你说服了。", "ja": "お見事です。審査席の全員が納得してしまいましたよ。", "en": "Well said. Even the judges' table is convinced." },
+        { "zh-TW": "機靈！這一手我服。", "zh-CN": "机灵！这一手我服。", "ja": "機転が利いていますね。これは参りました。", "en": "Quick thinking! I bow to that." }
+      ],
+      "critique": [
+        { "zh-TW": "笑點有了，可惜後頭沒接上。", "zh-CN": "笑点有了，可惜后头没接上。", "ja": "笑いどころはよかったのですが、後がつながりませんでした。", "en": "The punchline lands, but the follow-up falls flat." },
+        { "zh-TW": "想法很好，表達得太繞了。", "zh-CN": "想法很好，表达得太绕了。", "ja": "考えはいいのですが、説明が遠回りすぎますね。", "en": "Good idea, but you took the long way round to say it." },
+        { "zh-TW": "這梗我聽過，換個新的來吧。", "zh-CN": "这梗我听过，换个新的来吧。", "ja": "そのネタは前にも聞きました。新しいのをお願いします。", "en": "I have heard that one before. Bring me something fresh." }
+      ]
+    },
+    {
+      "id": "sima-hui",
+      "name": { "zh-TW": "司馬徽", "zh-CN": "司马徽", "ja": "司馬徽", "en": "Sima Hui" },
+      "style": {
+        "zh-TW": "隱士風，凡事慢慢說，重品味與心境。",
+        "zh-CN": "隐士风，凡事慢慢说，重品味与心境。",
+        "ja": "隠者のような風格。ゆったり語り、味わいと心の在り方を重んじる。",
+        "en": "A hermit's calm. Takes things slowly and values taste and peace of mind."
+      },
+      "favoredActs": ["tea", "painting"],
+      "praise": [
+        { "zh-TW": "茶湯清，人也靜，好。", "zh-CN": "茶汤清，人也静，好。", "ja": "お茶は澄んで、心も静まりますね。よいです。", "en": "Clear tea, a quiet mind. Good." },
+        { "zh-TW": "畫意有了，留白留得恰好。", "zh-CN": "画意有了，留白留得恰好。", "ja": "絵の趣がありますね。余白の取り方がちょうどいい。", "en": "The painting has a true mood, and the empty space is just right." },
+        { "zh-TW": "不急不躁，這份從容很難得。", "zh-CN": "不急不躁，这份从容很难得。", "ja": "急がず慌てず、この落ち着きは得がたいものです。", "en": "Unhurried and composed. That calm is rare." }
+      ],
+      "critique": [
+        { "zh-TW": "火候再等一等，味道會更好。", "zh-CN": "火候再等一等，味道会更好。", "ja": "火加減をもう少し待てば、味がもっと良くなりますよ。", "en": "Wait a little longer on the heat and the flavor will improve." },
+        { "zh-TW": "心意是對的，只是下筆太急了。", "zh-CN": "心意是对的，只是下笔太急了。", "ja": "気持ちは正しいのですが、筆を入れるのが急ぎすぎです。", "en": "The intention is right, but the strokes are too hasty." },
+        { "zh-TW": "太吵了，安靜些才聽得出妙處。", "zh-CN": "太吵了，安静些才听得出妙处。", "ja": "少しにぎやかすぎます。静かにしてこそ妙味が分かるのです。", "en": "It is too noisy. Quiet down and the charm will show." }
+      ]
+    },
+    {
+      "id": "wang-can",
+      "name": { "zh-TW": "王粲", "zh-CN": "王粲", "ja": "王粲", "en": "Wang Can" },
+      "style": {
+        "zh-TW": "文士出身，重詩詞，思路敏捷，一句話就能抓到重點。",
+        "zh-CN": "文士出身，重诗词，思路敏捷，一句话就能抓到重点。",
+        "ja": "文人の出で、詩詞を重んじる。頭の回転が速く、一言で要点をつかむ。",
+        "en": "A scholar who values poetry, quick-minded and sharp at catching the point."
+      },
+      "favoredActs": ["poetry", "calligraphy"],
+      "praise": [
+        { "zh-TW": "此句對仗工整，讀來順口。", "zh-CN": "此句对仗工整，读来顺口。", "ja": "対句がきちんと整っていて、読みやすいですね。", "en": "The lines are balanced and flow easily." },
+        { "zh-TW": "用典用得自然，不生硬。", "zh-CN": "用典用得自然，不生硬。", "ja": "故事の引用が自然で、ぎこちなさがありません。", "en": "The allusion fits naturally and feels unforced." },
+        { "zh-TW": "詩意到位，我都想提筆和一首。", "zh-CN": "诗意到位，我都想提笔和一首。", "ja": "詩情が十分で、思わず筆を取って返歌を詠みたくなりました。", "en": "So full of poetry that I want to reply with a verse of my own." }
+      ],
+      "critique": [
+        { "zh-TW": "韻腳有一個不太合，改一改就好。", "zh-CN": "韵脚有一个不太合，改一改就好。", "ja": "韻の踏み方が一箇所合っていません。直せば大丈夫です。", "en": "One rhyme does not sit right. A small fix will do." },
+        { "zh-TW": "前後兩句重複了，可惜。", "zh-CN": "前后两句重复了，可惜。", "ja": "前後の句が重なっていて、もったいないですね。", "en": "Two lines repeat each other, which is a shame." },
+        { "zh-TW": "句子長了點，讀起來有點喘。", "zh-CN": "句子长了点，读起来有点喘。", "ja": "一文が少し長く、読んでいて息が切れそうです。", "en": "The lines run a bit long and leave the reader breathless." }
+      ]
+    },
+    {
+      "id": "zhou-yu",
+      "name": { "zh-TW": "周瑜", "zh-CN": "周瑜", "ja": "周瑜", "en": "Zhou Yu" },
+      "style": {
+        "zh-TW": "周郎風雅，懂樂律，聽到走音一定會回頭看。",
+        "zh-CN": "周郎风雅，懂乐律，听到走音一定会回头看。",
+        "ja": "周郎と呼ばれる風雅な人。音律に通じ、音が外れると必ず振り返る。",
+        "en": "A refined music lover who always turns around when a note slips."
+      },
+      "favoredActs": ["song", "dance"],
+      "praise": [
+        { "zh-TW": "這一句唱準了，像聽見了鼓點。", "zh-CN": "这一句唱准了，像听见了鼓点。", "ja": "この一節は音程がぴったりでした。鼓の拍子が聞こえるようです。", "en": "That line hit the pitch perfectly, like a drumbeat you can feel." },
+        { "zh-TW": "節奏卡得很好，舞步跟著歌走。", "zh-CN": "节奏卡得很好，舞步跟着歌走。", "ja": "拍の取り方が見事で、踊りが歌にぴったり寄り添っています。", "en": "Great timing. The steps follow the song beautifully." },
+        { "zh-TW": "聲音穩，氣也長，不錯。", "zh-CN": "声音稳，气也长，不错。", "ja": "声が安定していて、息も長く続いています。いいですね。", "en": "A steady voice with good breath control. Nice." }
+      ],
+      "critique": [
+        { "zh-TW": "有一個音走了調，周郎都聽出來了。", "zh-CN": "有一个音走了调，周郎都听出来了。", "ja": "ひとつ音が外れましたね。すぐに気づきましたよ。", "en": "One note slipped out of tune, and I caught it right away." },
+        { "zh-TW": "舞步快了半拍，跟不上歌。", "zh-CN": "舞步快了半拍，跟不上歌。", "ja": "踊りが半拍早くて、歌に追いついていません。", "en": "The dance is half a beat ahead of the song." },
+        { "zh-TW": "最後那一段氣有點散，要再收住。", "zh-CN": "最后那一段气有点散，要再收住。", "ja": "最後のフレーズで息が少し散りました。もう一度まとめて。", "en": "The breath fades at the end. Pull it back together." }
+      ]
+    },
+    {
+      "id": "guo-jia",
+      "name": { "zh-TW": "郭嘉", "zh-CN": "郭嘉", "ja": "郭嘉", "en": "Guo Jia" },
+      "style": {
+        "zh-TW": "謀士出身，反應快，講究快、準、乾淨俐落。",
+        "zh-CN": "谋士出身，反应快，讲究快、准、干净利落。",
+        "ja": "謀士の出身。反応が速く、速く・正確に・無駄なく動くことを好む。",
+        "en": "A quick-thinking strategist who wants speed, precision and clean moves."
+      },
+      "favoredActs": ["martial", "wit"],
+      "praise": [
+        { "zh-TW": "這一下快狠準，我喜歡！", "zh-CN": "这一下快狠准，我喜欢！", "ja": "速くて鋭くて的確。いいですね、好きです！", "en": "Fast, sharp and accurate. I love it!" },
+        { "zh-TW": "出手乾淨俐落，少一分都不行。", "zh-CN": "出手干净利落，少一分都不行。", "ja": "動きに無駄がなく、これ以上削れないほど見事です。", "en": "Clean and crisp. You could not cut a single move." },
+        { "zh-TW": "看得出你有想法，這步棋走得好。", "zh-CN": "看得出你有想法，这步棋走得好。", "ja": "考えがあるのが伝わります。この一手はいいですね。", "en": "You clearly have a plan, and this move is a good one." }
+      ],
+      "critique": [
+        { "zh-TW": "太急了，先看清楚再出手。", "zh-CN": "太急了，先看清楚再出手。", "ja": "急ぎすぎです。よく見てから動きましょう。", "en": "Too hasty. Look first, then move." },
+        { "zh-TW": "方向對了，力道用過頭。", "zh-CN": "方向对了，力道用过头。", "ja": "向きは合っていますが、力を入れすぎです。", "en": "The direction is right, but you pushed too hard." },
+        { "zh-TW": "這步我早看到了，換點新花樣吧。", "zh-CN": "这步我早看到了，换点新花样吧。", "ja": "その手はもう読めていました。新しい工夫を見せてください。", "en": "I saw that coming. Try something new." }
+      ]
+    },
+    {
+      "id": "hua-tuo",
+      "name": { "zh-TW": "華佗", "zh-CN": "华佗", "ja": "華佗", "en": "Hua Tuo" },
+      "style": {
+        "zh-TW": "醫者風範，重調和與養生，講究食材搭配與火候。",
+        "zh-CN": "医者风范，重调和与养生，讲究食材搭配与火候。",
+        "ja": "医者らしく、調和と養生を重んじる。食材の組み合わせと火加減にこだわる。",
+        "en": "A healer's temperament. Values balance and wellness, and cares about ingredients and heat."
+      },
+      "favoredActs": ["cooking", "tea"],
+      "praise": [
+        { "zh-TW": "火候拿捏得好，入口溫潤。", "zh-CN": "火候拿捏得好，入口温润。", "ja": "火加減がちょうどよく、口当たりがやさしいですね。", "en": "The heat is just right, and it goes down gently." },
+        { "zh-TW": "味道平衡，吃了身上都舒服。", "zh-CN": "味道平衡，吃了身上都舒服。", "ja": "味のバランスがよく、食べたあと体がすっきりします。", "en": "Balanced flavors that leave you feeling good." },
+        { "zh-TW": "用料有心，調味不搶味。", "zh-CN": "用料有心，调味不抢味。", "ja": "食材選びに心がこもっていて、味付けが素材を引き立てています。", "en": "Thoughtful ingredients, and the seasoning lets them shine." }
+      ],
+      "critique": [
+        { "zh-TW": "鹹了一點，調一調會更好。", "zh-CN": "咸了一点，调一调会更好。", "ja": "少し塩辛いですね。加減すればもっと良くなります。", "en": "A touch salty. Adjust it and it will be better." },
+        { "zh-TW": "料很好，火候稍過，口感乾了些。", "zh-CN": "料很好，火候稍过，口感干了些。", "ja": "材料はいいのですが、火を通しすぎて少し乾いてしまいました。", "en": "Good ingredients, but overcooked and a little dry." },
+        { "zh-TW": "擺盤太亂，吃的人眼睛會累。", "zh-CN": "摆盘太乱，吃的人眼睛会累。", "ja": "盛りつけが散らかっていて、目が疲れてしまいそうです。", "en": "The plating is so busy it tires the eyes." }
+      ]
+    }
+  ]
+}

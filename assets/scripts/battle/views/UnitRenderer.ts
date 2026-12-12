@@ -95,7 +95,7 @@ import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs, loadReduceMotionPref } from "../../core/systems/BattleSettingsView";
-import { hitPushPx, hitShakeAmplitude } from "../shared/ReduceMotionGate";
+import { hitPushPx, hitShakeAmplitude, troopDeathFadeAllowed } from "../shared/ReduceMotionGate";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
 import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
@@ -937,7 +937,9 @@ export class UnitRenderer extends Component {
     if (this.spineUnits.play(unitId, 'fall')) {
       // PROG-2-10317：倒地後先躺一會（holdSec）再淡出（fadeSec），最後才回收；以前躺滿 1.8 秒後瞬間消失
       const dfx = getBattleJuice().deathFx;
-      if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, dfx.fadeSec);
+      // 減少動態：小兵跳過淡出，躺完停留時間直接回收
+      if (dfx.enabled && !troopDeathFadeAllowed(isGeneralAvatarUnitId(unitId), loadReduceMotionPref())) this.scheduleOnce(() => this.spineUnits.remove(unitId), dfx.holdSec);
+      else if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, dfx.fadeSec);
       else this.scheduleOnce(() => this.spineUnits.remove(unitId), 1.8);
     }
 

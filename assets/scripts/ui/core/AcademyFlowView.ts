@@ -81,6 +81,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.enroll.confirm": "入學",
     "ui.academy.flow.enroll.bias": "課程偏向：{0}",
     "ui.academy.flow.enroll.bias_none": "課程偏向：不偏向",
+    "ui.academy.flow.enroll.loading": "學府資料讀取中，請稍候…",
     "ui.academy.flow.enroll.ami_hint": "阿米：選好少主和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。",
     "ui.academy.flow.enroll.done": "{0} 進入{1}，36 回合修業開始",
     "ui.academy.flow.enroll.err.no_child": "請先選擇子嗣",
