@@ -893,7 +893,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     // ── 修業 ────────────────────────────────────────────
 
     private _snapshot(): AcademyStateSnapshot | null {
-        return this._store.read()?.committed ?? null;
+        // 唯讀參照（不深拷貝）：呼叫端只讀、不改寫；要改寫的路徑自己用 read()
+        return this._store.peek()?.committed ?? null;
     }
 
     private _modeOf(snap: Readonly<AcademyStateSnapshot>): AcademySessionMode {
@@ -1840,13 +1841,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 新手按鈕高亮：目前該框哪顆按鈕（PROG-2-11725）；舊存檔 onboardingDone 缺值視為全部完成，不打擾 */
     private _onboardingHint(snap: Readonly<AcademyStateSnapshot>): AcademyOnboardingHint | null {
         if (this._mode !== 'idle') return null;
-        const record = this._store.read();
+        const record = this._store.peek();
         if (!record) return null;
         // 提示滿 hintMaxTurns 回合還沒照做就視為看過（寫進 onboardingDone，重開遊戲也不再催）
         for (const [stepId, first] of Object.entries(this._hintFirstTurn)) {
             if (isOnboardingHintExpired(first, snap.currentTurn)) this._markOnboarding(stepId);
         }
-        const fresh = this._store.read() ?? record;
+        const fresh = this._store.peek() ?? record;
         const hint = pickOnboardingHint({
             turn: snap.currentTurn,
             snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
