@@ -1,0 +1,197 @@
+/**
+ * AcademyChallengeAffix — 挑戰詞綴（純函式，不依賴 cc，未接畫面，feature flag 預設關閉）。
+ *
+ * 玩家開局自選最多 N 個限制，結業達標評級後換收集獎勵（稱號、圖鑑頁），不送數值強度。
+ * 資料：academy-challenge-affixes.json（與輪替詞綴的 academy-affixes.json 分開，本模組只讀後者的效果定義與點數權重）。
+ * 旗標關閉：所有查詢回傳空結果，呼叫端不用另外判斷。
+ */
+import challengeJson from '../../../../resources/data/academy-challenge-affixes.json';
+import { ACADEMY_AFFIX_CONFIG, combineAffixEffects, type AffixEffect, type AffixEffectType, type AffixTotals } from './AcademyAffix';
+
+export interface ChallengeReward {
+    readonly titleKey: string;
+    readonly collectionPageId: string;
+}
+
+export interface ChallengeAffix {
+    readonly id: string;
+    readonly nameKey: string;
+    readonly descKey: string;
+    readonly effects: readonly AffixEffect[];
+    readonly conflicts: readonly string[];
+    /** 淨點數（十分之一點），必須 <= 0 */
+    readonly netTenths: number;
+    readonly reward: ChallengeReward;
+}
+
+export interface ChallengeAffixConfig {
+    readonly enabled: boolean;
+    readonly maxSelectCount: number;
+    readonly minClearGrade: string;
+    readonly fullSet: ChallengeReward;
+    readonly affixes: readonly ChallengeAffix[];
+}
+
+export interface ChallengeSelectionCheck {
+    readonly ok: boolean;
+    readonly reason: 'ok' | 'disabled' | 'unknown' | 'duplicate' | 'tooMany' | 'conflict';
+    readonly detail?: string;
+}
+
+export interface ChallengeClearResult {
+    readonly cleared: boolean;
+    /** 本次新解鎖的稱號 key（已擁有的不重複給） */
+    readonly newTitleKeys: readonly string[];
+    readonly newCollectionPageIds: readonly string[];
+}
+
+const GRADE_RANK: Readonly<Record<string, number>> = { C: 0, B: 1, A: 2, S: 3 };
+const EFFECT_TYPES: readonly AffixEffectType[] = [
+    'courseGainPct', 'fatigueGainPct', 'injuryRatePct', 'factorStarBonus',
+    'supportDisabled', 'summerBiasPct', 'restRecoveryPct', 'gambleSuccessPct',
+];
+
+function fail(msg: string): never {
+    throw new Error(`academy challenge affix: ${msg}`);
+}
+
+function str(v: unknown, what: string): string {
+    if (typeof v !== 'string' || v.length === 0) fail(`${what} must be a non-empty string`);
+    return v;
+}
+
+/** 解析並驗證；淨點數 > 0、衝突不對稱、獎勵重複一律丟錯。 */
+export function parseChallengeAffixConfig(raw: unknown): ChallengeAffixConfig {
+    const r = raw as Record<string, unknown>;
+    if (typeof r !== 'object' || r === null) fail('config missing');
+    if (typeof r.enabled !== 'boolean') fail('enabled must be boolean');
+    const max = r.maxSelectCount;
+    if (typeof max !== 'number' || !Number.isInteger(max) || max < 1) fail('maxSelectCount must be a positive integer');
+    const minClearGrade = str(r.minClearGrade, 'minClearGrade');
+    if (!(minClearGrade in GRADE_RANK)) fail(`minClearGrade "${minClearGrade}" invalid`);
+    if (!Array.isArray(r.affixes) || r.affixes.length < 4 || r.affixes.length > 6) fail('affixes must have 4 to 6 entries');
+    const weights = ACADEMY_AFFIX_CONFIG.pointWeightTenths;
+    const seen = new Set<string>();
+    const titles = new Set<string>();
+    const pages = new Set<string>();
+    const affixes: ChallengeAffix[] = (r.affixes as Array<Record<string, unknown>>).map((a) => {
+        const id = str(a.id, 'affix.id');
+        if (seen.has(id)) fail(`duplicate id "${id}"`);
+        seen.add(id);
+        if (ACADEMY_AFFIX_CONFIG.affixes.some((x) => x.id === id)) fail(`${id} collides with academy-affixes.json`);
+        if (!Array.isArray(a.effects) || a.effects.length === 0) fail(`${id}.effects must be non-empty`);
+        let net = 0;
+        const effects = (a.effects as Array<Record<string, unknown>>).map((e) => {
+            if (!EFFECT_TYPES.includes(e.type as AffixEffectType)) fail(`${id} unknown effect "${String(e.type)}"`);
+            if (typeof e.value !== 'number' || !Number.isInteger(e.value) || e.value === 0) fail(`${id} effect value invalid`);
+            net += weights[e.type as AffixEffectType] * e.value;
+            return { type: e.type as AffixEffectType, target: e.target as AffixEffect['target'], value: e.value };
+        });
+        if (net > 0) fail(`${id} net points must be <= 0, got ${net}`);
+        const rw = a.reward as Record<string, unknown>;
+        const reward = { titleKey: str(rw?.titleKey, `${id}.reward.titleKey`), collectionPageId: str(rw?.collectionPageId, `${id}.reward.collectionPageId`) };
+        if (titles.has(reward.titleKey) || pages.has(reward.collectionPageId)) fail(`${id} reward duplicates another affix`);
+        titles.add(reward.titleKey);
+        pages.add(reward.collectionPageId);
+        return {
+            id, nameKey: str(a.nameKey, `${id}.nameKey`), descKey: str(a.descKey, `${id}.descKey`),
+            effects, conflicts: Array.isArray(a.conflicts) ? (a.conflicts as string[]) : [], netTenths: net, reward,
+        };
+    });
+    const byId = new Map(affixes.map((x) => [x.id, x]));
+    for (const x of affixes) {
+        for (const c of x.conflicts) {
+            const o = byId.get(c);
+            if (!o) fail(`${x.id} conflicts with unknown "${c}"`);
+            if (!o.conflicts.includes(x.id)) fail(`conflict ${x.id} <-> ${c} must be symmetric`);
+        }
+    }
+    return {
+        enabled: r.enabled, maxSelectCount: max, minClearGrade,
+        fullSet: { titleKey: str(r.fullSetTitleKey, 'fullSetTitleKey'), collectionPageId: str(r.fullSetCollectionPageId, 'fullSetCollectionPageId') },
+        affixes,
+    };
+}
+
+export const CHALLENGE_AFFIX_CONFIG: ChallengeAffixConfig = parseChallengeAffixConfig(challengeJson);
+
+/** feature flag：預設 false */
+export function isChallengeAffixEnabled(config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG): boolean {
+    return config.enabled;
+}
+
+/** 開局可選清單；旗標關閉回空陣列。 */
+export function listChallengeChoices(config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG): readonly ChallengeAffix[] {
+    return config.enabled ? config.affixes : [];
+}
+
+/** 檢查自選：旗標開、存在、不重複、不超量、不衝突。空選擇永遠合法（但旗標關閉時只能是空）。 */
+export function checkChallengeChoice(
+    ids: readonly string[],
+    config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
+): ChallengeSelectionCheck {
+    if (ids.length === 0) return { ok: true, reason: 'ok' };
+    if (!config.enabled) return { ok: false, reason: 'disabled' };
+    if (ids.length > config.maxSelectCount) return { ok: false, reason: 'tooMany' };
+    const seen = new Set<string>();
+    for (const id of ids) {
+        if (!config.affixes.some((a) => a.id === id)) return { ok: false, reason: 'unknown', detail: id };
+        if (seen.has(id)) return { ok: false, reason: 'duplicate', detail: id };
+        seen.add(id);
+    }
+    for (const id of ids) {
+        const a = config.affixes.find((x) => x.id === id) as ChallengeAffix;
+        const hit = a.conflicts.find((c) => seen.has(c));
+        if (hit) return { ok: false, reason: 'conflict', detail: `${id}<->${hit}` };
+    }
+    return { ok: true, reason: 'ok' };
+}
+
+/** 選定詞綴的效果加總（交給呼叫端套用）；選擇不合法丟錯。 */
+export function challengeTotals(
+    ids: readonly string[],
+    config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
+): AffixTotals {
+    const chk = checkChallengeChoice(ids, config);
+    if (!chk.ok) fail(`invalid selection (${chk.reason}${chk.detail ? `: ${chk.detail}` : ''})`);
+    const pick = config.affixes.filter((a) => ids.includes(a.id));
+    return combineAffixEffects(
+        pick.map((a) => a.id),
+        { ...ACADEMY_AFFIX_CONFIG, affixes: pick.map((a) => ({ ...a, kind: 'challenge' as const, effects: a.effects })) },
+    );
+}
+
+/** 預告：這組選擇通關後可拿的獎勵（不含已擁有判斷）。 */
+export function previewChallengeRewards(
+    ids: readonly string[],
+    config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
+): readonly ChallengeReward[] {
+    if (!config.enabled) return [];
+    return config.affixes.filter((a) => ids.includes(a.id)).map((a) => a.reward);
+}
+
+/**
+ * 結業結算。評級達 minClearGrade 才算通關；每個詞綴獎勵只發一次（owned 為已擁有的稱號 key 與圖鑑頁 id）。
+ * 累積通關過的詞綴湊滿全套，額外發全套稱號與圖鑑頁（clearedBefore 為先前已通關的詞綴 id）。
+ */
+export function evaluateChallengeClear(
+    ids: readonly string[],
+    grade: string,
+    owned: { readonly titleKeys: readonly string[]; readonly collectionPageIds: readonly string[] },
+    clearedBefore: readonly string[] = [],
+    config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
+): ChallengeClearResult {
+    const none: ChallengeClearResult = { cleared: false, newTitleKeys: [], newCollectionPageIds: [] };
+    if (!config.enabled || ids.length === 0) return none;
+    if ((GRADE_RANK[grade] ?? -1) < GRADE_RANK[config.minClearGrade]) return none;
+    const titles: string[] = [];
+    const pages: string[] = [];
+    const give = (r: ChallengeReward): void => {
+        if (!owned.titleKeys.includes(r.titleKey) && !titles.includes(r.titleKey)) titles.push(r.titleKey);
+        if (!owned.collectionPageIds.includes(r.collectionPageId) && !pages.includes(r.collectionPageId)) pages.push(r.collectionPageId);
+    };
+    for (const a of config.affixes) if (ids.includes(a.id)) give(a.reward);
+    const all = new Set([...clearedBefore, ...ids]);
+    if (config.affixes.every((a) => all.has(a.id))) give(config.fullSet);
+    return { cleared: true, newTitleKeys: titles, newCollectionPageIds: pages };
+}

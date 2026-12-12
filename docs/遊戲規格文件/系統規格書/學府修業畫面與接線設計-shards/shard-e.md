@@ -28,7 +28,7 @@
 | 學府功能 | 底層框架 | 差異欄位（只寫這些） |
 | --- | --- | --- |
 | 36 回合修業主流程（開始、每回合、結業）；入學、暫離、退學 | **任務** | 一個「學府修業」任務實例：`taskKind=academy`、`academyId`、`totalSteps=36`、`stepActions=[TRAIN,REST,GIMMICK_INTERACT,RESOLVE_INTERRUPT]`、`gates`（第 12、24 回合開始前與第 36 回合結算後的步驟閘門）、`pause=true`（暫離）、`abandon=false`（第一版，Q6）、`seedRef`（由 adapter 簽發）、`settle=graduation`。進度＝`currentTurn`，結算＝結業 |
-| 訓練增益、休息回精力、特化 Bias、控制模式效率、精力上限、先祖傳承加成 | **技能**（培育類） | `domain=nurture`、`statBiasPct`（`ACADEMY_STAT_BIAS_PCT`）、`controlEfficiencyPct`（100／95／70）、`energyMax`、`trainCost=15`、`restGain=30`、`legacyStatBonusPct`（來源標籤 `bloodline`）；全部是技能 base 的 modifier，不新增獨立屬性系統 |
+| 訓練增益、休息回精力、特化 Bias、控制模式效率、精力上限、先祖傳承加成 | **技能**（培育類） | `domain=nurture`、`statBiasPct`（`ACADEMY_STAT_BIAS_PCT`）、`controlEfficiencyPct`（100／95／70）、`energyMax`、`trainCost=20-30`、`restGain=47-71`（隨機範圍，見 academy-growth-rules.json）、`legacyStatBonusPct`（來源標籤 `bloodline`）；全部是技能 base 的 modifier，不新增獨立屬性系統 |
 | 期中方針（強項深耕、補強均衡、養精蓄銳） | **技能**（持續到結業的 modifier）＋ **劇情**（三選一） | `modifierId=policy:STRENGTH｜BALANCE｜NOURISH`、`durationUntil=graduation`；選項文案走劇情 `choices[]` |
 | 打斷事件（期中、弱冠、共鳴、結業確認） | **劇情**（演出）＋ **任務**（步驟閘門） | 劇情：`storyId=academy.interrupt.<kind>`、`speaker`、`choices[]`（選項 id 即 `selectedOptionId`）、`presentation=popup`、`cancelable=false`。任務：`gate.blocksUntilResolved=true`（引擎在 `pendingInterrupt` 期間只收 `RESOLVE_INTERRUPT`）。四種彈窗共用同一組節點，劇情 base 只供資料 |
 | 弱冠戰法三選一的候選池 | **獎勵**（候選池）＋ **技能**（學得） | 獎勵：`poolId=academy.rite.<academyId>`、`pick=3`、`weight`、`pityRule`（先祖門風特質種子 60% 插最前）；技能：`learn` 寫進 `learnedTactics` |
