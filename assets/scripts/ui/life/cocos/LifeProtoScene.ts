@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, sys, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
@@ -25,6 +25,7 @@ import profileJson from '../../../../resources/data/life-profile.json';
 import factorsJson from '../../../../resources/data/life-factors.json';
 import scenesJson from '../../../../resources/data/life-scenes.json';
 import rosterJson from '../../../../resources/data/life-roster.json';
+import { LIFE_GENERAL_PREFS } from '../../../core/life/GeneralPrefsLoader';
 import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
 import type { ActorHandle, QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
@@ -50,6 +51,7 @@ import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
 import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
+import { actorChatKey, pickActorHeadPath } from '../LifeActorHead';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
@@ -336,6 +338,7 @@ export class LifeProtoScene extends Component {
             roster: this.opts.roster
                 ? { schema: 'life-roster.v1', includeKinds: ['retainer', 'visitor'], generals: this.opts.roster.lifeRoster }
                 : rosterJson as unknown as LifeData['roster'],
+            prefs: LIFE_GENERAL_PREFS,
         }, cfg.venues);
         this.states = defaultStatesFromRoster(this.lifeData);
         this.quarter = cfg.clock.startQuarter;
@@ -584,6 +587,7 @@ export class LifeProtoScene extends Component {
                 id, index: i, view, handle, symId, walker: createWalker(0, 0), sceneId: '', cellIndex: 0,
                 activity: null, arrived: true, clip: 'idle', dir: 1,
             });
+            this.applyActorHead(this.actors[this.actors.length - 1]);
         });
         // 兩人聊天符號：最多每個場景一個，預留池（想同時有幾組由人數決定）
         this.maxPairs = Math.floor(this.actors.length / 2);
@@ -763,13 +767,14 @@ export class LifeProtoScene extends Component {
     private onStreetTap(e: EventTouch): void {
         const visit = this.opts.visit;
         const hud = this.hud;
-        if (!visit || !hud || visit.phase !== 'searching') return;
         const ui = this.node.getComponent(UITransform);
         if (!ui) return;
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x, local.y);
         if (!hit) return;
+        // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
+        if (!visit || !hud || visit.phase !== 'searching') { this.chatBubble(hit); return; }
         const name = this.nameOf(hit.id);
         const res = visit.markFound(hit.id);
         if (!res.newlyFound) {
@@ -782,6 +787,33 @@ export class LifeProtoScene extends Component {
         this.flashActor(hit);
         saveStreetFirstVisit(visit);
         if (res.completed) this.onVisitCompleted(visit, hud);
+    }
+
+    private readonly chatTaps = new Map<string, number>();
+    private readonly headTextures: Texture2D[] = [];
+
+    /** 點 Q 頭：閃一下高亮並跳台詞（走既有提示泡泡） */
+    private chatBubble(a: Actor): void {
+        const n = this.chatTaps.get(a.id) ?? 0;
+        this.chatTaps.set(a.id, n + 1);
+        this.flashActor(a);
+        services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${this.t(actorChatKey(a.id, n))}`, duration: 2.5 });
+    }
+
+    /** 換上真實 Q 頭／立繪頭像；兩者都缺就保留通用 Q 頭（彩色方塊臉），不略過 */
+    private applyActorHead(a: Actor): void {
+        const path = pickActorHeadPath(this.realIdOfActor(a.id), (p) => resources.getInfoWithPath(p, Texture2D) !== null);
+        if (!path) return;
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex) return;
+            if (!this.isValid || !a.view.root.isValid) return;
+            tex.addRef();
+            this.headTextures.push(tex);
+            const f = new SpriteFrame();
+            f.texture = tex;
+            const h = this.layout.headH;
+            a.view.setAvatar(f, h, h * 0.18, new Color(90, 70, 60, 255), { scale: 1, dy: 0 });
+        });
     }
 
     private flashActor(a: Actor): void {
@@ -985,7 +1017,7 @@ export class LifeProtoScene extends Component {
         });
         this.symbols.system.setFocus(0, 0, w);
         if (!first) {
-            for (const a of this.actors) a.view.setup(hexToColor(this.cfg.headColors[a.index % this.cfg.headColors.length]), L.headH);
+            for (const a of this.actors) { a.view.setup(hexToColor(this.cfg.headColors[a.index % this.cfg.headColors.length]), L.headH); this.applyActorHead(a); }
         }
         // 全屏蓋板
         placeBox(this.placeholder, -w / 2, -h / 2, w, h);
@@ -1590,6 +1622,8 @@ export class LifeProtoScene extends Component {
 
     public onDestroy(): void {
         this.releaseSceneArt();
+        for (const tex of this.headTextures) tex.decRef();
+        this.headTextures.length = 0;
         const g = globalThis as Record<string, unknown>;
         if (g['__lifeProto'] && (g['__lifeProto'] as { scene?: unknown }).scene === this) delete g['__lifeProto'];
         for (const a of this.actors) {

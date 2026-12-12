@@ -1,12 +1,13 @@
 ---
 id: PROG-2-12044
 title: 泡茶茶葉擴充為 12 種＋武將喝茶評語（tea-data）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
 started_at: 2026-12-12T16:23:00+08:00
 doc_id: pending
+notes: "2026-12-12 | 狀態: done | 結果: 功能 PR #4224 已合併（feat(tea): 泡茶茶葉擴充為 12 種＋武將喝茶評語）"
 ---
 
 # PROG-2-12044 泡茶茶葉擴充為 12 種＋武將喝茶評語

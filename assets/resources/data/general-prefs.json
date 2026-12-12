@@ -199,11 +199,11 @@
     "bu_lian_shi": {
       "likes": [
         "tag_tea",
-        "tag_cloth",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "home_garden",
@@ -260,10 +260,10 @@
       "likes": [
         "tag_book",
         "tag_document",
-        "tag_tea"
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_library",
@@ -290,10 +290,10 @@
       "likes": [
         "tag_tea",
         "tag_poetry",
-        "tag_cloth"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_horse"
       ],
       "places": [
         "home_garden",
@@ -408,11 +408,11 @@
     "chen_dao": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_document",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_cloth"
       ],
       "places": [
         "mil_barracks",
@@ -423,11 +423,11 @@
     "chen_qun": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_feather_fan",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_hall",
@@ -439,10 +439,10 @@
       "likes": [
         "tag_document",
         "tag_book",
-        "tag_tea"
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_hall",
@@ -482,10 +482,10 @@
       "likes": [
         "tag_book",
         "tag_document",
-        "tag_tea"
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_library",
@@ -511,11 +511,11 @@
     "cheng_yu": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_horse",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_office",
@@ -571,11 +571,11 @@
     "dian_wei": {
       "likes": [
         "tag_meat",
-        "tag_wine",
-        "tag_weapon"
+        "tag_horse",
+        "tag_document"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_barracks",
@@ -589,7 +589,7 @@
         "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_cloth"
       ],
       "places": [
         "mil_range",
@@ -629,11 +629,11 @@
     "dong_yun": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_weapon",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_office",
@@ -673,11 +673,11 @@
     "du_qiong": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_music",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "out_forest",
@@ -688,10 +688,10 @@
     "e_huan": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_meat"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -717,11 +717,11 @@
     "fan_shi": {
       "likes": [
         "tag_tea",
-        "tag_cloth",
-        "tag_poetry"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_horse"
       ],
       "places": [
         "home_garden",
@@ -732,11 +732,11 @@
     "fei_guan": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_weapon",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_library",
@@ -761,11 +761,11 @@
     "fei_yi": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_book"
+        "tag_wine",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_office",
@@ -776,11 +776,11 @@
     "fu_shou": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_document",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_arena",
@@ -791,11 +791,11 @@
     "fu_tong": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_music",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_range",
@@ -806,11 +806,11 @@
     "gan_ning": {
       "likes": [
         "tag_wine",
-        "tag_weapon",
-        "tag_horse"
+        "tag_horse",
+        "tag_weapon"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_gambling"
       ],
       "places": [
         "mil_arena",
@@ -821,11 +821,11 @@
     "gan_shi": {
       "likes": [
         "tag_tea",
-        "tag_cloth",
-        "tag_music"
+        "tag_poetry",
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_meat"
       ],
       "places": [
         "home_nursery",
@@ -836,11 +836,11 @@
     "gao_gan": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_document"
+        "tag_music",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "mil_barracks",
@@ -851,10 +851,10 @@
     "gao_lan": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_gambling"
       ],
       "places": [
         "mil_barracks",
@@ -865,10 +865,10 @@
     "gongsun_yuan": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_gambling"
       ],
       "places": [
         "mil_range",
@@ -880,10 +880,10 @@
       "likes": [
         "tag_horse",
         "tag_weapon",
-        "tag_meat"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_gambling"
       ],
       "places": [
         "mil_range",
@@ -894,10 +894,10 @@
     "gou_fu": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -923,11 +923,11 @@
     "guan_ning": {
       "likes": [
         "tag_book",
-        "tag_tea",
+        "tag_poetry",
         "tag_document"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_library",
@@ -938,11 +938,11 @@
     "guan_suo": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_poetry",
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_tea"
       ],
       "places": [
         "mil_range",
@@ -953,10 +953,10 @@
     "guan_xing": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -967,10 +967,10 @@
     "guan_yin_ping": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_book"
       ],
       "places": [
         "mil_arena",
@@ -1010,11 +1010,11 @@
     "guo_nu_wang": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_book"
+        "tag_cloth",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_office",
@@ -1026,10 +1026,10 @@
       "likes": [
         "tag_document",
         "tag_book",
-        "tag_tea"
+        "tag_food"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_library",
@@ -1087,7 +1087,7 @@
         "tag_tea"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_office",
@@ -1098,10 +1098,10 @@
     "he_qi": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "mil_barracks",
@@ -1115,7 +1115,7 @@
         "tag_horse"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_barracks",
@@ -1126,11 +1126,11 @@
     "hua_man": {
       "likes": [
         "tag_horse",
-        "tag_weapon",
-        "tag_meat"
+        "tag_tea",
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "out_forest",
@@ -1156,11 +1156,11 @@
     "hua_xin": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_book"
+        "tag_book",
+        "tag_tea"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_hall",
@@ -1187,7 +1187,7 @@
       "likes": [
         "tag_document",
         "tag_book",
-        "tag_tea"
+        "tag_poetry"
       ],
       "dislikes": [
         "tag_gambling"
@@ -1201,11 +1201,11 @@
     "huang_yue_ying": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_library",
@@ -1216,11 +1216,11 @@
     "huang_zhong": {
       "likes": [
         "tag_horse",
-        "tag_wine",
+        "tag_meat",
         "tag_weapon"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -1231,11 +1231,11 @@
     "huo_yi": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_meat",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_barracks",
@@ -1276,11 +1276,11 @@
     "jiang_wan": {
       "likes": [
         "tag_book",
-        "tag_tea",
-        "tag_document"
+        "tag_feather_fan",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_food"
       ],
       "places": [
         "gov_library",
@@ -1306,11 +1306,11 @@
     "jin_huan_san_jie": {
       "likes": [
         "tag_meat",
-        "tag_weapon",
-        "tag_horse"
+        "tag_horse",
+        "tag_food"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "out_forest",
@@ -1321,11 +1321,11 @@
     "jin_xuan": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_food",
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -1350,11 +1350,11 @@
     "ke_bi_neng": {
       "likes": [
         "tag_horse",
-        "tag_weapon",
-        "tag_meat"
+        "tag_music",
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -1365,11 +1365,11 @@
     "kong_rong": {
       "likes": [
         "tag_book",
-        "tag_poetry",
-        "tag_tea"
+        "tag_feather_fan",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_toy"
       ],
       "places": [
         "gov_library",
@@ -1380,7 +1380,7 @@
     "le_jin": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_book"
       ],
       "dislikes": [
         "tag_gambling"
@@ -1394,11 +1394,11 @@
     "li_dian": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_music",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_library",
@@ -1409,10 +1409,10 @@
     "li_hui": {
       "likes": [
         "tag_horse",
-        "tag_weapon"
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -1423,10 +1423,10 @@
     "li_yan": {
       "likes": [
         "tag_document",
-        "tag_book"
+        "tag_weapon"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_office",
@@ -1437,11 +1437,11 @@
     "liao_hua": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_wine",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_barracks",
@@ -1452,11 +1452,11 @@
     "liao_li": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_horse",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_library",
@@ -1482,11 +1482,11 @@
     "liu_ba": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_wine",
+        "tag_document"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -1500,7 +1500,7 @@
         "tag_horse"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_material"
       ],
       "places": [
         "mil_barracks",
@@ -1511,11 +1511,11 @@
     "liu_biao": {
       "likes": [
         "tag_book",
-        "tag_tea",
-        "tag_poetry"
+        "tag_music",
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_gambling"
       ],
       "places": [
         "gov_library",
@@ -1526,10 +1526,10 @@
     "liu_chen": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_document"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "mil_barracks",
@@ -1540,10 +1540,10 @@
     "liu_du": {
       "likes": [
         "tag_tea",
-        "tag_document"
+        "tag_weapon"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_office",
@@ -1555,10 +1555,10 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_document"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_material"
       ],
       "places": [
         "mil_arena",
@@ -1569,10 +1569,10 @@
     "liu_yan": {
       "likes": [
         "tag_document",
-        "tag_tea"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_hall",
@@ -1583,11 +1583,11 @@
     "liu_ye": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_tea",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_library",
@@ -1598,11 +1598,11 @@
     "liu_zhang": {
       "likes": [
         "tag_book",
-        "tag_tea",
-        "tag_poetry"
+        "tag_weapon",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_craft"
       ],
       "places": [
         "gov_library",
@@ -1613,10 +1613,10 @@
     "lu_kang": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "mil_range",
@@ -1627,8 +1627,8 @@
     "lu_ling_qi": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_food",
+        "tag_cloth"
       ],
       "dislikes": [
         "tag_document"
@@ -1642,11 +1642,11 @@
     "lu_meng": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_poetry",
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_library",
@@ -1657,11 +1657,11 @@
     "lu_su": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_tea",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_library",
@@ -1672,11 +1672,11 @@
     "lu_xun": {
       "likes": [
         "tag_book",
-        "tag_tea",
-        "tag_poetry"
+        "tag_document",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_wine"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -1687,11 +1687,11 @@
     "lu_yin": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_poetry",
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_cloth"
       ],
       "places": [
         "gov_library",
@@ -1702,11 +1702,11 @@
     "luo_xian": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_poetry",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -1717,11 +1717,11 @@
     "lv_dai": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_poetry",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_material"
       ],
       "places": [
         "mil_barracks",
@@ -1732,10 +1732,10 @@
     "lv_fan": {
       "likes": [
         "tag_document",
-        "tag_book"
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_office",
@@ -1746,11 +1746,11 @@
     "lv_kai": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_feather_fan",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -1777,10 +1777,10 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_cloth"
       ],
       "places": [
         "mil_range",
@@ -1791,11 +1791,11 @@
     "ma_liang": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_wine",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_library",
@@ -1806,11 +1806,11 @@
     "ma_teng": {
       "likes": [
         "tag_horse",
-        "tag_weapon",
+        "tag_poetry",
         "tag_meat"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_gambling"
       ],
       "places": [
         "mil_range",
@@ -1821,8 +1821,8 @@
     "ma_yun_lu": {
       "likes": [
         "tag_horse",
-        "tag_weapon",
-        "tag_meat"
+        "tag_music",
+        "tag_wine"
       ],
       "dislikes": [
         "tag_document"
@@ -1836,10 +1836,10 @@
     "ma_zhong": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_music"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_gambling"
       ],
       "places": [
         "mil_barracks",
@@ -1850,7 +1850,7 @@
     "man_chong": {
       "likes": [
         "tag_document",
-        "tag_book"
+        "tag_meat"
       ],
       "dislikes": [
         "tag_gambling"
@@ -1864,8 +1864,8 @@
     "mao_jie": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_meat",
+        "tag_poetry"
       ],
       "dislikes": [
         "tag_gambling"
@@ -1925,7 +1925,7 @@
       "likes": [
         "tag_tea",
         "tag_cloth",
-        "tag_music"
+        "tag_book"
       ],
       "dislikes": [
         "tag_weapon"
@@ -1954,10 +1954,10 @@
     "mu_lu_da_wang": {
       "likes": [
         "tag_weapon",
-        "tag_meat"
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_arena",
@@ -1968,10 +1968,10 @@
     "pan_jun": {
       "likes": [
         "tag_document",
-        "tag_book"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_wine"
+        "tag_food"
       ],
       "places": [
         "gov_library",
@@ -1982,10 +1982,10 @@
     "pan_zhang": {
       "likes": [
         "tag_horse",
-        "tag_weapon"
+        "tag_meat"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_cloth"
       ],
       "places": [
         "mil_range",
@@ -1996,11 +1996,11 @@
     "pang_de": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_book",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_gambling"
       ],
       "places": [
         "mil_arena",
@@ -2026,10 +2026,10 @@
     "peng_yang": {
       "likes": [
         "tag_document",
-        "tag_tea"
+        "tag_craft"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_cloth"
       ],
       "places": [
         "gov_library",
@@ -2055,11 +2055,11 @@
     "quan_cong": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_book"
+        "tag_weapon",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_office",
@@ -2070,11 +2070,11 @@
     "sha_mo_ke": {
       "likes": [
         "tag_weapon",
-        "tag_meat",
-        "tag_horse"
+        "tag_wine",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -2085,11 +2085,11 @@
     "shen_pei": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_music",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_office",
@@ -2100,8 +2100,8 @@
     "sima_shi": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_book"
+        "tag_weapon",
+        "tag_poetry"
       ],
       "dislikes": [
         "tag_gambling"
@@ -2130,8 +2130,8 @@
     "sima_zhao": {
       "likes": [
         "tag_document",
-        "tag_horse",
-        "tag_tea"
+        "tag_wine",
+        "tag_music"
       ],
       "dislikes": [
         "tag_gambling"
@@ -2160,11 +2160,11 @@
     "sun_hao": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_wine",
+        "tag_document"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -2175,10 +2175,10 @@
     "sun_huan": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "mil_barracks",
@@ -2189,11 +2189,11 @@
     "sun_jian": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_wine",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_craft"
       ],
       "places": [
         "mil_range",
@@ -2204,7 +2204,7 @@
     "sun_jun": {
       "likes": [
         "tag_document",
-        "tag_horse"
+        "tag_poetry"
       ],
       "dislikes": [
         "tag_gambling"
@@ -2218,11 +2218,11 @@
     "sun_li": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_book",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_craft"
       ],
       "places": [
         "mil_arena",
@@ -2248,11 +2248,11 @@
     "sun_lu_yu": {
       "likes": [
         "tag_tea",
-        "tag_poetry",
-        "tag_cloth"
+        "tag_cloth",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "home_garden",
@@ -2263,11 +2263,11 @@
     "sun_qian": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_book"
+        "tag_food",
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_office",
@@ -2308,10 +2308,10 @@
     "sun_shao": {
       "likes": [
         "tag_document",
-        "tag_tea"
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_hall",
@@ -2322,8 +2322,8 @@
     "sun_sheng": {
       "likes": [
         "tag_book",
-        "tag_tea",
-        "tag_document"
+        "tag_wine",
+        "tag_feather_fan"
       ],
       "dislikes": [
         "tag_gambling"
@@ -2337,11 +2337,11 @@
     "sun_yi": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_feather_fan",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_craft"
       ],
       "places": [
         "mil_arena",
@@ -2352,10 +2352,10 @@
     "taishi_ci": {
       "likes": [
         "tag_horse",
-        "tag_weapon"
+        "tag_tea"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -2366,11 +2366,11 @@
     "tao_qian": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_cloth"
+        "tag_horse",
+        "tag_weapon"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_hall",
@@ -2381,7 +2381,7 @@
     "tian_chou": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_poetry"
       ],
       "dislikes": [
         "tag_gambling"
@@ -2395,11 +2395,11 @@
     "tian_feng": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_horse",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_library",
@@ -2410,11 +2410,11 @@
     "wang_hun": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_meat",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_boat"
       ],
       "places": [
         "mil_range",
@@ -2426,10 +2426,10 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_document"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "mil_arena",
@@ -2455,10 +2455,10 @@
     "wang_ping": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_cloth"
       ],
       "places": [
         "mil_range",
@@ -2472,7 +2472,7 @@
         "tag_horse"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_craft"
       ],
       "places": [
         "mil_arena",
@@ -2483,11 +2483,11 @@
     "wang_yi": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_horse",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_library",
@@ -2498,11 +2498,11 @@
     "wang_yuan_ji": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_music",
+        "tag_craft"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -2514,10 +2514,10 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "mil_range",
@@ -2528,11 +2528,11 @@
     "wei_zhao": {
       "likes": [
         "tag_book",
-        "tag_document",
+        "tag_poetry",
         "tag_tea"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -2544,10 +2544,10 @@
       "likes": [
         "tag_weapon",
         "tag_meat",
-        "tag_horse"
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_arena",
@@ -2558,10 +2558,10 @@
     "wen_pin": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_meat"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "mil_barracks",
@@ -2572,11 +2572,11 @@
     "wen_qin": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_food",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -2587,11 +2587,11 @@
     "wu_ban": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
+        "tag_book",
         "tag_meat"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_craft"
       ],
       "places": [
         "mil_range",
@@ -2603,10 +2603,10 @@
       "likes": [
         "tag_tea",
         "tag_cloth",
-        "tag_music"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_boat"
       ],
       "places": [
         "home_garden",
@@ -2617,11 +2617,11 @@
     "wu_tugu": {
       "likes": [
         "tag_meat",
-        "tag_weapon",
-        "tag_horse"
+        "tag_book",
+        "tag_weapon"
       ],
       "dislikes": [
-        "tag_tea"
+        "tag_document"
       ],
       "places": [
         "out_forest",
@@ -2632,11 +2632,11 @@
     "xi_zhi_cai": {
       "likes": [
         "tag_book",
-        "tag_tea",
-        "tag_document"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_gambling"
       ],
       "places": [
         "gov_library",
@@ -2648,10 +2648,10 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_barracks",
@@ -2662,7 +2662,7 @@
     "xiahou_ling_nv": {
       "likes": [
         "tag_book",
-        "tag_poetry",
+        "tag_cloth",
         "tag_tea"
       ],
       "dislikes": [
@@ -2692,10 +2692,10 @@
     "xiahou_yuan": {
       "likes": [
         "tag_horse",
-        "tag_weapon"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -2706,8 +2706,8 @@
     "xiao_qiao": {
       "likes": [
         "tag_music",
-        "tag_tea",
-        "tag_cloth"
+        "tag_poetry",
+        "tag_document"
       ],
       "dislikes": [
         "tag_weapon"
@@ -2721,11 +2721,11 @@
     "xin_xian_ying": {
       "likes": [
         "tag_book",
-        "tag_tea",
+        "tag_music",
         "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_library",
@@ -2736,11 +2736,11 @@
     "xu_huang": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
+        "tag_poetry",
         "tag_meat"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "mil_range",
@@ -2751,10 +2751,10 @@
     "xu_sheng": {
       "likes": [
         "tag_horse",
-        "tag_weapon"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "out_river",
@@ -2765,11 +2765,11 @@
     "xu_shi": {
       "likes": [
         "tag_tea",
-        "tag_book",
+        "tag_poetry",
         "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_horse"
       ],
       "places": [
         "home_garden",
@@ -2780,11 +2780,11 @@
     "xu_shu": {
       "likes": [
         "tag_book",
-        "tag_poetry",
-        "tag_tea"
+        "tag_meat",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_wine"
+        "tag_toy"
       ],
       "places": [
         "gov_library",
@@ -2796,10 +2796,10 @@
       "likes": [
         "tag_meat",
         "tag_weapon",
-        "tag_horse"
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_barracks",
@@ -2810,11 +2810,11 @@
     "xue_zong": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_food",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -2825,11 +2825,11 @@
     "xun_you": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_tea",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_library",
@@ -2840,8 +2840,8 @@
     "xun_yu": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_book"
+        "tag_poetry",
+        "tag_feather_fan"
       ],
       "dislikes": [
         "tag_gambling"
@@ -2856,10 +2856,10 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_boat"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_tea"
       ],
       "places": [
         "mil_barracks",
@@ -2870,11 +2870,11 @@
     "yang_hui_yu": {
       "likes": [
         "tag_tea",
-        "tag_book",
-        "tag_cloth"
+        "tag_cloth",
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "home_garden",
@@ -2885,11 +2885,11 @@
     "yang_yi": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_poetry",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_office",
@@ -2900,11 +2900,11 @@
     "yi_ji": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -2915,11 +2915,11 @@
     "yin_mo": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_material",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_library",
@@ -2930,11 +2930,11 @@
     "yu_fan": {
       "likes": [
         "tag_book",
-        "tag_document",
-        "tag_tea"
+        "tag_poetry",
+        "tag_document"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -2973,10 +2973,10 @@
     "yuan_shang": {
       "likes": [
         "tag_document",
-        "tag_tea"
+        "tag_meat"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_hall",
@@ -3030,10 +3030,10 @@
     "yuan_xi": {
       "likes": [
         "tag_weapon",
-        "tag_document"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "mil_barracks",
@@ -3044,11 +3044,11 @@
     "zhang_bao": {
       "likes": [
         "tag_horse",
-        "tag_weapon",
+        "tag_wine",
         "tag_meat"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_craft"
       ],
       "places": [
         "mil_range",
@@ -3059,10 +3059,10 @@
     "zhang_bao_enemy": {
       "likes": [
         "tag_document",
-        "tag_tea"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_cloth"
       ],
       "places": [
         "edu_temple",
@@ -3073,11 +3073,11 @@
     "zhang_chun_hua": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_cloth"
+        "tag_music",
+        "tag_tea"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_hall",
@@ -3088,11 +3088,11 @@
     "zhang_he": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
+        "tag_feather_fan",
         "tag_document"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "mil_range",
@@ -3118,10 +3118,10 @@
     "zhang_liang_enemy": {
       "likes": [
         "tag_weapon",
-        "tag_meat"
+        "tag_music"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_cloth"
       ],
       "places": [
         "mil_arena",
@@ -3162,10 +3162,10 @@
     "zhang_nan": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_toy"
       ],
       "places": [
         "mil_arena",
@@ -3176,11 +3176,11 @@
     "zhang_xian": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_horse",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_office",
@@ -3191,10 +3191,10 @@
     "zhang_xiu": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_material"
       ],
       "places": [
         "mil_barracks",
@@ -3205,11 +3205,11 @@
     "zhang_yi": {
       "likes": [
         "tag_horse",
-        "tag_weapon",
-        "tag_meat"
+        "tag_feather_fan",
+        "tag_tea"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_cloth"
       ],
       "places": [
         "mil_range",
@@ -3220,11 +3220,11 @@
     "zhang_yi_shu": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_feather_fan",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_toy"
       ],
       "places": [
         "mil_range",
@@ -3235,11 +3235,11 @@
     "zhang_zhao": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_weapon",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_library",
@@ -3250,10 +3250,10 @@
     "zhao_e": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_music"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_document"
       ],
       "places": [
         "mil_range",
@@ -3264,11 +3264,11 @@
     "zhao_fan": {
       "likes": [
         "tag_document",
-        "tag_tea",
-        "tag_horse"
+        "tag_feather_fan",
+        "tag_weapon"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_office",
@@ -3309,11 +3309,11 @@
     "zhou_tai": {
       "likes": [
         "tag_weapon",
-        "tag_meat",
-        "tag_horse"
+        "tag_document",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_craft"
       ],
       "places": [
         "mil_barracks",
@@ -3324,11 +3324,11 @@
     "zhu_bao": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_meat",
+        "tag_food"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_feather_fan"
       ],
       "places": [
         "mil_range",
@@ -3339,10 +3339,10 @@
     "zhu_huan": {
       "likes": [
         "tag_horse",
-        "tag_weapon"
+        "tag_music"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -3354,10 +3354,10 @@
       "likes": [
         "tag_weapon",
         "tag_horse",
-        "tag_meat"
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -3368,10 +3368,10 @@
     "zhu_jun": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_book"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "mil_barracks",
@@ -3382,10 +3382,10 @@
     "zhu_ran": {
       "likes": [
         "tag_document",
-        "tag_horse"
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "mil_range",
@@ -3410,11 +3410,11 @@
     "zhu_rong_furen": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_cloth",
+        "tag_horse"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_meat"
       ],
       "places": [
         "mil_range",
@@ -3425,10 +3425,10 @@
     "zhu_yi": {
       "likes": [
         "tag_weapon",
-        "tag_horse"
+        "tag_wine"
       ],
       "dislikes": [
-        "tag_poetry"
+        "tag_boat"
       ],
       "places": [
         "mil_arena",
@@ -3439,11 +3439,11 @@
     "zhuge_jin": {
       "likes": [
         "tag_document",
-        "tag_book",
+        "tag_poetry",
         "tag_tea"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_office",
@@ -3454,8 +3454,8 @@
     "zhuge_ke": {
       "likes": [
         "tag_document",
-        "tag_book",
-        "tag_tea"
+        "tag_weapon",
+        "tag_feather_fan"
       ],
       "dislikes": [
         "tag_gambling"
@@ -3544,11 +3544,11 @@
     "zhen_jiang": {
       "likes": [
         "tag_cloth",
-        "tag_book",
-        "tag_tea"
+        "tag_music",
+        "tag_poetry"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "home_garden",
@@ -3574,11 +3574,11 @@
     "lai_ying_er": {
       "likes": [
         "tag_music",
-        "tag_wine",
-        "tag_cloth"
+        "tag_feather_fan",
+        "tag_food"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_boat"
       ],
       "places": [
         "home_garden",
@@ -3589,7 +3589,7 @@
     "du_shi": {
       "likes": [
         "tag_cloth",
-        "tag_music",
+        "tag_toy",
         "tag_tea"
       ],
       "dislikes": [
@@ -3604,11 +3604,11 @@
     "tang_ji": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_food",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_hall",
@@ -3620,10 +3620,10 @@
       "likes": [
         "tag_tea",
         "tag_document",
-        "tag_cloth"
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_hall",
@@ -3634,11 +3634,11 @@
     "dong_gui_ren": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_hall",
@@ -3649,11 +3649,11 @@
     "jing_ai_zhang": {
       "likes": [
         "tag_tea",
-        "tag_document",
+        "tag_book",
         "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_hall",
@@ -3664,11 +3664,11 @@
     "hou_zhang_huanghou": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_book",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_horse"
       ],
       "places": [
         "gov_hall",
@@ -3679,11 +3679,11 @@
     "mu_huanghou_wu": {
       "likes": [
         "tag_tea",
-        "tag_document",
+        "tag_music",
         "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_hall",
@@ -3694,11 +3694,11 @@
     "ding_furen": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_music",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_hall",
@@ -3709,11 +3709,11 @@
     "ang_mu_liu_shi": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_book",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_hall",
@@ -3724,8 +3724,8 @@
     "yin_furen": {
       "likes": [
         "tag_cloth",
-        "tag_music",
-        "tag_tea"
+        "tag_book",
+        "tag_poetry"
       ],
       "dislikes": [
         "tag_weapon"
@@ -3739,8 +3739,8 @@
     "mao_huanghou": {
       "likes": [
         "tag_cloth",
-        "tag_music",
-        "tag_tea"
+        "tag_food",
+        "tag_poetry"
       ],
       "dislikes": [
         "tag_weapon"
@@ -3754,11 +3754,11 @@
     "xiahou_hui": {
       "likes": [
         "tag_book",
-        "tag_poetry",
-        "tag_tea"
+        "tag_document",
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_craft"
       ],
       "places": [
         "gov_library",
@@ -3769,11 +3769,11 @@
     "zhang_chang_pu": {
       "likes": [
         "tag_book",
-        "tag_poetry",
-        "tag_tea"
+        "tag_document",
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_horse"
       ],
       "places": [
         "gov_library",
@@ -3784,11 +3784,11 @@
     "xun_cai": {
       "likes": [
         "tag_book",
-        "tag_poetry",
-        "tag_tea"
+        "tag_food",
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_boat"
       ],
       "places": [
         "gov_library",
@@ -3799,11 +3799,11 @@
     "yan_shi": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_food",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_weapon"
       ],
       "places": [
         "gov_hall",
@@ -3814,11 +3814,11 @@
     "liu_furen_yuan": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_hall",
@@ -3829,11 +3829,11 @@
     "feng_shi": {
       "likes": [
         "tag_cloth",
-        "tag_music",
-        "tag_tea"
+        "tag_book",
+        "tag_food"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_horse"
       ],
       "places": [
         "mkt_tailor",
@@ -3845,7 +3845,7 @@
       "likes": [
         "tag_cloth",
         "tag_music",
-        "tag_tea"
+        "tag_book"
       ],
       "dislikes": [
         "tag_weapon"
@@ -3859,11 +3859,11 @@
     "wang_furen_wu": {
       "likes": [
         "tag_tea",
-        "tag_document",
-        "tag_cloth"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_hall",
@@ -3874,11 +3874,11 @@
     "quan_hui_jie": {
       "likes": [
         "tag_tea",
-        "tag_document",
+        "tag_music",
         "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_toy"
       ],
       "places": [
         "gov_hall",
@@ -3889,11 +3889,11 @@
     "teng_fang_lan": {
       "likes": [
         "tag_tea",
-        "tag_document",
+        "tag_food",
         "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_material"
       ],
       "places": [
         "gov_hall",
@@ -3904,11 +3904,11 @@
     "xue_lingyun": {
       "likes": [
         "tag_cloth",
-        "tag_music",
-        "tag_tea"
+        "tag_tea",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_weapon"
+        "tag_horse"
       ],
       "places": [
         "mkt_tailor",
@@ -3919,11 +3919,11 @@
     "zhao_furen_wu": {
       "likes": [
         "tag_book",
-        "tag_poetry",
-        "tag_tea"
+        "tag_music",
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_library",
@@ -3935,10 +3935,10 @@
       "likes": [
         "tag_book",
         "tag_poetry",
-        "tag_tea"
+        "tag_document"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_horse"
       ],
       "places": [
         "gov_library",
@@ -3949,11 +3949,11 @@
     "wang_tao": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_poetry",
+        "tag_cloth"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -3964,11 +3964,11 @@
     "wang_yue": {
       "likes": [
         "tag_weapon",
-        "tag_horse",
-        "tag_meat"
+        "tag_book",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "mil_range",
@@ -3994,11 +3994,11 @@
     "nan_xiongnu_gongzhu": {
       "likes": [
         "tag_horse",
-        "tag_meat",
-        "tag_wine"
+        "tag_tea",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_craft"
       ],
       "places": [
         "out_forest",
@@ -4009,11 +4009,11 @@
     "xianbei_gongzhu": {
       "likes": [
         "tag_horse",
-        "tag_meat",
-        "tag_wine"
+        "tag_poetry",
+        "tag_tea"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_book"
       ],
       "places": [
         "out_forest",
@@ -4024,11 +4024,11 @@
     "wuhuan_gongzhu": {
       "likes": [
         "tag_horse",
-        "tag_meat",
-        "tag_wine"
+        "tag_music",
+        "tag_feather_fan"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_material"
       ],
       "places": [
         "out_forest",
@@ -4039,11 +4039,11 @@
     "shanyue_nvshou": {
       "likes": [
         "tag_horse",
-        "tag_meat",
-        "tag_wine"
+        "tag_poetry",
+        "tag_music"
       ],
       "dislikes": [
-        "tag_document"
+        "tag_meat"
       ],
       "places": [
         "out_forest",
@@ -4054,11 +4054,11 @@
     "yu_shi_goguryeo": {
       "likes": [
         "tag_tea",
-        "tag_document",
+        "tag_craft",
         "tag_cloth"
       ],
       "dislikes": [
-        "tag_gambling"
+        "tag_meat"
       ],
       "places": [
         "gov_hall",

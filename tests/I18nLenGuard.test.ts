@@ -48,10 +48,10 @@ export function createI18nLenGuardSuite(): TestSuite {
         assert.isTrue(true);
     });
 
-    suite.test('欄寬標註檔：學府短欄位 20～40 鍵，各語系顯示寬度皆在欄寬內', () => {
+    suite.test('欄寬標註檔：學府、戰場 HUD、按鈕與戰法名短欄位，各語系顯示寬度皆在欄寬內', () => {
         const budget = readBudget();
         const keys = Object.keys(budget).filter((k) => !k.startsWith('_'));
-        assert.isTrue(keys.length >= 20 && keys.length <= 40, `標註鍵數 ${keys.length}`);
+        assert.isTrue(keys.length >= 20, `標註鍵數 ${keys.length}`);
         const locales = { 'zh-TW': loadMergedLocale('zh-TW'), 'zh-CN': loadMergedLocale('zh-CN'), en: loadMergedLocale('en'), ja: loadMergedLocale('ja') };
         const v = checkWidthBudget(budget, locales);
         assert.equals(0, v.length, v.slice(0, 10).map((x) => `${x.key} ${x.lang} ${x.width}>${x.max}「${x.text}」`).join('; '));

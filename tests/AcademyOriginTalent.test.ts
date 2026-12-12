@@ -110,5 +110,20 @@ export function createAcademyOriginTalentSuite(): TestSuite {
         }
     });
 
+    suite.test('執行期強制 maxTotalStatDelta；perkCaps 缺值不給加成', () => {
+        const cfg = { ...ACADEMY_ORIGIN_TALENT_CONFIG, maxTotalStatDelta: 1 } as typeof ACADEMY_ORIGIN_TALENT_CONFIG;
+        const r = applyOriginTalent(BASE, 'biological', cfg);
+        const total = ACADEMY_STAT_KEYS.reduce((a, k) => a + (r.stats[k] - BASE[k]), 0);
+        assert.equals(1, total);
+        const noCaps = { ...ACADEMY_ORIGIN_TALENT_CONFIG, perkCaps: undefined } as unknown as typeof ACADEMY_ORIGIN_TALENT_CONFIG;
+        const r2 = applyOriginTalent(BASE, 'orphan', noCaps);
+        assert.equals(0, r2.perks.factorPassPctBonus + r2.perks.legacyBurstPctBonus + r2.perks.skillHintCount);
+    });
+
+    suite.test('負向加成夾到 0（孤兒 int -1，起點 int 為 0）', () => {
+        const r = applyOriginTalent({ ...BASE, int: 0 }, 'orphan');
+        assert.equals(0, r.stats.int);
+    });
+
     return suite;
 }

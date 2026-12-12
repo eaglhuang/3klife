@@ -180,3 +180,54 @@
 | S | +6% | +1.5% |
 
 雙親皆結業者取較高者，不疊加；上限與家門奇才規則見家族總綱第 5.2 節。義子與家臣子嗣不吃此加成。
+
+## 13.8 12/12 更新：出身天賦、五維適性、挑戰詞綴、存檔上限（specsync，PROG-2-12108）
+
+> 以下為 master 已合併的純邏輯與資料（PR 號見各小節），目前**不接畫面**。數值皆為建議值，待 PM 校準。下表列出每項的數值檔與預設旗標。
+
+| 機制 | PR | 數值檔（`assets/resources/data/`） | 預設 |
+|---|---|---|---|
+| 出身開局天賦 | #4238 | `academy-origin-talents.json` | 開（`enabled: true`） |
+| 五維適性 | #4241 | `academy-aptitude.json` | 關（`enabled: false`） |
+| 挑戰詞綴 | #4231 | `academy-challenge-affixes.json` | 關（`enabled: false`） |
+| 存檔上限 | #4257 | `academy-save-caps.json` | 無旗標，永遠生效 |
+
+### 13.8.1 出身天賦（#4238）
+
+- 出生時一次判定出身，三種：親生（`biological`）、孤兒（`orphan`）、再育體（`reborn`，名詞與家族傳承 §4A.1 一致）。
+- 每種出身對開局五維做小幅偏向，合計 +3，總偏移上限 `maxTotalStatDelta: 4`：
+  - 親生：武力 +2、統率 +1。
+  - 孤兒：智力 −1、政治 +2、魅力 +2。
+  - 再育體：統率 +1、智力 +2。
+- 另有三項 perks，各有封頂 `perkCaps`（因子過關率加成 5%、傳承爆發機率加成 8%、技能提示數 1）：親生 `factorPassPctBonus` +3；孤兒 `legacyBurstPctBonus` +5；再育體 `skillHintCount` +1。perks 由接線端讀取。
+- 不改評級門檻，也不改訓練數值。
+- 純邏輯：`AcademyOriginTalent.ts`；測試：`tests/AcademyOriginTalent.test.ts`。
+
+### 13.8.2 五維適性（#4241）
+
+- 旗標 `enabled: false`：關閉時新局不抽適性，成長不乘倍率，與舊版逐位相同。PM 12/12 裁定：封頂機制完成並過 sim 後，是否開啟由 PM 決定，預設關。
+- 入學時依種子抽一組適性，從 `patterns` 六組中選一組，對應五維各得一個等級 S／A／B／C／D。
+- 訓練成功的成長乘上該等級倍率 `gradePct`：S 125、A 110、B 100、C 93、D 83（百分比，100 為不變）。
+- 封頂：疊上學堂、彩圈、爆發、頓悟、心情等所有倍率後，單次成長不得超過「未乘適性前的基礎成長」的 `maxTotalPct`（160%）。只在倍率高於 100 時生效。
+- 保底：基礎成長至少為 1 時，乘完無條件捨去後至少保留 `minGain`（1），避免 D 級被 floor 歸零。
+- 純邏輯：`AcademyAptitude.ts`，接在 `AcademyTrainingEngine` 的成長計算；測試：`tests/AcademyAptitude.test.ts`。
+
+### 13.8.3 挑戰詞綴（#4231）
+
+- 旗標 `enabled: false`。開局可自選最多 `maxSelectCount: 2` 個挑戰詞綴。與輪替詞綴檔 `academy-affixes.json` 分開，本檔只讀不改後者。
+- 六個詞綴（id）：`cx_iron_marathon`（疲勞 +30%，與失眠互斥）、`cx_lone_wolf`（停用支援卡）、`cx_glass_body`（受傷率 +40%、課程成長 +10%）、`cx_slow_starter`（課程成長 −25%）、`cx_tightrope`（博弈成功率 −20%、受傷率 +15%）、`cx_insomnia`（休息恢復 −30%，與鐵人馬拉松互斥）。
+- 規則：淨點數必須 ≤ 0（只加難、不送強度）。換的是收集獎勵：稱號與圖鑑頁，不是數值。
+- 通關條件：評級達 `minClearGrade: B` 以上結業才算通關。六個全收集另有 `col_challenge_full_set` 圖鑑頁與對應稱號。
+- 純邏輯：`AcademyChallengeAffix.ts`；文案 key 為 `ui.academy.challenge.*`，語系檔 `parts/CHALLAFFIX.<語系>.json`（四語系）；測試：`tests/AcademyChallengeAffix.test.ts`。
+
+### 13.8.4 存檔上限（#4257）
+
+- `chronicles`（編年紀錄）上限 200 筆（`chroniclesMax`）。超量時從最舊的開始剔除，但 `chroniclesProtectedKinds` 所列類別不剔除：結業、傳承爆發、祖代期中與成年、成年禮、期中達標／未達標／選擇、女神祈禱、印記鑄成。
+- `outingBondWriteKeys` 上限 64 筆（`outingBondWriteKeysMax`），保留最新的；若有待寫入的 `outingBondFavorWrites`，保留數不少於待寫數量。
+- 讀檔時裁切：舊存檔超量時於 `capAcademySnapshotGrowth` 裁切（`GameAcademySaveStore.ts`）。無旗標，永遠生效。
+- 數值檔：`academy-save-caps.json`；測試：`tests/AcademySaveGrowthCap.test.ts`。
+
+### 13.8.5 i18n 長度守門（#4248）
+
+- 1.8 倍長度規則改為**只警告**，不擋 CI；擋 CI 的是欄寬預算 `tests/i18n-width-budget.json`（每個標註鍵的最大顯示寬度，任一語系超寬或缺譯即失敗）。
+- 完整規則寫在 `多語系UI文字動態長度自適應縮放與截斷防護規格書.md` §5（#4248 已寫入），本節不重複。

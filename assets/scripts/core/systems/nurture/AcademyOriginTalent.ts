@@ -58,8 +58,8 @@ export function getOriginTalent(origin: unknown, config: AcademyOriginTalentConf
     return Object.prototype.hasOwnProperty.call(config.origins, origin) ? config.origins[origin] : null;
 }
 
-function clampPerk(v: number, cap: number): number {
-    return Math.max(0, Math.min(cap, Number.isFinite(v) ? v : 0));
+function clampPerk(v: number, cap: number | undefined): number {
+    return Math.max(0, Math.min(Number.isFinite(cap) ? (cap as number) : 0, Number.isFinite(v) ? v : 0));
 }
 
 /** 開局五維套用出身天賦；無天賦時回傳原值的複本與零加成 */
@@ -72,10 +72,15 @@ export function applyOriginTalent(
     for (const k of ACADEMY_STAT_KEYS) out[k] = stats[k];
     const def = getOriginTalent(origin, config);
     if (!def) return { stats: out, perks: NO_ORIGIN_PERKS, originId: null };
+    // 執行期強制 maxTotalStatDelta：正向加成合計超過上限時，依五維順序截斷
+    let budget = Number.isFinite(config.maxTotalStatDelta) ? Math.max(0, config.maxTotalStatDelta) : Infinity;
     for (const k of ACADEMY_STAT_KEYS) {
-        out[k] = Math.max(0, Math.min(ACADEMY_STAT_CAP, stats[k] + (def.statDelta[k] ?? 0)));
+        let delta = def.statDelta[k] ?? 0;
+        if (delta > 0) { delta = Math.min(delta, budget); budget -= delta; }
+        out[k] = Math.max(0, Math.min(ACADEMY_STAT_CAP, stats[k] + delta));
     }
-    const caps = config.perkCaps;
+    // perkCaps 缺值：視為不給加成（0），不讓 JSON 缺欄位變成無上限
+    const caps = config.perkCaps ?? NO_ORIGIN_PERKS;
     return {
         stats: out,
         perks: {

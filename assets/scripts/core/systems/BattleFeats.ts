@@ -8,7 +8,13 @@
 
 export type FeatRule =
     | 'winWithinTurns' | 'winLossesAtMost' | 'winHoldLane' | 'winGeneralHpPercent'
-    | 'enemyKills' | 'troopTypes' | 'skillCasts' | 'deployCount';
+    | 'enemyKills' | 'troopTypes' | 'skillCasts' | 'deployCount'
+    | 'winNoGeneralDown';
+
+/** 第二目標軸的群組名（PROG-2 idea5 卡 A）：每場最多一項，只顯示達成與否，不影響勝負 */
+export const FEAT_AIM_GROUP = 'feat-aim';
+
+export function isAimFeat(def: FeatDef): boolean { return def.group === FEAT_AIM_GROUP; }
 
 export interface FeatDef {
     id: string;
@@ -78,7 +84,7 @@ export function featLayoutZoneConflicts(layout: FeatLayout, rowCount: number): s
 
 const RULES: readonly FeatRule[] = [
     'winWithinTurns', 'winLossesAtMost', 'winHoldLane', 'winGeneralHpPercent',
-    'enemyKills', 'troopTypes', 'skillCasts', 'deployCount',
+    'enemyKills', 'troopTypes', 'skillCasts', 'deployCount', 'winNoGeneralDown',
 ];
 
 /** 讀資料檔；壞掉的項目逐筆略過，整份壞掉回傳空清單（這場就沒有戰功目標） */
@@ -129,6 +135,7 @@ export function pickFeats(config: FeatConfig, ctx: FeatPickContext): FeatDef[] {
 export class FeatTracker {
     private enemyKills = 0;
     private playerLosses = 0;
+    private generalsDown = 0;
     private skillCasts = 0;
     private deploys = 0;
     private readonly troopTypes = new Set<string>();
@@ -136,7 +143,7 @@ export class FeatTracker {
     private readonly enemyNearest = new Map<number, number>();
 
     public reset(): void {
-        this.enemyKills = this.playerLosses = this.skillCasts = this.deploys = 0;
+        this.enemyKills = this.playerLosses = this.generalsDown = this.skillCasts = this.deploys = 0;
         this.troopTypes.clear();
         this.enemyNearest.clear();
     }
@@ -152,8 +159,12 @@ export class FeatTracker {
         if (prev === undefined || depth < prev) this.enemyNearest.set(lane, depth);
     }
 
-    public observeDeath(isPlayer: boolean): void {
-        if (isPlayer) this.playerLosses += 1;
+    /** isGeneral：陣亡的是武將（主將）而不是小兵；小兵陣亡只算折損隊數 */
+    public observeDeath(isPlayer: boolean, isGeneral = false): void {
+        if (isPlayer) {
+            this.playerLosses += 1;
+            if (isGeneral) this.generalsDown += 1;
+        }
         else this.enemyKills += 1;
     }
 
@@ -176,6 +187,11 @@ export class FeatTracker {
         return count !== null && count >= def.value;
     }
 
+    /** 「不得」型目標戰中已確定破功（只用於顯示 ✘，不影響勝負） */
+    public failedNow(def: FeatDef): boolean {
+        return def.rule === 'winNoGeneralDown' && this.generalsDown > def.value;
+    }
+
     /** 結算判定 */
     public achievedAtEnd(def: FeatDef, end: FeatEnd): boolean {
         const count = this.countOf(def.rule);
@@ -185,6 +201,7 @@ export class FeatTracker {
             case 'winWithinTurns': return end.turn <= def.value;
             case 'winLossesAtMost': return this.playerLosses <= def.value;
             case 'winHoldLane': return (this.enemyNearest.get(def.value) ?? Number.POSITIVE_INFINITY) > (def.depth ?? 1);
+            case 'winNoGeneralDown': return this.generalsDown <= def.value;
             case 'winGeneralHpPercent': return end.generalHpRatio * 100 >= def.value;
             default: return false;
         }
@@ -203,7 +220,8 @@ export function featGrantKey(encounterKey: string, seasonKey: string, featId: st
     return `${FEAT_REWARD_SOURCE}:${encounterKey}:${seasonKey}:${featId}`;
 }
 
-export type FeatStatus = 'rewarded' | 'claimed' | 'needWin' | 'missed';
+/** achieved：達成但沒有賞銀（silver 為 0，例如第二目標軸） */
+export type FeatStatus = 'achieved' | 'rewarded' | 'claimed' | 'needWin' | 'missed';
 
 export interface FeatResult { def: FeatDef; status: FeatStatus; grantKey: string }
 
@@ -215,7 +233,8 @@ export function settleFeats(
         const grantKey = featGrantKey(reward.encounterKey, reward.seasonKey, def.id);
         let status: FeatStatus = 'missed';
         if (tracker.achievedAtEnd(def, end)) {
-            if (reward.claimedKeys.has(grantKey)) status = 'claimed';
+            if (def.silver <= 0) status = 'achieved';
+            else if (reward.claimedKeys.has(grantKey)) status = 'claimed';
             else status = end.wonByPlay && reward.payable ? 'rewarded' : 'needWin';
         }
         return { def, status, grantKey };

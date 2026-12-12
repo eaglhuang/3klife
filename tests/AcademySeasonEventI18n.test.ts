@@ -66,8 +66,8 @@ const expectedRows = (): Array<{ id: string; keys: string[]; zh: string[] }> =>
 export function createAcademySeasonEventI18nSuite(): TestSuite {
     const suite = new TestSuite('AcademySeasonEventI18n (學府季事件池文案鍵 seasoni18n)');
 
-    suite.test('池子 30 筆都有 titleKey 與 optionKeys（2 個），鍵格式正確', () => {
-        assert.equals(30, pool.length, '季事件池應有 30 筆');
+    suite.test('池子每一筆都有 titleKey 與 optionKeys（2 個），鍵格式正確', () => {
+        assert.isTrue(pool.length >= 40, `季事件池應有 40 筆以上（原 30 加賭注新事件 12），實際 ${pool.length}`);
         for (const e of pool) {
             const tk = `${KEY_PREFIX}${e.id}.title`;
             const ok = [`${KEY_PREFIX}${e.id}.opt_1`, `${KEY_PREFIX}${e.id}.opt_2`];

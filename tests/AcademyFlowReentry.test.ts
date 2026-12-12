@@ -71,7 +71,7 @@ async function harness(opts: { replace?: boolean } = {}) {
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, toasts };
+    return { ctrl, port, toasts, rig };
 }
 
 export function createAcademyFlowReentrySuite(): TestSuite {
@@ -79,14 +79,15 @@ export function createAcademyFlowReentrySuite(): TestSuite {
 
     suite.test('學府選擇：連點同一所未開放學府只提示一次；換一所、點回潁川後再點才再提示', async () => {
         const h = await harness();
+        const base = h.toasts.length; // 開入學畫面時的阿米提示不算
         h.ctrl.pickAcademy(2);
         h.ctrl.pickAcademy(2);
-        assert.equals(1, h.toasts.length);
+        assert.equals(1, h.toasts.length - base);
         h.ctrl.pickAcademy(3);
-        assert.equals(2, h.toasts.length);
+        assert.equals(2, h.toasts.length - base);
         h.ctrl.pickAcademy(0);
         h.ctrl.pickAcademy(3);
-        assert.equals(3, h.toasts.length);
+        assert.equals(3, h.toasts.length - base);
     });
 
     suite.test('外出選單：同一個事件迴圈連點兩下只送出一次行動', async () => {
@@ -165,6 +166,17 @@ export function createAcademyFlowReentrySuite(): TestSuite {
         } finally { console.warn = warn; }
         assert.isTrue(h.toasts.length > before, '失敗要有提示');
         assert.isFalse(h.toasts.some((t) => t.indexOf('E500') >= 0 || t.indexOf('boom') >= 0), '不露出例外字串：' + h.toasts.join('/'));
+    });
+
+    suite.test('進學府讀取失敗：有白話提示、不丟例外、不開畫面', async () => {
+        const h = await harness();
+        const orig = h.rig.api.issueSeed;
+        h.rig.api.issueSeed = async () => { throw new Error('E500 boom'); };
+        const warn = console.warn; console.warn = () => undefined;
+        const before = h.toasts.length;
+        try { await h.ctrl.openFromMenu(); } finally { console.warn = warn; h.rig.api.issueSeed = orig; }
+        assert.isTrue(h.toasts.length - before >= 2, '讀取中＋失敗提示');
+        assert.isFalse(h.toasts.some((x) => x.indexOf('boom') >= 0), '不露出例外字串');
     });
 
     return suite;
