@@ -1,0 +1,50 @@
+{
+ "zhuge-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇か。風の流れを読むのに、ちょうどいい道具だ。ありがとう。",
+    "よい羽扇だな、軍略を練る時に使わせてもらおう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、素敵な羽扇ですね。舞の合間に使わせていただきますわ。",
+    "優雅な品をありがとうございます、大切にしますね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇ですか、素敵ですわ。ありがとうございます。",
+    "夏の午後に使わせてもらいますね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sima-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇か、よい品だ。心を落ち着けて考えるのに使わせてもらおう。",
+    "気遣いは受け取っておく、ありがとう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}
