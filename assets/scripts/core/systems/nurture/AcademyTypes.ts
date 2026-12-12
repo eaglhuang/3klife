@@ -98,7 +98,7 @@ export const ACADEMY_STAT_BIAS_PCT: Record<AcademyId, Partial<AcademyStats>> = {
 
 export type AcademyPhase = 'FOUNDATION' | 'MASTERY' | 'CULMINATION';
 
-export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT' | 'SCHOOL_EVENT';
+export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT' | 'SCHOOL_EVENT' | 'GAMBLE_EVENT';
 
 /** 期中考評三選一方針（§3.2） */
 export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
@@ -413,6 +413,11 @@ export interface AcademyStateSnapshot {
     trainStreakCount?: number;
     /** 本局賭一把大成功次數；缺值為 0 */
     gambleBigWinCount?: number;
+    /** 賭一把事件：待處理的事件 id、已抽過的事件 id、已抽過的季序（每季最多一則）、最近一次結果（畫面報結果用） */
+    gambleEventPending?: string | null;
+    gambleDoneIds?: string[];
+    gambleSeasonsDrawn?: number[];
+    gambleLastResult?: { eventId: string; choice: 'safe' | 'gamble'; outcome: 'safe' | 'bigSuccess' | 'failure'; resultKey: string; narrationKey?: string };
     /** 本局抽到過的校訓主題 id（去重）；缺值為空 */
     termThemeIds?: string[];
     /** 家學解鎖的課程偏向（入學時選，PROG-2 家學 PR C）；缺值為不偏向 */
