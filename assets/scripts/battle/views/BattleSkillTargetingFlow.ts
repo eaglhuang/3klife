@@ -102,6 +102,12 @@ export class BattleSkillTargetingFlow {
     const ctrl = this.ctx.getCtrl();
     if (!ctrl) return;
 
+    // 流程不在我方規劃階段（敵方行動、回合結算、出陣選格中）：先講清楚，不要落到下面的「沒有目標／發動失敗」
+    if (!ctrl.canUsePlayerSkills()) {
+      this.ctx.showToast(services().i18n.t('ui.battle.skill.flow_locked', sourceLabel), 1.8);
+      return;
+    }
+
     if (sourceType === SkillSourceType.SeedTactic && !ctrl.getPlayerTacticPointState().enabled) {
       this.ctx.showToast(tacticReasonText(TACTIC_REASON_NO_POINTS), 1.5);
       return;
@@ -147,6 +153,12 @@ export class BattleSkillTargetingFlow {
         const healNoWounded = resolveBattleSkillProfile(skillId)?.effectKind === 'heal' && allFriendliesFullHp(ctrl.state.units.values());
         this.ctx.showToast(services().i18n.t(castFailedToastKey(hasEnemyOnBoard(ctrl.state.units.values()), healNoWounded), sourceLabel), 2);
       }
+      return;
+    }
+
+    // 要點敵軍當目標的招式，場上沒有敵軍就不進選目標（進去也點不到人），直接說原因
+    if (this._requiresEnemyUnitTarget(targetMode) && !hasEnemyOnBoard(ctrl.state.units.values())) {
+      this.ctx.showToast(services().i18n.t(castFailedToastKey(false), sourceLabel), 2);
       return;
     }
 

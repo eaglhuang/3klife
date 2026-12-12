@@ -849,6 +849,8 @@
   "ui.battle.preview.none": "{0}は予測できるダメージがありません",
   "ui.battle.preview.hint": "技を長押しでダメージ予測",
   "ui.battle.skill.cast_failed_no_enemy": "戦場に敵軍がいないため、{0}の対象がありません",
+  "ui.battle.skill.flow_locked": "進行中のため（敵の行動中または処理中）、{0}は今は発動できません",
+  "battle.toast.tactic_not_set": "戦法が設定されていないため発動できません",
   "ui.battle.skill.reason.no_points": "計略ポイント不足",
   "ui.battle.skill.reason.no_sp": "SP不足",
   "ui.battle.skill.reason.weather": "天候により使用不可",
