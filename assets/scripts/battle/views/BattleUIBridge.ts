@@ -394,6 +394,9 @@ export class BattleUIBridge {
   /** PROG-2-9410：放招時畫面中央的招式名橫幅（排隊／合併見 SkillBannerQueue） */
   /** 勝敗停頓計時與待開的結算窗（PROG-2-9427） */
   private _resultBeatTimer: ReturnType<typeof setTimeout> | null = null;
+  /** 進行中的全屏演出；離開戰場時由 unsubscribeEvents 收掉，避免計時器在場景切走後才觸發 */
+  private _lastWordsStage: EnemyLastWordsStage | null = null;
+  private _reinforceOverlay: FirstDefeatReinforcementOverlay | null = null;
   private _pendingResultShow: (() => void) | null = null;
   private readonly skillBanner = new SkillNameBanner(() => {
     const hud = this.ctx.hud?.node;
@@ -685,6 +688,18 @@ export class BattleUIBridge {
     this.unsubs.push(() => input.off(Input.EventType.KEY_UP, this._onGlobalKeyUp, this));
   }
 
+  /** 收掉進行中的全屏演出（敵將遺言、首敗援兵）：清計時器、銷毀節點，Promise 照常 resolve */
+  private _disposeStoryOverlays(): void {
+    this._lastWordsStage?.dispose();
+    this._lastWordsStage = null;
+    const overlay = this._reinforceOverlay;
+    this._reinforceOverlay = null;
+    if (overlay) {
+      overlay.skip();
+      overlay.destroy();
+    }
+  }
+
   public unsubscribeEvents(): void {
     // 離開戰場時勝敗停頓還沒走完：不再開結算窗（PROG-2-9427）
     this._cancelResultBeat();
@@ -693,6 +708,7 @@ export class BattleUIBridge {
     setBattleTimeScale(1);
     this.unsubs.forEach(fn => fn());
     this.unsubs.length = 0;
+    this._disposeStoryOverlays();
     this.onBoardPlacement = null;
   }
 
@@ -2086,12 +2102,15 @@ export class BattleUIBridge {
         skipLabel: t('battle.guide.skip'),
       };
       const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
+      this._reinforceOverlay = overlay;
       const player2 = new StoryPlayer();
       // 全屏演出占用登記簿：演出期間回合橫幅與提示條讓路；收尾（含拋錯）一律釋放
       player2.registerCue(FIRST_DEFEAT_CUE, { play: async () => { await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => overlay.play(copy)); return null; } });
       await player2.play(res.result);
+      this._reinforceOverlay = null;
       return { title: t('ui.result.relief.title'), summary: t('ui.reinforce.final'), causeHeading: copy.hintHeading, causes: copy.hints };
     } catch (error) {
+      this._reinforceOverlay = null;
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 首敗援兵演出失敗，照一般結算', error);
       return null;
     }
@@ -2109,11 +2128,17 @@ export class BattleUIBridge {
       if (lines.length === 0) return;
       const i18n = services().i18n;
       // 全屏演出占用登記簿（演出期間橫幅與提示讓路；點完或拋錯都會釋放）
-      await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => new EnemyLastWordsStage(this.scene.node).play({
-        generalId: enemy.id, name: enemy.name, lines,
-        skipLabel: i18n.t('battle.guide.skip'), tapLabel: i18n.t('ui.gacha.reveal.tap_continue'),
-      }));
+      await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => {
+        const stage = new EnemyLastWordsStage(this.scene.node);
+        this._lastWordsStage = stage;
+        return stage.play({
+          generalId: enemy.id, name: enemy.name, lines,
+          skipLabel: i18n.t('battle.guide.skip'), tapLabel: i18n.t('ui.gacha.reveal.tap_continue'),
+        });
+      });
+      this._lastWordsStage = null;
     } catch (error) {
+      this._lastWordsStage = null;
       UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 戰後敵將台詞略過', error);
     }
   }
