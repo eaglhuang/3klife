@@ -1,0 +1,15 @@
+{
+  "ui.academy.codex.grade.name": "Graduation Grades",
+  "ui.academy.codex.grade.hint": "Graduate with every grade once. Even a C counts. Embarrassment is collectible.",
+  "ui.academy.codex.origin.name": "Origins",
+  "ui.academy.codex.origin.hint": "Graduate one general from each background: born, orphaned, reborn.",
+  "ui.academy.codex.event.name": "Events",
+  "ui.academy.codex.event.hint": "Chain and outing events light up once you meet them. Until then, just a shadow.",
+  "ui.academy.codex.factor.name": "Legacy Factors",
+  "ui.academy.codex.factor.hint": "Inherit every blue and red factor at every star level to complete the set.",
+  "ui.academy.codex.entry.unknown": "???",
+  "ui.academy.codex.entry.grade": "Grade {0}",
+  "ui.academy.codex.entry.factor": "{0} factor: {1}, {2} stars",
+  "ui.academy.codex.color.blue": "Blue",
+  "ui.academy.codex.color.red": "Red"
+}
