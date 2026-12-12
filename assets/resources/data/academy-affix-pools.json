@@ -6,25 +6,33 @@
       "rot_strategy_focus",
       "rot_martial_focus",
       "rot_late_bloom",
-      "rot_hard_train"
+      "rot_hard_train",
+      "rot_spa_week",
+      "rot_rollercoaster"
     ],
     "A": [
       "rot_life_focus",
       "rot_hard_train",
       "rot_iron_body",
-      "rot_night_owl"
+      "rot_night_owl",
+      "rot_careful_steps",
+      "rot_quiet_mind"
     ],
     "B": [
       "rot_daredevil",
       "rot_risk_taker",
       "rot_gentle_term",
-      "rot_night_owl"
+      "rot_night_owl",
+      "rot_gambler_luck",
+      "rot_gossip_week"
     ],
     "C": [
       "rot_risk_taker",
       "rot_daredevil",
       "rot_gentle_term",
-      "rot_iron_body"
+      "rot_iron_body",
+      "rot_aircon_heaven",
+      "rot_solo_week"
     ]
   },
   "byAcademy": {
