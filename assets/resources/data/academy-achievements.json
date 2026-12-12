@@ -165,9 +165,9 @@
     },
     {
       "id": "ach.academy.rival_nemesis",
-      "condition": { "type": "runCounter", "counter": "rivalWinCount", "min": 4 },
+      "condition": { "type": "runCounter", "counter": "rivalWinCount", "min": 2 },
       "name": { "zh-TW": "宿敵難纏", "zh-CN": "宿敌难缠", "ja": "宿敵との腐れ縁", "en": "Nemesis Standing" },
-      "desc": { "zh-TW": "考試壓過同窗勁敵四次，對方已經開始在你的書桌上留紙條。", "zh-CN": "考试压过同窗劲敌四次，对方已经开始在你的书桌上留纸条。", "ja": "ライバルに四回勝ち越した。机の上に挑戦状が置かれるようになった。", "en": "Beat your rival four times on exams. They have started leaving challenge notes on your desk." }
+      "desc": { "zh-TW": "期中期末考都壓過同窗勁敵，對方已經開始在你的書桌上留紙條。", "zh-CN": "期中期末考都压过同窗劲敌，对方已经开始在你的书桌上留纸条。", "ja": "中間試験と期末試験の両方でライバルに勝った。机の上に挑戦状が置かれるようになった。", "en": "Beat your rival on both the midterm and the final. They have started leaving challenge notes on your desk." }
     },
     {
       "id": "ach.academy.chain_first",
