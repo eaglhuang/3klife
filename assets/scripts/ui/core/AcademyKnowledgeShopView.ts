@@ -30,6 +30,7 @@ import {
     type KnowledgeSpendRow,
 } from '../../core/systems/nurture/AcademyKnowledgeShop';
 import { ACADEMY_SKILL_POINT_CONFIG, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
+import { quickLearnDiscountPct, type AcademyQuickLearnTraitState } from '../../core/systems/nurture/AcademyQuickLearnTrait';
 import { ACADEMY_TACTIC_SLOTS } from '../../core/systems/nurture/AcademyTypes';
 import {
     academyTacticNameText,
@@ -70,6 +71,8 @@ export interface KnowledgeShopViewModel {
     readonly purchasesThisSeason: number;
     readonly spentThisSeason: number;
     readonly turn?: number;
+    /** 速學／敏學特質（選填）：折學費，買完由 onBuy 的 quickLearnAfter 帶回新狀態 */
+    readonly quickLearn?: AcademyQuickLearnTraitState;
 }
 
 export interface KnowledgeShopRow {
@@ -118,6 +121,8 @@ export interface KnowledgeShopBuyPayload {
     readonly price: number;
     readonly originalPrice: number;
     readonly seasonDiscountPct: number;
+    /** 買完後的速學／敏學狀態（呼叫端寫回快照 quickLearn） */
+    readonly quickLearnAfter?: AcademyQuickLearnTraitState;
 }
 
 export interface KnowledgeShopUpgradePayload {
@@ -198,6 +203,7 @@ function shopStateOf(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopState {
         learnedTactics: learnedListOf(vm),
         purchasesThisSeason: vm.purchasesThisSeason,
         spentThisSeason: vm.spentThisSeason,
+        quickLearn: vm.quickLearn,
     };
 }
 
@@ -215,6 +221,7 @@ function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, di
         turn: vm.turn,
         learnedIds: vm.learnedIds,
         secretIds: vm.secretIds,
+        quickLearnPct: quickLearnDiscountPct(vm.quickLearn?.tier),
     };
     // 只試算不入帳：折後價與原價各跑一次，兩個價格與實際購買同一套規則。
     const discounted = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, seasonDiscountPct: discountPct });
@@ -418,6 +425,7 @@ export function dispatchKnowledgeShopTap(
                 price: bought.price,
                 originalPrice: row.originalPrice,
                 seasonDiscountPct: row.discountPct,
+                quickLearnAfter: bought.state.quickLearn,
             });
         } else {
             handlers.onUpgrade({

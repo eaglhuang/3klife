@@ -8,6 +8,7 @@ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { TitleScreenBinder } from '../core/TitleScreenBinder';
 import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
+import { applyQaSaveEntry } from './QaSaveEntry';
 import { installQaTime } from '../../core/systems/QaTimeController';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
 import { showSaveBackupModal, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
@@ -33,6 +34,8 @@ export class LoginScene extends Component {
         ensureGlobalDevOverlay();
         // QA 慢動作／定格（PROG-2-9405）：沒有 qa* 參數時直接回傳，不改任何全域
         installQaTime(currentSearch());
+        // QA 新手存檔（?qaSave=fresh，只在預覽模式有效）：隔離槽必須在任何讀檔之前啟用
+        applyQaSaveEntry();
         // 沒帶 ?qaBattle 參數時維持原流程，完全不經過直進入口（PROG-2-9127）
         if (!isQaBattleRequested(currentSearch())) {
             void this._mountTitleScreen();

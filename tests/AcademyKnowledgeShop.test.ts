@@ -18,6 +18,7 @@ import {
     earnKnowledge,
     type AcademyKnowledgeLedger,
 } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
+import { quickLearnDiscountPct } from '../assets/scripts/core/systems/nurture/AcademyQuickLearnTrait';
 import { quoteTacticPrice } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -208,6 +209,40 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
             assert.isTrue(typeof cfg.facilityUpgradeCost[lv] === 'number', `第 ${lv} 級有價格`);
         }
         assert.equals('pendingReplace', cfg.tacticSlotFullBehavior, '戰法格滿行為');
+    });
+
+    suite.test('敏學：有提示買戰法記點，連買到敏學後學費打折，無提示不記點', () => {
+        let s = stateWith(5000);
+        const base = quoteTacticPrice('small', { purchasesThisSeason: 0, hintLevel: 1 });
+        // 無提示買一個：不記點
+        const plain = buyTactic(s, { tacticId: 'p0', tier: 'small' });
+        assert.isTrue(plain.ok, '無提示可買');
+        if (!plain.ok) return;
+        assert.equals(0, plain.state.quickLearn?.points ?? 0, '無提示不記點');
+        // 有提示連買：點數累計，tier 升級
+        s = stateWith(5000);
+        let tier = 'NONE';
+        for (let i = 0; i < 8; i++) {
+            const r = buyTactic({ ...s, purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'h' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
+            assert.isTrue(r.ok, '有提示可買');
+            if (!r.ok) return;
+            s = { ...r.state, learnedTactics: [] };
+            tier = r.state.quickLearn?.tier ?? 'NONE';
+        }
+        assert.equals('SHARP', tier, '連買 8 次有提示戰法成敏學');
+        const pct = quickLearnDiscountPct('SHARP');
+        const after = buyTactic({ ...s, purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'z', tier: 'small', hintLevel: 1, slotCap: 99 });
+        assert.isTrue(after.ok, '敏學後可買');
+        if (!after.ok) return;
+        assert.isTrue(after.price < base, '敏學後學費低於原價');
+        assert.isTrue(pct > 0, '敏學折扣大於 0');
+    });
+
+    suite.test('敏學：舊狀態缺 quickLearn 時價格與舊版相同', () => {
+        const a = buyTactic(stateWith(500), { tacticId: 'old', tier: 'small' });
+        assert.isTrue(a.ok, '可買');
+        if (!a.ok) return;
+        assert.equals(quoteTacticPrice('small', { purchasesThisSeason: 0 }), a.price, '無特質不打折');
     });
 
     return suite;
