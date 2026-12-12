@@ -1,0 +1,44 @@
+{
+  "schema": "season-show-tuning.v1",
+  "provisional": true,
+  "note": "季末天下演出時長、頭條、手機上限。數值皆暫定，見 docs/season-turn-world-show.md §3、§7、§9",
+  "segments": {
+    "entry": { "seconds": 1.5 },
+    "worldMove": { "min": 10, "perEvent": 1, "max": 16, "maxCards": 6 },
+    "closeup": { "sSeconds": 5, "aSeconds": 3, "maxCount": 4 },
+    "rumor": { "min": 3, "perEvent": 1, "max": 6 },
+    "verify": { "min": 1, "perEvent": 1, "max": 4 },
+    "headline": { "min": 6, "perHeadline": 0.5, "max": 8 },
+    "exit": { "seconds": 1.5 }
+  },
+  "doubleSpeed": { "factor": 0.5, "segments": ["worldMove", "rumor", "verify"] },
+  "skipAll": { "staticCardSeconds": 1.5, "maxCards": 4, "headlineSeconds": 1.5, "exitSeconds": 0.5 },
+  "fastForward": { "disableWhenRemainingAtLeast": 1, "stopOnGrades": ["S"] },
+  "device": {
+    "high": { "maxEventAnims": 3, "maxQHeadGroups": 8, "maxAmbientAnims": 4, "maxEffectGroups": 2, "worldMoveMaxSeconds": 16, "closeupStatic": false },
+    "mid": { "maxEventAnims": 3, "maxQHeadGroups": 4, "maxAmbientAnims": 4, "maxEffectGroups": 2, "worldMoveMaxSeconds": 16, "closeupStatic": false },
+    "low": { "maxEventAnims": 2, "maxQHeadGroups": 2, "maxAmbientAnims": 0, "maxEffectGroups": 1, "worldMoveMaxSeconds": 8, "closeupStatic": true }
+  },
+  "headlines": {
+    "count": 3,
+    "maxS": 2,
+    "maxRumor": 1,
+    "gradeScore": { "S": 100, "A": 60, "B": 30, "C": 10, "D": 0 },
+    "revealScore": 40,
+    "revealMinImportance": 1,
+    "bigRumorMagnitude": 3,
+    "magnitudeWeight": 0.1
+  },
+  "kindActions": {
+    "city_attacked": [{ "id": "defend", "target": "expedition" }, { "id": "askAid", "target": "allyAid" }],
+    "city_captured": [{ "id": "defend", "target": "expedition" }, { "id": "askAid", "target": "allyAid" }],
+    "general_captured": [{ "id": "ransom", "target": "captive" }, { "id": "rescue", "target": "captive" }],
+    "general_died": [{ "id": "mourn", "target": "lineage" }],
+    "disaster": [{ "id": "relief", "target": "treasury" }, { "id": "shipGrain", "target": "granary" }],
+    "harvest": [{ "id": "sellHigh", "target": "market" }, { "id": "stockpile", "target": "market" }],
+    "price_surge": [{ "id": "viewMarket", "target": "market" }],
+    "ally_letter": [{ "id": "reply", "target": "lordInteraction" }],
+    "ally_invite": [{ "id": "reply", "target": "lordInteraction" }],
+    "rumor": [{ "id": "verify", "target": "intelPurchase" }]
+  }
+}
