@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-12",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -542,6 +542,16 @@
             "version": "0002",
             "file": "standing/bu_lian_shi__步練師__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/bu_lian_shi__步練師__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "FBAB9A92DCA8814A4C0FF938850707637208A6C8C47E12F2A9C102DD8D4E94ED",
+            "canvas": "1024x1536 RGBA",
+            "poseSelection": "B：持卷穩立",
+            "palette": "coral red, deep jade, warm ivory, antique gold",
+            "note": "採用使用者核定 B 姿勢；四件組母圖，待 PM 審核。"
           }
         ]
       },
@@ -556,6 +566,16 @@
             "sha256": "f0a9acca4cacd3decfe47ded9201acb05bc38e7c6851f7d33dc6d3d7319f0eab",
             "canvas": "1024x1536 RGBA",
             "note": "Existing remote artwork discovered without a catalog record; kept as review candidate, not asserted as runtime-integrated."
+          },
+          {
+            "version": "0002",
+            "file": "battle/bu_lian_shi__步練師__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "541AE79994F2DF24DFC26AB7DA7850047A1C1B4A12E4E301DC6CF18C6C7CF49C",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0003.png",
+            "poseSelection": "C：側步指向戰場，手持卷軸",
+            "note": "沿用靜態版臉部、髮型與服裝設計；戰鬥動作呈現指揮姿勢，待 PM 審核。"
           }
         ]
       },
@@ -572,6 +592,24 @@
             "version": "0002",
             "file": "avatars/bu_lian_shi__步練師__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/bu_lian_shi__步練師__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "E43AFBA60EE2A827A1FE3E0EEADBBA22149D7A3813479C3BC43233A1615B5970",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0003",
+            "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0003.png",
+            "cropBox": {
+              "x": 262,
+              "y": 10,
+              "width": 500,
+              "height": 500
+            },
+            "method": "crop-only; uniform resize; no redraw",
+            "qc": "125px and 250px previews checked; exact face, hair, outfit, and complete chest base retained.",
+            "note": "依使用者要求由核定靜態原圖直接裁切，不重畫。"
           }
         ]
       },
@@ -638,6 +676,24 @@
               "width": 320,
               "height": 270
             }
+          },
+          {
+            "version": "0005",
+            "file": "small_avatars/bu_lian_shi__步練師__small_avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "2D2B48AADA0CABF9F1E072F018581BC86E4E21CCAA271FC8566FFAD021B62AE6",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0003",
+            "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0003.png",
+            "cropBox": {
+              "x": 352,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "method": "crop-only; uniform resize; no redraw",
+            "qc": "125px and 250px previews checked; head centered; shoulder-line crop; same face and hairstyle as standing art.",
+            "note": "依使用者要求由核定靜態原圖直接裁切，不重畫。"
           }
         ]
       }
