@@ -1158,6 +1158,22 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(plain.str, h2.port.record!.committed.stats.str, '取不到出身就沒有天賦');
     });
 
+    suite.test('傳承提示：入學時帶父母戰法，快照有起手提示；沒有父母戰法就沒有（接線）', async () => {
+        resetAcademyEnrollRules();
+        const base = child();
+        const h0 = await harness({ roster: [base] });
+        await h0.ctrl.openEnroll();
+        await h0.ctrl.enroll();
+        const none = h0.port.record!.committed.academyHintCounts ?? {};
+        const h1 = await harness({ roster: [base], extra: { parentTactics: () => ['tactic-legacy-x', 'tactic-legacy-x'] } });
+        await h1.ctrl.openEnroll();
+        await h1.ctrl.enroll();
+        const s1 = h1.port.record!.committed;
+        assert.equals(1, s1.academyHintCounts?.['tactic-legacy-x'], '父母戰法成為起手提示 Lv1');
+        assert.isTrue(s1.academyHintCandidates?.includes('tactic-legacy-x') ?? false, '併入提示候選');
+        assert.isTrue(none['tactic-legacy-x'] === undefined, '沒父母戰法就沒有');
+    });
+
     suite.test('適性徽章：快照有適性時訓練區小字顯示等級；沒有（旗標關閉或舊存檔）就不顯示（接線 #7）', async () => {
         resetAcademyEnrollRules();
         const h = await harness();

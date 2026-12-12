@@ -20,6 +20,7 @@
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
+import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHint';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
@@ -216,6 +217,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
      * 查傳承者的邏輯在呼叫端，這裡只吃結果。
      */
     childOrigin?(childId: string): string | null;
+    /** 孩子雙親已學的戰法 id（傳承提示用）；缺值＝沒有傳承提示 */
+    parentTactics?(childId: string): readonly string[];
     /** 入學當下已過幾季，進亂數種子（同一存檔固定） */
     admissionTurn(): number;
     /** 共通 API 出口：存檔（save）、36 回合任務推進（task.advance）、世界種子（rng） */
@@ -846,6 +849,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             breakthrough: true,
             hiddenEvents: true,
             hintTacticIds: hintCandidatesFromCards(cards),
+            // 傳承提示：父母已學戰法轉成起手提示（奧義不傳、同一孩子結果固定）
+            legacyHintTacticIds: legacyHintTacticIds(this._deps.parentTactics?.(child.id) ?? [], child.id),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
