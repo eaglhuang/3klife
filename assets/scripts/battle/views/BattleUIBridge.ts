@@ -719,6 +719,8 @@ export class BattleUIBridge {
     this.unsubs.forEach(fn => fn());
     this.unsubs.length = 0;
     this._disposeStoryOverlays();
+    // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
+    this.skillBanner.destroy();
     this.onBoardPlacement = null;
   }
 

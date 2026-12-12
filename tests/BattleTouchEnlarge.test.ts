@@ -219,6 +219,32 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         }
     });
 
+    suite.test('操作指南 4 鈕：812x375 熱區高度達 44 CSS px，且互不重疊', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const s = designToScreenScale(812, 375, 1920, 1080, false);
+        // 按鈕在 BattleGuideCard 內的 left 座標（設計 px，取自 battle-operation-guide-main.json）
+        const buttons: Array<[string, number]> = [['guidePrevious', 12], ['guideNext', 94], ['guideMinimize', 176], ['guideSkip', 258]];
+        const hits = buttons.map(([name, left]) => {
+            const area = hitAreasFor(cfg, 'BattleOperationGuide').find((a) => a.node === name);
+            assert.equals(true, area !== undefined);
+            return hitRectCss({ x: left * s, y: 0, w: 76 * s, h: 40 * s }, area!.ext, 1);
+        });
+        for (const r of hits) assert.equals(true, r.h >= 44);
+        for (let i = 0; i < hits.length; i++) {
+            for (let j = i + 1; j < hits.length; j++) assert.equals(false, rectsOverlap(hits[i], hits[j]));
+        }
+    });
+
+    suite.test('BtnLogToggle 熱區 812x375 高度增加（上方延伸 3 CSS，不碰側欄熱區）', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const s = designToScreenScale(812, 375, 1920, 1080, false);
+        const area = hitAreasFor(cfg, 'BattleLogComposite').find((a) => a.node === 'BtnLogToggle');
+        assert.equals(true, area !== undefined);
+        const r = hitRectCss({ x: 0, y: 0, w: 72 * s, h: 72 * s }, area!.ext, 1);
+        assert.equals(true, r.h >= 28.9);
+        assert.equals(true, r.w >= 44);
+    });
+
     suite.test('側欄群放大上限為 1（不向上方頂欄與智謀條延伸，避免蓋住天氣標籤與右上條）', () => {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
         const side = groupsFor(cfg, 'BattleLogComposite')[0];
