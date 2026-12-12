@@ -2,6 +2,7 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { services } from '../../core/managers/ServiceLoader';
 import { BATTLE_AUDIO_CUE, playBattleAudio, type BattleAudioCue } from './BattleAudio';
+import { scheduleBattleSfx } from './BattleSfxTimers';
 
 /**
  * 戰中事件音效（PROG-2-11090）：既有戰場事件（KinRescue、LastSpurt…）原本沒有任何聲音，
@@ -105,7 +106,7 @@ export function playDuelSfx(kind: DuelSfxKind, withDelay = false): void {
   const play = (): void => {
     if (duelSfxThrottle.shouldPlay(kind, Date.now(), entry.throttleMs)) playBattleAudio(entry.cue, pickEventSfxVolume(entry));
   };
-  if (withDelay && entry.delayMs > 0) setTimeout(play, entry.delayMs);
+  if (withDelay && entry.delayMs > 0) scheduleBattleSfx(play, entry.delayMs);
   else play();
 }
 
