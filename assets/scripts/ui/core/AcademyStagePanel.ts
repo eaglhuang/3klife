@@ -40,6 +40,14 @@ const FRAME_MALE = '#7DB8EC';
 const EDGE_WOOD = '#7A5C3A';
 
 @ccclass('AcademyStagePanel')
+/** 換快取貨：新的先 addRef 再放掉舊的 decRef（同一張就不動），回傳新持有者 */
+export function swapHeldRef<T extends { addRef(): unknown; decRef(): unknown }>(prev: T | null, next: T | null): T | null {
+    if (prev === next) return next;
+    next?.addRef();
+    prev?.decRef();
+    return next;
+}
+
 export class AcademyStagePanel extends Component {
     private _model: StageModel | null = null;
     private _binder: AcademyStageBinder | null = null;
@@ -154,7 +162,7 @@ export class AcademyStagePanel extends Component {
         void this._art?.portrait(childId).then((frame) => {
             if (!frame || !sprite.isValid || this._model?.childId !== childId) return;
             this._portraitId = childId;
-            this._portraitFrame = frame;
+            this._portraitFrame = swapHeldRef(this._portraitFrame, frame);
             place(frame);
         });
     }
@@ -296,6 +304,12 @@ export class AcademyStagePanel extends Component {
             if (!node.activeInHierarchy) up();
         });
         this._pressed.push(node);
+    }
+
+    protected onDestroy(): void {
+        // 頭像快取持有的引用在面板銷毀時放掉，避免圖庫釋放貼圖後留下黑塊
+        this._portraitFrame = swapHeldRef(this._portraitFrame, null);
+        this._portraitId = '';
     }
 
     protected onDisable(): void {

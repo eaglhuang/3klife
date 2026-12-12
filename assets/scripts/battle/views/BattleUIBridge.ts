@@ -24,7 +24,7 @@ import { UltCutinDirector } from './UltCutinDirector';
 import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { attachEnemyTurnNotices } from './EnemyTurnNotices';
-import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { loadReduceMotionPref, saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { isUltCutinPlaying } from '../../ui/core/UltCutinOverlay';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectLabel';
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
@@ -393,6 +393,8 @@ export class BattleUIBridge {
   /** 路上 buff 格生成：同一回合連續生成的多格先收進這裡，下一拍一次刷新／一聲／一行戰報（PROG-2-10770） */
   private readonly pendingTileBuffSpawns: TileBuffSpawnCell[] = [];
   private tileBuffSpawnFlushQueued = false;
+  /** 磚格 buff 合批的延後計時器；離場時一併取消（PROG-2-12081 後續） */
+  private _tileBuffFlushTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly tileBuffSpawnCueThrottle = new StatusCueThrottle(TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS);
   /** 回合扣血 tick 每單位節流（PROG-2-9862）：同一回合火格＋中毒不疊兩聲 */
   private readonly dotTickSfxThrottle = new DotTickSfxThrottle();
@@ -615,7 +617,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.BuffExpired,             this._onBuffExpired.bind(this)),
       svc.event.on(EVENT_NAMES.BuffCleansed,            this._onBuffCleansed.bind(this)),
       // 控制列 x2（PROG-2-1867）：整個戰場畫面加速，離開戰場時在 unsubscribeEvents 還原
-      svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => setBattleTimeScale(speed)),
+      svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => { setBattleTimeScale(speed); saveBattleControlPrefs({ speed: speed === 2 ? 2 : 1 }); }),
       svc.event.on(EVENT_NAMES.AutoBattleToggled,       this._onAutoBattleToggled.bind(this)),
       svc.event.on(EVENT_NAMES.RetreatRequested,        this._onRetreatRequested.bind(this)),
       svc.event.on(EVENT_NAMES.DelegateToggled,         this._onDelegateToggled.bind(this)),
@@ -719,6 +721,13 @@ export class BattleUIBridge {
     this.unsubs.forEach(fn => fn());
     this.unsubs.length = 0;
     this._disposeStoryOverlays();
+    // 離場洩漏修正：自動代打、奧義 cut-in、敵方奧義預告只停止／重置，不動玩家的自動代打偏好（不存檔）
+    this.autoPlay.stop();
+    this.ultCutin.resetBattle();
+    this.enemyUltTelegraph.stop();
+    this._cancelTileBuffSpawnFlush();
+    // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
+    this.skillBanner.destroy();
     this.onBoardPlacement = null;
   }
 
@@ -1418,6 +1427,8 @@ export class BattleUIBridge {
       this._enqueueCombatVisual(`general-dodge:${data.faction}`, async () => {
         c.unitRenderer?.playGeneralDodge?.(data.faction);
         c.unitRenderer?.playGeneralMissFloat?.(data.faction);
+        // 主將閃避也要有閃避音（小兵落空已有，這裡原本是無聲）
+        playBattleAudio(BATTLE_AUDIO_CUE.unitDodge);
         UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-dodge start faction=${data.faction}`);
         // 閃避：只借 recoil 的等待節奏，不閃白、不抖
         await c.unitRenderer?.playGeneralHitAnimationAsync(data.faction, data.attackerId || null, { silent: true });
@@ -1700,7 +1711,20 @@ export class BattleUIBridge {
     this.pendingTileBuffSpawns.push({ lane: data.lane, depth: data.depth, rarity: data.rarity });
     if (this.tileBuffSpawnFlushQueued) return;
     this.tileBuffSpawnFlushQueued = true;
-    setTimeout(() => this._flushTileBuffSpawns(), 0);
+    this._tileBuffFlushTimer = setTimeout(() => {
+      this._tileBuffFlushTimer = null;
+      this._flushTileBuffSpawns();
+    }, 0);
+  }
+
+  /** 取消待合批的磚格 buff 生成（離場用）：清計時器、清待處理佇列、重設旗標 */
+  private _cancelTileBuffSpawnFlush(): void {
+    if (this._tileBuffFlushTimer !== null) {
+      clearTimeout(this._tileBuffFlushTimer);
+      this._tileBuffFlushTimer = null;
+    }
+    this.pendingTileBuffSpawns.length = 0;
+    this.tileBuffSpawnFlushQueued = false;
   }
 
   private _flushTileBuffSpawns(): void {
@@ -1803,11 +1827,13 @@ export class BattleUIBridge {
         return;
       }
       this.autoPlay.press();
+      saveBattleControlPrefs({ autoPlay: false });
       this._syncAutoButton();
       void this._skipToQuickResolve(gate.usesWrit);
       return;
     }
     this.autoPlay.press();
+    saveBattleControlPrefs({ autoPlay: true });
     // 有出征軍勢就靠委任機制讓 AI 部署；沒有（demo 戰鬥）仍可自動結束回合，只是不部署
     const canDelegate = c.ctrl.canDelegate();
     if (canDelegate) {
@@ -1825,6 +1851,7 @@ export class BattleUIBridge {
   /** 停止自動代打（委任關閉等）；原本沒開就什麼都不做 */
   private _stopAutoPlay(notify: boolean): void {
     if (!this.autoPlay.stop()) return;
+    saveBattleControlPrefs({ autoPlay: false });
     this._syncAutoButton();
     this.appendLog(AUTO_PLAY_OFF_LINE);
     if (notify) this.ctx.deployRuntime?.showToast(AUTO_PLAY_OFF_LINE);
@@ -1885,7 +1912,7 @@ export class BattleUIBridge {
     if (!(await services().session.spendQuickResolveUse(gate.stage, Date.now(), gate.duelActive))) {
       this.ctx.deployRuntime?.showToast(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason || hlTranslate('battle.log.turbo_no_uses', '次數不足')));
       // 計次失敗：第二次按已把自動代打關掉，戰鬥還在進行就恢復自動代打，不讓玩家卡在無人指揮
-      if (!state.battleEndAnnounced && !this.autoPlay.active) { this.autoPlay.press(); this._syncAutoButton(); }
+      if (!state.battleEndAnnounced && !this.autoPlay.active) { this.autoPlay.press(); saveBattleControlPrefs({ autoPlay: true }); this._syncAutoButton(); }
       return;
     }
     // 計次期間戰鬥可能已結束（回合推進出勝負）；已計的次數不退，避免用重複點擊試探

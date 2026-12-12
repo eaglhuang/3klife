@@ -7,10 +7,12 @@ import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
 import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform } from "cc";
 import {
+  EVENT_NAMES,
   Faction,
   GAME_CONFIG,
   BattleTactic,
 } from "../../core/config/Constants";
+import { loadBattleControlPrefs } from "../../core/systems/BattleSettingsView";
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
@@ -51,7 +53,7 @@ import { BattleLabelBatcher } from './BattleLabelBatcher';
 import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
-import { installQaBattleHooks } from '../../core/systems/QaBattleHooks';
+import { installQaBattleHooks, QA_BATTLE_HOOK_NAMES, QA_END_TURN_TRACE_LIMIT, releaseQaGlobals, snapshotQaGlobals } from '../../core/systems/QaBattleHooks';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
@@ -142,6 +144,8 @@ export class BattleScene extends Component {
   private pendingInitialDeployUnits: readonly TroopUnit[] = [];
   /** 玩家方主將（事件轉接層查詢武將資料） */
   private _pg: GeneralUnit | null = null;
+  /** 本實例掛到 globalThis 的 QA 掛鉤（離場時只刪仍屬於本實例的 key，PROG-2-12081 後續） */
+  private _qaOwnedGlobals: Map<string, unknown> = new Map();
   /** 敵方主將（事件轉接層查詢武將資料） */
   private _eg: GeneralUnit | null = null;
   /** 當前遭遇戰 ID（用於重開時保持同一關卡） */
@@ -607,6 +611,14 @@ export class BattleScene extends Component {
         }
         // 開戰白話目標（PROG-2-11709）：守滿回合退兵算勝，只是說明，勝負規則不變
         this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.goal_toast', String(GAME_CONFIG.TUTORIAL_TURN_LIMIT)), 5, { surviveOverlay: true });
+      } else {
+        // 跨場保存的戰鬥控制（PROG-2-speed-remember）：上一場關戰前的 x2／自動代打，這一場開戰自動套用；首戰教學不套用，維持教學預設
+        const controlPrefs = loadBattleControlPrefs();
+        if (controlPrefs.speed === 2) {
+          setBattleTimeScale(2);
+          this.battleLogPanel?.setSpeed?.(2);
+        }
+        if (controlPrefs.autoPlay) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -686,6 +698,7 @@ export class BattleScene extends Component {
 
   onDestroy(): void {
     uninstallBattleSfxGate();
+    releaseQaGlobals(globalThis as unknown as Record<string, unknown>, this._qaOwnedGlobals);
     uninstallBattleButtonFeedback();
     this.sceneContext.combatVisualQueue.length = 0;
     this.sceneContext.isDrainingCombatVisual = false;
@@ -794,6 +807,11 @@ export class BattleScene extends Component {
           alive: u.currentHp > 0,
         }));
       };
+      // 記下本實例掛上的 QA 全域，離場時解除（只有 ?qaBattle=1 才會走到這裡）
+      this._qaOwnedGlobals = snapshotQaGlobals(g, [
+        '__qaForceVictory', '__qaForceDefeat', '__qaSetPlayerVitality', '__qaBattleState', '__qaBattleUnits',
+        ...QA_BATTLE_HOOK_NAMES,
+      ]);
     } catch {
       // 無 window 環境略過
     }
@@ -934,6 +952,8 @@ export class BattleScene extends Component {
       const g = globalThis as any;
       if (!g.__qaBattleUnits) return;
       const trace = (g.__qaEndTurnTrace = g.__qaEndTurnTrace ?? []);
+      this._qaOwnedGlobals.set('__qaEndTurnTrace', trace);
+      if (trace.length >= QA_END_TURN_TRACE_LIMIT) trace.shift();
       const ctx = this.sceneContext as any;
       const units = this.ctrl?.state?.units;
       trace.push({

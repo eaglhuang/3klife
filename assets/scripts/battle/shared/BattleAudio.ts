@@ -5,6 +5,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { attackSfxFor } from './AttackSfxMapping';
 import { SfxThrottle, parseSfxThrottleConfig } from './SfxThrottle';
+import { cancelBattleSfxTimers, scheduleBattleSfx } from './BattleSfxTimers';
 import {
   BattleAudioLayersConfig, DEFAULT_BATTLE_AUDIO_LAYERS, DieBoomStagger, FootstepCapState, HitSfxState,
   createFootstepCapState, createHitSfxState, footstepClipFor, footstepDelayMs, jitterFootstepVolume, parseBattleAudioLayersConfig, pickTacticLayers, pickTacticSfx, pickUnitAttackSfx, tryAcquireFootstep,
@@ -260,7 +261,7 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
   if (cue === BATTLE_AUDIO_CUE.unitDie || cue === BATTLE_AUDIO_CUE.critHit) {
     ensureAudioLayersConfig();
     const wait = dieBoomStagger.delayFor(cue === BATTLE_AUDIO_CUE.unitDie ? 'die' : 'boom', nowMs());
-    if (wait > 0) { setTimeout(() => playBattleClip(clipName, volume, category, gateKey), wait); return; }
+    if (wait > 0) { scheduleBattleSfx(() => playBattleClip(clipName, volume, category, gateKey), wait); return; }
   }
   playBattleClip(clipName, volume, category, gateKey);
 }
@@ -271,6 +272,9 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
  */
 export const BATTLE_AUDIO_GATE_KEY: Partial<Record<BattleAudioCue, string>> = {
   [BATTLE_AUDIO_CUE.generalAttackSword]: 'general-attack-sword',
+  // 爆擊與武將受擊各自節流鍵：不與 fortressDamaged／小兵受擊共用 clip 的合併窗
+  [BATTLE_AUDIO_CUE.critHit]: 'crit-hit',
+  [BATTLE_AUDIO_CUE.generalHitCommon]: 'general-hit-common',
 };
 
 /**
@@ -286,7 +290,7 @@ export function playTacticSfx(group: string, volume = 1.0): string | null {
   // PROG-2-10215：額外疊層（水淹水花、回復閃光）算同一施放群組：主音過了發聲池才疊，疊層不另占名額、沿用主音的人多降音量
   if (slot) {
     for (const l of pickTacticLayers(group, battleAudioLayers, Math.random)) {
-      setTimeout(() => playTacticLayerClip(l.clip, l.volume * volume * slot.volumeScale), l.delayMs);
+      scheduleBattleSfx(() => playTacticLayerClip(l.clip, l.volume * volume * slot.volumeScale), l.delayMs);
       tacticLayerCount.scheduled++;
     }
   }
@@ -369,7 +373,7 @@ export function playBattleFootstep(troopType: string, fallbackCue: BattleAudioCu
   const volume = jitterFootstepVolume(baseVolume, battleAudioLayers);
   const delay = footstepDelayMs(battleAudioLayers);
   const play = (): void => { if (clip) playBattleClip(clip, volume, 'footstep'); else playBattleAudio(fallbackCue, volume); };
-  if (delay <= 1) play(); else setTimeout(play, delay);
+  if (delay <= 1) play(); else scheduleBattleSfx(play, delay);
   return true;
 }
 
@@ -401,6 +405,7 @@ export function uninstallBattleSfxGate(): void {
   } catch { /* 音效系統未就緒 */ }
   battleSfxThrottle.reset();
   dieBoomStagger.reset();
+  cancelBattleSfxTimers();
   sfxPool.clear();
   stopBattleBgm(true);
 }

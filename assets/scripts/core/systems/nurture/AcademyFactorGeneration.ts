@@ -15,7 +15,7 @@
  */
 import { deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
 import { AcademyRng } from './AcademyDeterministicRng';
-import type { InheritedAcademyFactor } from './AcademyFactorInheritance';
+import { DEFAULT_ACADEMY_FACTOR_INHERITANCE_CONFIG, type InheritedAcademyFactor } from './AcademyFactorInheritance';
 import configJson from '../../../../resources/data/academy-factor-generation.json';
 
 export interface AcademyFactorGenerationConfig {
@@ -45,6 +45,11 @@ export interface AcademyFactorGenerationInput {
     /** AcademyFactorInheritance 的傳承結果 granted */
     readonly granted: readonly InheritedAcademyFactor[];
     readonly sources: readonly AcademyFactorGenerationSource[];
+    /**
+     * 直系上一代（雙親）的 sourceId。有給時只認這些來源的世代，祖父母不算，避免跳代變 6 代；
+     * 省略時所有來源都算（舊行為），但來源必須真的帶該因子的世代紀錄才算數。
+     */
+    readonly parentIds?: readonly string[];
 }
 
 export interface GenerationFactor extends InheritedAcademyFactor {
@@ -84,14 +89,20 @@ export function factorGenerationTier(
 export function applyFactorGeneration(
     input: AcademyFactorGenerationInput,
     config: AcademyFactorGenerationConfig = DEFAULT_ACADEMY_FACTOR_GENERATION_CONFIG,
-    stackStarCap = 9,
+    stackStarCap: number = DEFAULT_ACADEMY_FACTOR_INHERITANCE_CONFIG.stackStarCap,
 ): AcademyFactorGenerationResult {
-    const permille = Math.round(Math.max(0, Math.min(1, config.bonusChance)) * DENOM);
+    const chance = Number.isFinite(config.bonusChance) ? config.bonusChance : 0;
+    const permille = Math.round(Math.max(0, Math.min(1, chance)) * DENOM);
+    const direct = input.parentIds ? new Set(input.parentIds) : null;
     const generations: Record<string, number> = {};
     const rows = input.granted.map((f) => {
         const id = `${f.color}:${f.key}`;
         let parentGen = 1;
-        for (const s of input.sources) parentGen = Math.max(parentGen, readFactorGeneration(s.generations, id));
+        for (const s of input.sources) {
+            if (direct && !direct.has(s.sourceId)) continue;
+            if (s.generations?.[id] === undefined) continue; // 來源沒帶這顆因子就不算上一代
+            parentGen = Math.max(parentGen, readFactorGeneration(s.generations, id));
+        }
         const generation = parentGen + 1;
         generations[id] = generation;
         const rng = new AcademyRng(deriveRngSeed(input.rootSeedHex, ROLL_TAG, input.childId, f.color, f.key));
@@ -102,7 +113,7 @@ export function applyFactorGeneration(
     // 受惠名額：中籤者中星數高者優先（同星依色與鍵 codepoint 排序），穩定且與輸入順序無關
     const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
     const winners = rows
-        .filter((r) => r.rolled && r.f.stars < stackStarCap)
+        .filter((r) => r.rolled && !r.f.upgrade && r.f.stars < stackStarCap) // 已升星的不再疊加星
         .sort((a, b) => b.f.stars - a.f.stars || cmp(a.f.color, b.f.color) || cmp(a.f.key, b.f.key))
         .slice(0, Math.max(0, config.maxBonusFactorsPerChild));
     const winSet = new Set(winners.map((w) => w.f));

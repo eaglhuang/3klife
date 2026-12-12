@@ -773,7 +773,8 @@
       "activeSlot": true,
       "activeCooldown": 3,
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-cao-cao-tactics"
     },
     {
       "id": "tactic-tpl-cao-cao-ult-control",
@@ -791,7 +792,8 @@
       "targetMode": "enemy-single",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-cao-cao-ult-control"
     },
     {
       "id": "tactic-tpl-liu-bei-rally",
@@ -811,7 +813,8 @@
       "activeSlot": true,
       "activeCooldown": 5,
       "manualTargeting": false,
-      "autoAimMode": "all-allies"
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-liu-bei-rally"
     },
     {
       "id": "tactic-tpl-liu-bei-reset",
@@ -829,7 +832,8 @@
       "targetMode": "ally-single",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "all-allies"
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-liu-bei-reset"
     },
     {
       "id": "tactic-tpl-sun-quan-tide",
@@ -847,7 +851,8 @@
       "targetMode": "adjacent-tiles",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "adjacent-ring"
+      "autoAimMode": "adjacent-ring",
+      "descKey": "tactic.desc.tactic-tpl-sun-quan-tide"
     },
     {
       "id": "tactic-tpl-zhuge-liang-storm",
@@ -865,7 +870,8 @@
       "targetMode": "area",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "densest-area"
+      "autoAimMode": "densest-area",
+      "descKey": "tactic.desc.tactic-tpl-zhuge-liang-storm"
     },
     {
       "id": "tactic-tpl-guan-yu-slash",
@@ -883,7 +889,8 @@
       "targetMode": "line",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "densest-line"
+      "autoAimMode": "densest-line",
+      "descKey": "tactic.desc.tactic-tpl-guan-yu-slash"
     },
     {
       "id": "tactic-tpl-zhang-fei-roar",
@@ -901,7 +908,8 @@
       "targetMode": "enemy-all",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "all-enemies"
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-zhang-fei-roar"
     },
     {
       "id": "tactic-tpl-zhao-yun-immortal",
@@ -919,7 +927,8 @@
       "targetMode": "enemy-all",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "all-enemies"
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-zhao-yun-immortal"
     },
     {
       "id": "tactic-tpl-lu-bu-rampage",
@@ -937,7 +946,8 @@
       "targetMode": "fan",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "densest-fan"
+      "autoAimMode": "densest-fan",
+      "descKey": "tactic.desc.tactic-tpl-lu-bu-rampage"
     },
     {
       "id": "tactic-tpl-sima-yi-shadow",
@@ -955,7 +965,8 @@
       "targetMode": "enemy-all",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "all-enemies"
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-sima-yi-shadow"
     },
     {
       "id": "tactic-tpl-sow-discord",
@@ -975,7 +986,8 @@
       "activeSlot": true,
       "activeCooldown": 5,
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-sow-discord"
     },
     {
       "id": "tactic-tpl-you-qi-counter",
@@ -995,7 +1007,8 @@
       "activeSlot": true,
       "activeCooldown": 3,
       "manualTargeting": false,
-      "autoAimMode": "all-allies"
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-you-qi-counter"
     },
     {
       "id": "tactic-tpl-sun-ce-conqueror",
@@ -1013,7 +1026,8 @@
       "targetMode": "fan",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "densest-fan"
+      "autoAimMode": "densest-fan",
+      "descKey": "tactic.desc.tactic-tpl-sun-ce-conqueror"
     },
     {
       "id": "tactic-tpl-tally-hundred-steps",
@@ -1033,7 +1047,8 @@
       "activeSlot": true,
       "activeCooldown": 4,
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-hundred-steps"
     },
     {
       "id": "tactic-tpl-tally-fire-god-hunt",
@@ -1051,7 +1066,8 @@
       "targetMode": "enemy-single",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-fire-god-hunt"
     },
     {
       "id": "tactic-tpl-tally-changban-root",
@@ -1068,7 +1084,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "self",
       "timing": "active-cast",
-      "manualTargeting": false
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-tpl-tally-changban-root"
     },
     {
       "id": "tactic-tpl-guo-jia-foresight",
@@ -1086,7 +1103,8 @@
       "targetMode": "area",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "densest-area"
+      "autoAimMode": "densest-area",
+      "descKey": "tactic.desc.tactic-tpl-guo-jia-foresight"
     },
     {
       "id": "tactic-tpl-tally-link",
@@ -1106,7 +1124,8 @@
       "activeSlot": true,
       "activeCooldown": 4,
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-link"
     },
     {
       "id": "tactic-tpl-tally-changban-push",
@@ -1123,7 +1142,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "self",
       "timing": "active-cast",
-      "manualTargeting": false
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-tpl-tally-changban-push"
     },
     {
       "id": "tactic-tpl-xiahou-dun-eye-devour",
@@ -1143,7 +1163,8 @@
       "activeSlot": true,
       "activeCooldown": 5,
       "manualTargeting": false,
-      "autoAimMode": "all-allies"
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-xiahou-dun-eye-devour"
     },
     {
       "id": "tactic-tpl-tally-poison-arrow",
@@ -1163,7 +1184,8 @@
       "activeSlot": true,
       "activeCooldown": 4,
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-poison-arrow"
     },
     {
       "id": "tactic-tpl-cao-cao-revelry",
@@ -1180,7 +1202,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "ally-all",
       "timing": "active-cast",
-      "manualTargeting": false
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-tpl-cao-cao-revelry"
     },
     {
       "id": "tactic-tpl-cao-zhi-verse",
@@ -1198,7 +1221,8 @@
       "targetMode": "fan",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "densest-fan"
+      "autoAimMode": "densest-fan",
+      "descKey": "tactic.desc.tactic-tpl-cao-zhi-verse"
     },
     {
       "id": "tactic-tpl-tally-counter-weak",
@@ -1218,7 +1242,8 @@
       "activeSlot": true,
       "activeCooldown": 3,
       "manualTargeting": false,
-      "autoAimMode": "all-allies"
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-tally-counter-weak"
     },
     {
       "id": "tactic-tpl-tally-defense-pierce",
@@ -1238,7 +1263,8 @@
       "activeSlot": true,
       "activeCooldown": 4,
       "manualTargeting": false,
-      "autoAimMode": "frontmost-enemy"
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-defense-pierce"
     },
     {
       "id": "tactic-tpl-wei-zhen-reset",
@@ -1256,7 +1282,8 @@
       "targetMode": "ally-single",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "all-allies"
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-wei-zhen-reset"
     },
     {
       "id": "tactic-tpl-zhang-he-adaptive-camp",
@@ -1274,7 +1301,8 @@
       "targetMode": "ally-single",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "all-allies"
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-zhang-he-adaptive-camp"
     },
     {
       "id": "tactic-tpl-diao-chan-charm",
@@ -1292,7 +1320,8 @@
       "targetMode": "enemy-all",
       "timing": "active-cast",
       "manualTargeting": false,
-      "autoAimMode": "all-enemies"
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-diao-chan-charm"
     },
     {
       "id": "tactic-summon-militia",
@@ -1309,7 +1338,8 @@
       "sourceType": "seed-tactic",
       "targetMode": "self",
       "timing": "active-cast",
-      "manualTargeting": false
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-summon-militia"
     }
   ]
 }
