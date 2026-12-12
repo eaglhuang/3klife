@@ -119,6 +119,7 @@ import { epitaphTextOf } from '../systems/ChildUnveiling';
 import { CAPTIVITY_SEASONS, canRansomCaptive, captiveFreedSpec, captureNoticeSpec, isCaptivityServed, isCaptive, normalizeRosterCaptivity, planGeneralCaptures, takeTalliesWithDefector, type GeneralCaptureRecord } from '../systems/GeneralCaptivity';
 import { EMPTY_LOGIN_STREAK, LoginStreakState, loginDayOf, recordLogin } from '../systems/LoginStreak';
 import { dailySubsidyOf, type SubsidyResourceKey } from '../systems/DailySubsidy';
+import { emptyStreetEventState, normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
 import { activateMonthlyCard, claimMonthlyCardDaily, isMonthlyCardExpiring, monthlyCardDaysLeft, monthlyCardVitalityMultiplier, normalizeMonthlyCard, type MonthlyCardState } from '../systems/MonthlyCard';
 import {
     appendPlayerLog, EMPTY_DAILY_NEWS, markDailyNewsRead, normalizeDailyNewsState, normalizePlayerLogs, refreshDailyNews, revengeRecoverAmount,
@@ -4044,6 +4045,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonDigest = [];
         this._loginStreak = { ...EMPTY_LOGIN_STREAK };
         this._dailySubsidy = null;
+        this._streetEvent = emptyStreetEventState();
         this._monthlyCard = null;
         this._playerLogs = [];
         this._dailyNews = { ...EMPTY_DAILY_NEWS, news: [] };
@@ -5774,6 +5776,17 @@ export class GameSession implements AcademyRecordPort {
     private _dailyNews: DailyNewsState = { ...EMPTY_DAILY_NEWS, news: [] };
     private _morningReport: MorningReportState = { ...EMPTY_MORNING_REPORT, items: [] };
     private _dispatch: DispatchState = normalizeDispatchState(EMPTY_DISPATCH_STATE);
+    /** 市井大街每日小事（PROG-2-12016）：今天的抽選與是否已選，隨存檔走 */
+    private _streetEvent: StreetEventState = emptyStreetEventState();
+
+    /** 市井大街每日小事狀態（複本）；寫入請用 setStreetEventState 再 save */
+    public get streetEventState(): StreetEventState {
+        return { ...this._streetEvent };
+    }
+
+    public setStreetEventState(state: StreetEventState): void {
+        this._streetEvent = normalizeStreetEventState(state);
+    }
 
     /** 派遣狀態（複本）：進行中、已完成、冷卻 */
     public get dispatchState(): DispatchState {
@@ -9530,6 +9543,7 @@ export class GameSession implements AcademyRecordPort {
             ...(Object.keys(friendshipActionLog).length > 0 ? { friendshipActionLog } : {}),
             ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
             ...this.lifespanSaveFields(),
+            ...(this._streetEvent.day !== null ? { streetEvent: { ...this._streetEvent } } : {}),
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
             ...(this._npcMemory ? { npcMemory: cloneNpcMemory(this._npcMemory) } : {}),
@@ -9621,6 +9635,7 @@ export class GameSession implements AcademyRecordPort {
         this._dailyNews = normalizeDailyNewsState(snapshot.dailyNews);
         this._morningReport = normalizeMorningReportState(snapshot.morningReport);
         this._dispatch = normalizeDispatchState(snapshot.generalDispatch);
+        this._streetEvent = normalizeStreetEventState(snapshot.streetEvent);
         this._offlineBattleSnapshots = normalizeOfflineBattleSnapshots(snapshot.offlineBattleSnapshots);
         this._tournament = normalizeTournamentState(snapshot.tournament);
         this._wishPool = normalizeWishPoolState(snapshot.wishPool);

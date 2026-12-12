@@ -161,6 +161,7 @@ import { normalizeHallMissionState, type HallMissionState } from '../systems/Hal
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
 import type { GroceryMarketSave } from '../economy/GroceryShopModel';
+import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
 export const PLAYER_SAVE_KEY = 'player.save';
@@ -297,6 +298,8 @@ export interface PlayerSaveSnapshot {
     dailyNews?: DailyNewsState;
     /** 晨報：時間窗標記、當次摘要與已讀（PROG-2-1174）；舊檔沒有時從頭算；版號不升 */
     morningReport?: MorningReportState;
+    /** 市井大街每日小事（PROG-2-12016）：今天抽到哪件、是否已選；只在有抽過時寫入；舊檔沒有時為空；版號不升 */
+    streetEvent?: StreetEventState;
     /** 派遣整備：進行中、已完成、冷卻（PROG-2-1178）；只在有資料時寫入；舊檔沒有時為空；版號不升 */
     generalDispatch?: DispatchState;
     /** 離線戰鬥快照（PROG-2-1184，JRN-05）：只在有資料時寫入；舊檔沒有時為空；版號不升 */
@@ -895,6 +898,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.dailyNews !== undefined ? { dailyNews: normalizeDailyNewsState(snapshot.dailyNews) } : {}),
         ...(snapshot.morningReport !== undefined ? { morningReport: normalizeMorningReportState(snapshot.morningReport) } : {}),
         ...(snapshot.generalDispatch !== undefined ? { generalDispatch: normalizeDispatchState(snapshot.generalDispatch) } : {}),
+        ...(snapshot.streetEvent !== undefined && normalizeStreetEventState(snapshot.streetEvent).day !== null ? { streetEvent: normalizeStreetEventState(snapshot.streetEvent) } : {}),
         ...(snapshot.offlineBattleSnapshots !== undefined ? { offlineBattleSnapshots: normalizeOfflineBattleSnapshots(snapshot.offlineBattleSnapshots) } : {}),
         ...(normalizeTournamentState(snapshot.tournament) ? { tournament: normalizeTournamentState(snapshot.tournament)! } : {}),
         ...(normalizeWishPoolState(snapshot.wishPool) ? { wishPool: normalizeWishPoolState(snapshot.wishPool)! } : {}),
