@@ -34,6 +34,11 @@
  *   --log-spam <回合>      該回合戰報製造連續三行相同與一行超長句（需 qaBattle=1）
  *   --fortress-tip <回合>  該回合強制跑早期提示排程，顯示城寨提示（需 qaBattle=1；第 4 回合用 4）
  *   --defeat-general <回合> 該回合把我方主將真的打到陣亡（需 qaBattle=1，會結束戰鬥）
+ *   --buff-burst <回合>     該回合主將一次獲得 8 個不同狀態（需 qaBattle=1）
+ *   --aoe-heal <回合>       該回合我方全體各回復 10（需 qaBattle=1）
+ *   --crit-hit <回合>       該回合第一個我方小兵暴擊 5 傷害，接著獲得一個狀態字（需 qaBattle=1）
+ *   --force-victory <回合>  該回合走正式勝利結算（__qaForceVictory），之後會偵測結算彈窗並回大廳（需 qaBattle=1）
+ *   --sortie                開大廳後直接開出征編制（網址自動加 qaSortie=1，截圖 sortie-setup.png）
  *   --keep-tutorial        不自動點「收起」教學浮窗（浮窗會保持展開，供驗收）
  *   --deploy-mode <模式>   full（預設，每回合部署到上限）｜one-per-turn（每回合 1 隊）｜first-turn-one（只第 1 回合 1 隊，之後只結束回合）
  *
@@ -119,11 +124,12 @@ class QaError extends Error {
 const STARTER_NAMES = { 'zhang-fei': '張飛', 'wei-yan': '魏延', 'xiahou-dun': '夏侯惇', 'zhang-he': '張郃', 'sun-ce': '孫策', 'gan-ning': '甘寧' };
 
 function parseArgs(argv) {
-  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false, forceDuelTurn: 0, weatherItem: null, featsOpenTurn: 0, logSpamTurn: 0, fortressTipTurn: 0, defeatGeneralTurn: 0 };
+  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false, forceDuelTurn: 0, weatherItem: null, featsOpenTurn: 0, logSpamTurn: 0, fortressTipTurn: 0, defeatGeneralTurn: 0, buffBurstTurn: 0, aoeHealTurn: 0, critHitTurn: 0, forceVictoryTurn: 0, sortie: false };
   for (let i = 2; i < argv.length; i += 1) {
     const a = argv[i];
     const next = () => { i += 1; if (i >= argv.length) throw new Error(`參數 ${a} 缺少值`); return argv[i]; };
     if (a === '--url') o.url = next();
+    else if (a === '--sortie') o.sortie = true;
     else if (a === '--browser-url') o.browserUrl = next();
     else if (a === '--duel') o.duel = next();
     else if (a === '--ultimate') o.ultimate = true;
@@ -144,6 +150,10 @@ function parseArgs(argv) {
     else if (a === '--feats-open') o.featsOpenTurn = turnArg(next(), a);
     else if (a === '--log-spam') o.logSpamTurn = turnArg(next(), a);
     else if (a === '--fortress-tip') o.fortressTipTurn = turnArg(next(), a);
+    else if (a === '--buff-burst') o.buffBurstTurn = turnArg(next(), a);
+    else if (a === '--aoe-heal') o.aoeHealTurn = turnArg(next(), a);
+    else if (a === '--crit-hit') o.critHitTurn = turnArg(next(), a);
+    else if (a === '--force-victory') o.forceVictoryTurn = turnArg(next(), a);
     else if (a === '--defeat-general') o.defeatGeneralTurn = turnArg(next(), a);
     else if (a === '--weather-item') { const m = /^(wind-prayer|rain-charm)@(\d+)$/.exec(next()); if (!m) throw new Error('--weather-item 格式為 wind-prayer@回合 或 rain-charm@回合'); o.weatherItem = { id: m[1], turn: Number(m[2]) }; }
     else throw new Error(`未知參數：${a}`);
@@ -511,7 +521,7 @@ async function openPreview(page, opt) {
   if (opt.reduceMotion) await page.evaluateOnNewDocument(() => { try { localStorage.setItem('3klife.reduceMotion', '1'); } catch (e) { /* 忽略 */ } });
   if (opt.fresh) await clearOriginStorage(page, opt);
   let target = opt.url;
-  if (opt.battleLang) { const u = new URL(opt.url); u.searchParams.set('battleLang', opt.battleLang); target = u.toString(); }
+  if (opt.battleLang || opt.sortie) { const u = new URL(opt.url); if (opt.battleLang) u.searchParams.set('battleLang', opt.battleLang); if (opt.sortie) u.searchParams.set('qaSortie', '1'); target = u.toString(); }
   await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
   try {
     await page.waitForFunction(() => typeof cc !== 'undefined' && cc.director && cc.director.getScene(), { timeout: 120000 });
@@ -519,6 +529,18 @@ async function openPreview(page, opt) {
     throw new QaError('開啟預覽', '120 秒內 cc 與場景未載入（預覽可能編譯中或未啟動）', []);
   }
   await ensureHelpers(page);
+  if (opt.sortie) {
+    // 大廳掛上 __qaOpenSortie 後才能開出征編制（網址 qaSortie=1）；最多等 60 秒
+    let opened = false;
+    for (let i = 0; i < 60 && !opened; i++) {
+      opened = await ev(page, () => (typeof globalThis.__qaOpenSortie === 'function' ? globalThis.__qaOpenSortie() === true : false));
+      if (!opened) await sleep(1000);
+    }
+    if (!opened) throw new QaError('開啟出征編制', '60 秒內大廳未掛上 __qaOpenSortie（網址需帶 qaSortie=1，且需停在大廳）', []);
+    await sleep(1200);
+    await shot(page, opt, 'sortie-setup');
+    log('已開啟出征編制並截圖');
+  }
   return `場景：${await ev(page, pageSceneName)}`;
 }
 
@@ -960,6 +982,34 @@ async function playBattle(page, opt) {
         log(`第 ${s.turn} 回合：城寨提示 → ${cur.fortressTipped}`);
         await sleep(600);
         await shot(page, opt, `fortress-tip-${String(s.turn).padStart(2, '0')}`);
+      }
+      const qaUnits = async () => ev(page, () => (typeof globalThis.__qaBattleUnits === 'function' ? globalThis.__qaBattleUnits() : []));
+      if (opt.buffBurstTurn === s.turn && !cur.buffBurst) {
+        const units = await qaUnits();
+        const general = units.find((x) => /^player-general-/.test(x.id));
+        cur.buffBurst = general ? await ev(page, (id) => (typeof globalThis.__qaApplyBuffs === 'function' ? globalThis.__qaApplyBuffs(id, 8) : -1), general.id) : 'no-general';
+        log(`第 ${s.turn} 回合：主將一次 8 狀態 → ${cur.buffBurst}`);
+        await sleep(600);
+        await shot(page, opt, `buff-burst-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.aoeHealTurn === s.turn && !cur.aoeHeal) {
+        cur.aoeHeal = await ev(page, () => (typeof globalThis.__qaHealAllies === 'function' ? globalThis.__qaHealAllies(10) : -1));
+        log(`第 ${s.turn} 回合：範圍治療 6 人以上 → 治療 ${cur.aoeHeal} 人`);
+        await sleep(600);
+        await shot(page, opt, `aoe-heal-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.critHitTurn === s.turn && !cur.critHit) {
+        const units = await qaUnits();
+        const trooper = units.find((x) => /^player-(?!general-)/.test(x.id) && x.currentHp > 5);
+        cur.critHit = trooper ? await ev(page, (id) => (typeof globalThis.__qaCritHit === 'function' ? globalThis.__qaCritHit(id, 5) : false), trooper.id) : 'no-trooper';
+        if (trooper) cur.critStatus = await ev(page, (id) => (typeof globalThis.__qaApplyBuffs === 'function' ? globalThis.__qaApplyBuffs(id, 1) : -1), trooper.id);
+        log(`第 ${s.turn} 回合：暴擊 → ${cur.critHit}，狀態字 → ${cur.critStatus}`);
+        await sleep(600);
+        await shot(page, opt, `crit-hit-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.forceVictoryTurn === s.turn && !cur.forcedVictory) {
+        cur.forcedVictory = await ev(page, () => (typeof globalThis.__qaForceVictory === 'function' ? globalThis.__qaForceVictory() : 'no-hook'));
+        log(`第 ${s.turn} 回合：強制勝利結算 → ${cur.forcedVictory}`);
       }
       if (opt.defeatGeneralTurn === s.turn && !cur.defeatedGeneral) {
         cur.defeatedGeneral = await ev(page, () => {

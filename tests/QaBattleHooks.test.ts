@@ -11,6 +11,7 @@ import {
     QA_BATTLE_HOOK_NAMES,
     QA_DEFAULT_ARMY,
     installQaBattleHooks,
+    isQaSortieRequested,
     isQaBattleSearch,
     normalizeQaArmyPlan,
     normalizeQaHitStyle,
@@ -32,6 +33,9 @@ function makeHandlers(calls: string[]): QaBattleHookHandlers {
         appendLog: (text) => { calls.push(`log:${text}`); return true; },
         showTurnTip: (turn) => { calls.push(`tip:${turn}`); return true; },
         defeatGeneral: (unitId) => { calls.push(`defeat:${unitId}`); return true; },
+        applyBuffs: (unitId, count) => { calls.push(`buffs:${unitId}:${count}`); return count; },
+        healAllies: (amount) => { calls.push(`heal:${amount}`); return 6; },
+        critHit: (unitId, damage) => { calls.push(`crit:${unitId}:${damage}`); return true; },
         allyAidState: () => ({ deployed: false }),
     };
 }
@@ -113,6 +117,51 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.isTrue(calls.includes('hit:u1:charge') && calls.includes('hit:u1:generic'));
         assert.equals('slash', normalizeQaHitStyle('slash'));
         assert.equals(null, normalizeQaHitStyle('x'));
+    });
+
+    suite.test('8 狀態同時獲得、範圍治療、暴擊掛鉤：參數不合法回 0／false，合法時轉呼叫實作', () => {
+        const calls: string[] = [];
+        const target: Record<string, unknown> = {};
+        installQaBattleHooks(target, '?qaBattle=1', makeHandlers(calls));
+        const applyBuffs = target.__qaApplyBuffs as (u?: unknown, c?: unknown) => number;
+        const healAllies = target.__qaHealAllies as (a?: unknown) => number;
+        const critHit = target.__qaCritHit as (u?: unknown, d?: unknown) => boolean;
+        assert.equals(0, applyBuffs('player-general-1', 0));
+        assert.equals(0, applyBuffs('', 8));
+        assert.equals(8, applyBuffs('player-general-1', 8));
+        assert.equals(0, healAllies(0));
+        assert.equals(6, healAllies(10));
+        assert.equals(false, critHit('player-cavalry-1', 0));
+        assert.equals(true, critHit('player-cavalry-1', 12));
+        assert.isTrue(calls.includes('buffs:player-general-1:8') && calls.includes('heal:10') && calls.includes('crit:player-cavalry-1:12'));
+    });
+
+    suite.test('出征編制掛鉤只認 ?qaSortie=1', () => {
+        assert.isTrue(isQaSortieRequested('?qaSortie=1'));
+        assert.isTrue(isQaSortieRequested('?qaBattle=1&qaSortie=1'));
+        assert.isFalse(isQaSortieRequested('?qaSortie=0'));
+        assert.isFalse(isQaSortieRequested(''));
+        assert.isFalse(isQaSortieRequested(null));
+    });
+
+    suite.test('原始碼契約：BattleScene 掛 __qaForceVictory、大廳只在 qaSortie 時掛 __qaOpenSortie、控制器有新掛鉤方法', () => {
+        const scene = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
+        assert.contains(scene, 'g.__qaForceVictory = ');
+        assert.contains(scene, 'this.ctrl.qaForcePlayerVictory()');
+        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.contains(lobby, 'isQaSortieRequested(search)');
+        assert.contains(lobby, '__qaOpenSortie');
+        const ctrl = readFileSync(join(__dirname, '../assets/scripts/battle/controllers/BattleController.ts'), 'utf8');
+        assert.contains(ctrl, 'public qaApplyStatusBurst(');
+        assert.contains(ctrl, 'public qaHealAllies(');
+        assert.contains(ctrl, 'public qaCritHit(');
+    });
+
+    suite.test('工具端 --sortie 旗標會帶 qaSortie=1 並呼叫 __qaOpenSortie（原始碼契約）', () => {
+        const tool = readFileSync(join(__dirname, '../tools_node/battle-qa/play-full-battle.js'), 'utf8');
+        assert.contains(tool, '--sortie');
+        assert.contains(tool, 'qaSortie');
+        assert.contains(tool, '__qaOpenSortie');
     });
 
     suite.test('listUnits 讀出武將代號：武將單位 generalId 來自 templateId（原始碼契約）', () => {

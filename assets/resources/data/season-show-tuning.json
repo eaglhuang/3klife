@@ -19,6 +19,7 @@
     "mid": { "maxEventAnims": 3, "maxQHeadGroups": 4, "maxAmbientAnims": 4, "maxEffectGroups": 2, "worldMoveMaxSeconds": 16, "closeupStatic": false },
     "low": { "maxEventAnims": 2, "maxQHeadGroups": 2, "maxAmbientAnims": 0, "maxEffectGroups": 1, "worldMoveMaxSeconds": 8, "closeupStatic": true }
   },
+  "show": { "maxConcurrentGroups": 8, "note": "同時跳動的 Q 頭組數上限（暫定）；7456／真機實測掉幀就降到 4。實際上限取本值與 device.*.maxQHeadGroups 的較小者" },
   "headlines": {
     "count": 3,
     "maxS": 2,
