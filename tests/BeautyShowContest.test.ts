@@ -122,7 +122,10 @@ export function createBeautyShowContestSuite(): TestSuite {
     suite.test('GameSession 接線：跑四季內會辦一次美女大會，玩家女將參賽時季報有玩家名望效果', async () => {
         services().initialize();
         const generals = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
-        const female = generals.find((g) => g.gender === '女')!;
+        // 玩家名冊的女將要選「不在他國名冊」的：他國名冊目前只有貂蟬一位女將，玩家若持有她，
+        // 她會被略過、他國就沒有女將參賽，美女大會辦不成（與數值或新增武將無關）。
+        const rivalRosterIds = new Set(Object.values((JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/rival-rosters.json'), 'utf8')) as { nations: Record<string, { generals: string[] }> }).nations).flatMap((n) => n.generals));
+        const female = generals.find((g) => g.gender === '女' && !rivalRosterIds.has(g.id))!;
         const s = new GameSession(23);
         s.setRosterStore(new InMemoryRosterStore([{ ...female }]));
         s.setGeneralTemplates(generals);
