@@ -8,6 +8,7 @@
  *   listing／notice（告示板＝掛單看板）、event（小事件＝地點偶遇）。
  *   送禮 gift、結拜 sworn、名駒 horse、茶館開場 teahouse、招牌 sign、美女大會 beauty 等尚未合併的面板，
  *   由各自的分支呼叫 registerLifeDevPanel(名稱, 開啟函式) 登錄後即可用同一個旗標打開。
+ * - 再加 &resetQuota=1（只在帶 ?lifeProto 時有效）：開面板前把本季練習次數補滿，不會被「次數用盡」擋住。
  * - 帶這兩種旗標時，日報、季報、提示一律不顯示，練習面板與開發面板蓋在最上層。
  * 每一幀重試，最多等 10 秒（名冊、生活層還沒準備好就等）。
  */
@@ -94,6 +95,7 @@ export class LifeDevOpenDriver extends Component {
     private tracked: Node | null = null;
     private panelName = '';
     private skillId = '';
+    private quotaReset = false;
 
     public bind(): void {
         this.skillId = query('skillPlay') ?? '';
@@ -107,6 +109,10 @@ export class LifeDevOpenDriver extends Component {
         if (this.tracked && this.tracked.isValid) {
             if (this.tracked.parent === layer && this.tracked.getSiblingIndex() !== layer.children.length - 1) this.tracked.setSiblingIndex(layer.children.length - 1);
             if (layer.getSiblingIndex() !== this.node.children.length - 1) layer.setSiblingIndex(this.node.children.length - 1);
+        }
+        if (!this.quotaReset && query('lifeProto') !== null && query('resetQuota') === '1') {
+            this.quotaReset = true;
+            try { services().session.devResetPracticeQuota(); } catch { this.quotaReset = false; }
         }
         if (this.done) return;
         if (!this.tick(dt)) return;

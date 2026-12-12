@@ -2403,6 +2403,11 @@ export class GameSession implements AcademyRecordPort {
         return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
     }
 
+    /** 開發旗標專用（?lifeProto&resetQuota=1）：把練習次數歸零重算，等於本季次數補滿；不寫存檔 */
+    public devResetPracticeQuota(): void {
+        this._practiceQuota = emptyPracticeQuota();
+    }
+
     /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
     private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };
 
