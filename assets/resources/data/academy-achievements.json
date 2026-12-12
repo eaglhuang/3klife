@@ -180,6 +180,42 @@
       "condition": { "type": "runCounter", "counter": "chainCompletedCount", "min": 3 },
       "name": { "zh-TW": "連鎖達人", "zh-CN": "连锁达人", "ja": "連鎖の達人", "en": "Chain Reaction Pro" },
       "desc": { "zh-TW": "同一局把三條以上的連鎖事件全部看完，編劇都想來跟你要簽名。", "zh-CN": "同一局把三条以上的连锁事件全部看完，编剧都想来跟你要签名。", "ja": "一局で三本以上の連鎖イベントを完走した。脚本家がサインを求めてきそうだ。", "en": "Finished three or more event chains in a single run. The writers want your autograph." }
+    },
+    {
+      "id": "ach.academy.three_graduations",
+      "condition": { "type": "totalGraduations", "min": 3 },
+      "name": { "zh-TW": "三進三出", "zh-CN": "三进三出", "ja": "三度目の正直", "en": "Third Time's the Charm" },
+      "desc": { "zh-TW": "累計結業三次，校門口的警衛已經能認出你的臉。", "zh-CN": "累计结业三次，校门口的警卫已经能认出你的脸。", "ja": "卒業を通算三回重ねた。校門の警備員に顔を覚えられた。", "en": "Graduated three times in total. The gate guard now recognizes your face." }
+    },
+    {
+      "id": "ach.academy.five_graduations",
+      "condition": { "type": "totalGraduations", "min": 5 },
+      "name": { "zh-TW": "學府常客", "zh-CN": "学府常客", "ja": "学府の常連", "en": "Regular at the Academy" },
+      "desc": { "zh-TW": "累計結業五次，學府的門房見到你就點頭打招呼。", "zh-CN": "累计结业五次，学府的门房见到你就点头打招呼。", "ja": "卒業を通算五回重ねた。学府の門番に会釈されるようになった。", "en": "Graduated five times in total. The academy doorman nods hello every time you walk in." }
+    },
+    {
+      "id": "ach.academy.three_graduated_schools",
+      "condition": { "type": "graduatedSchools", "min": 3 },
+      "name": { "zh-TW": "走過三院", "zh-CN": "走过三院", "ja": "三つの学府を渡り歩く", "en": "Three-Academy Tour" },
+      "desc": { "zh-TW": "在三間不同的學府都結過業，行李箱都快裝不下了。", "zh-CN": "在三间不同的学府都结过业，行李箱都快装不下了。", "ja": "三つの異なる学府で卒業した。トランクがそろそろ足りなくなってきた。", "en": "Graduated from three different academies. Your luggage is running out of room." }
+    },
+    {
+      "id": "ach.academy.four_s_schools",
+      "condition": { "type": "sGradeSchools", "min": 4 },
+      "name": { "zh-TW": "四院榜首", "zh-CN": "四院榜首", "ja": "四院の首席", "en": "Top of Four Boards" },
+      "desc": { "zh-TW": "在四間學府都拿過 S 評級，榜單上你的名字快排不下了。", "zh-CN": "在四间学府都拿过 S 评级，榜单上你的名字快排不下了。", "ja": "四つの学府でSランクを取った。掲示板に名前が収まりきらない。", "en": "Earned an S rank at four academies. Your name is running out of space on the boards." }
+    },
+    {
+      "id": "ach.academy.first_ring",
+      "condition": { "type": "colorCircleLinks", "min": 1 },
+      "name": { "zh-TW": "初次連彩", "zh-CN": "初次连彩", "ja": "はじめての連色", "en": "First Color Chain" },
+      "desc": { "zh-TW": "結業前連出第一次彩圈，運氣總算開了一扇小窗。", "zh-CN": "结业前连出第一次彩圈，运气总算开了一扇小窗。", "ja": "卒業前に初めて色の輪をつなげた。運にちょっとした窓が開いた。", "en": "Linked your first color circle before graduating. Luck has finally cracked open a small window." }
+    },
+    {
+      "id": "ach.academy.mentor_bond_quarter",
+      "condition": { "type": "mentorBond", "min": 25 },
+      "name": { "zh-TW": "初識師恩", "zh-CN": "初识师恩", "ja": "師の情けを知る", "en": "A Taste of Mentorship" },
+      "desc": { "zh-TW": "教官的羈絆值碰到 25，至少他不會再把你當空氣。", "zh-CN": "教官的羁绊值碰到 25，至少他不会再把你当空气。", "ja": "教官との絆が25に届いた。少なくとも空気扱いはされなくなった。", "en": "A mentor's bond reached 25. At least they've stopped treating you like furniture." }
     }
   ]
 }
