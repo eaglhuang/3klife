@@ -59,7 +59,7 @@
             "height": 56,
             "children": [
               {
-                "type": "container",
+                "type": "panel",
                 "name": "NewsAvatar0",
                 "id": "newsAvatar0",
                 "width": 52,
@@ -67,7 +67,8 @@
                 "widget": {
                   "left": 0,
                   "vCenter": true
-                }
+                },
+                "skinSlot": "dr.avatar.bg"
               },
               {
                 "type": "label",
@@ -92,7 +93,7 @@
             "height": 56,
             "children": [
               {
-                "type": "container",
+                "type": "panel",
                 "name": "NewsAvatar1",
                 "id": "newsAvatar1",
                 "width": 52,
@@ -100,7 +101,8 @@
                 "widget": {
                   "left": 0,
                   "vCenter": true
-                }
+                },
+                "skinSlot": "dr.avatar.bg"
               },
               {
                 "type": "label",
@@ -125,7 +127,7 @@
             "height": 56,
             "children": [
               {
-                "type": "container",
+                "type": "panel",
                 "name": "NewsAvatar2",
                 "id": "newsAvatar2",
                 "width": 52,
@@ -133,7 +135,8 @@
                 "widget": {
                   "left": 0,
                   "vCenter": true
-                }
+                },
+                "skinSlot": "dr.avatar.bg"
               },
               {
                 "type": "label",
