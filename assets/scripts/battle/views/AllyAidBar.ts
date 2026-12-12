@@ -12,6 +12,8 @@ export class AllyAidBar {
         if (this._node) return;
         const node = new Node('AllyAidBar');
         parent.addChild(node);
+        // 新建節點預設在 DEFAULT 層，UI 相機不渲染：文字在場景樹裡卻看不到（QA 12/12 #4349）。要跟父節點同層
+        node.layer = parent.layer;
         const parentUi = parent.getComponent(UITransform);
         const width = Math.round((parentUi?.width ?? 812) * 0.4);
         const height = Math.max(22, Math.round((parentUi?.height ?? 375) * 0.07));
@@ -27,6 +29,7 @@ export class AllyAidBar {
         widget.bottom = Math.round((parentUi?.height ?? 375) * 0.01);
         const textNode = new Node('Text');
         node.addChild(textNode);
+        textNode.layer = parent.layer;
         textNode.addComponent(UITransform).setContentSize(width, height);
         const label = textNode.addComponent(Label);
         label.fontSize = Math.max(12, Math.round(height * 0.6));
@@ -42,7 +45,17 @@ export class AllyAidBar {
     show(text: AllyAidBarText | null): void {
         if (!this._node || !this._label) return;
         this._node.active = text !== null;
+        // 其他面板之後才掛上去也不會蓋住：每次顯示都確保排在兄弟節點最上面
+        const parent = this._node.parent;
+        if (text && parent && this._node.getSiblingIndex() < parent.children.length - 1) this._node.setSiblingIndex(parent.children.length - 1);
         if (text) this._label.string = battleTr(text.key, text.zhTW, ...text.args);
+    }
+
+    /** QA 診斷：節點是否存在／顯示、所在層、兄弟序（排最上＝兄弟數 - 1） */
+    debugState(): { mounted: boolean; active: boolean; layer: number; siblingIndex: number; siblingCount: number; text: string } | null {
+        const node = this._node;
+        if (!node) return null;
+        return { mounted: true, active: node.active, layer: node.layer, siblingIndex: node.getSiblingIndex(), siblingCount: node.parent?.children.length ?? 0, text: this._label?.string ?? '' };
     }
 
     dispose(): void {
