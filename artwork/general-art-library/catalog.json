@@ -13999,12 +13999,12 @@
             "version": "0002",
             "file": "bust/zhao_e__趙娥__bust_0002.png",
             "status": "review-pending",
-            "sha256": "0E8533B99C4BE47DF4671F86842379A4FBADB7E5B7749D3F1EB5829D91B02769",
+            "sha256": "CAE184C8BCED3CABE4C5F3F662C0A66351032A467961004ABC6564C96641E525",
             "canvas": "1024x1024 RGBA",
             "sourceStanding": "standing/zhao_e__趙娥__standing_0004.png",
-            "cropBox": [128, 0, 896, 1024],
+            "cropBox": [252, 0, 520, 520],
             "method": "Direct geometric crop; no redraw.",
-            "note": "Crop from the same standing candidate, framing upper body through thighs; head remains horizontally centered. Pending PM review."
+            "note": "Crop from the same standing candidate through the complete chest line; excludes waist and thighs; head remains horizontally centered. Pending PM review."
           }
         ],
         "activeVersion": "0001",
