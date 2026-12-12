@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "_note": "12/12 提案數值（PM 暫定，待校準；review16 已壓低：大成功成長上限 5，賭的成長期望不高於安全選項）。賭一把事件：每則兩個選項，一個安全選項（必定結果），一個賭一把（依 bigSuccessPercent 的機率分成大成功 bigSuccess 或失敗 failure）。effects：growth＝成長點，mood／energy＝心情／精力增減，injured＝是否受傷。文案 key 皆為 ui.academy.gamble.*，語系檔為 parts/GAMBLE.<語系>.json。本批不接畫面。",
+  "events": [
+    {
+      "id": "cram",
+      "titleKey": "ui.academy.gamble.cram.title",
+      "lineKey": "ui.academy.gamble.cram.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.cram.safe.label",
+        "resultKey": "ui.academy.gamble.cram.safe.result",
+        "effects": { "growth": 2, "mood": 2, "energy": 4, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.cram.gamble.label",
+        "bigSuccessPercent": 40,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.cram.gamble.bigSuccess",
+          "effects": { "growth": 5, "mood": 0, "energy": -3, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.cram.gamble.failure",
+          "effects": { "growth": 0, "mood": -2, "energy": -6, "injured": true }
+        }
+      }
+    },
+    {
+      "id": "dumpling",
+      "titleKey": "ui.academy.gamble.dumpling.title",
+      "lineKey": "ui.academy.gamble.dumpling.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.dumpling.safe.label",
+        "resultKey": "ui.academy.gamble.dumpling.safe.result",
+        "effects": { "growth": 0, "mood": 1, "energy": 1, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.dumpling.gamble.label",
+        "bigSuccessPercent": 35,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.dumpling.gamble.bigSuccess",
+          "effects": { "growth": 1, "mood": 6, "energy": -2, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.dumpling.gamble.failure",
+          "effects": { "growth": 0, "mood": -4, "energy": -3, "injured": true }
+        }
+      }
+    },
+    {
+      "id": "sparring",
+      "titleKey": "ui.academy.gamble.sparring.title",
+      "lineKey": "ui.academy.gamble.sparring.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.sparring.safe.label",
+        "resultKey": "ui.academy.gamble.sparring.safe.result",
+        "effects": { "growth": 1, "mood": 0, "energy": 0, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.sparring.gamble.label",
+        "bigSuccessPercent": 40,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.sparring.gamble.bigSuccess",
+          "effects": { "growth": 2, "mood": 4, "energy": -2, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.sparring.gamble.failure",
+          "effects": { "growth": 0, "mood": -3, "energy": -4, "injured": true }
+        }
+      }
+    },
+    {
+      "id": "fortune",
+      "titleKey": "ui.academy.gamble.fortune.title",
+      "lineKey": "ui.academy.gamble.fortune.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.fortune.safe.label",
+        "resultKey": "ui.academy.gamble.fortune.safe.result",
+        "effects": { "growth": 0, "mood": 1, "energy": 0, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.fortune.gamble.label",
+        "bigSuccessPercent": 30,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.fortune.gamble.bigSuccess",
+          "effects": { "growth": 2, "mood": 6, "energy": 0, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.fortune.gamble.failure",
+          "effects": { "growth": 0, "mood": -5, "energy": 0, "injured": false }
+        }
+      }
+    },
+    {
+      "id": "stray_dog",
+      "titleKey": "ui.academy.gamble.stray_dog.title",
+      "lineKey": "ui.academy.gamble.stray_dog.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.stray_dog.safe.label",
+        "resultKey": "ui.academy.gamble.stray_dog.safe.result",
+        "effects": { "growth": 0, "mood": 2, "energy": 0, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.stray_dog.gamble.label",
+        "bigSuccessPercent": 40,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.stray_dog.gamble.bigSuccess",
+          "effects": { "growth": 2, "mood": 8, "energy": -1, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.stray_dog.gamble.failure",
+          "effects": { "growth": 0, "mood": -6, "energy": -3, "injured": false }
+        }
+      }
+    },
+    {
+      "id": "rumor",
+      "titleKey": "ui.academy.gamble.rumor.title",
+      "lineKey": "ui.academy.gamble.rumor.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.rumor.safe.label",
+        "resultKey": "ui.academy.gamble.rumor.safe.result",
+        "effects": { "growth": 3, "mood": 0, "energy": -1, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.rumor.gamble.label",
+        "bigSuccessPercent": 35,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.rumor.gamble.bigSuccess",
+          "effects": { "growth": 5, "mood": 2, "energy": -2, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.rumor.gamble.failure",
+          "effects": { "growth": 0, "mood": -3, "energy": -2, "injured": false }
+        }
+      }
+    },
+    {
+      "id": "cricket",
+      "titleKey": "ui.academy.gamble.cricket.title",
+      "lineKey": "ui.academy.gamble.cricket.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.cricket.safe.label",
+        "resultKey": "ui.academy.gamble.cricket.safe.result",
+        "effects": { "growth": 0, "mood": 2, "energy": 4, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.cricket.gamble.label",
+        "bigSuccessPercent": 40,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.cricket.gamble.bigSuccess",
+          "effects": { "growth": 1, "mood": 7, "energy": -1, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.cricket.gamble.failure",
+          "effects": { "growth": 0, "mood": -7, "energy": 0, "injured": false }
+        }
+      }
+    },
+    {
+      "id": "kite",
+      "titleKey": "ui.academy.gamble.kite.title",
+      "lineKey": "ui.academy.gamble.kite.line",
+      "safe": {
+        "labelKey": "ui.academy.gamble.kite.safe.label",
+        "resultKey": "ui.academy.gamble.kite.safe.result",
+        "effects": { "growth": 0, "mood": 1, "energy": -1, "injured": false }
+      },
+      "gamble": {
+        "labelKey": "ui.academy.gamble.kite.gamble.label",
+        "bigSuccessPercent": 50,
+        "bigSuccess": {
+          "resultKey": "ui.academy.gamble.kite.gamble.bigSuccess",
+          "effects": { "growth": 1, "mood": 9, "energy": -1, "injured": false }
+        },
+        "failure": {
+          "resultKey": "ui.academy.gamble.kite.gamble.failure",
+          "effects": { "growth": 0, "mood": -2, "energy": -5, "injured": true }
+        }
+      }
+    }
+  ]
+}

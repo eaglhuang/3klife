@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "maxAbsModifierPct": 20,
+  "themes": [
+    {
+      "id": "term.wen_focus",
+      "name": { "zh-TW": "勤學校訓", "zh-CN": "勤学校训", "ja": "勉学の校訓", "en": "Diligent Study" },
+      "desc": { "zh-TW": "文類訓練多學一成，但外出收穫少兩成。", "zh-CN": "文类训练多学一成，但外出收获少两成。", "ja": "文系の訓練が1割伸びるが、外出の収穫は2割減る。", "en": "Literary training gains 10% more, but outings yield 20% less." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『勤學』。書讀得多，腦袋就會變得很厚，連打瞌睡都會自己翻書。外出可能就沒那麼多好玩的，就當是給書本一個報恩的機會吧。",
+        "zh-CN": "新生们，本学期校训是『勤学』。书读得多，脑袋就会变得很厚，连打瞌睡都会自己翻书。外出可能就没那么多好玩的，就当是给书本一个报恩的机会吧。",
+        "ja": "新入生のみなさん、今学期の校訓は『勉学』じゃ。本を読みすぎると頭が分厚くなり、居眠りしても本のほうがページをめくってくれるぞ。外に出る楽しみは少なくなるが、そこは本に恩返しをさせてやると思いなされ。",
+        "en": "Welcome, new students, and this term's motto is Diligent Study. Read enough books and your head grows so thick that ideas bounce right off it. Outings will be a little thinner, so think of it as the books getting their turn to shine."
+      },
+      "review": {
+        "zh-TW": "這學期你把書本啃得很認真，連窗台上的麻雀都知道你的名字了。",
+        "zh-CN": "这学期你把书本啃得很认真，连窗台上的麻雀都知道你的名字了。",
+        "ja": "今学期のおぬしは本にかじりつきすぎて、窓辺のスズメにまで名前を覚えられておったぞ。",
+        "en": "You buried yourself in books this term so thoroughly that the sparrows on the windowsill now know your name."
+      },
+      "modifiers": { "wenTrainPct": 10, "outingGainPct": -20 }
+    },
+    {
+      "id": "term.wu_focus",
+      "name": { "zh-TW": "尚武校訓", "zh-CN": "尚武校训", "ja": "尚武の校訓", "en": "Martial Spirit" },
+      "desc": { "zh-TW": "武類訓練多學一成，文類訓練少半成。", "zh-CN": "武类训练多学一成，文类训练少半成。", "ja": "武系の訓練が1割伸びるが、文系の訓練は5%減る。", "en": "Martial training gains 10% more, but literary training gains 5% less." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『尚武』。武術練到手臂發抖是正常的，墨水乾了也是正常的。文類課會稍微被冷落，沒關係，刀砍得準，別人也不敢跟你爭道理。",
+        "zh-CN": "新生们，本学期校训是『尚武』。武术练到手臂发抖是正常的，墨水干了也是正常的。文类课会稍微被冷落，没关系，刀砍得准，别人也不敢跟你争道理。",
+        "ja": "新入生のみなさん、今学期の校訓は『尚武』じゃ。稽古で腕がぷるぷる震えるのも、硯の墨が乾くのも当たり前じゃ。文系の授業はちと冷遇されるが、刀の腕が立てば、道理で言い負かされることもなくなるぞ。",
+        "en": "Welcome, new students, and this term's motto is Martial Spirit. Arms shaking during drills is normal, and so is ink drying in the inkstone. Literary classes get less attention, but a sharp blade settles arguments nobody wants to have."
+      },
+      "review": {
+        "zh-TW": "這學期你練到虎口裂開，書本卻被你晾在角落積灰，師傅說你的拳比字好看。",
+        "zh-CN": "这学期你练到虎口裂开，书本却被你晾在角落积灰，师傅说你的拳比字好看。",
+        "ja": "今学期のおぬしは虎口が裂けるまで稽古に励み、教本は隅で埃をかぶっておったな。師匠いわく、字より拳のほうが見映えがよいそうじゃ。",
+        "en": "You trained until your palms cracked while your textbooks gathered dust, and your teacher says your punches read better than your handwriting."
+      },
+      "modifiers": { "wuTrainPct": 10, "wenTrainPct": -5 }
+    },
+    {
+      "id": "term.rainy_season",
+      "name": { "zh-TW": "雨季校訓", "zh-CN": "雨季校训", "ja": "雨季の校訓", "en": "Rainy Season" },
+      "desc": { "zh-TW": "外出更容易遇到人，但武類訓練少半成。", "zh-CN": "外出更容易遇到人，但武类训练少半成。", "ja": "外出で人に会いやすくなるが、武系の訓練は5%減る。", "en": "You meet more people when out, but martial training gains 5% less." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『雨季』。雨一下大家都躲回屋裡，路上只剩你跟陌生人大眼瞪小眼，不妨趁機打招呼。武術課會因地滑少練一點，記得帶傘，別帶劍。",
+        "zh-CN": "新生们，本学期校训是『雨季』。雨一下大家都躲回屋里，路上只剩你跟陌生人大眼瞪小眼，不妨趁机打个招呼。武术课会因地滑少练一点，记得带伞，别带剑。",
+        "ja": "新入生のみなさん、今学期の校訓は『雨季』じゃ。雨が降れば皆家に引っ込み、道ではおぬしと見知らぬ者がにらめっこになるゆえ、その隙に挨拶でもしてみよ。傘は持っても、刀は持つでないぞ。",
+        "en": "Welcome, new students, and this term's motto is Rainy Season. When the rain comes, everyone hides indoors and you end up staring at strangers on the road, so go say hello. Drills get slippery, so bring an umbrella and leave the sword at home."
+      },
+      "review": {
+        "zh-TW": "這學期雨天的街上，你認識的人比晴天還多，連躲雨的老伯都成了你的朋友。",
+        "zh-CN": "这学期雨天的街上，你认识的人比晴天还多，连躲雨的老伯都成了你的朋友。",
+        "ja": "今学期の雨の日、おぬしの知り合いは晴れの日より増えたのう。雨宿りの爺さんとまで友になるとは、大したものじゃ。",
+        "en": "This term you met more people on rainy days than on sunny ones, and even the old man sheltering under the eaves became your friend."
+      },
+      "modifiers": { "outingEncounterPct": 10, "wuTrainPct": -5 }
+    },
+    {
+      "id": "term.quiet_retreat",
+      "name": { "zh-TW": "靜修校訓", "zh-CN": "静修校训", "ja": "静修の校訓", "en": "Quiet Retreat" },
+      "desc": { "zh-TW": "休息恢復多一成半，但外出遇到人的機會少一成。", "zh-CN": "休息恢复多一成半，但外出遇到人的机会少一成。", "ja": "休息の回復が15%増えるが、外出で人に会う機会は1割減る。", "en": "Rest restores 15% more, but outings are 10% less likely to meet anyone." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『靜修』。多睡一會兒、多發一會兒呆，身體會感謝你，只是出門碰見熟人的機會會少一點。你若不想一直待在屋裡，就當是在為下一個熱鬧的季節充電吧。",
+        "zh-CN": "新生们，本学期校训是『静修』。多睡一会儿、多发一会儿呆，身体会感谢你，只是出门碰见熟人的机会会少一点。你要是不想一直待在屋里，就当是在为下一个热闹的季节充电吧。",
+        "ja": "新入生のみなさん、今学期の校訓は『静修』じゃ。よく眠り、ぼーっとする時間を増やせば体は喜ぶが、外で知り合いに会う機会は減るぞ。ずっと家にこもるのは退屈じゃから、次の賑やかな季節に向けて充電すると思うがよい。",
+        "en": "Welcome, new students, and this term's motto is Quiet Retreat. More sleep and more staring into space will make your body happy, though you will bump into fewer familiar faces outside. Think of it as charging up for the next busy season."
+      },
+      "review": {
+        "zh-TW": "這學期你在屋裡躺平的功力突飛猛進，連屋簷下的貓都來跟你搶枕頭。",
+        "zh-CN": "这学期你在屋里躺平的功力突飞猛进，连屋檐下的猫都来跟你抢枕头。",
+        "ja": "今学期のおぬしは寝転がる腕前が見事に上達し、軒先の猫と枕の取り合いまで始めたそうじゃな。",
+        "en": "Your lying-down skills reached new heights this term, to the point that the cat under the eaves now fights you for your pillow."
+      },
+      "modifiers": { "restRecoverPct": 15, "outingEncounterPct": -10 }
+    },
+    {
+      "id": "term.bountiful_year",
+      "name": { "zh-TW": "豐年校訓", "zh-CN": "丰年校训", "ja": "豊年の校訓", "en": "Bountiful Year" },
+      "desc": { "zh-TW": "學識點多拿一成，休息恢復少半成。", "zh-CN": "学识点多拿一成，休息恢复少半成。", "ja": "学識ポイントが1割増えるが、休息の回復は5%減る。", "en": "Earn 10% more study points, but rest restores 5% less." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『豐年』。學識點多拿一成，代表你每天都能學到更多，連夢裡都在背書。休息的效果會少半成，所以床要自己鋪好，不要指望它替你回血。",
+        "zh-CN": "新生们，本学期校训是『丰年』。学识点多拿一成，代表你每天都能学到更多，连梦里都在背书。休息的效果会少半成，所以床要自己铺好，不要指望它替你回血。",
+        "ja": "新入生のみなさん、今学期の校訓は『豊年』じゃ。学識ポイントが1割増えるゆえ、夢の中でも暗記しておるかもしれんのう。ただし休息の回復は5%減るので、布団は自分で敷き、体力は自分で取り戻せよ。",
+        "en": "Welcome, new students, and this term's motto is Bountiful Year. You will earn 10% more study points, so you may end up memorizing things in your dreams. Rest restores 5% less, so make your own bed and don't count on it to fix you."
+      },
+      "review": {
+        "zh-TW": "這學期學識點進帳像豐收的穀倉，只是你睡得有點少，黑眼圈也跟著豐收了。",
+        "zh-CN": "这学期学识点进账像丰收的谷仓，只是你睡得有点少，黑眼圈也跟着丰收了。",
+        "ja": "今学期は学識ポイントがどっさり実ったが、寝不足の黒いクマまで豊作だったようじゃな。",
+        "en": "Your study points piled up like a full granary this term, and your dark circles had a bountiful harvest too."
+      },
+      "modifiers": { "skillPointPct": 10, "restRecoverPct": -5 }
+    },
+    {
+      "id": "term.strict_master",
+      "name": { "zh-TW": "嚴師校訓", "zh-CN": "严师校训", "ja": "厳師の校訓", "en": "Strict Masters" },
+      "desc": { "zh-TW": "教官好感多漲一成，休息恢復少一成。", "zh-CN": "教官好感多涨一成，休息恢复少一成。", "ja": "師の好感度が1割多く上がるが、休息の回復は1割減る。", "en": "Mentor bond grows 10% faster, but rest restores 10% less." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『嚴師』。教官跟你培養感情的速度快了一成，但休息的效果少了一成。他叫你蹲馬步時，別指望他會給你午睡，罵你的時候也會罵得很有感情。",
+        "zh-CN": "新生们，本学期校训是『严师』。教官跟你培养感情的速度快了一成，但休息的效果少了一成。他叫你扎马步时，别指望他会给你午睡，骂你的时候也会骂得很有感情。",
+        "ja": "新入生のみなさん、今学期の校訓は『厳師』じゃ。師との絆は1割早く深まるが、休息の回復は1割減るゆえ、馬歩を組まされても昼寝は期待するでないぞ。叱る声にも、たっぷり情がこもっておるからのう。",
+        "en": "Welcome, new students, and this term's motto is Strict Masters. Your bond with your mentor grows 10% faster, but rest restores 10% less. Don't expect a nap when they make you hold horse stance, though they will scold you with real feeling."
+      },
+      "review": {
+        "zh-TW": "這學期教官罵你罵得特別用心，你也被他罵出一身好功夫，只是午覺一次都沒睡成。",
+        "zh-CN": "这学期教官骂你骂得特别用心，你也被他骂出一身好功夫，只是午觉一次都没睡成。",
+        "ja": "今学期の師匠はおぬしを叱る声に力が入っておったな。おかげで腕は立つが、昼寝は一度もできなかったのう。",
+        "en": "Your mentor put extra effort into scolding you this term, and you came out with serious skills and not a single nap."
+      },
+      "modifiers": { "mentorBondPct": 10, "restRecoverPct": -10 }
+    },
+    {
+      "id": "term.harsh_winter",
+      "name": { "zh-TW": "寒冬校訓", "zh-CN": "寒冬校训", "ja": "寒冬の校訓", "en": "Harsh Winter" },
+      "desc": { "zh-TW": "閉門苦讀，文類訓練多學半成，但受傷機會多一成。", "zh-CN": "闭门苦读，文类训练多学半成，但受伤机会多一成。", "ja": "閉じこもって勉学に励み、文系の訓練が5%伸びるが、ケガをしやすさが1割増える。", "en": "Shut in to study: literary training gains 5% more, but injury chance is 10% higher." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『寒冬』。大家都躲在屋裡苦讀，文類訓練會多學半成，可是外頭結冰，出門一滑就容易受傷，受傷機會多一成。所以寫字的時候可以坐著，走路的時候請抓緊扶手。",
+        "zh-CN": "新生们，本学期校训是『寒冬』。大家都躲在屋里苦读，文类训练会多学半成，可是外头结冰，出门一滑就容易受伤，受伤机会多一成。所以写字的时候可以坐着，走路的时候请抓紧扶手。",
+        "ja": "新入生のみなさん、今学期の校訓は『寒冬』じゃ。閉じこもって勉学に励めば文系の訓練が5%伸びるが、外は凍っておるからケガの恐れも1割増すぞ。字を書くときは座り、歩くときは壁に手をつくがよい。",
+        "en": "Welcome, new students, and this term's motto is Harsh Winter. Shut in and studying, your literary training gains 5%, but the ice outside raises your injury chance by 10%. Sit down to write and hold on to the railing when you walk."
+      },
+      "review": {
+        "zh-TW": "這學期你閉門苦讀到燈油都要見底，只是摔了三次跤，屁股上的瘀青比成績還醒目。",
+        "zh-CN": "这学期你闭门苦读到灯油都要见底，只是摔了三次跤，屁股上的瘀青比成绩还醒目。",
+        "ja": "今学期のおぬしは灯の油が尽きるまで勉学に励んだが、尻の青あざは三つもこしらえたのう。",
+        "en": "You studied by lamplight until the oil ran dry, and the three bruises on your backside were the most eye-catching part of your record."
+      },
+      "modifiers": { "wenTrainPct": 5, "injuryRatePct": 10 }
+    },
+    {
+      "id": "term.calm_days",
+      "name": { "zh-TW": "平順校訓", "zh-CN": "平顺校训", "ja": "平穏の校訓", "en": "Calm Days" },
+      "desc": { "zh-TW": "文武訓練各多學百分之三，沒有壞處。", "zh-CN": "文武训练各多学百分之三，没有坏处。", "ja": "文武の訓練がそれぞれ3%伸びる。デメリットはない。", "en": "Both literary and martial training gain 3% more, with no downside." },
+      "opening": {
+        "zh-TW": "新生們，本學期校訓是『平順』。文武訓練各多學百分之三，沒有壞處，算是學府送給大家的小禮物。平順歸平順，別因此就懶得來上課，我可是會查點名的。",
+        "zh-CN": "新生们，本学期校训是『平顺』。文武训练各多学百分之三，没有坏处，算是学府送给大家的小礼物。平顺归平顺，别因此就懒得来上课，我可是会查点名的。",
+        "ja": "新入生のみなさん、今学期の校訓は『平穏』じゃ。文武の訓練がそれぞれ3%伸び、しかもデメリットは一切ないぞ。とはいえ平穏だからと授業をサボるでない、わしは出席をちゃんと数えておるからのう。",
+        "en": "Welcome, new students, and this term's motto is Calm Days. Both literary and martial training gain 3%, with no downside, a small gift from the academy. Calm doesn't mean skipping class, though, because I still take attendance."
+      },
+      "review": {
+        "zh-TW": "這學期風平浪靜，你文武各練了一點，沒出什麼大事，平順得連山長都懷疑是不是哪裡看漏了。",
+        "zh-CN": "这学期风平浪静，你文武各练了一点，没出什么大事，平顺得连山长都怀疑是不是哪里看漏了。",
+        "ja": "今学期は文も武も少しずつ伸び、大事件も起きず、わしのほうが何か見落としたかと疑ったほどの平穏ぶりじゃったな。",
+        "en": "This term was so calm that you trained a little of everything without incident, and even I began to wonder if I had missed something."
+      },
+      "modifiers": { "wenTrainPct": 3, "wuTrainPct": 3 }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "_note": "夏訓隨機事件（12/12）。依夏訓地點（academy-summer-camp.json 的 policies：WEN 文院、WU 武館、YOUXUE 遊學、BALANCED 均衡）各 4 則。when 為選填條件（學生狀態）：moodBelow＝心情低於此值才可抽、energyBelow＝精力低於此值才可抽；沒有 when 的事件任何狀態都可抽，每個地點至少保留一則。statDelta 為五維整數加成（str 力、lea 統、int 智、pol 政、cha 魅），moodDelta 為心情增減，energyDelta 為精力增減（負數為消耗）。數值為建議值，待 PM 校準。文案 key 為 ui.academy.summer.<id 小寫>.title／.line，四語系在 i18n/parts/SUMMEREVT.*.json。",
+  "venues": ["WEN", "WU", "YOUXUE", "BALANCED"],
+  "events": [
+    {
+      "id": "WEN_01",
+      "venue": "WEN",
+      "titleKey": "ui.academy.summer.wen_01.title",
+      "lineKey": "ui.academy.summer.wen_01.line",
+      "statDelta": { "int": 2 },
+      "moodDelta": 3,
+      "energyDelta": -2
+    },
+    {
+      "id": "WEN_02",
+      "venue": "WEN",
+      "when": { "energyBelow": 40 },
+      "titleKey": "ui.academy.summer.wen_02.title",
+      "lineKey": "ui.academy.summer.wen_02.line",
+      "statDelta": { "pol": 1 },
+      "moodDelta": 2,
+      "energyDelta": 4
+    },
+    {
+      "id": "WEN_03",
+      "venue": "WEN",
+      "when": { "moodBelow": 40 },
+      "titleKey": "ui.academy.summer.wen_03.title",
+      "lineKey": "ui.academy.summer.wen_03.line",
+      "statDelta": { "int": 1, "cha": 1 },
+      "moodDelta": 8,
+      "energyDelta": -1
+    },
+    {
+      "id": "WEN_04",
+      "venue": "WEN",
+      "titleKey": "ui.academy.summer.wen_04.title",
+      "lineKey": "ui.academy.summer.wen_04.line",
+      "statDelta": { "pol": 2, "int": 1 },
+      "moodDelta": 4,
+      "energyDelta": -3
+    },
+    {
+      "id": "WU_01",
+      "venue": "WU",
+      "titleKey": "ui.academy.summer.wu_01.title",
+      "lineKey": "ui.academy.summer.wu_01.line",
+      "statDelta": { "str": 2 },
+      "moodDelta": 3,
+      "energyDelta": -4
+    },
+    {
+      "id": "WU_02",
+      "venue": "WU",
+      "when": { "energyBelow": 40 },
+      "titleKey": "ui.academy.summer.wu_02.title",
+      "lineKey": "ui.academy.summer.wu_02.line",
+      "statDelta": { "lea": 1 },
+      "moodDelta": 1,
+      "energyDelta": 3
+    },
+    {
+      "id": "WU_03",
+      "venue": "WU",
+      "when": { "moodBelow": 40 },
+      "titleKey": "ui.academy.summer.wu_03.title",
+      "lineKey": "ui.academy.summer.wu_03.line",
+      "statDelta": { "str": 1 },
+      "moodDelta": 7,
+      "energyDelta": -2
+    },
+    {
+      "id": "WU_04",
+      "venue": "WU",
+      "titleKey": "ui.academy.summer.wu_04.title",
+      "lineKey": "ui.academy.summer.wu_04.line",
+      "statDelta": { "lea": 2, "str": 1 },
+      "moodDelta": 2,
+      "energyDelta": -5
+    },
+    {
+      "id": "YOUXUE_01",
+      "venue": "YOUXUE",
+      "titleKey": "ui.academy.summer.youxue_01.title",
+      "lineKey": "ui.academy.summer.youxue_01.line",
+      "statDelta": { "cha": 2 },
+      "moodDelta": 5,
+      "energyDelta": -2
+    },
+    {
+      "id": "YOUXUE_02",
+      "venue": "YOUXUE",
+      "when": { "moodBelow": 40 },
+      "titleKey": "ui.academy.summer.youxue_02.title",
+      "lineKey": "ui.academy.summer.youxue_02.line",
+      "statDelta": { "cha": 1 },
+      "moodDelta": 8,
+      "energyDelta": 2
+    },
+    {
+      "id": "YOUXUE_03",
+      "venue": "YOUXUE",
+      "when": { "energyBelow": 40 },
+      "titleKey": "ui.academy.summer.youxue_03.title",
+      "lineKey": "ui.academy.summer.youxue_03.line",
+      "statDelta": { "int": 1 },
+      "moodDelta": 2,
+      "energyDelta": 6
+    },
+    {
+      "id": "YOUXUE_04",
+      "venue": "YOUXUE",
+      "titleKey": "ui.academy.summer.youxue_04.title",
+      "lineKey": "ui.academy.summer.youxue_04.line",
+      "statDelta": { "cha": 1, "pol": 1 },
+      "moodDelta": 6,
+      "energyDelta": -3
+    },
+    {
+      "id": "BALANCED_01",
+      "venue": "BALANCED",
+      "titleKey": "ui.academy.summer.balanced_01.title",
+      "lineKey": "ui.academy.summer.balanced_01.line",
+      "statDelta": { "str": 1, "int": 1, "cha": 1 },
+      "moodDelta": 4,
+      "energyDelta": -4
+    },
+    {
+      "id": "BALANCED_02",
+      "venue": "BALANCED",
+      "when": { "energyBelow": 40 },
+      "titleKey": "ui.academy.summer.balanced_02.title",
+      "lineKey": "ui.academy.summer.balanced_02.line",
+      "statDelta": { "lea": 1, "pol": 1 },
+      "moodDelta": 2,
+      "energyDelta": 5
+    },
+    {
+      "id": "BALANCED_03",
+      "venue": "BALANCED",
+      "when": { "moodBelow": 40 },
+      "titleKey": "ui.academy.summer.balanced_03.title",
+      "lineKey": "ui.academy.summer.balanced_03.line",
+      "statDelta": { "cha": 1 },
+      "moodDelta": 7,
+      "energyDelta": 0
+    },
+    {
+      "id": "BALANCED_04",
+      "venue": "BALANCED",
+      "titleKey": "ui.academy.summer.balanced_04.title",
+      "lineKey": "ui.academy.summer.balanced_04.line",
+      "statDelta": { "lea": 1, "pol": 1, "int": 1 },
+      "moodDelta": 3,
+      "energyDelta": -2
+    }
+  ]
+}

@@ -13,13 +13,19 @@ import { aiDiplomacyIntents, applyRelationEvent } from './RivalAiDiplomacy';
 import { nationDef, type NationState, type RivalProposal, type RivalWorld } from './RivalNations';
 import { PROPOSAL_TUNING, formatRivalProposal } from './RivalProposals';
 import { formatNationFallen, formatNationBetrayal, formatRaid } from './RivalRulerLines';
-import type { LordPersonality } from './WorldStageTypes';
+import type { LordAxis, LordPersonality } from './WorldStageTypes';
 
 export const RAID_TUNING = Object.freeze({
     intervalSeasons: 6,
     foodRate: 0.1,
     troopRate: 0.05,
 });
+
+/** 掠奪損失倍率：好戰軸 50 為 1，每高／低 100 軸值增減一倍，限制在 0.5～1.5 */
+export function raidScaleOf(aggression: number | undefined): number {
+    const axis = Math.max(0, Math.min(100, aggression ?? 50));
+    return Math.max(0.5, Math.min(1.5, 1 + (axis - 50) / 100));
+}
 
 export interface RivalEventPlayer {
     readonly troops: number;
@@ -47,12 +53,25 @@ function strongestOf(nations: readonly NationState[]): NationState {
     return nations.reduce((best, n) => (n.troops > best.troops ? n : best));
 }
 
-function proposalFrom(kinds: readonly string[], player: RivalEventPlayer): RivalProposal | null {
-    if (kinds.includes('PROPOSE_ALLIANCE')) return { kind: 'ALLIANCE' };
-    if (kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood) {
-        return { kind: 'TRADE', giveGold: PROPOSAL_TUNING.tradeGiveGold, askFood: PROPOSAL_TUNING.tradeAskFood };
+/**
+ * 暫定（可逆）：同時可結盟又可交易時，貪婪明顯高於榮譽的諸侯改提交易（貪婪 - 榮譽 ≥ 門檻）。
+ * 缺性格或軸值 50／50 時差為 0，維持原本優先結盟。
+ */
+export const PROPOSAL_CHOICE_TUNING = Object.freeze({ greedOverHonorMin: 20 });
+
+export function prefersTradeOverAlliance(axes: Partial<Readonly<Record<LordAxis, number>>> | undefined): boolean {
+    const greed = axes?.greed ?? 50;
+    const honor = axes?.honor ?? 50;
+    return greed - honor >= PROPOSAL_CHOICE_TUNING.greedOverHonorMin;
+}
+
+function proposalFrom(kinds: readonly string[], player: RivalEventPlayer, axes?: Partial<Readonly<Record<LordAxis, number>>>): RivalProposal | null {
+    const tradeOk = kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood;
+    const trade: RivalProposal = { kind: 'TRADE', giveGold: PROPOSAL_TUNING.tradeGiveGold, askFood: PROPOSAL_TUNING.tradeAskFood };
+    if (kinds.includes('PROPOSE_ALLIANCE')) {
+        return tradeOk && prefersTradeOverAlliance(axes) ? trade : { kind: 'ALLIANCE' };
     }
-    return null;
+    return tradeOk ? trade : null;
 }
 
 export function resolveRivalPlayerEvents(
@@ -82,7 +101,7 @@ export function resolveRivalPlayerEvents(
         }
         const current = nation.allied && nation.proposal?.kind === 'ALLIANCE' ? withoutProposal(nation) : nation;
         if (proposed || current.proposal || season < (current.proposalBlockedUntil ?? 0)) return current;
-        const proposal = proposalFrom(intents.map((intent) => intent.kind), player);
+        const proposal = proposalFrom(intents.map((intent) => intent.kind), player, personalities?.[nation.id]?.axes);
         if (!proposal) return current;
         proposed = true;
         notices.push(`${formatRivalProposal(current.id, proposal)}（請到外交畫面回覆）`);
@@ -101,8 +120,9 @@ export function resolveRivalPlayerEvents(
     let troopsLost = 0;
     const raider = nations.find((nation) => nationDef(nation.id)?.profile === 'RAIDER' && !nation.fallen);
     if (raider && season > 0 && season % RAID_TUNING.intervalSeasons === 0) {
-        foodLost = Math.floor(player.food * RAID_TUNING.foodRate);
-        troopsLost = Math.floor(player.troops * RAID_TUNING.troopRate);
+        const scale = raidScaleOf(personalities?.[raider.id]?.axes.aggression);
+        foodLost = Math.floor(player.food * RAID_TUNING.foodRate * scale);
+        troopsLost = Math.floor(player.troops * RAID_TUNING.troopRate * scale);
         if (foodLost > 0 || troopsLost > 0) notices.push(formatRaid(foodLost, troopsLost));
     }
 

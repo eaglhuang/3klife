@@ -66,18 +66,15 @@ export function createFirstBattleEarlyTipsSuite(): TestSuite {
         assert.isTrue(tips.has('tactic') && tips.has('food'));
     });
 
-    suite.test('精力提示：第 3 回合內首次下降才排入、第 3 回合才顯示；第 4 回合後不排', () => {
+    suite.test('精力提示：第 3 回合內下降立即顯示；第 4 回合後不排', () => {
         const late = new FirstBattleEarlyTips();
         assert.isFalse(late.onVitalityDrop(4));
         const tips = new FirstBattleEarlyTips();
-        tips.onTurn(2);
-        assert.isFalse(tips.onVitalityDrop(2));
-        assert.equals(null, tips.current);
-        assert.isTrue(tips.onTurn(3));
+        assert.isTrue(tips.onVitalityDrop(1));
         assert.equals('vitality', tips.current!.id);
-        tips.dismiss(); tips.dismiss(); tips.dismiss();
+        tips.dismiss();
         assert.equals(null, tips.current);
-        assert.isFalse(tips.onVitalityDrop(3));
+        assert.isFalse(tips.onVitalityDrop(2));
     });
 
     suite.test('同時多條：一次只顯示一條，收掉後才出下一條', () => {
@@ -98,6 +95,14 @@ export function createFirstBattleEarlyTipsSuite(): TestSuite {
         assert.equals(null, tips.current);
         assert.isFalse(tips.onTurn(3));
         assert.isFalse(tips.onVitalityDrop(2));
+    });
+
+    suite.test('接線：第 1 回合精力下降（正式事件）立即跳出精力提示', () => {
+        const { coach, emit, current } = makeCoach();
+        emit(EVENT_NAMES.TurnPhaseChanged, { turn: 1 });
+        emit(EVENT_NAMES.GeneralVitalityChanged, { faction: Faction.Player, vitality: 40, before: 100, maxVitality: 100 });
+        assert.equals('battle.guide.early.vitality', current()!.key);
+        coach.dispose();
     });
 
     suite.test('接線：第 3 回合浮窗換成戰法提示，下一頁收掉後回到原步驟；跳過後不再出現', () => {

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "note": "學府結業回顧卡台詞庫（PM 暫定文案，待校準）。占位符：{title} 稱號、{stat} 屬性名、{value} 屬性值、{gratitude} 師恩值、{mentor} 教官名、{achievement} 成就名、{count} 數量、{rival} 勁敵名。",
+  "statLabels": {
+    "str": { "zh-TW": "武力", "zh-CN": "武力", "ja": "武力", "en": "Strength" },
+    "lea": { "zh-TW": "統率", "zh-CN": "统率", "ja": "統率", "en": "Leadership" },
+    "int": { "zh-TW": "智略", "zh-CN": "智略", "ja": "知略", "en": "Intellect" },
+    "pol": { "zh-TW": "政略", "zh-CN": "政略", "ja": "政略", "en": "Politics" },
+    "cha": { "zh-TW": "魅力", "zh-CN": "魅力", "ja": "魅力", "en": "Charisma" }
+  },
+  "rating": {
+    "S": {
+      "withTitle": { "zh-TW": "本局評級 S，稱號「{title}」，學府五維全數拔尖。", "zh-CN": "本局评级 S，称号「{title}」，学府五维全数拔尖。", "ja": "今局の評価は S、称号「{title}」。学府の五能力がそろって抜きん出た。", "en": "Graded S, earning the title \"{title}\". All five academy stats stood out." },
+      "noTitle": { "zh-TW": "本局評級 S，學府五維全數拔尖。", "zh-CN": "本局评级 S，学府五维全数拔尖。", "ja": "今局の評価は S。学府の五能力がそろって抜きん出た。", "en": "Graded S. All five academy stats stood out." }
+    },
+    "A": {
+      "withTitle": { "zh-TW": "本局評級 A，稱號「{title}」，多數能力穩定成長。", "zh-CN": "本局评级 A，称号「{title}」，多数能力稳定成长。", "ja": "今局の評価は A、称号「{title}」。多くの能力が着実に伸びた。", "en": "Graded A, earning the title \"{title}\". Most stats grew steadily." },
+      "noTitle": { "zh-TW": "本局評級 A，多數能力穩定成長。", "zh-CN": "本局评级 A，多数能力稳定成长。", "ja": "今局の評価は A。多くの能力が着実に伸びた。", "en": "Graded A. Most stats grew steadily." }
+    },
+    "B": {
+      "withTitle": { "zh-TW": "本局評級 B，稱號「{title}」，有進步也有待補強的地方。", "zh-CN": "本局评级 B，称号「{title}」，有进步也有待补强的地方。", "ja": "今局の評価は B、称号「{title}」。伸びた点と補うべき点が混ざった。", "en": "Graded B, earning the title \"{title}\". Some progress, some gaps left to fill." },
+      "noTitle": { "zh-TW": "本局評級 B，有進步也有待補強的地方。", "zh-CN": "本局评级 B，有进步也有待补强的地方。", "ja": "今局の評価は B。伸びた点と補うべき点が混ざった。", "en": "Graded B. Some progress, some gaps left to fill." }
+    },
+    "C": {
+      "withTitle": { "zh-TW": "本局評級 C，稱號「{title}」，路還長，下一局再來。", "zh-CN": "本局评级 C，称号「{title}」，路还长，下一局再来。", "ja": "今局の評価は C、称号「{title}」。道はまだ長い、次の局でまた挑もう。", "en": "Graded C, earning the title \"{title}\". The road is long; try again next run." },
+      "noTitle": { "zh-TW": "本局評級 C，路還長，下一局再來。", "zh-CN": "本局评级 C，路还长，下一局再来。", "ja": "今局の評価は C。道はまだ長い、次の局でまた挑もう。", "en": "Graded C. The road is long; try again next run." }
+    }
+  },
+  "topStat": {
+    "zh-TW": "最高屬性：{stat} {value}",
+    "zh-CN": "最高属性：{stat} {value}",
+    "ja": "最高能力：{stat} {value}",
+    "en": "Top stat: {stat} {value}"
+  },
+  "mentor": {
+    "none": { "zh-TW": "這局沒有結下師恩。", "zh-CN": "这局没有结下师恩。", "ja": "今局は師恩を結べなかった。", "en": "No mentor bond formed this run." },
+    "some": { "zh-TW": "師恩 {gratitude}，最感念的是{mentor}。", "zh-CN": "师恩 {gratitude}，最感念的是{mentor}。", "ja": "師恩 {gratitude}、いちばん感謝しているのは{mentor}。", "en": "Mentor gratitude {gratitude}, most grateful to {mentor}." }
+  },
+  "achievement": {
+    "none": { "zh-TW": "這局沒有解鎖新成就。", "zh-CN": "这局没有解锁新成就。", "ja": "今局で新しい成就は解放されなかった。", "en": "No new achievements unlocked this run." },
+    "one": { "zh-TW": "解鎖成就「{achievement}」。", "zh-CN": "解锁成就「{achievement}」。", "ja": "成就「{achievement}」を解放。", "en": "Unlocked the achievement \"{achievement}\"." },
+    "many": { "zh-TW": "本局解鎖 {count} 項成就，首項「{achievement}」。", "zh-CN": "本局解锁 {count} 项成就，首项「{achievement}」。", "ja": "今局で成就を{count}件解放、最初は「{achievement}」。", "en": "Unlocked {count} achievements, starting with \"{achievement}\"." }
+  },
+  "rival": {
+    "none": { "zh-TW": "這局沒有勁敵對決。", "zh-CN": "这局没有劲敌对决。", "ja": "今局に勁敵との対決はなかった。", "en": "No rival showdown this run." },
+    "win": { "zh-TW": "勁敵{rival}，這局你勝出。", "zh-CN": "劲敌{rival}，这局你胜出。", "ja": "勁敵{rival}に勝利した。", "en": "You beat your rival, {rival}." },
+    "lose": { "zh-TW": "勁敵{rival}，這局落敗，下次再雪前恥。", "zh-CN": "劲敌{rival}，这局落败，下次再雪前耻。", "ja": "勁敵{rival}に敗れた。次こそ雪辱を。", "en": "You lost to your rival, {rival}. Get them next time." },
+    "draw": { "zh-TW": "勁敵{rival}，這局打成平手。", "zh-CN": "劲敌{rival}，这局打成平手。", "ja": "勁敵{rival}と引き分けた。", "en": "You tied with your rival, {rival}." }
+  },
+  "closing": [
+    { "id": "closing.S.flawless", "grade": "S", "requires": ["flawlessYear"], "text": { "zh-TW": "一年零失誤，S 級名不虛傳。", "zh-CN": "一年零失误，S 级名不虚传。", "ja": "一年間ノーミス、S評価にふさわしい局だ。", "en": "A flawless year. The S grade is well earned." } },
+    { "id": "closing.S.rival", "grade": "S", "requires": ["rivalWon"], "text": { "zh-TW": "擊敗勁敵的 S 級，這局值得記住。", "zh-CN": "击败劲敌的 S 级，这局值得记住。", "ja": "勁敵を破ってのS評価、忘れがたい局になった。", "en": "An S grade with a rival defeated. Worth remembering." } },
+    { "id": "closing.S.default", "grade": "S", "requires": [], "text": { "zh-TW": "S 級結業，這一局值得回味。", "zh-CN": "S 级结业，这一局值得回味。", "ja": "S評価での卒業、今局は振り返る価値がある。", "en": "Graduated with an S grade. This run is worth looking back on." } },
+    { "id": "closing.A.midterm", "grade": "A", "requires": ["midtermPerfect"], "text": { "zh-TW": "期中滿分的 A 級，穩紮穩打的好局。", "zh-CN": "期中满分的 A 级，稳扎稳打的好局。", "ja": "中間試験は満点、着実に積み上げたA評価の好局だ。", "en": "A perfect midterm and a steady A grade. A solid run." } },
+    { "id": "closing.A.rival", "grade": "A", "requires": ["rivalWon"], "text": { "zh-TW": "擊敗勁敵的 A 級，越來越有樣子。", "zh-CN": "击败劲敌的 A 级，越来越有样子。", "ja": "勁敵を破ってのA評価、だんだん板についてきた。", "en": "An A grade with a rival defeated. Starting to look the part." } },
+    { "id": "closing.A.default", "grade": "A", "requires": [], "text": { "zh-TW": "A 級結業，底子紮實。", "zh-CN": "A 级结业，底子扎实。", "ja": "A評価での卒業、基礎がしっかりしている。", "en": "Graduated with an A grade. A solid foundation." } },
+    { "id": "closing.B.flawless", "grade": "B", "requires": ["flawlessYear"], "text": { "zh-TW": "一年零失誤，B 級裡難得的穩定。", "zh-CN": "一年零失误，B 级里难得的稳定。", "ja": "一年間ノーミス、B評価の中では得がたい安定感だ。", "en": "A flawless year. Rare steadiness for a B grade." } },
+    { "id": "closing.B.default", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，有進步就是好事。", "zh-CN": "B 级结业，有进步就是好事。", "ja": "B評価での卒業、伸びたことがなによりの収穫だ。", "en": "Graduated with a B grade. Progress is what counts." } },
+    { "id": "closing.C.midterm", "grade": "C", "requires": ["midtermPerfect"], "text": { "zh-TW": "期中拿滿分，C 級也有亮點。", "zh-CN": "期中拿满分，C 级也有亮点。", "ja": "中間試験は満点、C評価でも光る場面があった。", "en": "A perfect midterm, and a bright spot in a C grade." } },
+    { "id": "closing.C.default", "grade": "C", "requires": [], "text": { "zh-TW": "C 級結業，失敗也是下一局的養分。", "zh-CN": "C 级结业，失败也是下一局的养分。", "ja": "C評価での卒業、失敗も次の局の糧になる。", "en": "Graduated with a C grade. Setbacks feed the next run." } }
+  ]
+}

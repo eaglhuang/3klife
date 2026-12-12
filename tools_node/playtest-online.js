@@ -93,6 +93,27 @@ const DEFAULT_FRAME_RATE = 10;
 const DEFAULT_TIMEOUT_MIN = 20;
 /** 目前開著的 Chrome：整體逾時看門狗要關它（main 的 finally 也會關） */
 let liveBrowser = null;
+
+/**
+ * 關閉瀏覽器：最多等 ms 毫秒（預設 10 秒）；逾時就對瀏覽器程序送 SIGKILL。
+ * 避免 browser.close() 卡住，導致報告寫完後行程沒結束、被 20 分鐘看門狗砍掉（exit 1）。
+ */
+async function closeBrowserWithTimeout(target, ms = 10000) {
+    if (!target) return 'none';
+    let timer = null;
+    const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('timeout'), ms); });
+    const closing = Promise.resolve().then(() => target.close()).then(() => 'closed', () => 'error');
+    const result = await Promise.race([closing, timeout]);
+    clearTimeout(timer);
+    if (result === 'timeout') {
+        console.error(`[playtest] browser.close() 逾時 ${ms / 1000} 秒，強制 SIGKILL 瀏覽器程序`);
+        try {
+            const proc = typeof target.process === 'function' ? target.process() : null;
+            if (proc) proc.kill('SIGKILL');
+        } catch (_) { /* 程序已退出 */ }
+    }
+    return result;
+}
 const DEFAULT_STUCK_MS = 120000;
 const BATTLE_LIMIT_MS = 120000;
 /** 首戰計謀探針的嘗試時間窗（PROG-2-10014）：從第一個可放招空檔起算，超過就不再試 */
@@ -634,6 +655,58 @@ async function main() {
     };
 
     /**
+     * 清除擋路彈窗：每一步開始前呼叫（見 step），避免上一步留下的彈窗擋住輸入。
+     * 1. 已知彈窗：季度事件（先點 A 撥款，被擋或點不到改點 B）、三國小報 SeasonNewsPopup（點一下收起）。
+     * 2. 通用：其他作用中的 Popup／Dialog／Modal 節點，底下有關閉鈕（BtnClose／CloseButton／BtnOk／BtnConfirm）、
+     *    選項鈕（Option0）或文字為「知道了／關閉／確定／確認／好／X」的按鈕，就點掉。
+     * 每點掉一個寫一行 log。最多 6 輪，本輪沒有可點的就停。
+     * 不碰的已知畫面（任務詳情、門客信箱、武將下拉）由各步驟自己開關，這裡不收。
+     */
+    const BLOCKING_POPUP_RULES = [
+        { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
+        { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+    ];
+    const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
+    const GENERIC_CLOSE_TEXT_RE = '^\\s*(知道了|關閉|確定|確認|好|[Xx×])\\s*$';
+    const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    async function clearBlockingPopups(tag) {
+        const cleared = [];
+        for (let round = 0; round < 6 && page; round++) {
+            let hit = null;
+            for (const rule of BLOCKING_POPUP_RULES) {
+                for (const spec of rule.specs) {
+                    const clicked = await rm.tryClick(spec);
+                    if (clicked) { hit = { kind: rule.kind, click: clicked }; break; }
+                }
+                if (hit) break;
+            }
+            if (!hit) {
+                const hosts = await page.evaluate((re) => window.__pt.activeNodeNames(re), GENERIC_POPUP_NAME_RE).catch(() => []);
+                for (const host of Array.from(new Set(hosts))) {
+                    const under = `^${escapeRegex(host)}$`;
+                    const specs = [
+                        { name: '^(BtnClose|CloseButton|BtnOk|BtnConfirm)$', under, button: true },
+                        { name: '^Option0$', under },
+                        { name: '.*', text: GENERIC_CLOSE_TEXT_RE, under, button: true },
+                    ];
+                    for (const spec of specs) {
+                        const clicked = await rm.tryClick(spec);
+                        if (clicked) { hit = { kind: `popup:${host}`, click: clicked }; break; }
+                    }
+                    if (hit) break;
+                }
+            }
+            if (!hit) break;
+            cleared.push(hit);
+            console.log(`[playtest] 清除擋路彈窗（${tag}）：${hit.kind}，點 ${hit.click}`);
+            await delay(800);
+        }
+        // 清除過程中被擋住的紀錄不算這一步的失敗原因
+        rm.takeBlocked();
+        return cleared;
+    }
+
+    /**
      * 執行一步：記錄耗時、截圖、期間的 console error／pageerror。
      * fn 回傳 detail 物件（併入報告）；丟錯即失敗。
      */
@@ -663,6 +736,8 @@ async function main() {
         if (perfProbe) await perfProbe.begin().catch(() => {});
         rm.takeBlocked(); // 清掉前一步殘留的「被擋住」紀錄
         if (await ensurePageAlive(`步驟 ${name} 開始前頁面已失效`)) rec.detail.pageRecovered = true;
+        const clearedPopups = await clearBlockingPopups(name).catch((e) => { console.log(`[playtest] 清除擋路彈窗失敗（${name}）：${String(e && e.message).split('\n')[0]}`); return []; });
+        if (clearedPopups.length) rec.detail.clearedPopups = clearedPopups.map((c) => c.kind);
         try {
             const detail = await fn(rec);
             if (detail) Object.assign(rec.detail, detail);
@@ -3287,7 +3362,7 @@ async function main() {
         if (page) await page.close().catch(() => undefined);
         if (context) await context.close().catch(() => undefined);
         shuttingDown = true;
-        if (browser) await browser.close().catch(() => undefined);
+        if (browser) await closeBrowserWithTimeout(browser);
         liveBrowser = null;
         if (staticServer) staticServer.server.close();
         exitCode = report.passed ? 0 : (report.fatal && report.steps.length === 0 ? 2 : 1);
@@ -3359,7 +3434,7 @@ function runWithDeadline(minutes) {
         timer = setTimeout(async () => {
             timedOut = true;
             console.error(`[playtest] 整體逾時 ${Number(minutes) || DEFAULT_TIMEOUT_MIN} 分鐘，強制關閉瀏覽器`);
-            if (liveBrowser) await liveBrowser.close().catch(() => undefined);
+            if (liveBrowser) await closeBrowserWithTimeout(liveBrowser);
             resolve(1);
         }, ms);
     });
@@ -3372,11 +3447,12 @@ if (require.main === module) {
         process.exitCode = code;
         // 逾時時 main 可能還掛著 puppeteer 呼叫，留 3 秒給它寫報告後強制結束
         if (timedOut) setTimeout(() => process.exit(code), 3000).unref();
+        else process.exit(code); // 報告已寫入，明確結束行程，不等殘留句柄
     }, (error) => {
         console.error(`[playtest] ${error && error.stack || error}`);
-        if (liveBrowser) liveBrowser.close().catch(() => undefined);
+        if (liveBrowser) closeBrowserWithTimeout(liveBrowser).catch(() => undefined);
         process.exitCode = 2;
     });
 }
 
-module.exports = { parseArgs, parseViewport, DEFAULT_URL, buildBootAbortReason };
+module.exports = { parseArgs, parseViewport, DEFAULT_URL, buildBootAbortReason, closeBrowserWithTimeout };

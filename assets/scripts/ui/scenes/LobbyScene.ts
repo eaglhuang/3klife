@@ -1,3 +1,5 @@
+import { academyAchievementName, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
+import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 import { presentLobbyLead } from '../core/LobbyLeadPresentation';
@@ -211,6 +213,12 @@ import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
+import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
+import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
+import { normalizeAcademyBorrowGroupRules } from '../../core/systems/nurture/AcademyBorrowCandidates';
+import { normalizeAcademyBorrowRules } from '../../core/systems/nurture/AcademyBorrowedSupport';
+import { buildAcademyWhimsyCollectionDef } from '../../shared/collection/AcademyWhimsyCollection';
 import { createAcademyStagePort } from '../core/AcademyStageHost';
 import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
@@ -2045,6 +2053,27 @@ export class LobbyScene extends Component {
         return true;
     }
 
+    /** 借用規則設定檔；讀不到回 null（編組不接，童言不受影響），並記警告 */
+    private async _loadAcademyBorrowConfig(): Promise<{ rules: ReturnType<typeof normalizeAcademyBorrowRules>; groupRules: ReturnType<typeof normalizeAcademyBorrowGroupRules> } | null> {
+        try {
+            const raw = await services().resource.loadJson<unknown>('data/academy-borrow-rules', { tags: ['LobbyScene'] });
+            return { rules: normalizeAcademyBorrowRules(raw), groupRules: normalizeAcademyBorrowGroupRules(raw) };
+        } catch (err) {
+            console.warn('[LobbyScene] 學府借用規則讀取失敗，支援編組不接', err);
+            return null;
+        }
+    }
+
+    /** 童言觸發設定檔；讀不到回 null（童言不接，編組不受影響），並記警告 */
+    private async _loadAcademyKidQuoteConfig(): Promise<ReturnType<typeof normalizeKidQuoteTriggerConfig> | null> {
+        try {
+            return normalizeKidQuoteTriggerConfig(await services().resource.loadJson<unknown>(ACADEMY_KID_QUOTE_TRIGGER_JSON, { tags: ['LobbyScene'] }));
+        } catch (err) {
+            console.warn('[LobbyScene] 學府童言設定讀取失敗，童言收錄不接', err);
+            return null;
+        }
+    }
+
     /** 學府入學與修業畫面（PROG-2-9189）：入口在培育類別的「學府」 */
     private async _mountAcademyFlow(): Promise<void> {
         // 任務／獎勵／劇情／物品定義表只在這支載入（原本只有開結緣畫面才載）；入學走 task.accept 要有 ACADEMY_36，否則回 E350。重複呼叫不會重載
@@ -2053,6 +2082,18 @@ export class LobbyScene extends Component {
         await this._ensureTacticNames();
         await this._academyLines.ensure();
         const session = services().session;
+        // 支援編組（借好友教官）與童言收錄的設定檔；讀不到就不接（編組與童言不出現，修業照常）
+        const borrowConfig = await this._loadAcademyBorrowConfig();
+        const quoteConfig = await this._loadAcademyKidQuoteConfig();
+        // 借用判定的回合：有進行中的學府紀錄就用真實修業回合，入學前編組還沒有紀錄時為第 1 回合
+        const academyTurn = (): number => session.getAcademyRecord()?.committed.currentTurn ?? 1;
+        const borrow = borrowConfig ? createBorrowRecorder({
+            rules: borrowConfig.rules, snapshots: () => npcFriendSnapshots(session.npcFriendMentors),
+            borrowerId: () => 'player', turn: academyTurn,
+            // 帳本接學府存檔（PROG-2-11766）：讀檔帶入；記帳成功寫回學府紀錄
+            initial: session.getAcademyRecord()?.borrowLedger,
+            onChange: (ledger) => { void this._academyFlow?.recordBorrowLedger(ledger); },
+        }) : null;
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
             // 學府台詞（PROG-2-11573／11578）：沒接就不顯示台詞；性格取入學武將，查不到回空字串由選句器退回預設
             lineBank: this._academyLines,
@@ -2060,6 +2101,31 @@ export class LobbyScene extends Component {
             mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
             mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
+            // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
+            mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
+            mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings),
+            mountTacticReplaceHost: (bindings) => this._mountPreviewScreenHost('AcademyTacticReplaceHost', 'academy-tactic-replace-screen', bindings),
+            mountSummerEventHost: (bindings) => this._mountPreviewScreenHost('AcademySummerEventHost', 'academy-summer-event-popup-screen', bindings),
+            ...(borrowConfig && borrow ? {
+                supportFormationInput: createSupportFormationInput({
+                    rules: borrowConfig.rules, groupRules: borrowConfig.groupRules, ledger: borrow.ledger,
+                    snapshots: () => npcFriendSnapshots(session.npcFriendMentors), borrowerId: () => 'player', turn: academyTurn,
+                }),
+                onSupportFormationConfirm: borrow.onConfirm,
+            } : {}),
+            ...(quoteConfig ? {
+                kidQuote: createKidQuoteDeps({
+                    state: () => session.collectionAuthority().state(),
+                    def: buildAcademyWhimsyCollectionDef(academyWhimsyConfig().collectionId, academyWhimsyConfig().entries),
+                    entries: academyWhimsyConfig().entries,
+                    config: quoteConfig,
+                    parentIdsOf: (childId) => { const c = session.roster.find((g) => g.id === childId) as { fatherId?: string; motherId?: string } | undefined; return [c?.fatherId, c?.motherId]; },
+                    unlock: async (write) => {
+                        // 收藏設定缺失時 unlock 會被拒絕：記警告就好，不讓童言收錄拖垮修業流程（review13 #4）
+                        try { await services().api.cmd('collection.unlock', { ...write }); } catch (err) { console.warn('[LobbyScene] 童言收錄失敗', err); }
+                    },
+                }),
+            } : {}),
             tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
             // 修業舞台（PROG-2-11272）：課程卡、立繪、訓練演出
             stage: createAcademyStagePort<UIScreenPreviewHost>({
@@ -2171,9 +2237,33 @@ export class LobbyScene extends Component {
             const host = this._academyGraduation?.host;
             if (result) this._academyFlow?.closeAll(); // 修業畫面收起，只留結業結算彈窗
             if (result && host) this._bringNodeToFront(host.node);
+            if (result) await this._settleAcademyAchievements(snapshot, result.grade);
         } finally {
             this._academyGraduating = false;
             this._refreshCityHub();
+        }
+    }
+
+    /** 結業判定學府成就並跳提示；寫入失敗只記警告，不影響結業流程（PROG-2-11817） */
+    private async _settleAcademyAchievements(snapshot: Readonly<AcademyStateSnapshot>, grade: AcademyGrade): Promise<void> {
+        try {
+            const api = services().api;
+            const fresh = await settleAcademyAchievements(snapshot, grade, {
+                unlocked: async (collectionId) => {
+                    const res = await api.query<{ entries: { entryId: string; unlocked: boolean }[] }>('collection.get', { collectionId });
+                    return isApiFail(res) ? [] : res.result.entries.filter((e) => e.unlocked).map((e) => e.entryId);
+                },
+                unlock: async (collectionId, entryId) => {
+                    const res = await api.cmd('collection.unlock', { collectionId, entryId });
+                    if (isApiFail(res)) throw new Error(res.reason);
+                },
+            });
+            const locale = services().i18n.currentLocale;
+            for (const id of fresh) {
+                services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.achv.unlock', '解鎖成就：{0}').replace('{0}', academyAchievementName(id, locale)), duration: 4 });
+            }
+        } catch (err) {
+            console.warn('[LobbyScene] 學府成就判定失敗', err);
         }
     }
 
@@ -3596,6 +3686,8 @@ export class LobbyScene extends Component {
                 }
                 return best?.id ?? null;
             },
+            // PROG-2-11844：季報開著時，來訪面板不顯示（避免疊在小報／季報上擋住關閉鈕）
+            isManagedPopupOpen: () => services().ui.isOpen(UIID.SeasonReport),
         });
     }
 

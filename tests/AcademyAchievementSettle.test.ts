@@ -1,0 +1,75 @@
+/**
+ * 學府成就結業判定（PROG-2-11817）：累計存在收藏框架，結業時判定並回傳新解鎖
+ */
+import { assert, TestSuite } from './TestRunner';
+import { ACADEMY_ACHIEVEMENT_COLLECTION_ID, ACADEMY_PROGRESS_COLLECTION_ID, academyAchievementFacts, academyAchievementName, buildAcademyAchievementCollectionDefs, settleAcademyAchievements, type AcademyAchievementStorePort } from '../assets/scripts/core/systems/nurture/AcademyAchievementSettle';
+import { ACADEMY_ACHIEVEMENT_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyAchievements';
+import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+
+function memoryPort(): AcademyAchievementStorePort & { data: Record<string, string[]> } {
+    const data: Record<string, string[]> = {};
+    return {
+        data,
+        unlocked: async (c) => data[c] ?? [],
+        unlock: async (c, e) => { data[c] = [...(data[c] ?? []).filter((x) => x !== e), e]; },
+    };
+}
+
+function snap(over: Record<string, unknown> = {}): Readonly<AcademyStateSnapshot> {
+    return { academyId: 'ACAD_YINGCHUAN', chronicles: [], midtermMissed: false, rainbowTotalCount: 0, courseResidentBonds: {}, ...over } as unknown as AcademyStateSnapshot;
+}
+
+export function createAcademyAchievementSettleSuite(): TestSuite {
+    const suite = new TestSuite('AcademyAchievementSettle (學府成就結業判定 PROG-2-11817)');
+
+    suite.test('收藏分類定義：成就分類含全部成就 id，累計分類含各學府與次數條目', () => {
+        const defs = buildAcademyAchievementCollectionDefs();
+        const ach = defs.find((d) => d.collectionId === ACADEMY_ACHIEVEMENT_COLLECTION_ID)!;
+        assert.equals(ACADEMY_ACHIEVEMENT_CONFIG.achievements.length, ach.entries.length);
+        const prog = defs.find((d) => d.collectionId === ACADEMY_PROGRESS_COLLECTION_ID)!;
+        assert.isTrue(prog.entries.some((e) => e.entryId === 'grad.ACAD_YINGCHUAN') && prog.entries.some((e) => e.entryId === 's.ACAD_LUOYANG') && prog.entries.some((e) => e.entryId === 'count.1'));
+    });
+
+    suite.test('第一次結業：解鎖「初出茅廬」；累計記下學府與第 1 次；再結業不重複解鎖', async () => {
+        const port = memoryPort();
+        const first = await settleAcademyAchievements(snap(), 'B', port);
+        assert.isTrue(first.indexOf('ach.academy.first_graduation') >= 0, first.join(','));
+        assert.isTrue(port.data[ACADEMY_PROGRESS_COLLECTION_ID].indexOf('grad.ACAD_YINGCHUAN') >= 0);
+        assert.isTrue(port.data[ACADEMY_PROGRESS_COLLECTION_ID].indexOf('count.1') >= 0);
+        const second = await settleAcademyAchievements(snap(), 'B', port);
+        assert.isTrue(second.indexOf('ach.academy.first_graduation') < 0, '已解鎖不再回傳');
+        assert.isTrue(port.data[ACADEMY_PROGRESS_COLLECTION_ID].indexOf('count.2') >= 0, '次數累計到 2');
+    });
+
+    suite.test('S 評級：解鎖榜首之光並記下 s.<學府>；非 S 不記', async () => {
+        const port = memoryPort();
+        const fresh = await settleAcademyAchievements(snap(), 'S', port);
+        assert.isTrue(fresh.indexOf('ach.academy.first_s_grade') >= 0);
+        assert.isTrue(port.data[ACADEMY_PROGRESS_COLLECTION_ID].indexOf('s.ACAD_YINGCHUAN') >= 0);
+        const b = memoryPort();
+        await settleAcademyAchievements(snap(), 'A', b);
+        assert.isTrue(b.data[ACADEMY_PROGRESS_COLLECTION_ID].indexOf('s.ACAD_YINGCHUAN') < 0);
+    });
+
+    suite.test('單次欄位：期中失分、訓練失敗、彩圈、羈絆最大值都從快照算出', () => {
+        const clean = academyAchievementFacts(snap({ rainbowTotalCount: 3, courseResidentBonds: { a: 20, b: 85 } }));
+        assert.isTrue(clean.midtermPerfect && clean.flawlessYear);
+        assert.equals(3, clean.colorCircleLinks);
+        assert.equals(85, clean.mentorBondMax);
+        const dirty = academyAchievementFacts(snap({ midtermMissed: true, chronicles: [{ kind: 'TRAIN_FAILED', title: 'x', turn: 3 }] }));
+        assert.isFalse(dirty.midtermPerfect);
+        assert.isFalse(dirty.flawlessYear);
+    });
+
+    suite.test('寫入失敗會丟錯由呼叫端接住；成就名稱依語系取字，未知語系退回繁中，未知 id 回 id', async () => {
+        const bad: AcademyAchievementStorePort = { unlocked: async () => [], unlock: async () => { throw new Error('boom'); } };
+        let threw = false;
+        try { await settleAcademyAchievements(snap(), 'B', bad); } catch { threw = true; }
+        assert.isTrue(threw);
+        assert.equals('初出茅廬', academyAchievementName('ach.academy.first_graduation', 'en'));
+        assert.equals('初出茅庐', academyAchievementName('ach.academy.first_graduation', 'zh-CN'));
+        assert.equals('nope', academyAchievementName('nope', 'zh-TW'));
+    });
+
+    return suite;
+}

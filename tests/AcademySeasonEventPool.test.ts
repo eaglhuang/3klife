@@ -1,7 +1,7 @@
 /**
  * AcademySeasonEventPool.test.ts — 學府季事件池資料驗證（PROG-2-11180）
  *
- * 1. 池子為聯集（PROG-2-11180 的 12 件＋#3598 補入且內容不重複的 6 件），總數不超過上限 18 件；數量一律讀池長度
+ * 1. 池子為聯集（PROG-2-11180 的 12 件＋#3598 補入且內容不重複的 6 件），總數不超過上限 30 件；數量一律讀池長度
  * 2. 事件 id 不重複、格式為 SE_ 開頭
  * 3. 每件欄位齊全、權重為正數、選項至少 2 個
  * 4. 選項 id 在同一事件內不重複，屬性 key 只用學府五維，數值為非負整數
@@ -16,7 +16,23 @@ import zhCn from '../assets/resources/i18n/zh-CN.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
 
-const POOL_SIZE_CAP = 18;
+/** 池子總數上限（PM 裁定 12/12：由 18 提高到 30） */
+const POOL_SIZE_CAP = 30;
+/** 秋季、冬季各 6 則（PM 裁定 12/12 新增）；池子沒有季節欄位，季節以事件 id 前綴區分 */
+const SEASON_ADDED_IDS = [
+    'SE_AUTUMN_KITE',
+    'SE_AUTUMN_OSMANTHUS',
+    'SE_AUTUMN_HARVEST_DUTY',
+    'SE_AUTUMN_MOON_POEM',
+    'SE_AUTUMN_LEAF_RAKE',
+    'SE_AUTUMN_CRAB_FEAST',
+    'SE_WINTER_SNOW_SHOVEL',
+    'SE_WINTER_BRAZIER',
+    'SE_WINTER_FROZEN_INK',
+    'SE_WINTER_NEW_YEAR_DEBT',
+    'SE_WINTER_HOT_POT',
+    'SE_WINTER_ICE_SLIDE',
+];
 const ORIGINAL_IDS = [
     'SE_STUDY_CIRCLE',
     'SE_CHESS_MATCH',
@@ -51,14 +67,51 @@ function pool(): SeasonEventDef[] {
 export function createAcademySeasonEventPoolSuite(): TestSuite {
     const suite = new TestSuite('AcademySeasonEventPool (學府季事件池聯集 PROG-2-11180)');
 
-    suite.test('池子是聯集：含原 6 件、第一批加深 6 件、補入 6 件，總數讀池長度且不超過 18 件', () => {
+    suite.test('池子是聯集：含原 6 件、第一批加深 6 件、補入 6 件、秋冬各 6 件，總數不超過上限 30 件', () => {
         const ids = pool().map((e) => e.id);
-        const required = [...ORIGINAL_IDS, ...ADDED_IDS, ...UNION_IDS];
+        const required = [...ORIGINAL_IDS, ...ADDED_IDS, ...UNION_IDS, ...SEASON_ADDED_IDS];
         for (const id of required) {
             assert.isTrue(ids.indexOf(id) >= 0, `缺少事件 ${id}`);
         }
         assert.equals(required.length, pool().length, `池子應恰為 ${required.length} 則，實際 ${pool().length}`);
         assert.isTrue(pool().length <= POOL_SIZE_CAP, `池子 ${pool().length} 則，超過上限 ${POOL_SIZE_CAP}`);
+    });
+
+    suite.test('秋冬新增件：心情變化在 -6 到 8 之間，屬性變化為 1 到 5 的整數，選項至少 2 個', () => {
+        const errors: string[] = [];
+        for (const id of SEASON_ADDED_IDS) {
+            const ev = pool().find((e) => e.id === id);
+            if (!ev) {
+                errors.push(`缺少 ${id}`);
+                continue;
+            }
+            if (ev.options.length < 2) errors.push(`${id}: 選項少於 2`);
+            for (const opt of ev.options) {
+                if (opt.moodDelta < -6 || opt.moodDelta > 8) errors.push(`${id}/${opt.id}: moodDelta ${opt.moodDelta} 超出 -6～8`);
+                for (const [key, value] of Object.entries(opt.statDelta)) {
+                    if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 5) {
+                        errors.push(`${id}/${opt.id}.${key}: ${value} 超出 1～5`);
+                    }
+                }
+            }
+        }
+        assert.equals('', errors.join(';'));
+    });
+
+    suite.test('秋冬新增件四語系標題與選項都有字（內建繁中退回表尚未收錄，不在此檢查）', () => {
+        const missing: string[] = [];
+        const tables: Record<string, Readonly<Record<string, string>>> = {
+            'zh-TW': zhTw, 'zh-CN': zhCn, en, ja,
+        };
+        for (const id of SEASON_ADDED_IDS) {
+            for (const field of ['title', 'a', 'b']) {
+                const key = `ui.academy.flow.season.${id}.${field}`;
+                for (const [name, table] of Object.entries(tables)) {
+                    if (!table[key]) missing.push(`${name}:${key}`);
+                }
+            }
+        }
+        assert.equals('', missing.join(','));
     });
 
     suite.test('補入件每件至少有一個選項扣心情（有取捨），且兩個選項結果不同', () => {
@@ -147,6 +200,8 @@ export function createAcademySeasonEventPoolSuite(): TestSuite {
             for (const field of ['title', 'a', 'b']) {
                 const key = `ui.academy.flow.season.${ev.id}.${field}`;
                 for (const [name, table] of Object.entries(tables)) {
+                    // 秋冬新增件尚未收錄於 AcademyFlowView 內建退回表（該檔為 Flow 三檔，本卡不動），跳過 fallback 檢查
+                    if (name === 'fallback' && SEASON_ADDED_IDS.indexOf(ev.id) >= 0) continue;
                     if (!table[key]) missing.push(`${name}:${key}`);
                 }
             }

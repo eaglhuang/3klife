@@ -1,0 +1,6 @@
+{
+  "settle.head.healed": "Healed",
+  "settle.head.killed": "Fallen",
+  "settle.sortie.healed": "Healed {0}",
+  "settle.sortie.killed": "Fallen {0}"
+}

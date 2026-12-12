@@ -150,5 +150,28 @@ export function createAcademySaveMigration1211Suite(): TestSuite {
         assert.equals('child-mig', c.childId, '其他欄位保留');
     });
 
+    suite.test('借用帳本（PROG-2-11766）：舊存檔缺欄位補空帳本；寫入後往返一致；引擎寫入不帶帳本時沿用；壞紀錄逐筆丟掉', () => {
+        const legacy = normalizeAcademyRecord({ committed: legacySnapshot(), before: null, action: null, acknowledged: true }, CLOCK);
+        assertSame([], legacy!.borrowLedger.records, '舊檔缺帳本 → 空帳本');
+
+        const port = memoryPort();
+        const store = new GameAcademySaveStore(port);
+        const committed = newSnapshotWithNewFields();
+        const ledger = { schema: legacy!.borrowLedger.schema, records: [{ borrowerId: 'player', ownerId: 'F1', generalId: 'G_A', turn: 3 }] };
+        store.write({ committed, before: null, action: null, acknowledged: true, borrowLedger: ledger });
+        const rec = normalizeAcademyRecord(JSON.parse(JSON.stringify(port.value)), CLOCK);
+        assertSame(ledger.records, rec!.borrowLedger.records, '帳本經 JSON 存取往返一致');
+
+        // 引擎後續寫入不帶帳本：沿用既有帳本，不被洗掉
+        store.write({ committed, before: committed, action: null, acknowledged: true });
+        assertSame(ledger.records, store.read()!.borrowLedger.records, '未帶入帳本時沿用既有');
+
+        const dirty = normalizeAcademyRecord({
+            committed: legacySnapshot(), before: null, action: null, acknowledged: true,
+            borrowLedger: { records: [{ borrowerId: 'p', ownerId: 'F1', generalId: 'G', turn: 2 }, { borrowerId: 7 }, 'x', { borrowerId: 'p', ownerId: 'F', generalId: 'G', turn: 'a' }] },
+        }, CLOCK);
+        assert.equals(1, dirty!.borrowLedger.records.length, '壞紀錄丟掉、好紀錄保留');
+    });
+
     return suite;
 }

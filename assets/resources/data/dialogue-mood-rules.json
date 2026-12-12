@@ -700,6 +700,20 @@
       "mid": "calm",
       "high": "calm",
       "adjust": []
+    },
+    {
+      "contexts": ["academy-mentor-class-specialty"],
+      "low": "pride",
+      "mid": "pride",
+      "high": "pride",
+      "adjust": []
+    },
+    {
+      "contexts": ["academy-mentor-bond-scene-30", "academy-mentor-bond-scene-60", "academy-mentor-bond-scene-90"],
+      "low": "joy",
+      "mid": "joy",
+      "high": "joy",
+      "adjust": []
     }
   ],
   "recentEvents": {
@@ -1581,6 +1595,30 @@
       "interactionType": "daily_chat",
       "scenes": [
         "lobby"
+      ]
+    },
+    "academy-mentor-class-specialty": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-mentor-bond-scene-30": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-mentor-bond-scene-60": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-mentor-bond-scene-90": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
       ]
     }
   }

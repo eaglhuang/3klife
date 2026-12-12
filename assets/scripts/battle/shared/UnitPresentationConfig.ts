@@ -239,7 +239,9 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
       attack: clip('attack_spear', 1.2, false, 'thrust'),
       // PROG-2-11718：騎乘版骨架有馬身受擊／倒地／閃避分動作（mount_*），優先用；缺時退回騎手動作（hit）。
       hit: clip(mounted ? 'mount_hit' : 'hit', 0.8, false, 'hit'), dodge: clip(mounted ? 'mount_dodge' : 'dodge', 0.9, false, 'hit'), fall: clip(mounted ? 'mount_fall' : 'fall', 1.8, false, 'hit'),
-    } };
+    },
+    // PROG-2-11746：騎乘版骨架有 cast 施法動作（藍、紅皆有）；放招時優先播，缺時退回槍擊動作。非騎乘版沒有 cast，不設。
+    ...(mounted ? { castClip: clip('cast', 2, false, 'attack_spear') } : {}) };
   soldierCache.set(cacheKey, config);
   return config;
 }

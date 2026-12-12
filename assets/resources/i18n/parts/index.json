@@ -35,6 +35,23 @@
     "ACADSUPPORT",
     "ACADI18N",
     "LORDPANEL",
-    "TUTGOAL"
+    "TUTGOAL",
+    "SUMMEREVT",
+    "SUMMERPOP",
+    "ACADBORROW",
+    "ACADRIVAL",
+    "EVTCHAIN",
+    "CANTEEN",
+    "GAMBLE",
+    "ACADERR",
+    "ACADGUIDE",
+    "OUTINGEV",
+    "ACADACHV",
+    "ACADEXAM",
+    "ACADRIVALUI",
+    "ACADCANTEENUI",
+    "ACADCHAINUI",
+    "SETTLELOSS",
+    "ACADAFFIX"
   ]
 }

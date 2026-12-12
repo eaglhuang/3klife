@@ -15,6 +15,7 @@
  * - 景門部件掉落翻倍以 partDropMultiplier 回傳；每項發明只能完成一次。
  * - 未掛到 AcademyTrainingEngine 的 IAcademyGimmickHandler，接線另卡。
  */
+import { academyChronicleDescKey } from './AcademyTypes';
 
 export enum EightGate {
     LIFE = 'LIFE',
@@ -63,6 +64,7 @@ export interface LongzhongGateBonus {
     avoidsNegativeEvents: boolean;
     willTrial: boolean;
     partDropMultiplier: number;
+    /** 編年內文 i18n 鍵（academyChronicleDescKey），顯示時才翻譯 */
     description: string;
 }
 
@@ -79,17 +81,17 @@ export function evaluateLongzhongGate(gate: EightGate): LongzhongGateBonus {
     const base = { extraEnergyCost: 0, healsInjury: false, avoidsNegativeEvents: false, willTrial: false, partDropMultiplier: 1 };
     switch (gate) {
         case EightGate.OPEN:
-            return { ...base, multiplier: 2.0, description: '【開門大吉】：八門通達，全屬性均衡大彩圈！' };
+            return { ...base, multiplier: 2.0, description: academyChronicleDescKey('lz_gate_open') };
         case EightGate.BRIGHT:
-            return { ...base, multiplier: 1.8, partDropMultiplier: 2, description: '【景門高懸】：文韜顯耀，智謀研習飛速！' };
+            return { ...base, multiplier: 1.8, partDropMultiplier: 2, description: academyChronicleDescKey('lz_gate_bright') };
         case EightGate.HARM:
-            return { ...base, multiplier: 1.9, extraEnergyCost: 10, description: '【傷門肅殺】：武藝突破，但極耗體力！' };
+            return { ...base, multiplier: 1.9, extraEnergyCost: 10, description: academyChronicleDescKey('lz_gate_harm') };
         case EightGate.LIFE:
-            return { ...base, multiplier: 1.0, extraEnergyCost: -20, healsInjury: true, description: '【生門休養】：精力充沛，神清氣爽！' };
+            return { ...base, multiplier: 1.0, extraEnergyCost: -20, healsInjury: true, description: academyChronicleDescKey('lz_gate_life') };
         case EightGate.CLOSE:
-            return { ...base, multiplier: 0.8, avoidsNegativeEvents: true, description: '【杜門閉關】：遁隱自省，諸邪不侵。' };
+            return { ...base, multiplier: 0.8, avoidsNegativeEvents: true, description: academyChronicleDescKey('lz_gate_close') };
         default:
-            return { ...base, multiplier: 1.1, willTrial: true, description: '【陣位轉移】：氣機流轉，平常演練。' };
+            return { ...base, multiplier: 1.1, willTrial: true, description: academyChronicleDescKey('lz_gate_shift') };
     }
 }
 
