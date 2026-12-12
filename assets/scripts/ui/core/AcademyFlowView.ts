@@ -777,6 +777,9 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     // 阿米導覽（PROG-2-11350）：只在可操作的回合顯示；步驟文字走 academy.guide.* 語系鍵，缺語系退回資料檔的繁中
     const guide = idle ? vm.guideStep ?? null : null;
     actives.acGuideBox = guide !== null;
+    // 阿米頭像章：導覽框左側圓章，裡面是引導官名字（沒有立繪素材前先用名字章，PROG-2-11865）
+    actives.acGuideFace = guide !== null;
+    texts.acGuideFaceName = guide ? guide.speaker : '';
     actives.btnAcGuideOk = guide !== null;
     actives.btnAcGuideSkip = guide !== null;
     enabled.btnAcGuideOk = guide !== null;

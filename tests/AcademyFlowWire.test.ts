@@ -127,6 +127,8 @@ export function createAcademyFlowWireSuite(): TestSuite {
         const v = h.session.last!;
         assert.isTrue(v.actives.acGuideBox);
         assert.equals('阿米：歡迎來到學府', v.texts.acGuideTitle);
+        assert.isTrue(v.actives.acGuideFace === true, '導覽框左側有阿米頭像章');
+        assert.equals('阿米', v.texts.acGuideFaceName);
         assert.isTrue(v.texts.acGuideBody.indexOf('我是阿米') >= 0);
         assert.equals('知道了', v.texts.acGuideOkLabel);
         assert.equals('略過導覽', v.texts.acGuideSkipLabel);
