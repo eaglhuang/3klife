@@ -317,6 +317,12 @@ export function duelHitGapSeconds(hitCount: number): number {
   return Math.max(DUEL_FALLBACK_MIN_GAP_SECONDS, Math.min(DUEL_FALLBACK_MAX_GAP_SECONDS, DUEL_FALLBACK_TOTAL_SECONDS / hitCount));
 }
 
+/** 單挑勝負揭曉前的停頓（演出用）：單挑有勝方、且戰鬥沒有就此結束時，停一下再播勝負音效，讓玩家先看清最後的血量 */
+export const DUEL_RESULT_BEAT_SECONDS = 0.6;
+export function duelResultBeatSeconds(winner: 0 | 1 | null, battleEnds: boolean): number {
+  return winner !== null && !battleEnds ? DUEL_RESULT_BEAT_SECONDS : 0;
+}
+
 
 export class BattleUIBridge {
   private duelCapture: {
@@ -464,6 +470,12 @@ export class BattleUIBridge {
     }
     if (gap > 0) {
       await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
+      if (!this.scene.isValid) return result;
+    }
+    // 勝負揭曉前停一下（戰鬥結束時不停，由結算接手）
+    const resultBeat = duelResultBeatSeconds(winner, !!capture.ended);
+    if (resultBeat > 0) {
+      await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, resultBeat));
       if (!this.scene.isValid) return result;
     }
     // 戰鬥就此結束時由戰鬥勝敗音效接手，不疊兩聲
