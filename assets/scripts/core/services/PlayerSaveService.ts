@@ -1,3 +1,4 @@
+import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
 import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
 import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
 import type { WorldStageSave } from '../systems/WorldStageTypes';
@@ -847,6 +848,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
+        ...(readLastGraduate(snapshot.lastAcademyGraduate) ? { lastAcademyGraduate: readLastGraduate(snapshot.lastAcademyGraduate) as AcademyLastGraduate } : {}),
         ...(snapshot.year1Goals !== undefined ? { year1Goals: normalizeYear1GoalsState(snapshot.year1Goals) } : {}),
         ...(snapshot.todayThree !== undefined ? { todayThree: normalizeTodayThreeState(snapshot.todayThree) } : {}),
         ...(snapshot.openingLetter !== undefined ? { openingLetter: normalizeOpeningLetterState(snapshot.openingLetter) } : {}),
