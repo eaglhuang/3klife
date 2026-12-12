@@ -98,7 +98,7 @@ import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
-import { parseStreetPasserbyBackfillConfig, planStreetPasserbyFill } from '../../civilian/StreetPasserbyBackfill';
+import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
@@ -885,11 +885,11 @@ export class LifeProtoScene extends Component {
         if (!this.civilians) return;
         const config = parseStreetPasserbyBackfillConfig(streetPasserbyJson);
         const walkingGenerals = this.actors.filter((a) => a.walker.phase === 'walk').length;
-        this.civilians.addWalkers(planStreetPasserbyFill({
+        // 早午晚人潮不同：直接設定此時段的可見路人數（多的隱藏、不足補建）
+        this.civilians.setCrowd(planStreetPasserbyVisible({
             cityId: config.defaultCityId,
             slot: slotOfSeq(this.slotSeq),
             walkingGenerals,
-            visiblePasserby: this.civilians.visibleCount(),
         }, config));
     }
 
