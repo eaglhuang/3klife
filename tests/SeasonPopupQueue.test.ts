@@ -47,14 +47,14 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         assert.isTrue(queue.enqueue('season-news'), '收起後可再加入');
     });
 
-    suite.test('略過全部只清純資訊類；決策事件、血統、吃醋、孩子成長保留', () => {
+    suite.test('略過全部只清純資訊類；諸侯來訪、決策事件、血統、吃醋、孩子成長保留', () => {
         const queue = new SeasonPopupQueue();
         for (const kind of SEASON_POPUP_ORDER) queue.enqueue(kind);
         queue.next(); // mission-stack 顯示中
         const result = queue.skipAll();
         assert.isTrue(result.closeCurrent, '顯示中的 mission-stack 是純資訊，應收起');
         assert.equals(JSON.stringify(['season-report', 'season-news', 'ceremony']), JSON.stringify(result.dropped));
-        assert.equals(JSON.stringify(['decision-event', 'lineage', 'jealousy', 'child-growth']), JSON.stringify(queue.pendingKinds()));
+        assert.equals(JSON.stringify(['lord-visit', 'decision-event', 'lineage', 'jealousy', 'child-growth']), JSON.stringify(queue.pendingKinds()));
     });
 
     suite.test('略過全部時顯示中的是需要選擇的彈窗：不收起，照常排完', () => {
@@ -154,6 +154,29 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         assert.isTrue(/host\.off\(Node\.EventType\.CHILD_ADDED|_host\.off\(Node\.EventType\.CHILD_ADDED/.test(button), '銷毀時要解除監聽');
         assert.isTrue(/const stepDone = runStep\(entry\.kind\);[\s\S]{0,200}this\._seasonSkipButton\.raise\(\);/.test(lobby), '佇列每則彈窗開啟後要再拉回按鈕');
         assert.isTrue(/else this\._seasonSkipButton\.raise\(\)/.test(lobby), '季報 UIManager.open 完成後要再拉回按鈕');
+    });
+
+    suite.test('諸侯來訪排在小報之後、決策事件之前，且不可略過（PROG-2-11845）', () => {
+        const queue = new SeasonPopupQueue();
+        for (const kind of ['decision-event', 'lord-visit', 'season-news', 'season-report'] as SeasonPopupKind[]) queue.enqueue(kind);
+        const shown: string[] = [];
+        for (let e = queue.next(); e; e = queue.next()) { shown.push(e.kind); queue.done(); }
+        assert.equals(JSON.stringify(['season-report', 'season-news', 'lord-visit', 'decision-event']), JSON.stringify(shown));
+        const q2 = new SeasonPopupQueue();
+        q2.enqueue('lord-visit');
+        q2.enqueue('season-news');
+        assert.equals(0, q2.skipAll().dropped.indexOf('lord-visit') + 1, '略過全部不清掉諸侯來訪');
+    });
+
+    suite.test('planSeasonFrontPopups：有待處理的諸侯來訪才排 lord-visit，排在最後', () => {
+        assert.equals(JSON.stringify(['season-report', 'season-news']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: false })));
+        assert.equals(JSON.stringify(['mission-stack', 'season-report', 'season-news', 'lord-visit']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: true, showLordVisit: true })));
+    });
+
+    suite.test('LobbyScene 接線：輪到 lord-visit 呼叫宿主 showPending，並用 hasPending 決定要不要排', () => {
+        const lobby = fs.readFileSync(path.join(path.resolve(__dirname, '..'), 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(/kind === 'lord-visit'[\s\S]{0,200}showPending\(\)/.test(lobby));
+        assert.isTrue(/showLordVisit: this\._lordInteractionHost\?\.hasPending\(\) === true/.test(lobby));
     });
 
     return suite;

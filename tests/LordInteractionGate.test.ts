@@ -3,6 +3,7 @@
  * 守住：彈窗開著時面板不顯示也不擋點擊、彈窗關掉後重新顯示、面板不蓋到首年「前往」與底部「出征」。
  */
 import { assert, TestSuite } from './TestRunner';
+import { isLobbyFirstYearTutorial } from '../assets/scripts/ui/core/LobbyPopupGuards';
 import { hasBlockingPopup, LORD_PANEL_YIELD_TO_POPUPS, LordInteractionGate, panelOverlapsRect } from '../assets/scripts/ui/core/LordInteractionGate';
 
 /** 大廳實測位置（設計解析度 1920x1080，中心為原點）：首年目標「前往」與底部「出征」按鈕。 */
@@ -36,6 +37,11 @@ export function createLordInteractionGateSuite(): TestSuite {
         gate.tick();
         assert.isTrue(gate.visible);
         assert.equals(1, log.length);
+    });
+
+    suite.test('isLobbyFirstYearTutorial：第 1 年算新手首年，第 2 年起不算', () => {
+        assert.isTrue(isLobbyFirstYearTutorial({ gameTime: { currentYear: 1 } }));
+        assert.isFalse(isLobbyFirstYearTutorial({ gameTime: { currentYear: 2 } }));
     });
 
     suite.test('hasBlockingPopup：只看啟用中的讓位彈窗，其他節點不算', () => {
