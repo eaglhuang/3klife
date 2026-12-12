@@ -68,5 +68,42 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
         }
     });
 
+    suite.test('快取的遮罩節點失效：使用前重新查找並設 dirty，下一幀會重畫', () => {
+        const proto = Graphics.prototype as unknown as { clear(): void; fill(): void };
+        if (typeof proto.clear !== 'function') proto.clear = (): void => { /* stub 沒有 clear */ };
+        const origClear = proto.clear;
+        const origFill = proto.fill;
+        let clears = 0;
+        proto.clear = (): void => { clears++; };
+        proto.fill = (): void => { /* 本測試不計 fill */ };
+        patchNode();
+        try {
+            const parent = new Node('parent');
+            parent.addComponent(UITransform).setContentSize(1280, 720);
+            const node = new Node('fx');
+            node.addComponent(UITransform);
+            parent.addChild(node);
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            const { AcademyTrainFxLayer } = require('../assets/scripts/ui/core/AcademyTrainFxLayer') as { AcademyTrainFxLayer: new () => { node: Node; play(s: TrainFxScript, t: Node | null): void } };
+            const layer = new AcademyTrainFxLayer();
+            layer.node = node;
+            layer.play(script('normal'), null);
+            const update = (layer as unknown as { update(dt: number): void }).update.bind(layer);
+            update(0.5);
+            update(0.5);
+            const beforeInvalid = clears;
+            update(0.5);
+            assert.equals(beforeInvalid, clears);
+            // 模擬遮罩節點被銷毀：isValid 變 false
+            const dim = (layer as unknown as { _dim: Graphics })._dim;
+            Object.defineProperty(dim, 'isValid', { value: false, configurable: true });
+            update(0.5);
+            assert.equals(true, clears > beforeInvalid);
+        } finally {
+            proto.clear = origClear;
+            proto.fill = origFill;
+        }
+    });
+
     return suite;
 }

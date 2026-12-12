@@ -89,6 +89,8 @@ export class AcademyTrainFxLayer extends Component {
     }
 
     private _size(): { w: number; h: number } {
+        // 快取的 UITransform 若已失效（節點被銷毀重建）就重新查找
+        if (this._uiTf?.isValid === false) this._uiTf = null;
         const tf = this._uiTf ?? (this._uiTf = this.node.getComponent(UITransform)!);
         return { w: tf.width, h: tf.height };
     }
@@ -100,23 +102,41 @@ export class AcademyTrainFxLayer extends Component {
             const widget = this.node.addComponent(Widget);
             widget.isAlignTop = widget.isAlignBottom = widget.isAlignLeft = widget.isAlignRight = true;
         }
-        if (this._bound) return;
-        this._bound = true;
-        this.node.addComponent(BlockInputEvents);
-        this.node.on(Node.EventType.TOUCH_END, this._skip, this);
+        if (!this._bound) {
+            this._bound = true;
+            this.node.addComponent(BlockInputEvents);
+            this.node.on(Node.EventType.TOUCH_END, this._skip, this);
+        }
+        this._resolve();
+    }
+
+    /** 重新查找（或補建）所有子節點並清掉遮罩 dirty 快取，強制下一幀重畫 */
+    private _resolve(): void {
         // 建立順序即繪製順序
         this._dim = childGraphics(this.node, 'Dim');
+        this._rays = [];
         for (let i = 0; i < MAX_RAYS; i++) {
             const ray = this._sprite(`Ray${i}`, 'ray', 110, 1100);
             ray.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
             this._rays.push(ray);
         }
         this._core = this._sprite('Core', 'glow', 600, 600);
+        this._rings = [];
         for (let i = 0; i < MAX_RINGS; i++) this._rings.push(this._sprite(`Ring${i}`, 'ring', 500, 500));
+        this._sparks = [];
         for (let i = 0; i < MAX_SPARKS; i++) this._sparks.push(this._sprite(`Spark${i}`, 'spark', 60, 60));
         this._flash = childGraphics(this.node, 'Flash');
         this._textRoot = childNode(this.node, 'Text');
         this._textOpacity = opacityOf(this._textRoot);
+        this._uiTf = null;
+        this._veilKeys.clear();
+    }
+
+    /** 快取的節點任一失效（isValid 為 false）就需要重新查找 */
+    private _cacheInvalid(): boolean {
+        const dead = (n: { isValid?: boolean } | null): boolean => !n || n.isValid === false;
+        return dead(this._dim) || dead(this._flash) || dead(this._core) || dead(this._textRoot)
+            || this._rays.some(dead) || this._rings.some(dead) || this._sparks.some(dead);
     }
 
     private _sprite(name: string, kind: FxTextureKind, w: number, h: number): Sprite {
@@ -139,6 +159,8 @@ export class AcademyTrainFxLayer extends Component {
 
     private _render(t: number): void {
         const script = this._script!;
+        // 使用快取節點前先確認有效；失效就重新查找並設 dirty（_resolve 會清掉遮罩快取）
+        if (this._cacheInvalid()) this._resolve();
         const { w, h } = this._size();
         const progress = t / script.durationSec;
         const fadeOut = clamp01((1 - progress) / 0.18);
