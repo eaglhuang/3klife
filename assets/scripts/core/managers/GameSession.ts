@@ -515,7 +515,7 @@ import {
     settleBattle,
 } from '../systems/BattleRoster';
 import { buildAllyAidWorldEvent, allyAidStageFromNewsKey, type AllyAidEventStage } from '../systems/diplomacy/AllyAidWorldEvents';
-import { buildAllyAidAllies, allyTroopTypeOf } from '../systems/diplomacy/AllyAidWorld';
+import { buildAllyAidAllies, allyAidResultFacts, allyTroopTypeOf } from '../systems/diplomacy/AllyAidWorld';
 import { sendAllyAidRequest } from '../systems/diplomacy/AllyAidRequestPanel';
 import lordPersonalityData from '../../../resources/data/world-stage/lord-personality.json';
 import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidAllyStatus, type AidSettleOutcome, type AidSettleResult, type AidWorldRelations } from '../systems/diplomacy/AllyAidFlow';
@@ -2544,7 +2544,7 @@ export class GameSession implements AcademyRecordPort {
 
     /**
      * 戰後把戰場事實交給 settleAllyAidBattle，並把邦交變化寫回勢力世界。
-     * 立功（merit）戰場尚無統計，暫一律 false；severity 輸＝0.5、贏＝0（保守預設，待戰場提供事實）。
+     * 立功與嚴重度依總 PM 12/12 定案：贏 merit=true、severity=0；輸 merit=false、severity=0.5（allyAidResultFacts）。
      */
     public settleAllyAidFromBattle(
         ref: { battleId: string; nationId: string; generalId: string; generalName: string; enemyNationId?: string },
@@ -2556,12 +2556,13 @@ export class GameSession implements AcademyRecordPort {
         const enemy = ref.enemyNationId ? this._rivals.nations.find((n) => n.id === ref.enemyNationId) : undefined;
         const traits = (lordPersonalityData.nations as unknown as Record<string, { personality?: Record<string, number> }>)[ref.nationId]?.personality ?? {};
         const pick = (axis: string): number => (typeof traits[axis] === 'number' ? traits[axis] : 50);
+        const facts = allyAidResultFacts(result);
         const outcome: AidSettleOutcome = {
             battleId: ref.battleId, nationId: ref.nationId, generalId: ref.generalId,
             season: this._clock.state.totalSeasonsElapsed, result,
-            deployed: report.deployed, allyStatus: report.status, merit: false, playerRetreated,
+            deployed: report.deployed, allyStatus: report.status, merit: facts.merit, playerRetreated,
             ...(ref.enemyNationId ? { enemyNationId: ref.enemyNationId } : {}),
-            severity: result === 'lose' ? 0.5 : 0,
+            severity: facts.severity,
             persona: { charm: pick('charm'), ambition: pick('ambition'), honor: pick('honor') },
         };
         const settled = this.settleAllyAidBattle(outcome, { playerRelation: nation?.relation ?? 0, ...(enemy ? { enemyRelationToAlly: enemy.relation } : {}) }, ref.generalName);

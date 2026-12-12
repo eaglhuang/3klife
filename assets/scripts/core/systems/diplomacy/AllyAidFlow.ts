@@ -308,7 +308,7 @@ export interface AidSettleResult {
  * - 勝利（援軍到場）+winRelation；立功再 +meritRelation（只在勝利時計）。
  * - 打輸（援軍到場）：computeLossRelationDelta（援軍撤退另加 retreatAdd，立功減半）。
  * - 援軍被打到撤退 retreatRelation，冷卻起算點往後推 retreatExtraSeasons（共 5 季）。
- * - 盟軍武將被擊敗：休養 allyInjuryRestSeasons，與冷卻取較長者（不疊加）。
+ * - 盟軍武將被擊敗：休養 allyInjuryRestSeasons（2 季）為準，取代一年冷卻（答應援助後的一年冷卻本身不變）。
  * - 玩家中途撤退 playerRetreatRelation。
  * - 援軍參戰且敵方為諸侯：敵方對盟友 dragRelation，並發 ally_dragged。
  * - 邦交一律用 clampRelation 夾取。取消不動任何數值，只記一筆 history。
@@ -386,8 +386,9 @@ export function settleAid(
     let cooldownStart: number | undefined;
     if (outcome.allyStatus === 'retreated') cooldownStart = outcome.season + flowTuning.retreatExtraSeasons;
     if (outcome.allyStatus === 'defeated') {
-        const restStart = outcome.season + flowTuning.allyInjuryRestSeasons - aidTuning.cooldownSeasons;
-        cooldownStart = Math.max(outcome.season, restStart);
+        // 總 PM 12/12：被擊敗的休養期以 allyInjuryRestSeasons（2 季）為準，不受答應援助後的一年冷卻拖長；
+        // 起算點反推成「戰鬥季 + 休養 − 冷卻」，這樣 aidGeneralCooldownLeft 在休養期滿剛好歸零。
+        cooldownStart = outcome.season + flowTuning.allyInjuryRestSeasons - aidTuning.cooldownSeasons;
     }
     const prev = allyAid.generalCooldowns[outcome.generalId];
     const generalCooldowns =
@@ -396,7 +397,7 @@ export function settleAid(
                   ...allyAid.generalCooldowns,
                   [outcome.generalId]: {
                       ...prev,
-                      lastAidSeason: Math.max(prev.lastAidSeason, cooldownStart),
+                      lastAidSeason: outcome.allyStatus === 'defeated' ? cooldownStart : Math.max(prev.lastAidSeason, cooldownStart),
                   },
               }
             : allyAid.generalCooldowns;
