@@ -182,6 +182,114 @@
           { "id": "A", "label": "膽大聽到最後", "statDelta": { "str": 2, "cha": 1 }, "moodDelta": -4 },
           { "id": "B", "label": "早早熄燈睡覺", "statDelta": {}, "moodDelta": 3 }
         ]
+      },
+      {
+        "id": "SE_AUTUMN_KITE",
+        "title": "秋風太大，風箏直接飛走了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "追著風箏跑過三條街", "statDelta": { "str": 3, "lea": 1 }, "moodDelta": -4 },
+          { "id": "B", "label": "坐在樹下看它飛，揮手道別", "statDelta": { "cha": 3 }, "moodDelta": 7 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_OSMANTHUS",
+        "title": "桂花落滿地，同窗搶著釀酒",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "搶先佔位，當場學釀酒", "statDelta": { "int": 3, "cha": 2 }, "moodDelta": 2 },
+          { "id": "B", "label": "幫忙掃花，順便偷吃一顆", "statDelta": { "str": 2 }, "moodDelta": 6 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_HARVEST_DUTY",
+        "title": "秋收缺人手，先生點名找你",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "扛麻袋扛到腰痠背痛", "statDelta": { "str": 5 }, "moodDelta": -6 },
+          { "id": "B", "label": "負責記帳，算到眼花", "statDelta": { "int": 4, "pol": 1 }, "moodDelta": -1 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_MOON_POEM",
+        "title": "中秋夜，學長逼你即興作詩",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "硬擠一句：月亮圓得像饅頭", "statDelta": { "cha": 4, "int": 1 }, "moodDelta": 5 },
+          { "id": "B", "label": "裝作想家，嘆氣嘆了三聲", "statDelta": { "lea": 3 }, "moodDelta": 0 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_LEAF_RAKE",
+        "title": "落葉堆成山，掃地老僕先睡著了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "默默把整條路掃乾淨", "statDelta": { "str": 3, "pol": 2 }, "moodDelta": 1 },
+          { "id": "B", "label": "趁機把落葉堆起來跳進去", "statDelta": { "cha": 2, "str": 1 }, "moodDelta": 8 }
+        ]
+      },
+      {
+        "id": "SE_AUTUMN_CRAB_FEAST",
+        "title": "螃蟹宴上，同學搶走最大那隻",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "跟他搶，搶贏就是你的", "statDelta": { "str": 2, "lea": 3 }, "moodDelta": -3 },
+          { "id": "B", "label": "讓出大螃蟹，改啃蟹腳", "statDelta": { "pol": 3 }, "moodDelta": 4 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_SNOW_SHOVEL",
+        "title": "一夜大雪，宿舍門被埋住了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "拿鐵鍬一路鏟到天亮", "statDelta": { "str": 4 }, "moodDelta": -5 },
+          { "id": "B", "label": "從窗戶爬出去，順便堆個雪人", "statDelta": { "cha": 2, "lea": 2 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_BRAZIER",
+        "title": "火盆快熄了，柴只剩一根",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "把最後一根柴讓給同窗", "statDelta": { "pol": 4 }, "moodDelta": 3 },
+          { "id": "B", "label": "悄悄藏起來，留著烤番薯", "statDelta": { "int": 2 }, "moodDelta": 7 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_FROZEN_INK",
+        "title": "硯台結冰，墨汁凍成一塊",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "揣進懷裡捂化，手凍到發紫", "statDelta": { "int": 3, "str": 1 }, "moodDelta": -6 },
+          { "id": "B", "label": "改用冰塊磨墨，字寫得直抖", "statDelta": { "int": 2, "cha": 1 }, "moodDelta": 2 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_NEW_YEAR_DEBT",
+        "title": "年關將近，同窗跟你借壓歲錢",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "借他，還不還以後再說", "statDelta": { "lea": 2, "pol": 2 }, "moodDelta": -2 },
+          { "id": "B", "label": "把口袋翻出來給他看，一文都沒有", "statDelta": { "cha": 3 }, "moodDelta": 6 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_HOT_POT",
+        "title": "冬至火鍋，你的碗被夾得精光",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "回頭一筷子，夾回一塊肉", "statDelta": { "str": 2, "cha": 2 }, "moodDelta": 4 },
+          { "id": "B", "label": "默默再煮一鍋，誰也不讓", "statDelta": { "int": 2, "lea": 3 }, "moodDelta": 8 }
+        ]
+      },
+      {
+        "id": "SE_WINTER_ICE_SLIDE",
+        "title": "結冰的池塘上，有人在溜冰",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "跟著溜，摔成四腳朝天", "statDelta": { "str": 3, "cha": 1 }, "moodDelta": -4 },
+          { "id": "B", "label": "站在岸邊替大家加油喊話", "statDelta": { "lea": 4 }, "moodDelta": 6 }
+        ]
       }
     ]
   },
