@@ -547,11 +547,11 @@
             "version": "0003",
             "file": "standing/bu_lian_shi__步練師__standing_0003.png",
             "status": "review-pending",
-            "sha256": "FBAB9A92DCA8814A4C0FF938850707637208A6C8C47E12F2A9C102DD8D4E94ED",
+            "sha256": "FB81185C201C2272EE27964166B8257A01726B6AB5CB3053AE3D96BC0BC67442",
             "canvas": "1024x1536 RGBA",
             "poseSelection": "B：持卷穩立",
             "palette": "coral red, deep jade, warm ivory, antique gold",
-            "note": "採用使用者核定 B 姿勢；四件組母圖，待 PM 審核。"
+            "note": "採用使用者核定 B 姿勢；依女性角色標準加強成熟胸腰曲線並維持衣料支撐，四件組母圖，待 PM 審核。"
           }
         ]
       },
@@ -571,11 +571,11 @@
             "version": "0002",
             "file": "battle/bu_lian_shi__步練師__battle_0002.png",
             "status": "review-pending",
-            "sha256": "541AE79994F2DF24DFC26AB7DA7850047A1C1B4A12E4E301DC6CF18C6C7CF49C",
+            "sha256": "CD5B6175DDDC50B0D05431B8B92F0BB7D32B9C1BDABE4529853A72BF349F2858",
             "canvas": "1024x1536 RGBA",
             "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0003.png",
             "poseSelection": "C：側步指向戰場，手持卷軸",
-            "note": "沿用靜態版臉部、髮型與服裝設計；戰鬥動作呈現指揮姿勢，待 PM 審核。"
+            "note": "沿用靜態版臉部、髮型與服裝設計；戰鬥指揮姿勢加強成熟胸腰曲線，右腳掌方向與落地受力已修，待 PM 審核。"
           }
         ]
       },
@@ -597,7 +597,7 @@
             "version": "0003",
             "file": "avatars/bu_lian_shi__步練師__avatar_0003.png",
             "status": "review-pending",
-            "sha256": "E43AFBA60EE2A827A1FE3E0EEADBBA22149D7A3813479C3BC43233A1615B5970",
+            "sha256": "56FD4DD93E87B7451884D178D247321B8E72A66C35CB25B26BFE98866007D715",
             "canvas": "256x256 RGBA",
             "sourceStandingVersion": "0003",
             "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0003.png",
@@ -608,7 +608,7 @@
               "height": 500
             },
             "method": "crop-only; uniform resize; no redraw",
-            "qc": "125px and 250px previews checked; exact face, hair, outfit, and complete chest base retained.",
+            "qc": "125px and 250px previews checked; crop-only from revised standing art, exact face and hair retained, complete chest base preserved.",
             "note": "依使用者要求由核定靜態原圖直接裁切，不重畫。"
           }
         ]
@@ -681,7 +681,7 @@
             "version": "0005",
             "file": "small_avatars/bu_lian_shi__步練師__small_avatar_0005.png",
             "status": "review-pending",
-            "sha256": "2D2B48AADA0CABF9F1E072F018581BC86E4E21CCAA271FC8566FFAD021B62AE6",
+            "sha256": "C36E18E107478505C34D0B2BA39A2E335363B35B3CFC76E3587699DAD629A99D",
             "canvas": "256x256 RGBA",
             "sourceStandingVersion": "0003",
             "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0003.png",
