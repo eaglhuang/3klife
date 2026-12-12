@@ -1,4 +1,3 @@
-<!-- doc_id: doc_other_4261 -->
 /**
  * AcademyPlaySim — 學府整局模擬執行器（5 種玩法 × 開局好感 × 開局五維），沿用 AcademyFullRunSim36 的引擎呼叫與策略骨架。
  *
@@ -6,7 +5,7 @@
  * 各有一個開關，預設全開（代表真實玩法）：
  * - 校訓（AcademyTermTheme，SIM_TERM_THEME）：每學期（季）抽一條，依其修正值調整文／武訓練收穫、外出收穫、休息回復。
  *   學識點、教官好感、外出遇人、受傷機率這四項目前模擬器沒有對應的量，不模擬。
- * - 靈感閃光（AcademyInspirationFlash，SIM_INSPIRATION）：每次成功訓練擲一次，觸發則該科目當次成長加乘。
+ * - 靈感閃光（AcademyTrainBreakthrough，SIM_INSPIRATION）：每次成功訓練擲一次，觸發則該科目當次成長加乘。
  * - 賭一把（AcademyGambleOption，SIM_GAMBLE）：每季第一回合一則事件；精力 50 以上且沒受傷就賭，否則走安全選項。
  *   成長點加在「專長站位最強」的那一科（與 specialty 玩法的選課一致）。
  * 開關關掉（設 0／off／false）時，結果與疊加前完全相同，可作對照組。
@@ -16,7 +15,7 @@
  */
 import * as fs from 'fs';
 import { pickTermTheme, applyTermPct, type AcademyTermModifiers } from '../assets/scripts/core/systems/nurture/AcademyTermTheme';
-import { rollInspiration, applyInspirationGrowth } from '../assets/scripts/core/systems/nurture/AcademyInspirationFlash';
+import { rollBreakthrough, applyBreakthroughGrowth } from '../assets/scripts/core/systems/nurture/AcademyTrainBreakthrough';
 import { listGambleEvents, resolveGamble, resolveSafeOption, type GambleEffects } from '../assets/scripts/core/systems/nurture/AcademyGambleOption';
 import { deriveAcademyRootSeed } from '../assets/scripts/core/systems/nurture/AcademyDeterministicRng';
 import generalsRaw from '../assets/resources/data/generals.json';
@@ -220,12 +219,12 @@ function aiTactic(s: AcademyStateSnapshot, ts: TacticTs): { s: AcademyStateSnaps
 /** 靈感閃光疊加：成功訓練後擲一次，觸發就把該科這一步的成長依倍率補上差額。 */
 function playInspiration(prev: AcademyStateSnapshot, cur: AcademyStateSnapshot, target: AcademyStatKey, streak: number, seedHex: string, r: Run): AcademyStateSnapshot {
     const bondMax = academyCourseRoster(prev).reduce((a, m) => Math.max(a, m.bond), 0);
-    const res = rollInspiration({ mood: clampMood(prev.mood), bondMax, sameStatStreak: streak }, seedHex);
+    const res = rollBreakthrough({ mood: clampMood(prev.mood), bondMax, sameStatStreak: streak }, seedHex);
     if (!res.triggered) return cur;
     const gain = cur.stats[target] - prev.stats[target];
     if (gain <= 0) return cur;
     r.flash++;
-    const x = addStatCapped(cur, target, applyInspirationGrowth(gain, res) - gain);
+    const x = addStatCapped(cur, target, applyBreakthroughGrowth(gain, res) - gain);
     r.flashStat += x.added;
     return x.s;
 }
