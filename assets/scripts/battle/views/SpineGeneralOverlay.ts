@@ -215,6 +215,8 @@ export class SpineUnitOverlay {
   private readonly nodePool = new Map<string, Node[]>();
   /** 戰前預載的骨架資料（PROG-2-10078）：持有一份引用，場景內不會被資源回收；clear() 時釋放。 */
   private readonly preloaded = new Map<string, sp.SkeletonData>();
+  /** 世代號：clear() 加一。preload 的回呼只在世代未變時才寫入，晚到（離場後）的回呼直接丟棄。 */
+  private epoch = 0;
   /**
    * 多頁圖集合併（PROG-2-10270）：原始骨架資料 → 單位實際使用的合併版。節點一律用合併版（頁數少的骨架原樣回傳），
    * 每個原始資料在本疊層只取一次引用，clear() 時歸還，最後一個使用者離開才銷毀合併貼圖。
@@ -256,9 +258,13 @@ export class SpineUnitOverlay {
     ensureHitFlashMaterial(() => { /* 預熱材質：之後單位載入時不用再等 */ });
     const paths = new Map<string, UnitSpineConfig>();
     for (const config of configs) if (!this.failed.has(config.path) && !this.preloaded.has(config.path)) paths.set(config.path, config);
+    const epoch = this.epoch;
     const jobs = Array.from(paths.values()).map(config => new Promise<void>(resolve => {
       loadSkeletonData(config.path, (err, data) => {
-        if (err || !data) { resolve(); return; }
+        // 疊層已 clear（離場／再戰）：不持有引用、不預建節點，否則這份引用永遠沒人歸還
+        if (err || !data || epoch !== this.epoch) { resolve(); return; }
+        // 同路徑已有預載（兩個 preload 並行）：不重複 addRef
+        if (this.preloaded.has(config.path)) { resolve(); return; }
         data.addRef();
         this.preloaded.set(config.path, data);
         if (prewarmNodes) this.prewarmNodes(config.path, this.renderDataOf(data), 1 + (config.squad?.length ?? 0));
@@ -630,6 +636,7 @@ export class SpineUnitOverlay {
     for (const done of entry.ready.splice(0)) done(success);
   }
   public clear(): void {
+    this.epoch += 1; // 先讓在途的 preload 回呼失效
     if (this.duel) { this.duel.resolve(true); this.duel = null; }
     for (const id of Array.from(this.entries.keys())) this.remove(id);
     // 整池銷毀：場景結束後不留任何閒置節點

@@ -78,7 +78,6 @@ export function createBattleCombatRegressionSuite(): TestSuite {
             resolveCombat: () => {
                 counters.resolve += 1;
             },
-            advanceAfterKill: () => {},
             resolveActionResetAfterAttack: () => {
                 counters.reset += 1;
             },
@@ -125,7 +124,6 @@ export function createBattleCombatRegressionSuite(): TestSuite {
             buildAttackAction: (unit, options) => resolver.buildAttackAction(unit, options),
             damageEnemyGeneral: () => {},
             resolveCombat: (attackUnit, defendUnit, svc) => resolver.resolveCombat(attackUnit, defendUnit, svc),
-            advanceAfterKill: (unit, svc) => resolver.advanceAfterKill(unit, svc),
             resolveActionResetAfterAttack: (unit, didKill, actions) => resolver.resolveActionResetAfterAttack(unit, didKill, actions),
             onGeneralUnitKilled: (faction, svc) => resolver.onGeneralUnitKilled(faction, svc),
             onUnitKilled: (unit, killer, svc) => resolver.onUnitKilled(unit, killer, svc),
