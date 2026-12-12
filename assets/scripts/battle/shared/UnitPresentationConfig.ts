@@ -327,3 +327,27 @@ export class TroopSpineConfigCache {
 export function soldierSpineConfig(isArcher: boolean, isEnemy = false): UnitSpineConfig {
   return troopSpineConfig(isArcher ? 'archer' : 'pikeman', isEnemy);
 }
+
+/**
+ * 武將缺 Spine 條目（或 Spine 載入失敗）時的回退外觀（PROG-2-12230）：
+ * - 'chibiPlaceholder'（預設）：Q 版替身 → 剪影；比例與小兵一致。
+ * - 'portraitStandee'：立繪站牌 → Q 版替身 → 剪影（舊行為，比例較大，可切回）。
+ */
+export type GeneralMissingFallback = 'chibiPlaceholder' | 'portraitStandee';
+export const GENERAL_MISSING_FALLBACK_DEFAULT: GeneralMissingFallback = 'chibiPlaceholder';
+
+let generalMissingFallbackMode: GeneralMissingFallback = GENERAL_MISSING_FALLBACK_DEFAULT;
+
+export function setGeneralMissingFallback(mode: GeneralMissingFallback): void {
+    generalMissingFallbackMode = mode === 'portraitStandee' ? 'portraitStandee' : GENERAL_MISSING_FALLBACK_DEFAULT;
+}
+
+export function currentGeneralMissingFallback(): GeneralMissingFallback {
+    return generalMissingFallbackMode;
+}
+
+/** 武將回退順序（不含 Spine 本體）：依模式決定是否先試立繪站牌。 */
+export type GeneralFallbackStep = 'standee' | 'chibi' | 'silhouette';
+export function generalMissingFallbackOrder(mode: GeneralMissingFallback): ReadonlyArray<GeneralFallbackStep> {
+    return mode === 'portraitStandee' ? ['standee', 'chibi', 'silhouette'] : ['chibi', 'silhouette'];
+}
