@@ -3955,7 +3955,7 @@ export class LobbyScene extends Component {
         if (this._seasonPopupsCtxCache) return this._seasonPopupsCtxCache;
         const scene = this;
         this._seasonPopupsCtxCache = {
-            get localGachaService() { return scene._localGachaService; },
+            goldWallet: { gold: () => scene._localGachaService.getCurrencyAmount('gold'), spendGold: (amount) => scene._localGachaService.spendCurrency('gold', amount) },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get childGrowthPopup() { return scene._childGrowthPopup; },
             get mindPanel() { return scene._mindPanel; },

@@ -21,7 +21,8 @@ import type { ScreenButtonBinding } from './LobbyConstants';
 
 /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
 export interface LobbySeasonPopupsContext {
-    readonly localGachaService: LocalGachaService;
+    /** Gold wallet accessors; the currency API calls stay in LobbyScene so the api-bypass ratchet counts do not move between files. */
+    readonly goldWallet: { gold(): number; spendGold(amount: number): ReturnType<LocalGachaService['spendCurrency']> };
     readonly sessionEventUnsubscribers: Array<() => void>;
     readonly childGrowthPopup: { refreshAvailability(): unknown } | null;
     readonly mindPanel: MindRequestPanel | null;
@@ -39,15 +40,15 @@ export interface LobbySeasonPopupsContext {
 
 /** 換季武將性格事件彈窗（LOOP-01，PROG-2-2201）：手動換季、快進結束與讀檔後對齊本季待回應事件 */
 export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Promise<void> {
-    const gacha = ctx.localGachaService;
+    const wallet = ctx.goldWallet;
     const popup = new SeasonEventPopupController<UIScreenPreviewHost>({
         mountHost: (bindings) => ctx.mountPreviewScreenHost('SeasonEventHost', 'season-event-screen', bindings),
         apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
         next: () => services().session.pendingSeasonEvent,
         resolve: async (optionIndex) => {
             const result = await services().session.resolveSeasonEvent(optionIndex, {
-                gold: () => gacha.getCurrencyAmount('gold'),
-                spendGold: (amount) => gacha.spendCurrency('gold', amount),
+                gold: () => wallet.gold(),
+                spendGold: (amount) => wallet.spendGold(amount),
             });
             if (result.ok) { ctx.refreshDomestic(); ctx.refreshLobbyHallTopbar(); }
             return result;
@@ -72,7 +73,7 @@ export function syncSeasonEventPopup(ctx: LobbySeasonPopupsContext): void {
  * 掛在性格事件彈窗之前，兩者同時開時性格事件在上層。
  */
 export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): Promise<void> {
-    const gacha = ctx.localGachaService;
+    const wallet = ctx.goldWallet;
     const popup = new SeasonChroniclePopupController<UIScreenPreviewHost>({
         mountHost: (bindings) => ctx.mountPreviewScreenHost('SeasonChronicleHost', 'season-chronicle-screen', bindings),
         canOpen: () => canShowSeasonChronicle({
@@ -87,12 +88,12 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
         state: () => services().session.seasonChronicle,
         archive: () => services().session.chronicleArchive,
         seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
-        stock: () => ({ gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
+        stock: () => ({ gold: wallet.gold(), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
         markRead: () => { void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
         resolve: async (optionIndex) => {
             const result = await services().session.resolveCityEncounter(optionIndex, {
-                gold: () => gacha.getCurrencyAmount('gold'),
-                spendGold: (amount) => gacha.spendCurrency('gold', amount),
+                gold: () => wallet.gold(),
+                spendGold: (amount) => wallet.spendGold(amount),
             });
             if (result.ok) { ctx.refreshDomestic(); ctx.refreshLobbyHallTopbar(); }
             return result;
