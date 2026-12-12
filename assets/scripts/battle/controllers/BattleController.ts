@@ -2453,6 +2453,26 @@ export class BattleController {
     return 'enemy-win';
   }
 
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：在指定格直接生成一隊小兵（不走出陣名額、軍勢、糧草檢查，不動出征帳本）。
+   * 走正式生成路徑（發 UnitDeployed，畫面照常長出單位）。格子已有單位或超出棋盤回 null。
+   */
+  public qaSpawnTroop(faction: Faction, troop: string, lane: number, depth: number): string | null {
+    if (!Object.values(TroopType).includes(troop as TroopType)) return null;
+    const cell = this.state.getCell(lane, depth);
+    if (!cell || cell.occupantId) return null;
+    return this.unitSpawner.spawnUnit(troop as TroopType, faction, lane, depth).id;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：把場上指定小兵打到陣亡，走正式陣亡路徑（UnitDied → 陣亡演出）。 */
+  public qaKillTroop(unitId: string): boolean {
+    const unit = this.state.units.get(unitId);
+    if (!unit) return false;
+    unit.currentHp = 0;
+    this.combatResolver.onUnitKilled(unit, null, services());
+    return true;
+  }
+
   private checkVictory(): BattleResult {
     // 主將生命歸 0 就先記被擒，「力竭被擒」才會排在「戰鬥結束」那行之前（PROG-2-9395）
     this.recordTroopCaptures();
