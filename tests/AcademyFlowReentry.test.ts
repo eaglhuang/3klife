@@ -71,7 +71,7 @@ async function harness(opts: { replace?: boolean } = {}) {
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, toasts };
+    return { ctrl, port, toasts, rig };
 }
 
 export function createAcademyFlowReentrySuite(): TestSuite {
@@ -166,6 +166,17 @@ export function createAcademyFlowReentrySuite(): TestSuite {
         } finally { console.warn = warn; }
         assert.isTrue(h.toasts.length > before, '失敗要有提示');
         assert.isFalse(h.toasts.some((t) => t.indexOf('E500') >= 0 || t.indexOf('boom') >= 0), '不露出例外字串：' + h.toasts.join('/'));
+    });
+
+    suite.test('進學府讀取失敗：有白話提示、不丟例外、不開畫面', async () => {
+        const h = await harness();
+        const orig = h.rig.api.issueSeed;
+        h.rig.api.issueSeed = async () => { throw new Error('E500 boom'); };
+        const warn = console.warn; console.warn = () => undefined;
+        const before = h.toasts.length;
+        try { await h.ctrl.openFromMenu(); } finally { console.warn = warn; h.rig.api.issueSeed = orig; }
+        assert.isTrue(h.toasts.length - before >= 2, '讀取中＋失敗提示');
+        assert.isFalse(h.toasts.some((x) => x.indexOf('boom') >= 0), '不露出例外字串');
     });
 
     return suite;
