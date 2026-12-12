@@ -30,6 +30,7 @@ function makeHandlers(calls: string[]): QaBattleHookHandlers {
         appendLog: (text) => { calls.push(`log:${text}`); return true; },
         showTurnTip: (turn) => { calls.push(`tip:${turn}`); return true; },
         defeatGeneral: (unitId) => { calls.push(`defeat:${unitId}`); return true; },
+        allyAidState: () => ({ deployed: false }),
     };
 }
 
@@ -110,6 +111,13 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.isTrue(calls.includes('hit:u1:charge') && calls.includes('hit:u1:generic'));
         assert.equals('slash', normalizeQaHitStyle('slash'));
         assert.equals(null, normalizeQaHitStyle('x'));
+    });
+
+    suite.test('盟軍診斷掛鉤：QA 模式掛上 __qaAllyAidState 並回傳處理器結果（PROG-2-12200）', () => {
+        const target: Record<string, unknown> = {};
+        installQaBattleHooks(target, '?qaBattle=1&qaAllyAid=%E5%91%A8%E7%91%9C', makeHandlers([]));
+        assert.isTrue(typeof target.__qaAllyAidState === 'function');
+        assert.equals(false, ((target.__qaAllyAidState as () => { deployed: boolean })()).deployed);
     });
 
     return suite;
