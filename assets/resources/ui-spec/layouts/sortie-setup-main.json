@@ -715,6 +715,7 @@
             },
             "width": 1852,
             "height": 156,
+            "lazySlot": true,
             "children": []
           },
           {
