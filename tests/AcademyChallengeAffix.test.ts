@@ -8,6 +8,7 @@ import {
     CHALLENGE_AFFIX_CONFIG,
     CHALLENGE_AFFIX_CONFIG_ERROR,
     COMBINED_AFFIX_PCT_CAP,
+    COMBINED_FACTOR_STAR_CAP,
     combineRotatingAndChallenge,
     challengeTotals,
     checkChallengeChoice,
@@ -146,6 +147,15 @@ export function createAcademyChallengeAffixSuite(): TestSuite {
         const neg = combineRotatingAndChallenge({ ...base, fatigueGainPct: -40 }, { ...base, fatigueGainPct: -40 });
         assert.equals(-COMBINED_AFFIX_PCT_CAP, neg.fatigueGainPct);
         assert.isTrue(combineRotatingAndChallenge({ ...base, supportDisabled: true }, base).supportDisabled);
+    });
+
+    suite.test('輪替與挑戰詞綴合併：因子星數加成也封頂', () => {
+        const base = challengeTotals([]);
+        const star = (n: number) => ({ ...base, factorStarBonus: n });
+        assert.equals(COMBINED_FACTOR_STAR_CAP, combineRotatingAndChallenge(star(2), star(2)).factorStarBonus);
+        assert.equals(-COMBINED_FACTOR_STAR_CAP, combineRotatingAndChallenge(star(-2), star(-1)).factorStarBonus);
+        assert.equals(2, combineRotatingAndChallenge(star(1), star(1)).factorStarBonus, '未超限原值');
+        assert.equals(1, combineRotatingAndChallenge(star(1), star(0)).factorStarBonus);
     });
 
     return suite;

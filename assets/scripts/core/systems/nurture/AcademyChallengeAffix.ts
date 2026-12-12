@@ -182,6 +182,8 @@ export function challengeTotals(
 
 /** 輪替與挑戰詞綴合併時，各百分比欄位的絕對值上限。 */
 export const COMBINED_AFFIX_PCT_CAP = 50;
+/** 輪替與挑戰詞綴合併時，因子星數加成（factorStarBonus）的絕對值上限（單位是星，不是百分比）。 */
+export const COMBINED_FACTOR_STAR_CAP = 2;
 
 const clampPct = (v: number, cap: number): number => Math.max(-cap, Math.min(cap, v));
 
@@ -199,7 +201,7 @@ export function combineRotatingAndChallenge(
         },
         fatigueGainPct: clampPct(rotating.fatigueGainPct + challenge.fatigueGainPct, cap),
         injuryRatePct: clampPct(rotating.injuryRatePct + challenge.injuryRatePct, cap),
-        factorStarBonus: rotating.factorStarBonus + challenge.factorStarBonus,
+        factorStarBonus: clampPct(rotating.factorStarBonus + challenge.factorStarBonus, COMBINED_FACTOR_STAR_CAP),
         supportDisabled: rotating.supportDisabled || challenge.supportDisabled,
         summerBiasPct: {
             strategy: clampPct(rotating.summerBiasPct.strategy + challenge.summerBiasPct.strategy, cap),
