@@ -17,5 +17,6 @@
   "worldstage.allyaid.panel.reason.no_general": "没有可以派出的武将",
   "worldstage.allyaid.panel.reason.low_trust": "交情还不够，借不了人",
   "worldstage.allyaid.panel.reason.troops_thin": "对方兵力不足，抽不出人",
-  "worldstage.allyaid.panel.reason.just_not_now": "这次先不了"
+  "worldstage.allyaid.panel.reason.just_not_now": "这次先不了",
+  "battle.ally.arrived": "盟军{0}的援兵赶到战场！"
 }
