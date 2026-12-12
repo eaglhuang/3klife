@@ -729,40 +729,6 @@ export class BattleCombatResolver {
     if (followUpAction) actions.push(followUpAction);
   }
 
-  public advanceAfterKill(attacker: TroopUnit, svc: ReturnType<typeof services>): void {
-    if (this.context.turnManager?.hasUnitMovedThisTurn(attacker.id)) {
-      return;
-    }
-
-    const direction = this.getForwardDirection(attacker);
-    const fromLane = attacker.lane;
-    const fromDepth = attacker.depth;
-    const nextLane = fromLane;
-    const nextDepth = fromDepth + direction;
-    const currentCell = this.context.state.getCell(fromLane, fromDepth);
-    const nextCell = this.context.state.getCell(nextLane, nextDepth);
-
-    if (!currentCell || !nextCell) {
-      return;
-    }
-    if (nextCell.occupantId !== null || this.isCellMovementBlocked(nextLane, nextDepth)) {
-      return;
-    }
-
-    currentCell.occupantId = null;
-    attacker.moveTo(nextLane, nextDepth);
-    nextCell.occupantId = attacker.id;
-    this.context.turnManager?.markUnitMoved(attacker.id);
-
-    svc.event.emit(EVENT_NAMES.UnitMoved, {
-      unitId: attacker.id,
-      lane: attacker.lane,
-      depth: attacker.depth,
-      fromLane,
-      fromDepth,
-    });
-  }
-
   public applyUnitDamage(
     unit: TroopUnit,
     damage: number,

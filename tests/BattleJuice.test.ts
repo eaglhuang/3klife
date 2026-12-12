@@ -428,6 +428,17 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(bad.sparks.aim.coneDeg === d.sparks.aim.coneDeg);
     });
 
+    suite.test('小兵倒地淡出：預設開啟、先停再淡出、淡出秒數有下限，關閉時回到舊行為（只動表現層）', () => {
+        const d = DEFAULT_BATTLE_JUICE.deathFx;
+        assert.isTrue(d.enabled, '預設開啟淡出，不瞬間消失');
+        assert.isTrue(d.fadeSec >= 0.05 && d.fadeSec <= 1, '淡出秒數在合理範圍');
+        assert.isTrue(d.holdSec + d.fadeSec < 2, '總時長不拖過舊版 1.8 秒固定回收');
+        const off = parseBattleJuice({ deathFx: { enabled: false, fadeSec: 0.3 } });
+        assert.isTrue(off.deathFx.enabled === false && near(off.deathFx.fadeSec, 0.3), '可關閉、可調 0.3 秒');
+        const tiny = parseBattleJuice({ deathFx: { fadeSec: 0.0001 } });
+        assert.isTrue(tiny.deathFx.fadeSec >= 0.05, '過小的淡出秒數被夾到下限');
+    });
+
     suite.test('暴擊字歪斜角度：開啟取設定值，關閉為 0', () => {
         assert.isTrue(floatCritTiltDeg() > 0);
         const c = clone(); c.floatPop.enabled = false;

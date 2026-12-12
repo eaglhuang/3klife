@@ -7,10 +7,12 @@ import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
 import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform } from "cc";
 import {
+  EVENT_NAMES,
   Faction,
   GAME_CONFIG,
   BattleTactic,
 } from "../../core/config/Constants";
+import { loadBattleControlPrefs } from "../../core/systems/BattleSettingsView";
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
@@ -607,6 +609,14 @@ export class BattleScene extends Component {
         }
         // 開戰白話目標（PROG-2-11709）：守滿回合退兵算勝，只是說明，勝負規則不變
         this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.goal_toast', String(GAME_CONFIG.TUTORIAL_TURN_LIMIT)), 5, { surviveOverlay: true });
+      } else {
+        // 跨場保存的戰鬥控制（PROG-2-speed-remember）：上一場關戰前的 x2／自動代打，這一場開戰自動套用；首戰教學不套用，維持教學預設
+        const controlPrefs = loadBattleControlPrefs();
+        if (controlPrefs.speed === 2) {
+          setBattleTimeScale(2);
+          this.battleLogPanel?.setSpeed?.(2);
+        }
+        if (controlPrefs.autoPlay) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,

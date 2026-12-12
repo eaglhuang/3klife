@@ -1,0 +1,9 @@
+{
+  "provisional": true,
+  "note": "世代累積：同色同鍵因子連續傳到第 minGeneration 代起，有機率多 1 星。不改進池、掉星、格數規則；數值為建議值，待 PM 確認。",
+  "minGeneration": 3,
+  "bonusChance": 0.2,
+  "bonusStars": 1,
+  "maxBonusFactorsPerChild": 1,
+  "tierGenerations": [3, 5]
+}

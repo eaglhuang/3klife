@@ -66,3 +66,30 @@ export function freezeFxTime(t: number, reduceMotion: boolean, frozenT = 0): num
 export function slamSampleTime(t: number, popSec: number, reduceMotion: boolean): number {
     return reduceMotion ? t + Math.max(0, popSec) : t;
 }
+
+/** 特效積木（playBlock）減少動態時的粒子縮放倍率：大型粒子縮小，仍可辨識施放者。 */
+export const REDUCE_MOTION_BLOCK_SCALE = 0.6;
+
+/** 特效積木粒子覆寫：減少動態時縮小粒子尺寸、速度與發射量；關閉時原樣回傳（PROG-2-12070）。 */
+export function calmBlockOverride<T extends { sizeScale?: number; startSpeed?: number; rateOverTime?: number }>(override: T | undefined, reduceMotion: boolean): T | undefined {
+    if (!reduceMotion) return override;
+    const o = { ...(override ?? {}) } as T;
+    o.sizeScale = (o.sizeScale ?? 1) * REDUCE_MOTION_BLOCK_SCALE;
+    if (o.startSpeed !== undefined) o.startSpeed *= REDUCE_MOTION_BLOCK_SCALE;
+    if (o.rateOverTime !== undefined) o.rateOverTime *= 0.5;
+    return o;
+}
+
+/** 一般粒子數量倍率：減少動態時發射量 ×0.5（與特效積木 rateOverTime 同值）。 */
+export const REDUCE_MOTION_PARTICLE_COUNT_SCALE = 0.5;
+
+/** 粒子數量：減少動態時減半（四捨五入，至少留 1 顆讓特效仍可辨識）；0 維持 0。 */
+export function calmParticleCount(n: number, reduceMotion: boolean): number {
+    if (!reduceMotion || n <= 0) return n;
+    return Math.max(1, Math.round(n * REDUCE_MOTION_PARTICLE_COUNT_SCALE));
+}
+
+/** 戰法閃現（SSR／UR 半身立繪）演出計畫：減少動態時不滑入（直接定位）、暗帶透明度 ×0.4；淡入淡出與文字保留。 */
+export function tacticFlashPlan(reduceMotion: boolean, bandAlpha = 150): { slide: boolean; bandAlpha: number } {
+    return { slide: !reduceMotion, bandAlpha: Math.round(reduceMotionFlashAlpha(bandAlpha, reduceMotion)) };
+}

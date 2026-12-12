@@ -72,13 +72,16 @@ export function createTacticDataCompletenessSuite(): TestSuite {
     suite.test('每筆戰法的說明在四語系都有值；ja 說明含假名（真日文）', () => {
         const missing: string[] = [];
         const notJa: string[] = [];
+        const noDescKey: string[] = [];
         for (const t of tactics) {
+            if (!t.descKey) noDescKey.push(t.id);
             const key = t.descKey ? t.descKey : `battle.skill_effect.${t.battleSkillId}`;
             for (const loc of LOCALES) {
                 if (!locales[loc][key]) missing.push(`${loc}:${key}`);
             }
             if (locales.ja[key] && !KANA.test(locales.ja[key])) notJa.push(key);
         }
+        assert.equals('', noDescKey.join(','), `缺 descKey 的戰法：${noDescKey.join(',')}`);
         assert.equals('', missing.join(','), `說明缺漏：${missing.join(',')}`);
         assert.equals('', notJa.join(','), `ja 說明沒有假名（疑似未翻譯）：${notJa.join(',')}`);
     });

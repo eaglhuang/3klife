@@ -24,6 +24,8 @@
       {
         "id": "SE_STUDY_CIRCLE",
         "title": "讀書會缺人手",
+        "titleKey": "ui.academy.season_event.SE_STUDY_CIRCLE.title",
+        "optionKeys": ["ui.academy.season_event.SE_STUDY_CIRCLE.opt_1","ui.academy.season_event.SE_STUDY_CIRCLE.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "硬著頭皮加入（至少有點心）", "statDelta": { "int": 4, "lea": 2 }, "moodDelta": 2 },
@@ -33,6 +35,8 @@
       {
         "id": "SE_CHESS_MATCH",
         "title": "同窗拉你下棋",
+        "titleKey": "ui.academy.season_event.SE_CHESS_MATCH.title",
+        "optionKeys": ["ui.academy.season_event.SE_CHESS_MATCH.opt_1","ui.academy.season_event.SE_CHESS_MATCH.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "接招（輸了別哭）", "statDelta": { "int": 5 }, "moodDelta": -2 },
@@ -42,6 +46,8 @@
       {
         "id": "SE_DRILL_FIELD",
         "title": "校場有人在耍大刀",
+        "titleKey": "ui.academy.season_event.SE_DRILL_FIELD.title",
+        "optionKeys": ["ui.academy.season_event.SE_DRILL_FIELD.opt_1","ui.academy.season_event.SE_DRILL_FIELD.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "衝下去秀兩招", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": 0 },
@@ -51,6 +57,8 @@
       {
         "id": "SE_LAMP_NIGHT",
         "title": "半夜翻來覆去睡不著",
+        "titleKey": "ui.academy.season_event.SE_LAMP_NIGHT.title",
+        "optionKeys": ["ui.academy.season_event.SE_LAMP_NIGHT.opt_1","ui.academy.season_event.SE_LAMP_NIGHT.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "點燈偷偷再讀兩頁", "statDelta": { "int": 3, "pol": 2 }, "moodDelta": -6 },
@@ -60,6 +68,8 @@
       {
         "id": "SE_MARKET_TRIP",
         "title": "被同學拖去逛市集",
+        "titleKey": "ui.academy.season_event.SE_MARKET_TRIP.title",
+        "optionKeys": ["ui.academy.season_event.SE_MARKET_TRIP.opt_1","ui.academy.season_event.SE_MARKET_TRIP.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "直奔書肆，錢包發抖", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 0 },
@@ -69,6 +79,8 @@
       {
         "id": "SE_ELDER_TALK",
         "title": "學長拉你聊天",
+        "titleKey": "ui.academy.season_event.SE_ELDER_TALK.title",
+        "optionKeys": ["ui.academy.season_event.SE_ELDER_TALK.opt_1","ui.academy.season_event.SE_ELDER_TALK.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "趕緊掏出筆記本請教", "statDelta": { "lea": 3, "int": 2 }, "moodDelta": 0 },
@@ -78,6 +90,8 @@
       {
         "id": "SE_RAINY_BOOKHOUSE",
         "title": "大雨把你困在書樓",
+        "titleKey": "ui.academy.season_event.SE_RAINY_BOOKHOUSE.title",
+        "optionKeys": ["ui.academy.season_event.SE_RAINY_BOOKHOUSE.opt_1","ui.academy.season_event.SE_RAINY_BOOKHOUSE.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "抄書抄到手抽筋", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -2 },
@@ -87,6 +101,8 @@
       {
         "id": "SE_HORSE_TRIAL",
         "title": "馬場有匹脾氣很大的馬",
+        "titleKey": "ui.academy.season_event.SE_HORSE_TRIAL.title",
+        "optionKeys": ["ui.academy.season_event.SE_HORSE_TRIAL.opt_1","ui.academy.season_event.SE_HORSE_TRIAL.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "跳上去，祈禱不被甩下來", "statDelta": { "str": 4 }, "moodDelta": -2 },
@@ -96,6 +112,8 @@
       {
         "id": "SE_LOST_PURSE",
         "title": "拾得失物",
+        "titleKey": "ui.academy.season_event.SE_LOST_PURSE.title",
+        "optionKeys": ["ui.academy.season_event.SE_LOST_PURSE.opt_1","ui.academy.season_event.SE_LOST_PURSE.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "送還失主", "statDelta": { "pol": 3, "lea": 1 }, "moodDelta": 2 },
@@ -105,6 +123,8 @@
       {
         "id": "SE_DEBATE_HALL",
         "title": "學堂辯論",
+        "titleKey": "ui.academy.season_event.SE_DEBATE_HALL.title",
+        "optionKeys": ["ui.academy.season_event.SE_DEBATE_HALL.opt_1","ui.academy.season_event.SE_DEBATE_HALL.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "上台立論", "statDelta": { "lea": 3, "cha": 2 }, "moodDelta": -3 },
@@ -114,6 +134,8 @@
       {
         "id": "SE_LANTERN_FESTIVAL",
         "title": "元宵燈會",
+        "titleKey": "ui.academy.season_event.SE_LANTERN_FESTIVAL.title",
+        "optionKeys": ["ui.academy.season_event.SE_LANTERN_FESTIVAL.opt_1","ui.academy.season_event.SE_LANTERN_FESTIVAL.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "猜燈謎", "statDelta": { "int": 2, "cha": 2 }, "moodDelta": 5 },
@@ -123,6 +145,8 @@
       {
         "id": "SE_HERB_SHOP",
         "title": "藥鋪抓藥",
+        "titleKey": "ui.academy.season_event.SE_HERB_SHOP.title",
+        "optionKeys": ["ui.academy.season_event.SE_HERB_SHOP.opt_1","ui.academy.season_event.SE_HERB_SHOP.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "跟老大夫認藥", "statDelta": { "int": 3, "pol": 1 }, "moodDelta": -1 },
@@ -132,6 +156,8 @@
       {
         "id": "SE_NEW_STUDENT",
         "title": "迷路的新生",
+        "titleKey": "ui.academy.season_event.SE_NEW_STUDENT.title",
+        "optionKeys": ["ui.academy.season_event.SE_NEW_STUDENT.opt_1","ui.academy.season_event.SE_NEW_STUDENT.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "一路帶他走到講堂", "statDelta": { "lea": 4 }, "moodDelta": -2 },
@@ -141,6 +167,8 @@
       {
         "id": "SE_BROKEN_BRUSH",
         "title": "斷了的筆",
+        "titleKey": "ui.academy.season_event.SE_BROKEN_BRUSH.title",
+        "optionKeys": ["ui.academy.season_event.SE_BROKEN_BRUSH.opt_1","ui.academy.season_event.SE_BROKEN_BRUSH.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "換一支新筆重寫", "statDelta": { "int": 2 }, "moodDelta": 4 },
@@ -150,6 +178,8 @@
       {
         "id": "SE_OVERSLEPT",
         "title": "睡過頭了",
+        "titleKey": "ui.academy.season_event.SE_OVERSLEPT.title",
+        "optionKeys": ["ui.academy.season_event.SE_OVERSLEPT.opt_1","ui.academy.season_event.SE_OVERSLEPT.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "一路狂奔趕上晨課", "statDelta": { "str": 3 }, "moodDelta": -4 },
@@ -159,6 +189,8 @@
       {
         "id": "SE_BLAMED_SEAL",
         "title": "印章蓋錯了",
+        "titleKey": "ui.academy.season_event.SE_BLAMED_SEAL.title",
+        "optionKeys": ["ui.academy.season_event.SE_BLAMED_SEAL.opt_1","ui.academy.season_event.SE_BLAMED_SEAL.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "立刻認錯賠不是", "statDelta": { "lea": 3 }, "moodDelta": -4 },
@@ -168,6 +200,8 @@
       {
         "id": "SE_KITCHEN_HELP",
         "title": "廚房缺人手",
+        "titleKey": "ui.academy.season_event.SE_KITCHEN_HELP.title",
+        "optionKeys": ["ui.academy.season_event.SE_KITCHEN_HELP.opt_1","ui.academy.season_event.SE_KITCHEN_HELP.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "留下來幫忙炒菜", "statDelta": { "lea": 2, "cha": 2 }, "moodDelta": -2 },
@@ -177,6 +211,8 @@
       {
         "id": "SE_GHOST_STORY",
         "title": "夜半鬼故事",
+        "titleKey": "ui.academy.season_event.SE_GHOST_STORY.title",
+        "optionKeys": ["ui.academy.season_event.SE_GHOST_STORY.opt_1","ui.academy.season_event.SE_GHOST_STORY.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "膽大聽到最後", "statDelta": { "str": 2, "cha": 1 }, "moodDelta": -4 },
@@ -186,6 +222,8 @@
       {
         "id": "SE_AUTUMN_KITE",
         "title": "秋風太大，風箏直接飛走了",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_KITE.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_KITE.opt_1","ui.academy.season_event.SE_AUTUMN_KITE.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "追著風箏跑過三條街", "statDelta": { "str": 3, "lea": 1 }, "moodDelta": -4 },
@@ -195,6 +233,8 @@
       {
         "id": "SE_AUTUMN_OSMANTHUS",
         "title": "桂花落滿地，同窗搶著釀酒",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_OSMANTHUS.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_OSMANTHUS.opt_1","ui.academy.season_event.SE_AUTUMN_OSMANTHUS.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "搶先佔位，當場學釀酒", "statDelta": { "int": 3, "cha": 2 }, "moodDelta": 2 },
@@ -204,6 +244,8 @@
       {
         "id": "SE_AUTUMN_HARVEST_DUTY",
         "title": "秋收缺人手，先生點名找你",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1","ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "扛麻袋扛到腰痠背痛", "statDelta": { "str": 5 }, "moodDelta": -6 },
@@ -213,6 +255,8 @@
       {
         "id": "SE_AUTUMN_MOON_POEM",
         "title": "中秋夜，學長逼你即興作詩",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_MOON_POEM.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_MOON_POEM.opt_1","ui.academy.season_event.SE_AUTUMN_MOON_POEM.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "硬擠一句：月亮圓得像饅頭", "statDelta": { "cha": 4, "int": 1 }, "moodDelta": 5 },
@@ -222,6 +266,8 @@
       {
         "id": "SE_AUTUMN_LEAF_RAKE",
         "title": "落葉堆成山，掃地老僕先睡著了",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_LEAF_RAKE.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_LEAF_RAKE.opt_1","ui.academy.season_event.SE_AUTUMN_LEAF_RAKE.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "默默把整條路掃乾淨", "statDelta": { "str": 3, "pol": 2 }, "moodDelta": 1 },
@@ -231,6 +277,8 @@
       {
         "id": "SE_AUTUMN_CRAB_FEAST",
         "title": "螃蟹宴上，同學搶走最大那隻",
+        "titleKey": "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.title",
+        "optionKeys": ["ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1","ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "跟他搶，搶贏就是你的", "statDelta": { "str": 2, "lea": 3 }, "moodDelta": -3 },
@@ -240,6 +288,8 @@
       {
         "id": "SE_WINTER_SNOW_SHOVEL",
         "title": "一夜大雪，宿舍門被埋住了",
+        "titleKey": "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1","ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "拿鐵鍬一路鏟到天亮", "statDelta": { "str": 4 }, "moodDelta": -5 },
@@ -249,6 +299,8 @@
       {
         "id": "SE_WINTER_BRAZIER",
         "title": "火盆快熄了，柴只剩一根",
+        "titleKey": "ui.academy.season_event.SE_WINTER_BRAZIER.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_BRAZIER.opt_1","ui.academy.season_event.SE_WINTER_BRAZIER.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "把最後一根柴讓給同窗", "statDelta": { "pol": 4 }, "moodDelta": 3 },
@@ -258,6 +310,8 @@
       {
         "id": "SE_WINTER_FROZEN_INK",
         "title": "硯台結冰，墨汁凍成一塊",
+        "titleKey": "ui.academy.season_event.SE_WINTER_FROZEN_INK.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1","ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "揣進懷裡捂化，手凍到發紫", "statDelta": { "int": 3, "str": 1 }, "moodDelta": -6 },
@@ -267,6 +321,8 @@
       {
         "id": "SE_WINTER_NEW_YEAR_DEBT",
         "title": "年關將近，同窗跟你借壓歲錢",
+        "titleKey": "ui.academy.season_event.SE_WINTER_NEW_YEAR_DEBT.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_NEW_YEAR_DEBT.opt_1","ui.academy.season_event.SE_WINTER_NEW_YEAR_DEBT.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "借他，還不還以後再說", "statDelta": { "lea": 2, "pol": 2 }, "moodDelta": -2 },
@@ -276,6 +332,8 @@
       {
         "id": "SE_WINTER_HOT_POT",
         "title": "冬至火鍋，你的碗被夾得精光",
+        "titleKey": "ui.academy.season_event.SE_WINTER_HOT_POT.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_HOT_POT.opt_1","ui.academy.season_event.SE_WINTER_HOT_POT.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "回頭一筷子，夾回一塊肉", "statDelta": { "str": 2, "cha": 2 }, "moodDelta": 4 },
@@ -285,6 +343,8 @@
       {
         "id": "SE_WINTER_ICE_SLIDE",
         "title": "結冰的池塘上，有人在溜冰",
+        "titleKey": "ui.academy.season_event.SE_WINTER_ICE_SLIDE.title",
+        "optionKeys": ["ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1","ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_2"],
         "weight": 1,
         "options": [
           { "id": "A", "label": "跟著溜，摔成四腳朝天", "statDelta": { "str": 3, "cha": 1 }, "moodDelta": -4 },
@@ -305,10 +365,10 @@
     "statBoostMax": 21
   },
   "midtermGoal": {
-    "_note": "12/11 PM 裁定：期中門檻 600→615（建議值待 PM 校準；2000 局模擬達標率約 73%）",
+    "_note": "12/12 使用者本人確認：期中門檻定為 600（取代 615），依 sim 一般玩家校準",
     "turn": 18,
     "comingOfAgeTurn": 27,
-    "fiveStatTotalAtLeast": 615,
+    "fiveStatTotalAtLeast": 600,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
   },
@@ -317,8 +377,8 @@
     "perStatDivisor": 2,
     "softCapStat": 200,
     "overSlopeDivisor": 4,
-    "_thresholdsNote": "12/11 使用者裁定：評級門檻定案 S620／A586／B536。依兩學年制（每年 18 回合、祈禱 2 次）真引擎 2000 局模擬（sim4，夏訓、學堂失敗率、傳承爆發都已接引擎）：全體 S 15.1％、A 30.6％、B 34.3％、C 20.0％，期中 600。",
-    "thresholds": { "S": 620, "A": 586, "B": 536 },
+    "_thresholdsNote": "12/12 使用者本人確認，依 sim 一般玩家校準：評級門檻改為 S641／A609／B574（取代 S620／A586／B536）。舊說明：依兩學年制（每年 18 回合、祈禱 2 次）真引擎 2000 局模擬（sim4，夏訓、學堂失敗率、傳承爆發都已接引擎）：全體 S 15.1％、A 30.6％、B 34.3％、C 20.0％，期中 600。",
+    "thresholds": { "S": 641, "A": 609, "B": 574 },
     "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。12/12 sim 校準由 20 改 30；扣完不低於 0。",
     "midtermMissDeduction": 30
   }

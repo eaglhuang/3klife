@@ -141,7 +141,7 @@ type H = Awaited<ReturnType<typeof harness>>;
 
 /** 推進一回合：先處理打斷與潁川事件，再訓練並確認 */
 async function playTurn(h: H): Promise<void> {
-    if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+    for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
     const g = h.port.record!.committed.gimmickStatePayload as { debatePending?: boolean; eventPending?: string | null; handCards?: unknown[] };
     if (g.eventPending) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:A' });
     if (g.debatePending) {
@@ -149,7 +149,7 @@ async function playTurn(h: H): Promise<void> {
         const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
         await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
     }
-    if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+    for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
     await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
     await h.ctrl.confirm();
 }
@@ -172,7 +172,7 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         assert.isFalse(h.review.node.active, '第 5 回合結束不跳');
         await playTurn(h);
         // 結束時若有打斷待處理，評量延後到打斷處理完才跳（M3）
-        if (h.ctrl.mode === 'interrupt') { assert.isFalse(h.review.node.active, '打斷待處理時評量先不跳'); await h.ctrl.resolveInterrupt(); }
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) { assert.isFalse(h.review.node.active, '打斷待處理時評量先不跳'); await h.ctrl.resolveInterrupt(); }
         assert.isTrue(h.review.node.active, '第 6 回合結束跳出');
         assert.isTrue(h.ctrl.progressReviewOpen);
         assert.isTrue(h.review.last!.enabled.academyProgressConfirm);
@@ -182,7 +182,7 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         assert.isFalse(h.review.node.active);
         assert.equals(saved, JSON.stringify(h.port.record), '確定鍵不改存檔');
         for (let i = 7; i <= 12; i++) await playTurn(h);
-        if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
         assert.isTrue(h.review.node.active, '第 12 回合結束再跳出');
     });
 
@@ -192,7 +192,7 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         for (let i = 1; i <= 5; i++) await playTurn(h);
         (h.ctrl as unknown as { _summerSelectOpen: boolean })._summerSelectOpen = true;
         await playTurn(h);
-        if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
         assert.isFalse(h.review.node.active, '夏訓選擇開著時評量不蓋上去');
         h.ctrl.closeSummerSelect();
         assert.isTrue(h.review.node.active, '選擇關掉後補開');

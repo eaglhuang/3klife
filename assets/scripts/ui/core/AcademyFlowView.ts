@@ -17,6 +17,7 @@ import { canteenDishOfTurn, canteenEaten } from '../../core/systems/nurture/Acad
 import { academyHomeView } from './AcademyHomeView';
 import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
 import { chronicleLineText } from './AcademyChronicleText';
+import { listGambleEvents } from '../../core/systems/nurture/AcademyGambleOption';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
@@ -63,7 +64,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.enroll.child": "{0}（{1} 歲）",
     "ui.academy.flow.enroll.stats": "武力 {0}　統率 {1}　智力 {2}　政治 {3}　魅力 {4}",
     "ui.academy.flow.enroll.empty": "目前沒有可入學的子嗣（需已抓周、未結業，且年滿 15 歲及冠）",
-    "ui.academy.flow.enroll.prep_board": "【學府籌備看板】\n目前尚無及冠門生可直接入學。\n\n【即將及冠預告】\n{0}\n\n【推薦籌備行動】\n1. 前往轉蛋教官池：召募 SSR 先賢教官\n2. 前往結緣：與配偶結緣，培育新的子嗣\n3. 備妥入學令：入學需要消耗一枚入學令",
+    "ui.academy.flow.enroll.prep_board": "【學府籌備看板】\n目前尚無及冠門生可直接入學。\n\n【即將及冠預告】\n{0}\n\n【推薦籌備行動】\n1. 前往轉蛋教官池：召募 SSR 先賢教官\n2. 前往結緣：與配偶結緣，培育新的子嗣\n3. 備妥入學令：入學要消耗一枚，每季開頭家中會補發一枚，用完就等下一季",
     "ui.academy.flow.enroll.prep_item": "• {0}（{1} 歲，距入學還差 {2} 年）",
     "ui.academy.flow.enroll.prep_none": "（暫無即將及冠門生，請先至家族培育子嗣）",
     "ui.academy.flow.enroll.hint_young": "15 歲及冠方可入學（還差 {0} 年）",
@@ -80,9 +81,11 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.enroll.confirm": "入學",
     "ui.academy.flow.enroll.bias": "課程偏向：{0}",
     "ui.academy.flow.enroll.bias_none": "課程偏向：不偏向",
+    "ui.academy.flow.enroll.loading": "學府資料讀取中，請稍候…",
+    "ui.academy.flow.enroll.ami_hint": "阿米：選好少主和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。",
     "ui.academy.flow.enroll.done": "{0} 進入{1}，36 回合修業開始",
     "ui.academy.flow.enroll.err.no_child": "請先選擇子嗣",
-    "ui.academy.flow.enroll.err.no_token": "本季入學令已用完",
+    "ui.academy.flow.enroll.err.no_token": "本季入學令已用完，下一季開頭會再補發一枚",
     "ui.academy.flow.enroll.err.active": "已有進行中的修業，請先回到修業畫面",
     "ui.academy.flow.enroll.err.no_mentor": "沒有可用的教官",
     "ui.academy.flow.enroll.err.failed": "入學失敗：{0}",
@@ -152,7 +155,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.yc.event.EVT_XUN_LIBRARY.b": "B 考證《春秋經傳》（政治 +25、道德聲望 +10）",
     "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.title": "名士品評異議",
     "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.a": "A 舌戰群儒（可能獲得名聲 +25）",
-    "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.b": "B 虛懷若谷拜謝（體力 +20）",
+    "ui.academy.flow.yc.event.EVT_CRITIC_DISPUTE.b": "B 虛懷若谷拜謝（精力 +20）",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.title": "終考：王佐之策",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.a": "A 獻平天下策（解鎖【料敵機先】）",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.b": "B 獻固本安民策（解鎖【潁水清流】）",
@@ -699,10 +702,17 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         ? (ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending) ?? chainSegmentAsSeasonDef(s.seasonEventPending) ?? undefined)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
+    // 賭一把（二選一）：A＝安全選項，B＝賭一把；標題與台詞取事件語系鍵，說明放修業紀錄區
+    const gambleDef = s.pendingInterrupt === 'GAMBLE_EVENT' ? listGambleEvents().find((e) => e.id === s.gambleEventPending) : undefined;
     const schoolDef = s.pendingInterrupt === 'SCHOOL_EVENT'
         ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
         : undefined;
-    if (schoolDef) {
+    if (gambleDef) {
+        texts.acGimmickTitle = academyTextOf(lookup, gambleDef.titleKey);
+        texts.acEventALabel = academyTextOf(lookup, gambleDef.safe.labelKey);
+        texts.acEventBLabel = `${academyTextOf(lookup, gambleDef.gamble.labelKey)}（${gambleDef.gamble.bigSuccessPercent}%）`;
+        texts.acSessLog = academyTextOf(lookup, gambleDef.lineKey);
+    } else if (schoolDef) {
         texts.acGimmickTitle = zhTwText(schoolDef.title);
         texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
         texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
@@ -712,7 +722,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         texts.acEventALabel = seasonEventText(lookup, seasonDef.id, 'a');
         texts.acEventBLabel = seasonEventText(lookup, seasonDef.id, 'b');
     }
-    if (seasonDef || schoolDef) {
+    if (seasonDef || schoolDef || gambleDef) {
         actives.acGimmickBox = true;
         actives.acInterruptBox = false;
         actives.btnAcEventA = true;

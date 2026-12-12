@@ -161,3 +161,9 @@ export function resolveGamble(event: AcademyGambleEvent, seedHex: string): Gambl
         bigSuccessPercent: percent,
     };
 }
+
+/** 賭一把結果旁白的語系鍵（#4127）；依結果取，缺資料回空陣列。畫面用回合數挑一句，同回合固定 */
+export function gambleNarrationKeys(outcome: GambleOutcome): readonly string[] {
+    const n = (gambleJson as { narration?: Partial<Record<GambleOutcome, unknown>> }).narration?.[outcome];
+    return Array.isArray(n) ? n.filter((k): k is string => typeof k === 'string') : [];
+}

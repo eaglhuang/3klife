@@ -71,5 +71,12 @@ export function createBattleLeaveCleanupSuite(): TestSuite {
         assert.isTrue(/overlay\.skip\(\)/.test(dispose) && /overlay\.destroy\(\)/.test(dispose), '應收掉首敗援兵（清計時器並銷毀節點）');
     });
 
+    suite.test('離開戰場時招式名橫幅 destroy（解掉全域仲裁器訂閱、釋放層），不等下一場才收', () => {
+        const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
+        const leave = bridge.slice(bridge.indexOf('public unsubscribeEvents'));
+        const body = leave.slice(0, leave.indexOf('\n  }'));
+        assert.isTrue(/this\.skillBanner\.destroy\(\)/.test(body), 'unsubscribeEvents 應呼叫 skillBanner.destroy');
+    });
+
     return suite;
 }
