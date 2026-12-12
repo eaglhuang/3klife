@@ -8,6 +8,7 @@
 import { Color, Graphics } from 'cc';
 import type { PartTint, VectorShapeId } from '../../../core/life/skillplay/SkillPlayTypes';
 import { TINT_RGB } from '../../../core/life/skillplay/SkillPlayRegistry';
+import { clamp } from '../../../core/life/skillplay/SkillPlayTypes';
 
 export interface ShapeStyle {
     readonly value: number;
@@ -211,6 +212,178 @@ const DRAW: Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) =>
         fillPoly(g, col(245, 235, 200), [[w * 0.5, h * 0.1], [w * 0.95, h * 0.85], [w * 0.05, h * 0.85]]);
         line(g, col(150, 100, 60), 4, w * 0.5, h * 0.1, w * 0.5, h * 0.0);
         for (let i = 1; i < 4; i++) line(g, col(200, 170, 120), 2, w * 0.5, h * 0.1, w * (0.1 + 0.27 * i), h * 0.85);
+    },
+    word_tile: (g, w, h, s) => {
+        const c = s.tint === 'none' ? col(200, 190, 170) : tintColor(s.tint);
+        fillRect(g, col(60, 40, 30), 0, 0, w, h, h * 0.18);
+        fillRect(g, c, w * 0.06, h * 0.08, w * 0.88, h * 0.84, h * 0.14);
+        fillRect(g, col(255, 255, 255, 70), w * 0.12, h * 0.55, w * 0.76, h * 0.14, h * 0.07);
+    },
+    rhyme_card: (g, w, h, s) => {
+        fillRect(g, col(236, 214, 160), 0, 0, w, h, 4);
+        fillRect(g, tintColor(s.tint === 'none' ? 'item0' : s.tint), w * 0.12, h * 0.18, w * 0.76, h * 0.64, 4);
+    },
+    paper_poem: (g, w, h) => {
+        fillRect(g, col(244, 236, 214), 0, 0, w, h);
+        line(g, col(190, 170, 130), 2, w * 0.1, h * 0.2, w * 0.9, h * 0.2);
+        line(g, col(190, 170, 130), 2, w * 0.1, h * 0.8, w * 0.9, h * 0.8);
+    },
+    ink_dot: (g, w, h) => {
+        fillCircle(g, col(30, 30, 36, 200), w / 2, h / 2, Math.min(w, h) * 0.3);
+        fillCircle(g, col(60, 60, 70, 120), w * 0.72, h * 0.3, Math.min(w, h) * 0.12);
+    },
+    turtle_shell: (g, w, h) => {
+        fillEllipse(g, col(120, 90, 50), w * 0.5, h * 0.5, w * 0.48, h * 0.42);
+        for (let i = 0; i < 3; i++) line(g, col(70, 50, 30), 2, w * (0.25 + 0.25 * i), h * 0.2, w * (0.35 + 0.25 * i), h * 0.8);
+    },
+    lot_tube: (g, w, h, s) => {
+        fillRect(g, col(150, 100, 60), w * 0.1, h * 0.2, w * 0.8, h * 0.8, 6);
+        fillRect(g, col(90, 60, 35), w * 0.1, h * 0.2, w * 0.8, h * 0.12, 6);
+        for (let i = 0; i < 4; i++) line(g, tintColor(s.tint === 'none' ? 'gold' : s.tint), 3, w * (0.25 + 0.17 * i), h * 0.35, w * (0.25 + 0.17 * i), h * 0.12);
+    },
+    oracle_card: (g, w, h, s) => {
+        if (s.tint === 'none') {
+            fillRect(g, col(150, 40, 40), 0, 0, w, h, 6);
+            fillRect(g, col(220, 180, 90), w * 0.1, h * 0.1, w * 0.8, h * 0.8, 4);
+        } else if (s.tint === 'good') {
+            fillRect(g, col(250, 236, 190), 0, 0, w, h, 6);
+            fillCircle(g, col(230, 70, 50), w / 2, h / 2, Math.min(w, h) * 0.26);
+        } else {
+            fillRect(g, col(70, 64, 70), 0, 0, w, h, 6);
+            line(g, col(200, 200, 210), 5, w * 0.25, h * 0.25, w * 0.75, h * 0.75);
+            line(g, col(200, 200, 210), 5, w * 0.75, h * 0.25, w * 0.25, h * 0.75);
+        }
+    },
+    gold_glow: (g, w, h) => {
+        for (let i = 0; i < 3; i++) {
+            g.strokeColor = col(255, 220, 110, 200 - i * 55); g.lineWidth = 4;
+            g.circle(w / 2, h / 2, Math.min(w, h) * (0.3 + 0.12 * i)); g.stroke();
+        }
+    },
+    brush: (g, w, h, s) => {
+        fillRect(g, col(140, 100, 60), w * 0.44, 0, w * 0.12, h * 0.6, 3);
+        fillPoly(g, col(40, 36, 34), [[w * 0.4, h * 0.6], [w * 0.6, h * 0.6], [w * 0.5, h]]);
+        fillCircle(g, col(60, 60, 66, Math.floor(120 + 120 * s.value)), w * 0.5, h * 0.9, w * 0.12);
+    },
+    ink_pot: (g, w, h) => {
+        fillEllipse(g, col(180, 170, 150), w / 2, h * 0.6, w * 0.44, h * 0.3);
+        fillEllipse(g, col(30, 30, 36), w / 2, h * 0.55, w * 0.34, h * 0.2);
+    },
+    script_sheet: (g, w, h) => {
+        fillRect(g, col(240, 232, 205), 0, 0, w, h);
+        for (let i = 1; i < 4; i++) line(g, col(200, 80, 60, 140), 2, 0, h * i / 4, w, h * i / 4);
+        line(g, col(200, 80, 60, 140), 2, w / 2, 0, w / 2, h);
+    },
+    stroke_guide: (g, w, h, s) => {
+        const x0 = w * 0.02; const x1 = w * 0.98; const y = h * 0.5;
+        const lo = clamp(s.value, 0, 1); const hi = clamp(s.value2 ?? s.value, 0, 1);
+        fillRect(g, col(200, 60, 50, 90), x0 + (x1 - x0) * lo, y - h * 0.12, (x1 - x0) * Math.max(0, hi - lo), h * 0.24, 4);
+        for (let x = x0; x < x1; x += w * 0.06) line(g, col(120, 40, 30, 200), 3, x, y, Math.min(x1, x + w * 0.03), y);
+    },
+    ink_bloom: (g, w, h, s) => {
+        const c = s.tint === 'bad' ? col(180, 50, 40, 110) : col(40, 40, 50, 110);
+        fillEllipse(g, c, w / 2, h / 2, w * 0.46, h * 0.42);
+        fillEllipse(g, col(40, 40, 50, 60), w * 0.55, h * 0.45, w * 0.3, h * 0.3);
+    },
+    ink_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, col(40, 40, 50)); },
+    lantern: (g, w, h, s) => {
+        if (s.tint === 'hot') {
+            fillCircle(g, col(255, 200, 80, 160), w / 2, h / 2, Math.min(w, h) * 0.5);
+            fillCircle(g, col(255, 240, 160), w / 2, h / 2, Math.min(w, h) * 0.2);
+            return;
+        }
+        const c = tintColor(s.tint === 'none' ? 'item0' : s.tint);
+        fillRect(g, col(120, 70, 40), w * 0.3, 0, w * 0.4, h * 0.08, 2);
+        fillEllipse(g, c, w / 2, h * 0.5, w * 0.42, h * 0.36);
+        fillRect(g, col(120, 70, 40), w * 0.3, h * 0.86, w * 0.4, h * 0.08, 2);
+        for (let i = 0; i < 4; i++) line(g, c, 2, w * (0.35 + 0.1 * i), h * 0.94, w * (0.35 + 0.1 * i), h);
+    },
+    paper_sheet: (g, w, h) => {
+        fillRect(g, col(238, 232, 216), 0, 0, w, h, 4);
+        fillRect(g, col(220, 210, 190, 120), 0, h * 0.7, w, h * 0.3);
+    },
+    mountain: (g, w, h, s) => {
+        const a = s.tint === 'black' ? 230 : 70;
+        fillPoly(g, col(40, 40, 46, a), [[0, h], [w * 0.45, h * 0.1], [w, h]]);
+        fillPoly(g, col(90, 90, 100, a * 0.7), [[w * 0.3, h], [w * 0.6, h * 0.35], [w * 0.9, h]]);
+    },
+    water_wave: (g, w, h, s) => {
+        const a = s.tint === 'black' ? 220 : 70;
+        for (let i = 0; i < 3; i++) line(g, col(60, 90, 120, a), 3, w * 0.05, h * (0.25 + 0.25 * i), w * 0.95, h * (0.25 + 0.25 * i));
+    },
+    tree_mark: (g, w, h, s) => {
+        const a = s.tint === 'black' ? 230 : 70;
+        line(g, col(50, 40, 35, a), Math.max(4, w * 0.06), w / 2, h, w / 2, h * 0.2);
+        line(g, col(50, 40, 35, a), 3, w / 2, h * 0.5, w * 0.15, h * 0.2);
+        line(g, col(50, 40, 35, a), 3, w / 2, h * 0.45, w * 0.85, h * 0.15);
+        fillCircle(g, col(40, 40, 40, a), w * 0.2, h * 0.15, w * 0.14);
+        fillCircle(g, col(40, 40, 40, a), w * 0.8, h * 0.12, w * 0.12);
+    },
+    seal_stone: (g, w, h) => {
+        fillRect(g, col(226, 220, 205), 0, 0, w, h, 6);
+        fillRect(g, col(170, 150, 130, 90), w * 0.03, h * 0.03, w * 0.94, h * 0.94, 4);
+    },
+    chisel: (g, w, h) => {
+        fillPoly(g, col(200, 200, 210), [[w * 0.1, h * 0.9], [w * 0.9, h * 0.1], [w * 0.95, h * 0.2], [w * 0.2, h]]);
+        fillRect(g, col(120, 80, 50), w * 0.8, 0, w * 0.2, h * 0.2, 3);
+    },
+    seal_cell: (g, w, h, s) => {
+        const t = s.tint;
+        if (t === 'black') {
+            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
+            line(g, col(30, 30, 34), Math.max(3, w * 0.25), w * 0.15, h * 0.5, w * 0.85, h * 0.5);
+        } else if (t === 'bad') {
+            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
+            fillCircle(g, col(200, 50, 40), w / 2, h / 2, Math.min(w, h) * 0.3);
+        } else if (t === 'white') {
+            fillRect(g, col(120, 110, 96), 0, 0, w, h, 2);
+        } else if (t === 'gold') {
+            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
+            fillCircle(g, col(230, 160, 60), w / 2, h / 2, Math.min(w, h) * 0.22);
+        } else {
+            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
+        }
+    },
+    stone_dust: (g, w, h) => {
+        for (let i = 0; i < 6; i++) {
+            fillCircle(g, col(230, 225, 210, 200), w * (0.3 + 0.4 * ((i * 37) % 10) / 10), h * (0.3 + 0.4 * ((i * 53) % 10) / 10), Math.max(1, Math.min(w, h) * 0.08));
+        }
+    },
+    wood_block: (g, w, h) => {
+        fillRect(g, col(120, 70, 40), w * 0.1, h * 0.2, w * 0.8, h * 0.7, 6);
+        fillRect(g, col(160, 100, 60), w * 0.14, h * 0.26, w * 0.72, h * 0.12, 4);
+        fillRect(g, col(70, 40, 25), w * 0.14, h * 0.62, w * 0.72, h * 0.1, 4);
+    },
+    fan_open: (g, w, h) => {
+        fillPoly(g, col(245, 235, 200), [[w * 0.5, h * 0.95], [w * 0.02, h * 0.25], [w * 0.2, h * 0.02], [w * 0.5, h * 0.12], [w * 0.8, h * 0.02], [w * 0.98, h * 0.25]]);
+        for (let i = 0; i < 5; i++) line(g, col(150, 100, 60), 2, w * 0.5, h * 0.95, w * (0.1 + 0.2 * i), h * 0.1);
+    },
+    scroll_hook: (g, w, h, s) => {
+        const c = tintColor(s.tint === 'none' ? 'gold' : s.tint);
+        fillRect(g, c, w * 0.1, h * 0.2, w * 0.8, h * 0.6, 4);
+        fillCircle(g, col(120, 80, 40), w * 0.1, h * 0.5, h * 0.14);
+        fillCircle(g, col(120, 80, 40), w * 0.9, h * 0.5, h * 0.14);
+        line(g, col(60, 40, 30), 2, w * 0.25, h * 0.4, w * 0.75, h * 0.4);
+        line(g, col(60, 40, 30), 2, w * 0.25, h * 0.6, w * 0.7, h * 0.6);
+    },
+    crowd: (g, w, h, s) => {
+        const c = s.tint === 'good' ? col(120, 190, 120) : s.tint === 'bad' ? col(180, 90, 80) : col(150, 140, 130);
+        for (let i = 0; i < 5; i++) {
+            const x = w * (0.1 + 0.2 * i);
+            fillCircle(g, c, x, h * 0.4, h * 0.22);
+            fillRect(g, c, x - w * 0.06, h * 0.6, w * 0.12, h * 0.36, 4);
+        }
+    },
+    mood_meter: (g, w, h, s) => {
+        const v = clamp(s.value, 0, 1);
+        fillRect(g, col(60, 50, 44), 0, 0, w, h, h * 0.4);
+        fillRect(g, v > 0.75 ? col(240, 190, 80) : v > 0.5 ? col(150, 190, 120) : col(200, 90, 80), 0, 0, w * v, h, h * 0.4);
+    },
+    clap_burst: (g, w, h) => {
+        for (let i = 0; i < 8; i++) {
+            const a = i / 8 * 6.28;
+            line(g, col(255, 220, 110), 3, w / 2, h / 2, w / 2 + Math.cos(a) * w * 0.45, h / 2 + Math.sin(a) * h * 0.45);
+        }
     },
     button: (g, w, h, s) => {
         fillRect(g, col(40, 40, 50), 0, 0, w, h, h * 0.3);

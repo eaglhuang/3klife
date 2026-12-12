@@ -22,6 +22,12 @@ export type VectorShapeId =
     | 'range_field' | 'archery_target' | 'crosshair' | 'wind_flag' | 'arrow_mark' | 'breath_gauge'
     | 'chess_board' | 'chess_stone' | 'chess_cell' | 'move_glow'
     | 'kitchen_wall' | 'wok' | 'flame' | 'ingredient' | 'recipe_ticket' | 'burn_gauge' | 'fan'
+    | 'word_tile' | 'rhyme_card' | 'paper_poem' | 'ink_dot'
+    | 'turtle_shell' | 'lot_tube' | 'oracle_card' | 'gold_glow'
+    | 'brush' | 'script_sheet' | 'ink_pot' | 'stroke_guide' | 'ink_bloom' | 'ink_gauge'
+    | 'lantern' | 'paper_sheet' | 'mountain' | 'water_wave' | 'tree_mark'
+    | 'seal_stone' | 'chisel' | 'seal_cell' | 'stone_dust'
+    | 'wood_block' | 'fan_open' | 'scroll_hook' | 'crowd' | 'mood_meter' | 'clap_burst'
     | 'button';
 
 export type ArtSource = 'existing' | 'vector';
