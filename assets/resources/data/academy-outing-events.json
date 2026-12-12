@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_note": "12/09 出遊事件（四季各 10 則：12/12 每地點各 +4，四季各 4 則）與療養完成台詞（4 則）。地點、效果沿用 academy-outing-recuperate.json 的欄位格式：moodDelta 與 energyGain 皆在出遊既有範圍內。文案 key 皆為 ui.academy.outing.*。",
+  "_note": "12/09 出遊事件（四季各 10 則：12/12 每地點各 +4，四季各 4 則）與療養完成台詞（4 則）。地點、效果沿用 academy-outing-recuperate.json 的欄位格式：moodDelta 與 energyGain 皆在出遊既有範圍內。文案 key 皆為 ui.academy.outing.*。 12/12 外出事件池擴充（outing2）：四季各加 2 則（共 48 則）；其中 spring_11、summer_11 與勁敵互動（rivalSchoolId），spring_12、summer_12 觸發連鎖段（triggersChainSegmentId）。",
   "seasons": [
     "spring",
     "summer",
@@ -134,6 +134,32 @@
       }
     },
     {
+      "id": "spring_11",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.market",
+      "titleKey": "ui.academy.outing.spring_11.title",
+      "lineKey": "ui.academy.outing.spring_11.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      },
+      "rivalSchoolId": "ACAD_YINGCHUAN"
+    },
+    {
+      "id": "spring_12",
+      "season": "spring",
+      "placeKey": "ui.academy.outing.place.teahouse",
+      "titleKey": "ui.academy.outing.spring_12.title",
+      "lineKey": "ui.academy.outing.spring_12.line",
+      "moodDelta": 10,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      },
+      "triggersChainSegmentId": "CAT_1"
+    },
+    {
       "id": "summer_01",
       "season": "summer",
       "placeKey": "ui.academy.outing.place.hill",
@@ -252,6 +278,32 @@
         "min": 5,
         "max": 7
       }
+    },
+    {
+      "id": "summer_11",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.summer_11.title",
+      "lineKey": "ui.academy.outing.summer_11.line",
+      "moodDelta": 12,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      },
+      "rivalSchoolId": "ACAD_JIANGDONG"
+    },
+    {
+      "id": "summer_12",
+      "season": "summer",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.summer_12.title",
+      "lineKey": "ui.academy.outing.summer_12.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      },
+      "triggersChainSegmentId": "NOODLE_1"
     },
     {
       "id": "autumn_01",
@@ -374,6 +426,30 @@
       }
     },
     {
+      "id": "autumn_11",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.market",
+      "titleKey": "ui.academy.outing.autumn_11.title",
+      "lineKey": "ui.academy.outing.autumn_11.line",
+      "moodDelta": 10,
+      "energyGain": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    {
+      "id": "autumn_12",
+      "season": "autumn",
+      "placeKey": "ui.academy.outing.place.teahouse",
+      "titleKey": "ui.academy.outing.autumn_12.title",
+      "lineKey": "ui.academy.outing.autumn_12.line",
+      "moodDelta": 13,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
       "id": "winter_01",
       "season": "winter",
       "placeKey": "ui.academy.outing.place.market",
@@ -491,6 +567,30 @@
       "energyGain": {
         "min": 6,
         "max": 8
+      }
+    },
+    {
+      "id": "winter_11",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.hill",
+      "titleKey": "ui.academy.outing.winter_11.title",
+      "lineKey": "ui.academy.outing.winter_11.line",
+      "moodDelta": 11,
+      "energyGain": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    {
+      "id": "winter_12",
+      "season": "winter",
+      "placeKey": "ui.academy.outing.place.garden",
+      "titleKey": "ui.academy.outing.winter_12.title",
+      "lineKey": "ui.academy.outing.winter_12.line",
+      "moodDelta": 12,
+      "energyGain": {
+        "min": 5,
+        "max": 7
       }
     }
   ],
