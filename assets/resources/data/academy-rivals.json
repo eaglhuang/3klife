@@ -63,6 +63,16 @@
           "ui.academy.rival.yingchuan.pool_draw_1",
           "ui.academy.rival.yingchuan.pool_draw_2"
         ]
+      },
+      "finalLinePools": {
+        "win": [
+          "ui.academy.rival.yingchuan.final_pool_win_1",
+          "ui.academy.rival.yingchuan.final_pool_win_2"
+        ],
+        "lose": [
+          "ui.academy.rival.yingchuan.final_pool_lose_1",
+          "ui.academy.rival.yingchuan.final_pool_lose_2"
+        ]
       }
     },
     "ACAD_YOUZHOU": {
@@ -115,6 +125,16 @@
         "draw": [
           "ui.academy.rival.youzhou.pool_draw_1",
           "ui.academy.rival.youzhou.pool_draw_2"
+        ]
+      },
+      "finalLinePools": {
+        "win": [
+          "ui.academy.rival.youzhou.final_pool_win_1",
+          "ui.academy.rival.youzhou.final_pool_win_2"
+        ],
+        "lose": [
+          "ui.academy.rival.youzhou.final_pool_lose_1",
+          "ui.academy.rival.youzhou.final_pool_lose_2"
         ]
       }
     },
@@ -169,6 +189,16 @@
           "ui.academy.rival.jiangdong.pool_draw_1",
           "ui.academy.rival.jiangdong.pool_draw_2"
         ]
+      },
+      "finalLinePools": {
+        "win": [
+          "ui.academy.rival.jiangdong.final_pool_win_1",
+          "ui.academy.rival.jiangdong.final_pool_win_2"
+        ],
+        "lose": [
+          "ui.academy.rival.jiangdong.final_pool_lose_1",
+          "ui.academy.rival.jiangdong.final_pool_lose_2"
+        ]
       }
     },
     "ACAD_LUOYANG": {
@@ -222,6 +252,16 @@
           "ui.academy.rival.luoyang.pool_draw_1",
           "ui.academy.rival.luoyang.pool_draw_2"
         ]
+      },
+      "finalLinePools": {
+        "win": [
+          "ui.academy.rival.luoyang.final_pool_win_1",
+          "ui.academy.rival.luoyang.final_pool_win_2"
+        ],
+        "lose": [
+          "ui.academy.rival.luoyang.final_pool_lose_1",
+          "ui.academy.rival.luoyang.final_pool_lose_2"
+        ]
       }
     },
     "ACAD_LONGZHONG": {
@@ -274,6 +314,16 @@
         "draw": [
           "ui.academy.rival.longzhong.pool_draw_1",
           "ui.academy.rival.longzhong.pool_draw_2"
+        ]
+      },
+      "finalLinePools": {
+        "win": [
+          "ui.academy.rival.longzhong.final_pool_win_1",
+          "ui.academy.rival.longzhong.final_pool_win_2"
+        ],
+        "lose": [
+          "ui.academy.rival.longzhong.final_pool_lose_1",
+          "ui.academy.rival.longzhong.final_pool_lose_2"
         ]
       }
     }
