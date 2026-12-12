@@ -1,0 +1,11 @@
+{
+  "schema": "life-schedule-street.v1",
+  "_comment": "市井大街作息（PROG-2-11xxx，QSCHED-01）：時段 → 時段區 → 錨點場景（武將一定會去的地方，依規格：早上市場、中午茶館、晚上回家）。候選場景依 life-profile.json 的 affinityScene 加權（權重 = 分數/100 × affinityK），錨點權重固定為 1。抽籤以 武將+季+時段 為種子，同一時段結果固定。home_general 不在市井大街上，畫面端會暫以街口廣場代替。數值為暫定、全可調。",
+  "affinityK": 0.5,
+  "buckets": {
+    "morning": { "slots": [1, 2], "anchor": "mkt_grocery", "candidates": ["mkt_street", "mkt_tailor", "mkt_bookshop"] },
+    "noon":    { "slots": [3, 4], "anchor": "mkt_teahouse", "candidates": ["mkt_tavern", "mkt_street", "mkt_bookshop"] },
+    "evening": { "slots": [5], "anchor": "home_general", "candidates": ["mkt_tavern", "mkt_theater", "mkt_bath"] },
+    "night":   { "slots": [6, 7], "anchor": "home_general", "candidates": ["mkt_inn", "mkt_tavern", "mkt_gamble"] }
+  }
+}
