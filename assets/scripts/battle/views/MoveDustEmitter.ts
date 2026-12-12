@@ -32,6 +32,7 @@ function getMoveDustVfxConfig(): MoveDustVfxConfig | null {
   return dustVfxCfg;
 }
 /** 落地圈同時存活上限（連續多隊落地時輪用，超過就略過）。 */
+const ringColor = new Color(); // 落地環每幀重用，不每幀 new（PROG-2-12133）
 const IMPACT_RING_POOL_MAX = 4;
 /** 貼圖邊長（像素）。小粒子不需要大圖，32×32 RGBA 只有 4KB。 */
 const DOT_TEXTURE_SIZE = 32;
@@ -204,7 +205,8 @@ export class MoveDustEmitter {
       const g = r.g;
       g.clear();
       g.lineWidth = DEPLOY_IMPACT_RING.lineWidthPx;
-      g.strokeColor = new Color(235, 225, 200, Math.round(255 * DEPLOY_IMPACT_RING.alpha * (1 - u)));
+      ringColor.set(235, 225, 200, Math.round(255 * DEPLOY_IMPACT_RING.alpha * (1 - u)));
+      g.strokeColor = ringColor;
       g.ellipse(0, 0, DEPLOY_IMPACT_RING.rxPx * k, DEPLOY_IMPACT_RING.ryPx * k);
       g.stroke();
     }

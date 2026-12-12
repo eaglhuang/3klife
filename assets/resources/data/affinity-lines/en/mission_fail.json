@@ -938,5 +938,133 @@
   "lv-fan": [
     "It didn't go through, but no matter. A figure slipped, so just be careful next time.",
     "Don't dwell on it. Surprises happen, so let's think of another way."
+  ],
+  "ang-mu-liu-shi": [
+    "My lord, I couldn't get that done. I'm really sorry for making you wait for nothing.",
+    "My lord, it didn't work out this time. I'm a little ashamed, I can't even look you in the eye."
+  ],
+  "ding-furen": [
+    "My lord, I wasn't able to get this done. I'm truly sorry.",
+    "My lord, it didn't work out, and I feel terrible about it."
+  ],
+  "dong-gui-ren": [
+    "My lord, I'm sorry, I wasn't able to get that done. I truly apologize, please do blame me.",
+    "My lord, I couldn't get this done properly, and I feel terrible about it. Please forgive me this once."
+  ],
+  "dong-yi": [
+    "My lord, sorry, I couldn't get that done. If you want to scold me, I'll just have to take it.",
+    "My lord, it didn't work out, and I feel awful about it. Please don't get angry just yet."
+  ],
+  "du-shi": [
+    "My lord, I failed to get this done, and I'm truly sorry. Please let me explain what happened.",
+    "My lord, I couldn't pull this off and I feel terrible about it. I wanted to tell you in person."
+  ],
+  "feng-shi": [
+    "My lord, I'm sorry. I couldn't get that done. I'm still not very familiar with things yet.",
+    "My lord, that didn't work out. I feel a bit embarrassed, so please let me try again."
+  ],
+  "fu-huanghou": [
+    "My lord, I wasn't able to get this done. I'm truly sorry.",
+    "My lord, I couldn't pull this one off. I'll be more careful next time."
+  ],
+  "he-fu-ren-mei": [
+    "My lord, I couldn't get this done. I'm truly sorry — please forgive me.",
+    "My lord, it didn't work out this time. Both sides told different stories and I got stuck in the middle."
+  ],
+  "he-fu-ren": [
+    "My lord, I couldn't get this done, and I'm truly sorry. Please bear with me.",
+    "My lord, I messed up and it didn't work out. Please don't be too disappointed, okay?"
+  ],
+  "jing-ai-zhang": [
+    "I-I'm sorry, my lord. I couldn't get that done. I wasn't careful enough.",
+    "My lord, I couldn't pull that off, and I feel pretty awkward about it. I'll be more careful next time."
+  ],
+  "lai-ying-er": [
+    "My lord, I'm sorry. I couldn't get this done. I just wasn't prepared well enough.",
+    "My lord, it didn't work out this time. I've been wondering the whole way here how to tell you."
+  ],
+  "mao-huanghou": [
+    "I'm sorry, something went wrong with that task and I couldn't finish it.",
+    "My lord, I couldn't pull that off. I let down the trust you placed in me."
+  ],
+  "nan-xiongnu-gongzhu": [
+    "My lord, I'm sorry. I couldn't get this done. Please punish me as you see fit.",
+    "My lord, sorry about this. I messed up the job this time."
+  ],
+  "pan-shu": [
+    "My lord, I'm sorry. I wasn't able to get this done, and I'll explain exactly what went wrong.",
+    "My lord, I couldn't get this done, and I made you wait for nothing. I'm really sorry."
+  ],
+  "quan-hui-jie": [
+    "I'm sorry, my lord. I couldn't get this done, and I truly apologize.",
+    "My lord, I didn't manage it this time. I feel a bit embarrassed for making you wait for nothing."
+  ],
+  "shanyue-nvshou": [
+    "My lord, I couldn't get this done. I'm sorry. I'll be more careful next time.",
+    "My lord, I'm sorry, I couldn't pull it off. My face is burning a little."
+  ],
+  "tang-ji": [
+    "My lord, I'm sorry. I couldn't get this done, and it's because I didn't think it through.",
+    "My lord, that job didn't work out. I felt a bit embarrassed, so I wanted to tell you in person."
+  ],
+  "teng-fang-lan": [
+    "My lord, I wasn't able to get this done. I'm truly sorry to have let you down.",
+    "My lord, that job didn't work out. I'm a bit embarrassed, but I wanted to tell you first."
+  ],
+  "wang-furen-wu": [
+    "My lord, I'm very sorry. I couldn't get this done, but I'm willing to try again.",
+    "My lord, I've come to report that this time things didn't go through. I'm really sorry."
+  ],
+  "wang-tao": [
+    "My lord, sorry, I couldn't get that done. I'll be more careful next time.",
+    "My lord, sorry, I couldn't pull that off. Something came up on the road."
+  ],
+  "wang-yue": [
+    "I'm sorry, I couldn't get it done this time. I'll explain exactly what went wrong.",
+    "My lord, sorry, I kind of botched half of this one."
+  ],
+  "xiahou-hui": [
+    "My lord, I wasn't able to get this done, and I truly feel terrible about it.",
+    "My lord, it didn't work out this time, so let me apologize first."
+  ],
+  "xianbei-gongzhu": [
+    "I'm sorry, my lord. I couldn't get this done. I'll think about what went wrong.",
+    "My lord, it didn't work out this time. Something came up on the road, and I feel bad about it."
+  ],
+  "xu-yun-qi": [
+    "My lord, I wasn't able to get this done. I didn't think it through, and I'm truly sorry.",
+    "My lord, I couldn't pull it off this time, and I feel terrible about it. I'd like to apologize."
+  ],
+  "xue-lingyun": [
+    "My lord, I'm truly sorry. I couldn't get this done. Please bear with me.",
+    "My lord, I didn't manage it this time, and I'm a bit embarrassed. I'll do better next time."
+  ],
+  "xun-cai": [
+    "My lord, I didn't manage to pull this one off. I'll explain exactly why, but I'm not making excuses.",
+    "My lord, I couldn't get it done this time. I'm a bit embarrassed. I'll prepare properly next time, I promise."
+  ],
+  "yan-shi": [
+    "My lord, I'm sorry. I couldn't get that done. I didn't think it through well enough.",
+    "My lord, I didn't manage to pull that off. I'm a bit ashamed, and I'd like to apologize."
+  ],
+  "yin-furen": [
+    "My lord, I wasn't able to get that done, and I truly feel awful about it. Please forgive me.",
+    "My lord, I didn't manage to get it done, so I wanted to apologize first."
+  ],
+  "yu-shi-goguryeo": [
+    "I'm sorry, my lord. I couldn't get this done, and I want to apologize to you first.",
+    "My lord, I didn't pull it off this time. Sorry about that. I'm already thinking about how to make up for it."
+  ],
+  "zhang-chang-pu": [
+    "My lord, I wasn't able to get this done. I didn't prepare thoroughly enough, and I apologize.",
+    "My lord, the mission didn't work out, and I'm still trying to figure out which step went wrong."
+  ],
+  "zhao-furen-wu": [
+    "I'm sorry, my lord. I couldn't get this done, and I feel awful about it.",
+    "My lord, the errand didn't work out, and I'm a little ashamed. I'll do better next time, I promise."
+  ],
+  "zou-shi": [
+    "My lord, I wasn't able to pull that off. I'm truly sorry, and I accept whatever blame you have for me.",
+    "My lord, that errand didn't work out, and I'm blushing with shame. I'll make it up to you next time, I promise."
   ]
 }
