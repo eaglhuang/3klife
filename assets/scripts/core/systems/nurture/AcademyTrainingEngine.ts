@@ -80,6 +80,8 @@ import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventCh
 import { legacyHintCounts } from './AcademyLegacyHint';
 import { resetSeason } from './AcademyQuickLearnTrait';
 import { findHiddenEvents } from './AcademyHiddenEvent';
+import { findSecretRoute } from './AcademySecretRoutes';
+import { ACADEMY_TACTIC_TIER_TABLE } from './AcademyGraduationPurchase';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
@@ -189,6 +191,8 @@ export interface AcademyAdmission {
     gamble?: boolean;
     /** 這一局開隱藏事件（條件成立時悄悄加成並報喜）；缺值＝不開，實際還要 academy-hidden-events.json 的旗標開啟 */
     hiddenEvents?: boolean;
+    /** 這一局開奧義事件（條件成立時事件送奧義）；缺值＝不開，實際還要 academy-secret-grant-events.json 的旗標開啟 */
+    secretEvents?: boolean;
     /** 這一局開頓悟（訓練時低機率爆發，當次成長加倍）；缺值＝不開 */
     breakthrough?: boolean;
 }
@@ -254,6 +258,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         ...(admission.gamble ? { gambleBigWinCount: 0, gambleDoneIds: [], gambleSeasonsDrawn: [] } : {}),
         ...(admission.breakthrough ? { breakthroughCount: 0 } : {}),
         ...(admission.hiddenEvents ? { hiddenEventSeenIds: [], hiddenEventLast: null } : {}),
+        ...(admission.secretEvents ? { secretEventSeenIds: [], secretEventLast: null } : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
@@ -1142,6 +1147,7 @@ function applyTalentAwakenEffect(state: AcademyStateSnapshot, trainByStat: Parti
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     applyHiddenEvent(state);
+    applySecretEvent(state);
     // 期中考評與弱冠的回合以 JSON midtermGoal.turn／comingOfAgeTurn 為準
     const scheduled = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
     // 舊三學年制存檔已發生過的期中／弱冠不再重掛（PROG-2-11568）
@@ -1186,6 +1192,32 @@ function applyHiddenEvent(state: AcademyStateSnapshot): void {
     }
     state.hiddenEventSeenIds = [...state.hiddenEventSeenIds, event.id];
     state.hiddenEventLast = { id: event.id, turn: state.currentTurn };
+}
+
+/**
+ * 奧義事件：每回合結算時比對條件，成立就把奧義加進已學戰法（奧義只能由事件取得）並留下 secretEventLast 供畫面報喜。
+ * 不掛打斷點；這局沒開或設定旗標關閉時什麼都不做。
+ */
+function applySecretEvent(state: AcademyStateSnapshot): void {
+    if (state.secretEventSeenIds === undefined) return;
+    const meets = Object.values(state.rivalRecords ?? {}).reduce((sum, r) => sum + (r.meetCount ?? 0), 0);
+    const hit = findSecretRoute({
+        ctx: {
+            origin: state.childOrigin ?? undefined,
+            stats: state.stats,
+            round: state.currentTurn,
+            rivalLosses: Math.max(0, meets - (state.rivalWinTurns?.length ?? 0)),
+            outingCount: state.outingUsedSeasons?.length ?? 0,
+        },
+        learned: state.learnedTactics,
+        seenIds: state.secretEventSeenIds,
+        secretIds: ACADEMY_TACTIC_TIER_TABLE.secretTacticIds,
+        slotCap: ACADEMY_TACTIC_SLOTS,
+    });
+    if (!hit) return;
+    state.learnedTactics = hit.learnedAfter;
+    state.secretEventSeenIds = [...state.secretEventSeenIds, hit.def.id];
+    state.secretEventLast = { id: hit.def.id, turn: state.currentTurn };
 }
 
 /** 賭一把的抽選回合：季首 + 2（回合 3、12、21、30）；不撞季事件（+4）、校內事件（+6）與期中、弱冠 */

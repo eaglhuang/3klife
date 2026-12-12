@@ -24,6 +24,8 @@ import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHin
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
+import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
+import { tr } from '../world/anim/WorldMapI18n';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
@@ -1250,6 +1252,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reportMidtermResult(action, before.committed, next);
             this._reportGamble(next);
             this._reportHiddenEvent(next);
+            this._reportSecretEvent(next);
             this._reportBreakthrough(next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
@@ -1371,6 +1374,20 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastHiddenShown: string | null = null;
+
+    /** 奧義事件觸發：跳「事件名稱＋故事」；同一則只報一次 */
+    private _reportSecretEvent(next: Readonly<AcademyStateSnapshot>): void {
+        const hit = next.secretEventLast;
+        if (!hit) return;
+        const key = `${hit.id}@${hit.turn}`;
+        if (key === this._lastSecretShown) return;
+        this._lastSecretShown = key;
+        const def = SECRET_ROUTE_CONFIG.events.find((e) => e.id === hit.id);
+        if (!def) return;
+        this._deps.toast(`${tr(def.nameKey, def.nameZh)}\n${tr(def.textKey, def.textZh)}`);
+    }
+
+    private _lastSecretShown: string | null = null;
 
     /** 這回合訓練觸發頓悟：跳提示（依科目的台詞＋這次多拿的成長）；沒觸發不說 */
     private _reportBreakthrough(next: Readonly<AcademyStateSnapshot>): void {

@@ -423,6 +423,9 @@ export interface AcademyStateSnapshot {
     /** 隱藏事件：已觸發的事件 id（每則一局一次）與最近一次觸發（畫面報喜用）；缺值＝這局沒開 */
     hiddenEventSeenIds?: string[];
     hiddenEventLast?: { id: string; turn: number } | null;
+    /** 奧義事件：已觸發的事件 id（有這個欄位＝這一局開了奧義事件）與最近一次 */
+    secretEventSeenIds?: string[];
+    secretEventLast?: { id: string; turn: number } | null;
     /** 本局抽到過的校訓主題 id（去重）；缺值為空 */
     termThemeIds?: string[];
     /** 家學解鎖的課程偏向（入學時選，PROG-2 家學 PR C）；缺值為不偏向 */
