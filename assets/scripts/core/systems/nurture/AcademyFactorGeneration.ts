@@ -130,3 +130,13 @@ export function applyFactorGeneration(
     });
     return { factors, generations };
 }
+
+/** 存檔讀回世代表：只留「世代數為 2 以上整數」的項目；缺值、壞值回空表（讀取端視為第 1 代）。 */
+export function readFactorGenerationMap(raw: unknown): Record<string, number> {
+    const out: Record<string, number> = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof v === 'number' && Number.isSafeInteger(v) && v >= 2) out[id] = v;
+    }
+    return out;
+}
