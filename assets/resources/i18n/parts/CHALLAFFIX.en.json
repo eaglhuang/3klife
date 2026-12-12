@@ -1,0 +1,21 @@
+{
+  "ui.academy.challenge.iron_marathon.name": "Iron Run",
+  "ui.academy.challenge.iron_marathon.desc": "Fatigue builds 30% faster. Run anyway.",
+  "ui.academy.challenge.title.iron_marathon": "Ironman",
+  "ui.academy.challenge.lone_wolf.name": "Lone Wolf",
+  "ui.academy.challenge.lone_wolf.desc": "No support cards. Pals wave from the gate.",
+  "ui.academy.challenge.title.lone_wolf": "Loner",
+  "ui.academy.challenge.glass_body.name": "Fragile",
+  "ui.academy.challenge.glass_body.desc": "Injury +40%, growth +10%. Just glue it.",
+  "ui.academy.challenge.title.glass_body": "Fragile",
+  "ui.academy.challenge.slow_starter.name": "Slow Burn",
+  "ui.academy.challenge.slow_starter.desc": "Growth -25%. Tortoises finish too, slowly.",
+  "ui.academy.challenge.title.slow_starter": "Late Bloom",
+  "ui.academy.challenge.tightrope.name": "Tightrope",
+  "ui.academy.challenge.tightrope.desc": "Gamble -20%, injury +15%. Be brave.",
+  "ui.academy.challenge.title.tightrope": "Tightrope",
+  "ui.academy.challenge.insomnia.name": "Insomnia",
+  "ui.academy.challenge.insomnia.desc": "Rest recovery -30%. Staring at the ceiling.",
+  "ui.academy.challenge.title.insomnia": "Night Owl",
+  "ui.academy.challenge.title.full_set": "All Clear"
+}
