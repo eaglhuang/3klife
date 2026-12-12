@@ -4,7 +4,7 @@
  * 鎖住：第 2 回合才到、只到一次、挑路分散到我方最少的路、全滅算休養。
  */
 import { TestSuite, assert } from './TestRunner';
-import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes } from '../assets/scripts/core/systems/diplomacy/AllyAidArrival';
+import { allyLaneScore, pickLaneByScore, allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes } from '../assets/scripts/core/systems/diplomacy/AllyAidArrival';
 
 export function createAllyAidArrivalSuite(): TestSuite {
     const suite = new TestSuite('AllyAidArrival (盟軍援軍戰場到場 PROG-2-12167)');
@@ -34,6 +34,26 @@ export function createAllyAidArrivalSuite(): TestSuite {
         assert.equals('intact', allyAidStatusFromUnits(false, 0));
         assert.equals('intact', allyAidStatusFromUnits(true, 2));
         assert.equals('defeated', allyAidStatusFromUnits(true, 0));
+    });
+
+    suite.test('定案數值：強度不打折、第 2 回合、挑路依 §5.11（使用者 12/12 本人確認）', () => {
+        assert.isFalse(tuning.militia, '不打折');
+        assert.equals(2, tuning.arrivalTurn);
+        assert.equals('laneScore', tuning.lanePick);
+        assert.equals(1.0, tuning.laneWeights.pressure);
+        assert.equals(0.8, tuning.laneWeights.gap);
+        assert.equals(0.6, tuning.laneWeights.danger);
+    });
+
+    suite.test('§5.11 算分：好戰愛壓力路、謹慎躲危險路、同分取中路', () => {
+        const w = tuning.laneWeights;
+        const hot = { pressure: 1, gap: 0, danger: 0 }, cold = { pressure: 0, gap: 0, danger: 0 };
+        assert.isTrue(allyLaneScore(hot, { aggression: 90 }, w) > allyLaneScore(hot, { aggression: 10 }, w));
+        const risky = { pressure: 0, gap: 0, danger: 1 };
+        assert.isTrue(allyLaneScore(risky, { caution: 90 }, w) < allyLaneScore(risky, { caution: 10 }, w));
+        assert.equals(2, pickLaneByScore([0, 1, 2, 3, 4], [cold, cold, cold, cold, cold], {}, w, 5)!, '全同分取中路');
+        assert.equals(0, pickLaneByScore([0, 1, 2], [hot, cold, cold], { aggression: 80 }, w, 3)!);
+        assert.isTrue(pickLaneByScore([], [], {}, w, 5) === null);
     });
 
     return suite;
