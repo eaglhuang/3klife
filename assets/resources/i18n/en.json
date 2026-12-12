@@ -1533,6 +1533,7 @@
   "ui.academy.flow.sess.mood.VERY_LOW": "Awful",
   "ui.academy.flow.sess.stat": "{0} {1}",
   "ui.academy.flow.sess.train": "Train {0}",
+  "ui.academy.flow.sess.aptitude": "Aptitude {0}",
   "ui.academy.flow.sess.rest": "Rest (energy +{0}–{1})",
   "ui.academy.flow.sess.mentors": "Mentors: {0}",
   "ui.academy.flow.sess.mentor_entry": "{0} bond {1}/{2}",
