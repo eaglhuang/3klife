@@ -13,7 +13,6 @@ export interface BattleCombatPhaseContext {
   buildAttackAction(unit: TroopUnit, options?: { ignoreDeadOccupants?: boolean }): BattleCombatAction | null;
   damageEnemyGeneral(attacker: TroopUnit, svc: ReturnType<typeof services>): void;
   resolveCombat(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void;
-  advanceAfterKill(attacker: TroopUnit, svc: ReturnType<typeof services>): void;
   resolveActionResetAfterAttack(attacker: TroopUnit, didKill: boolean, actions: BattleCombatAction[]): void;
   onGeneralUnitKilled(faction: Faction, svc: ReturnType<typeof services>): void;
   onUnitKilled(unit: TroopUnit, killer: TroopUnit | null, svc: ReturnType<typeof services>): void;
