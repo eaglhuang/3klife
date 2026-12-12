@@ -3,7 +3,6 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { Graphics, Node, Texture2D, UITransform } from 'cc';
-import { AcademyTrainFxLayer } from '../assets/scripts/ui/core/AcademyTrainFxLayer';
 import type { TrainFxScript } from '../assets/scripts/ui/core/AcademyStageView';
 
 function script(tier: TrainFxScript['tier']): TrainFxScript {
@@ -47,6 +46,9 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
             const node = new Node('fx');
             node.addComponent(UITransform);
             parent.addChild(node);
+            // require 而非 import：不把層級元件拉進測試用 tsc（mock cc 型別缺 Sprite.node 等欄位）
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            const { AcademyTrainFxLayer } = require('../assets/scripts/ui/core/AcademyTrainFxLayer') as { AcademyTrainFxLayer: new () => { node: Node; play(s: TrainFxScript, t: Node | null): void } };
             const layer = new AcademyTrainFxLayer();
             layer.node = node;
             // 一般跳字：Dim 透明度 40*fadeOut，durationSec 很長時中段 fadeOut=1 → 數值固定
