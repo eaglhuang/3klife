@@ -53,14 +53,23 @@ export function applyAptitudeGain(gain: number, aptitude: AcademyAptitude | unde
 }
 
 /**
- * 總倍率封頂：適性疊上其他倍率後，成長不超過 baseGain（未乘適性前）的 maxTotalPct%。
- * 適性倍率不高於 100 或缺封頂值時原值回傳，所以不會動到沒有適性加成的路徑。
+ * 總倍率封頂的上限值：成長不超過 baseGain（未乘適性前）的 maxTotalPct%。
+ * 旗標關閉、快照沒有適性資料（舊存檔）或缺封頂值時回 Infinity（不封頂）。
+ * 適性 B/C/D 也一律封頂（不分等級），避免低適性維度疊倍率後反而比 S 高。
  */
-export function capAptitudeTotalGain(finalGain: number, baseGain: number, aptitude: AcademyAptitude | undefined, stat: AcademyStatKey): number {
-    if (!isAcademyAptitudeEnabled() || aptitudePctFor(aptitude, stat) <= NEUTRAL_PCT) return finalGain;
+export function aptitudeGainCeiling(baseGain: number, aptitude: AcademyAptitude | undefined): number {
+    if (!isAcademyAptitudeEnabled() || !aptitude) return Number.POSITIVE_INFINITY;
     const cap = RULES.maxTotalPct;
-    if (typeof cap !== 'number' || !Number.isFinite(cap) || cap <= 0) return finalGain;
-    return Math.min(finalGain, Math.floor((baseGain * cap) / 100));
+    if (typeof cap !== 'number' || !Number.isFinite(cap) || cap <= 0) return Number.POSITIVE_INFINITY;
+    return Math.floor((baseGain * cap) / 100);
+}
+
+/**
+ * 總倍率封頂：適性疊上其他倍率（學堂、夏訓、傷病、彩圈、頓悟、校訓）後，成長不超過 baseGain 的 maxTotalPct%。
+ * 沒有適性資料或缺封頂值時原值回傳。封頂只管訓練成功路徑；外出與季事件是固定 delta，不封頂。
+ */
+export function capAptitudeTotalGain(finalGain: number, baseGain: number, aptitude: AcademyAptitude | undefined, _stat?: AcademyStatKey): number {
+    return Math.min(finalGain, aptitudeGainCeiling(baseGain, aptitude));
 }
 
 function hashSeed(text: string): number {

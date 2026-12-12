@@ -249,86 +249,72 @@
         "ma-chao"
       ]
     },
-  {
-    "id": "mount_zhaoye",
-    "name": "照夜玉獅子",
-    "bonus": {
-      "moveSpeedMul": 0.1
+    {
+      "id": "mount_zhaoye",
+      "name": "照夜玉獅子",
+      "bonus": {
+        "moveSpeedMul": 0.1
+      },
+      "ultimate": "zhaoye_lion_roar",
+      "obtain": [
+        "event"
+      ],
+      "note": "月夜獵馬任務",
+      "historicalRiders": []
     },
-    "ultimate": "zhaoye_lion_roar",
-    "obtain": [
-      "event"
-    ],
-    "note": "月夜獵馬任務",
-    "historicalRiders": []
-  },
-  {
-    "id": "mount_wuzhui",
-    "name": "烏騅",
-    "bonus": {
-      "chargeFirstHitDamageMul": 0.1
+    {
+      "id": "mount_wuzhui",
+      "name": "烏騅",
+      "bonus": {
+        "chargeFirstHitDamageMul": 0.1
+      },
+      "ultimate": "wuzhui_dark_charge",
+      "obtain": [
+        "event"
+      ],
+      "note": "楚地黑馬獵捕任務",
+      "historicalRiders": []
     },
-    "ultimate": "wuzhui_dark_charge",
-    "obtain": [
-      "event"
-    ],
-    "note": "楚地黑馬獵捕任務",
-    "historicalRiders": []
-  },
-  {
-    "id": "mount_ziyan",
-    "name": "紫燕",
-    "bonus": {
-      "dodgeChance": 0.05
+    {
+      "id": "mount_ziyan",
+      "name": "紫燕",
+      "bonus": {
+        "dodgeChance": 0.05
+      },
+      "ultimate": "ziyan_swallow",
+      "obtain": [
+        "event"
+      ],
+      "note": "市集傳聞任務",
+      "historicalRiders": []
     },
-    "ultimate": "ziyan_swallow",
-    "obtain": [
-      "event"
-    ],
-    "note": "市集傳聞任務",
-    "historicalRiders": []
-  },
-  {
-    "id": "mount_hanxue",
-    "name": "大宛汗血",
-    "bonus": {
-      "counterDamageMul": 0.15
+    {
+      "id": "mount_hanxue",
+      "name": "大宛汗血",
+      "bonus": {
+        "counterDamageMul": 0.15
+      },
+      "ultimate": "hanxue_sweat_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "西域商隊護送任務",
+      "historicalRiders": []
     },
-    "ultimate": "hanxue_sweat_gallop",
-    "obtain": [
-      "event"
-    ],
-    "note": "西域商隊護送任務",
-    "historicalRiders": []
-  },
-  {
-    "id": "mount_feiyun",
-    "name": "浮雲",
-    "bonus": {
-      "surviveLethalOncePerBattle": true,
-      "invulnSecAfterSurvive": 1
+    {
+      "id": "mount_taxue",
+      "name": "踏雪",
+      "bonus": {
+        "moveSpeedMul": 0.06,
+        "dodgeChance": 0.06
+      },
+      "ultimate": "taxue_snow_step",
+      "obtain": [
+        "event"
+      ],
+      "note": "雪原追蹤任務",
+      "historicalRiders": []
     },
-    "ultimate": "feiyun_drift",
-    "obtain": [
-      "event"
-    ],
-    "note": "山脊雲霧任務",
-    "historicalRiders": []
-  },
-  {
-    "id": "mount_taxue",
-    "name": "踏雪",
-    "bonus": {
-      "moveSpeedMul": 0.06,
-      "dodgeChance": 0.06
-    },
-    "ultimate": "taxue_snow_step",
-    "obtain": [
-      "event"
-    ],
-    "note": "雪原追蹤任務",
-    "historicalRiders": []
-  },
     {
       "id": "mount_chiji",
       "name": "赤驥",
@@ -1015,6 +1001,305 @@
       ],
       "note": "吐蕃・河曲草原（地方名種）；難度 1",
       "historicalRiders": []
+    },
+    {
+      "id": "mount_yaoniao",
+      "name": "騕褭",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "yaoniao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_feihuang",
+      "name": "飛黃",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "feihuang_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_chidian",
+      "name": "赤電",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "chidian_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_juechen",
+      "name": "絕塵",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "juechen_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_yibiao",
+      "name": "逸驃",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "yibiao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_babailibo",
+      "name": "八百里駮",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "babailibo_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_baimasi",
+      "name": "白馬寺白馬",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "baimasi_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_gongsunzan",
+      "name": "公孫瓚白馬",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "gongsunzan_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_chihuajiu",
+      "name": "赤花鷲",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "chihuajiu_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_xuedianyiao",
+      "name": "雪點鵰",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "xuedianyiao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_zizaibiao",
+      "name": "自在驃",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "zizaibiao_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_bailongma",
+      "name": "白龍馬",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "bailongma_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_guoxia",
+      "name": "果下馬",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "guoxia_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_wuhuan",
+      "name": "烏桓良馬",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "wuhuan_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_bucephalus",
+      "name": "布塞法拉斯",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "bucephalus_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_nisean",
+      "name": "尼薩馬",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "nisean_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_shabdiz",
+      "name": "沙卜迪茲",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "shabdiz_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_duldul",
+      "name": "杜勒杜勒",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "duldul_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_sanguohei",
+      "name": "三國黑",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "sanguohei_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_heiyun",
+      "name": "黑雲",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "heiyun_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_fangshengyuebai",
+      "name": "放生月毛",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "fangshengyuebai_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_taifuhei",
+      "name": "太夫黑",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "taifuhei_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
+    },
+    {
+      "id": "mount_marengo",
+      "name": "馬倫哥",
+      "bonus": {
+        "moveSpeedMul": 0.08
+      },
+      "ultimate": "marengo_gallop",
+      "obtain": [
+        "event"
+      ],
+      "note": "事件任務取得（暫定）",
+      "historicalRiders": []
     }
   ],
   "famousMountRules": {
@@ -1101,8 +1386,12 @@
     "lifespan": {
       "unit": "season",
       "ageStartsAt": "馬匹實體建立（配種出生、將階授馬、收服）時歸零",
-      "normal": { "lifespanSeasons": 20 },
-      "famous": { "lifespanSeasons": 32 },
+      "normal": {
+        "lifespanSeasons": 20
+      },
+      "famous": {
+        "lifespanSeasons": 32
+      },
       "oldAgeFraction": 0.25,
       "oldAgeNote": "老年起始年齡 = 壽命 ×(1 − 0.25)：一般馬第 15 季、名駒第 24 季",
       "oldAgeRules": {
@@ -1113,7 +1402,11 @@
       "oldAgeDecay": {
         "perSeasonMul": 0.96,
         "floorMul": 0.6,
-        "applyTo": ["moveSpeedBonus", "stamina", "famousBonus"],
+        "applyTo": [
+          "moveSpeedBonus",
+          "stamina",
+          "famousBonus"
+        ],
         "note": "每老年季乘算遞減，下限 0.6；不影響騎者個人加成與整隊加成"
       },
       "sortieMinAgeSeasons": 4,
