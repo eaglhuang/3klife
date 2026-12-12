@@ -89,5 +89,29 @@ export function createAcademyRivalSuite(): TestSuite {
         for (const k of keys) assert.equals(keys[0], k, '鍵集合一致');
     });
 
+    suite.test('每位勁敵台詞池：勝 4、落 4、平 2，鍵四語齊全且不重複', () => {
+        const parts = LOCALES.map(loadPart);
+        const seen = new Set<string>();
+        for (const s of SCHOOLS) {
+            const pools = getAcademyRival(s)!.linePools;
+            assert.isTrue(!!pools, `${s} 有台詞池`);
+            assert.equals(4, pools!.win.length, `${s} 勝利 4 句`);
+            assert.equals(4, pools!.lose.length, `${s} 落敗 4 句`);
+            assert.equals(2, pools!.draw.length, `${s} 平手 2 句`);
+            for (const outcome of ['win', 'lose', 'draw'] as const) {
+                for (const key of pools![outcome]) {
+                    assert.isTrue(!seen.has(key), `${key} 不重複`);
+                    seen.add(key);
+                    for (let i = 0; i < parts.length; i++) {
+                        const text = parts[i][key];
+                        assert.isTrue(typeof text === 'string' && text.length > 0, `${LOCALES[i]} 缺 ${key}`);
+                        assert.isTrue(!/AI|系統|系统/.test(text), `${key} 不出現 AI／系統`);
+                    }
+                }
+            }
+        }
+        assert.equals(5 * 10, seen.size, '共 50 句');
+    });
+
     return suite;
 }
