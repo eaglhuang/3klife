@@ -30,6 +30,8 @@ export interface AllyLaneFacts {
     /** 該路出現敵方主將（或相剋兵種）的程度 */
     readonly danger: number;
 }
+/** 戰後結算要用的盟軍識別（邀請成功、開戰 commit 後由入口參數帶進戰場） */
+export interface AllyAidRef { readonly battleId: string; readonly nationId: string; readonly generalId: string; readonly enemyNationId?: string }
 export interface AllyPersona { readonly aggression?: number; readonly honor?: number; readonly caution?: number }
 
 /** §5.11 laneScore；個性缺值取 50 */

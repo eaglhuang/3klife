@@ -100,7 +100,7 @@ export class BattleSceneFlow {
       enemyScale?.difficulty.difficultyBonus ?? 0,
     );
     // 盟軍援軍（PROG-2-12169）：initBattle 會清掉，再戰要補回
-    if (battleParams?.allyAid && !battleParams.tutorial) ctrl.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType });
+    if (battleParams?.allyAid && !battleParams.tutorial) ctrl.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
     // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
     ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
     if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
