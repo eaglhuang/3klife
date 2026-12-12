@@ -160,6 +160,44 @@ export function createBattleAudioPoolSuite(): TestSuite {
         assert.equals(DEFAULT_BATTLE_BGM.startLengthSec, c.startLengthSec);
     });
 
+    suite.test('BGM 奧義壓低：放招時降到原音量×duckScale，holdSec 後恢復；換曲取消；未開始或無 setVolume 不動', () => {
+        const vols: { v: number; fade: number }[] = [];
+        const timers: { fn: () => void; ms: number; cleared: boolean }[] = [];
+        const port: BgmPort = {
+            hasClip: () => true,
+            crossfadeTo: () => { /* 略 */ },
+            fadeOut: () => { /* 略 */ },
+            stop: () => { /* 略 */ },
+            setVolume: (v, fade) => { vols.push({ v, fade }); },
+        };
+        const ctl = new BattleBgmController(port, {
+            set: (fn, ms) => { const t = { fn, ms, cleared: false }; timers.push(t); return t; },
+            clear: (h) => { (h as { cleared: boolean }).cleared = true; },
+        }, () => DEFAULT_BATTLE_BGM);
+        ctl.duck(); // idle 不動
+        assert.equals(0, vols.length);
+        ctl.startBattle();
+        ctl.duck();
+        assert.equals(1, ctl.duckCount);
+        assert.isTrue(Math.abs(vols[0].v - DEFAULT_BATTLE_BGM.volume.start * DEFAULT_BATTLE_BGM.duckScale) < 1e-9, '壓到原音量×duckScale');
+        assert.equals(DEFAULT_BATTLE_BGM.duckFadeSec, vols[0].fade);
+        const restore = timers[timers.length - 1];
+        assert.equals(DEFAULT_BATTLE_BGM.duckHoldSec * 1000, restore.ms, '維持 holdSec 後排程恢復');
+        restore.fn();
+        assert.equals(DEFAULT_BATTLE_BGM.volume.start, vols[1].v, '恢復原音量');
+        ctl.duck(1);
+        const pending = timers[timers.length - 1];
+        const before = vols.length;
+        ctl.setResult('player-win'); // 換曲會取消待恢復的壓低
+        assert.isTrue(pending.cleared, '換曲取消待恢復排程');
+        assert.equals(before, vols.length, '換曲後不再回寫舊音量');
+        const noVol = new BattleBgmController({ ...port, setVolume: undefined }, {
+            set: () => null, clear: () => { /* 略 */ },
+        }, () => DEFAULT_BATTLE_BGM);
+        noVol.startBattle(); noVol.duck();
+        assert.equals(0, noVol.duckCount, '端口未實作 setVolume 時不壓低');
+    });
+
     suite.test('設定檔與音檔：battle-audio-layers.json 解析後與預設一致，所有引用的 clip 檔都存在（授權有登記）', () => {
         const root = path.resolve(__dirname, '..');
         const json = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/battle-audio-layers.json'), 'utf8'));

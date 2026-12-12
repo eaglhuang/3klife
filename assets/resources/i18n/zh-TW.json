@@ -4259,6 +4259,7 @@
   "ui.battle.terrain_tag.S": "極強",
   "ui.battle.terrain_tag.D": "極差",
   "ui.battle.kin_rescue.float": "生死相隨！",
+  "ui.battle.kin_combo.float": "連攜！",
   "ui.battle.kin_rescue.log": "{0}與{1}生死相隨，替其分攤 {2} 點傷害",
   "ui.battle.highlight.ascend.banner": "加封「{1}」",
   "ui.battle.highlight.ascend.float": "晉升！",

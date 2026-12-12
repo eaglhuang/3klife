@@ -29,6 +29,12 @@ export interface BattleBgmConfig {
   tenseLeadSec: number;
   /** 離開戰場／平手時的淡出秒數 */
   stopFadeSec: number;
+  /** 奧義（放招）時 BGM 壓低：音量乘此倍率（0~1） */
+  duckScale: number;
+  /** 壓低維持秒數，之後恢復原音量 */
+  duckHoldSec: number;
+  /** 壓低／恢復的淡變秒數 */
+  duckFadeSec: number;
 }
 
 export const DEFAULT_BATTLE_BGM: BattleBgmConfig = {
@@ -40,6 +46,9 @@ export const DEFAULT_BATTLE_BGM: BattleBgmConfig = {
   crossfadeSec: 1.5,
   tenseLeadSec: 1.5,
   stopFadeSec: 1.0,
+  duckScale: 0.4,
+  duckHoldSec: 2.5,
+  duckFadeSec: 0.2,
 };
 
 function unit(v: unknown, fallback: number): number {
@@ -67,6 +76,9 @@ export function parseBattleBgmConfig(raw: unknown): BattleBgmConfig {
     crossfadeSec: pos(src.crossfadeSec, d.crossfadeSec),
     tenseLeadSec: pos(src.tenseLeadSec, d.tenseLeadSec),
     stopFadeSec: pos(src.stopFadeSec, d.stopFadeSec),
+    duckScale: unit(src.duckScale, d.duckScale),
+    duckHoldSec: pos(src.duckHoldSec, d.duckHoldSec),
+    duckFadeSec: pos(src.duckFadeSec, d.duckFadeSec),
   };
 }
 
@@ -81,6 +93,8 @@ export interface BgmPort {
   fadeOut(sec: number): void;
   /** 立刻停止 */
   stop(): void;
+  /** 調整目前播放中的 BGM 音量（奧義壓低／恢復）；可選，未實作則不壓低 */
+  setVolume?(volume: number, fadeSec: number): void;
 }
 
 export interface BgmTimerPort {
@@ -95,6 +109,10 @@ export class BattleBgmController {
   /** 轉場紀錄（debug／證據用） */
   public readonly transitions: BgmTransition[] = [];
   private timer: unknown = null;
+  private duckTimer: unknown = null;
+  private baseVolume = 0;
+  /** 壓低次數（debug／驗證用） */
+  public duckCount = 0;
 
   constructor(private readonly port: BgmPort, private readonly timers: BgmTimerPort, private getConfig: () => BattleBgmConfig) {}
 
@@ -127,23 +145,48 @@ export class BattleBgmController {
   public stop(immediate = false): void {
     this.clearTimer();
     if (this.phase === 'idle') return;
+    this.clearDuckTimer();
     if (immediate) { this.port.stop(); this.phase = 'idle'; } else this.fadeOutAndIdle(this.getConfig().stopFadeSec);
   }
 
+  /**
+   * 奧義（放招）瞬間壓低 BGM：音量降到原值×duckScale，holdSec 秒後恢復。
+   * 沒在播（idle）或端口未實作 setVolume 時不動作；連續呼叫會重新計時。
+   */
+  public duck(holdSec?: number): void {
+    const cfg = this.getConfig();
+    if (!cfg.enabled || this.phase === 'idle' || !this.port.setVolume) return;
+    this.clearDuckTimer();
+    this.duckCount++;
+    this.port.setVolume(this.baseVolume * cfg.duckScale, cfg.duckFadeSec);
+    const hold = holdSec ?? cfg.duckHoldSec;
+    this.duckTimer = this.timers.set(() => {
+      this.duckTimer = null;
+      this.port.setVolume?.(this.baseVolume, cfg.duckFadeSec);
+    }, Math.max(0, hold) * 1000);
+  }
+
   private fadeOutAndIdle(sec: number): void {
+    this.clearDuckTimer();
     this.port.fadeOut(sec);
     this.phase = 'idle';
   }
 
   private enter(phase: BgmPhase, clip: string, volume: number, fadeSec: number, loop: boolean): boolean {
     if (!this.port.hasClip(clip)) return false; // 缺檔靜音略過，不崩
+    this.clearDuckTimer(); // 換曲時取消待恢復的壓低，新曲以新音量開始
     this.port.crossfadeTo(clip, { volume, fadeSec, loop });
     this.phase = phase;
+    this.baseVolume = volume;
     this.transitions.push({ phase, clip, volume, loop });
     return true;
   }
 
   private clearTimer(): void {
     if (this.timer !== null) { this.timers.clear(this.timer); this.timer = null; }
+  }
+
+  private clearDuckTimer(): void {
+    if (this.duckTimer !== null) { this.timers.clear(this.duckTimer); this.duckTimer = null; }
   }
 }
