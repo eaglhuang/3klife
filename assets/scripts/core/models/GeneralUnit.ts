@@ -328,6 +328,12 @@ export interface GeneralConfig {
   careerMarks?: Array<{ id: string; stars: 1 | 2 | 3 }>;
   /** 學府結業產出的藍／紅／綠因子（G09）；缺值為無 */
   academyGraduationFactors?: import('../systems/nurture/AcademyGraduationFactors').AcademyFactorRecord[];
+  /** 傳承因子世代表（`顏色:鍵` → 世代數）；結業結算寫入，下一代傳承時當來源世代；缺值＝第 1 代 */
+  academyFactorGenerations?: Record<string, number>;
+  /** 承姓傳承者 id／其出身／主傳承者出身；子嗣誕生時寫入，見 resolveHeirOrigin；缺值為舊檔 */
+  surnameFromId?: string;
+  surnameOriginId?: string;
+  primaryOriginId?: string;
   /** 家學點數與已結業次數（學府再入學家學層級，PROG-2-11901；舊檔缺欄位讀成零級） */
   houseLearning?: import('../systems/nurture/AcademyHouseLearning').HouseLearningState;
   /** 歷屆學府結業摘要，只留最近 maxHistory 屆（家學層級、課程偏向、榮譽稱號用） */

@@ -76,6 +76,7 @@ import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
+import { findHiddenEvents } from './AcademyHiddenEvent';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
@@ -181,6 +182,8 @@ export interface AcademyAdmission {
     termThemes?: boolean;
     /** 這一局開賭一把事件（每季至多一則，二選一）；缺值＝不開 */
     gamble?: boolean;
+    /** 這一局開隱藏事件（條件成立時悄悄加成並報喜）；缺值＝不開，實際還要 academy-hidden-events.json 的旗標開啟 */
+    hiddenEvents?: boolean;
     /** 這一局開頓悟（訓練時低機率爆發，當次成長加倍）；缺值＝不開 */
     breakthrough?: boolean;
 }
@@ -245,6 +248,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         ...(admission.termThemes ? termThemeFieldsFor(deriveInheritSeedHex(seed), admission.academyId, 0, []) : {}),
         ...(admission.gamble ? { gambleBigWinCount: 0, gambleDoneIds: [], gambleSeasonsDrawn: [] } : {}),
         ...(admission.breakthrough ? { breakthroughCount: 0 } : {}),
+        ...(admission.hiddenEvents ? { hiddenEventSeenIds: [], hiddenEventLast: null } : {}),
         schoolEventsDrawn: [],
         schoolEventPending: null,
         schoolEventDoneIds: [],
@@ -1128,6 +1132,7 @@ function applyTalentAwakenEffect(state: AcademyStateSnapshot, trainByStat: Parti
 }
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
+    applyHiddenEvent(state);
     // 期中考評與弱冠的回合以 JSON midtermGoal.turn／comingOfAgeTurn 為準
     const scheduled = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn);
     // 舊三學年制存檔已發生過的期中／弱冠不再重掛（PROG-2-11568）
@@ -1148,6 +1153,30 @@ function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicR
     if (gambleDue !== null && drawGambleEvent(state, gambleDue, rng)) return;
     state.pendingInterrupt = null;
     state.interruptOptions = [];
+}
+
+/**
+ * 隱藏事件（學府深度稽核第 2 項）：每回合結算時比對條件，成立就把第一則的五維加成寫進來，
+ * 記進已見清單並留下 hiddenEventLast 供畫面報喜；不掛打斷點。這局沒開或設定旗標關閉時什麼都不做。
+ * 勁敵落敗次數＝見過勁敵的總次數減去勝場；外出次數＝已外出的季數。
+ */
+function applyHiddenEvent(state: AcademyStateSnapshot): void {
+    if (state.hiddenEventSeenIds === undefined) return;
+    const meets = Object.values(state.rivalRecords ?? {}).reduce((sum, r) => sum + (r.meetCount ?? 0), 0);
+    const [event] = findHiddenEvents({
+        origin: state.childOrigin ?? undefined,
+        stats: state.stats,
+        round: state.currentTurn,
+        rivalLosses: Math.max(0, meets - (state.rivalWinTurns?.length ?? 0)),
+        outingCount: state.outingUsedSeasons?.length ?? 0,
+    }, state.hiddenEventSeenIds);
+    if (!event) return;
+    for (const key of ACADEMY_STAT_KEYS) {
+        const delta = event.statDelta[key] ?? 0;
+        if (delta !== 0) addAcademyStatCapped(state.stats, key, delta);
+    }
+    state.hiddenEventSeenIds = [...state.hiddenEventSeenIds, event.id];
+    state.hiddenEventLast = { id: event.id, turn: state.currentTurn };
 }
 
 /** 賭一把的抽選回合：季首 + 2（回合 3、12、21、30）；不撞季事件（+4）、校內事件（+6）與期中、弱冠 */
