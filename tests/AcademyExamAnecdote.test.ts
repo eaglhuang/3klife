@@ -2,7 +2,7 @@
  * AcademyExamAnecdote.test.ts — 學府考場趣聞（期中／期末結算隨機小插曲）純函式與資料檢查。
  *
  * 鎖住：
- *   1. 五間學府各 6 則；每則的鍵在 zh-TW、zh-CN、ja 三語分檔都有非空文字；沒有 en 分檔以外的新語系鍵漏譯。
+ *   1. 五間學府各 8 則；每則的鍵在 zh-TW、zh-CN、ja、en 四語分檔都有非空文字，分檔鍵數與趣聞數一致。
  *   2. 每間學府對 S／A／B／C 四個等級都至少有一則可挑。
  *   3. 同一 seed 結果固定；seed 遍歷時會用到池內每一則；未知學府回傳 null。
  *   4. 文字不含「AI」「系統」字樣，佔位符集合三語一致（此檔沒有變數，檢查無 {x}）。
@@ -21,7 +21,8 @@ const path = require('path') as typeof import('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const PARTS_DIR = path.join(ROOT, 'assets/resources/i18n/parts');
-const LOCALES = ['zh-TW', 'zh-CN', 'ja'] as const;
+const LOCALES = ['zh-TW', 'zh-CN', 'ja', 'en'] as const;
+const PER_SCHOOL = 8;
 const GRADES = ['S', 'A', 'B', 'C'];
 const SCHOOLS = ['ACAD_YINGCHUAN', 'ACAD_YOUZHOU', 'ACAD_JIANGDONG', 'ACAD_LUOYANG', 'ACAD_LONGZHONG'];
 
@@ -31,10 +32,10 @@ const loadParts = (locale: string): Record<string, string> =>
 export function createAcademyExamAnecdoteSuite(): TestSuite {
     const suite = new TestSuite('AcademyExamAnecdote');
 
-    suite.test('五間學府各 6 則，且鍵格式一致', () => {
+    suite.test('五間學府各 8 則，且鍵格式一致', () => {
         for (const school of SCHOOLS) {
             const list = ACADEMY_EXAM_ANECDOTE_DATA.schools[school]?.anecdotes ?? [];
-            assert.equals(6, list.length, `${school} 趣聞數`);
+            assert.equals(PER_SCHOOL, list.length, `${school} 趣聞數`);
             for (const entry of list) {
                 assert.isTrue(/^exam\.anecdote\.[a-z]+\.\d+$/.test(entry.key), `鍵格式 ${entry.key}`);
             }
@@ -61,7 +62,7 @@ export function createAcademyExamAnecdoteSuite(): TestSuite {
         }
     });
 
-    suite.test('三語分檔對每個鍵都有非空文字，且不含「AI」「系統」', () => {
+    suite.test('四語分檔對每個鍵都有非空文字，且不含「AI」「系統」', () => {
         const tables = LOCALES.map((l) => ({ locale: l, strings: loadParts(l) }));
         for (const school of SCHOOLS) {
             for (const entry of ACADEMY_EXAM_ANECDOTE_DATA.schools[school].anecdotes) {
@@ -72,7 +73,7 @@ export function createAcademyExamAnecdoteSuite(): TestSuite {
                 }
             }
         }
-        // 分檔不應有多餘的鍵（與資料一一對應）
+        // 分檔不應有多餘的鍵（與資料一一對應）；每間學府 PER_SCHOOL 則
         const expected = new Set<string>();
         for (const school of SCHOOLS) {
             for (const entry of ACADEMY_EXAM_ANECDOTE_DATA.schools[school].anecdotes) expected.add(entry.key);
