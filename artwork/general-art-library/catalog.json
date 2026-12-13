@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-11",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -1443,14 +1443,22 @@
             "note": "重建女性品質基準；藍色水系、雙扇與原角色識別保留。"
           },
           {
+            "version": "0004",
+            "file": "standing/xiao_qiao__小喬__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "2e66c9d07dc2b4480b41b63916896ba39f7f085c317f45827202fe67e4a848e3",
+            "canvas": "1024x1536 RGBA",
+            "note": "重畫退件候選：保留薄紗層次與水紋主題，衣裝採連貫大形並收斂飄帶；腰前摺扇由手掌環握扇柄，握點清楚。"
+          },
+          {
             "version": "0005",
             "file": "standing/xiao_qiao__小喬__standing_0005.png",
             "status": "review-pending",
-            "sha256": "ab991e210a16f0268e8f34b38f1a152ce89626a17a13fbd6f0dc40128de63316",
+            "sha256": "39e74f174de7c5e695b3cf560bb43556b98cbb31522f14aadce6489c22c698e7",
             "canvas": "1024x1536 RGBA",
-            "method": "Image-gen refinement of the selected standing candidate; original pose and character identity retained, existing water-wave brocade and gauze detail refined.",
-            "qc": "125px→250px→500px checked; full figure, twin fans, shoes and centered head retained; RGBA alpha present; mature adult proportions and naturally supported bust checked.",
-            "note": "依女性立繪標準補足成人比例、自然胸腰曲線與連貫水紋織錦層次；保持原核定髮型、表情、姿勢及雙扇，待 PM 審核。"
+            "method": "Redraw candidate from standing_0004 with transparent output; uniform 94% scale and centered safe margins.",
+            "qc": "125px preview checked: full hair ornaments, fans, and shoes remain in frame with alpha bounds x=30..969, y=46..1489.",
+            "note": "依 PM 裁定重繪側身站姿，閉口沉靜表情並降低塑膠膚感；薄紗、水藍服裝與雙扇保留。候選待審。"
           }
         ]
       },
@@ -1495,13 +1503,11 @@
             "version": "0004",
             "file": "battle/xiao_qiao__小喬__battle_0004.png",
             "status": "review-pending",
-            "sha256": "f6d4a6044c3e8790c0d0b8b5eba79354ddb3f9570f18541b686f3dc75c027d20",
+            "sha256": "efbbff2f8617a8f3dfd41eac52d16dcaa965a7155464bb1c92cc713fb2e97919",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "paired hand fans",
-            "sourceStanding": "standing/xiao_qiao__小喬__standing_0005.png",
-            "method": "Image-gen battle redraw guided by the selected battle pose and the revised standing candidate.",
-            "qc": "125px→250px→500px checked; both fans and grips visible, full-body action and transparent alpha retained; face, hair, outfit and palette coordinated with standing.",
-            "note": "保留既定雙扇舞戰動勢，依女性立繪標準補回成熟比例、胸甲承托與紗料／水紋層次；待 PM 審核。"
+            "sourceStanding": "standing/xiao_qiao__小喬__standing_0004.png",
+            "note": "與靜態立繪沿用同一臉、髮型及整合式水藍服裝；雙扇舞戰動勢清楚，薄紗層次與水紋刺繡細節提升，待審。"
           }
         ]
       },
@@ -1525,22 +1531,37 @@
             }
           },
           {
-            "version": "0003",
-            "file": "busts/xiao_qiao__小喬__bust_0003.png",
+            "version": "0002",
+            "file": "busts/xiao_qiao__小喬__bust_0002.png",
             "status": "review-pending",
-            "sha256": "3cfed727b6d73a86501d90992f33a13c5cd42cd17a81b4d6cfc4f31f3e4f1d0b",
+            "sha256": "4d1059386c1baa9a02fdcb7d0e73048221b8e4df2b2dc153b1a8c88f280d3f07",
             "canvas": "900x1000 RGBA",
-            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0005.png",
-            "sourceStandingSha256": "ab991e210a16f0268e8f34b38f1a152ce89626a17a13fbd6f0dc40128de63316",
+            "sourceStanding": "standing/xiao_qiao__小喬__standing_0004.png",
+            "method": "crop-only; uniform resize; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 300,
+              "y": 0,
+              "width": 423,
+              "height": 470
+            },
+            "note": "由同批靜態立繪直接裁切並等比縮放至完整胸部底線；腰帶與腹部不入框，臉髮完全一致。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/cai_yan__蔡琰__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "029f57481046a29bdcf2ceb782f95a4531d2897692b1ecfd52d07e6a3a340be6",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0004.png",
+            "sourceStandingSha256": "2e66c9d07dc2b4480b41b63916896ba39f7f085c317f45827202fe67e4a848e3",
+            "method": "Geometric crop from standing_0004 to upper thighs; uniform resize with transparent side padding; no redraw.",
             "cropBox": {
               "x": 160,
               "y": 0,
-              "width": 720,
-              "height": 800
+              "width": 700,
+              "height": 950
             },
-            "method": "Source-pixel crop from standing_0005 with a local alpha mask below the complete chest baseline; upper fan and gripping hand kept fully in frame; no face redraw.",
-            "qc": "125px→250px→500px checked; head centered within 3%; torso ends at chest baseline; upper fan and grip fully framed; same face and hairstyle pixels.",
-            "note": "依標準收至完整胸部底線，保留同批原圖臉髮及完整上方扇子握點；待 PM 審核。"
+            "note": "依 PM 審核將半身候選延伸至大腿上段；125px 縮圖確認頭、胸、腰與大腿皆在畫框內，待 PM 審核。"
           }
         ]
       },
@@ -1589,17 +1610,17 @@
             "version": "0005",
             "file": "avatars/xiao_qiao__小喬__avatar_0005.png",
             "status": "review-pending",
-            "sha256": "3d4ca6fad9b26169de68537542fb93ca2540e386247ab2aa241076102d5d16db",
+            "sha256": "124c227da30e4a1ea012c29d6c62ded4c7baaa6993528dd548db4e470c20555d",
             "canvas": "720x720 RGBA",
-            "method": "Crop-only from standing_0005; uniform scaling; no redraw or retouch.",
+            "method": "crop-only; uniform crop and resize; no redraw, rotation or retouch",
             "cropBox": {
-              "x": 380,
+              "x": 325,
               "y": 0,
-              "width": 390,
-              "height": 390
+              "width": 350,
+              "height": 350
             },
-            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0005.png",
-            "note": "由新版靜態立繪直接裁切；完整保留雙髮髻與頭部主髮型，頭部輪廓置中，下緣收於肩線，待 PM 審核。"
+            "note": "直接由同批靜態立繪裁切並等比縮放；保留完整雙髮髻與主髮型，臉部置中，下緣收在肩胸交界。",
+            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0004.png"
           }
         ]
       },
