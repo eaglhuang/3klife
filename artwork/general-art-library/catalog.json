@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-13",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -18,8 +18,8 @@
       "uid": "sun-shang-xiang",
       "name": "孫尚香",
       "standing": {
-        "activeVersion": "0007",
-        "status": "integrated",
+        "activeVersion": "0008",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -66,6 +66,18 @@
             "weapon": "phoenix recurved bow",
             "poseSelection": "F1 持弓穩站",
             "note": "依既有孫尚香身份重製；頭臉、髮型、服裝與鳳凰反曲弓作為四件組母圖，待 PM 審核。"
+          },
+          {
+            "version": "0008",
+            "file": "standing/sun_shang_xiang__孫尚香__standing_0008.png",
+            "status": "review-pending",
+            "sha256": "a5a68e394802590711cd35c33e01bfa41de413fe6d3a15e0dcd65f4f26e7f11d",
+            "canvas": "1024x1536 RGBA",
+            "palette": "phoenix red, warm ivory, deep jade, antique gold",
+            "weapon": "phoenix recurved bow",
+            "poseSelection": "F1 持弓穩站；軀幹側轉約20度，視線微微上揚",
+            "method": "imagegen redraw from standing_0007; uniform 94% scaling on 1024x1536 transparent canvas",
+            "note": "依PM審核調整靜態站姿側轉與微上視，沿用既有紅金甲、象牙白披袖、翡翠腰飾與鳳凰反曲弓；新增候選待審。"
           }
         ]
       },
@@ -232,7 +244,7 @@
         "activeVersion": "0008"
       },
       "bust": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "history": [
           {
@@ -249,6 +261,23 @@
               "y": 0,
               "height": 1000
             }
+          },
+          {
+            "version": "0002",
+            "file": "busts/sun_shang_xiang__孫尚香__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "853fdde4122109514eabfd05bc51937600996fc9f849a0741a53d90e29f87ee7",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0008.png",
+            "sourceStandingSha256": "a5a68e394802590711cd35c33e01bfa41de413fe6d3a15e0dcd65f4f26e7f11d",
+            "method": "crop-only; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 62,
+              "y": 0,
+              "width": 900,
+              "height": 1000
+            },
+            "note": "由新版站姿裁切至大腿的完整半身像；臉、服裝與弓均沿用原圖像素。"
           }
         ]
       }
