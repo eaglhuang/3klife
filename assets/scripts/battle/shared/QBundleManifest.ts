@@ -64,6 +64,13 @@ function point(v: unknown): QPoint | null {
   return Array.isArray(v) && v.length >= 2 && num(v[0]) !== null && num(v[1]) !== null ? [v[0] as number, v[1] as number] : null;
 }
 
+/** 由 id 推斷條目種類（只在 manifest 沒寫 kind 時用）。 */
+export function inferKindFromId(id: string): QEntryKind {
+  if (id.startsWith('soldier_')) return 'soldier';
+  if (id.startsWith('horse_') || id.includes('__horse_')) return 'horse';
+  return 'general';
+}
+
 /** 解析單一武將；沒有字串 id 回傳 null。 */
 export function normalizeGeneral(raw: unknown, issues: QManifestIssue[] = []): QManifestGeneral | null {
   if (!isObj(raw)) { issues.push({ generalId: null, field: 'generals[]', message: '不是物件，略過' }); return null; }
@@ -74,7 +81,8 @@ export function normalizeGeneral(raw: unknown, issues: QManifestIssue[] = []): Q
   const kindRaw = str(raw.kind);
   const kindKnown = (Q_ENTRY_KINDS as readonly string[]).includes(kindRaw ?? '') ? kindRaw as QEntryKind : null;
   if (kindRaw !== null && !kindKnown) warn('kind', `未知種類 ${JSON.stringify(kindRaw)}，依 id 推斷`);
-  const kind: QEntryKind = kindKnown ?? (id.startsWith('soldier_') ? 'soldier' : 'general');
+  // 無 kind 欄位時依 id 推斷：soldier_* → 小兵；horse_* 或 <武將>__horse_<skin>（如 ma_dai__horse_bay）→ 獨立馬；其餘武將。
+  const kind: QEntryKind = kindKnown ?? inferKindFromId(id);
 
   const st = str(raw.status);
   const status: QStatus | null = st === 'PASS' || st === 'REVIEW' || st === 'DRAFT' ? st : null;
