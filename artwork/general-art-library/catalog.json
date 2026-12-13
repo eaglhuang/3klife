@@ -2540,7 +2540,7 @@
       "uid": "ma-yun-lu",
       "name": "馬雲騄",
       "standing": {
-        "activeVersion": "0003",
+        "activeVersion": "0004",
         "status": "review-pending",
         "history": [
           {
@@ -2565,6 +2565,17 @@
             "weaponClass": "long-polearm",
             "sourceBustFile": "busts/ma_yun_lu__馬雲騄__bust_0001.png",
             "note": "Revised costume panel reduces the high slit with a restrained sheer ivory underlayer; face, hair, armor, pose, and straight polearm are preserved. Transparent background."
+          },
+          {
+            "version": "0004",
+            "file": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "method": "Redrawn full-body candidate; alpha fringe cleaned with a foreground mask and 94% uniform scale with transparent margins.",
+            "qc": "125px and 250px previews checked: no exposed thigh; full polearm, head ornament, skirt panels, greaves and boots remain in frame; transparent corners.",
+            "note": "依總 PM 裁定覆蓋高衩：新增分層長下襬、護腿甲、薄紗與鏈飾；角色可見膚色限臉頸、雙手與胸口 V 領。服裝版本候選待 PM 審核。"
           }
         ]
       },
