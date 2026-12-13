@@ -22,6 +22,7 @@ import { DEFAULT_LIFE_SKILLS, LifeSkillBook } from './LifeSkills';
 const LIFE_SKILL_IDS: string[] = DEFAULT_LIFE_SKILLS.skills.map(s => s.id);
 import { makeRng, pickWeighted } from './LifeSeedRng';
 import { emptyPracticeQuota, normalizePracticeQuota, PRACTICE_QUOTA_SAVE_KEY, type PracticeQuotaState } from './LifeSkillPracticeQuota';
+import { emptyTeaBrewState, normalizeTeaBrewState, TEA_BREW_SAVE_KEY, type TeaBrewSaveState } from './LifeTeaBrewSave';
 
 export type WorkQuality = 'rough' | 'good' | 'fine' | 'heirloom';
 export type AffixRarity = 'common' | 'rare' | 'legend';
@@ -444,16 +445,18 @@ function addExpRecords(into: Record<string, number>, from: Record<string, unknow
     }
 }
 
-export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot; quota: PracticeQuotaState } {
+export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot; quota: PracticeQuotaState; teaBrew: TeaBrewSaveState } {
     const exp: Record<string, Record<string, number>> = {};
     // 舊 ID（生活層 id）的經驗是「起始種子之上的額外練習」；正式 id 的存檔則是絕對值
     const legacyExp: Record<string, Record<string, number>> = {};
     let works: LifeWorksSnapshot | undefined;
     let quota: PracticeQuotaState = emptyPracticeQuota();
+    let teaBrew: TeaBrewSaveState = emptyTeaBrewState();
     if (saved) {
         for (const k of Object.keys(saved)) {
             if (k === LIFE_WORKS_SAVE_KEY) works = saved[k] as LifeWorksSnapshot;
             else if (k === PRACTICE_QUOTA_SAVE_KEY) quota = normalizePracticeQuota(saved[k]);
+            else if (k === TEA_BREW_SAVE_KEY) teaBrew = normalizeTeaBrewState(saved[k]);
             else {
                 const key = realGeneralKeyOf(k);
                 if (key === k) {
@@ -486,13 +489,14 @@ export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<strin
         counts[key] = (counts[key] ?? 0) + v;
     }
     quota = { season: quota.season, counts };
-    return { exp, works, quota };
+    return { exp, works, quota, teaBrew };
 }
 
 /** 回傳 undefined＝兩邊都空，存檔省略此欄位。quota 為本季練習次數（PROG-2-10555），空則不寫。 */
-export function mergeLifeSkillsSave(exp: Record<string, Record<string, number>>, works: LifeWorksLedger, quota?: PracticeQuotaState): LifeSkillsSave | undefined {
+export function mergeLifeSkillsSave(exp: Record<string, Record<string, number>>, works: LifeWorksLedger, quota?: PracticeQuotaState, teaBrew?: TeaBrewSaveState): LifeSkillsSave | undefined {
     const out: LifeSkillsSave = { ...exp };
     if (!works.isEmpty()) out[LIFE_WORKS_SAVE_KEY] = works.snapshot();
     if (quota && Object.keys(quota.counts).length > 0) out[PRACTICE_QUOTA_SAVE_KEY] = quota as unknown as Record<string, number>;
+    if (teaBrew && teaBrew.brewed > 0) out[TEA_BREW_SAVE_KEY] = teaBrew as unknown as Record<string, number>;
     return Object.keys(out).length > 0 ? out : undefined;
 }
