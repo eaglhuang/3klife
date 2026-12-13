@@ -36,6 +36,8 @@ export interface QManifestGeneral {
   slots: Record<string, string | null>;
   clips: QClipMap;
   mounted: boolean;
+  /** 騎乘用獨立馬條目的 id（kind=horse）；沒寫為 null。只給 QHorseWire 組裝用。 */
+  horse: string | null;
   known_issues: string[];
 }
 
@@ -104,6 +106,7 @@ export function normalizeGeneral(raw: unknown, issues: QManifestIssue[] = []): Q
     anchors: { foot: point(anchorsRaw.foot), grip: point(anchorsRaw.grip), mount_seat: point(anchorsRaw.mount_seat) },
     slots, clips,
     mounted: raw.mounted === true,
+    horse: str(raw.horse),
     known_issues: strList(raw.known_issues),
   };
 }

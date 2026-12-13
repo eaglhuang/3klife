@@ -64,6 +64,8 @@ export interface QGeneralEntry {
   /** 8 個動作的解析結果（含降級）。 */
   resolvedClips: Record<QClipKey, QResolvedClip>;
   mounted: boolean;
+  /** 對應的獨立馬條目 id（manifest.horse）；沒有為 null。 */
+  horseId: string | null;
   knownIssues: string[];
   /** 非致命提醒（clip 降級、缺 1H、REVIEW 狀態…）。 */
   warnings: string[];
@@ -113,7 +115,7 @@ export function buildEntry(g: QManifestGeneral, config: QBundleConfig): QGeneral
     backSkin: g.skins.includes('view_back') ? 'view_back' : null,
     rideable,
     slots: g.slots, lighting: lightingBindingOf(g.slots, rideable),
-    clips: g.clips, resolvedClips, mounted: g.mounted, knownIssues: g.known_issues, warnings,
+    clips: g.clips, resolvedClips, mounted: g.mounted, horseId: g.horse, knownIssues: g.known_issues, warnings,
   };
 }
 
