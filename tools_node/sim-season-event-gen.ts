@@ -62,6 +62,8 @@ if (require.main === module) {
     const seeds = arg('seeds', '1,2,3').split(',').map(Number);
     const years = Number(arg('years', '10'));
     const params = normalizeGenParams(readJson('season-event-gen.provisional.json'));
+    const pyArg = process.argv.find((a) => a.startsWith('--protectionYears='));
+    if (pyArg) params.protection.years = Number(pyArg.split('=')[1]); // 對照用：不套新手保護時傳 0
     const w = loadStartOwners();
     const start = computeStrength(w.cities, w.cityNation, params);
     console.log('開局強度', JSON.stringify(start));
@@ -72,6 +74,8 @@ if (require.main === module) {
             console.log(`\n### 種子 ${seed}\n\n| 年 | 易主 | 結盟 | 叛變 | 最大勢力（城數） | 存活勢力 |\n|---|---|---|---|---|---|`);
             r.years.forEach((y) => console.log(`| ${y.year} | ${y.captured} | ${y.alliances} | ${y.defections} | ${y.maxNation}（${y.maxCities}） | ${y.alive} |`));
             console.log(`\n- 總計：易主 ${r.totals.captured}、結盟 ${r.totals.alliances}、叛變 ${r.totals.defections}`);
+            const early = r.eliminated.filter((e) => e.season < 12);
+            console.log(`- 第 3 年末存活檢查：${early.length === 0 ? '全部勢力都活過第 3 年' : '第 3 年內滅亡 ' + early.map((e) => e.nation).join('、')}`);
             console.log(`- 滅亡：${r.eliminated.length ? r.eliminated.map((e) => `${e.nation}（第${Math.floor(e.season / 4) + 1}年${['春', '夏', '秋', '冬'][e.season % 4]}）`).join('、') : '無'}`);
             console.log(`- 終局城數：${Object.keys(r.final).sort((a, b) => r.final[b] - r.final[a]).map((n) => `${n} ${r.final[n]}`).join('、')}`);
             return;

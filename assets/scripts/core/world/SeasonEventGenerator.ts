@@ -37,6 +37,8 @@ export interface SeasonEventGenParams {
     attack: { minRatio: number; ratioCap: number; pBase: number; defenseMult: Record<string, number>; maxPerNationPerSeason: number; maxPerSeason: number; recentLossCooldownSeasons: number; hegemonyStartShare: number; hegemonyMinMult: number; hegemonyFullShare: number; lastStandCities: number; lastStandMult: number };
     alliance: { pBase: number; pThreatened: number; threatRatio: number; recentLossWindowSeasons: number; durationSeasons: number; maxPerSeason: number };
     defection: { pBase: number; pPerOwnerLossThisSeason: number; pWeakOwner: number; weakOwnerStrength: number; maxPerSeason: number };
+    /** 新手保護：前 years 年內，持城數 ≤ minCities 的勢力不再被攻下或叛走城（years=0 關閉） */
+    protection: { years: number; minCities: number };
     grade: { captureCapital: ShowGrade; captureFamous: ShowGrade; capture: ShowGrade; alliance: ShowGrade; defection: ShowGrade };
 }
 
@@ -90,7 +92,7 @@ export function normalizeGenParams(raw: unknown): SeasonEventGenParams {
     };
     const arr4 = (v: unknown): number[] => (Array.isArray(v) && v.length === 4 ? v.map((x) => num(x, 1)) : [1, 1, 1, 1]);
     const g = (v: unknown, d: ShowGrade): ShowGrade => (typeof v === 'string' && GRADES.indexOf(v) >= 0 ? v as ShowGrade : d);
-    const st = r.strength ?? {}, sm = r.seasonMult ?? {}, at = r.attack ?? {}, al = r.alliance ?? {}, de = r.defection ?? {}, gr = r.grade ?? {};
+    const pr = r.protection ?? {}, st = r.strength ?? {}, sm = r.seasonMult ?? {}, at = r.attack ?? {}, al = r.alliance ?? {}, de = r.defection ?? {}, gr = r.grade ?? {};
     return {
         strength: { tierWeight: rec(st.tierWeight, { famous: 3, mid: 2, small: 1, pass: 1.5, port: 1.5 }), capitalBonus: num(st.capitalBonus, 2) },
         seasonMult: { attack: arr4(sm.attack), alliance: arr4(sm.alliance), defection: arr4(sm.defection) },
@@ -110,6 +112,7 @@ export function normalizeGenParams(raw: unknown): SeasonEventGenParams {
             pBase: num(de.pBase, 0.01), pPerOwnerLossThisSeason: num(de.pPerOwnerLossThisSeason, 0.12), pWeakOwner: num(de.pWeakOwner, 0.04),
             weakOwnerStrength: num(de.weakOwnerStrength, 5), maxPerSeason: num(de.maxPerSeason, 2),
         },
+        protection: { years: num(pr.years, 0), minCities: num(pr.minCities, 1) },
         grade: {
             captureCapital: g(gr.captureCapital, 'S'), captureFamous: g(gr.captureFamous, 'A'), capture: g(gr.capture, 'B'),
             alliance: g(gr.alliance, 'B'), defection: g(gr.defection, 'B'),
@@ -194,6 +197,7 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
         borderPairs(n).forEach((p) => { s[owner[p[1]]] = true; });
         return Object.keys(s).sort();
     };
+    const protectedNow = season < params.protection.years * 4;
     const capturesByDefender: Record<string, number> = {};
     const lastCaptureBy: Record<string, string> = {};
 
@@ -272,6 +276,7 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
             seenTarget[to] = true;
             const c = cityById[to];
             const dm = c.capital ? params.attack.defenseMult.capital : (params.attack.defenseMult[c.tier ?? 'small'] ?? 1);
+            if (protectedNow && nationCities(def).length <= params.protection.minCities) return;
             const lastStand = nationCities(def).length <= params.attack.lastStandCities ? params.attack.lastStandMult : 1;
             cands.push({ from, to, p: params.attack.pBase * Math.min(ratio, params.attack.ratioCap) * dm * attackMult * brake * lastStand });
         });
@@ -280,6 +285,7 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
             if (mine >= params.attack.maxPerNationPerSeason || captureCount >= params.attack.maxPerSeason) return;
             const def = owner[c.to];
             if (!def || def === att || changedNow[c.to]) return;
+            if (protectedNow && nationCities(def).length <= params.protection.minCities) return;
             if (rng.next() >= c.p) return;
             transfer(c.to, att);
             lossSeason[def] = season;
@@ -312,6 +318,7 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
             if (!to || to === n || allied(to, n)) return;
             if (nationCities(to).length / Math.max(1, input.cities.length) >= params.attack.hegemonyFullShare) return;
             if (nationCities(n).length <= 1) return;
+            if (protectedNow && nationCities(n).length <= params.protection.minCities) return;
             transfer(cid, to);
             lossSeason[n] = season;
             push(SEASON_EVENT_KINDS.defection, cid, [to, n], 2);

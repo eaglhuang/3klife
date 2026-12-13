@@ -134,5 +134,42 @@ export function createSeasonEventGeneratorSuite(): TestSuite {
         });
     });
 
+    suite.test('新手保護：前 3 年持城 ≤ minCities 的勢力不被滅；protection.years=0 關閉後可被滅', () => {
+        const guarded = normalizeGenParams({ attack: { pBase: 50, maxPerSeason: 99, maxPerNationPerSeason: 99, minRatio: 0, lastStandMult: 1 }, protection: { years: 3, minCities: 1 } });
+        const open = normalizeGenParams({ attack: { pBase: 50, maxPerSeason: 99, maxPerNationPerSeason: 99, minRatio: 0, lastStandMult: 1 }, protection: { years: 0, minCities: 1 } });
+        const start = initialGenState({ a1: 'x', a2: 'x', a3: 'x', b1: 'y', b2: 'y', z: 'y' });
+        let diedOpen = false;
+        for (let seed = 1; seed <= 10; seed++) {
+            let st = start;
+            for (let s = 0; s < 12; s++) {
+                const r = generateSeasonEvents({ season: s, seed, cities, roads, state: st, params: guarded });
+                st = r.state;
+                assert.equals(r.eliminated.length, 0, `保護期內不得滅亡（種子 ${seed} 季 ${s}）`);
+            }
+            let st2 = start;
+            for (let s = 0; s < 12; s++) {
+                const r = generateSeasonEvents({ season: s, seed, cities, roads, state: st2, params: open });
+                st2 = r.state;
+                if (r.eliminated.length > 0) diedOpen = true;
+            }
+        }
+        assert.isTrue(diedOpen, '關閉保護後（極端參數）應有勢力被滅，證明保護是這個參數造成的');
+        assert.equals(params.protection.years, 3, 'provisional JSON 預設保護 3 年');
+    });
+
+    suite.test('開局資料：劉備（shu）與陶謙（taoqian）不同城、各持至少 2 城，且 shu 不是只剩小城', () => {
+        const geo = readJson('world-geo.v1.json') as { cities: Array<{ id: string; province: string; tier?: string; capital?: boolean }> };
+        const seats = (readJson('hall-map/hall-map-events.json') as { nationSeats: Record<string, string> }).nationSeats;
+        const overrides = (readJson('world-city-owner.v1.json') as { overrides: Record<string, string> }).overrides;
+        const pn: Record<string, string> = {};
+        Object.keys(seats).forEach((n) => { if (!pn[seats[n]]) pn[seats[n]] = n; });
+        const owner: Record<string, string> = {};
+        geo.cities.forEach((c) => { const n = overrides[c.id] ?? pn[c.province]; if (n) owner[c.id] = n; });
+        const st = computeStrength(geo.cities, owner, params);
+        const count = (n: string): number => Object.keys(owner).filter((c) => owner[c] === n).length;
+        assert.isTrue(count('shu') >= 2 && count('taoqian') >= 2, 'shu／taoqian 各至少 2 城');
+        assert.isTrue(st.shu >= 5 && st.taoqian >= 3, `強度 shu ${st.shu} taoqian ${st.taoqian}`);
+    });
+
     return suite;
 }
