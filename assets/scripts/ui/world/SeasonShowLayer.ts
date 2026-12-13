@@ -25,7 +25,7 @@ import { allShowTexts, fmt, kindKey, kindText } from '../../core/world/SeasonSho
 import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
-import { WorldMapFaces, faceIndexFor } from './anim/WorldMapQFaces';
+import { WorldMapFaces } from './anim/WorldMapQFaces';
 import type { MapPt, WorldGeo } from './anim/WorldMapContracts';
 
 const HEAD_PX = 44;
@@ -435,7 +435,7 @@ export class SeasonShowLayer {
     }
 
     private _setupHead(v: QHeadView, sideId: string, ally: boolean): void {
-        const frame = this._faces.frame(faceIndexFor(sideId));
+        const frame = this._faces.frameFor(sideId);
         const name = nationName(sideId) ?? '';
         if (frame) {
             v.setBoxHead(frame, HEAD_PX, {

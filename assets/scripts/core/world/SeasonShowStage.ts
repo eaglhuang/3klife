@@ -70,6 +70,8 @@ export interface ShowScript {
     maxGroups: number;
     /** 事件 id → 分級事件，畫面層查細節用 */
     events: Map<string, GradedEvent>;
+    /** 絕對季序（0 起算）；由 SeasonShowCycle 帶入，沒給就是 undefined */
+    seasonIndex?: number;
 }
 
 export interface ShowScriptInput {
@@ -82,6 +84,8 @@ export interface ShowScriptInput {
     revealed?: RevealedRumor[];
     deviceTier?: DeviceTier;
     fastForwardRemaining?: number;
+    /** 絕對季序（0 起算），原樣帶進 ShowScript.seasonIndex */
+    seasonIndex?: number;
 }
 
 /** 同時跳動的 Q 頭組數上限：舞台參數與裝置上限取小 */
@@ -171,7 +175,7 @@ export function buildShowScript(input: ShowScriptInput): ShowScript {
         rumorCards,
         verifyCards: revealed.filter((r) => !!r.record.verdict)
             .map((r) => ({ rumorId: r.record.rumorId, verdict: r.record.verdict as 'confirmed' | 'refuted' })),
-        headlines, maxGroups, events,
+        headlines, maxGroups, events, seasonIndex: input.seasonIndex,
     };
 }
 

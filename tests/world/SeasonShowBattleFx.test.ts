@@ -7,7 +7,7 @@
  */
 import { assert, TestSuite } from '../TestRunner';
 import {
-    DEFAULT_BATTLE_FX_TUNING, activeFxCount, fxFrameAt, fxShouldRedraw, fxTimeline, pickBattleFx, planBattleFx,
+    DEFAULT_BATTLE_FX_TUNING, activeFxCount, fxFrameAt, fxShouldRedraw, fxTimeline, pickBattleFx, planBattleFx, spearPoseAt, SPEAR_THRUST_PORTION,
 } from '../../assets/scripts/core/world/SeasonShowBattleFx';
 import type { ShowGroup } from '../../assets/scripts/core/world/SeasonShowStage';
 
@@ -61,6 +61,45 @@ export function createSeasonShowBattleFxSuite(): TestSuite {
         assert.equals(0, planBattleFx([grp('h', 'harvest', 'B', 'cheer')]).length);
         const s = planBattleFx([grp('a', 'war', 'B'), grp('b', 'war', 'B')]);
         assert.isTrue(s[1].offsetMs > s[0].offsetMs);
+    });
+
+    suite.test('槍刺：挑選優先序低於火／箭、高於刀光；時間軸與同時上限共用', () => {
+        assert.equals('spear', pickBattleFx({ eventId: 'ev_spear_01', kind: 'war' }));
+        assert.equals('spear', pickBattleFx({ eventId: 'ev_x', kind: 'war' }, 'lance'));
+        assert.equals('arrows', pickBattleFx({ eventId: 'ev_arrow_spear', kind: 'war' }), '箭雨優先於槍刺');
+        assert.equals('fire', pickBattleFx({ eventId: 'ev_fire_spear', kind: 'war' }), '火攻優先於槍刺');
+        assert.equals('slash', pickBattleFx({ eventId: 'ev_plain', kind: 'war' }));
+        assert.isTrue(fxTimeline('spear', 'B').impactMs > fxTimeline('slash', 'B').impactMs);
+        const groups = [grp('s1', 'war_spear', 'S'), grp('s2', 'war_spear', 'A'), grp('s3', 'war_spear', 'B'), grp('s4', 'war_spear', 'B')];
+        const slots = planBattleFx(groups);
+        assert.equals(3, slots.length);
+        let peak = 0;
+        for (let t = 0; t < 20000; t += 20) peak = Math.max(peak, activeFxCount(slots, t));
+        assert.isTrue(peak <= 3, `peak=${peak}`);
+    });
+
+    suite.test('槍刺姿勢：起手後拉、撞擊刺到全伸並頓格、收尾收回；前腳同步跨', () => {
+        const w = spearPoseAt({ phase: 'windup', progress: 1, intensity: 0 });
+        assert.isTrue(w.reach < 0 && w.stride === 0 && !w.hitStop);
+        const mid = spearPoseAt({ phase: 'impact', progress: SPEAR_THRUST_PORTION / 2, intensity: 1 });
+        assert.isTrue(mid.reach > -0.2 && mid.reach < 1 && !mid.hitStop, `mid=${mid.reach}`);
+        const hit = spearPoseAt({ phase: 'impact', progress: 0.8, intensity: 1 });
+        assert.equals(1, hit.reach);
+        assert.equals(1, hit.stride);
+        assert.isTrue(hit.hitStop);
+        const hit2 = spearPoseAt({ phase: 'impact', progress: 0.99, intensity: 1 });
+        assert.equals(hit.reach, hit2.reach, '頓格期間槍不動');
+        const r = spearPoseAt({ phase: 'recover', progress: 1, intensity: 0 });
+        assert.equals(0, r.reach);
+        const idle = spearPoseAt({ phase: 'idle', progress: 0, intensity: 0 });
+        assert.equals(0, idle.reach);
+        // 前進單調：撞擊前段 reach 不會倒退
+        let prev = -1;
+        for (let p = 0; p <= SPEAR_THRUST_PORTION; p += 0.01) {
+            const v = spearPoseAt({ phase: 'impact', progress: p, intensity: 1 }).reach;
+            assert.isTrue(v >= prev - 1e-9);
+            prev = v;
+        }
     });
 
     suite.test('節流：30FPS 一秒約重畫 30 次，60FPS 輸入也只畫 30', () => {

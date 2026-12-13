@@ -45,7 +45,7 @@ import { cityName } from './anim/WorldMapCityNames';
 import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
-import { installSeasonShowDemoHook } from './SeasonShowEntry';
+import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { buildShowScript, resolveMaxGroups, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 
 const { ccclass } = _decorator;
@@ -69,7 +69,11 @@ const CLICK_SLOP_PX = 12;
 const PICK_RADIUS_PX = 26;
 const CARD_W = 300;
 const CARD_H = 104;
+/** 資訊卡易主紀錄每行高度（最多 3 行；有紀錄才加高卡片） */
+const CARD_HIST_LINE_H = 18;
+const CARD_HIST_FONT = 14;
 const CLOSE_W = 96;
+const SHOW_BTN_W = 120;
 const CLOSE_H = 38;
 
 const PROVINCES: readonly { id: string; name: string }[] = (provincesJson as { provinces: { id: string; name: string }[] }).provinces;
@@ -104,8 +108,16 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardName: Label | null = null;
     private _cardOwner: Label | null = null;
     private _cardProv: Label | null = null;
+    private _cardHist: Label | null = null;
+    private _cardBg: Graphics | null = null;
+    private _cardH = CARD_H;
+    /** 城 id → 近 3 季易主行（WorldMapEntry 組好文字送進來） */
+    private _history = new Map<string, readonly string[]>();
     private _title: Label | null = null;
     private _closeBtn: Node | null = null;
+    private _showBtn: Node | null = null;
+    /** 結算端可換成真實季末資料；沒設就用範例資料演一輪（PROG-2-12261）。 */
+    public onSeasonShowRequest: (() => void) | null = null;
     /** 季末演出播到城池易主時的預設處理（由 WorldMapEntry 接逐城歸屬；PROG-2-12263） */
     public onCityCaptured: ((capture: CityCapture) => void) | null = null;
 
@@ -180,16 +192,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
         // 城資訊卡（掛在面板上，不跟著縮放）
         this._card = child(root, 'city_card', CARD_W, CARD_H);
-        const cardBg = this._card.addComponent(Graphics);
-        cardBg.fillColor = new Color(40, 30, 22, 232);
-        cardBg.strokeColor = new Color(214, 188, 128, 255);
-        cardBg.lineWidth = 2;
-        cardBg.roundRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 10);
-        cardBg.fill();
-        cardBg.stroke();
+        this._cardBg = this._card.addComponent(Graphics);
         this._cardName = this._labelChild(this._card, 'name', 20, 0, CARD_H / 2 - 22);
         this._cardOwner = this._labelChild(this._card, 'owner', 15, 0, 4);
         this._cardProv = this._labelChild(this._card, 'prov', 15, 0, -26);
+        this._cardHist = this._labelChild(this._card, 'history', CARD_HIST_FONT, 0, 0);
+        this._cardHist.lineHeight = CARD_HIST_LINE_H;
+        this._cardHist.color = new Color(236, 214, 170, 255);
+        this._layoutCard(0);
         this._card.active = false;
 
         // 標題與關閉鈕
@@ -208,6 +218,22 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         closeLabel.color = new Color(255, 240, 210, 255);
         this._closeBtn.on(Node.EventType.TOUCH_END, () => {
             this.hide();
+        });
+        // 「季末演出」鈕：放在關閉鈕左側（相對關閉鈕定位，見 _layout）
+        this._showBtn = child(root, 'seasonShowBtn', SHOW_BTN_W, CLOSE_H);
+        const showBg = this._showBtn.addComponent(Graphics);
+        showBg.fillColor = new Color(70, 52, 36, 240);
+        showBg.strokeColor = new Color(214, 188, 128, 255);
+        showBg.lineWidth = 2;
+        showBg.roundRect(-SHOW_BTN_W / 2, -CLOSE_H / 2, SHOW_BTN_W, CLOSE_H, 8);
+        showBg.fill();
+        showBg.stroke();
+        const showLabel = this._labelChild(this._showBtn, 'label', 18, 0, 0);
+        showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+        showLabel.color = new Color(255, 240, 210, 255);
+        this._showBtn.on(Node.EventType.TOUCH_END, () => {
+            if (this.onSeasonShowRequest) this.onSeasonShowRequest();
+            else runSeasonShowDemo(this);
         });
 
         root.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
@@ -407,7 +433,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._applyTransform();
         if (this._title) this._title.node.setPosition(0, H / 2 - 30, 0);
         this._closeBtn?.setPosition(W / 2 - CLOSE_W / 2 - 18, H / 2 - CLOSE_H / 2 - 14, 0);
-        this._card?.setPosition(-W / 2 + CARD_W / 2 + 18, -H / 2 + CARD_H / 2 + 18, 0);
+        this._showBtn?.setPosition(W / 2 - CLOSE_W - 18 - 10 - SHOW_BTN_W / 2, H / 2 - CLOSE_H / 2 - 14, 0);
+        this._card?.setPosition(-W / 2 + CARD_W / 2 + 18, -H / 2 + this._cardH / 2 + 18, 0);
     }
 
     private _applyTransform(): void {
@@ -513,7 +540,46 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const ownerText = owner ? (owner.name ?? tr('world.map.owner.some', '有主')) : tr('world.map.owner.none', '無主');
         this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${ownerText}`;
         this._cardProv.string = `${tr('world.map.card.province', '州')}：${prov ? tr(`world.province.${prov.id}`, prov.name) : city.province}`;
+        const lines = this._history.get(city.id) ?? [];
+        if (this._cardHist) this._cardHist.string = lines.join('\n');
+        this._layoutCard(lines.length);
         this._card.active = true;
+    }
+
+    /** 依易主紀錄行數重畫卡片底並重排文字（沒有紀錄時維持原高度，不留空段落）。 */
+    private _layoutCard(histLines: number): void {
+        if (!this._card || !this._cardBg) return;
+        const h = histLines > 0 ? CARD_H + histLines * CARD_HIST_LINE_H + 8 : CARD_H;
+        this._cardH = h;
+        const ui = this._card.getComponent(UITransform);
+        if (ui) ui.setContentSize(CARD_W, h);
+        const g = this._cardBg;
+        g.clear();
+        g.fillColor = new Color(40, 30, 22, 232);
+        g.strokeColor = new Color(214, 188, 128, 255);
+        g.lineWidth = 2;
+        g.roundRect(-CARD_W / 2, -h / 2, CARD_W, h, 10);
+        g.fill();
+        g.stroke();
+        this._cardName?.node.setPosition(0, h / 2 - 22, 0);
+        this._cardOwner?.node.setPosition(0, h / 2 - 48, 0);
+        this._cardProv?.node.setPosition(0, h / 2 - 78, 0);
+        if (this._cardHist) {
+            this._cardHist.node.active = histLines > 0;
+            this._cardHist.node.setPosition(0, -h / 2 + (histLines * CARD_HIST_LINE_H) / 2 + 8, 0);
+        }
+        // 卡片底邊固定在左下角，加高時往上長
+        const parentUi = this.node.getComponent(UITransform);
+        if (parentUi) this._card.setPosition(-parentUi.width / 2 + CARD_W / 2 + 18, -parentUi.height / 2 + h / 2 + 18, 0);
+    }
+
+    /**
+     * 資訊卡的近 3 季易主紀錄（城 id → 已組好的文字行，新的在前）；沒給或空陣列的城不顯示該段。
+     * 卡片正開著時立即更新。
+     */
+    public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {
+        this._history = new Map(Object.entries(lines));
+        if (this._selected && this._card?.active) this._showCard(this._selected);
     }
 
     private _hideCard(): void {
