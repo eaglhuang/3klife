@@ -83,12 +83,14 @@ import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSav
 import { InteractionQuota } from '../life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
 import { LifeEncounterModel, type EncounterOutcome } from '../../shared/life/LifeEncounterModel';
+import { emptyPracticeJoinState, isEmptyPracticeJoinState, normalizePracticeJoinState, type LifePracticeJoinState } from '../life/LifeStreetPractice';
 import { LIFE_ENCOUNTER_DATA, isEmptyEncounterState, lifeMarketSeedOf, normalizeEncounterState, settleEncounterOutcome, type EncounterSettleResult, type EncounterSilverPort } from '../life/LifeEncounterSettlement';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
 import { applyAcademyGraduation } from '../systems/nurture/AcademyGraduation';
 import { settleAcademyGraduation } from '../systems/nurture/AcademyGraduationSettle';
+import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
 import type { AcademyKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
 import { buildGraduationSettleInput, usesGraduationSettle, type AcademyGraduationWireResult } from '../systems/nurture/AcademyGraduationWire';
 import { recordNewbornFamilyArts } from '../systems/LineageBirthArtWiring';
@@ -1032,6 +1034,8 @@ export class GameSession implements AcademyRecordPort {
     private _npcMemory: NpcMemoryRecord | null = null;
     /** 地點偶遇（PROG-2-10822）：每季每地點次數與待選狀態，隨存檔保存 */
     private _lifeEncounter: LifeEncounterModel = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
+    /** 街上一起練的每日上限與冷卻（PROG-2-12271），隨存檔保存 */
+    private _lifePractice: LifePracticeJoinState = emptyPracticeJoinState();
     /** 離線互動的高權重限流（F-1 第 3 點）：同一登入窗內每位武將只排一則高權重互動；本次不寫入存檔 */
     private readonly _npcInteractionLimiter = new NpcInteractionLimiter();
     /** 七天歷程進度（RET-12）：首次登入日與已觸發的觸發點；寫入存檔 */
@@ -1081,6 +1085,8 @@ export class GameSession implements AcademyRecordPort {
     private _inventory: PlayerInventory = { ...STARTER_INVENTORY };
     private _oracleCount = 0;
     private _onboarding: OnboardingState = { ...FRESH_ONBOARDING };
+    /** 上一屆學府結業摘要（屆次傳承用）；存檔欄位 lastAcademyGraduate，舊存檔沒有視為 null */
+    private _lastAcademyGraduate: AcademyLastGraduate | null = null;
     /** 首年目標清單進度；存檔欄位 year1Goals（PROG-2-10062），舊存檔沒有此欄位視為全空 */
     private _year1Goals: Year1GoalsState = createEmptyYear1GoalsState();
     /** 今天三件事小卡（PROG-2-10752）；存檔欄位 todayThree，舊存檔視為未解鎖 */
@@ -1858,7 +1864,11 @@ export class GameSession implements AcademyRecordPort {
             graduationRating: applied.grade,
             graduatedSeason: this._clock.state.totalSeasonsElapsed,
             // 師恩存武將身上（道場傳承資料），結業清學府紀錄後仍在
+            // 傳承到的因子（結算已併進 settled.general）；stamped 以 applied.general 為底，不補子嗣身上就沒有
+            ...(settled?.general.academyGraduationFactors ? { academyGraduationFactors: settled.general.academyGraduationFactors } : {}),
             ...(settled?.snapshot.factorGenerations ? { academyFactorGenerations: settled.snapshot.factorGenerations } : {}),
+            // 結業稱號（結算依學府與評級查表）：stamped 以 applied.general 為底，不補會整條丟掉，傳承頁讀不到
+            ...(settled?.graduationTitleId ? { academyGraduationTitleId: settled.graduationTitleId } : {}),
             ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
         } as GeneralConfig;
         // 結算後的快照與步驟交呼叫端（畫面逐步演出）；學府紀錄結業後本來就清，不回寫
@@ -1866,11 +1876,23 @@ export class GameSession implements AcademyRecordPort {
         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
         await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)]);
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? stamped : g)));
+        // 屆次傳承：留下這一屆的評級、師恩等級與最高羈絆教官，下一屆入學時換成起跑加成（旗標預設關）
+        this._lastAcademyGraduate = readLastGraduate({
+            titleId: `academy-graduate:${generalId}`,
+            grade: applied.grade,
+            mentorGratitudeLevel: settled?.snapshot.mentorGratitude?.level ?? 0,
+            topMentorId: settled?.teacherGratitude?.mentorId ?? null,
+        });
         if (ownsRecord) this._setAcademyRecord(null);
         if (this._autoSave && this._save) {
             await this.save();
         }
         return result;
+    }
+
+    /** 上一屆學府結業摘要；沒有或舊存檔回 null */
+    public get lastAcademyGraduate(): AcademyLastGraduate | null {
+        return this._lastAcademyGraduate ? { ...this._lastAcademyGraduate } : null;
     }
 
     /** 結業後買戰法剩下的學識點寫進名冊並存檔（PROG-2-11575）；查無武將回 false */
@@ -4140,6 +4162,7 @@ export class GameSession implements AcademyRecordPort {
         this._npcMemory = createNpcMemory(this._npcPlayerId);
         this._syncMarketSellContext();
         this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
+        this._lifePractice = emptyPracticeJoinState();
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
@@ -4243,6 +4266,7 @@ export class GameSession implements AcademyRecordPort {
         this._bondPoints = 0;
         this._borrowLedger = { records: [] };
         this._onboarding = { ...FRESH_ONBOARDING };
+        this._lastAcademyGraduate = null;
         this._year1Goals = createEmptyYear1GoalsState();
         this._todayThree = createEmptyTodayThreeState();
         this._openingLetter = { ...FRESH_OPENING_LETTER };
@@ -7847,6 +7871,15 @@ export class GameSession implements AcademyRecordPort {
         this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: lifeMarketSeedOf(this.clanUuid, this._clock.state.currentYear) });
     }
 
+    /** 街上一起練的狀態（讀取用複本）；結算後用 setLifePracticeState 寫回 */
+    public get lifePracticeState(): LifePracticeJoinState {
+        return normalizePracticeJoinState(this._lifePractice);
+    }
+
+    public setLifePracticeState(next: LifePracticeJoinState): void {
+        this._lifePractice = normalizePracticeJoinState(next);
+    }
+
     /** 地點偶遇：目前的偶遇模型（換季時先把次數重置）。畫面面板與結算都用這一份。 */
     public get lifeEncounterModel(): LifeEncounterModel {
         this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
@@ -9650,6 +9683,7 @@ export class GameSession implements AcademyRecordPort {
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
+            ...(this._lastAcademyGraduate ? { lastAcademyGraduate: { ...this._lastAcademyGraduate } } : {}),
             year1Goals: copyYear1GoalsState(this._year1Goals),
             todayThree: copyTodayThreeState(this._todayThree),
             openingLetter: { ...this._openingLetter },
@@ -9709,6 +9743,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
             ...(this._npcMemory ? { npcMemory: cloneNpcMemory(this._npcMemory) } : {}),
             ...(isEmptyEncounterState(this._lifeEncounter.serialize()) ? {} : { lifeEncounter: this._lifeEncounter.serialize() }),
+            ...(isEmptyPracticeJoinState(this._lifePractice) ? {} : { lifePractice: normalizePracticeJoinState(this._lifePractice) }),
             ...(isEmptyGeneralMind(mindSave) ? {} : { generalMind: mindSave }),
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
@@ -9969,6 +10004,7 @@ export class GameSession implements AcademyRecordPort {
         this._preLifespanRoster = preLifespanBaseline(snapshot.roster, (snapshot.pendingLifespanDeaths ?? []).map((death) => death.generalId));
         this._nurture?.restoreState(snapshot.nurture);
         this._onboarding = normalizeOnboardingState(snapshot.onboarding);
+        this._lastAcademyGraduate = readLastGraduate(snapshot.lastAcademyGraduate);
         this._year1Goals = normalizeYear1GoalsState(snapshot.year1Goals);
         this._todayThree = normalizeTodayThreeState(snapshot.todayThree);
         this._openingLetter = normalizeOpeningLetterState(snapshot.openingLetter);
@@ -10024,6 +10060,7 @@ export class GameSession implements AcademyRecordPort {
         this._npcMemory = normalizeNpcMemory(snapshot.npcMemory, this._npcPlayerId) ?? createNpcMemory(this._npcPlayerId);
         this._syncMarketSellContext();
         this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA, normalizeEncounterState(snapshot.lifeEncounter));
+        this._lifePractice = normalizePracticeJoinState(snapshot.lifePractice);
         this._mindWrite().restore(snapshot.generalMind);
         FriendshipService.getInstance().loadSnapshot(snapshot.friendships);
         FriendshipService.getInstance().loadPairs(snapshot.friendshipPairs);

@@ -16,7 +16,7 @@ import {
 
 export interface SeasonShowStageTuning extends SeasonShowTuning, HeadlineConfig {
     /** 舞台參數（暫定）；缺省時用裝置上限 */
-    show?: { maxConcurrentGroups?: number };
+    show?: { maxConcurrentGroups?: number; fxMaxConcurrent?: number };
 }
 
 export type GroupAnim = 'clash' | 'bow' | 'bump' | 'cheer' | 'flee' | 'march';

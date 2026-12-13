@@ -8,6 +8,7 @@
  * 座標：path 是 0..1；toLocal 轉成地圖內容的中心座標（原點在中央，y 向上）。
  */
 import { Color, Graphics, Label, Node, UIOpacity } from 'cc';
+import { drawCrossSlash } from './WorldMapBattleFxDraw';
 import { tr } from './WorldMapI18n';
 import { QActorPool } from '../../../shared/presentation/anim/QActorPool';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
@@ -306,13 +307,7 @@ export class DuelPlayback implements Playback {
         const beat = ((t - DUEL_APPROACH) * 16 / Math.PI) % 1;
         if (beat < 0.3) {
             const a = Math.round(255 * (1 - beat / 0.3));
-            g.strokeColor = new Color(255, 250, 230, a);
-            g.lineWidth = 3;
-            g.moveTo(-32, 38);
-            g.lineTo(32, 76);
-            g.moveTo(32, 38);
-            g.lineTo(-32, 76);
-            g.stroke();
+            drawCrossSlash(g, 0, 57, 32, 19, a, 3);
         }
     }
 

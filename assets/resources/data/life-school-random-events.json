@@ -123,6 +123,225 @@
         { "id": "toast_mentors", "label": { "zh-TW": "敬三位教官一杯熱茶", "en": "[待校] Toast the instructors", "ja": "[待校] 教官たちに感謝を述べる" }, "mentorBondDelta": { "zhao_yun": 4, "zhu_rong": 4, "wu_qi": 4 }, "statDelta": { "charm": 3 } },
         { "id": "ask_future", "label": { "zh-TW": "請教出師後的去向", "en": "[待校] Ask about the future", "ja": "[待校] 卒業後の進路を相談する" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "command": 2, "intellect": 2 } }
       ]
+    },
+    {
+      "id": "school_rnd_13",
+      "trigger": { "season": "spring", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "風箏卡樹" },
+      "description": { "zh-TW": "春風一吹，你放的風箏纏在操場那棵老槐樹上，線拉不下來，大家都在看。" },
+      "options": [
+        { "id": "climb", "label": { "zh-TW": "自己爬上去解" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "martial": 3, "charm": -1 } },
+        { "id": "call_help", "label": { "zh-TW": "喊趙雲教官幫忙" }, "mentorBondDelta": { "zhao_yun": 5 }, "statDelta": { "command": 2 } },
+        { "id": "cut_line", "label": { "zh-TW": "剪線，風箏不要了" }, "mentorBondDelta": { "wu_qi": 4 }, "statDelta": { "intellect": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_14",
+      "trigger": { "season": "spring", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "新生問路" },
+      "description": { "zh-TW": "新生報到，抱著行李在校園裡轉圈，看到你就跑來問路。" },
+      "options": [
+        { "id": "lead_way", "label": { "zh-TW": "親自帶他走一趟" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "charm": 3 } },
+        { "id": "draw_map", "label": { "zh-TW": "畫張簡單地圖給他" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "intellect": 2, "politics": 1 } }
+      ]
+    },
+    {
+      "id": "school_rnd_15",
+      "trigger": { "season": "spring", "minAge": 15, "maxAge": 18, "childOrigin": "orphan" },
+      "title": { "zh-TW": "清明留校" },
+      "description": { "zh-TW": "清明假期大家都回家了，只有你留在學府。祝融教官端來一盤青糰，說多做了一份。" },
+      "options": [
+        { "id": "eat_together", "label": { "zh-TW": "陪教官坐著吃完" }, "mentorBondDelta": { "zhu_rong": 8 }, "statDelta": { "charm": 2 } },
+        { "id": "help_cook", "label": { "zh-TW": "幫忙洗鍋收拾" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "politics": 2 } },
+        { "id": "read_alone", "label": { "zh-TW": "拿著糰子回房讀書" }, "mentorBondDelta": { "wu_qi": 4 }, "statDelta": { "intellect": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_16",
+      "trigger": { "season": "spring", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "野炊少了米" },
+      "description": { "zh-TW": "春遊野炊，才發現有人把米袋忘在學府，十幾張嘴等著吃飯。" },
+      "options": [
+        { "id": "forage", "label": { "zh-TW": "帶人去溪邊找野菜魚蝦" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "martial": 2, "command": 1 } },
+        { "id": "run_back", "label": { "zh-TW": "自己跑回去拿米" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "martial": 3 } },
+        { "id": "split_share", "label": { "zh-TW": "把乾糧平均分一分" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "politics": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_17",
+      "trigger": { "season": "spring", "minAge": 16, "maxAge": 18, "childOrigin": "reborn" },
+      "title": { "zh-TW": "老兵架式" },
+      "description": { "zh-TW": "你隨手拿起木槍，姿勢居然像個老兵，趙雲教官看了兩眼，問你哪學的。" },
+      "options": [
+        { "id": "say_dream", "label": { "zh-TW": "老實說是夢裡學的" }, "mentorBondDelta": { "zhao_yun": 7 }, "statDelta": { "martial": 2, "charm": 1 } },
+        { "id": "say_lucky", "label": { "zh-TW": "笑著說是亂擺的" }, "mentorBondDelta": { "zhao_yun": 4 }, "statDelta": { "charm": 3 } },
+        { "id": "ask_fix", "label": { "zh-TW": "請教官幫忙矯正" }, "mentorBondDelta": { "zhao_yun": 8 }, "statDelta": { "martial": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_18",
+      "trigger": { "season": "summer", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "泥地大亂鬥" },
+      "description": { "zh-TW": "午後大雨，操場變成泥塘。有人起鬨乾脆在泥巴裡比摔角。" },
+      "options": [
+        { "id": "join_fight", "label": { "zh-TW": "衝進去一起摔" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "martial": 3, "charm": -1 } },
+        { "id": "be_referee", "label": { "zh-TW": "站在旁邊當裁判" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "command": 2, "politics": 1 } },
+        { "id": "dig_ditch", "label": { "zh-TW": "帶頭挖溝把水引走" }, "mentorBondDelta": { "zhao_yun": 5 }, "statDelta": { "command": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_19",
+      "trigger": { "season": "summer", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "蚊子夜讀" },
+      "description": { "zh-TW": "夏夜蚊子多到嚇人，你點著油燈讀書，被叮得滿手包。" },
+      "options": [
+        { "id": "burn_herb", "label": { "zh-TW": "去點艾草熏蚊子" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "intellect": 2 } },
+        { "id": "endure", "label": { "zh-TW": "忍著繼續讀完" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "intellect": 3, "charm": -1 } },
+        { "id": "go_sleep", "label": { "zh-TW": "不讀了，早點睡" }, "mentorBondDelta": { "zhao_yun": 3 }, "statDelta": { "martial": 1 } }
+      ]
+    },
+    {
+      "id": "school_rnd_20",
+      "trigger": { "season": "summer", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "偷溜去河邊" },
+      "description": { "zh-TW": "太熱了，幾個同學約你翻牆去河邊泡水，結果被趙雲教官在牆頭逮個正著。" },
+      "options": [
+        { "id": "confess", "label": { "zh-TW": "老實認錯，主動罰跑" }, "mentorBondDelta": { "zhao_yun": 7 }, "statDelta": { "martial": 3 } },
+        { "id": "talk_back", "label": { "zh-TW": "說這是練習水中作戰" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "charm": 3, "politics": -1 } },
+        { "id": "take_blame", "label": { "zh-TW": "一個人扛下責任" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "command": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_21",
+      "trigger": { "season": "summer", "minAge": 15, "maxAge": 18, "childOrigin": "biological" },
+      "title": { "zh-TW": "家裡寄臘肉" },
+      "description": { "zh-TW": "家裡託人送來一包臘肉和一封信，信裡一直問你有沒有吃飽。" },
+      "options": [
+        { "id": "share_all", "label": { "zh-TW": "分給全寢室一起吃" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "charm": 3 } },
+        { "id": "give_mentor", "label": { "zh-TW": "留一塊孝敬教官" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "politics": 2 } },
+        { "id": "write_back", "label": { "zh-TW": "先坐下來認真回信" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "intellect": 2, "charm": 1 } }
+      ]
+    },
+    {
+      "id": "school_rnd_22",
+      "trigger": { "season": "summer", "minAge": 16, "maxAge": 18, "childOrigin": "any", "minMentorBond": { "wu_qi": 8 } },
+      "title": { "zh-TW": "教官的難題" },
+      "description": { "zh-TW": "吳起教官把你叫去，說有個糧道被劫的案子，想聽聽你的看法。" },
+      "options": [
+        { "id": "guard_road", "label": { "zh-TW": "加派人手守住糧道" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "command": 3 } },
+        { "id": "trace_thief", "label": { "zh-TW": "先查是誰在偷、為什麼偷" }, "mentorBondDelta": { "wu_qi": 7 }, "statDelta": { "intellect": 3 } },
+        { "id": "change_route", "label": { "zh-TW": "乾脆換條路走" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "politics": 2, "intellect": 1 } }
+      ]
+    },
+    {
+      "id": "school_rnd_23",
+      "trigger": { "season": "autumn", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "月餅分不均" },
+      "description": { "zh-TW": "中秋分月餅，最後多出半塊，兩個同學為了這半塊差點吵起來。" },
+      "options": [
+        { "id": "cut_equal", "label": { "zh-TW": "拿尺量，切成一樣大" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "politics": 3 } },
+        { "id": "eat_it", "label": { "zh-TW": "說我吃，你們別吵了" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "charm": 2, "martial": -1 } },
+        { "id": "draw_lots", "label": { "zh-TW": "抽籤決定，誰抽中誰吃" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "command": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_24",
+      "trigger": { "season": "autumn", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "考前抱佛腳" },
+      "description": { "zh-TW": "考試前一晚，隔壁寢室全在背書，只有你還沒翻開書本。" },
+      "options": [
+        { "id": "all_night", "label": { "zh-TW": "通宵猛背" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "intellect": 3, "martial": -1 } },
+        { "id": "group_study", "label": { "zh-TW": "拉大家組隊互考" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "politics": 2, "charm": 1 } },
+        { "id": "trust_luck", "label": { "zh-TW": "早睡，相信平常的努力" }, "mentorBondDelta": { "zhao_yun": 4 }, "statDelta": { "command": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_25",
+      "trigger": { "season": "autumn", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "落葉堆裡的舊兵符" },
+      "description": { "zh-TW": "掃落葉時，你在掃把底下掃出一枚生鏽的小兵符，不知道是哪一屆學長留下的。" },
+      "options": [
+        { "id": "give_mentor", "label": { "zh-TW": "交給教官處理" }, "mentorBondDelta": { "wu_qi": 7 }, "statDelta": { "politics": 2 } },
+        { "id": "study_it", "label": { "zh-TW": "拿去研究上面的花紋" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "intellect": 3 } },
+        { "id": "keep_lucky", "label": { "zh-TW": "先收起來當護身符" }, "mentorBondDelta": { "zhao_yun": 3 }, "statDelta": { "charm": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_26",
+      "trigger": { "season": "autumn", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "教官吵架了" },
+      "description": { "zh-TW": "三位教官為了誰的課最重要吵了起來，大家全都在看你，等你說句話。" },
+      "options": [
+        { "id": "praise_all", "label": { "zh-TW": "每位教官都誇一遍" }, "mentorBondDelta": { "zhao_yun": 4, "zhu_rong": 4, "wu_qi": 4 }, "statDelta": { "charm": 3 } },
+        { "id": "pick_one", "label": { "zh-TW": "老實說最喜歡兵法課" }, "mentorBondDelta": { "wu_qi": 7 }, "statDelta": { "intellect": 2 } },
+        { "id": "make_laugh", "label": { "zh-TW": "講個笑話把場子打圓" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "charm": 2, "command": 1 } }
+      ]
+    },
+    {
+      "id": "school_rnd_27",
+      "trigger": { "season": "autumn", "minAge": 15, "maxAge": 18, "childOrigin": "orphan" },
+      "title": { "zh-TW": "重陽登高" },
+      "description": { "zh-TW": "重陽節學府全員爬後山。山頂風大，大家都在聊家裡的事，你一時不知道說什麼。" },
+      "options": [
+        { "id": "lead_climb", "label": { "zh-TW": "乾脆走在最前面帶路" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "martial": 3 } },
+        { "id": "tell_story", "label": { "zh-TW": "講一個學府裡的趣事" }, "mentorBondDelta": { "zhu_rong": 7 }, "statDelta": { "charm": 3 } },
+        { "id": "watch_view", "label": { "zh-TW": "靠著石頭看風景" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "intellect": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_28",
+      "trigger": { "season": "winter", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "包餃子比賽" },
+      "description": { "zh-TW": "年關前學府辦包餃子比賽，祝融教官宣布：包得最醜的人負責洗全部的鍋。" },
+      "options": [
+        { "id": "fancy_fold", "label": { "zh-TW": "用心捏出漂亮的花邊" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "charm": 3 } },
+        { "id": "speed_run", "label": { "zh-TW": "拼速度，數量取勝" }, "mentorBondDelta": { "zhao_yun": 5 }, "statDelta": { "command": 2 } },
+        { "id": "plan_team", "label": { "zh-TW": "分工，擀皮的擀皮、包的包" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "politics": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_29",
+      "trigger": { "season": "winter", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "水缸結冰了" },
+      "description": { "zh-TW": "早上起床，水缸結了一層厚冰，打水的人全站在缸邊發呆。" },
+      "options": [
+        { "id": "smash_ice", "label": { "zh-TW": "用槍尾把冰敲碎" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "martial": 3 } },
+        { "id": "boil_water", "label": { "zh-TW": "去燒熱水來化冰" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "intellect": 2 } },
+        { "id": "wait_noon", "label": { "zh-TW": "等中午太陽出來再說" }, "mentorBondDelta": { "wu_qi": 3 }, "statDelta": { "politics": 2, "command": -1 } }
+      ]
+    },
+    {
+      "id": "school_rnd_30",
+      "trigger": { "season": "winter", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "圍爐說故事" },
+      "description": { "zh-TW": "寒夜圍著火爐，教官們輪流講年輕時的糗事，輪到你被點名要講一個。" },
+      "options": [
+        { "id": "tell_funny", "label": { "zh-TW": "講自己最糗的一次" }, "mentorBondDelta": { "zhu_rong": 7 }, "statDelta": { "charm": 3 } },
+        { "id": "tell_battle", "label": { "zh-TW": "講聽來的戰場故事" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "command": 2, "charm": 1 } },
+        { "id": "ask_back", "label": { "zh-TW": "反過來問教官的初戀" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "charm": 2, "politics": -1 } }
+      ]
+    },
+    {
+      "id": "school_rnd_31",
+      "trigger": { "season": "winter", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "學弟被雪困住" },
+      "description": { "zh-TW": "大雪封了後山小路，兩個低年級學弟被困在半山腰的亭子裡，天快黑了。" },
+      "options": [
+        { "id": "rescue_run", "label": { "zh-TW": "拿著繩子直接衝上去接人" }, "mentorBondDelta": { "zhao_yun": 8 }, "statDelta": { "martial": 3, "charm": -1 } },
+        { "id": "plan_route", "label": { "zh-TW": "先畫路線，找出最安全的路" }, "mentorBondDelta": { "wu_qi": 7 }, "statDelta": { "command": 3 } },
+        { "id": "bring_food", "label": { "zh-TW": "先帶熱湯和棉被送上去" }, "mentorBondDelta": { "zhu_rong": 7 }, "statDelta": { "charm": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_32",
+      "trigger": { "season": "any", "minAge": 18, "maxAge": 18, "childOrigin": "any", "requiresEventDone": "school_rnd_12" },
+      "title": { "zh-TW": "畢業前的留言牆" },
+      "description": { "zh-TW": "畢業前，學府牆上貼了一大張紙，讓大家寫話給教官們。" },
+      "options": [
+        { "id": "write_thanks", "label": { "zh-TW": "認真寫一長串感謝" }, "mentorBondDelta": { "zhao_yun": 5, "zhu_rong": 5, "wu_qi": 5 }, "statDelta": { "charm": 3 } },
+        { "id": "draw_comic", "label": { "zh-TW": "畫三位教官的搞笑漫畫" }, "mentorBondDelta": { "zhu_rong": 7 }, "statDelta": { "charm": 2, "intellect": 1 } },
+        { "id": "write_promise", "label": { "zh-TW": "寫下自己的下一步計畫" }, "mentorBondDelta": { "wu_qi": 7 }, "statDelta": { "command": 2, "politics": 1 } }
+      ]
     }
   ]
 }

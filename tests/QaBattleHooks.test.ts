@@ -7,6 +7,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { formatAllyAidSettleLine } from '../assets/scripts/battle/shared/AllyAidSettleLines';
 import {
     QA_BATTLE_HOOK_NAMES,
     QA_DEFAULT_ARMY,
@@ -36,6 +37,7 @@ function makeHandlers(calls: string[]): QaBattleHookHandlers {
         applyBuffs: (unitId, count) => { calls.push(`buffs:${unitId}:${count}`); return count; },
         healAllies: (amount) => { calls.push(`heal:${amount}`); return 6; },
         critHit: (unitId, damage) => { calls.push(`crit:${unitId}:${damage}`); return true; },
+        spawnGeneral: async (side, generalId) => { calls.push(`general:${side}:${generalId ?? 'default'}`); return `${side}-general-qa-1`; },
         allyAidState: () => ({ deployed: false }),
     };
 }
@@ -134,6 +136,40 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.equals(false, critHit('player-cavalry-1', 0));
         assert.equals(true, critHit('player-cavalry-1', 12));
         assert.isTrue(calls.includes('buffs:player-general-1:8') && calls.includes('heal:10') && calls.includes('crit:player-cavalry-1:12'));
+    });
+
+    suite.test('__qaSpawnGeneral：只接受 player／enemy，武將代號格式不對就當缺省（同步記錄呼叫）', () => {
+        const calls: string[] = [];
+        const target: Record<string, unknown> = {};
+        installQaBattleHooks(target, '?qaBattle=1', makeHandlers(calls));
+        const spawn = target.__qaSpawnGeneral as (side?: unknown, id?: unknown) => unknown;
+        spawn('neutral', 'zhao-yun');
+        assert.equals(0, calls.filter((c) => c.startsWith('general:')).length);
+        spawn('player');
+        spawn('enemy', 'lu-bu');
+        spawn('enemy', '../../x');
+        assert.isTrue(calls.includes('general:player:default'));
+        assert.isTrue(calls.includes('general:enemy:lu-bu'));
+        assert.isTrue(calls.includes('general:enemy:default'));
+    });
+
+    suite.test('盟軍戰後結算行：只加總我方邦交變化，帶正負號', () => {
+        const tr = (key: string, fallback: string, ...args: Array<string | number>) => key + '|' + args.reduce<string>((acc, a, i) => acc.replace('{' + i + '}', String(a)), fallback);
+        const up = formatAllyAidSettleLine('周瑜', { relationDeltas: [{ key: 'win', target: 'player', delta: 4 }, { key: 'x', target: 'enemyToAlly', delta: -9 }] }, tr);
+        assert.equals('battle.ally.settle_relation|盟軍周瑜戰後：與我方邦交 +4', up);
+        const down = formatAllyAidSettleLine('周瑜', { relationDeltas: [{ key: 'loss', target: 'player', delta: -3 }] }, tr);
+        assert.equals('battle.ally.settle_relation|盟軍周瑜戰後：與我方邦交 -3', down);
+        const flat = formatAllyAidSettleLine('周瑜', { relationDeltas: [] }, tr);
+        assert.equals('battle.ally.settle_relation|盟軍周瑜戰後：與我方邦交 0', flat);
+    });
+
+    suite.test('原始碼契約：結算彈窗接盟軍行、listUnits 有 laneNo、spawn 掛鉤接到控制器', () => {
+        const bridge = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+        assert.contains(bridge, 'formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate)');
+        assert.contains(bridge, 'this.ctx.resultPopup?.appendDetails?.([allyAidSettleLine])');
+        const scene = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
+        assert.contains(scene, 'laneNo: (u.lane ?? -1) + 1');
+        assert.contains(scene, 'this.ctrl?.qaSpawnGeneralUnit(general)');
     });
 
     suite.test('出征編制掛鉤只認 ?qaSortie=1', () => {
