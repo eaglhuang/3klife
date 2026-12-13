@@ -46,6 +46,11 @@ export interface QManifestParse { ok: boolean; manifest: QManifest | null; issue
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
+/** 資源相對路徑：拒絕絕對路徑、磁碟代號、URL、反斜線、`..` 跳出（資源只能由設定的根目錄往下取）。 */
+export function isSafeRelPath(v: string): boolean {
+  if (v.startsWith('/') || v.includes('\\') || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)) return false;
+  return !v.split('/').some(seg => seg === '..');
+}
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 function point(v: unknown): QPoint | null {
@@ -69,8 +74,13 @@ export function normalizeGeneral(raw: unknown, issues: QManifestIssue[] = []): Q
   for (const k of Q_CLIP_KEYS) clips[k] = str(clipsRaw[k]);
 
   const slots: Record<string, string | null> = {};
-  if (isObj(raw.slots)) for (const k of Object.keys(raw.slots)) slots[k] = str(raw.slots[k]);
+  if (isObj(raw.slots)) for (const k of Object.keys(raw.slots)) { if (k === '__proto__') continue; slots[k] = str(raw.slots[k]); }
 
+  const safe = (field: string, v: unknown): string | null => {
+    const t = str(v);
+    if (t !== null && !isSafeRelPath(t)) { warn(field, `路徑不安全（${JSON.stringify(t)}），當 null`); return null; }
+    return t;
+  };
   const oneH = num(raw.one_h_px);
   if (oneH !== null && oneH <= 0) warn('one_h_px', '必須 > 0，當 null');
 
@@ -78,7 +88,7 @@ export function normalizeGeneral(raw: unknown, issues: QManifestIssue[] = []): Q
     id,
     name: str(raw.name), status, status_reason: str(raw.status_reason),
     source_branch: str(raw.source_branch), source_sha: str(raw.source_sha),
-    dir: str(raw.dir), skeleton: str(raw.skeleton), atlas: str(raw.atlas),
+    dir: safe('dir', raw.dir), skeleton: safe('skeleton', raw.skeleton), atlas: safe('atlas', raw.atlas),
     pages: strList(raw.pages), views: strList(raw.views), skins: strList(raw.skins),
     one_h_px: oneH !== null && oneH > 0 ? oneH : null,
     anchors: { foot: point(anchorsRaw.foot), grip: point(anchorsRaw.grip), mount_seat: point(anchorsRaw.mount_seat) },

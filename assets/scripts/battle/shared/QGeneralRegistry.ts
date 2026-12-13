@@ -6,7 +6,7 @@
 import { QClipKey, QAnchors, QClipMap, QManifest, QManifestGeneral, QManifestIssue, QStatus, parseManifest } from './QBundleManifest';
 import { QResolvedClip, resolveAllClips, degradedReasons } from './QClipResolver';
 import { QLightingBinding, lightingBindingOf } from './QLightingSlots';
-import { QScaleOptions, footOffsetOf, qDisplayScale } from './QBundleScale';
+import { QScaleOptions, footOffsetOf, imageToSpine, qDisplayScale } from './QBundleScale';
 
 export interface QBundleConfig {
   /** bundle 根目錄（resources 相對路徑，不含結尾斜線），例如 'q-bundle'；資產由總PM 放進此路徑。 */
@@ -46,8 +46,16 @@ export interface QGeneralEntry {
   /** 依 1H 換算的戰場 displayScale；one_h_px 缺漏為 null（呼叫端沿用原值）。 */
   displayScale: number | null;
   anchors: QAnchors;
-  /** UnitSpineConfig.footOffset 形式（骨架單位、y 向上）。 */
-  footOffset: { x: number; y: number } | null;
+  /** UnitSpineConfig.footOffset：Q 骨架 root＝腳底，恆為 (0,0)（anchors.foot 是圖像座標，不可直接當偏移）。 */
+  footOffset: { x: number; y: number };
+  /** 握點換算到骨架座標（原點＝腳底、y 向上）；foot 或 grip 缺漏為 null。mount_seat 是馬圖座標，不換算。 */
+  gripSpine: { x: number; y: number } | null;
+  /** facing<0 用的鏡像 skin（skins 內有 hand_mirror 才有）；沒有則 null＝用 default＋node 負縮放。 */
+  mirrorSkin: string | null;
+  /** 背面 skin（view_back）；沒有則 null。 */
+  backSkin: string | null;
+  /** 真的有騎乘能力（mounted 旗標且 mount 或 ride clip 存在）；mounted 旗標單獨為 true 不算。 */
+  rideable: boolean;
   slots: Record<string, string | null>;
   lighting: QLightingBinding;
   clips: QClipMap;
@@ -79,11 +87,15 @@ export function buildEntry(g: QManifestGeneral, config: QBundleConfig): QGeneral
   const skeletonFile = g.skeleton ? joinPath(base, g.skeleton) : null;
   const resolvedClips = resolveAllClips(g.clips);
   const warnings: string[] = degradedReasons(resolvedClips);
-  const displayScale = qDisplayScale(g.one_h_px, { ...config.scale, mounted: g.mounted });
+  const rideable = g.mounted && !!(g.clips.mount || g.clips.ride);
+  const displayScale = qDisplayScale(g.one_h_px, { ...config.scale, mounted: rideable });
   if (displayScale === null) warnings.push('one_h_px_missing_keep_default_scale');
   if (!g.anchors.foot) warnings.push('foot_anchor_missing');
   if (g.status === 'REVIEW' || g.status === 'DRAFT') warnings.push(`status_${g.status.toLowerCase()}`);
+  if (g.mounted && !rideable) warnings.push('mounted_flag_without_mount_clip');
   if (g.mounted && !g.anchors.mount_seat) warnings.push('mount_seat_missing');
+  if (!g.slots.shadow) warnings.push('shadow_slot_missing');
+  if (g.skeleton && !/\.(json|skel)$/i.test(g.skeleton)) warnings.push('skeleton_ext_unknown_assume_json');
   return {
     generalId: g.id, name: g.name, status: g.status, statusReason: g.status_reason,
     skeletonPath: skeletonFile ? stripExt(skeletonFile) : null,
@@ -92,7 +104,11 @@ export function buildEntry(g: QManifestGeneral, config: QBundleConfig): QGeneral
     skeletonFormat: g.skeleton ? (/\.skel$/i.test(g.skeleton) ? 'skel' : 'json') : null,
     skins: g.skins, views: g.views, oneH: g.one_h_px, displayScale,
     anchors: g.anchors, footOffset: footOffsetOf(g.anchors.foot),
-    slots: g.slots, lighting: lightingBindingOf(g.slots, g.mounted),
+    gripSpine: imageToSpine(g.anchors.grip, g.anchors.foot),
+    mirrorSkin: g.skins.includes('hand_mirror') ? 'hand_mirror' : null,
+    backSkin: g.skins.includes('view_back') ? 'view_back' : null,
+    rideable,
+    slots: g.slots, lighting: lightingBindingOf(g.slots, rideable),
     clips: g.clips, resolvedClips, mounted: g.mounted, knownIssues: g.known_issues, warnings,
   };
 }
