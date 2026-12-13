@@ -12,10 +12,10 @@ function ev(id: string, grade: GradedEvent['grade'], kind: string, cityId: strin
 
 export function demoGraded(): GradedEvent[] {
     return [
-        ev('d_s1', 'S', 'city_captured', 'xuchang', ['cao_cao', 'liu_bei'], 9, { involvesPlayer: true }),
+        ev('d_s1', 'S', 'city_captured', 'xuchang', ['liu_bei', 'cao_cao'], 9, { involvesPlayer: true }),
         ev('d_s2', 'S', 'general_captured', 'xiapi', ['liu_bei', 'cao_cao'], 6, { subjectIds: ['guan_yu'] }),
         ev('d_a1', 'A', 'alliance', 'chengdu', ['liu_bei', 'sun_quan'], 5),
-        ev('d_a2', 'A', 'war', 'luoyang', ['cao_cao', 'yuan_shao'], 7),
+        ev('d_a2_spear', 'A', 'war', 'luoyang', ['cao_cao', 'yuan_shao'], 7),
         ev('d_b1', 'B', 'war', 'ye', ['yuan_shao', 'gongsun_zan'], 6),
         ev('d_b2', 'B', 'marriage', 'jiangzhou', ['sun_quan', 'liu_bei'], 3),
         ev('d_b3', 'B', 'truce', 'changan', ['dong_zhuo', 'ma_teng'], 3),
