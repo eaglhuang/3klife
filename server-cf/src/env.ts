@@ -22,4 +22,8 @@ export interface Env {
     JWT_SIGNING_KEY_PREV?: string;
     /** 營運手動降級（normal／degraded／exhausted）；優先序低於 KV `cfg:quota-mode` */
     QUOTA_MODE?: string;
+    /** Google Play 套件名稱；空白＝尚未開放 Google Play 購買 */
+    GOOGLE_PLAY_PACKAGE?: string;
+    /** Play Console 服務帳戶 JSON（secret，`wrangler secret put GOOGLE_PLAY_SA_JSON`） */
+    GOOGLE_PLAY_SA_JSON?: string;
 }

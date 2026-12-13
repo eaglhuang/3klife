@@ -316,3 +316,13 @@ export interface GrantResult {
     aRev: number;
     balance: Record<string, number>;
 }
+
+/** 扣回（退款、Voided Purchases；SRV-02 第 6.1 節第 6 步） */
+export interface ReclaimResult {
+    /** false＝之前已扣回，或這張收據從沒入帳 */
+    reclaimed: boolean;
+    aRev: number;
+    balance: Record<string, number>;
+    /** 付費貨幣為負：付費功能鎖定（E726） */
+    locked: boolean;
+}
