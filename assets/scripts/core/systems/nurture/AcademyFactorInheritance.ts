@@ -180,3 +180,23 @@ export function inheritAcademyFactors(
     ].sort(byRank);
     return { granted, dropped };
 }
+
+/**
+ * 把傳承結果寫進子嗣已有的因子清單：同色同鍵升到結果星數（granted.stars 已是合併後最終星數），新鍵加在後面。
+ * 不改傳入陣列；結果重複套用不變（重入結算安全）。
+ */
+export function mergeInheritedFactors(
+    existing: readonly AcademyFactorRecord[] | undefined,
+    granted: readonly InheritedAcademyFactor[],
+): AcademyFactorRecord[] {
+    const out: AcademyFactorRecord[] = (existing ?? []).map((f) => ({ ...f }));
+    for (const g of granted) {
+        const same = out.filter((f) => f.color === g.color && f.key === g.key);
+        if (same.length > 0) {
+            for (const f of same) if (f.stars < g.stars) f.stars = g.stars as AcademyFactorRecord['stars'];
+        } else {
+            out.push({ color: g.color, key: g.key, stars: g.stars as AcademyFactorRecord['stars'] });
+        }
+    }
+    return out;
+}

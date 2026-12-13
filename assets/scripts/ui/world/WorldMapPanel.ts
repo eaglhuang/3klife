@@ -32,6 +32,7 @@ import {
     resources,
 } from 'cc';
 import provincesJson from '../../../resources/data/hall-map/han13-provinces.json';
+import type { CityCapture } from '../../core/world/SeasonShowCityCapture';
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
 import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
 import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
@@ -105,6 +106,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardProv: Label | null = null;
     private _title: Label | null = null;
     private _closeBtn: Node | null = null;
+    /** 季末演出播到城池易主時的預設處理（由 WorldMapEntry 接逐城歸屬；PROG-2-12263） */
+    public onCityCaptured: ((capture: CityCapture) => void) | null = null;
 
     private _owners = new Map<string, CityOwnerMark>();
     private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
@@ -522,7 +525,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      * 開啟季末天下演出（PROG-2-12240）：打開面板、地圖回到全圖，依腳本演七段。
      * 腳本由 buildShowScript 產生（吃 SeasonShowPlanner／Headlines／Rumor 的輸出）；由 WorldMapEntry.openSeasonShow 呼叫。
      */
-    public openSeasonShow(input: ShowScriptInput, extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction'>): SeasonShowLayer | null {
+    public openSeasonShow(input: ShowScriptInput, extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'>): SeasonShowLayer | null {
         const script = buildShowScript(input);
         if (!script.plan.enabled) return null;
         if (!this.node.active) this.show();
@@ -539,7 +542,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 resetView: () => this.resetView(),
             }, maxGroups);
         }
-        this._show.start({ script, tuning: input.tuning, ...extra });
+        this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
         return this._show;
     }
 
