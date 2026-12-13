@@ -21,7 +21,7 @@ import type { AiDifficultyEntry, AiIqLevel } from "../../core/systems/AiDifficul
 import { aiShouldUseUltimate, raiseIqToFloor, type AiUltimateRules } from '../../core/systems/AiUltimateDecision';
 import { aiUltimateFamilyPermits } from '../../core/systems/AiUltimateFamilyRule';
 import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
-import { TroopUnit } from "../../core/models/TroopUnit";
+import { TroopUnit, type TroopStats } from "../../core/models/TroopUnit";
 import { BattleUnitSpawner, type TroopDataTable } from '../runtime/BattleUnitSpawner';
 import { applySoloBreachAtTurnStart } from '../runtime/BattleSoloBreach';
 import { BattleState, TerrainGrid } from "../models/BattleState";
@@ -2669,6 +2669,37 @@ export class BattleController {
       defenderLane: unit.lane, defenderDepth: unit.depth, attackerFaction: null, damageSource: 'qa', isCrit: true, shieldAbsorbed: 0,
     });
     return true;
+  }
+
+  private qaGeneralSerial = 0;
+
+  /** 僅供 ?qaBattle=1 掛鉤：把一名武將放上場成武將單位（與開戰主將化身同構：TroopUnit＋player-general-／enemy-general- 前綴，帶 templateId 供 listUnits 讀出）。
+   *  我方放第 0 排、敵方放最後一排，取第一個空格；沒有空格回 null。不改 state.playerGeneral／enemyGeneral（主將不被換掉）。 */
+  public qaSpawnGeneralUnit(general: GeneralUnit): string | null {
+    const faction = general.faction;
+    const side = faction === Faction.Player ? 'player' : 'enemy';
+    const depth = faction === Faction.Player ? 0 : GAME_CONFIG.GRID_DEPTH - 1;
+    let lane = -1;
+    for (let l = 0; l < GAME_CONFIG.GRID_LANES; l++) {
+      const cell = this.state.getCell(l, depth);
+      if (cell && !cell.occupantId && !this.combatResolver.isCellMovementBlocked(l, depth)) { lane = l; break; }
+    }
+    if (lane < 0) return null;
+    const stats: TroopStats = {
+      hp: general.currentHp,
+      attack: services().formula.calculateGeneralAttack({ str: general.str, int: general.int, lea: general.lea, maxHp: general.maxHp }),
+      defense: 30,
+      moveRange: 2,
+      attackRange: 1,
+    };
+    const id = `${side}-general-qa-${++this.qaGeneralSerial}`;
+    const unit = new TroopUnit(id, TroopType.Infantry, faction, stats, general.name);
+    unit.currentHp = general.currentHp;
+    unit.moveTo(lane, depth);
+    Object.assign(unit, { templateId: general.templateId });
+    this.state.addUnit(unit);
+    services().event.emit(EVENT_NAMES.UnitDeployed, { unitId: id, lane, depth, faction, type: TroopType.Infantry, unitName: unit.name });
+    return id;
   }
 
   /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：把場上指定小兵打到陣亡，走正式陣亡路徑（UnitDied → 陣亡演出）。 */

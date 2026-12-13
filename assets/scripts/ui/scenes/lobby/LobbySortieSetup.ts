@@ -1,0 +1,261 @@
+/**
+ * LobbyScene sortie setup (split step 6): the sortie loadout window (mount, open/confirm/cancel/close/refresh,
+ * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
+ * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
+ */
+import type { Node } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
+import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
+import { TROOP_COUNTER_MAP } from '../../../core/config/Constants';
+import { buildTallyCardCatalog } from '../../../core/config/TallyCardCatalog';
+import type { GeneralConfig } from '../../../core/models/GeneralUnit';
+import { parsePreBattleWeights, type PreBattleWeights } from '../../../core/systems/PreBattleRecommend';
+import { comboHandSources, listCombos } from '../../../core/systems/ComboRoster';
+import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../../battle/shared/ComboUltimate';
+import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+import { EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, type SortieLoadoutGate } from '../../../shared/BattleEntryParams';
+import { ComboRosterPanel } from '../../components/ComboRosterPanel';
+import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+import { applyFlowView } from '../../core/NurtureFlowViewApplier';
+import { SortieRosterStrip } from '../../core/SortieRosterStrip';
+import { SortieSetupController, type SortieDeckCardInfo, type SortieRole, type SortieStripCell } from '../../core/SortieSetupController';
+import type { DeckSelectController } from '../../core/DeckSelectController';
+import type { LeadSelectController } from '../../core/LeadSelectController';
+import type { ScreenButtonBinding } from './LobbyConstants';
+
+/** Narrow view of LobbyScene used by the sortie setup window (host mounting, pickers, state slots). */
+export interface LobbySortieSetupContext {
+    readonly generals: GeneralConfig[];
+    readonly encounters: EncounterConfig[];
+    readonly sessionEventUnsubscribers: Array<() => void>;
+    readonly deckSelect: DeckSelectController<UIScreenPreviewHost> | null;
+    readonly leadSelect: LeadSelectController<UIScreenPreviewHost> | null;
+    readonly loadoutGate: SortieLoadoutGate;
+    currentEncounter(): EncounterConfig | undefined;
+    mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
+    bringNodeToFront(node: Node): void;
+    enterBattle(): Promise<void>;
+    onClickEnterBattle(): void;
+    sortieFromBattleEntry: boolean;
+    sortieHost: UIScreenPreviewHost | null;
+    sortieStrip: SortieRosterStrip | null;
+    sortie: SortieSetupController | null;
+    comboRoster: ComboRosterPanel | null;
+}
+
+/**
+ * 出征編制畫面（PROG-2-0083）：從選主將卡片開啟，挑參謀官 / 後勤官。
+ * 候選與加成都在 SortieSetupController（純邏輯），這裡只綁按鈕、套 view。
+ */
+export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
+    const weights = await loadPreBattleWeights();
+    const tallyCards: SortieDeckCardInfo[] = Array.from(buildTallyCardCatalog().entries()).map(([cardId, card]) => ({
+        cardId,
+        name: card.unitName,
+        unitType: card.unitType,
+        rarity: card.rarity,
+    }));
+    // 守方 = 大廳開戰用的當前關卡敵將（與開戰時取的 _currentEncounter() 同一來源）
+    const sortie = new SortieSetupController({
+        session: services().session,
+        isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
+        getEnemyGeneral: () => {
+            const enemyId = ctx.currentEncounter()?.enemyGeneralId;
+            return enemyId ? ctx.generals.find((g) => g.id === enemyId) ?? null : null;
+        },
+        // 編制預設（DEP-14）：寫入 GameSession，隨存檔保存
+        presets: {
+            get: () => services().session.sortiePresets,
+            set: (store) => { void services().session.setSortiePresets(store); },
+        },
+        lookup: (key: string, ...args: string[]) => services().i18n.t(key, ...args),
+        // 一鍵推薦（PROG-2-9911）：權重載入失敗時推薦鈕停用，其餘編制照常
+        // 首戰指定主將不在名冊時仍可當主將推薦（PROG-2-9913，總PM 裁決 A）
+        fixedCommander: () => {
+            // 只限新手首戰（非首戰的指定主將不在名冊時行為不變）
+            if (!firstBattleOpensLoadout(services().session.clearedStageIds, true)) return null;
+            const id = ctx.currentEncounter()?.playerGeneralId;
+            if (!id || services().session.roster.some((g) => g.id === id)) return null;
+            return ctx.generals.find((g) => g.id === id) ?? null;
+        },
+        prebattle: {
+            weights,
+            encounters: () => ctx.encounters,
+            currentEncounterId: () => ctx.currentEncounter()?.id ?? null,
+            cards: () => tallyCards,
+        },
+        // 一鍵最佳陣容（doc_spec_1603 卡 C）：剋制表沿用 TROOP_COUNTER_MAP，不另造
+        best: { counterTable: TROOP_COUNTER_MAP },
+    });
+    ctx.sortie = sortie;
+    const step = (role: SortieRole, delta: number): void => { sortie.cycle(role, delta); refreshSortieSetup(ctx); };
+    ctx.sortieHost = await ctx.mountPreviewScreenHost('SortieSetupHost', 'sortie-setup-screen', [
+        { buttonId: 'btnCloseSortie', handler: () => { cancelSortieSetup(ctx); } },
+        { buttonId: 'btnPickLead', handler: () => { openHostFromSortie(ctx, ctx.leadSelect); } },
+        { buttonId: 'btnPickDeck', handler: () => { openHostFromSortie(ctx, ctx.deckSelect); } },
+        { buttonId: 'btnRecommend', handler: () => { void sortie.recommend().then(() => { refreshSortieSetup(ctx); }); } },
+        { buttonId: 'btnBestLineup', handler: () => { void sortie.applyBestLineup().then(() => { refreshSortieSetup(ctx); }); } },
+        { buttonId: 'btnUndoBestLineup', handler: () => { void sortie.undoBestLineup().then(() => { refreshSortieSetup(ctx); }); } },
+        { buttonId: 'btnConfirmSortie', handler: () => { confirmSortieSetup(ctx); } },
+        { buttonId: 'btnPrevStrategist', handler: () => { step('strategist', -1); } },
+        { buttonId: 'btnNextStrategist', handler: () => { step('strategist', 1); } },
+        { buttonId: 'btnClearStrategist', handler: () => { sortie.clear('strategist'); refreshSortieSetup(ctx); } },
+        { buttonId: 'btnPrevDeputy', handler: () => { step('deputy', -1); } },
+        { buttonId: 'btnNextDeputy', handler: () => { step('deputy', 1); } },
+        { buttonId: 'btnClearDeputy', handler: () => { sortie.clear('deputy'); refreshSortieSetup(ctx); } },
+        { buttonId: 'btnSavePreset', handler: () => { sortie.savePreset(); refreshSortieSetup(ctx); } },
+        { buttonId: 'btnApplyPreset', handler: () => { sortie.applyPreset(); refreshSortieSetup(ctx); } },
+        { buttonId: 'btnToggleSceneGambit', handler: () => { void sortie.toggleSceneGambit().then(() => { refreshSortieSetup(ctx); }); } },
+        // 邀請援軍（PROG-2-11964、PROG-2-12182）：對盟友發邀請，結果走 sortieNotice
+        { buttonId: 'btnInvite', handler: () => { sortie.invite(); refreshSortieSetup(ctx); } },
+    ]);
+    await mountComboRoster(ctx, sortie);
+    // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
+    const stripNode = ctx.sortieHost.binder?.getNode('sortieRosterStrip') ?? null;
+    ctx.sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { onSortieStripTap(cell); }) : null;
+    const refresh = (): void => { refreshSortieSetup(ctx); };
+    const event = services().event;
+    ctx.sessionEventUnsubscribers.push(
+        event.on(GAME_SESSION_EVENTS.LeadGeneralChanged, refresh),
+        event.on(GAME_SESSION_EVENTS.RosterChanged, refresh),
+        event.on(GAME_SESSION_EVENTS.BattleSettled, refresh),
+        event.on(GAME_SESSION_EVENTS.DeckChanged, refresh),
+        event.on(GAME_SESSION_EVENTS.Loaded, refresh),
+    );
+}
+
+/** 戰前推薦權重（PROG-2-9910 的 JSON）；讀取或驗證失敗回傳 null，編制視窗的推薦鈕會停用 */
+async function loadPreBattleWeights(): Promise<PreBattleWeights | null> {
+    try {
+        return parsePreBattleWeights(await services().resource.loadJson<unknown>('data/prebattle-recommend-weights'));
+    } catch (error) {
+        UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰前推薦權重載入失敗', error);
+        return null;
+    }
+}
+
+/** 從出征編制開啟主將／卡組選擇畫面（既有畫面，不另開一套）；畫面關閉後仍停在編制視窗之下 */
+function openHostFromSortie(ctx: LobbySortieSetupContext, picker: { host: UIScreenPreviewHost | null; refresh(): void } | null): void {
+    const host = picker?.host;
+    if (!host) {
+        return;
+    }
+    picker?.refresh();
+    host.node.active = true;
+    ctx.bringNodeToFront(host.node);
+}
+
+/** 大廳「出征編組」與選主將入口：開同一個視窗但不帶旗標，確認只關窗不進戰場（PROG-2-11953） */
+export function openSortieSetupFromLobby(ctx: LobbySortieSetupContext): void {
+    ctx.sortieFromBattleEntry = false;
+    openSortieSetup(ctx);
+}
+
+export function openSortieSetup(ctx: LobbySortieSetupContext): void {
+    const host = ctx.sortieHost;
+    if (!host || !ctx.sortie) {
+        return;
+    }
+    ctx.sortie.open();
+    host.node.active = true;
+    ctx.bringNodeToFront(host.node);
+    refreshSortieSetup(ctx);
+}
+
+/**
+ * 新手首戰的出戰（PROG-2-9912）：先開戰前編成視窗並預填一鍵推薦，玩家按「確認出戰」後才進戰場。
+ * 編成視窗是背景掛載的面板，_openSortieSetup 會先補建；補建失敗時不擋玩家，直接進戰場。
+ */
+export async function openFirstBattleLoadout(ctx: LobbySortieSetupContext): Promise<void> {
+    try {
+        await openSortieSetup(ctx);
+    } catch (error) {
+        UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 首戰編成視窗開啟失敗，改直接進戰場', error);
+        void ctx.enterBattle();
+        return;
+    }
+    const sortie = ctx.sortie;
+    if (!ctx.sortieHost || !sortie) {
+        void ctx.enterBattle();
+        return;
+    }
+    await sortie.recommend();
+    refreshSortieSetup(ctx);
+}
+
+/**
+ * 編成視窗的「確認出戰」（PROG-2-9912、PROG-2-11953）：
+ * 戰前入口確認 → 旗標設 true；教學戰直接進戰場，其餘進模式彈窗（不再重開編制）。
+ * 大廳「出征編組」入口開的視窗不帶旗標，確認只關窗、不進戰場（規格 §7.2-4）。
+ */
+export function confirmSortieSetup(ctx: LobbySortieSetupContext): void {
+    closeSortieSetup(ctx);
+    if (!ctx.sortieFromBattleEntry) return;
+    ctx.sortieFromBattleEntry = false;
+    const encounter = ctx.currentEncounter();
+    ctx.loadoutGate.confirm(encounter?.id);
+    if (firstBattleOpensLoadout(services().session.clearedStageIds, !!encounter)) {
+        void ctx.enterBattle();
+        return;
+    }
+    ctx.onClickEnterBattle();
+}
+
+/** 編成視窗的「取消」：關窗並把本次已確認旗標歸零 */
+export function cancelSortieSetup(ctx: LobbySortieSetupContext): void {
+    closeSortieSetup(ctx);
+    ctx.sortieFromBattleEntry = false;
+    ctx.loadoutGate.reset();
+}
+
+export function closeSortieSetup(ctx: LobbySortieSetupContext): void {
+    ctx.comboRoster?.close();
+    if (ctx.sortieHost) {
+        ctx.sortieHost.node.active = false;
+    }
+    ctx.deckSelect?.close();
+    const leadSelectHost = ctx.leadSelect?.host;
+    if (leadSelectHost) leadSelectHost.node.active = false;
+}
+
+export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
+    const binder = ctx.sortieHost?.binder;
+    if (!binder || !ctx.sortie || !ctx.sortieHost?.node.active) {
+        return;
+    }
+    applyFlowView(binder, ctx.sortie.getView());
+    ctx.sortieStrip?.setCells(ctx.sortie.rosterStripCells());
+    ctx.comboRoster?.refresh();
+}
+
+/** 點底列的不可出戰者：顯示原因與解決提示（§10.2）；可出戰者不動作 */
+function onSortieStripTap(cell: SortieStripCell): void {
+    if (cell.eligible || !cell.reasonText) return;
+    const message = cell.fixText ? `${cell.reasonText}：${cell.fixText}` : cell.reasonText;
+    services().event.emit('SHOW_TOAST', { message, duration: 3 });
+}
+
+/** 編成卡上的「合攻組合」入口與名單（PROG-2-11201） */
+async function mountComboRoster(ctx: LobbySortieSetupContext, sortie: SortieSetupController): Promise<void> {
+    if (!services().historicalPairTable()) await services().loadHistoricalPairs();
+    const card = ctx.sortieHost?.binder?.getNode('sortieCard');
+    if (!card) return;
+    ctx.comboRoster = ComboRosterPanel.mount(card, {
+        entries: () => {
+            const session = services().session;
+            const held = session.tallyCards;
+            return listCombos({
+                commanderId: sortie.commander()?.id ?? null,
+                handSources: comboHandSources(session.deck, held),
+                pairs: services().historicalPairTable(),
+                dynamic: session.dynamicRelations.snapshot(),
+                ultimates: COMBO_ULTIMATE_PAIRS,
+                deployableIds: new Set(session.getDeployableGenerals().map((g) => g.id)),
+                held,
+            });
+        },
+        t: (key: string, ...args: string[]) => services().i18n.t(key, ...args),
+        nameOf: (id) => ctx.generals.find((g) => g.id === id)?.name ?? id,
+        multiplier: COMBO_ULTIMATE_MULTIPLIER,
+    });
+}
