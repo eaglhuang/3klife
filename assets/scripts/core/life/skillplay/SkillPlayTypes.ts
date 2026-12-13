@@ -22,6 +22,8 @@ export type VectorShapeId =
     | 'range_field' | 'archery_target' | 'crosshair' | 'wind_flag' | 'arrow_mark' | 'breath_gauge'
     | 'chess_board' | 'chess_stone' | 'chess_cell' | 'move_glow'
     | 'kitchen_wall' | 'wok' | 'flame' | 'ingredient' | 'recipe_ticket' | 'burn_gauge' | 'fan'
+    | 'steamer' | 'dough' | 'hand' | 'mold' | 'press_plate' | 'drop' | 'jar' | 'bubble' | 'salt_spoon'
+    | 'noodle' | 'beat_bar' | 'flour' | 'spatula' | 'medicine_pot'
     | 'button';
 
 export type ArtSource = 'existing' | 'vector';
