@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-12273",
+  "requests": [
+    { "key": "ui.academy.event.stat.knowledge", "zhTW": "學識點", "screen": "academy-event", "maxWidth": 4, "note": "學府隨機事件選項預估效果裡的學識點標籤，和「心情」「教官好感」並列。畫面接線之後才會顯示。" }
+  ]
+}
