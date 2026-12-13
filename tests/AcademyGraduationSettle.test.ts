@@ -16,6 +16,7 @@ import { academyGraduationYear, buildGraduationSettleInput, usesGraduationSettle
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { mergeInheritedFactors } from '../assets/scripts/core/systems/nurture/AcademyFactorInheritance';
 import { graduationTitleIdOf } from '../assets/scripts/core/systems/nurture/AcademyGraduationTitle';
 import { resolveHeirOrigin } from '../assets/scripts/core/systems/nurture/AcademyHeirOrigin';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
@@ -178,16 +179,48 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         assert.equals(undefined, resolveHeirOrigin(null));
     });
 
-    suite.test('父母因子傳承：給資料才算，且不改武將；不給為 null', () => {
+    suite.test('父母因子傳承：給資料才算；傳到的因子寫進子嗣結業因子，其餘武將欄位不動；不給為 null', () => {
         const none = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(null, none.factors.inherited);
-        const parent = [{ color: 'blue', key: 'str', stars: 5 }] as never;
-        const withParent = settleAcademyGraduation(CHILD, snap(), {
-            year: ACADEMY_YEARS, prayerMentors: MENTORS,
-            inheritance: { rootSeedHex: 'seed', sources: [{ sourceId: 'p1', factors: parent }] },
-        });
-        assert.equals(true, withParent.factors.inherited !== null);
-        assert.equals(JSON.stringify(none.general), JSON.stringify(withParent.general));
+        const parent = [{ color: 'blue', key: 'str', stars: 5 }, { color: 'blue', key: 'lea', stars: 5 }] as never;
+        let granted = 0;
+        for (let i = 0; i < 60; i++) {
+            const withParent = settleAcademyGraduation({ ...CHILD, id: 'k' }, snap(), {
+                year: ACADEMY_YEARS, prayerMentors: MENTORS,
+                inheritance: { rootSeedHex: 'seed' + i, sources: [{ sourceId: 'p1', factors: parent }] },
+            });
+            assert.equals(true, withParent.factors.inherited !== null);
+            const have = (withParent.general.academyGraduationFactors ?? []) as Array<{ color: string; key: string; stars: number }>;
+            for (const g of withParent.factors.inherited!.granted) {
+                granted++;
+                const own = have.find((f) => f.color === g.color && f.key === g.key);
+                assert.isTrue(!!own, '傳到的因子在子嗣身上');
+                assert.equals(g.stars, own!.stars, '星數同傳承結果');
+            }
+            const strip = (g: GeneralConfig) => JSON.stringify({ ...g, academyGraduationFactors: undefined });
+            assert.equals(strip(none.general), strip(withParent.general), '除因子外武將欄位不動');
+            // 重入：拿結算後的武將再結一次，因子不重複增加
+            const again = settleAcademyGraduation(withParent.general, snap(), {
+                year: ACADEMY_YEARS, prayerMentors: MENTORS,
+                inheritance: { rootSeedHex: 'seed' + i, sources: [{ sourceId: 'p1', factors: parent }] },
+            });
+            assert.equals(JSON.stringify(withParent.general.academyGraduationFactors), JSON.stringify(again.general.academyGraduationFactors), '重入不重複');
+        }
+        assert.isTrue(granted > 0, '60 次裡至少傳到一個');
+    });
+
+    suite.test('mergeInheritedFactors：同鍵升星、新鍵加後面、不改輸入；空輸入安全', () => {
+        const existing = [{ color: 'blue', key: 'str', stars: 2 }] as never;
+        const frozen = JSON.stringify(existing);
+        const out = mergeInheritedFactors(existing, [
+            { color: 'blue', key: 'str', stars: 4, from: 'p', upgrade: true },
+            { color: 'red', key: 'lifespan', stars: 3, from: 'p', upgrade: false },
+        ] as never);
+        assert.equals('blue:str:4,red:lifespan:3', out.map((f) => `${f.color}:${f.key}:${f.stars}`).join(','));
+        assert.equals(frozen, JSON.stringify(existing), '輸入不變');
+        assert.equals(0, mergeInheritedFactors(undefined, []).length);
+        const low = mergeInheritedFactors([{ color: 'blue', key: 'str', stars: 5 }] as never, [{ color: 'blue', key: 'str', stars: 3, from: 'p', upgrade: true }] as never);
+        assert.equals(5, low[0].stars, '不降星');
     });
 
     suite.test('輸入不被改動；同輸入同輸出；結果可 JSON 往返', () => {

@@ -264,10 +264,10 @@ export interface Run {
     injuries: number; injuredTurns: number; injFail: number; energyZero: number; rec: number; lowRest: number;
     prayers: number; burst: number[]; applied: number[]; overflow: number[]; statTotal: number; score: number;
     termStat: number; termEnergy: number; flash: number; flashStat: number; gambles: number; gambleBig: number; gambleFail: number; gambleSafe: number; gambleGrowth: number;
-    camp: string; campStartTurn: number; burstHit: number; rainbowTurns: number[]; chronPrayer: number; clampHits: number; clampCut: number; stats: Record<AcademyStatKey, number>;
+    snapshot?: AcademyStateSnapshot; camp: string; campStartTurn: number; burstHit: number; rainbowTurns: number[]; chronPrayer: number; clampHits: number; clampCut: number; stats: Record<AcademyStatKey, number>;
 }
 
-export function runOne(style: Style, bond: number, idx: number, start: Record<AcademyStatKey, number>, mech: SimMechanics = ALL_MECHANICS_ON): Run {
+export function runOne(style: Style, bond: number, idx: number, start: Record<AcademyStatKey, number>, mech: SimMechanics = ALL_MECHANICS_ON, keepSnapshot = false): Run {
     const mix = mulberryFor(`mix|${idx}`); const facLv = 1 + Math.floor(mix() * 5); const hasLine = mix() < 0.5;
     const seed = `simall-${idx}`;
     const rand = mulberryFor(`${seed}|${bond}|${style}`);
@@ -356,6 +356,7 @@ export function runOne(style: Style, bond: number, idx: number, start: Record<Ac
     }
     r.burstHit = s.burstState ? s.burstState.history.reduce((a, h) => a + h.hits.reduce((x, y) => x + y.stat, 0), 0) : 0;
     r.graduated = s.graduated;
+    if (keepSnapshot) r.snapshot = s;
     r.missed = s.midtermMissed === true;
     r.stats = { ...s.stats };
     r.statTotal = ACADEMY_STAT_KEYS.reduce((a, k) => a + s.stats[k], 0);
