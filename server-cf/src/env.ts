@@ -24,6 +24,6 @@ export interface Env {
     QUOTA_MODE?: string;
     /** Google Play 套件名稱；空白＝尚未開放 Google Play 購買 */
     GOOGLE_PLAY_PACKAGE?: string;
-    /** Play Console 服務帳戶 JSON（secret，`wrangler secret put GOOGLE_PLAY_SA_JSON`） */
-    GOOGLE_PLAY_SA_JSON?: string;
+    /** Play Console 服務帳戶 JSON（secret，`wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON`） */
+    GOOGLE_SERVICE_ACCOUNT_JSON?: string;
 }

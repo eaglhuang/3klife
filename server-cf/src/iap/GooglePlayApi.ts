@@ -1,6 +1,6 @@
 /**
  * Google Play Developer API 的最小介面（SRV-02 第 6 章；PROG-2-11673）。
- * 正式版用服務帳號（GOOGLE_PLAY_SA_JSON，secret）換 OAuth 權杖；測試換成假實作，不連外。
+ * 正式版用服務帳號（GOOGLE_SERVICE_ACCOUNT_JSON，secret）換 OAuth 權杖；測試換成假實作，不連外。
  *
  * Unity 對照：像 Unity IAP 的 CrossPlatformValidator，只是驗證搬到伺服器、改打 Google 的 REST API。
  */

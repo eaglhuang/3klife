@@ -99,8 +99,8 @@ async function handleAuth(path: string, req: Request, env: Env, deps: WorkerDeps
 /** 沒有 Play Console 服務帳戶時回 undefined（端點回 E104「尚未開放」） */
 export function googlePlayApiOf(env: Env, deps: Pick<WorkerDeps, 'googlePlay' | 'clock'>): GooglePlayApi | undefined {
     if (deps.googlePlay) return deps.googlePlay;
-    if (!env.GOOGLE_PLAY_PACKAGE || !env.GOOGLE_PLAY_SA_JSON) return undefined;
-    return new GooglePlayHttpApi(env.GOOGLE_PLAY_PACKAGE, env.GOOGLE_PLAY_SA_JSON, (input, init) => fetch(input, init), () => deps.clock.now());
+    if (!env.GOOGLE_PLAY_PACKAGE || !env.GOOGLE_SERVICE_ACCOUNT_JSON) return undefined;
+    return new GooglePlayHttpApi(env.GOOGLE_PLAY_PACKAGE, env.GOOGLE_SERVICE_ACCOUNT_JSON, (input, init) => fetch(input, init), () => deps.clock.now());
 }
 
 function splitIds(raw: string | undefined): string[] {
