@@ -52,7 +52,7 @@ export function createLifeSkillEntryMapSuite(): TestSuite {
         const hs = new Map(hotspots.map((h) => [h.id, h]));
         const sceneIds = new Set(scenes.map((s) => s.id));
         const wired = listSkillEntries().filter((e) => e.wired);
-        assert.isTrue(wired.length >= 10);
+        assert.isTrue(wired.length >= 20);
         for (const e of wired) {
             assert.equals(e.spotId, hs.get(e.hotspotId)!.sceneId);
             assert.isTrue(sceneIds.has(e.spotId), `景點不是街道場景：${e.spotId}`);
@@ -60,11 +60,11 @@ export function createLifeSkillEntryMapSuite(): TestSuite {
         }
     });
 
-    suite.test('批次：第 1 批剛好 10 項且全接線；其餘批次尚未接線', () => {
+    suite.test('批次：第 1 批剛好 10 項；已接線的批次（1～2）全接線，其餘尚未接線', () => {
         const b1 = listEntriesForBatch(1);
         assert.equals(10, b1.length);
         assert.isTrue(b1.every((e) => e.wired));
-        for (const e of listSkillEntries()) if (e.batch !== 1) assert.isTrue(!e.wired, `${e.skillId} 不該已接線`);
+        for (const e of listSkillEntries()) assert.equals(e.batch <= 2, e.wired, `${e.skillId} 接線狀態不符批次`);
         for (const e of listSkillEntries()) assert.isTrue(e.batch >= 1 && e.batch <= 5);
     });
 
@@ -81,7 +81,7 @@ export function createLifeSkillEntryMapSuite(): TestSuite {
         assert.isTrue(resolveSkillEntry(null) === null);
         const pharm = listEntriesForSpot('mkt_pharmacy').map((e) => e.skillId).sort();
         assert.equals('acupuncture,decoction', pharm.join(','));
-        assert.isTrue(listEntriesForSpot('mkt_tavern').length === 2);
+        assert.isTrue(listEntriesForSpot('mkt_tavern').length === 3);
         assert.isTrue(listEntriesForSpot('mkt_tavern', { includePlanned: true }).length >= 3);
         assert.equals(0, listEntriesForSpot('nowhere').length);
     });

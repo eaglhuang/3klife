@@ -6,7 +6,7 @@
     {
       "skillId": "smithing",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_smithy",
       "spotStatus": "open",
       "hotspotId": "smithing_anvil",
@@ -150,7 +150,7 @@
     {
       "skillId": "farming",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "out_farm",
       "spotStatus": "open",
       "hotspotId": "skill_farming",
@@ -182,7 +182,7 @@
     {
       "skillId": "poetry",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_teahouse",
       "spotStatus": "open",
       "hotspotId": "skill_poetry",
@@ -230,7 +230,7 @@
     {
       "skillId": "sword_dance",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_tavern",
       "spotStatus": "open",
       "hotspotId": "skill_sword_dance",
@@ -278,7 +278,7 @@
     {
       "skillId": "storytelling",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_teahouse",
       "spotStatus": "open",
       "hotspotId": "skill_storytelling",
@@ -294,7 +294,7 @@
     {
       "skillId": "trading",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_street",
       "spotStatus": "open",
       "hotspotId": "skill_trading",
@@ -390,7 +390,7 @@
     {
       "skillId": "tofu",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_grocery",
       "spotStatus": "open",
       "hotspotId": "skill_tofu",
@@ -438,7 +438,7 @@
     {
       "skillId": "tea_roast",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_teahouse",
       "spotStatus": "open",
       "hotspotId": "skill_tea_roast",
@@ -454,7 +454,7 @@
     {
       "skillId": "woodcutting",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "out_forest",
       "spotStatus": "open",
       "hotspotId": "skill_woodcutting",
@@ -486,7 +486,7 @@
     {
       "skillId": "foraging",
       "batch": 2,
-      "wired": false,
+      "wired": true,
       "spotId": "out_bamboo",
       "spotStatus": "open",
       "hotspotId": "skill_foraging",
