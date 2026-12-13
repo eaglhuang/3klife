@@ -72,7 +72,8 @@ export function createQGeneralWiringSuite(): TestSuite {
     if (!r.ok) return;
     eq(r.config.path, 'q-bundle/generals/pang_de/pang_de');
     eq(r.config.displayScale, 24 / 120);
-    eq(r.config.footOffset.x, 3);
+    // loader-review 修正：Q 骨架 root＝腳底，footOffset 恆為 (0,0)，不再取 anchors.foot 的圖像座標。
+    eq(r.config.footOffset.x, 0);
     eq(r.config.walkGroundSpeed, 93.33);
     eq(r.config.maxAnimationSpeed, 1.6);
     eq(r.config.clips.idle.name, 'idle');

@@ -9,11 +9,16 @@ export const Q_CLIP_KEYS = ['idle', 'walk', 'run', 'attack', 'hit', 'death', 'mo
 export type QClipKey = typeof Q_CLIP_KEYS[number];
 export type QClipMap = Record<QClipKey, string | null>;
 export type QPoint = [number, number];
+/** 條目種類：general＝武將（戰場單位）、soldier＝小兵（隊伍單位）、horse＝獨立馬套件（只給騎乘組裝用）。 */
+export const Q_ENTRY_KINDS = ['general', 'soldier', 'horse'] as const;
+export type QEntryKind = typeof Q_ENTRY_KINDS[number];
 
 export interface QAnchors { foot: QPoint | null; grip: QPoint | null; mount_seat: QPoint | null }
 
 export interface QManifestGeneral {
   id: string;
+  /** 條目種類；manifest 沒寫時依 id 推：soldier_ 開頭為 soldier，其餘為 general。 */
+  kind: QEntryKind;
   name: string | null;
   status: QStatus | null;
   status_reason: string | null;
@@ -64,6 +69,11 @@ export function normalizeGeneral(raw: unknown, issues: QManifestIssue[] = []): Q
   if (!id) { issues.push({ generalId: null, field: 'id', message: '缺 id，略過' }); return null; }
   const warn = (field: string, message: string) => issues.push({ generalId: id, field, message });
 
+  const kindRaw = str(raw.kind);
+  const kindKnown = (Q_ENTRY_KINDS as readonly string[]).includes(kindRaw ?? '') ? kindRaw as QEntryKind : null;
+  if (kindRaw !== null && !kindKnown) warn('kind', `未知種類 ${JSON.stringify(kindRaw)}，依 id 推斷`);
+  const kind: QEntryKind = kindKnown ?? (id.startsWith('soldier_') ? 'soldier' : 'general');
+
   const st = str(raw.status);
   const status: QStatus | null = st === 'PASS' || st === 'REVIEW' || st === 'DRAFT' ? st : null;
   if (raw.status !== undefined && raw.status !== null && !status) warn('status', `未知狀態 ${JSON.stringify(raw.status)}，當 null`);
@@ -85,7 +95,7 @@ export function normalizeGeneral(raw: unknown, issues: QManifestIssue[] = []): Q
   if (oneH !== null && oneH <= 0) warn('one_h_px', '必須 > 0，當 null');
 
   return {
-    id,
+    id, kind,
     name: str(raw.name), status, status_reason: str(raw.status_reason),
     source_branch: str(raw.source_branch), source_sha: str(raw.source_sha),
     dir: safe('dir', raw.dir), skeleton: safe('skeleton', raw.skeleton), atlas: safe('atlas', raw.atlas),

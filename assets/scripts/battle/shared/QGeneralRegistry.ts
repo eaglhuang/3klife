@@ -3,7 +3,7 @@
  * 找不到或不可用時 lookup() 回傳 { ok:false, reason }（明確的 fallback 理由），不丟例外；呼叫端依理由退回現有骨架。
  * 資產路徑只由設定的 qBundleRoot ＋ manifest 的 dir／skeleton／atlas 組出，不內嵌任何資產資料。
  */
-import { QClipKey, QAnchors, QClipMap, QManifest, QManifestGeneral, QManifestIssue, QStatus, parseManifest } from './QBundleManifest';
+import { QClipKey, QAnchors, QClipMap, QEntryKind, QManifest, QManifestGeneral, QManifestIssue, QStatus, parseManifest } from './QBundleManifest';
 import { QResolvedClip, resolveAllClips, degradedReasons } from './QClipResolver';
 import { QLightingBinding, lightingBindingOf } from './QLightingSlots';
 import { QScaleOptions, footOffsetOf, imageToSpine, qDisplayScale } from './QBundleScale';
@@ -31,6 +31,8 @@ export function makeQBundleConfig(partial?: Partial<QBundleConfig> | null): QBun
 
 export interface QGeneralEntry {
   generalId: string;
+  /** 條目種類（general／soldier／horse）；接線端據此決定能不能進武將路徑。 */
+  kind: QEntryKind;
   name: string | null;
   status: QStatus | null;
   statusReason: string | null;
@@ -95,9 +97,11 @@ export function buildEntry(g: QManifestGeneral, config: QBundleConfig): QGeneral
   if (g.mounted && !rideable) warnings.push('mounted_flag_without_mount_clip');
   if (g.mounted && !g.anchors.mount_seat) warnings.push('mount_seat_missing');
   if (!g.slots.shadow) warnings.push('shadow_slot_missing');
+  // 小兵的 1H 尚未逐一量測（沿用標準模板值），縮放一律交給接線端沿用既有小兵 displayScale。
+  if (g.kind === 'soldier') warnings.push('soldier_scale_use_template');
   if (g.skeleton && !/\.(json|skel)$/i.test(g.skeleton)) warnings.push('skeleton_ext_unknown_assume_json');
   return {
-    generalId: g.id, name: g.name, status: g.status, statusReason: g.status_reason,
+    generalId: g.id, kind: g.kind, name: g.name, status: g.status, statusReason: g.status_reason,
     skeletonPath: skeletonFile ? stripExt(skeletonFile) : null,
     skeletonFile,
     atlasPath: g.atlas ? joinPath(base, g.atlas) : null,
