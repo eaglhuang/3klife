@@ -71,7 +71,7 @@ export async function runLineage(seed: number): Promise<LineageReport> {
         }
         if (total > ACADEMY_STAT_TOTAL_CAP) problems.push(`五維總和 ${total} 超過 ${ACADEMY_STAT_TOTAL_CAP}`);
         const mood = settled.mood;
-        if (bad(mood) || mood < ACADEMY_GROWTH_RULES.mood.min || mood > ACADEMY_GROWTH_RULES.mood.max) problems.push(`心情 ${mood} 超出範圍`);
+        if (mood === undefined || bad(mood) || mood < ACADEMY_GROWTH_RULES.mood.min || mood > ACADEMY_GROWTH_RULES.mood.max) problems.push(`心情 ${mood} 超出範圍`);
         const L = settled.knowledgeLedger;
         if (L) {
             if (bad(L.balance) || bad(L.earned) || bad(L.spent) || L.balance < 0 || L.balance !== L.earned - L.spent) problems.push(`學識點帳不平 ${JSON.stringify({ b: L.balance, e: L.earned, s: L.spent })}`);
