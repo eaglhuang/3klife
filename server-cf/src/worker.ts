@@ -21,6 +21,8 @@ import { signingKeysFrom, verifyAccessToken } from './auth/jwt';
 import { AuthService, type AuthOutcome } from './auth/AuthService';
 import { GoogleIdentityVerifier, type IdentityVerifier } from './auth/identity';
 import type { AuthorityResponse } from './do/PlayerAuthority';
+import { GooglePlayHttpApi, type GooglePlayApi } from './iap/GooglePlayApi';
+import { GooglePlayService } from './iap/GooglePlayService';
 
 export { PlayerAuthority } from './do/PlayerAuthority';
 
@@ -31,6 +33,8 @@ export interface WorkerDeps {
     clock: Clock;
     random: RandomSource;
     identity?: IdentityVerifier;
+    /** Google Play Developer API（測試用假的；正式環境由 GOOGLE_PLAY_* 設定建立） */
+    googlePlay?: GooglePlayApi;
 }
 
 const defaultDeps: WorkerDeps = { clock: systemClock, random: cryptoRandom };
@@ -90,6 +94,13 @@ async function handleAuth(path: string, req: Request, env: Env, deps: WorkerDeps
     const body = parsed.body as { refreshToken?: string; deviceId?: unknown };
     const token = body.refreshToken || cookieValue(req, WEB_REFRESH_COOKIE);
     return authResponse(reqId, await auth.refresh(token, body.deviceId, now), now);
+}
+
+/** 沒有 Play Console 服務帳戶時回 undefined（端點回 E104「尚未開放」） */
+export function googlePlayApiOf(env: Env, deps: Pick<WorkerDeps, 'googlePlay' | 'clock'>): GooglePlayApi | undefined {
+    if (deps.googlePlay) return deps.googlePlay;
+    if (!env.GOOGLE_PLAY_PACKAGE || !env.GOOGLE_PLAY_SA_JSON) return undefined;
+    return new GooglePlayHttpApi(env.GOOGLE_PLAY_PACKAGE, env.GOOGLE_PLAY_SA_JSON, (input, init) => fetch(input, init), () => deps.clock.now());
 }
 
 function splitIds(raw: string | undefined): string[] {
@@ -163,6 +174,14 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
     }
     if (quota.action === 'localDialogueOnly') return ok(reqId, { localOnly: true, lines: [] }, now);
 
+    // Google Play 收據（PROG-2-11673，SRV-02 第 6 章）：D1 帳本兩段式發貨，DO 只負責入帳
+    if (path === '/api/v1/iap/google/verify') {
+        const api = googlePlayApiOf(env, deps);
+        if (!api) return fail(reqId, API_ERRORS.MAINTENANCE, 'Google Play 購買尚未開放', now);
+        const out = await new GooglePlayService(env, api).verify(claims.sub, body, now);
+        return out.ok ? ok(reqId, out.result, now) : fail(reqId, out.err, out.message, now);
+    }
+
     const stub = env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(claims.sub));
     const res = await stub.handle({ path, cls, reqId, playerId: claims.sub, body });
     return authorityToResponse(reqId, res, now);
@@ -194,8 +213,21 @@ export default {
     fetch(req: Request, env: Env): Promise<Response> {
         return route(req, env);
     },
-    async scheduled(_controller: ScheduledController, _env: Env): Promise<void> {
-        // 每日維護（D1 匯出、刪除到期帳號、清舊紀錄）由 PROG-2-11677、SRV-11、SRV-12 的卡接上
-        safeLog('info', 'cron', { task: 'daily' });
+    scheduled(controller: ScheduledController, env: Env): Promise<void> {
+        return runScheduled(controller.cron, env);
     },
 } satisfies ExportedHandler<Env>;
+
+/** 每 10 分鐘：補發卡住的購買（SRV-02 第 6.1 節）；每日：Voided Purchases 扣回。其他每日維護由 PROG-2-11677、SRV-11、SRV-12 的卡接上 */
+export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps, 'googlePlay' | 'clock'> = defaultDeps): Promise<void> {
+    const now = deps.clock.now();
+    const api = googlePlayApiOf(env, deps);
+    if (cron === CRON_REGRANT) {
+        if (api) safeLog('info', 'cron', { task: 'iap.regrant', ...(await new GooglePlayService(env, api).regrantPending(now)) });
+        return;
+    }
+    safeLog('info', 'cron', { task: 'daily' });
+    if (api) safeLog('info', 'cron', { task: 'iap.voided', ...(await new GooglePlayService(env, api).reclaimVoided(now)) });
+}
+
+export const CRON_REGRANT = '*/10 * * * *';

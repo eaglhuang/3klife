@@ -24,7 +24,7 @@ import { API_PROTOCOL_VERSION, type ApiOk, type ApiRequest, type ApiResult } fro
 import { PAID_CURRENCIES, tierOf } from '../../../assets/scripts/shared/api/CommandTier';
 import {
     findAuthorityField,
-    type GrantOrder, type GrantResult, type SaveFullResponse, type SavePullResponse,
+    type GrantOrder, type GrantResult, type ReclaimResult, type SaveFullResponse, type SavePullResponse,
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
@@ -264,6 +264,29 @@ export class PlayerAuthority extends DurableObject<Env> {
             );
             const aRev = this.bumpMeta('a_rev');
             return { granted: true, aRev, balance: wallet.snapshot() };
+        });
+    }
+
+    /**
+     * 扣回（退款、Voided Purchases；SRV-02 第 6.1 節第 6 步）：沒入帳過或已扣回就不動。
+     * 扣到負數照扣，付費貨幣為負時 /cmd 回 E726 鎖付費功能，直到補足（SRV-02 第 6 章共通規則）。
+     */
+    async reclaim(order: GrantOrder): Promise<ReclaimResult> {
+        const now = this.clock.now();
+        const wallet = this.wallet();
+        if (!order || !order.refId || (order.refKind !== 'order' && order.refKind !== 'receipt')) throw new Error('reclaim 參數不完整');
+        const entries = Object.entries(order.grant ?? {}).filter(([, n]) => Number.isInteger(n) && n > 0);
+        const locked = () => PAID_CURRENCIES.some(c => wallet.balance(c) < 0);
+        if (!wallet.hasRef(order.refKind, order.refId) || wallet.hasRef('refund', order.refId) || entries.length === 0) {
+            return { reclaimed: false, aRev: this.metaInt('a_rev'), balance: wallet.snapshot(), locked: locked() };
+        }
+        return this.ctx.storage.transactionSync(() => {
+            for (const [currency, n] of entries) {
+                wallet.apply(currency, -n, { reason: `reclaim:${order.productId}`, refKind: 'refund', refId: order.refId });
+            }
+            this.ctx.storage.sql.exec('UPDATE grant_log SET revoked_at = ? WHERE ref_id = ?', now, order.refId);
+            const aRev = this.bumpMeta('a_rev');
+            return { reclaimed: true, aRev, balance: wallet.snapshot(), locked: locked() };
         });
     }
 
