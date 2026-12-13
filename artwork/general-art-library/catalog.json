@@ -638,7 +638,7 @@
             "sourceStandingVersion": "0003",
             "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0003.png",
             "method": "ImageGen edit candidate, uniform resize; complete fan retained",
-            "qc": "125px preview checked: face remains readable; entire feather fan visible inside square frame; transparent background.",
+            "qc": "125px and 250px progressive previews checked: facial features remain readable; entire feather fan and handle fit inside square frame; transparent corner and clean silhouette.",
             "note": "候選修訂：在既有頭像基礎上補全羽扇、加入少量玉墜與鏈飾；等待 PM 審核。"
           }
         ]
