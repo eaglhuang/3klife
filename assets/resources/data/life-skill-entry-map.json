@@ -65,12 +65,13 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "herbal",
       "batch": 4,
-      "wired": false,
+      "wired": true,
       "spotId": "mtn_deep",
       "spotStatus": "preparing",
       "hotspotId": "skill_herbal",
@@ -97,12 +98,13 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "weaving",
       "batch": 4,
-      "wired": false,
+      "wired": true,
       "spotId": "home_general",
       "spotStatus": "preparing",
       "hotspotId": "skill_weaving",
@@ -129,7 +131,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "horse_care",
@@ -145,7 +148,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "farming",
@@ -177,7 +181,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "poetry",
@@ -209,7 +214,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "acupuncture",
@@ -758,7 +764,7 @@
     {
       "skillId": "street_stall",
       "batch": 4,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_street",
       "spotStatus": "open",
       "hotspotId": "skill_street_stall",
@@ -790,7 +796,7 @@
     {
       "skillId": "appraisal",
       "batch": 4,
-      "wired": false,
+      "wired": true,
       "spotId": "mkt_pawn",
       "spotStatus": "open",
       "hotspotId": "skill_appraisal",
@@ -822,7 +828,7 @@
     {
       "skillId": "paper_making",
       "batch": 4,
-      "wired": false,
+      "wired": true,
       "spotId": "out_river",
       "spotStatus": "open",
       "hotspotId": "skill_paper_making",
