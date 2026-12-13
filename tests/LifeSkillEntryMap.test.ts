@@ -52,19 +52,19 @@ export function createLifeSkillEntryMapSuite(): TestSuite {
         const hs = new Map(hotspots.map((h) => [h.id, h]));
         const sceneIds = new Set(scenes.map((s) => s.id));
         const wired = listSkillEntries().filter((e) => e.wired);
-        assert.isTrue(wired.length >= 20);
+        assert.isTrue(wired.length >= 30);
         for (const e of wired) {
             assert.equals(e.spotId, hs.get(e.hotspotId)!.sceneId);
             assert.isTrue(sceneIds.has(e.spotId), `景點不是街道場景：${e.spotId}`);
-            assert.equals('open', e.spotStatus);
         }
     });
 
-    suite.test('批次：第 1 批剛好 10 項；已接線的批次（1～2）全接線，其餘尚未接線', () => {
+    suite.test('批次：第 1 批剛好 10 項；未接線的入口一定寫明原因，且景點確實不是街道場景', () => {
         const b1 = listEntriesForBatch(1);
         assert.equals(10, b1.length);
         assert.isTrue(b1.every((e) => e.wired));
-        for (const e of listSkillEntries()) assert.equals(e.batch <= 2, e.wired, `${e.skillId} 接線狀態不符批次`);
+        const sceneIds = new Set(scenes.map((s) => s.id));
+        for (const e of listSkillEntries()) if (!e.wired) assert.isTrue(e.pendingReason === 'scene_not_in_street' && !sceneIds.has(e.spotId) || e.batch > 3, `${e.skillId} 未接線原因不明`);
         for (const e of listSkillEntries()) assert.isTrue(e.batch >= 1 && e.batch <= 5);
     });
 

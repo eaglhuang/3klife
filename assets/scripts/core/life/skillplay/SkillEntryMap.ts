@@ -20,6 +20,8 @@ export interface SkillEntry {
     batch: number;
     /** 熱區是否已搬到 spotId 對應的景點，玩家在該景點內點得到 */
     wired: boolean;
+    /** 尚未接線的原因：景點場景還不在街道場景清單（籌備中，掛到最合適景點等場景上線） */
+    pendingReason?: 'scene_not_in_street';
     /** 洛陽城景點 id（life-city-map.luoyang.json spots） */
     spotId: string;
     spotStatus: 'open' | 'preparing';
