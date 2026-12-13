@@ -2803,6 +2803,38 @@
             "note": "由新版本 standing_0004 等比裁切，與覆蓋高衩的新服裝、頭臉保持一致；待 PM 審核。"
           }
         ]
+      },
+      "bust": {
+        "activeVersion": "0002",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "busts/ma_yun_lu__馬雲騄__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "d21e02d74c16ec87a996cabafdb9e97e59e540c260c042c3694b17136a526f0e",
+            "canvas": "900x1000 RGBA",
+            "note": "Earlier bust candidate; preserved for comparison."
+          },
+          {
+            "version": "0002",
+            "file": "busts/ma_yun_lu__馬雲騄__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "afbe55791ea637c7e7f6d3fb6ce46b771f2eab7bbe385e21560b024656ed13ee",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "Crop-only from standing_0004; uniform resize to portrait frame; no redraw.",
+            "cropBox": {
+              "x": 230,
+              "y": 0,
+              "width": 700,
+              "height": 760
+            },
+            "qc": "125px preview checked: face, head ornament, chest armor, gauze and chains retained; no weapon enters the crop; stops above thigh slit.",
+            "note": "由覆蓋高衩的新站姿裁切至腰部，避免出現腿部露膚；服裝與頭臉一致，待 PM 驗收。"
+          }
+        ]
       }
     },
     {
