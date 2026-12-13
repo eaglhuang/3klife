@@ -16,6 +16,7 @@ import { academyGraduationYear, buildGraduationSettleInput, usesGraduationSettle
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { graduationTitleIdOf } from '../assets/scripts/core/systems/nurture/AcademyGraduationTitle';
 import { resolveHeirOrigin } from '../assets/scripts/core/systems/nurture/AcademyHeirOrigin';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 
@@ -383,6 +384,21 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         const back = JSON.parse(JSON.stringify(r.snapshot)) as AcademyStateSnapshot;
         const norm = normalizeAcademySnapshotP2(back);
         assert.equals(JSON.stringify(r.ranking.record), JSON.stringify(norm.academyRankingRecord));
+    });
+
+    suite.test('接線：結業稱號寫進名冊武將（傳承頁讀得到）；舊路徑無結算時不加', async () => {
+        const session = wireSession();
+        const s0 = finishedSnap();
+        const result = await session.graduateFromAcademy('k', s0);
+        const g = session.roster.find((x) => x.id === 'k') as unknown as { academyGraduationTitleId?: string };
+        const expected = graduationTitleIdOf(result!.grade, s0.academyId);
+        assert.isTrue(typeof expected === 'string', '此學府與評級查得到稱號');
+        assert.equals(expected as string, g.academyGraduationTitleId as string);
+        const legacySession = wireSession();
+        const legacy = { ...finishedSnap() } as Partial<AcademyStateSnapshot>;
+        delete legacy.yearTrainByStat; delete legacy.yearRingByStat;
+        await legacySession.graduateFromAcademy('k', legacy as AcademyStateSnapshot);
+        assert.equals(undefined, (legacySession.roster.find((x) => x.id === 'k') as unknown as { academyGraduationTitleId?: string }).academyGraduationTitleId);
     });
 
     return suite;
