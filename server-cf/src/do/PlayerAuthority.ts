@@ -188,7 +188,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         const lastAt = lastAtRaw === undefined ? undefined : Number(lastAtRaw);
         const credit = refillCredit(parseCredit(this.getMeta('rate_credit')), lastAt, now, policy);
         const ackedSeq = this.metaInt('cmd_acked_seq');
-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy });
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
 
         const hour = Math.floor(now / 3_600_000) * 3_600_000;

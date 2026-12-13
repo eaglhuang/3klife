@@ -26,6 +26,8 @@ export interface CommandPolicy {
     /** 額度最多累積幾小時（避免久未上線一次領很多）；數值待企劃，先給 72 */
     maxCreditHours: number;
     serverRuleVer: number;
+    /** 客戶端時鐘比伺服器快多少以內不算異常（SRV-01 第 6 章；E705） */
+    clockSkewToleranceMs: number;
 }
 
 export const DEFAULT_COMMAND_POLICY: Readonly<CommandPolicy> = Object.freeze({
@@ -34,6 +36,7 @@ export const DEFAULT_COMMAND_POLICY: Readonly<CommandPolicy> = Object.freeze({
     localSeedFactor: 0.5,
     maxCreditHours: 72,
     serverRuleVer: RULE_VER,
+    clockSkewToleranceMs: 5 * 60_000,
 });
 
 export type CommandStatus = 'logged' | 'clamped' | 'rejected';
@@ -70,6 +73,8 @@ export interface JudgeInput {
     /** 各指標目前可用額度（已含時間回補） */
     credit: Record<string, number>;
     policy: CommandPolicy;
+    /** 伺服器現在時間；有給才檢查 clientTime 是否超前（E705） */
+    serverNow?: number;
 }
 
 export interface JudgeOutput {
@@ -194,6 +199,18 @@ export function judgeBatch(input: JudgeInput): JudgeOutput {
             code: API_ERRORS.RATE_CLAMPED.code,
             detail: { enforce: policy.enforce, ...(breakSeq !== undefined && policy.enforce === 'clamp' ? { breakSeq } : {}), fromSeq: over.fromSeq, toSeq: over.toSeq, count: over.count, claimed: over.claimed, allowed: over.allowed, configVer: over.configVer },
         });
+    }
+    // 時間差（SRV-01 第 6 章）：產出額度只依伺服器時間回補，調快手機時鐘拿不到更多；超前的命令只留紀錄供營運查
+    if (input.serverNow !== undefined) {
+        const limit = input.serverNow + policy.clockSkewToleranceMs;
+        const ahead = out.rows.filter(r => r.record.clientTime > limit);
+        if (ahead.length > 0) {
+            for (const r of ahead) if (!r.reason) r.reason = API_ERRORS.TIME_SKEW.code;
+            out.anomalies.push({
+                code: API_ERRORS.TIME_SKEW.code,
+                detail: { seqs: ahead.map(r => r.seq), maxAheadMs: Math.max(...ahead.map(r => r.record.clientTime - input.serverNow!)) },
+            });
+        }
     }
     if (rejected) {
         const r = out.rows.filter(x => x.status === 'rejected');

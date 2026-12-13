@@ -6,10 +6,11 @@
  *
  * Unity 對照：像一個 Gateway 場景，只負責驗票、排隊與分流，真正的遊戲邏輯在每位玩家自己的 Authority 物件裡。
  */
+import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave } from './content/ContentManifest';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
 import { tierOf, type CommandTier } from '../../assets/scripts/shared/api/CommandTier';
 import { checkLinkRequired, WEB_REFRESH_COOKIE, WEB_REFRESH_COOKIE_ATTRS } from '../../assets/scripts/shared/api/AccountLinkPolicy';
-import type { AccessClaims, CommandBatchResponse } from '../../assets/scripts/shared/api/ServerProtocol';
+import type { AccessClaims, CommandBatchResponse, ManifestResponse } from '../../assets/scripts/shared/api/ServerProtocol';
 import type { Env } from './env';
 import { systemClock, cryptoRandom, type Clock, type RandomSource } from './clock';
 import { API_ERRORS, API_PROTOCOL_VERSION, fail, json, ok, rateLimited, readJsonBody, reqIdOf } from './http';
@@ -180,6 +181,17 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
         if (!api) return fail(reqId, API_ERRORS.MAINTENANCE, 'Google Play 購買尚未開放', now);
         const out = await new GooglePlayService(env, api).verify(claims.sub, body, now);
         return out.ok ? ok(reqId, out.result, now) : fail(reqId, out.err, out.message, now);
+    }
+
+    // 內容包清單（PROG-2-11670，SRV-01 第 7 章）：只讀 KV 版本清單、回 CDN 位址，不進 PlayerAuthority
+    if (path === '/api/v1/content/manifest') {
+        const have = parseHave(body.have);
+        if (!have) return fail(reqId, API_ERRORS.INVALID_SCHEMA, 'have 格式錯誤', now);
+        const cdnBase = (env.CONTENT_CDN_BASE ?? '').trim();
+        if (!cdnBase.startsWith('https://')) return fail(reqId, API_ERRORS.MAINTENANCE, '內容 CDN 尚未設定', now);
+        const catalog = parseCatalog(await env.HOT.get(CONTENT_MANIFEST_KV_KEY, { type: 'json', cacheTtl: 60 }));
+        const res: ManifestResponse = { ...diffContentManifest(have, catalog, cdnBase), serverTime: now };
+        return ok(reqId, res, now);
     }
 
     const stub = env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(claims.sub));
