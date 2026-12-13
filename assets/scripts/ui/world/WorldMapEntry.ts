@@ -13,6 +13,8 @@ import type { SeasonShowLayer, SeasonShowStartOptions } from './SeasonShowLayer'
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
+import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../core/world/CityOwnerHistory';
+import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
 
@@ -32,6 +34,9 @@ export class WorldMapEntry {
     private _cityOwnersRequested = false;
     /** 季末城池易主的即時歸屬（城 id → 勢力 id；PROG-2-12263） */
     private _cityForced: Record<string, string> = {};
+    /** 逐城近 3 筆易主紀錄（PROG-2-12274）與目前季序（0 起算；不知道時 null，紀錄只顯示原→新） */
+    private _ownerHistory: CityOwnerHistory = {};
+    private _seasonIndex: number | null = null;
 
     constructor(private readonly _fallbackParent: Node) {}
 
@@ -57,10 +62,28 @@ export class WorldMapEntry {
     /** 季末天下演出入口：開大地圖並演出（ShowScriptInput 由結算端組好；開發驗收用 ?seasonShowDemo=1，見 SeasonShowEntry）。 */
     openSeasonShow(
         input: ShowScriptInput,
-        extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'>,
+        extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'> & { seasonIndex?: number },
     ): SeasonShowLayer | null {
+        if (typeof extra.seasonIndex === 'number') this.setSeasonIndex(extra.seasonIndex);
         const panel = this.open();
         return panel ? panel.openSeasonShow(input, extra) : null;
+    }
+
+    /** 目前季序（絕對季序，0 起算；春夏秋冬 = 0～3）；資訊卡的易主紀錄用它算「去年秋」。 */
+    setSeasonIndex(season: number | null): void {
+        this._seasonIndex = season;
+        this._pushHistory();
+    }
+
+    /** 把逐城易主紀錄組成文字行送給面板（沒有紀錄的城不送）。 */
+    private _pushHistory(): void {
+        if (!this._panel) return;
+        const lines: Record<string, string[]> = {};
+        Object.keys(this._ownerHistory).forEach((cityId) => {
+            const l = historyLines(this._ownerHistory, cityId, this._seasonIndex, nationName, tr);
+            if (l.length > 0) lines[cityId] = l;
+        });
+        this._panel.setCityOwnerHistory(lines);
     }
 
     setMarks(marks: readonly HallMapOwnerMark[]): void {
@@ -110,7 +133,11 @@ export class WorldMapEntry {
         }, cityId, nationId);
         if (!change) return false;
         this._cityForced = change.forced;
+        this._ownerHistory = recordOwnerChange(this._ownerHistory, cityId, {
+            season: this._seasonIndex, fromNation: change.fromNation, toNation: nationId,
+        });
         this._applyMarks();
+        this._pushHistory();
         const at = this._geo.cityPoint(cityId);
         if (this._panel && at) {
             this._panel.play({
