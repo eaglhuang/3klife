@@ -79,6 +79,8 @@ import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
 import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
+import { DEFAULT_Q_WIRE_SETTINGS, parseQWireSettings, qGeneralSpineConfig, type QWireSettings } from '../shared/QGeneralWiring';
+import { QBundleLoader } from './QBundleLoader';
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
@@ -3305,11 +3307,30 @@ export class UnitRenderer extends Component {
     });
   }
 
+  /** Q 武將接線設定（resources/data/q-wire.json）。讀到前、讀不到、或 qGeneralEnabled=false 都走舊骨架。 */
+  private qWire: QWireSettings = DEFAULT_Q_WIRE_SETTINGS;
+  private qWireLoading = false;
+  private loadQWire(): void {
+    if (this.qWireLoading) return;
+    this.qWireLoading = true;
+    resources.load('data/q-wire', JsonAsset, (err, asset) => {
+      if (err || !asset) return;
+      this.qWire = parseQWireSettings(asset.json);
+      if (!this.qWire.qGeneralEnabled) return;
+      QBundleLoader.shared.configure({ qBundleRoot: this.qWire.qBundleRoot, manifestName: this.qWire.manifestName });
+      QBundleLoader.shared.init(() => { /* 讀失敗時 registry 為空，lookup 回 registry_empty，自動退回舊骨架 */ });
+    });
+  }
+
   private generalSpine(general: { id: string; templateId?: string | null; ridingTier?: number }, _faction: Faction) {
     this.loadMountedList();
     this.loadInnateRidingTiers();
+    this.loadQWire();
     const tier = resolveRidingTier(general.id, general.ridingTier ?? 0, this.innateRidingTiers);
-    return generalSpineConfig(general.id, general.templateId, tier, path => this.spineUnits.hasFailed(path));
+    const legacy = generalSpineConfig(general.id, general.templateId, tier, path => this.spineUnits.hasFailed(path));
+    if (!this.qWire.qGeneralEnabled) return legacy;
+    const q = qGeneralSpineConfig(QBundleLoader.shared.registry, this.qWire, general.id, legacy, tier, path => this.spineUnits.hasFailed(path));
+    return q.ok ? q.config : legacy;
   }
 
   private isGeneralAvatarUnit(unit: TroopUnit): boolean {
