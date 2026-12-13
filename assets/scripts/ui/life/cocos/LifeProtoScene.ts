@@ -17,6 +17,9 @@ import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
+import { BuildingSignsPanel } from './BuildingSignsPanel';
+import type { BuildingSignConfig } from '../BuildingSignModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
@@ -68,6 +71,9 @@ import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { GroceryShopPanel } from './GroceryShopPanel';
+import { LifeStreetEventPanel } from './LifeStreetEventPanel';
+import type { StreetEventStore } from './LifeStreetEventPanel';
+import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import { festivalToday } from '../../../core/economy/GroceryStock';
@@ -277,6 +283,7 @@ export class LifeProtoScene extends Component {
     private readonly glowBoxes: Node[] = [];
     private readonly snowBoxes: Node[] = [];
     private readonly nameLabels: Label[] = [];
+    private signs: BuildingSignsPanel | null = null;
     private readonly nameBgs: Node[] = [];
     private nameLayer!: Node;
     private readonly starBoxes: Node[] = [];
@@ -458,6 +465,16 @@ export class LifeProtoScene extends Component {
             this.firstHint.layout(this.w, this.h);
             this.firstHint.show();
         }
+        // 每天第一次進生活圈：市井大街小事（三選一；同一天不重抽）
+        if (!this.opts.visit) {
+            LifeStreetEventPanel.openToday(this.node, {
+                t: this.t,
+                store: this.streetEventStore(),
+                silverBalance: () => this.encounterSilverPort().silverBalance(),
+                nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? id,
+                onOutcome: (o) => this.applyStreetEvent(o),
+            });
+        }
         (globalThis as Record<string, unknown>)['__lifeProto'] = {
             stats: () => this.stats(),
             civilians: () => this.civilians?.visibleCount() ?? 0,
@@ -506,6 +523,8 @@ export class LifeProtoScene extends Component {
             lb.string = t(`life.scene.${id}`);
             this.nameLabels.push(lb);
         }
+        // 建築上方招牌（圖示＋兩字名）：點招牌同樣進店
+        this.signs = BuildingSignsPanel.create(this.worldNode, { cfg: buildingSignsJson as unknown as BuildingSignConfig, venues: cfg.venues, frameOf: (p) => this.symbols.frameOf(p), t, onTap: (id) => this.onBuildingTap(id) });
     }
 
     /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
@@ -1045,6 +1064,7 @@ export class LifeProtoScene extends Component {
             const g = Math.min(b.w, b.h) * 0.28;
             if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
+        this.signs?.relayout(L);
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
             const v = ((i * 0.3819660 + 0.11) % 1);
@@ -1351,6 +1371,31 @@ export class LifeProtoScene extends Component {
         const key = 'life.encounter.not_applied';
         const text = this.t(key);
         return text;
+    }
+
+    /** 街頭小事狀態接到 GameSession 存檔（PROG-2-12016），不再用 localStorage */
+    private streetEventStore(): StreetEventStore {
+        const session = services().session;
+        return {
+            load: () => session.streetEventState,
+            save: (state) => { session.setStreetEventState(state); void session.save(); },
+        };
+    }
+
+    /** 街頭小事結算：銀兩與好感走偶遇同一條路徑（銀兩不夠整件不生效），技能經驗走修習入帳 */
+    private async applyStreetEvent(o: StreetEventOutcome): Promise<boolean> {
+        const session = services().session;
+        const f = o.effect.friendship ?? 0;
+        const s = o.effect.silver ?? 0;
+        if (f !== 0 || s !== 0) {
+            const r = await session.settleLifeEncounter({ sceneId: 'street', generalId: o.generalId, reply: '', effect: { friendship: f, silver: s } }, this.encounterSilverPort());
+            if (!r.ok) return false;
+        }
+        if (o.effect.skill) {
+            session.applyLifeSkillPractice(o.generalId, o.effect.skill.id, { game: o.effect.skill.id as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp });
+        }
+        await session.save();
+        return true;
     }
 
     /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */
