@@ -47,6 +47,17 @@ export function createFloatFitSuite(): TestSuite {
         assert.equals(0, t.place(cellFloatAnchor(2, 6), 1060, 1500, 60).index);
     });
 
+    suite.test('同格 8 個狀態字（b1 八 buff）：x、y 兩兩不同，第 6 字不回到第 1 字的位置', () => {
+        const t = new FloatStaggerTracker();
+        const a = cellFloatAnchor(1, 3);
+        const spots = new Set<string>();
+        for (let i = 0; i < 8; i++) {
+            const p = t.place(a, 1000 + i, 1500, 50);
+            spots.add(`${p.x}|${p.y}`);
+        }
+        assert.equals(8, spots.size, '8 個字都要有自己的位置');
+    });
+
     suite.test('接線：buff／毒飄字帶錨點、FloatTextSystem 套縮放、自動代打不跳部署橫幅', () => {
         const unit = read('assets/scripts/battle/views/UnitRenderer.ts');
         assert.isTrue(/spawnFloatText\(text, floatType, worldPos, cellFloatAnchor\(lane, depth\)\)/.test(unit), 'playBuffConsumeValue 要帶錨點');

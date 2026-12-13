@@ -165,9 +165,10 @@ const FLOAT_STAGGER_STEP_Y = 30;
  * 有效高度 = fontSize * (1 + (peakScale - 1) / 2)；峰值放大只持續約 0.25 秒就回彈到 1，
  * 所以取峰值與 1 倍的中間值。爆擊(78px, 峰值 2 倍)有效高度 117，接閃避(40px)間距約 47 像素。
  */
-const FLOAT_STAGGER_GAP_RATIO = 0.6;
-/** 垂直位移上限（像素，往下為負，絕對值不超過此值）：與舊版 4 格 * 30 相同，再大就會飄出單位頭頂太遠。 */
-const FLOAT_STAGGER_MAX_Y = 160;
+// 總 PM 12/13 裁定：字距至少等於字高（原為 0.6 倍），狀態字連疊時才不會互相蓋住
+const FLOAT_STAGGER_GAP_RATIO = 1.0;
+/** 垂直位移上限（像素，往下為負）：總 PM 12/13 放寬到 340，讓 8 個狀態字（7 格 × 約 46px）能完整排開。 */
+const FLOAT_STAGGER_MAX_Y = 340;
 
 /**
  * 第 index 個（0 起算）連續飄字的位移。index 0 = 不位移。純函式。
@@ -245,10 +246,11 @@ export class FloatStaggerTracker {
     place(key: string, nowMs: number, lifeMs?: number, heightPx = 0): { index: number; x: number; y: number } {
         const rec = this.records.get(key);
         const occupied = !!rec && nowMs <= rec.busyUntilMs;
-        // 循環上限：滿 FLOAT_STAGGER_CYCLE 格就回到第一格，不會一路堆出畫面
+        // 循環只管左右（x）：滿 FLOAT_STAGGER_CYCLE 格後 x 回到第一格，但 y 仍接續往下（QA 12/13 項3 b1：
+        // 原本第 6 字 y 回到 0，與第 1 字完全重疊）。垂直總量由 FLOAT_STAGGER_MAX_Y 封頂。
         const index = occupied ? rec!.count % FLOAT_STAGGER_CYCLE : 0;
         let y = 0;
-        if (occupied && index > 0) {
+        if (occupied) {
             // PROG-2-9402：往「下」錯開（y 為負）。舊字會繼續往上飄，兩者只會越離越遠；
             // 若往上錯開，新字剛好落在舊字已飄高的位置而疊字。間距依兩字大小決定，大字（爆擊）後面的字壓得更低
             const gap = Math.max(FLOAT_STAGGER_STEP_Y, (rec!.lastHeight + heightPx) / 2 * FLOAT_STAGGER_GAP_RATIO);
