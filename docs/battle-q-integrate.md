@@ -29,7 +29,7 @@ q.init((ready) => {
 });
 ```
 
-`QGeneralEntry` 欄位：`skeletonPath / atlasPath / status / clips / resolvedClips / oneH / displayScale / anchors / footOffset / slots / lighting / mounted / warnings`。`footOffset` 與 `UnitSpineConfig.footOffset` 同形（骨架單位、y 向上）。
+`QGeneralEntry` 欄位：`skeletonPath / atlasPath / status / clips / resolvedClips / oneH / displayScale / anchors / footOffset / slots / lighting / mounted / warnings`。`footOffset` 與 `UnitSpineConfig.footOffset` 同形，但 Q 骨架 root＝腳底，所以恆為 (0,0)（`anchors.foot` 是圖像座標，見 `docs/battle-q-loader-review.md`）。
 
 ## clip 降級規則
 

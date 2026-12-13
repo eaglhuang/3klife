@@ -66,7 +66,7 @@ export function createQGeneralRegistrySuite(): TestSuite {
       assert.equals('q-bundle/generals/pang_de/pang_de.atlas', a.entry.atlasPath);
       assert.equals('json', a.entry.skeletonFormat);
       assert.equals('sh', a.entry.lighting.shadowSlot);
-      assert.equals(3, a.entry.footOffset!.x);
+      assert.equals(0, a.entry.footOffset.x); // root＝腳底，anchors.foot 是圖像座標，不當偏移
     }
     const b = reg.lookup('ma_chao');
     assert.isTrue(b.ok && b.entry.skeletonFormat === 'skel' && b.entry.mounted && b.entry.warnings.includes('status_review'));
@@ -137,7 +137,7 @@ export function createQGeneralRegistrySuite(): TestSuite {
     assert.equals(2, qDisplayScale(0.001)); assert.equals(0.02, qDisplayScale(1e9));
     assert.equals(0.1, qDisplayScale(100, { targetHeadPx: 20, mounted: true, mountedFactor: 0.5 }));
     assert.equals(0.2, qDisplayScale(100, { targetHeadPx: 20, mountedFactor: 0.5 }));
-    assert.equals(null, footOffsetOf(null));
+    assert.equals(0, footOffsetOf(null).y);
   });
   s.test('registry：displayScale 來自 one_h_px，缺時記 warning', () => {
     const reg = new QGeneralRegistry(makeQBundleConfig({ allowStatuses: ['PASS', 'REVIEW', 'DRAFT'] }));
