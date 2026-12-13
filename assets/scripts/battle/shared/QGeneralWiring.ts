@@ -62,8 +62,13 @@ export type QWireResult =
   | { ok: true; config: UnitSpineConfig; entry: QGeneralEntry; warnings: string[] }
   | { ok: false; reason: QWireMiss; detail: string };
 
-/** 每個條目只組一次，避免每幀 sync 產生新物件（overlay 以 path 判斷是否換骨架）。 */
-const configCache = new WeakMap<QGeneralEntry, UnitSpineConfig>();
+/**
+ * 每個條目只組一次，避免每幀 sync 產生新物件（overlay 以 path 判斷是否換骨架）。
+ * 小兵的 template 會因兵種外觀（例如騎兵依虎符染色的 tint）而不同，所以小兵再以 template 物件為第二層鍵；
+ * 武將的 generalSpineConfig 每次都回新物件，武將只用單一鍵（沿用第一次組的設定，與改動前相同）。
+ */
+const configCache = new WeakMap<QGeneralEntry, WeakMap<object, UnitSpineConfig>>();
+const ANY_TEMPLATE: object = {};
 
 /** 單一 clip 對應：resolved 有名就用；沒有就以 idle 名替代（降級，見 warnings）。 */
 function clipFor(r: QResolvedClip, idleName: string, duration: number, loop: boolean): ActionClip {
@@ -138,12 +143,15 @@ function resolveQ(
   if (!template) return { ok: false, reason: 'no_template', detail: entry.generalId };
   const path = entry.skeletonPath!;
   if (hasFailed?.(path)) return { ok: false, reason: 'path_failed', detail: path };
-  let config = configCache.get(entry);
+  const tKey = kind === 'soldier' ? template : ANY_TEMPLATE;
+  let byTemplate = configCache.get(entry);
+  if (!byTemplate) { byTemplate = new WeakMap(); configCache.set(entry, byTemplate); }
+  let config = byTemplate.get(tKey);
   if (!config) {
     const built = buildQSpineConfig(entry, template);
     if (!built) return { ok: false, reason: 'idle_clip_missing', detail: entry.generalId };
     config = built;
-    configCache.set(entry, config);
+    byTemplate.set(tKey, config);
   }
   return { ok: true, config, entry, warnings: entry.warnings };
 }

@@ -245,13 +245,25 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
   soldierCache.set(cacheKey, config);
   return config;
 }
+/** 兵種的步兵外觀（精銳外觀、未知兵種退槍兵）；troopSpineConfig 與 troopQSoldierId 共用，確保兩邊選同一副素材。 */
+function soldierArtOf(troop: string, tallyTemplateId?: string | null): { name: string; attack: number; bow?: boolean } {
+  const elite = tallyTemplateId ? ELITE_ART[tallyTemplateId] : undefined;
+  const key = elite && elite.troop === troop ? elite.art : SOLDIER_ART[troop] ? troop : 'pikeman';
+  return SOLDIER_ART[key];
+}
+/**
+ * 兵種對應的 Q 小兵條目 id（Q bundle manifest 的 id 規則：soldier_<素材名>_<blue|red>，與舊 spine 素材名相同）。
+ * 騎兵：我方 soldier_cavalry_blue、敵方 soldier_cavalry_red（騎乘一體包，接線端需給 ridingTier=1）。
+ */
+export function troopQSoldierId(troop: string, isEnemy = false, tallyTemplateId?: string | null): string {
+  if (troop === 'cavalry') return isEnemy ? CAVALRY_RED_NAME : CAVALRY_NAME;
+  return `soldier_${soldierArtOf(troop, tallyTemplateId).name}_${isEnemy ? 'red' : 'blue'}`;
+}
 /** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵我方用藍骨架、敵方用紅骨架（見 cavalrySpineConfig）。 */
 export function troopSpineConfig(troop: string, isEnemy = false, tallyTemplateId?: string | null): UnitSpineConfig {
   // PROG-2-11072：騎兵系（虎符模板）我方依 troop-attack-profiles.json 的 cavalryLooks 染色；共用同一副骨架，不另載素材。敵方是紅骨架，不再疊色。
   if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig(true, cavalryLookFor(tallyTemplateId)?.tint);
-  const elite = tallyTemplateId ? ELITE_ART[tallyTemplateId] : undefined;
-  const key = elite && elite.troop === troop ? elite.art : SOLDIER_ART[troop] ? troop : 'pikeman';
-  const art = SOLDIER_ART[key];
+  const art = soldierArtOf(troop, tallyTemplateId);
   const name = `soldier_${art.name}_${isEnemy ? 'red' : 'blue'}`;
   const cached = soldierCache.get(name);
   if (cached) return cached;
