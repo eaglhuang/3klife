@@ -7867,6 +7867,12 @@ export class GameSession implements AcademyRecordPort {
         this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: lifeMarketSeedOf(this.clanUuid, this._clock.state.currentYear) });
     }
 
+    /** 換季世界事件接收端（SeasonShowCycle；PROG-2-12278）：預設不掛，不改既有行為。換季時呼叫，帶剛結束那一季的絕對季序（第一次換季＝0，春）。 */
+    private _seasonWorldSink: ((ctx: { seasonIndex: number }) => void) | null = null;
+    public setSeasonWorldSink(sink: ((ctx: { seasonIndex: number }) => void) | null): void {
+        this._seasonWorldSink = sink;
+    }
+
     /** 地點偶遇：目前的偶遇模型（換季時先把次數重置）。畫面面板與結算都用這一份。 */
     public get lifeEncounterModel(): LifeEncounterModel {
         this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
@@ -7890,6 +7896,7 @@ export class GameSession implements AcademyRecordPort {
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
         const advance = this._clock.advanceSeason();
         this._syncMarketSellContext();
+        this._seasonWorldSink?.({ seasonIndex: advance.previous.totalSeasonsElapsed }); // 剛結束的那一季（0 起算）
         this._tickTravel();
         // 動態關係每季衰退（KIN-10）：親密度歸 0 只是加成歸零，關係保留
         this.dynamicRelations.decaySeason();
