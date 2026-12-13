@@ -245,10 +245,11 @@ export class FloatStaggerTracker {
     place(key: string, nowMs: number, lifeMs?: number, heightPx = 0): { index: number; x: number; y: number } {
         const rec = this.records.get(key);
         const occupied = !!rec && nowMs <= rec.busyUntilMs;
-        // 循環上限：滿 FLOAT_STAGGER_CYCLE 格就回到第一格，不會一路堆出畫面
+        // 循環只管左右（x）：滿 FLOAT_STAGGER_CYCLE 格後 x 回到第一格，但 y 仍接續往下（QA 12/13 項3 b1：
+        // 原本第 6 字 y 回到 0，與第 1 字完全重疊）。垂直總量由 FLOAT_STAGGER_MAX_Y 封頂。
         const index = occupied ? rec!.count % FLOAT_STAGGER_CYCLE : 0;
         let y = 0;
-        if (occupied && index > 0) {
+        if (occupied) {
             // PROG-2-9402：往「下」錯開（y 為負）。舊字會繼續往上飄，兩者只會越離越遠；
             // 若往上錯開，新字剛好落在舊字已飄高的位置而疊字。間距依兩字大小決定，大字（爆擊）後面的字壓得更低
             const gap = Math.max(FLOAT_STAGGER_STEP_Y, (rec!.lastHeight + heightPx) / 2 * FLOAT_STAGGER_GAP_RATIO);
