@@ -103,8 +103,12 @@ export class BattleLogComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
-        const logOpacity = this._logPanelNode?.getComponent(UIOpacity);
-        if (logOpacity?.isValid) Tween.stopAllByTarget(logOpacity);
+        // 場景切換／銷毀時節點可能已先被釋放；對已銷毀節點 getComponent 會讀 null 的元件表而崩潰（PROG-2 編輯器戰鬥結尾崩潰）
+        const panel = this._logPanelNode;
+        if (panel?.isValid) {
+            const logOpacity = panel.getComponent(UIOpacity);
+            if (logOpacity?.isValid) Tween.stopAllByTarget(logOpacity);
+        }
         this.unmount();
         this._isMounted = false;
     }
