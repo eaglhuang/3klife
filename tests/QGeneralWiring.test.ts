@@ -10,8 +10,8 @@ import type { UnitSpineConfig } from '../assets/scripts/battle/shared/UnitPresen
 /** 實際值在前、期望值在後的薄包裝（TestRunner 的 assert.equals 是期望值在前）。 */
 const eq = <T>(actual: T, expected: T): void => assert.equals(expected, actual);
 
-const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true };
-const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false };
+const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true, qTroopEnabled: true, qHorseEnabled: true };
+const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false, qTroopEnabled: false, qHorseEnabled: false };
 
 const FULL = { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', hit: 'hit', death: 'death', mount: null, ride: null };
 const FAKE = JSON.stringify({

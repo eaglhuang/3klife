@@ -10,8 +10,8 @@ import type { UnitSpineConfig } from '../assets/scripts/battle/shared/UnitPresen
 
 const eq = <T>(actual: T, expected: T): void => assert.equals(expected, actual);
 
-const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true };
-const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false };
+const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true, qTroopEnabled: true, qHorseEnabled: true };
+const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false, qTroopEnabled: false, qHorseEnabled: false };
 
 const NO_CLIPS = { idle: null, walk: null, run: null, attack: null, hit: null, death: null, mount: null, ride: null };
 const FOOT = { idle: 'idle', walk: 'walk_in_place', run: 'run', attack: 'spear_thrust', hit: 'hit', death: 'death_fall', mount: null, ride: null };
@@ -191,7 +191,7 @@ export function createQMountWireSuite(): TestSuite {
     const a = qGeneralSpineConfig(reg, OFF, 'pang_de', TEMPLATE_GEN, 0);
     const b = qSoldierSpineConfig(reg, OFF, 'soldier_cavalry_blue', TEMPLATE_SOLDIER, 1);
     eq(!a.ok && a.reason === 'disabled', true);
-    eq(!b.ok && b.reason === 'disabled', true);
+    eq(!b.ok && b.reason === 'troop_disabled', true);
   });
 
   s.test('騎乘配置同一條目連續取用回傳同一物件（不每幀重建）', () => {

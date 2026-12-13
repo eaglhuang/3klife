@@ -12,8 +12,8 @@ import type { UnitSpineConfig } from '../assets/scripts/battle/shared/UnitPresen
 
 const eq = <T>(actual: T, expected: T): void => assert.equals(expected, actual);
 
-const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true };
-const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false };
+const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true, qTroopEnabled: true, qHorseEnabled: true };
+const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false, qTroopEnabled: false, qHorseEnabled: false };
 
 const FOOT = { idle: 'idle', walk: 'walk_in_place', run: 'run', attack: 'spear_thrust', hit: 'hit', death: 'death_fall', mount: null, ride: null };
 const HORSE_CLIPS = { idle: 'idle', walk: 'walk', run: 'gallop', attack: null, hit: 'hit', death: null, mount: 'mount_idle', ride: null };
@@ -188,7 +188,7 @@ export function createQHorseWireSuite(): TestSuite {
   s.test('失敗：旗標關閉 → disabled', () => {
     const reg = makeRegistry();
     const r = planHorseRider(reg, OFF, 'guan_yu', TEMPLATE_GEN, { ridingTier: 1 });
-    eq(!r.ok && r.reason, 'disabled');
+    eq(!r.ok && r.reason, 'horse_disabled');
   });
 
   s.test('失敗：騎手不存在 → rider_not_found；騎手本身是 kind=horse → rider_kind_mismatch', () => {

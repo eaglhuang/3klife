@@ -3316,7 +3316,8 @@ export class UnitRenderer extends Component {
     resources.load('data/q-wire', JsonAsset, (err, asset) => {
       if (err || !asset) return;
       this.qWire = parseQWireSettings(asset.json);
-      if (!this.qWire.qGeneralEnabled) return;
+      // 三個旗標（武將／小兵／馬）全關時不載入 manifest，維持舊路徑。
+      if (!this.qWire.qGeneralEnabled && !this.qWire.qTroopEnabled && !this.qWire.qHorseEnabled) return;
       QBundleLoader.shared.configure({ qBundleRoot: this.qWire.qBundleRoot, manifestName: this.qWire.manifestName });
       QBundleLoader.shared.init(() => { /* 讀失敗時 registry 為空，lookup 回 registry_empty，自動退回舊骨架 */ });
     });
@@ -3341,7 +3342,7 @@ export class UnitRenderer extends Component {
     const isEnemy = unit.faction === Faction.Enemy;
     const legacy = this.troopConfigCache.get(unit.type, isEnemy, unit.tallyTemplateId, this.spineUnits.failedCount(), this.hasSpineFailed);
     this.loadQWire();
-    if (!this.qWire.qGeneralEnabled) return legacy;
+    if (!this.qWire.qTroopEnabled) return legacy;
     const id = troopQSoldierId(unit.type, isEnemy, unit.tallyTemplateId);
     const tier = unit.type === TroopType.Cavalry ? 1 : 0;
     const q = qSoldierSpineConfig(QBundleLoader.shared.registry, this.qWire, id, legacy, tier, this.hasSpineFailed);

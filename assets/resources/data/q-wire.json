@@ -1,5 +1,7 @@
 {
   "qGeneralEnabled": false,
+  "qTroopEnabled": false,
+  "qHorseEnabled": false,
   "qBundleRoot": "q-bundle",
   "manifestName": "manifest"
 }

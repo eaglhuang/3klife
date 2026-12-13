@@ -1,7 +1,7 @@
 /**
  * QHorseWire — 獨立馬條目（kind=horse）的組裝計畫：騎手（武將）＋馬（獨立套件）。純 TypeScript、不依賴 cc。
  *
- * 旗標：沿用 QWireSettings.qGeneralEnabled，預設 false；關閉時一律回傳 disabled。
+ * 旗標：QWireSettings.qHorseEnabled，預設 false；關閉時一律回傳 disabled（與 qGeneralEnabled 無關）。
  * 與 QGeneralWiring 的關係：騎乘一體包（rideable）仍走 QGeneralWiring，不經過這裡；
  *   這裡只處理「武將 mounted 但沒有騎乘一體包、而 manifest 的 horse 欄位指向一個 kind=horse 條目」的情況。
  *
@@ -80,7 +80,7 @@ export function horseRoleClips(r: Record<string, QResolvedClip>): Record<HorseRo
 }
 
 export type QHorseMiss =
-  | 'disabled'
+  | 'horse_disabled'
   | 'rider_not_found'
   | 'rider_kind_mismatch'
   | 'rider_is_rideable_pack'
@@ -159,7 +159,7 @@ export function planHorseRider(
   template: UnitSpineConfig | null,
   opts: { horseId?: string | null; skin?: string | null; ridingTier: number },
 ): QHorseWireResult {
-  if (!settings.qGeneralEnabled) return { ok: false, reason: 'disabled', detail: 'qGeneralEnabled=false' };
+  if (!settings.qHorseEnabled) return { ok: false, reason: 'horse_disabled', detail: 'qHorseEnabled=false' };
   const rl = registry.lookup(riderId);
   if (!rl.ok) return { ok: false, reason: rl.reason === 'general_not_found' ? 'rider_not_found' : rl.reason, detail: rl.detail };
   const rider = rl.entry;

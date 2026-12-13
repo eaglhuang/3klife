@@ -10,8 +10,8 @@ import { troopQSoldierId, troopSpineConfig, type UnitSpineConfig } from '../asse
 
 const eq = <T>(actual: T, expected: T): void => assert.equals(expected, actual);
 
-const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true };
-const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false };
+const ON: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: true, qTroopEnabled: true, qHorseEnabled: true };
+const OFF: QWireSettings = { ...DEFAULT_Q_WIRE_SETTINGS, qGeneralEnabled: false, qTroopEnabled: false, qHorseEnabled: false };
 
 const WALK = { idle: 'idle', walk: 'walk', run: null, attack: 'attack_spear', hit: 'hit', death: null, mount: null, ride: null };
 const WITH_DEATH = { ...WALK, death: 'death_fall' };
@@ -79,7 +79,7 @@ export function createQTroopWireSuite(): TestSuite {
   s.test('旗標關閉：小兵一律 disabled，呼叫端退回舊骨架', () => {
     const r = qSoldierSpineConfig(makeRegistry(), OFF, 'soldier_spear_blue', LEGACY_SOLDIER, 0);
     eq(r.ok, false);
-    eq(!r.ok && r.reason, 'disabled');
+    eq(!r.ok && r.reason, 'troop_disabled');
   });
 
   s.test('步兵（ridingTier=0）：通過，路徑為 Q 骨架，鏡像用 hand_mirror，walk 配 walk', () => {

@@ -24,8 +24,12 @@ import type { QResolvedClip } from './QClipResolver';
 type QClipTable = Record<QClipKey, QResolvedClip>;
 
 export interface QWireSettings {
-  /** 總開關；false（預設）時戰場完全走舊路徑。 */
+  /** 武將總開關；false（預設）時武將走舊骨架。 */
   qGeneralEnabled: boolean;
+  /** 小兵（隊伍單位）開關；false（預設）時小兵走舊骨架。與 qGeneralEnabled 互相獨立。 */
+  qTroopEnabled: boolean;
+  /** 獨立馬（kind=horse 騎手＋馬）開關；false（預設）時不組裝獨立馬。與其他旗標互相獨立。 */
+  qHorseEnabled: boolean;
   /** 與 QBundleConfig.qBundleRoot 相同；資產路徑只由此設定與 manifest 組出。 */
   qBundleRoot: string;
   /** manifest 檔名（不含副檔名）。 */
@@ -34,6 +38,8 @@ export interface QWireSettings {
 
 export const DEFAULT_Q_WIRE_SETTINGS: QWireSettings = {
   qGeneralEnabled: false,
+  qTroopEnabled: false,
+  qHorseEnabled: false,
   qBundleRoot: 'q-bundle',
   manifestName: 'manifest',
 };
@@ -43,6 +49,8 @@ export function parseQWireSettings(raw: unknown): QWireSettings {
   const o = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   return {
     qGeneralEnabled: o.qGeneralEnabled === true,
+    qTroopEnabled: o.qTroopEnabled === true,
+    qHorseEnabled: o.qHorseEnabled === true,
     qBundleRoot: typeof o.qBundleRoot === 'string' && o.qBundleRoot.trim() ? o.qBundleRoot.trim() : DEFAULT_Q_WIRE_SETTINGS.qBundleRoot,
     manifestName: typeof o.manifestName === 'string' && o.manifestName.trim() ? o.manifestName.trim() : DEFAULT_Q_WIRE_SETTINGS.manifestName,
   };
@@ -50,6 +58,8 @@ export function parseQWireSettings(raw: unknown): QWireSettings {
 
 export type QWireMiss =
   | 'disabled'
+  | 'troop_disabled'
+  | 'horse_disabled'
   | 'mounted_not_wired'
   | 'ride_tier_mismatch'
   | 'kind_mismatch'
@@ -130,9 +140,11 @@ function resolveQ(
   template: UnitSpineConfig | null,
   kind: QEntryKind,
   ridingTier: number,
-  hasFailed?: (path: string) => boolean,
+  hasFailed: ((path: string) => boolean) | undefined,
+  enabled: boolean,
+  offReason: 'disabled' | 'troop_disabled',
 ): QWireResult {
-  if (!settings.qGeneralEnabled) return { ok: false, reason: 'disabled', detail: 'qGeneralEnabled=false' };
+  if (!enabled) return { ok: false, reason: offReason, detail: offReason === 'disabled' ? 'qGeneralEnabled=false' : 'qTroopEnabled=false' };
   const look = registry.lookup(id);
   if (!look.ok) return { ok: false, reason: look.reason, detail: look.detail };
   const entry = look.entry;
@@ -168,10 +180,10 @@ export function qGeneralSpineConfig(
   ridingTier = 0,
   hasFailed?: (path: string) => boolean,
 ): QWireResult {
-  return resolveQ(registry, settings, id, template, 'general', ridingTier, hasFailed);
+  return resolveQ(registry, settings, id, template, 'general', ridingTier, hasFailed, settings.qGeneralEnabled, 'disabled');
 }
 
-/** 小兵取用入口（隊伍單位）；小兵的 displayScale 固定沿用 template。 */
+/** 小兵取用入口（隊伍單位）；由 qTroopEnabled 控制（與 qGeneralEnabled 無關）；小兵的 displayScale 固定沿用 template。 */
 export function qSoldierSpineConfig(
   registry: QGeneralRegistry,
   settings: QWireSettings,
@@ -180,5 +192,5 @@ export function qSoldierSpineConfig(
   ridingTier = 0,
   hasFailed?: (path: string) => boolean,
 ): QWireResult {
-  return resolveQ(registry, settings, id, template, 'soldier', ridingTier, hasFailed);
+  return resolveQ(registry, settings, id, template, 'soldier', ridingTier, hasFailed, settings.qTroopEnabled, 'troop_disabled');
 }
