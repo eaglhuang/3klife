@@ -96,6 +96,7 @@ export class BattleTileBuffLifecycleManager {
         op: rule.op,
         factor,
         text,
+        ruleId: rule.id,
         rarity: factor >= cfg.rareFactorThreshold ? "rare" : "normal",
       };
       this.context.state.setTileBuff(buff);
@@ -130,6 +131,7 @@ export class BattleTileBuffLifecycleManager {
       lane: unit.lane,
       depth: unit.depth,
       buffText: buff.text,
+      ruleId: buff.ruleId,
       stat: buff.stat,
       op: buff.op,
       attackDelta,

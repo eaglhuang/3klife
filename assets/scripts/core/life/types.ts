@@ -178,6 +178,8 @@ export interface LifeData {
     roster: LifeRosterFile;
     /** 精力設定（QLIFE-01 6.10）；沒給＝不套疲勞權重。 */
     energy?: import('./LifeEnergy').LifeEnergyConfig;
+    /** 武將喜好表（general-prefs）；有的武將作息改讀它，沒給＝照 life-profile。 */
+    prefs?: import('./GeneralPrefs').GeneralPrefsTable;
 }
 
 // ───────────────────────── 執行期狀態 ─────────────────────────

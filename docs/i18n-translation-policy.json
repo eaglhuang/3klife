@@ -1,0 +1,19 @@
+{
+  "_comment": "Who may change translation shards and the projected big locale files. Edit this table, not the checker. See docs/i18n-requests.md.",
+  "translationManagers": {
+    "actors": [],
+    "branchPrefixes": ["i18n-translation/"]
+  },
+  "shardPathPrefixes": ["i18n-src/"],
+  "projectionFiles": [
+    "assets/resources/i18n/zh-TW.json",
+    "assets/resources/i18n/zh-CN.json",
+    "assets/resources/i18n/en.json",
+    "assets/resources/i18n/ja.json"
+  ],
+  "severity": {
+    "shardChangedByNonManager": "warn",
+    "migratedKeyChangedInProjectionByNonManager": "error",
+    "unmigratedKeyChangedInProjectionByNonManager": "allow"
+  }
+}

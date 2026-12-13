@@ -168,7 +168,7 @@ export function createSupportActiveSkillSuite(): TestSuite {
     suite.test('四語系鍵齊全且不含「AI」「系統」字樣', () => {
         for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
             const d = json(`assets/resources/i18n/${lang}.json`);
-            for (const k of ['battle.support.card.activeSkill', 'battle.support.cooldownRemain', 'battle.support.activate.log', 'battle.support.activate.failed']) {
+            for (const k of ['battle.support.card.activeSkill', 'battle.support.cooldownRemain', 'battle.support.activate.log', 'battle.support.activate.failed', 'battle.support.activate.locked', 'battle.support.activate.cooling']) {
                 assert.isTrue(typeof d[k] === 'string' && d[k].length > 0, `${lang} 缺 ${k}`);
                 assert.isFalse(/\bAI\b|系統|系统|システム/.test(d[k]), `${lang} ${k} 不得出現 AI／系統`);
             }
@@ -179,6 +179,9 @@ export function createSupportActiveSkillSuite(): TestSuite {
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
         assert.contains(bridge, 'row.onActivate = (role) => this._onSupportActivate(role)');
         assert.contains(bridge, 'ctrl.activateSupportSkill(role)');
+        // 冷卻中點發動要 toast 剩餘回合（PROG-2-11120），不可靜默
+        assert.contains(bridge, "result === 'cooling'");
+        assert.contains(bridge, "t('battle.support.activate.cooling', String(remaining))");
         assert.contains(bridge, 'configureSupportActiveSkills');
         const comp = read('assets/scripts/ui/components/BattleSupportRowComposite.ts');
         assert.isFalse(/SupportCooldownTracker/.test(comp), 'UI 層不得持有冷卻表');

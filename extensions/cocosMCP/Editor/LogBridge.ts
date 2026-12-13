@@ -62,6 +62,11 @@ export class LogBridge {
     }
 
     private startTcpServer() {
+        if (!Config.TCP_ENABLED) {
+            console.log('Cocos MCP TCP bridge disabled (COCOS_MCP_TCP_PORT=off or --build mode)');
+            return;
+        }
+
         this.server = net.createServer((socket) => {
             console.log('Client connected to Cocos MCP bridge');
 
@@ -105,9 +110,14 @@ export class LogBridge {
             this.isRunning = true;
         });
 
-        this.server.on('error', (err) => {
-            console.error('TCP Server error:', err);
+        this.server.on('error', (err: NodeJS.ErrnoException) => {
             this.isRunning = false;
+            if (err.code === 'EADDRINUSE') {
+                // port 被佔用（例如編輯器已開）：只記一行 warning，不拋錯
+                console.warn(`[cocos-mcp] TCP port ${Config.TCP_PORT} 已被佔用，略過 bridge（可用 COCOS_MCP_TCP_PORT 換 port 或設為 off）`);
+                return;
+            }
+            console.error('TCP Server error:', err.message);
         });
     }
 

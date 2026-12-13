@@ -17,6 +17,11 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { QA_MAX_PLAYER_TROOPS, isQaBattleRequested, resolveQaBattle, type QaBattleCatalog } from '../../core/systems/QaBattleEntry';
 
+/** 直進入口選項：saveIsolated＝登入場景已啟用 ?qaSave=fresh 隔離存檔槽，此時不再切記憶體暫存 */
+export interface QaBattleEntryOptions {
+    saveIsolated?: boolean;
+}
+
 export interface QaBattleEntryOutcome {
     /** true = 已交給 SceneManager 切往戰場 */
     entered: boolean;
@@ -78,14 +83,21 @@ function realDeps(): QaBattleEntryDeps {
 }
 
 /** 登入場景啟動時呼叫：沒帶參數（或已觸發過）回 { entered:false } 且不做任何事 */
-export async function runQaBattleEntry(search: string = currentSearch()): Promise<QaBattleEntryOutcome> {
+export async function runQaBattleEntry(
+    search: string = currentSearch(),
+    options: QaBattleEntryOptions = {},
+): Promise<QaBattleEntryOutcome> {
     if (consumed || !isQaBattleRequested(search)) return { entered: false };
     consumed = true;
-    return executeQaBattleEntry(search, realDeps());
+    return executeQaBattleEntry(search, realDeps(), options);
 }
 
 /** 驗證 → 初始化 → 切場景；初始化一定在切場景之前完成 */
-export async function executeQaBattleEntry(search: string, deps: QaBattleEntryDeps): Promise<QaBattleEntryOutcome> {
+export async function executeQaBattleEntry(
+    search: string,
+    deps: QaBattleEntryDeps,
+    options: QaBattleEntryOptions = {},
+): Promise<QaBattleEntryOutcome> {
     try {
         const catalog = await deps.loadCatalog();
         const result = resolveQaBattle(search, catalog, { resolveCampaignStageId: deps.resolveCampaignStageId });
@@ -96,7 +108,8 @@ export async function executeQaBattleEntry(search: string, deps: QaBattleEntryDe
         }
         // 先前本機預覽殘留的 localStorage 會讓戰場落入 capture 模式；這兩個鍵只屬預覽注入，不是玩家存檔
         deps.clearStalePreviewKeys();
-        deps.useEphemeralStorage();
+        // ?qaSave=fresh 已在登入場景啟用隔離存檔槽（前綴，不碰正式存檔）時就不切記憶體暫存，兩者並用；否則維持原行為
+        if (!options.saveIsolated) deps.useEphemeralStorage();
         if (result.tempRoster) {
             const reason = await deps.enrollTempRoster(result.params.playerGeneralId);
             if (reason) {

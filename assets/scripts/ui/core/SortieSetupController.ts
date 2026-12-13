@@ -28,7 +28,7 @@ import {
     type SortieLoadoutCheck,
 } from '../../core/systems/SortieDeploy';
 import { sortiePredictText } from '../../core/systems/SortiePrediction';
-import { hasUsablePreset, resolvePreset, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
+import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, resolveSlotLeaders, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
 import {
     recommendForEncounter,
     recommendPreBattleLoadout,
@@ -99,6 +99,8 @@ export interface SortieSetupDeps {
         readonly tallyCards?: Readonly<Record<string, { templateId: string }>>;
         /** 不能出戰原因（BattleRoster.checkDeployable 的結果）；未提供時全部視為可出戰 */
         checkDeployable?(generalId: string): DeployCheck;
+        /** 邀請盟軍（GameSession.inviteAllyAid）；未提供時邀請鈕只回「沒有盟友」 */
+        inviteAllyAid?(): { status: 'none' | 'already' | 'declined' | 'accepted'; nationName?: string; generalName?: string };
     };
     /** 大廳開戰時的守方敵將（第一個關卡）；未載入時回傳 null，畫面顯示資料未載入 */
     getEnemyGeneral?: () => GeneralConfig | null;
@@ -117,6 +119,8 @@ export interface SortieSetupDeps {
         get(): SortiePresetStore;
         set(store: SortiePresetStore): void;
     };
+    /** 目前季數（存預設時記錄 savedAtSeason）；未提供時記 null */
+    currentSeason?: () => number | null;
     /** 文案查詢（services().i18n.t，支援 {0}{1} 佔位符）；未提供時直接回傳 key */
     lookup?: (key: string, ...args: string[]) => string;
     /** 一鍵推薦（PROG-2-9911）；未提供時推薦鈕停用 */
@@ -273,6 +277,9 @@ export class SortieSetupController {
             sortieSummary: '',
             sortiePredict: '',
             sortieNotice: this._notice,
+            sortieEncounter: this._encounterText(),
+            sortieEncounterSub: '',
+            inviteLabel: t('sortie.invite'),
             recommendLabel: t('sortie.recommend'),
             bestLineupLabel: t('sortie.best.button'),
             undoBestLabel: t('sortie.best.undo'),
@@ -285,6 +292,8 @@ export class SortieSetupController {
         this._deckSlotTexts(texts);
         const actives: Record<string, boolean> = {
             sortiePanel: commander !== null,
+            // 舊「一鍵推薦編制」鈕已併入一鍵最佳陣容：節點保留隱藏（LobbyScene 仍綁定 btnRecommend，刪節點會開窗 throw）
+            btnRecommend: false,
             sortieEmptyHint: commander === null,
             btnToggleSceneGambit: false,
         };
@@ -293,7 +302,6 @@ export class SortieSetupController {
             btnToggleSceneGambit: true,
             btnPickLead: true,
             btnPickDeck: true,
-            btnRecommend: this._canRecommend(),
             btnBestLineup: this._canBestLineup(),
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,
@@ -312,6 +320,7 @@ export class SortieSetupController {
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
         texts.sortieCommander = t('sortie.commander', commander.name, String(statOf(commander, 'lea')));
+        texts.sortieCommander += '\n' + t('sortie.commander.stats', String(statOf(commander, 'str')), String(statOf(commander, 'int')), String(statOf(commander, 'lea')), String(statOf(commander, 'pol')));
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;
@@ -390,9 +399,30 @@ export class SortieSetupController {
         }
     }
 
-    private _canRecommend(): boolean {
-        const prebattle = this._deps.prebattle;
-        return prebattle !== undefined && prebattle.weights !== null && this._deps.session.getDeployableGenerals().length > 0;
+    /**
+     * 邀請援軍鈕（PROG-2-11638）：援軍流程另卡，目前只顯示「即將開放」。
+     * LobbyScene 的 btnInvite 已綁定此方法（PROG-2-11964）；提示文字走 sortieNotice 顯示。
+     */
+    inviteComingSoon(): string {
+        this._notice = this._t('sortie.invite.comingSoon');
+        return this._notice;
+    }
+
+    /** 邀請援軍（doc_spec_1596 §4.3）：對盟友發邀請，先答應者來；結果文字走 sortieNotice，開戰時才寫冷卻 */
+    invite(): string {
+        const out = this._deps.session.inviteAllyAid?.() ?? { status: 'none' as const };
+        const general = out.generalName ?? '';
+        this._notice = out.status === 'accepted' ? this._t('sortie.invite.accepted', general)
+            : out.status === 'already' ? this._t('sortie.invite.locked.chosen')
+            : out.status === 'declined' ? this._t('sortie.invite.none')
+            : this._t('sortie.invite.noAlly');
+        return this._notice;
+    }
+
+    /** 頭列關卡名：守方敵將（資料未載入時空白）；關卡名稱資料目前沒有，不寫死假文字 */
+    private _encounterText(): string {
+        const enemy = this._deps.getEnemyGeneral?.() ?? null;
+        return enemy ? this._t('sortie.encounter.enemy', enemy.name) : '';
     }
 
     /** 切換任務戰法加成的勾選；沒有待發動時不變更 */
@@ -639,12 +669,21 @@ export class SortieSetupController {
         return pickStartingLead(generals, this._deps.session.leadGeneralId)?.id ?? null;
     }
 
+    /** 最近一次套用預設時解析出的帶隊武將（卡 D 之後接卡槽用；失效者為 null） */
+    lastAppliedSlotLeaders: (string | null)[] = [];
+
     /** 把目前的參謀官 / 後勤官存成這位主將的編制預設（DEP-14）；沒有預設儲存時回傳 false */
     savePreset(): boolean {
         const commander = this.commander();
         const store = this._deps.presets;
         if (!commander || !store) return false;
-        store.set(savePresetFor(store.get(), commander.id, this._effective(commander.id)));
+        const old = normalizePresetV2(store.get()[commander.id], commander.id);
+        store.set(savePresetFor(store.get(), commander.id, this._effective(commander.id), {
+            deck: this._deps.session.deck,
+            // 帶隊武將要等卡 D 才有狀態；先保留舊預設的值，不覆蓋成空
+            slotLeaders: old?.slotLeaders ?? [],
+            savedAtSeason: this._deps.currentSeason?.() ?? null,
+        }));
         this._notice = this._t('sortie.preset.saved');
         return true;
     }
@@ -658,13 +697,33 @@ export class SortieSetupController {
         const store = this._deps.presets;
         if (!commander || !store) return false;
         const deployableIds = new Set(this._deps.session.getDeployableGenerals().map((g) => g.id));
-        const resolved = resolvePreset(store.get()[commander.id], commander.id, deployableIds);
-        if (!hasUsablePreset(resolved)) {
+        const entry = normalizePresetV2(store.get()[commander.id], commander.id);
+        const resolved = resolvePreset(entry, commander.id, deployableIds);
+        const owned = new Set(Object.values(this._deps.session.tallyCards ?? {}).map((card) => card.templateId));
+        const catalog = this._deps.prebattle?.cards();
+        const usableCards = new Set((catalog ? catalog.map((c) => c.cardId) : Array.from(owned)).filter((id) => owned.has(id)));
+        const deckResult = resolvePresetDeck(entry?.deck, usableCards);
+        this.lastAppliedSlotLeaders = resolveSlotLeaders(entry?.slotLeaders, commander.id, deployableIds);
+        if (!hasUsablePreset(resolved) && deckResult.deck.length === 0) {
             this._notice = this._t('sortie.preset.unavailable');
             return false;
         }
+        const t = (key: string, ...args: string[]) => this._t(key, ...args);
+        const nameOfCard = (id: string): string => catalog?.find((c) => c.cardId === id)?.name ?? id;
+        // 失效欄位置空並顯示原因（不自動替補）
+        const invalid = [
+            ...[entry?.strategistUid, entry?.deputyUid]
+                .filter((uid): uid is string | null => uid !== undefined)
+                .filter((uid) => uid && uid !== resolved.strategistUid && uid !== resolved.deputyUid)
+                .map((uid) => this.nameOf(uid as string)),
+            ...deckResult.dropped.map(nameOfCard),
+        ];
+        // setDeck 的卡組是同步先寫入、存檔才非同步，這裡不等存檔
+        if (entry && entry.deck.length > 0) void this._deps.session.setDeck(deckResult.deck, (catalog ?? []).map((c) => c.cardId));
         const check = this._deps.session.setSortieSupport(resolved.strategistUid, resolved.deputyUid, commander.id);
-        this._notice = check.ok ? this._t('sortie.preset.applied') : check.issues.map((i) => this._t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、');
+        const notes = [check.ok ? t('sortie.preset.applied') : check.issues.map((i) => t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、')];
+        for (const name of invalid) notes.push(t('sortie.preset.invalid', name));
+        this._notice = notes.join('；');
         return check.ok;
     }
 

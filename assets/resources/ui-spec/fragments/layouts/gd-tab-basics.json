@@ -215,6 +215,29 @@
           ]
         }
       ]
+    },
+    {
+      "type": "container",
+      "name": "StatusRowFour",
+      "width": "100%",
+      "height": 96,
+      "layout": { "type": "horizontal", "spacing": 12 },
+      "children": [
+        {
+          "type": "panel",
+          "name": "MentorCard",
+          "width": 500,
+          "height": 96,
+          "skinSlot": "detail.aptitude.card",
+          "children": [
+            { "type": "label", "name": "MentorLabel", "widget": { "top": 10, "left": 12, "right": 12 }, "height": 16, "text": "師承", "styleSlot": "detail.label.meta" },
+            { "type": "label", "name": "MentorName0", "widget": { "top": 30, "left": 12 }, "width": 360, "height": 26, "styleSlot": "detail.label.value" },
+            { "type": "label", "name": "MentorBadge0", "widget": { "top": 30, "left": 380 }, "width": 80, "height": 26, "styleSlot": "detail.label.value" },
+            { "type": "label", "name": "MentorName1", "widget": { "top": 60, "left": 12 }, "width": 360, "height": 26, "styleSlot": "detail.label.value" },
+            { "type": "label", "name": "MentorBadge1", "widget": { "top": 60, "left": 380 }, "width": 80, "height": 26, "styleSlot": "detail.label.value" }
+          ]
+        }
+      ]
     }
   ]
 }

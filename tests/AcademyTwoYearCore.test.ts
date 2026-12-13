@@ -24,7 +24,7 @@ export function createAcademyTwoYearCoreSuite(): TestSuite {
         assert.equals(18, ACADEMY_YEAR_TURNS);
         assert.equals(36, ACADEMY_TOTAL_TURNS);
         assert.equals(ACADEMY_TOTAL_TURNS, ACADEMY_YEARS * ACADEMY_YEAR_TURNS);
-        assert.equals(ACADEMY_YEAR_TURNS, ACADEMY_GUIDE_LAST_TURN);
+        assert.equals(ACADEMY_TOTAL_TURNS, ACADEMY_GUIDE_LAST_TURN);
     });
 
     suite.test('學年換算與學年末：舊存檔 currentTurn 不變，學年由回合換算', () => {

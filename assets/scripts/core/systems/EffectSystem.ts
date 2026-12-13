@@ -10,7 +10,7 @@ import { ParticleOverride, applyParticleOverride, applyParticleSizeScale } from 
 import { VFX_BLOCK_REGISTRY } from '../config/vfx-block-registry';
 import { sfxClipVolume } from '../config/SfxVolumeTable';
 import { loadReduceMotionPref } from './BattleSettingsView';
-import { cameraShakeAllowed } from '../../battle/shared/ReduceMotionGate';
+import { cameraShakeAllowed, calmBlockOverride } from '../../battle/shared/ReduceMotionGate';
 
 /**
  * 視覺特效系統
@@ -330,6 +330,8 @@ export class EffectSystem {
         duration: number = 2.0,
         parent?: Node
     ): Node | null {
+        // 0. 減少動態：粒子縮小減弱（playFullEffect／playComposite 皆經此處；跳字與命中提示不走這裡，PROG-2-12070）
+        override = calmBlockOverride(override, loadReduceMotionPref());
         // 1. 查詢 Block 定義（驗證 blockId 合法性）
         const block = VFX_BLOCK_REGISTRY.find(b => b.id === blockId);
         if (!block) {

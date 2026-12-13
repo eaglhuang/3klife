@@ -1,7 +1,7 @@
 // @spec-source → PROG-2-10379（缺私有 Spine 素材：載入失敗 → 替代模型 → 只警告一次）
 import { assert, TestSuite } from './TestRunner';
 import { SpineUnitOverlay } from '../assets/scripts/battle/views/SpineGeneralOverlay';
-import { needsStandeeFallback, shouldLoadHeroModel } from '../assets/scripts/battle/views/GeneralPortraitStandee';
+import { needsStandeeFallback } from '../assets/scripts/battle/views/GeneralPortraitStandee';
 import { MissingArtWarner, formatMissingSpineWarning, silhouetteSpecFor, silhouetteWeaponFor } from '../assets/scripts/battle/shared/MissingArtFallback';
 import { generalSpineConfig, setMountedList, troopSpineConfig, troopSpineConfigWithFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 
@@ -76,7 +76,6 @@ export function createSpineMissingFallbackSuite(): TestSuite {
     assert.isTrue(!!lu, '呂布有 Spine 設定');
     const failed = (p: string): boolean => p === lu.path;
     assert.isTrue(needsStandeeFallback(lu.path, failed), '板上主將改畫立繪站牌');
-    assert.isTrue(shouldLoadHeroModel(lu.path, failed), '場邊主將改載 3D 模型');
     const enemy = silhouetteSpecFor(true, null, true);
     const mine = silhouetteSpecFor(false, null, true);
     assert.isTrue(enemy.fill.r > enemy.fill.b, '敵方偏紅');

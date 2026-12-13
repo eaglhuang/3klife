@@ -54,6 +54,9 @@ export interface AcademyTacticReplaceViewState {
 /** 目前戰法列的最大顯示數（版面預留格數）；超過的列不顯示 */
 export const ACADEMY_TACTIC_REPLACE_MAX_ROWS = 8;
 
+/** 畫面規格：ui-spec/screens/academy-tactic-replace-screen.json（版面 academy-tactic-replace-main、skin academy-tactic-replace-default） */
+export const ACADEMY_TACTIC_REPLACE_SCREEN_ID = 'academy-tactic-replace-screen';
+
 function textOf(lookup: AcademyTacticReplaceTextLookup, key: string): string {
     const localized = lookup(key);
     return localized === key ? (ACADEMY_TACTIC_REPLACE_FALLBACK_ZH_TW[key] ?? key) : localized;

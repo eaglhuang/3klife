@@ -14,6 +14,7 @@
  * Unity 對照：像登入時跑一次的 static 事件生成器，吃 Log 清單與亂數，回傳日報資料，不改輸入。
  */
 
+import { newsLineText } from './NewsEmotionFace';
 import type { RandomSource } from './GeneralAging';
 import { loginDayOf } from './LoginStreak';
 import {
@@ -418,11 +419,11 @@ export function refreshDailyNews(
     };
 }
 
-/** 大廳 toast 用的日報文字（PROG-2-1173）：有未讀才回傳 [頭條, 每條「{角色}（{情緒}）：{行為}，{結果}」] */
+/** 大廳 toast 用的日報文字（PROG-2-1173）：有未讀才回傳 [頭條, 每條「{角色}：{行為}，{結果}」（情緒改畫表情，見 NewsEmotionFace）] */
 export function dailyNewsToastLines(state: Readonly<DailyNewsState>, date: Date): string[] {
     const unread = state.news.filter((n) => !n.read);
     if (unread.length === 0) return [];
-    return [dailyNewsTitle(date), ...unread.map((n) => `${n.character}（${n.emotion}）：${n.action}，${n.result}`)];
+    return [dailyNewsTitle(date), ...unread.map((n) => newsLineText(n.character, n.action, n.result))];
 }
 
 export function markDailyNewsRead(state: Readonly<DailyNewsState>): DailyNewsState {

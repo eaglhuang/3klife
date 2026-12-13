@@ -113,6 +113,26 @@ export function createBattleVictorySuite(): TestSuite {
         assert.equals('time-up', causeOf(() => { services().battle['turn'] = GAME_CONFIG.TURN_LIMIT + 1; }));
     });
 
+    suite.test('平手原因（PROG-2-12078）：雙方城寨都歸零、主將還活著 → fortress；主將都倒下 → general', () => {
+        const causeOf = (setup: (ctrl: BattleController) => void): { result: string; cause?: string } => {
+            const ctrl = freshBattle();
+            let got: { result: string; cause?: string } | undefined;
+            const off = services().event.on(EVENT_NAMES.BattleEnded, (data: { result: string; cause?: string }) => { got = data; });
+            setup(ctrl);
+            resolveBattleVictory(ctrl.state);
+            off();
+            services().battle.beginBattle();
+            assert.equals(true, got !== undefined, '應發出 BattleEnded');
+            return got!;
+        };
+        const fortressDraw = causeOf((c) => { c.state.playerFortressHp = 0; c.state.enemyFortressHp = 0; });
+        assert.equals('draw', fortressDraw.result, '勝負判定不變：雙城寨歸零仍是平手');
+        assert.equals('fortress', fortressDraw.cause);
+        const generalDraw = causeOf((c) => { c.state.playerGeneral!.currentHp = 0; c.state.enemyGeneral!.currentHp = 0; });
+        assert.equals('draw', generalDraw.result);
+        assert.equals('general', generalDraw.cause);
+    });
+
     suite.test('結算窗說明依結束原因改寫；沒帶原因維持舊文案（PROG-2-9414）', async () => {
         const shown: Array<{ title: string; description: string }> = [];
         const popup = new ResultPopupComposite() as unknown as {

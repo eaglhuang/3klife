@@ -163,18 +163,16 @@ export function attachLegacySupport(state: AcademyStateSnapshot, mentors: readon
         }
         if (m.inherentTraitId && traitSeeds.indexOf(m.inherentTraitId) < 0) traitSeeds.push(m.inherentTraitId);
     }
-    const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
-    next.legacySupport = { statBonusPct, traitSeeds };
-    return next;
+    // 只換 legacySupport 一個欄位，淺拷貝即可（其餘欄位原樣共用、不被改動），不再整份深拷貝
+    return { ...state, legacySupport: { statBonusPct, traitSeeds } };
 }
 
 /** 入學第 1 回合行動前寫入祖位星數（先祖遺風開獎用）；沒有祖先資料就原樣回傳。輸入快照不會被改動 */
 export function attachAncestralStars(state: AcademyStateSnapshot, stars: AncestralStars | null): AcademyStateSnapshot {
     if (!stars) return state;
     if (state.currentTurn !== 1 || state.stepIndex !== 0) throw new Error('祖位星數只能在入學第 1 回合行動前寫入');
-    const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
-    next.legacySupport = { ...(next.legacySupport ?? { statBonusPct: {}, traitSeeds: [] }), ...stars };
-    return next;
+    const base = state.legacySupport ?? { statBonusPct: {}, traitSeeds: [] };
+    return { ...state, legacySupport: { ...base, statBonusPct: { ...base.statBonusPct }, traitSeeds: [...base.traitSeeds], ...stars } };
 }
 
 /**

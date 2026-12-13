@@ -236,8 +236,12 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
     footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, ...(tint ? { tint } : {}),
     clips: {
       idle: clip('idle', 1.6, true), move: clip('gallop', CAVALRY_GALLOP_PERIOD_SEC, true, 'trot'), retreat: clip('retreat', 1.2, true, 'gallop'),
-      attack: clip('attack_spear', 1.2, false, 'thrust'), hit: clip('hit', 0.8), dodge: clip('dodge', 0.9, false, 'hit'), fall: clip('fall', 1.8, false, 'hit'),
-    } };
+      attack: clip('attack_spear', 1.2, false, 'thrust'),
+      // PROG-2-11718：騎乘版骨架有馬身受擊／倒地／閃避分動作（mount_*），優先用；缺時退回騎手動作（hit）。
+      hit: clip(mounted ? 'mount_hit' : 'hit', 0.8, false, 'hit'), dodge: clip(mounted ? 'mount_dodge' : 'dodge', 0.9, false, 'hit'), fall: clip(mounted ? 'mount_fall' : 'fall', 1.8, false, 'hit'),
+    },
+    // PROG-2-11746：騎乘版骨架有 cast 施法動作（藍、紅皆有）；放招時優先播，缺時退回槍擊動作。非騎乘版沒有 cast，不設。
+    ...(mounted ? { castClip: clip('cast', 2, false, 'attack_spear') } : {}) };
   soldierCache.set(cacheKey, config);
   return config;
 }
@@ -322,4 +326,28 @@ export class TroopSpineConfigCache {
  */
 export function soldierSpineConfig(isArcher: boolean, isEnemy = false): UnitSpineConfig {
   return troopSpineConfig(isArcher ? 'archer' : 'pikeman', isEnemy);
+}
+
+/**
+ * 武將缺 Spine 條目（或 Spine 載入失敗）時的回退外觀（PROG-2-12230）：
+ * - 'chibiPlaceholder'（預設）：Q 版替身 → 剪影；比例與小兵一致。
+ * - 'portraitStandee'：立繪站牌 → Q 版替身 → 剪影（舊行為，比例較大，可切回）。
+ */
+export type GeneralMissingFallback = 'chibiPlaceholder' | 'portraitStandee';
+export const GENERAL_MISSING_FALLBACK_DEFAULT: GeneralMissingFallback = 'chibiPlaceholder';
+
+let generalMissingFallbackMode: GeneralMissingFallback = GENERAL_MISSING_FALLBACK_DEFAULT;
+
+export function setGeneralMissingFallback(mode: GeneralMissingFallback): void {
+    generalMissingFallbackMode = mode === 'portraitStandee' ? 'portraitStandee' : GENERAL_MISSING_FALLBACK_DEFAULT;
+}
+
+export function currentGeneralMissingFallback(): GeneralMissingFallback {
+    return generalMissingFallbackMode;
+}
+
+/** 武將回退順序（不含 Spine 本體）：依模式決定是否先試立繪站牌。 */
+export type GeneralFallbackStep = 'standee' | 'chibi' | 'silhouette';
+export function generalMissingFallbackOrder(mode: GeneralMissingFallback): ReadonlyArray<GeneralFallbackStep> {
+    return mode === 'portraitStandee' ? ['standee', 'chibi', 'silhouette'] : ['chibi', 'silhouette'];
 }

@@ -158,6 +158,51 @@ export function saveReduceMotionPref(enabled: boolean): boolean {
     return saved;
 }
 
+// ───────── 戰鬥控制偏好（跨場保存）：加速倍率 x1／x2、自動代打開關 ─────────
+// 與上面的戰場偏好同一套做法：key 只在本檔定義、讀寫都走這裡的 helper，戰場各處不直接碰 localStorage。
+export const BATTLE_CONTROL_PREFS_KEY = '3klife.battleControlPrefs';
+
+export interface BattleControlPrefs {
+    /** 加速倍率：1 或 2，其他值一律當 1 */
+    speed: 1 | 2;
+    /** 自動代打是否開著（下一場開戰時自動套用） */
+    autoPlay: boolean;
+}
+
+export const DEFAULT_BATTLE_CONTROL_PREFS: Readonly<BattleControlPrefs> = { speed: 1, autoPlay: false };
+
+/** 讀取存檔字串；沒有或格式錯誤時回到預設（x1、自動關）。 */
+export function parseBattleControlPrefs(raw: string | null | undefined): BattleControlPrefs {
+    const d = parseRawObject(raw);
+    return { speed: d.speed === 2 ? 2 : 1, autoPlay: d.autoPlay === true };
+}
+
+/** 把部分欄位疊到既有存檔字串上（保留其他欄位）；純函式，供測試與存檔共用。 */
+export function withBattleControlPrefs(raw: string | null | undefined, patch: Partial<BattleControlPrefs>): string {
+    return JSON.stringify({ ...parseRawObject(raw), ...patch });
+}
+
+/** 讀玩家的戰鬥控制偏好；讀不到（無 localStorage、私密模式）就是預設值。 */
+export function loadBattleControlPrefs(): BattleControlPrefs {
+    try {
+        return parseBattleControlPrefs((globalThis as any)?.localStorage?.getItem(BATTLE_CONTROL_PREFS_KEY) ?? null);
+    } catch {
+        return parseBattleControlPrefs(null);
+    }
+}
+
+/** 存部分戰鬥控制偏好（例如只改倍率）；寫不進去回傳 false，戰鬥照常進行。 */
+export function saveBattleControlPrefs(patch: Partial<BattleControlPrefs>): boolean {
+    try {
+        const ls = (globalThis as any)?.localStorage;
+        if (!ls) return false;
+        ls.setItem(BATTLE_CONTROL_PREFS_KEY, withBattleControlPrefs(ls?.getItem(BATTLE_CONTROL_PREFS_KEY) ?? null, patch));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 /** 切換「減少動態」：讀目前值反轉後存檔並通知，回傳新值。 */
 export function toggleReduceMotionPref(): boolean {
     const next = !loadReduceMotionPref();

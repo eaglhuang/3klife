@@ -1,11 +1,12 @@
 {
   "schema": "life-schedule.v1",
-  "_comment": "QLIFE-04（doc_spec_1510，PROG-2-10348）：武將一日作息表。數值為 PM 暫定、全可調；只存設定與名將覆寫，不存每位武將的實例（實例由 life-profile／life-skills-profile 現算）。作息 = 對 LifeSceneChooser 的『偏好乘數』，不取代抽籤。",
+  "_comment": "QLIFE-04（doc_spec_1510，PROG-2-10348）：武將一日作息表。數值為 PM 暫定、全可調；只存設定與名將覆寫，不存每位武將的實例（實例由 life-profile／life-skills-profile 現算）。作息 = 對 LifeSceneChooser 的『偏好乘數』，不取代抽籤。市井大街時段錨點（buckets[].anchor）與候選（candidates）及 affinityK 喜好加權一併存於此檔，由 ui/life/LifeScheduleModel.ts 讀取（PROG-2-11992 併入，原 life-schedule.json 已刪除）。",
+  "affinityK": 0.5,
   "buckets": [
-    { "id": "morning", "nameKey": "life.sched.bucket.morning", "slots": [1, 2] },
-    { "id": "noon",    "nameKey": "life.sched.bucket.noon",    "slots": [3, 4] },
-    { "id": "evening", "nameKey": "life.sched.bucket.evening", "slots": [5] },
-    { "id": "night",   "nameKey": "life.sched.bucket.night",   "slots": [6, 7] }
+    { "id": "morning", "nameKey": "life.sched.bucket.morning", "slots": [1, 2], "anchor": "mkt_grocery",  "candidates": ["mkt_street", "mkt_tailor", "mkt_bookshop"] },
+    { "id": "noon",    "nameKey": "life.sched.bucket.noon",    "slots": [3, 4], "anchor": "mkt_teahouse", "candidates": ["mkt_tavern", "mkt_street", "mkt_bookshop"] },
+    { "id": "evening", "nameKey": "life.sched.bucket.evening", "slots": [5],    "anchor": "home_general", "candidates": ["mkt_tavern", "mkt_theater", "mkt_bath"] },
+    { "id": "night",   "nameKey": "life.sched.bucket.night",   "slots": [6, 7], "anchor": "home_general", "candidates": ["mkt_inn", "mkt_tavern", "mkt_gamble"] }
   ],
   "priority": ["occupancy", "appointment", "festival", "anchor", "template", "affinity"],
   "mix": { "template": 0.5, "affinity": 0.3, "skill": 0.2 },

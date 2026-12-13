@@ -24,6 +24,7 @@ import profileJson from '../../../../resources/data/life-profile.json';
 import factorsJson from '../../../../resources/data/life-factors.json';
 import scenesJson from '../../../../resources/data/life-scenes.json';
 import rosterJson from '../../../../resources/data/life-roster.json';
+import { LIFE_GENERAL_PREFS } from '../../../core/life/GeneralPrefsLoader';
 import praiseJson from '../../../../resources/data/street-praise-lines.json';
 import type { StreetPraiseData, StreetPraiseGender } from '../../../core/dialogue/StreetPraise';
 import type { PracticeResult } from '../../../core/life/LifeSkills';
@@ -51,6 +52,9 @@ import { resolveProfile } from '../../../core/life/LifeFactors';
 import type { LifeData, LifeSnapshot } from '../../../core/life/types';
 import { filterStreetData } from '../LifeStreetModel';
 import type { StreetConfig } from '../LifeStreetModel';
+import scheduleJson from '../../../../resources/data/life-schedule-config.json';
+import { scheduledSceneFor } from '../LifeScheduleModel';
+import type { LifeScheduleFile } from '../LifeScheduleModel';
 import {
     canMeet, clampWalkX, createWalker, energyOf, estimateBubbleSize, groupHeight, layoutBubbles, perspectiveScale, pickDialogue, planPath,
     renderFootY, resolveHeadSource, separateActors, stepWalker, venuePoint,
@@ -354,6 +358,7 @@ export class StreetQHeadProto extends Component {
             factors: factorsJson as unknown as LifeData['factors'],
             scenes: scenesJson as unknown as LifeData['scenes'],
             roster: rosterJson as unknown as LifeData['roster'],
+            prefs: LIFE_GENERAL_PREFS,
         }, street.venues);
         this.lifeData = data;
         this.snapshot = buildSnapshot({ data, quarter: this.quarter, slotSeq: this.slotSeq, states: defaultStatesFromRoster(data) });
@@ -530,6 +535,8 @@ export class StreetQHeadProto extends Component {
     }
 
     private setActivity(a: Actor, act: string | null): void {
+        // 閒置的「三個彈跳小白點」不顯示：畫面乾淨
+        if (act === 'idle') act = null;
         if (a.activity === act) return;
         a.activity = act;
         this.symbols.system.setHeadActivity(a.symId, act);
@@ -550,7 +557,21 @@ export class StreetQHeadProto extends Component {
         this.setActivity(a, null);
     }
 
+    /** 作息表：依時段與喜好挑場景；不在市井大街上的（回家）先去街口廣場 */
+    private scheduledVenue(a: Actor): string | null {
+        if (!this.lifeData) return null;
+        const id = a.cast.id;
+        const prof = resolveProfile(this.lifeData.profiles, id);
+        const scene = scheduledSceneFor(scheduleJson as unknown as LifeScheduleFile, {
+            generalId: id, quarter: this.quarter, slotSeq: this.slotSeq, slot: slotOfSeq(this.slotSeq), affinityScene: prof.affinityScene,
+        });
+        if (!scene) return null;
+        return this.cfg.venues[scene] ? scene : this.cfg.plazaVenue;
+    }
+
     private pickVenue(a: Actor): string {
+        const scheduled = this.scheduledVenue(a);
+        if (scheduled) return scheduled;
         const keys = Object.keys(this.cfg.venues).filter((k) => k !== a.venue);
         const r = hash01(`${a.cast.id}:${Math.floor(this.elapsed * 3)}`);
         return keys[Math.floor(r * keys.length) % keys.length];

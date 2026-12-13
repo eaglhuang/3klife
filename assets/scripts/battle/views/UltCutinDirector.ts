@@ -27,6 +27,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { getBattleUiFeedback } from '../shared/BattleUiFeedback';
+import { capCutinConfigForCombo } from '../shared/ComboCutinCap';
 import { ensureUltSfxConfig, playUltCutinCue, resolveUltSfxTable, withUltCutinSfx, type UltSfxConfig } from '../shared/UltSfx';
 
 /** 播放時的額外資訊：暫代圖要用的武將名與奧義名（專屬 cut-in 用自己的設定檔，不看這個）；ultId 用來套奧義音效覆蓋（PROG-2-11069） */
@@ -35,6 +36,8 @@ export interface UltCutinPlayOptions {
   generalName?: string;
   skillName?: string;
   ultId?: string | null;
+  /** 組合奧義：全屏演出壓在 1.4 秒內（PROG-2-11957）；點擊跳過本來就有 */
+  combo?: boolean;
 }
 
 /** 可替換的外部依賴；正式環境全用預設，單元測試注入假的 */
@@ -181,10 +184,11 @@ export class UltCutinDirector {
     const setPaused = this.deps.setPaused ?? setBattlePaused;
     const sfxTable = resolveUltSfxTable(opts.ultId); // PROG-2-11069：通用表＋本奧義覆蓋
     const playCue = opts.playCue ?? makeDefaultCuePlayer(sfxTable);
+    const capIfCombo = (c: CutinConfig): CutinConfig => (opts.combo ? capCutinConfigForCombo(c) : c);
 
     if (config) {
       const outcome = await play({
-        parent, config: withUltCutinSfx(config, sfxTable), mode,
+        parent, config: capIfCombo(withUltCutinSfx(config, sfxTable)), mode,
         frames: (key) => this.frames.get(key) ?? null,
         playCue,
         onPauseRequest: () => setPaused(true),
@@ -210,7 +214,7 @@ export class UltCutinDirector {
     }
     return play({
       parent,
-      config: withUltCutinSfx(buildPlaceholderCutinConfig(generalId, name, opts.skillName), sfxTable),
+      config: capIfCombo(withUltCutinSfx(buildPlaceholderCutinConfig(generalId, name, opts.skillName), sfxTable)),
       mode,
       frames: (key) => (key === PLACEHOLDER_CUTIN_IMAGE_KEY ? frame : null),
       // PROG-2-9731：暫代分鏡以前傳 () => undefined，整段 1.6 秒無聲（9435 補的 whoosh／roar 設定從沒被播出來）。

@@ -4,6 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import {
     DUPLICATE_INFUSION_VALUE,
     DuplicatePullPopupController,
@@ -12,7 +13,6 @@ import {
     splitOwnedDuplicates,
 } from '../assets/scripts/ui/core/DuplicatePullPopupController';
 
-const LOBBY = path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts');
 
 const pulled = [
     { id: 'zhao-yun', name: '趙雲' },
@@ -59,7 +59,7 @@ export function createGachaDuplicateRoutingSuite(): TestSuite {
     });
 
     suite.test('大廳接線：轉蛋入冊改走分流、灌注值 500', () => {
-        const lobby = fs.readFileSync(LOBBY, 'utf8');
+        const lobby = readLobbySceneSources();
         assert.equals(500, DUPLICATE_INFUSION_VALUE);
         assert.isTrue(lobby.includes('this._enrollGachaGenerals(results.map((entry) => entry.general))'));
         assert.isTrue(lobby.includes('await this._routeGachaOwnedDuplicates();'));

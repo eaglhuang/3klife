@@ -12,9 +12,11 @@
 import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
-import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
+import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePageViewModel, type LineageTreeText } from '../../../core/systems/LineageTreePageModel';
+import { graduationTitleNameKeyOf } from '../../../core/systems/nurture/AcademyGraduationTitle';
+import { readTeacherGratitude } from '../../../core/systems/nurture/AcademyTeacherGratitude';
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
-import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC } from './LineageTreeCellLayout';
+import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC, type LineageCellSize } from './LineageTreeCellLayout';
 import {
     addLineageNode, drawLineageFrame, formatLineageText, lineageLabel, paintLineageCard, paintLineageTreePage,
     type LineageTextTranslator,
@@ -22,6 +24,9 @@ import {
 
 export const LINEAGE_PAGES_NODE_NAME = 'LineagePages';
 export type LineagePageTab = 'tree' | 'house';
+
+/** 道場頁本人卡的師恩行顏色（比結業稱號淡一階，仍是傳承頁的暖金系） */
+const GRATITUDE_COLOR = new Color().fromHEX('#E8C77A');
 
 /** 分頁鈕列、頁尾（門第）各佔宿主高的比例，其餘是頁面內容 */
 const TAB_BAR_FRAC = 0.09;
@@ -80,6 +85,39 @@ export function lineageHouseViewModelFor(generalId: string, fallbackName: string
     return buildLineageHouseViewModel(input ?? { self: { id: generalId, name: fallbackName } });
 }
 
+/** 本人的學府結業稱號 i18n 鍵；沒有結業稱號或名冊找不到人就回傳 null */
+export function graduationTitleKeyFor(generalId: string): string | null {
+    const general = services().session.roster.find((g) => g.id === generalId);
+    const titleId = general?.academyGraduationTitleId;
+    return titleId ? graduationTitleNameKeyOf(titleId) : null;
+}
+
+/**
+ * 本人的師恩行 i18n 鍵與參數（教官名＋交情）；沒有師恩，或教官名冊找不到，就回傳 null。
+ * 師恩存在武將身上（academyTeacherGratitude），教官名從名冊查。
+ */
+export function gratitudeLineFor(generalId: string): LineageTreeText | null {
+    const roster = services().session.roster;
+    const general = roster.find((g) => g.id === generalId);
+    const gratitude = readTeacherGratitude(general?.academyTeacherGratitude);
+    if (!gratitude) return null;
+    const teacher = roster.find((g) => g.id === gratitude.mentorId);
+    if (!teacher) return null;
+    return { key: 'ui.academy.gratitude.teacherLine', params: { name: teacher.name, bond: gratitude.bond } };
+}
+
+/** 卡片底部的師恩行；沒有文字就隱藏（節點重用，所以每次都要明確設定） */
+function paintGratitudeLine(card: Node, text: string, size: LineageCellSize): void {
+    if (!text) {
+        const hidden = card.getChildByName('Gratitude');
+        if (hidden) hidden.active = false;
+        return;
+    }
+    const label = lineageLabel(card, 'Gratitude', 0, -size.height * 0.42, size.width - 12, size.height * 0.12, size.subFont, GRATITUDE_COLOR);
+    label.string = text;
+    label.node.active = true;
+}
+
 /** 建一次、之後重用的按鈕；點擊事件只在建立時掛上 */
 function ensureButton(parent: Node, name: string, onClick: () => void): Node {
     const existing = parent.getChildByName(name);
@@ -104,7 +142,12 @@ function paintHousePage(root: Node, body: Node, state: PagesState): void {
     const width = body.getComponent(UITransform)?.width ?? 0;
     const height = body.getComponent(UITransform)?.height ?? 0;
     const { translate } = state.content;
-    const layout = buildHousePageLayout(state.content.houseVm, state.spousePage, state.childPage);
+    const selfId = state.content.houseVm.self.id;
+    const layout = buildHousePageLayout(
+        state.content.houseVm, state.spousePage, state.childPage,
+        graduationTitleKeyFor(selfId),
+        gratitudeLineFor(selfId),
+    );
     const size = lineageCellSize(width, height);
 
     for (const name of HOUSE_CARD_NAMES) {
@@ -113,13 +156,15 @@ function paintHousePage(root: Node, body: Node, state: PagesState): void {
     }
     for (const card of layout.cards) {
         const { x, y } = lineageCellCenter(card.xFrac, card.yFrac, width, height);
-        paintLineageCard(body, card.nodeName, {
+        const node = paintLineageCard(body, card.nodeName, {
             empty: card.empty,
             gender: card.gender,
             name: card.name,
             title: card.title ? formatLineageText(card.title, translate) : '',
             summary: card.summary ? formatLineageText(card.summary, translate) : '',
-        }, x, y, size).active = true;
+        }, x, y, size);
+        node.active = true;
+        paintGratitudeLine(node, card.gratitude ? formatLineageText(card.gratitude, translate) : '', size);
     }
 
     const shown = new Map<HousePager['row'], HousePager>(layout.pagers.map((p) => [p.row, p]));

@@ -142,7 +142,7 @@ export function createAcademyOutingMenuViewSuite(): TestSuite {
     suite.test('效果字：範圍相同寫單一值，不同寫起訖', () => {
         const view = academyOutingMenuView(buildAcademyOutingMenuModel(fresh(1)), identity);
         const rec = ACADEMY_OUTING_RECUPERATE_RULES.recuperate;
-        assert.equals(`心情 +${rec.moodDelta}　體力 +${rec.energyGain.min}～+${rec.energyGain.max}`, view.texts.outingItemEffect4, '療養效果字');
+        assert.equals(`心情 +${rec.moodDelta}　精力 +${rec.energyGain.min}～+${rec.energyGain.max}`, view.texts.outingItemEffect4, '療養效果字');
     });
 
     suite.test('點選只回呼 onPick(id)：可去的列回呼並回 true，不能去或不存在的 id 不回呼', () => {

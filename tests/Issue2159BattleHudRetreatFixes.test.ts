@@ -6,6 +6,7 @@ import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const Module = require('module');
 const _origLoad = Module._load;
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
@@ -320,7 +321,7 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
     });
 
     suite.test('LobbyScene._mountDailyReport 保持隱藏，直到 SceneLoadProgress.complete() 後才由 _openDailyReportIfPending 開啟', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         const mountIdx = src.indexOf('private async _mountDailyReport(): Promise<void>');
         const openIdx = src.indexOf('private _openDailyReportIfPending(): void');
         assert.isTrue(mountIdx !== -1 && openIdx !== -1 && mountIdx < openIdx);
@@ -400,7 +401,7 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
     });
 
     suite.test('LobbyScene._syncCityHubSubMenuLayer 立即重算 Widget 對齊，且返回大廳時維持 _lobbyHallHost 在 _cityHubHost 之上', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         const syncIdx = src.indexOf('private _syncCityHubSubMenuLayer(menu: Node | null): void');
         assert.isTrue(syncIdx !== -1);
         const syncBody = src.slice(syncIdx, syncIdx + 800);

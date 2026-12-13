@@ -26,6 +26,8 @@ export interface StreetPasserbyBackfillConfig {
     readonly targetByCity: Readonly<Record<string, StreetCrowdTarget>>;
     readonly daySlots: readonly number[];
     readonly nightSlots: readonly number[];
+    /** 選填：各城 7 個時段（1～7）各自的目標街道人數；有填就優先於 day／night */
+    readonly slotTargets?: Readonly<Record<string, readonly number[]>>;
     /** 計入補位判斷的武將數上限 */
     readonly generalCountCap: number;
     /** 單次補位路人上限 */
@@ -65,6 +67,17 @@ export function parseStreetPasserbyBackfillConfig(raw: unknown): StreetPasserbyB
         };
     }
     if (!targetByCity[r.defaultCityId]) throw new Error('street-passerby-backfill: defaultCityId 不在 targetByCity 內');
+    const rawSlotTargets = r.slotTargets as Record<string, unknown[]> | undefined;
+    let slotTargets: Record<string, number[]> | undefined;
+    if (rawSlotTargets !== undefined) {
+        if (!rawSlotTargets || typeof rawSlotTargets !== 'object') throw new Error('street-passerby-backfill: slotTargets 必須為物件');
+        slotTargets = {};
+        for (const cityId of Object.keys(rawSlotTargets)) {
+            const arr = rawSlotTargets[cityId];
+            if (!Array.isArray(arr) || arr.length !== 7) throw new Error(`street-passerby-backfill: slotTargets.${cityId} 必須為 7 個整數`);
+            slotTargets[cityId] = arr.map((v, i) => int(v, `slotTargets.${cityId}[${i}]`));
+        }
+    }
     return {
         schema: STREET_PASSERBY_BACKFILL_SCHEMA,
         provisional: r.provisional === true,
@@ -74,6 +87,7 @@ export function parseStreetPasserbyBackfillConfig(raw: unknown): StreetPasserbyB
         nightSlots: slotList(r.nightSlots, 'nightSlots'),
         generalCountCap: int(r.generalCountCap, 'generalCountCap'),
         maxFill: int(r.maxFill, 'maxFill'),
+        ...(slotTargets ? { slotTargets } : {}),
     };
 }
 
@@ -82,6 +96,8 @@ export function parseStreetPasserbyBackfillConfig(raw: unknown): StreetPasserbyB
  * 不在 daySlots／nightSlots 內的時段視為夜晚（保守，人數較少）；未知城市回 defaultCityId 的目標。
  */
 export function streetCrowdTarget(config: StreetPasserbyBackfillConfig, cityId: string, slot: number): number {
+    const bySlot = config.slotTargets?.[cityId] ?? config.slotTargets?.[config.defaultCityId];
+    if (bySlot && Number.isInteger(slot) && slot >= 1 && slot <= 7) return bySlot[slot - 1];
     const target = config.targetByCity[cityId] ?? config.targetByCity[config.defaultCityId];
     return config.daySlots.includes(slot) ? target.day : target.night;
 }
@@ -103,6 +119,16 @@ export function planStreetPasserbyFill(input: StreetBackfillInput, config: Stree
     const passers = sanitizeCount(input.visiblePasserby);
     const shortage = target - generals - passers;
     return Math.max(0, Math.min(config.maxFill, shortage));
+}
+
+/**
+ * 此時段畫面上應有的路人總數（會隨時段增減：早午晚人潮不同）。
+ * = clamp(目標 − 計入武將數, 0, maxVisible)；呼叫端用 setCrowd 增補或隱藏到這個數。
+ */
+export function planStreetPasserbyVisible(input: Omit<StreetBackfillInput, 'visiblePasserby'>, config: StreetPasserbyBackfillConfig, maxVisible = 40): number {
+    const target = streetCrowdTarget(config, input.cityId, input.slot);
+    const generals = Math.min(sanitizeCount(input.walkingGenerals), config.generalCountCap);
+    return Math.max(0, Math.min(maxVisible, target - generals));
 }
 
 /** 非有限或負數視為 0；小數無條件取整數。 */

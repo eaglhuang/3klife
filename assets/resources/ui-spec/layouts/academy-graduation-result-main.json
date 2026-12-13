@@ -27,7 +27,7 @@
           "vCenter": true
         },
         "width": 720,
-        "height": 936,
+        "height": 1036,
         "skinSlot": "academy.graduation.card.bg",
         "children": [
           {
@@ -77,7 +77,7 @@
               "left": 24,
               "right": 24
             },
-            "height": 84,
+            "height": 60,
             "skinSlot": "academy.graduation.row.bg",
             "children": [
               {
@@ -89,7 +89,7 @@
                   "left": 12,
                   "right": 12
                 },
-                "height": 68,
+                "height": 44,
                 "text": "",
                 "styleSlot": "academy.graduation.label.body"
               }
@@ -99,11 +99,11 @@
             "type": "panel",
             "name": "AcademyGraduationTraitsBox",
             "widget": {
-              "top": 304,
+              "top": 280,
               "left": 24,
               "right": 24
             },
-            "height": 84,
+            "height": 60,
             "skinSlot": "academy.graduation.row.bg",
             "children": [
               {
@@ -115,7 +115,7 @@
                   "left": 12,
                   "right": 12
                 },
-                "height": 68,
+                "height": 44,
                 "text": "",
                 "styleSlot": "academy.graduation.label.body"
               }
@@ -125,7 +125,7 @@
             "type": "panel",
             "name": "AcademyGraduationCareerMarkBox",
             "widget": {
-              "top": 400,
+              "top": 352,
               "left": 24,
               "right": 24
             },
@@ -149,10 +149,36 @@
           },
           {
             "type": "panel",
+            "name": "AcademyGraduationRecapBox",
+            "widget": {
+              "top": 440,
+              "left": 24,
+              "right": 24
+            },
+            "height": 150,
+            "skinSlot": "academy.graduation.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyGraduationRecapLabel",
+                "id": "academyGradRecap",
+                "widget": {
+                  "top": 8,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 134,
+                "text": "",
+                "styleSlot": "academy.graduation.label.body"
+              }
+            ]
+          },
+          {
+            "type": "panel",
             "name": "AcademyGraduationShopBox",
             "id": "academyGradShopBox",
             "widget": {
-              "top": 488,
+              "top": 602,
               "left": 24,
               "right": 24
             },
@@ -286,11 +312,11 @@
             "type": "panel",
             "name": "AcademyGraduationCeremonyBox",
             "widget": {
-              "top": 736,
+              "top": 850,
               "left": 24,
               "right": 24
             },
-            "height": 132,
+            "height": 110,
             "skinSlot": "academy.graduation.row.bg",
             "children": [
               {
@@ -302,7 +328,7 @@
                   "left": 12,
                   "right": 12
                 },
-                "height": 116,
+                "height": 94,
                 "text": "",
                 "styleSlot": "academy.graduation.label.body"
               }

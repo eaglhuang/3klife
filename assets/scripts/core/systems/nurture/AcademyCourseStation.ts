@@ -15,6 +15,7 @@ import mentorTrainingJson from '../../../../resources/data/academy-mentor-traini
 import { hmacSha256Hex } from '../../../shared/foundation/Sha256';
 import { DEFAULT_SUPPORT_RULES, supportEffectValue, supportTrainPct } from '../../../shared/support/SupportRules';
 import type { IAcademyCourseMentor, AcademyMentorRarity } from './AcademyCoursePlacement';
+import { ACADEMY_HOUSE_LEARNING_CONFIG } from './AcademyHouseLearning';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { isSameSchoolReady, SAME_SCHOOL_BONUS_PCT } from './AcademySameSchoolTraining';
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, AcademyId, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
@@ -264,11 +265,18 @@ export function academyTurnRng(state: Readonly<AcademyStateSnapshot>, label: str
 }
 
 /** 這位教官本回合站哪一課；缺席回 null */
+function courseBiasPickPct(): number {
+    return ACADEMY_HOUSE_LEARNING_CONFIG.courseBiasPickPct;
+}
+
 function rollStation(state: Readonly<AcademyStateSnapshot>, mentor: AcademyStationedRoster): AcademyStatKey | null {
     if (mentor.resident && state.currentTurn <= ACADEMY_COURSE_CONFIG.residentEarlyAttendTurns) return mentor.specialty;
     const rng = academyTurnRng(state, `station|${mentor.id}`);
     if (rng.chance(ACADEMY_COURSE_CONFIG.absentPct, 100, 'course-absent')) return null;
     if (rng.chance(ACADEMY_MENTOR_TRAINING.presence.burstRatePct, 100, 'course-specialty')) return mentor.specialty;
+    const bias = state.courseBiasStat;
+    // 課程偏向：非專長出席時有一定機率改上偏向課（專長課已先走上面的專長判定，不受影響）
+    if (bias && bias !== mentor.specialty && rng.chance(courseBiasPickPct(), 100, 'course-bias')) return bias;
     const others = ACADEMY_STAT_KEYS.filter((k) => k !== mentor.specialty);
     return others[rng.nextInt(others.length, 'course-other')];
 }

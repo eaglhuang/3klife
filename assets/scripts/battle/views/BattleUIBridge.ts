@@ -21,18 +21,22 @@ import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
+import { DuelSkipButton, duelPlaybackPlan } from './DuelSkipButton';
+import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { attachEnemyTurnNotices } from './EnemyTurnNotices';
-import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { loadReduceMotionPref, saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { isUltCutinPlaying } from '../../ui/core/UltCutinOverlay';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectLabel';
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
-import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
+import { formatAllyAidSettleLine } from '../shared/AllyAidSettleLines';
 import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../shared/BattleLogLabel';
+import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
+import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { debuffHitFxAllowed } from '../shared/ReduceMotionGate';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
@@ -75,7 +79,10 @@ import { BattleHighlightTracker, buildBattleHighlights } from '../../core/system
 import { BattleFeatsDirector } from './BattleFeatsDirector';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
-import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
+import { buildTacticTooltipRows, formatTacticTooltip } from '../../core/systems/TacticTooltipInfo';
+import { DEFAULT_BATTLE_SUPPORT_ROW } from '../../core/systems/BattleSupportRow';
+import type { CanonicalTacticDefinition } from '../../shared/SkillRuntimeContract';
+import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
@@ -118,7 +125,7 @@ import { buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../s
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
-import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
+import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges, type DuelExchange } from '../shared/DuelPresentationCore';
@@ -139,6 +146,8 @@ import {
   playBattleFlowEffectAtBoardCenter,
   playBattleGeneralSkillEffect,
   playBattleFlowEffectAtCell,
+  DEATH_GENERAL_EXTRA_YOFFSET,
+  deathExtraBlockOf,
   resolveBattleGeneralSkillEffectKey,
   resolveBattleResultEffectKey,
   resolveBattleUnitHitEffectKey,
@@ -213,6 +222,7 @@ export interface BattleSceneContext {
     isPending: boolean;
     beginPlayerSkillFlow(skillId: string, sourceType: SkillSourceType, sourceLabel: string, ultimateId?: string): void;
     handleSkillTargetClick(screenX: number, screenY: number): void;
+    handleSkillTargetHover?(screenX: number, screenY: number): void;
     cancelPendingSkillTargeting(showToast: boolean): void;
   } | null;
   raycastBoardCell?: ((screenX: number, screenY: number) => { lane: number; depth: number } | null) | null;
@@ -314,6 +324,12 @@ export function duelHitGapSeconds(hitCount: number): number {
   return Math.max(DUEL_FALLBACK_MIN_GAP_SECONDS, Math.min(DUEL_FALLBACK_MAX_GAP_SECONDS, DUEL_FALLBACK_TOTAL_SECONDS / hitCount));
 }
 
+/** 單挑勝負揭曉前的停頓（演出用）：單挑有勝方、且戰鬥沒有就此結束時，停一下再播勝負音效，讓玩家先看清最後的血量 */
+export const DUEL_RESULT_BEAT_SECONDS = 0.6;
+export function duelResultBeatSeconds(winner: 0 | 1 | null, battleEnds: boolean): number {
+  return winner !== null && !battleEnds ? DUEL_RESULT_BEAT_SECONDS : 0;
+}
+
 
 export class BattleUIBridge {
   private duelCapture: {
@@ -379,12 +395,17 @@ export class BattleUIBridge {
   /** 路上 buff 格生成：同一回合連續生成的多格先收進這裡，下一拍一次刷新／一聲／一行戰報（PROG-2-10770） */
   private readonly pendingTileBuffSpawns: TileBuffSpawnCell[] = [];
   private tileBuffSpawnFlushQueued = false;
+  /** 磚格 buff 合批的延後計時器；離場時一併取消（PROG-2-12081 後續） */
+  private _tileBuffFlushTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly tileBuffSpawnCueThrottle = new StatusCueThrottle(TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS);
   /** 回合扣血 tick 每單位節流（PROG-2-9862）：同一回合火格＋中毒不疊兩聲 */
   private readonly dotTickSfxThrottle = new DotTickSfxThrottle();
   /** PROG-2-9410：放招時畫面中央的招式名橫幅（排隊／合併見 SkillBannerQueue） */
   /** 勝敗停頓計時與待開的結算窗（PROG-2-9427） */
   private _resultBeatTimer: ReturnType<typeof setTimeout> | null = null;
+  /** 進行中的全屏演出；離開戰場時由 unsubscribeEvents 收掉，避免計時器在場景切走後才觸發 */
+  private _lastWordsStage: EnemyLastWordsStage | null = null;
+  private _reinforceOverlay: FirstDefeatReinforcementOverlay | null = null;
   private _pendingResultShow: (() => void) | null = null;
   private readonly skillBanner = new SkillNameBanner(() => {
     const hud = this.ctx.hud?.node;
@@ -435,21 +456,31 @@ export class BattleUIBridge {
     const winner: 0 | 1 | null = playerDead !== enemyDead ? (playerDead ? 1 : 0)
       : duelWinner === Faction.Player ? 0 : duelWinner === Faction.Enemy ? 1 : null;
     const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged, crit: !!hit.isCrit })));
-    let played: unknown;
+    // 預設「沒播」：演出缺席或丟錯時也要走逐招跳傷害，不能一幀全寫（played 為 undefined 會漏掉停頓與音效）
+    let played: unknown = false;
+    let skipped = false;
+    let skipButton: DuelSkipButton | null = null;
     // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
     // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
     // 減少動態：不播交鋒位移動畫，直接走下面的逐招跳傷害（PROG-2-11123）
     try {
-      if (loadReduceMotionPref()) played = false;
-      else played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer?.playDuelPresentation?.(winner, playerDead || enemyDead, exchanges,
-        (exchange: DuelExchange) => playDuelSfx(duelHitSfxKind(exchange), true)) ?? Promise.resolve(),
-        BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
-        { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
+      if (!loadReduceMotionPref() && this.ctx.unitRenderer?.playDuelPresentation) {
+        // 演出可跳過：按鈕建失敗（缺場景節點）不影響演出本身
+        try {
+          skipButton = new DuelSkipButton(this.duelUiHost(), () => { skipped = true; this.ctx.unitRenderer?.abortDuelPresentation?.(); });
+        } catch (error) { UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑跳過鈕建立失敗', error); }
+        played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer.playDuelPresentation(winner, playerDead || enemyDead, exchanges,
+          (exchange: DuelExchange) => playDuelSfx(duelHitSfxKind(exchange), true)),
+          BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
+          { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
+      }
     }
-    catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); }
+    catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); played = false; }
+    finally { skipButton?.destroy(); }
     if (!this.scene.isValid) return result;
-    // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算
-    const gap = played === false && capture.hits.length > 1 ? duelHitGapSeconds(capture.hits.length) : 0;
+    // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算；玩家按跳過則一次寫入
+    const plan = duelPlaybackPlan(played, skipped, capture.hits.length, duelHitGapSeconds);
+    const gap = plan.gapSeconds;
     for (let i = 0; i < capture.hits.length; i++) {
       if (gap > 0 && i > 0) {
         await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, gap));
@@ -457,10 +488,16 @@ export class BattleUIBridge {
       }
       this.commitDuelDamage(capture.hits[i]);
       // 有交鋒動畫時聲音跟著動畫走；逐招跳傷害時跟著跳字走
-      if (played === false) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
+      if (plan.perHitSfx) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
     }
     if (gap > 0) {
       await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
+      if (!this.scene.isValid) return result;
+    }
+    // 勝負揭曉前停一下（戰鬥結束時不停，由結算接手）
+    const resultBeat = duelResultBeatSeconds(winner, !!capture.ended);
+    if (resultBeat > 0) {
+      await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, resultBeat));
       if (!this.scene.isValid) return result;
     }
     // 戰鬥就此結束時由戰鬥勝敗音效接手，不疊兩聲
@@ -470,6 +507,14 @@ export class BattleUIBridge {
     for (const death of capture.deaths) this._onUnitDied(death);
     if (capture.ended) this._onBattleEnded(capture.ended);
     return result;
+  }
+
+  /** 單挑跳過鈕掛載點：最近的 Canvas，找不到就用 BattleScene 節點 */
+  private duelUiHost(): Node {
+    for (let n: Node | null = this.scene.node; n; n = n.parent) {
+      if (n.getComponent('cc.Canvas')) return n;
+    }
+    return this.scene.node;
   }
 
   private commitDuelDamage(data: NonNullable<BattleUIBridge['duelCapture']>['hits'][number]): void {
@@ -521,6 +566,7 @@ export class BattleUIBridge {
     this.duelOutcomes = [];
     this.generalCaptures = [];
     this.ultCutin.resetBattle();
+    clearPendingComboUltimate();
     this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
     this.ultCutin.prefetch(this.ctx.pg?.id);
@@ -591,7 +637,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.BuffExpired,             this._onBuffExpired.bind(this)),
       svc.event.on(EVENT_NAMES.BuffCleansed,            this._onBuffCleansed.bind(this)),
       // 控制列 x2（PROG-2-1867）：整個戰場畫面加速，離開戰場時在 unsubscribeEvents 還原
-      svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => setBattleTimeScale(speed)),
+      svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => { setBattleTimeScale(speed); saveBattleControlPrefs({ speed: speed === 2 ? 2 : 1 }); }),
       svc.event.on(EVENT_NAMES.AutoBattleToggled,       this._onAutoBattleToggled.bind(this)),
       svc.event.on(EVENT_NAMES.RetreatRequested,        this._onRetreatRequested.bind(this)),
       svc.event.on(EVENT_NAMES.DelegateToggled,         this._onDelegateToggled.bind(this)),
@@ -661,6 +707,10 @@ export class BattleUIBridge {
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this));
     this.unsubs.push(() => this._unwatchTileBuffUiTaps());
     input.on(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this);
+    input.on(Input.EventType.MOUSE_MOVE, this._onGlobalBoardPointerMove, this);
+    this.unsubs.push(() => input.off(Input.EventType.MOUSE_MOVE, this._onGlobalBoardPointerMove, this));
+    input.on(Input.EventType.TOUCH_MOVE, this._onGlobalBoardPointerMove, this);
+    this.unsubs.push(() => input.off(Input.EventType.TOUCH_MOVE, this._onGlobalBoardPointerMove, this));
     this.unsubs.push(() => input.off(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this));
     input.on(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this);
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this));
@@ -668,6 +718,18 @@ export class BattleUIBridge {
     this.unsubs.push(() => input.off(Input.EventType.MOUSE_DOWN, this._onGlobalBoardPress, this));
     input.on(Input.EventType.KEY_UP, this._onGlobalKeyUp, this);
     this.unsubs.push(() => input.off(Input.EventType.KEY_UP, this._onGlobalKeyUp, this));
+  }
+
+  /** 收掉進行中的全屏演出（敵將遺言、首敗援兵）：清計時器、銷毀節點，Promise 照常 resolve */
+  private _disposeStoryOverlays(): void {
+    this._lastWordsStage?.dispose();
+    this._lastWordsStage = null;
+    const overlay = this._reinforceOverlay;
+    this._reinforceOverlay = null;
+    if (overlay) {
+      overlay.skip();
+      overlay.destroy();
+    }
   }
 
   public unsubscribeEvents(): void {
@@ -678,6 +740,14 @@ export class BattleUIBridge {
     setBattleTimeScale(1);
     this.unsubs.forEach(fn => fn());
     this.unsubs.length = 0;
+    this._disposeStoryOverlays();
+    // 離場洩漏修正：自動代打、奧義 cut-in、敵方奧義預告只停止／重置，不動玩家的自動代打偏好（不存檔）
+    this.autoPlay.stop();
+    this.ultCutin.resetBattle();
+    this.enemyUltTelegraph.stop();
+    this._cancelTileBuffSpawnFlush();
+    // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
+    this.skillBanner.destroy();
     this.onBoardPlacement = null;
   }
 
@@ -777,6 +847,17 @@ export class BattleUIBridge {
     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
 
+  /** QA 掛鉤：展開／收起戰功清單（沒有題目時回 false） */
+  public qaSetFeatsOpen(open: boolean): boolean {
+    return this._feats ? this._feats.qaSetOpen(open) : false;
+  }
+
+  /** QA 掛鉤：寫一行戰報 */
+  public qaAppendLog(text: string): boolean {
+    this.appendLog(text);
+    return true;
+  }
+
   public appendLog(raw: string): void {
     // 固定戰報（英靈附體、條件未達、撤退失敗等 shared／runtime 常數）統一換成 i18n 譯文
     const text = fixedLineText(raw);
@@ -836,7 +917,8 @@ export class BattleUIBridge {
     const hitThrottled = useLayers && !tryAcquireHitSfx(hitSfxState, hitTier!, Date.now(), battleAudioLayers);
     const picked = useLayers && !hitThrottled ? pickHitSfx(hitTier!, battleAudioLayers, Math.random, hitSfxState, attackStyle) : null;
     const layered = picked && picked.clip ? picked : null;
-    const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource);
+    // 小兵受擊特效依攻擊風格分組（battle_hit_slash 等）；特效表沒有該鍵時回退 battle_hit_default
+    const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource, attackStyle, key => !!services().effect.getEffectDef(key));
     const play = () => {
       // PROG-2-11008：奧義時間窗內第一個命中疊一記傷害結算重音（回合扣血 tick 不算）
       if (!dotTickSfx && ultSettleGate.allow(juiceNowSec(), battleUltimateWindow.isActive(juiceNowSec()), getUltSfx().settleMinGapSec)) playUltSfx('settle');
@@ -872,7 +954,7 @@ export class BattleUIBridge {
     const state = c.ctrl?.state;
     if (!state) return '';
     const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel, hlTranslate);
-    const view = strategistHudViewOf(hudInput, state.wisdomMeter);
+    const view = strategistHudViewOf(hudInput, state.wisdomMeter, hlTranslate);
     c.strategistHud?.setView(view);
     this._syncSupportRow(hudInput.environmentBonus ?? '');
     return view.summaryText;
@@ -1182,6 +1264,8 @@ export class BattleUIBridge {
     const side = sideLabelOf(helper.faction);
     this.appendLog(hlTranslate('battle.log.combo_assist', '{0}{1} 與{2}史實合攻，追擊{3}', side, battleUnitLabel(helper.type, helper.name, hlTranslate), battleUnitLabel(attacker.type, attacker.name, hlTranslate), battleUnitLabel(target.type, target.name, hlTranslate)));
     this._enqueueCombatVisual(`kin-combo:${data.helperId}`, async () => {
+      // 連攜字卡：助攻者頭上浮一句（沿用生死相隨的飄字，不新增美術；只是表現層）
+      c.unitRenderer?.playBuffConsumeValue(helper.lane, helper.depth, services().i18n.t('ui.battle.kin_combo.float'));
       await (c.unitRenderer?.playAttackAnimationAsync(data.helperId, target.lane, target.depth) ?? Promise.resolve());
     });
   }
@@ -1260,6 +1344,7 @@ export class BattleUIBridge {
       const live = c.ctrl?.state.units.get(data.unitId);
       c.unitRenderer?.releaseNameplateFade?.(); // 血條在名牌上，治療時先讓名牌回來
       if (live) c.unitRenderer?.playHealLight?.(live.id);
+      if (live) c.unitRenderer?.playHealRing?.(live.lane, live.depth); // PROG-2-11720：治療綠環
       this.scene.scheduleOnce(() => {
         const u = c.ctrl?.state.units.get(data.unitId);
         if (u) c.unitRenderer?.playHealFloat?.(u, data.amount);
@@ -1332,6 +1417,8 @@ export class BattleUIBridge {
       playBattleAudio(BATTLE_AUDIO_CUE.unitDie);
       playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.deathBurst, data.lane, data.depth, 1.0, 0.16);
       playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.deathSmoke, data.lane, data.depth, 1.8, 0.05);
+      const extraBlock = deathExtraBlockOf(data.unitId);
+      if (extraBlock) playBattleFlowEffectAtCell(services().effect, c.boardRenderer, extraBlock, data.lane, data.depth, 1.0, DEATH_GENERAL_EXTRA_YOFFSET);
       await c.unitRenderer?.playDeathAsync(data.unitId);
       const killerFaction = data.faction === Faction.Player ? Faction.Enemy : Faction.Player;
       const isPlayerKiller = killerFaction === Faction.Player;
@@ -1359,7 +1446,7 @@ export class BattleUIBridge {
     return weapon !== null ? resolveBattleGeneralAttackSfxKey(weapon) : resolveBattleUnitAttackSfxKey(troopType);
   }
 
-  private _onGeneralDamaged(data: { faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean }): void {
+  private _onGeneralDamaged(data: { faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean; damageSource?: string }): void {
     if (this.duelCapture) { this.duelCapture.hits.push(data); return; }
     const c = this.ctx;
     const target = generalSideLabelOf(data.faction);
@@ -1371,6 +1458,8 @@ export class BattleUIBridge {
       this._enqueueCombatVisual(`general-dodge:${data.faction}`, async () => {
         c.unitRenderer?.playGeneralDodge?.(data.faction);
         c.unitRenderer?.playGeneralMissFloat?.(data.faction);
+        // 主將閃避也要有閃避音（小兵落空已有，這裡原本是無聲）
+        playBattleAudio(BATTLE_AUDIO_CUE.unitDodge);
         UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-dodge start faction=${data.faction}`);
         // 閃避：只借 recoil 的等待節奏，不閃白、不抖
         await c.unitRenderer?.playGeneralHitAnimationAsync(data.faction, data.attackerId || null, { silent: true });
@@ -1397,7 +1486,7 @@ export class BattleUIBridge {
         : Promise.resolve();
       const hitPromise = (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-hit faction=${data.faction}`), c.unitRenderer?.playGeneralHitAnimationAsync(data.faction, data.attackerId || null, { heavy: isHeavyHit(data.damage ?? 0, maxHp, data.isCrit ?? false), lethal: data.hp <= 0, crit: data.isCrit === true }) ?? Promise.resolve());
       const valuePromise = data.damage && data.damage > 0
-        ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-damage-float faction=${data.faction} hp=${data.hp}`), c.unitRenderer?.playGeneralValueChangeAsync(data.faction, data.damage, data.isCrit ?? false) ?? Promise.resolve())
+        ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-damage-float faction=${data.faction} hp=${data.hp}`), c.unitRenderer?.playGeneralValueChangeAsync(data.faction, data.damage, data.isCrit ?? false, isHeavyHit(data.damage ?? 0, maxHp, data.isCrit ?? false), data.damageSource) ?? Promise.resolve())
         : Promise.resolve();
 
       const attackAudioPromise = data.attackerId && attackerUnit
@@ -1456,6 +1545,7 @@ export class BattleUIBridge {
     // 奧義：先播武將的漫畫分鏡 cut-in（戰場暫停；沒有專屬分鏡圖的武將播「暫代圖 待替換」），播完（或玩家點擊跳過）才接奧義特效。
     // 走戰鬥動畫佇列並插隊到最前：回合推進會等佇列清空，敵方奧義也走同一條（PROG-2-9352）
     if (data.sourceType === SkillSourceType.Ultimate) {
+      const combo = takePendingComboUltimate(); // 組合奧義：全屏演出 ≤1.4 秒（PROG-2-11957）；不論有沒有播 cut-in 都取走，避免殘留
       const general = data.faction === Faction.Player ? this.ctx.pg : this.ctx.eg;
       const generalId = general?.id;
       const hud = this.ctx.hud;
@@ -1466,7 +1556,7 @@ export class BattleUIBridge {
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
           try {
-            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null });
+            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
           } finally {
             this.ctx.isUltCutinActive = false;
           }
@@ -1545,6 +1635,42 @@ export class BattleUIBridge {
     return castProfileOf(p?.targetMode, p?.effectKind);
   }
 
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：以指定武將代號播奧義表現（放招姿勢、爆發、奧義特效），不動 SP／血量／回合。
+   * effectKey 缺省時照正式規則依武將代號挑 battle_ult_<代號>，沒有專屬就用通用奧義特效。回傳實際播的特效鍵。
+   */
+  public qaPlayUltimate(generalId: string, faction: Faction, effectKey?: string): string | null {
+    const c = this.ctx;
+    const key = effectKey ?? resolveBattleGeneralSkillEffectKey(SkillSourceType.Ultimate, [generalId], k => !!services().effect.getEffectDef(k));
+    c.unitRenderer?.playGeneralAttackPose(faction);
+    c.unitRenderer?.playCastRelease?.({ faction, profile: this._castProfileOf(''), ultimate: true, skillName: generalId });
+    playBattleGeneralSkillEffect(services().effect, c.boardRenderer, c.unitRenderer?.getGeneralSidelineWorldPosition(faction) ?? null, key, 1.35);
+    return key;
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：讓指定單位以指定攻擊風格受擊（受擊動作＋命中特效＋受擊音），不扣血。
+   * style 為 generic 時走預設命中特效。找不到單位回 false。
+   */
+  public qaPlayUnitHit(unitId: string, style: string): boolean {
+    const unit = this.ctx.ctrl?.state.units.get(unitId);
+    if (!unit) return false;
+    this.ctx.unitRenderer?.playHitAnimation(unitId, null, {});
+    void this._scheduleBattleUnitHitFeedback(unit.lane, unit.depth, undefined, 0, 'light', undefined, style === 'generic' ? null : style);
+    return true;
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：只播陣亡演出（不改單位狀態），用於武將化身；
+   * 單位在狀態裡就用它的格子與陣營，否則依 id 前綴推陣營、放在 lane 2／depth 1。
+   */
+  public qaPlayUnitDeath(unitId: string): boolean {
+    const unit = this.ctx.ctrl?.state.units.get(unitId);
+    const faction = unit?.faction ?? (unitId.startsWith('enemy-') ? Faction.Enemy : Faction.Player);
+    this._onUnitDied({ unitId, name: unit?.name, lane: unit?.lane ?? 2, depth: unit?.depth ?? 1, faction, type: (unit?.type ?? TroopType.Infantry) as TroopType });
+    return true;
+  }
+
   private _presentGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
     // PROG-2-10239：奧義發動後一小段時間內的命中算「奧義命中」，頓格與鏡頭震動用較重的一級（只影響表現）
     if (data.sourceType === SkillSourceType.Ultimate) battleUltimateWindow.mark(juiceNowSec(), getBattleJuice().hitStop.ultimateWindowSec);
@@ -1616,7 +1742,20 @@ export class BattleUIBridge {
     this.pendingTileBuffSpawns.push({ lane: data.lane, depth: data.depth, rarity: data.rarity });
     if (this.tileBuffSpawnFlushQueued) return;
     this.tileBuffSpawnFlushQueued = true;
-    setTimeout(() => this._flushTileBuffSpawns(), 0);
+    this._tileBuffFlushTimer = setTimeout(() => {
+      this._tileBuffFlushTimer = null;
+      this._flushTileBuffSpawns();
+    }, 0);
+  }
+
+  /** 取消待合批的磚格 buff 生成（離場用）：清計時器、清待處理佇列、重設旗標 */
+  private _cancelTileBuffSpawnFlush(): void {
+    if (this._tileBuffFlushTimer !== null) {
+      clearTimeout(this._tileBuffFlushTimer);
+      this._tileBuffFlushTimer = null;
+    }
+    this.pendingTileBuffSpawns.length = 0;
+    this.tileBuffSpawnFlushQueued = false;
   }
 
   private _flushTileBuffSpawns(): void {
@@ -1632,16 +1771,16 @@ export class BattleUIBridge {
     this.appendLog(services().i18n.t(log.key, log.count));
   }
 
-  private _onTileBuffConsumed(data: { unitId: string; faction: Faction; lane: number; depth: number; buffText: string; stat?: string; op?: string; attackDelta: number; hpDelta: number; factor: number }): void {
+  private _onTileBuffConsumed(data: { unitId: string; faction: Faction; lane: number; depth: number; buffText: string; ruleId?: string; stat?: string; op?: string; attackDelta: number; hpDelta: number; factor: number }): void {
     const c = this.ctx;
     const deltaText = tileBuffDeltaText(data.attackDelta, data.hpDelta, hlTranslate);
     const isDebuff = tileBuffPickupIsDebuff(data.attackDelta, data.hpDelta);
+    const buffName = tileBuffNameOf(data.ruleId, data.factor, data.buffText, hlTranslate);
     // 減益格以前也寫「吃到增益」、播增益音效；PROG-2-9411 起分開
-    const buffText = data.stat && data.op ? tileBuffRuleLabel(data.stat, data.op, data.factor, hlTranslate) : data.buffText;
-    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
+    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText: buffName, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
     c.boardRenderer?.playBuffConsumeBurst(data.lane, data.depth, isDebuff);
     playBattleAudio(isDebuff ? BATTLE_AUDIO_CUE.debuffGained : BATTLE_AUDIO_CUE.buffGained);
-    c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, deltaText || data.buffText);
+    c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, deltaText || buffName);
     if (data.attackDelta !== 0 || data.hpDelta !== 0) {
       c.unitRenderer?.playBuffEffect(data.unitId, data.lane, data.depth, data.attackDelta, data.hpDelta);
       // 格子上的同款圖示飛到頭頂，抵達時頭頂圖示列彈出＋腳下光環（要在刷新收起標記之前呼叫）
@@ -1719,11 +1858,13 @@ export class BattleUIBridge {
         return;
       }
       this.autoPlay.press();
+      saveBattleControlPrefs({ autoPlay: false });
       this._syncAutoButton();
       void this._skipToQuickResolve(gate.usesWrit);
       return;
     }
     this.autoPlay.press();
+    saveBattleControlPrefs({ autoPlay: true });
     // 有出征軍勢就靠委任機制讓 AI 部署；沒有（demo 戰鬥）仍可自動結束回合，只是不部署
     const canDelegate = c.ctrl.canDelegate();
     if (canDelegate) {
@@ -1741,6 +1882,7 @@ export class BattleUIBridge {
   /** 停止自動代打（委任關閉等）；原本沒開就什麼都不做 */
   private _stopAutoPlay(notify: boolean): void {
     if (!this.autoPlay.stop()) return;
+    saveBattleControlPrefs({ autoPlay: false });
     this._syncAutoButton();
     this.appendLog(AUTO_PLAY_OFF_LINE);
     if (notify) this.ctx.deployRuntime?.showToast(AUTO_PLAY_OFF_LINE);
@@ -1801,7 +1943,7 @@ export class BattleUIBridge {
     if (!(await services().session.spendQuickResolveUse(gate.stage, Date.now(), gate.duelActive))) {
       this.ctx.deployRuntime?.showToast(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason || hlTranslate('battle.log.turbo_no_uses', '次數不足')));
       // 計次失敗：第二次按已把自動代打關掉，戰鬥還在進行就恢復自動代打，不讓玩家卡在無人指揮
-      if (!state.battleEndAnnounced && !this.autoPlay.active) { this.autoPlay.press(); this._syncAutoButton(); }
+      if (!state.battleEndAnnounced && !this.autoPlay.active) { this.autoPlay.press(); saveBattleControlPrefs({ autoPlay: true }); this._syncAutoButton(); }
       return;
     }
     // 計次期間戰鬥可能已結束（回合推進出勝負）；已計的次數不退，避免用重複點擊試探
@@ -2015,7 +2157,7 @@ export class BattleUIBridge {
         playerRank: player?.generalRank ?? 0, enemyRank: enemy?.generalRank ?? 0,
         enemyGeneralName: enemy?.name ?? '',
       };
-      // 地形、補給事實尚無來源，先給 false（該兩條不顯示）
+      // 地形、補給兩條原因暫不顯示（PROG-2-11829，選項 B）：事實尚無來源，等糧草資料齊全後恢復（見 FAILURE_HINT_DISABLED）
       const hintIds = pickFailureHints(failureHintFlagsOf(input, { terrainWeak: false, supplyShort: false }));
       const standby = pickReinforcement(reinforcementCandidatesOf(session.roster, session.deck));
       const copy: FirstDefeatPresentCopy = {
@@ -2028,14 +2170,18 @@ export class BattleUIBridge {
         hintHeading: t('ui.reinforce.hint.heading'),
         // 沒有實際原因時給一條通用白話文案（PROG-2-10408 補完），不留空
         hints: failureHintKeysOf(hintIds).map((key) => t(key)),
+        skipLabel: t('battle.guide.skip'),
       };
       const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
+      this._reinforceOverlay = overlay;
       const player2 = new StoryPlayer();
       // 全屏演出占用登記簿：演出期間回合橫幅與提示條讓路；收尾（含拋錯）一律釋放
       player2.registerCue(FIRST_DEFEAT_CUE, { play: async () => { await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => overlay.play(copy)); return null; } });
       await player2.play(res.result);
+      this._reinforceOverlay = null;
       return { title: t('ui.result.relief.title'), summary: t('ui.reinforce.final'), causeHeading: copy.hintHeading, causes: copy.hints };
     } catch (error) {
+      this._reinforceOverlay = null;
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 首敗援兵演出失敗，照一般結算', error);
       return null;
     }
@@ -2053,11 +2199,17 @@ export class BattleUIBridge {
       if (lines.length === 0) return;
       const i18n = services().i18n;
       // 全屏演出占用登記簿（演出期間橫幅與提示讓路；點完或拋錯都會釋放）
-      await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => new EnemyLastWordsStage(this.scene.node).play({
-        generalId: enemy.id, name: enemy.name, lines,
-        skipLabel: i18n.t('battle.guide.skip'), tapLabel: i18n.t('ui.gacha.reveal.tap_continue'),
-      }));
+      await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => {
+        const stage = new EnemyLastWordsStage(this.scene.node);
+        this._lastWordsStage = stage;
+        return stage.play({
+          generalId: enemy.id, name: enemy.name, lines,
+          skipLabel: i18n.t('battle.guide.skip'), tapLabel: i18n.t('ui.gacha.reveal.tap_continue'),
+        });
+      });
+      this._lastWordsStage = null;
     } catch (error) {
+      this._lastWordsStage = null;
       UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 戰後敵將台詞略過', error);
     }
   }
@@ -2294,6 +2446,16 @@ export class BattleUIBridge {
       ? { moraleOnVictory: this.ctx.ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: pgUnit?.isDead() ?? false, defeatMoraleDelta: this.ctx.ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: this.ctx.ctrl.defenseBattle.routPopulationLossRatio }
       : null;
     const battleOptions = { specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
+    // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
+    const allyRef = this.ctx.ctrl?.getAllyAidRef();
+    // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
+    // 必須同步放進 details：結算窗在 recordBattle 之前就會開，之後才 appendDetails 會被開窗時的 details 蓋掉（QA 12/13 項2）
+    if (allyRef && this.ctx.ctrl) {
+      const allySettled = services().session.settleAllyAidFromBattle(allyRef, this.ctx.ctrl.getAllyAidReport(), result === 'player-win' ? 'win' : 'lose');
+      const allyAidSettleLine = formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate);
+      this.appendLog(allyAidSettleLine);
+      details.push(allyAidSettleLine);
+    }
     void services().session.recordBattle([pgId], result, battleOptions).then((settlement) => {
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));
@@ -2307,6 +2469,12 @@ export class BattleUIBridge {
           milestoneAnnouncementLines(milestone, this.ctx.pg?.name ?? pgId, key => services().i18n.t(key)));
         for (const line of milestoneLines) this.appendLog(line);
         if (milestoneLines.length > 0) this.ctx.resultPopup?.appendDetails?.(milestoneLines);
+      }
+      // 救治傷兵、陣亡兩列（PROG-2-11831）：用實際入帳值，接在兵力列之後、獎懲之前
+      if (settlement.sortieLossApplied) {
+        const lossLines = formatSortieLossLines(settlement.sortieLossApplied, this._lineTranslate);
+        for (const line of lossLines) this.appendLog(line);
+        this.ctx.resultPopup?.appendDetails?.(lossLines);
       }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
       const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
@@ -2379,6 +2547,16 @@ export class BattleUIBridge {
       return;
     }
     this.ctx.unitRenderer?.showSkillPreview?.(entries);
+    if (isTactic) this._showTacticTooltip(ctrl.getTacticTooltipSource(ctrl.getPlayerSeedTacticDescriptor()?.tacticId ?? null));
+  }
+
+  /** 長按戰法補充說明：消耗、冷卻、命中範圍形狀、目標陣營，全從戰法庫讀（PROG-2-12025） */
+  private _showTacticTooltip(source: { def: CanonicalTacticDefinition; cost: number } | null): void {
+    if (!source) return;
+    const rows = buildTacticTooltipRows({ def: source.def, cost: source.cost, defaultCooldownTurns: DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns });
+    if (!rows.length) return;
+    const i18n = services().i18n;
+    this.ctx.deployRuntime?.showToast(formatTacticTooltip(rows, (key, ...args) => i18n.t(key, ...args.map(String))), 3);
   }
 
   private _onUltimateSkillSelected(data: { skillId?: string | null; ultimateId?: string | null }): void {
@@ -2405,6 +2583,14 @@ export class BattleUIBridge {
     this.handleTileBuffTap(loc.x, loc.y);
     this.handleNewbieTapDeploy(press, loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
+  }
+
+  /** 瞄準戰法時游標／手指移動：預覽實際命中範圍（只有瞄準中才有動作） */
+  private _onGlobalBoardPointerMove(ev: EventMouse | EventTouch): void {
+    const flow = this.ctx.skillTargetingFlow;
+    if (!flow?.isPending || isUltCutinPlaying()) return;
+    const loc = ev.getLocation();
+    flow.handleSkillTargetHover?.(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
@@ -2770,6 +2956,11 @@ export class BattleUIBridge {
     // 佇列已清空：不會再有排隊中的奧義 cut-in。任務逾時被略過時它的 finally 可能沒跑，旗標在這裡保底放掉。
     c.isUltCutinActive = false;
     UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] drain-end`);
+  }
+
+  /** 戰報顯示用單位名（經 battleUnitLabel：通用兵種走 battle.troop.<type>，專名走 TALLY_UNIT_NAME_KEYS） */
+  private unitNameOf(unit: { type: TroopType; name: string }): string {
+    return battleUnitLabel(unit.type, unit.name, hlTranslate);
   }
 
   private toTroopName(type: TroopType): string {

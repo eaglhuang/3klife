@@ -44,6 +44,7 @@ import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/G
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const readData = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', name), 'utf8'));
 
 function unit(faction: Faction, depth: number, extra: Record<string, unknown> = {}): TroopUnit {
@@ -196,7 +197,7 @@ export function createDefenseBattleSuite(): TestSuite {
         assert.equals('defense', tier!.battleKind);
         assert.equals('siege', tier!.battleTactic);
         assert.isTrue((tier!.enemyInitialDeployment as Array<{ type: string }>).some((d) => d.type === 'engineer'));
-        const lobby = readFileSync(join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("e.battleKind !== 'defense'"));
     });
 

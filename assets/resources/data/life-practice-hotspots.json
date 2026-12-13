@@ -17,7 +17,7 @@
     {
       "id": "fishing_rod",
       "skillId": "fishing",
-      "sceneId": "out_ferry",
+      "sceneId": "out_river",
       "game": "fishing",
       "labelKey": "life.practice.hotspot.fishing",
       "x": 0.18,
@@ -28,10 +28,10 @@
     {
       "id": "skill_cooking_brew",
       "skillId": "cooking_brew",
-      "sceneId": "mkt_inn",
+      "sceneId": "mkt_tavern",
       "game": "timing",
       "labelKey": "life.skill.cooking_brew",
-      "x": 0.02,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -50,10 +50,10 @@
     {
       "id": "skill_herbal",
       "skillId": "herbal",
-      "sceneId": "mkt_pharmacy",
+      "sceneId": "mtn_deep",
       "game": "timing",
       "labelKey": "life.skill.herbal",
-      "x": 0.02,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -72,10 +72,10 @@
     {
       "id": "skill_weaving",
       "skillId": "weaving",
-      "sceneId": "craft_loom",
+      "sceneId": "home_general",
       "game": "timing",
       "labelKey": "life.skill.weaving",
-      "x": 0.02,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -83,10 +83,32 @@
     {
       "id": "skill_carpentry",
       "skillId": "carpentry",
-      "sceneId": "craft_workshop",
+      "sceneId": "mkt_carpenter",
       "game": "timing",
       "labelKey": "life.skill.carpentry",
-      "x": 0.02,
+      "x": 0.18,
+      "y": 0.1,
+      "w": 0.13,
+      "h": 0.07
+    },
+    {
+      "id": "skill_jade_carving",
+      "skillId": "jade_carving",
+      "sceneId": "mkt_carpenter",
+      "game": "timing",
+      "labelKey": "life.skill.jade_carving",
+      "x": 0.34,
+      "y": 0.1,
+      "w": 0.13,
+      "h": 0.07
+    },
+    {
+      "id": "skill_paper_making",
+      "skillId": "paper_making",
+      "sceneId": "out_river",
+      "game": "timing",
+      "labelKey": "life.skill.paper_making",
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -94,7 +116,7 @@
     {
       "id": "skill_horse_care",
       "skillId": "horse_care",
-      "sceneId": "mil_stable",
+      "sceneId": "mkt_horse",
       "game": "timing",
       "labelKey": "life.skill.horse_care",
       "x": 0.02,
@@ -105,7 +127,7 @@
     {
       "id": "skill_farming",
       "skillId": "farming",
-      "sceneId": "out_field",
+      "sceneId": "out_farm",
       "game": "timing",
       "labelKey": "life.skill.farming",
       "x": 0.02,
@@ -127,10 +149,10 @@
     {
       "id": "skill_poetry",
       "skillId": "poetry",
-      "sceneId": "edu_academy",
+      "sceneId": "mkt_teahouse",
       "game": "timing",
       "labelKey": "life.skill.poetry",
-      "x": 0.02,
+      "x": 0.82,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -138,7 +160,7 @@
     {
       "id": "skill_divination",
       "skillId": "divination",
-      "sceneId": "gov_stargazing",
+      "sceneId": "edu_temple",
       "game": "timing",
       "labelKey": "life.skill.divination",
       "x": 0.02,
@@ -149,10 +171,10 @@
     {
       "id": "skill_acupuncture",
       "skillId": "acupuncture",
-      "sceneId": "mkt_clinic",
+      "sceneId": "mkt_pharmacy",
       "game": "timing",
       "labelKey": "life.skill.acupuncture",
-      "x": 0.02,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -160,10 +182,10 @@
     {
       "id": "skill_sword_dance",
       "skillId": "sword_dance",
-      "sceneId": "mil_ground",
+      "sceneId": "mkt_tavern",
       "game": "timing",
       "labelKey": "life.skill.sword_dance",
-      "x": 0.02,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -171,10 +193,10 @@
     {
       "id": "skill_archery",
       "skillId": "archery",
-      "sceneId": "mil_ground",
+      "sceneId": "mil_range",
       "game": "timing",
       "labelKey": "life.skill.archery",
-      "x": 0.18,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -182,10 +204,10 @@
     {
       "id": "skill_spear_drill",
       "skillId": "spear_drill",
-      "sceneId": "mil_ground",
+      "sceneId": "mil_range",
       "game": "timing",
       "labelKey": "life.skill.spear_drill",
-      "x": 0.34,
+      "x": 0.5,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -193,11 +215,11 @@
     {
       "id": "skill_storytelling",
       "skillId": "storytelling",
-      "sceneId": "mkt_story",
+      "sceneId": "mkt_teahouse",
       "game": "timing",
       "labelKey": "life.skill.storytelling",
       "x": 0.02,
-      "y": 0.1,
+      "y": 0.19,
       "w": 0.13,
       "h": 0.07
     },
@@ -215,10 +237,10 @@
     {
       "id": "skill_snacks",
       "skillId": "snacks",
-      "sceneId": "mkt_snack",
+      "sceneId": "mkt_street",
       "game": "timing",
       "labelKey": "life.skill.snacks",
-      "x": 0.02,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -237,10 +259,10 @@
     {
       "id": "skill_dyeing",
       "skillId": "dyeing",
-      "sceneId": "mkt_tailor",
+      "sceneId": "home_general",
       "game": "timing",
       "labelKey": "life.skill.dyeing",
-      "x": 0.02,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -248,10 +270,10 @@
     {
       "id": "skill_pottery",
       "skillId": "pottery",
-      "sceneId": "mkt_smithy",
+      "sceneId": "home_general",
       "game": "timing",
       "labelKey": "life.skill.pottery",
-      "x": 0.02,
+      "x": 0.5,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -369,7 +391,7 @@
     {
       "id": "skill_riddles",
       "skillId": "riddles",
-      "sceneId": "mkt_teahouse",
+      "sceneId": "mkt_street",
       "game": "timing",
       "labelKey": "life.skill.riddles",
       "x": 0.5,
@@ -402,7 +424,7 @@
     {
       "id": "skill_bonesetting",
       "skillId": "bonesetting",
-      "sceneId": "mkt_clinic",
+      "sceneId": "mil_barracks",
       "game": "timing",
       "labelKey": "life.skill.bonesetting",
       "x": 0.18,
@@ -413,10 +435,10 @@
     {
       "id": "skill_decoction",
       "skillId": "decoction",
-      "sceneId": "home_general",
+      "sceneId": "mkt_pharmacy",
       "game": "timing",
       "labelKey": "life.skill.decoction",
-      "x": 0.18,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -435,10 +457,10 @@
     {
       "id": "skill_massage",
       "skillId": "massage",
-      "sceneId": "mkt_bath",
+      "sceneId": "mkt_street",
       "game": "timing",
       "labelKey": "life.skill.massage",
-      "x": 0.02,
+      "x": 0.66,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -457,10 +479,10 @@
     {
       "id": "skill_drumming",
       "skillId": "drumming",
-      "sceneId": "mkt_theater",
+      "sceneId": "mil_barracks",
       "game": "timing",
       "labelKey": "life.skill.drumming",
-      "x": 0.02,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -479,10 +501,10 @@
     {
       "id": "skill_puppetry",
       "skillId": "puppetry",
-      "sceneId": "mkt_theater",
+      "sceneId": "mkt_street",
       "game": "timing",
       "labelKey": "life.skill.puppetry",
-      "x": 0.18,
+      "x": 0.82,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07

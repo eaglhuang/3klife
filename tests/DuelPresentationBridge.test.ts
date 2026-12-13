@@ -1,4 +1,4 @@
-import { BattleUIBridge, createBattleSceneContext, duelHitGapSeconds } from '../assets/scripts/battle/views/BattleUIBridge';
+import { BattleUIBridge, DUEL_RESULT_BEAT_SECONDS, createBattleSceneContext, duelHitGapSeconds, duelResultBeatSeconds } from '../assets/scripts/battle/views/BattleUIBridge';
 import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { TestSuite, assert } from './TestRunner';
@@ -168,6 +168,37 @@ export function createDuelPresentationBridgeSuite(): TestSuite {
     assert.equals(0.4, duelHitGapSeconds(3));
     assert.equals(true, Math.abs(duelHitGapSeconds(12) - 0.2) < 1e-9);
     assert.equals(0.06, duelHitGapSeconds(200));
+  });
+  suite.test('勝負揭曉停頓：有勝方且戰鬥沒結束才停；無勝方或戰鬥就此結束不停', () => {
+    assert.equals(DUEL_RESULT_BEAT_SECONDS, duelResultBeatSeconds(0, false));
+    assert.equals(DUEL_RESULT_BEAT_SECONDS, duelResultBeatSeconds(1, false));
+    assert.equals(0, duelResultBeatSeconds(null, false));
+    assert.equals(0, duelResultBeatSeconds(0, true));
+    assert.equals(0, duelResultBeatSeconds(1, true));
+  });
+  suite.test('單挑分出勝負但戰鬥未結束時，勝負音效前停一下（接在逐招傷害之後）', async () => {
+    const ctx = createBattleSceneContext();
+    const waits: number[] = [];
+    const queue: Array<() => void> = [];
+    const scene = { isValid: true, scheduleOnce: (cb: () => void, delay: number) => { waits.push(delay); queue.push(cb); } } as any;
+    const bridge = new BattleUIBridge(ctx, scene);
+    ctx.unitRenderer = { playDuelPresentation: () => Promise.resolve(false) } as any;
+    const internal = bridge as any;
+    ctx.ctrl = {
+      state: { getGeneral: (f: Faction) => ({ currentHp: f === Faction.Player ? 30 : 0, maxHp: 100 }) },
+      getLastDuelWinner: () => Faction.Player,
+      resolveDuelChallenge: () => {
+        internal._onGeneralDamaged({ faction: Faction.Enemy, hp: 0, damage: 60, wasDodged: false });
+        return 'continue';
+      },
+    } as any;
+    const pending = bridge.resolveDuelPresentation(Faction.Player, true);
+    const flush = async (): Promise<void> => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+    await flush();
+    assert.equals(1, waits.length, '勝負揭曉前有一次停頓');
+    assert.equals(DUEL_RESULT_BEAT_SECONDS, waits[0]);
+    queue.shift()!();
+    await pending;
   });
   return suite;
 }

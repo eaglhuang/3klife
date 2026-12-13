@@ -1,0 +1,1330 @@
+{
+  "schemaVersion": 1,
+  "note": "美女大會才藝資料（暫定數值、白話、未接程式）。entries 以武將 id（kebab-case）為 key，每位女將 1～2 項拿手才藝（kind 對應 actKinds），score 為才藝分數 1～100，stage 為上台一句台詞。judgeComments 為評審講評池 20 句。每句四語系（zh-TW／zh-CN／ja／en）。",
+  "actKinds": {
+    "dance": {
+      "zh-TW": "舞",
+      "zh-CN": "舞",
+      "ja": "舞踊",
+      "en": "Dance"
+    },
+    "qin": {
+      "zh-TW": "琴",
+      "zh-CN": "琴",
+      "ja": "琴",
+      "en": "Qin"
+    },
+    "song": {
+      "zh-TW": "歌",
+      "zh-CN": "歌",
+      "ja": "歌唱",
+      "en": "Singing"
+    },
+    "poetry": {
+      "zh-TW": "詩詞",
+      "zh-CN": "诗词",
+      "ja": "詩詞",
+      "en": "Poetry"
+    },
+    "calligraphy": {
+      "zh-TW": "書法",
+      "zh-CN": "书法",
+      "ja": "書道",
+      "en": "Calligraphy"
+    },
+    "painting": {
+      "zh-TW": "繪畫",
+      "zh-CN": "绘画",
+      "ja": "絵画",
+      "en": "Painting"
+    },
+    "tea": {
+      "zh-TW": "茶道",
+      "zh-CN": "茶道",
+      "ja": "茶道",
+      "en": "Tea Ceremony"
+    },
+    "cooking": {
+      "zh-TW": "廚藝",
+      "zh-CN": "厨艺",
+      "ja": "料理",
+      "en": "Cooking"
+    },
+    "martial": {
+      "zh-TW": "武藝",
+      "zh-CN": "武艺",
+      "ja": "武芸",
+      "en": "Martial Arts"
+    },
+    "embroidery": {
+      "zh-TW": "刺繡",
+      "zh-CN": "刺绣",
+      "ja": "刺繍",
+      "en": "Embroidery"
+    },
+    "archery": {
+      "zh-TW": "騎射",
+      "zh-CN": "骑射",
+      "ja": "騎射",
+      "en": "Horseback Archery"
+    },
+    "wit": {
+      "zh-TW": "機辯",
+      "zh-CN": "机辩",
+      "ja": "機知",
+      "en": "Wit"
+    }
+  },
+  "entries": {
+    "diao-chan": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 92
+        },
+        {
+          "kind": "song",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "今日就讓大家看看，什麼叫閉月羞花。",
+        "zh-CN": "今天就让大家看看，什么叫闭月羞花。",
+        "ja": "今日は、閉月羞花の意味をご覧いただきましょう。",
+        "en": "Let me show you today what 'the moon hides, the flowers blush' really means."
+      }
+    },
+    "da-qiao": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 82
+        },
+        {
+          "kind": "qin",
+          "score": 70
+        }
+      ],
+      "stage": {
+        "zh-TW": "一壺茶的火候，我已替各位算準了。",
+        "zh-CN": "一壶茶的火候，我已替各位算准了。",
+        "ja": "お茶の火加減は、皆さんのために計ってあります。",
+        "en": "I've timed the tea's heat just right for all of you."
+      }
+    },
+    "xiao-qiao": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 80
+        },
+        {
+          "kind": "qin",
+          "score": 88
+        }
+      ],
+      "stage": {
+        "zh-TW": "琴弦一撥，連風都停下來聽。",
+        "zh-CN": "琴弦一拨，连风都停下来听。",
+        "ja": "弦を一つはじけば、風さえ足を止めて聴き入ります。",
+        "en": "One pluck of the strings, and even the wind stops to listen."
+      }
+    },
+    "zhen-ji": {
+      "acts": [
+        {
+          "kind": "painting",
+          "score": 86
+        },
+        {
+          "kind": "poetry",
+          "score": 78
+        }
+      ],
+      "stage": {
+        "zh-TW": "畫筆一落，這一季的花都要自慚形穢。",
+        "zh-CN": "画笔一落，这一季的花都要自惭形秽。",
+        "ja": "筆を置けば、今季の花々も恥じ入るでしょう。",
+        "en": "One stroke of my brush, and this season's flowers will feel shy."
+      }
+    },
+    "sun-shang-xiang": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 88
+        },
+        {
+          "kind": "archery",
+          "score": 84
+        }
+      ],
+      "stage": {
+        "zh-TW": "弓弦我拉得比男兒還穩，請多指教。",
+        "zh-CN": "弓弦我拉得比男儿还稳，请多指教。",
+        "ja": "弓の弦は男にも負けぬ確かさで引きます、よろしく。",
+        "en": "I draw my bow steadier than most men. Do take care."
+      }
+    },
+    "cai-yan": {
+      "acts": [
+        {
+          "kind": "qin",
+          "score": 95
+        },
+        {
+          "kind": "poetry",
+          "score": 90
+        }
+      ],
+      "stage": {
+        "zh-TW": "這首詞，是我心裡最早想說的話。",
+        "zh-CN": "这首词，是我心里最早想说的话。",
+        "ja": "この詞は、私が最初に言いたかった言葉です。",
+        "en": "This poem holds the first words I ever wanted to say."
+      }
+    },
+    "huang-yue-ying": {
+      "acts": [
+        {
+          "kind": "wit",
+          "score": 88
+        },
+        {
+          "kind": "cooking",
+          "score": 78
+        }
+      ],
+      "stage": {
+        "zh-TW": "我先給各位出個謎題，答對有獎。",
+        "zh-CN": "我先给各位出个谜题，答对有奖。",
+        "ja": "まずは謎を一つ。解ければ褒美がありますよ。",
+        "en": "Let me pose a riddle first. Solve it and there's a prize."
+      }
+    },
+    "zhang-chun-hua": {
+      "acts": [
+        {
+          "kind": "calligraphy",
+          "score": 76
+        },
+        {
+          "kind": "poetry",
+          "score": 72
+        }
+      ],
+      "stage": {
+        "zh-TW": "字要寫得端正，人也要站得端正。",
+        "zh-CN": "字要写得端正，人也要站得端正。",
+        "ja": "字は端正に、人もまっすぐに。",
+        "en": "Write neatly, and stand up straight."
+      }
+    },
+    "xin-xian-ying": {
+      "acts": [
+        {
+          "kind": "wit",
+          "score": 88
+        }
+      ],
+      "stage": {
+        "zh-TW": "我不多說，只看各位能不能看出我的用意。",
+        "zh-CN": "我不多说，只看各位能不能看出我的用意。",
+        "ja": "多くは語りません。私の意図が見抜けますか。",
+        "en": "I won't say much. Can you see what I mean?"
+      }
+    },
+    "bu-lian-shi": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 75
+        },
+        {
+          "kind": "tea",
+          "score": 70
+        }
+      ],
+      "stage": {
+        "zh-TW": "舞袖一甩，今晚的風向就是我的。",
+        "zh-CN": "舞袖一甩，今晚的风向就是我的。",
+        "ja": "袖を振れば、今宵の風向きは私のもの。",
+        "en": "One flick of my sleeve, and tonight's breeze is mine."
+      }
+    },
+    "guan-yin-ping": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 84
+        },
+        {
+          "kind": "archery",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "刀我耍得，弓也拉得，請各位看仔細。",
+        "zh-CN": "刀我耍得，弓也拉得，请各位看仔细。",
+        "ja": "刀も弓も扱えます。よくご覧ください。",
+        "en": "I can wield a blade and draw a bow. Watch closely."
+      }
+    },
+    "lu-ling-qi": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 90
+        },
+        {
+          "kind": "archery",
+          "score": 82
+        }
+      ],
+      "stage": {
+        "zh-TW": "今天不靠誰，就靠這一身功夫。",
+        "zh-CN": "今天不靠谁，就靠这一身功夫。",
+        "ja": "今日は誰の力も借りず、この腕ひとつで。",
+        "en": "Today I rely on no one but my own skill."
+      }
+    },
+    "ma-yun-lu": {
+      "acts": [
+        {
+          "kind": "archery",
+          "score": 88
+        }
+      ],
+      "stage": {
+        "zh-TW": "馬上的功夫，我從來不讓人。",
+        "zh-CN": "马上的功夫，我从来不让人。",
+        "ja": "馬上の技では、誰にも譲りません。",
+        "en": "On horseback, I never give way to anyone."
+      }
+    },
+    "dong-bai": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 65
+        },
+        {
+          "kind": "wit",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "我年紀雖小，該有的分寸都有。",
+        "zh-CN": "我年纪虽小，该有的分寸都有。",
+        "ja": "年は若くとも、心得はございます。",
+        "en": "I may be young, but I know my place."
+      }
+    },
+    "fan-shi": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 74
+        }
+      ],
+      "stage": {
+        "zh-TW": "我的槍，不輸任何一位好漢。",
+        "zh-CN": "我的枪，不输任何一位好汉。",
+        "ja": "私の槍は、どの豪傑にも引けを取りません。",
+        "en": "My spear is a match for any hero here."
+      }
+    },
+    "bian-fu-ren": {
+      "acts": [
+        {
+          "kind": "cooking",
+          "score": 70
+        },
+        {
+          "kind": "wit",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "一桌好菜，比千言萬語都管用。",
+        "zh-CN": "一桌好菜，比千言万语都管用。",
+        "ja": "一膳の馳走は、千の言葉にもまさります。",
+        "en": "A good table of food says more than a thousand words."
+      }
+    },
+    "wu-guo-tai": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 78
+        },
+        {
+          "kind": "cooking",
+          "score": 82
+        }
+      ],
+      "stage": {
+        "zh-TW": "茶要喝得暖，話要說得巧。",
+        "zh-CN": "茶要喝得暖，话要说得巧。",
+        "ja": "お茶は温かく、言葉は巧みに。",
+        "en": "Tea should be warm, and words should be wise."
+      }
+    },
+    "guo-nu-wang": {
+      "acts": [
+        {
+          "kind": "poetry",
+          "score": 65
+        },
+        {
+          "kind": "calligraphy",
+          "score": 68
+        }
+      ],
+      "stage": {
+        "zh-TW": "寫字是我的閒情，今天就借來用用。",
+        "zh-CN": "写字是我的闲情，今天就借来用用。",
+        "ja": "書は私の楽しみ、今日はその腕を披露します。",
+        "en": "Calligraphy is my pastime, and today I share it."
+      }
+    },
+    "wang-yuan-ji": {
+      "acts": [
+        {
+          "kind": "calligraphy",
+          "score": 79
+        }
+      ],
+      "stage": {
+        "zh-TW": "筆墨不多說，字跡自有風骨。",
+        "zh-CN": "笔墨不多说，字迹自有风骨。",
+        "ja": "筆は多くを語らず、字に気骨が宿ります。",
+        "en": "The brush says little; the strokes speak of spine."
+      }
+    },
+    "xiahou-ling-nv": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 72
+        }
+      ],
+      "stage": {
+        "zh-TW": "一首歌，唱給在場每一位聽。",
+        "zh-CN": "一首歌，唱给在场每一位听。",
+        "ja": "一曲、ここにいる皆さんへ。",
+        "en": "One song, sung for everyone here."
+      }
+    },
+    "gan-shi": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 74
+        }
+      ],
+      "stage": {
+        "zh-TW": "我的茶，淡而不澀，正合各位胃口。",
+        "zh-CN": "我的茶，淡而不涩，正合各位胃口。",
+        "ja": "私の茶は淡くて渋みがなく、皆さんのお好みに合うはずです。",
+        "en": "My tea is light and never bitter, just right for you all."
+      }
+    },
+    "mi-shi": {
+      "acts": [
+        {
+          "kind": "qin",
+          "score": 70
+        },
+        {
+          "kind": "dance",
+          "score": 65
+        }
+      ],
+      "stage": {
+        "zh-TW": "一把琴，一段舞，都是我慢慢練出來的。",
+        "zh-CN": "一把琴，一段舞，都是我慢慢练出来的。",
+        "ja": "琴と舞、どちらも少しずつ磨いてきました。",
+        "en": "A lute and a dance, both polished slowly over time."
+      }
+    },
+    "cao-jie": {
+      "acts": [
+        {
+          "kind": "poetry",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "詩句我就不賣弄，只求一句真心。",
+        "zh-CN": "诗句我就不卖弄，只求一句真心。",
+        "ja": "詩句で飾るより、ひとつの真心を。",
+        "en": "I won't show off with verses, just one honest line."
+      }
+    },
+    "sun-lu-ban": {
+      "acts": [
+        {
+          "kind": "wit",
+          "score": 72
+        }
+      ],
+      "stage": {
+        "zh-TW": "論口才，我自認不輸旁人。",
+        "zh-CN": "论口才，我自认不输旁人。",
+        "ja": "話術なら、人に引けを取らない自信があります。",
+        "en": "When it comes to speaking well, I hold my own."
+      }
+    },
+    "sun-lu-yu": {
+      "acts": [
+        {
+          "kind": "embroidery",
+          "score": 66
+        },
+        {
+          "kind": "cooking",
+          "score": 64
+        }
+      ],
+      "stage": {
+        "zh-TW": "繡針一穿，花就開了。",
+        "zh-CN": "绣针一穿，花就开了。",
+        "ja": "針を通せば、花が咲きます。",
+        "en": "One pass of the needle, and the flower blooms."
+      }
+    },
+    "zhao-e": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "今日上台，只為一件心願，不為別的。",
+        "zh-CN": "今日上台，只为一件心愿，不为别的。",
+        "ja": "今日はただ一つの願いのために上がりました。",
+        "en": "I step up here for one wish, and nothing else."
+      }
+    },
+    "yang-hui-yu": {
+      "acts": [
+        {
+          "kind": "qin",
+          "score": 68
+        },
+        {
+          "kind": "poetry",
+          "score": 72
+        }
+      ],
+      "stage": {
+        "zh-TW": "一琴一詩，都是我的靜處。",
+        "zh-CN": "一琴一诗，都是我的静处。",
+        "ja": "琴と詩は、私の静かな居場所です。",
+        "en": "A lute and a poem, my quiet places."
+      }
+    },
+    "zhu-rong-furen": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 78
+        }
+      ],
+      "stage": {
+        "zh-TW": "火候與刀法，我都比你們先學會。",
+        "zh-CN": "火候与刀法，我都比你们先学会。",
+        "ja": "火加減も刀さばきも、皆さんより先に覚えました。",
+        "en": "Fire control and blade work, I learned both before you did."
+      }
+    },
+    "bao-san-niang": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 70
+        },
+        {
+          "kind": "cooking",
+          "score": 66
+        }
+      ],
+      "stage": {
+        "zh-TW": "一壺酒、一鍋肉，咱們江湖兒女都懂。",
+        "zh-CN": "一壶酒、一锅肉，咱们江湖儿女都懂。",
+        "ja": "酒一杯、肉一鍋、江湖の女はこれで十分。",
+        "en": "A jug of wine and a pot of meat, every wanderer knows the charm."
+      }
+    },
+    "hua-man": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "舞一曲異域的調子，請各位耐心聽。",
+        "zh-CN": "舞一曲异域的调子，请各位耐心听。",
+        "ja": "遠い異国の調べで舞います。どうぞお付き合いを。",
+        "en": "A dance to a foreign melody. Please bear with me."
+      }
+    },
+    "cai-shi": {
+      "acts": [
+        {
+          "kind": "embroidery",
+          "score": 62
+        }
+      ],
+      "stage": {
+        "zh-TW": "針線裡有我的心事，請各位細細看。",
+        "zh-CN": "针线里有我的心事，请各位细细看。",
+        "ja": "針と糸に、私の思いを込めました。どうぞご覧ください。",
+        "en": "My thoughts are stitched into this work. Take a close look."
+      }
+    },
+    "cao-hua": {
+      "acts": [
+        {
+          "kind": "painting",
+          "score": 66
+        }
+      ],
+      "stage": {
+        "zh-TW": "畫一幅山水，請在場的諸位評個理。",
+        "zh-CN": "画一幅山水，请在场的诸位评个理。",
+        "ja": "山水を一枚描きました。どうぞ判定を。",
+        "en": "I painted a landscape. Please, everyone, judge it fairly."
+      }
+    },
+    "cao-xian": {
+      "acts": [
+        {
+          "kind": "calligraphy",
+          "score": 64
+        }
+      ],
+      "stage": {
+        "zh-TW": "字是寫給自己看的，今天拿出來見見人。",
+        "zh-CN": "字是写给自己看的，今天拿出来见见人。",
+        "ja": "字は自分のためのもの、今日は皆さんにお見せします。",
+        "en": "I write for myself, but today I'll let others see."
+      }
+    },
+    "xu-shi": {
+      "acts": [
+        {
+          "kind": "cooking",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "一鍋湯，火候足，人心就暖。",
+        "zh-CN": "一锅汤，火候足，人心就暖。",
+        "ja": "鍋は火加減が肝心、心も温まりますよ。",
+        "en": "Get the heat right in the pot, and hearts warm up too."
+      }
+    },
+    "zhang-ning": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 58
+        }
+      ],
+      "stage": {
+        "zh-TW": "我的歌不高，卻唱得很真。",
+        "zh-CN": "我的歌不高，却唱得很真。",
+        "ja": "歌声は高くありませんが、真心を込めます。",
+        "en": "My voice isn't high, but it's sincere."
+      }
+    },
+    "he-fu-ren": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 62
+        },
+        {
+          "kind": "song",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "一盞茶，慢慢喝，話才說得出口。",
+        "zh-CN": "一盏茶，慢慢喝，话才说得出口。",
+        "ja": "お茶をゆっくり飲んでから、お話ししましょう。",
+        "en": "Sip the tea slowly, and then the words come easily."
+      }
+    },
+    "he-fu-ren-mei": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 56
+        }
+      ],
+      "stage": {
+        "zh-TW": "舞步輕一點，心就飄起來。",
+        "zh-CN": "舞步轻一点，心就飘起来。",
+        "ja": "足取りを軽く、心も浮き立つように。",
+        "en": "Light steps, and the heart floats up."
+      }
+    },
+    "dong-yi": {
+      "acts": [
+        {
+          "kind": "embroidery",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "這塊繡布，我繡了整整一個冬天。",
+        "zh-CN": "这块绣布，我绣了整整一个冬天。",
+        "ja": "この刺繍は、冬じゅうかけて仕上げました。",
+        "en": "I stitched this cloth through an entire winter."
+      }
+    },
+    "zhen-jiang": {
+      "acts": [
+        {
+          "kind": "painting",
+          "score": 58
+        }
+      ],
+      "stage": {
+        "zh-TW": "畫上的人，我想請在場的各位認一認。",
+        "zh-CN": "画上的人，我想请在场的各位认一认。",
+        "ja": "描いた人物、どなたか分かりますか。",
+        "en": "See the figure I painted? Who do you think it is?"
+      }
+    },
+    "zou-shi": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 52
+        }
+      ],
+      "stage": {
+        "zh-TW": "我唱的是老調，聽的人卻都年輕。",
+        "zh-CN": "我唱的是老调，听的人却都年轻。",
+        "ja": "古い調べですが、聴く人は若い方ばかり。",
+        "en": "I sing old tunes, but my listeners are always young."
+      }
+    },
+    "lai-ying-er": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 80
+        },
+        {
+          "kind": "dance",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "鶯鳴一聲，今晚的好戲才開始。",
+        "zh-CN": "莺鸣一声，今晚的好戏才开始。",
+        "ja": "ウグイスが一声鳴けば、今宵の見せ場の始まりです。",
+        "en": "One warbler's call, and tonight's show begins."
+      }
+    },
+    "du-shi": {
+      "acts": [
+        {
+          "kind": "qin",
+          "score": 62
+        }
+      ],
+      "stage": {
+        "zh-TW": "一曲舊琴，彈的是故人之情。",
+        "zh-CN": "一曲旧琴，弹的是故人之情。",
+        "ja": "古い琴で、旧友への想いを奏でます。",
+        "en": "An old zither, playing for an old friend's memory."
+      }
+    },
+    "tang-ji": {
+      "acts": [
+        {
+          "kind": "poetry",
+          "score": 70
+        }
+      ],
+      "stage": {
+        "zh-TW": "詩句不必華麗，寫得出心裡的話就好。",
+        "zh-CN": "诗句不必华丽，写得出心里的话就好。",
+        "ja": "詩は華やかでなくても、心の言葉が出れば十分です。",
+        "en": "A poem needn't be grand, as long as it says what's in your heart."
+      }
+    },
+    "fu-huanghou": {
+      "acts": [
+        {
+          "kind": "calligraphy",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "字寫得慢，是想把每一筆都記牢。",
+        "zh-CN": "字写得慢，是想把每一笔都记牢。",
+        "ja": "書くのが遅いのは、一筆一筆を覚えておきたいから。",
+        "en": "I write slowly so I can remember every stroke."
+      }
+    },
+    "dong-gui-ren": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 66
+        }
+      ],
+      "stage": {
+        "zh-TW": "舞袖一揚，宮中的舊事都飄過去了。",
+        "zh-CN": "舞袖一扬，宫中的旧事都飘过去了。",
+        "ja": "袖を翻せば、宮中の昔話も風に流れていきます。",
+        "en": "A lift of my sleeve, and the old palace stories drift away."
+      }
+    },
+    "jing-ai-zhang": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 64
+        }
+      ],
+      "stage": {
+        "zh-TW": "茶香一起，人心就靜下來。",
+        "zh-CN": "茶香一起，人心就静下来。",
+        "ja": "茶の香りが立てば、心も静まります。",
+        "en": "When the tea's scent rises, hearts grow still."
+      }
+    },
+    "hou-zhang-huanghou": {
+      "acts": [
+        {
+          "kind": "painting",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "畫裡有春天，請各位慢慢欣賞。",
+        "zh-CN": "画里有春天，请各位慢慢欣赏。",
+        "ja": "絵の中に春があります。ゆっくりご覧ください。",
+        "en": "Spring lives in this painting. Take your time."
+      }
+    },
+    "mu-huanghou-wu": {
+      "acts": [
+        {
+          "kind": "cooking",
+          "score": 62
+        }
+      ],
+      "stage": {
+        "zh-TW": "一桌家常菜，我做得最有把握。",
+        "zh-CN": "一桌家常菜，我做得最有把握。",
+        "ja": "家庭の料理なら、自信をもって作れます。",
+        "en": "A table of home cooking is what I'm most confident in."
+      }
+    },
+    "ding-furen": {
+      "acts": [
+        {
+          "kind": "qin",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "一曲舊詞，想讓大家聽聽當年的風。",
+        "zh-CN": "一曲旧词，想让大家听听当年的风。",
+        "ja": "古い詞を一曲、あの頃の風を感じてください。",
+        "en": "An old lyric, so you can hear the winds of long ago."
+      }
+    },
+    "ang-mu-liu-shi": {
+      "acts": [
+        {
+          "kind": "poetry",
+          "score": 58
+        }
+      ],
+      "stage": {
+        "zh-TW": "我的歌不求出彩，只求能讓人安心。",
+        "zh-CN": "我的歌不求出彩，只求能让人安心。",
+        "ja": "目立たなくていい、聴く人が安心できれば。",
+        "en": "My song doesn't seek to dazzle, only to comfort."
+      }
+    },
+    "yin-furen": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 62
+        }
+      ],
+      "stage": {
+        "zh-TW": "舞一段輕快的，給今天添點喜氣。",
+        "zh-CN": "舞一段轻快的，给今天添点喜气。",
+        "ja": "軽やかな舞で、今日に喜びを添えましょう。",
+        "en": "A brisk dance to add some cheer to today."
+      }
+    },
+    "mao-huanghou": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "一杯茶，一段話，我慢慢說。",
+        "zh-CN": "一杯茶，一段话，我慢慢说。",
+        "ja": "お茶一杯、話はゆっくりと。",
+        "en": "One cup of tea, one story, told slowly."
+      }
+    },
+    "xiahou-hui": {
+      "acts": [
+        {
+          "kind": "wit",
+          "score": 76
+        }
+      ],
+      "stage": {
+        "zh-TW": "這一場我不爭第一，只想把話說明白。",
+        "zh-CN": "这一场我不争第一，只想把话说明白。",
+        "ja": "今日は一番を争うより、言いたいことを伝えたいのです。",
+        "en": "I'm not here to win first place, only to make myself understood."
+      }
+    },
+    "zhang-chang-pu": {
+      "acts": [
+        {
+          "kind": "calligraphy",
+          "score": 58
+        }
+      ],
+      "stage": {
+        "zh-TW": "寫一手好字，比什麼都實在。",
+        "zh-CN": "写一手好字，比什么都实在。",
+        "ja": "良い字を書くことほど確かなものはありません。",
+        "en": "A good hand with the brush is more solid than anything."
+      }
+    },
+    "xun-cai": {
+      "acts": [
+        {
+          "kind": "qin",
+          "score": 58
+        }
+      ],
+      "stage": {
+        "zh-TW": "一首琴曲，就當給自己的春天。",
+        "zh-CN": "一首琴曲，就当给自己的春天。",
+        "ja": "一曲の琴を、自分への春のおくりものに。",
+        "en": "A lute piece, a little spring gift to myself."
+      }
+    },
+    "yan-shi": {
+      "acts": [
+        {
+          "kind": "embroidery",
+          "score": 64
+        }
+      ],
+      "stage": {
+        "zh-TW": "繡的是一隻小鳥，飛得正好。",
+        "zh-CN": "绣的是一只小鸟，飞得正好。",
+        "ja": "刺繍したのは小鳥、ちょうど飛び立つところです。",
+        "en": "I embroidered a little bird, just about to take flight."
+      }
+    },
+    "liu-furen-yuan": {
+      "acts": [
+        {
+          "kind": "painting",
+          "score": 56
+        }
+      ],
+      "stage": {
+        "zh-TW": "畫的不是花，是那年的風。",
+        "zh-CN": "画的不是花，是那年的风。",
+        "ja": "描いたのは花ではなく、あの年の風です。",
+        "en": "I painted not flowers, but the wind of that year."
+      }
+    },
+    "feng-shi": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 57
+        }
+      ],
+      "stage": {
+        "zh-TW": "唱歌不用大聲，聽得進去就行。",
+        "zh-CN": "唱歌不用大声，听得进去就行。",
+        "ja": "歌は大声でなくていい、心に届けば十分です。",
+        "en": "You needn't sing loudly, as long as it reaches the heart."
+      }
+    },
+    "pan-shu": {
+      "acts": [
+        {
+          "kind": "poetry",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "一首好詩，讀上三遍，心裡就暖了。",
+        "zh-CN": "一首好诗，读上三遍，心里就暖了。",
+        "ja": "良い詩は三度読めば、心が温まります。",
+        "en": "Read a good poem three times, and the heart warms up."
+      }
+    },
+    "wang-furen-wu": {
+      "acts": [
+        {
+          "kind": "cooking",
+          "score": 58
+        }
+      ],
+      "stage": {
+        "zh-TW": "一鍋湯、三分細心，就是家的味道。",
+        "zh-CN": "一锅汤、三分细心，就是家的味道。",
+        "ja": "鍋ひとつに、少しの心配り。それが家の味です。",
+        "en": "A pot of soup and a little care, that's the taste of home."
+      }
+    },
+    "quan-hui-jie": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "舞步輕巧，像是在水面上走。",
+        "zh-CN": "舞步轻巧，像是在水面上走。",
+        "ja": "足取りは軽く、水の上を歩くように。",
+        "en": "Light steps, as if walking on water."
+      }
+    },
+    "teng-fang-lan": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 66
+        }
+      ],
+      "stage": {
+        "zh-TW": "一盞清茶，一段閒話，很簡單。",
+        "zh-CN": "一盏清茶，一段闲话，很简单。",
+        "ja": "清らかな茶と、ちょっとした世間話。それだけです。",
+        "en": "A cup of clear tea and some idle talk. That's all."
+      }
+    },
+    "xue-lingyun": {
+      "acts": [
+        {
+          "kind": "painting",
+          "score": 80
+        }
+      ],
+      "stage": {
+        "zh-TW": "畫上的花，我都替它們留了位子。",
+        "zh-CN": "画上的花，我都替它们留了位子。",
+        "ja": "絵の花々には、ちゃんと場所を空けてあります。",
+        "en": "I left room in this painting for every flower."
+      }
+    },
+    "zhao-furen-wu": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 55
+        }
+      ],
+      "stage": {
+        "zh-TW": "歌聲裡有我的過去，也有我的盼望。",
+        "zh-CN": "歌声里有我的过去，也有我的盼望。",
+        "ja": "歌には私の過去と、これからの願いが込めてあります。",
+        "en": "My song holds both my past and my hopes."
+      }
+    },
+    "xu-yun-qi": {
+      "acts": [
+        {
+          "kind": "wit",
+          "score": 78
+        }
+      ],
+      "stage": {
+        "zh-TW": "我的才藝不多，但每一樣都是真心練的。",
+        "zh-CN": "我的才艺不多，但每一样都是真心练的。",
+        "ja": "特技は多くありませんが、どれも本気で磨いたものです。",
+        "en": "I don't have many talents, but each one I practiced sincerely."
+      }
+    },
+    "wang-tao": {
+      "acts": [
+        {
+          "kind": "dance",
+          "score": 52
+        }
+      ],
+      "stage": {
+        "zh-TW": "舞一曲，逗大家笑一笑。",
+        "zh-CN": "舞一曲，逗大家笑一笑。",
+        "ja": "一曲踊って、皆さんに笑ってもらいましょう。",
+        "en": "One dance to make everyone smile."
+      }
+    },
+    "wang-yue": {
+      "acts": [
+        {
+          "kind": "tea",
+          "score": 53
+        }
+      ],
+      "stage": {
+        "zh-TW": "茶要慢泡，話要慢慢說，才有味道。",
+        "zh-CN": "茶要慢泡，话要慢慢说，才有味道。",
+        "ja": "お茶はゆっくり、話もゆっくりが味わい深い。",
+        "en": "Brew tea slowly, speak slowly, and it all tastes better."
+      }
+    },
+    "xi-qiang-gongzhu": {
+      "acts": [
+        {
+          "kind": "archery",
+          "score": 70
+        },
+        {
+          "kind": "martial",
+          "score": 66
+        }
+      ],
+      "stage": {
+        "zh-TW": "弓在手，風在耳，我就是草原上的風。",
+        "zh-CN": "弓在手，风在耳，我就是草原上的风。",
+        "ja": "弓を手に、風を耳に。私は草原の風です。",
+        "en": "Bow in hand, wind in my ears, I am the wind of the grasslands."
+      }
+    },
+    "nan-xiongnu-gongzhu": {
+      "acts": [
+        {
+          "kind": "song",
+          "score": 66
+        }
+      ],
+      "stage": {
+        "zh-TW": "一首草原的歌，請各位也跟著和一和。",
+        "zh-CN": "一首草原的歌，请各位也跟着和一和。",
+        "ja": "草原の歌を一曲。皆さんもご一緒に。",
+        "en": "A grassland song. Please join in the chorus."
+      }
+    },
+    "xianbei-gongzhu": {
+      "acts": [
+        {
+          "kind": "archery",
+          "score": 72
+        }
+      ],
+      "stage": {
+        "zh-TW": "我的箭，從不射空。",
+        "zh-CN": "我的箭，从不射空。",
+        "ja": "私の矢は外れたことがありません。",
+        "en": "My arrows never miss."
+      }
+    },
+    "wuhuan-gongzhu": {
+      "acts": [
+        {
+          "kind": "archery",
+          "score": 70
+        },
+        {
+          "kind": "dance",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "騎在馬上舞一圈，看看誰跟得上。",
+        "zh-CN": "骑在马上舞一圈，看看谁跟得上。",
+        "ja": "馬上で舞ってみせましょう。ついてこられますか。",
+        "en": "I'll dance on horseback. Let's see who can keep up."
+      }
+    },
+    "shanyue-nvshou": {
+      "acts": [
+        {
+          "kind": "martial",
+          "score": 74
+        }
+      ],
+      "stage": {
+        "zh-TW": "山裡的路我走慣了，台上的路也一樣。",
+        "zh-CN": "山里的路我走惯了，台上的路也一样。",
+        "ja": "山道には慣れています。舞台の道も同じことです。",
+        "en": "I know mountain trails well, and the stage is no different."
+      }
+    },
+    "yu-shi-goguryeo": {
+      "acts": [
+        {
+          "kind": "cooking",
+          "score": 56
+        }
+      ],
+      "stage": {
+        "zh-TW": "一鍋家鄉的湯，請大家嚐嚐。",
+        "zh-CN": "一锅家乡的汤，请大家尝尝。",
+        "ja": "故郷の鍋料理です。どうぞ味見を。",
+        "en": "A pot of soup from my homeland. Please have a taste."
+      }
+    },
+    "xiahou-shi": {
+      "acts": [
+        {
+          "kind": "qin",
+          "score": 60
+        }
+      ],
+      "stage": {
+        "zh-TW": "琴聲淡淡，就像這個季節。",
+        "zh-CN": "琴声淡淡，就像这个季节。",
+        "ja": "琴の音は淡く、この季節のようです。",
+        "en": "The lute's sound is faint, like this season."
+      }
+    }
+  },
+  "judgeComments": [
+    {
+      "zh-TW": "這一段節奏穩，台下聽得都忘了喝茶。",
+      "zh-CN": "这一段节奏稳，台下听得都忘了喝茶。",
+      "ja": "この節回しは安定していて、客席の皆さんがお茶を忘れて聴き入っていました。",
+      "en": "The rhythm was steady; the audience forgot their tea."
+    },
+    {
+      "zh-TW": "手上功夫不錯，只是最後那個轉音稍稍飄了一下。",
+      "zh-CN": "手上功夫不错，只是最后那个转音稍稍飘了一下。",
+      "ja": "手さばきは見事でしたが、最後の音が少しだけ揺れました。",
+      "en": "Skilled hands, though the final note drifted a little."
+    },
+    {
+      "zh-TW": "台風很好，像在自家後院散步一樣自在。",
+      "zh-CN": "台风很好，像在自家后院散步一样自在。",
+      "ja": "舞台での佇まいが実に自然で、裏庭を歩くかのようでした。",
+      "en": "Poised and relaxed, like a stroll through your own backyard."
+    },
+    {
+      "zh-TW": "內容有巧思，評審席上有人偷偷記下了曲譜。",
+      "zh-CN": "内容有巧思，评审席上有人偷偷记下了曲谱。",
+      "ja": "工夫の光る内容で、審査席では楽譜を書き留める人までいました。",
+      "en": "Clever in content; one judge quietly wrote down the score."
+    },
+    {
+      "zh-TW": "若再多留一點餘韻，效果會更好。",
+      "zh-CN": "若再多留一点余韵，效果会更好。",
+      "ja": "もう少し余韻を残せば、さらに良くなったでしょう。",
+      "en": "A little more lingering resonance would have helped."
+    },
+    {
+      "zh-TW": "表演時眼神很有戲，評審都看入迷了。",
+      "zh-CN": "表演时眼神很有戏，评审都看入迷了。",
+      "ja": "視線の運びに表情があり、審査員もすっかり見入っていました。",
+      "en": "Her gaze told a story, and the judges were captivated."
+    },
+    {
+      "zh-TW": "這不是比賽，是一場讓人想再聽一次的好時光。",
+      "zh-CN": "这不是比赛，是一场让人想再听一次的好时光。",
+      "ja": "競い合いというより、もう一度聴きたくなる良い時間でした。",
+      "en": "Less a contest than a good hour you'd want to repeat."
+    },
+    {
+      "zh-TW": "節奏偶有亂拍，但勇氣可嘉，給滿分的心意。",
+      "zh-CN": "节奏偶有乱拍，但勇气可嘉，给满分的心意。",
+      "ja": "時折拍が乱れましたが、勇気を買って心からの拍手を。",
+      "en": "Some off-beat moments, but the courage earns full heart."
+    },
+    {
+      "zh-TW": "開頭有些緊張，後段漸入佳境，讓人刮目相看。",
+      "zh-CN": "开头有些紧张，后段渐入佳境，让人刮目相看。",
+      "ja": "序盤は少し硬かったものの、後半で一気に見違えました。",
+      "en": "A tense start, but the second half impressed everyone."
+    },
+    {
+      "zh-TW": "題材清新，沒有堆砌花俏技巧，反而更動人。",
+      "zh-CN": "题材清新，没有堆砌花俏技巧，反而更动人。",
+      "ja": "奇をてらわない題材で、飾り立てないぶん心に響きました。",
+      "en": "Fresh material without flashy tricks, and all the more moving."
+    },
+    {
+      "zh-TW": "舞步整齊，連裙襬都像是算好的。",
+      "zh-CN": "舞步整齐，连裙摆都像是算好的。",
+      "ja": "足取りは揃っていて、裾の揺れまで計算されたかのようでした。",
+      "en": "Steps in perfect unison; even the hem seemed planned."
+    },
+    {
+      "zh-TW": "字句工整、意境開闊，評審直說有大家之風。",
+      "zh-CN": "字句工整、意境开阔，评审直说有大家之风。",
+      "ja": "言葉は端正で境地は広く、審査員からは大家の風格との声が上がりました。",
+      "en": "Neat phrasing and wide vision; the judges called it masterful."
+    },
+    {
+      "zh-TW": "一句話講完：夠味，下回還想看。",
+      "zh-CN": "一句话讲完：够味，下回还想看。",
+      "ja": "一言で言えば、味がある。次も見たくなる出来です。",
+      "en": "In one line: full of flavor, and you'd want to see more."
+    },
+    {
+      "zh-TW": "有點太拚了，放鬆一點，效果反而更好。",
+      "zh-CN": "有点太拼了，放松一点，效果反而更好。",
+      "ja": "少し力が入りすぎました。力を抜けば、かえって良くなります。",
+      "en": "A touch too eager. Loosen up and it will land better."
+    },
+    {
+      "zh-TW": "台上那一刻的沉靜，比任何喝采都有力。",
+      "zh-CN": "台上那一刻的沉静，比任何喝彩都有力。",
+      "ja": "舞台で訪れた静けさは、どんな喝采よりも力強いものでした。",
+      "en": "That moment of stillness on stage hit harder than any applause."
+    },
+    {
+      "zh-TW": "技藝紮實，只是台下的小插曲稍微干擾了節奏。",
+      "zh-CN": "技艺扎实，只是台下的小插曲稍微干扰了节奏。",
+      "ja": "技は確かでしたが、客席の小さな出来事で少し流れが乱れました。",
+      "en": "Solid skill, though a small commotion in the crowd broke the flow."
+    },
+    {
+      "zh-TW": "氣勢十足，連旁邊的侍從都站直了身子。",
+      "zh-CN": "气势十足，连旁边的侍从都站直了身子。",
+      "ja": "気迫は十分で、傍らの侍女たちまで背筋を伸ばしていました。",
+      "en": "Full of spirit, enough to make the attendants stand taller."
+    },
+    {
+      "zh-TW": "細節講究，連道具擺放都看得出用心。",
+      "zh-CN": "细节讲究，连道具摆放都看得出用心。",
+      "ja": "細部までこだわっていて、小道具の置き方にも心配りが見えました。",
+      "en": "Meticulous detail, down to how the props were arranged."
+    },
+    {
+      "zh-TW": "評審私下說：這一手我學不來，佩服。",
+      "zh-CN": "评审私下说：这一手我学不来，佩服。",
+      "ja": "審査員がこっそり言いました。この技は真似できない、脱帽です。",
+      "en": "One judge admitted privately: I could never do that. Impressive."
+    },
+    {
+      "zh-TW": "表現平穩，沒有大失誤，但還能再大膽一點。",
+      "zh-CN": "表现平稳，没有大失误，但还能再大胆一点。",
+      "ja": "大きな失敗はなく安定していました。もう少し大胆でもよいでしょう。",
+      "en": "Steady with no big slips, though a bit more boldness would suit."
+    }
+  ]
+}
