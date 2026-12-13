@@ -2580,7 +2580,7 @@
         ]
       },
       "battle": {
-        "activeVersion": "0004",
+        "activeVersion": "0005",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "weaponClass": "long-polearm",
@@ -2625,6 +2625,20 @@
             "weaponShaftAxis": "verified tip-to-butt with a fine straight guide line",
             "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0003.png",
             "note": "Revised costume panel reduces the high slit with a restrained sheer ivory underlayer; low-lunge pose, face, hair, and straight polearm are preserved. Transparent background."
+          },
+          {
+            "version": "0005",
+            "file": "battle/ma_yun_lu__馬雲騄__battle_0005.png",
+            "status": "review-pending",
+            "sha256": "cbb1d9e0a04ad545439b49f64aeb1757e70e43d8ba738a2f1a73311a03579408",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "poseCode": "selected-A-low-lunge-thrust-body-calibration",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "Redrawn battle candidate guided by revised standing_0004 costume and prior battle_0004 pose; alpha fringe cleaned and centered with uniform scale.",
+            "qc": "125px/250px previews checked: full polearm tip and butt, both boots, legs covered by skirt and greaves; transparent corners and margins.",
+            "note": "依 PM 裁定重做戰鬥服裝：高衩封閉，長下襬與護腿甲覆蓋大腿，補薄紗與鏈飾；保留低姿勢長柄突刺動態。候選待 PM 審核。"
           }
         ]
       },
