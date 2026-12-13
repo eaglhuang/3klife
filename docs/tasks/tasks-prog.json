@@ -24941,7 +24941,7 @@
       "title": "直屏／橫屏切換：規格書＋方向管理器基礎",
       "owner": "ClaudeCode_claude-opus-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "feature",
       "phase": "M0",
       "created": "2026-12-13",
@@ -24964,7 +24964,7 @@
         "docs/遊戲規格文件/系統規格書/直屏橫屏切換與區域版面規格書.md",
         "assets/scripts/ui/core/OrientationManager.ts"
       ],
-      "notes": "2026-12-13 | 狀態: in-progress | 驗證: 待補 | 變更: 規格書 | 阻塞: 無",
+      "notes": "2026-12-13 | 狀態: done | 驗證: 單元測試、tsc、gate、網頁預覽實測；實機未驗 | 阻塞: localStorage 豁免待總 PM；戰場/地圖策略待選",
       "brief": {
         "style": "classic",
         "label": "",
@@ -24974,8 +24974,8 @@
     }
   ],
   "summary": {
-    "done": 401,
-    "in_progress": 4,
+    "done": 402,
+    "in_progress": 3,
     "open": 88,
     "total": 559,
     "in_review": 0
