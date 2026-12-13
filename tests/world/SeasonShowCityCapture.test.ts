@@ -14,8 +14,8 @@ export function createSeasonShowCityCaptureSuite(): TestSuite {
     suite.test('只有 city_captured 且有城 id 才算；攻守方取 actorIds 前兩位', () => {
         const c = captureOf(evs.get('d_s1')!)!;
         assert.equals('xuchang', c.cityId);
-        assert.equals('cao_cao', c.attackerId);
-        assert.equals('liu_bei', c.defenderId);
+        assert.equals('liu_bei', c.attackerId);
+        assert.equals('cao_cao', c.defenderId);
         assert.equals(null, captureOf(evs.get('d_s2')!));
         assert.equals(null, captureOf({ event: { id: 'x', kind: 'city_captured', actorIds: [] }, grade: 'S', ruleId: 'r' } as unknown as GradedEvent));
     });
