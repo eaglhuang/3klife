@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "3klife/battle-lighting-presets.v1",
+  "title": "BattleLightingPresetTable",
+  "description": "戰場 Q 版共用光影 16 組季節／日夜預設表（version 1）。由 battle-lighting-presets.ts 的 LIGHTING_PRESET_TABLE_V1 符合本 schema；另外的語意檢查（16 組不重複、季×時段齊全）在 validateLightingPresetTable 內。",
+  "type": "object",
+  "required": ["version", "presets"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "presets": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": { "$ref": "#/definitions/preset" }
+    }
+  },
+  "definitions": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "preset": {
+      "type": "object",
+      "required": [
+        "season", "time", "ambientTint", "brightness", "contrast", "saturation", "lightDirX",
+        "lightStrengthH", "vertStrength", "rimColor", "rimStrength", "shadowStrength"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "season": { "enum": ["spring", "summer", "autumn", "winter"] },
+        "time": { "enum": ["dawn", "noon", "dusk", "night"] },
+        "ambientTint": { "$ref": "#/definitions/hexColor" },
+        "brightness": { "type": "number", "minimum": 0, "maximum": 2 },
+        "contrast": { "type": "number", "minimum": 0, "maximum": 2 },
+        "saturation": { "type": "number", "minimum": 0, "maximum": 2 },
+        "lightDirX": { "type": "number", "minimum": -1, "maximum": 1 },
+        "lightStrengthH": { "$ref": "#/definitions/unit" },
+        "vertStrength": { "$ref": "#/definitions/unit" },
+        "rimColor": { "$ref": "#/definitions/hexColor" },
+        "rimStrength": { "$ref": "#/definitions/unit" },
+        "shadowStrength": { "$ref": "#/definitions/unit" }
+      }
+    }
+  }
+}
