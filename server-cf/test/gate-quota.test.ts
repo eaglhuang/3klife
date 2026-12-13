@@ -111,7 +111,9 @@ describe('免費額度用完時的降級（PROG-2-11665，SRV-02 第 9.1 節）'
         const pair = await login(clock, true);
         await env.HOT.put(QUOTA_MODE_KV_KEY, 'normal');
         resetQuotaModeCache();
-        const upload = await call(clock, pair, '/api/v1/commands', { commands: [] });
-        expect(upload.body.errorCode).toBe('E104');
+        // 進到 PlayerAuthority（PROG-2-11669 起 /commands 已開放）：照常收下，不是 E709
+        const upload = await call(clock, pair, '/api/v1/commands', { baseRev: 0, fromSeq: 1, commands: [], have: {} });
+        expect(upload.body.ok).toBe(true);
+        expect(upload.body.errorCode).toBeUndefined();
     });
 });

@@ -6,6 +6,7 @@
  * - PROG-2-11668：`/cmd` 收 A 級命令（M1 只有 gems 的 wallet.spend）、`/query` 的 wallet.balance、
  *   `/save/pull`、`/save/full`；錢包只經 SqlWalletPort 改（每筆有帳本）；冪等存 SQL `idempotency` 表；
  *   A 級命令推進 `aRev`、不推進 `saveRev`（SRV-01 第 5.1 節）。內部 RPC：`grant`（發貨）、`rebuildWallet`（SRV-11 第 2.1 節）。
+ * - PROG-2-11669：`/commands` 收 B 級命令批次（M2：記錄＋每小時上限，見 commands/BatchJudge.ts）；不改玩家資料、不推進 saveRev。
  * - 不註冊任何 debug.* 命令，也不 import SaveCommands／ApiSaveGateway／createLocalApi（它們會經 GameSession 拉進 cc）。
  *
  * Unity 對照：像每位玩家一個常駐的 ServerAuthority MonoBehaviour，自帶一顆 SQLite 存檔。
@@ -28,6 +29,8 @@ import {
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
+import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type CommandPolicy } from '../commands/BatchJudge';
+import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord } from '../../../assets/scripts/shared/api/ServerProtocol';
 
 /** Worker 轉進來的一個請求（已驗 JWT、已過第 2 層限流與綁定門檻） */
 export interface AuthorityRequest {
@@ -72,6 +75,8 @@ export class PlayerAuthority extends DurableObject<Env> {
     private lastMigration: MigrationReport = { from: 0, to: 0, applied: [] };
     clock: Clock = systemClock;
     random: RandomSource = cryptoRandom;
+    /** /commands 的裁決政策；上限數值待企劃（Q-SRV-21），enforce 預設 'log'（SRV-01 第 4.2 節） */
+    commandPolicy: CommandPolicy = { ...DEFAULT_COMMAND_POLICY };
     private walletPort?: SqlWalletPort;
     private adapter?: LocalApiAdapter;
 
@@ -116,6 +121,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             case '/api/v1/query': return { kind: 'api', result: await this.query(req) };
             case '/api/v1/save/pull': return { kind: 'api', result: this.savePull(req) };
             case '/api/v1/save/full': return { kind: 'api', result: await this.saveFull(req) };
+            case '/api/v1/commands': return { kind: 'api', result: await this.commands(req) as unknown as ApiResult };
             default: return { kind: 'fail', code: 'E104', message: `${req.path} 尚未開放` };
         }
     }
@@ -162,6 +168,62 @@ export class PlayerAuthority extends DurableObject<Env> {
             idemKey, JSON.stringify(out), now,
         );
         return out;
+    }
+
+    // ── 命令批次（B 級，PROG-2-11669） ──
+
+    private async commands(req: AuthorityRequest): Promise<CommandBatchResponse | ApiResult> {
+        const now = this.clock.now();
+        const body = asRecord(req.body);
+        const sql = this.ctx.storage.sql;
+        const saveRev = this.metaInt('save_rev');
+        const fail = (def: ApiErrorDef, message: string) => this.failResult(req.reqId, def, message, now);
+        const commands = body.commands;
+        if (!Array.isArray(commands) || !Number.isInteger(body.baseRev)) return fail(API_ERRORS.INVALID_SCHEMA, '需要 baseRev 與 commands 陣列');
+        if (commands.length > COMMAND_BATCH_MAX) return fail(API_ERRORS.INVALID_SCHEMA, `每批最多 ${COMMAND_BATCH_MAX} 筆`);
+        if (body.baseRev !== saveRev) return fail(API_ERRORS.REV_CONFLICT, '存檔版本已變，請先拉最新存檔再重送');
+
+        const policy = this.commandPolicy;
+        const lastAtRaw = this.getMeta('rate_credit_at');
+        const lastAt = lastAtRaw === undefined ? undefined : Number(lastAtRaw);
+        const credit = refillCredit(parseCredit(this.getMeta('rate_credit')), lastAt, now, policy);
+        const ackedSeq = this.metaInt('cmd_acked_seq');
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy });
+        if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
+
+        const hour = Math.floor(now / 3_600_000) * 3_600_000;
+        this.ctx.storage.transactionSync(() => {
+            for (const row of judged.rows) {
+                const r = row.record;
+                sql.exec(
+                    'INSERT INTO command_log (seq, name, args_json, idem_key, seed_ref_json, config_ver, rule_ver, content_json, client_time, server_time, status, reason, result_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
+                    r.seq, r.name, JSON.stringify(r.args ?? null), r.idemKey, r.seedRef ? JSON.stringify(r.seedRef) : null, r.configVer, r.ruleVer,
+                    r.contentVer ? JSON.stringify(r.contentVer) : null, r.clientTime, now, row.status, row.reason ?? null, r.localResultHash ?? null,
+                );
+            }
+            for (const [metric, amount] of Object.entries(judged.accepted)) {
+                if (amount <= 0) continue;
+                sql.exec('INSERT INTO rate_window (metric, window_start, amount) VALUES (?, ?, ?) ON CONFLICT(metric, window_start) DO UPDATE SET amount = amount + excluded.amount', metric, hour, amount);
+            }
+            this.setMeta('cmd_acked_seq', String(judged.ackSeq));
+            this.setMeta('rate_credit', JSON.stringify(judged.credit));
+            this.setMeta('rate_credit_at', String(now));
+        });
+        for (const a of judged.anomalies) {
+            await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
+                .bind(req.playerId, a.code, JSON.stringify(a.detail), now).run();
+        }
+        return {
+            v: API_PROTOCOL_VERSION,
+            reqId: req.reqId,
+            ok: true,
+            saveRev,
+            ackSeq: judged.ackSeq,
+            delta: [],
+            adjusted: judged.adjusted,
+            serverTime: now,
+            ...(judged.errorCode ? { errorCode: judged.errorCode } : {}),
+        };
     }
 
     private async query(req: AuthorityRequest): Promise<ApiResult> {
@@ -427,6 +489,16 @@ export class PlayerAuthority extends DurableObject<Env> {
 
 function asRecord(value: unknown): Record<string, unknown> {
     return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function parseCredit(raw: string | undefined): Record<string, number> {
+    if (!raw) return {};
+    try {
+        const obj = JSON.parse(raw) as Record<string, unknown>;
+        return Object.fromEntries(Object.entries(obj).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1])));
+    } catch {
+        return {};
+    }
 }
 
 function parseGrant(raw: string | null): Array<[string, number]> {
