@@ -14,13 +14,18 @@ import type { QActorPool } from '../../shared/presentation/anim/QActorPool';
 import {
     SeasonShowRunner, ShowGroup, ShowScript, SeasonShowStageTuning, dialogueFor,
 } from '../../core/world/SeasonShowStage';
+import {
+    DEFAULT_BATTLE_FX_TUNING, FxSlot, fxFrameAt, fxShouldRedraw, planBattleFx,
+} from '../../core/world/SeasonShowBattleFx';
+import { createCaptureTracker, type CaptureTracker, type CityCapture } from '../../core/world/SeasonShowCityCapture';
+import { drawBattleFx } from './anim/WorldMapBattleFxDraw';
 import { SegmentId } from '../../core/world/SeasonShowPlanner';
 import { Headline } from '../../core/world/SeasonShowHeadlines';
 import { allShowTexts, fmt, kindKey, kindText } from '../../core/world/SeasonShowTexts';
 import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
-import { WorldMapFaces, faceIndexFor } from './anim/WorldMapQFaces';
+import { WorldMapFaces } from './anim/WorldMapQFaces';
 import type { MapPt, WorldGeo } from './anim/WorldMapContracts';
 
 const HEAD_PX = 44;
@@ -50,6 +55,8 @@ export interface SeasonShowStartOptions {
     onFinish?: () => void;
     /** 頭條上的建議行動被點到 */
     onAction?: (action: { id: string; target: string }, headline: Headline) => void;
+    /** 播到「城池易主」事件時（或演出結束補發）；接地圖逐城歸屬換色（PROG-2-12263） */
+    onCityCaptured?: (capture: CityCapture) => void;
 }
 
 function t(key: string): string {
@@ -111,6 +118,12 @@ export class SeasonShowLayer {
     private readonly _faces = new WorldMapFaces();
     private readonly _headsRoot: Node;
     private readonly _marker: Graphics;
+    /** 交戰特效共用一支 Graphics（刀光／箭雨／火攻），不建貼圖、不逐組建節點 */
+    private readonly _fx: Graphics;
+    private _fxSlots: FxSlot[] = [];
+    private _fxMs = 0;
+    private _fxAcc = 0;
+    private _fxDrawn = false;
     private readonly _bubble: Node;
     private readonly _bubbleText: Label;
     private readonly _ui: Node;
@@ -134,6 +147,7 @@ export class SeasonShowLayer {
     private _beat = -1;
     private _t = 0;
     private _talkGroup = -1;
+    private _captures: CaptureTracker | null = null;
     private _lastW = -1;
     private _lastH = -1;
     private _destroyed = false;
@@ -143,6 +157,7 @@ export class SeasonShowLayer {
         this._pool = createQHeadPool(Math.max(2, maxGroups * 2 + 2));
         this._headsRoot = mk(host.content, 'season_show_heads', host.mapW, host.mapH);
         this._marker = mk(host.content, 'season_show_marker', host.mapW, host.mapH).addComponent(Graphics);
+        this._fx = mk(host.content, 'season_show_fx', host.mapW, host.mapH).addComponent(Graphics);
         this._bubble = box(host.content, 'season_show_bubble', 300, 84, new Color(255, 248, 228, 245), new Color(120, 84, 40, 255));
         this._bubbleText = label(this._bubble, '', 18, 0, 0, new Color(60, 36, 20, 255), 280);
         this._bubbleText.node.getComponent(UITransform)!.setContentSize(280, 70);
@@ -202,6 +217,7 @@ export class SeasonShowLayer {
     start(opts: SeasonShowStartOptions): void {
         this.stop();
         this._opts = opts;
+        this._captures = createCaptureTracker(opts.script.events);
         this._runner = new SeasonShowRunner(opts.script, opts.tuning);
         this._faces.ensureLoaded();
         this._host.resetView();
@@ -217,6 +233,7 @@ export class SeasonShowLayer {
         this._releaseHeads();
         this._closeTalk();
         this._marker.clear();
+        this._clearFx();
         this._ui.active = false;
         this._card.active = false;
         this._clearPlaques();
@@ -228,7 +245,7 @@ export class SeasonShowLayer {
         if (this._destroyed) return;
         this._destroyed = true;
         this.stop();
-        for (const n of [this._headsRoot, this._marker.node, this._bubble, this._ui]) if (n.isValid) n.destroy();
+        for (const n of [this._headsRoot, this._marker.node, this._fx.node, this._bubble, this._ui]) if (n.isValid) n.destroy();
     }
 
     /** 點到地圖空白處（不是 Q 頭）時由面板呼叫 */
@@ -257,12 +274,14 @@ export class SeasonShowLayer {
         const cur = runner.current;
         if (!cur) {
             const done = this._opts?.onFinish;
+            this._flushCaptures();
             this.stop();
             if (done) done();
             return;
         }
         if (cur.id !== this._segId) this._enter(cur.id);
         this._animateHeads();
+        this._updateFx(dt);
         const count = this._beatCount(cur.id);
         const beat = runner.beatIndex(count);
         if (beat !== this._beat) {
@@ -331,6 +350,7 @@ export class SeasonShowLayer {
         } else if (id === 'worldMove') {
             const c = s.worldCards[beat];
             if (!c) { this._card.active = false; return; }
+            this._fireCapture(c.eventId);
             this._card.active = true;
             this._setCard(`${this._cityLabel(c.cityId)}　${kindText(c.kind)}`, this._moreText(), c.grade === 'S' ? t('season_show.stamp.urgent') : '');
             if (!c.hasHeads) this._flag(c.cityId);
@@ -338,11 +358,13 @@ export class SeasonShowLayer {
             if (this._runner?.staticMode) {
                 const sc = s.planSkipAll.staticCards[beat];
                 const c = sc ? s.events.get(sc.eventId) : undefined;
+                if (sc) this._fireCapture(sc.eventId);
                 if (c) this._setCard(`${this._cityLabel(c.event.cityId)}　${kindText(c.event.kind)}`, t('season_show.closeup.detail'), t('season_show.stamp.urgent'));
                 return;
             }
             const c = s.closeups[beat];
             if (!c) return;
+            this._fireCapture(c.eventId);
             this._setCard(`${this._cityLabel(c.cityId)}　${kindText(c.kind)}`, t('season_show.closeup.detail'), c.grade === 'S' ? t('season_show.stamp.urgent') : '');
             const idx = this._live.findIndex((g) => g.group.eventId === c.eventId);
             // 例外：S 級特寫的當事人台詞自動出現（§3A 第 3 點）；A 級仍要玩家點
@@ -360,6 +382,16 @@ export class SeasonShowLayer {
             const ok = v.verdict === 'confirmed';
             this._setCard(t(ok ? 'season_show.reveal.confirmed' : 'season_show.reveal.refuted'), '', t(ok ? 'season_show.stamp.confirmed' : 'season_show.stamp.refuted'));
         }
+    }
+
+    private _fireCapture(eventId: string): void {
+        const c = this._captures?.take(eventId);
+        if (c) this._opts?.onCityCaptured?.(c);
+    }
+
+    private _flushCaptures(): void {
+        const rest = this._captures?.takeRest() ?? [];
+        rest.forEach((c) => this._opts?.onCityCaptured?.(c));
     }
 
     private _moreText(): string {
@@ -399,10 +431,11 @@ export class SeasonShowLayer {
             });
             this._live.push(live);
         });
+        this._planFx();
     }
 
     private _setupHead(v: QHeadView, sideId: string, ally: boolean): void {
-        const frame = this._faces.frame(faceIndexFor(sideId));
+        const frame = this._faces.frameFor(sideId);
         const name = nationName(sideId) ?? '';
         if (frame) {
             v.setBoxHead(frame, HEAD_PX, {
@@ -414,7 +447,41 @@ export class SeasonShowLayer {
         }
     }
 
+    /** 依腳本規劃交戰特效（只有 clash 組、同時 ≤3；上限可被 tuning.show.fxMaxConcurrent 壓低） */
+    private _planFx(): void {
+        const groups = this._opts?.script.groups ?? [];
+        const cfg = this._opts?.tuning.show?.fxMaxConcurrent;
+        this._fxSlots = planBattleFx(groups, DEFAULT_BATTLE_FX_TUNING, typeof cfg === 'number' ? cfg : undefined);
+        this._fxMs = 0;
+        this._fxAcc = 0;
+    }
+
+    private _clearFx(): void {
+        this._fxSlots = [];
+        if (this._fxDrawn) this._fx.clear();
+        this._fxDrawn = false;
+    }
+
+    /** 30FPS 節流重畫；組在 live 才畫，離場（Q 頭收回）即清空 */
+    private _updateFx(dt: number): void {
+        if (this._fxSlots.length === 0 || this._live.length === 0) return;
+        this._fxMs += dt * 1000;
+        const [draw, acc] = fxShouldRedraw(this._fxAcc, dt, DEFAULT_BATTLE_FX_TUNING.fps);
+        this._fxAcc = acc;
+        if (!draw) return;
+        const g = this._fx;
+        g.clear();
+        for (const slot of this._fxSlots) {
+            const live = this._live.find((l) => l.group.eventId === slot.eventId);
+            if (!live) continue;
+            const f = fxFrameAt(slot.timeline, this._fxMs - slot.offsetMs);
+            drawBattleFx(g, slot.timeline.kind, f, live.cx, live.cy + HEAD_PX * 0.7);
+        }
+        this._fxDrawn = true;
+    }
+
     private _releaseHeads(): void {
+        this._clearFx();
         for (const g of this._live) {
             for (const v of g.heads) {
                 v.head.targetOff(this);
