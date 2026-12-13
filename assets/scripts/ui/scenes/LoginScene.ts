@@ -13,6 +13,7 @@ import { installQaTime } from '../../core/systems/QaTimeController';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
 import { showSaveBackupModal, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
+import { OrientationDemoPanel } from '../dev/OrientationDemoPanel';
 
 const { ccclass } = _decorator;
 
@@ -36,12 +37,25 @@ export class LoginScene extends Component {
         installQaTime(currentSearch());
         // QA 新手存檔（?qaSave=fresh，只在預覽模式有效）：隔離槽必須在任何讀檔之前啟用
         const qaSaveIsolated = applyQaSaveEntry();
+        // 直橫屏切換示範（?demo=orientation，PROG-2-12281）：只掛示範畫面，不走標題與其他流程
+        if (new URLSearchParams(currentSearch()).get('demo') === 'orientation') {
+            this._mountOrientationDemo();
+            return;
+        }
         // 沒帶 ?qaBattle 參數時維持原流程，完全不經過直進入口（PROG-2-9127）
         if (!isQaBattleRequested(currentSearch())) {
             void this._mountTitleScreen();
             return;
         }
         void this._bootWithQaBattle(qaSaveIsolated);
+    }
+
+    private _mountOrientationDemo(): void {
+        const node = new Node('OrientationDemo');
+        node.layer = this.node.layer;
+        node.parent = this.node;
+        node.addComponent(OrientationDemoPanel);
+        this._finishWebBoot();
     }
 
     /** 網頁 QA 直進戰場（PROG-2-9127）：驗證通過直接切往戰場、不掛標題畫面；失敗則照常掛標題並在畫面顯示錯誤 */
