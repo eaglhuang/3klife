@@ -4,11 +4,11 @@
 
 ## 三、各模組的接線點與風險
 
-### 1. 快學特質（AcademyQuickLearnTrait）
+### 1. 速學特質（AcademyQuickLearnTrait）
 
 - 接線點：學會技能的既有入口呼叫 recordSkillLearned；季初呼叫 resetSeason；訓練或學習速度要讀取 quickLearnTier 時，在讀取處加一個查表。
-- 接線方式：純記數與查等級，不改變既有骰流。若快學的效果要影響學習速度，需由 PM 先定效果（見第四節）。
-- 風險：若快學改變學習速度，會改變既有學會時機與收益數字。快照若新增欄位，需走存檔遷移，並補舊檔預設值。
+- 接線方式：純記數與查等級，不改變既有骰流。速學只影響提示等級，不影響學習速度。
+- 風險：若速學改變學習速度，會改變既有學會時機與收益數字。快照若新增欄位，需走存檔遷移，並補舊檔預設值。
 
 ### 2. 天賦覺醒（AcademyTalentAwaken）
 
@@ -26,7 +26,7 @@
 
 - 接線點：AcademySchoolEventEngine.ts 的事件獎勵處，呼叫 grantSecretByEvent；AcademyGraduationPurchase.ts 的購買池載入處，呼叫 assertNoSecretInPurchasePool 做防呆。
 - 接線方式：grantSecretByEvent 回傳授予結果，呼叫端寫入快照。isSecretTactic 用於判斷秘技 id。
-- 風險：秘技來源目前定義為 EVENT、PURCHASE、GRADUATION、INHERIT_MASTER 四種。若購買池的既有選項含有秘技，接線後會被阻擋，會改變現有購買選項，需對照 AcademyGraduationPurchase 既有測試。
+- 風險：秘技來源先只收 EVENT（12/07 總 PM 裁決），PURCHASE、GRADUATION、INHERIT_MASTER 列為後續。若購買池的既有選項含有秘技，接線後會被阻擋，會改變現有購買選項，需對照 AcademyGraduationPurchase 既有測試。
 
 ### 5. 季末結算畫面資料（AcademySeasonEndViewModel）
 
