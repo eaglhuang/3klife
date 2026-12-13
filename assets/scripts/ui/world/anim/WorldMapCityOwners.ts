@@ -5,6 +5,7 @@
  * - 飛地：world-city-owner.v1.json 的 overrides（城 id → 勢力 id）；該勢力目前沒有任何一州時不生效。
  * - 州底色＝州內多數持有者的顏色（平手時取州本身持有者）；州本身無主且沒有飛地時維持無色。
  */
+import { RULER_NATION_TABLE, nationIdOfRuler } from '../../../core/world/RulerNation';
 
 export interface CityRef {
     readonly id: string;
@@ -134,14 +135,10 @@ export function applyCityOwnerChange(input: CityOwnerInput, cityId: string, nati
     };
 }
 
-/** 演員（君主 id）→ 勢力 id 的別名（暫定 provisional；勢力 id 本身直接通過）。 */
-export const ACTOR_NATION_ALIASES: Readonly<Record<string, string>> = {
-    cao_cao: 'wei', liu_bei: 'shu', sun_quan: 'wu', lu_bu: 'lvbu', yuan_shao: 'yuan',
-    liu_zhang: 'liuzhang', ma_teng: 'mateng', dong_zhuo: 'dongzhuo', sun_jian: 'sunjian',
-    liu_biao: 'liubiao', gongsun_zan: 'gongsunzan', tao_qian: 'taoqian', kong_rong: 'kongrong',
-};
+/** 君主 id→勢力 id 別名表（資料驅動，來源 nation-ruler-map.json；鍵為正規化後的 id，見 RulerNation）。 */
+export const ACTOR_NATION_ALIASES: Readonly<Record<string, string>> = RULER_NATION_TABLE;
 
-/** 君主／勢力 id 轉成有顏色的勢力 id；認不得回 null。 */
+/** 君主／勢力 id（含別名、拼音變體）轉成有顏色的勢力 id；認不得回 null。 */
 export function nationOfActor(
     actorId: string | null | undefined,
     nationColors: Readonly<Record<string, string>>,
@@ -149,6 +146,6 @@ export function nationOfActor(
 ): string | null {
     if (!actorId) return null;
     if (nationColors[actorId]) return actorId;
-    const a = aliases[actorId];
-    return a && nationColors[a] ? a : null;
+    const n = nationIdOfRuler(actorId, aliases);
+    return n && nationColors[n] ? n : null;
 }
