@@ -5,6 +5,7 @@
  * - 飛地：world-city-owner.v1.json 的 overrides（城 id → 勢力 id）；該勢力目前沒有任何一州時不生效。
  * - 州底色＝州內多數持有者的顏色（平手時取州本身持有者）；州本身無主且沒有飛地時維持無色。
  */
+import { RULER_NATION_TABLE, nationIdOfRuler } from '../../../core/world/RulerNation';
 
 export interface CityRef {
     readonly id: string;
@@ -23,18 +24,23 @@ export interface CityOwnerResult {
  * @param provinceNation 州 id → 持有勢力 id（由州色反查得到）
  * @param nationColors 勢力 id → 顏色
  * @param overrides 飛地城 id → 勢力 id
+ * @param forced 季末城池易主的即時歸屬（城 id → 勢力 id）；優先於飛地，且不要求該勢力仍有州
  */
 export function resolveCityOwners(
     cities: readonly CityRef[],
     provinceNation: Readonly<Record<string, string>>,
     nationColors: Readonly<Record<string, string>>,
     overrides: Readonly<Record<string, string>>,
+    forced: Readonly<Record<string, string>> = {},
 ): CityOwnerResult {
     const alive = new Set(Object.values(provinceNation));
     const cityNation: Record<string, string> = {};
     for (const c of cities) {
+        const f = forced[c.id];
         const o = overrides[c.id];
-        const n = o && alive.has(o) && nationColors[o] ? o : provinceNation[c.province];
+        const n = f && nationColors[f]
+            ? f
+            : o && alive.has(o) && nationColors[o] ? o : provinceNation[c.province];
         if (n) cityNation[c.id] = n;
     }
     const provinceColors: Record<string, string> = {};
@@ -71,4 +77,75 @@ export function parseCityOwnerOverrides(raw: unknown): Record<string, string> {
         if (typeof v === 'string' && v.length > 0) out[k] = v;
     }
     return out;
+}
+
+
+/** 一次城池易主的結果（純資料；畫面端拿去換色與播插旗）。 */
+export interface CityOwnerChange {
+    readonly cityId: string;
+    readonly provinceId: string;
+    readonly fromNation: string | null;
+    readonly toNation: string;
+    readonly fromColor: string | null;
+    readonly toColor: string;
+    /** 易主後的全部城歸屬 */
+    readonly cityNation: Record<string, string>;
+    /** 易主後的州底色（多數持有者） */
+    readonly provinceColors: Record<string, string>;
+    /** 該城所在州的底色有沒有變（多數持有者換人） */
+    readonly provinceColorChanged: boolean;
+    /** 易主後的即時歸屬表（下一次再算要帶回來） */
+    readonly forced: Record<string, string>;
+}
+
+export interface CityOwnerInput {
+    readonly cities: readonly CityRef[];
+    readonly provinceNation: Readonly<Record<string, string>>;
+    readonly nationColors: Readonly<Record<string, string>>;
+    readonly overrides: Readonly<Record<string, string>>;
+    readonly forced: Readonly<Record<string, string>>;
+}
+
+/**
+ * 城池易主：把 cityId 改歸 nationId，重算逐城歸屬與州底色。
+ * 回 null：城不存在、勢力沒有顏色，或歸屬根本沒變。
+ * 改回所在州的原持有者時，會從 forced 移除（之後跟著州走）。
+ */
+export function applyCityOwnerChange(input: CityOwnerInput, cityId: string, nationId: string): CityOwnerChange | null {
+    const city = input.cities.find((c) => c.id === cityId);
+    if (!city || !input.nationColors[nationId]) return null;
+    const before = resolveCityOwners(input.cities, input.provinceNation, input.nationColors, input.overrides, input.forced);
+    const fromNation = before.cityNation[cityId] ?? null;
+    if (fromNation === nationId) return null;
+    const forced: Record<string, string> = { ...input.forced };
+    if (input.provinceNation[city.province] === nationId && !(input.overrides[cityId])) delete forced[cityId];
+    else forced[cityId] = nationId;
+    const after = resolveCityOwners(input.cities, input.provinceNation, input.nationColors, input.overrides, forced);
+    return {
+        cityId,
+        provinceId: city.province,
+        fromNation,
+        toNation: nationId,
+        fromColor: fromNation ? input.nationColors[fromNation] ?? null : null,
+        toColor: input.nationColors[nationId],
+        cityNation: after.cityNation,
+        provinceColors: after.provinceColors,
+        provinceColorChanged: before.provinceColors[city.province] !== after.provinceColors[city.province],
+        forced,
+    };
+}
+
+/** 君主 id→勢力 id 別名表（資料驅動，來源 nation-ruler-map.json；鍵為正規化後的 id，見 RulerNation）。 */
+export const ACTOR_NATION_ALIASES: Readonly<Record<string, string>> = RULER_NATION_TABLE;
+
+/** 君主／勢力 id（含別名、拼音變體）轉成有顏色的勢力 id；認不得回 null。 */
+export function nationOfActor(
+    actorId: string | null | undefined,
+    nationColors: Readonly<Record<string, string>>,
+    aliases: Readonly<Record<string, string>> = ACTOR_NATION_ALIASES,
+): string | null {
+    if (!actorId) return null;
+    if (nationColors[actorId]) return actorId;
+    const n = nationIdOfRuler(actorId, aliases);
+    return n && nationColors[n] ? n : null;
 }

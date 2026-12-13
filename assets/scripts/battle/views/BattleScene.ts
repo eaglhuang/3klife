@@ -802,7 +802,7 @@ export class BattleScene extends Component {
         spawnTroop: (faction, troop, lane, depth) => this.ctrl?.qaSpawnTroop(faction as Faction, troop, lane, depth) ?? null,
         listUnits: () => ({
           // generalId：武將單位的武將代號（GeneralUnit.templateId），小兵為 null，方便 QA 指定武將
-          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, generalId: u.templateId ?? null, name: u.name ?? null, lane: u.lane, depth: u.depth, hp: u.currentHp })),
+          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, generalId: u.templateId ?? null, name: u.name ?? null, lane: u.lane, laneNo: (u.lane ?? -1) + 1, depth: u.depth, hp: u.currentHp })),
           views: this.unitRenderer?.qaViewUnitIds?.() ?? [],
         }),
         castUltimate: (generalId, faction, effectKey) => this.battleUIBridge?.qaPlayUltimate(generalId, faction as Faction, effectKey) ?? null,
@@ -820,6 +820,17 @@ export class BattleScene extends Component {
         applyBuffs: (unitId, count) => this.ctrl?.qaApplyStatusBurst(unitId, count) ?? 0,
         healAllies: (amount) => this.ctrl?.qaHealAllies(amount) ?? 0,
         critHit: (unitId, damage) => this.ctrl?.qaCritHit(unitId, damage) ?? false,
+        spawnGeneral: async (side, generalId) => {
+          // 沒指定武將時：我方趙雲、敵方呂布（資料表都有）；讀不到武將回 null，不拋錯
+          const faction = side === 'enemy' ? Faction.Enemy : Faction.Player;
+          const id = generalId ?? (faction === Faction.Player ? 'zhao-yun' : 'lu-bu');
+          try {
+            const general = await createGeneral(id, faction);
+            return this.ctrl?.qaSpawnGeneralUnit(general) ?? null;
+          } catch {
+            return null;
+          }
+        },
         allyAidState: () => (this.ctrl && this.allyAidName ? { name: this.allyAidName, ...this.ctrl.getAllyAidReport(), debug: this.ctrl.getAllyAidDebug(), turn: services().battle.getSnapshot().turn, bar: this.allyAidBar?.debugState() ?? null } : null),
         useWeatherItem: (item) => {
           const r = this.ctrl?.useWeatherItem(item as any);

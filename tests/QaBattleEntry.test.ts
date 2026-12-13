@@ -66,6 +66,14 @@ export function createQaBattleEntrySuite(): TestSuite {
         assert.isFalse(isQaBattleRequested(null));
     });
 
+    suite.test('qaAllyRef=1 才讓盟軍帶盟約識別（戰後結算用），未帶時不帶 ref', () => {
+        const plain = expectOk(resolveQaBattle('?qaBattle=1&qaAllyAid=ZhouYu', catalog));
+        assert.isTrue(plain.allyAid !== undefined && (plain.allyAid as { ref?: unknown }).ref === undefined);
+        const withRef = expectOk(resolveQaBattle('?qaBattle=1&qaAllyAid=ZhouYu&qaAllyRef=1', catalog));
+        assert.equals('ZhouYu', withRef.allyAid?.generalName);
+        assert.equals('qa-battle', (withRef.allyAid as { ref?: { battleId: string } }).ref?.battleId);
+    });
+
     suite.test('?qaBattle=1：全部缺省時與大廳新手第一場相同（遭遇、主將、教學戰）', () => {
         const params = expectOk(resolveQaBattle('?qaBattle=1', catalog));
         assert.equals('qa', params.entrySource);
