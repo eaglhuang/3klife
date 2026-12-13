@@ -279,7 +279,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "storytelling",
@@ -327,7 +328,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "carving",
@@ -348,7 +350,7 @@
     {
       "skillId": "dyeing",
       "batch": 5,
-      "wired": false,
+      "wired": true,
       "spotId": "home_general",
       "spotStatus": "preparing",
       "hotspotId": "skill_dyeing",
@@ -364,7 +366,7 @@
     {
       "skillId": "pottery",
       "batch": 5,
-      "wired": false,
+      "wired": true,
       "spotId": "home_general",
       "spotStatus": "preparing",
       "hotspotId": "skill_pottery",
@@ -380,7 +382,7 @@
     {
       "skillId": "rope",
       "batch": 5,
-      "wired": false,
+      "wired": true,
       "spotId": "home_general",
       "spotStatus": "preparing",
       "hotspotId": "skill_rope",
@@ -412,7 +414,7 @@
     {
       "skillId": "pickling",
       "batch": 5,
-      "wired": false,
+      "wired": true,
       "spotId": "home_garden",
       "spotStatus": "preparing",
       "hotspotId": "skill_pickling",
@@ -476,7 +478,7 @@
     {
       "skillId": "beekeeping",
       "batch": 5,
-      "wired": false,
+      "wired": true,
       "spotId": "out_orchard",
       "spotStatus": "preparing",
       "hotspotId": "skill_beekeeping",
@@ -508,7 +510,7 @@
     {
       "skillId": "stargazing",
       "batch": 5,
-      "wired": false,
+      "wired": true,
       "spotId": "mtn_deep",
       "spotStatus": "preparing",
       "hotspotId": "skill_stargazing",
@@ -620,7 +622,7 @@
     {
       "skillId": "midwife",
       "batch": 5,
-      "wired": false,
+      "wired": true,
       "spotId": "home_nursery",
       "spotStatus": "preparing",
       "hotspotId": "skill_midwife",
@@ -791,7 +793,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "appraisal",
@@ -823,7 +826,8 @@
       },
       "unlock": {
         "minSeason": 1
-      }
+      },
+      "pendingReason": "scene_not_in_street"
     },
     {
       "skillId": "paper_making",
