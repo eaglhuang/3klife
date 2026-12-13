@@ -1502,7 +1502,7 @@
         ]
       },
       "bust": {
-        "activeVersion": "0002",
+        "activeVersion": "0003",
         "status": "review-pending",
         "history": [
           {
@@ -1535,6 +1535,23 @@
               "height": 470
             },
             "note": "由同批靜態立繪直接裁切並等比縮放至完整胸部底線；腰帶與腹部不入框，臉髮完全一致。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/cai_yan__蔡琰__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "029f57481046a29bdcf2ceb782f95a4531d2897692b1ecfd52d07e6a3a340be6",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0004.png",
+            "sourceStandingSha256": "2e66c9d07dc2b4480b41b63916896ba39f7f085c317f45827202fe67e4a848e3",
+            "method": "Geometric crop from standing_0004 to upper thighs; uniform resize with transparent side padding; no redraw.",
+            "cropBox": {
+              "x": 160,
+              "y": 0,
+              "width": 700,
+              "height": 950
+            },
+            "note": "依 PM 審核將半身候選延伸至大腿上段；125px 縮圖確認頭、胸、腰與大腿皆在畫框內，待 PM 審核。"
           }
         ]
       },
