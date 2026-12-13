@@ -2560,11 +2560,11 @@
             "version": "0003",
             "file": "standing/ma_yun_lu__馬雲騄__standing_0003.png",
             "status": "review-pending",
-            "sha256": "f6ac332f1cab39f8aacf7bb1d7f3dd5702704330347b04e774d6329dceccfad9",
+            "sha256": "6c1fbff57a6f8474aa4ac534742ad4849ee10bee71af528a0c8ff1b67ab2a8b0",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-polearm",
             "sourceBustFile": "busts/ma_yun_lu__馬雲騄__bust_0001.png",
-            "note": "New full-body static candidate derived from the selected bust design; straight polearm, transparent background; full figure shifted left 55px to center the head without redraw; face, hair, and armor design provide the crop source for the quartet."
+            "note": "Revised costume panel reduces the high slit with a restrained sheer ivory underlayer; face, hair, armor, pose, and straight polearm are preserved. Transparent background."
           }
         ]
       },
@@ -2607,13 +2607,13 @@
             "version": "0004",
             "file": "battle/ma_yun_lu__馬雲騄__battle_0004.png",
             "status": "review-pending",
-            "sha256": "1b828ff7cd64ed494734cbea593032f52082ea05a300f57d122ebf3af9e1249c",
+            "sha256": "9d0736b15e35aa6d98c8240569571cc7328df3b09146a042e5be00176b3323df",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-polearm",
             "poseCode": "selected-A-low-lunge-thrust-body-calibration",
             "weaponShaftAxis": "verified tip-to-butt with a fine straight guide line",
             "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0003.png",
-            "note": "Low-lunge thrust pose; straight polearm axis checked; costume, face, and hair follow standing_0003."
+            "note": "Revised costume panel reduces the high slit with a restrained sheer ivory underlayer; low-lunge pose, face, hair, and straight polearm are preserved. Transparent background."
           }
         ]
       },
