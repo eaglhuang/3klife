@@ -14,6 +14,7 @@
  * Unity 對照：像 BreedingRules 這種純 C# static class，輸入兩份 GeneralData 與 System.Random，
  * 回傳新的 GeneralData；寫回名冊與存檔交給上層 Service（BreedingService）。
  */
+import type { LineageAcademyInput } from './LineageAcademyBridge';
 import { clanMarriageBlock } from './ClanMarriageRule';
 import { diversityOfPair } from './DiversityFactor';
 import { applyEpBonus, parentLegacyEp, rollEpBonus } from './EpLegacyBonus';
@@ -110,6 +111,8 @@ const STAT_KEYS: (keyof GeneralStatsConfig)[] = ['str', 'int', 'lea', 'pol', 'ch
 export type BreedingGeneral = GeneralConfig & {
     fatherId?: string;
     motherId?: string;
+    /** 傳承師（1.1.0 起）：新生子嗣直接帶雙親，與讀檔遷移結果一致 */
+    mentorIds?: string[];
     /** 已親傳的子嗣次數 */
     breedingCount?: number;
     /** 傳宗秘藥加的上限（每武將最多 +1） */
@@ -635,6 +638,7 @@ export function createChild(input: CreateChildInput): BreedingGeneral {
         negativeTraitRateBonus: inbred ? INBREEDING_NEGATIVE_TRAIT_BONUS : 0,
         fatherId: father.id,
         motherId: mother.id,
+        mentorIds: [father.id, mother.id],
         breedingCount: 0,
         birthSeason: input.birthSeason,
     };
@@ -672,6 +676,8 @@ export interface BreedingRequest {
     dictionary?: FactorDictionary;
     enabledColors?: readonly FactorColor[];
     maxFactors?: number;
+    /** 選填：學府結業轉出的道場輸入（師恩加成＋結業因子進池）；不傳＝舊行為 */
+    academyInput?: LineageAcademyInput | null;
     isHistoricalPair?: AffinityResolver;
     /** 選填：兩族近 6 名已成材子代滑動窗內通婚次數（門風契合 K 用） */
     qualifiedMarriagesInWindow?: number;
@@ -909,6 +915,7 @@ function runBreeding(request: BreedingRequest): Omit<BreedingResult, 'breedingMo
         maxFactors: request.maxFactors,
         parentAvgLuk: (statOf(request.father, 'luk') + statOf(request.mother, 'luk')) / 2,
         blueFactorChance: blueFactorInheritChance(baseStatTotalOf(request.father, request.mother)),
+        academyInput: request.academyInput,
     });
     const inbred = isSameBloodline(request.father, request.mother);
     const purified = inbred ? applyInbreedingPurification(factors, request.random, request.dictionary) : factors;

@@ -14,7 +14,7 @@ import { hallTaskDialogStateOf, planHallMissionAction } from '../assets/scripts/
 import { resolveDetailActionStates } from '../assets/scripts/ui/core/HallDetailActionStates';
 
 const TASK = { Task_ID: 'M-T1', Intel_Reveal_Percent: 0 };
-const ctx = { selectedGeneralId: 'g1', aiDelegateChecked: false, alreadyAccepted: false };
+const ctx = { selectedGeneralId: 'g1', alreadyAccepted: false };
 
 function readHub(): unknown {
     return JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data/lobby-hub.json'), 'utf8'));
@@ -46,7 +46,6 @@ export function createHallMissionActionsSuite(): TestSuite {
         assert.equals('recon', planHallMissionAction('re-scout', ctx).kind);
         assert.equals('wait', planHallMissionAction('wait', ctx).kind);
         assert.equals('dispatch', planHallMissionAction('execute', ctx).kind);
-        assert.equals('assign-ai', planHallMissionAction('execute', { ...ctx, aiDelegateChecked: true }).kind);
         assert.equals('assign-ai', planHallMissionAction('assign', ctx).kind);
     });
 
@@ -60,7 +59,7 @@ export function createHallMissionActionsSuite(): TestSuite {
                 assert.equals('RECON,EXECUTE,WAIT,ASSIGN', task.Available_Actions.join(','));
                 const state = hallTaskDialogStateOf(task);
                 assert.equals(4, state.availableActions.length);
-                const { states } = resolveDetailActionStates({ availableActions: state.availableActions, intelRevealPercent: state.intelRevealPercent, selectedGeneralId: 'g', aiDelegateChecked: false });
+                const { states } = resolveDetailActionStates({ availableActions: state.availableActions, intelRevealPercent: state.intelRevealPercent, selectedGeneralId: 'g' });
                 assert.isTrue(states.execute.enabled && states.wait.enabled && states.assign.enabled && states['re-scout'].enabled);
                 checked++;
             }
@@ -94,7 +93,7 @@ export function createHallMissionActionsSuite(): TestSuite {
         const full = hallTaskDialogStateOf({ Intel_Reveal_Percent: 0, Available_Actions: ['RECON'] }, 100);
         assert.equals(100, full.intelRevealPercent);
         assert.isFalse(full.intelFogVisible);
-        const { states } = resolveDetailActionStates({ availableActions: full.availableActions, intelRevealPercent: 100, selectedGeneralId: null, aiDelegateChecked: false });
+        const { states } = resolveDetailActionStates({ availableActions: full.availableActions, intelRevealPercent: 100, selectedGeneralId: null });
         assert.isFalse(states['re-scout'].enabled);
         assert.equals('full-intel', states['re-scout'].reason);
     });

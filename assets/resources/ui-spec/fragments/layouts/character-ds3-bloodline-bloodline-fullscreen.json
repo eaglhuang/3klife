@@ -92,7 +92,8 @@
                               "name": "CharacterDs3TabBloodlineBloodlineFullscreen_div_6",
                               "width": 196,
                               "height": 35,
-                              "text": "家族血統",
+                              "textKey": "lineage.tree.family_title",
+                              "text": "家族傳承",
                               "styleSlot": "auto.character-ds3-tab-bloodline-bloodline-fullscreen.characterds3tabbloodlinebloodlinefullscreen_div_6"
                             },
                             {

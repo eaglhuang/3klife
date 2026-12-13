@@ -12,6 +12,7 @@ import {
 import { getAIDeployCount } from '../../../core/systems/AiDeployCount';
 import type { EnemyAI } from '../../controllers/EnemyAI';
 import type { BattleState } from '../../models/BattleState';
+import { identityTranslate, type BattleLabelTranslate } from '../../shared/BattleDamageSourceLabel';
 import { BattleTurnManager } from '../BattleTurnManager';
 
 export interface BattleEnemyDeployPhaseContext {
@@ -30,6 +31,8 @@ export interface BattleEnemyDeployPhaseContext {
   announce?(line: string): void;
   /** 教學引導：寫進戰報並跳畫面提示；測試替身可不實作 */
   guide?(line: string): void;
+  /** 教學提示的翻譯函式（走 i18n，缺省回繁中） */
+  tr?: BattleLabelTranslate;
   /** 已經提醒過「沒人守」的路線；由控制器保管，整場共用，免得同一路每回合洗版（PROG-2-9349） */
   readonly leakHintedLanes?: Set<number>;
   /** 守城戰每回合補派工兵隊數（PROG-2-9429）；非守城或未設定為 0 */
@@ -62,14 +65,14 @@ export function executeBattleEnemyDeployPhase(context: BattleEnemyDeployPhaseCon
   }
   reinforceDefenseEngineers(context, deployDepth);
   // 教學引導：告訴新玩家敵軍從哪一路來、要在同一路正面迎擊（PROG-2-9340）
-  if (context.tutorialBattle && spawnedLanes.length > 0) context.guide?.(tutorialEnemyLaneHintLine(spawnedLanes));
+  if (context.tutorialBattle && spawnedLanes.length > 0) context.guide?.(tutorialEnemyLaneHintLine(spawnedLanes, context.tr));
   // 教學引導：敵軍所在的路上我方一隊都沒有，就提醒補防。敵軍出兵後、玩家下一次部署前就跳，還來得及攔（PROG-2-9349）
   if (context.tutorialBattle && context.leakHintedLanes && context.state.units) {
     const open = unguardedEnemyLanes(context.state.units.values());
     for (const lane of Array.from(context.leakHintedLanes)) if (!open.includes(lane)) context.leakHintedLanes.delete(lane);
     const fresh = open.filter((lane) => !context.leakHintedLanes!.has(lane));
     for (const lane of fresh) context.leakHintedLanes.add(lane);
-    if (fresh.length > 0) context.guide?.(tutorialUnguardedLaneHintLine(fresh));
+    if (fresh.length > 0) context.guide?.(tutorialUnguardedLaneHintLine(fresh, context.tr));
   }
 }
 
@@ -104,15 +107,20 @@ export function unguardedEnemyLanes(units: Iterable<{ faction: Faction; lane: nu
 }
 
 /** 教學戰空路提示。路線以 1 起算。 */
-export function tutorialUnguardedLaneHintLine(lanes: readonly number[]): string {
-  const names = [...lanes].sort((a, b) => a - b).map((lane) => `第 ${lane + 1} 路`).join('、');
-  return `${names}沒人守，敵軍正逼近主將！派兵到這一路攔截`;
+export function tutorialUnguardedLaneHintLine(lanes: readonly number[], tr: BattleLabelTranslate = identityTranslate): string {
+  const names = laneNamesOf(lanes, tr);
+  return tr('battle.tutorial.unguarded', '{0}沒人守，敵軍正逼近主將！派兵到這一路攔截', names);
+}
+
+/** 路線名單（1 起算，由小到大，以翻譯的分隔字串連接） */
+function laneNamesOf(lanes: readonly number[], tr: BattleLabelTranslate): string {
+  return [...lanes].sort((a, b) => a - b).map((lane) => tr('battle.lane.label', '第 {0} 路', lane + 1)).join(tr('battle.lane.join', '、'));
 }
 
 /** 教學戰敵軍出兵提示。路線以 1 起算，由小到大列出。 */
-export function tutorialEnemyLaneHintLine(lanes: readonly number[]): string {
-  const names = [...lanes].sort((a, b) => a - b).map((lane) => `第 ${lane + 1} 路`).join('、');
-  return `敵軍從${names}來襲！部隊只打同一路正面的敵人，派剋制的兵種到同一路迎擊`;
+export function tutorialEnemyLaneHintLine(lanes: readonly number[], tr: BattleLabelTranslate = identityTranslate): string {
+  const names = laneNamesOf(lanes, tr);
+  return tr('battle.tutorial.enemy_lane', '敵軍從{0}來襲！部隊只打同一路正面的敵人，派剋制的兵種到同一路迎擊', names);
 }
 
 /**

@@ -19,10 +19,10 @@ export interface ResultPopupTone {
 }
 
 const TONES: Readonly<Record<ResultPopupType, ResultPopupTone>> = {
-    victory: { titleColor: [176, 48, 24], grayscale: false, celebrate: true },
-    // 卡片底是淺色（失敗時轉成淺灰），標題要用深色才讀得到；原本淺灰字配淺灰底幾乎看不見
-    defeat: { titleColor: [64, 64, 64], grayscale: true, celebrate: false },
-    stalemate: { titleColor: [88, 72, 56], grayscale: false, celebrate: false },
+    // 結算窗改戰場深漆底（PROG-2-10322）：標題都用亮色才讀得到；失敗只把頭像轉灰，卡片底色維持深金風不轉灰
+    victory: { titleColor: [255, 214, 110], grayscale: false, celebrate: true },
+    defeat: { titleColor: [226, 120, 104], grayscale: true, celebrate: false },
+    stalemate: { titleColor: [232, 215, 170], grayscale: false, celebrate: false },
 };
 
 export function resultPopupTone(type: ResultPopupType): ResultPopupTone {

@@ -2,13 +2,16 @@
 import { setSpriteFillColor } from '../SolidBackground';
 import { Color, Graphics, Label, Node, Sprite, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
-import { ds3Label, ds3SetActive } from './Ds3NodeLookup';
+import { ds3Label, ds3Node, ds3SetActive } from './Ds3NodeLookup';
+import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
 import { DS3_RARITY_PILL_BG, DS3_RARITY_PILL_TEXT } from '../../core/UIContrast';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
 import { TALLY_SUMMARY_CARD_TITLE, tallySummaryCardLines } from '../../../core/systems/GeneralTallySummary';
 import { EVENT_NAMES } from '../../../core/config/Constants';
 import { services } from '../../../core/managers/ServiceLoader';
+import { Ds3LifeSkillCard } from './CharacterDs3LifeSkillCard';
+import { buildSkillRows } from '../../life/LifeSkillPresenter';
 import {
     PERSONALITY_BADGE_RADIUS,
     estimateLabelTextWidth,
@@ -18,6 +21,9 @@ import {
 } from '../../core/UIPersonalityBadge';
 
 const PERSONALITY_BADGE_NODE = 'PersonalityBadge';
+/** 總覽頁垂直排版容器；生活技能卡插在「逸事故事」那一列之前（該列在 v3 隱藏，等於接在虎符戰記後） */
+const OVERVIEW_STACK = 'CharacterDs3TabOverview_div_1';
+const LIFE_SKILL_BEFORE = 'OverviewStoryExpand';
 
 /** character_v3 將分頁身份欄節點（綁定表 ui-bind-maps/character-ds3-main.json 命名） */
 const IDENTITY_LABELS: Partial<Record<keyof GeneralDetailOverviewContentState['identity'], string>> = {
@@ -42,7 +48,7 @@ const V3_COMMAND_LABELS: Partial<Record<GeneralDetailOverviewContentState['comma
 const COMMAND_VALUE_NODE_PREFIX = 'CharacterDs3TabOverview_cmd_value_';
 
 /** 人物小傳顯示高度；PROG-2-1858 加虎符戰記次卡後由 164 縮為 128，整欄才不超出畫面 */
-const OVERVIEW_BIO_HEIGHT = 128;
+const OVERVIEW_BIO_HEIGHT = 84;
 
 export class CharacterDs3OverviewChild extends ChildPanelBase {
     override dataSource = 'overview';
@@ -58,6 +64,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
     }
 
     private _personalityTooltip = '';
+    private readonly _lifeSkillCard = new Ds3LifeSkillCard();
 
     public override onDataUpdate(data: unknown): void {
         if (!data || typeof data !== 'object') {
@@ -73,6 +80,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
         this._setRarityPillText(state.rarityLabel);
         this._setLabelText('OverviewBio', state.biographyBody);
         this._clampBio();
+        this._applyBioQuip(state);
         // 逸事故事條由立繪下方的頁籤展開，這一列在 v3 沒有功能，還會超出畫面
         ds3SetActive(this.binder, this.hostNode, 'OverviewStoryExpand', false);
         // 設計稿底部樣板列「TEMPLATE · ZF_01 · 燕人武聖」只藏父容器，保留字元以通過視覺就緒驗證
@@ -80,6 +88,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
         this._applyRarityPill(state.rarityTier);
         this._applyCommandPanel(state);
         this._applyTallySummary(state);
+        this._applyLifeSkills(state);
 
         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3OverviewChild] onDataUpdate applied', {
             name: state.headerName,
@@ -198,6 +207,15 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
         transform.setContentSize(transform.width, OVERVIEW_BIO_HEIGHT);
     }
 
+    /** 古文下方的白話吐槽：i18n 鍵優先，查不到用資料欄位；都沒有就隱藏（PROG-2-10146） */
+    private _applyBioQuip(state: GeneralDetailOverviewContentState): void {
+        const translated = state.biographyQuipKey ? this.t(state.biographyQuipKey) : '';
+        const text = translated && translated !== state.biographyQuipKey ? translated : (state.biographyQuip ?? '');
+        ds3SetActive(this.binder, this.hostNode, 'OverviewBioQuip', text !== '');
+        const label = ds3Label(this.binder, this.hostNode, 'OverviewBioQuip');
+        if (label && text !== '') label.string = text;
+    }
+
     /** 虎符戰記次卡（general-tally-summary，PROG-2-1858）；沒有摘要資料時整卡隱藏 */
     private _applyTallySummary(state: GeneralDetailOverviewContentState): void {
         ds3SetActive(this.binder, this.hostNode, 'OverviewTallySummary', !!state.tallySummary);
@@ -209,6 +227,18 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
             const label = ds3Label(this.binder, this.hostNode, name);
             if (label) label.string = text;
         }
+    }
+
+    /** 生活技能卡（QLIFE-03，PROG-2-10343）：六項技能的等級與經驗條；Lv0 的不列，全空就整卡隱藏 */
+    private _applyLifeSkills(state: GeneralDetailOverviewContentState): void {
+        const src = state.lifeSkillSource;
+        const stack = ds3Node(this.binder, this.hostNode, OVERVIEW_STACK);
+        if (!src || !stack) return;
+        const book = services().session.lifeSkills;
+        const exps: Record<string, number> = {};
+        for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(src.generalId, s.id, src.stats);
+        const rows = buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(src.generalId, s.id, src.stats)).map((s) => s.id));
+        this._lifeSkillCard.render(stack, rows, (k, ...a) => this.t(k, ...a), LIFE_SKILL_BEFORE, src.generalId);
     }
 
     private _setLabelText(nodeName: string, text: string): void {

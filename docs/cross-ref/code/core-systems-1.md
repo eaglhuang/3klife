@@ -15,6 +15,7 @@
 | BuffSystem.ts | doc_spec_0010 | D: BuffEntry, StatusEffect; 概: 狀態效果管理 |
 | ActionSystem.ts | doc_spec_0038, doc_spec_0030 | D: SkillDef, ActionStep, ActionContext; 概: 技能時間軸演出 |
 | EventSystem.ts | doc_tech_0015 | 概: Pub/Sub 事件匯流排 |
+| PopupSpeakerLine.ts | doc_spec_1343 | 概: 三彈窗頭像旁台詞選句與名士聲線（純邏輯，不依賴 cc；PROG-2-10129）。 |
 | PoolSystem.ts | doc_tech_0015 | 概: 物件池回收管理 |
 | ResourceManager.ts | doc_tech_0013, doc_tech_0015, doc_art_0003 | 概: JSON/Prefab/SpriteFrame 載入與快取 |
 | EffectSystem.ts | doc_tech_0015 | 概: VFX 生命週期管理 |
@@ -117,7 +118,6 @@
 | FemaleSourcePresenter.ts | doc_spec_0003 | 概: 女武將資訊頁的來源標籤（純邏輯，不依賴 cc） |
 | FemaleSystemState.ts | doc_spec_0151 | 概: 女性來源系統的存檔狀態（純邏輯，不依賴 cc） |
 | FertilityBoost.ts | doc_spec_0036 | 概: 安胎藥的受孕率倍率（純邏輯，不依賴 cc）。 |
-| FirstBattleTutorial.ts | doc_spec_0031 | 概: 首戰教學戰的提示順序（純邏輯，不依賴 cc） |
 | FriendBorrow.ts | doc_spec_0027 | 概: 好友借用教官（MENT-14，純邏輯，不依賴 cc） |
 | FunLineLibrary.ts | doc_spec_0004 | 概: 趣味台詞彩蛋庫與使用規則（純資料與查詢，不依賴 cc） |
 | GachaCurrency.ts | doc_spec_0042 | 概: 轉蛋貨幣分流與扣款規則（純邏輯，不依賴 cc） |

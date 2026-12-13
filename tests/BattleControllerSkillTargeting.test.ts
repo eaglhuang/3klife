@@ -276,7 +276,7 @@ export function createBattleControllerSkillTargetingSuite(): TestSuite {
         assert.equals(90, allyB.currentHp);
     });
 
-    suite.test('triggerTigerTallySkill：可透過 tiger tally request 直接發動虎符戰法', () => {
+    suite.test('triggerTigerTallySkill：以 tiger tally request 觸發虎符戰法（自動觸發、無手動按鈕）', () => {
         services().initialize();
         const ctrl = new BattleController();
         const playerGeneral = createGeneral('tiger-tally-owner', Faction.Player, 'legacy-placeholder-skill');

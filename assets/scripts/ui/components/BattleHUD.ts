@@ -21,6 +21,7 @@ import { portraitPathOf } from '../../core/systems/GeneralArtPaths';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
 import { buildBattleSkillEffectMessage, buildBattleSkillUsedMessage } from '../../shared/BattleSkillPresentation';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleTr } from '../../core/managers/BattleTr';
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { SolidBackground } from './SolidBackground';
@@ -126,12 +127,12 @@ export class BattleHUD extends UIPreviewBuilder {
         this._enemyFortressLabel  = binder.getLabel('EnemyFortressLabel');
 
         // 初始文字（必須在 onReady 設定，onBuildComplete 時 binder 尚未綁定）
-        this._turnLabel           && (this._turnLabel.string           = '第 1 回合');
-        this._foodLabel           && (this._foodLabel.string           = '🌾 糧草 - / -');
+        this._turnLabel           && (this._turnLabel.string           = services().i18n.isLoaded ? services().i18n.t('battle.hud.turn', '1') : '');
+        this._foodLabel           && (this._foodLabel.string           = battleTr('battle.hud.food_placeholder', '🌾 糧草 - / -'));
         this._playerFortressLabel && (this._playerFortressLabel.string = '- / -');
         this._enemyFortressLabel  && (this._enemyFortressLabel.string  = '- / -');
-        this._playerNameLabel     && (this._playerNameLabel.string     = this._pendingPlayerName ?? '玩家');
-        this._enemyNameLabel      && (this._enemyNameLabel.string      = this._pendingEnemyName  ?? '敵方');
+        this._playerNameLabel     && (this._playerNameLabel.string     = this._pendingPlayerName ?? battleTr('battle.hud.player_default', '玩家'));
+        this._enemyNameLabel      && (this._enemyNameLabel.string      = this._pendingEnemyName  ?? battleTr('battle.hud.enemy_default', '敵方'));
         this._statusLabel         && (this._statusLabel.string         = '');
 
         // 頭像點擊 → 開啟武將快覽彈窗（v3-5）
@@ -310,6 +311,7 @@ export class BattleHUD extends UIPreviewBuilder {
 
     public get playerSpBarNode(): Node | null { return null; }
     public get enemySpBarNode():  Node | null { return null; }
+    public get enemyPortraitNode(): Node | null { return this._enemyPortraitNode; }
 
     /**
      * 玩家/敵方武將顯示名稱（由 BattleScene 在 start() 填入）
@@ -429,7 +431,7 @@ export class BattleHUD extends UIPreviewBuilder {
     // ── 內部更新方法 ─────────────────────────────────────────
 
     private _setTurn(turn: number): void {
-        if (this._turnLabel) this._turnLabel.string = `第 ${turn} 回合`;
+        if (this._turnLabel) this._turnLabel.string = services().i18n.t('battle.hud.turn', String(turn));
     }
 
     private _setFood(food: number, maxFood: number): void {

@@ -1,0 +1,469 @@
+{
+  "schema": "mission-def.v1",
+  "id": "ROM_TEA_HOUSE",
+  "version": 1,
+  "theme": "romance",
+  "difficulty": "EASY",
+  "tags": [
+    "romance",
+    "teahouse"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：茶樓偶遇，搭話的由頭依情報揭露。"
+  },
+  "text": {
+    "title": "茶樓相遇",
+    "brief": "茶樓的二樓坐著一位獨自讀書的姑娘，書頁翻了很久都沒有翻過。",
+    "detail": "她每隔一天都來，點一壺清茶，一坐就是一個時辰。你若想與她說上話，得找個不唐突的由頭。"
+  },
+  "facts": [
+    {
+      "key": "reader_name",
+      "label": "她的來歷",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "她的衣著樸素，看不出是哪家的人。"
+        },
+        {
+          "minIntel": 35,
+          "text": "掌櫃說她每次都點同一本舊詩集。"
+        },
+        {
+          "minIntel": 70,
+          "text": "書頁間夾著一張寫了半首詩的紙條，字跡很熟悉。"
+        }
+      ],
+      "decoy": "她大概只是喜歡安靜，沒有什麼特別的身分。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "cha": 1,
+      "int": 0.5
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": []
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "BOOKISH",
+      "weight": 50
+    },
+    {
+      "id": "WITTY",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_ROM_TEA_HOUSE_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "sit_nearby",
+        "text": "在她附近的桌子坐下，先不開口"
+      },
+      "presented": {
+        "hints": [
+          "她獨坐窗邊，看不清神色"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你接上了她的詩，她抬起頭來，第一次對你笑了。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:tea_reader",
+                "delta": 20
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "tea_house_met",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "BOOKISH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你和她聊了一會兒詩文，她說下次還來這裡。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:tea_reader",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "memoryNote",
+                        "tag": "tea_house",
+                        "text": "她說下次還會來茶樓。"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "WITTY",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你點了她愛喝的清茶，她微微點頭，卻沒有多說什麼。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:tea_reader",
+                        "delta": 5
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "你們只是點頭致意，彼此都記住了對方的模樣。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 5
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "你話說得太急，她把書合上，起身走了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你撞翻了她的茶碗，茶水灑在她的衣袖上，她臉色一沉轉身離開，你也因為慌亂扭傷了手腕。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:tea_reader",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ROM_TEA_HOUSE_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "share_book",
+        "text": "借一句詩由頭，與她搭話"
+      },
+      "presented": {
+        "hints": [
+          "掌櫃說她愛的是一本舊詩集"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你接上了她的詩，她抬起頭來，第一次對你笑了。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:tea_reader",
+                "delta": 20
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "tea_house_met",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "BOOKISH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你和她聊了一會兒詩文，她說下次還來這裡。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:tea_reader",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "memoryNote",
+                        "tag": "tea_house",
+                        "text": "她說下次還會來茶樓。"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "WITTY",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你點了她愛喝的清茶，她微微點頭，卻沒有多說什麼。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:tea_reader",
+                        "delta": 5
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "你們只是點頭致意，彼此都記住了對方的模樣。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 5
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "你話說得太急，她把書合上，起身走了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你撞翻了她的茶碗，茶水灑在她的衣袖上，她臉色一沉轉身離開，你也因為慌亂扭傷了手腕。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:tea_reader",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ROM_TEA_HOUSE_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "finish_poem",
+        "text": "接上她寫到一半的詩，等她回應"
+      },
+      "presented": {
+        "hints": [
+          "紙條上寫的半首詩，你認得幾個字"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你接上了她的詩，她抬起頭來，第一次對你笑了。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:tea_reader",
+                "delta": 20
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "tea_house_met",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "BOOKISH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你和她聊了一會兒詩文，她說下次還來這裡。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:tea_reader",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "memoryNote",
+                        "tag": "tea_house",
+                        "text": "她說下次還會來茶樓。"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "WITTY",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你點了她愛喝的清茶，她微微點頭，卻沒有多說什麼。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:tea_reader",
+                        "delta": 5
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "你們只是點頭致意，彼此都記住了對方的模樣。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 5
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "你話說得太急，她把書合上，起身走了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你撞翻了她的茶碗，茶水灑在她的衣袖上，她臉色一沉轉身離開，你也因為慌亂扭傷了手腕。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:tea_reader",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

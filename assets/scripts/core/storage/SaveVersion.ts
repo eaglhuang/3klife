@@ -13,7 +13,7 @@
  * 讀檔時從舊版號一路跑到最新版號。
  */
 
-export const SAVE_VERSION_LATEST = '1.0.0';
+export const SAVE_VERSION_LATEST = '1.1.0';
 
 export type SaveVersionString = string;
 

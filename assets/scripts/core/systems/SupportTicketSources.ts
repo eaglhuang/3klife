@@ -6,6 +6,8 @@
  * 真正入帳走共通 API 的 reward.claim（grantKey 冪等，重送不會重領）。第一版不販售（Q-S1 使用者裁決）。
  */
 
+import { ACADEMY_MIDTERM_TURN } from './nurture/AcademyTypes';
+
 /** 結業（B 以上都給；S 評級另給較多）：規格「每屆結業 +10、S 評級 +15」 */
 export const SUPPORT_TICKET_BUNDLES = Object.freeze({
     graduation: 'BUNDLE_SUPPORT_TICKET_GRAD',
@@ -16,8 +18,8 @@ export const SUPPORT_TICKET_BUNDLES = Object.freeze({
 
 /** 每連續登入幾天領一次簽到券 */
 export const SUPPORT_TICKET_LOGIN_PERIOD = 7;
-/** 學期評核回合（學府第 12、24 回合各一次；第 36 回合是結業，另算） */
-export const SUPPORT_TICKET_TERM_TURNS: readonly number[] = Object.freeze([12, 24]);
+/** 學期評核回合（兩學年只考一次期中；弱冠是事件、結業另算） */
+export const SUPPORT_TICKET_TERM_TURNS: readonly number[] = Object.freeze([ACADEMY_MIDTERM_TURN]);
 
 export interface SupportTicketClaim {
     bundleId: string;

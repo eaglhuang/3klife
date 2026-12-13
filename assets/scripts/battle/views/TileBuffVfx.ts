@@ -19,7 +19,7 @@
  * Unity 對照：LineRenderer／Mesh 程式繪製的格子特效；config 即 ScriptableObject。
  */
 import { Color, Graphics, JsonAsset, resources } from 'cc';
-import { pickupEnvelope, tileBuffTierIndex, tileDecorationOf } from '../shared/TileBuffVfxMath';
+import { pickupBurstFrame, pickupEnvelope, tileBuffTierIndex, tileDecorationOf, type TileBuffSpawnFx } from '../shared/TileBuffVfxMath';
 
 export interface TileBuffVfxTier { minFactor: number; rings: number; particles: number; ticks: number; glow: number }
 interface Palette {
@@ -27,20 +27,26 @@ interface Palette {
 }
 export interface TileBuffVfxConfig {
   version: number;
-  tile: { rx: number; ry: number; alpha: number };
+  tile: {
+    rx: number; ry: number; alpha: number;
+    /** 靜態光暈：多圈由外向內漸濃的同心橢圓（只用 Graphics，不貼圖） */
+    halo: { layers: number; outerScale: number; innerScale: number; outerAlpha: number; innerAlpha: number; coreScale: number; coreAlpha: number; rimAlpha: number };
+  };
   icon: { radius: number; y: number };
   stackTiers: TileBuffVfxTier[];
   pickup: { durationSec: number; fadeInSec: number; fadeOutSec: number; poolMax: number; rx: number; ry: number; tickSpeed: number; baseAlpha: number };
-  attack: Palette & { sparkLifeSec: number; sparkRisePx: number; sparkLenPx: number; sparkWidthPx: number; bladeCount: number };
+  attack: Palette & { sparkLifeSec: number; sparkRisePx: number; sparkLenPx: number; sparkWidthPx: number; sparkTailAlpha: number; bladeCount: number };
   hp: Palette & { ringPeriodSec: number; breathPeriodSec: number; moteLifeSec: number; moteRisePx: number; moteSwayPx: number; moteSizePx: number };
   debuff: Palette;
   metal: { gold: string; goldDark: string; highlight: string };
+  /** 格子生成的出場過場（PROG-2-10770）；缺欄位時用 TileBuffVfxMath 的預設 */
+  spawnFx?: Partial<TileBuffSpawnFx>;
 }
 
 export type TileBuffVfxKind = 'attack' | 'hp';
 
 /** 量測用（單元測試、QA 讀取）：格子重畫次數、腳下特效畫了幾幀、累計圖元數 */
-export const tileBuffVfxStats = { tileRedraws: 0, pickupFrames: 0, primitives: 0 };
+export const tileBuffVfxStats = { tileRedraws: 0, baseDraws: 0, pickupFrames: 0, primitives: 0 };
 
 let loaded: TileBuffVfxConfig | null = null;
 let loading = false;
@@ -113,6 +119,17 @@ function diamond(g: Graphics, x: number, y: number, hw: number, hh: number): voi
 }
 
 /**
+ * 收尖刃形（兩端皆尖）：由 (x, headY) 出發，經兩段貝茲曲線到 (x, tailY)，中段最寬（半寬 hw）。
+ * 呼叫前先設 fillColor；只做 moveTo/bezierCurveTo/fill，不建節點。
+ */
+function bladeShape(g: Graphics, x: number, y: number, headY: number, tailY: number, hw: number): void {
+  g.moveTo(x, headY);
+  g.bezierCurveTo(x + hw, y + (headY - y) * 0.35, x + hw * 0.6, y, x, tailY);
+  g.bezierCurveTo(x - hw * 0.6, y, x - hw, y + (headY - y) * 0.35, x, headY);
+  g.close(); g.fill();
+}
+
+/**
  * 畫格子平常的靜態淡光圈＋圓章底（只在內容改變時呼叫一次）。座標原點為格子地面中心。
  * 層數分級：圈數／刻度／亮度隨倍數明顯遞增；減益紫色。字（攻／命、×N）由呼叫端的 Label 疊上。
  * @returns 圓章中心的 y（呼叫端把字 Label 放在同一高度）
@@ -122,19 +139,28 @@ export function drawTileStatic(
 ): number {
   const pal = paletteOf(cfg, kind, isDebuff);
   const tier = tierOf(cfg, factor);
-  const { rx, ry, alpha } = cfg.tile;
+  const { rx, ry, alpha, halo: H } = cfg.tile;
   const k = alpha * tier.glow;
   let prims = 0;
   g.clear();
-  // 地面底板：很淡的暗色，讓環在任何地形上讀得出來
-  g.fillColor = col(pal.base, 150 * k);
-  g.ellipse(0, 0, rx, ry); g.fill(); prims++;
-  g.fillColor = col(pal.inner, 80 * k);
-  g.ellipse(0, 0, rx * 0.62, ry * 0.62); g.fill(); prims++;
-  // 外圈
-  g.lineWidth = 2.4;
-  g.strokeColor = col(kind === 'attack' && !isDebuff ? cfg.metal.gold : pal.rim, 255 * k);
+  // 柔和光暈：多圈同心橢圓，由外（淡、偏暗色）往內（濃、偏亮色）逐圈疊加，近似徑向漸層
+  for (let i = 0; i < H.layers; i++) {
+    const u = H.layers > 1 ? i / (H.layers - 1) : 1;
+    const s = H.outerScale + (H.innerScale - H.outerScale) * u;
+    const a = H.outerAlpha + (H.innerAlpha - H.outerAlpha) * u;
+    g.fillColor = lerpColor(pal.base, pal.inner, u, a * k);
+    g.ellipse(0, 0, rx * s, ry * s); g.fill(); prims++;
+  }
+  // 中心透亮：一小塊偏亮的半透明橢圓
+  g.fillColor = col(pal.hot, H.coreAlpha * k);
+  g.ellipse(0, 0, rx * H.coreScale, ry * H.coreScale); g.fill(); prims++;
+  // 外圈（柔化：略降不透明度，外緣再加一道細亮邊）
+  g.lineWidth = 2.0;
+  g.strokeColor = col(kind === 'attack' && !isDebuff ? cfg.metal.gold : pal.rim, 200 * k);
   g.ellipse(0, 0, rx, ry); g.stroke(); prims++;
+  g.lineWidth = 1.0;
+  g.strokeColor = col(pal.hot, H.rimAlpha * k);
+  g.ellipse(0, 0, rx * 0.97, ry * 0.97); g.stroke(); prims++;
   // 層數圈：每多一級多一圈內縮細環（最多 3 圈）
   for (let r = 0; r < tier.rings; r++) {
     const s = 0.78 - r * 0.2;
@@ -196,34 +222,66 @@ export function drawTileStatic(
   return cy;
 }
 
+/** 腳下底板的靜態亮度係數（原本逐幀脈動，平均值取 0.875）。 */
+const PICKUP_BASE_CORE = 0.875;
+
 /**
- * 畫部隊腳下特效的一幀。g 畫地面（放在單位底下），sparks 畫火星／光點（放在單位上方）。
+ * 腳下底板（靜態，PROG-2-11068）：只在吃到 buff 當下畫一次，之後不再逐幀重畫。
+ * 淡入淡出由呼叫端用節點的 UIOpacity 控制（與 pickupEnvelope 同步），不靠重畫。
+ */
+export function drawPickupBase(g: Graphics, cfg: TileBuffVfxConfig, kind: TileBuffVfxKind, isDebuff: boolean, tierIndex: number): void {
+  g.clear();
+  const P = cfg.pickup;
+  const pal = paletteOf(cfg, kind, isDebuff);
+  const tier = cfg.stackTiers[Math.min(Math.max(0, tierIndex), cfg.stackTiers.length - 1)];
+  const { rx, ry } = P;
+  const glow = tier.glow;
+  g.fillColor = col(pal.base, P.baseAlpha * glow);
+  g.ellipse(0, 0, rx, ry); g.fill();
+  g.fillColor = col(pal.inner, 60 * glow * PICKUP_BASE_CORE);
+  g.ellipse(0, 0, rx * 0.8, ry * 0.8); g.fill();
+  g.fillColor = col(pal.mid, 65 * glow * PICKUP_BASE_CORE);
+  g.ellipse(0, 0, rx * 0.45, ry * 0.45); g.fill();
+  tileBuffVfxStats.baseDraws++;
+  tileBuffVfxStats.primitives += 3;
+}
+
+/**
+ * 畫部隊腳下特效的一幀（底板由 drawPickupBase 另畫）。g 畫環（放在單位底下），sparks 畫火星／光點（放在單位上方）。
  * 座標原點為部隊腳下。t 為開始後經過的秒數；超過 pickup.durationSec 時兩個 Graphics 都清空。
+ * burst 為 true 時在 PICKUP_BURST_SEC 內多畫一圈踩上爆發環（不計入循環；減少動態時呼叫端傳 false）。
  */
 export function drawPickupFrame(
-  g: Graphics, sparks: Graphics, cfg: TileBuffVfxConfig, kind: TileBuffVfxKind, isDebuff: boolean, tierIndex: number, t: number,
+  g: Graphics, sparks: Graphics, cfg: TileBuffVfxConfig, kind: TileBuffVfxKind, isDebuff: boolean, tierIndex: number, t: number, burst = false,
 ): void {
   g.clear();
   sparks.clear();
   const P = cfg.pickup;
-  const env = pickupEnvelope(t, P.durationSec, P.fadeInSec, P.fadeOutSec);
-  if (env <= 0) return;
   const pal = paletteOf(cfg, kind, isDebuff);
+  let prims = 0;
+  if (burst) {
+    const b = pickupBurstFrame(t);
+    if (b.alpha > 0) {
+      g.lineWidth = 4.5 * (0.6 + 0.4 * b.alpha);
+      g.strokeColor = col(pal.hot, 235 * b.alpha);
+      g.ellipse(0, 0, P.rx * b.scale, P.ry * b.scale); g.stroke(); prims++;
+      g.lineWidth = 2;
+      g.strokeColor = col(pal.mid, 180 * b.alpha);
+      g.ellipse(0, 0, P.rx * b.scale * 1.08, P.ry * b.scale * 1.08); g.stroke(); prims++;
+    }
+  }
+  const env = pickupEnvelope(t, P.durationSec, P.fadeInSec, P.fadeOutSec);
+  if (env <= 0) {
+    tileBuffVfxStats.pickupFrames++;
+    tileBuffVfxStats.primitives += prims;
+    return;
+  }
   // 層級由吃到時的倍率決定（×2 最低級、×3 中級、×5 最高級），與格子平常的光圈同一套分級
   const tier = cfg.stackTiers[Math.min(Math.max(0, tierIndex), cfg.stackTiers.length - 1)];
   const { rx, ry } = P;
   const glow = tier.glow * env;
   const dir = isDebuff ? -1 : 1;
-  let prims = 0;
-
-  // 地面底板＋中心發亮（兩層實心橢圓模擬放射漸層）
-  g.fillColor = col(pal.base, P.baseAlpha * glow);
-  g.ellipse(0, 0, rx, ry); g.fill(); prims++;
   const core = 0.75 + 0.25 * Math.sin(t * 2.4 * Math.PI);
-  g.fillColor = col(pal.inner, 60 * glow * core);
-  g.ellipse(0, 0, rx * 0.8, ry * 0.8); g.fill(); prims++;
-  g.fillColor = col(pal.mid, 65 * glow * core);
-  g.ellipse(0, 0, rx * 0.45, ry * 0.45); g.fill(); prims++;
   // 外圈與內圈
   g.lineWidth = 3.6;
   g.strokeColor = col(kind === 'attack' && !isDebuff ? cfg.metal.gold : pal.rim, 240 * (0.8 + 0.2 * core) * glow);
@@ -270,11 +328,17 @@ export function drawPickupFrame(
       const alpha = Math.sin(Math.PI * u) * 240 * env;
       const len = A.sparkLenPx * (0.7 + 0.5 * hash(i + 9)) * (1 - 0.35 * u);
       const w = A.sparkWidthPx * (1 - 0.4 * u);
-      sparks.fillColor = lerpColor(pal.mid, pal.tail, 0.5, alpha * 0.4);
-      sparks.moveTo(x + w * 0.7, y - len * 0.3); sparks.lineTo(x, y - len * 2.6 * dir); sparks.lineTo(x - w * 0.7, y - len * 0.3); sparks.close(); sparks.fill();
+      const hw = w * 0.5;
+      const headY = y + len;
+      const tailY = y - len * 2.6 * dir;
+      // 收尖細刃（兩端皆尖，中段鼓）：外層淡尾暈 → 刃身（橘→暗紅漸層）→ 內層亮芯
+      sparks.fillColor = lerpColor(pal.mid, pal.tail, 0.5, alpha * A.sparkTailAlpha);
+      bladeShape(sparks, x, y, headY, tailY, hw * 1.7);
       sparks.fillColor = u < 0.3 ? lerpColor(pal.hot, pal.mid, u / 0.3, alpha) : lerpColor(pal.mid, pal.tail, (u - 0.3) / 0.7, alpha);
-      sparks.moveTo(x, y + len); sparks.lineTo(x + w, y); sparks.lineTo(x, y - len * 0.45); sparks.lineTo(x - w, y); sparks.close(); sparks.fill();
-      prims += 2;
+      bladeShape(sparks, x, y, headY, tailY, hw);
+      sparks.fillColor = col(pal.hot, alpha * 0.9);
+      bladeShape(sparks, x, y, headY, y + (tailY - y) * 0.2, hw * 0.3);
+      prims += 3;
     }
   } else {
     const H = cfg.hp;

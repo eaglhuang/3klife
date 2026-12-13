@@ -39,6 +39,8 @@ export function createBattleResultBeatSuite(): TestSuite {
         assert.equals('敗北', battleResultBannerOf('enemy-win')?.text);
         assert.equals('撤退', battleResultBannerOf('enemy-win', true)?.text);
         assert.equals('平手', battleResultBannerOf('draw')?.text);
+        assert.equals('援軍解圍', battleResultBannerOf('player-win', false, '援軍解圍')?.text);
+        assert.equals('勝利', battleResultBannerOf('player-win', false, undefined)?.text);
         assert.equals(null, battleResultBannerOf('???'));
         assert.isTrue(BATTLE_RESULT_BEAT.bannerSec * 1000 > BATTLE_RESULT_BEAT.popupDelayMs, '橫幅要撐到結算窗開出來');
     });

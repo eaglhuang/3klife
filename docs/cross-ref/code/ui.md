@@ -8,9 +8,7 @@
 | 代碼檔 | 對應規格書 | 引用類型 |
 |---|---|---|
 | BattleHUD.ts              | doc_ui_0027, doc_ui_0001, doc_ui_0003                       | 概: 回合/糧草(v3 DP→Food)/武將血條即時顯示；頭像點擊→ShowGeneralQuickView event ✅ UIPreviewBuilder 已遷移 |
-| BattleLogPanel.ts         | doc_ui_0027, doc_ui_0003                                          | 概: Zone5 滾動式戰鬥日誌+可折疊(v3 移除 EndTurn/Tactics/Duel 至 Zone7) ✅ UIPreviewBuilder → battle-log-{main/default/screen}.json |
 | DeployPanel.ts            | doc_spec_0040, doc_ui_0027, doc_art_0003                       | 概: 兵種選擇 4 卡池 + 選路即部署 ✅ UIPreviewBuilder 已遷移 → deploy-panel-{main/default/screen}.json |
-| DuelChallengePanel.ts     | doc_spec_0007                                                              | 概: 單挑挑戰/接受 UI ✅ UIPreviewBuilder 已遷移 → duel-challenge-{main/default/screen}.json |
 | GeneralDetailComposite.ts | doc_spec_0016, doc_ui_0012, doc_ui_0046                                    | 概: `GeneralDetail` 的 canonical runtime controller；負責 Overview child 與多 tab child 的 show/hide、切頁與資料下發，作為目前正式母路由 |
 | GeneralDetailOverviewMapper.ts | TBD_DOC_IDS（scan-required） | 概: `GeneralConfig` 對應 Overview child 的 header / summary / bloodline / crest / story content contract；供 `GeneralDetailComposite -> GeneralDetailOverviewChild` 資料下發使用 |
 | GeneralDetailOverviewChild.ts | doc_ui_0012, doc_ui_0046 | 概: `GeneralDetail` 的 Overview child panel；負責 schema preload、content bind、覺醒條與 rarity visuals 套用，作為 unified screen 的首頁子面板 |
@@ -21,7 +19,7 @@
 | NetworkStatusIndicator.ts | doc_ui_0049, doc_tech_0013 | 概: 斷線警示與背景同步提示 UI ✅ UIPreviewBuilder 已遷移 → network-status-{main/default/screen}.json |
 | UIScreenPreviewHost.ts    | doc_ui_0051, doc_ui_0049                                          | 概: 以 `UISpecLoader.loadFullScreen(...)` 建立 screen-driven preview host，供 D-1~D-3 與後續 QA 共用 |
 | NurtureSessionMapper.ts | doc_spec_0026 | 概: 培育畫面資料映射（雙層屬性、畢業戰術標籤 graduationTags）|
-| UltimateSelectPopup.ts | doc_ui_0001 | 概: 奧義選擇小窗（@deprecated，改用 UltimateSelectPopupComposite）|
+| UltimateSelectPopup.ts | doc_ui_0001 | 概: 奧義選擇小窗（現行使用中）|
 | ActionCommandComposite.ts | doc_index_0007 | 概: Zone 7: 奧義指令區（CompositePanel 版） |
 | BattleHUDComposite.ts | doc_index_0007 | 概: 戰鬥 HUD（CompositePanel 版） |
 | BattleHudOverlayCompositePanel.ts | doc_index_0007 | 概: composite-panel family Panel（M10 scaffold --ucuf 自動生成骨架） |
@@ -30,7 +28,6 @@
 | BloodlineTreeLines.ts | doc_ui_0009 | 概: 血統樹的樣式載入與父子連線重畫（共用 cc 模組，不綁定特定畫面）。 |
 | DeployComposite.ts | doc_index_0007 | 概: 玩家部署操作面板（CompositePanel 版） |
 | DeployDragDebug.ts | doc_spec_0040 | 概: 拖曳 debug 薄 shim |
-| DuelChallengeComposite.ts | doc_index_0007 | 概: 武將單挑確認面板（CompositePanel 版） |
 | EliteTroopCodexComposite.ts | doc_spec_0012 | 概: （無檔頭說明） |
 | FactorHexGraphic.ts | doc_spec_0031 | 概: 六色六角圖的繪製與解鎖特效（cc 端，資料由 FactorHexPanel 提供） |
 | GeneralListComposite.ts | doc_index_0007 | 概: 武將列表面板（CompositePanel 版） |
@@ -50,7 +47,6 @@
 | UIBloodlineConnections.ts | doc_ui_0009 | 概: 血統樹父子連線的 Graphics 繪製（cc 元件，曲線計算在 BloodlineCurve） |
 | UIMainTargetPanel.ts | doc_ui_0009 | 概: 血統樹底部主角區的 Label 綁定（cc 元件，資料整理在 MainTargetPanelView） |
 | UIOpeningLetterPanel.ts | doc_spec_0002, doc_spec_0004 | 概: 開場信件的簡易面板（cc 元件，已讀狀態與段落切分在 OpeningLetter） |
-| UltimateSelectPopupComposite.ts | doc_index_0007 | 概: 奧義選擇小窗（Composite 版） |
 | UnitInfoComposite.ts | doc_index_0007 | 概: 從左側滑入的兵種詳細資訊面板（CompositePanel 版） |
 
 #### UI Core (`assets/scripts/ui/core/`)
@@ -75,9 +71,6 @@
 | SolidBackground.ts        | doc_ui_0049                                                                | 概: 純色白模背景生成與美術貼圖預防覆蓋機制 |
 | ActionCommandPanel.ts     | doc_ui_0001, doc_ui_0003, doc_spec_0038, doc_spec_0030                                     | 概: Zone7 奧義大圓(v3 120px)+EndTurn/Tactics/Duel 80px 軌道圓+奧義選擇彈窗；Tactics 副標與奧義列表來自正式 skill seed 資料流 ✅ UIPreviewBuilder → action-command-{main/default/screen}.json |
 | BattleScenePanel.ts       | doc_ui_0001, doc_spec_0038, doc_spec_0030                                                              | 概: 戰場UI總調度器；`ensureCanvasHost()` 統一建立子面板節點並設定 layer/size(1920×1080)/Widget.ALWAYS，並承接 battle loader 輸出的戰法摘要 / 奧義列表 |
-| TigerTallyPanel.ts        | doc_ui_0001, doc_spec_0012, doc_ui_0003               | 概: Zone3 虎符卡片欄（v3 AtkLabel⚔/HpLabel❤ 頂角 + UnitTypeBadge 32px）✅ UIPreviewBuilder → tiger-tally-{main/default/screen}.json |
-| UnitInfoPanel.ts          | doc_ui_0001, doc_spec_0012                                         | 概: 兵種詳情滑出面板（fadeIn/fadeOut 0.2s）✅ UIPreviewBuilder → unit-info-panel-{main/default/screen}.json |
-| GeneralQuickViewPanel.ts  | doc_ui_0003 §v3-5                                                  | 概: Zone1 頭像點擊觸發武將快覽彈窗（名稱/HP/攻防/戰法，敵方遮蔽）✅ UIPreviewBuilder → general-quickview-{main/default/screen}.json |
 | ChildPanelBase.ts | doc_ui_0049 | 概: UCUF 子面板基類 |
 | CompositePanel.ts | doc_ui_0049 | 概: UCUF 複合面板容器 |
 | UIPreviewTextCatalog.ts | doc_ui_0049 | 概: 預覽文字目錄（佔位文字字典）|
@@ -142,6 +135,7 @@
 | OpeningIntroController.ts | doc_spec_0031 | 概: 第一幕「情懷定錨」的逐頁流程（純邏輯，不依賴 cc）。 |
 | PortraitFrameFit.ts | 未登錄：使用者裁定 2026-10-26（每張立繪比例相同、頭高一致，左右與下身可被框切 | 概: 把全身立繪擺進瘦長框：臉高統一、眼睛同高、臉中心對齊框中線（純數學，不依賴 cc） |
 | PortraitGallery.ts | 未登錄：使用者裁定 2026-10-26（紅顏、名將池一頁六框全身立繪，超過六位翻頁）； | 概: 「一頁六框立繪」的分頁與選取（純邏輯，不依賴 cc） |
+| PopupGeneralSpeaker.ts | doc_spec_1343 | 概: 彈窗共用的武將大頭像＋一句台詞（少年投靠、名士占卜、家族血統樹；PROG-2-10129）。 |
 | PrisonerPopupController.ts | doc_spec_0021 | 概: 俘虜四選一彈窗的流程（純邏輯，不依賴 cc） |
 | RankProgressText.ts | doc_spec_0014 | 概: 官職進度開窗的文字（純邏輯，不依賴 cc） |
 | BloodlineVignetteText.ts | doc_ui_0012, doc_spec_0011 | 概: 血統小傳開窗的文字（純邏輯，不依賴 cc）；暫定解鎖規則：取得開 1 格、每轉多 1 格、命紋覺醒全開（PROG-2-1428） |

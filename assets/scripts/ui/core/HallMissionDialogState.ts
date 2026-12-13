@@ -5,6 +5,7 @@
  * 彈窗的其餘欄位（成本、情報遮罩、環境偵察）沿用彈窗預設值，這裡只帶任務本身的文字。
  * Unity 對照：Presenter 把列資料轉成彈窗的 ViewModel，節點仍由彈窗自己綁定。
  */
+import { guideText } from '../../core/systems/GuideName';
 import type { HallTaskRow } from '../../core/systems/HallMissionBoardPresenter';
 import type { HallAutoAssignResult } from '../../core/systems/HallAutoAssign';
 import type { HallBoardKey } from '../../core/systems/HallMissionBoard';
@@ -35,10 +36,10 @@ export function hallMissionDialogStateOf(row: Readonly<HallTaskRow>, boardLabel:
 
 /** 委任失敗原因 → 給玩家看的提示（暫定文案）。 */
 export function hallAssignNoticeOf(result: HallAutoAssignResult): string {
-    if (result.ok === true) return '已委任，由 AI 選將出戰';
+    if (result.ok === true) return guideText('已委任，由{@ui.guide.name}選將出戰');
     switch (result.reason) {
         case 'not-enabled':
-            return '此任務未開放 AI 委任';
+            return '此任務未開放委任';
         case 'task-already-assigned':
             return '此任務已在委任中';
         case 'no-candidate':

@@ -5,12 +5,13 @@
  * 紅顏與支援卡池可十連、開局送一次十連份的銅錢符。
  */
 import { TestSuite, assert } from './TestRunner';
-import { pickGachaCurrency } from '../assets/scripts/core/systems/GachaCurrency';
+import { describeRedFacePayment, pickGachaCurrency, pickRedFaceCurrency } from '../assets/scripts/core/systems/GachaCurrency';
 import { STARTER_GACHA_WALLET } from '../assets/scripts/core/services/GachaWalletRules';
 import { GACHA_NODES, gachaPullBarTexts } from '../assets/scripts/ui/core/GachaScreenNodes';
 import { disableCharCache, disableCharCacheForCjk } from '../assets/scripts/ui/core/LabelCjkCache';
 import { Label, Node } from 'cc';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -32,13 +33,29 @@ export function createGachaPullCurrencySuite(): TestSuite {
         assert.equals('gems', pickGachaCurrency('LIMITED', 1, { gems: 150, bronze: 99999 })?.coin);
     });
 
+    suite.test('紅顏池（12/09 裁定）：有券先扣券，一抽一張；券不足的抽數用靈玉補（150／抽，十連 1500）；靈玉也不夠回 null', () => {
+        assert.equals(JSON.stringify({ tickets: 10, gems: 0 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 10, gems: 0 })));
+        assert.equals(JSON.stringify({ tickets: 1, gems: 0 }), JSON.stringify(pickRedFaceCurrency(1, { tickets: 1, gems: 9999 })));
+        assert.equals(JSON.stringify({ tickets: 9, gems: 150 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 9, gems: 1500 })));
+        assert.equals(JSON.stringify({ tickets: 3, gems: 1050 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 3, gems: 1050 })));
+        assert.equals(JSON.stringify({ tickets: 0, gems: 150 }), JSON.stringify(pickRedFaceCurrency(1, { tickets: 0, gems: 150 })));
+        assert.equals(null, pickRedFaceCurrency(1, { tickets: 0, gems: 149 }));
+        assert.equals(null, pickRedFaceCurrency(10, { tickets: 3, gems: 1049 }));
+    });
+
+    suite.test('紅顏池扣款確認文字：寫清楚券與靈玉各扣多少', () => {
+        assert.equals('本次 10 抽將扣：召喚券 3 張＋靈玉 1050', describeRedFacePayment(10, { tickets: 3, gems: 1050 }));
+        assert.equals('本次 10 抽將扣：召喚券 10 張', describeRedFacePayment(10, { tickets: 10, gems: 0 }));
+        assert.equals('本次 1 抽將扣：靈玉 150', describeRedFacePayment(1, { tickets: 0, gems: 150 }));
+    });
+
     suite.test('開局錢包夠抽一次十連（銅錢符 1500）', () => {
         assert.equals(1500, STARTER_GACHA_WALLET.bronze);
         assert.equals('bronze', pickGachaCurrency('HERO', 10, STARTER_GACHA_WALLET)?.coin);
     });
 
     suite.test('大廳單抽／十連把次數傳給紅顏池與支援卡池；價格標示 150／1500', () => {
-        const lobby = read('assets/scripts/ui/scenes/LobbyScene.ts');
+        const lobby = readLobbySceneSources();
         // 按鈕統一入口（PROG-2-9117）：次數由按鈕規劃決定，再轉給各池抽卡
         assert.isTrue(lobby.includes('this._runLocalGacha(plan.count)'));
         assert.isTrue(lobby.includes('this._runBeautySummon(plan.count)'));

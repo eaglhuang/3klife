@@ -480,6 +480,12 @@ export class GeneralDetailComposite extends CompositePanel {
         this._chrome.bindOptionalClick(path, handler);
     }
 
+    /** 人物頁 < > 翻頁鈕顯隱：開頁時沒有明確翻頁清單（或只有 1 人）就隱藏。 */
+    public setCycleVisible(visible: boolean): void {
+        this._chrome.setButtonVisibleByNodeName('CharacterDs3Main_button_1', visible);
+        this._chrome.setButtonVisibleByNodeName('CharacterDs3Main_button_2', visible);
+    }
+
     private _bindOptionalClickByNodeName(path: string, handler: () => void): void {
         this._chrome.bindOptionalClickByNodeName(path, handler);
     }

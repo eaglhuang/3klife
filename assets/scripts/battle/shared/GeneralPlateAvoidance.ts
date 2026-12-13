@@ -122,3 +122,115 @@ export function stackBadgeOffsets(entries: readonly StackBadgeEntry[], obstacles
     }
     return out;
 }
+
+/** 部隊框讓開武將本體後保留的間距（PROG-2-10118） */
+export const BODY_AVOID_GAP = 6;
+/** 讓不開（要移太遠）時改成半透明的透明度比例（0～1） */
+export const BODY_FADE_ALPHA = 0.3;
+/** 武將本體矩形相對 labelToFoot 的比例：本體由腳底往上到頭頂，頭頂與名牌之間留白，所以高度取 0.8 */
+export const GENERAL_BODY_HEIGHT_RATIO = 0.8;
+/** 本體半寬相對 labelToFoot 的比例（騎兵連馬較寬，寧可略大） */
+export const GENERAL_BODY_HALF_WIDTH_RATIO = 0.3;
+/** 部隊框往腳下讓開的最大位移相對 labelToFoot 的比例；超過就不移，改半透明，免得徽章離自己的兵太遠 */
+export const BODY_AVOID_MAX_SHIFT_RATIO = 0.75;
+
+/** 部隊框對武將本體的避讓結果：dy 為 Y 位移，faded 為 true 代表讓不開、改半透明 */
+export interface BodyAvoidResult {
+    dy: number;
+    faded: boolean;
+}
+
+/**
+ * 武將本體在圖層座標的矩形（PROG-2-10118）。footX／footY 是雙腳腳底中點，labelToFoot 是名牌到腳底的距離（設定值，
+ * 步兵主將與騎兵共用同一套換算，不寫死像素）。
+ */
+export function generalBodyRect(footX: number, footY: number, labelToFoot: number): LabelRect {
+    const halfH = labelToFoot * GENERAL_BODY_HEIGHT_RATIO / 2;
+    return { x: footX, y: footY + halfH, halfW: labelToFoot * GENERAL_BODY_HALF_WIDTH_RATIO, halfH };
+}
+
+/**
+ * 武將本體優先（PROG-2-10118）：部隊框與武將本體重疊時，先往下挪到武將腳下（逐塊本體往下找到不重疊的位置）；
+ * 挪動距離超過 maxShift 就維持原位、改標記半透明。不重疊回傳 {dy:0, faded:false}。
+ */
+export function bodyAvoidOffsetY(badge: LabelRect, bodies: readonly LabelRect[], maxShift: number, gap: number = BODY_AVOID_GAP): BodyAvoidResult {
+    const hit = (dy: number): LabelRect | null => {
+        for (const body of bodies) if (overlaps(badge, body, dy)) return body;
+        return null;
+    };
+    let dy = 0;
+    for (let i = 0; i < 8; i++) {
+        const body = hit(dy);
+        if (!body) return dy === 0 || Math.abs(dy) <= maxShift ? { dy, faded: false } : { dy: 0, faded: true };
+        dy = Math.min(dy, (body.y - body.halfH - gap) - (badge.y + badge.halfH));
+    }
+    return { dy: 0, faded: true };
+}
+
+/** BadgeAvoidSolver 的輸出（唯讀；有快取時多幀回傳同一份物件，呼叫端不可改動） */
+export interface BadgeAvoidResult {
+    /** 讓開武將本體的 Y 位移（未列出代表 0） */
+    bodyDy: ReadonlyMap<string, number>;
+    /** 讓不開本體、要半透明的部隊框 id */
+    bodyFaded: ReadonlySet<string>;
+    /** 部隊框彼此與名牌錯開的 Y 位移（未列出代表 0） */
+    targets: ReadonlyMap<string, number>;
+}
+
+/**
+ * 部隊框避讓求解器（PROG-2-10155）：把「先讓武將本體（10118）→ 再彼此／名牌錯開（9440）」包成一次呼叫，
+ * 輸入（名牌、本體、各框外框與優先序）與上一幀完全相同就直接沿用上一幀結果，不重算、不配置。
+ * 部隊站著不動時每幀輸入相同，所以平常幾乎不跑演算法；有任何數值改變就整個重算，結果與舊流程逐位相同。
+ * 注意：未命中快取時會照舊把「讓開本體後」的位移寫回 entries[i].rect.y（與舊行為一致）。
+ */
+export class BadgeAvoidSolver {
+    private prev: number[] = [];
+    private cur: number[] = [];
+    private prevIds: string[] = [];
+    private valid = false;
+    private readonly bodyDy = new Map<string, number>();
+    private readonly bodyFaded = new Set<string>();
+    private readonly result: { bodyDy: ReadonlyMap<string, number>; bodyFaded: ReadonlySet<string>; targets: ReadonlyMap<string, number> } = {
+        bodyDy: this.bodyDy, bodyFaded: this.bodyFaded, targets: new Map<string, number>(),
+    };
+    /** 累計命中／未命中次數（量測與測試用） */
+    public hits = 0;
+    public misses = 0;
+
+    /** 讓下一次 solve 一定重算（例如外部狀態改了但不在輸入裡） */
+    public invalidate(): void { this.valid = false; }
+
+    public solve(entries: StackBadgeEntry[], plates: readonly LabelRect[], bodies: readonly LabelRect[], maxShift: number): BadgeAvoidResult {
+        const cur = this.cur;
+        let n = 0;
+        cur[n++] = maxShift;
+        cur[n++] = plates.length;
+        for (const r of plates) { cur[n++] = r.x; cur[n++] = r.y; cur[n++] = r.halfW; cur[n++] = r.halfH; }
+        cur[n++] = bodies.length;
+        for (const r of bodies) { cur[n++] = r.x; cur[n++] = r.y; cur[n++] = r.halfW; cur[n++] = r.halfH; }
+        cur[n++] = entries.length;
+        for (const e of entries) { cur[n++] = e.rect.x; cur[n++] = e.rect.y; cur[n++] = e.rect.halfW; cur[n++] = e.rect.halfH; cur[n++] = e.priority; }
+        cur.length = n;
+        let same = this.valid && this.prev.length === n && this.prevIds.length === entries.length;
+        for (let i = 0; same && i < n; i += 1) if (cur[i] !== this.prev[i]) same = false;
+        for (let i = 0; same && i < entries.length; i += 1) if (entries[i].id !== this.prevIds[i]) same = false;
+        if (same) { this.hits += 1; return this.result; }
+        this.misses += 1;
+        // 交換緩衝：本幀簽章變成「上一幀」，舊陣列留給下一幀寫
+        this.cur = this.prev; this.prev = cur;
+        this.prevIds.length = entries.length;
+        for (let i = 0; i < entries.length; i += 1) this.prevIds[i] = entries[i].id;
+        this.valid = true;
+        this.bodyDy.clear();
+        this.bodyFaded.clear();
+        if (bodies.length > 0) {
+            for (const e of entries) {
+                const r = bodyAvoidOffsetY(e.rect, bodies, maxShift);
+                if (r.dy !== 0) { this.bodyDy.set(e.id, r.dy); e.rect.y += r.dy; }
+                if (r.faded) this.bodyFaded.add(e.id);
+            }
+        }
+        this.result.targets = stackBadgeOffsets(entries, plates);
+        return this.result;
+    }
+}

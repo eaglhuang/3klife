@@ -1,6 +1,9 @@
 <!-- doc_id: doc_spec_1242 -->
 # 家族子嗣與血統總規格書（分片索引） — 0 結論、1 既有規格地圖、2 家族成員五類、3 配偶、4 子嗣數量與時間
 
+> **11/28 選項二修訂（doc_spec_1495，PROG-2-10283）**：廢掉親生遺傳，只留傳承（賽馬娘式）：第 0 章「繼承三項」改為孩子一律靠傳承儀式（一生一次、兩位傳承者、帶到祖代）取得因子；外貌個性不遺傳；生子不再限配偶、不再是因子來源。詳見該書。
+
+
 > 這是 `家族子嗣與血統總規格書.md` 的「0–4」分片。完整索引見 `docs/遊戲規格文件/系統規格書/家族子嗣與血統總規格書.md`。
 
 # 家族子嗣與血統總規格書
@@ -98,6 +101,8 @@
 **納入名冊的入口（PROG-2-9582）**：配偶一律經共通 API `family.enrollSpouse` 入冊，客戶端只送來源（目前只有 `first-child`），不得帶武將數值（E103）。配偶本人由固定種子產生（同 slot 永遠同一人，首子系統配偶 slot＝`first-child`），幕府等級上限與重複由權威端判定；同來源重送冪等（`created=false`）。錯誤碼：E360 家族服務未就緒、E361 設定未載入、E362 配偶人數達上限、E363 未知來源。QA 快進：網址 `?qaFamily=spouse|nursing` 只呼叫共通 API（`family.enrollSpouse`、`occupancy.acquire`），實玩腳本 `playtest-online.js --family` 截圖驗收。
 
 ### 3.2 三種來源（全開，裁決 19）
+
+> **11/26 修訂：姻緣單一流程**（見分片 shard-d 第 16 章，PROG-2-10098）：下表「結緣好感納配偶」「媒人說親」兩列的「選 1 位直接入名冊」作廢，改為相親 → 提親 → 成婚 → 結緣；結緣母方必須是配偶。表內舊說法保留供對照。
 
 > 實作狀態（PROG-2-9583）：共通 API `family.enrollSpouse` 支援 source = bond／diplomatic／matchmaker（欄位 generalId／nationId／pick），`family.matchmakerOffer` 查本年候選；錯誤碼 E364 不符資格、E365 好感不足、E366 邦交不足、E367 該國聯姻額滿、E368 媒人未開放、E369 本年說親額滿。結緣好感取送禮好感與傭兵好感較高者；聯姻配偶為固定種子生成（slot `diplomatic:<勢力>:<序>`），成婚邦交 +20（`MARRIAGE_RELATION_GAIN`），母國由 id 反推（`spouseHomeNationOf`）；媒人每年（以遊戲年度計，未用完不保留，裁決 Q-SP3）最多 `matchmakerPerYear` 位，候選為固定種子三位附家世提示，`matchmakerPrice` 暫定 100 銀兩（待使用者裁決；單機尚無銀兩錢包，目前不扣款）。
 > 已接上（PROG-2-9591／9592）：家族銀兩 silver 幣別（wallet.spend／balance、存 familyState.silver、開局 startingSilver 600、媒人禮金與乳母費實扣，不足 E301，乳母費不足改回母乳）；他國仕官女將結緣成婚自動辭官移籍（Q-SP1，記 homeNationId）；與配偶母國開戰心情 −30（換算心智事件）／忠誠 −20 並以 OCC `homeWar` 擋該場出征（Q-SP2，宣戰與敵襲掛 GameSession.beginHomeWar，出征結算 endHomeWar）。

@@ -1,0 +1,521 @@
+{
+  "_comment": "戰場打擊感參數（PROG-2-10239 第一批、PROG-2-10243 第二批）。純表現層，不改結算。每區 enabled=false 即回到舊版行為。第一批：hitStop 命中頓格秒數（scope=pair 只停攻守雙方、all 停全場，minGapSec 限流）；cameraShake 輕/中/重三級（heavy/crit/ultimate 指定各命中種類用哪一級，null=不震）；floatPop 跳字彈出倍率（實際峰值＝樣式表 peakScale×倍率，爆擊約 1.3 倍後 0.12 秒內縮回）與位置偏移（偏被擊單位頭頂右上，不蓋身體）。第二批：flash 依命中種類覆寫閃白曲線（全白停幾格 holdFrames、退色 fadeSec、次方 fadePower）；knockback 擊退距離倍率（critMul／ultimateMul 為爆擊與奧義額外倍率）；ease 攻擊三段緩動（預備往後拉 windUp → 出手前衝 strike → 停頓 hold → 收招回位 recover，距離單位為畫面像素）與移動緩動（startEase 靜止起步、continueEase 行進中接續）；impactRing 命中衝擊環、glow 命中中心白熱閃光（1～2 幀量級）、sparks 飛濺火花（count 顆數、speedPx 初速、gravityPx 重力、lenPx 長度）、burstPalette 爆點色階暖白→橙→暗紅（衝擊環與火花共用）；爆點三層合起來主體約 0.25～0.35 秒；bladeTrail 舊刀光拖尾（預設關；刀光改由 attack-vfx.json 的 arcSlash 負責，已改為收尖月牙＋掃過動態）；afterimage 攻擊殘影（身後漸隱色塊）。緩動名稱可用：linear、quadIn/Out/InOut、sineIn/Out/InOut、cubicIn/Out/InOut、backOut。讀不到或欄位錯誤時逐項用程式預設。 PROG-2-10317 第三批：HitKind 新增 heavy（重擊）、guard（護盾擋下）各自的頓格、閃白、擊退倍率、衝擊環、輝光、火花；sparks.aim 讓火花往被打飛方向噴成扇形（coneDeg 半角、liftDeg 上抬、streakLenPx 沿打擊方向的收尖亮線）；deathFx 為死亡碎光（troop／general 兩組）與倒地後先停 holdSec 再淡出 fadeSec；floatPop.critTiltDeg 為暴擊字歪斜回正。缺欄位逐項用程式預設。",
+  "hitStop": {
+    "enabled": true,
+    "normalSec": 0.05,
+    "critSec": 0.08,
+    "ultimateSec": 0.12,
+    "maxSec": 0.2,
+    "scope": "pair",
+    "minGapSec": 0.35,
+    "ultimateWindowSec": 4,
+    "heavySec": 0.065,
+    "guardSec": 0.035
+  },
+  "cameraShake": {
+    "enabled": true,
+    "decayPower": 2,
+    "tiers": {
+      "light": {
+        "strength": 0.035,
+        "durationSec": 0.12,
+        "frequencyHz": 22
+      },
+      "medium": {
+        "strength": 0.07,
+        "durationSec": 0.18,
+        "frequencyHz": 20
+      },
+      "heavy": {
+        "strength": 0.12,
+        "durationSec": 0.28,
+        "frequencyHz": 17
+      }
+    },
+    "heavy": "light",
+    "crit": "medium",
+    "ultimate": "heavy"
+  },
+  "flash": {
+    "enabled": true,
+    "normal": {
+      "holdFrames": 2,
+      "fadeSec": 0.05,
+      "fadePower": 2
+    },
+    "crit": {
+      "holdFrames": 3,
+      "fadeSec": 0.08,
+      "fadePower": 2
+    },
+    "ultimate": {
+      "holdFrames": 4,
+      "fadeSec": 0.12,
+      "fadePower": 1.5
+    },
+    "heavy": {
+      "holdFrames": 3,
+      "fadeSec": 0.07,
+      "fadePower": 2
+    },
+    "guard": {
+      "holdFrames": 1,
+      "fadeSec": 0.04,
+      "fadePower": 2
+    }
+  },
+  "knockback": {
+    "enabled": true,
+    "ratioMul": 1,
+    "critMul": 1.4,
+    "ultimateMul": 2,
+    "heavyMul": 1.2,
+    "guardMul": 0.3
+  },
+  "ease": {
+    "enabled": true,
+    "attack": {
+      "windUpSec": 0.06,
+      "strikeSec": 0.07,
+      "holdSec": 0.04,
+      "recoverSec": 0.16,
+      "windUpPx": 5,
+      "forwardPx": 11,
+      "windUpEase": "sineOut",
+      "strikeEase": "cubicIn",
+      "recoverEase": "backOut"
+    },
+    "move": {
+      "startEase": "sineInOut",
+      "continueEase": "linear"
+    }
+  },
+  "impactRing": {
+    "enabled": true,
+    "maxActive": 8,
+    "normal": {
+      "radiusPx": 44,
+      "sec": 0.22,
+      "widthPx": 4,
+      "color": [
+        255,
+        238,
+        200
+      ],
+      "alpha": 0.8
+    },
+    "crit": {
+      "radiusPx": 72,
+      "sec": 0.3,
+      "widthPx": 6,
+      "color": [
+        255,
+        210,
+        90
+      ],
+      "alpha": 0.95
+    },
+    "ultimate": {
+      "radiusPx": 108,
+      "sec": 0.4,
+      "widthPx": 8,
+      "color": [
+        255,
+        150,
+        70
+      ],
+      "alpha": 1
+    },
+    "heavy": {
+      "radiusPx": 56,
+      "sec": 0.26,
+      "widthPx": 5,
+      "color": [
+        255,
+        220,
+        150
+      ],
+      "alpha": 0.9
+    },
+    "guard": {
+      "radiusPx": 30,
+      "sec": 0.16,
+      "widthPx": 3,
+      "color": [
+        190,
+        220,
+        255
+      ],
+      "alpha": 0.85
+    }
+  },
+  "glow": {
+    "enabled": true,
+    "maxActive": 8,
+    "normal": {
+      "radiusPx": 15,
+      "sec": 0.09,
+      "widthPx": 0,
+      "color": [
+        255,
+        250,
+        235
+      ],
+      "alpha": 0.9
+    },
+    "crit": {
+      "radiusPx": 21,
+      "sec": 0.14,
+      "widthPx": 0,
+      "color": [
+        255,
+        250,
+        230
+      ],
+      "alpha": 1
+    },
+    "ultimate": {
+      "radiusPx": 30,
+      "sec": 0.18,
+      "widthPx": 0,
+      "color": [
+        255,
+        245,
+        220
+      ],
+      "alpha": 1
+    },
+    "heavy": {
+      "radiusPx": 18,
+      "sec": 0.11,
+      "widthPx": 0,
+      "color": [
+        255,
+        250,
+        232
+      ],
+      "alpha": 1
+    },
+    "guard": {
+      "radiusPx": 11,
+      "sec": 0.07,
+      "widthPx": 0,
+      "color": [
+        215,
+        235,
+        255
+      ],
+      "alpha": 0.9
+    }
+  },
+  "sparks": {
+    "enabled": true,
+    "maxActive": 6,
+    "normal": {
+      "count": 6,
+      "speedPx": 150,
+      "gravityPx": 420,
+      "sec": 0.26,
+      "lenPx": 16,
+      "widthPx": 3.2,
+      "alpha": 0.95
+    },
+    "crit": {
+      "count": 9,
+      "speedPx": 200,
+      "gravityPx": 460,
+      "sec": 0.32,
+      "lenPx": 20,
+      "widthPx": 3.8,
+      "alpha": 1
+    },
+    "ultimate": {
+      "count": 10,
+      "speedPx": 260,
+      "gravityPx": 480,
+      "sec": 0.35,
+      "lenPx": 24,
+      "widthPx": 4.4,
+      "alpha": 1
+    },
+    "heavy": {
+      "count": 8,
+      "speedPx": 180,
+      "gravityPx": 440,
+      "sec": 0.3,
+      "lenPx": 18,
+      "widthPx": 3.5,
+      "alpha": 1
+    },
+    "guard": {
+      "count": 7,
+      "speedPx": 210,
+      "gravityPx": 260,
+      "sec": 0.2,
+      "lenPx": 12,
+      "widthPx": 2.2,
+      "alpha": 0.95
+    },
+    "aim": {
+      "enabled": true,
+      "coneDeg": 62,
+      "liftDeg": 18,
+      "streakLenPx": 34
+    }
+  },
+  "burstPalette": {
+    "white": [
+      255,
+      244,
+      220
+    ],
+    "orange": [
+      255,
+      150,
+      50
+    ],
+    "red": [
+      150,
+      36,
+      20
+    ]
+  },
+  "_castComment": "放招節奏（PROG-2-10317）。蓄力（0.4 秒）光環由大收束到施放者身上（gather*：起始半徑、線寬、顏色、透明度、匯聚光點數）→ 放招瞬間閃白星芒（flash*）＋外擴衝擊環（ring*）＋鏡頭震動（shake 等級見 cameraShake.tiers，null=不震）＋施放者頓格＋受影響單位反應（閃白 targetFlash、抖動 targetShakePx、後推 targetPushPx、頓格 targetHitStopSec；只有戰法有命中格資料時才播，最多 maxReactCells 格）。三種 profile：single 單體（收尖十字星芒＋朝前光束 streakLenPx、輕震）、area 範圍（多芒放射＋雙層外擴大環、中震）、support 輔助（柔和光暈＋往上飄的環、不震不頓、受影響單位不抖）。ult 為奧義額外演出，疊在 profile 之上：dim 暗幕（只壓暗背景與棋盤，單位保持明亮）、shockwave 衝擊波（多道錯開）、speedLines 速度線、slam 命中大字（招式名）。奧義立繪／漫畫分鏡先播完（戰場暫停）才進放招瞬間，所以不會與立繪特寫互蓋。maxActive＝同時播放的蓄力／爆發特效數上限（共用同一個加色節點，不新增繪製批次）。enabled=false 回到舊版（無光環、無爆發）。",
+  "cast": {
+    "enabled": true,
+    "maxActive": 6,
+    "maxReactCells": 6,
+    "profiles": {
+      "single": {
+        "gatherRadiusPx": 64,
+        "gatherWidthPx": 3,
+        "gatherColor": [
+          255,
+          226,
+          150
+        ],
+        "gatherAlpha": 0.9,
+        "motes": 8,
+        "flashRadiusPx": 30,
+        "flashSec": 0.14,
+        "flashColor": [
+          255,
+          250,
+          235
+        ],
+        "ringRadiusPx": 72,
+        "ringSec": 0.26,
+        "ringWidthPx": 5,
+        "streakLenPx": 170,
+        "rays": 4,
+        "shake": "light",
+        "casterHitStopSec": 0.06,
+        "targetHitStopSec": 0.05,
+        "targetFlash": true,
+        "targetShakePx": 5,
+        "targetPushPx": 4
+      },
+      "area": {
+        "gatherRadiusPx": 100,
+        "gatherWidthPx": 4,
+        "gatherColor": [
+          255,
+          150,
+          80
+        ],
+        "gatherAlpha": 0.9,
+        "motes": 12,
+        "flashRadiusPx": 40,
+        "flashSec": 0.18,
+        "flashColor": [
+          255,
+          240,
+          215
+        ],
+        "ringRadiusPx": 200,
+        "ringSec": 0.42,
+        "ringWidthPx": 8,
+        "streakLenPx": 0,
+        "rays": 12,
+        "shake": "medium",
+        "casterHitStopSec": 0.08,
+        "targetHitStopSec": 0.06,
+        "targetFlash": true,
+        "targetShakePx": 6,
+        "targetPushPx": 6
+      },
+      "support": {
+        "gatherRadiusPx": 70,
+        "gatherWidthPx": 3,
+        "gatherColor": [
+          150,
+          255,
+          190
+        ],
+        "gatherAlpha": 0.85,
+        "motes": 10,
+        "flashRadiusPx": 26,
+        "flashSec": 0.22,
+        "flashColor": [
+          225,
+          255,
+          235
+        ],
+        "ringRadiusPx": 96,
+        "ringSec": 0.5,
+        "ringWidthPx": 4,
+        "streakLenPx": 0,
+        "rays": 0,
+        "shake": null,
+        "casterHitStopSec": 0,
+        "targetHitStopSec": 0,
+        "targetFlash": false,
+        "targetShakePx": 0,
+        "targetPushPx": 0
+      }
+    },
+    "ult": {
+      "dim": {
+        "alpha": 0.42,
+        "inSec": 0.08,
+        "holdSec": 0.35,
+        "outSec": 0.4,
+        "color": [
+          4,
+          4,
+          16
+        ]
+      },
+      "shockwave": {
+        "radiusPx": 380,
+        "sec": 0.6,
+        "widthPx": 12,
+        "color": [
+          255,
+          190,
+          110
+        ],
+        "alpha": 1,
+        "count": 2,
+        "staggerSec": 0.12
+      },
+      "speedLines": {
+        "count": 18,
+        "innerPx": 70,
+        "lenPx": 260,
+        "widthPx": 3.5,
+        "sec": 0.5,
+        "color": [
+          255,
+          240,
+          210
+        ],
+        "alpha": 0.85
+      },
+      "slam": {
+        "fontPx": 110,
+        "startScale": 2.6,
+        "popSec": 0.14,
+        "holdSec": 0.45,
+        "fadeSec": 0.25,
+        "color": [
+          255,
+          226,
+          140
+        ],
+        "offsetYPx": -40
+      },
+      "shake": "heavy"
+    },
+    "ultRelease": {
+      "hitStopSec": 0.1,
+      "minHitStopSec": 0.08,
+      "maxHitStopSec": 0.12,
+      "shake": "light",
+      "flashSec": 0.08,
+      "flashAlpha": 0.5
+    }
+  },
+  "walkBob": {
+    "narrowMaxFrameWidthPx": 900,
+    "narrowScale": 1.45
+  },
+  "bladeTrail": {
+    "enabled": false,
+    "maxActive": 4,
+    "sec": 0.18,
+    "arcRadiusPx": 40,
+    "sweepDeg": 120,
+    "widthPx": 8,
+    "yOffsetPx": 26,
+    "color": [
+      255,
+      255,
+      255
+    ],
+    "alpha": 0.75
+  },
+  "afterimage": {
+    "enabled": true,
+    "maxActive": 4,
+    "count": 3,
+    "sec": 0.22,
+    "spacingPx": 14,
+    "widthPx": 16,
+    "heightPx": 40,
+    "yOffsetPx": 24,
+    "color": [
+      190,
+      225,
+      255
+    ],
+    "alpha": 0.32
+  },
+  "floatPop": {
+    "enabled": true,
+    "normalPeakMul": 0.85,
+    "heavyPeakMul": 0.7,
+    "critPeakMul": 0.65,
+    "popInMul": 0.55,
+    "normalOffsetXPx": 22,
+    "normalOffsetYPx": 30,
+    "critOffsetXPx": 44,
+    "critOffsetYPx": 46,
+    "critTiltDeg": 9,
+    "evictFadeSec": 0.16,
+    "anchorSlotCap": 5,
+    "anchorEvictFadeSec": 0.1,
+    "spreadEnabled": false,
+    "spreadStepYPx": 34,
+    "spreadStepXPx": 34,
+    "spreadMaxTries": 4,
+    "spreadMarginPx": 4
+  },
+  "deathFx": {
+    "enabled": true,
+    "maxActive": 6,
+    "holdSec": 0.9,
+    "fadeSec": 0.55,
+    "color": [
+      255,
+      236,
+      190
+    ],
+    "troop": {
+      "count": 7,
+      "riseSpeedPx": 70,
+      "spreadPx": 26,
+      "sec": 0.7,
+      "sizePx": 5,
+      "alpha": 0.9
+    },
+    "general": {
+      "count": 14,
+      "riseSpeedPx": 96,
+      "spreadPx": 44,
+      "sec": 0.95,
+      "sizePx": 7,
+      "alpha": 1
+    }
+  }
+}

@@ -49,7 +49,7 @@ export function createLongzhongGimmickSuite(): TestSuite {
         const t = resolveAcademyAction(s, { actionType: 'GIMMICK_INTERACT', selectedOptionId: 'CRAFT:WOODEN_OX' }, G);
         assert.equals(40, t.stats.lea);
         assert.equals(40, t.stats.pol);
-        assert.isTrue(t.chronicles.some((c) => c.title === '機巧工造'));
+        assert.isTrue(t.chronicles.some((c) => c.kind === 'LONGZHONG_CRAFT'));
         let threw = false;
         try { resolveAcademyAction(t, { actionType: 'GIMMICK_INTERACT', selectedOptionId: 'CRAFT:WOODEN_OX' }, G); } catch { threw = true; }
         assert.isTrue(threw);

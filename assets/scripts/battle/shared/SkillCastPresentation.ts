@@ -50,6 +50,8 @@ export interface SkillBannerItem {
   caster: string;
   /** 招式名（合併後會有多個，依施放順序） */
   names: string[];
+  /** 獨立橫幅（高光時刻）：不與招式名合併；佇列滿了直接丟掉（PROG-2-11159） */
+  standalone?: boolean;
 }
 
 /** 橫幅文字：「孫策　疾風突進」；合併時「孫策　疾風突進・火攻」；超過上限寫「等 N 招」。 */
@@ -78,20 +80,28 @@ export class SkillBannerQueue {
 
   public push(item: SkillBannerItem, now: number): SkillBannerPushResult {
     const incoming: SkillBannerItem = { side: item.side, caster: item.caster, names: [...item.names] };
+    if (item.standalone) incoming.standalone = true;
     const cur = this.current;
     if (!cur) { this.current = { item: incoming, startedAt: now }; return 'show'; }
-    if (cur.item.side === incoming.side && now - cur.startedAt <= this.mergeWindowSec && this.waiting.length === 0) {
+    if (incoming.standalone) {
+      if (this.waiting.length < this.maxWaiting) this.waiting.push(incoming);
+      return 'queued';
+    }
+    if (!cur.item.standalone && cur.item.side === incoming.side && now - cur.startedAt <= this.mergeWindowSec && this.waiting.length === 0) {
       cur.item.names.push(...incoming.names);
       cur.startedAt = now;
       return 'merged';
     }
-    const sameSide = [...this.waiting].reverse().find(w => w.side === incoming.side);
+    const sameSide = [...this.waiting].reverse().find(w => w.side === incoming.side && !w.standalone);
     if (this.waiting.length >= this.maxWaiting) {
-      (sameSide ?? this.waiting[this.waiting.length - 1]).names.push(...incoming.names);
+      const host = sameSide ?? [...this.waiting].reverse().find(w => !w.standalone);
+      // 排隊的全是獨立橫幅：招式名比高光重要，擠掉最後一條
+      if (!host) { this.waiting[this.waiting.length - 1] = incoming; return 'queued'; }
+      host.names.push(...incoming.names);
       return 'queued';
     }
     const last = this.waiting[this.waiting.length - 1];
-    if (last && last.side === incoming.side) { last.names.push(...incoming.names); return 'queued'; }
+    if (last && !last.standalone && last.side === incoming.side) { last.names.push(...incoming.names); return 'queued'; }
     this.waiting.push(incoming);
     return 'queued';
   }

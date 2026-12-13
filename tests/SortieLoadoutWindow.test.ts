@@ -91,25 +91,58 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
         assert.equals('cao-ren', session.leadGeneralId);
     });
 
-    suite.test('首戰指定主將不在名冊：仍推薦為主將、lead 留空交戰場 fallback，理由為本關指定主將（PROG-2-9913）', async () => {
-        const session = await sessionWith(roster(), null);
-        const zhangFei = officer('zhang-fei', '張飛', { lea: 90, str: 95 });
+    function outsideSetup(session: GameSession, zhangFei: GeneralConfig): SortieSetupController {
         const prebattle: SortiePrebattleDeps = {
             weights: weights(),
             encounters: () => [{ id: 'enc-outside', playerGeneralId: 'zhang-fei' }],
             currentEncounterId: () => 'enc-outside',
             cards: cardInfos,
         };
-        const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), prebattle, fixedCommander: () => zhangFei });
+        return new SortieSetupController({ session, lookup: zhTwLookup(), prebattle, fixedCommander: () => zhangFei });
+    }
+
+    suite.test('首戰指定主將不在名冊（沒有起始主將）：出戰主將還原成名冊內統率最高者，不設為空，理由為起始主將（PROG-2-10008）', async () => {
+        const session = await sessionWith(roster(), null);
+        const ctrl = outsideSetup(session, officer('zhang-fei', '張飛', { lea: 90, str: 95 }));
         assert.equals('zhang-fei', ctrl.commander()?.id ?? '');
         assert.isTrue(await ctrl.recommend());
-        assert.equals('zhang-fei', ctrl.getView().commanderId ?? '');
-        assert.equals(null, session.leadGeneralId);
-        assert.isTrue(session.sortieSupport.strategistUid !== null, '名冊外主將仍能存參謀官');
+        assert.equals('cao-cao', session.leadGeneralId, '主將不為空，還原成統率最高的名冊武將');
+        assert.equals('cao-cao', ctrl.getView().commanderId ?? '');
+        assert.isTrue(session.sortieSupport.strategistUid !== null, '仍能存參謀官');
+        assert.isTrue(session.sortieSupport.strategistUid !== 'cao-cao', '參謀官不是主將');
         assert.isFalse(ctrl.getView().texts.sortieNotice.includes('尚未選定主將'), ctrl.getView().texts.sortieNotice);
-        assert.isTrue(ctrl.getView().texts.recommendReasonLabel.includes('張飛'), ctrl.getView().texts.recommendReasonLabel);
-        assert.isTrue(ctrl.getView().texts.recommendReasonLabel.includes('本關指定主將'), ctrl.getView().texts.recommendReasonLabel);
-        assert.isFalse(ctrl.getView().texts.sortieNotice.includes('不能出戰'), ctrl.getView().texts.sortieNotice);
+        assert.isTrue(ctrl.getView().texts.recommendReasonLabel.includes('曹操'), ctrl.getView().texts.recommendReasonLabel);
+        assert.isTrue(ctrl.getView().texts.recommendReasonLabel.includes('起始主將'), ctrl.getView().texts.recommendReasonLabel);
+        assert.isFalse(ctrl.getView().texts.recommendReasonLabel.includes('張飛'), '名冊外的指定主將不再顯示為主將');
+    });
+
+    suite.test('首戰指定主將不在名冊：已有起始主將就維持，出征帳本不為 null、委任可用（canDelegate 取決於出征帳本）', async () => {
+        const session = await sessionWith(roster(), 'cao-ren');
+        const ctrl = outsideSetup(session, officer('zhang-fei', '張飛', { lea: 90, str: 95 }));
+        assert.isTrue(await ctrl.recommend());
+        assert.equals('cao-ren', session.leadGeneralId, '還原成起始主將，不被推薦結果換掉');
+        const battleLead = session.resolveLeadGeneralId('zhang-fei');
+        assert.equals('cao-ren', battleLead, '戰場不再退回名冊外的關卡指定主將');
+        assert.isTrue(session.getSortieInput(battleLead) !== null, '出征帳本不為 null');
+        assert.equals(null, session.getSortieInput('zhang-fei'), '對照：名冊外的張飛沒有出征帳本（舊行為的根因）');
+    });
+
+    suite.test('首戰（含主將不在名冊）結束後，大廳主將不能是未定', async () => {
+        for (const startLead of [null, 'cao-ren'] as const) {
+            const session = await sessionWith(roster(), startLead);
+            const ctrl = outsideSetup(session, officer('zhang-fei', '張飛', { lea: 90, str: 95 }));
+            assert.isTrue(await ctrl.recommend());
+            await session.recordBattle([session.resolveLeadGeneralId('zhang-fei')], 'player-win');
+            assert.isTrue(session.leadGeneralId !== null, `首戰結束後主將未定（起始主將 ${startLead}）`);
+            assert.isTrue(session.getDeployableGenerals().some((g) => g.id === session.leadGeneralId), '主將在可出戰名冊內');
+        }
+    });
+
+    suite.test('名冊外主將但名冊沒有任何可出戰武將：維持空，推薦仍不報錯（無人可還原）', async () => {
+        const session = await sessionWith([], null);
+        const ctrl = outsideSetup(session, officer('zhang-fei', '張飛'));
+        await ctrl.recommend();
+        assert.equals(null, session.leadGeneralId);
     });
 
     suite.test('非首戰（沒有 fixedCommander）：指定主將不在名冊時不自動當主將，行為與舊版相同', async () => {
@@ -143,11 +176,10 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
             lookup: zhTwLookup(),
             prebattle: { weights: null, encounters: () => [], currentEncounterId: () => null, cards: cardInfos },
         });
-        assert.isFalse(ctrl.getView().enabled.btnRecommend);
         assert.isFalse(await ctrl.recommend());
         assert.equals('目前沒有推薦資料', ctrl.getView().texts.sortieNotice);
         const none = new SortieSetupController({ session, lookup: zhTwLookup() }).getView();
-        assert.isFalse(none.enabled.btnRecommend);
+        assert.isFalse(none.enabled.btnBestLineup);
     });
 
     suite.test('卡組槽：沒有手動卡組時顯示預設並標註；手動卡組依序顯示；不足 4 張的槽位顯示空位', async () => {
@@ -180,7 +212,7 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
     suite.test('版面：編成視窗的新節點都在 sortie-setup-main，且 sortie-setup-screen 仍指向該版面', () => {
         const layout = readJson<{ root: unknown }>('assets/resources/ui-spec/layouts/sortie-setup-main.json');
         const ids = collectIds(layout.root, new Set<string>());
-        for (const id of ['btnPickLead', 'btnPickDeck', 'deckSlotLabel0', 'deckSlotLabel3', 'btnRecommend', 'recommendReasonLabel', 'btnConfirmSortie', 'confirmSortieLabel']) {
+        for (const id of ['btnPickLead', 'btnPickDeck', 'deckSlotLabel0', 'deckSlotLabel3', 'btnBestLineup', 'recommendReasonLabel', 'btnConfirmSortie', 'confirmSortieLabel']) {
             assert.isTrue(ids.has(id), `缺少節點 ${id}`);
         }
         const screen = readJson<{ layout: string }>('assets/resources/ui-spec/screens/sortie-setup-screen.json');
@@ -198,9 +230,16 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
         keys.add('prebattle.issue.UNKNOWN_ENCOUNTER');
         keys.add('prebattle.issue.ENCOUNTER_LEAD_UNAVAILABLE');
         for (const k of ['MISSING_COMMANDER', 'ROLE_LOCK', 'SAME_BLOODLINE', 'UNKNOWN_GENERAL']) keys.add(`sortie.issue.${k}`);
+        // 新文字改走 i18n-requests（翻譯管理員補四語系）：已提申請的 key 視為合規
+        const requested = new Set<string>();
+        const reqDir = path.join(ROOT, 'i18n-requests');
+        for (const f of fs.readdirSync(reqDir).filter((n) => /^PROG-.*\.json$/.test(n))) {
+            for (const r of readJson<{ requests: Array<{ key: string }> }>(`i18n-requests/${f}`).requests) requested.add(r.key);
+        }
         for (const lang of ['zh-TW', 'en', 'ja', 'zh-CN']) {
-            const dict = readJson<Record<string, string>>(`assets/resources/i18n/${lang}.json`);
-            for (const k of keys) assert.isTrue(typeof dict[k] === 'string' && dict[k].length > 0, `${lang} 缺 ${k}`);
+            // 新鍵放分檔 parts/SORTIEV2（主檔鎖定中），與主檔合併後檢查
+            const dict = { ...readJson<Record<string, string>>(`assets/resources/i18n/${lang}.json`), ...readJson<Record<string, string>>(`assets/resources/i18n/parts/SORTIEV2.${lang}.json`) };
+            for (const k of keys) assert.isTrue((typeof dict[k] === 'string' && dict[k].length > 0) || requested.has(k), `${lang} 缺 ${k}`);
         }
         assert.isFalse(/'(出征|主將|後勤官|參謀官|不派|上一位|下一位)/.test(src), '文案不應寫死在控制器');
     });

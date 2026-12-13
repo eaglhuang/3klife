@@ -6,65 +6,49 @@
   "slots": {
     "settings.mask": {
       "kind": "color",
-      "color": "colorBlack",
-      "alpha": 150
+      "color": "#000000",
+      "alpha": 160
     },
     "settings.card.bg": {
       "kind": "color",
-      "color": "background",
+      "color": "#160F09",
       "alpha": 240,
-      "spriteType": "sliced",
-      "border": [8, 8, 8, 8]
+      "cornerRadius": 12,
+      "borderColor": "#8A6A2F",
+      "borderWidth": 2,
+      "_doc": "PROG-2-10290：深漆底＋銅邊，同戰場按鈕、智謀膠囊的語彙"
     },
     "settings.header.bg": {
       "kind": "color",
-      "color": "surface",
-      "alpha": 255
-    },
-    "settings.btn.toggle": {
-      "kind": "button-skin",
-      "normal": "sprites/ui_families/common/paper_utility/btn_primary_normal",
-      "pressed": "sprites/ui_families/common/paper_utility/btn_primary_pressed",
-      "disabled": "sprites/ui_families/common/paper_utility/btn_primary_disabled",
-      "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
-      "allowAutoAtlas": true
-    },
-    "settings.btn.danger": {
-      "kind": "button-skin",
-      "normal": "sprites/ui_families/common/paper_utility/btn_primary_normal",
-      "pressed": "sprites/ui_families/common/paper_utility/btn_primary_pressed",
-      "disabled": "sprites/ui_families/common/paper_utility/btn_primary_disabled",
-      "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
-      "allowAutoAtlas": true
-    },
-    "settings.btn.primary": {
-      "kind": "button-skin",
-      "normal": "sprites/ui_families/common/equipment/btn_primary_normal",
-      "pressed": "sprites/ui_families/common/equipment/btn_primary_pressed",
-      "disabled": "sprites/ui_families/common/equipment/btn_primary_disabled",
-      "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
-      "allowAutoAtlas": true
+      "color": "#241C16",
+      "alpha": 255,
+      "cornerRadii": [
+        12,
+        12,
+        0,
+        0
+      ],
+      "_doc": "標題列比卡片亮一階，上兩角跟卡片圓角"
     },
     "settings.label.title": {
       "kind": "label-style",
-      "font": "fonts/newsreader/newsreader",
-      "fontSize": 24,
-      "lineHeight": 30,
-      "color": "secondaryLight",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#FFD65A",
       "isBold": true,
-      "overflow": "CLAMP",
+      "overflow": "SHRINK",
       "horizontalAlign": "CENTER",
-      "verticalAlign": "CENTER"
+      "verticalAlign": "CENTER",
+      "outlineColor": "#1E1208",
+      "outlineWidth": 3
     },
     "settings.label.btn": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 20,
-      "lineHeight": 24,
-      "color": "background",
+      "fontSize": 22,
+      "lineHeight": 26,
+      "color": "#F2E6C8",
       "isBold": true,
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",

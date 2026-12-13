@@ -1,13 +1,14 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { ascensionOf, awardBattleFame, type BattleAscendedEvent } from "../runtime/BattleAscensionRuntime";
 import { BattleFameSource } from "../shared/InBattleAscension";
-import { generalRankForFame } from "../../core/systems/GeneralRankProgress";
+import { GENERAL_RANK_MAX, generalRankForFame } from "../../core/systems/GeneralRankProgress";
 import { troopCapturedLine } from "../../core/systems/NumericalScriptLines";
 import type { GeneralCaptureRecord } from "../../shared/GeneralCaptureContract";
 import { resolveAiDeployPreference, deployPreferenceForTroops } from '../../core/systems/AiDeployTroopPick';
 import {
   EVENT_NAMES,
   Faction,
+  StatusEffect,
   GAME_CONFIG,
   TerrainType,
   TroopType,
@@ -20,29 +21,34 @@ import type { AiDifficultyEntry, AiIqLevel } from "../../core/systems/AiDifficul
 import { aiShouldUseUltimate, raiseIqToFloor, type AiUltimateRules } from '../../core/systems/AiUltimateDecision';
 import { aiUltimateFamilyPermits } from '../../core/systems/AiUltimateFamilyRule';
 import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
-import { TroopUnit } from "../../core/models/TroopUnit";
+import { TroopUnit, type TroopStats } from "../../core/models/TroopUnit";
 import { BattleUnitSpawner, type TroopDataTable } from '../runtime/BattleUnitSpawner';
 import { applySoloBreachAtTurnStart } from '../runtime/BattleSoloBreach';
 import { BattleState, TerrainGrid } from "../models/BattleState";
 import type { BattleResult } from "../BattleTypes";
 import { detectWeatherTransition, validateWeatherSchedule, weatherForTurn, type WeatherScheduleEntry } from "../../core/systems/WeatherSchedule";
-import { WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
+import { WEATHER_ITEM_DURATION_TURNS, WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
 import { EnemyAI, AI_USABLE_TYPES } from "./EnemyAI";
+import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
+import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
 import { BattleFlowStateMachine } from './BattleFlowStateMachine';
 import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchestrator';
 import { executeBattleCombatPhase } from '../runtime/phases/BattleCombatPhase';
 import { executeBattleAutoMovePhase } from '../runtime/phases/BattleAutoMovePhase';
 import { executeBattleEnemyDeployPhase } from '../runtime/phases/BattleEnemyDeployPhase';
+import { battleTr } from '../../core/managers/BattleTr';
 import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecialResolvePhase';
 import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
 import { desertVitalityDrain } from '../../core/systems/DesertVitality';
-import { combatRelationsBetween, type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
+import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
+import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
+import { applyMoraleFloor } from '../shared/Morale';
+import { isSummonExpired, pickSummonCell, summonAiValue, summonExpireTurn, type SummonSpec } from '../shared/SummonRule';
 import { detectRelationEvents, RelationEventLedger, type RelationEventHit } from '../../core/systems/RelationEvents';
-import type { HistoricalRelation } from '../../core/systems/KinRelation';
 import { BattleCombatResolver } from '../runtime/BattleCombatResolver';
 import { BattleGeneralDuelFlow } from '../runtime/BattleGeneralDuelFlow';
 import { BattleTileBuffLifecycleManager, DEFAULT_BATTLE_TILE_BUFF_CONFIG, type BattleTileBuffConfig } from '../runtime/BattleTileBuffLifecycleManager';
@@ -59,6 +65,7 @@ import { RETREAT_BASE_RISK, resolveRetreat, retreatNextStep, type RetreatResolut
 import { retreatRiskOf } from '../../core/systems/RetreatRisk';
 import { aptitudeDialogueLine } from '../../core/systems/AptitudeDialogue';
 import { battleAptitudeProfileOf, terrainGradeOf, weatherGradeOf } from '../../core/systems/BattleAptitude';
+import { qaVitalityAfterSet } from '../../core/systems/VitalityBattleGate';
 import type { VitalityBand } from '../../core/systems/VitalityBattleGate';
 import type { TigerTallySkillCarrier, TigerTallyTacticRequestOptions } from '../skills/adapters/TigerTallyTacticAdapter';
 import { rollLoyaltyRefusal } from '../../core/systems/TigerTallyLoyalty';
@@ -67,19 +74,24 @@ import { resolveTallyDeployMod, toTallyCommander, TallyCommanderInfo } from '../
 import { resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
 import { buildTallyCardCatalog, type TallyDeployRef } from '../../core/config/TallyCardCatalog';
 import { buildAiTallyPool, allocateAiTallies } from '../../core/systems/AiTallyPool';
+import { nativeTallyTacticOf } from '../../core/systems/EnemyNativeTally';
 import { starStatMultiplier, tallyBattleOutcome } from '../../core/systems/TigerTallyStar';
 import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBonus';
 import { applyTallyPassive } from '../shared/TallyPassive';
-import { describeActiveTallySets } from '../../core/systems/TigerTallySetBonus';
+import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
+import { SupportCooldownTracker, resolveSupportActiveSkill, pickMostInjuredAllyId, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
 import {
   BattleSkillTargetMode,
   SkillSourceType,
   buildIdMap,
   type CanonicalTacticDefinition,
+  type BattleSkillRequest,
   type JsonListEnvelope,
   type SkillExecutionResult,
 } from '../../shared/SkillRuntimeContract';
+import type { BattleSkillExecutionContext } from '../skills/BattleSkillResolver';
 import {
   applyDeploy,
   checkDeploy,
@@ -100,7 +112,9 @@ import {
   type SortieDeployBlockReason,
   type SortieState,
   type SortieSummary,
+  applyFreeDeploy,
 } from '../../core/systems/SortieDeploy';
+import { tallyTierOfQuality } from '../../core/systems/TallyCardStyle';
 import {
   delegateAiIqOf,
   delegatePickDeploy,
@@ -109,7 +123,10 @@ import {
   type DelegateQuality,
   type DelegateSituation,
 } from '../../core/systems/DelegateAi';
-import { pickDelegateLaneSmart, pickDelegateSkillTarget, shouldDelegateGeneralSortie } from '../../core/systems/DelegateTactics';
+import {
+  DEFAULT_DELEGATE_SORTIE, DELEGATE_SORTIE_CONFIG_PATH, parseDelegateSortieConfig, pickDelegateLaneSmart, pickDelegateSkillTarget,
+  shouldDelegateSortieNow, type DelegateSortieConfig, type DelegateTroopHp,
+} from '../../core/systems/DelegateTactics';
 import { FormulaSystem } from '../../core/systems/FormulaSystem';
 import { buildEnemyTacticCandidates } from '../shared/EnemyTacticCandidates';
 import { fillTacticNumbers, type TacticMetrics } from '../shared/EnemyTacticNumbers';
@@ -120,10 +137,14 @@ import { burnStamina, staminaPool, willOf } from '../../core/systems/StaminaBurn
 import { advanceWisdomMeter, applyWisdomSurge } from '../shared/WisdomMeter';
 import { pickLowestHpEnemy, pickSupportLowAlly, pickEnemyCluster, type AimUnit } from '../shared/AiCadenceTargeting';
 import { estimateTacticDamage, estimateTacticHitCount } from '../shared/TacticDamageEstimate';
+import { previewSkillDamage, type SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 import type { TacticAiSituation } from '../shared/TacticAiRules';
 import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/EnemyTacticBoard';
+import { hasPendingPlayerActions } from './PendingPlayerActions';
 import { resolveEnemyInitialDeployment, type EnemyInitialDeploymentEntry } from '../shared/EnemyInitialDeployment';
 import { DEFAULT_TIME_UP_JUDGEMENT, isTimeUpRule, parseTimeUpJudgementConfig, type TimeUpJudgementConfig, type TimeUpRule } from "../../core/systems/TimeUpJudgement";
+import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes, pickLaneByScore, type AllyLaneFacts, type AllyPersona, type AllyAidRef } from "../../core/systems/diplomacy/AllyAidArrival";
+import type { AidAllyStatus } from "../../core/systems/diplomacy/AllyAidFlow";
 import { DEFAULT_DEFENSE_BATTLE, defenseReinforceAllowance, parseDefenseBattleConfig, type DefenseBattleConfig } from "../../core/systems/DefenseBattle";
 
 /**
@@ -198,11 +219,20 @@ export class BattleController {
   public tallyInfoOf: (tallyId: string) => { star: number; templateId: string; sourceTemplateId?: string | null; infusionLevel?: number } | null = () => null;
   /** 史實配對表（KIN-02）；合攻判定讀它，未設定時不觸發史實合攻（PROG-2-1065） */
   public historicalPairs: HistoricalPairTable | null = null;
+  /** 動態人際關係快照（結義＝DYNAMIC_SWORN、共鬥＝COMRADE）；由場景載入時注入 session.dynamicRelations.snapshot()，預設空（PROG-2-10204） */
+  public dynamicRelations: ReadonlyArray<KinPairLike> = [];
+  /** 本場出戰名單的武將 id（義兄弟同陣士氣用）；場景注入，預設空，部署時另會併入主將與場上已有部隊的來源武將 */
+  public sortieLineupIds: ReadonlyArray<string> = [];
   /** 本場出陣過的虎符 id（PROG-2-0573：戰後依此結算戰鬥經驗） */
   private readonly _deployedTallyIds = new Set<string>();
+  /** 敵將天生虎符（兵種（虎符）系統規則 7）：本場只帶一張，綁在該兵種第一次出兵的部隊上 */
+  private enemyNativeTally: { tacticId: string; troopType: TroopType; unitName: string; bound: boolean } | null = null;
   /** 出征軍勢 / 糧草帳本；null = 舊版 demo 戰鬥（不扣軍勢） */
   private sortie: SortieState | null = null;
   private previewSortie = false;
+  /** 守城保底步兵券（PROG-2-10023）：本場剩餘張數；已發過就不再發（每場一次） */
+  private defenseGuardCharge = 0;
+  private defenseGuardGranted = false;
   /** 委任 AI 品質（PROG-2-0908）；null 為未開委任 */
   private delegateQuality: DelegateQuality | null = null;
 
@@ -210,7 +240,8 @@ export class BattleController {
   private readonly combatResolver = new BattleCombatResolver({
     state: this.state,
     turnManager: this.turnManager,
-    relationsBetween: (attackerId, helperId) => this.relationsBetweenUnits(attackerId, helperId),
+    kinLevelBetween: (unitIdA, unitIdB) => this.kinLevelBetweenUnits(unitIdA, unitIdB),
+    refreshKinAura: () => this.refreshKinAura(),
     getUltimateSpecialRule: (ultimateId) => findUltimateSpecialRule(ultimateId),
     isTroopCounterTacticsEnabled: () => GAME_CONFIG.troopCounterTacticsEnabled && !this._tutorialBattle,
     onTroopDefeated: (defeated) => this.awardTroopDefeatFame(defeated.unitId, defeated.faction),
@@ -248,9 +279,33 @@ export class BattleController {
       getAncestorSignatureSkillId: (ancestorTemplateId) => findAncestorSignatureSkillId(ancestorTemplateId),
       isUnitActionBlocked: (unitId) => this.turnManager.isUnitActionBlockedThisTurn(unitId),
       getUnitSourceGeneralId: (unitId) => this.sourceTemplateOfUnit(unitId),
+      spawnSummon: (faction, spec, lane, depth, casterUnitId) => this.spawnSummonUnit(faction, spec, lane, depth, casterUnitId),
     },
     this.skillSourceTranslator,
   );
+
+  /**
+   * 生成召喚物（PROG-2-10253，doc_spec_1359）：以民兵規格（攻防 40%）建立一隊小兵，標記施放者與到期回合，
+   * 生成當回合不可行動；固定出生路，之後走既有「同路正面交戰」流程，不換路。
+   */
+  private spawnSummonUnit(faction: Faction, spec: SummonSpec, lane: number, depth: number, casterUnitId: string | null): TroopUnit | null {
+    const unit = this.unitSpawner.spawnUnit(spec.troop as TroopType, faction, lane, depth, undefined, { militia: true });
+    const turn = services().battle.getSnapshot().turn;
+    unit.summonedBy = casterUnitId ?? faction;
+    unit.summonExpireTurn = summonExpireTurn(turn, spec.durationTurns);
+    this.turnManager.markUnitActionBlocked(unit.id);
+    return unit;
+  }
+
+  /** 到期的召喚物離場（回合開始時呼叫）：不算陣亡、不給 SP、不計擊殺；走 UnitDied 讓畫面淡出 */
+  private expireSummons(turn: number): void {
+    const svc = services();
+    for (const unit of Array.from(this.state.units.values())) {
+      if (unit.summonedBy === null || !isSummonExpired(unit.summonExpireTurn, turn)) continue;
+      unit.currentHp = 0;
+      this.combatResolver.onUnitKilled(unit, null, svc);
+    }
+  }
 
   /** 我方每回合可部署幾隊（教學戰較少；戰敗敗因診斷用，PROG-2-9712） */
   public get playerDeployLimitPerTurn(): number {
@@ -310,6 +365,11 @@ export class BattleController {
   ): void {
     this.state.reset(playerGeneral, enemyGeneral, terrainGrid, weather, battleTactic);
     this.leakHintedLanes.clear();
+    // 盟軍援軍：開戰清空，需要時在 initBattle 之後呼叫 configureAllyAid
+    this.allyAid = null;
+    this.allyAidArrived = false;
+    this.allyAidUnits = [];
+    this.allyAidLanes = [];
     this.state.aiDifficulty = aiDifficulty;
     this.state.aiDuelAcceptThreshold = null;
     this.state.aiSpGainModifier = 1;
@@ -327,15 +387,21 @@ export class BattleController {
     this.enemyAi.deployPreference = resolveAiDeployPreference(enemyGeneral.aiDeployPreference, battleTactic);
     this.enemyAi.iq = null;
     this.enemyAi.tallyTroopTypes = [];
+    this.enemyNativeTally = null;
     this.flowStateMachine.reset();
     this.flowStateMachine.startBattle();
     this.turnManager.resetForBattle();
+    this.supportCooldowns.reset();
+    this.supportActiveDefs.clear();
     this.tileBuffLifecycleManager.resetForBattle();
     this.unitSpawner.resetForBattle();
     this.pendingAdvanceTurnResult = null;
     this.pendingEnemyTurnResult = null;
+    services().event.emit(EVENT_NAMES.EnemyIntentChanged, null);
     this.sortie = null;
     this.previewSortie = false;
+    this.defenseGuardCharge = 0;
+    this.defenseGuardGranted = false;
     services().buff.clearAll(); // 清除上一場的狀態效果
     services().battle.beginBattle();
     this.applyTutorialRules();
@@ -378,9 +444,21 @@ export class BattleController {
    * 虎符部隊（TRP-13）：部隊記下虎符與主將，適性乘數每次結算時依當下格子的地形算。
    * 虎符目錄查不到或沒有適性資料時，乘數恆為 1。
    */
-  /** 合攻判定用：兩個部隊背後武將的史實關係（PROG-2-1065）；敵軍與無虎符部隊沒有來源武將，回傳空陣列 */
-  public relationsBetweenUnits(attackerId: string, helperId: string): HistoricalRelation[] {
-    return combatRelationsBetween(this.historicalPairs, this.sourceTemplateOfUnit(attackerId), this.sourceTemplateOfUnit(helperId));
+  /** 兩個部隊背後武將的羈絆等級（doc_spec_1358）：史實與動態並存取最高；敵軍與無虎符部隊沒有來源武將，回傳 NONE */
+  public kinLevelBetweenUnits(unitIdA: string, unitIdB: string): KinLevel {
+    // 羈絆（尤其動態關係）屬於玩家的武將；敵軍部隊不吃這張表
+    if (this.state.units.get(unitIdA)?.faction !== Faction.Player) return 'NONE';
+    return kinLevelBetween(this.historicalPairs, this.dynamicRelations, this.sourceTemplateOfUnit(unitIdA), this.sourceTemplateOfUnit(unitIdB));
+  }
+
+  /**
+   * 重算「兄弟齊心」光環旗標（doc_spec_1358 §2.2 ②）：身邊切比雪夫距離 ≤ 3 格有我方義兄弟部隊者，攻防 +25%、暴擊 +15%。
+   * 旗標是布林，同名只算一次；只寫旗標、不配置新物件，部署／回合開始／每次出手前才重算。
+   */
+  public refreshKinAura(): void {
+    const units = Array.from(this.state.units.values());
+    const carriers = kinAuraUnitIds(units.filter((u) => u.faction === Faction.Player), (a, b) => this.kinLevelBetweenUnits(a, b));
+    for (const unit of units) unit.kinAura = carriers.has(unit.id);
   }
 
   /** 本場戰役已觸發的關係事件（KIN-08 戰場端，PROG-2-1420）；預設一場一份，場景可綁定 session 帳本以存檔（PROG-2-1415） */
@@ -426,6 +504,26 @@ export class BattleController {
     return tallyId ? (this.tallyInfoOf(tallyId)?.sourceTemplateId ?? null) : null;
   }
 
+  /**
+   * 義兄弟同陣士氣（動態關係規格 §3.1，PROG-2-10204）：部隊的來源武將與出戰名單內另一位武將互為義兄弟時，
+   * 部署時士氣至少 +20（走 Morale 士氣下限：不疊加、整場常駐不衰減）。出戰名單 = 場景注入名單 ∪ 我方主將 ∪ 場上我方部隊的來源武將。
+   */
+  private applySwornDeployMorale(unit: TroopUnit): void {
+    const source = this.sourceTemplateOfUnit(unit.id);
+    if (!source) return;
+    const lineup = new Set<string>(this.sortieLineupIds);
+    const commander = this.state.getGeneral(Faction.Player);
+    if (commander) lineup.add(commander.id);
+    for (const other of this.state.units.values()) {
+      if (other.faction !== Faction.Player || other.id === unit.id) continue;
+      const otherSource = this.sourceTemplateOfUnit(other.id);
+      if (otherSource) lineup.add(otherSource);
+    }
+    if (hasSwornBrotherInLineup(this.historicalPairs, this.dynamicRelations, source, lineup)) {
+      applyMoraleFloor(unit, SWORN_DEPLOY_MORALE);
+    }
+  }
+
   private bindTallyAffinity(unit: TroopUnit, ref: TallyDeployRef): void {
     const profile = buildTallyCardCatalog().get(resolveTallyTemplateId(ref.templateId))?.affinity ?? null;
     const general = this.state.getGeneral(Faction.Player);
@@ -450,6 +548,15 @@ export class BattleController {
       if (unit.faction === Faction.Player && unit.tallyTemplateId && unit.currentHp > 0) ids.push(unit.tallyTemplateId);
     }
     return describeActiveTallySets(ids);
+  }
+
+  /** 成立中的 Set 羈絆之成員 id（卡面「套裝羈絆」小標用，PROG-2-10583） */
+  public get activePlayerTallySetMemberIds(): string[] {
+    const ids: string[] = [];
+    for (const unit of this.state.units.values()) {
+      if (unit.faction === Faction.Player && unit.tallyTemplateId && unit.currentHp > 0) ids.push(unit.tallyTemplateId);
+    }
+    return getActiveTallySets(ids).flatMap((def) => [...def.memberTroopIds]);
   }
 
   /** 本場出陣過的虎符 id，戰後結算戰鬥經驗用 */
@@ -485,9 +592,14 @@ export class BattleController {
       return { ok: false, unit: null, reason: "occupied" };
     }
 
+    // 帶虎符照品階扣兵、糧與精銳照兵種；不夠扣時不自動降級，由 UI 改成不帶 tally 呼叫（裁決 2026-12-08）
+    const request = { troopType: type, militia: options.militia, tallyTier: options.tally ? tallyTierOfQuality(options.tally.quality) ?? 'R' : null };
     if (this.sortie) {
       this.syncSortieWithField();
-      const check = checkDeploy(this.sortie, { troopType: type, militia: options.militia });
+      const check = checkDeploy(this.sortie, request);
+      if (!check.ok && this.canUseDefenseGuardDeploy(type, options.militia, check.reasons)) {
+        return this.deployDefenseGuardInfantry(lane, unitName);
+      }
       if (!check.ok) {
         const reasons = check.reasons.map((reason) => SORTIE_BLOCK_TO_FAIL_REASON[reason]);
         const suggestion = suggestLowCostDeploy(this.sortie, type, DEPLOY_SUGGESTION_CANDIDATES);
@@ -499,7 +611,11 @@ export class BattleController {
     // 部隊帶上主將的因子資料（genes 已由 buildBattleConfig 展開進戰場武將），供因子戰法與地形規則讀取
     unit.factorGenes = this.state.getGeneral(Faction.Player)?.genes ?? [];
     unit.factorEffects = factorBattleEffectsOf(unit.factorGenes, this.factorEffectMap);
-    if (options.tally) this.bindTallyAffinity(unit, options.tally);
+    if (options.tally) {
+      this.bindTallyAffinity(unit, options.tally);
+      this.applySwornDeployMorale(unit);
+      this.refreshKinAura();
+    }
     this.turnManager.notePlayerDeployment();
     this.turnManager.markUnitDeployed(unit.id);
     this.checkBattleRelationEvents();
@@ -508,10 +624,46 @@ export class BattleController {
       const tallyTag = options.tally
         ? { cardUid: options.tally.cardUid, name: buildTallyCardCatalog().get(resolveTallyTemplateId(options.tally.templateId))?.unitName ?? options.tally.templateId }
         : undefined;
-      const applied = applyDeploy(this.sortie, unit.id, { troopType: type, militia: options.militia }, tallyTag);
+      const applied = applyDeploy(this.sortie, unit.id, request, tallyTag);
       this.sortie = applied.state;
       services().battle.spendFood(applied.check.cost.foodCost);
     }
+    return { ok: true, unit };
+  }
+
+  /** 守城保底步兵券還在嗎（測試與 UI 讀取） */
+  public get hasDefenseGuardInfantry(): boolean { return this.defenseGuardCharge > 0; }
+
+  /**
+   * 守城保底兵（PROG-2-10023，使用者 11/25 裁決）：進入部署階段時呼叫一次。
+   * 玩家守城、有出征帳本，而且五種兵種卡一張都部署不了（沒軍勢或糧草不足）才發一張保底步兵券；
+   * 已有可部署的卡、非守城、已發過都不發。券只免這一隊的軍勢與糧草，其他規則照舊。回傳是否發了。
+   */
+  public grantDefenseGuardInfantry(): boolean {
+    if (this.state.siegeDefender !== Faction.Player || this.defenseGuardGranted || !this.sortie) return false;
+    this.syncSortieWithField();
+    const sortie = this.sortie;
+    const anyDeployable = DEPLOY_SUGGESTION_CANDIDATES.some((troopType) => checkDeploy(sortie, { troopType }).ok);
+    if (anyDeployable) return false;
+    this.defenseGuardGranted = true;
+    this.defenseGuardCharge = 1;
+    return true;
+  }
+
+  /** 正常檢查沒過、要部署的是步兵、持有保底券、且不是場上名額滿才走保底；militia 民兵不算 */
+  private canUseDefenseGuardDeploy(type: TroopType, militia: boolean | undefined, reasons: readonly string[]): boolean {
+    return this.defenseGuardCharge > 0 && type === TroopType.Infantry && !militia && !reasons.includes('FIELD_UNIT_LIMIT');
+  }
+
+  private deployDefenseGuardInfantry(lane: number, unitName?: string): DeployOutcome {
+    const unit = this.unitSpawner.spawnUnit(TroopType.Infantry, Faction.Player, lane, 0, unitName, {});
+    unit.factorGenes = this.state.getGeneral(Faction.Player)?.genes ?? [];
+    unit.factorEffects = factorBattleEffectsOf(unit.factorGenes, this.factorEffectMap);
+    this.turnManager.notePlayerDeployment();
+    this.turnManager.markUnitDeployed(unit.id);
+    this.checkBattleRelationEvents();
+    this.defenseGuardCharge = 0;
+    if (this.sortie) this.sortie = applyFreeDeploy(this.sortie, unit.id, { troopType: TroopType.Infantry });
     return { ok: true, unit };
   }
 
@@ -519,6 +671,30 @@ export class BattleController {
   public enableDelegateFromGeneral(): void {
     const general = this.state.getGeneral(Faction.Player);
     this.delegateQuality = general ? delegateQualityOf(general.int) : null;
+    this.loadDelegateSortieConfig();
+  }
+
+  /** 自動主將出陣時機設定（PROG-2-10579）；讀到前用預設 */
+  private delegateSortieConfig: DelegateSortieConfig = DEFAULT_DELEGATE_SORTIE;
+  private delegateSortieConfigLoaded = false;
+  private delegateTroopPeak: Record<string, number> = {};
+  private loadDelegateSortieConfig(): void {
+    if (this.delegateSortieConfigLoaded) return;
+    this.delegateSortieConfigLoaded = true;
+    void services().resource.loadJson<unknown>(DELEGATE_SORTIE_CONFIG_PATH, { tags: ['battle'] })
+      .then(raw => { this.delegateSortieConfig = parseDelegateSortieConfig(raw); })
+      .catch(() => { /* 讀不到用預設 */ });
+  }
+
+  /** 某方存活小兵（非主將）血量合計與開戰以來各次採樣的最高值（只在委任出陣判斷時採樣） */
+  private sampleTroopHp(faction: Faction): DelegateTroopHp {
+    let current = 0;
+    for (const unit of this.state.units.values()) {
+      if (unit.faction === faction && unit.currentHp > 0) current += unit.currentHp;
+    }
+    const peak = Math.max(this.delegateTroopPeak[faction] ?? 0, current);
+    this.delegateTroopPeak[faction] = peak;
+    return { current, peak };
   }
 
   public disableDelegate(): void {
@@ -568,6 +744,7 @@ export class BattleController {
     if (!this.delegateQuality || !this.sortie) return;
     // 第一年連敗補強（PROG-2-9712）：先放招、再用滿部署額度、最後讓主將出陣。舊版每回合只出 1 隊、從不放招也不出陣
     this.runDelegateSkillPhase();
+    this.runDelegateSupportSkills();
     const limit = this.turnManager.playerDeployLimit;
     for (let i = 0; i < limit && this.turnManager.canDeployPlayer(); i += 1) {
       if (!this.tryDelegateDeployAuto()?.ok) break;
@@ -581,10 +758,91 @@ export class BattleController {
     this.syncSortieWithField();
     const candidates = sortDelegateCandidates(this.sortie, DEPLOY_SUGGESTION_CANDIDATES);
     const pick = delegatePickDeploy(this.sortie, candidates, this.delegateQuality, situation);
-    if (pick.troopType === null) return null;
+    // 守城保底券：一般兵種都部署不了時由 AI 用保底步兵（PROG-2-10023）
+    const troopType = pick.troopType ?? (this.defenseGuardCharge > 0 ? TroopType.Infantry : null);
+    if (troopType === null) return null;
     const lane = this.pickDelegateLane();
     if (lane < 0) return null;
-    return this.tryDeployTroop(pick.troopType as TroopType, lane);
+    return this.tryDeployTroop(troopType as TroopType, lane);
+  }
+
+  // ── 底排武將主動技（規格 §8.1／§8.2，PROG-2-10495）──────────────────────────
+  /** 冷卻表：冷卻的唯一來源，UI 只讀；進度由戰場回合數驅動 */
+  private readonly supportCooldowns = new SupportCooldownTracker();
+  private supportActiveDefs = new Map<SupportRole, SupportActiveSkillDef>();
+
+  /**
+   * 登記各槽主動技：槽內武將戰法槽中，戰法庫標 activeSlot 的第一招（略過主戰法，避免同招重複列在計謀盤與底排）。
+   * 沒標就沒有主動技（不補預設）。可重複呼叫：冷卻總回合沒變就不重置進度。
+   */
+  public configureSupportActiveSkills(
+    slotsByRole: Partial<Record<SupportRole, ReadonlyArray<{ tacticId?: string | null }> | null | undefined>>,
+    defaultCooldownTurns: number = DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns,
+  ): void {
+    const primary = this.getPlayerSeedTacticDescriptor()?.tacticId ?? null;
+    const library = this.tacticDefinitionMap as unknown as ReadonlyMap<string, ActiveTacticDef>;
+    for (const role of SUPPORT_ROLES) {
+      const def = resolveSupportActiveSkill(slotsByRole[role], library, defaultCooldownTurns, primary);
+      if (!def) { this.supportActiveDefs.delete(role); this.supportCooldowns.unregister(role); continue; }
+      const prev = this.supportActiveDefs.get(role);
+      if (prev && prev.tacticId !== def.tacticId) this.supportCooldowns.unregister(role);
+      this.supportActiveDefs.set(role, def);
+      this.supportCooldowns.register(role, def.activeCooldown);
+    }
+  }
+
+  /** 底排檢視用：該槽主動技名稱與冷卻；沒有主動技回 null。順便把冷卻同步到目前戰場回合 */
+  public getSupportActiveInfo(role: SupportRole): { name: string; skillId: string; cooldown: SupportCooldown } | null {
+    const def = this.supportActiveDefs.get(role);
+    if (!def) return null;
+    this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
+    const cooldown = this.supportCooldowns.cooldownOf(role);
+    return cooldown ? { name: battleSkillDisplayName(def.battleSkillId, def.name), skillId: def.battleSkillId, cooldown } : null;
+  }
+
+  /**
+   * 發動底排主動技（唯一入口，手動與委任共用；規格 §8.2）：檢查就緒 → 施放既有戰法效果 → 寫冷卻。
+   * 不耗 SP、不耗計謀點；施放失敗（沒有目標等）不扣冷卻。
+   */
+  public activateSupportSkill(role: SupportRole, targetUnitUid: string | null = null): 'ok' | 'none' | 'cooling' | 'failed' | 'locked' {
+    const def = this.supportActiveDefs.get(role);
+    if (!def) return 'none';
+    this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
+    if (!this.supportCooldowns.isReady(role)) return 'cooling';
+    if (!this.canUsePlayerSkills() || !isBattleSkillImplemented(def.battleSkillId)) return 'locked';
+    // 同一回合內委任已用同一招就不重複發動（規格 §8.1.3，以技能 id 去重）
+    const dup = Array.from(this.supportActiveDefs.entries()).some(([r, d]) => r !== role && d.battleSkillId === def.battleSkillId && this.supportCooldowns.stateOf(r) === 'activated');
+    if (dup) return 'cooling';
+    this.supportCooldowns.activate(role);
+    // 單體治療自動挑受傷最重的部隊；其他單體招用戰法既有的自動瞄準
+    const profile = resolveBattleSkillProfile(def.battleSkillId);
+    const healOne = profile?.effectKind === 'heal' && profile.targetMode === BattleSkillTargetMode.AllySingle;
+    const result = this.castBattleSkill(Faction.Player, {
+      battleSkillId: def.battleSkillId,
+      tacticId: def.tacticId,
+      targetUnitUid: healOne ? pickMostInjuredAllyId(this.livingUnitsOf(Faction.Player)) : targetUnitUid,
+    }, SkillSourceType.Mentor);
+    if (!result.applied) {
+      this.supportCooldowns.refund(role);
+      return 'failed';
+    }
+    services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
+      faction: Faction.Player,
+      skillName: result.battleSkillId,
+      skillId: result.battleSkillId,
+      sourceType: SkillSourceType.SeedTactic,
+    });
+    return 'ok';
+  }
+
+  /** 委任：就緒的主動技由自動流程代按，條件與手動相同（就緒才放，不無視冷卻；規格 §8.1.3） */
+  public runDelegateSupportSkills(): number {
+    if (!this.delegateQuality || this.state.playerGeneral?.isDead()) return 0;
+    let used = 0;
+    for (const role of SUPPORT_ROLES) {
+      if (this.activateSupportSkill(role, pickDelegateSkillTarget(this.livingUnitsOf(Faction.Enemy))) === 'ok') used += 1;
+    }
+    return used;
   }
 
   /**
@@ -600,13 +858,15 @@ export class BattleController {
     if (general.canUseSkill()) {
       const ultimate = buildUltimateSkills(general)[0];
       // 委任代打同敵方：SP 滿還要過奧義判斷（IQ 比例門檻＋家族審批），不符合就留著 SP 不放（PROG-2-9723）
-      const shouldCast = !!ultimate && !!this.delegateQuality && this.shouldFactionCastUltimate(
+      // 教學戰旁路（PROG-2-10074）：首戰 SP 滿就放，不過 IQ／敵方隊數判斷，讓新手首戰一定看到放招
+      const shouldCast = !!ultimate && (this._tutorialBattle || (!!this.delegateQuality && this.shouldFactionCastUltimate(
         Faction.Player,
         general,
         this.delegateUltimateIq(this.delegateQuality),
         this.state.aiUltimateRules,
         ultimate?.ultimateId ?? '',
-      );
+        true,
+      )));
       if (ultimate && shouldCast) {
         done.ultimate = this.triggerPlayerBattleSkill(ultimate.skillId, SkillSourceType.Ultimate, {
           targetMode: resolveBattleSkillTargetMode(ultimate.skillId, BattleSkillTargetMode.EnemyAll),
@@ -619,14 +879,42 @@ export class BattleController {
     if (tactic && this.getPlayerTacticPointState().enabled) {
       done.tactic = this.triggerPlayerSeedTactic({ targetMode: tactic.targetMode, targetUnitUid });
     }
+    // 條件不符自動換招（PROG-2-10074 方案 D）：主戰法放不出（例如火計要起風）就改放戰法槽內本局放得出的其他招
+    if (!done.tactic) done.tactic = this.tryDelegateFallbackTactic(tactic?.tacticId ?? null, targetUnitUid);
     return done;
+  }
+
+  /**
+   * 委任換招（PROG-2-10074）：依戰法槽順序找第一個「戰法庫有定義、施放條件達成、點數付得起」且實際施放成功的戰法。
+   * 主戰法本身（primaryTacticId）已試過，略過。放不出去（沒有目標等）不扣點，換下一招。
+   */
+  private tryDelegateFallbackTactic(primaryTacticId: string | null, targetUnitUid: string): boolean {
+    const general = this.state.playerGeneral;
+    if (!general) return false;
+    for (const slot of general.tacticSlots ?? []) {
+      const tacticId = slot.tacticId;
+      if (!tacticId || tacticId === primaryTacticId) continue;
+      const def = this.tacticDefinitionMap.get(tacticId);
+      if (!def?.battleSkillId) continue;
+      if (this.skillDispatcher.findUnmetGeneralTacticCondition(Faction.Player, tacticId)) continue;
+      if (!this.canAffordTactic(tacticId)) continue;
+      const cast = this.triggerPlayerBattleSkill(def.battleSkillId, SkillSourceType.SeedTactic, {
+        targetMode: def.targetMode as BattleSkillTargetMode,
+        tacticId,
+        targetUnitUid,
+      });
+      if (cast) return true;
+    }
+    return false;
   }
 
   /** 委任帶主將出陣（PROG-2-9712）：出兵口有空、主將血量過門檻就上場（出陣＝全軍攻擊加倍，既有規則） */
   public tryDelegateGeneralSortie(): TroopUnit | null {
     const general = this.state.playerGeneral;
     if (!this.delegateQuality || !general || general.isDead()) return null;
-    if (!shouldDelegateGeneralSortie({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp })) return null;
+    // 時機（PROG-2-10579，暫定）：小兵交戰過半或我方快輸才出陣，不是一開戰就衝
+    const own = this.sampleTroopHp(Faction.Player), enemy = this.sampleTroopHp(Faction.Enemy);
+    if (!shouldDelegateSortieNow({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp, own, enemy }, this.delegateSortieConfig)) return null;
     const lane = this.pickDelegateLane();
     if (lane < 0 || this.startGeneralDuel() !== 'ok') return null;
     return this.placeGeneralOnBoard(lane, 0);
@@ -765,6 +1053,38 @@ export class BattleController {
       .filter(tally => AI_USABLE_TYPES.includes(tally.troopType as TroopType));
     const tallies = allocateAiTallies({ templateId: enemy.id, troopAptitude: enemy.troopAptitude }, pool, difficulty);
     this.enemyAi.tallyTroopTypes = tallies.map(tally => tally.troopType as TroopType);
+    // 天生虎符只綁到該兵種本來就出兵的第一隊（見 takeEnemyNativeTally），不改出兵清單與順序
+    this.enemyNativeTally = this.resolveEnemyNativeTally(enemy.id);
+  }
+
+  /** 敵將天生虎符：查對照表（enemy-native-tallies.json），目錄沒有或兵種不在 AI 可用清單就不配 */
+  private resolveEnemyNativeTally(generalId: string): { tacticId: string; troopType: TroopType; unitName: string; bound: boolean } | null {
+    const tacticId = nativeTallyTacticOf(generalId);
+    const card = tacticId ? buildTallyCardCatalog().get(tacticId) : undefined;
+    if (!tacticId || !card || card.isDisabled || !AI_USABLE_TYPES.includes(card.unitType as TroopType)) return null;
+    return { tacticId, troopType: card.unitType as TroopType, unitName: card.unitName, bound: false };
+  }
+
+  /** 取出敵將天生虎符要綁的那一隊：兵種相符且尚未綁過 */
+  private takeEnemyNativeTally(type: TroopType): { tacticId: string; unitName: string } | null {
+    const native = this.enemyNativeTally;
+    if (!native || native.bound || native.troopType !== type) return null;
+    native.bound = true;
+    return { tacticId: native.tacticId, unitName: native.unitName };
+  }
+
+  /** 敵方天生虎符綁到部隊上：被動、戰法適性、主將倍率沿用玩家虎符的綁定路徑；星級視為 1★（不改數值） */
+  private bindEnemyNativeTally(unit: TroopUnit, tacticId: string): void {
+    const profile = buildTallyCardCatalog().get(tacticId)?.affinity ?? null;
+    const general = this.state.getGeneral(Faction.Enemy);
+    const commander: TallyCommanderInfo | null = general ? toTallyCommander(general.id, general.gender) : null;
+    unit.tallyId = `enemy-native:${tacticId}`;
+    unit.tallyStarMultiplier = starStatMultiplier(1);
+    unit.tallyTemplateId = tacticId;
+    applyTallyPassive(unit, tacticId);
+    unit.commanderUid = commander?.uid ?? null;
+    unit.tallyAffinity = (lane, depth) =>
+      resolveTallyDeployMod(profile, commander, this.state.getCell(lane, depth)?.terrain ?? null);
   }
 
   /** 本場帳本是 QA 預覽補的模擬帳本（PROG-2-9711）：可部署、可委任，戰後不寫回存檔 */
@@ -845,6 +1165,16 @@ export class BattleController {
     return this.sortie;
   }
 
+  /**
+   * 出牌不足說明面板「怎麼補」要的條件（doc_spec_1341 §5.3）。
+   * canRetreat：場上是否有可撤回的我方部隊——目前戰場沒有玩家主動撤回單位的入口，固定 false，待有入口再接。
+   * canPromote：我方主將尚未到最高階（升階會補兵）。
+   */
+  public getDeployHelpContext(): { canRetreat: boolean; canPromote: boolean } {
+    const rank = this.state.generalAscension.get(Faction.Player)?.generalRank ?? 0;
+    return { canRetreat: false, canPromote: this.sortie !== null && rank < GENERAL_RANK_MAX };
+  }
+
   /** 戰後結算：剩餘部隊返還、計算戰損與城市兵源變化；沒有出征帳本時回傳 null */
   public finishSortie(cityTroopsBefore: number, recruitRegen?: number): SortieSummary | null {
     const state = this.getSortieState();
@@ -878,6 +1208,22 @@ export class BattleController {
 
   public canAdvanceBattleTurn(): boolean {
     return this.flowStateMachine.canAdvanceTurn();
+  }
+
+  /**
+   * 結束回合前是否還有可做的事（PROG-2-10878）：有存活我方單位本回合尚未移動，
+   * 或仍有部署名額且本場有出征帳本（可派兵）。兩者都沒有時結束回合不需二次確認。
+   */
+  public hasPendingPlayerActions(): boolean {
+    const playerUnits = Array.from(this.state?.units?.values() ?? [])
+      .filter(unit => unit.faction === Faction.Player)
+      .map(unit => ({ id: unit.id, alive: unit.currentHp > 0 }));
+    return hasPendingPlayerActions({
+      playerUnits,
+      hasMoved: id => this.turnManager.hasUnitMovedThisTurn(id),
+      hasSortie: this.sortie !== null,
+      canDeploy: this.turnManager.canDeployPlayer(),
+    });
   }
 
   public getPlayerSeedTacticDescriptor(): { skillId: string; tacticId: string | null; targetMode: BattleSkillTargetMode } | null {
@@ -921,6 +1267,12 @@ export class BattleController {
   /** 我方計謀目前沒達成的施放條件（例如火攻要起風）；可以施放時回 null。計謀鈕用它反灰並寫出條件（PROG-2-9333） */
   public getPlayerSeedTacticUnmetCondition(): TacticCondition | null {
     return this.skillDispatcher.findUnmetGeneralTacticCondition(Faction.Player, this.resolveSeedTacticId({}));
+  }
+
+  /** 長按戰法說明用：戰法庫定義與施放消耗（資料來源同施放扣點，PROG-2-12025） */
+  public getTacticTooltipSource(tacticId: string | null): { def: CanonicalTacticDefinition; cost: number } | null {
+    const def = tacticId ? this.tacticDefinitionMap.get(tacticId) : undefined;
+    return def ? { def, cost: getTacticTpCost(tacticId) } : null;
   }
 
   public seedTacticNeedsSp(): boolean {
@@ -1016,10 +1368,23 @@ export class BattleController {
       }
     }
 
+    // 召喚類（PROG-2-10253，doc_spec_1359 §2.5）：依戰況算打分；0 分（不用條件）者連低 IQ 的隨機池都不進
+    const summonValues = new Map<string, number>();
+    for (const candidate of candidates) {
+      if (candidate.category !== 'summon') continue;
+      const battleSkillId = this.tacticDefinitionMap.get(candidate.tacticId)?.battleSkillId ?? null;
+      const spec = battleSkillId ? resolveBattleSkillProfile(battleSkillId)?.summon : undefined;
+      const value = spec ? this.enemySummonValue(spec) : 0;
+      summonValues.set(candidate.tacticId, value);
+      metrics[candidate.tacticId] = { summonValue: value };
+    }
+    const pickable = candidates.filter(candidate => candidate.category !== 'summon' || (summonValues.get(candidate.tacticId) ?? 0) > 0);
+    if (pickable.length === 0) { this.enemyTacticDeclinedFlag = true; return null; }
+
     // 依 AI 智力分級挑技（PROG-2-1466）：低 IQ 隨機、中 IQ 最高傷害、高 IQ 以上與未套難度表走情境打分
     const tacticId = pickTacticByIq(
       this.state.aiTacticIq,
-      fillTacticNumbers(candidates, metrics),
+      fillTacticNumbers(pickable, metrics),
       situation,
       () => services().session.randomSource(),
     );
@@ -1088,6 +1453,33 @@ export class BattleController {
     this.enemyTacticPoints.current = Math.max(0, this.enemyTacticPoints.current - getTacticTpCost(tacticId));
   }
 
+  /** 敵方召喚打分（summonAiValue）：把戰場狀態整理成 SummonAiSituation */
+  private enemySummonValue(spec: SummonSpec): number {
+    const enemyCell = this.enemyGeneralUnitId ? this.state.units.get(this.enemyGeneralUnitId) : undefined;
+    if (!enemyCell) return 0;
+    const own = this.livingUnitsOf(Faction.Enemy);
+    const opp = this.livingUnitsOf(Faction.Player);
+    const ownTroops = own.filter(u => u.id !== this.enemyGeneralUnitId);
+    const oppTroops = opp.filter(u => u.id !== this.playerGeneralUnitId);
+    const lanes = GAME_CONFIG.GRID_LANES;
+    const depths = GAME_CONFIG.GRID_DEPTH;
+    const cell = pickSummonCell(Faction.Enemy, enemyCell.lane, enemyCell.depth, { lanes, depths }, (l, d) => {
+      const c = this.state.getCell(l, d);
+      return !!c && !c.occupantId;
+    });
+    const ownLanes = new Set(ownTroops.map(u => u.lane));
+    const pressure = oppTroops.some(u => u.depth >= depths - 3); // 敵方底線在最大深度；我方兵推到前 2 格內
+    return summonAiValue(spec, {
+      hasFreeCell: cell !== null,
+      aliveSummons: own.filter(u => u.summonedBy !== null).length,
+      ownTroops: ownTroops.length,
+      opposingTroops: oppTroops.length,
+      emptyOwnLanes: lanes - ownLanes.size,
+      laneUnderPressure: pressure,
+      highIq: this.state.aiTacticIq !== 'LOW',
+    });
+  }
+
   /** 最近一次 chooseEnemyTactic 是否「有候選但沒有值得放的」（PROG-2-9848）；供回合結算改普攻。 */
   private enemyTacticDeclinedFlag = false;
   public enemyTacticDeclined(): boolean {
@@ -1153,6 +1545,7 @@ export class BattleController {
     iq: AiIqLevel,
     rules: AiUltimateRules | null,
     ultimateId: string,
+    delegate = false,
   ): boolean {
     if (!rules) return false;
     const foe = faction === Faction.Enemy ? Faction.Player : Faction.Enemy;
@@ -1169,6 +1562,7 @@ export class BattleController {
       estimatedKills,
       isLosing,
       rules,
+      delegate,
     }) && aiUltimateFamilyPermits(findUltimateFamily(ultimateId), {
       estimatedKills,
       enemyCount: foeCount,
@@ -1209,6 +1603,7 @@ export class BattleController {
       faction: Faction.Enemy,
       skillName: choice.battleSkillId,
       skillId: choice.battleSkillId,
+      ultimateId: choice.ultimateId,
       sourceType: SkillSourceType.Ultimate,
       generalName: general.name,
     });
@@ -1344,6 +1739,63 @@ export class BattleController {
   }
 
   /**
+   * 放招前預覽（唯讀，PROG-2-11160）：長按計謀鈕或奧義列時用。參數取法與實際施放（BattleSkillTargetingFlow →
+   * triggerPlayerBattleSkill）一致。不扣任何資源；不能放或招式不直接扣血時回 null。
+   */
+  public previewPlayerSkill(
+    skillId: string,
+    sourceType: SkillSourceType,
+    ultimateId?: string,
+    aim?: Pick<GeneralSkillCastOptions, 'targetUnitUid' | 'targetTileId'>,
+  ): SkillPreviewEntry[] | null {
+    if (!this.canUsePlayerSkills()) return null;
+    const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
+    const options: GeneralSkillCastOptions = sourceType === SkillSourceType.SeedTactic
+      ? { targetMode, battleSkillId: skillId, tacticId: this.resolveSeedTacticId({}), ...aim }
+      : { targetMode, ultimateId, ...aim };
+    return previewSkillDamage({
+      state: this.state,
+      dispatcher: this.skillDispatcher,
+      combatResolver: this.combatResolver,
+      getGeneralUnitId: (faction) => (faction === Faction.Player ? this.playerGeneralUnitId : this.enemyGeneralUnitId),
+    }, Faction.Player, sourceType, skillId, options);
+  }
+
+  /**
+   * 選目標預覽用（唯讀）：組出「游標停在 anchorCell 時按下去」會送進執行器的請求。
+   * 參數取法與 BattleSkillTargetingFlow.handleSkillTargetClick 一致：點敵單位的招式用 targetUnitUid（格上不是敵軍就不帶），
+   * 點格子的招式用 targetTileId。不扣資源、不發事件；不能放時回 null。
+   */
+  public buildSkillPreviewRequest(
+    skillId: string,
+    sourceType: SkillSourceType,
+    anchorCell: { lane: number; depth: number },
+    ultimateId?: string,
+  ): BattleSkillRequest | null {
+    const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
+    const byUnit = targetMode === BattleSkillTargetMode.EnemySingle
+      || targetMode === BattleSkillTargetMode.Line
+      || targetMode === BattleSkillTargetMode.Fan;
+    const occupantId = this.state.getCell(anchorCell.lane, anchorCell.depth)?.occupantId ?? null;
+    const occupant = occupantId ? this.state.units.get(occupantId) ?? null : null;
+    const options: GeneralSkillCastOptions = {
+      targetMode,
+      battleSkillId: skillId,
+      ultimateId,
+      ...(sourceType === SkillSourceType.SeedTactic ? { tacticId: this.resolveSeedTacticId({}) } : {}),
+      ...(byUnit
+        ? (occupant && occupant.faction === Faction.Enemy && !occupant.isDead() ? { targetUnitUid: occupant.id } : {})
+        : { targetTileId: `${anchorCell.lane},${anchorCell.depth}` }),
+    };
+    return this.skillDispatcher.planPreviewRequest(Faction.Player, sourceType, skillId, options);
+  }
+
+  /** 選目標預覽用（唯讀）：執行器目前看到的盤面查詢介面，交給 BattleSkillTargetSelector.selectPreviewCells */
+  public getSkillPreviewContext(): BattleSkillExecutionContext {
+    return this.skillDispatcher.buildBattleSkillExecutionContext();
+  }
+
+  /**
    * 觸發虎符來源的戰法技能（G-1 Tiger Tally）。
    * 路徑：TigerTallyTacticAdapter → BattleSkillSourceTranslator → executeBattleSkillRequest
    * 不消耗 SP；skill profile 決定傷害、穿甲或爆擊加成。
@@ -1379,6 +1831,26 @@ export class BattleController {
   }
 
   // ─── 回合推進（玩家部署完畢後由 UI 呼叫）────────────────────────────────
+
+  /**
+   * 敵方下一手預告（PROG-2-11205）：依「當下局面」推估敵軍本回合可能出兵的路線並發事件，回傳推估路線（0 起算）。
+   * 只是推估：用另一個 EnemyAI 套同樣設定、自帶固定亂數試算，不吃存檔亂數源、不改任何戰場狀態；
+   * 敵軍仍在自己的回合當場決定，可能臨時改手。教學戰與戰鬥結束後不推估，回傳 null。
+   */
+  public publishEnemyIntent(): readonly number[] | null {
+    if (this._tutorialBattle || this.flowStateMachine.isFinished()) return null;
+    const turn = services().battle.getSnapshot().turn;
+    let seed = turn;
+    const estimator = new EnemyAI(() => (seed = (seed * 9301 + 49297) % 233280) / 233280);
+    estimator.laneStrategy = this.enemyAi.laneStrategy;
+    estimator.iq = this.enemyAi.iq;
+    estimator.deployPreference = this.enemyAi.deployPreference;
+    estimator.tallyTroopTypes = this.enemyAi.tallyTroopTypes;
+    const deployCount = getAIDeployCount({ difficultyBonus: this.state.aiDifficultyBonus }, turn);
+    const lanes = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
+    services().event.emit(EVENT_NAMES.EnemyIntentChanged, { turn, lanes });
+    return lanes;
+  }
 
   /**
    * 執行一個完整的回合自動流程：
@@ -1560,6 +2032,8 @@ export class BattleController {
   private executeRuntimePhase(phaseName: BattleRuntimePhaseName): BattleRuntimePhaseOutcome {
     switch (phaseName) {
       case 'enemy-deploy':
+        // 敵軍要出兵了，收起預告
+        services().event.emit(EVENT_NAMES.EnemyIntentChanged, null);
         executeBattleEnemyDeployPhase({
           state: this.state,
           enemyAi: this.enemyAi,
@@ -1571,15 +2045,18 @@ export class BattleController {
           defenseEngineerReinforce: this.state.siegeDefender === Faction.Player ? defenseReinforceAllowance(this.defenseBattleConfig, this.state.defenseEngineersReinforced) : 0,
           random: () => services().session.randomSource(),
           spawnEnemyUnit: (type, lane, depth, unitName) => {
-            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, unitName);
+            const native = unitName === undefined ? this.takeEnemyNativeTally(type) : null;
+            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, native?.unitName ?? unitName);
+            if (native) this.bindEnemyNativeTally(unit, native.tacticId);
             this.turnManager.markUnitDeployed(unit.id);
             return unit;
           },
           isCellMovementBlocked: (lane, depth) => this.combatResolver.isCellMovementBlocked(lane, depth),
           announce: (line) => services().event.emit(EVENT_NAMES.BattleSkillNotice, line),
+          tr: battleTr,
           guide: (line) => {
             services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
-            services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3 });
+            services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3, laneBanner: true });
           },
         });
         return {};
@@ -1655,7 +2132,6 @@ export class BattleController {
           buildAttackAction: (unit, options) => this.combatResolver.buildAttackAction(unit, options),
           damageEnemyGeneral: (attacker, svc) => this.combatResolver.damageEnemyGeneral(attacker, svc),
           resolveCombat: (attacker, defender, svc) => this.combatResolver.resolveCombat(attacker, defender, svc),
-          advanceAfterKill: (attacker, svc) => this.combatResolver.advanceAfterKill(attacker, svc),
           resolveActionResetAfterAttack: (attacker, didKill, actions) => this.combatResolver.resolveActionResetAfterAttack(attacker, didKill, actions),
           onGeneralUnitKilled: (faction, svc) => this.combatResolver.onGeneralUnitKilled(faction, svc),
           onUnitKilled: (unit, killer, svc) => this.combatResolver.onUnitKilled(unit, killer, svc),
@@ -1671,7 +2147,6 @@ export class BattleController {
           buildAttackAction: (unit, options) => this.combatResolver.buildAttackAction(unit, options),
           damageEnemyGeneral: (attacker, svc) => this.combatResolver.damageEnemyGeneral(attacker, svc),
           resolveCombat: (attacker, defender, svc) => this.combatResolver.resolveCombat(attacker, defender, svc),
-          advanceAfterKill: (attacker, svc) => this.combatResolver.advanceAfterKill(attacker, svc),
           resolveActionResetAfterAttack: (attacker, didKill, actions) => this.combatResolver.resolveActionResetAfterAttack(attacker, didKill, actions),
           onGeneralUnitKilled: (faction, svc) => this.combatResolver.onGeneralUnitKilled(faction, svc),
           onUnitKilled: (unit, killer, svc) => this.combatResolver.onUnitKilled(unit, killer, svc),
@@ -1734,6 +2209,8 @@ export class BattleController {
   private weatherItemOverride: WeatherItemOverride | null = null;
   /** 本場已用過的天氣道具；每場每種只能用一次 */
   private readonly usedWeatherItems = new Set<WeatherItemId>();
+  /** 道具生效前的天氣：沒有排程時，道具到期要回到這個天氣（開場帶入的天氣），不能被打回預設晴天 */
+  private weatherBeforeItem: Weather | null = null;
 
   /**
    * 使用天氣道具（APT-15 / PROG-2-0930）：立即改變本場天氣，生效 3 回合後回到排程天氣。
@@ -1745,16 +2222,36 @@ export class BattleController {
     }
     const turn = services().battle.getSnapshot().turn;
     this.usedWeatherItems.add(item);
+    if (this.state.weatherSchedule.length === 0 && this.weatherBeforeItem === null) {
+      this.weatherBeforeItem = this.state.weather;
+    }
     this.weatherItemOverride = { weather: WEATHER_ITEM_TARGET[item], startTurn: turn };
     this.applyWeatherForTurn(turn);
+    this.announceWeatherItem(item, turn);
     return { ok: true, weather: this.state.weather };
+  }
+
+  /** 道具使用提示：發適性台詞事件（戰報＋Toast），玩家知道道具生效與持續回合 */
+  private announceWeatherItem(item: WeatherItemId, turn: number): void {
+    const key = item === 'wind-prayer' ? 'battle.weatherItem.windUsed' : 'battle.weatherItem.rainUsed';
+    const line = services().i18n.t(key, String(WEATHER_ITEM_DURATION_TURNS));
+    services().event.emit(EVENT_NAMES.AptitudeDialogue, { turn, line });
+  }
+
+  /** 道具天氣在本回合是最後一回合時提醒下回合恢復 */
+  private announceWeatherItemExpiring(turn: number): void {
+    const o = this.weatherItemOverride;
+    if (!o || turn !== o.startTurn + WEATHER_ITEM_DURATION_TURNS - 1 || turn === o.startTurn) return;
+    services().event.emit(EVENT_NAMES.AptitudeDialogue, { turn, line: services().i18n.t('battle.weatherItem.expiring') });
   }
 
   /** 依排程套用指定回合的天氣；道具生效中時以道具天氣為準。天氣改變時發出 WeatherChanged 事件。沒有排程也沒有道具時不動 */
   private applyWeatherForTurn(turn: number): void {
     const schedule = this.state.weatherSchedule;
     if (schedule.length === 0 && !this.weatherItemOverride) return;
-    const scheduled = detectWeatherTransition(schedule, turn).current;
+    const scheduled = schedule.length === 0 && this.weatherBeforeItem !== null
+      ? this.weatherBeforeItem
+      : detectWeatherTransition(schedule, turn).current;
     const current = weatherItemActiveAt(this.weatherItemOverride, turn) ?? scheduled;
     const previous = this.state.weather;
     this.state.weather = current;
@@ -1791,7 +2288,9 @@ export class BattleController {
 
   private finalizeRuntimeTurnCycle(): void {
     const svc = services();
-    svc.buff.tickBuff();
+    for (const group of svc.buff.tickBuff()) {
+      svc.event.emit(EVENT_NAMES.BuffExpired, { unitId: group.unitId, effects: group.effects });
+    }
     if (this.state.battleTactic !== BattleTactic.FloodAttack) {
       resolveBattleTacticBehavior(this.state.battleTactic).advanceTurn(this.state, {
         turnManager: this.turnManager,
@@ -1804,12 +2303,14 @@ export class BattleController {
     if (this.enemyTacticPoints) this.enemyTacticPoints.current = Math.min(this.enemyTacticPoints.max, this.enemyTacticPoints.current + TACTIC_REGEN_PER_TURN);
     svc.battle.nextTurn();
     this.state.tickControlledUnits();
+    this.expireSummons(svc.battle.getSnapshot().turn);
     this.updateLastSpurtMode();
     this.burnLastSpurtStamina();
     this.updateWisdomMeter();
     const weatherBefore = this.state.weather;
     this.applyWeatherForTurn(svc.battle.getSnapshot().turn);
     this.announceAptitudeDialogue(weatherBefore !== this.state.weather);
+    this.announceWeatherItemExpiring(services().battle.getSnapshot().turn);
     this.turnManager.refreshForNextTurn();
     this.orderRefusedThisTurn = this.rollOrderRefusal();
     applySoloBreachAtTurnStart(
@@ -1817,7 +2318,10 @@ export class BattleController {
       this.state.getGeneral(Faction.Player)?.id ?? null,
       this.playerGeneralUnitId,
     );
+    this.refreshKinAura();
+    this.maybeArriveAlly(svc.battle.getSnapshot().turn);
     this.tileBuffLifecycleManager.spawnTileBuffsForTurn();
+    this.publishEnemyIntent();
   }
 
   private commitBattleResult(result: BattleResult): BattleResult {
@@ -1947,6 +2451,98 @@ export class BattleController {
     this.applyTutorialRules();
   }
   private _tutorialBattle = false;
+
+  /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
+  private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
+  private allyAidArrived = false;
+  /** 到場的路（1 起算，供診斷與提示） */
+  private allyAidLanes: number[] = [];
+  /** 盟軍狀態變動時通知畫面（盟軍列換字）；由 BattleScene 設定 */
+  public onAllyAidChanged: (() => void) | null = null;
+  private allyAidUnits: TroopUnit[] = [];
+
+  /** 設定本場盟軍援軍（需在 initBattle 之後呼叫）；到場時機與隊數見 ally-aid-battle-tuning.json */
+  public configureAllyAid(config: { generalName: string; troop: TroopType; persona?: AllyPersona; ref?: AllyAidRef } | null): void {
+    this.allyAid = config;
+    this.allyAidArrived = false;
+    this.allyAidUnits = [];
+    this.allyAidLanes = [];
+  }
+
+  /** 戰後結算要用的盟軍識別（沒有盟軍回 null） */
+  public getAllyAidRef(): (AllyAidRef & { generalName: string }) | null {
+    return this.allyAid?.ref ? { ...this.allyAid.ref, generalName: this.allyAid.generalName } : null;
+  }
+
+  /** 戰場事實回報給戰後結算：援軍有沒有到場、到場後的狀態（全滅算受傷休養） */
+  public getAllyAidDebug(): { arrived: boolean; spawned: number; alive: number; lanes: number[] } {
+    return { arrived: this.allyAidArrived, spawned: this.allyAidUnits.length, alive: this.allyAidUnits.filter((u) => !u.isDead()).length, lanes: [...this.allyAidLanes] };
+  }
+
+  public getAllyAidReport(): { deployed: boolean; status: AidAllyStatus } {
+    const alive = this.allyAidUnits.filter((u) => !u.isDead()).length;
+    return { deployed: this.allyAidArrived, status: allyAidStatusFromUnits(this.allyAidArrived, alive) };
+  }
+
+  /** §5.11 挑路：壓力＝該路敵軍占比，缺口＝我方相對最多路的短缺，危險＝該路有敵方主將；逐隊挑最高分並移出候選 */
+  private pickAllyLanesByScore(open: readonly number[], playerCount: readonly number[], squadSize: number, persona: AllyPersona, weights: { pressure: number; gap: number; danger: number }): number[] {
+    const laneCount = GAME_CONFIG.GRID_LANES;
+    const enemyCount = new Array<number>(laneCount).fill(0);
+    let enemyTotal = 0;
+    for (const [, unit] of this.state.units) {
+      if (unit.faction === Faction.Enemy && !unit.isDead() && unit.lane >= 0 && unit.lane < laneCount) { enemyCount[unit.lane] += 1; enemyTotal += 1; }
+    }
+    const generalUnit = this.enemyGeneralUnitId ? this.state.units.get(this.enemyGeneralUnitId) : undefined;
+    const maxOwn = Math.max(1, ...playerCount);
+    const facts: AllyLaneFacts[] = [];
+    for (let lane = 0; lane < laneCount; lane++) {
+      facts.push({
+        pressure: enemyTotal > 0 ? enemyCount[lane] / enemyTotal : 0,
+        gap: (maxOwn - (playerCount[lane] ?? 0)) / maxOwn,
+        danger: generalUnit && generalUnit.lane === lane ? 1 : 0,
+      });
+    }
+    const remaining = [...open];
+    const picked: number[] = [];
+    for (let i = 0; i < squadSize; i++) {
+      const lane = pickLaneByScore(remaining, facts, persona, weights, laneCount);
+      if (lane === null) break;
+      picked.push(lane);
+      remaining.splice(remaining.indexOf(lane), 1);
+    }
+    return picked;
+  }
+
+  /** 回合開始時檢查援軍到場：自動生成幾隊我方小兵，不扣部署次數、不扣糧，之後由自動行動接手 */
+  private maybeArriveAlly(turn: number): void {
+    const cfg = this.allyAid;
+    const tuning = loadAllyAidBattleTuning();
+    if (!cfg || !isAllyArrivalDue(turn, this.allyAidArrived, tuning)) return;
+    const open: number[] = [];
+    const playerCount = new Array<number>(GAME_CONFIG.GRID_LANES).fill(0);
+    for (const [, unit] of this.state.units) {
+      if (unit.faction === Faction.Player && !unit.isDead() && unit.lane >= 0 && unit.lane < GAME_CONFIG.GRID_LANES) playerCount[unit.lane] += 1;
+    }
+    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+      if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) open.push(lane);
+    }
+    const lanes = tuning.lanePick === 'laneScore'
+      ? this.pickAllyLanesByScore(open, playerCount, tuning.squadSize, cfg.persona ?? {}, tuning.laneWeights)
+      : pickAllyArrivalLanes(open, playerCount, tuning.squadSize, () => services().session.randomSource());
+    for (const lane of lanes) {
+      const unit = this.unitSpawner.spawnUnit(cfg.troop, Faction.Player, lane, 0, cfg.generalName, { militia: tuning.militia });
+      this.turnManager.markUnitDeployed(unit.id);
+      this.allyAidUnits.push(unit);
+    }
+    // 一隊都沒生成（開放路為空）不算到場：下個回合再試，避免只標記 deployed 卻畫面沒有援軍（QA 12/13）
+    if (this.allyAidUnits.length === 0) return;
+    this.allyAidArrived = true;
+    this.allyAidLanes = lanes.map((lane) => lane + 1);
+    const line = battleTr('battle.ally.arrived_lanes', '盟軍{0}的援兵從第 {1} 路趕到戰場！', cfg.generalName, this.allyAidLanes.join('、'));
+    services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
+    // 列文字要在到場當下就換成「已到場」，不等下一次整頁刷新
+    this.onAllyAidChanged?.();
+  }
   /** 教學戰已提醒過「沒人守」的路線（PROG-2-9349） */
   private readonly leakHintedLanes = new Set<number>();
 
@@ -1979,6 +2575,140 @@ export class BattleController {
       services().event.emit(EVENT_NAMES.BattleEnded, { result: 'enemy-win', retreated: true });
     }
     return 'enemy-win';
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11635 實跑用）：把我方主將精力設為指定值，並發出精力變化事件（同正式扣精力路徑），
+   * 讓精力不足提示可實跑。不改戰場規則與數值。
+   */
+  public qaSetPlayerVitality(target: number): boolean {
+    const general = this.state.playerGeneral;
+    if (!general) return false;
+    const next = qaVitalityAfterSet(general.maxVitality, target);
+    if (next === null) return false;
+    const before = general.vitality;
+    general.vitality = next;
+    if (next !== before) {
+      services().event.emit(EVENT_NAMES.GeneralVitalityChanged, { faction: Faction.Player, vitality: next, maxVitality: general.maxVitality, before });
+    }
+    return true;
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-10490 實跑用）：走與正式勝利相同的結算路徑（commitBattleResult → BattleEnded → 結算彈窗），不跳過 resultPopup。
+   */
+  public qaForcePlayerVictory(): BattleResult {
+    if (this.flowStateMachine.isFinished()) return this.flowStateMachine.result!;
+    this.pendingEnemyTurnResult = null;
+    this.pendingAdvanceTurnResult = null;
+    this.commitBattleResult('player-win');
+    if (!this.state.battleEndAnnounced) {
+      this.state.battleEndAnnounced = true;
+      services().event.emit(EVENT_NAMES.BattleEnded, { result: 'player-win' });
+    }
+    return 'player-win';
+  }
+
+  /** 僅限 QA 掛鉤：強制我方戰敗，走正式結算路徑（結算窗缺口檢查用，PROG-2-10569） */
+  public qaForcePlayerDefeat(): BattleResult {
+    if (this.flowStateMachine.isFinished()) return this.flowStateMachine.result!;
+    this.pendingEnemyTurnResult = null;
+    this.pendingAdvanceTurnResult = null;
+    this.commitBattleResult('enemy-win');
+    if (!this.state.battleEndAnnounced) {
+      this.state.battleEndAnnounced = true;
+      services().event.emit(EVENT_NAMES.BattleEnded, { result: 'enemy-win' });
+    }
+    return 'enemy-win';
+  }
+
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：在指定格直接生成一隊小兵（不走出陣名額、軍勢、糧草檢查，不動出征帳本）。
+   * 走正式生成路徑（發 UnitDeployed，畫面照常長出單位）。格子已有單位或超出棋盤回 null。
+   */
+  public qaSpawnTroop(faction: Faction, troop: string, lane: number, depth: number): string | null {
+    if (!Object.values(TroopType).includes(troop as TroopType)) return null;
+    const cell = this.state.getCell(lane, depth);
+    if (!cell || cell.occupantId) return null;
+    return this.unitSpawner.spawnUnit(troop as TroopType, faction, lane, depth).id;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：同一單位一次獲得 count 個不同狀態（與正式獲得路徑相同：BuffSystem＋BuffApplied）。回傳實際獲得數 */
+  public qaApplyStatusBurst(unitId: string, count: number): number {
+    const unit = this.state.units.get(unitId);
+    if (!unit || unit.currentHp <= 0) return 0;
+    const svc = services();
+    const effects = Object.values(StatusEffect).slice(0, Math.max(0, Math.floor(count)));
+    for (const effect of effects) {
+      svc.buff.applyBuff(unitId, effect, 3);
+      svc.event.emit(EVENT_NAMES.BuffApplied, { unitId, effect, turns: 3 });
+    }
+    return effects.length;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：我方所有存活單位各回復 amount（與正式治療相同的 UnitHealed 事件）。回傳治療人數 */
+  public qaHealAllies(amount: number): number {
+    const svc = services();
+    let healed = 0;
+    for (const unit of this.state.units.values()) {
+      if (unit.faction !== Faction.Player || unit.currentHp <= 0) continue;
+      unit.heal(amount);
+      svc.event.emit(EVENT_NAMES.UnitHealed, { unitId: unit.id, amount, hp: unit.currentHp, sourceId: 'qa', lane: unit.lane, depth: unit.depth });
+      healed += 1;
+    }
+    return healed;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：指定單位受到一次暴擊傷害（UnitDamaged，isCrit=true）；不會把單位打到陣亡 */
+  public qaCritHit(unitId: string, damage: number): boolean {
+    const unit = this.state.units.get(unitId);
+    if (!unit || unit.currentHp <= damage || damage <= 0) return false;
+    unit.currentHp -= damage;
+    services().event.emit(EVENT_NAMES.UnitDamaged, {
+      unitId, damage, hp: unit.currentHp, attackerId: null, attackerLane: null, attackerDepth: null,
+      defenderLane: unit.lane, defenderDepth: unit.depth, attackerFaction: null, damageSource: 'qa', isCrit: true, shieldAbsorbed: 0,
+    });
+    return true;
+  }
+
+  private qaGeneralSerial = 0;
+
+  /** 僅供 ?qaBattle=1 掛鉤：把一名武將放上場成武將單位（與開戰主將化身同構：TroopUnit＋player-general-／enemy-general- 前綴，帶 templateId 供 listUnits 讀出）。
+   *  我方放第 0 排、敵方放最後一排，取第一個空格；沒有空格回 null。不改 state.playerGeneral／enemyGeneral（主將不被換掉）。 */
+  public qaSpawnGeneralUnit(general: GeneralUnit): string | null {
+    const faction = general.faction;
+    const side = faction === Faction.Player ? 'player' : 'enemy';
+    const depth = faction === Faction.Player ? 0 : GAME_CONFIG.GRID_DEPTH - 1;
+    let lane = -1;
+    for (let l = 0; l < GAME_CONFIG.GRID_LANES; l++) {
+      const cell = this.state.getCell(l, depth);
+      if (cell && !cell.occupantId && !this.combatResolver.isCellMovementBlocked(l, depth)) { lane = l; break; }
+    }
+    if (lane < 0) return null;
+    const stats: TroopStats = {
+      hp: general.currentHp,
+      attack: services().formula.calculateGeneralAttack({ str: general.str, int: general.int, lea: general.lea, maxHp: general.maxHp }),
+      defense: 30,
+      moveRange: 2,
+      attackRange: 1,
+    };
+    const id = `${side}-general-qa-${++this.qaGeneralSerial}`;
+    const unit = new TroopUnit(id, TroopType.Infantry, faction, stats, general.name);
+    unit.currentHp = general.currentHp;
+    unit.moveTo(lane, depth);
+    Object.assign(unit, { templateId: general.templateId });
+    this.state.addUnit(unit);
+    services().event.emit(EVENT_NAMES.UnitDeployed, { unitId: id, lane, depth, faction, type: TroopType.Infantry, unitName: unit.name });
+    return id;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：把場上指定小兵打到陣亡，走正式陣亡路徑（UnitDied → 陣亡演出）。 */
+  public qaKillTroop(unitId: string): boolean {
+    const unit = this.state.units.get(unitId);
+    if (!unit) return false;
+    unit.currentHp = 0;
+    this.combatResolver.onUnitKilled(unit, null, services());
+    return true;
   }
 
   private checkVictory(): BattleResult {
@@ -2108,5 +2838,10 @@ export class BattleController {
     defenderFaction: Faction;
   } {
     return this.duelFlow.evaluateDuelAcceptance(challengerFaction);
+  }
+
+  /** 單挑勝算估計（只供畫面顯示） */
+  public estimateDuelOdds(faction: Faction): number {
+    return this.duelFlow.estimateDuelOdds(faction);
   }
 }

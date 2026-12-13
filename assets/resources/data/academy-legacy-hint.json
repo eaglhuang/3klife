@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "maxLegacyHints": 2,
+  "startHintCount": 1,
+  "_note": "傳承提示（規格 §2 白因子「傳承提示：傳承師遺留」）：孩子入學時，從父母已學戰法（排除奧義）挑最多 maxLegacyHints 個，起手提示級數為 startHintCount。"
+}

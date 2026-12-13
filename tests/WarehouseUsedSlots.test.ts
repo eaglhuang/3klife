@@ -71,6 +71,12 @@ export function createWarehouseUsedSlotsSuite(): TestSuite {
         assert.equals(base + 2, await loadedUsedSlots([gear('g1'), gear('g2')]));
     });
 
+    suite.test('空倉庫（僅起始扁平道具）已用格為 0：扁平道具種類不計格', async () => {
+        const fresh = new GameSession(3);
+        assert.equals(0, fresh.warehouseUsedSlots);
+        assert.equals(0, await loadedUsedSlots([]), '讀檔後無列時格數應為 0');
+    });
+
     suite.test('已裝在武將身上的裝備列不占倉庫格', async () => {
         const base = await loadedUsedSlots([]);
         assert.equals(base, await loadedUsedSlots([gear('g1', 'G001')]));

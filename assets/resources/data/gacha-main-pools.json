@@ -39,11 +39,11 @@
       "sub": "紅顏天香，傾城名將入幕",
       "badge": "常設池",
       "series": "★ 紅顏系列 · 常設",
-      "brief": "女將專屬池，使用召喚券\n抽得女將入名冊",
+      "brief": "女將專屬池，有召喚券先用券（一抽一張）\n券不夠改用靈玉，抽得女將入名冊",
       "showcaseGeneralId": "da-qiao",
-      "currencies": ["tickets"],
-      "singleCost": 1,
-      "tenCost": 10,
+      "currencies": ["tickets", "gems"],
+      "singleCost": 150,
+      "tenCost": 1500,
       "pityLabel": "SSR 保底進度"
     },
     {

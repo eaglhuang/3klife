@@ -18,6 +18,7 @@
  * - 未掛到 AcademyTrainingEngine 的 IAcademyGimmickHandler，接線另卡。
  * Unity 對照：像一個獨立的 State 物件與靜態 Resolver，回傳要套用的差值，由培育流程實際改數值。
  */
+import { academyChronicleDescKey } from './AcademyTypes';
 import type { IDeterministicRng } from './AcademyTypes';
 
 export const YOUZHOU_MALICE_MAX = 100;
@@ -82,12 +83,12 @@ export function processYouzhouTurn(
 ): YouzhouTurnResult {
     const logs: string[] = [];
     if (state.restTurns > 0) {
-        logs.push('【戰傷休養】：本回合無法操練。');
+        logs.push(academyChronicleDescKey('yz_rest'));
         return { state: { ...state, restTurns: state.restTurns - 1, hasInjury: state.restTurns - 1 > 0 }, statMultiplier: 0, energyDelta: 0, maliceDelta: 0, logs };
     }
     if (state.isSurgeActive) {
         if (energy < YOUZHOU_STRAIN_ENERGY_LINE && rng.chance(YOUZHOU_STRAIN_CHANCE_PERCENT, 100, 'youzhou.strain')) {
-            logs.push('【戰傷負傷】：體力透支，突破中止，須休養 1 回合。');
+            logs.push(academyChronicleDescKey('yz_injured'));
             return {
                 state: { ...state, isSurgeActive: false, surgeRemainingTurns: 0, maliceGauge: 0, hasInjury: true, restTurns: 1 },
                 statMultiplier: 0, energyDelta: -YOUZHOU_SURGE_ENERGY_COST, maliceDelta: -state.maliceGauge, logs,
@@ -97,13 +98,13 @@ export function processYouzhouTurn(
         let next: YouzhouGimmickState = { ...state, surgeRemainingTurns: remaining };
         if (remaining <= 0) {
             next = { ...next, isSurgeActive: false, surgeRemainingTurns: 0, maliceGauge: 0, valorPoints: state.valorPoints + 1, completedSurges: state.completedSurges + 1 };
-            logs.push('【煞氣收束】：3 回合極限突破圓滿完成，獲取百戰武勳！');
+            logs.push(academyChronicleDescKey('yz_surge_done'));
         }
         return { state: next, statMultiplier: YOUZHOU_SURGE_MULTIPLIER, energyDelta: -YOUZHOU_SURGE_ENERGY_COST, maliceDelta: next.maliceGauge - state.maliceGauge, logs };
     }
     const drill = isRecon ? YOUZHOU_DRILLS.recon : YOUZHOU_DRILLS.regular;
     const malice = Math.min(YOUZHOU_MALICE_MAX, state.maliceGauge + drill.maliceGain);
-    logs.push(`煞氣值上升至 ${malice}/100。`);
+    logs.push(`malice:${malice}`);
     return { state: { ...state, maliceGauge: malice }, statMultiplier: drill.statMultiplier, energyDelta: -drill.energyCost, maliceDelta: malice - state.maliceGauge, logs };
 }
 

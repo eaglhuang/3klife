@@ -1,0 +1,208 @@
+{
+  "schema": "street-praise-lines.v1",
+  "version": 1,
+  "_note": "武將街頭讚嘆台詞（PROG-2-10373）。路過的武將看到玩家的生活技能作品或 Lv3+ 高技能時，說一句帶個性的讚嘆或吐槽。每格兩句：[0]=一般作品／高技能，[1]=稀有以上作品。白話、好笑、不文言。改台詞只改此檔。",
+  "cooldownMs": 600000,
+  "sameGeneralCooldownMs": 1800000,
+  "seasonCap": 3,
+  "minSkillLevel": 3,
+  "triggerChance": 0.3,
+  "rareRarities": [
+    "rare",
+    "legendary"
+  ],
+  "personalities": [
+    "Loyal",
+    "Brave",
+    "Wise",
+    "Playful"
+  ],
+  "genders": [
+    "male",
+    "female"
+  ],
+  "skills": {
+    "poetry": {
+      "label": "詩賦對句",
+      "category": "letters"
+    },
+    "chess_art": {
+      "label": "弈棋書畫",
+      "category": "letters"
+    },
+    "spear_drill": {
+      "label": "槍棒操演",
+      "category": "martial"
+    },
+    "archery": {
+      "label": "騎射",
+      "category": "martial"
+    },
+    "fishing": {
+      "label": "垂釣",
+      "category": "nature"
+    }
+  },
+  "lines": {
+    "poetry|Loyal|male": [
+      "life.praise.poetry.loyal.male.0",
+      "life.praise.poetry.loyal.male.1"
+    ],
+    "poetry|Loyal|female": [
+      "life.praise.poetry.loyal.female.0",
+      "life.praise.poetry.loyal.female.1"
+    ],
+    "poetry|Brave|male": [
+      "life.praise.poetry.brave.male.0",
+      "life.praise.poetry.brave.male.1"
+    ],
+    "poetry|Brave|female": [
+      "life.praise.poetry.brave.female.0",
+      "life.praise.poetry.brave.female.1"
+    ],
+    "poetry|Wise|male": [
+      "life.praise.poetry.wise.male.0",
+      "life.praise.poetry.wise.male.1"
+    ],
+    "poetry|Wise|female": [
+      "life.praise.poetry.wise.female.0",
+      "life.praise.poetry.wise.female.1"
+    ],
+    "poetry|Playful|male": [
+      "life.praise.poetry.playful.male.0",
+      "life.praise.poetry.playful.male.1"
+    ],
+    "poetry|Playful|female": [
+      "life.praise.poetry.playful.female.0",
+      "life.praise.poetry.playful.female.1"
+    ],
+    "chess_art|Loyal|male": [
+      "life.praise.chess_art.loyal.male.0",
+      "life.praise.chess_art.loyal.male.1"
+    ],
+    "chess_art|Loyal|female": [
+      "life.praise.chess_art.loyal.female.0",
+      "life.praise.chess_art.loyal.female.1"
+    ],
+    "chess_art|Brave|male": [
+      "life.praise.chess_art.brave.male.0",
+      "life.praise.chess_art.brave.male.1"
+    ],
+    "chess_art|Brave|female": [
+      "life.praise.chess_art.brave.female.0",
+      "life.praise.chess_art.brave.female.1"
+    ],
+    "chess_art|Wise|male": [
+      "life.praise.chess_art.wise.male.0",
+      "life.praise.chess_art.wise.male.1"
+    ],
+    "chess_art|Wise|female": [
+      "life.praise.chess_art.wise.female.0",
+      "life.praise.chess_art.wise.female.1"
+    ],
+    "chess_art|Playful|male": [
+      "life.praise.chess_art.playful.male.0",
+      "life.praise.chess_art.playful.male.1"
+    ],
+    "chess_art|Playful|female": [
+      "life.praise.chess_art.playful.female.0",
+      "life.praise.chess_art.playful.female.1"
+    ],
+    "spear_drill|Loyal|male": [
+      "life.praise.spear_drill.loyal.male.0",
+      "life.praise.spear_drill.loyal.male.1"
+    ],
+    "spear_drill|Loyal|female": [
+      "life.praise.spear_drill.loyal.female.0",
+      "life.praise.spear_drill.loyal.female.1"
+    ],
+    "spear_drill|Brave|male": [
+      "life.praise.spear_drill.brave.male.0",
+      "life.praise.spear_drill.brave.male.1"
+    ],
+    "spear_drill|Brave|female": [
+      "life.praise.spear_drill.brave.female.0",
+      "life.praise.spear_drill.brave.female.1"
+    ],
+    "spear_drill|Wise|male": [
+      "life.praise.spear_drill.wise.male.0",
+      "life.praise.spear_drill.wise.male.1"
+    ],
+    "spear_drill|Wise|female": [
+      "life.praise.spear_drill.wise.female.0",
+      "life.praise.spear_drill.wise.female.1"
+    ],
+    "spear_drill|Playful|male": [
+      "life.praise.spear_drill.playful.male.0",
+      "life.praise.spear_drill.playful.male.1"
+    ],
+    "spear_drill|Playful|female": [
+      "life.praise.spear_drill.playful.female.0",
+      "life.praise.spear_drill.playful.female.1"
+    ],
+    "archery|Loyal|male": [
+      "life.praise.archery.loyal.male.0",
+      "life.praise.archery.loyal.male.1"
+    ],
+    "archery|Loyal|female": [
+      "life.praise.archery.loyal.female.0",
+      "life.praise.archery.loyal.female.1"
+    ],
+    "archery|Brave|male": [
+      "life.praise.archery.brave.male.0",
+      "life.praise.archery.brave.male.1"
+    ],
+    "archery|Brave|female": [
+      "life.praise.archery.brave.female.0",
+      "life.praise.archery.brave.female.1"
+    ],
+    "archery|Wise|male": [
+      "life.praise.archery.wise.male.0",
+      "life.praise.archery.wise.male.1"
+    ],
+    "archery|Wise|female": [
+      "life.praise.archery.wise.female.0",
+      "life.praise.archery.wise.female.1"
+    ],
+    "archery|Playful|male": [
+      "life.praise.archery.playful.male.0",
+      "life.praise.archery.playful.male.1"
+    ],
+    "archery|Playful|female": [
+      "life.praise.archery.playful.female.0",
+      "life.praise.archery.playful.female.1"
+    ],
+    "fishing|Loyal|male": [
+      "life.praise.fishing.loyal.male.0",
+      "life.praise.fishing.loyal.male.1"
+    ],
+    "fishing|Loyal|female": [
+      "life.praise.fishing.loyal.female.0",
+      "life.praise.fishing.loyal.female.1"
+    ],
+    "fishing|Brave|male": [
+      "life.praise.fishing.brave.male.0",
+      "life.praise.fishing.brave.male.1"
+    ],
+    "fishing|Brave|female": [
+      "life.praise.fishing.brave.female.0",
+      "life.praise.fishing.brave.female.1"
+    ],
+    "fishing|Wise|male": [
+      "life.praise.fishing.wise.male.0",
+      "life.praise.fishing.wise.male.1"
+    ],
+    "fishing|Wise|female": [
+      "life.praise.fishing.wise.female.0",
+      "life.praise.fishing.wise.female.1"
+    ],
+    "fishing|Playful|male": [
+      "life.praise.fishing.playful.male.0",
+      "life.praise.fishing.playful.male.1"
+    ],
+    "fishing|Playful|female": [
+      "life.praise.fishing.playful.female.0",
+      "life.praise.fishing.playful.female.1"
+    ]
+  }
+}

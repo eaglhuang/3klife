@@ -162,7 +162,8 @@ export interface NurtureSession {
     /** 已完成的回合數 0~36 */
     round: number;
     /** 這次培育已辦過的開蒙禮、加冠禮（PROG-2-1821） */
-    ritesDone?: Array<'enrollment' | 'capping'>;
+    /** 'kaimeng' 為卡 A 新增：開蒙禮（RitualCeremonyModel）完成紀錄；切換點見卡 B（舊 enrollment 自動行為本卡不動） */
+    ritesDone?: Array<'enrollment' | 'capping' | 'kaimeng'>;
     /** 這次培育已檢定過的中段血脈共鳴回合（PROG-2-9170） */
     resonanceRoundsDone?: number[];
     /** 這次培育中已觸發但尚未套用到名冊的共鳴結果（畢業時才正式寫入，放棄則不留在本體，PROG-2-9170） */

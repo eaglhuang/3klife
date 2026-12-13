@@ -1,0 +1,55 @@
+{
+  "_comment": "傳承頁「家學格」字串（PROG-2-11364）。待併入 assets/resources/i18n/{zh-TW,zh-CN,en,ja}.json 時只新增 ui.lineage.family_art.* 鍵，不改既有鍵。",
+  "zh-TW": {
+    "ui.lineage.family_art.title": "家學奧義",
+    "ui.lineage.family_art.pending": "尚未覺醒",
+    "ui.lineage.family_art.awakened": "已覺醒",
+    "ui.lineage.family_art.source": "來源：{names}",
+    "ui.lineage.family_art.source_unknown": "來源未記錄",
+    "ui.lineage.family_art.art_name": "奧義：{name}",
+    "ui.lineage.family_art.art_unknown": "奧義：未知",
+    "ui.lineage.family_art.turn": "覺醒回合：第 {year} 年",
+    "ui.lineage.family_art.turn_unrecorded": "覺醒回合：未記錄",
+    "ui.lineage.family_art.turn_none": "覺醒回合：—",
+    "ui.lineage.family_art.empty": "尚無後代，家學奧義要等有子嗣才會出現"
+  },
+  "zh-CN": {
+    "ui.lineage.family_art.title": "家学奥义",
+    "ui.lineage.family_art.pending": "尚未觉醒",
+    "ui.lineage.family_art.awakened": "已觉醒",
+    "ui.lineage.family_art.source": "来源：{names}",
+    "ui.lineage.family_art.source_unknown": "来源未记录",
+    "ui.lineage.family_art.art_name": "奥义：{name}",
+    "ui.lineage.family_art.art_unknown": "奥义：未知",
+    "ui.lineage.family_art.turn": "觉醒回合：第 {year} 年",
+    "ui.lineage.family_art.turn_unrecorded": "觉醒回合：未记录",
+    "ui.lineage.family_art.turn_none": "觉醒回合：—",
+    "ui.lineage.family_art.empty": "尚无后代，家学奥义要等有子嗣才会出现"
+  },
+  "en": {
+    "ui.lineage.family_art.title": "Family Art",
+    "ui.lineage.family_art.pending": "Not yet awakened",
+    "ui.lineage.family_art.awakened": "Awakened",
+    "ui.lineage.family_art.source": "From: {names}",
+    "ui.lineage.family_art.source_unknown": "Source not recorded",
+    "ui.lineage.family_art.art_name": "Art: {name}",
+    "ui.lineage.family_art.art_unknown": "Art: unknown",
+    "ui.lineage.family_art.turn": "Awakened in year {year}",
+    "ui.lineage.family_art.turn_unrecorded": "Awakening year: not recorded",
+    "ui.lineage.family_art.turn_none": "Awakening year: —",
+    "ui.lineage.family_art.empty": "No descendants yet. Family art appears once a child is born."
+  },
+  "ja": {
+    "ui.lineage.family_art.title": "家学奥義",
+    "ui.lineage.family_art.pending": "未覚醒",
+    "ui.lineage.family_art.awakened": "覚醒済み",
+    "ui.lineage.family_art.source": "出典：{names}",
+    "ui.lineage.family_art.source_unknown": "出典未記録",
+    "ui.lineage.family_art.art_name": "奥義：{name}",
+    "ui.lineage.family_art.art_unknown": "奥義：不明",
+    "ui.lineage.family_art.turn": "覚醒の年：{year}年目",
+    "ui.lineage.family_art.turn_unrecorded": "覚醒の年：未記録",
+    "ui.lineage.family_art.turn_none": "覚醒の年：—",
+    "ui.lineage.family_art.empty": "子孫はまだいません。家学奥義は子が生まれると現れます。"
+  }
+}

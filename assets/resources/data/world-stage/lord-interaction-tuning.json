@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "$note": "諸侯來訪互動的效果強弱：依諸侯個性七軸（0～100，50 為中性）調整效果。multiplier = 1 + factor × (軸值 − 50) / 50，各規則相乘後夾在 minMultiplier～maxMultiplier。kind 為 * 時套用所有種類；stat 有填時只套用該項效果（如 relation＝與諸侯的邦交）；when：positive＝正向、negative＝負向、any＝全部。",
+  "minMultiplier": 0.25,
+  "maxMultiplier": 2,
+  "effectRules": [
+    {
+      "kind": "gift",
+      "stat": "relation",
+      "axis": "charm",
+      "factor": 0.5,
+      "when": "positive"
+    },
+    {
+      "kind": "*",
+      "stat": "relation",
+      "axis": "honor",
+      "factor": 0.6,
+      "when": "negative"
+    },
+    {
+      "kind": "trade",
+      "stat": "gold",
+      "axis": "greed",
+      "factor": 0.4,
+      "when": "positive"
+    },
+    {
+      "kind": "intel",
+      "axis": "cunning",
+      "factor": 0.3,
+      "when": "any"
+    },
+    {
+      "kind": "assassination",
+      "axis": "aggression",
+      "factor": 0.3,
+      "when": "negative"
+    }
+  ],
+  "warChoices": {
+    "$note": "宣戰事件（kind war、對象為玩家）的選項由 UI 層覆寫，數值在此。求和送禮（appease）與迎戰（fight）沿用天下層效果；請盟友（ally）改為：找與玩家關係最好、且不是宣戰方的一國，加 relationGain 的邦交，不扣糧草。",
+    "allyRelationGain": 10
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "ui.academy.supportform.title": "Support Lineup",
+  "ui.academy.supportform.hint": "Pick up to 5 of your support cards, plus up to 1 borrowed friend general.",
+  "ui.academy.supportform.ownHeader": "Your Support Cards",
+  "ui.academy.supportform.borrowHeader": "Borrow a Friend",
+  "ui.academy.supportform.slotsHeader": "Lineup",
+  "ui.academy.supportform.ownEmpty": "You have no support cards to pick",
+  "ui.academy.supportform.borrowEmpty": "No friend generals to borrow",
+  "ui.academy.supportform.slotEmpty": "Empty",
+  "ui.academy.supportform.slotBorrowEmpty": "Nothing borrowed",
+  "ui.academy.supportform.reason.alreadyInGroup": "Already in your formation",
+  "ui.academy.supportform.reason.blocked": "Cannot borrow right now",
+  "ui.academy.supportform.confirm": "Confirm Lineup",
+  "ui.academy.supportform.close": "Back",
+  "ui.academy.supportform.error.SLOT_COUNT": "Wrong number of slots",
+  "ui.academy.supportform.error.DUPLICATE_GENERAL": "The same general cannot be placed twice",
+  "ui.academy.supportform.error.TOO_FEW_OWN": "At least {0} of your support cards must be placed",
+  "ui.academy.supportform.error.BORROWED_SLOT_OVERFLOW": "At most {0} borrowed general",
+  "ui.academy.supportform.ready": "Lineup ready to enroll"
+}

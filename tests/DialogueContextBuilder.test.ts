@@ -25,9 +25,10 @@ function loadRules(): DialogueRulesConfig {
 const RULES = loadRules();
 const HOLDERS = [{ id: 'wei', territories: 4 }, { id: 'shu', territories: 4 }, { id: 'wu', territories: 3 }, { id: 'player', territories: 1 }];
 
-interface Fake { personality?: string; mind?: string; player?: number; pair?: Record<string, number>; holders?: typeof HOLDERS | undefined; recent?: string | null }
+interface Fake { voice?: { gender?: string; age?: number }; personality?: string; mind?: string; player?: number; pair?: Record<string, number>; holders?: typeof HOLDERS | undefined; recent?: string | null }
 function source(f: Fake = {}): DialogueStateSource {
     return {
+        voiceOf: () => f.voice,
         personalityOf: () => ('personality' in f ? f.personality : 'Brave'),
         mindMoodOf: () => ('mind' in f ? f.mind : 'NORMAL'),
         friendshipOf: (_id, t: DialogueTarget) => (t.kind === 'player' ? ('player' in f ? f.player : 0) : f.pair?.[t.id]),
@@ -172,7 +173,7 @@ export function createDialogueContextBuilderSuite(): TestSuite {
 
     suite.test('規則檔與中台情境登錄一致：互動類型、場景合法，覆寫與反應用到的情境都已登錄', () => {
         const ctxKeys = Object.keys(RULES.contexts);
-        assert.equals(52, ctxKeys.length);
+        assert.equals(125, ctxKeys.length); // 52 個原有情境＋73 個學府情境（48＋外出相遇 8＋節點 9＋學府新增 4＋教官擅長課堂 1＋教官交情小劇場 3）
         // 任務派出／返回三個觸發點（PROG-2-9966）：都已登錄，且不掛 actionContexts（不然友誼事件會多彈一次台詞）
         for (const k of ['mission-dispatch', 'mission-return', 'mission-return-bad']) {
             assert.isTrue(!!RULES.contexts[k], `${k} 未登錄`);
@@ -186,6 +187,30 @@ export function createDialogueContextBuilderSuite(): TestSuite {
         for (const row of RULES.contextOverrides) for (const k of row.contexts) assert.isTrue(!!RULES.contexts[k], `覆寫情境 ${k} 未登錄`);
         for (const k of Object.values(RULES.actionContexts)) assert.isTrue(!!RULES.contexts[k], `反應情境 ${k} 未登錄`);
         for (const k of RULES.jealousy.contexts) assert.isTrue(!!RULES.contexts[k], `吃醋情境 ${k} 未登錄`);
+    });
+
+    suite.test('學府 73 情境併入後：原有 52 情境與 20 列覆寫逐字不變，學府情境心情釘死', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const path = require('path') as typeof import('path');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const crypto = require('crypto') as typeof import('crypto');
+        const root = path.resolve(__dirname, '..', 'assets', 'resources', 'data');
+        const raw = JSON.parse(fs.readFileSync(path.join(root, 'dialogue-mood-rules.json'), 'utf-8')) as { contexts: Record<string, unknown>; contextOverrides: unknown[] };
+        const orig = Object.fromEntries(Object.entries(raw.contexts).slice(0, 52));
+        const digest = crypto.createHash('sha256').update(JSON.stringify(orig) + '|' + JSON.stringify(raw.contextOverrides.slice(0, 20))).digest('hex').slice(0, 16);
+        assert.equals('91bbe6abc26d6b20', digest);
+        const catalog = JSON.parse(fs.readFileSync(path.join(root, 'academy-lines', 'academy-line-contexts.json'), 'utf-8')) as { contexts: Array<{ contextKey: string; mood: DialogueMood; interactionType: string; scene: string }> };
+        assert.equals(73, catalog.contexts.length);
+        const minds: MindMoodName[] = ['EAGER', 'HIGH', 'NORMAL', 'LOW'];
+        for (const c of catalog.contexts) {
+            const def = RULES.contexts[c.contextKey];
+            assert.isTrue(!!def, `${c.contextKey} 未登錄`);
+            assert.equals(c.interactionType, def.interactionType);
+            assert.equals(c.scene, def.scenes[0]);
+            for (const m of minds) for (const b of [0, 2, 4]) assert.equals(c.mood, moodFor(m, b, c.contextKey));
+        }
     });
 
     suite.test('事件記錄：窗內取最新、窗外忽略、對象分開記', () => {
@@ -299,6 +324,27 @@ export function createDialogueRequesterSuite(): TestSuite {
         assert.equals('gift_received', sent[1].interaction?.type);
         // 事件有記下來，之後閒聊心情有餘溫
         assert.equals('reward_grant_treasure', log.latest('zhang-fei', { kind: 'player' }, 5, 2));
+    });
+
+    suite.test('性別／年齡／自稱進請求與快取鍵（女將、老者與男將不共用台詞）', () => {
+        const build = (voice?: { gender?: string; age?: number }) => buildDialogueRequest({ generalId: 'g1', contextKey: 'greeting' }, source({ voice }), RULES);
+        const male = build({ gender: '男', age: 30 });
+        const female = build({ gender: '女', age: 30 });
+        const elder = build({ gender: '男', age: 65 });
+        const kid = build({ gender: '女', age: 10 });
+        const none = build(undefined);
+        if (!male.ok || !female.ok || !elder.ok || !kid.ok || !none.ok) { assert.isTrue(false, '應建構成功'); return; }
+        assert.equals('M', male.request.gender);
+        assert.equals('某', male.request.selfPronoun);
+        assert.equals('F', female.request.gender);
+        assert.equals(30, female.request.age);
+        assert.equals('本姑娘', female.request.selfPronoun);
+        assert.equals('老夫', elder.request.selfPronoun);
+        assert.equals('我', kid.request.selfPronoun);
+        assert.equals('某', none.request.selfPronoun, '缺性別年齡視為男成年');
+        assert.equals(30, none.request.age, '缺年齡送成年代表值 30（年齡段入鍵，PROG-2-11661）');
+        assert.equals(4, new Set([male.cacheKey, female.cacheKey, elder.cacheKey, kid.cacheKey]).size, '四種聲線快取鍵各不同');
+        assert.equals(male.cacheKey, none.cacheKey, '男成年與缺值同鍵');
     });
 
     return suite;

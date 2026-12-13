@@ -3,6 +3,7 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { planHallStage, type HallStageLayout } from '../assets/scripts/core/systems/HallStagePlanner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { computeSubMenuCenterX } = require('../assets/scripts/ui/core/LobbyHallScreenBinder') as {
     computeSubMenuCenterX: (dockCenterX: number, hallWidth: number, menuWidth: number, margin?: number) => number;
@@ -60,8 +61,7 @@ export function createPlaytestRound3FixesSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 彈窗 host 與子選單皆具備 BlockInputEvents 與對齊處理', () => {
-        const lobbyPath = path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts');
-        const src = fs.readFileSync(lobbyPath, 'utf8');
+        const src = readLobbySceneSources();
         assert.isTrue(src.includes('nonBlockingHosts'), '_mountPreviewScreenHost 應設定 nonBlockingHosts 並為彈窗掛載 BlockInputEvents');
         assert.isTrue(src.includes('computeSubMenuCenterX('), '_syncCityHubSubMenuLayer 應呼叫 computeSubMenuCenterX 對齊底欄按鈕');
         assert.isTrue(src.includes('getDockButtonCenterX('), '_syncCityHubSubMenuLayer 應查詢底欄按鈕中心座標');

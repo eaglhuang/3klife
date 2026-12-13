@@ -1,0 +1,885 @@
+{
+  "schema": "life-proto.building-art-samples.v1",
+  "status": "draft-layout-for-PM-review",
+  "coordinateSpace": "clean street-ground.jpg pixel coordinates; origin at upper-left",
+  "mapSize": [
+    1200,
+    800
+  ],
+  "view": "three-quarter elevated view, consistent upper-left light",
+  "sourceFormat": "life-proto.shops.v2 uses mapSize and box [x0,y0,x1,y1]; this sample keeps pixel-space coordinates and records position, renderSize and clickArea",
+  "note": "PM 2026-12-04 19:40裁定：本批新增11家各自獨立建築，與已收13棟保持一致風格；馬市為專屬建築，stable只代表馬廄。配置依PM草圖提出沿街兩側分簇、前後景深與高度錯落的24店布局；每棟含點擊範圍與店門行走點。smithy與cloth沿用原ID、position、renderSize、clickArea。所有點位是供PM審查的建議值，尚未套用到正式runtime。",
+  "buildings": [
+    {
+      "id": "armor",
+      "name": "鎧甲鋪",
+      "asset": "assets/buildings/armor.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        820,
+        15
+      ],
+      "renderSize": [
+        145,
+        145
+      ],
+      "clickArea": [
+        840,
+        99,
+        945,
+        151
+      ],
+      "doorPathPoint": [
+        893,
+        140
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        122,
+        116
+      ],
+      "batchOrder": 1
+    },
+    {
+      "id": "armory",
+      "name": "兵器鋪",
+      "asset": "assets/buildings/armory.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        500,
+        475
+      ],
+      "renderSize": [
+        130,
+        130
+      ],
+      "clickArea": [
+        518,
+        550,
+        612,
+        597
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        109,
+        104
+      ],
+      "batchOrder": 2,
+      "doorPathPoint": [
+        565,
+        587
+      ]
+    },
+    {
+      "id": "bank",
+      "name": "錢莊",
+      "asset": "assets/buildings/bank.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        1070,
+        185
+      ],
+      "renderSize": [
+        135,
+        135
+      ],
+      "clickArea": [
+        1089,
+        263,
+        1186,
+        312
+      ],
+      "doorPathPoint": [
+        1138,
+        301
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        113,
+        108
+      ],
+      "batchOrder": 3
+    },
+    {
+      "id": "bath",
+      "name": "澡堂",
+      "asset": "assets/buildings/bath.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        905,
+        625
+      ],
+      "renderSize": [
+        125,
+        125
+      ],
+      "clickArea": [
+        923,
+        698,
+        1013,
+        743
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        105,
+        100
+      ],
+      "batchOrder": 4,
+      "doorPathPoint": [
+        968,
+        733
+      ]
+    },
+    {
+      "id": "bookshop",
+      "name": "書坊",
+      "asset": "assets/buildings/bookshop.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        515,
+        190
+      ],
+      "renderSize": [
+        130,
+        130
+      ],
+      "clickArea": [
+        533,
+        265,
+        627,
+        312
+      ],
+      "doorPathPoint": [
+        580,
+        302
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        109,
+        104
+      ],
+      "batchOrder": 5
+    },
+    {
+      "id": "carpentry",
+      "name": "木工坊",
+      "asset": "assets/buildings/carpentry.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        340,
+        430
+      ],
+      "renderSize": [
+        135,
+        135
+      ],
+      "clickArea": [
+        359,
+        508,
+        456,
+        557
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        113,
+        108
+      ],
+      "batchOrder": 6,
+      "doorPathPoint": [
+        408,
+        546
+      ]
+    },
+    {
+      "id": "carriage",
+      "name": "車馬行",
+      "asset": "assets/buildings/carriage.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        1020,
+        450
+      ],
+      "renderSize": [
+        125,
+        125
+      ],
+      "clickArea": [
+        1038,
+        523,
+        1128,
+        568
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        105,
+        100
+      ],
+      "batchOrder": 7,
+      "doorPathPoint": [
+        1083,
+        558
+      ]
+    },
+    {
+      "id": "clinic",
+      "name": "醫館",
+      "asset": "assets/buildings/clinic.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        785,
+        195
+      ],
+      "renderSize": [
+        130,
+        130
+      ],
+      "clickArea": [
+        803,
+        270,
+        897,
+        317
+      ],
+      "doorPathPoint": [
+        850,
+        307
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        109,
+        104
+      ],
+      "batchOrder": 8
+    },
+    {
+      "id": "cloth",
+      "name": "布莊",
+      "asset": "assets/buildings/cloth.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        275,
+        245
+      ],
+      "renderSize": [
+        235,
+        235
+      ],
+      "clickArea": [
+        293,
+        251,
+        490,
+        477
+      ],
+      "doorPathPoint": [
+        393,
+        452
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        197,
+        188
+      ],
+      "batchOrder": 9
+    },
+    {
+      "id": "cosmetic",
+      "name": "胭脂鋪",
+      "asset": "assets/buildings/cosmetic.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        645,
+        210
+      ],
+      "renderSize": [
+        125,
+        125
+      ],
+      "clickArea": [
+        663,
+        283,
+        753,
+        328
+      ],
+      "doorPathPoint": [
+        708,
+        318
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        105,
+        100
+      ],
+      "batchOrder": 10
+    },
+    {
+      "id": "gamble",
+      "name": "博坊",
+      "asset": "assets/buildings/gamble.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        555,
+        640
+      ],
+      "renderSize": [
+        130,
+        130
+      ],
+      "clickArea": [
+        573,
+        715,
+        667,
+        762
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        109,
+        104
+      ],
+      "batchOrder": 11,
+      "doorPathPoint": [
+        620,
+        752
+      ]
+    },
+    {
+      "id": "grocer",
+      "name": "雜貨鋪",
+      "asset": "assets/buildings/grocer.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        925,
+        205
+      ],
+      "renderSize": [
+        135,
+        135
+      ],
+      "clickArea": [
+        944,
+        283,
+        1041,
+        332
+      ],
+      "doorPathPoint": [
+        993,
+        321
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        113,
+        108
+      ],
+      "batchOrder": 12
+    },
+    {
+      "id": "horsemarket",
+      "name": "馬市",
+      "asset": "assets/buildings/horsemarket.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        365,
+        625
+      ],
+      "renderSize": [
+        125,
+        125
+      ],
+      "clickArea": [
+        383,
+        698,
+        473,
+        743
+      ],
+      "doorPathPoint": [
+        428,
+        733
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        105,
+        100
+      ],
+      "batchOrder": 13
+    },
+    {
+      "id": "inn",
+      "name": "客棧",
+      "asset": "assets/buildings/inn.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        345,
+        25
+      ],
+      "renderSize": [
+        130,
+        130
+      ],
+      "clickArea": [
+        363,
+        100,
+        457,
+        147
+      ],
+      "doorPathPoint": [
+        410,
+        137
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        109,
+        104
+      ],
+      "batchOrder": 14
+    },
+    {
+      "id": "jewelry",
+      "name": "飾品鋪",
+      "asset": "assets/buildings/jewelry.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        735,
+        70
+      ],
+      "renderSize": [
+        135,
+        135
+      ],
+      "clickArea": [
+        754,
+        148,
+        851,
+        197
+      ],
+      "doorPathPoint": [
+        803,
+        186
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        113,
+        108
+      ],
+      "batchOrder": 15
+    },
+    {
+      "id": "merchant",
+      "name": "商行",
+      "asset": "assets/buildings/merchant.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        970,
+        30
+      ],
+      "renderSize": [
+        125,
+        125
+      ],
+      "clickArea": [
+        988,
+        103,
+        1078,
+        148
+      ],
+      "doorPathPoint": [
+        1033,
+        138
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        105,
+        100
+      ],
+      "batchOrder": 16
+    },
+    {
+      "id": "opera",
+      "name": "戲樓",
+      "asset": "assets/buildings/opera.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        475,
+        55
+      ],
+      "renderSize": [
+        130,
+        130
+      ],
+      "clickArea": [
+        493,
+        130,
+        587,
+        177
+      ],
+      "doorPathPoint": [
+        540,
+        167
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        109,
+        104
+      ],
+      "batchOrder": 17
+    },
+    {
+      "id": "pawn",
+      "name": "當鋪",
+      "asset": "assets/buildings/pawn.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        1055,
+        625
+      ],
+      "renderSize": [
+        135,
+        135
+      ],
+      "clickArea": [
+        1074,
+        703,
+        1171,
+        752
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "idStatus": "pm-directed-id",
+      "suggestedPlacementSizePx": [
+        113,
+        108
+      ],
+      "batchOrder": 18,
+      "doorPathPoint": [
+        1123,
+        741
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "name": "藥鋪",
+      "asset": "assets/buildings/pharmacy.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        180,
+        455
+      ],
+      "renderSize": [
+        125,
+        125
+      ],
+      "clickArea": [
+        198,
+        528,
+        288,
+        573
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        105,
+        100
+      ],
+      "batchOrder": 19,
+      "doorPathPoint": [
+        243,
+        563
+      ]
+    },
+    {
+      "id": "smithy",
+      "name": "鐵匠鋪",
+      "asset": "assets/buildings/smithy.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        25,
+        15
+      ],
+      "renderSize": [
+        285,
+        285
+      ],
+      "clickArea": [
+        35,
+        37,
+        292,
+        287
+      ],
+      "doorPathPoint": [
+        168,
+        266
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        239,
+        228
+      ],
+      "batchOrder": 20
+    },
+    {
+      "id": "stable",
+      "name": "馬廄",
+      "asset": "assets/buildings/stable.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        755,
+        405
+      ],
+      "renderSize": [
+        165,
+        165
+      ],
+      "clickArea": [
+        778,
+        501,
+        897,
+        560
+      ],
+      "doorPathPoint": [
+        838,
+        547
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        139,
+        132
+      ],
+      "batchOrder": 21
+    },
+    {
+      "id": "storytell",
+      "name": "說書場",
+      "asset": "assets/buildings/storytell.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        735,
+        620
+      ],
+      "renderSize": [
+        125,
+        125
+      ],
+      "clickArea": [
+        753,
+        693,
+        843,
+        738
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        105,
+        100
+      ],
+      "batchOrder": 22,
+      "doorPathPoint": [
+        798,
+        728
+      ]
+    },
+    {
+      "id": "teahouse",
+      "name": "茶樓",
+      "asset": "assets/buildings/teahouse.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        605,
+        20
+      ],
+      "renderSize": [
+        130,
+        130
+      ],
+      "clickArea": [
+        623,
+        95,
+        717,
+        142
+      ],
+      "doorPathPoint": [
+        670,
+        132
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        109,
+        104
+      ],
+      "batchOrder": 23
+    },
+    {
+      "id": "wine",
+      "name": "酒肆",
+      "asset": "assets/buildings/wine.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        35,
+        425
+      ],
+      "renderSize": [
+        135,
+        135
+      ],
+      "clickArea": [
+        54,
+        503,
+        151,
+        552
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        113,
+        108
+      ],
+      "batchOrder": 24,
+      "doorPathPoint": [
+        103,
+        541
+      ]
+    }
+  ],
+  "deliverySequence": [
+    [
+      "smithy",
+      "inn",
+      "opera",
+      "teahouse"
+    ],
+    [
+      "armor",
+      "jewelry",
+      "merchant",
+      "bank"
+    ],
+    [
+      "bookshop",
+      "cosmetic",
+      "clinic",
+      "grocer"
+    ],
+    [
+      "wine",
+      "pharmacy",
+      "carpentry",
+      "armory"
+    ],
+    [
+      "cloth",
+      "stable",
+      "carriage",
+      "pawn"
+    ],
+    [
+      "bath",
+      "storytell",
+      "gamble",
+      "horsemarket"
+    ]
+  ],
+  "placementSizeLabel": "suggested width × depth in pixels",
+  "assetReuse": {
+    "stable": {
+      "asset": "assets/buildings/stable.png",
+      "reuseForIds": [
+        "stable"
+      ],
+      "approvedSample": true
+    }
+  },
+  "roadPathPoints": [
+    [
+      0,
+      385
+    ],
+    [
+      180,
+      370
+    ],
+    [
+      380,
+      390
+    ],
+    [
+      580,
+      365
+    ],
+    [
+      780,
+      390
+    ],
+    [
+      1000,
+      368
+    ],
+    [
+      1200,
+      385
+    ]
+  ]
+}

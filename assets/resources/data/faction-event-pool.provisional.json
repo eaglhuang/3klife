@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "provisional": true,
+  "events": [
+    {
+      "id": "person_gratitude_reminder",
+      "layer": "person",
+      "triggers": [
+        { "axis": "gratitude", "min": 40 }
+      ],
+      "weight": 10,
+      "cooldownSeasons": 2,
+      "effects": [
+        { "axis": "gratitude", "delta": -5 }
+      ],
+      "choices": [
+        {
+          "id": "repay",
+          "label": "備上厚禮回謝",
+          "effects": [
+            { "axis": "gratitude", "delta": 5 },
+            { "axis": "affinity", "delta": 3 }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "暫不理會",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "person_suspicion_whisper",
+      "layer": "person",
+      "triggers": [
+        { "axis": "suspicion", "min": 60 }
+      ],
+      "weight": 6,
+      "cooldownSeasons": 3,
+      "effects": [
+        { "axis": "suspicion", "delta": 5 }
+      ],
+      "choices": [
+        {
+          "id": "clarify",
+          "label": "親自出面說明",
+          "effects": [
+            { "axis": "suspicion", "delta": -10 },
+            { "axis": "affinity", "delta": 2 }
+          ]
+        },
+        {
+          "id": "silence",
+          "label": "按兵不動",
+          "effects": [
+            { "axis": "suspicion", "delta": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "person_hostility_feud",
+      "layer": "person",
+      "triggers": [
+        { "axis": "hostility", "min": 50 },
+        { "axis": "affinity", "max": -20 }
+      ],
+      "weight": 4,
+      "cooldownSeasons": 4,
+      "effects": [
+        { "axis": "hostility", "delta": 5 }
+      ],
+      "choices": [
+        {
+          "id": "mediate",
+          "label": "遣人調停",
+          "effects": [
+            { "axis": "hostility", "delta": -8 },
+            { "axis": "affinity", "delta": 4 }
+          ]
+        },
+        {
+          "id": "press",
+          "label": "借機施壓",
+          "effects": [
+            { "axis": "hostility", "delta": 10 },
+            { "axis": "affinity", "delta": -5 }
+          ]
+        }
+      ]
+    }
+  ]
+}

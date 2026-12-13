@@ -1,0 +1,25 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-04T10-38-11-899Z-close-9904e2156fab",
+  "taskId": "PROG-2-10710",
+  "action": "close",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": "session-20261204103444-claude-sonnet-5-5-PROG-2-10710-e583d15673",
+  "fromStatus": "running",
+  "toStatus": "done",
+  "taskPath": ".atm/history/tasks/PROG-2-10710.json",
+  "taskSha256": "sha256:e1469d0ca93d6179b3e62f8066b6e1a9e786acf18181dba5560c8397ef241eeb",
+  "createdAt": "2026-12-04T10:38:11.899Z",
+  "command": "node atm.mjs tasks close --task PROG-2-10710 --actor claude-sonnet-5-5 --status done --historical-delivery 026548cba48c97efc1f12e3b5545900fce07a0e4",
+  "closure": {
+    "schemaId": "atm.taskClosureTransition.v1",
+    "batchId": null,
+    "sessionId": "session-20261204103444-claude-sonnet-5-5-PROG-2-10710-e583d15673",
+    "closurePacketPath": null,
+    "evidenceFreshness": null,
+    "validationPasses": [],
+    "requiredGates": [],
+    "requiredGatesSnapshot": null
+  }
+}

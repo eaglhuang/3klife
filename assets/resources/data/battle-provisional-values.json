@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "_comment": "暫定數值（未裁決）。只放資料，效果尚未實作，戰鬥規則不讀取此檔。PM 裁決後再改 status 並接入實作。",
+  "entries": [
+    {
+      "battleSkillId": "cao-cao-revelry",
+      "key": "attackSpeedBonusRatio",
+      "value": 0.15,
+      "status": "provisional",
+      "note": "對酒當歌：提升攻速幅度暫定 +15%（規格未給幅度，待 PM 裁決）；實作位置見 BattleSkillProfiles.ts 的 cao-cao-revelry"
+    }
+  ]
+}

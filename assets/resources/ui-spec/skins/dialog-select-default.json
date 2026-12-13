@@ -1,28 +1,16 @@
 {
   "$schema": "UISSkinManifest/1.0",
   "id": "dialog-select-default",
-  "version": 1,
-  "description": "dialog-select Template 的預設樣式 — 半透明深色卡片 + 金色標題",
+  "version": 2,
+  "description": "dialog-select Template 的預設樣式（奧義選擇小窗）— 戰場深金風：深漆底＋銅邊卡片、金色標題；按鈕外觀由 UltimateSelectPopup 換成 BattleButtonStyle，所以按鈕 slot 只留透明底（PROG-2-10290）",
   "slots": {
-    "widget.overlay.mask":    { "kind": "color-rect", "color": "colorBlack", "alpha": 153 },
-    "widget.dialog.card.bg":  { "kind": "color-rect", "color": "surfaceNavy", "radius": 12 },
-    "widget.header.bg":       { "kind": "color-rect", "color": "surfaceNavyDeepHeader", "alpha": 153 },
-    "widget.header.title":    { "kind": "label-style", "fontSize": 24, "isBold": true, "color": "secondary" },
-    "widget.header.close.btn": { "kind": "button-skin",
-      "normal": "ui-spec/placeholders/btn_close_normal",
-      "pressed": "ui-spec/placeholders/btn_close_pressed",
-      "disabled": "ui-spec/placeholders/btn_close_normal",
-      "spriteType": "simple" },
-    "widget.btn.primary":     { "kind": "button-skin",
-      "normal": "ui-spec/placeholders/btn_gold_normal",
-      "pressed": "ui-spec/placeholders/btn_gold_pressed",
-      "disabled": "ui-spec/placeholders/btn_gold_disabled",
-      "spriteType": "sliced", "border": [12,12,12,12] },
-    "widget.btn.secondary":   { "kind": "button-skin",
-      "normal": "ui-spec/placeholders/btn_parchment_normal",
-      "pressed": "ui-spec/placeholders/btn_parchment_pressed",
-      "disabled": "ui-spec/placeholders/btn_parchment_disabled",
-      "spriteType": "sliced", "border": [12,12,12,12] },
-    "widget.label.body":      { "kind": "label-style", "fontSize": 18, "color": "rarityWhite" }
+    "widget.overlay.mask":    { "kind": "color-rect", "color": "#000000", "alpha": 153 },
+    "widget.dialog.card.bg":  { "kind": "color-rect", "color": "#160F09", "alpha": 242, "cornerRadius": 12, "borderColor": "#8A6A2F", "borderWidth": 2 },
+    "widget.header.bg":       { "kind": "color-rect", "color": "#241C16", "alpha": 255, "cornerRadii": [10, 10, 0, 0] },
+    "widget.header.title":    { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 26, "isBold": true, "color": "#FFD65A", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "outlineColor": "#1E1208", "outlineWidth": 3 },
+    "widget.header.close.btn": { "kind": "color-rect", "color": "#000000", "alpha": 0 },
+    "widget.btn.primary":     { "kind": "color-rect", "color": "#000000", "alpha": 0 },
+    "widget.btn.secondary":   { "kind": "color-rect", "color": "#000000", "alpha": 0 },
+    "widget.label.body":      { "kind": "label-style", "fontSize": 18, "color": "#F2E6C8" }
   }
 }

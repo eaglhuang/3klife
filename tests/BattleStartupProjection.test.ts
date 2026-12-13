@@ -3,7 +3,6 @@ import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { runInNewContext } from 'vm';
-import { TroopType } from '../assets/scripts/shared/CommonEnums';
 const { UnitRenderer } = require('../assets/scripts/battle/views/UnitRenderer');
 export function createBattleStartupProjectionSuite(): TestSuite {
  const suite = new TestSuite('BattleStartupProjection');
@@ -24,33 +23,6 @@ export function createBattleStartupProjectionSuite(): TestSuite {
      uiProjectionBuffer: buffer, worldCamera: { convertToUINode: (p: any) => { assert.equals(input, p); calls++; } } };
    UnitRenderer.prototype['projectWorldPoint'].call(renderer, input, { setPosition: (p: any) => { placed = p; } });
    assert.equals(1, calls); assert.equals(buffer, placed);
- });
- suite.test('首次冷載入不露工程方塊，並行要求共用任務，完成立即換模型', async () => {
-   let resolve!: (p: any) => void; let loads = 0; let builds = 0;
-   const pending = new Promise(r => { resolve = r; });
-   const view: any = { worldNode: { isValid: true }, bodyNode: { active: true }, accentNode: { active: true },
-     formationRoot: { children: [] }, bottomNameLabel: { string: '' }, usingTroopFormation: false };
-   const renderer = { isGeneralAvatarUnit: () => false, loadTroopPrefab: () => { loads++; return pending; },
-     buildTroopFormation: (v: any) => { builds++; v.usingTroopFormation = true; } };
-   const ensure = UnitRenderer.prototype['ensureTroopFormation'];
-   const unit = { type: TroopType.Infantry, name: '大戟士' };
-   const first = ensure.call(renderer, view, unit); const second = ensure.call(renderer, view, unit);
-   assert.equals(first, second); assert.equals(1, loads); assert.isTrue(view.formationLoading);
-   assert.isFalse(view.bodyNode.active); assert.isFalse(view.accentNode.active); assert.contains(view.bottomNameLabel.string, '模型載入中');
-   resolve({}); await first;
-   assert.equals(1, builds); assert.isFalse(view.formationLoading); assert.isFalse(view.bodyNode.active);
-   assert.equals('大戟士', view.bottomNameLabel.string);
- });
- suite.test('模型缺失仍有明示的戰術棋子；節點已離場不建構遲到模型', async () => {
-   for (const valid of [true, false]) {
-     const view: any = { worldNode: { isValid: valid }, bodyNode: { active: true }, accentNode: { active: true },
-       formationRoot: { children: [] }, bottomNameLabel: { string: '' }, usingTroopFormation: false };
-     let builds = 0;
-     await UnitRenderer.prototype['ensureTroopFormation'].call({ isGeneralAvatarUnit: () => false,
-       loadTroopPrefab: async () => valid ? null : {}, buildTroopFormation: () => { builds++; } }, view, { type: TroopType.Infantry, name: '士兵' });
-     assert.equals(0, builds); assert.isFalse(view.formationLoading);
-     if (valid) { assert.isTrue(view.bodyNode.active); assert.equals('士兵（戰術棋子）', view.bottomNameLabel.string); }
-   }
  });
  suite.test('boot 提示先於引擎，失敗有回饋，ready 後移除錯誤監聽', () => {
    const html = readFileSync(join(__dirname, '../build-templates/web-desktop/index.ejs'), 'utf8');

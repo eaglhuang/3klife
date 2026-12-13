@@ -85,14 +85,14 @@ export function createMissionDetailPresenterSuite(): TestSuite {
             cand('away', { block: ['on-mission'], blockText: '出任務中', memoryHint: '不該顯示' }),
         ]);
         assert.equals(4, opts.length, '全員列出，沒有人消失');
-        assert.equals(['vet', 'vol', 'hurt', 'away'].join(','), opts.map((o) => o.id).join(','), '可派在前、不可派在後');
+        assert.equals(['vol', 'vet', 'hurt', 'away'].join(','), opts.map((o) => o.id).join(','), '毛遂自薦者排最上方，其次可派，最後不可派');
         assert.equals('available', opts[0].group);
-        assert.equals('曾 3 次勝任軍事', opts[0].memoryHint);
-        assert.equals(true, opts[1].volunteer);
+        assert.equals(true, opts[0].volunteer);
+        assert.equals('曾 3 次勝任軍事', opts[1].memoryHint);
         assert.equals('unavailable', opts[2].group);
         assert.equals('受傷休養中', opts[2].blockedText);
         assert.isTrue(opts[3].memoryHint === undefined, '不可派者不顯示記憶提示');
-        assert.equals('vet', opts[0].label, '標籤只放武將名，不把提示塞進名字');
+        assert.equals('vet', opts[1].label, '標籤只放武將名，不把提示塞進名字');
     });
 
     suite.test('完美獎勵：情報 90 以下一律 ???＋說明；100 才揭曉', () => {
@@ -108,6 +108,19 @@ export function createMissionDetailPresenterSuite(): TestSuite {
         assert.isTrue(s.rewardPerfectLabel.includes('情報 100 才會揭曉'));
         assert.isTrue(s.intelHintLabel.includes('已達再探上限'), '90 不寫「情報已完整」');
         assert.isTrue((s.actionBlockedText['re-scout'] ?? '').includes('連鎖'), '再探鈕停用原因說明要靠連鎖或特殊來源');
+    });
+
+    suite.test('白話導讀：未派出且情報未滿時接在情報提示列下面；鎖定與情報已完整不加（PROG-2-10068）', () => {
+        const guide = '白話版：「再探」＝再派探子偷看一次';
+        const open = buildMissionDialogState(fake(detail({ intel: 42 }), [cand('A')]), 'M1', wall, ctx({ jargonGuide: guide }))!;
+        assert.isTrue(open.intelHintLabel.includes('情報 42%，再探或等待可提高'), '原提示列保留');
+        assert.isTrue(open.intelHintLabel.endsWith('\n' + guide), open.intelHintLabel);
+        const none = buildMissionDialogState(fake(detail({ intel: 42 }), [cand('A')]), 'M1', wall, ctx())!;
+        assert.isFalse(none.intelHintLabel.includes('白話'), '沒給導讀就不加');
+        const locked = buildMissionDialogState(fake(detail({ status: 'ACTIVE', intel: 78, intelBand: 'clear' }), [cand('A')], card({ status: 'ACTIVE' })), 'M1', wall, ctx({ jargonGuide: guide }))!;
+        assert.isFalse(locked.intelHintLabel.includes('白話'), '鎖定中不加');
+        const full = buildMissionDialogState(fake(detail({ intel: 100, intelBand: 'full', canRecon: false }), [cand('A')]), 'M1', wall, ctx({ jargonGuide: guide }))!;
+        assert.isFalse(full.intelHintLabel.includes('白話'), '情報已完整不加');
     });
 
     suite.test('再探浮字：「情報 +25 → 78%」，並限制在 0～100', () => {
@@ -127,7 +140,6 @@ export function createMissionDetailPresenterSuite(): TestSuite {
         assert.isTrue(s.intelFogVisible, '鎖定中提示列要顯示（鎖定文字在那裡）');
         assert.isTrue(s.envScoutWeatherLine.includes('預計第 2 年 2 季回報（還有 3 季）'), s.envScoutWeatherLine);
         assert.equals('成功率 約 60～80%（派出時定下）・張飛出任務中', s.generalSelectHintLabel);
-        assert.isFalse(s.volunteerBadgeVisible);
     });
 
     suite.test('季編碼轉「第 N 年 M 季」，鎖定文字缺回報季時不崩', () => {

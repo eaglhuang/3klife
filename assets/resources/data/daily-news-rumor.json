@@ -1,0 +1,24 @@
+{
+  "schema": "daily-news-rumor.v1",
+  "_comment": "三國日報「市井傳聞」句庫（PROG-2-11398）。每天從雜貨鋪特價與生活技能作品（life-skill-works.json）各抽一項，依登入日雜湊決定，不耗亂數。文字白話，不寫血腥字眼。數值與句子 PM 暫定。",
+  "shop": "城南雜貨鋪",
+  "specials": [
+    { "itemId": "ITEM_SHOP_TEA_LEAF", "name": "茶葉" },
+    { "itemId": "ITEM_SHOP_SILK_BOLT", "name": "絲綢" },
+    { "itemId": "ITEM_SHOP_SNACK_BOX", "name": "點心" },
+    { "itemId": "ITEM_SHOP_BASKET", "name": "竹籃" }
+  ],
+  "parts": {
+    "character": "市井",
+    "emotion": "好奇",
+    "templates": [
+      "聽說{shop}的{goods}在打折，街坊都在排隊。",
+      "{shop}今天{goods}特價，有人還聽說{work}的價錢也跟著鬆了。",
+      "{shop}的{goods}降了價，路過的人都進去看一眼。"
+    ],
+    "resultLines": [
+      "街坊都說是真的。",
+      "不知道這風聲能撐到幾時。"
+    ]
+  }
+}

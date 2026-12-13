@@ -25,8 +25,8 @@ export function createHallMissionDialogStateSuite(): TestSuite {
     });
 
     suite.test('委任結果文字：成功與三種拒絕原因都有對應提示', () => {
-        assert.equals('已委任，由 AI 選將出戰', hallAssignNoticeOf({ ok: true, record: { taskId: 'x', generalId: 'g', assignedAt: 'T' } }));
-        assert.equals('此任務未開放 AI 委任', hallAssignNoticeOf({ ok: false, reason: 'not-enabled' }));
+        assert.equals('已委任，由阿米選將出戰', hallAssignNoticeOf({ ok: true, record: { taskId: 'x', generalId: 'g', assignedAt: 'T' } }));
+        assert.equals('此任務未開放委任', hallAssignNoticeOf({ ok: false, reason: 'not-enabled' }));
         assert.equals('此任務已在委任中', hallAssignNoticeOf({ ok: false, reason: 'task-already-assigned' }));
         assert.equals('目前沒有可出戰的武將可委任', hallAssignNoticeOf({ ok: false, reason: 'no-candidate' }));
     });

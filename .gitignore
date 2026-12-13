@@ -76,7 +76,8 @@ temp_doc_id_changed.txt
 #//////////////////////////
 # Design System archives & extra copies
 #//////////////////////////
-Design System*/
+Design System*/*
+!Design System*/design_handoff/
 Design System*.zip
 
 #//////////////////////////
@@ -140,3 +141,7 @@ assets/resources/spine/generals/
 assets/resources/spine/generals.meta
 assets/resources/spine/soldiers/
 assets/resources/spine/soldiers.meta
+
+# 小兵共用圖集（由 pack-soldier-shared-atlas.js 從私有 Spine 美術產生）
+assets/resources/spine-shared/
+assets/resources/spine-shared.meta

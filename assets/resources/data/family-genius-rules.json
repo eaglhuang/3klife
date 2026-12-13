@@ -1,0 +1,12 @@
+{
+  "provisional": true,
+  "_note": "PROG-2-10558 暫定數值（PM 授權企劃設計，可調）。家門奇才機率＝baseChance＋Σ(weight × min(投入值/max, 1))，夾在 [0, maxChance]。投入三項：上學回合數、練習次數、互動次數。pityEvery：連續 pityEvery 位完成開蒙禮的子嗣未出奇才，第 pityEvery 位必出（保底，PM 回覆 Q4）。",
+  "baseChance": 0.03,
+  "maxChance": 0.15,
+  "pityEvery": 12,
+  "investment": {
+    "schoolRounds": { "max": 24, "weight": 0.05 },
+    "practiceCount": { "max": 30, "weight": 0.04 },
+    "interactCount": { "max": 30, "weight": 0.03 }
+  }
+}

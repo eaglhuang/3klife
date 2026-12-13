@@ -397,6 +397,33 @@
       "personalityAffected": true,
       "perSeasonCap": 3,
       "cooldownSeasons": 0
+    },
+    {
+      "actionId": "idle_proposal_adopted",
+      "label": "她主動提案，獲准去做",
+      "tag": "idle",
+      "delta": 2,
+      "personalityAffected": true,
+      "perSeasonCap": 1,
+      "cooldownSeasons": 0
+    },
+    {
+      "actionId": "idle_proposal_pair",
+      "label": "閒暇相約同好切磋",
+      "tag": "idle-pair",
+      "delta": 4,
+      "personalityAffected": false,
+      "perSeasonCap": 3,
+      "cooldownSeasons": 0
+    },
+    {
+      "actionId": "idle_proposal_visit",
+      "label": "閒暇登門拜訪",
+      "tag": "idle-pair",
+      "delta": 5,
+      "personalityAffected": false,
+      "perSeasonCap": 3,
+      "cooldownSeasons": 0
     }
   ]
 }

@@ -81,7 +81,7 @@ export function createDelegateWiringSuite(): TestSuite {
         assert.equals(1, ctrl.pickDelegateLane(), '路 0 與路 2 各有一隊，空路 1 最少');
     });
 
-    suite.test('runPlayerDelegateDeployPhase：委任關閉時不部署；開啟後用滿部署額度並讓主將出陣（PROG-2-9712）', () => {
+    suite.test('runPlayerDelegateDeployPhase：委任關閉時不部署；開啟後用滿部署額度，主將等到我方快輸才出陣（PROG-2-9712／10579）', () => {
         const ctrl = battleWithSortie(90);
         const before = ctrl.state.units.size;
         ctrl.runPlayerDelegateDeployPhase();
@@ -91,8 +91,15 @@ export function createDelegateWiringSuite(): TestSuite {
         ctrl.runPlayerDelegateDeployPhase();
         const limit = ctrl.getPlayerDeployProgress().limit;
         assert.isTrue(ctrl.getPlayerDeployProgress().reached, '部署額度用滿');
-        assert.isDefined(ctrl.playerGeneralUnitId ?? undefined, '主將出陣');
-        assert.equals(before + limit + 1, ctrl.state.units.size, '部署 limit 隊＋主將化身');
+        assert.isFalse(ctrl.playerGeneralUnitId !== null && ctrl.playerGeneralUnitId !== undefined, '開戰初期雙方沒損失，主將不出陣（PROG-2-10579）');
+        assert.equals(before + limit, ctrl.state.units.size, '只部署 limit 隊，主將留後方');
+        // 敵方兵力壓倒性優勢（我方現存血量佔比 <= 35%）：主將出陣
+        const foe = new TroopUnit('foe-big', TroopType.Infantry, Faction.Enemy, { hp: 1000000, attack: 1, defense: 10, moveRange: 1, attackRange: 1 });
+        foe.moveTo(0, 6);
+        ctrl.state.addUnit(foe);
+        ctrl.runPlayerDelegateDeployPhase();
+        assert.isDefined(ctrl.playerGeneralUnitId ?? undefined, '我方快輸，主將出陣');
+        assert.equals(before + limit + 2, ctrl.state.units.size, '部署 limit 隊＋敵兵＋主將化身');
     });
 
     suite.test('pickDelegateLane：出兵口被敵兵堵住的路排除；全堵住回 -1（PROG-2-9712）', () => {

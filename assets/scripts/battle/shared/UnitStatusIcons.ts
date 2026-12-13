@@ -10,13 +10,14 @@
  * Unity 對照：Buff 圖示列的 ViewModel；View 層（UnitStatusIconBar）只負責把結果畫出來。
  */
 import { StatusEffect } from '../../shared/CommonEnums';
+import { MAX_DEBUFFS_PER_UNIT } from './StatusDebuffCap';
 
 /** 圖示種類；顯示字與顏色由 STATUS_ICON_DEFS 決定 */
 export type StatusIconKind =
-  | 'stun' | 'rooted' | 'controlled' | 'poison' | 'burn' | 'weak' | 'slow' | 'no-shoot'
+  | 'stun' | 'rooted' | 'controlled' | 'poison' | 'burn' | 'weak' | 'fear' | 'slow' | 'no-shoot'
   | 'defense-down' | 'attack-down' | 'accuracy-down' | 'hp-down' | 'morale-down'
   | 'invincible' | 'shield' | 'attack-up' | 'defense-up' | 'hp-up' | 'morale-up'
-  | 'haste' | 'crit-up';
+  | 'haste' | 'crit-up' | 'kin-aura' | 'summoned' | 'counter-ready';
 
 export interface StatusIconDef {
   /** 圓底中央的單一中文字 */
@@ -35,22 +36,26 @@ export const STATUS_ICON_DEFS: Readonly<Record<StatusIconKind, StatusIconDef>> =
   'poison':        { glyph: '毒', isDebuff: true,  order: 3 },
   'burn':          { glyph: '燃', isDebuff: true,  order: 3 },
   'weak':          { glyph: '弱', isDebuff: true,  order: 4 },
+  'fear':          { glyph: '懼', isDebuff: true,  order: 4 }, // PROG-2-10253：獨立恐懼狀態，與虛弱同級
   'slow':          { glyph: '緩', isDebuff: true,  order: 5 },
   'no-shoot':      { glyph: '封', isDebuff: true,  order: 6 },
   'defense-down':  { glyph: '防', isDebuff: true,  order: 7 },
   'attack-down':   { glyph: '攻', isDebuff: true,  order: 8 },
   'accuracy-down': { glyph: '準', isDebuff: true,  order: 9 },
   'hp-down':       { glyph: '命', isDebuff: true,  order: 10 },
-  'morale-down':   { glyph: '士', isDebuff: true,  order: 11 },
+  'morale-down':   { glyph: '氣', isDebuff: true,  order: 11 },
   // 增益
   'invincible':    { glyph: '無', isDebuff: false, order: 0 },
   'shield':        { glyph: '盾', isDebuff: false, order: 1 },
   'attack-up':     { glyph: '攻', isDebuff: false, order: 2 },
   'defense-up':    { glyph: '防', isDebuff: false, order: 3 },
   'hp-up':         { glyph: '命', isDebuff: false, order: 4 },
-  'morale-up':     { glyph: '士', isDebuff: false, order: 5 },
+  'morale-up':     { glyph: '氣', isDebuff: false, order: 5 },
   'haste':         { glyph: '疾', isDebuff: false, order: 6 },
   'crit-up':       { glyph: '暴', isDebuff: false, order: 7 },
+  'kin-aura':      { glyph: '義', isDebuff: false, order: 8 },
+  'summoned':      { glyph: '召', isDebuff: false, order: 9 }, // PROG-2-10253：召喚物（doc_spec_1359 §4）
+  'counter-ready': { glyph: '反', isDebuff: false, order: 10 }, // 反擊待發（counterReactions 有剩餘觸發次數）
 };
 
 /** 頭頂最多同時顯示的圖示數；超過顯示「+N」 */
@@ -86,6 +91,10 @@ export interface UnitStatusSource {
   shield: number;
   morale: number;
   moraleTurns: number;
+  /** 兄弟齊心光環（doc_spec_1358）：有就顯示「義」圖示 */
+  kinAura?: boolean;
+  /** 召喚物（PROG-2-10253）：施放者單位 id；有值就顯示「召」圖示 */
+  summonedBy?: string | null;
 }
 
 /** 狀態來源（由呼叫端從 BattleState／BuffSystem 取出，缺的給 null／空陣列） */
@@ -118,11 +127,13 @@ export interface UnitStatusContext {
   duelVictory: { critBonus: number; remainingTurns: number } | null;
   /** 被挾天子令控制 */
   controlled: { turnsLeft: number } | null;
+  /** 反擊待發（BattleState.counterReactions）：剩餘觸發次數 > 0 才顯示 */
+  counterReaction?: { remainingTriggers: number } | null;
 }
 
 /** 空來源：沒有任何狀態 */
 export function emptyStatusContext(): UnitStatusContext {
-  return { effects: [], dot: null, burn: null, teamAura: null, massDebuff: null, selfBurst: null, duelVictory: null, controlled: null };
+  return { effects: [], dot: null, burn: null, teamAura: null, massDebuff: null, selfBurst: null, duelVictory: null, controlled: null, counterReaction: null };
 }
 
 /** 比較順序：減益在前；同類依 order */
@@ -157,6 +168,8 @@ export function computeUnitStatusIcons(unit: UnitStatusSource, ctx: UnitStatusCo
   if (unit.maxHpBonus > 0) add('hp-up', null);
   else if (unit.maxHpBonus < 0) add('hp-down', null);
   if (unit.shield > 0) add('shield', null);
+  if (unit.kinAura) add('kin-aura', null);
+  if (unit.summonedBy) add('summoned', null);
   if (unit.morale > 0) add('morale-up', unit.moraleTurns > 0 ? unit.moraleTurns : null);
   else if (unit.morale < 0) add('morale-down', unit.moraleTurns > 0 ? unit.moraleTurns : null);
 
@@ -168,6 +181,7 @@ export function computeUnitStatusIcons(unit: UnitStatusSource, ctx: UnitStatusCo
       case StatusEffect.Rooted: add('rooted', e.remainingTurns); break;
       case StatusEffect.Slow: add('slow', e.remainingTurns); break;
       case StatusEffect.Weak: add('weak', e.remainingTurns); break;
+      case StatusEffect.Fear: add('fear', e.remainingTurns); break;
       case StatusEffect.NoShoot: add('no-shoot', e.remainingTurns); break;
       case StatusEffect.Invincible: add('invincible', e.remainingTurns); break;
       case StatusEffect.Haste: add('haste', e.remainingTurns); break;
@@ -180,6 +194,8 @@ export function computeUnitStatusIcons(unit: UnitStatusSource, ctx: UnitStatusCo
   if (ctx.dot && ctx.dot.remainingTurns > 0) add('poison', ctx.dot.remainingTurns);
   if (ctx.burn && ctx.burn.remainingTurns > 0) add('burn', ctx.burn.remainingTurns, ctx.burn.stacks ?? null);
   if (ctx.controlled && ctx.controlled.turnsLeft > 0) add('controlled', ctx.controlled.turnsLeft);
+  // 反擊待發：只讀取 counterReactions，不改反擊規則；永久（無回合概念）
+  if (ctx.counterReaction && ctx.counterReaction.remainingTriggers > 0) add('counter-ready', null);
 
   // 4) 全隊增益 aura
   const aura = ctx.teamAura;
@@ -206,7 +222,9 @@ export function computeUnitStatusIcons(unit: UnitStatusSource, ctx: UnitStatusCo
     if (mass.dotPct > 0) add('poison', mass.turnsLeft);
   }
 
-  const all = Array.from(byKind.values()).sort(compareStatusIcons);
+  // PROG-2-10253：同一單位減益最多 6 個（排序後取前 6，被擠掉的是優先序最低者）
+  let debuffSeen = 0;
+  const all = Array.from(byKind.values()).sort(compareStatusIcons).filter((i) => !i.isDebuff || ++debuffSeen <= MAX_DEBUFFS_PER_UNIT);
   const limit = Math.max(0, maxVisible);
   const icons = all.slice(0, limit);
   const overflow = Math.max(0, all.length - icons.length);
@@ -246,6 +264,7 @@ export interface StatusStateLike {
   selfBursts?: ReadonlyMap<string, UnitStatusContext['selfBurst']>;
   duelVictoryBuffs?: ReadonlyMap<string, UnitStatusContext['duelVictory']>;
   controlledUnits?: ReadonlyMap<string, { turnsLeft: number }>;
+  counterReactions?: ReadonlyMap<string, { remainingTriggers: number }>;
 }
 
 export function buildUnitStatusContext(
@@ -263,5 +282,6 @@ export function buildUnitStatusContext(
     selfBurst: state.selfBursts?.get(unit.faction) ?? null,
     duelVictory: state.duelVictoryBuffs?.get(unit.faction) ?? null,
     controlled: state.controlledUnits?.get(unit.id) ?? null,
+    counterReaction: state.counterReactions?.get(unit.id) ?? null,
   };
 }

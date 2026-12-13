@@ -15,6 +15,7 @@
  * - 天候抽選權重均等，用學府既有的確定性 RNG（防 SL）。
  * - 未掛到 AcademyTrainingEngine 的 IAcademyGimmickHandler，接線另卡。
  */
+import { academyChronicleDescKey } from './AcademyTypes';
 import type { IDeterministicRng } from './AcademyTypes';
 
 export enum NavalFormation {
@@ -61,6 +62,7 @@ export interface JiangdongSynergy {
     multiplier: number;
     isPerfectMatch: boolean;
     isFireStorm: boolean;
+    /** 編年內文 i18n 鍵（academyChronicleDescKey），顯示時才翻譯 */
     synergyName: string;
 }
 
@@ -79,15 +81,15 @@ export function createJiangdongState(rng: IDeterministicRng): JiangdongGimmickSt
 
 export function evaluateJiangdongSynergy(formation: NavalFormation, wind: WindDirection): JiangdongSynergy {
     if (formation === NavalFormation.FIRE_RAIDER && wind === WindDirection.SOUTHEAST) {
-        return { multiplier: 2.3, isPerfectMatch: true, isFireStorm: true, synergyName: '【風助火勢】：東南風起，赤壁神火連鎖大彩圈！' };
+        return { multiplier: 2.3, isPerfectMatch: true, isFireStorm: true, synergyName: academyChronicleDescKey('jd_syn_fire_storm') };
     }
     if (formation === NavalFormation.WARSHIP_RAM && wind === WindDirection.SOUTHEAST) {
-        return { multiplier: 1.8, isPerfectMatch: true, isFireStorm: false, synergyName: '【順流破浪】：艨艟快船急馳，江面衝鋒勢不可擋！' };
+        return { multiplier: 1.8, isPerfectMatch: true, isFireStorm: false, synergyName: academyChronicleDescKey('jd_syn_ram') };
     }
     if (formation === NavalFormation.TOWER_FORTRESS && wind === WindDirection.NORTHWEST) {
-        return { multiplier: 1.7, isPerfectMatch: true, isFireStorm: false, synergyName: '【鐵壁橫江】：逆風巨艦拋錨，陣勢固若金湯！' };
+        return { multiplier: 1.7, isPerfectMatch: true, isFireStorm: false, synergyName: academyChronicleDescKey('jd_syn_tower') };
     }
-    return { multiplier: 1.1, isPerfectMatch: false, isFireStorm: false, synergyName: '【平流操演】：風向平緩，常態舟師演練。' };
+    return { multiplier: 1.1, isPerfectMatch: false, isFireStorm: false, synergyName: academyChronicleDescKey('jd_syn_calm') };
 }
 
 export function setJiangdongFormation(state: JiangdongGimmickState, formation: NavalFormation): JiangdongGimmickState {

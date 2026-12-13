@@ -77,7 +77,8 @@
                     "height": 90,
                     "layout": {
                       "type": "vertical",
-                      "alignItems": "center"
+                      "alignItems": "center",
+                      "justifyContent": "center"
                     },
                     "skinSlot": "auto.title-screen.titlescreen_span_3",
                     "children": [
@@ -148,7 +149,7 @@
                 "name": "TitleScreen_div_9",
                 "width": 1920,
                 "height": 49,
-                "text": "血脈不滅 英靈長存",
+                "text": "傳承不滅 英靈長存",
                 "styleSlot": "auto.title-screen.titlescreen_div_9",
                 "textKey": "auto.title-screen.title-screen-div-9"
               }

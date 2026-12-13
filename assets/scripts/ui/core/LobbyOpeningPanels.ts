@@ -12,6 +12,8 @@ import { shouldShowOpeningLetter } from '../../core/systems/OpeningLetter';
 import { OPENING_BEAUTY_POOL_ID, rollOpeningBeauty } from '../../core/systems/OpeningBeauty';
 import { isYouthGeneral } from '../../core/services/StarterYouthService';
 import { applyFlowView } from './NurtureFlowViewApplier';
+import { services } from '../../core/managers/ServiceLoader';
+import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
 
 /** Scene supplies the existing Cocos host; tests need only these used capabilities. */
 export interface LobbyOpeningPanelHost {
@@ -49,12 +51,21 @@ export interface LobbyOpeningPanelPorts {
     rollDestinyRound?: () => Promise<readonly string[] | null>;
     /** 確定開局後收掉宿命池畫面 */
     closeDestinyPool?: () => void;
+    /**
+     * 開局後最高稀有度新武將說一句 recruit_intro（PROG-2-11302）：回傳台詞文字，取不到回 null（退回既有登場台詞，不另外顯示）。
+     * 未提供時用 services() 的台詞來源。
+     */
+    recruitIntroLine?: (generalId: string) => Promise<string | null>;
+    /** 顯示招募台詞的 toast；未提供時送 SHOW_TOAST 事件 */
+    showToast?: (message: string) => void;
     /** 開場信件的標題與本文（已查好 i18n 的字串） */
-    openingLetterText?: () => { title: string; body: string };
+    openingLetterText?: () => { title: string; body: string; button?: string };
     /** 開場面板完成顯示／退場後，通知宿主重查延後彈窗。 */
     onOverlayChanged?: () => void;
     warn: (message: string, error?: unknown) => void;
     focusTutorial?: (host: LobbyOpeningPanelHost, step: number) => void;
+    /** 每次重整新手引導後通知（教學剛結束時用來接「去出征」提示，PROG-2-10067） */
+    onOnboardingRefreshed?: () => void;
 }
 
 /** 大廳開場面板接線；Scene 保留 Cocos 掛載與公開入口。 */
@@ -88,6 +99,10 @@ export class LobbyOpeningPanels {
                 && (!this._ports.isNewPlayer() || this._destiny?.started === true),
             state: () => this._ports.session().onboarding,
             acknowledge: segmentId => this._ports.session().acknowledgeOnboarding(segmentId),
+            // 缺鍵回傳原鍵，OnboardingFlowController 會改用繁中後備
+            t: key => {
+                try { return services().i18n.t(key); } catch { return key; }
+            },
         });
         this._onboardingHost = await this._ports.mountHost('OnboardingTutorialHost', 'onboarding-tutorial-screen', [
             { buttonId: 'btnNextTutorial', handler: () => { void this.nextTutorial(); } },
@@ -117,6 +132,7 @@ export class LobbyOpeningPanels {
         if (!host || !onboarding) return;
         host.node.active = onboarding.shouldShow();
         this._ports.onOverlayChanged?.();
+        this._ports.onOnboardingRefreshed?.();
         if (!host.node.active) return;
         this._ports.bringToFront(host.node);
         if (host.binder) applyFlowView(host.binder, onboarding.getFlowView());
@@ -156,7 +172,8 @@ export class LobbyOpeningPanels {
         this._ports.bringToFront(host.node);
         if (host.binder) {
             const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
-            host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body });
+            // 信裡寫「就按下：啟動宿命轉蛋」，按鈕字要跟信對得上；沒給 button 就維持版面原字
+            host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body, ...(text.button ? { btnCloseOpeningLetterLabel: text.button } : {}) });
         }
     }
 
@@ -270,5 +287,26 @@ export class LobbyOpeningPanels {
         const event = destinyLockedEvent(destiny.state);
         if (event) this._ports.advanceOpening(event);
         this.refreshOnboarding();
+        void this._announceRecruitIntro(destiny.state.rolled);
+    }
+
+    /** 十連（本輪）中稀有度最高的那位說一句 recruit_intro；取不到台詞就不出 toast，原有登場台詞照常顯示。 */
+    private async _announceRecruitIntro(ids: readonly string[]): Promise<void> {
+        const generalId = topRarityGeneralId(ids, this._ports.generals());
+        if (!generalId) return;
+        const line = await this._recruitIntroText(generalId).catch(() => null);
+        if (!line) return;
+        if (this._ports.showToast) this._ports.showToast(line);
+        else services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
+    }
+
+    private async _recruitIntroText(generalId: string): Promise<string | null> {
+        if (this._ports.recruitIntroLine) return this._ports.recruitIntroLine(generalId);
+        try {
+            const source = services().dialogue.recruitLineSource(() => services().i18n.currentLocale);
+            return (await loadRecruitLine(source, generalId, 'recruit_intro'))?.text ?? null;
+        } catch {
+            return null;
+        }
     }
 }

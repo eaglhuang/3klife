@@ -10,7 +10,7 @@
 
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { Node, Camera, UITransform, Widget } from 'cc';
-import type { IStrategistHudLike } from '../../shared/interfaces/IBattleUIComponents';
+import type { IStrategistHudLike, ISupportRowLike } from '../../shared/interfaces/IBattleUIComponents';
 import { BoardRenderer } from './BoardRenderer';
 import { UnitRenderer } from './UnitRenderer';
 import { GAME_CONFIG } from '../../core/config/Constants';
@@ -134,6 +134,21 @@ export function ensureStrategistHud(canvas: Node | null, hudNode: Node | null): 
   if (!panel) return null;
   void panel.ensureMounted();
   return panel;
+}
+
+/**
+ * 建立戰場最下方的輔助將領排（主戰場UI規格書 §2.6，PROG-2-10391）。
+ * 層級：指揮層，疊在智謀條之上、其他提示層（Toast、教學面板、彈窗）之下；容器不撐滿 Canvas，
+ * 只占底排那一條，所以其餘區域的觸控直接穿透到棋盤。
+ */
+export function ensureSupportRow(canvas: Node | null, belowNode: Node | null): ISupportRowLike | null {
+  if (!canvas) return null;
+  const node = canvas.getChildByName('SupportRow') ?? new Node('SupportRow');
+  node.layer = canvas.layer;
+  if (!node.parent) node.parent = canvas;
+  if (belowNode?.parent === canvas) node.setSiblingIndex(belowNode.getSiblingIndex() + 1);
+  // 依元件名稱掛載（battle 不直接引用 ui 層），類別由 ui/components/BattleSupportRowComposite 註冊
+  return (node.getComponent('BattleSupportRowComposite') ?? node.addComponent('BattleSupportRowComposite')) as unknown as ISupportRowLike | null;
 }
 
 /**

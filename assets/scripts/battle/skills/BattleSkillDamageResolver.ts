@@ -18,6 +18,25 @@ export function weatherDamageMultiplierOf(profile: Pick<BattleSkillProfile, 'wea
   return profile.weatherDamageMultiplier?.[weather] ?? 1;
 }
 
+/**
+ * 強擊突刺（神威符，PROG-2-10886）：衝鋒距離 distanceCells 每多 1 格加 chargeStepBonus，累計不超過 chargeStepCap。
+ * 第 1 格不加成；未設定 chargeStepBonus 時為 1。純函式，供戰法傷害與單元測試共用。
+ */
+export function chargeStepMultiplier(
+  profile: Pick<BattleSkillProfile, 'chargeStepBonus' | 'chargeStepCap'>,
+  distanceCells: number,
+): number {
+  const bonus = profile.chargeStepBonus ?? 0;
+  if (bonus <= 0 || distanceCells <= 1) return 1;
+  const extra = (distanceCells - 1) * bonus;
+  return 1 + Math.min(extra, profile.chargeStepCap ?? Infinity);
+}
+
+/** 衝鋒總倍率封頂（PROG-2-10886）：無上限設定時原值通過；有上限時不低於 1、不高於上限 */
+export function capChargeTotal(multiplier: number, cap?: number): number {
+  return cap === undefined ? multiplier : Math.min(multiplier, Math.max(1, cap));
+}
+
 export class BattleSkillDamageResolver {
   constructor(private readonly formula = new FormulaSystem()) {}
 
@@ -85,14 +104,16 @@ export class BattleSkillDamageResolver {
     target: TroopUnit,
     baseDamage: number,
   ): number {
-    if (!profile.chargeMultiplier) {
+    if (!profile.chargeMultiplier && !profile.chargeStepBonus) {
       return baseDamage;
     }
     const casterCell = context.getCasterCell?.(caster.faction) ?? null;
     if (!casterCell || !isStraightLine(casterCell, { lane: target.lane, depth: target.depth })) {
       return baseDamage;
     }
-    return Math.max(1, Math.floor(baseDamage * profile.chargeMultiplier));
+    const distance = Math.abs(target.lane - casterCell.lane) + Math.abs(target.depth - casterCell.depth);
+    const multiplier = capChargeTotal((profile.chargeMultiplier ?? 1) * chargeStepMultiplier(profile, distance), profile.chargeTotalCap);
+    return Math.max(1, Math.floor(baseDamage * multiplier));
   }
 
   /** 威震華夏（PROG-2-0773）：戰鬥第 1 回合傷害 × firstTurnDamageMultiplier；其他回合不變 */

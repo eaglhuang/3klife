@@ -6,11 +6,12 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import {
-    ALLIANCE_MIN_RELATION, GIFT_GOLD_COST, GIFT_RELATION_GAIN, NATION_DEFS,
-    advanceRivalSeason, autoResolveBattle, createRivalWorld, declareWar, normalizeRivalWorld,
-    proposeAlliance, relationTier, sendGift,
+    GIFT_GOLD_COST, GIFT_RELATION_GAIN, NATION_DEFS,
+    advanceRivalSeason, autoResolveBattle, createRivalWorld, declareWar, fromTreatyWorld, normalizeRivalWorld,
+    nationRefusesAlliance, relationTier, sendGift, toTreatyWorld,
 } from '../assets/scripts/core/systems/RivalNations';
 import type { RivalWorld } from '../assets/scripts/core/systems/RivalNations';
+import { allianceTreatyTuning, proposeAlliance } from '../assets/scripts/core/systems/diplomacy/AllianceTreaty';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
@@ -29,9 +30,9 @@ const STRONG = [
 export function createRivalNationsSuite(): TestSuite {
     const suite = new TestSuite('RivalNations (他國 AI 勢力核心 PROG-2-1087)');
 
-    suite.test('8 個勢力的君主都在 generals.json；魏起手冷淡（史實宿敵 -30），蜀起手中立偏友好（+20）', () => {
+    suite.test('14 個勢力的君主都在 generals.json；魏起手冷淡（史實宿敵 -30），蜀起手中立偏友好（+20）', () => {
         const ids = new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/generals.json'), 'utf8')) as Array<{ id: string }>).map((g) => g.id));
-        assert.equals(8, NATION_DEFS.length);
+        assert.equals(14, NATION_DEFS.length);
         for (const def of NATION_DEFS) assert.equals(true, ids.has(def.leaderId), `${def.leaderId} 要存在`);
         const world = createRivalWorld();
         assert.equals('cold', relationTier(nation(world, 'wei')));
@@ -49,16 +50,20 @@ export function createRivalNationsSuite(): TestSuite {
         assert.equals(false, sendGift(war, 'yuan', 99999).ok, '宿敵拒收');
     });
 
-    suite.test('結盟：邦交未達門檻失敗；送禮到門檻後成功；呂布永不結盟', () => {
+    suite.test('結盟（經 AllianceTreaty）：邦交未達門檻失敗；送禮到門檻後擲中即答應；呂布（WARLORD）永不結盟', () => {
+        const ctx = { season: 0, playerPower: 0 };
+        const accept = () => 0;
         let world = createRivalWorld();
-        assert.equals(false, proposeAlliance(world, 'shu').ok);
-        while (nation(world, 'shu').relation < ALLIANCE_MIN_RELATION) world = sendGift(world, 'shu', GIFT_GOLD_COST).world;
-        const allied = proposeAlliance(world, 'shu');
+        assert.equals(false, proposeAlliance(toTreatyWorld(world), 'shu', ctx, accept).ok);
+        while (nation(world, 'shu').relation < allianceTreatyTuning().allianceMinRelation) world = sendGift(world, 'shu', GIFT_GOLD_COST).world;
+        const allied = proposeAlliance(toTreatyWorld(world), 'shu', ctx, accept);
         assert.equals(true, allied.ok);
-        assert.equals('ally', relationTier(nation(allied.world, 'shu')));
+        assert.equals(true, allied.accepted);
+        assert.equals('ally', relationTier(nation(fromTreatyWorld(world, allied.world), 'shu')));
         let lvbu = createRivalWorld();
         for (let i = 0; i < 10; i++) lvbu = sendGift(lvbu, 'lvbu', GIFT_GOLD_COST).world;
-        assert.equals(false, proposeAlliance(lvbu, 'lvbu').ok);
+        assert.equals(true, nationRefusesAlliance('lvbu'));
+        assert.equals('REFUSES_ALLIANCE', proposeAlliance(toTreatyWorld(lvbu), 'lvbu', ctx, accept).reason);
     });
 
     suite.test('季度推進：邦交向 0 回歸；交戰中的好戰勢力會來犯；同盟不來犯', () => {
@@ -93,7 +98,7 @@ export function createRivalNationsSuite(): TestSuite {
 
     suite.test('存檔正規化：缺的勢力補初始值、未知勢力丟棄、邦交夾在 ±100', () => {
         const world = normalizeRivalWorld({ nations: [{ id: 'wei', relation: -500, troops: 123, allied: true }, { id: 'bogus' }] });
-        assert.equals(8, world.nations.length);
+        assert.equals(14, world.nations.length);
         assert.equals(-100, nation(world, 'wei').relation);
         assert.equals(123, nation(world, 'wei').troops);
         assert.equals(true, nation(world, 'wei').allied);

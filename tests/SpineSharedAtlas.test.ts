@@ -1,0 +1,61 @@
+/**
+ * SpineSharedAtlas — 小兵共用圖集路徑對應與離線腳本的純函式（PROG-2-10566）
+ */
+import { assert, TestSuite } from './TestRunner';
+import { isSpineSharedAtlasEnabled, setSpineSharedAtlasEnabled, sharedSoldierPath } from '../assets/scripts/battle/views/SpineSharedAtlas';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const packer = require('../tools_node/pack-soldier-shared-atlas.js') as {
+  parseAtlas: (t: string) => { error?: string; regions?: Array<{ name: string; bounds: { x: number; y: number; w: number; h: number } }>; size?: number[] };
+  shelfPack: (r: Array<{ w: number; h: number }>, w: number, h: number) => { pos: Array<{ x: number; y: number }>; height: number } | null;
+  buildAtlasText: (p: unknown, name: string, w: number, h: number, o: Array<{ x: number; y: number }>) => string;
+};
+
+const ATLAS = ['a.png', 'size: 512,512', 'filter: Linear,Linear', 'pma: false', 'head', 'bounds: 2,2,60,80', 'torso', 'bounds: 66,2,100,50'].join('\n');
+
+export function createSpineSharedAtlasSuite(): TestSuite {
+  const suite = new TestSuite('SpineSharedAtlas (小兵共用圖集 PROG-2-10566)');
+
+  suite.test('路徑對應：只處理單頁小兵，騎兵／武將／格式不符回傳 null', () => {
+    assert.equals('spine-shared/soldiers/soldier_infantry_red', sharedSoldierPath('spine/soldiers/soldier_infantry_red/soldier_infantry_red'));
+    assert.equals(null, sharedSoldierPath('spine/soldiers/soldier_cavalry_blue/soldier_cavalry_blue__mount_horse_bay'));
+    assert.equals(null, sharedSoldierPath('spine/soldiers/soldier_cavalry_red/soldier_cavalry_red'));
+    assert.equals(null, sharedSoldierPath('spine/generals/lu_bu/lu_bu'));
+    assert.equals(null, sharedSoldierPath('spine/soldiers/a/b'));
+  });
+
+  suite.test('開關：手動設定優先，預設開', () => {
+    setSpineSharedAtlasEnabled(null);
+    assert.isTrue(isSpineSharedAtlasEnabled(), '預設開');
+    setSpineSharedAtlasEnabled(false);
+    assert.isTrue(!isSpineSharedAtlasEnabled(), '手動關');
+    setSpineSharedAtlasEnabled(null);
+  });
+
+  suite.test('離線腳本：解析單頁 atlas、拒絕多頁與旋轉', () => {
+    const p = packer.parseAtlas(ATLAS);
+    assert.isTrue(!p.error, '應解析成功');
+    assert.equals(2, p.regions!.length);
+    assert.equals(66, p.regions![1].bounds.x);
+    assert.equals('multi-page', packer.parseAtlas(ATLAS + '\nb.png\nsize: 8,8\nx\nbounds: 0,0,1,1').error);
+    assert.isTrue(!!packer.parseAtlas(ATLAS.replace('bounds: 2,2,60,80', 'bounds: 2,2,60,80\nrotate: 90')).error, '旋轉不支援');
+  });
+
+  suite.test('離線腳本：裝箱不重疊、不超寬；超高回傳 null；改寫 atlas 只動頁名與 bounds', () => {
+    const rects = [{ w: 100, h: 50 }, { w: 80, h: 70 }, { w: 60, h: 20 }, { w: 120, h: 40 }];
+    const r = packer.shelfPack(rects, 200, 1000)!;
+    assert.isTrue(!!r, '應可裝箱');
+    rects.forEach((a, i) => {
+      assert.isTrue(r.pos[i].x + a.w <= 200, '不超寬');
+      rects.forEach((b, j) => {
+        if (i >= j) return;
+        const overlap = r.pos[i].x < r.pos[j].x + b.w && r.pos[j].x < r.pos[i].x + a.w && r.pos[i].y < r.pos[j].y + b.h && r.pos[j].y < r.pos[i].y + a.h;
+        assert.isTrue(!overlap, `矩形 ${i}/${j} 不重疊`);
+      });
+    });
+    assert.equals(null, packer.shelfPack(rects, 200, 10));
+    const text = packer.buildAtlasText(packer.parseAtlas(ATLAS), 'sheet.png', 2048, 1400, [{ x: 10, y: 20 }, { x: 30, y: 40 }]);
+    assert.equals('sheet.png\nsize: 2048,1400\nfilter: Linear,Linear\npma: false\nhead\nbounds: 10,20,60,80\ntorso\nbounds: 30,40,100,50\n', text);
+  });
+
+  return suite;
+}

@@ -1,0 +1,125 @@
+{
+  "schema": "life-schedule.v1",
+  "_comment": "QLIFE-04（doc_spec_1510，PROG-2-10348）：武將一日作息表。數值為 PM 暫定、全可調；只存設定與名將覆寫，不存每位武將的實例（實例由 life-profile／life-skills-profile 現算）。作息 = 對 LifeSceneChooser 的『偏好乘數』，不取代抽籤。",
+  "buckets": [
+    { "id": "morning", "nameKey": "life.sched.bucket.morning", "slots": [1, 2] },
+    { "id": "noon",    "nameKey": "life.sched.bucket.noon",    "slots": [3, 4] },
+    { "id": "evening", "nameKey": "life.sched.bucket.evening", "slots": [5] },
+    { "id": "night",   "nameKey": "life.sched.bucket.night",   "slots": [6, 7] }
+  ],
+  "priority": ["occupancy", "appointment", "festival", "anchor", "template", "affinity"],
+  "mix": { "template": 0.5, "affinity": 0.3, "skill": 0.2 },
+  "mulRange": [0.5, 2.0],
+  "skillSceneBonus": { "minLv": 2, "perLv": 0.1, "cap": 0.4 },
+  "chronotypeShift": { "night": { "morningMul": 0.6, "nightMul": 1.3 }, "day": { "morningMul": 1.15, "nightMul": 0.8 } },
+  "deriveRules": [
+    { "archetype": "night_drinker",   "when": { "chronotype": "night", "tagMin": { "drink": 70 } } },
+    { "archetype": "martial_early",   "when": { "tagMin": { "martial": 70 } } },
+    { "archetype": "scholar_day",     "when": { "tagMin": { "scholar": 70 } } },
+    { "archetype": "official_steady", "when": { "tagMin": { "official": 70 } } },
+    { "archetype": "nature_roamer",   "when": { "tagMin": { "nature": 70 } } },
+    { "archetype": "merchant_walker", "when": { "tagMin": { "trade": 70 } } },
+    { "archetype": "devout",          "when": { "tagMin": { "faith": 60 } } },
+    { "archetype": "homebody",        "when": { "tagMin": { "family": 60 } } }
+  ],
+  "fallbackArchetype": "official_steady",
+  "archetypes": {
+    "martial_early": {
+      "nameKey": "life.sched.arch.martial_early",
+      "morning": { "mil_barracks": 1.8, "mil_range": 1.5, "mil_arena": 1.3 },
+      "noon":    { "mkt_tavern": 1.3, "mil_barracks": 1.2, "mkt_street": 1.1 },
+      "evening": { "mkt_bath": 1.4, "mil_arena": 1.2 },
+      "night":   { "mkt_tavern": 1.3, "home_general": 1.3 }
+    },
+    "scholar_day": {
+      "nameKey": "life.sched.arch.scholar_day",
+      "morning": { "gov_library": 1.6, "out_bamboo": 1.3 },
+      "noon":    { "mkt_teahouse": 1.5, "gov_office": 1.2 },
+      "evening": { "mkt_bookshop": 1.4, "home_garden": 1.3 },
+      "night":   { "gov_library": 1.3, "home_general": 1.4 }
+    },
+    "night_drinker": {
+      "nameKey": "life.sched.arch.night_drinker",
+      "morning": { "home_general": 1.5 },
+      "noon":    { "mkt_tavern": 1.3, "mkt_street": 1.1 },
+      "evening": { "mkt_tavern": 1.6, "mkt_bath": 1.3 },
+      "night":   { "mkt_tavern": 1.8, "mkt_gamble": 1.4, "mkt_theater": 1.4 }
+    },
+    "official_steady": {
+      "nameKey": "life.sched.arch.official_steady",
+      "morning": { "gov_hall": 1.6, "gov_office": 1.4 },
+      "noon":    { "gov_office": 1.3, "mkt_teahouse": 1.2 },
+      "evening": { "mkt_street": 1.2, "mkt_tavern": 1.1 },
+      "night":   { "home_general": 1.5, "gov_library": 1.1 }
+    },
+    "homebody": {
+      "nameKey": "life.sched.arch.homebody",
+      "morning": { "home_garden": 1.4, "home_nursery": 1.3 },
+      "noon":    { "home_general": 1.4, "mkt_grocery": 1.2 },
+      "evening": { "home_nursery": 1.5, "home_garden": 1.3 },
+      "night":   { "home_general": 1.7 }
+    },
+    "merchant_walker": {
+      "nameKey": "life.sched.arch.merchant_walker",
+      "morning": { "mkt_street": 1.5, "mkt_grocery": 1.4 },
+      "noon":    { "mkt_guild": 1.5, "mkt_pawn": 1.3, "mkt_teahouse": 1.2 },
+      "evening": { "mkt_tavern": 1.3, "mkt_street": 1.2 },
+      "night":   { "mkt_inn": 1.3, "home_general": 1.3 }
+    },
+    "devout": {
+      "nameKey": "life.sched.arch.devout",
+      "morning": { "edu_temple": 1.8 },
+      "noon":    { "edu_clan": 1.3, "mkt_teahouse": 1.1 },
+      "evening": { "edu_temple": 1.4, "home_garden": 1.2 },
+      "night":   { "home_general": 1.5 }
+    },
+    "nature_roamer": {
+      "nameKey": "life.sched.arch.nature_roamer",
+      "morning": { "out_forest": 1.5, "out_river": 1.4 },
+      "noon":    { "out_farm": 1.3, "out_orchard": 1.3, "out_bamboo": 1.2 },
+      "evening": { "out_spring": 1.4, "out_river": 1.2 },
+      "night":   { "home_general": 1.4, "mkt_inn": 1.1 }
+    }
+  },
+  "seasonLayer": {
+    "_comment": "對應 QLIFE-01 3.3 季節特色；只加乘數，不增減場景。",
+    "spring": { "out_peach": 1.4, "home_garden": 1.2, "out_bamboo": 1.1 },
+    "summer": { "out_river": 1.4, "mkt_bath": 1.3, "mkt_teahouse": 1.2 },
+    "autumn": { "out_orchard": 1.4, "out_farm": 1.3, "out_forest": 1.2 },
+    "winter": { "out_spring": 1.4, "mkt_tavern": 1.2, "mkt_inn": 1.2, "mkt_bath": 1.2 }
+  },
+  "festivals": [
+    { "id": "fest_lantern", "season": "spring", "scene": "mkt_street",  "buckets": ["evening", "night"], "mul": 1.8, "sociabilityMin": 40 },
+    { "id": "fest_dragon",  "season": "summer", "scene": "out_river",   "buckets": ["noon", "evening"],  "mul": 1.7, "sociabilityMin": 30 },
+    { "id": "fest_moon",    "season": "autumn", "scene": "home_garden", "buckets": ["evening", "night"], "mul": 1.8, "sociabilityMin": 0 },
+    { "id": "fest_climb",   "season": "autumn", "scene": "mtn_deep",    "buckets": ["morning", "noon"],  "mul": 1.6, "sociabilityMin": 50 },
+    { "id": "fest_icelake", "season": "winter", "scene": "out_river",   "buckets": ["morning", "noon"],  "mul": 1.6, "sociabilityMin": 30 }
+  ],
+  "occupancyLocation": {
+    "_comment": "占用優先：被占用的人只出現在占用決定的地點；null = 不在生活層（打聽時回『人不在城裡』）。medical:injured 不是地點鎖（QLIFE-01 2.3）。",
+    "academy": "edu_academy",
+    "mentorAssign": "edu_academy",
+    "governance": "gov_office",
+    "hallMission": null,
+    "dispatch": null,
+    "mercenary": null,
+    "expedition": null,
+    "medical:pregnant": "home_general",
+    "medical:nursing": "home_nursery",
+    "campaign:sortie": null,
+    "campaign:defense": "mil_city"
+  },
+  "appointment": { "slotsAhead": 2, "mulOverride": 4.0, "sources": ["invite", "proposal", "quest"] },
+  "generals": {
+    "zhang_fei":      { "archetype": "night_drinker",   "anchors": [{ "bucket": "night", "scene": "mkt_tavern", "chance": 0.5 }] },
+    "zhuge_liang":    { "archetype": "scholar_day",     "morning": { "out_bamboo": 1.8 }, "noon": { "mkt_teahouse": 1.7 }, "anchors": [{ "bucket": "night", "scene": "gov_library", "chance": 0.4 }] },
+    "guan_yu":        { "archetype": "martial_early",   "night": { "gov_library": 1.6 } },
+    "liu_bei":        { "archetype": "official_steady", "noon": { "mkt_street": 1.4 }, "evening": { "home_nursery": 1.5 } },
+    "zhao_yun":       { "archetype": "martial_early",   "morning": { "mil_range": 1.8 }, "evening": { "mkt_street": 1.2 } },
+    "cao_cao":        { "archetype": "official_steady", "night": { "gov_office": 1.5, "mkt_tavern": 1.3 } },
+    "lu_bu":          { "archetype": "night_drinker",   "morning": { "mil_arena": 1.6 }, "night": { "mkt_gamble": 1.8 } },
+    "zhou_yu":        { "archetype": "scholar_day",     "evening": { "mkt_theater": 1.6 }, "noon": { "mkt_teahouse": 1.5 } },
+    "diao_chan":      { "archetype": "homebody",        "evening": { "mkt_theater": 1.8 }, "noon": { "mkt_tailor": 1.5 } },
+    "sun_shangxiang": { "archetype": "martial_early",   "morning": { "mil_range": 1.6 }, "noon": { "out_forest": 1.5 } }
+  }
+}

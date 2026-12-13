@@ -19,7 +19,7 @@ const GENERALS = loadJson<RivalGeneralSource[]>('assets/resources/data/generals.
 export function createRivalOfficersSuite(): TestSuite {
     const suite = new TestSuite('RivalOfficers');
 
-    suite.test('設定涵蓋八國，君主列第一，所有武將 id 都存在且不重複', () => {
+    suite.test('設定涵蓋十四國，君主列第一，所有武將 id 都存在且不重複', () => {
         const ids = new Set(GENERALS.map((g) => g.id));
         const seen = new Set<string>();
         for (const def of NATION_DEFS) {
@@ -40,7 +40,8 @@ export function createRivalOfficersSuite(): TestSuite {
         assert.equals(cao.generalId, 'cao-cao', '曹操');
         assert.equals(cao.age, 36, '年齡');
         assert.equals(cao.vitality, 100, '精力');
-        assert.equals(cao.baseStats.int, 94, '智力');
+        const caoSrc = GENERALS.find((g) => g.id === 'cao-cao') as unknown as { int: number };
+        assert.equals(cao.baseStats.int, caoSrc.int, '智力（跟資料走，不寫死數值；#3913 起數值上調）');
         assert.equals(rosters.wei.tallies[0].equippedGeneralId, null, '未裝備');
         assert.equals(rosters.wei.tallies[0].starExp, 0, '星級經驗');
     });

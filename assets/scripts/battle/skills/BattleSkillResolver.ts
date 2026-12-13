@@ -5,6 +5,7 @@ import { GeneralUnit } from '../../core/models/GeneralUnit';
 import { TroopUnit } from '../../core/models/TroopUnit';
 import type { BattleSkillRequest, SkillExecutionResult } from '../../shared/SkillRuntimeContract';
 import type { BattleSkillCellRef } from './BattleSkillTargetSelector';
+import type { SummonSpec } from '../shared/SummonRule';
 
 export interface BattleSkillExecutionContext {
   getFactionUnits(faction: Faction): TroopUnit[];
@@ -44,13 +45,15 @@ export interface BattleSkillExecutionContext {
   /** 位移：把單位搬到新格（PROG-2-0767） */
   pushUnitTo?(unit: TroopUnit, lane: number, depth: number): void;
   /** 對單位施加持續傷害（毒箭，PROG-2-0766）；舊測試 context 可不提供 */
-  addUnitDot?(unit: TroopUnit, ratio: number, turns: number): void;
+  addUnitDot?(unit: TroopUnit, ratio: number, turns: number, kind?: 'poison' | 'burn'): void;
   /** 把指定格設為火場等持續傷害格（PROG-2-0757）；舊測試 context 可不提供 */
   setTileHazard?(cell: { lane: number; depth: number }, damagePerTurn: number): void;
   /** 對單位施加燃燒（PROG-2-9726；疊層沿用 BuffStackHeal）；舊測試 context 可不提供 */
   addUnitBurn?(unit: TroopUnit): void;
   /** 戰法格子特效（火計、水計）：施放命中的格子要播哪種格子 hook；舊測試 context 可不提供 */
   emitGridVfx?(kind: 'grid-fire' | 'grid-water-ripple', cell: { lane: number; depth: number }): void;
+  /** 戰法分組特效命中格（PROG-2-10138）：施放成功後送出受影響單位所在格，View 蓄力結束時播命中特效 */
+  emitTacticHit?(skillId: string, group: string, cells: ReadonlyArray<{ lane: number; depth: number }>): void;
   applyDamage(unit: TroopUnit, damage: number, casterFaction: Faction): void;
   healUnit(unit: TroopUnit, amount: number, casterFaction: Faction): void;
   applyBuff(unit: TroopUnit, effect: StatusEffect, turns: number): void;
@@ -62,6 +65,11 @@ export interface BattleSkillExecutionContext {
   controlUnit?(unit: TroopUnit, casterFaction: Faction, turns: number): boolean;
   /** 復活施放者陣營的一名陣亡兵（PROG-2-1334 唯才是舉）；沒有可復活的兵或沒有空格時回 null；舊測試 context 可不提供 */
   reviveFallenFriendly?(casterFaction: Faction, hpRatio: number): TroopUnit | null;
+  /**
+   * 生成一隊召喚物（PROG-2-10253，doc_spec_1359）：由戰場控制器以民兵規格建立、標記施放者與到期回合、本回合不可行動；
+   * 格子由呼叫端（SummonSkillResolver）依 pickSummonCell 選好。失敗回 null；舊測試 context 可不提供。
+   */
+  spawnSummon?(casterFaction: Faction, spec: SummonSpec, lane: number, depth: number, casterUnitId: string | null): TroopUnit | null;
 }
 
 export interface BattleSkillResolver {

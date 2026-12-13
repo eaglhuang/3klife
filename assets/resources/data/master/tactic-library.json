@@ -6,6 +6,7 @@
     {
       "id": "tactic-cavalry-shock",
       "displayName": "騎軍衝鋒",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [
         "rare",
@@ -47,6 +48,7 @@
     {
       "id": "tactic-spear-phalanx",
       "displayName": "長槍列陣",
+      "icon": "battle/action_icon_tactics",
       "category": "formation",
       "rarityAccess": [
         "common",
@@ -88,6 +90,7 @@
     {
       "id": "tactic-archer-volley",
       "displayName": "箭雨齊發",
+      "icon": "battle/action_icon_tactics",
       "category": "ranged",
       "rarityAccess": [
         "common",
@@ -128,6 +131,7 @@
     {
       "id": "tactic-fire-scheme",
       "displayName": "火計佈陣",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [
         "rare",
@@ -173,6 +177,7 @@
     {
       "id": "tactic-morale-rally",
       "displayName": "軍心鼓舞",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [
         "common",
@@ -204,7 +209,7 @@
         "gene_command",
         "gene_honor"
       ],
-      "battleSkillId": "liu-bei-rally",
+      "battleSkillId": "mentor-morale",
       "sourceType": "seed-tactic",
       "targetMode": "ally-all",
       "timing": "active-cast",
@@ -215,6 +220,7 @@
     {
       "id": "tactic-river-ambush",
       "displayName": "水路伏擊",
+      "icon": "battle/action_icon_tactics",
       "category": "ambush",
       "rarityAccess": [
         "rare",
@@ -247,6 +253,7 @@
     {
       "id": "tactic-battle-roar",
       "displayName": "震軍怒喝",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [
         "epic",
@@ -287,6 +294,7 @@
     {
       "id": "tactic-dragon-pierce",
       "displayName": "龍魂突刺",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [
         "legendary",
@@ -326,6 +334,7 @@
     {
       "id": "tactic-insp-lance-thrust",
       "displayName": "長槍突刺",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -345,6 +354,7 @@
     {
       "id": "tactic-insp-cavalry-charge",
       "displayName": "騎兵衝鋒",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [],
       "preferredStats": [
@@ -364,6 +374,7 @@
     {
       "id": "tactic-insp-dragon-gall",
       "displayName": "龍膽",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -376,6 +387,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-dragon-gall"
@@ -383,6 +396,7 @@
     {
       "id": "tactic-insp-zhao-spear",
       "displayName": "趙家槍法",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -402,6 +416,7 @@
     {
       "id": "tactic-insp-lone-rider",
       "displayName": "單騎破陣",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [],
       "preferredStats": [
@@ -420,6 +435,7 @@
     {
       "id": "tactic-insp-combo-attack",
       "displayName": "連擊",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -432,6 +448,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-combo-attack"
@@ -439,6 +457,7 @@
     {
       "id": "tactic-insp-haste",
       "displayName": "疾行",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -450,6 +469,9 @@
       "battleSkillId": "insp-haste",
       "sourceType": "inspired-tactic",
       "targetMode": "ally-all",
+      "activeSlot": true,
+      "activeCooldown": 3,
+      "cooldownNote": "暫定，PM 後續設計",
       "timing": "active-cast",
       "manualTargeting": false,
       "autoAimMode": "all-allies",
@@ -458,6 +480,7 @@
     {
       "id": "tactic-insp-shield",
       "displayName": "堅盾",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -469,6 +492,9 @@
       "battleSkillId": "insp-shield",
       "sourceType": "inspired-tactic",
       "targetMode": "ally-all",
+      "activeSlot": true,
+      "activeCooldown": 4,
+      "cooldownNote": "暫定，PM 後續設計",
       "timing": "active-cast",
       "manualTargeting": false,
       "autoAimMode": "all-allies",
@@ -477,6 +503,7 @@
     {
       "id": "tactic-insp-eight-array",
       "displayName": "八陣圖",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -488,6 +515,9 @@
       "battleSkillId": "eight-formation",
       "sourceType": "inspired-tactic",
       "targetMode": "self",
+      "activeSlot": true,
+      "activeCooldown": 5,
+      "cooldownNote": "暫定，PM 後續設計",
       "timing": "active-cast",
       "manualTargeting": false,
       "descKey": "tactic.desc.tactic-insp-eight-array"
@@ -495,6 +525,7 @@
     {
       "id": "tactic-insp-heal",
       "displayName": "醫療",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -507,12 +538,15 @@
       "sourceType": "inspired-tactic",
       "targetMode": "ally-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
       "manualTargeting": false,
       "descKey": "tactic.desc.tactic-insp-heal"
     },
     {
       "id": "tactic-insp-inspire",
       "displayName": "鼓舞",
+      "icon": "battle/action_icon_tactics",
       "category": "support",
       "rarityAccess": [],
       "preferredStats": [
@@ -524,6 +558,9 @@
       "battleSkillId": "mentor-morale",
       "sourceType": "inspired-tactic",
       "targetMode": "ally-all",
+      "activeSlot": true,
+      "activeCooldown": 4,
+      "cooldownNote": "暫定，PM 後續設計",
       "timing": "active-cast",
       "manualTargeting": false,
       "autoAimMode": "all-allies",
@@ -532,6 +569,7 @@
     {
       "id": "tactic-insp-slow",
       "displayName": "緩速",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -544,6 +582,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-slow"
@@ -551,6 +591,7 @@
     {
       "id": "tactic-insp-taunt",
       "displayName": "挑釁",
+      "icon": "battle/action_icon_tactics",
       "category": "control",
       "rarityAccess": [],
       "preferredStats": [
@@ -563,6 +604,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-taunt"
@@ -570,6 +613,7 @@
     {
       "id": "tactic-insp-sworn-fury",
       "displayName": "結義之怒",
+      "icon": "battle/action_icon_tactics",
       "category": "charge",
       "rarityAccess": [],
       "preferredStats": [
@@ -589,6 +633,7 @@
     {
       "id": "tactic-insp-wei-might",
       "displayName": "威震華夏",
+      "icon": "battle/action_icon_duel",
       "category": "duel",
       "rarityAccess": [],
       "preferredStats": [
@@ -601,6 +646,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-wei-might"
@@ -608,6 +655,7 @@
     {
       "id": "tactic-insp-empty-fort",
       "displayName": "空城計",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -626,6 +674,7 @@
     {
       "id": "tactic-insp-fire-attack",
       "displayName": "火攻",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -645,6 +694,7 @@
     {
       "id": "tactic-insp-red-cliff",
       "displayName": "赤壁烈焰",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -664,6 +714,7 @@
     {
       "id": "tactic-insp-chain-link",
       "displayName": "連環計",
+      "icon": "battle/action_icon_tactics",
       "category": "scheme",
       "rarityAccess": [],
       "preferredStats": [
@@ -676,6 +727,8 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-chain-link"
@@ -683,6 +736,7 @@
     {
       "id": "tactic-insp-night-raid",
       "displayName": "夜襲",
+      "icon": "battle/action_icon_tactics",
       "category": "ambush",
       "rarityAccess": [],
       "preferredStats": [
@@ -695,9 +749,597 @@
       "sourceType": "inspired-tactic",
       "targetMode": "enemy-single",
       "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
       "manualTargeting": false,
       "autoAimMode": "frontmost-enemy",
       "descKey": "tactic.desc.tactic-insp-night-raid"
+    },
+    {
+      "id": "tactic-tpl-cao-cao-tactics",
+      "displayName": "兵不厭詐",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "int"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "cao-cao-tactics",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-cao-cao-tactics"
+    },
+    {
+      "id": "tactic-tpl-cao-cao-ult-control",
+      "displayName": "挾天子令",
+      "icon": "battle/action_icon_tactics",
+      "category": "control",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "cao-cao-ult-control",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-cao-cao-ult-control"
+    },
+    {
+      "id": "tactic-tpl-liu-bei-rally",
+      "displayName": "仁德號召",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "cha"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "liu-bei-rally",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-all",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
+      "manualTargeting": false,
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-liu-bei-rally"
+    },
+    {
+      "id": "tactic-tpl-liu-bei-reset",
+      "displayName": "漢室餘暉",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "liu-bei-reset",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-single",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-liu-bei-reset"
+    },
+    {
+      "id": "tactic-tpl-sun-quan-tide",
+      "displayName": "江潮列陣",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "int"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "sun-quan-tide",
+      "sourceType": "seed-tactic",
+      "targetMode": "adjacent-tiles",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "adjacent-ring",
+      "descKey": "tactic.desc.tactic-tpl-sun-quan-tide"
+    },
+    {
+      "id": "tactic-tpl-zhuge-liang-storm",
+      "displayName": "諸葛風暴",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "int"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "zhuge-liang-storm",
+      "sourceType": "seed-tactic",
+      "targetMode": "area",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "densest-area",
+      "descKey": "tactic.desc.tactic-tpl-zhuge-liang-storm"
+    },
+    {
+      "id": "tactic-tpl-guan-yu-slash",
+      "displayName": "月牙刀斬",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "guan-yu-slash",
+      "sourceType": "seed-tactic",
+      "targetMode": "line",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "densest-line",
+      "descKey": "tactic.desc.tactic-tpl-guan-yu-slash"
+    },
+    {
+      "id": "tactic-tpl-zhang-fei-roar",
+      "displayName": "震軍怒喝",
+      "icon": "battle/action_icon_tactics",
+      "category": "control",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "zhang-fei-roar",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-all",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-zhang-fei-roar"
+    },
+    {
+      "id": "tactic-tpl-zhao-yun-immortal",
+      "displayName": "白馬銀槍·不滅",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "zhao-yun-immortal",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-all",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-zhao-yun-immortal"
+    },
+    {
+      "id": "tactic-tpl-lu-bu-rampage",
+      "displayName": "天下無雙",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "lu-bu-rampage",
+      "sourceType": "seed-tactic",
+      "targetMode": "fan",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "densest-fan",
+      "descKey": "tactic.desc.tactic-tpl-lu-bu-rampage"
+    },
+    {
+      "id": "tactic-tpl-sima-yi-shadow",
+      "displayName": "司馬影策",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "int"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "sima-yi-shadow",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-all",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-sima-yi-shadow"
+    },
+    {
+      "id": "tactic-tpl-sow-discord",
+      "displayName": "離間",
+      "icon": "battle/action_icon_tactics",
+      "category": "control",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "sow-discord",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-sow-discord"
+    },
+    {
+      "id": "tactic-tpl-you-qi-counter",
+      "displayName": "游騎反擊",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "you-qi-counter",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
+      "manualTargeting": false,
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-you-qi-counter"
+    },
+    {
+      "id": "tactic-tpl-sun-ce-conqueror",
+      "displayName": "小霸王之威",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "sun-ce-conqueror",
+      "sourceType": "seed-tactic",
+      "targetMode": "fan",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "densest-fan",
+      "descKey": "tactic.desc.tactic-tpl-sun-ce-conqueror"
+    },
+    {
+      "id": "tactic-tpl-tally-hundred-steps",
+      "displayName": "百步穿楊",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-hundred-steps",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-hundred-steps"
+    },
+    {
+      "id": "tactic-tpl-tally-fire-god-hunt",
+      "displayName": "火神狩獵",
+      "icon": "battle/action_icon_tactics",
+      "category": "scheme",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-fire-god-hunt",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-fire-god-hunt"
+    },
+    {
+      "id": "tactic-tpl-tally-changban-root",
+      "displayName": "長坂雄咆",
+      "icon": "battle/action_icon_tactics",
+      "category": "control",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-changban-root",
+      "sourceType": "seed-tactic",
+      "targetMode": "self",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-tpl-tally-changban-root"
+    },
+    {
+      "id": "tactic-tpl-guo-jia-foresight",
+      "displayName": "鬼謀先機",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "int"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "guo-jia-foresight",
+      "sourceType": "seed-tactic",
+      "targetMode": "area",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "densest-area",
+      "descKey": "tactic.desc.tactic-tpl-guo-jia-foresight"
+    },
+    {
+      "id": "tactic-tpl-tally-link",
+      "displayName": "連環同傷",
+      "icon": "battle/action_icon_tactics",
+      "category": "scheme",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-link",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-link"
+    },
+    {
+      "id": "tactic-tpl-tally-changban-push",
+      "displayName": "長坂震退",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-changban-push",
+      "sourceType": "seed-tactic",
+      "targetMode": "self",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-tpl-tally-changban-push"
+    },
+    {
+      "id": "tactic-tpl-xiahou-dun-eye-devour",
+      "displayName": "拔矢啖睛",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "cha"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "xiahou-dun-eye-devour",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-all",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 5,
+      "manualTargeting": false,
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-xiahou-dun-eye-devour"
+    },
+    {
+      "id": "tactic-tpl-tally-poison-arrow",
+      "displayName": "毒箭",
+      "icon": "battle/action_icon_tactics",
+      "category": "scheme",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-poison-arrow",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-poison-arrow"
+    },
+    {
+      "id": "tactic-tpl-cao-cao-revelry",
+      "displayName": "對酒當歌",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "cao-cao-revelry",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-all",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-tpl-cao-cao-revelry"
+    },
+    {
+      "id": "tactic-tpl-cao-zhi-verse",
+      "displayName": "七步成章",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "int"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "cao-zhi-verse",
+      "sourceType": "seed-tactic",
+      "targetMode": "fan",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "densest-fan",
+      "descKey": "tactic.desc.tactic-tpl-cao-zhi-verse"
+    },
+    {
+      "id": "tactic-tpl-tally-counter-weak",
+      "displayName": "幼麒反擊",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-counter-weak",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 3,
+      "manualTargeting": false,
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-tally-counter-weak"
+    },
+    {
+      "id": "tactic-tpl-tally-defense-pierce",
+      "displayName": "陷陣破甲",
+      "icon": "battle/action_icon_duel",
+      "category": "duel",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "tally-defense-pierce",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-single",
+      "timing": "active-cast",
+      "activeSlot": true,
+      "activeCooldown": 4,
+      "manualTargeting": false,
+      "autoAimMode": "frontmost-enemy",
+      "descKey": "tactic.desc.tactic-tpl-tally-defense-pierce"
+    },
+    {
+      "id": "tactic-tpl-wei-zhen-reset",
+      "displayName": "威震再戰",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "wei-zhen-reset",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-single",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-wei-zhen-reset"
+    },
+    {
+      "id": "tactic-tpl-zhang-he-adaptive-camp",
+      "displayName": "巧變連營",
+      "icon": "battle/action_icon_tactics",
+      "category": "support",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "zhang-he-adaptive-camp",
+      "sourceType": "seed-tactic",
+      "targetMode": "ally-single",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "all-allies",
+      "descKey": "tactic.desc.tactic-tpl-zhang-he-adaptive-camp"
+    },
+    {
+      "id": "tactic-tpl-diao-chan-charm",
+      "displayName": "閉月傾城",
+      "icon": "battle/action_icon_tactics",
+      "category": "control",
+      "rarityAccess": [],
+      "preferredStats": [
+        "str"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "diao-chan-charm",
+      "sourceType": "seed-tactic",
+      "targetMode": "enemy-all",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "autoAimMode": "all-enemies",
+      "descKey": "tactic.desc.tactic-tpl-diao-chan-charm"
+    },
+    {
+      "id": "tactic-summon-militia",
+      "displayName": "召喚民兵",
+      "icon": "battle/action_icon_tactics",
+      "category": "summon",
+      "rarityAccess": [],
+      "preferredStats": [
+        "lea"
+      ],
+      "aptitudeRules": [],
+      "sourceGeneIds": [],
+      "battleSkillId": "summon-militia",
+      "sourceType": "seed-tactic",
+      "targetMode": "self",
+      "timing": "active-cast",
+      "manualTargeting": false,
+      "descKey": "tactic.desc.tactic-summon-militia"
     }
   ]
 }

@@ -19,6 +19,7 @@ export function createNewcomerGuidanceSuite(): TestSuite {
     suite.test('三段引導保留正式文案，資源用途與實際入口另外說明', () => {
         assert.contains(ONBOARDING_ACTIONS.fate.text, '金是黃金');
         assert.contains(ONBOARDING_ACTIONS.fate.text, '玉是玉璧');
+        assert.contains(ONBOARDING_ACTIONS.fate.text, '銀兩'); // 頂欄有銀兩格，新手引導要交代它是什麼
         assert.equals('ResourceBar', ONBOARDING_ACTIONS.fate.target);
         assert.equals('btnCatSortie', ONBOARDING_ACTIONS.growth.target);
         assert.equals('btnCatGenerals', ONBOARDING_ACTIONS.legacy.target);
@@ -26,7 +27,7 @@ export function createNewcomerGuidanceSuite(): TestSuite {
     suite.test('鼓舞缺口有操作路徑，不虛構已擁有物品或強制鎖出征', () => {
         const help = scoutLoadoutHelp(['鼓舞']);
         assert.contains(help, '武將→主將→「技」'); assert.contains(help, '【鼓舞】');
-        assert.contains(help, '未裝備不算'); assert.contains(help, '先行出征');
+        assert.contains(help, '沒裝備不算'); assert.contains(help, '直接出征');
         assert.equals('', scoutLoadoutHelp([]));
         assert.contains(SCOUT_PANEL_TEXTS.noIntel, '尚未偵查');
         assert.contains(SCOUT_PANEL_TEXTS.noIntel, '不代表沒有風險');
@@ -60,7 +61,7 @@ export function createNewcomerGuidanceSuite(): TestSuite {
     suite.test('斬不再只是裝飾 panel，接既有奧義選單與蓄力回饋', () => {
         const src = read('assets/scripts/ui/components/ActionCommandComposite.ts');
         assert.contains(src, "event.on('hud-ultimate-requested'");
-        assert.contains(src, "services().i18n.t('ui.ultimate.charging')");
+        assert.contains(src, "ui.ultimate.charging_detail");
         for (const file of ['battle-hud-screen.json', 'battle-hud-screen.layout.json']) {
             const d = JSON.parse(read('assets/resources/ui-spec/layouts/' + file));
             const find = (n: any): any => n.id === 'btnHudUltimate' ? n : (n.children ?? []).map(find).find(Boolean);

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "source": "../主戰場UI規格書.md",
+  "indexTitle": "主戰場 UI 規格書",
+  "indexPath": "docs/主戰場UI規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "battle-ui-foundation",
+  "defaultShard": "battle-ui-foundation",
+  "_comment": "Sections routed by the text following '## '. §2 kept whole (one h2, ~16 KB, under the 30 KB auto-split threshold).",
+  "shards": [
+    {
+      "name": "battle-ui-foundation",
+      "title": "文件前言與設計總則（前言 · §1）",
+      "pattern": "^1\\."
+    },
+    {
+      "name": "battle-ui-layout",
+      "title": "UI 佈局區域（§2，含 §2.1–§2.6）",
+      "pattern": "^2\\."
+    },
+    {
+      "name": "battle-ui-overlay",
+      "title": "戰場內 UI 與彈窗反饋（§3–§4）",
+      "pattern": "^[34]\\."
+    },
+    {
+      "name": "battle-ui-appendix",
+      "title": "AI 繪圖關鍵字、場景戰法變體、修訂記錄（§5–§7）",
+      "pattern": "^[567]\\."
+    },
+    {
+      "name": "battle-ui-general-actions",
+      "title": "武將主動技與指揮指令盤（§8）",
+      "pattern": "^8."
+    }
+  ]
+}

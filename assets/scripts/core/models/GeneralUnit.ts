@@ -326,6 +326,24 @@ export interface GeneralConfig {
   bloodlineResonanceOutcomes?: Record<number, import('../systems/BloodlineResonance').BloodlineResonanceLockedOutcome>;
   /** 學府結業凝練之生平白因子印記（無限累積，配種取最高星 2 枚，PROG-2-9182） */
   careerMarks?: Array<{ id: string; stars: 1 | 2 | 3 }>;
+  /** 學府結業產出的藍／紅／綠因子（G09）；缺值為無 */
+  academyGraduationFactors?: import('../systems/nurture/AcademyGraduationFactors').AcademyFactorRecord[];
+  /** 傳承因子世代表（`顏色:鍵` → 世代數）；結業結算寫入，下一代傳承時當來源世代；缺值＝第 1 代 */
+  academyFactorGenerations?: Record<string, number>;
+  /** 承姓傳承者 id／其出身／主傳承者出身；子嗣誕生時寫入，見 resolveHeirOrigin；缺值為舊檔 */
+  surnameFromId?: string;
+  surnameOriginId?: string;
+  primaryOriginId?: string;
+  /** 家學點數與已結業次數（學府再入學家學層級，PROG-2-11901；舊檔缺欄位讀成零級） */
+  houseLearning?: import('../systems/nurture/AcademyHouseLearning').HouseLearningState;
+  /** 歷屆學府結業摘要，只留最近 maxHistory 屆（家學層級、課程偏向、榮譽稱號用） */
+  academyGraduateHistory?: import('../systems/nurture/AcademyHouseLearning').AcademyGraduateRecord[];
+  /** 學府結業稱號 id（依學府與評級查 academy-graduation-titles.json）；缺值為無 */
+  academyGraduationTitleId?: string;
+  /** 結業師恩：結業時羈絆最高的教官 id 與羈絆值（和結業因子同放道場傳承資料；結業清學府紀錄後仍在）；缺值為無 */
+  academyTeacherGratitude?: import('../systems/nurture/AcademyTeacherGratitude').AcademyTeacherGratitude;
+  /** 學府修業中天賦覺醒的紀錄（PROG-2-11312）；缺值為未覺醒（舊存檔相容） */
+  academyTalentAwaken?: { academyId: string; level: number; stat?: 'str' | 'lea' | 'int' | 'pol' | 'cha' };
   maternalLine?: MaternalLine;
   /** 出生時記下的雙親 3★ 以上因子，供下一代判斷隔代復興；祖先冷存檔後查不到星數 */
   peakFactors?: AncestralPeak[];
@@ -406,6 +424,8 @@ export interface GeneralConfig {
   ancestorsSummary?: string;
   awakeningTitle?: string;
   historicalAnecdote?: string;
+  /** 古文後的白話吐槽（zh-TW 原文；i18n 鍵 ui.general.quip.<id> 優先，PROG-2-10146） */
+  historicalQuip?: string;
   bloodlineRumor?: string;
   crestHint?: string;
   crestState?: GeneralDetailCrestState;
@@ -427,6 +447,8 @@ export interface GeneralConfig {
   pinkAncestorCounts?: Record<string, number>;
 
   learnedTactics?: string[];
+  /** 結業後剩餘的學識點帳本（PROG-2-11575）：結業清掉修業紀錄後唯一的落點；舊資料沒有視為沒存過 */
+  academyKnowledgeLedger?: import('../systems/nurture/AcademyKnowledgeLedger').AcademyKnowledgeLedger;
   /**
    * 技能持有紀錄（PROG-2-9204 SKL-M）：技能 id → 等級、熟練度與來源；戰法清單仍以 learnedTactics 為準。
    * 舊存檔沒有此欄位，讀取端補成「等級 1、來源 legacy」。

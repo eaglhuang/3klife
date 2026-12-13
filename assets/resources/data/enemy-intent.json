@@ -1,0 +1,19 @@
+{
+  "doc": "戰中敵方下一手預告（PROG-2-11205）：軍師智力分段與每一路看準機率，低於 basic.minInt 看不透。chip 是提示條版面，全部是畫布比例（0～1，相對設計寬高）：leftRatio／topRatio 為左上角，widthRatio／heightRatio 為寬高上限；小螢幕字級至少 minCssPx 螢幕 px，底板高依 maxLines 行貼合（不超過 heightRatio）；與下方部署提示、戰功鈕同欄上下堆疊；位置避開 BattleBannerLayoutData.reserved 與戰場 HUD（軍勢糧草列、季節標籤、軍師摘要條、虎符列），見 tests/EnemyIntentForecast.test.ts。battle/shared/EnemyIntentForecast.ts 讀取，欄位缺漏逐欄退回程式預設。",
+  "basic": { "minInt": 50, "accuracy": 0.55 },
+  "advanced": { "minInt": 70, "accuracy": 0.8 },
+  "master": { "minInt": 90, "accuracy": 1 },
+  "chip": {
+    "leftRatio": 0.15,
+    "topRatio": 0.0815,
+    "widthRatio": 0.169,
+    "heightRatio": 0.096,
+    "fontSize": 18,
+    "minCssPx": 11,
+    "maxLines": 3,
+    "fill": "#160F09",
+    "fillAlpha": 215,
+    "ring": "#8A6A2F",
+    "tint": "#F2E6C8"
+  }
+}

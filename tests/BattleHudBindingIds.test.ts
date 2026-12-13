@@ -39,7 +39,7 @@ export function createBattleHudBindingIdsSuite(): TestSuite {
         const root = path.join(__dirname, '../assets/scripts');
         const scene = fs.readFileSync(path.join(root, 'battle/views/BattleScene.ts'), 'utf8');
         const hud = fs.readFileSync(path.join(root, 'ui/components/BattleHUDComposite.ts'), 'utf8');
-        assert.isTrue(scene.includes('setStageTitle(formatBattleStageTitle(encounter?.name))'));
+        assert.isTrue(scene.includes('setStageTitle(formatBattleStageTitle(encounter?.name, stageLoc !== stageKey ? stageLoc : undefined))'));
         assert.isTrue(hud.includes("binder.getLabel('StageTitleLabel')"));
     });
 

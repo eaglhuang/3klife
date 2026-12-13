@@ -416,7 +416,9 @@ export class NurtureService {
     performDueRites(childId: string, random: () => number = this._rng()): NurtureRiteResult[] {
         const hooks = this._options.awakening;
         const session = this._requireSession(childId);
-        const due = ritesDue(session.ritesDone ?? [], session.round);
+        // 'kaimeng'（新服務寫入）不在舊典禮種類內；舊 enrollment 自動行為本卡不變，切換點在卡 B
+        const doneOld = (session.ritesDone ?? []).filter((k): k is 'enrollment' | 'capping' => k !== 'kaimeng');
+        const due = ritesDue(doneOld, session.round);
         const rites: NurtureRiteResult[] = [];
         for (const kind of due) {
             const child = this._find(childId);

@@ -17,6 +17,7 @@ import { HallChatStore, type ChatBook } from '../assets/scripts/core/systems/Hal
 import { NpcDialogueCache } from '../assets/scripts/core/dialogue/NpcDialogueCache';
 import type { NpcDialogueRequest, NpcDialogueResponse } from '../assets/scripts/core/services/NpcDialogueService';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const BOOK: ChatBook = {
     version: 1,
     generic: [{ id: 'g1', text: '通用一' }, { id: 'g2', text: '通用二' }],
@@ -201,23 +202,26 @@ export function createAvatarTalkSuite(): TestSuite {
         assert.equals(0, tight.overlap, '上下被擋時改放右側或左側');
         assert.isTrue(tight.side === 'right' || tight.side === 'left');
         const wall = [buttonAbove, buttonBelow, { x: 300, y: 0, width: 400, height: 200 }, { x: -300, y: 0, width: 400, height: 200 }];
-        const worst = layoutAvatarBubble({ ...base, anchor, avoid: wall });
+        const topFree = layoutAvatarBubble({ ...base, anchor, avoid: wall });
+        assert.equals(0, topFree.overlap, '四邊都被擋時，保底貼畫面頂端避開按鈕');
+        const sealed = [...wall, { x: 0, y: 330, width: 1280, height: 120 }, { x: 0, y: -330, width: 1280, height: 120 }];
+        const worst = layoutAvatarBubble({ ...base, anchor, avoid: sealed });
         assert.isTrue(worst.overlap > 0, '無處可放時仍回傳（壓到最少的位置），不丟錯');
     });
 
     suite.test('大廳選主將／選卡組 host 不吃整頁點擊（否則左上主將頭像點不到）', () => {
-        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         const line = src.split(/\r?\n/).find((l) => l.includes('const nonBlockingHosts')) ?? '';
         assert.isTrue(line.includes("'LeadSelectHost'") && line.includes("'DeckSelectHost'"), '兩個大廳底層 host 應列入 nonBlockingHosts');
     });
 
     suite.test('換頁後泡泡會搬到還在畫面上的 Canvas（名冊列頭像 → 詳情）', () => {
         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/core/AvatarTalkBubble.ts'), 'utf8');
-        assert.isTrue(src.includes('rehomeBubble()') && src.includes('activeInHierarchy'), '頭像所在頁收起時應搬移泡泡');
+        assert.isTrue(src.includes('rehomeBubble(') && src.includes('activeInHierarchy'), '頭像所在頁收起時應搬移泡泡');
     });
 
     suite.test('招賢館、名冊、十連結果、大廳主將頭像都已綁定點擊說話', () => {
-        const lobby = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("bindAvatarTalk(holder, key.replace"), '_applyFramePortraits（招賢館六框、重逢名將等）應綁定');
         assert.isTrue(lobby.includes("binder.getNode('lordAvatarMask')"), '主將頭像應綁定');
     });

@@ -10,6 +10,7 @@ import { awaitWithTimeout } from '../assets/scripts/core/utils/AwaitGuard';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { BattleRuntimeOrchestrator } from '../assets/scripts/battle/orchestrators/BattleRuntimeOrchestrator';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+import { TroopType } from '../assets/scripts/shared/CommonEnums';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
@@ -45,6 +46,8 @@ function setupFlow(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
     ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
+    // 結束回合前場上要有我方部隊（一般戰未部署會被閘門擋下並提示請先部署）
+    ctrl.deployTroop(TroopType.Infantry, 1);
     const clock = new FakeClock();
     const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false };
     const bridge = { refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };

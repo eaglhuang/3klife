@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "source": "../學府怪答案與童言圖鑑規格書.md",
+  "indexTitle": "學府怪答案與童言圖鑑規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/學府怪答案與童言圖鑑規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-b",
+  "shards": [
+    {
+      "name": "shard-a",
+      "title": "0–5 結論、時間單位對齊、觸發擲骰、學府考卷二選一、童言圖鑑、靈光乍現與爆發加成總上限",
+      "pattern": "^[0-5][.]"
+    },
+    {
+      "name": "shard-b",
+      "title": "6–12 畢業異想、家族密談、資料與存檔、文案紅線、題庫、驗收 TC-WHM、待決",
+      "pattern": "^([6-9]|1[0-2])[.]"
+    }
+  ]
+}

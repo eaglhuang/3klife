@@ -10,9 +10,12 @@ const VIEWPORTS=[[1920,1080],[1280,720],[1440,900],[1024,768],[1080,1920]];
 const len=(n,total,fallback=0)=>typeof n==='string'&&n.endsWith('%')?parseFloat(n)*total/100:typeof n==='number'?n:fallback;
 function visible(root){const result=[];const walk=n=>{if(n.active===false)return;result.push(n);for(const c of n.children||[])walk(c);};walk(root);return result;}
 function overlap(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;}
-function rect(n,w,h){const a=n.widget||{};const width=a.left!==undefined&&a.right!==undefined?w-a.left-a.right:len(n.width,w,w);
- const height=a.top!==undefined&&a.bottom!==undefined?h-a.top-a.bottom:len(n.height,h,0);
- return {x:a.left??(a.right!==undefined?w-a.right-width:(w-width)/2),y:a.top??(a.bottom!==undefined?h-a.bottom-height:0),width,height};}
+function rect(n,w,h){const a=n.widget||{};
+ // 邊距可以是比例字串（例："11.3%"＝設計高的 11.3%），一律換成設計單位（PROG-2-10881）
+ const L=a.left!==undefined?len(a.left,w):undefined,R=a.right!==undefined?len(a.right,w):undefined,T=a.top!==undefined?len(a.top,h):undefined,B=a.bottom!==undefined?len(a.bottom,h):undefined;
+ const width=L!==undefined&&R!==undefined?w-L-R:len(n.width,w,w);
+ const height=T!==undefined&&B!==undefined?h-T-B:len(n.height,h,0);
+ return {x:L??(R!==undefined?w-R-width:(w-width)/2),y:T??(B!==undefined?h-B-height:0),width,height};}
 function auditBattleHud(options={}) {
  const cache=new Map();const read=f=>{if(!cache.has(f))cache.set(f,options.ref?cp.execFileSync('git',['show',`${options.ref}:${f}`],{cwd:ROOT,encoding:'utf8'}):fs.readFileSync(path.join(ROOT,f),'utf8'));return cache.get(f);};
  const json=(kind,f)=>JSON.parse(read(`assets/resources/ui-spec/${kind}/${f}.json`));
@@ -26,11 +29,17 @@ function auditBattleHud(options={}) {
   const active=docs.map(d=>visible(d.root));const hud=active[0],commands=active[1],cards=active[2],log=active[3];
   const top=get(hud,'BattleHudScreen_div_1'),sp=get(hud,'BattleHudScreen_div_122');
   const cardRect=rect(docs[2].root,w,h),logRect=rect(docs[3].root,w,h);
+  // 虎符列寬下限 200（TallyPanelLayout.TALLY_COLUMN_MIN_WIDTH）：窄視窗由元件夾住，審計同步模擬（PROG-2-10881）
+  if(cardRect.width<200)cardRect.width=200;
   // 戰報面板改成右緣直排後根節點自帶高度、不再靠直向排版加總（PROG-2-9377）
   logRect.height=docs[3].root.layout?.type==='vertical'?(docs[3].root.children||[]).filter(n=>n.active!==false).reduce((s,n)=>s+len(n.height,h),0):len(docs[3].root.height,h);
   const groups={top:rect(top,w,h),cards:cardRect,log:logRect,commands:rect(docs[1].root,w,h)};
+  // B1（PROG-2-10133）：功能鈕列放在頂欄右側；頂欄的內容區止於功能鈕列左緣，之後的重疊才算違規
+  if(logRect.y>=groups.top.y-.1&&logRect.y+logRect.height<=groups.top.y+groups.top.height+.1&&logRect.x>groups.top.x)groups.top.width=Math.min(groups.top.width,logRect.x-groups.top.x);
   if(sp)groups.sp=rect(sp,w,h);
   for(const n of docs[4].root.children) if(n.active!==false) groups[n.name]=rect(n,w,h);
+  // 軍師摘要條在執行期會依虎符列實際右緣往右推（StrategistHudComposite._clearOfTallyColumn），審計同步模擬（PROG-2-10881）
+  if(groups.SummaryBand)groups.SummaryBand.x=Math.max(groups.SummaryBand.x,cardRect.x+cardRect.width+8);
   for(const [name,r]of Object.entries(groups)){
    if(r.x<0||r.y<0||r.x+r.width>w+.1||r.y+r.height>h+.1)add(key,'viewport',name,r);
   }
@@ -62,8 +71,9 @@ function auditBattleHud(options={}) {
   const sample=docs[2].root.children[0];
   const nameNode=get(sample.children,'UnitName1'),costNode=get(sample.children,'CostBadge1');
   if(overlap(rect(nameNode,cardRect.width,sample.height),rect(costNode,cardRect.width,sample.height)))add(key,'card-label-overlap','name / cost','card title covers deploy cost');
-  const star=get(sample.children,'FrameBottomBand1'),atk=get(sample.children,'AtkLabel1'),hp=get(sample.children,'HpLabel1');
-  if(overlap(rect(star,cardRect.width,sample.height),rect(atk,cardRect.width,sample.height))||overlap(rect(star,cardRect.width,sample.height),rect(hp,cardRect.width,sample.height)))add(key,'card-label-overlap','stars / combat stats','rarity row covers attack/HP');
+  // 乙版卡面（PROG-2-10131）：卡面文字列彼此不可重疊（攻／命已移到短按面板）
+  const faceRows=['UnitName1','RarityLabel1','UnitSub1','StarsLabel1','InfuseBadge1','CostBadge1','ResonanceLabel1','DeployedFlag1'].map(name=>get(sample.children,name)).filter(n=>n&&n.active!==false).map(n=>({name:n.name,...rect(n,cardRect.width,sample.height)}));
+  for(let i=0;i<faceRows.length;i++)for(let j=i+1;j<faceRows.length;j++)if(overlap(faceRows[i],faceRows[j]))add(key,'card-label-overlap',`${faceRows[i].name} / ${faceRows[j].name}`,'card face rows overlap');
   const ultimate=get(commands,'UltimateBtn');const labels=ultimate.children.filter(n=>n.type==='label');
   const boxes=labels.map(n=>({name:n.name,...rect(n,ultimate.width,ultimate.height)}));
   if(boxes.length===2&&overlap(boxes[0],boxes[1]))add(key,'label-overlap','UltimateBtn',boxes);

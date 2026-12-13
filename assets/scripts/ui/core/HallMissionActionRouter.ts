@@ -24,12 +24,11 @@ export type HallMissionActionPlan =
     | { kind: 'not-open' }
     | { kind: 'notice'; text: string };
 
-export const HALL_ACTION_NEED_GENERAL_TEXT = '請先選擇武將，或勾選 AI 委任';
+export const HALL_ACTION_NEED_GENERAL_TEXT = '請先選擇武將，或按「委任」交給阿米';
 export const HALL_ACTION_ALREADY_ACCEPTED_TEXT = '此任務已接取';
 
 export interface HallMissionActionContext {
     selectedGeneralId: string | null;
-    aiDelegateChecked: boolean;
     /** 任務是否已被指派（GameSession.hallAssignments） */
     alreadyAccepted: boolean;
 }
@@ -40,7 +39,6 @@ export function planHallMissionAction(action: DetailActionKey, ctx: Readonly<Hal
             return ctx.alreadyAccepted ? { kind: 'notice', text: HALL_ACTION_ALREADY_ACCEPTED_TEXT } : { kind: 'assign-ai' };
         case 'execute':
             if (ctx.alreadyAccepted) return { kind: 'notice', text: HALL_ACTION_ALREADY_ACCEPTED_TEXT };
-            if (ctx.aiDelegateChecked) return { kind: 'assign-ai' };
             if (ctx.selectedGeneralId) return { kind: 'dispatch', generalId: ctx.selectedGeneralId };
             return { kind: 'notice', text: HALL_ACTION_NEED_GENERAL_TEXT };
         case 're-scout':

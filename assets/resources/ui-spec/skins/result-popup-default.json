@@ -18,17 +18,13 @@
       "_note": "全螢幕黑色半透明遮罩，不進 atlas 因為尺寸特殊"
     },
     "popup.card.bg": {
-      "kind": "sprite-frame",
-      "path": "sprites/common/popup_card_bg/spriteFrame",
-      "spriteType": "sliced",
-      "border": [
-        40,
-        40,
-        40,
-        40
-      ],
-      "bleed": 4,
-      "allowAutoAtlas": true
+      "kind": "color-rect",
+      "color": "#160F09",
+      "alpha": 245,
+      "cornerRadius": 16,
+      "borderWidth": 2,
+      "borderColor": "#8A6A2F",
+      "_doc": "PROG-2-10322：結算窗改戰場深漆底＋銅邊，同 battle-settings（PROG-2-10290）"
     },
     "popup.card.shadow": {
       "kind": "sprite-frame",
@@ -72,7 +68,7 @@
       "kind": "label-style",
       "fontSize": 56,
       "lineHeight": 68,
-      "color": "secondary",
+      "color": "#E8BE60",
       "horizontalAlign": "LEFT",
       "overflow": "SHRINK"
     },
@@ -80,7 +76,7 @@
       "kind": "label-style",
       "fontSize": 24,
       "lineHeight": 30,
-      "color": "#4A2E14",
+      "color": "#F3E3B8",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK"
@@ -159,30 +155,187 @@
       "kind": "label-style",
       "fontSize": 32,
       "lineHeight": 42,
-      "color": "#4A2E14",
+      "color": "#F3E3B8",
       "horizontalAlign": "LEFT",
       "verticalAlign": "TOP",
       "overflow": "SHRINK"
     },
     "popup.detail.bg": {
       "kind": "color-rect",
-      "color": "#F6E7C1",
-      "alpha": 150,
-      "cornerRadius": 14,
+      "color": "#241810",
+      "alpha": 235,
+      "cornerRadius": 12,
       "borderWidth": 2,
-      "borderColor": "#C9A060"
+      "borderColor": "#6B5226"
     },
     "popup.scrollbar.track": {
       "kind": "color-rect",
-      "color": "#8A5A22",
+      "color": "#E8BE60",
       "alpha": 50,
       "cornerRadius": 5
     },
     "popup.scrollbar.thumb": {
       "kind": "color-rect",
-      "color": "#8A5A22",
+      "color": "#E8BE60",
       "alpha": 200,
       "cornerRadius": 5
+    },
+    "result.card.victory": {
+      "kind": "color-rect",
+      "color": "#160F09",
+      "alpha": 255,
+      "cornerRadius": 16,
+      "borderWidth": 2,
+      "borderColor": "#8A6A2F",
+      "_doc": "PROG-2-11545：勝利結算卡底不透明，避免戰場 HUD 殘影透出"
+    },
+    "result.ornament": {
+      "kind": "color-rect",
+      "color": "#E8BE60",
+      "alpha": 210,
+      "cornerRadius": 3
+    },
+    "result.loot.slot": {
+      "kind": "color-rect",
+      "color": "#1C1410",
+      "alpha": 255,
+      "cornerRadius": 12,
+      "borderWidth": 3,
+      "borderColor": "#6B5226"
+    },
+    "result.lv.badge": {
+      "kind": "color-rect",
+      "color": "#1C1410",
+      "alpha": 240,
+      "cornerRadius": 8,
+      "borderWidth": 1,
+      "borderColor": "#6B5226"
+    },
+    "result.label.victoryTitle": {
+      "kind": "label-style",
+      "fontSize": 96,
+      "lineHeight": 108,
+      "color": "#FFD66B",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "outlineColor": "#4A2E10",
+      "outlineWidth": 5,
+      "letterSpacing": 10
+    },
+    "result.label.section": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "#E8BE60",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "letterSpacing": 3
+    },
+    "result.label.center": {
+      "kind": "label-style",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "#F3E3B8",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.gain": {
+      "kind": "label-style",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "#7BC67B",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "result.label.note": {
+      "kind": "label-style",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#FFD24A",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.nextStep": {
+      "kind": "label-style",
+      "fontSize": 30,
+      "lineHeight": 38,
+      "color": "#FFD24A",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.badge": {
+      "kind": "label-style",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#F3E3B8",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.mvp": {
+      "kind": "label-style",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#FFD24A",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "result.label.row": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "#F3E3B8",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.lootIcon": {
+      "kind": "label-style",
+      "fontSize": 44,
+      "lineHeight": 50,
+      "color": "#E8BE60",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "result.label.lootName": {
+      "kind": "label-style",
+      "fontSize": 30,
+      "lineHeight": 36,
+      "color": "#F3E3B8",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "result.label.lootQty": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 40,
+      "color": "#FFFFFF",
+      "horizontalAlign": "RIGHT",
+      "verticalAlign": "BOTTOM",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "outlineColor": "#000000",
+      "outlineWidth": 3
+    },
+    "result.backdrop": {
+      "kind": "color-rect",
+      "color": "#0D0907",
+      "alpha": 255,
+      "cornerRadius": 0,
+      "_doc": "PROG-2-11545：結算全螢幕不透明底，擋住戰場 HUD 殘影"
     }
   }
 }

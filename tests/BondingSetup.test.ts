@@ -16,6 +16,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { BreedingGeneral, PREGNANCY_LOCK_SEASONS } from '../assets/scripts/core/systems/BreedingSystem';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -346,7 +347,7 @@ export function createBondingSetupSuite(): TestSuite {
         const ids = new Set<string>();
         collectLayoutIds(hub.root, ids);
         assert.isTrue(ids.has('btnCatGenerals'));
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('bonding: () => { void this._openBondingSetup(); }'));
         assert.isTrue(lobby.includes("'bonding-setup-screen'"));
         assert.isTrue(lobby.includes('services().breeding'));

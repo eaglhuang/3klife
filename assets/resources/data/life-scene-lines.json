@@ -1,0 +1,516 @@
+{
+  "schema": "life-scene-lines.v1",
+  "id": "LIFE_SCENE_LINES",
+  "note": "生活場景環境台詞（進場景時一句）。只存 i18n key 與性別參數，不存中文字面；gender 目前全為 any，日後可加 male／female 版本。en／ja 為初稿待校。",
+  "genderValues": [
+    "any",
+    "male",
+    "female"
+  ],
+  "scenes": {
+    "gov_hall": {
+      "lines": [
+        {
+          "key": "life.scene_line.gov_hall.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.gov_hall.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "gov_office": {
+      "lines": [
+        {
+          "key": "life.scene_line.gov_office.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.gov_office.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "gov_library": {
+      "lines": [
+        {
+          "key": "life.scene_line.gov_library.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.gov_library.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "gov_dais": {
+      "lines": [
+        {
+          "key": "life.scene_line.gov_dais.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.gov_dais.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mil_barracks": {
+      "lines": [
+        {
+          "key": "life.scene_line.mil_barracks.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mil_barracks.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mil_range": {
+      "lines": [
+        {
+          "key": "life.scene_line.mil_range.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mil_range.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mil_arena": {
+      "lines": [
+        {
+          "key": "life.scene_line.mil_arena.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mil_arena.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mil_armory": {
+      "lines": [
+        {
+          "key": "life.scene_line.mil_armory.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mil_armory.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mil_city": {
+      "lines": [
+        {
+          "key": "life.scene_line.mil_city.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mil_city.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mil_beacon": {
+      "lines": [
+        {
+          "key": "life.scene_line.mil_beacon.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mil_beacon.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mil_granary": {
+      "lines": [
+        {
+          "key": "life.scene_line.mil_granary.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mil_granary.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_street": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_street.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_street.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_inn": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_inn.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_inn.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_tavern": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_tavern.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_tavern.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_theater": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_theater.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_theater.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_teahouse": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_teahouse.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_teahouse.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_tailor": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_tailor.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_tailor.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_smithy": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_smithy.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_smithy.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_carpenter": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_carpenter.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_carpenter.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_grocery": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_grocery.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_grocery.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_clinic": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_clinic.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_clinic.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_pawn": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_pawn.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_pawn.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_bookshop": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_bookshop.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_bookshop.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_guild": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_guild.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_guild.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_match": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_match.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_match.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_gamble": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_gamble.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_gamble.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mkt_bath": {
+      "lines": [
+        {
+          "key": "life.scene_line.mkt_bath.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mkt_bath.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "edu_academy": {
+      "lines": [
+        {
+          "key": "life.scene_line.edu_academy.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.edu_academy.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "edu_temple": {
+      "lines": [
+        {
+          "key": "life.scene_line.edu_temple.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.edu_temple.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "edu_clan": {
+      "lines": [
+        {
+          "key": "life.scene_line.edu_clan.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.edu_clan.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "home_general": {
+      "lines": [
+        {
+          "key": "life.scene_line.home_general.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.home_general.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "home_lord": {
+      "lines": [
+        {
+          "key": "life.scene_line.home_lord.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.home_lord.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "home_garden": {
+      "lines": [
+        {
+          "key": "life.scene_line.home_garden.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.home_garden.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "home_nursery": {
+      "lines": [
+        {
+          "key": "life.scene_line.home_nursery.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.home_nursery.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "out_river": {
+      "lines": [
+        {
+          "key": "life.scene_line.out_river.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.out_river.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "out_forest": {
+      "lines": [
+        {
+          "key": "life.scene_line.out_forest.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.out_forest.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "out_farm": {
+      "lines": [
+        {
+          "key": "life.scene_line.out_farm.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.out_farm.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "out_bamboo": {
+      "lines": [
+        {
+          "key": "life.scene_line.out_bamboo.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.out_bamboo.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "out_peach": {
+      "lines": [
+        {
+          "key": "life.scene_line.out_peach.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.out_peach.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "out_spring": {
+      "lines": [
+        {
+          "key": "life.scene_line.out_spring.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.out_spring.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "out_orchard": {
+      "lines": [
+        {
+          "key": "life.scene_line.out_orchard.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.out_orchard.2",
+          "gender": "any"
+        }
+      ]
+    },
+    "mtn_deep": {
+      "lines": [
+        {
+          "key": "life.scene_line.mtn_deep.1",
+          "gender": "any"
+        },
+        {
+          "key": "life.scene_line.mtn_deep.2",
+          "gender": "any"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "academy-mood-hint-bar-default",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "academy.moodhint.bar.bg": {
+      "kind": "color-rect",
+      "color": "#5A2E1C",
+      "alpha": 230
+    },
+    "academy.moodhint.label.text": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 42,
+      "color": "#F4E3B5",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    }
+  }
+}

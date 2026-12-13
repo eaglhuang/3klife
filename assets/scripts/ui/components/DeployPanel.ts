@@ -24,6 +24,7 @@ export enum DeployDragState {
   Cancelled,
 }
 
+import { guideText } from '../../core/systems/GuideName';
 import {
   _decorator,
   Button,
@@ -45,6 +46,8 @@ import {
   resources,
 } from "cc";
 import { GAME_CONFIG, TroopType, TROOP_DEPLOY_COST } from "../../core/config/Constants";
+import { getFieldDeployFoodCost } from "../../core/systems/SortieDeploy";
+import { describeCardDeploy } from "../../core/systems/SortieDeployScripts";
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
 import { IDeployController, IDeployRuntimeLike } from "../../shared/interfaces/IBattleUIComponents";
@@ -660,9 +663,16 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
 
   // ─── 兵種選擇 ─────────────────────────────────────────────────────────────
 
-  /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種回傳 undefined */
+  /** 軍勢不夠扣虎符價、這次改派普通兵（與卡面標示同一判斷） */
+  private _deploysPlain(): boolean {
+    const sortie = this.ctrl?.getSortieState?.() ?? null;
+    if (!sortie || !this.selectedTally) return false;
+    return !!describeCardDeploy(sortie, this.selectedType, this.selectedTally.quality ?? 'R').plain;
+  }
+
+  /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種與改派普通兵回傳 undefined */
   private _tallyOptions(): { tally: TallyDeployRef } | undefined {
-    return this.selectedTally ? { tally: this.selectedTally } : undefined;
+    return this.selectedTally && !this._deploysPlain() ? { tally: this.selectedTally } : undefined;
   }
 
   private selectTroop(type: TroopType, slotIndex = 0): void {
@@ -676,7 +686,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
   }
 
   private updateSelectionLabel(): void {
-    const cost = TROOP_DEPLOY_COST[this.selectedType];
+    const cost = getFieldDeployFoodCost(this.selectedType);
     if (!this.selectionLabel) return;
 
     this.selectionLabel.string = [
@@ -752,7 +762,8 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
       });
       return;
     }
-    let outcome = this.ctrl.tryDeployTroop(this.selectedType, this.selectedLane, this.selectedUnitName || undefined, this._tallyOptions());
+    const unitName = this._deploysPlain() ? undefined : this.selectedUnitName || undefined;
+    let outcome = this.ctrl.tryDeployTroop(this.selectedType, this.selectedLane, unitName, this._tallyOptions());
     emitDeployDragDebug("DeployPanel", "deploy-click-result", {
       ok: outcome.ok,
       reason: outcome.reason,
@@ -789,7 +800,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
     if (reason === 'battle-locked') return '目前流程鎖定，暫時無法部署';
     if (reason === 'limit') return '本回合部署已達上限，請按結束回合';
     if (reason === 'occupied') return '目標格已有單位，請改放其他格子';
-    if (reason === 'troops-short') return '⚠ 軍勢不足，這張卡派不出去（本場兵力快用完了）';
+    if (reason === 'troops-short') return services().i18n.t('battle.deploy.sheet.title.troops');
     if (reason === 'field-limit') return '⚠ 場上部隊已滿，請先等待退場或撤回部隊';
     if (reason === 'order-refused') return '⚠ 主將忠誠不足，本回合拒絕執行命令';
     return '糧草不足，無法部署';
@@ -868,12 +879,12 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
     if (!this.ctrl) return;
     const next = !this.ctrl.isDelegateEnabled();
     this.ctrl.setDelegateEnabled(next);
-    this.showToast(next ? '委任已開啟：部署交由委任 AI' : '委任已關閉：回到手動部署');
+    this.showToast(next ? guideText('委任已開啟：部署交由{@ui.guide.name}') : '委任已關閉：回到手動部署');
   }
 
   private onEndTurnClick(): void {
     if (!this.ctrl) return;
-    this.showToast("手動結束回合");
+    // 「手動結束回合」提示改由 TurnFlowManager.onManualEndTurn 在真的開始推進時顯示（PROG-2-11383）
     this.node.emit("endTurn");
   }
 

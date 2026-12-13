@@ -19,6 +19,8 @@ export interface EncounterConfig {
   name: string;
   playerGeneralId: string;
   enemyGeneralId: string;
+  /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
+  enemyStrategistId?: string;
   terrain?: TerrainGrid;
   /** 對應 scene-backgrounds.json 中的 id，決定要顯示的背景圖 */
   backgroundId?: string;
@@ -57,6 +59,8 @@ export interface EncounterConfig {
   requiredLoadout?: string[];
   /** 高建議對策標籤（關卡設計 §D-2，PROG-2-1763）；只缺這些為「缺少」 */
   highlyRecommendedLoadout?: string[];
+  /** 推薦對策槽位數（關卡設計 §E-3，PROG-2-11212）；沒寫以必備對策數為準 */
+  recommendedSlotCount?: number;
   /** 關卡主題（例如攻城、夜襲）；戰前偵查面板的核心機制（PROG-2-2076） */
   theme?: string;
   /** 致命威脅標籤（例如騎兵衝擊）；戰前偵查面板的風險標籤（PROG-2-2076） */
@@ -116,12 +120,15 @@ export interface IBattleEntryParams {
   qaEnemyGeneralHp?: number;
   /** 我方主將進場名聲（可選，PROG-2-9394，QA 直進入口用）：驗證戰中升階用，只影響這一場，不寫存檔；正式入口不帶 */
   qaPlayerGeneralFame?: number;
+  /** 盟軍援軍（PROG-2-12169）：第 2 回合自動到場、全自動作戰；沒有就不帶。troop 是 TroopType 字串 */
+  allyAid?: { generalName: string; nationName: string; troop: string; ref?: { battleId: string; nationId: string; generalId: string; enemyNationId?: string } };
   /** 英靈夢回教學戰的傳說英靈（OPEN-13）：只有教學戰帶入，勝利時產出初始虎符；預設沒有 */
   teachingSpirit?: { spiritId: string; spiritName: string; geneIds: readonly string[] } | null;
 }
 
 /** 戰場頂部關卡標題：沿用版面字距，字與字之間留空格 */
-export function formatBattleStageTitle(name: string | undefined): string {
+export function formatBattleStageTitle(name: string | undefined, localizedName?: string): string {
+  if (localizedName) return localizedName;
   return Array.from((name ?? '').replace(/\s+/g, '')).join(' ');
 }
 
@@ -156,6 +163,8 @@ export const WEATHER_LABEL: Record<Weather, string> = {
   [Weather.Windy]: '大風',
   [Weather.Night]: '夜戰',
   [Weather.Thunder]: '雷暴',
+  [Weather.Snow]: '雪天',
+  [Weather.Sandstorm]: '沙塵',
 };
 
 const TACTIC_LABEL: Record<BattleTactic, string> = {
@@ -233,4 +242,42 @@ export function isTutorialBattle(clearedStageIds: readonly string[]): boolean {
  */
 export function firstBattleOpensLoadout(clearedStageIds: readonly string[], hasEncounter: boolean): boolean {
     return hasEncounter && isTutorialBattle(clearedStageIds);
+}
+
+/**
+ * 出征編制視窗「本次已確認」旗標（出征編制視窗規格 §7.2，PROG-2-11953）：只在記憶體、不存檔。
+ * - 有關卡（encounter）且本次尚未確認 → 出戰前先開編制視窗；沒有關卡（純預覽）維持直接進戰場。
+ * - 按「出征」確認 → 記下目前關卡；模式彈窗按「返回」不動旗標（不重開編制，避免確認→模式選擇→又開編制的無限循環）。
+ * - 取消編制視窗、戰鬥結束回大廳、換了關卡 → 旗標歸零。
+ */
+export class SortieLoadoutGate {
+    private _confirmedEncounterId: string | null = null;
+
+    /** 旗標：本次出征是否已確認編制 */
+    get confirmed(): boolean {
+        return this._confirmedEncounterId !== null;
+    }
+
+    /** 這一關出戰前是否要先開編制視窗 */
+    needsLoadout(encounterId: string | null | undefined): boolean {
+        if (!encounterId) return false;
+        return this._confirmedEncounterId !== encounterId;
+    }
+
+    /** 按「出征」確認編制 */
+    confirm(encounterId: string | null | undefined): void {
+        this._confirmedEncounterId = encounterId ?? null;
+    }
+
+    /** 取消編制視窗、戰鬥結束或換關卡時重置 */
+    reset(): void {
+        this._confirmedEncounterId = null;
+    }
+}
+
+/**
+ * 出陣前是否詢問戰前偵查（LVL-03）：教學戰直接開打、不跳偵查；一般關卡照舊詢問。
+ */
+export function shouldAskScoutBeforeSortie(clearedStageIds: readonly string[]): boolean {
+    return !isTutorialBattle(clearedStageIds);
 }

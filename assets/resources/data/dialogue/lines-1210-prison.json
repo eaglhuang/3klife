@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "$note": "12/10 量產台詞（監獄（探望、招降成功與失敗、贖金談判））。Sonnet 5.5 Batch 草稿，個性依專案 DIALOGUE_PERSONALITIES 四類（Loyal／Brave／Wise／Playful），每個 kind×個性 4 句，四語系 zh-TW／zh-CN／en／ja。佔位符四語原樣保留。待白話審稿。",
+  "languages": [
+    "zh-TW",
+    "zh-CN",
+    "en",
+    "ja"
+  ],
+  "personalities": [
+    "Loyal",
+    "Brave",
+    "Wise",
+    "Playful"
+  ],
+  "lines": {
+    "prison.ransom": {
+      "Brave": [
+        {
+          "zh-TW": "少囉嗦！{amount} 兩，今天就把{general}還給我！",
+          "zh-CN": "少啰嗦！{amount} 两，今天就把{general}还给我！",
+          "en": "Enough talk! {amount} gold, and {general} walks out today!",
+          "ja": "つべこべ言うな！{amount}を払う、今日{general}を返してもらうぞ！"
+        },
+        {
+          "zh-TW": "想多要？沒門！{amount} 就是{amount}，一個子兒都不加！",
+          "zh-CN": "想多要？没门！{amount} 就是{amount}，一个子儿都不加！",
+          "en": "Want more? No way! {amount} is {amount}, not a coin extra!",
+          "ja": "上乗せだと？冗談じゃない！{amount}は{amount}、一銭も増やさんぞ！"
+        },
+        {
+          "zh-TW": "痛快點，收下 {amount}，放了{general}，咱們兩清！",
+          "zh-CN": "痛快点，收下 {amount}，放了{general}，咱们两清！",
+          "en": "Be straight with me. Take {amount}, free {general}, and we're even!",
+          "ja": "潔くいこう。{amount}を受け取り、{general}を放せ。それで貸し借りなしだ！"
+        },
+        {
+          "zh-TW": "{general}是我的兄弟，{amount} 我出了，快開牢門！",
+          "zh-CN": "{general}是我的兄弟，{amount} 我出了，快开牢门！",
+          "en": "{general} is my brother! I'll pay {amount}, now open that cell door!",
+          "ja": "{general}は俺の兄弟だ！{amount}は出す、さっさと牢を開けろ！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{general}是我的好兄弟，我出{amount}，這價錢很實在了。",
+          "zh-CN": "{general}是我的好兄弟，我出{amount}，这价钱很实在了。",
+          "en": "{general} is my dear brother. I'll pay {amount}, and that's an honest price.",
+          "ja": "{general}は大事な兄弟分だ。{amount}を出そう。これは誠実な値段だぞ。"
+        },
+        {
+          "zh-TW": "我不愛討價還價，{amount}就是我的底了，請你收下吧。",
+          "zh-CN": "我不爱讨价还价，{amount}就是我的底了，请你收下吧。",
+          "en": "I'm no good at haggling. {amount} is all I've got, so please take it.",
+          "ja": "駆け引きは苦手でな。{amount}が精一杯だ、どうか受け取ってくれ。"
+        },
+        {
+          "zh-TW": "再加一點也行，但{amount}以上我真拿不出來了，讓{general}回家吧。",
+          "zh-CN": "再加一点也行，但{amount}以上我真拿不出来了，让{general}回家吧。",
+          "en": "I can add a little more, but beyond {amount} I truly have nothing. Please let {general} go home.",
+          "ja": "少しなら上乗せできるが、{amount}より上は本当に出せん。{general}を家に帰してやってくれ。"
+        },
+        {
+          "zh-TW": "錢我會老實付清，{amount}一分不少，只求平安換回{general}。",
+          "zh-CN": "钱我会老实付清，{amount}一分不少，只求平安换回{general}。",
+          "en": "I'll pay in full, {amount} without a coin short. I only ask that {general} comes back safe.",
+          "ja": "金はきっちり払う、{amount}を一文も欠かさずにな。{general}が無事に戻れば、それでいい。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "想贖{general}？{amount}兩，少一文都不行，我們這兒可不是菜市場！",
+          "zh-CN": "想赎{general}？{amount}两，少一文都不行，我们这儿可不是菜市场！",
+          "en": "Want {general} back? {amount} gold, not a coin less. This isn't a street market, friend!",
+          "ja": "{general}を取り戻したいって？{amount}両きっかりだよ。ここは市場じゃないんだからね！"
+        },
+        {
+          "zh-TW": "哎呀，{amount}兩太貴？{general}可是吃得多、睡得香，伙食費都記帳上了喔！",
+          "zh-CN": "哎呀，{amount}两太贵？{general}可是吃得多、睡得香，伙食费都记账上了哦！",
+          "en": "Too pricey at {amount}? {general} eats a lot and sleeps like a log. The meal bill is already on the tab!",
+          "ja": "えー、{amount}両は高い？{general}はよく食べてよく寝てるんだ。食事代もちゃんとツケてあるよ！"
+        },
+        {
+          "zh-TW": "這樣吧，湊個整數{amount}兩，我再附贈{general}一條乾淨的被子，超划算！",
+          "zh-CN": "这样吧，凑个整数{amount}两，我再附赠{general}一条干净的被子，超划算！",
+          "en": "Tell you what: {amount} gold even, and I'll throw in a clean blanket for {general}. Bargain of the century!",
+          "ja": "じゃあこうしよう。きりよく{amount}両で、{general}にきれいな毛布もおまけ。お得でしょ！"
+        },
+        {
+          "zh-TW": "好啦好啦，看你誠意十足，{amount}兩成交！{general}，收拾包袱，準備回家囉～",
+          "zh-CN": "好啦好啦，看你诚意十足，{amount}两成交！{general}，收拾包袱，准备回家啰～",
+          "en": "Alright, alright, you've got a deal at {amount} gold! {general}, pack your bags, we're going home~",
+          "ja": "わかったわかった、誠意は伝わったよ。{amount}両で成立！{general}、荷物をまとめて帰ろうか～"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{general}在你們那兒住得還習慣吧？{amount}，我們再商量商量。",
+          "zh-CN": "{general}在你们那儿住得还习惯吧？{amount}，我们再商量商量。",
+          "en": "I trust {general} is comfortable there? As for {amount}, let's talk it over a little more.",
+          "ja": "{general}殿はそちらで快適にお過ごしでしょう？{amount}の件、もう少し話し合いましょうか。"
+        },
+        {
+          "zh-TW": "{amount}不是小數目，可你留著{general}，也不見得更划算吧。",
+          "zh-CN": "{amount}不是小数目，可你留着{general}，也不见得更划算吧。",
+          "en": "{amount} is no small sum, but keeping {general} may not pay off better for you.",
+          "ja": "{amount}は小さな額ではありませんが、{general}殿を留め置いても、そう得にはなりますまい。"
+        },
+        {
+          "zh-TW": "我可以加一點，但{amount}已是底線，話說到這兒，您懂的。",
+          "zh-CN": "我可以加一点，但{amount}已是底线，话说到这儿，您懂的。",
+          "en": "I could add a little, but {amount} is my limit. I'll say no more, you understand.",
+          "ja": "少しなら上乗せしますが、{amount}が限度です。これ以上は申しませんが、お分かりでしょう。"
+        },
+        {
+          "zh-TW": "今日先付{amount}，{general}讓他平安出來，往後的事慢慢談。",
+          "zh-CN": "今日先付{amount}，{general}让他平安出来，往后的事慢慢谈。",
+          "en": "We'll pay {amount} today and let {general} walk out safely. The rest can wait for another day.",
+          "ja": "本日はまず{amount}をお支払いします。{general}殿を無事に返していただき、先のことはゆっくり話しましょう。"
+        }
+      ]
+    },
+    "prison.recruit_fail": {
+      "Brave": [
+        {
+          "zh-TW": "{general}說：想讓我低頭？門都沒有！",
+          "zh-CN": "{general}说：想让我低头？门都没有！",
+          "en": "{general} says: Make me bow my head? Not a chance!",
+          "ja": "{general}は言った。「頭を下げろだと？冗談じゃない！」"
+        },
+        {
+          "zh-TW": "{general}大笑：好意心領了，我認定的主公不換！",
+          "zh-CN": "{general}大笑：好意心领了，我认定的主公不换！",
+          "en": "{general} laughs: Thanks for the offer, but I'm sticking with my lord!",
+          "ja": "{general}は笑った。「気持ちだけ受け取ろう。俺の主君は変わらん！」"
+        },
+        {
+          "zh-TW": "{general}瞪著你說：要殺要關隨便，我就是不降！",
+          "zh-CN": "{general}瞪着你说：要杀要关随便，我就是不降！",
+          "en": "{general} glares at you: Lock me up all you like, I'm not surrendering!",
+          "ja": "{general}はにらんで言った。「好きにしろ、降参だけはせん！」"
+        },
+        {
+          "zh-TW": "{general}哼了一聲：別浪費口水，換個人來勸也一樣！",
+          "zh-CN": "{general}哼了一声：别浪费口水，换个人来劝也一样！",
+          "en": "{general} snorts: Save your breath, sending someone else won't change a thing!",
+          "ja": "{general}は鼻で笑った。「口の無駄だ、誰が来ても同じことよ！」"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{general}搖搖頭說：「心意領了，我的主公只有一位。」",
+          "zh-CN": "{general}摇摇头说：“心意领了，我的主公只有一位。”",
+          "en": "{general} shook his head. \"Thanks for the offer, but I only have one lord.\"",
+          "ja": "{general}は首を横に振った。「気持ちはありがたいが、わしの主君はただ一人じゃ。」"
+        },
+        {
+          "zh-TW": "{general}說：「關再久也一樣，我不會改口的。」",
+          "zh-CN": "{general}说：“关再久也一样，我不会改口的。”",
+          "en": "{general} said, \"Lock me up as long as you like. My answer won't change.\"",
+          "ja": "{general}は言った。「どれだけ閉じ込められようと、答えは変わらんよ。」"
+        },
+        {
+          "zh-TW": "{general}坐著不動，淡淡說：「換個人勸吧，我心裡有數了。」",
+          "zh-CN": "{general}坐着不动，淡淡说：“换个人劝吧，我心里有数了。”",
+          "en": "{general} sat still and said calmly, \"Save your breath. My mind is made up.\"",
+          "ja": "{general}は座ったまま静かに言った。「無駄足じゃ。わしの腹は決まっておる。」"
+        },
+        {
+          "zh-TW": "{general}笑了笑說：「飯我吃，話我聽，不過降是不會降的。」",
+          "zh-CN": "{general}笑了笑说：“饭我吃，话我听，不过降是不会降的。”",
+          "en": "{general} smiled and said, \"I'll eat your food and hear you out, but I won't switch sides.\"",
+          "ja": "{general}は笑って言った。「飯は食うし話も聞くが、寝返るつもりはないぞ。」"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "{general}笑嘻嘻搖頭：想收我？先把這牢飯換成燒雞再說！",
+          "zh-CN": "{general}笑嘻嘻摇头：想收我？先把这牢饭换成烧鸡再说！",
+          "en": "{general} grins and shakes their head: Want me to join? Swap this prison gruel for roast chicken first!",
+          "ja": "{general}はにやにや首を振った。「仲間にしたい？まずこの牢飯を焼き鳥に替えてくれ！」"
+        },
+        {
+          "zh-TW": "{general}翹著腿說：我這人認主子，你這邊的床板太硬，不合我意啦～",
+          "zh-CN": "{general}翘着腿说：我这人认主子，你这边的床板太硬，不合我意啦～",
+          "en": "{general} kicks back and says: I'm picky about my lord, and your cell bed is way too hard for me~",
+          "ja": "{general}は足を組んで言った。「俺は主君を選ぶ主義でね、ここの寝床は硬すぎて好みじゃないなぁ～」"
+        },
+        {
+          "zh-TW": "{general}擺擺手：別勸啦，再勸我就要收你茶水錢了！",
+          "zh-CN": "{general}摆摆手：别劝啦，再劝我就要收你茶水钱了！",
+          "en": "{general} waves a hand: Stop pleading, or I'll start charging you for the tea!",
+          "ja": "{general}は手を振った。「もう勧誘はやめとけ、これ以上は茶代を取るぞ！」"
+        },
+        {
+          "zh-TW": "{general}眨眨眼：想我點頭？下輩子吧，這輩子我檔期滿了！",
+          "zh-CN": "{general}眨眨眼：想我点头？下辈子吧，这辈子我档期满了！",
+          "en": "{general} winks: Want a yes from me? Try next lifetime, I'm all booked up in this one!",
+          "ja": "{general}はウインクした。「首を縦に振らせたい？来世にしてくれ、今世はスケジュール満杯なんだ！」"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{general}笑了笑：「好意心領了，可我的主公只有一位，這點可不能改。」",
+          "zh-CN": "{general}笑了笑：“好意心领了，可我的主公只有一位，这点可不能改。”",
+          "en": "{general} smiled. \"I appreciate the offer, but I only have one lord, and that won't change.\"",
+          "ja": "{general}は微笑んだ。「お気持ちはありがたいが、私の主君はただ一人。それは変えられぬ。」"
+        },
+        {
+          "zh-TW": "{general}說：「今天不答應，不代表你沒誠意，只是時候還沒到。」",
+          "zh-CN": "{general}说：“今天不答应，不代表你没诚意，只是时候还没到。”",
+          "en": "{general} said, \"Saying no today doesn't mean you lack sincerity. It's just not the right time yet.\"",
+          "ja": "{general}は言った。「今日断るのは誠意がないからではない。ただ、まだ時期ではないのだ。」"
+        },
+        {
+          "zh-TW": "{general}搖搖頭：「話說太滿容易閃到舌頭，這事我先不接，你也別急著逼。」",
+          "zh-CN": "{general}摇摇头：“话说太满容易闪到舌头，这事我先不接，你也别急着逼。”",
+          "en": "{general} shook their head. \"Promise too much and you trip over your own words. I'll pass for now, so don't push.\"",
+          "ja": "{general}は首を振った。「大きなことを言えば舌をかむもの。この件は今は受けぬ。急かさぬことだ。」"
+        },
+        {
+          "zh-TW": "{general}輕聲說：「牢飯我吃得習慣，倒是你，別為我費太多心思。」",
+          "zh-CN": "{general}轻声说：“牢饭我吃得习惯，倒是你，别为我费太多心思。”",
+          "en": "{general} said softly, \"I'm getting used to the prison meals. You, on the other hand, shouldn't waste too much thought on me.\"",
+          "ja": "{general}は静かに言った。「牢の飯にも慣れてきた。それより、私のことであまり気を揉まぬことだ。」"
+        }
+      ]
+    },
+    "prison.recruit_ok": {
+      "Brave": [
+        {
+          "zh-TW": "{general}：好！我服了，從今天起跟你幹！",
+          "zh-CN": "{general}：好！我服了，从今天起跟你干！",
+          "en": "{general}: Fine! You've won me over. I'm with you from today!",
+          "ja": "{general}：よし！参った。今日からお前についていくぜ！"
+        },
+        {
+          "zh-TW": "{general}：關了這麼久，終於遇到敢說真話的人，我認了！",
+          "zh-CN": "{general}：关了这么久，终于遇到敢说真话的人，我认了！",
+          "en": "{general}: Locked up this long, and you're the first to speak straight. I'm in!",
+          "ja": "{general}：ずっと閉じ込められてたが、本音で話すやつに会えた。乗った！"
+        },
+        {
+          "zh-TW": "{general}：廢話不多說，開門吧，我這條命交給你！",
+          "zh-CN": "{general}：废话不多说，开门吧，我这条命交给你！",
+          "en": "{general}: No more talk. Open the door, my life is yours!",
+          "ja": "{general}：もう言葉はいらん。扉を開けろ、この命預けた！"
+        },
+        {
+          "zh-TW": "{general}：哈哈，痛快！給我一把刀，我替你衝在最前面！",
+          "zh-CN": "{general}：哈哈，痛快！给我一把刀，我替你冲在最前面！",
+          "en": "{general}: Ha! Now we're talking! Give me a blade and I'll charge up front for you!",
+          "ja": "{general}：ははっ、痛快だ！刀を寄越せ、先陣は俺が切ってやる！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{general}想通了，願意歸順。往後我會好好做事。",
+          "zh-CN": "{general}想通了，愿意归顺。往后我会好好做事。",
+          "en": "{general} has thought it over and agrees to join us. I'll work hard from here on.",
+          "ja": "{general}は考えを改め、帰順を受け入れた。これからしっかり働くつもりだ。"
+        },
+        {
+          "zh-TW": "{general}點頭了。既然答應了，就會說到做到。",
+          "zh-CN": "{general}点头了。既然答应了，就会说到做到。",
+          "en": "{general} nodded. Now that the word is given, it will be kept.",
+          "ja": "{general}がうなずいた。約束した以上、きちんと守ってくれるはずだ。"
+        },
+        {
+          "zh-TW": "牢裡的{general}肯跟我們走了。這下又多一個可靠的人手。",
+          "zh-CN": "牢里的{general}肯跟我们走了。这下又多一个可靠的人手。",
+          "en": "{general} in the cell is ready to come with us. We've gained a dependable hand.",
+          "ja": "牢にいた{general}が共に来てくれることになった。頼れる仲間がまた一人増えたな。"
+        },
+        {
+          "zh-TW": "{general}說，他會認真效力，不讓大家失望。",
+          "zh-CN": "{general}说，他会认真效力，不让大家失望。",
+          "en": "{general} says he'll serve sincerely and won't let anyone down.",
+          "ja": "{general}は、誠心誠意仕えて皆を失望させないと言っている。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "{general}說：牢飯吃膩啦，換個主公吃香喝辣也不錯！",
+          "zh-CN": "{general}说：牢饭吃腻啦，换个主公吃香喝辣也不错！",
+          "en": "{general} says: I'm sick of jail food. A new lord with a real feast sounds great!",
+          "ja": "{general}「牢屋の飯は飽きたぞ。新しい主君のごちそうも悪くないな！」"
+        },
+        {
+          "zh-TW": "{general}笑嘻嘻地說：好啦好啦，我投降，這牆壁我都數三遍了！",
+          "zh-CN": "{general}笑嘻嘻地说：好啦好啦，我投降，这墙壁我都数三遍了！",
+          "en": "{general} grins: Fine, fine, I'm in! I've counted these walls three times already!",
+          "ja": "{general}はにやりと笑う。「わかったわかった、降参だ！この壁はもう三回も数えたぞ！」"
+        },
+        {
+          "zh-TW": "{general}拍拍屁股站起來：早說嘛，能出去透透氣，我當然點頭！",
+          "zh-CN": "{general}拍拍屁股站起来：早说嘛，能出去透透气，我当然点头！",
+          "en": "{general} hops up and dusts off: You should've said so earlier! Fresh air? Count me in!",
+          "ja": "{general}は立ち上がって尻をはたく。「早く言ってくれよ！外の空気が吸えるなら、もちろん仲間になるさ！」"
+        },
+        {
+          "zh-TW": "{general}眨眨眼：跟著你混似乎挺有趣的，這個主公我認了！",
+          "zh-CN": "{general}眨眨眼：跟着你混似乎挺有趣的，这个主公我认了！",
+          "en": "{general} winks: Following you sounds like fun. All right, you're my lord now!",
+          "ja": "{general}はウインクする。「あなたについていくのは楽しそうだ。よし、主君と認めよう！」"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{general}想通了。留得青山在，不怕沒柴燒，我願歸順。",
+          "zh-CN": "{general}想通了。留得青山在，不怕没柴烧，我愿归顺。",
+          "en": "{general} has thought it over. As long as the hills stay green, there'll be firewood. I'll join you.",
+          "ja": "{general}は考え直した。青山さえ残れば薪には困らぬ。お味方しよう。"
+        },
+        {
+          "zh-TW": "{general}不說大話，只說一句：往後路還長，咱們慢慢看。",
+          "zh-CN": "{general}不说大话，只说一句：往后路还长，咱们慢慢看。",
+          "en": "{general} won't make grand speeches. Just this: the road ahead is long, so let's see how it goes.",
+          "ja": "{general}は大言は吐かぬ。ただ、この先の道は長い、ゆるりと見ていこうぞ。"
+        },
+        {
+          "zh-TW": "{general}答應了，不過話只說七分，剩下三分，看你怎麼做。",
+          "zh-CN": "{general}答应了，不过话只说七分，剩下三分，看你怎么做。",
+          "en": "{general} agrees, but I'll only give seven parts of my word. The other three depend on what you do.",
+          "ja": "{general}は承知した。ただし約束は七分まで。残る三分は、そなたの働き次第だ。"
+        },
+        {
+          "zh-TW": "{general}這回認了，風往哪邊吹，我就往哪邊站，您別嫌我現實。",
+          "zh-CN": "{general}这回认了，风往哪边吹，我就往哪边站，您别嫌我现实。",
+          "en": "{general} accepts this time. I'll stand where the wind blows, so don't think me too practical.",
+          "ja": "{general}、今回は観念した。風の向く方に立つまで。抜け目ないと思わんでくれ。"
+        }
+      ]
+    },
+    "prison.visit": {
+      "Brave": [
+        {
+          "zh-TW": "{general}，別垂頭喪氣！我來看你了，吃飽沒？",
+          "zh-CN": "{general}，别垂头丧气！我来看你了，吃饱没？",
+          "en": "{general}, chin up! I came to see you. Have you eaten yet?",
+          "ja": "{general}、しょげるな！顔を見に来たぞ。ちゃんと飯は食ったか？"
+        },
+        {
+          "zh-TW": "{general}，我說話不繞彎，你到底想不想出來？",
+          "zh-CN": "{general}，我说话不绕弯，你到底想不想出来？",
+          "en": "{general}, I'll be straight with you. Do you want out of here or not?",
+          "ja": "{general}、回りくどいのは嫌いだ。ここから出たいのか、出たくないのか？"
+        },
+        {
+          "zh-TW": "關著你是浪費人才啊，{general}，這點我拍胸脯保證！",
+          "zh-CN": "关着你是浪费人才啊，{general}，这点我拍胸脯保证！",
+          "en": "Locking you up is a waste of talent, {general}. I'd stake my name on that!",
+          "ja": "{general}、お前を閉じ込めるなんて人材の無駄遣いだ！そこは胸を張って言えるぞ！"
+        },
+        {
+          "zh-TW": "{general}，撐著點！等我一句話，這牢門擋不住你。",
+          "zh-CN": "{general}，撑着点！等我一句话，这牢门挡不住你。",
+          "en": "Hang in there, {general}! Just wait for my word. This cell door won't hold you.",
+          "ja": "{general}、もう少し踏ん張れ！俺の一言を待て。こんな牢の扉、お前を止められやしない。"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{general}，我來看你了。在這兒還習慣嗎？",
+          "zh-CN": "{general}，我来看你了。在这儿还习惯吗？",
+          "en": "{general}, I came to see you. Are you holding up okay in here?",
+          "ja": "{general}、会いに来たぞ。ここの暮らしは慣れたか？"
+        },
+        {
+          "zh-TW": "{general}，別想太多，先把身子養好，其他的慢慢來。",
+          "zh-CN": "{general}，别想太多，先把身子养好，其他的慢慢来。",
+          "en": "{general}, don't overthink it. Take care of yourself first, and we'll sort out the rest in time.",
+          "ja": "{general}、あまり考え込むな。まず体を大事にして、あとはゆっくり進めよう。"
+        },
+        {
+          "zh-TW": "我不會說漂亮話，{general}，只想讓你知道，我心裡一直信你。",
+          "zh-CN": "我不会说漂亮话，{general}，只想让你知道，我心里一直信你。",
+          "en": "I'm no good with fancy words, {general}. I just want you to know I still believe in you.",
+          "ja": "うまい言葉は言えないが、{general}、わしはずっとお前を信じているぞ。"
+        },
+        {
+          "zh-TW": "{general}，我帶了點吃的來。你若有什麼想法，跟我說說，我聽著。",
+          "zh-CN": "{general}，我带了点吃的来。你若有什么想法，跟我说说，我听着。",
+          "en": "{general}, I brought you some food. If you've got anything on your mind, tell me. I'm listening.",
+          "ja": "{general}、食べ物を少し持ってきた。何か思うことがあれば話してくれ、ちゃんと聞くぞ。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "{general}，這間客房住得還習慣嗎？就是門鎖得緊了點。",
+          "zh-CN": "{general}，这间客房住得还习惯吗？就是门锁得紧了点。",
+          "en": "{general}, how's the room? A bit heavy on the locks, but cozy, right?",
+          "ja": "{general}、この部屋の住み心地はどう？ちょっと鍵が厳重だけど、居心地は悪くないでしょ？"
+        },
+        {
+          "zh-TW": "我帶了點心來看你喔，{general}！先說好，不是慰勞，是來閒聊的。",
+          "zh-CN": "我带了点心来看你哦，{general}！先说好，不是慰劳，是来闲聊的。",
+          "en": "I brought snacks, {general}! Not as a pity gift, just for a friendly chat.",
+          "ja": "{general}、おやつ持ってきたよ！同情じゃなくて、ただのおしゃべりだからね。"
+        },
+        {
+          "zh-TW": "{general}，坐牢也能睡得這麼香？你的心臟比城牆還厚耶。",
+          "zh-CN": "{general}，坐牢也能睡得这么香？你的心脏比城墙还厚耶。",
+          "en": "{general}, sleeping like a baby in here? Your nerves are thicker than a city wall!",
+          "ja": "{general}、牢屋でもぐっすりなんて、肝が城壁より厚いんじゃない？"
+        },
+        {
+          "zh-TW": "嘿，{general}，想通了沒？早點點頭，我們就能一起吃飯啦。",
+          "zh-CN": "嘿，{general}，想通了没？早点点头，我们就能一起吃饭啦。",
+          "en": "Hey {general}, changed your mind yet? Say yes and we can grab a meal together!",
+          "ja": "ねえ{general}、考えは変わった？うなずいてくれたら、一緒にごはん食べられるよ！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{general}，這裡的飯還吃得慣嗎？我只是來看看，你別多想。",
+          "zh-CN": "{general}，这里的饭还吃得惯吗？我只是来看看，你别多想。",
+          "en": "{general}, are you getting used to the food in here? I'm just visiting, don't read too much into it.",
+          "ja": "{general}、ここの食事は口に合うかな？ただ顔を見に来ただけだ、深読みしないでくれ。"
+        },
+        {
+          "zh-TW": "{general}，先靜一靜吧。有些事想通了，門自然就開了。",
+          "zh-CN": "{general}，先静一静吧。有些事想通了，门自然就开了。",
+          "en": "{general}, take some quiet time. Once certain things make sense to you, the door will open on its own.",
+          "ja": "{general}、少し静かに過ごすといい。腑に落ちた時、扉は自然と開くものだ。"
+        },
+        {
+          "zh-TW": "我今天什麼都不問，{general}。只是想看看你，心裡還有沒有火。",
+          "zh-CN": "我今天什么都不问，{general}。只是想看看你，心里还有没有火。",
+          "en": "I won't ask a thing today, {general}. I just want to see whether there's still a fire in you.",
+          "ja": "今日は何も聞かないよ、{general}。ただ、君の胸にまだ火が残っているか見たかっただけだ。"
+        },
+        {
+          "zh-TW": "{general}，這牆再高也擋不住好天氣。熬過這陣子，風向自會轉。",
+          "zh-CN": "{general}，这墙再高也挡不住好天气。熬过这阵子，风向自会转。",
+          "en": "{general}, no wall is high enough to keep out good weather. Hang in there, and the wind will turn.",
+          "ja": "{general}、どんなに高い壁でも晴れ間は止められない。今を耐えれば、風向きは変わるさ。"
+        }
+      ]
+    }
+  }
+}

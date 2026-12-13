@@ -2,7 +2,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { strategistHudViewOf } from '../assets/scripts/battle/shared/StrategistHudView';
 import { wisdomFillRatio } from '../assets/scripts/battle/shared/WisdomMeter';
-import { strategistHudLogLine, type SalvageTotals, type StrategistHudInput } from '../assets/scripts/core/systems/StrategistHud';
+import { strategistHudBannerLine, strategistHudLogLine, type SalvageTotals, type StrategistHudInput } from '../assets/scripts/core/systems/StrategistHud';
 
 const ZERO: SalvageTotals = { stone: 0, wood: 0, supply: 0, intel: 0, weaponMaterial: 0, instructorExp: 0 };
 const EMPTY: StrategistHudInput = { hazardsThisTurn: [], interactiveObjects: [], salvage: ZERO, missingCounters: [] };
@@ -25,11 +25,14 @@ export function createStrategistHudViewSuite(): TestSuite {
         assert.equals(0.455, view.wisdomRatio);
     });
 
-    suite.test('摘要與戰場日誌同一份文字', () => {
-        const input: StrategistHudInput = { ...EMPTY, hazardsThisTurn: ['火場延燒'], missingCounters: ['抗混亂'] };
+    suite.test('頂部摘要只留危害與物件，不重複底排軍師槽的環境與缺口', () => {
+        const input: StrategistHudInput = { ...EMPTY, hazardsThisTurn: ['火場延燒'], missingCounters: ['抗混亂'], environmentBonus: '平原 +20%' };
         const view = strategistHudViewOf(input, 0);
-        assert.equals(strategistHudLogLine(input), view.summaryText);
+        assert.equals(strategistHudBannerLine(input), view.summaryText);
         assert.contains(view.summaryText, '火場延燒');
+        assert.isFalse(view.summaryText.includes('抗混亂'));
+        assert.isFalse(view.summaryText.includes('平原'));
+        assert.contains(strategistHudLogLine(input), '平原 +20%');
     });
 
     return suite;

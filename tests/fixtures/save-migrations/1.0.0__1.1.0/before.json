@@ -1,0 +1,19 @@
+{
+  "saveVersion": "1.0.0",
+  "schemaVersion": 1,
+  "playerId": "fixture-player",
+  "gold": 1200,
+  "clans": [{ "id": "clan_zhao", "name": "趙氏" }],
+  "roster": [
+    { "id": "child_001", "name": "趙統", "surname": "張", "originalSurname": "趙", "fatherId": "zhao_yun", "motherId": "ma_yunlu", "clanId": "clan_zhao", "clanName": "趙氏世家" },
+    { "id": "gen_020", "name": "關平", "surname": "關", "parentIds": ["guan_yu", "liu_bei"], "nobleHouse": "關氏宗親" },
+    { "id": "gen_030", "name": "劉禪", "surname": "劉", "mentorIds": ["liu_bei"] }
+  ],
+  "nurture": {
+    "sessions": [
+      { "sessionId": "s1", "childId": "child_001", "fatherId": "zhao_yun", "motherId": "ma_yunlu", "clanId": "clan_zhao", "clanName": "趙氏世家", "round": 3 }
+    ],
+    "admission": { "season": -1, "used": 0 },
+    "graduationRecords": [{ "childId": "child_001", "fatherId": "zhao_yun", "clanName": "趙氏世家" }]
+  }
+}

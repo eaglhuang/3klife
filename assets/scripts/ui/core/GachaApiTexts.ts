@@ -7,6 +7,7 @@
  */
 import { pickPullCurrency, type GachaCurrencyId, type GachaPoolDto, type GachaWalletDto } from '../../core/gacha/GachaApi';
 import { GACHA_NODES, GACHA_RATE_NODES, GACHA_RATE_ROWS, type GachaPoolDef } from './GachaScreenNodes';
+import { destinyProgressLine, gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
 
 export const GACHA_CURRENCY_LABEL: Readonly<Record<GachaCurrencyId, string>> = {
     gems: '靈玉', gold: '黃金', tickets: '召喚券', bronze: '銅錢符', oracle: '求籤令', mentorTickets: '連線券', scorePoints: '積分',
@@ -125,9 +126,10 @@ export function gachaApiView(
         [pool.eventChip]: limited
             ? `★ 本期限定 · ${dto.endsAtMs ? formatRemaining(dto.endsAtMs, nowMs) : '期間限定'}`
             : (dto.showcaseIsUp ? dto.series.replace(/常設$/, '本期 UP') : dto.series),
+        // 保底進度一行：各池讀自己的保底計數（PROG-2-11143）；限定池顯示天命值
         [pool.guarantee]: limited
-            ? `👑 天命值滿 ${dto.pity.destinyMax} 抽可兌換限定 SSR（與小保底分開算）`
-            : `✦ ${dto.pity.label.replace(/進度$/, '')} ${dto.pity.max} 抽`,
+            ? destinyProgressLine(dto.pity.destinyCurrent, dto.pity.destinyMax)
+            : pityProgressLine({ current: dto.pity.current, max: dto.pity.max, targetKey: gachaPityTargetKey(dto.pity.label) }),
     };
     if (heroName) texts[pool.heroName] = spacedName(heroName);
     if (limited) texts[pool.heroTitle] = '本期限定 · 限定 SSR';
@@ -151,6 +153,28 @@ export function gachaApiView(
         texts[nodes.pct] = percentText(rate.percent);
     }
     return { texts, actives, pityRatio: meterMax > 0 ? Math.min(1, meterCur / meterMax) : 0, mainCurrency };
+}
+
+/** 資料載入完成前的佔位字（#2811 第 6 項）：原稿模板寫死的保底、機率不可先露出 */
+export const GACHA_LOADING_TEXT = '載入中…';
+export const GACHA_LOADING_PLACEHOLDER = '--';
+
+/**
+ * 載入狀態：把原稿模板寫死的保底進度、保底說明、各池機率格蓋成佔位字，保底條歸零。
+ * 真資料（gachaApiView）回來後會整批覆寫這些節點；沒回來就一直是載入狀態，不會露出誤導選擇的數字。
+ */
+export function gachaLoadingView(pool: GachaPoolDef): { texts: Record<string, string>; actives: Record<string, boolean>; pityRatio: number } {
+    const texts: Record<string, string> = {
+        [GACHA_NODES.pityFillLabel]: GACHA_LOADING_TEXT,
+        [GACHA_NODES.pityRemain]: GACHA_LOADING_PLACEHOLDER,
+        [pool.guarantee]: GACHA_LOADING_TEXT,
+    };
+    for (let i = 0; i < GACHA_RATE_ROWS; i++) {
+        const nodes = GACHA_RATE_NODES(i);
+        texts[nodes.rarity] = GACHA_LOADING_PLACEHOLDER;
+        texts[nodes.pct] = GACHA_LOADING_PLACEHOLDER;
+    }
+    return { texts, actives: {}, pityRatio: 0 };
 }
 
 /** 相容舊呼叫：只要文字 */

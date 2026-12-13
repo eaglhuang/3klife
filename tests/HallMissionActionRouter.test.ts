@@ -12,7 +12,7 @@ import { join } from 'path';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { LobbyHallScreenBinder, splitWallNodes } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
 
-const free = { selectedGeneralId: 'zhang-fei', aiDelegateChecked: false, alreadyAccepted: false };
+const free = { selectedGeneralId: 'zhang-fei', alreadyAccepted: false };
 
 function ucuf(name: string, id?: string): Node {
     const node = new Node(name);
@@ -34,9 +34,8 @@ function makeWall(id: string, rowCount: number): { root: Node; wall: Node; rows:
 export function createHallMissionActionRouterSuite(): TestSuite {
     const suite = new TestSuite('HallMissionActionRouter (大廳任務詳情四鈕與牆面任務卡，PROG-2-9123)');
 
-    suite.test('執行：有選武將就派遣；勾 AI 委任改走委任；都沒有就提示', () => {
+    suite.test('執行：有選武將就派遣；沒選武將就提示', () => {
         assert.equals(JSON.stringify({ kind: 'dispatch', generalId: 'zhang-fei' }), JSON.stringify(planHallMissionAction('execute', free)));
-        assert.equals('assign-ai', planHallMissionAction('execute', { ...free, aiDelegateChecked: true }).kind);
         const none = planHallMissionAction('execute', { ...free, selectedGeneralId: null });
         assert.equals('notice', none.kind);
     });

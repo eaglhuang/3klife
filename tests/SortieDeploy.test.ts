@@ -18,6 +18,7 @@ import {
     deployBlockMessage,
     finishSortie,
     formatSortieSummary,
+    formatSortieLossLines,
     getDeployCost,
     getMilitiaCombatStats,
     getDeputyFoodBonus,
@@ -87,7 +88,7 @@ export function createSortieDeploySuite(): TestSuite {
         assert.equals(false, getDeployCost({ troopType: 'infantry' }).isElite);
         assert.equals(BASE_DEPLOY_FOOD_COST.SIEGE, getDeployCost({ troopType: 'engineer' }).foodCost, '器械 = SIEGE');
         assert.equals(BASE_DEPLOY_FOOD_COST.PIKE, getDeployCost({ troopType: 'pikeman' }).foodCost);
-        assert.equals(92, getDeployCost({ troopType: 'infantry', tally: { quality: 'SSR', star: 3 } }).foodCost);
+        assert.equals(175, getDeployCost({ troopType: 'infantry', tally: { quality: 'SSR', star: 3 } }).foodCost);
         assert.equals(true, getDeployCost({ troopType: 'infantry', tally: { quality: 'R', star: 1 } }).isElite, '虎符部隊算精銳');
         assert.equals(20, getTallyGrainCost('XX', 9), '查不到用 fallback 20');
         assert.equals(MILITIA_FOOD_COST, getDeployCost({ troopType: 'cavalry', militia: true }).foodCost);
@@ -163,6 +164,12 @@ export function createSortieDeploySuite(): TestSuite {
         assert.equals(15, won.tallyReports![0].expGain);
         assert.isTrue(formatSortieSummary(won)[2].endsWith('｜經驗 +15'));
         assert.equals(8, finishSortie(state, 9000, undefined, 'lose').tallyReports![0].expGain);
+    });
+
+    suite.test('結算補兩列：救治傷兵、陣亡用傳入的實際值（PROG-2-11831）', () => {
+        assert.equals(['救治傷兵 600', '陣亡 400'].join('|'), formatSortieLossLines({ wounded: 600, killed: 400 }).join('|'));
+        assert.equals(['救治傷兵 0', '陣亡 0'].join('|'), formatSortieLossLines({ wounded: 0, killed: 0 }).join('|'));
+        assert.equals(['救治傷兵 0', '陣亡 0'].join('|'), formatSortieLossLines({ wounded: -3, killed: -1 }).join('|'), '負數當 0');
     });
 
     suite.test('戰鬥結束時場上部隊全數返還；陣亡部隊全損', () => {
@@ -329,13 +336,22 @@ export function createSortieDeploySuite(): TestSuite {
 
     suite.test('計謀點：沒帶參謀官時，成本最高的自帶戰法也能在回合上限內存夠', () => {
         let state = createSortieState({ commandCapacity: 8000, cityTroops: 10000, food: 100 });
-        const cost = getTacticTpCost('tactic-fire-scheme');
-        assert.equals(true, cost > state.tacticMax, '前提：火計成本高於基礎上限');
+        const cost = getTacticTpCost('tactic-insp-shield');
+        assert.equals(true, cost > state.tacticMax, '前提：護盾成本（35）高於基礎上限');
         state = ensureTacticCapCovers(state, cost);
         let turns = 0;
         while (state.tacticCurrent < cost && turns < 30) { state = regenTactic(state); turns += 1; }
         assert.equals(true, spendTactic(state, cost).ok);
         assert.equals(true, turns <= 6, `應在第 6 回合前存夠，實際 ${turns}`);
+    });
+
+    suite.test('計謀起手 20 點、火計 25 點：一般戰第 2 回合起即付得起（PROG-2-10074）', () => {
+        assert.equals(20, BASE_TACTIC_START);
+        assert.equals(25, getTacticTpCost('tactic-fire-scheme'));
+        let state = createSortieState({ commandCapacity: 8000, cityTroops: 10000, food: 100 });
+        assert.equals(false, spendTactic(state, 25).ok, '開場 20 點付不起火計');
+        state = regenTactic(state);
+        assert.equals(true, spendTactic(state, 25).ok, '第 2 回合（+5 後）付得起火計');
     });
 
     suite.test('戰鬥控制器：參謀官計謀點進帳本，花費與回合回復生效', () => {

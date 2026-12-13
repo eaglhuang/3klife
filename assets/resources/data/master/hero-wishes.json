@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "guide": { "name": "阿米" },
+  "drawCount": 3,
+  "wishes": [
+    {
+      "id": "best_work",
+      "order": 1,
+      "title": "最好的作品",
+      "desc": "年末典禮排進前三名，讓大家都記得你的名字。",
+      "requirements": [{ "kind": "rank-max", "value": 3, "label": "年末名次" }],
+      "rewardSilver": 200,
+      "bundleId": "BUNDLE_HERO_WISH_BEST_WORK",
+      "copy": {
+        "offer": { "male": "阿米說：今年把名字刻上榜單吧，前三名給你留位子。", "female": "阿米說：今年把名字刻上榜單吧，前三名給妳留位子。" },
+        "win": { "male": "榜單上你的名字亮得很，連觀眾都在鼓掌，你這人還真會做作品。", "female": "榜單上妳的名字亮得很，連觀眾都在鼓掌，妳這人還真會做作品。" },
+        "miss": { "male": "這次榜單沒排進前三，作品是好的，就是今年還不到人人看見的時候。", "female": "這次榜單沒排進前三，作品是好的，就是今年還不到人人看見的時候。" }
+      }
+    },
+    {
+      "id": "top_spot",
+      "order": 2,
+      "title": "榜首的滋味",
+      "desc": "年末典禮拿下第一名，全場的眼睛都落在你身上。",
+      "requirements": [{ "kind": "rank-max", "value": 1, "label": "年末名次" }],
+      "rewardSilver": 400,
+      "bundleId": "BUNDLE_HERO_WISH_TOP_SPOT",
+      "copy": {
+        "offer": { "male": "阿米說：要不要試試站到最高那一格？就看你敢不敢想。", "female": "阿米說：要不要試試站到最高那一格？就看妳敢不敢想。" },
+        "win": { "male": "榜首！阿米把掌聲都攢給你了，你說要不要請大家喝一杯。", "female": "榜首！阿米把掌聲都攢給妳了，妳說要不要請大家喝一杯。" },
+        "miss": { "male": "榜首這次輪不到你，沒關係，下一年的椅子還在那裡等你。", "female": "榜首這次輪不到妳，沒關係，下一年的椅子還在那裡等妳。" }
+      }
+    },
+    {
+      "id": "unbeaten",
+      "order": 3,
+      "title": "屹立不搖",
+      "desc": "打滿三場勝仗，而且一場都沒輸，城牆比鐵還硬。",
+      "requirements": [
+        { "kind": "counter-min", "counter": "battleWins", "value": 3, "label": "勝仗" },
+        { "kind": "counter-max", "counter": "defeats", "value": 0, "label": "敗仗" }
+      ],
+      "rewardSilver": 250,
+      "bundleId": "BUNDLE_HERO_WISH_UNBEATEN",
+      "copy": {
+        "offer": { "male": "阿米說：今年的城牆就交給你了，能守住一輪就算你贏。", "female": "阿米說：今年的城牆就交給妳了，能守住一輪就算妳贏。" },
+        "win": { "male": "三場全勝還不輸一場，你的城牆硬得連風都繞著走。", "female": "三場全勝還不輸一場，妳的城牆硬得連風都繞著走。" },
+        "miss": { "male": "今年有敗仗記在帳上，城牆還是有修補空間，明年再來也不遲。", "female": "今年有敗仗記在帳上，城牆還是有修補空間，明年再來也不遲。" }
+      }
+    },
+    {
+      "id": "hundred_battles",
+      "order": 4,
+      "title": "百戰將軍",
+      "desc": "一年打滿十場勝仗，戰場上的老兵都要叫你一聲前輩。",
+      "requirements": [{ "kind": "counter-min", "counter": "battleWins", "value": 10, "label": "勝仗" }],
+      "rewardSilver": 300,
+      "bundleId": "BUNDLE_HERO_WISH_HUNDRED_BATTLES",
+      "copy": {
+        "offer": { "male": "阿米說：十場勝仗，聽起來很多，其實你揮幾下刀就到了。", "female": "阿米說：十場勝仗，聽起來很多，其實妳揮幾下刀就到了。" },
+        "win": { "male": "十場勝仗打完，老兵們都把你的名字掛在嘴邊，連馬都認得你。", "female": "十場勝仗打完，老兵們都把妳的名字掛在嘴邊，連馬都認得妳。" },
+        "miss": { "male": "勝仗還沒湊滿十場，路還長，馬也還沒累到不肯走。", "female": "勝仗還沒湊滿十場，路還長，馬也還沒累到不肯走。" }
+      }
+    },
+    {
+      "id": "good_recruiter",
+      "order": 5,
+      "title": "招賢若渴",
+      "desc": "今年招進三位新夥伴，府裡熱鬧得連門檻都快踩平。",
+      "requirements": [{ "kind": "counter-min", "counter": "recruits", "value": 3, "label": "招募" }],
+      "rewardSilver": 150,
+      "bundleId": "BUNDLE_HERO_WISH_GOOD_RECRUITER",
+      "copy": {
+        "offer": { "male": "阿米說：門口的人潮都在等你開口，多招幾位試試看。", "female": "阿米說：門口的人潮都在等妳開口，多招幾位試試看。" },
+        "win": { "male": "三位新夥伴進門，府裡的飯鍋都得加大一號，你真是會交朋友。", "female": "三位新夥伴進門，府裡的飯鍋都得加大一號，妳真是會交朋友。" },
+        "miss": { "male": "新夥伴還沒湊滿三位，門口的風還吹著，下回再敲門看看。", "female": "新夥伴還沒湊滿三位，門口的風還吹著，下回再敲門看看。" }
+      }
+    },
+    {
+      "id": "domestic_ace",
+      "order": 6,
+      "title": "內政能手",
+      "desc": "全年打理府內事務十二次，帳本比誰都整齊。",
+      "requirements": [{ "kind": "counter-min", "counter": "domesticActs", "value": 12, "label": "內政" }],
+      "rewardSilver": 150,
+      "bundleId": "BUNDLE_HERO_WISH_DOMESTIC_ACE",
+      "copy": {
+        "offer": { "male": "阿米說：米缸、帳本、屋頂，哪一樣都要有人看，你來看吧。", "female": "阿米說：米缸、帳本、屋頂，哪一樣都要有人看，妳來看吧。" },
+        "win": { "male": "帳本整齊到能拿去給人當範本，米缸也從沒空過，你真懂過日子。", "female": "帳本整齊到能拿去給人當範本，米缸也從沒空過，妳真懂過日子。" },
+        "miss": { "male": "府裡的事還差幾樁沒理完，慢慢來，帳本不會跑掉。", "female": "府裡的事還差幾樁沒理完，慢慢來，帳本不會跑掉。" }
+      }
+    },
+    {
+      "id": "family_time",
+      "order": 7,
+      "title": "親子時光",
+      "desc": "今年跟孩子好好聊了三次天，孩子的心裡有你一個位子。",
+      "requirements": [{ "kind": "counter-min", "counter": "childTalks", "value": 3, "label": "親子談話" }],
+      "rewardSilver": 150,
+      "bundleId": "BUNDLE_HERO_WISH_FAMILY_TIME",
+      "copy": {
+        "offer": { "male": "阿米說：小傢伙最近總想跟你說話，要不要坐下來聊聊？", "female": "阿米說：小傢伙最近總想跟妳說話，要不要坐下來聊聊？" },
+        "win": { "male": "孩子三次都聽你講完，還偷偷說你是最會講故事的爹，你聽了可別臉紅。", "female": "孩子三次都聽妳講完，還偷偷說妳是最會講故事的娘，妳聽了可別臉紅。" },
+        "miss": { "male": "談話還沒湊滿三次，孩子還在長大，下一次聊天的機會就在晚飯桌上。", "female": "談話還沒湊滿三次，孩子還在長大，下一次聊天的機會就在晚飯桌上。" }
+      }
+    },
+    {
+      "id": "family_harmony",
+      "order": 8,
+      "title": "家和萬事興",
+      "desc": "今年身邊有兩位伴侶，屋裡笑聲一直沒斷過。",
+      "requirements": [{ "kind": "counter-min", "counter": "spouses", "value": 2, "label": "伴侶" }],
+      "rewardSilver": 200,
+      "bundleId": "BUNDLE_HERO_WISH_FAMILY_HARMONY",
+      "copy": {
+        "offer": { "male": "阿米說：身邊多一位貼心的人，日子就多一份熱鬧，你覺得呢？", "female": "阿米說：身邊多一位貼心的人，日子就多一份熱鬧，妳覺得呢？" },
+        "win": { "male": "兩位伴侶今年都笑得很開心，府裡吵歸吵，屋頂還是穩穩的。", "female": "兩位伴侶今年都笑得很開心，府裡吵歸吵，屋頂還是穩穩的。" },
+        "miss": { "male": "身邊還只有一位，也不用急，緣分的事情有時候就是慢慢來。", "female": "身邊還只有一位，也不用急，緣分的事情有時候就是慢慢來。" }
+      }
+    },
+    {
+      "id": "cozy_life",
+      "order": 9,
+      "title": "一家子過日子",
+      "desc": "府內事務幹滿六次，又跟孩子聊過一次天，日子過得踏實。",
+      "requirements": [
+        { "kind": "counter-min", "counter": "domesticActs", "value": 6, "label": "內政" },
+        { "kind": "counter-min", "counter": "childTalks", "value": 1, "label": "親子談話" }
+      ],
+      "rewardSilver": 150,
+      "bundleId": "BUNDLE_HERO_WISH_COZY_LIFE",
+      "copy": {
+        "offer": { "male": "阿米說：柴米油鹽要顧，孩子的話也要聽，兩樣都做做看吧。", "female": "阿米說：柴米油鹽要顧，孩子的話也要聽，兩樣都做做看吧。" },
+        "win": { "male": "柴米油鹽顧得周到，孩子也肯跟你說話，這樣的日子最耐看。", "female": "柴米油鹽顧得周到，孩子也肯跟妳說話，這樣的日子最耐看。" },
+        "miss": { "male": "日子還在慢慢過，有幾件事還沒做完，不急，灶上的火還旺著。", "female": "日子還在慢慢過，有幾件事還沒做完，不急，灶上的火還旺著。" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "../Q版生活技能與生活白因子同好相性規格書.md",
+  "indexTitle": "Q版生活技能與生活白因子同好相性規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/Q版生活技能與生活白因子同好相性規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-c",
+  "shards": [
+    {"name": "shard-a", "title": "0–3 一句話、六項技能、練習、起始喜好", "pattern": "^[0-3] "},
+    {"name": "shard-b", "title": "4–5 生活白因子、同好相性", "pattern": "^[45] "},
+    {"name": "shard-c", "title": "6–12 UI、算例、台詞、資料、驗收、待決", "pattern": "."}
+  ]
+}

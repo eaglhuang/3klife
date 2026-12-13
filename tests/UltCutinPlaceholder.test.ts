@@ -7,6 +7,7 @@
  *
  * Unity 對照：測 CutsceneDirector 的「有過場播過場、沒有播 Placeholder、超時強制收」，不開場景。
  */
+import { TroopType } from '../assets/scripts/shared/CommonEnums';
 import { TestSuite, assert } from './TestRunner';
 import {
     CUTIN_HARD_TIMEOUT_MS,
@@ -22,7 +23,7 @@ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
-const { UltCutinDirector } = require('../assets/scripts/battle/views/UltCutinDirector');
+const { UltCutinDirector, SILHOUETTE_FALLBACK_PATH } = require('../assets/scripts/battle/views/UltCutinDirector');
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 
 type PlayArgs = { config: CutinConfig; frames: (key: string) => unknown; placeholder?: boolean; onPauseRequest?: () => void; onResumeRequest?: () => void };
@@ -108,6 +109,7 @@ function flowSetup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
     ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
+    ctrl.deployTroop(TroopType.Infantry, 1); // 一般戰結束回合需先有我方部隊
     const clock = new FakeClock();
     const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false, isUltCutinActive: false };
     const bridge = { refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };
@@ -269,6 +271,49 @@ export function createUltCutinPlaceholderSuite(): TestSuite {
         assert.isFalse(ctx.isAdvancingTurn);
         assert.isTrue(ctrl.canAdvanceBattleTurn());
         assert.equals(before + 1, turn());
+        placeholderCutinRegistry.clear();
+    });
+
+    suite.test('沒有半身像：暫代圖改用既有剪影 fallback 資源（不是空白純色底板）', async () => {
+        placeholderCutinRegistry.clear();
+        const SILHOUETTE = { tag: 'silhouette-fallback' };
+        const loaded: string[] = [];
+        const plays: PlayArgs[] = [];
+        const director = new UltCutinDirector({
+            loadJson: () => Promise.resolve({ generals: [] }),
+            loadSpriteFrame: (path: string) => {
+                loaded.push(path);
+                return path === SILHOUETTE_FALLBACK_PATH ? Promise.resolve(SILHOUETTE) : Promise.reject(new Error('no bust'));
+            },
+            play: (args: PlayArgs) => { plays.push(args); return Promise.resolve('played'); },
+            setPaused: () => undefined,
+            makePlaceholderFrame: () => FRAME,
+            warn: () => undefined,
+        });
+        const outcome = await director.play('wei-yan', PARENT, { generalName: '魏延' });
+        assert.equals('played', outcome);
+        assert.equals(SILHOUETTE, plays[0].frames(PLACEHOLDER_CUTIN_IMAGE_KEY));
+        assert.isTrue(loaded.includes(SILHOUETTE_FALLBACK_PATH), '半身像都沒有時要載剪影資源');
+        assert.equals('魏延', plays[0].config.generalName, '名字照樣顯示在名牌上');
+        placeholderCutinRegistry.clear();
+    });
+
+    suite.test('有半身像：優先用半身像，不載剪影資源', async () => {
+        placeholderCutinRegistry.clear();
+        const BUST = { tag: 'bust' };
+        const loaded: string[] = [];
+        const plays: PlayArgs[] = [];
+        const director = new UltCutinDirector({
+            loadJson: () => Promise.resolve({ generals: [] }),
+            loadSpriteFrame: (path: string) => { loaded.push(path); return Promise.resolve(BUST); },
+            play: (args: PlayArgs) => { plays.push(args); return Promise.resolve('played'); },
+            setPaused: () => undefined,
+            makePlaceholderFrame: () => FRAME,
+            warn: () => undefined,
+        });
+        await director.play('cao-cao', PARENT, { generalName: '曹操' });
+        assert.equals(BUST, plays[0].frames(PLACEHOLDER_CUTIN_IMAGE_KEY));
+        assert.isFalse(loaded.includes(SILHOUETTE_FALLBACK_PATH), '有半身像就不該去載剪影資源');
         placeholderCutinRegistry.clear();
     });
 

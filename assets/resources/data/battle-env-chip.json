@@ -1,0 +1,20 @@
+{
+  "doc": "戰場頂列「季節・天氣」標籤版面與色票；core/systems/BattleEnvChip.ts 讀取（PROG-2-10387）。top／right 是距頂緣、距右緣的設計 px（right 要讓開右側功能鈕列），欄位缺漏或壞掉會逐欄退回程式內預設。",
+  "top": 22,
+  "right": 556,
+  "width": 260,
+  "height": 44,
+  "fontSize": 24,
+  "fill": "#160F09",
+  "fillAlpha": 215,
+  "ring": "#8A6A2F",
+  "defaultTint": "#F2E6C8",
+  "weatherTint": {
+    "SUNNY": "#FFD66B",
+    "RAINY": "#8EC5FF",
+    "FOG": "#C9D3DA",
+    "WINDY": "#9FE3C2",
+    "NIGHT": "#B3A4FF",
+    "THUNDER": "#FFE15A"
+  }
+}

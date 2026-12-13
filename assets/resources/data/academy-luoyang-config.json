@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "academyId": "ACAD_LUOYANG",
+  "_note": "洛陽太學學府設定，格式同隆中草廬。依 ACAD_04 規格（doc_spec_0306）§2、§3，及血統與家系 README §3 季度表。open=false 表示未開放，本檔不改開放判斷（ACADEMY_ORDER）。所有數值為建議值待 PM 校準；規格未給的事件內容為暫定。遺物借用回合：規格原文為第 12、24 回合，程式現值為期中 18、弱冠 27（對齊 12/10 學制裁定），待 PM 校準。",
+  "open": false,
+  "courses": ["str", "int", "lea", "pol", "cha"],
+  "statBias": { "cha": 35, "pol": 30, "str": -15 },
+  "gimmick": {
+    "_note": "五經注疏與九品官聲。建議值待 PM 校準。",
+    "classics": [
+      { "id": "YIJING", "nameKey": "ui.academy.luoyang.classic.YIJING", "statKey": "int" },
+      { "id": "SHANGSHU", "nameKey": "ui.academy.luoyang.classic.SHANGSHU", "statKey": "pol" },
+      { "id": "SHIJING", "nameKey": "ui.academy.luoyang.classic.SHIJING", "statKey": "cha" },
+      { "id": "LIZHI", "nameKey": "ui.academy.luoyang.classic.LIZHI", "statKey": "lea" },
+      { "id": "CHUNQIU", "nameKey": "ui.academy.luoyang.classic.CHUNQIU", "statKey": "str" }
+    ],
+    "ranks": [
+      { "rank": 9, "nameKey": "ui.academy.luoyang.rank.9" },
+      { "rank": 7, "nameKey": "ui.academy.luoyang.rank.7" },
+      { "rank": 5, "nameKey": "ui.academy.luoyang.rank.5" },
+      { "rank": 3, "nameKey": "ui.academy.luoyang.rank.3" },
+      { "rank": 1, "nameKey": "ui.academy.luoyang.rank.1" }
+    ],
+    "rankRules": {
+      "lowest": 9,
+      "highest": 1,
+      "step": 2,
+      "promoteProgressPerRank": 40,
+      "trainingBonusPerRankPct": 15
+    },
+    "relic": {
+      "turns": [18, 27],
+      "multiplierPct": 240,
+      "ids": ["RELIC_JIAOWEI_QIN", "RELIC_ZHENGXUAN_YI"]
+    },
+    "impeachChancePct": 25,
+    "tuning": {
+      "_note": "規格未給的數值（暫定）。",
+      "visitPrestigeCost": 100,
+      "progressPerTrain": 20,
+      "prestigePerTrain": 30,
+      "shortcutPol": 15
+    }
+  },
+  "graduationOutputs": [
+    { "id": "TAC_JIUPIN_ZHONGZHENG", "kind": "tactic", "condition": "政治 ≥ 88 且官聲達三品以上" },
+    { "id": "TAC_GONGQING_WEIYI", "kind": "tactic", "condition": "魅力 ≥ 90 且官聲達一品三公之選" },
+    { "id": "TRT_GUANMIAN_SHIZU", "kind": "trait", "condition": "魅力＋政治 ≥ 170" }
+  ],
+  "seasonEvents": {
+    "season": "洛陽太學季",
+    "years": [10, 12],
+    "_note": "年份區間取自血統與家系 README §3 季度表（建議值待 PM 校準）。事件內容規格未給，以下為引用占位。",
+    "refs": [
+      {
+        "id": "EVT_LUOYANG_GUEST_LECTURE",
+        "nameKey": "ui.academy.luoyang.season.guest_lecture",
+        "status": "事件內容待 PM 指定"
+      }
+    ]
+  }
+}

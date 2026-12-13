@@ -1,0 +1,30 @@
+{
+  "provisional": true,
+  "specSource": "宿命轉蛋稀有度定義規格書.md (PROG-2-10450)",
+  "tiers": {
+    "SSR": {
+      "label": "名將",
+      "dropRate": 0.08,
+      "statMultiplier": 1.15,
+      "rosterRarityTier": "SSR",
+      "minTransmitFactorStars": 3,
+      "provisional": true
+    },
+    "SR": {
+      "label": "精銳",
+      "dropRate": 0.27,
+      "statMultiplier": 1.05,
+      "rosterRarityTier": "SR",
+      "minTransmitFactorStars": 2,
+      "provisional": true
+    },
+    "R": {
+      "label": "良才",
+      "dropRate": 0.65,
+      "statMultiplier": 1.0,
+      "rosterRarityTier": "R",
+      "minTransmitFactorStars": 1,
+      "provisional": true
+    }
+  }
+}

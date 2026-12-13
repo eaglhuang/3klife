@@ -10,6 +10,7 @@
  * 減傷、抗性、反擊率等持續型附帶效果待後續片接 aura。
  */
 import { StatusEffect } from '../../shared/CommonEnums';
+import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 
 export interface TeamRecoverParams {
     /** 補血固定量 = 最大 HP × healPct（已損 HP 比例另由 JSON teamHealMissingRatio 提供） */
@@ -23,7 +24,7 @@ export interface TeamRecoverParams {
 }
 
 /** 淨化白名單與移除順序：控制類優先 */
-export const TEAM_RECOVER_CLEANSE_ORDER: readonly StatusEffect[] = [StatusEffect.Stun, StatusEffect.Rooted, StatusEffect.Slow, StatusEffect.Weak];
+export const TEAM_RECOVER_CLEANSE_ORDER: readonly StatusEffect[] = [StatusEffect.Stun, StatusEffect.Rooted, StatusEffect.Slow, StatusEffect.Weak, StatusEffect.Fear];
 
 export const MORALE_CAP = 100;
 
@@ -67,19 +68,19 @@ export interface TeamRecoveredEvent {
 }
 
 /** 戰報文字：寫出實際受惠的單位數與總量，不讓玩家誤讀成全隊滿血；沒有任何效果時回空字串 */
-export function teamRecoverNoticeText(event: TeamRecoveredEvent, isPlayer: boolean): string {
-    const side = isPlayer ? '我軍' : '敵軍';
+export function teamRecoverNoticeText(event: TeamRecoveredEvent, isPlayer: boolean, tr: BattleLabelTranslate = identityTranslate): string {
+    const side = isPlayer ? tr('battle.log.side.our_army', '我軍') : tr('battle.log.side.enemy_army', '敵軍');
     const healed = event.outcomes.filter((o) => o.healed > 0);
     const cleansed = event.outcomes.reduce((n, o) => n + o.cleansed.length, 0);
     const morale = event.outcomes.filter((o) => o.moraleGained > 0).length;
     const shielded = event.outcomes.filter((o) => o.shield > 0).length;
     const parts = [
-        healed.length ? `${healed.length} 支部隊回復 ${healed.reduce((n, o) => n + o.healed, 0)} HP` : '',
-        cleansed ? `解除 ${cleansed} 個負面狀態` : '',
-        morale ? `${morale} 支部隊士氣提升` : '',
-        shielded ? `${shielded} 支部隊獲得護盾` : '',
+        healed.length ? tr('battle.team_recover.heal', '{0} 支部隊回復 {1} HP', healed.length, healed.reduce((n, o) => n + o.healed, 0)) : '',
+        cleansed ? tr('battle.team_recover.cleanse', '解除 {0} 個負面狀態', cleansed) : '',
+        morale ? tr('battle.team_recover.morale', '{0} 支部隊士氣提升', morale) : '',
+        shielded ? tr('battle.team_recover.shield', '{0} 支部隊獲得護盾', shielded) : '',
     ].filter(Boolean);
-    return parts.length ? `${side}團隊回復：${parts.join('、')}` : '';
+    return parts.length ? tr('battle.team_recover.line', '{0}團隊回復：{1}', side, parts.join(tr('battle.log.list_sep', '、'))) : '';
 }
 
 /** 瀕死優先的處理順序：血量比例低者先，同比例依 id */

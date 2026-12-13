@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "source": "../學府P2機制數值草稿_1207.md",
+  "indexTitle": "學府P2機制數值草稿（12/07）",
+  "keepSourceIntact": true,
+  "type": "markdown-h2",
+  "preambleShard": "preamble",
+  "defaultShard": "preamble",
+  "shards": [
+    { "name": "preamble", "title": "前言", "pattern": "^__never_preamble__$" },
+    { "name": "s1-quicklearn", "title": "一、速學 → 敏學（P2，特質）", "pattern": "^一、速學 → 敏學（P2，特質）$" },
+    { "name": "s2-talent", "title": "二、天賦覺醒（P2）", "pattern": "^二、天賦覺醒（P2）$" },
+    { "name": "s3-opportunity", "title": "三、機遇習得（事件技能，P0 併入本草稿）", "pattern": "^三、機遇習得（事件技能，P0 併入本草稿）$" },
+    { "name": "s4-secret", "title": "四、奧義只能事件取得", "pattern": "^四、奧義只能事件取得$" },
+    { "name": "s5-multiplier", "title": "五、幹勁乘算（P3）", "pattern": "^五、幹勁乘算（P3）$" },
+    { "name": "s6-lineage", "title": "六、傳承因子三層（P2，屬傳承專家範圍）", "pattern": "^六、傳承因子三層（P2，屬傳承專家範圍）$" },
+    { "name": "tail", "title": "文末：本次未做", "pattern": "^文末：本次未做$" }
+  ]
+}

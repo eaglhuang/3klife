@@ -1,6 +1,6 @@
 {
-  "port": 3000,
+  "port": 28113,
   "autoStart": false,
-  "enableDebugLog": false,
+  "debugLog": false,
   "maxConnections": 10
 }

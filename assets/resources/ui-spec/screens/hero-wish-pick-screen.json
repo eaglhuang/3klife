@@ -1,0 +1,17 @@
+{
+  "id": "hero-wish-pick-screen",
+  "version": 1,
+  "uiId": "HeroWishPickPanel",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "hero-wish-pick-main",
+  "skin": "hero-wish-pick-screen.skin",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

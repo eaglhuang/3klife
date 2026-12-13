@@ -9,6 +9,7 @@ import { assert, TestSuite } from './TestRunner';
 import {
     EXHAUSTED_RETREAT_RISK_BONUS,
     canPerformAction,
+    qaVitalityAfterSet,
     retreatRiskBonus,
     vitalityBandOf,
 } from '../assets/scripts/core/systems/VitalityBattleGate';
@@ -63,6 +64,15 @@ export function createVitalityBattleGateSuite(): TestSuite {
         assert.equals(0, retreatRiskBonus('mid'));
         assert.equals(EXHAUSTED_RETREAT_RISK_BONUS, retreatRiskBonus('exhausted'));
         assert.isTrue(EXHAUSTED_RETREAT_RISK_BONUS > 0);
+    });
+
+    suite.test('除錯掛勾設精力：夾在 [0, 上限]，四捨五入；無效值回 null', () => {
+        assert.equals(40, qaVitalityAfterSet(100, 40));
+        assert.equals(100, qaVitalityAfterSet(100, 150));
+        assert.equals(0, qaVitalityAfterSet(100, -5));
+        assert.equals(33, qaVitalityAfterSet(100, 32.6));
+        assert.equals(null, qaVitalityAfterSet(0, 10));
+        assert.equals(null, qaVitalityAfterSet(100, Number.NaN));
     });
 
     return suite;

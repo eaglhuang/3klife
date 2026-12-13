@@ -3,7 +3,9 @@
  * TurnBanner.ts — 回合開始橫幅的文字、配色與去抖規則（純邏輯）
  *
  * - 我方藍、敵方紅，與原本 Toast 版本同色。
- * - 去抖戳記放在全域：BattleUIBridge 與 BattleSceneFlow 兩條路徑共用同一個時間戳，避免同一回合跳兩次。
+ * - 去抖戳記放在全域並以陣營分開：BattleUIBridge 與 BattleSceneFlow 兩條路徑共用，同一陣營的橫幅才互擋；
+ *   換陣營（我方結束後接敵方）不擋，避免敵方回合橫幅被吞掉（PROG-2-10766）。
+ * - 文字走 i18n key（ui.battle.turn.player／enemy），缺譯回繁中原文。
  *
  * Unity 對照：static class 回傳顯示資料，由 View 層決定怎麼畫。
  */
@@ -14,25 +16,35 @@ export interface TurnBannerSpec {
     rgba: readonly [number, number, number, number];
 }
 
-const PLAYER_BANNER: TurnBannerSpec = { text: '我方回合開始', rgba: [90, 190, 255, 255] };
-const ENEMY_BANNER: TurnBannerSpec = { text: '敵方回合開始', rgba: [255, 110, 110, 255] };
+/** 橫幅文字翻譯器：傳入 i18n 鍵與繁中原文，缺譯時回傳原文 */
+export type TurnBannerTranslate = (key: string, zh: string) => string;
 
-export function turnBannerOf(faction: Faction): TurnBannerSpec {
-    return faction === Faction.Player ? PLAYER_BANNER : ENEMY_BANNER;
+const PLAYER_BANNER = { key: 'ui.battle.turn.player', zh: '我方回合開始', rgba: [90, 190, 255, 255] } as const;
+const ENEMY_BANNER = { key: 'ui.battle.turn.enemy', zh: '敵方回合開始', rgba: [255, 110, 110, 255] } as const;
+
+export function turnBannerOf(faction: Faction, tr: TurnBannerTranslate = (_key, zh) => zh): TurnBannerSpec {
+    const banner = faction === Faction.Player ? PLAYER_BANNER : ENEMY_BANNER;
+    return { text: tr(banner.key, banner.zh), rgba: banner.rgba };
 }
 
 export interface TurnBannerClock {
-    __lastTurnBannerTime?: number;
+    /** 各陣營（鍵）上次顯示的時間戳 */
+    __lastTurnBannerByKey?: Record<string, number>;
 }
 
-/** 距離上次顯示未滿 debounceMs 回傳 false；否則記下這次時間並回傳 true */
+/**
+ * 同一類橫幅（同一 key，即同陣營）距離上次顯示未滿 debounceMs 回傳 false；否則記下這次時間並回傳 true。
+ * 不同 key 互不擋（PROG-2-10766）。
+ */
 export function claimTurnBannerSlot(
     now: number,
     debounceMs: number,
+    key: string,
     clock: TurnBannerClock = globalThis as TurnBannerClock,
 ): boolean {
-    const last = clock.__lastTurnBannerTime;
+    const stamps = clock.__lastTurnBannerByKey ?? (clock.__lastTurnBannerByKey = {});
+    const last = stamps[key];
     if (last !== undefined && now - last < debounceMs) return false;
-    clock.__lastTurnBannerTime = now;
+    stamps[key] = now;
     return true;
 }

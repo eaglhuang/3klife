@@ -1,0 +1,29 @@
+{
+  "schemaId": "atm.evidenceBundleManifest.v1",
+  "taskId": "PROG-2-12171",
+  "updatedAt": "2026-12-12T13:59:50.488Z",
+  "updatedBy": "claude-sonnet-5-5",
+  "freshValidationPasses": [
+    "node tools_node/doc-id-legacy-freeze-check.js"
+  ],
+  "staleValidationPasses": [],
+  "commandRuns": [
+    {
+      "command": "node tools_node/doc-id-legacy-freeze-check.js",
+      "exitCode": 0,
+      "stdoutSha256": "sha256:bd84cc69f5010112a70a34393bfb670f75070f46e86cbdc6c280dd053abe4640",
+      "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "validators": [
+        "node tools_node/doc-id-legacy-freeze-check.js"
+      ],
+      "generatedAt": "2026-12-12T13:59:50.486Z",
+      "startedAt": "2026-12-12T13:59:46.923Z",
+      "finishedAt": "2026-12-12T13:59:50.486Z",
+      "durationMs": 3563,
+      "runnerKind": "dev-source",
+      "sourceCommit": "3fbfb498238b83b042ba77d2b3e946d553a7abb1",
+      "cached": false
+    }
+  ],
+  "artifactPaths": []
+}

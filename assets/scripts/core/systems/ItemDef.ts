@@ -74,6 +74,11 @@ export const ITEM_INSTRUCTOR_EXP = 'ITEM_INSTRUCTOR_EXP';
 /** 治理效率道具（領地治理 §C，GOV-14；PROG-2-2134，暫定 id）。取得來源待商城接線 */
 /** 軍令狀（極速決戰每日免費次數用完後每次耗 1 張；PROG-2-9709）。第一版不販售，只從任務／獎勵取得，取得管道不在本卡。 */
 export const ITEM_QUICK_RESOLVE_WRIT = 'ITEM_QUICK_RESOLVE_WRIT';
+/** 傳世名酒（宴飲結義規格 doc_spec_0743 §2、傭兵結義名酒 doc_spec_0583 §4.1；PROG-2-10207）。取得來源：傭兵離隊留念禮物；商城／任務來源待企劃。 */
+export const ITEM_WINE_DUKANG = 'ITEM_WINE_DUKANG';
+export const ITEM_WINE_GREEN_PLUM = 'ITEM_WINE_GREEN_PLUM';
+export const ITEM_WINE_TUSU = 'ITEM_WINE_TUSU';
+export const ITEM_WINE_JIUYUN = 'ITEM_WINE_JIUYUN';
 export const ITEM_GOV_BOOST_FARMING = 'ITEM_GOV_BOOST_FARMING';
 export const ITEM_GOV_BOOST_COMMERCE = 'ITEM_GOV_BOOST_COMMERCE';
 export const ITEM_GOV_BOOST_DIPLOMACY = 'ITEM_GOV_BOOST_DIPLOMACY';
@@ -113,6 +118,23 @@ export const ITEM_DEFS: readonly ItemDef[] = [
     { id: ITEM_GOV_BOOST_SCOUTING, name: '斥候令', category: '消耗品', rarity: 1 },
     { id: ITEM_DIPLOMACY_LETTER, name: '外交拜帖錦囊', category: '消耗品', rarity: 1 },
     { id: ITEM_QUICK_RESOLVE_WRIT, name: '軍令狀', category: '消耗品', rarity: 1 },
+    { id: ITEM_WINE_DUKANG, name: '杜康佳釀', category: '消耗品', rarity: 2 },
+    { id: ITEM_WINE_GREEN_PLUM, name: '青梅煮酒', category: '消耗品', rarity: 2 },
+    { id: ITEM_WINE_TUSU, name: '屠蘇酒', category: '消耗品', rarity: 1 },
+    { id: ITEM_WINE_JIUYUN, name: '九醞春酒', category: '消耗品', rarity: 3 },
+    // 雜貨鋪品項（grocery-shop.json）：沿用資料檔的 itemId
+    { id: 'salt', name: '鹽', category: '消耗品', rarity: 1 },
+    { id: 'vinegar', name: '醋', category: '消耗品', rarity: 1 },
+    { id: 'oil', name: '食油', category: '消耗品', rarity: 1 },
+    { id: 'rice', name: '米', category: '消耗品', rarity: 1 },
+    { id: 'tea_leaf', name: '茶葉', category: '消耗品', rarity: 1 },
+    { id: 'soybean', name: '黃豆', category: '材料', rarity: 1 },
+    { id: 'chili', name: '辣椒', category: '材料', rarity: 1 },
+    { id: 'dried_fish', name: '魚乾', category: '材料', rarity: 1 },
+    { id: 'bamboo_shoot', name: '竹筍', category: '材料', rarity: 1 },
+    { id: 'watermelon', name: '西瓜', category: '材料', rarity: 1 },
+    { id: 'lotus_root', name: '蓮藕', category: '材料', rarity: 1 },
+    { id: 'winter_melon', name: '冬瓜', category: '材料', rarity: 1 },
 ];
 
 /** 依道具 ID 查定義；沒有定義時回傳 null（例如舊存檔的未知 key） */

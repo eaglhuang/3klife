@@ -56,7 +56,7 @@ const STORY_LINE: Partial<Record<MilestoneStage, string>> = {
 const UNLOCK_LINE: Partial<Record<MilestoneStage, string>> = {
     2: '📜 已解鎖【三代宗族譜牒】與【生平功業（EP）傳承】視圖！',
     3: '🧬 已解鎖【外戚血脈純化】、【血脈清濁燈號】與【世交合譜】機制！',
-    4: '👑 恭喜開宗立派！已解鎖【天下郡望】與【宗脈專屬家傳】系統！',
+    4: '👑 恭喜開宗立派！已解鎖【天下郡望】與【宗脈專屬家傳】！',
 };
 
 /** §H UI_MILESTONE_G1_HINT */

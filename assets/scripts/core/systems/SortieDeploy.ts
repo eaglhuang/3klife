@@ -16,6 +16,7 @@
  * 戰場 MonoBehaviour 只呼叫 TryDeploy()/OnUnitDied()，不自己算資源。
  */
 import { battleExpGain, type TallyBattleOutcome } from './TigerTallyStar';
+import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
 
 // ── 常數（規格有的標出處；沒有的標「暫定」）────────────────────────────────
 
@@ -70,12 +71,12 @@ export const UNIT_TROOP_COST: Readonly<Record<string, number>> = {
 /** 預設算精銳（佔精銳上限）的兵種：CAVALRY / NAVY / SIEGE，另加所有虎符特殊兵（戰場部署 §F） */
 export const ELITE_BASE_TYPES: ReadonlySet<string> = new Set(['CAVALRY', 'NAVY', 'SIEGE']);
 
-/** 虎符糧耗（兵種（虎符）系統 TALLY_GRAIN_COST，Q62=A） */
+/** 虎符糧耗（虎符戰場召喚糧草消耗矩陣規格書 doc_spec_0598 §2，單位：斛） */
 export const TALLY_GRAIN_COST: Readonly<Record<string, Readonly<Record<number, number>>>> = {
-    R: { 1: 20, 2: 22, 3: 25 },
-    SR: { 1: 40, 2: 45, 3: 52, 4: 60 },
-    SSR: { 1: 70, 2: 80, 3: 92, 4: 106, 5: 122 },
-    UR: { 1: 110, 2: 125, 3: 142, 4: 162, 5: 185 },
+    R: { 1: 50, 2: 60, 3: 75 },
+    SR: { 1: 80, 2: 95, 3: 115, 4: 140 },
+    SSR: { 1: 120, 2: 145, 3: 175, 4: 210, 5: 250 },
+    UR: { 1: 180, 2: 220, 3: 265, 4: 320, 5: 380 },
 };
 /** 查不到品質 / 星級時的虎符糧耗（規格 getTallyGrainCost 的 fallback） */
 export const TALLY_GRAIN_COST_FALLBACK = 20;
@@ -84,7 +85,11 @@ export const TALLY_GRAIN_COST_FALLBACK = 20;
 export const TALLY_SHORTAGE_FOOD_THRESHOLD = 50;
 /** 8 折；無條件捨去（PM 暫定 2026-10-14） */
 export const TALLY_SHORTAGE_FOOD_RATE = 0.8;
-/** 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定） */
+/**
+ * 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定）。
+ * 戰場帶虎符出陣（request.tallyTier）只換扣兵值，糧耗、精銳判定照兵種（使用者裁決 2026-12-08）；
+ * 不帶虎符的部署（含委任代打、普通兵改派）走兵種表 UNIT_TROOP_COST。
+ */
 export const TALLY_TROOP_COST: Readonly<Record<string, number>> = { R: 1200, SR: 1300, SSR: 1400, UR: 1500 };
 
 /** 參謀官 / 後勤官上限（戰場部署 §F） */
@@ -92,8 +97,11 @@ export const STRATEGIST_TACTIC_CAP_MAX = 30;
 export const STRATEGIST_TACTIC_START_MAX = 15;
 /** 計謀點基礎上限（暫定：戰場部署 §I 範例 Max_Tactic_Points 48 − Strategist_Max_Tactic_Bonus 18 反推） */
 export const BASE_TACTIC_CAP = 30;
-/** 計謀點基礎開局值（暫定：§I 範例 Current 21 − Strategist_Start_Tactic_Bonus 9 反推） */
-export const BASE_TACTIC_START = 12;
+/**
+ * 計謀點基礎開局值。PM 2026-11-26 裁決 12→20：一般戰整年放招 0 次，開場 20 點＋每回合 +5，
+ * 火計（25）第 2 回合即付得起。
+ */
+export const BASE_TACTIC_START = 20;
 /**
  * 計謀點每回合回復（暫定：規格未定回復速率）。
  * 原本 +2：開局 12 點、戰法成本 15~80，三十回合內多數戰法放不出一次；改 +5 後 30 點的戰法約第 5 回合可放。
@@ -134,6 +142,11 @@ export interface DeployRequest {
     troopType: string;
     tally?: DeployTally | null;
     militia?: boolean;
+    /**
+     * 戰場帶虎符出陣的品階（R／SR／SSR／UR；不認得的字串視為 R）。只影響扣兵值，
+     * 與 tally（連帶改糧耗、精銳與缺糧折扣）分開，避免副作用。
+     */
+    tallyTier?: string | null;
 }
 
 export interface DeployCost {
@@ -337,10 +350,26 @@ export function getDeployCost(request: DeployRequest): DeployCost {
     }
     const code = troopCodeOf(request.troopType) ?? 'INFANTRY';
     return {
-        troopCost: UNIT_TROOP_COST[code] ?? UNIT_TROOP_COST.INFANTRY,
+        troopCost: request.tallyTier
+            ? TALLY_TROOP_COST[request.tallyTier] ?? TALLY_TROOP_COST.R
+            : UNIT_TROOP_COST[code] ?? UNIT_TROOP_COST.INFANTRY,
         foodCost: BASE_DEPLOY_FOOD_COST[code] ?? BASE_DEPLOY_FOOD_COST.INFANTRY,
         isElite: ELITE_BASE_TYPES.has(code),
     };
+}
+
+/**
+ * 虎符出陣實際扣的兵數（PROG-2-11133）：虎符詳情、虎符槽、長按快覽、卡面的顯示共用。
+ * 戰場部署（BattleController.tryDeployTroop）帶虎符時給 tallyTier（照品階扣），不帶則照兵種表；
+ * 這裡同樣走 getDeployCost，兩邊同一來源。
+ */
+export function getFieldDeployTroopCost(troopType: string, militia = false, tallyTier?: string | null): number {
+    return getDeployCost({ troopType, militia, tallyTier }).troopCost;
+}
+
+/** 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源 */
+export function getFieldDeployFoodCost(troopType: string, militia = false): number {
+    return getDeployCost({ troopType, militia }).foodCost;
 }
 
 // ── 出征編制 ───────────────────────────────────────────────────────────────
@@ -496,13 +525,14 @@ export const TACTIC_TP_COST_OVERRIDE: Readonly<Record<string, number>> = {
     TAC_COMBO_ATTACK: 20,
     TAC_SWORN_FURY: 45,
     TAC_HEAL: 25,
-    TAC_INSPIRE: 30,
+    // 士氣鼓舞 30→20（PROG-2-10107，總PM 11/27 裁決）
+    TAC_INSPIRE: 20,
     TAC_HASTE: 15,
     TAC_SHIELD: 35,
     TAC_EIGHT_ARRAY: 80,
     TAC_WEI_MIGHT: 70,
     TAC_DRAGON_GALL: 60,
-    TAC_FIRE_ATTACK: 35,
+    TAC_FIRE_ATTACK: 25,
     TAC_RED_CLIFF: 90,
     TAC_FIRE_ARROW: 25,
     TAC_ARROW_RAIN: 50,
@@ -543,6 +573,38 @@ export const TACTIC_LIBRARY_TO_SPEC_ID: Readonly<Record<string, string>> = {
     'tactic-insp-eight-array': 'TAC_EIGHT_ARRAY',
     'tactic-insp-heal': 'TAC_HEAL',
     'tactic-insp-inspire': 'TAC_INSPIRE',
+    // 武將天生戰法模板（PROG-2-10246）：沿用既有招式 profile，TP 成本對到規格表裡效果最接近的一招（暫定，不新造數值）
+    'tactic-tpl-cao-cao-tactics': 'TAC_WEI_MIGHT',
+    'tactic-tpl-cao-cao-ult-control': 'TAC_DISCORD',
+    'tactic-tpl-liu-bei-rally': 'TAC_HEAL',
+    'tactic-tpl-liu-bei-reset': 'TAC_SEVEN_IN_OUT',
+    'tactic-tpl-sun-quan-tide': 'TAC_WATER_ATTACK',
+    'tactic-tpl-zhuge-liang-storm': 'TAC_ARROW_RAIN',
+    'tactic-tpl-guan-yu-slash': 'TAC_CAVALRY_CHARGE',
+    'tactic-tpl-zhang-fei-roar': 'TAC_TAUNT',
+    'tactic-tpl-zhao-yun-immortal': 'TAC_DRAGON_GALL',
+    'tactic-tpl-lu-bu-rampage': 'TAC_SWORN_FURY',
+    'tactic-tpl-sima-yi-shadow': 'TAC_DISCORD',
+    'tactic-tpl-sow-discord': 'TAC_DISCORD',
+    'tactic-tpl-you-qi-counter': 'TAC_SHIELD',
+    'tactic-tpl-sun-ce-conqueror': 'TAC_SWORN_FURY',
+    'tactic-tpl-tally-hundred-steps': 'TAC_ARROW_RAIN',
+    'tactic-tpl-tally-fire-god-hunt': 'TAC_FIRE_ARROW',
+    'tactic-tpl-tally-changban-root': 'TAC_TAUNT',
+    'tactic-tpl-guo-jia-foresight': 'TAC_AMBUSH',
+    'tactic-tpl-tally-link': 'TAC_CHAIN_LINK',
+    'tactic-tpl-tally-changban-push': 'TAC_IRON_WALL_CHARGE',
+    'tactic-tpl-xiahou-dun-eye-devour': 'TAC_HEAL',
+    'tactic-tpl-tally-poison-arrow': 'TAC_FIRE_ARROW',
+    'tactic-tpl-cao-cao-revelry': 'TAC_INSPIRE',
+    'tactic-tpl-cao-zhi-verse': 'TAC_FOREST_AMBUSH',
+    'tactic-tpl-tally-counter-weak': 'TAC_SHIELD',
+    'tactic-tpl-tally-defense-pierce': 'TAC_LANCE_THRUST',
+    'tactic-tpl-wei-zhen-reset': 'TAC_SEVEN_IN_OUT',
+    'tactic-tpl-zhang-he-adaptive-camp': 'TAC_SEVEN_IN_OUT',
+    'tactic-tpl-diao-chan-charm': 'TAC_DISCORD',
+    // 召喚民兵（PROG-2-10253）：召喚短命盾兵補路，TP 成本比照最接近的 TAC_SHIELD（暫定）
+    'tactic-summon-militia': 'TAC_SHIELD',
 };
 
 /** 戰場 id 先經對照轉成規格 id；本來就是規格 id 或查無對照時原樣回傳 */
@@ -595,6 +657,17 @@ function isEliteSlotFull(state: SortieState, active: readonly SortieUnitRecord[]
     const engines = elites.filter((u) => u.isSiegeEngine === true).length;
     const unfilledReserve = Math.max(0, (state.siegeEngineReserve ?? 0) - engines);
     return elites.length >= state.eliteCap - unfilledReserve;
+}
+
+/** 這一隊是精銳、且精銳名額已滿（只看名額，不含場上總數；UI 區分「Cap Full」與「場上已滿」用，不改部署判定） */
+export function isEliteCapFullFor(state: SortieState, request: DeployRequest): boolean {
+    const cost = getDeployCost(request);
+    return cost.isElite && isEliteSlotFull(state, activeUnits(state), isSiegeEngineRequest(request));
+}
+
+/** 場上存活總數已到 fieldUnitLimit（與精銳名額分開看） */
+export function isFieldUnitLimitFull(state: SortieState): boolean {
+    return activeUnits(state).length >= state.fieldUnitLimit;
 }
 
 export function checkDeploy(state: SortieState, request: DeployRequest): SortieDeployCheck {
@@ -708,6 +781,21 @@ export function applyDeploy(state: SortieState, unitId: string, request: DeployR
     };
 }
 
+/**
+ * 保底兵登記（PROG-2-10023）：不扣軍勢與糧草，只在帳本登記該隊（troopCost 0，陣亡或撤退不返還兵力）。
+ * 只給守城「確實無法部署」時的保底步兵卡用；不改任何一般部署的扣費規則。
+ */
+export function applyFreeDeploy(state: SortieState, unitId: string, request: DeployRequest): SortieState {
+    if (state.units[unitId]) return state;
+    return {
+        ...state,
+        units: {
+            ...state.units,
+            [unitId]: { unitId, troopCost: 0, currentTroops: 0, isElite: false, retired: false, isSiegeEngine: isSiegeEngineRequest(request) },
+        },
+    };
+}
+
 /** 依血量比例換算該隊剩餘兵力（Current_Troops 即分隊生命） */
 export function troopsFromHp(troopCost: number, currentHp: number, maxHp: number): number {
     if (!(maxHp > 0)) return 0;
@@ -803,12 +891,28 @@ export const SORTIE_LOADOUT_ISSUE_KEY: Readonly<Record<SortieLoadoutIssue, strin
 };
 
 /** 戰後結算面板六項：出征軍勢 / 返還兵力 / 本戰損耗 / 城市兵源變化 / 補兵速度 / 預估恢復回合（另附糧草消耗） */
-export function formatSortieSummary(summary: SortieSummary): string[] {
-    const recover = Number.isFinite(summary.turnsToRecover) ? `${summary.turnsToRecover} 季` : '無法補回';
+export function formatSortieSummary(summary: SortieSummary, tr: LineTranslate = ZH_LINE_TRANSLATE): string[] {
+    const recover = Number.isFinite(summary.turnsToRecover)
+        ? tr('settle.sortie.recover', '{0} 季', summary.turnsToRecover)
+        : tr('settle.sortie.recover_never', '無法補回');
     return [
-        `出征軍勢 ${summary.poolMax}｜返還 ${summary.returnedTroops}｜戰損 ${summary.lostTroops}｜糧草 -${summary.foodSpent}`,
-        `城市兵源 ${summary.cityTroopsBefore}→${summary.cityTroopsAfter}｜補兵 ${summary.recruitRegen}/季｜約 ${recover}恢復`,
-        ...(summary.tallyReports ?? []).map((r) => `${r.name}：投入 ${r.deployedTroops}｜返還 ${r.returnedTroops}｜戰損 ${r.lostTroops}${r.expGain ? `｜經驗 +${r.expGain}` : ''}`),
+        tr('settle.sortie.pool', '出征軍勢 {0}｜返還 {1}｜戰損 {2}｜糧草 -{3}', summary.poolMax, summary.returnedTroops, summary.lostTroops, summary.foodSpent),
+        tr('settle.sortie.city', '城市兵源 {0}→{1}｜補兵 {2}/季｜約 {3}恢復', summary.cityTroopsBefore, summary.cityTroopsAfter, summary.recruitRegen, recover),
+        ...(summary.tallyReports ?? []).map((r) => {
+            const base = tr('settle.sortie.tally', '{0}：投入 {1}｜返還 {2}｜戰損 {3}', r.name, r.deployedTroops, r.returnedTroops, r.lostTroops);
+            return r.expGain ? `${base}${tr('settle.sortie.tally_exp', '｜經驗 +{0}', r.expGain)}` : base;
+        }),
+    ];
+}
+
+/**
+ * 戰後結算補兩列（PROG-2-11831，doc_spec_0608 12/12 裁決 C）：救治傷兵（進傷兵營）與陣亡。
+ * 數字由 GameSession 實際入帳值傳入，這裡只組字，不重算。
+ */
+export function formatSortieLossLines(loss: { readonly wounded: number; readonly killed: number }, tr: LineTranslate = ZH_LINE_TRANSLATE): string[] {
+    return [
+        tr('settle.sortie.healed', '救治傷兵 {0}', Math.max(0, Math.floor(loss.wounded))),
+        tr('settle.sortie.killed', '陣亡 {0}', Math.max(0, Math.floor(loss.killed))),
     ];
 }
 

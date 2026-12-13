@@ -1,0 +1,21 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-09T06-05-26-343Z-scope-amendment-f16b31ada34d",
+  "taskId": "PROG-2-11351",
+  "action": "scope-amendment",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": null,
+  "fromStatus": "running",
+  "toStatus": "running",
+  "taskPath": ".atm/history/tasks/PROG-2-11351.json",
+  "taskSha256": "sha256:bfc4e545ff0ebdc1960c4a75feba9ad873e34ee626a883ef7317608bedb99160",
+  "createdAt": "2026-12-09T06:05:26.343Z",
+  "command": "node atm.mjs tasks scope add --task PROG-2-11351 --actor claude-sonnet-5-5 --add \"docs/agent-briefs/tasks/PROG/PROG-2-11351.md,.atm/history/reports/task-import/2026-12-09T05-05-47-699Z.json\" --reason \"task-owned card and import report belong in the sync delivery commit\" --json",
+  "amendmentMetadata": {
+    "amendmentClass": "linked-surface",
+    "amendmentPhase": "during-implementation",
+    "amendmentMode": "normal",
+    "reason": "task-owned card and import report belong in the sync delivery commit"
+  }
+}

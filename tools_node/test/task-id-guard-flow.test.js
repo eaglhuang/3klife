@@ -11,6 +11,7 @@ const projectRoot = path.resolve(__dirname, '..', '..');
 const tempRoot = path.join(projectRoot, 'temp', 'task-id-guard-flow');
 const taskCardDir = path.join(tempRoot, 'docs', 'agent-briefs', 'tasks');
 const lockDir = path.join(tempRoot, '.task-locks');
+const lockStore = require('../lib/task-lock-store');
 const { runTaskCardOpenerWithOptions } = require('../task-card-opener');
 const {
   inspectTaskId,
@@ -37,7 +38,7 @@ function readJson(filePath) {
 }
 
 function lockPath(root, taskId) {
-  return path.join(root, '.task-locks', `${taskId}.lock.json`);
+  return lockStore.lockPathFor(lockStore.resolveStore(root), taskId);
 }
 
 function buildTempLockAdapter() {
@@ -89,7 +90,7 @@ async function testTaskCardOpenerHelpUsesInjectedIo() {
 }
 
 function cleanupRealProjectArtifacts(taskId) {
-  const lockFilePath = path.join(projectRoot, '.task-locks', `${taskId}.lock.json`);
+  const lockFilePath = lockPath(projectRoot, taskId);
   if (fs.existsSync(lockFilePath)) {
     fs.unlinkSync(lockFilePath);
   }
@@ -160,7 +161,7 @@ async function testTaskCardOpenerOpenCardsDoNotLeaveFormalLocks() {
         jsonKind: 'task-aggregate',
       });
 
-      assert(!fs.existsSync(path.join(projectRoot, '.task-locks', `${taskId}.lock.json`)), 'open task card should release reservation instead of leaving a formal lock');
+      assert(!fs.existsSync(lockPath(projectRoot, taskId)), 'open task card should release reservation instead of leaving a formal lock');
       const aggregateSnapshot = readJson(sharedJsonAbsPath);
       const taskEntry = Array.isArray(aggregateSnapshot.tasks)
         ? aggregateSnapshot.tasks.find((entry) => entry && entry.id === taskId)
@@ -195,7 +196,7 @@ async function testTaskCardOpenerInProgressPromotion() {
       jsonOutArg: `temp/${taskId}.json`,
     });
 
-    const lock = readJson(path.join(projectRoot, '.task-locks', `${taskId}.lock.json`));
+    const lock = readJson(lockPath(projectRoot, taskId));
     assert(lock.reservationOnly === undefined, 'in-progress task-card-opener should promote reservation to formal lock');
     assert(lock.files.includes(`temp/${taskId}.md`), 'promoted lock should include markdown output');
     assert(lock.files.includes(`temp/${taskId}.json`), 'promoted lock should include json output');
@@ -207,12 +208,56 @@ async function testTaskCardOpenerInProgressPromotion() {
   }
 }
 
+async function testTaskCardOpenerEmitsAtmImportableFrontmatter() {
+  const taskId = 'ATM-FLOW-9004';
+  cleanupRealProjectArtifacts(taskId);
+  try {
+    await runTaskCardOpenerOptions({
+      id: taskId,
+      explicitId: taskId,
+      title: 'Task id flow regression',
+      deliverables: ['temp/example-output.json', 'artwork/example/**'],
+      mdOutArg: `temp/${taskId}.md`,
+      jsonOutArg: `temp/${taskId}.json`,
+    });
+    const markdown = fs.readFileSync(path.join(projectRoot, 'temp', `${taskId}.md`), 'utf8');
+    const frontmatter = markdown.split('---')[1] || '';
+    assert(new RegExp(`^task_id: "?${taskId}"?$`, 'm').test(frontmatter), 'card front matter should declare task_id for ATM tasks import');
+    assert(/^title: /m.test(frontmatter), 'card front matter should declare title for ATM tasks import');
+  } finally {
+    cleanupRealProjectArtifacts(taskId);
+  }
+
+  const narrativeTaskId = 'ATM-FLOW-9005';
+  cleanupRealProjectArtifacts(narrativeTaskId);
+  try {
+    let rejected = false;
+    try {
+      await runTaskCardOpenerOptions({
+        id: narrativeTaskId,
+        explicitId: narrativeTaskId,
+        title: 'Task id flow regression',
+        deliverables: ['artwork/example/**（每位武將四件組）'],
+        mdOutArg: `temp/${narrativeTaskId}.md`,
+        jsonOutArg: `temp/${narrativeTaskId}.json`,
+      });
+    } catch (error) {
+      rejected = /--deliverables must be repository paths only/.test(String(error.message));
+    }
+    assert(rejected, 'deliverables with narrative text should be rejected before writing the card');
+    assert(!fs.existsSync(path.join(projectRoot, 'temp', `${narrativeTaskId}.md`)), 'rejected card should not be written');
+  } finally {
+    cleanupRealProjectArtifacts(narrativeTaskId);
+  }
+}
+
 async function main() {
   testGuardReservationAndPromotion();
   testReserveNextAndRelease();
   await testTaskCardOpenerHelpUsesInjectedIo();
   await testTaskCardOpenerOpenCardsDoNotLeaveFormalLocks();
   await testTaskCardOpenerInProgressPromotion();
+  await testTaskCardOpenerEmitsAtmImportableFrontmatter();
   resetTempRoot();
   console.log('task-id guard flow tests passed');
 }

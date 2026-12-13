@@ -9,7 +9,7 @@
  * Unity 對照：像一個 AutoPilot 的狀態旗標＋輸入判斷，MonoBehaviour 只負責呼叫與排程。
  */
 
-export const AUTO_PLAY_ON_LINE = '自動代打：由 AI 部署並逐回合交戰，再按一次自動可跳過演出';
+export const AUTO_PLAY_ON_LINE = '自動代打：由{@ui.guide.name}部署並逐回合交戰，再按一次自動可跳過演出';
 export const AUTO_PLAY_OFF_LINE = '自動代打已停止，交還指揮權';
 export const AUTO_PLAY_SKIP_LINE = '跳過演出，極速決戰結算';
 /** 沒有出征軍勢（無法委任部署）時的補充說明：仍會自動結束回合 */

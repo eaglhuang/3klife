@@ -9,6 +9,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { applyUIScreenRuntimeState } from '../core/UIScreenRuntimeStateRegistry';
 import type { SkinSlot, UILayoutNodeSpec, UIScreenSpec, TabRoute } from '../core/UISpecTypes';
 import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
+import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 
 const { ccclass, property } = _decorator;
@@ -76,8 +77,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
     /** Emitted on the host node with the step (-1 / +1) when a pool.prev / pool.next action fires. */
     public static readonly EVENT_POOL_CYCLE = 'ucuf-pool-cycle';
 
-    @property({ tooltip: '預覽時使用的語系檔，預設 zh-TW。' })
-    public locale = 'zh-TW';
+    @property({ tooltip: '預覽時使用的語系檔；留空則跟隨目前遊戲語系（services().i18n）。' })
+    public locale = '';
 
     private get _specLoader() { return services().specLoader; }
     private _currentScreenId = '';
@@ -213,6 +214,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
     }
 
     public async showScreen(screenId: string): Promise<void> {
+        ensureTopmostPopupGuard(this.node);
         if (!screenId) {
             console.warn('[UIScreenPreviewHost] screenId 為空，略過載入');
             return;

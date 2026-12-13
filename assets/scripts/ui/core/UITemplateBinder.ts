@@ -11,6 +11,10 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { Label, Node, ProgressBar, Sprite, Button, ScrollView } from 'cc';
 import type { UILayoutNodeSpec } from './UISpecTypes';
+import { services } from '../../core/managers/ServiceLoader';
+
+/** 版面／內容資料直接寫的文字若含 {@key} 引用（例 {@ui.guide.name}）就展開 */
+const resolveTextRefs = (text: string): string => (text.includes('{@') ? services().i18n.resolveRefs(text) : text);
 
 export class UITemplateBinder {
 
@@ -144,10 +148,13 @@ export class UITemplateBinder {
         for (const [id, text] of Object.entries(data)) {
             const label = this.getLabel(id);
             if (label) {
+                const next = resolveTextRefs(text);
+                // 文字未變就不動 cacheMode，避免無謂切換觸發重排
+                if (label.string === next) continue;
                 if (label.cacheMode === charMode) {
                     label.cacheMode = noneMode;
                 }
-                label.string = text;
+                label.string = next;
             }
         }
     }
@@ -159,10 +166,13 @@ export class UITemplateBinder {
         for (const [path, text] of Object.entries(data)) {
             const label = this._labelPathMap.get(path);
             if (label) {
+                const next = resolveTextRefs(text);
+                // 文字未變就不動 cacheMode，避免無謂切換觸發重排
+                if (label.string === next) continue;
                 if (label.cacheMode === charMode) {
                     label.cacheMode = noneMode;
                 }
-                label.string = text;
+                label.string = next;
             }
         }
     }

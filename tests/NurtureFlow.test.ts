@@ -15,7 +15,7 @@ import { NURTURE_TOTAL_ROUNDS } from '../assets/scripts/core/systems/NurtureSyst
 import { GameTimeMode } from '../assets/scripts/core/systems/GameClock';
 import { chooseFate, unveilGeneral, UnveilingGeneral } from '../assets/scripts/core/systems/Unveiling';
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
-import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit'; import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
@@ -418,7 +418,7 @@ export function createNurtureFlowSuite(): TestSuite {
         const ids = new Set<string>();
         collectLayoutIds(hub.root, ids);
         assert.isTrue(ids.has('btnCatNurture'));
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('nurture: () => this._openNurtureFlow()'));
         assert.isTrue(lobby.includes("'nurture-flow-screen'"));
         assert.isTrue(lobby.includes('GAME_SESSION_EVENTS.GeneralUnveiled'));

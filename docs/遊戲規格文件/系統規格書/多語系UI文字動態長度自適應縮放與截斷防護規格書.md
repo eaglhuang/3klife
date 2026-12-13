@@ -62,3 +62,14 @@ export interface I18nAuditReport {
 - **TC-I18N-COMPAT-01【英文長按鈕文字自動縮放】**：切換為英文語系，將「命鏡洗髓」顯示為「Bloodline Mirror Cleansing」，按鈕字號自 26pt 平滑縮小為 19pt，無字母溢出按鈕邊界。
 - **TC-I18N-COMPAT-02【物品名牌省略號與 Tooltip 互動】**：超長戰法名稱「諸葛孔明七星禳星續命陣」在小卡片槽中顯示為「諸葛孔明七星...」，點擊後跳出 Tooltip 完整浮窗。
 - **TC-I18N-COMPAT-03【ScrollView 垂直高度動態自適應】**：英文版生平敘事篇幅比中文版長 120%，對話面板 Content 高度由 400px 動態重算為 780px，滾動條正常可用，無文字重疊。
+
+---
+
+## 5. 長度守門規則（12/12 總 PM 裁決，lenguard）
+
+位置：此規格書即 i18n 長度規則的單一出處（由 cross-ref-specs doc_spec_0695 找到）。
+
+- **警告層（不擋 CI）**：en／ja 字元數超過 zh-TW 的 1.8 倍，學府、戰場、生活圈一律只警告。摘要由 `tests/I18nLenGuard.test.ts` 輸出 `[i18n-len-warn]` 行，明細寫 `artifacts/i18n-len-warnings.json`（本機／CI log 可看）。各測試內舊的 1.8 倍斷言已改呼叫 `warnLen()`。
+- **擋 CI 層**：`tests/i18n-width-budget.json`，格式「鍵 → 最大顯示寬度」。顯示寬度：中日文字算 2，英數與半形算 1（`displayWidth`，見 `tests/i18nLenGuard.ts`）。任何語系（zh-TW／zh-CN／en／ja）超過欄寬、或標註的鍵缺譯，測試失敗。
+- **如何標註**：只替 UI 欄寬固定的短欄位（按鈕、標題、HUD）加鍵。欄寬可從 layout JSON 的 width 推估（字級 ≈ 每個中文字 2 單位），或取中文寬度 × 1.5。長句、戰報、說明不要標。
+- 目前已標註學府 28 鍵；欄寬暫取 max(中文寬 × 1.5, 現況最寬語系)，之後依實際欄寬調緊。

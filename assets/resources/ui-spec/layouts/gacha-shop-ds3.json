@@ -4142,7 +4142,7 @@
                         "name": "GachaShopDs3_div_329",
                         "width": 93,
                         "height": 32,
-                        "text": "系統通知",
+                        "textKey": "ui.gacha.shop.notice_title", "text": "通知",
                         "styleSlot": "auto.gacha-shop-ds3.gachashopds3_div_329"
                       },
                       {

@@ -57,7 +57,18 @@ export interface PreBattleWeights {
         rarityScore: Readonly<Record<string, number>>;
         newUnitTypeBonus: number;
     };
+    /** 剋制權重（version 2，PROG-2-11468）；由 SortieBestLineup 使用 */
+    counter: PreBattleCounterWeights;
     encounterOverrides: Readonly<Record<string, PreBattleEncounterOverride>>;
+}
+
+export interface PreBattleCounterWeights {
+    /** 候選每剋制一種敵方主力兵種的加分（乘該兵種占比） */
+    unitWeight: number;
+    /** 候選技能標籤命中敵將技能標籤時的加分（每人一次） */
+    skillWeight: number;
+    /** 敵方兵種占比達此值才視為「主力」 */
+    mainShareThreshold: number;
 }
 
 export type PreBattleIssue =
@@ -98,6 +109,12 @@ export const PREBATTLE_REASON_KEYS = {
     strategistIntPol: 'prebattle.reason.strategist.intPol',
     deputyLeaPol: 'prebattle.reason.deputy.leaPol',
     tallyRarityDiversity: 'prebattle.reason.tally.rarityDiversity',
+    /** 剋制敵方主力兵種（PROG-2-11468） */
+    counterUnit: 'prebattle.reason.counter.unit',
+    /** 技能標籤命中敵將（PROG-2-11468） */
+    counterSkill: 'prebattle.reason.counter.skill',
+    /** 無人可剋制，退回戰力最高（PROG-2-11468） */
+    fallbackPower: 'prebattle.reason.fallback.power',
 } as const;
 
 function num(value: unknown): number {
@@ -121,7 +138,8 @@ export function parsePreBattleWeights(raw: unknown): PreBattleWeights {
     const strategist = r.strategist as { int?: unknown; pol?: unknown } | undefined;
     const deputy = r.deputy as { lea?: unknown; pol?: unknown } | undefined;
     const tally = r.tally as { deckSize?: unknown; rarityScore?: unknown; newUnitTypeBonus?: unknown } | undefined;
-    if (!commander || !strategist || !deputy || !tally) throw new Error('prebattle weights: 缺少區段');
+    const counter = r.counter as { unitWeight?: unknown; skillWeight?: unknown; mainShareThreshold?: unknown } | undefined;
+    if (!commander || !strategist || !deputy || !tally || !counter) throw new Error('prebattle weights: 缺少區段');
     const deckSize = pick(tally.deckSize, 'tally.deckSize');
     if (deckSize < 1 || Math.floor(deckSize) !== deckSize) throw new Error('prebattle weights: tally.deckSize 必須是正整數');
     if (!tally.rarityScore || typeof tally.rarityScore !== 'object') throw new Error('prebattle weights: tally.rarityScore 缺失');
@@ -137,6 +155,11 @@ export function parsePreBattleWeights(raw: unknown): PreBattleWeights {
             deckSize,
             rarityScore,
             newUnitTypeBonus: pick(tally.newUnitTypeBonus, 'tally.newUnitTypeBonus'),
+        },
+        counter: {
+            unitWeight: pick(counter.unitWeight, 'counter.unitWeight'),
+            skillWeight: pick(counter.skillWeight, 'counter.skillWeight'),
+            mainShareThreshold: pick(counter.mainShareThreshold, 'counter.mainShareThreshold'),
         },
         encounterOverrides: (r.encounterOverrides ?? {}) as Readonly<Record<string, PreBattleEncounterOverride>>,
     };

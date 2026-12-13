@@ -5,6 +5,7 @@ import { GeneralUnit } from "../../core/models/GeneralUnit";
 import { TroopUnit, type TroopStats } from "../../core/models/TroopUnit";
 import { BattleState } from "../models/BattleState";
 import { decideDuelAccept, DUEL_ACCEPT_THRESHOLD } from "../../core/systems/AiDuelDecision";
+import { estimateDuelOdds, type DuelOddsSide } from "../../core/systems/DuelOddsEstimate";
 import { type BattleResult, BATTLE_FRONT_DEPTH } from "../BattleTypes";
 import { DUEL_FLEE_HP, DUEL_FLEE_SQUAD_LOSS_RATIO, DUEL_WINNER_BUFF_TURNS, DUEL_WINNER_CRIT_BONUS } from "../shared/DuelOutcome";
 import { duelVictoryBuffTurns } from "../shared/DuelVictoryBuff";
@@ -21,6 +22,12 @@ import { rollDuelEscape, type GeneralCaptureCause, type GeneralCaptureRecord } f
 export const DUEL_MAX_ROUNDS = 50;
 
 export type { BattleResult };
+
+/** 戰報翻譯：缺鍵或翻譯服務未就緒時用繁中預設 */
+const lineTr = (key: string, zh: string, ...args: (string | number)[]): string => {
+  const found = services().i18n?.t(key);
+  return (found && found !== key ? found : zh).replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+};
 
 /** 單挑勝負效果事件（PROG-2-9369）：畫面用來寫戰報與提示 */
 export interface DuelOutcomeAppliedEvent {
@@ -313,6 +320,38 @@ export class BattleGeneralDuelFlow {
     };
   }
 
+  /** 畫面顯示用：faction 方的單挑勝算 0~1；不擲骰、不改狀態、不參與勝負判定 */
+  public estimateDuelOdds(faction: Faction): number {
+    const svc = services();
+    const sideOf = (f: Faction): DuelOddsSide | null => {
+      const general = this.context.state.getGeneral(f);
+      if (!general) return null;
+      const unitId = f === Faction.Player ? this.playerGeneralUnitId : this.enemyGeneralUnitId;
+      const unit = unitId ? this.context.state.units.get(unitId) ?? null : null;
+      return {
+        hp: general.currentHp,
+        maxHp: general.maxHp,
+        attack: this.duelAttackOf(general, unit, svc),
+        critChance: svc.formula.getCritChance(general.luk),
+        dodgeChance: svc.formula.getDodgeChance(general.luk),
+      };
+    };
+    const mine = sideOf(faction);
+    const foe = sideOf(faction === Faction.Player ? Faction.Enemy : Faction.Player);
+    if (!mine || !foe) return 0.5;
+    return estimateDuelOdds(mine, foe, {
+      fleeRatio: GAME_CONFIG.duelFleeHpRatio,
+      floorRatio: this.context.getDuelHpFloorRatio?.() ?? 0,
+      critMultiplier: GAME_CONFIG.GENERAL_CRIT_DAMAGE_MULTIPLIER,
+    });
+  }
+
+  /** 單挑攻擊力：已出陣用化身部隊的有效攻擊，否則照武將公式（結算與勝算估計共用） */
+  private duelAttackOf(general: GeneralUnit, unit: TroopUnit | null, svc: ReturnType<typeof services>): number {
+    if (unit) return unit.getEffectiveAttack();
+    return svc.formula.calculateGeneralAttack({ str: general.str, int: general.int, lea: general.lea, maxHp: general.maxHp });
+  }
+
   /**
    * 武將化身陣亡 → 同步至武將本體，標記武將死亡。
    */
@@ -351,13 +390,8 @@ export class BattleGeneralDuelFlow {
     const challengerUnit = challengerUnitId ? this.context.state.units.get(challengerUnitId) ?? null : null;
     const defenderUnit = defenderUnitId ? this.context.state.units.get(defenderUnitId) ?? null : null;
 
-    const getAttack = (general: GeneralUnit, unit: TroopUnit | null): number => {
-      if (unit) return unit.getEffectiveAttack();
-      return svc.formula.calculateGeneralAttack({ str: general.str, int: general.int, lea: general.lea, maxHp: general.maxHp });
-    };
-
-    const challengerAttack = getAttack(challengerGeneral, challengerUnit);
-    const defenderAttack = getAttack(defenderGeneral, defenderUnit);
+    const challengerAttack = this.duelAttackOf(challengerGeneral, challengerUnit, svc);
+    const defenderAttack = this.duelAttackOf(defenderGeneral, defenderUnit, svc);
 
     // 教學戰的生命下限：打到下限就算輸，傷害不會把生命壓到下限以下
     const floorRatio = Math.max(0, Math.min(0.9, this.context.getDuelHpFloorRatio?.() ?? 0));
@@ -482,7 +516,7 @@ export class BattleGeneralDuelFlow {
     const captureExempt = this.context.isCaptureExempt?.(loser) === true;
     const escaped = fled && (captureExempt || rollDuelEscape(loserGeneral.luk, winnerGeneral?.luk ?? 0, svc.session.randomSource()));
     if (fled && !escaped) {
-      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelEscapeFailedLine(loserGeneral.name, winnerGeneral?.name ?? null));
+      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelEscapeFailedLine(loserGeneral.name, winnerGeneral?.name ?? null, lineTr));
       loserGeneral.takeDamage(loserGeneral.currentHp);
       const loserUnit = loserUnitId ? this.context.state.units.get(loserUnitId) ?? null : null;
       if (loserUnit) loserUnit.currentHp = 0;
@@ -491,7 +525,7 @@ export class BattleGeneralDuelFlow {
     } else if (fled) {
       // 敗逃當回合不可被攻擊，下回合起恢復；雙方都適用（PROG-2-9386）
       this.context.state.duelFleeImmuneTurns.set(loser, svc.battle.getSnapshot().turn);
-      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelFleeImmuneLine(loserGeneral.name));
+      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelFleeImmuneLine(loserGeneral.name, lineTr));
       loserGeneral.currentHp = Math.min(loserGeneral.currentHp, DUEL_FLEE_HP);
       this.context.state.units.forEach((unit) => {
         if (unit.faction !== loser || unit.isDead()) return;
@@ -502,7 +536,7 @@ export class BattleGeneralDuelFlow {
       svc.event.emit(EVENT_NAMES.GeneralDamaged, { faction: loser, hp: loserGeneral.currentHp, damage: 0, attackerId: null });
     }
     if (killed && !tutorial && !captureExempt) {
-      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelSlainCapturedLine(loserGeneral.name, winnerGeneral?.name ?? null));
+      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelSlainCapturedLine(loserGeneral.name, winnerGeneral?.name ?? null, lineTr));
       this.recordCapture(loser, 'duel-slain', svc);
     }
     const payload: DuelOutcomeAppliedEvent = {

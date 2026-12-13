@@ -1,0 +1,3183 @@
+{
+  "task": "PROG-2-12217",
+  "requests": [
+    {
+      "key": "life.throw.opp.fb.name",
+      "zhTW": "落在面前",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.fb.l1",
+      "zhTW": "呃……打擾了。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.fb.l2",
+      "zhTW": "你是從天上來的嗎？",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.greet.name",
+      "zhTW": "搭訕成功",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.greet.l1",
+      "zhTW": "今天風好，人更好看。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.greet.l2",
+      "zhTW": "嘴還挺甜的。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.smooth.name",
+      "zhTW": "妙語得體",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.smooth.l1",
+      "zhTW": "緣分像書，翻到你這頁。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.smooth.l2",
+      "zhTW": "……這句我記下了。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.clumsy.name",
+      "zhTW": "笨拙搭訕",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.clumsy.l1",
+      "zhTW": "吃、吃飯了沒？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.clumsy.l2",
+      "zhTW": "……剛吃過。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.blind.name",
+      "zhTW": "媒人牽線",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.blind.l1",
+      "zhTW": "媒婆衝出來：「好有緣！」",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.blind.l2",
+      "zhTW": "……我沒說要啊。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.mutual.name",
+      "zhTW": "兩情相悅",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.mutual.l1",
+      "zhTW": "你上回說的事，我想過了。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.mutual.l2",
+      "zhTW": "真的？我也是。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.poem.name",
+      "zhTW": "即興吟詩",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.poem.l1",
+      "zhTW": "長風送我至君前。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.poem.l2",
+      "zhTW": "喲，還押韻。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.gift.name",
+      "zhTW": "順手送禮",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.gift.l1",
+      "zhTW": "袖子裡剛好有包糖。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.gift.l2",
+      "zhTW": "你隨身帶糖？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.buddy.name",
+      "zhTW": "好朋友就是好朋友",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.buddy.l1",
+      "zhTW": "你還是老樣子。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.buddy.l2",
+      "zhTW": "彼此彼此。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.decline.name",
+      "zhTW": "被婉拒",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opp.decline.l1",
+      "zhTW": "抱歉，我還有事。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opp.decline.l2",
+      "zhTW": "（默默退下）",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tkn.fb.name",
+      "zhTW": "已有家室",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tkn.fb.l1",
+      "zhTW": "我已成家，別鬧。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tkn.fb.l2",
+      "zhTW": "失禮失禮！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tkn.watch.name",
+      "zhTW": "家人在看",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tkn.watch.l1",
+      "zhTW": "遠處有人輕咳一聲。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tkn.watch.l2",
+      "zhTW": "我、我先走了！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tkn.tips.name",
+      "zhTW": "過來人指點",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tkn.tips.l1",
+      "zhTW": "我教你幾句，別說是我說的。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.spo.fb.name",
+      "zhTW": "又掉回來了",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.spo.fb.l1",
+      "zhTW": "你又從天上掉下來了？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.spo.fb.l2",
+      "zhTW": "不是我自願的……",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.spo.date.name",
+      "zhTW": "順便約會",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.spo.date.l1",
+      "zhTW": "難得遇上，一起走走？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.spo.quarrel.name",
+      "zhTW": "小吵一下",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.spo.quarrel.l1",
+      "zhTW": "誰又把你丟過來了？",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.spo.quarrel.l2",
+      "zhTW": "是……天上那隻手。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.spo.snack.name",
+      "zhTW": "塞點心",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.spo.snack.l1",
+      "zhTW": "餓了吧，先吃這個。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.kin.fb.name",
+      "zhTW": "家裡人",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.kin.fb.l1",
+      "zhTW": "哎呀，又摔過來了。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.kin.scold.name",
+      "zhTW": "長輩訓話",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.kin.scold.l1",
+      "zhTW": "站好，坐沒坐相。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.kin.snack.name",
+      "zhTW": "吃塊糕",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.kin.snack.l1",
+      "zhTW": "來，吃塊糕再走。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.kin.story.name",
+      "zhTW": "說家譜典故",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.kin.story.l1",
+      "zhTW": "咱們祖上有一段故事……",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.kin.spar.name",
+      "zhTW": "自家人切磋",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.kin.spar.l1",
+      "zhTW": "來，讓叔伯看看長進。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mate.fb.name",
+      "zhTW": "同門相見",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mate.fb.l1",
+      "zhTW": "同門好。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mate.fb.l2",
+      "zhTW": "又偷懶？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mate.spar.name",
+      "zhTW": "同門切磋",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mate.spar.l1",
+      "zhTW": "正好，過兩招！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mate.teach.name",
+      "zhTW": "指點一二",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mate.teach.l1",
+      "zhTW": "手肘這樣放才對。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mate.scold.name",
+      "zhTW": "被師門念",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mate.scold.l1",
+      "zhTW": "站直！功課做了沒？",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mate.study.name",
+      "zhTW": "一起讀書",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mate.study.l1",
+      "zhTW": "來，這段一起看。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.swo.fb.name",
+      "zhTW": "義字當頭",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.swo.fb.l1",
+      "zhTW": "兄弟，我來串門。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.swo.fb.l2",
+      "zhTW": "你是飛來的吧？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.swo.oath.name",
+      "zhTW": "重提誓言",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.swo.oath.l1",
+      "zhTW": "當年的話，我一直記得。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.swo.drink.name",
+      "zhTW": "共飲一杯",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.swo.drink.l1",
+      "zhTW": "好酒難得，乾！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.swo.cover.name",
+      "zhTW": "兄弟罩你",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.swo.cover.l1",
+      "zhTW": "誰丟你的？找他算帳！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.fb.name",
+      "zhTW": "互相瞪眼",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hos.fb.l1",
+      "zhTW": "看什麼看！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.fb.l2",
+      "zhTW": "看你怎樣！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.duel.name",
+      "zhTW": "單挑邀約",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hos.duel.l1",
+      "zhTW": "來得正好，打一場！",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.duelSerious.name",
+      "zhTW": "認真單挑",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hos.duelSerious.l1",
+      "zhTW": "這回分個高下！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.truce.name",
+      "zhTW": "握手言和",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hos.truce.l1",
+      "zhTW": "……罷了，剛才是我多心。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.dodge.name",
+      "zhTW": "閃開不接",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hos.dodge.l1",
+      "zhTW": "哼，我才不接。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.stomp.name",
+      "zhTW": "摔個狗吃屎",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hos.stomp.l1",
+      "zhTW": "噗——哈哈哈。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hos.crowd.name",
+      "zhTW": "圍觀起鬨",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hos.crowd.l1",
+      "zhTW": "路人喊：打！打！打！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.fb.name",
+      "zhTW": "好友串門",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.fri.fb.l1",
+      "zhTW": "嘿，我來串門子。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.fb.l2",
+      "zhTW": "你怎麼飛來的？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.sworn.name",
+      "zhTW": "提議結拜",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.fri.sworn.l1",
+      "zhTW": "咱們交情這樣，不如結拜？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.sworn.l2",
+      "zhTW": "哈哈，正有此意。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.wine.name",
+      "zhTW": "拉去喝一杯",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.fri.wine.l1",
+      "zhTW": "走，我請你喝一杯。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.secret.name",
+      "zhTW": "咬耳朵",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.fri.secret.l1",
+      "zhTW": "我告訴你一個祕密。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.borrow.name",
+      "zhTW": "開口借錢",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.fri.borrow.l1",
+      "zhTW": "借我二十文，下月還。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.help.name",
+      "zhTW": "幫個忙",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.fri.help.l1",
+      "zhTW": "正缺人手，幫我一下。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.fri.trade.name",
+      "zhTW": "引薦商機",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.fri.trade.l1",
+      "zhTW": "我認識個老闆，給你折扣。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.eld.fb.name",
+      "zhTW": "年長者",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.eld.fb.l1",
+      "zhTW": "年輕人，走路要看路。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.eld.story.name",
+      "zhTW": "聽老人說古",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.eld.story.l1",
+      "zhTW": "我年輕的時候啊……",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.eld.candy.name",
+      "zhTW": "老人給糖",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.eld.candy.l1",
+      "zhTW": "來，拿去吃。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.eld.pointer.name",
+      "zhTW": "老者提點",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.eld.pointer.l1",
+      "zhTW": "凡事慢一步，反而快。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.eld.matchmaker.name",
+      "zhTW": "老人愛作媒",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.eld.matchmaker.l1",
+      "zhTW": "我家街坊有個好孩子……",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.eld.cane.name",
+      "zhTW": "拐杖敲頭",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.eld.cane.l1",
+      "zhTW": "站好！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.fb.name",
+      "zhTW": "嚇到路人",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.civ.fb.l1",
+      "zhTW": "哎唷，天上掉人了！",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.fb.l2",
+      "zhTW": "借過借過！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.tip.name",
+      "zhTW": "打聽消息",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.civ.tip.l1",
+      "zhTW": "聽說啊，西街那邊……",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.gossip.name",
+      "zhTW": "路人八卦",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.civ.gossip.l1",
+      "zhTW": "某某人剛往那邊去了。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.snack.name",
+      "zhTW": "小販塞東西",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.civ.snack.l1",
+      "zhTW": "來，嘗一口再走。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.promo.name",
+      "zhTW": "被推銷",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.civ.promo.l1",
+      "zhTW": "客官，今天特價！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.help.name",
+      "zhTW": "幫路人忙",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.civ.help.l1",
+      "zhTW": "謝謝！這點心意給你。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.civ.scream.name",
+      "zhTW": "路人尖叫",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.civ.scream.l1",
+      "zhTW": "啊——！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.fb.name",
+      "zhTW": "點頭示意",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.sam.fb.l1",
+      "zhTW": "嗨，借過。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.chat.name",
+      "zhTW": "閒聊兩句",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.sam.chat.l1",
+      "zhTW": "最近忙什麼？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.spar.name",
+      "zhTW": "比劃比劃",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.sam.spar.l1",
+      "zhTW": "看你身手不錯，來兩下？",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.gossip.name",
+      "zhTW": "交換消息",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.sam.gossip.l1",
+      "zhTW": "我這有條消息，換你那條。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.loud.name",
+      "zhTW": "比誰嗓門大",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.sam.loud.l1",
+      "zhTW": "我才不怕你！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.loud.l2",
+      "zhTW": "誰先喊累誰輸！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.wine.name",
+      "zhTW": "拚酒意向",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.sam.wine.l1",
+      "zhTW": "喝一杯？我請。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.sam.click.name",
+      "zhTW": "一見如故",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.sam.click.l1",
+      "zhTW": "怎麼覺得跟你特別投緣。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stl.fb.name",
+      "zhTW": "摔進攤位",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stl.fb.l1",
+      "zhTW": "老闆：客官要買什麼？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stl.fb.l2",
+      "zhTW": "不好意思……",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stl.discount.name",
+      "zhTW": "老闆嚇到打折",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stl.discount.l1",
+      "zhTW": "從天而降算有緣，打八折！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stl.found.name",
+      "zhTW": "籃底有碎銀",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stl.found.l1",
+      "zhTW": "咦，這是什麼？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stl.break.name",
+      "zhTW": "打翻貨物",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stl.break.l1",
+      "zhTW": "我的雞蛋啊！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stl.break.l2",
+      "zhTW": "我賠我賠。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stl.haggle.name",
+      "zhTW": "趁機殺價",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stl.haggle.l1",
+      "zhTW": "都摔壞了，算便宜點？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tav.fb.name",
+      "zhTW": "摔進店裡",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tav.fb.l1",
+      "zhTW": "客官請坐！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tav.drink.name",
+      "zhTW": "被灌一杯",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tav.drink.l1",
+      "zhTW": "來來來，乾了！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tav.gossip.name",
+      "zhTW": "聽到鄰桌消息",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tav.gossip.l1",
+      "zhTW": "鄰桌低聲說著什麼……",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tav.meet.name",
+      "zhTW": "遇見熟人",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tav.meet.l1",
+      "zhTW": "角落有人揮手。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tav.bill.name",
+      "zhTW": "被當成客人",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tav.bill.l1",
+      "zhTW": "客官，一共十文。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.thr.fb.name",
+      "zhTW": "掉上舞台",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.thr.fb.l1",
+      "zhTW": "這位客官也是角兒？",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.thr.cameo.name",
+      "zhTW": "客串演出",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.thr.cameo.l1",
+      "zhTW": "台下一片叫好。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.thr.applause.name",
+      "zhTW": "全場掌聲",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.thr.applause.l1",
+      "zhTW": "好！再來一個！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.thr.veg.name",
+      "zhTW": "被扔菜葉",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.thr.veg.l1",
+      "zhTW": "觀眾：入戲太深啦！",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gmb.fb.name",
+      "zhTW": "誤入賭坊",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gmb.fb.l1",
+      "zhTW": "我只是路過！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gmb.fb.l2",
+      "zhTW": "路過也要押一把。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gmb.win.name",
+      "zhTW": "手氣爆棚",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gmb.win.l1",
+      "zhTW": "這把……贏了？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gmb.lose.name",
+      "zhTW": "手氣不佳",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gmb.lose.l1",
+      "zhTW": "再來一把就翻本！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gmb.kick.name",
+      "zhTW": "被轟出來",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gmb.kick.l1",
+      "zhTW": "我家教不許賭！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mtc.fb.name",
+      "zhTW": "闖進媒人館",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mtc.fb.l1",
+      "zhTW": "喲，來登記姻緣的？",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mtc.fb.l2",
+      "zhTW": "不是，被丟來的！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mtc.register.name",
+      "zhTW": "被登記姻緣",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mtc.register.l1",
+      "zhTW": "條件說說，我來配。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mtc.profile.name",
+      "zhTW": "被問條件",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mtc.profile.l1",
+      "zhTW": "喜歡什麼樣的？我給你看名冊。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mtc.married.name",
+      "zhTW": "替親友登記",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mtc.married.l1",
+      "zhTW": "您已成家，是替親友來的吧？",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mtc.young.name",
+      "zhTW": "年紀未到",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mtc.young.l1",
+      "zhTW": "小朋友，年紀還不到。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.cln.fb.name",
+      "zhTW": "闖進醫館",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.cln.fb.l1",
+      "zhTW": "大夫：哪裡不舒服？",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.cln.fb.l2",
+      "zhTW": "沒有，我只是掉進來。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.cln.checkup.name",
+      "zhTW": "順便把脈",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.cln.checkup.l1",
+      "zhTW": "脈象不錯，就是有點暈。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.cln.herb.name",
+      "zhTW": "被餵試藥",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.cln.herb.l1",
+      "zhTW": "好苦！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.cln.herb.l2",
+      "zhTW": "良藥苦口。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.cln.heal.name",
+      "zhTW": "輕傷順便治",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.cln.heal.l1",
+      "zhTW": "小傷，敷點藥就好。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.bth.fb.name",
+      "zhTW": "撲進澡堂",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.bth.fb.l1",
+      "zhTW": "池邊別跑！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.bth.steam.name",
+      "zhTW": "蒸到發暈",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.bth.steam.l1",
+      "zhTW": "好……好熱……",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.bth.chat.name",
+      "zhTW": "隔霧聊天",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.bth.chat.l1",
+      "zhTW": "霧裡有人說：好久不見。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gld.fb.name",
+      "zhTW": "闖進公會",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gld.fb.l1",
+      "zhTW": "要接案嗎？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gld.fb.l2",
+      "zhTW": "我只是路過。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gld.job.name",
+      "zhTW": "被塞任務",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gld.job.l1",
+      "zhTW": "來得巧，這件跑腿給你。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gld.arm.name",
+      "zhTW": "被拉去比腕力",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gld.arm.l1",
+      "zhTW": "來來來，比腕力！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gld.board.name",
+      "zhTW": "看見懸賞榜",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gld.board.l1",
+      "zhTW": "這張懸賞不錯。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.fb.name",
+      "zhTW": "闖進佛寺",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tmp.fb.l1",
+      "zhTW": "阿彌陀佛。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.fb.l2",
+      "zhTW": "失禮失禮。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.bless.name",
+      "zhTW": "上香祈福",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tmp.bless.l1",
+      "zhTW": "心誠則靈。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.monk.name",
+      "zhTW": "和尚點化",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tmp.monk.l1",
+      "zhTW": "施主，放下就是得到。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.fortune.name",
+      "zhTW": "抽到籤",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tmp.fortune.l1",
+      "zhTW": "上上籤，宜出門。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.offer.name",
+      "zhTW": "添香油錢",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tmp.offer.l1",
+      "zhTW": "功德無量。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.quiet.name",
+      "zhTW": "請勿喧嘩",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tmp.quiet.l1",
+      "zhTW": "施主，請小聲點。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.tmp.romance.name",
+      "zhTW": "求姻緣籤",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.tmp.romance.l1",
+      "zhTW": "良緣近在眼前。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.acd.fb.name",
+      "zhTW": "闖進學府",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.acd.fb.l1",
+      "zhTW": "上課遲到了！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.acd.fb.l2",
+      "zhTW": "我是被丟進來的。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.acd.read.name",
+      "zhTW": "隨手抓本書",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.acd.read.l1",
+      "zhTW": "嗯？這本挺有意思。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.acd.quiz.name",
+      "zhTW": "被當場考問",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.acd.quiz.l1",
+      "zhTW": "這題你來答。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.acd.quiz.l2",
+      "zhTW": "簡單。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.acd.hush.name",
+      "zhTW": "請保持安靜",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.acd.hush.l1",
+      "zhTW": "噓——",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.acd.rare.name",
+      "zhTW": "翻到絕版書",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.acd.rare.l1",
+      "zhTW": "這不是失傳的那本？",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.clan.fb.name",
+      "zhTW": "祠堂前",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.clan.fb.l1",
+      "zhTW": "列祖列宗，打擾了。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.clan.ancestor.name",
+      "zhTW": "先祖典故",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.clan.ancestor.l1",
+      "zhTW": "牌位旁有一段家史。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.clan.elders.name",
+      "zhTW": "族老圍觀",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.clan.elders.l1",
+      "zhTW": "族老們：這孩子又來了。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gov.fb.name",
+      "zhTW": "闖進官府",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gov.fb.l1",
+      "zhTW": "小吏：大人有何貴幹？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gov.fb.l2",
+      "zhTW": "我走錯門了。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gov.petition.name",
+      "zhTW": "被當告狀的",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gov.petition.l1",
+      "zhTW": "有狀要告？先到這排隊。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gov.form.name",
+      "zhTW": "被請填表",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gov.form.l1",
+      "zhTW": "請填三份表格。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gov.seat.name",
+      "zhTW": "被請上座",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gov.seat.l1",
+      "zhTW": "貴客請上座！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.gov.notice.name",
+      "zhTW": "看見告示",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.gov.notice.l1",
+      "zhTW": "告示欄貼了新東西。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.pri.fb.name",
+      "zhTW": "闖進牢房",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.pri.fb.l1",
+      "zhTW": "獄卒：你不是犯人吧？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.pri.fb.l2",
+      "zhTW": "當然不是！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.pri.visit.name",
+      "zhTW": "探視俘虜",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.pri.visit.l1",
+      "zhTW": "牢裡有人低聲說起外頭的事。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.pri.mistaken.name",
+      "zhTW": "被認成新犯人",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.pri.mistaken.l1",
+      "zhTW": "快放我出去！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.pri.mistaken.l2",
+      "zhTW": "啊，認錯人了。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stb.fb.name",
+      "zhTW": "摔進馬廄",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stb.fb.l1",
+      "zhTW": "馬：嘶——",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stb.lick.name",
+      "zhTW": "被馬舔臉",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stb.lick.l1",
+      "zhTW": "別舔了，癢！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stb.carry.name",
+      "zhTW": "被叼著走",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stb.carry.l1",
+      "zhTW": "馬咬著衣領走了幾步。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stb.legend.name",
+      "zhTW": "名駒傳聞",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stb.legend.l1",
+      "zhTW": "馬伕說起一匹名駒。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.stb.dung.name",
+      "zhTW": "踩到馬糞",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.stb.dung.l1",
+      "zhTW": "……我的鞋。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.brk.fb.name",
+      "zhTW": "闖進軍營",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.brk.fb.l1",
+      "zhTW": "站住，口令！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.brk.fb.l2",
+      "zhTW": "什麼口令？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.brk.drill.name",
+      "zhTW": "被拉去操練",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.brk.drill.l1",
+      "zhTW": "正缺一個，補上！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.brk.meal.name",
+      "zhTW": "吃大鍋飯",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.brk.meal.l1",
+      "zhTW": "來，添一碗。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.brk.armor.name",
+      "zhTW": "試穿盔甲",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.brk.armor.l1",
+      "zhTW": "這盔甲像個鐵桶。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.brk.report.name",
+      "zhTW": "聽到軍情",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.brk.report.l1",
+      "zhTW": "斥候剛回來報告。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.aren.fb.name",
+      "zhTW": "掉進校場",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.aren.fb.l1",
+      "zhTW": "場中央有人！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.aren.spar.name",
+      "zhTW": "被拉上擂台",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.aren.spar.l1",
+      "zhTW": "正好，上來比一場！",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.aren.shoot.name",
+      "zhTW": "順手射一箭",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.aren.shoot.l1",
+      "zhTW": "這箭……中了？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.aren.cheer.name",
+      "zhTW": "被圍觀歡呼",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.aren.cheer.l1",
+      "zhTW": "好身手！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.aren.challenge.name",
+      "zhTW": "有人下戰帖",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.aren.challenge.l1",
+      "zhTW": "早聽說你了，來戰！",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wal.fb.name",
+      "zhTW": "掉上城牆",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wal.fb.l1",
+      "zhTW": "上面風大，小心！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wal.view.name",
+      "zhTW": "登高望遠",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wal.view.l1",
+      "zhTW": "遠處有人往那邊去了。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wal.beacon.name",
+      "zhTW": "差點點烽火",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wal.beacon.l1",
+      "zhTW": "別碰！那是真的！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.grn.fb.name",
+      "zhTW": "掉進糧袋",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.grn.fb.l1",
+      "zhTW": "呸，滿嘴米糠。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.grn.mouse.name",
+      "zhTW": "嚇跑老鼠",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.grn.mouse.l1",
+      "zhTW": "走開！這是軍糧！",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.grn.snack.name",
+      "zhTW": "順手偷吃",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.grn.snack.l1",
+      "zhTW": "就一小口……",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.grn.snack.l2",
+      "zhTW": "我都看到了。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.slm.fb.name",
+      "zhTW": "落進貧民巷",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.slm.fb.l1",
+      "zhTW": "孩子們：有人從天上掉下來！",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.slm.charity.name",
+      "zhTW": "施捨一把",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.slm.charity.l1",
+      "zhTW": "多謝好心人！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.slm.tip.name",
+      "zhTW": "乞丐報消息",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.slm.tip.l1",
+      "zhTW": "老乞丐：我這耳朵靈得很。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.slm.pickpocket.name",
+      "zhTW": "被順走錢袋",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.slm.pickpocket.l1",
+      "zhTW": "（一道人影閃過）",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.slm.kids.name",
+      "zhTW": "孩子要聽故事",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.slm.kids.l1",
+      "zhTW": "孩子們：講故事！講故事！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mns.fb.name",
+      "zhTW": "落在豪宅前",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mns.fb.l1",
+      "zhTW": "管家：請問有拜帖嗎？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mns.fb.l2",
+      "zhTW": "我就是天上掉的拜帖。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mns.tea.name",
+      "zhTW": "被請喝茶",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mns.tea.l1",
+      "zhTW": "既來之，請用茶。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mns.dog.name",
+      "zhTW": "被家犬追",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mns.dog.l1",
+      "zhTW": "旺旺旺！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mns.banquet.name",
+      "zhTW": "誤闖宴席",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mns.banquet.l1",
+      "zhTW": "席間賓客紛紛側目。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.mns.butler.name",
+      "zhTW": "被客氣請出",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.mns.butler.l1",
+      "zhTW": "請這邊走，大門在那。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hom.fb.name",
+      "zhTW": "掉回家裡",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hom.fb.l1",
+      "zhTW": "家人：回來啦？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hom.nap.name",
+      "zhTW": "倒頭就睡",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hom.nap.l1",
+      "zhTW": "就睡一會兒……",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hom.nag.name",
+      "zhTW": "被家人念",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hom.nag.l1",
+      "zhTW": "又到處亂跑！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hom.baby.name",
+      "zhTW": "逗孩子玩",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.hom.baby.l1",
+      "zhTW": "來，叔叔變個戲法。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.lrd.fb.name",
+      "zhTW": "摔進主公府",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.lrd.fb.l1",
+      "zhTW": "衛兵：主公不在，請留言。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.lrd.report.name",
+      "zhTW": "順便報告",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.lrd.report.l1",
+      "zhTW": "既然來了，稟報幾件事。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.lrd.meal.name",
+      "zhTW": "主公府賜飯",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.lrd.meal.l1",
+      "zhTW": "廚房剛好多一碗。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.riv.fb.name",
+      "zhTW": "摔在河岸",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.riv.fb.l1",
+      "zhTW": "差點掉下去！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.riv.fish.name",
+      "zhTW": "順手釣魚",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.riv.fish.l1",
+      "zhTW": "咦，有魚咬鉤！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.riv.wash.name",
+      "zhTW": "洗衣婦閒談",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.riv.wash.l1",
+      "zhTW": "洗衣的嬸嬸嘰嘰喳喳。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.riv.slip.name",
+      "zhTW": "滑了一跤",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.riv.slip.l1",
+      "zhTW": "哇！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.riv.moon.name",
+      "zhTW": "河畔偶遇",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.riv.moon.l1",
+      "zhTW": "河畔有人迎面走來。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wat.fb.name",
+      "zhTW": "撲通落水",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wat.fb.l1",
+      "zhTW": "撲通！咳咳咳。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wat.rescue.name",
+      "zhTW": "被路人撈起",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wat.rescue.l1",
+      "zhTW": "路人：抓住我的手！",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wat.fish.name",
+      "zhTW": "懷裡一條魚",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wat.fish.l1",
+      "zhTW": "魚：你誰？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wat.swim.name",
+      "zhTW": "泳技爆發",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wat.swim.l1",
+      "zhTW": "這點水算什麼！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wat.cold.name",
+      "zhTW": "著涼打噴嚏",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wat.cold.l1",
+      "zhTW": "哈啾！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.nat.fb.name",
+      "zhTW": "掉進草叢",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.nat.fb.l1",
+      "zhTW": "呸呸，吃了一嘴草。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.nat.fruit.name",
+      "zhTW": "摘到水果",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.nat.fruit.l1",
+      "zhTW": "天上掉人，樹上掉果。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.nat.herb.name",
+      "zhTW": "找到草藥",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.nat.herb.l1",
+      "zhTW": "這株能入藥！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.nat.peach.name",
+      "zhTW": "桃花樹下",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.nat.peach.l1",
+      "zhTW": "桃花落了一身。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.nat.farmer.name",
+      "zhTW": "農夫請幫忙",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.nat.farmer.l1",
+      "zhTW": "正好，搭把手！",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.nat.boar.name",
+      "zhTW": "被野豬追",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.nat.boar.l1",
+      "zhTW": "哼哧哼哧！",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.nat.bamboo.name",
+      "zhTW": "竹林聽風",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.nat.bamboo.l1",
+      "zhTW": "風聲像琴聲。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wld.fb.name",
+      "zhTW": "落進深山",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wld.fb.l1",
+      "zhTW": "這裡是哪？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wld.hermit.name",
+      "zhTW": "遇見隱士",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wld.hermit.l1",
+      "zhTW": "隱士：有緣人，坐。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wld.lost.name",
+      "zhTW": "迷路了",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wld.lost.l1",
+      "zhTW": "剛才那棵樹……見過。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.wld.treasure.name",
+      "zhTW": "撿到寶",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.wld.treasure.l1",
+      "zhTW": "地上這是什麼閃閃的？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opn.fb.name",
+      "zhTW": "屁股著地",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opn.fb.l1",
+      "zhTW": "路人：沒事吧？",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opn.crowd.name",
+      "zhTW": "路人圍觀",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opn.crowd.l1",
+      "zhTW": "路人拍手叫好。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.opn.coin.name",
+      "zhTW": "撿到銅錢",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈丟擲事件名稱（事件紀錄用），輕鬆搞笑、白話。"
+    },
+    {
+      "key": "life.throw.opn.coin.l1",
+      "zhTW": "摔一跤撿到錢。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.zone.spo",
+      "zhTW": "夫妻",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.kin",
+      "zhTW": "親族",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.mate",
+      "zhTW": "同門師徒",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.swo",
+      "zhTW": "義兄弟",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.hos",
+      "zhTW": "敵意高者",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.opp",
+      "zhTW": "異性（雙方未婚）",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.tkn",
+      "zhTW": "異性（有家室）",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.fri",
+      "zhTW": "好友",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.eld",
+      "zhTW": "長輩",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.civ",
+      "zhTW": "街民",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.sam",
+      "zhTW": "同性普通",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.stl",
+      "zhTW": "攤位商鋪",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.tav",
+      "zhTW": "酒館茶館客棧",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.thr",
+      "zhTW": "戲館",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.gmb",
+      "zhTW": "賭坊",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.mtc",
+      "zhTW": "媒人館",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.cln",
+      "zhTW": "醫館藥舖",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.bth",
+      "zhTW": "澡堂",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.gld",
+      "zhTW": "傭兵公會",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.tmp",
+      "zhTW": "佛寺",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.acd",
+      "zhTW": "學府書閣",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.clan",
+      "zhTW": "宗祠",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.gov",
+      "zhTW": "衙門官府",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.pri",
+      "zhTW": "牢房",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.stb",
+      "zhTW": "馬廄",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.brk",
+      "zhTW": "軍營兵器庫",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.aren",
+      "zhTW": "校場演武",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.wal",
+      "zhTW": "城牆烽火台",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.grn",
+      "zhTW": "糧倉",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.slm",
+      "zhTW": "貧民巷",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.mns",
+      "zhTW": "豪宅",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.hom",
+      "zhTW": "自宅",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.lrd",
+      "zhTW": "主公府",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.riv",
+      "zhTW": "河邊",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.wat",
+      "zhTW": "水裡",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.nat",
+      "zhTW": "林野田園",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.wld",
+      "zhTW": "深山",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.zone.opn",
+      "zhTW": "空地",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "丟擲落點分類名稱。"
+    },
+    {
+      "key": "life.throw.block.sleeping",
+      "zhTW": "他睡著了，別吵。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.block.injured",
+      "zhTW": "他有傷在身，抓不得。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.block.pregnant",
+      "zhTW": "她需要靜養，抱不動。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.block.inClass",
+      "zhTW": "正在上課，不能抓。",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.block.child",
+      "zhTW": "孩子不能亂丟。",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.block.busy",
+      "zhTW": "他正忙著呢。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.block.refuse",
+      "zhTW": "哼，不給抓。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.block.tired",
+      "zhTW": "他被丟暈了，歇會兒。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hint.hold",
+      "zhTW": "長按抓起",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.hint.cancel",
+      "zhTW": "拖回原處可取消",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    },
+    {
+      "key": "life.throw.quota.empty",
+      "zhTW": "今天丟累了，明天再玩。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活圈街上被丟起的 Q 版人物頭上冒泡台詞，輕鬆搞笑，不悲劇；{0}{1} 如出現為人名。"
+    }
+  ]
+}

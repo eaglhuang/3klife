@@ -1,0 +1,185 @@
+{
+  "schema": "idle-proposals.v1",
+  "_comment": "QLIFE-04 閒置武將季初舉手提案（PROG-2-10347）。數值為 PM 暫定、全放這裡；缺欄位或型別不對載入即丟錯（fail-fast）。台詞不得出現「AI」「系統」「血統」「遺傳」，引導官稱阿米。",
+  "minAge": 16,
+  "pickCount": [
+    [
+      1,
+      0.5
+    ],
+    [
+      2,
+      0.35
+    ],
+    [
+      3,
+      0.15
+    ]
+  ],
+  "types": {
+    "practice": {
+      "weight": 1.0,
+      "slots": 6,
+      "energyEvent": "idlePractice",
+      "needsScene": true
+    },
+    "pair": {
+      "weight": 0.8,
+      "slots": 6,
+      "energyEvent": "idlePair",
+      "pairAction": "idle_proposal_pair"
+    },
+    "visit": {
+      "weight": 0.7,
+      "energyEvent": "idleSocial",
+      "pairAction": "idle_proposal_visit"
+    },
+    "rest": {
+      "weight": 0.5,
+      "energyEvent": "idleRest"
+    }
+  },
+  "weights": {
+    "hobbySkill": 2.0,
+    "perSkillLevel": 0.3,
+    "sceneAffinityDiv": 100,
+    "pairShared": 0.6,
+    "visitLowFriendBoost": 0.5,
+    "tiredRest": 3.0,
+    "exhaustedRest": 8.0,
+    "freshRest": 0.3,
+    "sociabilityBase": 0.5
+  },
+  "personalityMul": {
+    "Loyal": {
+      "practice": 1.0,
+      "pair": 0.9,
+      "visit": 1.3,
+      "rest": 1.0
+    },
+    "Brave": {
+      "practice": 1.4,
+      "pair": 1.1,
+      "visit": 0.8,
+      "rest": 0.6
+    },
+    "Wise": {
+      "practice": 1.2,
+      "pair": 0.8,
+      "visit": 0.9,
+      "rest": 1.2
+    },
+    "Playful": {
+      "practice": 0.8,
+      "pair": 1.4,
+      "visit": 1.2,
+      "rest": 0.9
+    }
+  },
+  "adoptedAction": "idle_proposal_adopted",
+  "occupancyKind": "idleProposal",
+  "labels": {
+    "accept": "准了",
+    "decline": "下次吧"
+  },
+  "lines": {
+    "practice": {
+      "Loyal": [
+        "主公，我想去{scene}磨一磨{skill}，不會耽誤正事的。",
+        "這季手頭沒事，容我去{scene}練練{skill}吧？"
+      ],
+      "Brave": [
+        "閒著骨頭都癢了！讓我去{scene}練{skill}，回來給你看長進！",
+        "主公，{scene}我熟，{skill}這季我一定練出名堂！"
+      ],
+      "Wise": [
+        "{skill}久未精進，我想去{scene}靜下心來練一練。",
+        "趁這季得閒，到{scene}打磨{skill}，應是划算的。"
+      ],
+      "Playful": [
+        "嘿嘿，{scene}今天一定很熱鬧，我去練{skill}順便看熱鬧，行嗎？",
+        "主公主公，放我去{scene}玩……不是，練{skill}啦！"
+      ]
+    },
+    "pair": {
+      "Loyal": [
+        "{partner}也閒著，我想約他一起去{scene}練{skill}，彼此有個照應。",
+        "主公，我跟{partner}說好了，一起去{scene}練{skill}。"
+      ],
+      "Brave": [
+        "{partner}那傢伙手藝不錯，我約他去{scene}比一比{skill}！",
+        "有對手練才痛快！我找{partner}去{scene}拚{skill}，准不准？"
+      ],
+      "Wise": [
+        "{partner}與我同好{skill}，相互切磋，所得必多。",
+        "我與{partner}約在{scene}論{skill}，不知主公意下如何？"
+      ],
+      "Playful": [
+        "{partner}說他也想去{scene}，我們一起練{skill}，保證不偷懶！",
+        "主公，我跟{partner}組隊去{scene}，練{skill}還能互相吹牛。"
+      ]
+    },
+    "visit": {
+      "Loyal": [
+        "好久沒去看{partner}了，我想登門拜訪，順道問個好。",
+        "{partner}那邊我一直惦記著，這季去探望一下可以嗎？"
+      ],
+      "Brave": [
+        "我去找{partner}喝兩杯、聊聊天，交個真朋友！",
+        "{partner}這人我看順眼，這季我想去串個門。"
+      ],
+      "Wise": [
+        "與{partner}許久未敘，我想登門一談，也好增進情誼。",
+        "多走動才有交情，我想去拜訪{partner}。"
+      ],
+      "Playful": [
+        "我去{partner}家蹭飯……咳，是拜訪啦！可以吧主公？",
+        "{partner}一定在家無聊，我去陪他聊天解悶！"
+      ]
+    },
+    "rest": {
+      "Loyal": [
+        "主公，這陣子有點累，能讓我歇一季嗎？",
+        "我想回去好好休養，養足精神再替您辦事。"
+      ],
+      "Brave": [
+        "哼，我是還撐得住，不過歇一季也無妨，養足力氣再戰！",
+        "讓我睡個痛快覺，醒來又是一條好漢。"
+      ],
+      "Wise": [
+        "精力耗損，宜靜養。我想歇息一季，以待來日。",
+        "磨刀不誤砍柴工，容我休養一季。"
+      ],
+      "Playful": [
+        "主公，我想放個假，睡到自然醒那種！",
+        "好累好累，讓我躺一季，保證醒來精神抖擻！"
+      ]
+    }
+  },
+  "doneLines": {
+    "accepted": [
+      "謝主公成全！這季我會好好把握。",
+      "好嘞，這季交給我！"
+    ],
+    "declined": [
+      "好吧，下次再說。",
+      "沒事沒事，我再等等。"
+    ],
+    "settled": {
+      "practice": "{name}在{scene}練了一季{skill}，手藝有長進。",
+      "pair": "{name}與{partner}在{scene}切磋{skill}，兩人都有收穫，交情也更好了。",
+      "visit": "{name}登門拜訪{partner}，兩人聊得投緣。",
+      "rest": "{name}好好休養了一季，精神恢復了不少。"
+    }
+  },
+  "visitReplies": {
+    "male": [
+      "{general}兄遠道而來，快請進，正好聊聊！",
+      "{general}來得巧，我剛泡好茶，坐下慢慢說。"
+    ],
+    "female": [
+      "{general}來啦？快進來坐，我正想找人說說話。",
+      "難得{general}肯來看我，今天陪我多聊一會兒吧。"
+    ]
+  }
+}

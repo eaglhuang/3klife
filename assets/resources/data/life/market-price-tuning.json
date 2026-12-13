@@ -1,0 +1,17 @@
+{
+  "schema": "market-price-tuning.v1",
+  "provisional": true,
+  "_comment": "生活經濟市場物價的季節事件與 AI 買賣權重（全部暫定，待 PM 裁決）。基礎價、季節係數、供需參考、上下限見 seasonal-price-drift.provisional.json。季序 season%4：0 春、1 夏、2 秋、3 冬。",
+  "seasonEvents": [
+    { "id": "spring_thaw", "season": 0, "chance": 0.3, "multiplier": 0.97 },
+    { "id": "summer_drought", "season": 1, "chance": 0.2, "multiplier": 1.05 },
+    { "id": "autumn_harvest", "season": 2, "chance": 0.5, "multiplier": 0.93 },
+    { "id": "winter_storm", "season": 3, "chance": 0.25, "multiplier": 1.07 }
+  ],
+  "eventMultiplierBounds": {
+    "min": 0.9,
+    "max": 1.1
+  },
+  "aiPartyPrefixes": ["npc:"],
+  "aiTradeWeight": 1.0
+}

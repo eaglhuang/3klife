@@ -25,7 +25,7 @@ export function createWeatherEnumSuite(): TestSuite {
         assert.equals(Weather.Night, normalizeWeather('night'));
     });
 
-    suite.test('已移除的 snow / sandstorm 依既有暫定轉成雨天 / 大風', () => {
+    suite.test('舊字串 snow / sandstorm 依既有暫定轉成雨天 / 大風', () => {
         assert.equals(Weather.Rain, normalizeWeather('snow'));
         assert.equals(Weather.Windy, normalizeWeather('sandstorm'));
     });
@@ -36,9 +36,12 @@ export function createWeatherEnumSuite(): TestSuite {
         assert.equals(null, normalizeWeather(3));
     });
 
-    suite.test('enum 恰為六種', () => {
-        assert.equals(6, Object.values(Weather).length);
+    suite.test('enum 為規格六種加視覺用的 SNOW／SANDSTORM（PROG-2-10461）', () => {
+        assert.equals(8, Object.values(Weather).length);
+        assert.equals(Weather.Snow, normalizeWeather('SNOW'));
+        assert.equals(Weather.Sandstorm, normalizeWeather('SANDSTORM'));
     });
+
 
     return suite;
 }

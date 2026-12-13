@@ -1,5 +1,5 @@
 // PROG-2-9412：戰場 Spine 單位受擊閃白。
-// 以引擎內建 builtin-spine 為底，多一個 u_flash.x（0～1）把像素顏色往純白混，保留原本透明度，
+// 以引擎內建 builtin-spine 為底，多一個頂點閃白強度 v_flash（0～1，取自頂點 z）把像素顏色往純白混，保留原本透明度，
 // 所以閃出來是「剪影形狀的白光」，不會因為陣營色或相乘染色變成整片紅。
 // 單位骨架使用非預乘透明（premultipliedAlpha = false），白色直接混 vec3(1)。
 CCEffect %{
@@ -20,7 +20,6 @@ CCEffect %{
         cullMode: none
       properties:
         alphaThreshold: { value: 0.5 }
-        u_flash: { value: [0, 0, 0, 0] }
 }%
 
 CCProgram sprite-vs %{
@@ -36,6 +35,7 @@ CCProgram sprite-vs %{
 
   out vec4 v_light;
   out vec2 uv0;
+  out float v_flash;
 
   #if TWO_COLORED
     in vec4 a_color2;
@@ -52,6 +52,14 @@ CCProgram sprite-vs %{
     pos = cc_matViewProj * pos;
 
     uv0 = a_texCoord;
+
+    // PROG-2-10492: hit-flash strength (0..1) rides in vertex world z (Skeleton.enableBatch),
+    // so every skeleton can share one batched material. z is harmless: depth test is off.
+    #if USE_LOCAL
+      v_flash = 0.0;
+    #else
+      v_flash = a_position.z;
+    #endif
 
     v_light = a_color;
     #if TWO_COLORED
@@ -71,12 +79,9 @@ CCProgram sprite-fs %{
     in vec4 v_dark;
   #endif
   in vec2 uv0;
+  in float v_flash;
   #pragma builtin(local)
   layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
-
-  uniform HitFlash {
-    vec4 u_flash;
-  };
 
   vec4 frag () {
 
@@ -92,7 +97,7 @@ CCProgram sprite-fs %{
       o *= v_light;
     #endif
 
-    o.rgb = mix(o.rgb, vec3(1.0), clamp(u_flash.x, 0.0, 1.0));
+    o.rgb = mix(o.rgb, vec3(1.0), clamp(v_flash, 0.0, 1.0));
 
     ALPHA_TEST(o);
     return o;

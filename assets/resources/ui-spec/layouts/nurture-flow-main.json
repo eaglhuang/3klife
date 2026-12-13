@@ -122,6 +122,34 @@
           },
           {
             "type": "button",
+            "name": "BtnKaimeng",
+            "id": "btnKaimeng",
+            "active": false,
+            "widget": {
+              "top": 16,
+              "right": 430
+            },
+            "width": 150,
+            "height": 48,
+            "skinSlot": "nurture.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnKaimengLabel",
+                "id": "kaimengEntryLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "開蒙禮",
+                "styleSlot": "nurture.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
             "name": "BtnCloseFlow",
             "id": "btnCloseFlow",
             "widget": {

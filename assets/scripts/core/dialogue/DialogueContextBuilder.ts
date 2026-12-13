@@ -11,7 +11,10 @@
  *
  * Unity 對照：像一個 RequestFactory.Build(ctx)，回傳 Result<Request, Missing[]>。
  */
-import type { NpcDialogueRequest } from '../services/NpcDialogueService';
+import type { NpcDialogueLocale, NpcDialogueRequest } from '../services/NpcDialogueService';
+import { selfOf, voiceAgeGroupOf, voiceGenderOf, type VoiceAgeGroup, type VoiceProfile } from '../mind/SpeakerVoice';
+import { dialogueCacheKeyOf, maxCharsBucketOf } from '../../shared/dialogue/DialogueKey';
+import type { GeneralPersonalityType } from '../models/GeneralUnit';
 
 export const DIALOGUE_MOOD_RULES_JSON = 'data/dialogue-mood-rules';
 
@@ -143,6 +146,8 @@ export type DialogueTarget = { kind: 'player' } | { kind: 'general'; id: string;
 /** 遊戲狀態來源（由 GameSession 轉接；測試用替身）。回 undefined 代表「查不到」，會被當成缺欄位。 */
 export interface DialogueStateSource {
     personalityOf(generalId: string): string | undefined;
+    /** 說話者的性別／年齡（名冊欄位）；沒提供或查不到視為男成年。性別年齡會進 prompt 與快取鍵，讓女將／少年／老者不共用台詞 */
+    voiceOf?(generalId: string): Pick<VoiceProfile, 'gender' | 'age'> | undefined;
     mindMoodOf(generalId: string): string | undefined;
     /** 說話者對對象的好感度（−100～100） */
     friendshipOf(generalId: string, target: DialogueTarget): number | undefined;
@@ -163,6 +168,8 @@ export interface DialogueBuildInput {
     witnessRecipientId?: string;
     maxChars?: number;
     saveId?: string;
+    /** 台詞語系；省略＝中台預設（zh-TW）。語系不同的台詞不共用快取（PROG-2-11661） */
+    locale?: NpcDialogueLocale;
 }
 
 export interface DialogueBuildOk {
@@ -176,10 +183,11 @@ export interface DialogueBuildOk {
 export interface DialogueBuildFail { ok: false; missing: string[]; invalid: string[] }
 export type DialogueBuildResult = DialogueBuildOk | DialogueBuildFail;
 
-export function dialogueCacheKey(r: { generalId: string; contextKey: string; eventId?: string; mood: string; relationBucket: number; worldPhase: string; scene: string; interactionType: string; target: DialogueTarget }): string {
-    const t = r.target.kind === 'general' ? `g:${r.target.id}` : 'player';
-    return [r.generalId, r.contextKey, r.eventId ?? '', r.mood, r.relationBucket, r.worldPhase, r.scene, r.interactionType, t].join('|');
-}
+/**
+ * 送往中台的年齡收成年齡段的代表值（SRV-04 第 4 章第 4 點）：LLM 只看得到年齡段，
+ * 快取鍵才不會因 29 歲與 31 歲分成兩把（PROG-2-11661）。
+ */
+export const DIALOGUE_AGE_REPRESENTATIVE: Readonly<Record<VoiceAgeGroup, number>> = { CHILD: 12, ADULT: 30, ELDER: 65 };
 
 export function buildDialogueRequest(input: DialogueBuildInput, source: DialogueStateSource, rules: DialogueRulesConfig | null): DialogueBuildResult {
     const missing: string[] = [];
@@ -221,6 +229,8 @@ export function buildDialogueRequest(input: DialogueBuildInput, source: Dialogue
         mindMood: mind as MindMoodName, bucket, contextKey: input.contextKey, witness,
         recentActionId: source.recentActionOf(input.generalId, target, rules.recentEvents.withinSeasons),
     }, rules);
+    const voice = source.voiceOf?.(input.generalId);
+    const selfPronoun = selfOf({ gender: voice?.gender, age: voice?.age, type: personality as GeneralPersonalityType });
     const interaction: Record<string, unknown> = { type: def.interactionType, targetKind: target.kind };
     if (input.eventId) interaction.eventId = input.eventId;
     if (target.kind === 'general') { interaction.targetId = target.id; if (target.name) interaction.targetName = target.name; }
@@ -230,17 +240,22 @@ export function buildDialogueRequest(input: DialogueBuildInput, source: Dialogue
         contextKey: input.contextKey,
         selectedKeywordKeys: input.keywordKeys ?? [],
         speechContextMode: scene === 'battlefield' ? 'encounter_speech' : 'life_chat',
-        maxChars: input.maxChars ?? 80,
+        maxChars: maxCharsBucketOf(input.maxChars ?? 80),
+        ...(input.locale ? { locale: input.locale } : {}),
         ...(input.saveId ? { saveId: input.saveId } : {}),
         schemaVersion: 2,
         personality: personality as string,
+        gender: voiceGenderOf(voice?.gender),
+        age: DIALOGUE_AGE_REPRESENTATIVE[voiceAgeGroupOf(voice?.age)],
+        selfPronoun,
         mood,
         relationBucket: bucket,
         worldPhase: phase,
         scene,
         interaction,
     };
-    const cacheKey = dialogueCacheKey({ generalId: input.generalId, contextKey: input.contextKey, eventId: input.eventId, mood, relationBucket: bucket, worldPhase: phase, scene, interactionType: def.interactionType, target });
+    // 快取鍵直接從請求本體推導：送進中台（LLM）的每個欄位都在鍵裡（SRV-04 第 3 章，PROG-2-11661）
+    const cacheKey = dialogueCacheKeyOf(request);
     return { ok: true, request, cacheKey, mood, relationBucket: bucket };
 }
 

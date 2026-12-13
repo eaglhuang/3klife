@@ -14,6 +14,7 @@ import { GACHA_TEN_NOTE_NODE, gachaApiView, gachaHeroIdOf } from '../assets/scri
 import { syncMainPoolCosts } from '../assets/scripts/core/gacha/GachaButtonRules';
 import { GACHA_NODES, GACHA_POOLS } from '../assets/scripts/ui/core/GachaScreenNodes';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const UI_SPEC = path.join(__dirname, '..', 'assets/resources/ui-spec');
 const WALLET: GachaWalletDto = { gems: 1280, gold: 1, tickets: 1, bronze: 1, oracle: 0, mentorTickets: 1, scorePoints: 0 };
 const NAMES: Record<string, string> = { 'zhao-yun': '趙雲', 'lu-bu': '呂布', 'guan-yu': '關羽', 'da-qiao': '大喬', 'zhuge-liang': '諸葛亮' };
@@ -100,19 +101,19 @@ export function createGachaBannerConsistencySuite(): TestSuite {
     });
 
     suite.test('回歸：寫字走 setGachaTexts（外框改寫到內部 Label），立繪與名字共用 gachaHeroIdOf', () => {
-        const lobby = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.contains(lobby, 'setGachaTexts(binder, view.texts)');
         assert.contains(lobby, 'gachaHeroIdOf(pool, dto)');
     });
 
-    suite.test('紅顏池改靈玉計價後，說明文字不再寫「召喚券」，與單抽／十連實際扣款一致', () => {
+    suite.test('紅顏池用召喚券計價（12/08 裁決）：價格與說明文字與主畫面資料一致，不被改寫成靈玉', () => {
         const base = { key: 'legendary', poolId: 'support-pool', theme: 'sakura', name: '紅顏召喚', sub: '', badge: '', series: '', brief: '女將專屬池，使用召喚券\n抽得女將入名冊', currencies: ['tickets'], singleCost: 1, tenCost: 10, pityLabel: 'SSR 保底進度' };
-        const cfg = { poolId: 'support-pool', poolType: 'heroine', currencyType: 'gem', singlePullCost: 160 };
+        const cfg = { poolId: 'support-pool', poolType: 'heroine', currencyType: 'ticket', singlePullCost: 1 };
         const [pool] = syncMainPoolCosts([base] as never, [cfg] as never);
-        assert.equals('gems', pool.currencies.join(','));
-        assert.equals(1600, pool.tenCost);
-        assert.contains(pool.brief, '使用靈玉');
-        assert.notContains(pool.brief, '召喚券');
+        assert.equals('tickets', pool.currencies.join(','));
+        assert.equals(1, pool.singleCost);
+        assert.equals(10, pool.tenCost);
+        assert.contains(pool.brief, '使用召喚券');
     });
 
     suite.test('十連鈕下方小字取程式保底（第 N 抽必出 SSR；有獎池資料的池取最近的硬保底），黃金／召喚券快捷只在名將池顯示', () => {
