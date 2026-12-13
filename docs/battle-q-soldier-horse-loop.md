@@ -21,4 +21,4 @@
 ## 未做（見結果檔「需 Sonnet 判斷」）
 - UnitRenderer 尚未呼叫 `planHorseRider`；雙骨架同步與騎手 attach 方案未定。
 - 真實 bundle manifest 不在本 repo，馬條目欄位只用假 manifest 測。
-- 快取釋放：`QBundleLoader.clear()` 既有；單一路徑釋放未實作。
+- 快取釋放：`QBundleLoader.clear()` 既有（整包釋放）；`shared/QAssetLedger.ts` 提供引用計數＋作用域釋放（純邏輯，已測）；尚未接進 QBundleLoader（需 cc 端 decRef，標 REVIEW）。
