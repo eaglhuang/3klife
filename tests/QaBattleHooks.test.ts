@@ -166,7 +166,8 @@ export function createQaBattleHooksSuite(): TestSuite {
     suite.test('原始碼契約：結算彈窗接盟軍行、listUnits 有 laneNo、spawn 掛鉤接到控制器', () => {
         const bridge = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
         assert.contains(bridge, 'formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate)');
-        assert.contains(bridge, 'this.ctx.resultPopup?.appendDetails?.([allyAidSettleLine])');
+        // 盟軍行必須同步進 details（結算窗在 recordBattle 前就開，非同步 appendDetails 會被蓋掉）
+        assert.contains(bridge, 'details.push(allyAidSettleLine)');
         const scene = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
         assert.contains(scene, 'laneNo: (u.lane ?? -1) + 1');
         assert.contains(scene, 'this.ctrl?.qaSpawnGeneralUnit(general)');

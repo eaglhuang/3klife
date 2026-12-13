@@ -2449,16 +2449,14 @@ export class BattleUIBridge {
     // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
     const allyRef = this.ctx.ctrl?.getAllyAidRef();
     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
-    let allyAidSettleLine: string | null = null;
+    // 必須同步放進 details：結算窗在 recordBattle 之前就會開，之後才 appendDetails 會被開窗時的 details 蓋掉（QA 12/13 項2）
     if (allyRef && this.ctx.ctrl) {
       const allySettled = services().session.settleAllyAidFromBattle(allyRef, this.ctx.ctrl.getAllyAidReport(), result === 'player-win' ? 'win' : 'lose');
-      allyAidSettleLine = formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate);
+      const allyAidSettleLine = formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate);
+      this.appendLog(allyAidSettleLine);
+      details.push(allyAidSettleLine);
     }
     void services().session.recordBattle([pgId], result, battleOptions).then((settlement) => {
-      if (allyAidSettleLine) {
-        this.appendLog(allyAidSettleLine);
-        this.ctx.resultPopup?.appendDetails?.([allyAidSettleLine]);
-      }
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));
       for (const line of captureLines) this.appendLog(line);
