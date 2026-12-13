@@ -33,5 +33,21 @@ export function createSeasonShowCityCaptureSuite(): TestSuite {
         assert.equals(null, t2.take('d_s1'));
     });
 
+    suite.test('defection 叛變也算易主：取 actorIds 前兩位，tracker 只派送一次（PROG-2-12277）', () => {
+        const d = { event: { id: 'gen:1:defection:0', kind: 'defection', cityId: 'wan', actorIds: ['liubiao', 'yuan'] }, grade: 'B', ruleId: 'season-event-gen' } as unknown as GradedEvent;
+        const c = captureOf(d)!;
+        assert.equals('wan', c.cityId);
+        assert.equals('liubiao', c.attackerId);
+        assert.equals('yuan', c.defenderId);
+        assert.equals(null, captureOf({ event: { id: 'y', kind: 'defection', actorIds: ['a', 'b'] }, grade: 'B', ruleId: 'r' } as unknown as GradedEvent));
+        assert.equals(null, captureOf({ event: { id: 'z', kind: 'alliance', cityId: 'wan', actorIds: ['a', 'b'] }, grade: 'B', ruleId: 'r' } as unknown as GradedEvent));
+        const m = new Map<string, GradedEvent>(evs);
+        m.set(d.event.id, d);
+        const t = createCaptureTracker(m);
+        assert.equals('wan', t.take(d.event.id)!.cityId);
+        assert.equals(null, t.take(d.event.id));
+        assert.equals(1, t.takeRest().length); // 剩下 demo 的 d_s1
+    });
+
     return suite;
 }

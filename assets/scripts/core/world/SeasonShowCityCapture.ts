@@ -7,6 +7,10 @@ import type { GradedEvent } from './SeasonShowTypes';
 
 /** 城池易主事件的 kind（見 SeasonShowDemoData／SeasonShowStage 的 city_captured） */
 export const CITY_CAPTURED_KIND = 'city_captured';
+/** 叛變事件的 kind（SeasonEventGenerator）：城倒向鄰國，actorIds 同樣是 [新持有者, 舊持有者]，一樣換城標顏色（PROG-2-12277） */
+export const CITY_DEFECTION_KIND = 'defection';
+
+const isOwnerChangeKind = (kind: string): boolean => kind === CITY_CAPTURED_KIND || kind === CITY_DEFECTION_KIND;
 
 export interface CityCapture {
     readonly eventId: string;
@@ -18,7 +22,7 @@ export interface CityCapture {
 }
 
 export function captureOf(g: GradedEvent): CityCapture | null {
-    if (g.event.kind !== CITY_CAPTURED_KIND || !g.event.cityId) return null;
+    if (!isOwnerChangeKind(g.event.kind) || !g.event.cityId) return null;
     const a = g.event.actorIds ?? [];
     return { eventId: g.event.id, cityId: g.event.cityId, attackerId: a[0] ?? null, defenderId: a[1] ?? null };
 }
