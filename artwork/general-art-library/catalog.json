@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-13",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -13830,14 +13830,14 @@
             "version": "0004",
             "file": "standing/zhao_e__趙娥__standing_0004.png",
             "status": "review-pending",
-            "sha256": "66ECA3CD9003074B93861C86ABDECFCA0E7CD798EB89DA645049F657CC5E7619",
+            "sha256": "4EAEA808741D55B29A644DB7676E57739B0CFE8A80FCDD8AD3D38F5A68471E66",
             "canvas": "1024x1536 RGBA",
             "source": "standing/zhao_e__趙娥__standing_0003.png",
             "method": "Image generation using the integrated standing and approved avatar as identity references.",
             "palette": "red-brown, charcoal, ivory and restrained gold",
             "weapon": "single-edged dao",
-            "qc": "Transparent RGBA; full body and weapon visible; head centered; weapon axis checked on 250px thumbnail; no check line in final.",
-            "note": "Review candidate only; activeVersion remains 0003 pending PM review."
+            "qc": "Transparent RGBA; full body and dao visible; head centered; naturally rounded bust and defined waist; metal, leather and cloth layers read clearly at 125-500px; weapon axis checked; no inspection line in final.",
+            "note": "Review candidate refined for fuller supported chest armor, clearer waist and material separation; activeVersion remains 0003 pending PM review."
           }
         ],
         "activeVersion": "0003"
@@ -13885,12 +13885,17 @@
             "version": "0005",
             "file": "avatars/zhao_e__趙娥__avatar_0005.png",
             "status": "review-pending",
-            "sha256": "B2E5CDDD99D60B4ED8139884EBA355E3F85FD09C82E0DD035321E3B76DD9B980",
+            "sha256": "78356FA8275B448DD608EA27C50655C54EE20350DCCE511EB6E60D93C52DBCDE",
             "canvas": "350x350 RGBA",
             "sourceStanding": "standing/zhao_e__趙娥__standing_0004.png",
-            "cropBox": [302, 0, 722, 420],
-            "method": "Direct geometric crop only; no redraw.",
-            "note": "Crop from the same standing candidate; face, updo and braid styling remain consistent; head centered. Pending PM review."
+            "cropBox": [
+              258,
+              0,
+              766,
+              380
+            ],
+            "method": "Geometric crop from updated standing_0004; no redraw; transparent padding below the shoulder line.",
+            "note": "Face and head remain horizontally centered; head outline occupies about 70-75% of the square; art stops at the shoulder line and excludes the chest front. Pending PM review."
           }
         ],
         "activeVersion": "0003"
@@ -13967,14 +13972,14 @@
             "version": "0005",
             "file": "battle/zhao_e__趙娥__battle_0005.png",
             "status": "review-pending",
-            "sha256": "C646829757661ECFE100165BAEA79BC0772E67714E22A7BB747598E585F7B644",
+            "sha256": "38ED03E83B0192FAFF3487F586C6AB10694C0A71274AFCD7A2A9F9FCE9D583F0",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "dao",
             "poseLabel": "low grounded diagonal slash",
             "gaze": "focused, slightly off-camera",
             "sourceStanding": "standing/zhao_e__趙娥__standing_0004.png",
-            "qc": "Transparent RGBA; full body, grip and weapon readable; weapon axis checked on 250px thumbnail; no check line in final.",
-            "note": "Review candidate only; face, hair and costume matched to standing_0004; activeVersion remains 0004 pending PM review."
+            "qc": "Transparent RGBA; full body, grip and complete dao visible with margin; rounded chest armor and defined waist match standing; weapon axis checked; no check line in final.",
+            "note": "Review candidate refined from battle_0005 with standing_0004 as identity/body-fit guide; activeVersion remains 0004 pending PM review."
           }
         ]
       },
@@ -13999,12 +14004,17 @@
             "version": "0002",
             "file": "bust/zhao_e__趙娥__bust_0002.png",
             "status": "review-pending",
-            "sha256": "CAE184C8BCED3CABE4C5F3F662C0A66351032A467961004ABC6564C96641E525",
+            "sha256": "AD22C554DCF16E1F5E3ACF2BD4CFEDFCFEE8EB673BDA40ED1BAEA595628B2ED8",
             "canvas": "1024x1024 RGBA",
             "sourceStanding": "standing/zhao_e__趙娥__standing_0004.png",
-            "cropBox": [252, 0, 520, 520],
-            "method": "Direct geometric crop; no redraw.",
-            "note": "Crop from the same standing candidate through the complete chest line; excludes waist and thighs; head remains horizontally centered. Pending PM review."
+            "cropBox": [
+              262,
+              0,
+              500,
+              500
+            ],
+            "method": "Direct geometric crop from updated standing_0004; no redraw.",
+            "note": "Crop ends at the complete chest baseline, excludes waist and thighs, and keeps the head horizontally centered. Pending PM review."
           }
         ],
         "activeVersion": "0001",
