@@ -473,6 +473,11 @@ export interface PlayerSaveSnapshot {
     funState?: FunState;
     /** 桃園結義盟約與割袍斷義（PROG-2-10207）；空狀態不寫，舊檔缺值讀回為空 */
     swornPacts?: SwornState;
+    /**
+     * B 級命令待上傳佇列（PROG-2-11662，doc_spec_1609 §2）：跟存檔同一次寫入，狀態與命令不會一個有一個沒有。
+     * 內容由 core/api/outbox 的 CommandOutbox 驗證與還原；這裡原樣保留。玩法程式讀到的快照不帶此欄（OutboxSaveStore 會拿掉）。
+     */
+    commandOutbox?: unknown;
     /** 血統成長事件（PROG-2-10059）：已觸發紀錄與待決佇列；舊存檔缺欄位視為空 */
     bloodlineGrowthEvents?: BloodlineGrowthSave;
     /** 史境天下風雲榜年度指標與歷年排名（PROG-2-9601 PR2） */
@@ -810,6 +815,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         roster: snapshot.roster,
         ...(snapshot.breedingBirthRecords !== undefined ? { breedingBirthRecords: normalizeBreedingBirthRecords(snapshot.breedingBirthRecords) } : {}),
         ...(snapshot.swornPacts !== undefined && !isEmptySwornState(normalizeSwornState(snapshot.swornPacts)) ? { swornPacts: normalizeSwornState(snapshot.swornPacts) } : {}),
+        ...(snapshot.commandOutbox !== undefined && snapshot.commandOutbox !== null && typeof snapshot.commandOutbox === 'object' ? { commandOutbox: snapshot.commandOutbox } : {}),
         ...(snapshot.funState !== undefined && !isEmptyFunState(normalizeFunState(snapshot.funState)) ? { funState: normalizeFunState(snapshot.funState) } : {}),
         ...(isEmptyChildLedger(normalizeChildLedger(snapshot.bloodlineChildLedger)) ? {} : { bloodlineChildLedger: normalizeChildLedger(snapshot.bloodlineChildLedger) }),
         ...(isEmptyBloodlineGrowth(normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state, normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending) ? {} : { bloodlineGrowthEvents: { records: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state.records, pending: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending } }),

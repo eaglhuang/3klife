@@ -47,6 +47,11 @@ export interface CommandRecord {
     clientTime: number;
     /** 本機結果摘要，伺服器比對用；不作為真偽依據 */
     localResultHash?: string;
+    /**
+     * outbox 合併壓縮後才有（doc_spec_1609 §2）：本筆代表 fromSeq～seq 共 count 筆同類命令，
+     * 冪等鍵範圍是 firstIdemKey～idemKey。只會合併沒有亂數、可交換順序的命令。
+     */
+    merged?: { fromSeq: number; firstIdemKey: string; count: number };
 }
 
 /** POST /api/v1/commands 請求（每批最多 200 筆） */
