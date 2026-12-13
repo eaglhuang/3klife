@@ -153,6 +153,12 @@ export class WorldMapEntry {
         return true;
     }
 
+    /** 示範用：先把城池歸屬設成指定勢力（沒有大廳勢力圖時，失城易主才知道「從誰手上」）。 */
+    seedCityOwner(cityId: string, nationId: string): void {
+        this._cityForced = { ...this._cityForced, [cityId]: nationId };
+        this._applyMarks();
+    }
+
     private _applyMarks(): void {
         if (!this._panel) return;
         // 州色 → 持有勢力 id（州歸屬來自大廳勢力圖），再疊上逐城飛地（world-city-owner.v1.json）與季末易主

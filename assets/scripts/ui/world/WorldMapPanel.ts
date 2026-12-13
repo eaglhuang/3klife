@@ -661,5 +661,10 @@ installWorldMapQaHook(() => WorldMapPanel.mountOnCanvas());
  */
 installSeasonShowDemoHook(() => {
     const canvas = find('Canvas');
-    return canvas ? new WorldMapEntry(canvas).open() : null;
+    if (!canvas) return null;
+    const entry = new WorldMapEntry(canvas);
+    const panel = entry.open();
+    // 示範沒有大廳勢力圖：許昌原屬曹魏，失城改劉備才有「魏→蜀」（PROG-2-12285）
+    if (panel) entry.seedCityOwner('xuchang', 'wei');
+    return panel;
 });
