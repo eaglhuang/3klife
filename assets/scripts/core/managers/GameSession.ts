@@ -1861,6 +1861,8 @@ export class GameSession implements AcademyRecordPort {
             graduationRating: applied.grade,
             graduatedSeason: this._clock.state.totalSeasonsElapsed,
             // 師恩存武將身上（道場傳承資料），結業清學府紀錄後仍在
+            // 傳承到的因子（結算已併進 settled.general）；stamped 以 applied.general 為底，不補子嗣身上就沒有
+            ...(settled?.general.academyGraduationFactors ? { academyGraduationFactors: settled.general.academyGraduationFactors } : {}),
             ...(settled?.snapshot.factorGenerations ? { academyFactorGenerations: settled.snapshot.factorGenerations } : {}),
             ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
         } as GeneralConfig;

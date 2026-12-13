@@ -7,7 +7,7 @@
  *   2. 評級：academyRatingScore／academyGradeOf（吃祈禱後五維，含期中未達標扣分）
  *   3. 師恩：computeMentorGratitude（各教官羈絆 → 師恩等級與道場傳承加成）
  *   4. 因子：applyAcademyGraduation（五維、戰法、特質、因子寫回武將）；
- *      若呼叫端給了父母因子資料，另算 inheritAcademyFactors 的傳承結果（只回報，不寫進武將）
+ *      若呼叫端給了父母因子資料，另算 inheritAcademyFactors 的傳承結果，並把傳到的因子寫回子嗣的結業因子
  *
  * 不改既有函式簽名；輸入的武將與快照不會被改動；同輸入同輸出。
  * 重入保護：同學年祈禱已領過（含引擎第 36 回合末已先祈禱）不重領，祈禱前後數字改讀快照已記錄的結果；
@@ -36,6 +36,7 @@ import {
 } from './AcademyMentorGratitude';
 import {
     inheritAcademyFactors,
+    mergeInheritedFactors,
     type AcademyFactorInheritanceResult,
     type AcademyFactorInheritanceSource,
 } from './AcademyFactorInheritance';
@@ -245,7 +246,7 @@ export function settleAcademyGraduation(
     const graduationTitleId = graduationTitleIdOf(grade, snapshot.academyId);
     // 師恩：同樣寫進武將（結業清學府紀錄後仍在）；重入時沿用武將身上既有的師恩
     const teacherGratitude = pickTeacherGratitude(mentorState.entries) ?? readTeacherGratitude(general.academyTeacherGratitude);
-    const resultGeneral: GeneralConfig = {
+    const baseGeneral: GeneralConfig = {
         ...graduation.general,
         ...(graduationTitleId ? { academyGraduationTitleId: graduationTitleId } : {}),
         ...(teacherGratitude ? { academyTeacherGratitude: teacherGratitude } : {}),
@@ -265,6 +266,11 @@ export function settleAcademyGraduation(
             passBonusPct: applyOriginTalent(finalSnapshot.stats, finalSnapshot.childOrigin).perks.factorPassPctBonus,
         })
         : null;
+
+    // 傳承到的因子寫回子嗣（先前只放在 factors.inherited 給畫面看，子嗣身上沒有，第三代也就接不下去）
+    const resultGeneral: GeneralConfig = inherited && inherited.granted.length > 0
+        ? { ...baseGeneral, academyGraduationFactors: mergeInheritedFactors(baseGeneral.academyGraduationFactors, inherited.granted) }
+        : baseGeneral;
 
     // 世代：父母世代表 +1 當子嗣世代，寫進快照（重開後第三代加成才會觸發）；只算直系來源
     const generation = input.inheritance && inherited
