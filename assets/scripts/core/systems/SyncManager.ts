@@ -542,7 +542,7 @@ export class SyncManager {
 
     // ========== DC-5-0002: Delta 同步模式 ==========
 
-    /** delta patch 佇列（最多 10 筆，超過觸發全量同步）*/
+    /** delta patch 佇列（最多 10 筆，超過收成一筆，網路恢復時全量同步）*/
     private deltaPatchQueue: unknown[] = [];
     private readonly DELTA_QUEUE_MAX = 10;
 
@@ -760,11 +760,16 @@ export class SyncManager {
         }
     }
 
+    /**
+     * 超過上限時不再清空（PROG-2-11662）：把整段收成一筆「最早的基準 → 最新的存檔」，
+     * 佇列仍非空，網路恢復時照樣觸發全量同步，不會因清空而漏送。
+     */
     private _enqueueDeltaPatch(base: object, current: object): void {
         this.deltaPatchQueue.push({ base, current, ts: Date.now() });
         if (this.deltaPatchQueue.length > this.DELTA_QUEUE_MAX) {
-            UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta queue full (>10) - will trigger full sync on next online');
-            this.deltaPatchQueue = [];
+            const first = this.deltaPatchQueue[0] as { base: object };
+            UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta queue full (>10) - collapsed to one entry; full sync on next online');
+            this.deltaPatchQueue = [{ base: first.base, current, ts: Date.now() }];
         }
     }
 

@@ -48,7 +48,7 @@ export interface LocalApiAdapterOptions {
     maintenance?: () => boolean;
     /**
      * B 級命令成功後交出一筆命令紀錄（doc_spec_1617 §3；PROG-2-11663）。
-     * 持久化 outbox 由 PROG-2-11662 接；不給就不產生紀錄（伺服器端的 PlayerAuthority 不給）。
+     * 持久化 outbox 見 core/api/outbox（PROG-2-11662）；不給就不產生紀錄（伺服器端的 PlayerAuthority 不給）。
      */
     onCommandRecord?: (record: CommandRecord) => void;
     /** 目前配表版本，填進 CommandRecord.configVer；不給時填 'unknown' */
@@ -218,6 +218,11 @@ export class LocalApiAdapter implements IApiClient {
         return ok;
     }
 
+    /** 讀檔還原 outbox 後呼叫：下一筆紀錄序號接在 lastSeq 之後（只往前，不倒退；PROG-2-11662） */
+    public syncRecordSeq(lastSeq: number): void {
+        if (Number.isInteger(lastSeq) && lastSeq > this._recordSeq) this._recordSeq = lastSeq;
+    }
+
     /** B 級命令成功（且不是冪等重送）才產生紀錄；A、C 級與查詢不產生 */
     private _emitRecord(req: ApiRequest, args: Record<string, unknown>, outcome: HandlerOutcome, nowMs: number): void {
         if (!this._onRecord || !req.idemKey) return;
@@ -233,7 +238,7 @@ export class LocalApiAdapter implements IApiClient {
             clientTime: nowMs,
             ...(outcome.seedRef ? { seedRef: outcome.seedRef } : {}),
         };
-        try { this._onRecord(record); } catch { /* outbox 壞掉不影響命令結果；PROG-2-11662 負責重試 */ }
+        try { this._onRecord(record); } catch { /* outbox 壞掉不影響命令結果 */ }
     }
 
     private _publish(e: ApiEvent): void {
