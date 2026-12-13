@@ -78,8 +78,8 @@ import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
-import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
-import { DEFAULT_Q_WIRE_SETTINGS, parseQWireSettings, qGeneralSpineConfig, type QWireSettings } from '../shared/QGeneralWiring';
+import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopQSoldierId, troopSpineConfig, type UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { DEFAULT_Q_WIRE_SETTINGS, parseQWireSettings, qGeneralSpineConfig, qSoldierSpineConfig, type QWireSettings } from '../shared/QGeneralWiring';
 import { QBundleLoader } from './QBundleLoader';
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
@@ -1549,7 +1549,7 @@ export class UnitRenderer extends Component {
         const isGeneral = this.isGeneralAvatarUnit(unit);
         const general = isGeneral ? this.latestState?.getGeneral(unit.faction) : null;
         const config = isGeneral ? (general ? this.generalSpine(general, unit.faction) : null)
-          : this.troopConfigCache.get(unit.type, unit.faction === Faction.Enemy, unit.tallyTemplateId, this.spineUnits.failedCount(), this.hasSpineFailed);
+          : this.troopSpine(unit);
         // 主將沒有 Spine（或素材載不起來）：改畫立繪站牌，站位與 Spine 主將相同；站牌也載不到才留 3D 棋子（issue #2238）
         if (isGeneral && general && needsStandeeFallback(config?.path, path => this.spineUnits.hasFailed(path))) {
           this.spineUnits.remove(unitId);
@@ -3330,6 +3330,21 @@ export class UnitRenderer extends Component {
     const legacy = generalSpineConfig(general.id, general.templateId, tier, path => this.spineUnits.hasFailed(path));
     if (!this.qWire.qGeneralEnabled) return legacy;
     const q = qGeneralSpineConfig(QBundleLoader.shared.registry, this.qWire, general.id, legacy, tier, path => this.spineUnits.hasFailed(path));
+    return q.ok ? q.config : legacy;
+  }
+
+  /**
+   * 小兵隊伍（troop 路徑）的骨架設定：旗標關閉或 Q 條目不可用時與改動前完全相同（舊 troopConfigCache）。
+   * 騎兵（type=cavalry）是騎乘一體包，接線時給 ridingTier=1；步兵給 0（騎乘包會被 ride_tier_mismatch 擋下）。
+   */
+  private troopSpine(unit: TroopUnit): UnitSpineConfig {
+    const isEnemy = unit.faction === Faction.Enemy;
+    const legacy = this.troopConfigCache.get(unit.type, isEnemy, unit.tallyTemplateId, this.spineUnits.failedCount(), this.hasSpineFailed);
+    this.loadQWire();
+    if (!this.qWire.qGeneralEnabled) return legacy;
+    const id = troopQSoldierId(unit.type, isEnemy, unit.tallyTemplateId);
+    const tier = unit.type === TroopType.Cavalry ? 1 : 0;
+    const q = qSoldierSpineConfig(QBundleLoader.shared.registry, this.qWire, id, legacy, tier, this.hasSpineFailed);
     return q.ok ? q.config : legacy;
   }
 
