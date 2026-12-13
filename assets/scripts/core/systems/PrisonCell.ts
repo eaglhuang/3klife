@@ -56,6 +56,16 @@ export const PRISON_TEXT = {
     releaseDone: '放了{name}，{nation}對我們的印象好了一些。',
     releaseDoneNoNation: '放了{name}，他感激你的寬大。',
     notFound: '找不到這位俘虜。',
+    giftWine: '酒',
+    giftBook: '書',
+    giftClothes: '衣',
+    'giftReply.Loyal': '你還肯送東西來，我記你這份情。',
+    'giftReply.Brave': '痛快！這酒夠味，改天咱們真刀真槍再喝一回。',
+    'giftReply.Wise': '這書我正缺，你倒有心。',
+    'giftReply.Playful': '哈，衣服挺合身，下次再帶點好玩的！',
+    'giftReply.none': '來看我啊，謝啦。',
+    giftNotice: '{name}：{reply}（好感 +{n}）',
+    visitCapped: '{name}：這季你已經來看我好幾回了，下季再來吧。',
 } as const;
 
 const FACTION_NAMES: Readonly<Record<string, string>> = { wei: '魏', shu: '蜀', wu: '吳' };

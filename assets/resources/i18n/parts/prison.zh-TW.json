@@ -25,5 +25,15 @@
   "prison.recruitNoData": "{name}的資料不全，沒辦法談。",
   "prison.releaseDone": "放了{name}，{nation}對我們的印象好了一些。",
   "prison.releaseDoneNoNation": "放了{name}，他感激你的寬大。",
-  "prison.notFound": "找不到這位俘虜。"
+  "prison.notFound": "找不到這位俘虜。",
+  "prison.giftWine": "酒",
+  "prison.giftBook": "書",
+  "prison.giftClothes": "衣",
+  "prison.giftReply.Loyal": "你還肯送東西來，我記你這份情。",
+  "prison.giftReply.Brave": "痛快！這酒夠味，改天咱們真刀真槍再喝一回。",
+  "prison.giftReply.Wise": "這書我正缺，你倒有心。",
+  "prison.giftReply.Playful": "哈，衣服挺合身，下次再帶點好玩的！",
+  "prison.giftReply.none": "來看我啊，謝啦。",
+  "prison.giftNotice": "{name}：{reply}（好感 +{n}）",
+  "prison.visitCapped": "{name}：這季你已經來看我好幾回了，下季再來吧。"
 }

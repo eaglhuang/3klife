@@ -25,5 +25,15 @@
   "prison.recruitNoData": "{name}'s records are incomplete. Talks are not possible.",
   "prison.releaseDone": "Released {name}. {nation} now looks on us a bit better.",
   "prison.releaseDoneNoNation": "Released {name}. He is grateful for your mercy.",
-  "prison.notFound": "This prisoner could not be found."
+  "prison.notFound": "This prisoner could not be found.",
+  "prison.giftWine": "Wine",
+  "prison.giftBook": "Book",
+  "prison.giftClothes": "Clothes",
+  "prison.giftReply.Loyal": "You still bring me things. I won't forget that.",
+  "prison.giftReply.Brave": "Ha! Good wine. Let's settle things face to face next time.",
+  "prison.giftReply.Wise": "I was just short of this book. Thoughtful of you.",
+  "prison.giftReply.Playful": "Nice fit, these clothes. Bring something fun next time!",
+  "prison.giftReply.none": "Oh, you came to see me. Thanks.",
+  "prison.giftNotice": "{name}: {reply} (affection +{n})",
+  "prison.visitCapped": "{name}: You've already come to see me a lot this season. Come back next season."
 }
