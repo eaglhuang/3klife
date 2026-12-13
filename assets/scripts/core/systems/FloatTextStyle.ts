@@ -165,9 +165,10 @@ const FLOAT_STAGGER_STEP_Y = 30;
  * 有效高度 = fontSize * (1 + (peakScale - 1) / 2)；峰值放大只持續約 0.25 秒就回彈到 1，
  * 所以取峰值與 1 倍的中間值。爆擊(78px, 峰值 2 倍)有效高度 117，接閃避(40px)間距約 47 像素。
  */
-const FLOAT_STAGGER_GAP_RATIO = 0.6;
-/** 垂直位移上限（像素，往下為負，絕對值不超過此值）：與舊版 4 格 * 30 相同，再大就會飄出單位頭頂太遠。 */
-const FLOAT_STAGGER_MAX_Y = 160;
+// 總 PM 12/13 裁定：字距至少等於字高（原為 0.6 倍），狀態字連疊時才不會互相蓋住
+const FLOAT_STAGGER_GAP_RATIO = 1.0;
+/** 垂直位移上限（像素，往下為負）：總 PM 12/13 放寬到 340，讓 8 個狀態字（7 格 × 約 46px）能完整排開。 */
+const FLOAT_STAGGER_MAX_Y = 340;
 
 /**
  * 第 index 個（0 起算）連續飄字的位移。index 0 = 不位移。純函式。
