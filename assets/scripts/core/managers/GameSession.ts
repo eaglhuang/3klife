@@ -1864,6 +1864,8 @@ export class GameSession implements AcademyRecordPort {
             // 傳承到的因子（結算已併進 settled.general）；stamped 以 applied.general 為底，不補子嗣身上就沒有
             ...(settled?.general.academyGraduationFactors ? { academyGraduationFactors: settled.general.academyGraduationFactors } : {}),
             ...(settled?.snapshot.factorGenerations ? { academyFactorGenerations: settled.snapshot.factorGenerations } : {}),
+            // 結業稱號（結算依學府與評級查表）：stamped 以 applied.general 為底，不補會整條丟掉，傳承頁讀不到
+            ...(settled?.graduationTitleId ? { academyGraduationTitleId: settled.graduationTitleId } : {}),
             ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
         } as GeneralConfig;
         // 結算後的快照與步驟交呼叫端（畫面逐步演出）；學府紀錄結業後本來就清，不回寫
