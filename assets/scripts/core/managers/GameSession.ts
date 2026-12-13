@@ -1861,7 +1861,11 @@ export class GameSession implements AcademyRecordPort {
             graduationRating: applied.grade,
             graduatedSeason: this._clock.state.totalSeasonsElapsed,
             // 師恩存武將身上（道場傳承資料），結業清學府紀錄後仍在
+            // 傳承到的因子（結算已併進 settled.general）；stamped 以 applied.general 為底，不補子嗣身上就沒有
+            ...(settled?.general.academyGraduationFactors ? { academyGraduationFactors: settled.general.academyGraduationFactors } : {}),
             ...(settled?.snapshot.factorGenerations ? { academyFactorGenerations: settled.snapshot.factorGenerations } : {}),
+            // 結業稱號（結算依學府與評級查表）：stamped 以 applied.general 為底，不補會整條丟掉，傳承頁讀不到
+            ...(settled?.graduationTitleId ? { academyGraduationTitleId: settled.graduationTitleId } : {}),
             ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
         } as GeneralConfig;
         // 結算後的快照與步驟交呼叫端（畫面逐步演出）；學府紀錄結業後本來就清，不回寫
@@ -7863,6 +7867,12 @@ export class GameSession implements AcademyRecordPort {
         this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: lifeMarketSeedOf(this.clanUuid, this._clock.state.currentYear) });
     }
 
+    /** 換季世界事件接收端（SeasonShowCycle；PROG-2-12278）：預設不掛，不改既有行為。換季時呼叫，帶剛結束那一季的絕對季序（第一次換季＝0，春）。 */
+    private _seasonWorldSink: ((ctx: { seasonIndex: number }) => void) | null = null;
+    public setSeasonWorldSink(sink: ((ctx: { seasonIndex: number }) => void) | null): void {
+        this._seasonWorldSink = sink;
+    }
+
     /** 地點偶遇：目前的偶遇模型（換季時先把次數重置）。畫面面板與結算都用這一份。 */
     public get lifeEncounterModel(): LifeEncounterModel {
         this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
@@ -7886,6 +7896,7 @@ export class GameSession implements AcademyRecordPort {
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
         const advance = this._clock.advanceSeason();
         this._syncMarketSellContext();
+        this._seasonWorldSink?.({ seasonIndex: advance.previous.totalSeasonsElapsed }); // 剛結束的那一季（0 起算）
         this._tickTravel();
         // 動態關係每季衰退（KIN-10）：親密度歸 0 只是加成歸零，關係保留
         this.dynamicRelations.decaySeason();

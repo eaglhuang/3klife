@@ -93,9 +93,9 @@ export function createDeckSelectControllerSuite(): TestSuite {
         assert.contains(ids.join(','), 'btnDeckClose');
 
         const lobby = readLobbySceneSources();
-        const closeBody = lobby.slice(lobby.indexOf('private _closeSortieSetup(): void {'), lobby.indexOf('private _refreshSortieSetup'));
-        assert.contains(closeBody, 'this._deckSelect?.close()');
-        assert.contains(closeBody, 'this._leadSelect?.host');
+        const closeBody = lobby.slice(lobby.indexOf('export function closeSortieSetup('), lobby.indexOf('export function refreshSortieSetup'));
+        assert.contains(closeBody, 'ctx.deckSelect?.close()');
+        assert.contains(closeBody, 'ctx.leadSelect?.host');
         const escBody = lobby.slice(lobby.indexOf('private _onEscapeKeyUp('), lobby.indexOf('private _onEscapeKeyUp(') + 700);
         assert.contains(escBody, 'this._deckSelect?.host');
     });

@@ -1,0 +1,839 @@
+{
+  "schema": "life-skill-entry-map.v1",
+  "cityId": "luoyang",
+  "note": "生活技能入口對照表（PROG-2-12252）：每項技能對應洛陽城內的景點（life-city-map.luoyang.json spots）與練習熱區（life-practice-hotspots.json）。wired=true 代表熱區已搬到該景點、玩家在該景點內可點進專屬玩法；wired=false 的 batch 為預定接線批次，熱區仍沿用舊場景。spotStatus=preparing 代表景點籌備中（可看不可練）。icon.artPath 有圖用技能插圖，null 時由畫面用 icon.id 畫技能相關圖形。unlock.minSeason 為開放季序號。",
+  "entries": [
+    {
+      "skillId": "smithing",
+      "batch": 2,
+      "wired": true,
+      "spotId": "mkt_smithy",
+      "spotStatus": "open",
+      "hotspotId": "smithing_anvil",
+      "hotspotName": "life.skill.smithing",
+      "icon": {
+        "id": "icon_smithing",
+        "artPath": "life/skill-art/smithing"
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "cooking_brew",
+      "batch": 1,
+      "wired": true,
+      "spotId": "mkt_tavern",
+      "spotStatus": "open",
+      "hotspotId": "skill_cooking_brew",
+      "hotspotName": "life.skill.cooking_brew",
+      "icon": {
+        "id": "icon_cooking_brew",
+        "artPath": "life/skill-art/cooking_brew"
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "fishing",
+      "batch": 1,
+      "wired": true,
+      "spotId": "out_river",
+      "spotStatus": "open",
+      "hotspotId": "fishing_rod",
+      "hotspotName": "life.skill.fishing",
+      "icon": {
+        "id": "icon_fishing",
+        "artPath": "life/skill-art/fishing"
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "chess_art",
+      "batch": 4,
+      "wired": false,
+      "spotId": "edu_chess",
+      "spotStatus": "open",
+      "hotspotId": "skill_chess_art",
+      "hotspotName": "life.skill.chess_art",
+      "icon": {
+        "id": "icon_chess_art",
+        "artPath": "life/skill-art/chess_art"
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "herbal",
+      "batch": 4,
+      "wired": false,
+      "spotId": "mtn_deep",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_herbal",
+      "hotspotName": "life.skill.herbal",
+      "icon": {
+        "id": "icon_herbal",
+        "artPath": "life/skill-art/herbal"
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "music_tea",
+      "batch": 4,
+      "wired": false,
+      "spotId": "edu_music",
+      "spotStatus": "open",
+      "hotspotId": "skill_music_tea",
+      "hotspotName": "life.skill.music_tea",
+      "icon": {
+        "id": "icon_music_tea",
+        "artPath": "life/skill-art/music_tea"
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "weaving",
+      "batch": 4,
+      "wired": false,
+      "spotId": "home_general",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_weaving",
+      "hotspotName": "life.skill.weaving",
+      "icon": {
+        "id": "icon_weaving",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "carpentry",
+      "batch": 4,
+      "wired": false,
+      "spotId": "craft_workshop",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_carpentry",
+      "hotspotName": "life.skill.carpentry",
+      "icon": {
+        "id": "icon_carpentry",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "horse_care",
+      "batch": 4,
+      "wired": false,
+      "spotId": "gov_stable",
+      "spotStatus": "open",
+      "hotspotId": "skill_horse_care",
+      "hotspotName": "life.skill.horse_care",
+      "icon": {
+        "id": "icon_horse_care",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "farming",
+      "batch": 2,
+      "wired": true,
+      "spotId": "out_farm",
+      "spotStatus": "open",
+      "hotspotId": "skill_farming",
+      "hotspotName": "life.skill.farming",
+      "icon": {
+        "id": "icon_farming",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "hunting",
+      "batch": 4,
+      "wired": false,
+      "spotId": "out_hunt",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_hunting",
+      "hotspotName": "life.skill.hunting",
+      "icon": {
+        "id": "icon_hunting",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "poetry",
+      "batch": 2,
+      "wired": true,
+      "spotId": "mkt_teahouse",
+      "spotStatus": "open",
+      "hotspotId": "skill_poetry",
+      "hotspotName": "life.skill.poetry",
+      "icon": {
+        "id": "icon_poetry",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "divination",
+      "batch": 4,
+      "wired": false,
+      "spotId": "gov_stargazing",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_divination",
+      "hotspotName": "life.skill.divination",
+      "icon": {
+        "id": "icon_divination",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "acupuncture",
+      "batch": 1,
+      "wired": true,
+      "spotId": "mkt_pharmacy",
+      "spotStatus": "open",
+      "hotspotId": "skill_acupuncture",
+      "hotspotName": "life.skill.acupuncture",
+      "icon": {
+        "id": "icon_acupuncture",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "sword_dance",
+      "batch": 2,
+      "wired": true,
+      "spotId": "mkt_tavern",
+      "spotStatus": "open",
+      "hotspotId": "skill_sword_dance",
+      "hotspotName": "life.skill.sword_dance",
+      "icon": {
+        "id": "icon_sword_dance",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "archery",
+      "batch": 1,
+      "wired": true,
+      "spotId": "mil_range",
+      "spotStatus": "open",
+      "hotspotId": "skill_archery",
+      "hotspotName": "life.skill.archery",
+      "icon": {
+        "id": "icon_archery",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "spear_drill",
+      "batch": 5,
+      "wired": false,
+      "spotId": "mil_ground",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_spear_drill",
+      "hotspotName": "life.skill.spear_drill",
+      "icon": {
+        "id": "icon_spear_drill",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "storytelling",
+      "batch": 2,
+      "wired": true,
+      "spotId": "mkt_teahouse",
+      "spotStatus": "open",
+      "hotspotId": "skill_storytelling",
+      "hotspotName": "life.skill.storytelling",
+      "icon": {
+        "id": "icon_storytelling",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "trading",
+      "batch": 2,
+      "wired": true,
+      "spotId": "mkt_street",
+      "spotStatus": "open",
+      "hotspotId": "skill_trading",
+      "hotspotName": "life.skill.trading",
+      "icon": {
+        "id": "icon_trading",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "snacks",
+      "batch": 5,
+      "wired": false,
+      "spotId": "mkt_snack",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_snacks",
+      "hotspotName": "life.skill.snacks",
+      "icon": {
+        "id": "icon_snacks",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "carving",
+      "batch": 1,
+      "wired": true,
+      "spotId": "mkt_carpenter",
+      "spotStatus": "open",
+      "hotspotId": "skill_carving",
+      "hotspotName": "life.skill.carving",
+      "icon": {
+        "id": "icon_carving",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "dyeing",
+      "batch": 5,
+      "wired": false,
+      "spotId": "home_general",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_dyeing",
+      "hotspotName": "life.skill.dyeing",
+      "icon": {
+        "id": "icon_dyeing",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "pottery",
+      "batch": 5,
+      "wired": false,
+      "spotId": "home_general",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_pottery",
+      "hotspotName": "life.skill.pottery",
+      "icon": {
+        "id": "icon_pottery",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "rope",
+      "batch": 5,
+      "wired": false,
+      "spotId": "home_general",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_rope",
+      "hotspotName": "life.skill.rope",
+      "icon": {
+        "id": "icon_rope",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "tofu",
+      "batch": 2,
+      "wired": true,
+      "spotId": "mkt_grocery",
+      "spotStatus": "open",
+      "hotspotId": "skill_tofu",
+      "hotspotName": "life.skill.tofu",
+      "icon": {
+        "id": "icon_tofu",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "pickling",
+      "batch": 5,
+      "wired": false,
+      "spotId": "home_garden",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_pickling",
+      "hotspotName": "life.skill.pickling",
+      "icon": {
+        "id": "icon_pickling",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "noodles",
+      "batch": 1,
+      "wired": true,
+      "spotId": "mkt_inn",
+      "spotStatus": "open",
+      "hotspotId": "skill_noodles",
+      "hotspotName": "life.skill.noodles",
+      "icon": {
+        "id": "icon_noodles",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "tea_roast",
+      "batch": 2,
+      "wired": true,
+      "spotId": "mkt_teahouse",
+      "spotStatus": "open",
+      "hotspotId": "skill_tea_roast",
+      "hotspotName": "life.skill.tea_roast",
+      "icon": {
+        "id": "icon_tea_roast",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "woodcutting",
+      "batch": 2,
+      "wired": true,
+      "spotId": "out_forest",
+      "spotStatus": "open",
+      "hotspotId": "skill_woodcutting",
+      "hotspotName": "life.skill.woodcutting",
+      "icon": {
+        "id": "icon_woodcutting",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "beekeeping",
+      "batch": 5,
+      "wired": false,
+      "spotId": "out_orchard",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_beekeeping",
+      "hotspotName": "life.skill.beekeeping",
+      "icon": {
+        "id": "icon_beekeeping",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "foraging",
+      "batch": 2,
+      "wired": true,
+      "spotId": "out_bamboo",
+      "spotStatus": "open",
+      "hotspotId": "skill_foraging",
+      "hotspotName": "life.skill.foraging",
+      "icon": {
+        "id": "icon_foraging",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "stargazing",
+      "batch": 5,
+      "wired": false,
+      "spotId": "mtn_deep",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_stargazing",
+      "hotspotName": "life.skill.stargazing",
+      "icon": {
+        "id": "icon_stargazing",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "calligraphy",
+      "batch": 1,
+      "wired": true,
+      "spotId": "gov_library",
+      "spotStatus": "open",
+      "hotspotId": "skill_calligraphy",
+      "hotspotName": "life.skill.calligraphy",
+      "icon": {
+        "id": "icon_calligraphy",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "riddles",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mkt_street",
+      "spotStatus": "open",
+      "hotspotId": "skill_riddles",
+      "hotspotName": "life.skill.riddles",
+      "icon": {
+        "id": "icon_riddles",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "painting",
+      "batch": 3,
+      "wired": false,
+      "spotId": "edu_academy",
+      "spotStatus": "open",
+      "hotspotId": "skill_painting",
+      "hotspotName": "life.skill.painting",
+      "icon": {
+        "id": "icon_painting",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "seal_carving",
+      "batch": 1,
+      "wired": true,
+      "spotId": "gov_office",
+      "spotStatus": "open",
+      "hotspotId": "skill_seal_carving",
+      "hotspotName": "life.skill.seal_carving",
+      "icon": {
+        "id": "icon_seal_carving",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "bonesetting",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mil_barracks",
+      "spotStatus": "open",
+      "hotspotId": "skill_bonesetting",
+      "hotspotName": "life.skill.bonesetting",
+      "icon": {
+        "id": "icon_bonesetting",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "decoction",
+      "batch": 1,
+      "wired": true,
+      "spotId": "mkt_pharmacy",
+      "spotStatus": "open",
+      "hotspotId": "skill_decoction",
+      "hotspotName": "life.skill.decoction",
+      "icon": {
+        "id": "icon_decoction",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "midwife",
+      "batch": 5,
+      "wired": false,
+      "spotId": "home_nursery",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_midwife",
+      "hotspotName": "life.skill.midwife",
+      "icon": {
+        "id": "icon_midwife",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "massage",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mkt_street",
+      "spotStatus": "open",
+      "hotspotId": "skill_massage",
+      "hotspotName": "life.skill.massage",
+      "icon": {
+        "id": "icon_massage",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "flute",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mkt_teahouse",
+      "spotStatus": "open",
+      "hotspotId": "skill_flute",
+      "hotspotName": "life.skill.flute",
+      "icon": {
+        "id": "icon_flute",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "drumming",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mil_barracks",
+      "spotStatus": "open",
+      "hotspotId": "skill_drumming",
+      "hotspotName": "life.skill.drumming",
+      "icon": {
+        "id": "icon_drumming",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "singing",
+      "batch": 1,
+      "wired": true,
+      "spotId": "mkt_tavern",
+      "spotStatus": "open",
+      "hotspotId": "skill_singing",
+      "hotspotName": "life.skill.singing",
+      "icon": {
+        "id": "icon_singing",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "puppetry",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mkt_street",
+      "spotStatus": "open",
+      "hotspotId": "skill_puppetry",
+      "hotspotName": "life.skill.puppetry",
+      "icon": {
+        "id": "icon_puppetry",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "wrestling",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mil_arena",
+      "spotStatus": "open",
+      "hotspotId": "skill_wrestling",
+      "hotspotName": "life.skill.wrestling",
+      "icon": {
+        "id": "icon_wrestling",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "staff",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mil_barracks",
+      "spotStatus": "open",
+      "hotspotId": "skill_staff",
+      "hotspotName": "life.skill.staff",
+      "icon": {
+        "id": "icon_staff",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "dagger",
+      "batch": 3,
+      "wired": false,
+      "spotId": "mil_range",
+      "spotStatus": "open",
+      "hotspotId": "skill_dagger",
+      "hotspotName": "life.skill.dagger",
+      "icon": {
+        "id": "icon_dagger",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "street_stall",
+      "batch": 4,
+      "wired": false,
+      "spotId": "mkt_street",
+      "spotStatus": "open",
+      "hotspotId": "skill_street_stall",
+      "hotspotName": "life.skill.street_stall",
+      "icon": {
+        "id": "icon_street_stall",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "ferrying",
+      "batch": 5,
+      "wired": false,
+      "spotId": "out_ferry",
+      "spotStatus": "open",
+      "hotspotId": "skill_ferrying",
+      "hotspotName": "life.skill.ferrying",
+      "icon": {
+        "id": "icon_ferrying",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "appraisal",
+      "batch": 4,
+      "wired": false,
+      "spotId": "mkt_pawn",
+      "spotStatus": "open",
+      "hotspotId": "skill_appraisal",
+      "hotspotName": "life.skill.appraisal",
+      "icon": {
+        "id": "icon_appraisal",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "jade_carving",
+      "batch": 5,
+      "wired": false,
+      "spotId": "craft_workshop",
+      "spotStatus": "preparing",
+      "hotspotId": "skill_jade_carving",
+      "hotspotName": "life.skill.jade_carving",
+      "icon": {
+        "id": "icon_jade_carving",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    },
+    {
+      "skillId": "paper_making",
+      "batch": 4,
+      "wired": false,
+      "spotId": "out_river",
+      "spotStatus": "open",
+      "hotspotId": "skill_paper_making",
+      "hotspotName": "life.skill.paper_making",
+      "icon": {
+        "id": "icon_paper_making",
+        "artPath": null
+      },
+      "unlock": {
+        "minSeason": 1
+      }
+    }
+  ]
+}
