@@ -17,7 +17,7 @@
     {
       "id": "fishing_rod",
       "skillId": "fishing",
-      "sceneId": "out_ferry",
+      "sceneId": "out_river",
       "game": "fishing",
       "labelKey": "life.practice.hotspot.fishing",
       "x": 0.18,
@@ -28,10 +28,10 @@
     {
       "id": "skill_cooking_brew",
       "skillId": "cooking_brew",
-      "sceneId": "mkt_inn",
+      "sceneId": "mkt_tavern",
       "game": "timing",
       "labelKey": "life.skill.cooking_brew",
-      "x": 0.02,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -171,10 +171,10 @@
     {
       "id": "skill_acupuncture",
       "skillId": "acupuncture",
-      "sceneId": "mkt_clinic",
+      "sceneId": "mkt_pharmacy",
       "game": "timing",
       "labelKey": "life.skill.acupuncture",
-      "x": 0.02,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -435,10 +435,10 @@
     {
       "id": "skill_decoction",
       "skillId": "decoction",
-      "sceneId": "home_general",
+      "sceneId": "mkt_pharmacy",
       "game": "timing",
       "labelKey": "life.skill.decoction",
-      "x": 0.18,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
