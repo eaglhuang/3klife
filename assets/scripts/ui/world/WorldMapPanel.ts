@@ -46,6 +46,7 @@ import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
+import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, resolveMaxGroups, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 
 const { ccclass } = _decorator;
@@ -654,4 +655,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 installWorldMapQaHook(() => WorldMapPanel.mountOnCanvas());
 
 /** ?seasonShowDemo=1 時自動演一輪季末天下演出（7456 驗收）。 */
-installSeasonShowDemoHook(() => WorldMapPanel.mountOnCanvas());
+/**
+ * 示範入口經由 WorldMapEntry.open() 開面板，才會接上 onCityCaptured（易主換色與紀錄）。
+ * 只掛裸面板時，演出播到失城就沒人接，易主卡永遠沒紀錄（PROG-2-12283）。
+ */
+installSeasonShowDemoHook(() => {
+    const canvas = find('Canvas');
+    return canvas ? new WorldMapEntry(canvas).open() : null;
+});
