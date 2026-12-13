@@ -36,6 +36,7 @@
     "weakOwnerStrength": 5,
     "maxPerSeason": 2
   },
+  "protection": { "years": 3, "minCities": 1 },
   "grade": {
     "captureCapital": "S",
     "captureFamous": "A",
