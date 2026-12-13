@@ -14161,7 +14161,12 @@
             "sha256": "4D21B231D7F1DE931F71E7598C8234FC073EDBAFAA803BF62290184B79B045F1",
             "canvas": "760x760 RGBA",
             "sourceStanding": "standing/hua_man__花鬘__standing_0004.png",
-            "cropBox": [280, 0, 720, 440],
+            "cropBox": [
+              280,
+              0,
+              720,
+              440
+            ],
             "method": "Direct geometric crop and high-quality uniform scaling from standing_0004; no redraw.",
             "note": "從同批靜態圖裁切，保留完整頭部輪廓、髮髻與肩線；頭部置中。待 PM 審核。"
           }
@@ -14305,6 +14310,24 @@
             ],
             "method": "Direct crop from standing_0004 onto a centered square transparent canvas with uniform scaling; no redraw.",
             "note": "Same-batch square crop through the complete chest baseline; original face, hairstyle, and outfit preserved without redraw."
+          },
+          {
+            "version": "0003",
+            "file": "bust/hua_man__花鬘__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "357a1fbdeada14044f9f628c896593d70c18a8e3523d521ce4d7876ce865c107",
+            "canvas": "900x1000 RGBA",
+            "sourceStanding": "standing/hua_man__花鬘__standing_0004.png",
+            "sourceStandingSha256": "F402EC28C85F00A0C9A12DB88FAE0C70ABF06E5AF56BDD7EE40C55D245F7774B",
+            "cropBox": [
+              0,
+              0,
+              1024,
+              1138
+            ],
+            "method": "Full-width geometric crop; uniform resize to 900x1000; no redraw or retouch.",
+            "note": "依PM退件意見重裁至大腿，保留來源圖完整左右幅，避免垂髮、手腕與雙刀貼邊或被裁平。候選待縮圖檢查。",
+            "qc": "125px／250px縮圖確認雙刀、左右手腕與垂髮均未切斷；臉沿用standing_0004原像素，皮膚材質未重繪，待PM確認是否仍需霧面處理。"
           }
         ],
         "activeVersion": "0001",
