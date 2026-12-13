@@ -56,6 +56,8 @@ export const QA_BATTLE_QUERY = {
     playerFame: 'qaPlayerFame',
     // 盟軍援軍（PROG-2-12169）：qaAllyAid=<武將名>，驗證底部盟軍列與第 2 回合到場
     allyAid: 'qaAllyAid',
+    // 盟軍戰後結算用：=1 時盟軍帶一組假的盟約識別（ref），讓 QA 路徑也走戰後結算（會寫入 QA 存檔）
+    allyRef: 'qaAllyRef',
     // 持有虎符登記（PROG-2-10490）：由 BattleScene._qaGrantTallyCards 讀取，這裡只是不被擋下
     tally: 'qaTally',
     // qaTally=mixed 的七階輪播頁（PROG-2-11007）：由 QaTallyFixture 讀取，同樣不被擋下
@@ -236,7 +238,10 @@ export function resolveQaBattle(
     if (enemyHp !== null) params.qaEnemyGeneralHp = enemyHp;
     if (playerFame !== null) params.qaPlayerGeneralFame = playerFame;
     const allyName = optional(query, QA_BATTLE_QUERY.allyAid);
-    if (allyName) params.allyAid = { generalName: allyName, nationName: allyName, troop: 'infantry' };
+    if (allyName) {
+      const withRef = optional(query, QA_BATTLE_QUERY.allyRef) === '1';
+      params.allyAid = { generalName: allyName, nationName: allyName, troop: 'infantry', ...(withRef ? { ref: { battleId: 'qa-battle', nationId: 'qa-nation', generalId: allyName } } : {}) };
+    }
     return { requested: true, ok: true, params, tempRoster };
 }
 

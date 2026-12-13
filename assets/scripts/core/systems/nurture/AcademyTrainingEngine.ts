@@ -86,7 +86,7 @@ import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, t
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
 import { applyTermPct, pickTermTheme, termModifiersOf } from './AcademyTermTheme';
-import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
+import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, readSnapshotKnowledgeLedger, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
 import {
     ACADEMY_TALENT_AWAKEN_EFFECT_RULES,
@@ -344,6 +344,8 @@ function schoolEventContextOf(state: AcademyStateSnapshot, season: string): Scho
         doneEventIds: state.schoolEventDoneIds ?? [],
         mentorBond: state.schoolMentorBond ?? {},
         stats: state.stats,
+        mood: state.mood,
+        knowledgePoints: readSnapshotKnowledgeLedger(state).balance,
     };
 }
 
@@ -380,6 +382,12 @@ function applySchoolEventOption(state: AcademyStateSnapshot, optionId: string): 
     state.schoolMentorBond = settled.mentorBond;
     state.stats = clampAcademyStats(settled.stats as AcademyStats);
     state.schoolEventDoneIds = settled.doneEventIds;
+    // 心情與學識點：只有選項真的帶了變動才寫回，舊事件與舊存檔的欄位保持缺值
+    if (settled.moodApplied !== 0) state.mood = settled.mood;
+    if (settled.knowledgeApplied > 0) {
+        state.knowledgeLedger = earnSnapshotKnowledge(state, 'course', settled.knowledgeApplied, { refId: `school-event:${event.id}`, turn: state.currentTurn });
+        state.academyPointsMigrated = true;
+    }
     state.schoolEventPending = null;
     state.chronicles.push({
         turn: state.currentTurn,
