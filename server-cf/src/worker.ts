@@ -7,10 +7,11 @@
  * Unity 對照：像一個 Gateway 場景，只負責驗票、排隊與分流，真正的遊戲邏輯在每位玩家自己的 Authority 物件裡。
  */
 import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave } from './content/ContentManifest';
+import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
 import { tierOf, type CommandTier } from '../../assets/scripts/shared/api/CommandTier';
 import { checkLinkRequired, WEB_REFRESH_COOKIE, WEB_REFRESH_COOKIE_ATTRS } from '../../assets/scripts/shared/api/AccountLinkPolicy';
-import type { AccessClaims, CommandBatchResponse, ManifestResponse } from '../../assets/scripts/shared/api/ServerProtocol';
+import type { AccessClaims, CommandBatchResponse, ManifestResponse, RankBoardResponse } from '../../assets/scripts/shared/api/ServerProtocol';
 import type { Env } from './env';
 import { systemClock, cryptoRandom, type Clock, type RandomSource } from './clock';
 import { API_ERRORS, API_PROTOCOL_VERSION, fail, json, ok, rateLimited, readJsonBody, reqIdOf } from './http';
@@ -194,6 +195,19 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
         return ok(reqId, res, now);
     }
 
+    // 全球排行讀榜（PROG-2-11676）：Worker 只讀公開名次；寫榜只在 PlayerAuthority
+    if (path === '/api/v1/rank/board') {
+        const season = await readRankSeason(env.HOT);
+        if (!season) return fail(reqId, API_ERRORS.MAINTENANCE, '全球排行尚未開放', now);
+        const q = new URL(req.url).searchParams;
+        const board = q.get('board') ?? 'kills';
+        if (!isRankBoard(board)) return fail(reqId, API_ERRORS.INVALID_SCHEMA, 'board 錯誤', now);
+        const seasonId = q.get('season') ?? season.id;
+        if (!/^[\w.-]{1,64}$/.test(seasonId)) return fail(reqId, API_ERRORS.INVALID_SCHEMA, 'season 錯誤', now);
+        const res: RankBoardResponse = { seasonId, board, entries: await readBoard(env.DB, seasonId, board, Number(q.get('limit') ?? 50)) };
+        return ok(reqId, res, now);
+    }
+
     const stub = env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(claims.sub));
     const res = await stub.handle({ path, cls, reqId, playerId: claims.sub, body });
     return authorityToResponse(reqId, res, now);
@@ -239,6 +253,8 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
         return;
     }
     safeLog('info', 'cron', { task: 'daily' });
+    const closed = await closeEndedSeason(env.HOT, env.DB, now);
+    if (closed) safeLog('info', 'cron', { task: 'rank.snapshot', ...closed });
     if (api) safeLog('info', 'cron', { task: 'iap.voided', ...(await new GooglePlayService(env, api).reclaimVoided(now)) });
 }
 

@@ -68,9 +68,12 @@ export function stableStringify(value: unknown): string {
     return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`;
 }
 
-function hashOf(text: string): string {
+/** UTF-8 文字的 SHA-256（小寫十六進位） */
+export function sha256Hex(text: string): string {
     return toHex(sha256(utf8Encode(text)));
 }
+
+const hashOf = sha256Hex;
 
 /** 輸入雜湊（排行提交時用來對應伺服器重演的那一份輸入） */
 export function battleInputLogHash(log: Readonly<BattleInputLog>): string {
