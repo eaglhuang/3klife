@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-13",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -13825,6 +13825,32 @@
             "weapon": "single-edged dao",
             "qc": "Transparent RGBA; full head, hands, weapon and boots visible; head centered; 256px thumbnail checked; dao axis checked with a thin line.",
             "note": "Review candidate only; existing activeVersion remains unchanged pending PM approval."
+          },
+          {
+            "version": "0004",
+            "file": "standing/zhao_e__趙娥__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "4EAEA808741D55B29A644DB7676E57739B0CFE8A80FCDD8AD3D38F5A68471E66",
+            "canvas": "1024x1536 RGBA",
+            "source": "standing/zhao_e__趙娥__standing_0003.png",
+            "method": "Image generation using the integrated standing and approved avatar as identity references.",
+            "palette": "red-brown, charcoal, ivory and restrained gold",
+            "weapon": "single-edged dao",
+            "qc": "Transparent RGBA; full body and dao visible; head centered; naturally rounded bust and defined waist; metal, leather and cloth layers read clearly at 125-500px; weapon axis checked; no inspection line in final.",
+            "note": "Review candidate refined for fuller supported chest armor, clearer waist and material separation; activeVersion remains 0003 pending PM review."
+          },
+          {
+            "version": "0005",
+            "file": "standing/zhao_e__趙娥__standing_0005.png",
+            "status": "review-pending",
+            "sha256": "90aa2c318748e861fcdb4383f2bcdfa10eec9d4c6a8bdd36d7f76c927f75f358",
+            "canvas": "1024x1536 RGBA",
+            "source": "standing/zhao_e__趙娥__standing_0004.png",
+            "method": "imagegen redesign; 94% uniform scale on transparent 1024x1536 canvas",
+            "palette": "red-brown, charcoal, ivory and restrained antique gold",
+            "weapon": "single-edged dao",
+            "qc": "Transparent margins retained; refined chest armor, fitted waist, and layered cloth/leather/metal materials; awaiting 125px/250px QA.",
+            "note": "依PM審核加強胸甲承托與成熟曲線、收腰、刺繡與分層材質；角色保留趙娥紅褐、炭灰、象牙白與金色識別，候選待審。"
           }
         ],
         "activeVersion": "0003"
@@ -13867,6 +13893,54 @@
             ],
             "method": "Geometric crop only; no redraw.",
             "note": "由站姿原圖裁切，完整頭髮與肩線保留，無武器；頭部尺寸與水平中心以 256px 縮圖檢查；待 PM 審核。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/zhao_e__趙娥__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "78356FA8275B448DD608EA27C50655C54EE20350DCCE511EB6E60D93C52DBCDE",
+            "canvas": "350x350 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0004.png",
+            "cropBox": [
+              258,
+              0,
+              766,
+              380
+            ],
+            "method": "Geometric crop from updated standing_0004; no redraw; transparent padding below the shoulder line.",
+            "note": "Face and head remain horizontally centered; head outline occupies about 70-75% of the square; art stops at the shoulder line and excludes the chest front. Pending PM review."
+          },
+          {
+            "version": "0006",
+            "file": "avatars/zhao_e__趙娥__avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "60abcae6032b8f32d9df35b76c7a8cead7a74389906244c457fc3c9e25d13fd3",
+            "canvas": "350x350 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0005.png",
+            "cropBox": [
+              258,
+              0,
+              766,
+              380
+            ],
+            "method": "Geometric crop from standing_0005; uniform resize; transparent padding below shoulder line; no redraw.",
+            "note": "由新版站姿高解析來源裁切；保留完整頭髮、臉、頸部與雙肩，待PM檢視。"
+          },
+          {
+            "version": "0007",
+            "file": "avatars/zhao_e__趙娥__avatar_0007.png",
+            "status": "review-pending",
+            "sha256": "DEB58415B43212542DFA5CA0D4E37F9076E81BF64743D6A5AB1F0D7ADA32F542",
+            "canvas": "720x720 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0005.png",
+            "cropBox": [
+              337,
+              0,
+              687,
+              350
+            ],
+            "method": "Geometric crop from standing_0005; tight square head-and-shoulders framing; uniform resize; no redraw.",
+            "note": "回應 PM 對 350px 頭像的解析度要求，輸出 720x720；相較前版收緊頭肩取景，保留頭飾、臉部與肩甲；125px/250px 預覽確認臉清楚、頭肩置中。待 PM 審核。"
           }
         ],
         "activeVersion": "0003"
@@ -13902,6 +13976,17 @@
             "createdAt": "2026-11-21",
             "sourceFileForResize": "small_avatars/zhao_e__趙娥__small_avatar_0002.png",
             "sourceSha256ForResize": "d15c0ef777769ad58783e1da383ec6da68ac27e45c73cafce21ec9f11fee98a4"
+          },
+          {
+            "version": "0004",
+            "file": "small_avatars/zhao_e__趙娥__small_avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "4cdd40da305354bd7194149fe0130cfeeada4d97bba92657522555352b3c4da4",
+            "canvas": "256x256 RGBA",
+            "sourceAvatar": "avatars/zhao_e__趙娥__avatar_0006.png",
+            "sourceAvatarSha256": "60abcae6032b8f32d9df35b76c7a8cead7a74389906244c457fc3c9e25d13fd3",
+            "method": "Crop-only uniform downscale with high-quality interpolation; no redraw.",
+            "note": "由新版350px頭像等比縮至256px；保留完整髮飾、頭臉與肩線，待PM檢視。"
           }
         ]
       },
@@ -13938,6 +14023,33 @@
             "gaze": "focused, slightly off-camera",
             "sourceStanding": "standing/zhao_e__趙娥__standing_0003.png",
             "note": "依新版站姿保持臉、髮型與服裝識別；全身動作候選，透明底，刀軸縮圖檢查通過；待 PM 審核。"
+          },
+          {
+            "version": "0005",
+            "file": "battle/zhao_e__趙娥__battle_0005.png",
+            "status": "review-pending",
+            "sha256": "38ED03E83B0192FAFF3487F586C6AB10694C0A71274AFCD7A2A9F9FCE9D583F0",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "dao",
+            "poseLabel": "low grounded diagonal slash",
+            "gaze": "focused, slightly off-camera",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0004.png",
+            "qc": "Transparent RGBA; full body, grip and complete dao visible with margin; rounded chest armor and defined waist match standing; weapon axis checked; no check line in final.",
+            "note": "Review candidate refined from battle_0005 with standing_0004 as identity/body-fit guide; activeVersion remains 0004 pending PM review."
+          },
+          {
+            "version": "0006",
+            "file": "battle/zhao_e__趙娥__battle_0006.png",
+            "status": "review-pending",
+            "sha256": "f7711d9e2c9feec4fe355081e7d9122cf02faf6ca2d40076bfc48c0ec3db64f7",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "dao",
+            "poseLabel": "低重心側步斜向反斬",
+            "gaze": "focused, slightly off-camera",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0005.png",
+            "method": "imagegen redraw using standing_0005 and battle_0005 as visual references; 94% uniform scale",
+            "qc": "Transparent margins retained; full limbs, boots and dao visible; body armor and waist design match standing; awaiting thumbnail QA.",
+            "note": "沿用standing_0005的胸甲承托、收腰與材質分層；保留趙娥識別與刀戰動勢，候選待審。"
           }
         ]
       },
@@ -13957,9 +14069,71 @@
               400
             ],
             "note": "Direct geometric crop from standing portrait; no redraw."
+          },
+          {
+            "version": "0002",
+            "file": "bust/zhao_e__趙娥__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "AD22C554DCF16E1F5E3ACF2BD4CFEDFCFEE8EB673BDA40ED1BAEA595628B2ED8",
+            "canvas": "1024x1024 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0004.png",
+            "cropBox": [
+              262,
+              0,
+              500,
+              500
+            ],
+            "method": "Direct geometric crop from updated standing_0004; no redraw.",
+            "note": "Crop ends at the complete chest baseline, excludes waist and thighs, and keeps the head horizontally centered. Pending PM review."
+          },
+          {
+            "version": "0003",
+            "file": "bust/zhao_e__趙娥__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "c1ffe825c15f3eb11d89ce981d09071805dc3eee0191befa5de43cb7ff5c8e69",
+            "canvas": "1024x1024 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0005.png",
+            "sourceStandingSha256": "90aa2c318748e861fcdb4383f2bcdfa10eec9d4c6a8bdd36d7f76c927f75f358",
+            "cropBox": [
+              262,
+              0,
+              500,
+              500
+            ],
+            "method": "Direct geometric crop from standing_0005; no redraw.",
+            "note": "由新版站姿直接裁至完整胸部底線；胸甲曲線與腰身保持原圖像素，不含腰腹與大腿。"
+          },
+          {
+            "version": "0004",
+            "file": "bust/zhao_e__趙娥__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "3f6c6f49078e404818cac4e1230a2d16fbe9e25bb569130a5f277fc5554fd687",
+            "canvas": "900x1000 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0005.png",
+            "sourceStandingSha256": "90aa2c318748e861fcdb4383f2bcdfa10eec9d4c6a8bdd36d7f76c927f75f358",
+            "cropBox": [
+              150,
+              0,
+              850,
+              900
+            ],
+            "method": "Geometric crop from standing_0005 to upper thighs; uniform resize with transparent side padding; no redraw.",
+            "note": "回應 PM 審核意見，半身候選延伸至大腿上段；保留頭、雙肩、手臂與腰身，不再止於胸線。125px 縮圖確認取景範圍，待 PM 審核。"
+          },
+          {
+            "version": "0005",
+            "file": "bust/zhao_e__趙娥__bust_0005.png",
+            "status": "review-pending",
+            "sha256": "5b7823d739b66661091e59338a0bdab2bace95338c84da40233589278e570b0e",
+            "canvas": "900x1000 RGBA",
+            "sourceBustFile": "bust/zhao_e__趙娥__bust_0004.png",
+            "sourceBustSha256": "3f6c6f49078e404818cac4e1230a2d16fbe9e25bb569130a5f277fc5554fd687",
+            "method": "Local masked pixel edit: narrow warm-silver edge highlights applied to metal regions only; no shape or design changes.",
+            "qc": "125px/250px previews checked; pose, face, armor construction and silhouette unchanged; highlights confined to selected metal edges; alpha retained.",
+            "note": "依 PM 選項 1，在既有半身候選上以遮罩手工提亮肩甲、胸甲、腕甲與金屬扣件的窄幅邊緣；候選待 PM 審核。"
           }
         ],
-        "activeVersion": "0001",
+        "activeVersion": "0005",
         "status": "review-pending"
       }
     },
