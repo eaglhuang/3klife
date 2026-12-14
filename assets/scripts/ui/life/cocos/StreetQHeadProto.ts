@@ -45,6 +45,8 @@ import { slotOfSeq } from '../../../core/life/LifeClock';
 import { LifeEnergyBook } from '../../../core/life/LifeEnergy';
 import { LifeSkillBook } from '../../../core/life/LifeSkills';
 import { services } from '../../../core/managers/ServiceLoader';
+import type { LifeSkillLineService } from '../../../core/dialogue/LifeSkillLineService';
+import { STREET_CHAT_SKILLS, buildSkillChat, pickChatSkill } from '../../../core/life/StreetChatLines';
 import { buildPeerHint, formatBonus, lifeIdOfCast } from '../LifeSkillPresenter';
 import { findPeerPair, gatherTargets, pairKey, settleStreetSlot } from '../StreetSkillModel';
 import type { StreetSkillActor } from '../StreetSkillModel';
@@ -171,6 +173,9 @@ export class StreetQHeadProto extends Component {
     private sortAcc = 0;
     private lastDialogue: string | null = null;
     private talkSeq = 0;
+    /** 街上聊天台詞來源（已量產的生活技能台詞）；預載的技能離場時逐一 leave */
+    private chatSvc: LifeSkillLineService | null = null;
+    private chatSkills: string[] = [];
     private frames = new Map<string, SpriteFrame>();
     /** 本場景 resources.load 進來、已 addRef 的資產；onDestroy 時逐一 decRef（與 SpineGeneralOverlay 同一套配對） */
     private heldAssets: Asset[] = [];
@@ -291,6 +296,7 @@ export class StreetQHeadProto extends Component {
         if (l) this.worldNode.getChildByName('BgLeft')!.getComponent(Sprite)!.spriteFrame = l;
         if (r) this.worldNode.getChildByName('BgRight')!.getComponent(Sprite)!.spriteFrame = r;
         this.spawnActors();
+        this.preloadChatLines();
         this.symbols.container.setSiblingIndex(this.worldNode.children.length - 1);
         const v = venuePoint(cfg, cfg.camera.startVenue);
         this.pxTarget = this.px = this.clampPx(-(v.x - cfg.world.width / 2) * this.scale);
@@ -689,9 +695,37 @@ export class StreetQHeadProto extends Component {
         }
     }
 
+    /** 預載聊天技能台詞檔（懶載入、失敗就維持用劇本對話） */
+    private preloadChatLines(): void {
+        try {
+            const svc = services().dialogue.lifeSkillLineSource(() => services().i18n.currentLocale);
+            this.chatSvc = svc;
+            for (const skill of STREET_CHAT_SKILLS) {
+                void svc.enter(skill).then((ok) => {
+                    if (!ok) return;
+                    if (this.isValid) this.chatSkills.push(skill);
+                    else svc.leave(skill);
+                });
+            }
+        } catch { this.chatSvc = null; }
+    }
+
+    /** 沒有指定劇本的兩位相遇：用量產技能台詞湊 2～3 句；失敗回 null（退回劇本通用對話） */
+    private skillChat(a: Actor, b: Actor, seed: number): StreetDialogue | null {
+        if (!this.chatSvc || this.chatSkills.length === 0) return null;
+        const skill = pickChatSkill(seed, this.chatSkills);
+        const lines = buildSkillChat(this.chatSvc, lifeIdOfCast(a.cast.id), lifeIdOfCast(b.cast.id), skill);
+        return lines ? { id: `chat:${skill}:${seed}`, lines: lines.map((l) => ({ who: l.who, key: '', text: l.text })) } : null;
+    }
+
     private startTalk(a: Actor, b: Actor): void {
         if (a === b || a.state === 'talk' || b.state === 'talk') return;
-        const pick = pickDialogue(this.cfg, a.cast.id, b.cast.id, ++this.talkSeq + a.index * 3 + b.index, this.lastDialogue);
+        const seed = ++this.talkSeq + a.index * 3 + b.index;
+        let pick = pickDialogue(this.cfg, a.cast.id, b.cast.id, seed, this.lastDialogue);
+        if (!pick.dialogue.pair) {
+            const chat = this.skillChat(a, b, seed);
+            if (chat) pick = { dialogue: chat, swap: false };
+        }
         this.lastDialogue = pick.dialogue.id;
         const talk: Talk = { a, b, dialogue: pick.dialogue, swap: pick.swap, t: -this.cfg.talk.startDelaySec, shown: 0 };
         for (const x of [a, b]) {
@@ -815,7 +849,7 @@ export class StreetQHeadProto extends Component {
             const i = talk.shown - 1;
             const line = talk.dialogue.lines[i];
             const speaker = (line.who === 0) !== talk.swap ? talk.a : talk.b;
-            out.push({ id: `${talk.dialogue.id}:${i}`, actor: speaker, text: this.t(line.key), kind: 'line' });
+            out.push({ id: `${talk.dialogue.id}:${i}`, actor: speaker, text: line.text ?? this.t(line.key), kind: 'line' });
         }
         if (this.praiseBubble) out.push({ id: `praise:${this.praiseBubble.actor.cast.id}`, actor: this.praiseBubble.actor, text: this.praiseBubble.text, kind: 'praise' });
         for (const a of this.actors) {
@@ -931,6 +965,8 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        for (const skill of this.chatSkills) this.chatSvc?.leave(skill);
+        this.chatSkills = [];
         for (const asset of this.heldAssets) asset.decRef();
         this.heldAssets = [];
         for (const a of this.actors) {
