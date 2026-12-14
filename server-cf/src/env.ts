@@ -14,6 +14,8 @@ export interface Env {
     RL_AUTH: RateLimit;
     ENV: string;
     NPC_BRAIN_URL: string;
+    /** Worker 呼叫 NPC Brain 的權杖（secret，`wrangler secret put NPC_BRAIN_TOKEN`）；空白＝不生成新台詞 */
+    NPC_BRAIN_TOKEN?: string;
     /** 逗號分隔的 Google OAuth 用戶端 id；空白＝不開放 Google 綁定 */
     GOOGLE_CLIENT_IDS?: string;
     /** HS256 金鑰（secret）；`kv` 版本 1 */
