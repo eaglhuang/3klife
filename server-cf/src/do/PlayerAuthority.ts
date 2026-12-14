@@ -30,7 +30,8 @@ import {
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type CommandPolicy } from '../commands/BatchJudge';
-import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord } from '../../../assets/scripts/shared/api/ServerProtocol';
+import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
+import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, httpNpcBrain, sanitizeLines, utcDay, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient, type VerifiedKey } from '../dialogue/DialogueGateway';
 
 /** Worker 轉進來的一個請求（已驗 JWT、已過第 2 層限流與綁定門檻） */
 export interface AuthorityRequest {
@@ -77,11 +78,17 @@ export class PlayerAuthority extends DurableObject<Env> {
     random: RandomSource = cryptoRandom;
     /** /commands 的裁決政策；上限數值待企劃（Q-SRV-21），enforce 預設 'log'（SRV-01 第 4.2 節） */
     commandPolicy: CommandPolicy = { ...DEFAULT_COMMAND_POLICY };
+    /** 台詞每日配額與全域預算（Q-SRV-41 待定，暫定值；SRV-04 第 5 章） */
+    dialoguePolicy: DialoguePolicy = { ...DEFAULT_DIALOGUE_POLICY };
+    /** 沒有網址或權杖就是 undefined：只回快取，不生成 */
+    npcBrain?: NpcBrainClient;
+    private pendingDialogue: Promise<void>[] = [];
     private walletPort?: SqlWalletPort;
     private adapter?: LocalApiAdapter;
 
     constructor(ctx: DurableObjectState, env: Env) {
         super(ctx, env);
+        this.npcBrain = httpNpcBrain(env.NPC_BRAIN_URL, env.NPC_BRAIN_TOKEN);
         ctx.blockConcurrencyWhile(async () => {
             this.lastMigration = runDoMigrations(this.ctx.storage.sql, fn => this.ctx.storage.transactionSync(fn));
         });
@@ -122,6 +129,8 @@ export class PlayerAuthority extends DurableObject<Env> {
             case '/api/v1/save/pull': return { kind: 'api', result: this.savePull(req) };
             case '/api/v1/save/full': return { kind: 'api', result: await this.saveFull(req) };
             case '/api/v1/commands': return { kind: 'api', result: await this.commands(req) as unknown as ApiResult };
+            case '/api/v1/dialogue/lookup':
+            case '/api/v1/dialogue/report': return { kind: 'api', result: await this.dialogueLookup(req) };
             default: return { kind: 'fail', code: 'E104', message: `${req.path} 尚未開放` };
         }
     }
@@ -433,6 +442,104 @@ export class PlayerAuthority extends DurableObject<Env> {
 
     private okResult<T>(reqId: string, result: T, now: number, saveRev: number, aRev: number): ApiOk<T> {
         return { v: API_PROTOCOL_VERSION, reqId, ok: true, saveRev, aRev, serverTime: now, result };
+    }
+
+    // ── 台詞閘道（PROG-2-11674，SRV-04 第 5 章） ──
+
+    /** 測試用：等背景生成全部跑完 */
+    async settleDialogueGeneration(): Promise<void> {
+        const pending = this.pendingDialogue;
+        this.pendingDialogue = [];
+        await Promise.all(pending);
+    }
+
+    private async dialogueLookup(req: AuthorityRequest): Promise<ApiResult> {
+        const now = this.clock.now();
+        const body = asRecord(req.body);
+        const verified = verifyLookupKeys(body.keys);
+        if (!verified.ok) {
+            const def = verified.code === API_ERRORS.DIALOGUE_KEY_INVALID.code ? API_ERRORS.DIALOGUE_KEY_INVALID : API_ERRORS.INVALID_SCHEMA;
+            return this.failResult(req.reqId, def, verified.message, now);
+        }
+        const policy = this.dialoguePolicy;
+        const day = utcDay(now);
+        const db = this.env.DB;
+        const keys = Array.from(new Map(verified.keys.map(k => [k.keyHash, k])).values());
+
+        // 1. 全球庫：D1 索引決定能不能給這位玩家，句子在 KV
+        type IndexRow = { key_hash: string; status: string; owner_player: string | null };
+        const rows = keys.length === 0 ? [] : (await db.prepare(`SELECT key_hash, status, owner_player FROM dialogue_index WHERE key_hash IN (${keys.map(() => '?').join(',')})`)
+            .bind(...keys.map(k => k.keyHash)).all<IndexRow>()).results;
+        const index = new Map(rows.map(r => [r.key_hash, r]));
+        const hits: DialogueLookupResponse['hits'] = [];
+        const misses: string[] = [];
+        const candidates: VerifiedKey[] = [];
+        for (const k of keys) {
+            const row = index.get(k.keyHash);
+            const visible = row && (row.status === 'public' || ((row.status === 'private' || row.status === 'review') && row.owner_player === req.playerId));
+            if (visible) {
+                const cached = await this.env.HOT.get<{ lines: string[]; ver: string }>(dialogueLinesKvKey(k.keyHash), { type: 'json', cacheTtl: 300 });
+                if (cached && Array.isArray(cached.lines) && cached.lines.length > 0) {
+                    hits.push({ keyHash: k.keyHash, lines: cached.lines, ver: String(cached.ver ?? '') });
+                    continue;
+                }
+            }
+            misses.push(k.keyHash);
+            if (!row) candidates.push(k);
+        }
+
+        // 2. 玩家每日配額（DO 內）與全域每日預算（D1 條件式扣減）
+        const sql = this.ctx.storage.sql;
+        const used = Number(sql.exec<{ used: number }>('SELECT used FROM dialogue_quota WHERE day = ?', day).toArray()[0]?.used ?? 0);
+        let quotaLeft = Math.max(0, policy.playerDaily - used);
+        let quotaBlocked = false;
+        let budgetBlocked = false;
+        await db.prepare('INSERT INTO dialogue_stats (day, lookups, hits, misses) VALUES (?, 1, ?, ?) ON CONFLICT(day) DO UPDATE SET lookups = lookups + 1, hits = hits + excluded.hits, misses = misses + excluded.misses')
+            .bind(day, hits.length, misses.length).run();
+        if (this.npcBrain) {
+            for (const k of candidates) {
+                if (quotaLeft <= 0) { quotaBlocked = true; break; }
+                const budget = await db.prepare('UPDATE dialogue_stats SET generated = generated + 1 WHERE day = ? AND generated < ?').bind(day, policy.globalDaily).run();
+                if ((budget.meta.changes ?? 0) === 0) { budgetBlocked = true; break; }
+                // 同一個鍵只登記一次「生成中」；搶輸的人不呼叫 NPC Brain（SRV-10 第 6 章第 2 點）
+                const claim = await db.prepare("INSERT INTO dialogue_index (key_hash, key_json, status, line_count, owner_player, created_at, updated_at) VALUES (?, ?, 'generating', 0, ?, ?, ?) ON CONFLICT(key_hash) DO NOTHING")
+                    .bind(k.keyHash, JSON.stringify(k.parts), req.playerId, now, now).run();
+                if ((claim.meta.changes ?? 0) === 0) {
+                    await db.prepare('UPDATE dialogue_stats SET generated = generated - 1 WHERE day = ?').bind(day).run();
+                    continue;
+                }
+                quotaLeft -= 1;
+                sql.exec('INSERT INTO dialogue_quota (day, used) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET used = used + 1', day);
+                const job = this.generateDialogue(k, req.playerId);
+                this.pendingDialogue.push(job);
+                this.ctx.waitUntil(job);
+            }
+        }
+
+        const errorCode = budgetBlocked ? API_ERRORS.DIALOGUE_BUDGET_EXCEEDED.code
+            : quotaBlocked ? API_ERRORS.DIALOGUE_QUOTA_EXCEEDED.code
+            : misses.length > 0 ? API_ERRORS.DIALOGUE_CACHE_MISS.code : undefined;
+        const result: DialogueLookupResponse = { hits, misses, quotaLeft };
+        const res: ApiOk<DialogueLookupResponse> = {
+            v: API_PROTOCOL_VERSION, reqId: req.reqId, ok: true, saveRev: this.metaInt('save_rev'), serverTime: now, result,
+            ...(errorCode ? { errorCode: errorCode as NonNullable<ApiOk['errorCode']> } : {}),
+        };
+        return res;
+    }
+
+    /** 背景生成：成功存 KV 句子並把索引改為 private（只給生成者）；失敗撤掉「生成中」，之後可再試 */
+    private async generateDialogue(k: VerifiedKey, playerId: string): Promise<void> {
+        const db = this.env.DB;
+        try {
+            const lines = sanitizeLines(await this.npcBrain!.generate(k.keyHash, k.parts), this.dialoguePolicy);
+            if (lines.length === 0) throw new Error('empty');
+            const now = this.clock.now();
+            await this.env.HOT.put(dialogueLinesKvKey(k.keyHash), JSON.stringify({ lines, ver: String(now) }));
+            await db.prepare("UPDATE dialogue_index SET status = 'private', line_count = ?, owner_player = ?, updated_at = ? WHERE key_hash = ? AND status = 'generating'")
+                .bind(lines.length, playerId, now, k.keyHash).run();
+        } catch {
+            await db.prepare("DELETE FROM dialogue_index WHERE key_hash = ? AND status = 'generating'").bind(k.keyHash).run();
+        }
     }
 
     private failResult(reqId: string, def: ApiErrorDef, message: string, now: number): ApiResult {
