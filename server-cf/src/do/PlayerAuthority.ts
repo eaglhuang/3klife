@@ -7,6 +7,8 @@
  *   `/save/pull`、`/save/full`；錢包只經 SqlWalletPort 改（每筆有帳本）；冪等存 SQL `idempotency` 表；
  *   A 級命令推進 `aRev`、不推進 `saveRev`（SRV-01 第 5.1 節）。內部 RPC：`grant`（發貨）、`rebuildWallet`（SRV-11 第 2.1 節）。
  * - PROG-2-11669：`/commands` 收 B 級命令批次（M2：記錄＋每小時上限，見 commands/BatchJudge.ts）；不改玩家資料、不推進 saveRev。
+ * - PROG-2-11676：`/rank/begin` 發一次性種子戰票、`/rank/submit` 合理上限→重演比對→寫 D1 leaderboard（只有這裡寫榜）；
+ *   前段名次與抽樣先進審核區，DO alarm 二次重演後公開（SRV-03 第 3.2 節）。
  * - 不註冊任何 debug.* 命令，也不 import SaveCommands／ApiSaveGateway／createLocalApi（它們會經 GameSession 拉進 cc）。
  *
  * Unity 對照：像每位玩家一個常駐的 ServerAuthority MonoBehaviour，自帶一顆 SQLite 存檔。
@@ -31,6 +33,11 @@ import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type CommandPolicy } from '../commands/BatchJudge';
 import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
+import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
+import { sha256Hex, validateBattleInputLog, type BattleInputLog } from '../../../assets/scripts/shared/battle/BattleInputLog';
+import { RANK_TICKET_TTL_MS, maxPlausibleKillScore, rankRosterHash, replayRankBattle, validateRankRoster, type RankRoster } from '../../../assets/scripts/core/systems/RankReplay';
+import type { RankBeginResponse, RankSubmitResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
+import { isRankBoard, readRankSeason } from '../rank/RankBoard';
 import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, httpNpcBrain, sanitizeLines, utcDay, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient, type VerifiedKey } from '../dialogue/DialogueGateway';
 
 /** Worker 轉進來的一個請求（已驗 JWT、已過第 2 層限流與綁定門檻） */
@@ -54,6 +61,16 @@ export const SERVER_A_COMMANDS: readonly string[] = Object.freeze(['wallet.spend
 
 /** M1 的 /query 只開放錢包餘額 */
 export const SERVER_QUERIES: readonly string[] = Object.freeze(['wallet.balance']);
+
+/** 排行審核區：前 N 名必二次重演、其餘依百分比抽樣（SRV-03 第 3.2 節「分兩步上線」第一步） */
+export interface RankPolicy {
+    reviewTop: number;
+    samplePercent: number;
+}
+export const DEFAULT_RANK_POLICY: RankPolicy = Object.freeze({ reviewTop: 100, samplePercent: 5 });
+
+/** 一份輸入紀錄最多幾步（防灌爆重演成本） */
+export const RANK_LOG_STEPS_MAX = 5000;
 
 /** 冪等紀錄保留 7 天（SRV-07 第 2.5 節） */
 export const IDEMPOTENCY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -80,6 +97,8 @@ export class PlayerAuthority extends DurableObject<Env> {
     commandPolicy: CommandPolicy = { ...DEFAULT_COMMAND_POLICY };
     /** 台詞每日配額與全域預算（Q-SRV-41 待定，暫定值；SRV-04 第 5 章） */
     dialoguePolicy: DialoguePolicy = { ...DEFAULT_DIALOGUE_POLICY };
+    /** 排行審核區政策 */
+    rankPolicy: RankPolicy = { ...DEFAULT_RANK_POLICY };
     /** 沒有網址或權杖就是 undefined：只回快取，不生成 */
     npcBrain?: NpcBrainClient;
     private pendingDialogue: Promise<void>[] = [];
@@ -131,6 +150,8 @@ export class PlayerAuthority extends DurableObject<Env> {
             case '/api/v1/commands': return { kind: 'api', result: await this.commands(req) as unknown as ApiResult };
             case '/api/v1/dialogue/lookup':
             case '/api/v1/dialogue/report': return { kind: 'api', result: await this.dialogueLookup(req) };
+            case '/api/v1/rank/begin': return { kind: 'api', result: await this.rankBegin(req) };
+            case '/api/v1/rank/submit': return { kind: 'api', result: await this.rankSubmit(req) };
             default: return { kind: 'fail', code: 'E104', message: `${req.path} 尚未開放` };
         }
     }
@@ -444,6 +465,155 @@ export class PlayerAuthority extends DurableObject<Env> {
         return { v: API_PROTOCOL_VERSION, reqId, ok: true, saveRev, aRev, serverTime: now, result };
     }
 
+    // ── 全球排行（PROG-2-11676，SRV-03 第 3.2 節） ──
+
+    private rankOk<T>(reqId: string, result: T, now: number, errorCode?: 'E750' | 'E754'): ApiOk<T> {
+        return {
+            v: API_PROTOCOL_VERSION, reqId, ok: true, saveRev: this.metaInt('save_rev'), serverTime: now, result,
+            ...(errorCode ? { errorCode } : {}),
+        };
+    }
+
+    private async rankBegin(req: AuthorityRequest): Promise<ApiResult> {
+        const now = this.clock.now();
+        const body = asRecord(req.body);
+        const configVer = body.configVer;
+        if (!isRankBoard(body.board) || typeof configVer !== 'string' || !/^[\w.-]{1,64}$/.test(configVer)) {
+            return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, 'board 或 configVer 格式錯誤', now);
+        }
+        const check = validateRankRoster(body.roster);
+        if (!check.ok) return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, `陣容格式錯誤：${check.reason}`, now);
+        const season = await readRankSeason(this.env.HOT);
+        if (!season) return this.failResult(req.reqId, API_ERRORS.MAINTENANCE, '全球排行尚未開放', now);
+        if (now >= season.endsAt) return this.failResult(req.reqId, API_ERRORS.RANK_SEASON_CLOSED, '本季已結算', now);
+        const roster = body.roster as RankRoster;
+        const battleId = `rb-${randomHex(16)}`;
+        const seed = randomHex(32);
+        const rosterHash = rankRosterHash(roster);
+        const expiresAt = now + RANK_TICKET_TTL_MS;
+        this.ctx.storage.sql.exec('DELETE FROM rank_ticket WHERE expires_at < ? AND (review IS NULL OR review = \'done\')', now - RANK_TICKET_TTL_MS);
+        this.ctx.storage.sql.exec(
+            'INSERT INTO rank_ticket (battle_id, board, seed, config_ver, roster_hash, created_at, expires_at, player_id, seed_hex, season_id, roster_json) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)',
+            battleId, body.board, configVer, rosterHash, now, expiresAt, req.playerId, seed, season.id, JSON.stringify(roster),
+        );
+        const result: RankBeginResponse = { battleId, seed, configVer, ruleVer: RULE_VER, rosterHash, expiresAt };
+        return this.rankOk(req.reqId, result, now);
+    }
+
+    private async rankSubmit(req: AuthorityRequest): Promise<ApiResult> {
+        const now = this.clock.now();
+        const body = asRecord(req.body);
+        const idemKey = typeof body.idemKey === 'string' && body.idemKey.length > 0 && body.idemKey.length <= 128 ? body.idemKey : '';
+        if (!idemKey) return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, '缺少 idemKey', now);
+        const hit = this.idemHit(`rank:${idemKey}`, now);
+        if (hit) return hit;
+
+        const season = await readRankSeason(this.env.HOT);
+        if (!season) return this.failResult(req.reqId, API_ERRORS.MAINTENANCE, '全球排行尚未開放', now);
+        if (now >= season.endsAt) return this.failResult(req.reqId, API_ERRORS.RANK_SEASON_CLOSED, '本季已結算', now);
+
+        const battleId = typeof body.battleId === 'string' ? body.battleId : '';
+        type TicketRow = { board: string; config_ver: string; expires_at: number; used_at: number | null; seed_hex: string; season_id: string; roster_json: string };
+        const ticket = this.ctx.storage.sql.exec<TicketRow>(
+            'SELECT board, config_ver, expires_at, used_at, seed_hex, season_id, roster_json FROM rank_ticket WHERE battle_id = ?', battleId,
+        ).toArray()[0];
+        if (!ticket || ticket.used_at !== null || now > ticket.expires_at || ticket.season_id !== season.id) {
+            return this.failResult(req.reqId, API_ERRORS.BATTLE_TICKET_INVALID, '戰票不存在、已使用或已過期', now);
+        }
+
+        const log = body.inputLog as BattleInputLog;
+        const localScore = body.localScore;
+        const localHash = body.localResultHash;
+        if (!log || typeof log !== 'object' || !validateBattleInputLog(log).ok || log.steps.length > RANK_LOG_STEPS_MAX
+            || typeof localScore !== 'number' || !Number.isFinite(localScore) || typeof localHash !== 'string') {
+            return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, '輸入紀錄格式錯誤', now);
+        }
+        if (log.battleId !== battleId || log.seed !== ticket.seed_hex || log.configVer !== ticket.config_ver || log.ruleVer !== RULE_VER) {
+            return this.failResult(req.reqId, API_ERRORS.BATTLE_TICKET_INVALID, '輸入紀錄與戰票不符', now);
+        }
+
+        // 從這裡起戰票作廢（不論結果），一張票只交一次
+        const roster = JSON.parse(ticket.roster_json) as RankRoster;
+        this.ctx.storage.sql.exec('UPDATE rank_ticket SET used_at = ?, log_json = ? WHERE battle_id = ?', now, JSON.stringify(log), battleId);
+
+        // 1. 合理性檢查
+        const max = maxPlausibleKillScore(roster);
+        if (localScore > max) {
+            await this.rankAnomaly(req.playerId, 'E752', { battleId, localScore, max }, now);
+            const res = this.failResult(req.reqId, API_ERRORS.BATTLE_SCORE_OUT_OF_RANGE, '分數超過合理上限', now);
+            this.storeIdem(`rank:${idemKey}`, res, now);
+            return res;
+        }
+
+        // 2. 伺服器重演（快速決戰成本低，第一步在請求內跑；全面重演與佇列見第 3.2 節第二步）
+        const replay = replayRankBattle(log, roster);
+        this.ctx.storage.sql.exec('UPDATE rank_ticket SET score = ?, result_hash = ? WHERE battle_id = ?', replay.score, replay.outcomeHash, battleId);
+        if (replay.outcomeHash !== localHash) {
+            await this.rankAnomaly(req.playerId, 'E750', { battleId, localHash, serverHash: replay.outcomeHash }, now);
+            const rejected: RankSubmitResponse = { score: replay.score, status: 'rejected', outcomeHash: replay.outcomeHash };
+            const res = this.rankOk(req.reqId, rejected, now, 'E750');
+            this.storeIdem(`rank:${idemKey}`, res, now);
+            return res;
+        }
+
+        // 3. 寫榜：前段名次與抽樣先進審核區；只保留個人最佳
+        const db = this.env.DB;
+        const higher = await db.prepare("SELECT COUNT(*) AS n FROM leaderboard WHERE season_id = ? AND board = ? AND status IN ('public','review') AND score > ? AND player_id <> ?")
+            .bind(season.id, ticket.board, replay.score, req.playerId).first<{ n: number }>();
+        const above = Number(higher?.n ?? 0);
+        const review = above < this.rankPolicy.reviewTop || rankSampleHit(battleId, this.rankPolicy.samplePercent);
+        const status: RankSubmitResponse['status'] = review ? 'review' : 'public';
+        const write = await db.prepare(
+            'INSERT INTO leaderboard (season_id, board, player_id, score, battle_id, status, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) '
+            + 'ON CONFLICT(season_id, board, player_id) DO UPDATE SET score = excluded.score, battle_id = excluded.battle_id, status = excluded.status, updated_at = excluded.updated_at '
+            + 'WHERE excluded.score > leaderboard.score',
+        ).bind(season.id, ticket.board, req.playerId, replay.score, battleId, status, now).run();
+        const written = (write.meta.changes ?? 0) > 0;
+        let result: RankSubmitResponse;
+        if (written) {
+            result = { score: replay.score, status, outcomeHash: replay.outcomeHash, ...(status === 'public' ? { rank: above + 1 } : {}) };
+            if (review) {
+                this.ctx.storage.sql.exec("UPDATE rank_ticket SET review = 'pending' WHERE battle_id = ?", battleId);
+                // alarm 用真實時間排程（測試替身時鐘不影響排程）
+                if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 5_000);
+            }
+        } else {
+            const best = await db.prepare('SELECT status FROM leaderboard WHERE season_id = ? AND board = ? AND player_id = ?')
+                .bind(season.id, ticket.board, req.playerId).first<{ status: RankSubmitResponse['status'] }>();
+            result = { score: replay.score, status: best?.status ?? 'public', outcomeHash: replay.outcomeHash };
+        }
+        const res = this.rankOk(req.reqId, result, now, written && review ? 'E754' : undefined);
+        this.storeIdem(`rank:${idemKey}`, res, now);
+        return res;
+    }
+
+    /** 審核區二次重演：一次 alarm 只跑一場，還有就再排下一次（SRV-08 第 6.5 節：分段控制 CPU） */
+    async alarm(): Promise<void> {
+        const now = this.clock.now();
+        type PendingRow = { battle_id: string; board: string; player_id: string; season_id: string; roster_json: string; log_json: string; result_hash: string };
+        const row = this.ctx.storage.sql.exec<PendingRow>(
+            "SELECT battle_id, board, player_id, season_id, roster_json, log_json, result_hash FROM rank_ticket WHERE review = 'pending' ORDER BY created_at LIMIT 1",
+        ).toArray()[0];
+        if (!row) return;
+        const again = replayRankBattle(JSON.parse(row.log_json) as BattleInputLog, JSON.parse(row.roster_json) as RankRoster);
+        const ok = again.outcomeHash === row.result_hash;
+        await this.env.DB.prepare("UPDATE leaderboard SET status = ?, updated_at = ? WHERE season_id = ? AND board = ? AND player_id = ? AND battle_id = ? AND status = 'review'")
+            .bind(ok ? 'public' : 'rejected', now, row.season_id, row.board, row.player_id, row.battle_id).run();
+        if (!ok) await this.rankAnomaly(row.player_id, 'E750', { battleId: row.battle_id, stage: 'second-replay', stored: row.result_hash, replayed: again.outcomeHash }, now);
+        this.ctx.storage.sql.exec("UPDATE rank_ticket SET review = 'done' WHERE battle_id = ?", row.battle_id);
+        const more = this.ctx.storage.sql.exec("SELECT 1 AS x FROM rank_ticket WHERE review = 'pending' LIMIT 1").toArray().length > 0;
+        if (more) await this.ctx.storage.setAlarm(Date.now() + 5_000);
+    }
+
+    private async rankAnomaly(playerId: string, code: string, detail: Record<string, unknown>, now: number): Promise<void> {
+        await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
+            .bind(playerId, code, JSON.stringify(detail), now).run();
+    }
+
+    private storeIdem(key: string, res: ApiResult, now: number): void {
+        this.ctx.storage.sql.exec('INSERT OR REPLACE INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', key, JSON.stringify(res), now);
+    }
+
     // ── 台詞閘道（PROG-2-11674，SRV-04 第 5 章） ──
 
     /** 測試用：等背景生成全部跑完 */
@@ -592,6 +762,19 @@ export class PlayerAuthority extends DurableObject<Env> {
         if (prev.notBefore === state.notBefore && prev.level === state.level && prev.lastStrikeAt === state.lastStrikeAt) return;
         await this.ctx.storage.put(COOLDOWN_KEY(cls), state);
     }
+}
+
+function randomHex(bytes: number): string {
+    const buf = new Uint8Array(bytes);
+    crypto.getRandomValues(buf);
+    return Array.from(buf, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** 抽樣：依 battleId 雜湊決定，同一場結果固定 */
+export function rankSampleHit(battleId: string, percent: number): boolean {
+    if (percent <= 0) return false;
+    if (percent >= 100) return true;
+    return parseInt(sha256Hex(`rank-sample:${battleId}`).slice(0, 8), 16) % 100 < percent;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

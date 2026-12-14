@@ -1,6 +1,10 @@
 import { env, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import { DO_MIGRATIONS, readSchemaVersion, runDoMigrations, type DoMigration } from '../src/do/schema';
+import { DO_MIGRATIONS, latestSchemaVersion, readSchemaVersion, runDoMigrations, type DoMigration } from '../src/do/schema';
+
+/** 目前最新版與測試專用的下一版（加新的正式遷移時不用改測試） */
+const CUR = latestSchemaVersion();
+const NEXT = CUR + 1;
 import type { PlayerAuthority } from '../src/do/PlayerAuthority';
 
 function stubFor(name: string) {
@@ -36,19 +40,19 @@ describe('DO 遷移（PROG-2-11665，SRV-07 第 2 章）', () => {
         await runInDurableObject(stub, async (_obj: PlayerAuthority, state) => {
             const sql = state.storage.sql;
             const tx = <T>(fn: () => T) => state.storage.transactionSync(fn);
-            // 目前資料庫是 v1（上一版）；放一些玩家資料
-            expect(readSchemaVersion(sql)).toBe(1);
+            // 目前資料庫是最新正式版（對測試專用的下一版而言是上一版）；放一些玩家資料
+            expect(readSchemaVersion(sql)).toBe(CUR);
             sql.exec("INSERT INTO wallet (currency, balance, updated_at) VALUES ('gems', 120, 1), ('gold', 5000, 1)");
             // 下一版遷移（測試專用）：加欄位與索引，不動既有資料
             const next: DoMigration[] = [
                 ...DO_MIGRATIONS,
-                { version: 2, note: 'test-only', statements: ['ALTER TABLE wallet ADD COLUMN frozen INTEGER NOT NULL DEFAULT 0', 'CREATE INDEX idx_wallet_updated ON wallet(updated_at)'] },
+                { version: NEXT, note: 'test-only', statements: ['ALTER TABLE wallet ADD COLUMN frozen INTEGER NOT NULL DEFAULT 0', 'CREATE INDEX idx_wallet_updated ON wallet(updated_at)'] },
             ];
             const first = runDoMigrations(sql, tx, next);
-            expect(first).toEqual({ from: 1, to: 2, applied: [2] });
+            expect(first).toEqual({ from: CUR, to: NEXT, applied: [NEXT] });
             const afterFirst = snapshot(sql);
             const second = runDoMigrations(sql, tx, next);
-            expect(second).toEqual({ from: 2, to: 2, applied: [] });
+            expect(second).toEqual({ from: NEXT, to: NEXT, applied: [] });
             expect(snapshot(sql)).toBe(afterFirst);
             const wallet = sql.exec('SELECT currency, balance, frozen FROM wallet ORDER BY currency').toArray();
             expect(wallet).toEqual([
@@ -65,10 +69,10 @@ describe('DO 遷移（PROG-2-11665，SRV-07 第 2 章）', () => {
             const tx = <T>(fn: () => T) => state.storage.transactionSync(fn);
             const broken: DoMigration[] = [
                 ...DO_MIGRATIONS,
-                { version: 2, note: 'test-only broken', statements: ['CREATE TABLE half_done (id INTEGER)', 'THIS IS NOT SQL'] },
+                { version: NEXT, note: 'test-only broken', statements: ['CREATE TABLE half_done (id INTEGER)', 'THIS IS NOT SQL'] },
             ];
             expect(() => runDoMigrations(sql, tx, broken)).toThrow();
-            expect(readSchemaVersion(sql)).toBe(1);
+            expect(readSchemaVersion(sql)).toBe(CUR);
             const leftovers = sql.exec("SELECT name FROM sqlite_master WHERE name = 'half_done'").toArray();
             expect(leftovers).toEqual([]);
         });

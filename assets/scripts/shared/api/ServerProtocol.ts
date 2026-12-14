@@ -194,18 +194,39 @@ export interface IapVerifyResponse { granted: boolean; balance: Record<string, n
 
 // ── 排行戰（SRV-06 §5.8；第 3 階段） ──
 
-export interface RankBeginRequest { v: number; reqId: string; board: string; rosterHash: string; }
-export interface RankBeginResponse { battleId: string; seed: number; configVer: string; expiresAt: number; }
+export interface RankBeginRequest {
+    v: number;
+    reqId: string;
+    /** 第一批只有 'kills'（doc_spec_1611 Q-SRV-32） */
+    board: string;
+    configVer: string;
+    /** 雙方陣容（core/systems/RankReplay 的 RankRoster）；伺服器自算 rosterHash 並綁在戰票上，重演用同一份 */
+    roster: unknown;
+}
+export interface RankBeginResponse {
+    battleId: string;
+    /** 一次性種子（64 位十六進位，DeterministicRng 格式） */
+    seed: string;
+    configVer: string;
+    ruleVer: number;
+    rosterHash: string;
+    expiresAt: number;
+}
 export interface RankSubmitRequest {
     v: number;
     reqId: string;
     idemKey: string;
     battleId: string;
-    /** 排行戰輸入紀錄；型別由 SRV-03 實作卡放 shared/battle/BattleInputLog.ts，定案前先用 unknown */
+    /** 排行戰輸入紀錄（shared/battle/BattleInputLog.ts） */
     inputLog: unknown;
     localResultHash: string;
+    /** 本機算出的分數；超過依陣容推算的上限回 E752 */
+    localScore: number;
 }
-export interface RankSubmitResponse { score: number; status: 'review' | 'public' | 'rejected'; rank?: number; }
+/** ok:true；errorCode E754＝審核中、E750＝與伺服器重演不一致（status rejected，以伺服器 score／outcomeHash 為準） */
+export interface RankSubmitResponse { score: number; status: 'review' | 'public' | 'rejected'; outcomeHash: string; rank?: number; }
+export interface RankBoardEntry { rank: number; score: number; /** 玩家 id 雜湊前 12 碼，不回 id 原文 */ playerTag: string; }
+export interface RankBoardResponse { seasonId: string; board: string; entries: RankBoardEntry[]; }
 
 // ── 台詞（SRV-06 §5.9） ──
 
