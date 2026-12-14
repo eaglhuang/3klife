@@ -26,4 +26,6 @@ export interface Env {
     GOOGLE_PLAY_PACKAGE?: string;
     /** Play Console 服務帳戶 JSON（secret，`wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON`） */
     GOOGLE_SERVICE_ACCOUNT_JSON?: string;
+    /** 內容包 CDN 位址（https，R2 公開網域）；空白＝內容下行尚未開放（PROG-2-11670） */
+    CONTENT_CDN_BASE?: string;
 }
