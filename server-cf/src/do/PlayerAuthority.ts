@@ -7,6 +7,7 @@
  *   `/save/pull`、`/save/full`；錢包只經 SqlWalletPort 改（每筆有帳本）；冪等存 SQL `idempotency` 表；
  *   A 級命令推進 `aRev`、不推進 `saveRev`（SRV-01 第 5.1 節）。內部 RPC：`grant`（發貨）、`rebuildWallet`（SRV-11 第 2.1 節）。
  * - PROG-2-11669：`/commands` 收 B 級命令批次（M2：記錄＋每小時上限，見 commands/BatchJudge.ts）；不改玩家資料、不推進 saveRev。
+ *   M3：抽樣重演並比對 localResultHash（commands/ReplayRunner.ts）；不一致寫 E700 並全量重演 24 小時；超過 CPU 預算的交給 alarm。
  * - PROG-2-11676：`/rank/begin` 發一次性種子戰票、`/rank/submit` 合理上限→重演比對→寫 D1 leaderboard（只有這裡寫榜）；
  *   前段名次與抽樣先進審核區，DO alarm 二次重演後公開（SRV-03 第 3.2 節）。
  * - 不註冊任何 debug.* 命令，也不 import SaveCommands／ApiSaveGateway／createLocalApi（它們會經 GameSession 拉進 cc）。
@@ -31,7 +32,8 @@ import {
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
-import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type CommandPolicy } from '../commands/BatchJudge';
+import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
+import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
 import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
 import { sha256Hex, validateBattleInputLog, type BattleInputLog } from '../../../assets/scripts/shared/battle/BattleInputLog';
@@ -95,6 +97,8 @@ export class PlayerAuthority extends DurableObject<Env> {
     random: RandomSource = cryptoRandom;
     /** /commands 的裁決政策；上限數值待企劃（Q-SRV-21），enforce 預設 'log'（SRV-01 第 4.2 節） */
     commandPolicy: CommandPolicy = { ...DEFAULT_COMMAND_POLICY };
+    /** /commands 的重演政策（SRV-01 第 4.1 節） */
+    replayPolicy: ReplayPolicy = { ...DEFAULT_REPLAY_POLICY };
     /** 台詞每日配額與全域預算（Q-SRV-41 待定，暫定值；SRV-04 第 5 章） */
     dialoguePolicy: DialoguePolicy = { ...DEFAULT_DIALOGUE_POLICY };
     /** 排行審核區政策 */
@@ -239,10 +243,13 @@ export class PlayerAuthority extends DurableObject<Env> {
             this.setMeta('rate_credit', JSON.stringify(judged.credit));
             this.setMeta('rate_credit_at', String(now));
         });
-        for (const a of judged.anomalies) {
+        const replayAdjusted = this.replayBatch(judged.rows, now);
+        for (const a of [...judged.anomalies, ...replayAdjusted.anomalies]) {
             await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
                 .bind(req.playerId, a.code, JSON.stringify(a.detail), now).run();
         }
+        if (replayAdjusted.pending && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 5_000);
+        judged.adjusted.push(...replayAdjusted.adjusted);
         return {
             v: API_PROTOCOL_VERSION,
             reqId: req.reqId,
@@ -254,6 +261,89 @@ export class PlayerAuthority extends DurableObject<Env> {
             serverTime: now,
             ...(judged.errorCode ? { errorCode: judged.errorCode } : {}),
         };
+    }
+
+    /**
+     * 預發種子檢查（SRV-01 第 6.1 節）＋抽樣重演（第 4.1 節）。回本批要追加的異常與 adjusted；
+     * 超過 CPU 預算的命令標 pending_replay，由 alarm 接著跑。
+     */
+    private replayBatch(rows: readonly { seq: number; record: CommandRecord; status: string; reason?: string }[], now: number):
+        { anomalies: BatchAnomaly[]; adjusted: BatchAdjustment[]; pending: boolean } {
+        const sql = this.ctx.storage.sql;
+        const anomalies: BatchAnomaly[] = [];
+        const seeds = new Map<number, string | number>();
+        const badSeed = new Set<number>();
+        for (const row of rows) {
+            const ref = row.record.seedRef;
+            if (!ref) continue;
+            if (ref.kind === 'local') { seeds.set(row.seq, ref.seed); continue; }
+            const batch = sql.exec<{ seeds_json: string; used_upto: number }>('SELECT seeds_json, used_upto FROM seed_batch WHERE batch_id = ?', ref.batchId).toArray()[0];
+            const list = batch ? JSON.parse(batch.seeds_json) as (string | number)[] : [];
+            if (!batch || !Number.isInteger(ref.index) || ref.index < 0 || ref.index >= list.length) {
+                anomalies.push({ code: API_ERRORS.SEED_UNKNOWN.code, detail: { seq: row.seq, batchId: ref.batchId, index: ref.index } });
+                badSeed.add(row.seq);
+                continue;
+            }
+            if (ref.index !== batch.used_upto + 1) {
+                anomalies.push({ code: API_ERRORS.SEED_ORDER_VIOLATION.code, detail: { seq: row.seq, batchId: ref.batchId, index: ref.index, expected: batch.used_upto + 1 } });
+                badSeed.add(row.seq);
+            }
+            if (ref.index > batch.used_upto) sql.exec('UPDATE seed_batch SET used_upto = ? WHERE batch_id = ?', ref.index, ref.batchId);
+            seeds.set(row.seq, list[ref.index]);
+        }
+
+        const full = Number(this.getMeta('replay_full_until') ?? 0) > now;
+        const picked = selectForReplay(rows as Parameters<typeof selectForReplay>[0], { policy: this.replayPolicy, full, random: this.random })
+            .filter(r => !badSeed.has(r.seq));
+        const items: ReplayItem[] = picked.map(r => ({ record: r.record, seed: seeds.get(r.seq) }));
+        const run = runReplays(items, this.replayPolicy.cpuBudgetMs);
+        for (const seq of run.pending) sql.exec("UPDATE command_log SET status = 'pending_replay' WHERE seq = ?", seq);
+        const adjusted: BatchAdjustment[] = [];
+        for (const v of this.applyVerdicts(run.verdicts, now, anomalies)) adjusted.push({ seq: v.seq, reason: API_ERRORS.REPLAY_MISMATCH.code });
+        return { anomalies, adjusted: this.commandPolicy.enforce === 'clamp' ? adjusted : [], pending: run.pending.length > 0 };
+    }
+
+    /** 寫入重演結果：不一致的標 E700、寫異常、開全量重演；回不一致的那些 */
+    private applyVerdicts(verdicts: readonly ReplayVerdict[], now: number, anomalies: BatchAnomaly[]): ReplayVerdict[] {
+        const bad = verdicts.filter(v => !v.match);
+        for (const v of bad) {
+            this.ctx.storage.sql.exec('UPDATE command_log SET reason = ? WHERE seq = ?', API_ERRORS.REPLAY_MISMATCH.code, v.seq);
+            anomalies.push({ code: API_ERRORS.REPLAY_MISMATCH.code, detail: { seq: v.seq, name: v.name, localHash: v.localHash, serverHash: v.serverHash, enforce: this.commandPolicy.enforce } });
+        }
+        if (bad.length > 0) this.setMeta('replay_full_until', String(now + this.replayPolicy.fullReplayMs));
+        return bad;
+    }
+
+    /** alarm：跑完 pending_replay 的命令（同樣受 CPU 預算限制）；回是否還有剩 */
+    private async drainPendingReplays(now: number): Promise<boolean> {
+        const sql = this.ctx.storage.sql;
+        type Row = { seq: number; name: string; args_json: string; idem_key: string; seed_ref_json: string | null; config_ver: string; rule_ver: number; client_time: number; result_hash: string | null };
+        const rows = sql.exec<Row>("SELECT seq, name, args_json, idem_key, seed_ref_json, config_ver, rule_ver, client_time, result_hash FROM command_log WHERE status = 'pending_replay' ORDER BY seq").toArray();
+        if (rows.length === 0) return false;
+        const items: ReplayItem[] = rows.map(r => {
+            const seedRef = r.seed_ref_json ? JSON.parse(r.seed_ref_json) as CommandRecord['seedRef'] : undefined;
+            let seed: string | number | undefined;
+            if (seedRef?.kind === 'local') seed = seedRef.seed;
+            if (seedRef?.kind === 'issued') {
+                const b = sql.exec<{ seeds_json: string }>('SELECT seeds_json FROM seed_batch WHERE batch_id = ?', seedRef.batchId).toArray()[0];
+                seed = b ? (JSON.parse(b.seeds_json) as (string | number)[])[seedRef.index] : undefined;
+            }
+            const record: CommandRecord = {
+                seq: r.seq, name: r.name, args: JSON.parse(r.args_json), idemKey: r.idem_key, seedRef, configVer: r.config_ver,
+                ruleVer: r.rule_ver, clientTime: r.client_time, ...(r.result_hash ? { localResultHash: r.result_hash } : {}),
+            };
+            return { record, seed };
+        });
+        const run = runReplays(items, this.replayPolicy.cpuBudgetMs);
+        for (const v of run.verdicts) sql.exec("UPDATE command_log SET status = 'logged' WHERE seq = ?", v.seq);
+        const anomalies: BatchAnomaly[] = [];
+        this.applyVerdicts(run.verdicts, now, anomalies);
+        const playerId = this.getMeta('player_id') ?? '';
+        for (const a of anomalies) {
+            await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
+                .bind(playerId, a.code, JSON.stringify(a.detail), now).run();
+        }
+        return run.pending.length > 0;
     }
 
     private async query(req: AuthorityRequest): Promise<ApiResult> {
@@ -590,6 +680,8 @@ export class PlayerAuthority extends DurableObject<Env> {
     /** 審核區二次重演：一次 alarm 只跑一場，還有就再排下一次（SRV-08 第 6.5 節：分段控制 CPU） */
     async alarm(): Promise<void> {
         const now = this.clock.now();
+        const moreReplays = await this.drainPendingReplays(now);
+        if (moreReplays) await this.ctx.storage.setAlarm(Date.now() + 5_000);
         type PendingRow = { battle_id: string; board: string; player_id: string; season_id: string; roster_json: string; log_json: string; result_hash: string };
         const row = this.ctx.storage.sql.exec<PendingRow>(
             "SELECT battle_id, board, player_id, season_id, roster_json, log_json, result_hash FROM rank_ticket WHERE review = 'pending' ORDER BY created_at LIMIT 1",
