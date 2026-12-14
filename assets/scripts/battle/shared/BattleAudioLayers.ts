@@ -302,7 +302,7 @@ function parseAttack(v: unknown, fallback: BattleAudioLayersConfig['attack']): B
 }
 
 /** 在 [min,max] 內取值；rand 為 0~1 亂數（可注入，方便測試）。 */
-export function pickInRange(r: Range, rand: () => number = Math.random): number {
+export function pickInRange(r: Range, rand: () => number = Math.random): number { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   return r[0] + (r[1] - r[0]) * Math.min(1, Math.max(0, rand()));
 }
 
@@ -347,7 +347,7 @@ export function createHitSfxState(): HitSfxState {
  * 依層挑 clip 與隨機音量。給了 state 且池內有 2 個以上 clip 時，不會連續兩次挑到同一個；
  * 池為空（設定被清空）回傳 clip 為空字串，呼叫端應退回舊 cue 不崩。
  */
-export function pickHitSfx(tier: HitTier, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, state?: HitSfxState, attackStyle?: string | null): PickedSfx {
+export function pickHitSfx(tier: HitTier, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, state?: HitSfxState, attackStyle?: string | null): PickedSfx { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   // PROG-2-10134：輕擊依攻擊方式換檔（刀劈、槍刺、箭、盾、騎兵各一種受擊聲）；輪播狀態獨立記在 'light:<style>'
   const styled = tier === 'light' && attackStyle ? cfg.hit.byStyle[attackStyle] : undefined;
   const spec = styled ?? cfg.hit.tiers[tier];
@@ -364,7 +364,7 @@ export function pickHitSfx(tier: HitTier, cfg: BattleAudioLayersConfig = DEFAULT
 }
 
 /** 小兵出手音選檔（PROG-2-10134）：依攻擊音效鍵挑 clip（多檔輪播、不連續重複）與音量；沒設定回 null（呼叫端退回舊 cue）。 */
-export function pickUnitAttackSfx(cueKey: string, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, state?: HitSfxState): PickedSfx | null {
+export function pickUnitAttackSfx(cueKey: string, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, state?: HitSfxState): PickedSfx | null { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   const pool = cfg.attack.clips[cueKey];
   if (!pool || pool.length === 0) return null;
   const stateKey = 'attack:' + cueKey;
@@ -377,7 +377,7 @@ export function pickUnitAttackSfx(cueKey: string, cfg: BattleAudioLayersConfig =
 }
 
 /** 戰法分組音效選檔（PROG-2-10190）：依特效分組挑 clip（多檔輪播、不連續重複）與音量；該組沒設定回 null（不播）。 */
-export function pickTacticSfx(group: string, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, state?: HitSfxState): PickedSfx | null {
+export function pickTacticSfx(group: string, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, state?: HitSfxState): PickedSfx | null { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   const pool = cfg.tactic.clips[group];
   if (!pool || pool.length === 0) return null;
   const stateKey = 'tactic:' + group;
@@ -395,7 +395,7 @@ export interface PickedTacticLayer extends PickedSfx { delayMs: number }
  * 戰法額外疊層排程（PROG-2-10215）：每個疊層設定依 count 範圍取整數聲數，各自在 delayMs 範圍隨機偏移，
  * 同一疊層相鄰兩聲至少隔 minGapMs（避開統一閘門的同 clip 60ms 合併）；結果依延遲排序。該組沒設定回空陣列。
  */
-export function pickTacticLayers(group: string, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, minGapMs = 90): PickedTacticLayer[] {
+export function pickTacticLayers(group: string, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random, minGapMs = 90): PickedTacticLayer[] { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   const out: PickedTacticLayer[] = [];
   for (const layer of cfg.tactic.layers[group] ?? []) {
     const n = Math.max(0, Math.round(pickInRange(layer.count, rand)));
@@ -428,7 +428,7 @@ export function footstepClipFor(troopType: TroopType | string | null | undefined
 }
 
 /** 腳步音量＝兵種基準音量 × 隨機倍率。 */
-export function jitterFootstepVolume(base: number, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random): number {
+export function jitterFootstepVolume(base: number, cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random): number { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   return base * pickInRange(cfg.footstep.volumeScale, rand);
 }
 
@@ -436,7 +436,7 @@ export function jitterFootstepVolume(base: number, cfg: BattleAudioLayersConfig 
  * 腳步落腳的延遲（毫秒）：聲音不能比落腳早，所以在 [0, 2×jitter×間隔] 隨機延後，
  * 平均延後 jitter×間隔、波動 ±jitter（預設 ±20%），聽起來不再等距。
  */
-export function footstepDelayMs(cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random): number {
+export function footstepDelayMs(cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random): number { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   const f = cfg.footstep;
   return pickInRange([0, 2 * f.intervalJitter * f.nominalIntervalMs], rand);
 }
