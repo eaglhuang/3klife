@@ -19,6 +19,7 @@ import type { IApiClient } from '../../../shared/api/IApiClient';
 import { tierOf, isOutboxTier, type TierContext } from '../../../shared/api/CommandTier';
 import { RULE_VER } from '../../../shared/api/RuleVersion';
 import type { CommandRecord, SeedRef } from '../../../shared/api/ServerProtocol';
+import { commandResultHash } from '../../../shared/api/CommandResultHash';
 
 export interface HandlerContext {
     request: ApiRequest;
@@ -36,6 +37,11 @@ export interface HandlerOutcome<T = unknown> {
     events?: Array<{ evt: string; data?: unknown }>;
     /** 用到亂數的 B 級命令回報種子來源，寫進 CommandRecord（doc_spec_1609 §3） */
     seedRef?: SeedRef;
+    /**
+     * B 級命令的產出（只含可重演的結果，例：wallet.earn 的 { gold: 100 }，不含餘額），
+     * 由 adapter 算成 CommandRecord.localResultHash；格式必須與伺服器重演器一致（doc_spec_1609 §4.1；PROG-2-12289）
+     */
+    output?: unknown;
 }
 
 export type CommandHandler = (args: Record<string, unknown>, ctx: HandlerContext) => Promise<HandlerOutcome> | HandlerOutcome;
@@ -237,6 +243,7 @@ export class LocalApiAdapter implements IApiClient {
             ruleVer: RULE_VER,
             clientTime: nowMs,
             ...(outcome.seedRef ? { seedRef: outcome.seedRef } : {}),
+            ...(outcome.output !== undefined ? { localResultHash: commandResultHash(req.cmd, outcome.output) } : {}),
         };
         try { this._onRecord(record); } catch { /* outbox 壞掉不影響命令結果 */ }
     }
