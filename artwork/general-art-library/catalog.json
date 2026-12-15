@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-16",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -1713,20 +1713,20 @@
             "version": "0005",
             "file": "busts/xiao_qiao__小喬__bust_0005.png",
             "status": "review-pending",
-            "sha256": "606a17692d2e8ff69070fb325821f76f34cef5c692497c7e2643f95703f81941",
-            "canvas": "320x480 RGBA",
+            "sha256": "c604af3629eba6f52ac258746504dd3eb3fca29a5860cb847daf64653bbc7acc",
+            "canvas": "510x510 RGBA",
             "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0006.png",
             "sourceStandingSha256": "02a0bdfa4bf5b3880d9fa2f2fd4381059d7aab0692390bf2cf14c142dbd0f2ac",
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
             "cropBox": {
-              "x": 368,
-              "y": 0,
-              "width": 320,
-              "height": 480
+              "x": 265,
+              "y": 40,
+              "width": 510,
+              "height": 510
             },
-            "note": "依 PM 裁定，半身由胸口延伸到大腿上段並完整保留右側手持摺扇；候選已加入 PR，等待 PR 審核。",
+            "note": "依 PM 2026-12-16 裁定，從核准的小喬 standing_0006 純裁切至完整胸線底部；腰帶未納入。超出裁框的髮尾與手持扇只由裁框截去，沒有擦除。",
             "createdAt": "2026-12-16",
-            "qc": "Only a raw crop from the approved standing image. No pixels were altered or enlarged. Actual crop 320x480; short edge is below 512px and bust crop height is below 800px where applicable; candidate remains Draft for PM resolution approval."
+            "qc": "像素逐點核對為小喬 standing_0006 原圖裁切；輸出 510x510，高度低於 PM 建議 800px，PR 維持 Draft 等總 PM 確認解析度。"
           }
         ]
       },
@@ -1791,19 +1791,20 @@
             "version": "0008",
             "file": "avatars/xiao_qiao__小喬__avatar_0008.png",
             "status": "review-pending",
-            "sha256": "cc44a8c009298a132a034587e1c7612600957cf1322d908af9d06f15ce52b187",
-            "canvas": "720x720 RGBA",
-            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0005.png",
-            "sourceStandingSha256": "39e74f174de7c5e695b3cf560bb43556b98cbb31522f14aadce6489c22c698e7",
-            "method": "Uniform crop and resize from standing_0005-derived candidate; no redraw or rotation.",
+            "sha256": "db29e6f395d1a9ba6ff0b835a2f43edfa89a635deaa9d95d2563a4ca499ee288",
+            "canvas": "360x360 RGBA",
+            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0006.png",
+            "sourceStandingSha256": "02a0bdfa4bf5b3880d9fa2f2fd4381059d7aab0692390bf2cf14c142dbd0f2ac",
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
             "cropBox": {
-              "x": 175,
-              "y": 0,
-              "width": 490,
-              "height": 490
+              "x": 340,
+              "y": 20,
+              "width": 360,
+              "height": 360
             },
-            "note": "PM 核准作為頭臉造型基準；保留側身閉口表情，頭像框不帶入手持扇子。",
-            "createdAt": "2026-12-14"
+            "note": "依 PM 2026-12-16 裁定，從核准的小喬 standing_0006 純裁切；頭框置中，完整保留雙髮髻冠飾與頭頂，外側髮尾依裁框自然出框。",
+            "createdAt": "2026-12-14",
+            "qc": "像素逐點核對為小喬 standing_0006 原圖裁切；頭部佔框高約 70–75%，未放大、重畫或修飾。"
           }
         ]
       },
