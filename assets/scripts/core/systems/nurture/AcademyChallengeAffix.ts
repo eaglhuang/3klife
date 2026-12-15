@@ -315,6 +315,14 @@ export function scaleChallengeEffects(
     return effects.map((e) => ({ ...e, value: Math.round(e.value * k) }));
 }
 
+/** 目前已接上訓練數值的效果類型（與 challengeTrainGainPct 一致）；其他類型未接，不進季挑戰池。 */
+const WIRED_CHALLENGE_EFFECT_TYPES: readonly AffixEffectType[] = ['courseGainPct'];
+
+/** 詞綴至少有一個已接上的效果，才可能被季輪替抽中。 */
+export function isWiredChallengeAffix(affix: ChallengeAffix): boolean {
+    return affix.effects.some((e) => WIRED_CHALLENGE_EFFECT_TYPES.includes(e.type));
+}
+
 /**
  * 某季的挑戰詞綴（沒有就回 null）。依季序在啟用的詞綴清單裡輪替，不重複同一季。
  * seasonIndex 為全局季序（0 起算），turn 用來判斷學年。
@@ -327,7 +335,9 @@ export function seasonChallengeOf(
     if (!rules.enabled || !config.enabled || config.affixes.length === 0) return null;
     if (academyYearOf(turn) < rules.startYear) return null;
     const seasonIndex = seasonIndexOf(turn);
-    const pool = config.affixes;
+    // 只從「效果真的接上訓練」的詞綴抽；池子空了就不出挑戰（PM 裁決 2026-12-16）
+    const pool = config.affixes.filter(isWiredChallengeAffix);
+    if (pool.length === 0) return null;
     return pool[seasonIndex % pool.length];
 }
 

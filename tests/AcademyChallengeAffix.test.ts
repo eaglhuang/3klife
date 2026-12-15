@@ -181,6 +181,16 @@ export function createAcademyChallengeAffixSuite(): TestSuite {
         assert.isTrue(seasonChallengeOf(19, rules, CHALLENGE_AFFIX_CONFIG) === null, '選擇旗標關閉為 null');
     });
 
+    suite.test('學年挑戰：只從已接上訓練的詞綴抽；池子空了就不出', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        const base = ON.affixes[0];
+        const unwired = { ...base, id: 'test-unwired', effects: [{ type: 'fatigueGainPct' as const, target: 'all' as const, value: 10 }] };
+        const wired = { ...base, id: 'test-wired', effects: [{ type: 'courseGainPct' as const, target: 'martial' as const, value: 10 }] };
+        assert.isTrue(seasonChallengeOf(19, rules, { ...ON, affixes: [unwired] }) === null, '沒接上的詞綴池空 → 不出');
+        const pick = seasonChallengeOf(19, rules, { ...ON, affixes: [unwired, wired] });
+        assert.isTrue(pick !== null && pick.id === wired.id, '只抽到接上的 wired 詞綴');
+    });
+
     suite.test('學年挑戰：季長取設定檔 turnsPerSeason，同一季不換人', () => {
         const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
         const a = seasonChallengeOf(19, rules, ON);
