@@ -32,6 +32,16 @@ if [ -n "$STAGED_UI_SPEC" ]; then
 fi
 
 # Architecture governance: run when Overview-related source files change
+STAGED_ASSETS=$(git diff --cached --name-only --diff-filter=ACRD | grep -E '^assets/')
+if [ -n "$STAGED_ASSETS" ] && [ -f tools_node/check-untracked-meta.js ]; then
+  # Same rule as the cloud compute-gate untracked-meta, limited to what this commit touches.
+  node tools_node/check-untracked-meta.js --staged
+  RESULT=$?
+  if [ $RESULT -ne 0 ]; then
+    echo "pre-commit blocked: a staged asset has no .meta in this commit (see the fix above)."
+    exit $RESULT
+  fi
+fi
 STAGED_GOVERNANCE=$(git diff --cached --name-only --diff-filter=ACMR | grep -E \
   '^assets/scripts/ui/(components/GeneralDetail|components/GeneralDetailOverviewShell|scenes/LoadingScene)\.ts$')
 

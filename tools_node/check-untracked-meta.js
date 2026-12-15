@@ -3,7 +3,8 @@
 // 為什麼：.meta 沒進版控時，乾淨工作樹建置每次都會重產 uuid；玩家瀏覽器若還拿著舊 config，
 // 就會去要新建置已不存在的 uuid（issue #2319、#2223 的 404 根因）。
 // 規則：assets 底下被追蹤的檔案或資料夾 X，必須同時追蹤 X.meta；點開頭的檔案（.ccignore 等）不需要。
-// 用法：node tools_node/check-untracked-meta.js [--json]；有缺就 exit 1。
+// 用法：node tools_node/check-untracked-meta.js [--json] [--staged]；有缺就 exit 1。
+// --staged：只看這次提交碰到的資源（給 pre-commit 用，本機先擋，雲端閘門仍是最後一道）。
 const cp = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -48,9 +49,26 @@ function buildFixHint(missing, { metaOnDisk, isDirectory }) {
     return lines;
 }
 
+/** 本次提交碰到的資源路徑：新增／複製／改名的目標，加上被刪掉 .meta 的本體。 */
+function stagedTouchedAssets() {
+    const run = (filter) => cp.execFileSync('git', ['diff', '--cached', '--name-only', '-z', `--diff-filter=${filter}`, '--', 'assets'], { cwd: ROOT, maxBuffer: 1 << 26 })
+        .toString('utf8').split('\0').filter(Boolean);
+    return [...run('ACR'), ...run('D').filter((p) => p.endsWith('.meta')).map((p) => p.slice(0, -'.meta'.length))];
+}
+
+/**
+ * --staged 模式：只回報「這次提交造成」的缺口（碰到的資源本身或其上層資料夾），
+ * 不翻舊帳——全量檢查仍由雲端 compute-gate 的 untracked-meta 負責。純函式，方便測試。
+ */
+function filterMissingForTouched(missing, touched) {
+    return missing.filter((p) => touched.some((t) => t === p || t.startsWith(`${p}/`)));
+}
+
 function main() {
-    const tracked = trackedAssets();
-    const missing = findMissingMeta(tracked);
+    const staged = process.argv.includes('--staged');
+    const tracked = trackedAssets(); // git ls-files 讀的是 index，已含暫存區內容
+    let missing = findMissingMeta(tracked);
+    if (staged) missing = filterMissingForTouched(missing, stagedTouchedAssets());
     if (process.argv.includes('--json')) {
         console.log(JSON.stringify({ missing }, null, 2));
     } else if (missing.length === 0) {
@@ -70,4 +88,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { findMissingMeta, buildFixHint };
+module.exports = { findMissingMeta, filterMissingForTouched, buildFixHint };
