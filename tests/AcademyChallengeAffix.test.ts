@@ -17,6 +17,10 @@ import {
     listChallengeChoices,
     parseChallengeAffixConfig,
     previewChallengeRewards,
+    scaleChallengeEffects,
+    seasonChallengeOf,
+    seasonChallengeTotals,
+    SEASON_CHALLENGE_RULES,
     type ChallengeAffixConfig,
 } from '../assets/scripts/core/systems/nurture/AcademyChallengeAffix';
 
@@ -156,6 +160,39 @@ export function createAcademyChallengeAffixSuite(): TestSuite {
         assert.equals(-COMBINED_FACTOR_STAR_CAP, combineRotatingAndChallenge(star(-2), star(-1)).factorStarBonus);
         assert.equals(2, combineRotatingAndChallenge(star(1), star(1)).factorStarBonus, '未超限原值');
         assert.equals(1, combineRotatingAndChallenge(star(1), star(0)).factorStarBonus);
+    });
+
+    suite.test('學年挑戰：第一學年關閉，第二學年起每季一個，旗標關閉時不出', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        assert.isTrue(SEASON_CHALLENGE_RULES.enabled === false, '預設旗標關閉');
+        assert.isTrue(seasonChallengeOf(1, rules, ON) === null, '第一學年第 1 回合為 null');
+        assert.isTrue(seasonChallengeOf(18, rules, ON) === null, '第一學年末仍為 null');
+        const pick = seasonChallengeOf(19, rules, ON);
+        assert.isTrue(pick !== null, '第二學年第一季有挑戰');
+        assert.isTrue(seasonChallengeOf(28, rules, ON) !== null, '第二學年第二季有挑戰');
+        assert.isTrue(seasonChallengeOf(19, SEASON_CHALLENGE_RULES, ON) === null, '季規則旗標關閉為 null');
+        assert.isTrue(seasonChallengeOf(19, rules, CHALLENGE_AFFIX_CONFIG) === null, '選擇旗標關閉為 null');
+    });
+
+    suite.test('學年挑戰：季長取設定檔 turnsPerSeason，同一季不換人', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        const a = seasonChallengeOf(19, rules, ON);
+        const b = seasonChallengeOf(27, rules, ON);
+        assert.isTrue(a !== null && b !== null && a.id === b.id, '同一季內（19～27）同一詞綴');
+    });
+
+    suite.test('強度初值 ±5%：效果值縮放後取整，符號可切', () => {
+        const eff = [{ type: 'fatigueGainPct' as const, target: 'all' as const, value: 30 }];
+        assert.equals(32, scaleChallengeEffects(eff, { ...SEASON_CHALLENGE_RULES, strengthSign: 1 })[0].value, '+5% → 31.5 取整為 32');
+        assert.equals(29, scaleChallengeEffects(eff, { ...SEASON_CHALLENGE_RULES, strengthSign: -1 })[0].value, '-5% → 28.5 取整為 29（Math.round 半數進位）');
+    });
+
+    suite.test('學年挑戰：季加總回傳與旗標關閉時的空加總', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        const off = seasonChallengeTotals(1, rules, ON);
+        assert.equals(0, off.fatigueGainPct, '第一學年空加總');
+        const on = seasonChallengeTotals(19, rules, ON);
+        assert.isTrue(on.fatigueGainPct !== 0 || on.injuryRatePct !== 0 || on.courseGainPct.strategy !== 0 || on.restRecoveryPct !== 0 || on.gambleSuccessPct !== 0 || on.supportDisabled || on.summerBiasPct.strategy !== 0 || on.factorStarBonus !== 0, '第二學年有加總');
     });
 
     return suite;
