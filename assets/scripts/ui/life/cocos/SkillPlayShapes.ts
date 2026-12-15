@@ -71,8 +71,8 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillRect(g, col(236, 226, 200), 0, 0, w, h, w * 0.3);
         for (let i = 0; i <= 10; i++) line(g, col(90, 70, 50), i % 5 === 0 ? 3 : 1, w * 0.1, h * (0.04 + 0.92 * i / 10), w * (i % 5 === 0 ? 0.5 : 0.35), h * (0.04 + 0.92 * i / 10));
         const y = h * (0.04 + 0.92 * s.value);
-        fillPoly(g, col(210, 50, 40), [[w * 0.55, y], [w * 1.0, y + h * 0.03], [w * 1.0, y - h * 0.03]]);
-        line(g, col(210, 50, 40), 3, w * 0.1, y, w * 0.6, y);
+        fillPoly(g, col(230, 50, 40), [[w * 0.45, y], [w * 1.0, y + h * 0.045], [w * 1.0, y - h * 0.045]]);
+        line(g, col(230, 50, 40), 5, w * 0.05, y, w * 0.6, y);
     },
     thermo_band: (g, w, h, s) => {
         const y1 = h * (0.04 + 0.92 * s.value);
@@ -418,7 +418,7 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
     },
     ink_line: (g, w, h, s) => {
         const amp = h * 0.4 * Math.max(0.1, clamp01(s.value));
-        g.strokeColor = col(40, 30, 30); g.lineWidth = 3;
+        g.strokeColor = col(30, 20, 20); g.lineWidth = 6;
         for (let i = 0; i <= 24; i++) {
             const x = w * i / 24;
             const y = h / 2 + amp * Math.sin(i / 24 * Math.PI * 4);
@@ -567,6 +567,15 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillEllipse(g, col(190, 190, 200), w * 0.5, h * 0.32, w * 0.32, h * 0.22);
         fillRect(g, col(120, 90, 60), w * 0.46, h * 0.5, w * 0.08, h * 0.48, 3);
         fillCircle(g, col(255, 255, 255), w * 0.5, h * 0.3, w * 0.12);
+    },
+    noodle_pull: (g, w, h, s) => {
+        const len = 0.08 + 0.84 * Math.max(0.12, clamp01(s.value));
+        for (let i = 0; i < 4; i++) {
+            const y = h * (0.2 + i * 0.2);
+            line(g, s.tint === 'good' ? col(250, 235, 150) : col(245, 215, 120), 5, w * 0.08, y, w * len, y + (i % 2 ? h * 0.06 : -h * 0.06));
+        }
+        const gx = w * (0.08 + 0.84 * 0.8);
+        line(g, col(80, 220, 120), 4, gx, h * 0.04, gx, h * 0.96);
     },
     noodle: (g, w, h) => {
         for (let i = 0; i < 4; i++) {

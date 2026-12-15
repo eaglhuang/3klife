@@ -64,6 +64,8 @@ export class LifeSkillPlayView {
             placeBox(n, a.fx * aw, a.fy * ah, a.fw * aw, a.fh * ah);
             const g = n.addComponent(Graphics);
             this.parts.set(a.id, { node: n, g, shape: a.shape, baseX: a.fx * aw, baseY: a.fy * ah, w: a.fw * aw, h: a.fh * ah, key: '' });
+            // 沒列在 view() 的靜態圖案（木板、棋盤、輪廓…）也要先畫一次，否則整個看不到
+            if (a.slot === 'target' || a.slot === 'tool') drawShape(g, a.shape, a.fw * aw, a.fh * ah, { value: 0, value2: 0, tint: 'none' });
             if (a.sprite) this.loadSprite(a.id, a.sprite);
             if (a.labelKey) {
                 const lw = Math.max(a.fw * aw, 150);
@@ -80,7 +82,7 @@ export class LifeSkillPlayView {
             placeBox(n, c.fx * aw, c.fy * ah, c.fw * aw, c.fh * ah);
             const g = n.addComponent(Graphics);
             // 刻章印面格：操作區與同 id 的圖案格重疊，只當點擊區不重畫，免得靜態米色蓋掉筆畫／廢料狀態
-            if (!(c.shape === 'seal_cell' && this.parts.has(c.id))) drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
+            if (!((c.shape === 'seal_cell' || !c.labelKey) && this.parts.has(c.id))) drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
             if (c.labelKey) {
                 const lb = makeLabel(n, 'Text', 26, new Color(40, 30, 20, 255));
                 lb.string = t(c.labelKey);
