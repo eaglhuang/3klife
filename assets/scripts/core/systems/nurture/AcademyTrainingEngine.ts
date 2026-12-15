@@ -815,7 +815,7 @@ function trainFailRate(state: Readonly<AcademyStateSnapshot>): number {
 }
 
 /** 訓練成功時的收益（未受屬性上限截斷）；浮動值依回合固定，預覽與結算一致 */
-function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, bonusPct: number): { gain: number; ceiling: number } {
+function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, bonusPct: number): { gain: number; ceiling: number; challengeBoosted: boolean; challengeCapped: 'aptitude' | null } {
     const variance = academyTurnRng(state, `gain|${target}`).nextInt(ACADEMY_TUNING.trainVarianceRange, 'train-variance');
     const efficiency = ACADEMY_CONTROL_EFFICIENCY_PCT[state.controlMode];
     const bias = 100 + (ACADEMY_STAT_BIAS_PCT[state.academyId][target] ?? 0);
@@ -837,7 +837,10 @@ function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademySt
     const scaled = applyInjuryAndSummerCamp(state, target, facilityGain);
     const challengePct = challengeTrainGainPct(state.currentTurn, target);
     const withChallenge = challengePct === 0 ? scaled : Math.round((scaled * (NEUTRAL_PCT + challengePct)) / NEUTRAL_PCT);
-    return { gain: Math.min(withChallenge, ceiling), ceiling };
+    // 結算旗標（僅挑戰加成為正、且被適性封頂截掉時才標記；旗標關閉或未截斷時不標）
+    const challengeBoosted = challengePct > 0;
+    const challengeCapped = challengeBoosted && withChallenge > ceiling ? 'aptitude' as const : null;
+    return { gain: Math.min(withChallenge, ceiling), ceiling, challengeBoosted, challengeCapped };
 }
 
 function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, bonusPct: number): number {
@@ -962,6 +965,9 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     // 失敗＝零增益，但精力照常扣（規格 §4）
     const parts = trainGainParts(state, target, bonusPct);
     const gain = failed ? 0 : addAcademyStatCapped(state.stats, target, parts.gain);
+    // 屬性上限截掉挑戰加成（適性封頂已標記者優先保留 'aptitude'）
+    const challengeCapped: 'aptitude' | 'stat' | null = failed ? null : parts.challengeCapped
+        ?? (parts.challengeBoosted && gain < parts.gain ? 'stat' : null);
     if (failed) {
         state.chronicles.push({ turn: state.currentTurn, kind: 'TRAIN_FAILED', title: academyChronicleTitleKey('TRAIN_FAILED'), description: academyChronicleDescKey('train_failed'), descArgs: [target], highlightScore: 0 });
     }
@@ -1011,6 +1017,7 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         bondChanges: bonds,
         resonance,
         ...(breakthrough ? { breakthrough } : {}),
+        ...(challengeCapped ? { challengeCapped } : {}),
     };
     return { resonance, mentor: leadMentorEffect(station, bonds, target, failed), failed, fx, gainCeiling: parts.ceiling };
 }
