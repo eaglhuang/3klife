@@ -69,8 +69,8 @@ export async function purgeDueAccounts(env: Env, now: number, limit = PURGE_BATC
 }
 
 async function purgeAccount(env: Env, pid: string, now: number): Promise<void> {
-    // 1. DO：全部資料（存檔、命令紀錄、錢包、個人台詞、記憶）
-    await env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(pid)).purgeAll();
+    // 1. DO：全部資料（存檔、命令紀錄、錢包、個人台詞、記憶）；排行榜列也由 DO 刪（只有 PlayerAuthority 寫 leaderboard）
+    await env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(pid)).purgeAll(pid);
     // 2. R2：快照備份
     const prefix = `backup/save/${pid}/`;
     let cursor: string | undefined;
@@ -89,7 +89,6 @@ async function purgeAccount(env: Env, pid: string, now: number): Promise<void> {
         db.prepare('DELETE FROM devices WHERE player_id = ?').bind(pid),
         db.prepare('DELETE FROM refresh_tokens WHERE player_id = ?').bind(pid),
         db.prepare('DELETE FROM anomaly_log WHERE player_id = ?').bind(pid),
-        db.prepare('DELETE FROM leaderboard WHERE player_id = ?').bind(pid),
         db.prepare('DELETE FROM leaderboard_snapshot WHERE player_id = ?').bind(pid),
         db.prepare("DELETE FROM dialogue_index WHERE owner_player = ? AND status = 'private'").bind(pid),
         db.prepare('UPDATE dialogue_index SET owner_player = NULL WHERE owner_player = ?').bind(pid),
