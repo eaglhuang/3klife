@@ -80,7 +80,8 @@ export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapE
         const seat = session.playerHallMapSeat;
         const homeCityIds = world.cities.filter((c) => c.province === seat).map((c) => c.id);
         const factionOf: Record<string, string> = {};
-        for (const g of (generals as { id: string; faction?: string }[] | null) ?? []) {
+        const generalList: { id: string; faction?: string }[] = (generals as { id: string; faction?: string }[] | null) ?? [];
+        for (const g of generalList) {
             if (g.faction) factionOf[g.id] = g.faction;
         }
         const swapPool = Array.from(new Set(Object.values(world.startOwners))).sort();
