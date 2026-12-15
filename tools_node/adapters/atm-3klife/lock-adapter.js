@@ -46,7 +46,7 @@ class LockAdapter {
         return lockStore.resolveStore(this.projectRoot, this.lockDir);
     }
 
-    acquireLockFence(taskId, agentName, files = []) {
+    acquireLockFence(taskId, agentName, files = [], options = {}) {
         this.ensureLockDir();
         const fenceData = {
             taskId,
@@ -57,7 +57,7 @@ class LockAdapter {
         };
 
         try {
-            return lockStore.acquireFence(this.store(), fenceData);
+            return lockStore.acquireFence(this.store(), fenceData, options);
         } catch (error) {
             if (!error || error.code !== 'EEXIST') {
                 throw error;

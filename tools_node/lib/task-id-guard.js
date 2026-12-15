@@ -255,8 +255,9 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
   const prefix = normalizeTaskId(options.prefix) || taskIdPrefix(normalizedTaskId);
   const inspection = inspectTaskId(projectRoot, normalizedTaskId, options);
   if (hasOnlyOwnReservation(inspection, normalizedAgentName)) {
+    let reusedWarning = '';
     if (!options.dryRun) {
-      claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
+      reusedWarning = claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
     }
     return {
       taskId: normalizedTaskId,
@@ -264,14 +265,16 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
       agentName: normalizedAgentName,
       dryRun: Boolean(options.dryRun),
       reused: true,
+      ...(reusedWarning ? { crossCloneWarning: reusedWarning } : {}),
     };
   }
   if (inspection.occupied) {
     throw buildCollisionError(projectRoot, normalizedTaskId, prefix, inspection, options);
   }
 
+  let crossCloneWarning = '';
   if (!options.dryRun) {
-    claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
+    crossCloneWarning = claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
     const now = new Date().toISOString();
     const lockData = {
       taskId: normalizedTaskId,
@@ -300,6 +303,7 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
     agentName: normalizedAgentName,
     dryRun: Boolean(options.dryRun),
     reused: false,
+    ...(crossCloneWarning ? { crossCloneWarning } : {}),
   };
 }
 
@@ -323,7 +327,7 @@ function buildCollisionError(projectRoot, taskId, prefix, inspection, options = 
 
 function claimSharedReservation(projectRoot, taskId, agentName, inspection, prefix, options = {}) {
   if (!inspection.remoteChecked) {
-    return;
+    return '';
   }
   const view = remoteView(projectRoot, prefix, options);
   const landedIds = new Set();
@@ -346,6 +350,10 @@ function claimSharedReservation(projectRoot, taskId, agentName, inspection, pref
     };
     throw buildCollisionError(projectRoot, taskId, prefix, raced, { ...options, noCache: true });
   }
+  if (outcome.warning && !options.quiet) {
+    process.stderr.write(`[task-id] WARNING: ${taskId}: ${outcome.warning}\n`);
+  }
+  return outcome.warning || '';
 }
 
 function reserveTaskId(projectRoot = projectConfig.ROOT, taskId, agentName, options = {}) {

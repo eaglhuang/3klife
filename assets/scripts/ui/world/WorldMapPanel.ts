@@ -44,6 +44,7 @@ import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
+import { exiledMarksOf } from '../../core/world/ExiledMarks';
 import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
@@ -332,6 +333,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._geo = geo;
         this._cities?.setGeo(geo);
         this._cities?.setDetail(this._zoom);
+        this._refreshExiledMarks();
     }
 
     /**
@@ -612,7 +614,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      */
     public setExiledLords(lords: readonly ExiledLord[]): void {
         this._exiled = lords;
+        this._refreshExiledMarks();
         if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
+    /** 地圖上流亡標記跟著流亡清單與地理資料走（兩者任一先到都會重算）。 */
+    private _refreshExiledMarks(): void {
+        const marks = exiledMarksOf(this._exiled, this._geo?.cities ?? []);
+        this._cities?.setExiledCities(marks.map((m) => m.cityId));
     }
 
     public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {

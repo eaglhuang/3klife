@@ -30,8 +30,8 @@ import type { StreetPraiseData, StreetPraiseGender } from '../../../core/dialogu
 import type { PracticeResult } from '../../../core/life/LifeSkills';
 import { StreetPraiseHost } from '../StreetPraiseHost';
 import { planShopVisit } from '../StreetShopEnterModel';
-import { pickSoloLine } from '../StreetCharPopupModel';
-import type { SoloLine } from '../StreetCharPopupModel';
+import { pickSoloLine, venueActionFor } from '../StreetCharPopupModel';
+import type { SoloLine, VenueAction } from '../StreetCharPopupModel';
 import charPopupJson from '../../../../resources/data/street-char-popup.json';
 import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
@@ -739,16 +739,17 @@ export class StreetQHeadProto extends Component {
         this.popupVenue = row('Venue', -60, 40, 24, 'left');
         const btn = (name: string, x: number, text: string, onTap: () => void): void => {
             const box = makeBox(panel, name, new Color(70, 90, 130, 230));
-            placeBox(box, x, -120, 200, 56);
+            placeBox(box, x, -120, 160, 56);
             box.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
             const lb = makeLabel(box, 'Text', 26, new Color(255, 255, 255, 255));
             lb.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
-            fitLabel(lb, 200, 56, 0);
+            fitLabel(lb, 160, 56, 0);
             lb.string = text;
             box.on(Node.EventType.TOUCH_END, onTap);
         };
-        btn('Greet', -110, this.tOr('life.street.popup.greet', '打招呼'), () => this.popupSay());
-        btn('Look', 110, this.tOr('life.street.popup.look', '看看他在做什麼'), () => this.popupLook());
+        btn('Greet', -170, this.tOr('life.street.popup.greet', '打招呼'), () => this.popupSay());
+        btn('Look', 0, this.tOr('life.street.popup.look', '看看他在做什麼'), () => this.popupLook());
+        btn('Do', 170, '', () => this.popupDo());
         btn('Close', 230, '×', () => this.closePopup());
         const close = panel.getChildByName('Close')!;
         placeBox(close, 230, 130, 56, 56);
@@ -786,6 +787,7 @@ export class StreetQHeadProto extends Component {
         this.popupVenue!.string = this.venueName(a.venue);
         this.popupLastId = null;
         this.popupLine!.string = this.nextLine();
+        this.refreshDoButton();
         this.popup.active = true;
     }
 
@@ -802,6 +804,32 @@ export class StreetQHeadProto extends Component {
         if (this.popupHandle !== INVALID_HANDLE) this.anim.play(this.popupHandle, 'nod');
         this.popupSeed++;
         this.popupLine!.string = this.nextLine();
+    }
+
+    private venueAction(): VenueAction | null {
+        if (!this.popupActor) return null;
+        return venueActionFor(charPopupJson.venueActions as unknown as Record<string, VenueAction>, this.popupActor.venue);
+    }
+
+    /** 依所在店面刷新第三顆按鈕的字（沒有可做的事就隱藏） */
+    private refreshDoButton(): void {
+        const box = this.popup?.getChildByName('Do');
+        if (!box) return;
+        const act = this.venueAction();
+        box.active = act !== null;
+        if (act) box.getChildByName('Text')!.getComponent(Label)!.string = this.tOr(act.key, act.zh);
+    }
+
+    /** 做這家店該做的事：武將回一句專屬的話 */
+    private popupDo(): void {
+        const act = this.venueAction();
+        if (!this.popup || !this.popupActor || !act) return;
+        if (this.popupHandle !== INVALID_HANDLE) this.anim.play(this.popupHandle, 'nod');
+        this.popupSeed++;
+        const r = pickSoloLine(act.replies, this.popupSeed, this.popupLastId);
+        if (!r) return;
+        this.popupLastId = r.id;
+        this.popupLine!.string = this.tOr(r.key, r.zh);
     }
 
     /** 看看他在做什麼：顯示所在店面，並把名字泡泡拉出來 */
