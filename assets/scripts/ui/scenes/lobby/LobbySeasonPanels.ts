@@ -30,6 +30,7 @@ import { buildYearEndHonorRecord } from '../../../core/systems/HonorWallModel';
 import { AnnualRankingManager } from '../../../core/systems/annual_ranking/AnnualRankingManager';
 import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
+import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -165,8 +166,11 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
     panel.barFill = nodeOf('y1BarFill');
     panel.nextButton = nodeOf('btnY1Next');
     const theme = await services().specLoader.getThemeService().catch(() => null);
-    panel.setServices(ctx.panelT, theme);
-    host.binder.setTexts({ btnY1NextLabel: ctx.panelT('year1.panel.go') });
+    // 重新整理回大廳時語系字串可能還沒載完：t 回傳鍵名就用中文預設，載完（onLocaleChanged）後重畫（PROG-2-12334）
+    const year1T = withYear1ZhFallback(ctx.panelT);
+    panel.setServices(year1T, theme);
+    const applyGoLabel = (): void => { host.binder.setTexts({ btnY1NextLabel: year1T('year1.panel.go') }); };
+    applyGoLabel();
     const sessionPort: Year1GoalsSessionPort = {
         get year1Goals() { return services().session.year1Goals; },
         get currentYear() { return services().session.gameTime.currentYear; },
@@ -176,7 +180,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
     ctx.year1Goals = new Year1GoalsController({
         session: sessionPort,
         claim: (goal, kind) => claimYear1GoalReward(services().api, goal, kind),
-        t: ctx.panelT,
+        t: year1T,
         toast: (message) => ctx.queueYear1Toast(message),
     });
     ctx.year1Panel = panel;
@@ -188,9 +192,12 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, refresh),
         services().event.on(GAME_SESSION_EVENTS.BattleSettled, refresh),
         services().event.on(GAME_SESSION_EVENTS.RosterChanged, refresh),
+        services().i18n.onLocaleChanged(() => { applyGoLabel(); refresh(); }),
     );
     host.node.active = true;
     refresh();
+    // 字串還沒載完就先畫了：載完會觸發 onLocaleChanged 重畫；失敗也不影響（已有中文預設）
+    if (!services().i18n.isLoaded) void services().i18n.ensureLoaded().catch(() => undefined);
 }
 
 export function ensureYear1Strip(ctx: LobbySeasonPanelsContext, parent: Node): void {
@@ -229,10 +236,10 @@ export function refreshYear1Strip(ctx: LobbySeasonPanelsContext): void {
     const goals = ctx.year1Goals;
     if (!strip?.isValid || !goals) return;
     const hint = goals.getProgressHint();
-    const wire = buildYear1StripWire(hint, hint.nextNameKey ? ctx.panelT(hint.nextNameKey) : '');
+    const wire = buildYear1StripWire(hint, hint.nextNameKey ? withYear1ZhFallback(ctx.panelT)(hint.nextNameKey) : '');
     strip.active = wire.textKey !== null;
     if (wire.textKey && ctx.year1StripLabel) {
-        ctx.year1StripLabel.string = ctx.panelT(wire.textKey, ...wire.textParams.map((value) => String(value)));
+        ctx.year1StripLabel.string = withYear1ZhFallback(ctx.panelT)(wire.textKey, ...wire.textParams.map((value) => String(value)));
     }
 }
 
