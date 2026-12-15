@@ -7,6 +7,8 @@
  */
 import challengeJson from '../../../../resources/data/academy-challenge-affixes.json';
 import { ACADEMY_AFFIX_CONFIG, combineAffixEffects, type AffixEffect, type AffixEffectType, type AffixTotals } from './AcademyAffix';
+import { seasonIndexOf } from './AcademyGrowthRules';
+import { academyYearOf } from './AcademyTypes';
 
 export interface ChallengeReward {
     readonly titleKey: string;
@@ -247,4 +249,70 @@ export function evaluateChallengeClear(
     const all = new Set([...clearedBefore.filter((id) => known.has(id)), ...ids]); // 未知 id 不計入全套
     if (config.affixes.every((a) => all.has(a.id))) give(config.fullSet);
     return { cleared: true, newTitleKeys: titles, newCollectionPageIds: pages };
+}
+
+/**
+ * 學年挑戰詞綴（PM 規則）：第一學年關閉；第二學年起每季挑一個挑戰詞綴。
+ * 強度初值 ±5%：效果數值乘上 (1 + strengthSign × initialStrengthPct / 100) 後四捨五入。
+ * 季長不寫死，取 ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason（季序由 seasonIndexOf 換算）。
+ * 旗標 enabled 預設 false；與開局自選的 CHALLENGE_AFFIX_CONFIG.enabled 兩者都要開才會出。
+ * 暫定值（待 PM 校準），數值全放這個設定物件，邏輯裡不寫死。
+ */
+export interface SeasonChallengeRules {
+    readonly enabled: boolean;
+    /** 從第幾學年開始出（1 起算）；2 ＝第一學年關閉 */
+    readonly startYear: number;
+    /** 每季挑幾個（規則為 1） */
+    readonly perSeason: number;
+    /** 強度初值（百分比） */
+    readonly initialStrengthPct: number;
+    /** +1 ＝效果加強（難度上升）；-1 ＝效果減弱 */
+    readonly strengthSign: 1 | -1;
+}
+
+export const SEASON_CHALLENGE_RULES: SeasonChallengeRules = {
+    enabled: false,
+    startYear: 2,
+    perSeason: 1,
+    initialStrengthPct: 5,
+    strengthSign: 1,
+};
+
+/** 強度縮放後的效果（數值取整；淨點數不另行重算，見 PR 說明） */
+export function scaleChallengeEffects(
+    effects: readonly AffixEffect[],
+    rules: SeasonChallengeRules = SEASON_CHALLENGE_RULES,
+): AffixEffect[] {
+    const k = 1 + (rules.strengthSign * rules.initialStrengthPct) / 100;
+    return effects.map((e) => ({ ...e, value: Math.round(e.value * k) }));
+}
+
+/**
+ * 某季的挑戰詞綴（沒有就回 null）。依季序在啟用的詞綴清單裡輪替，不重複同一季。
+ * seasonIndex 為全局季序（0 起算），turn 用來判斷學年。
+ */
+export function seasonChallengeOf(
+    turn: number,
+    rules: SeasonChallengeRules = SEASON_CHALLENGE_RULES,
+    config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
+): ChallengeAffix | null {
+    if (!rules.enabled || !config.enabled || config.affixes.length === 0) return null;
+    if (academyYearOf(turn) < rules.startYear) return null;
+    const seasonIndex = seasonIndexOf(turn);
+    const pool = config.affixes;
+    return pool[seasonIndex % pool.length];
+}
+
+/** 某季挑戰詞綴的效果加總（已套強度）；沒有挑戰詞綴回空加總。 */
+export function seasonChallengeTotals(
+    turn: number,
+    rules: SeasonChallengeRules = SEASON_CHALLENGE_RULES,
+    config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
+): AffixTotals {
+    const pick = seasonChallengeOf(turn, rules, config);
+    if (!pick) return combineAffixEffects([], ACADEMY_AFFIX_CONFIG);
+    return combineAffixEffects(
+        [pick.id],
+        { ...ACADEMY_AFFIX_CONFIG, affixes: [{ ...pick, kind: 'challenge' as const, effects: scaleChallengeEffects(pick.effects, rules) }] },
+    );
 }

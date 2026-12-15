@@ -97,7 +97,10 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
-import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, clampMood, seasonIndexOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { settleSupportBondStep, type SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
+import { seasonChallengeOf } from '../../core/systems/nurture/AcademyChallengeAffix';
+import { SUPPORT_MENTOR_UID_PREFIX } from '../../core/systems/SupportCardMentorBridge';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
 import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/AcademyLineBank';
 import { pickAcademySummerEvent, type AcademySummerEventPick } from '../../core/systems/nurture/AcademySummerEventPicker';
@@ -688,6 +691,20 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deck = base.every((uid) => uid === null) ? preferredMentorDeck(this._candidates, this._ancestorUidSet()) : base;
     }
 
+    /** 本次上場的支援卡（教官槽位裡 uid 帶支援卡前綴者）；羈絆值取該卡的 schoolMentorBond 現值 */
+    private _supportBondMentors(): SupportBondMentor[] {
+        return this._chosenMentors()
+            .filter((c) => c.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX))
+            .map((c) => ({ cardId: c.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length), bondKey: c.sourceGeneralId }));
+    }
+
+    /** 學年挑戰詞綴：換季時回報本季挑戰（旗標關閉或第一學年不出） */
+    private _reportSeasonChallenge(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        if (seasonIndexOf(prev.currentTurn) === seasonIndexOf(next.currentTurn)) return;
+        const pick = seasonChallengeOf(next.currentTurn);
+        if (pick) this._deps.toast(this._t('challenge.season_toast', academyTextOf(this._lookup, pick.nameKey)));
+    }
+
     private _chosenMentors(): MentorCard[] {
         const slots = this._mentorSlots();
         const deck = (this._deck ?? preferredMentorDeck(this._candidates, this._ancestorUidSet())).map((uid, i) => (i < slots ? uid : null));
@@ -1234,6 +1251,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     next = recorded;
                     this._store.write({ committed: next, before: before.committed, action, acknowledged: false });
                 }
+                // 支援卡羈絆事件鏈（旗標預設關，關閉時結算為空）：到期事件加屬性、加羈絆、記已播
+                const bonded = settleSupportBondStep(next, this._supportBondMentors());
+                if (bonded.steps.length > 0) {
+                    next = bonded.snapshot;
+                    this._store.write({ committed: next, before: before.committed, action, acknowledged: false });
+                    for (const step of bonded.steps) this._deps.toast(this._t('bond.toast', academyTextOf(this._lookup, step.titleKey)));
+                }
             } catch (err) {
                 this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);
@@ -1272,6 +1296,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 if (fx) trained = { fx, after: next, names };
             }
             this._reportInheritDraws(before.committed, next);
+            this._reportSeasonChallenge(before.committed, next);
             this._reportTermTheme(before.committed, next);
             this._reportMidtermResult(action, before.committed, next);
             this._reportGamble(next);

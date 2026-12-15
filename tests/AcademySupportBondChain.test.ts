@@ -10,6 +10,8 @@ import {
     bondLevelOf,
     listDueBondEvents,
     nextBondEvent,
+    settleSupportBondStep,
+    SUPPORT_BOND_FIRED_KEY,
     type AcademySupportBondConfig,
 } from '../assets/scripts/core/systems/nurture/AcademySupportBondChain';
 
@@ -94,6 +96,33 @@ export function createAcademySupportBondChainSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('settle：旗標關閉或無到期事件時原樣回傳同一物件', () => {
+        const snap = { stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 }, schoolMentorBond: { sima: 0 }, gimmickStatePayload: {} };
+        const off = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }]);
+        assert.isTrue(off.snapshot === snap, '旗標關閉回傳原物件');
+        assert.equals(0, off.steps.length, '沒有事件');
+        const low = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.isTrue(low.snapshot === snap, '羈絆 0 級沒有到期事件也原樣回傳');
+    });
+
+    suite.test('settle：到期事件加屬性與羈絆、記已播，且不改傳入物件', () => {
+        const snap = {
+            stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } as Record<string, number>,
+            schoolMentorBond: { sima: 25 } as Record<string, number>,
+            gimmickStatePayload: { other: 1 } as Record<string, unknown>,
+        };
+        const r = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.equals(1, r.steps.length, '一段到期');
+        assert.equals('BONDEVT_SIMA_HUI_1', r.steps[0].eventId);
+        assert.equals(13, r.snapshot.stats.int as number, '智力 +3');
+        assert.equals(30, r.snapshot.schoolMentorBond?.sima as number, '羈絆 +5');
+        assert.equals(1, (r.snapshot.gimmickStatePayload[SUPPORT_BOND_FIRED_KEY] as string[]).length, '已播 id 記一筆');
+        assert.equals(1, r.snapshot.gimmickStatePayload.other as number, '其他 payload 保留');
+        assert.equals(10, snap.stats.int, '傳入物件未被修改');
+        const again = settleSupportBondStep(r.snapshot, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.equals(0, again.steps.length, '已播的段不重播');
     });
 
     return suite;
