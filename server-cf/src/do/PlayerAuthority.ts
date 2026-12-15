@@ -32,6 +32,7 @@ import {
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
+import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
 import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
 import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
@@ -222,7 +223,8 @@ export class PlayerAuthority extends DurableObject<Env> {
         const lastAt = lastAtRaw === undefined ? undefined : Number(lastAtRaw);
         const credit = refillCredit(parseCredit(this.getMeta('rate_credit')), lastAt, now, policy);
         const ackedSeq = this.metaInt('cmd_acked_seq');
-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now });
+        const configRows = await loadConfigVersions(this.env.DB);
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows) });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
 
         const hour = Math.floor(now / 3_600_000) * 3_600_000;

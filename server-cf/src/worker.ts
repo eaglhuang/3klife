@@ -7,6 +7,7 @@
  * Unity 對照：像一個 Gateway 場景，只負責驗票、排隊與分流，真正的遊戲邏輯在每位玩家自己的 Authority 物件裡。
  */
 import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave } from './content/ContentManifest';
+import { retireConfigVersions } from './commands/ConfigVersions';
 import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
 import { tierOf, type CommandTier } from '../../assets/scripts/shared/api/CommandTier';
@@ -255,6 +256,8 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     safeLog('info', 'cron', { task: 'daily' });
     const closed = await closeEndedSeason(env.HOT, env.DB, now);
     if (closed) safeLog('info', 'cron', { task: 'rank.snapshot', ...closed });
+    const retired = await retireConfigVersions(env.DB, now);
+    if (retired.length > 0) safeLog('info', 'cron', { task: 'config.retire', retired });
     if (api) safeLog('info', 'cron', { task: 'iap.voided', ...(await new GooglePlayService(env, api).reclaimVoided(now)) });
 }
 

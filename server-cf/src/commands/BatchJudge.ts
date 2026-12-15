@@ -75,6 +75,8 @@ export interface JudgeInput {
     policy: CommandPolicy;
     /** 伺服器現在時間；有給才檢查 clientTime 是否超前（E705） */
     serverNow?: number;
+    /** 配表版本狀態（PROG-2-12290）；'expired' 的命令標 E703：照收、只套上限、不重演 */
+    configStatus?: (configVer: string) => 'ok' | 'expired' | 'unchecked';
 }
 
 export interface JudgeOutput {
@@ -138,6 +140,7 @@ export function judgeBatch(input: JudgeInput): JudgeOutput {
         const claimed = claimedOutputOf(record);
         const row: JudgedRow = { seq: record.seq, record, status: 'logged', claimed };
         if (rule.mode === 'clamp') row.reason = rule.reason;
+        else if (input.configStatus?.(record.configVer) === 'expired') row.reason = API_ERRORS.CONFIG_VERSION_EXPIRED.code;
 
         if (tierOf(record.name, record.args) !== 'B') {
             row.status = 'rejected';
