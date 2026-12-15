@@ -103,6 +103,8 @@ import type { StageSalvageGainedEvent } from '../shared/StageSalvage';
 import { salvageGainItems } from '../../core/systems/StrategistHud';
 import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike, ISupportRowLike } from '../../shared/interfaces/IBattleUIComponents';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
+import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
+import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { computeVictoryRewards, type BattleVictoryResultConfig } from '../../core/systems/BattleVictoryRewards';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
@@ -908,7 +910,7 @@ export class BattleUIBridge {
    * 受擊音效＋受擊特效。delaySec 預設沿用 recoilStartDelaySec（舊路徑：等攻擊方撞過來）；
    * PROG-2-9412 命中路徑已經等到命中瞬間才呼叫，傳 0 不再多等。
    */
-  private _scheduleBattleUnitHitFeedback(lane: number, depth: number, damageSource?: string, delaySec: number = BATTLE_VISUAL_TIMING.recoilStartDelaySec, hitTier?: HitTier, dotTickSfx?: DotTickSfx | 'none', attackStyle?: string | null): Promise<void> {
+  private _scheduleBattleUnitHitFeedback(lane: number, depth: number, damageSource?: string, delaySec: number = BATTLE_VISUAL_TIMING.recoilStartDelaySec, hitTier?: HitTier, dotTickSfx?: DotTickSfx | 'none', attackStyle?: string | null, isCritHit = false): Promise<void> {
     const hitAudioKey = resolveBattleUnitHitSfxKey(damageSource);
     // PROG-2-9729：夜襲先機打擊維持雷聲；其餘依輕／重／擋下／致命分層挑變調 clip 與隨機音量
     // PROG-2-9862：回合扣血 tick（dotTickSfx 有值）不走分層受擊音；'none' 代表同回合已響過，整段靜音
@@ -920,13 +922,15 @@ export class BattleUIBridge {
     // 小兵受擊特效依攻擊風格分組（battle_hit_slash 等）；特效表沒有該鍵時回退 battle_hit_default
     const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource, attackStyle, key => !!services().effect.getEffectDef(key));
     const play = () => {
+      // 總 PM 12/15 手感：爆擊或放招命中音量加大（+20%），普通受擊減小（−10%）；倍率在 data/battle-hit-feel.json
+      const hitScale = hitVolumeScale(isCritHit || battleUltimateWindow.isActive(juiceNowSec()));
       // PROG-2-11008：奧義時間窗內第一個命中疊一記傷害結算重音（回合扣血 tick 不算）
       if (!dotTickSfx && ultSettleGate.allow(juiceNowSec(), battleUltimateWindow.isActive(juiceNowSec()), getUltSfx().settleMinGapSec)) playUltSfx('settle');
       if (dotTickSfx === 'none') { /* 同回合同單位已響過 DOT tick */ }
       else if (dotTickSfx) playBattleAudio(dotTickSfx.cue, dotTickSfx.volume);
       else if (hitThrottled) { /* 輕擊音節流：略過這一聲 */ }
-      else if (layered) playBattleClip(layered.clip, layered.volume, hitTier === 'light' ? 'hit' : 'hit-heavy'); // PROG-2-10134：入發聲池，致命／重擊／擋下優先於輕擊與出手
-      else playBattleAudio(hitAudioKey);
+      else if (layered) playBattleClip(layered.clip, layered.volume * hitScale, hitTier === 'light' ? 'hit' : 'hit-heavy'); // PROG-2-10134：入發聲池，致命／重擊／擋下優先於輕擊與出手
+      else playBattleAudio(hitAudioKey, (sfxCueVolume(hitAudioKey) ?? 1.0) * hitScale);
       playBattleFlowEffectAtCell(services().effect, this.ctx.boardRenderer, hitEffectKey, lane, depth, 0.9, 0.12);
     };
 
@@ -1196,7 +1200,7 @@ export class BattleUIBridge {
           }
           // PROG-2-10134：小兵打出的傷害，輕擊受擊音依攻擊方式（刀劈／槍刺／箭／盾／騎兵）換檔；主將或無攻擊者維持原本輕擊池
           const hitAttackStyle = attackerUnit && !this._generalWeaponSfxOf(data.attackerId ?? '') ? (attackPlan?.style ?? attackStyleFor(attackerUnit.type)) : null;
-          const hitFeedbackPromise = this._scheduleBattleUnitHitFeedback(hitLane, hitDepth, data.damageSource, impactSec > 0 ? 0 : undefined, hitTier, dotTickSfx, hitAttackStyle);
+          const hitFeedbackPromise = this._scheduleBattleUnitHitFeedback(hitLane, hitDepth, data.damageSource, impactSec > 0 ? 0 : undefined, hitTier, dotTickSfx, hitAttackStyle, data.isCrit === true);
           // 暴擊命中額外播 boom（與既有攻擊／受擊音效疊加）
           // 致命暴擊不再疊 boom（已有 hit_lethal＋die）；其餘 boom 與 die 由 playBattleAudio 錯開 80ms
           const critAudioPromise = data.isCrit && shouldPlayCritBoom(lethal, battleAudioLayers)
@@ -1204,7 +1208,9 @@ export class BattleUIBridge {
             : Promise.resolve();
           await Promise.all([hitPromise, valuePromise, hitFeedbackPromise, critAudioPromise]);
           // 暴擊微頓幀：命中後多停一小段，金色暴擊光與跳字看得清楚（只影響演出節奏）
-          if (data.isCrit) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), BATTLE_VISUAL_TIMING.critHitStopSec));
+          // 總 PM 12/15 手感：重擊或爆擊額外頓格 0.06 秒（數值在 data/battle-hit-feel.json）
+          const stopSec = (data.isCrit ? BATTLE_VISUAL_TIMING.critHitStopSec : 0) + heavyCritHitStopExtraSec(heavy || data.isCrit === true);
+          if (stopSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), stopSec));
         })();
 
         await Promise.all([attackPromise, impactPromise, attackAudioPromise]);
