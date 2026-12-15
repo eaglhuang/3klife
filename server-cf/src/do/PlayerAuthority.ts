@@ -33,6 +33,7 @@ import {
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
 import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
+import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
 import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
 import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
@@ -252,6 +253,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         }
         if (replayAdjusted.pending && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 5_000);
         judged.adjusted.push(...replayAdjusted.adjusted);
+        await this.maybeTrimCommandLog(now);
         return {
             v: API_PROTOCOL_VERSION,
             reqId: req.reqId,
@@ -479,6 +481,37 @@ export class PlayerAuthority extends DurableObject<Env> {
      * 唯讀 → 依 D1 purchase_ledger 補發缺的 granted、補扣沒扣回的 refunded → 餘額改成帳本加總 → 有差額寫 anomaly_log → 解除唯讀。
      * 對外的管理端點與 Cloudflare Access 保護由 SRV-11 的卡接上。
      */
+    /** 每位玩家每天最多封存一次，跟著命令上傳觸發（不必另跑全體掃描） */
+    private async maybeTrimCommandLog(now: number): Promise<void> {
+        const last = Number(this.getMeta('cmd_trim_at') ?? '0');
+        if (now - last < 24 * 3_600_000) return;
+        this.setMeta('cmd_trim_at', String(now));
+        await this.trimCommandLog(now);
+    }
+
+    /**
+     * command_log 封存（SRV-12 第 3 章，PROG-2-12292）：同時超過最近 N 筆與保留天數的，壓縮寫到 R2 後從 DO 刪掉。
+     * 待重演（pending_replay）的不動，等 alarm 重演完再說。
+     */
+    async trimCommandLog(now: number, policy: RetentionPolicy = DEFAULT_RETENTION): Promise<{ archived: number; fromSeq?: number; toSeq?: number }> {
+        const sql = this.ctx.storage.sql;
+        const maxSeq = sql.exec<{ m: number | null }>('SELECT MAX(seq) AS m FROM command_log').one().m ?? 0;
+        const lastOld = sql.exec<{ m: number | null }>('SELECT MAX(seq) AS m FROM command_log WHERE server_time < ?', now - policy.commandKeepDays * 24 * 3_600_000).one().m ?? 0;
+        const cutoff = commandArchiveCutoff(maxSeq, lastOld, policy.commandKeepRows);
+        if (cutoff <= 0) return { archived: 0 };
+        const rows = sql
+            .exec<Record<string, SqlStorageValue> & { seq: number }>("SELECT * FROM command_log WHERE seq <= ? AND status <> 'pending_replay' ORDER BY seq LIMIT ?", cutoff, COMMAND_ARCHIVE_BATCH)
+            .toArray();
+        if (rows.length === 0) return { archived: 0 };
+        const fromSeq = rows[0].seq;
+        const toSeq = rows[rows.length - 1].seq;
+        const playerId = this.getMeta('player_id') ?? this.ctx.id.name ?? 'unknown';
+        const gz = await new Response(new Blob([JSON.stringify(rows)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+        await this.env.CONTENT.put(commandArchiveKey(playerId, fromSeq, toSeq), gz, { httpMetadata: { contentType: 'application/json', contentEncoding: 'gzip' } });
+        sql.exec("DELETE FROM command_log WHERE seq BETWEEN ? AND ? AND status <> 'pending_replay'", fromSeq, toSeq);
+        return { archived: rows.length, fromSeq, toSeq };
+    }
+
     /** 帳號刪除到期（SRV-12 第 4.1 節第 4 點，PROG-2-12291）：刪排行榜列，清掉這個 DO 的全部資料與鬧鐘 */
     async purgeAll(playerId: string): Promise<void> {
         await this.env.DB.prepare('DELETE FROM leaderboard WHERE player_id = ?').bind(playerId).run();
