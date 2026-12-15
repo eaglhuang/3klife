@@ -185,14 +185,14 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
     });
     ctx.year1Panel = panel;
     ensureYear1Strip(ctx, host.node);
-    const refresh = (): void => { void ctx.settleYear1Goals(); };
+    const refresh = (): void => { applyGoLabel(); void ctx.settleYear1Goals(); };
     ctx.sessionEventUnsubscribers.push(
         services().event.on(GAME_SESSION_EVENTS.Year1GoalsChanged, refresh),
         services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),
         services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, refresh),
         services().event.on(GAME_SESSION_EVENTS.BattleSettled, refresh),
         services().event.on(GAME_SESSION_EVENTS.RosterChanged, refresh),
-        services().i18n.onLocaleChanged(() => { applyGoLabel(); refresh(); }),
+        services().i18n.onLocaleChanged(() => refresh()),
     );
     host.node.active = true;
     refresh();

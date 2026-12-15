@@ -59,6 +59,23 @@ export function createYear1I18nFallbackSuite(): TestSuite {
         assert.isTrue(after.progressText.startsWith('First-year goals'), `載完應更新：${after.progressText}`);
     });
 
+    suite.test('語系晚載入：進度、下一步、前往三個文字都在載完後更新', () => {
+        const strings: Record<string, string> = {};
+        const t = withYear1ZhFallback(makeT(strings));
+        const controller = controllerOf(t);
+        const read = () => ({ view: controller.getView(), go: t('year1.panel.go') });
+        const before = read();
+        assert.equals('前往', before.go);
+        assert.isTrue(!/year1\./.test(before.view.progressText + before.view.hintText + before.go), '未載完不可有鍵名');
+        strings['year1.panel.progress'] = 'Goals {0}/{1}';
+        strings['year1.panel.next'] = 'Next: {0}';
+        strings['year1.panel.go'] = 'Go';
+        const after = read();
+        assert.isTrue(after.view.progressText.startsWith('Goals'), after.view.progressText);
+        assert.isTrue(after.view.hintText.startsWith('Next:'), after.view.hintText);
+        assert.equals('Go', after.go);
+    });
+
     suite.test('中文預設與 zh-TW 總檔一致（避免兩邊改字漂移）', () => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const zh = require('../assets/resources/i18n/zh-TW.json') as Record<string, string>;
