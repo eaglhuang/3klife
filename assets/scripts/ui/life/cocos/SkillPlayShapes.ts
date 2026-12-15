@@ -76,7 +76,8 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
     },
     thermo_band: (g, w, h, s) => {
         const y1 = h * (0.04 + 0.92 * s.value);
-        fillRect(g, col(110, 200, 120, 170), w * 0.05, y1, w * 0.9, Math.max(4, h * 0.92 * (s.value2 - s.value)), 3);
+        fillRect(g, col(60, 210, 100, 215), w * 0.05, y1, w * 0.9, Math.max(4, h * 0.92 * (s.value2 - s.value)), 3);
+        g.strokeColor = col(255, 255, 255, 255); g.lineWidth = 3; g.rect(w * 0.05, y1, w * 0.9, Math.max(4, h * 0.92 * (s.value2 - s.value))); g.stroke();
     },
     tea_cup: (g, w, h, s) => {
         const body = s.tint === 'good' ? col(150, 220, 150) : s.tint === 'ok' ? col(240, 210, 120) : s.tint === 'bad' ? col(220, 110, 90) : col(235, 235, 230);
@@ -443,8 +444,8 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         for (let i = 0; i < n; i++) {
             const a0 = i / n * Math.PI * 2;
             const a1 = (i + 1) / n * Math.PI * 2;
-            g.strokeColor = i / n < p ? col(255, 210, 80) : col(250, 240, 220, 110);
-            g.lineWidth = 4;
+            g.strokeColor = i / n < p ? col(255, 210, 80) : col(255, 250, 225, 235);
+            g.lineWidth = 8;
             g.moveTo(w / 2 + Math.cos(a0) * w * 0.46, h / 2 + Math.sin(a0) * h * 0.44);
             g.lineTo(w / 2 + Math.cos(a1) * w * 0.46, h / 2 + Math.sin(a1) * h * 0.44);
             g.stroke();
@@ -792,7 +793,10 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillEllipse(g, c, w / 2, h / 2, w * 0.46, h * 0.42);
         fillEllipse(g, col(40, 40, 50, 60), w * 0.55, h * 0.45, w * 0.3, h * 0.3);
     },
-    ink_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, col(40, 40, 50)); },
+    ink_gauge: (g, w, h, s) => {
+        fillRect(g, col(236, 228, 208), 0, 0, w, h, w * 0.3);
+        fillRect(g, col(30, 30, 42), w * 0.15, w * 0.15, w * 0.7, Math.max(0, (h - w * 0.3) * Math.min(1, Math.max(0, s.value))), w * 0.2);
+    },
     lantern: (g, w, h, s) => {
         if (s.tint === 'hot') {
             fillCircle(g, col(255, 200, 80, 160), w / 2, h / 2, Math.min(w, h) * 0.5);

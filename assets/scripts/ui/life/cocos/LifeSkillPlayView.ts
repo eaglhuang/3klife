@@ -65,6 +65,15 @@ export class LifeSkillPlayView {
             const g = n.addComponent(Graphics);
             this.parts.set(a.id, { node: n, g, shape: a.shape, baseX: a.fx * aw, baseY: a.fy * ah, w: a.fw * aw, h: a.fh * ah, key: '' });
             if (a.sprite) this.loadSprite(a.id, a.sprite);
+            if (a.labelKey) {
+                const lw = Math.max(a.fw * aw, 150);
+                const ln = newUiNode(`${a.id}Label`, this.area);
+                placeBox(ln, a.fx * aw + a.fw * aw / 2 - lw / 2, (a.fy + a.fh) * ah + 2, lw, 30);
+                const lb = makeLabel(ln, 'Text', 24, new Color(250, 240, 215, 255));
+                lb.string = t(a.labelKey);
+                const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(30, 30, 40, 255); ol.width = 3;
+                fitLabel(lb, lw, 30, 4);
+            }
         }
         for (const c of entry.def.controls) {
             const n = newUiNode(c.id, this.area);

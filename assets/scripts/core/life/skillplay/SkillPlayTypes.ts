@@ -83,6 +83,8 @@ export interface ArtPart {
     readonly fh: number;
     /** 要請美術補的正式圖（有值＝缺圖，會列進缺圖清單） */
     readonly missingArt?: string;
+    /** 圖案上方的短字說明（翻譯鍵）：讓玩家知道這條／這塊是什麼 */
+    readonly labelKey?: string;
 }
 
 /** 玩家操作鈕：tap＝點一下，hold＝按住（按下 down=true、放開 down=false） */

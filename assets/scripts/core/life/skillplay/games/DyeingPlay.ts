@@ -54,7 +54,7 @@ export function nearestTint(units: number[]): PartTint {
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'craft_wall', sprite: 'life/skill-art/popups/dyeing', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'sample', slot: 'target', shape: 'sample_cloth', source: 'vector', fx: 0.6, fy: 0.5, fw: 0.3, fh: 0.2, missingArt: '樣布（一塊要照著染的布）' },
+    { id: 'sample', slot: 'target', shape: 'sample_cloth', source: 'vector', fx: 0.6, fy: 0.5, fw: 0.3, fh: 0.2, labelKey: 'life.play.dyeing.sample', missingArt: '樣布（一塊要照著染的布）' },
     { id: 'vat', slot: 'target', shape: 'dye_vat', source: 'vector', fx: 0.08, fy: 0.3, fw: 0.36, fh: 0.4, missingArt: '染缸（陶缸，裡面是染液）' },
     { id: 'pole', slot: 'tool', shape: 'bamboo_pole', source: 'vector', fx: 0.46, fy: 0.42, fw: 0.1, fh: 0.4, missingArt: '竹竿（掛布用，可上下）' },
     { id: 'ripple', slot: 'feedback', shape: 'ripple', source: 'vector', fx: 0.1, fy: 0.22, fw: 0.32, fh: 0.12, missingArt: '染液漣漪（三幀）' },

@@ -595,7 +595,7 @@ export class LifeSkillPracticePanel extends Component {
         this.hintLb.string = this.t(entry.def.hintKey);
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
-        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.02, 0.94, 0.63], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
     }
 
     /** 結算頁「再來一局」：同一個專屬玩法重開（每日配額用完時結算會顯示額度已滿，不會無限刷） */

@@ -16,11 +16,12 @@ const DUR = 30;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'paper_sheet', sprite: 'life/skill-art/popups/painting', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1, missingArt: '潑墨彈出插圖（畫紙與硯台）' },
+    { id: 'paper', slot: 'target', shape: 'paper_sheet', source: 'vector', fx: 0.06, fy: 0.22, fw: 0.78, fh: 0.7 },
     { id: 'mountain', slot: 'target', shape: 'mountain', source: 'vector', fx: 0.08, fy: 0.5, fw: 0.36, fh: 0.36, missingArt: '山（墨染山形，三段濃淡）' },
     { id: 'water', slot: 'target', shape: 'water_wave', source: 'vector', fx: 0.5, fy: 0.5, fw: 0.42, fh: 0.2, missingArt: '水波（淡墨橫紋）' },
     { id: 'tree', slot: 'target', shape: 'tree_mark', source: 'vector', fx: 0.56, fy: 0.12, fw: 0.3, fh: 0.36, missingArt: '樹（墨點枝幹）' },
-    { id: 'band', slot: 'target', shape: 'thermo_band', source: 'vector', fx: 0.9, fy: 0.1, fw: 0.05, fh: 0.8 },
-    { id: 'ink', slot: 'target', shape: 'ink_gauge', source: 'vector', fx: 0.04, fy: 0.1, fw: 0.06, fh: 0.8, missingArt: '墨量條' },
+    { id: 'ink', slot: 'target', shape: 'ink_gauge', source: 'vector', fx: 0.88, fy: 0.22, fw: 0.08, fh: 0.58, missingArt: '墨量條' },
+    { id: 'band', slot: 'target', shape: 'thermo_band', source: 'vector', fx: 0.88, fy: 0.22, fw: 0.08, fh: 0.58, labelKey: 'life.play.painting2.zone' },
     { id: 'brush', slot: 'tool', shape: 'brush', source: 'vector', fx: 0.12, fy: 0.22, fw: 0.1, fh: 0.2, missingArt: '畫筆（筆鋒飽蘸墨色）' },
     { id: 'bloom', slot: 'feedback', shape: 'ink_bloom', source: 'vector', fx: 0.04, fy: 0.04, fw: 0.92, fh: 0.92, missingArt: '墨暈（落墨時擴散）' },
 ];
@@ -96,6 +97,7 @@ class PaintingInstance implements SkillPlayInstance {
         const s = Math.min(this.stamp, MOTIFS.length - 1);
         const parts: PartState[] = [
             { id: 'band', value: this.band[s][0], value2: this.band[s][1] },
+            { id: 'paper', value: 1 },
             { id: 'ink', value: density },
             { id: 'brush', value: density, visible: this.stamp < MOTIFS.length },
             { id: 'bloom', visible: this.lastGood !== null, value: this.lastDensity, tint: this.lastGood ? 'good' : 'bad' },
