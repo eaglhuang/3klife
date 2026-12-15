@@ -443,8 +443,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const sf = new SpriteFrame();
         sf.texture = tex;
         const old = this._overlayTex;
+        const oldFrame = this._overlay.spriteFrame;
         this._overlayTex = tex;
         this._overlay.spriteFrame = sf;
+        // 舊貼圖與包它的 SpriteFrame 一起釋放，重畫州色不累積
+        if (oldFrame && oldFrame.isValid) oldFrame.destroy();
         old?.destroy();
     }
 
