@@ -364,6 +364,10 @@ export class UnitRenderer extends Component {
   /** PROG-2-12222：陣亡中單位的 tween 目標（停止用）。 */
   private readonly deathTweenTargets = new Map<string, object[]>();
   private readonly movingUnits = new Set<string>();
+  /** 主將目前在畫面上的腳點（overlay 座標，每幀同步時更新）；放招光對準它，不再用場邊待命點。 */
+  private readonly generalShownFoot = new Map<Faction, { x: number; y: number }>();
+  /** 主將目前站的世界座標（身體中心）；3D 區塊特效、戰法前搖／命中、敵方奧義預告圈都對準它，而不是場邊待命點。 */
+  private readonly generalShownWorld = new Map<Faction, Vec3>();
   /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
   private readonly scheduler = new BattleScheduler(() => isBattlePaused());
   /** 受擊數字脹縮的基準縮放（每個單位節點一份）；脹縮完整跑完後清除，被中斷時保留以免漂移。 */
@@ -1596,6 +1600,12 @@ export class UnitRenderer extends Component {
           const p = view.labelNode.position;
           // PROG-2-9715：格上主將跟小兵一樣站在自己的格子上（以前釘在場邊待命點，玩家看不到主將出陣走格）
           const foot = isGeneral ? this.boardGeneralFoot(unitId, unit.faction, view, dt) : this.unitGroundFoot(view);
+          if (isGeneral) {
+            this.generalShownFoot.set(unit.faction, { x: foot?.x ?? p.x, y: foot?.y ?? p.y - config.labelToFoot });
+            const shownWorld = this.generalShownWorld.get(unit.faction) ?? new Vec3();
+            view.worldNode.getWorldPosition(shownWorld);
+            this.generalShownWorld.set(unit.faction, shownWorld);
+          }
           // 被水沖／卡在水裡不播走路：疊層位移照跟，但動作改站姿＋沉浮（PROG-2-10100）
           const drifting = this.updateFloodDrift(unitId, unit, isGeneral, view, dt);
           const moving = this.movingUnits.has(unitId) || (isGeneral && this.generalDashes.has(unitId));
@@ -2066,10 +2076,18 @@ export class UnitRenderer extends Component {
    * 放招蓄力收束光環（PROG-2-10317）：在 durSec 秒內由大收束到施放者身上。profile 決定外觀（單體／範圍／輔助）。
    * 與既有的 Spine 聚氣膨脹、戰法分組前搖同時進行，不增加總時長。取不到位置回 false。
    */
-  public playCastGather(faction: Faction, durSec: number, profile: CastProfile): boolean {
+  /** 放招光的錨點：主將畫面上的腳點＋抬高 liftPx；還沒記到腳點（主將未顯示）才退回場邊待命點（抬到身體高度）。 */
+  private castAnchor(faction: Faction, liftPx: number): { x: number; y: number } | null {
+    const foot = this.generalShownFoot.get(faction);
+    if (foot) return { x: foot.x, y: foot.y + liftPx };
     const world = this.getGeneralSidelineWorldPosition(faction);
     const p = world ? this.overlayPoint(world) : null;
-    return !!p && this.juiceFx.playGather(p.x, p.y + CAST_BODY_Y, faction === Faction.Player ? 1 : -1, durSec, profile);
+    return p ? { x: p.x, y: p.y + CAST_BODY_Y } : null;
+  }
+
+  public playCastGather(faction: Faction, durSec: number, profile: CastProfile): boolean {
+    const a = this.castAnchor(faction, 0);
+    return !!a && this.juiceFx.playGather(a.x, a.y, faction === Faction.Player ? 1 : -1, durSec, profile);
   }
 
   /**
@@ -2092,9 +2110,8 @@ export class UnitRenderer extends Component {
     try {
       const spec = cfg.cast.profiles[opts.profile];
       const dir = opts.faction === Faction.Player ? 1 : -1;
-      const world = this.getGeneralSidelineWorldPosition(opts.faction);
-      const cp = world ? this.overlayPoint(world) : null;
-      const cx = cp?.x ?? 0, cy = (cp?.y ?? 0) + CAST_BODY_Y;
+      const cp = this.castAnchor(opts.faction, CAST_BODY_Y);
+      const cx = cp?.x ?? 0, cy = cp?.y ?? 0;
       if (cp) {
         this.juiceFx.playBurst(cx, cy, dir, opts.profile);
         if (opts.ultimate) this.juiceFx.playUltBurst(cx, cy, dir);
@@ -3491,6 +3508,8 @@ export class UnitRenderer extends Component {
 
   /** 主將待命點的世界座標（己方底線外、中路），抬到身體高度；主將技能光效打在這裡（PROG-2-9365）。棋盤還沒建好時回傳 null。 */
   public getGeneralSidelineWorldPosition(faction: Faction): Vec3 | null {
+    const shown = this.generalShownWorld.get(faction);
+    if (shown) return shown.clone(); // 主將已在格上顯示：特效跟著施放者站的位置
     const ground = this.generalSidelineWorld(faction);
     if (!ground) return null;
     ground.y += this.unitHeight * 0.5;

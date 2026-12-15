@@ -114,7 +114,7 @@
     },
     "charge": {
       "kind": "chargeRush",
-      "radialDustPuffs": 7,
+      "radialDustPuffs": 3,
       "radialDustLenPx": 58,
       "sizeMul": 0.68,
       "alphaMul": 0.55,
