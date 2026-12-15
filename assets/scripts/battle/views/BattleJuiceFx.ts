@@ -519,13 +519,13 @@ export class BattleJuiceFx {
     const aim = getBattleJuice().sparks.aim;
     // 受擊點往「攻擊反方向」（朝攻擊者）噴的尖細亮條：0.1 秒內最亮、很快縮短淡掉；爆擊以上條數與長度加倍、再多一圈衝擊環
     const back = -s.dir;
-    if (aim.enabled && aim.streakLenPx > 0 && u < 0.45) {
-      const k = u / 0.45;
+    if (aim.enabled && aim.streakLenPx > 0 && u < 0.6) {
+      const k = u / 0.6;
       const mul = s.hit === 'ultimate' ? 1.8 : s.hit === 'crit' ? 1.5 : s.hit === 'heavy' ? 1.1 : s.hit === 'guard' ? 0.7 : 0.8;
       const reach = aim.streakLenPx * mul;
       const head = reach * (0.35 + 0.65 * easeValue('quadOut', Math.min(1, k * 2)));
       const tail = reach * 0.15 * k;
-      const hw = spec.widthPx * 0.9 * (1 - k);
+      const hw = spec.widthPx * 1.4 * (1 - k * 0.7);
       const sy = s.y + 2;
       const bars = s.hit === 'crit' || s.hit === 'ultimate' ? 3 : 1;
       this.color.set(255, 250, 236, 255 * spec.alpha * (1 - k));

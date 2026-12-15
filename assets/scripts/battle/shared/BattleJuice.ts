@@ -217,7 +217,7 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     ultimate: { count: 10, speedPx: 260, gravityPx: 480, sec: 0.35, lenPx: 24, widthPx: 4.4, alpha: 1 },
     heavy: { count: 8, speedPx: 180, gravityPx: 440, sec: 0.2, lenPx: 20, widthPx: 2.8, alpha: 1 },
     guard: { count: 7, speedPx: 210, gravityPx: 260, sec: 0.2, lenPx: 12, widthPx: 2.2, alpha: 0.95 },
-    aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 34 },
+    aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 44 },
     unitWidthPx: 90, diameterUnitMul: 0.6,
   },
   deathFx: {
