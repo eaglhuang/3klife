@@ -14158,17 +14158,17 @@
             "version": "0004",
             "file": "avatars/hua_man__花鬘__avatar_0004.png",
             "status": "review-pending",
-            "sha256": "982d9b9415e31984857b7faf26df0af4ffb97aa5bdf39b255b175a9451d66cc2",
+            "sha256": "33833e380f46c15a9409c9320428babb5349bb86f2d0136f7fac145b0ce474c5",
             "canvas": "320x320 RGBA",
             "sourceStanding": "standing/hua_man__花鬘__standing_0004.png",
             "cropBox": {
-              "x": 370,
+              "x": 390,
               "y": 0,
               "width": 320,
               "height": 320
             },
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
-            "note": "依 PM 2026-12-16 裁定，從核准的 standing_0004 純裁切；頭框水平置中，完整保留高髮髻與頭頂，外側長髮自然出框。",
+            "note": "PM 2026-12-16: exact source-pixel crop from approved standing_0004; crop x=390,y=0,w=320,h=320; head-frame center approximately 50%; complete crown and head silhouette retained, lower edge at shoulder line. No redraw or scaling.",
             "sourceStandingFile": "standing/hua_man__花鬘__standing_0004.png",
             "sourceStandingSha256": "f402ec28c85f00a0c9a12db88fae0c70abf06e5af56bdd7ee40c55d245f7774b",
             "qc": "像素逐點核對為花鬘 standing_0004 原圖裁切；為同時保留完整高髮髻及肩線，頭部佔框高約 64%，未放大、重畫或修飾，待 PM 確認比例例外。"
@@ -14329,7 +14329,7 @@
               "height": 480
             },
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
-            "note": "依 PM 2026-12-16 裁定，從核准的 standing_0004 純裁切至完整胸線底部；不含腰帶。裁框外髮尾只由裁框截去，沒有擦除。",
+            "note": "PM 2026-12-16: exact source-pixel crop from approved standing_0004; crop x=310,y=0,w=420,h=480; head-frame center approximately 50%; lower edge at complete chest baseline. No redraw or scaling.",
             "qc": "像素逐點核對為花鬘 standing_0004 原圖裁切；輸出 420x480，高度低於 PM 建議 800px，PR 維持 Draft 等總 PM 確認解析度。",
             "sourceStandingFile": "standing/hua_man__花鬘__standing_0004.png",
             "createdAt": "2026-12-16"
