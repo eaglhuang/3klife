@@ -11,7 +11,9 @@
  * Unity 對照：像一份 ScriptableObject 事件表加一個只回傳「該播哪一段」的查詢函式。
  */
 import chainJson from '../../../../resources/data/academy-support-bond-chains.json';
-import type { AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+// 五維上限沿用訓練路徑的同一條規則（單項 ACADEMY_STAT_CAP、總量 ACADEMY_STAT_TOTAL_CAP）
+import { addAcademyStatCapped } from './AcademyTrainingEngine';
 
 export interface BondChainStep {
     readonly eventId: string;
@@ -128,12 +130,13 @@ export function settleSupportBondStep<T extends SupportBondSnapshotLike>(
     const due = listDueBondEvents(mentors.map((m) => m.cardId), bondByCard, fired, config);
     if (due.length === 0) return { snapshot, steps: [] };
 
-    const stats: Partial<Record<AcademyStatKey, number>> = { ...snapshot.stats };
+    const stats = {} as AcademyStats;
+    for (const k of ACADEMY_STAT_KEYS) stats[k] = snapshot.stats[k] ?? 0;
     const bonds: Record<string, number> = { ...(snapshot.schoolMentorBond ?? {}) };
     const nextFired = [...fired];
     for (const { cardId, step } of due) {
         for (const [k, v] of Object.entries(step.statGain) as Array<[AcademyStatKey, number]>) {
-            stats[k] = (stats[k] ?? 0) + v;
+            addAcademyStatCapped(stats, k, v); // 超過單項或總量上限的部分被夾掉（與訓練同規則）
         }
         const mentor = mentors.find((m) => m.cardId === cardId);
         if (mentor && step.bondGain !== 0) bonds[mentor.bondKey] = (bonds[mentor.bondKey] ?? 0) + step.bondGain;

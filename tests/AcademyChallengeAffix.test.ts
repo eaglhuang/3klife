@@ -21,6 +21,8 @@ import {
     seasonChallengeOf,
     seasonChallengeTotals,
     SEASON_CHALLENGE_RULES,
+    SEASON_CHALLENGE_RULES_ERROR,
+    parseSeasonChallengeRules,
     type ChallengeAffixConfig,
 } from '../assets/scripts/core/systems/nurture/AcademyChallengeAffix';
 
@@ -193,6 +195,18 @@ export function createAcademyChallengeAffixSuite(): TestSuite {
         assert.equals(0, off.fatigueGainPct, '第一學年空加總');
         const on = seasonChallengeTotals(19, rules, ON);
         assert.isTrue(on.fatigueGainPct !== 0 || on.injuryRatePct !== 0 || on.courseGainPct.strategy !== 0 || on.restRecoveryPct !== 0 || on.gambleSuccessPct !== 0 || on.supportDisabled || on.summerBiasPct.strategy !== 0 || on.factorStarBonus !== 0, '第二學年有加總');
+    });
+
+    suite.test('學年挑戰季規則：JSON 載入無錯，數值與原預設一致（旗標關閉）', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(dataDir, 'data', 'academy-season-challenge-rules.json'), 'utf8'));
+        assert.equals(null, SEASON_CHALLENGE_RULES_ERROR, '季規則解析無錯');
+        assert.isTrue(SEASON_CHALLENGE_RULES.enabled === false, '預設旗標關閉');
+        assert.equals(2, SEASON_CHALLENGE_RULES.startYear, '第二學年起');
+        assert.equals(1, SEASON_CHALLENGE_RULES.perSeason, '每季一個');
+        assert.equals(5, SEASON_CHALLENGE_RULES.initialStrengthPct, '強度 5%');
+        assert.equals(1, SEASON_CHALLENGE_RULES.strengthSign, '效果加強');
+        assert.equals(JSON.stringify(SEASON_CHALLENGE_RULES), JSON.stringify(parseSeasonChallengeRules(raw)), '與 JSON 解析結果一致');
+        assert.throws(() => parseSeasonChallengeRules({ ...raw, strengthSign: 2 }), '非法符號要丟錯');
     });
 
     return suite;

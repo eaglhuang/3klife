@@ -14,6 +14,7 @@ import {
     SUPPORT_BOND_FIRED_KEY,
     type AcademySupportBondConfig,
 } from '../assets/scripts/core/systems/nurture/AcademySupportBondChain';
+import { ACADEMY_STAT_CAP, ACADEMY_STAT_TOTAL_CAP } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
 const ON: AcademySupportBondConfig = { ...ACADEMY_SUPPORT_BOND_CONFIG, enabled: true };
@@ -123,6 +124,19 @@ export function createAcademySupportBondChainSuite(): TestSuite {
         assert.equals(10, snap.stats.int, '傳入物件未被修改');
         const again = settleSupportBondStep(r.snapshot, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
         assert.equals(0, again.steps.length, '已播的段不重播');
+    });
+
+    suite.test('settle：屬性加成受訓練同規則上限夾住（單項 ACADEMY_STAT_CAP、總量 ACADEMY_STAT_TOTAL_CAP）', () => {
+        const snap = {
+            stats: { str: ACADEMY_STAT_CAP, lea: 0, int: ACADEMY_STAT_CAP - 1, pol: 0, cha: 0 } as Record<string, number>,
+            schoolMentorBond: { sima: 25 } as Record<string, number>,
+            gimmickStatePayload: {} as Record<string, unknown>,
+        };
+        const r = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.equals(ACADEMY_STAT_CAP, r.snapshot.stats.int as number, '單項封頂於 ACADEMY_STAT_CAP（+3 只加 1）');
+        assert.equals(ACADEMY_STAT_CAP, r.snapshot.stats.str as number, '已滿的維度不再增加');
+        const total = r.snapshot.stats.str! + r.snapshot.stats.lea! + r.snapshot.stats.int! + r.snapshot.stats.pol! + r.snapshot.stats.cha!;
+        assert.isTrue(total <= ACADEMY_STAT_TOTAL_CAP, '五維總量不超過 ACADEMY_STAT_TOTAL_CAP');
     });
 
     return suite;
