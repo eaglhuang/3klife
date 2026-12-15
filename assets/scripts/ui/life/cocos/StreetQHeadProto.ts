@@ -679,6 +679,7 @@ export class StreetQHeadProto extends Component {
         const root = this.node;
         const panel = makeBox(root, 'StreetCharPopup', new Color(28, 26, 36, 235));
         placeBox(panel, 0, 0, 560, 320);
+        panel.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         panel.active = false;
         this.popup = panel;
         const head = new Node('Head');
@@ -691,6 +692,7 @@ export class StreetQHeadProto extends Component {
         const row = (name: string, y: number, h: number, size: number, align: 'left' | 'center'): Label => {
             const box = makeBox(panel, name, new Color(0, 0, 0, 0));
             placeBox(box, 80, y, 320, h);
+            box.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
             const lb = makeLabel(box, 'Text', size, new Color(255, 255, 255, 255), align);
             fitLabel(lb, 320, h, 4);
             return lb;
@@ -701,6 +703,7 @@ export class StreetQHeadProto extends Component {
         const btn = (name: string, x: number, text: string, onTap: () => void): void => {
             const box = makeBox(panel, name, new Color(70, 90, 130, 230));
             placeBox(box, x, -120, 200, 56);
+            box.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
             const lb = makeLabel(box, 'Text', 26, new Color(255, 255, 255, 255));
             fitLabel(lb, 200, 56, 6);
             lb.string = text;
@@ -711,6 +714,7 @@ export class StreetQHeadProto extends Component {
         btn('Close', 230, '×', () => this.closePopup());
         const close = panel.getChildByName('Close')!;
         placeBox(close, 230, 130, 56, 56);
+        close.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
     }
 
     /** 缺譯時回退到中文備援（讀取端不顯示 key） */
