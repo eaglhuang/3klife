@@ -72,10 +72,10 @@
     {
       "id": "skill_weaving",
       "skillId": "weaving",
-      "sceneId": "home_general",
+      "sceneId": "mkt_tailor",
       "game": "timing",
       "labelKey": "life.skill.weaving",
-      "x": 0.18,
+      "x": 0.02,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -86,7 +86,7 @@
       "sceneId": "mkt_carpenter",
       "game": "timing",
       "labelKey": "life.skill.carpentry",
-      "x": 0.18,
+      "x": 0.02,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -97,7 +97,7 @@
       "sceneId": "mkt_carpenter",
       "game": "timing",
       "labelKey": "life.skill.jade_carving",
-      "x": 0.34,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -116,7 +116,7 @@
     {
       "id": "skill_horse_care",
       "skillId": "horse_care",
-      "sceneId": "mkt_horse",
+      "sceneId": "mkt_guild",
       "game": "timing",
       "labelKey": "life.skill.horse_care",
       "x": 0.02,
@@ -138,10 +138,10 @@
     {
       "id": "skill_hunting",
       "skillId": "hunting",
-      "sceneId": "mtn_deep",
+      "sceneId": "mkt_guild",
       "game": "timing",
       "labelKey": "life.skill.hunting",
-      "x": 0.02,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -152,7 +152,7 @@
       "sceneId": "mkt_teahouse",
       "game": "timing",
       "labelKey": "life.skill.poetry",
-      "x": 0.82,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -160,7 +160,7 @@
     {
       "id": "skill_divination",
       "skillId": "divination",
-      "sceneId": "edu_temple",
+      "sceneId": "mkt_match",
       "game": "timing",
       "labelKey": "life.skill.divination",
       "x": 0.02,
@@ -204,10 +204,10 @@
     {
       "id": "skill_spear_drill",
       "skillId": "spear_drill",
-      "sceneId": "mil_range",
+      "sceneId": "mkt_guild",
       "game": "timing",
       "labelKey": "life.skill.spear_drill",
-      "x": 0.5,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -218,8 +218,8 @@
       "sceneId": "mkt_teahouse",
       "game": "timing",
       "labelKey": "life.skill.storytelling",
-      "x": 0.02,
-      "y": 0.19,
+      "x": 0.5,
+      "y": 0.1,
       "w": 0.13,
       "h": 0.07
     },
@@ -240,7 +240,7 @@
       "sceneId": "mkt_street",
       "game": "timing",
       "labelKey": "life.skill.snacks",
-      "x": 0.34,
+      "x": 0.18,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -251,7 +251,7 @@
       "sceneId": "mkt_carpenter",
       "game": "timing",
       "labelKey": "life.skill.carving",
-      "x": 0.02,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -328,7 +328,7 @@
       "sceneId": "mkt_teahouse",
       "game": "timing",
       "labelKey": "life.skill.tea_roast",
-      "x": 0.34,
+      "x": 0.66,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -380,7 +380,7 @@
     {
       "id": "skill_calligraphy",
       "skillId": "calligraphy",
-      "sceneId": "gov_library",
+      "sceneId": "mkt_bookshop",
       "game": "timing",
       "labelKey": "life.skill.calligraphy",
       "x": 0.02,
@@ -391,10 +391,10 @@
     {
       "id": "skill_riddles",
       "skillId": "riddles",
-      "sceneId": "mkt_street",
+      "sceneId": "mkt_gamble",
       "game": "timing",
       "labelKey": "life.skill.riddles",
-      "x": 0.5,
+      "x": 0.02,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -402,7 +402,7 @@
     {
       "id": "skill_painting",
       "skillId": "painting",
-      "sceneId": "edu_academy",
+      "sceneId": "mkt_bookshop",
       "game": "timing",
       "labelKey": "life.skill.painting",
       "x": 0.18,
@@ -424,10 +424,10 @@
     {
       "id": "skill_bonesetting",
       "skillId": "bonesetting",
-      "sceneId": "mil_barracks",
+      "sceneId": "mkt_clinic",
       "game": "timing",
       "labelKey": "life.skill.bonesetting",
-      "x": 0.18,
+      "x": 0.02,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -457,10 +457,10 @@
     {
       "id": "skill_massage",
       "skillId": "massage",
-      "sceneId": "mkt_street",
+      "sceneId": "mkt_bath",
       "game": "timing",
       "labelKey": "life.skill.massage",
-      "x": 0.66,
+      "x": 0.02,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -471,7 +471,7 @@
       "sceneId": "mkt_teahouse",
       "game": "timing",
       "labelKey": "life.skill.flute",
-      "x": 0.66,
+      "x": 0.82,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -501,10 +501,10 @@
     {
       "id": "skill_puppetry",
       "skillId": "puppetry",
-      "sceneId": "mkt_street",
+      "sceneId": "mkt_theater",
       "game": "timing",
       "labelKey": "life.skill.puppetry",
-      "x": 0.82,
+      "x": 0.02,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -548,7 +548,7 @@
       "sceneId": "mkt_street",
       "game": "timing",
       "labelKey": "life.skill.street_stall",
-      "x": 0.18,
+      "x": 0.34,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
@@ -556,10 +556,10 @@
     {
       "id": "skill_ferrying",
       "skillId": "ferrying",
-      "sceneId": "out_river",
+      "sceneId": "mkt_guild",
       "game": "timing",
       "labelKey": "life.skill.ferrying",
-      "x": 0.02,
+      "x": 0.5,
       "y": 0.1,
       "w": 0.13,
       "h": 0.07
