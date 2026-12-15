@@ -375,5 +375,40 @@ function codesFor(repo, id, extra) {
   assert(fs.existsSync(lockPath(repo, 'PROG-2-9200')), 'dry-run via CLI changes nothing');
 }
 
+// --- apply waits for a busy lock fence, then reports 0 released if it stays busy ---
+{
+  const repo = makeRepo();
+  writeLock(repo, 'PROG-2-9300');
+  const hash = planHashOf(run(repo, ['--prefix', 'PROG-2']).out);
+  const fencePath = path.join(repo.root, '.task-locks', '.task-lock-acquire.json');
+  const holder = { taskId: 'other', agentName: 'other-agent', files: [], acquiredAt: new Date().toISOString(), pid: process.pid };
+  fs.writeFileSync(fencePath, JSON.stringify(holder), 'utf8');
+
+  // Stays busy past the wait: nothing released, explicit message, lock and plan untouched.
+  const started = Date.now();
+  const busy = run(repo, ['--prefix', 'PROG-2', '--apply', '--confirm', hash], { fenceWaitMs: 400 });
+  assert.strictEqual(busy.code, 1);
+  assert(Date.now() - started >= 350, 'apply waited for the fence before giving up');
+  assert(/0 of 1 reservations released/.test(busy.err), busy.err);
+  assert(/rerun later/.test(busy.err), busy.err);
+  assert(fs.existsSync(lockPath(repo, 'PROG-2-9300')), 'nothing released while the fence is busy');
+  const auditDir = path.join(repo.root, '.task-locks', 'release-audit');
+  assert(fs.readdirSync(auditDir).some((name) => /ABORTED_FENCE_BUSY/.test(fs.readFileSync(path.join(auditDir, name), 'utf8'))), 'audit snapshot records the aborted attempt');
+
+  // Freed during the wait: apply succeeds with the same plan hash and approval rules.
+  const freer = cp.spawn(process.execPath, ['-e', 'setTimeout(()=>{try{require("fs").unlinkSync(process.argv[1])}catch{}},500)', fencePath], { stdio: 'ignore' });
+  const ok = run(repo, ['--prefix', 'PROG-2', '--apply', '--confirm', hash], { fenceWaitMs: 8000 });
+  freer.kill();
+  assert.strictEqual(ok.code, 0, ok.err);
+  assert(!fs.existsSync(lockPath(repo, 'PROG-2-9300')), 'released once the fence became free');
+
+  // The wrong confirm hash is still refused before any waiting.
+  writeLock(repo, 'PROG-2-9301');
+  const refusedFast = Date.now();
+  const wrong = run(repo, ['--prefix', 'PROG-2', '--apply', '--confirm', 'deadbeef'], { fenceWaitMs: 8000 });
+  assert.notStrictEqual(wrong.code, 0);
+  assert(Date.now() - refusedFast < 3000, 'plan check does not depend on the fence');
+}
+
 for (const dir of cleanups) fs.rmSync(dir, { recursive: true, force: true });
 console.log('task-lock release-reservations tests passed');

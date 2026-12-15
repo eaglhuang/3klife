@@ -334,6 +334,14 @@ function timestampForFile(now) {
   return new Date(now).toISOString().replace(/[:.]/g, '-');
 }
 
+// How long apply waits for another agent's lock fence before giving up (policy data).
+function fenceWaitMs(options) {
+  const explicit = Number(options.fenceWaitMs);
+  if (Number.isFinite(explicit) && explicit >= 0) return explicit;
+  const configured = Number(remoteOccupancy.DEFAULT_POLICY.releaseReservationsFenceWaitMs);
+  return Number.isFinite(configured) && configured >= 0 ? configured : 60000;
+}
+
 function applyPlan(adapter, plan, options, deps, log, errLog) {
   const releasable = plan.rows.filter((row) => row.status === 'releasable');
   const actor = options.actor || adapter.getDefaultAgentName() || 'unknown';
@@ -371,11 +379,12 @@ function applyPlan(adapter, plan, options, deps, log, errLog) {
 
   let fence;
   try {
-    fence = adapter.acquireLockFence('release-reservations', actor, []);
+    fence = adapter.acquireLockFence('release-reservations', actor, [], { waitMs: fenceWaitMs(options) });
   } catch (error) {
     for (const entry of audit.entries) entry.result = 'ABORTED_FENCE_BUSY';
     writeAudit();
     errLog(error instanceof Error ? error.message : String(error));
+    errLog(`release-reservations: could not take the lock fence within ${Math.round(fenceWaitMs(options) / 1000)}s; 0 of ${releasable.length} reservations released (plan and approval unchanged). Please rerun later.`);
     return { results, code: 1 };
   }
   let failures = 0;

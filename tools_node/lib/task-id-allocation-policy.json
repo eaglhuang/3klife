@@ -29,5 +29,6 @@
   "remoteReservationRemote": "origin",
   "remoteReservationRefPrefix": "refs/atm-reservations/",
   "remoteReservationTimeoutMs": 15000,
+  "releaseReservationsFenceWaitMs": 60000,
   "pruneMissingWorktreeReservations": true
 }
