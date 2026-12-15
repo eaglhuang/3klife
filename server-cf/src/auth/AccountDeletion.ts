@@ -9,6 +9,7 @@
  *
  * Unity 對照：像 PlayFab 的 DeletePlayer，但多一段可反悔的等待期。
  */
+import { doBackupKeysForPlayer } from '../retention/DoBackup';
 import type { AccessClaims } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { API_ERRORS, type ApiErrorDef } from '../../../assets/scripts/shared/api/ApiErrors';
 import { dialogueLinesKvKey } from '../dialogue/DialogueGateway';
@@ -71,7 +72,7 @@ export async function purgeDueAccounts(env: Env, now: number, limit = PURGE_BATC
 async function purgeAccount(env: Env, pid: string, now: number): Promise<void> {
     // 1. DO：全部資料（存檔、命令紀錄、錢包、個人台詞、記憶）；排行榜列也由 DO 刪（只有 PlayerAuthority 寫 leaderboard）
     await env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(pid)).purgeAll(pid);
-    // 2. R2：快照備份與命令封存
+    // 2. R2：快照備份、命令封存與 DO 冷備份
     for (const prefix of [`backup/save/${pid}/`, `archive/cmd/${pid}/`]) {
         let cursor: string | undefined;
         do {
@@ -80,6 +81,8 @@ async function purgeAccount(env: Env, pid: string, now: number): Promise<void> {
             cursor = list.truncated ? list.cursor : undefined;
         } while (cursor);
     }
+    // DO 冷備份（SRV-11 第 3 章）：路徑依日期分，直接刪最近 91 天可能的路徑
+    await env.CONTENT.delete(doBackupKeysForPlayer(pid, now));
     // 3. KV：只給本人的台詞
     const privateLines = await env.DB.prepare("SELECT key_hash FROM dialogue_index WHERE owner_player = ? AND status = 'private'").bind(pid).all<{ key_hash: string }>();
     for (const { key_hash } of privateLines.results ?? []) await env.HOT.delete(dialogueLinesKvKey(key_hash));

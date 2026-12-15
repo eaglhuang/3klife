@@ -42,6 +42,7 @@ import { sha256Hex, validateBattleInputLog, type BattleInputLog } from '../../..
 import { RANK_TICKET_TTL_MS, maxPlausibleKillScore, rankRosterHash, replayRankBattle, validateRankRoster, type RankRoster } from '../../../assets/scripts/core/systems/RankReplay';
 import type { RankBeginResponse, RankSubmitResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { isRankBoard, readRankSeason } from '../rank/RankBoard';
+import { DO_BACKUP_VERSION, doBackupKey, nextUtcMidnight, utcDayOf } from '../retention/DoBackup';
 import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, httpNpcBrain, sanitizeLines, utcDay, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient, type VerifiedKey } from '../dialogue/DialogueGateway';
 
 /** Worker 轉進來的一個請求（已驗 JWT、已過第 2 層限流與綁定門檻） */
@@ -139,6 +140,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         try {
             const res = await this.dispatch(req);
             await this.saveCooldown(req.cls, onSuccess(decision.cooldown));
+            await this.noteBackupChange();
             return res;
         } finally {
             this.inFlight.set(req.cls, Math.max(0, (this.inFlight.get(req.cls) ?? 1) - 1));
@@ -251,7 +253,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
                 .bind(req.playerId, a.code, JSON.stringify(a.detail), now).run();
         }
-        if (replayAdjusted.pending && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 5_000);
+        if (replayAdjusted.pending) await this.ensureAlarm(Date.now() + 5_000);
         judged.adjusted.push(...replayAdjusted.adjusted);
         await this.maybeTrimCommandLog(now);
         return {
@@ -440,7 +442,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         if (wallet.hasRef(order.refKind, order.refId)) {
             return { granted: false, aRev: this.metaInt('a_rev'), balance: wallet.snapshot() };
         }
-        return this.ctx.storage.transactionSync(() => {
+        const granted = this.ctx.storage.transactionSync(() => {
             for (const [currency, n] of entries) {
                 wallet.apply(currency, n, { reason: `grant:${order.productId}`, refKind: order.refKind, refId: order.refId });
             }
@@ -451,6 +453,8 @@ export class PlayerAuthority extends DurableObject<Env> {
             const aRev = this.bumpMeta('a_rev');
             return { granted: true, aRev, balance: wallet.snapshot() };
         });
+        await this.noteBackupChange();
+        return granted;
     }
 
     /**
@@ -466,7 +470,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         if (!wallet.hasRef(order.refKind, order.refId) || wallet.hasRef('refund', order.refId) || entries.length === 0) {
             return { reclaimed: false, aRev: this.metaInt('a_rev'), balance: wallet.snapshot(), locked: locked() };
         }
-        return this.ctx.storage.transactionSync(() => {
+        const reclaimed = this.ctx.storage.transactionSync(() => {
             for (const [currency, n] of entries) {
                 wallet.apply(currency, -n, { reason: `reclaim:${order.productId}`, refKind: 'refund', refId: order.refId });
             }
@@ -474,6 +478,8 @@ export class PlayerAuthority extends DurableObject<Env> {
             const aRev = this.bumpMeta('a_rev');
             return { reclaimed: true, aRev, balance: wallet.snapshot(), locked: locked() };
         });
+        await this.noteBackupChange();
+        return reclaimed;
     }
 
     /**
@@ -707,7 +713,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             if (review) {
                 this.ctx.storage.sql.exec("UPDATE rank_ticket SET review = 'pending' WHERE battle_id = ?", battleId);
                 // alarm 用真實時間排程（測試替身時鐘不影響排程）
-                if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 5_000);
+                await this.ensureAlarm(Date.now() + 5_000);
             }
         } else {
             const best = await db.prepare('SELECT status FROM leaderboard WHERE season_id = ? AND board = ? AND player_id = ?')
@@ -719,8 +725,17 @@ export class PlayerAuthority extends DurableObject<Env> {
         return res;
     }
 
-    /** 審核區二次重演：一次 alarm 只跑一場，還有就再排下一次（SRV-08 第 6.5 節：分段控制 CPU） */
+    /** alarm 入口：重演、排行審核照舊；最後處理每日冷備份（到點就寫，沒到點就把午夜的 alarm 排回去） */
     async alarm(): Promise<void> {
+        try {
+            await this.reviewAlarm();
+        } finally {
+            await this.backupAlarm();
+        }
+    }
+
+    /** 審核區二次重演：一次 alarm 只跑一場，還有就再排下一次（SRV-08 第 6.5 節：分段控制 CPU） */
+    private async reviewAlarm(): Promise<void> {
         const now = this.clock.now();
         const moreReplays = await this.drainPendingReplays(now);
         if (moreReplays) await this.ctx.storage.setAlarm(Date.now() + 5_000);
@@ -737,6 +752,65 @@ export class PlayerAuthority extends DurableObject<Env> {
         this.ctx.storage.sql.exec("UPDATE rank_ticket SET review = 'done' WHERE battle_id = ?", row.battle_id);
         const more = this.ctx.storage.sql.exec("SELECT 1 AS x FROM rank_ticket WHERE review = 'pending' LIMIT 1").toArray().length > 0;
         if (more) await this.ctx.storage.setAlarm(Date.now() + 5_000);
+    }
+
+    // ── 每日冷備份（PROG-2-12293，SRV-11 第 3 章） ──
+
+    /** alarm 只有一個：排比現有更早的時間才改，不會把重演的 5 秒 alarm 擠到午夜後 */
+    async ensureAlarm(at: number): Promise<void> {
+        const cur = await this.ctx.storage.getAlarm();
+        if (cur === null || cur > at) await this.ctx.storage.setAlarm(at);
+    }
+
+    /** 有新的存檔快照或帳本列、且還沒排冷備份：記下當天日期，alarm 排到下一個 UTC 午夜；回是否新排 */
+    async noteBackupChange(): Promise<boolean> {
+        if (this.getMeta('backup_due')) return false;
+        const { rev, ledgerId } = this.backupMarks();
+        if (rev === this.metaInt('backup_rev') && ledgerId === this.metaInt('backup_ledger_id')) return false;
+        const now = this.clock.now();
+        const due = nextUtcMidnight(now);
+        this.setMeta('backup_due', String(due));
+        this.setMeta('backup_day', utcDayOf(now));
+        // alarm 用真實時間排程（測試替身時鐘只決定到點與否）
+        await this.ensureAlarm(Date.now() + (due - now));
+        return true;
+    }
+
+    /** 寫冷備份：最新快照、上次備份後的帳本列、目前餘額；沒變動回 null */
+    async runDailyBackup(): Promise<{ key: string; ledgerRows: number; snapshotRev: number } | null> {
+        const now = this.clock.now();
+        const sql = this.ctx.storage.sql;
+        const day = this.getMeta('backup_day') ?? utcDayOf(now);
+        sql.exec("DELETE FROM meta WHERE key IN ('backup_due', 'backup_day')");
+        const { rev, ledgerId } = this.backupMarks();
+        const lastLedger = this.metaInt('backup_ledger_id');
+        if (rev === this.metaInt('backup_rev') && ledgerId === lastLedger) return null;
+        const playerId = this.getMeta('player_id') ?? this.ctx.id.name ?? 'unknown';
+        const snapshot = sql.exec<Record<string, SqlStorageValue>>('SELECT rev, body, body_hash, created_at FROM save_snapshot ORDER BY rev DESC LIMIT 1').toArray()[0] ?? null;
+        const ledger = sql.exec<Record<string, SqlStorageValue>>('SELECT * FROM wallet_ledger WHERE id > ? ORDER BY id', lastLedger).toArray();
+        const wallet = Object.fromEntries(sql.exec<{ currency: string; balance: number }>('SELECT currency, balance FROM wallet').toArray().map(r => [r.currency, r.balance]));
+        const body = JSON.stringify({ v: DO_BACKUP_VERSION, playerId, day, createdAt: now, snapshot, ledger, wallet });
+        const gz = await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+        const key = doBackupKey(day, playerId);
+        await this.env.CONTENT.put(key, gz, { httpMetadata: { contentType: 'application/json', contentEncoding: 'gzip' } });
+        this.setMeta('backup_rev', String(rev));
+        this.setMeta('backup_ledger_id', String(ledgerId));
+        return { key, ledgerRows: ledger.length, snapshotRev: rev };
+    }
+
+    private backupMarks(): { rev: number; ledgerId: number } {
+        const sql = this.ctx.storage.sql;
+        const rev = sql.exec<{ m: number | null }>('SELECT MAX(rev) AS m FROM save_snapshot').one().m ?? 0;
+        const ledgerId = sql.exec<{ m: number | null }>('SELECT MAX(id) AS m FROM wallet_ledger').one().m ?? 0;
+        return { rev, ledgerId };
+    }
+
+    private async backupAlarm(): Promise<void> {
+        const due = Number(this.getMeta('backup_due') ?? 0);
+        if (!due) return;
+        const now = this.clock.now();
+        if (now >= due) await this.runDailyBackup();
+        else await this.ensureAlarm(Date.now() + (due - now));
     }
 
     private async rankAnomaly(playerId: string, code: string, detail: Record<string, unknown>, now: number): Promise<void> {
