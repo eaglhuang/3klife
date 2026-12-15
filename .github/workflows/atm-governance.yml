@@ -116,6 +116,7 @@ jobs:
           set -euo pipefail
           node tools_node/test/task-id-guard-flow.test.js
           node tools_node/test/task-id-remote-occupancy.test.js
+          node tools_node/test/task-id-cross-clone-reservation.test.js
 
       - name: Task card identity guard
         shell: bash
