@@ -34,6 +34,8 @@ const LABEL_PAD = 2;
 /** 沒有持有者的城（無主或資料缺）用中立灰褐。 */
 export const NEUTRAL_OWNER_HEX = '#9a8f7a';
 const STONE = new Color(232, 220, 192, 255);
+/** 流亡旗的破布色（暗紅褐，與勢力旗區分） */
+const EXILE_CLOTH = new Color(120, 52, 40, 255);
 const INK = new Color(42, 31, 20, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
 
@@ -51,6 +53,7 @@ export class WorldMapCityLayer {
     private _points: CityPoint[] = [];
     private readonly _labels: { node: Node; label: Label; tier: CityTier; city: WorldCity; x: number; y: number }[] = [];
     private _owners: ReadonlyMap<string, CityOwnerMark> = new Map();
+    private _exiled: ReadonlySet<string> = new Set();
     private _geo: WorldGeo | null = null;
     private _mapW = 1280;
     private _mapH = 960;
@@ -94,6 +97,12 @@ export class WorldMapCityLayer {
     /** 換持有者（城 id → 旗色）；只重畫，不重建名字。 */
     public setOwners(owners: ReadonlyMap<string, CityOwnerMark>): void {
         this._owners = owners;
+        this._rebuild();
+    }
+
+    /** 換流亡標記（城 id 清單，由 exiledMarksOf 算出）；只重畫。 */
+    public setExiledCities(cityIds: readonly string[]): void {
+        this._exiled = new Set(cityIds);
         this._rebuild();
     }
 
@@ -217,6 +226,24 @@ export class WorldMapCityLayer {
                 g.stroke();
                 g.fillColor = hexColor(owner.colorHex);
                 g.rect(bx, by + 6, 8, 6);
+                g.fill();
+            }
+            if (this._exiled.has(p.city.id)) {
+                // 流亡標記：城的左上立杆，破布下垂（與右上的勢力旗分開）
+                const px = p.x - r - 1;
+                const py = p.y + r;
+                g.strokeColor = INK;
+                g.lineWidth = 1.2;
+                g.moveTo(px, py);
+                g.lineTo(px, py + 12);
+                g.stroke();
+                g.fillColor = EXILE_CLOTH;
+                g.moveTo(px, py + 12);
+                g.lineTo(px - 8, py + 8);
+                g.lineTo(px - 5, py + 6);
+                g.lineTo(px - 8, py + 4);
+                g.lineTo(px, py + 6);
+                g.close();
                 g.fill();
             }
         }
