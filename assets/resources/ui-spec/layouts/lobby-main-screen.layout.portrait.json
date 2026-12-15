@@ -57,24 +57,26 @@
               "top": 24,
               "hCenter": true
             },
-            "width": 441,
-            "height": 46,
+            "width": 640,
+            "height": 56,
             "text": "三 國 志 ・ 生 存",
             "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_1",
-            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-1"
+            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-1",
+            "fontSize": 40
           },
           {
             "type": "label",
             "name": "LobbyMainScreen_div_2",
             "widget": {
-              "top": 72,
+              "top": 84,
               "hCenter": true
             },
-            "width": 460,
-            "height": 15,
+            "width": 760,
+            "height": 36,
             "text": "THREE KINGDOMS · SURVIVAL",
             "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_2",
-            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-2"
+            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-2",
+            "fontSize": 28
           },
           {
             "type": "container",
@@ -87,7 +89,7 @@
             "_ucufId": "lobby-main-screen.topbar",
             "_visualZone": "header",
             "width": 1016,
-            "height": 150,
+            "height": 210,
             "layout": {
               "type": "vertical",
               "alignItems": "start",
@@ -99,7 +101,7 @@
                 "type": "container",
                 "name": "LobbyMainScreen_div_4",
                 "width": 1016,
-                "height": 84,
+                "height": 100,
                 "layout": {
                   "type": "horizontal",
                   "alignItems": "center",
@@ -115,7 +117,7 @@
                     "type": "container",
                     "name": "LobbyMainScreen_div_5",
                     "width": 180,
-                    "height": 61,
+                    "height": 90,
                     "layout": {
                       "type": "vertical"
                     },
@@ -124,18 +126,20 @@
                         "type": "label",
                         "name": "LobbyMainScreen_div_6",
                         "width": 180,
-                        "height": 32,
+                        "height": 40,
                         "text": "劉玄德",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_6"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_6",
+                        "fontSize": 32
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_div_7",
-                        "width": 180,
-                        "height": 15,
+                        "width": 300,
+                        "height": 36,
                         "text": "LV · 42 · 義軍首領",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_7",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-7"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-7",
+                        "fontSize": 28
                       }
                     ],
                     "skinLayers": [
@@ -183,7 +187,7 @@
                 "type": "container",
                 "name": "LobbyMainScreen_div_9",
                 "width": 1016,
-                "height": 52,
+                "height": 64,
                 "layout": {
                   "type": "horizontal",
                   "justifyContent": "start",
@@ -194,7 +198,7 @@
                     "type": "panel",
                     "name": "LobbyMainScreen_div_10",
                     "width": 330,
-                    "height": 52,
+                    "height": 64,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -210,35 +214,38 @@
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_div_11",
-                        "width": 34,
-                        "height": 34,
+                        "width": 40,
+                        "height": 40,
                         "layout": {
                           "type": "grid",
                           "cellHeight": 34
                         },
                         "text": "金",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_11"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_11",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_1",
-                        "width": 63,
-                        "height": 22,
+                        "width": 120,
+                        "height": 36,
                         "text": "248,400",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_1",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-1"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-1",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_2",
-                        "width": 28,
-                        "height": 28,
+                        "width": 40,
+                        "height": 36,
                         "layout": {
                           "type": "grid",
                           "cellHeight": 28
                         },
                         "text": "+",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_2"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_2",
+                        "fontSize": 28
                       }
                     ]
                   },
@@ -246,7 +253,7 @@
                     "type": "panel",
                     "name": "LobbyMainScreen_div_12",
                     "width": 330,
-                    "height": 52,
+                    "height": 64,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -262,35 +269,38 @@
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_div_13",
-                        "width": 34,
-                        "height": 34,
+                        "width": 40,
+                        "height": 40,
                         "layout": {
                           "type": "grid",
                           "cellHeight": 34
                         },
                         "text": "玉",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_13"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_13",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_3",
-                        "width": 44,
-                        "height": 22,
+                        "width": 120,
+                        "height": 36,
                         "text": "1,820",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_3",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-3"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-3",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_4",
-                        "width": 28,
-                        "height": 28,
+                        "width": 40,
+                        "height": 36,
                         "layout": {
                           "type": "grid",
                           "cellHeight": 28
                         },
                         "text": "+",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_4"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_4",
+                        "fontSize": 28
                       }
                     ]
                   },
@@ -298,7 +308,7 @@
                     "type": "panel",
                     "name": "LobbyMainScreen_div_14",
                     "width": 330,
-                    "height": 52,
+                    "height": 64,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -314,35 +324,38 @@
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_div_15",
-                        "width": 34,
-                        "height": 34,
+                        "width": 40,
+                        "height": 40,
                         "layout": {
                           "type": "grid",
                           "cellHeight": 34
                         },
                         "text": "糧",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_15"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_15",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_5",
-                        "width": 44,
-                        "height": 22,
+                        "width": 120,
+                        "height": 36,
                         "text": "6,400",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_5",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-5"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-5",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_6",
-                        "width": 28,
-                        "height": 28,
+                        "width": 40,
+                        "height": 36,
                         "layout": {
                           "type": "grid",
                           "cellHeight": 28
                         },
                         "text": "+",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_6"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_6",
+                        "fontSize": 28
                       }
                     ]
                   }
@@ -359,7 +372,7 @@
               "right": 32
             },
             "width": 1016,
-            "height": 100,
+            "height": 112,
             "layout": {
               "type": "horizontal",
               "alignItems": "center",
@@ -370,7 +383,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_16",
                 "width": 196,
-                "height": 100,
+                "height": 112,
                 "_motionId": "lobby-main-screen_div_16.transition",
                 "layout": {
                   "type": "vertical",
@@ -383,22 +396,24 @@
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_7",
-                    "width": 40,
-                    "height": 40,
+                    "width": 48,
+                    "height": 48,
                     "layout": {
                       "type": "grid",
                       "cellHeight": 40
                     },
                     "text": "帥",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_7"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_7",
+                    "fontSize": 40
                   },
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_8",
-                    "width": 33,
-                    "height": 13,
+                    "width": 110,
+                    "height": 36,
                     "text": "LOBBY",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_8"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_8",
+                    "fontSize": 28
                   }
                 ]
               },
@@ -406,7 +421,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_17",
                 "width": 196,
-                "height": 100,
+                "height": 112,
                 "_motionId": "lobby-main-screen_div_17.transition",
                 "layout": {
                   "type": "vertical",
@@ -419,22 +434,24 @@
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_9",
-                    "width": 40,
-                    "height": 40,
+                    "width": 48,
+                    "height": 48,
                     "layout": {
                       "type": "grid",
                       "cellHeight": 40
                     },
                     "text": "鑑",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_9"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_9",
+                    "fontSize": 40
                   },
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_10",
-                    "width": 35,
-                    "height": 13,
+                    "width": 110,
+                    "height": 36,
                     "text": "CODEX",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_10"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_10",
+                    "fontSize": 28
                   }
                 ]
               },
@@ -442,7 +459,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_18",
                 "width": 196,
-                "height": 100,
+                "height": 112,
                 "_motionId": "lobby-main-screen_div_18.transition",
                 "layout": {
                   "type": "vertical",
@@ -455,22 +472,24 @@
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_11",
-                    "width": 40,
-                    "height": 40,
+                    "width": 48,
+                    "height": 48,
                     "layout": {
                       "type": "grid",
                       "cellHeight": 40
                     },
                     "text": "符",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_11"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_11",
+                    "fontSize": 40
                   },
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_12",
-                    "width": 36,
-                    "height": 13,
+                    "width": 110,
+                    "height": 36,
                     "text": "GACHA",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_12"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_12",
+                    "fontSize": 28
                   }
                 ]
               },
@@ -478,7 +497,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_19",
                 "width": 196,
-                "height": 100,
+                "height": 112,
                 "_motionId": "lobby-main-screen_div_19.transition",
                 "layout": {
                   "type": "vertical",
@@ -491,22 +510,24 @@
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_13",
-                    "width": 40,
-                    "height": 40,
+                    "width": 48,
+                    "height": 48,
                     "layout": {
                       "type": "grid",
                       "cellHeight": 40
                     },
                     "text": "市",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_13"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_13",
+                    "fontSize": 40
                   },
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_14",
-                    "width": 28,
-                    "height": 13,
+                    "width": 110,
+                    "height": 36,
                     "text": "SHOP",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_14"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_14",
+                    "fontSize": 28
                   }
                 ]
               },
@@ -514,7 +535,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_20",
                 "width": 196,
-                "height": 100,
+                "height": 112,
                 "_motionId": "lobby-main-screen_div_20.transition",
                 "layout": {
                   "type": "vertical",
@@ -527,22 +548,24 @@
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_15",
-                    "width": 40,
-                    "height": 40,
+                    "width": 48,
+                    "height": 48,
                     "layout": {
                       "type": "grid",
                       "cellHeight": 40
                     },
                     "text": "信",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_15"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_15",
+                    "fontSize": 40
                   },
                   {
                     "type": "label",
                     "name": "LobbyMainScreen_span_16",
-                    "width": 25,
-                    "height": 13,
+                    "width": 110,
+                    "height": 36,
                     "text": "MAIL",
-                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_16"
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_16",
+                    "fontSize": 28
                   }
                 ]
               }
@@ -569,11 +592,12 @@
               "top": 1104,
               "hCenter": true
             },
-            "width": 400,
-            "height": 19,
+            "width": 640,
+            "height": 36,
             "text": "YUN CHANG · SSR",
             "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_23",
-            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-23"
+            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-23",
+            "fontSize": 28
           },
           {
             "type": "container",
@@ -584,7 +608,7 @@
               "right": 32
             },
             "width": 1016,
-            "height": 432,
+            "height": 556,
             "layout": {
               "type": "vertical",
               "justifyContent": "start",
@@ -595,7 +619,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_25",
                 "width": 1016,
-                "height": 136,
+                "height": 176,
                 "_motionId": "lobby-main-screen_div_25.transition",
                 "layout": {
                   "type": "vertical"
@@ -606,7 +630,7 @@
                     "type": "container",
                     "name": "LobbyMainScreen_div_26",
                     "width": 980,
-                    "height": 53,
+                    "height": 72,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -621,18 +645,20 @@
                         "type": "label",
                         "name": "LobbyMainScreen_div_27",
                         "width": 700,
-                        "height": 29,
+                        "height": 48,
                         "text": "赤壁之戰 · 限時",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_27",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-27"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-27",
+                        "fontSize": 40
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_div_28",
-                        "width": 64,
-                        "height": 20,
+                        "width": 150,
+                        "height": 36,
                         "text": "LIMITED",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_28"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_28",
+                        "fontSize": 28
                       }
                     ]
                   },
@@ -643,7 +669,8 @@
                     "height": 44,
                     "text": "火燒連環船。集結三千水師共破百萬雄兵。",
                     "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_29",
-                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-29"
+                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-29",
+                    "fontSize": 28
                   },
                   {
                     "type": "container",
@@ -651,7 +678,7 @@
                     "_ucufId": "lobby-main-screen.ev-footer",
                     "_visualZone": "footer",
                     "width": 980,
-                    "height": 35,
+                    "height": 56,
                     "layout": {
                       "type": "horizontal",
                       "justifyContent": "space-between",
@@ -665,18 +692,20 @@
                         "type": "label",
                         "name": "LobbyMainScreen_span_17",
                         "width": 400,
-                        "height": 15,
+                        "height": 36,
                         "text": "剩餘 · 2 日 14 時",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_17",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-17"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-17",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_18",
-                        "width": 24,
-                        "height": 15,
+                        "width": 90,
+                        "height": 36,
                         "text": "參戰",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_18"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_18",
+                        "fontSize": 28
                       }
                     ]
                   }
@@ -686,7 +715,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_31",
                 "width": 1016,
-                "height": 136,
+                "height": 176,
                 "_motionId": "lobby-main-screen_div_31.transition",
                 "layout": {
                   "type": "vertical"
@@ -697,7 +726,7 @@
                     "type": "container",
                     "name": "LobbyMainScreen_div_32",
                     "width": 980,
-                    "height": 53,
+                    "height": 72,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -712,18 +741,20 @@
                         "type": "label",
                         "name": "LobbyMainScreen_div_33",
                         "width": 700,
-                        "height": 29,
+                        "height": 48,
                         "text": "兵符轉蛋 · 雲長降臨",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_33",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-33"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-33",
+                        "fontSize": 40
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_div_34",
-                        "width": 45,
-                        "height": 20,
+                        "width": 150,
+                        "height": 36,
                         "text": "NEW",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_34"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_34",
+                        "fontSize": 28
                       }
                     ]
                   },
@@ -734,7 +765,8 @@
                     "height": 44,
                     "text": "首抽保底必得 SSR。10 連送紅玉 100。",
                     "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_35",
-                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-35"
+                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-35",
+                    "fontSize": 28
                   },
                   {
                     "type": "container",
@@ -742,7 +774,7 @@
                     "_ucufId": "lobby-main-screen.ev-footer-2",
                     "_visualZone": "footer",
                     "width": 980,
-                    "height": 35,
+                    "height": 56,
                     "layout": {
                       "type": "horizontal",
                       "justifyContent": "space-between",
@@ -756,18 +788,20 @@
                         "type": "label",
                         "name": "LobbyMainScreen_span_19",
                         "width": 400,
-                        "height": 15,
+                        "height": 36,
                         "text": "新人池 · 開放中",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_19",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-19"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-19",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_20",
-                        "width": 24,
-                        "height": 15,
+                        "width": 90,
+                        "height": 36,
                         "text": "前往",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_20"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_20",
+                        "fontSize": 28
                       }
                     ]
                   }
@@ -777,7 +811,7 @@
                 "type": "panel",
                 "name": "LobbyMainScreen_div_37",
                 "width": 1016,
-                "height": 136,
+                "height": 176,
                 "_motionId": "lobby-main-screen_div_37.transition",
                 "layout": {
                   "type": "vertical"
@@ -788,7 +822,7 @@
                     "type": "container",
                     "name": "LobbyMainScreen_div_38",
                     "width": 980,
-                    "height": 53,
+                    "height": 72,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -803,18 +837,20 @@
                         "type": "label",
                         "name": "LobbyMainScreen_div_39",
                         "width": 700,
-                        "height": 29,
+                        "height": 48,
                         "text": "每日晨報 · 軍情",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_39",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-39"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-39",
+                        "fontSize": 40
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_div_40",
-                        "width": 50,
-                        "height": 20,
+                        "width": 150,
+                        "height": 36,
                         "text": "DAILY",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_40"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_40",
+                        "fontSize": 28
                       }
                     ]
                   },
@@ -825,7 +861,8 @@
                     "height": 44,
                     "text": "領取每日登入獎勵、查看戰令進度。",
                     "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_41",
-                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-41"
+                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-41",
+                    "fontSize": 28
                   },
                   {
                     "type": "container",
@@ -833,7 +870,7 @@
                     "_ucufId": "lobby-main-screen.ev-footer-3",
                     "_visualZone": "footer",
                     "width": 980,
-                    "height": 35,
+                    "height": 56,
                     "layout": {
                       "type": "horizontal",
                       "justifyContent": "space-between",
@@ -847,18 +884,20 @@
                         "type": "label",
                         "name": "LobbyMainScreen_span_21",
                         "width": 400,
-                        "height": 15,
+                        "height": 36,
                         "text": "已重置 · 05:00",
                         "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_21",
-                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-21"
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-21",
+                        "fontSize": 28
                       },
                       {
                         "type": "label",
                         "name": "LobbyMainScreen_span_22",
-                        "width": 24,
-                        "height": 15,
+                        "width": 90,
+                        "height": 36,
                         "text": "領取",
-                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_22"
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_22",
+                        "fontSize": 28
                       }
                     ]
                   }
@@ -890,7 +929,8 @@
                 "height": 86,
                 "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_44",
                 "text": "⚙",
-                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_23"
+                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_23",
+                "fontSize": 32
               },
               {
                 "type": "label",
@@ -899,7 +939,8 @@
                 "height": 86,
                 "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_45",
                 "text": "♖",
-                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_24"
+                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_24",
+                "fontSize": 32
               },
               {
                 "type": "label",
@@ -908,7 +949,8 @@
                 "height": 86,
                 "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_46",
                 "text": "☰",
-                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_25"
+                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_25",
+                "fontSize": 32
               }
             ]
           },
@@ -993,7 +1035,7 @@
           "right": 24,
           "bottom": 24
         },
-        "height": 68,
+        "height": 88,
         "layout": {
           "type": "horizontal",
           "justifyContent": "center",
@@ -1005,7 +1047,7 @@
             "name": "GameplayBattle",
             "id": "btnBattle",
             "width": "15%",
-            "height": 68,
+            "height": 88,
             "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
             "children": [
               {
@@ -1016,9 +1058,10 @@
                   "right": 8,
                   "vCenter": true
                 },
-                "height": 30,
+                "height": 40,
                 "textKey": "UI_NAV_BATTLE",
-                "styleSlot": "lobby.gameplay.nav.label"
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
               }
             ]
           },
@@ -1027,7 +1070,7 @@
             "name": "GameplayGenerals",
             "id": "btnGenerals",
             "width": "15%",
-            "height": 68,
+            "height": 88,
             "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
             "children": [
               {
@@ -1038,9 +1081,10 @@
                   "right": 8,
                   "vCenter": true
                 },
-                "height": 30,
+                "height": 40,
                 "textKey": "UI_NAV_GENERALS",
-                "styleSlot": "lobby.gameplay.nav.label"
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
               }
             ]
           },
@@ -1049,7 +1093,7 @@
             "name": "GameplaySupportCard",
             "id": "btnSupportCard",
             "width": "15%",
-            "height": 68,
+            "height": 88,
             "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
             "children": [
               {
@@ -1060,9 +1104,10 @@
                   "right": 8,
                   "vCenter": true
                 },
-                "height": 30,
+                "height": 40,
                 "textKey": "UI_NAV_SUPPORT",
-                "styleSlot": "lobby.gameplay.nav.label"
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
               }
             ]
           },
@@ -1071,7 +1116,7 @@
             "name": "GameplayGacha",
             "id": "btnGacha",
             "width": "15%",
-            "height": 68,
+            "height": 88,
             "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
             "children": [
               {
@@ -1082,9 +1127,10 @@
                   "right": 8,
                   "vCenter": true
                 },
-                "height": 30,
+                "height": 40,
                 "textKey": "UI_NAV_GACHA",
-                "styleSlot": "lobby.gameplay.nav.label"
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
               }
             ]
           },
@@ -1093,7 +1139,7 @@
             "name": "GameplayShop",
             "id": "btnShop",
             "width": "15%",
-            "height": 68,
+            "height": 88,
             "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
             "children": [
               {
@@ -1104,9 +1150,10 @@
                   "right": 8,
                   "vCenter": true
                 },
-                "height": 30,
+                "height": 40,
                 "textKey": "UI_NAV_SHOP",
-                "styleSlot": "lobby.gameplay.nav.label"
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
               }
             ]
           },
@@ -1115,7 +1162,7 @@
             "name": "GameplayFloodBattle",
             "id": "btnFloodBattle",
             "width": "15%",
-            "height": 68,
+            "height": 88,
             "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
             "children": [
               {
@@ -1126,9 +1173,10 @@
                   "right": 8,
                   "vCenter": true
                 },
-                "height": 30,
+                "height": 40,
                 "textKey": "UI_NAV_FLOOD",
-                "styleSlot": "lobby.gameplay.nav.label"
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
               }
             ]
           }
@@ -1142,8 +1190,8 @@
           "top": 620,
           "right": 32
         },
-        "width": 200,
-        "height": 56,
+        "width": 240,
+        "height": 88,
         "skinSlot": "prison.entry.bg",
         "children": [
           {
@@ -1155,9 +1203,10 @@
               "left": 0,
               "right": 0
             },
-            "height": 28,
+            "height": 40,
             "text": "監獄",
-            "styleSlot": "prison.entry.label"
+            "styleSlot": "prison.entry.label",
+            "fontSize": 32
           }
         ]
       }
