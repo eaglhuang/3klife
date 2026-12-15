@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "lobby-officer-page-main",
+  "layoutPortrait": "lobby-officer-page-main.portrait",
   "skin": "lobby-officer-page-default",
   "validation": {
     "devices": [

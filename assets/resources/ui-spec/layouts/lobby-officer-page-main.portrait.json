@@ -1,0 +1,117 @@
+{
+  "id": "lobby-officer-page-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyOfficerPageRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "OfficerPageCard",
+        "widget": {
+          "bottom": 32,
+          "left": 32,
+          "right": 32
+        },
+        "height": 1150,
+        "skinSlot": "officer.page.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "OfficerPageTitleLabel",
+            "id": "officerPageTitle",
+            "widget": {
+              "top": 12,
+              "left": 16,
+              "right": 16
+            },
+            "height": 34,
+            "textKey": "lobby.officer.page.title",
+            "styleSlot": "officer.page.label.title"
+          },
+          {
+            "type": "label",
+            "name": "OfficerPermissionLabel",
+            "id": "officerPermissionText",
+            "widget": {
+              "top": 60,
+              "left": 16,
+              "right": 16
+            },
+            "height": 1000,
+            "text": "",
+            "styleSlot": "officer.page.label.body"
+          },
+          {
+            "type": "button",
+            "name": "OpenRankProgressButton",
+            "id": "btnOpenRankProgress",
+            "widget": {
+              "bottom": 12,
+              "left": 16
+            },
+            "width": 484,
+            "height": 44,
+            "skinSlot": "officer.page.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OpenRankProgressLabel",
+                "id": "openRankProgressLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 24,
+                "textKey": "ui.officer.rank.open",
+                "styleSlot": "officer.page.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "CloseOfficerPageButton",
+            "id": "btnCloseOfficerPage",
+            "widget": {
+              "bottom": 12,
+              "right": 16
+            },
+            "width": 484,
+            "height": 44,
+            "skinSlot": "officer.page.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "CloseOfficerPageLabel",
+                "id": "closeOfficerPageLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 24,
+                "textKey": "ui.close",
+                "styleSlot": "officer.page.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
