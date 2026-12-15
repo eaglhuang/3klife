@@ -16,6 +16,7 @@ export type ArtSlot = 'background' | 'tool' | 'target' | 'feedback';
 
 /** 向量圖形庫（由 ui/life/cocos/SkillPlayShapes.ts 以 Graphics 繪製） */
 export type VectorShapeId =
+    | 'noodle_pull'
     | 'tea_table' | 'teapot' | 'tea_leaf' | 'thermo' | 'thermo_band' | 'tea_cup' | 'steam'
     | 'smithy_wall' | 'anvil' | 'iron_bar' | 'hammer' | 'furnace' | 'spark' | 'heat_gauge'
     | 'pond' | 'bobber' | 'fish_shadow' | 'ripple' | 'catch_gauge' | 'lane'
