@@ -123,6 +123,7 @@ jobs:
         run: |
           set -euo pipefail
           node tools_node/test/task-card-identity-guard.test.js
+          node tools_node/test/task-card-id-collision.test.js
           if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
             git fetch --quiet --no-tags origin "${{ github.base_ref }}"
             base_ref="origin/${{ github.base_ref }}"
@@ -134,6 +135,10 @@ jobs:
             fi
           fi
           node tools_node/validate-task-card-identity.js --base "${base_ref}"
+          # Report-only: warns when a NEW hand-filled card id is already used; never blocks old cards.
+          PR_NUMBER="${{ github.event.pull_request.number }}" GH_TOKEN="${{ github.token }}" \
+            node tools_node/validate-task-card-id-collision.js --base "${base_ref}" \
+            || echo "::warning::card-id-collision report could not run"
 
       - name: Bootstrap CI task locks
         shell: bash
