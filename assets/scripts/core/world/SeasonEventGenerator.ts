@@ -74,8 +74,8 @@ export interface SeasonEventGenInput {
 export interface SeasonEventGenResult {
     readonly events: GradedEvent[];
     readonly state: SeasonEventGenState;
-    /** 本季失去最後一座城的勢力 */
-    readonly eliminated: string[];
+    /** 本季失去最後一座城的勢力：流亡（保留人、失城），不滅國（PROG-2-12294） */
+    readonly exiled: string[];
     readonly strength: Record<string, number>;
 }
 
@@ -330,12 +330,13 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
     alive = aliveNow();
     const before: Record<string, boolean> = {};
     Object.keys(input.state.cityNation).forEach((c) => { before[input.state.cityNation[c]] = true; });
-    const eliminated = Object.keys(before).filter((n) => !alive[n]).sort();
+    // 失去最後一座城 ＝ 流亡：君主與勢力名保留，只是沒有城（不再參與攻城與叛變）
+    const exiled = Object.keys(before).filter((n) => !alive[n]).sort();
     const keptAlliances = alliances.filter((a) => alive[a.a] && alive[a.b]);
     return {
         events,
         state: { cityNation: owner, alliances: keptAlliances, cityChangedSeason: changedSeason, nationLossSeason: lossSeason },
-        eliminated,
+        exiled,
         strength: computeStrength(input.cities, owner, params, input.strengthOverride),
     };
 }

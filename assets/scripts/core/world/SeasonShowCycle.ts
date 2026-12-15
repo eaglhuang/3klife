@@ -25,7 +25,8 @@ export interface SeasonCycleStep {
     /** 絕對季序（0 起算） */
     readonly seasonIndex: number;
     readonly graded: GradedEvent[];
-    readonly eliminated: string[];
+    /** 本季流亡的勢力（失去最後一城；不滅國） */
+    readonly exiled: string[];
     readonly state: SeasonEventGenState;
 }
 
@@ -48,20 +49,20 @@ export function createSeasonCycle(opts: { world: SeasonCycleWorld; params: Seaso
             if (last && last.seasonIndex === seasonIndex) return last;
             if (seasonIndex < next) {
                 // 已過的季不重算：回空結果（保持現狀，避免倒退）
-                return { seasonIndex, graded: [], eliminated: [], state };
+                return { seasonIndex, graded: [], exiled: [], state };
             }
             let events: GradedEvent[] = [];
-            let eliminated: string[] = [];
+            let exiled: string[] = [];
             for (let s = next; s <= seasonIndex; s++) {
                 const r = generateSeasonEvents({
                     season: s, seed: opts.seed, cities: opts.world.cities, roads: opts.world.roads, state, params: opts.params,
                 });
                 state = r.state;
                 events = r.events;
-                eliminated = r.eliminated;
+                exiled = r.exiled;
             }
             next = seasonIndex + 1;
-            last = { seasonIndex, graded: events, eliminated, state };
+            last = { seasonIndex, graded: events, exiled, state };
             return last;
         },
     };

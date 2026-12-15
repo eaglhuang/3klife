@@ -144,13 +144,13 @@ export function createSeasonEventGeneratorSuite(): TestSuite {
             for (let s = 0; s < 12; s++) {
                 const r = generateSeasonEvents({ season: s, seed, cities, roads, state: st, params: guarded });
                 st = r.state;
-                assert.equals(r.eliminated.length, 0, `保護期內不得滅亡（種子 ${seed} 季 ${s}）`);
+                assert.equals(r.exiled.length, 0, `保護期內不得流亡（種子 ${seed} 季 ${s}）`);
             }
             let st2 = start;
             for (let s = 0; s < 12; s++) {
                 const r = generateSeasonEvents({ season: s, seed, cities, roads, state: st2, params: open });
                 st2 = r.state;
-                if (r.eliminated.length > 0) diedOpen = true;
+                if (r.exiled.length > 0) diedOpen = true;
             }
         }
         assert.isTrue(diedOpen, '關閉保護後（極端參數）應有勢力被滅，證明保護是這個參數造成的');
