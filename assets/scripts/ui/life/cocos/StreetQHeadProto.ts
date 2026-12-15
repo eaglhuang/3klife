@@ -29,6 +29,7 @@ import praiseJson from '../../../../resources/data/street-praise-lines.json';
 import type { StreetPraiseData, StreetPraiseGender } from '../../../core/dialogue/StreetPraise';
 import type { PracticeResult } from '../../../core/life/LifeSkills';
 import { StreetPraiseHost } from '../StreetPraiseHost';
+import { planShopVisit } from '../StreetShopEnterModel';
 import { pickSoloLine } from '../StreetCharPopupModel';
 import type { SoloLine } from '../StreetCharPopupModel';
 import charPopupJson from '../../../../resources/data/street-char-popup.json';
@@ -59,7 +60,7 @@ import scheduleJson from '../../../../resources/data/life-schedule-config.json';
 import { scheduledSceneFor } from '../LifeScheduleModel';
 import type { LifeScheduleFile } from '../LifeScheduleModel';
 import {
-    canMeet, clampWalkX, createWalker, energyOf, estimateBubbleSize, groupHeight, layoutBubbles, perspectiveScale, pickDialogue, planPath,
+    canMeet, clampWalkX, createWalker, crowdSlot, laneYpx, energyOf, estimateBubbleSize, groupHeight, layoutBubbles, perspectiveScale, pickDialogue, planPath,
     renderFootY, resolveHeadSource, separateActors, stepWalker, venuePoint,
 } from '../StreetQHeadModel';
 import type { BubbleKind, BubbleRequest, HeadSourceChoice, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
@@ -114,6 +115,8 @@ interface Actor {
     nameLeft: number;
     talk: Talk | null;
     seed: number;
+    /** 在店裡的剩餘秒數（>0＝隱身在店內；不參與碰面、點選與泡泡） */
+    inside: number;
 }
 
 interface BubbleNode {
@@ -398,13 +401,13 @@ export class StreetQHeadProto extends Component {
             if (handle === INVALID_HANDLE) { this.headPool.release(view); return; }
             const venue = c.forceVenue ?? this.snapshot?.choices[c.id]?.sceneId ?? cfg.plazaVenue;
             const vp = venuePoint(cfg, venue);
-            const n = perVenue[venue] = (perVenue[venue] ?? 0) + 1;
-            const off = (n % 2 === 0 ? 1 : -1) * cfg.head.sizePx * cfg.box.minGapD * 1.1 * Math.ceil(n / 2);
-            const walker = createWalker(clampWalkX(cfg, vp.x + off), vp.y);
+            const k = perVenue[venue] = (perVenue[venue] ?? 0) + 1;
+            const slot = crowdSlot(cfg, vp.lane, k - 1);
+            const walker = createWalker(clampWalkX(cfg, vp.x + slot.dx), laneYpx(cfg, slot.lane));
             const symId = this.symbols.system.addHead({ x: 0, y: 0, size: cfg.head.sizePx, activity: null, seed: c.id });
             const a: Actor = {
                 cast: c, index: i, view, handle, symId, walker, state: 'idle', timer: 0.4 + i * 0.25, clip: 'idle', dir: i % 2 === 0 ? 1 : -1,
-                activity: null, cooldown: 0, hold: 0, sipT: 1 + i * 0.7, jumpT: 0.5 + i * 0.6, venue, nameLeft: 0, talk: null, seed: hash01(c.id),
+                activity: null, cooldown: 0, hold: 0, sipT: 1 + i * 0.7, jumpT: 0.5 + i * 0.6, venue, nameLeft: 0, talk: null, seed: hash01(c.id), inside: 0,
             };
             this.anim.play(handle, 'idle');
             this.anim.setFacing(handle, a.dir);
@@ -473,6 +476,7 @@ export class StreetQHeadProto extends Component {
         let best: Actor | null = null;
         let bd = Infinity;
         for (const a of this.actors) {
+            if (a.inside > 0) continue;
             const g = this.geo(a);
             const d = Math.hypot(g.wx - wx, g.wy + g.lift + g.D / 2 - wy);
             if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
@@ -566,8 +570,11 @@ export class StreetQHeadProto extends Component {
 
     private walkTo(a: Actor, venue: string, spread: number): void {
         const vp = venuePoint(this.cfg, venue);
-        const off = (hash01(`${a.cast.id}:${this.elapsed.toFixed(1)}`) - 0.5) * 2 * spread;
-        a.walker.path = planPath(this.cfg, { x: a.walker.x, y: a.walker.y }, vp.lane, vp.x + off);
+        // 同場景已有人：依到的順序分走道與左右位置，不排成一橫列
+        const k = this.actors.filter((o) => o !== a && o.venue === venue && o.cast.role !== 'jumper').length;
+        const slot = crowdSlot(this.cfg, vp.lane, k);
+        const jitter = (hash01(`${a.cast.id}:${this.elapsed.toFixed(1)}`) - 0.5) * 2 * Math.min(spread, this.cfg.head.sizePx * 0.4);
+        a.walker.path = planPath(this.cfg, { x: a.walker.x, y: a.walker.y }, slot.lane, vp.x + slot.dx + jitter);
         a.venue = venue;
         a.state = 'walk';
         this.setActivity(a, null);
@@ -593,12 +600,34 @@ export class StreetQHeadProto extends Component {
         return keys[Math.floor(r * keys.length) % keys.length];
     }
 
+    /** 到店面門口後依機率進店：隱身停留（仍算在該場景，生活技能照常結算） */
+    private enterShop(a: Actor): void {
+        const stay = planShopVisit(this.cfg, a.cast.id, a.venue, a.cast.role ?? 'stroller', Math.floor(this.elapsed));
+        if (stay === null || a.talk) return;
+        a.inside = stay;
+        a.view.root.active = false;
+        this.symbols.system.setOnScreen(a.symId, false);
+        this.setActivity(a, null);
+    }
+
+    private leaveShop(a: Actor): void {
+        a.inside = 0;
+        a.view.root.active = true;
+        this.symbols.system.setOnScreen(a.symId, true);
+        a.timer = 0.2;
+    }
+
     private stepActors(dt: number): void {
         const cfg = this.cfg;
         for (const a of this.actors) {
             a.cooldown = Math.max(0, a.cooldown - dt);
             a.nameLeft = Math.max(0, a.nameLeft - dt);
             const role = a.cast.role ?? 'stroller';
+            if (a.inside > 0) {
+                a.inside -= dt;
+                if (a.inside <= 0) this.leaveShop(a);
+                continue;
+            }
             if (a.state === 'walk') {
                 const done = stepWalker(a.walker, dt, cfg.speed.stroll);
                 this.play(a, 'walk');
@@ -606,6 +635,7 @@ export class StreetQHeadProto extends Component {
                     a.state = 'idle';
                     a.timer = cfg.stroll.idleMinSec + (cfg.stroll.idleMaxSec - cfg.stroll.idleMinSec) * hash01(`${a.cast.id}:t${Math.floor(this.elapsed)}`);
                     this.play(a, 'idle');
+                    this.enterShop(a);
                 }
             } else if (a.state === 'idle') {
                 if (a.hold > 0) a.hold -= dt;
@@ -662,6 +692,7 @@ export class StreetQHeadProto extends Component {
         if (!found) return;
         const a = this.actors.find((x) => x.cast.id === found.aId)!;
         const b = this.actors.find((x) => x.cast.id === found.bId)!;
+        if (a.inside > 0 || b.inside > 0) return; // 有人在店裡：下一輪再配對
         this.peerCooling.set(pairKey(found.aId, found.bId), sk.peerCooldownSec);
         const need = this.cfg.head.sizePx * perspectiveScale(this.cfg, a.walker.y) * sk.gatherGapD;
         const to = gatherTargets(a.walker.x, b.walker.x, need);
@@ -832,10 +863,10 @@ export class StreetQHeadProto extends Component {
         if (this.talks.length >= MAX_TALKS) return;
         for (let i = 0; i < this.actors.length; i++) {
             const a = this.actors[i];
-            if (a.state === 'talk' || a.cooldown > 0 || a.cast.role === 'jumper') continue;
+            if (a.state === 'talk' || a.inside > 0 || a.cooldown > 0 || a.cast.role === 'jumper') continue;
             for (let j = i + 1; j < this.actors.length; j++) {
                 const b = this.actors[j];
-                if (b.state === 'talk' || b.cooldown > 0 || b.cast.role === 'jumper') continue;
+                if (b.state === 'talk' || b.inside > 0 || b.cooldown > 0 || b.cast.role === 'jumper') continue;
                 if (canMeet(cfg, a.walker, b.walker)) { this.startTalk(a, b); break; }
             }
         }
@@ -973,7 +1004,7 @@ export class StreetQHeadProto extends Component {
         for (const a of this.actors) {
             if (a.nameLeft > 0 && !out.some((b) => b.actor === a)) out.push({ id: `name:${a.cast.id}`, actor: a, text: this.t(a.cast.nameKey), kind: 'name' });
         }
-        return orderByBubblePriority(out).slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
+        return orderByBubblePriority(out.filter((b) => b.actor.inside <= 0)).slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
     }
 
     private feetAnchor(a: Actor): { x: number; y: number } {
