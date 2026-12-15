@@ -23,18 +23,18 @@ const SLOT_W = 0.2;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'paper_poem', sprite: 'life/skill-art/popups/poetry', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1, missingArt: '作詩彈出插圖（詩箋與硯台）' },
-    { id: 'rhyme', slot: 'target', shape: 'rhyme_card', source: 'vector', fx: 0.72, fy: 0.84, fw: 0.2, fh: 0.12, missingArt: '韻腳牌（三種韻色）' },
-    { id: 'ink', slot: 'feedback', shape: 'ink_dot', source: 'vector', fx: 0, fy: 0, fw: 0.1, fh: 0.1, missingArt: '墨點（落筆回饋，兩幀）' },
+    { id: 'rhyme', slot: 'target', shape: 'rhyme_card', source: 'vector', fx: 0.72, fy: 0.82, fw: 0.2, fh: 0.12, missingArt: '韻腳牌（三種韻色）' },
+    { id: 'ink', slot: 'feedback', shape: 'ink_dot', source: 'vector', fx: 0, fy: 0.62, fw: 0.1, fh: 0.1, missingArt: '墨點（落筆回饋，兩幀）' },
 ];
 const controls: PlayControl[] = [];
 for (let i = 0; i < POEM_TILES; i++) {
     const fx = 0.08 + (i % 3) * 0.3;
-    const fy = 0.36 + Math.floor(i / 3) * 0.24;
+    const fy = 0.06 + Math.floor(i / 3) * 0.24;
     art.push({ id: `t${i}`, slot: 'tool', shape: 'word_tile', source: 'vector', fx, fy, fw: 0.26, fh: 0.2, ...(i === 0 ? { missingArt: '字塊（木牌或瓦當，三色韻部）' } : {}) });
     controls.push({ id: `t${i}`, labelKey: '', kind: 'tap', shape: 'word_tile', fx, fy, fw: 0.26, fh: 0.2 });
 }
 for (let k = 0; k < POEM_LINE; k++) {
-    art.push({ id: `s${k}`, slot: 'target', shape: 'word_tile', source: 'vector', fx: SLOT_X0 + k * SLOT_W, fy: 0.12, fw: SLOT_W * 0.8, fh: 0.14 });
+    art.push({ id: `s${k}`, slot: 'target', shape: 'word_tile', source: 'vector', fx: SLOT_X0 + k * SLOT_W, fy: 0.64, fw: SLOT_W * 0.8, fh: 0.14 });
 }
 
 export const POETRY_DEF: SkillPlayDef = {
