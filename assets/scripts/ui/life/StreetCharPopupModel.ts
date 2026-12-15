@@ -12,9 +12,9 @@ export interface SoloLine {
 }
 
 /** 彈窗裡玩家可做的事：打招呼（武將冒一句話）、看看他在做什麼（顯示目前所在店面） */
-export type CharPopupAction = 'greet' | 'look';
+export type CharPopupAction = 'greet' | 'look' | 'do';
 
-export const CHAR_POPUP_ACTIONS: readonly CharPopupAction[] = ['greet', 'look'];
+export const CHAR_POPUP_ACTIONS: readonly CharPopupAction[] = ['greet', 'look', 'do'];
 
 /** 挑一句生活台詞；lines 只有一句時就用那句，否則排除 lastId 避免連續重複 */
 export function pickSoloLine(lines: readonly SoloLine[], seed: number, lastId: string | null): SoloLine | null {
@@ -22,4 +22,17 @@ export function pickSoloLine(lines: readonly SoloLine[], seed: number, lastId: s
     const pool = lines.length > 1 && lastId !== null ? lines.filter((l) => l.id !== lastId) : lines;
     const idx = Math.floor(Math.abs(seed)) % pool.length;
     return pool[idx] ?? null;
+}
+
+/** 依店面不同的「可做的事」：按鈕字＋武將的回應句 */
+export interface VenueAction {
+    key: string;
+    zh: string;
+    replies: SoloLine[];
+}
+
+/** 依所在店面取可做的事；沒列到的店面用 default；資料沒有 default 時回 null（按鈕不顯示） */
+export function venueActionFor(actions: Record<string, VenueAction> | undefined, venue: string): VenueAction | null {
+    if (!actions) return null;
+    return actions[venue] ?? actions['default'] ?? null;
 }
