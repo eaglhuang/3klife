@@ -235,7 +235,7 @@ export async function route(req: Request, env: Env, deps: WorkerDeps = defaultDe
         }
         if (path.startsWith('/pay/')) return fail('', API_ERRORS.MAINTENANCE, '金流回呼尚未開放', now);
         if (!path.startsWith('/api/v1/')) return json({ ok: false, errorCode: 'E001', message: 'not found' }, 404);
-        // 玩家資料匯出的一次性下載（PROG-2-12338）：代碼本身就是憑證，不需權杖
+        // 玩家資料匯出的一次性下載（PROG-2-12340）：代碼本身就是憑證，不需權杖
         if (path === EXPORT_DOWNLOAD_ROUTE && req.method === 'GET') return await handleExportDownload(env, url.searchParams.get('t'), now);
         if (req.method !== 'POST' && !(req.method === 'GET' && (path === '/api/v1/events' || path === '/api/v1/rank/board'))) {
             return json({ ok: false, errorCode: 'E001', message: 'method not allowed' }, 405);

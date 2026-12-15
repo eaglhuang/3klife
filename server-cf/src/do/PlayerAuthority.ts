@@ -756,7 +756,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         if (more) await this.ctx.storage.setAlarm(Date.now() + 5_000);
     }
 
-    // ── 玩家資料匯出（PROG-2-12338，SRV-12 第 5 章） ──
+    // ── 玩家資料匯出（PROG-2-12340，SRV-12 第 5 章） ──
 
     private async accountExport(req: AuthorityRequest): Promise<AuthorityResponse> {
         const now = this.clock.now();

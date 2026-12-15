@@ -1,5 +1,5 @@
 /**
- * 玩家資料匯出（SRV-12 doc_spec_1620 第 5 章），PROG-2-12338。
+ * 玩家資料匯出（SRV-12 doc_spec_1620 第 5 章），PROG-2-12340。
  *
  * - POST /api/v1/account/export：PlayerAuthority 收集 DO 與 D1 裡這位玩家的資料，壓縮寫 R2
  *   `export/<玩家>/<代碼>.json.gz`，回一次性下載路徑；代碼存在 KV，24 小時有效。
