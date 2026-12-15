@@ -52,6 +52,16 @@ let resizeTimer: ReturnType<typeof setTimeout> | null = null;
  * 全域方向管理器（單例）。第一次取用時才安裝：讀玩家偏好、套用設計解析度、掛 canvas-resize（150ms 防抖）。
  * 畫面只用 on('changed') 重排，不得自行呼叫 setDesignResolutionSize。
  */
+/** 只查目前方向、不安裝管理器；沒人啟用方向管理器時一律回橫屏（既有流程完全不受影響） */
+export function peekOrientation(): Orientation {
+    return controller ? controller.orientation : 'landscape';
+}
+
+/** 管理器已啟用才回傳，否則 null（給「有變體才訂閱」的畫面主機用，避免順手把管理器裝起來） */
+export function peekOrientationManager(): OrientationController | null {
+    return controller;
+}
+
 export function getOrientationManager(): OrientationController {
     if (controller) return controller;
     controller = new OrientationController(createCocosEnv());
