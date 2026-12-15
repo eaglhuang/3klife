@@ -11,6 +11,7 @@ const {
 } = require('./task-card-paths');
 const remoteOccupancy = require('./task-id-remote-occupancy');
 const lockStore = require('./task-lock-store');
+const { appendTaskLockTrace } = require('./handoff-diff-core');
 
 const TASK_CARD_DIR_REL = 'docs/agent-briefs/tasks';
 const LOCK_DIR_REL = '.task-locks';
@@ -291,7 +292,20 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
     // An expired reservation-only lock file for this id is dead: clear it so
     // the id can be re-reserved instead of failing on EEXIST.
     for (const record of lockStore.findLocks(store, normalizedTaskId)) {
-      if (record.scope !== 'foreign' && lockStore.isStaleReservation(record.data)) fs.unlinkSync(record.path);
+      if (record.scope !== 'foreign' && lockStore.isStaleReservation(record.data)) {
+        // The only silent lock deletion: leave an audit trail before removing it.
+        appendTaskLockTrace({
+          command: 'expire-reservation',
+          outcome: 'success',
+          taskId: normalizedTaskId,
+          agentName: record.data.agentName || '',
+          lockedAt: record.data.lockedAt || '',
+          lockPath: String(record.path).replace(/\\/g, '/'),
+          reason: 'stale-reservation-reused',
+          reassignedTo: normalizedAgentName,
+        }, { repositoryRoot: projectRoot, taskLockDir: store.ownDir, tracePath: process.env.TASK_LOCK_TRACE_JSONL || '' });
+        fs.unlinkSync(record.path);
+      }
     }
     const lockPath = taskLockPath(projectRoot, normalizedTaskId);
     writeJsonFile(lockPath, { ...lockData, ...lockStore.worktreeTag(store, lockPath) }, { flag: 'wx' });
