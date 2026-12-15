@@ -66,7 +66,8 @@ export class LifeSkillPlayView {
             const n = newUiNode(c.id, this.area);
             placeBox(n, c.fx * aw, c.fy * ah, c.fw * aw, c.fh * ah);
             const g = n.addComponent(Graphics);
-            drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
+            // 刻章印面格：操作區與同 id 的圖案格重疊，只當點擊區不重畫，免得靜態米色蓋掉筆畫／廢料狀態
+            if (!(c.shape === 'seal_cell' && this.parts.has(c.id))) drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
             if (c.labelKey) {
                 const lb = makeLabel(n, 'Text', 26, new Color(40, 30, 20, 255));
                 lb.string = t(c.labelKey);
