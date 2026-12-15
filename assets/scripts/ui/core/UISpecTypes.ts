@@ -570,6 +570,8 @@ export interface UIScreenSpec {
     bundle: string;
     /** 引用的 Layout Spec ID */
     layout: string;
+    /** 直屏版面變體的 Layout Spec ID（選填；沒填＝直屏沿用 layout。見直屏橫屏切換規格書 §4.3） */
+    layoutPortrait?: string;
     /** 引用的 Skin Manifest ID */
     skin: string;
     /** 預覽場景路徑（可選） */

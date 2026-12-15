@@ -2,7 +2,7 @@
 import { sys, view } from 'cc';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { pickResolutionPolicy } from './AdaptiveResolution';
-import { OrientationController, type OrientationEnv } from './OrientationCore';
+import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from './OrientationCore';
 import type { Orientation } from './OrientationRegions';
 
 const RESIZE_DEBOUNCE_MS = 150;
@@ -15,19 +15,18 @@ function driverLock(orientation: Orientation): void {
 }
 
 /**
- * 偏好存取埠。預設只存記憶體（不直接碰 localStorage：防繞過棘輪規定本機偏好需總 PM 核准豁免）。
- * 豁免核准後，由接線處 setOrientationPrefStore() 注入實際存取（clientOwned 偏好，key 見 ORIENTATION_PREF_KEY）。
+ * 方向偏好存取（clientOwned，僅此單一 key；總 PM 12/15 核准棘輪豁免，其他存檔一律走 API）。
+ * 隱私模式等讀寫失敗時退回記憶體。
  */
-export interface OrientationPrefStore {
-    load(): string | null;
-    save(value: string): void;
+let memoryPref: string | null = null;
+
+function loadPref(): string | null {
+    try { return sys.localStorage.getItem(ORIENTATION_PREF_KEY) ?? memoryPref; } catch { return memoryPref; }
 }
 
-let memoryPref: string | null = null;
-let prefStore: OrientationPrefStore = { load: () => memoryPref, save: (v) => { memoryPref = v; } };
-
-export function setOrientationPrefStore(store: OrientationPrefStore): void {
-    prefStore = store;
+function savePref(value: string): void {
+    memoryPref = value;
+    try { sys.localStorage.setItem(ORIENTATION_PREF_KEY, value); } catch { /* 忽略 */ }
 }
 
 function createCocosEnv(): OrientationEnv {
@@ -40,8 +39,8 @@ function createCocosEnv(): OrientationEnv {
         applyDesign: (w, h, frameW, frameH) => {
             view.setDesignResolutionSize(w, h, pickResolutionPolicy(frameW, frameH, w, h));
         },
-        loadPref: () => prefStore.load(),
-        savePref: (value) => prefStore.save(value),
+        loadPref,
+        savePref,
         driverLock,
     };
 }
@@ -53,6 +52,16 @@ let resizeTimer: ReturnType<typeof setTimeout> | null = null;
  * 全域方向管理器（單例）。第一次取用時才安裝：讀玩家偏好、套用設計解析度、掛 canvas-resize（150ms 防抖）。
  * 畫面只用 on('changed') 重排，不得自行呼叫 setDesignResolutionSize。
  */
+/** 只查目前方向、不安裝管理器；沒人啟用方向管理器時一律回橫屏（既有流程完全不受影響） */
+export function peekOrientation(): Orientation {
+    return controller ? controller.orientation : 'landscape';
+}
+
+/** 管理器已啟用才回傳，否則 null（給「有變體才訂閱」的畫面主機用，避免順手把管理器裝起來） */
+export function peekOrientationManager(): OrientationController | null {
+    return controller;
+}
+
 export function getOrientationManager(): OrientationController {
     if (controller) return controller;
     controller = new OrientationController(createCocosEnv());

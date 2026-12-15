@@ -83,6 +83,7 @@ import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSav
 import { InteractionQuota } from '../life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
 import { LifeEncounterModel, type EncounterOutcome } from '../../shared/life/LifeEncounterModel';
+import { emptyPracticeJoinState, isEmptyPracticeJoinState, normalizePracticeJoinState, type LifePracticeJoinState } from '../life/LifeStreetPractice';
 import { LIFE_ENCOUNTER_DATA, isEmptyEncounterState, lifeMarketSeedOf, normalizeEncounterState, settleEncounterOutcome, type EncounterSettleResult, type EncounterSilverPort } from '../life/LifeEncounterSettlement';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
@@ -1034,6 +1035,8 @@ export class GameSession implements AcademyRecordPort {
     private _npcMemory: NpcMemoryRecord | null = null;
     /** 地點偶遇（PROG-2-10822）：每季每地點次數與待選狀態，隨存檔保存 */
     private _lifeEncounter: LifeEncounterModel = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
+    /** 街上一起練的每日上限與冷卻（PROG-2-12271），隨存檔保存 */
+    private _lifePractice: LifePracticeJoinState = emptyPracticeJoinState();
     /** 離線互動的高權重限流（F-1 第 3 點）：同一登入窗內每位武將只排一則高權重互動；本次不寫入存檔 */
     private readonly _npcInteractionLimiter = new NpcInteractionLimiter();
     /** 七天歷程進度（RET-12）：首次登入日與已觸發的觸發點；寫入存檔 */
@@ -4160,6 +4163,7 @@ export class GameSession implements AcademyRecordPort {
         this._npcMemory = createNpcMemory(this._npcPlayerId);
         this._syncMarketSellContext();
         this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
+        this._lifePractice = emptyPracticeJoinState();
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
@@ -7887,6 +7891,15 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 地點偶遇：目前的偶遇模型（換季時先把次數重置）。畫面面板與結算都用這一份。 */
+    /** 街上一起練的狀態（讀取用複本）；結算後用 setLifePracticeState 寫回 */
+    public get lifePracticeState(): LifePracticeJoinState {
+        return normalizePracticeJoinState(this._lifePractice);
+    }
+
+    public setLifePracticeState(next: LifePracticeJoinState): void {
+        this._lifePractice = normalizePracticeJoinState(next);
+    }
+
     public get lifeEncounterModel(): LifeEncounterModel {
         this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
         return this._lifeEncounter;
@@ -9751,6 +9764,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
             ...(this._npcMemory ? { npcMemory: cloneNpcMemory(this._npcMemory) } : {}),
             ...(isEmptyEncounterState(this._lifeEncounter.serialize()) ? {} : { lifeEncounter: this._lifeEncounter.serialize() }),
+            ...(isEmptyPracticeJoinState(this._lifePractice) ? {} : { lifePractice: normalizePracticeJoinState(this._lifePractice) }),
             ...(isEmptyGeneralMind(mindSave) ? {} : { generalMind: mindSave }),
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
@@ -10068,6 +10082,7 @@ export class GameSession implements AcademyRecordPort {
         this._npcMemory = normalizeNpcMemory(snapshot.npcMemory, this._npcPlayerId) ?? createNpcMemory(this._npcPlayerId);
         this._syncMarketSellContext();
         this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA, normalizeEncounterState(snapshot.lifeEncounter));
+        this._lifePractice = normalizePracticeJoinState(snapshot.lifePractice);
         this._mindWrite().restore(snapshot.generalMind);
         FriendshipService.getInstance().loadSnapshot(snapshot.friendships);
         FriendshipService.getInstance().loadPairs(snapshot.friendshipPairs);

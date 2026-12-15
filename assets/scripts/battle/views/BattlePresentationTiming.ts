@@ -248,7 +248,7 @@ export function hitFeedbackTotalSec(): number {
  * 退色強度 = (1 - t)^fadePower，次方越大前段掉得越快。數值在 data/battle-hit-feedback.json。
  * 停留用「格」而不是秒：手機 30fps 時 2 格仍是 2 格，畫面上一定看得到全白。
  */
-export interface HitFlashCurve { holdFrames: number; fadeSec: number; fadePower: number; }
+export interface HitFlashCurve { holdFrames: number; fadeSec: number; fadePower: number; /** 白色強度上限 0～1，未給為 1 */ peak?: number; }
 
 export const DEFAULT_HIT_FLASH_CURVE: HitFlashCurve = { holdFrames: 2, fadeSec: 0.05, fadePower: 2 };
 
@@ -277,10 +277,11 @@ export function getHitFlashCurve(): HitFlashCurve { return activeHitFlashCurve; 
  */
 export function hitFlashStrength(frame: number, fadeElapsedSec: number, curve: HitFlashCurve = activeHitFlashCurve): number {
   if (frame < 0) return 0;
-  if (frame < curve.holdFrames) return 1;
+  const peak = curve.peak ?? 1;
+  if (frame < curve.holdFrames) return peak;
   if (!(curve.fadeSec > 0) || fadeElapsedSec >= curve.fadeSec) return 0;
   const t = Math.max(0, fadeElapsedSec) / curve.fadeSec;
-  return Math.pow(1 - t, curve.fadePower);
+  return peak * Math.pow(1 - t, curve.fadePower);
 }
 
 /** 這一下是不是「重擊」：爆擊，或單次傷害達目標最大血量的 heavyHitMaxHpRatio。 */
