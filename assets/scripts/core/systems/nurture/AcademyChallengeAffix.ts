@@ -6,6 +6,7 @@
  * 旗標關閉：所有查詢回傳空結果，呼叫端不用另外判斷。
  */
 import challengeJson from '../../../../resources/data/academy-challenge-affixes.json';
+import seasonRulesJson from '../../../../resources/data/academy-season-challenge-rules.json';
 import { ACADEMY_AFFIX_CONFIG, combineAffixEffects, type AffixEffect, type AffixEffectType, type AffixTotals } from './AcademyAffix';
 import { seasonIndexOf } from './AcademyGrowthRules';
 import { academyYearOf } from './AcademyTypes';
@@ -270,13 +271,39 @@ export interface SeasonChallengeRules {
     readonly strengthSign: 1 | -1;
 }
 
-export const SEASON_CHALLENGE_RULES: SeasonChallengeRules = {
-    enabled: false,
-    startYear: 2,
-    perSeason: 1,
-    initialStrengthPct: 5,
-    strengthSign: 1,
+/** 資料：academy-season-challenge-rules.json（數值全在設定檔，這裡只做解析與預設兜底）。 */
+export function parseSeasonChallengeRules(raw: unknown): SeasonChallengeRules {
+    const r = raw as Record<string, unknown>;
+    if (typeof r !== 'object' || r === null) fail('season rules missing');
+    if (typeof r.enabled !== 'boolean') fail('season enabled must be boolean');
+    if (typeof r.startYear !== 'number' || !Number.isInteger(r.startYear) || r.startYear < 1) fail('season startYear must be integer >= 1');
+    if (typeof r.perSeason !== 'number' || !Number.isInteger(r.perSeason) || r.perSeason < 0) fail('season perSeason must be integer >= 0');
+    if (typeof r.initialStrengthPct !== 'number' || !Number.isFinite(r.initialStrengthPct)) fail('season initialStrengthPct must be finite');
+    if (r.strengthSign !== 1 && r.strengthSign !== -1) fail('season strengthSign must be 1 or -1');
+    return {
+        enabled: r.enabled, startYear: r.startYear, perSeason: r.perSeason,
+        initialStrengthPct: r.initialStrengthPct, strengthSign: r.strengthSign,
+    };
+}
+
+/** 季規則解析失敗時的安全設定：旗標關閉（與載入失敗時的開局清單行為一致）。 */
+const DISABLED_SEASON_RULES: SeasonChallengeRules = {
+    enabled: false, startYear: 2, perSeason: 1, initialStrengthPct: 5, strengthSign: 1,
 };
+
+/** 季規則載入時的解析錯誤（null＝正常）。 */
+export let SEASON_CHALLENGE_RULES_ERROR: string | null = null;
+
+function loadSeasonRules(): SeasonChallengeRules {
+    try {
+        return parseSeasonChallengeRules(seasonRulesJson);
+    } catch (e) {
+        SEASON_CHALLENGE_RULES_ERROR = e instanceof Error ? e.message : String(e);
+        return DISABLED_SEASON_RULES;
+    }
+}
+
+export const SEASON_CHALLENGE_RULES: SeasonChallengeRules = loadSeasonRules();
 
 /** 強度縮放後的效果（數值取整；淨點數不另行重算，見 PR 說明） */
 export function scaleChallengeEffects(
