@@ -2550,12 +2550,18 @@
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
             "qc": "Raw pixel crop from the approved standing image; no pixels redrawn or altered. Actual crop 280x420; short edge below 512px and bust height below 800px, retained as a Draft for PM resolution.",
             "createdAt": "2026-12-16",
-            "note": "關銀屏四件組新造型，等待 PM 審核。",
+            "note": "PM 2026-12-16: exact source-pixel crop from standing_0005; bust-frame center approximately 50%; lower edge at complete chest baseline; no waistline. No redraw or scaling.",
             "source": "standing/guan_yin_ping__關銀屏__standing_0005.png",
             "crop": "x=392, y=0, width=280, height=420; complete chest base, no belt",
             "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0005.png",
             "sourceStandingSha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
-            "cropBox": { "x": 392, "y": 0, "width": 280, "height": 420 }
+            "cropBox": {
+              "x": 392,
+              "y": 0,
+              "width": 280,
+              "height": 420
+            },
+            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
           }
         ]
       },
@@ -2624,7 +2630,7 @@
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
             "qc": "Only a raw crop from the approved standing image. No pixels were altered or enlarged. Actual crop 340x340; short edge is below 512px and bust crop height is below 800px where applicable; candidate remains Draft for PM resolution approval.",
             "createdAt": "2026-12-16",
-            "note": "關銀屏四件組新造型，等待 PM 審核。",
+            "note": "PM 2026-12-16: exact source-pixel crop from standing_0005; head-frame center approximately 50%; complete crown and head silhouette retained; outer hair may naturally fall outside frame. No redraw or scaling.",
             "source": "standing/guan_yin_ping__關銀屏__standing_0005.png",
             "crop": "shoulder-line; full hairstyle retained",
             "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0005.png",
@@ -2634,7 +2640,8 @@
               "y": 0,
               "width": 340,
               "height": 340
-            }
+            },
+            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
           }
         ]
       }
