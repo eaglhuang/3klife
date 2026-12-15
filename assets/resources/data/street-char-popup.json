@@ -1,0 +1,32 @@
+{
+  "schema": "street-char-popup.v1",
+  "version": 1,
+  "_note": "街上點武將彈窗（PROG-2-12300 熱鬧大街切片）：點武將時說的生活台詞。key 走 i18n；zh 為讀取端缺譯時的中文備援。",
+  "soloLines": [
+    {
+      "id": "s1",
+      "key": "life.street.solo.s1",
+      "zh": "今天天氣真好，適合出來走走。"
+    },
+    {
+      "id": "s2",
+      "key": "life.street.solo.s2",
+      "zh": "這條街越走越熱鬧，我都有點捨不得回去。"
+    },
+    {
+      "id": "s3",
+      "key": "life.street.solo.s3",
+      "zh": "你要是閒著，就陪我去前頭看看。"
+    },
+    {
+      "id": "s4",
+      "key": "life.street.solo.s4",
+      "zh": "剛在店裡吃了點東西，肚子暫時不餓了。"
+    },
+    {
+      "id": "s5",
+      "key": "life.street.solo.s5",
+      "zh": "等忙完這陣子，我想去練練手藝。"
+    }
+  ]
+}
