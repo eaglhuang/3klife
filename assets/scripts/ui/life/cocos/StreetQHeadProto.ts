@@ -689,11 +689,17 @@ export class StreetQHeadProto extends Component {
         head.setPosition(-190, 60, 0);
         this.popupHead = head.addComponent(Sprite);
         this.popupHead.sizeMode = Sprite.SizeMode.CUSTOM;
+        // 文字列不用透明底框：本專案底框 alpha 會乘給子節點，alpha 0 會讓文字整個看不到；改用空節點當容器
         const row = (name: string, y: number, h: number, size: number, align: 'left' | 'center'): Label => {
-            const box = makeBox(panel, name, new Color(0, 0, 0, 0));
-            placeBox(box, 80, y, 320, h);
-            box.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
-            const lb = makeLabel(box, 'Text', size, new Color(255, 255, 255, 255), align);
+            const holder = new Node(name);
+            holder.layer = root.layer;
+            const ut = holder.addComponent(UITransform);
+            ut.setContentSize(320, h);
+            ut.setAnchorPoint(0.5, 0.5);
+            panel.addChild(holder);
+            holder.setPosition(80, y, 0);
+            const lb = makeLabel(holder, 'Text', size, new Color(255, 255, 255, 255), align);
+            lb.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
             fitLabel(lb, 320, h, 4);
             return lb;
         };
@@ -705,7 +711,8 @@ export class StreetQHeadProto extends Component {
             placeBox(box, x, -120, 200, 56);
             box.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
             const lb = makeLabel(box, 'Text', 26, new Color(255, 255, 255, 255));
-            fitLabel(lb, 200, 56, 6);
+            lb.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+            fitLabel(lb, 200, 56, 0);
             lb.string = text;
             box.on(Node.EventType.TOUCH_END, onTap);
         };
@@ -796,10 +803,11 @@ export class StreetQHeadProto extends Component {
         });
         const handle = this.anim.register(view);
         if (handle === INVALID_HANDLE) { this.headPool.release(view); return false; }
-        const k = 140 / cfg.head.sizePx;
+        const k = 130 / cfg.head.sizePx;
         view.root.active = true;
         this.popup.addChild(view.root);
-        view.root.setPosition(-190, 60, 0);
+        // view 原點在腳底、頭在上方 head.y 處：往下移讓頭心對到面板左側 (-190, 60)
+        view.root.setPosition(-190, 60 - view.head.position.y * k, 0);
         view.root.setScale(k, k, 1);
         this.anim.play(handle, a.clip && this.anim.hasClip(a.clip) ? a.clip : 'idle');
         this.popupView = view;
