@@ -15,6 +15,13 @@ export function observerWaitRounds(): number {
 
 type DeferredMap = Readonly<Record<string, number>>;
 
+/** 學府先生（觀禮補位）的 id 前綴；id 為前綴加性別，例如 academy-observer-female */
+export const ACADEMY_OBSERVER_ID_PREFIX = 'academy-observer-';
+
+export function isObserverId(id: string): boolean {
+    return id.startsWith(ACADEMY_OBSERVER_ID_PREFIX);
+}
+
 /**
  * 依目前是否延後，更新計時表；回傳新的表（不改傳入物件）。
  * - 延後且尚無起點 → 以當前回合為起點（舊存檔也從這裡開始計）

@@ -1,0 +1,26 @@
+{
+  "task": "kaimeng-observer-1216",
+  "requests": [
+    {
+      "key": "ui.kaimeng.observer_name",
+      "zhTW": "學府先生",
+      "screen": "kaimeng",
+      "maxWidth": 8,
+      "note": "Display name of the academy teacher who fills the missing-gender slot as an observer during kaimeng. Not a partner; no bonus."
+    },
+    {
+      "key": "ui.kaimeng.observer_note",
+      "zhTW": "學府先生代為觀禮，沒有夥伴加成",
+      "screen": "kaimeng",
+      "maxWidth": 28,
+      "note": "Shown in the kaimeng preview before the player confirms when the observer fills a slot. States that the observer gives no partner bonus. Keep the plain, polite tone."
+    },
+    {
+      "key": "ui.kaimeng.fail.observer_side",
+      "zhTW": "學府先生只能代為觀禮，不能選為拜師的一方",
+      "screen": "kaimeng",
+      "maxWidth": 24,
+      "note": "Toast when the player picks the observer as the chosen side. Explains the observer cannot be the chosen mentor."
+    }
+  ]
+}

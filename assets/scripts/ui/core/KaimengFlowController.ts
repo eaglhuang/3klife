@@ -28,6 +28,13 @@ import {
     type KaimengPreview,
 } from '../../core/services/KaimengRiteService';
 import { performKaimengWithFamilyArt } from '../../core/services/KaimengRiteWithArt';
+import {
+    ACADEMY_OBSERVER_ID_PREFIX,
+    isObserverId,
+    observerSlotDue,
+    syncDeferredClock,
+} from '../../core/services/KaimengObserverClock';
+import { normalizeLineageSlice, SHARED_BASE_SAVE_KEYS } from '../../core/shared-base/SharedBaseTypes';
 import type { ISaveSlicePort } from '../../core/shared-base/SharedBasePorts';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
@@ -103,6 +110,8 @@ const REASON_KEY: Readonly<Record<string, string>> = {
     TOO_YOUNG: 'ui.kaimeng.fail.too_young',
     MENTOR_YEARLY_LIMIT: 'ui.kaimeng.fail.teach_limit',
     SAVE_FAILED: 'ui.kaimeng.fail.save_failed',
+    OBSERVER_NOT_CHOOSABLE: 'ui.kaimeng.fail.observer_side',
+    OBSERVER_NOT_NEEDED: 'ui.kaimeng.fail.observer_side',
 };
 
 function fill(template: string, args: readonly (string | number)[]): string {
@@ -141,9 +150,33 @@ export function nextKaimengMentorId(
     return ring[(start + delta + ring.length) % ring.length] ?? null;
 }
 
+/**
+ * 學府先生觀禮補位：缺人延後滿一季、且只缺一種性別時，提供一位該性別的學府先生候選。
+ * 他不給加成、不計次數、不占用；友誼以門檻值通過（免友誼門檻）。
+ */
+export function observerCandidateFor(input: Readonly<Pick<KaimengViewInput, 'child' | 'roster' | 'saveSlice' | 't' | 'config'>>): KaimengMentorProfile | null {
+    const missing = evaluateRosterGenderStatus(input.roster).missingGenders;
+    if (missing.length !== 1) return null;
+    if (queryKaimengRecord(input.saveSlice, input.child.childId)) return null;
+    const map = normalizeLineageSlice(input.saveSlice.read(SHARED_BASE_SAVE_KEYS.lineage)).kaimengDeferredSince;
+    if (!observerSlotDue(map, input.child.childId, input.child.round)) return null;
+    const config = input.config ?? KAIMENG_RITUAL_CONFIG;
+    const gender = missing[0];
+    return {
+        id: ACADEMY_OBSERVER_ID_PREFIX + gender,
+        name: input.t('ui.kaimeng.observer_name'),
+        shimenId: '',
+        shimenName: '',
+        gender,
+        friendLv: config.minFriendLv,
+    };
+}
+
 /** 純 view-model：依資料與選擇算出狀態、預覽與版面文字（不寫存檔）。 */
 export function kaimengViewModel(input: Readonly<KaimengViewInput>): KaimengViewModel {
-    const { child, candidates, roster, saveSlice, selection, t } = input;
+    const { child, roster, saveSlice, selection, t } = input;
+    const observer = observerCandidateFor(input);
+    const candidates = observer ? [...input.candidates, observer] : input.candidates;
     const config = input.config ?? KAIMENG_RITUAL_CONFIG;
     const pair = resolveKaimengPair(candidates, selection);
     const missingGenders = evaluateRosterGenderStatus(roster).missingGenders;
@@ -155,7 +188,7 @@ export function kaimengViewModel(input: Readonly<KaimengViewInput>): KaimengView
         state = 'done';
     } else if (child.round < KAIMENG_ROUND) {
         state = 'not-eligible';
-    } else if (missingGenders.length > 0) {
+    } else if (missingGenders.length > 0 && !observer) {
         state = 'deferred';
     } else if (pair) {
         preview = previewKaimeng(
@@ -197,6 +230,9 @@ export function kaimengViewModel(input: Readonly<KaimengViewInput>): KaimengView
     const policyLabel = (policy: KaimengPolicy) => mark(selection.policy === policy) + t('ui.kaimeng.policy.' + policy);
 
     const previewLines: string[] = [];
+    if (pair && (isObserverId(pair.mentorA.id) || isObserverId(pair.mentorB.id))) {
+        previewLines.push(t('ui.kaimeng.observer_note'));
+    }
     if (!pair) {
         previewLines.push(t('ui.kaimeng.preview_empty'));
     } else if (preview) {
@@ -306,6 +342,7 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
             this._host.node.active = false;
             return false;
         }
+        this._syncDeferralClock(this._child);
         this._refresh();
         return true;
     }
@@ -318,9 +355,9 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
         if (!this._canEdit()) return;
         const sel = this._selection;
         if (slot === 'A') {
-            sel.mentorAId = nextKaimengMentorId(this._deps.candidates(), sel.mentorAId, delta, sel.mentorBId);
+            sel.mentorAId = nextKaimengMentorId(this._candidatesNow(), sel.mentorAId, delta, sel.mentorBId);
         } else {
-            sel.mentorBId = nextKaimengMentorId(this._deps.candidates(), sel.mentorBId, delta, sel.mentorAId);
+            sel.mentorBId = nextKaimengMentorId(this._candidatesNow(), sel.mentorBId, delta, sel.mentorAId);
         }
         this._refresh();
     }
@@ -343,9 +380,15 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
         const vm = this._viewModel();
         const child = this._child;
         if (!vm || !child || !vm.canConfirm) return;
-        const pair = resolveKaimengPair(this._deps.candidates(), this._selection);
+        const pair = resolveKaimengPair(this._candidatesNow(), this._selection);
         const { chosenSide, policy } = this._selection;
         if (!pair || !chosenSide || !policy) return;
+        // 學府先生只補位、不能當「選擇的那位」：先擋下，不扣款
+        const observerSide: KaimengSlot | undefined = isObserverId(pair.mentorA.id) ? 'A' : isObserverId(pair.mentorB.id) ? 'B' : undefined;
+        if (observerSide && chosenSide === observerSide) {
+            this._deps.toast(this._deps.t('ui.kaimeng.fail.observer_side'));
+            return;
+        }
 
         const fee = vm.preview?.feeSilverDue ?? 0;
         if (fee > this._deps.silver()) {
@@ -368,6 +411,7 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
                 chosenSide,
                 policy,
                 compatSymbol: child.compatSymbol,
+                observerSide,
             };
             // 先扣款、後寫紀錄：權威端拒絕扣款時不寫入；寫入失敗則退款
             const fee = vm.preview?.feeSilverDue ?? 0;
@@ -398,6 +442,33 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
     private _canEdit(): boolean {
         const state = this._viewModel()?.state;
         return !!this._host?.node.active && state !== undefined && state !== 'done' && state !== 'not-eligible';
+    }
+
+    /** 目前可選的人：名冊候選，缺人滿一季時加上學府先生 */
+    private _candidatesNow(): readonly KaimengMentorProfile[] {
+        const base = this._deps.candidates();
+        if (!this._child) return base;
+        const observer = observerCandidateFor({
+            child: this._child,
+            roster: this._deps.roster(),
+            saveSlice: this._deps.saveSlice,
+            t: this._deps.t,
+        });
+        return observer ? [...base, observer] : base;
+    }
+
+    /**
+     * 開窗時只同步延後起算時間（不寫開蒙紀錄、不扣款）。
+     * 已有起點不重設；補到人就清除；舊存檔沒有欄位時從當回合開始計。
+     */
+    private _syncDeferralClock(child: KaimengChildInfo): void {
+        if (queryKaimengRecord(this._deps.saveSlice, child.childId) || child.round < KAIMENG_ROUND) return;
+        const slice = normalizeLineageSlice(this._deps.saveSlice.read(SHARED_BASE_SAVE_KEYS.lineage));
+        const deferred = evaluateRosterGenderStatus(this._deps.roster()).missingGenders.length > 0;
+        const before = slice.kaimengDeferredSince ?? {};
+        const after = syncDeferredClock(before, child.childId, deferred, child.round);
+        if (JSON.stringify(before) === JSON.stringify(after)) return;
+        this._deps.saveSlice.write(SHARED_BASE_SAVE_KEYS.lineage, { ...slice, kaimengDeferredSince: after });
     }
 
     private _viewModel(): KaimengViewModel | null {
