@@ -1,0 +1,48 @@
+{
+  "schema": "life-scene-lines.v1",
+  "id": "LIFE_SKILL_SCENE_LINES_DRAFT",
+  "note": "50項生活技能尚未有場景台詞者之白話草稿（en/ja 標註待校）。",
+  "provisional": true,
+  "skills": {
+    "smithing": [
+      { "key": "life.skill_line.smithing.1", "gender": "any", "personality": "bold", "zh-TW": "這爐火正旺，打鐵趁熱，看我一錘定型！", "en": "[待校] The forge is hot—one strike to shape it!", "ja": "[待校] 火力がちょうどいい、一気に打ち上げるぞ！" },
+      { "key": "life.skill_line.smithing.2", "gender": "any", "personality": "calm", "zh-TW": "火候差一分就脆了，慢慢敲比較穩。", "en": "[待校] Steady strikes keep the blade from cracking.", "ja": "[待校] 焦らず叩けば、いい刃になる。" },
+      { "key": "life.skill_line.smithing.3", "gender": "any", "personality": "friendly", "zh-TW": "幫你把這把武器磨亮，上陣一定順手！", "en": "[待校] Polished it up for you—ready for battle!", "ja": "[待校] しっかり磨いておいたよ、使い心地は抜群だ！" }
+    ],
+    "cooking": [
+      { "key": "life.skill_line.cooking.1", "gender": "any", "personality": "bold", "zh-TW": "肉串要烤到滋滋作響才夠味，來一串吧！", "en": "[待校] Sizzling skewers are the best—have one!", "ja": "[待校] ジュウジュウ焼けた串が一番だ、一本どうだい！" },
+      { "key": "life.skill_line.cooking.2", "gender": "any", "personality": "calm", "zh-TW": "湯頭要文火慢燉，急不得。", "en": "[待校] Good broth takes slow simmering.", "ja": "[待校] スープは弱火でじっくり煮込むものだ。" },
+      { "key": "life.skill_line.cooking.3", "gender": "any", "personality": "friendly", "zh-TW": "多做了幾份點心，大家練完功一起吃！", "en": "[待校] Made extra snacks for everyone after training!", "ja": "[待校] 多めに作ったから、稽古のあとにみんなで食べよう！" }
+    ],
+    "calligraphy": [
+      { "key": "life.skill_line.calligraphy.1", "gender": "any", "personality": "calm", "zh-TW": "心定則筆穩，這一橫不能抖。", "en": "[待校] A calm mind keeps the brush steady.", "ja": "[待校] 心が定まれば筆もぶれない。" },
+      { "key": "life.skill_line.calligraphy.2", "gender": "any", "personality": "bold", "zh-TW": "寫字就要龍飛鳳舞才有氣勢！", "en": "[待校] Bold strokes show true spirit!", "ja": "[待校] 字は勢いよく書いてこそだ！" },
+      { "key": "life.skill_line.calligraphy.3", "gender": "any", "personality": "friendly", "zh-TW": "這副對聯送你掛在廳堂，討個好彩頭。", "en": "[待校] Hang this couplet in the hall for good luck.", "ja": "[待校] 縁起物に、この対聯を広間に飾ってくれ。" }
+    ],
+    "medicine": [
+      { "key": "life.skill_line.medicine.1", "gender": "any", "personality": "calm", "zh-TW": "這帖藥苦了點，但退熱最有效。", "en": "[待校] Bitter medicine, but it cures the fever fast.", "ja": "[待校] 少し苦いが、熱を下げるにはこれが一番だ。" },
+      { "key": "life.skill_line.medicine.2", "gender": "any", "personality": "friendly", "zh-TW": "小傷別硬撐，來我這敷點草藥。", "en": "[待校] Don't ignore small wounds—let me wrap that.", "ja": "[待校] 小さな傷でも無理は禁物、薬を塗っておこう。" },
+      { "key": "life.skill_line.medicine.3", "gender": "any", "personality": "bold", "zh-TW": "包紮好明天又是一條好漢！", "en": "[待校] Bandaged up and ready to fight tomorrow!", "ja": "[待校] 手当ては完璧だ、明日にはまた暴れられるぞ！" }
+    ],
+    "carpentry": [
+      { "key": "life.skill_line.carpentry.1", "gender": "any", "personality": "calm", "zh-TW": "榫卯對準了，一根釘子都不用。", "en": "[待校] Good joinery needs no nails.", "ja": "[待校] ほぞが合えば釘はいらない。" },
+      { "key": "life.skill_line.carpentry.2", "gender": "any", "personality": "bold", "zh-TW": "這根木頭夠結實，拿來做盾牌剛好！", "en": "[待校] Sturdy timber—perfect for a shield!", "ja": "[待校] 頑丈な木だ、盾にするのにちょうどいい！" },
+      { "key": "life.skill_line.carpentry.3", "gender": "any", "personality": "friendly", "zh-TW": "順手幫大家把椅子修好了，坐坐看。", "en": "[待校] Fixed the chairs for everyone—try them out.", "ja": "[待校] みんなの椅子を直しておいたよ、座ってみて。" }
+    ],
+    "tea_art": [
+      { "key": "life.skill_line.tea_art.1", "gender": "any", "personality": "calm", "zh-TW": "水滾三沸，茶香才出得來。", "en": "[待校] Three boils bring out the true aroma.", "ja": "[待校] 三度沸かしてこそ茶の香りが立つ。" },
+      { "key": "life.skill_line.tea_art.2", "gender": "any", "personality": "friendly", "zh-TW": "歇口氣喝杯熱茶，別把自己逼太緊。", "en": "[待校] Take a break with some warm tea.", "ja": "[待校] 温かいお茶でも飲んで一息つこう。" },
+      { "key": "life.skill_line.tea_art.3", "gender": "any", "personality": "bold", "zh-TW": "好茶配豪傑，這碗我先乾了！", "en": "[待校] Fine tea for fine heroes—cheers!", "ja": "[待校] いい茶に豪傑、まず一杯いただくぞ！" }
+    ],
+    "divination": [
+      { "key": "life.skill_line.divination.1", "gender": "any", "personality": "calm", "zh-TW": "卦象顯示今日宜動不宜靜，出去走走吧。", "en": "[待校] The signs favor action today—step outside.", "ja": "[待校] 今日の卦は吉、外に出てみるといい。" },
+      { "key": "life.skill_line.divination.2", "gender": "any", "personality": "friendly", "zh-TW": "幫你算了一卦，待會兒會有貴人相助喔。", "en": "[待校] Looks like a helpful friend will visit soon.", "ja": "[待校] もうすぐ助っ人が現れる相が出ているよ。" },
+      { "key": "life.skill_line.divination.3", "gender": "any", "personality": "bold", "zh-TW": "天命在我，怕什麼！", "en": "[待校] Heaven favors us—nothing to fear!", "ja": "[待校] 天命は我らにあり、恐れるものか！" }
+    ],
+    "commerce": [
+      { "key": "life.skill_line.commerce.1", "gender": "any", "personality": "friendly", "zh-TW": "這批貨成色不錯，算你公道價！", "en": "[待校] Fine goods—I'll give you a fair price!", "ja": "[待校] 上物だよ、勉強しておくよ！" },
+      { "key": "life.skill_line.commerce.2", "gender": "any", "personality": "calm", "zh-TW": "帳目清清楚楚，買賣才能長久。", "en": "[待校] Clear accounts make lasting business.", "ja": "[待校] 帳簿が明瞭なら商いは長く続く。" },
+      { "key": "life.skill_line.commerce.3", "gender": "any", "personality": "bold", "personality_note": "豪爽", "zh-TW": "大手筆進貨，這季肯定賺翻！", "en": "[待校] Big stock, big profits this season!", "ja": "[待校] 思い切って仕入れたぞ、今期は大儲けだ！" }
+    ]
+  }
+}
