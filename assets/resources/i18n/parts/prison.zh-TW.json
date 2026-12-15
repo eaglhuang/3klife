@@ -1,0 +1,22 @@
+{
+  "prison.title": "監獄",
+  "prison.unknown": "不詳",
+  "prison.empty": "牢裡目前沒有俘虜，大家都很守規矩。",
+  "prison.visit": "探望",
+  "prison.prev": "上一頁",
+  "prison.next": "下一頁",
+  "prison.close": "關閉",
+  "prison.entry": "監獄",
+  "prison.countLine": "關押中 {n} 人",
+  "prison.pageLine": "第 {page} / {total} 頁",
+  "prison.heldLine": "被關：{v}",
+  "prison.factionLine": "勢力：{v}",
+  "prison.seasonUnit": "季",
+  "prison.recruitBtn": "招降",
+  "prison.releaseBtn": "釋放",
+  "prison.ransomBtn": "贖金",
+  "prison.noSnapshot": "{name}的資料不全，沒辦法談。",
+  "prison.joinFailed": "{name}想投誠，但名冊放不下，先放著。",
+  "prison.notFound": "找不到這位俘虜。",
+  "prison.ransomNoOffer": "{name}的原勢力已不在，沒有人來贖。"
+}

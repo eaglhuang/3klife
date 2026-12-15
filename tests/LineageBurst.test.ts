@@ -14,7 +14,8 @@ import {
 } from '../assets/scripts/core/systems/LineageBurst';
 import { TestSuite, assert } from './TestRunner';
 
-const config = loadLineageBurstConfig(burstConfigRaw);
+// 純擲骰邏輯測試要連續兩次爆發，回合清單在這裡固定成 13／25；正式設定（第 19 回合）由 AcademyEngineHooks 測試驗證
+const config = { ...loadLineageBurstConfig(burstConfigRaw), burstRounds: [13, 25] };
 
 const teacher = (over: Partial<BurstContributor> = {}): BurstContributor => ({
     sourceId: 'T1', role: 'teacher', attr: 'str', compatTotal: 0, hasSecret: true, ...over,

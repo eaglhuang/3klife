@@ -18,6 +18,7 @@ import {
     deployBlockMessage,
     finishSortie,
     formatSortieSummary,
+    formatSortieLossLines,
     getDeployCost,
     getMilitiaCombatStats,
     getDeputyFoodBonus,
@@ -87,7 +88,7 @@ export function createSortieDeploySuite(): TestSuite {
         assert.equals(false, getDeployCost({ troopType: 'infantry' }).isElite);
         assert.equals(BASE_DEPLOY_FOOD_COST.SIEGE, getDeployCost({ troopType: 'engineer' }).foodCost, '器械 = SIEGE');
         assert.equals(BASE_DEPLOY_FOOD_COST.PIKE, getDeployCost({ troopType: 'pikeman' }).foodCost);
-        assert.equals(92, getDeployCost({ troopType: 'infantry', tally: { quality: 'SSR', star: 3 } }).foodCost);
+        assert.equals(175, getDeployCost({ troopType: 'infantry', tally: { quality: 'SSR', star: 3 } }).foodCost);
         assert.equals(true, getDeployCost({ troopType: 'infantry', tally: { quality: 'R', star: 1 } }).isElite, '虎符部隊算精銳');
         assert.equals(20, getTallyGrainCost('XX', 9), '查不到用 fallback 20');
         assert.equals(MILITIA_FOOD_COST, getDeployCost({ troopType: 'cavalry', militia: true }).foodCost);
@@ -163,6 +164,12 @@ export function createSortieDeploySuite(): TestSuite {
         assert.equals(15, won.tallyReports![0].expGain);
         assert.isTrue(formatSortieSummary(won)[2].endsWith('｜經驗 +15'));
         assert.equals(8, finishSortie(state, 9000, undefined, 'lose').tallyReports![0].expGain);
+    });
+
+    suite.test('結算補兩列：救治傷兵、陣亡用傳入的實際值（PROG-2-11831）', () => {
+        assert.equals(['救治傷兵 600', '陣亡 400'].join('|'), formatSortieLossLines({ wounded: 600, killed: 400 }).join('|'));
+        assert.equals(['救治傷兵 0', '陣亡 0'].join('|'), formatSortieLossLines({ wounded: 0, killed: 0 }).join('|'));
+        assert.equals(['救治傷兵 0', '陣亡 0'].join('|'), formatSortieLossLines({ wounded: -3, killed: -1 }).join('|'), '負數當 0');
     });
 
     suite.test('戰鬥結束時場上部隊全數返還；陣亡部隊全損', () => {

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "academyId": "ACAD_YOUZHOU",
+  "_note": "幽州演武學府設定，格式同隆中草廬。依 ACAD_02 規格（doc_spec_0304）§2、§3，及血統與家系 README §3 季度表。open=false 表示未開放，本檔不改開放判斷（ACADEMY_ORDER）。所有數值為建議值待 PM 校準；規格未給的事件內容為暫定。",
+  "open": false,
+  "courses": ["str", "int", "lea", "pol", "cha"],
+  "statBias": { "str": 35, "lea": 25, "cha": -10 },
+  "gimmick": {
+    "_note": "煞氣計量與突破。maliceMax 為煞氣上限；突破期間每回合消耗 surgeEnergyCost 精力。建議值待 PM 校準。",
+    "malice": {
+      "max": 100,
+      "surgeThreshold": 80,
+      "surgeTurns": 3,
+      "surgeMultiplierPct": 220,
+      "surgeEnergyCost": 20,
+      "strainEnergyLine": 20,
+      "strainChancePct": 30
+    },
+    "drills": {
+      "regular": { "nameKey": "ui.academy.youzhou.mode.REGULAR", "energyCost": 10, "statMultiplierPct": 100, "maliceGain": 5 },
+      "recon": { "nameKey": "ui.academy.youzhou.mode.RECON", "energyCost": 20, "statMultiplierPct": 150, "maliceGain": 15 }
+    },
+    "surge": { "nameKey": "ui.academy.youzhou.mode.SURGE" },
+    "skirmishTurns": [10, 20, 30],
+    "tuning": {
+      "_note": "規格未給的數值（暫定）。",
+      "skirmishFailEnergyLoss": 15,
+      "ambushLeaBonus": 10
+    }
+  },
+  "graduationOutputs": [
+    { "id": "TAC_TUQI_POZHEN", "kind": "tactic", "condition": "武力 ≥ 88 且完成 2 次煞氣突破" },
+    { "id": "TAC_BAIMA_YICONG", "kind": "tactic", "condition": "統率 ≥ 85 且百戰武勳 ≥ 2" },
+    { "id": "TRT_SAIWAI_BAIZHAN", "kind": "trait", "condition": "武力＋統率 ≥ 170" }
+  ],
+  "seasonEvents": {
+    "season": "幽州突騎營季",
+    "years": [4, 6],
+    "_note": "年份區間取自血統與家系 README §3 季度表（建議值待 PM 校準）。事件內容規格未給，以下為引用占位。",
+    "refs": [
+      {
+        "id": "EVT_YOUZHOU_GUEST_LECTURE",
+        "nameKey": "ui.academy.youzhou.season.guest_lecture",
+        "status": "事件內容待 PM 指定"
+      }
+    ]
+  }
+}

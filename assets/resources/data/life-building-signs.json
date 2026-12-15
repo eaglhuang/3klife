@@ -1,0 +1,34 @@
+{
+  "schema": "life-building-signs.v1",
+  "note": "市井大街每棟可點建築上方的招牌：一個單色小圖示（取自 q-symbol-groups.json 既有的圖集部件）＋兩字名稱（i18n key）。只放資料，排版在 BuildingSignModel.ts，畫面在 cocos/BuildingSignsPanel.ts。",
+  "style": {
+    "boardColor": "5A3E28",
+    "textColor": "FFF3D6",
+    "iconColor": "FFE08A",
+    "widthRel": 0.9,
+    "heightRel": 0.3,
+    "gapRel": 0.12,
+    "iconRel": 0.72,
+    "iconInsetRel": 0.14,
+    "pressScale": 0.92
+  },
+  "signs": {
+    "mkt_street": { "icon": "dot", "name": "life.sign.mkt_street" },
+    "mkt_inn": { "icon": "z_small", "name": "life.sign.mkt_inn" },
+    "mkt_tavern": { "icon": "jar", "name": "life.sign.mkt_tavern" },
+    "mkt_theater": { "icon": "bubble", "name": "life.sign.mkt_theater" },
+    "mkt_teahouse": { "icon": "cup", "name": "life.sign.mkt_teahouse" },
+    "mkt_tailor": { "icon": "page", "name": "life.sign.mkt_tailor" },
+    "mkt_smithy": { "icon": "weapon_sword", "name": "life.sign.mkt_smithy" },
+    "mkt_carpenter": { "icon": "weapon_spear", "name": "life.sign.mkt_carpenter" },
+    "mkt_grocery": { "icon": "z_big", "name": "life.sign.mkt_grocery" },
+    "mkt_pharmacy": { "icon": "drop", "name": "life.sign.mkt_pharmacy" },
+    "mkt_clinic": { "icon": "heart", "name": "life.sign.mkt_clinic" },
+    "mkt_pawn": { "icon": "bolt", "name": "life.sign.mkt_pawn" },
+    "mkt_bookshop": { "icon": "book", "name": "life.sign.mkt_bookshop" },
+    "mkt_guild": { "icon": "weapon_spear", "name": "life.sign.mkt_guild" },
+    "mkt_match": { "icon": "heart", "name": "life.sign.mkt_match" },
+    "mkt_gamble": { "icon": "anger", "name": "life.sign.mkt_gamble" },
+    "mkt_bath": { "icon": "steam", "name": "life.sign.mkt_bath" }
+  }
+}

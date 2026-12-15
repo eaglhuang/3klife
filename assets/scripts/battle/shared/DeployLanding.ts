@@ -12,6 +12,8 @@
  * 只改表現，不影響部署規則與回合流程。Unity 對照：Animator 裡的一段 Land 曲線 + Animation Event。
  */
 import { TroopType } from '../../core/config/Constants';
+import { TerrainType } from '../../shared/CommonEnums';
+import type { ShakeTierName } from './BattleJuice';
 import { MOVE_FOOTSTEP_MAX_VOLUME, MoveDustSpec, MoveFootstepSpec } from './MoveFeedback';
 
 export const DEPLOY_LANDING_TUNING = {
@@ -113,4 +115,60 @@ export function riderDeployRingPuffs(troopType: TroopType | string | null | unde
 export function deployLandingThud(footstep: MoveFootstepSpec, troopType?: TroopType | string | null): MoveFootstepSpec {
   const beats = troopType === TroopType.Cavalry ? Math.max(2, footstep.beats) : footstep.beats;
   return { ...footstep, beats, volume: Math.min(MOVE_FOOTSTEP_MAX_VOLUME, footstep.volume * 1.6) };
+}
+
+/**
+ * 落地衝擊（PROG-2-10875）：落地圈、地形碎屑、格面下沉、整陣落完後一次輕微鏡頭微震。
+ * 全部只是表現層；河流與水軍沿用揚塵規則不出。
+ */
+export type LandingMaterial = 'stone' | 'earth' | 'grass';
+
+/** 依格子地形決定落地碎屑的材質：山、要塞 = 石；沙漠 = 土；平原、森林 = 草；河流不出（與揚塵一致）。 */
+export function deployLandingMaterial(terrain: TerrainType | string | null | undefined): LandingMaterial | null {
+  switch (terrain) {
+    case TerrainType.River: return null;
+    case TerrainType.Mountain: case TerrainType.Fortress: return 'stone';
+    case TerrainType.Desert: return 'earth';
+    case TerrainType.Plain: case TerrainType.Forest: return 'grass';
+    default: return 'earth';
+  }
+}
+
+export interface DeployDebrisSpec {
+  count: number;
+  /** 碎塊色（RGB），每顆依序輪用 */
+  colors: ReadonlyArray<readonly [number, number, number]>;
+  sizePx: number;
+  /** 兩側彈開的最大距離（疊層本地單位） */
+  spreadPx: number;
+  /** 往上彈起的高度 */
+  riseHeightPx: number;
+  lifeSec: number;
+}
+
+export const DEPLOY_DEBRIS: Readonly<Record<LandingMaterial, DeployDebrisSpec>> = {
+  stone: { count: 4, colors: [[150, 146, 138], [112, 108, 102], [186, 182, 172]], sizePx: 4, spreadPx: 30, riseHeightPx: 10, lifeSec: 0.5 },
+  earth: { count: 4, colors: [[168, 128, 80], [130, 96, 58], [196, 156, 104]], sizePx: 4, spreadPx: 28, riseHeightPx: 9, lifeSec: 0.45 },
+  grass: { count: 4, colors: [[110, 164, 76], [138, 186, 88], [82, 130, 58]], sizePx: 4, spreadPx: 30, riseHeightPx: 12, lifeSec: 0.5 },
+};
+
+/** 落地圈：單一橢圓線圈從腳下向外擴散淡出（地面層，單位之下）。 */
+export const DEPLOY_IMPACT_RING = {
+  rxPx: 34, ryPx: 11, startScale: 0.35, endScale: 1, lifeSec: 0.3, lineWidthPx: 2.5, alpha: 0.7,
+} as const;
+
+/** 格面下沉：落點格根節點往下沉格寬的比例，再回彈；只改位置，不動材質。 */
+export const DEPLOY_CELL_SINK = { depthRatio: 0.03, downSec: 0.06, upSec: 0.16 } as const;
+
+/** 整陣落完時的鏡頭微震等級（輕微）。 */
+export const DEPLOY_FORMATION_SHAKE_TIER: ShakeTierName = 'light';
+
+/** 開關（打擊感鏡頭震動）關閉時不震；沿用玩家既有的「鏡頭震動」偏好。 */
+export function deployFormationShakeTier(cameraShakeEnabled: boolean): ShakeTierName | null {
+  return cameraShakeEnabled ? DEPLOY_FORMATION_SHAKE_TIER : null;
+}
+
+/** 整隊最後一名士兵落地比帶頭者晚多久（秒）；整陣微震排在這一刻，從帶頭者落地時起算。 */
+export function deployFormationLastLandSec(members: number, tuning: DeployLandingTuning = DEPLOY_LANDING_TUNING): number {
+  return memberDeployDelay(Math.max(1, members) - 1, tuning);
 }

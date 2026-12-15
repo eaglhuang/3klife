@@ -13,6 +13,13 @@
  */
 import { isPoolAcceptingCurrency, type GachaCurrencyType } from './GachaCurrency';
 
+/** 限定池各稀有度機率（合計須為 1）；數值由 data/limited-pool-schedule.json 的 rates 提供（12/11 裁決：PM 設計放 JSON） */
+export interface LimitedPoolRates {
+    SSR: number;
+    SR: number;
+    R: number;
+}
+
 export interface LimitedPoolWindow {
     poolId: string;
     /** 上架時刻（毫秒，含） */
@@ -68,4 +75,19 @@ export function parseLimitedPoolWindows(raw: unknown): LimitedPoolWindow[] {
         if (isValidWindow(window)) result.push(window);
     }
     return result;
+}
+
+/**
+ * 讀取排程設定的 rates 區塊。缺欄位、數值不是 0～1 的有限數、或三者合計不為 1 都回傳 null，
+ * 呼叫端改用共用名將池機率，不讓壞掉的設定把限定池變成不能抽。
+ */
+export function parseLimitedPoolRates(raw: unknown): LimitedPoolRates | null {
+    const rates = (raw as { rates?: unknown } | null | undefined)?.rates as Partial<Record<keyof LimitedPoolRates, unknown>> | null | undefined;
+    if (rates === null || rates === undefined || typeof rates !== 'object') return null;
+    const { SSR, SR, R } = rates;
+    const values = [SSR, SR, R];
+    if (!values.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1)) return null;
+    const total = (SSR as number) + (SR as number) + (R as number);
+    if (Math.abs(total - 1) > 1e-9) return null;
+    return { SSR: SSR as number, SR: SR as number, R: R as number };
 }

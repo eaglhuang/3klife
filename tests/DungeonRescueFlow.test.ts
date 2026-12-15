@@ -15,6 +15,7 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { femaleSourceConceptionMod } from '../assets/scripts/core/systems/FemaleSource';
 import { femaleSourcePresentationOf } from '../assets/scripts/core/systems/FemaleSourcePresenter';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const HOUR = 60 * 60 * 1000;
 
 function build(adapter = new MemoryStorageAdapter(), random: () => number = () => 0): { session: GameSession; store: InMemoryRosterStore } {
@@ -99,7 +100,7 @@ export function createDungeonRescueFlowSuite(): TestSuite {
 
     suite.test('招賢館有民間尋訪按鈕，大廳接上', () => {
         const layout = fs.readFileSync(path.resolve(__dirname, '../assets/resources/ui-spec/layouts/recruit-hall-main.json'), 'utf8');
-        const lobby = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(layout.includes('"btnRescue"'));
         assert.isTrue(lobby.includes("buttonId: 'btnRescue'"));
     });

@@ -1,0 +1,15 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-10T19-29-17-486Z-renew-7113571ea830",
+  "taskId": "PROG-2-11351",
+  "action": "renew",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": "session-20261209051610-claude-sonnet-5-5-PROG-2-11351-092faaeafb",
+  "fromStatus": "running",
+  "toStatus": "running",
+  "taskPath": ".atm/history/tasks/PROG-2-11351.json",
+  "taskSha256": "sha256:fca358be7ab4b79ed09908aeee31e063d411db5f328a9b185fb23d2d212d3740",
+  "createdAt": "2026-12-10T19:29:17.486Z",
+  "command": "node atm.mjs tasks renew"
+}

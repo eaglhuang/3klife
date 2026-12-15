@@ -1,0 +1,17 @@
+{
+  "id": "academy-progress-review-screen",
+  "version": 1,
+  "uiId": "AcademyProgressReview",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-progress-review-main",
+  "skin": "academy-progress-review-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

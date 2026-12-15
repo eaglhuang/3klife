@@ -1,0 +1,8 @@
+{
+  "task": "PROG-2-12233",
+  "requests": [
+    { "key": "ui.academy.flow.shop.quick_up", "zhTW": "學習變得更靈光：{0}（買戰法更便宜）", "screen": "academy-session", "maxWidth": 22, "note": "學識點商店買戰法後，速學或敏學升級時的提示；{0} 是速學或敏學" },
+    { "key": "ui.academy.flow.shop.quick_tier.QUICK", "zhTW": "速學", "screen": "academy-session", "maxWidth": 3, "note": "速學等級名" },
+    { "key": "ui.academy.flow.shop.quick_tier.SHARP", "zhTW": "敏學", "screen": "academy-session", "maxWidth": 3, "note": "敏學等級名" }
+  ]
+}

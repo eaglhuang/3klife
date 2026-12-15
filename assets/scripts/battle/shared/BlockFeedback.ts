@@ -21,6 +21,21 @@ export const BLOCK_FLOAT_TEXT: Readonly<Record<DamageBlockReason | 'shield', str
   'flee-immune': '免戰',
 };
 
+/** 擋下飄字的 i18n 鍵（battle.block.*） */
+export const BLOCK_FLOAT_KEY: Readonly<Record<DamageBlockReason | 'shield', string>> = {
+  shield: 'battle.block.shield',
+  invincible: 'battle.block.invincible',
+  'flee-immune': 'battle.block.flee_immune',
+};
+
+/** 擋下飄字；tr 未給時回繁中 */
+export function blockFloatText(
+  reason: DamageBlockReason | 'shield',
+  tr: (key: string, zh: string) => string = (_key, zh) => zh,
+): string {
+  return tr(BLOCK_FLOAT_KEY[reason], BLOCK_FLOAT_TEXT[reason]);
+}
+
 export interface ShieldHitFeedback {
   /** 真的扣掉的生命（跳字顯示這個；0 不飄數字） */
   hpLoss: number;

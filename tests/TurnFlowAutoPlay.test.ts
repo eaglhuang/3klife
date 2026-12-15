@@ -84,5 +84,18 @@ export function createTurnFlowAutoPlaySuite(): TestSuite {
         assert.isFalse(ctx.isDuelPanelActive);
     });
 
+    suite.test('自動代打單挑只看畫面勝算：舊分數說接也會拒絕，勝算高才接（PROG-2-11132）', () => {
+        for (const [odds, expected] of [[0.5, false], [0.6, true]] as const) {
+            const { ctrl, clock, flow } = setup();
+            ctrl.estimateDuelOdds = () => odds;
+            ctrl.evaluateDuelAcceptance = () => ({ accepted: !expected, score: expected ? 0 : 1, defenderFaction: Faction.Player });
+            let decided: boolean | null = null;
+            flow._onPlayerDuelDecision = async (accepted: boolean) => { decided = accepted; };
+            flow._showDuelChallengePanel();
+            clock.advance(5);
+            assert.equals(expected, decided);
+        }
+    });
+
     return suite;
 }

@@ -48,12 +48,12 @@ function makeEvent(id: string, extra: Partial<SchoolRandomEvent> = {}): SchoolRa
 export function createAcademySchoolEventEngineSuite(): TestSuite {
     const suite = new TestSuite('AcademySchoolEventEngine (學府隨機事件 PROG-2-10535)');
 
-    suite.test('資料：life-school-random-events.json 12 則全部通過解析且無錯誤', () => {
+    suite.test('資料：life-school-random-events.json 32 則全部通過解析且無錯誤', () => {
         const parsed = parseSchoolRandomEvents(schoolEventsJson);
         assert.equals(0, parsed.errors.length, parsed.errors.join('; '));
-        assert.equals(12, parsed.events.length);
+        assert.equals(32, parsed.events.length);
         const ids = parsed.events.map((e) => e.id);
-        assert.equals(12, new Set(ids).size);
+        assert.equals(32, new Set(ids).size);
     });
 
     suite.test('篩選：季節與年齡區間決定可觸發事件（春季 15 歲僅含 01 不含夏季事件）', () => {

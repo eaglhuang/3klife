@@ -10,7 +10,7 @@
  * Unity 對照：像先 File.WriteAllText 再播 Timeline；存檔介面由場景注入（LocalStorage／伺服器皆可）。
  */
 import { addAcademyStatCapped, cloneAcademySnapshot, resolveAcademyAction, ACADEMY_TUNING } from './AcademyTrainingEngine';
-import { AcademyActionPayload, AcademyStateSnapshot, IAcademyGimmickHandler } from './AcademyTypes';
+import { AcademyActionPayload, AcademyStateSnapshot, IAcademyGimmickHandler, academyChronicleDescKey, academyChronicleTitleKey } from './AcademyTypes';
 
 /** 存檔紀錄：committed 為已決定的結果；before/action 供惡意中斷時重算保底 */
 export interface AcademySaveRecord {
@@ -24,6 +24,8 @@ export interface AcademySaveRecord {
 export interface IAcademySaveStore {
     write(record: AcademySaveRecord): void;
     read(): AcademySaveRecord | null;
+    /** 選填：唯讀參照（不拷貝），AntiSL 內部只讀不改時優先用，省掉整份深拷貝 */
+    peek?(): Readonly<AcademySaveRecord> | null;
 }
 
 export class AcademyStorageError extends Error {}
@@ -69,7 +71,7 @@ export class AcademyAntiSLManager {
 
     /** 重啟載入；沒有存檔回傳 null */
     recover(): AcademyRecoveryResult | null {
-        const record = this._store.read();
+        const record = this._peek();
         if (!record) return null;
         if (record.acknowledged) {
             return { snapshot: cloneAcademySnapshot(record.committed), recovered: false, warning: false, penalized: false };
@@ -89,8 +91,12 @@ export class AcademyAntiSLManager {
         };
     }
 
-    private _readRequired(): AcademySaveRecord {
-        const record = this._store.read();
+    private _peek(): Readonly<AcademySaveRecord> | null {
+        return this._store.peek ? this._store.peek() : this._store.read();
+    }
+
+    private _readRequired(): Readonly<AcademySaveRecord> {
+        const record = this._peek();
         if (!record) throw new AcademyStorageError('找不到學府存檔，請先 begin()');
         return record;
     }
@@ -120,6 +126,9 @@ export function applyAcademyAbusePenalty(
         addAcademyStatCapped(resolved.stats, action.targetStat, ACADEMY_TUNING.abuseFloorGain);
     }
     resolved.energy = Math.max(0, resolved.energy - ACADEMY_TUNING.abuseEnergyPenalty);
-    resolved.chronicles.push({ turn: before.currentTurn, title: '學子心浮氣躁', description: '同一決策點連續異常中斷，本回合以保底結算', highlightScore: 0 });
+    resolved.chronicles.push({
+        turn: before.currentTurn, kind: 'ABUSE_PENALTY', title: academyChronicleTitleKey('ABUSE_PENALTY'),
+        description: academyChronicleDescKey('abuse_penalty'), highlightScore: 0,
+    });
     return resolved;
 }

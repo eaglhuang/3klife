@@ -1,14 +1,21 @@
 // PROG-2-9411：棋盤 buff 格顯示（與頭頂狀態圖示同一套）的純邏輯測試
 import {
+    coalesceTileBuffSpawns,
     sampleTileBuffPickup,
     tileBuffBadgeOf,
     tileBuffDeltaText,
     tileBuffPickupIsDebuff,
     tileBuffPickupLogLine,
     tileBuffSourceFromDelta,
+    tileBuffSpawnLogKey,
 } from '../assets/scripts/battle/shared/TileBuffBadge';
+import {
+    TILE_BUFF_SPAWN_FX_DEFAULT,
+    resolveTileBuffSpawnFx,
+    tileBuffSpawnPose,
+} from '../assets/scripts/battle/shared/TileBuffVfxMath';
 import { STATUS_ICON_DEFS } from '../assets/scripts/battle/shared/UnitStatusIcons';
-import { BATTLE_AUDIO_CLIP_MAP, BATTLE_AUDIO_CUE } from '../assets/scripts/battle/shared/BattleAudio';
+import { BATTLE_AUDIO_CLIP_MAP, BATTLE_AUDIO_CUE, BATTLE_AUDIO_CUE_CATEGORY } from '../assets/scripts/battle/shared/BattleAudio';
 import { TestSuite, assert } from './TestRunner';
 
 export function createTileBuffBadgeSuite(): TestSuite {
@@ -67,6 +74,55 @@ export function createTileBuffBadgeSuite(): TestSuite {
         assert.isTrue((BATTLE_AUDIO_CUE.debuffGained as string) !== BATTLE_AUDIO_CUE.buffGained);
         assert.isTrue(!!BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.debuffGained]);
         assert.isTrue(BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.debuffGained] !== BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.buffGained]);
+    });
+
+    suite.test('生成回饋（PROG-2-10770）：同一拍多格合併成一批，稀有度與格子保留', () => {
+        const batch = coalesceTileBuffSpawns([
+            { lane: 0, depth: 1, rarity: 'normal' },
+            { lane: 2, depth: 3, rarity: 'rare' },
+            { lane: 1, depth: 0, rarity: 'normal' },
+        ]);
+        assert.isTrue(batch.count === 3 && batch.rare === true && batch.cells.length === 3);
+        assert.isTrue(batch.cells[1].lane === 2 && batch.cells[1].depth === 3 && batch.cells[1].rarity === 'rare');
+        const none = coalesceTileBuffSpawns([]);
+        assert.isTrue(none.count === 0 && none.rare === false);
+        assert.isTrue(coalesceTileBuffSpawns([{ lane: 0, depth: 0, rarity: 'normal' }]).rare === false);
+    });
+
+    suite.test('生成戰報用 i18n 鍵（含稀有另一把鍵），數量以字串傳入', () => {
+        const plain = tileBuffSpawnLogKey(2, false);
+        assert.isTrue(plain.key === 'ui.battle.tile_buff.spawn_log' && plain.count === '2');
+        const rare = tileBuffSpawnLogKey(1, true);
+        assert.isTrue(rare.key === 'ui.battle.tile_buff.spawn_log_rare' && rare.count === '1');
+    });
+
+    suite.test('出場過場設定：缺值或壞值退回預設，時長必須為正', () => {
+        assert.isTrue(resolveTileBuffSpawnFx(undefined).durationSec === TILE_BUFF_SPAWN_FX_DEFAULT.durationSec);
+        assert.isTrue(resolveTileBuffSpawnFx({ durationSec: -1 }).durationSec === TILE_BUFF_SPAWN_FX_DEFAULT.durationSec);
+        assert.isTrue(resolveTileBuffSpawnFx({ startScale: 0.5 }).startScale === 0.5);
+        assert.isTrue(resolveTileBuffSpawnFx({ staggerSec: NaN }).staggerSec === TILE_BUFF_SPAWN_FX_DEFAULT.staggerSec);
+    });
+
+    suite.test('出場姿態：等待中隱藏、播完回到 1 倍不透明、稀有格頂點較高', () => {
+        const fx = resolveTileBuffSpawnFx(null);
+        const waiting = tileBuffSpawnPose(-0.05, fx, false);
+        assert.isTrue(waiting.alpha === 0 && !waiting.done && waiting.scale === fx.startScale);
+        const end = tileBuffSpawnPose(fx.durationSec, fx, false);
+        assert.isTrue(end.done && Math.abs(end.scale - 1) < 1e-9 && end.alpha === 1);
+        let peakNormal = 0, peakRare = 0;
+        for (let i = 0; i <= 20; i++) {
+            const t = (fx.durationSec * i) / 20;
+            peakNormal = Math.max(peakNormal, tileBuffSpawnPose(t, fx, false).scale);
+            peakRare = Math.max(peakRare, tileBuffSpawnPose(t, fx, true).scale);
+        }
+        assert.isTrue(Math.abs(peakNormal - fx.overshootScale) < 1e-6 && peakRare > peakNormal);
+    });
+
+    suite.test('生成音效：有音檔、類別不占攻擊池、與吃到增益音不同名', () => {
+        const cue = BATTLE_AUDIO_CUE.tileBuffSpawned;
+        assert.isTrue(!!BATTLE_AUDIO_CLIP_MAP[cue]);
+        assert.isTrue(BATTLE_AUDIO_CUE_CATEGORY[cue] === 'other');
+        assert.isTrue(BATTLE_AUDIO_CLIP_MAP[cue] !== BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.buffGained]);
     });
 
     return suite;

@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-12231",
+  "requests": [
+    { "key": "ui.academy.flow.enroll.legacy_hint", "zhTW": "師承提示：{0}（Lv1）", "screen": "academy-enroll", "maxWidth": 24, "note": "入學畫面提示列；{0} 是父母留下的戰法名，多個用頓號隔開" }
+  ]
+}

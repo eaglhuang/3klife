@@ -1,0 +1,17 @@
+{
+  "id": "lobby-ranking-board-screen",
+  "version": 1,
+  "uiId": "LobbyRankingBoardPanel",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "lobby-ranking-board-main",
+  "skin": "lobby-ranking-board-screen.skin",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

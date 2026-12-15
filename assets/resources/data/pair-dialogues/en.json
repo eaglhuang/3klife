@@ -1,0 +1,5010 @@
+{
+ "version": "1.0.0",
+ "locale": "en",
+ "data": {
+  "cao-cao__cao-pi": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Pi, did the army matters go smoothly today? Don't overwork yourself.",
+     "B": "Don't worry, Father, all is settled. You should rest early instead."
+    },
+    {
+     "A": "Hmph, you're still rushing about like that. What if you bump into someone?",
+     "B": "Yes, yes, I'll slow down next time, Father. Don't laugh at me."
+    }
+   ]
+  },
+  "cao-cao__cao-zhang": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Zhang, you were out at the training yard again. Is that hand of yours healing?",
+     "B": "Don't worry, Father, it's just a scratch. Nothing compared to your endless workload."
+    },
+    {
+     "A": "Smooth talker. Save it. Lose your sword again and I'll make you pay for it.",
+     "B": "Got it, Father. Next time I'll hold onto that blade tight so you don't have to worry."
+    }
+   ]
+  },
+  "cao-cao__cao-zhi": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Zhi, hiding in the study again today?",
+     "B": "Father, I was only reading poetry, not slacking off!"
+    },
+    {
+     "A": "Hmph, less of your sweet talk. Go read some war manuals too.",
+     "B": "Alright, Father, I'll go right after I finish this poem."
+    }
+   ]
+  },
+  "cao-cao__liu-bei": {
+   "relation": "宿敵",
+   "lines": [
+    {
+     "A": "Liu Bei, running into you in the hall again. Try not to outpace me this time.",
+     "B": "Cao Cao, you flatter yourself. I waited just to see what trick you'll pull today."
+    },
+    {
+     "A": "Hmph, your slow-and-steady act hasn't fooled me. Next time I won't let you win that edge.",
+     "B": "Then we'll see whose pace holds up in the end, your rush or my steady steps."
+    }
+   ]
+  },
+  "cao-pi__cao-zhang": {
+   "relation": "兄弟",
+   "lines": [
+    {
+     "A": "Third brother, practicing swords again? Your hands must be sore.",
+     "B": "Don't laugh, big brother! Next battle, I'll charge right to the front!"
+    },
+    {
+     "A": "Please, I still remember you hacking at a pillar with that sword.",
+     "B": "The pillar was too hard, not my fault, haha!"
+    }
+   ]
+  },
+  "cao-pi__cao-zhi": {
+   "relation": "兄弟",
+   "lines": [
+    {
+     "A": "Poems won't fill your belly, so come eat.",
+     "B": "Alright, once I finish this line, I'm coming."
+    }
+   ]
+  },
+  "cao-zhang__cao-zhi": {
+   "relation": "兄弟",
+   "lines": [
+    {
+     "A": "Little brother, I already checked today's reports for you. Get some sleep.",
+     "B": "Big brother, you're always helping me. I owe you a drink this time."
+    },
+    {
+     "A": "Your brush is way too slow. Next time, let me take over the writing.",
+     "B": "Ha, your handwriting is quick and neat. I could never keep up with you."
+    }
+   ]
+  },
+  "guan-xing__guan-yu": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Dad, heading to the front again? Don't push yourself too hard.",
+     "B": "Don't worry, I know my limits. You keep training that blade, no slacking."
+    },
+    {
+     "A": "Dad, I heard you cut down another enemy general yesterday. That was awesome!",
+     "B": "Just a small matter. Get up early and train, and you'll be just as good someday."
+    }
+   ]
+  },
+  "guan-yu__liu-bei": {
+   "relation": "義兄弟",
+   "lines": [
+    {
+     "A": "Brother, I've finished today's duties. Go rest, you've earned it.",
+     "B": "Thanks, Third Brother. Knowing you've got things covered eases my mind."
+    },
+    {
+     "A": "Still studying the maps, Brother? Don't strain your eyes too much.",
+     "B": "Ha, you always know how to tease me. Come, let's grab a drink together."
+    }
+   ]
+  },
+  "guan-yu__zhang-fei": {
+   "relation": "義兄弟",
+   "lines": [
+    {
+     "A": "Third brother, planning to scare everyone with that spear again?",
+     "B": "Don't worry, big brother, I'll clear a path for you tonight!"
+    },
+    {
+     "A": "Don't just charge ahead, look back and check the brothers are following.",
+     "B": "I know, big brother, I always do. Relax!"
+    }
+   ]
+  },
+  "liu-bei__sun-shang-xiang": {
+   "relation": "夫妻",
+   "lines": [
+    {
+     "A": "My lady, you must be tired from drills. Here, have some tea.",
+     "B": "You're the one who's worn out, my lord. Your armor's soaked, go change."
+    },
+    {
+     "A": "Your archery has improved. Teach me sometime so I don't embarrass myself.",
+     "B": "Sure, but please don't aim your arrows at the wrong people again, my lord."
+    }
+   ]
+  },
+  "liu-bei__zhang-fei": {
+   "relation": "義兄弟",
+   "lines": [
+    {
+     "A": "Third brother, you ran fast today. Caught your breath yet?",
+     "B": "Don't worry, big brother, I've got this. A short run is nothing!"
+    },
+    {
+     "A": "Want a drink after this? My treat.",
+     "B": "Sure thing! Just don't spend the whole night talking and forget to drink!"
+    }
+   ]
+  },
+  "liu-bei__zhao-yun": {
+   "relation": "君臣",
+   "lines": [
+    {
+     "A": "Zilong, you worked hard today. Go rest now.",
+     "B": "My lord is too kind. Protecting you is my duty."
+    },
+    {
+     "A": "If the front needs anything, come talk to me.",
+     "B": "Yes, my lord. I'll stand ready and never slack off."
+    }
+   ]
+  },
+  "liu-bei__zhuge-liang": {
+   "relation": "君臣",
+   "lines": [
+    {
+     "A": "Zhuge Liang, is today's strategy going smoothly?",
+     "B": "Thank you for your concern, my lord. Everything is under control."
+    },
+    {
+     "A": "You work so hard, it truly pains me to see it.",
+     "B": "Serving you is my honor, my lord. Please rest as well."
+    }
+   ]
+  },
+  "ma-chao__ma-teng": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Dad, your archery got even better today, I can barely keep up.",
+     "B": "Cut the flattery, kid, and practice your spear instead of slacking off."
+    },
+    {
+     "A": "Hmph, next time I beat you, don't you dare use your age as an excuse.",
+     "B": "Sure, sure, I'll be waiting, but eat your dinner first so you don't starve."
+    }
+   ]
+  },
+  "sun-ce__sun-jian": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Dad, your blade work got even steadier today. Makes me want to grab my spear.",
+     "B": "Cheeky kid, stop teasing me and go drill your spear first."
+    },
+    {
+     "A": "Dad, take me along tomorrow. I promise I won't charge recklessly.",
+     "B": "If you dare charge recklessly, I'm tying you up back in camp. Understood?"
+    }
+   ]
+  },
+  "sun-ce__sun-quan": {
+   "relation": "兄弟",
+   "lines": [
+    {
+     "A": "Quan! You're buried in those scrolls again. Have a drink with me tonight.",
+     "B": "Brother, go handle your own business. Don't keep stealing my time."
+    },
+    {
+     "A": "Ha, you're as stiff as ever. Once this campaign ends, I'll buy you the finest wine.",
+     "B": "Fine, I promise. Now keep your voice down, everyone's looking over here."
+    }
+   ]
+  },
+  "sun-ce__sun-shao": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Dad, reading again today? Get some fresh air, okay?",
+     "B": "Hey, don't wander off. Finish your studies first."
+    },
+    {
+     "A": "Haha, you look thinner lately. Did you forget to eat again?",
+     "B": "Don't tease me. You should stop running around so much, it's risky."
+    }
+   ]
+  },
+  "sun-jian__sun-quan": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Quan, your drills today were solid. Your grip's steadier now.",
+     "B": "Thanks, Father, but I've still got a long way to go. I'll train more tomorrow."
+    },
+    {
+     "A": "Don't just focus on the troops. Remember to eat lunch, or you'll go hungry again.",
+     "B": "I know, Father. And you shouldn't stare at your blade all day either. Rest early."
+    }
+   ]
+  },
+  "xiao-qiao__zhou-yu": {
+   "relation": "夫妻",
+   "lines": [
+    {
+     "A": "You stayed at camp so late again, dear. Dinner's gone cold.",
+     "B": "Sorry, my love. I'll eat now, don't wait up for me next time."
+    },
+    {
+     "A": "When you're back, I'll make you some warm tea and rub your shoulders.",
+     "B": "With you by my side, every bit of exhaustion feels worth it."
+    }
+   ]
+  },
+  "yuan-shang__yuan-shao": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Father, you're looking at the maps again? I've organized them for you.",
+     "B": "Hmph, you always slack off. Hurry up and bring me the supply list."
+    },
+    {
+     "A": "Stop nagging me, I'm here now. Have you eaten dinner yet?",
+     "B": "Not yet. Wait for me to eat with you, and tell me what's been going on."
+    }
+   ]
+  },
+  "yuan-shang__yuan-tan": {
+   "relation": "兄弟",
+   "lines": [
+    {
+     "A": "Brother, Dad lectured you again today, didn't he? Don't take it too hard.",
+     "B": "Hmph, I don't care. Stop acting so kind over there."
+    },
+    {
+     "A": "Seriously though, want to grab a drink later? My treat.",
+     "B": "Sure, just don't lose so badly this time."
+    }
+   ]
+  },
+  "yuan-shao__yuan-tan": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Tan, still practicing swordplay? Don't overdo it, get some rest.",
+     "B": "Don't worry, Father, I know my limits. I won't push too hard."
+    },
+    {
+     "A": "Hmph, however fancy your sword work gets, think about the real matters too.",
+     "B": "I know, Father. Once this busy spell passes, I'll gladly seek your advice."
+    }
+   ]
+  },
+  "zhang-bao__zhang-fei": {
+   "relation": "父子",
+   "lines": [
+    {
+     "A": "Dad, did my blade work look good today?",
+     "B": "Hmph, your wrist is still too soft. Practice twenty more times."
+    },
+    {
+     "A": "Got it, next time I'll charge at the front to show you!",
+     "B": "Less talk, boy. Keep your own neck safe first."
+    }
+   ]
+  },
+  "zhao-yun__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Strategist, your battle formation today truly impressed me.",
+     "B": "Too kind, Zilong. Without your front line holding, my plans would go nowhere."
+    },
+    {
+     "A": "You always give credit away. Watch out, I might steal your glory one day.",
+     "B": "Then I'd better have tea ready for when you come to claim it."
+    }
+   ]
+  },
+  "cao-cao__cao-hong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-lian, did you count all the supplies today?",
+     "B": "Don't worry, Chancellor, not a single cart is missing."
+    },
+    {
+     "A": "That horse of yours ran really fast. Lend it to me sometime.",
+     "B": "You can borrow it, but don't drink all my good wine first."
+    }
+   ]
+  },
+  "cao-cao__cao-ren": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ziren, did you finish all the army paperwork today?",
+     "B": "Almost. I've kept an eye on the supply route the lord asked for. Don't worry."
+    },
+    {
+     "A": "Your blade work is getting sharper. Want to spar sometime?",
+     "B": "Ha, if the Chancellor wants a match, I'd better put my armor on first."
+    }
+   ]
+  },
+  "cao-cao__cheng-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongde, the supply count looks good today.",
+     "B": "Too kind, my lord. You set the pace first."
+    },
+    {
+     "A": "Your abacus is faster than mine again, isn't it?",
+     "B": "Not at all. You see much farther than I do."
+    }
+   ]
+  },
+  "cao-cao__deng-ai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Deng Ai, you dragged today's drills to the very end again. Keep your pace up.",
+     "B": "Don't worry, Chancellor, I planned this step. Going slow keeps me steady."
+    },
+    {
+     "A": "Ha, that steadiness of yours almost looks like you're stealing my spotlight.",
+     "B": "Not at all, we're both in Wei. I'm just holding down my own stretch of the line."
+    }
+   ]
+  },
+  "cao-cao__dong-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your tongue cuts sharper than my blade. No wonder everyone fears you.",
+     "B": "Without your blade clearing the road first, my tongue would just be wasted breath."
+    }
+   ]
+  },
+  "cao-cao__guan-yu": {
+   "relation": "對手",
+   "lines": [
+    {
+     "A": "Busy hall today. Came to join the fun?",
+     "B": "Just checking whether your pace is still getting disrupted by me."
+    },
+    {
+     "A": "Your blade was quick in that last fight.",
+     "B": "Quick, sure, but I didn't let you gain an inch."
+    }
+   ]
+  },
+  "cao-cao__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Fengxiao, you beat me to it again this time.",
+     "B": "You flatter me, Chancellor. Your setup was the clever part."
+    },
+    {
+     "A": "Your tongue cuts sharper than my blade.",
+     "B": "Then keep the blade sheathed, and my tongue can rest."
+    }
+   ]
+  },
+  "cao-cao__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your support rhythm is steadier than my own troops.",
+     "B": "You charge ahead, I'll keep the rear secure for you."
+    }
+   ]
+  },
+  "cao-cao__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You always make things sound easy, and I always end up with less to worry about.",
+     "B": "Likewise, Chancellor. You charge ahead, so I'll keep the road paved behind you."
+    }
+   ]
+  },
+  "cao-cao__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your swordwork is getting sharper. Who taught you?",
+     "B": "You did, really. You made me study every army manual."
+    }
+   ]
+  },
+  "cao-cao__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ziyang, you threw out three clever plans at the council today. Not giving anyone a moment to breathe.",
+     "B": "You flatter me, Chancellor. I just keep pace with you, so my mind moves quick too."
+    },
+    {
+     "A": "Ha, no modesty needed. When we fight later, keep the supply lines tight for me.",
+     "B": "Leave the grain to me. You just charge ahead."
+    }
+   ]
+  },
+  "cao-cao__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, you sound as cautious as your father.",
+     "B": "If Lord Cao finds me slow, I'll speed up next time."
+    }
+   ]
+  },
+  "cao-cao__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongda, dozing off again?",
+     "B": "Just resting up, my lord, so I can clean up after you later."
+    },
+    {
+     "A": "Hmph, your tongue is quicker than anyone's.",
+     "B": "Same to you, my lord. Your presence alone makes everyone jump."
+    }
+   ]
+  },
+  "cao-cao__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, I wasn't up late, just had an extra cup of tea.",
+     "B": "Good. Tomorrow's deployments need you keeping an eye on them for me."
+    }
+   ]
+  },
+  "cao-cao__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongda, you kept the pace just right in today's council again.",
+     "B": "You flatter me, my lord. Your plan was sound; I just filled in a few gaps."
+    },
+    {
+     "A": "Ha, you're always so modest. Someday you'll have to plan my steps too.",
+     "B": "Then give me some time, my lord. I'll sort out the supply ledgers first."
+    }
+   ]
+  },
+  "cao-cao__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenruo, you kept the army's paperwork in order again today.",
+     "B": "If you sent the files sooner, I wouldn't be up till midnight, Mengde."
+    },
+    {
+     "A": "Ha, your tongue is as sharp as ever.",
+     "B": "Same to you. You always promise to dine together, then I end up paying."
+    }
+   ]
+  },
+  "cao-cao__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenyuan, you beat me to the drill grounds again today?",
+     "B": "You're joking, my lord. You set the pace, I just followed."
+    },
+    {
+     "A": "Ha, your tongue's as sharp as your blade.",
+     "B": "Then you'd better let me practice more often."
+    }
+   ]
+  },
+  "cao-cao__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, don't get cocky. Next time I'll see through your plan first.",
+     "B": "Then I'd better get the tea ready for your next challenge."
+    }
+   ]
+  },
+  "cao-hong__cao-pi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, I was up all night on army matters, that's all.",
+     "B": "Sure, next time I'll write it down and see if you dare slack off."
+    }
+   ]
+  },
+  "cao-hong__cao-ren": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-xiao, your sword shines so bright. Who are you planning to cut down?",
+     "B": "Ha, just saving it to cover you when the arrows fly. Don't get too proud."
+    },
+    {
+     "A": "We're both in Wei's camp, so let's not fight over credit today.",
+     "B": "Fight over credit? I'm just worried you'll charge in too fast again and leave me cleaning up."
+    }
+   ]
+  },
+  "cao-hong__cao-zhang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, your voice carries across the whole hall. Watch out or the Chancellor will make you write rules.",
+     "B": "Loud is good. Keeps everyone aware of how impressive I am."
+    }
+   ]
+  },
+  "cao-hong__cao-zhi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Show me when it's done, don't put it off again.",
+     "B": "Fine, you'll be the first to read it, I promise it rhymes."
+    }
+   ]
+  },
+  "cao-hong__cheng-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Cheng, still busy stargazing today?",
+     "B": "Cao, how many times have you polished that sword?"
+    },
+    {
+     "A": "We're both in Wei, lighten up a little.",
+     "B": "Lighten up? I'm planning how to cover you in battle."
+    }
+   ]
+  },
+  "cao-hong__deng-ai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Deng, you beat me at the war map again. Nice work.",
+     "B": "Too kind, General Cao. Your swordsmanship still impresses me."
+    },
+    {
+     "A": "Ha, let's spar next time and see who gets pushed back first.",
+     "B": "Deal, but I won't go easy on you, so keep that sword quick."
+    }
+   ]
+  },
+  "cao-hong__dong-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Dong, still poring over your scrolls? Careful, you'll wear out your eyes.",
+     "B": "General Cao, you're as blunt as ever. Maybe someday you'll try thinking first."
+    },
+    {
+     "A": "Ha, my sword's worth more than your brush any day. Come train outside the walls sometime?",
+     "B": "Sure, just don't turn me into your practice target again."
+    }
+   ]
+  },
+  "cao-hong__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Advisor Guo, scheming again? What's the plan?",
+     "B": "Easy, General Cao. I'm working out how to spare you some running."
+    },
+    {
+     "A": "Don't try that on me. You said the same thing last time.",
+     "B": "And it worked, General. You just didn't notice."
+    }
+   ]
+  },
+  "cao-hong__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Hua, reading documents again? Mind your eyes.",
+     "B": "General Cao, swinging that sword around? Don't wear out the floor."
+    },
+    {
+     "A": "Ha, my sword's a treasure, tougher than your pile of scrolls.",
+     "B": "Tough or not, go eat already before you lose track of time."
+    }
+   ]
+  },
+  "cao-hong__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Jia, what schemes are you brewing now? Leave me out of it.",
+     "B": "You worry too much, General. I'm just planning a way out for us all."
+    },
+    {
+     "A": "Your escape routes make me more nervous than the battlefield does.",
+     "B": "With you swinging that blade up front, I can relax back here and plan."
+    }
+   ]
+  },
+  "cao-hong__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Li Dian, you took first place in drills again today, didn't you?",
+     "B": "Not at all, Cao Hong, your whip hit me first."
+    },
+    {
+     "A": "Ha, next time I'll beat you, so don't get too smug.",
+     "B": "Sure, I'll wait for you to catch up. Just sharpen your sword first."
+    }
+   ]
+  },
+  "cao-hong__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ziyang, you sorted the grain numbers again. Thanks, really.",
+     "B": "No need to thank me, Ziliang. Your blade did the heavy lifting."
+    },
+    {
+     "A": "Next campaign, don't hide the good wine from me again.",
+     "B": "Hide it? I'm saving it for the victory feast, so be patient."
+    }
+   ]
+  },
+  "cao-hong__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, busy with army work again? Don't overdo it.",
+     "B": "Thanks, General Cao. Your sword looks sharp these days, though."
+    },
+    {
+     "A": "Ha! This blade's my treasure, so hands off!",
+     "B": "Save your strength for the battlefield, then. Don't wear yourself out."
+    }
+   ]
+  },
+  "cao-hong__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, reading again? Watch your eyes.",
+     "B": "General Cao, you sweat in the training yard. Same difference."
+    },
+    {
+     "A": "Ha, I could never match your scheming. Impressive.",
+     "B": "Your fighting spirit is what I envy. We balance each other."
+    }
+   ]
+  },
+  "cao-hong__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, been called to council again? Hard day, huh.",
+     "B": "Same to you, Cao. Charging into battle all day, don't wear yourself out."
+    },
+    {
+     "A": "Ha, you look like you just walked off a battlefield. Time for a drink.",
+     "B": "Sure, another day. And don't use that sword as your wine cup this time."
+    }
+   ]
+  },
+  "cao-hong__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun, staring at the map in the tent again?",
+     "B": "Cao, your blade may be fast, but plan your route first."
+    },
+    {
+     "A": "Ha, you sound just like our strategist. I give up.",
+     "B": "Same to you. Don't rush ahead when you grab the vanguard."
+    }
+   ]
+  },
+  "cao-hong__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, since when did your tongue get this sharp?",
+     "B": "I learned from you. Someone always grabs all the credit."
+    }
+   ]
+  },
+  "cao-hong__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhang Liao, you've polished that blade again, haven't you?",
+     "B": "General Cao Hong, keep that sword sharp too, you'll need it in the charge."
+    },
+    {
+     "A": "Don't just train all day. Head back for dinner before you starve again.",
+     "B": "Ha, who was it who ate the most last time and grabbed the soup first?"
+    }
+   ]
+  },
+  "cao-hong__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You always say that. Next time, remember to share half.",
+     "B": "Fine, fine, we'll eat together next time. I'll buy the drinks."
+    }
+   ]
+  },
+  "cao-pi__cao-ren": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-Xiao, you were out front again at drill today.",
+     "B": "Not really, your orders came through so quickly."
+    },
+    {
+     "A": "Don't just drill all day, come have some tea later.",
+     "B": "Sure, as long as you don't bury me in paperwork again."
+    }
+   ]
+  },
+  "cao-pi__cheng-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hmph, your tongue is quicker than your battle record.",
+     "B": "If the heir gives me a compliment, my silver tongue wasn't wasted."
+    }
+   ]
+  },
+  "cao-pi__deng-ai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Then I'll prepare a couple of good jugs of wine to thank you tonight.",
+     "B": "Deal. Just don't bring that watered-down stuff you always pass off on me."
+    }
+   ]
+  },
+  "cao-pi__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Fengxiao, wandering the hall again? Calculating who'll lose?",
+     "B": "You worry too much, Zihuan. I'm just checking whose wine is best."
+    },
+    {
+     "A": "When will you finally tell me more about those plans of yours?",
+     "B": "When you stop frowning like that. Trust me, it'll be worth the wait."
+    }
+   ]
+  },
+  "cao-pi__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hua, you're handling the supplies again? Thanks for the hard work.",
+     "B": "You're too kind, my lord. Just doing my part. Don't overwork yourself."
+    },
+    {
+     "A": "Your paperwork's sharp. Teach me a trick or two sometime.",
+     "B": "Ha, I'm no master. If you want to learn, I'm happy to help."
+    }
+   ]
+  },
+  "cao-pi__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You say that like it's nothing, but I know you calculated every single step.",
+     "B": "Caught me again! Next time I'll leave one step out and spare your pride."
+    }
+   ]
+  },
+  "cao-pi__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Li, you're here early for today's drills too.",
+     "B": "You flatter me, my lord. I wouldn't dare arrive after you."
+    },
+    {
+     "A": "That blade strike last time was gorgeous. Had me staring.",
+     "B": "Ha, it was your formation that made it work. I just followed."
+    }
+   ]
+  },
+  "cao-pi__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, you're still as sharp-tongued as ever.",
+     "B": "Same to you. Less talking, more reports, please."
+    }
+   ]
+  },
+  "cao-pi__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You always handle things so steadily, no wonder Father trusts you with everything.",
+     "B": "Oh please, you've kept the army's discipline in fine shape too. We're even."
+    }
+   ]
+  },
+  "cao-pi__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongda, you dozed off again during today's briefing, didn't you?",
+     "B": "You're joking, my lord. I was only resting my eyes. My ears were wide awake."
+    },
+    {
+     "A": "Hmph, you always say that. Next time, I'll be the one watching you.",
+     "B": "Then I'd better stay sharp, so you don't catch me slipping."
+    }
+   ]
+  },
+  "cao-pi__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-shang, did you read today's army report? Don't just bury yourself in books.",
+     "B": "I did, and your supply-route plan is impressive. I'll admit it."
+    },
+    {
+     "A": "Hmph, don't flatter me. Prove it when you can share my load.",
+     "B": "Fine, fine. Next time I'll sort the scrolls first so you have nothing to nitpick."
+    }
+   ]
+  },
+  "cao-pi__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Xun, another sharp plan at today's council. Impressive.",
+     "B": "Oh, it's only useful because you were willing to listen, my lord."
+    },
+    {
+     "A": "Ha, no need for modesty. Think up a few more for next time.",
+     "B": "Very well. Then keep an eye on the grain supply first, my lord."
+    }
+   ]
+  },
+  "cao-pi__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenruo, where were you running off to today?",
+     "B": "The Chancellor's office is buried in papers, so I'm helping sort them."
+    },
+    {
+     "A": "Your brain is something else. You should lend me half of it.",
+     "B": "If you'd explained things earlier, I wouldn't have to run around so much."
+    }
+   ]
+  },
+  "cao-pi__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you beat my men again at the drill ground. Go easy on them, will you?",
+     "B": "You're joking, my lord. They just didn't train hard enough. I didn't hold back at all."
+    },
+    {
+     "A": "Ha, you're as stubborn as ever. Come drink with me next time, my treat.",
+     "B": "Sure, once you've got the wine ready, I'll come collect."
+    }
+   ]
+  },
+  "cao-pi__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Don't just stare at those reports. Eat something, or you'll run out of steam.",
+     "B": "Don't worry, once I finish this batch I'll go grab a snack."
+    }
+   ]
+  },
+  "cao-ren__cao-zhang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, save that strength for the battlefield before you break the doorframe.",
+     "B": "Don't worry, the doorframe's not as stubborn as your mouth, I'm careful."
+    }
+   ]
+  },
+  "cao-ren__cheng-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Think we've got enough grain in the city today?",
+     "B": "We do. Just don't drive your troops too hard again."
+    }
+   ]
+  },
+  "cao-ren__deng-ai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "I heard your new drill method works well. Mind teaching me sometime?",
+     "B": "Sure, but you've got to help me get through this pile of scrolls first."
+    }
+   ]
+  },
+  "cao-ren__dong-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Busy scheming again, Dong? Your plans never stop.",
+     "B": "You hold the front, General, so I'll watch the back."
+    },
+    {
+     "A": "Your clever tricks always make me nervous for you.",
+     "B": "Relax, with you up front, I can afford to think boldly."
+    }
+   ]
+  },
+  "cao-ren__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hmph, your schemes always pop up out of nowhere. Still useful, I'll admit.",
+     "B": "Ha, thanks for the praise. Next time I'll buy you a drink."
+    }
+   ]
+  },
+  "cao-ren__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, your tongue is still as sharp. I'll buy you a drink later to make up for it.",
+     "B": "Deal, then. You pick the place, I'll just bring my appetite."
+    }
+   ]
+  },
+  "cao-ren__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenhe, reading again? That last scheme of yours really impressed me.",
+     "B": "General Zixiao flatters me. Just some side tricks, nothing like your city defense."
+    },
+    {
+     "A": "Ha, stop being modest. Next time there's a tough battle, I'll need your ideas.",
+     "B": "Fine, as long as you don't charge ahead again and leave me cleaning up."
+    }
+   ]
+  },
+  "cao-ren__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Alright, let's grab the last hot soup from the mess hall together.",
+     "B": "Sure, loser buys the wine this time, and no sneaking out of it."
+    }
+   ]
+  },
+  "cao-ren__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Next time don't bring a pile of scrolls to the meeting, I'm a soldier.",
+     "B": "Ha, then read a bit more yourself, so I don't have to explain everything."
+    }
+   ]
+  },
+  "cao-ren__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ziyuan, you were late for drills again, weren't you?",
+     "B": "Don't blame me, Brother Zixiao. I was checking the blades in the armory."
+    },
+    {
+     "A": "Ha, good blades still need someone to wield them. I trust your eye.",
+     "B": "Then next time you can check the formations, and we'll split the work."
+    }
+   ]
+  },
+  "cao-ren__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, don't flatter me, I just muscle through it.",
+     "B": "Well, someone has to keep your supplies counted, right?"
+    }
+   ]
+  },
+  "cao-ren__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Bet you polished your armor again.",
+     "B": "Look who's talking, you strut like you're going to a banquet."
+    }
+   ]
+  },
+  "cao-ren__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Xun, off to another strategy meeting again?",
+     "B": "Yes, and you're walking in covered in dust, General Cao."
+    },
+    {
+     "A": "Planning another clever trick? Don't leave us generals lost.",
+     "B": "Relax, I'll only give the ideas. Charging in is all yours."
+    }
+   ]
+  },
+  "cao-ren__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your plan was solid. The Chancellor will be pleased.",
+     "B": "Thanks, but you held the front line, so I could focus on the numbers."
+    }
+   ]
+  },
+  "cao-ren__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Want to spar at the training ground later? Your blade got nothing on mine last time.",
+     "B": "Sure, but I won't go easy on you this time. Bring some wine, we'll toast after."
+    }
+   ]
+  },
+  "cao-ren__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Don't keep us waiting next time, everyone's counting on you.",
+     "B": "Alright, alright, I'll buy you a drink to make it up to you."
+    }
+   ]
+  },
+  "cao-zhang__cheng-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Chengyu, still buried in army work today?",
+     "B": "Yeah, and you're no better, Cao, always running around with that sword."
+    },
+    {
+     "A": "Ha, your scheming is beyond me. Teach me sometime.",
+     "B": "And your strength is beyond me. We each have our own strengths."
+    }
+   ]
+  },
+  "cao-zhang__deng-ai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Deng Ai, training again? Don't overwork yourself.",
+     "B": "Same to you, General. Your sword looks freshly sharpened."
+    },
+    {
+     "A": "Let's grab a drink next time. My treat.",
+     "B": "Sure, once you've finished this campaign first."
+    }
+   ]
+  },
+  "cao-zhang__dong-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Dong, reading again? Careful, you'll ruin your eyes.",
+     "B": "General Cao, I'm just figuring out how to save your blade some work."
+    },
+    {
+     "A": "Ha, save work? I'm not slacking on my strategy, I'll jump in when you strike.",
+     "B": "Relax, while you charge the front, I'll have the supplies sorted out behind you."
+    }
+   ]
+  },
+  "cao-zhang__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Advisor Guo, reading again instead of training?",
+     "B": "Not slacking, just recharging. You only ever charge headlong."
+    },
+    {
+     "A": "Next time, tell me your plan before you spring it.",
+     "B": "Then you'd rush in first. I'm not that brave."
+    }
+   ]
+  },
+  "cao-zhang__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hua, still buried in reports? Don't go blind on me.",
+     "B": "General Cao, polishing that sword again? Who are you gonna chop?"
+    },
+    {
+     "A": "Just firewood, no people. Your scrolls are tougher than my blade.",
+     "B": "Then save some strength, or you'll blame me for copying your work again."
+    }
+   ]
+  },
+  "cao-zhang__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Mr. Jia, where are you hiding to slack off today?",
+     "B": "Ha, General Cao, I'm thinking hard. Your sword can't help with that."
+    },
+    {
+     "A": "Stop being mysterious. You've already planned the battle, haven't you?",
+     "B": "Sort of, but you'll still have to charge in. I just give the ideas."
+    }
+   ]
+  },
+  "cao-zhang__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Li Dian, you lost to me again in sword practice, didn't you?",
+     "B": "Don't flatter yourself, General. You're swinging too hard, you'll break your blade."
+    },
+    {
+     "A": "Ha, that's just my strength! Want to grab a drink later?",
+     "B": "Sure, this round's on me. Just don't dodge the bill again."
+    }
+   ]
+  },
+  "cao-zhang__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Liu Ye, got called into another council by the Chancellor today?",
+     "B": "Yeah, and you look like you just came off the training grounds, General Cao."
+    },
+    {
+     "A": "I heard about that scheme of yours. Pretty sneaky.",
+     "B": "Ha, we're on the same side, so who cares, as long as we win."
+    }
+   ]
+  },
+  "cao-zhang__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, I bet they piled the military reports on you again today.",
+     "B": "Same to you. And please don't use that sword as a clothes rack."
+    },
+    {
+     "A": "Ha, next battle I'll take an arrow for you, and you buy the wine.",
+     "B": "Deal, but don't charge to the front again and make me run until my legs give out."
+    }
+   ]
+  },
+  "cao-zhang__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Still buried in books, Sima? Careful, you'll strain your eyes.",
+     "B": "General Cao, always worrying. I'm just planning our next move."
+    },
+    {
+     "A": "Ha, you do the thinking, I'll handle the charging. Leave the rest to you.",
+     "B": "Fine, then charge faster, and don't scatter the formation again."
+    }
+   ]
+  },
+  "cao-zhang__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Sima, still staring at those maps? Take a break.",
+     "B": "Cao, you're one to talk. Don't just train all day, eat something."
+    },
+    {
+     "A": "Ha, my blade is way trickier to handle than your abacus.",
+     "B": "Of course it is. But when you finally hit the field, don't expect me to clean up your mess."
+    }
+   ]
+  },
+  "cao-zhang__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Xun, what schemes are you cooking up today?",
+     "B": "Leave the plotting to me. You just charge in first."
+    },
+    {
+     "A": "Your head spins faster than my sword does.",
+     "B": "That's because your sword always gets there before my mouth does."
+    }
+   ]
+  },
+  "cao-zhang__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha! My sword only cuts enemies, not your writing. Relax.",
+     "B": "Deal, then. When we really fight, I'll need that sword to clear the way for me."
+    }
+   ]
+  },
+  "cao-zhang__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhang Liao, are you sharpening that blade again? It'll wear down to nothing.",
+     "B": "Your sword's not bad either, Cao Zhang. Where'd you go hunting today?"
+    },
+    {
+     "A": "Ha, that's training. You're just swinging your sword like a club.",
+     "B": "Don't get cocky. One day I'll beat you even without a weapon, and you'll see."
+    }
+   ]
+  },
+  "cao-zhang__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhong Hui, you're first in again today?",
+     "B": "Brother Cao, you were only one step behind me."
+    },
+    {
+     "A": "Your paperwork is pretty thorough, you know.",
+     "B": "Likewise. Your troops moved fast too."
+    }
+   ]
+  },
+  "cao-zhi__cheng-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Still buried in reports, Lord Cheng? Don't strain your eyes.",
+     "B": "Cao Zhi, you should thank me. I kept your poems from being mocked."
+    },
+    {
+     "A": "Ha! Then make sure your handwriting is neat next time, or I won't copy for you.",
+     "B": "Fine, fine, I'll buy you a drink someday as thanks."
+    }
+   ]
+  },
+  "cao-zhi__deng-ai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Fine, let's train at the field next time instead of sitting in camp.",
+     "B": "Deal. You carry the banner, I'll lead the way, no one escapes."
+    }
+   ]
+  },
+  "cao-zhi__dong-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "When your poem's finished, read it to me first.",
+     "B": "Sure, but you'd better cover for me if the Chancellor asks."
+    }
+   ]
+  },
+  "cao-zhi__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, then I'll buy you a drink next time as an apology. Deal?",
+     "B": "Sure, just don't pass out on your desk like last time."
+    }
+   ]
+  },
+  "cao-zhi__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey, did you finish sorting today's documents? My pile's towering.",
+     "B": "Already on your desk. And try not to spill ink on them this time."
+    },
+    {
+     "A": "Ha, you read my new poem, right? Better than the last one, yes?",
+     "B": "Some progress, sure. But you still wander around your sentences. Just say it straight."
+    }
+   ]
+  },
+  "cao-zhi__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Wenhe, your mind works faster than mine. I can never keep up.",
+     "B": "Ha, you're overthinking it, Zhi. I was just speaking off the cuff."
+    }
+   ]
+  },
+  "cao-zhi__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Li, you're here before everyone again. So diligent.",
+     "B": "Zhi, you're one to talk. Finished your poem and still found time to come by?"
+    },
+    {
+     "A": "Ha, my poem's still missing a line. I'll ask you to review it once I get it.",
+     "B": "Sure, just don't make me wait till sunset for the final draft."
+    }
+   ]
+  },
+  "cao-zhi__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Once you're done, I'll buy you a cup of tea. Don't overdo it.",
+     "B": "Sure, meet me in the study, and check this memorial for me too."
+    }
+   ]
+  },
+  "cao-zhi__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-yuan, got called in for questioning again today. You doing alright?",
+     "B": "Fine. You're the one everyone's praising these days, though."
+    },
+    {
+     "A": "Ha, once your brush starts moving, nobody dares say a word.",
+     "B": "Likewise. You handled that army report cleanly, I'll admit."
+    }
+   ]
+  },
+  "cao-zhi__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, then next time I'll proofread yours for typos.",
+     "B": "Fine, as long as you don't challenge me to another poem race."
+    }
+   ]
+  },
+  "cao-zhi__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zishang, you dozed off during the war council again, didn't you?",
+     "B": "No way! I was just resting my eyes and thinking up verses."
+    }
+   ]
+  },
+  "cao-zhi__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Then read me the new poem first, I'll help pick out the flaws.",
+     "B": "Sure, but I've seen your nitpicking skills, so go easy on me."
+    }
+   ]
+  },
+  "cao-zhi__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenruo, you're early again today. Impressive.",
+     "B": "Zijian, don't talk. Who was up writing poems till dawn?"
+    },
+    {
+     "A": "Ha, you caught me. I'll buy you a drink as an apology.",
+     "B": "Then it's a promise. Don't drag it out until next year."
+    }
+   ]
+  },
+  "cao-zhi__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, rushing off again? Where's the battle this time?",
+     "B": "Save your jokes. Did you finish that poem yet? Don't keep me waiting."
+    },
+    {
+     "A": "Ha, it'll reach your place soon, and I promise it's more fun than your war manuals.",
+     "B": "Deal, then. Don't forget like last time, I'm really looking forward to it."
+    }
+   ]
+  },
+  "cao-zhi__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Still buried in reports? Don't wear yourself out. Come on, let's grab some tea.",
+     "B": "Let me finish this one first. Go ahead, I'll catch up."
+    }
+   ]
+  },
+  "cheng-yu__deng-ai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Still drilling the troops this late, Deng?",
+     "B": "Same to you, Cheng. I've still got the grain ledger to check."
+    },
+    {
+     "A": "Ha, don't forget to eat something before you crash.",
+     "B": "Relax, I'd rather not become your next example in a lecture."
+    }
+   ]
+  },
+  "cheng-yu__dong-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Dong, you explained my plan at the council even clearer than I could.",
+     "B": "Ha, you flatter me. Your idea was solid already, I just repeated it."
+    },
+    {
+     "A": "You always pass the credit to others, you know that?",
+     "B": "Then next time you explain it, and let me take a break."
+    }
+   ]
+  },
+  "cheng-yu__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Fengxiao, dozing off again? The lord is waiting for your plan.",
+     "B": "Relax, Zhongde, I'm thinking. Good schemes need a late night."
+    },
+    {
+     "A": "Your ideas keep popping up out of nowhere. I can hardly keep up.",
+     "B": "Then drink a little more wine. Your mind speeds up on its own."
+    }
+   ]
+  },
+  "cheng-yu__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You were late to the council again, Hua.",
+     "B": "Ha, Cheng, you never change. Save me a seat, will you?"
+    },
+    {
+     "A": "Stop piling your papers on my desk. I don't have that much time.",
+     "B": "Fine, fine, I owe you a drink. Let's share one soon."
+    }
+   ]
+  },
+  "cheng-yu__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Wenhe, skipping work again?",
+     "B": "Zhongde, I'm thinking hard. Stop eyeing my tea."
+    },
+    {
+     "A": "Your schemes are always so mysterious. When will you share?",
+     "B": "When the time's right, I'll tell you. Relax, have some tea first."
+    }
+   ]
+  },
+  "cheng-yu__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Li, you're on patrol duty again today? Hard work.",
+     "B": "Ha, Lord Cheng, you're busy too. Just back from the granary?"
+    },
+    {
+     "A": "Did you switch to a new sword lately? Looks like it handles well.",
+     "B": "Sharp eye, Lord Cheng. When I've got time, I'll sharpen that blade for you."
+    }
+   ]
+  },
+  "cheng-yu__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "I saw through your scheme, so don't hide so deep next time.",
+     "B": "Ha, if I hid any shallower, would you still be chatting with me?"
+    }
+   ]
+  },
+  "cheng-yu__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, did you finish all the army paperwork today?",
+     "B": "Almost. The rest can wait till morning, Cheng."
+    },
+    {
+     "A": "You got new armor again, looks sharp.",
+     "B": "Ha, thanks. Your eye for style must be rubbing off."
+    }
+   ]
+  },
+  "cheng-yu__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ah, Zhongda, still poring over those war manuals? Mind your eyes.",
+     "B": "You jest, Master Cheng. I'm just thinking a few steps ahead for our lord."
+    },
+    {
+     "A": "You and your calculations. Can you guess how many bowls I'll eat today?",
+     "B": "Not necessarily, but you did finish two bowls of porridge this morning."
+    }
+   ]
+  },
+  "cheng-yu__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, I'm not that free. But you, how many plans have you cooked up?",
+     "B": "Relax, by the time you ask, I'll already have three ready for you."
+    }
+   ]
+  },
+  "cheng-yu__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You plan and I handle supplies, we make a good pair.",
+     "B": "True, with your schemes behind me, I can push ahead with confidence."
+    }
+   ]
+  },
+  "cheng-yu__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Wenruo, still busy plotting for the lord?",
+     "B": "Zhongde, tone down those clever schemes. I'm the one who has to clean them up."
+    },
+    {
+     "A": "Ha, your tongue is as sharp as ever. You owe me a drink tonight.",
+     "B": "Sure, but fair warning, don't try to get me drunk again this time."
+    }
+   ]
+  },
+  "cheng-yu__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you're early again. Trying to steal my seat?",
+     "B": "Master Cheng, you plan so much you probably count steps before walking."
+    },
+    {
+     "A": "Ha, that mouth of yours will trip you up one day.",
+     "B": "Then I'll wait for that day and be there to help you up."
+    }
+   ]
+  },
+  "cheng-yu__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Reading again, Zhong Hui? Mind your eyes.",
+     "B": "Ha, Master Cheng, reading keeps my eyes sharp."
+    },
+    {
+     "A": "Heard your new strategy paper impressed the Chancellor.",
+     "B": "Hardly. Advise me instead of flattering me, will you?"
+    }
+   ]
+  },
+  "deng-ai__dong-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Dong, you held up that grain shipment again, didn't you?",
+     "B": "Easy, General Deng, I just double-checked the ledger for you."
+    },
+    {
+     "A": "Next time before we march, come find me and check the route.",
+     "B": "Sure, but don't complain about my nagging when you rush ahead."
+    }
+   ]
+  },
+  "deng-ai__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Guo Jia, slacking again? Your sword's getting rusty.",
+     "B": "Ha, I'm just saving my strength for when you charge in."
+    },
+    {
+     "A": "Those plans last night, you always read people so well.",
+     "B": "Oh please, your blade caught them completely off guard. Now that was satisfying."
+    }
+   ]
+  },
+  "deng-ai__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hua, you got here earlier than me again today.",
+     "B": "Too kind, General Deng. Your battle reports keep you busier."
+    },
+    {
+     "A": "Drinks next time? My treat, so don't refuse again.",
+     "B": "Sure, but don't make me sit through another battle story."
+    }
+   ]
+  },
+  "deng-ai__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "What are you scheming now, Jia Xu? Look at that face.",
+     "B": "Scheming? I was just thinking about bringing more wine tonight."
+    },
+    {
+     "A": "That wine of yours knocked me flat last time.",
+     "B": "Ha, your tolerance is just weak. Not my fault."
+    }
+   ]
+  },
+  "deng-ai__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Li, practicing swords again? Don't crack the floor.",
+     "B": "Very funny, General Deng. My blade's steadier than your edge."
+    },
+    {
+     "A": "The lord's hosting a feast tonight. Don't drink yourself silly.",
+     "B": "Relax, I'll stop at half a cup. You're the one staring at the dancers."
+    }
+   ]
+  },
+  "deng-ai__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Liu, buried in scrolls again? Don't turn into a bookworm.",
+     "B": "Says the man whose blade tricks confuse me more than my plans do."
+    },
+    {
+     "A": "Fine, next time you plot, I'll pick you a sharp blade.",
+     "B": "Deal. Just don't complain when my ideas pile up."
+    }
+   ]
+  },
+  "deng-ai__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, your armor's shining today. Where are you showing it off?",
+     "B": "Save the small talk, Deng. That blade of yours needs sharpening before you embarrass yourself."
+    },
+    {
+     "A": "Ha, my edge is plenty sharp. Watch me prove it later.",
+     "B": "Fine, stop talking and start swinging. I'll be waiting to see it."
+    }
+   ]
+  },
+  "deng-ai__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Sima, burning the midnight oil again?",
+     "B": "Deng, you hear everything. Don't bill me for the lamp oil."
+    },
+    {
+     "A": "Next campaign, I'll save you a seat. Be on time.",
+     "B": "Sure, just don't make me wait until the sun's up."
+    }
+   ]
+  },
+  "deng-ai__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Sima, you were late to the strategy meeting again, weren't you?",
+     "B": "Ha, I got caught chatting with some old soldiers on the way. You know how it is."
+    },
+    {
+     "A": "Next time don't make me cover for you with those long-winded officials.",
+     "B": "Relax, I'll bring wine next time and you can have a share!"
+    }
+   ]
+  },
+  "deng-ai__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Xun, you polished my report again at the council. Impressive, I must say.",
+     "B": "Easy, General Deng. Your draft was too blunt, so I just added a little tact."
+    },
+    {
+     "A": "Hmph, touch my words again and I'll take my blade to you for a debate.",
+     "B": "Deal, then. Once you return from the campaign, I'll buy you a drink as an apology."
+    }
+   ]
+  },
+  "deng-ai__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun, the army work piled on you again today, huh?",
+     "B": "It's fine. With you holding the front, I get some breathing room."
+    },
+    {
+     "A": "After this battle, how about we grab a drink together?",
+     "B": "Sure, my treat this time. Don't you dare sneak in and pay again."
+    }
+   ]
+  },
+  "deng-ai__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you moved fast in today's drill. I nearly couldn't keep up.",
+     "B": "Ha, General Deng, your sneaky route scared me more. My heart nearly stopped."
+    },
+    {
+     "A": "Next time you lead the vanguard and I'll hold the rear, so you stop hogging the credit.",
+     "B": "Sure, but understand this time the glory doesn't go to you again."
+    }
+   ]
+  },
+  "deng-ai__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhong Hui, you dumped the supply ledgers on my desk again.",
+     "B": "General Deng, this is your march map, don't pass it to me."
+    },
+    {
+     "A": "Your tongue's sharper than your blade, you know.",
+     "B": "Likewise, your blade is the one thing I truly fear."
+    }
+   ]
+  },
+  "dong-zhao__guo-jia": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Fengxiao, slacking off with a book again?",
+     "B": "Gongshi, it's called saving my strength for when you need ideas."
+    },
+    {
+     "A": "Someone has to clean up after your clever schemes, you know.",
+     "B": "Lord Cao has us both, so I'll keep the numbers nice and tidy."
+    }
+   ]
+  },
+  "dong-zhao__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hua, got called in to fix the memorials again today?",
+     "B": "Ha, yes. You're just as busy, Dong. We're in the same boat."
+    },
+    {
+     "A": "Next time you draft for me, I'll buy you tea.",
+     "B": "Deal, but get your handwriting in shape first, or nobody will read it."
+    }
+   ]
+  },
+  "dong-zhao__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Wenhe, the lord praised you again today?",
+     "B": "Hardly, I just blocked a few idle gossips for you."
+    },
+    {
+     "A": "With that tongue of yours, you'll talk me into trouble.",
+     "B": "Relax, Brother Dong, I keep every one of your deeds in mind."
+    }
+   ]
+  },
+  "dong-zhao__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Li, you got here first again. You're even more diligent than me.",
+     "B": "Mr. Dong, you're joking. Speaking of which, why all those documents? Off to work again?"
+    },
+    {
+     "A": "Ha, papers never end. I'll save you some good tea, so don't rush off.",
+     "B": "Deal, then. I'll go check up front first and come back to collect that tea."
+    }
+   ]
+  },
+  "dong-zhao__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Liu, got called in for overtime again? You look half asleep.",
+     "B": "Don't remind me, Dong. Advisors never get a break, do we?"
+    },
+    {
+     "A": "Ha, shall we grab a drink tonight and complain together?",
+     "B": "Sure, but you're paying this time. Last round I covered it."
+    }
+   ]
+  },
+  "dong-zhao__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, you got called up for advice again today. Tough day.",
+     "B": "Please, your planning is the real deal. Mine's nothing next to it."
+    },
+    {
+     "A": "Your armor looks shinier than last time. Did you just polish it?",
+     "B": "You noticed? Stayed up all night on it. Can't embarrass Wei."
+    }
+   ]
+  },
+  "dong-zhao__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongda, dozing off again? Did you finish the chancellor's documents?",
+     "B": "Ha, you're joking, Master Dong. I was just thinking things over. I'll send yours this afternoon."
+    },
+    {
+     "A": "Your tongue is even sharper than your handwriting is neat.",
+     "B": "Likewise, Master Dong. You always come up with ideas before I do. I bow to you."
+    }
+   ]
+  },
+  "dong-zhao__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Sima, did you read today's war reports yet?",
+     "B": "Yeah, they're a mess. I'll sort them out later for you."
+    },
+    {
+     "A": "You dumped another stack of files on my desk again.",
+     "B": "Because you're sharper than me, so this one's all yours."
+    }
+   ]
+  },
+  "dong-zhao__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Xun, what schemes are you cooking up today?",
+     "B": "Nothing much, just thinking a few steps ahead for the lord."
+    },
+    {
+     "A": "That sounds like you're about to make all our lives easier again.",
+     "B": "Easier, sure, but get your reports to me first."
+    }
+   ]
+  },
+  "dong-zhao__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun Yu, got called in by the Chancellor again today?",
+     "B": "Yeah, didn't even get a break for tea. How about you?"
+    },
+    {
+     "A": "Ha, then you'd better stock up on tea. I'll drop by later.",
+     "B": "Sure, and you can help me with a few of these reports then."
+    }
+   ]
+  },
+  "dong-zhao__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you charged in first again today, didn't you?",
+     "B": "Ha, Master Dong, you just keep the talking going back there. Don't overwork yourself."
+    },
+    {
+     "A": "Next time we march out, bring your ledger along too.",
+     "B": "Don't worry, you've got your share. Wei needs both of us working together."
+    }
+   ]
+  },
+  "dong-zhao__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Heard you recruited another batch of troops. Save some for the rest of us.",
+     "B": "I didn't snatch them. They came to me on their own, and I treated them well."
+    }
+   ]
+  },
+  "fa-zheng__guan-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Yun-chang, that was a stirring show. I was watching in awe.",
+     "B": "You flatter me, Zheng. Those were just a few minor foes."
+    },
+    {
+     "A": "Next time you ride out, tell me first so I can plan with you.",
+     "B": "Gladly. Your strategy is one I trust, and I feel safer with you."
+    }
+   ]
+  },
+  "fa-zheng__jiang-wei": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Jiang Wei, still practicing spears? Don't wreck the training ground.",
+     "B": "Councilor Fa, I train so I can hold more cities for the Chancellor."
+    }
+   ]
+  },
+  "fa-zheng__liu-bei": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "The lord looks well today. Did you sneak in some wine again?",
+     "B": "Ha, caught me. Keep talking like that and you'll spill all my secrets."
+    },
+    {
+     "A": "Next campaign I'll map out a few more escape routes for you.",
+     "B": "Sure, but save the safest one for me, and stop teasing me so much."
+    }
+   ]
+  },
+  "fa-zheng__liu-feng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Liu, you were late to drills again today, weren't you?",
+     "B": "Ha, Fa, you're joking. I just slept a little longer."
+    },
+    {
+     "A": "Don't keep the Chancellor waiting next time. He keeps track.",
+     "B": "Fine, I'll buy you a drink to make up for it. Don't tell him."
+    }
+   ]
+  },
+  "fa-zheng__ma-chao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your spear looks faster today, Ma. Trying new moves?",
+     "B": "Ha, your schemes keep getting sneakier, Fa Zheng. I won't underestimate you."
+    },
+    {
+     "A": "Next siege, you charge the front and I'll plan from behind. Deal?",
+     "B": "Deal! Just don't take credit for my charges in your clever plans again."
+    }
+   ]
+  },
+  "fa-zheng__ma-dai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ma Dai, your armor's shining again. Showing off somewhere?",
+     "B": "Fa Zheng, your plan made the lord laugh. I saw it myself."
+    },
+    {
+     "A": "Ha, don't listen to gossip. I just keep doing my job.",
+     "B": "Then next battle, share a few more good ideas, not all for yourself."
+    }
+   ]
+  },
+  "fa-zheng__pang-tong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Please, your tongue is harder to handle than my schemes.",
+     "B": "Likewise. Lord Liu hears that and you'll be copying scrolls."
+    }
+   ]
+  },
+  "fa-zheng__peng-yang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Peng, caught you napping in the hall again. Done with the paperwork?",
+     "B": "Almost, Fa. Stop staring at me, or you'll catch me slacking."
+    },
+    {
+     "A": "Ha, if the Chancellor finds you slacking, he'll ask you first. Better get to it.",
+     "B": "Fine, fine, I'm going. You get back to work too, and don't let them drag you to drinks."
+    }
+   ]
+  },
+  "fa-zheng__zhang-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, think our supplies will cover your side today?",
+     "B": "Plenty, thanks. With your planning, I'd never dare run short."
+    },
+    {
+     "A": "Ha, next big fight, you charge ahead and I'll map the route.",
+     "B": "Deal, just don't draw my maps like a maze again."
+    }
+   ]
+  },
+  "fa-zheng__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zilong, you led the charge again today. Good work.",
+     "B": "Don't be modest, Fa Zheng. Your plans are truly brilliant."
+    },
+    {
+     "A": "That spear strike of yours was so fast and precise.",
+     "B": "Oh, I still rely on your strategy to get us through."
+    }
+   ]
+  },
+  "fa-zheng__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhuge, what are you calculating now? You're always counting on your fingers.",
+     "B": "Checking whether you'll sneak off for wine again today, Zhengde."
+    },
+    {
+     "A": "Ha, you caught me. I'll put in a good word for you with the lord.",
+     "B": "Sure, but mention me a few times too, not just your own work."
+    }
+   ]
+  },
+  "gu-yong__ling-tong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ling Tong, your armor's crooked again. Come here, let me fix it.",
+     "B": "Mr. Gu, you always nag me like this. I'll get it right myself next time!"
+    },
+    {
+     "A": "I've already checked today's supply schedule, and it's all in order. Don't worry.",
+     "B": "With you watching over it, I wouldn't dare slip up. I'll buy you tea later as thanks."
+    }
+   ]
+  },
+  "gu-yong__lu-meng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zimo, you brought your war books to the hall again?",
+     "B": "Yep, Lord Gu. Lu Xun told me to read more, so I'm doing it."
+    },
+    {
+     "A": "Ha, just don't let all that reading turn you into a battle-by-the-book stiff.",
+     "B": "Don't worry, I'll still plot how to steal your credit first."
+    }
+   ]
+  },
+  "gu-yong__lu-su": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zijing, that meeting ran late again. Still standing?",
+     "B": "Ha, Gu, you're up late too. We both worry too much."
+    },
+    {
+     "A": "I heard you wrote documents all night for the lord. Don't overdo it.",
+     "B": "Same to you. Once this is done, let's grab some hot wine together."
+    }
+   ]
+  },
+  "gu-yong__lu-xun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, then let's grab some snacks later. My treat.",
+     "B": "Sure, but last time you said that and I ended up paying."
+    }
+   ]
+  },
+  "gu-yong__quan-cong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Still busy? You're really keeping a close eye on these grain records.",
+     "B": "Of course, the lord's waiting on them, so I can't slack off. Don't you knock off too early either."
+    },
+    {
+     "A": "That armor looks sharp today. Is it new?",
+     "B": "Thanks, it's way more comfortable than the last one. And don't let that sword of yours rust."
+    }
+   ]
+  },
+  "gu-yong__sun-ce": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Bofu, did you put your armor on backwards again?",
+     "B": "No way! It's just a bold new style, you wouldn't get it."
+    },
+    {
+     "A": "Next time, show me before you head out.",
+     "B": "Fine, fine. With you keeping watch, I sleep easy."
+    }
+   ]
+  },
+  "gu-yong__sun-jian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Sun, training again? Your hands must be calloused.",
+     "B": "Ha, Master Gu, counting coins again? My hands are tougher than your abacus."
+    },
+    {
+     "A": "Fight all you like, but don't forget supplies. I've got them covered.",
+     "B": "With you holding the rear, I charge without a worry. Thanks, friend."
+    }
+   ]
+  },
+  "gu-yong__sun-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "That meeting dragged on again. You holding up okay?",
+     "B": "I'm fine. Your abacus is clacking louder than mine, though."
+    },
+    {
+     "A": "Ha, your tongue's as sharp as ever. Drinks later, my treat.",
+     "B": "Sure, but don't blame me again if you're the one who runs off first."
+    }
+   ]
+  },
+  "gu-yong__sun-quan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You look well today, my lord. Do eat a proper lunch.",
+     "B": "Always fussing over me, Gu Yong. Fine, I'll listen."
+    },
+    {
+     "A": "I've checked the eastern grain ledgers. Everything is in order.",
+     "B": "With you steering things, I rest easy. Thanks, let's have tea later."
+    }
+   ]
+  },
+  "gu-yong__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sun, you got here early again, huh?",
+     "B": "Don't tease me, Gu. I just didn't want the papers piling up."
+    },
+    {
+     "A": "Ha, don't you dare finish all the reports before me.",
+     "B": "Relax, I'll only do mine. The rest can wait for you."
+    }
+   ]
+  },
+  "gu-yong__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ci, your bow's pulled even tighter today, huh?",
+     "B": "Master Gu, your fingers must be worn raw from all that counting."
+    },
+    {
+     "A": "Ha, just don't use me as your target when you shoot.",
+     "B": "Relax, my aim's sharp. I only shoot enemies, not friends."
+    }
+   ]
+  },
+  "gu-yong__xu-sheng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Xu, still practicing with your spear? Don't your arms ache?",
+     "B": "Lord Gu, you're the one buried in ledgers all day. Don't your eyes hurt?"
+    },
+    {
+     "A": "After this battle, let's go grab a drink together.",
+     "B": "Sure, you're treating, though. I can drink plenty!"
+    }
+   ]
+  },
+  "gu-yong__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, you edited my memorial again, didn't you?",
+     "B": "Only so the lord can read it. Don't hold it against me."
+    }
+   ]
+  },
+  "gu-yong__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, you're early to the council again. Trying to steal my seat?",
+     "B": "Ha, Master Gu, your abacus clatters louder than anyone's. I wouldn't dare."
+    },
+    {
+     "A": "I've finished the grain accounts. Don't drag your feet on the troop schedule.",
+     "B": "Relax, once the formations are set, your supplies won't go to waste."
+    }
+   ]
+  },
+  "gu-yong__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gen. Zhu, your drills kicked up a lot of dust again today.",
+     "B": "Master Gu, you're counting supplies again? Don't forget to eat."
+    },
+    {
+     "A": "If you keep swinging that sword like that, I'll stay well back.",
+     "B": "Relax, once you learn to sit calmly in a tent, I'll teach you a few tricks."
+    }
+   ]
+  },
+  "gu-yong__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhu, you're drilling the troops again? I could hear you from across the hall.",
+     "B": "Don't tease me, Master Gu. Your ledgers are no quieter than my drums."
+    },
+    {
+     "A": "Fair enough. Next time supplies come in, you'd better help me count them.",
+     "B": "Leave it to me. Just save a few of your men for my ranks."
+    }
+   ]
+  },
+  "gu-yong__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhu, still swinging your blade? Don't your arms ever get tired?",
+     "B": "Lord Gu, you're out and about today. Sneaking off for a break?"
+    },
+    {
+     "A": "Ha, I just worry your abacus will wear out your fingers first.",
+     "B": "Relax, my numbers are all honest. Unlike you, who only knows swinging a blade."
+    }
+   ]
+  },
+  "gu-yong__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, your memorial was well written yesterday. The lord even praised it.",
+     "B": "I rewrote it all night. If you had time to share the load, that'd be nice."
+    }
+   ]
+  },
+  "gu-yong__zhuge-ke": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "I thought over your idea from last time. It makes sense, you win this one.",
+     "B": "Ha, rare praise from you. You're buying the wine tonight."
+    }
+   ]
+  },
+  "guan-yu__jiang-wei": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Boyue, you've had a tough time at the front. Your spear work has really improved.",
+     "B": "Flattery, Yunchang. But your Green Dragon Blade had the enemy scared stiff today."
+    },
+    {
+     "A": "Ha! You and I are Shu's frontline pillars. Just don't let me outshine you.",
+     "B": "Of course not. Next battle, I'll make sure to win the glory before you do."
+    }
+   ]
+  },
+  "guan-yu__liu-feng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Liu Feng, you were late for drills again today?",
+     "B": "Don't worry, General Guan, I'll be on time next time."
+    },
+    {
+     "A": "Ha, your sword looks shinier than last time.",
+     "B": "All thanks to you, General. I've been copying your style!"
+    }
+   ]
+  },
+  "guan-yu__ma-chao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Ma, your spear work has really improved today.",
+     "B": "Too kind, General Guan. Your Green Dragon Blade is the scary one."
+    },
+    {
+     "A": "After this battle, want to grab a drink together?",
+     "B": "Sure, my treat this time, so don't race me for the bill."
+    }
+   ]
+  },
+  "guan-yu__ma-dai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ma Dai, you were late for drills again today, weren't you?",
+     "B": "Ha, forgive me, General Guan. A few soldiers held me up on the way."
+    },
+    {
+     "A": "Do that again and I'll make you run ten laps.",
+     "B": "Then go easy on me, General. I promise I'll be on time next time."
+    }
+   ]
+  },
+  "guan-yu__pang-tong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Late again, strategist? I've been waiting so long my blade's rusting.",
+     "B": "Relax, General. I timed my arrival perfectly. Being punctual is the real skill."
+    },
+    {
+     "A": "Hmph, your tongue's as sharp as ever. Don't just talk on the front line later.",
+     "B": "Don't worry, you hold the front. I've got the back covered. We each play our part."
+    }
+   ]
+  },
+  "guan-yu__peng-yang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Peng, have you finished today's army paperwork?",
+     "B": "Don't worry, General, everything's signed. Just come inspect it."
+    },
+    {
+     "A": "Teach me a couple of those strategy tricks sometime.",
+     "B": "Ha, lend me your Green Dragon Blade first, and I'll teach you."
+    }
+   ]
+  },
+  "guan-yu__zhang-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, did drills go smoothly today?",
+     "B": "Thanks to you, the men fought well enough."
+    },
+    {
+     "A": "If you need backup at the front, just call.",
+     "B": "Sure, but don't charge ahead and leave me behind."
+    }
+   ]
+  },
+  "guan-yu__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You were a half-beat slow in drills today, Zhao.",
+     "B": "Still strict as ever, General Guan. I'm improving, promise."
+    },
+    {
+     "A": "After this battle, shall we grab a drink together?",
+     "B": "Sure, my treat this time. Don't you dare reach for the bill."
+    }
+   ]
+  },
+  "guan-yu__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhuge, still waving that fan? The front lines need your call.",
+     "B": "Easy, Yunchang. One charge from you and the enemy already quakes."
+    },
+    {
+     "A": "Ha, your tongue is sharper than my green dragon blade. Spar sometime?",
+     "B": "Sure, but whoever loses buys the wine."
+    }
+   ]
+  },
+  "guo-jia__hua-xin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, your tongue gives me more headaches than your plans do.",
+     "B": "Then next time, check my plans for me. Might save me a few lectures."
+    }
+   ]
+  },
+  "guo-jia__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your tongue twists faster than any plan of yours.",
+     "B": "Only because I learned it from you, old friend."
+    }
+   ]
+  },
+  "guo-jia__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, General Li's blade is far more reliable than my plans.",
+     "B": "Stop teasing me. Next time you plan, I'll charge the front."
+    }
+   ]
+  },
+  "guo-jia__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-yuan, you're walking so fast today. Something urgent?",
+     "B": "Nothing much, I just don't want to be late and let you steal all the credit again."
+    }
+   ]
+  },
+  "guo-jia__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongda, caught you napping in the corner again. Don't overdo it.",
+     "B": "Fengxiao looks chipper. Up all night again, I bet?"
+    },
+    {
+     "A": "Ha, a late night is nothing. Let's grab a drink sometime.",
+     "B": "Sure, but this time don't be the first one to fall asleep."
+    }
+   ]
+  },
+  "guo-jia__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, I've got the plan ready. Just need you to pitch it to him.",
+     "B": "Then it's all yours. I'll get the troops in order and wait for good news."
+    }
+   ]
+  },
+  "guo-jia__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenruo, saw you up all night on reports again. Get some rest.",
+     "B": "Fengxiao, you talk? I bet you were drinking till dawn last night."
+    },
+    {
+     "A": "Ha, caught me. But there's a mountain of work today.",
+     "B": "Then let's grab a bite together, my treat. Don't push yourself too hard."
+    }
+   ]
+  },
+  "guo-jia__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenyuan, you're the one who trained hardest today, right?",
+     "B": "Just following orders. And you, Fengxiao, slacking off again?"
+    },
+    {
+     "A": "Ha, I win with clever plans. Saves effort and saves my neck.",
+     "B": "Just make sure your plans don't end up counting yourself in."
+    }
+   ]
+  },
+  "hua-xin__jia-xu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenhe, the lord praised you again today, didn't he?",
+     "B": "Just good luck, Brother Hua. Don't tease me."
+    },
+    {
+     "A": "Your schemes make me sweat just watching them.",
+     "B": "Too much sweating is tiring. Have some tea, Brother Hua."
+    }
+   ]
+  },
+  "hua-xin__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Li, wearing armor to a meeting again? Try something lighter next time.",
+     "B": "Lord Hua, still buried in papers. Your scrolls stack higher than my blade!"
+    },
+    {
+     "A": "Ha, your sword scraping the floor sounds like someone tearing down walls.",
+     "B": "Your ink smells worse than the battlefield. I bet you raided the grain stores first."
+    }
+   ]
+  },
+  "hua-xin__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, remember that memorial I botched last time?",
+     "B": "I do, which is why you're reviewing this one before it goes up."
+    }
+   ]
+  },
+  "hua-xin__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, did you clear today's paperwork before me again?",
+     "B": "Lord Hua flatters me. Your reports were so clear, I just copied them."
+    },
+    {
+     "A": "Show me your memorial before court next time, so I'm not caught off guard.",
+     "B": "Sure, once I finish revising, I'll send it over with some snacks as thanks."
+    }
+   ]
+  },
+  "hua-xin__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongda, slacking off in the hall again?",
+     "B": "Ha, I'm just conserving energy and waiting for the show."
+    },
+    {
+     "A": "That memorial you wrote was solid. The Chancellor nodded at it.",
+     "B": "Thanks, but you did the real checking. I just held the brush."
+    }
+   ]
+  },
+  "hua-xin__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Off to the front again, Sima? Pack extra rations this time.",
+     "B": "Don't worry, Hua. I packed plenty. Dare I ignore your nagging?"
+    },
+    {
+     "A": "Ha, your sword is gleaming. Who are you planning to cut down?",
+     "B": "Your supply budget. You always count the grain tighter than I do."
+    }
+   ]
+  },
+  "hua-xin__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, I won't dare steal that job from you, I'd be outdone.",
+     "B": "Oh please, your judgment is far sharper than mine. Stop being modest."
+    }
+   ]
+  },
+  "hua-xin__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun Yu, I brought some tea from home today. Care to share?",
+     "B": "Hua Xin, you always pull this trick. You still owe me from last time."
+    },
+    {
+     "A": "Haha, I'll remember. Let me treat you to dinner to settle it.",
+     "B": "Fine, it's a deal. Don't push it to next month this time."
+    }
+   ]
+  },
+  "hua-xin__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenyuan, practicing your blade again? Don't split the hall floor.",
+     "B": "Don't worry, Lord Hua. I only cut air, the floor's safe."
+    },
+    {
+     "A": "That big blade looks heavy. Doesn't carrying it wear you out?",
+     "B": "Easier than you hauling those scrolls around, Lord Hua."
+    }
+   ]
+  },
+  "hua-xin__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Did you swap out your blade lately? You look like you've got extra spring in your step.",
+     "B": "Ha, caught me! Meet me at the drill ground later and we'll test it out."
+    }
+   ]
+  },
+  "huang-zhong__xiahou-yuan": {
+   "relation": "對手",
+   "lines": [
+    {
+     "A": "Xiahou, you challenging me to an archery match again? I haven't lost yet.",
+     "B": "Hmph, old Huang, don't strain yourself too much or you'll throw your back out."
+    },
+    {
+     "A": "Ha, your arrows always trail mine by a beat. Still want to brag?",
+     "B": "I still hit your hat at that pace, so go on and laugh while you can."
+    }
+   ]
+  },
+  "jia-xu__li-dian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, if you'd pull your weight, I wouldn't have to keep an eye on you.",
+     "B": "Good luck keeping an eye on me. Hand in your reports first."
+    }
+   ]
+  },
+  "jia-xu__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Bet you're about to laugh at some plan of yours again.",
+     "B": "Laugh all you like, but I'll still need you to help me read the situation later."
+    }
+   ]
+  },
+  "jia-xu__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Sima, training troops again? Don't work yourself to death.",
+     "B": "Ha, you flatter me, Xu. Your schemes are the real marvel."
+    },
+    {
+     "A": "Ha, I can tell you're praising me again, you sly fox.",
+     "B": "Who, me? Just honesty. With you and me, Wei is in good hands."
+    }
+   ]
+  },
+  "jia-xu__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongda, you read the army reports before me again, didn't you?",
+     "B": "Wenhe, you're always quick. I'd never beat you to them. Your schemes are beyond me."
+    },
+    {
+     "A": "Don't be so modest. You saw through that last trick already.",
+     "B": "Ha, that was just luck. Next time you come up with the plan, I'll be the audience."
+    }
+   ]
+  },
+  "jia-xu__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, you're dressed up formally again. Off to see the lord?",
+     "B": "Ha, Jia, caught you lurking in a corner scheming again."
+    },
+    {
+     "A": "Your plans always leave me impressed and a little headachy.",
+     "B": "Same to you. Your troop handling is no slouch, so let's cover for each other."
+    }
+   ]
+  },
+  "jia-xu__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Every time you grin like that, I know trouble's coming.",
+     "B": "Ha, that's called foresight. You wouldn't understand."
+    }
+   ]
+  },
+  "jia-xu__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun Yu, you're early again today. Did you even sleep?",
+     "B": "Says the man who schemes in his tent all day. Mind your eyes."
+    },
+    {
+     "A": "Ha, you remembered to bring the tea, right? Don't just talk about me.",
+     "B": "Relax, I brewed it already. Sit down and drink it while it's hot."
+    }
+   ]
+  },
+  "jia-xu__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you charged at the front again today, didn't you?",
+     "B": "Ha, if I don't lead the charge, how would your clever schemes shine?"
+    },
+    {
+     "A": "Next time you charge, tell me first and I'll have your retreat ready.",
+     "B": "Sure, but don't let your bright ideas leave me taking the blows again."
+    }
+   ]
+  },
+  "jia-xu__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Yeah, right. Nine out of ten things you say, I have to think twice about.",
+     "B": "That's just you overthinking it. I'm being completely sincere, honest."
+    }
+   ]
+  },
+  "jiang-wei__liu-bei": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "The lord looks in good spirits today. Been out training with the sword again?",
+     "B": "Ha, sharp eyes, Boya. Don't slack on your spear either, come spar with me next time."
+    },
+    {
+     "A": "I've finished counting the army's grain supplies. Want to take a look first?",
+     "B": "Sure, once I get this armor off I'll go over the numbers with you. I'll bring some tea too."
+    }
+   ]
+  },
+  "jiang-wei__liu-feng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Liu Feng, is that a new sword? Looks pretty sharp.",
+     "B": "Jiang Wei, you never change, hauling that spear around all day. Not tired?"
+    },
+    {
+     "A": "Ha, once you finish drilling, let's grab a drink. No more excuses about being busy.",
+     "B": "Sure, but don't stand me up this time. You kept me waiting forever last time."
+    }
+   ]
+  },
+  "jiang-wei__ma-chao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Where'd you learn that reverse thrust? Looked pretty cool.",
+     "B": "Figured it out myself. But if you want to copy it, it'll cost you."
+    }
+   ]
+  },
+  "jiang-wei__ma-dai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ma Dai, tired from drills today? Don't let your blade outshine my spear again.",
+     "B": "Jiang Wei, don't flatter yourself. My blade is half a beat faster than your spear!"
+    },
+    {
+     "A": "Ha, fine. Once your swordplay stops flailing, I'll spar with you again.",
+     "B": "Sure, I think you're just scared of losing. Don't blame the spear's length next time."
+    }
+   ]
+  },
+  "jiang-wei__pang-tong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Pang, you really livened up the war council today with that sharp tongue.",
+     "B": "Likewise, Boyue, your spear wasn't idle either. We make a fine pair."
+    },
+    {
+     "A": "Before the next campaign, do the grain counts for me so I'm not worrying.",
+     "B": "Relax, my strategies are always accurate. Just don't carry everything alone."
+    }
+   ]
+  },
+  "jiang-wei__peng-yang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Peng, did you clear today's paperwork before me again?",
+     "B": "Ha, you're the one with the spear skills, Boyue. I'm just lucky."
+    },
+    {
+     "A": "Leave the supply runs to me next time. You focus on strategy.",
+     "B": "Fine, that way you won't point your spear at my reports again."
+    }
+   ]
+  },
+  "jiang-wei__zhang-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhang, got called to patrol the camp again today?",
+     "B": "Yeah, your spear shines so bright, you can polish mine next time!"
+    },
+    {
+     "A": "Ha, my spearhead's shine is famous, no jealousy now.",
+     "B": "Jealous? I just fear you'll blind me. Care for a drink?"
+    }
+   ]
+  },
+  "jiang-wei__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhao, your formation today was rock solid. I was impressed.",
+     "B": "Oh, thanks. Your spear work was sharp too, almost as good as mine."
+    },
+    {
+     "A": "Almost? Keep dreaming, old timer. You're not catching me anytime soon.",
+     "B": "Cute. I was charging the front line before you finished your warm-up, kid."
+    }
+   ]
+  },
+  "jiang-wei__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "The chancellor was up early reviewing documents again, right?",
+     "B": "Bo-yue, you should sleep a bit more before you wear yourself out."
+    },
+    {
+     "A": "Did you finish counting the northern campaign's supplies?",
+     "B": "All counted. Just give the word and we march."
+    }
+   ]
+  },
+  "li-dian__liu-ye": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Liu, you stole my line again at the council today, didn't you?",
+     "B": "Ha, General Li charges the lines, so talking is my part of the job."
+    },
+    {
+     "A": "Do that again and I'll claim your plan as mine.",
+     "B": "Then I'd better credit the general first, before you beat me to it."
+    }
+   ]
+  },
+  "li-dian__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, you finished today's paperwork before me again, didn't you?",
+     "B": "You're just slow, General Li. I had to run extra errands, no offense."
+    },
+    {
+     "A": "Stop playing humble. Your blade nearly grazed me in drills last time.",
+     "B": "That's because you dodged too slowly, General. Why blame me for it?"
+    }
+   ]
+  },
+  "li-dian__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, I bet the paperwork's piling up on you again. Remember to drink some water.",
+     "B": "Always the caring one, Li. Don't worry, I can handle it."
+    },
+    {
+     "A": "Your scheming leaves me dizzy. I could never keep up with it.",
+     "B": "Haha, your swordplay is what impresses me. Want to teach me a move sometime?"
+    }
+   ]
+  },
+  "li-dian__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Sima, have you finished today's military work?",
+     "B": "Almost. I looked over your patrol roster, and it's solid work."
+    },
+    {
+     "A": "Ha, you actually read my roster? I thought you only cared about your own.",
+     "B": "Don't flatter yourself. If it had been a mess, I'd have come find you first."
+    }
+   ]
+  },
+  "li-dian__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Xun, still buried in those maps today?",
+     "B": "General Li, your blade's gleaming. Planning a show?"
+    },
+    {
+     "A": "Ha, I just want to plan your retreat before you charge off.",
+     "B": "Relax, knowing you're behind me makes charging easy."
+    }
+   ]
+  },
+  "li-dian__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun Yu, did you save the lord from another pile of trouble today?",
+     "B": "General Li, your sword's been busy too, we heard it all the way at the gate."
+    },
+    {
+     "A": "Ha, we're both old hands in Wei, a bit of teasing comes with the job.",
+     "B": "True enough. Next patrol, walk with me, don't slip off on your own again."
+    }
+   ]
+  },
+  "li-dian__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenyuan, you topped the drills again today. Don't get too cocky.",
+     "B": "Ha, General Li, you're not bad yourself. I won't let you win next time."
+    },
+    {
+     "A": "You should look after those new recruits more, don't dump them all on me.",
+     "B": "Your spear work is steadier than mine, so leave that to you, haha."
+    }
+   ]
+  },
+  "li-dian__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Still busy, huh? Your eyes are all dark, don't stay up too late.",
+     "B": "Please, you're no better. Didn't you patrol the camp till midnight?"
+    },
+    {
+     "A": "Ha, you caught me. Let's grab a drink later, my treat.",
+     "B": "Fine, but no dragging it out till dawn this time."
+    }
+   ]
+  },
+  "ling-tong__lu-meng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lu Meng, drilling troops again? Don't work yourself to death.",
+     "B": "Ling Tong, you're no slacker either. Let's spar at the field later."
+    },
+    {
+     "A": "That tactic you suggested last time worked well when I tried it.",
+     "B": "Ha, my judgment was sound then. Let me buy you a drink sometime."
+    }
+   ]
+  },
+  "ling-tong__lu-su": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zijing, out drinking with the lord again? You're walking a bit wobbly.",
+     "B": "Don't tease me, Gongji. I spent all night hammering out real business for Jiangdong. The wine was just a bonus."
+    },
+    {
+     "A": "Ha, then bring a hangover cure next time, so you don't nod off in council.",
+     "B": "Your mouth is as sharp as ever. Take an arrow for me someday, and I'll forgive you."
+    }
+   ]
+  },
+  "ling-tong__lu-xun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lu Xun, reading the war manuals again? Don't strain your eyes.",
+     "B": "Ling Tong, your blade's gleaming again. Itching for battle?"
+    },
+    {
+     "A": "Ha, a shiny blade beats an empty head, don't you think?",
+     "B": "Fair enough. Next time you charge in, I'll map out your escape route."
+    }
+   ]
+  },
+  "ling-tong__quan-cong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Training wore me out today. How about you?",
+     "B": "Same here. Glad you didn't slack off, though."
+    },
+    {
+     "A": "Let's grab a drink together next time.",
+     "B": "Sure, if you're paying, I'm in."
+    }
+   ]
+  },
+  "ling-tong__sun-quan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "The lord looks in good spirits today. Been sneaking treats again?",
+     "B": "Don't tease me. Sharpen that blade of yours and I might let it slide."
+    },
+    {
+     "A": "Next drill, don't let me win by default again.",
+     "B": "Sure, but pay back yesterday's wine money first, then I'll go easy on you."
+    }
+   ]
+  },
+  "ling-tong__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Commander Zhou, did you slack off on drills today? I've been keeping an eye on you.",
+     "B": "Don't worry, General Ling. My tactics are sharper than your blade, I never slack."
+    },
+    {
+     "A": "Ha, your tongue is as quick as ever. Want to spar sometime?",
+     "B": "Sure, loser buys the wine. And don't you dare vanish like last time."
+    }
+   ]
+  },
+  "liu-bei__liu-feng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Feng, don't slack off in training today. I'm keeping an eye on you.",
+     "B": "Don't worry, Uncle, I'll train properly this time. No trouble for you."
+    },
+    {
+     "A": "Ha, your swordwork has really improved. You're the most spirited of the young ones in Shu.",
+     "B": "Hearing that from you feels better than winning ten fights!"
+    }
+   ]
+  },
+  "liu-bei__ma-chao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Mengqi, your spear work's gotten sharper today!",
+     "B": "You flatter me, my lord. We owe it all to your guidance."
+    },
+    {
+     "A": "Ha! Let's train at the field sometime and see who tires first.",
+     "B": "Gladly, but this time I won't let you win so easily!"
+    }
+   ]
+  },
+  "liu-bei__ma-dai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Tough drills today, everyone hang in there.",
+     "B": "Don't worry, my lord, I can go two more rounds!"
+    },
+    {
+     "A": "Ha, Ma-brother, you're full of energy. Lead the next one.",
+     "B": "Sure, but don't blame me if I push you too hard."
+    }
+   ]
+  },
+  "liu-bei__pang-tong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Shiyuan, I heard about your plan. Impressive work.",
+     "B": "Oh please, the Lord's wisdom made it work. I just followed."
+    }
+   ]
+  },
+  "liu-bei__peng-yang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Peng Yang, you turned in today's reports last again, didn't you?",
+     "B": "Relax, my lord, I was waiting for your nod before I could move!"
+    },
+    {
+     "A": "I read your new strategy. It's pretty interesting.",
+     "B": "Ha, praise from you is rare. I'm writing that down!"
+    }
+   ]
+  },
+  "liu-bei__xiahou-yuan": {
+   "relation": "對手",
+   "lines": [
+    {
+     "A": "Well, Lord Xiahou, wandering the hall again?",
+     "B": "Careful, Lord Liu, I came to see if you were napping."
+    },
+    {
+     "A": "Keep that bow of yours off my spotlight today.",
+     "B": "Spotlight? I'm waiting to shoot your banner crooked."
+    }
+   ]
+  },
+  "liu-bei__zhang-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Long drills today, but everyone's holding up well.",
+     "B": "Don't worry, my lord, Shu's troops can handle this!"
+    },
+    {
+     "A": "General Zhang, your spear work's gotten sharper, huh?",
+     "B": "Ha, thanks! Let's spar a bit next time, shall we?"
+    }
+   ]
+  },
+  "liu-feng__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhao, you're leading the march again today, right?",
+     "B": "Vanguard's my job, so don't go slacking off."
+    },
+    {
+     "A": "I still remember you cutting through their lines alone.",
+     "B": "Ha, your blade opened the way, so we won it together."
+    }
+   ]
+  },
+  "liu-feng__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Zhuge, still staring at maps? Don't strain your eyes too much.",
+     "B": "Good timing, General Liu. Take a look at this pass. Think we can hold it?"
+    },
+    {
+     "A": "Ha, when you wave that fan, I know a clever plan is coming.",
+     "B": "Save the praise. Next time you charge in, I'll make sure your rear is covered."
+    }
+   ]
+  },
+  "liu-ye__sima-shi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sima, you were late to the council again, weren't you?",
+     "B": "Ha, I was checking the supplies. Don't tease me, Liu."
+    },
+    {
+     "A": "Let's grab a drink next time and go over the plans together.",
+     "B": "Sure, you're treating. I'll keep the tab straight."
+    }
+   ]
+  },
+  "liu-ye__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhongda, still buried in those war books? Don't overdo it.",
+     "B": "Ziyang, you're here too. I've been listening to your schemes, you know."
+    },
+    {
+     "A": "Ha, you talk like we've been old friends for ages.",
+     "B": "We're on the same side, so helping each other is only natural."
+    }
+   ]
+  },
+  "liu-ye__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zishang, you dozed off during the war council again, didn't you?",
+     "B": "No way, I was just resting my eyes and thinking up a plan."
+    },
+    {
+     "A": "Ha, resting so hard you missed everything. No wonder the general keeps watching you.",
+     "B": "Then take notes for me next time, and I'll buy you a drink."
+    }
+   ]
+  },
+  "liu-ye__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongda, deep in strategy again?",
+     "B": "Liu Ye, that casual robe isn't court attire."
+    },
+    {
+     "A": "Ha, the lord didn't call for me today.",
+     "B": "Perfect, let's go grab some tea."
+    }
+   ]
+  },
+  "liu-ye__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Wenruo, buried in documents again in the hall?",
+     "B": "Gongtai, you're one to talk, wandering around with a pile of schemes."
+    },
+    {
+     "A": "Let's talk properly once the lord makes his call.",
+     "B": "Sure, I'll put the tea on. Don't drag yourself in past midnight this time."
+    }
+   ]
+  },
+  "liu-ye__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, that was quite a showing today.",
+     "B": "Ha, Liu, eat more, don't just rely on your brain."
+    },
+    {
+     "A": "Next campaign, save me a seat, will you?",
+     "B": "Relax, you're not missing out. I'll cover you."
+    }
+   ]
+  },
+  "liu-ye__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Good that you can keep them in mind. Someday we'll plan together.",
+     "B": "Sounds like you never slack off either. Just wait and see."
+    }
+   ]
+  },
+  "lu-meng__lu-su": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi Jing, poring over the maps again? Don't overdo it, you'll never sleep.",
+     "B": "General Lu, I still remember your blade work yesterday. Drinks are on me this time."
+    },
+    {
+     "A": "Ha, drinks sound good, but first you owe me that meal from last time.",
+     "B": "Deal! Once this campaign ends, let's find a nice place to sit down."
+    }
+   ]
+  },
+  "lu-meng__lu-xun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your military books finally made some sense to me.",
+     "B": "Ha, the General admits reading actually helps!"
+    }
+   ]
+  },
+  "lu-meng__quan-cong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You've got a sharp tongue, but your hands are quick too.",
+     "B": "Likewise. Your blade's sharper than your mouth, so let's not flatter each other too much."
+    }
+   ]
+  },
+  "lu-meng__sun-ce": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Bofu, you treat the battlefield like a parade ground again, charging out with half your armor on.",
+     "B": "Ha! Zimo, you're too cautious. Our Wu army needs that fire!"
+    },
+    {
+     "A": "Next time don't charge ahead alone. Some of us worry about you.",
+     "B": "Alright, alright. With you watching my back, I can fight all out."
+    }
+   ]
+  },
+  "lu-meng__sun-jian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Sun, drilling the troops till dawn again? Don't let them collapse first.",
+     "B": "Ha, don't tease me, Meng. These old bones can still take it! Drinks next time?"
+    },
+    {
+     "A": "I've got a new blade formation drill. Want to come take a look?",
+     "B": "Sure, but if I win, you're buying dinner. No dodging the bill!"
+    }
+   ]
+  },
+  "lu-meng__sun-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "That blade of yours handles nicely. Let me try it sometime.",
+     "B": "Sure, but if you break it, you explain it to the lord yourself."
+    }
+   ]
+  },
+  "lu-meng__sun-quan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "The boss looks well rested today. Did you sneak in a nap again?",
+     "B": "Ha, your tongue's as quick as ever. I'll buy you a drink later."
+    },
+    {
+     "A": "That grain shipment? I counted every sack myself. Not one missing.",
+     "B": "I know, your care is never in doubt. I wasn't worried about you slipping."
+    }
+   ]
+  },
+  "lu-meng__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Got lectured by the strategist again. My ears are sore.",
+     "B": "Ha, General Lu, that blade of yours will rust if you don't polish it."
+    },
+    {
+     "A": "After this battle, I'll buy you a drink. Don't make excuses.",
+     "B": "Sure, I've noted it down. Don't you dare dodge the bill."
+    }
+   ]
+  },
+  "lu-meng__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Next drill, I'm beating you for once.",
+     "B": "Sure, let's see if your blade can catch my arrows."
+    }
+   ]
+  },
+  "lu-meng__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Zhang, buried in memorials again? Take a sip of tea.",
+     "B": "Your armor's shining nicely, Lu Meng. Don't doze off during council later!"
+    },
+    {
+     "A": "Ha, I just worry you'll knock down the walls before the supplies arrive.",
+     "B": "Relax, with you guarding the grain, I charge in with no worries."
+    }
+   ]
+  },
+  "lu-meng__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, you dumped another stack of files on my desk, didn't you?",
+     "B": "Ha, Ziming, you've been idle too long. Time you helped out."
+    },
+    {
+     "A": "Your clever schemes always leave me scrambling to keep up.",
+     "B": "That's because you don't study hard enough. Practice more next time."
+    }
+   ]
+  },
+  "lu-meng__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, so did you come up with anything clever? Let's hear it.",
+     "B": "Hold your horses, let me finish the sketch first, then you can tell me what's off."
+    }
+   ]
+  },
+  "lu-meng__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Next time I'll get to the training ground first. Let's see you laugh then.",
+     "B": "Sure, wait until you're up early one day, then we'll talk."
+    }
+   ]
+  },
+  "lu-meng__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your blade work has really improved lately, don't get too cocky.",
+     "B": "Flattery will get you everywhere. Let's spar someday and see who's stronger."
+    }
+   ]
+  },
+  "lu-meng__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, next time I'll cover for you with the lord.",
+     "B": "Deal, but don't go sneaking off to practice swordplay again."
+    }
+   ]
+  },
+  "lu-su__lu-xun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, your brush cuts sharper than any blade. What clever plan are you writing now?",
+     "B": "Don't laugh yet. Finish this scheme with me, then you can help me check it."
+    }
+   ]
+  },
+  "lu-su__quan-cong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Remember to tell me about the Lord's matter, don't forget again.",
+     "B": "Don't worry, I'll keep it in mind. Let's grab a drink next time."
+    }
+   ]
+  },
+  "lu-su__sun-ce": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Bofu, your armor's crooked again. Let me fix it.",
+     "B": "Ha, you're as fussy as ever, Zijing. I can handle it!"
+    },
+    {
+     "A": "Supplies for the army are ready, so don't charge off too fast.",
+     "B": "Relax, with you backing me up, I can charge all I want!"
+    }
+   ]
+  },
+  "lu-su__sun-jian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You look full of energy, so I'll buy you a drink later.",
+     "B": "Sure, but don't start haggling over supplies again."
+    }
+   ]
+  },
+  "lu-su__sun-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Nice weather today. Let's share a drink after the battle.",
+     "B": "Sure, this round's on me. Don't bring your ledgers along."
+    }
+   ]
+  },
+  "lu-su__sun-quan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "My lord, I've checked the grain stores. There's enough to last the army a while.",
+     "B": "You're always so steady, Zijing. Do you ever sleep?"
+    },
+    {
+     "A": "Ha, sleep can't beat seeing you smile. Shall I stock more wine next time?",
+     "B": "Sure, bring an extra jar. I don't want you lecturing me about drinking too little again."
+    }
+   ]
+  },
+  "lu-su__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "I never thanked you for that grain shipment last time.",
+     "B": "No need, we're family here. Buy me a drink sometime and we're square."
+    }
+   ]
+  },
+  "lu-su__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ziyi, still practicing archery? Your hands must be calloused by now.",
+     "B": "Zijing, your abacus is loud as ever. I already checked the grain supplies for you."
+    },
+    {
+     "A": "Ha, if that bow's too heavy, I'll lend you my abacus to lean on.",
+     "B": "Then next battle, train your voice a bit, so nobody thinks you're napping."
+    }
+   ]
+  },
+  "lu-su__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Zibu, you're here early again today?",
+     "B": "Zijing, you're joking. I came early for the good tea, same as you."
+    },
+    {
+     "A": "Ha, this tea is fine. I'll bring some better leaves next time.",
+     "B": "Then it's a deal. Don't forget, you said that last time too."
+    }
+   ]
+  },
+  "lu-su__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, did you finish today's military reports?",
+     "B": "Almost. Just waiting for you to match the grain numbers, Zijing."
+    },
+    {
+     "A": "You've got war scrolls spread all over the desk again.",
+     "B": "There's order in the mess, so spare me the lecture, Zijing."
+    }
+   ]
+  },
+  "lu-su__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhu, your sword is shining today. Polished again?",
+     "B": "Ha, Lord Lu, your eyes are sharper than my blade. Caught that too."
+    }
+   ]
+  },
+  "lu-su__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, heading to the drill grounds again today?",
+     "B": "Yes, Lu. Checking the grain supplies too? Don't count my share twice."
+    },
+    {
+     "A": "Has your sword been polished again lately?",
+     "B": "Ha, your counting rods are the ones clacking all day. Keep it down."
+    }
+   ]
+  },
+  "lu-su__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu Ran, you beat me in drills again today. Still not convinced?",
+     "B": "Come on, Lu Su. Your supply math is sharp, but I'll count the numbers myself next time."
+    },
+    {
+     "A": "Ha, once your blade work improves, I'll buy you a drink.",
+     "B": "Deal. Just don't use the grain stores as an excuse to skip the wine."
+    }
+   ]
+  },
+  "lu-su__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ziyu, you counted an extra share of supplies for me again, didn't you?",
+     "B": "Ha, Zijing, you worry too much. Eat well, and the army will fight better."
+    },
+    {
+     "A": "Your brother praised you to Lord Sun again. Don't be so modest about it.",
+     "B": "All that praise just means I get sent on more errands. Stop laughing at me."
+    }
+   ]
+  },
+  "lu-xun__quan-cong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Running into you in the hall again. How's the paperwork today?",
+     "B": "Not bad, just piles of Wu business. Never ends."
+    },
+    {
+     "A": "Want to grab something to eat later? My treat.",
+     "B": "Sure, just don't pull that trick where I end up paying."
+    }
+   ]
+  },
+  "lu-xun__sun-jian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Sun, you moved the front-line supplies to the wrong place again, didn't you?",
+     "B": "Ha, Lord Lu has a great memory. This time I did it on purpose!"
+    },
+    {
+     "A": "Next time don't use my war manual as a table leg, alright?",
+     "B": "It was just handy, Lord Lu. Don't hold a grudge."
+    }
+   ]
+  },
+  "lu-xun__sun-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "That surprise attack of yours last time was pretty impressive. Everyone's talking about it.",
+     "B": "Ha, that was a team effort. Don't flatter me, or I'll blush."
+    }
+   ]
+  },
+  "lu-xun__sun-quan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You look in good spirits today, my lord. Been sneaking some good wine?",
+     "B": "Ha, Boyan, your eyes are sharp. Keep it between us, won't you?"
+    },
+    {
+     "A": "I've checked every figure on the grain shipment. Not a single sack is missing.",
+     "B": "With you handling things, I sleep easier. Dinner tonight, my treat."
+    }
+   ]
+  },
+  "lu-xun__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sun, got dragged into the map room again by the lord?",
+     "B": "Yeah. Don't slack off, General Lu, let's grab tea later."
+    },
+    {
+     "A": "Your sword's gleaming. I'm tempted to borrow it.",
+     "B": "Borrow away, but finish your report first."
+    }
+   ]
+  },
+  "lu-xun__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Ci, your archery's gotten even sharper lately, huh?",
+     "B": "Ha, Lord Lu, you should worry more about your abacus than battles."
+    },
+    {
+     "A": "Next time at the training ground, I won't let you shoot first.",
+     "B": "Then we'll see if your sword can keep up with my arrows."
+    }
+   ]
+  },
+  "lu-xun__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Lord Zhang, you beat me here again. Are you dodging me?",
+     "B": "Please, you stayed up reading reports. Still groggy, right?"
+    },
+    {
+     "A": "Did you check the grain ledger? Do the numbers add up?",
+     "B": "They do, but someone's handwriting was so messy it cost me half a day."
+    }
+   ]
+  },
+  "lu-xun__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, got called in to discuss things with the lord again?",
+     "B": "Yeah. Don't look so relaxed, Boyan, your turn's coming soon."
+    },
+    {
+     "A": "Ha, I already sorted all the military reports. How about you?",
+     "B": "Don't ask. I'm still buried in paperwork. Take your time."
+    }
+   ]
+  },
+  "lu-xun__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Did you finish all the army paperwork today?",
+     "B": "Almost, give me a bit more time."
+    },
+    {
+     "A": "Your troops look well drilled these days.",
+     "B": "Thanks to your reminder, I kept my ranks steady."
+    }
+   ]
+  },
+  "lu-xun__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, you helped move the supplies today too?",
+     "B": "Orders from Lord Sun, can't slack off. You're busy too, Lu."
+    },
+    {
+     "A": "Ha, next time I'll buy you tea to thank you.",
+     "B": "Sure, but don't just brew that bitter stuff again."
+    }
+   ]
+  },
+  "lu-xun__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, your blade nearly grazed me again. Mind giving me some room next time?",
+     "B": "Lu, you always dodge like that. Careful, those stacks of documents might topple on you."
+    },
+    {
+     "A": "I read your field reports. Clear and well written. Thanks for the hard work.",
+     "B": "Not at all. You handled all those memorials for the lord, that's the real grind."
+    }
+   ]
+  },
+  "lu-xun__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhan, you wrapped up today's военные matters again. Impressive.",
+     "B": "Too kind, Bo-yan. Your reports are what I keep rereading."
+    },
+    {
+     "A": "Alright, enough mutual flattery. Let's check the supply route later.",
+     "B": "Sure, and bring that teapot along. Don't leave it on the desk again."
+    }
+   ]
+  },
+  "ma-chao__ma-dai": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Dai, your spear work looks sharper than yesterday. Been practicing on the sly?",
+     "B": "Ha, cousin, you love teasing me. That's a blade, not your long spear!"
+    },
+    {
+     "A": "Alright, meet me at the training ground later. Let's see who drops the other first.",
+     "B": "Sure thing, and I won't go easy on you this time. Loser buys the wine!"
+    }
+   ]
+  },
+  "ma-chao__pang-tong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Pang, what scheme are you cooking up? You've got that sly grin.",
+     "B": "Easy, General Ma. I'm just calculating how many steps you'll take before you crash into a pillar."
+    },
+    {
+     "A": "Ha, don't start. I still owe you thanks for that last plan.",
+     "B": "No need to thank me. Just buy me a good drink sometime."
+    }
+   ]
+  },
+  "ma-chao__zhang-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhang, did you slack off on spear drills today?",
+     "B": "Hmph, mind your own business. I train every single day."
+    },
+    {
+     "A": "Is everyone in Shu always this eager to push themselves?",
+     "B": "Pretty much, but we're on the same side, so no rivalry here."
+    }
+   ]
+  },
+  "ma-chao__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zilong, your spear got faster today. Been practicing in secret?",
+     "B": "Please, you've been out of practice. Your hands are getting rusty."
+    },
+    {
+     "A": "Hmph, see you at the training ground. I won't go easy next time.",
+     "B": "Sure, I'll be waiting. This time I'm going all out."
+    }
+   ]
+  },
+  "ma-chao__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhuge, reading again? Mind your eyes.",
+     "B": "General Ma, more spear drills today? Aren't your arms sore?"
+    },
+    {
+     "A": "Ha, they are sore, but in battle I never feel it.",
+     "B": "Good. Just don't let the war council drag on again later."
+    }
+   ]
+  },
+  "ma-dai__pang-tong": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Pang, scheming up another strange plan again?",
+     "B": "General Ma, your blade's shining extra bright today."
+    },
+    {
+     "A": "Don't just bury yourself in books. Go eat something.",
+     "B": "Relax, I'm heading there soon. Don't bring me food again."
+    }
+   ]
+  },
+  "ma-dai__zhang-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhang, your spearwork's gotten sharper lately.",
+     "B": "Ha, only because I've been learning from you."
+    },
+    {
+     "A": "After this battle, let's grab a drink together.",
+     "B": "Sure, but this time you're paying. No forgetting your wallet!"
+    }
+   ]
+  },
+  "ma-dai__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhao, you charged at the front again today. Makes me nervous just watching.",
+     "B": "Ha, that's what a vanguard does. Don't fall too far behind, Dai."
+    },
+    {
+     "A": "Sometime soon, let's spar a bit? I could use your pointers on my blade.",
+     "B": "Sure, I want to see if your blade can keep up with my spear. Don't call for a timeout."
+    }
+   ]
+  },
+  "ma-dai__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Chancellor, still busy today?",
+     "B": "General Ma, your blade work looks sharper lately."
+    },
+    {
+     "A": "Ha, if you say so, I'd better keep training.",
+     "B": "Fellow Shu men should push each other forward."
+    }
+   ]
+  },
+  "pang-tong__zhang-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ah, it's you again. Don't shortchange my supplies this time.",
+     "B": "Shortchange? You're the one who tipped over the grain carts last time."
+    },
+    {
+     "A": "Ha, next time I'll hold the rear, you lead the charge, and we'll see who gets there first.",
+     "B": "Fine by me, just don't spend the whole march calculating the wind again."
+    }
+   ]
+  },
+  "pang-tong__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zilong, you took the vanguard alone again? Save some strength to watch me work.",
+     "B": "Strategist, you talk more deadly than my spear ever could."
+    },
+    {
+     "A": "Ha, this tongue of mine owes a lot to your planning. I'll credit you next time.",
+     "B": "Then thanks for blocking those arrows for me. I won't forget this favor."
+    }
+   ]
+  },
+  "pang-tong__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhuge, still staring at maps? You forgot to eat, didn't you?",
+     "B": "Don't tease me, Tongzi. If that supply road is cut, we're doomed."
+    },
+    {
+     "A": "Ha, I'll save you some dinner. Come eat once you're done.",
+     "B": "Thanks, Tongzi. I'll buy you a drink later."
+    }
+   ]
+  },
+  "peng-yang__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhao, you charged out first on patrol again today, right?",
+     "B": "Ha, somebody has to hold the front. You keep an eye on the rear."
+    },
+    {
+     "A": "Your armor still looks spotless. You take good care of it.",
+     "B": "Peng, give me one of your new brushes and I'll polish your armor forever."
+    }
+   ]
+  },
+  "peng-yang__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhuge, you were up past midnight again. Get some rest.",
+     "B": "Same to you, Peng. We've got a busy day tomorrow."
+    },
+    {
+     "A": "Does your battle formation really save everyone some effort?",
+     "B": "That depends on whether you're willing to practice it with me."
+    }
+   ]
+  },
+  "quan-cong__sun-ce": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "After this battle, drinks together? My treat.",
+     "B": "Your treat? Then I'm ordering the priciest stuff, no regrets."
+    }
+   ]
+  },
+  "quan-cong__sun-jian": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Sun, running to the drill yard with your blade again? Mind the floor!",
+     "B": "Ha, don't you stand around slacking, scholar. Come spar with me!"
+    },
+    {
+     "A": "Forget it, I can't match your skills. You can have the charging duties.",
+     "B": "Please, if you practiced more, I wouldn't have to cover you from arrows!"
+    }
+   ]
+  },
+  "quan-cong__sun-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, you always say you can't handle it, then I'm the one who ends up drunk.",
+     "B": "That's because you're too honest. Next time I'll take the hit for you, deal?"
+    }
+   ]
+  },
+  "quan-cong__sun-quan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You look great today, my lord. Been sneaking treats again?",
+     "B": "Ha, caught me. I'll save you a share later."
+    },
+    {
+     "A": "You keep that sword well-polished. Mind lending it to me one day?",
+     "B": "Dream on. Sharpen your own blade first."
+    }
+   ]
+  },
+  "quan-cong__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Sun Shao, buried in scrolls again? Don't wear yourself out.",
+     "B": "Quan Cong, your sword aura's stronger today. Training again?"
+    },
+    {
+     "A": "Ha, paperwork's tougher than battle. Free to lend a hand?",
+     "B": "Dream on. I smell of steel, not ink. Keep your scrolls away."
+    }
+   ]
+  },
+  "quan-cong__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Taishi, that arrow today was beautiful again.",
+     "B": "Ha, Lord Quan, your sword work didn't slack either."
+    },
+    {
+     "A": "Next drill, don't make me strike first.",
+     "B": "Fine, let's see who gets pushed back by whom."
+    }
+   ]
+  },
+  "quan-cong__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, you're spry for an old man. You walk faster than I do.",
+     "B": "Stop joking. Sit at a desk all day and you'll see why I'm tired."
+    }
+   ]
+  },
+  "quan-cong__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, the hall's busy today. Reading war manuals again?",
+     "B": "Perfect timing, Zijia. Help me check this ledger, I'm not done."
+    },
+    {
+     "A": "You polished that sword again. Off to fight somewhere?",
+     "B": "Not really, just keeping it sharp so you don't outshine me."
+    }
+   ]
+  },
+  "quan-cong__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You talk tough, but you really do know where to hold back.",
+     "B": "Same to you, Quan-brother. Your calculations never stop either."
+    }
+   ]
+  },
+  "quan-cong__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, your sword flew out before mine again. Trying to steal the glory?",
+     "B": "Ha, you're too slow, Quan. If I don't strike first, who will?"
+    },
+    {
+     "A": "Speaking of which, your new recruits are pretty sharp. Teach mine sometime.",
+     "B": "Sure, bring good wine. I'll train one, you buy me a jug."
+    }
+   ]
+  },
+  "quan-cong__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, caught me. Come on, the lord is waiting for us to discuss matters.",
+     "B": "Fine, just don't be late like last time. I waited forever for you."
+    }
+   ]
+  },
+  "quan-cong__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, next time I'll beat you there, so don't sneak off for tea.",
+     "B": "Sure, I'll wait and see. Just don't show up late."
+    }
+   ]
+  },
+  "sima-shi__sima-yi": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Father, I've sorted today's military affairs. No need to keep watching me.",
+     "B": "Hmph, you always rush. Let me look it over first."
+    },
+    {
+     "A": "Your grain supply arrangements are so thorough. I'm impressed.",
+     "B": "Save the flattery. Bring me your papers, and I'll check them again."
+    }
+   ]
+  },
+  "sima-shi__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "The hall's packed today. Late again, are you?",
+     "B": "I got here early, brother. You just stood around too long to notice."
+    },
+    {
+     "A": "Stop stealing my credit on the front lines. Leave some for me.",
+     "B": "Fine, fine. Next time you charge first, and I'll put it on your tab."
+    }
+   ]
+  },
+  "sima-shi__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun, you brought another pile of schemes to the council today?",
+     "B": "General Sima, you're as blunt as ever. More schemes never hurt anyone."
+    },
+    {
+     "A": "Hmph, your twisty plans give me a headache.",
+     "B": "Then I'll keep it short next time so you won't have to frown, General."
+    }
+   ]
+  },
+  "sima-shi__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun, did you bring another pile of papers to the council?",
+     "B": "Still in a hurry, General? Read the reports first, then fight."
+    },
+    {
+     "A": "Your strategies get more talkative every day.",
+     "B": "Flattery, General. Without your sharp blade, I'd have no sound plans to speak of."
+    }
+   ]
+  },
+  "sima-shi__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you topped drills again today, didn't you?",
+     "B": "Ha, you flatter me, Lord Sima. Your formations are no slouch either."
+    },
+    {
+     "A": "Let's grab a drink next time, my treat.",
+     "B": "Sure, this time I pick the place, not that noisy one again."
+    }
+   ]
+  },
+  "sima-shi__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You always say relax, and I'm still the one who gets anxious.",
+     "B": "That's because you take things too seriously. Next time I'll pour the tea for you."
+    }
+   ]
+  },
+  "sima-yi__sima-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhao, have you read today's reports yet? Don't just charge ahead again.",
+     "B": "Don't worry, Father, I mapped the routes first. No reckless moves this time."
+    },
+    {
+     "A": "Ha, I heard you stayed up drafting plans again. You've got dark circles.",
+     "B": "Same to you, Father. Weren't you waiting in the hall before dawn?"
+    }
+   ]
+  },
+  "sima-yi__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun Gongzi, you explained my plan at the council even better than I could.",
+     "B": "Too kind, Zhong-da. Your strategy is the real big picture; I just polished it a bit."
+    },
+    {
+     "A": "Ha, next time you steal my spotlight, I'm charging you for the tea.",
+     "B": "Then let's agree now: you're paying for this cup, so no backing out."
+    }
+   ]
+  },
+  "sima-yi__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenruo, you shut down the debate again today. Impressive.",
+     "B": "You're too kind, Zhongda. I read your supply report too, very thorough."
+    },
+    {
+     "A": "Ha, we're both old hands under Lord Cao. Let's just praise each other and relax.",
+     "B": "Then next time you write the report, and I'll stand by and nitpick it for you."
+    }
+   ]
+  },
+  "sima-yi__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenyuan, you crushed them again on the training ground today.",
+     "B": "Don't flatter me, Zhongda. You sit back and plan, and the glory still lands on you."
+    },
+    {
+     "A": "Ha, my wits are slow. I rely on you to watch the bigger picture.",
+     "B": "Then next time you charge out, and I'll do the thinking. Fair deal?"
+    }
+   ]
+  },
+  "sima-yi__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your sword looks freshly polished. Heading to battle?",
+     "B": "Just keeping it sharp. Your spellcasting tools look pretty fancy too."
+    }
+   ]
+  },
+  "sima-zhao__xun-you": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your grain ledgers are sharper than my sword any day.",
+     "B": "Only because you keep the troops moving, so my numbers hold."
+    }
+   ]
+  },
+  "sima-zhao__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Xun Yu, you've been staring at that cup for ages. Plotting something?",
+     "B": "Just thinking your sword's a bit too hasty. Try some patience."
+    },
+    {
+     "A": "Ha, my sword may be hasty, but it's quicker than your abacus!",
+     "B": "Then let's see who finishes first. And don't forget to buy the tea."
+    }
+   ]
+  },
+  "sima-zhao__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you beat me to the training ground again, didn't you?",
+     "B": "Ha, Lord Sima, you're just slow. Don't blame others for being quick."
+    },
+    {
+     "A": "Next campaign, save some supplies for me. Don't eat it all again.",
+     "B": "Relax, my blade clears the road for you, so the supplies will keep up."
+    }
+   ]
+  },
+  "sima-zhao__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Don't forget tonight's banquet. Be on time.",
+     "B": "Relax, this time I'll get there before you."
+    }
+   ]
+  },
+  "sun-ce__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey, Taishi Ci! Your bow looks extra cool today.",
+     "B": "Nice try, Sun Ce. Your spear makes everyone step back."
+    },
+    {
+     "A": "Ha, let's have a contest soon, arrows versus spears!",
+     "B": "Sure, I won't go easy on you. Just don't lose your spear to my arrows."
+    }
+   ]
+  },
+  "sun-ce__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zibu, got buried under the lord's papers again today?",
+     "B": "Don't start, Bofu, your battle reports are piled even higher."
+    },
+    {
+     "A": "Ha, after this fight, I'll buy you a drink and let you nag me.",
+     "B": "Deal, but don't drag me into your late-night rambling again."
+    }
+   ]
+  },
+  "sun-ce__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, all done with the army paperwork? I still owe you a drink.",
+     "B": "Bofu, put that spear away first. Don't come in looking for wine."
+    },
+    {
+     "A": "Ha, you make it sound like I do nothing but play all day.",
+     "B": "If you didn't play, I wouldn't have to clean up after you. Works for me."
+    }
+   ]
+  },
+  "sun-ce__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu Huan, your sword's shining again today. Who are you trying to impress?",
+     "B": "Bofu, you swing that spear all day. Aren't your arms tired?"
+    },
+    {
+     "A": "After this battle, let's grab a drink. My treat.",
+     "B": "Sure, but don't say you'll pay and then stick me with the bill again."
+    }
+   ]
+  },
+  "sun-ce__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, you outdid me again at drills, your sword's quick.",
+     "B": "Don't flatter me, Boce, your spear nearly tore the field apart."
+    },
+    {
+     "A": "Ha, teach me your swordplay next time, my spear might not match it.",
+     "B": "Sure, but if you lose, you're buying the wine."
+    }
+   ]
+  },
+  "sun-ce__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, let's grab a drink later. Consider it your penalty cup.",
+     "B": "Sure, just don't snatch my wine jug like last time."
+    }
+   ]
+  },
+  "sun-ce__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-yu, got another scolding from the Chancellor? You look worn out.",
+     "B": "Talk about yourself, Bo-fu, your battle reports are harder to read than mine."
+    },
+    {
+     "A": "Ha, fair enough. Let's grab a drink next time and forget about work.",
+     "B": "Sure, but you're covering the bill this time, deal?"
+    }
+   ]
+  },
+  "sun-jian__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey, you finished counting the supplies again? Nice work.",
+     "B": "Please, I looked over your formation chart too. Good changes."
+    },
+    {
+     "A": "Next time don't carry all the files alone, share some with me.",
+     "B": "You've sharpened your blade already, and you still say I carried it all?"
+    }
+   ]
+  },
+  "sun-jian__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ci, your bow was working smoothly today. The target almost split open.",
+     "B": "Ha, Lord Jian, your blade's been busy too. I heard that one strike cut a table in half."
+    },
+    {
+     "A": "Want to practice archery together next time? I'll show you real charging.",
+     "B": "Sure, but whoever loses buys the wine. No backing out."
+    }
+   ]
+  },
+  "sun-jian__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, I can't make sense of your scrolls, so you handle them.",
+     "B": "Same to you. Fewer battlefield charges and my ledgers would be tidier."
+    }
+   ]
+  },
+  "sun-jian__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, my blade is far more obedient than your sword, so I don't fuss over it.",
+     "B": "That's only because you never hold back. Someday I'll teach you what pulling a strike means."
+    }
+   ]
+  },
+  "sun-jian__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, you beat me to the drill again today?",
+     "B": "Easy, Sun. Next time you can lead the vanguard."
+    },
+    {
+     "A": "Think our army's supplies will hold out this month?",
+     "B": "They will, unless someone drinks the wine stores dry again."
+    }
+   ]
+  },
+  "sun-jian__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, you're training with that sword again? Your hands must be calloused by now.",
+     "B": "Ha, General Sun flatters me. Nothing like your charge on the battlefield, though."
+    },
+    {
+     "A": "Haha, stop buttering me up. Drinks after duty, just us?",
+     "B": "Sure, this round's on me, so don't try to grab the bill again."
+    }
+   ]
+  },
+  "sun-jian__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your tongue is as sharp as ever. Let's have a real contest someday.",
+     "B": "Deal, loser buys everyone a drink. Don't you dare back out of it."
+    }
+   ]
+  },
+  "sun-jian__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, you're still holding that last mess against me.",
+     "B": "Of course, I cleaned up after you last time."
+    }
+   ]
+  },
+  "sun-jun__sun-quan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "My lord, I've sorted today's military reports. Please don't stay up past midnight again.",
+     "B": "Yeah, yeah, you nag like this every day. My ears are about to grow calluses."
+    },
+    {
+     "A": "Ha, don't play innocent. Who hid the memorials from me last time?",
+     "B": "That was... I was letting you rest, that's all. Don't hold it against me."
+    }
+   ]
+  },
+  "sun-jun__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hey Shao, you were late to the war council again, weren't you?",
+     "B": "Ugh, I was sorting the papers, Jun. Don't scold me so much."
+    },
+    {
+     "A": "Fine, next time I'll polish your blade if you keep the records in order.",
+     "B": "Deal! I'll brew an extra pot of tea for you then. It's a promise."
+    }
+   ]
+  },
+  "sun-jun__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Zhang, got another earful from the Chancellor? Don't dwell on it.",
+     "B": "Hmph, don't mock me. Even a warrior should use his head once in a while."
+    },
+    {
+     "A": "Ha, your sword's so polished it could be a mirror. Planning to admire yourself?",
+     "B": "Better than you, buried under scrolls so tall you can't find your own desk."
+    }
+   ]
+  },
+  "sun-jun__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You're early again, Commander Zhou. I thought I'd overslept.",
+     "B": "Ha, you're just walking too fast, General Sun. I couldn't keep up."
+    },
+    {
+     "A": "We both need to keep an eye on the lord's military affairs.",
+     "B": "Relax, with you handling it, my navy's in good hands too."
+    }
+   ]
+  },
+  "sun-jun__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You stole the spotlight again at drills. Go easy next time.",
+     "B": "Ha, you were just slow. Blame yourself."
+    },
+    {
+     "A": "Lord Wu just gave orders. Where are you off to now?",
+     "B": "The gate, to keep an eye on you slacking off."
+    }
+   ]
+  },
+  "sun-jun__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, you ran ahead again on the patrol today, huh?",
+     "B": "Ha, you're no faster, Sun. Don't try to blame me."
+    },
+    {
+     "A": "After drills, want a drink? You're paying.",
+     "B": "Dream on, I covered last time. Your turn to pay!"
+    }
+   ]
+  },
+  "sun-jun__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu Ran, you polished that blade again. Who're you cutting?",
+     "B": "Just the dust off you. You're always covered in it."
+    },
+    {
+     "A": "You barely spoke at the council today. Tired?",
+     "B": "You talked enough for both of us. I'll just listen and nod."
+    }
+   ]
+  },
+  "sun-jun__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhuge Jin, zoning out in the hall again? Don't drag your feet on today's duties.",
+     "B": "Ha, you're joking, General Sun. I was just figuring out how to move supplies smoother."
+    },
+    {
+     "A": "Your paperwork skills impress me, but don't count my soldiers into your numbers.",
+     "B": "Relax, your blade is quick, but my abacus is quicker. We each handle our own, no losses."
+    }
+   ]
+  },
+  "sun-quan__sun-shao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, your tongue is the sharpest. Don't just drink at the banquet tonight.",
+     "B": "Of course. If you dare a drinking contest, I won't go easy on you, my lord."
+    }
+   ]
+  },
+  "sun-quan__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ci, your archery looks sharper today, doesn't it?",
+     "B": "You flatter me, my lord. I owe it to your trust."
+    },
+    {
+     "A": "Ha, just don't miss the target again next time.",
+     "B": "Rest assured, my lord, I won't let you down this time."
+    }
+   ]
+  },
+  "sun-quan__xu-sheng": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "I haven't forgotten that spear stunt on the parade ground.",
+     "B": "Ha, when you've got time, my lord, we'll go another round."
+    }
+   ]
+  },
+  "sun-quan__yi-ji": {
+   "relation": "對手",
+   "lines": [
+    {
+     "A": "Hmph, Yi Ji, wandering into the hall again today?",
+     "B": "Lord Sun, I just came to see how much land Jiangdong has left."
+    },
+    {
+     "A": "Land or not, it's still roomier than your little Shu corner.",
+     "B": "Roomier, is it? Let's make a bet, see who returns Jingzhou first."
+    }
+   ]
+  },
+  "sun-quan__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zi-bu, another pile of memorials. Don't you dare slack off.",
+     "B": "Relax, my lord, I've read every one. Just the seals left."
+    },
+    {
+     "A": "Ha, you talk faster than you write. No wonder everyone seeks you out.",
+     "B": "Likewise, my lord. Your speed with those documents impresses me."
+    }
+   ]
+  },
+  "sun-quan__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, did you read today's reports? I stayed up all night reading them.",
+     "B": "I did. Don't worry, leave it to me, and don't wear yourself out again."
+    },
+    {
+     "A": "You changed that formation again? Show me next time, no keeping secrets.",
+     "B": "Ha, when you're free. Finish your paperwork first, then come ask me."
+    }
+   ]
+  },
+  "sun-quan__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your armor looks more impressive than mine.",
+     "B": "You jest, my lord. Ruling Jiangdong is the real show."
+    }
+   ]
+  },
+  "sun-quan__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu Zhi, practicing your sword again? Your hands must be calloused.",
+     "B": "The lord's right. Can't guard Wu if I don't keep sharp."
+    },
+    {
+     "A": "The wine smells good today. Care for a cup after our duties?",
+     "B": "Sure, just don't let your drinking keep up with your blade."
+    }
+   ]
+  },
+  "sun-quan__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your blade's shining nicely lately. Don't cut your own foot off.",
+     "B": "Relax, my lord. It only cuts enemies, not your shoes."
+    }
+   ]
+  },
+  "sun-quan__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhiyu, you're watching the grain supply again? Thanks.",
+     "B": "Don't mention it, my lord. Though you were up all night with reports again, weren't you?"
+    },
+    {
+     "A": "Ha, you caught me. Bring some wine next time, let's drink.",
+     "B": "Deal, but don't stay up till dawn again, alright?"
+    }
+   ]
+  },
+  "sun-quan__zhuge-ke": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, then next time you can review a few memorials first, how about that?",
+     "B": "Sure, but please don't smear red ink all over the pages again."
+    }
+   ]
+  },
+  "sun-shao__taishi-ci": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Ci, you got to the training grounds first again today?",
+     "B": "Ha, you're even earlier, Lord Sun. I thought I was the first one here."
+    },
+    {
+     "A": "Lend me that bow next time, will you? I want to try it out.",
+     "B": "Sure, but fair warning, don't shoot any arrows into the rooftops this time."
+    }
+   ]
+  },
+  "sun-shao__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zibu, you're in the hall early again today.",
+     "B": "Early bird gets the worm, and I'm not slacking off!"
+    },
+    {
+     "A": "Chief Zhang, our lord loved your land-farming plan.",
+     "B": "Really? Then put in a good word for me, and don't hog all the credit."
+    }
+   ]
+  },
+  "sun-shao__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, you handled all the army work again today. Leave me something to do!",
+     "B": "Don't start, Sun Shao. Who got the grain ledger wrong last time?"
+    },
+    {
+     "A": "Ha, that was an accident. Let's grab a drink later, my treat.",
+     "B": "Fine, just don't fight me over the bill this time."
+    }
+   ]
+  },
+  "sun-shao__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhu, off to the training grounds again?",
+     "B": "Sir Sun, you're buried in ledgers all day too."
+    },
+    {
+     "A": "The grain shipment from the lord finally got approved.",
+     "B": "Really? Then you're buying dinner tonight, no backing out."
+    }
+   ]
+  },
+  "sun-shao__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhu, practicing swords again?",
+     "B": "Lord Sun, finished those reports at last?"
+    },
+    {
+     "A": "The Lord of Wu just praised your city defense.",
+     "B": "Don't flatter me, and don't be late tomorrow!"
+    }
+   ]
+  },
+  "sun-shao__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu Ran, your armor's shining again. Who are you trying to impress?",
+     "B": "Ha, just routine upkeep, my lord. Don't want your supply carts outshining me."
+    },
+    {
+     "A": "You still talk too much. Let me buy you a drink as an apology.",
+     "B": "Deal, but don't drink my share this time too."
+    }
+   ]
+  },
+  "sun-shao__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ziyu, you're handling the grain supplies again? Thanks for the hard work.",
+     "B": "Just my job. You stayed up late last night too, didn't you, Sun?"
+    },
+    {
+     "A": "Ha, you caught me. Next time I'll buy you tea.",
+     "B": "Fine, I'll hold you to that tea, but don't let it slip to next year."
+    }
+   ]
+  },
+  "taishi-ci__zhang-zhao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Master Zhang, buried in the ledgers again? My bow's getting rusty.",
+     "B": "The bow can wait. You should learn some numbers instead of always charging ahead."
+    },
+    {
+     "A": "Ha, your abacus is sharper than my arrows. Impressive.",
+     "B": "Don't flatter me. Next campaign, count the supplies for me too."
+    }
+   ]
+  },
+  "taishi-ci__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, you outdid me with arrows again today, didn't you?",
+     "B": "Ha, your aim is just sharp, Zi-yi. I only walked a few extra steps."
+    },
+    {
+     "A": "Don't go grabbing the maps from me next time. I'm keeping count.",
+     "B": "Then pull that bow all the way back before you challenge me, not just talk."
+    }
+   ]
+  },
+  "taishi-ci__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your blade's gleaming again, General Zhu. Off to show it off?",
+     "B": "Ha, Taishi, your quiver's fuller than my sword. Don't just stare at me."
+    },
+    {
+     "A": "Next drill, I won't let you hit the bullseye first.",
+     "B": "Then wait until your aim matches mine, kid."
+    }
+   ]
+  },
+  "taishi-ci__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, you're at it again with that sword. Don't your arms ever get tired?",
+     "B": "Taishi, your bow's never idle either. Yesterday it knocked my hat clean off!"
+    },
+    {
+     "A": "Ha, that's because you stood too close. Keep your distance next time.",
+     "B": "Alright, alright, let's grab a drink sometime. Consider it my apology."
+    }
+   ]
+  },
+  "taishi-ci__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu Ran, your blade looks shiny again. Showing off already?",
+     "B": "General Taishi's bow shines brighter, scaring folks before any arrow flies."
+    },
+    {
+     "A": "You won today's drills, didn't you? Don't try to hide it.",
+     "B": "I did, but your archery hasn't slipped either. Rematch next time."
+    }
+   ]
+  },
+  "taishi-ci__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhuge Zhan, got called back by the Chancellor to rework the plan again?",
+     "B": "Yep, every time your arrows fly, I have to redo all my math."
+    },
+    {
+     "A": "Ha, then I'll aim better next time so you don't stay up late.",
+     "B": "Sure, hit your mark first, and I can plan with a clear mind."
+    }
+   ]
+  },
+  "xu-sheng__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Hmph, enough of that. Training grounds tomorrow, I'm beating you this time.",
+     "B": "Sure, the loser buys drinks, and no blaming me for letting you win."
+    }
+   ]
+  },
+  "xun-you__xun-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenruo, you're early to the council again today?",
+     "B": "Gongda, you talk. You beat me here by a good while."
+    },
+    {
+     "A": "Ha, caught me. Let's sneak off for tea next time.",
+     "B": "Sure, but finish the grain ledgers first. I won't cover for you."
+    }
+   ]
+  },
+  "xun-you__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhang, you charged the lines first again today, didn't you?",
+     "B": "Don't worry, Xun. I saved half my strength for your plans."
+    },
+    {
+     "A": "Next time don't rush ahead alone. I can't keep up.",
+     "B": "Alright, alright. Once you've mapped the route, I'll move in."
+    }
+   ]
+  },
+  "xun-yu__zhang-liao": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Wenyuan, you got to the training ground first again today?",
+     "B": "You're joking, Lord Xun. I just woke up a little earlier."
+    },
+    {
+     "A": "I still haven't fully figured out that formation you described.",
+     "B": "Find me some free time and I'll walk you through it."
+    }
+   ]
+  },
+  "zhang-liao__zhong-hui": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Speed up that blade work, I'm not taking arrows for you.",
+     "B": "Relax, if you ever get surrounded, I'll be the first one charging in for you."
+    }
+   ]
+  },
+  "zhang-yi__zhao-yun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You look chipper, General Zhao. Did you just win another skirmish?",
+     "B": "Ha, sharp eyes, Zhang. A good fight always keeps me fired up!"
+    },
+    {
+     "A": "Next time there's a good battle, bring me along. Don't charge ahead alone again.",
+     "B": "Sure thing, but keep up, or I'll leave you far behind."
+    }
+   ]
+  },
+  "zhang-yi__zhuge-liang": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "The chancellor's staring at the maps again, I won't disturb him.",
+     "B": "Disturb me and I'll lend your warhorse out for grain runs."
+    },
+    {
+     "A": "Ha, your face is harder than a city wall, no wonder you hold ground.",
+     "B": "Likewise. Just don't forget to look back when you charge in again."
+    }
+   ]
+  },
+  "zhang-zhao__zhou-yu": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Gongjin, still buried in army work this late?",
+     "B": "Same as you, Zibu. We're both keeping watch, so no complaints."
+    },
+    {
+     "A": "Lord Sun really liked that battle plan you gave him.",
+     "B": "Ha, don't flatter me. You're the one who got the supplies sorted."
+    }
+   ]
+  },
+  "zhang-zhao__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Your sword's shining extra bright today. Polished it on the sly?",
+     "B": "Ha, caught me! Just don't complain about my dazzling looks on the battlefield."
+    }
+   ]
+  },
+  "zhang-zhao__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "General Zhu, you're here early again. Impressive.",
+     "B": "Mister Zhang, you're no slouch either! Your papers stack higher than my swords."
+    },
+    {
+     "A": "Ha, if you hadn't sorted those supply lists, I'd never have time to chat.",
+     "B": "Likewise. Next time before a campaign, check the ledger with me so nothing slips."
+    }
+   ]
+  },
+  "zhang-zhao__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, did your blade chop firewood again today?",
+     "B": "Chopping's just handy. Your brushes are the real grind, don't bury yourself in them."
+    }
+   ]
+  },
+  "zhang-zhao__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, these old bones can't keep up with you young ones.",
+     "B": "Don't be modest, sir. Half of Wu leans on you."
+    }
+   ]
+  },
+  "zhou-yu__zhu-huan": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, next time you lead the squad, let's see if you're still smiling.",
+     "B": "Sure, just don't come begging me to go easy on you then."
+    }
+   ]
+  },
+  "zhou-yu__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, that armor's shining today. Who are you trying to impress?",
+     "B": "Ha, don't tease me, Zhou. You're just worried I'll steal your spotlight."
+    },
+    {
+     "A": "Ha, I wouldn't dare. Everyone in Wu knows you love making an entrance.",
+     "B": "Your mouth never slows down. Next time, drinks are on me, so be ready."
+    }
+   ]
+  },
+  "zhou-yu__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, my blade's lighter than yours, so there.",
+     "B": "We're on the same side, let's spar later and see who quits first."
+    }
+   ]
+  },
+  "zhou-yu__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, that was just a small mishap. Don't hold it against me.",
+     "B": "Hold it against you? I've written all your blunders in the ledger."
+    }
+   ]
+  },
+  "zhou-yu__zhuge-ke": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Stop putting my name first next time, the others are laughing.",
+     "B": "Then come up with a better idea first, and I'll gladly step aside."
+    }
+   ]
+  },
+  "zhu-huan__zhu-jun": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhu, you were late to drills again today, weren't you?",
+     "B": "Ugh, I was on night patrol. I'll be on time next time."
+    },
+    {
+     "A": "Talk is cheap. Don't let your blade go dull on the training ground.",
+     "B": "Relax, my sword gets polished every single day."
+    }
+   ]
+  },
+  "zhu-huan__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha! Drinks after shift, my treat.",
+     "B": "Fine, but last time you said you could hold your liquor. I had to carry you home."
+    }
+   ]
+  },
+  "zhu-huan__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Next battle, I'll cover you. Don't charge out front alone.",
+     "B": "Good, with you behind me, I feel much safer."
+    }
+   ]
+  },
+  "zhu-jun__zhu-ran": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "You've got the best timing in Wu, teach me sometime.",
+     "B": "Sure, but sharpen that sword of yours first."
+    }
+   ]
+  },
+  "zhu-jun__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Zhi, you're covering for everyone with that pile of paperwork again?",
+     "B": "Ha, leave it to me. You just scare off the ones who keep bothering us, General."
+    },
+    {
+     "A": "Haha, my blade is far more useful than your silver tongue.",
+     "B": "Then next battle, you lead with your blade and I'll keep the supplies coming behind you."
+    }
+   ]
+  },
+  "zhu-ran__zhuge-jin": {
+   "relation": "同僚",
+   "lines": [
+    {
+     "A": "Ha, my blade is for enemies, not for trading barbs with you.",
+     "B": "Then next campaign, stock the supplies first, so I'm not fighting on an empty stomach."
+    }
+   ]
+  }
+ }
+}

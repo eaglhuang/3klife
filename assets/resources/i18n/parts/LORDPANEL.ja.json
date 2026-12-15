@@ -1,0 +1,13 @@
+{
+  "worldStage.interaction.title.gift": "諸侯からの贈り物",
+  "worldStage.interaction.title.trade_invite": "通商の誘い",
+  "worldStage.interaction.title.alliance_talk": "同盟の話し合い",
+  "worldStage.interaction.title.marriage_proposal": "縁組みの申し出",
+  "worldStage.interaction.title.beauty_show_invite": "美人会への招待",
+  "worldStage.interaction.title.grain_loan": "食糧の借用依頼",
+  "worldStage.interaction.title.aid_request": "援助の要請",
+  "worldStage.interaction.title.war_threat": "開戦の脅し",
+  "worldStage.interaction.title.intel_trade": "情報の取引",
+  "worldStage.interaction.title.assassin_caught": "刺客の発覚",
+  "worldStage.interaction.title.generic": "諸侯の来訪"
+}

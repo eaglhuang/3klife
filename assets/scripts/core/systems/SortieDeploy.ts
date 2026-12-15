@@ -71,12 +71,12 @@ export const UNIT_TROOP_COST: Readonly<Record<string, number>> = {
 /** 預設算精銳（佔精銳上限）的兵種：CAVALRY / NAVY / SIEGE，另加所有虎符特殊兵（戰場部署 §F） */
 export const ELITE_BASE_TYPES: ReadonlySet<string> = new Set(['CAVALRY', 'NAVY', 'SIEGE']);
 
-/** 虎符糧耗（兵種（虎符）系統 TALLY_GRAIN_COST，Q62=A） */
+/** 虎符糧耗（虎符戰場召喚糧草消耗矩陣規格書 doc_spec_0598 §2，單位：斛） */
 export const TALLY_GRAIN_COST: Readonly<Record<string, Readonly<Record<number, number>>>> = {
-    R: { 1: 20, 2: 22, 3: 25 },
-    SR: { 1: 40, 2: 45, 3: 52, 4: 60 },
-    SSR: { 1: 70, 2: 80, 3: 92, 4: 106, 5: 122 },
-    UR: { 1: 110, 2: 125, 3: 142, 4: 162, 5: 185 },
+    R: { 1: 50, 2: 60, 3: 75 },
+    SR: { 1: 80, 2: 95, 3: 115, 4: 140 },
+    SSR: { 1: 120, 2: 145, 3: 175, 4: 210, 5: 250 },
+    UR: { 1: 180, 2: 220, 3: 265, 4: 320, 5: 380 },
 };
 /** 查不到品質 / 星級時的虎符糧耗（規格 getTallyGrainCost 的 fallback） */
 export const TALLY_GRAIN_COST_FALLBACK = 20;
@@ -85,7 +85,11 @@ export const TALLY_GRAIN_COST_FALLBACK = 20;
 export const TALLY_SHORTAGE_FOOD_THRESHOLD = 50;
 /** 8 折；無條件捨去（PM 暫定 2026-10-14） */
 export const TALLY_SHORTAGE_FOOD_RATE = 0.8;
-/** 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定） */
+/**
+ * 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定）。
+ * 戰場帶虎符出陣（request.tallyTier）只換扣兵值，糧耗、精銳判定照兵種（使用者裁決 2026-12-08）；
+ * 不帶虎符的部署（含委任代打、普通兵改派）走兵種表 UNIT_TROOP_COST。
+ */
 export const TALLY_TROOP_COST: Readonly<Record<string, number>> = { R: 1200, SR: 1300, SSR: 1400, UR: 1500 };
 
 /** 參謀官 / 後勤官上限（戰場部署 §F） */
@@ -138,6 +142,11 @@ export interface DeployRequest {
     troopType: string;
     tally?: DeployTally | null;
     militia?: boolean;
+    /**
+     * 戰場帶虎符出陣的品階（R／SR／SSR／UR；不認得的字串視為 R）。只影響扣兵值，
+     * 與 tally（連帶改糧耗、精銳與缺糧折扣）分開，避免副作用。
+     */
+    tallyTier?: string | null;
 }
 
 export interface DeployCost {
@@ -341,10 +350,26 @@ export function getDeployCost(request: DeployRequest): DeployCost {
     }
     const code = troopCodeOf(request.troopType) ?? 'INFANTRY';
     return {
-        troopCost: UNIT_TROOP_COST[code] ?? UNIT_TROOP_COST.INFANTRY,
+        troopCost: request.tallyTier
+            ? TALLY_TROOP_COST[request.tallyTier] ?? TALLY_TROOP_COST.R
+            : UNIT_TROOP_COST[code] ?? UNIT_TROOP_COST.INFANTRY,
         foodCost: BASE_DEPLOY_FOOD_COST[code] ?? BASE_DEPLOY_FOOD_COST.INFANTRY,
         isElite: ELITE_BASE_TYPES.has(code),
     };
+}
+
+/**
+ * 虎符出陣實際扣的兵數（PROG-2-11133）：虎符詳情、虎符槽、長按快覽、卡面的顯示共用。
+ * 戰場部署（BattleController.tryDeployTroop）帶虎符時給 tallyTier（照品階扣），不帶則照兵種表；
+ * 這裡同樣走 getDeployCost，兩邊同一來源。
+ */
+export function getFieldDeployTroopCost(troopType: string, militia = false, tallyTier?: string | null): number {
+    return getDeployCost({ troopType, militia, tallyTier }).troopCost;
+}
+
+/** 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源 */
+export function getFieldDeployFoodCost(troopType: string, militia = false): number {
+    return getDeployCost({ troopType, militia }).foodCost;
 }
 
 // ── 出征編制 ───────────────────────────────────────────────────────────────
@@ -877,6 +902,17 @@ export function formatSortieSummary(summary: SortieSummary, tr: LineTranslate = 
             const base = tr('settle.sortie.tally', '{0}：投入 {1}｜返還 {2}｜戰損 {3}', r.name, r.deployedTroops, r.returnedTroops, r.lostTroops);
             return r.expGain ? `${base}${tr('settle.sortie.tally_exp', '｜經驗 +{0}', r.expGain)}` : base;
         }),
+    ];
+}
+
+/**
+ * 戰後結算補兩列（PROG-2-11831，doc_spec_0608 12/12 裁決 C）：救治傷兵（進傷兵營）與陣亡。
+ * 數字由 GameSession 實際入帳值傳入，這裡只組字，不重算。
+ */
+export function formatSortieLossLines(loss: { readonly wounded: number; readonly killed: number }, tr: LineTranslate = ZH_LINE_TRANSLATE): string[] {
+    return [
+        tr('settle.sortie.healed', '救治傷兵 {0}', Math.max(0, Math.floor(loss.wounded))),
+        tr('settle.sortie.killed', '陣亡 {0}', Math.max(0, Math.floor(loss.killed))),
     ];
 }
 

@@ -1,0 +1,17 @@
+{
+  "id": "academy-mood-hint-bar-screen",
+  "version": 1,
+  "uiId": "AcademyMoodHintBar",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-mood-hint-bar-main",
+  "skin": "academy-mood-hint-bar-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

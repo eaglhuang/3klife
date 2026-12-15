@@ -82,7 +82,11 @@ export function createRewardRosterSuite(): TestSuite {
         for (const id of refs['gacha.general.up.sr']) assert.equals('SR', rosterRarityOf(byId.get(id)!));
         for (const id of refs['gacha.heroine.up.ssr']) assert.equals('SSR', rosterRarityOf(byId.get(id)!));
         for (const poolId of ['POOL_GENERAL_MAIN', 'POOL_HEROINE']) {
-            for (const e of pools[poolId].entries) assert.equals(rosterRarityOf(byId.get(e.id)!), e.tier, `${poolId}/${e.id}`);
+            for (const e of pools[poolId].entries) {
+                // 12/11 裁決：紅顏池 SSR 一般組暫以 SR 評級的女將補位（名冊內女將只有貂蟬為 SSR 且已是 UP）；PM 確認後再調整
+                if (poolId === 'POOL_HEROINE' && e.tier === 'SSR' && refs['gacha.heroine.normal.ssr'].includes(e.id)) continue;
+                assert.equals(rosterRarityOf(byId.get(e.id)!), e.tier, `${poolId}/${e.id}`);
+            }
         }
     });
 
@@ -115,6 +119,17 @@ export function createRewardRosterSuite(): TestSuite {
         assert.inRange(view.tiers.find((t) => t.tier === 'SR')!.baseRate, 0.1249999, 0.1250001);
         const ladders = pool.pity.map((p) => `${p.soft?.startAt},${p.soft?.curveExp},${p.hardCount}`).sort().join('|');
         assert.equals('3,1,5|30,2,50', ladders);
+    });
+
+    suite.test('紅顏池 SSR 一般組不為空（補進女將 SSR 名單）；名將池與紅顏池各階機率合計為 1、每階都有人', () => {
+        const pools = loadPools();
+        const heroineSsrNormal = poolViewOf(pools.POOL_HEROINE, true, {}).tiers.find((t) => t.tier === 'SSR')!.entries.filter((e) => !e.isUp);
+        assert.isTrue(heroineSsrNormal.length > 0, '紅顏池 SSR 一般組應有女將');
+        for (const id of ['POOL_GENERAL_MAIN', 'POOL_HEROINE']) {
+            const view = poolViewOf(pools[id], true, {});
+            assert.inRange(view.tiers.reduce((t, x) => t + x.baseRate, 0), 0.9999999, 1.0000001);
+            for (const tier of view.tiers) assert.isTrue(tier.entries.length > 0, `${id} ${tier.tier} 不應為空`);
+        }
     });
 
     suite.test('宿命池：六大宿命名將＋男性普通／稀有名將；每輪恰一位宿命名將、十位不重複；無保底', () => {

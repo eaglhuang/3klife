@@ -1,0 +1,16 @@
+{
+    "result.nextStep.retreat": "撤退也是一种学习！先去学府培养武将，下次带更强的人再来。",
+    "result.nextStep.defeat.noSortie": "下一场记得让主将出阵，全军攻击加倍，就有机会赢。",
+    "result.nextStep.defeat.generalFell": "换一位更耐打的主将，或带回复战法；主将血量剩一半就先退后。",
+    "result.nextStep.defeat.underDeploy": "先去练兵，每回合把部队派满；也可换克制敌军的兵种。",
+    "result.nextStep.defeat.idleUltimate": "奥义怒气满了就放，别留着，一发就可能翻盘。",
+    "result.nextStep.defeat.outmatched": "敌军比较强：先去学府培养武将、练兵，或换克制敌军的兵种再来。",
+    "result.nextStep.defeat.timeUp": "别打太保守：集中兵力冲破一路，主将也要上场。",
+    "result.nextStep.defeat.closeFight": "双方差不多：换一条主攻路线，集中兵力打穿一路。",
+    "result.nextStep.loss": "这次输了没关系，去学府培养一下武将，再来挑战。",
+    "result.nextStep.draw": "差一点就赢了！再打一场试试看。",
+    "result.nextStep.levelUp": "武将升级了！去学府培养一下，让他更上一层楼。",
+    "result.nextStep.newItem": "拿到新道具了！去转蛋招募新武将看看。",
+    "result.nextStep.threeStars": "再打一场拿三星，奖励会更好哦。",
+    "result.nextStep.lobby": "去大厅看看新武将，认识一下你的伙伴吧。"
+}

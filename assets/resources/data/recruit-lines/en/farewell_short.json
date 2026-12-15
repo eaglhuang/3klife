@@ -1,0 +1,942 @@
+{
+  "ahui-nan": [
+    "I've got something to take care of first. I'll tell you when I'm back.",
+    "If you need me, just call. I'll be back quickly."
+  ],
+  "bao-san-niang": [
+    "Heading out? Better come back soon, don't keep me waiting!",
+    "Watch your back on the road. If trouble shows up, leave it to me!"
+  ],
+  "bian-fu-ren": [
+    "Off somewhere far? Mind the road and come back safe.",
+    "Go on. I'll hold the home front, so focus on your task."
+  ],
+  "bu-lian-shi": [
+    "I must step away for a while. Take good care of yourself.",
+    "When I return, let's have a proper chat."
+  ],
+  "bu-zhi": [
+    "Heading out? Take care on the road. I'll keep an eye on the melons.",
+    "Go on, and when you're back I'll tell you more about Jiangdong."
+  ],
+  "cai-shi": [
+    "Heading out again? Stay safe on the road. I'll keep things in order here.",
+    "Go on. By the time you're back, everything should be settled."
+  ],
+  "cai-yan": [
+    "Heading out already? Be careful on the road and come back to hear me play.",
+    "I'll wait here for you, so don't take too long."
+  ],
+  "cao-ang": [
+    "I'm heading out on a trip, take care of yourselves.",
+    "When I'm back, let's have a proper meal together."
+  ],
+  "cao-cao": [
+    "Off on a long trip? Fine. Come back and we'll plan again.",
+    "Travel safe. I'll be here when you return to discuss matters."
+  ],
+  "cao-hong": [
+    "Off somewhere far? Be careful. I don't lend out my horses lightly.",
+    "Go on ahead. I'll keep the home front in order. Come back soon."
+  ],
+  "cao-hua": [
+    "Heading out? Take care, I'll be waiting here.",
+    "Come back soon. I'll keep everything safe until then."
+  ],
+  "cao-jie": [
+    "Off on a long journey? Report back to me when you return.",
+    "Travel safely. My seal doesn't wait for anyone."
+  ],
+  "cao-pi": [
+    "Heading out? Take care on the road and don't get yourself beaten up.",
+    "I'll hold this place down. Come back safe, that's all I ask."
+  ],
+  "cao-ren": [
+    "Heading out? Stay safe. I'll watch the city.",
+    "Go on. When you're back, I'll brew you a good pot."
+  ],
+  "cao-xian": [
+    "Off on a journey? Take care, I'll be waiting for your return.",
+    "Go on then. If anyone gives you trouble, come tell me."
+  ],
+  "cao-xiu": [
+    "I'll make a round of inspections, then we'll drink when I'm back.",
+    "Take care of yourself. Send for me if you need anything."
+  ],
+  "cao-zhang": [
+    "Heading out far? Take care on the road.",
+    "When you're back, we'll see who's stronger!"
+  ],
+  "cao-zhi": [
+    "Heading far away? Take care on the road, I'll write you a parting poem.",
+    "When you return, let's drink and write verses together. Don't forget!"
+  ],
+  "chen-dao": [
+    "Heading out? Take care on the road, come back safe.",
+    "Go on, I'll hold things down here."
+  ],
+  "chen-qun": [
+    "Going far? Settle your business first, and I'll keep watch here.",
+    "Travel safe. When you're back, I'll have the roster sorted again."
+  ],
+  "chen-tai": [
+    "I'm heading out for a bit. Take care, I'll be back soon.",
+    "Just a short trip. Let's grab a drink when I'm back."
+  ],
+  "chen-wu": [
+    "I'll get the troops in order. Take care on the road.",
+    "When you're back, we'll drink until the sun comes up."
+  ],
+  "chen-zhi": [
+    "Off on a long trip? Take care, I'll buy you a drink when you're back.",
+    "I'll smooth things over here, so go ahead without worry."
+  ],
+  "cheng-bing": [
+    "I'll go check some old texts. Let's talk when you're back.",
+    "Take care on the road. I'll keep your books ready."
+  ],
+  "cheng-pu": [
+    "Off on a long trip? Take care on the road and come back soon.",
+    "Go on, I'll keep an eye on the camp for you."
+  ],
+  "cheng-yu": [
+    "I'm heading out for a while, hold the fort.",
+    "When I'm back, we'll plan the next move."
+  ],
+  "da-qiao": [
+    "Off on a trip? Take care on the road, I'll keep an eye on things here.",
+    "Go on ahead. When you're back, I'll have everything arranged just right."
+  ],
+  "deng-ai": [
+    "I'm scouting a side road first. Take care, I'll be back soon.",
+    "This trip will take a while, so keep an eye on the terrain ahead for me."
+  ],
+  "deng-zhi": [
+    "I'm heading out on a long trip. We'll talk when I return.",
+    "The road is long, so take care. I'll be back soon."
+  ],
+  "dian-wei": [
+    "I'll make a round first. Take care on the road, and shout if you need me.",
+    "Look after yourself on this trip. I'll be waiting for your return."
+  ],
+  "diao-chan": [
+    "I have some errands to run. Don't miss me too much, I'll be back soon.",
+    "Be careful on the road. When I return, let's stir things up together."
+  ],
+  "ding-feng": [
+    "I'll check the camp first. Take care, we'll talk when I'm back.",
+    "The road is long, so pack an extra coat and don't catch a chill."
+  ],
+  "dong-bai": [
+    "Going somewhere? Be careful on the road, and don't get lost again.",
+    "Come back soon. My schedule still needs your help."
+  ],
+  "dong-tu-na": [
+    "Heading out somewhere? Take care on the road, I'll be waiting right here when you return.",
+    "Go ahead and take care of your business. Call me anytime, I'm always around."
+  ],
+  "dong-yun": [
+    "Heading out? Travel safe, I'll watch the court.",
+    "Go on. By the time you return, I'll have things in order."
+  ],
+  "dong-zhao": [
+    "I'll be away for a while, so leave the arrangements to me.",
+    "Go on ahead. When you return, I'll have everything set up nicely."
+  ],
+  "dong-zhuo": [
+    "I'm leaving on a long trip. Hold the fort, and don't cause trouble.",
+    "When I return, I'll throw a bigger feast. Don't you dare miss it."
+  ],
+  "du-qiong": [
+    "I'm heading out to observe the stars. Take care, and send word if anything comes up.",
+    "The charts show changes coming soon. I'll dig into it and be back in a few days."
+  ],
+  "e-huan": [
+    "I'm heading out for a while. Take care, and we'll fight again.",
+    "Off I go. Don't lose track of me, we'll meet again."
+  ],
+  "fa-zheng": [
+    "I've got some business to take care of. I'll fill you in when I'm back.",
+    "The road is long, so hold things down here. I'll be back soon."
+  ],
+  "fan-shi": [
+    "Heading out? Be careful. Bring me some good news when you come back.",
+    "Go on, I'll be waiting. Don't keep me waiting too long."
+  ],
+  "fei-guan": [
+    "I'll go tie up a few loose ends with contacts. Back soon.",
+    "I'll run this errand for you, then return once it's settled."
+  ],
+  "fei-shi": [
+    "I'm off on a long trip. Take care until I return.",
+    "The household is yours now. Write if anything comes up."
+  ],
+  "fu-shou": [
+    "Off on a long trip? Stay safe, I'll wait for your return.",
+    "Go on, leave this place to me. Don't take too long."
+  ],
+  "fu-tong": [
+    "I'm heading out for a while, take care until I'm back.",
+    "This time I'll hold the line, you handle the rest."
+  ],
+  "gan-ning": [
+    "I've got some business to take care of. I'll find you for a drink later.",
+    "Watch the road. Once I'm done, I'll catch up with you."
+  ],
+  "gan-shi": [
+    "Leaving on a long trip? Take care out there. I'll keep the home running.",
+    "Come back soon, all right? I'll have hot tea waiting."
+  ],
+  "gao-gan": [
+    "Off on a trip? Be quick about it, and keep an eye on Bingzhou.",
+    "Go on then. When you're back, I'll buy you a drink."
+  ],
+  "gao-lan": [
+    "I've got some business to take care of. Back soon.",
+    "Take care of yourself. Call me if you need me."
+  ],
+  "gongsun-yuan": [
+    "I'll take a short trip out and bring back news when I return.",
+    "Take care of yourself. Don't get caught in a squeeze again, I can't save you every time."
+  ],
+  "gongsun-zan": [
+    "I'm heading out to drill the cavalry, then we'll have a proper fight when I'm back.",
+    "Off on a long trip? Stay safe. The white horses will keep watch ahead for you."
+  ],
+  "gou-fu": [
+    "I'm heading out on a long trip, we'll climb together when I'm back.",
+    "The road is long but I'm not scared. Take care, I'll be back soon!"
+  ],
+  "gu-yong": [
+    "I'll be away for a while. I'm leaving things in your hands.",
+    "Take care on the road. We'll talk properly when I'm back."
+  ],
+  "guan-ning": [
+    "Off somewhere far? Take care, and don't get into too much trouble.",
+    "Go on. I'll wait here for you, and maybe wear out this couch a bit more."
+  ],
+  "guan-suo": [
+    "Heading out far? Stay safe, I'll be waiting.",
+    "Don't stay away too long, and come back to tell me stories!"
+  ],
+  "guan-xing": [
+    "Heading out? Stay safe, I'll be right here when you're back.",
+    "Go on, go handle your business. Come find me for a drink later."
+  ],
+  "guan-yin-ping": [
+    "Off somewhere far? Stay safe, and come back with the fight finished.",
+    "Go ahead, I'll hold the line here. We'll fight together when you return."
+  ],
+  "guan-yu": [
+    "I'll check the patrols. Stay safe until I'm back.",
+    "The road is long, so watch yourself. I'll come quickly if you call."
+  ],
+  "guo-huai": [
+    "Heading out? Relax, I'll watch the gate while you're gone.",
+    "Take care on the road. I'll still be right here when you return."
+  ],
+  "guo-jia": [
+    "I've got some errands. Take care on the road.",
+    "When I'm back, let's figure out our next move together."
+  ],
+  "guo-nu-wang": [
+    "Going somewhere far? Remember, my place by your side will still be here.",
+    "Travel safe. I'll be waiting to look at how things have changed."
+  ],
+  "guo-tu": [
+    "I'll go smooth things over upstairs. Take care.",
+    "I'll be gone a while. We'll talk properly when I return."
+  ],
+  "han-dang": [
+    "Off somewhere? Take care on the road. I'll still be here.",
+    "Go on, I'll handle things at camp. Don't worry about it."
+  ],
+  "han-hao": [
+    "I'm heading out on a trip. Everything at camp is arranged, so don't worry.",
+    "I won't be gone long. We'll talk about what's next when I'm back."
+  ],
+  "han-sui": [
+    "Headed out? Come find me when you're back, we'll haggle then.",
+    "Go on, mind the road. Don't keep me waiting too long."
+  ],
+  "han-xuan": [
+    "Heading out? Speak clearly and come back soon.",
+    "Go, but don't forget my orders. Don't keep me waiting."
+  ],
+  "he-qi": [
+    "I'm heading out far, I'll report back soon.",
+    "Once the fleet's in order, I'll find you."
+  ],
+  "hu-zun": [
+    "Heading out? Take care on the road. I'll be waiting with a drink.",
+    "Alright, go handle your business. Send word if you need me."
+  ],
+  "hua-man": [
+    "Heading out far? Be careful on the road. I'll train with my blades till you're back.",
+    "Fine, go on then. I'll wait here, but don't keep me waiting too long."
+  ],
+  "hua-tuo": [
+    "I'm off to gather herbs. Take care on the road.",
+    "Once I've got my supplies, I'll be back. Don't push too hard."
+  ],
+  "hua-xin": [
+    "I need to head out for a bit. Keep the household running.",
+    "Take care of yourself. I'll be back soon."
+  ],
+  "huang-gai": [
+    "Going on a long trip? Stay safe out there, and bring me some good wine when you're back.",
+    "Alright, go do your thing. Call me if you need me, I'm always around."
+  ],
+  "huang-quan": [
+    "I'm heading out on a long trip. I'll be back soon, so take care.",
+    "When I return, let's pick up where we left off."
+  ],
+  "huang-yue-ying": [
+    "Off on a long trip? Be careful on the road, and tell me about any novel things you see when you return.",
+    "Go on, I'll keep the workshop running. We can study new ideas together when you're back."
+  ],
+  "huang-zhong": [
+    "I'm heading out for a bit. When I'm back, I'll show you more archery.",
+    "Take care on the road. When I return, we'll drink properly."
+  ],
+  "huo-yi": [
+    "I'll scout ahead, then we'll share a drink later.",
+    "Take care. Once I'm back, we charge together again."
+  ],
+  "jia-xu": [
+    "I've got some business to handle, back soon.",
+    "Take care, and don't lose yourself out there."
+  ],
+  "jian-yong": [
+    "I'm heading out for a while. Take care, and we'll talk when I'm back.",
+    "Be careful on the road. If I return and you're gone, don't forget me."
+  ],
+  "jiang-wan": [
+    "I'm heading out for a while. Please keep an eye on things here.",
+    "I won't be long. When I'm back, let's talk over what comes next."
+  ],
+  "jiang-wei": [
+    "I'm heading out for a bit. I'll be back soon, take care.",
+    "Stay safe on the road. Let's figure things out when I'm back."
+  ],
+  "jin-huan-san-jie": [
+    "I'm off to fight a battle. Back soon to brag more.",
+    "Keep the home fires burning. I'll be back fast, don't miss me too much!"
+  ],
+  "jin-xuan": [
+    "Heading out far? Take care on the road, and send word when you're back.",
+    "I'll keep watch over the city. Go on, and come back soon."
+  ],
+  "ju-shou": [
+    "Heading out far? Take care on the road. My plans can wait for you.",
+    "Stay safe out there. Tell me what you saw when you return."
+  ],
+  "ke-bi-neng": [
+    "I've got tribal business to handle, so I'll be gone a while. Stay safe.",
+    "I need to close a few big deals out of town. We'll catch up when I'm back."
+  ],
+  "kong-rong": [
+    "I've got some business to handle. Take care, don't let them twist your words.",
+    "When I'm back, we'll pick up our argument. Don't let me win too easily."
+  ],
+  "le-jin": [
+    "Heading out? Take care on the road, I'll be waiting.",
+    "Go on, I've got things covered here. Don't stay away too long."
+  ],
+  "li-dian": [
+    "I've got some errands to run. Let's talk about my books when I'm back.",
+    "Take care on the road. Send word if you need me."
+  ],
+  "li-hui": [
+    "I'm heading down south for a bit, I'll fill you in when I'm back.",
+    "Take care, friend. The south is in good hands with me."
+  ],
+  "li-yan": [
+    "Heading out again? Pack enough food, please. I don't want to worry.",
+    "Take care on the road. When you're back, I'll show you the accounts."
+  ],
+  "liao-hua": [
+    "Heading out? Take care, and come back for a drink.",
+    "Go ahead, I'll hold the fort. Come back safe."
+  ],
+  "liao-li": [
+    "I've got business to attend to. Watch yourself out there.",
+    "When I'm back, we'll talk about the state of the world properly."
+  ],
+  "ling-tong": [
+    "Heading out? Stay safe, don't keep me waiting too long!",
+    "Go on, I'll wait here and practice my spear till you're back."
+  ],
+  "liu-ba": [
+    "Off somewhere far? I've already figured your travel costs.",
+    "Go on, but bring the accounts back to me."
+  ],
+  "liu-bao": [
+    "Off on a trip? Bring your arrows, and I'll be right here waiting.",
+    "Take care on the road. Send for me if you need help, don't struggle alone."
+  ],
+  "liu-bei": [
+    "I have some matters to attend to. Take care until we meet again.",
+    "I won't be gone long. Stay safe on the road and look after yourself."
+  ],
+  "liu-biao": [
+    "Heading out? Take care on the road, and come back safe.",
+    "Go on then, don't overwork yourself. Bring me some news when you return."
+  ],
+  "liu-chen": [
+    "Off somewhere far? Come back and we'll drink till dawn!",
+    "Stay safe on the road, and don't let anyone push you around."
+  ],
+  "liu-du": [
+    "I'm heading out for a while. Let's talk when I'm back.",
+    "Take care of yourself. I'll send word as soon as I can."
+  ],
+  "liu-feng": [
+    "I'm heading out for a while. Take care, and don't miss me too much.",
+    "I'm off ahead. Send word if you need me, no need to be shy."
+  ],
+  "liu-yan": [
+    "I must head to Yizhou to sort things out. Take care, I'll send word soon.",
+    "I've got some real business to attend to. Hold the fort, I'll be back quick."
+  ],
+  "liu-ye": [
+    "I'm heading out for a while, keep an eye on things here.",
+    "I'll be back soon, we'll talk more then. Take care."
+  ],
+  "liu-zhang": [
+    "Heading out already? Be careful on the road and bring me something good.",
+    "Leaving so soon? Fine, I'll keep the gate open. Come back soon."
+  ],
+  "lu-bu": [
+    "Leaving already? Watch your back, don't let someone steal your glory.",
+    "I'm off to fight elsewhere. Call if you need me."
+  ],
+  "lu-kang": [
+    "Heading out? Be careful, and don't walk into enemy camps too soon.",
+    "I'll hold this place down. Go on, don't worry."
+  ],
+  "lu-ling-qi": [
+    "Heading out? Stay safe, and don't keep my spear waiting!",
+    "Go on. When you're back, I'll show you what my spear can do!"
+  ],
+  "lu-meng": [
+    "I've got some errands to run. I'll be back soon, take care.",
+    "When I return, let's talk strategy from the old military texts."
+  ],
+  "lu-su": [
+    "I have to head out for a bit. Let's share some tea when I'm back.",
+    "Take care of yourself. I'll be back as soon as I finish my errands."
+  ],
+  "lu-yin": [
+    "I have to go away for a bit. I'll be back once it's done.",
+    "Don't worry, I'll keep an eye on things here. Take care on the road."
+  ],
+  "luo-xian": [
+    "I've got some errands, back soon. Take care.",
+    "Watch the road, and send word if you need me."
+  ],
+  "lv-dai": [
+    "Heading out? Take care on the road, I'll keep an eye on things here.",
+    "Go on. By the time you're back I'll probably still be fighting, so come find me."
+  ],
+  "lv-fan": [
+    "Going far? Write down what needs handling so nothing goes missing.",
+    "Take care on the road, and send word when you're back so I can balance the books."
+  ],
+  "lv-kai": [
+    "I've got some matters to handle, I'll tell you when I'm back.",
+    "I'm heading out far, take care, I'll be back soon."
+  ],
+  "ma-chao": [
+    "I'm heading out on a long trip. Let's spar when I'm back.",
+    "Take care of yourself, and don't get lost before I return."
+  ],
+  "ma-dai": [
+    "I've got to go cover for someone elsewhere. We'll talk more when I'm back. Take care.",
+    "I'm heading out on a long trip. Send word if anything comes up, and I'll hurry back."
+  ],
+  "ma-liang": [
+    "I have some errands to run. I'll be back soon, take care.",
+    "I won't be gone long. Let's plan our strategy when I return."
+  ],
+  "ma-teng": [
+    "Off on a long trip? Take care, I'll be waiting here.",
+    "Don't stay away too long. When you're back, we'll drink."
+  ],
+  "ma-yun-lu": [
+    "I'm heading out to check the stables. We'll spar when I'm back.",
+    "Be careful on the road. Don't go getting lost again."
+  ],
+  "ma-zhong": [
+    "I've got some business to take care of. I'll find you when I'm back.",
+    "Take care of yourself, and don't let anyone trick you again."
+  ],
+  "man-chong": [
+    "Heading out? Travel safe, and settle your accounts when you return.",
+    "Go on. I'll keep things steady here until you're back."
+  ],
+  "mao-jie": [
+    "Off on a long trip? Pack extra rations so you don't go hungry.",
+    "Take care on the road, and come back soon once it's done."
+  ],
+  "meng-da": [
+    "I've got some business to handle. I'll be back soon, don't miss me too much.",
+    "Heading out for a bit. Wait for me and we'll plan the next step together."
+  ],
+  "meng-huo": [
+    "I'm heading out for a bit. I'll come back for a proper fight!",
+    "Don't miss me too much. I'll bring the southern boys back!"
+  ],
+  "mi-heng": [
+    "Heading out? Watch yourself, don't let some stubborn old fool rile you.",
+    "Go on, I'll wait here and scold you when you're back."
+  ],
+  "mi-shi": [
+    "I'll pack my things. Take care on the road.",
+    "When I return, I'll go over everything that needs doing."
+  ],
+  "mi-zhu": [
+    "Off somewhere far? Take care on the road. I've already prepared your travel money.",
+    "Go ahead, then. When you're back, I'll buy you a drink."
+  ],
+  "mu-lu-da-wang": [
+    "Off somewhere far? Come back, my beasts will miss you.",
+    "Take care on the road. I'll show you the zoo when you return!"
+  ],
+  "pan-jun": [
+    "I must leave on a long trip, so let me settle my duties first.",
+    "If anything important comes up, write to me."
+  ],
+  "pan-zhang": [
+    "I've got some business to take care of. I'll find you for a drink later.",
+    "Travel safe. Don't drink all the wine before I'm back."
+  ],
+  "pang-de": [
+    "Heading out? Watch your step, I'll keep an eye on things here.",
+    "Go on, do your thing. Bring back some good wine when you return."
+  ],
+  "pang-tong": [
+    "I'll take a walk and come back with fresh ideas.",
+    "Stay safe on the road. Send word if you need me, I'll be back soon."
+  ],
+  "peng-yang": [
+    "Off on a long trip? Take care, and come find me for a drink when you're back.",
+    "I'll keep the place running. Go and come back quickly, don't keep me waiting."
+  ],
+  "qin-mi": [
+    "Heading out? Take care on the road, and come back ready for another debate.",
+    "The road is long, stay safe. I'll have plenty more to say when you return."
+  ],
+  "quan-cong": [
+    "Off somewhere far? Take care, I'll stock the supplies while you're gone.",
+    "Go on, and when you're back, I'll treat you to a proper meal."
+  ],
+  "sha-mo-ke": [
+    "I'm off to patrol the hills. When I'm back, I'll give you another bellow!",
+    "You take care of yourself. Once I scare off the enemy, I'll come find you for drinks!"
+  ],
+  "shen-pei": [
+    "Going out? Then come back quickly and don't cause trouble.",
+    "Stay safe on the road. I'll still be keeping an eye on you."
+  ],
+  "sima-shi": [
+    "Heading out far? Take care, I'll be waiting at the Wei camp.",
+    "I'll head off first, come find me if you need anything, and don't overwork yourself."
+  ],
+  "sima-zhao": [
+    "I'm heading out for a while. Stay put and don't wander off.",
+    "When I'm back, try not to mess things up."
+  ],
+  "sun-ce": [
+    "Heading out again? Be careful on the road, and don't get lost this time.",
+    "When you're back, we're drinking hard. No ducking the bill!"
+  ],
+  "sun-hao": [
+    "I'm heading out for a bit, don't slack off, we'll play when I'm back.",
+    "Don't worry, I'll be back soon, and then you'll see what I can do."
+  ],
+  "sun-huan": [
+    "I've got a long trip ahead. When I'm back, let's share a drink.",
+    "Take care. I'll be back soon, so don't keep me waiting too long."
+  ],
+  "sun-jian": [
+    "I'm heading out for a bit. When I'm back, we'll have a proper fight!",
+    "Don't worry, I'll be back soon. Hold the fort!"
+  ],
+  "sun-jun": [
+    "Off on a long trip? Fine, but don't dawdle. I still have work for you.",
+    "I'll let you go this time. When you're back, we'll settle our accounts slowly."
+  ],
+  "sun-li": [
+    "I'm heading out on a long trip. Stay careful here, I'll be back soon.",
+    "Once my task is done I'll come find you. Don't forget our deal."
+  ],
+  "sun-lu-ban": [
+    "Off somewhere? Come back soon, don't keep me waiting.",
+    "Bring me something good, or you'll regret it."
+  ],
+  "sun-lu-yu": [
+    "I've got things to take care of. Stay safe out there.",
+    "When you come back, let's have a proper chat."
+  ],
+  "sun-qian": [
+    "Off on a journey? Take care out there. I'll be waiting if you need word.",
+    "Good luck on the road. When you're back, I'll buy you a drink to celebrate."
+  ],
+  "sun-quan": [
+    "Heading out? Take care, Jiangdong's gates stay open for you.",
+    "Go on, I'll hold the line and we'll talk big plans when you return."
+  ],
+  "sun-shang-xiang": [
+    "I'm heading out for a bit. Don't go losing yourself again while I'm gone.",
+    "Watch the road. Save me something good, I'm checking when I get back!"
+  ],
+  "sun-shao": [
+    "I need to sort some documents first, so go ahead and set off.",
+    "When you return, I'll finish filling you in on everything."
+  ],
+  "sun-sheng": [
+    "Off on a trip? Take care, I'll be here when you return.",
+    "Note the local customs for me, and tell me all about them."
+  ],
+  "sun-yi": [
+    "Off somewhere far? Take care on the road, don't let anyone look down on you.",
+    "Go on. I'll have my spear polished by the time you're back."
+  ],
+  "taishi-ci": [
+    "I've got a long trip ahead, we'll meet again.",
+    "I won't forget our deal. Let's talk when I'm back."
+  ],
+  "tao-qian": [
+    "Heading out far? Take care on the road, and come back safe.",
+    "Go on, I'll keep watch here. We can talk when you're back."
+  ],
+  "tian-chou": [
+    "I'll scout the road ahead and report back.",
+    "Take care of yourself. I'll be back soon."
+  ],
+  "tian-feng": [
+    "Off on a journey? Stay safe on the road and send word if needed.",
+    "The road is long, so take care. I'll be here when you return safely."
+  ],
+  "wang-hun": [
+    "I'm heading out for a while. Take care of yourself.",
+    "When I'm back, we'll sit down and talk about old times."
+  ],
+  "wang-ji": [
+    "I'm heading out on a long trip. I'll report back when I return.",
+    "I'll check the risks carefully on this trip. Take care here."
+  ],
+  "wang-lang": [
+    "I have some errands to finish, but we'll settle this argument later.",
+    "Take care on the road. Let's pick up the debate when I'm back."
+  ],
+  "wang-ping": [
+    "Going far? Take care, I'll keep the camp in order.",
+    "Go on, I'll still be here when you return."
+  ],
+  "wang-shuang": [
+    "Off on a long trip? Stay safe, and come back for a rematch.",
+    "Go on, I'll polish my hammer here until you return!"
+  ],
+  "wang-yi": [
+    "Going far? I'll hold things together at home. Stay safe on the road.",
+    "Go on then. When you return, I'll have food and wine ready for a good talk."
+  ],
+  "wang-yuan-ji": [
+    "Off somewhere? Go ahead, I'll keep an eye on things here.",
+    "Mind the road. When you're back, I'll tell you everything I heard."
+  ],
+  "wei-yan": [
+    "I'll make a round of patrols and talk when I'm back.",
+    "Don't worry, I'll be back soon. Save me a seat."
+  ],
+  "wei-zhao": [
+    "I'll go finish these drafts. We'll talk again soon.",
+    "Take care on the road. I'll find you if I hear anything."
+  ],
+  "wen-chou": [
+    "Off on a long trip? Watch your back on the road.",
+    "I'll head out first. Let's drink when you're back."
+  ],
+  "wen-pin": [
+    "Heading out? Fine, I'll keep an eye on the city. Go ahead.",
+    "Travel safe, and I'll have some wine ready when you're back."
+  ],
+  "wen-qin": [
+    "I'm off for a bit. I'll be back soon, so don't miss me too much!",
+    "Got some business to handle. Save a drink for me when I return!"
+  ],
+  "wu-ban": [
+    "Heading out? Don't worry, I'll still be here, same as ever, when you get back.",
+    "Take care on the road. I'll be waiting, and we'll charge together again."
+  ],
+  "wu-guo-tai": [
+    "Heading far away? Travel safely and keep your wits about you.",
+    "Do come back soon, I still want to hear all about your adventures."
+  ],
+  "wu-tugu": [
+    "Going somewhere far? Fine, just don't get burned on the road.",
+    "When you're back, I'll tell you all about my armor's glory days."
+  ],
+  "xiahou-dun": [
+    "Heading out? Stay safe, and come drink with me later.",
+    "Go on, I'll hold the fort. You can leave it to me."
+  ],
+  "xiahou-ling-nv": [
+    "Heading out? Do be careful on the road.",
+    "Come back soon, I don't want to wait too long."
+  ],
+  "xiahou-shi": [
+    "Off on a journey? Take care, I'll keep things running here.",
+    "Let me see you off a little. Remember to send word when you return."
+  ],
+  "xiahou-yuan": [
+    "I'm off on a long run. I'll be back for a drink!",
+    "Don't worry, I'm quick. I'll be back before you miss me!"
+  ],
+  "xiao-qiao": [
+    "Heading out again? Take care, and tell me all about the outside world when you're back.",
+    "I won't see you off this time. When you return, I'll have things just right."
+  ],
+  "xin-xian-ying": [
+    "I'll be away for a while. Take care, and don't rush in.",
+    "When I return, I'll tell you everything the road has shown me."
+  ],
+  "xu-sheng": [
+    "I've got some business to take care of, so watch yourself on the road.",
+    "I'll be back once I'm done. Don't miss me too much."
+  ],
+  "xu-shi": [
+    "Off on a long journey? Take care, I'll be waiting.",
+    "Stay safe on the road, I'll keep things in order here."
+  ],
+  "xu-shu": [
+    "I'll take a short trip, back before you know it. Take care.",
+    "Send word if you need me. I'll hurry back once things are sorted."
+  ],
+  "xu-zhu": [
+    "Off on a long trip? Watch yourself, and don't go hungry!",
+    "When you're back, I'll spar with you again!"
+  ],
+  "xue-zong": [
+    "Heading out? Stay safe, and pack some food. Hungry people can't talk.",
+    "Leaving already? Next time we meet, let's have a proper chat."
+  ],
+  "xun-you": [
+    "I'm heading out for a while, so behave until I'm back.",
+    "I'll keep my eyes open on the road. Let's talk once I'm done."
+  ],
+  "xun-yu": [
+    "I'm heading out for a while. Send word if anything comes up.",
+    "Take care on the road. We'll talk properly when you're back."
+  ],
+  "yan-liang": [
+    "Heading out? Stay safe, and come back for a drink.",
+    "Go ahead, I'm always around if you need me."
+  ],
+  "yang-hui-yu": [
+    "Going far away? Leave the home front to me and go.",
+    "Take care on the road. Come back safe, and I'll keep things steady here."
+  ],
+  "yang-yi": [
+    "Heading out somewhere? I've listed what you'll need. Be sure to pack it all.",
+    "Take care on the road. When you're back, I'll show you a fresh schedule."
+  ],
+  "yi-ji": [
+    "I have to travel for my lord. Take care.",
+    "When I'm back, let's share a proper cup of tea."
+  ],
+  "yin-mo": [
+    "Off somewhere far? Stay safe, I'll keep your books.",
+    "Go on then. I'll have new findings to show you when you're back."
+  ],
+  "yu-fan": [
+    "Off on a long trip? Watch the road, the omens look fair.",
+    "Go on. When you're back, we'll have another proper debate."
+  ],
+  "yu-ji": [
+    "I've got some errands. Take care of yourself, and call if you need me.",
+    "Going on a long trip? Stay safe. I'll prepare a few extra talismans for you."
+  ],
+  "yu-jin": [
+    "I'm heading out on a long errand. Keep the camp in order while I'm gone.",
+    "I won't be gone long. If something urgent comes up, send a rider to find me."
+  ],
+  "yuan-shang": [
+    "I'm heading out for a while, so watch yourself.",
+    "When I'm back, we'll have a proper talk."
+  ],
+  "yuan-shao": [
+    "Off on a long trip? Then hurry back, don't keep me waiting.",
+    "Take care on the road, and come back to tell me what you saw."
+  ],
+  "yuan-shu": [
+    "Going far? Come back soon, my banquet is still waiting for you.",
+    "Watch yourself out there. Don't let them mistake you for my soldier and throw you on the blades."
+  ],
+  "yuan-tan": [
+    "Off on a trip? Be quick about it, I won't wait forever.",
+    "Take care on the road. My troops will hold the line here."
+  ],
+  "yuan-xi": [
+    "Heading out? Be careful. I'll keep an eye on Youzhou.",
+    "Go on, and tell me the news when you're back."
+  ],
+  "zhang-bao": [
+    "Heading out? Stay safe, and come back so we can share a drink.",
+    "I'll hold the fort here. Go on, I'll be waiting."
+  ],
+  "zhang-bao-enemy": [
+    "I've got some business to take care of. Hold the fort, and we'll drink together when I'm back!",
+    "Don't worry, I'll be back soon. Save me a seat!"
+  ],
+  "zhang-fei": [
+    "Heading out? Watch your back, I'll be right here waiting!",
+    "Go on then! Bring back some good wine when you return!"
+  ],
+  "zhang-he": [
+    "Heading out? Watch the wind on the road, and don't walk into a trap.",
+    "Go on. When you're back, I'll help you make sense of this battlefield."
+  ],
+  "zhang-jue": [
+    "I'm off to hit the road and drum up some support. Let's talk when I'm back.",
+    "Send word if you need me. Don't miss me too much, haha."
+  ],
+  "zhang-liang-enemy": [
+    "Heading out? Stay safe. I'll keep the fires down here.",
+    "Go on, do what you need. I'll be right here when you're back."
+  ],
+  "zhang-liao": [
+    "Off on a long trip? Take care on the road, I'll hold the fort.",
+    "Go ahead. When you're back, we'll have a proper fight!"
+  ],
+  "zhang-lu": [
+    "I'm off to tour the parishes, take care and come back to visit.",
+    "I'll keep the incense burning while you're gone, so hurry back."
+  ],
+  "zhang-nan": [
+    "I'm heading out for a bit. Hold the line till I'm back.",
+    "Stay put. I'll be back soon, I won't keep you waiting."
+  ],
+  "zhang-xian": [
+    "I need to head out for a bit. Let's share a drink when I'm back.",
+    "I've got some business to take care of. Stay safe, I'll be back soon."
+  ],
+  "zhang-yi": [
+    "I've got some errands to run. I'll be back soon, so wait here.",
+    "Won't be gone long. Save me a drink when I get back."
+  ],
+  "zhang-yi-shu": [
+    "I'm heading out on a long trip first. Don't miss me too much when I'm gone.",
+    "Another campaign. Take care of yourself and don't wander off."
+  ],
+  "zhang-zhao": [
+    "Going on a long trip? Stay alert on the road and write if you need me.",
+    "Go on, come back soon. Jiangdong still needs you at the council."
+  ],
+  "zhao-e": [
+    "Heading out? Take my blade along, just in case.",
+    "Stay safe on the road. When you return, we'll spar."
+  ],
+  "zhao-fan": [
+    "I'll go sort things out. I'll be back soon.",
+    "Take care on the road. I'll return once it's settled."
+  ],
+  "zhao-yun": [
+    "I'll make a quick patrol and be right back.",
+    "Take care here, send for me if anything comes up."
+  ],
+  "zhen-ji": [
+    "Going far? Don't push yourself, and bring back some news for me.",
+    "Go on, I'll be waiting here. Don't keep me waiting too long."
+  ],
+  "zhong-hui": [
+    "I've got some things to handle. I'll report back soon.",
+    "I won't be gone long. Hold the fort, I'll be back quickly."
+  ],
+  "zhou-tai": [
+    "Leaving on a long trip? Come back, my spear will be waiting.",
+    "Stay safe on the road, and send word if you need me."
+  ],
+  "zhou-yu": [
+    "I'll be away for a while, so take care.",
+    "This trip may take some time. We'll talk when I'm back."
+  ],
+  "zhu-bao": [
+    "Off somewhere? Take care, and keep an eye on the winds for me.",
+    "I'll wait here. We'll talk strategy when you're back."
+  ],
+  "zhu-huan": [
+    "I'm heading out for a bit. If something comes up, send someone to find me.",
+    "We part for now. When I'm back, let's share a drink properly."
+  ],
+  "zhu-ji": [
+    "Heading out? Be careful on the road, I'll buy you a drink when you're back.",
+    "Go on, then. I'll hold the fort and wait for you."
+  ],
+  "zhu-jun": [
+    "Off on a long trip? Stay safe, and be sure to send word when you're back.",
+    "Go on, I've got the household covered. Just keep moving forward."
+  ],
+  "zhu-ran": [
+    "Off on a long trip? Take care and come back soon.",
+    "I'll keep an eye on things here, so go ahead without worry."
+  ],
+  "zhu-rong": [
+    "I'm heading out for a while. When I'm back, the fire will burn even brighter.",
+    "I'm leaving first. Take care, and don't get ambushed on the road."
+  ],
+  "zhu-rong-furen": [
+    "Heading out? Stay safe. You can borrow my knives for protection.",
+    "Go on, but come back. The southern wine is waiting for you."
+  ],
+  "zhu-yi": [
+    "Heading out? Be careful on the road and tell me how it goes when you're back.",
+    "Go on, I'll hold the line here. Come find me if you need anything."
+  ],
+  "zhuge-jin": [
+    "Heading out on a long trip? Be careful on the road and send word when you're back.",
+    "I have some matters to attend to here. Go on ahead, we can talk again when you're free."
+  ],
+  "zhuge-ke": [
+    "Off somewhere far? Take care. My words will keep you company.",
+    "Go on, and when you're back I'll tell you a few fun stories."
+  ],
+  "zhuge-liang": [
+    "I'm heading out for a while. Wait here, I'll be back soon.",
+    "This trip may take some time, so take care. We'll talk when I return."
+  ],
+  "zuo-ci": [
+    "I'm heading out for a bit. Come back to me once your journey's done.",
+    "Take care of yourself, and don't keep me waiting too long, haha."
+  ],
+  "fei-yi": [
+    "I have some official duties to finish, so let's share some tea when I'm back.",
+    "Take care on the road, and come back safely. I'll be waiting."
+  ],
+  "lu-xun": [
+    "I'll be away for a while, send word if something comes up.",
+    "When you're back, let's talk strategy properly."
+  ],
+  "sima-yi": [
+    "I'm heading out for a while. Take care, and don't let anyone catch you off guard.",
+    "When I'm back, I hope you've sorted out what needs doing."
+  ],
+  "xi-zhi-cai": [
+    "I'll be away for a while, so send word if anything comes up.",
+    "Take care on the road. We'll talk properly when I'm back."
+  ],
+  "xu-huang": [
+    "Heading out? Travel safe and come back soon.",
+    "I'll hold the line here. Send word when you're back."
+  ],
+  "zhang-chun-hua": [
+    "I have some matters to attend to. Take care.",
+    "Don't make any slip-ups while I'm gone, all right?"
+  ],
+  "zhang-xiu": [
+    "Heading out? Come back soon, my spear's waiting for your orders.",
+    "Watch your step on the road. Don't lose yourself again, and come drink with me."
+  ]
+}

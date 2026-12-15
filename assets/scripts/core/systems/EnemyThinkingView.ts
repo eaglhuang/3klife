@@ -18,8 +18,22 @@ export const ENEMY_THINKING_DOT_STEP_SEC = 0.4;
 export const ENEMY_THINKING_BREATH = { minOpacity: 140, maxOpacity: 255, halfPeriodSec: 0.7 } as const;
 
 /** 依經過秒數回傳提示文字；負數或非有限值視為 0 */
-export function enemyThinkingText(elapsedSec: number): string {
+export function enemyThinkingText(elapsedSec: number, baseText: string = ENEMY_THINKING_BASE_TEXT): string {
     const t = Number.isFinite(elapsedSec) && elapsedSec > 0 ? elapsedSec : 0;
     const dots = (Math.floor(t / ENEMY_THINKING_DOT_STEP_SEC) % 3) + 1;
-    return ENEMY_THINKING_BASE_TEXT + '.'.repeat(dots);
+    return baseText + '.'.repeat(dots);
+}
+
+/**
+ * 敵方回合播放倍率的小字標示（12/08 稽核「1.5 倍播放無標示」）：倍率大於 1 才顯示，取一位小數。
+ * 倍率為 1、NaN 或非有限值時回傳空字串。
+ */
+export function enemyThinkingSpeedNote(playbackScale: number): string {
+    if (!Number.isFinite(playbackScale) || playbackScale <= 1) return '';
+    return ' · 加速 ×' + (Math.round(playbackScale * 10) / 10).toFixed(1);
+}
+
+/** 提示列完整文字：句尾點數循環加上加速標示 */
+export function enemyThinkingLine(elapsedSec: number, playbackScale: number): string {
+    return enemyThinkingText(elapsedSec) + enemyThinkingSpeedNote(playbackScale);
 }

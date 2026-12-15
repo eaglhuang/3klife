@@ -9,6 +9,7 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { shouldAskScoutBeforeSortie } from '../assets/scripts/shared/BattleEntryParams';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.resolve(__dirname, '..');
 
 export function createTutorialScoutSkipSuite(): TestSuite {
@@ -24,7 +25,7 @@ export function createTutorialScoutSkipSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 的偵查入口接上教學戰跳過判斷', () => {
-        const source = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const source = readLobbySceneSources();
         assert.isTrue(
             source.includes('if (!shouldAskScoutBeforeSortie(services().session.clearedStageIds)) return true;'),
             'LobbyScene._askScoutBeforeSortie 沒有教學戰跳過判斷',

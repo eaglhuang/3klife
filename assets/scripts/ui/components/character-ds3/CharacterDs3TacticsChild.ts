@@ -15,7 +15,7 @@ import {
     type SkillDetailState,
 } from '../../../core/systems/SkillDetailView';
 import { getTacticTpCost } from '../../../core/systems/SortieDeploy';
-import { resolveBattleSkillProfile } from '../../../battle/skills/BattleSkillProfiles';
+import { resolveBattleSkillProfile } from '../../../core/systems/BattleSkillProfiles';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../../shared/SkillRuntimeContract';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../general-detail/SkillDefinitionCache';
 import { formatTacticCategory } from '../general-detail/GeneralDetailFormatters';

@@ -36,9 +36,18 @@ import type { HallWanderData } from '../../shared/lobby/wanderSupport';
 import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
 import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
+import { WorldMapEntry } from '../world/WorldMapEntry';
+import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
+import { services } from '../../core/managers/ServiceLoader';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
+/** 勢力圖演出的跳過列：設計座標，頂端距離與寬高待整合建置截圖確認 */
+const MAP_SKIP_BAR_TOP = 150;
+const MAP_SKIP_BAR_WIDTH = 340;
+const MAP_SKIP_BAR_HEIGHT = 48;
+const MAP_SKIP_BTN_WIDTH = 150;
+const MAP_SKIP_BTN_GAP = 20;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
@@ -105,6 +114,8 @@ export interface LobbyHallScreenDeps {
     readonly stage?: LobbyHallStageDepsInput | null;
     /** 勢力圖三態版面；沒載到時為 null，不掛地圖播放 */
     readonly mapLayout?: HallMapLayout | null;
+    /** 勢力圖演出的跳過鈕文字（由場景用 i18n 給）；沒給就不建跳過列 */
+    readonly mapSkipLabels?: { readonly skip: string; readonly skipAll: string } | null;
 }
 
 export interface LobbyHallTopbarView {
@@ -175,6 +186,8 @@ export class LobbyHallScreenBinder {
     private _map: HallMapTurnPlayer | null = null;
     /** 勢力圖州色圖層（PROG-2-10479）：掛在地圖 content 節點上 */
     private _mapOwners: HallMapOwnerLayer | null = null;
+    /** 點迷你勢力圖開天下大地圖疊層（PROG-2-12206） */
+    private readonly _worldMap = new WorldMapEntry(this._screenRoot);
     private readonly _tickStage = (): void => {
         if (this._stage && this._deps.stage) this._stage.tick(this._deps.stage.nowSec());
     };
@@ -188,10 +201,19 @@ export class LobbyHallScreenBinder {
         const onPanel = _deps.onPanel;
         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
         this._bindWallTargets();
+        this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
+        // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
+        try {
+            mountSeasonAutoShow(services().session, this._worldMap);
+        } catch {
+            /* 季序旁路掛不上不擋大廳（測試環境或服務未就緒） */
+        }
+        if (WorldMapEntry.demoFlagged()) setTimeout(() => this._worldMap.runDemoIfFlagged(), 1500);
         // 設計稿牆上寫死的範例任務不可被玩家看到或點到：真任務資料到之前先收成載入狀態（PROG-2-9130）
         this.setWallsLoading();
         this._bindBubbleChoices();
         if (_deps.mapLayout) this._map = this._createMapPlayer(_deps.mapLayout);
+        if (this._map && _deps.mapSkipLabels) this._createMapSkipBar(this._map, _deps.mapSkipLabels);
         if (_deps.stage) this._createStage(_deps.stage);
         if (_deps.fxConfig) this._fx = this._createFxLayer(_deps.fxConfig);
     }
@@ -235,11 +257,12 @@ export class LobbyHallScreenBinder {
                 ?? this._findDescendantByName(this._screenRoot, nodeName);
             setText(node, text);
         };
-        applyField('LobbyHallScreen_span_1', formatVal(view.gold));
-        applyField('LobbyHallScreen_silver_value', formatVal(view.silver));
-        applyField('LobbyHallScreen_span_2', formatVal(view.gems));
-        applyField('LobbyHallScreen_span_3', formatVal(view.food));
-        applyField('LobbyHallScreen_span_4', formatVal(view.troops));
+        // 資源數值缺值一律顯示 0，不讓模板預設的「—」留在畫面上
+        applyField('LobbyHallScreen_span_1', formatVal(view.gold ?? 0));
+        applyField('LobbyHallScreen_silver_value', formatVal(view.silver ?? 0));
+        applyField('LobbyHallScreen_span_2', formatVal(view.gems ?? 0));
+        applyField('LobbyHallScreen_span_3', formatVal(view.food ?? 0));
+        applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
             applyField('LobbyHallScreen_div_7', view.officerSubtitle);
         }
@@ -349,6 +372,16 @@ export class LobbyHallScreenBinder {
         if (reaction && this._crowd) this._crowd.react(reaction);
     }
 
+    /** 在場可說話的武將 id；沒有人群時回空陣列（PROG-2-11238） */
+    talkableIds(): string[] {
+        return this._crowd?.talkableIds() ?? [];
+    }
+
+    /** 某位在場武將的泡泡錨點（名牌節點）；不在場回 null（PROG-2-11238） */
+    talkAnchorOf(generalId: string): Node | null {
+        return this._crowd?.talkAnchorOf(generalId) ?? null;
+    }
+
     /** 人群名牌顯示開關：子選單蓋在大廳上層時暫藏，並一併收起開啟中的泡泡避免重疊 */
     setCrowdTagsVisible(visible: boolean): void {
         if (!visible) this._closeBubble();
@@ -374,6 +407,7 @@ export class LobbyHallScreenBinder {
     /** 州色圖層換一批標記（換季、事件、勢力變動後呼叫） */
     refreshMapOwners(marks: readonly HallMapOwnerMark[]): void {
         this._mapOwners?.render(marks);
+        this._worldMap.setMarks(marks);
     }
 
     /** 開大廳時呼叫：立刻排站位並開始定時輪換 */
@@ -654,6 +688,44 @@ export class LobbyHallScreenBinder {
         player.configure(layout, { width: HALL_SANDBOX_WIDTH, height: HALL_SANDBOX_HEIGHT });
         player.setMode('mini', true);
         return player;
+    }
+
+    /** 演出期間顯示「跳過」「全部略過」，演出結束後隱藏（PROG-2-11256）。 */
+    private _createMapSkipBar(player: HallMapTurnPlayer, labels: { readonly skip: string; readonly skipAll: string }): void {
+        const stale = this._screenRoot.getChildByName('hall-map-skip-bar');
+        if (stale) stale.destroy();
+        const bar = new Node('hall-map-skip-bar');
+        bar.layer = this._screenRoot.layer;
+        bar.addComponent(UITransform).setContentSize(MAP_SKIP_BAR_WIDTH, MAP_SKIP_BAR_HEIGHT);
+        const widget = bar.addComponent(Widget);
+        widget.isAbsoluteHorizontalCenter = true;
+        widget.isAbsoluteTop = true;
+        widget.horizontalCenter = 0;
+        widget.top = MAP_SKIP_BAR_TOP;
+        widget.updateAlignment();
+        this._screenRoot.addChild(bar);
+        const half = (MAP_SKIP_BTN_WIDTH + MAP_SKIP_BTN_GAP) / 2;
+        const addButton = (name: string, x: number, text: string, handler: () => void): void => {
+            const btn = new Node(name);
+            btn.layer = bar.layer;
+            btn.addComponent(UITransform).setContentSize(MAP_SKIP_BTN_WIDTH, MAP_SKIP_BAR_HEIGHT);
+            const label = btn.addComponent(Label);
+            label.string = text;
+            label.fontSize = 24;
+            label.lineHeight = 28;
+            btn.setPosition(x, 0, 0);
+            bar.addChild(btn);
+            btn.on(Node.EventType.TOUCH_END, (event?: { propagationStopped?: boolean }) => {
+                if (event) event.propagationStopped = true;
+                handler();
+            });
+        };
+        addButton('btn-map-skip', -half, labels.skip, () => player.skip());
+        addButton('btn-map-skip-all', half, labels.skipAll, () => player.skipAll());
+        bar.active = false;
+        player.onPlayingChanged = (playing: boolean): void => {
+            bar.active = playing;
+        };
     }
 
     private _createStage(input: LobbyHallStageDepsInput): void {

@@ -1,0 +1,141 @@
+/**
+ * NpcMarketBuyer — NPC 買家每季採購掛單（生活經濟循環，PROG-2-10914，純函式）
+ *
+ * 規則（數值由 npc-market-buyer.provisional.json 注入，全部暫定）：
+ *   - 候選：未成交、非 NPC 自買、數量為正、單價 × priceFactor 不超過 maxUnitPriceGold。
+ *   - 排序：單價低者先買；同價依上架季早者先賣；仍同則依 id。
+ *   - 上限：每季最多 maxPurchasesPerSeason 筆；件數上限 min(maxUnitsPerSeason, baseUnits + unitsPerCitizen × 市民數)；
+ *     金額上限 budgetPerSeasonGold。整筆掛單成交或不買，不拆件。
+ *   - 輸出只是採購清單；成交一律經 market.list.sell 結算（呼叫端負責），本模組不寫存檔、不扣錢。
+ *
+ * 約束：不依賴 cc，不接畫面；亂數不使用（同輸入同結果）。
+ */
+import type { MarketListing } from '../shared-base/SharedBaseTypes';
+
+export interface NpcMarketBuyParams {
+    schema: 'npc-market-buyer.v1';
+    provisional: boolean;
+    /** NPC 買方代號（掛單賣方不得與之相同）。 */
+    buyerId: string;
+    baseUnitsPerSeason: number;
+    unitsPerCitizen: number;
+    maxUnitsPerSeason: number;
+    maxPurchasesPerSeason: number;
+    budgetPerSeasonGold: number;
+    maxUnitPriceGold: number;
+    priceFactor: number;
+    defaultCitizenCount: number;
+}
+
+export interface NpcPurchase {
+    listingId: string;
+    sellerId: string;
+    itemId: string;
+    count: number;
+    unitPriceGold: number;
+    /** 成交金額（count × unitPriceGold，與 market.list.sell 的成交價一致）。 */
+    priceGold: number;
+}
+
+export interface NpcPurchasePlan {
+    purchases: NpcPurchase[];
+    units: number;
+    spentGold: number;
+    /** 本季件數上限（已套用市民數）。 */
+    unitCap: number;
+}
+
+export interface NpcPurchaseInput {
+    citizenCount: number;
+    priceFactor: number;
+}
+
+const POSITIVE_INT_FIELDS = [
+    'baseUnitsPerSeason',
+    'maxUnitsPerSeason',
+    'maxPurchasesPerSeason',
+    'budgetPerSeasonGold',
+    'maxUnitPriceGold',
+] as const;
+
+/** 解析並檢查參數；缺欄位或型別錯誤直接丟錯，不靜默補值。 */
+export function parseNpcMarketBuyParams(raw: unknown): NpcMarketBuyParams {
+    const r = raw as Record<string, any> | null;
+    if (!r || typeof r !== 'object') throw new Error('npc-market-buyer: 設定必須為物件');
+    if (r.schema !== 'npc-market-buyer.v1') throw new Error('npc-market-buyer: schema 不符');
+    if (typeof r.buyerId !== 'string' || r.buyerId.length === 0) throw new Error('npc-market-buyer: buyerId 必須為非空字串');
+    for (const key of POSITIVE_INT_FIELDS) {
+        if (typeof r[key] !== 'number' || !Number.isInteger(r[key]) || r[key] < 0) {
+            throw new Error(`npc-market-buyer: ${key} 必須為非負整數`);
+        }
+    }
+    for (const key of ['unitsPerCitizen', 'defaultCitizenCount'] as const) {
+        if (typeof r[key] !== 'number' || !Number.isInteger(r[key]) || r[key] < 0) {
+            throw new Error(`npc-market-buyer: ${key} 必須為非負整數`);
+        }
+    }
+    if (typeof r.priceFactor !== 'number' || !(r.priceFactor > 0)) {
+        throw new Error('npc-market-buyer: priceFactor 必須為正數');
+    }
+    return {
+        schema: r.schema,
+        provisional: r.provisional === true,
+        buyerId: r.buyerId,
+        baseUnitsPerSeason: r.baseUnitsPerSeason,
+        unitsPerCitizen: r.unitsPerCitizen,
+        maxUnitsPerSeason: r.maxUnitsPerSeason,
+        maxPurchasesPerSeason: r.maxPurchasesPerSeason,
+        budgetPerSeasonGold: r.budgetPerSeasonGold,
+        maxUnitPriceGold: r.maxUnitPriceGold,
+        priceFactor: r.priceFactor,
+        defaultCitizenCount: r.defaultCitizenCount,
+    };
+}
+
+/** 規劃本季 NPC 採購。不修改輸入掛單表。 */
+export function planNpcMarketPurchases(
+    listings: readonly MarketListing[],
+    params: NpcMarketBuyParams,
+    input: NpcPurchaseInput,
+): NpcPurchasePlan {
+    const citizens = Math.max(0, Math.trunc(input.citizenCount));
+    const unitCap = Math.min(params.maxUnitsPerSeason, params.baseUnitsPerSeason + params.unitsPerCitizen * citizens);
+
+    const candidates = listings
+        .filter((listing) => listing.settledAt === null)
+        .filter((listing) => listing.sellerId !== params.buyerId)
+        .filter((listing) => listing.count > 0 && listing.unitPriceGold > 0)
+        .filter((listing) => listing.unitPriceGold * input.priceFactor <= params.maxUnitPriceGold)
+        .slice()
+        .sort((a, b) => {
+            if (a.unitPriceGold !== b.unitPriceGold) return a.unitPriceGold - b.unitPriceGold;
+            if (a.createdSeason !== b.createdSeason) return a.createdSeason - b.createdSeason;
+            return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+        });
+
+    const purchases: NpcPurchase[] = [];
+    let units = 0;
+    let spentGold = 0;
+    for (const listing of candidates) {
+        if (purchases.length >= params.maxPurchasesPerSeason) break;
+        if (units + listing.count > unitCap) continue;
+        const priceGold = listing.count * listing.unitPriceGold;
+        if (spentGold + priceGold > params.budgetPerSeasonGold) continue;
+        purchases.push({
+            listingId: listing.id,
+            sellerId: listing.sellerId,
+            itemId: listing.itemId,
+            count: listing.count,
+            unitPriceGold: listing.unitPriceGold,
+            priceGold,
+        });
+        units += listing.count;
+        spentGold += priceGold;
+    }
+    return { purchases, units, spentGold, unitCap };
+}
+
+/** 季報一行：本季 NPC 採購筆數與金額；0 筆時不產生。t 為 i18n 查詢。 */
+export function seasonEndNpcBuyLines(bought: number, gold: number, t: (key: string, ...args: string[]) => string): string[] {
+    return bought > 0 ? [t('ui.listing.npcBuy', String(bought), String(gold))] : [];
+}

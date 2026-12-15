@@ -9,6 +9,7 @@
       "terrainSkin": "loess_north",
       "adjacency": ["xuchang"],
       "specialties": ["good_smithing", "good_jade_carving"],
+      "rareSpecialty": "good_calligraphy",
       "priceOffset": { "arms": 0.9, "food": 1.05 },
       "facilityOwnerSeeds": ["luoyang:craft_workshop", "luoyang:mkt_fortune"],
       "roamingNpcs": [
@@ -25,6 +26,7 @@
       "terrainSkin": "loess_north",
       "adjacency": ["luoyang"],
       "specialties": ["good_farming", "good_paper_making"],
+      "rareSpecialty": "good_stargazing",
       "priceOffset": { "arms": 0.95, "food": 0.9 },
       "facilityOwnerSeeds": ["xuchang:craft_workshop", "xuchang:gov_stargazing"],
       "roamingNpcs": [

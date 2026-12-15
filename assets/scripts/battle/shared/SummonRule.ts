@@ -1,23 +1,11 @@
 // @spec-source → 戰場召喚招式召喚物數量存活與五路站位規格書 (doc_spec_1359)；PROG-2-10253
 // 召喚招式的純規則：生成格排序、同時存活上限、到期判定。不碰 cc，不改五路對撞（召喚物生成後就是一般小兵，固定出生路）。
 import { Faction } from '../../core/config/Constants';
+import type { SummonSpec, SummonTroop } from '../../shared/SkillRuntimeContract';
 
-/** 召喚物兵種限盾／步／弓（裁決 11/28 問 5＝A）；值對應 TroopType 字串 */
-export const SUMMON_TROOPS = ['shield', 'infantry', 'archer'] as const;
-export type SummonTroop = (typeof SUMMON_TROOPS)[number];
-
-/** 召喚招式資料（掛在 BattleSkillProfile.summon） */
-export interface SummonSpec {
-  troop: SummonTroop;
-  /** 單次召喚隊數（裁決：1） */
-  count: number;
-  /** 存活回合，含召喚當回合（裁決：4） */
-  durationTurns: number;
-  /** 同陣營同時存活的召喚物上限（裁決：3） */
-  maxAlive: number;
-  /** 攻防占基礎比例（裁決：0.4；現行 militia 即 40%） */
-  statScale: number;
-}
+// 型別與兵種清單已下沉 shared（PROG-2-11103）；這裡轉出保留原引用路徑
+export { SUMMON_TROOPS } from '../../shared/SkillRuntimeContract';
+export type { SummonSpec, SummonTroop };
 
 export interface SummonGrid {
   lanes: number;

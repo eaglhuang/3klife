@@ -1,0 +1,212 @@
+{
+  "assets/scripts/battle/controllers/BattleController.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/runtime/BattleCombatResolver.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/runtime/BattleSkillDispatcher.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/runtime/BattleTileBuffLifecycleManager.ts": {
+    "Date.now": 1
+  },
+  "assets/scripts/battle/runtime/phases/BattleAutoMovePhase.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/shared/AiCadenceTargeting.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/shared/AttackShotStyle.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/shared/AttackSlashShot.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/shared/AttackVfxMapping.ts": {
+    "Math.trig": 2
+  },
+  "assets/scripts/battle/shared/BattleAudio.ts": {
+    "Date.now": 1,
+    "performance.now": 2
+  },
+  "assets/scripts/battle/shared/BattleAudioLayers.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/shared/BattleEventSfx.ts": {
+    "Date.now": 2
+  },
+  "assets/scripts/battle/shared/BattleHighlightMoment.ts": {
+    "Math.hypot": 1,
+    "Math.trig": 3
+  },
+  "assets/scripts/battle/shared/BattleJuice.ts": {
+    "Date.now": 1,
+    "Math.pow": 2,
+    "Math.round": 18,
+    "Math.trig": 5
+  },
+  "assets/scripts/battle/shared/BattleWeatherFx.ts": {
+    "Math.hypot": 2,
+    "Math.round": 2,
+    "Math.trig": 5
+  },
+  "assets/scripts/battle/shared/BoundaryPulse.ts": {
+    "Math.trig": 2
+  },
+  "assets/scripts/battle/shared/DeployLanding.ts": {
+    "Math.trig": 1
+  },
+  "assets/scripts/battle/shared/EnemyMassDebuff.ts": {
+    "Math.round": 3
+  },
+  "assets/scripts/battle/shared/EnemyUltTelegraph.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/shared/GeneralPlateAvoidance.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/shared/KillSpFlyPlan.ts": {
+    "Math.round": 3
+  },
+  "assets/scripts/battle/shared/MoveFeedback.ts": {
+    "Math.round": 6,
+    "Math.trig": 4
+  },
+  "assets/scripts/battle/shared/NewbieTapDeploy.ts": {
+    "Math.hypot": 1
+  },
+  "assets/scripts/battle/shared/ReduceMotionGate.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/shared/SelfBurstWindow.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/shared/SkillCastPresentation.ts": {
+    "Math.trig": 1
+  },
+  "assets/scripts/battle/shared/StatBonusText.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/shared/TeamAura.ts": {
+    "Math.round": 3
+  },
+  "assets/scripts/battle/shared/TeamRecover.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/shared/TileBuffBadge.ts": {
+    "Math.round": 1,
+    "Math.trig": 1
+  },
+  "assets/scripts/battle/shared/TileBuffStepFxMath.ts": {
+    "Math.round": 2,
+    "Math.trig": 4
+  },
+  "assets/scripts/battle/shared/TileBuffVfxMath.ts": {
+    "Math.pow": 1,
+    "parseFloat": 1
+  },
+  "assets/scripts/battle/shared/TroopAttackProfile.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/battle/shared/UnitPresentationCore.ts": {
+    "Math.hypot": 4,
+    "Math.sqrt": 1
+  },
+  "assets/scripts/battle/skills/resolvers/FireGodHuntSkillResolver.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/battle/skills/resolvers/PushSkillResolver.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/shared/BattleLogExpand.ts": {
+    "Math.round": 4
+  },
+  "assets/scripts/shared/ReadableFontSize.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/shared/cutin/cutinBurstGlow.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/shared/cutin/cutinCore.ts": {
+    "Math.hypot": 2,
+    "Math.round": 2,
+    "Math.trig": 2
+  },
+  "assets/scripts/shared/cutin/cutinSupport.ts": {
+    "Math.round": 3
+  },
+  "assets/scripts/shared/economy/MarketPriceFluctuation.ts": {
+    "Math.round": 3
+  },
+  "assets/scripts/shared/lobby/wanderCore.ts": {
+    "Math.hypot": 8
+  },
+  "assets/scripts/shared/lobby/wanderSupport.ts": {
+    "Math.trig": 1
+  },
+  "assets/scripts/shared/presentation/anim/QAnimManager.ts": {
+    "Date.now": 1
+  },
+  "assets/scripts/shared/presentation/anim/cocos/QAnimCocosView.ts": {
+    "Math.round": 2
+  },
+  "assets/scripts/shared/presentation/anim/cocos/QAnimDemo.ts": {
+    "toFixed": 1
+  },
+  "assets/scripts/shared/presentation/anim/cocos/QBoxTextures.ts": {
+    "Math.hypot": 2,
+    "Math.round": 1
+  },
+  "assets/scripts/shared/presentation/anim/curves.ts": {
+    "Math.pow": 1,
+    "Math.trig": 8
+  },
+  "assets/scripts/shared/presentation/duel/DuelPlayback.ts": {
+    "Math.trig": 6
+  },
+  "assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts": {
+    "Math.round": 1,
+    "toFixed": 2
+  },
+  "assets/scripts/shared/presentation/face/QFacePlaceholder.ts": {
+    "Math.hypot": 2,
+    "Math.trig": 4
+  },
+  "assets/scripts/shared/presentation/face/cocos/QFaceCocosView.ts": {
+    "Math.round": 5
+  },
+  "assets/scripts/shared/presentation/face/cocos/QFacePreview.ts": {
+    "Math.hypot": 1,
+    "Math.round": 2
+  },
+  "assets/scripts/shared/presentation/lighting/SceneLightingController.ts": {
+    "Math.round": 3
+  },
+  "assets/scripts/shared/presentation/lighting/SpriteTintTarget.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/shared/presentation/symbol/QSymbolData.ts": {
+    "Math.round": 3
+  },
+  "assets/scripts/shared/presentation/symbol/QSymbolMotion.ts": {
+    "Math.trig": 13
+  },
+  "assets/scripts/shared/presentation/symbol/QSymbolSystem.ts": {
+    "Math.hypot": 1
+  },
+  "assets/scripts/shared/presentation/symbol/QSymbolView.ts": {
+    "Math.round": 1
+  },
+  "assets/scripts/shared/reward/RewardRules.ts": {
+    "Math.pow": 1,
+    "Math.round": 1,
+    "toFixed": 1
+  },
+  "assets/scripts/shared/skill/SkillService.ts": {
+    "Date.now": 1
+  }
+}

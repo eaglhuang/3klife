@@ -10,6 +10,7 @@
  * 司馬懿「韜光養晦」是隱匿＋回滿 SP，屬特殊規則，不在本表。
  */
 import { StatusEffect } from '../../shared/CommonEnums';
+import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 
 export interface SelfBurstParams {
     durationTurns: number;
@@ -104,16 +105,17 @@ export interface SelfBurstChangedEvent {
 }
 
 /** 戰報文字：開始寫出效果與回合，結束寫回退提示 */
-export function selfBurstNoticeText(event: SelfBurstChangedEvent, isPlayer: boolean): string {
-    const side = isPlayer ? '我方' : '敵方';
-    if (event.phase === 'ended') return `${side}爆發結束，能力回復原狀`;
+export function selfBurstNoticeText(event: SelfBurstChangedEvent, isPlayer: boolean, tr: BattleLabelTranslate = identityTranslate): string {
+    const side = isPlayer ? tr('battle.log.side.ours', '我方') : tr('battle.log.side.enemy', '敵方');
+    if (event.phase === 'ended') return tr('battle.self_burst.ended', '{0}爆發結束，能力回復原狀', side);
     const params = selfBurstParamsOf(event.ultimateId);
     const parts = params ? [
-        params.attackMultiplier !== 1 ? `攻擊 ×${params.attackMultiplier}` : '',
-        params.critRateBonus > 0 ? `暴擊 +${Math.round(params.critRateBonus * 100)}%` : '',
-        params.controlImmune ? '免控' : '',
+        params.attackMultiplier !== 1 ? tr('battle.self_burst.attack', '攻擊 ×{0}', params.attackMultiplier) : '',
+        params.critRateBonus > 0 ? tr('battle.self_burst.crit', '暴擊 +{0}%', Math.round(params.critRateBonus * 100)) : '',
+        params.controlImmune ? tr('battle.buff.control_immune', '免控') : '',
     ].filter(Boolean) : [];
-    return `${side}進入爆發：${parts.join('、') || '能力提升'}（${event.turns} 回合）`;
+    const list = parts.join(tr('battle.log.list_sep', '、')) || tr('battle.buff.ability_up', '能力提升');
+    return tr('battle.self_burst.line', '{0}進入爆發：{1}（{2} 回合）', side, list, event.turns);
 }
 
 /** 免控擋下的控制類狀態（定身、緩速、暈眩）；虛弱屬減益不擋 */

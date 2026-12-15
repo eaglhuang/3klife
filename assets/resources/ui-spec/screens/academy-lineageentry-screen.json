@@ -1,0 +1,17 @@
+{
+  "id": "academy-lineageentry-screen",
+  "version": 1,
+  "uiId": "AcademyLineageEntry",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-lineageentry-main",
+  "skin": "academy-lineageentry-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

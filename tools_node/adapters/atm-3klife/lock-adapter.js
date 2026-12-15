@@ -12,6 +12,7 @@ const {
     reserveTaskIdOrNext,
 } = require('../../lib/task-id-guard');
 const { dropSharedReservation } = require('../../lib/task-id-remote-occupancy');
+const lockStore = require('../../lib/task-lock-store');
 const { createLockAdapterConfig } = require('./lock-adapter-config');
 
 let yamlParser = null;
@@ -41,13 +42,12 @@ class LockAdapter {
         });
     }
 
-    lockFencePath() {
-        return path.join(this.lockDir, '.task-lock-acquire.json');
+    store() {
+        return lockStore.resolveStore(this.projectRoot, this.lockDir);
     }
 
     acquireLockFence(taskId, agentName, files = []) {
         this.ensureLockDir();
-        const fencePath = this.lockFencePath();
         const fenceData = {
             taskId,
             agentName,
@@ -57,36 +57,23 @@ class LockAdapter {
         };
 
         try {
-            fs.writeFileSync(fencePath, `${JSON.stringify(fenceData, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
-            return fenceData;
+            return lockStore.acquireFence(this.store(), fenceData);
         } catch (error) {
-            if (error && error.code === 'EEXIST') {
-                let existing = null;
-                try {
-                    existing = this.readJson(fencePath);
-                } catch {
-                    existing = null;
-                }
-                const busyError = new Error(existing
-                    ? `task-lock acquisition busy: ${existing.taskId || 'unknown'} / ${existing.agentName || 'unknown'} 正在變更 task scope`
-                    : 'task-lock acquisition busy: 另一個 agent 正在變更 task scope');
-                busyError.code = 'TASK_LOCK_BUSY';
-                busyError.fence = existing;
-                throw busyError;
+            if (!error || error.code !== 'EEXIST') {
+                throw error;
             }
-            throw error;
+            const existing = error.holder;
+            const busyError = new Error(existing
+                ? `task-lock acquisition busy: ${existing.taskId || existing.prefix || 'unknown'} / ${existing.agentName || 'unknown'} 正在變更 task scope`
+                : 'task-lock acquisition busy: 另一個 agent 正在變更 task scope');
+            busyError.code = 'TASK_LOCK_BUSY';
+            busyError.fence = existing;
+            throw busyError;
         }
     }
 
-    releaseLockFence() {
-        const fencePath = this.lockFencePath();
-        try {
-            if (fs.existsSync(fencePath)) {
-                fs.unlinkSync(fencePath);
-            }
-        } catch {
-            // best-effort cleanup only
-        }
+    releaseLockFence(fence) {
+        lockStore.releaseFence(fence);
     }
 
     buildScopeFingerprint(files) {
@@ -126,7 +113,7 @@ class LockAdapter {
     }
 
     lockPath(taskId) {
-        return path.join(this.lockDir, `${taskId}.lock.json`);
+        return lockStore.lockPathFor(this.store(), taskId);
     }
 
     /**
@@ -166,24 +153,19 @@ class LockAdapter {
 
     readAllLocks() {
         this.ensureLockDir();
-        return fs.readdirSync(this.lockDir)
-            .filter((entryName) => entryName.endsWith('.lock.json'))
-            .sort((left, right) => left.localeCompare(right))
-            .map((entryName) => {
-                const filePath = path.join(this.lockDir, entryName);
-                const parsed = this.readJson(filePath);
-                return {
-                    taskId: String(parsed.taskId || '').trim(),
-                    agentName: String(parsed.agentName || '').trim(),
-                    lockedAt: String(parsed.lockedAt || '').trim(),
-                    scopeFingerprint: String(parsed.scopeFingerprint || '').trim(),
-                    scopeFingerprintVersion: String(parsed.scopeFingerprintVersion || '').trim(),
-                    reservationOnly: Boolean(parsed.reservationOnly),
-                    reservationPrefix: String(parsed.reservationPrefix || '').trim(),
-                    files: Array.from(new Set((Array.isArray(parsed.files) ? parsed.files : []).map((filePath) => this.normalizeRel(filePath)).filter(Boolean))),
-                    path: filePath,
-                };
-            });
+        return lockStore.listLocks(this.store())
+            .map(({ data: parsed, path: filePath }) => ({
+                taskId: String(parsed.taskId || '').trim(),
+                agentName: String(parsed.agentName || '').trim(),
+                lockedAt: String(parsed.lockedAt || '').trim(),
+                scopeFingerprint: String(parsed.scopeFingerprint || '').trim(),
+                scopeFingerprintVersion: String(parsed.scopeFingerprintVersion || '').trim(),
+                reservationOnly: Boolean(parsed.reservationOnly),
+                reservationPrefix: String(parsed.reservationPrefix || '').trim(),
+                files: Array.from(new Set((Array.isArray(parsed.files) ? parsed.files : []).map((file) => this.normalizeRel(file)).filter(Boolean))),
+                path: filePath,
+            }))
+            .sort((left, right) => left.taskId.localeCompare(right.taskId));
     }
 
     extractFrontmatter(text) {
@@ -393,14 +375,18 @@ class LockAdapter {
         const fence = this.acquireLockFence(taskId, agentName, normalizedFiles);
         try {
             const conflictResult = this.assertNoCrossShardConflicts(taskId, normalizedFiles);
-            if (fs.existsSync(lp)) {
-                const existing = this.readJson(lp);
+            const records = lockStore.findLocks(this.store(), taskId)
+                .filter((record) => !(record.scope === 'foreign' && lockStore.isStaleReservation(record.data)));
+            const held = records.find((record) => record.data.agentName !== agentName) || records[0];
+            if (held) {
+                const existing = held.data;
                 if (existing.agentName === agentName) {
                     const nextFiles = normalizedFiles.length > 0 ? normalizedFiles : Array.from(new Set((Array.isArray(existing.files) ? existing.files : []).map((filePath) => this.normalizeRel(filePath)).filter(Boolean)));
                     const currentFingerprint = this.buildScopeFingerprint(nextFiles);
                     const promotedReservation = Boolean(existing.reservationOnly);
                     const updated = {
                         ...existing,
+                        ...lockStore.worktreeTag(this.store(), lp),
                         reservationOnly: undefined,
                         reservationPrefix: undefined,
                         lockedAt: new Date().toISOString(),
@@ -427,7 +413,7 @@ class LockAdapter {
                         : `🔒 "${taskId}" 已由你 (${agentName}) 鎖定，更新時間戳`);
                     return;
                 }
-                const lockError = new Error(`鎖定失敗: "${taskId}" 已被 "${existing.agentName}" 於 ${existing.lockedAt} 鎖定`);
+                const lockError = new Error(`鎖定失敗: "${taskId}" 已被 "${existing.agentName}" 於 ${existing.lockedAt} 鎖定（${held.path}）`);
                 lockError.result = {
                     ok: false,
                     taskId,
@@ -446,6 +432,7 @@ class LockAdapter {
                 scopeFingerprint: currentFingerprint.fingerprint,
                 scopeFingerprintVersion: currentFingerprint.version,
                 scopeSnapshotAt: new Date().toISOString(),
+                ...lockStore.worktreeTag(this.store(), lp),
             };
             fs.writeFileSync(lp, `${JSON.stringify(lockData, null, 2)}\n`, 'utf8');
             this.appendTrace({
@@ -485,24 +472,28 @@ class LockAdapter {
 
     unlock(taskId, agentName) {
         this.ensureLockDir();
-        const lp = this.lockPath(taskId);
-        if (!fs.existsSync(lp)) {
-            console.log(`⚠️  "${taskId}" 未被鎖定，跳過`);
+        const records = lockStore.findLocks(this.store(), taskId).filter((record) => record.scope !== 'foreign');
+        if (records.length === 0) {
+            console.error(`❌ 解鎖失敗: "${taskId}" 沒有鎖檔（未被鎖定）`);
+            process.exitCode = 1;
             return;
         }
-        const existing = this.readJson(lp);
-        const humanOverride = existing.agentName !== agentName && this.config.isHumanOverrideAgentName(agentName);
-        if (existing.agentName !== agentName && !humanOverride) {
+        const isHuman = this.config.isHumanOverrideAgentName(agentName);
+        const mine = records.filter((record) => record.data.agentName === agentName || isHuman);
+        const { data: existing, path: lp } = mine[0] || records[0];
+        const humanOverride = existing.agentName !== agentName && isHuman;
+        if (mine.length === 0) {
             console.error(`❌ 解鎖失敗: "${taskId}" 由 "${existing.agentName}" 鎖定，你是 "${agentName}"`);
             process.exitCode = 1;
             return;
         }
-        fs.unlinkSync(lp);
+        mine.forEach((record) => fs.unlinkSync(record.path));
         // A reservation that never became a card is abandoned: release the
         // shared claim too, so other worktrees can use the id again.
-        const abandonedReservation = existing.reservationOnly && !findTaskCardPath(this.projectRoot, taskId);
+        const holderRoot = existing.worktree || this.projectRoot;
+        const abandonedReservation = existing.reservationOnly && !findTaskCardPath(holderRoot, taskId);
         const sharedReleased = abandonedReservation
-            ? dropSharedReservation(this.projectRoot, { taskId, agentName: existing.agentName })
+            ? dropSharedReservation(holderRoot, { taskId, agentName: existing.agentName })
             : false;
         this.appendTrace({
             command: 'unlock',
@@ -542,7 +533,11 @@ class LockAdapter {
         if (existing.files && existing.files.length > 0) {
             console.log(`   修改檔案: ${existing.files.join(', ')}`);
         }
-        if (existing.scopeFingerprint) {
+        const elsewhere = lockStore.isOtherWorktree(existing, this.projectRoot);
+        if (elsewhere) {
+            console.log(`   工作樹: ${existing.worktree}`);
+        }
+        if (existing.scopeFingerprint && !elsewhere) {
             const currentFingerprint = this.buildScopeFingerprint(existing.files || []);
             const fingerprintMatch = currentFingerprint.fingerprint === existing.scopeFingerprint;
             console.log(`   scopeFingerprint: ${existing.scopeFingerprint}${fingerprintMatch ? '' : ' (stale)'}`);

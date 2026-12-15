@@ -8,10 +8,10 @@
       "name": "曹操",
       "faction": "wei",
       "str": 82,
-      "int": 94,
-      "lea": 92,
-      "pol": 96,
-      "cha": 90,
+      "int": 96,
+      "lea": 99,
+      "pol": 98,
+      "cha": 95,
       "luk": 86,
       "ep": 92,
       "gender": "男",
@@ -114,7 +114,7 @@
       "int": 84,
       "lea": 88,
       "pol": 82,
-      "cha": 96,
+      "cha": 99,
       "luk": 88,
       "ep": 88,
       "gender": "男",
@@ -222,7 +222,7 @@
       "int": 86,
       "lea": 89,
       "pol": 88,
-      "cha": 90,
+      "cha": 95,
       "luk": 85,
       "ep": 87,
       "gender": "男",
@@ -328,9 +328,9 @@
       "faction": "shu",
       "str": 45,
       "int": 100,
-      "lea": 96,
-      "pol": 97,
-      "cha": 92,
+      "lea": 99,
+      "pol": 99,
+      "cha": 98,
       "luk": 90,
       "ep": 89,
       "gender": "男",
@@ -435,10 +435,10 @@
       "name": "周瑜",
       "faction": "wu",
       "str": 74,
-      "int": 95,
-      "lea": 93,
+      "int": 99,
+      "lea": 98,
       "pol": 86,
-      "cha": 95,
+      "cha": 98,
       "luk": 86,
       "ep": 90,
       "gender": "男",
@@ -542,11 +542,11 @@
       "id": "guan-yu",
       "name": "關羽",
       "faction": "shu",
-      "str": 97,
+      "str": 99,
       "int": 76,
-      "lea": 92,
+      "lea": 98,
       "pol": 68,
-      "cha": 91,
+      "cha": 96,
       "luk": 82,
       "ep": 87,
       "gender": "男",
@@ -645,7 +645,7 @@
       "id": "zhang-fei",
       "name": "張飛",
       "faction": "shu",
-      "str": 98,
+      "str": 99,
       "int": 52,
       "lea": 88,
       "pol": 38,
@@ -748,11 +748,11 @@
       "id": "zhao-yun",
       "name": "趙雲",
       "faction": "shu",
-      "str": 96,
+      "str": 99,
       "int": 82,
-      "lea": 93,
+      "lea": 96,
       "pol": 74,
-      "cha": 94,
+      "cha": 95,
       "luk": 89,
       "ep": 89,
       "gender": "男",
@@ -853,7 +853,7 @@
       "faction": "enemy",
       "str": 100,
       "int": 36,
-      "lea": 88,
+      "lea": 95,
       "pol": 22,
       "cha": 72,
       "luk": 70,
@@ -955,10 +955,10 @@
       "name": "司馬懿",
       "faction": "wei",
       "str": 68,
-      "int": 97,
-      "lea": 93,
+      "int": 99,
+      "lea": 98,
       "pol": 95,
-      "cha": 88,
+      "cha": 93,
       "luk": 84,
       "ep": 90,
       "gender": "男",
@@ -1062,7 +1062,7 @@
       "id": "dian-wei",
       "name": "典韋",
       "faction": "wei",
-      "str": 94,
+      "str": 98,
       "int": 52,
       "lea": 82,
       "pol": 46,
@@ -1140,7 +1140,7 @@
       "id": "xu-zhu",
       "name": "許褚",
       "faction": "wei",
-      "str": 90,
+      "str": 98,
       "int": 55,
       "lea": 80,
       "pol": 46,
@@ -1218,9 +1218,9 @@
       "id": "huang-zhong",
       "name": "黃忠",
       "faction": "shu",
-      "str": 86,
+      "str": 97,
       "int": 64,
-      "lea": 82,
+      "lea": 87,
       "pol": 60,
       "cha": 74,
       "luk": 66,
@@ -1296,9 +1296,9 @@
       "id": "ma-chao",
       "name": "馬超",
       "faction": "shu",
-      "str": 89,
+      "str": 99,
       "int": 68,
-      "lea": 84,
+      "lea": 90,
       "pol": 62,
       "cha": 80,
       "luk": 58,
@@ -1374,11 +1374,11 @@
       "id": "lu-xun",
       "name": "陸遜",
       "faction": "wu",
-      "str": 55,
-      "int": 86,
-      "lea": 92,
-      "pol": 78,
-      "cha": 76,
+      "str": 69,
+      "int": 98,
+      "lea": 98,
+      "pol": 93,
+      "cha": 95,
       "luk": 64,
       "ep": 80,
       "gender": "男",
@@ -1452,7 +1452,7 @@
       "id": "taishi-ci",
       "name": "太史慈",
       "faction": "wu",
-      "str": 86,
+      "str": 97,
       "int": 66,
       "lea": 82,
       "pol": 60,
@@ -1507,12 +1507,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-hundred-steps",
+          "tacticId": "tactic-tpl-sun-ce-conqueror",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-you-qi-counter",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -1530,9 +1530,9 @@
       "id": "zhang-liao",
       "name": "張遼",
       "faction": "wei",
-      "str": 78,
-      "int": 70,
-      "lea": 84,
+      "str": 92,
+      "int": 78,
+      "lea": 95,
       "pol": 66,
       "cha": 74,
       "luk": 64,
@@ -1608,11 +1608,11 @@
       "id": "xu-huang",
       "name": "徐晃",
       "faction": "wei",
-      "str": 66,
-      "int": 63,
-      "lea": 75,
+      "str": 90,
+      "int": 74,
+      "lea": 88,
       "pol": 70,
-      "cha": 68,
+      "cha": 73,
       "luk": 63,
       "ep": 70,
       "gender": "男",
@@ -1663,12 +1663,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-root",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         }
       ],
@@ -1686,11 +1686,11 @@
       "id": "cao-ren",
       "name": "曹仁",
       "faction": "wei",
-      "str": 78,
+      "str": 87,
       "int": 68,
-      "lea": 84,
+      "lea": 90,
       "pol": 74,
-      "cha": 72,
+      "cha": 78,
       "luk": 59,
       "ep": 77,
       "gender": "男",
@@ -1765,9 +1765,9 @@
       "name": "龐統",
       "faction": "shu",
       "str": 32,
-      "int": 92,
-      "lea": 72,
-      "pol": 84,
+      "int": 98,
+      "lea": 78,
+      "pol": 94,
       "cha": 82,
       "luk": 61,
       "ep": 76,
@@ -1843,9 +1843,9 @@
       "name": "郭嘉",
       "faction": "wei",
       "str": 26,
-      "int": 96,
+      "int": 99,
       "lea": 84,
-      "pol": 82,
+      "pol": 97,
       "cha": 80,
       "luk": 56,
       "ep": 78,
@@ -1951,10 +1951,10 @@
       "name": "荀彧",
       "faction": "wei",
       "str": 32,
-      "int": 92,
+      "int": 98,
       "lea": 76,
-      "pol": 88,
-      "cha": 82,
+      "pol": 100,
+      "cha": 94,
       "luk": 56,
       "ep": 78,
       "gender": "男",
@@ -2028,9 +2028,9 @@
       "id": "jia-xu",
       "name": "賈詡",
       "faction": "wei",
-      "str": 30,
+      "str": 48,
       "int": 94,
-      "lea": 76,
+      "lea": 86,
       "pol": 82,
       "cha": 72,
       "luk": 59,
@@ -2108,9 +2108,9 @@
       "id": "zhang-he",
       "name": "張郃",
       "faction": "wei",
-      "str": 76,
+      "str": 89,
       "int": 70,
-      "lea": 82,
+      "lea": 89,
       "pol": 72,
       "cha": 74,
       "luk": 58,
@@ -2163,12 +2163,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-tpl-guan-yu-slash",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         }
       ],
@@ -2186,9 +2186,9 @@
       "id": "yu-jin",
       "name": "于禁",
       "faction": "wei",
-      "str": 66,
-      "int": 65,
-      "lea": 75,
+      "str": 77,
+      "int": 72,
+      "lea": 84,
       "pol": 72,
       "cha": 68,
       "luk": 64,
@@ -2266,7 +2266,7 @@
       "faction": "wei",
       "str": 62,
       "int": 68,
-      "lea": 64,
+      "lea": 74,
       "pol": 72,
       "cha": 75,
       "luk": 58,
@@ -2342,11 +2342,11 @@
       "id": "xiahou-dun",
       "name": "夏侯惇",
       "faction": "wei",
-      "str": 74,
+      "str": 90,
       "int": 66,
-      "lea": 80,
+      "lea": 89,
       "pol": 70,
-      "cha": 72,
+      "cha": 88,
       "luk": 58,
       "ep": 74,
       "gender": "男",
@@ -2420,11 +2420,11 @@
       "id": "xiahou-yuan",
       "name": "夏侯淵",
       "faction": "wei",
-      "str": 78,
+      "str": 91,
       "int": 66,
-      "lea": 81,
+      "lea": 92,
       "pol": 66,
-      "cha": 74,
+      "cha": 79,
       "luk": 64,
       "ep": 75,
       "gender": "男",
@@ -2498,7 +2498,7 @@
       "id": "wei-yan",
       "name": "魏延",
       "faction": "shu",
-      "str": 78,
+      "str": 92,
       "int": 70,
       "lea": 82,
       "pol": 58,
@@ -2553,12 +2553,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-tpl-guan-yu-slash",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-zhang-fei-roar",
           "source": "inborn"
         }
       ],
@@ -2576,9 +2576,9 @@
       "id": "jiang-wei",
       "name": "姜維",
       "faction": "shu",
-      "str": 78,
-      "int": 84,
-      "lea": 82,
+      "str": 89,
+      "int": 97,
+      "lea": 95,
       "pol": 66,
       "cha": 76,
       "luk": 65,
@@ -2631,12 +2631,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-sworn-fury",
+          "tacticId": "tactic-tpl-sun-ce-conqueror",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-combo-attack",
           "source": "inborn"
         }
       ],
@@ -2654,10 +2654,10 @@
       "id": "deng-ai",
       "name": "鄧艾",
       "faction": "wei",
-      "str": 66,
-      "int": 67,
-      "lea": 67,
-      "pol": 72,
+      "str": 87,
+      "int": 89,
+      "lea": 94,
+      "pol": 81,
       "cha": 68,
       "luk": 58,
       "ep": 69,
@@ -2709,12 +2709,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -2810,11 +2810,11 @@
       "id": "huang-gai",
       "name": "黃蓋",
       "faction": "wu",
-      "str": 74,
+      "str": 83,
       "int": 70,
       "lea": 76,
       "pol": 68,
-      "cha": 74,
+      "cha": 81,
       "luk": 66,
       "ep": 73,
       "gender": "男",
@@ -2889,10 +2889,10 @@
       "name": "程普",
       "faction": "wu",
       "str": 76,
-      "int": 68,
-      "lea": 78,
-      "pol": 68,
-      "cha": 72,
+      "int": 79,
+      "lea": 85,
+      "pol": 74,
+      "cha": 86,
       "luk": 58,
       "ep": 74,
       "gender": "男",
@@ -2966,9 +2966,9 @@
       "id": "han-dang",
       "name": "韓當",
       "faction": "wu",
-      "str": 64,
+      "str": 85,
       "int": 70,
-      "lea": 71,
+      "lea": 76,
       "pol": 61,
       "cha": 71,
       "luk": 61,
@@ -3044,9 +3044,9 @@
       "id": "gan-ning",
       "name": "甘寧",
       "faction": "wu",
-      "str": 84,
-      "int": 62,
-      "lea": 78,
+      "str": 95,
+      "int": 76,
+      "lea": 87,
       "pol": 60,
       "cha": 76,
       "luk": 67,
@@ -3122,9 +3122,9 @@
       "id": "ling-tong",
       "name": "凌統",
       "faction": "wu",
-      "str": 62,
+      "str": 89,
       "int": 66,
-      "lea": 62,
+      "lea": 77,
       "pol": 60,
       "cha": 68,
       "luk": 64,
@@ -3192,7 +3192,7 @@
       "id": "zhou-tai",
       "name": "周泰",
       "faction": "wu",
-      "str": 82,
+      "str": 91,
       "int": 58,
       "lea": 78,
       "pol": 54,
@@ -3247,12 +3247,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-cavalry-charge",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-wei-might",
+          "tacticId": "tactic-insp-combo-attack",
           "source": "inborn"
         }
       ],
@@ -3270,9 +3270,9 @@
       "id": "xu-sheng",
       "name": "徐盛",
       "faction": "wu",
-      "str": 60,
-      "int": 65,
-      "lea": 65,
+      "str": 81,
+      "int": 77,
+      "lea": 86,
       "pol": 60,
       "cha": 67,
       "luk": 58,
@@ -3340,9 +3340,9 @@
       "id": "ding-feng",
       "name": "丁奉",
       "faction": "wu",
-      "str": 62,
-      "int": 63,
-      "lea": 65,
+      "str": 80,
+      "int": 71,
+      "lea": 81,
       "pol": 66,
       "cha": 70,
       "luk": 60,
@@ -3419,10 +3419,10 @@
       "name": "張昭",
       "faction": "wu",
       "str": 62,
-      "int": 72,
+      "int": 84,
       "lea": 64,
-      "pol": 60,
-      "cha": 70,
+      "pol": 97,
+      "cha": 81,
       "luk": 61,
       "ep": 67,
       "gender": "男",
@@ -3473,12 +3473,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sow-discord",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-heal",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -3496,7 +3496,7 @@
       "id": "lu-meng",
       "name": "呂蒙",
       "faction": "wu",
-      "str": 70,
+      "str": 81,
       "int": 82,
       "lea": 80,
       "pol": 74,
@@ -3574,11 +3574,11 @@
       "id": "sun-ce",
       "name": "孫策",
       "faction": "wu",
-      "str": 86,
+      "str": 98,
       "int": 72,
-      "lea": 82,
+      "lea": 96,
       "pol": 68,
-      "cha": 84,
+      "cha": 95,
       "luk": 64,
       "ep": 80,
       "gender": "男",
@@ -3652,11 +3652,11 @@
       "id": "sun-jian",
       "name": "孫堅",
       "faction": "wu",
-      "str": 80,
-      "int": 70,
-      "lea": 78,
-      "pol": 66,
-      "cha": 78,
+      "str": 90,
+      "int": 77,
+      "lea": 94,
+      "pol": 72,
+      "cha": 90,
       "luk": 63,
       "ep": 76,
       "gender": "男",
@@ -3707,12 +3707,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         }
       ],
@@ -3730,9 +3730,9 @@
       "id": "dong-zhuo",
       "name": "董卓",
       "faction": "enemy",
-      "str": 76,
-      "int": 48,
-      "lea": 67,
+      "str": 85,
+      "int": 69,
+      "lea": 85,
       "pol": 29,
       "cha": 54,
       "luk": 57,
@@ -3801,10 +3801,10 @@
       "name": "袁紹",
       "faction": "enemy",
       "str": 83,
-      "int": 46,
-      "lea": 71,
-      "pol": 25,
-      "cha": 51,
+      "int": 70,
+      "lea": 81,
+      "pol": 73,
+      "cha": 92,
       "luk": 53,
       "ep": 61,
       "gender": "男",
@@ -3881,8 +3881,8 @@
       "str": 44,
       "int": 74,
       "lea": 69,
-      "pol": 78,
-      "cha": 80,
+      "pol": 83,
+      "cha": 85,
       "luk": 64,
       "ep": 71,
       "gender": "男",
@@ -3956,11 +3956,11 @@
       "id": "ma-teng",
       "name": "馬騰",
       "faction": "neutral",
-      "str": 69,
+      "str": 80,
       "int": 68,
-      "lea": 69,
+      "lea": 82,
       "pol": 63,
-      "cha": 66,
+      "cha": 89,
       "luk": 60,
       "ep": 67,
       "gender": "男",
@@ -4034,11 +4034,11 @@
       "id": "gongsun-zan",
       "name": "公孫瓚",
       "faction": "enemy",
-      "str": 78,
-      "int": 45,
-      "lea": 74,
-      "pol": 27,
-      "cha": 58,
+      "str": 83,
+      "int": 71,
+      "lea": 84,
+      "pol": 46,
+      "cha": 77,
       "luk": 57,
       "ep": 61,
       "gender": "男",
@@ -4089,12 +4089,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -4108,7 +4108,7 @@
       "int": 69,
       "lea": 68,
       "pol": 68,
-      "cha": 68,
+      "cha": 77,
       "luk": 59,
       "ep": 68,
       "gender": "男",
@@ -4159,12 +4159,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -4261,10 +4261,10 @@
       "name": "張魯",
       "faction": "neutral",
       "str": 65,
-      "int": 62,
+      "int": 73,
       "lea": 71,
-      "pol": 71,
-      "cha": 64,
+      "pol": 78,
+      "cha": 89,
       "luk": 57,
       "ep": 67,
       "gender": "男",
@@ -4315,12 +4315,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-chain-link",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-link",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -4339,10 +4339,10 @@
       "name": "韓遂",
       "faction": "enemy",
       "str": 76,
-      "int": 46,
-      "lea": 74,
-      "pol": 31,
-      "cha": 52,
+      "int": 77,
+      "lea": 82,
+      "pol": 63,
+      "cha": 78,
       "luk": 51,
       "ep": 60,
       "gender": "男",
@@ -4393,12 +4393,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -4409,7 +4409,7 @@
       "name": "袁術",
       "faction": "enemy",
       "str": 81,
-      "int": 45,
+      "int": 68,
       "lea": 74,
       "pol": 34,
       "cha": 55,
@@ -4565,10 +4565,10 @@
       "name": "劉焉",
       "faction": "neutral",
       "str": 72,
-      "int": 61,
+      "int": 79,
       "lea": 74,
-      "pol": 67,
-      "cha": 66,
+      "pol": 81,
+      "cha": 86,
       "luk": 63,
       "ep": 69,
       "gender": "男",
@@ -4642,11 +4642,11 @@
       "id": "cao-pi",
       "name": "曹丕",
       "faction": "wei",
-      "str": 66,
-      "int": 60,
+      "str": 71,
+      "int": 83,
       "lea": 70,
-      "pol": 65,
-      "cha": 64,
+      "pol": 86,
+      "cha": 84,
       "luk": 62,
       "ep": 66,
       "gender": "男",
@@ -4799,10 +4799,10 @@
       "name": "司馬昭",
       "faction": "wei",
       "str": 70,
-      "int": 61,
-      "lea": 70,
-      "pol": 68,
-      "cha": 62,
+      "int": 87,
+      "lea": 76,
+      "pol": 90,
+      "cha": 82,
       "luk": 58,
       "ep": 67,
       "gender": "男",
@@ -4877,10 +4877,10 @@
       "name": "司馬師",
       "faction": "wei",
       "str": 70,
-      "int": 67,
-      "lea": 74,
-      "pol": 66,
-      "cha": 68,
+      "int": 88,
+      "lea": 79,
+      "pol": 84,
+      "cha": 81,
       "luk": 56,
       "ep": 70,
       "gender": "男",
@@ -4931,7 +4931,7 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         },
         {
@@ -4955,10 +4955,10 @@
       "name": "諸葛瑾",
       "faction": "wu",
       "str": 68,
-      "int": 71,
-      "lea": 68,
-      "pol": 63,
-      "cha": 69,
+      "int": 81,
+      "lea": 75,
+      "pol": 89,
+      "cha": 90,
       "luk": 64,
       "ep": 68,
       "gender": "男",
@@ -5009,12 +5009,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-guo-jia-foresight",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
           "source": "inborn"
         }
       ],
@@ -5033,9 +5033,9 @@
       "name": "諸葛恪",
       "faction": "wu",
       "str": 61,
-      "int": 63,
-      "lea": 62,
-      "pol": 66,
+      "int": 90,
+      "lea": 72,
+      "pol": 80,
       "cha": 67,
       "luk": 58,
       "ep": 64,
@@ -5087,12 +5087,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-sun-quan-tide",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-tpl-tally-link",
           "source": "inborn"
         }
       ],
@@ -5103,9 +5103,9 @@
       "name": "步騭",
       "faction": "wu",
       "str": 60,
-      "int": 68,
-      "lea": 64,
-      "pol": 63,
+      "int": 84,
+      "lea": 75,
+      "pol": 86,
       "cha": 71,
       "luk": 61,
       "ep": 66,
@@ -5157,12 +5157,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-wei-zhen-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -5181,10 +5181,10 @@
       "name": "朱然",
       "faction": "wu",
       "str": 66,
-      "int": 66,
-      "lea": 67,
+      "int": 71,
+      "lea": 79,
       "pol": 62,
-      "cha": 65,
+      "cha": 77,
       "luk": 66,
       "ep": 66,
       "gender": "男",
@@ -5258,9 +5258,9 @@
       "id": "pan-zhang",
       "name": "潘璋",
       "faction": "wu",
-      "str": 66,
+      "str": 80,
       "int": 66,
-      "lea": 71,
+      "lea": 76,
       "pol": 68,
       "cha": 69,
       "luk": 62,
@@ -5414,11 +5414,11 @@
       "id": "liu-feng",
       "name": "劉封",
       "faction": "shu",
-      "str": 68,
+      "str": 79,
       "int": 60,
-      "lea": 64,
+      "lea": 75,
       "pol": 58,
-      "cha": 68,
+      "cha": 76,
       "luk": 64,
       "ep": 64,
       "gender": "男",
@@ -5485,8 +5485,8 @@
       "name": "孟達",
       "faction": "neutral",
       "str": 72,
-      "int": 67,
-      "lea": 70,
+      "int": 74,
+      "lea": 75,
       "pol": 68,
       "cha": 65,
       "luk": 60,
@@ -5539,7 +5539,7 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-cavalry-charge",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         },
         {
@@ -5633,9 +5633,9 @@
       "name": "法正",
       "faction": "shu",
       "str": 63,
-      "int": 65,
-      "lea": 66,
-      "pol": 66,
+      "int": 94,
+      "lea": 82,
+      "pol": 78,
       "cha": 70,
       "luk": 57,
       "ep": 67,
@@ -5687,12 +5687,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-liu-bei-rally",
+          "tacticId": "tactic-tpl-guo-jia-foresight",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "tacticId": "tactic-tpl-sow-discord",
           "source": "inborn"
         }
       ],
@@ -5710,11 +5710,11 @@
       "id": "huang-quan",
       "name": "黃權",
       "faction": "shu",
-      "str": 46,
-      "int": 78,
+      "str": 59,
+      "int": 85,
       "lea": 75,
-      "pol": 74,
-      "cha": 70,
+      "pol": 79,
+      "cha": 80,
       "luk": 57,
       "ep": 70,
       "gender": "男",
@@ -5765,12 +5765,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sow-discord",
+          "tacticId": "tactic-tpl-tally-fire-god-hunt",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-cao-zhi-verse",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -5788,10 +5788,10 @@
       "id": "li-yan",
       "name": "李嚴",
       "faction": "shu",
-      "str": 64,
+      "str": 84,
       "int": 73,
-      "lea": 69,
-      "pol": 57,
+      "lea": 83,
+      "pol": 74,
       "cha": 73,
       "luk": 61,
       "ep": 68,
@@ -5866,9 +5866,9 @@
       "id": "wang-ping",
       "name": "王平",
       "faction": "shu",
-      "str": 69,
-      "int": 69,
-      "lea": 71,
+      "str": 79,
+      "int": 76,
+      "lea": 83,
       "pol": 58,
       "cha": 66,
       "luk": 65,
@@ -5945,9 +5945,9 @@
       "name": "張嶷",
       "faction": "shu",
       "str": 72,
-      "int": 65,
-      "lea": 66,
-      "pol": 59,
+      "int": 75,
+      "lea": 79,
+      "pol": 77,
       "cha": 71,
       "luk": 61,
       "ep": 68,
@@ -5999,12 +5999,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-tpl-tally-changban-root",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -6022,9 +6022,9 @@
       "id": "liao-hua",
       "name": "廖化",
       "faction": "shu",
-      "str": 69,
+      "str": 76,
       "int": 72,
-      "lea": 65,
+      "lea": 73,
       "pol": 60,
       "cha": 65,
       "luk": 62,
@@ -6100,11 +6100,11 @@
       "id": "guan-xing",
       "name": "關興",
       "faction": "shu",
-      "str": 72,
+      "str": 86,
       "int": 69,
-      "lea": 71,
+      "lea": 76,
       "pol": 63,
-      "cha": 66,
+      "cha": 74,
       "luk": 66,
       "ep": 69,
       "gender": "男",
@@ -6178,9 +6178,9 @@
       "id": "zhang-bao",
       "name": "張苞",
       "faction": "shu",
-      "str": 70,
+      "str": 87,
       "int": 62,
-      "lea": 66,
+      "lea": 75,
       "pol": 56,
       "cha": 68,
       "luk": 61,
@@ -6248,9 +6248,9 @@
       "id": "ma-dai",
       "name": "馬岱",
       "faction": "shu",
-      "str": 65,
+      "str": 85,
       "int": 70,
-      "lea": 70,
+      "lea": 78,
       "pol": 62,
       "cha": 70,
       "luk": 60,
@@ -6326,9 +6326,9 @@
       "id": "cao-hong",
       "name": "曹洪",
       "faction": "wei",
-      "str": 66,
+      "str": 81,
       "int": 66,
-      "lea": 68,
+      "lea": 79,
       "pol": 68,
       "cha": 64,
       "luk": 58,
@@ -6381,12 +6381,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-tally-defense-pierce",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -6404,11 +6404,11 @@
       "id": "cao-zhang",
       "name": "曹彰",
       "faction": "wei",
-      "str": 74,
+      "str": 90,
       "int": 65,
-      "lea": 68,
+      "lea": 83,
       "pol": 68,
-      "cha": 64,
+      "cha": 71,
       "luk": 60,
       "ep": 69,
       "gender": "男",
@@ -6459,7 +6459,7 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sun-ce-conqueror",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
@@ -6483,10 +6483,10 @@
       "name": "滿寵",
       "faction": "wei",
       "str": 68,
-      "int": 63,
-      "lea": 75,
-      "pol": 67,
-      "cha": 66,
+      "int": 82,
+      "lea": 85,
+      "pol": 84,
+      "cha": 81,
       "luk": 61,
       "ep": 69,
       "gender": "男",
@@ -6560,7 +6560,7 @@
       "id": "wang-shuang",
       "name": "王雙",
       "faction": "wei",
-      "str": 74,
+      "str": 88,
       "int": 58,
       "lea": 72,
       "pol": 56,
@@ -6615,12 +6615,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-defense-pierce",
+          "tacticId": "tactic-tpl-lu-bu-rampage",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-taunt",
+          "tacticId": "tactic-tpl-zhang-fei-roar",
           "source": "inborn"
         }
       ],
@@ -6630,11 +6630,11 @@
       "id": "guo-huai",
       "name": "郭淮",
       "faction": "wei",
-      "str": 70,
-      "int": 66,
-      "lea": 72,
-      "pol": 63,
-      "cha": 64,
+      "str": 78,
+      "int": 82,
+      "lea": 87,
+      "pol": 75,
+      "cha": 76,
       "luk": 58,
       "ep": 68,
       "gender": "男",
@@ -6708,11 +6708,11 @@
       "id": "chen-tai",
       "name": "陳泰",
       "faction": "wei",
-      "str": 68,
-      "int": 60,
-      "lea": 72,
-      "pol": 63,
-      "cha": 69,
+      "str": 73,
+      "int": 86,
+      "lea": 84,
+      "pol": 78,
+      "cha": 77,
       "luk": 57,
       "ep": 68,
       "gender": "男",
@@ -6763,12 +6763,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-combo-attack",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-wei-might",
+          "tacticId": "tactic-insp-dragon-gall",
           "source": "inborn"
         }
       ],
@@ -6786,11 +6786,11 @@
       "id": "wen-pin",
       "name": "文聘",
       "faction": "wei",
-      "str": 67,
+      "str": 82,
       "int": 65,
-      "lea": 68,
+      "lea": 83,
       "pol": 65,
-      "cha": 61,
+      "cha": 70,
       "luk": 61,
       "ep": 66,
       "gender": "男",
@@ -6864,9 +6864,9 @@
       "id": "le-jin",
       "name": "樂進",
       "faction": "wei",
-      "str": 71,
+      "str": 84,
       "int": 69,
-      "lea": 67,
+      "lea": 80,
       "pol": 70,
       "cha": 62,
       "luk": 60,
@@ -6942,10 +6942,10 @@
       "id": "li-dian",
       "name": "李典",
       "faction": "wei",
-      "str": 72,
-      "int": 68,
+      "str": 77,
+      "int": 79,
       "lea": 76,
-      "pol": 66,
+      "pol": 74,
       "cha": 66,
       "luk": 61,
       "ep": 71,
@@ -6997,12 +6997,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-zhang-fei-roar",
+          "tacticId": "tactic-insp-lance-thrust",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -7023,7 +7023,7 @@
       "str": 30,
       "int": 80,
       "lea": 62,
-      "pol": 90,
+      "pol": 97,
       "cha": 76,
       "luk": 61,
       "ep": 72,
@@ -7099,9 +7099,9 @@
       "name": "華歆",
       "faction": "wei",
       "str": 66,
-      "int": 67,
+      "int": 82,
       "lea": 71,
-      "pol": 72,
+      "pol": 83,
       "cha": 65,
       "luk": 60,
       "ep": 69,
@@ -7176,7 +7176,7 @@
       "id": "wang-lang",
       "name": "王朗",
       "faction": "wei",
-      "str": 28,
+      "str": 35,
       "int": 78,
       "lea": 52,
       "pol": 84,
@@ -7257,8 +7257,8 @@
       "str": 28,
       "int": 90,
       "lea": 74,
-      "pol": 83,
-      "cha": 72,
+      "pol": 88,
+      "cha": 86,
       "luk": 64,
       "ep": 74,
       "gender": "男",
@@ -7333,9 +7333,9 @@
       "name": "程昱",
       "faction": "wei",
       "str": 65,
-      "int": 65,
+      "int": 90,
       "lea": 75,
-      "pol": 71,
+      "pol": 79,
       "cha": 67,
       "luk": 61,
       "ep": 70,
@@ -7387,12 +7387,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-tpl-guo-jia-foresight",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-sow-discord",
           "source": "inborn"
         }
       ],
@@ -7411,7 +7411,7 @@
       "name": "劉曄",
       "faction": "wei",
       "str": 36,
-      "int": 86,
+      "int": 92,
       "lea": 78,
       "pol": 78,
       "cha": 68,
@@ -7489,10 +7489,10 @@
       "name": "孫邵",
       "faction": "wu",
       "str": 66,
-      "int": 69,
+      "int": 79,
       "lea": 65,
-      "pol": 63,
-      "cha": 64,
+      "pol": 83,
+      "cha": 71,
       "luk": 66,
       "ep": 66,
       "gender": "男",
@@ -7543,12 +7543,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -7567,10 +7567,10 @@
       "name": "顧雍",
       "faction": "wu",
       "str": 67,
-      "int": 68,
+      "int": 80,
       "lea": 66,
-      "pol": 68,
-      "cha": 69,
+      "pol": 90,
+      "cha": 78,
       "luk": 64,
       "ep": 68,
       "gender": "男",
@@ -7621,12 +7621,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-liu-bei-rally",
+          "tacticId": "tactic-tpl-liu-bei-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -7648,7 +7648,7 @@
       "int": 68,
       "lea": 66,
       "pol": 69,
-      "cha": 64,
+      "cha": 76,
       "luk": 64,
       "ep": 67,
       "gender": "男",
@@ -7724,8 +7724,8 @@
       "faction": "wu",
       "str": 69,
       "int": 70,
-      "lea": 66,
-      "pol": 64,
+      "lea": 73,
+      "pol": 74,
       "cha": 69,
       "luk": 62,
       "ep": 68,
@@ -7777,12 +7777,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-tpl-liu-bei-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-empty-fort",
           "source": "inborn"
         }
       ],
@@ -7800,11 +7800,11 @@
       "id": "sun-huan",
       "name": "孫桓",
       "faction": "wu",
-      "str": 60,
+      "str": 73,
       "int": 68,
-      "lea": 66,
-      "pol": 62,
-      "cha": 68,
+      "lea": 81,
+      "pol": 68,
+      "cha": 78,
       "luk": 64,
       "ep": 65,
       "gender": "男",
@@ -7870,7 +7870,7 @@
       "id": "sun-jun",
       "name": "孫峻",
       "faction": "wu",
-      "str": 62,
+      "str": 69,
       "int": 68,
       "lea": 69,
       "pol": 64,
@@ -7948,9 +7948,9 @@
       "id": "he-qi",
       "name": "賀齊",
       "faction": "wu",
-      "str": 65,
+      "str": 73,
       "int": 72,
-      "lea": 68,
+      "lea": 82,
       "pol": 64,
       "cha": 70,
       "luk": 61,
@@ -8027,10 +8027,10 @@
       "name": "陸抗",
       "faction": "wu",
       "str": 72,
-      "int": 82,
-      "lea": 80,
-      "pol": 72,
-      "cha": 74,
+      "int": 87,
+      "lea": 91,
+      "pol": 85,
+      "cha": 87,
       "luk": 70,
       "ep": 77,
       "gender": "男",
@@ -8104,9 +8104,9 @@
       "id": "zhu-huan",
       "name": "朱桓",
       "faction": "wu",
-      "str": 62,
-      "int": 65,
-      "lea": 70,
+      "str": 82,
+      "int": 74,
+      "lea": 84,
       "pol": 63,
       "cha": 68,
       "luk": 67,
@@ -8184,7 +8184,7 @@
       "faction": "wu",
       "str": 64,
       "int": 69,
-      "lea": 66,
+      "lea": 72,
       "pol": 63,
       "cha": 71,
       "luk": 67,
@@ -8237,12 +8237,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-tpl-tally-poison-arrow",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-tally-link",
           "source": "inborn"
         }
       ],
@@ -8650,9 +8650,9 @@
       "id": "wen-chou",
       "name": "文醜",
       "faction": "enemy",
-      "str": 76,
+      "str": 94,
       "int": 42,
-      "lea": 74,
+      "lea": 85,
       "pol": 27,
       "cha": 57,
       "luk": 52,
@@ -8705,12 +8705,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-guan-yu-slash",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-night-raid",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -8720,9 +8720,9 @@
       "id": "yan-liang",
       "name": "顏良",
       "faction": "enemy",
-      "str": 78,
+      "str": 93,
       "int": 43,
-      "lea": 65,
+      "lea": 86,
       "pol": 29,
       "cha": 53,
       "luk": 50,
@@ -8775,12 +8775,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-defense-pierce",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-taunt",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -8791,10 +8791,10 @@
       "name": "張寶",
       "faction": "enemy",
       "str": 80,
-      "int": 43,
-      "lea": 69,
-      "pol": 27,
-      "cha": 52,
+      "int": 81,
+      "lea": 83,
+      "pol": 66,
+      "cha": 86,
       "luk": 59,
       "ep": 59,
       "gender": "男",
@@ -8870,9 +8870,9 @@
       "faction": "enemy",
       "str": 42,
       "int": 84,
-      "lea": 72,
-      "pol": 60,
-      "cha": 74,
+      "lea": 89,
+      "pol": 80,
+      "cha": 98,
       "luk": 53,
       "ep": 70,
       "gender": "男",
@@ -8923,12 +8923,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sow-discord",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -8947,10 +8947,10 @@
       "name": "張梁",
       "faction": "enemy",
       "str": 84,
-      "int": 46,
-      "lea": 66,
-      "pol": 33,
-      "cha": 53,
+      "int": 70,
+      "lea": 78,
+      "pol": 53,
+      "cha": 82,
       "luk": 55,
       "ep": 62,
       "gender": "男",
@@ -9105,8 +9105,8 @@
       "str": 65,
       "int": 73,
       "lea": 67,
-      "pol": 58,
-      "cha": 71,
+      "pol": 83,
+      "cha": 84,
       "luk": 58,
       "ep": 68,
       "gender": "男",
@@ -9157,12 +9157,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-chain-link",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-cao-zhi-verse",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -9183,8 +9183,8 @@
       "str": 64,
       "int": 66,
       "lea": 68,
-      "pol": 57,
-      "cha": 65,
+      "pol": 71,
+      "cha": 74,
       "luk": 65,
       "ep": 65,
       "gender": "男",
@@ -9235,12 +9235,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-tpl-liu-bei-rally",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         }
       ],
@@ -9253,8 +9253,8 @@
       "str": 32,
       "int": 78,
       "lea": 65,
-      "pol": 76,
-      "cha": 80,
+      "pol": 84,
+      "cha": 87,
       "luk": 60,
       "ep": 69,
       "gender": "男",
@@ -9407,10 +9407,10 @@
       "name": "鄧芝",
       "faction": "shu",
       "str": 67,
-      "int": 71,
-      "lea": 63,
-      "pol": 62,
-      "cha": 72,
+      "int": 79,
+      "lea": 73,
+      "pol": 85,
+      "cha": 88,
       "luk": 63,
       "ep": 68,
       "gender": "男",
@@ -9485,9 +9485,9 @@
       "name": "楊儀",
       "faction": "shu",
       "str": 63,
-      "int": 74,
+      "int": 82,
       "lea": 67,
-      "pol": 59,
+      "pol": 79,
       "cha": 67,
       "luk": 59,
       "ep": 68,
@@ -9565,7 +9565,7 @@
       "str": 34,
       "int": 85,
       "lea": 76,
-      "pol": 84,
+      "pol": 92,
       "cha": 82,
       "luk": 57,
       "ep": 75,
@@ -9617,12 +9617,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-fire-god-hunt",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -9641,9 +9641,9 @@
       "name": "董允",
       "faction": "shu",
       "str": 63,
-      "int": 71,
+      "int": 78,
       "lea": 64,
-      "pol": 64,
+      "pol": 91,
       "cha": 69,
       "luk": 62,
       "ep": 67,
@@ -9695,12 +9695,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-slow",
+          "tacticId": "tactic-tpl-zhang-he-adaptive-camp",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-empty-fort",
           "source": "inborn"
         }
       ],
@@ -9719,10 +9719,10 @@
       "name": "徐庶",
       "faction": "shu",
       "str": 67,
-      "int": 70,
-      "lea": 68,
-      "pol": 58,
-      "cha": 66,
+      "int": 93,
+      "lea": 85,
+      "pol": 80,
+      "cha": 81,
       "luk": 63,
       "ep": 67,
       "gender": "男",
@@ -9773,12 +9773,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-insp-fire-attack",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-cao-zhi-verse",
+          "tacticId": "tactic-tpl-tally-link",
           "source": "inborn"
         }
       ],
@@ -9796,11 +9796,11 @@
       "id": "pang-de",
       "name": "龐德",
       "faction": "enemy",
-      "str": 82,
-      "int": 42,
-      "lea": 74,
-      "pol": 33,
-      "cha": 52,
+      "str": 94,
+      "int": 71,
+      "lea": 81,
+      "pol": 44,
+      "cha": 70,
       "luk": 52,
       "ep": 62,
       "gender": "男",
@@ -9851,12 +9851,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-defense-pierce",
+          "tacticId": "tactic-insp-lone-rider",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-taunt",
+          "tacticId": "tactic-insp-shield",
           "source": "inborn"
         }
       ],
@@ -9875,10 +9875,10 @@
       "name": "張繡",
       "faction": "enemy",
       "str": 81,
-      "int": 41,
-      "lea": 67,
-      "pol": 30,
-      "cha": 54,
+      "int": 62,
+      "lea": 80,
+      "pol": 45,
+      "cha": 60,
       "luk": 57,
       "ep": 60,
       "gender": "男",
@@ -10033,8 +10033,8 @@
       "str": 84,
       "int": 49,
       "lea": 68,
-      "pol": 34,
-      "cha": 52,
+      "pol": 62,
+      "cha": 64,
       "luk": 51,
       "ep": 63,
       "gender": "男",
@@ -10110,9 +10110,9 @@
       "faction": "enemy",
       "str": 83,
       "int": 47,
-      "lea": 70,
-      "pol": 32,
-      "cha": 52,
+      "lea": 77,
+      "pol": 57,
+      "cha": 66,
       "luk": 53,
       "ep": 62,
       "gender": "男",
@@ -10186,11 +10186,11 @@
       "id": "meng-huo",
       "name": "孟獲",
       "faction": "enemy",
-      "str": 77,
+      "str": 87,
       "int": 49,
-      "lea": 70,
-      "pol": 28,
-      "cha": 52,
+      "lea": 80,
+      "pol": 45,
+      "cha": 80,
       "luk": 55,
       "ep": 60,
       "gender": "男",
@@ -10266,9 +10266,9 @@
       "faction": "enemy",
       "str": 83,
       "int": 40,
-      "lea": 65,
+      "lea": 74,
       "pol": 26,
-      "cha": 56,
+      "cha": 69,
       "luk": 59,
       "ep": 60,
       "gender": "男",
@@ -10493,7 +10493,7 @@
       "str": 81,
       "int": 45,
       "lea": 68,
-      "pol": 27,
+      "pol": 37,
       "cha": 50,
       "luk": 57,
       "ep": 60,
@@ -10641,8 +10641,8 @@
       "str": 77,
       "int": 46,
       "lea": 70,
-      "pol": 32,
-      "cha": 50,
+      "pol": 37,
+      "cha": 59,
       "luk": 52,
       "ep": 59,
       "gender": "男",
@@ -10711,8 +10711,8 @@
       "str": 82,
       "int": 44,
       "lea": 69,
-      "pol": 25,
-      "cha": 51,
+      "pol": 40,
+      "cha": 73,
       "luk": 55,
       "ep": 60,
       "gender": "男",
@@ -10865,9 +10865,9 @@
       "name": "高覽",
       "faction": "enemy",
       "str": 82,
-      "int": 40,
-      "lea": 66,
-      "pol": 26,
+      "int": 68,
+      "lea": 76,
+      "pol": 55,
       "cha": 59,
       "luk": 58,
       "ep": 60,
@@ -10943,10 +10943,10 @@
       "name": "高幹",
       "faction": "enemy",
       "str": 80,
-      "int": 47,
+      "int": 53,
       "lea": 72,
-      "pol": 31,
-      "cha": 58,
+      "pol": 60,
+      "cha": 66,
       "luk": 51,
       "ep": 62,
       "gender": "男",
@@ -11020,10 +11020,10 @@
       "id": "tian-feng",
       "name": "田豐",
       "faction": "enemy",
-      "str": 24,
-      "int": 86,
+      "str": 29,
+      "int": 93,
       "lea": 70,
-      "pol": 80,
+      "pol": 87,
       "cha": 66,
       "luk": 52,
       "ep": 69,
@@ -11098,11 +11098,11 @@
       "id": "ju-shou",
       "name": "沮授",
       "faction": "enemy",
-      "str": 28,
+      "str": 35,
       "int": 87,
-      "lea": 71,
-      "pol": 84,
-      "cha": 68,
+      "lea": 79,
+      "pol": 89,
+      "cha": 76,
       "luk": 53,
       "ep": 71,
       "gender": "男",
@@ -11153,12 +11153,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sun-quan-tide",
+          "tacticId": "tactic-tpl-zhang-he-adaptive-camp",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         }
       ],
@@ -11176,8 +11176,8 @@
       "id": "guo-tu",
       "name": "郭圖",
       "faction": "enemy",
-      "str": 22,
-      "int": 74,
+      "str": 50,
+      "int": 82,
       "lea": 60,
       "pol": 68,
       "cha": 58,
@@ -11246,11 +11246,11 @@
       "id": "shen-pei",
       "name": "審配",
       "faction": "enemy",
-      "str": 40,
-      "int": 73,
-      "lea": 68,
+      "str": 60,
+      "int": 83,
+      "lea": 82,
       "pol": 75,
-      "cha": 62,
+      "cha": 70,
       "luk": 55,
       "ep": 66,
       "gender": "男",
@@ -11301,12 +11301,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-zhang-he-adaptive-camp",
+          "tacticId": "tactic-insp-slow",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-heal",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -11395,9 +11395,9 @@
       "name": "韓浩",
       "faction": "wei",
       "str": 68,
-      "int": 60,
+      "int": 68,
       "lea": 75,
-      "pol": 64,
+      "pol": 87,
       "cha": 67,
       "luk": 59,
       "ep": 68,
@@ -11449,12 +11449,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-lance-thrust",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -11473,10 +11473,10 @@
       "name": "王異",
       "faction": "wei",
       "str": 72,
-      "int": 67,
+      "int": 82,
       "lea": 73,
       "pol": 63,
-      "cha": 66,
+      "cha": 72,
       "luk": 58,
       "ep": 69,
       "gender": "男",
@@ -11527,12 +11527,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-tpl-tally-defense-pierce",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-changban-push",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -11631,7 +11631,7 @@
       "str": 66,
       "int": 61,
       "lea": 74,
-      "pol": 68,
+      "pol": 78,
       "cha": 66,
       "luk": 58,
       "ep": 68,
@@ -11683,12 +11683,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sima-yi-shadow",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-guo-jia-foresight",
+          "tacticId": "tactic-insp-empty-fort",
           "source": "inborn"
         }
       ],
@@ -11706,11 +11706,11 @@
       "id": "lu-su",
       "name": "魯肅",
       "faction": "wu",
-      "str": 40,
-      "int": 88,
+      "str": 56,
+      "int": 96,
       "lea": 80,
-      "pol": 84,
-      "cha": 84,
+      "pol": 95,
+      "cha": 92,
       "luk": 60,
       "ep": 78,
       "gender": "男",
@@ -11787,8 +11787,8 @@
       "str": 67,
       "int": 65,
       "lea": 68,
-      "pol": 62,
-      "cha": 64,
+      "pol": 72,
+      "cha": 74,
       "luk": 66,
       "ep": 66,
       "gender": "男",
@@ -11839,12 +11839,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-changban-root",
+          "tacticId": "tactic-tpl-tally-hundred-steps",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         }
       ],
@@ -11865,7 +11865,7 @@
       "str": 42,
       "int": 80,
       "lea": 50,
-      "pol": 65,
+      "pol": 76,
       "cha": 48,
       "luk": 38,
       "ep": 62,
@@ -11940,9 +11940,9 @@
       "id": "du-qiong",
       "name": "杜瓊",
       "faction": "shu",
-      "str": 30,
+      "str": 38,
       "int": 82,
-      "lea": 35,
+      "lea": 50,
       "pol": 75,
       "cha": 70,
       "luk": 55,
@@ -12018,11 +12018,11 @@
       "id": "fei-guan",
       "name": "費觀",
       "faction": "shu",
-      "str": 48,
+      "str": 64,
       "int": 70,
-      "lea": 55,
+      "lea": 73,
       "pol": 72,
-      "cha": 65,
+      "cha": 78,
       "luk": 52,
       "ep": 64,
       "gender": "男",
@@ -12073,12 +12073,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-inspire",
+          "tacticId": "tactic-insp-heal",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-haste",
           "source": "inborn"
         }
       ],
@@ -12089,10 +12089,10 @@
       "name": "羅憲",
       "faction": "shu",
       "str": 78,
-      "int": 65,
-      "lea": 76,
-      "pol": 58,
-      "cha": 60,
+      "int": 74,
+      "lea": 84,
+      "pol": 70,
+      "cha": 72,
       "luk": 55,
       "ep": 70,
       "gender": "男",
@@ -12143,12 +12143,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-combo-attack",
+          "tacticId": "tactic-tpl-you-qi-counter",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-dragon-gall",
+          "tacticId": "tactic-insp-wei-might",
           "source": "inborn"
         }
       ],
@@ -12166,7 +12166,7 @@
       "id": "jiang-wan",
       "name": "蔣琬",
       "faction": "shu",
-      "str": 28,
+      "str": 34,
       "int": 90,
       "lea": 80,
       "pol": 92,
@@ -12245,10 +12245,10 @@
       "name": "句扶",
       "faction": "shu",
       "str": 76,
-      "int": 60,
+      "int": 67,
       "lea": 74,
       "pol": 50,
-      "cha": 55,
+      "cha": 60,
       "luk": 58,
       "ep": 66,
       "gender": "男",
@@ -12315,10 +12315,10 @@
       "name": "劉諶",
       "faction": "shu",
       "str": 68,
-      "int": 60,
+      "int": 67,
       "lea": 62,
-      "pol": 55,
-      "cha": 70,
+      "pol": 70,
+      "cha": 80,
       "luk": 40,
       "ep": 64,
       "gender": "男",
@@ -12384,9 +12384,9 @@
       "id": "zhu-bao",
       "name": "朱褒",
       "faction": "shu",
-      "str": 55,
+      "str": 73,
       "int": 45,
-      "lea": 52,
+      "lea": 66,
       "pol": 48,
       "cha": 40,
       "luk": 35,
@@ -12433,11 +12433,11 @@
       "id": "li-hui",
       "name": "李恢",
       "faction": "shu",
-      "str": 60,
-      "int": 72,
-      "lea": 68,
-      "pol": 65,
-      "cha": 58,
+      "str": 65,
+      "int": 78,
+      "lea": 78,
+      "pol": 77,
+      "cha": 74,
       "luk": 55,
       "ep": 66,
       "gender": "男",
@@ -12582,10 +12582,10 @@
       "name": "張翼（蜀）",
       "faction": "shu",
       "str": 72,
-      "int": 60,
-      "lea": 70,
-      "pol": 48,
-      "cha": 52,
+      "int": 72,
+      "lea": 75,
+      "pol": 72,
+      "cha": 70,
       "luk": 55,
       "ep": 63,
       "gender": "男",
@@ -12636,12 +12636,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-sun-ce-conqueror",
+          "tacticId": "tactic-tpl-tally-changban-root",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-you-qi-counter",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         }
       ],
@@ -12724,8 +12724,8 @@
       "str": 54,
       "int": 80,
       "lea": 60,
-      "pol": 78,
-      "cha": 76,
+      "pol": 91,
+      "cha": 86,
       "luk": 60,
       "ep": 72,
       "gender": "男",
@@ -12799,11 +12799,11 @@
       "id": "guan-suo",
       "name": "關索",
       "faction": "shu",
-      "str": 76,
+      "str": 88,
       "int": 50,
-      "lea": 68,
-      "pol": 40,
-      "cha": 62,
+      "lea": 73,
+      "pol": 45,
+      "cha": 72,
       "luk": 52,
       "ep": 63,
       "gender": "男",
@@ -12859,7 +12859,7 @@
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -12869,10 +12869,10 @@
       "id": "yu-fan",
       "name": "虞翻",
       "faction": "wu",
-      "str": 40,
+      "str": 47,
       "int": 85,
       "lea": 45,
-      "pol": 75,
+      "pol": 81,
       "cha": 62,
       "luk": 50,
       "ep": 66,
@@ -12947,7 +12947,7 @@
       "id": "chen-wu",
       "name": "陳武",
       "faction": "wu",
-      "str": 80,
+      "str": 86,
       "int": 55,
       "lea": 70,
       "pol": 45,
@@ -13099,7 +13099,7 @@
       "int": 65,
       "lea": 70,
       "pol": 55,
-      "cha": 58,
+      "cha": 68,
       "luk": 55,
       "ep": 65,
       "gender": "男",
@@ -13166,10 +13166,10 @@
       "name": "全琮",
       "faction": "wu",
       "str": 72,
-      "int": 65,
-      "lea": 72,
+      "int": 73,
+      "lea": 78,
       "pol": 60,
-      "cha": 60,
+      "cha": 70,
       "luk": 55,
       "ep": 67,
       "gender": "男",
@@ -13245,9 +13245,9 @@
       "faction": "wu",
       "str": 68,
       "int": 70,
-      "lea": 72,
-      "pol": 65,
-      "cha": 58,
+      "lea": 79,
+      "pol": 74,
+      "cha": 65,
       "luk": 58,
       "ep": 68,
       "gender": "男",
@@ -13323,9 +13323,9 @@
       "faction": "wei",
       "str": 70,
       "int": 62,
-      "lea": 72,
+      "lea": 77,
       "pol": 55,
-      "cha": 52,
+      "cha": 63,
       "luk": 55,
       "ep": 64,
       "gender": "男",
@@ -13391,11 +13391,11 @@
       "id": "wang-ji",
       "name": "王基",
       "faction": "wei",
-      "str": 68,
+      "str": 75,
       "int": 74,
       "lea": 75,
-      "pol": 65,
-      "cha": 60,
+      "pol": 77,
+      "cha": 75,
       "luk": 58,
       "ep": 70,
       "gender": "男",
@@ -13446,12 +13446,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-eight-array",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-wei-might",
           "source": "inborn"
         }
       ],
@@ -13469,11 +13469,11 @@
       "id": "sun-li",
       "name": "孫禮",
       "faction": "wei",
-      "str": 72,
+      "str": 81,
       "int": 65,
-      "lea": 70,
-      "pol": 60,
-      "cha": 58,
+      "lea": 77,
+      "pol": 74,
+      "cha": 73,
       "luk": 55,
       "ep": 66,
       "gender": "男",
@@ -13547,11 +13547,11 @@
       "id": "wang-hun",
       "name": "王渾",
       "faction": "wei",
-      "str": 68,
-      "int": 60,
-      "lea": 68,
-      "pol": 58,
-      "cha": 55,
+      "str": 76,
+      "int": 72,
+      "lea": 78,
+      "pol": 74,
+      "cha": 70,
       "luk": 52,
       "ep": 63,
       "gender": "男",
@@ -13602,12 +13602,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-hundred-steps",
+          "tacticId": "tactic-tpl-tally-changban-root",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-you-qi-counter",
+          "tacticId": "tactic-insp-taunt",
           "source": "inborn"
         }
       ],
@@ -13617,9 +13617,9 @@
       "id": "wen-qin",
       "name": "文欽",
       "faction": "wei",
-      "str": 76,
+      "str": 83,
       "int": 55,
-      "lea": 68,
+      "lea": 74,
       "pol": 45,
       "cha": 50,
       "luk": 45,
@@ -13687,7 +13687,7 @@
       "id": "gongsun-yuan",
       "name": "公孫淵",
       "faction": "enemy",
-      "str": 65,
+      "str": 70,
       "int": 60,
       "lea": 68,
       "pol": 55,
@@ -13742,12 +13742,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-shield",
+          "tacticId": "tactic-insp-cavalry-charge",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-insp-wei-might",
           "source": "inborn"
         }
       ],
@@ -13827,9 +13827,9 @@
       "id": "e-huan",
       "name": "鄂煥",
       "faction": "enemy",
-      "str": 74,
-      "int": 35,
-      "lea": 58,
+      "str": 82,
+      "int": 42,
+      "lea": 65,
       "pol": 30,
       "cha": 42,
       "luk": 45,
@@ -13899,7 +13899,7 @@
       "faction": "enemy",
       "str": 82,
       "int": 30,
-      "lea": 55,
+      "lea": 64,
       "pol": 28,
       "cha": 48,
       "luk": 50,
@@ -14053,11 +14053,11 @@
       "id": "tian-chou",
       "name": "田疇",
       "faction": "neutral",
-      "str": 55,
+      "str": 66,
       "int": 75,
-      "lea": 60,
-      "pol": 68,
-      "cha": 65,
+      "lea": 66,
+      "pol": 74,
+      "cha": 74,
       "luk": 52,
       "ep": 67,
       "gender": "男",
@@ -14516,8 +14516,8 @@
       "str": 40,
       "int": 78,
       "lea": 45,
-      "pol": 75,
-      "cha": 70,
+      "pol": 86,
+      "cha": 85,
       "luk": 55,
       "ep": 65,
       "gender": "男",
@@ -14568,12 +14568,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-poison-arrow",
+          "tacticId": "tactic-tpl-liu-bei-reset",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-tpl-tally-link",
+          "tacticId": "tactic-insp-eight-array",
           "source": "inborn"
         }
       ],
@@ -14727,7 +14727,7 @@
       "int": 48,
       "lea": 62,
       "pol": 40,
-      "cha": 55,
+      "cha": 63,
       "luk": 45,
       "ep": 59,
       "gender": "男",
@@ -15100,7 +15100,7 @@
       "str": 64,
       "int": 72,
       "lea": 68,
-      "pol": 76,
+      "pol": 84,
       "cha": 64,
       "luk": 62,
       "ep": 70,
@@ -15178,7 +15178,7 @@
       "str": 28,
       "int": 95,
       "lea": 30,
-      "pol": 65,
+      "pol": 70,
       "cha": 92,
       "luk": 50,
       "ep": 69,
@@ -15365,7 +15365,7 @@
       "int": 62,
       "lea": 76,
       "pol": 50,
-      "cha": 60,
+      "cha": 67,
       "luk": 58,
       "ep": 68,
       "gender": "男",
@@ -15441,9 +15441,9 @@
       "faction": "shu",
       "str": 72,
       "int": 55,
-      "lea": 68,
+      "lea": 74,
       "pol": 45,
-      "cha": 52,
+      "cha": 67,
       "luk": 50,
       "ep": 61,
       "gender": "男",
@@ -15494,12 +15494,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-insp-lance-thrust",
+          "tacticId": "tactic-tpl-tally-counter-weak",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-haste",
+          "tacticId": "tactic-tpl-tally-changban-push",
           "source": "inborn"
         }
       ],
@@ -15587,7 +15587,7 @@
       "int": 81,
       "lea": 20,
       "pol": 65,
-      "cha": 95,
+      "cha": 100,
       "luk": 84,
       "ep": 65,
       "rarityTier": "legendary",
@@ -18178,6 +18178,2858 @@
         "VIRT_XU_SHI_12",
         "VIRT_XU_SHI_13",
         "VIRT_XU_SHI_14"
+      ]
+    },
+    {
+      "id": "zhang-ning",
+      "name": "張寧",
+      "faction": "enemy",
+      "alias": [
+        "張角之女",
+        "太平教聖女"
+      ],
+      "str": 38,
+      "int": 64,
+      "lea": 22,
+      "pol": 42,
+      "cha": 84,
+      "luk": 62,
+      "ep": 48,
+      "rarityTier": "epic",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-cao-cao-ult-revive",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_ZHANG_NING_01",
+        "VIRT_ZHANG_NING_02",
+        "VIRT_ZHANG_NING_03",
+        "VIRT_ZHANG_NING_04",
+        "VIRT_ZHANG_NING_05",
+        "VIRT_ZHANG_NING_06",
+        "VIRT_ZHANG_NING_07",
+        "VIRT_ZHANG_NING_08",
+        "VIRT_ZHANG_NING_09",
+        "VIRT_ZHANG_NING_10",
+        "VIRT_ZHANG_NING_11",
+        "VIRT_ZHANG_NING_12",
+        "VIRT_ZHANG_NING_13",
+        "VIRT_ZHANG_NING_14"
+      ]
+    },
+    {
+      "id": "he-fu-ren",
+      "name": "何夫人",
+      "faction": "enemy",
+      "alias": [
+        "何氏",
+        "何皇后",
+        "何太后",
+        "靈思皇后",
+        "靈思何皇后"
+      ],
+      "str": 34,
+      "int": 66,
+      "lea": 32,
+      "pol": 70,
+      "cha": 60,
+      "luk": 55,
+      "ep": 55,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "B",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_HE_FU_REN_01",
+        "VIRT_HE_FU_REN_02",
+        "VIRT_HE_FU_REN_03",
+        "VIRT_HE_FU_REN_04",
+        "VIRT_HE_FU_REN_05",
+        "VIRT_HE_FU_REN_06",
+        "VIRT_HE_FU_REN_07",
+        "VIRT_HE_FU_REN_08",
+        "VIRT_HE_FU_REN_09",
+        "VIRT_HE_FU_REN_10",
+        "VIRT_HE_FU_REN_11",
+        "VIRT_HE_FU_REN_12",
+        "VIRT_HE_FU_REN_13",
+        "VIRT_HE_FU_REN_14"
+      ]
+    },
+    {
+      "id": "he-fu-ren-mei",
+      "name": "張讓子婦",
+      "faction": "enemy",
+      "alias": [
+        "何氏",
+        "何夫人之妹",
+        "何太后之妹",
+        "何進之妹",
+        "張奉之妻",
+        "張奉妻"
+      ],
+      "str": 6,
+      "int": 52,
+      "lea": 8,
+      "pol": 42,
+      "cha": 66,
+      "luk": 52,
+      "ep": 36,
+      "rarityTier": "rare",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-slow",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_HE_FU_REN_MEI_01",
+        "VIRT_HE_FU_REN_MEI_02",
+        "VIRT_HE_FU_REN_MEI_03",
+        "VIRT_HE_FU_REN_MEI_04",
+        "VIRT_HE_FU_REN_MEI_05",
+        "VIRT_HE_FU_REN_MEI_06",
+        "VIRT_HE_FU_REN_MEI_07",
+        "VIRT_HE_FU_REN_MEI_08",
+        "VIRT_HE_FU_REN_MEI_09",
+        "VIRT_HE_FU_REN_MEI_10",
+        "VIRT_HE_FU_REN_MEI_11",
+        "VIRT_HE_FU_REN_MEI_12",
+        "VIRT_HE_FU_REN_MEI_13",
+        "VIRT_HE_FU_REN_MEI_14"
+      ]
+    },
+    {
+      "id": "dong-yi",
+      "name": "董宜",
+      "faction": "enemy",
+      "alias": [
+        "董卓之女"
+      ],
+      "str": 4,
+      "int": 40,
+      "lea": 5,
+      "pol": 38,
+      "cha": 68,
+      "luk": 50,
+      "ep": 34,
+      "rarityTier": "rare",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-inspire",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_DONG_YI_01",
+        "VIRT_DONG_YI_02",
+        "VIRT_DONG_YI_03",
+        "VIRT_DONG_YI_04",
+        "VIRT_DONG_YI_05",
+        "VIRT_DONG_YI_06",
+        "VIRT_DONG_YI_07",
+        "VIRT_DONG_YI_08",
+        "VIRT_DONG_YI_09",
+        "VIRT_DONG_YI_10",
+        "VIRT_DONG_YI_11",
+        "VIRT_DONG_YI_12",
+        "VIRT_DONG_YI_13",
+        "VIRT_DONG_YI_14"
+      ]
+    },
+    {
+      "id": "zhen-jiang",
+      "name": "甄薑",
+      "faction": "wei",
+      "alias": [
+        "甄姜",
+        "甄姊",
+        "甄逸之女",
+        "甄宓之姊"
+      ],
+      "str": 4,
+      "int": 50,
+      "lea": 8,
+      "pol": 48,
+      "cha": 78,
+      "luk": 58,
+      "ep": 42,
+      "rarityTier": "rare",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-haste",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_ZHEN_JIANG_01",
+        "VIRT_ZHEN_JIANG_02",
+        "VIRT_ZHEN_JIANG_03",
+        "VIRT_ZHEN_JIANG_04",
+        "VIRT_ZHEN_JIANG_05",
+        "VIRT_ZHEN_JIANG_06",
+        "VIRT_ZHEN_JIANG_07",
+        "VIRT_ZHEN_JIANG_08",
+        "VIRT_ZHEN_JIANG_09",
+        "VIRT_ZHEN_JIANG_10",
+        "VIRT_ZHEN_JIANG_11",
+        "VIRT_ZHEN_JIANG_12",
+        "VIRT_ZHEN_JIANG_13",
+        "VIRT_ZHEN_JIANG_14"
+      ]
+    },
+    {
+      "id": "zou-shi",
+      "name": "鄒氏",
+      "faction": "enemy",
+      "alias": [
+        "鄒夫人",
+        "張濟之妻",
+        "張濟妻"
+      ],
+      "str": 6,
+      "int": 54,
+      "lea": 4,
+      "pol": 55,
+      "cha": 84,
+      "luk": 55,
+      "ep": 43,
+      "rarityTier": "epic",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-xiahou-dun-eye-devour",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_ZOU_SHI_01",
+        "VIRT_ZOU_SHI_02",
+        "VIRT_ZOU_SHI_03",
+        "VIRT_ZOU_SHI_04",
+        "VIRT_ZOU_SHI_05",
+        "VIRT_ZOU_SHI_06",
+        "VIRT_ZOU_SHI_07",
+        "VIRT_ZOU_SHI_08",
+        "VIRT_ZOU_SHI_09",
+        "VIRT_ZOU_SHI_10",
+        "VIRT_ZOU_SHI_11",
+        "VIRT_ZOU_SHI_12",
+        "VIRT_ZOU_SHI_13",
+        "VIRT_ZOU_SHI_14"
+      ]
+    },
+    {
+      "id": "lai-ying-er",
+      "name": "來鶯兒",
+      "faction": "wei",
+      "alias": [
+        "來莺兒",
+        "來鶯",
+        "曹操歌姬"
+      ],
+      "str": 10,
+      "int": 55,
+      "lea": 6,
+      "pol": 35,
+      "cha": 82,
+      "luk": 58,
+      "ep": 40,
+      "rarityTier": "epic",
+      "characterCategory": "general",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-cao-cao-ult-control",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-diao-chan-charm",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_LAI_YING_ER_01",
+        "VIRT_LAI_YING_ER_02",
+        "VIRT_LAI_YING_ER_03",
+        "VIRT_LAI_YING_ER_04",
+        "VIRT_LAI_YING_ER_05",
+        "VIRT_LAI_YING_ER_06",
+        "VIRT_LAI_YING_ER_07",
+        "VIRT_LAI_YING_ER_08",
+        "VIRT_LAI_YING_ER_09",
+        "VIRT_LAI_YING_ER_10",
+        "VIRT_LAI_YING_ER_11",
+        "VIRT_LAI_YING_ER_12",
+        "VIRT_LAI_YING_ER_13",
+        "VIRT_LAI_YING_ER_14"
+      ]
+    },
+    {
+      "id": "du-shi",
+      "name": "杜氏",
+      "faction": "enemy",
+      "alias": [
+        "秦宜祿妻",
+        "秦宜祿之妻",
+        "秦朗之母"
+      ],
+      "str": 5,
+      "int": 45,
+      "lea": 5,
+      "pol": 30,
+      "cha": 82,
+      "luk": 55,
+      "ep": 45,
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-cao-cao-ult-control",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-cao-cao-ult-revive",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_DU_SHI_01",
+        "VIRT_DU_SHI_02",
+        "VIRT_DU_SHI_03",
+        "VIRT_DU_SHI_04",
+        "VIRT_DU_SHI_05",
+        "VIRT_DU_SHI_06",
+        "VIRT_DU_SHI_07",
+        "VIRT_DU_SHI_08",
+        "VIRT_DU_SHI_09",
+        "VIRT_DU_SHI_10",
+        "VIRT_DU_SHI_11",
+        "VIRT_DU_SHI_12",
+        "VIRT_DU_SHI_13",
+        "VIRT_DU_SHI_14"
+      ]
+    },
+    {
+      "id": "tang-ji",
+      "name": "唐姬",
+      "faction": "enemy",
+      "alias": [
+        "弘農王妃",
+        "唐妃",
+        "潁川唐氏"
+      ],
+      "str": 6,
+      "int": 66,
+      "lea": 6,
+      "pol": 52,
+      "cha": 72,
+      "luk": 52,
+      "ep": 48,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-cao-cao-ult-control",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_TANG_JI_01",
+        "VIRT_TANG_JI_02",
+        "VIRT_TANG_JI_03",
+        "VIRT_TANG_JI_04",
+        "VIRT_TANG_JI_05",
+        "VIRT_TANG_JI_06",
+        "VIRT_TANG_JI_07",
+        "VIRT_TANG_JI_08",
+        "VIRT_TANG_JI_09",
+        "VIRT_TANG_JI_10",
+        "VIRT_TANG_JI_11",
+        "VIRT_TANG_JI_12",
+        "VIRT_TANG_JI_13",
+        "VIRT_TANG_JI_14"
+      ]
+    },
+    {
+      "id": "fu-huanghou",
+      "name": "伏皇后",
+      "faction": "enemy",
+      "alias": [
+        "伏壽",
+        "獻帝伏皇后",
+        "伏后"
+      ],
+      "str": 8,
+      "int": 70,
+      "lea": 10,
+      "pol": 68,
+      "cha": 66,
+      "luk": 40,
+      "ep": 45,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_FU_HUANG_HOU_01",
+        "VIRT_FU_HUANG_HOU_02",
+        "VIRT_FU_HUANG_HOU_03",
+        "VIRT_FU_HUANG_HOU_04",
+        "VIRT_FU_HUANG_HOU_05",
+        "VIRT_FU_HUANG_HOU_06",
+        "VIRT_FU_HUANG_HOU_07",
+        "VIRT_FU_HUANG_HOU_08",
+        "VIRT_FU_HUANG_HOU_09",
+        "VIRT_FU_HUANG_HOU_10",
+        "VIRT_FU_HUANG_HOU_11",
+        "VIRT_FU_HUANG_HOU_12",
+        "VIRT_FU_HUANG_HOU_13",
+        "VIRT_FU_HUANG_HOU_14"
+      ]
+    },
+    {
+      "id": "dong-gui-ren",
+      "name": "董貴人",
+      "faction": "enemy",
+      "alias": [
+        "董承之女",
+        "董妃"
+      ],
+      "str": 4,
+      "int": 58,
+      "lea": 4,
+      "pol": 45,
+      "cha": 70,
+      "luk": 35,
+      "ep": 40,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-diao-chan-charm",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-haste",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_DONG_GUI_REN_01",
+        "VIRT_DONG_GUI_REN_02",
+        "VIRT_DONG_GUI_REN_03",
+        "VIRT_DONG_GUI_REN_04",
+        "VIRT_DONG_GUI_REN_05",
+        "VIRT_DONG_GUI_REN_06",
+        "VIRT_DONG_GUI_REN_07",
+        "VIRT_DONG_GUI_REN_08",
+        "VIRT_DONG_GUI_REN_09",
+        "VIRT_DONG_GUI_REN_10",
+        "VIRT_DONG_GUI_REN_11",
+        "VIRT_DONG_GUI_REN_12",
+        "VIRT_DONG_GUI_REN_13",
+        "VIRT_DONG_GUI_REN_14"
+      ]
+    },
+    {
+      "id": "jing-ai-zhang",
+      "name": "敬哀張皇后",
+      "faction": "shu",
+      "alias": [
+        "張皇后",
+        "張飛長女",
+        "劉氏",
+        "後主敬哀皇后"
+      ],
+      "str": 10,
+      "int": 62,
+      "lea": 6,
+      "pol": 55,
+      "cha": 70,
+      "luk": 66,
+      "ep": 45,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-liu-bei-rally",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_JING_AI_ZHANG_01",
+        "VIRT_JING_AI_ZHANG_02",
+        "VIRT_JING_AI_ZHANG_03",
+        "VIRT_JING_AI_ZHANG_04",
+        "VIRT_JING_AI_ZHANG_05",
+        "VIRT_JING_AI_ZHANG_06",
+        "VIRT_JING_AI_ZHANG_07",
+        "VIRT_JING_AI_ZHANG_08",
+        "VIRT_JING_AI_ZHANG_09",
+        "VIRT_JING_AI_ZHANG_10",
+        "VIRT_JING_AI_ZHANG_11",
+        "VIRT_JING_AI_ZHANG_12",
+        "VIRT_JING_AI_ZHANG_13",
+        "VIRT_JING_AI_ZHANG_14"
+      ]
+    },
+    {
+      "id": "hou-zhang-huanghou",
+      "name": "後張皇后",
+      "faction": "shu",
+      "alias": [
+        "張飛次女",
+        "張氏",
+        "敬哀皇后之妹"
+      ],
+      "str": 10,
+      "int": 60,
+      "lea": 6,
+      "pol": 55,
+      "cha": 72,
+      "luk": 64,
+      "ep": 45,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-inspire",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_HOU_ZHANG_HUANGHOU_01",
+        "VIRT_HOU_ZHANG_HUANGHOU_02",
+        "VIRT_HOU_ZHANG_HUANGHOU_03",
+        "VIRT_HOU_ZHANG_HUANGHOU_04",
+        "VIRT_HOU_ZHANG_HUANGHOU_05",
+        "VIRT_HOU_ZHANG_HUANGHOU_06",
+        "VIRT_HOU_ZHANG_HUANGHOU_07",
+        "VIRT_HOU_ZHANG_HUANGHOU_08",
+        "VIRT_HOU_ZHANG_HUANGHOU_09",
+        "VIRT_HOU_ZHANG_HUANGHOU_10",
+        "VIRT_HOU_ZHANG_HUANGHOU_11",
+        "VIRT_HOU_ZHANG_HUANGHOU_12",
+        "VIRT_HOU_ZHANG_HUANGHOU_13",
+        "VIRT_HOU_ZHANG_HUANGHOU_14"
+      ]
+    },
+    {
+      "id": "mu-huanghou-wu",
+      "name": "穆皇后吳氏",
+      "faction": "shu",
+      "alias": [
+        "穆皇后",
+        "吳懿之妹",
+        "昭烈穆皇后",
+        "吳皇后"
+      ],
+      "str": 8,
+      "int": 62,
+      "lea": 15,
+      "pol": 70,
+      "cha": 66,
+      "luk": 78,
+      "ep": 50,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-inspire",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_MU_HUANGHOU_WU_01",
+        "VIRT_MU_HUANGHOU_WU_02",
+        "VIRT_MU_HUANGHOU_WU_03",
+        "VIRT_MU_HUANGHOU_WU_04",
+        "VIRT_MU_HUANGHOU_WU_05",
+        "VIRT_MU_HUANGHOU_WU_06",
+        "VIRT_MU_HUANGHOU_WU_07",
+        "VIRT_MU_HUANGHOU_WU_08",
+        "VIRT_MU_HUANGHOU_WU_09",
+        "VIRT_MU_HUANGHOU_WU_10",
+        "VIRT_MU_HUANGHOU_WU_11",
+        "VIRT_MU_HUANGHOU_WU_12",
+        "VIRT_MU_HUANGHOU_WU_13",
+        "VIRT_MU_HUANGHOU_WU_14"
+      ]
+    },
+    {
+      "id": "ding-furen",
+      "name": "丁夫人",
+      "faction": "wei",
+      "alias": [
+        "丁氏",
+        "曹操元配",
+        "丁妃"
+      ],
+      "str": 12,
+      "int": 60,
+      "lea": 12,
+      "pol": 66,
+      "cha": 68,
+      "luk": 50,
+      "ep": 50,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_DING_FU_REN_01",
+        "VIRT_DING_FU_REN_02",
+        "VIRT_DING_FU_REN_03",
+        "VIRT_DING_FU_REN_04",
+        "VIRT_DING_FU_REN_05",
+        "VIRT_DING_FU_REN_06",
+        "VIRT_DING_FU_REN_07",
+        "VIRT_DING_FU_REN_08",
+        "VIRT_DING_FU_REN_09",
+        "VIRT_DING_FU_REN_10",
+        "VIRT_DING_FU_REN_11",
+        "VIRT_DING_FU_REN_12",
+        "VIRT_DING_FU_REN_13",
+        "VIRT_DING_FU_REN_14"
+      ]
+    },
+    {
+      "id": "ang-mu-liu-shi",
+      "name": "昂母劉氏",
+      "faction": "wei",
+      "alias": [
+        "劉夫人",
+        "曹昂之母",
+        "曹昂生母",
+        "劉氏"
+      ],
+      "str": 6,
+      "int": 58,
+      "lea": 8,
+      "pol": 56,
+      "cha": 66,
+      "luk": 40,
+      "ep": 40,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_ANG_MU_LIU_SHI_01",
+        "VIRT_ANG_MU_LIU_SHI_02",
+        "VIRT_ANG_MU_LIU_SHI_03",
+        "VIRT_ANG_MU_LIU_SHI_04",
+        "VIRT_ANG_MU_LIU_SHI_05",
+        "VIRT_ANG_MU_LIU_SHI_06",
+        "VIRT_ANG_MU_LIU_SHI_07",
+        "VIRT_ANG_MU_LIU_SHI_08",
+        "VIRT_ANG_MU_LIU_SHI_09",
+        "VIRT_ANG_MU_LIU_SHI_10",
+        "VIRT_ANG_MU_LIU_SHI_11",
+        "VIRT_ANG_MU_LIU_SHI_12",
+        "VIRT_ANG_MU_LIU_SHI_13",
+        "VIRT_ANG_MU_LIU_SHI_14"
+      ]
+    },
+    {
+      "id": "yin-furen",
+      "name": "尹夫人",
+      "faction": "wei",
+      "alias": [
+        "尹氏",
+        "何晏之母",
+        "何進兒媳"
+      ],
+      "str": 6,
+      "int": 60,
+      "lea": 8,
+      "pol": 52,
+      "cha": 72,
+      "luk": 60,
+      "ep": 45,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_YIN_FU_REN_01",
+        "VIRT_YIN_FU_REN_02",
+        "VIRT_YIN_FU_REN_03",
+        "VIRT_YIN_FU_REN_04",
+        "VIRT_YIN_FU_REN_05",
+        "VIRT_YIN_FU_REN_06",
+        "VIRT_YIN_FU_REN_07",
+        "VIRT_YIN_FU_REN_08",
+        "VIRT_YIN_FU_REN_09",
+        "VIRT_YIN_FU_REN_10",
+        "VIRT_YIN_FU_REN_11",
+        "VIRT_YIN_FU_REN_12",
+        "VIRT_YIN_FU_REN_13",
+        "VIRT_YIN_FU_REN_14"
+      ]
+    },
+    {
+      "id": "mao-huanghou",
+      "name": "毛皇后",
+      "faction": "wei",
+      "alias": [
+        "明悼毛皇后",
+        "毛氏",
+        "曹叡毛后"
+      ],
+      "str": 4,
+      "int": 56,
+      "lea": 4,
+      "pol": 50,
+      "cha": 76,
+      "luk": 46,
+      "ep": 42,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-haste",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_MAO_HUANGHOU_01",
+        "VIRT_MAO_HUANGHOU_02",
+        "VIRT_MAO_HUANGHOU_03",
+        "VIRT_MAO_HUANGHOU_04",
+        "VIRT_MAO_HUANGHOU_05",
+        "VIRT_MAO_HUANGHOU_06",
+        "VIRT_MAO_HUANGHOU_07",
+        "VIRT_MAO_HUANGHOU_08",
+        "VIRT_MAO_HUANGHOU_09",
+        "VIRT_MAO_HUANGHOU_10",
+        "VIRT_MAO_HUANGHOU_11",
+        "VIRT_MAO_HUANGHOU_12",
+        "VIRT_MAO_HUANGHOU_13",
+        "VIRT_MAO_HUANGHOU_14"
+      ]
+    },
+    {
+      "id": "xiahou-hui",
+      "name": "夏侯徽",
+      "faction": "wei",
+      "alias": [
+        "景懷夏侯皇后",
+        "司馬師元配",
+        "夏侯氏之女"
+      ],
+      "str": 8,
+      "int": 74,
+      "lea": 18,
+      "pol": 68,
+      "cha": 70,
+      "luk": 52,
+      "ep": 52,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_XIAHOU_HUI_01",
+        "VIRT_XIAHOU_HUI_02",
+        "VIRT_XIAHOU_HUI_03",
+        "VIRT_XIAHOU_HUI_04",
+        "VIRT_XIAHOU_HUI_05",
+        "VIRT_XIAHOU_HUI_06",
+        "VIRT_XIAHOU_HUI_07",
+        "VIRT_XIAHOU_HUI_08",
+        "VIRT_XIAHOU_HUI_09",
+        "VIRT_XIAHOU_HUI_10",
+        "VIRT_XIAHOU_HUI_11",
+        "VIRT_XIAHOU_HUI_12",
+        "VIRT_XIAHOU_HUI_13",
+        "VIRT_XIAHOU_HUI_14"
+      ]
+    },
+    {
+      "id": "zhang-chang-pu",
+      "name": "張昌蒲",
+      "faction": "wei",
+      "alias": [
+        "鍾會之母",
+        "鍾繇妻",
+        "鍾夫人",
+        "張氏"
+      ],
+      "str": 6,
+      "int": 82,
+      "lea": 25,
+      "pol": 76,
+      "cha": 66,
+      "luk": 60,
+      "ep": 56,
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "B",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-liu-bei-rally",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-cao-cao-ult-revive",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_ZHANG_CHANG_PU_01",
+        "VIRT_ZHANG_CHANG_PU_02",
+        "VIRT_ZHANG_CHANG_PU_03",
+        "VIRT_ZHANG_CHANG_PU_04",
+        "VIRT_ZHANG_CHANG_PU_05",
+        "VIRT_ZHANG_CHANG_PU_06",
+        "VIRT_ZHANG_CHANG_PU_07",
+        "VIRT_ZHANG_CHANG_PU_08",
+        "VIRT_ZHANG_CHANG_PU_09",
+        "VIRT_ZHANG_CHANG_PU_10",
+        "VIRT_ZHANG_CHANG_PU_11",
+        "VIRT_ZHANG_CHANG_PU_12",
+        "VIRT_ZHANG_CHANG_PU_13",
+        "VIRT_ZHANG_CHANG_PU_14"
+      ]
+    },
+    {
+      "id": "xun-cai",
+      "name": "荀采",
+      "faction": "enemy",
+      "alias": [
+        "荀爽之女",
+        "荀氏",
+        "陰瑜之妻"
+      ],
+      "str": 6,
+      "int": 72,
+      "lea": 6,
+      "pol": 50,
+      "cha": 70,
+      "luk": 45,
+      "ep": 48,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_XUN_CAI_01",
+        "VIRT_XUN_CAI_02",
+        "VIRT_XUN_CAI_03",
+        "VIRT_XUN_CAI_04",
+        "VIRT_XUN_CAI_05",
+        "VIRT_XUN_CAI_06",
+        "VIRT_XUN_CAI_07",
+        "VIRT_XUN_CAI_08",
+        "VIRT_XUN_CAI_09",
+        "VIRT_XUN_CAI_10",
+        "VIRT_XUN_CAI_11",
+        "VIRT_XUN_CAI_12",
+        "VIRT_XUN_CAI_13",
+        "VIRT_XUN_CAI_14"
+      ]
+    },
+    {
+      "id": "yan-shi",
+      "name": "嚴氏",
+      "faction": "enemy",
+      "alias": [
+        "呂布妻",
+        "呂布之妻",
+        "呂布正妻"
+      ],
+      "str": 10,
+      "int": 52,
+      "lea": 8,
+      "pol": 50,
+      "cha": 66,
+      "luk": 48,
+      "ep": 42,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_YAN_SHI_01",
+        "VIRT_YAN_SHI_02",
+        "VIRT_YAN_SHI_03",
+        "VIRT_YAN_SHI_04",
+        "VIRT_YAN_SHI_05",
+        "VIRT_YAN_SHI_06",
+        "VIRT_YAN_SHI_07",
+        "VIRT_YAN_SHI_08",
+        "VIRT_YAN_SHI_09",
+        "VIRT_YAN_SHI_10",
+        "VIRT_YAN_SHI_11",
+        "VIRT_YAN_SHI_12",
+        "VIRT_YAN_SHI_13",
+        "VIRT_YAN_SHI_14"
+      ]
+    },
+    {
+      "id": "liu-furen-yuan",
+      "name": "劉夫人",
+      "faction": "enemy",
+      "alias": [
+        "袁紹妻",
+        "袁紹之妻",
+        "袁紹劉氏"
+      ],
+      "str": 6,
+      "int": 55,
+      "lea": 10,
+      "pol": 58,
+      "cha": 66,
+      "luk": 40,
+      "ep": 40,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_LIU_FU_REN_01",
+        "VIRT_LIU_FU_REN_02",
+        "VIRT_LIU_FU_REN_03",
+        "VIRT_LIU_FU_REN_04",
+        "VIRT_LIU_FU_REN_05",
+        "VIRT_LIU_FU_REN_06",
+        "VIRT_LIU_FU_REN_07",
+        "VIRT_LIU_FU_REN_08",
+        "VIRT_LIU_FU_REN_09",
+        "VIRT_LIU_FU_REN_10",
+        "VIRT_LIU_FU_REN_11",
+        "VIRT_LIU_FU_REN_12",
+        "VIRT_LIU_FU_REN_13",
+        "VIRT_LIU_FU_REN_14"
+      ]
+    },
+    {
+      "id": "feng-shi",
+      "name": "馮氏",
+      "faction": "enemy",
+      "alias": [
+        "馮方女",
+        "袁術皇后",
+        "袁術后"
+      ],
+      "str": 4,
+      "int": 50,
+      "lea": 4,
+      "pol": 40,
+      "cha": 74,
+      "luk": 50,
+      "ep": 38,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_FENG_SHI_01",
+        "VIRT_FENG_SHI_02",
+        "VIRT_FENG_SHI_03",
+        "VIRT_FENG_SHI_04",
+        "VIRT_FENG_SHI_05",
+        "VIRT_FENG_SHI_06",
+        "VIRT_FENG_SHI_07",
+        "VIRT_FENG_SHI_08",
+        "VIRT_FENG_SHI_09",
+        "VIRT_FENG_SHI_10",
+        "VIRT_FENG_SHI_11",
+        "VIRT_FENG_SHI_12",
+        "VIRT_FENG_SHI_13",
+        "VIRT_FENG_SHI_14"
+      ]
+    },
+    {
+      "id": "pan-shu",
+      "name": "潘淑",
+      "faction": "wu",
+      "alias": [
+        "潘夫人",
+        "孫亮之母",
+        "吳主潘夫人"
+      ],
+      "str": 6,
+      "int": 64,
+      "lea": 6,
+      "pol": 60,
+      "cha": 82,
+      "luk": 60,
+      "ep": 50,
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-diao-chan-charm",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-cao-cao-ult-revive",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_PAN_SHU_01",
+        "VIRT_PAN_SHU_02",
+        "VIRT_PAN_SHU_03",
+        "VIRT_PAN_SHU_04",
+        "VIRT_PAN_SHU_05",
+        "VIRT_PAN_SHU_06",
+        "VIRT_PAN_SHU_07",
+        "VIRT_PAN_SHU_08",
+        "VIRT_PAN_SHU_09",
+        "VIRT_PAN_SHU_10",
+        "VIRT_PAN_SHU_11",
+        "VIRT_PAN_SHU_12",
+        "VIRT_PAN_SHU_13",
+        "VIRT_PAN_SHU_14"
+      ]
+    },
+    {
+      "id": "wang-furen-wu",
+      "name": "王夫人",
+      "faction": "wu",
+      "alias": [
+        "南陽王夫人",
+        "孫和之母",
+        "大懿皇后",
+        "王氏"
+      ],
+      "str": 4,
+      "int": 60,
+      "lea": 6,
+      "pol": 58,
+      "cha": 70,
+      "luk": 50,
+      "ep": 45,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_WANG_FU_REN_01",
+        "VIRT_WANG_FU_REN_02",
+        "VIRT_WANG_FU_REN_03",
+        "VIRT_WANG_FU_REN_04",
+        "VIRT_WANG_FU_REN_05",
+        "VIRT_WANG_FU_REN_06",
+        "VIRT_WANG_FU_REN_07",
+        "VIRT_WANG_FU_REN_08",
+        "VIRT_WANG_FU_REN_09",
+        "VIRT_WANG_FU_REN_10",
+        "VIRT_WANG_FU_REN_11",
+        "VIRT_WANG_FU_REN_12",
+        "VIRT_WANG_FU_REN_13",
+        "VIRT_WANG_FU_REN_14"
+      ]
+    },
+    {
+      "id": "quan-hui-jie",
+      "name": "全惠解",
+      "faction": "wu",
+      "alias": [
+        "全皇后",
+        "孫亮全皇后",
+        "全公主之姪女"
+      ],
+      "str": 4,
+      "int": 66,
+      "lea": 10,
+      "pol": 66,
+      "cha": 66,
+      "luk": 50,
+      "ep": 48,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_QUAN_HUI_JIE_01",
+        "VIRT_QUAN_HUI_JIE_02",
+        "VIRT_QUAN_HUI_JIE_03",
+        "VIRT_QUAN_HUI_JIE_04",
+        "VIRT_QUAN_HUI_JIE_05",
+        "VIRT_QUAN_HUI_JIE_06",
+        "VIRT_QUAN_HUI_JIE_07",
+        "VIRT_QUAN_HUI_JIE_08",
+        "VIRT_QUAN_HUI_JIE_09",
+        "VIRT_QUAN_HUI_JIE_10",
+        "VIRT_QUAN_HUI_JIE_11",
+        "VIRT_QUAN_HUI_JIE_12",
+        "VIRT_QUAN_HUI_JIE_13",
+        "VIRT_QUAN_HUI_JIE_14"
+      ]
+    },
+    {
+      "id": "teng-fang-lan",
+      "name": "滕芳蘭",
+      "faction": "wu",
+      "alias": [
+        "滕皇后",
+        "孫皓皇后",
+        "滕夫人"
+      ],
+      "str": 4,
+      "int": 58,
+      "lea": 8,
+      "pol": 56,
+      "cha": 72,
+      "luk": 52,
+      "ep": 42,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-slow",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_TENG_FANG_LAN_01",
+        "VIRT_TENG_FANG_LAN_02",
+        "VIRT_TENG_FANG_LAN_03",
+        "VIRT_TENG_FANG_LAN_04",
+        "VIRT_TENG_FANG_LAN_05",
+        "VIRT_TENG_FANG_LAN_06",
+        "VIRT_TENG_FANG_LAN_07",
+        "VIRT_TENG_FANG_LAN_08",
+        "VIRT_TENG_FANG_LAN_09",
+        "VIRT_TENG_FANG_LAN_10",
+        "VIRT_TENG_FANG_LAN_11",
+        "VIRT_TENG_FANG_LAN_12",
+        "VIRT_TENG_FANG_LAN_13",
+        "VIRT_TENG_FANG_LAN_14"
+      ]
+    },
+    {
+      "id": "xue-lingyun",
+      "name": "薛靈芸",
+      "faction": "wei",
+      "alias": [
+        "夜來",
+        "針神",
+        "常山薛靈芸"
+      ],
+      "str": 3,
+      "int": 60,
+      "lea": 4,
+      "pol": 35,
+      "cha": 88,
+      "luk": 60,
+      "ep": 40,
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-xiahou-dun-eye-devour",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_XUE_LINGYUN_01",
+        "VIRT_XUE_LINGYUN_02",
+        "VIRT_XUE_LINGYUN_03",
+        "VIRT_XUE_LINGYUN_04",
+        "VIRT_XUE_LINGYUN_05",
+        "VIRT_XUE_LINGYUN_06",
+        "VIRT_XUE_LINGYUN_07",
+        "VIRT_XUE_LINGYUN_08",
+        "VIRT_XUE_LINGYUN_09",
+        "VIRT_XUE_LINGYUN_10",
+        "VIRT_XUE_LINGYUN_11",
+        "VIRT_XUE_LINGYUN_12",
+        "VIRT_XUE_LINGYUN_13",
+        "VIRT_XUE_LINGYUN_14"
+      ]
+    },
+    {
+      "id": "zhao-furen-wu",
+      "name": "趙夫人",
+      "faction": "wu",
+      "alias": [
+        "趙達之妹",
+        "機絕針絕",
+        "吳主趙夫人"
+      ],
+      "str": 4,
+      "int": 84,
+      "lea": 8,
+      "pol": 55,
+      "cha": 72,
+      "luk": 58,
+      "ep": 52,
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-cao-cao-ult-control",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-slow",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-cao-cao-ult-revive",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_ZHAO_FU_REN_01",
+        "VIRT_ZHAO_FU_REN_02",
+        "VIRT_ZHAO_FU_REN_03",
+        "VIRT_ZHAO_FU_REN_04",
+        "VIRT_ZHAO_FU_REN_05",
+        "VIRT_ZHAO_FU_REN_06",
+        "VIRT_ZHAO_FU_REN_07",
+        "VIRT_ZHAO_FU_REN_08",
+        "VIRT_ZHAO_FU_REN_09",
+        "VIRT_ZHAO_FU_REN_10",
+        "VIRT_ZHAO_FU_REN_11",
+        "VIRT_ZHAO_FU_REN_12",
+        "VIRT_ZHAO_FU_REN_13",
+        "VIRT_ZHAO_FU_REN_14"
+      ]
+    },
+    {
+      "id": "xu-yun-qi",
+      "name": "許允妻",
+      "faction": "wei",
+      "alias": [
+        "阮氏",
+        "阮德如之妹",
+        "許允婦",
+        "許允之妻"
+      ],
+      "str": 6,
+      "int": 85,
+      "lea": 18,
+      "pol": 66,
+      "cha": 38,
+      "luk": 62,
+      "ep": 55,
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "B",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-liu-bei-rally",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_XU_YUN_QI_01",
+        "VIRT_XU_YUN_QI_02",
+        "VIRT_XU_YUN_QI_03",
+        "VIRT_XU_YUN_QI_04",
+        "VIRT_XU_YUN_QI_05",
+        "VIRT_XU_YUN_QI_06",
+        "VIRT_XU_YUN_QI_07",
+        "VIRT_XU_YUN_QI_08",
+        "VIRT_XU_YUN_QI_09",
+        "VIRT_XU_YUN_QI_10",
+        "VIRT_XU_YUN_QI_11",
+        "VIRT_XU_YUN_QI_12",
+        "VIRT_XU_YUN_QI_13",
+        "VIRT_XU_YUN_QI_14"
+      ]
+    },
+    {
+      "id": "wang-tao",
+      "name": "王桃",
+      "faction": "enemy",
+      "alias": [
+        "王令公之女",
+        "花關索之妻"
+      ],
+      "str": 74,
+      "int": 50,
+      "lea": 52,
+      "pol": 28,
+      "cha": 66,
+      "luk": 60,
+      "ep": 50,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Combat",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-diao-chan-charm",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_WANG_TAO_01",
+        "VIRT_WANG_TAO_02",
+        "VIRT_WANG_TAO_03",
+        "VIRT_WANG_TAO_04",
+        "VIRT_WANG_TAO_05",
+        "VIRT_WANG_TAO_06",
+        "VIRT_WANG_TAO_07",
+        "VIRT_WANG_TAO_08",
+        "VIRT_WANG_TAO_09",
+        "VIRT_WANG_TAO_10",
+        "VIRT_WANG_TAO_11",
+        "VIRT_WANG_TAO_12",
+        "VIRT_WANG_TAO_13",
+        "VIRT_WANG_TAO_14"
+      ]
+    },
+    {
+      "id": "wang-yue",
+      "name": "王悅",
+      "faction": "enemy",
+      "alias": [
+        "王令公之女",
+        "花關索之妻"
+      ],
+      "str": 70,
+      "int": 52,
+      "lea": 48,
+      "pol": 30,
+      "cha": 68,
+      "luk": 58,
+      "ep": 50,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Combat",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-slow",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_WANG_YUE_01",
+        "VIRT_WANG_YUE_02",
+        "VIRT_WANG_YUE_03",
+        "VIRT_WANG_YUE_04",
+        "VIRT_WANG_YUE_05",
+        "VIRT_WANG_YUE_06",
+        "VIRT_WANG_YUE_07",
+        "VIRT_WANG_YUE_08",
+        "VIRT_WANG_YUE_09",
+        "VIRT_WANG_YUE_10",
+        "VIRT_WANG_YUE_11",
+        "VIRT_WANG_YUE_12",
+        "VIRT_WANG_YUE_13",
+        "VIRT_WANG_YUE_14"
+      ]
+    },
+    {
+      "id": "xi-qiang-gongzhu",
+      "name": "西羌公主",
+      "faction": "other",
+      "alias": [
+        "羌族公主",
+        "徹里吉之女",
+        "西羌部落首領之女"
+      ],
+      "str": 76,
+      "int": 50,
+      "lea": 48,
+      "pol": 30,
+      "cha": 70,
+      "luk": 58,
+      "ep": 48,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Combat",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_XI_QIANG_GONGZHU_01",
+        "VIRT_XI_QIANG_GONGZHU_02",
+        "VIRT_XI_QIANG_GONGZHU_03",
+        "VIRT_XI_QIANG_GONGZHU_04",
+        "VIRT_XI_QIANG_GONGZHU_05",
+        "VIRT_XI_QIANG_GONGZHU_06",
+        "VIRT_XI_QIANG_GONGZHU_07",
+        "VIRT_XI_QIANG_GONGZHU_08",
+        "VIRT_XI_QIANG_GONGZHU_09",
+        "VIRT_XI_QIANG_GONGZHU_10",
+        "VIRT_XI_QIANG_GONGZHU_11",
+        "VIRT_XI_QIANG_GONGZHU_12",
+        "VIRT_XI_QIANG_GONGZHU_13",
+        "VIRT_XI_QIANG_GONGZHU_14"
+      ]
+    },
+    {
+      "id": "nan-xiongnu-gongzhu",
+      "name": "南匈奴公主",
+      "faction": "other",
+      "alias": [
+        "匈奴公主",
+        "南匈奴單于之女",
+        "呼廚泉之女"
+      ],
+      "str": 70,
+      "int": 56,
+      "lea": 50,
+      "pol": 34,
+      "cha": 72,
+      "luk": 58,
+      "ep": 48,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Combat",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_NAN_XIONGNU_GONGZHU_01",
+        "VIRT_NAN_XIONGNU_GONGZHU_02",
+        "VIRT_NAN_XIONGNU_GONGZHU_03",
+        "VIRT_NAN_XIONGNU_GONGZHU_04",
+        "VIRT_NAN_XIONGNU_GONGZHU_05",
+        "VIRT_NAN_XIONGNU_GONGZHU_06",
+        "VIRT_NAN_XIONGNU_GONGZHU_07",
+        "VIRT_NAN_XIONGNU_GONGZHU_08",
+        "VIRT_NAN_XIONGNU_GONGZHU_09",
+        "VIRT_NAN_XIONGNU_GONGZHU_10",
+        "VIRT_NAN_XIONGNU_GONGZHU_11",
+        "VIRT_NAN_XIONGNU_GONGZHU_12",
+        "VIRT_NAN_XIONGNU_GONGZHU_13",
+        "VIRT_NAN_XIONGNU_GONGZHU_14"
+      ]
+    },
+    {
+      "id": "xianbei-gongzhu",
+      "name": "鮮卑公主",
+      "faction": "other",
+      "alias": [
+        "鮮卑部落首領之女",
+        "軻比能之女"
+      ],
+      "str": 72,
+      "int": 52,
+      "lea": 50,
+      "pol": 32,
+      "cha": 68,
+      "luk": 56,
+      "ep": 46,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Combat",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_XIANBEI_GONGZHU_01",
+        "VIRT_XIANBEI_GONGZHU_02",
+        "VIRT_XIANBEI_GONGZHU_03",
+        "VIRT_XIANBEI_GONGZHU_04",
+        "VIRT_XIANBEI_GONGZHU_05",
+        "VIRT_XIANBEI_GONGZHU_06",
+        "VIRT_XIANBEI_GONGZHU_07",
+        "VIRT_XIANBEI_GONGZHU_08",
+        "VIRT_XIANBEI_GONGZHU_09",
+        "VIRT_XIANBEI_GONGZHU_10",
+        "VIRT_XIANBEI_GONGZHU_11",
+        "VIRT_XIANBEI_GONGZHU_12",
+        "VIRT_XIANBEI_GONGZHU_13",
+        "VIRT_XIANBEI_GONGZHU_14"
+      ]
+    },
+    {
+      "id": "wuhuan-gongzhu",
+      "name": "烏桓公主",
+      "faction": "other",
+      "alias": [
+        "烏桓部落首領之女",
+        "蹋頓之女"
+      ],
+      "str": 74,
+      "int": 50,
+      "lea": 50,
+      "pol": 30,
+      "cha": 68,
+      "luk": 54,
+      "ep": 46,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Combat",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sow-discord",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-slow",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_WUHUAN_GONGZHU_01",
+        "VIRT_WUHUAN_GONGZHU_02",
+        "VIRT_WUHUAN_GONGZHU_03",
+        "VIRT_WUHUAN_GONGZHU_04",
+        "VIRT_WUHUAN_GONGZHU_05",
+        "VIRT_WUHUAN_GONGZHU_06",
+        "VIRT_WUHUAN_GONGZHU_07",
+        "VIRT_WUHUAN_GONGZHU_08",
+        "VIRT_WUHUAN_GONGZHU_09",
+        "VIRT_WUHUAN_GONGZHU_10",
+        "VIRT_WUHUAN_GONGZHU_11",
+        "VIRT_WUHUAN_GONGZHU_12",
+        "VIRT_WUHUAN_GONGZHU_13",
+        "VIRT_WUHUAN_GONGZHU_14"
+      ]
+    },
+    {
+      "id": "shanyue-nvshou",
+      "name": "山越女首領",
+      "faction": "other",
+      "alias": [
+        "山越公主",
+        "山越首領之女"
+      ],
+      "str": 72,
+      "int": 52,
+      "lea": 52,
+      "pol": 34,
+      "cha": 64,
+      "luk": 58,
+      "ep": 46,
+      "rarityTier": "rare",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Combat",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-heal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-shield",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [],
+      "ancestor_chain": [
+        "VIRT_SHANYUE_NVSHOU_01",
+        "VIRT_SHANYUE_NVSHOU_02",
+        "VIRT_SHANYUE_NVSHOU_03",
+        "VIRT_SHANYUE_NVSHOU_04",
+        "VIRT_SHANYUE_NVSHOU_05",
+        "VIRT_SHANYUE_NVSHOU_06",
+        "VIRT_SHANYUE_NVSHOU_07",
+        "VIRT_SHANYUE_NVSHOU_08",
+        "VIRT_SHANYUE_NVSHOU_09",
+        "VIRT_SHANYUE_NVSHOU_10",
+        "VIRT_SHANYUE_NVSHOU_11",
+        "VIRT_SHANYUE_NVSHOU_12",
+        "VIRT_SHANYUE_NVSHOU_13",
+        "VIRT_SHANYUE_NVSHOU_14"
+      ]
+    },
+    {
+      "id": "yu-shi-goguryeo",
+      "name": "于氏",
+      "faction": "other",
+      "alias": [
+        "高句麗于氏",
+        "于皇后",
+        "山上王后"
+      ],
+      "str": 10,
+      "int": 74,
+      "lea": 30,
+      "pol": 82,
+      "cha": 70,
+      "luk": 62,
+      "ep": 50,
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "gender": "女",
+      "role": "Support",
+      "epRating": "C",
+      "troopAptitude": {
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "C"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "MOUNTAIN": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "NIGHT": "B",
+        "THUNDER": "C"
+      },
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-slow",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-tpl-cao-cao-ult-revive",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": false
+        }
+      ],
+      "ancestor_chain": [
+        "VIRT_YU_SHI_GOGURYEO_01",
+        "VIRT_YU_SHI_GOGURYEO_02",
+        "VIRT_YU_SHI_GOGURYEO_03",
+        "VIRT_YU_SHI_GOGURYEO_04",
+        "VIRT_YU_SHI_GOGURYEO_05",
+        "VIRT_YU_SHI_GOGURYEO_06",
+        "VIRT_YU_SHI_GOGURYEO_07",
+        "VIRT_YU_SHI_GOGURYEO_08",
+        "VIRT_YU_SHI_GOGURYEO_09",
+        "VIRT_YU_SHI_GOGURYEO_10",
+        "VIRT_YU_SHI_GOGURYEO_11",
+        "VIRT_YU_SHI_GOGURYEO_12",
+        "VIRT_YU_SHI_GOGURYEO_13",
+        "VIRT_YU_SHI_GOGURYEO_14"
       ]
     }
   ]
