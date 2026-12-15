@@ -29,6 +29,9 @@ import praiseJson from '../../../../resources/data/street-praise-lines.json';
 import type { StreetPraiseData, StreetPraiseGender } from '../../../core/dialogue/StreetPraise';
 import type { PracticeResult } from '../../../core/life/LifeSkills';
 import { StreetPraiseHost } from '../StreetPraiseHost';
+import { pickSoloLine } from '../StreetCharPopupModel';
+import type { SoloLine } from '../StreetCharPopupModel';
+import charPopupJson from '../../../../resources/data/street-char-popup.json';
 import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
 import type { ActorHandle, QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
@@ -168,6 +171,18 @@ export class StreetQHeadProto extends Component {
     private hintBox!: Node;
     private slotLabel!: Label;
     private touchMoved = 0;
+    /** 點武將的彈窗：Q 頭 + 一句生活台詞 + 可做的事（打招呼／看看他在做什麼） */
+    private popup: Node | null = null;
+    private popupHead: Sprite | null = null;
+    private popupName: Label | null = null;
+    private popupLine: Label | null = null;
+    private popupVenue: Label | null = null;
+    private popupActor: Actor | null = null;
+    private popupLastId: string | null = null;
+    private popupSeed = 0;
+    /** 彈窗裡會動的 Q 頭：從同一個 Q 頭池借一個 view，用 master 既有動作（idle／nod）；借不到時退回靜態頭像 */
+    private popupView: QHeadView | null = null;
+    private popupHandle: ActorHandle = INVALID_HANDLE;
     private sortAcc = 0;
     private lastDialogue: string | null = null;
     private talkSeq = 0;
@@ -314,6 +329,7 @@ export class StreetQHeadProto extends Component {
         mk('StreetBtnLeft', 80, 80, '◀', () => this.nudge(-900));
         mk('StreetBtnRight', 80, 80, '▶', () => this.nudge(900));
         mk('StreetBtnBack', 190, 56, this.t('life.street.back'), () => this.onExit());
+        this.buildPopup();
         this.hintBox = makeBox(root, 'StreetHint', new Color(0, 0, 0, 120));
         const hint = makeLabel(this.hintBox, 'Text', 24, new Color(255, 255, 255, 240));
         hint.string = this.t('life.street.hint');
@@ -462,7 +478,7 @@ export class StreetQHeadProto extends Component {
             if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
         }
         if (best && this.tapPeer(best)) return;
-        if (best) best.nameLeft = NAME_SHOW_SEC;
+        if (best) { best.nameLeft = NAME_SHOW_SEC; this.openPopup(best); }
     }
 
     /** 生活技能帳本：與人物頁共用遊戲存檔那一本；沒有遊戲工作階段（單獨預覽）時用自己的 */
@@ -656,6 +672,142 @@ export class StreetQHeadProto extends Component {
             this.setActivity(x, null);
         }
         this.peers.push({ a, b, skillId: found.skillId, t: 0, detailLeft: 0 });
+    }
+
+    /** 點武將彈窗：置中面板，左邊 Q 頭、右邊名字／一句台詞／所在店面，下方兩個動作 */
+    private buildPopup(): void {
+        const root = this.node;
+        const panel = makeBox(root, 'StreetCharPopup', new Color(28, 26, 36, 235));
+        placeBox(panel, 0, 0, 560, 320);
+        panel.active = false;
+        this.popup = panel;
+        const head = new Node('Head');
+        head.layer = root.layer;
+        head.addComponent(UITransform).setContentSize(140, 140);
+        panel.addChild(head);
+        head.setPosition(-190, 60, 0);
+        this.popupHead = head.addComponent(Sprite);
+        this.popupHead.sizeMode = Sprite.SizeMode.CUSTOM;
+        const row = (name: string, y: number, h: number, size: number, align: 'left' | 'center'): Label => {
+            const box = makeBox(panel, name, new Color(0, 0, 0, 0));
+            placeBox(box, 80, y, 320, h);
+            const lb = makeLabel(box, 'Text', size, new Color(255, 255, 255, 255), align);
+            fitLabel(lb, 320, h, 4);
+            return lb;
+        };
+        this.popupName = row('Name', 110, 50, 34, 'left');
+        this.popupLine = row('Line', 30, 120, 26, 'left');
+        this.popupVenue = row('Venue', -60, 40, 24, 'left');
+        const btn = (name: string, x: number, text: string, onTap: () => void): void => {
+            const box = makeBox(panel, name, new Color(70, 90, 130, 230));
+            placeBox(box, x, -120, 200, 56);
+            const lb = makeLabel(box, 'Text', 26, new Color(255, 255, 255, 255));
+            fitLabel(lb, 200, 56, 6);
+            lb.string = text;
+            box.on(Node.EventType.TOUCH_END, onTap);
+        };
+        btn('Greet', -110, this.tOr('life.street.popup.greet', '打招呼'), () => this.popupSay());
+        btn('Look', 110, this.tOr('life.street.popup.look', '看看他在做什麼'), () => this.popupLook());
+        btn('Close', 230, '×', () => this.closePopup());
+        const close = panel.getChildByName('Close')!;
+        placeBox(close, 230, 130, 56, 56);
+    }
+
+    /** 缺譯時回退到中文備援（讀取端不顯示 key） */
+    private tOr(key: string, zh: string): string {
+        const s = this.t(key);
+        return s === key ? zh : s;
+    }
+
+    private venueName(venue: string): string {
+        return this.tOr(`life.scene.${venue}`, venue);
+    }
+
+    private lineText(line: SoloLine): string {
+        const s = this.t(line.key);
+        return s === line.key ? line.zh : s;
+    }
+
+    private openPopup(a: Actor): void {
+        if (!this.popup) return;
+        this.popupActor = a;
+        this.popupSeed = a.seed * 1000 + Math.floor(this.elapsed * 10);
+        const pick = this.choices.get(a.cast.id);
+        const frame = pick ? this.frames.get(pick.path) : undefined;
+        this.releasePopupView();
+        const animated = this.mountPopupHead(a, pick, frame);
+        if (this.popupHead) {
+            this.popupHead.spriteFrame = frame ?? null;
+            this.popupHead.node.active = !animated && !!frame;
+        }
+        this.popupName!.string = this.t(a.cast.nameKey);
+        this.popupVenue!.string = this.venueName(a.venue);
+        this.popupLastId = null;
+        this.popupLine!.string = this.nextLine();
+        this.popup.active = true;
+    }
+
+    private nextLine(): string {
+        const line = pickSoloLine(charPopupJson.soloLines as SoloLine[], this.popupSeed, this.popupLastId);
+        if (!line) return '';
+        this.popupLastId = line.id;
+        return this.lineText(line);
+    }
+
+    /** 打招呼：武將換一句生活台詞（同一人不重複上一句） */
+    private popupSay(): void {
+        if (!this.popup || !this.popupActor) return;
+        if (this.popupHandle !== INVALID_HANDLE) this.anim.play(this.popupHandle, 'nod');
+        this.popupSeed++;
+        this.popupLine!.string = this.nextLine();
+    }
+
+    /** 看看他在做什麼：顯示所在店面，並把名字泡泡拉出來 */
+    private popupLook(): void {
+        if (!this.popup || !this.popupActor) return;
+        this.popupVenue!.string = this.venueName(this.popupActor.venue);
+        this.popupActor.nameLeft = NAME_SHOW_SEC;
+    }
+
+    private closePopup(): void {
+        if (this.popup) this.popup.active = false;
+        this.popupActor = null;
+        this.releasePopupView();
+    }
+
+    /** 借 Q 頭池的 view 掛到彈窗，設成該武將的頭框，並播放他現在的動作（沒有就 idle）；回傳是否成功 */
+    private mountPopupHead(a: Actor, pick: HeadSourceChoice | undefined, frame: SpriteFrame | undefined): boolean {
+        if (!this.popup || !pick || !frame) return false;
+        const cfg = this.cfg;
+        const view = this.headPool.acquire();
+        if (!view) return false;
+        const c = a.cast;
+        for (const n of [view.root, view.shadow, view.head]) n.layer = this.node.layer;
+        view.seed = (this.popupSeed % 97 + 1) * 7919;
+        view.focusDistance = 0;
+        view.setBoxHead(frame, cfg.head.sizePx, {
+            circular: pick.circular, frameColor: new Color(...hexRgb(cfg.box.frameColor[c.gender]), 255),
+            outline: new Color(...hexRgb(cfg.box.outline), 255), ringPx: cfg.box.ringPx, outlinePx: cfg.box.outlinePx,
+            crop: c.crop, name: '', lift: cfg.box.liftD * cfg.head.sizePx,
+        });
+        const handle = this.anim.register(view);
+        if (handle === INVALID_HANDLE) { this.headPool.release(view); return false; }
+        const k = 140 / cfg.head.sizePx;
+        view.root.active = true;
+        this.popup.addChild(view.root);
+        view.root.setPosition(-190, 60, 0);
+        view.root.setScale(k, k, 1);
+        this.anim.play(handle, a.clip && this.anim.hasClip(a.clip) ? a.clip : 'idle');
+        this.popupView = view;
+        this.popupHandle = handle;
+        return true;
+    }
+
+    private releasePopupView(): void {
+        if (this.popupHandle !== INVALID_HANDLE) this.anim.unregister(this.popupHandle);
+        if (this.popupView) this.headPool.release(this.popupView);
+        this.popupView = null;
+        this.popupHandle = INVALID_HANDLE;
     }
 
     /** 點到同道中人的其中一位：把泡泡換成相性說明（+0.06）；回傳是否有處理 */
@@ -931,6 +1083,7 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        this.releasePopupView();
         for (const asset of this.heldAssets) asset.decRef();
         this.heldAssets = [];
         for (const a of this.actors) {
