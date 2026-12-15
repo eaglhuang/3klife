@@ -103,7 +103,7 @@
   "world.map.seasonShow.btn": "季末演出",
   "world.map.card.hist.year.this": "今年",
   "world.map.card.hist.year.last": "去年",
-  "world.map.card.hist.year.prev": "前年",
+  "world.map.card.hist.year.prev": "一昨年",
   "world.map.card.hist.year.ago": "{0}年前",
   "world.map.card.hist.line": "{0}：{1}→{2}"
 }

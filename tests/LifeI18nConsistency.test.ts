@@ -71,15 +71,9 @@ export function createLifeI18nConsistencySuite(): TestSuite {
 
     // PROG-2-11149：總檔鍵集合與 zh-TW 完全一致；英文不得殘留中文原文；日文與 zh-TW 相同的條目只准減不准增
     const CJK = /[\u4e00-\u9fff]/;
-    // 468＝467 加上 PROG-2-11490 新增的 life.find.name.lubu（呂布，日文漢字同字，與既有 張飛／関羽 慣例一致）；467＝原 456 加上 master 新增、日文本來就同字的 11 筆（騎射、穿雲、通商使節、西域商路、金等）；tactic.desc.* 是 master 標記待翻的複本，不計入
-    // 514＝468 加上 PROG-2-11500：41 位武將名（人名固有名詞，日文表記即同形漢字，已列入 life-i18n-ja-same-as-zh.json）＋ battle.glyph.attack／hp／troops／food 與 battle.log.gambit_bracket 共 5 鍵（攻命兵糧與【】在日文同形）；上限取剛好所需數
-    // 515＝514 加上 PROG-2-11211 第七批戰場 i18n 新增的 1 筆日文同形鍵；上限取剛好所需數
-    // 516＝515 加上 PROG-2-11350 學府修業畫面接線新增的 1 筆日文同形鍵
-    // 519＝516 加上勝利結算「全部」（ui.result.victory.loot.all）與戰利品名「木材」「石材」，三者日文同字（PROG-2-11545）；上限取剛好所需數
-    // 530＝519 加上隆中草廬八門與發明名日文同字（生門、景門、傷門、杜門、休門、死門、驚門、開門、木牛流馬、諸葛連弩、八陣演武沙盤，PROG-2-11623）；上限取剛好所需數
-    // 537＝530 加上幽州／江東／洛陽學府的日文同字名（尚書、春秋、九品寒士、七品秀才、三品公卿子弟、艨艟衝鋒陣、赤馬走舸火攻陣，PROG-2-11647）；上限取剛好所需數
-    // 637＝537 加上 PROG-2-12321 併入的日文同字專名：州名／城名／勢力名／師承線人名／單字印章／年份等（洛陽、曹操軍、橋玄、蝗…），上限取剛好所需數
-    const JA_SAME_AS_ZHTW_CEILING = 637;
+    // 日文與 zh-TW 同字的條目改用明列清單（tools_node/data/i18n-ja-same-as-zh-allowlist.json：前綴＋逐鍵），不在清單的同字＝漏翻，直接失敗；不再用數量上限
+    const JA_SAME_ALLOW = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools_node', 'data', 'i18n-ja-same-as-zh-allowlist.json'), 'utf8')) as { prefixes: string[]; keys: string[] };
+    const JA_SAME_KEYS = new Set<string>(JA_SAME_ALLOW.keys);
 
     suite.test('四語系總檔鍵集合與 zh-TW 一致（無缺、無多）', () => {
         for (const lang of LANGS) {
@@ -95,9 +89,10 @@ export function createLifeI18nConsistencySuite(): TestSuite {
         assert.equals(0, bad.length, `英文仍是中文：${bad.slice(0, 5).join(', ')}`);
     });
 
-    suite.test('日文總檔：與 zh-TW 相同的條目不超過白名單上限', () => {
+    suite.test('日文總檔：與 zh-TW 相同的條目必須在明列允許清單內', () => {
         const same = Object.keys(locales['zh-TW']).filter(k => !k.startsWith('_') && !k.startsWith('tactic.desc.') && locales.ja[k] === locales['zh-TW'][k]);
-        assert.isTrue(same.length <= JA_SAME_AS_ZHTW_CEILING, `ja 與 zh-TW 相同 ${same.length} 筆，超過上限 ${JA_SAME_AS_ZHTW_CEILING}`);
+        const bad = same.filter(k => !JA_SAME_KEYS.has(k) && !JA_SAME_ALLOW.prefixes.some(p => k.startsWith(p)));
+        assert.equals(0, bad.length, `ja 與 zh-TW 同字但不在允許清單（疑似漏翻）：${bad.slice(0, 8).join(', ')}（共 ${bad.length}）`);
     });
 
     return suite;
