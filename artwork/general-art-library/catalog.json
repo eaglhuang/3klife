@@ -14315,19 +14315,21 @@
             "version": "0003",
             "file": "bust/hua_man__花鬘__bust_0003.png",
             "status": "review-pending",
-            "sha256": "e35b2fc15365c5f78f29945e34ef4e7859ae3cf513718af864c588dbf8bf1f1f",
-            "canvas": "900x1000 RGBA",
+            "sha256": "dcaded4ad3f514b90ab7919ce2ad7535938e71c34e2c39d4fb7380b1af4e2051",
+            "canvas": "320x480 RGBA",
             "sourceStanding": "standing/hua_man__花鬘__standing_0004.png",
-            "sourceStandingSha256": "F402EC28C85F00A0C9A12DB88FAE0C70ABF06E5AF56BDD7EE40C55D245F7774B",
-            "cropBox": [
-              0,
-              0,
-              1024,
-              1138
-            ],
-            "method": "Full-width geometric crop from standing_0004; uniform ~0.76 scale placed at [-33,30,778,865] on a 900x1000 transparent canvas; no redraw or retouch.",
+            "sourceStandingSha256": "f402ec28c85f00a0c9a12db88fae0c70abf06e5af56bdd7ee40c55d245f7774b",
+            "cropBox": {
+              "x": 352,
+              "y": 0,
+              "width": 320,
+              "height": 480
+            },
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
             "note": "依PM退件意見重裁至大腿，保留來源圖完整左右幅，避免垂髮、手腕與雙刀貼邊或被裁平。依 PM 退件重裁：完整保留 standing_0004 左右頭髮、雙手護腕與兩把雙刀；等比縮小置於透明留白畫布，頭部水平中線置中；下緣至大腿上段。",
-            "qc": "125px→250px→500px 縮圖檢查：頭部中線、左右手腕、雙刀刀尖與垂髮完整入框；尺寸為 900x1000 RGBA。臉與服裝直接沿用 standing_0004 像素，未重繪。"
+            "qc": "Only a raw crop from the approved standing image. No pixels were altered or enlarged. Actual crop 320x480; short edge is below 512px and bust crop height is below 800px where applicable; candidate remains Draft for PM resolution approval.",
+            "sourceStandingFile": "standing/hua_man__花鬘__standing_0004.png",
+            "createdAt": "2026-12-16"
           }
         ],
         "activeVersion": "0001",
