@@ -78,6 +78,8 @@ export function enemyDrainMaxPollAttempts(pendingTasks: number, playbackScale: n
   return Math.max(base, Math.ceil(realSec * scale / t.combatDrainPollIntervalSec));
 }
 
+import { BATTLE_HIT_FEEL } from '../shared/BattleHitFeel';
+
 export const BATTLE_VISUAL_TIMING = {
   /** 部署登場縮放動畫秒數（PROG-2-10584：0.22 線性幾乎直接跳出，改約 0.3 秒 ease-out；tween 吃 director dt，隨戰場 x2 一起縮短）。 */
   deployAppearSec: 0.3,
@@ -156,7 +158,7 @@ export const BATTLE_VISUAL_TIMING = {
   /** 一般攻擊回位秒數。 */
   attackRecoverSec: 0.12,
   /** 受擊開始延遲秒數，確保攻擊方先撞上來。 */
-  recoilStartDelaySec: 0.08,
+  recoilStartDelaySec: BATTLE_HIT_FEEL.recoilStartDelaySec,
   /** 受擊彈退秒數。 */
   recoilPushSec: 0.06,
   /** 受擊頓幀秒數。 */
