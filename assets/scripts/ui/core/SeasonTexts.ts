@@ -26,6 +26,16 @@ export function hallTimeLabelText(lookup: BreedTextLookup, state: Pick<GameTimeS
     return `${seasonDisplayText(lookup, state)} · ${isNight ? '夜' : '晝'}`;
 }
 
+/** 「推進一季」旁的趕路倒數前面加一句白話說明，讓玩家知道不用等它也能推進（缺口 13） */
+export const COUNTDOWN_TRAVEL_KEY = 'ui.season.hud.countdown_travel';
+export const COUNTDOWN_TRAVEL_FALLBACK_ZH_TW = '紅顏趕路中 {0}（不用等，可直接推進）';
+
+/** 趕路倒數的說明句：語系表查到就用它，查不到退回 zh-TW 預設；remaining 為已格式化的 mm:ss */
+export function countdownTravelText(lookup: BreedTextLookup, remaining: string): string {
+    const localized = lookup(COUNTDOWN_TRAVEL_KEY, remaining);
+    return localized === COUNTDOWN_TRAVEL_KEY ? fillBreedText(COUNTDOWN_TRAVEL_FALLBACK_ZH_TW, [remaining]) : localized;
+}
+
 /** 季節主題（§H UI_SEASON_SPRING～WINTER）的 i18n key 與 zh-TW 預設，依季序 1 春～4 冬（PROG-2-1718） */
 export const SEASON_THEME_KEYS: Record<SeasonIndex, string> = {
     1: 'ui.season.spring',
