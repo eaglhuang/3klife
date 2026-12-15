@@ -126,6 +126,8 @@ export interface PlayView {
     /** 開局抽到的隨機變化（肉鴿式），給畫面顯示一行說明；沒有就空字串 */
     readonly twistKey: string;
     readonly twistArgs: readonly string[];
+    /** 共用進度條（0～1）：有值才在狀態列右端畫一條；沒有就不畫 */
+    readonly progress?: number;
 }
 
 export interface PlayResult {

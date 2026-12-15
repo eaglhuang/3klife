@@ -115,6 +115,7 @@ class RopeInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.rope.status', statusArgs: [String(this.progress), String(this.total), String(this.lost)],
+            progress: this.total > 0 ? this.progress / this.total : 0,
             twistKey: `life.play.rope.twist.${this.strands}`, twistArgs: [],
         };
     }

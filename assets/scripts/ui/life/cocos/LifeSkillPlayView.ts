@@ -35,6 +35,10 @@ export class LifeSkillPlayView {
     private readonly parts = new Map<string, PartNode>();
     private readonly statusLb;
     private readonly twistLb;
+    private readonly barG: Graphics;
+    private readonly barW: number;
+    private readonly barH = 16;
+    private barKey = '';
     private readonly ctrlNodes: Node[] = [];
     private ended = false;
     private readonly loaded: string[] = [];
@@ -104,7 +108,26 @@ export class LifeSkillPlayView {
         placeBox(tbox, 0.02 * aw, ah, 0.96 * aw, 0.1 * ah / PLAY_BAND);
         this.twistLb = makeLabel(tbox, 'Text', 24, C_SUB, 'left');
         fitLabel(this.twistLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+        // 共用進度條：固定在狀態列右端（有 view.progress 才畫）
+        this.barW = 0.3 * aw;
+        const bnode = newUiNode('ProgressBar', this.area);
+        placeBox(bnode, 0.68 * aw, ah + 0.1 * ah / PLAY_BAND + (0.1 * ah / PLAY_BAND - this.barH) / 2, this.barW, this.barH);
+        this.barG = bnode.addComponent(Graphics);
+        bnode.active = false;
         this.render();
+    }
+
+    private drawBar(p: number): void {
+        const key = p.toFixed(3);
+        if (key === this.barKey) return;
+        this.barKey = key;
+        const g = this.barG;
+        g.clear();
+        g.fillColor = new Color(236, 228, 208, 255);
+        g.roundRect(0, 0, this.barW, this.barH, 8); g.fill();
+        g.fillColor = p >= 0.999 ? new Color(90, 210, 120, 255) : new Color(255, 200, 80, 255);
+        const fw = Math.max(0, Math.min(1, p)) * (this.barW - 4);
+        if (fw > 0) { g.roundRect(2, 2, Math.max(8, fw), this.barH - 4, 6); g.fill(); }
     }
 
     /** 背景等有現有圖的元件：載入後蓋在向量圖上（半透明，向量圖保底） */
@@ -140,6 +163,10 @@ export class LifeSkillPlayView {
         for (const s of v.parts) this.applyPart(s);
         this.statusLb.string = this.t(v.statusKey, ...v.statusArgs);
         this.twistLb.string = v.twistKey ? this.t(v.twistKey, ...v.twistArgs) : '';
+        const bn = this.barG.node;
+        const has = v.progress !== undefined;
+        if (bn.active !== has) bn.active = has;
+        if (has) this.drawBar(v.progress as number);
     }
 
     private applyPart(s: PartState): void {

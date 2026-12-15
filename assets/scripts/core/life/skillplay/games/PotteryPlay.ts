@@ -107,6 +107,7 @@ class PotteryInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.pottery.status', statusArgs: [String(Math.round(clamp(this.height / this.target, 0, 1) * 100)), String(this.wobble.toFixed(1))],
+            progress: clamp(this.height / this.target, 0, 1),
             twistKey: `life.play.pottery.twist.${this.styleId}`, twistArgs: [],
         };
     }

@@ -123,6 +123,7 @@ class CarpentryInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.carpentry.status', statusArgs: [String(Math.round(this.x * 100)), String(this.jams)],
+            progress: this.x,
             twistKey: `life.play.carpentry.twist.${this.curveId}`, twistArgs: [],
         };
     }
