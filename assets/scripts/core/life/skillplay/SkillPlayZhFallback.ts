@@ -4,8 +4,7 @@
  * 讀取端 t() 回傳鍵本身時改顯示這裡的中文（併入後語系檔優先，本表不再被用到）。
  */
 const ZH: Record<string, string> = {
-    "life.play.painting2.gauge": "墨量",
-    "life.play.painting2.zone": "綠區放手",
+    "life.play.painting2.zone": "墨到綠區放手",
     "life.play.decoction.fire": "火勢",
     "life.play.decoction.zone": "藥方區間",
     "life.play.dyeing.sample": "染成這個色",
