@@ -12176,7 +12176,7 @@
             "sha256": "700da0b033bc78334d0783260a10d8ece4223522b38a20c7646c8b9fed8fdf71",
             "canvas": "520x520 RGBA",
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
-            "note": "依 PM 2026-12-16 裁定，從核准 standing_0004 純裁切至完整胸線底部；未納入腰帶。琵琶等手持物由裁框截取，未擦除。",
+            "note": "PM 2026-12-16: exact source-pixel crop from standing_0004; bust-frame center approximately 50%; lower edge at complete chest baseline; no waistline. No redraw or scaling.",
             "sourceStandingVersion": "0004",
             "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0004.png",
             "sourceStandingSha256": "91c7ebdc1a877fa650876b98034ce5a85818941c6e6590a35c358704d858e13d",
@@ -12187,7 +12187,8 @@
               "height": 520
             },
             "headOutlineCenterXPercent": 50,
-            "qc": "像素逐點核對為蔡琰 standing_0004 原圖裁切；輸出 520x520，高度低於 PM 建議 800px，PR 維持 Draft 等總 PM 確認解析度。"
+            "qc": "像素逐點核對為蔡琰 standing_0004 原圖裁切；輸出 520x520，高度低於 PM 建議 800px，PR 維持 Draft 等總 PM 確認解析度。",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0004.png"
           }
         ],
         "activeVersion": "0004"
@@ -12234,7 +12235,7 @@
             "sha256": "a73577df228a63628ad21a4df0a3f58ef924b6d10ac0cffd39e46969ba95d946",
             "canvas": "320x320 RGBA",
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
-            "note": "依 PM 2026-12-16 裁定，從核准 standing_0004 純裁切；頭框置中，保留完整頭頂與主要冠飾，外側髮飾、長辮依裁框自然出框。",
+            "note": "PM 2026-12-16: exact source-pixel crop from standing_0004; head-frame center approximately 50%; full crown and head silhouette retained; outer braid may naturally fall outside frame. No redraw or scaling.",
             "sourceStandingVersion": "0004",
             "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0004.png",
             "sourceStandingSha256": "91c7ebdc1a877fa650876b98034ce5a85818941c6e6590a35c358704d858e13d",
@@ -12245,7 +12246,8 @@
               "height": 320
             },
             "headOutlineCenterXPercent": 50,
-            "qc": "像素逐點核對為蔡琰 standing_0004 原圖裁切；裁圖320×320，未放大、重畫或修飾；頭部框置中。"
+            "qc": "像素逐點核對為蔡琰 standing_0004 原圖裁切；裁圖320×320，未放大、重畫或修飾；頭部框置中。",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0004.png"
           }
         ]
       },
