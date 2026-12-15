@@ -10,6 +10,7 @@ import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave }
 import { purgeDueAccounts, requestDeletion } from './auth/AccountDeletion';
 import { DEFAULT_RETENTION, R2_ARCHIVE_PREFIXES, purgeOldAnomalies, sweepR2 } from './retention/Retention';
 import { DO_BACKUP_DAYS, DO_BACKUP_PREFIX } from './retention/DoBackup';
+import { EXPORT_DOWNLOAD_ROUTE, EXPORT_FILE_DAYS, EXPORT_PREFIX, handleExportDownload } from './auth/AccountExport';
 import { retireConfigVersions } from './commands/ConfigVersions';
 import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
@@ -234,6 +235,8 @@ export async function route(req: Request, env: Env, deps: WorkerDeps = defaultDe
         }
         if (path.startsWith('/pay/')) return fail('', API_ERRORS.MAINTENANCE, '金流回呼尚未開放', now);
         if (!path.startsWith('/api/v1/')) return json({ ok: false, errorCode: 'E001', message: 'not found' }, 404);
+        // 玩家資料匯出的一次性下載（PROG-2-12338）：代碼本身就是憑證，不需權杖
+        if (path === EXPORT_DOWNLOAD_ROUTE && req.method === 'GET') return await handleExportDownload(env, url.searchParams.get('t'), now);
         if (req.method !== 'POST' && !(req.method === 'GET' && (path === '/api/v1/events' || path === '/api/v1/rank/board'))) {
             return json({ ok: false, errorCode: 'E001', message: 'method not allowed' }, 405);
         }
@@ -272,6 +275,7 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     let r2Expired = 0;
     for (const prefix of R2_ARCHIVE_PREFIXES) r2Expired += await sweepR2(env.CONTENT, env.HOT, prefix, now, DEFAULT_RETENTION.archiveDays);
     r2Expired += await sweepR2(env.CONTENT, env.HOT, DO_BACKUP_PREFIX, now, DO_BACKUP_DAYS);
+    r2Expired += await sweepR2(env.CONTENT, env.HOT, EXPORT_PREFIX, now, EXPORT_FILE_DAYS);
     if (anomalies > 0 || r2Expired > 0) safeLog('info', 'cron', { task: 'retention', anomalies, r2Expired });
     const retired = await retireConfigVersions(env.DB, now);
     if (retired.length > 0) safeLog('info', 'cron', { task: 'config.retire', retired });

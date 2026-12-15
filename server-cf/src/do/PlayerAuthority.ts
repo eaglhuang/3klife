@@ -42,6 +42,7 @@ import { sha256Hex, validateBattleInputLog, type BattleInputLog } from '../../..
 import { RANK_TICKET_TTL_MS, maxPlausibleKillScore, rankRosterHash, replayRankBattle, validateRankRoster, type RankRoster } from '../../../assets/scripts/core/systems/RankReplay';
 import type { RankBeginResponse, RankSubmitResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { isRankBoard, readRankSeason } from '../rank/RankBoard';
+import { EXPORT_COOLDOWN_MS, EXPORT_LINK_TTL_MS, EXPORT_VERSION, collectD1Export, exportDownloadPath, exportFileKey, exportKvKey, newExportToken } from '../auth/AccountExport';
 import { DO_BACKUP_VERSION, doBackupKey, nextUtcMidnight, utcDayOf } from '../retention/DoBackup';
 import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, httpNpcBrain, sanitizeLines, utcDay, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient, type VerifiedKey } from '../dialogue/DialogueGateway';
 
@@ -160,6 +161,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             case '/api/v1/dialogue/report': return { kind: 'api', result: await this.dialogueLookup(req) };
             case '/api/v1/rank/begin': return { kind: 'api', result: await this.rankBegin(req) };
             case '/api/v1/rank/submit': return { kind: 'api', result: await this.rankSubmit(req) };
+            case '/api/v1/account/export': return this.accountExport(req);
             default: return { kind: 'fail', code: 'E104', message: `${req.path} 尚未開放` };
         }
     }
@@ -752,6 +754,46 @@ export class PlayerAuthority extends DurableObject<Env> {
         this.ctx.storage.sql.exec("UPDATE rank_ticket SET review = 'done' WHERE battle_id = ?", row.battle_id);
         const more = this.ctx.storage.sql.exec("SELECT 1 AS x FROM rank_ticket WHERE review = 'pending' LIMIT 1").toArray().length > 0;
         if (more) await this.ctx.storage.setAlarm(Date.now() + 5_000);
+    }
+
+    // ── 玩家資料匯出（PROG-2-12338，SRV-12 第 5 章） ──
+
+    private async accountExport(req: AuthorityRequest): Promise<AuthorityResponse> {
+        const now = this.clock.now();
+        const last = this.metaInt('export_at');
+        if (last > 0 && now - last < EXPORT_COOLDOWN_MS) {
+            const notBefore = last + EXPORT_COOLDOWN_MS;
+            return { kind: 'rateLimited', detail: { scope: 'player', class: req.cls, retryAfterMs: notBefore - now, notBefore, level: 1 } };
+        }
+        const sql = this.ctx.storage.sql;
+        const all = (q: string) => sql.exec<Record<string, SqlStorageValue>>(q).toArray();
+        const data = {
+            v: EXPORT_VERSION,
+            playerId: req.playerId,
+            exportedAt: now,
+            ...(await collectD1Export(this.env.DB, req.playerId)),
+            save: {
+                snapshot: all('SELECT rev, body, created_at FROM save_snapshot ORDER BY rev DESC LIMIT 1')[0] ?? null,
+                commands: all('SELECT seq, name, args_json, config_ver, rule_ver, client_time, server_time, status, reason FROM command_log ORDER BY seq'),
+            },
+            wallet: {
+                balance: Object.fromEntries(all('SELECT currency, balance FROM wallet').map(r => [r.currency, r.balance])),
+                ledger: all('SELECT currency, delta, balance_after, reason, ref_kind, created_at FROM wallet_ledger ORDER BY id'),
+                grants: all('SELECT source, product_id, granted_json, granted_at, revoked_at FROM grant_log ORDER BY granted_at'),
+                purchaseLimits: all('SELECT product_id, period_key, count FROM purchase_limit'),
+            },
+            gacha: all('SELECT pool_id, pity_count, soft_count FROM gacha_state'),
+            dialogue: { personal: all('SELECT key_hash, lines_json, created_at FROM personal_dialogue ORDER BY created_at') },
+            memoryTags: all('SELECT general_id, tags_json, updated_at FROM memory_tags'),
+        };
+        const token = newExportToken();
+        const key = exportFileKey(req.playerId, token);
+        const gz = await new Response(new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+        await this.env.CONTENT.put(key, gz, { httpMetadata: { contentType: 'application/json', contentEncoding: 'gzip' } });
+        const expiresAt = now + EXPORT_LINK_TTL_MS;
+        await this.env.HOT.put(exportKvKey(token), JSON.stringify({ key, expiresAt }), { expirationTtl: Math.ceil(EXPORT_LINK_TTL_MS / 1000) });
+        this.setMeta('export_at', String(now));
+        return { kind: 'ok', result: { downloadPath: exportDownloadPath(token), expiresAt, nextAllowedAt: now + EXPORT_COOLDOWN_MS }, saveRev: this.metaInt('save_rev') };
     }
 
     // ── 每日冷備份（PROG-2-12296，SRV-11 第 3 章） ──
