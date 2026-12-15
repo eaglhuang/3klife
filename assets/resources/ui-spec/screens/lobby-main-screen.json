@@ -3,7 +3,7 @@
   "version": 2,
   "uiId": "lobby-main-screen",
   "layout": "lobby-main-screen",
-  "layoutPortrait": "lobby-main-screen.portrait",
+  "layoutPortrait": "lobby-main-screen.layout.portrait",
   "skin": "lobby-main-screen.skin",
   "bundle": "lobby_ui",
   "meta": {
