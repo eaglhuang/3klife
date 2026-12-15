@@ -27,7 +27,7 @@ export function createAcademyMidtermHintSuite(): TestSuite {
 
     suite.test('已達封頂的戰法不再被挑，級數較低者優先', () => {
         const counts = { TACA_01: 3, TACA_02: 1 };
-        assert.equals('TACA_02', pickLearnedHintOffer(['TACA_01', 'TACA_02', 'TACA_03'], counts, [], () => 0), '低級優先，TACA_03 級數 0 最低');
+        assert.equals('TACA_03', pickLearnedHintOffer(['TACA_01', 'TACA_02', 'TACA_03'], counts, [], () => 0), '低級優先，TACA_03 級數 0 最低');
         assert.equals(null, pickLearnedHintOffer(['TACA_01'], counts, [], () => 0, 3), '唯一戰法已封頂');
     });
 
