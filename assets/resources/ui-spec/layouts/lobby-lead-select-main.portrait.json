@@ -23,11 +23,11 @@
         "type": "panel",
         "name": "LeadSelectCard",
         "widget": {
+          "top": 380,
           "bottom": 96,
           "left": 48,
           "right": 48
         },
-        "height": 368,
         "skinSlot": "lead.select.card.bg",
         "children": [
           {
@@ -35,24 +35,25 @@
             "name": "LeadTitleLabel",
             "id": "leadTitleLabel",
             "widget": {
-              "top": 16,
-              "left": 24,
-              "right": 24
+              "top": 32,
+              "left": 32,
+              "right": 32
             },
-            "height": 40,
+            "height": 56,
             "text": "出戰主將：預設",
-            "styleSlot": "lead.select.label.title"
+            "styleSlot": "lead.select.label.title",
+            "fontSize": 40
           },
           {
             "type": "button",
             "name": "LeadGeneralButton0",
             "id": "btnLeadGeneral0",
             "widget": {
-              "top": 72,
-              "left": 24,
-              "right": 504
+              "top": 120,
+              "left": 32,
+              "right": 496
             },
-            "height": 80,
+            "height": 200,
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
@@ -64,9 +65,10 @@
                   "left": 16,
                   "right": 16
                 },
-                "height": 32,
+                "height": 48,
                 "text": "－",
-                "styleSlot": "lead.select.label.item"
+                "styleSlot": "lead.select.label.item",
+                "fontSize": 32
               }
             ]
           },
@@ -75,11 +77,11 @@
             "name": "LeadGeneralButton1",
             "id": "btnLeadGeneral1",
             "widget": {
-              "top": 72,
-              "left": 504,
-              "right": 24
+              "top": 120,
+              "left": 496,
+              "right": 32
             },
-            "height": 80,
+            "height": 200,
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
@@ -91,9 +93,10 @@
                   "left": 16,
                   "right": 16
                 },
-                "height": 32,
+                "height": 48,
                 "text": "－",
-                "styleSlot": "lead.select.label.item"
+                "styleSlot": "lead.select.label.item",
+                "fontSize": 32
               }
             ]
           },
@@ -102,11 +105,11 @@
             "name": "LeadGeneralButton2",
             "id": "btnLeadGeneral2",
             "widget": {
-              "top": 168,
-              "left": 24,
-              "right": 504
+              "top": 344,
+              "left": 32,
+              "right": 496
             },
-            "height": 80,
+            "height": 200,
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
@@ -118,9 +121,10 @@
                   "left": 16,
                   "right": 16
                 },
-                "height": 32,
+                "height": 48,
                 "text": "－",
-                "styleSlot": "lead.select.label.item"
+                "styleSlot": "lead.select.label.item",
+                "fontSize": 32
               }
             ]
           },
@@ -129,11 +133,11 @@
             "name": "LeadPageButton",
             "id": "btnLeadPage",
             "widget": {
-              "top": 168,
-              "left": 504,
-              "right": 24
+              "top": 344,
+              "left": 496,
+              "right": 32
             },
-            "height": 80,
+            "height": 200,
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
@@ -145,9 +149,10 @@
                   "left": 16,
                   "right": 16
                 },
-                "height": 32,
+                "height": 48,
                 "text": "換頁 ▶",
-                "styleSlot": "lead.select.label.item"
+                "styleSlot": "lead.select.label.item",
+                "fontSize": 32
               }
             ]
           },
@@ -156,11 +161,11 @@
             "name": "OpenSortieButton",
             "id": "btnOpenSortie",
             "widget": {
-              "top": 264,
-              "left": 24,
-              "right": 24
+              "bottom": 40,
+              "left": 32,
+              "right": 32
             },
-            "height": 80,
+            "height": 140,
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
@@ -172,9 +177,10 @@
                   "left": 16,
                   "right": 16
                 },
-                "height": 32,
+                "height": 48,
                 "text": "出征編制（參謀／後勤）",
-                "styleSlot": "lead.select.label.item"
+                "styleSlot": "lead.select.label.item",
+                "fontSize": 32
               }
             ]
           }

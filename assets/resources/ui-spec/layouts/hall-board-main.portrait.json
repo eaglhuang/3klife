@@ -41,11 +41,12 @@
               "top": 24,
               "left": 32
             },
-            "width": 680,
-            "height": 40,
+            "width": 700,
+            "height": 52,
             "text": "大廳・任務牆",
             "styleSlot": "hall.label.title",
-            "textKey": "ui.hall.board.title"
+            "textKey": "ui.hall.board.title",
+            "fontSize": 40
           },
           {
             "type": "button",
@@ -55,8 +56,8 @@
               "top": 16,
               "right": 16
             },
-            "width": 110,
-            "height": 48,
+            "width": 140,
+            "height": 88,
             "skinSlot": "hall.button.bg",
             "children": [
               {
@@ -71,7 +72,8 @@
                 "height": 40,
                 "text": "關閉",
                 "styleSlot": "hall.label.button",
-                "textKey": "ui.close"
+                "textKey": "ui.close",
+                "fontSize": 32
               }
             ]
           },
@@ -80,11 +82,11 @@
             "name": "BtnHallBoardMilitary",
             "id": "btnHallBoardMilitary",
             "widget": {
-              "top": 84,
+              "top": 116,
               "left": 32
             },
-            "width": 180,
-            "height": 48,
+            "width": 220,
+            "height": 88,
             "skinSlot": "hall.button.bg",
             "children": [
               {
@@ -99,7 +101,8 @@
                 "height": 40,
                 "text": "軍事",
                 "styleSlot": "hall.label.button",
-                "textKey": "ui.hall.board.btn.military"
+                "textKey": "ui.hall.board.btn.military",
+                "fontSize": 32
               }
             ]
           },
@@ -108,11 +111,11 @@
             "name": "BtnHallBoardDomestic",
             "id": "btnHallBoardDomestic",
             "widget": {
-              "top": 84,
-              "left": 224
+              "top": 116,
+              "left": 264
             },
-            "width": 180,
-            "height": 48,
+            "width": 220,
+            "height": 88,
             "skinSlot": "hall.button.bg",
             "children": [
               {
@@ -127,7 +130,8 @@
                 "height": 40,
                 "text": "內政",
                 "styleSlot": "hall.label.button",
-                "textKey": "ui.hall.btn.domestic"
+                "textKey": "ui.hall.btn.domestic",
+                "fontSize": 32
               }
             ]
           },
@@ -136,11 +140,11 @@
             "name": "BtnHallBoardExpedition",
             "id": "btnHallBoardExpedition",
             "widget": {
-              "top": 84,
-              "left": 416
+              "top": 116,
+              "left": 496
             },
-            "width": 180,
-            "height": 48,
+            "width": 220,
+            "height": 88,
             "skinSlot": "hall.button.bg",
             "children": [
               {
@@ -155,7 +159,8 @@
                 "height": 40,
                 "text": "天下沙盤",
                 "styleSlot": "hall.label.button",
-                "textKey": "ui.hall.board.btn.expedition"
+                "textKey": "ui.hall.board.btn.expedition",
+                "fontSize": 32
               }
             ]
           },
@@ -164,11 +169,11 @@
             "name": "BtnHallBoardExtreme",
             "id": "btnHallBoardExtreme",
             "widget": {
-              "top": 84,
-              "left": 608
+              "top": 116,
+              "left": 728
             },
-            "width": 180,
-            "height": 48,
+            "width": 220,
+            "height": 88,
             "skinSlot": "hall.button.bg",
             "children": [
               {
@@ -183,7 +188,8 @@
                 "height": 40,
                 "text": "天下征鋒",
                 "styleSlot": "hall.label.button",
-                "textKey": "ui.hall.board.btn.extreme"
+                "textKey": "ui.hall.board.btn.extreme",
+                "fontSize": 32
               }
             ]
           },
@@ -192,11 +198,11 @@
             "name": "HallRow0",
             "id": "hallRow0",
             "widget": {
-              "top": 150,
+              "top": 224,
               "left": 32
             },
             "width": 952,
-            "height": 100,
+            "height": 152,
             "skinSlot": "hall.row.bg",
             "children": [
               {
@@ -204,50 +210,53 @@
                 "name": "HallRow0Title",
                 "id": "hallRow0Title",
                 "widget": {
-                  "top": 10,
+                  "top": 12,
                   "left": 20
                 },
-                "width": 680,
-                "height": 36,
+                "width": 600,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "HallRow0Meta",
                 "id": "hallRow0Meta",
                 "widget": {
-                  "top": 50,
+                  "top": 56,
                   "left": 20
                 },
-                "width": 520,
-                "height": 30,
+                "width": 600,
+                "height": 80,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               },
               {
                 "type": "label",
                 "name": "HallRow0Status",
                 "id": "hallRow0Status",
                 "widget": {
-                  "top": 14,
-                  "left": 712
+                  "top": 12,
+                  "left": 632
                 },
-                "width": 220,
-                "height": 30,
+                "width": 304,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.meta"
+                "styleSlot": "hall.label.meta",
+                "fontSize": 28
               },
               {
                 "type": "button",
                 "name": "BtnHallRow0Detail",
                 "id": "btnHallRow0Detail",
                 "widget": {
-                  "top": 44,
-                  "left": 552
+                  "top": 56,
+                  "left": 632
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.bg",
                 "children": [
                   {
@@ -259,10 +268,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "詳情",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.detail"
+                    "textKey": "ui.hall.board.btn.detail",
+                    "fontSize": 32
                   }
                 ]
               },
@@ -271,11 +281,11 @@
                 "name": "BtnHallRow0",
                 "id": "btnHallRow0",
                 "widget": {
-                  "top": 44,
-                  "left": 752
+                  "top": 56,
+                  "left": 788
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.primary.bg",
                 "children": [
                   {
@@ -287,10 +297,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "接取",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.accept"
+                    "textKey": "ui.hall.board.btn.accept",
+                    "fontSize": 32
                   }
                 ]
               }
@@ -301,11 +312,11 @@
             "name": "HallRow1",
             "id": "hallRow1",
             "widget": {
-              "top": 262,
+              "top": 388,
               "left": 32
             },
             "width": 952,
-            "height": 100,
+            "height": 152,
             "skinSlot": "hall.row.bg",
             "children": [
               {
@@ -313,50 +324,53 @@
                 "name": "HallRow1Title",
                 "id": "hallRow1Title",
                 "widget": {
-                  "top": 10,
+                  "top": 12,
                   "left": 20
                 },
-                "width": 680,
-                "height": 36,
+                "width": 600,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "HallRow1Meta",
                 "id": "hallRow1Meta",
                 "widget": {
-                  "top": 50,
+                  "top": 56,
                   "left": 20
                 },
-                "width": 520,
-                "height": 30,
+                "width": 600,
+                "height": 80,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               },
               {
                 "type": "label",
                 "name": "HallRow1Status",
                 "id": "hallRow1Status",
                 "widget": {
-                  "top": 14,
-                  "left": 712
+                  "top": 12,
+                  "left": 632
                 },
-                "width": 220,
-                "height": 30,
+                "width": 304,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.meta"
+                "styleSlot": "hall.label.meta",
+                "fontSize": 28
               },
               {
                 "type": "button",
                 "name": "BtnHallRow1Detail",
                 "id": "btnHallRow1Detail",
                 "widget": {
-                  "top": 44,
-                  "left": 552
+                  "top": 56,
+                  "left": 632
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.bg",
                 "children": [
                   {
@@ -368,10 +382,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "詳情",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.detail"
+                    "textKey": "ui.hall.board.btn.detail",
+                    "fontSize": 32
                   }
                 ]
               },
@@ -380,11 +395,11 @@
                 "name": "BtnHallRow1",
                 "id": "btnHallRow1",
                 "widget": {
-                  "top": 44,
-                  "left": 752
+                  "top": 56,
+                  "left": 788
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.primary.bg",
                 "children": [
                   {
@@ -396,10 +411,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "接取",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.accept"
+                    "textKey": "ui.hall.board.btn.accept",
+                    "fontSize": 32
                   }
                 ]
               }
@@ -410,11 +426,11 @@
             "name": "HallRow2",
             "id": "hallRow2",
             "widget": {
-              "top": 374,
+              "top": 552,
               "left": 32
             },
             "width": 952,
-            "height": 100,
+            "height": 152,
             "skinSlot": "hall.row.bg",
             "children": [
               {
@@ -422,50 +438,53 @@
                 "name": "HallRow2Title",
                 "id": "hallRow2Title",
                 "widget": {
-                  "top": 10,
+                  "top": 12,
                   "left": 20
                 },
-                "width": 680,
-                "height": 36,
+                "width": 600,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "HallRow2Meta",
                 "id": "hallRow2Meta",
                 "widget": {
-                  "top": 50,
+                  "top": 56,
                   "left": 20
                 },
-                "width": 520,
-                "height": 30,
+                "width": 600,
+                "height": 80,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               },
               {
                 "type": "label",
                 "name": "HallRow2Status",
                 "id": "hallRow2Status",
                 "widget": {
-                  "top": 14,
-                  "left": 712
+                  "top": 12,
+                  "left": 632
                 },
-                "width": 220,
-                "height": 30,
+                "width": 304,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.meta"
+                "styleSlot": "hall.label.meta",
+                "fontSize": 28
               },
               {
                 "type": "button",
                 "name": "BtnHallRow2Detail",
                 "id": "btnHallRow2Detail",
                 "widget": {
-                  "top": 44,
-                  "left": 552
+                  "top": 56,
+                  "left": 632
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.bg",
                 "children": [
                   {
@@ -477,10 +496,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "詳情",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.detail"
+                    "textKey": "ui.hall.board.btn.detail",
+                    "fontSize": 32
                   }
                 ]
               },
@@ -489,11 +509,11 @@
                 "name": "BtnHallRow2",
                 "id": "btnHallRow2",
                 "widget": {
-                  "top": 44,
-                  "left": 752
+                  "top": 56,
+                  "left": 788
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.primary.bg",
                 "children": [
                   {
@@ -505,10 +525,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "接取",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.accept"
+                    "textKey": "ui.hall.board.btn.accept",
+                    "fontSize": 32
                   }
                 ]
               }
@@ -519,11 +540,11 @@
             "name": "HallRow3",
             "id": "hallRow3",
             "widget": {
-              "top": 486,
+              "top": 716,
               "left": 32
             },
             "width": 952,
-            "height": 100,
+            "height": 152,
             "skinSlot": "hall.row.bg",
             "children": [
               {
@@ -531,50 +552,53 @@
                 "name": "HallRow3Title",
                 "id": "hallRow3Title",
                 "widget": {
-                  "top": 10,
+                  "top": 12,
                   "left": 20
                 },
-                "width": 680,
-                "height": 36,
+                "width": 600,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "HallRow3Meta",
                 "id": "hallRow3Meta",
                 "widget": {
-                  "top": 50,
+                  "top": 56,
                   "left": 20
                 },
-                "width": 520,
-                "height": 30,
+                "width": 600,
+                "height": 80,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               },
               {
                 "type": "label",
                 "name": "HallRow3Status",
                 "id": "hallRow3Status",
                 "widget": {
-                  "top": 14,
-                  "left": 712
+                  "top": 12,
+                  "left": 632
                 },
-                "width": 220,
-                "height": 30,
+                "width": 304,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.meta"
+                "styleSlot": "hall.label.meta",
+                "fontSize": 28
               },
               {
                 "type": "button",
                 "name": "BtnHallRow3Detail",
                 "id": "btnHallRow3Detail",
                 "widget": {
-                  "top": 44,
-                  "left": 552
+                  "top": 56,
+                  "left": 632
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.bg",
                 "children": [
                   {
@@ -586,10 +610,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "詳情",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.detail"
+                    "textKey": "ui.hall.board.btn.detail",
+                    "fontSize": 32
                   }
                 ]
               },
@@ -598,11 +623,11 @@
                 "name": "BtnHallRow3",
                 "id": "btnHallRow3",
                 "widget": {
-                  "top": 44,
-                  "left": 752
+                  "top": 56,
+                  "left": 788
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.primary.bg",
                 "children": [
                   {
@@ -614,10 +639,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "接取",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.accept"
+                    "textKey": "ui.hall.board.btn.accept",
+                    "fontSize": 32
                   }
                 ]
               }
@@ -628,11 +654,11 @@
             "name": "HallRow4",
             "id": "hallRow4",
             "widget": {
-              "top": 598,
+              "top": 880,
               "left": 32
             },
             "width": 952,
-            "height": 100,
+            "height": 152,
             "skinSlot": "hall.row.bg",
             "children": [
               {
@@ -640,50 +666,53 @@
                 "name": "HallRow4Title",
                 "id": "hallRow4Title",
                 "widget": {
-                  "top": 10,
+                  "top": 12,
                   "left": 20
                 },
-                "width": 680,
-                "height": 36,
+                "width": 600,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "HallRow4Meta",
                 "id": "hallRow4Meta",
                 "widget": {
-                  "top": 50,
+                  "top": 56,
                   "left": 20
                 },
-                "width": 520,
-                "height": 30,
+                "width": 600,
+                "height": 80,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               },
               {
                 "type": "label",
                 "name": "HallRow4Status",
                 "id": "hallRow4Status",
                 "widget": {
-                  "top": 14,
-                  "left": 712
+                  "top": 12,
+                  "left": 632
                 },
-                "width": 220,
-                "height": 30,
+                "width": 304,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.meta"
+                "styleSlot": "hall.label.meta",
+                "fontSize": 28
               },
               {
                 "type": "button",
                 "name": "BtnHallRow4Detail",
                 "id": "btnHallRow4Detail",
                 "widget": {
-                  "top": 44,
-                  "left": 552
+                  "top": 56,
+                  "left": 632
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.bg",
                 "children": [
                   {
@@ -695,10 +724,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "詳情",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.detail"
+                    "textKey": "ui.hall.board.btn.detail",
+                    "fontSize": 32
                   }
                 ]
               },
@@ -707,11 +737,11 @@
                 "name": "BtnHallRow4",
                 "id": "btnHallRow4",
                 "widget": {
-                  "top": 44,
-                  "left": 752
+                  "top": 56,
+                  "left": 788
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.primary.bg",
                 "children": [
                   {
@@ -723,10 +753,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "接取",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.accept"
+                    "textKey": "ui.hall.board.btn.accept",
+                    "fontSize": 32
                   }
                 ]
               }
@@ -737,11 +768,11 @@
             "name": "HallRow5",
             "id": "hallRow5",
             "widget": {
-              "top": 710,
+              "top": 1044,
               "left": 32
             },
             "width": 952,
-            "height": 100,
+            "height": 152,
             "skinSlot": "hall.row.bg",
             "children": [
               {
@@ -749,50 +780,53 @@
                 "name": "HallRow5Title",
                 "id": "hallRow5Title",
                 "widget": {
-                  "top": 10,
+                  "top": 12,
                   "left": 20
                 },
-                "width": 680,
-                "height": 36,
+                "width": 600,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "HallRow5Meta",
                 "id": "hallRow5Meta",
                 "widget": {
-                  "top": 50,
+                  "top": 56,
                   "left": 20
                 },
-                "width": 520,
-                "height": 30,
+                "width": 600,
+                "height": 80,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               },
               {
                 "type": "label",
                 "name": "HallRow5Status",
                 "id": "hallRow5Status",
                 "widget": {
-                  "top": 14,
-                  "left": 712
+                  "top": 12,
+                  "left": 632
                 },
-                "width": 220,
-                "height": 30,
+                "width": 304,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.meta"
+                "styleSlot": "hall.label.meta",
+                "fontSize": 28
               },
               {
                 "type": "button",
                 "name": "BtnHallRow5Detail",
                 "id": "btnHallRow5Detail",
                 "widget": {
-                  "top": 44,
-                  "left": 552
+                  "top": 56,
+                  "left": 632
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.bg",
                 "children": [
                   {
@@ -804,10 +838,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "詳情",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.detail"
+                    "textKey": "ui.hall.board.btn.detail",
+                    "fontSize": 32
                   }
                 ]
               },
@@ -816,11 +851,11 @@
                 "name": "BtnHallRow5",
                 "id": "btnHallRow5",
                 "widget": {
-                  "top": 44,
-                  "left": 752
+                  "top": 56,
+                  "left": 788
                 },
-                "width": 180,
-                "height": 44,
+                "width": 144,
+                "height": 88,
                 "skinSlot": "hall.button.primary.bg",
                 "children": [
                   {
@@ -832,10 +867,11 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 36,
+                    "height": 40,
                     "text": "接取",
                     "styleSlot": "hall.label.button",
-                    "textKey": "ui.hall.board.btn.accept"
+                    "textKey": "ui.hall.board.btn.accept",
+                    "fontSize": 32
                   }
                 ]
               }
@@ -846,7 +882,7 @@
             "name": "SpotsHeaderLine",
             "id": "spotsHeaderLine",
             "widget": {
-              "top": 826,
+              "top": 1228,
               "left": 32
             },
             "width": 952,
@@ -858,25 +894,26 @@
             "name": "SpotsHeader",
             "id": "spotsHeader",
             "widget": {
-              "top": 836,
+              "top": 1240,
               "left": 32
             },
             "width": 952,
-            "height": 36,
+            "height": 52,
             "text": "大廳・武將點位",
             "styleSlot": "hall.label.section",
-            "textKey": "ui.hall.board.spots_header"
+            "textKey": "ui.hall.board.spots_header",
+            "fontSize": 40
           },
           {
             "type": "panel",
             "name": "Spot0",
             "id": "spot0",
             "widget": {
-              "top": 890,
+              "top": 1306,
               "left": 32
             },
             "width": 468,
-            "height": 100,
+            "height": 104,
             "skinSlot": "hall.spot.bg",
             "children": [
               {
@@ -884,26 +921,28 @@
                 "name": "Spot0Name",
                 "id": "spot0Name",
                 "widget": {
-                  "top": 14,
+                  "top": 10,
                   "left": 20
                 },
                 "width": 428,
-                "height": 36,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "Spot0Tag",
                 "id": "spot0Tag",
                 "widget": {
-                  "top": 54,
+                  "top": 58,
                   "left": 20
                 },
                 "width": 428,
-                "height": 30,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               }
             ]
           },
@@ -912,11 +951,11 @@
             "name": "Spot1",
             "id": "spot1",
             "widget": {
-              "top": 890,
+              "top": 1306,
               "left": 516
             },
             "width": 468,
-            "height": 100,
+            "height": 104,
             "skinSlot": "hall.spot.bg",
             "children": [
               {
@@ -924,26 +963,28 @@
                 "name": "Spot1Name",
                 "id": "spot1Name",
                 "widget": {
-                  "top": 14,
+                  "top": 10,
                   "left": 20
                 },
                 "width": 428,
-                "height": 36,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "Spot1Tag",
                 "id": "spot1Tag",
                 "widget": {
-                  "top": 54,
+                  "top": 58,
                   "left": 20
                 },
                 "width": 428,
-                "height": 30,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               }
             ]
           },
@@ -952,11 +993,11 @@
             "name": "Spot2",
             "id": "spot2",
             "widget": {
-              "top": 1006,
+              "top": 1422,
               "left": 32
             },
             "width": 468,
-            "height": 100,
+            "height": 104,
             "skinSlot": "hall.spot.bg",
             "children": [
               {
@@ -964,26 +1005,28 @@
                 "name": "Spot2Name",
                 "id": "spot2Name",
                 "widget": {
-                  "top": 14,
+                  "top": 10,
                   "left": 20
                 },
                 "width": 428,
-                "height": 36,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "Spot2Tag",
                 "id": "spot2Tag",
                 "widget": {
-                  "top": 54,
+                  "top": 58,
                   "left": 20
                 },
                 "width": 428,
-                "height": 30,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               }
             ]
           },
@@ -992,11 +1035,11 @@
             "name": "Spot3",
             "id": "spot3",
             "widget": {
-              "top": 1006,
+              "top": 1422,
               "left": 516
             },
             "width": 468,
-            "height": 100,
+            "height": 104,
             "skinSlot": "hall.spot.bg",
             "children": [
               {
@@ -1004,26 +1047,28 @@
                 "name": "Spot3Name",
                 "id": "spot3Name",
                 "widget": {
-                  "top": 14,
+                  "top": 10,
                   "left": 20
                 },
                 "width": 428,
-                "height": 36,
+                "height": 40,
                 "text": "",
-                "styleSlot": "hall.label.name"
+                "styleSlot": "hall.label.name",
+                "fontSize": 32
               },
               {
                 "type": "label",
                 "name": "Spot3Tag",
                 "id": "spot3Tag",
                 "widget": {
-                  "top": 54,
+                  "top": 58,
                   "left": 20
                 },
                 "width": 428,
-                "height": 30,
+                "height": 36,
                 "text": "",
-                "styleSlot": "hall.label.body"
+                "styleSlot": "hall.label.body",
+                "fontSize": 28
               }
             ]
           },
@@ -1032,13 +1077,14 @@
             "name": "NoticeLabel",
             "id": "noticeLabel",
             "widget": {
-              "bottom": 40,
+              "bottom": 24,
               "left": 32
             },
             "width": 952,
-            "height": 40,
+            "height": 76,
             "text": "",
-            "styleSlot": "hall.label.meta"
+            "styleSlot": "hall.label.meta",
+            "fontSize": 28
           }
         ]
       }
