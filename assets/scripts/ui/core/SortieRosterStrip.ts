@@ -214,7 +214,9 @@ export class SortieRosterStrip {
 
     private _onTouchEnd(event: EventTouch): void {
         if (this._dragMoved > TAP_SLOP) return;
-        const local = this._host.getComponent(UITransform)?.convertToNodeSpaceAR(event.getUILocation().x, event.getUILocation().y, new Vec3());
+        // convertToNodeSpaceAR 第一參數是 Vec3 世界座標，不可傳兩個數字（否則 transformMat4 讀 x 失敗）
+        const p = event.getUILocation();
+        const local = this._host.getComponent(UITransform)?.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0), new Vec3());
         if (!local) return;
         const viewW = this._viewportWidth();
         const index = Math.floor((local.x + viewW / 2 + this._scrollX) / (CELL_WIDTH + CELL_GAP));

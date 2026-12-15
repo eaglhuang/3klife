@@ -32,6 +32,8 @@ import { PlayerSaveService } from "../services/PlayerSaveService";
 import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
 import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
+import { CommandOutbox } from "../api/outbox/CommandOutbox";
+import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
 import { createGeneralGrantHandler, type GeneralGrantHost } from "../gacha/RewardGachaPull";
 import type { DebugHost } from "../api/localserver/DebugCommands";
@@ -311,6 +313,8 @@ export class ServiceLoader {
 
     /** 本機 API 組合（存檔命令＋錢包命令）；bindSaveStorage() 建立，暫時狀態模式切換時重建 */
     private localApi: LocalApiBundle | null = null;
+    /** B 級命令紀錄佇列（PROG-2-11662）；上傳由 PROG-2-11669 接 */
+    private commandOutbox: CommandOutbox | null = null;
     /** 物品庫存設定（item-config.json，PROG-2-9203）；載入前用內建預設，API 重建時沿用 */
     private itemConfig: ItemConfigV1 = DEFAULT_ITEM_CONFIG;
     /** 學府支援卡資料（academy-support-cards.json，PROG-2-9240）；卡片的物品定義由此推導併入 itemConfig，不在 item-config.json 重複列 */
@@ -418,7 +422,11 @@ export class ServiceLoader {
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
         // 共通 API（PROG-2-9201）：存檔寫入與讀取都走本機伺服器 adapter 的 save.* 命令；GameSession 不直接碰存檔後端
-        this.localApi = createLocalApi(new PlayerSaveService(storageAdapter));
+        // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
+        const outbox = new CommandOutbox();
+        this.commandOutbox = outbox;
+        const store = new OutboxSaveStore(new PlayerSaveService(storageAdapter), outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
+        this.localApi = createLocalApi(store, { onCommandRecord: (record) => outbox.append(record) });
         this.localApi.setWallet(this.routedWallet());
         this.localApi.setDebugHost(this.debugHost);
         // 技能命令（PROG-2-9204）：持有與學習權威由 GameSession 提供，結業戰法經 skill.grant 寫入

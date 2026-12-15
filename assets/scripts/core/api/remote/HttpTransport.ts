@@ -7,6 +7,7 @@
  *
  * Unity 對照：像包一層 UnityWebRequest 的 HttpClient，回傳統一的結果物件，不在這層丟例外。
  */
+import type { ServerClock } from './ServerClock';
 import type { ServerPlatform } from '../../../shared/api/ServerProtocol';
 
 /** fetch 的最小子集（瀏覽器、原生 WebView、Node、Workers 都相容） */
@@ -27,6 +28,8 @@ export interface HttpTransportOptions {
     configVer?: () => string;
     /** 單次請求逾時，預設 10 秒（SRV-06 第 2 章） */
     timeoutMs?: number;
+    /** 每個回應的 serverTime 交給它記時間差（PROG-2-11670，doc_spec_1609 §6） */
+    serverClock?: ServerClock;
 }
 
 export type TransportResult =
@@ -64,6 +67,8 @@ export class HttpTransport {
             const text = await res.text();
             let parsed: unknown = null;
             try { parsed = text ? JSON.parse(text) : null; } catch { parsed = null; }
+            const serverTime = (parsed as { serverTime?: unknown } | null)?.serverTime;
+            if (this._opts.serverClock && typeof serverTime === 'number') this._opts.serverClock.observe(serverTime);
             const retryAfter = Number(res.headers.get('retry-after'));
             return {
                 kind: 'http',

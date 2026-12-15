@@ -27,8 +27,8 @@ export const AI_USABLE_TYPES: TroopType[] = [
 ];
 
 export class EnemyAI {
-  /** random：部署位置與兵種的擲骰來源；正式環境傳存檔亂數源（Q25） */
-  constructor(private readonly _random: () => number = Math.random) {}
+  /** random：部署位置與兵種的擲骰來源；正式環境傳存檔亂數源（Q25）。不給預設值：戰鬥邏輯不可用 Math.random（PROG-2-11675） */
+  constructor(private readonly _random: () => number) {}
 
   /** Profile 路線策略（E-4，PROG-2-1463）；null 時隨機選路 */
   public laneStrategy: AiLaneStrategy | null = null;
