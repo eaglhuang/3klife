@@ -42,6 +42,8 @@ import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContrac
 import type { DisasterJob } from './anim/WorldDisasterPlayback';
 import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
+import { nationName } from './anim/WorldMapNationNames';
+import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
 import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
@@ -116,6 +118,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardH = CARD_H;
     /** 城 id → 近 3 季易主行（WorldMapEntry 組好文字送進來） */
     private _history = new Map<string, readonly string[]>();
+    private _exiled: readonly ExiledLord[] = [];
     private _title: Label | null = null;
     private _closeBtn: Node | null = null;
     private _showBtn: Node | null = null;
@@ -567,7 +570,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const ownerText = owner ? (owner.name ?? tr('world.map.owner.some', '有主')) : tr('world.map.owner.none', '無主');
         this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${ownerText}`;
         this._cardProv.string = `${tr('world.map.card.province', '州')}：${prov ? tr(`world.province.${prov.id}`, prov.name) : city.province}`;
-        const lines = this._history.get(city.id) ?? [];
+        const hist = this._history.get(city.id) ?? [];
+        // 流亡君主所在州：州座仍在、勢力失城（PROG-2-12300），資訊卡標在最上面
+        const lord = exiledLordAt(this._exiled, city.province);
+        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...hist] : hist;
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
@@ -604,6 +610,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      * 資訊卡的近 3 季易主紀錄（城 id → 已組好的文字行，新的在前）；沒給或空陣列的城不顯示該段。
      * 卡片正開著時立即更新。
      */
+    public setExiledLords(lords: readonly ExiledLord[]): void {
+        this._exiled = lords;
+        if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
     public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {
         this._history = new Map(Object.entries(lines));
         if (this._selected && this._card?.active) this._showCard(this._selected);
