@@ -5,7 +5,7 @@
  * 照玩法的「圖案元件表」建節點：背景（現有彈出插圖 + 向量底圖）、操作物、目標物、回饋特效，
  * 以及該技能自己的操作鈕（圖案是技能相關形狀，不是通用色塊鈕）。狀態與判定全在 core/life/skillplay。
  */
-import { Color, Graphics, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
+import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
 import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
 import { drawShape } from './SkillPlayShapes';
 import type { ShapeStyle } from './SkillPlayShapes';
@@ -25,6 +25,9 @@ interface PartNode {
     readonly h: number;
     key: string;
 }
+
+/** 玩法圖案與操作鈕佔玩法區高度的比例（其餘上方是說明字） */
+const PLAY_BAND = 0.8;
 
 export class LifeSkillPlayView {
     private readonly area: Node;
@@ -54,7 +57,8 @@ export class LifeSkillPlayView {
         this.area = newUiNode('SkillPlayArea', parent);
         placeBox(this.area, rect[0] * pui.width, rect[1] * pui.height, rect[2] * pui.width, rect[3] * pui.height);
         const aw = this.area.getComponent(UITransform)!.width;
-        const ah = this.area.getComponent(UITransform)!.height;
+        // 共用版面：上方 20% 是說明字區（狀態＋特色），玩法圖案與操作鈕全部縮進下方 80%，互不重疊
+        const ah = this.area.getComponent(UITransform)!.height * PLAY_BAND;
         for (const a of entry.def.art) {
             const n = newUiNode(a.id, this.area);
             placeBox(n, a.fx * aw, a.fy * ah, a.fw * aw, a.fh * ah);
@@ -71,6 +75,7 @@ export class LifeSkillPlayView {
             if (c.labelKey) {
                 const lb = makeLabel(n, 'Text', 26, new Color(40, 30, 20, 255));
                 lb.string = t(c.labelKey);
+                const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(250, 240, 215, 255); ol.width = 3; // 深色底也看得清
                 fitLabel(lb, c.fw * aw, c.fh * ah, 4);
             }
             const down = (): void => this.inst.press(c.id, true);
@@ -81,13 +86,13 @@ export class LifeSkillPlayView {
             this.ctrlNodes.push(n);
         }
         const sbox = newUiNode('Status', this.area);
-        placeBox(sbox, 0.02 * aw, 0.92 * ah, 0.96 * aw, 0.08 * ah);
+        placeBox(sbox, 0.02 * aw, ah + 0.1 * ah / PLAY_BAND, 0.96 * aw, 0.1 * ah / PLAY_BAND);
         this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');
-        fitLabel(this.statusLb, 0.96 * aw, 0.08 * ah);
+        fitLabel(this.statusLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
         const tbox = newUiNode('Twist', this.area);
-        placeBox(tbox, 0.02 * aw, 0.84 * ah, 0.96 * aw, 0.08 * ah);
-        this.twistLb = makeLabel(tbox, 'Text', 22, C_SUB, 'left');
-        fitLabel(this.twistLb, 0.96 * aw, 0.08 * ah);
+        placeBox(tbox, 0.02 * aw, ah, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+        this.twistLb = makeLabel(tbox, 'Text', 24, C_SUB, 'left');
+        fitLabel(this.twistLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
         this.render();
     }
 
@@ -133,7 +138,7 @@ export class LifeSkillPlayView {
         if (p.node.active !== visible) p.node.active = visible;
         if (!visible) return;
         const ui = this.area.getComponent(UITransform)!;
-        p.node.setPosition(p.baseX + (s.dx ?? 0) * ui.width, p.baseY + (s.dy ?? 0) * ui.height, 0);
+        p.node.setPosition(p.baseX + (s.dx ?? 0) * ui.width, p.baseY + (s.dy ?? 0) * ui.height * PLAY_BAND, 0);
         const style: ShapeStyle = { value: s.value ?? 0, value2: s.value2 ?? 0, tint: s.tint ?? 'none' };
         const key = `${style.value.toFixed(2)}|${style.value2.toFixed(2)}|${style.tint}`;
         if (key === p.key) return;

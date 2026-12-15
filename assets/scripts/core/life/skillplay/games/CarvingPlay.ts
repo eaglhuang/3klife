@@ -38,7 +38,7 @@ const art: ArtPart[] = [
 ];
 
 const controls: PlayControl[] = [
-    { id: 'carve', labelKey: 'life.play.carving2.carve', kind: 'hold', shape: 'chisel', fx: 0.36, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'oolong' },
+    { id: 'carve', labelKey: 'life.play.carving2.carve', kind: 'hold', shape: 'button', fx: 0.36, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'good' },
     { id: 'left', labelKey: 'life.play.carving2.left', kind: 'hold', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
     { id: 'right', labelKey: 'life.play.carving2.right', kind: 'hold', shape: 'button', fx: 0.7, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
 ];
