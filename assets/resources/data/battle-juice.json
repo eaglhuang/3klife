@@ -42,28 +42,41 @@
       "holdFrames": 0,
       "fadeSec": 0.06,
       "fadePower": 2,
-      "peak": 0.7
+      "peak": 0.7,
+      "punchScale": 1,
+      "punchSec": 0.12
     },
     "crit": {
       "holdFrames": 0,
       "fadeSec": 0.1,
       "fadePower": 2,
-      "peak": 1
+      "peak": 1,
+      "punchScale": 1.15,
+      "punchSec": 0.12
     },
     "ultimate": {
       "holdFrames": 4,
       "fadeSec": 0.12,
-      "fadePower": 1.5
+      "fadePower": 1.5,
+      "peak": 1,
+      "punchScale": 1,
+      "punchSec": 0.12
     },
     "heavy": {
       "holdFrames": 3,
       "fadeSec": 0.07,
-      "fadePower": 2
+      "fadePower": 2,
+      "peak": 1,
+      "punchScale": 1,
+      "punchSec": 0.12
     },
     "guard": {
       "holdFrames": 1,
       "fadeSec": 0.04,
-      "fadePower": 2
+      "fadePower": 2,
+      "peak": 1,
+      "punchScale": 1,
+      "punchSec": 0.12
     }
   },
   "knockback": {
@@ -289,6 +302,7 @@
     "enabled": true,
     "maxActive": 6,
     "maxReactCells": 6,
+    "gatherLightSec": 0.15,
     "profiles": {
       "single": {
         "gatherRadiusPx": 64,
@@ -308,7 +322,7 @@
           235
         ],
         "ringRadiusPx": 72,
-        "ringSec": 0.26,
+        "ringSec": 0.5,
         "ringWidthPx": 5,
         "streakLenPx": 170,
         "rays": 4,
@@ -337,7 +351,7 @@
           215
         ],
         "ringRadiusPx": 200,
-        "ringSec": 0.42,
+        "ringSec": 0.65,
         "ringWidthPx": 8,
         "streakLenPx": 0,
         "rays": 12,

@@ -26,7 +26,7 @@ export interface ShakeTier {
 export type Rgb = [number, number, number];
 export type EaseName = 'linear' | 'quadIn' | 'quadOut' | 'quadInOut' | 'sineIn' | 'sineOut' | 'sineInOut' | 'cubicIn' | 'cubicOut' | 'cubicInOut' | 'backOut';
 /** peak：白色強度上限（0～1，預設 1 = 全白）；總 PM 12/15 指定命中 70%、爆擊 100%。 */
-export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower: number; peak?: number }
+export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower: number; peak?: number; /** 受擊放大回彈峰值倍率（1＝不放大） */ punchScale?: number; /** 放大回彈總秒數 */ punchSec?: number }
 /** 衝擊環／輝光共用的一組外觀參數。 */
 export interface FxSpec { radiusPx: number; sec: number; widthPx: number; color: Rgb; alpha: number }
 /** 飛濺火花一組參數：count 顆、初速 speedPx、重力 gravityPx（畫面像素／秒²，往下）、存活 sec、長寬。 */
@@ -126,7 +126,7 @@ export interface BattleJuiceConfig {
    * 放招節奏（PROG-2-10317）：蓄力光環收束 → 放招瞬間閃白＋衝擊環＋頓格＋鏡頭震＋受影響單位反應 → （奧義）暗幕／衝擊波／速度線／大字。
    * 三種 profile 各自外觀；maxActive 限制同時播放的蓄力／爆發特效數（共用 BattleJuiceFx 的槽位，不新增節點）。
    */
-  cast: { enabled: boolean; maxActive: number; maxReactCells: number; profiles: Record<CastProfile, CastProfileSpec>; ult: UltCastSpec; ultRelease: UltReleaseSpec };
+  cast: { enabled: boolean; maxActive: number; maxReactCells: number; gatherLightSec: number; profiles: Record<CastProfile, CastProfileSpec>; ult: UltCastSpec; ultRelease: UltReleaseSpec };
   /** 殘影：攻擊衝刺時留在身後的速度殘影（漸隱的色塊，不複製骨架）。 */
   afterimage: { enabled: boolean; maxActive: number; count: number; sec: number; spacingPx: number; widthPx: number; heightPx: number; yOffsetPx: number; color: Rgb; alpha: number };
   floatPop: {
@@ -182,11 +182,11 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   flash: {
     enabled: true,
-    normal: { holdFrames: 0, fadeSec: 0.06, fadePower: 2, peak: 0.7 },
-    crit: { holdFrames: 0, fadeSec: 0.1, fadePower: 2, peak: 1 },
-    ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5, peak: 1 },
-    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2, peak: 1 },
-    guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2, peak: 1 },
+    normal: { holdFrames: 0, fadeSec: 0.06, fadePower: 2, peak: 0.7, punchScale: 1, punchSec: 0.12 },
+    crit: { holdFrames: 0, fadeSec: 0.1, fadePower: 2, peak: 1, punchScale: 1.15, punchSec: 0.12 },
+    ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5, peak: 1, punchScale: 1, punchSec: 0.12 },
+    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2, peak: 1, punchScale: 1, punchSec: 0.12 },
+    guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2, peak: 1, punchScale: 1, punchSec: 0.12 },
   },
   knockback: { enabled: true, ratioMul: 1, critMul: 1.4, ultimateMul: 2, heavyMul: 1.2, guardMul: 0.3 },
   ease: {
@@ -227,17 +227,17 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   burstPalette: { white: [255, 244, 220], orange: [255, 150, 50], red: [150, 36, 20] },
   cast: {
-    enabled: true, maxActive: 6, maxReactCells: 6,
+    enabled: true, maxActive: 6, maxReactCells: 6, gatherLightSec: 0.15,
     profiles: {
       single: {
         gatherRadiusPx: 64, gatherWidthPx: 3, gatherColor: [255, 226, 150], gatherAlpha: 0.9, motes: 8,
-        flashRadiusPx: 30, flashSec: 0.14, flashColor: [255, 250, 235], ringRadiusPx: 72, ringSec: 0.26, ringWidthPx: 5,
+        flashRadiusPx: 30, flashSec: 0.14, flashColor: [255, 250, 235], ringRadiusPx: 72, ringSec: 0.5, ringWidthPx: 5,
         streakLenPx: 170, rays: 4, shake: 'light', casterHitStopSec: 0.06, targetHitStopSec: 0.05,
         targetFlash: true, targetShakePx: 5, targetPushPx: 4,
       },
       area: {
         gatherRadiusPx: 100, gatherWidthPx: 4, gatherColor: [255, 150, 80], gatherAlpha: 0.9, motes: 12,
-        flashRadiusPx: 40, flashSec: 0.18, flashColor: [255, 240, 215], ringRadiusPx: 200, ringSec: 0.42, ringWidthPx: 8,
+        flashRadiusPx: 40, flashSec: 0.18, flashColor: [255, 240, 215], ringRadiusPx: 200, ringSec: 0.65, ringWidthPx: 8,
         streakLenPx: 0, rays: 12, shake: 'medium', casterHitStopSec: 0.08, targetHitStopSec: 0.06,
         targetFlash: true, targetShakePx: 6, targetPushPx: 6,
       },
@@ -282,7 +282,7 @@ const easeRef = (v: unknown, fb: EaseName): EaseName => (typeof v === 'string' &
 const rgb = (v: unknown, fb: Rgb): Rgb => (Array.isArray(v) && v.length >= 3 && v.slice(0, 3).every(c => typeof c === 'number' && Number.isFinite(c) && c >= 0 && c <= 255) ? [v[0], v[1], v[2]] : [fb[0], fb[1], fb[2]]);
 const flashSpec = (v: unknown, fb: FlashCurveSpec): FlashCurveSpec => {
   const r = isRec(v) ? v : {};
-  return { holdFrames: Math.round(num(r.holdFrames, 0, 12, fb.holdFrames)), fadeSec: num(r.fadeSec, 0, 1, fb.fadeSec), fadePower: num(r.fadePower, 0.1, 6, fb.fadePower), peak: num(r.peak, 0, 1, fb.peak ?? 1) };
+  return { holdFrames: Math.round(num(r.holdFrames, 0, 12, fb.holdFrames)), fadeSec: num(r.fadeSec, 0, 1, fb.fadeSec), fadePower: num(r.fadePower, 0.1, 6, fb.fadePower), peak: num(r.peak, 0, 1, fb.peak ?? 1), punchScale: num(r.punchScale, 1, 2, fb.punchScale ?? 1), punchSec: num(r.punchSec, 0.02, 0.5, fb.punchSec ?? 0.12) };
 };
 const fxSpec = (v: unknown, fb: FxSpec): FxSpec => {
   const r = isRec(v) ? v : {};
@@ -416,7 +416,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     },
     burstPalette: { white: rgb(bp.white, d.burstPalette.white), orange: rgb(bp.orange, d.burstPalette.orange), red: rgb(bp.red, d.burstPalette.red) },
     cast: {
-      enabled: bool(ct.enabled, d.cast.enabled), maxActive: Math.round(num(ct.maxActive, 1, 16, d.cast.maxActive)), maxReactCells: Math.round(num(ct.maxReactCells, 0, 16, d.cast.maxReactCells)),
+      enabled: bool(ct.enabled, d.cast.enabled), maxActive: Math.round(num(ct.maxActive, 1, 16, d.cast.maxActive)), maxReactCells: Math.round(num(ct.maxReactCells, 0, 16, d.cast.maxReactCells)), gatherLightSec: num(ct.gatherLightSec, 0.05, 1, d.cast.gatherLightSec),
       profiles: Object.fromEntries(CAST_PROFILES.map(k => [k, castProfileSpec(ctp[k], d.cast.profiles[k])])) as Record<CastProfile, CastProfileSpec>,
       ult: ultCastSpec(ct.ult, d.cast.ult),
       ultRelease: ultReleaseSpec(ct.ultRelease, d.cast.ultRelease),
@@ -679,7 +679,15 @@ export function fxSpecFor(group: 'impactRing' | 'glow', kind: HitKind, cfg: Batt
   return pickByKind(kind, cfg[group]);
 }
 
-/** 火花規格（依命中種類）。 */
+/**
+ * 放招蓄力光只在出招前最後 gatherLightSec 秒亮起：回傳延後多久開始（delaySec）與光環持續（durSec）。
+ * 總蓄力時間不變（chargeSec），蓄力短於設定值時從頭亮到尾。
+ */
+export function castGatherWindow(chargeSec: number, cfg: BattleJuiceConfig = activeJuice): { delaySec: number; durSec: number } {
+  const durSec = Math.min(chargeSec, cfg.cast.gatherLightSec);
+  return { delaySec: Math.max(0, chargeSec - durSec), durSec };
+}
+
 /**
  * 受擊火花的散開縮放：一般／爆擊／重擊的火花最遠只飛到「單位寬 × diameterUnitMul ÷ 2」，
  * 速度與重力一起乘同一個係數，弧線形狀不變；奧義與擋下不縮（它們本來就是大場面）。回傳 ≤ 1。
@@ -691,6 +699,7 @@ export function sparkReachScale(kind: HitKind, spec: SparkSpec, sp: BattleJuiceC
   return Math.min(1, (sp.unitWidthPx * sp.diameterUnitMul * 0.5) / maxReach);
 }
 
+/** 火花規格（依命中種類）。 */
 export function sparkSpecFor(kind: HitKind, cfg: BattleJuiceConfig = activeJuice): SparkSpec {
   return pickByKind(kind, cfg.sparks);
 }

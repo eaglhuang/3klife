@@ -110,7 +110,7 @@ import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryRes
 import { itemDefOf } from '../../core/systems/ItemDef';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
-import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
+import { battleUltimateWindow, castGatherWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
 import { ensureUltSfxConfig, getUltSfx, noteUltSfxUlt, playUltSfx, ultSettleGate } from '../shared/UltSfx';
 import { bindBattleEventSfx, duelHitSfxKind, playDuelSfx } from '../shared/BattleEventSfx';
 import { duelLockLabelKey } from '../shared/AutoEndTurnHint';
@@ -1611,7 +1611,12 @@ export class BattleUIBridge {
         this.ctx.unitRenderer?.playGeneralCharge(data.faction, plan.chargeSec);
         // PROG-2-10317：蓄力光環收束（單體／範圍／輔助各有外觀），時間與蓄力同長
         // 純表現層：渲染器沒有這個方法（舊版／測試替身）就略過，不能擋住後面的蓄力音效與出手時序
-        this.ctx.unitRenderer?.playCastGather?.(data.faction, plan.chargeSec, this._castProfileOf(skillId));
+        // 總 PM 12/15：蓄力光只在出招前最後 gatherLightSec（0.15）秒亮起，總蓄力時間不變
+        const gatherWin = castGatherWindow(plan.chargeSec);
+        const gatherProfile = this._castProfileOf(skillId);
+        if (gatherWin.delaySec > 0) {
+          this.scene.scheduleOnce(() => { this.ctx.unitRenderer?.playCastGather?.(data.faction, gatherWin.durSec, gatherProfile); }, gatherWin.delaySec);
+        } else this.ctx.unitRenderer?.playCastGather?.(data.faction, gatherWin.durSec, gatherProfile);
         // PROG-2-10138：戰法依效果分組的前搖（施放者身上匯聚），時間與蓄力同長，不增加總時長
         const fxGroup = data.sourceType === SkillSourceType.Ultimate ? null : tacticVfxGroupOf(skillId);
         if (fxGroup) this.ctx.unitRenderer?.playTacticWindup(fxGroup, data.faction, plan.chargeSec);
