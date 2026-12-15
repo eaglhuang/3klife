@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { SYNC_PATCH_ROOT_KEYS, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -92,6 +93,25 @@ export function createHorseStableSuite(): TestSuite {
         loaded.setSaveService(new PlayerSaveService(adapter));
         assert.isTrue(await loaded.load());
         assert.isTrue(isEmptyStable(loaded.stable));
+    });
+
+    suite.test('伺服器白名單：/stable 補丁合規；舊伺服器（沒有 stable）只會擋含 stable 的那一批，本機存檔不受影響', async () => {
+        const stablePatch = { op: 'add', path: '/stable', value: { famousHorseIds: [h0] } };
+        assert.isTrue(SYNC_PATCH_ROOT_KEYS.includes('stable'));
+        assert.equals(null, validateSyncPatchPaths([stablePatch]));
+        // 舊伺服器的行為：stable 不在白名單，整批 delta 被 400 退回，客戶端把 delta 排進佇列等伺服器部署後重送
+        const oldRoots = new Set(SYNC_PATCH_ROOT_KEYS.filter((k) => k !== 'stable'));
+        assert.isFalse(oldRoots.has('stable'));
+        assert.isTrue(oldRoots.has('idleProposals'));
+        // 本機存檔完全不走伺服器：收服後 save 成功、讀得回來
+        const adapter = new MemoryStorageAdapter();
+        const s1 = mkSession(adapter);
+        assert.isTrue(s1.captureFamousHorse(h0, data));
+        await s1.save();
+        const s2 = mkSession(new MemoryStorageAdapter());
+        s2.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await s2.load());
+        assert.equals(JSON.stringify([h0]), JSON.stringify(s2.stable.famousHorseIds));
     });
 
     return suite;
