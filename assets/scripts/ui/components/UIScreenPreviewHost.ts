@@ -12,7 +12,7 @@ import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
-import type { Orientation } from '../core/OrientationRegions';
+import { needsOrientationRebuild, type Orientation } from '../core/OrientationRegions';
 
 const { ccclass, property } = _decorator;
 
@@ -236,7 +236,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         }
 
         if (this._currentScreenId === screenId && this.node.children.length > 0
-            && (this._mountedOrientation === peekOrientation() || !this._hasPortraitVariant)) {
+            && !needsOrientationRebuild(this._mountedOrientation, peekOrientation(), this._hasPortraitVariant)) {
             UCUFLogger.info(LogCategory.UI, `[UIScreenPreviewHost] screen 已掛載，略過重建: ${screenId}`);
             await this._applyRuntimeState(screenId);
             return;
@@ -292,7 +292,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         const mgr = peekOrientationManager();
         if (!mgr) return;
         this._unsubOrientation = mgr.on('changed', (info) => {
-            if (!this._isHostUsable() || info.orientation === this._mountedOrientation) return;
+            if (!this._isHostUsable()) return;
+            if (!needsOrientationRebuild(this._mountedOrientation, info.orientation, this._hasPortraitVariant)) return;
             this._currentScreenId = '';
             void this.showScreen(screenId).then(() => this.onOrientationRebuilt?.(screenId, info.orientation));
         });
