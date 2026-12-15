@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-15",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -18,8 +18,8 @@
       "uid": "sun-shang-xiang",
       "name": "孫尚香",
       "standing": {
-        "activeVersion": "0007",
-        "status": "integrated",
+        "activeVersion": "0010",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -66,12 +66,49 @@
             "weapon": "phoenix recurved bow",
             "poseSelection": "F1 持弓穩站",
             "note": "依既有孫尚香身份重製；頭臉、髮型、服裝與鳳凰反曲弓作為四件組母圖，待 PM 審核。"
+          },
+          {
+            "version": "0008",
+            "file": "standing/sun_shang_xiang__孫尚香__standing_0008.png",
+            "status": "review-pending",
+            "sha256": "a5a68e394802590711cd35c33e01bfa41de413fe6d3a15e0dcd65f4f26e7f11d",
+            "canvas": "1024x1536 RGBA",
+            "palette": "phoenix red, warm ivory, deep jade, antique gold",
+            "weapon": "phoenix recurved bow",
+            "poseSelection": "F1 持弓穩站；軀幹側轉約20度，視線微微上揚",
+            "method": "imagegen redraw from standing_0007; uniform 94% scaling on 1024x1536 transparent canvas",
+            "note": "依PM審核調整靜態站姿側轉與微上視，沿用既有紅金甲、象牙白披袖、翡翠腰飾與鳳凰反曲弓；新增候選待審。"
+          },
+          {
+            "version": "0009",
+            "file": "standing/sun_shang_xiang__孫尚香__standing_0009.png",
+            "status": "review-pending",
+            "sha256": "04d27caa526e4740a8e47bd56b764008401f2f9613df2291064dd9e57d607713",
+            "canvas": "1024x1536 RGBA",
+            "palette": "phoenix red, warm ivory, deep jade, antique gold",
+            "weapon": "phoenix recurved bow",
+            "poseSelection": "F1 持弓穩站",
+            "method": "quality polish based on PR #3306 standing_0008",
+            "note": "依 PR #3306 standing_0008 為底稿精修，保留全身持弓站姿、鳳凰弓與原配色；整理衣裝材質與裝飾密度，待 PM 審核。"
+          },
+          {
+            "version": "0010",
+            "file": "standing/sun_shang_xiang__孫尚香__standing_0010.png",
+            "status": "review-pending",
+            "sha256": "11F3FFFD2A2FA9ADAA4D48DDFDA01AD0434EAC2905CC2330BB328BEC9970D60D",
+            "canvas": "1024x1536 RGBA",
+            "palette": "phoenix red, warm ivory, deep jade, antique gold",
+            "weapon": "phoenix recurved bow",
+            "poseSelection": "F1 持弓穩站",
+            "method": "Imagegen polish based on PR #3306 standing_0009; uniformly scaled 96% on a transparent 1024x1536 canvas.",
+            "qc": "125px then 250px preview checked; full figure, bow and boot soles visible; transparent safety margins preserved; female chest contour and supported armor remain clear.",
+            "note": "Refined the approved PR #3306 design with cleaner material hierarchy and fewer scattered decorations; pending PM review."
           }
         ]
       },
       "battle": {
-        "activeVersion": "0004",
-        "status": "integrated",
+        "activeVersion": "0006",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -102,12 +139,40 @@
             "poseSelection": "F3 拉弓發射",
             "weaponClass": "phoenix recurved bow",
             "note": "沿用新版站姿造型；弓弦連接弓梢、箭軸與瞄準方向做細線檢查，箭尖留在畫布內，待 PM 審核。"
+          },
+          {
+            "version": "0005",
+            "file": "battle/sun_shang_xiang__孫尚香__battle_0005.png",
+            "status": "review-pending",
+            "sha256": "06d40341345232249b7af188b6f55526f80fab14eb9d4dc331be87d4f72ca229",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0009.png",
+            "sourceStandingSha256": "04d27caa526e4740a8e47bd56b764008401f2f9613df2291064dd9e57d607713",
+            "poseSelection": "F3 拉弓瞄準",
+            "weaponClass": "phoenix recurved bow",
+            "method": "imagegen from standing_0009 identity and PR #3306 battle_0004 pose reference",
+            "note": "沿用 standing_0009 臉髮、紅金象牙白翡翠裝備及鳳凰弓，F3 拉弓瞄準動作，待 PM 審核。"
+          },
+          {
+            "version": "0006",
+            "file": "battle/sun_shang_xiang__孫尚香__battle_0006.png",
+            "status": "review-pending",
+            "sha256": "A3DA6C14D3562A7C6553398DB500A0130F0CB13DDC1478284CC35C1810AA4634",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0010.png",
+            "sourceStandingSha256": "11F3FFFD2A2FA9ADAA4D48DDFDA01AD0434EAC2905CC2330BB328BEC9970D60D",
+            "poseReferenceFile": "battle/sun_shang_xiang__孫尚香__battle_0005.png",
+            "poseSelection": "F3 拉弓發射",
+            "weaponClass": "phoenix recurved bow",
+            "method": "Imagegen polish from PR #3306 battle_0005 pose; matched to standing_0010 design and uniformly scaled 96% on a transparent canvas.",
+            "qc": "125px/250px preview checked; at 250px a thin axis line from nock to arrow tip follows the straight arrow shaft; bow hand, draw hand, bowstring, arrow, both legs and boots are visible.",
+            "note": "Preserves the selected F3 archer action while clarifying the bow draw and reducing decorative clutter; pending PM review."
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0007",
-        "status": "integrated",
+        "activeVersion": "0009",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -166,6 +231,43 @@
             },
             "method": "geometric crop from standing; localized removal of partial bow at image edge; uniform resize",
             "note": "胸部完整至底線，裁去腰腹與下方軀幹；清除邊緣多餘弓段，臉與髮型未重畫，待 PM 審核。"
+          },
+          {
+            "version": "0008",
+            "file": "avatars/sun_shang_xiang__孫尚香__avatar_0008.png",
+            "status": "review-pending",
+            "sha256": "3ea8a62fb506279b84ce3483b0884d933be3936c47376e1f8bdf50b91567dce9",
+            "canvas": "720x720 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0009.png",
+            "sourceStandingSha256": "04d27caa526e4740a8e47bd56b764008401f2f9613df2291064dd9e57d607713",
+            "method": "crop-only; uniform resize; no redraw, rotation, or retouch",
+            "cropBox": {
+              "x": 345,
+              "y": 0,
+              "width": 330,
+              "height": 330
+            },
+            "note": "Crop-only from standing_0009; original face and hairstyle preserved; crop ends at shoulder line; no weapon.",
+            "outputOffsetX": 0
+          },
+          {
+            "version": "0009",
+            "file": "avatars/sun_shang_xiang__孫尚香__avatar_0009.png",
+            "status": "review-pending",
+            "sha256": "2A5766606C67354188EAFB0D0C932067E9EB732C2498856B361328447326993C",
+            "canvas": "720x720 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0010.png",
+            "sourceStandingSha256": "11F3FFFD2A2FA9ADAA4D48DDFDA01AD0434EAC2905CC2330BB328BEC9970D60D",
+            "method": "Crop-only from standing_0010; uniform resize and transparent padding; no redraw, rotation, or retouch.",
+            "cropBox": {
+              "x": 351,
+              "y": 30,
+              "width": 293,
+              "height": 317
+            },
+            "outputOffsetX": 19,
+            "note": "Face and hairstyle remain pixel-identical to standing_0010; bow and quiver omitted; lower edge reaches shoulder line.",
+            "qc": "125px/250px preview checked; head silhouette centered, shoulder-line crop, no chest-front framing."
           }
         ]
       },
@@ -232,7 +334,7 @@
         "activeVersion": "0008"
       },
       "bust": {
-        "activeVersion": "0001",
+        "activeVersion": "0004",
         "status": "review-pending",
         "history": [
           {
@@ -249,6 +351,60 @@
               "y": 0,
               "height": 1000
             }
+          },
+          {
+            "version": "0002",
+            "file": "busts/sun_shang_xiang__孫尚香__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "853fdde4122109514eabfd05bc51937600996fc9f849a0741a53d90e29f87ee7",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0008.png",
+            "sourceStandingSha256": "a5a68e394802590711cd35c33e01bfa41de413fe6d3a15e0dcd65f4f26e7f11d",
+            "method": "crop-only; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 62,
+              "y": 0,
+              "width": 900,
+              "height": 1000
+            },
+            "note": "由新版站姿裁切至大腿的完整半身像；臉、服裝與弓均沿用原圖像素。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/sun_shang_xiang__孫尚香__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "b2f438a1c7b59d5454c3b4e66654333160b1cc12e981ed033601291997a519a9",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0009.png",
+            "sourceStandingSha256": "04d27caa526e4740a8e47bd56b764008401f2f9613df2291064dd9e57d607713",
+            "method": "crop-only; uniform resize; no redraw, rotation, or retouch",
+            "cropBox": {
+              "x": 280,
+              "y": 0,
+              "width": 370,
+              "height": 520
+            },
+            "note": "Crop-only from standing_0009; original face, hairstyle, and costume preserved; bow omitted; crop ends at complete chestline.",
+            "outputOffsetX": 8
+          },
+          {
+            "version": "0004",
+            "file": "busts/sun_shang_xiang__孫尚香__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "CC5719CD3719AB0611B4C3ABCD686CDF938C098BA8600D30EB41DA6C0A3490FB",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0010.png",
+            "sourceStandingSha256": "11F3FFFD2A2FA9ADAA4D48DDFDA01AD0434EAC2905CC2330BB328BEC9970D60D",
+            "method": "Crop-only from standing_0010; uniform resize and transparent right padding; no redraw, rotation, or retouch.",
+            "cropBox": {
+              "x": 255,
+              "y": 30,
+              "width": 379,
+              "height": 538
+            },
+            "outputOffsetX": 0,
+            "note": "The lower edge reaches the complete chest base; bow is omitted. Face, hair and clothing pixels come from standing_0010.",
+            "qc": "125px/250px preview checked; full chest silhouette is visible, waist belt excluded, head composition centered."
           }
         ]
       }
