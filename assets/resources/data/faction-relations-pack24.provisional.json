@@ -1,0 +1,27 @@
+{
+  "schema": "faction-relations-demo.v1",
+  "provisional": true,
+  "relations": [
+    {
+      "pairKey": "cao_cao::liu_bei",
+      "affinity": -20,
+      "hatred": 35,
+      "gratitude": 10,
+      "suspicion": 65
+    },
+    {
+      "pairKey": "liu_bei::sun_quan",
+      "affinity": 35,
+      "hatred": 5,
+      "gratitude": 20,
+      "suspicion": 30
+    },
+    {
+      "pairKey": "cao_cao::sun_quan",
+      "affinity": -30,
+      "hatred": 40,
+      "gratitude": 0,
+      "suspicion": 55
+    }
+  ]
+}
