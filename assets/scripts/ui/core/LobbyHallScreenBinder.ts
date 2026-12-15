@@ -37,6 +37,8 @@ import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
 import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
 import { WorldMapEntry } from '../world/WorldMapEntry';
+import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
+import { services } from '../../core/managers/ServiceLoader';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
@@ -200,6 +202,12 @@ export class LobbyHallScreenBinder {
         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
         this._bindWallTargets();
         this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
+        // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
+        try {
+            mountSeasonAutoShow(services().session, this._worldMap);
+        } catch {
+            /* 季序旁路掛不上不擋大廳（測試環境或服務未就緒） */
+        }
         if (WorldMapEntry.demoFlagged()) setTimeout(() => this._worldMap.runDemoIfFlagged(), 1500);
         // 設計稿牆上寫死的範例任務不可被玩家看到或點到：真任務資料到之前先收成載入狀態（PROG-2-9130）
         this.setWallsLoading();
