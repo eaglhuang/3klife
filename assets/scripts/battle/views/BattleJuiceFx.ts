@@ -517,21 +517,39 @@ export class BattleJuiceFx {
     this.color.set(rc[0], rc[1], rc[2], alpha);
     g.fillColor = this.color;
     const aim = getBattleJuice().sparks.aim;
-    // 沿打擊方向的一道收尖亮線（只在爆擊以上與擋下時畫，普通擊不加，避免滿屏線條）：前端先出、很快縮短淡掉
-    if (aim.enabled && aim.streakLenPx > 0 && s.hit !== 'normal' && u < 0.45) {
+    // 受擊點往「攻擊反方向」（朝攻擊者）噴的尖細亮條：0.1 秒內最亮、很快縮短淡掉；爆擊以上條數與長度加倍、再多一圈衝擊環
+    const back = -s.dir;
+    if (aim.enabled && aim.streakLenPx > 0 && u < 0.45) {
       const k = u / 0.45;
-      const reach = aim.streakLenPx * (s.hit === 'ultimate' ? 1.5 : s.hit === 'guard' ? 0.7 : 1);
+      const mul = s.hit === 'ultimate' ? 1.8 : s.hit === 'crit' ? 1.5 : s.hit === 'heavy' ? 1.1 : s.hit === 'guard' ? 0.7 : 0.8;
+      const reach = aim.streakLenPx * mul;
       const head = reach * (0.35 + 0.65 * easeValue('quadOut', Math.min(1, k * 2)));
       const tail = reach * 0.15 * k;
       const hw = spec.widthPx * 0.9 * (1 - k);
       const sy = s.y + 2;
+      const bars = s.hit === 'crit' || s.hit === 'ultimate' ? 3 : 1;
       this.color.set(255, 250, 236, 255 * spec.alpha * (1 - k));
       g.fillColor = this.color;
-      g.moveTo(s.x + s.dir * tail, sy + hw);
-      g.lineTo(s.x + s.dir * head, sy);
-      g.lineTo(s.x + s.dir * tail, sy - hw);
-      g.close();
-      g.fill();
+      for (let b = 0; b < bars; b++) {
+        const fan = bars === 1 ? 0 : (b - 1) * 0.26; // 左右各偏約 15°
+        const cs = Math.cos(fan), sn = Math.sin(fan);
+        const lenK = b === 1 || bars === 1 ? 1 : 0.7;
+        const hx = back * cs * head * lenK, hy = sn * head * lenK;
+        const tx = back * cs * tail, ty = sn * tail;
+        g.moveTo(s.x + tx, sy + ty + hw);
+        g.lineTo(s.x + hx, sy + hy);
+        g.lineTo(s.x + tx, sy + ty - hw);
+        g.close();
+        g.fill();
+      }
+      if (bars === 3 && k < 0.7) { // 爆擊衝擊環：很快長大、變細、淡掉
+        const rr = 10 + 26 * easeValue('quadOut', k / 0.7);
+        this.color.set(255, 244, 214, 255 * spec.alpha * (1 - k / 0.7));
+        g.strokeColor = this.color;
+        g.lineWidth = Math.max(1, 3 * (1 - k / 0.7));
+        g.circle(s.x, sy, rr);
+        g.stroke();
+      }
       this.color.set(rc[0], rc[1], rc[2], alpha);
       g.fillColor = this.color;
     }
@@ -542,7 +560,7 @@ export class BattleJuiceFx {
       let ang: number;
       if (aim.enabled) {
         const spread = (h1 * 2 - 1) * aim.coneDeg + aim.liftDeg;
-        ang = (s.dir > 0 ? spread : 180 - spread) * Math.PI / 180;
+        ang = (s.dir > 0 ? 180 - spread : spread) * Math.PI / 180; // 朝攻擊者（攻擊反方向）噴
       } else ang = (15 + h1 * 150) * Math.PI / 180;
       const sp = spec.speedPx * (0.45 + 0.75 * h2) * reachK;
       const grav = spec.gravityPx * reachK;
