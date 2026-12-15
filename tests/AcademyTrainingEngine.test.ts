@@ -162,7 +162,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         // 季初機遇（PROG-2-11600）會先習得一門戰法，弱冠禮的泛用戰法接在其後
         assert.isTrue(state.learnedTactics.indexOf(ACADEMY_GENERIC_RITE_OPTIONS[0]) >= 0);
         // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
-        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER', 'OPPORTUNITY_GRANTED'];
+        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER', 'OPPORTUNITY_GRANTED', 'MASTER_HINT'];
         assert.equals('MIDTERM_CHOICE,COMING_OF_AGE,GRADUATION', state.chronicles.map((c) => c.kind).filter((k) => milestones.indexOf(k as string) < 0).join(','));
     });
 

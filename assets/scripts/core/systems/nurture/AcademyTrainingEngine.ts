@@ -82,6 +82,7 @@ import { resetSeason } from './AcademyQuickLearnTrait';
 import { findHiddenEvents } from './AcademyHiddenEvent';
 import { findSecretRoute } from './AcademySecretRoutes';
 import { ACADEMY_TACTIC_TIER_TABLE } from './AcademyGraduationPurchase';
+import { ACADEMY_MIDTERM_HINT_CONFIG, addHintLevel, pickLearnedHintOffer } from './AcademyMidtermHint';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
 import { settleOutingLinkage } from './AcademyOutingLinkage';
@@ -918,6 +919,20 @@ function grantHint(state: AcademyStateSnapshot, rng: IDeterministicRng): void {
     state.chronicles.push({ turn: state.currentTurn, kind: 'MASTER_HINT', title: academyChronicleTitleKey('MASTER_HINT'), description: academyChronicleDescKey('master_hint'), descArgs: [offer, hintLevelFor(counts, offer)], highlightScore: 1 });
 }
 
+/** 期中達標／結業的技能提示：從本屆已學戰法挑一個加一級（排除奧義、封頂 maxHintLevel）；沒有可挑時不做事 */
+function grantLearnedHint(state: AcademyStateSnapshot, rng: IDeterministicRng): void {
+    const offer = pickLearnedHintOffer(
+        state.learnedTactics,
+        state.academyHintCounts ?? {},
+        ACADEMY_TACTIC_TIER_TABLE.secretTacticIds,
+        (n) => rng.nextInt(n, 'learned-hint-pick'),
+    );
+    if (offer === null) return;
+    const counts = addHintLevel(state.academyHintCounts ?? {}, offer);
+    state.academyHintCounts = counts;
+    state.chronicles.push({ turn: state.currentTurn, kind: 'MASTER_HINT', title: academyChronicleTitleKey('MASTER_HINT'), description: academyChronicleDescKey('master_hint'), descArgs: [offer, hintLevelFor(counts, offer)], highlightScore: 1 });
+}
+
 /**
  * 本回合訓練的師承提示：重大共鳴必給，否則同格有教官時擲機率；同一回合最多一次。
  * 用本回合獨立的亂數，不動引擎種子鏈（prngSeedHex／stepIndex）。
@@ -1323,6 +1338,12 @@ function applyMidtermGoal(state: AcademyStateSnapshot): void {
     if (midtermGoalMet(state.stats)) {
         for (const key of ACADEMY_STAT_KEYS) addAcademyStatCapped(state.stats, key, goal.metReward.statDelta);
         state.mood = clampMood(clampMood(state.mood) + moodRules.midtermGoalMetDelta);
+        // 期中達標給技能提示（本屆戰法，12/15 裁決：1 個）；未達標不給
+        if (ACADEMY_MIDTERM_HINT_CONFIG.enabled) {
+            for (let i = 0; i < ACADEMY_MIDTERM_HINT_CONFIG.midtermMetHints; i++) {
+                grantLearnedHint(state, academyTurnRng(state, `midterm-hint|${i}`));
+            }
+        }
         state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_MET', title: academyChronicleTitleKey('MIDTERM_MET'), description: academyChronicleDescKey('midterm_met'), descArgs: [goal.fiveStatTotalAtLeast, goal.metReward.statDelta], highlightScore: 2 });
     } else {
         state.energy = clampEnergy(state.energy + goal.missPenalty.energyDelta, state.energyMax);
@@ -1490,6 +1511,12 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
                     descArgs: [state.graduatedCareerMark.id, state.graduatedCareerMark.stars],
                     highlightScore: 2,
                 });
+            }
+        }
+        // 結業給技能提示（12/15 裁決：2 個，本屆戰法）
+        if (ACADEMY_MIDTERM_HINT_CONFIG.enabled) {
+            for (let i = 0; i < ACADEMY_MIDTERM_HINT_CONFIG.graduationHints; i++) {
+                grantLearnedHint(state, academyTurnRng(state, `graduation-hint|${i}`));
             }
         }
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.graduationBonus);
