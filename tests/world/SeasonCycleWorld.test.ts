@@ -2,7 +2,7 @@
  * 季序呼叫端的世界組裝（PROG-2-12294）：開局歸屬與飛地規則、字串種子、流亡不滅國。
  */
 import { assert, TestSuite } from '../TestRunner';
-import { buildSeasonCycleWorld, seasonSeedOf } from '../../assets/scripts/core/world/SeasonCycleWorld';
+import { buildSeasonCycleWorld, seasonSeedOf, swornNationIdsOf } from '../../assets/scripts/core/world/SeasonCycleWorld';
 import { generateSeasonEvents, initialGenState, normalizeGenParams } from '../../assets/scripts/core/world/SeasonEventGenerator';
 
 export function createSeasonCycleWorldSuite(): TestSuite {
@@ -47,6 +47,17 @@ export function createSeasonCycleWorldSuite(): TestSuite {
         }
         assert.isTrue(exiled.length === 1, '應有一個勢力流亡');
         assert.isTrue(Object.keys(st.cityNation).every((c) => st.cityNation[c] !== exiled[0]), '流亡勢力不再持有城');
+    });
+
+    suite.test('結義耳目的勢力：只算有效結義的義兄弟勢力，去重排序；已解除或查不到勢力的略過', () => {
+        const pacts = [
+            { isPactActive: true, swornBrotherIds: ['liu-bei', 'guan-yu', 'zhang-fei'] },
+            { isPactActive: false, swornBrotherIds: ['cao-cao', 'xiahou-dun'] },
+            { isPactActive: true, swornBrotherIds: ['sun-quan', 'unknown-id'] },
+        ];
+        const factionOf = { 'liu-bei': 'shu', 'guan-yu': 'shu', 'zhang-fei': 'shu', 'cao-cao': 'wei', 'sun-quan': 'wu' };
+        assert.equals('shu,wu', swornNationIdsOf(pacts, factionOf).join(','));
+        assert.equals(0, swornNationIdsOf([], factionOf).length);
     });
 
     return suite;

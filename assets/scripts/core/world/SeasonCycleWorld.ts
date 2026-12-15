@@ -31,6 +31,27 @@ export function buildSeasonCycleWorld(
     return { cities, roads, startOwners };
 }
 
+export interface SwornPactLike {
+    readonly isPactActive: boolean;
+    readonly swornBrotherIds: readonly string[];
+}
+
+/**
+ * 結義耳目的勢力：有效結義中的義兄弟，各自所屬勢力（武將 faction）去重排序。
+ * 義兄弟查不到勢力的略過；已解除的結義不算。
+ */
+export function swornNationIdsOf(pacts: readonly SwornPactLike[], factionOf: Readonly<Record<string, string>>): string[] {
+    const out = new Set<string>();
+    for (const pact of pacts) {
+        if (!pact.isPactActive) continue;
+        for (const id of pact.swornBrotherIds) {
+            const nation = factionOf[id];
+            if (nation) out.add(nation);
+        }
+    }
+    return Array.from(out).sort();
+}
+
 /** 字串種子（同一個存檔的季末事件可重現）：FNV-1a 32 位元。 */
 export function seasonSeedOf(text: string): number {
     let h = 0x811c9dc5;
