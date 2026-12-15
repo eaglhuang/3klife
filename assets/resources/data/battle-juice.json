@@ -275,7 +275,9 @@
       "enabled": true,
       "coneDeg": 62,
       "liftDeg": 18,
-      "streakLenPx": 44
+      "streakLenPx": 60,
+      "streakSec": 0.24,
+      "streakHold": 0.4
     },
     "unitWidthPx": 90,
     "diameterUnitMul": 0.6

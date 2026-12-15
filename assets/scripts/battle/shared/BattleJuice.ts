@@ -59,7 +59,7 @@ export interface UltCastSpec {
   shake: ShakeTierName | null;
 }
 /** 火花朝向：aim 讓火花往「被打飛的方向」噴成扇形（coneDeg 半角、liftDeg 整體上抬），streakLenPx 是沿打擊方向的一道收尖亮線。 */
-export interface SparkAim { enabled: boolean; coneDeg: number; liftDeg: number; streakLenPx: number }
+export interface SparkAim { enabled: boolean; coneDeg: number; liftDeg: number; streakLenPx: number; streakSec: number; streakHold: number }
 /** 死亡碎光：倒地後先停 holdSec 再淡出 fadeSec，同時一團碎光往上飄散。 */
 export interface DeathShardSpec { count: number; riseSpeedPx: number; spreadPx: number; sec: number; sizePx: number; alpha: number }
 export interface DeathFxConfig { enabled: boolean; maxActive: number; holdSec: number; fadeSec: number; color: Rgb; troop: DeathShardSpec; general: DeathShardSpec }
@@ -217,7 +217,7 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     ultimate: { count: 10, speedPx: 260, gravityPx: 480, sec: 0.35, lenPx: 24, widthPx: 4.4, alpha: 1 },
     heavy: { count: 8, speedPx: 180, gravityPx: 440, sec: 0.2, lenPx: 20, widthPx: 2.8, alpha: 1 },
     guard: { count: 7, speedPx: 210, gravityPx: 260, sec: 0.2, lenPx: 12, widthPx: 2.2, alpha: 0.95 },
-    aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 44 },
+    aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 60, streakSec: 0.24, streakHold: 0.4 },
     unitWidthPx: 90, diameterUnitMul: 0.6,
   },
   deathFx: {
@@ -407,7 +407,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     impactRing: { enabled: bool(ir.enabled, d.impactRing.enabled), maxActive: Math.round(num(ir.maxActive, 1, 32, d.impactRing.maxActive)), normal: fxSpec(ir.normal, d.impactRing.normal), crit: fxSpec(ir.crit, d.impactRing.crit), ultimate: fxSpec(ir.ultimate, d.impactRing.ultimate), heavy: fxSpec(ir.heavy, d.impactRing.heavy), guard: fxSpec(ir.guard, d.impactRing.guard) },
     glow: { enabled: bool(gl.enabled, d.glow.enabled), maxActive: Math.round(num(gl.maxActive, 1, 32, d.glow.maxActive)), normal: fxSpec(gl.normal, d.glow.normal), crit: fxSpec(gl.crit, d.glow.crit), ultimate: fxSpec(gl.ultimate, d.glow.ultimate), heavy: fxSpec(gl.heavy, d.glow.heavy), guard: fxSpec(gl.guard, d.glow.guard) },
     sparks: { enabled: bool(sp.enabled, d.sparks.enabled), maxActive: Math.round(num(sp.maxActive, 1, 16, d.sparks.maxActive)), normal: sparkSpec(sp.normal, d.sparks.normal), crit: sparkSpec(sp.crit, d.sparks.crit), ultimate: sparkSpec(sp.ultimate, d.sparks.ultimate), heavy: sparkSpec(sp.heavy, d.sparks.heavy), guard: sparkSpec(sp.guard, d.sparks.guard),
-      aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx) },
+      aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx), streakSec: num(sa.streakSec, 0.05, 0.6, d.sparks.aim.streakSec), streakHold: num(sa.streakHold, 0, 0.9, d.sparks.aim.streakHold) },
       unitWidthPx: num(sp.unitWidthPx, 20, 400, d.sparks.unitWidthPx), diameterUnitMul: num(sp.diameterUnitMul, 0.1, 3, d.sparks.diameterUnitMul) },
     deathFx: {
       enabled: bool(dx.enabled, d.deathFx.enabled), maxActive: Math.round(num(dx.maxActive, 1, 16, d.deathFx.maxActive)),

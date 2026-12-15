@@ -130,7 +130,7 @@ export class BattleJuiceFx {
   public playSparks(x: number, y: number, kind: HitKind, dir = 1): boolean {
     const c = getBattleJuice().sparks;
     if (!c.enabled) return false;
-    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, sparkSpecFor(kind).sec, kind, c.maxActive)) return false;
+    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, Math.max(sparkSpecFor(kind).sec, c.aim.enabled ? c.aim.streakSec : 0), kind, c.maxActive)) return false;
     juiceFxStats.sparks++;
     return true;
   }
@@ -519,16 +519,17 @@ export class BattleJuiceFx {
     const aim = getBattleJuice().sparks.aim;
     // 受擊點往「攻擊反方向」（朝攻擊者）噴的尖細亮條：0.1 秒內最亮、很快縮短淡掉；爆擊以上條數與長度加倍、再多一圈衝擊環
     const back = -s.dir;
-    if (aim.enabled && aim.streakLenPx > 0 && u < 0.6) {
-      const k = u / 0.6;
-      const mul = s.hit === 'ultimate' ? 1.8 : s.hit === 'crit' ? 1.5 : s.hit === 'heavy' ? 1.1 : s.hit === 'guard' ? 0.7 : 0.8;
+    if (aim.enabled && aim.streakLenPx > 0 && t < aim.streakSec) {
+      const k = t / aim.streakSec; // 前段（streakHold）全亮，之後淡出
+      const fade = k <= aim.streakHold ? 0 : (k - aim.streakHold) / (1 - aim.streakHold);
+      const mul = s.hit === 'ultimate' ? 1.8 : s.hit === 'crit' ? 1.5 : s.hit === 'heavy' ? 1.1 : s.hit === 'guard' ? 0.7 : 1;
       const reach = aim.streakLenPx * mul;
-      const head = reach * (0.35 + 0.65 * easeValue('quadOut', Math.min(1, k * 2)));
-      const tail = reach * 0.15 * k;
-      const hw = spec.widthPx * 1.4 * (1 - k * 0.7);
+      const head = reach * (0.35 + 0.65 * easeValue('quadOut', Math.min(1, k * 4)));
+      const tail = reach * 0.15 * fade;
+      const hw = spec.widthPx * 1.4 * (1 - fade * 0.6);
       const sy = s.y + 2;
       const bars = s.hit === 'crit' || s.hit === 'ultimate' ? 3 : 1;
-      this.color.set(255, 250, 236, 255 * spec.alpha * (1 - k));
+      this.color.set(255, 250, 236, 255 * spec.alpha * (1 - fade));
       g.fillColor = this.color;
       for (let b = 0; b < bars; b++) {
         const fan = bars === 1 ? 0 : (b - 1) * 0.26; // 左右各偏約 15°
@@ -542,11 +543,12 @@ export class BattleJuiceFx {
         g.close();
         g.fill();
       }
-      if (bars === 3 && k < 0.7) { // 爆擊衝擊環：很快長大、變細、淡掉
-        const rr = 10 + 26 * easeValue('quadOut', k / 0.7);
-        this.color.set(255, 244, 214, 255 * spec.alpha * (1 - k / 0.7));
+      const rk = Math.min(1, t / 0.2);
+      if (bars === 3 && rk < 1) { // 爆擊衝擊環：很快長大、變細、淡掉
+        const rr = 10 + 26 * easeValue('quadOut', rk);
+        this.color.set(255, 244, 214, 255 * spec.alpha * (1 - rk));
         g.strokeColor = this.color;
-        g.lineWidth = Math.max(1, 3 * (1 - k / 0.7));
+        g.lineWidth = Math.max(1, 3 * (1 - rk));
         g.circle(s.x, sy, rr);
         g.stroke();
       }
