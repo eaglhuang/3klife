@@ -8,6 +8,7 @@
  */
 import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave } from './content/ContentManifest';
 import { purgeDueAccounts, requestDeletion } from './auth/AccountDeletion';
+import { DEFAULT_RETENTION, R2_ARCHIVE_PREFIXES, purgeOldAnomalies, sweepR2 } from './retention/Retention';
 import { retireConfigVersions } from './commands/ConfigVersions';
 import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
@@ -266,6 +267,10 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     if (closed) safeLog('info', 'cron', { task: 'rank.snapshot', ...closed });
     const purged = await purgeDueAccounts(env, now);
     if (purged.purged > 0) safeLog('info', 'cron', { task: 'account.purge', ...purged });
+    const anomalies = await purgeOldAnomalies(env.DB, now);
+    let r2Expired = 0;
+    for (const prefix of R2_ARCHIVE_PREFIXES) r2Expired += await sweepR2(env.CONTENT, env.HOT, prefix, now, DEFAULT_RETENTION.archiveDays);
+    if (anomalies > 0 || r2Expired > 0) safeLog('info', 'cron', { task: 'retention', anomalies, r2Expired });
     const retired = await retireConfigVersions(env.DB, now);
     if (retired.length > 0) safeLog('info', 'cron', { task: 'config.retire', retired });
     if (api) safeLog('info', 'cron', { task: 'iap.voided', ...(await new GooglePlayService(env, api).reclaimVoided(now)) });
