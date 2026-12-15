@@ -740,7 +740,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             controlMode: this._controlMode,
             courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },
             tokens,
-            notice: this._notice,
+            notice: this._notice || (!!child && elig.yearsShort === 0 && tokens <= 0 ? this._t('enroll.need_token') : ''),
             canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
             prepUpcoming: list.length === 0 ? this.prepUpcomingStudents() : undefined,
         };

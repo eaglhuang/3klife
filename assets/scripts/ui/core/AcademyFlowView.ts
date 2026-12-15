@@ -280,6 +280,7 @@ export interface AcademyFlowViewState {
  * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
  */
 export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.flow.enroll.need_token': '缺入學令：每季發放，或到商城購買',
     'ui.academy.flow.shop.quick_up': '學習變得更靈光：{0}（買戰法更便宜）',
     'ui.academy.flow.shop.quick_tier.QUICK': '速學',
     'ui.academy.flow.shop.quick_tier.SHARP': '敏學',

@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-12336",
+  "requests": [
+    { "key": "ui.academy.flow.enroll.need_token", "zhTW": "缺入學令：每季發放，或到商城購買", "screen": "academy-enroll", "maxWidth": 24, "note": "學府入學畫面：入學鈕變灰且是沒有入學令時顯示的提示" }
+  ]
+}
