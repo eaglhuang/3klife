@@ -1902,6 +1902,7 @@ export class LobbyScene extends Component {
             lockedMentorIds: () => services().nurture.lockedMentorIds(),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
+            openShop: () => { this._shop.openShopMain(); this._refreshShopMain(); },
             consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' })),
             refundToken: async () => { await services().api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND' }); },
             clanUuid: () => session.clanUuid,

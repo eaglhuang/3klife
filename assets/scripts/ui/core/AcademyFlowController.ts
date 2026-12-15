@@ -210,6 +210,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     loadMentorCards(): Promise<MentorCard[]>;
     lockedMentorIds(): readonly string[];
     tokensLeft(): number;
+    /** 入學令不足時的「前往商城」（由大廳接線，開商城主頁） */
+    openShop?: () => void;
     /** 扣 1 張入學令（走物品庫存 item.consume，PROG-2-9203）；不足回 false 且不扣 */
     consumeToken(): boolean | Promise<boolean>;
     /** 退回剛扣的 1 張（落盤失敗時用） */
@@ -436,6 +438,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcEnrollMode', handler: () => this.cycleEnrollMode() },
             { buttonId: 'btnAcEnrollBias', handler: () => this.cycleCourseBias() },
             { buttonId: 'btnAcEnrollConfirm', handler: () => { void this.enroll(); } },
+            { buttonId: 'btnAcEnrollShop', handler: () => this._deps.openShop?.() },
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcAcademy${i}`, handler: () => this.pickAcademy(i) })),
             ...Array.from({ length: 4 }, (_, i) => ({ buttonId: `btnAcMentor${i}`, handler: () => { void this.cycleMentor(i); } })),
         ];
@@ -717,6 +720,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const chosen = this._chosenMentors();
         const slots = this._mentorSlots();
         const tokens = this._deps.tokensLeft();
+        const needToken = !!child && elig.yearsShort === 0 && tokens <= 0;
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
             return { name: card ? card.name : null, isAncestor: card ? isAncestorMentor(card, this._ancestors as Set<string>) : false };
@@ -740,7 +744,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             controlMode: this._controlMode,
             courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },
             tokens,
-            notice: this._notice || (!!child && elig.yearsShort === 0 && tokens <= 0 ? this._t('enroll.need_token') : ''),
+            needToken,
+            notice: this._notice || (needToken ? this._t('enroll.need_token') : ''),
             canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
             prepUpcoming: list.length === 0 ? this.prepUpcomingStudents() : undefined,
         };
