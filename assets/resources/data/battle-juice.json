@@ -39,14 +39,16 @@
   "flash": {
     "enabled": true,
     "normal": {
-      "holdFrames": 2,
-      "fadeSec": 0.05,
-      "fadePower": 2
+      "holdFrames": 0,
+      "fadeSec": 0.06,
+      "fadePower": 2,
+      "peak": 0.7
     },
     "crit": {
-      "holdFrames": 3,
-      "fadeSec": 0.08,
-      "fadePower": 2
+      "holdFrames": 0,
+      "fadeSec": 0.1,
+      "fadePower": 2,
+      "peak": 1
     },
     "ultimate": {
       "holdFrames": 4,

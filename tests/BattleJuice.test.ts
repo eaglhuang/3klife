@@ -211,8 +211,9 @@ export function createBattleJuiceSuite(): TestSuite {
 
     suite.test('閃白曲線：依命中種類取不同曲線；關閉回 null（沿用舊曲線）', () => {
         const c = clone();
-        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 2);
-        assert.isTrue(flashCurveFor('crit', c)!.holdFrames > flashCurveFor('normal', c)!.holdFrames);
+        // 總 PM 12/15：命中閃白 0.06 秒 70%、爆擊 0.1 秒 100%（無停留格）
+        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 0);
+        assert.isTrue(flashCurveFor('crit', c)!.peak! > flashCurveFor('normal', c)!.peak!);
         assert.isTrue(flashCurveFor('ultimate', c)!.fadeSec > flashCurveFor('crit', c)!.fadeSec);
         c.flash.enabled = false;
         assert.isTrue(flashCurveFor('crit', c) === null);

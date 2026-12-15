@@ -25,7 +25,8 @@ export interface ShakeTier {
 
 export type Rgb = [number, number, number];
 export type EaseName = 'linear' | 'quadIn' | 'quadOut' | 'quadInOut' | 'sineIn' | 'sineOut' | 'sineInOut' | 'cubicIn' | 'cubicOut' | 'cubicInOut' | 'backOut';
-export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower: number }
+/** peak：白色強度上限（0～1，預設 1 = 全白）；總 PM 12/15 指定命中 70%、爆擊 100%。 */
+export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower: number; peak?: number }
 /** 衝擊環／輝光共用的一組外觀參數。 */
 export interface FxSpec { radiusPx: number; sec: number; widthPx: number; color: Rgb; alpha: number }
 /** 飛濺火花一組參數：count 顆、初速 speedPx、重力 gravityPx（畫面像素／秒²，往下）、存活 sec、長寬。 */
@@ -181,11 +182,11 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   flash: {
     enabled: true,
-    normal: { holdFrames: 2, fadeSec: 0.05, fadePower: 2 },
-    crit: { holdFrames: 3, fadeSec: 0.08, fadePower: 2 },
-    ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5 },
-    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2 },
-    guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2 },
+    normal: { holdFrames: 0, fadeSec: 0.06, fadePower: 2, peak: 0.7 },
+    crit: { holdFrames: 0, fadeSec: 0.1, fadePower: 2, peak: 1 },
+    ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5, peak: 1 },
+    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2, peak: 1 },
+    guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2, peak: 1 },
   },
   knockback: { enabled: true, ratioMul: 1, critMul: 1.4, ultimateMul: 2, heavyMul: 1.2, guardMul: 0.3 },
   ease: {
@@ -280,7 +281,7 @@ const easeRef = (v: unknown, fb: EaseName): EaseName => (typeof v === 'string' &
 const rgb = (v: unknown, fb: Rgb): Rgb => (Array.isArray(v) && v.length >= 3 && v.slice(0, 3).every(c => typeof c === 'number' && Number.isFinite(c) && c >= 0 && c <= 255) ? [v[0], v[1], v[2]] : [fb[0], fb[1], fb[2]]);
 const flashSpec = (v: unknown, fb: FlashCurveSpec): FlashCurveSpec => {
   const r = isRec(v) ? v : {};
-  return { holdFrames: Math.round(num(r.holdFrames, 0, 12, fb.holdFrames)), fadeSec: num(r.fadeSec, 0, 1, fb.fadeSec), fadePower: num(r.fadePower, 0.1, 6, fb.fadePower) };
+  return { holdFrames: Math.round(num(r.holdFrames, 0, 12, fb.holdFrames)), fadeSec: num(r.fadeSec, 0, 1, fb.fadeSec), fadePower: num(r.fadePower, 0.1, 6, fb.fadePower), peak: num(r.peak, 0, 1, fb.peak ?? 1) };
 };
 const fxSpec = (v: unknown, fb: FxSpec): FxSpec => {
   const r = isRec(v) ? v : {};
