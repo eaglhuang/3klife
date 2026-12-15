@@ -12,6 +12,12 @@ export const POEM_LINE = 4;
 export const POEM_LINES = 2;
 const RHYME_CLASSES = 3;
 const CLASS_TINT: readonly PartTint[] = ['item0', 'item1', 'item4'];
+/** 三個韻部（紅／綠／藍）的字：每塊字塊帶一個字，韻腳字才上色 */
+export const RHYME_CHARS: readonly (readonly string[])[] = [
+    ['山', '寒', '關', '間', '還'],
+    ['流', '秋', '舟', '愁', '休'],
+    ['長', '江', '光', '鄉', '涼'],
+];
 const SLOT_X0 = 0.1;
 const SLOT_W = 0.2;
 
@@ -42,6 +48,9 @@ class PoetryInstance implements SkillPlayInstance {
     private t = 0;
     private readonly rhyme: number;
     private pool: (number | null)[] = [];
+    private chars: string[] = [];
+    private picked: string[] = [];
+    private shown: string[] = [];
     private picks: number[] = [];
     private lineIdx = 0;
     private good = 0;
@@ -63,6 +72,14 @@ class PoetryInstance implements SkillPlayInstance {
         }
         this.pool = cls;
         this.picks = [];
+        this.picked = [];
+        const used = new Set<string>();
+        this.chars = cls.map((c) => {
+            const list = RHYME_CHARS[c].filter((ch) => !used.has(ch));
+            const ch = list[Math.floor(this.rng() * list.length) % list.length];
+            used.add(ch);
+            return ch;
+        });
     }
 
     tick(dt: number): void {
@@ -80,9 +97,11 @@ class PoetryInstance implements SkillPlayInstance {
         if (c === null || c === undefined) return;
         this.pool[i] = null;
         this.picks.push(c);
+        this.picked.push(this.chars[i]);
         this.lastSlot = this.picks.length - 1;
         if (this.picks.length < POEM_LINE) return;
         if (c === this.rhyme) this.good += 1;
+        this.shown = this.picked.slice();
         this.lineIdx += 1;
         if (this.lineIdx >= POEM_LINES) {
             this.finish('lines', this.good === POEM_LINES ? 'success' : this.good === 1 ? 'draw' : 'fail');
@@ -98,12 +117,13 @@ class PoetryInstance implements SkillPlayInstance {
 
     view(): PlayView {
         const parts: PartState[] = [];
-        this.pool.forEach((c, i) => parts.push({ id: `t${i}`, visible: c !== null, tint: c === null ? 'none' : CLASS_TINT[c] }));
+        this.pool.forEach((c, i) => parts.push({ id: `t${i}`, visible: c !== null, tint: c === null || c !== this.rhyme ? 'none' : CLASS_TINT[c], text: this.chars[i] }));
         for (let k = 0; k < POEM_LINE; k++) {
-            const has = k < this.picks.length;
-            parts.push({ id: `s${k}`, visible: has, tint: has ? CLASS_TINT[this.picks[k]] : 'none' });
+            const has = k < this.picks.length || (this.picks.length === 0 && this.shown.length > 0);
+            const txt = k < this.picks.length ? this.picked[k] : this.picks.length === 0 ? this.shown[k] : undefined;
+            parts.push({ id: `s${k}`, visible: has, tint: has && k === POEM_LINE - 1 && txt !== undefined && this.shownRhymes(k) ? CLASS_TINT[this.rhyme] : 'none', text: txt ?? '' });
         }
-        parts.push({ id: 'rhyme', tint: CLASS_TINT[this.rhyme] });
+        parts.push({ id: 'rhyme', tint: CLASS_TINT[this.rhyme], text: RHYME_CHARS[this.rhyme][0] });
         const ix = this.lastSlot >= 0 ? SLOT_X0 + this.lastSlot * SLOT_W : 0;
         parts.push({ id: 'ink', dx: ix, dy: 0, visible: this.lastSlot >= 0 });
         return {
@@ -111,6 +131,11 @@ class PoetryInstance implements SkillPlayInstance {
             statusKey: 'life.play.poetry.status', statusArgs: [String(Math.min(this.lineIdx + 1, POEM_LINES)), String(POEM_LINES)],
             twistKey: `life.play.poetry.twist.r${this.rhyme}`, twistArgs: [],
         };
+    }
+
+    private shownRhymes(k: number): boolean {
+        const ch = k < this.picks.length ? this.picked[k] : this.shown[k];
+        return RHYME_CHARS[this.rhyme].includes(ch);
     }
 
     finished(): boolean { return this.done !== null; }

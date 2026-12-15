@@ -371,6 +371,17 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         line(g, col(90, 60, 50), 8, w * 0.58, h * 0.4, w * 0.6, h * 0.02);
         fillCircle(g, col(240, 200, 150), w / 2, h * 0.85, w * 0.14);
     },
+    // 動作提示：同款偶人的金色剪影，手臂角度就是目標姿勢
+    puppet_cue: (g, w, h, s) => {
+        const hl = (v: number) => h * (0.9 - 0.6 * Math.max(0, Math.min(1, v)));
+        const c = col(255, 214, 90, 235);
+        line(g, c, 8, w * 0.3, h * 0.7, w * 0.05, hl(s.value));
+        line(g, c, 8, w * 0.7, h * 0.7, w * 0.95, hl(s.value2));
+        fillRect(g, c, w * 0.3, h * 0.4, w * 0.4, h * 0.42, 6);
+        line(g, c, 8, w * 0.42, h * 0.4, w * 0.4, h * 0.02);
+        line(g, c, 8, w * 0.58, h * 0.4, w * 0.6, h * 0.02);
+        fillCircle(g, c, w / 2, h * 0.85, w * 0.14);
+    },
     string_line: (g, w, h, s) => {
         const c = s.tint === 'bad' ? col(230, 70, 60) : col(230, 230, 230);
         const hl = (v: number) => h * (0.9 - 0.6 * Math.max(0, Math.min(1, v)));

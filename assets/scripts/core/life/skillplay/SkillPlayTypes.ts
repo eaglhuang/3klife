@@ -16,7 +16,7 @@ export type ArtSlot = 'background' | 'tool' | 'target' | 'feedback';
 
 /** 向量圖形庫（由 ui/life/cocos/SkillPlayShapes.ts 以 Graphics 繪製） */
 export type VectorShapeId =
-    | 'noodle_pull'
+    | 'noodle_pull' | 'puppet_cue'
     | 'tea_table' | 'teapot' | 'tea_leaf' | 'thermo' | 'thermo_band' | 'tea_cup' | 'steam'
     | 'smithy_wall' | 'anvil' | 'iron_bar' | 'hammer' | 'furnace' | 'spark' | 'heat_gauge'
     | 'pond' | 'bobber' | 'fish_shadow' | 'ripple' | 'catch_gauge' | 'lane'
@@ -114,6 +114,8 @@ export interface PartState {
     /** 第二個數值（例如水溫帶的上緣；value 為下緣） */
     readonly value2?: number;
     readonly tint?: PartTint;
+    /** 圖案上的字（字塊、卦牌…）；不經 i18n 的遊戲內容字，如詩句字、吉凶 */
+    readonly text?: string;
     /** false＝隱藏（預設顯示） */
     readonly visible?: boolean;
 }

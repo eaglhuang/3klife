@@ -24,6 +24,15 @@ interface PartNode {
     readonly w: number;
     readonly h: number;
     key: string;
+    textLb?: ReturnType<typeof makeLabel>;
+}
+
+interface CtrlDraw {
+    readonly g: Graphics;
+    readonly shape: SkillPlayEntry['def']['art'][number]['shape'];
+    readonly w: number;
+    readonly h: number;
+    key: string;
 }
 
 /** 玩法圖案與操作鈕佔玩法區高度的比例（其餘上方是說明字） */
@@ -39,6 +48,7 @@ export class LifeSkillPlayView {
     private readonly barW: number;
     private readonly barH = 16;
     private barKey = '';
+    private readonly ctrlDraw = new Map<string, CtrlDraw>();
     private readonly ctrlNodes: Node[] = [];
     private ended = false;
     private readonly loaded: string[] = [];
@@ -85,6 +95,7 @@ export class LifeSkillPlayView {
             const n = newUiNode(c.id, this.area);
             placeBox(n, c.fx * aw, c.fy * ah, c.fw * aw, c.fh * ah);
             const g = n.addComponent(Graphics);
+            this.ctrlDraw.set(c.id, { g, shape: c.shape, w: c.fw * aw, h: c.fh * ah, key: '' });
             // 刻章印面格：操作區與同 id 的圖案格重疊，只當點擊區不重畫，免得靜態米色蓋掉筆畫／廢料狀態
             if (!((c.shape === 'seal_cell' || !c.labelKey) && this.parts.has(c.id))) drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
             if (c.labelKey) {
@@ -171,17 +182,40 @@ export class LifeSkillPlayView {
 
     private applyPart(s: PartState): void {
         const p = this.parts.get(s.id);
-        if (!p) return;
+        if (!p) { this.applyCtrl(s); return; }
         const visible = s.visible !== false;
         if (p.node.active !== visible) p.node.active = visible;
         if (!visible) return;
         const ui = this.area.getComponent(UITransform)!;
         p.node.setPosition(p.baseX + (s.dx ?? 0) * ui.width, p.baseY + (s.dy ?? 0) * ui.height * PLAY_BAND, 0);
         const style: ShapeStyle = { value: s.value ?? 0, value2: s.value2 ?? 0, tint: s.tint ?? 'none' };
+        if (s.text !== undefined) this.setPartText(p, s.text);
         const key = `${style.value.toFixed(2)}|${style.value2.toFixed(2)}|${style.tint}`;
         if (key === p.key) return;
         p.key = key;
         drawShape(p.g, p.shape, p.w, p.h, style);
+    }
+
+    /** 操作鈕的狀態（例如沒到時機變灰）：view.parts 用鈕的 id 即可 */
+    private applyCtrl(s: PartState): void {
+        const c = this.ctrlDraw.get(s.id);
+        if (!c) return;
+        const key = s.tint ?? 'none';
+        if (key === c.key) return;
+        c.key = key;
+        drawShape(c.g, c.shape, c.w, c.h, { value: 0, value2: 0, tint: s.tint ?? 'none' });
+    }
+
+    private setPartText(p: PartNode, text: string): void {
+        if (!p.textLb) {
+            const ln = newUiNode('Txt', p.node);
+            placeBox(ln, 0, 0, p.w, p.h);
+            const lb = makeLabel(ln, 'Text', 40, new Color(40, 30, 20, 255));
+            const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(255, 250, 235, 255); ol.width = 3;
+            fitLabel(lb, p.w, p.h, 6);
+            p.textLb = lb;
+        }
+        if (p.textLb.string !== text) p.textLb.string = text;
     }
 
     public destroy(): void {
