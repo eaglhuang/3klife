@@ -20,11 +20,11 @@ export function createBattleFeatsSuite(): TestSuite {
     const suite = new TestSuite('BattleFeats (每場小戰功目標 PROG-2-11204)');
 
     suite.test('每場出三項；同一種子固定；守城戰不出速勝；沒戰法不出施放項', () => {
-        assert.equals(8, config.feats.length);
+        assert.equals(9, config.feats.length);
         for (let i = 0; i < 40; i++) {
             const ctx = { seed: `e${i}:1-SPRING`, battleKind: 'defense', hasSkill: false };
             const a = pickFeats(config, ctx);
-            assert.equals(3, a.length);
+            assert.equals(4, a.length);
             assert.equals(a.map((f) => f.id).join(), pickFeats(config, ctx).map((f) => f.id).join());
             assert.isFalse(a.some((f) => f.id === 'swift' || f.id === 'castSkill'));
         }
@@ -78,7 +78,7 @@ export function createBattleFeatsSuite(): TestSuite {
 
     suite.test('賞銀套件存在、金額與來源和獎勵設定一致', () => {
         const rewards = normalizeRewardConfig(readJson('assets/resources/data/reward-config.json'));
-        for (const def of config.feats) {
+        for (const def of config.feats.filter((f) => f.silver > 0)) {
             const bundle = findBundle(rewards, def.bundleId);
             assert.isTrue(!!bundle, def.bundleId);
             assert.isTrue(bundle!.sources.includes(FEAT_REWARD_SOURCE));
@@ -87,7 +87,7 @@ export function createBattleFeatsSuite(): TestSuite {
     });
 
     suite.test('四語系都有每一項名稱與畫面字串，且不出現「AI」「系統」', () => {
-        const keys = [...config.feats.map((f) => f.id), 'title', 'chip', 'done', 'miss', 'item', 'claimed', 'nowin', 'failed', 'note', 'reward'];
+        const keys = [...config.feats.map((f) => f.id), 'title', 'chip', 'done', 'miss', 'item', 'claimed', 'nowin', 'failed', 'note', 'reward', 'aimKey', 'aimHit', 'aimMiss', 'aimBroken'];
         for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
             const dict = readJson(`assets/resources/i18n/${lang}.json`);
             for (const key of keys) {
@@ -99,7 +99,7 @@ export function createBattleFeatsSuite(): TestSuite {
     });
 
     suite.test('戰功標籤與清單避開左側虎符卡欄與需部署提示（812x375 修正）', () => {
-        assert.lengthEquals(0, featLayoutZoneConflicts(config.layout, 3));
+        assert.lengthEquals(0, featLayoutZoneConflicts(config.layout, 5));
         const oldLayout = { ...config.layout, chip: { x: 0.22, y: 0.13, width: 0.13, height: 0.05 }, panel: { x: 0.22, y: 0.3, width: 0.28, rowHeight: 0.055 } };
         assert.isTrue(featLayoutZoneConflicts(oldLayout, 3).length > 0);
     });
@@ -108,7 +108,7 @@ export function createBattleFeatsSuite(): TestSuite {
         const { chip, panel } = config.layout;
         const half = Math.max(chip.height * 1080, 48 / (375 / 1080)) / 2 / 1080;
         assert.isTrue(chip.y - half >= NEED_DEPLOY_HINT_ZONE.bottom, '熱區壓到部署提示');
-        assert.isTrue(panel.y - (4 * panel.rowHeight) / 2 >= chip.y + half, '清單壓到戰功標籤熱區');
+        assert.isTrue(panel.y - (5 * panel.rowHeight) / 2 >= chip.y + half, '清單壓到戰功標籤熱區');
     });
 
     suite.test('主將出陣的部署事件不算部署數與兵種數', () => {
@@ -129,6 +129,51 @@ export function createBattleFeatsSuite(): TestSuite {
         assert.isTrue(inner.tracker.achievedNow(defOf('deployMany')));
         assert.isFalse(inner.tracker.achievedNow(defOf('mixed')));
         assert.isFalse(inner.tracker.achievedNow({ ...defOf('deployMany'), value: 7 }));
+    });
+
+    suite.test('第二目標：主將陣亡才破功，小兵陣亡與未取勝不算達成；silver 0 不發賞', () => {
+        const aim = defOf('noGeneralLost');
+        assert.equals('feat-aim', aim.group);
+        assert.equals(0, aim.silver);
+        assert.isTrue(parseFeatConfig({ feats: [{ ...aim, rule: 'unknownRule' }] }).feats.length === 0);
+        const t = new FeatTracker();
+        assert.isFalse(t.failedNow(aim));
+        assert.isTrue(t.achievedAtEnd(aim, WON));
+        assert.isFalse(t.achievedAtEnd(aim, LOST));
+        t.observeDeath(true, false);
+        t.observeDeath(false, true);
+        assert.isFalse(t.failedNow(aim));
+        assert.isTrue(t.achievedAtEnd(aim, WON));
+        t.observeDeath(true, true);
+        assert.isTrue(t.failedNow(aim));
+        assert.isFalse(t.achievedAtEnd(aim, WON));
+        t.reset();
+        assert.isFalse(t.failedNow(aim));
+        const base = { encounterKey: 'e1', seasonKey: '1-SPRING', claimedKeys: new Set<string>(), payable: true };
+        assert.equals('achieved', settleFeats([aim], t, WON, base)[0].status);
+        assert.equals('missed', settleFeats([aim], t, LOST, base)[0].status);
+    });
+
+    suite.test('第二目標：每場最多一項，守城戰也會出', () => {
+        const picks = pickFeats(config, { seed: 'x:1-SPRING', battleKind: 'defense', hasSkill: true });
+        assert.equals(1, picks.filter((f) => f.group === 'feat-aim').length);
+    });
+
+    suite.test('第二目標：事件接線只把主將陣亡算破功', () => {
+        const general = {};
+        const ctx = { hud: null, ctrl: { playerGeneralUnitId: 'pg', state: { getGeneral: () => general } } };
+        const director = new BattleFeatsDirector(ctx as never, {} as never);
+        const handlers = new Map<string, (data: unknown) => void>();
+        director.attach((event, handler) => { handlers.set(event, handler); return () => {}; });
+        const inner = director as unknown as { battleOwner: unknown; feats: FeatDef[]; tracker: FeatTracker };
+        inner.battleOwner = general;
+        inner.feats = [defOf('noGeneralLost')];
+        const die = (unitId: string, faction: Faction) => handlers.get(EVENT_NAMES.UnitDied)!({ unitId, faction });
+        die('u1', Faction.Player);
+        die('enemy-general', Faction.Enemy);
+        assert.isFalse(inner.tracker.failedNow(defOf('noGeneralLost')));
+        die('pg', Faction.Player);
+        assert.isTrue(inner.tracker.failedNow(defOf('noGeneralLost')));
     });
 
     return suite;

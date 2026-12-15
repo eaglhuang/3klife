@@ -8,6 +8,7 @@
   "ui.academy.supportform.borrowEmpty": "借りられる友人の武将がいません",
   "ui.academy.supportform.slotEmpty": "空き",
   "ui.academy.supportform.slotBorrowEmpty": "借用なし",
+  "ui.academy.supportform.reason.alreadyInGroup": "すでに編組に入っています",
   "ui.academy.supportform.reason.blocked": "今は借りられません",
   "ui.academy.supportform.confirm": "編成を決定",
   "ui.academy.supportform.close": "戻る",

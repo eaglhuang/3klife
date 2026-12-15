@@ -23,6 +23,7 @@ import * as path from 'path';
 import { CURRENT_SPEC_VERSION } from '../../assets/scripts/ui/core/UISpecTypes';
 import type { UIScreenSpec, UILayoutSpec } from '../../assets/scripts/ui/core/UISpecTypes';
 
+import { readLobbySceneSources } from '../helpers/readLobbySceneSources';
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 
 function readProjectFile(...segments: string[]): string {
@@ -118,7 +119,7 @@ export function createArchitectureGovernanceSuite(): TestSuite {
     // ── GeneralDetail canonical runtime 治理合約 ───────────────────────────
 
     suite.test('GeneralDetail canonical runtime: LobbyScene 只能直接依賴 GeneralDetailComposite', () => {
-        const content = readProjectFile('assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts');
+        const content = readLobbySceneSources();
         assert.contains(content, "import { GeneralDetailComposite } from '../components/GeneralDetailComposite';");
         assert.notContains(content, "GeneralDetailPanel';");
         assert.contains(content, "private _detailPanel: GeneralDetailComposite | null = null;");

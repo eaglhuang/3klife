@@ -1,0 +1,7 @@
+{
+  "ui.academy.achv.panel.title": "學府成就圖鑑",
+  "ui.academy.achv.panel.unlocked": "已解鎖（{0}）",
+  "ui.academy.achv.panel.locked": "還沒到手（{0}）",
+  "ui.academy.achv.panel.progress": "進度 {0} / {1}",
+  "ui.academy.achv.panel.empty": "這裡還空空的，多去讀幾本書吧。"
+}

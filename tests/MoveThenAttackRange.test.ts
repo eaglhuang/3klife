@@ -18,7 +18,7 @@ function createResolver(state: BattleState): BattleCombatResolver {
     });
 }
 
-/** 與 advanceAfterKill 的移動寫法一致：清舊格佔用、搬到新格、佔用新格 */
+/** 與舊版擊殺後前進（已移除）的移動寫法一致：清舊格佔用、搬到新格、佔用新格 */
 function moveUnit(state: BattleState, unit: TroopUnit, lane: number, depth: number): void {
     const from = state.getCell(unit.lane, unit.depth);
     if (from) from.occupantId = null;

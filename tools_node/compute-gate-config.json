@@ -255,6 +255,17 @@
       "description": "玩法與 UI 不得直接改庫存、貨幣、存檔；繞過點數只准減不准增（tools_node/api-bypass-baseline.json，PROG-2-9201）"
     },
     {
+      "id": "server-imports",
+      "label": "伺服器引用圖不碰 cc",
+      "cmd": "node",
+      "args": [
+        "tools_node/check-server-imports.js"
+      ],
+      "priority": 12.6,
+      "failAction": "block",
+      "description": "從 server-cf/src 走訪 import 圖，遇 cc 或 UI 即失敗（doc_spec_1617 §2.1，PROG-2-11664）"
+    },
+    {
       "id": "atm-police",
       "label": "ATM Police Gate",
       "cmd": "node",
@@ -330,6 +341,7 @@
         "dead-code",
         "test-tsc",
         "api-bypass",
+        "server-imports",
         "story-layers",
         "start-scene-refs",
         "untracked-meta"

@@ -8,6 +8,7 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { isTutorialBattle } from '../assets/scripts/shared/BattleEntryParams';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.resolve(__dirname, '..');
 
 export function createTutorialBattleEntrySuite(): TestSuite {
@@ -23,7 +24,7 @@ export function createTutorialBattleEntrySuite(): TestSuite {
     });
 
     suite.test('大廳的開戰參數帶上 tutorial 旗標', () => {
-        const source = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const source = readLobbySceneSources();
         assert.isTrue(source.includes('tutorial: isTutorialBattle(services().session.clearedStageIds)'), 'LobbyScene 沒有帶 tutorial 旗標');
     });
 

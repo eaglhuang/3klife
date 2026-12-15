@@ -6,7 +6,7 @@ import { services } from '../../core/managers/ServiceLoader';
 /**
  * 主將沒有 Spine 素材（或素材載不起來）時的 2D 後備外觀：立繪站牌。
  * 原因：沒有 Spine 的武將（孫策、甘寧等）原本退回「藍色通用棋子」，玩家看不出主將是誰（issue #2238）。
- * 圖片順序：Q 版戰鬥圖 → 標準立繪 → 頭像；全部載不到才由呼叫端保留 3D 棋子。
+ * 圖片順序：Q 版戰鬥圖 → 標準立繪 → 頭像；全部載不到才由呼叫端改用 Q 版替身。
  * Unity 對照：Spine/Animator 缺資源時，改在同位置掛一張 SpriteRenderer 站牌。
  */
 export function standeeArtCandidates(generalId: string): string[] {
@@ -18,14 +18,6 @@ export function needsStandeeFallback(spinePath: string | null | undefined, spine
   return !spinePath || spineFailed(spinePath);
 }
 
-/**
- * 是否要載隱藏的 3D 主將模型（PROG-2-10154）：它的貼圖約 190MB，只在 Spine 沒有或確定載不起來時才當最後後備。
- * 主將板上棋子另有立繪站牌可退；場邊主將沒有站牌，所以 Spine 失敗時直接退 3D。
- */
-export function shouldLoadHeroModel(spinePath: string | null | undefined, spineFailed: (path: string) => boolean): boolean {
-  return needsStandeeFallback(spinePath, spineFailed);
-}
-
 /** 站牌顯示高度（畫面像素）：與 Spine 主將的標籤到腳底距離（230）一致，兩種外觀站位大小不跳。 */
 export const STANDEE_HEIGHT_PX = 230;
 
@@ -33,7 +25,7 @@ interface StandeeEntry {
   generalId: string;
   node: Node | null;
   loading: boolean;
-  /** 已確定所有候選圖都載不到；不再重試，讓呼叫端保留 3D 棋子。 */
+  /** 已確定所有候選圖都載不到；不再重試，讓呼叫端改用 Q 版替身。 */
   failed: boolean;
 }
 
@@ -60,7 +52,7 @@ export class GeneralPortraitStandee {
 
   public has(id: string): boolean { return this.entries.has(id); }
 
-  /** 這個站牌位的所有候選圖都載不到（呼叫端改退 3D 模型或剪影）。 */
+  /** 這個站牌位的所有候選圖都載不到（呼叫端改用 Q 版替身或剪影）。 */
   public hasFailed(id: string): boolean { return this.entries.get(id)?.failed === true; }
 
   public remove(id: string): void {

@@ -69,6 +69,8 @@ export interface IAcademyTrainFx {
     bondChanges: IAcademyTrainBondChange[];
     /** 觸發「重大共鳴」打斷點 */
     resonance: boolean;
+    /** 頓悟：觸發時帶額外增益與台詞序號（畫面挑句用）；未觸發或沒開頓悟缺值 */
+    breakthrough?: { extraGain: number; lineIndex: number };
 }
 
 /** 本回合五個屬性課程卡（順序同 ACADEMY_STAT_KEYS）；同一快照永遠得到同一結果 */

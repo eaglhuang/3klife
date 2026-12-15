@@ -1,0 +1,670 @@
+/**
+ * WorldMapPanel — 天下大地圖全螢幕疊層（第一期）。
+ *
+ * - 底圖 hall-map/han13-terrain.png；州色用 han13-mask.png（灰階值 1..13＝han13-provinces.json 的州順序）
+ *   在 320×240 的 canvas 上換成半透明勢力色疊層，只產生一張小貼圖（記憶體預算）。
+ * - 縮放（滾輪／雙指）、拖曳平移；點城出資訊卡（名稱、持有者、州）。
+ * - 城標與持有者旗：WorldMapCityLayer；事件動畫：WorldMapAnimLayer（army／duel／flag）。
+ * - hidden 時 node.active=false，動畫整批停止並還回池。
+ * - 座標：地圖內容固定 1280×960（同 han13 投影），整體依視窗比例 fit 縮放，再乘使用者 zoom。
+ *
+ * 入口：WorldMapPanel.ensure(父節點) 取得或建立；show()／hide()；play(job) 播動畫。
+ * QA：模組載入時註冊 __worldMapQa（7456 console）；見 anim/WorldMapQaHook.ts。
+ */
+import {
+    Color,
+    Component,
+    EventMouse,
+    EventTouch,
+    Graphics,
+    ImageAsset,
+    Label,
+    Node,
+    Sprite,
+    SpriteFrame,
+    Texture2D,
+    UITransform,
+    Vec2,
+    Vec3,
+    Widget,
+    _decorator,
+    find,
+    resources,
+} from 'cc';
+import provincesJson from '../../../resources/data/hall-map/han13-provinces.json';
+import type { CityCapture } from '../../core/world/SeasonShowCityCapture';
+import { WorldMapAnimLayer } from './WorldMapAnimLayer';
+import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
+import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
+import { getMapTextureProvider } from './MapTextureProvider';
+import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
+import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
+import type { DisasterJob } from './anim/WorldDisasterPlayback';
+import { tr } from './anim/WorldMapI18n';
+import { cityName } from './anim/WorldMapCityNames';
+import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
+import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
+import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
+import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
+import { WorldMapEntry } from './WorldMapEntry';
+import { buildShowScript, resolveMaxGroups, type ShowScriptInput } from '../../core/world/SeasonShowStage';
+
+const { ccclass } = _decorator;
+
+const PANEL_NAME = 'WorldMapPanel';
+/** 底圖 key（resources 路徑，不含 /spriteFrame）；經 MapTextureProvider 取用，離開畫面歸還。 */
+const TERRAIN_KEY = 'data/hall-map/han13-terrain';
+const MAP_W = 1280;
+const MAP_H = 960;
+const OVERLAY_W = 640;
+const OVERLAY_H = 480;
+/** 州色底色（半透明）、州界線、區塊外緣線的透明度；州往外長的像素（約 24 地圖像素） */
+const OVERLAY_FILL_ALPHA = 92;
+const OVERLAY_BORDER_ALPHA = 150;
+const OVERLAY_EDGE_ALPHA = 70;
+const OVERLAY_GROW_PX = 12;
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 4;
+const WHEEL_STEP = 1.15;
+const CLICK_SLOP_PX = 12;
+const PICK_RADIUS_PX = 26;
+const CARD_W = 300;
+const CARD_H = 104;
+/** 資訊卡易主紀錄每行高度（最多 3 行；有紀錄才加高卡片） */
+const CARD_HIST_LINE_H = 18;
+const CARD_HIST_FONT = 14;
+const CLOSE_W = 96;
+const SHOW_BTN_W = 120;
+const CLOSE_H = 38;
+
+const PROVINCES: readonly { id: string; name: string }[] = (provincesJson as { provinces: { id: string; name: string }[] }).provinces;
+
+function hexRgb(hex: string): { r: number; g: number; b: number } | null {
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function child(parent: Node, name: string, w = 0, h = 0): Node {
+    const n = new Node(name);
+    n.layer = parent.layer;
+    const ui = n.addComponent(UITransform);
+    ui.setContentSize(w, h);
+    parent.addChild(n);
+    return n;
+}
+
+@ccclass('WorldMapPanel')
+export class WorldMapPanel extends Component implements WorldMapQaTarget {
+    private _content: Node | null = null;
+    private _bg: Graphics | null = null;
+    private _terrain: Sprite | null = null;
+    private _overlay: Sprite | null = null;
+    private _overlayTex: Texture2D | null = null;
+    private _cities: WorldMapCityLayer | null = null;
+    private _frontier: FrontierSilhouetteLayer | null = null;
+    private _anim: WorldMapAnimLayer | null = null;
+    private _card: Node | null = null;
+    private _cardName: Label | null = null;
+    private _cardOwner: Label | null = null;
+    private _cardProv: Label | null = null;
+    private _cardHist: Label | null = null;
+    private _cardBg: Graphics | null = null;
+    private _cardH = CARD_H;
+    /** 城 id → 近 3 季易主行（WorldMapEntry 組好文字送進來） */
+    private _history = new Map<string, readonly string[]>();
+    private _title: Label | null = null;
+    private _closeBtn: Node | null = null;
+    private _showBtn: Node | null = null;
+    /** 結算端可換成真實季末資料；沒設就用範例資料演一輪（PROG-2-12261）。 */
+    public onSeasonShowRequest: (() => void) | null = null;
+    /** 季末演出播到城池易主時的預設處理（由 WorldMapEntry 接逐城歸屬；PROG-2-12263） */
+    public onCityCaptured: ((capture: CityCapture) => void) | null = null;
+
+    private _owners = new Map<string, CityOwnerMark>();
+    private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
+    private _mask: ImageAsset | null = null;
+    /** 擴張後的每像素州序（遮罩載入後算一次，換州色只重上色） */
+    private _labels: Uint8Array | null = null;
+    private _assetsRequested = false;
+    private _terrainHeld = false;
+    private _terrainToken = 0;
+
+    private _zoom = 1;
+    private _fit = 1;
+    private _panX = 0;
+    private _panY = 0;
+    private readonly _pointers = new Map<number, Vec2>();
+    private _pinchDist = 0;
+    private _moved = 0;
+    private _lastW = -1;
+    private _lastH = -1;
+    private _selected: WorldCity | null = null;
+    private _geo: WorldGeo | null = null;
+    private _show: SeasonShowLayer | null = null;
+
+    /** 取得或建立面板（掛在父節點底下，全螢幕）。 */
+    public static ensure(parent: Node): WorldMapPanel {
+        const old = parent.getChildByName(PANEL_NAME);
+        if (old) {
+            const comp = old.getComponent(WorldMapPanel);
+            if (comp) return comp;
+        }
+        const node = new Node(PANEL_NAME);
+        node.layer = parent.layer;
+        node.addComponent(UITransform);
+        const w = node.addComponent(Widget);
+        w.isAlignTop = true;
+        w.isAlignBottom = true;
+        w.isAlignLeft = true;
+        w.isAlignRight = true;
+        w.top = 0;
+        w.bottom = 0;
+        w.left = 0;
+        w.right = 0;
+        parent.addChild(node);
+        node.active = false;
+        return node.addComponent(WorldMapPanel);
+    }
+
+    get isOpen(): boolean {
+        return this.node.active;
+    }
+
+    protected onLoad(): void {
+        const root = this.node;
+        // 底色（全螢幕暗色）
+        const bgNode = child(root, 'bg', 0, 0);
+        this._bg = bgNode.addComponent(Graphics);
+        // 地圖內容（錨點置中，固定 1280×960）
+        this._content = child(root, 'map', MAP_W, MAP_H);
+        const terrainNode = child(this._content, 'terrain', MAP_W, MAP_H);
+        this._terrain = terrainNode.addComponent(Sprite);
+        const overlayNode = child(this._content, 'province_tint', MAP_W, MAP_H);
+        this._overlay = overlayNode.addComponent(Sprite);
+        this._cities = new WorldMapCityLayer(this._content);
+        this._cities.setMapSize(MAP_W, MAP_H);
+        this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
+        this._frontier.setMapSize(MAP_W, MAP_H);
+        const animHost = child(this._content, 'anim', MAP_W, MAP_H);
+        this._anim = new WorldMapAnimLayer(animHost);
+        this._anim.setMapSize(MAP_W, MAP_H);
+
+        // 城資訊卡（掛在面板上，不跟著縮放）
+        this._card = child(root, 'city_card', CARD_W, CARD_H);
+        this._cardBg = this._card.addComponent(Graphics);
+        this._cardName = this._labelChild(this._card, 'name', 20, 0, CARD_H / 2 - 22);
+        this._cardOwner = this._labelChild(this._card, 'owner', 15, 0, 4);
+        this._cardProv = this._labelChild(this._card, 'prov', 15, 0, -26);
+        this._cardHist = this._labelChild(this._card, 'history', CARD_HIST_FONT, 0, 0);
+        this._cardHist.lineHeight = CARD_HIST_LINE_H;
+        this._cardHist.color = new Color(236, 214, 170, 255);
+        this._layoutCard(0);
+        this._card.active = false;
+
+        // 標題與關閉鈕
+        this._title = this._labelChild(root, 'title', 26, 0, 0);
+        this._title.string = tr('world.map.title', '天下大地圖');
+        this._closeBtn = child(root, 'close', CLOSE_W, CLOSE_H);
+        const closeBg = this._closeBtn.addComponent(Graphics);
+        closeBg.fillColor = new Color(70, 52, 36, 240);
+        closeBg.strokeColor = new Color(214, 188, 128, 255);
+        closeBg.lineWidth = 2;
+        closeBg.roundRect(-CLOSE_W / 2, -CLOSE_H / 2, CLOSE_W, CLOSE_H, 8);
+        closeBg.fill();
+        closeBg.stroke();
+        const closeLabel = this._labelChild(this._closeBtn, 'label', 18, 0, 0);
+        closeLabel.string = tr('world.map.close', '關閉');
+        closeLabel.color = new Color(255, 240, 210, 255);
+        this._closeBtn.on(Node.EventType.TOUCH_END, () => {
+            this.hide();
+        });
+        // 「季末演出」鈕：放在關閉鈕左側（相對關閉鈕定位，見 _layout）
+        this._showBtn = child(root, 'seasonShowBtn', SHOW_BTN_W, CLOSE_H);
+        const showBg = this._showBtn.addComponent(Graphics);
+        showBg.fillColor = new Color(70, 52, 36, 240);
+        showBg.strokeColor = new Color(214, 188, 128, 255);
+        showBg.lineWidth = 2;
+        showBg.roundRect(-SHOW_BTN_W / 2, -CLOSE_H / 2, SHOW_BTN_W, CLOSE_H, 8);
+        showBg.fill();
+        showBg.stroke();
+        const showLabel = this._labelChild(this._showBtn, 'label', 18, 0, 0);
+        showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+        showLabel.color = new Color(255, 240, 210, 255);
+        this._showBtn.on(Node.EventType.TOUCH_END, () => {
+            if (this.onSeasonShowRequest) this.onSeasonShowRequest();
+            else runSeasonShowDemo(this);
+        });
+
+        root.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
+        root.on(Node.EventType.TOUCH_MOVE, this._onTouchMove, this);
+        root.on(Node.EventType.TOUCH_END, this._onTouchEnd, this);
+        root.on(Node.EventType.TOUCH_CANCEL, this._onTouchEnd, this);
+        root.on(Node.EventType.MOUSE_WHEEL, this._onWheel, this);
+    }
+
+    protected onDestroy(): void {
+        this._show?.dispose();
+        this._show = null;
+        this._releaseTerrain();
+        this._overlayTex?.destroy();
+        this._overlayTex = null;
+    }
+
+    protected lateUpdate(): void {
+        const ui = this.node.getComponent(UITransform);
+        if (!ui || !this.node.active) return;
+        this._keepOnTop();
+        if (ui.width === this._lastW && ui.height === this._lastH) return;
+        this._lastW = ui.width;
+        this._lastH = ui.height;
+        this._relayout();
+    }
+
+    /** 大廳其他浮層（今日三事、君主互動等）會自己抬到最上層；開著時保持在它們上面、提示條下面。 */
+    private _keepOnTop(): void {
+        const parent = this.node.parent;
+        if (!parent) return;
+        const toast = parent.getChildByName('ToastContainer');
+        const top = parent.children.length - (toast && toast !== this.node ? 2 : 1);
+        if (top >= 0 && this.node.getSiblingIndex() !== top) this.node.setSiblingIndex(top);
+    }
+
+    /** 開啟面板；第一次開啟時載入底圖與遮罩。 */
+    public show(): void {
+        this.node.active = true;
+        this._pointers.clear();
+        this._lastW = -1;
+        this._requestAssets();
+        this._relayout();
+    }
+
+    /** 關閉面板；動畫整批停止並還回池。 */
+    public hide(): void {
+        this._show?.stop();
+        this._releaseTerrain();
+        this._anim?.clear();
+        this._hideCard();
+        this.node.active = false;
+    }
+
+    /** 設定邊疆部族邊緣剪影（rawFrontier 為 world-geo.v1.json 的 frontier 段；需先 setGeo 才有投影）。 */
+    public setFrontier(rawFrontier: unknown, geo: WorldGeo): void {
+        this._frontier?.setFrontier(parseFrontier(rawFrontier), (lon, lat) => geo.project(lon, lat));
+    }
+
+    /** 某部族剪影位置（0..1），供組邊疆事件動畫的路徑起點。 */
+    public frontierPoint(tribeId: string): MapPt | null {
+        return this._frontier?.silhouetteOf(tribeId) ?? null;
+    }
+
+    /** 換地理資料（城的位置與名稱）。 */
+    public setGeo(geo: WorldGeo | null): void {
+        this._geo = geo;
+        this._cities?.setGeo(geo);
+        this._cities?.setDetail(this._zoom);
+    }
+
+    /**
+     * 換勢力色：provinceColors 為州 id → 色（州色疊層）；cityOwners 為城 id → 旗色與名稱。
+     * 未給的州或城維持無色。
+     */
+    public setOwnership(opts: { provinceColors?: Record<string, string>; cityOwners?: Record<string, CityOwnerMark> }): void {
+        if (opts.provinceColors) {
+            this._provinceColors = PROVINCES.map((p) => opts.provinceColors?.[p.id] ?? null);
+            this._rebuildOverlay();
+        }
+        if (opts.cityOwners) {
+            this._owners = new Map(Object.entries(opts.cityOwners));
+            this._cities?.setOwners(this._owners);
+        }
+    }
+
+    /** 送入一件事件動畫（QA 掛鉤與正式事件共用）。 */
+    public play(job: AnimJob | DisasterJob): boolean {
+        // 面板關著時不自動打開（事件在背景發生時不該跳出大地圖）
+        if (!this.node.active) return false;
+        return this._anim?.play(job) ?? false;
+    }
+
+    /** 每幀由 update 驅動（動畫層內部 30 FPS 節流）。 */
+    protected update(dt: number): void {
+        if (!this.node.active) return;
+        this._anim?.update(dt);
+        this._show?.update(dt);
+    }
+
+    private _labelChild(parent: Node, name: string, size: number, x: number, y: number): Label {
+        const n = new Node(name);
+        n.layer = parent.layer;
+        const label = n.addComponent(Label);
+        label.fontSize = size;
+        label.lineHeight = size + 4;
+        label.color = new Color(255, 244, 220, 255);
+        n.setPosition(x, y, 0);
+        parent.addChild(n);
+        return label;
+    }
+
+    /** 底圖每次開面板都經 provider 取用，關閉時歸還（卸載與 LRU 由 provider 負責）。 */
+    private _requestTerrain(): void {
+        if (this._terrainHeld) return;
+        const token = ++this._terrainToken;
+        void getMapTextureProvider()
+            .acquire(TERRAIN_KEY)
+            .then((sf) => {
+                if (!sf) return;
+                if (token !== this._terrainToken || !this._terrain || !this._terrain.isValid) {
+                    getMapTextureProvider().release(TERRAIN_KEY);
+                    return;
+                }
+                this._terrain.spriteFrame = sf;
+                this._terrainHeld = true;
+            });
+    }
+
+    private _releaseTerrain(): void {
+        this._terrainToken++;
+        if (!this._terrainHeld) return;
+        this._terrainHeld = false;
+        if (this._terrain && this._terrain.isValid) this._terrain.spriteFrame = null;
+        getMapTextureProvider().release(TERRAIN_KEY);
+    }
+
+    private _requestAssets(): void {
+        this._requestTerrain();
+        if (this._assetsRequested) return;
+        this._assetsRequested = true;
+        resources.load('data/hall-map/han13-mask', ImageAsset, (err, img) => {
+            if (err || !img) return;
+            this._mask = img;
+            this._rebuildOverlay();
+        });
+    }
+
+    /** 把遮罩縮到 640×480（最近鄰）、各州往外長一圈後，依州色填半透明並描州界線，成一張 RGBA 貼圖。 */
+    private _rebuildOverlay(): void {
+        const img = this._mask;
+        if (!img || !this._overlay || typeof document === 'undefined') return;
+        if (!this._labels) {
+            const cv = document.createElement('canvas');
+            cv.width = OVERLAY_W;
+            cv.height = OVERLAY_H;
+            const ctx2d = cv.getContext('2d');
+            if (!ctx2d) return;
+            ctx2d.imageSmoothingEnabled = false;
+            ctx2d.drawImage(img.data as unknown as CanvasImageSource, 0, 0, OVERLAY_W, OVERLAY_H);
+            const src = ctx2d.getImageData(0, 0, OVERLAY_W, OVERLAY_H).data;
+            const raw = new Uint8Array(OVERLAY_W * OVERLAY_H);
+            for (let i = 0; i < raw.length; i++) {
+                const v = src[i * 4];
+                raw[i] = v >= 1 && v <= PROVINCES.length ? v : 0;
+            }
+            this._labels = growLabels(raw, OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
+        }
+        const neutral = hexRgb(NEUTRAL_OWNER_HEX);
+        // 沒有持有者的州用中立色，13 州都有底色
+        const rgbs = this._provinceColors.map((c) => (c ? hexRgb(c) : neutral));
+        const out = paintOverlay(this._labels, OVERLAY_W, OVERLAY_H, rgbs, OVERLAY_FILL_ALPHA, OVERLAY_BORDER_ALPHA, OVERLAY_EDGE_ALPHA);
+        const tex = new Texture2D();
+        tex.reset({ width: OVERLAY_W, height: OVERLAY_H, format: Texture2D.PixelFormat.RGBA8888 });
+        tex.uploadData(out);
+        const sf = new SpriteFrame();
+        sf.texture = tex;
+        const old = this._overlayTex;
+        this._overlayTex = tex;
+        this._overlay.spriteFrame = sf;
+        old?.destroy();
+    }
+
+    private _relayout(): void {
+        const ui = this.node.getComponent(UITransform);
+        if (!ui || !this._content || !this._bg) return;
+        const W = ui.width;
+        const H = ui.height;
+        this._bg.clear();
+        this._bg.fillColor = new Color(18, 14, 10, 236);
+        this._bg.rect(-W / 2, -H / 2, W, H);
+        this._bg.fill();
+        // 留出標題與關閉鈕的空間：地圖以寬高兩方取小，乘 0.94／0.84
+        this._fit = Math.min((W * 0.94) / MAP_W, (H * 0.84) / MAP_H);
+        if (!(this._fit > 0)) this._fit = 1;
+        this._clampPan(W, H);
+        this._applyTransform();
+        if (this._title) this._title.node.setPosition(0, H / 2 - 30, 0);
+        this._closeBtn?.setPosition(W / 2 - CLOSE_W / 2 - 18, H / 2 - CLOSE_H / 2 - 14, 0);
+        this._showBtn?.setPosition(W / 2 - CLOSE_W - 18 - 10 - SHOW_BTN_W / 2, H / 2 - CLOSE_H / 2 - 14, 0);
+        this._card?.setPosition(-W / 2 + CARD_W / 2 + 18, -H / 2 + this._cardH / 2 + 18, 0);
+    }
+
+    private _applyTransform(): void {
+        if (!this._content) return;
+        const s = this._fit * this._zoom;
+        this._content.setScale(s, s, 1);
+        this._content.setPosition(this._panX, this._panY, 0);
+        this._cities?.setDetail(this._zoom);
+    }
+
+    private _clampPan(W: number, H: number): void {
+        const s = this._fit * this._zoom;
+        const maxX = Math.max(0, (MAP_W * s - W) / 2);
+        const maxY = Math.max(0, (MAP_H * s - H) / 2);
+        this._panX = Math.max(-maxX, Math.min(maxX, this._panX));
+        this._panY = Math.max(-maxY, Math.min(maxY, this._panY));
+    }
+
+    private _setZoom(z: number): void {
+        this._zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+        const ui = this.node.getComponent(UITransform);
+        if (ui) this._clampPan(ui.width, ui.height);
+        this._applyTransform();
+    }
+
+    private _onTouchStart(e: EventTouch): void {
+        const id = e.getID();
+        const loc = e.getUILocation();
+        this._pointers.set(id, new Vec2(loc.x, loc.y));
+        if (this._pointers.size === 1) this._moved = 0;
+        if (this._pointers.size === 2) this._pinchDist = this._pointerDist();
+    }
+
+    private _onTouchMove(e: EventTouch): void {
+        const id = e.getID();
+        const prev = this._pointers.get(id);
+        if (!prev) return;
+        const loc = e.getUILocation();
+        const cur = new Vec2(loc.x, loc.y);
+        this._pointers.set(id, cur);
+        const ui = this.node.getComponent(UITransform);
+        if (!ui) return;
+        if (this._pointers.size === 1) {
+            const dx = cur.x - prev.x;
+            const dy = cur.y - prev.y;
+            this._moved += Math.abs(dx) + Math.abs(dy);
+            this._panX += dx;
+            this._panY += dy;
+            this._clampPan(ui.width, ui.height);
+            this._applyTransform();
+        } else if (this._pointers.size === 2) {
+            const d = this._pointerDist();
+            if (this._pinchDist > 0 && d > 0) this._setZoom(this._zoom * (d / this._pinchDist));
+            this._pinchDist = d;
+            this._moved += CLICK_SLOP_PX + 1;
+        }
+    }
+
+    private _onTouchEnd(e: EventTouch): void {
+        const id = e.getID();
+        const wasSingle = this._pointers.size === 1 && this._pointers.has(id);
+        const loc = e.getUILocation();
+        this._pointers.delete(id);
+        if (!wasSingle || this._moved > CLICK_SLOP_PX) return;
+        // e.target 不是面板本身代表點到了卡片或按鈕，不當作點地圖
+        if (e.target !== this.node) return;
+        this._show?.onBlankTap();
+        this._pickAt(loc.x, loc.y);
+    }
+
+    private _onWheel(e: EventMouse): void {
+        const dy = e.getScrollY();
+        if (dy === 0) return;
+        this._setZoom(dy > 0 ? this._zoom / WHEEL_STEP : this._zoom * WHEEL_STEP);
+    }
+
+    private _pointerDist(): number {
+        const pts = Array.from(this._pointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+
+    private _pickAt(uiX: number, uiY: number): void {
+        const ui = this._content?.getComponent(UITransform);
+        if (!ui || !this._cities) return;
+        const local = ui.convertToNodeSpaceAR(new Vec3(uiX, uiY, 0));
+        const scale = this._fit * this._zoom;
+        const city = this._cities.nearestCity(local.x, local.y, PICK_RADIUS_PX / scale);
+        if (!city) {
+            this._hideCard();
+            return;
+        }
+        this._showCard(city);
+    }
+
+    private _showCard(city: WorldCity): void {
+        if (!this._card || !this._cardName || !this._cardOwner || !this._cardProv) return;
+        this._selected = city;
+        const owner = this._owners.get(city.id);
+        const prov = PROVINCES.find((p) => p.id === city.province);
+        this._cardName.string = cityName(city);
+        // 持有者有色但沒帶名字（本期只有州色）時寫「有主」，不可誤寫成無主
+        const ownerText = owner ? (owner.name ?? tr('world.map.owner.some', '有主')) : tr('world.map.owner.none', '無主');
+        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${ownerText}`;
+        this._cardProv.string = `${tr('world.map.card.province', '州')}：${prov ? tr(`world.province.${prov.id}`, prov.name) : city.province}`;
+        const lines = this._history.get(city.id) ?? [];
+        if (this._cardHist) this._cardHist.string = lines.join('\n');
+        this._layoutCard(lines.length);
+        this._card.active = true;
+    }
+
+    /** 依易主紀錄行數重畫卡片底並重排文字（沒有紀錄時維持原高度，不留空段落）。 */
+    private _layoutCard(histLines: number): void {
+        if (!this._card || !this._cardBg) return;
+        const h = histLines > 0 ? CARD_H + histLines * CARD_HIST_LINE_H + 8 : CARD_H;
+        this._cardH = h;
+        const ui = this._card.getComponent(UITransform);
+        if (ui) ui.setContentSize(CARD_W, h);
+        const g = this._cardBg;
+        g.clear();
+        g.fillColor = new Color(40, 30, 22, 232);
+        g.strokeColor = new Color(214, 188, 128, 255);
+        g.lineWidth = 2;
+        g.roundRect(-CARD_W / 2, -h / 2, CARD_W, h, 10);
+        g.fill();
+        g.stroke();
+        this._cardName?.node.setPosition(0, h / 2 - 22, 0);
+        this._cardOwner?.node.setPosition(0, h / 2 - 48, 0);
+        this._cardProv?.node.setPosition(0, h / 2 - 78, 0);
+        if (this._cardHist) {
+            this._cardHist.node.active = histLines > 0;
+            this._cardHist.node.setPosition(0, -h / 2 + (histLines * CARD_HIST_LINE_H) / 2 + 8, 0);
+        }
+        // 卡片底邊固定在左下角，加高時往上長
+        const parentUi = this.node.getComponent(UITransform);
+        if (parentUi) this._card.setPosition(-parentUi.width / 2 + CARD_W / 2 + 18, -parentUi.height / 2 + h / 2 + 18, 0);
+    }
+
+    /**
+     * 資訊卡的近 3 季易主紀錄（城 id → 已組好的文字行，新的在前）；沒給或空陣列的城不顯示該段。
+     * 卡片正開著時立即更新。
+     */
+    public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {
+        this._history = new Map(Object.entries(lines));
+        if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
+    private _hideCard(): void {
+        this._selected = null;
+        if (this._card) this._card.active = false;
+    }
+
+    /**
+     * 開啟季末天下演出（PROG-2-12240）：打開面板、地圖回到全圖，依腳本演七段。
+     * 腳本由 buildShowScript 產生（吃 SeasonShowPlanner／Headlines／Rumor 的輸出）；由 WorldMapEntry.openSeasonShow 呼叫。
+     */
+    public openSeasonShow(input: ShowScriptInput, extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'>): SeasonShowLayer | null {
+        const script = buildShowScript(input);
+        if (!script.plan.enabled) return null;
+        if (!this.node.active) this.show();
+        if (!this._content) return null;
+        const maxGroups = resolveMaxGroups(input.tuning, input.deviceTier);
+        if (!this._show) {
+            this._show = new SeasonShowLayer({
+                root: this.node,
+                content: this._content,
+                mapW: MAP_W,
+                mapH: MAP_H,
+                geo: () => this._geo,
+                mapScale: () => this._fit * this._zoom,
+                resetView: () => this.resetView(),
+            }, maxGroups);
+        }
+        this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
+        return this._show;
+    }
+
+    /** 季末演出圖層（QA 與測試用）。 */
+    get seasonShow(): SeasonShowLayer | null {
+        return this._show;
+    }
+
+    /** 地圖回到全圖（不縮放、不平移）。 */
+    public resetView(): void {
+        this._zoom = 1;
+        this._panX = 0;
+        this._panY = 0;
+        this._applyTransform();
+    }
+
+    // --- QA 掛鉤（WorldMapQaTarget） ---
+    public open(): void {
+        this.show();
+    }
+
+    public close(): void {
+        this.hide();
+    }
+
+    /** 開面板時 Canvas 上不存在就建立（QA 用）。 */
+    public static mountOnCanvas(): WorldMapPanel | null {
+        const canvas = find('Canvas');
+        return canvas ? WorldMapPanel.ensure(canvas) : null;
+    }
+
+    /** 目前選到的城（測試與 QA 用）。 */
+    get selectedCityId(): string | null {
+        return this._selected?.id ?? null;
+    }
+
+    get animRunning(): number {
+        return this._anim?.runningCount ?? 0;
+    }
+}
+
+/** 模組載入時註冊 QA 掛鉤（7456 console：__worldMapQa.open()／play(job)）。 */
+installWorldMapQaHook(() => WorldMapPanel.mountOnCanvas());
+
+/** ?seasonShowDemo=1 時自動演一輪季末天下演出（7456 驗收）。 */
+/**
+ * 示範入口經由 WorldMapEntry.open() 開面板，才會接上 onCityCaptured（易主換色與紀錄）。
+ * 只掛裸面板時，演出播到失城就沒人接，易主卡永遠沒紀錄（PROG-2-12283）。
+ */
+installSeasonShowDemoHook(() => {
+    const canvas = find('Canvas');
+    if (!canvas) return null;
+    const entry = new WorldMapEntry(canvas);
+    const panel = entry.open();
+    // 示範沒有大廳勢力圖：許昌原屬曹魏，失城改劉備才有「魏→蜀」（PROG-2-12285）
+    if (panel) entry.seedCityOwner('xuchang', 'wei');
+    return panel;
+});

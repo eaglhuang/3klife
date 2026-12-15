@@ -11,7 +11,7 @@
  * - 名望先存在學府 payload，未與家族名望帳本串接。
  * Unity 對照：像掛在訓練引擎上的 Strategy 物件，狀態序列化在 gimmickStatePayload。
  */
-import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId } from './AcademyTypes';
+import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId, academyChronicleDescKey, academyChronicleTitleKey } from './AcademyTypes';
 import type { AcademyStateSnapshot, AcademyStatKey, AcademyTrainResult, IAcademyGimmickHandler, IDeterministicRng } from './AcademyTypes';
 import { addAcademyStatCapped } from './AcademyTrainingEngine';
 import {
@@ -99,13 +99,21 @@ export const LUOYANG_GIMMICK: IAcademyGimmickHandler = {
             const r = promoteLuoyang(p);
             if (!r.success) throw new Error('注疏進度或引薦信不足');
             Object.assign(p, r.state);
-            state.chronicles.push({ turn: state.currentTurn, title: '官聲晉升', description: `晉升為${r.newRank}品`, highlightScore: r.newRank <= 3 ? 3 : 2 });
+            state.chronicles.push({
+                turn: state.currentTurn, kind: 'LUOYANG_PROMOTE', title: academyChronicleTitleKey('LUOYANG_PROMOTE'),
+                description: academyChronicleDescKey('ly_promote'), descArgs: [r.newRank], highlightScore: r.newRank <= 3 ? 3 : 2,
+            });
         } else if (option === 'SHORTCUT') {
             addAcademyStatCapped(state.stats, 'pol', LUOYANG_GIMMICK_TUNING.shortcutPol);
             p.shortcutCount += 1;
             const r = rollLuoyangImpeachment(p, rng, String(p.shortcutCount));
             Object.assign(p, r.state);
-            if (r.impeached) state.chronicles.push({ turn: state.currentTurn, title: '士林清議', description: '急功近利遭彈劾，官聲降等', highlightScore: 1 });
+            if (r.impeached) {
+                state.chronicles.push({
+                    turn: state.currentTurn, kind: 'LUOYANG_IMPEACH', title: academyChronicleTitleKey('LUOYANG_IMPEACH'),
+                    description: academyChronicleDescKey('ly_impeach'), highlightScore: 1,
+                });
+            }
         } else {
             throw new Error(`洛陽太學不認得的互動：${option}`);
         }

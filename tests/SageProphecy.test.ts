@@ -18,6 +18,7 @@ import { PlayerSaveService, validatePlayerSaveSnapshot } from '../assets/scripts
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { ORACLE_CONFLICT_TEXT, SageOracleController } from '../assets/scripts/ui/core/SageOracleController';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -265,7 +266,7 @@ export function createSageProphecySuite(): TestSuite {
     });
 
     suite.test('LobbyScene 接線：預言按鈕綁定、結緣畫面帶入父母、傳入 breeding', () => {
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("buttonId: 'btnPredict'"));
         assert.isTrue(lobby.includes('this._oracle.open(preferredTargetId, couple)'));
         assert.isTrue(/new SageOracleController\(\{[\s\S]*?breeding: services\(\)\.breeding/.test(lobby));

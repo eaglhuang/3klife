@@ -12,6 +12,8 @@
  *
  * Unity 對照：像一張查表 ScriptableObject（禮物權重表），收禮者與作品各給一組欄位，算一次增量即可。
  */
+import { resolveGiftTaste } from '../life/GeneralPrefsWire';
+import type { GeneralPrefsTable } from '../life/GeneralPrefs';
 import worksData from '../../../resources/data/life-skill-works.json';
 import lifeProfileData from '../../../resources/data/life-profile.json';
 import lifeSkillsProfileData from '../../../resources/data/life-skills-profile.json';
@@ -69,13 +71,14 @@ export function giftQualityIndex(quality: string): number {
 }
 
 /** 收禮者口味：likes／dislikes 讀 life-profile.json，hobby 讀 life-skills-profile.json（作品任一製作技能為愛好即 true）。 */
-export function giftTasteOf(generalId: string, makerSkillIds: readonly string[]): GiftReceiverTaste {
+export function giftTasteOf(generalId: string, makerSkillIds: readonly string[], prefs?: GeneralPrefsTable | null): GiftReceiverTaste {
     // life-profile 用生活層 id（zhang_fei），正式名冊 id 是 zhang-fei；life-skills-profile 用正式 id
     const profile = (lifeProfileData as unknown as { generals: Record<string, { likes?: string[]; dislikes?: string[] }> }).generals[generalId.replace(/-/g, '_')];
     const hobbies = (lifeSkillsProfileData as unknown as { generals: Record<string, { hobby?: string[] }> }).generals[generalId]?.hobby ?? [];
+    const taste = resolveGiftTaste(prefs, generalId, { likes: profile?.likes ?? [], dislikes: profile?.dislikes ?? [] });
     return {
-        likes: profile?.likes ?? [],
-        dislikes: profile?.dislikes ?? [],
+        likes: taste.likes,
+        dislikes: taste.dislikes,
         hobby: makerSkillIds.some((s) => hobbies.includes(s)),
     };
 }

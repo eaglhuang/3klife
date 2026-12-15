@@ -32,10 +32,12 @@ export interface AcademyQuickLearnRules {
     sharpThreshold: number;
     /** 提示級數達此值以上的學會才計點 */
     requireHintLevelAtLeast: number;
+    /** 各等級買戰法學費折扣（百分比）；缺值視為 0 */
+    tuitionDiscountPct?: Partial<Record<AcademyQuickLearnTier, number>>;
 }
 
 /** 速學門檻與計數規則，來自 academy-quicklearn-config.json。 */
-export const ACADEMY_QUICKLEARN_RULES: AcademyQuickLearnRules = quickLearnJson;
+export const ACADEMY_QUICKLEARN_RULES: AcademyQuickLearnRules = quickLearnJson as AcademyQuickLearnRules;
 
 const TIER_RANK: Readonly<Record<AcademyQuickLearnTier, number>> = { NONE: 0, QUICK: 1, SHARP: 2 };
 
@@ -116,4 +118,10 @@ export function readQuickLearnTrait(raw: unknown): AcademyQuickLearnTraitState {
         points,
         tier: higherTier(tier as AcademyQuickLearnTier, tierFromPoints(points)),
     };
+}
+
+/** 該等級買戰法的學費折扣百分比（0～100 整數）；壞值或缺值回 0。 */
+export function quickLearnDiscountPct(tier: AcademyQuickLearnTier | undefined): number {
+    const raw = tier ? ACADEMY_QUICKLEARN_RULES.tuitionDiscountPct?.[tier] : undefined;
+    return typeof raw === 'number' && Number.isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 0;
 }

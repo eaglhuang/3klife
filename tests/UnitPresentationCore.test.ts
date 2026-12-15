@@ -1,4 +1,7 @@
 import { strict as assert } from 'assert';
+import * as fs from 'fs';
+import * as path from 'path';
+import { GENERAL_MISSING_FALLBACK_DEFAULT, currentGeneralMissingFallback, generalMissingFallbackOrder, setGeneralMissingFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { ActionClip, STOP_BRAKE_MIN_RATIO, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
 import { MAX_WALK_ANIMATION_SPEED, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
@@ -10,6 +13,7 @@ import { Faction } from '../assets/scripts/core/config/Constants';
 import { troopSpineConfigWithFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { DUST_RING_PUFFS, riderDeployRingPuffs } from '../assets/scripts/battle/shared/DeployLanding';
 import { TroopType } from '../assets/scripts/shared/CommonEnums';
+import { needsStandeeFallback } from '../assets/scripts/battle/views/GeneralPortraitStandee';
 import { TestSuite } from './TestRunner';
 
 export function createUnitPresentationCoreSuite(): TestSuite {
@@ -132,8 +136,9 @@ export function createUnitPresentationCoreSuite(): TestSuite {
         assert.equal(cavalry.clips.move.name, 'gallop');
         assert.equal(cavalry.clips.attack.name, 'attack_spear');
         assert.equal(cavalry.clips.attack.fallback, 'thrust');
-        assert.equal(cavalry.clips.dodge.name, 'dodge');
-        assert.equal(cavalry.clips.fall.name, 'fall');
+        // PROG-2-11718：騎乘版受擊／閃避／倒地用 mount_*（骨架缺時退回騎手動作）
+        assert.equal(cavalry.clips.dodge.name, 'mount_dodge');
+        assert.equal(cavalry.clips.fall.name, 'mount_fall');
         assert.equal(cavalry.clips.retreat.name, 'retreat');
         // 騎馬武將（PROG-2-9738）：ridingTier > 0 才騎馬；缺素材退回步行版；沒有騎馬骨架的武將不受影響
         assert.equal(generalSpineConfig('zhao-yun')?.path, 'spine/generals/zhao_yun/zhao_v2');
@@ -263,6 +268,57 @@ for (let i = 1; i < brakeSpeeds.length; i++) assert.ok(brakeSpeeds[i] <= brakeSp
 assert.ok(brakeSpeeds[brakeSpeeds.length - 1] < 0.5, '到點前步態已明顯放慢');
 assert.ok(brakeSpeeds[brakeSpeeds.length - 1] >= STOP_BRAKE_MIN_RATIO, '到點前保留最低速度，不會卡住');
 console.log('UnitPresentationCore retreat facing ok');
+    });
+    // 12/12 盤點草稿：曹操、呂玲綺、諸葛亮、張遼的 Q 版四視已交件，Spine 尚未切件，條目「不啟用」。
+    // 下列 fixture 只作為待辦記錄，不寫進 UnitPresentationConfig.generals；footX 待實機量測。
+    // 啟用時：先確認 spine/generals/<id>/<name>.json 存在，再把條目加進 generals 表，並刪掉本段「缺條目」斷言。
+    suite.test('UnitPresentationCore：未接線武將（草稿）缺 Spine 條目時不回傳 Spine 設定，走站牌／替身回退', () => {
+        const pendingDraft: Record<string, { name: string; footX: number | null }> = {
+            cao_cao: { name: 'cao_cao', footX: null },
+            zhang_liao: { name: 'zhang_liao', footX: null },
+            lu_lingqi: { name: 'lu_lingqi', footX: null },
+            zhuge_liang: { name: 'zhuge_liang', footX: null },
+        };
+        const cases: Array<[string, string | null]> = [
+            ['cao-cao', 'GEN_WEI_CAO_CAO'], ['zhang-liao', 'GEN_WEI_ZHANG_LIAO'], ['lu-lingqi', 'GEN_WU_LU_LINGQI'], ['zhuge-liang', 'GEN_SHU_ZHUGE_LIANG'],
+        ];
+        for (const [id, templateId] of cases) {
+            const key = id.replace(/-/g, '_');
+            assert.ok(key in pendingDraft, `草稿清單應含 ${key}`);
+            for (const tier of [0, 1, 2, 3]) {
+                assert.equal(generalSpineConfig(id, null, tier), null, `${id} 騎術 ${tier} 不應有 Spine（尚未接線）`);
+            }
+            // templateId 形式（GEN_*）不是查表鍵，即使帶進來也必須仍然回 null
+            assert.equal(generalSpineConfig(id, templateId, 0), null, `${id} 以 templateId ${templateId} 查表也應為 null`);
+            // 缺條目 → 路徑為空 → 需要回退（預設走 Q 版替身，不走立繪站牌），都不載 3D
+            assert.equal(needsStandeeFallback(generalSpineConfig(id)?.path, () => false), true);
+        }
+        // 既有四位不受影響（回歸）
+        assert.equal(generalSpineConfig('lu-bu')?.path, 'spine/generals/lu_bu/lu_bu');
+        console.log('UnitPresentationCore pending-general fallback ok');
+    });
+
+    suite.test('武將缺 Spine 回退順序（PROG-2-12230）：預設 Q 版替身→剪影，不用立繪站牌；可切回站牌模式', () => {
+        assert.equal(GENERAL_MISSING_FALLBACK_DEFAULT, 'chibiPlaceholder', '預設應為 Q 版替身');
+        assert.deepEqual([...generalMissingFallbackOrder('chibiPlaceholder')], ['chibi', 'silhouette'], '預設不應含立繪站牌');
+        assert.deepEqual([...generalMissingFallbackOrder('portraitStandee')], ['standee', 'chibi', 'silhouette'], '站牌模式應先站牌再替身');
+        // 切換開關：可切到站牌模式，切回後恢復預設；非法值一律退回預設
+        const original = currentGeneralMissingFallback();
+        try {
+            setGeneralMissingFallback('portraitStandee');
+            assert.equal(currentGeneralMissingFallback(), 'portraitStandee', '應可切到站牌模式');
+            setGeneralMissingFallback('chibiPlaceholder');
+            assert.equal(currentGeneralMissingFallback(), 'chibiPlaceholder', '應可切回 Q 版替身');
+            setGeneralMissingFallback('bogus' as never);
+            assert.equal(currentGeneralMissingFallback(), 'chibiPlaceholder', '非法值應退回預設');
+        } finally {
+            setGeneralMissingFallback(original);
+        }
+        // 缺條目武將在兩種模式下都不回傳 Spine 設定（不載 3D）
+        assert.equal(generalSpineConfig('cao-cao', null, 0), null);
+        const src = fs.readFileSync(path.resolve(__dirname, '..', 'assets/scripts/battle/views/UnitRenderer.ts'), 'utf8');
+        assert.ok(src.includes('generalMissingFallbackOrder(currentGeneralMissingFallback())'), 'syncGeneralFallback 應依設定決定回退順序');
+        assert.ok(src.includes("fallbackOrder.includes('standee') && needsStandeeFallback("), '站牌只能在站牌模式下出現');
     });
     return suite;
 }

@@ -226,6 +226,8 @@ export function purchaseTacticWithKnowledge(
         spentThisSeason: number;
         hintLevel?: number;
         seasonDiscountPct?: number;
+        /** 敏學折扣百分比（選填）；由 quickLearnDiscountPct 取得 */
+        quickLearnPct?: number;
         turn?: number;
         /** 已學會的戰法 id（選填）：列入即回 learned，不扣點。 */
         learnedIds?: ReadonlySet<string> | readonly string[];

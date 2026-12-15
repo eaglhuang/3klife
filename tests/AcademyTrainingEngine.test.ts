@@ -159,7 +159,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         }
         assert.equals('MIDTERM@18,COMING_OF_AGE@27,GRADUATION@36', seen.join(','));
         assert.equals('STRENGTH', state.midtermPolicy);
-        // 季初機遇（PROG-2-11615）會先習得一門戰法，弱冠禮的泛用戰法接在其後
+        // 季初機遇（PROG-2-11600）會先習得一門戰法，弱冠禮的泛用戰法接在其後
         assert.isTrue(state.learnedTactics.indexOf(ACADEMY_GENERIC_RITE_OPTIONS[0]) >= 0);
         // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
         const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER', 'OPPORTUNITY_GRANTED'];
@@ -376,11 +376,13 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(JSON.stringify(replay), JSON.stringify(resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' })));
     });
 
-    suite.test('心情分段：絕佳 ×1.20、良好 ×1.10、普通 ×1.00、低落 ×0.85；入學預設 60', () => {
-        assert.equals(120, moodGainPct(80));
+    suite.test('心情分段：絕好調 ×1.16、好調 ×1.10、普通 ×1.00、不調 ×0.92、絕不調 ×0.85；入學預設 60', () => {
+        assert.equals(116, moodGainPct(80));
         assert.equals(110, moodGainPct(60));
         assert.equals(100, moodGainPct(30));
-        assert.equals(85, moodGainPct(29));
+        assert.equals(92, moodGainPct(29));
+        assert.equals(92, moodGainPct(10));
+        assert.equals(85, moodGainPct(9));
         assert.equals(85, moodGainPct(0));
         assert.equals(60, createAcademySnapshot(ADMISSION).mood);
         assert.equals(100, clampMood(150));
@@ -398,7 +400,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(gainHigh > gainLow);
     });
 
-    suite.test('第 18 回合期中達標（五維合計 ≥ 615）：各項 +5、心情 +10，寫入「期中達標」', () => {
+    suite.test('第 18 回合期中達標（五維合計 ≥ 600）：各項 +5、心情 +10，寫入「期中達標」', () => {
         const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
@@ -459,8 +461,10 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(32, seasonEventDrawTurn(3));
     });
 
-    suite.test('心情分段邊界（moodTierOf）：0 低落、30 普通、60 良好、80 絕佳；小數無條件捨去，越界夾回', () => {
-        assert.equals('LOW', moodTierOf(0).id);
+    suite.test('心情分段邊界（moodTierOf）：0 絕不調、10 不調、30 普通、60 好調、80 絕好調；小數無條件捨去，越界夾回', () => {
+        assert.equals('VERY_LOW', moodTierOf(0).id);
+        assert.equals('VERY_LOW', moodTierOf(9).id);
+        assert.equals('LOW', moodTierOf(10).id);
         assert.equals('LOW', moodTierOf(29).id);
         assert.equals('NORMAL', moodTierOf(30).id);
         assert.equals('NORMAL', moodTierOf(59).id);
@@ -470,10 +474,10 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals('EXCELLENT', moodTierOf(100).id);
         assert.equals('LOW', moodTierOf(29.9).id);
         assert.equals('GOOD', moodTierOf(79.9).id);
-        assert.equals('LOW', moodTierOf(-5).id);
+        assert.equals('VERY_LOW', moodTierOf(-5).id);
         assert.equals('EXCELLENT', moodTierOf(150).id);
         assert.equals('GOOD', moodTierOf(undefined).id);
-        assert.equals('絕佳', moodTierOf(80).label);
+        assert.equals('絕好調', moodTierOf(80).label);
     });
 
     suite.test('季序邊界（seasonIndexOf）：每季 9 回合，1～9 為第 0 季，28～36 為第 3 季', () => {
@@ -503,11 +507,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(null, dueSeasonEventIndex(36, [0, 1, 2, 3]));
     });
 
-    suite.test('期中達標門檻（midtermGoalMet）：五維合計 614 未達、615 達標；門檻取自規則表', () => {
-        assert.equals(615, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
-        assert.isFalse(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 122 }));
-        assert.isTrue(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 123 }));
-        assert.isTrue(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 124 }));
+    suite.test('期中達標門檻（midtermGoalMet）：五維合計 599 未達、600 達標；門檻取自規則表', () => {
+        assert.equals(600, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
+        assert.isFalse(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 119 }));
+        assert.isTrue(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 120 }));
+        assert.isTrue(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 121 }));
         assert.isFalse(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 0 }));
     });
 

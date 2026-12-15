@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-proposal",
+  "enabled": false,
+  "_note": "支援卡羈絆事件鏈（深度稽核 2 第 1 項，PM 已核准）。enabled 預設關閉；開啟後，羈絆點數達到等級門檻就依序解鎖該卡的連續事件。數值為提案，待 PM 校準。接線（誰累積羈絆點數、何時彈事件）交給 flowguard。",
+  "levelThresholds": [20, 50, 80],
+  "_levelNote": "羈絆點數達 levelThresholds[i] 即為等級 i+1（最高 3 級）。事件鏈第 n 段需要等級 n，且前一段已看過。",
+  "chains": [
+    {
+      "cardId": "SUP_SIMA_HUI",
+      "steps": [
+        { "eventId": "BONDEVT_SIMA_HUI_1", "level": 1, "titleKey": "ui.academy.bondchain.sima_hui.1.title", "bodyKey": "ui.academy.bondchain.sima_hui.1.body", "statGain": { "int": 3 }, "bondGain": 5 },
+        { "eventId": "BONDEVT_SIMA_HUI_2", "level": 2, "titleKey": "ui.academy.bondchain.sima_hui.2.title", "bodyKey": "ui.academy.bondchain.sima_hui.2.body", "statGain": { "int": 3, "pol": 2 }, "bondGain": 5 },
+        { "eventId": "BONDEVT_SIMA_HUI_3", "level": 3, "titleKey": "ui.academy.bondchain.sima_hui.3.title", "bodyKey": "ui.academy.bondchain.sima_hui.3.body", "statGain": { "int": 5, "cha": 3 }, "bondGain": 0 }
+      ]
+    },
+    {
+      "cardId": "SUP_ZHUGE_LIANG",
+      "steps": [
+        { "eventId": "BONDEVT_ZHUGE_LIANG_1", "level": 1, "titleKey": "ui.academy.bondchain.zhuge_liang.1.title", "bodyKey": "ui.academy.bondchain.zhuge_liang.1.body", "statGain": { "int": 3 }, "bondGain": 5 },
+        { "eventId": "BONDEVT_ZHUGE_LIANG_2", "level": 2, "titleKey": "ui.academy.bondchain.zhuge_liang.2.title", "bodyKey": "ui.academy.bondchain.zhuge_liang.2.body", "statGain": { "int": 2, "lea": 3 }, "bondGain": 5 },
+        { "eventId": "BONDEVT_ZHUGE_LIANG_3", "level": 3, "titleKey": "ui.academy.bondchain.zhuge_liang.3.title", "bodyKey": "ui.academy.bondchain.zhuge_liang.3.body", "statGain": { "int": 5, "pol": 3 }, "bondGain": 0 }
+      ]
+    },
+    {
+      "cardId": "SUP_ZHAO_YUN",
+      "steps": [
+        { "eventId": "BONDEVT_ZHAO_YUN_1", "level": 1, "titleKey": "ui.academy.bondchain.zhao_yun.1.title", "bodyKey": "ui.academy.bondchain.zhao_yun.1.body", "statGain": { "str": 3 }, "bondGain": 5 },
+        { "eventId": "BONDEVT_ZHAO_YUN_2", "level": 2, "titleKey": "ui.academy.bondchain.zhao_yun.2.title", "bodyKey": "ui.academy.bondchain.zhao_yun.2.body", "statGain": { "str": 2, "lea": 3 }, "bondGain": 5 },
+        { "eventId": "BONDEVT_ZHAO_YUN_3", "level": 3, "titleKey": "ui.academy.bondchain.zhao_yun.3.title", "bodyKey": "ui.academy.bondchain.zhao_yun.3.body", "statGain": { "str": 5, "cha": 3 }, "bondGain": 0 }
+      ]
+    }
+  ]
+}

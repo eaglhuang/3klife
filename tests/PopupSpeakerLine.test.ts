@@ -7,6 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import {
     POPUP_SPEAKER_KINDS,
     POPUP_SPEAKER_TYPES,
@@ -103,7 +104,7 @@ export function createPopupSpeakerLineSuite(): TestSuite {
     });
 
     suite.test('三彈窗接線：共用元件、頭像退階、錨點比例', () => {
-        const lobby = fs.readFileSync(path.join(root, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         for (const kind of POPUP_SPEAKER_KINDS) {
             assert.isTrue(lobby.includes(`popupSpeakerLine('${kind}'`) || lobby.includes(`popupSpeakerLineForGeneral('${kind}'`), `LobbyScene 應掛上 ${kind} 台詞`);
         }

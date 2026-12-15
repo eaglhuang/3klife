@@ -47,7 +47,7 @@ export interface ResultDetailSection {
 }
 
 const BATTLE_PREFIX = /^(軍師診斷|時限到|本場戰績|敵軍久攻|雙方|戰況)/;
-const TROOP_PREFIX = /^(出征軍勢|城市兵源|兵源|補兵|傷兵)/;
+const TROOP_PREFIX = /^(出征軍勢|城市兵源|兵源|補兵|傷兵|救治傷兵|陣亡)/;
 const REWARD_PREFIX = /^(戰後獎賞|戰利品|獎勵|獲得|掉落|首勝|額外獎勵)/;
 /** 欄名最長幾個字：超過就當成敘述句，不拆欄 */
 const MAX_KEY_CHARS = 8;
@@ -72,6 +72,8 @@ const HEAD_KEYS: Readonly<Record<'battle' | 'troops' | 'rewards', readonly { key
         { key: 'settle.head.pool', zh: '出征軍勢' },
         { key: 'settle.head.city', zh: '城市兵源' },
         { key: 'settle.head.wounded', zh: '傷兵' },
+        { key: 'settle.head.healed', zh: '救治傷兵' },
+        { key: 'settle.head.killed', zh: '陣亡' },
         { key: 'settle.head.refund', zh: '兵源回扣' },
     ],
     rewards: [

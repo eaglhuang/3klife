@@ -8,6 +8,7 @@
   "ui.academy.supportform.borrowEmpty": "目前没有可借的好友武将",
   "ui.academy.supportform.slotEmpty": "空位",
   "ui.academy.supportform.slotBorrowEmpty": "未借用",
+  "ui.academy.supportform.reason.alreadyInGroup": "这位武将已在编组中",
   "ui.academy.supportform.reason.blocked": "目前无法借用",
   "ui.academy.supportform.confirm": "确定编组",
   "ui.academy.supportform.close": "返回",

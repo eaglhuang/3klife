@@ -36,6 +36,7 @@ import type { HallWanderData } from '../../shared/lobby/wanderSupport';
 import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
 import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
+import { WorldMapEntry } from '../world/WorldMapEntry';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
@@ -183,6 +184,8 @@ export class LobbyHallScreenBinder {
     private _map: HallMapTurnPlayer | null = null;
     /** 勢力圖州色圖層（PROG-2-10479）：掛在地圖 content 節點上 */
     private _mapOwners: HallMapOwnerLayer | null = null;
+    /** 點迷你勢力圖開天下大地圖疊層（PROG-2-12206） */
+    private readonly _worldMap = new WorldMapEntry(this._screenRoot);
     private readonly _tickStage = (): void => {
         if (this._stage && this._deps.stage) this._stage.tick(this._deps.stage.nowSec());
     };
@@ -196,6 +199,8 @@ export class LobbyHallScreenBinder {
         const onPanel = _deps.onPanel;
         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
         this._bindWallTargets();
+        this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
+        if (WorldMapEntry.demoFlagged()) setTimeout(() => this._worldMap.runDemoIfFlagged(), 1500);
         // 設計稿牆上寫死的範例任務不可被玩家看到或點到：真任務資料到之前先收成載入狀態（PROG-2-9130）
         this.setWallsLoading();
         this._bindBubbleChoices();
@@ -394,6 +399,7 @@ export class LobbyHallScreenBinder {
     /** 州色圖層換一批標記（換季、事件、勢力變動後呼叫） */
     refreshMapOwners(marks: readonly HallMapOwnerMark[]): void {
         this._mapOwners?.render(marks);
+        this._worldMap.setMarks(marks);
     }
 
     /** 開大廳時呼叫：立刻排站位並開始定時輪換 */

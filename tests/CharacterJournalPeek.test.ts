@@ -7,6 +7,7 @@ import { assert, TestSuite } from './TestRunner';
 import type { JournalEntry, JournalState } from '../assets/scripts/core/systems/JournalLog';
 import { characterJournalPeekText, JOURNAL_PEEK_MAX_CHARS } from '../assets/scripts/ui/core/CharacterJournalPeek';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 function entry(id: string, timestamp: string, summary: string, over: Partial<JournalEntry> = {}): JournalEntry {
     return {
         entryId: id, timestamp, category: 'INTERACTION', relatedGeneralUids: ['G-ZF'],
@@ -37,7 +38,7 @@ export function createCharacterJournalPeekSuite(): TestSuite {
     });
 
     suite.test('大廳接線：人物頁顯示氣泡，點了開這位武將的日誌', () => {
-        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('this._refreshCharacterDs3JournalPeek();'));
         assert.isTrue(lobby.includes('ensureDs3JournalPeek(host, JOURNAL_PEEK_NODE_NAME)'));
         assert.isTrue(lobby.includes('peek.button.node.on(Button.EventType.CLICK, this._onCharacterDs3JournalClick, this);'));

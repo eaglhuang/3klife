@@ -1,0 +1,76 @@
+name: Server CF Deploy Staging
+
+# 合併到 master 後自動部署 staging（PROG-2-11677，doc_spec_1616 SRV-08 第 4 章）：
+# 測試 → D1 遷移 → wrangler deploy --env staging → 打 /healthz。
+# Cloudflare 帳號、API Token、資源 id 由使用者本人建立與設定；未就緒時只做 dry-run 打包，不部署、不失敗。
+# GitHub 祕密只放 CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID；伺服器內用的祕密用 wrangler secret 設在 Cloudflare。
+# healthz 網址放 repo 變數 SERVER_CF_STAGING_URL（不是祕密）。
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'server-cf/**'
+      - 'assets/scripts/shared/**'
+      - 'assets/scripts/core/api/localserver/**'
+      - '.github/workflows/server-cf-deploy-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-cf-deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    defaults:
+      run:
+        working-directory: server-cf
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HEALTHZ_URL: ${{ vars.SERVER_CF_STAGING_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server-cf/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and Miniflare tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Wrangler dry-run bundle (staging)
+        run: npx wrangler deploy --dry-run --env staging --outdir dist
+
+      - name: Deploy readiness
+        id: ready
+        run: node scripts/check-deploy-ready.mjs staging
+
+      - name: Apply D1 migrations (staging)
+        if: steps.ready.outputs.ready == 'true'
+        run: npx wrangler d1 migrations apply DB --env staging --remote
+
+      - name: Deploy (staging)
+        if: steps.ready.outputs.ready == 'true'
+        run: npx wrangler deploy --env staging
+
+      - name: Healthz
+        if: steps.ready.outputs.ready == 'true'
+        run: bash scripts/healthz.sh staging

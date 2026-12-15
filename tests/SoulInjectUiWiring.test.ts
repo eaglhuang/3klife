@@ -8,6 +8,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
@@ -15,12 +16,12 @@ export function createSoulInjectUiWiringSuite(): TestSuite {
     const suite = new TestSuite('SoulInjectUiWiring (寄宿戰魂按鈕接線 PROG-2-1058)');
 
     suite.test('v3 版面沒有這顆按鈕時，LobbyScene 把它建在立繪左側動作欄', () => {
-        const lobby = read('assets/scripts/ui/scenes/LobbyScene.ts');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("this._characterDs3ActionButton('btnSoulInject'"), '沒有建立 btnSoulInject');
     });
 
     suite.test('LobbyScene 打開人物頁時綁定 btnSoulInject，並讀 GameSession 的碎片帳本', () => {
-        const lobby = read('assets/scripts/ui/scenes/LobbyScene.ts');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("getButton('btnSoulInject')"), 'LobbyScene 沒有取得 btnSoulInject');
         assert.isTrue(lobby.includes('this._bindCharacterDs3SoulInject();'), '打開人物頁時沒有綁定寄宿戰魂');
         assert.isTrue(lobby.includes('services().session.soulFragmentLedger()'), 'LobbyScene 沒有讀碎片帳本');

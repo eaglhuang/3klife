@@ -9,6 +9,7 @@ import { parseSupportCatalog, attachSupportToCards } from '../assets/scripts/cor
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -75,7 +76,7 @@ export function createMentorSupportCatalogSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 以 resources 讀取 mentor-support-cards 並掛到教官卡載入', () => {
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8') as string;
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("'data/mentor-support-cards'"));
         assert.isTrue(lobby.includes('attachSupportToCards('));
     });

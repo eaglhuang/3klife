@@ -4228,5 +4228,599 @@
       "You really came through. Thank goodness you're here, or I'd be buried by them.",
       "Thanks. You always fix my troubles, and I'll keep that in mind."
     ]
+  },
+  "ding-furen": {
+    "stranger": [
+      "Thank you, my lord. I'll gladly accept your kindness.",
+      "I appreciate you looking out for me. I'll remember this and repay you someday."
+    ],
+    "acquaint": [
+      "Thank you, my lord. Your care puts my mind at ease.",
+      "You've been a huge help, my lord. One of these days I'll weave you a scarf myself."
+    ],
+    "friend": [
+      "Thank you, my lord. You always show up right when I need you.",
+      "I've troubled you again. I feel bad about it, but I'm really touched too."
+    ],
+    "close": [
+      "My lord, with you around, I feel like the days ahead are worth looking forward to.",
+      "Thank you. I've kept every bit of your kindness over the years, bit by bit."
+    ]
+  },
+  "dong-gui-ren": {
+    "stranger": [
+      "Thank you, my lord. That you're willing to look after me — I'll remember that kindness.",
+      "Thanks, my lord. Even a little help from you is a big comfort to me."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You really helped me out this time, and I'm truly grateful.",
+      "My lord, thanks for looking after me last time. I've been wanting to tell you in person."
+    ],
+    "friend": [
+      "Thanks, my lord. With a friend like you, my days have gotten so much easier.",
+      "My lord, thank you, really. My heart feels warm today — I just feel like smiling."
+    ],
+    "close": [
+      "Thank you, my lord. With you by my side, I can finally dare to look forward to tomorrow again.",
+      "My lord, I don't know how I could ever thank you enough — all I can say is that I'm truly happy."
+    ]
+  },
+  "dong-yi": {
+    "stranger": [
+      "Thank you, my lord. I'll remember this kindness, even if I'm not used to accepting favors from people.",
+      "Thanks. I honestly thought nobody would help me, and yet here you are."
+    ],
+    "acquaint": [
+      "Thanks, my lord. You really helped me out a lot, and I'm truly grateful.",
+      "Thank you. Without you this time, I'd probably still be stuck worrying in the same spot."
+    ],
+    "friend": [
+      "Thanks, my lord. You always show up right when I need you most.",
+      "Aw, I really owe it all to you. Let me treat you to a nice meal as thanks."
+    ],
+    "close": [
+      "My lord, thank you. With you by my side, I finally feel brave enough to live my life properly.",
+      "Truly, thank you. I don't think I could ever finish saying how grateful I am, not in a whole lifetime."
+    ]
+  },
+  "du-shi": {
+    "stranger": [
+      "Thank you, my lord. I'll remember your kindness, and I will find a way to repay it someday.",
+      "Thanks, my lord. I was pretty uneasy at first, but I feel so much more at ease now."
+    ],
+    "acquaint": [
+      "Thank you, my lord. I really appreciate the thought, and I'll make it up to you with a gift later.",
+      "Thanks for going to the trouble, my lord. Without you, this would've given me a headache for ages."
+    ],
+    "friend": [
+      "Thank you, my lord! With you around, I feel a lot more confident in whatever I do.",
+      "Thanks, my lord. You always show up right when I need you most. It's really nice."
+    ],
+    "close": [
+      "My lord, thank you. I don't know how to put it, but meeting you has been the best luck of my life.",
+      "My lord, with you by my side, I'm not afraid of anything anymore. Thank you, really."
+    ]
+  },
+  "feng-shi": {
+    "stranger": [
+      "Thank you, my lord. You took me in, and I haven't forgotten that for a second.",
+      "Many thanks, my lord. I'll remember your kindness."
+    ],
+    "acquaint": [
+      "Thanks, my lord. Your help solved my problem at exactly the right moment.",
+      "Thanks a lot, my lord. You're way more helpful than I expected."
+    ],
+    "friend": [
+      "Thanks, my lord. I keep leaning on you every time, and it's getting embarrassing.",
+      "My lord, I really owe it to you. I'd be running around in a panic again otherwise."
+    ],
+    "close": [
+      "My lord, thank you. Every bit of kindness you've shown me, I keep it all in my heart.",
+      "I'm really lucky to have you by my side. Thank you for always staying with me."
+    ]
+  },
+  "fu-huanghou": {
+    "stranger": [
+      "Thank you for your help, my lord. I'll remember your kindness.",
+      "Thank you, my lord. I really don't know how I could ever repay you."
+    ],
+    "acquaint": [
+      "Thanks, my lord. I never could've pulled this off without you.",
+      "You've been a huge help, my lord. I'll make it up to you another day, I promise."
+    ],
+    "friend": [
+      "Thank you, my lord. It's really nice having a friend like you.",
+      "You've helped me again... I'm almost too embarrassed to keep saying polite things."
+    ],
+    "close": [
+      "My lord, thank you for always being so good to me. I keep it all in my heart.",
+      "With you beside me, I'm not afraid of anything. I could never thank you enough."
+    ]
+  },
+  "he-fu-ren-mei": {
+    "stranger": [
+      "Thank you, my lord. I'll remember this kindness and never forget it.",
+      "Thank you for being willing to help. I'm just an outsider, so I'm honestly overwhelmed."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You helped me last time, and now you've looked after me again. I feel terrible about it.",
+      "You've been a huge help, my lord. I thought and thought, and all I can say is thank you."
+    ],
+    "friend": [
+      "Thank you, my lord. Having you here at a time like this, I can finally breathe easy.",
+      "Thanks, thanks! You always show up right when I'm about to crack."
+    ],
+    "close": [
+      "My lord, thank you. It's only beside you that I've learned what it means to not have to keep my guard up.",
+      "I don't know how to thank you. I can only say that meeting you was my good fortune."
+    ]
+  },
+  "he-fu-ren": {
+    "stranger": [
+      "Thank you, my lord. I'll remember this kindness, and I'll repay it someday.",
+      "You're too kind, my lord. I've only just arrived, and the way you look after me really touches me."
+    ],
+    "acquaint": [
+      "Thanks, my lord. I owe you one this time, and I'll make it up to you another day.",
+      "You've been such a big help, my lord. It warms my heart. Thank you."
+    ],
+    "friend": [
+      "Thank you, my lord! I'll treat you to some sweets, so don't you dare say no.",
+      "It's so nice having you around, my lord. This time I'm truly grateful."
+    ],
+    "close": [
+      "My lord, I don't even know how to thank you. As long as you're here, everything is worth it.",
+      "Thank you, my lord. The luckiest thing in my whole life was meeting you."
+    ]
+  },
+  "jing-ai-zhang": {
+    "stranger": [
+      "Thank you, my lord. You've looked after me so well, and I honestly don't know how to repay you.",
+      "Thanks a lot. I just got here and you're already helping me out. I really appreciate it."
+    ],
+    "acquaint": [
+      "Thank you, my lord. I'll gladly accept your kindness. You're really thoughtful.",
+      "Thanks for the help. Without you, I wouldn't have known what to do about this."
+    ],
+    "friend": [
+      "Thanks, my lord! You always show up right when I need you most. It's kind of amazing.",
+      "My lord, thank you. I owe you so much now. I'll have to figure out how to pay you back little by little."
+    ],
+    "close": [
+      "Thank you, my lord. With you by my side, I feel like I don't have to be so timid.",
+      "My lord, I'm truly grateful. I'll remember this kindness for the rest of my life."
+    ]
+  },
+  "lai-ying-er": {
+    "stranger": [
+      "Thank you, my lord. You gave me a chance, and I'll never forget it.",
+      "Thanks for looking out for me, my lord. I'll do my part and do it well."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You helped me, and it really warms my heart.",
+      "My lord, I couldn't have pulled it off without you this time. Really, thank you."
+    ],
+    "friend": [
+      "My lord, thanks for always helping me. I owe you more and more favors these days.",
+      "You're so kind, my lord. Thank you. I'll finally get a good night's sleep tonight."
+    ],
+    "close": [
+      "My lord, thank you. I'll remember your kindness for the rest of my life.",
+      "My lord, I'm not good with fancy words. I just want to say I'm glad you're here."
+    ]
+  },
+  "liu-furen-yuan": {
+    "stranger": [
+      "Thank you, my lord. I'll remember this kindness, and I'll repay it in time.",
+      "Thanks. I don't like owing people, but this once I'll accept your kindness."
+    ],
+    "acquaint": [
+      "Thanks, my lord. If it weren't for you with that business the other day, I'd probably still be stuck on it.",
+      "Thank you for stepping in. I won't forget the favor, and next time I'll be the one helping you."
+    ],
+    "friend": [
+      "Thanks a ton, my lord. You really helped me out. I'll treat you to a good meal one of these days.",
+      "Seriously, thank you. I'm not one for soft words, but I mean this one."
+    ],
+    "close": [
+      "My lord, thank you. With you by my side, I'm not afraid of anything. Really.",
+      "You're the one I most want to thank. I understand you with just a glance. Thank you."
+    ]
+  },
+  "mao-huanghou": {
+    "stranger": [
+      "Thank you for looking out for me, my lord. I'll keep it in my heart.",
+      "You've gone to so much trouble for me. I don't even know how to repay you."
+    ],
+    "acquaint": [
+      "Thanks, my lord. I couldn't have managed today without you.",
+      "I'll remember your kindness, my lord. I'll make it up to you someday."
+    ],
+    "friend": [
+      "Thank you, my lord! You help me so much every time, it's getting embarrassing.",
+      "Thanks to you, I would've been in real trouble this time."
+    ],
+    "close": [
+      "Thank you, my lord. I honestly don't know what I'd do without you.",
+      "I feel so lucky to have met you in this lifetime. Thank you."
+    ]
+  },
+  "mu-huanghou-wu": {
+    "stranger": [
+      "Thank you, my lord. You took me in, and I'll carry that kindness in my heart.",
+      "Thanks for looking out for me, my lord. I just arrived and you've already treated me so well. I'm truly grateful."
+    ],
+    "acquaint": [
+      "Thanks, my lord. I'll gladly accept your kindness. It really warmed my heart.",
+      "Thank you for the help, my lord. If it weren't for you, I'd have been in a total panic this time."
+    ],
+    "friend": [
+      "Thanks, my lord! Having you as a friend, I'm seriously one lucky guy.",
+      "Thanks, my lord. I'll be paying this favor back little by little, so don't think you can wriggle out of it."
+    ],
+    "close": [
+      "My lord, thank you for always staying by my side. With you here, I'm not afraid of anything.",
+      "I owe everything I am today to you, my lord. I'll never forget how you've treated me."
+    ]
+  },
+  "pan-shu": {
+    "stranger": [
+      "Thank you, my lord. I'll keep this kindness in my heart and I won't forget it.",
+      "Many thanks, my lord. I never expected you'd think of me so thoughtfully."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You really helped me out with this, and I'm truly grateful.",
+      "My lord, I only got it all done thanks to you stepping in."
+    ],
+    "friend": [
+      "Thank you, my lord. I'll treasure this gesture and never waste it.",
+      "My lord, thank you so much for today. I feel all warm inside. It's been a long time since I felt like this."
+    ],
+    "close": [
+      "Thank you, my lord. With you by my side, I can finally believe things will keep getting better.",
+      "My lord, I'm not good with pretty words, but my thanks comes from the bottom of my heart."
+    ]
+  },
+  "quan-hui-jie": {
+    "stranger": [
+      "Thank you for taking me in, my lord. I'll remember your kindness.",
+      "Thanks to you, I've been able to live in peace here. I'm truly grateful."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You always show up right when I need you. I really appreciate it.",
+      "Thanks for looking out for me. I'll keep this favor in mind."
+    ],
+    "friend": [
+      "Thanks a lot, my lord! I'll find a way to pay you back next time, I promise.",
+      "If it weren't for you, I'd have been running around in a panic today. Seriously, thank you."
+    ],
+    "close": [
+      "My lord, thank you for always staying by my side. I'll never forget it.",
+      "With you around, I can finally be myself without worrying. Thank you, truly."
+    ]
+  },
+  "teng-fang-lan": {
+    "stranger": [
+      "Thank you, my lord. I'll gladly accept your kindness, and I will repay it someday.",
+      "Thank you, my lord. It really means a lot that you were willing to help."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You're always so thoughtful, it makes me a little embarrassed.",
+      "You were a huge help, my lord. I won't forget it. Let me treat you to tea one of these days."
+    ],
+    "friend": [
+      "Thanks, my lord! I owe you big this time. I'll definitely treat you properly sometime.",
+      "You came through right when I needed you, my lord. I don't even know how to thank you enough."
+    ],
+    "close": [
+      "Thank you, my lord. With you by my side, I'm not afraid of anything.",
+      "Thank you for always staying with me. I want to spend my whole life slowly repaying this."
+    ]
+  },
+  "wang-furen-wu": {
+    "stranger": [
+      "Thank you for your thoughtfulness, my lord. I'll gladly accept your kindness.",
+      "I'm truly grateful that you were willing to help, my lord. I don't even know how to repay you."
+    ],
+    "acquaint": [
+      "My lord, thank you for lending me a hand. I won't forget this favor.",
+      "It's thanks to your help that everything went so smoothly, my lord. Really, thank you."
+    ],
+    "friend": [
+      "Thanks, my lord! You always step in whenever I need help. That means a lot.",
+      "Having you around gives me courage, my lord. I just have to say thank you."
+    ],
+    "close": [
+      "My lord, thank you for always being by my side. I'll remember this kindness forever.",
+      "To be trusted by you makes me truly happy. Thank you, my lord."
+    ]
+  },
+  "wang-tao": {
+    "stranger": [
+      "Thank you, my lord. I'll remember your kindness.",
+      "Thanks. I never expected you to look after me like this. I really appreciate it."
+    ],
+    "acquaint": [
+      "Thanks, my lord. Your help came at just the right moment.",
+      "Really, thank you, my lord. I'll buy you a drink one of these days."
+    ],
+    "friend": [
+      "Thanks a bunch, my lord. You always show up right when I need you.",
+      "My lord, thanks so much this time. I owe you a meal, and I'll definitely pay it back."
+    ],
+    "close": [
+      "Thank you, my lord. With you by my side, I'm not afraid of anything.",
+      "My heart feels so warm, and it's all thanks to you. Thank you."
+    ]
+  },
+  "wang-yue": {
+    "stranger": [
+      "Thanks for the help. I'll make sure to repay you properly.",
+      "Thank you for stepping in, my lord. I didn't expect you to be so thoughtful."
+    ],
+    "acquaint": [
+      "Thanks, my lord. You really saved me this time.",
+      "Thank you, my lord. I owe you one."
+    ],
+    "friend": [
+      "Thanks, my lord! You always show up right when I need you most.",
+      "My lord, thank you so much for today. Tea's on me."
+    ],
+    "close": [
+      "Thank you, my lord. With you always there, I can finally feel at ease.",
+      "I don't know how to thank you enough. All I can say is, I'm so glad I have you."
+    ]
+  },
+  "wuhuan-gongzhu": {
+    "stranger": [
+      "Thank you, my lord. I'll remember this kindness and repay it with good work.",
+      "Thanks. You've arranged everything so thoughtfully, I'm not sure what to say."
+    ],
+    "acquaint": [
+      "My lord, thanks for the help. You really saved me a lot of effort this time.",
+      "Thanks to you stepping in, things went so much smoother. I owe you one."
+    ],
+    "friend": [
+      "Thanks, my lord! I won't forget this. Next time the meat's on me.",
+      "Thank you. If it weren't for you, I'd have been in big trouble today."
+    ],
+    "close": [
+      "Thank you, my lord. You always understand me so well, it warms my heart.",
+      "With you around, I can finally be myself without worry. I'll never forget this kindness."
+    ]
+  },
+  "xi-qiang-gongzhu": {
+    "stranger": [
+      "Thank you for your help. A Qiang never forgets a kindness, and I'll repay it.",
+      "My lord, you needn't be so courteous, but I still want to say thank you."
+    ],
+    "acquaint": [
+      "My lord, thank you for looking after me last time. I've kept it in my heart.",
+      "You helped me out so much. Let me play a tune on the Qiang flute as thanks."
+    ],
+    "friend": [
+      "Thanks, my lord! You're a real friend.",
+      "You helped me, so I'm buying you a drink. And no turning me down this time."
+    ],
+    "close": [
+      "My lord, thank you. My heart feels warm, and I'm happier than I can say.",
+      "With you here, I'm not afraid of anything. This thank-you comes from the heart."
+    ]
+  },
+  "xiahou-hui": {
+    "stranger": [
+      "Thank you for looking out for me, my lord. I'll remember your kindness.",
+      "I appreciate you going to the trouble. I may not say much, but I'm grateful."
+    ],
+    "acquaint": [
+      "Thanks, my lord. Your help couldn't have come at a better time.",
+      "You always think of everything. This time I really mean it, thank you."
+    ],
+    "friend": [
+      "Thank you, my lord. Things are so much easier with you around.",
+      "I'll gladly take your kindness. Next time, tea's on me."
+    ],
+    "close": [
+      "Thank you, my lord. Not many people in this world would treat me the way you do.",
+      "With you around, I can finally say what's in my heart. I'll remember this my whole life."
+    ]
+  },
+  "xianbei-gongzhu": {
+    "stranger": [
+      "Thank you, my lord. I'll remember this.",
+      "Thanks for looking out for me. I'll gladly take your kindness."
+    ],
+    "acquaint": [
+      "Thanks, my lord. I couldn't have done it without you this time.",
+      "Thanks a lot. I'm no good with words, but I really mean it."
+    ],
+    "friend": [
+      "Thanks, my lord! Next time I've got your back. Count on it.",
+      "Seriously, thank you. You helped me out big time, so the mare's milk wine is on me."
+    ],
+    "close": [
+      "Thank you for always being by my side, my lord. It warms my heart.",
+      "With those words from you, I could ride across the whole world and not be afraid."
+    ]
+  },
+  "xu-yun-qi": {
+    "stranger": [
+      "Thank you for your help, my lord. I'll remember this favor.",
+      "It means a lot that you'd help me, my lord. I'll repay you someday, I promise."
+    ],
+    "acquaint": [
+      "Thanks a lot, my lord. You really saved me this time.",
+      "You helped me out, my lord, and I won't forget it. I'll thank you properly another day."
+    ],
+    "friend": [
+      "Thanks, my lord. You always show up right when I need you.",
+      "Thanks, my lord! I'll have to find a way to pay you back for this."
+    ],
+    "close": [
+      "Thank you, my lord. I'll never forget your kindness, not as long as I live.",
+      "With you by my side, I'm not afraid of anything. Thank you, truly."
+    ]
+  },
+  "xue-lingyun": {
+    "stranger": [
+      "Thank you, my lord. It really means a lot that you'd help me.",
+      "Thanks, my lord. I'll remember your kindness."
+    ],
+    "acquaint": [
+      "Thank you, my lord. With you here, this place feels more and more like home.",
+      "You're too polite, my lord, but thank you anyway. I'm really happy."
+    ],
+    "friend": [
+      "Thank you, my lord. You always show up right when I need you most. It's wonderful.",
+      "You're so kind, my lord. I'm going to sew all your kindness right into this cloth."
+    ],
+    "close": [
+      "My lord, thank you for always being there. All the thanks I can't say out loud, I've stitched into my heart.",
+      "Meeting you, my lord, is the luckiest thing that's ever happened to me. Thank you."
+    ]
+  },
+  "xun-cai": {
+    "stranger": [
+      "Thanks, my lord. I don't thank people easily, so remember this one.",
+      "I'll accept your kindness. We're not exactly close, but I do appreciate it."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You really helped me out this time, and I'll find a way to repay you.",
+      "Thanks for looking out for me. I, Xun Cai, am not someone without a conscience. I'll remember this favor."
+    ],
+    "friend": [
+      "Thank you, my lord! I was still worrying about it, and the moment you stepped in, everything was solved.",
+      "Thanks to you, I didn't have to tough it out on my own. This thank-you is from the heart."
+    ],
+    "close": [
+      "My lord, thank you. With you by my side, my days are so much easier than before.",
+      "Thank you for always taking such good care of me. I'm clumsy with words, so all I can do is keep saying thank you."
+    ]
+  },
+  "yan-shi": {
+    "stranger": [
+      "Thank you, my lord. I'll remember your kindness. I'm truly grateful.",
+      "You went out of your way for me, my lord. I never expected that. Thank you."
+    ],
+    "acquaint": [
+      "Thank you, my lord. You always think of everything. I really appreciate it.",
+      "You've done me a huge favor, my lord. I won't forget it."
+    ],
+    "friend": [
+      "Thanks, my lord. With your help, things have been so much easier for me lately.",
+      "Honestly, my lord, you're so thoughtful. How can I not be moved?"
+    ],
+    "close": [
+      "My lord, thank you. With those words from you, I'm not afraid of any hardship.",
+      "You always keep me in your thoughts, my lord. I remember all of it. Thank you so much."
+    ]
+  },
+  "yin-furen": {
+    "stranger": [
+      "Thank you for looking after us, my lord. Without you, my son and I would never have settled in here.",
+      "You've gone to so much trouble, my lord. I'll remember your kindness."
+    ],
+    "acquaint": [
+      "Thank you for going out of your way to check on me, my lord. It warms my heart.",
+      "You were willing to help me, my lord, and I'm truly happy. Thank you."
+    ],
+    "friend": [
+      "Thank you, my lord! You're always so thoughtful, it really touches me.",
+      "You've helped me so much, I don't even know how to thank you. Here, have some sweets!"
+    ],
+    "close": [
+      "My lord, thank you for always being by my side. I could never repay what I owe you.",
+      "To be treated this way by you, my son and I... I feel so lucky for the rest of my life."
+    ]
+  },
+  "zhang-chang-pu": {
+    "stranger": [
+      "Thank you for your help, my lord. I'm new here, and I've learned so much from you.",
+      "It means a lot that you took the trouble, my lord. I'll work hard to repay you."
+    ],
+    "acquaint": [
+      "Thanks, my lord. I know how thoughtful you've been.",
+      "Thanks to you stepping in, everything went so smoothly. Really, thank you."
+    ],
+    "friend": [
+      "Thank you, my lord. With you by my side, I feel steady no matter what I do.",
+      "I really owe you this time. I'll cook tonight myself, so don't you dare say no."
+    ],
+    "close": [
+      "Thank you, my lord. Having you along this road is what gives me the courage to keep going.",
+      "I can't say many pretty things. I just want you to know how grateful I am."
+    ]
+  },
+  "zhang-ning": {
+    "stranger": [
+      "Thank you, my lord. I'll remember your kindness.",
+      "Thanks for looking out for me. I really appreciate it."
+    ],
+    "acquaint": [
+      "Thanks, my lord. I've kept what you did last time in mind.",
+      "Thanks to you, things got so much easier for me. Really, thank you."
+    ],
+    "friend": [
+      "Thanks, my lord! You've helped me so much, I owe you a meal.",
+      "If it weren't for you, I'd be running around like a headless chicken today."
+    ],
+    "close": [
+      "My lord, thank you for always being by my side. I know it in my heart.",
+      "With you here, I dare to move forward. Thank you, truly."
+    ]
+  },
+  "zhao-furen-wu": {
+    "stranger": [
+      "Thank you for your concern, my lord. I'll keep your kindness in my heart.",
+      "Thank you... I never expected you'd notice such a small thing."
+    ],
+    "acquaint": [
+      "Thank you, my lord. Your kindness is warmer than silk thread.",
+      "It's thanks to you that my problem got sorted out."
+    ],
+    "friend": [
+      "Thank you, my lord! I'm going to embroider this kindness right into the silk.",
+      "You always help me at just the right moment. I'm so thankful, so please accept my smile."
+    ],
+    "close": [
+      "My lord, thank you for always being by my side. I'll repay this with a lifetime of needlework.",
+      "I'm so glad you're here. I don't know how to thank you, so I'll just stitch you a few more pieces."
+    ]
+  },
+  "zhen-jiang": {
+    "stranger": [
+      "Thank you for taking me in, my lord. I'll work hard to repay your kindness.",
+      "Thanks for looking after me. I'll remember this kindness."
+    ],
+    "acquaint": [
+      "Thank you, my lord. Your thoughtfulness really warms my heart.",
+      "It's thanks to you that this got sorted out so smoothly."
+    ],
+    "friend": [
+      "My lord, thank you for always thinking of me. It makes my heart feel so warm.",
+      "Thanks to your help, I don't have to stay up all night rushing the work. Really, thank you."
+    ],
+    "close": [
+      "My lord, with you here, this finally feels like home. Thank you.",
+      "I'm not good with words. I just want to say, thank you for always staying by my side."
+    ]
+  },
+  "zou-shi": {
+    "stranger": [
+      "Thank you for helping me, my lord. I'll keep your kindness close to my heart.",
+      "Many thanks, my lord. I was honestly worried you'd turn me down, so this is a real relief."
+    ],
+    "acquaint": [
+      "Thanks, my lord. It's thanks to you that everything went so smoothly this time.",
+      "You've been a huge help, my lord. I won't forget it, and I'll pay you back one of these days."
+    ],
+    "friend": [
+      "Thanks, my lord. With you around, life feels so much easier.",
+      "I'll gladly accept your kindness, my lord. Next time, tea's on me!"
+    ],
+    "close": [
+      "My lord, thank you for always protecting me. I don't even know how I could repay you.",
+      "Because you're here, my lord, I can live my days in peace. I'll never forget this kindness."
+    ]
   }
 }

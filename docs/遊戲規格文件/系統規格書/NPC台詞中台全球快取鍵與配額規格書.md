@@ -58,6 +58,13 @@ interface DialogueCacheKey {
 ```
 
 - 鍵的雜湊由客戶端與伺服器用同一份 `shared/` 函式計算。
+- **本 repo 端已落地（2026-12-12，PROG-2-11661）**：`assets/scripts/shared/dialogue/DialogueKey.ts`。
+  - 鍵**直接從送往中台的請求本體推導**（`dialogueCacheKeyOf(request)`），不再另外手列欄位；請求多一個欄位，鍵就跟著變。
+  - 除上表外另入鍵：`locale`（語系不同不可共用）、`gender`、`age`（年齡先收成段代表值 12／30／65 再送，等同自稱分段）、`contextKey`、`interaction` 全部欄位（含 `eventId`、`targetId`、`targetName`）。`promptVer` 暫以請求的 `schemaVersion` 表示。
+  - 字數上限先收成 20／40／80／160 再送；省略的 `toneMode`、`locale`、`speechContextMode`、`llmModelPreset`、`maxChars` 以 `DIALOGUE_REQUEST_DEFAULTS` 補值（客戶端送出時用同一份）。
+  - `saveId`、`memoryContext` 為個人內容：有值時鍵標 `scope: personal`，只放雜湊 `personalRef`，不含原文；personal 鍵的台詞只能留在本機或玩家 DO，不得進全球庫。
+  - `memoryTags` 欄位已預留，記憶改封閉標籤前一律為空（第 4 章第 2 點，後續卡）。
+  - 測試 `tests/DialogueKeyCoverage.test.ts`：`NpcDialogueRequest` 新增欄位未在 `DIALOGUE_REQUEST_FIELD_COVERAGE` 分類即型別檢查失敗；任一 LLM 輸入改變而鍵不變即失敗。npc-brain 端的對應改動另由 `3klife-npc-brain` repo 開卡（SRV-09 第 5 章）。
 - 驗收測試：送進 LLM 的每一個欄位都必須能從 `DialogueCacheKey` 推導；測試列出 prompt builder 的所有輸入，任何一個不在鍵裡即失敗。
 
 ---
@@ -118,7 +125,7 @@ interface DialogueCacheKey {
 
 ---
 
-## 9. 錯誤碼（提案，E770～E789；待 Q-SRV-03 確認）
+## 9. 錯誤碼（E770～E789；2026-12-12 定案，PROG-2-11694）
 
 | 碼 | reason | 說明 |
 |---|---|---|
@@ -149,3 +156,40 @@ interface DialogueCacheKey {
 4. Worker 台詞閘道：JWT、玩家配額、全域預算、取代 Origin 放行。
 5. 審核流程與全球庫入庫規則。
 6. 台詞包下行與場景預取。
+
+---
+
+## 附錄 A. 泛用 NPC 與小孩的本機模板池 schema（PROG-2-12015）
+
+本機預生成的模板池，放在既有台詞資料夾 `assets/resources/data/dialogue/` 底下，四語系各一檔（`zh-TW`／`zh-CN`／`en`／`ja`），結構完全相同，句數與順序一致。用來在快取 miss、離線或「沒有專屬台詞的路人」時直接取用，不經中台。
+
+### A.1 泛用 NPC：`dialogue/npc-pool/<locale>.json`
+
+```
+{ "schema": "npc-line-pool.v1",
+  "pool": { "<職業>": { "<性格>": { "<心情>": { "<場景>": ["句", ...] } } } } }
+```
+
+- 職業：street_vendor、teahouse_keeper、tavern_owner、blacksmith、herb_shop、student、patrol_soldier、gate_guard、farmer、fisher、weaver、storyteller、porter、elder、villager、innkeeper。
+- 性格：cheerful、careful、sharp、shy、chatty、laidback。
+- 心情：happy、normal、tired、worried。場景：greet、idle、farewell。
+- 句中不含任何 `{}` 佔位符；稱呼只用「客官」「這位」「小哥」「你」等中性說法。
+- 取用：依 (職業, 性格, 心情, 場景) 查陣列；查不到時依序退回同職業同性格的 normal、同職業的 cheerful、最後 villager。
+
+### A.2 小孩：`dialogue/child-pool/<locale>.json`
+
+```
+{ "schema": "child-line-pool.v1",
+  "pool": { "<年齡段>": { "<性格>": { "<父母傳承特質>": { "<場景>": ["句", ...] } } } } }
+```
+
+- 年齡段：toddler（2～5 歲）、kid（6～11 歲）、teen（12～17 歲）。
+- 性格：Brave、Loyal、Wise、Playful（與學府學員性格同一套）。
+- 父母傳承特質：str、int、lea、pol、cha、luk（取孩子由父母繼承較高的那一項五維）。
+- 場景：greet_parent、play、proud、scolded、sleepy、ask。
+- 佔位符只有兩個，程式在顯示時代入：`{parent}`＝孩子對父母的稱呼（爹／娘等），`{name}`＝孩子自己的名字（幼兒常以名字自稱）。
+- 取用：同一格內不重複抽（保留最近 3 句的記憶）；特質沒有對應格時退回同年齡段同性格的任一特質。
+
+### A.3 內容規範
+
+白話、輕鬆、不悲劇；每句 12～30 字；不出現「AI」「系統」「遊戲」「玩家」；現代梗只能出現在主角內心 OS，不進 NPC 與小孩的台詞。量產工具：`tools_node/llm-batch/line-burn.js`（Sonnet 5.5，Message Batches）。

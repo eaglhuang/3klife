@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "$note": "盟軍援軍戰場到場（doc_spec_1596 §14.1、§5.11）。12/12 總 PM 定案：強度不加成不打折（militia=false，用兵種原數值）、第 2 回合到場、一場只來一位、退場休養 2 季（ally-aid-flow-tuning allyInjuryRestSeasons）。挑路 lanePick：laneScore（§5.11 公式，權重 1.0／0.8／0.6，使用者 12/12 本人確認，預設）；fewestPlayer 為保守備案（我方最少的路）。",
+  "arrivalTurn": 2,
+  "squadSize": 3,
+  "militia": false,
+  "lanePick": "laneScore",
+  "laneWeights": { "pressure": 1.0, "gap": 0.8, "danger": 0.6 }
+}

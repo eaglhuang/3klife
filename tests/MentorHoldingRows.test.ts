@@ -6,6 +6,7 @@ import { mentorHoldingRows } from '../assets/scripts/ui/core/MentorHoldingRows';
 import { MentorHoldingsController, type MentorHoldingsButtonBinding } from '../assets/scripts/ui/core/MentorHoldingsController';
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -35,7 +36,7 @@ export function createMentorHoldingRowsSuite(): TestSuite {
     });
 
     suite.test('大廳「支援」改開教官卡列表，不再開不存在的預製件', () => {
-        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         assert.isTrue(src.includes('void this._mentorHoldings?.open()'));
         assert.isTrue(!src.includes('openAsync(UIID.SupportCard)'));
     });

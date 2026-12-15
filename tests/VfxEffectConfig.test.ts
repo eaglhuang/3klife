@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import {
     CURRENT_VFX_EFFECT_TABLE_VERSION,
@@ -92,6 +92,25 @@ export function createVfxEffectConfigSuite(): TestSuite {
             }
         }
         assert.isTrue(checked > 20, `特效表應該有內容可查，實際 ${checked}`);
+    });
+
+    suite.test('甄姬奧義 zhen_ji_nova 有粒子積木，且每個積木代號都在登錄表（補齊前 blocks 為 0）', () => {
+        const effects = loadEffectTable();
+        const nova = effects.zhen_ji_nova as RawEffect;
+        const blocks = nova.blocks ?? [];
+        assert.isTrue(blocks.length >= 2 && blocks.length <= 4, `zhen_ji_nova blocks 應為 2～4 個，實際 ${blocks.length}`);
+        const registry = new Map(VFX_BLOCK_REGISTRY.map(block => [block.id, block] as const));
+        for (const block of blocks) {
+            assert.isTrue(!!block.blockId && registry.has(block.blockId), `zhen_ji_nova 積木 ${block.blockId} 不在登錄表`);
+        }
+    });
+
+    suite.test('battle_draw 有音效且音效檔存在於 assets/bundles/audio/clips', () => {
+        const effects = loadEffectTable();
+        const draw = effects.battle_draw as RawEffect & { audio?: string };
+        assert.isTrue(typeof draw.audio === 'string' && draw.audio !== '' && draw.audio !== '-', `battle_draw 應有音效，實際 ${String(draw.audio)}`);
+        const clipPath = join(__dirname, '../assets/bundles/audio/clips', `${draw.audio}.mp3`);
+        assert.isTrue(existsSync(clipPath), `battle_draw 音效檔不存在：${clipPath}`);
     });
 
     return suite;

@@ -12,6 +12,10 @@ import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
+import houseZhTW from '../assets/resources/i18n/parts/HOUSEUI.zh-TW.json';
+import houseZhCN from '../assets/resources/i18n/parts/HOUSEUI.zh-CN.json';
+import houseEn from '../assets/resources/i18n/parts/HOUSEUI.en.json';
+import houseJa from '../assets/resources/i18n/parts/HOUSEUI.ja.json';
 import { ACADEMY_GRADUATION_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/AcademyGraduationView';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
 import { createKnowledgeLedger, earnKnowledge, type AcademyKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
@@ -96,6 +100,12 @@ async function shopController(points: number, grant: (id: string) => boolean = (
 
 export function createAcademyGraduationUiSuite(): TestSuite {
     const suite = new TestSuite('AcademyGraduationUi (學府結業結算 PROG-2-1956)');
+
+    suite.test('戰法庫 id 查不到名稱時不外露英文鍵', () => {
+        const t = academyGraduationTexts({ ...resultOf(), newTactics: ['tactic-insp-fire-attack'] } as never, {});
+        assert.isTrue(!t.academyGradTactics.includes('tactic-'), t.academyGradTactics);
+        assert.isTrue(t.academyGradTactics.includes('一門戰法'));
+    });
 
     suite.test('檢視文字：評級、總和、戰法名稱查表、特質退回 id', () => {
         const t = academyGraduationTexts(resultOf(), { tacticName: (id) => (id === 'TAC_A' ? '火攻' : undefined), generalName: '小曹' });
@@ -245,7 +255,8 @@ export function createAcademyGraduationUiSuite(): TestSuite {
 
     suite.test('四語系：結業買戰法與結算文案鍵齊全', () => {
         const keys = Object.keys(ACADEMY_GRADUATION_FALLBACK_ZH_TW);
-        for (const [name, table] of [['zh-TW', zhTW], ['zh-CN', zhCN], ['en', en], ['ja', ja]] as const) {
+        for (const [name, table] of [['zh-TW', { ...zhTW, ...houseZhTW }], ['zh-CN', { ...zhCN, ...houseZhCN }], ['en', { ...en, ...houseEn }], ['ja', { ...ja, ...houseJa }]] as const) {
+            // 家學文字放分檔 HOUSEUI（base 語系檔之外），合併後檢查
             const missing = keys.filter((k) => !(k in (table as Record<string, unknown>)));
             assert.equals('', missing.join(','), name + ' 缺鍵');
         }

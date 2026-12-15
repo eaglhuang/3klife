@@ -38,7 +38,7 @@ const START_STATS: Readonly<Record<AcademyStatKey, number>> = { str: 120, lea: 1
 const RECUPERATE_BELOW_ENERGY = 40;
 const MAX_STEPS = 600;
 const BOND = 40;
-const MIDTERM_DEDUCTION = 20;
+const MIDTERM_DEDUCTION = 30;
 const LEGACY_FIELDS: readonly string[] = ['yearTrainByStat', 'yearRingByStat', 'injury', 'mentorGratitude', 'midtermMissed', 'goddessPrayer'];
 
 interface EngineRun {
@@ -216,15 +216,15 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
         assert.equals(statsOf(result.prayer.statsAfter), statsOf(result.snapshot.stats), '存檔快照五維應與評級用的五維一致');
     });
 
-    suite.test('期中未達標扣 20：扣分固定為設定值、不低於 0、扣分說明只在有扣時出現、扣分不改五維', () => {
+    suite.test('期中未達標扣 30：扣分固定為設定值、不低於 0、扣分說明只在有扣時出現、扣分不改五維', () => {
         const run = talliedRun();
-        assert.equals(MIDTERM_DEDUCTION, ACADEMY_GROWTH_RULES.rating.midtermMissDeduction, '期中未達標扣分設定應為 20');
+        assert.equals(MIDTERM_DEDUCTION, ACADEMY_GROWTH_RULES.rating.midtermMissDeduction, '期中未達標扣分設定應為 30');
         const ok = settle(run, { ...run.snap, midtermMissed: false });
         const miss = settle(run, { ...run.snap, midtermMissed: true });
         assert.equals(0, ok.rating.deduction, '達標不扣');
-        assert.equals(MIDTERM_DEDUCTION, miss.rating.deduction, '未達標扣 20');
+        assert.equals(MIDTERM_DEDUCTION, miss.rating.deduction, '未達標扣 30');
         assert.isTrue(ok.rating.penaltyNote === null, '沒扣時不應有扣分說明');
-        assert.isTrue(miss.rating.penaltyNote !== null && miss.rating.penaltyNote.args[0] === String(MIDTERM_DEDUCTION), '扣分說明應帶 20');
+        assert.isTrue(miss.rating.penaltyNote !== null && miss.rating.penaltyNote.args[0] === String(MIDTERM_DEDUCTION), '扣分說明應帶 30');
         assert.equals(Math.max(0, ok.rating.score - MIDTERM_DEDUCTION), miss.rating.score, '未達標評分應少 20（不低於 0）');
         assert.equals(statsOf(ok.snapshot.stats), statsOf(miss.snapshot.stats), '扣分只影響評級，不改五維');
         assert.isTrue(miss.rating.score >= 0, '評分不得為負');

@@ -1,31 +1,278 @@
 {
   "schema": "tea-brewing.v1",
-  "note": "新手開場茶館小玩法「泡茶」（§19，12/10 裁決：開場首教泡茶）。數值與文字鍵皆暫定；i18n 前綴 TEABREW。skillId 暫定為 tea_brew（生活技能目錄尚無此 id，待確認）。新手保底：第一次泡茶評等至少為普通。",
+  "note": "新手開場茶館小玩法「泡茶」（§19，12/10 裁決：開場首教泡茶）。數值與文字鍵皆暫定；茶葉已擴充為 12 種（含季節、稀有度、取得方式 acquire：shop 茶館販售／gift 送禮取得／event 事件取得／harvest 採收）；武將喝茶評語依評等各 30 句（commentKeys）；i18n 前綴 TEABREW。skillId 暫定為 tea_brew（生活技能目錄尚無此 id，待確認）。新手保底：第一次泡茶評等至少為普通。",
   "titleKey": "TEABREW.title",
   "skillId": "tea_brew",
   "shopId": "mkt_teahouse",
-  "tastes": ["light", "warm", "rich"],
+  "tastes": [
+    "light",
+    "warm",
+    "rich"
+  ],
   "leaves": [
     {
       "id": "green",
       "taste": "light",
       "nameKey": "TEABREW.leaf.green.name",
-      "idealTemp": [75, 80],
-      "steep": { "good": [2000, 3000], "ok": [1500, 4000] }
+      "idealTemp": [
+        75,
+        80
+      ],
+      "steep": {
+        "good": [
+          2000,
+          3000
+        ],
+        "ok": [
+          1500,
+          4000
+        ]
+      },
+      "season": "all",
+      "rarity": "common",
+      "acquire": "shop"
     },
     {
       "id": "oolong",
       "taste": "warm",
       "nameKey": "TEABREW.leaf.oolong.name",
-      "idealTemp": [85, 90],
-      "steep": { "good": [3500, 4500], "ok": [3000, 5500] }
+      "idealTemp": [
+        85,
+        90
+      ],
+      "steep": {
+        "good": [
+          3500,
+          4500
+        ],
+        "ok": [
+          3000,
+          5500
+        ]
+      },
+      "season": "autumn",
+      "rarity": "uncommon",
+      "acquire": "shop"
     },
     {
       "id": "black",
       "taste": "rich",
       "nameKey": "TEABREW.leaf.black.name",
-      "idealTemp": [95, 100],
-      "steep": { "good": [4500, 5500], "ok": [4000, 6500] }
+      "idealTemp": [
+        95,
+        100
+      ],
+      "steep": {
+        "good": [
+          4500,
+          5500
+        ],
+        "ok": [
+          4000,
+          6500
+        ]
+      },
+      "season": "winter",
+      "rarity": "common",
+      "acquire": "shop"
+    },
+    {
+      "id": "white",
+      "taste": "light",
+      "nameKey": "TEABREW.leaf.white.name",
+      "idealTemp": [
+        80,
+        85
+      ],
+      "steep": {
+        "good": [
+          2500,
+          3500
+        ],
+        "ok": [
+          2000,
+          4500
+        ]
+      },
+      "season": "spring",
+      "rarity": "uncommon",
+      "acquire": "gift"
+    },
+    {
+      "id": "puerh",
+      "taste": "rich",
+      "nameKey": "TEABREW.leaf.puerh.name",
+      "idealTemp": [
+        95,
+        100
+      ],
+      "steep": {
+        "good": [
+          5000,
+          6000
+        ],
+        "ok": [
+          4500,
+          7000
+        ]
+      },
+      "season": "winter",
+      "rarity": "uncommon",
+      "acquire": "event"
+    },
+    {
+      "id": "yellow",
+      "taste": "light",
+      "nameKey": "TEABREW.leaf.yellow.name",
+      "idealTemp": [
+        78,
+        82
+      ],
+      "steep": {
+        "good": [
+          2200,
+          3200
+        ],
+        "ok": [
+          1800,
+          4200
+        ]
+      },
+      "season": "spring",
+      "rarity": "rare",
+      "acquire": "event"
+    },
+    {
+      "id": "jasmine",
+      "taste": "warm",
+      "nameKey": "TEABREW.leaf.jasmine.name",
+      "idealTemp": [
+        80,
+        85
+      ],
+      "steep": {
+        "good": [
+          3000,
+          4000
+        ],
+        "ok": [
+          2500,
+          5000
+        ]
+      },
+      "season": "summer",
+      "rarity": "common",
+      "acquire": "shop"
+    },
+    {
+      "id": "chrysanthemum",
+      "taste": "light",
+      "nameKey": "TEABREW.leaf.chrysanthemum.name",
+      "idealTemp": [
+        85,
+        90
+      ],
+      "steep": {
+        "good": [
+          3000,
+          4000
+        ],
+        "ok": [
+          2500,
+          5000
+        ]
+      },
+      "season": "autumn",
+      "rarity": "common",
+      "acquire": "harvest"
+    },
+    {
+      "id": "mint",
+      "taste": "light",
+      "nameKey": "TEABREW.leaf.mint.name",
+      "idealTemp": [
+        90,
+        95
+      ],
+      "steep": {
+        "good": [
+          2000,
+          3000
+        ],
+        "ok": [
+          1500,
+          4000
+        ]
+      },
+      "season": "summer",
+      "rarity": "common",
+      "acquire": "harvest"
+    },
+    {
+      "id": "osmanthus",
+      "taste": "warm",
+      "nameKey": "TEABREW.leaf.osmanthus.name",
+      "idealTemp": [
+        80,
+        85
+      ],
+      "steep": {
+        "good": [
+          3000,
+          4000
+        ],
+        "ok": [
+          2500,
+          5000
+        ]
+      },
+      "season": "autumn",
+      "rarity": "uncommon",
+      "acquire": "gift"
+    },
+    {
+      "id": "matcha",
+      "taste": "rich",
+      "nameKey": "TEABREW.leaf.matcha.name",
+      "idealTemp": [
+        75,
+        80
+      ],
+      "steep": {
+        "good": [
+          1200,
+          2200
+        ],
+        "ok": [
+          900,
+          3000
+        ]
+      },
+      "season": "spring",
+      "rarity": "epic",
+      "acquire": "event"
+    },
+    {
+      "id": "dahongpao",
+      "taste": "warm",
+      "nameKey": "TEABREW.leaf.dahongpao.name",
+      "idealTemp": [
+        95,
+        100
+      ],
+      "steep": {
+        "good": [
+          4000,
+          5000
+        ],
+        "ok": [
+          3500,
+          6000
+        ]
+      },
+      "season": "winter",
+      "rarity": "rare",
+      "acquire": "gift"
     }
   ],
   "water": {
@@ -40,13 +287,132 @@
   },
   "firstBrewFloor": "ok",
   "stepKeys": {
-    "leaf": { "titleKey": "TEABREW.step.leaf.title", "hintKey": "TEABREW.step.leaf.hint" },
-    "water": { "titleKey": "TEABREW.step.water.title", "hintKey": "TEABREW.step.water.hint" },
-    "steep": { "titleKey": "TEABREW.step.steep.title", "hintKey": "TEABREW.step.steep.hint" }
+    "leaf": {
+      "titleKey": "TEABREW.step.leaf.title",
+      "hintKey": "TEABREW.step.leaf.hint"
+    },
+    "water": {
+      "titleKey": "TEABREW.step.water.title",
+      "hintKey": "TEABREW.step.water.hint"
+    },
+    "steep": {
+      "titleKey": "TEABREW.step.steep.title",
+      "hintKey": "TEABREW.step.steep.hint"
+    }
   },
   "rewards": {
-    "good": { "skillExp": 3, "shopAffinity": 2, "msgKey": "TEABREW.msg.good" },
-    "ok": { "skillExp": 2, "shopAffinity": 1, "msgKey": "TEABREW.msg.ok" },
-    "bad": { "skillExp": 1, "shopAffinity": 0, "msgKey": "TEABREW.msg.bad" }
+    "good": {
+      "skillExp": 3,
+      "shopAffinity": 2,
+      "msgKey": "TEABREW.msg.good"
+    },
+    "ok": {
+      "skillExp": 2,
+      "shopAffinity": 1,
+      "msgKey": "TEABREW.msg.ok"
+    },
+    "bad": {
+      "skillExp": 1,
+      "shopAffinity": 0,
+      "msgKey": "TEABREW.msg.bad"
+    }
+  },
+  "commentKeys": {
+    "good": [
+      "TEABREW.comment.good.01",
+      "TEABREW.comment.good.02",
+      "TEABREW.comment.good.03",
+      "TEABREW.comment.good.04",
+      "TEABREW.comment.good.05",
+      "TEABREW.comment.good.06",
+      "TEABREW.comment.good.07",
+      "TEABREW.comment.good.08",
+      "TEABREW.comment.good.09",
+      "TEABREW.comment.good.10",
+      "TEABREW.comment.good.11",
+      "TEABREW.comment.good.12",
+      "TEABREW.comment.good.13",
+      "TEABREW.comment.good.14",
+      "TEABREW.comment.good.15",
+      "TEABREW.comment.good.16",
+      "TEABREW.comment.good.17",
+      "TEABREW.comment.good.18",
+      "TEABREW.comment.good.19",
+      "TEABREW.comment.good.20",
+      "TEABREW.comment.good.21",
+      "TEABREW.comment.good.22",
+      "TEABREW.comment.good.23",
+      "TEABREW.comment.good.24",
+      "TEABREW.comment.good.25",
+      "TEABREW.comment.good.26",
+      "TEABREW.comment.good.27",
+      "TEABREW.comment.good.28",
+      "TEABREW.comment.good.29",
+      "TEABREW.comment.good.30"
+    ],
+    "ok": [
+      "TEABREW.comment.ok.01",
+      "TEABREW.comment.ok.02",
+      "TEABREW.comment.ok.03",
+      "TEABREW.comment.ok.04",
+      "TEABREW.comment.ok.05",
+      "TEABREW.comment.ok.06",
+      "TEABREW.comment.ok.07",
+      "TEABREW.comment.ok.08",
+      "TEABREW.comment.ok.09",
+      "TEABREW.comment.ok.10",
+      "TEABREW.comment.ok.11",
+      "TEABREW.comment.ok.12",
+      "TEABREW.comment.ok.13",
+      "TEABREW.comment.ok.14",
+      "TEABREW.comment.ok.15",
+      "TEABREW.comment.ok.16",
+      "TEABREW.comment.ok.17",
+      "TEABREW.comment.ok.18",
+      "TEABREW.comment.ok.19",
+      "TEABREW.comment.ok.20",
+      "TEABREW.comment.ok.21",
+      "TEABREW.comment.ok.22",
+      "TEABREW.comment.ok.23",
+      "TEABREW.comment.ok.24",
+      "TEABREW.comment.ok.25",
+      "TEABREW.comment.ok.26",
+      "TEABREW.comment.ok.27",
+      "TEABREW.comment.ok.28",
+      "TEABREW.comment.ok.29",
+      "TEABREW.comment.ok.30"
+    ],
+    "bad": [
+      "TEABREW.comment.bad.01",
+      "TEABREW.comment.bad.02",
+      "TEABREW.comment.bad.03",
+      "TEABREW.comment.bad.04",
+      "TEABREW.comment.bad.05",
+      "TEABREW.comment.bad.06",
+      "TEABREW.comment.bad.07",
+      "TEABREW.comment.bad.08",
+      "TEABREW.comment.bad.09",
+      "TEABREW.comment.bad.10",
+      "TEABREW.comment.bad.11",
+      "TEABREW.comment.bad.12",
+      "TEABREW.comment.bad.13",
+      "TEABREW.comment.bad.14",
+      "TEABREW.comment.bad.15",
+      "TEABREW.comment.bad.16",
+      "TEABREW.comment.bad.17",
+      "TEABREW.comment.bad.18",
+      "TEABREW.comment.bad.19",
+      "TEABREW.comment.bad.20",
+      "TEABREW.comment.bad.21",
+      "TEABREW.comment.bad.22",
+      "TEABREW.comment.bad.23",
+      "TEABREW.comment.bad.24",
+      "TEABREW.comment.bad.25",
+      "TEABREW.comment.bad.26",
+      "TEABREW.comment.bad.27",
+      "TEABREW.comment.bad.28",
+      "TEABREW.comment.bad.29",
+      "TEABREW.comment.bad.30"
+    ]
   }
 }

@@ -8,6 +8,7 @@
   "ui.academy.supportform.borrowEmpty": "No friend generals to borrow",
   "ui.academy.supportform.slotEmpty": "Empty",
   "ui.academy.supportform.slotBorrowEmpty": "Nothing borrowed",
+  "ui.academy.supportform.reason.alreadyInGroup": "Already in your formation",
   "ui.academy.supportform.reason.blocked": "Cannot borrow right now",
   "ui.academy.supportform.confirm": "Confirm Lineup",
   "ui.academy.supportform.close": "Back",

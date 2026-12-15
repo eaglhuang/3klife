@@ -35,7 +35,9 @@ export type TacticVfxExtraGroup =
     // 恐懼（PROG-2-11438）：獨立一套，不與虛弱共用
     | 'fear'
     // 召喚（PROG-2-10253，doc_spec_1359）：青綠陣圈升起＋召喚物落點光暈（零新動機）
-    | 'summon';
+    | 'summon'
+    // 火攻（周瑜炎陣）：焰色餘燼向上竄，專屬單一戰法，第一批「火」組其他火計不受影響
+    | 'inferno';
 
 export interface TacticVfxExtraRecipe extends TacticVfxRecipe {
     windup: TacticWindupMotif;
@@ -44,7 +46,7 @@ export interface TacticVfxExtraRecipe extends TacticVfxRecipe {
 
 export const TACTIC_VFX_EXTRA_GROUPS: readonly TacticVfxExtraGroup[] = Object.freeze([
     'thunder', 'ice', 'poison', 'slash', 'pierce', 'charge', 'volley', 'shadow', 'guard', 'chain', 'arcane', 'renew', 'quake',
-    'weaken', 'confuse', 'bless', 'purify', 'smite', 'rally', 'warcry', 'fear', 'summon',
+    'weaken', 'confuse', 'bless', 'purify', 'smite', 'rally', 'warcry', 'fear', 'summon', 'inferno',
 ]);
 
 /** 第三批 7 組（PROG-2-10240）；單測用來確認這 7 組每組都有招式或狀態掛點 */
@@ -101,6 +103,8 @@ export const EXTRA_TACTIC_VFX_RECIPES: Readonly<Record<TacticVfxExtraGroup, Tact
     fear: { main: rgb(170, 110, 230), glow: rgb(95, 55, 160), core: rgb(245, 235, 255), particlesPerCell: 8, windupParticles: 6, hitSec: 0.3, tailSec: 0.6, windup: 'shout', hit: 'startle' },
     // 召喚（PROG-2-10253）：青綠陣圈收束、召喚物落點穹頂光暈
     summon: { main: rgb(130, 245, 190), glow: rgb(40, 170, 130), core: rgb(235, 255, 245), particlesPerCell: 12, windupParticles: 8, hitSec: 0.35, tailSec: 0.6, windup: 'converge', hit: 'dome' },
+    // 火攻：深焰紅橘主色、暗紅暈、近白黃核心；前搖向上竄升，命中為餘燼上浮
+    inferno: { main: rgb(230, 70, 25), glow: rgb(150, 25, 10), core: rgb(255, 225, 140), particlesPerCell: 12, windupParticles: 8, hitSec: 0.35, tailSec: 0.6, windup: 'rise', hit: 'bubbles' },
 });
 
 /**
@@ -143,6 +147,8 @@ export const TACTIC_VFX_SKILL_GROUP: Readonly<Record<string, TacticVfxExtraGroup
     'zhang-fei-roar': 'warcry', 'insp-taunt': 'warcry',
     // 3 招新 profile（PROG-2-10253）：遺計＝虛弱組、國色＝祝福組（morale 原會落到 rally／morale 組，故必須寫表）；穩固走 stun 判斷（Rooted），不寫表
     'guo-jia-legacy': 'weaken', 'da-qiao-beauty': 'bless', 'summon-militia': 'summon',
+    // 火攻（周瑜炎陣）：專屬 inferno 組，不動第一批 fire 組（其他火計仍用 fire）
+    'zhou-yu-inferno': 'inferno',
 });
 
 /** 第二批各組的音效：沿用既有音檔（不新增檔案、不改發聲池上限），音量範圍同第一批。與 battle-audio-layers.json 的 tactic 區塊一致。 */
@@ -169,6 +175,7 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
     warcry: ['skill3'],
     fear: ['hurt'],
     summon: ['teleport'],
+    inferno: ['tactic_fire'],
 });
 
 /**

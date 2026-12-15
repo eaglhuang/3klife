@@ -32,7 +32,7 @@ export class DiscordSkillResolver implements BattleSkillResolver {
     const [target] = this.targetSelector.selectTargets(request, profile, context);
     const partner = target ? pickDiscordPartner(target, context.getFactionUnits(target.faction)) : null;
     if (!target || !partner) return blocked('no-target', `${request.battleSkillId} found no enemy pair to sow discord`);
-    if (target.controlResistChance > 0 && (context.randomSource?.() ?? Math.random()) < target.controlResistChance) {
+    if (target.controlResistChance > 0 && !!context.randomSource && context.randomSource() < target.controlResistChance) {
       return blocked('control-resisted', `${request.battleSkillId}:resisted:${target.id}`);
     }
     if (!context.controlUnit?.(target, casterFaction, turns)) {

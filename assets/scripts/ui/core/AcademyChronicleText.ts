@@ -12,6 +12,7 @@
 import {
     ACADEMY_CHRONICLE_DESC_KEY_PREFIX,
     ACADEMY_CHRONICLE_DESC_ZH_TW,
+    ACADEMY_CHRONICLE_PERSON_KEY_PREFIX,
     ACADEMY_CHRONICLE_TITLE_ZH_TW,
     academyChronicleTitleKey,
     chronicleKindOf,
@@ -50,6 +51,11 @@ const MIDTERM_FALLBACK_ZH_TW: Readonly<Record<string, string>> = { STRENGTH: '�
 /** 大寫底線 id（戰法 TACA_01、物品 ITEM_xxx…）；交給 idName 換名，換不到就當未知 */
 const UPPER_ID_TOKEN = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g;
 
+/** 小寫連字號戰法 id（tactic-insp-empty-fort、tactic-tpl-guo-jia-foresight）；交給 idName 換名，換不到退回「一門戰法」 */
+const TACTIC_KEBAB_TOKEN = /\btactic-[a-z0-9]+(?:-[a-z0-9]+)*\b/g;
+const TACTIC_UNKNOWN_KEY = 'ui.academy.opportunity.tactic_unknown';
+const TACTIC_UNKNOWN_FALLBACK = '一門戰法';
+
 /** 內部 id 的顯示名查詢（例如戰法庫）；查無回 undefined */
 export type AcademyChronicleIdName = (id: string) => string | undefined;
 /** 適性與地形鍵（cavalry、terrain:water 等） */
@@ -79,6 +85,7 @@ export function humanizeChronicleKeys(text: string, lookup: AcademyChronicleText
     return text
         .replace(STAT_TOKEN, (token) => academyStatDisplayName(token.toLowerCase() as AcademyStatKey, lookup))
         .replace(MIDTERM_TOKEN, (token) => textOf(lookup, `ui.academy.int.midterm.${token}.name`, MIDTERM_FALLBACK_ZH_TW[token]))
+        .replace(TACTIC_KEBAB_TOKEN, (token) => idName?.(token) ?? textOf(lookup, TACTIC_UNKNOWN_KEY, TACTIC_UNKNOWN_FALLBACK))
         .replace(UPPER_ID_TOKEN, (token) => idName?.(token) ?? unknown)
         .replace(APT_TOKEN, (token) => aptName(token, lookup))
         .replace(MARK_TOKEN, (token) => careerMarkDisplayName(token, lookup))
@@ -104,7 +111,7 @@ export function chronicleDetailText(entry: Readonly<AcademyChronicleLike>, looku
     if (!isAcademyChronicleDescKey(entry.description)) return humanizeChronicleKeys(entry.description, lookup, idName);
     const name = entry.description.slice(ACADEMY_CHRONICLE_DESC_KEY_PREFIX.length) as AcademyChronicleDescName;
     const template = textOf(lookup, entry.description, ACADEMY_CHRONICLE_DESC_ZH_TW[name] ?? entry.description);
-    const args = (entry.descArgs ?? []).map((arg) => (typeof arg === 'number' ? String(arg) : humanizeChronicleKeys(arg, lookup, idName)));
+    const args = (entry.descArgs ?? []).map((arg) => (typeof arg === 'number' ? String(arg) : personOrHumanize(arg, lookup, idName)));
     return template.replace(/\{(\d+)\}/g, (match, index: string) => {
         const value = args[Number(index)];
         return value === undefined ? match : value;
@@ -116,6 +123,26 @@ export function chronicleLineText(entry: Readonly<AcademyChronicleLike>, lookup:
     const title = chronicleTitleText(entry, lookup, idName);
     const detail = chronicleDetailText(entry, lookup, idName);
     return detail ? `${title}：${detail}` : title;
+}
+
+/** 人名參數（ui.academy.chronicle.person.*）走語系表，缺鍵退回繁中；其餘照舊換名 */
+const PERSON_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.chronicle.person.xun-yu': '荀彧',
+    'ui.academy.chronicle.person.guo-jia': '郭嘉',
+    'ui.academy.chronicle.person.chen-qun': '陳群',
+    'ui.academy.chronicle.person.sima-hui': '司馬徽',
+    'ui.academy.chronicle.person.pang-degong': '龐德公',
+    'ui.academy.chronicle.person.xun-shuang': '荀爽',
+};
+
+function personOrHumanize(arg: string, lookup: AcademyChronicleTextLookup, idName?: AcademyChronicleIdName): string {
+    // 連鎖事件紀事的標題與選項直接記語系鍵（ui.academy.chain.*），顯示時換成當前語系文字
+    if (arg.startsWith('ui.academy.chain.')) {
+        const localized = lookup(arg);
+        return localized === arg ? humanizeChronicleKeys(arg, lookup, idName) : localized;
+    }
+    if (!arg.startsWith(ACADEMY_CHRONICLE_PERSON_KEY_PREFIX)) return humanizeChronicleKeys(arg, lookup, idName);
+    return textOf(lookup, arg, PERSON_ZH_TW[arg] ?? arg);
 }
 
 function textOf(lookup: AcademyChronicleTextLookup, key: string, fallback: string): string {

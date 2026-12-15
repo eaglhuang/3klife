@@ -29,6 +29,7 @@ import {
 } from '../assets/scripts/core/systems/QaBattleEntry';
 import { executeQaBattleEntry, type QaBattleEntryDeps } from '../assets/scripts/ui/scenes/QaBattleEntryRunner';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const read = (rel: string): string => readFileSync(join(__dirname, '..', rel), 'utf8');
 const encounters = (JSON.parse(read('assets/resources/data/encounters.json')) as { encounters: EncounterConfig[] }).encounters;
 const generals = JSON.parse(read('assets/resources/data/generals.json')) as Array<{ id: string }>;
@@ -63,6 +64,14 @@ export function createQaBattleEntrySuite(): TestSuite {
         }
         assert.isFalse(isQaBattleRequested(undefined));
         assert.isFalse(isQaBattleRequested(null));
+    });
+
+    suite.test('qaAllyRef=1 才讓盟軍帶盟約識別（戰後結算用），未帶時不帶 ref', () => {
+        const plain = expectOk(resolveQaBattle('?qaBattle=1&qaAllyAid=ZhouYu', catalog));
+        assert.isTrue(plain.allyAid !== undefined && (plain.allyAid as { ref?: unknown }).ref === undefined);
+        const withRef = expectOk(resolveQaBattle('?qaBattle=1&qaAllyAid=ZhouYu&qaAllyRef=1', catalog));
+        assert.equals('ZhouYu', withRef.allyAid?.generalName);
+        assert.equals('qa-battle', (withRef.allyAid as { ref?: { battleId: string } }).ref?.battleId);
     });
 
     suite.test('?qaBattle=1：全部缺省時與大廳新手第一場相同（遭遇、主將、教學戰）', () => {
@@ -190,6 +199,32 @@ export function createQaBattleEntrySuite(): TestSuite {
         assert.contains(loader, 'if (this.ephemeralStorage) return new MemoryStorageAdapter();');
     });
 
+    suite.test('qaSave 與 qaBattle 並用：驗證不擋下、已隔離時不切記憶體暫存（直進入口不再停在登入場景）', async () => {
+        const catalog = realCatalog();
+        expectOk(resolveQaBattle('?qaBattle=1&qaSave=fresh', catalog));
+        const bad = resolveQaBattle('?qaBattle=1&qaSaev=fresh', catalog);
+        assert.isTrue('errors' in bad && bad.errors.some((e) => e.includes('qaSaev')));
+        const runWith = async (isolated: boolean) => {
+            const calls: string[] = [];
+            const deps: QaBattleEntryDeps = {
+                loadCatalog: async () => catalog,
+                resolveCampaignStageId: () => 'stage',
+                prepareBattleGlobals: async () => { calls.push('prepare'); },
+                clearStalePreviewKeys: () => { calls.push('clearKeys'); },
+                useEphemeralStorage: () => { calls.push('ephemeral'); },
+                enrollTempRoster: async () => null,
+                switchToBattle: () => { calls.push('switch'); },
+            };
+            const outcome = await executeQaBattleEntry('?qaBattle=1&qaSave=fresh', deps, { saveIsolated: isolated });
+            return { entered: outcome.entered, calls: calls.join(',') };
+        };
+        const isolatedRun = await runWith(true);
+        assert.isTrue(isolatedRun.entered);
+        assert.equals('clearKeys,prepare,switch', isolatedRun.calls);
+        const fallbackRun = await runWith(false);
+        assert.equals('clearKeys,ephemeral,prepare,switch', fallbackRun.calls);
+    });
+
     suite.test('直進入口順序：全域初始化（語系字串）完成後才切場景（PROG-2-9131）', async () => {
         const calls: string[] = [];
         const deps: QaBattleEntryDeps = {
@@ -295,7 +330,7 @@ export function createQaBattleEntrySuite(): TestSuite {
         assert.contains(runner, 'await services().i18n.setLocale(locale)');
         assert.contains(runner, 'services().i18n.locale');
         // 大廳開場的載語系呼叫維持不變
-        assert.contains(read('assets/scripts/ui/scenes/LobbyScene.ts'), 'await services().i18n.setLocale(services().i18n.locale)');
+        assert.contains(readLobbySceneSources(), 'await services().i18n.setLocale(services().i18n.locale)');
     });
 
     return suite;

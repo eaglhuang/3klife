@@ -24,6 +24,10 @@
     "morale": "morale"
   },
   "tribeNations": {
+    "XIONGNU": [
+      "bing",
+      "yuan"
+    ],
     "NANMAN": [
       "nanman"
     ],
@@ -37,6 +41,9 @@
     "QIANG": [
       "mateng",
       "liuzhang"
+    ],
+    "SHANYUE": [
+      "wu"
     ]
   },
   "assassinationDeathChance": 0.25,

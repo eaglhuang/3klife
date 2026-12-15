@@ -1,0 +1,246 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-12199",
+  "title": "3KLife sparse worktree script and config",
+  "status": "done",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-12199` and closed with `node atm.mjs taskflow close --task PROG-2-12199`."
+  ],
+  "deliverables": [
+    "tools_node/new-sparse-worktree.js",
+    "tools_node/sparse-worktree.json",
+    "tests/SparseWorktreeConfig.test.ts",
+    "docs/agent-briefs/tasks/PROG/PROG-2-12199.md"
+  ],
+  "scopePaths": [
+    "tools_node/new-sparse-worktree.js",
+    "tools_node/sparse-worktree.json",
+    "tests/SparseWorktreeConfig.test.ts",
+    "docs/agent-briefs/tasks/PROG/PROG-2-12199.md"
+  ],
+  "validators": [
+    "node tools_node/i18n-shards.js"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-12199.md",
+    "sectionTitle": "PROG-2-12199",
+    "headingLine": 34,
+    "hash": "5ade1363e65e811f",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/sp-1",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-12199.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:5ade1363e65e811f9e291a0b4598875299c442f7dc2ce0d433d1bff8375ce58d",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-12T15:56:44.547Z"
+    }
+  },
+  "importedAt": "2026-12-12T15:56:44.547Z",
+  "workAdmission": {
+    "recoveryMode": "auto",
+    "resolvedRecoveryMode": "disabled",
+    "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.tools.node.i18n.shards.js",
+      "command": "node tools_node/i18n-shards.js",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-12T15-59-25-964Z-close-9f7c05e00f30",
+  "lastTransitionAt": "2026-12-12T15:59:25.964Z",
+  "ledgerContractVersion": "task-ledger/v1",
+  "owner": "claude-sonnet-5-5",
+  "reservedAt": "2026-12-12T15:57:00.850Z",
+  "promotedAt": "2026-12-12T15:57:00.858Z",
+  "claim": {
+    "actorId": "claude-sonnet-5-5",
+    "leaseId": "lease-c75bc1ab5c5f",
+    "claimedAt": "2026-12-12T15:57:00.867Z",
+    "heartbeatAt": "2026-12-12T15:59:25.952Z",
+    "ttlSeconds": 1800,
+    "files": [
+      ".atm/history/tasks/PROG-2-12199.json",
+      "docs/agent-briefs/tasks/PROG/PROG-2-12199.md",
+      "tests/SparseWorktreeConfig.test.ts",
+      "tools_node/new-sparse-worktree.js",
+      "tools_node/sparse-worktree.json"
+    ],
+    "state": "released",
+    "laneSession": {
+      "laneSessionId": "lane-20261212155703-claude-sonnet-5-5-dbfedb3104",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261212155703-claude-sonnet-5-5-dbfedb3104\""
+    },
+    "reason": "closed"
+  },
+  "startedAt": "2026-12-12T15:57:00.867Z",
+  "startedByActor": "claude-sonnet-5-5",
+  "workAdmissionTicket": {
+    "schemaId": "atm.workAdmissionTicket.v1",
+    "specVersion": "0.1.0",
+    "ticketId": "wat-c365b22390a2ff3b",
+    "ticketDigest": "sha256:c365b22390a2ff3b1baf07b1c9329c5c88c468993fa293087b296fa14c452f86",
+    "taskId": "PROG-2-12199",
+    "origin": "claim",
+    "actorId": "claude-sonnet-5-5",
+    "laneSessionId": "lane-20261212155703-claude-sonnet-5-5-dbfedb3104",
+    "claimGeneration": "lease-c75bc1ab5c5f",
+    "issuedAt": "2026-12-12T15:57:00.867Z",
+    "expiresAt": "2026-12-12T16:27:00.867Z",
+    "scopeDigest": "sha256:77cceab761c3baf3a7b7d493a22473fae32b41e7dee086dfc6c83835a3269f42",
+    "runnerSelection": {
+      "runnerKind": "frozen",
+      "runnerRef": "release/atm-onefile/atm.mjs",
+      "selectedAt": "2026-12-12T15:57:00.867Z"
+    },
+    "grants": [
+      {
+        "kind": "file-write",
+        "values": [
+          ".atm/history/evidence/PROG-2-12199.*",
+          ".atm/history/task-events/PROG-2-12199/**",
+          ".atm/history/tasks/PROG-2-12199.json",
+          "docs/agent-briefs/tasks/PROG/PROG-2-12199.md",
+          "tests/SparseWorktreeConfig.test.ts",
+          "tools_node/new-sparse-worktree.js",
+          "tools_node/sparse-worktree.json"
+        ],
+        "digest": "sha256:9f33cf5710a92b2d344e89c7a427afe68afebb97b55e95fdef1dc1b19c9835b9"
+      },
+      {
+        "kind": "lifecycle-operation",
+        "values": [
+          "close",
+          "commit",
+          "push",
+          "stage",
+          "write"
+        ],
+        "digest": "sha256:a2f98ae20b476885ded7ed9f79b94ad99cf2b615779e9a8cc266680fc60f009f"
+      },
+      {
+        "kind": "process-manifest",
+        "values": [],
+        "digest": "sha256:706ceedd89f6ac8c08a76e915fa88ba979c4552a0890c95d8f9e01cc090afb8f"
+      }
+    ],
+    "deferredForeignResidue": [],
+    "recovery": {
+      "requestedMode": "auto",
+      "resolvedMode": "disabled",
+      "reasons": [
+        "low-risk-task"
+      ],
+      "maxSavePoints": 0,
+      "perTaskByteBudget": 0,
+      "repositoryByteBudget": 0,
+      "handoffTtlSeconds": 0,
+      "tempRoot": ".atm/runtime/work-admission-temp",
+      "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+    }
+  },
+  "startedBySessionId": "session-20261212155700-claude-sonnet-5-5-PROG-2-12199-21ea351709",
+  "taskDirectionLock": {
+    "schemaId": "atm.taskDirectionLock.v1",
+    "specVersion": "0.1.0",
+    "taskId": "PROG-2-12199",
+    "batchId": null,
+    "scopeKey": null,
+    "queueId": null,
+    "queueIndex": null,
+    "allowedFiles": [
+      ".atm/history/evidence/PROG-2-12199.*",
+      ".atm/history/task-events/PROG-2-12199/**",
+      ".atm/history/tasks/PROG-2-12199.json",
+      "docs/agent-briefs/tasks/PROG/PROG-2-12199.md",
+      "tests/SparseWorktreeConfig.test.ts",
+      "tools_node/new-sparse-worktree.js",
+      "tools_node/sparse-worktree.json"
+    ],
+    "planningReadOnlyPaths": [],
+    "planningMirrorPaths": [],
+    "allowPlanningMirror": false,
+    "promptHash": "2a9f9fd569ce358ec885122cd18eca62be6bf6dde0e7c73d6905c619ed60f2b2",
+    "actorId": "claude-sonnet-5-5",
+    "sessionId": "session-20261212155700-claude-sonnet-5-5-PROG-2-12199-21ea351709",
+    "laneSession": {
+      "laneSessionId": "lane-20261212155703-claude-sonnet-5-5-dbfedb3104",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261212155703-claude-sonnet-5-5-dbfedb3104\""
+    },
+    "createdAt": "2026-12-12T15:57:20.094Z",
+    "status": "active"
+  },
+  "closedAt": "2026-12-12T15:59:25.952Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261212155700-claude-sonnet-5-5-PROG-2-12199-21ea351709"
+}

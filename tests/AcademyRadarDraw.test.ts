@@ -4,6 +4,7 @@
  * 學府五維能力雷達圖純幾何與評級函式單元測試（uxRadar）
  */
 
+import { Node, UITransform } from 'cc';
 import { TestSuite, assert } from './TestRunner';
 import {
     RADAR_AXIS_COUNT,
@@ -15,7 +16,9 @@ import {
     computeRadarValuePoints,
     gradeLetterForValue,
     isRadarAtCap,
+    AcademyRadarDraw,
     radarAxisDirection,
+    RADAR_SHAPE_GAMMA,
     radarRatio,
 } from '../assets/scripts/ui/core/AcademyRadarDraw';
 
@@ -78,6 +81,17 @@ export function createAcademyRadarDrawSuite(): TestSuite {
         near(Math.hypot(pts[1].x, pts[1].y), 0, '0 值應在圓心');
     });
 
+    suite.test('顯示曲線讓小數值更明顯、端點不變（結業畫面 126/123/418/134/104）', () => {
+        const lin = computeRadarValuePoints([126, 123, 418, 134, 104], 100);
+        const cur = computeRadarValuePoints([126, 123, 418, 134, 104], 100, 500, RADAR_SHAPE_GAMMA);
+        for (let i = 0; i < 5; i++) {
+            assert.isTrue(Math.hypot(cur[i].x, cur[i].y) > Math.hypot(lin[i].x, lin[i].y), `第 ${i} 頂點應比線性更外`);
+        }
+        const ends = computeRadarValuePoints([500, 0, 0, 0, 0], 100, 500, RADAR_SHAPE_GAMMA);
+        near(Math.hypot(ends[0].x, ends[0].y), 100, '滿值仍貼外框');
+        near(Math.hypot(ends[1].x, ends[1].y), 0, '0 值仍在圓心');
+    });
+
     suite.test('格線環應為五邊形且半徑隨 level 線性變化', () => {
         const ring = computeRadarGridRing(0.5, 5, 100);
         assert.equals(5, ring.length, '應有 5 個頂點');
@@ -115,6 +129,36 @@ export function createAcademyRadarDrawSuite(): TestSuite {
         assert.isTrue(isRadarAtCap(800), '超過上限應標示上限');
         assert.isFalse(isRadarAtCap(499), '499 不應標示上限');
         assert.isFalse(isRadarAtCap(Number.NaN), 'NaN 不應標示上限');
+    });
+
+    suite.test('節點沒有 UITransform 時建構也不應拋錯，數值標籤錨點為 (0, 0.5)', () => {
+        // 測試樁的 Node 很精簡：補上 addChild／setPosition／destroy，讓子節點掛得上去
+        const patch = (n: Node): Node => {
+            const o = n as unknown as Record<string, unknown>;
+            o.addChild = (c: Node) => { patch(c); (n as unknown as { children: Node[] }).children.push(c); };
+            o.setPosition = () => undefined;
+            o.destroy = () => undefined;
+            o.isValid = true;
+            const rawAdd = (n as unknown as { addComponent: (c: unknown) => unknown }).addComponent.bind(n);
+            o.addComponent = (c: unknown) => {
+                const inst = rawAdd(c) as Record<string, unknown>;
+                // 測試樁的 UITransform 沒有 setAnchorPoint，補一個記錄錨點的
+                if (c === UITransform) inst.setAnchorPoint = (x: number, y: number) => { inst.anchorX = x; inst.anchorY = y; };
+                return inst;
+            };
+            return n;
+        };
+        const host = patch(new Node('Host'));
+        const draw = new AcademyRadarDraw(host, { radius: 100, barMaxWidth: 200 });
+        const valueNodes = host.children.filter((n) => n.name.startsWith('ValueLabel'));
+        assert.equals(RADAR_AXIS_COUNT, valueNodes.length, '應有每軸一個數值標籤節點');
+        for (const n of valueNodes) {
+            const ui = n.getComponent(UITransform);
+            assert.isTrue(!!ui, `${n.name} 應補上 UITransform`);
+            assert.equals(0, (ui as unknown as { anchorX: number }).anchorX, `${n.name} anchorX 應為 0`);
+            assert.equals(0.5, (ui as unknown as { anchorY: number }).anchorY, `${n.name} anchorY 應為 0.5`);
+        }
+        draw.destroy();
     });
 
     return suite;

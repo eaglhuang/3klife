@@ -11,7 +11,14 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { DEFEAT_VFX, defeatTextKeyOf, isGeneralAvatarUnitId } from '../assets/scripts/battle/views/BattleFlowVfx';
+import {
+    DEATH_GENERAL_EXTRA_BLOCK,
+    DEATH_GENERAL_EXTRA_YOFFSET,
+    DEFEAT_VFX,
+    deathExtraBlockOf,
+    defeatTextKeyOf,
+    isGeneralAvatarUnitId,
+} from '../assets/scripts/battle/views/BattleFlowVfx';
 import { VFX_BLOCK_REGISTRY } from '../assets/scripts/core/config/vfx-block-registry';
 import { FLOAT_TEXT_STYLES } from '../assets/scripts/core/systems/FloatTextStyle';
 
@@ -70,6 +77,16 @@ export function createDefeatVfxSuite(): TestSuite {
         assert.isTrue(isGeneralAvatarUnitId('player-general-1'));
         assert.isTrue(isGeneralAvatarUnitId('enemy-general-2'));
         assert.isTrue(!isGeneralAvatarUnitId('player-spear-3'));
+    });
+
+    suite.test('陣亡疊層：武將多疊一團既有爆炸積木，小兵不疊；積木有 prefabPath 且不在特效表（不改 vfx-effects.json）', () => {
+        assert.isTrue(deathExtraBlockOf('player-general-1') === DEATH_GENERAL_EXTRA_BLOCK, '武將陣亡應疊加額外積木');
+        assert.isTrue(deathExtraBlockOf('enemy-general-2') === DEATH_GENERAL_EXTRA_BLOCK, '敵方武將陣亡應疊加額外積木');
+        assert.isTrue(deathExtraBlockOf('player-spear-3') === null, '小兵陣亡不應多疊');
+        const byId = new Map(VFX_BLOCK_REGISTRY.map((b) => [b.id, b] as const));
+        assert.isTrue(!!byId.get(DEATH_GENERAL_EXTRA_BLOCK)?.prefabPath, '額外積木沒有 prefabPath');
+        assert.isTrue(!effects[DEATH_GENERAL_EXTRA_BLOCK] && !(effects.effects ?? {})[DEATH_GENERAL_EXTRA_BLOCK], '額外積木不應新增特效表鍵');
+        assert.isTrue(DEATH_GENERAL_EXTRA_YOFFSET > 0, '高度偏移須為正');
     });
 
     suite.test('playDeath 掛接演出；演出只在 View 層、不改結算', () => {

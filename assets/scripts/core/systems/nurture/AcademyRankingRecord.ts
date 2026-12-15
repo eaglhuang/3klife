@@ -8,7 +8,8 @@
  * - 本模組先定一個中立資料格式 `academyRankingRecord.v1`，欄位只用字串、數字與純物件，可直接 JSON 序列化。
  * - 之後風雲榜若要接收，由呼叫端把這筆紀錄映射成 addMetric／highlight（例如 metricKey 用 academy.grade.<grade>），
  *   映射規則不在這裡決定。
- * - 學府名稱由呼叫端傳入已在地化的字串；這裡不查 i18n 表。
+ * - 學府名稱存的是 i18n 鍵（如 ui.academy.flow.name.yingchuan），不存地化字串；顯示時才用 rankingAcademyLabel 翻譯。
+ *   這樣存檔與語系無關，換語系不會出現前後不一致。
  *
  * 數值與名稱佔位一律由呼叫端提供，這裡不寫死任何配表數字。
  */
@@ -30,7 +31,7 @@ export interface AcademyRankingRecordInput {
     year: number;
     /** 學府 id */
     academyId: AcademyId;
-    /** 已在地化的學府名稱（必填） */
+    /** 學府名稱的 i18n 鍵（必填，例 ui.academy.flow.name.yingchuan）；不可傳地化後的字串 */
     academyName: string;
     /** 結業評級 */
     grade: AcademyGrade;
@@ -43,12 +44,21 @@ export interface AcademyRankingRecord {
     readonly generalId: string;
     readonly year: number;
     readonly academyId: AcademyId;
+    /** 學府名稱的 i18n 鍵（存鍵，不存地化字串）；顯示端請用 rankingAcademyLabel 取得當前語系文字 */
     readonly academyName: string;
     readonly grade: AcademyGrade;
     readonly factors: AcademyFactorRecord[];
 }
 
 export class AcademyRankingRecordError extends Error {}
+
+/** i18n 查表函式：傳入鍵，回傳當前語系文字（由畫面端注入） */
+export type AcademyNameLookup = (key: string) => string;
+
+/** 風雲榜顯示用學府名：把紀錄裡存的 i18n 鍵翻成當前語系文字 */
+export function rankingAcademyLabel(record: Pick<AcademyRankingRecord, 'academyName'>, lookup: AcademyNameLookup): string {
+    return lookup(record.academyName);
+}
 
 /**
  * 依結業結果建出一筆學府結業紀錄（純函式，不改傳入物件）。

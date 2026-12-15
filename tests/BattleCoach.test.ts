@@ -22,7 +22,7 @@ export function createBattleCoachSuite(): TestSuite {
     ()=>{toasts++;}, h=>{hint=h;},()=>sp);
   listeners.get(EVENT_NAMES.UnitDeployed)!({faction:Faction.Enemy});assert.contains(hint.message,'①');
   listeners.get(EVENT_NAMES.UnitDeployed)!({faction:Faction.Player});assert.contains(hint.message,'②');
-  listeners.get(EVENT_NAMES.TurnPhaseChanged)!({turn:2});assert.contains(hint.message,'③');
+  listeners.get(EVENT_NAMES.TurnPhaseChanged)!({turn:2});assert.contains(hint.message,'戰法');listeners.get('first-battle-guide-next')!({});assert.contains(hint.message,'糧草');listeners.get('first-battle-guide-next')!({});assert.contains(hint.message,'③');
   assert.contains(hint.message,'0/80');assert.contains(hint.message,`每擊殺 +${SP_PER_KILL}`);
   sp.current=40;listeners.get(EVENT_NAMES.GeneralSpChanged)!({faction:Faction.Player,sp:40,maxSp:80});
   assert.contains(hint.message,'40/80');assert.contains(hint.message,'消耗 80 SP');

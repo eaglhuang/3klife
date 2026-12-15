@@ -7,6 +7,8 @@
  * - parseSchoolRandomEvents(raw)：事件表資料防呆；格式錯的事件會被略過並回報錯誤，不會讓整張表失效。
  *
  * 資料來源：assets/resources/data/life-school-random-events.json（Antigravity 包4，PR #2968）。
+ * 選項可選填 moodDelta（心情，整數，結果夾在心情上下限內）與 knowledgeDelta（學識點，整數，餘額不低於 0）；
+ * 舊事件沒有這兩個欄位時視為 0，結算結果與舊版完全相同（PROG-2-12273）。
  * 規則假設（規格未明文，先採保守預設）：
  *   - 同一則事件在同一修業期內只觸發一次（doneEventIds 內者不再列入候選）。
  *   - 好感與屬性變化只做加減，不在引擎內夾限（上限由呼叫端 UI／存檔層決定）。
@@ -14,6 +16,7 @@
  * Unity 對照：像一個無 MonoBehaviour 的 EventDirector，給定狀態與亂數源就得到固定結果。
  */
 import { IDeterministicRng } from './AcademyTypes';
+import { clampMood } from './AcademyGrowthRules';
 
 export const SCHOOL_EVENT_SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export type SchoolEventSeason = typeof SCHOOL_EVENT_SEASONS[number];
@@ -42,6 +45,10 @@ export interface SchoolEventOption {
     label: Readonly<Record<string, string>>;
     mentorBondDelta: Readonly<Record<string, number>>;
     statDelta: Readonly<Record<string, number>>;
+    /** 心情變化（整數，選填；缺值視為 0）。結算時夾在心情上下限內 */
+    moodDelta?: number;
+    /** 學識點變化（整數，選填；缺值視為 0）。結算時餘額不低於 0 */
+    knowledgeDelta?: number;
 }
 
 export interface SchoolRandomEvent {
@@ -63,6 +70,10 @@ export interface SchoolEventContext {
     doneEventIds: readonly string[];
     mentorBond: Readonly<Record<string, number>>;
     stats: Readonly<Record<string, number>>;
+    /** 目前心情；缺值視為心情初始值（clampMood 的預設） */
+    mood?: number;
+    /** 目前學識點餘額；缺值視為 0 */
+    knowledgePoints?: number;
 }
 
 export interface SchoolEventSettlement {
@@ -71,6 +82,14 @@ export interface SchoolEventSettlement {
     mentorBond: Record<string, number>;
     stats: Record<string, number>;
     doneEventIds: string[];
+    /** 結算後的心情（已夾限） */
+    mood: number;
+    /** 心情實際變動量（被上下限吃掉後的差額）；0 代表沒變 */
+    moodApplied: number;
+    /** 結算後的學識點餘額（不低於 0） */
+    knowledgePoints: number;
+    /** 學識點實際變動量（扣到 0 為止）；0 代表沒變 */
+    knowledgeApplied: number;
 }
 
 export class AcademySchoolEventError extends Error {
@@ -154,7 +173,17 @@ export function settleSchoolEvent(
     const doneEventIds = ctx.doneEventIds.indexOf(event.id) >= 0
         ? [...ctx.doneEventIds]
         : [...ctx.doneEventIds, event.id];
-    return { eventId: event.id, optionId, mentorBond, stats, doneEventIds };
+    const mood0 = clampMood(ctx.mood);
+    const mood = clampMood(mood0 + (option.moodDelta ?? 0));
+    const points0 = typeof ctx.knowledgePoints === 'number' && Number.isFinite(ctx.knowledgePoints)
+        ? Math.max(0, Math.floor(ctx.knowledgePoints))
+        : 0;
+    const knowledgePoints = Math.max(0, points0 + (option.knowledgeDelta ?? 0));
+    return {
+        eventId: event.id, optionId, mentorBond, stats, doneEventIds,
+        mood, moodApplied: mood - mood0,
+        knowledgePoints, knowledgeApplied: knowledgePoints - points0,
+    };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -176,12 +205,18 @@ function parseOption(raw: unknown): SchoolEventOption | null {
     if (typeof raw.id !== 'string' || raw.id.length === 0) return null;
     if (!isLocaleMap(raw.label)) return null;
     if (!isNumberMap(raw.mentorBondDelta) || !isNumberMap(raw.statDelta)) return null;
-    return {
+    // 心情與學識點：選填，有值就必須是整數（小數會讓帳本與心情階段對不上）
+    if (raw.moodDelta !== undefined && !Number.isInteger(raw.moodDelta)) return null;
+    if (raw.knowledgeDelta !== undefined && !Number.isInteger(raw.knowledgeDelta)) return null;
+    const option: SchoolEventOption = {
         id: raw.id,
         label: raw.label,
         mentorBondDelta: raw.mentorBondDelta,
         statDelta: raw.statDelta,
     };
+    if (raw.moodDelta !== undefined) option.moodDelta = raw.moodDelta as number;
+    if (raw.knowledgeDelta !== undefined) option.knowledgeDelta = raw.knowledgeDelta as number;
+    return option;
 }
 
 function parseTrigger(raw: unknown): SchoolEventTrigger | null {

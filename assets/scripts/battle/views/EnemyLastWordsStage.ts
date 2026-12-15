@@ -281,6 +281,11 @@ export class EnemyLastWordsStage {
         this.idleTimer = setTimeout(() => this.advance(), ENEMY_STAGE_IDLE_ADVANCE_SEC * 1000);
     }
 
+    /** 離開戰場時強制收掉：清閒置計時器、銷毀節點並 resolve（不留尚未觸發的計時器）。 */
+    public dispose(): void {
+        this.close();
+    }
+
     /** 收掉演出（講完、或跳過）：銷毀節點並 resolve。重複呼叫無效。 */
     private close(): void {
         if (this.finished) return;
