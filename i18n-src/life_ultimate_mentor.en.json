@@ -1,0 +1,20 @@
+{
+  "life.ultimate.mentor.craftsman.hint": "Solid craft. Train {0} to {1} more XP and you may master a trick.",
+  "life.ultimate.mentor.craftsman.exact": "Truth is, {0} XP short. Fill it and I'll teach you.",
+  "life.ultimate.mentor.chef.hint": "Your heat control is sharp. Cook {0}-{1} more XP for my signature.",
+  "life.ultimate.mentor.chef.exact": "Save up {0} more XP, and treat me to a bowl then.",
+  "life.ultimate.mentor.merchant.hint": "Sharp mind. Train {0}-{1} more XP to learn the trade's tricks.",
+  "life.ultimate.mentor.merchant.exact": "Honestly, {0} XP short. Then my best trick is yours, free.",
+  "life.ultimate.mentor.hermit.hint": "Look at hills and streams long enough; after {0}-{1} XP, you'll see.",
+  "life.ultimate.mentor.hermit.exact": "{0} XP short. Don't rush; this can't be rushed.",
+  "life.ultimate.mentor.scholar.hint": "Learning's there. Study {0}-{1} more XP for a breakthrough.",
+  "life.ultimate.mentor.scholar.exact": "{0} XP short. Fill it and I'll give the last lesson.",
+  "life.ultimate.mentor.healer.hint": "Good touch. Train {0}-{1} more XP to learn my secret.",
+  "life.ultimate.mentor.healer.exact": "{0} XP more. That day, I'll write it down for you.",
+  "life.ultimate.mentor.artist.hint": "Your tune has flavor. {0}-{1} more XP for a matchless piece.",
+  "life.ultimate.mentor.artist.exact": "{0} XP short. I'll save you a seat.",
+  "life.ultimate.mentor.instructor.hint": "Basics solid. Drill {0}-{1} more XP to learn my specialty.",
+  "life.ultimate.mentor.instructor.exact": "{0} XP owed. Grit through, and I'll teach you myself.",
+  "life.ultimate.mentor.monk.hint": "Your mind calms. Cultivate {0}-{1} more XP for insight.",
+  "life.ultimate.mentor.monk.exact": "Donor, {0} XP more. No hurry; you'll understand."
+}

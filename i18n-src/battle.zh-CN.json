@@ -1,0 +1,7 @@
+{
+  "battle.ally.arrived": "盟军{0}书援跟赶书战场。",
+  "battle.allybar.waiting": "盟军 {0}：第 {1} 恢起书场",
+  "battle.allybar.arrived": "盟军 {0}：来书场作战",
+  "battle.allybar.resting": "盟军 {0}：受伤退场休养",
+  "battle.ally.arrived_lanes": "盟军{0}书援跟从第 {1} 虫赶书战场。"
+}
