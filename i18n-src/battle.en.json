@@ -1,0 +1,7 @@
+{
+  "battle.ally.arrived": "Ally {0}'s aid reached the field!",
+  "battle.allybar.waiting": "Ally {0}: arrives turn {1}",
+  "battle.allybar.arrived": "Ally {0}: in the fight",
+  "battle.allybar.resting": "Ally {0}: wounded, resting",
+  "battle.ally.arrived_lanes": "Ally {0}'s reinforcements arrived on lane {1}!"
+}

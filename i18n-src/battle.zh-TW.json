@@ -1,0 +1,7 @@
+{
+  "battle.ally.arrived": "盟軍{0}的援兵趕到戰場！",
+  "battle.allybar.waiting": "盟軍 {0}：第 {1} 回合到場",
+  "battle.allybar.arrived": "盟軍 {0}：已到場作戰",
+  "battle.allybar.resting": "盟軍 {0}：受傷退場休養",
+  "battle.ally.arrived_lanes": "盟軍{0}的援兵從第 {1} 路趕到戰場！"
+}
