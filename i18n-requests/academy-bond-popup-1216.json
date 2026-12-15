@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-12332",
+  "requests": [
+    { "key": "ui.academy.bondpopup.heading", "zhTW": "羈絆事件", "screen": "academy-bond-popup", "maxWidth": 8, "note": "羈絆彈窗標題；支援卡與主角之間的一次小事件，語氣輕鬆親切" }
+  ]
+}
