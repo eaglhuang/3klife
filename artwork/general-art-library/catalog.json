@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-15",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -13098,16 +13098,16 @@
             "version": "0002",
             "file": "busts/xiahou_shi__夏侯氏__bust_0002.png",
             "status": "review-pending",
-            "sha256": "20bc5393524ca626e87e4aeadb169158c1a23f730b3662e904d6cb80b9538e5c",
+            "sha256": "102d048aa522934a14c5b5ec10a9e597e6eefc98085e2929cc30c859b936dabe",
             "canvas": "900x1000 RGBA",
             "sourceStanding": "standing/xiahou_shi__夏侯氏__standing_0004.png",
             "cropBox": [
-              287,
+              296,
               0,
-              450,
-              500
+              432,
+              480
             ],
-            "note": "由 standing_0004 等比純裁切，未重畫臉髮服裝；頭部水平置中，保留完整肩胸與胸部底線。"
+            "note": "由 standing_0004 等比純裁切，未重畫臉髮服裝；下緣收到完整胸部底線，不含腰腹，頭部保持水平置中。"
           }
         ]
       }
