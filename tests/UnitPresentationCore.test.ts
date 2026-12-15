@@ -4,7 +4,7 @@ import * as path from 'path';
 import { GENERAL_MISSING_FALLBACK_DEFAULT, currentGeneralMissingFallback, generalMissingFallbackOrder, setGeneralMissingFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { ActionClip, STOP_BRAKE_MIN_RATIO, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
-import { MAX_WALK_ANIMATION_SPEED, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { MAX_WALK_ANIMATION_SPEED, mountedScaleFor, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { resolveClipName } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { ENEMY_CAVALRY_TINT, ENEMY_TROOP_TINT, troopSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { selectDuelExchanges } from '../assets/scripts/battle/shared/DuelPresentationCore';
@@ -319,6 +319,27 @@ console.log('UnitPresentationCore retreat facing ok');
         const src = fs.readFileSync(path.resolve(__dirname, '..', 'assets/scripts/battle/views/UnitRenderer.ts'), 'utf8');
         assert.ok(src.includes('generalMissingFallbackOrder(currentGeneralMissingFallback())'), 'syncGeneralFallback 應依設定決定回退順序');
         assert.ok(src.includes("fallbackOrder.includes('standee') && needsStandeeFallback("), '站牌只能在站牌模式下出現');
+    });
+    suite.test('騎馬武將顯示比例：騎手頭與上身與步行版同大（差 5% 內），馬等比放大，只動顯示、腳底不動', () => {
+        const walk = generalSpineConfig('zhang-fei', null, 0)!;
+        const riders: Record<string, number> = { lu_bu: 0.49351, guan_yu: 0.48243, zhao_yun: 0.47182 };
+        for (const key of Object.keys(riders)) {
+            const m = mountedScaleFor(key);
+            const effective = (m.displayScale / walk.displayScale) * riders[key];
+            assert.ok(Math.abs(effective - 1) <= 0.05, `${key} 騎手有效比例 ${effective.toFixed(3)} 應在步行版 ±5%`);
+            assert.ok(m.labelToFoot > walk.labelToFoot, `${key} 頭頂標籤要隨放大抬高`);
+        }
+        const zhao = generalSpineConfig('zhao-yun', null, 1);
+        if (zhao && zhao.path.includes('mount')) {
+            assert.equal(zhao.displayScale, mountedScaleFor('zhao_yun').displayScale);
+            assert.equal(zhao.footOffset.y, 0);
+        }
+        // 資料缺漏／不合理時退回舊顯示（倍率 1）
+        const bad = mountedScaleFor('lu_bu', { defaultRiderRootScale: 0, headMatch: 1, labelToFootRatio: 1.35, generals: {} });
+        assert.equal(bad.displayScale, 0.22);
+        assert.equal(bad.labelToFoot, 230);
+        // 武將不在表內：用預設騎手比例
+        assert.ok(mountedScaleFor('nobody').displayScale > 0.4);
     });
     return suite;
 }
