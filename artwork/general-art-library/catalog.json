@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -3088,7 +3088,7 @@
         ]
       },
       "battle": {
-        "activeVersion": "0002",
+        "activeVersion": "0003",
         "status": "review-pending",
         "history": [
           {
@@ -3108,6 +3108,15 @@
             "canvas": "1024x1536 RGBA",
             "pose": "A",
             "qc": "250px preview: forward low lunge with diagonal sword strike; full figure, boots and straight blade visible; silhouette proportionally fitted within central 75% width; transparent RGBA; review candidate."
+          },
+          {
+            "version": "0003",
+            "file": "battle/cao_cao__曹操__battle_0003.png",
+            "status": "review-pending",
+            "sha256": "8e6ffae54b1fc10f6cdb2c07c13caf98eef765b93d3478978a0701eb7c497bb1",
+            "canvas": "1086x1448 RGBA",
+            "pose": "A",
+            "qc": "125px then 250px preview: full-body forward low lunge with two-handed long-sword strike; figure, boots and sword visible; sword axis reads straight; transparent RGBA."
           }
         ]
       }
