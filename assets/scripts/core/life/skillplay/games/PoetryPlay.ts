@@ -38,7 +38,7 @@ for (let k = 0; k < POEM_LINE; k++) {
 }
 
 export const POETRY_DEF: SkillPlayDef = {
-    skillId: 'poetry', nameKey: 'life.play.poetry.name', hintKey: 'life.play.poetry.hint',
+    skillId: 'poetry', nameKey: 'life.play.poetry.name', hintKey: 'life.play.poetry.hint2',
     coreOp: '從字塊依序挑四字排成一句，句尾字要押韻',
     twist: '每局韻腳不同（紅、綠、藍三部之一）；每句池中保證有押韻字塊',
     expGame: 'calligraphy', durationSec: 30, art, controls,
