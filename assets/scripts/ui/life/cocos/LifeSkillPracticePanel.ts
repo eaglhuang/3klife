@@ -12,6 +12,7 @@
  *  - 通用按時機練習（game='timing'）：沒有專屬小遊戲的生活技能共用，由 skillId 指定技能；
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
+import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
 import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
 import { hasSkillPopupArt, skillPopupArtPath } from '../../../core/life/LifeSkillArtPaths';
 import { skillArtBadge } from '../../../core/life/LifeSkillArtFallback';
@@ -234,7 +235,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     public init(t: Translate, onClose: () => void, opts: PracticeOpenOptions): void {
-        this.t = t;
+        this.t = withPlayFallback(t);
         this.onClose = onClose;
         this.generalId = opts.generalId;
         this.build();
