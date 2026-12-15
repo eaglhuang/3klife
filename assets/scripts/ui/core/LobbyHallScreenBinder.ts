@@ -203,7 +203,11 @@ export class LobbyHallScreenBinder {
         this._bindWallTargets();
         this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
-        mountSeasonAutoShow(services().session, this._worldMap);
+        try {
+            mountSeasonAutoShow(services().session, this._worldMap);
+        } catch {
+            /* 季序旁路掛不上不擋大廳（測試環境或服務未就緒） */
+        }
         if (WorldMapEntry.demoFlagged()) setTimeout(() => this._worldMap.runDemoIfFlagged(), 1500);
         // 設計稿牆上寫死的範例任務不可被玩家看到或點到：真任務資料到之前先收成載入狀態（PROG-2-9130）
         this.setWallsLoading();
