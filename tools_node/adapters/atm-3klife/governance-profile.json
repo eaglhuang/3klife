@@ -164,7 +164,7 @@
           {
             "name": "Task ID reservation guard",
             "shell": "bash",
-            "run": "set -euo pipefail\nnode tools_node/test/task-id-guard-flow.test.js\nnode tools_node/test/task-id-remote-occupancy.test.js"
+            "run": "set -euo pipefail\nnode tools_node/test/task-id-guard-flow.test.js\nnode tools_node/test/task-id-remote-occupancy.test.js\nnode tools_node/test/task-id-cross-clone-reservation.test.js"
           },
           {
             "name": "Task card identity guard",

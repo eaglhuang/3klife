@@ -69,7 +69,7 @@
     "test:legacy-h2u-first-win-regression": "node tools_node/test/legacy-h2u-first-win-regression.test.js",
     "test:life-i18n": "node tools_node/test/life-i18n-completeness.test.js && node tools_node/check-life-i18n.js",
     "test:atm-flow": "node tools_node/test/atm-flow.test.js",
-    "test:task-id-reservation": "node tools_node/test/task-id-guard-flow.test.js && node tools_node/test/task-id-remote-occupancy.test.js",
+    "test:task-id-reservation": "node tools_node/test/task-id-guard-flow.test.js && node tools_node/test/task-id-remote-occupancy.test.js && node tools_node/test/task-id-cross-clone-reservation.test.js",
     "test:task-card-identity": "node tools_node/test/task-card-identity-guard.test.js && node tools_node/validate-task-card-identity.js --base origin/master",
     "test:atm-atomize": "node tools_node/test/atm-atomize.test.js",
     "validate:atm-stability-closeout": "node tools_node/validate-atm-stability-closeout.js",
