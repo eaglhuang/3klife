@@ -7,5 +7,8 @@
   "returnSec": 1.0,
   "fadedAlpha": 0.45,
   "swayPx": 3,
-  "swayPeriodSec": 4
+  "swayPeriodSec": 4,
+  "iconScale": 1.5,
+  "retreatPx": 22,
+  "markScale": 1
 }

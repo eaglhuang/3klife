@@ -17,7 +17,13 @@ export { buildFrontierJob, edgePoint, parseFrontier, tribeColorHex, type Frontie
 
 export class FrontierSilhouetteLayer {
     private readonly _host: Node;
-    private readonly _items: { def: FrontierDef; node: Node; at: MapPt; plan: TribeSwayPlan | null; p: number; arrivedSec: number; alpha: number }[] = [];
+    private readonly _items: {
+        def: FrontierDef; node: Node; at: MapPt; plan: TribeSwayPlan | null; p: number; arrivedSec: number; alpha: number;
+        /** 被擊退的退走進度 0..1 */
+        r: number;
+        /** 涉事／被擊退標記（獨立節點，不隨剪影變淡）；掛 Graphics，狀態變了才重畫 */
+        mark: Node | null; markKind: 'none' | 'alert' | 'retreat';
+    }[] = [];
     private _swayParams: FrontierSwayParams = DEFAULT_SWAY_PARAMS;
     private _clock = 0;
     private _mapW = 1280;
@@ -44,7 +50,7 @@ export class FrontierSilhouetteLayer {
                 node.layer = this._host.layer;
                 node.addComponent(Graphics);
                 this._host.addChild(node);
-                it = { def, node, at, plan: null, p: 0, arrivedSec: -1, alpha: 1 };
+                it = { def, node, at, plan: null, p: 0, arrivedSec: -1, alpha: 1, r: 0, mark: null, markKind: 'none' };
                 this._items.push(it);
             } else {
                 it.def = def;
@@ -52,7 +58,10 @@ export class FrontierSilhouetteLayer {
             }
             this._draw(it.node, def);
         }
-        for (let i = defs.length; i < this._items.length; i++) this._items[i].node.active = false;
+        for (let i = defs.length; i < this._items.length; i++) {
+            this._items[i].node.active = false;
+            if (this._items[i].mark) (this._items[i].mark as Node).active = false;
+        }
         this._place();
     }
 
@@ -95,12 +104,24 @@ export class FrontierSilhouetteLayer {
                 x += (tx - base.x) * it.p;
                 y += (ty - base.y) * it.p;
             }
-            if (it.p === 0) {
+            // 被擊退：向地圖外（離中心的方向）退走 retreatPx，回到無事時退回原位
+            const repelled = plan && plan.state === 'repelled';
+            it.r = stepToward(it.r, repelled ? 1 : 0, dtSec, repelled ? sp.returnSec : sp.returnSec * 0.6);
+            const len = Math.hypot(base.x, base.y) || 1;
+            const dirX = base.x / len;
+            const dirY = base.y / len;
+            if (it.r > 0) {
+                x += dirX * sp.retreatPx * it.r;
+                y += dirY * sp.retreatPx * it.r;
+            }
+            if (it.p === 0 && it.r === 0) {
                 const o = swayOffset(index, this._clock, sp);
                 x += o.x;
                 y += o.y;
             }
             it.node.setPosition(x, y, 0);
+            it.node.setScale(sp.iconScale, sp.iconScale, 1);
+            this._updateMark(it, x, y, dirX, dirY, sp.iconScale, sp.markScale);
             const wantAlpha = plan ? plan.alpha : 1;
             it.alpha = stepToward(it.alpha, wantAlpha, dtSec, 0.6);
             const pulse = it.arrivedSec >= 0 ? pulseFactor(this._clock - it.arrivedSec, sp) : 1;
@@ -126,6 +147,78 @@ export class FrontierSilhouetteLayer {
 
     public get count(): number {
         return this._items.filter((x) => x.node.active).length;
+    }
+
+    /** 涉事＝紅色警示旗＋塵土；被擊退＝灰色箭頭指向退走方向；無事＝沒有標記。 */
+    private _updateMark(it: { def: FrontierDef; node: Node; p: number; r: number; plan: TribeSwayPlan | null; mark: Node | null; markKind: 'none' | 'alert' | 'retreat' },
+        x: number, y: number, dirX: number, dirY: number, iconScale: number, markScale: number): void {
+        const want: 'none' | 'alert' | 'retreat' = it.plan && it.plan.state === 'involved' && it.p > 0.6 ? 'alert'
+            : it.plan && it.plan.state === 'repelled' && it.r > 0.3 ? 'retreat' : 'none';
+        if (want === 'none') {
+            if (it.mark) it.mark.active = false;
+            it.markKind = 'none';
+            return;
+        }
+        if (!it.mark) {
+            const m = new Node(`world_frontier_mark_${it.def.tribeId}`);
+            m.layer = this._host.layer;
+            m.addComponent(Graphics);
+            this._host.addChild(m);
+            it.mark = m;
+        }
+        const m = it.mark;
+        m.active = true;
+        if (it.markKind !== want) {
+            it.markKind = want;
+            this._drawMark(m, want);
+        }
+        const k = markScale * (want === 'alert' ? 1 + 0.12 * Math.sin(this._clock * 6) : 1);
+        m.setScale(k, k, 1);
+        if (want === 'alert') {
+            m.setRotationFromEuler(0, 0, 0);
+            m.setPosition(x, y + 22 * iconScale, 0);
+        } else {
+            const deg = (Math.atan2(dirY, dirX) * 180) / Math.PI - 90;
+            m.setRotationFromEuler(0, 0, deg);
+            m.setPosition(x + dirX * 26 * iconScale, y + dirY * 26 * iconScale, 0);
+        }
+    }
+
+    private _drawMark(n: Node, kind: 'alert' | 'retreat'): void {
+        const g = n.getComponent(Graphics);
+        if (!g) return;
+        g.clear();
+        if (kind === 'alert') {
+            // 紅色警示旗（旗桿＋三角旗）與兩團塵土
+            g.strokeColor = new Color(60, 30, 20, 255);
+            g.lineWidth = 2;
+            g.moveTo(0, 0);
+            g.lineTo(0, 22);
+            g.stroke();
+            g.fillColor = new Color(220, 40, 30, 255);
+            g.moveTo(0, 22);
+            g.lineTo(16, 17);
+            g.lineTo(0, 12);
+            g.close();
+            g.fill();
+            g.fillColor = new Color(196, 166, 120, 170);
+            g.circle(-14, -18, 5);
+            g.fill();
+            g.circle(-6, -22, 4);
+            g.fill();
+            g.circle(14, -20, 4);
+            g.fill();
+        } else {
+            // 灰色退走箭頭（預設朝上，由節點旋轉指向退走方向）
+            g.fillColor = new Color(120, 120, 126, 235);
+            g.rect(-2.5, -8, 5, 12);
+            g.fill();
+            g.moveTo(-8, 4);
+            g.lineTo(0, 14);
+            g.lineTo(8, 4);
+            g.close();
+            g.fill();
+        }
     }
 
     private _place(): void {

@@ -12,6 +12,7 @@
 import { JsonAsset, resources } from 'cc';
 import { normalizeGenParams } from '../../core/world/SeasonEventGenerator';
 import { buildSeasonCycleWorld, seasonSeedOf, swornNationIdsOf, type SwornPactLike, type WorldGeoLike } from '../../core/world/SeasonCycleWorld';
+import { normalizeRaidParams } from '../../core/world/FrontierRaidEvents';
 import { createSeasonCycle, createSeasonCycleSink, toShowScriptInput, type SeasonCycleStep } from '../../core/world/SeasonShowCycle';
 import type { SeasonShowStageTuning } from '../../core/world/SeasonShowStage';
 import { createWorldGeo } from '../../core/world/WorldGeo';
@@ -98,7 +99,8 @@ function buildSeasonSink(session: SeasonSinkSession, entry: WorldMapEntry): Prom
         loadJson('data/season-show-tuning'),
         loadJson('data/season-show-grading'),
         loadJson('data/generals'),
-    ]).then(([geo, owners, hall, genRaw, tuning, grading, generals]) => {
+        loadJson('data/frontier-raids.provisional'),
+    ]).then(([geo, owners, hall, genRaw, tuning, grading, generals, raidRaw]) => {
         const world = buildSeasonCycleWorld(
             geo as WorldGeoLike,
             (hall as { nationSeats?: Record<string, string> }).nationSeats ?? {},
@@ -106,6 +108,8 @@ function buildSeasonSink(session: SeasonSinkSession, entry: WorldMapEntry): Prom
         );
         const cycle = createSeasonCycle({
             world, params: normalizeGenParams(genRaw), seed: seasonSeedOf(session.clanUuid), startSeason: 0,
+            // 邊疆部族劫掠：只用於演出與季末小報（PROG-2-12335），不改城池／兵力／存檔
+            frontier: normalizeRaidParams(raidRaw),
         });
         const credibility: CredibilityParams = parseCredibilityParams(grading);
         const rumor: RumorParams = parseRumorParams(grading);

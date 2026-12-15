@@ -27,10 +27,17 @@ export interface FrontierSwayParams {
     swayPx: number;
     /** 晃動週期（秒） */
     swayPeriodSec: number;
+    /** 剪影整體放大倍數（肉眼看得出動作） */
+    iconScale: number;
+    /** 被擊退時向地圖外退走的距離（像素） */
+    retreatPx: number;
+    /** 涉事／被擊退標記的大小倍數 */
+    markScale: number;
 }
 
 export const DEFAULT_SWAY_PARAMS: FrontierSwayParams = {
     approachRatio: 0.35, approachSec: 1.2, pulseSec: 0.8, pulseGain: 0.5, returnSec: 1.0, fadedAlpha: 0.45, swayPx: 3, swayPeriodSec: 4,
+    iconScale: 1.5, retreatPx: 22, markScale: 1,
 };
 
 const clampNum = (v: unknown, d: number, lo: number, hi: number): number =>
@@ -49,6 +56,9 @@ export function normalizeSwayParams(raw: unknown): FrontierSwayParams {
         fadedAlpha: clampNum(r.fadedAlpha, d.fadedAlpha, 0.1, 1),
         swayPx: clampNum(r.swayPx, d.swayPx, 0, 12),
         swayPeriodSec: clampNum(r.swayPeriodSec, d.swayPeriodSec, 0.5, 30),
+        iconScale: clampNum(r.iconScale, d.iconScale, 0.5, 3),
+        retreatPx: clampNum(r.retreatPx, d.retreatPx, 0, 80),
+        markScale: clampNum(r.markScale, d.markScale, 0.5, 3),
     };
 }
 
