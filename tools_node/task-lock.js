@@ -97,8 +97,9 @@ function warnAfterLock(adapter, taskId) {
 const DELIBERATE_RESERVE_IDENTITY_SOURCES = ['env'];
 
 function printUsage() {
-  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list|release-reservations> [task-id|task-prefix] [agent-name]');
+  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list|release-reservations|inventory> [task-id|task-prefix] [agent-name]');
   console.log('       task-lock.js release-reservations --prefix <PREFIX> [--older-than 72h] [--apply --confirm <planHash>] (dry-run by default)');
+  console.log('       task-lock.js inventory [--prefix <PREFIX>] [--json] [--orphans-only] [--no-gh]   (read-only census of every lock in every location)');
 }
 
 function printIdentityHint() {
@@ -281,6 +282,8 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
       return result.ok ? 0 : 1;
     }
 
+    case 'inventory':
+      return require('./adapters/atm-3klife/lock-inventory').main(rawArgs.slice(1), adapter);
     case 'release-reservations':
       return require('./adapters/atm-3klife/lock-release-reservations').main(rawArgs.slice(1), adapter);
 
