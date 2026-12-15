@@ -55,11 +55,15 @@ function findNewCardIdCollisions(root, baseRef, options = {}) {
   const findings = [];
   const warnings = [];
   let otherPrs = null;
-  if (added.length > 0 && typeof options.listOpenPrCards === 'function') {
-    try {
-      otherPrs = options.listOpenPrCards();
-    } catch (error) {
-      warnings.push(`open PR cards unavailable (${error.message}); cross-PR collisions not checked`);
+  if (added.length > 0) {
+    if (typeof options.listOpenPrCards !== 'function') {
+      warnings.push('cross-PR collision check NOT RUN (未檢查): open PR lookup disabled; only the base ref was compared');
+    } else {
+      try {
+        otherPrs = options.listOpenPrCards();
+      } catch (error) {
+        warnings.push(`cross-PR collision check NOT RUN (未檢查): open PR lookup failed (${error.message}); only the base ref was compared`);
+      }
     }
   }
   for (const card of added) {
@@ -72,7 +76,7 @@ function findNewCardIdCollisions(root, baseRef, options = {}) {
       }
     }
   }
-  return { added: added.length, findings, warnings };
+  return { added: added.length, findings, warnings, crossPrChecked: otherPrs !== null };
 }
 
 module.exports = { findNewCardIdCollisions, cardIdOf, addedCards };

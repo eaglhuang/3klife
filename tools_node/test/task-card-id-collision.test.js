@@ -50,7 +50,10 @@ assert.deepEqual(summary, ['PROG-2-0002:base-ref:docs/agent-briefs/tasks/PROG/PR
 // PR list unavailable: base-ref still reported, a warning says cross-PR was skipped
 const degraded = findNewCardIdCollisions(root, 'master', { listOpenPrCards: () => { throw new Error('no gh'); } });
 assert.equal(degraded.findings.length, 1);
-assert.match(degraded.warnings[0], /cross-PR collisions not checked/);
+assert.match(degraded.warnings[0], /NOT RUN \(未檢查\)/);
+assert.equal(degraded.crossPrChecked, false);
+assert.equal(findNewCardIdCollisions(root, 'master', {}).crossPrChecked, false);
+assert.equal(result.crossPrChecked, true);
 
 // the CLI is report-only by default and fails only with --strict
 const env = { ...process.env, TASK_ID_SKIP_GH: '1' };
@@ -62,6 +65,8 @@ const soft = run([]);
 assert.equal(soft.status, 0, soft.stderr);
 assert.match(soft.stdout, /::warning file=docs\/agent-briefs\/tasks\/OTHER\/PROG-2-0002\.md::/);
 assert.match(soft.stdout, /report-only/);
+assert.match(soft.stdout, /cross-PR: NOT CHECKED \(未檢查\)/);
+assert.match(soft.stdout, /::warning::\[card-id-collision\] cross-PR collision check NOT RUN/);
 assert.equal(run(['--strict']).status, 1);
 
 try {

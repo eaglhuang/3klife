@@ -39,5 +39,6 @@ for (const warning of result.warnings) console.log(`::warning::[card-id-collisio
 for (const finding of result.findings) {
   console.log(`::warning file=${finding.file}::[card-id-collision] new card id ${finding.id} is already used (${finding.kind}: ${finding.other}). Reserve a fresh id with task-lock reserve.`);
 }
-console.log(`[card-id-collision] new cards checked: ${result.added}, collisions: ${result.findings.length}${flag('--strict') ? ' (strict)' : ' (report-only)'}`);
+const crossPr = result.added === 0 ? 'n/a (no new cards)' : (result.crossPrChecked ? 'checked' : 'NOT CHECKED (未檢查)');
+console.log(`[card-id-collision] new cards checked: ${result.added}, collisions: ${result.findings.length}, cross-PR: ${crossPr}${flag('--strict') ? ' (strict)' : ' (report-only)'}`);
 process.exit(flag('--strict') && result.findings.length > 0 ? 1 : 0);
