@@ -118,8 +118,28 @@ function testKickoffIncludesGovernanceCheck() {
   assert.ok(plan.steps.some((step) => step.id === 'governance-check'), 'kickoff should include a governance-check step');
 }
 
+function testCacheStepsAreOptIn() {
+  const { renderWorkflow } = require('../atomic-framework/governance/renderers');
+  const profile = JSON.parse(fs.readFileSync(path.join(projectRoot, 'tools_node', 'adapters', 'atm-3klife', 'governance-profile.json'), 'utf8'));
+  const base = JSON.parse(JSON.stringify(profile.ci.workflows[0]));
+  const withCache = renderWorkflow(base, profile.gateEntrypoints);
+  assert.ok(withCache.includes('actions/cache/restore@v6'), 'opted-in workflow restores caches');
+  assert.ok(withCache.includes("if: steps.node-modules-cache.outputs.cache-hit != 'true'"), 'npm ci only on a node_modules cache miss');
+  assert.ok(withCache.includes('persist-credentials: false'), 'cached upstream checkout must not keep the job token');
+  const plainWorkflow = { ...base };
+  delete plainWorkflow.cache;
+  const plain = renderWorkflow(plainWorkflow, profile.gateEntrypoints);
+  assert.ok(!plain.includes('actions/cache'), 'without the opt-in no cache step is rendered');
+  assert.ok(plain.includes('      - name: Install dependencies\n        run: npm ci\n'), 'default install step is unchanged');
+  // The cache never removes a check: every non-cache step of the plain render is still present when opted in.
+  const stepNames = (text) => text.split('\n').filter((line) => line.startsWith('      - name: ')).map((line) => line.slice(14));
+  const cacheOnly = new Set(['Resolve ATM upstream commit', 'Restore ATM upstream cache', 'Save ATM upstream cache', 'Restore node_modules cache', 'Save node_modules cache']);
+  assert.deepStrictEqual(stepNames(withCache).filter((name) => !cacheOnly.has(name)), stepNames(plain), 'same checks, same order');
+}
+
 function main() {
   testRenderDeterminism();
+  testCacheStepsAreOptIn();
   testTrackedTargetsAreInSync();
   testReleaseSurfaceIsRendered();
   testMigrateV2ToV3DryRun();

@@ -140,6 +140,10 @@
           ]
         },
         "nodeVersion": "22",
+        "cache": {
+          "upstream": true,
+          "nodeModules": true
+        },
         "changedFiles": {
           "artifactDir": "artifacts/ci",
           "changedFilesPath": "artifacts/ci/atm-changed-files.txt",
