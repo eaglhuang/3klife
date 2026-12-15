@@ -36,10 +36,11 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(out[1] < pal.white[1] && out[1] > pal.orange[1]);
     });
 
-    suite.test('火花規格：依命中種類取，數量與時長隨種類遞增、主體 0.25～0.35 秒', () => {
+    suite.test('火花規格：依命中種類取，數量隨種類遞增；一般／爆擊 0.2 秒、奧義 0.25～0.35 秒', () => {
         const n = sparkSpecFor('normal'), c = sparkSpecFor('crit'), u = sparkSpecFor('ultimate');
         assert.isTrue(n.count < c.count && c.count < u.count);
-        for (const sp of [n, c, u]) assert.isTrue(sp.sec >= 0.25 && sp.sec <= 0.35);
+        for (const sp of [n, c]) assert.isTrue(Math.abs(sp.sec - 0.2) < 1e-9);
+        assert.isTrue(u.sec >= 0.25 && u.sec <= 0.35);
         const bad = parseBattleJuice({ sparks: { crit: { count: -4, sec: 99 } } });
         assert.equals(DEFAULT_BATTLE_JUICE.sparks.crit.count, bad.sparks.crit.count);
         assert.equals(DEFAULT_BATTLE_JUICE.sparks.crit.sec, bad.sparks.crit.sec);

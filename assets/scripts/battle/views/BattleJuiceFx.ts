@@ -12,7 +12,7 @@
 import { Color, Graphics, Node, gfx, isValid } from 'cc';
 import { calmParticleCount, decorativeFxEnabled, freezeFxTime, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
-import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
+import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkReachScale, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
 
 const enum FxKind { Ring, Glow, Trail, Ghost, Sparks, Shards, Gather, Burst, Shock, Lines }
 
@@ -535,6 +535,7 @@ export class BattleJuiceFx {
       this.color.set(rc[0], rc[1], rc[2], alpha);
       g.fillColor = this.color;
     }
+    const reachK = sparkReachScale(s.hit, spec, getBattleJuice().sparks);
     for (let i = 0; i < spec.count; i++) {
       const h1 = hash(s.seed + i * 3.1), h2 = hash(s.seed + i * 5.7 + 1), h3 = hash(s.seed + i * 9.3 + 2);
       // aim 開：以被打飛方向為中軸、上抬 liftDeg 的扇形（左右依 s.dir 鏡射）；關：舊版向上 15°～165° 的扇形
@@ -543,13 +544,14 @@ export class BattleJuiceFx {
         const spread = (h1 * 2 - 1) * aim.coneDeg + aim.liftDeg;
         ang = (s.dir > 0 ? spread : 180 - spread) * Math.PI / 180;
       } else ang = (15 + h1 * 150) * Math.PI / 180;
-      const sp = spec.speedPx * (0.45 + 0.75 * h2);
+      const sp = spec.speedPx * (0.45 + 0.75 * h2) * reachK;
+      const grav = spec.gravityPx * reachK;
       const vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
-      const px = s.x + vx * t, py = s.y + vy * t - 0.5 * spec.gravityPx * t * t;
-      const cvx = vx, cvy = vy - spec.gravityPx * t; // 目前速度
+      const px = s.x + vx * t, py = s.y + vy * t - 0.5 * grav * t * t;
+      const cvx = vx, cvy = vy - grav * t; // 目前速度
       const cl = Math.hypot(cvx, cvy) || 1;
       const ux = cvx / cl, uy = cvy / cl;
-      const len = spec.lenPx * (0.6 + 0.7 * h3) * Math.min(1, 0.35 + cl / spec.speedPx);
+      const len = spec.lenPx * (0.6 + 0.7 * h3) * Math.min(1, 0.35 + cl / (spec.speedPx * reachK));
       const hw = spec.widthPx * 0.5 * (1 - 0.5 * u);
       g.moveTo(px + ux * hw, py + uy * hw);
       g.lineTo(px - uy * hw, py + ux * hw);

@@ -115,7 +115,7 @@ export interface BattleJuiceConfig {
   /** 命中輝光（一團加色光暈，比衝擊環更短更亮）。 */
   glow: { enabled: boolean; maxActive: number; normal: FxSpec; crit: FxSpec; ultimate: FxSpec; heavy: FxSpec; guard: FxSpec };
   /** 命中爆點三層之一：飛濺火花／碎屑（帶重力下落）；與 impactRing（外圈）、glow（中心白熱）合成完整爆點。 */
-  sparks: { enabled: boolean; maxActive: number; normal: SparkSpec; crit: SparkSpec; ultimate: SparkSpec; heavy: SparkSpec; guard: SparkSpec; aim: SparkAim };
+  sparks: { enabled: boolean; maxActive: number; normal: SparkSpec; crit: SparkSpec; ultimate: SparkSpec; heavy: SparkSpec; guard: SparkSpec; aim: SparkAim; unitWidthPx: number; diameterUnitMul: number };
   /** 死亡：碎光＋倒地淡出（PROG-2-10317）。 */
   deathFx: DeathFxConfig;
   /** 爆點色階：暖白→橙→暗紅，隨存活時間漸變（衝擊環與火花共用）。 */
@@ -212,12 +212,13 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   sparks: {
     enabled: true, maxActive: 6,
-    normal: { count: 6, speedPx: 150, gravityPx: 420, sec: 0.26, lenPx: 16, widthPx: 3.2, alpha: 0.95 },
-    crit: { count: 9, speedPx: 200, gravityPx: 460, sec: 0.32, lenPx: 20, widthPx: 3.8, alpha: 1 },
+    normal: { count: 7, speedPx: 150, gravityPx: 420, sec: 0.2, lenPx: 18, widthPx: 2.6, alpha: 0.95 },
+    crit: { count: 8, speedPx: 200, gravityPx: 460, sec: 0.2, lenPx: 22, widthPx: 3, alpha: 1 },
     ultimate: { count: 10, speedPx: 260, gravityPx: 480, sec: 0.35, lenPx: 24, widthPx: 4.4, alpha: 1 },
-    heavy: { count: 8, speedPx: 180, gravityPx: 440, sec: 0.3, lenPx: 18, widthPx: 3.5, alpha: 1 },
+    heavy: { count: 8, speedPx: 180, gravityPx: 440, sec: 0.2, lenPx: 20, widthPx: 2.8, alpha: 1 },
     guard: { count: 7, speedPx: 210, gravityPx: 260, sec: 0.2, lenPx: 12, widthPx: 2.2, alpha: 0.95 },
     aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 34 },
+    unitWidthPx: 90, diameterUnitMul: 0.6,
   },
   deathFx: {
     enabled: true, maxActive: 6, holdSec: 0.9, fadeSec: 0.55, color: [255, 236, 190],
@@ -406,7 +407,8 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     impactRing: { enabled: bool(ir.enabled, d.impactRing.enabled), maxActive: Math.round(num(ir.maxActive, 1, 32, d.impactRing.maxActive)), normal: fxSpec(ir.normal, d.impactRing.normal), crit: fxSpec(ir.crit, d.impactRing.crit), ultimate: fxSpec(ir.ultimate, d.impactRing.ultimate), heavy: fxSpec(ir.heavy, d.impactRing.heavy), guard: fxSpec(ir.guard, d.impactRing.guard) },
     glow: { enabled: bool(gl.enabled, d.glow.enabled), maxActive: Math.round(num(gl.maxActive, 1, 32, d.glow.maxActive)), normal: fxSpec(gl.normal, d.glow.normal), crit: fxSpec(gl.crit, d.glow.crit), ultimate: fxSpec(gl.ultimate, d.glow.ultimate), heavy: fxSpec(gl.heavy, d.glow.heavy), guard: fxSpec(gl.guard, d.glow.guard) },
     sparks: { enabled: bool(sp.enabled, d.sparks.enabled), maxActive: Math.round(num(sp.maxActive, 1, 16, d.sparks.maxActive)), normal: sparkSpec(sp.normal, d.sparks.normal), crit: sparkSpec(sp.crit, d.sparks.crit), ultimate: sparkSpec(sp.ultimate, d.sparks.ultimate), heavy: sparkSpec(sp.heavy, d.sparks.heavy), guard: sparkSpec(sp.guard, d.sparks.guard),
-      aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx) } },
+      aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx) },
+      unitWidthPx: num(sp.unitWidthPx, 20, 400, d.sparks.unitWidthPx), diameterUnitMul: num(sp.diameterUnitMul, 0.1, 3, d.sparks.diameterUnitMul) },
     deathFx: {
       enabled: bool(dx.enabled, d.deathFx.enabled), maxActive: Math.round(num(dx.maxActive, 1, 16, d.deathFx.maxActive)),
       holdSec: num(dx.holdSec, 0, 3, d.deathFx.holdSec), fadeSec: num(dx.fadeSec, 0.05, 3, d.deathFx.fadeSec), color: rgb(dx.color, d.deathFx.color),
@@ -678,6 +680,17 @@ export function fxSpecFor(group: 'impactRing' | 'glow', kind: HitKind, cfg: Batt
 }
 
 /** 火花規格（依命中種類）。 */
+/**
+ * 受擊火花的散開縮放：一般／爆擊／重擊的火花最遠只飛到「單位寬 × diameterUnitMul ÷ 2」，
+ * 速度與重力一起乘同一個係數，弧線形狀不變；奧義與擋下不縮（它們本來就是大場面）。回傳 ≤ 1。
+ */
+export function sparkReachScale(kind: HitKind, spec: SparkSpec, sp: BattleJuiceConfig['sparks']): number {
+  if (kind !== 'normal' && kind !== 'crit' && kind !== 'heavy') return 1;
+  const maxReach = spec.speedPx * 1.2 * spec.sec;
+  if (maxReach <= 0) return 1;
+  return Math.min(1, (sp.unitWidthPx * sp.diameterUnitMul * 0.5) / maxReach);
+}
+
 export function sparkSpecFor(kind: HitKind, cfg: BattleJuiceConfig = activeJuice): SparkSpec {
   return pickByKind(kind, cfg.sparks);
 }
