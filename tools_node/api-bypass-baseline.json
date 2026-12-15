@@ -11,6 +11,13 @@
   },
   "exemptions": [
     {
+      "file": "ui/core/OrientationManager.ts",
+      "rules": [
+        "local-storage"
+      ],
+      "reason": "clientOwned：直橫屏方向偏好，單一 key orientation.pref（總 PM 12/15 核准，PROG-2-12293）"
+    },
+    {
       "file": "core/systems/AudioSystem.ts",
       "rules": [
         "local-storage"
