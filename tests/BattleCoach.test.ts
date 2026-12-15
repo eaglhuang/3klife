@@ -2,7 +2,7 @@ import { TestSuite, assert } from './TestRunner';
 import { BattleTutorialHint, INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
-import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, COACH_TITLE_BAND, COACH_TAB_HEIGHT, coachTextLineCount, fitCoachPlacementToText } from '../assets/scripts/ui/core/BattleCoachPlacement';
+import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, COACH_TITLE_BAND, COACH_TAB_HEIGHT, coachTextLineCount, fitCoachPlacementToText, DEFAULT_COACH_TEXT_FIT } from '../assets/scripts/ui/core/BattleCoachPlacement';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 export function createBattleCoachSuite(): TestSuite {
@@ -235,7 +235,12 @@ export function createBattleCoachSuite(): TestSuite {
   assert.isTrue(longCfg.fallback.cards.every(c => c.height <= cap));
   assert.isTrue(coachTextLineCount(en, 360) > 1);
   const shortCfg = fitCoachPlacementToText(DEFAULT_COACH_PLACEMENT, '短', 1920, 1080);
-  assert.equals(DEFAULT_COACH_PLACEMENT.cards[0].height, shortCfg.cards[0].height);
+  // 一行字：卡高 = 一行字高＋按鈕列，不再固定撐到設計高度（舊版 124～154 擋住戰場）
+  assert.equals(DEFAULT_COACH_TEXT_FIT.lineHeight + DEFAULT_COACH_TEXT_FIT.chromeHeight, shortCfg.cards[0].height);
+  assert.isTrue(shortCfg.cards[0].height < DEFAULT_COACH_PLACEMENT.cards[0].height);
+  const oneLine = fitCoachPlacementToText(DEFAULT_COACH_PLACEMENT, '敵方弓兵登場！他們打得遠，但怕盾兵貼到面前。', 1920, 1080);
+  const twoLines = fitCoachPlacementToText(DEFAULT_COACH_PLACEMENT, '敵方弓兵登場！他們打得遠，但怕盾兵貼到面前。'.repeat(2), 1920, 1080);
+  assert.isTrue(twoLines.cards[0].height > oneLine.cards[0].height, '字多卡高才變高');
   assert.isTrue(coachTextLineCount(ja, 360) >= 1);
  });
  return suite;
