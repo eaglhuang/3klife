@@ -2861,6 +2861,7 @@ export class LobbyScene extends Component {
             saveSlice: session.lineageSlicePort,
             silver: () => session.silverLedger.silverBalance(),
             payFee: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'KAIMENG_FEE' })).ok,
+            refundFee: async (amount) => (await services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'KAIMENG_FEE_REFUND' })).ok,
             persist: async () => { if (session.hasSaveService) await session.save(); },
             toast: (message) => { this._showToast(message); },
             onPerformed: () => { this._refreshNurtureFlow(); },
