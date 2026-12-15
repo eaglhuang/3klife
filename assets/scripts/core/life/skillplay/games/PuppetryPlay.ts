@@ -32,9 +32,9 @@ const art: ArtPart[] = [
     { id: 'clap', slot: 'feedback', shape: 'clap_burst', source: 'vector', fx: 0.3, fy: 0.5, fw: 0.4, fh: 0.4, missingArt: '掌聲（拍手小星，三幀）' },
 ];
 const controls: PlayControl[] = [
-    { id: 'left', labelKey: 'life.play.puppetry.left', kind: 'hold', shape: 'string_line', fx: 0.04, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'ok' },
-    { id: 'right', labelKey: 'life.play.puppetry.right', kind: 'hold', shape: 'string_line', fx: 0.36, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'ok' },
-    { id: 'untangle', labelKey: 'life.play.puppetry.untangle', kind: 'tap', shape: 'string_line', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'bad' },
+    { id: 'left', labelKey: 'life.play.puppetry.left', kind: 'hold', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'good' },
+    { id: 'right', labelKey: 'life.play.puppetry.right', kind: 'hold', shape: 'button', fx: 0.36, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'good' },
+    { id: 'untangle', labelKey: 'life.play.puppetry.untangle', kind: 'tap', shape: 'button', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'bad' },
 ];
 
 export const PUPPET_DEF: SkillPlayDef = {

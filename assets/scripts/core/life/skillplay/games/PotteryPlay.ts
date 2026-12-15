@@ -36,7 +36,7 @@ const art: ArtPart[] = [
 ];
 
 const controls: PlayControl[] = [
-    { id: 'pull', labelKey: 'life.play.pottery.pull', kind: 'hold', shape: 'pottery_wheel', fx: 0.04, fy: 0.02, fw: 0.3, fh: 0.2, tint: 'oolong' },
+    { id: 'pull', labelKey: 'life.play.pottery.pull', kind: 'hold', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.3, fh: 0.2, tint: 'good' },
     { id: 'left', labelKey: 'life.play.pottery.left', kind: 'tap', shape: 'button', fx: 0.4, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
     { id: 'right', labelKey: 'life.play.pottery.right', kind: 'tap', shape: 'button', fx: 0.7, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
 ];

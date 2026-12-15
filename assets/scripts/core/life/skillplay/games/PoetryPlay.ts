@@ -18,6 +18,12 @@ export const RHYME_CHARS: readonly (readonly string[])[] = [
     ['流', '秋', '舟', '愁', '休'],
     ['長', '江', '光', '鄉', '涼'],
 ];
+/** 每題一句固定正解（自編短句）：末字屬該韻部。順序全對才算佳句 */
+export const POEM_LINES_BY_CLASS: readonly (readonly string[])[] = [
+    ['白雲繞山', '月落天寒', '春風過關', '歸人未還'],
+    ['落葉知秋', '夜泊孤舟', '江水東流', '茶罷小休'],
+    ['水闊天長', '月映波光', '夢回故鄉', '秋風送涼'],
+];
 const SLOT_X0 = 0.1;
 const SLOT_W = 0.2;
 
@@ -39,22 +45,23 @@ for (let k = 0; k < POEM_LINE; k++) {
 
 export const POETRY_DEF: SkillPlayDef = {
     skillId: 'poetry', nameKey: 'life.play.poetry.name', hintKey: 'life.play.poetry.hint2',
-    coreOp: '從字塊依序挑四字排成一句，句尾字要押韻',
-    twist: '每局韻腳不同（紅、綠、藍三部之一）；每句池中保證有押韻字塊',
+    coreOp: '把字塊排成通順的四字句，句尾字要押韻；順序全對才算佳句',
+    twist: '每局韻腳不同（紅、綠、藍三部之一）；每題有一句固定正解，順序全對才算佳句',
     expGame: 'calligraphy', durationSec: 30, art, controls,
 };
 
 class PoetryInstance implements SkillPlayInstance {
     private t = 0;
     private readonly rhyme: number;
-    private pool: (number | null)[] = [];
-    private chars: string[] = [];
+    private pool: (string | null)[] = [];
+    private line = '';
     private picked: string[] = [];
     private shown: string[] = [];
-    private picks: number[] = [];
     private lineIdx = 0;
-    private good = 0;
+    private rhymed = 0;
+    private perfect = 0;
     private lastSlot = -1;
+    private usedLines: string[] = [];
     private done: PlayResult | null = null;
 
     constructor(private readonly rng: () => number) {
@@ -62,30 +69,31 @@ class PoetryInstance implements SkillPlayInstance {
         this.newPool();
     }
 
-    /** 每句重抽字塊池：保證 2 塊押韻，其餘隨機，最後洗牌 */
+    private pick<T>(list: readonly T[]): T { return list[Math.floor(this.rng() * list.length) % list.length]; }
+
+    /** 每句出一題：固定正解的四個字＋一個同韻干擾字＋一個別韻干擾字，洗牌 */
     private newPool(): void {
-        const cls: number[] = [this.rhyme, this.rhyme];
-        while (cls.length < POEM_TILES) cls.push((this.rhyme + 1 + Math.floor(this.rng() * (RHYME_CLASSES - 1))) % RHYME_CLASSES);
-        for (let i = cls.length - 1; i > 0; i--) {
+        const cands = POEM_LINES_BY_CLASS[this.rhyme].filter((l) => !this.usedLines.includes(l));
+        this.line = this.pick(cands.length ? cands : POEM_LINES_BY_CLASS[this.rhyme]);
+        this.usedLines.push(this.line);
+        const used = new Set<string>(this.line.split(''));
+        const sameDecoy = this.pick(RHYME_CHARS[this.rhyme].filter((c) => !used.has(c)));
+        used.add(sameDecoy);
+        const other = (this.rhyme + 1 + Math.floor(this.rng() * (RHYME_CLASSES - 1))) % RHYME_CLASSES;
+        const otherDecoy = this.pick(RHYME_CHARS[other].filter((c) => !used.has(c)));
+        const tiles = [...this.line.split(''), sameDecoy, otherDecoy];
+        for (let i = tiles.length - 1; i > 0; i--) {
             const j = Math.floor(this.rng() * (i + 1)) % (i + 1);
-            [cls[i], cls[j]] = [cls[j], cls[i]];
+            [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
         }
-        this.pool = cls;
-        this.picks = [];
+        this.pool = tiles;
         this.picked = [];
-        const used = new Set<string>();
-        this.chars = cls.map((c) => {
-            const list = RHYME_CHARS[c].filter((ch) => !used.has(ch));
-            const ch = list[Math.floor(this.rng() * list.length) % list.length];
-            used.add(ch);
-            return ch;
-        });
     }
 
     tick(dt: number): void {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
-        if (this.t >= POETRY_DEF.durationSec) this.finish('timeout', 'fail');
+        if (this.t >= POETRY_DEF.durationSec) this.finish('timeout', 'fail', 0);
     }
 
     press(id: string, down: boolean): void {
@@ -93,35 +101,40 @@ class PoetryInstance implements SkillPlayInstance {
         const m = /^t(\d+)$/.exec(id);
         if (!m) return;
         const i = Number(m[1]);
-        const c = this.pool[i];
-        if (c === null || c === undefined) return;
+        const ch = this.pool[i];
+        if (ch === null || ch === undefined) return;
         this.pool[i] = null;
-        this.picks.push(c);
-        this.picked.push(this.chars[i]);
-        this.lastSlot = this.picks.length - 1;
-        if (this.picks.length < POEM_LINE) return;
-        if (c === this.rhyme) this.good += 1;
+        this.picked.push(ch);
+        this.lastSlot = this.picked.length - 1;
+        if (this.picked.length < POEM_LINE) return;
+        if (RHYME_CHARS[this.rhyme].includes(ch)) this.rhymed += 1;
+        if (this.picked.join('') === this.line) this.perfect += 1;
         this.shown = this.picked.slice();
         this.lineIdx += 1;
         if (this.lineIdx >= POEM_LINES) {
-            this.finish('lines', this.good === POEM_LINES ? 'success' : this.good === 1 ? 'draw' : 'fail');
+            // 押韻就算過；兩句順序都全對才是「佳句」（success、多給熟練度）
+            if (this.perfect === POEM_LINES) this.finish('lines', 'success', 0.8);
+            else if (this.rhymed === POEM_LINES) this.finish('lines', 'draw', 0.3);
+            else if (this.rhymed === 1) this.finish('lines', 'draw', 0.15);
+            else this.finish('lines', 'fail', 0);
         } else {
             this.newPool();
         }
     }
 
-    private finish(why: string, outcome: PlayResult['outcome']): void {
-        const bonus = outcome === 'success' ? 0.6 : outcome === 'draw' ? 0.2 : 0;
+    private finish(why: string, outcome: PlayResult['outcome'], bonus: number): void {
         this.done = { outcome, bonusRatio: bonus, endedBy: why };
     }
 
     view(): PlayView {
+        const rhymes = (ch: string | undefined): boolean => ch !== undefined && RHYME_CHARS[this.rhyme].includes(ch);
         const parts: PartState[] = [];
-        this.pool.forEach((c, i) => parts.push({ id: `t${i}`, visible: c !== null, tint: c === null || c !== this.rhyme ? 'none' : CLASS_TINT[c], text: this.chars[i] }));
+        this.pool.forEach((ch, i) => parts.push({ id: `t${i}`, visible: ch !== null, tint: rhymes(ch ?? undefined) ? CLASS_TINT[this.rhyme] : 'none', text: ch ?? '' }));
+        const showPrev = this.picked.length === 0 && this.shown.length > 0;
         for (let k = 0; k < POEM_LINE; k++) {
-            const has = k < this.picks.length || (this.picks.length === 0 && this.shown.length > 0);
-            const txt = k < this.picks.length ? this.picked[k] : this.picks.length === 0 ? this.shown[k] : undefined;
-            parts.push({ id: `s${k}`, visible: has, tint: has && k === POEM_LINE - 1 && txt !== undefined && this.shownRhymes(k) ? CLASS_TINT[this.rhyme] : 'none', text: txt ?? '' });
+            const txt = showPrev ? this.shown[k] : this.picked[k];
+            const has = txt !== undefined;
+            parts.push({ id: `s${k}`, visible: has, tint: has && k === POEM_LINE - 1 && rhymes(txt) ? CLASS_TINT[this.rhyme] : 'none', text: txt ?? '' });
         }
         parts.push({ id: 'rhyme', tint: CLASS_TINT[this.rhyme], text: RHYME_CHARS[this.rhyme][0] });
         const ix = this.lastSlot >= 0 ? SLOT_X0 + this.lastSlot * SLOT_W : 0;
@@ -131,11 +144,6 @@ class PoetryInstance implements SkillPlayInstance {
             statusKey: 'life.play.poetry.status', statusArgs: [String(Math.min(this.lineIdx + 1, POEM_LINES)), String(POEM_LINES)],
             twistKey: `life.play.poetry.twist.r${this.rhyme}`, twistArgs: [],
         };
-    }
-
-    private shownRhymes(k: number): boolean {
-        const ch = k < this.picks.length ? this.picked[k] : this.shown[k];
-        return RHYME_CHARS[this.rhyme].includes(ch);
     }
 
     finished(): boolean { return this.done !== null; }

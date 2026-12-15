@@ -134,8 +134,10 @@ export class LifeSkillPlayView {
         this.barKey = key;
         const g = this.barG;
         g.clear();
-        g.fillColor = new Color(236, 228, 208, 255);
+        g.fillColor = new Color(120, 120, 140, 255);
         g.roundRect(0, 0, this.barW, this.barH, 8); g.fill();
+        g.fillColor = new Color(24, 28, 44, 255); // 深色空槽：0% 一眼看得出是空的
+        g.roundRect(2, 2, this.barW - 4, this.barH - 4, 6); g.fill();
         g.fillColor = p >= 0.999 ? new Color(90, 210, 120, 255) : new Color(255, 200, 80, 255);
         const fw = Math.max(0, Math.min(1, p)) * (this.barW - 4);
         if (fw > 0) { g.roundRect(2, 2, Math.max(8, fw), this.barH - 4, 6); g.fill(); }
