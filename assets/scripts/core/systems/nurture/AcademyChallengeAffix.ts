@@ -7,9 +7,10 @@
  */
 import challengeJson from '../../../../resources/data/academy-challenge-affixes.json';
 import seasonRulesJson from '../../../../resources/data/academy-season-challenge-rules.json';
+import statGroupsJson from '../../../../resources/data/academy-challenge-stat-groups.json';
 import { ACADEMY_AFFIX_CONFIG, combineAffixEffects, type AffixEffect, type AffixEffectType, type AffixTotals } from './AcademyAffix';
 import { seasonIndexOf } from './AcademyGrowthRules';
-import { academyYearOf } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, academyYearOf, type AcademyStatKey } from './AcademyTypes';
 
 export interface ChallengeReward {
     readonly titleKey: string;
@@ -342,4 +343,70 @@ export function seasonChallengeTotals(
         [pick.id],
         { ...ACADEMY_AFFIX_CONFIG, affixes: [{ ...pick, kind: 'challenge' as const, effects: scaleChallengeEffects(pick.effects, rules) }] },
     );
+}
+
+/** 課程成長分組（資料：academy-challenge-stat-groups.json）：武藝＝武力＋統率、策略＝智力＋政治、生活＝魅力；每項五維屬性只屬於一組。 */
+export type ChallengeGainGroup = 'martial' | 'strategy' | 'life';
+const CHALLENGE_GAIN_GROUPS: readonly ChallengeGainGroup[] = ['martial', 'strategy', 'life'];
+export type ChallengeStatGroups = Readonly<Record<ChallengeGainGroup, readonly AcademyStatKey[]>>;
+
+/** 解析並驗證分組：三組必須剛好涵蓋五維各一次，all 必須等於三組聯集。 */
+export function parseChallengeStatGroups(raw: unknown): ChallengeStatGroups {
+    const groups = (raw as { groups?: Record<string, unknown> } | null)?.groups;
+    if (typeof groups !== 'object' || groups === null) fail('stat groups missing');
+    const list = (k: string): AcademyStatKey[] => {
+        const v = groups[k];
+        if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) fail(`stat group ${k} must be a string array`);
+        return v as AcademyStatKey[];
+    };
+    const martial = list('martial');
+    const strategy = list('strategy');
+    const life = list('life');
+    const all = list('all');
+    const union = [...martial, ...strategy, ...life];
+    const unique = new Set(union);
+    if (unique.size !== ACADEMY_STAT_KEYS.length || union.length !== ACADEMY_STAT_KEYS.length) fail('each stat must belong to exactly one of martial/strategy/life');
+    if (union.some((k) => !(ACADEMY_STAT_KEYS as readonly string[]).includes(k))) fail('unknown stat key in stat groups');
+    if (all.length !== union.length || all.some((k) => !unique.has(k))) fail('all must equal the union of martial/strategy/life');
+    return { martial, strategy, life };
+}
+
+/** 分組資料壞掉時為 null：課程成長不套用挑戰加成（與旗標關閉行為一致）。 */
+export let CHALLENGE_STAT_GROUPS_ERROR: string | null = null;
+
+function loadStatGroups(): ChallengeStatGroups | null {
+    try {
+        return parseChallengeStatGroups(statGroupsJson);
+    } catch (e) {
+        CHALLENGE_STAT_GROUPS_ERROR = e instanceof Error ? e.message : String(e);
+        return null;
+    }
+}
+
+export const CHALLENGE_STAT_GROUPS: ChallengeStatGroups | null = loadStatGroups();
+
+/** 某個五維屬性所屬的課程成長分組；分組不可用時回 null。 */
+export function challengeGainGroupOf(stat: AcademyStatKey, groups: ChallengeStatGroups | null = CHALLENGE_STAT_GROUPS): ChallengeGainGroup | null {
+    if (!groups) return null;
+    return CHALLENGE_GAIN_GROUPS.find((g) => groups[g].includes(stat)) ?? null;
+}
+
+/**
+ * 學年挑戰對某次訓練課程成長的百分比（整數，可為負）：季挑戰的 courseGainPct 與輪替詞綴加總，
+ * 合併後夾在 ±COMBINED_AFFIX_PCT_CAP。旗標關閉、無季挑戰或無分組時為 0。
+ * 只作用在本次訓練的收益倍率，不改屬性既有值；每次訓練只取一次。
+ */
+export function challengeTrainGainPct(
+    turn: number,
+    stat: AcademyStatKey,
+    rotating: AffixTotals | null = null,
+    rules: SeasonChallengeRules = SEASON_CHALLENGE_RULES,
+    config: ChallengeAffixConfig = CHALLENGE_AFFIX_CONFIG,
+    groups: ChallengeStatGroups | null = CHALLENGE_STAT_GROUPS,
+): number {
+    const group = challengeGainGroupOf(stat, groups);
+    if (!group) return 0;
+    const challenge = seasonChallengeTotals(turn, rules, config);
+    const base = rotating ?? combineAffixEffects([], ACADEMY_AFFIX_CONFIG);
+    return combineRotatingAndChallenge(base, challenge).courseGainPct[group];
 }

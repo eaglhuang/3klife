@@ -82,6 +82,7 @@ import { resetSeason } from './AcademyQuickLearnTrait';
 import { findHiddenEvents } from './AcademyHiddenEvent';
 import { findSecretRoute } from './AcademySecretRoutes';
 import { ACADEMY_TACTIC_TIER_TABLE } from './AcademyGraduationPurchase';
+import { challengeTrainGainPct } from './AcademyChallengeAffix';
 import { ACADEMY_MIDTERM_HINT_CONFIG, addHintLevel, pickLearnedHintOffer } from './AcademyMidtermHint';
 import { gambleNarrationKeys, getGambleEvent, listGambleEvents, resolveGamble, type GambleEffects } from './AcademyGambleOption';
 import { applyBreakthroughGrowth, rollBreakthrough } from './AcademyTrainBreakthrough';
@@ -832,7 +833,11 @@ function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademySt
     const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
     // 適性疊上學堂等倍率後的總封頂（不分適性等級）；頓悟與校訓加成也以同一個 ceiling 封頂
     const ceiling = aptitudeGainCeiling(baseGain, aptitude);
-    return { gain: Math.min(applyInjuryAndSummerCamp(state, target, facilityGain), ceiling), ceiling };
+    // 學年挑戰課程成長（季挑戰＋輪替詞綴合併後的單一百分比）：乘在本次訓練收益上、四捨五入，之後才過適性封頂與屬性上限（呼叫端 addAcademyStatCapped）；0 時原值不動
+    const scaled = applyInjuryAndSummerCamp(state, target, facilityGain);
+    const challengePct = challengeTrainGainPct(state.currentTurn, target);
+    const withChallenge = challengePct === 0 ? scaled : Math.round((scaled * (NEUTRAL_PCT + challengePct)) / NEUTRAL_PCT);
+    return { gain: Math.min(withChallenge, ceiling), ceiling };
 }
 
 function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, bonusPct: number): number {
