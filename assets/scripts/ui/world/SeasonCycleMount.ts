@@ -11,7 +11,7 @@
  */
 import { JsonAsset, resources } from 'cc';
 import { normalizeGenParams } from '../../core/world/SeasonEventGenerator';
-import { buildSeasonCycleWorld, seasonSeedOf, type WorldGeoLike } from '../../core/world/SeasonCycleWorld';
+import { buildSeasonCycleWorld, seasonSeedOf, swornNationIdsOf, type SwornPactLike, type WorldGeoLike } from '../../core/world/SeasonCycleWorld';
 import { createSeasonCycle, createSeasonCycleSink, toShowScriptInput, type SeasonCycleStep } from '../../core/world/SeasonShowCycle';
 import type { SeasonShowStageTuning } from '../../core/world/SeasonShowStage';
 import { createWorldGeo } from '../../core/world/WorldGeo';
@@ -29,6 +29,8 @@ export interface SeasonSinkSession {
     readonly clanUuid: string;
     /** 玩家根據地州 id（GameSession.playerHallMapSeat） */
     readonly playerHallMapSeat: string;
+    /** 結義狀態（GameSession.swornState）：結義耳目依此推導 */
+    swornState(): { readonly pacts: readonly SwornPactLike[] };
 }
 
 const SEASON_NAMES = ['春季', '夏季', '秋季', '冬季'];
@@ -61,7 +63,8 @@ export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapE
         loadJson('data/season-event-gen.provisional'),
         loadJson('data/season-show-tuning'),
         loadJson('data/season-show-grading'),
-    ]).then(([geo, owners, hall, genRaw, tuning, grading]) => {
+        loadJson('data/generals'),
+    ]).then(([geo, owners, hall, genRaw, tuning, grading, generals]) => {
         const world = buildSeasonCycleWorld(
             geo as WorldGeoLike,
             (hall as { nationSeats?: Record<string, string> }).nationSeats ?? {},
@@ -72,13 +75,24 @@ export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapE
         });
         const credibility: CredibilityParams = parseCredibilityParams(grading);
         const rumor: RumorParams = parseRumorParams(grading);
-        const hops: HopsFinder = hopsFromWorldGeo(createWorldGeo(geo));
+        const worldGeo = createWorldGeo(geo);
+        const hops: HopsFinder = hopsFromWorldGeo(worldGeo);
         const seat = session.playerHallMapSeat;
         const homeCityIds = world.cities.filter((c) => c.province === seat).map((c) => c.id);
-        const ears = deriveEarsPlanB({ playerCityId: homeCityIds[0], ownedCityIds: homeCityIds, seatCityOf: () => null }, credibility);
+        const factionOf: Record<string, string> = {};
+        for (const g of (generals as { id: string; faction?: string }[] | null) ?? []) {
+            if (g.faction) factionOf[g.id] = g.faction;
+        }
         const swapPool = Array.from(new Set(Object.values(world.startOwners))).sort();
         let rumorState: RumorFeedState = EMPTY_RUMOR_FEED;
         session.setSeasonWorldSink(createSeasonCycleSink(cycle, (step) => {
+            // 耳目每季重新推導：結義會隨玩家行動變動
+            const ears = deriveEarsPlanB({
+                playerCityId: homeCityIds[0],
+                ownedCityIds: homeCityIds,
+                swornNationIds: swornNationIdsOf(session.swornState().pacts, factionOf),
+                seatCityOf: (nation) => worldGeo.seatCityOf(nation),
+            }, credibility);
             const feed = feedRumorSeason({
                 saveId: session.clanUuid, seasonIndex: step.seasonIndex, graded: step.graded,
                 ears, hops, credibility, rumor, swapPool, state: rumorState,
