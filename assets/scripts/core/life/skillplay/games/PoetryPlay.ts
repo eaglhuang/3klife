@@ -65,7 +65,7 @@ class PoetryInstance implements SkillPlayInstance {
     /** 每句重抽字塊池：保證 2 塊押韻，其餘隨機，最後洗牌 */
     private newPool(): void {
         const cls: number[] = [this.rhyme, this.rhyme];
-        while (cls.length < POEM_TILES) cls.push(Math.floor(this.rng() * RHYME_CLASSES) % RHYME_CLASSES);
+        while (cls.length < POEM_TILES) cls.push((this.rhyme + 1 + Math.floor(this.rng() * (RHYME_CLASSES - 1))) % RHYME_CLASSES);
         for (let i = cls.length - 1; i > 0; i--) {
             const j = Math.floor(this.rng() * (i + 1)) % (i + 1);
             [cls[i], cls[j]] = [cls[j], cls[i]];

@@ -372,7 +372,8 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillCircle(g, col(240, 200, 150), w / 2, h * 0.85, w * 0.14);
     },
     // 動作提示：同款偶人的金色剪影，手臂角度就是目標姿勢
-    puppet_cue: (g, w, h, s) => {
+    puppet_cue: (g, w, hFull, s) => {
+        const h = hFull * 0.84; // 上緣留白給「照這個擺」字樣
         const hl = (v: number) => h * (0.9 - 0.6 * Math.max(0, Math.min(1, v)));
         const c = col(255, 214, 90, 235);
         line(g, c, 8, w * 0.3, h * 0.7, w * 0.05, hl(s.value));
