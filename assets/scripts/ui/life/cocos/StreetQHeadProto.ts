@@ -1119,6 +1119,14 @@ export class StreetQHeadProto extends Component {
         const up = ty > h / 2;
         if (down || up) {
             const edge = down ? -h / 2 : h / 2;
+            // 尾巴長度上限：泡泡被擠到離說話者很遠（例如頭在畫面頂端）時，尾巴只畫短短一截，不蓋過整棟店
+            const maxLen = tail * 2.5;
+            const dist = Math.abs(ty - edge);
+            if (dist > maxLen) {
+                const k = maxLen / dist;
+                tx *= k;
+                ty = edge + (ty - edge) * k;
+            }
             const bx = Math.max(-w / 2 + r + tail, Math.min(w / 2 - r - tail, tx));
             g.moveTo(bx - tail, edge);
             g.lineTo(Math.max(-w / 2, Math.min(w / 2, tx)), ty);
