@@ -2616,14 +2616,22 @@
             "version": "0005",
             "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0005.png",
             "status": "review-pending",
-            "sha256": "01a4124f4874afc63b518cc29c683c546448f365a66402ec1f3b951395abff78",
-            "canvas": "256x256 RGBA",
-            "method": "Image_gen shoulder-line portrait based on standing_0005; full hair and ornament retained; ponytail compacted within frame; transparent background.",
-            "qc": "125/250px previews checked: three-quarter head centered within the frame; shoulder-line crop; full hairstyle retained.",
-            "createdAt": "2026-12-15",
+            "sha256": "f027bde15b7c55cb08efff652142822d9cd3b6b9b474c47c22a63dfdd19f2eac",
+            "canvas": "340x340 RGBA",
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "qc": "Only a raw crop from the approved standing image. No pixels were altered or enlarged. Actual crop 340x340; short edge is below 512px and bust crop height is below 800px where applicable; candidate remains Draft for PM resolution approval.",
+            "createdAt": "2026-12-16",
             "note": "關銀屏四件組新造型，等待 PM 審核。",
             "source": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "crop": "shoulder-line; full hairstyle retained"
+            "crop": "shoulder-line; full hairstyle retained",
+            "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0005.png",
+            "sourceStandingSha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
+            "cropBox": {
+              "x": 350,
+              "y": 0,
+              "width": 340,
+              "height": 340
+            }
           }
         ]
       }
