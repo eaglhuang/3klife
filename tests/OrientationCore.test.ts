@@ -6,7 +6,7 @@ import {
     OrientationController, parseMode, resolveOrientation, type OrientationEnv,
 } from '../assets/scripts/ui/core/OrientationCore';
 import {
-    resolveRegionRect, resolveRegions, validateRegionFile, type RegionFile,
+    pickLayoutId, resolveRegionRect, resolveRegions, validateRegionFile, type RegionFile,
 } from '../assets/scripts/ui/core/OrientationRegions';
 
 const demoFile: RegionFile = JSON.parse(
@@ -114,6 +114,13 @@ export function createOrientationCoreSuite(): TestSuite {
         assert.equals(3, n);
         const fresh = makeEnv({ width: 1920, height: 1080 }, 'portrait');
         assert.equals('portrait', new OrientationController(fresh.env).orientation);
+    });
+
+    suite.test('pickLayoutId：直屏且有 layoutPortrait 才用變體，其餘一律橫屏版', () => {
+        const withVariant = { layout: 'a-main', layoutPortrait: 'a-main.portrait' };
+        assert.equals('a-main.portrait', pickLayoutId(withVariant, 'portrait'));
+        assert.equals('a-main', pickLayoutId(withVariant, 'landscape'));
+        assert.equals('b-main', pickLayoutId({ layout: 'b-main' }, 'portrait'));
     });
 
     return suite;

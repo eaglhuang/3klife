@@ -128,3 +128,8 @@ export function validateRegionFile(file: unknown): string[] {
     }
     return errors;
 }
+
+/** 依方向挑 Layout ID：直屏且 screen 宣告了 layoutPortrait 才用變體，否則一律用 layout（橫屏版） */
+export function pickLayoutId(screen: { layout: string; layoutPortrait?: string }, orientation: Orientation): string {
+    return orientation === 'portrait' && screen.layoutPortrait ? screen.layoutPortrait : screen.layout;
+}
