@@ -1713,19 +1713,19 @@
             "version": "0005",
             "file": "busts/xiao_qiao__小喬__bust_0005.png",
             "status": "review-pending",
-            "sha256": "31c8fafa955bb926231ce8115550d8b754ad9530f795f7967fec4a1f24de92a1",
+            "sha256": "caeccb07100a6b9fed03121bf72733d2e143b7146f1947701a8d8e8f7026a316",
             "canvas": "900x1000 RGBA",
-            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0006.png",
-            "sourceStandingSha256": "02a0bdfa4bf5b3880d9fa2f2fd4381059d7aab0692390bf2cf14c142dbd0f2ac",
-            "method": "Crop-only; uniform scale; no redraw, rotation or retouch.",
+            "sourceStandingFile": "standing/xiao_qiao__小喬__standing_0005.png",
+            "sourceStandingSha256": "39e74f174de7c5e695b3cf560bb43556b98cbb31522f14aadce6489c22c698e7",
+            "method": "Crop-only; uniform scale; no redraw or rotation.",
             "cropBox": {
-              "x": 128,
+              "x": 20,
               "y": 0,
-              "width": 800,
-              "height": 600
+              "width": 990,
+              "height": 1100
             },
-            "note": "依 PM 裁定，直接由 standing_0006 純裁切並等比例縮放；保留原髮型與人物造型，畫面下緣收至胸線底部。",
-            "createdAt": "2026-12-16"
+            "note": "依 PM 裁定，半身由胸口延伸到大腿上段並完整保留右側手持摺扇；候選已加入 PR，等待 PR 審核。",
+            "createdAt": "2026-12-14"
           }
         ]
       },
