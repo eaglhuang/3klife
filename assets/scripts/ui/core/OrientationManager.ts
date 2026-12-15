@@ -71,3 +71,22 @@ export function getOrientationManager(): OrientationController {
     });
     return controller;
 }
+
+const DEBUG_LOCK_OWNER = 'url-debug';
+
+/**
+ * 只供測試：網址帶 ?orient=portrait|landscape 才啟用方向管理器並以暫時覆寫鎖定方向（不寫偏好、不影響玩家存檔）；
+ * 並提供 globalThis.__setOrient('portrait'|'landscape'|'off') 讓驗收腳本來回切換。沒帶參數時什麼都不做（預設關閉）。
+ */
+export function installOrientationDebugHook(): void {
+    const g = globalThis as { location?: { search?: string }; __setOrient?: (o: string) => void };
+    const initial = new URLSearchParams(g.location?.search ?? '').get('orient');
+    if (initial !== 'portrait' && initial !== 'landscape') return;
+    const mgr = getOrientationManager();
+    const apply = (o: string): void => {
+        if (o === 'portrait' || o === 'landscape') mgr.pushLock(DEBUG_LOCK_OWNER, o);
+        else mgr.popLock(DEBUG_LOCK_OWNER);
+    };
+    g.__setOrient = apply;
+    apply(initial);
+}

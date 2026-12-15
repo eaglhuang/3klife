@@ -294,8 +294,13 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         this._unsubOrientation = mgr.on('changed', (info) => {
             if (!this._isHostUsable()) return;
             if (!needsOrientationRebuild(this._mountedOrientation, info.orientation, this._hasPortraitVariant)) return;
+            // 重建會回到 JSON 預設狀態：先記下執行期設過的 active（例如 show() 關掉的節點），重建後補回
+            const activeSnapshot = this._binder?.snapshotActives() ?? {};
             this._currentScreenId = '';
-            void this.showScreen(screenId).then(() => this.onOrientationRebuilt?.(screenId, info.orientation));
+            void this.showScreen(screenId).then(() => {
+                this._binder?.setActives(activeSnapshot);
+                this.onOrientationRebuilt?.(screenId, info.orientation);
+            });
         });
     }
 

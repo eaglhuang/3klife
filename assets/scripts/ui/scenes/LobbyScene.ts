@@ -1,4 +1,5 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+import { installOrientationDebugHook } from '../core/OrientationManager';
 import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
@@ -906,6 +907,7 @@ export class LobbyScene extends Component {
         SceneLoadProgress.begin('正在準備大廳');
         try {
         installAdaptiveResolution();
+        installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         // 共通 API（PROG-2-9201）：本場景的錢包服務是單機權威，綁給本機 adapter 的 wallet.* 命令
@@ -8039,6 +8041,10 @@ export class LobbyScene extends Component {
         if (!restored || !host.binder) await host.showScreen(screenId);
         SceneLoadProgress.step();
         this._bindScreenButtons(host, bindings);
+        // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）
+        host.onOrientationRebuilt = () => {
+            try { this._bindScreenButtons(host, bindings); } catch (e) { console.warn(`[LobbyScene] ${hostName} 方向重建後重綁失敗`, e); }
+        };
         hostNode.active = false;
         if (retain) this._retention.register(hostName, hostNode);
         // 新掛或取回的宿主可能壓在已開彈窗之上：統一把彈窗抬回最上層，不靠掛載先後（PROG-2-11137）
