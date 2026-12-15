@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -9204,13 +9204,25 @@
           {
             "version": "0001",
             "file": "standing/zhang_xing_cai__張星彩__standing_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "19EE4839F414F09A063F2A0F2075B50A14284DAE8522199DB0CEBF6A7BCA20E7",
             "canvas": "1024x1536 RGBA",
             "note": "張星彩四件組候選：中性站姿、直槍、雙腿完整可辨；待 PM 審核。"
+          },
+          {
+            "version": "0002",
+            "file": "standing/zhang_xing_cai__張星彩__standing_0002.png",
+            "status": "review-pending",
+            "sha256": "ec07f1ea37ae01f65052db1c2b6be8331a7d516ad002fe60fda9e9e5039f7041",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image generation using the approved Zhang Xingcai identity reference; canvas contents translated 40px left without resizing.",
+            "weaponClass": "spear",
+            "poseLabel": "compact C stance, diagonal forward step",
+            "qc": "250px thumbnail: full figure, both legs and boot soles visible; head outline centered; rigid straight spear with margin.",
+            "note": "候選維持既有高馬尾、紅飾帶、金葉髮飾與綠紅輕甲辨識；身形自然修長，待 PM 審核。"
           }
         ],
-        "activeVersion": "0001"
+        "activeVersion": "0002"
       },
       "battle": {
         "status": "review-pending",
@@ -9218,7 +9230,7 @@
           {
             "version": "0001",
             "file": "battle/zhang_xing_cai__張星彩__battle_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "616FDFBE6AD0CE5B46681224E1BE2989F708C0DD04F899EC97B607001F9A9941",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "spear",
@@ -9226,9 +9238,22 @@
             "gaze": "three-quarter toward viewer",
             "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0001.png",
             "note": "C 式斜架格擋，槍桿保持連續直線；待 PM 審核。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/zhang_xing_cai__張星彩__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "8a90ae939d70ada120606620bbadf7a5f76acb263676e5bc41d9b92037727a28",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "spear",
+            "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0002.png",
+            "poseLabel": "C式斜架格擋，前踏反擊",
+            "gaze": "toward viewer",
+            "qc": "250px thumbnail: full body and spear visible; axis overlay from butt through grip to spearhead follows a straight continuous shaft; overlay removed from export.",
+            "note": "沿用 standing_0002 身份與服裝；動作重心、雙腿與握點清楚，待 PM 審核。"
           }
         ],
-        "activeVersion": "0001"
+        "activeVersion": "0002"
       },
       "avatar": {
         "status": "review-pending",
@@ -9236,7 +9261,7 @@
           {
             "version": "0001",
             "file": "avatars/zhang_xing_cai__張星彩__avatar_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "E7AF766E191638357C7ECD085EE0D5ABB9AD24D709F0F9FEE9C86C44AE832099",
             "canvas": "256x256 RGBA",
             "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0001.png",
@@ -9248,9 +9273,25 @@
               "height": 450
             },
             "note": "重裁至胸甲底線前且完全不露腰帶；125px自檢頭部水平中心偏差約 2%；待 PM 審核。"
+          },
+          {
+            "version": "0002",
+            "file": "avatars/zhang_xing_cai__張星彩__avatar_0002.png",
+            "status": "review-pending",
+            "sha256": "62be8b0f3e2ae4c98ebfbb08cf55cff2389e6c8015f8d6b5fbd1112d88e28e19",
+            "canvas": "320x320 RGBA",
+            "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0002.png",
+            "cropBox": {
+              "x": 350,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "method": "crop-only; original pixels; no redraw or resize",
+            "note": "由同一靜態立繪純裁切；保留原臉、髮型、頭飾與肩線，裁框排除槍尖。"
           }
         ],
-        "activeVersion": "0001"
+        "activeVersion": "0002"
       },
       "smallAvatar": {
         "status": "review-pending",
@@ -9273,6 +9314,28 @@
           }
         ],
         "activeVersion": "0001"
+      },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "busts/zhang_xing_cai__張星彩__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "9b7a4df257808610837f92cd9afc3c77e85c098733965d0520a1492652f34b14",
+            "canvas": "560x500 RGBA",
+            "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0002.png",
+            "cropBox": {
+              "x": 240,
+              "y": 0,
+              "width": 560,
+              "height": 500
+            },
+            "method": "crop-only; original pixels; no redraw or resize",
+            "note": "由同一靜態立繪純裁切；原臉、原髮型、髮飾與服裝像素未改；下緣收到完整胸甲底線，不含腰帶。高度 500px，低於 PM 建議值，待總 PM 確認。"
+          }
+        ]
       }
     },
     {
