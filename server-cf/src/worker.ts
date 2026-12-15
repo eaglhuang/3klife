@@ -7,6 +7,7 @@
  * Unity 對照：像一個 Gateway 場景，只負責驗票、排隊與分流，真正的遊戲邏輯在每位玩家自己的 Authority 物件裡。
  */
 import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave } from './content/ContentManifest';
+import { purgeDueAccounts, requestDeletion } from './auth/AccountDeletion';
 import { retireConfigVersions } from './commands/ConfigVersions';
 import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
@@ -94,6 +95,7 @@ async function handleAuth(path: string, req: Request, env: Env, deps: WorkerDeps
     if (keys.length === 0) return fail(reqId, API_ERRORS.MAINTENANCE, '登入服務尚未設定', now);
     const auth = new AuthService(env.DB, keys[0], deps.identity ?? new GoogleIdentityVerifier(splitIds(env.GOOGLE_CLIENT_IDS)));
     if (path === '/api/v1/auth/guest') return authResponse(reqId, await auth.guest(parsed.body, now), now);
+    if (path === '/api/v1/auth/restore') return authResponse(reqId, await auth.restore(parsed.body, now), now);
     const body = parsed.body as { refreshToken?: string; deviceId?: unknown };
     const token = body.refreshToken || cookieValue(req, WEB_REFRESH_COOKIE);
     return authResponse(reqId, await auth.refresh(token, body.deviceId, now), now);
@@ -148,6 +150,12 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
     const linkAction = tier ? { route: '/api/v1/cmd' as const, tier: tier as CommandTier } : { route: path };
     const linkCheck = checkLinkRequired(linkAction, claims.lnk === 1);
     if (!linkCheck.ok) return fail(reqId, API_ERRORS.AUTH_LINK_REQUIRED, '請先綁定帳號', now);
+
+    // 帳號刪除申請（PROG-2-12291，SRV-12 第 4 章）：只動 D1，不進 PlayerAuthority
+    if (path === '/api/v1/account/delete') {
+        const out = await requestDeletion(env.DB, deps.identity ?? new GoogleIdentityVerifier(splitIds(env.GOOGLE_CLIENT_IDS)), claims, body, now);
+        return out.ok ? ok(reqId, out.result, now) : fail(reqId, out.err, out.message, now);
+    }
 
     if (path === '/api/v1/auth/link') {
         const keys = signingKeysFrom(env);
@@ -227,7 +235,7 @@ export async function route(req: Request, env: Env, deps: WorkerDeps = defaultDe
         if (req.method !== 'POST' && !(req.method === 'GET' && (path === '/api/v1/events' || path === '/api/v1/rank/board'))) {
             return json({ ok: false, errorCode: 'E001', message: 'method not allowed' }, 405);
         }
-        if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh') return await handleAuth(path, req, env, deps, now);
+        if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh' || path === '/api/v1/auth/restore') return await handleAuth(path, req, env, deps, now);
         return await handleApi(path, req, env, deps, now);
     } catch (e) {
         // 錯誤回報去敏（TC-SRV-PRIV-04）：日誌只記去敏後的訊息，回應不帶任何細節
@@ -256,6 +264,8 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     safeLog('info', 'cron', { task: 'daily' });
     const closed = await closeEndedSeason(env.HOT, env.DB, now);
     if (closed) safeLog('info', 'cron', { task: 'rank.snapshot', ...closed });
+    const purged = await purgeDueAccounts(env, now);
+    if (purged.purged > 0) safeLog('info', 'cron', { task: 'account.purge', ...purged });
     const retired = await retireConfigVersions(env.DB, now);
     if (retired.length > 0) safeLog('info', 'cron', { task: 'config.retire', retired });
     if (api) safeLog('info', 'cron', { task: 'iap.voided', ...(await new GooglePlayService(env, api).reclaimVoided(now)) });

@@ -68,7 +68,7 @@ export const PERSISTED_COOLDOWN_CLASSES: readonly RateClass[] = Object.freeze(['
 
 /** 路徑 → 請求等級（SRV-10 第 3 章表格） */
 export function rateClassOfRoute(path: string): RateClass | undefined {
-    if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh') return 'auth';
+    if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh' || path === '/api/v1/auth/restore') return 'auth';
     if (path === '/api/v1/shop/order' || path.startsWith('/api/v1/iap/')) return 'pay';
     if (path.startsWith('/pay/')) return 'payCallback';
     if (path.startsWith('/api/v1/dialogue/')) return 'llm';

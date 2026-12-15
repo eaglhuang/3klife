@@ -479,6 +479,13 @@ export class PlayerAuthority extends DurableObject<Env> {
      * 唯讀 → 依 D1 purchase_ledger 補發缺的 granted、補扣沒扣回的 refunded → 餘額改成帳本加總 → 有差額寫 anomaly_log → 解除唯讀。
      * 對外的管理端點與 Cloudflare Access 保護由 SRV-11 的卡接上。
      */
+    /** 帳號刪除到期（SRV-12 第 4.1 節第 4 點，PROG-2-12291）：刪排行榜列，清掉這個 DO 的全部資料與鬧鐘 */
+    async purgeAll(playerId: string): Promise<void> {
+        await this.env.DB.prepare('DELETE FROM leaderboard WHERE player_id = ?').bind(playerId).run();
+        await this.ctx.storage.deleteAlarm();
+        await this.ctx.storage.deleteAll();
+    }
+
     async rebuildWallet(): Promise<RebuildReport> {
         const now = this.clock.now();
         // DO 名稱就是 playerId（idFromName）；還沒收過請求時 meta 裡沒有，改用 DO 名稱
