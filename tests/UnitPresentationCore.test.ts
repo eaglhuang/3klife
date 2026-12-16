@@ -320,13 +320,13 @@ console.log('UnitPresentationCore retreat facing ok');
         assert.ok(src.includes('generalMissingFallbackOrder(currentGeneralMissingFallback())'), 'syncGeneralFallback 應依設定決定回退順序');
         assert.ok(src.includes("fallbackOrder.includes('standee') && needsStandeeFallback("), '站牌只能在站牌模式下出現');
     });
-    suite.test('騎馬武將顯示比例：騎手頭與上身與步行版同大（差 5% 內），馬等比放大，只動顯示、腳底不動', () => {
+    suite.test('騎馬武將顯示比例：騎手頭與上身為步行版 0.9 倍，馬等比放大，只動顯示、腳底不動', () => {
         const walk = generalSpineConfig('zhang-fei', null, 0)!;
         const riders: Record<string, number> = { lu_bu: 0.49351, guan_yu: 0.48243, zhao_yun: 0.47182 };
         for (const key of Object.keys(riders)) {
             const m = mountedScaleFor(key);
             const effective = (m.displayScale / walk.displayScale) * riders[key];
-            assert.ok(Math.abs(effective - 1) <= 0.05, `${key} 騎手有效比例 ${effective.toFixed(3)} 應在步行版 ±5%`);
+            assert.ok(Math.abs(effective - 0.9) <= 0.01, `${key} 騎手有效比例 ${effective.toFixed(3)} 應為步行版 0.9 倍（battle-mounted-scale.json headMatch）`);
             assert.ok(m.labelToFoot > walk.labelToFoot, `${key} 頭頂標籤要隨放大抬高`);
         }
         const zhao = generalSpineConfig('zhao-yun', null, 1);
