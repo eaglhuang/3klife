@@ -879,6 +879,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     private _setShowing(on: boolean): void {
         this._showing = on;
+        if (on) this._hideCard();
         this._frontier?.setArrowsHidden(on);
         const ui = this.node.getComponent(UITransform);
         if (ui) this._layoutButtons(ui.width, ui.height);

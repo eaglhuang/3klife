@@ -135,7 +135,6 @@ interface Actor {
     readonly node: Node;
     readonly gfx: Graphics;
     readonly mover: Node;
-    readonly ends: Node[];
     readonly a: { x: number; y: number } | null;
     readonly b: { x: number; y: number };
     readonly color: Color;
@@ -150,6 +149,8 @@ export class SeasonParadeLayer {
     private _face: Sprite | null = null;
     private _faceLord = '';
     private _actors: Actor[] = [];
+    /** 城名標籤：同一座城只有一個（城 id → 節點） */
+    private _tags = new Map<string, Node>();
     private _parade: Parade | null = null;
     private _opts: SeasonShowStartOptions | null = null;
     private _captures: CaptureTracker | null = null;
@@ -318,6 +319,8 @@ export class SeasonParadeLayer {
         this._world = mk(this._host.content, 'season_parade_world', this._host.mapW, this._host.mapH);
         const s = this._pt();
         this._actors = [];
+        this._tags.clear();
+        const tags: [string, { x: number; y: number }][] = [];
         for (const item of parade.items) {
             const b = item.to ? this._point(item.to) : null;
             if (!b) continue;
@@ -331,21 +334,24 @@ export class SeasonParadeLayer {
             panel(mg, -11, -11, 22, 22, hex(TYPE_HEX[item.type]), CREAM, 11, 2);
             label(mover, ICON_ZH[item.type], 13, 0, 0, CREAM);
             mover.setScale(s, s, 1);
-            const ends: Node[] = [];
-            const names = a ? [[item.from!, a], [item.to!, b]] as const : [[item.to!, b]] as const;
-            for (const [cityId, p] of names) {
-                const tag = mk(node, 'city');
-                const g = tag.addComponent(Graphics);
-                const c = this._host.geo()?.cityById(cityId);
-                const name = c ? cityName(c) : cityId;
-                const w = textW(name, 12) + 10;
-                panel(g, -w / 2, -9, w, 18, PAPER, INK, 4, 1);
-                label(tag, name, 12, 0, 0, INK);
-                tag.setPosition(p.x, p.y - 18 * s, 0);
-                tag.setScale(s, s, 1);
-                ends.push(tag);
-            }
-            this._actors.push({ item, node, gfx, mover, ends, a, b, color });
+            if (a) tags.push([item.from!, a]);
+            tags.push([item.to!, b]);
+            this._actors.push({ item, node, gfx, mover, a, b, color });
+        }
+        // 城名畫在所有箭頭上面
+        for (const [cityId, p] of tags) {
+            if (this._tags.has(cityId)) continue;
+            const tag = mk(this._world, `city_${cityId}`);
+            tag.addComponent(UIOpacity);
+            const g = tag.addComponent(Graphics);
+            const c = this._host.geo()?.cityById(cityId);
+            const name = c ? cityName(c) : cityId;
+            const w = textW(name, 12) + 10;
+            panel(g, -w / 2, -9, w, 18, PAPER, INK, 4, 1);
+            label(tag, name, 12, 0, 0, INK);
+            tag.setPosition(p.x, p.y - 18 * s, 0);
+            tag.setScale(s, s, 1);
+            this._tags.set(cityId, tag);
         }
 
         this._ui = mk(this._host.root, 'season_parade_ui');
@@ -417,6 +423,16 @@ export class SeasonParadeLayer {
             ac.node.getComponent(UIOpacity)!.opacity = on ? 255 : DIM_ALPHA;
             if (on) ac.node.setSiblingIndex(this._world.children.length - 1);
         }
+        const lit = new Set<string>();
+        for (const ac of this._actors) {
+            if (!active.has(ac.item.eventId)) continue;
+            if (ac.item.to) lit.add(ac.item.to);
+            if (ac.item.from) lit.add(ac.item.from);
+        }
+        this._tags.forEach((tag, id) => {
+            tag.getComponent(UIOpacity)!.opacity = lit.has(id) ? 255 : DIM_ALPHA;
+            tag.setSiblingIndex(this._world!.children.length - 1);
+        });
         parade.steps[step].forEach((i) => {
             const c = this._captures?.take(parade.items[i].eventId);
             if (c) this._opts?.onCityCaptured?.(c);
@@ -427,15 +443,17 @@ export class SeasonParadeLayer {
             const a = it.from ? this._point(it.from) : null;
             return b ? { x: a ? (a.x + b.x) / 2 : b.x, y: a ? (a.y + b.y) / 2 : b.y } : null;
         }).find((p) => !!p) ?? null;
+        const top = Math.max(...items.map((it) => Math.max(
+            (it.to ? this._point(it.to)?.y : undefined) ?? -Infinity, (it.from ? this._point(it.from)?.y : undefined) ?? -Infinity)));
         if (focus) {
             this._panFrom = this._host.panNow();
             this._panTo = focus;
         }
-        this._drawBubble(items, focus);
+        this._drawBubble(items, focus, top);
         this._drawHeader(items[0], step, parade.steps.length);
     }
 
-    private _drawBubble(items: ParadeItem[], focus: { x: number; y: number } | null): void {
+    private _drawBubble(items: ParadeItem[], focus: { x: number; y: number } | null, top: number): void {
         destroyAlive([this._bubble]);
         this._bubble = null;
         if (!focus || !this._world) return;
@@ -450,7 +468,7 @@ export class SeasonParadeLayer {
         // 泡泡留在地圖內：靠邊時往內收
         const half = (w / 2) * s;
         const x = Math.max(-this._host.mapW / 2 + half, Math.min(this._host.mapW / 2 - half, focus.x));
-        const y = Math.min(this._host.mapH / 2 - h * s, focus.y + 28 * s);
+        const y = Math.min(this._host.mapH / 2 - h * s, top + 28 * s);
         node.setPosition(x, y, 0);
         node.setScale(s, s, 1);
         this._bubble = node;
