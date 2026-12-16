@@ -28,12 +28,13 @@ import type { ApplyPracticeWithGrant } from '../../../core/managers/GameSession'
 import { services } from '../../../core/managers/ServiceLoader';
 import { goodOfSkill, grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
 import {
-    heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
+    FISH_DRAW_PROGRESS_MIN, FISH_SNAP_TENSION, FISH_TENSION_UP_PER_SEC, FISH_TENSION_WARN_AT,
+    fishingNoteOf, heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
     practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
     startPracticeRound, stopPourPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../LifeSkillPracticePanelModel';
 import type {
-    HerbKind, PackPracticeCfg, PourPracticeCfg, PracticeLimits, PracticeRoundState, PracticeSetup,
+    FishingNote, HerbKind, PackPracticeCfg, PourPracticeCfg, PracticeLimits, PracticeRoundState, PracticeSetup,
 } from '../LifeSkillPracticePanelModel';
 import { packSum, pourAmount } from '../LifeShopGameLogic';
 import { PRACTICE_QUOTA_CFG, practiceLimitOf } from '../../../core/life/LifeSkillPracticeQuota';
@@ -173,6 +174,7 @@ export class LifeSkillPracticePanel extends Component {
     private progressLb!: Label;
     private tensionBox!: Node;
     private tensionFill!: Node;
+    private tensionLegendLb!: Label;
     private resultTitle!: Label;
     private resultExp!: Label;
     private resultLevel!: Label;
@@ -255,6 +257,16 @@ export class LifeSkillPracticePanel extends Component {
         placeBox(n, fx * pw.width, fy * pw.height, fw * pw.width, fh * pw.height);
     }
 
+    /**
+     * 取 i18n 文字；key 尚未在語系檔登錄時改用 fallback（繁中白話），並代入 {0}{1}… 參數。
+     * 新增的釣魚文字 key 待四語系檔補上後，fallback 即不再使用。
+     */
+    private tx(key: string, fallback: string, ...args: string[]): string {
+        const s = this.t(key, ...args);
+        const out = s === key ? fallback : s;
+        return out.replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
+    }
+
     private text(parent: Node, name: string, fx: number, fy: number, fw: number, fh: number, size: number, color: Color): Label {
         const box = newUiNode(name, parent);
         this.place(box, fx, fy, fw, fh);
@@ -323,13 +335,20 @@ export class LifeSkillPracticePanel extends Component {
         this.holdBtn.on(Node.EventType.TOUCH_START, () => this.setHolding(true));
         this.holdBtn.on(Node.EventType.TOUCH_END, () => this.setHolding(false));
         this.holdBtn.on(Node.EventType.TOUCH_CANCEL, () => this.setHolding(false));
+        this.tensionLegendLb = this.text(play, 'TensionLegend', 0.1, 0.7, 0.8, 0.05, 22, C_SUB);
+        this.tensionBox = makeBox(play, 'TensionTrack', C_TRACK);
+        this.place(this.tensionBox, 0.1, 0.63, 0.8, 0.05);
+        // 預警區（琥珀色）：張力進入此區即快斷線，畫在填色條下面
+        const warn = makeBox(this.tensionBox, 'TensionWarn', new Color(255, 170, 60, 255));
+        this.place(warn, FISH_TENSION_WARN_AT, 0, 1 - FISH_TENSION_WARN_AT, 1);
+        this.tensionFill = makeBox(this.tensionBox, 'TensionFill', C_TENSION);
         this.progressBox = makeBox(play, 'ProgressTrack', C_TRACK);
         this.place(this.progressBox, 0.1, 0.5, 0.8, 0.06);
         this.progressFill = makeBox(this.progressBox, 'ProgressFill', C_FILL);
+        // 平手刻度線：進度過此線（超時）即判平手
+        const drawMark = makeBox(this.progressBox, 'DrawMark', C_MARK);
+        this.place(drawMark, FISH_DRAW_PROGRESS_MIN / 100 - 0.003, 0, 0.006, 1);
         this.progressLb = this.text(play, 'ProgressText', 0.1, 0.44, 0.8, 0.05, 22, C_SUB);
-        this.tensionBox = makeBox(play, 'TensionTrack', C_TRACK);
-        this.place(this.tensionBox, 0.1, 0.6, 0.8, 0.05);
-        this.tensionFill = makeBox(this.tensionBox, 'TensionFill', C_TENSION);
         // 藥石：四味藥材以 2×2 排列，依資料檔的藥材數建立（最多四味）
         const herbSlots: [number, number][] = [[0.1, 0.5], [0.52, 0.5], [0.1, 0.27], [0.52, 0.27]];
         PRACTICE_GAMES.herbs.slice(0, herbSlots.length).forEach((_, i) => {
@@ -571,6 +590,8 @@ export class LifeSkillPracticePanel extends Component {
             const t = this.state.tune;
             this.place(this.heatHot, t.hotMin, 0, t.hotMax - t.hotMin, 1);
         }
+        this.tensionLegendLb.node.active = game === 'fishing';
+        this.tensionLegendLb.string = this.tx('life.practice.fishing.tensionLegend', '張力條：琥珀色區快斷線，超過就放開');
         this.showPage('playing');
         this.refresh();
     }
@@ -588,7 +609,7 @@ export class LifeSkillPracticePanel extends Component {
         this.playElapsed = 0;
         this.titleLb.string = this.t(entry.def.nameKey);
         this.hintLb.string = this.t(entry.def.hintKey);
-        for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
+        for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, this.tensionLegendLb.node, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
         this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
     }
@@ -711,7 +732,9 @@ export class LifeSkillPracticePanel extends Component {
             this.place(this.progressFill, 0, 0, Math.min(1, sum.weight / s.packCfg.cap), 1);
             this.packBtns.forEach((b, i) => setBoxColor(b, s.basket.includes(i) ? C_BTN_ACT : C_BTN));
         } else if (s.game === 'fishing') {
-            this.progressLb.string = `${Math.floor(s.progress)}%`;
+            this.progressLb.string = s.readyLeftSec > 0
+                ? this.tx('life.practice.fishing.ready', '準備中，{0} 秒後開始收線', String(Math.ceil(s.readyLeftSec)))
+                : `${Math.floor(s.progress)}%`;
             this.place(this.progressFill, 0, 0, s.progress / 100, 1);
             this.place(this.tensionFill, 0, 0, s.tension, 1);
         } else if (s.game === 'medicine') {
@@ -744,9 +767,28 @@ export class LifeSkillPracticePanel extends Component {
         if (out.ok) void grantPracticeProductViaApi(services().api, out.productGrant, skillId);
         const workNote = out.ok ? this.collectPlayWork(skillId, out.levelAfter) : '';
         this.lastPlayResult = null;
-        this.showResult(result.outcome, out);
+        this.showResult(result.outcome, out, fishingNoteOf(this.state), this.state.progress);
         if (workNote) this.resultNote.string = workNote;
         this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
+    }
+
+    /** 釣魚結算的原因說明（白話）；key 未登錄時用 fallback。 */
+    private fishReason(note: FishingNote, progress: number): string {
+        switch (note) {
+            case 'complete':
+                return this.tx('life.practice.fishing.note.complete', '魚集滿了，收線成功！');
+            case 'snapped':
+                return this.tx('life.practice.fishing.note.snapped',
+                    `線斷了：張力滿格。連續按住超過約 ${Math.round(FISH_SNAP_TENSION / FISH_TENSION_UP_PER_SEC)} 秒就會斷，按一下放一下`,
+                    String(Math.round(FISH_SNAP_TENSION / FISH_TENSION_UP_PER_SEC)));
+            case 'neverHeld':
+                return this.tx('life.practice.fishing.note.neverHeld', '魚沒上鉤：整場都沒按住收線，按住按鈕才會推進度');
+            case 'short':
+                return this.tx('life.practice.fishing.note.short', '收線不夠：進度只到 {0}%，要過 {1}% 才算勉強過關',
+                    String(Math.floor(progress)), String(FISH_DRAW_PROGRESS_MIN));
+            case 'draw':
+                return this.tx('life.practice.fishing.note.draw', '時間到：進度已過半，算勉強過關');
+        }
     }
 
     /** 純玩玩的結算頁：講清楚這局沒有熟練度與材料 */
@@ -789,7 +831,7 @@ export class LifeSkillPracticePanel extends Component {
      * 結算頁：一定顯示「本次獲得熟練度」與目前進度（條＋數字＋距下一級還差多少）；
      * 只有真的升級才改用「等級 A → B」並以金字強調，未升級不顯示 A → A。
      */
-    private showResult(outcome: string, out: ApplyPracticeWithGrant): void {
+    private showResult(outcome: string, out: ApplyPracticeWithGrant, note: FishingNote | null = null, progress = 0): void {
         this.showPage('result');
         this.showArt(this.skillKey);
         this.resultProductLb.string = '';
@@ -823,13 +865,16 @@ export class LifeSkillPracticePanel extends Component {
         this.place(this.resultBarFill, 0, 0, p.fraction, 1);
         this.resultProgressLb.string = p.maxed
             ? this.t('life.practice.result.maxedProgress')
-            : this.t('life.practice.result.progress', String(p.intoLevel), String(p.bandSize));
+            : this.t('life.practice.result.progress', String(p.totalExp), String(p.nextExp));
         this.resultToNextLb.string = p.maxed
             ? this.t('life.practice.result.capped')
             : this.t('life.practice.result.toNext', String(p.toNext), String(p.level + 1));
-        this.resultNote.string = out.leveledUp
+        // 釣魚先說明成敗原因，再接升級／上限訊息
+        const reason = note ? this.fishReason(note, progress) : '';
+        const levelNote = out.leveledUp
             ? this.t('life.practice.result.levelUp')
             : (out.capped ? this.t('life.practice.result.capped') : '');
+        this.resultNote.string = [reason, levelNote].filter((x) => x !== '').join('　');
     }
 
     /** 翻譯；四語系尚未補入的新鍵（翻譯管理員補譯前）讀取端顯示中文原文 */
