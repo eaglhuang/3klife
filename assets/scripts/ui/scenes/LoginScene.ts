@@ -2,6 +2,7 @@
 import { installOrientationDebugHook } from '../core/OrientationManager';
 import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { installUiClickSfx } from '../../core/systems/UiClickSfx';
 import { SceneName } from '../../core/config/Constants';
 import { ensureGlobalDevOverlay } from '../dev/GachaDevOverlay';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -32,6 +33,9 @@ export class LoginScene extends Component {
     }
 
     start(): void {
+        // 標題頁第一下點擊就要有音效：先掛點擊包裝並預載介面音效（失敗不影響點擊）
+        installUiClickSfx(services().audio);
+        services().audio.preloadUiSfxClips();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         ensureGlobalDevOverlay();
@@ -122,7 +126,7 @@ export class LoginScene extends Component {
         }
         // 標題載入是非同步的；回來時場景可能已被切走，對已銷毀節點綁事件會丟例外（PROG-2-9102）
         if (!this.node?.isValid || !hostNode.isValid) { this._finishWebBoot(); return; }
-        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onSide: { settings: () => { showSettingsAbout(this.node); }, account: () => { showSaveBackupModal(this.node, createApiSaveExportPort(services().api)); } } });
+        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onTapSfx: () => services().audio.playUiSfx('ui.click'), onSide: { settings: () => { showSettingsAbout(this.node); }, account: () => { showSaveBackupModal(this.node, createApiSaveExportPort(services().api)); } } });
         hostNode.active = true;
         this._finishWebBoot();
         void this._notifyIfSaveRecovered();

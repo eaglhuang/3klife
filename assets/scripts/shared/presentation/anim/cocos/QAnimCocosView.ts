@@ -43,8 +43,22 @@ export class QHeadView implements IQActor {
         sg.fill();
     }
 
+    /**
+     * 放掉頭像圖：QImg 與 Disc/Img 的 spriteFrame 設 null。
+     * 頭像還回池、或退回彩色方塊頭時呼叫，避免 Sprite 還握著已被快取銷毀的舊圖（updateUVs 空值）。
+     */
+    clearFaceFrames(): void {
+        for (const path of ['QImg', 'Disc/Img']) {
+            let n: Node | null = this.head;
+            for (const seg of path.split('/')) n = n ? n.getChildByName(seg) : null;
+            const sp = n?.getComponent(Sprite);
+            if (sp) sp.spriteFrame = null;
+        }
+    }
+
     /** 領出來時設定外觀（placeholder：彩色方塊＋眼睛＋鼻子，看得出左右翻轉） */
     setup(color: Color, headH: number): void {
+        this.clearFaceFrames();
         this.headH = headH;
         const g = this.gfx;
         g.clear();

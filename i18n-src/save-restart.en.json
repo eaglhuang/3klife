@@ -1,0 +1,21 @@
+{
+  "save.restart.btn": "Start Over",
+  "save.restart.confirm.title": "Start over?",
+  "save.restart.confirm.body": "Your current game (Year {0}, Season {1}, {2} generals) will first be backed up on this device, then a new game starts.\nOnly the latest backup is kept: you will not see the old progress in the new game. To switch back, press \"Restore Previous Game\" in Settings. If you start over again, this backup will be overwritten and lost for good.\nOnly game progress is cleared; volume, language and other settings are unaffected.",
+  "save.restart.confirm.ok": "Start Over",
+  "save.restart.working": "Backing up, please wait…",
+  "save.restart.done": "Backed up and cleared old progress. Restarting soon…",
+  "save.restart.fail.NO_SAVE": "There is no progress yet, so there is nothing to restart.",
+  "save.restart.fail.BACKUP_FAILED": "Backup failed (storage may be full). Your current progress was not touched. Free up space, or keep a copy with \"Export Save\", then try again.",
+  "save.restart.fail.CLEAR_FAILED": "The backup is done, but clearing old progress went wrong. Please close the game, reopen it and try again.",
+  "save.restore.btn": "Restore Previous Game",
+  "save.restore.confirm.title": "Restore the previous game?",
+  "save.restore.confirm.body": "This swaps your current game (Year {0}, Season {1}, {2} generals) with the backed-up one (Year {3}, Season {4}, {5} generals, backed up {6}).\nYour current game goes into the backup slot instead, so the two trade places and nothing is lost.",
+  "save.restore.confirm.body_nocur": "There is no current progress, so the backed-up game (Year {3}, Season {4}, {5} generals, backed up {6}) will be loaded directly.",
+  "save.restore.confirm.ok": "Restore",
+  "save.restore.working": "Restoring, please wait…",
+  "save.restore.done": "Restored. Reloading soon…",
+  "save.restore.fail.NO_BACKUP": "There is no backup to restore.",
+  "save.restore.fail.BACKUP_INVALID": "The backup is corrupted and cannot be restored. Your current progress was not touched.",
+  "save.restore.fail.RESTORE_FAILED": "Restore did not finish. Your current progress is kept and nothing was lost."
+}
