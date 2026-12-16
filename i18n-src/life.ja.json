@@ -490,5 +490,11 @@
   "life.throw.block.tired": "投げ疲れで休憩中。",
   "life.throw.hint.hold": "長押しで掴む",
   "life.throw.hint.cancel": "戻すと取消",
-  "life.throw.quota.empty": "今日は投げ疲れ、また明日。"
+  "life.throw.quota.empty": "今日は投げ疲れ、また明日。",
+  "life.play.painting2.zone": "緑のところで離す",
+  "life.play.decoction.fire": "火加減",
+  "life.play.decoction.zone": "処方の範囲",
+  "life.play.dyeing.sample": "この色に染める",
+  "life.play.puppetry.cue": "この形にする",
+  "life.play.poetry.hint2": "字のタイルを滑らかな四字句に並べ、句末の字は右上の韻札と同じ色（同じ韻部）にします。順番がすべて合って初めて佳句です。"
 }

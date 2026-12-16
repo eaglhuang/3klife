@@ -36,15 +36,59 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Resolve ATM upstream commit
+        id: upstream-ref
+        shell: bash
+        run: |
+          sha="$(git ls-remote "https://github.com/eaglhuang/AI-Atomic-Framework.git" "main" | head -n 1 | cut -f1)"
+          if [[ "${sha}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "checkout_ref=${sha}" >> "${GITHUB_OUTPUT}"
+            echo "cache_key=atm-upstream-eaglhuang-AI-Atomic-Framework-${sha}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "checkout_ref=main" >> "${GITHUB_OUTPUT}"
+            echo "cache_key=atm-upstream-eaglhuang-AI-Atomic-Framework-unresolved-${{ github.run_id }}-${{ github.run_attempt }}" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Restore ATM upstream cache
+        id: upstream-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: upstream-atm-repo
+          key: ${{ steps.upstream-ref.outputs.cache_key }}
+
       - name: Checkout ATM upstream
+        if: steps.upstream-cache.outputs.cache-hit != 'true'
         uses: actions/checkout@v6
         with:
           repository: eaglhuang/AI-Atomic-Framework
           path: upstream-atm-repo
-          ref: main
+          ref: ${{ steps.upstream-ref.outputs.checkout_ref }}
+          persist-credentials: false
+
+      - name: Save ATM upstream cache
+        if: steps.upstream-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: upstream-atm-repo
+          key: ${{ steps.upstream-ref.outputs.cache_key }}
+
+      - name: Restore node_modules cache
+        id: node-modules-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
+
+      - name: Save node_modules cache
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
 
       - name: Collect changed files for ATM flow
         id: changed

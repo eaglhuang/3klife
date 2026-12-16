@@ -1,3 +1,5 @@
 {
-  "ui.academy.flow.enroll.legacy_hint": "師承ヒント：{0}（Lv1）"
+  "ui.academy.flow.enroll.legacy_hint": "師承ヒント：{0}（Lv1）",
+  "ui.academy.flow.enroll.need_token": "入学令なし：毎季配布、またはショップで購入",
+  "ui.academy.flow.enroll.shop": "ショップへ"
 }

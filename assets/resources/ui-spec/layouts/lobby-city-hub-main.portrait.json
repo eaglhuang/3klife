@@ -23,11 +23,11 @@
         "type": "panel",
         "name": "LordPanel",
         "widget": {
-          "top": 12,
+          "top": 16,
           "left": 32,
           "right": 32
         },
-        "height": 88,
+        "height": 136,
         "skinSlot": "hub.panel.bg",
         "children": [
           {
@@ -35,18 +35,18 @@
             "name": "LordAvatarMask",
             "id": "lordAvatarMask",
             "widget": {
-              "top": 8,
-              "left": 8
+              "top": 12,
+              "left": 12
             },
-            "width": 72,
-            "height": 72,
+            "width": 112,
+            "height": 112,
             "children": [
               {
                 "type": "image",
                 "name": "LordAvatar",
                 "id": "lordAvatar",
-                "width": 72,
-                "height": 72,
+                "width": 112,
+                "height": 112,
                 "skinSlot": "hub.avatar"
               }
             ]
@@ -56,26 +56,28 @@
             "name": "LordFaction",
             "id": "lordFaction",
             "widget": {
-              "top": 8,
-              "left": 94,
-              "right": 12
+              "top": 12,
+              "left": 140,
+              "right": 16
             },
-            "height": 38,
+            "height": 56,
             "text": "蜀漢舊部",
-            "styleSlot": "hub.label.title"
+            "styleSlot": "hub.label.title",
+            "fontSize": 40
           },
           {
             "type": "label",
             "name": "LordSub",
             "id": "lordSub",
             "widget": {
-              "top": 50,
-              "left": 94,
-              "right": 12
+              "top": 76,
+              "left": 140,
+              "right": 16
             },
-            "height": 28,
+            "height": 44,
             "text": "白身　主將 未定",
-            "styleSlot": "hub.label.sub"
+            "styleSlot": "hub.label.sub",
+            "fontSize": 28
           }
         ]
       },
@@ -83,11 +85,11 @@
         "type": "container",
         "name": "ResourceBar",
         "widget": {
-          "top": 108,
+          "top": 168,
           "left": 32,
           "right": 32
         },
-        "height": 56,
+        "height": 88,
         "children": [
           {
             "type": "panel",
@@ -96,8 +98,8 @@
               "top": 0,
               "left": 0
             },
-            "width": 200,
-            "height": 56,
+            "width": 196,
+            "height": 88,
             "skinSlot": "hub.chip.bg",
             "children": [
               {
@@ -107,12 +109,13 @@
                 "widget": {
                   "top": 0,
                   "bottom": 0,
-                  "left": 8,
-                  "right": 8
+                  "left": 4,
+                  "right": 4
                 },
-                "height": 56,
+                "height": 88,
                 "text": "金 0",
-                "styleSlot": "hub.label.res"
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
               }
             ]
           },
@@ -121,10 +124,10 @@
             "name": "ResSilverChip",
             "widget": {
               "top": 0,
-              "left": 204
+              "left": 205
             },
-            "width": 200,
-            "height": 56,
+            "width": 196,
+            "height": 88,
             "skinSlot": "hub.chip.bg",
             "children": [
               {
@@ -134,12 +137,13 @@
                 "widget": {
                   "top": 0,
                   "bottom": 0,
-                  "left": 8,
-                  "right": 8
+                  "left": 4,
+                  "right": 4
                 },
-                "height": 56,
+                "height": 88,
                 "text": "銀兩 0",
-                "styleSlot": "hub.label.res"
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
               }
             ]
           },
@@ -148,10 +152,10 @@
             "name": "ResGemChip",
             "widget": {
               "top": 0,
-              "left": 408
+              "left": 410
             },
-            "width": 200,
-            "height": 56,
+            "width": 196,
+            "height": 88,
             "skinSlot": "hub.chip.bg",
             "children": [
               {
@@ -161,12 +165,13 @@
                 "widget": {
                   "top": 0,
                   "bottom": 0,
-                  "left": 8,
-                  "right": 8
+                  "left": 4,
+                  "right": 4
                 },
-                "height": 56,
+                "height": 88,
                 "text": "玉 0",
-                "styleSlot": "hub.label.res"
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
               }
             ]
           },
@@ -175,10 +180,10 @@
             "name": "ResFoodChip",
             "widget": {
               "top": 0,
-              "left": 612
+              "left": 615
             },
-            "width": 200,
-            "height": 56,
+            "width": 196,
+            "height": 88,
             "skinSlot": "hub.chip.bg",
             "children": [
               {
@@ -188,12 +193,13 @@
                 "widget": {
                   "top": 0,
                   "bottom": 0,
-                  "left": 8,
-                  "right": 8
+                  "left": 4,
+                  "right": 4
                 },
-                "height": 56,
+                "height": 88,
                 "text": "糧草 0",
-                "styleSlot": "hub.label.res"
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
               }
             ]
           },
@@ -202,10 +208,10 @@
             "name": "ResTroopsChip",
             "widget": {
               "top": 0,
-              "left": 816
+              "left": 820
             },
-            "width": 200,
-            "height": 56,
+            "width": 196,
+            "height": 88,
             "skinSlot": "hub.chip.bg",
             "children": [
               {
@@ -215,12 +221,13 @@
                 "widget": {
                   "top": 0,
                   "bottom": 0,
-                  "left": 8,
-                  "right": 8
+                  "left": 4,
+                  "right": 4
                 },
-                "height": 56,
+                "height": 88,
                 "text": "兵 0",
-                "styleSlot": "hub.label.res"
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
               }
             ]
           }
@@ -230,11 +237,11 @@
         "type": "panel",
         "name": "CityCard",
         "widget": {
-          "top": 184,
+          "top": 280,
           "left": 32,
           "right": 32
         },
-        "height": 252,
+        "height": 960,
         "skinSlot": "hub.panel.bg",
         "children": [
           {
@@ -242,102 +249,109 @@
             "name": "CityName",
             "id": "cityName",
             "widget": {
-              "top": 10,
-              "left": 16
+              "top": 28,
+              "left": 32
             },
-            "width": 120,
-            "height": 46,
+            "width": 200,
+            "height": 64,
             "text": "新野",
-            "styleSlot": "hub.label.city"
+            "styleSlot": "hub.label.city",
+            "fontSize": 44
           },
           {
             "type": "label",
             "name": "CityRegion",
             "id": "cityRegion",
             "widget": {
-              "top": 22,
-              "left": 136,
-              "right": 16
+              "top": 40,
+              "left": 240,
+              "right": 216
             },
-            "height": 28,
+            "height": 44,
             "text": "荊州・主城",
-            "styleSlot": "hub.label.sub"
+            "styleSlot": "hub.label.sub",
+            "fontSize": 28
           },
           {
             "type": "label",
             "name": "CityPopulation",
             "id": "cityPopulation",
             "widget": {
-              "top": 66,
-              "left": 16
+              "top": 168,
+              "left": 32
             },
-            "width": 160,
-            "height": 30,
+            "width": 420,
+            "height": 56,
             "text": "人口 8 萬",
-            "styleSlot": "hub.label.stat"
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
           },
           {
             "type": "label",
             "name": "CityMorale",
             "id": "cityMorale",
             "widget": {
-              "top": 66,
-              "left": 184,
-              "right": 16
+              "top": 168,
+              "left": 480,
+              "right": 32
             },
-            "height": 30,
+            "height": 56,
             "text": "民心 60",
-            "styleSlot": "hub.label.stat"
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
           },
           {
             "type": "label",
             "name": "CityGarrison",
             "id": "cityGarrison",
             "widget": {
-              "top": 102,
-              "left": 16,
-              "right": 16
+              "top": 318,
+              "left": 32,
+              "right": 32
             },
-            "height": 30,
+            "height": 56,
             "text": "守軍 0 / 0",
-            "styleSlot": "hub.label.stat"
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
           },
           {
             "type": "label",
             "name": "CityFaction",
             "id": "cityFaction",
             "widget": {
-              "top": 138,
-              "left": 16,
-              "right": 16
+              "top": 468,
+              "left": 32,
+              "right": 32
             },
-            "height": 30,
+            "height": 56,
             "text": "陣營　蜀漢舊部",
-            "styleSlot": "hub.label.stat"
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
           },
           {
             "type": "label",
             "name": "CityRivals",
             "id": "cityRivals",
             "widget": {
-              "top": 178,
-              "left": 16,
-              "right": 16
+              "top": 640,
+              "left": 32,
+              "right": 32
             },
-            "height": 60,
+            "height": 240,
             "text": "天下 8 方勢力",
-            "styleSlot": "hub.label.small"
+            "styleSlot": "hub.label.small",
+            "fontSize": 28
           },
           {
             "type": "button",
             "name": "BtnCitySwitch",
             "id": "btnCitySwitch",
             "widget": {
-              "top": 10,
-              "right": 12
+              "top": 20,
+              "right": 20
             },
-            "width": 112,
-            "height": 40,
+            "width": 160,
+            "height": 88,
             "skinSlot": "hub.cat.bg",
             "children": [
               {
@@ -349,8 +363,9 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 30,
+                "height": 48,
                 "styleSlot": "hub.label.small",
+                "fontSize": 32,
                 "textKey": "ui.cityHub.switch"
               }
             ]
@@ -363,10 +378,10 @@
         "id": "subMenu",
         "active": false,
         "widget": {
-          "bottom": 120,
+          "bottom": 180,
           "hCenter": true
         },
-        "height": 116,
+        "height": 200,
         "skinSlot": "hub.panel.bg",
         "children": [
           {
@@ -374,24 +389,25 @@
             "name": "SubMenuTitle",
             "id": "subMenuTitle",
             "widget": {
-              "top": 6,
-              "left": 16,
-              "right": 16
+              "top": 12,
+              "left": 24,
+              "right": 24
             },
-            "height": 28,
+            "height": 44,
             "text": "",
-            "styleSlot": "hub.label.sub"
+            "styleSlot": "hub.label.sub",
+            "fontSize": 28
           },
           {
             "type": "button",
             "name": "BtnSub0",
             "id": "btnSub0",
             "widget": {
-              "top": 40,
-              "left": 16
+              "top": 76,
+              "left": 8
             },
-            "width": 160,
-            "height": 64,
+            "width": 192,
+            "height": 96,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -403,9 +419,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 32,
+                "height": 48,
                 "text": "",
-                "styleSlot": "hub.label.button"
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
               }
             ]
           },
@@ -414,11 +431,11 @@
             "name": "BtnSub1",
             "id": "btnSub1",
             "widget": {
-              "top": 40,
-              "left": 188
+              "top": 76,
+              "left": 208
             },
-            "width": 160,
-            "height": 64,
+            "width": 192,
+            "height": 96,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -430,9 +447,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 32,
+                "height": 48,
                 "text": "",
-                "styleSlot": "hub.label.button"
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
               }
             ]
           },
@@ -441,11 +459,11 @@
             "name": "BtnSub2",
             "id": "btnSub2",
             "widget": {
-              "top": 40,
-              "left": 360
+              "top": 76,
+              "left": 408
             },
-            "width": 160,
-            "height": 64,
+            "width": 192,
+            "height": 96,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -457,9 +475,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 32,
+                "height": 48,
                 "text": "",
-                "styleSlot": "hub.label.button"
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
               }
             ]
           },
@@ -468,11 +487,11 @@
             "name": "BtnSub3",
             "id": "btnSub3",
             "widget": {
-              "top": 40,
-              "left": 532
+              "top": 76,
+              "left": 608
             },
-            "width": 160,
-            "height": 64,
+            "width": 192,
+            "height": 96,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -484,9 +503,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 32,
+                "height": 48,
                 "text": "",
-                "styleSlot": "hub.label.button"
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
               }
             ]
           },
@@ -495,11 +515,11 @@
             "name": "BtnSub4",
             "id": "btnSub4",
             "widget": {
-              "top": 40,
-              "left": 704
+              "top": 76,
+              "left": 808
             },
-            "width": 160,
-            "height": 64,
+            "width": 192,
+            "height": 96,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -511,24 +531,25 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 32,
+                "height": 48,
                 "text": "",
-                "styleSlot": "hub.label.button"
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
               }
             ]
           }
         ],
-        "width": 900
+        "width": 1016
       },
       {
         "type": "container",
         "name": "CategoryBar",
         "widget": {
-          "bottom": 24,
+          "bottom": 32,
           "left": 32,
           "right": 32
         },
-        "height": 84,
+        "height": 132,
         "children": [
           {
             "type": "button",
@@ -539,7 +560,7 @@
               "left": 0
             },
             "width": 196,
-            "height": 80,
+            "height": 128,
             "skinSlot": "hub.cat.bg",
             "children": [
               {
@@ -551,8 +572,9 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 56,
                 "styleSlot": "hub.label.cat",
+                "fontSize": 36,
                 "textKey": "ui.hall.btn.expedition"
               }
             ]
@@ -563,10 +585,10 @@
             "id": "btnCatGenerals",
             "widget": {
               "top": 2,
-              "left": 204
+              "left": 205
             },
             "width": 196,
-            "height": 80,
+            "height": 128,
             "skinSlot": "hub.cat.bg",
             "children": [
               {
@@ -578,8 +600,9 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 56,
                 "styleSlot": "hub.label.cat",
+                "fontSize": 36,
                 "textKey": "ui.hall.btn.generals"
               }
             ]
@@ -590,10 +613,10 @@
             "id": "btnCatDomestic",
             "widget": {
               "top": 2,
-              "left": 408
+              "left": 410
             },
             "width": 196,
-            "height": 80,
+            "height": 128,
             "skinSlot": "hub.cat.bg",
             "children": [
               {
@@ -605,8 +628,9 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 56,
                 "styleSlot": "hub.label.cat",
+                "fontSize": 36,
                 "textKey": "ui.hall.btn.domestic"
               }
             ]
@@ -617,10 +641,10 @@
             "id": "btnCatNurture",
             "widget": {
               "top": 2,
-              "left": 612
+              "left": 615
             },
             "width": 196,
-            "height": 80,
+            "height": 128,
             "skinSlot": "hub.cat.bg",
             "children": [
               {
@@ -632,8 +656,9 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 56,
                 "styleSlot": "hub.label.cat",
+                "fontSize": 36,
                 "textKey": "lobby.city.cat.nurture"
               }
             ]
@@ -644,10 +669,10 @@
             "id": "btnCatShop",
             "widget": {
               "top": 2,
-              "left": 816
+              "left": 820
             },
             "width": 196,
-            "height": 80,
+            "height": 128,
             "skinSlot": "hub.cat.bg",
             "children": [
               {
@@ -659,8 +684,9 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 56,
                 "styleSlot": "hub.label.cat",
+                "fontSize": 36,
                 "textKey": "ui.lobby.shop"
               }
             ]

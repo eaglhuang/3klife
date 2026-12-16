@@ -8,6 +8,7 @@ import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRe
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { RIDDLE_ANSWER } from '../assets/scripts/core/life/skillplay/games/RiddlesPlay';
 import { SEAL_SIZE } from '../assets/scripts/core/life/skillplay/games/SealCarvingPlay';
+import { POEM_LINES_BY_CLASS } from '../assets/scripts/core/life/skillplay/games/PoetryPlay';
 import { HOLD_FULL } from '../assets/scripts/core/life/skillplay/games/PaintingPlay';
 
 const GROUP4 = ['poetry', 'divination', 'calligraphy', 'riddles', 'painting', 'seal_carving', 'storytelling'];
@@ -23,17 +24,24 @@ function run(inst: SkillPlayInstance, bot: (i: SkillPlayInstance) => void, dt = 
     return inst.result()!;
 }
 
-/** 作詩：每句先挑三個非韻字塊，再挑一個韻字塊收句 */
+/** 作詩：從字塊找出固定正解句，依序挑出（順序全對才是佳句） */
 function poetryBot(i: SkillPlayInstance): void {
     const parts = i.view().parts;
-    const rhymeTint = parts.find((p) => p.id === 'rhyme')!.tint!;
     const tiles = parts.filter((p) => /^t\d+$/.test(p.id) && p.visible);
-    const picks = parts.filter((p) => /^s\d$/.test(p.id) && p.visible).length;
-    // 前三塊先挑非韻字（沒有就挑韻字），第四塊一定挑韻字收句
-    const pick = picks < 3
-        ? tiles.find((t) => t.tint !== rhymeTint) ?? tiles[0]
-        : tiles.find((t) => t.tint === rhymeTint) ?? tiles[0];
+    const picks = 6 - tiles.length;
+    const texts = tiles.map((t) => t.text ?? '');
+    const slotText = parts.filter((p) => /^s\d$/.test(p.id) && p.text).map((p) => p.text ?? '').join('');
+    const all = POEM_LINES_BY_CLASS.flat();
+    const line = all.find((l) => (picks === 0 ? l.split('').every((c) => texts.includes(c)) : l.startsWith(slotText) && l.slice(picks).split('').every((c) => texts.includes(c))));
+    const want = line ? line[picks] : undefined;
+    const pick = tiles.find((t) => t.text === want) ?? tiles[0];
     if (pick) i.press(pick.id, true);
+}
+
+/** 作詩（亂序）：照字塊出現順序亂點，押到韻也只算過、不算佳句 */
+function poetryLazyBot(i: SkillPlayInstance): void {
+    const tiles = i.view().parts.filter((p) => /^t\d+$/.test(p.id) && p.visible);
+    if (tiles[0]) i.press(tiles[0].id, true);
 }
 
 /** 卜卦：先翻完三張，再依加總的吉凶選答案（牌面吉＝good） */
@@ -107,6 +115,26 @@ export function createLifeSkillPlayGroup4Suite(): TestSuite {
             assert.isTrue(e!.def.art.some((a) => a.slot === 'feedback'), `${id} 有回饋特效`);
             assert.isTrue(e!.def.controls.length >= 1, `${id} 有操作鈕`);
         }
+    });
+
+    suite.test('作詩：亂序排出來不算佳句（不是 success），順序全對才 success 且加成較高', () => {
+        let lazyNotSuccess = 0;
+        for (let n = 0; n < 12; n++) {
+            const r = run(mk('poetry', `lazy-${n}`), poetryLazyBot, 0.02, 40);
+            if (r.outcome !== 'success') lazyNotSuccess += 1;
+        }
+        assert.isTrue(lazyNotSuccess >= 10, `亂點幾乎不會成功（${lazyNotSuccess}/12 非成功）`);
+        const win = run(mk('poetry', 'win-poetry'), poetryBot, 0.02, 40);
+        assert.equals('success', win.outcome, '依正解順序成功');
+        assert.isTrue(win.bonusRatio >= 0.7, '佳句多給熟練度');
+    });
+
+    suite.test('說書：開場不會立刻失敗——閒置至少撐過第一段（3 秒），約 6 秒才走人；第一段點對語氣可繼續', () => {
+        const idle = mk('storytelling', 'idle-time');
+        let sec = 0;
+        for (; sec < 60 && !idle.finished(); sec += 0.05) idle.tick(0.05);
+        assert.equals('walkout', idle.result()!.endedBy, '閒置會走人');
+        assert.isTrue(sec > 3 && sec < 8, `閒置走人時間應約 6 秒（實際 ${sec.toFixed(2)} 秒）`);
     });
 
     suite.test('腳本玩家能通關（成功）：作詩、卜卦、寫字、猜燈謎、潑墨、刻章、說書', () => {

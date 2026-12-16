@@ -80,6 +80,22 @@
           ]
         },
         {
+          "id": "asset-meta-staged",
+          "kind": "staged-match",
+          "comment": "Same rule as the cloud compute-gate untracked-meta, limited to what this commit touches (old gaps stay with the cloud gate).",
+          "variableName": "STAGED_ASSETS",
+          "diffFilter": "ACRD",
+          "grepFlag": "-E",
+          "patternLines": [
+            "^assets/"
+          ],
+          "announce": "[pre-commit] staged asset changes detected; checking each has its .meta",
+          "run": "[ ! -f tools_node/check-untracked-meta.js ] || node tools_node/check-untracked-meta.js --staged",
+          "failMessages": [
+            "pre-commit blocked: a staged asset has no .meta in this commit (see the fix above)."
+          ]
+        },
+        {
           "id": "architecture-governance",
           "kind": "staged-match",
           "comment": "Architecture governance: run when Overview-related source files change",
@@ -140,6 +156,10 @@
           ]
         },
         "nodeVersion": "22",
+        "cache": {
+          "upstream": true,
+          "nodeModules": true
+        },
         "changedFiles": {
           "artifactDir": "artifacts/ci",
           "changedFilesPath": "artifacts/ci/atm-changed-files.txt",
