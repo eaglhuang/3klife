@@ -26,6 +26,11 @@ export function createMissionResultScreenModelSuite(): TestSuite {
         assert.isTrue(bad.gains.every((g) => g.tone === 'short'));
     });
 
+    suite.test('扣名聲：寫扣多少', () => {
+        const fame = build([card({ tier: 'disaster', fame: -3 })]).gains.find((g) => g.label === '名聲')!;
+        assert.equals('−3/short', `${fame.value}/${fame.tone}`);
+    });
+
     suite.test('印章和按鈕依結果不同', () => {
         const of = (over: Partial<HallMissionReportCardWithLine>): string => { const v = build([card(over)]); return `${v.stamp}/${v.go}`; };
         assert.equals('大成功/收下', of({ tier: 'critical' }));

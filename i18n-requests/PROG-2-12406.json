@@ -93,6 +93,20 @@
       "note": "{0}=武將名"
     },
     {
+      "key": "ui.yearEnd.gov.also",
+      "zhTW": "還有{0}",
+      "screen": "year-end-pages",
+      "maxWidth": 14,
+      "note": "內政收成的第二行，{0} 是種類加數量，例如「黃金 600」"
+    },
+    {
+      "key": "ui.yearEnd.gov.more",
+      "zhTW": "還有{0}等",
+      "screen": "year-end-pages",
+      "maxWidth": 14,
+      "note": "內政收成的第二行，{0} 是種類加數量，例如「黃金 600」"
+    },
+    {
       "key": "ui.yearEnd.gov.none",
       "zhTW": "今年沒有派人管內政",
       "screen": "year-end-pages",
@@ -164,10 +178,10 @@
     },
     {
       "key": "ui.yearEnd.award.gov.num",
-      "zhTW": "內政收成 {0}",
+      "zhTW": "收成{0}",
       "screen": "year-end-pages",
       "maxWidth": 12,
-      "note": "{0}=數字或評級"
+      "note": "得獎理由，{0} 是種類加數量，例如「糧草 1800」"
     },
     {
       "key": "ui.yearEnd.award.battle",

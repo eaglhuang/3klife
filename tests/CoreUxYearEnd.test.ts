@@ -12,7 +12,7 @@ const PEOPLE: YearEndPerson[] = [
     { id: 'd', name: '劉小虎', graduationRating: 'A', graduatedSeason: 7 }, { id: 'e', name: '劉老大', graduationRating: 'S', graduatedSeason: 2 },
 ];
 type Book = Record<string, Record<string, number>>;
-const FULL: Book = { a: { 'kills.total': 12345, 'kills.battleCount': 120 }, b: { 'gov.totalOutput': 123456 }, c: { 'kills.total': 3, 'kills.battleCount': 4 } };
+const FULL: Book = { a: { 'kills.total': 12345, 'kills.battleCount': 120 }, b: { 'gov.totalOutput': 123999, 'gov.q1.farming': 100000, 'gov.q3.farming': 23456, 'gov.q2.commerce': 300, 'gov.q4.scouting': 30, 'gov.q4.arms': 213 }, c: { 'kills.total': 3, 'kills.battleCount': 4 } };
 const view = (book: Book, people = PEOPLE, year = 1) => yearEndView({ people, year, totalSeasons: 8, heroId: 'a', metric: (id, key) => book[id]?.[key] ?? 0 }, t);
 const LOT = { grade: '上上', poem: ['茶館有緣', '戰場不慌'], say: '明年去茶館，容易遇到好朋友。打仗嘛，記得先吃飽再出門！' };
 
@@ -21,8 +21,15 @@ export function createCoreUxYearEndSuite(): TestSuite {
 
     suite.test('回顧：數字全部來自帳本，去年以前畢業的不算', () => {
         const v = view(FULL);
-        assert.equals('124 人次|1 位|123456', v.rows.map((r) => r.num).join('|'));
-        assert.equals('最常上場：公孫大娘|恭喜劉小虎|最出力：諸葛亮', v.rows.map((r) => r.note).join('|'));
+        assert.equals('124 人次|1 位|糧草 123456', v.rows.map((r) => r.num).join('|'));
+        assert.equals('最常上場：公孫大娘|恭喜劉小虎|還有黃金 330等', v.rows.map((r) => r.note).join('|'));
+    });
+
+    suite.test('內政收成分種類寫單位；只有一種才寫誰最出力', () => {
+        const of = (b: Record<string, number>) => view({ b: { 'gov.totalOutput': 1, ...b } }).rows[2];
+        assert.equals('黃金 100|最出力：諸葛亮', [of({ 'gov.q1.commerce': 100 })].map((r) => `${r.num}|${r.note}`).join());
+        assert.equals('兵力 80|還有名聲 40', [of({ 'gov.q1.arms': 80, 'gov.q2.diplomacy': 40 })].map((r) => `${r.num}|${r.note}`).join());
+        assert.equals('收成糧草 123456', view(FULL).awards.find((a) => a.id === 'b')!.num);
     });
 
     suite.test('頒獎：最多三位、一人一獎；沒有資料就沒有獎', () => {
