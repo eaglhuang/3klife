@@ -98,3 +98,72 @@ export function wrapMethodOnce(
     target[WRAPPED_FLAG] = true;
     return true;
 }
+
+/** 表內所有用到的 clip 名（去重、略過留空）；預載介面音效只載這幾個檔。 */
+export function uiSfxClipNames(table: UiSfxTable = UI_SFX_TABLE): string[] {
+    const seen = new Set<string>();
+    for (const key of Object.keys(table)) {
+        const clip = table[key].clip;
+        if (clip) seen.add(clip);
+    }
+    return Array.from(seen);
+}
+
+/**
+ * clip 載入追蹤：沒登記過的才載；同一個 clip 同時只載一次；載好後登記。
+ * 載入失敗靜默（不丟例外），之後再要求時會重試。
+ */
+export function createClipLoadTracker(
+    hasClip: (name: string) => boolean,
+    loadClip: (name: string, done: (clip: unknown | null) => void) => void,
+    onLoaded: (name: string, clip: unknown) => void,
+): { ensure(names: readonly string[]): void; pendingCount(): number } {
+    const pending = new Set<string>();
+    return {
+        ensure(names: readonly string[]): void {
+            for (const name of names) {
+                if (!name || hasClip(name) || pending.has(name)) continue;
+                pending.add(name);
+                try {
+                    loadClip(name, (clip) => {
+                        pending.delete(name);
+                        if (clip) onLoaded(name, clip);
+                    });
+                } catch {
+                    pending.delete(name);
+                }
+            }
+        },
+        pendingCount(): number { return pending.size; },
+    };
+}
+
+/**
+ * 介面音效播放器：未登記的 clip 先觸發載入（當次不響）；已登記則依 key 做 80ms 節流後播放。
+ * deps 皆為注入點，方便測試；AudioSystem 只負責接上實際的快取與播放。
+ */
+export function createUiSfxPlayer(deps: {
+    table?: UiSfxTable;
+    hasClip: (name: string) => boolean;
+    ensure: (names: readonly string[]) => void;
+    play: (clip: string, volume: number) => void;
+    now?: () => number;
+    minIntervalMs?: number;
+}): (key: string) => void {
+    const table = deps.table ?? UI_SFX_TABLE;
+    const now = deps.now ?? Date.now;
+    const interval = deps.minIntervalMs ?? UI_CLICK_MIN_INTERVAL_MS;
+    const gates = new Map<string, (nowMs: number) => boolean>();
+    return (key: string): void => {
+        const entry = resolveUiSfx(key, table);
+        if (!entry) return;
+        if (!deps.hasClip(entry.clip)) {
+            deps.ensure([entry.clip]);
+            return;
+        }
+        let gate = gates.get(key);
+        if (!gate) { gate = createIntervalGate(interval); gates.set(key, gate); }
+        if (!gate(now())) return;
+        deps.play(entry.clip, entry.volume);
+    };
+}

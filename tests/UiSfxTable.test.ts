@@ -3,7 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { installUiClickSfx } from '../assets/scripts/core/systems/UiClickSfx';
-import { wrapMethodOnce, createIntervalGate, UI_CLICK_MIN_INTERVAL_MS, bestGachaRevealSfxKey, gachaRevealSfxKey, parseUiSfxTable, resolveUiSfx, UI_SFX_TABLE } from '../assets/scripts/core/systems/UiSfxTable';
+import { createClipLoadTracker, createUiSfxPlayer, uiSfxClipNames, wrapMethodOnce, createIntervalGate, UI_CLICK_MIN_INTERVAL_MS, bestGachaRevealSfxKey, gachaRevealSfxKey, parseUiSfxTable, resolveUiSfx, UI_SFX_TABLE } from '../assets/scripts/core/systems/UiSfxTable';
 
 export function createUiSfxTableSuite(): TestSuite {
     const suite = new TestSuite('UiSfxTable (非戰場音效表 key 留空靜默)');
@@ -132,6 +132,94 @@ export function createUiSfxTableSuite(): TestSuite {
 
     suite.test('wrapMethodOnce：目標沒有該方法時不包', () => {
         assert.equals(false, wrapMethodOnce({}, '_onTouchEnded', () => true, () => undefined));
+    });
+
+    suite.test('按需載入：未登記的 clip 先觸發載入、當次不響；載好後再點才響', () => {
+        const clips = new Map<string, string>();
+        const loads: string[] = [];
+        const played: string[] = [];
+        let pendingDone: Record<string, (clip: unknown) => void> = {};
+        const tracker = createClipLoadTracker(
+            (name) => clips.has(name),
+            (name, done) => { loads.push(name); pendingDone[name] = done; },
+            (name, clip) => clips.set(name, String(clip)),
+        );
+        let t = 0;
+        const play = createUiSfxPlayer({
+            hasClip: (name) => clips.has(name),
+            ensure: (names) => tracker.ensure(names),
+            play: (clip) => played.push(clip),
+            now: () => t,
+        });
+        play('ui.click');
+        assert.equals(0, played.length);
+        assert.equals(1, loads.length);
+        assert.equals('sfx_hit_wood', loads[0]);
+        // 載入尚未完成時再點：不重複載入
+        t = 200; play('ui.click');
+        assert.equals(1, loads.length);
+        assert.equals(0, played.length);
+        pendingDone['sfx_hit_wood']('clip-obj');
+        t = 400; play('ui.click');
+        assert.equals(1, played.length);
+        assert.equals('sfx_hit_wood', played[0]);
+    });
+
+    suite.test('按需載入：載入失敗靜默，之後再點會重試', () => {
+        const loads: string[] = [];
+        const tracker = createClipLoadTracker(
+            () => false,
+            (name, done) => { loads.push(name); done(null); },
+            () => undefined,
+        );
+        tracker.ensure(['boom']);
+        assert.equals(0, tracker.pendingCount());
+        tracker.ensure(['boom']);
+        assert.equals(2, loads.length);
+    });
+
+    suite.test('按需載入：載入丟例外不外洩，pending 清掉', () => {
+        const tracker = createClipLoadTracker(
+            () => false,
+            () => { throw new Error('bundle missing'); },
+            () => undefined,
+        );
+        tracker.ensure(['buff']);
+        assert.equals(0, tracker.pendingCount());
+    });
+
+    suite.test('同一 clip 同時只載一次（多個 key 共用）', () => {
+        const loads: string[] = [];
+        const tracker = createClipLoadTracker(
+            () => false,
+            (name) => { loads.push(name); },
+            () => undefined,
+        );
+        tracker.ensure(['buff', 'buff', 'buff']);
+        assert.equals(1, loads.length);
+    });
+
+    suite.test('預載名單取自設定表，去重且不含留空 clip', () => {
+        const names = uiSfxClipNames();
+        assert.equals(true, names.indexOf('sfx_hit_wood') >= 0);
+        assert.equals(true, names.indexOf('') < 0);
+        const dup = new Set(names).size;
+        assert.equals(names.length, dup);
+    });
+
+    suite.test('UI 音效播放：80ms 內同 key 只響一次', () => {
+        const played: string[] = [];
+        let t = 0;
+        const play = createUiSfxPlayer({
+            hasClip: () => true,
+            ensure: () => undefined,
+            play: (clip) => played.push(clip),
+            now: () => t,
+        });
+        t = 0; play('ui.click');
+        t = 30; play('ui.click');
+        t = 100; play('ui.click');
+        assert.equals(2, played.length);
     });
 
     return suite;
