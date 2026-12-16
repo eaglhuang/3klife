@@ -56,7 +56,7 @@
             "height": 930,
             "text": "",
             "styleSlot": "officer.page.label.body",
-            "fontSize": 28
+            "fontSize": 32
           },
           {
             "type": "button",

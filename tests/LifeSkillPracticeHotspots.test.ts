@@ -53,12 +53,16 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
         }
     });
 
-    suite.test('每個熱區的 skillId 都存在於 life-skill-catalog，且 skillId 不重複', () => {
+    suite.test('每個熱區的 skillId 都存在於 life-skill-catalog；同一技能可在多個場景各有入口，但同場景不重複、熱區 id 不重複', () => {
         const seen = new Set<string>();
+        const ids = new Set<string>();
         for (const h of HOTSPOTS) {
             assert.isTrue(CATALOG_SKILL_IDS.has(h.skillId), `skillId 不在 catalog：${h.skillId}`);
-            assert.isTrue(!seen.has(h.skillId), `skillId 重複：${h.skillId}`);
-            seen.add(h.skillId);
+            const key = `${h.sceneId}/${h.skillId}`;
+            assert.isTrue(!seen.has(key), `同場景技能重複：${key}`);
+            assert.isTrue(!ids.has(h.id), `熱區 id 重複：${h.id}`);
+            seen.add(key);
+            ids.add(h.id);
         }
     });
 

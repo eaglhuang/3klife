@@ -10,6 +10,8 @@ import { Color, Graphics, Label, Node, Sprite, UITransform, Vec3, EventTouch } f
 import { loadGeneralAvatar, generalGenderOf } from './GeneralAvatarLoader';
 import { computeStripWindow, clampStripScroll, stripFrameRgb } from './SortieRosterStripWindow';
 import type { SortieStripCell } from './SortieSetupController';
+import { peekOrientation } from './OrientationManager';
+import { stripCellMetrics } from './SortieRosterStripMetrics';
 
 const CELL_WIDTH = 120;
 const CELL_HEIGHT = 128;
@@ -177,9 +179,10 @@ export class SortieRosterStrip {
         frameNode.parent = root;
         const frame = frameNode.addComponent(Graphics);
 
-        const name = this._label(root, 'Name', 16, 0, -CELL_HEIGHT / 2 + 40);
-        const badge = this._label(root, 'New', 14, -CELL_WIDTH / 2 + 18, CELL_HEIGHT / 2 - 12);
-        const reason = this._label(root, 'Reason', 12, 0, -CELL_HEIGHT / 2 + 14);
+        const fm = stripCellMetrics(peekOrientation());
+        const name = this._label(root, 'Name', fm.name, 0, -CELL_HEIGHT / 2 + 40);
+        const badge = this._label(root, 'New', fm.badge, -CELL_WIDTH / 2 + 18, CELL_HEIGHT / 2 - 12);
+        const reason = this._label(root, 'Reason', fm.reason, 0, -CELL_HEIGHT / 2 + 14);
         reason.overflow = Label.Overflow.SHRINK;
 
         return { root, avatar, frame, frameKey: '', name, badge, reason, boundId: null };

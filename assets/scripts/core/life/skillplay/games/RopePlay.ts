@@ -25,7 +25,7 @@ export function ropeSetup(rng: () => number): { strands: number; breakAt: number
 }
 
 const art: ArtPart[] = [
-    { id: 'bg', slot: 'background', shape: 'craft_wall', sprite: 'life/skill-art/popups/rope', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
+    { id: 'bg', slot: 'background', shape: 'craft_wall', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'ring', slot: 'target', shape: 'rope_ring', source: 'vector', fx: 0.2, fy: 0.22, fw: 0.6, fh: 0.5, missingArt: '繩圈進度（繩圈，外圈顯示長度）' },
     { id: 'strand', slot: 'tool', shape: 'rope_strand', source: 'vector', fx: 0.3, fy: 0.42, fw: 0.4, fh: 0.2, missingArt: '麻股（搓好的麻繩，兩股）' },
     { id: 'fiber', slot: 'feedback', shape: 'hemp_fiber', source: 'vector', fx: 0.34, fy: 0.5, fw: 0.32, fh: 0.16, missingArt: '麻屑（斷股飛出的麻絲）' },

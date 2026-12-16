@@ -76,6 +76,7 @@ export interface ArtPart {
     readonly slot: ArtSlot;
     readonly shape: VectorShapeId;
     /** 有現有圖時填 resources 路徑（無副檔名）；沒有就只畫 shape */
+    /** 背景插圖路徑；省略＝不放背景（插圖與玩法物件是同一樣東西、疊起來會變兩個時用） */
     readonly sprite?: string;
     readonly source: ArtSource;
     readonly fx: number;

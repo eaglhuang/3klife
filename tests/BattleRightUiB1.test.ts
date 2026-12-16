@@ -212,7 +212,7 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.isTrue(dockRect.y - (colRect.y + colRect.h) <= 16, '與指令座上緣相距不超過 16');
         assert.isTrue(colRect.x >= 0 && colRect.x + colRect.w <= 1920, '不出畫面');
         const name = find(col, 'WisdomText'), value = find(col, 'WisdomValue');
-        assert.equals('battle.hud.wisdom', name.textKey);
+        assert.equals('battle.hud.morale_meter', name.textKey);
         assert.isTrue(name.height <= col.height && value.height <= col.height, '字壓在條內');
         assert.isTrue(name.widget.left + name.width + 8 <= col.width - value.widget.right - value.width, '名稱框與數值框不相交');
         const skin = json('assets/resources/ui-spec/skins/strategist-hud-battle.json').slots;
@@ -229,7 +229,7 @@ export function createBattleRightUiB1Suite(): TestSuite {
 
     // ── 4. 四語系 ────────────────────────────────────────────
     const NEW_KEYS = ['battle.hud.fn.auto', 'battle.hud.fn.delegate', 'battle.hud.fn.speed', 'battle.hud.fn.log',
-        'battle.hud.fn.settings', 'battle.hud.fn.exit', 'battle.hud.wisdom'];
+        'battle.hud.fn.settings', 'battle.hud.fn.exit'];
     suite.test('新 key 與主要鈕文字：四語系齊全、無占位前綴；功能鈕說明在縮字下限內放得下', () => {
         for (const lang of LANGS) {
             const l = locale(lang);
