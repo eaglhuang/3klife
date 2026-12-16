@@ -7496,6 +7496,7 @@
   "life.play.dyeing.sample": "この色に染める",
   "life.play.puppetry.cue": "この形にする",
   "life.play.poetry.hint2": "字のタイルを滑らかな四字句に並べ、句末の字は右上の韻札と同じ色（同じ韻部）にします。順番がすべて合って初めて佳句です。",
+  "life.play.poetry.line.draw": "韻は踏めていますが、句の流れがまだぎこちないですね。",
   "ui.kaimeng.observer_name": "学府の先生",
   "ui.kaimeng.observer_note": "学府の先生が代わりに立ち会います。仲間ボーナスはありません。",
   "ui.kaimeng.fail.observer_side": "学府の先生は立ち会いのみで、師事する側には選べません。",
