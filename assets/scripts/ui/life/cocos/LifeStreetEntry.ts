@@ -9,7 +9,6 @@
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
 import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
-import { STREET_ENTRY_LAYOUT } from '../../core/LobbyEntryLayout';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
