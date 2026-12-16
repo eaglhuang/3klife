@@ -78,7 +78,8 @@ import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
-import { currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
+import { headroomAdjust } from '../shared/GeneralHeadroom';
+import { GENERAL_HEADROOM_TUNING, currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
@@ -1601,6 +1602,11 @@ export class UnitRenderer extends Component {
           const p = view.labelNode.position;
           // PROG-2-9715：格上主將跟小兵一樣站在自己的格子上（以前釘在場邊待命點，玩家看不到主將出陣走格）
           const foot = isGeneral ? this.boardGeneralFoot(unitId, unit.faction, view, dt) : this.unitGroundFoot(view);
+          // 頭頂被上方資訊列蓋住（最遠排騎馬武將）：只把顯示往下移，必要時等比縮小；格位與戰鬥計算不變
+          const headroom = isGeneral ? this.generalHeadroom(foot?.y ?? p.y - config.labelToFoot, config.labelToFoot) : null;
+          if (isGeneral) this.spineUnits.setExtraScale(unitId, headroom?.scale ?? 1);
+          if (foot && headroom) foot.y -= headroom.dy;
+          if (headroom && headroom.dy > 0) view.labelNode.setPosition(p.x, p.y - headroom.dy, p.z); // 名牌／血條跟著下移
           if (isGeneral) {
             this.generalShownFoot.set(unit.faction, { x: foot?.x ?? p.x, y: foot?.y ?? p.y - config.labelToFoot });
             const shownWorld = this.generalShownWorld.get(unit.faction) ?? new Vec3();
@@ -3571,6 +3577,17 @@ export class UnitRenderer extends Component {
     if (k >= 1) { this.generalDashes.delete(unitId); return ground; }
     const e = 1 - (1 - k) * (1 - k);
     return { x: dash.from.x + (ground.x - dash.from.x) * e, y: dash.from.y + (ground.y - dash.from.y) * e };
+  }
+
+  /** 武將頭頂與上方資訊列下緣的關係：回要下移／縮小的量，沒被蓋住回 null。UI 圖層座標，y 向上。 */
+  private generalHeadroom(footY: number, labelToFoot: number): { dy: number; scale: number } | null {
+    const tf = this.uiRoot?.getComponent(UITransform);
+    if (!tf) return null;
+    const h = tf.contentSize.height;
+    const topY = h * (1 - tf.anchorY);
+    const t = GENERAL_HEADROOM_TUNING;
+    const r = headroomAdjust(footY, labelToFoot * 0.9, topY - h * t.topLimitRatio, h * t.maxShiftRatio, t.minScale);
+    return r.dy > 0 || r.scale < 1 ? r : null;
   }
 
   private unitGroundFoot(view: UnitView): { x: number; y: number } | null {

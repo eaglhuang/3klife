@@ -4,6 +4,7 @@
   "defaultRiderRootScale": 0.485,
   "headMatch": 0.9,
   "labelToFootRatio": 1.35,
+  "headroom": { "topLimitRatio": 0.1, "maxShiftRatio": 0.06, "minScale": 0.7 },
   "generals": {
     "lu_bu": { "riderRootScale": 0.49351 },
     "guan_yu": { "riderRootScale": 0.48243 },
