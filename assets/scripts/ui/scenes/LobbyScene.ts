@@ -333,6 +333,7 @@ import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
 import { pendingPrisonerBadgeView } from '../core/PendingPrisonerBadge';
 import { isOnboardingComplete } from '../../core/systems/OnboardingTutorial';
+import { prisonMenuView } from '../core/LobbyPrisonEntry';
 import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
@@ -2318,7 +2319,7 @@ export class LobbyScene extends Component {
                 this._refreshCityHub();
             } })),
             ...Array.from({ length: LOBBY_SUB_SLOTS }, (_, i) => ({ buttonId: `btnSub${i}`, handler: () => {
-                const action = actionAt(this._cityHubCategory, i);
+                const action = actionAt(this._cityHubCategory, i, this._prisonHiddenActions());
                 // 未解鎖的功能只給提示、不關選單，讓玩家看得到目標（PROG-2-9151）
                 const lock = action ? lobbyActionLock(action, services().session.officerState.currentTier) : null;
                 if (action && lock?.locked) {
@@ -2381,6 +2382,7 @@ export class LobbyScene extends Component {
             jobChange: () => this._openJobChange(),
             spiritCodex: () => { void this._openSpiritCodex(); },
             honorWall: () => this.openHonorWall(),
+            prison: () => { void this._openPrisonCell(); },
             domestic: () => this._openDomestic(),
             governorHall: () => this.openGovernorHall(),
             itemBag: () => this.openItemBag(),
@@ -2423,6 +2425,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
         const leadId = session.leadGeneralId;
+        const prisonView = this._prisonMenuView();
         const view = buildLobbyCityHubView({
             leadName: session.roster.find((g) => g.id === leadId)?.name ?? null,
             officerRank: officerDisplayOf(session.officerState).rankName,
@@ -2444,9 +2447,14 @@ export class LobbyScene extends Component {
             openCategory: this._cityHubCategory,
             actionLabels: {
                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
+                prison: prisonView.dot ? `${lobbyActionName('prison')} ●` : lobbyActionName('prison'),
                 academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
             },
-            categoryBadges: session.isAcademyActive ? { nurture: ' ●' } : undefined,
+            categoryBadges: {
+                ...(session.isAcademyActive ? { nurture: ' ●' } : {}),
+                ...(prisonView.dot ? { domestic: ' ●' } : {}),
+            },
+            hiddenActions: prisonView.visible ? undefined : new Set<LobbyActionId>(['prison']),
             officerTier: session.officerState.currentTier,
         });
         binder.setTexts(view.texts);
@@ -7085,13 +7093,14 @@ export class LobbyScene extends Component {
         }
     }
 
-    /** 監獄：大廳入口（有俘虜才顯示，標人數）；點開列表彈窗 */
-    private _bindPrisonCellEntry(binder: UITemplateBinder): void {
-        const entry = binder.getButton('btnPrisonCell');
-        if (!entry) return;
-        entry.node.off(Button.EventType.CLICK);
-        entry.node.on(Button.EventType.CLICK, () => { void this._openPrisonCell(); }, this);
-        this._refreshPrisonCellEntry();
+    /** 監獄入口在大廳選單「內政」裡（PROG-2-12385）：抓到第一位俘虜後才出現，有人待處置或有人來贖時亮紅點 */
+    private _prisonMenuView(): { visible: boolean; dot: boolean } {
+        const session = services().session;
+        return prisonMenuView({ prison: session.prison, hasRansomOffer: (uid) => session.ransomOfferOf(uid) !== null });
+    }
+
+    private _prisonHiddenActions(): ReadonlySet<LobbyActionId> | undefined {
+        return this._prisonMenuView().visible ? undefined : new Set<LobbyActionId>(['prison']);
     }
 
     private _getPrisonCellPanel(): PrisonCellPanel<UIScreenPreviewHost> {
@@ -7110,17 +7119,7 @@ export class LobbyScene extends Component {
     private async _openPrisonCell(): Promise<void> {
         const panel = this._getPrisonCellPanel();
         await panel.open();
-        this._refreshPrisonCellEntry();
-    }
-
-    private _refreshPrisonCellEntry(): void {
-        const binder = this._lobbyMainHost?.binder;
-        const entry = binder?.getButton('btnPrisonCell');
-        if (!entry) return;
-        const view = this._getPrisonCellPanel().entryView();
-        entry.node.active = view.visible;
-        const label = binder?.getLabel('prisonCellEntryLabel');
-        if (label) label.string = view.label;
+        this._refreshCityHub();
     }
 
     private async _mountPrisonerPopup(): Promise<void> {
@@ -8190,7 +8189,6 @@ export class LobbyScene extends Component {
         }
 
         this._bindLobbyDock(binder);
-        this._bindPrisonCellEntry(binder);
         this._bindPendingPrisonerBadge(binder);
         this._refreshLobbyLeadPortrait();
 
