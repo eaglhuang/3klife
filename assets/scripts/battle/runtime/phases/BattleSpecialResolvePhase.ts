@@ -8,6 +8,7 @@ import { tallyHealsAllies, tallySiegeMultiplierOf } from '../../shared/TallyPass
 import { applySceneCatapult, sceneSiegeDamageMultiplierOf } from '../../shared/BattleTacticBehavior';
 import { BattleTurnManager } from '../BattleTurnManager';
 import type { SkillExecutionResult } from '../../../shared/SkillRuntimeContract';
+import { gainedHealAmount } from '../../shared/HealShieldFeedback';
 
 const FORWARD_DIR: Record<Faction, number> = {
   [Faction.Player]: 1,
@@ -118,10 +119,12 @@ function resolveMedic(medic: TroopUnit, state: BattleState, svc: ReturnType<type
     if (!ally || ally.faction !== medic.faction || ally.currentHp >= ally.getEffectiveMaxHp()) continue;
 
     const amount = svc.formula.calculateHeal(ally.getEffectiveMaxHp());
+    // 飄字顯示實際回復量（溢出不計，PROG-2-10760）；回血數值仍是原來的 amount
+    const gained = gainedHealAmount(ally.currentHp, ally.getEffectiveMaxHp(), amount);
     ally.heal(amount);
     svc.event.emit(EVENT_NAMES.UnitHealed, {
       unitId: ally.id,
-      amount,
+      amount: gained,
       hp: ally.currentHp,
       sourceId: medic.id,
       lane: ally.lane,
