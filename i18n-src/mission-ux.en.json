@@ -196,5 +196,9 @@
   "ui.mission.ux.board_title": "Mission Board",
   "ui.mission.ux.tab_extreme": "Extreme",
   "ui.mission.ux.board_empty": "All missions here have been dispatched. Check back next season.",
-  "ui.mission.ux.running_title": "In Progress"
+  "ui.mission.ux.running_title": "In Progress",
+  "ui.mission.ux.result_next": "Accept, see next",
+  "ui.mission.ux.result_see_next": "See next",
+  "ui.mission.ux.result_all": "Accept all",
+  "ui.mission.ux.result_progress": "{0} of {1}"
 }
