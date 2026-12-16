@@ -67,6 +67,8 @@ export interface GachaFlowCoordinatorOptions {
     newIdsOf?: (results: LocalGachaResultEntry[]) => ReadonlySet<string> | null;
     /** 結果頁主按鈕「回大廳」；沒給時沿用 onBackToGacha */
     onBackToLobby?: () => void;
+    /** 結果頁告知列的「看升星」；沒給就不顯示 */
+    onViewStarUp?: () => void;
     /** 這位武將的初次自我介紹與主角心想；說過或沒有資料回 null */
     introOf?: (generalId: string) => Promise<{ text: string; os: string } | null>;
     /** 查翻譯；缺譯時用 GachaResultTexts 的繁中保底 */
@@ -162,6 +164,7 @@ export class GachaFlowCoordinator {
             let markShown: () => void = () => undefined;
             const shown = new Promise<void>((resolve) => { markShown = resolve; });
             this._notice = '';
+            this._noticeHasStarUp = false;
             this._showcaseBinder = null; // 新結果畫出來前，不寫進上一輪的畫面
             const newIds = this._options.newIdsOf?.(outcome.results) ?? null;
             try {
@@ -177,17 +180,25 @@ export class GachaFlowCoordinator {
 
     /** 結果頁上的一行告知（第一年重複武將自動升星）；畫面還沒出來時先記著，出來時一起顯示 */
     private _notice = '';
+    /** 這次有人升星：告知列帶「看升星」 */
+    private _noticeHasStarUp = false;
+    private readonly _onNoticeTap = (): void => { this._options.onViewStarUp?.(); };
     private _showRealStars = false;
 
-    public setResultNotice(text: string): void {
+    public setResultNotice(text: string, hasStarUp = false): void {
         this._notice = text;
+        this._noticeHasStarUp = hasStarUp;
         const binder = this._showcaseBinder;
         if (binder) this._applyNotice(binder);
     }
 
     private _applyNotice(binder: any): void {
-        // 「看升星」等升星頁（#4662）合併後再接，接好之前藏起來，不留點了沒反應的按鈕
-        binder.setActives({ GachaPullResult_notice: this._notice !== '', GachaPullResult_view_star_up: false });
+        const canView = this._notice !== '' && this._noticeHasStarUp && this._options.onViewStarUp !== undefined;
+        binder.setActives({ GachaPullResult_notice: this._notice !== '', GachaPullResult_view_star_up: canView });
+        // 字比較小，整條告知列都能點
+        const strip: Node | null = binder.getNode ? binder.getNode('GachaPullResult_notice') : null;
+        strip?.off(Node.EventType.TOUCH_END, this._onNoticeTap);
+        if (canView) strip?.on(Node.EventType.TOUCH_END, this._onNoticeTap);
         if (this._notice) binder.setTexts({ GachaPullResult_notice_text: this._notice });
         this._applyRealStars(binder);
     }

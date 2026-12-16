@@ -120,13 +120,17 @@ export function createGachaResultTextsSuite(): TestSuite {
         assert.isTrue('gacha.badge.new' in slots && 'gacha.badge.dup' in slots);
     });
 
-    suite.test('流程接線：主按鈕回大廳、✕ 回卡池、三選一等結果頁、看升星先藏', () => {
+    suite.test('流程接線：主按鈕回大廳、✕ 回卡池、三選一等結果頁、看升星開升星頁再回結果頁', () => {
         const flow = read('assets/scripts/ui/core/GachaFlowCoordinator.ts');
         const lobby = readLobbySceneSources();
         assert.isTrue(flow.includes('onBack: this._options.onBackToLobby ?? this._options.onBackToGacha'));
         assert.isTrue(flow.includes('onClose: this._options.onBackToGacha'));
         assert.isFalse(flow.includes('點擊畫面繼續'  + "'"));
-        assert.isTrue(flow.includes('GachaPullResult_view_star_up: false'));
+        assert.isTrue(flow.includes('GachaPullResult_view_star_up: canView'));
+        assert.isTrue(flow.includes("strip?.on(Node.EventType.TOUCH_END, this._onNoticeTap)"));
+        assert.isTrue(lobby.includes('onViewStarUp: () => { void this.openPendingStarUpBatch(); }'));
+        assert.isTrue(lobby.includes('this._pendingStarUpBatch !== null);'), '有人升星才顯示看升星');
+        assert.isTrue(lobby.includes('void services().ui.close(UIID.BloodlineMirrorAscension);'), '從結果頁開的升星頁，關掉回結果頁');
         assert.isTrue(lobby.includes('if (!auto) await shown;'));
     });
 

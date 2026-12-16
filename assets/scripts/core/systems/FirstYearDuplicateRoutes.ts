@@ -48,7 +48,7 @@ export function autoDuplicateLines(
         return AUTO_DUPLICATE_TEXT_ZH_TW[key].replace(/\{(\d+)\}/g, (_, i: string) => args[Number(i)] ?? '');
     };
     const lines: string[] = [];
-    for (const id of new Set(choices.map((choice) => choice.id))) {
+    for (const id of Array.from(new Set(choices.map((choice) => choice.id)))) {
         const routes = choices.filter((choice) => choice.id === id).map((choice) => choice.route);
         if (routes.includes('starUp')) {
             const after = progressAfter(id);

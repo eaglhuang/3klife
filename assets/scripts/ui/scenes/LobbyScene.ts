@@ -826,8 +826,10 @@ export class LobbyScene extends Component {
     private _gachaOwnedDuplicates: GeneralConfig[] = [];
     /** 同一次招募的升星結果先收集，迴圈結束後合併成一頁（StarUpBatch）；null 表示沒在收集 */
     private _starUpBatchBuffer: StarUpBatchEntry[] | null = null;
-    /** 第一年不自動跳頁時暫存的升星摘要，等玩家點「看升星」才開（入口尚未接 UI） */
+    /** 第一年不自動跳頁時暫存的升星摘要，等玩家在招募結果頁點「看升星」才開；下一次招募換新的 */
     private _pendingStarUpBatch: StarUpBatchSummary | null = null;
+    /** 升星頁是從招募結果頁點開的：關掉要回結果頁，不回大廳 */
+    private _starUpFromGacha = false;
 
     private _enrollGachaGenerals(generals: GeneralConfig[]): AddGeneralsResult {
         const ownedIds = services().session.duplicatePopupOwnedIds();
@@ -882,7 +884,7 @@ export class LobbyScene extends Component {
         }
         if (auto) {
             this._gachaFlowCoordinator?.setResultNotice(autoDuplicateNotice(auto, (id) => owned.find((general) => general.id === id)?.name ?? id,
-                (id) => starsBefore.get(id) ?? null, (id) => session.starUpProgress(id), (key, ...args) => services().i18n.t(key, ...args)));
+                (id) => starsBefore.get(id) ?? null, (id) => session.starUpProgress(id), (key, ...args) => services().i18n.t(key, ...args)), this._pendingStarUpBatch !== null);
         }
         for (const general of infusionTargetsOf(owned, choices)) {
             const card = cards.get(general.id);
@@ -8298,7 +8300,7 @@ export class LobbyScene extends Component {
         ]);
 
         this._bloodlineMirrorAscensionHost = await this._mountPreviewScreenHost('BloodlineMirrorAscensionHost', 'bloodline-mirror-ascension-screen', [
-            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
+            { buttonId: 'PrimaryActionButton', handler: () => { this._closeStarUpPage(); } },
         ]);
 
         this._bloodlineMirrorUnownedHost = await this._mountPreviewScreenHost('BloodlineMirrorUnownedHost', 'bloodline-mirror-unowned-screen', [
@@ -9598,6 +9600,7 @@ export class LobbyScene extends Component {
 
     /** 本次升星合併成一頁：第二年起自動開；第一年只暫存，等玩家點「看升星」才開。 */
     private async _presentStarUpBatch(batch: StarUpBatchSummary | null): Promise<void> {
+        this._pendingStarUpBatch = null;
         if (!batch) return;
         if (!starUpAutoOpens(services().session.currentYear)) {
             this._pendingStarUpBatch = batch;
@@ -9610,9 +9613,15 @@ export class LobbyScene extends Component {
     public async openPendingStarUpBatch(): Promise<boolean> {
         const batch = this._pendingStarUpBatch;
         if (!batch) return false;
-        this._pendingStarUpBatch = null;
+        this._starUpFromGacha = true;
         await this._openStarUpBatch(batch);
         return true;
+    }
+
+    private _closeStarUpPage(): void {
+        if (!this._starUpFromGacha) { this.returnToLobbyHall(); return; }
+        this._starUpFromGacha = false;
+        void services().ui.close(UIID.BloodlineMirrorAscension);
     }
 
     private async _openStarUpBatch(batch: StarUpBatchSummary): Promise<void> {
@@ -10667,6 +10676,7 @@ export class LobbyScene extends Component {
             newIdsOf: (results) => results[0]?.poolId === MENTOR_POOL_ID ? null : new Set((this._gachaEnrollResult?.added ?? []).map((general) => general.id)),
             introOf: (generalId) => tellRecruitIntro(generalId),
             translate: (key, ...args) => services().i18n.t(key, ...args),
+            onViewStarUp: () => { void this.openPendingStarUpBatch(); },
             onBackToLobby: () => { services().event.emit('HIDE_TOAST', { key: GACHA_SHOWCASE_TOAST_KEY }); this.returnToLobbyHall(); },
             rewardPull: () => this._gachaRewardPort,
             rewardQuote: (poolId, drawCount) => this._quoteGachaReward(poolId, drawCount),
