@@ -14,8 +14,8 @@ export function createUiSfxTableSuite(): TestSuite {
     });
 
     suite.test('clip 留空＝靜默（resolve 回 null，不丟例外）', () => {
-        assert.equals(null, resolveUiSfx('ui.click'));
         assert.equals(null, resolveUiSfx('nurture.practice.fail'));
+        assert.equals(null, resolveUiSfx('x', parseUiSfxTable({ sfx: { x: { clip: '  ', volume: 1 } } })));
     });
 
     suite.test('未知 key 回 null 不丟例外', () => {
