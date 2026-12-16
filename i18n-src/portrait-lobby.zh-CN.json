@@ -28,5 +28,6 @@
   "ui.portrait.hud.next_step": "下一步・{0}",
   "ui.portrait.rotate.title": "请把手机转横",
   "ui.portrait.rotate.hint": "转不动？请先关掉手机的竖向锁定",
-  "ui.portrait.rotate.back": "返回大厅"
+  "ui.portrait.rotate.back": "返回大厅",
+  "ui.portrait.rotate.continue": "仍要继续"
 }
